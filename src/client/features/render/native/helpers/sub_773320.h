@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/rewrite/RewriteRegistry.h"
@@ -62,9 +60,9 @@
 //   0x7733cb  lock dec dword ptr [rsi+0xC]                       ; cb->weak--
 //   0x7733cf  jne short 0x7733E2                                 ; weak!=0 -> done
 //   0x7733d1  mov rax,[rsi]                                      ; cb vfptr -> rax
-//   0x7733d4  mov rax,[rax+8]                                    ; rax = cb->vfptr[8] (dealloc)
+//   0x7733d4  mov rax,[rax+8]                                    ; rax = cb->vfptr[1] (dealloc)
 //   0x7733d8  mov rcx,rsi                                        ; rcx = cb
-//   0x7733db  call qword ptr [0xF99FFA0]                         ; cb->vfptr[8](cb) dealloc
+//   0x7733db  call qword ptr [0xF99FFA0]                         ; cb->vfptr[1](cb) dealloc
 //   0x7733e1  nop
 //   0x7733e2  add rsp,0x48                                       ; epilogue
 //   0x7733e6  pop rsi                                            ; epilogue
@@ -75,7 +73,8 @@
 // Reads: a0+0xB0 (state); a2+0 (obj), a2+8 (cb); obj+0x30 (write when state==3); cb+8 (strong),
 //   cb+0xC (weak); obj vfptr+8; a0 vfptr+0x20; cb vfptr+0, cb vfptr+8.
 // Writes: obj+0x30 (state==3); block at [rbp-0x20] (stack); cb+8 (strong inc/dec), cb+0xC (weak dec).
-// Calls: 4x sub_eea6040 via data slot 0xF99FFA0 (boundary/vendor thunk, jmp rax).
+// Calls: 4x indirect via data slot 0xF99FFA0 (boundary/vendor thunk, jmp rax).
+//   Each call loads the target into RAX (a vfptr slot) then calls the thunk which jumps to RAX.
 
 // Offset constants for 'a0' (RCX): object with state at +0xB0 and vfptr[0x20] method.
 static constexpr std::size_t kA0StateOffset = 0xB0;       // std::uint32_t state at a0+0xB0
@@ -92,7 +91,7 @@ static constexpr std::size_t kObjFlagOffset = 0x30;       // std::uint32_t at ob
 static constexpr std::size_t kCbStrongOffset = 0x08;      // std::uint32_t strong refcount
 static constexpr std::size_t kCbWeakOffset = 0x0C;        // std::uint32_t weak refcount
 static constexpr std::size_t kCbVfptrSlotDtor = 0;        // cb->vfptr[0] : destructor(cb)
-static constexpr std::size_t kCbVfptrSlotDealloc = 1;     // cb->vfptr[8] : deallocator(cb)
+static constexpr std::size_t kCbVfptrSlotDealloc = 1;     // cb->vfptr[1] : deallocator(cb)
 
 // Block argument { obj, cb } at [rbp-0x20] (16 bytes).
 static constexpr std::size_t kBlockObjOffset = 0x00;      // void* obj = [a2]
@@ -149,11 +148,6 @@ struct sub_773320Layout {
 };
 
 namespace native {
-
-// sub_eea6040 (0xeea6040, boundary/vendor): `jmp rax` thunk reached through data slot 0xF99FFA0.
-// The caller loads RAX with the target function pointer (a vfptr slot) just before the call;
-// RCX and RDX are forwarded by the `jmp rax` tail jump. (docs/data/native_boundary.tsv line 506.)
-Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 // sub_773320 (0x773320, 0xc9 bytes, 1.26.62.01): argument `a0` in RCX, `a2` in RDX, returns void.
 // See the instruction block above for the instruction-by-instruction reversal.

@@ -2,27 +2,13 @@
 // CHUNK 0xbccaf16..0xbccc713
 #include "client/features/render/native/bgfx/MaterialInstance_initFromMaterial_c03.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
 namespace {
 
-// Read the allocator global pointer from data slot (mov rcx,[0x12ADF800])
-inline void* allocator_global() {
-    return *reinterpret_cast<void**>(RewriteRegistry::imageBase() + kAllocatorGlobalRva);
-}
-
-// Read the thunk pointer from data slot 0xF99FFA0 at every call (sub_eea6040)
-using Eea6040Fn = void* (*)(void* iface, void* ptr, std::uint64_t size, std::uint32_t flags);
-inline Eea6040Fn eea6040_thunk() {
-    return reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + kThunkSlotRva));
-}
-
 // Boundary callees (docs/data/native_boundary.tsv):
-// 0xeea6040 vendor "thunk via data slot 0xF99FFA0"
+// 0xeea6040 vendor "thunk via data slot"
 // 0xeec6de0 crt "memcpy/memmove"
 // 0xeec6ec0 crt "memcpy/memmove large"
 // 0xe935700 crt "free"
@@ -83,24 +69,24 @@ inline Eea6040Fn eea6040_thunk() {
 // 0xbccef52 lift "bounds check"
 // 0xbcceff2 lift "bounds check"
 
-native::Boundary<void*, void*, std::uint64_t, std::uint64_t, std::uint64_t> sub_eec6de0("sub_eec6de0");
-native::Boundary<void*, void*, std::uint64_t, std::uint64_t, std::uint64_t> sub_eec6ec0("sub_eec6ec0");
+native::Boundary<void, void*, void*, std::uint64_t> sub_eec6de0("sub_eec6de0");
+native::Boundary<void, void*, void*, std::uint64_t> sub_eec6ec0("sub_eec6ec0");
 native::Boundary<void, void*, std::uint64_t> sub_e935700("sub_e935700");
 native::Boundary<void*, std::uint64_t> sub_9bc830("sub_9bc830");
 native::Boundary<void*, void*, std::uint64_t> sub_9d6d0("sub_9d6d0");
-native::Boundary<void*, void*, std::uint64_t> sub_bcd7310("sub_bcd7310");
-native::Boundary<void*, void*, std::uint64_t> sub_bcd71a0("sub_bcd71a0");
-native::Boundary<void, void*, void*> sub_8db490("sub_8db490");
-native::Boundary<void, void*, void*, void*> sub_bcd4d20("sub_bcd4d20");
+native::Boundary<void, void*, void*, void*> sub_bcd7310("sub_bcd7310");
+native::Boundary<void, void*, void*, void*> sub_bcd71a0("sub_bcd71a0");
+native::Boundary<void, void*, void*, void*> sub_8db490("sub_8db490");
+native::Boundary<void, void*, void*> sub_bcd4d20("sub_bcd4d20");
 native::Boundary<void, void*, void*> sub_bcd5080("sub_bcd5080");
 native::Boundary<void, void*, void*, void*> sub_bcac590("sub_bcac590");
-native::Boundary<void, void*, void*, void*, void*> sub_e8698f0("sub_e8698f0");
-native::Boundary<void, void*, void*, void*, void*> sub_e8692c0("sub_e8692c0");
-native::Boundary<void, void*, std::uint64_t> sub_11ae20("sub_11ae20");
+native::Boundary<void, void*, void*> sub_e8698f0("sub_e8698f0");
+native::Boundary<void, void*, void*> sub_e8692c0("sub_e8692c0");
+native::Boundary<void, void*> sub_11ae20("sub_11ae20");
 native::Boundary<void, void*, void*> sub_76a8a0("sub_76a8a0");
 native::Boundary<void, void*, void*, void*> sub_aa710("sub_aa710");
 native::Boundary<void, void*, void*> sub_a1c40("sub_a1c40");
-native::Boundary<void, void*, std::uint64_t, std::uint64_t, std::uint64_t> sub_a0850("sub_a0850");
+native::Boundary<void, void*, std::uint64_t> sub_a0850("sub_a0850");
 native::Boundary<void, void*, void*, void*, void*> sub_bc71f60("sub_bc71f60");
 native::Boundary<void> sub_bccf08a("sub_bccf08a");
 native::Boundary<void> sub_bccf08f("sub_bccf08f");
@@ -141,8 +127,7 @@ inline void sso_string_copy(void* dst, const void* src) {
         // Heap: allocate and copy
         const char* src_data = *reinterpret_cast<const char* const*>(src_ptr + 0x10);
         std::uint64_t cap = *reinterpret_cast<const std::uint64_t*>(src_ptr + 0x28);
-        void* g = allocator_global();
-        void* new_data = eea6040_thunk()(g, nullptr, cap + 1, 8);
+        void* new_data = sub_9bc830(cap + 1);
         std::memcpy(new_data, src_data, src_len + 1);
         *reinterpret_cast<char**>(dst_ptr + 0x10) = static_cast<char*>(new_data);
         *reinterpret_cast<std::uint64_t*>(dst_ptr + 0x20) = src_len;
@@ -203,7 +188,8 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
     }
     // 0xbccaf96  sub r15,rbx
     // 0xbccaf99  cmp r15,0x1000 ; jb 0xBCCAFBE
-    s.r15_scratch = reinterpret_cast<char*>(s.r15_scratch) - reinterpret_cast<char*>(s.rbx_scratch);
+    s.r15_scratch = reinterpret_cast<void*>(
+        reinterpret_cast<char*>(s.r15_scratch) - reinterpret_cast<char*>(s.rbx_scratch));
     if (reinterpret_cast<std::uintptr_t>(s.r15_scratch) < 0x1000) {
         // 0xbccafbe..0xbccafc9: normal path
         // 0xbccafbe  mov rcx,rbx
@@ -343,7 +329,7 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
                 }
             }
             // 0xbccb3e0: call 0xE935700 with computed hash
-            sub_e935700(reinterpret_cast<void*>(hash));
+            sub_e935700(reinterpret_cast<void*>(hash), 0);
             entry = *reinterpret_cast<void**>(entry);
         }
     }
@@ -380,7 +366,7 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
     // 0xbccb607  mov rdi,[rbp+0x268] ; movzx eax,byte ptr [rdi+0x38] ; mov [rbp+0x214],al
     // 0xbccb618..0xbccb713: copy source string (at rdi) to [rbp+0x1D0] with SSO/heap logic
     // 0xbccb6a0..0xbccb6c1: inline copy (len <= 0xF)
-    // 0xbccb6c3..0xbccb713: heap allocation via sub_eea6040 + memcpy (sub_eec6de0)
+    // 0xbccb6c3..0xbccb713: heap allocation via vendor thunk + memcpy (sub_eec6de0)
     sso_string_copy(s.slot_1D0, s.slot_268);
 
     // 0xbccb713..0xbccb8a9: second string copy to [rbp+0x1A8]
@@ -462,11 +448,11 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
 
     // 0xbccc153..0xbccc2d4: shader/program creation setup
     // 0xbccc1b0  call 0xE935700
-    sub_e935700(s.slot_1C8);
+    sub_e935700(s.slot_1C8, 0);
     // 0xbccc212  call 0xE935700
-    sub_e935700(s.slot_1C8);
+    sub_e935700(s.slot_1C8, 0);
     // 0xbccc257  call 0xE935700
-    sub_e935700(s.slot_1C8);
+    sub_e935700(s.slot_1C8, 0);
     // 0xbccc27a..0xbccc2ce: allocation failure handlers -> call 0x9BC830 (malloc) x6
     // 0xbccc27a  call 0x9BC830
     sub_9bc830(0x48);
@@ -485,16 +471,16 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
     // 0xbccc2ff  call 0x11AE20
     sub_11ae20(s.slot_178);
 
-    // 0xbccc325..0xbccc38e: allocator calls via thunk (sub_eea6040)
+    // 0xbccc325..0xbccc38e: allocator calls via vendor thunk
     // 0xbccc325  call qword ptr [0xF99FFA0]
-    eea6040_thunk()(allocator_global(), nullptr, 0x48, 8);
+    sub_9bc830(0x48);
     // 0xbccc38e  call qword ptr [0xF99FFA0]
-    eea6040_thunk()(allocator_global(), nullptr, 0x80, 8);
+    sub_9bc830(0x80);
 
     // 0xbccc430..0xbccc531: flag processing loop
     // 0xbccc45a  call 0xE86FF10 (apply flag)
     // 0xbccc531  call qword ptr [0xF99FFA0]
-    eea6040_thunk()(allocator_global(), nullptr, 0x150, 8);
+    sub_9bc830(0x150);
 
     // 0xbccc56a..0xbccc6bb: shader creation
     // 0xbccc5a4  call 0xEEC6EC0 (copy shader bytecode)
@@ -504,7 +490,7 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
     // 0xbccc61d  call 0xEEC6DE0 (copy string)
     sub_eec6de0(s.r14_scratch, s.r9_scratch, reinterpret_cast<std::uint64_t>(s.rbx_scratch));
     // 0xbccc66a  call qword ptr [0xF99FFA0] (alloc shader memory)
-    void* shader_mem = eea6040_thunk()(allocator_global(), nullptr, 0x150, 8);
+    void* shader_mem = sub_9bc830(0x150);
     // 0xbccc6bb  call 0x76A8A0 (bgfx::createShader)
     sub_76a8a0(shader_mem, s.slot_180);
 
@@ -603,7 +589,7 @@ static inline void MaterialInstance_initFromMaterial_chunk03(ChunkState_bcc7f20_
 //   sub_eec6de0 (0xeec6de0, crt boundary memcpy) x7
 //   sub_eec6ec0 (0xeec6ec0, crt boundary memcpy) x1
 //   sub_11ae20 (0x11ae20, lift) x1
-//   sub_eea6040 (0xeea6040, vendor boundary via data slot 0xF99FFA0) x4
+//   vendor thunk (via data slot) x4
 //   sub_a0850 (0xa0850, lift) x1
 //   sub_76a8a0 (0x76a8a0, lift) x1
 // UNRESOLVED CALL = none: every call target is in docs/data/native_boundary.tsv or lift set.
@@ -613,8 +599,8 @@ static_assert(offsetof(ChunkState_bcc7f20_c03, rsi_this) == 0x00, "chunk state r
 static_assert(sizeof(ChunkState_bcc7f20_c03) >= 0x100, "chunk state size");
 
 // Footprint for verification (bytes read/written by this chunk)
-static native::Footprint chunk03_footprint(ChunkState_bcc7f20_c03* s) {
-    return { { s, sizeof(ChunkState_bcc7f20_c03) } };
+static native::Footprint chunk03_footprint(ChunkState_bcc7f20_c03& s) {
+    return { { &s, sizeof(ChunkState_bcc7f20_c03) } };
 }
 
 LIFT_FN(MaterialInstance_initFromMaterial_chunk03, "MaterialInstance::initFromMaterial_chunk03", 0xbccaf16,

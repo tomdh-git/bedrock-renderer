@@ -1,7 +1,6 @@
 // LIFT 0xeec73f0 size 0x6 1.26.62.01 sub_eec73f0
 #include "sub_eec73f0.h"
 
-#include <cmath>
 
 static_assert(sizeof(void*) == 8, "sub_eec73f0: x64 ABI, pointer-sized address space");
 
@@ -32,4 +31,4 @@ float sub_eec73f0(float value) {
 
 } // namespace native
 
-LIFT_FN(eec73f0, "sub_eec73f0", 0xEEC73F0, sub_eec73f0, nullptr);
+LIFT_FN(eec73f0, "sub_eec73f0", 0xEEC73F0, ::native::sub_eec73f0, nullptr);

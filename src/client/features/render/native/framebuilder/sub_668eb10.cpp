@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 // Layout assertions (constants defined in sub_668eb10.h):
 static_assert(native::sub_668eb10Layout::kTexPtrOff == 0x00, "sub_668eb10: tex ptr at +0x00");

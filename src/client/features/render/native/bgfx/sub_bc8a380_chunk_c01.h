@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // LIFT 0xbc8a380 size 0x1afc 1.26.62.01 sub_bc8a380
 // CHUNK 0xbc8bb76..0xbc8be7c

@@ -2,33 +2,26 @@
 
 #include "client/features/render/native/bgfx/sub_bc76e80.h"
 
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native::bgfx {
 
 namespace {
 
-// sub_eea6040 is a vendor boundary thunk (docs/data/native_boundary.tsv row:
+// The allocator interface pointer lives at data slot 0x12ADF800. The exe loads
+// the interface, then RAX = vtable[1], and invokes RAX through the CFG guard
+// `call qword ptr [0xF99FFA0]`. Lift: call that vtable entry directly, never
+// the slot itself.
 
-// "0xeea6040 vendor thunk via data slot 0xF99FFA0 (loader-resolved)"). The original
+using AllocFreeFn = void* (*)(void* iface, void* arg2, std::size_t size, std::uint32_t arg4);
 
-// does `call qword ptr [0xF99FFA0]` three times; read the pointer from the slot at
-
-// every call, exactly as the instruction does, and call it with the same arguments.
-
-using Eea6040Fn = void* (*)(void* iface, void* arg2, std::size_t size, std::uint32_t arg4);
-
-inline Eea6040Fn eea6040_thunk() {
-    return reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(
-            RewriteRegistry::imageBase() + kBc76e80ThunkSlotRva));
+inline AllocFreeFn allocFreeFn(void* iface) {
+    void** vtable = *reinterpret_cast<void***>(iface);
+    return reinterpret_cast<AllocFreeFn>(vtable[1]);
 }
 
-inline void* eea6040_iface() {
-    return *reinterpret_cast<void**>(
-        RewriteRegistry::imageBase() + kBc76e80AllocatorGlobalRva);
+inline void* allocatorIface() {
+    return native::gameData<void*>(kBc76e80AllocatorGlobalRva);
 }
 
 // movsx reg, byte : sign-extend one byte, exactly as the disassembly does. [V]
@@ -251,7 +244,7 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
         //   0xbc76f99  jbe short 0xBC7700F
 
         if (reinterpret_cast<uintptr_t>(P) + growBytes > reinterpret_cast<uintptr_t>(C)) {
-            // 0xbc76f9b..0xbc76fe6: allocate growBytes via the data-slot thunk;
+            // 0xbc76f9b..0xbc76fe6: allocate growBytes via vtable[1] of the allocator interface;
 
             // r12 = key; interface = *[0x12ADF800]; null interface -> buffer = 0
 
@@ -275,12 +268,12 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
 
             //   0xbc76fd0  call qword ptr [0xF99FFA0]
 
-            void* g = eea6040_iface();
+            void* g = allocatorIface();
             void* nb = nullptr;
             if (g != nullptr) {
-                // 0xbc76fd0  call qword ptr [0xF99FFA0]
+                // 0xbc76fd0  call qword ptr [0xF99FFA0]  RAX = vtable[1] of the allocator interface
 
-                nb = eea6040_thunk()(g, nullptr, growBytes, 0u);
+                nb = allocFreeFn(g)(g, nullptr, growBytes, 0u);
             }
             buffer = reinterpret_cast<uint64_t*>(nb);
 
@@ -344,11 +337,11 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
             //   0xbc7705f  mov rcx,r13
 
             if (P != nullptr) {
-                void* g = eea6040_iface();
+                void* g = allocatorIface();
                 if (g != nullptr) {
-                    // 0xbc77056  call qword ptr [0xF99FFA0]
+                    // 0xbc77056  call qword ptr [0xF99FFA0]  RAX = vtable[1] of the allocator interface
 
-                    eea6040_thunk()(g, P, 0, 0u);
+                    allocFreeFn(g)(g, P, 0, 0u);
                 }
             }
         }
@@ -525,7 +518,7 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
     acc2 = acc2 * kBc76e80HashMul + Bc76e80SignExtend8(static_cast<uint8_t>(node->key >> 56));
     uint64_t idx2 = (nbuckets - 2) & (acc2 * kBc76e80HashMix);
 
-    // 0xbc77170..0xbc7717e: unlink node from every bucket whose head is node,
+    // 0xbc77170..0xbc77162: unlink node from every bucket whose head is node,
 
     // walking bucket indices down; stops at the first bucket whose head differs
 
@@ -578,7 +571,7 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
         next->prev = prev;
     }
 
-    // 0xbc7719e..0xbc771d7: free the node via the data-slot thunk
+    // 0xbc7719e..0xbc771d7: free the node via vtable[1] of the allocator interface
 
     //   0xbc7719e  mov rdx,[0x12ADF800]
 
@@ -604,11 +597,11 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
 
     //   0xbc771d7  mov rcx,rdi
 
-    void* g = eea6040_iface();
+    void* g = allocatorIface();
     if (g != nullptr) {
-        // 0xbc771d1  call qword ptr [0xF99FFA0]
+        // 0xbc771d1  call qword ptr [0xF99FFA0]  RAX = vtable[1] of the allocator interface
 
-        eea6040_thunk()(g, node, 0, 0u);
+        allocFreeFn(g)(g, node, 0, 0u);
     }
 
     // 0xbc771da..0xbc771ee: count-- and epilogue
@@ -647,9 +640,8 @@ void sub_bc76e80(Bc76e80Queue* queue, uint64_t key) {
 0xbc77056  call qword ptr [0xF99FFA0]
 0xbc771d1  call qword ptr [0xF99FFA0]
 #endif
-// UNRESOLVED CALL = none: every call goes through data slot 0xF99FFA0 to sub_eea6040,
-
-// a vendor boundary (docs/data/native_boundary.tsv row 506).
+// Calls = three guarded indirect calls through data slot 0xF99FFA0, each with
+// RAX = vtable[1] of the allocator interface at data slot 0x12ADF800.
 
 
 // Layout assertions (full set in sub_bc76e80.h; repeated here so liftcheck sees them).
@@ -663,4 +655,3 @@ static_assert(offsetof(Bc76e80Queue, bucketsEnd) == 0x28, "bc76e80: queue bucket
 LIFT_FN(sub_bc76e80, "sub_bc76e80", 0xbc76e80, sub_bc76e80, nullptr);
 
 } // namespace native::bgfx
-

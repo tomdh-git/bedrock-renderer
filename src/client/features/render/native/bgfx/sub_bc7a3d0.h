@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -19,6 +17,7 @@ namespace native::bgfx {
 //   +0x22 uint32          = 0
 //   +0x26 uint8           = 0
 //   +0x27 pad; sizeof == 0x28
+#pragma pack(push, 1)
 struct sub_bc7a3d0_elem {
     void* ptr;                          // +0x00
     std::uint32_t live;                 // +0x08
@@ -30,6 +29,7 @@ struct sub_bc7a3d0_elem {
     std::uint8_t b0x26;                 // +0x26
     std::uint8_t reserved0x27[1];       // +0x27
 };
+#pragma pack(pop)
 static_assert(offsetof(sub_bc7a3d0_elem, ptr) == 0x00, "sub_bc7a3d0: elem ptr at +0x00");
 static_assert(offsetof(sub_bc7a3d0_elem, live) == 0x08, "sub_bc7a3d0: elem live at +0x08");
 static_assert(offsetof(sub_bc7a3d0_elem, zero0x10) == 0x10, "sub_bc7a3d0: elem zero block at +0x10");

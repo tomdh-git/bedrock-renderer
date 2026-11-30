@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 #include "client/features/render/rewrite/RewriteRegistry.h"
 
 // Layout constants for the string list head and node structures manipulated by sub_bcd40f0.

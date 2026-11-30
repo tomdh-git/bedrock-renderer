@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_675b550.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <vector>
 
 namespace native {
 

@@ -12,6 +12,15 @@ struct ChunkState_e82326d_c03 {
     void* r15;        // r15 (loop index, live at chunk entry)
 };
 
+static_assert(offsetof(ChunkState_e82326d_c03, rbx_base) == 0,   "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, rsi) == 8,        "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, rdi) == 0x10,     "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, r10) == 0x18,     "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, r13) == 0x20,     "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, r14) == 0x28,     "c03 layout");
+static_assert(offsetof(ChunkState_e82326d_c03, r15) == 0x30,     "c03 layout");
+static_assert(sizeof(ChunkState_e82326d_c03) == 0x38,            "c03 layout");
+
 static inline void sub_e82326d_chunk_c03(ChunkState_e82326d_c03& s) {
     // 0xe827a40..0xe829235
     // Phase 0xe827a40..0xe827b45: bind group / view setup (slot 0x100 read, slot [0xF99FFA0] x3, sub_e82de90, sub_e935700, jump to 0xE829E0D on the alloc path)

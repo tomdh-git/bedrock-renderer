@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_8db490.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // sub_e935700 (0xe935700, size 0x5): lift-set callee, tail jump to sub_392960.
 // Forward-declared here and called through its native symbol. sub_e935700.h is
@@ -234,7 +231,7 @@ void sub_8db490(void* self_) {
         // [rsp+0x20] home slot is not observable here; ecx/edx/r8/r9 are zeroed,
         // i.e. the data-slot function is called with no arguments.
         auto slot_fn = reinterpret_cast<void(__cdecl *)()>(
-            *reinterpret_cast<std::uintptr_t*>(0xF9A8C78ULL));
+            native::gameData<std::uintptr_t>(0xF9A8C78));
         slot_fn();
     }
     // 0x8db5a8 int3 follows in the exe; the slot call does not return.

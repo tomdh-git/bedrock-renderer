@@ -2,8 +2,6 @@
 // CHUNK 0xe829235..0xe82a912
 
 #pragma once
-#include <cstdint>
-#include <cstddef>
 static_assert(sizeof(void*) == 8, "x64");
 
 namespace native { namespace d3d12 {

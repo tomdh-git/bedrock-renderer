@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -71,9 +69,16 @@ static_assert(sizeof(sub_56b84e0_rax) >= 0x10, "sub_0x56b84e0 rax sizeof lower b
 // External callees used by this function (all native symbols / boundary functions).
 // sub_eea6040 is a vendor thunk ([data_f99ffa0]) that tail-jumps to rax (vtable[1]);
 // the allocator is therefore invoked through the heap vtable slot directly.
-extern "C" void* sub_75b60();                                    // boundary=stl, noreturn ("vector too long")
-extern "C" void sub_8da480(void* dest, const void* src);         // copies a 0x248-byte struct
-extern "C" void sub_9bc830(uint64_t size);                       // boundary=alloc, noreturn (alloc failure report)
+// Game functions are called via native::Boundary with their RVA-based symbol names.
+inline void* call_sub_75b60() {
+    return native::Boundary<void*>("sub_75b60")();
+}
+inline void call_sub_8da480(void* dest, const void* src) {
+    native::Boundary<void, void*, const void*>("sub_8da480")(dest, src);
+}
+inline void call_sub_9bc830(uint64_t size) {
+    native::Boundary<void, uint64_t>("sub_9bc830")(size);
+}
 
 // Signature (x64 Microsoft ABI):
 //   rcx = self (FrameBuilder*), rdx = count, r8 = source-cursor cell, r9 = source-end cell

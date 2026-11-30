@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -45,16 +44,10 @@ namespace native {
 // sub_eec6de0 (0xeec6de0) - already lifted, memmove tail call
 void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
 
-// sub_9d6d0 (0x9d6d0) - boundary (stl), called with varying signatures
-// First call: sub_9d6d0(StringPair* this_, std::uint64_t new_size)
-// Tail call: sub_9d6d0(char* dest_ptr, std::uint64_t new_size, const char* src_ptr)
-// Declared as a boundary wrapper target; actual call goes through native::boundary::
-void sub_9d6d0_boundary_1(StringPair* this_, std::uint64_t new_size);
-void sub_9d6d0_boundary_2(char* dest_ptr, std::uint64_t new_size, const char* src_ptr);
+// sub_9d6d0 (0x9d6d0) - boundary (stl), called through native::Boundary at call sites
 
-// sub_aad30 (0xaad30) - UNRESOLVED CALL, not in boundary or lift tables
-// Called as: sub_aad30(StringPair* this_)
-void sub_aad30_unresolved(StringPair* this_);
+// sub_aad30 (0xaad30) - game function called directly
+void sub_aad30(StringPair* this_);
 
 // sub_1d3cb0 (0x1d3cb0) - this function
 void sub_1d3cb0(StringPair* this_, const StringPair* src);

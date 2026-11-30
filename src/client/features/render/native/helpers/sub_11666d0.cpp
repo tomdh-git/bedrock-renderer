@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_11666d0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -139,9 +136,12 @@ L_0x1166762: {
 
     // 0x1166768..0x1166777: block 14
 L_0x1166768: {
-        release_fn release =
-            reinterpret_cast<release_fn>(*reinterpret_cast<void**>(0xF99FFA0));
-        release(rcx);        // 0x116676f call qword ptr [0xF99FFA0]
+        // 0x1166768 mov rax,[rcx]        ; load vtable pointer
+        // 0x116676b mov rax,[rax+8]      ; load release function (vtable[1])
+        // 0x116676f call qword ptr [0xF99FFA0]  ; CFG dispatch call with target in RAX
+        void** vtable = *reinterpret_cast<void***>(rcx);
+        release_fn release = reinterpret_cast<release_fn>(vtable[1]);
+        release(rcx);
     }
     goto L_0x1166750;
 

@@ -1,8 +1,6 @@
 // LIFT 0xbc769c0 size 0x22c 1.26.62.01 bgfx shutdown
 #include "client/features/render/native/bgfx/sub_bc769c0.h"
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 
@@ -90,7 +88,7 @@ void sub_bc769c0(Bc769c0State* self) {
         //   0xbc76a47  mov r8,rcx
         //   0xbc76a4a  jmp short 0xBC76A03    ; 0xbc76a03  mov rdx,rdi; test rdi,rdi; je -> exit walk
         for (;;) {
-            Bc769c0Node* next = node->next;   // 0xbc76a0b  mov rdi,[rdx+8]
+            Bc769c0Node* next = reinterpret_cast<Bc769c0Node*>(node->next);   // 0xbc76a0b  mov rdi,[rdx+8]
             if (g != nullptr) {               // 0xbc76a0f  test r8,r8  (always true here)
                 (void)(*g);                   // 0xbc76a14  mov rax,[r8]
                 Vtable1Fn fn = vtable1(g);    // 0xbc76a17  mov rax,[rax+8]
@@ -112,8 +110,7 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76a65  je 0xBC76B0B
     self->end = self->ptr;
     uint64_t* rdi;
-    if (reinterpret_cast<uintptr_t>(self->ptr) + kBc769c0BlockSize <=
-        reinterpret_cast<uintptr_t>(self->limit)) {
+    if (self->ptr + kBc769c0BlockSize <= self->limit) {
         // 0xbc76b06  mov rdi,rdx        ; reuse the existing block
         // 0xbc76b09  jmp short 0xBC76B7D
         rdi = reinterpret_cast<uint64_t*>(self->ptr);
@@ -135,7 +132,7 @@ void sub_bc769c0(Bc769c0State* self) {
             // 0xbc76a99  mov rdi,rax
             (void)(*g);                       // 0xbc76a6b  mov rax,[rcx]
             (void)reinterpret_cast<uint64_t*>(*g)[1];  // 0xbc76a6e  mov rax,[rax+8]
-            rdi = vtable1(g)(g, 0ui64, kBc769c0BlockSize, 0ui64);
+            rdi = reinterpret_cast<uint64_t*>(vtable1(g)(g, 0ui64, kBc769c0BlockSize, 0ui64));
         }
     }
 
@@ -144,8 +141,8 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76aa0  mov rax,[rsi+0x10]   ; rax = self->end (= f8)
     //   0xbc76aa4  cmp rdx,rax
     //   0xbc76aa7  je short 0xBC76B0D
-    uint64_t* cur = self->ptr;
-    if (cur != self->end) {
+    uint64_t* cur = reinterpret_cast<uint64_t*>(self->ptr);
+    if (cur != reinterpret_cast<uint64_t*>(self->end)) {
         // 0xbc76aa9..0xbc76b33: copy [cur, self->end) 8 bytes at a time into [rdi, ...)
         //   0xbc76aa9  mov r9,rax            ; r9 = self->end
         //   0xbc76aac  sub r9,rdx            ; r9 = self->end - cur
@@ -179,12 +176,12 @@ void sub_bc769c0(Bc769c0State* self) {
         //   0xbc76af0  movups [rdi+r11*8+0x10],xmm1
         //   0xbc76af6  add r11,4
         //   0xbc76afa  cmp r10,r11
-        //   0xbc76afd  jne short 0xBC76AE0
+        //   0xbc76afd  jne short 0xbc76AE0
         //   0xbc76aff  cmp r9,r10
         //   0xbc76b02  jne short 0xBC76B20   ; remainder qword loop
         //   0xbc76b04  jmp short 0xBC76B33
         uintptr_t r9 =
-            reinterpret_cast<uintptr_t>(self->end) - reinterpret_cast<uintptr_t>(cur) - 8ui64;
+            static_cast<uintptr_t>(self->end) - reinterpret_cast<uintptr_t>(cur) - 8ui64;
         if (r9 >= 0x38ui64 &&
             reinterpret_cast<uintptr_t>(rdi) - reinterpret_cast<uintptr_t>(cur) >= 0x20ui64) {
             uintptr_t r10 = ((r9 >> 3) + 1ui64) & ~0x3ui64;
@@ -199,7 +196,7 @@ void sub_bc769c0(Bc769c0State* self) {
             if (r9 != r10) {
                 uintptr_t s = reinterpret_cast<uintptr_t>(cur) + r10 * 8ui64;
                 uintptr_t d = reinterpret_cast<uintptr_t>(rdi) + r10 * 8ui64;
-                while (s != reinterpret_cast<uintptr_t>(self->end)) {                             // 0xbc76b20..0xbc76b31
+                while (s != static_cast<uintptr_t>(self->end)) {                             // 0xbc76b20..0xbc76b31
                     *reinterpret_cast<uint64_t*>(d) = *reinterpret_cast<const uint64_t*>(s);
                     s += 8ui64;
                     d += 8ui64;
@@ -208,7 +205,7 @@ void sub_bc769c0(Bc769c0State* self) {
         } else {
             uintptr_t s = reinterpret_cast<uintptr_t>(cur);
             uintptr_t d = reinterpret_cast<uintptr_t>(rdi);
-            while (s != reinterpret_cast<uintptr_t>(self->end)) {                                 // 0xbc76b14..0xbc76b31
+            while (s != static_cast<uintptr_t>(self->end)) {                                 // 0xbc76b14..0xbc76b31
                 *reinterpret_cast<uint64_t*>(d) = *reinterpret_cast<const uint64_t*>(s);
                 s += 8ui64;
                 d += 8ui64;
@@ -232,7 +229,7 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76b6a  xor r9d,r9d
     //   0xbc76b6d  call r10            ; g->vtable[1](g, 0, 0, 0)
     //   0xbc76b70  nop
-    cur = self->ptr;
+    cur = reinterpret_cast<uint64_t*>(self->ptr);
     if (cur != nullptr) {
         g = rendererObject();
         if (g != nullptr) {
@@ -256,15 +253,14 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76b9b  lea rax,[rdx+0x48]
     //   0xbc76b9f  mov [rsi+0x10],rax       ; self->end = self->ptr + 0x48
     //   0xbc76ba3  mov qword ptr [rsi],0    ; self->count = 0
-    self->ptr = rdi;
-    self->limit = reinterpret_cast<uint64_t>(
-        reinterpret_cast<uint8_t*>(rdi) + kBc769c0BlockSize);  // writes through rdi == 0 fail fast, like the original
+    self->ptr = reinterpret_cast<uint64_t>(rdi);
+    self->limit = reinterpret_cast<uint64_t>(reinterpret_cast<uint8_t*>(rdi) + kBc769c0BlockSize);  // writes through rdi == 0 fail fast, like the original
     zero16(rdi);
     zero16(reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x10ui64));
     zero16(reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x20ui64));
     zero16(reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x30ui64));
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x40ui64) = 0;
-    self->end = reinterpret_cast<uint64_t>(self->ptr) + kBc769c0BlockSize;
+    self->end = self->ptr + kBc769c0BlockSize;
     self->count = 0;
 
     // 0xbc76baa..0xbc76be0: if self->ptr != 0 and g != 0: probe + call g->vtable[1](g, 0, 0, 0)
@@ -288,7 +284,7 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76be9  pop rsi
     //   0xbc76bea  pop rbp
     //   0xbc76beb  ret
-    if (self->ptr != nullptr) {
+    if (self->ptr != 0) {
         g = rendererObject();
         if (g != nullptr) {
             (void)(*g);

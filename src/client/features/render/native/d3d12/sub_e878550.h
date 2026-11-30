@@ -1,15 +1,13 @@
 #pragma once
 // LIFT 0xe878550 size 0x225 1.26.62.01 BgfxFrameBuilder_slot16
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
 
 // Global data slots used by this function [V from disassembly]
-static constexpr std::uintptr_t kDataSlotAllocator = 0x1233E1A8; // mov rcx,[0x1233E1A8] - allocator object
-static constexpr std::uintptr_t kDataSlotF99FFA0   = 0xF99FFA0;   // call qword ptr [0xF99FFA0] - vendor thunk (sub_eea6040)
+// Allocator object at 0x1233E1A8. The alloc function is at allocator->vtable[1].
+// The CFG dispatch at 0xF99FFA0 (sub_eea6040) is bypassed per lift rules.
 
 // Node structure layout (0x50 bytes) [V from disassembly of 0xe878550]
 struct FrameBuilderNode {
@@ -38,17 +36,13 @@ static constexpr std::size_t kOffStrCap     = 0x38;
 static constexpr std::size_t kOffField40    = 0x40;
 static constexpr std::size_t kOffField48    = 0x48;
 
-static_assert(kOffField48 + 4 == 0x50, "FrameBuilderNode field48 ends at struct end");
+static_assert(sizeof(FrameBuilderNode) == 0x50, "FrameBuilderNode size is 0x50");
 
 // Forward declaration of lifted callee [V from native_boundary.tsv: class=lift]
 extern "C" void sub_eec6ec0(void* dst, const void* src, size_t count); // 0xeec6ec0
 
 // Boundary callees [V from native_boundary.tsv]
 namespace boundary {
-    // Vendor: data slot 0xF99FFA0 -> sub_eea6040 (allocator thunk)
-    // Called with: rcx = allocator object, rdx = size; returns allocated pointer in rax
-    void* thunk_f99ffa0(void* allocator, size_t size);
-
     // Alloc boundary: sub_9bc830 (class alloc) - noreturn on failure
     // Called with: rcx = size
     __declspec(noreturn) void sub_9bc830(size_t size);

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"

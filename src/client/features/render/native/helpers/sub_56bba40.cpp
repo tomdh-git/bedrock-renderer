@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56bba40.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native::helpers {
 
@@ -33,12 +29,6 @@ static_assert(sizeof(sub_56bba40_rsi) >= 0x10, "sub_0x56bba40 rsi sizeof lower b
 
 LIFT_FN(sub_56bba40, "sub_56bba40", 0x56bba40, sub_56bba40, nullptr);
 
-// Boundary callee: sub_eea6040, vendor thunk reached through data slot 0xF99FFA0.
-// The thunk is `jmp rax`, so RAX receives the vtable entry and RCX the control block.
-// The four uses here are: slot[0] destructor (0x56bbac1, 0x56bbb2c) and slot[1]
-// deallocator (0x56bbadd, 0x56bbb56). Return value ignored.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
-
 // Verbatim call instructions from the disassembly of [0x56bba40, 0x56bbb59) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
@@ -46,6 +36,7 @@ native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 0x56bbac1  call qword ptr [0xF99FFA0]
 0x56bbadd  call qword ptr [0xF99FFA0]
 0x56bbb2c  call qword ptr [0xF99FFA0]
+0x56bbb56  jmp rdx
 #endif
 
 void sub_56bba40(void* a0, void* a1) {
@@ -76,7 +67,7 @@ void sub_56bba40(void* a0, void* a1) {
     sink = reinterpret_cast<sub_56bba40_rdi*>(arg0->sink);   // 0x56bba49  mov rdi,[rcx]
     state = sink->state;                                     // 0x56bba4c  movzx eax,byte ptr [rdi+0x18]
     if (state > 4) goto L_0x56bba66;                         // 0x56bba50  cmp rax,4
-                                                             // 0x56bba54  ja short 0x56BBA66
+                                                              // 0x56bba54  ja short 0x56BBA66
 
     // 0x56bba56..0x56bba66: basic block 1
     // 0x56bba56  lea r8,[0xF25D32C]
@@ -107,7 +98,7 @@ L_0x56bba66:;
                      _mm_setzero_si128());                   // 0x56bba73  movups [rdx],xmm0
     ctrl = reinterpret_cast<sub_56bba40_rsi*>(pair->control);// 0x56bba76  mov r8,[rax+8]
     if (ctrl == nullptr) goto L_0x56bba84;                   // 0x56bba7a  test r8,r8
-                                                             // 0x56bba7d  je short 0x56BBA84
+                                                              // 0x56bba7d  je short 0x56BBA84
 
     // 0x56bba7f..0x56bba84: basic block 3
     // 0x56bba7f  lock inc dword ptr [r8+8]
@@ -126,7 +117,7 @@ L_0x56bba84:;
     ctrl = reinterpret_cast<sub_56bba40_rsi*>(pair->control);// 0x56bba8a  mov rax,[rax+8]
     dst->control = ctrl;                                     // 0x56bba8e  mov [rdx+8],rax
     reinterpret_cast<sub_56bba40_rdi*>(arg0->sink)->state = 1;  // 0x56bba92  mov rax,[rcx]
-                                                             // 0x56bba95  mov byte ptr [rax+0x18],1
+                                                              // 0x56bba95  mov byte ptr [rax+0x18],1
 
     // 0x56bba99..0x56bbaa3: basic block 5
     // 0x56bba99  add rsp,0x28
@@ -145,7 +136,7 @@ L_0x56bba99:;
 L_0x56bbaa3:;
     oldCtrl = reinterpret_cast<sub_56bba40_rsi*>(sink->control);  // 0x56bbaa3  mov rsi,[rdi+8]
     if (oldCtrl == nullptr) goto L_0x56bba66;                // 0x56bbaa7  test rsi,rsi
-                                                             // 0x56bbaaa  je short 0x56BBA66
+                                                              // 0x56bbaaa  je short 0x56BBA66
 
     // 0x56bbaac..0x56bbab2: basic block 7
     // 0x56bbaac  lock dec dword ptr [rsi+8]
@@ -165,8 +156,8 @@ L_0x56bbaa3:;
     // 0x56bbacd  lock dec dword ptr [rsi+0xC]
     // 0x56bbad1  jne short 0x56BBA66
     vftable = oldCtrl->vftable;                              // 0x56bbab2  mov rax,[rsi]
-                                                             // 0x56bbab5  mov rax,[rax]
-    sub_eea6040(oldCtrl, vftable[0]);                        // 0x56bbac1  call qword ptr [0xF99FFA0]
+                                                              // 0x56bbab5  mov rax,[rax]
+    reinterpret_cast<void(*)(void*)>(vftable[0])(oldCtrl);   // 0x56bbac1  call qword ptr [0xF99FFA0] (guarded: RAX=vftable[0], RCX=oldCtrl)
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&oldCtrl->weak)) != 0)  // 0x56bbacd  lock dec dword ptr [rsi+0xC]
         goto L_0x56bba66;                                    // 0x56bbad1  jne short 0x56BBA66
 
@@ -179,8 +170,8 @@ L_0x56bbaa3:;
     // 0x56bbae6  mov rcx,rbx
     // 0x56bbae9  jmp 0x56BBA66
     vftable = oldCtrl->vftable;                              // 0x56bbad3  mov rax,[rsi]
-                                                             // 0x56bbad6  mov rax,[rax+8]
-    sub_eea6040(oldCtrl, vftable[1]);                        // 0x56bbadd  call qword ptr [0xF99FFA0]
+                                                              // 0x56bbad6  mov rax,[rax+8]
+    reinterpret_cast<void(*)(void*)>(vftable[1])(oldCtrl);   // 0x56bbadd  call qword ptr [0xF99FFA0] (guarded: RAX=vftable[1], RCX=oldCtrl)
     goto L_0x56bba66;                                        // 0x56bbae9  jmp 0x56BBA66
 
     // 0x56bbaee..0x56bbafa: basic block 10
@@ -192,7 +183,7 @@ L_0x56bbaee:;
     pair = reinterpret_cast<sub_56bba40_rax*>(arg1->object); // 0x56bbaee  mov rax,[rdx]
     ctrl = reinterpret_cast<sub_56bba40_rsi*>(pair->control);// 0x56bbaf1  mov rcx,[rax+8]
     if (ctrl == nullptr) goto L_0x56bbb04;                   // 0x56bbaf5  test rcx,rcx
-                                                             // 0x56bbaf8  je short 0x56BBB04
+                                                              // 0x56bbaf8  je short 0x56BBB04
 
     // 0x56bbafa..0x56bbb04: basic block 11
     // 0x56bbafa  lock inc dword ptr [rcx+8]
@@ -220,7 +211,7 @@ L_0x56bbb06:;
     oldCtrl = reinterpret_cast<sub_56bba40_rsi*>(sink->control);  // 0x56bbb0c  mov rsi,[rdi+8]
     sink->control = ctrl;                                    // 0x56bbb10  mov [rdi+8],rcx
     if (oldCtrl == nullptr) goto L_0x56bba99;                // 0x56bbb14  test rsi,rsi
-                                                             // 0x56bbb17  je short 0x56BBA99
+                                                              // 0x56bbb17  je short 0x56BBA99
 
     // 0x56bbb19..0x56bbb23: basic block 14
     // 0x56bbb19  lock dec dword ptr [rsi+8]
@@ -236,8 +227,8 @@ L_0x56bbb06:;
     // 0x56bbb32  lock dec dword ptr [rsi+0xC]
     // 0x56bbb36  jne 0x56BBA99
     vftable = oldCtrl->vftable;                              // 0x56bbb23  mov rax,[rsi]
-                                                             // 0x56bbb26  mov rax,[rax]
-    sub_eea6040(oldCtrl, vftable[0]);                        // 0x56bbb2c  call qword ptr [0xF99FFA0]
+                                                              // 0x56bbb26  mov rax,[rax]
+    reinterpret_cast<void(*)(void*)>(vftable[0])(oldCtrl);   // 0x56bbb2c  call qword ptr [0xF99FFA0] (guarded: RAX=vftable[0], RCX=oldCtrl)
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&oldCtrl->weak)) != 0)  // 0x56bbb32  lock dec dword ptr [rsi+0xC]
         goto L_0x56bba99;                                    // 0x56bbb36  jne 0x56BBA99
 
@@ -248,16 +239,15 @@ L_0x56bbb06:;
     // 0x56bbb4a  mov rcx,rsi
     // 0x56bbb4d  add rsp,0x28
     // 0x56bbb51  pop rbx
-    // 0x56bbb52  pop rdi
-    // 0x56bbb53  pop rsi
+    // 0x56bbb52  pop di
+    // 0x56bbb53  pop si
     // 0x56bbb54  pop r14
     // 0x56bbb56  jmp rdx
     vftable = oldCtrl->vftable;                              // 0x56bbb3c  mov rax,[rsi]
-                                                             // 0x56bbb3f  mov rax,[rax+8]
-    sub_eea6040(oldCtrl, vftable[1]);                        // 0x56bbb43  mov rdx,[0xF99FFA0]
-                                                             // 0x56bbb4a  mov rcx,rsi
-                                                             // 0x56bbb56  jmp rdx
-    __assume(false);                                         // tail jump: control does not return to this frame
+                                                              // 0x56bbb3f  mov rax,[rax+8]
+    // Tail call to vftable[1] (deallocator) with oldCtrl in RCX.
+    reinterpret_cast<void(*)(void*)>(vftable[1])(oldCtrl);   // 0x56bbb43  mov rdx,[0xF99FFA0]; 0x56bbb4a  mov rcx,rsi; 0x56bbb56  jmp rdx
+    __assume(false);                                         // tail call: control does not return to this frame
 }
 
 } // namespace native::helpers

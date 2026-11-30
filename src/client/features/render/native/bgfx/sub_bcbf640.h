@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native {
 extern "C" void sub_e935700(void* p);

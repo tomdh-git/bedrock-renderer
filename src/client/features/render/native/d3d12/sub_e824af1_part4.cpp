@@ -2,8 +2,6 @@
 // CHUNK 0xe829235..0xe82a912
 
 #include "sub_e824af1_part4.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native { namespace d3d12 {
 

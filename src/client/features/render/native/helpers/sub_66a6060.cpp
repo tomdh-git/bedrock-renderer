@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66a6060.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Callees: all three are `os` boundary functions in docs/data/native_boundary.tsv,
 // called through native::boundary wrappers. Callee signatures are not derivable
@@ -17,9 +14,9 @@ namespace native::boundary {
 }
 
 // Read-only absolute data globals (image addresses as listed in the disassembly).
-static std::uint32_t& g_seq1() { return *reinterpret_cast<std::uint32_t*>(0x0129441ACULL); }  // data_129441ac
-static std::uint32_t& g_tlsIndex() { return *reinterpret_cast<std::uint32_t*>(0x0128767C8ULL); }  // data_128767c8
-static std::uint32_t& g_seq2() { return *reinterpret_cast<std::uint32_t*>(0x0129441B0ULL); }  // data_129441b0
+static std::uint32_t& g_seq1() { return native::gameData<std::uint32_t>(0x129441AC); }  // data_129441ac
+static std::uint32_t& g_tlsIndex() { return native::gameData<std::uint32_t>(0x128767C8); }  // data_128767c8
+static std::uint32_t& g_seq2() { return native::gameData<std::uint32_t>(0x129441B0); }  // data_129441b0
 
 // Verbatim call instructions from the disassembly of [0x66a6060, 0x66a6182) (rdis `fn` output).
 // Preprocessor-excluded below so the skeleton stays valid C++.
@@ -50,9 +47,9 @@ uintptr_t sub_66a6060(void* self) {
     std::uint8_t* const end = reinterpret_cast<std::uint8_t*>(a0->end);          // 0x66a6073  mov r15,[rcx+0x30]
     std::uint8_t flag = 1;                                                       // 0x66a6077  mov bl,1
     std::uint32_t* const seq1 = &g_seq1();                                       // 0x66a607e  lea rsi,[0x129441AC]
-    void* const osCtx1 = reinterpret_cast<void*>(0x001F59570ULL);                // 0x66a6085  lea rdi,[0x1F59570]
+    void* const osCtx1 = reinterpret_cast<void*>(native::imageBase() + 0x1F59570ULL);                // 0x66a6085  lea rdi,[0x1F59570]
     std::uint32_t* const seq2 = &g_seq2();                                       // 0x66a6147  lea rax,[0x129441B0]
-    void* const osCtx2 = reinterpret_cast<void*>(0x001F5D7A0ULL);                // 0x66a6165  lea rcx,[0x1F5D7A0]
+    void* const osCtx2 = reinterpret_cast<void*>(native::imageBase() + 0x1F5D7A0ULL);                // 0x66a6165  lea rcx,[0x1F5D7A0]
     sub_66a6060_entry* curEntry = nullptr;
     void* tail = nullptr;
     // Scratch registers (declared here so no goto crosses an initialization).
@@ -97,7 +94,7 @@ L_0x66a60ab:                                                                    
     // 0x66a60ab  mov eax,[0x129441AC]
     eax = *seq1;
     // 0x66a60b1  mov edx,[0x128767C8]
-    tlsIdx = *reinterpret_cast<std::uint32_t*>(0x0128767C8ULL);
+    tlsIdx = native::gameData<std::uint32_t>(0x128767C8);
     // 0x66a60b7  mov r8,gs:[0x58]
     teb = __readgsqword(0x58);
     // 0x66a60c0  mov rdx,[r8+rdx*8]
@@ -136,9 +133,9 @@ L_0x66a60f8:                                                                    
 
 L_0x66a6101:                                                                     // 0x66a6101..0x66a6122 (block 10): second sequence vs TLS; jg enters increment path
     // 0x66a6101  mov eax,[0x129441B0]
-    eax2 = *reinterpret_cast<std::uint32_t*>(0x0129441B0ULL);
+    eax2 = native::gameData<std::uint32_t>(0x129441B0);
     // 0x66a6107  mov edx,[0x128767C8]
-    tlsIdx2 = *reinterpret_cast<std::uint32_t*>(0x0128767C8ULL);
+    tlsIdx2 = native::gameData<std::uint32_t>(0x128767C8);
     // 0x66a610d  mov r8,gs:[0x58]
     teb2 = __readgsqword(0x58);
     // 0x66a6116  mov rdx,[r8+rdx*8]
@@ -175,7 +172,7 @@ L_0x66a6147:                                                                    
     native::boundary::sub_e938cb0(reinterpret_cast<std::uintptr_t>(seq2), 0, 0, 0);
     // 0x66a615c  cmp dword ptr [0x129441B0],0xFFFFFFFF
     // 0x66a6163  jne short 0x66A6122
-    if (*reinterpret_cast<std::uint32_t*>(0x0129441B0ULL) != 0xFFFFFFFFu) goto L_0x66a6122;
+    if (native::gameData<std::uint32_t>(0x129441B0) != 0xFFFFFFFFu) goto L_0x66a6122;
 
 L_0x66a6165:                                                                     // 0x66a6165..0x66a6182 (block 14): failure sequence, then block 11
     // 0x66a6165  lea rcx,[0x1F5D7A0]

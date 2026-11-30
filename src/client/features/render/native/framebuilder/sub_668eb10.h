@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/native/helpers/sub_4dfb570.h"
 

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -57,8 +55,8 @@ static_assert(kNodeSize == 0x48, "node size");
 static_assert(kBucketStride == 0x10, "bucket stride");
 
 struct Node {
-    void* prev;   // +0x00
-    void* next;   // +0x08
+    Node* prev;   // +0x00
+    Node* next;   // +0x08
     // +0x10 std::string key (0x20 bytes)
     char  key_buf[0x20]; // placeholder for layout only
     char  value[0x18];   // +0x30

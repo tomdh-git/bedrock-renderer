@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcd3530.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 
@@ -30,11 +28,11 @@ namespace {
 // 0xbcd3632  call qword ptr [0xF9A8C78]
 // 0xbcd3638  int3
 // All five arguments are zero (the fifth occupies the caller's [rsp+0x20] stack slot) and
-// the callee is the function pointer held in data slot 0xF9A8C78 [data_f9a8c78]. It does
+// the callee is the function pointer held in data slot 0xF9A8C78. It does
 // not return, so the int3 at 0xbcd3638 is never reached.
 [[noreturn]] void bcd3530_deallocation_failure() {
     using FailureFn = void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-    FailureFn const fn = *reinterpret_cast<FailureFn*>(static_cast<std::uintptr_t>(0xF9A8C78));
+    FailureFn const fn = native::gameData<FailureFn>(0xF9A8C78);
     fn(0, 0, 0, 0, 0);
 }
 

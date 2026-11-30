@@ -1,5 +1,4 @@
 // LIFT 0x87440 size 0xcf 1.26.62.01 sub_87440
-#include <cstddef>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/native/helpers/sub_87440.h"

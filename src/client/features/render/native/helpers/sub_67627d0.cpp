@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67627d0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // sub_e935700 (0xe935700, size 0x5): lift-set callee (tail jump to sub_392960).
 // Forward-declared here and called through its native symbol (brief rule 66).
@@ -56,9 +53,11 @@ uintptr_t sub_67627d0(void* self)
     void* r14 = nullptr;       // loop end ([a0+0x10])
     std::uint8_t* walkPtr = nullptr; // rsi after +8 advance (= &a0->0x8 cursor base)
 
-    // Vtable-call thunk via data slot 0xF99FFA0 (jmp rax; sub_eea6040, boundary/vendor).
-    // RAX must hold the target function pointer on entry; RCX = object; return ignored.
-    ::native::Boundary<std::uintptr_t, void*, void*> vtableThunk("sub_eea6040");
+    // Guarded indirect call through the loader slot (0xF99FFA0 holds a `jmp rax`
+    // forwarder): RAX at each call site is the vtable entry just loaded, RCX = object,
+    // return value ignored. Lifted as a direct call through that value, never through
+    // the slot itself.
+    using VtableCall = void (*)(void*);
 
     // -------------------------------------------------------------------------
     // 0x67627d0..0x67627e5  block 0: prologue; cmp byte [a0+0x98],1
@@ -148,9 +147,9 @@ L_0x6762830:
     // -> if (Dec *(a0+0x30)+0xC) == 0 goto L_0x676285a
     {
         void** const vfptr = *reinterpret_cast<void***>(rdi2);  // 0x6762845  mov rax,[rdi]
-                                                            // 0x6762848  mov rax,[rax]
-        vtableThunk(rdi2, vfptr[0]);                        // 0x676284b  mov rcx,rdi
-                                                            // 0x676284e  call qword ptr [0xF99FFA0]
+                                                            // 0x6762848  mov rax,[rax]   (RAX = vfptr[0] at the guarded call)
+        reinterpret_cast<VtableCall>(vfptr[0])(rdi2);       // 0x676284b  mov rcx,rdi
+                                                            // 0x676284e  call qword ptr [0xF99FFA0]  ->  call rax
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rdi2) + 0xC)) != 0) {  // 0x6762854  lock dec [rdi+0xC]
@@ -164,9 +163,9 @@ L_0x6762830:
     //           call [0xF99FFA0]; fallthrough goto L_0x676286a
     {
         void** const vfptr = *reinterpret_cast<void***>(rdi2);  // 0x676285a  mov rax,[rdi]
-                                                            // 0x676285d  mov rax,[rax+8]
-        vtableThunk(rdi2, vfptr[1]);                        // 0x6762861  mov rcx,rdi
-                                                            // 0x6762864  call qword ptr [0xF99FFA0]
+                                                            // 0x676285d  mov rax,[rax+8]  (RAX = vfptr[8] at the guarded call)
+        reinterpret_cast<VtableCall>(vfptr[1])(rdi2);       // 0x6762861  mov rcx,rdi
+                                                            // 0x6762864  call qword ptr [0xF99FFA0]  ->  call rax
     }
 
 L_0x676286a:
@@ -240,9 +239,9 @@ L_0x6762884:
     // -> if (Dec *(rbx+8)+0xC) == 0 goto L_0x67628b3
     {
         void** const vfptr = *reinterpret_cast<void***>(rdi);   // 0x676289e  mov rax,[rdi]
-                                                            // 0x67628a1  mov rax,[rax]
-        vtableThunk(rdi, vfptr[0]);                         // 0x67628a4  mov rcx,rdi
-                                                            // 0x67628a7  call qword ptr [0xF99FFA0]
+                                                            // 0x67628a1  mov rax,[rax]   (RAX = vfptr[0] at the guarded call)
+        reinterpret_cast<VtableCall>(vfptr[0])(rdi);        // 0x67628a4  mov rcx,rdi
+                                                            // 0x67628a7  call qword ptr [0xF99FFA0]  ->  call rax
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rdi) + 0xC)) != 0) {  // 0x67628ad  lock dec [rdi+0xC]
@@ -256,9 +255,9 @@ L_0x6762884:
     //           call [0xF99FFA0]; jmp short L_0x6762880
     {
         void** const vfptr = *reinterpret_cast<void***>(rdi);   // 0x67628b3  mov rax,[rdi]
-                                                            // 0x67628b6  mov rax,[rax+8]
-        vtableThunk(rdi, vfptr[1]);                         // 0x67628ba  mov rcx,rdi
-                                                            // 0x67628bd  call qword ptr [0xF99FFA0]
+                                                            // 0x67628b6  mov rax,[rax+8]  (RAX = vfptr[8] at the guarded call)
+        reinterpret_cast<VtableCall>(vfptr[1])(rdi);        // 0x67628ba  mov rcx,rdi
+                                                            // 0x67628bd  call qword ptr [0xF99FFA0]  ->  call rax
     }
     goto L_0x6762880;
 

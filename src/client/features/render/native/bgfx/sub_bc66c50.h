@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 
@@ -54,6 +52,8 @@ static constexpr std::uint32_t kTlsOff = 0x58;           // gs:[0x58] qword R [V
 static constexpr std::uint32_t kTagBgfx = 0x78666762;    // dword compared at [ptr + 0x2D4C] = "bgfx" [V]
 
 // Element mirror for static layout checks; only the touched offsets are members.
+// Packed to 1-byte alignment to match the game's unaligned qword at +0x68C.
+#pragma pack(push, 1)
 struct ElemLayout {
     std::uintptr_t field_0x0000;                                 // +0x0000
     std::uint8_t pad_0x0008[kElemOff_0x688 - 0x0008];            // -> 0x688
@@ -67,6 +67,7 @@ struct ElemLayout {
     std::uint64_t field_0x6F0;                                   // +0x6F0
     std::uint8_t pad_0x6F8[kElemStride - 0x6F8];                 // -> 0x700
 };
+#pragma pack(pop)
 static_assert(offsetof(ElemLayout, field_0x0000) == kElemOff_0x0000, "bc66c50: element field at +0x0000");
 static_assert(offsetof(ElemLayout, field_0x688) == kElemOff_0x688, "bc66c50: element field at +0x688");
 static_assert(offsetof(ElemLayout, field_0x68C) == kElemOff_0x68C, "bc66c50: element field at +0x68C");

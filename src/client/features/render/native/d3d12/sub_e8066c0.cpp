@@ -1,11 +1,9 @@
 // LIFT 0xe8066c0 size 0x11c 1.26.62.01 sub_e8066c0
+// CHUNK 0xe8066c0..0xe8067dc
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e8066c0.h"
 #include "client/features/render/native/d3d12/sub_e834520.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "e8066c0 x64");
 
@@ -26,8 +24,6 @@ native::Footprint sub_e8066c0_footprint(void* out, const void*) {
 
 LIFT_FN(sub_e8066c0, "sub_e8066c0", 0xe8066c0, sub_e8066c0, sub_e8066c0_footprint);
 
-} // namespace native::d3d12
-
 extern "C" void* sub_e8066c0(void* out, const void* src) {
     // 0xe8066c0..0xe8066e6
     // push rbp/r15/r14/rsi/rdi/rbx; sub rsp,0x48; lea rbp,[rsp+0x40]; mov [rbp],-2;
@@ -46,7 +42,7 @@ extern "C" void* sub_e8066c0(void* out, const void* src) {
         // 0xe8066ff lea r8,[0xF848D1A] ("LTexture: ");
         // 0xe806706 lea rcx,[rbp-0x20]; 0xe80670a mov edx,9; 0xe80670f mov r9d,9
         // 0xe806715 call 0xE834330 -> sub_e834330(&tmp, 9, (void*)0xF848D1A, (void*)9)
-        sub_e834330(&tmp, 9, reinterpret_cast<void*>(0xF848D1Aui64), reinterpret_cast<void*>(9));
+        sub_e834330(&tmp, 9, reinterpret_cast<void*>(native::imageBase() + 0xF848D1Aui64), reinterpret_cast<void*>(9));
         // 0xe80671a nop ; 0xe80671b jmp loc_e8067bd -> falls into the store below
     } else {
         // 0xe806720..0xe8067bd
@@ -57,13 +53,13 @@ extern "C" void* sub_e8066c0(void* out, const void* src) {
         // lea r14,[0xF848D1A] ("LTexture: ");
         // lea r9,[rbx+rax*2]; cmp r9,r14; setb r9b
         // or r9b,r8b; mov r15d,9; jne loc_e806772
-        if (((std::uintptr_t)tmp.data >= 0xF848D2Cui64) ||        // 0xe806741 setae r8b
-            ((std::uintptr_t)(tmp.data + size * 2) < 0xF848D1Aui64)) { // 0xe806753 setb r9b
+        if (((std::uintptr_t)tmp.data >= (native::imageBase() + 0xF848D2Cui64)) ||        // 0xe806741 setae r8b
+            ((std::uintptr_t)(tmp.data + size * 2) < (native::imageBase() + 0xF848D1Aui64))) { // 0xe806753 setb r9b
             r15 = 9;                                              // 0xe80675a mov r15d,9
         } else {
             // mov r15,rbx; sub r15,r14; jbe loc_e80676f; sar r15,1
-            std::uintptr_t t = (std::uintptr_t)tmp.data - 0xF848D1Aui64; // 0xe806762/0xe806765
-            r15 = ((std::uintptr_t)tmp.data <= 0xF848D1Aui64) ? 0ui64 : (t >> 1); // 0xe806768 jbe ; 0xe80676a sar
+            std::uintptr_t t = (std::uintptr_t)tmp.data - (native::imageBase() + 0xF848D1Aui64); // 0xe806762/0xe806765
+            r15 = ((std::uintptr_t)tmp.data <= (native::imageBase() + 0xF848D1Aui64)) ? 0ui64 : (t >> 1); // 0xe806768 jbe ; 0xe80676a sar
         }
         // 0xe806772..0xe8067bb
         // cmp rcx,8; cmovae rdi,rdx (both = tmp.data); add rdi,0x12
@@ -73,13 +69,13 @@ extern "C" void* sub_e8066c0(void* out, const void* src) {
         sub_eec6de0(p, tmp.data, static_cast<std::uint64_t>(size * 2 + 2));
         // lea rdi,[r15+r15]; mov rcx,rbx; mov rdx,r14; mov r8,rdi
         // 0xe80679e call 0xEEC6EC0 -> sub_eec6ec0(tmp.data, (const char*)0xF848D1A, r15*2)
-        native::d3d12::sub_eec6ec0(tmp.data, reinterpret_cast<const void*>(0xF848D1Aui64), r15 * 2);
+        sub_eec6ec0(tmp.data, reinterpret_cast<const void*>(native::imageBase() + 0xF848D1Aui64), r15 * 2);
         // lea rdx,[r14+r15*2]; add rdx,0x12;
         // lea rcx,[rbx+r15*2]; mov r8d,0x12; sub r8,rdi
         // 0xe8067b8 call 0xEEC6EC0 -> sub_eec6ec0(tmp.data + r15*2, (const char*)0xF848D1A + r15*2 + 0x12, 0x12 - r15*2)
-        native::d3d12::sub_eec6ec0(tmp.data + r15 * 2,
-                                   reinterpret_cast<const void*>(0xF848D1Aui64 + r15 * 2 + 0x12ui64),
-                                   0x12ui64 - r15 * 2);
+        sub_eec6ec0(tmp.data + r15 * 2,
+                    reinterpret_cast<const void*>(native::imageBase() + 0xF848D1Aui64 + r15 * 2 + 0x12ui64),
+                    0x12ui64 - r15 * 2);
     }
 
     // 0xe8067bd..0xe8067dc
@@ -91,3 +87,4 @@ extern "C" void* sub_e8066c0(void* out, const void* src) {
     std::memcpy(o->data, tmp.data, 16);                           // 0xe8067c9 movups [rsi],xmm0 (data)
     return out;                                                   // 0xe8067cc mov rax,rsi ; 0xe8067db ret
 }
+} // namespace native::d3d12

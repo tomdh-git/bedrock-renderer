@@ -80,6 +80,8 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     uint64_t rdi = s.rdi;
     uint64_t rax = s.rax;
     uint64_t rdx = s.rdx;
+    uint64_t r8 = 0;
+    uint64_t r9 = 0;
     uint64_t r13 = s.r13;
     uint64_t r15 = s.r15;
     unsigned char al = s.al_flags;
@@ -109,7 +111,7 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     rcx <<= 6;                          // 0xe827fc2  shl rcx,6
     rdx = slot64(rbx, 0x2F8);          // 0xe827fc6  mov rdx,[rbx+0x2F8]
     // 0xe827fcd  movaps xmm4,[rdx+rcx]                    ; load matrix row 0
-    __m128 xmm4 = cslot128(rdx, rcx);
+    __m128 xmm4 = cslot128(reinterpret_cast<const void*>(rdx), rcx);
     __m128 xmm5 = xmm4;                // 0xe827fd1  movaps xmm5,xmm4
     xmm5 = _mm_shuffle_ps(xmm5, xmm4, 0x00);  // 0xe827fd4  shufps xmm5,xmm4,0
     __m128 xmm6 = xmm4;                // 0xe827fd8  movaps xmm6,xmm4
@@ -120,10 +122,10 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
 
     // 0xe827fea  mov r8,[rbx+0x2F0]                             ; constant matrix base
     r8 = slot64(rbx, 0x2F0);
-    __m128 xmm3 = cslot128(r8, 0);     // 0xe827ff1  movaps xmm3,[r8]
-    __m128 xmm2 = cslot128(r8, 0x10);  // 0xe827ff5  movaps xmm2,[r8+0x10]
-    __m128 xmm1 = cslot128(r8, 0x20);  // 0xe827ffa  movaps xmm1,[r8+0x20]
-    __m128 xmm0 = cslot128(r8, 0x30);  // 0xe827fff  movaps xmm0,[r8+0x30]
+    __m128 xmm3 = cslot128(reinterpret_cast<const void*>(r8), 0);     // 0xe827ff1  movaps xmm3,[r8]
+    __m128 xmm2 = cslot128(reinterpret_cast<const void*>(r8), 0x10);  // 0xe827ff5  movaps xmm2,[r8+0x10]
+    __m128 xmm1 = cslot128(reinterpret_cast<const void*>(r8), 0x20);  // 0xe827ffa  movaps xmm1,[r8+0x20]
+    __m128 xmm0 = cslot128(reinterpret_cast<const void*>(r8), 0x30);  // 0xe827fff  movaps xmm0,[r8+0x30]
 
     // 0xe828004..0xe828019: multiply-accumulate
     xmm5 = _mm_mul_ps(xmm5, xmm3);     // 0xe828004  mulps xmm5,xmm3
@@ -140,7 +142,7 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     // 0xe828020..0xe828053: Second matrix row (rbx+0x3C0) - same pattern at +0x10
     // -------------------------------------------------------------------------
     // 0xe828020  movaps xmm4,[rdx+rcx+0x10]
-    xmm4 = cslot128(rdx, rcx + 0x10);
+    xmm4 = cslot128(reinterpret_cast<const void*>(rdx), rcx + 0x10);
     xmm5 = xmm4;                        // 0xe828025  movaps xmm5,xmm4
     xmm5 = _mm_shuffle_ps(xmm5, xmm4, 0x00);  // 0xe828028  shufps xmm5,xmm4,0
     xmm6 = xmm4;                        // 0xe82802c  movaps xmm6,xmm4
@@ -163,7 +165,7 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     // 0xe82805a..0xe82808d: Third matrix row (rbx+0x3D0) - same pattern at +0x20
     // -------------------------------------------------------------------------
     // 0xe82805a  movaps xmm4,[rdx+rcx+0x20]
-    xmm4 = cslot128(rdx, rcx + 0x20);
+    xmm4 = cslot128(reinterpret_cast<const void*>(rdx), rcx + 0x20);
     xmm5 = xmm4;                        // 0xe82805f  movaps xmm5,xmm4
     xmm5 = _mm_shuffle_ps(xmm5, xmm4, 0x00);  // 0xe828062  shufps xmm5,xmm4,0
     xmm6 = xmm4;                        // 0xe828066  movaps xmm6,xmm4
@@ -186,7 +188,7 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     // 0xe828094..0xe8280c7: Fourth matrix row (rbx+0x3E0) - same pattern at +0x30
     // -------------------------------------------------------------------------
     // 0xe828094  movaps xmm4,[rdx+rcx+0x30]
-    xmm4 = cslot128(rdx, rcx + 0x30);
+    xmm4 = cslot128(reinterpret_cast<const void*>(rdx), rcx + 0x30);
     xmm5 = xmm4;                        // 0xe828099  movaps xmm5,xmm4
     xmm5 = _mm_shuffle_ps(xmm5, xmm4, 0x00);  // 0xe82809c  shufps xmm5,xmm4,0
     xmm6 = xmm4;                        // 0xe8280a0  movaps xmm6,xmm4
@@ -212,13 +214,13 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
     // 0xe8280ce  mov r8,[rbx+0x130]
     r8 = slot64(rbx, 0x130);
     // 0xe8280d5  mov ecx,[r8+r15*8+0x14]              ; count
-    rcx = slot32(r8 + r15 * 8 + 0x14);
+    rcx = slot32(reinterpret_cast<void*>(r8 + r15 * 8 + 0x14), 0);
     // 0xe8280da  cmp cx,4
     // 0xe8280de  mov edx,4
     // 0xe8280e3  cmovae ecx,edx                         ; clamp to 4
     if ((rcx & 0xFFFF) >= 4) rcx = 4;
     // 0xe8280e6  mov edi,[r8+r15*8+0x10]              ; size
-    rdi = slot32(r8 + r15 * 8 + 0x10);
+    rdi = slot32(reinterpret_cast<void*>(r8 + r15 * 8 + 0x10), 0);
     // 0xe8280eb  shl ecx,4
     rcx <<= 4;
     // 0xe8280ee  movzx esi,cx
@@ -230,9 +232,9 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
         rdx = rsi + rdi;
         // 0xe8280fd  mov rax,[rbx+0x98]
         // 0xe828104  mov rax,[rax]
-        rax = slot64(slot64(rbx, 0x98), 0);
+        rax = slot64(reinterpret_cast<void*>(slot64(rbx, 0x98)), 0);
         // 0xe828107  mov rcx,[r13]
-        rcx = slot64(r13, 0);
+        rcx = slot64(reinterpret_cast<void*>(r13), 0);
         // 0xe82810b  mov r9,rax
         // 0xe82810e  sub r9,rcx
         r9 = rax - rcx;
@@ -243,7 +245,7 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
         if ((int64_t)r8 > (int64_t)r9) {
             // 0xe82811d  mov r9,[rbx+0xA0]
             // 0xe828124  mov r9,[r9+0x38]
-            r9 = slot64(slot64(rbx, 0xA0), 0x38);
+            r9 = slot64(reinterpret_cast<void*>(slot64(rbx, 0xA0)), 0x38);
             // 0xe828128  sub r9,rcx
             r9 = r9 - rcx;
             // 0xe82812b  cmp rdx,r9
@@ -267,17 +269,5 @@ static inline void sub_e824fbe_chunk_c02(ChunkState_e824fbe_c02& s) {
 } // namespace d3d12
 } // namespace native
 
-#define LIFT_FN(name, rva) \
-    namespace native { namespace registry { \
-    struct name##_entry { \
-        static constexpr uintptr_t rva = rva; \
-        static constexpr const char* symbol = #name; \
-        static constexpr int mode = 2; \
-        name##_entry() { } \
-    }; \
-    static name##_entry name##_instance; \
-    } }
-
-LIFT_FN(sub_e824fbe_chunk_c02, 0xe827fa3)
-
-static_assert(true, "sub_e824fbe chunk c02 - part 1 written, continue appending");
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c02, rbx) == 0, "c02 rbx offset");
+static_assert(sizeof(native::d3d12::ChunkState_e824fbe_c02) == 80, "c02 state size");

@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native::d3d12 {
 void sub_e834660(void* a0);

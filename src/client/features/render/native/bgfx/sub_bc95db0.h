@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -13,7 +11,7 @@ namespace native::bgfx {
 // Size 0x20 bytes. Only offsets the function touches are declared.
 struct VvSmallString {
     void* mData;        // +0x00
-    uint8_t mBuf[16];   // +0x08
+    uint8_t mBuf[8];    // +0x08
     uint64_t mSize;     // +0x10
     uint64_t mCapacity; // +0x18
 };
@@ -39,9 +37,6 @@ void sub_e935700(void* ptr);
 void sub_75720(void*);
 // 0x9BC830 (docs/data/native_boundary.tsv: alloc) heap-failure handler, argument = alloc size.
 void sub_9bc830(uint64_t allocSize);
-// 0xF9A8C78: _invoke_watson IAT import slot (noreturn), boundary wrapper.
-void sub_f9a8c78(void*, void*, void*, uint64_t, uint64_t);
-
 void sub_bc95db0(VvSmallString* dst, VvSmallString* src);
 
 } // namespace native::bgfx

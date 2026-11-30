@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -61,7 +59,7 @@
 // net effect: indirect calls through the vtable pointers loaded just before each call,
 // with RCX = self -- identical target, argument, return), same return (EAX). No null
 // guard, no SEH in the original; none added here. Callee vtable targets are not
-// statically known [I] (virtual calls) -- same as sibling unit sub_66399b0.
+// statically known (virtual calls) -- same as sibling unit sub_66399b0.
 //
 // x64 Microsoft ABI: RCX = self (BgfxFrameBuilder*), return EAX = int32_t.
 //

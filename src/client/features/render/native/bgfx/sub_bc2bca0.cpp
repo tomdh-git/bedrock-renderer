@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc2bca0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_bc2bca0.h; repeated here so liftcheck sees them in the source file).
@@ -80,7 +77,7 @@ static uintptr_t notifyGlobal(uint64_t x) {
     if (x == 0) {
         return 0;                                       // rax still holds x == 0
     }
-    void* global = *reinterpret_cast<void**>(0x15233E1A8);
+    void* global = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
     void** vt = *reinterpret_cast<void***>(global);
     return reinterpret_cast<uintptr_t (*)(void*)>(vt[2])(global);  // slot 2 at +0x10
 }
@@ -92,7 +89,7 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
 
     // 0xbc2bcad..0xbc2bce1
     if (self->field_0x2F8 != 0) {                       // 0xbc2bcb0  mov rcx,[rcx+0x2F8]; 0xbc2bcb7  test rcx,rcx; 0xbc2bcba  je
-        void* obj2 = self->field_0x2F8;
+        void* obj2 = reinterpret_cast<void*>(self->field_0x2F8);
         // 0xbc2bcbc  lea rax,[rsi+0x2C0]; 0xbc2bcc3  cmp rcx,rax; 0xbc2bcc6  setne dl — result (dl) is never read: no observable effect.
         vtableCallSlot4(obj2);                          // 0xbc2bcc9..0xbc2bcd0  call qword ptr [0xF99FFA0]  (vtable[4](obj2), rcx = obj2)
     }
@@ -100,7 +97,7 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
 
     // 0xbc2bce1..0xbc2bd21
     if (self->field_0x90 == 3) {                        // 0xbc2bce1  cmp byte ptr [rsi+0x90],3; 0xbc2bce8  jne
-        void* obj1 = self->field_0x88;                  // 0xbc2bcea  mov rdi,[rsi+0x88]
+        void* obj1 = reinterpret_cast<void*>(self->field_0x88);  // 0xbc2bcea  mov rdi,[rsi+0x88]
         if (obj1 != 0) {                                // 0xbc2bcf1  test rdi,rdi; 0xbc2bcf4  je
             releaseRefObj(obj1);                        // 0xbc2bcf6..0xbc2bd1b
         }
@@ -139,7 +136,7 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
         self->field_0x00 = 0;
         return ret;                                     // 0xbc2bdea..0xbc2bdf7: epilogue, rax = ret
     }
-    void* ptr = self->field_0x00;                       // 0xbc2bda7  mov rcx,[rsi]
+    void* ptr = reinterpret_cast<void*>(self->field_0x00);  // 0xbc2bda7  mov rcx,[rsi]
     if (cap + 1 < 0x1000) {                             // 0xbc2bdaa  lea rdx,[rax+1]; 0xbc2bdae  cmp rdx,0x1000; 0xbc2bdb5  jb
         ret = notifyGlobal((uint64_t)ptr);              // 0xbc2bdd2  call 0xE935700  (rcx = ptr)
     } else {
@@ -151,7 +148,7 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
             // The IAT slot at VA 0x14F9A8C78 (image base 0x140000000 + RVA 0xF9A8C78) holds
             // _invoke_watson's loader-patched address at runtime (import of api-ms-win-crt-runtime-l1-1-0.dll).
             using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
-            return reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78))(nullptr, nullptr, nullptr, 0, 0);
+            return reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(native::imageBase() + 0xF9A8C78))(nullptr, nullptr, nullptr, 0, 0);
         }
         ret = notifyGlobal(hdr);                        // 0xbc2bdd2  call 0xE935700  (rcx = hdr; rdx = cap + 0x28, unused by sub_392960)
     }

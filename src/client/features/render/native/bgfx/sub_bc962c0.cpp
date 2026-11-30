@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc962c0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions in sub_bc962c0.h; repeated here so liftcheck sees them
 // in the source file).
@@ -74,6 +72,19 @@ void sub_bc962c0(sub_bc962c0_state* self) {
     //   0xbc962c2  sub rsp,0x28
     //   0xbc962c6  mov rsi,rcx                 ; self = rcx
 
+    // All locals are declared before any goto so no initialization is skipped
+    // (the original's control flow jumps to resetB/resetA/fail across these).
+    uint64_t capB = 0;
+    void* dataB = nullptr;
+    uint64_t hdrB = 0;
+    uint64_t deltaB = 0;
+    RefObj* objC = nullptr;
+    RefObj* objB = nullptr;
+    uint64_t capA = 0;
+    void* dataA = nullptr;
+    uint64_t hdrA = 0;
+    uint64_t deltaA = 0;
+
     // 0xbc962c6..0xbc9630b: buffer B (data @+0x78, size @+0x88, capacity @+0x90):
     //   0xbc962c9  mov rax,[rcx+0x90]          ; capB
     //   0xbc962d0  cmp rax,0x10
@@ -91,16 +102,16 @@ void sub_bc962c0(sub_bc962c0_state* self) {
     //   0xbc96300  mov rdx,rax
     //   0xbc96303  mov rcx,r8                  ; rcx = headerSize
     //   0xbc96306  call 0xE935700              ; both paths converge here
-    uint64_t capB = self->field_0x90;                         // 0xbc962c9  mov rax,[rcx+0x90]
+    capB = self->field_0x90;                                  // 0xbc962c9  mov rax,[rcx+0x90]
     if (capB < 0x10ULL) goto resetB;                          // 0xbc962d0  cmp rax,0x10 / 0xbc962d4  jb short 0xBC9630B
-    void* dataB = self->field_0x78;                           // 0xbc962d6  mov rcx,[rsi+0x78]
+    dataB = self->field_0x78;                                 // 0xbc962d6  mov rcx,[rsi+0x78]
     if (capB + 1ULL < 0x1000ULL) {                            // 0xbc962da  lea rdx,[rax+1] / 0xbc962de  cmp rdx,0x1000 / 0xbc962e5  jb short 0xBC96306
         (void)sub_e935700((uint64_t)dataB, capB + 1ULL);      // 0xbc96306  call 0xE935700  (rcx = dataB, rdx = capB + 1)
     } else {
-        uint64_t hdrB = *reinterpret_cast<uint64_t*>(         // 0xbc962e7  mov r8,[rcx-8]
+        hdrB = *reinterpret_cast<uint64_t*>(                   // 0xbc962e7  mov r8,[rcx-8]
             reinterpret_cast<uint8_t*>(dataB) - 8);
-        uint64_t delta = (reinterpret_cast<uintptr_t>(dataB) - 8) - hdrB;  // 0xbc962eb..0xbc962ef
-        if (delta >= 0x20ULL) goto fail;                      // 0xbc962f2  cmp rcx,0x20 / 0xbc962f6  jae 0xBC963D5
+        deltaB = (reinterpret_cast<uintptr_t>(dataB) - 8) - hdrB;  // 0xbc962eb..0xbc962ef
+        if (deltaB >= 0x20ULL) goto fail;                     // 0xbc962f2  cmp rcx,0x20 / 0xbc962f6  jae 0xBC963D5
         (void)sub_e935700(hdrB, capB + 0x28ULL);              // 0xbc96306  call 0xE935700  (rcx = hdrB, rdx = capB + 0x28)
     }
 
@@ -123,7 +134,7 @@ resetB:                                                     // 0xbc9630b
     //   0xbc9633b  mov rax,[rax+0x20]            ; vtable[4]
     //   0xbc9633f  call qword ptr [0xF99FFA0]    ; vtable[4](objC)
     //   0xbc96345  mov qword ptr [rsi+0x68],0
-    RefObj* objC = self->field_0x68;              // 0xbc96325  mov rcx,[rsi+0x68]
+    objC = self->field_0x68;                      // 0xbc96325  mov rcx,[rsi+0x68]
     if (objC != nullptr) {                        // 0xbc96329  test rcx,rcx / 0xbc9632c  je short 0xBC9634D
         // 0xbc9632e  lea rax,[rsi+0x30] / 0xbc96332  cmp rcx,rax / 0xbc96335  setne dl — result never read.
         vtableCallSlot4(objC);                    // 0xbc96338  mov rax,[rcx] / 0xbc9633b  mov rax,[rax+0x20] / 0xbc9633f  call qword ptr [0xF99FFA0]
@@ -135,7 +146,7 @@ resetB:                                                     // 0xbc9630b
     //   0xbc9634d  mov rdi,[rsi+0x28]
     //   0xbc96351  test rdi,rdi
     //   0xbc96354  je short 0xBC96381
-    RefObj* objB = self->field_0x28;              // 0xbc9634d  mov rdi,[rsi+0x28]
+    objB = self->field_0x28;                      // 0xbc9634d  mov rdi,[rsi+0x28]
     if (objB != nullptr) {                        // 0xbc96351  test rdi,rdi / 0xbc96354  je short 0xBC96381
         releaseRefObj(objB);                      // 0xbc96356..0xbc9637b
     }
@@ -158,16 +169,16 @@ resetB:                                                     // 0xbc9630b
     //   0xbc963b0  mov rdx,rax
     //   0xbc963b3  mov rcx,r8                  ; rcx = headerSize
     //   0xbc963b6  call 0xE935700              ; both paths converge here
-    uint64_t capA = self->field_0x18;                         // 0xbc96381  mov rax,[rsi+0x18]
+    capA = self->field_0x18;                                  // 0xbc96381  mov rax,[rsi+0x18]
     if (capA < 0x10ULL) goto resetA;                          // 0xbc96385  cmp rax,0x10 / 0xbc96389  jb short 0xBC963BB
-    void* dataA = self->field_0x00;                           // 0xbc9638b  mov rcx,[rsi]
+    dataA = self->field_0x00;                                 // 0xbc9638b  mov rcx,[rsi]
     if (capA + 1ULL < 0x1000ULL) {                            // 0xbc9638e  lea rdx,[rax+1] / 0xbc96392  cmp rdx,0x1000 / 0xbc96399  jb short 0xBC963B6
         (void)sub_e935700((uint64_t)dataA, capA + 1ULL);      // 0xbc963b6  call 0xE935700  (rcx = dataA, rdx = capA + 1)
     } else {
-        uint64_t hdrA = *reinterpret_cast<uint64_t*>(         // 0xbc9639b  mov r8,[rcx-8]
+        hdrA = *reinterpret_cast<uint64_t*>(                   // 0xbc9639b  mov r8,[rcx-8]
             reinterpret_cast<uint8_t*>(dataA) - 8);
-        uint64_t delta = (reinterpret_cast<uintptr_t>(dataA) - 8) - hdrA;
-        if (delta >= 0x20ULL) goto fail;                      // 0xbc963a6  cmp rcx,0x20 / 0xbc963aa  jae short 0xBC963D5
+        deltaA = (reinterpret_cast<uintptr_t>(dataA) - 8) - hdrA;
+        if (deltaA >= 0x20ULL) goto fail;                     // 0xbc963a6  cmp rcx,0x20 / 0xbc963aa  jae short 0xBC963D5
         (void)sub_e935700(hdrA, capA + 0x28ULL);              // 0xbc963b6  call 0xE935700  (rcx = hdrA, rdx = capA + 0x28)
     }
 
@@ -194,7 +205,7 @@ fail:                                                         // 0xbc963d5
     //   0xbc963e8  call qword ptr [0xF9A8C78]   ; [data_f9a8c78] -> _invoke_watson(nullptr,nullptr,nullptr,0,0)
     //   0xbc963ee  int3                        ; unreachable (_invoke_watson terminates)
     using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
-    (void)reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78ULL))
+    (void)reinterpret_cast<Watson>(native::gameData<uintptr_t>(0xF9A8C78))
         (nullptr, nullptr, nullptr, 0, 0);
     // 0xbc963ee  int3 — unreachable (_invoke_watson terminates the process).
     return;

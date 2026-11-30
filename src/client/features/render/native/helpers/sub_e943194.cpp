@@ -1,5 +1,4 @@
 // LIFT 0xe943194 size 0x7 1.26.62.01 sub_e943194
-#include <windows.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e943194.h"

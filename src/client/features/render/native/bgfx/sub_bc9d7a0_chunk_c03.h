@@ -2,17 +2,16 @@
 // LIFT 0xbc9d7a0 size 0x67db 1.26.62.01 VV frame-graph builder
 // CHUNK 0xbca1080..0xbca2785 (TSV chunk-003, checklist part 4/5)
 // Chunk state documented in docs/functions/bc9d7a0.md section 'Chunk state'.
-#include <cstdint>
 
 namespace native::bgfx {
 
 // Forward declarations for callees in the lift set (exact ABI from their own dossiers).
-extern "C" void sub_568ad40(void* ctx, void* item, void* key, void* val);
+extern "C" void sub_568ad40(void* ctx, void* item);
 extern "C" void sub_568c420(void* ctx, void* item);
 extern "C" void sub_5693a80(void* ctx, void* item);
-extern "C" void sub_56b8630(void* ctx, void* item);
+extern "C" void sub_56b8630(void* ctx);
 extern "C" void sub_56c9740(void* ctx);
-extern "C" void sub_5679db0(void* ctx, void* key, void* val);
+extern "C" void sub_5679db0(void* ctx, void* key);
 extern "C" void sub_6760450(void* a0, void* a1);
 extern "C" void sub_bc039a0(void* a0, void* a1, void* a2, void* a3);
 extern "C" void sub_bc03cd0(void* a0);
@@ -24,6 +23,18 @@ extern "C" void sub_e86b370(void* a0, void* a1);
 extern "C" void sub_e935700(void* ptr, std::size_t size);
 extern "C" void sub_eec6de0(void* dst, const void* src, std::size_t n);
 extern "C" void sub_eec6ec0(void* dst, const void* src, std::size_t n);
+
+// Boundary callees (not in lift set)
+extern "C" void sub_76a8a0(void* ctx, void* item);
+extern "C" void sub_9d6d0(void* dst, void* src);
+extern "C" void sub_78ed0();
+extern "C" void sub_9bc830();
+extern "C" void sub_e938cb0();
+extern "C" void sub_e938d70();
+extern "C" void sub_76ad00();
+extern "C" void sub_e935740();
+extern "C" void sub_79580();
+extern "C" void sub_2679a0();
 
 // Data slots (read at call time, exactly as the instruction does).
 extern void* data_1233e1a8;   // 0x1233E1A8 allocator object pointer ([slot]->obj, obj+8 = alloc fn)

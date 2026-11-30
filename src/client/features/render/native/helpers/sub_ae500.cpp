@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_ae500.h"
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 

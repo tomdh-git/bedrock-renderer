@@ -1,14 +1,9 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
-#include <cstddef>
 
 namespace native {
 
 static_assert(sizeof(void*) == 8, "x64");
-
-constexpr std::uintptr_t kSlotF99FFA0 = 0xF99FFA0;
 
 void sub_ebdbf10(void* lock);
 void sub_ebdbf20(void* lock);

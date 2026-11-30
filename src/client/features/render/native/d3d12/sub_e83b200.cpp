@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e83b200.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 namespace d3d12 {
@@ -116,7 +114,16 @@ namespace d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
 
 
-std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
+// Helper to get the allocator's vtable function at offset +8 (6-arg signature)
+static boundary::alloc_vtable_fn getAllocFn() {
+    void* allocator = native::gameData<void*>(0x12ADF800);
+    void* vtable = *reinterpret_cast<void**>(allocator);
+    void* fnPtr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 8);
+    return reinterpret_cast<boundary::alloc_vtable_fn>(fnPtr);
+}
+
+
+extern "C" std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
     auto* base = reinterpret_cast<unsigned char*>(a0);
     auto* hdrSlot = reinterpret_cast<std::uint64_t*>(base + 0x2000);
     auto* capSlot = reinterpret_cast<std::uint64_t*>(base + 0x2010);
@@ -141,12 +148,13 @@ std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
             } else {
                 if (hdr == 0u) {
                     // 0xe83b24f..0xe83b293
-                    void* g = *reinterpret_cast<void**>(0x12ADF800u);
-                    void* rax = native::d3d12::boundary::thunk_f99ffa0(g, 0u, 0x18u, 8u,
-                        reinterpret_cast<const void*>(0xF7CC762u), 0u);
-                    std::memset(rax, 0, 0x18);
-                    *reinterpret_cast<std::uint64_t*>(static_cast<unsigned char*>(rax) + 0x10) = 0u;
-                    hdr = reinterpret_cast<std::uint64_t>(rax);
+                    auto allocFn = getAllocFn();
+                    void* allocator = native::gameData<void*>(0x12ADF800);
+                    const void* strPtr = reinterpret_cast<const void*>(native::imageBase() + 0xF7CC762);
+                    void* allocated = allocFn(allocator, 0, 0x18, 8, strPtr, 0);
+                    std::memset(allocated, 0, 0x18);
+                    *reinterpret_cast<std::uint64_t*>(static_cast<unsigned char*>(allocated) + 0x10) = 0u;
+                    hdr = reinterpret_cast<std::uint64_t>(allocated);
                     *hdrSlot = hdr;
                 }
                 // 0xe83b29a..0xe83b2a1
@@ -156,13 +164,14 @@ std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
                     // 0xe83b2a7..0xe83b2bd
                     std::uint64_t cur = *reinterpret_cast<std::uint64_t*>(hdr + 0x08);
                     std::uint64_t* r14p = reinterpret_cast<std::uint64_t*>(cur ? cur + 0x2000u : hdr + 0x08);
-                    const void* r15 = reinterpret_cast<const void*>(0xF7CC762u);
+                    const void* r15 = reinterpret_cast<const void*>(native::imageBase() + 0xF7CC762);
                     std::uint32_t r12 = 0x2000u;
 
                     auto allocBlock = [&]() {
-                        void* g2 = *reinterpret_cast<void**>(0x12ADF800u);
-                        void* blk = native::d3d12::boundary::thunk_f99ffa0(g2, 0u, 0x2008u, 8u, r15, 0u);
-                        native::d3d12::boundary::sub_eec6ed0(blk, 0u, 0x2008u);
+                        auto allocFn2 = getAllocFn();
+                        void* allocator2 = native::gameData<void*>(0x12ADF800);
+                        void* blk = allocFn2(allocator2, 0, 0x2008, 8, r15, 0);
+                        boundary::sub_eec6ed0(blk, 0, 0x2008);
                         *r14p = reinterpret_cast<std::uint64_t>(blk);
                         hdr = *hdrSlot;
                         *reinterpret_cast<std::uint64_t*>(hdr + 0x08) = reinterpret_cast<std::uint64_t>(blk);
@@ -214,5 +223,8 @@ std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
 } // namespace d3d12
 } // namespace native
 
-// LIFT_FN registration placeholder
-// LIFT_FN("sub_e83b200", 0xe83b200, sub_e83b200);
+namespace native {
+namespace d3d12 {
+LIFT_FN(sub_e83b200, "sub_e83b200", 0xe83b200, sub_e83b200, nullptr);
+} // namespace d3d12
+} // namespace native

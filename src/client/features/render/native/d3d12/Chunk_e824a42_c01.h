@@ -5,4 +5,3 @@
 namespace native {
 // chunk state struct documented in docs/functions/e824a42.md
 } // namespace native
-EOF

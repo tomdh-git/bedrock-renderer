@@ -1,7 +1,5 @@
 // CHUNK 0xe82aaab..0xe82c2ab
 #pragma once
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -79,7 +77,6 @@ static constexpr uint32_t kOff_E178 = 0xE178;
 static constexpr uint32_t kOff_F0   = 0xF0;
 static constexpr uint32_t kOff_10E  = 0x10E;
 static constexpr uint32_t kOff_110  = 0x110;
-static constexpr uint32_t kOff_150  = 0x150;
 static constexpr uint32_t kOff_170  = 0x170;
 static constexpr uint32_t kOff_1D0  = 0x1D0;
 static constexpr uint32_t kOff_1F0  = 0x1F0;
@@ -100,20 +97,11 @@ static constexpr uint32_t kOff_9150 = 0x9150;
 static constexpr uint32_t kOff_9160 = 0x9160;
 static constexpr uint32_t kOff_D170 = 0xD170;
 
-// Data constants referenced in this chunk
-extern const __m128 kData_F441630;  // 0xF441630
-extern const __m128 kData_F08ED30;  // 0xF08ED30
-extern const __m128 kData_EF40DE0;  // 0xEF40DE0
-extern const __m128 kData_F441650;  // 0xF441650
-extern const __m128 kData_EFD3400;  // 0xEFD3400
-extern const float  kData_EF40D58;  // 0xEF40D58
+// Data constants referenced in this chunk - accessed via native::gameData<T>(rva)
+// 0xF441630, 0xF08ED30, 0xEF40DE0, 0xF441650, 0xEFD3400, 0xEF40D58
 
-// Boundary function declarations
-extern "C" void* boundary_stl_vector_grow(void* rcx, void* r8);  // 0x47E8F0
-extern "C" void* boundary_crt_memcpy(void* rsi, void* rcx, size_t rdx);  // 0xEEC6ED0
-extern "C" void* boundary_crt_memcpy_ec0(void* rsi, void* rcx, size_t rdx);  // 0xEEC6EC0
-extern "C" void  boundary_e8360f0(void* rcx, void* rdx, uint32_t r8d, uint32_t r9d);  // 0xE8360F0
-extern "C" void* boundary_vendor_alloc(void* rcx);  // [0xF99FFA0]
+// Boundary function declarations - called via native::Boundary or native::gameData
+// No extern declarations needed; use native::Boundary<R, Args...>{"sub_<rva>"} or native::gameData<Fn>(slot)
 
 // Forward declarations for lifted callees (if any in this chunk)
 // None in this chunk - all calls are to boundary functions

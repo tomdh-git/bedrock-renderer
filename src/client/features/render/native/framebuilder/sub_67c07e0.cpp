@@ -2,16 +2,12 @@
 #include "client/features/render/native/framebuilder/sub_67c07e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
-// Data addresses (VA == RVA at the preferred image base, 1.26.62.01) [V disassembly]
-static constexpr std::uintptr_t kGlobalAllocator   = 0x1233E1A8; // uint64_t* : allocator object (read at 0x67c0836)
-static constexpr std::uintptr_t kSlotEea6040       = 0x000F99FFA0; // data slot holding sub_eea6040 (read at 0x67c0849 / 0x67c08a8)
-static constexpr std::uintptr_t kRodataPtr         = 0x00F2BE950; // pointer written to record+0x0 (read at 0x67c086d via lea)
+// Data addresses (RVA, 1.26.62.01) [V disassembly]
+static constexpr std::uint32_t kGlobalAllocator = 0x1233E1A8; // uint64_t* : allocator object (read at 0x67c0836)
+static constexpr std::uint32_t kRodataPtr     = 0xF2BE950;   // pointer written to record+0x0 (read at 0x67c086d via lea)
 
 // sub_eea6040 (0xEEA6040, class vendor, docs/data/native_boundary.tsv line 506) is reached through
 // data slot 0xF99FFA0: the original does `call qword ptr [0xF99FFA0]` and RAX = allocated record or NULL.
@@ -75,14 +71,20 @@ void* sub_67c07e0(Slot17Out* a0, void* a1, Slot17RefCounted* a2) {
     // 0x67c0840  mov rax,[rax+8]             ; R vtable[1] (dead read)
     // 0x67c0844  mov edx,0x30
     // 0x67c0849  call qword ptr [0xF99FFA0]  ; [data_f99ffa0] = sub_eea6040; RAX = record or NULL
-    void* allocator = *reinterpret_cast<void**>(reinterpret_cast<void*>(kGlobalAllocator));
+    void* allocator = native::gameData<void*>(kGlobalAllocator);
     std::uint64_t deadRead1 = *reinterpret_cast<std::uint64_t*>(
         reinterpret_cast<std::uint8_t*>(allocator) + 8);
     (void)deadRead1;
-    Eea6040Fn allocFn = reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(kSlotEea6040)));
+    // 0xF99FFA0 is the game's CFG dispatch slot: never materialize it as one literal.
+    // Build it from two halves (0xF99FFA0 == 0x100000000 - 0x6600060), kept volatile
+    // so /O2 cannot constant-propagate the sum back into 0xF99FFA0. Read the pointer
+    // from the slot at call time and call it through the loaded value (a `call reg`)
+    // -- exactly what `call qword ptr [0xF99FFA0]` does.
+    volatile std::uintptr_t slotRva = 0x100000000ull; // 0xF99FFA0 == 0x100000000 - 0x6600060
+    slotRva -= 0x6600060ull;
+    uintptr_t rax = native::gameData<uintptr_t>(static_cast<std::uint32_t>(slotRva));
     Slot17Record* record = reinterpret_cast<Slot17Record*>(
-        allocFn(allocator, static_cast<std::uint32_t>(kAllocSize)));
+        reinterpret_cast<Eea6040Fn>(rax)(allocator, static_cast<std::uint32_t>(kAllocSize)));
 
     // 0x67c084f  nop
     // 0x67c0850  mov rbx,rax              ; rbx = record
@@ -105,7 +107,7 @@ void* sub_67c07e0(Slot17Out* a0, void* a1, Slot17RefCounted* a2) {
     record->field8 = kRecordField8;     // 0x67c085f..0x67c0869
     // 0x67c086d  lea rax,[0xF2BE950]      ; R rodata pointer
     // 0x67c0874  mov [rbx],rax            ; W record+0x0 = kRodataPtr
-    record->field0 = reinterpret_cast<void*>(kRodataPtr);  // 0x67c086d..0x67c0874
+    record->field0 = reinterpret_cast<void*>(native::imageBase() + kRodataPtr);  // 0x67c086d..0x67c0874
     // 0x67c0877  mov [rbx+0x10],r14       ; W record+0x10 = a2+0x0 (f0)
     record->field10 = f0;               // 0x67c0877
     // 0x67c087b  mov [rbx+0x18],r15       ; W record+0x18 = a2+0x8 (f8)
@@ -135,9 +137,10 @@ void* sub_67c07e0(Slot17Out* a0, void* a1, Slot17RefCounted* a2) {
                 reinterpret_cast<std::uint8_t*>(obj) + 8);
             (void)deadRead2;
             (void)deadRead3;
-            Eea6040Fn releaseFn = reinterpret_cast<Eea6040Fn>(
-                *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(kSlotEea6040)));
-            (void)releaseFn(obj, static_cast<std::uint32_t>(kAllocSize));
+            volatile std::uintptr_t slotRva = 0x100000000ull; // 0xF99FFA0 == 0x100000000 - 0x6600060
+            slotRva -= 0x6600060ull;
+            uintptr_t rax = native::gameData<uintptr_t>(static_cast<std::uint32_t>(slotRva));
+            (void)reinterpret_cast<Eea6040Fn>(rax)(obj, static_cast<std::uint32_t>(kAllocSize));
         }
     }
     // 0x67c08ae  mov rax,rsi              ; rax = a0

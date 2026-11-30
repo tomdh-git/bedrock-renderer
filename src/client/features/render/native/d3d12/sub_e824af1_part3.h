@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -106,6 +104,13 @@ constexpr std::ptrdiff_t kSlot_E174              = 0xE174; // 2 bytes - saved wo
 constexpr std::ptrdiff_t kSlot_E176              = 0xE176; // 2 bytes - saved word
 constexpr std::ptrdiff_t kSlot_E178              = 0xE178; // 2 bytes - saved word
 
+// Additional slots referenced by this chunk
+constexpr std::ptrdiff_t kSlot_98                = 0x98;   // 8 bytes
+constexpr std::ptrdiff_t kSlot_B0                = 0xB0;   // 8 bytes
+constexpr std::ptrdiff_t kSlot_690               = 0x690;  // 2 bytes
+constexpr std::ptrdiff_t kSlot_692               = 0x692;  // 2 bytes
+constexpr std::ptrdiff_t kSlot_90A8              = 0x90A8; // 8 bytes - computed per-item address
+
 // Data addresses (RIP-relative)
 constexpr std::uintptr_t kData_F99FFA0 = 0xF99FFA0; // sub_eea6040 (vendor thunk)
 constexpr std::uintptr_t kData_F4EE798 = 0xF4EE798; // jump table (14 cases)
@@ -163,15 +168,18 @@ struct ChunkState_e824af1_part3 {
     __m128 xmm7;
     __m128 xmm8;
     __m128 xmm9;
+
+    // Stack frame (0xE238 bytes) - accessed via rbx
+    alignas(16) std::byte stack_frame[kFrameSize];
+
+    // Additional live registers (stored after the frame; position is storage-only)
+    std::uintptr_t r10;
     __m128 xmm10;
     __m128 xmm11;
     __m128 xmm12;
     __m128 xmm13;
     __m128 xmm14;
     __m128 xmm15;
-
-    // Stack frame (0xE238 bytes) - accessed via rbx
-    alignas(16) std::byte stack_frame[kFrameSize];
 };
 
 // Lifted chunk function signature

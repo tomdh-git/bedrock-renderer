@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 // sub_e93b480 (0xe93b480, size 0x6, 1.26.62.01): the whole function is one
 // instruction, followed by one padding byte inside the 6-byte span:

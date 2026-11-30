@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e834b50.h"
 
-#include <cstdint>
 
 namespace native::d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
@@ -100,10 +99,9 @@ void sub_e834b50(void* a0) {
         if (rcx) {
             unsigned char dl = (rdi != rcx) ? 1 : 0;
             auto vtbl = *reinterpret_cast<void**>(rcx);
-            auto fn = *reinterpret_cast<void(*)(void*, unsigned char)>(static_cast<char*>(vtbl) + 0x20);
-            // call through slot 0xF99FFA0
             using SlotFn = void(*)(void*, unsigned char);
-            auto slot = *reinterpret_cast<SlotFn*>(0xF99FFA0ULL);
+            auto fn = *reinterpret_cast<SlotFn*>(static_cast<char*>(vtbl) + 0x20);
+            // call through CFG guard at 0xF99FFA0: target already in fn (was in RAX)
             fn(rcx, dl);
             *reinterpret_cast<void**>(static_cast<char*>(rdi) + 0x38) = nullptr;
         }
@@ -112,9 +110,9 @@ void sub_e834b50(void* a0) {
         if (rcx) {
             unsigned char dl2 = (static_cast<char*>(rdi) - 0x40 != rcx) ? 1 : 0;
             auto vtbl2 = *reinterpret_cast<void**>(rcx);
-            auto fn2 = *reinterpret_cast<void(*)(void*, unsigned char)>(static_cast<char*>(vtbl2) + 0x20);
             using SlotFn2 = void(*)(void*, unsigned char);
-            auto slot2 = *reinterpret_cast<SlotFn2*>(0xF99FFA0ULL);
+            auto fn2 = *reinterpret_cast<SlotFn2*>(static_cast<char*>(vtbl2) + 0x20);
+            // call through CFG guard at 0xF99FFA0: target already in fn2 (was in RAX)
             fn2(rcx, dl2);
             *reinterpret_cast<void**>(static_cast<char*>(rdi) - 8) = nullptr;
         }
@@ -130,32 +128,30 @@ void sub_e834b50(void* a0) {
 
 free_block:
     // 0xe834be4..0xe834c1a
-    void* rdx = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0x10);
-    rdx = static_cast<char*>(rdx) - static_cast<char*>(rdi);
-    if (rdx >= reinterpret_cast<void*>(0x1000)) {
+    void* rsi_plus_10 = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0x10);
+    std::uintptr_t rdx_val = static_cast<char*>(rsi_plus_10) - static_cast<char*>(rdi);
+    if (rdx_val >= 0x1000) {
         void* rax2 = *reinterpret_cast<void**>(static_cast<char*>(rdi) - 8);
-        rdi = static_cast<char*>(rdi) - 8;
-        rdi = static_cast<char*>(rdi) - static_cast<char*>(rax2);
-        if (reinterpret_cast<std::uintptr_t>(rdi) >= 0x20) {
-            // 0xe834c2a..0xe834c3d
-            *reinterpret_cast<void**>(/*rsp+0x20*/nullptr) = nullptr;
-            using SlotFn = void(*)(int,int,int,int);
-            auto slot = *reinterpret_cast<SlotFn*>(0xF9A8C78ULL);
-            slot(0,0,0,0);
+        std::uintptr_t rdi_val = static_cast<char*>(rdi) - 8 - static_cast<char*>(rax2);
+        if (rdi_val >= 0x20) {
+            // 0xe834c2a..0xe834c3d: CFG guard call at 0xF9A8C78 with target in RAX (rax2)
+            using ErrorFn = void(*)(int,int,int,int);
+            reinterpret_cast<ErrorFn>(rax2)(0,0,0,0);
         }
     // 0xe834c43..0xe834c44
-        rdx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x27);
+        rdx_val += 0x27;
         rdi = rax2;
     }
     sub_e935700(rdi);
     // zero
     // movups xmm0
-    *reinterpret_cast<unsigned __int128*>(rsi) = 0;
+    *reinterpret_cast<std::uint64_t*>(rsi) = 0;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8) = 0;
     *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x10) = 0;
     // 0xe834c22
 }
 
 // Registry entry
-LIFT_FN(sub_e834b50, "sub_e834b50", 0xe834b50, Off);
+LIFT_FN(sub_e834b50, "sub_e834b50", 0xe834b50, sub_e834b50, nullptr);
 
 } // namespace native::d3d12

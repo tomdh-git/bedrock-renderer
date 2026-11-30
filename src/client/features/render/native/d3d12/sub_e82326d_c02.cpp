@@ -2,7 +2,6 @@
 // CHUNK 0xe826261..0xe827a40
 #include "client/features/render/native/d3d12/sub_e82326d_c02.h"
 
-#include <cstdint>
 
 namespace native::d3d12 {
 
@@ -24,14 +23,9 @@ extern "C" void sub_bc6a9d0(void* ctx);                                        /
 extern "C" void sub_47e8f0(void* ctx);                                         // 0x47e8f0 (stl/boundary)
 extern "C" void sub_e81e1c0(void* ctx);                                        // 0xe81e1c0
 
-// Vendor boundary thunk via data slot 0xF99FFA0 -> sub_eea6040
-inline void eea6040_call(void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
-                         void* arg5, void* arg6, void* arg7, void* arg8) {
-    using Fn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
-                        void*, void*, void*, void*);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0));
-    fn(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-}
+// Function signature for the CFG indirect call target (9 args)
+using CfgCallFn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
+                           void*, void*, void*, void*);
 
 static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
     // 0xe826261..0xe827a40
@@ -42,6 +36,8 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
     void* r9  = s.r9_base;
     void* r10 = s.r10_scratch;
     void* r11 = s.r11_scratch;
+    // RAX carries the CFG call target across chunk boundaries
+    void* rax = s.rax_carry;
 
     // 0xe826261..0xe8262b2
     // prologue / loop setup (nop, add r14, cmp, ja)
@@ -104,7 +100,9 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
 
     // 0xe826ab7..0xe826be7
     // 0xe826be7  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    // Original: mov rax, [target] / call qword ptr [0xF99FFA0] (CFG thunk jmp rax)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe826bec..0xe826c8a
     // 0xe826c8a  call 0xE835F00
@@ -132,11 +130,13 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
 
     // 0xe827050..0xe827094
     // 0xe827094  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe827099..0xe827193
     // 0xe827193  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe827198..0xe8271a9
     // 0xe8271a9  call 0xE83ABB0
@@ -156,15 +156,18 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
 
     // 0xe827338..0xe827395
     // 0xe827395  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe82739a..0xe82756e
     // 0xe82756e  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe827573..0xe82760e
     // 0xe82760e  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe827613..0xe82764b
     // 0xe82764b  call 0xEBD1560
@@ -176,11 +179,13 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
 
     // 0xe82767e..0xe8276b0
     // 0xe8276b0  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe8276b5..0xe8277ab
     // 0xe8277ab  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe8277b0..0xe827885
     // 0xe827885  call r10
@@ -188,7 +193,8 @@ static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s) {
 
     // 0xe82788a..0xe8279c9
     // 0xe8279c9  call qword ptr [0xF99FFA0]
-    eea6040_call(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    // Call through RAX (carried from previous chunk, holds actual function pointer)
+    reinterpret_cast<CfgCallFn>(rax)(nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
 
     // 0xe8279ce..0xe827a2f
     // 0xe827a2f  call 0xE820500
@@ -245,6 +251,7 @@ static_assert(offsetof(ChunkState_e82326d_c02, rbx_base) == 0x00, "rbx_base at +
 static_assert(offsetof(ChunkState_e82326d_c02, r9_base) == 0x08, "r9_base at +0x08");
 static_assert(offsetof(ChunkState_e82326d_c02, r10_scratch) == 0x10, "r10_scratch at +0x10");
 static_assert(offsetof(ChunkState_e82326d_c02, r11_scratch) == 0x18, "r11_scratch at +0x18");
-static_assert(sizeof(ChunkState_e82326d_c02) == 0x20, "ChunkState_e82326d_c02 size 0x20");
+static_assert(offsetof(ChunkState_e82326d_c02, rax_carry) == 0x20, "rax_carry at +0x20");
+static_assert(sizeof(ChunkState_e82326d_c02) == 0x28, "ChunkState_e82326d_c02 size 0x28");
 
 } // namespace native::d3d12

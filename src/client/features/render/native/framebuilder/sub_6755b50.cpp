@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 static_assert(sizeof(void*) == 8, "6755b50: x64 ABI, pointer-sized address space");
 
@@ -53,7 +50,7 @@ void sub_6755b50(std::uintptr_t a1, void* container) {
                 // 0x6755b89 call qword ptr [0xF99FFA0]                (sub_eea6040: jmp rax -> vfptr[0](object))
                 // 0x6755b8f mov r8,rdi                                (container restored)
                 void** const vfptr1 = reinterpret_cast<void**>(obj1->vfptr);
-                boundary::g_eea6040_thunk(object1, vfptr1[0]);   // 0x6755b89 call qword ptr [0xF99FFA0]
+                reinterpret_cast<void(*)(void*)>(vfptr1[0])(object1);   // 0x6755b89 call qword ptr [0xF99FFA0]
             }
             // 0x6755b92 lock dec dword ptr [rsi+0xC]
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj1->refs0x0c)) == 0) {
@@ -62,7 +59,7 @@ void sub_6755b50(std::uintptr_t a1, void* container) {
                 // 0x6755ba2 call qword ptr [0xF99FFA0]              (sub_eea6040: jmp rax -> vfptr[1](object))
                 // 0x6755ba8 mov r8,rdi
                 void** const vfptr1b = reinterpret_cast<void**>(obj1->vfptr);
-                boundary::g_eea6040_thunk(object1, vfptr1b[1]);  // 0x6755ba2 call qword ptr [0xF99FFA0]
+                reinterpret_cast<void(*)(void*)>(vfptr1b[1])(object1);  // 0x6755ba2 call qword ptr [0xF99FFA0]
             }
         }
         // ---- slot 2: container + 0x28 (0x6755bab..0x6755be5)
@@ -71,11 +68,11 @@ void sub_6755b50(std::uintptr_t a1, void* container) {
             auto* const obj2 = reinterpret_cast<Sub6755b50Object*>(object2);
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj2->refs0x08)) == 0) {
                 void** const vfptr2 = reinterpret_cast<void**>(obj2->vfptr);
-                boundary::g_eea6040_thunk(object2, vfptr2[0]);   // 0x6755bc6 call qword ptr [0xF99FFA0]
+                reinterpret_cast<void(*)(void*)>(vfptr2[0])(object2);   // 0x6755bc6 call qword ptr [0xF99FFA0]
             }
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj2->refs0x0c)) == 0) {
                 void** const vfptr2b = reinterpret_cast<void**>(obj2->vfptr);
-                boundary::g_eea6040_thunk(object2, vfptr2b[1]);  // 0x6755bdf call qword ptr [0xF99FFA0]
+                reinterpret_cast<void(*)(void*)>(vfptr2b[1])(object2);  // 0x6755bdf call qword ptr [0xF99FFA0]
             }
         }
     }
@@ -85,13 +82,13 @@ void sub_6755b50(std::uintptr_t a1, void* container) {
         auto* const obj3 = reinterpret_cast<Sub6755b50Object*>(object3);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj3->refs0x08)) == 0) {
             void** const vfptr3 = reinterpret_cast<void**>(obj3->vfptr);
-            boundary::g_eea6040_thunk(object3, vfptr3[0]);   // 0x6755c08 call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr3[0])(object3);   // 0x6755c08 call qword ptr [0xF99FFA0]
             // 0x6755c0e lock dec dword ptr [rsi+0xC] ; 0x6755c12 jne 0x6755B61
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj3->refs0x0c)) == 0) {
                 // 0x6755c18 mov rax,[rsi] ; 0x6755c1b mov rax,[rax+8] (vfptr[1] -> RAX, dead load)
                 // 0x6755c1f mov rdx,[0xF99FFA0] ; 0x6755c26 mov rcx,rsi  (tail-call setup)
                 // 0x6755c29 add rsp,0x28 ; 0x6755c2d pop rdi ; 0x6755c2e pop rsi ; 0x6755c2f jmp rdx
-                boundary::g_eea6040_thunk(object3, vfptr3[1]);   // 0x6755c2f jmp rdx -> sub_eea6040 tail call (noreturn)
+                reinterpret_cast<void(*)(void*)>(vfptr3[1])(object3);   // 0x6755c2f jmp rdx -> sub_eea6040 tail call (noreturn)
             }
         }
     }

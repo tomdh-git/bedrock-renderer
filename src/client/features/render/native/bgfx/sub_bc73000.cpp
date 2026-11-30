@@ -1,8 +1,6 @@
 // LIFT 0xbc73000 size 0x285 1.26.62.01 bgfx::createProgram(ShaderHandle, destroy)
 #include "client/features/render/native/bgfx/sub_bc73000.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -13,6 +11,7 @@ std::uint16_t sub_bc73000(void* ctx, std::uint16_t* out, std::uint16_t shader, b
     std::uint16_t* rsi = out;
     std::uint16_t r14w = shader;
     std::uint8_t bl = destroy ? 1 : 0;
+    std::uint32_t r9d = 0;
 
     // 0xbc73000..0xbc7305e
     // Enter critical section at self+0x1C0
@@ -117,15 +116,12 @@ std::uint16_t sub_bc73000(void* ctx, std::uint16_t* out, std::uint16_t shader, b
     if (r14w != 0xFFFF && *rsi != 0xFFFF) {
         std::uint32_t r8d = ecx_hash;
         while (true) {
-            std::uint16_t slotIdx = *reinterpret_cast<std::uint16_t*>(self + bc73000_ctx::kHashIdx + r8d * 2);
+            r9d = r8d;
+            std::uint16_t slotIdx = *reinterpret_cast<std::uint16_t*>(self + bc73000_ctx::kHashIdx + r9d * 2);
             if (slotIdx == 0xFFFF) {
-                // empty slot found
-                *reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashKeys + r8d * 4) = r14w;
-                *reinterpret_cast<std::uint16_t*>(self + bc73000_ctx::kHashIdx + r8d * 2) = *rsi;
-                (*reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashCount))++;
-                break;
+                goto loc_bc731ae;
             }
-            std::uint32_t key = *reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashKeys + r8d * 4);
+            std::uint32_t key = *reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashKeys + r9d * 4);
             if (key == r14w) {
                 goto loc_bc731c5;
             }
@@ -215,8 +211,8 @@ loc_bc731ae:
     // 0xbc731ae  mov [rdi+r9*4+0x1E4CAB8],eax
     // 0xbc731b6  mov [rdi+r9*2+0x1E50AB8],dx
     // 0xbc731bf  inc dword ptr [rdi+0x1E4CAB4]
-    *reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashKeys + r8d * 4) = r14w;
-    *reinterpret_cast<std::uint16_t*>(self + bc73000_ctx::kHashIdx + r8d * 2) = *rsi;
+    *reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashKeys + r9d * 4) = r14w;
+    *reinterpret_cast<std::uint16_t*>(self + bc73000_ctx::kHashIdx + r9d * 2) = *rsi;
     (*reinterpret_cast<std::uint32_t*>(self + bc73000_ctx::kHashCount))++;
 
 loc_bc731c5:

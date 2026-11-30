@@ -1,8 +1,6 @@
 // LIFT 0xbce15d0 size 0x91 1.26.62.01 sub_bce15d0
 #include "sub_bce15d0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 
@@ -126,7 +124,7 @@ int sub_bce15d0(void* /*rcx: unused by this function*/, void* a1, void* a2, void
 // Calls out of lifted code: sub_b432e0 (0xb432e0, boundary class crt,
 // docs/data/native_boundary.tsv row 173), only on the crash path reached through the jump
 // table at image RVA 0xF44C2F0. The callee reads none of its arguments and never returns.
-// UNRESOLVED CALL = none: every call target is listed in docs/data/native_boundary.tsv.
+// Every call target is listed in docs/data/native_boundary.tsv.
 
 // Layout assertions (full set in sub_bce15d0.h; repeated here so liftcheck sees them).
 static_assert(offsetof(native::Bce15d0_Q, id0x0) == 0x00, "sub_bce15d0: Q.id0x0 at +0x00");

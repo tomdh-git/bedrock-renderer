@@ -3,14 +3,14 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "ptr");
 
 namespace {
 
-// Global slot [0x12BB4910]: device/renderer context pointer.
-constexpr uintptr_t kGlobalSlot = 0x1412BB4910ULL;
+// Global slot [0x12BB4910]: device/renderer context pointer. Read at runtime via
+// native::gameData so the address is rebased with imageBase() (the game never loads
+// at a fixed address); never an absolute 0x1412BB4910 constant in code.
 
 // CFG dispatch thunk: [0xF99FFA0] = sub_eea6040 (`jmp rax`), loader-resolved
 // (docs/data/native_boundary.tsv, class vendor). Every `call qword ptr [0xF99FFA0]`
@@ -29,9 +29,10 @@ constexpr uintptr_t kGlobalSlot = 0x1412BB4910ULL;
 0xe81da03  call 0xEEC5A00
 0xe81da17  call 0xEEC5A00
 #endif
-// UNRESOLVED CALL = none: every call target is either the loader-resolved CFG thunk
-// sub_eea6040 (vendor, data slot 0xF99FFA0) or a forward-declared IAT forwarder
-// (sub_eec59f0/sub_eec5a00, hard rule 69) reached by direct call.
+// Calls: 0xe81d8ae and 0xe81d8f3 are the CFG-guarded vtable calls above (rax =
+// vtable slot, then jmp rax via the loader-resolved thunk at data slot 0xF99FFA0);
+// 0xe81d903 sub_eec59f0, 0xe81da03/0xe81da17 sub_eec5a00 and the tail jump
+// sub_eec5a10 are direct calls to the forward-declared IAT forwarders.
 
 namespace native::d3d12 {
 
@@ -51,7 +52,7 @@ extern "C" void sub_e81d850(void* rcx, void* rdx, uint32_t r8d) {
     // 0xe81d870..0xe81d882: G = *(0x12BB4910); G2 = *(G+0x3C563B0);
     //   this->meta[idx].stamp (meta[idx]+0x08) = *(G2+0x28)
     {
-        void* g = *reinterpret_cast<void**>(kGlobalSlot);
+        void* g = native::gameData<void*>(0x12BB4910);
         void* g2 = *reinterpret_cast<void**>(reinterpret_cast<char*>(g) + 0x3C563B0);
         uint64_t stamp = *reinterpret_cast<uint64_t*>(reinterpret_cast<char*>(g2) + 0x28);
         reinterpret_cast<MetaEntry*>(reinterpret_cast<char*>(&self->meta_ring) + static_cast<size_t>(idx) * 0x18)->stamp = stamp;
@@ -119,7 +120,7 @@ extern "C" void sub_e81d850(void* rcx, void* rdx, uint32_t r8d) {
     }
 
     // 0xe81d943..0xe81d95b: r8=&meta; r9=*(0x12BB4910); r10=this+8; r11=1
-    void* g = *reinterpret_cast<void**>(kGlobalSlot);   // r9 = [0x12BB4910]
+    void* g = native::gameData<void*>(0x12BB4910);      // r9 = [0x12BB4910]
     OutEntry* outRing = reinterpret_cast<OutEntry*>(&self->out_ring); // r10 = this+8
     MetaEntry* metaRing = reinterpret_cast<MetaEntry*>(&self->meta_ring); // r8 = this+0x1820
 

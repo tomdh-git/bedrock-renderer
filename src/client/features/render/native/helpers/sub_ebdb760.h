@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -25,8 +24,8 @@
 struct SubEbdb760Layout {
     static_assert(sizeof(void*) == 8, "sub_ebdb760: x64 ABI, 8-byte return value in RAX");
     static_assert(sizeof(uint64_t) == 8, "sub_ebdb760: returned value is 64 bits");
-    static_assert(sizeof(SubEbdb760Layout) > 0, "sub_ebdb760: layout constant block");
 };
+static_assert(sizeof(SubEbdb760Layout) > 0, "sub_ebdb760: layout constant block");
 
 namespace native {
 

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -56,6 +54,7 @@ struct sub_6757320_rbx {
 
 #pragma pack(push, 1)
 // Struct for base register rdi (dereferenced in this function) [proven base, [open] name/meaning]
+// Control block with vtable at +0x0, strong refcount at +0x8, weak refcount at +0xc
 struct sub_6757320_rdi {
     void* f0;             // +0x00: R (vtable pointer)
     std::uint32_t f8;     // +0x08: RW (reference count, lock cmpxchg/dec)
@@ -70,6 +69,14 @@ struct sub_6757320_rsp {
     std::uint8_t f20;           // +0x20: R/W (xmm6 spill slot)
 };
 #pragma pack(pop)
+
+// Vtable for control block (sub_6757320_rdi) and f68 object: two virtual functions observed
+// vtable[0] = ReleaseStrong (rcx = this)
+// vtable[1] = ReleaseWeak   (rcx = this)
+struct sub_6757320_vtable {
+    void (*release_strong)(void* this_ptr);
+    void (*release_weak)(void* this_ptr);
+};
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
@@ -105,6 +112,10 @@ static_assert(sizeof(sub_6757320_rdi) >= 0x10, "sub_0x6757320 rdi sizeof lower b
 
 static_assert(offsetof(sub_6757320_rsp, f20) == 0x20, "sub_0x6757320 rsp+0x20 field");
 static_assert(sizeof(sub_6757320_rsp) >= 0x21, "sub_0x6757320 rsp sizeof lower bound");
+
+static_assert(offsetof(sub_6757320_vtable, release_strong) == 0x0, "vtable+0x0 release_strong");
+static_assert(offsetof(sub_6757320_vtable, release_weak) == 0x8, "vtable+0x8 release_weak");
+static_assert(sizeof(sub_6757320_vtable) >= 0x10, "vtable sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). The prologue saves r15/r14/rsi/rdi/rbx and takes the
 // container pointer in rcx; no return value is established by the listing.

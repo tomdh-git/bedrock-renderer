@@ -3,8 +3,6 @@
 // Chunk state for sub_bc82ad0 range 0xbc864bb..0xbc864df
 // Final chunk of sub_bc82ad0 - tail of 7th FNV-1a hash iteration.
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declaration for the jump target (continuation in same function)
 namespace native {

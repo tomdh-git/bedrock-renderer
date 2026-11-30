@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -32,6 +30,25 @@ static constexpr uint32_t kBcc7570AllocSize = 0x18;             // 0xbcc760d
 static constexpr uint32_t kBcc7570MinBucket = 0x1;               // 0xbcc76b6
 static constexpr uint32_t kBcc7570MaxBucket = 0x9;               // 0xbcc76b6
 static constexpr uint32_t kBcc7570Threshold = 0x200;             // 0xbcc76d7
+
+// Map structure (self) layout as accessed in the disassembly.
+struct Map {
+    float load_factor;        // +0x00
+    uintptr_t bucket_array;   // +0x08
+    uintptr_t size;           // +0x10
+    uintptr_t node_sentinel;  // +0x18
+    uintptr_t bucket_end;     // +0x20
+    uintptr_t unk_28;         // +0x28
+    uintptr_t mask_minus_1;   // +0x30
+    uintptr_t unk_38;         // +0x38
+};
+
+// Node structure layout as accessed in the disassembly.
+struct Node {
+    uintptr_t next;       // +0x00
+    uintptr_t prev;       // +0x08
+    uint16_t key_bytes;   // +0x10 (2 bytes at +0x10 and +0x11)
+};
 
 // Signature: void* sub_bcc7570(void* this /*rcx*/, const void* key /*rdx*/, void* out_result /*r8*/)
 // Returns rax = out_result (rsi).

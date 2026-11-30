@@ -2,7 +2,6 @@
 #include "sub_1a459d0.h"
 
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
 
 // sub_e935700 is lift set; forward-declared here rather than including sub_e935700.h
 // (that unit's header has a static_assert on its own partial-layout type that MSVC
@@ -63,7 +62,7 @@ void* sub_1a459d0(void* a0) {
             // 0x1a459ee  mov rcx,rdi          RCX = object
             // 0x1a459f1  call qword ptr [0xF99FFA0]   -> sub_eea6040: jmp rax -> vfptr[0](object)
             void** const vfptr = *reinterpret_cast<void***>(object);   // 0x1a459e8/0x1a459eb vfptr[0] load
-            boundary::g_eea6040_thunk(object, vfptr[0]);   // 0x1a459f1 call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr[0])(object);   // 0x1a459f1 call qword ptr [0xF99FFA0] -> vfptr[0](object)
         }
 
         // 0x1a459f7  lock dec dword ptr [rdi+0xC]    W *(object+0xC)
@@ -75,7 +74,7 @@ void* sub_1a459d0(void* a0) {
             // 0x1a45a04  mov rcx,rdi          RCX = object
             // 0x1a45a07  call qword ptr [0xF99FFA0]   -> sub_eea6040: jmp rax -> vfptr[1](object)
             void** const vfptr = *reinterpret_cast<void***>(object);   // 0x1a459fd/0x1a45a00 vfptr[1] load
-            boundary::g_eea6040_thunk(object, vfptr[1]);   // 0x1a45a07 call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr[1])(object);   // 0x1a45a07 call qword ptr [0xF99FFA0] -> vfptr[1](object)
         }
     }
 

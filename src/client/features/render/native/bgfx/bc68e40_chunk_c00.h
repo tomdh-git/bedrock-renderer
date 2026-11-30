@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 
@@ -36,8 +34,5 @@ void sub_bc5f110(std::uint32_t sev, const char* msg, std::uint32_t a, std::uint3
 void sub_bc7a3d0(void* self, std::uint32_t idx, std::uint32_t size);         // 0xbc7a3d0 guarded alloc
 void sub_bc6abd0(void* ctx, void* cmdbuf);                                   // 0xbc6abd0 flush/emit
 void sub_bc68840(void* ctx, void* cmdbuf);                                   // 0xbc68840 begin/init step
-// 0xeea6040 is a vendor thunk resolved through data slot 0xF99FFA0.
-void sub_eea6040(void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
-                 void* arg5, void* arg6, void* arg7, void* arg8);
 
 }  // namespace native

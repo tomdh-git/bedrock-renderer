@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "675b450: x64 ABI, pointer-sized address space");
 static_assert(offsetof(native::BgfxFrameBuilder, field0x10) == 0x10, "675b450: field0x10 at +0x10");

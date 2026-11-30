@@ -1,10 +1,8 @@
 // LIFT 0xc2625e0 size 0x130 1.26.62.01 sub_c2625e0
+// CHUNK 0xc2625e0..0xc262710
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2625e0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -18,10 +16,10 @@ static_assert(offsetof(sub_c2625e0_rax, f50) == 0x50, "sub_c2625e0 layout rax+0x
 // Bare lines (two spaces after the address) are parsed by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
 // All four calls target boundary functions:
-//   0xc262666  call qword ptr [0xF99FFA0]  -> sub_eea6040   (boundary: vendor allocator thunk)
-//   0xc2626d0  call qword ptr [0xF99FFA0]  -> sub_eea6040   (refcounted-target vtable slot 0)
-//   0xc2626e7  call qword ptr [0xF99FFA0]  -> sub_eea6040   (refcounted-target vtable slot 1)
-//   0xc262705  call 0x9BC830               -> sub_9bc830    (boundary: alloc)
+//   0xc262666  call qword ptr [0xF99FFA0]  -> guarded indirect call, target = RAX
+//   0xc2626d0  call qword ptr [0xF99FFA0]  -> refcounted-target vtable slot 0, target = RAX
+//   0xc2626e7  call qword ptr [0xF99FFA0]  -> refcounted-target vtable slot 1, target = RAX
+//   0xc262705  call 0x9BC830               -> direct call to sub_9bc830
 // All calls target boundary functions; none are pending.
 #if 0
 0xc262666  call qword ptr [0xF99FFA0]
@@ -32,9 +30,6 @@ static_assert(offsetof(sub_c2625e0_rax, f50) == 0x50, "sub_c2625e0 layout rax+0x
 
 // Ranges: every instruction of [0xc2625e0, 0xc262710) is covered by a block range comment
 // and/or a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-extern "C" void* sub_eea6040(void* allocator, std::uint64_t size);
-extern "C" void* sub_9bc830(std::uint64_t size);
 
 namespace {
 
@@ -115,22 +110,25 @@ uintptr_t sub_c2625e0(void* self, sub_c2625e0_rdx* a1, sub_c2625e0_r8* a2) {
     void* const a1_vtable = a1->f0;                // 0xc262622 mov r14,[rdx]
     void* const a2_user = a2->f0;                  // 0xc262625 mov rbx,[r8]
     sub_c2625e0_r14* savedRefTarget = refTarget;   // [rbp+0x08] = rax (read at 0xc2626a0)
+    void* const allocatorInterfaceRaw =
+        native::gameData<void*>(0x01233E1A8);      // 0xc262653 mov rcx,[0x01233E1A8] (rebased)
     sub_c2625e0_rcx* const allocatorInterface =
-        reinterpret_cast<sub_c2625e0_rcx*>(
-            *reinterpret_cast<void**>(0x01233E1A8)); // 0xc262653 mov rcx,[0x01233E1A8]
+        reinterpret_cast<sub_c2625e0_rcx*>(allocatorInterfaceRaw);
     (void)allocatorInterface->f0;                  // 0xc26265a mov rax,[rcx] (dead read)
-    (void)*reinterpret_cast<void**>(
-        reinterpret_cast<uintptr_t>(allocatorInterface) + 8); // 0xc26265d mov rax,[rax+8] (dead read)
+    void* const rax =
+        *reinterpret_cast<void**>(                 // 0xc26265d mov rax,[rax+8] -> RAX holds the call target
+            reinterpret_cast<uintptr_t>(allocatorInterface->f0) + 8);
     sub_c2625e0_rax* obj =
-        reinterpret_cast<sub_c2625e0_rax*>(sub_eea6040(allocatorInterface, 0x58ULL));
-                                                     // 0xc262661 edx=0x58; 0xc262666 call [0xF99FFA0]
+        reinterpret_cast<sub_c2625e0_rax*>(
+            reinterpret_cast<Eea6040Fn*>(rax)(allocatorInterface, 0x58ULL));
+                                                     // 0xc262661 edx=0x58; 0xc262666 guarded indirect call through RAX
     if (obj == nullptr) {                          // 0xc262670 test / 0xc262673 je L_0xc262700
         // 0xc262700..0xc262710: basic block 9
         // 0xc262700  mov ecx,0x58
         // 0xc262705  call 0x9BC830                ; -> sub_9bc830
         // 0xc26270a  nop
         // 0xc26270b  jmp 0xC262679                ; -> goto block 4
-        sub_9bc830(0x58ULL);
+        reinterpret_cast<Sub9bc830Fn*>(native::imageBase() + 0x9BC830)(0x58ULL);  // 0xc262705 call 0x9BC830
         // Original falls into block 4 with RDI untouched (its entry/caller value);
         // here obj is null, so the block-4 stores below target null and fault the
         // same way the original faults/corrupts on a stale RDI.
@@ -155,8 +153,8 @@ uintptr_t sub_c2625e0(void* self, sub_c2625e0_rdx* a1, sub_c2625e0_r8* a2) {
     // 0xc2626bb  test r14,r14
     // 0xc2626be  je short 0xC2626ED      ; -> if r14 == 0 goto L_0xc2626ed
     obj->f8 = 0x100000001ULL;                         // 0xc262683
-    obj->f0 = reinterpret_cast<void*>(0x00EFFC850ULL); // 0xc26268e
-    obj->f10 = reinterpret_cast<void*>(0x00F478480ULL); // 0xc262698
+    obj->f0 = reinterpret_cast<void*>(native::imageBase() + 0x00EFFC850ULL); // 0xc26268e
+    obj->f10 = reinterpret_cast<void*>(native::imageBase() + 0x00F478480ULL); // 0xc262698
     obj->f18 = a1_vtable;                            // 0xc26269c
     sub_c2625e0_r14* r14 = savedRefTarget;           // 0xc2626a0 mov r14,[rbp+8]
     obj->f20 = r14;                                  // 0xc2626a4

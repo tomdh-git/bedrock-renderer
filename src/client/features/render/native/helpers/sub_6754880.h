@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 
@@ -53,11 +51,7 @@ static_assert(offsetof(sub_6754880_ctrl, f8) == 0x08, "sub_6754880 ctrl f8 at +0
 static_assert(offsetof(sub_6754880_ctrl, fc) == 0x0c, "sub_6754880 ctrl fc at +0x0c");
 static_assert(sizeof(sub_6754880_ctrl) >= 0x10, "sub_6754880 ctrl sizeof lower bound");
 
-// sub_eea6040 (boundary/vendor, via data slot 0xF99FFA0):
-//   std::uintptr_t sub_eea6040(void* object, void* vfptr_entry);
-//   Invoked with object = control block pointer, vfptr_entry = vtable[0] or vtable[1].
-//   Return value is ignored by the caller.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
+
 
 // Signature (x64 Microsoft ABI): RCX = self (pointer to sub_6754880_state).
 // Return value in RAX is path-dependent: f28 (array1 cursor) when exiting via block 12,

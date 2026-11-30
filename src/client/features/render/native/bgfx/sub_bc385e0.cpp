@@ -2,7 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc385e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
 
 // Layout assertions (definitions live in sub_bc385e0.h; repeated here so
 // liftcheck sees them in the source file).
@@ -79,17 +78,6 @@ namespace native::bgfx {
 extern "C" __declspec(noreturn) void sub_75720();           // boundary stl
 extern "C" __declspec(noreturn) void sub_9bc830(std::uint64_t size);  // boundary alloc
 
-// data_f440770: the vtable address loaded by `lea rax,[0xF440770]` at 0xbc38623
-// and stored at out+0x00 as the object's vptr. RVA 0xF440770 -> VA 0x14F440770
-// at image base 0x140000000. [V: rdis dis, data_f440770]
-static constexpr void* g_vtable_f440770 = reinterpret_cast<void*>(0x14F440770ULL);
-
-// Global at VA 0x15233E1A8 (= image base 0x140000000 + RVA 0x1233E1A8).
-// Holds a pointer P to an allocator object; the allocator function is
-// (*P)[1] = vtable[1], called as allocFn(P, size) with rcx=P, rdx=size
-// via the CFG thunk [0xF99FFA0]. [V: rdis dis, data_1233e1a8]
-static void** g_allocObj = reinterpret_cast<void**>(0x15233E1A8ULL);
-
 // footprint: every byte written to *a0. Writes to a1+0x38 (zeroed), a3+0x8/0x48/0x50
 // (zeroed) are out-of-function side effects on inputs, not declared (same
 // convention as sub_bc2bca0).
@@ -130,8 +118,8 @@ extern "C" void* sub_bc385e0(void* a0, void* a1, void* a2, void* a3) {
     std::memset(out->pad_0x08, 0, sizeof(out->pad_0x08));   // 0xbc3860b + 0xbc3860f: out+0x08..0x27 = 0
     out->f28 = 0xF;                                          // 0xbc38613
     out->f30 = 0;                                            // 0xbc3861b
-    out->vptr = g_vtable_f440770;                            // 0xbc38623..0xbc3862a
-    out->f70 = 0;                                            // 0xbc38631
+    out->vptr = reinterpret_cast<void*>(native::imageBase() + 0xF440770);  // 0xbc38623..0xbc3862a
+    out->f70 = nullptr;                                      // 0xbc38631
 
     // 0xbc38631..0xbc38688: [a1+0x38] handling
     //   0xbc38639  mov rcx,[rdx+0x38]   rcx = [a1+0x38]
@@ -373,7 +361,7 @@ extern "C" void* sub_bc385e0(void* a0, void* a1, void* a2, void* a3) {
         const std::uint64_t sizeOrF = size | 0xF;             // 0xbc38860..0xbc38863
         const std::uint64_t r12 = (sizeOrF >= 0x17) ? sizeOrF : 0x16ull; // 0xbc38867..0xbc38871
         // 0xbc38875..0xbc3887f: allocFn = (*g_allocObj)[1]
-        void* P = *g_allocObj;                                // 0xbc38875
+        void* P = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8); // 0xbc38875
         void** vt = reinterpret_cast<void**>(P);              // 0xbc3887c: rax = [rcx] = *P
         using AllocFn = void* (*)(void*, std::uint64_t);
         AllocFn allocFn = reinterpret_cast<AllocFn>(vt[1]);   // 0xbc3887f: rax = [rax+8] = vtable[1]

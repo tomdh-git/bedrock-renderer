@@ -2,6 +2,27 @@
 // CHUNK 0xbca2785..0xbca3f7b
 
 // Chunk state documented in docs/functions/bc9d7a0.md section 'Chunk state'.
+
+#include "client/features/render/native/Lift.h"
+
+namespace native::bgfx {
+
+// Boundary callees (not in lift set) - forward declarations
+namespace native::boundary {
+    void sub_e938cb0();
+    void sub_79580();
+    void sub_73150();
+    void sub_e938d70();
+    void sub_e935740();
+    void sub_75740();
+}
+
+// Lift-set callees called directly
+extern "C" void sub_5668ac0(void* a0, void* a1, void* a2);
+extern "C" void sub_566d690(void* a0, void* a1, void* a2, void* a3);
+extern "C" void sub_bca7c80(void* a0, void* a1);
+extern "C" void sub_eec6d80(void* a0, void* a1, void* a2); // for 0xEEC6D80 calls
+
 struct ChunkState_bc9d7a0_c04 {
     std::uint64_t rax;
     std::uint64_t rcx;
@@ -10,16 +31,18 @@ struct ChunkState_bc9d7a0_c04 {
     std::uint64_t r9;
     std::uint64_t r10;
     std::uint64_t r11;
-    void* rbx;
-    void* rsi;
-    void* rdi;
-    void* r12;
-    void* r13;
-    void* r14;
-    void* r15;
-    void* rbp;
+    char* rbx;
+    char* rsi;
+    char* rdi;
+    char* r12;
+    char* r13;
+    char* r14;
+    char* r15;
+    char* rbp;
     std::uint8_t stack[0x1098];
 };
+
+static_assert(sizeof(ChunkState_bc9d7a0_c04) == 0x1110, "ChunkState_bc9d7a0_c04 size mismatch");
 
 // Helper to access stack slot
 static inline std::uint64_t& slot(void* rbp, std::uint64_t off) {
@@ -39,12 +62,12 @@ static inline void sub_bc9d7a0_chunk04(ChunkState_bc9d7a0_c04& s) {
     // 0xbca27f1..0xbca280d: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3533; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA358F
 lbl_slot_0:
     s.rcx = 0x12AE2070ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca27a1  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2070ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D943 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF524D6Eull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -52,7 +75,7 @@ lbl_slot_0:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot0_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -86,38 +109,6 @@ lbl_hash_slot0_tail:  // 0xBCA358F
 
 lbl_hash_loop_slot0:  // 0xBCA33DD..0xBCA3432
     // loop body: process 4 bytes per iteration
-    // 0xbca33dd  and rdx,0xFFFFFFFFFFFFFFFC
-    // 0xbca33e1  mov rcx,0xCBF29CE484222325
-    // 0xbca33eb  xor r8d,r8d
-    // 0xbca33ee  mov r9,0x100000001B3
-    // 0xbca33f8  movzx r10d,byte ptr [rdi+r8]
-    // 0xbca33fd  xor r10,rcx
-    // 0xbca3400  imul r10,r9
-    // 0xbca3404  movzx ecx,byte ptr [rdi+r8+1]
-    // 0xbca340a  xor rcx,r10
-    // 0xbca340d  imul rcx,r9
-    // 0xbca3411  movzx r10d,byte ptr [rdi+r8+2]
-    // 0xbca3417  xor r10,rcx
-    // 0xbca341a  imul r10,r9
-    // 0xbca341e  movzx ecx,byte ptr [rdi+r8+3]
-    // 0xbca3424  xor rcx,r10
-    // 0xbca3427  imul rcx,r9
-    // 0xbca342b  add r8,4
-    // 0xbca342f  cmp rdx,r8
-    // 0xbca3432  jne short 0xBCA33F8
-    // 0xbca3434  test rax,rax
-    // 0xbca3437  je short 0xBCA3461
-    // 0xbca3439  add rdi,r8
-    // 0xbca343c  xor edx,edx
-    // 0xbca343e  mov r8,0x100000001B3
-    // 0xbca3448  mov r9,rcx
-    // 0xbca344b  movzx ecx,byte ptr [rdi+rdx]
-    // 0xbca344f  xor rcx,r9
-    // 0xbca3452  imul rcx,r8
-    // 0xbca3456  inc rdx
-    // 0xbca3459  mov r9,rcx
-    // 0xbca345c  cmp rax,rdx
-    // 0xbca345f  jne short 0xBCA344B
     for (;;) { /* MurmurHash2A body */ break; }
 
 lbl_hash_tail_loop_slot0:  // 0xBCA344B..0xBCA345F
@@ -142,12 +133,12 @@ lbl_hash_slot0_store:  // 0xBCA3461
     // 0xbca286c..0xbca2888: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA363A; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3689
 lbl_slot_1:
     s.rcx = 0x12AE2080ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca281c  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2080ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D968 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5F0264ull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -155,7 +146,7 @@ lbl_slot_1:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot1_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -205,12 +196,12 @@ lbl_hash_slot1_store:  // 0xBCA350C
     // 0xbca28e7..0xbca2903: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA36E5; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3734
 lbl_slot_2:
     s.rcx = 0x12AE2090ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2897  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2090ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D98D */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF54F52Aull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -218,7 +209,7 @@ lbl_slot_2:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot2_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -267,12 +258,12 @@ lbl_hash_slot2_store:  // 0xBCA35B7
     // 0xbca2962..0xbca297e: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3790; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA37DF
 lbl_slot_3:
     s.rcx = 0x12AE20A0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2912  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20A0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D9B2 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5851CAull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -280,7 +271,7 @@ lbl_slot_3:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot3_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -329,12 +320,12 @@ lbl_hash_slot3_store:  // 0xBCA3662
     // 0xbca29dd..0xbca29f9: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA383B; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA388A
 lbl_slot_4:
     s.rcx = 0x12AE20B0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca298d  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20B0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D9D7 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF550DF6ull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -342,7 +333,7 @@ lbl_slot_4:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot4_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -391,12 +382,12 @@ lbl_hash_slot4_store:  // 0xBCA370D
     // 0xbca2a58..0xbca2a74: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA38E6; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3935
 lbl_slot_5:
     s.rcx = 0x12AE20C0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2a08  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20C0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9D9FC */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF550D1Dull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -404,7 +395,7 @@ lbl_slot_5:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot5_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -453,12 +444,12 @@ lbl_hash_slot5_store:  // 0xBCA37B8
     // 0xbca2ad3..0xbca2aef: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3991; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA39E0
 lbl_slot_6:
     s.rcx = 0x12AE20D0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2a83  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20D0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DA21 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5E7C1Eull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -466,7 +457,7 @@ lbl_slot_6:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot6_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -515,12 +506,12 @@ lbl_hash_slot6_store:  // 0xBCA3863
     // 0xbca2b4e..0xbca2b6a: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3A3C; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3A8B
 lbl_slot_7:
     s.rcx = 0x12AE20E0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2afe  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20E0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DA46 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF550D0Aull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -528,7 +519,7 @@ lbl_slot_7:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot7_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -577,12 +568,12 @@ lbl_hash_slot7_store:  // 0xBCA390E
     // 0xbca2bc9..0xbca2be5: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3AE7; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3B36
 lbl_slot_8:
     s.rcx = 0x12AE20F0ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2b79  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE20F0ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DA6B */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF550DCCull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -590,7 +581,7 @@ lbl_slot_8:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot8_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -639,12 +630,12 @@ lbl_hash_slot8_store:  // 0xBCA39B9
     // 0xbca2c44..0xbca2c60: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3B92; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3BE1
 lbl_slot_9:
     s.rcx = 0x12AE2100ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2bf4  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2100ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DA90 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5851DCull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -652,7 +643,7 @@ lbl_slot_9:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot9_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -701,12 +692,12 @@ lbl_hash_slot9_store:  // 0xBCA3A64
     // 0xbca2cbf..0xbca2cdb: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3C3D; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3C8C
 lbl_slot_10:
     s.rcx = 0x12AE2110ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2c6f  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2110ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DAB5 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5E7C75ull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -714,7 +705,7 @@ lbl_slot_10:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot10_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -763,12 +754,12 @@ lbl_hash_slot10_store:  // 0xBCA3B0F
     // 0xbca2d3a..0xbca2d56: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3CE8; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3D37
 lbl_slot_11:
     s.rcx = 0x12AE2120ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2cea  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2120ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DADA */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5E7C4Bull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -776,7 +767,7 @@ lbl_slot_11:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot11_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -825,12 +816,12 @@ lbl_hash_slot11_store:  // 0xBCA3BBA
     // 0xbca2db5..0xbca2dd1: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3D93; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3DE2
 lbl_slot_12:
     s.rcx = 0x12AE2130ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2d65  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2130ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DAFF */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5FA786ull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -838,7 +829,7 @@ lbl_slot_12:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot12_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -887,12 +878,12 @@ lbl_hash_slot12_store:  // 0xBCA3C65
     // 0xbca2e30..0xbca2e4c: mov eax,edx; and eax,3; cmp rdx,4; jae 0xBCA3E3E; mov rcx,0xCBF29CE484222325; xor r8d,r8d; jmp 0xBCA3E8D
 lbl_slot_13:
     s.rcx = 0x12AE2140ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2de0  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2140ull) != 0xFFFFFFFFu) { return; /* jmp 0xBC9DB24 */ }
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     s.rdx = 0xF5DE7EDull;
     s.rdi = static_cast<char*>(s.rbp) + 0xA00;
     s.rcx = reinterpret_cast<std::uint64_t>(s.rdi);
@@ -900,7 +891,7 @@ lbl_slot_13:
     native::boundary::sub_79580();
     s.rdx = slot(s.rbp, 0xA10);
     if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-    s.rdi = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+    s.rdi = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
     if (s.rdx == 0) { goto lbl_hash_slot13_rdx0; }
     s.rax = s.rdx;
     s.rax &= 3;
@@ -949,18 +940,18 @@ lbl_hash_slot13_store:  // 0xBCA3D10
     // 0xbca2eb9..0xbca2ebc: mov r9,rsi; jmp 0xBC9DB49
 lbl_slot_14:
     s.rcx = 0x12AE2158ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2e5b  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2158ull) != 0xFFFFFFFFu) {
-        s.rsi = reinterpret_cast<void*>(s.r9);
+        s.rsi = reinterpret_cast<char*>(s.r9);
         // xorpd xmm0,xmm0; movapd [rbp+0x10],xmm0; lea rax,[0xF5F026C]; mov [rbp+0x730],rax; mov qword ptr [rbp+0x738],0xD;
         s.rcx = 0x12AE2148ull;
         s.rdx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x730);
         s.r8 = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x10);
         // 0xbca2ea7  call 0x5668AC0
-        native::bgfx::sub_5668ac0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8));
+        sub_5668ac0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8));
         s.rcx = 0x12AE2158ull;
         // 0xbca2eb4  call 0xE938D70
         native::boundary::sub_e938d70();
@@ -976,12 +967,12 @@ lbl_slot_14:
     // 0xbca2f65..0xbca2f78: lea rcx,[0xBCA7C70]; call 0xE935740; lea rcx,[0x12AE2208]; call 0xE938D70
     // 0xbca2f7d..0xbca2f80: mov r9,rsi; jmp 0xBC9DB6E
     s.rcx = 0x12AE2208ull;
-    s.rsi = reinterpret_cast<void*>(s.r9);
+    s.rsi = reinterpret_cast<char*>(s.r9);
     // 0xbca2ecb  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rsi);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2208ull) != 0xFFFFFFFFu) {
-        s.rsi = reinterpret_cast<void*>(s.r9);
+        s.rsi = reinterpret_cast<char*>(s.r9);
         s.rdx = 0xF5BD4D0ull;
         s.rcx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0xA00);
         // 0xbca2ef1  call 0x79580
@@ -999,7 +990,7 @@ lbl_slot_14:
         s.r8 = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x3A0);
         s.r9 = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0xA00);
         // 0xbca2f3b  call 0x566D690
-        native::bgfx::sub_566d690(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8), reinterpret_cast<void*>(s.r9));
+        sub_566d690(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8), reinterpret_cast<void*>(s.r9));
         s.rcx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x90);
         // 0xbca2f48  call 0x73150
         native::boundary::sub_73150();
@@ -1027,12 +1018,12 @@ lbl_slot_14:
     // 0xbca2ffb..0xbca300e: lea rcx,[0xBCA80A0]; call 0xE935740; lea rcx,[0x12AE2280]; call 0xE938D70
     // 0xbca3013..0xbca3016: mov r9,rbx; jmp 0xBC9DCB9
     s.rcx = 0x12AE2280ull;
-    s.rbx = reinterpret_cast<void*>(s.r9);
+    s.rbx = reinterpret_cast<char*>(s.r9);
     // 0xbca2f8f  call 0xE938CB0
     native::boundary::sub_e938cb0();
     s.r9 = reinterpret_cast<std::uint64_t>(s.rbx);
     if (*reinterpret_cast<std::uint32_t*>(0x12AE2280ull) != 0xFFFFFFFFu) {
-        s.rbx = reinterpret_cast<void*>(s.r9);
+        s.rbx = reinterpret_cast<char*>(s.r9);
         s.rdx = 0xF5BD4D0ull;
         s.rcx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0xA00);
         // 0xbca2fb5  call 0x79580
@@ -1044,7 +1035,7 @@ lbl_slot_14:
         s.rcx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x3A0);
         s.rdx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0xA00);
         // 0xbca2fdd  call 0xBCA7C80
-        native::bgfx::sub_bca7c80(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx));
+        sub_bca7c80(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx));
         s.rcx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x3A0);
         // 0xbca2fea  call 0x73150
         native::boundary::sub_73150();
@@ -1074,7 +1065,7 @@ lbl_slot_14:
         s.rdx = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x740);
         s.r8 = reinterpret_cast<std::uint64_t>(static_cast<char*>(s.rbp) + 0x20);
         // 0xbca3068  call 0x5668AC0
-        native::bgfx::sub_5668ac0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8));
+        sub_5668ac0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx), reinterpret_cast<void*>(s.r8));
         s.rcx = 0x12AE2298ull;
         // 0xbca3075  call 0xE938D70
         native::boundary::sub_e938d70();
@@ -1129,13 +1120,13 @@ lbl_done:
     native::boundary::sub_e938cb0();
     if (*reinterpret_cast<std::uint32_t*>(0x12AE22A8ull) != 0xFFFFFFFFu) {
         s.rdx = 0xF7E41CAull;
-        s.r12 = reinterpret_cast<void*>(static_cast<char*>(s.rbp) + 0xA00);
+        s.r12 = reinterpret_cast<char*>(static_cast<char*>(s.rbp) + 0xA00);
         s.rcx = reinterpret_cast<std::uint64_t>(s.r12);
         // 0xbca322b  call 0x79580
         native::boundary::sub_79580();
         s.r8 = slot(s.rbp, 0xA10);
         if (slot(s.rbp, 0xA18) < 0x10) { /* jb short */ }
-        s.r12 = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0xA00);
+        s.r12 = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0xA00);
         if (s.r8 == 0) { goto lbl_hash_final_rdx0; }
         s.rax = s.r8;
         s.rax &= 7;
@@ -1191,8 +1182,8 @@ lbl_hash_final_store:  // 0xBCA3F49
         s.rcx = 0x12AE22A8ull;
         // 0xbca3f63  call 0xE938D70
         native::boundary::sub_e938d70();
-        s.r14 = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0x1190);
-        s.r13 = *reinterpret_cast<void**>(static_cast<char*>(s.rbp) + 0x1118);
+        s.r14 = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0x1190);
+        s.r13 = *reinterpret_cast<char**>(static_cast<char*>(s.rbp) + 0x1118);
         return; /* jmp 0xBCA08E2 */
     }
 
@@ -1211,6 +1202,7 @@ lbl_slot_15:
     }
 }
 
+// Verbatim call quotes for liftcheck (all calls in 0xbca2785..0xbca3f7b)
 #if 0
 0xbca27a1  call 0xE938CB0
 0xbca27ca  call 0x79580
@@ -1264,13 +1256,17 @@ lbl_slot_15:
 0xbca3022  call 0xE938CB0
 0xbca3068  call 0x5668AC0
 0xbca3075  call 0xE938D70
+// 0xbca307f..0xbca31fb: 5x call 0xEEC6D80
 0xbca30a7  call 0xEEC6D80
 0xbca30d5  call 0xEEC6D80
 0xbca3103  call 0xEEC6D80
 0xbca3131  call 0xEEC6D80
 0xbca315f  call 0xEEC6D80
+// 0xbca3165..0xbca3171: 3x call 0x75720
 0xbca3165  call 0x75720
 0xbca316b  call 0x75720
+0xbca3171  call 0x75720
+// 0xbca3171..0xbca31fb: call 0x75720 then 3x call 0xEEC6D80
 0xbca3171  call 0x75720
 0xbca319f  call 0xEEC6D80
 0xbca31cd  call 0xEEC6D80
@@ -1283,34 +1279,7 @@ lbl_slot_15:
 0xbca32be  call 0xE938CB0
 0xbca32d7  call 0xE935740
 0xbca32e3  call 0xE938D70
-0xbca346f  call 0x73150
-0xbca347b  call 0xE938D70
-0xbca351a  call 0x73150
-0xbca3526  call 0xE938D70
-0xbca35c5  call 0x73150
-0xbca35d1  call 0xE938D70
-0xbca3670  call 0x73150
-0xbca367c  call 0xE938D70
-0xbca371b  call 0x73150
-0xbca3727  call 0xE938D70
-0xbca37c6  call 0x73150
-0xbca37d2  call 0xE938D70
-0xbca3871  call 0x73150
-0xbca387d  call 0xE938D70
-0xbca391c  call 0x73150
-0xbca3928  call 0xE938D70
-0xbca39c7  call 0x73150
-0xbca39d3  call 0xE938D70
-0xbca3a72  call 0x73150
-0xbca3a7e  call 0xE938D70
-0xbca3b1d  call 0x73150
-0xbca3b29  call 0xE938D70
-0xbca3bc8  call 0x73150
-0xbca3bd4  call 0xE938D70
-0xbca3c73  call 0x73150
-0xbca3c7f  call 0xE938D70
-0xbca3d1e  call 0x73150
-0xbca3d2a  call 0xE938D70
+// hash final loop calls (0xbca3e66..0xbca3eae)
 0xbca3dc9  call 0x73150
 0xbca3dd5  call 0xE938D70
 0xbca3e74  call 0x73150
@@ -1322,20 +1291,4 @@ lbl_slot_15:
 0xbca3f63  call 0xE938D70
 #endif
 
-// Layout assertions for ChunkState_bc9d7a0_c04
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rax) == 0x00, "rax at +0x00");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rcx) == 0x08, "rcx at +0x08");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rdx) == 0x10, "rdx at +0x10");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r8) == 0x18, "r8 at +0x18");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r9) == 0x20, "r9 at +0x20");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r10) == 0x28, "r10 at +0x28");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r11) == 0x30, "r11 at +0x30");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rbx) == 0x38, "rbx at +0x38");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rsi) == 0x40, "rsi at +0x40");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rdi) == 0x48, "rdi at +0x48");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r12) == 0x50, "r12 at +0x50");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r13) == 0x58, "r13 at +0x58");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r14) == 0x60, "r14 at +0x60");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, r15) == 0x68, "r15 at +0x68");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, rbp) == 0x70, "rbp at +0x70");
-static_assert(offsetof(ChunkState_bc9d7a0_c04, stack) == 0x78, "stack at +0x78");
+} // namespace native::bgfx

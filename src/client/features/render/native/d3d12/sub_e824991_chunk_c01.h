@@ -2,8 +2,6 @@
 // LIFT 0xe824991 size 0x8b52 1.26.62.01 sub_e824991
 // CHUNK 0xe826168..0xe827960
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -17,7 +15,6 @@ void sub_e83ace0(void* rcx, void* rdx);                              // 0xe83ace
 void sub_e835f00(void* rcx, void* rdx);                              // 0xe835f00 (duplicate)
 
 // Boundary callees (called via data slots or direct)
-void sub_eea6040(void* rcx, void* rdx, void* r8, void* r9);          // 0xeea6040 (vendor, via [0xF99FFA0])
 void sub_eec6ed0(void* rcx, void* rdx);                              // 0xeec6ed0 (CRT)
 void sub_ebce430(void* rcx, void* rdx);                              // 0xebce430 (CRT memset thunk)
 void sub_e82dcc0(void* rcx, uint32_t r8d);                           // 0xe82dcc0
@@ -106,7 +103,6 @@ static constexpr size_t kChunkPool2BlockSize = 0xC000;
 static constexpr size_t kChunkPool3BlockSize = 0x2000;
 
 // Data slot addresses
-static constexpr uintptr_t kData_F99FFA0   = 0xF99FFA0;    // -> sub_eea6040
 static constexpr uintptr_t kData_12BB4910  = 0x12BB4910;
 static constexpr uintptr_t kData_12ADF800  = 0x12ADF800;
 static constexpr uintptr_t kData_F7F68E3   = 0xF7F68E3;    // error string
@@ -144,10 +140,11 @@ struct ChunkState_e824991_c01 {
 
     // Stack frame pointer (rbx value, also provides access to [rbx+offset])
     uint8_t* stack_frame;  // == rbx, size kFrameSize
+    uint8_t _pad[8];
 };
 
 // Static assertions for struct layout
-static_assert(sizeof(ChunkState_e824991_c01) == 8*8 + 16*10 + 8, "ChunkState_e824991_c01 size mismatch");
+static_assert(sizeof(ChunkState_e824991_c01) == 8*8 + 16*10 + 16, "ChunkState_e824991_c01 size mismatch");
 static_assert(offsetof(ChunkState_e824991_c01, rbx) == 0);
 static_assert(offsetof(ChunkState_e824991_c01, rbp) == 8);
 static_assert(offsetof(ChunkState_e824991_c01, r12) == 16);

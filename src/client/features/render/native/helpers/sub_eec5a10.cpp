@@ -20,9 +20,9 @@ namespace native {
 0xeec5a10  jmp qword ptr [0xF9A75B8]
 #endif
 
-void sub_eec5a10(struct _Mtx* mtx) {
+void sub_eec5a10(_Mtx_t mtx) {
     // 0xeec5a10..0xeec5a16: jmp qword ptr [0xF9A75B8] ; tail jump to _Mtx_unlock via IAT slot 0xF9A75B8
-    return ::_Mtx_unlock(mtx);   // 0xeec5a10  jmp qword ptr [0xF9A75B8]
+    ::_Mtx_unlock(mtx);   // 0xeec5a10  jmp qword ptr [0xF9A75B8]
 }
 
 } // namespace native

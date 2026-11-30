@@ -122,25 +122,39 @@ namespace native {
 0xbc94730  call 0x75740
 #endif
 
-// Helper to get the free function pointer from data slot 0xF99FFA0 (sub_eea6040)
+// Free function pointer held in game data slot 0xF99FFA0.
 static inline FreeFn get_free_fn(ChunkState_bc8eb90_c03& st) {
     (void)st;
-    return *reinterpret_cast<FreeFn*>(0xF99FFA0);
+    return native::gameData<FreeFn>(0xF99FFA0);
 }
 
-// Helper to get the alloc function pointer from data slot 0xF9A8C78
-static inline auto get_abort_fn(ChunkState_bc8eb90_c03& st) {
+// Abort function pointer held in game data slot 0xF9A8C78.
+using AbortFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
+static inline AbortFn get_abort_fn(ChunkState_bc8eb90_c03& st) {
     (void)st;
-    return *reinterpret_cast<void(*)(uint64_t, uint64_t, uint64_t, uint64_t)*>(0xF9A8C78);
+    return native::gameData<AbortFn>(0xF9A8C78);
 }
 
 static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
+    // Register temporaries.
+    uint64_t rax = 0;
+    uint64_t rbx = 0;
+    uint64_t rcx = 0;
+    uint64_t rdx = 0;
+    uint64_t r8 = 0;
+    uint8_t dl = 0;
+    uint64_t rsi = 0;
+    uint32_t* refcount = nullptr;
+    uint32_t new_count = 0;
+    uint32_t* refcount2 = nullptr;
+    uint32_t new_count2 = 0;
+
     // 0xbc93379..0xbc933bf
     // String/vector cleanup for rsi (arg1) - part of frame-graph builder cleanup
     // lea rbx, [rsi+0x10]
-    uint64_t rbx = st->slot<uint64_t>(0x10);  // rsi+0x10
+    rbx = st->slot<uint64_t>(0x10);
     // mov rax, [rsi+0x28]
-    uint64_t rax = st->slot<uint64_t>(0x28);  // rsi+0x28
+    rax = st->slot<uint64_t>(0x28);
     // cmp rdi, rax
     // jbe short 0xBC9339B
     if (st->rdi <= rax) {
@@ -189,9 +203,9 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
     // jb short 0xBC93426
     if (rax >= 0x10) {
         // mov rcx, [rbp+0x180]
-        uint64_t rcx = st->slot<uint64_t>(0x180);
+        rcx = st->slot<uint64_t>(0x180);
         // lea rdx, [rax+1]
-        uint64_t rdx = rax + 1;
+        rdx = rax + 1;
         // cmp rdx, 0x1000
         // jb short 0xBC93421
         if (rdx < 0x1000) {
@@ -200,7 +214,7 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
             sub_e935700(reinterpret_cast<void*>(rcx), rdx);
         } else {
             // mov r8, [rcx-8]
-            uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
             // add rcx, -8
             rcx -= 8;
             // sub rcx, r8
@@ -241,7 +255,7 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
         uint64_t rax_ss = st->rbp + 0x138;
         // cmp rcx, rax
         // setne dl
-        uint8_t dl = (rcx != rax_ss) ? 1 : 0;
+        dl = (rcx != rax_ss) ? 1 : 0;
         // mov rax, [rcx]
         // mov rax, [rax+0x20]
         // call qword ptr [0xF99FFA0]
@@ -449,22 +463,22 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
     // mov rax, [rbp+0x30]
     rax = st->slot<uint64_t>(0x30);
     // lock dec dword ptr [rax]
-    uint32_t* refcount = reinterpret_cast<uint32_t*>(rax);
-    uint32_t new_count = _InterlockedDecrement(refcount);
+    refcount = reinterpret_cast<uint32_t*>(rax);
+    new_count = _InterlockedDecrement(refcount);
     if (new_count != 0) {
         goto loc_bc93706;
     }
     // mov rsi, r14
     // add rsi, 0xC
-    uint64_t rsi = st->r14 + 0xC;
+    rsi = st->r14 + 0xC;
     // mov rax, [r14]
     // mov rax, [rax]
     // mov rcx, r14
     // call qword ptr [0xF99FFA0]
     get_free_fn(*st)(reinterpret_cast<void*>(st->r14));
     // lock dec dword ptr [rsi]
-    uint32_t* refcount2 = reinterpret_cast<uint32_t*>(rsi);
-    uint32_t new_count2 = _InterlockedDecrement(refcount2);
+    refcount2 = reinterpret_cast<uint32_t*>(rsi);
+    new_count2 = _InterlockedDecrement(refcount2);
     if (new_count2 != 0) {
         goto loc_bc93706;
     }
@@ -492,22 +506,22 @@ abort_path:
     get_abort_fn(*st)(0, 0, 0, 0);
     // lea rcx, [0x12AE1CC0]
     // call 0xE938CB0
-    sub_e938cb0(reinterpret_cast<void*>(0x12AE1CC0));
+    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12AE1CC0));
     // cmp dword ptr [0x12AE1CC0], 0xFFFFFFFF
     // jne 0xBC8EBFC
-    if (*reinterpret_cast<uint32_t*>(0x12AE1CC0) != 0xFFFFFFFF) {
+    if (native::gameData<uint32_t>(0x12AE1CC0) != 0xFFFFFFFF) {
         // Jump to sub_bc8ebfc - not in this chunk
         return;
     }
     // lea rdx, [0xF5BD4D0] "Native"
     // lea rcx, [rbp+0x110]
     // call 0x79580
-    sub_79580(reinterpret_cast<void*>(st->rbp + 0x110), reinterpret_cast<void*>(0xF5BD4D0));
+    sub_79580(reinterpret_cast<void*>(st->rbp + 0x110), reinterpret_cast<void*>(native::imageBase() + 0xF5BD4D0));
     // nop
     // lea rdx, [0xF7D20C6] "LimitedAt128"
     // lea rcx, [rbp+0x50]
     // call 0x79580
-    sub_79580(reinterpret_cast<void*>(st->rbp + 0x50), reinterpret_cast<void*>(0xF7D20C6));
+    sub_79580(reinterpret_cast<void*>(st->rbp + 0x50), reinterpret_cast<void*>(native::imageBase() + 0xF7D20C6));
     // nop
     // lea rcx, [rbp+0x50]
     // lea rdx, [rbp+0x110]
@@ -522,16 +536,21 @@ abort_path:
     sub_73150(reinterpret_cast<void*>(st->rbp + 0x110));
     // lea rcx, [0xBC961D0]
     // call 0xE935740
-    sub_e935740(reinterpret_cast<void*>(0xBC961D0));
+    sub_e935740(reinterpret_cast<void*>(native::imageBase() + 0xBC961D0));
     // lea rcx, [0x12AE1CC0]
     // call 0xE938D70
-    sub_e938d70(reinterpret_cast<void*>(0x12AE1CC0));
+    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12AE1CC0));
     // mov r12, [rbp+0x400]
     // jmp 0xBC8EBFC
     st->r12 = st->slot<uint64_t>(0x400);
     return; // Jump to sub_bc8ebfc - not in this chunk
 }
 
+static_assert(offsetof(ChunkState_bc8eb90_c03, rbx) == 0x00, "ChunkState_bc8eb90_c03::rbx must be at +0x00");
+static_assert(offsetof(ChunkState_bc8eb90_c03, r15) == 0x38, "ChunkState_bc8eb90_c03::r15 must be at +0x38");
+static_assert(offsetof(ChunkState_bc8eb90_c03, xmm6) == 0x40, "ChunkState_bc8eb90_c03::xmm6 must be at +0x40");
+static_assert(offsetof(ChunkState_bc8eb90_c03, stack_base) == 0x60, "ChunkState_bc8eb90_c03::stack_base must be at +0x60");
+
 } // namespace native
 
-LIFT_FN(sub_bc8eb90, chunk_bc8eb90_c03);
+// Chunk sources do not carry a LIFT_FN (registration belongs to the whole-function item).

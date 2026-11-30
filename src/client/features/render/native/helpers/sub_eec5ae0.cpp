@@ -33,4 +33,4 @@ void sub_eec5ae0(const char* message) {
 
 } // namespace native
 
-LIFT_FN(eec5ae0, "sub_eec5ae0", 0xEEC5AE0, sub_eec5ae0, nullptr);
+LIFT_FN(eec5ae0, "sub_eec5ae0", 0xEEC5AE0, ::native::sub_eec5ae0, nullptr);

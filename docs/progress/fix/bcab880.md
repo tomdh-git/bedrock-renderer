@@ -1,0 +1,3 @@
+## NEXT
+DONE
+X1.bcab880: GATE OK 0xBCAB880 — cppsyntax failed with crash error: the original `call qword ptr [0xF99FFA0]` is a CFG guarded indirect call whose target is the vtable function pointer in RAX (vtable slot 0 then slot 1), not the thunk at the data slot. Fixed by loading the vtable entries directly and calling them as `ReleaseFn` with `rc2` as `this`, removing the `callReleaseThunk` helper that incorrectly read the data slot at call time.

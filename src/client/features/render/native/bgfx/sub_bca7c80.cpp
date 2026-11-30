@@ -4,17 +4,11 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
 
 namespace native {
 
 namespace {
 
-inline std::uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
 
 // 0xBCA7FF7..0xBCA8010 — size-validation failure path: zeroed args, call [0xF9A8C78], int3.
 // Hard rule 69: read the pointer from the slot at call time, exactly as the instruction does.
@@ -24,14 +18,13 @@ inline std::uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
     __debugbreak();                             // 0xBCA8010 int3  (only if the slot returns)
 }
 
-// Vendor allocator thunk via data slot 0xF99FFA0 (hard rule 69): read the pointer from the
-// slot at call time, then call it as a function pointer with (heapIface, size).
-inline void* heapAlloc(std::size_t size) {
-    std::uintptr_t heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
-    (void)*reinterpret_cast<std::uintptr_t*>(heapIface + 8);   // 0xBCA7D69 / 0xBCA7E53 dead read
+// Vendor allocator: the call qword ptr [0xF99FFA0] is a CFG-guarded indirect call.
+// The target (alloc function) is in RAX, loaded from the vtable at heapIface+8.
+// Call that function pointer directly with (heapIface, size).
+inline void* heapAlloc(std::uintptr_t heapIface, std::size_t size) {
     using Fn = void* (*)(std::uintptr_t, std::size_t);
-    return reinterpret_cast<Fn>(
-        *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaAllocSlot))(heapIface, size);
+    Fn allocFn = *reinterpret_cast<Fn*>(heapIface + 8);
+    return allocFn(heapIface, size);
 }
 
 } // namespace
@@ -55,6 +48,7 @@ void sub_bca7c80(Str* a0 /*rcx*/, Str* a1 /*rdx*/) {
     std::uint64_t local_q8 = 0;
     std::uint64_t local_q1 = 0;   // 0xBCA7CD0 mov rdx,[rcx+1]  (dead store to [rbp+1])
     __m128i xmm0 = _mm_setzero_si128();
+    std::uintptr_t heapIface = 0; // declared here to avoid goto initialization skip errors
 
     // ---- a1 = rdx operand: read, then reset ----
     // 0xBCA7CA3  mov r8,[rdx]            R a1+0x0
@@ -150,10 +144,9 @@ a1Big:
     // 0xBCA7D5B  cmovae r12,rdx
     if (rdx >= 0x17) r12 = rdx;     // r12 = max(0x16, rsi|0xF) = rsi|0xF (rsi>0xF)
     // 0xBCA7D5F  mov rcx,[0x1233E1A8]
-    std::uintptr_t heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
+    heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
     // 0xBCA7D66  mov rax,[rcx]
-    // 0xBCA7D69  mov rax,[rax+8]   (dead read)
-    (void)*reinterpret_cast<std::uintptr_t*>(heapIface + 8);
+    // 0xBCA7D69  mov rax,[rax+8]   (load alloc function from vtable)
     // 0xBCA7D6D  cmp rdx,0xFFF
     // 0xBCA7D74  jb 0xBCA7DA2
     std::size_t allocSize;
@@ -161,8 +154,8 @@ a1Big:
         // 0xBCA7DA2  lea rbx,[r12+1]
         // 0xBCA7DA7  mov rdx,rbx
         allocSize = r12 + 1;
-        // 0xBCA7DAA  call qword ptr [0xF99FFA0]
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(allocSize));
+        // 0xBCA7DAA  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
+        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, allocSize));
         // 0xBCA7DB1  mov r14,rax
         // 0xBCA7DB4  test rax,rax
         // 0xBCA7DB7  je 0xBCA7FC1
@@ -184,8 +177,8 @@ a1Big:
         // 0xBCA7D76  lea rbx,[r12+0x28]
         // 0xBCA7D7B  mov rdx,rbx
         allocSize = r12 + 0x28;
-        // 0xBCA7D7E  call qword ptr [0xF99FFA0]
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(allocSize));
+        // 0xBCA7D7E  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
+        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, allocSize));
         // 0xBCA7D84  nop
         // 0xBCA7D85  mov r14,rax
         // 0xBCA7D88  test rax,rax
@@ -248,7 +241,10 @@ descBuild:
     // 0xBCA7E1D  lea rcx,[rbp+8]
     // 0xBCA7E21  cmovae rcx,rax
     // 0xBCA7E25  mov rax,[rcx]
-    rax = *reinterpret_cast<std::uint64_t*>((r13 >= 0x10) ? (rdi + 8) : &local_q8);
+    {
+        const void* srcPtr = (r13 >= 0x10) ? static_cast<const void*>(rdi + 8) : static_cast<const void*>(&local_q8);
+        rax = *reinterpret_cast<const std::uint64_t*>(srcPtr);
+    }
     // 0xBCA7E28  mov esi,0xF
     rsi = 0xF;
     // 0xBCA7E2D  jmp 0xBCA7EB3
@@ -269,14 +265,13 @@ a0Big:
     // 0xBCA7E49  mov rcx,[0x1233E1A8]
     heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
     // 0xBCA7E50  mov rax,[rcx]
-    // 0xBCA7E53  mov rax,[rax+8]   (dead read)
-    (void)*reinterpret_cast<std::uintptr_t*>(heapIface + 8);
+    // 0xBCA7E53  mov rax,[rax+8]   (load alloc function from vtable)
     // 0xBCA7E57  cmp rdx,0xFFF
     // 0xBCA7E5E  jb 0xBCA7E88
     if (rdx < 0x1000) {
         // 0xBCA7E88  lea rdx,[rsi+1]
-        // 0xBCA7E8C  call qword ptr [0xF99FFA0]
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(rsi + 1));
+        // 0xBCA7E8C  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
+        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, rsi + 1));
         // 0xBCA7E93  mov r14,rax
         // 0xBCA7E96  test rax,rax
         // 0xBCA7E99  je 0xBCA7FD9
@@ -292,8 +287,8 @@ a0Big:
         }
     } else {
         // 0xBCA7E60  lea rdx,[rsi+0x28]
-        // 0xBCA7E64  call qword ptr [0xF99FFA0]
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(rsi + 0x28));
+        // 0xBCA7E64  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
+        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, rsi + 0x28));
         // 0xBCA7E6A  nop
         // 0xBCA7E6B  mov r14,rax
         // 0xBCA7E6E  test rax,rax
@@ -364,10 +359,10 @@ publish:
             rax = *reinterpret_cast<std::uint64_t*>(rdi - 8);
             // 0xBCA7F33  add rdi,0xFFFFFFFFFFFFFFF8  (rdi -= 8)
             // 0xBCA7F37  sub rdi,rax
-            std::uint8_t* rdi2 = rdi - 8 - reinterpret_cast<std::uint8_t*>(rax);
+            rdi = rdi - 8 - rax;
             // 0xBCA7F3A  cmp rdi,0x20
             // 0xBCA7F3E  jae 0xBCA7FF7
-            if (reinterpret_cast<std::uintptr_t>(rdi2) >= 0x20) crashReport();
+            if (reinterpret_cast<std::uintptr_t>(rdi) >= 0x20) crashReport();
             // 0xBCA7F44  add r13,0x28
             // 0xBCA7F48  mov rdx,r13
             rdx = r13 + 0x28;
@@ -391,10 +386,10 @@ publish:
             rax = *reinterpret_cast<std::uint64_t*>(rsi - 8);
             // 0xBCA7F6D  add rsi,0xFFFFFFFFFFFFFFF8
             // 0xBCA7F71  sub rsi,rax
-            std::uint8_t* rsi2 = rsi - 8 - reinterpret_cast<std::uint8_t*>(rax);
+            rsi = rsi - 8 - rax;
             // 0xBCA7F74  cmp rsi,0x20
             // 0xBCA7F78  jae 0xBCA7FF7
-            if (reinterpret_cast<std::uintptr_t>(rsi2) >= 0x20) crashReport();
+            if (rsi >= 0x20) crashReport();
             // 0xBCA7F7A  add rbx,0x28
             // 0xBCA7F7E  mov rdx,rbx
             rdx = reinterpret_cast<std::uintptr_t>(rbx) + 0x28;
@@ -421,12 +416,15 @@ errA0:
     crashReport();
 }
 
-std::size_t sub_bca7c80_footprint(Str* a0, Str* a1) {
+Footprint sub_bca7c80_footprint(Str* a0, Str* a1) {
     // 0xBCA7F14 gates the dealloc on r13 (a0.cap) >= 0x10 [V], but the published state block
     // at imageBase()+0x12AE2210 is always written (0xBCA7EB7..0xBCA7F0D) [V].
-    return {{reinterpret_cast<void*>(imageBase() + 0x12AE2210), 0x68},
-            {a0, sizeof(Str)},
-            {a1, sizeof(Str)}};
+    // Footprint: 0x68 (PublishBlock) + 0x20 (a0 Str) + 0x20 (a1 Str) = 0xA8
+    return {
+        {reinterpret_cast<void*>(imageBase() + 0x12AE2210), 0x68},
+        {a0, sizeof(Str)},
+        {a1, sizeof(Str)}
+    };
 }
 
 // Verbatim log of every call instruction in [0xbca7c80, 0xbca8011) (rdis dis output,

@@ -1,0 +1,204 @@
+// LIFT 0x1751bf0 size 0x1d9 1.26.62.01 sub_1751bf0
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_1751bf0.h"
+
+
+namespace native {
+// sub_eec6de0 is in the lift set (namespace native); forward-declared here so
+// this TU does not pull in sub_eec6de0.h's dependencies.
+void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
+} // namespace native
+
+// Boundary callees (not in the lift set; forward-declared direct calls).
+// sub_75b60 = boundary=stl, sub_9bc830 = boundary=alloc (docs/data/native_boundary.tsv).
+// sub_1770680 = unresolved (native_boundary_candidates.tsv, class '?').
+void sub_75b60();
+void sub_9bc830(std::uintptr_t size);
+void sub_1770680(void* list, std::uintptr_t unk, void* arg2);
+
+namespace native::helpers {
+
+LIFT_FN(sub_1751bf0, "sub_1751bf0", 0x1751bf0, sub_1751bf0, nullptr);
+
+#if 0
+// Verbatim call instructions from the disassembly of [0x1751bf0, 0x1751dc9) (rdis `fn` output).
+// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
+// Preprocessor-excluded below so the skeleton stays valid C++.
+0x1751c6d  call qword ptr [0xF99FFA0]
+0x1751c9e  call qword ptr [0xF99FFA0]
+0x1751cd1  call 0xEEC6DE0
+0x1751d83  call 0x1770680
+0x1751da6  call 0x9BC830
+0x1751db6  call 0x9BC830
+0x1751dc3  call 0x75B60
+#endif
+
+// Allocation helper: reads the allocator context at [0x1233E1A8], takes the
+// function pointer at *(*context + 8), and calls it as func(context, size).
+// Matches `mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; call qword ptr [0xF99FFA0]`.
+static std::uintptr_t do_alloc(std::uintptr_t size) {
+    std::uintptr_t context = native::gameData<std::uintptr_t>(0x1233E1A8);
+    std::uintptr_t func = *reinterpret_cast<std::uintptr_t*>(
+        *reinterpret_cast<std::uintptr_t*>(context) + 8);
+    using AllocFn = std::uintptr_t (*)(std::uintptr_t, std::uintptr_t);
+    return reinterpret_cast<AllocFn>(func)(context, size);
+}
+
+sub_1751bf0_rcx* sub_1751bf0(sub_1751bf0_rcx* dest, sub_1751bf0_rdx* src,
+                              sub_1751bf0_r8* arg2, sub_1751bf0_r9* arg3) {
+    // 0x1751bf0..0x1751c3f: basic block 0
+    // 0x1751c1e  movups [rcx],xmm6    ; zero dest->f0[0] and dest->f0[1]
+    // 0x1751c21  mov qword ptr [rcx+0x10],0
+    dest->f0[0] = 0;
+    dest->f0[1] = 0;
+    dest->f10 = 0;
+
+    // 0x1751c29..0x1751c39: size = src->f8 - src->f0; if size == 0 goto block7
+    const std::uintptr_t size =
+        reinterpret_cast<std::uintptr_t>(src->f8) -
+        reinterpret_cast<std::uintptr_t>(src->f0);
+    std::uintptr_t elem_count = 0;
+    std::uintptr_t raw_buf = 0;
+    std::uintptr_t buf = 0;
+    if (size == 0) {
+        goto L_0x1751cde;
+    }
+
+    // 0x1751c3f..0x1751c50: basic block 1
+    // 0x1751c3f  sar rax,3            ; elem_count = size >> 3
+    // 0x1751c43  mov rcx,rax
+    // 0x1751c46  shr rcx,0x3D         ; overflow check
+    // 0x1751c4a  jne 0x1751DC3
+    elem_count = size >> 3;
+    if ((elem_count >> 0x3D) != 0) {
+        // 0x1751dc3: basic block 17 (overflow path, terminal)
+        sub_75b60();
+        __debugbreak(); // int3 - unreachable
+        __assume(false);
+    }
+
+    // 0x1751c50..0x1751c58: basic block 2
+    // 0x1751c50  cmp rax,0x200
+    // 0x1751c56  jb short 0x1751C8D   ; elem_count < 0x200 -> small alloc
+    if (elem_count >= 0x200) {
+        // 0x1751c58..0x1751c8d: basic blocks 3-4 (large allocation)
+        // 0x1751c58  lea r15,[r14+0x27]   ; alloc_size = size + 0x27
+        const std::uintptr_t alloc_size = size + 0x27;
+        raw_buf = do_alloc(alloc_size);
+        if (raw_buf == 0) {
+            // 0x1751da0: basic block 15 (alloc failure)
+            sub_9bc830(alloc_size);
+            raw_buf = 0;
+        }
+        // 0x1751c7c  mov r15,rax
+        // 0x1751c7f  add r15,0x27
+        // 0x1751c83  and r15,0xFFFFFFFFFFFFFFE0   ; align down to 32
+        // 0x1751c87  mov [r15-8],rax             ; store original buffer pointer
+        buf = (raw_buf + 0x27) & ~std::uintptr_t{0x1F};
+        *reinterpret_cast<std::uintptr_t*>(buf - 8) = raw_buf;
+    } else {
+        // 0x1751c8d..0x1751cb0: basic blocks 5-6 (small allocation)
+        raw_buf = do_alloc(size);
+        if (raw_buf == 0) {
+            // 0x1751db3: basic block 16 (alloc failure)
+            sub_9bc830(size);
+            raw_buf = 0;
+        }
+        buf = raw_buf;
+    }
+
+    // 0x1751cb0..0x1751cde: basic block 6
+    // 0x1751cb0  mov [r12],r15
+    // 0x1751cb4  mov [r12+8],r15
+    // 0x1751cbc  mov [r12+0x10],r14   ; r14 = size + buf
+    // 0x1751cd1  call 0xEEC6DE0       ; memmove(buf, src->f0, size)
+    // 0x1751cd9  mov [r12+8],r14
+    dest->f0[0] = buf;
+    dest->f0[1] = buf;
+    dest->f10 = buf + size;
+    native::sub_eec6de0(reinterpret_cast<void*>(buf), src->f0, size);
+    dest->f0[1] = buf + size;
+
+L_0x1751cde:
+    // 0x1751cde..0x1751d11: basic block 7
+    // 0x1751cde  mov eax,[rbx+0x20]   ; dest->f20 = src->f20
+    // 0x1751ce6  mov rax,[rbx+0x18]   ; dest->f18 = src->f18
+    // 0x1751cef  movups [r12+0x28],xmm6   ; zero f28[0], f28[1]
+    // 0x1751cf5  movups [r12+0x38],xmm6   ; zero f38[0], f38[1]
+    // 0x1751cfb  mov qword ptr [r12+0x48],0
+    dest->f20 = static_cast<std::uint8_t>(src->f20);
+    dest->f18 = static_cast<std::uint8_t>(src->f18);
+    dest->f28[0] = 0;
+    dest->f28[1] = 0;
+    dest->f38[0] = 0;
+    dest->f38[1] = 0;
+    dest->f48 = 0;
+
+    // 0x1751d04..0x1751d0f: basic block 7 tail
+    // 0x1751d04  mov rax,[rdi+8]      ; rax = arg3->f8
+    // 0x1751d08  test rax,rax
+    // 0x1751d0f  je short 0x1751D5B   ; if arg3->f8 == 0 goto block12
+    if (arg3->f8 != 0) {
+        // 0x1751d11..0x1751d32: basic block 8
+        // 0x1751d11  lock inc dword ptr [rax+8]   ; lock inc [arg3->f8 + 8]
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(arg3->f8) + 8));
+        // 0x1751d15  mov rdx,[r12+0x30]   ; rdx = dest->f28[1] == 0
+        // 0x1751d1a  cmp rdx,[r12+0x38]   ; cmp rdx, dest->f38[0] == 0
+        // 0x1751d30  je short 0x1751D6E   ; 0 == 0 -> always taken to block13
+        // Blocks 9-11 (0x1751d32..0x1751d5b) are dead code: f28[1]==0 and
+        // f38[0]==0 after the zeroing in block 7, so the comparison above
+        // always jumps to block 13. They would otherwise zero [rdx], lock-inc
+        // [arg2->f8+8], copy arg2 fields into [rdx]/[rdx+8], and add 0x10
+        // to f28[1].
+        // 0x1751d1f  mov rax,[rdi]      ; dest->f38[1] (= +0x40) = arg3->f0
+        // 0x1751d27  mov rax,[rdi+8]    ; dest->f48 = arg3->f8
+        dest->f38[1] = arg3->f0;
+        dest->f48 = arg3->f8;
+    } else {
+        // 0x1751d5b..0x1751d6e: basic block 12
+        // 0x1751d5b  mov rax,[rdi]      ; dest->f38[1] (= +0x40) = arg3->f0
+        // 0x1751d67  mov [r12+0x48],rax ; dest->f48 = arg3->f8
+        // 0x1751d6c  xor edx,edx        ; rdx = 0
+        dest->f38[1] = arg3->f0;
+        dest->f48 = 0;
+    }
+
+L_0x1751d6e:
+    // 0x1751d6e..0x1751d89: basic block 13
+    // 0x1751d6e  lea rcx,[r12+0x28]   ; rcx = &dest->f28[0]
+    // 0x1751d73  lea rax,[r12+0x40]   ; rax = &dest->f40 (home slot, not an arg)
+    // 0x1751d80  mov r8,rsi           ; r8 = arg2 (3rd arg)
+    // 0x1751d83  call 0x1770680       ; sub_1770680(&dest->f28, 0, arg2)
+    sub_1770680(&dest->f28[0], 0, arg2);
+
+    // 0x1751d89..0x1751da0: basic block 14 (epilogue)
+    // 0x1751d89  mov rax,[rbp-0x20]   ; rax = dest
+    return dest;
+}
+
+// Layout assertions for liftcheck - verify struct offsets match assembly accesses
+static_assert(offsetof(sub_1751bf0_rcx, f0) == 0x0, "sub_0x1751bf0 rcx+0x0 field");
+static_assert(offsetof(sub_1751bf0_rcx, f10) == 0x10, "sub_0x1751bf0 rcx+0x10 field");
+static_assert(offsetof(sub_1751bf0_rcx, f18) == 0x18, "sub_0x1751bf0 rcx+0x18 field");
+static_assert(offsetof(sub_1751bf0_rcx, f20) == 0x20, "sub_0x1751bf0 rcx+0x20 field");
+static_assert(offsetof(sub_1751bf0_rcx, f28) == 0x28, "sub_0x1751bf0 rcx+0x28 field");
+static_assert(offsetof(sub_1751bf0_rcx, f38) == 0x38, "sub_0x1751bf0 rcx+0x38 field");
+static_assert(offsetof(sub_1751bf0_rcx, f48) == 0x48, "sub_0x1751bf0 rcx+0x48 field");
+static_assert(sizeof(sub_1751bf0_rcx) >= 0x50, "sub_0x1751bf0 rcx sizeof lower bound");
+
+static_assert(offsetof(sub_1751bf0_rdx, f0) == 0x0, "sub_0x1751bf0 rdx+0x0 field");
+static_assert(offsetof(sub_1751bf0_rdx, f8) == 0x8, "sub_0x1751bf0 rdx+0x8 field");
+static_assert(offsetof(sub_1751bf0_rdx, f18) == 0x18, "sub_0x1751bf0 rdx+0x18 field");
+static_assert(offsetof(sub_1751bf0_rdx, f20) == 0x20, "sub_0x1751bf0 rdx+0x20 field");
+static_assert(sizeof(sub_1751bf0_rdx) >= 0x24, "sub_0x1751bf0 rdx sizeof lower bound");
+
+static_assert(offsetof(sub_1751bf0_r8, f0) == 0x0, "sub_0x1751bf0 r8+0x0 field");
+static_assert(offsetof(sub_1751bf0_r8, f8) == 0x8, "sub_0x1751bf0 r8+0x8 field");
+static_assert(sizeof(sub_1751bf0_r8) >= 0x10, "sub_0x1751bf0 r8 sizeof lower bound");
+
+static_assert(offsetof(sub_1751bf0_r9, f0) == 0x0, "sub_0x1751bf0 r9+0x0 field");
+static_assert(offsetof(sub_1751bf0_r9, f8) == 0x8, "sub_0x1751bf0 r9+0x8 field");
+static_assert(sizeof(sub_1751bf0_r9) >= 0x10, "sub_0x1751bf0 r9 sizeof lower bound");
+
+} // namespace native::helpers

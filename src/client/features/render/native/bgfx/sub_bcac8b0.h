@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -43,6 +41,6 @@ void sub_bcac8b0(std::uint32_t idx, void** slot, std::uintptr_t const* src);
 // Footprint of sub 0xbcac8b0: the item object reached through *slot, payload plus state
 // byte (+0x00..+0x10). Control-block refcount writes go through a dynamically loaded
 // pointer and are not part of the static footprint.
-std::uint32_t sub_bcac8b0_footprint(void** slot, std::uintptr_t const* src);
+native::Footprint sub_bcac8b0_footprint(std::uint32_t idx, void** slot, std::uintptr_t const* src);
 
 } // namespace native

@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0xe878010 size 0x4f2 1.26.62.01 BgfxFrameBuilder slot 16
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

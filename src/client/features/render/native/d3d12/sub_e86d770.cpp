@@ -53,24 +53,24 @@ extern "C" std::uint32_t sub_e86d770(const StencilFaceDesc* desc, std::uint8_t a
     std::uint32_t r10d = 0;
     // 0xe86d77f..0xe86d791
     if (al <= 7) {
-        r10d = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(0xF491060) + (std::uint32_t)al * 4);
+        r10d = native::gameData<std::uint32_t>(0xF491060u + (std::uint32_t)al * 4);
     }
     // 0xe86d791..0xe86d7a5
     std::uint32_t v3 = desc->v3;
     if (v3 <= 7) {
-        r9d = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(0xF4F0120) + v3 * 4);
+        r9d = native::gameData<std::uint32_t>(0xF4F0120u + v3 * 4);
     }
     // 0xe86d7a5..0xe86d7c0
     std::uint32_t v1 = desc->v1;
     std::uint32_t r11d = 0;
     std::uint32_t eax = 0;
     if (v1 <= 7) {
-        eax = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(0xF4F0140) + v1 * 4);
+        eax = native::gameData<std::uint32_t>(0xF4F0140u + v1 * 4);
     }
     // 0xe86d7c0..0xe86d7d4
     std::uint32_t v2 = desc->v2;
     if (v2 <= 7) {
-        r11d = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(0xF4F0160) + v2 * 4);
+        r11d = native::gameData<std::uint32_t>(0xF4F0160u + v2 * 4);
     }
     // 0xe86d7d4..0xe86d7ec
     std::uint32_t ecx = a3;

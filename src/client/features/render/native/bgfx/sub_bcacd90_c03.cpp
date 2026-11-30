@@ -1,17 +1,6 @@
 // LIFT 0xbcacd90 size 0x4f7b 1.26.62.01 sub_bcacd90
 // CHUNK 0xbcb153c..0xbcb1d0b
-
-// chunk state documented in docs/functions/bcacd90.md section 'Chunk state'
-struct ChunkState_bcacd90_c03 {
-    void* r8_current_slot;
-    unsigned long long r9_remaining;
-    void* rdx_slot_base;
-    void* rbp_frame_base;
-    void* r12_scratch;
-    void* r13_scratch;
-    void* r14_scratch;
-    void* r15_scratch;
-};
+#include "client/features/render/native/bgfx/sub_bcacd90_c03.h"
 
 static inline void sub_bcacd90_chunk03(ChunkState_bcacd90_c03& s) {
     void* rbp = s.rbp_frame_base;

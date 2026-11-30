@@ -2,21 +2,16 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6e1e0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::bgfx {
 
 // Read-only globals ([V] from the disassembly; RVAs, image base 0x140000000,
 // Minecraft Windows 1.26.62.01):
-//   [0x1230A0C0]  /GS cookie                       -> 0x141230A0C0
-//   [0x12ADF800]  allocator object pointer          -> 0x1412ADF800
-//   [0xF99FFA0]   data slot holding sub_eea6040     -> 0x14F99FFA0
-//   [0xF441930]   int32 multiplier table            -> 0x14F441930
-constexpr uintptr_t kCookiePtr = 0x141230A0C0ULL;
-constexpr uintptr_t kAllocatorPtr = 0x1412ADF800ULL;
-constexpr uintptr_t kReallocSlot = 0x14F99FFA0ULL;
-constexpr uintptr_t kSizeTable = 0x14F441930ULL;
+//   [0x1230A0C0]  /GS cookie                       -> gameData(0x1230A0C0)
+//   [0x12ADF800]  allocator object pointer          -> gameData(0x12ADF800)
+//   [0xF441930]   int32 multiplier table            -> gameData(0xF441930)
+// The 0xF99FFA0 slot is the CFG dispatch (jmp rax); the real target is the
+// value in RAX = *(*(allocator)+8), called through that value below.
 
 // 0xEBCE390 sub_ebce390(dst, src, count, flags) — memcpy-like callee, called at
 //   0xbc6e2e4  call 0xEBCE390
@@ -42,7 +37,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e1fe  mov rax,[0x1230A0C0]
     //   0xbc6e205  xor rax,rsp
     //   0xbc6e208  mov [rsp+0x40],rax
-    uintptr_t cookie = *reinterpret_cast<uintptr_t*>(kCookiePtr);
+    uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
     uintptr_t guardSlot = cookie ^ reinterpret_cast<uintptr_t>(&guardSlot);
 
     // 0xbc6e20d..0xbc6e225: resolve the dynamic entry arrayBase[ctx->entryIndex]
@@ -53,7 +48,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e21f  mov rbx,[r15+r12*8]
     //   0xbc6e223  mov ebp,[rbx]
     //   0xbc6e225  mov eax,[rbx+4]
-    uintptr_t obj = ctx->objectBase;
+    uintptr_t obj = reinterpret_cast<uintptr_t>(ctx->objectBase);
     uintptr_t arrayBase = *reinterpret_cast<uintptr_t*>(obj + kRenderObject_entryArrayPtr);
     uint32_t index = ctx->entryIndex;
     uintptr_t entryPtr = reinterpret_cast<uintptr_t*>(arrayBase)[index];
@@ -74,17 +69,17 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
         //   0xbc6e23d  mov rdx,[0x12ADF800]
         //   0xbc6e244  test rdx,rdx
         uint32_t newCapacity = (capacity + 0x10000Fu) & 0xFFFFFFF0u;
-        uintptr_t allocator = *reinterpret_cast<uintptr_t*>(kAllocatorPtr);
+        uintptr_t allocator = native::gameData<uintptr_t>(0x12ADF800);
 
         if (allocator != 0) {
             // 0xbc6e249..0xbc6e286: newPtr = (*[0xF99FFA0])(allocator, entryPtr,
             //                      newCapacity | 8, 0, 0, 0) [V]
             //   0xbc6e250  mov rax,[rdx]
             //   0xbc6e253  mov rax,[rax+8]
-            //   0xbc6e27a  call qword ptr [0xF99FFA0]
+            //   0xbc6e27a  call qword ptr [0xF99FFA0]  (guarded jmp rax)
             using ReallocFn = void* (*)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
-            ReallocFn reallocFn =
-                reinterpret_cast<ReallocFn>(*reinterpret_cast<uintptr_t*>(kReallocSlot));
+            uintptr_t vtable = *reinterpret_cast<uintptr_t*>(allocator);
+            ReallocFn reallocFn = reinterpret_cast<ReallocFn>(*reinterpret_cast<uintptr_t*>(vtable + 8));
             entryPtr = reinterpret_cast<uintptr_t>(
                 reallocFn(reinterpret_cast<void*>(allocator), reinterpret_cast<void*>(entryPtr),
                           newCapacity | 8u, 0u, 0u, 0u));
@@ -106,7 +101,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
         //   0xbc6e2a1  mov rbx,[rax+rcx*8]
         //   0xbc6e2a5  mov ebp,[rbx]
         //   0xbc6e2a7  mov eax,[rbx+4]
-        obj = ctx->objectBase;
+        obj = reinterpret_cast<uintptr_t>(ctx->objectBase);
         arrayBase = *reinterpret_cast<uintptr_t*>(obj + kRenderObject_entryArrayPtr);
         entryPtr = reinterpret_cast<uintptr_t*>(arrayBase)[index];
         capacity = *reinterpret_cast<uint32_t*>(entryPtr);
@@ -156,8 +151,8 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e2f4  movsxd rcx,edi
     //   0xbc6e2f7  lea rdx,[0xF441930]
     //   0xbc6e2fe  imul r14d,[rdx+rcx*4]
-    int32_t mult = reinterpret_cast<int32_t*>(kSizeTable)[(int32_t)arg2];
-    uint32_t count = uint32_t{arg5} * uint32_t{mult};
+    int32_t mult = (&native::gameData<int32_t>(0xF441930))[(int32_t)arg2];
+    uint32_t count = uint32_t{arg5} * static_cast<uint32_t>(mult);
 
     // 0xbc6e303..0xbc6e309: if ((uint32)(size + count) >= capacity) skip the write
     //   0xbc6e303  lea ecx,[r14+rax]
@@ -183,7 +178,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e32c  mov rcx,[0x1230A0C0]
     //   0xbc6e333  cmp rcx,rax
     //   0xbc6e336  jne short 0xBC6E349
-    if ((*reinterpret_cast<uintptr_t*>(kCookiePtr) ^ reinterpret_cast<uintptr_t>(&guardSlot)) != cookie) {
+    if ((native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(&guardSlot)) != cookie) {
         // 0xbc6e349..0xbc6e356: cookie-failure path [V]
         //   0xbc6e349  mov rcx,[rsp+0x40]
         //   0xbc6e34e  xor rcx,rsp

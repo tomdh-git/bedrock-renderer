@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -35,8 +34,8 @@
 // If managed is null, returns. Otherwise loads inner = managed[+0x8].
 // If inner is null, tail-calls sub_e935700(managed, 0x20).
 // Otherwise atomically decrements inner[+0xC] (refcount). If non-zero, tail-calls
-// sub_e935700(managed, 0x20). If zero, calls sub_eea6040(inner, vtable[1]) via
-// data slot 0xF99FFA0, then tail-calls sub_e935700(managed, 0x20).
+// sub_e935700(managed, 0x20). If zero, loads destructor from vtable[1] and calls it
+// directly with inner as 'this', then tail-calls sub_e935700(managed, 0x20).
 // No game struct fields are read/written beyond the smart pointer and inner object layout.
 // Layout constants: only the x64 ABI contract and the smart pointer/inner offsets, asserted below.
 
@@ -49,8 +48,6 @@ struct sub_4dfb470Layout {
     static constexpr std::uintptr_t kRefcountOffset = 0xC;  // uint32_t refcount at inner+0xC
     static constexpr std::uintptr_t kVfptrOffset = 0x0;     // void* vfptr at inner+0x0
     static constexpr std::uintptr_t kDestructorOffset = 0x8; // void* destructor at vfptr+0x8 (vtable[1])
-    // Data slot for vendor thunk
-    static constexpr std::uintptr_t kThunkSlotRva = 0xF99FFA0; // image RVA of sub_eea6040 thunk slot
     // Callee
     static constexpr std::uintptr_t kCallee_e935700 = 0xE935700; // sub_e935700 (lift set)
     static_assert(kManagedOffset == 0x0, "sub_4dfb470: managed at +0x0");
@@ -61,11 +58,6 @@ struct sub_4dfb470Layout {
 };
 
 namespace native {
-
-// sub_eea6040 (0xeea6040, vendor boundary via data slot 0xF99FFA0, docs/data/native_boundary.tsv row 506).
-// Called with rcx = inner object (this), rdx = destructor function pointer (vtable[1]).
-// The thunk tail-jumps to the destructor via RAX. Return value ignored.
-native::Boundary<void, void*, void*> sub_eea6040("sub_eea6040");
 
 // sub_e935700 (0xe935700, size 0x5, 1.26.62.01): lift-set callee.
 // Tail-called with rcx = managed object, rdx = 0x20.

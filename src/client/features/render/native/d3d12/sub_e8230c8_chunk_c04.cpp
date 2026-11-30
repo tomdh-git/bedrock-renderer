@@ -1,6 +1,9 @@
 // LIFT 0xe8230c8 size 0xa41b 1.26.62.01 sub_e8230c8
 // CHUNK 0xe828fe9..0xe82a7d6
-#include "client/features/render/native/d3d12/sub_e8230c8.h"
+#include "sub_e8230c8.h"
+
+namespace native {
+namespace d3d12 {
 
 // chunk state documented in docs/functions/e8230c8.md section 'Chunk state'
 struct ChunkState_e8230c8_c04 {
@@ -101,57 +104,55 @@ static inline void sub_e8230c8_chunk_c04(ChunkState_e8230c8_c04& s) {
     // 0xe8294d2..0xe82952b
     sub_47e8f0(rcx, r8b, (void*)0); // 0xe829526  call 0x47E8F0
     // 0xe82952c..0xe82953f
-    sub_eec6ed0(rcx); // 0xe82953a  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82953a  call 0xEEC6ED0
     // 0xe829540..0xe829567
-    sub_eec6ed0(rcx); // 0xe829562  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829562  call 0xEEC6ED0
     // 0xe829568..0xe829599
-    sub_eec6ed0(rcx); // 0xe829594  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829594  call 0xEEC6ED0
     // 0xe82959a..0xe8295cb
-    sub_eec6ed0(rcx); // 0xe8295c6  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8295c6  call 0xEEC6ED0
     // 0xe8295cc..0xe8295fa
-    sub_eec6ed0(rcx); // 0xe8295f5  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8295f5  call 0xEEC6ED0
     // 0xe8295fb..0xe82962c
-    sub_eec6ed0(rcx); // 0xe829627  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829627  call 0xEEC6ED0
     // 0xe82962d..0xe829654
-    sub_eec6ed0(rcx); // 0xe82964f  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82964f  call 0xEEC6ED0
     // 0xe829655..0xe829693
-    sub_eec6ed0(rcx); // 0xe82968e  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82968e  call 0xEEC6ED0
     // 0xe829694..0xe8296bc
-    sub_eec6ed0(rcx); // 0xe8296b6  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8296b6  call 0xEEC6ED0
     // 0xe8296bd..0xe8296f2
-    sub_eec6ed0(rcx); // 0xe8296ed  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8296ed  call 0xEEC6ED0
     // 0xe8296f3..0xe82971a
-    sub_eec6ed0(rcx); // 0xe829715  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829715  call 0xEEC6ED0
     // 0xe82971b..0xe82974c
-    sub_eec6ed0(rcx); // 0xe829747  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829747  call 0xEEC6ED0
     // 0xe82974d..0xe82977e
-    sub_eec6ed0(rcx); // 0xe829779  call 0xEEC6ED0
-    // 0xe82977f..0xe8297ad
-    sub_eec6ed0(rcx); // 0xe8297a8  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8297a8  call 0xEEC6ED0
     // 0xe8297ae..0xe8297d9
-    sub_eec6ed0(rcx); // 0xe8297d4  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8297d4  call 0xEEC6ED0
     // 0xe8297da..0xe829805
-    sub_eec6ed0(rcx); // 0xe829800  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829800  call 0xEEC6ED0
     // 0xe829806..0xe829834
-    sub_eec6ed0(rcx); // 0xe82982f  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82982f  call 0xEEC6ED0
     // 0xe829835..0xe829866
-    sub_eec6ed0(rcx); // 0xe829861  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829861  call 0xEEC6ED0
     // 0xe829867..0xe829898
-    sub_eec6ed0(rcx); // 0xe829893  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe829893  call 0xEEC6ED0
     // 0xe829899..0xe8298c7
-    sub_eec6ed0(rcx); // 0xe8298c2  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8298c2  call 0xEEC6ED0
     // 0xe8298c8..0xe8298ec
-    sub_eec6ed0(rcx); // 0xe8298e7  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8298e7  call 0xEEC6ED0
     // 0xe8298ed..0xe829921
-    sub_eec6ed0(rcx); // 0xe82991c  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82991c  call 0xEEC6ED0
     // 0xe829922..0xe829953
-    sub_eec6ed0(rcx); // 0xe82994e  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82994e  call 0xEEC6ED0
     // 0xe829954..0xe829982
-    sub_eec6ed0(rcx); // 0xe82997d  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe82997d  call 0xEEC6ED0
     // 0xe829983..0xe829996
-    sub_eec6ed0(rcx); // 0xe8299ac  call 0xEEC6ED0
+    sub_eec6ed0(rcx, nullptr); // 0xe8299ac  call 0xEEC6ED0
     // 0xe829997..0xe8299d8
-    sub_eec6ec0(rcx); // 0xe8299d3  call 0xEEC6EC0
+    sub_eec6ec0(rcx, nullptr); // 0xe8299d3  call 0xEEC6EC0
     // 0xe8299d9..0xe829a23
     sub_e8360f0(rbx); // 0xe829a1e  call 0xE8360F0
     // 0xe829a24..0xe829a88
@@ -187,6 +188,9 @@ static inline void sub_e8230c8_chunk_c04(ChunkState_e8230c8_c04& s) {
     (void)rbx; (void)rsi; (void)r13; (void)rdi; (void)r9; (void)r8; (void)rdx; (void)rcx; (void)rax;
     (void)r12; (void)r12d;
 }
+
+} // namespace d3d12
+} // namespace native
 
 #if 0
 0xe82902e  call 0x47E8F0

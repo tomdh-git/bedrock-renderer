@@ -1,7 +1,6 @@
 // LIFT 0xbcc1910 size 0x119 1.26.62.01 RenderStateDesc -> bgfx state bits
 #include "client/features/render/native/bgfx/sub_bcc1910.h"
 
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e86d770.h"
@@ -37,7 +36,7 @@ extern "C" void* sub_bcc1910(void* a0, void* a1)
         uint32_t v = *reinterpret_cast<uint32_t*>(static_cast<char*>(rdi));
         uint64_t rax;
         if (v - 1u <= 0xAu) {
-            rax = *reinterpret_cast<uint64_t*>(0xF44BEE0 + (v - 1u) * 8);
+            rax = native::gameData<uint64_t>(0xF44BEE0 + (v - 1u) * 8);
         } else {
             rax = 0;
         }
@@ -70,7 +69,7 @@ extern "C" void* sub_bcc1910(void* a0, void* a1)
             unsigned char al = *reinterpret_cast<unsigned char*>(static_cast<char*>(rdi) + 0xE);
             al--;
             if (al <= 7) {
-                rax = *reinterpret_cast<uint64_t*>(0xF44BF38 + al * 8);
+                rax = native::gameData<uint64_t>(0xF44BF38 + al * 8);
             } else {
                 rax = 0;
             }
@@ -86,7 +85,7 @@ extern "C" void* sub_bcc1910(void* a0, void* a1)
         uint64_t rax;
         eax--;
         if (eax <= 2u) {
-            rax = *reinterpret_cast<uint64_t*>(0xF44BF78 + eax * 8);
+            rax = native::gameData<uint64_t>(0xF44BF78 + eax * 8);
         } else {
             rax = 0;
         }
@@ -126,10 +125,10 @@ extern "C" void* sub_bcc1910(void* a0, void* a1)
         unsigned char ebx = *reinterpret_cast<unsigned char*>(static_cast<char*>(rdi) + 0x55);
         unsigned char ebp = *reinterpret_cast<unsigned char*>(static_cast<char*>(rdi) + 0x56);
         uint32_t r = native::d3d12::sub_e86d770(
-            static_cast<char*>(rdi) + 0x34, ebx, ebp);
+            reinterpret_cast<const native::d3d12::StencilFaceDesc*>(static_cast<char*>(rdi) + 0x34), ebx, ebp);
         *reinterpret_cast<uint32_t*>(static_cast<char*>(rsi) + 0x34) = r;
         uint32_t r2 = native::d3d12::sub_e86d770(
-            static_cast<char*>(rdi) + 0x44, ebx, ebp);
+            reinterpret_cast<const native::d3d12::StencilFaceDesc*>(static_cast<char*>(rdi) + 0x44), ebx, ebp);
         *reinterpret_cast<uint32_t*>(static_cast<char*>(rsi) + 0x30) = r2;
     }
 

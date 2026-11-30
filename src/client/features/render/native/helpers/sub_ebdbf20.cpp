@@ -30,6 +30,6 @@ void sub_ebdbf20(void* a0) {
     return reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF9A7B28ull))(a0);   // 0xebdbf20  jmp qword ptr [0xF9A7B28]   ; 8-byte load from the slot, tail jump, RAX result as-is
 }
 
-} // namespace native
-
 LIFT_FN(sub_ebdbf20, "sub_ebdbf20", 0xebdbf20, sub_ebdbf20, nullptr);
+
+} // namespace native

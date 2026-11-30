@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_78ce0 (0x78ce0, size 0x98, 1.26.62.01): releases the refcounted object referenced at [a0+0x8]
 // via the loader-resolved thunk in data slot 0xF99FFA0 (sub_eea6040, vendor boundary), then clears

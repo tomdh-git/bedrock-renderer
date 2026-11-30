@@ -2,8 +2,6 @@
 #include "sub_e8707f0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native { namespace d3d12 {
 
@@ -53,7 +51,7 @@ extern "C" bool sub_e8707f0(void* stream, std::uint32_t* out) {
         void* exceptionObj = reinterpret_cast<void*>(base + kExceptionObjRva);
         const void* typeInfo = reinterpret_cast<const void*>(base + kTypeInfoRva);
         sub_eec6d80(exceptionObj, typeInfo);                      // 0xe870858  call 0xEEC6D80
-        __builtin_unreachable();                                  // noreturn
+        __assume(0);                                              // noreturn
     } else {
         // 0xe870818..0xe87081c  cmp rax,4; sete al
         success = (gcount == 4);
@@ -64,7 +62,8 @@ extern "C" bool sub_e8707f0(void* stream, std::uint32_t* out) {
     if (check != cookie) {
         // 0xe87085d..0xe870865  failure path: __report_gsfailure
         sub_e951550(check);                                       // 0xe870865  call 0xE951550
-        __builtin_unreachable();                                  // 0xe87086a  int3 (padding after noreturn)
+        // 0xe87086a..0xe87086b  int3 (padding after noreturn)
+        __assume(0);
     }
 
     // 0xe870833..0xe870837  add rsp,0x48; ret

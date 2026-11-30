@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc75b20.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <utility>
 
 namespace native::bgfx {
 
@@ -43,7 +40,7 @@ void sub_bc75b20(void* ctx, std::uint32_t idx, char* out) noexcept {
     //   0xbc75b46  mov [rbp-0x10],rcx        ; save lock address
     //   0xbc75b4a  call 0xEBDBF10            ; sub_ebdbf10(lock)
     void* lockAddress = ctxBytes + CtxLayout::kLockOffset;   // ctx + 0x1C0
-    native::sub_ebdbf10(lockAddress);                        // 0xbc75b4a  call 0xEBDBF10
+    sub_ebdbf10(lockAddress);                                // 0xbc75b4a  call 0xEBDBF10
 
     // 0xbc75b4f..0xbc75b8a: read group item name, measure length, choose source
     //   0xbc75b4f  movzx eax,bx              ; idx (zero-extended)
@@ -104,7 +101,7 @@ void sub_bc75b20(void* ctx, std::uint32_t idx, char* out) noexcept {
     //   0xbc75bd5  pop r14
     //   0xbc75bd7  pop rbp
     //   0xbc75bd8  ret
-    native::sub_ebdbf20(lockAddress);                          // 0xbc75bc8  call 0xEBDBF20
+    sub_ebdbf20(lockAddress);                                  // 0xbc75bc8  call 0xEBDBF20
 }
 
 LIFT_FN(sub_bc75b20, "sub_bc75b20", 0xbc75b20, sub_bc75b20, nullptr);

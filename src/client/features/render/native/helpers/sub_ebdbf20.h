@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -12,8 +11,8 @@
 // asserted below [V: rdis dis/sum for 0xebdbf20, one 8-byte read at &data_f9a7b28].
 struct sub_ebdbf20Layout {
     static_assert(sizeof(void*) == 8, "sub_ebdbf20: x64 ABI, pointer-sized argument in RCX and result in RAX");
-    static_assert(sizeof(sub_ebdbf20Layout) > 0, "sub_ebdbf20: layout constant block");
 };
+static_assert(sizeof(sub_ebdbf20Layout) > 0, "sub_ebdbf20: layout constant block");
 
 namespace native {
 

@@ -55,10 +55,23 @@ extern "C" void sub_bc732e0(Ctx732e0* ctx, std::uint16_t idx) {
     }
 
     // 0xbc733f0..0xbc73558 hash table deletion (open addressing, linear probing)
-    std::uint16_t* entries = ctx->entries;           // 0xbc733f0  lea rcx,[rsi+0x1E50AB8]
-    std::uint32_t* aux = ctx->aux;                   // aux base at ctx+0x1E4CAB8
-    std::uint32_t hashCount = ctx->hashCount;        // 0xbc733f7  mov r8d,[rsi+0x1E4CAB4]
-    std::uint32_t rdx = 0;                           // 0xbc733fe  xor edx,edx
+    std::uint16_t* entries;
+    std::uint32_t* aux;
+    std::uint32_t hashCount;
+    std::uint32_t rdx;
+    std::uint32_t r9;
+    std::uint16_t r10;
+    std::uint32_t edi;
+    std::uint16_t* r11p;
+    std::uint32_t r11d;
+    std::uint32_t r14;
+    std::uint32_t ebx;
+    std::uint32_t ediVal;
+
+    entries = entries_ref(ctx);                      // 0xbc733f0  lea rcx,[rsi+0x1E50AB8]
+    aux = aux_ref(ctx);                              // aux base at ctx+0x1E4CAB8
+    hashCount = hashCount_ref(ctx);                  // 0xbc733f7  mov r8d,[rsi+0x1E4CAB4]
+    rdx = 0;                                         // 0xbc733fe  xor edx,edx
 
 scan_top: // 0xbc73420 / 0xbc73410
     if (entries[rdx] != savedIdx) {                  // 0xbc73420  cmp [rcx+rdx*2],ax ; 0xbc73424  jne short 0xBC73410
@@ -72,28 +85,27 @@ scan_top: // 0xbc73420 / 0xbc73410
 found: // 0xbc73426..
     entries[rdx] = kHashEmpty;                       // 0xbc73426  mov word ptr [rsi+rdx*2+0x1E50AB8],0xFFFF
     --hashCount;                                     // 0xbc73430  dec r8d
-    ctx->hashCount = hashCount;                      // 0xbc73433  mov [rsi+0x1E4CAB4],r8d
+    hashCount_ref(ctx) = hashCount;                  // 0xbc73433  mov [rsi+0x1E4CAB4],r8d
     ++rdx;                                           // 0xbc7343a  inc rdx
 
-    std::uint32_t edi = rdx & kHashMask;             // 0xbc7343d  mov edi,edx ; 0xbc7343f  and edi,0xFFF
-    std::uint16_t r10 = entries[edi];                // 0xbc73445  lea r11d,[rdi+rdi] ; 0xbc73449  movzx r10d,word ptr [rsi+r11+0x1E50AB8]
+    edi = rdx & kHashMask;                           // 0xbc7343d  mov edi,edx ; 0xbc7343f  and edi,0xFFF
+    r10 = entries[edi];                              // 0xbc73445  lea r11d,[rdi+rdi] ; 0xbc73449  movzx r10d,word ptr [rsi+r11+0x1E50AB8]
     if (r10 == kHashEmpty) {                         // 0xbc73452  cmp r10w,0xFFFF ; 0xbc73457  je short 0xBC73413
         if (rdx == kHashCapacity) goto unlock_return; // 0xbc73413/0xbc7341a
         goto scan_top;
     }
 
-    std::uint16_t* r11p = &entries[edi];             // 0xbc73459  add r11,rcx
-    (void)r11p;
-    std::uint32_t r9 = rdx & kHashMask;              // 0xbc7345c  mov r9d,edx ; 0xbc7345f  and r9d,0xFFF
+    r11p = &entries[edi];                            // 0xbc73459  add r11,rcx
+    r9 = rdx & kHashMask;                            // 0xbc7345c  mov r9d,edx ; 0xbc7345f  and r9d,0xFFF
 
 cascade: // 0xbc734a9
     {
-        std::uint32_t ediVal = aux[edi];             // 0xbc734a9  mov edi,[rsi+rdi*4+0x1E4CAB8]
-        std::uint32_t ebx = (ediVal * kHashMul1);    // 0xbc734b0  imul ebx,edi,0x5EBCA77
+        ediVal = aux[edi];                           // 0xbc734a9  mov edi,[rsi+rdi*4+0x1E4CAB8]
+        ebx = (ediVal * kHashMul1);                  // 0xbc734b0  imul ebx,edi,0x5EBCA77
         ebx >>= kHashShift;                          // 0xbc734b6  shr ebx,0x13
         ebx *= kHashMul2;                            // 0xbc734b9  imul ebx,0x9B1
         ebx &= kHashMask;                            // 0xbc734bf  and ebx,0xFFF
-        std::uint32_t r14 = ebx;                     // 0xbc734c5  mov r14d,ebx
+        r14 = ebx;                                   // 0xbc734c5  mov r14d,ebx
 
         // 0xbc734d0..0xbc734f4 probe for empty or matching aux
         for (;;) {
@@ -115,8 +127,8 @@ cascade: // 0xbc734a9
 
 at_a00: // 0xbc73510
         entries[edi] = kHashEmpty;                   // 0xbc73510  mov word ptr [r11],0xFFFF
-        std::uint32_t r11d = hashCount - 1;          // 0xbc73516  lea r11d,[r8-1]
-        ctx->hashCount = r11d;                       // 0xbc7351a  mov [rsi+0x1E4CAB4],r11d
+        r11d = hashCount - 1;                        // 0xbc73516  lea r11d,[r8-1]
+        hashCount_ref(ctx) = r11d;                   // 0xbc7351a  mov [rsi+0x1E4CAB4],r11d
         r14 = ebx;                                   // 0xbc73521  mov r14d,ebx
 
         // 0xbc73530..0xbc73556 find next element to move
@@ -137,7 +149,7 @@ at_a00: // 0xbc73510
 at_960: // 0xbc73470
         aux[r14] = ediVal;                           // 0xbc73470  mov [rsi+r15*4+0x1E4CAB8],edi
         entries[r14] = r10;                          // 0xbc73478  mov [rsi+r15*2+0x1E50AB8],r10w
-        ctx->hashCount = hashCount;                  // 0xbc73481  mov [rsi+0x1E4CAB4],r8d
+        hashCount_ref(ctx) = hashCount;              // 0xbc73481  mov [rsi+0x1E4CAB4],r8d
         goto continue_scan;
 
 at_a48: // 0xbc73558..0xbc7355b

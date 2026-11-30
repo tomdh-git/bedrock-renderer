@@ -2,7 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_bc04270.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -20,18 +19,6 @@ namespace native {
 // Same reads, same writes (value and order), same calls in the same order, same return.
 // No null guard or SEH (the original has none; none added here). [V] every instruction
 // line below, from the exe disassembly of [0xbc04270, 0xbc04305).
-
-// sub_eea6040 (0xeea6040, class vendor, docs/data/native_boundary.tsv): loader-resolved
-// thunk via data slot 0xF99FFA0; its body is `jmp rax`, so the caller loads the target
-// pointer into rax first and the thunk tail-calls it with RCX = object.
-// Read the slot pointer at call time, exactly as `call qword ptr [0xF99FFA0]` does [V].
-namespace {
-inline void eea6040_thunk(void* object) {
-    using Fn = void (*)(void*);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-    fn(object);  // RCX = object; thunk tail-calls the rax-loaded target function
-}
-} // namespace
 
 // 0xbc04270..0xbc04279: push rsi / push rdi / sub rsp,0x28 / mov rsi,rcx   (a0 = rcx)
 void sub_bc04270(PassDst* a0, PassSrc* a1) {
@@ -64,26 +51,24 @@ void sub_bc04270(PassDst* a0, PassSrc* a1) {
         // 0xbc042ba jne short 0xBC042E1          ; not taken when strong reached 0
         if (old->strong.fetch_sub(1u, std::memory_order_seq_cst) == 1u) {  // 0xbc042b6..0xbc042ba
             // 0xbc042bc mov rax,[rdi]   ; R old+0x0 (vtable)
-            // 0xbc042bf mov rax,[rax]   ; R vtable+0x0 (destructor slot), into rax for the thunk's `jmp rax`
-            void* old_vtable   = *reinterpret_cast<void**>(old);             // 0xbc042bc mov rax,[rdi]   ; R RefCounted+0x0
-            void* old_slot0    = *reinterpret_cast<void**>(old_vtable);      // 0xbc042bf mov rax,[rax]  ; R vtable+0x0
-            (void)old_vtable;
-            (void)old_slot0;
+            // 0xbc042bf mov rax,[rax]   ; R vtable+0x0 (destructor slot), into rax
             // 0xbc042c2 mov rcx,rdi
-            // 0xbc042c5 call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040, class vendor boundary thunk; net: old_slot0(old)
-            eea6040_thunk(old);                                  // 0xbc042c5 call qword ptr [0xF99FFA0]
+            // 0xbc042c5 call qword ptr [0xF99FFA0]   ; CFG thunk: jmp rax -> destructor(old)
+            void* old_vtable = *reinterpret_cast<void**>(old);                 // 0xbc042bc mov rax,[rdi]
+            void* old_slot0 = *reinterpret_cast<void**>(old_vtable);           // 0xbc042bf mov rax,[rax]
+            using DtorFn = void (*)(void*);
+            reinterpret_cast<DtorFn>(old_slot0)(old);                          // 0xbc042c5 call qword ptr [0xF99FFA0] (rax=old_slot0, rcx=old)
             // 0xbc042cb lock dec dword ptr [rdi+0xC]   ; W old+0xC  weak release
             // 0xbc042cf jne short 0xBC042E1          ; not taken when weak reached 0
             if (old->weak.fetch_sub(1u, std::memory_order_seq_cst) == 1u) {  // 0xbc042cb..0xbc042cf
                 // 0xbc042d1 mov rax,[rdi]   ; R old+0x0 (vtable)
                 // 0xbc042d4 mov rax,[rax+8] ; R vtable+8 (deleter slot)
-                void* old_vtable2  = *reinterpret_cast<void**>(old);                                                 // 0xbc042d1 mov rax,[rdi]
-                void* old_slot1    = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(old_vtable2) + 8);     // 0xbc042d4 mov rax,[rax+8]
-                (void)old_vtable2;
-                (void)old_slot1;
                 // 0xbc042d8 mov rcx,rdi
-                // 0xbc042db call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040; net: old_slot1(old)
-                eea6040_thunk(old);                              // 0xbc042db call qword ptr [0xF99FFA0]
+                // 0xbc042db call qword ptr [0xF99FFA0]   ; CFG thunk: jmp rax -> deleter(old)
+                void* old_vtable2 = *reinterpret_cast<void**>(old);                                               // 0xbc042d1 mov rax,[rdi]
+                void* old_slot1 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(old_vtable2) + 8);    // 0xbc042d4 mov rax,[rax+8]
+                using DeleterFn = void (*)(void*);
+                reinterpret_cast<DeleterFn>(old_slot1)(old);                                                      // 0xbc042db call qword ptr [0xF99FFA0] (rax=old_slot1, rcx=old)
             }
         }
     }

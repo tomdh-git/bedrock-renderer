@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2a4150.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -28,7 +25,6 @@ LIFT_FN(sub_c2a4150, "sub_c2a4150", 0xc2a4150, sub_c2a4150, nullptr);
 
 extern "C" void sub_e935700(uint64_t a0, uint64_t a1, void* a2, void* a3);
 extern "C" void sub_67577c0(void* a0);
-extern "C" void sub_eea6040(void* a0);
 
 // Layout assertions for all dereferenced base-register structs (offsets match the listing).
 static_assert(offsetof(sub_c2a4150_rdx, f10) == 0x10, "rdx+0x10");
@@ -163,7 +159,9 @@ uintptr_t sub_c2a4150(void* self) {
         case 12: { // 0xc2a4207..0xc2a421c: basic block 12
                    // mov rax,[rbx] ; mov rax,[rax] ; mov rcx,rbx ; call qword ptr [0xF99FFA0]
                    // lock dec dword ptr [rbx+0xC] ; jne short 0xC2A41E0
-            sub_eea6040(rbx->f0);
+            using Fn = void(*)(void*);
+            Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(rbx->f0));
+            fn(rbx);
             auto decC = _InterlockedDecrement(reinterpret_cast<volatile LONG*>(&rbx->fc));
             if (decC != 0) { pc = 8; break; }
             pc = 13; break;
@@ -172,7 +170,9 @@ uintptr_t sub_c2a4150(void* self) {
         case 13: { // 0xc2a421c..0xc2a422e: basic block 13
                    // mov rax,[rbx] ; mov rax,[rax+8] ; mov rcx,rbx ; call qword ptr [0xF99FFA0]
                    // jmp short 0xC2A41E0
-            sub_eea6040(reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(rbx->f0) + 8)));
+            using Fn = void(*)(void*);
+            Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(rbx->f0) + 8));
+            fn(rbx);
             pc = 8; break;
         }
 

@@ -79,7 +79,7 @@ void* sub_ebd2160(void* a1 /*rcx: never read*/, void* a2 /*rdx*/, std::uint32_t 
     // 0xebd2167 mov eax,r8d              ; rax = zero_extend(a3)  (feeds desc+0x30 below)
     // 0xebd216a lea r8,[0xF847A07]
     // 0xebd2171 mov [r11-0x48],r8
-    writePtr(sub_ebd2160Layout::kF00_Addr0, reinterpret_cast<void*>(sub_ebd2160Layout::kImm0));  // 0xebd2171
+    writePtr(sub_ebd2160Layout::kF00_Addr0, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm0Rva));  // 0xebd2171
     // 0xebd2175 xor r10d,r10d
     // 0xebd2178 mov [r11-0x40],r10d
     writeDword(sub_ebd2160Layout::kF08_Zero1, 0);                                            // 0xebd2178
@@ -88,8 +88,8 @@ void* sub_ebd2160(void* a1 /*rcx: never read*/, void* a2 /*rdx*/, std::uint32_t 
     // 0xebd2180 lea r8,[r11-0x48] ; 0xebd2184 test r9,r9 ; 0xebd2187 cmovne r8,r9
     void* out = (a4 != nullptr) ? a4 : desc;                                                 // 0xebd2184..0xebd2187
     // 0xebd218b..0xebd219d
-    writePtr(sub_ebd2160Layout::kF10_Addr1, reinterpret_cast<void*>(sub_ebd2160Layout::kImm1)); // 0xebd2192
-    writePtr(sub_ebd2160Layout::kF18_Addr2, reinterpret_cast<void*>(sub_ebd2160Layout::kImm2)); // 0xebd219d
+    writePtr(sub_ebd2160Layout::kF10_Addr1, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm1Rva)); // 0xebd2192
+    writePtr(sub_ebd2160Layout::kF18_Addr2, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm2Rva)); // 0xebd219d
     // 0xebd21a1 mov [r11-0x20],rdx
     writePtr(sub_ebd2160Layout::kF20_Arg2, a2);                                              // 0xebd21a1
     // 0xebd21a5 mov [r11-0x18],r10  (r10 == 0)
@@ -100,7 +100,7 @@ void* sub_ebd2160(void* a1 /*rcx: never read*/, void* a2 /*rdx*/, std::uint32_t 
     // 0xebd21ad..0xebd21bb
     void* arg_rdx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(desc) + sub_ebd2160Layout::kF10_Addr1);  // 0xebd21ad
     // 0xebd21b1 call 0xEBD1F80   ; 0xebd21b6 nop ; 0xebd21b7 add rsp,0x68 ; 0xebd21bb ret
-    return sub_ebd1f80(out, arg_rdx, out, reinterpret_cast<void*>(sub_ebd2160Layout::kImm2));   // rcx=out, rdx=&desc+0x10, r8=out, r9=0xF449530
+    return sub_ebd1f80(out, arg_rdx, out, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm2Rva));   // rcx=out, rdx=&desc+0x10, r8=out, r9=imageBase()+0xF449530
 }
 
 LIFT_FN(sub_ebd2160, "sub_ebd2160", 0xEBD2160, sub_ebd2160, nullptr);

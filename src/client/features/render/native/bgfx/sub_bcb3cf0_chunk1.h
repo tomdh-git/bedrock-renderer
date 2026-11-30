@@ -4,8 +4,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for lifted callees in this chunk
 namespace native {
@@ -14,9 +12,6 @@ namespace native {
 
     // sub_568ad40 - string/view handling
     void sub_568ad40(void* dst, const void* src);
-
-    // sub_eea6040 - allocator (via data slot 0xF99FFA0)
-    void* sub_eea6040(void* this_ptr, void* rdx, uint32_t size);
 
     // sub_76a8a0 - boundary (stl)
     void sub_76a8a0(void* rcx, void* rdx);
@@ -200,17 +195,17 @@ static constexpr std::ptrdiff_t kLocal_Slot759     = 0x759;
 static constexpr std::ptrdiff_t kLocal_Slot760     = 0x760;
 static constexpr std::ptrdiff_t kLocal_Slot768     = 0x768;
 static constexpr std::ptrdiff_t kLocal_Slot770     = 0x770;
-static constexpr std::ptrdiff_t kLocal_Slot778     = 0x778.
+static constexpr std::ptrdiff_t kLocal_Slot778     = 0x778;
 static constexpr std::ptrdiff_t kLocal_Slot780     = 0x780;
 static constexpr std::ptrdiff_t kLocal_Slot788     = 0x788;
-static constexpr std::ptrdiff_t kLocal_Slot790     = 0x790.
-static constexpr std::ptrdiff_t kLocal_Slot798     = 0x798.
-static constexpr std::ptrdiff_t kLocal_Slot7A2     = 0x7A2.
-static constexpr std::ptrdiff_t kLocal_Slot7A8     = 0x7A8.
-static constexpr std::ptrdiff_t kLocal_Slot7B0     = 0x7B0.
-static constexpr std::ptrdiff_t kLocal_Slot7B8     = 0x7B8.
-static constexpr std::ptrdiff_t kLocal_Slot7C0     = 0x7C0.
-static constexpr std::ptrdiff_t kLocal_Slot7CA     = 0x7CA.
+static constexpr std::ptrdiff_t kLocal_Slot790     = 0x790;
+static constexpr std::ptrdiff_t kLocal_Slot798     = 0x798;
+static constexpr std::ptrdiff_t kLocal_Slot7A2     = 0x7A2;
+static constexpr std::ptrdiff_t kLocal_Slot7A8     = 0x7A8;
+static constexpr std::ptrdiff_t kLocal_Slot7B0     = 0x7B0;
+static constexpr std::ptrdiff_t kLocal_Slot7B8     = 0x7B8;
+static constexpr std::ptrdiff_t kLocal_Slot7C0     = 0x7C0;
+static constexpr std::ptrdiff_t kLocal_Slot7CA     = 0x7CA;
 
 // Data addresses (RIP-relative in exe, absolute here)
 static constexpr uintptr_t kData_12AE24E8 = 0x12AE24E8;
@@ -225,11 +220,11 @@ static constexpr uintptr_t kData_1233E1A8 = 0x1233E1A8;
 static constexpr uintptr_t kData_F99FFA0  = 0xF99FFA0;  // -> sub_eea6040
 static constexpr uintptr_t kData_EFD3400  = 0xEFD3400;
 static constexpr uintptr_t kData_F44BE30  = 0xF44BE30;
-static constexpr uintptr_t kData_F44BE80  = 0xF44BE80.
-static constexpr uintptr_t kData_F44BE10  = 0xF44BE10.
-static constexpr uintptr_t kData_F44BE60  = 0xF44BE60.
-static constexpr uintptr_t kData_F084570  = 0xF084570.
-static constexpr uintptr_t kData_F0E1D60  = 0xF0E1D60.
+static constexpr uintptr_t kData_F44BE80  = 0xF44BE80;
+static constexpr uintptr_t kData_F44BE10  = 0xF44BE10;
+static constexpr uintptr_t kData_F44BE60  = 0xF44BE60;
+static constexpr uintptr_t kData_F084570  = 0xF084570;
+static constexpr uintptr_t kData_F0E1D60  = 0xF0E1D60;
 
 static_assert(sizeof(void*) == 8, "x64 only");
 static_assert(kFrameSize == 0x988, "frame size matches disassembly");

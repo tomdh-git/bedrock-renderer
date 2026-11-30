@@ -1,6 +1,7 @@
 // LIFT 0xe84d560 size 0xfa 1.26.62.01 sub_e84d560
 #include "client/features/render/native/d3d12/sub_e84d560.h"
-#include <cstdint>
+
+#include "client/features/render/native/Lift.h"
 
 namespace native::d3d12 {
 
@@ -19,6 +20,7 @@ void sub_e84d560(void* self) {
     // 0xe84d577..0xe84d581
     auto* rsi = reinterpret_cast<unsigned char*>(self);
     void* rcx = *reinterpret_cast<void**>(rsi + 0x8);
+    void* r14 = reinterpret_cast<void*>(native::imageBase() + 0xF847A07);
     if (rcx == nullptr) {
         // 0xe84d635..0xe84d63f
         return;
@@ -30,7 +32,6 @@ void sub_e84d560(void* self) {
     auto* rbx = reinterpret_cast<unsigned char*>(*reinterpret_cast<void**>(rsi + 0x20));
     if (rdi == rbx) goto tail;
     // 0xe84d594..0xe84d59b
-    void* r14 = reinterpret_cast<void*>(0xF847A07);
     // loop
     while (true) {
         // 0xe84d5b4..0xe84d5b8
@@ -38,15 +39,12 @@ void sub_e84d560(void* self) {
             // 0xe84d5ab path fallthrough to add
         } else {
             // 0xe84d5ba..0xe84d5f2
-            void* slot = *reinterpret_cast<void**>(0x12ADF800);
+            void* slot = *reinterpret_cast<void**>(native::imageBase() + 0x12ADF800);
             if (slot != nullptr) {
                 void* rdx = *reinterpret_cast<void**>(rdi + 0x20);
                 using Fn = void(*)(void*, void*, void*, void*, std::uint64_t, std::uint64_t);
-                Fn f = *reinterpret_cast<Fn*>(*reinterpret_cast<void**>(slot) + 8); // vtable[1]
-                // call through data slot resolved pointer r10 = 0xF99FFA0
-                void (*r10)(void*, void*, void*, void*, std::uint64_t, std::uint64_t) =
-                    *reinterpret_cast<void(**)(void*,void*,void*,void*,std::uint64_t,std::uint64_t)>(0xF99FFA0);
-                r10(slot, rdx, nullptr, nullptr, 0, 0);
+                Fn f = *reinterpret_cast<Fn*>(reinterpret_cast<unsigned char*>(*reinterpret_cast<void**>(slot)) + 8); // vtable[1]
+                f(slot, rdx, nullptr, nullptr, 0, 0);
             }
         }
         // 0xe84d5a0..0xe84d5a4
@@ -67,7 +65,7 @@ tail:
     if (rdx2 < 0x1000) {
         // 0xe84d626
     } else {
-        void* alloc = *reinterpret_cast<void**>(rcx - 8);
+        void* alloc = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(rcx) - 8);
         rcx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx) - 8);
         std::uint64_t diff = reinterpret_cast<std::uintptr_t>(rcx) - reinterpret_cast<std::uintptr_t>(alloc);
         if (diff < 0x20) {
@@ -81,8 +79,10 @@ tail:
     }
     // 0xe84d626..0xe84d630 tail call
     using TailFn = void(*)(void*, std::uint64_t);
-    auto tailfn = reinterpret_cast<TailFn>(0xE935700);
+    auto tailfn = reinterpret_cast<TailFn>(native::imageBase() + 0xE935700);
     tailfn(rcx, rdx2);
 }
+
+LIFT_FN(sub_e84d560, "sub_e84d560", 0xe84d560, sub_e84d560, nullptr);
 
 } // namespace native::d3d12

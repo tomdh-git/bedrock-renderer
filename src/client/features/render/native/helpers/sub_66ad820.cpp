@@ -2,26 +2,23 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66ad820.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions for the lifted state: every field of sub_66ad820_state and
 // sub_66ad820_refcounted that the function reads or writes has an offsetof static_assert
 // (also repeated in sub_66ad820.h); the sizeof bounds pin the observed footprint.
-static_assert(offsetof(sub_66ad820_state, mBlock08) == 0x08, "sub_66ad820 layout: mBlock08 at +0x08");
-static_assert(offsetof(sub_66ad820_state, mBlock10) == 0x10, "sub_66ad820 layout: mBlock10 at +0x10");
-static_assert(offsetof(sub_66ad820_state, mBlock18) == 0x18, "sub_66ad820 layout: mBlock18 at +0x18");
-static_assert(offsetof(sub_66ad820_state, mBlock28) == 0x28, "sub_66ad820 layout: mBlock28 at +0x28");
-static_assert(offsetof(sub_66ad820_state, mBlock38) == 0x38, "sub_66ad820 layout: mBlock38 at +0x38");
-static_assert(offsetof(sub_66ad820_state, mBlock48) == 0x48, "sub_66ad820 layout: mBlock48 at +0x48");
-static_assert(offsetof(sub_66ad820_state, mBlock50) == 0x50, "sub_66ad820 layout: mBlock50 at +0x50");
-static_assert(offsetof(sub_66ad820_state, mBlock58) == 0x58, "sub_66ad820 layout: mBlock58 at +0x58");
-static_assert(sizeof(sub_66ad820_state) >= 0x60, "sub_66ad820 layout: sizeof lower bound");
-static_assert(offsetof(sub_66ad820_refcounted, vptr) == 0x00, "sub_66ad820 layout: refcounted vptr at +0x00");
-static_assert(offsetof(sub_66ad820_refcounted, strong) == 0x08, "sub_66ad820 layout: refcounted strong at +0x08");
-static_assert(offsetof(sub_66ad820_refcounted, weak) == 0x0C, "sub_66ad820 layout: refcounted weak at +0x0C");
-static_assert(sizeof(sub_66ad820_refcounted) == 0x10, "sub_66ad820 layout: refcounted sizeof");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock08) == 0x08, "sub_66ad820 layout: mBlock08 at +0x08");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock10) == 0x10, "sub_66ad820 layout: mBlock10 at +0x10");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock18) == 0x18, "sub_66ad820 layout: mBlock18 at +0x18");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock28) == 0x28, "sub_66ad820 layout: mBlock28 at +0x28");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock38) == 0x38, "sub_66ad820 layout: mBlock38 at +0x38");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock48) == 0x48, "sub_66ad820 layout: mBlock48 at +0x48");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock50) == 0x50, "sub_66ad820 layout: mBlock50 at +0x50");
+static_assert(offsetof(native::helpers::sub_66ad820_state, mBlock58) == 0x58, "sub_66ad820 layout: mBlock58 at +0x58");
+static_assert(sizeof(native::helpers::sub_66ad820_state) >= 0x60, "sub_66ad820 layout: sizeof lower bound");
+static_assert(offsetof(native::helpers::sub_66ad820_refcounted, vptr) == 0x00, "sub_66ad820 layout: refcounted vptr at +0x00");
+static_assert(offsetof(native::helpers::sub_66ad820_refcounted, strong) == 0x08, "sub_66ad820 layout: refcounted strong at +0x08");
+static_assert(offsetof(native::helpers::sub_66ad820_refcounted, weak) == 0x0C, "sub_66ad820 layout: refcounted weak at +0x0C");
+static_assert(sizeof(native::helpers::sub_66ad820_refcounted) == 0x10, "sub_66ad820 layout: refcounted sizeof");
 
 namespace native::helpers {
 
@@ -56,43 +53,26 @@ namespace native::helpers {
     __assume(false);
 }
 
-// 0x66ad88d / 0x66ad8a3 / 0x66ad8d7 call qword ptr [0xF99FFA0]; [data_f99ffa0] = sub_eea6040.
-// Read the slot at call time and tail-call it with RCX = obj, exactly like the exe.
-static void callThunk0xF99FFA0(void* obj) {   // rcx = obj at 0x66ad88a/0x66ad8a0/0x66ad8d4
-    auto thunk = reinterpret_cast<void (*)(void*)>(
-        *reinterpret_cast<const std::uintptr_t*>(
-            RewriteRegistry::imageBase() + 0xF99FFA0));
-    thunk(obj);
-}
-
-// 0x66ad884 mov rax,[rdi]; 0x66ad887 mov rax,[rax]  (dead vtable reads before the slot-0 call)
-static void deadVtableReadsSlot0(void* obj) {
-    const std::uint64_t vptr = *reinterpret_cast<const std::uint64_t*>(obj);   // 0x66ad884 mov rax,[rdi]
-    (void)vptr;
-    (void)*reinterpret_cast<const std::uint64_t*>(vptr);                        // 0x66ad887 mov rax,[rax]
-}
-
-// 0x66ad899 mov rax,[rdi]; 0x66ad89c mov rax,[rax+8] (dead vtable reads before the slot-1 call)
-static void deadVtableReadsSlot1(void* obj) {
-    (void)*reinterpret_cast<const std::uint64_t*>(obj);                         // 0x66ad899 mov rax,[rdi]
-    (void)*reinterpret_cast<const std::uint64_t*>(                              // 0x66ad89c mov rax,[rax+8]
-        reinterpret_cast<const std::uint8_t*>(obj) + 8);
-}
-
 // Release a refcounted object (blocks 5-8 for mBlock38, blocks 9-12 for mBlock28).
-// 0x66ad87e/0x66ad8b2 lock dec [obj+0x8]; if 0: dead reads, thunk call (slot 0),
-//                   0x66ad893/0x66ad8c7 lock dec [obj+0xC]; if 0: dead reads, thunk call (slot 1).
+// 0x66ad87e/0x66ad8b2 lock dec [obj+0x8]; if 0: vtable reads, call slot 0 (destroy),
+//                   0x66ad893/0x66ad8c7 lock dec [obj+0xC]; if 0: vtable reads, call slot 1 (dealloc).
+// The call qword ptr [0xF99FFA0] is a CFG-guarded indirect call: it calls the value in RAX,
+// which was loaded from the vtable (slot 0 at [vptr], slot 1 at [vptr+8]).
 static void releaseRefcounted(sub_66ad820_refcounted* obj) {
     // 0x66ad87e lock dec dword ptr [rdi+8]; 0x66ad882 jne -> skip
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->strong)) == 0) {
-        deadVtableReadsSlot0(obj);          // 0x66ad884 mov rax,[rdi]; 0x66ad887 mov rax,[rax]
-        // 0x66ad88a mov rcx,rdi; 0x66ad88d call qword ptr [0xF99FFA0] (slot 0 = destroy)
-        callThunk0xF99FFA0(obj);
+        // 0x66ad884 mov rax,[rdi]; 0x66ad887 mov rax,[rax]  (load vtable[0] = destructor)
+        const std::uint64_t vptr = *reinterpret_cast<const std::uint64_t*>(obj);
+        auto destroy = reinterpret_cast<void (*)(void*)>(*reinterpret_cast<const std::uint64_t*>(vptr));
+        // 0x66ad88a mov rcx,rdi; 0x66ad88d call qword ptr [0xF99FFA0] (CFG call to RAX = destroy)
+        destroy(obj);
         // 0x66ad893 lock dec dword ptr [rdi+0xC]; 0x66ad897 jne -> skip
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->weak)) == 0) {
-            deadVtableReadsSlot1(obj);      // 0x66ad899 mov rax,[rdi]; 0x66ad89c mov rax,[rax+8]
-            // 0x66ad8a0 mov rcx,rdi; 0x66ad8a3 call qword ptr [0xF99FFA0] (slot 1 = dealloc)
-            callThunk0xF99FFA0(obj);
+            // 0x66ad899 mov rax,[rdi]; 0x66ad89c mov rax,[rax+8]  (load vtable[1] = deallocator)
+            const std::uint64_t vptr2 = *reinterpret_cast<const std::uint64_t*>(obj);
+            auto dealloc = reinterpret_cast<void (*)(void*)>(*reinterpret_cast<const std::uint64_t*>(vptr2 + 8));
+            // 0x66ad8a0 mov rcx,rdi; 0x66ad8a3 call qword ptr [0xF99FFA0] (CFG call to RAX = dealloc)
+            dealloc(obj);
         }
     }
 }

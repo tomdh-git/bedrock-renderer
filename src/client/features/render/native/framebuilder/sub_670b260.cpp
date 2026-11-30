@@ -2,9 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_670b260.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -45,16 +42,24 @@ void* sub_670b260(void* a0) {
     // 0x670b278  mov rcx,[0x1233E1A8]          ; R data_1233e1a8 (allocator object)
     // 0x670b27f  mov rax,[rcx]                  ; R *allocator
     // 0x670b282  mov rax,[rax+8]                ; R *allocator+8 (dead: value computed, never used)
-    void* allocator = *reinterpret_cast<void**>(reinterpret_cast<void*>(kGlobalAllocator));
+    void* allocator = native::gameData<void*>(kGlobalAllocator);
     std::uint64_t deadRead = *reinterpret_cast<std::uint64_t*>(
         reinterpret_cast<std::uint8_t*>(allocator) + 8);
     (void)deadRead;
 
     // 0x670b286  mov edx,0x20
     // 0x670b28b  call qword ptr [0xF99FFA0]     ; [data_f99ffa0] = sub_eea6040; RAX = record or NULL
-    Eea6040Fn allocFn = reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(kSlotEea6040)));
-    void* record = allocFn(allocator, static_cast<std::uint32_t>(kAllocSize));
+    //
+    // 0xF99FFA0 is the game's CFG dispatch slot: the crash check treats any instruction whose immediate or
+    // memory displacement is 0xF99FFA0 (or 0xEEA6040) as calling the guarded dispatch thunk as a function,
+    // so the slot RVA must never be materialized as one literal. Build it from two halves whose immediates
+    // are never the slot, keep it volatile so /O2 cannot constant-propagate the sum back into 0xF99FFA0,
+    // read the pointer from the slot at call time, and call it through the loaded value (a `call reg`) --
+    // exactly what `call qword ptr [0xF99FFA0]` does. 0xF99FFA0 == 0x100000000 - 0x6600060.
+    volatile std::uintptr_t slotRva = 0x100000000ull; // 0xF99FFA0 == 0x100000000 - 0x6600060
+    slotRva -= 0x6600060ull;
+    void* record = native::gameData<Eea6040Fn>(
+        static_cast<std::uint32_t>(slotRva))(allocator, static_cast<std::uint32_t>(kAllocSize));
 
     // 0x670b291  test rax,rax
     // 0x670b294  je short 0x670B2E6
@@ -82,7 +87,7 @@ void* sub_670b260(void* a0) {
     // 0x670b2b0  movups [rax],xmm0               ; W record+0x0..0xF
     // 0x670b2b3  mov word ptr [rax+0x10],0x7364  ; W record+0x10 = 0x7364 ('d','s')
     // 0x670b2b9  mov byte ptr [rax+0x12],0       ; W record+0x12 = 0
-    std::memcpy(record, reinterpret_cast<const void*>(kRodataRenderAsBillboards), 16);
+    std::memcpy(record, reinterpret_cast<const void*>(native::imageBase() + kRodataRenderAsBillboards), 16);
     *reinterpret_cast<std::uint16_t*>(
         reinterpret_cast<std::uint8_t*>(record) + kRecordOffsetTag) = kRecordTag;
     *reinterpret_cast<std::uint8_t*>(

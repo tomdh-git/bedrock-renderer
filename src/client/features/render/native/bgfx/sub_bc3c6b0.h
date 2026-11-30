@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // sub_bc3c6b0: BgfxFrameBuilder slot 0 validate-and-clear (size 0xcb, 1.26.62.01).
 // Reverse-engineered from the disassembly of [0xbc3c6b0, 0xbc3c77b) in

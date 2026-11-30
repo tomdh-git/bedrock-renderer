@@ -1,10 +1,8 @@
 #pragma once
 // LIFT 0xbc82ad0 chunk c01
-// Chunk state for sub_bc82ad0 range 0xbc842c9..0xbc85abd
+// Chunk state for sub_bc82ad0 range 0xbc842c9;.0xbc85abd
 // Mirrors the rbp-frame locals live across this chunk boundary.
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for lifted callees in this chunk
 namespace native {
@@ -18,16 +16,16 @@ namespace native {
 }
 
 // Boundary callees (via native::boundary)
+// sub_eea6040 is called via call qword ptr [0xF99FFA0]: call the pointer in RAX, not sub_eea6040
+// sub_f9a8c78 is called via call qword ptr [0xF9A8C78]: call native::gameData<Fn>(0xF9A8C78)
 namespace native::boundary {
     void sub_e935700(void* a1, void* a2, void* a3);            // 0xe935700 (lift-set, forward declared)
-    void sub_eea6040(void* a1);                                 // 0xeea6040 via [0xF99FFA0] (vendor thunk)
     void sub_73150(void* a1);                                   // 0x73150 (stl)
     void sub_79580(void* a1, void* a2);                         // 0x79580 (stl)
     void sub_9bc830(uint32_t size);                             // 0x9bc830 (alloc)
     void sub_76ad00(void* a1, void* a2, uint64_t a3);           // 0x76ad00 (stl)
     void sub_e938cb0(void* a1);                                 // 0xe938cb0 (os)
     void sub_e938d70(void* a1);                                 // 0xe938d70 (os)
-    void sub_f9a8c78();                                         // 0xf9a8c78 (crt - invalid parameter handler)
 }
 
 // Frame layout constants (rbp-relative offsets from the function prologue)
@@ -52,7 +50,7 @@ static constexpr ptrdiff_t kOffArg2   = 0x760;  // rdx at entry
 static constexpr ptrdiff_t kOffArg3   = 0x768;  // r8 at entry
 static constexpr ptrdiff_t kOffArg4   = 0x0;    // r9 -> r14 (passed in register)
 
-// Key locals used in chunk c01 (0xbc842c9..0xbc85abd)
+// Key locals used in chunk c01 (0xbc842c9;.0xbc85abd)
 static constexpr ptrdiff_t kOff740    = 0x740;  // word + byte flag
 static constexpr ptrdiff_t kOff770    = 0x770;  // string/buffer ptr
 static constexpr ptrdiff_t kOff778    = 0x778;  // word
@@ -189,63 +187,63 @@ static constexpr uintptr_t kDataF7CE38A   = 0xF7CE38A;   // "SSRRayMarchHZB"
 static constexpr uintptr_t kData12AE1910  = 0x12AE1910;
 static constexpr uintptr_t kData12AE18E0  = 0x12AE18E0;
 static constexpr uintptr_t kDataF54C98F   = 0xF54C98F;   // "SSRFillGaps"
-static constexpr uintptr_t kData12AE1948  = 0x12AE1948.
-static constexpr uintptr_t kData12AE1918  = 0x12AE1918.
+static constexpr uintptr_t kData12AE1948  = 0x12AE1948;
+static constexpr uintptr_t kData12AE1918  = 0x12AE1918;
 static constexpr uintptr_t kData1DF55AD7E2C2C59F = 0x1DF55AD7E2C2C59F;
-static constexpr uintptr_t kData12AE1980  = 0x12AE1980.
-static constexpr uintptr_t kData12AE1950  = 0x12AE1950.
+static constexpr uintptr_t kData12AE1980  = 0x12AE1980;
+static constexpr uintptr_t kData12AE1950  = 0x12AE1950;
 static constexpr uintptr_t kDataF563D37_2 = 0xF563D37;   // "SSRGetReflectedColor"
 static constexpr uintptr_t kDataCF01D3F07DAC7C8 = 0xCF01D3F07DAC7C8;
-static constexpr uintptr_t kData12AE1998  = 0x12AE1998.
-static constexpr uintptr_t kData12AE1988  = 0x12AE1988.
+static constexpr uintptr_t kData12AE1998  = 0x12AE1998;
+static constexpr uintptr_t kData12AE1988  = 0x12AE1988;
 static constexpr uintptr_t kDataF550D9E   = 0xF550D9E;   // "SSRRayMarchingParams"
-static constexpr uintptr_t kData12AE19A8  = 0x12AE19A8.
+static constexpr uintptr_t kData12AE19A8  = 0x12AE19A8;
 static constexpr uintptr_t kDataF547C22   = 0xF547C22;   // "SSRFadingParamsAndThickness"
-static constexpr uintptr_t kData12AE19B8  = 0x12AE19B8.
+static constexpr uintptr_t kData12AE19B8  = 0x12AE19B8;
 static constexpr uintptr_t kDataF550DB3   = 0xF550DB3;   // "SSRRoughnessCutoffParams"
-static constexpr uintptr_t kData12AE19C8  = 0x12AE19C8.
+static constexpr uintptr_t kData12AE19C8  = 0x12AE19C8;
 static constexpr uintptr_t kDataF550D40   = 0xF550D40;   // "SSRTemporalAccumulationParams"
-static constexpr uintptr_t kData12AE19D8  = 0x12AE19D8.
+static constexpr uintptr_t kData12AE19D8  = 0x12AE19D8;
 static constexpr uintptr_t kDataF544CBC   = 0xF544CBC;   // "UnitPlaneExtents"
-static constexpr uintptr_t kData12AE19E8  = 0x12AE19E8.
-static constexpr uintptr_t kData12AE19F8  = 0x12AE19F8.
+static constexpr uintptr_t kData12AE19E8  = 0x12AE19E8;
+static constexpr uintptr_t kData12AE19F8  = 0x12AE19F8;
 static constexpr uintptr_t kDataF5BBFAF   = 0xF5BBFAF;   // "ScreenSize"
-static constexpr uintptr_t kData12AE1A08  = 0x12AE1A08.
+static constexpr uintptr_t kData12AE1A08  = 0x12AE1A08;
 static constexpr uintptr_t kDataF60CFD8   = 0xF60CFD8;   // "CameraData"
-static constexpr uintptr_t kData12AE1A18  = 0x12AE1A18.
+static constexpr uintptr_t kData12AE1A18  = 0x12AE1A18;
 static constexpr uintptr_t kDataF5DE7ED   = 0xF5DE7ED;   // "ViewportScale"
-static constexpr uintptr_t kData12AE1A28  = 0x12AE1A28.
+static constexpr uintptr_t kData12AE1A28  = 0x12AE1A28;
 static constexpr uintptr_t kDataF5C6B69   = 0xF5C6B69;   // "InputTexture"
-static constexpr uintptr_t kData12AE1A38  = 0x12AE1A38.
+static constexpr uintptr_t kData12AE1A38  = 0x12AE1A38;
 static constexpr uintptr_t kDataF5639F3   = 0xF5639F3;   // "RasterColor"
-static constexpr uintptr_t kData12AE1A48  = 0x12AE1A48.
+static constexpr uintptr_t kData12AE1A48  = 0x12AE1A48;
 static constexpr uintptr_t kDataF5ADE08   = 0xF5ADE08;   // "GbufferDepth"
-static constexpr uintptr_t kData12AE1A58  = 0x12AE1A58.
+static constexpr uintptr_t kData12AE1A58  = 0x12AE1A58;
 static constexpr uintptr_t kDataF5A62A0   = 0xF5A62A0;   // "GbufferNormal"
-static constexpr uintptr_t kData12AE1A68  = 0x12AE1A68.
+static constexpr uintptr_t kData12AE1A68  = 0x12AE1A68;
 static constexpr uintptr_t kDataF547D3A   = 0xF547D3A;   // "GbufferRoughness"
-static constexpr uintptr_t kData12AE1A78  = 0x12AE1A78.
+static constexpr uintptr_t kData12AE1A78  = 0x12AE1A78;
 static constexpr uintptr_t kDataF56EC49   = 0xF56EC49;   // "PreviousReflectionBuffer"
-static constexpr uintptr_t kData12AE1A88  = 0x12AE1A88.
+static constexpr uintptr_t kData12AE1A88  = 0x12AE1A88;
 static constexpr uintptr_t kDataF7E41CA   = 0xF7E41CA;   // "Color0"
-static constexpr uintptr_t kData12AE1A98  = 0x12AE1A98.
+static constexpr uintptr_t kData12AE1A98  = 0x12AE1A98;
 static constexpr uintptr_t kDataF56ECF5   = 0xF56ECF5;   // "HiZBuffer"
-static constexpr uintptr_t kData12AE1AA8  = 0x12AE1AA8.
+static constexpr uintptr_t kData12AE1AA8  = 0x12AE1AA8;
 static constexpr uintptr_t kDataF54F41B   = 0xF54F41B;   // "HiZViewportDimensionsAndBufferDimensions"
-static constexpr uintptr_t kData12AE1AB8  = 0x12AE1AB8.
+static constexpr uintptr_t kData12AE1AB8  = 0x12AE1AB8;
 static constexpr uintptr_t kDataF530C94   = 0xF530C94;   // "HiZMipCount"
-static constexpr uintptr_t kData12AE1AC8  = 0x12AE1AC8.
+static constexpr uintptr_t kData12AE1AC8  = 0x12AE1AC8;
 static constexpr uintptr_t kDataF53C810   = 0xF53C810;   // "ScreenSpaceRayOffset"
-static constexpr uintptr_t kData12AE1B50  = 0x12AE1B50.
-static constexpr uintptr_t kDataF5BAC48   = 0xF5BAC48.
-static constexpr uintptr_t kDataF5BAC4A   = 0xF5BAC4A.
-static constexpr uintptr_t kData12AE1B10  = 0x12AE1B10.
-static constexpr uintptr_t kDataBC89F80   = 0xBC89F80.
-static constexpr uintptr_t kData12AE19A0  = 0x12AE19A0.
-static constexpr uintptr_t kData12AE19B0  = 0x12AE19B0.
-static constexpr uintptr_t kData12AE19C0  = 0x12AE19C0.
-static constexpr uintptr_t kData12AE19E0  = 0x12AE19E0.
-static constexpr uintptr_t kDataF9A8C78   = 0xF9A8C78.
+static constexpr uintptr_t kData12AE1B50  = 0x12AE1B50;
+static constexpr uintptr_t kDataF5BAC48   = 0xF5BAC48;
+static constexpr uintptr_t kDataF5BAC4A   = 0xF5BAC4A;
+static constexpr uintptr_t kData12AE1B10  = 0x12AE1B10;
+static constexpr uintptr_t kDataBC89F80   = 0xBC89F80;
+static constexpr uintptr_t kData12AE19A0  = 0x12AE19A0;
+static constexpr uintptr_t kData12AE19B0  = 0x12AE19B0;
+static constexpr uintptr_t kData12AE19C0  = 0x12AE19C0;
+static constexpr uintptr_t kData12AE19E0  = 0x12AE19E0;
+static constexpr uintptr_t kDataF9A8C78   = 0xF9A8C78;
 static constexpr uintptr_t kData6465646E65747845 = 0x6465646E65747845; // "Extended"
 static constexpr uintptr_t kData6C6C694670614764 = 0x6C6C694670614764; // "FillGap"
 
@@ -254,7 +252,7 @@ static constexpr uintptr_t kData6C6C694670614764 = 0x6C6C694670614764; // "FillG
 // - rbp (frame base)
 // - r14 (4th argument)
 // - rbx, rsi, rdi, r12, r13, r15 (callee-saved)
-// - xmm6-xmm15 (saved at rbp+0x810..0x8A0)
+// - xmm6-xmm15 (saved at rbp+0x810;.0x8A0)
 // All frame locals are accessed via rbp, so we pass rbp as the frame pointer.
 struct ChunkState_bc82ad0_c01 {
     uint8_t* rbp;           // Frame base pointer (rbp value)
@@ -269,4 +267,4 @@ struct ChunkState_bc82ad0_c01 {
 };
 
 // Layout assertions
-static_assert(sizeof(ChunkState_bc82ad0_c01) == 8 * 7, "ChunkState_bc82ad0_c01 size");
+static_assert(sizeof(ChunkState_bc82ad0_c01) == 8 * 8, "ChunkState_bc82ad0_c01 size");

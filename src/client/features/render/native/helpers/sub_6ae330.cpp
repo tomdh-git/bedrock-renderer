@@ -1,35 +1,36 @@
 // LIFT 0x6ae330 size 0xd4 1.26.62.01 sub_6ae330
 #include "sub_6ae330.h"
 
-#include <intrin.h>
-
 #include "client/features/render/native/Lift.h"
 
 namespace native {
 
 // sub_6ae330 (0x6ae330, size 0xd4, 1.26.62.01): walks the element range [a0+0x00..a0+0x08) in steps
-// of 0x18. For each element it releases the vfptr object at [elem+0x10] through the eea6040 thunk
-// with flag 1, then lock-dec's the refcount at [elem+8+0xC] and, when it reaches zero, releases
-// [elem+8] through the eea6040 thunk. After the loop it calls sub_e935700 on a derived pointer and
-// clears [a0+0x00..0x17]. If the derived size check fails it calls the fatal thunk at data slot
-// 0xF9A8C78 with four null arguments and does not return (int3). RCX = a0, return void
+// of 0x18. For each element it releases the vfptr object at [elem+0x10] through its vfptr[0] with flag 1,
+// then lock-dec's the refcount at [elem+8+0xC] and, when it reaches zero, releases [elem+8] through its vfptr[8].
+// After the loop it calls sub_e935700 on a derived pointer and clears [a0+0x00..0x17].
+// If the derived size check fails it calls the fatal thunk at data slot 0xF9A8C78 with four null arguments and does not return (int3).
+// RCX = a0, return void
 // [V: rdis dis 0x6ae330 0xd4].
 
-using Eea6040Callee = void (*)(void* object, int flag);
 using FatalCallee = void (*)(void* a, void* b, void* c, void* d);
-
-static void callEea6040(void* object, int flag)
-{
-    auto fn = reinterpret_cast<Eea6040Callee>(
-        *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + kEea6040SlotRva));
-    fn(object, flag);
-}
 
 static void callFatalSlot(void* a, void* b, void* c, void* d)
 {
     auto fn = reinterpret_cast<FatalCallee>(
         *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + kFatalSlotRva));
     fn(a, b, c, d);
+}
+
+// Call the virtual function at vfptr[index] on object with the given flag (in RDX/EDX).
+// The original does: mov rax,[rcx]; mov rax,[rax+index*8]; mov edx,flag; call qword ptr [0xF99FFA0]
+// where the CFG thunk at 0xF99FFA0 does jmp rax. We replicate by calling vfptr[index] directly.
+static void callVfptr(void* object, int index, int flag)
+{
+    void** vfptr = *reinterpret_cast<void***>(object);
+    using Fn = void (*)(void*, int);
+    Fn fn = reinterpret_cast<Fn>(vfptr[index]);
+    fn(object, flag);
 }
 
 void sub_6ae330(void* a0)
@@ -85,7 +86,7 @@ process_element:
     //   0x6ae372  mov rax,[rcx]              ; rax = object->vfptr
     //   0x6ae375  mov rax,[rax]              ; rax = vfptr[0]
     //   0x6ae378  mov edx,1                  ; flag = 1
-    //   0x6ae37d  call qword ptr [0xF99FFA0]  ; sub_eea6040(object, 1)  [vendor boundary via data slot]
+    //   0x6ae37d  call qword ptr [0xF99FFA0]  ; CFG thunk -> jmp rax (vfptr[0])
     // 0x6ae383..0x6ae39f
     //   0x6ae383  mov rcx,[rdi+8]              ; rcx = element[8] refcounted object
     //   0x6ae387  test rcx,rcx
@@ -94,13 +95,13 @@ process_element:
     //   0x6ae390  jne short 0x6AE360         ; count != 0 -> increment
     //   0x6ae392  mov rax,[rcx]              ; rax = object->vfptr
     //   0x6ae395  mov rax,[rax+8]            ; rax = vfptr[8]
-    //   0x6ae399  call qword ptr [0xF99FFA0]  ; sub_eea6040(object)      [vendor boundary via data slot]
+    //   0x6ae399  call qword ptr [0xF99FFA0]  ; CFG thunk -> jmp rax (vfptr[8])
     //   0x6ae39f  jmp short 0x6AE360         ; increment
     elem = reinterpret_cast<Sub6ae330Elem*>(rdi);
     rcx = elem->field10;
     if (rcx != nullptr) {
-        // 0x6ae378 mov edx,1 ; 0x6ae37d call qword ptr [0xF99FFA0]
-        callEea6040(rcx, 1);
+        // 0x6ae372 mov rax,[rcx] ; 0x6ae375 mov rax,[rax] ; 0x6ae378 mov edx,1 ; 0x6ae37d call qword ptr [0xF99FFA0]
+        callVfptr(rcx, 0, 1);
     }
     rcx = elem->field08;
     if (rcx != nullptr) {
@@ -108,8 +109,8 @@ process_element:
         volatile long* count = reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rcx) + 0xC);
         if (InterlockedDecrement(count) == 0) {
             // 0x6ae392 mov rax,[rcx] ; 0x6ae395 mov rax,[rax+8] ; 0x6ae399 call qword ptr [0xF99FFA0]
-            // RDX is not reloaded before this call; it holds whatever the previous call left.
-            callEea6040(rcx, 1);
+            // RDX is not reloaded before this call; it holds 1 from the previous call.
+            callVfptr(rcx, 8, 1);
         }
     }
     goto loop_increment;
@@ -191,7 +192,6 @@ epilogue:
 0x6ae3fd  call qword ptr [0xF9A8C78]
 #endif
 
-static_assert(kEea6040SlotRva == 0xF99FFA0, "sub_6ae330: eea6040 thunk slot at RVA 0xF99FFA0");
 static_assert(kFatalSlotRva == 0xF9A8C78, "sub_6ae330: fatal thunk slot at RVA 0xF9A8C78");
 
 LIFT_FN(sub_6ae330, "sub_6ae330", 0x6AE330, native::sub_6ae330, nullptr);

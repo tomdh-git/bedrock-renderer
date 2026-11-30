@@ -34,6 +34,12 @@ struct RewriteEntry {
     std::atomic<uint64_t> ticksRewrite{0};
     std::atomic<Profiler::Id> profileId{-1};
 
+    // Lifted functions in the testing DLL (src/testbed/lifts): sampled timing and an optimized version of the lifted function (native::Thunk).
+    std::atomic<uint64_t> timedTicks[2]{}; // __rdtsc around the sampled calls: lifted, optimized
+    std::atomic<uint64_t> timedCalls[2]{};
+    std::atomic<void*> variant{nullptr};   // when set, runs in place of the lifted function
+    bool lifted = false;                   // registered by LIFT_FN
+
     RewriteEntry(const char* n, const char* s, uintptr_t rva, void* fn, bool host = false) : name(n), sig(s), knownRva(rva), detour(fn), hosted(host) {}
     RewriteEntry(const RewriteEntry&) = delete;
     RewriteEntry& operator=(const RewriteEntry&) = delete;
@@ -48,7 +54,7 @@ struct RewriteEntry {
 
 // A static registrar, like HookReg: records the entry before main (touches nothing of the game).
 struct RewriteReg {
-    explicit RewriteReg(RewriteEntry& entry);
+    explicit RewriteReg(RewriteEntry& entry, bool lifted = false);
 };
 
 struct RewriteRegistry {

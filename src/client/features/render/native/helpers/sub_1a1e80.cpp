@@ -2,7 +2,6 @@
 #include "sub_1a1e80.h"
 
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
 
 // sub_e935700 is lift set; forward-declared here rather than including sub_e935700.h
 // (that unit's header has a static_assert on its own layout type that MSVC rejects).

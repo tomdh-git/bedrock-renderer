@@ -3,10 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -51,7 +47,7 @@ inline bool dec_to_zero(std::atomic<std::uint32_t>& rc) {
 
 } // namespace
 
-std::uint32_t sub_bc5e400_footprint(Bc5e400Array* self, void*, const void*) {
+native::Footprint sub_bc5e400_footprint(Bc5e400Array* self, void*, const void*) {
     // [V] the function rewrites the array header: begin/end/cap_end at +0x0/+0x8/+0x10.
     return native::Footprint{ { { reinterpret_cast<void*>(self), 0x18ull } } };
 }
@@ -132,15 +128,15 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
         }
         void* const iface = *reinterpret_cast<void** volatile*>(image_base() + 0x1233E1A8); // 0xbc5e494  mov rcx,[0x1233E1A8]
         void* const vtable = *reinterpret_cast<void** volatile*>(iface);                    // 0xbc5e49b  mov rax,[rcx]
-        (void*)*reinterpret_cast<void** volatile*>(reinterpret_cast<std::uint8_t*>(vtable) + 8); // 0xbc5e49e  mov rax,[rax+8] (read, unused by the slot call)
+        void* const alloc_fn = *reinterpret_cast<void** volatile*>(reinterpret_cast<std::uint8_t*>(vtable) + 8); // 0xbc5e49e  mov rax,[rax+8]
         if (newcap < 0x100ui64) {                                // 0xbc5e475  cmp rax,0x100 / 0xbc5e47b  jb short 0xBC5E4C5
             // 0xbc5e4c5..0xbc5e4d5: fast-path alloc setup
             //   0xbc5e4c5  mov rcx,[0x1233E1A8]
             //   0xbc5e4cc  mov rax,[rcx]
             //   0xbc5e4cf  mov rax,[rax+8]
             //   0xbc5e4d3  mov rdx,rdi                           ; rdx = newcap_bytes
-            //   0xbc5e4d6  call qword ptr [0xF99FFA0]            ; [data_f99ffa0]
-            buf = reinterpret_cast<AllocFn>(slot_f99ffa0())(iface, newcap_bytes);  // 0xbc5e4d6  call qword ptr [0xF99FFA0]
+            //   0xbc5e4d6  call qword ptr [0xF99FFA0]            ; [data_f99ffa0] (CFG guard, target in RAX=alloc_fn)
+            buf = reinterpret_cast<AllocFn>(alloc_fn)(iface, newcap_bytes);  // 0xbc5e4d6  call qword ptr [0xF99FFA0]
             // 0xbc5e4dc..0xbc5e4e3: fast-path result
             //   0xbc5e4dc  mov rbx,rax
             //   0xbc5e4df  test rax,rax
@@ -151,8 +147,8 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
             //   0xbc5e49b  mov rax,[rcx]
             //   0xbc5e49e  mov rax,[rax+8]
             //   0xbc5e4a2  mov rdx,rbx                           ; rdx = newcap_bytes + 0x27
-            //   0xbc5e4a5  call qword ptr [0xF99FFA0]            ; [data_f99ffa0]
-            buf = reinterpret_cast<AllocFn>(slot_f99ffa0())(iface, newcap_bytes + 0x27); // 0xbc5e4a5  call qword ptr [0xF99FFA0]
+            //   0xbc5e4a5  call qword ptr [0xF99FFA0]            ; [data_f99ffa0] (CFG guard, target in RAX=alloc_fn)
+            buf = reinterpret_cast<AllocFn>(alloc_fn)(iface, newcap_bytes + 0x27); // 0xbc5e4a5  call qword ptr [0xF99FFA0]
             // 0xbc5e4ab..0xbc5e4b3: slow-path result
             //   0xbc5e4ab  test rax,rax
             //   0xbc5e4ae  je 0xBC5E6BF                           ; alloc failed -> 0xbc5e6bf  mov rcx,rbx / 0xbc5e6c5  call 0x9BC830 (rcx = 0)
@@ -346,13 +342,14 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
                 auto& strong = *reinterpret_cast<std::atomic<std::uint32_t>*>(
                     reinterpret_cast<std::uint8_t*>(object) + 8);
                 if (dec_to_zero(strong)) {                       // 0xbc5e633  lock dec dword ptr [r15+8] / jne short 0xBC5E620
-                    (void*)*reinterpret_cast<void* volatile*>(object); // 0xbc5e63a  mov rax,[r15] / 0xbc5e63d  mov rax,[rax]
-                    reinterpret_cast<ObjFn>(slot_f99ffa0())(object);   // 0xbc5e643  call qword ptr [0xF99FFA0]
+                    void* const vtable = *reinterpret_cast<void* volatile*>(object); // 0xbc5e63a  mov rax,[r15] / 0xbc5e63d  mov rax,[rax]
+                    void* const destroy_fn = *reinterpret_cast<void* volatile*>(vtable); // vtable[0]
+                    reinterpret_cast<ObjFn>(destroy_fn)(object);   // 0xbc5e643  call qword ptr [0xF99FFA0] (CFG guard, target in RAX=destroy_fn)
                     auto& weak = *reinterpret_cast<std::atomic<std::uint32_t>*>(
                         reinterpret_cast<std::uint8_t*>(object) + 0xC);
                     if (dec_to_zero(weak)) {                     // 0xbc5e649  lock dec dword ptr [r15+0xC] / jne short 0xBC5E620
-                        (void*)*reinterpret_cast<void* volatile*>(reinterpret_cast<std::uint8_t*>(object) + 8); // 0xbc5e650  mov rax,[r15] / 0xbc5e653  mov rax,[rax+8]
-                        reinterpret_cast<ObjFn>(slot_f99ffa0())(object); // 0xbc5e65a  call qword ptr [0xF99FFA0]
+                        void* const free_fn = *reinterpret_cast<void* volatile*>(reinterpret_cast<std::uint8_t*>(vtable) + 8); // 0xbc5e650  mov rax,[r15] / 0xbc5e653  mov rax,[rax+8]
+                        reinterpret_cast<ObjFn>(free_fn)(object); // 0xbc5e65a  call qword ptr [0xF99FFA0] (CFG guard, target in RAX=free_fn)
                     }
                 }
             }
@@ -384,7 +381,7 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
     } else {
         void* const old_base = *reinterpret_cast<void** volatile*>(
             reinterpret_cast<std::uint8_t*>(begin) - 8);          // 0xbc5e675  mov rax,[r12-8]
-        const std::uint8_t* const probe =
+        const std::uintptr_t probe =
             reinterpret_cast<const std::uint8_t*>(begin) - 8 -
             reinterpret_cast<const std::uint8_t*>(old_base);      // 0xbc5e67a  add r12,... / 0xbc5e67e  sub r12,rax
         if (probe >= 0x20ui64) {                                  // 0xbc5e681  cmp r12,0x20 / jae short 0xBC5E6D7

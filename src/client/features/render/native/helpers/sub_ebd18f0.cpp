@@ -104,15 +104,15 @@ static_assert(sizeof(__m128i) == 16, "__m128i must be 16 bytes");
 // 0xEF40D90: 16 bytes = FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00
 //            Each dword = 0x00FF00FF (mask for low byte of each 16-bit word)
 
-// Shuffle masks loaded from exe image at runtime
+// Shuffle masks loaded from exe image at runtime via gameData (rebased from RVA)
 // 0xEECB5D0: 0xFF00FF00 per dword (high byte of each 16-bit word)
 // 0xEF40D90: 0x00FF00FF per dword (low byte of each 16-bit word)
 static const __m128i& GetShuffleMaskHigh() noexcept {
-    static const __m128i mask = *reinterpret_cast<const __m128i*>(kShuffleMaskHighBytes_RVA);
+    static const __m128i& mask = gameData<const __m128i>(0xEECB5D0);
     return mask;
 }
 static const __m128i& GetShuffleMaskLow() noexcept {
-    static const __m128i mask = *reinterpret_cast<const __m128i*>(kShuffleMaskLowBytes_RVA);
+    static const __m128i& mask = gameData<const __m128i>(0xEF40D90);
     return mask;
 }
 

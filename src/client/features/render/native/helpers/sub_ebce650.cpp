@@ -135,4 +135,4 @@ int sub_ebce650_lifted(char* dst, int dstSize, SrcDesc* srcdesc, int maxlen) {
 
 } // namespace native
 
-LIFT_FN(sub_ebce650, "sub_ebce650", 0xEBCE650, sub_ebce650_lifted, nullptr);
+LIFT_FN(sub_ebce650, "sub_ebce650", 0xEBCE650, native::sub_ebce650_lifted, nullptr);

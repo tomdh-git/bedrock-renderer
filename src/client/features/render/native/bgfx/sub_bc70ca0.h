@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_bc70ca0 (size 0x1b0, 1.26.62.01) — bgfx command allocator / command-buffer encoder.
 // Lifted from 0xbc70ca0 (0xbc70ca0..0xbc70e50).
@@ -25,11 +23,13 @@ constexpr std::ptrdiff_t offValues = 0x1DF748C;
 constexpr std::ptrdiff_t offRecords = 0x1E7DAF0;
 constexpr std::ptrdiff_t offRecordStride = 0x28;
 constexpr std::ptrdiff_t offAccumulator = 0x1EBF1E8;
+} // namespace Bc70ca0Layout
 
 // CommandBuffer (the object at state+0x1CFD0C8): u32 cursor at +0xDC5818, inline byte data[] at +0xDC5820.
 struct CommandBuffer {
+    std::uint8_t pad0[0xDC5818];
     std::uint32_t cursor;                                       // +0xDC5818
-    std::uint8_t pad[0xDC5820 - 0xDC5818 - 4];                  // 4 pad bytes
+    std::uint8_t pad1[0xDC5820 - 0xDC5818 - 4];                 // 4 pad bytes
     std::uint8_t data[1];                                       // +0xDC5820
 };
 static_assert(offsetof(CommandBuffer, cursor) == 0xDC5818, "bc70ca0: CommandBuffer.cursor offset");

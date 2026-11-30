@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -101,6 +99,7 @@ void sub_568db90(std::uint8_t index, void* /*unused*/, ViewElem* elem) {
         return;
     }
     // case 0, 3, 4: 0x568dbf0..0x568dbf5 epilogue + ret (fall through to end of function)
+    }
 }
 
 #if 0
@@ -145,4 +144,4 @@ void sub_568db90(std::uint8_t index, void* /*unused*/, ViewElem* elem) {
 
 } // namespace native
 
-LIFT_FN(sub_568db90, "sub_568db90", 0x568DB90, sub_568db90, nullptr);
+LIFT_FN(sub_568db90, "sub_568db90", 0x568DB90, ::native::sub_568db90, nullptr);

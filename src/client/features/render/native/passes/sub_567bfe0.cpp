@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 

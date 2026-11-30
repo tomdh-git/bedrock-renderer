@@ -3,8 +3,6 @@
 // Layout constants for the lift of sub_e878bc0 [0xe878bc0, 0xe878c7a).
 // Every offset below is verbatim from the disassembly; see docs/functions/e878bc0.md.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
@@ -14,6 +12,10 @@ static constexpr std::size_t kOffA0Sub = 0x8;
 
 // *rdi = [a0 + 0x8]. Used fields: [rdi + 0x20] (buf), [rdi + 0x30] (end),
 // [rdi + 0x38] (container object).
+static constexpr std::size_t kOffSubBuf = 0x20;
+static constexpr std::size_t kOffSubEnd = 0x30;
+static constexpr std::size_t kOffSubContainer = 0x38;
+
 struct alignas(8) SubObject {
     std::uint8_t pad_0x00[0x20];   // 0x00..0x1F not read by this function
     void* buf;                     // 0x20 - buffer pointer
@@ -27,6 +29,8 @@ static_assert(offsetof(SubObject, container) == 0x38, "SubObject.container must 
 static_assert(sizeof(SubObject) == 0x40, "SubObject accessed region must end at 0x40");
 
 // *container = [sub + 0x38]. Used field: [container + 0x8], passed as r8 to the boundary call.
+static constexpr std::size_t kOffContainer8 = 0x08;
+
 struct alignas(8) Container {
     std::uint8_t pad_0x00[8];      // 0x00..0x07 not read by this function
     void* field8;                  // 0x08
@@ -38,13 +42,6 @@ static_assert(sizeof(Container) == 0x10, "Container accessed region must end at 
 // Callees of sub_e878bc0
 // ---------------------------------------------------------------------------
 
-// 0xe935700: class lift in docs/data/native_boundary.tsv (own lift unit, X7.e935700).
-//   sub_e935700 is `jmp 0x392960`: a sized free through the allocator object at [0x1233E1A8]
-//   (which itself calls the thunk at slot [0xF99FFA0] = sub_eea6040).
-//   Observed call convention: rcx = pointer to free, rdx = size (accepted but unused by the
-//   callee itself). Forward-declared with the exact x64 ABI signature; called as native::sub_e935700.
-extern "C" void sub_e935700(void* ptr, unsigned __int64 size); // 0xe935700
-
 namespace boundary {
     // 0x1f5ef50: class stl in docs/data/native_boundary.tsv.
     //   Container walk that frees its nodes via sub_e935700; return value unused by the caller.
@@ -54,12 +51,22 @@ namespace boundary {
     // call qword ptr [0xF9A8C78]: IAT slot of _invoke_watson (CRT fail-fast,
     // api-ms-win-crt-runtime-l1-1-0.dll). The exe zeroes all five arguments and the
     // call is noreturn (the block is padded with int3, 0xe878c79..0xe878c7f).
-    // The slot is read at call time (VA = image base 0x140000000 + RVA 0xF9A8C78)
-    // and invoked as a function pointer, per docs/OPENCODE_BRIEF.md indirect-slot rule.
-    __declspec(noreturn) void sub_f9a8c78(const wchar_t* a1, const wchar_t* a2,
-                                          const wchar_t* a3, unsigned int a4,
-                                          uintptr_t a5); // via slot 0xF9A8C78
+    // The slot is read at call time (VA = imageBase() + RVA 0xF9A8C78)
+    // and invoked as a function pointer via native::gameData.
+    using WatsonFn = void(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*,
+                                    unsigned int, uintptr_t);
 } // namespace boundary
+
+} // namespace d3d12
+
+// 0xe935700: class lift in docs/data/native_boundary.tsv (own lift unit, X7.e935700).
+//   sub_e935700 is `jmp 0x392960`: a sized free through the allocator object at [0x1233E1A8]
+//   (which itself calls the thunk at slot [0xF99FFA0] = sub_eea6040).
+//   Observed call convention: rcx = pointer to free, rdx = size (accepted but unused by the
+//   callee itself). Forward-declared with the exact x64 ABI signature; called as native::sub_e935700.
+extern "C" void sub_e935700(void* ptr, unsigned __int64 size); // 0xe935700
+
+namespace d3d12 {
 
 // ---------------------------------------------------------------------------
 // Function: sub_e878bc0

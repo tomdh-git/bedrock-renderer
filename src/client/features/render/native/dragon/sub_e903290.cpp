@@ -4,7 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6af50.h"
 
-#include <cstdint>
 
 // Verbatim call quotes from the disassembly of [0xe903290, 0xe903353). [V]
 #if 0

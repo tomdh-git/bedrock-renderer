@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/bc68e40_chunk_c00.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -18,32 +16,39 @@ extern "C" void sub_bc7a3d0(void* self, std::uint64_t count);                   
 extern "C" void sub_bc6abd0(void* ctx, void* cmdbuf);                                      // 0xbc6abd0
 extern "C" void sub_bc68840(void* ctx, void* cmdbuf);                                      // 0xbc68840
 
-// Vendor boundary thunk via data slot 0xF99FFA0
-// sub_eea6040 at 0xeea6040 is a "jmp rax" thunk - caller loads vtable function into rax first
-inline void eea6040_call(void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
-                         void* arg5, void* arg6, void* arg7, void* arg8) {
-    using Fn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
-                        void*, void*, void*, void*);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-    fn(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+// Call a vtable function pointer directly (the game uses CFG thunk at 0xF99FFA0 which does `jmp rax`;
+// we call the function pointer in rax directly). All observed vtable calls pass up to 8 args after self.
+using VTableFn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
+                          void*, void*, void*, void*);
+inline void call_vtable_fn(void* fn, void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
+                           void* arg5, void* arg6, void* arg7, void* arg8) {
+    reinterpret_cast<VTableFn>(fn)(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+}
+
+// Call a vtable function pointer that returns int64_t (for cases with cdqe after call).
+using VTableFnInt64 = std::int64_t (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
+                                       void*, void*, void*, void*);
+inline std::int64_t call_vtable_fn_int64(void* fn, void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
+                                         void* arg5, void* arg6, void* arg7, void* arg8) {
+    return reinterpret_cast<VTableFnInt64>(fn)(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 } // namespace
 
 // Context structure for the render thread - we only declare what the chunk accesses
+// Offsets are absolute from context base (rcx). Fields ordered by increasing offset.
 struct Bc68e40Context {
-    std::uint8_t pad_0x000[0x1EBF2D0];
-    void* vtable_ptr;                        // +0x1EBF2D0: vtable for bgfx::RendererContextI
-    std::uint8_t pad_0x1EBF2D8[0x1EBF2EC - 0x1EBF2D8];
-    std::uint8_t field_0x1EBF2EC;            // +0x1EBF2EC
-    std::uint8_t pad_0x1EBF2ED[0x1EBF300 - 0x1EBF2ED];
-    std::uint32_t field_0x1EBF300;           // +0x1EBF300: count for flush/emit
-    std::uint8_t pad_0x1EBF304[0x1E7DAD0 - 0x1EBF304];
+    std::uint8_t pad_0x000[0x1E55AB8];
+    std::uint8_t field_0x1E55AB8[0x28018];   // +0x1E55AB8: state for sub_bc7a3d0 (0x28018 bytes), ends at 0x1E7DAD0
     std::uint8_t field_0x1E7DAD0;            // +0x1E7DAD0
-    std::uint8_t pad_0x1E7DAD1[0x1E7DAC0 - 0x1E7DAD1];
+    std::uint8_t pad_0x1E7DAD1[0xF];         // pad to 0x1E7DAC0
     std::uint64_t field_0x1E7DAC0;           // +0x1E7DAC0
-    std::uint8_t pad_0x1E7DAC8[0x1E55AB8 - 0x1E7DAC8];
-    std::uint8_t field_0x1E55AB8[0x28018];   // +0x1E55AB8: state for sub_bc7a3d0 (0x28018 bytes)
+    std::uint8_t pad_0x1E7DAC8[0x416408];    // pad to 0x1EBF2D0
+    void* vtable_ptr;                        // +0x1EBF2D0: vtable for bgfx::RendererContextI
+    std::uint8_t pad_0x1EBF2D8[0x14];        // pad to 0x1EBF2EC (0x1EBF2EC - 0x1EBF2D8 = 0x14)
+    std::uint8_t field_0x1EBF2EC;            // +0x1EBF2EC
+    std::uint8_t pad_0x1EBF2ED[0x13];        // pad to 0x1EBF300 (0x1EBF300 - 0x1EBF2ED = 0x13)
+    std::uint32_t field_0x1EBF300;           // +0x1EBF300: count for flush/emit
 };
 
 // Command buffer structure
@@ -178,7 +183,7 @@ void sub_bc68e40_chunk_c00_step(Bc68e40ChunkC00State* state) {
                 // 0xbc68fa5: call qword ptr [0xF99FFA0]
                 void* vtable = *reinterpret_cast<void**>(ctx->vtable_ptr);
                 void* fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 0x110);
-                eea6040_call(ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+                call_vtable_fn(fn, ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
                 break;
             }
             case 0x02: { // tag2 -> 0xbc68fad..0xbc68fea
@@ -188,7 +193,7 @@ void sub_bc68e40_chunk_c00_step(Bc68e40ChunkC00State* state) {
                 
                 void* vtable = *reinterpret_cast<void**>(ctx->vtable_ptr);
                 void* fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 0x78);
-                eea6040_call(ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+                call_vtable_fn(fn, ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
                 break;
             }
             case 0x03: { // tag3 -> 0xbc68fef..0xbc6902c
@@ -198,7 +203,7 @@ void sub_bc68e40_chunk_c00_step(Bc68e40ChunkC00State* state) {
                 
                 void* vtable = *reinterpret_cast<void**>(ctx->vtable_ptr);
                 void* fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 0x68);
-                eea6040_call(ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+                call_vtable_fn(fn, ctx->vtable_ptr, reinterpret_cast<void*>(static_cast<std::uintptr_t>(arg0)), nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
                 break;
             }
             case 0x04: { // tag4 -> 0xbc69031..0xbc690dc
@@ -226,12 +231,12 @@ void sub_bc68e40_chunk_c00_step(Bc68e40ChunkC00State* state) {
                 
                 void* vtable = *reinterpret_cast<void**>(ctx->vtable_ptr);
                 void* fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 0x118);
-                eea6040_call(ctx->vtable_ptr,
-                             reinterpret_cast<void*>(arg2),
-                             reinterpret_cast<void*>(arg3),
-                             arg1,
-                             static_cast<std::uint32_t>(arg0),
-                             nullptr, nullptr, nullptr, nullptr);
+                call_vtable_fn(fn, ctx->vtable_ptr,
+                               reinterpret_cast<void*>(arg2),
+                               reinterpret_cast<void*>(arg3),
+                               arg1,
+                               static_cast<std::uint32_t>(arg0),
+                               nullptr, nullptr, nullptr, nullptr);
                 break;
             }
             case 0x05: { // tag5 -> 0xbc690e2..0xbc69148 (has conditional logic with sub_bc7a3d0)

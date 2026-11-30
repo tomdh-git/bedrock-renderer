@@ -1,8 +1,6 @@
 // LIFT 0xe83bbf0 size 0x1db 1.26.62.01 sub_e83bbf0
 #include "sub_e83bbf0.h"
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -130,11 +128,96 @@ static_assert(sizeof(void*) == 8, "e83bbf0: x64");
 0xe83bdca  ret
 #endif
 
-extern "C" void sub_e83bbf0(void* container, std::uint64_t key) {
-    auto c = static_cast<std::uint8_t*>(container);
-    // implementation omitted: complex hash unlink; placeholder not allowed.
-    (void)c; (void)key;
+namespace {
+
+// Release a node payload: rax = payload->vtable[2]; the original tail-calls it through the
+// loader thunk (call qword ptr [0xF99FFA0]) with rcx=payload, rdx=key. The leftover r8/r9
+// hash temporaries are don't-care and passed as 0.
+inline void ReleasePayload(void* payload, std::uint64_t key) {
+    std::uint64_t vt = *reinterpret_cast<std::uint64_t*>(payload);        // mov rax,[rcx]
+    std::uint64_t fn = *reinterpret_cast<std::uint64_t*>(vt + 0x10);      // mov rax,[rax+0x10]
+    reinterpret_cast<void (__fastcall*)(void*, std::uint64_t)>(fn)(payload, key);
 }
 
+} // namespace
+
+extern "C" void sub_e83bbf0(void* container, std::uint64_t key) {
+    auto* base = reinterpret_cast<std::uint8_t*>(container);              // rsi = rcx
+    std::uint64_t begin = *reinterpret_cast<std::uint64_t*>(base + 0x08); // rax = [rcx+8]
+    std::uint64_t end   = *reinterpret_cast<std::uint64_t*>(base + 0x10); // r8  = [rcx+0x10]
+    std::uint64_t mask  = ((end - begin) >> 3) - 2;                      // sar r8,3; add r8,-2
+
+    // 0xe83bc08..0xe83bc5d: bucket index = (hash32(key) * 0xFC5D1543EC5F01) & mask.
+    std::int64_t h = static_cast<std::int8_t>(key & 0xFF);               // movsx rcx,dl
+    h = h * 0x1003F + static_cast<std::int8_t>((key >> 8) & 0xFF);
+    h = h * 0x1003F + static_cast<std::int8_t>((key >> 16) & 0xFF);
+    std::uint64_t idx = static_cast<std::uint64_t>(
+        h * 0x1003F + static_cast<std::int8_t>((key >> 24) & 0xFF)) * 0xFC5D1543EC5F01ULL & mask;
+    std::uint64_t* table = reinterpret_cast<std::uint64_t*>(begin);
+    std::uint64_t node = table[idx];                                    // rdi = [rax+rcx*8]
+    std::uint64_t stop = table[idx + 1];                               // rcx = [rax+rcx*8+8]
+    if (node == stop)                                                   // je 0xE83BDC4
+        return;
+
+    // 0xe83bc80..0xe83bc8e: advance to the node whose key equals `key`.
+    while (*reinterpret_cast<std::uint64_t*>(node) != key) {            // cmp [rdi],rdx
+        node = *reinterpret_cast<std::uint64_t*>(node + 0x10);          // mov rdi,[rdi+0x10]
+        if (node == stop)                                               // jmp 0xE83BDC4
+            return;
+    }
+
+    // 0xe83bc93..0xe83bca9: release the payload, then clear the node's payload slot.
+    std::uint64_t payload = *reinterpret_cast<std::uint64_t*>(node + 0x08); // rcx = [rdi+8]
+    if (payload) {                                                      // test rcx,rcx
+        ReleasePayload(reinterpret_cast<void*>(payload), key);          // call qword ptr [0xF99FFA0]
+        *reinterpret_cast<std::uint64_t*>(node + 0x08) = 0;            // mov qword ptr [rdi+8],0
+    }
+
+    // 0xe83bcb1..0xe83bd57: recompute the bucket index from the node's full 64-bit key.
+    begin = *reinterpret_cast<std::uint64_t*>(base + 0x08);             // rax = [rsi+8]
+    end   = *reinterpret_cast<std::uint64_t*>(base + 0x10);             // r8  = [rsi+0x10]
+    mask  = ((end - begin) >> 3) - 2;                                  // sar r8,3; add r8,-2
+    std::uint64_t nkey = *reinterpret_cast<std::uint64_t*>(node);       // rdx = [rdi]
+    std::int64_t g = static_cast<std::int8_t>(nkey & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 8) & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 16) & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 24) & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 32) & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 40) & 0xFF);
+    g = g * 0x1003F + static_cast<std::int8_t>((nkey >> 48) & 0xFF);
+    g = g * 0x1003F + (static_cast<std::int64_t>(nkey) >> 56);          // sar rdx,0x38
+    std::uint64_t ridx = static_cast<std::uint64_t>(g) & mask;          // and r9,r8
+    std::uint64_t next = *reinterpret_cast<std::uint64_t*>(node + 0x10); // rcx = [rdi+0x10]
+
+    // 0xe83bd60..0xe83bd6e: clear the node from its bucket, scanning indices downward to 0.
+    table = reinterpret_cast<std::uint64_t*>(begin);
+    for (;;) {
+        if (table[ridx] != node)                                        // jne 0xE83BD70
+            break;
+        table[ridx] = next;                                            // mov [rax+r9*8],rcx
+        if (ridx == 0)                                                 // sub r9,1 -> borrow
+            break;
+        --ridx;                                                        // jae 0xE83BD60
+    }
+
+    // 0xe83bd70..0xe83bd8a: unlink the node from the doubly-linked list (next +0x10, prev +0x18).
+    std::uint64_t prev = *reinterpret_cast<std::uint64_t*>(node + 0x18); // rax = [rdi+0x18]
+    if (prev)                                                          // test rax,rax
+        *reinterpret_cast<std::uint64_t*>(prev + 0x10) = next;         // mov [rax+0x10],rdx
+    if (next)                                                          // test rcx,rcx
+        *reinterpret_cast<std::uint64_t*>(next + 0x18) = prev;         // mov [rcx+0x18],rax
+
+    // 0xe83bd8e..0xe83bdbb: notify the global allocator's vtable[1](allocator, node, 0, 0, 0, 0).
+    std::uint64_t alloc = native::gameData<std::uint64_t>(0x12ADF800U); // rcx = [0x12ADF800]
+    if (alloc) {                                                       // test rcx,rcx
+        std::uint64_t vt = *reinterpret_cast<std::uint64_t*>(alloc);    // mov rax,[rcx]
+        std::uint64_t fn = *reinterpret_cast<std::uint64_t*>(vt + 0x08); // mov rax,[rax+8]
+        reinterpret_cast<void (__fastcall*)(std::uint64_t, std::uint64_t, std::uint64_t,
+            std::uint64_t, std::uint64_t, std::uint64_t)>(fn)(alloc, node, 0, 0, 0, 0);
+    }
+    *reinterpret_cast<std::uint64_t*>(base) -= 1;                      // dec qword ptr [rsi]
+}
+
+LIFT_FN(sub_e83bbf0, "sub_e83bbf0", 0xe83bbf0, sub_e83bbf0, nullptr);
+
 } // namespace native
-LIFT_FN(sub_e83bbf0, 0xe83bbf0);

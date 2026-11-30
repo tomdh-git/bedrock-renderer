@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -62,11 +60,11 @@ namespace native {
 // Same reads, same writes, same calls in the same order, same return. Nothing else
 // happens in [0x568b9e0, 0x568ba75).
 
-// Boundary callee: sub_eea6040, vendor class, reached through data slot 0xF99FFA0
-// (docs/data/native_boundary.tsv: "0xeea6040 vendor thunk via data slot 0xF99FFA0 (loader-resolved)").
-// The thunk is `jmp rax`; RAX must hold the target function pointer on entry.
-// Called with (rcx = object, rdx = vfptr entry); return value ignored.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
+// The exe calls virtual functions via the vendor thunk at data slot 0xF99FFA0 (sub_eea6040),
+// which is `jmp rax`. The thunk expects RAX to hold the target vfptr entry.
+// We must call the vfptr function pointers directly with the object in RCX (x64 Microsoft ABI).
+using VirtualDestructorFn = void(__fastcall*)(void*);
+using VirtualDeleteFn = void(__fastcall*)(void*);
 
 // 0x568b9e0..0x568ba75
 void sub_568b9e0(void* passObj, void* item)
@@ -138,8 +136,8 @@ void sub_568b9e0(void* passObj, void* item)
             //   0x568ba35  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk, jmp rax)
             void** const vfptr = *reinterpret_cast<void***>(oldObj);  // 0x568ba2c  mov rax,[rdi]
                                                                         // 0x568ba2f  mov rax,[rax]
-            sub_eea6040(oldObj, vfptr[0]);   // 0x568ba32  mov rcx,rdi
-                                             // 0x568ba35  call qword ptr [0xF99FFA0]
+            reinterpret_cast<VirtualDestructorFn>(vfptr[0])(oldObj);  // 0x568ba32  mov rcx,rdi
+                                                                       // 0x568ba35  call [thunk] -> jmp rax
 
             // 0x568ba3b  lock dec dword ptr [rdi+0xC]   ; *(oldObj+0xC) count0xC -1
             // 0x568ba3f  jne short 0x568BA51           ; if not zero, skip delete
@@ -155,10 +153,10 @@ void sub_568b9e0(void* passObj, void* item)
                 //   0x568ba44  mov rax,[rax+8]          ; rax = vfptr[1] (operator delete) -> RAX
                 //   0x568ba48  mov rcx,rdi              ; RCX = oldObj
                 //   0x568ba4b  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk, jmp rax)
-                sub_eea6040(oldObj, vfptr[1]);   // 0x568ba41  mov rax,[rdi]
-                                                  // 0x568ba44  mov rax,[rax+8]
-                                                  // 0x568ba48  mov rcx,rdi
-                                                  // 0x568ba4b  call qword ptr [0xF99FFA0]
+                reinterpret_cast<VirtualDeleteFn>(vfptr[1])(oldObj);  // 0x568ba41  mov rax,[rdi]
+                                                                      // 0x568ba44  mov rax,[rax+8]
+                                                                      // 0x568ba48  mov rcx,rdi
+                                                                      // 0x568ba4b  call [thunk] -> jmp rax
             }
         }
     }

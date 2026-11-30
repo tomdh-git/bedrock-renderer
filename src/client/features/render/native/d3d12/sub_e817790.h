@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -53,11 +51,6 @@ struct E817790Slot {
 };
 static_assert(sizeof(E817790Slot) == 0x68, "e817790: slots record stride 0x68 (imul r9,0x68)");
 static_assert(offsetof(E817790Slot, connection) == 0x18, "e817790: connection at +0x18");
-
-// Read-only data / globals referenced by the function [V].
-static constexpr std::uintptr_t kGblCookie     = 0x1230A0C0u; // mov rcx,[0x1230A0C0]  (/GS stack cookie)
-static constexpr std::uintptr_t kData_f4ed2c0  = 0xF4ED2C0u;  // lea r8,[0xF4ED2C0]   (Close arg2)
-static constexpr std::uintptr_t kGuardSlot     = 0xF99FFA0u;  // call qword ptr [0xF99FFA0] (jmp rax thunk)
 
 // vtable byte offsets read before each guarded call (slot index = offset / 8) [V].
 static constexpr std::uintptr_t kVslotNotify = 0x120u; // 0xe81780c mov rax,[rax+0x120] -> slot 36 (returns a byte)

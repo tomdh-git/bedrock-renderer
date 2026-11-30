@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::d3d12 {
 
@@ -15,8 +13,6 @@ static constexpr size_t kGrowBy      = 0x88;  // added to [rsi+8] at end of firs
 static constexpr size_t kStride      = 0x48;  // element stride in the copy loop
 static constexpr size_t kStride2     = 0x88;  // alternate element stride (offset +0x88)
 static constexpr size_t kPtrSize     = 0x08;
-
-// [UNVERIFIED: 0xe839020 exact per-field struct identity of rsi/r12 objects not resolved from static analysis alone]
 
 // Exact x64 Microsoft ABI signature: (this=a0 context pair in rcx, a1 source pair in rdx).
 extern "C" void sub_e839020(void* a0, void* a1);

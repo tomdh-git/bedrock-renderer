@@ -12,6 +12,9 @@ static_assert(StringPairLayout::kInitializedOffset == 0x40, "sub_1d3cb0: initial
 
 namespace native {
 
+static native::Boundary<void, StringPair*, std::uint64_t> sub_9d6d0_a("sub_9d6d0");
+static native::Boundary<void, char*, std::uint64_t, const char*> sub_9d6d0_b("sub_9d6d0");
+
 // Verbatim instruction quotes for verify_oc (plain lines inside #if 0)
 #if 0
 0x1d3cb0  push r14
@@ -103,7 +106,7 @@ void sub_1d3cb0(StringPair* this_, const StringPair* src) {
     if (reinterpret_cast<std::uint8_t*>(this_)[StringPairLayout::kInitializedOffset] != 1) {
         // 0x1d3cf5..0x1d3d01: uninitialized path
         // mov rcx,rsi; call 0xAAD30; mov byte ptr [rsi+0x40],1; jmp 0x1d3d7e
-        sub_aad30_unresolved(this_);                    // 0x1d3cf8  call 0xAAD30
+        sub_aad30(this_);                    // 0x1d3cf8  call 0xAAD30
         reinterpret_cast<std::uint8_t*>(this_)[StringPairLayout::kInitializedOffset] = 1;  // 0x1d3cfd
         return;                                         // 0x1d3d01 jmp -> epilogue
     }
@@ -134,7 +137,7 @@ void sub_1d3cb0(StringPair* this_, const StringPair* src) {
     if (src_size0 > this_capacity0) {
         // 0x1d3ce8..0x1d3cf3: reallocate first string
         // mov rcx,rsi; mov rdx,rdi; call 0x9D6D0; jmp 0x1d3d25
-        sub_9d6d0_boundary_1(this_, src_size0);  // 0x1d3cee  call 0x9D6D0
+        sub_9d6d0_a(this_, src_size0);  // 0x1d3cee  call 0x9D6D0
         // Fall through to second string handling (0x1d3d25)
     } else {
         // 0x1d3d03..0x1d3d21: copy first string (fits in current capacity)
@@ -175,7 +178,7 @@ void sub_1d3cb0(StringPair* this_, const StringPair* src) {
             // mov rcx,rbx; mov r9,rdx; mov rdx,rdi; add rsp,0x28; pop rbx; pop rdi; pop rsi; pop r14; jmp 0x9D6D0
             // Note: This is a tail call with 3 args (dest_ptr, new_size, src_ptr).
             // We cannot tail-call in C++, so we call and return its result (void).
-            sub_9d6d0_boundary_2(this_sso1_buf, src_size1, src_ptr1);  // 0x1d3d5c  jmp 0x9D6D0
+            sub_9d6d0_b(this_sso1_buf, src_size1, src_ptr1);  // 0x1d3d5c  jmp 0x9D6D0
             return;
         } else {
             // 0x1d3d61..0x1d3d7a: copy second string (fits in current capacity)

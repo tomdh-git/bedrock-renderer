@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -61,6 +59,12 @@ native::Footprint sub_bc5e400_footprint(Bc5e400Array* self, void*, const void*);
 // 0xbc5e691  call 0xE935700  deallocates the old buffer base (rcx = base). Class lift per
 // docs/data/native_boundary.tsv line 505: forward-declared here and called directly, not a Boundary.
 void sub_e935700(void* base);
+
+// Boundary functions (noreturn):
+//   0xbc5e6d2  call 0x75740  boundary stl
+//   0xbc5e4e7/0xbc5e6c5  call 0x9BC830  boundary alloc
+[[noreturn]] void sub_75740(std::uintptr_t);
+[[noreturn]] void sub_9bc830(std::uintptr_t);
 
 // Elem* sub_bc5e400(Bc5e400Array* self /*rcx*/, Bc5e400Elem* position /*rdx*/,
 //                   const Bc5e400Elem* element /*r8*/);  return = iterator to inserted element (rax).

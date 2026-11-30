@@ -1,7 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <atomic>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -90,8 +87,8 @@ namespace boundary {
 // argument), RCX = 1st argument (this/object), RDX = 2nd argument (context). The target's
 // `ret` returns to the instruction after `call qword ptr [0xF99FFA0]`.
 // Resolved from Sigs.json at install; see native_boundary.tsv row 0xeea6040.
-using eea6040_fn = void (*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;
+// In lifted code the target is called directly (reinterpret_cast<Fn>(vtable_slot)(args)),
+// not through the CFG thunk at 0xF99FFA0.
 
 } // namespace boundary
 

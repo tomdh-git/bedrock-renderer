@@ -1,8 +1,6 @@
 // LIFT 0xbc76610 size 0x1dc 1.26.62.01 bx::HashMurmur2A::add(data, len)
 #include "client/features/render/native/bgfx/HashMurmur2A_add.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 

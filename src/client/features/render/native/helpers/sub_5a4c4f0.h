@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -49,7 +47,7 @@ static_assert(sizeof(GlobalManager) >= 0x08, "GlobalManager sizeof lower bound")
 
 // Absolute address of the global manager pointer (data_1233e1b0)
 inline GlobalManager* get_global_manager() {
-    return *reinterpret_cast<GlobalManager**>(0x1233E1B0);
+    return native::gameData<GlobalManager*>(0x1233E1B0);
 }
 
 // Scaffold per-base-register structs (kept for liftcheck layout assertions)

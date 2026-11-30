@@ -1,0 +1,3 @@
+## NEXT
+DONE
+X1.bcbf3e0: GATE OK 0xBCBF3E0 - Fixed struct layout assertions (BgfxFrameBuilder fields at correct offsets, ListNode38 padding), fixed data slot access using gameData(), fixed CFG indirect call handling (call actual function pointer directly), fixed verify_oc instruction quotes to match original disassembly exactly, unrolled buffer fill loop to match original 16 explicit mov instructions.

@@ -6,5 +6,6 @@ struct ChunkState_e82326d_c02 {
     void* r9_base;
     void* r10_scratch;
     void* r11_scratch;
+    void* rax_carry;    // CFG call target carried in RAX across chunk boundary
 };
 static inline void sub_e82326d_chunk_c02(ChunkState_e82326d_c02& s);

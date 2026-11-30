@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -19,11 +16,6 @@ LIFT_FN(sub_4dfb570, "sub_4dfb570", 0x4DFB570, sub_4dfb570, nullptr);
 Boundary<std::uintptr_t, void*> sub_e938cb0("sub_e938cb0");
 Boundary<std::uintptr_t, void*> sub_e935740("sub_e935740");
 Boundary<std::uintptr_t, void*> sub_e938d70("sub_e938d70");
-
-// Boundary callee (docs/data/native_boundary.tsv, class vendor): the loader-resolved
-// dispatch thunk at data slot 0xF99FFA0. The instruction loads the target into rax and
-// the object into rcx; the wrapper takes (object, target) like the other lifts do.
-Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 // Layout assertions (mirrored from the header for liftcheck).
 static_assert(offsetof(sub_4dfb570_handle, object) == 0x00, "sub_4dfb570 handle+0x00");
@@ -79,8 +71,8 @@ sub_4dfb570_out* sub_4dfb570(sub_4dfb570_out* out, const sub_4dfb570_handle* h) 
     // 0x4dfb5b2  cmp eax,[rcx+4]
     // 0x4dfb5b8  jg 0x4DFB651
     {
-        const std::int32_t guard = *reinterpret_cast<volatile std::int32_t*>(0x129C13C0);
-        const std::int32_t tls_index = *reinterpret_cast<volatile std::int32_t*>(0x128767C8);
+        volatile std::int32_t& guard = native::gameData<volatile std::int32_t>(0x129C13C0);
+        const std::int32_t tls_index = native::gameData<std::int32_t>(0x128767C8);
         std::uint8_t* tls = reinterpret_cast<std::uint8_t*>(__readgsqword(0x58));
         const std::int32_t epoch =
             *reinterpret_cast<std::int32_t*>(tls + static_cast<std::int64_t>(tls_index) * 8 + 4);
@@ -89,17 +81,19 @@ sub_4dfb570_out* sub_4dfb570(sub_4dfb570_out* out, const sub_4dfb570_handle* h) 
             // 0x4dfb651  lea rcx,[0x129C13C0]
             // 0x4dfb658  mov rbx,r8
             // 0x4dfb65b  call 0xE938CB0
-            sub_e938cb0(reinterpret_cast<void*>(0x129C13C0));
+            void* guard_addr = reinterpret_cast<void*>(native::imageBase() + 0x129C13C0);
+            sub_e938cb0(guard_addr);
             // 0x4dfb660  mov r8,rbx
             // 0x4dfb663  cmp dword ptr [0x129C13C0],0xFFFFFFFF
             // 0x4dfb66a  jne 0x4DFB5BE
-            if (*reinterpret_cast<volatile std::int32_t*>(0x129C13C0) == -1) {
+            if (guard == -1) {
                 // 0x4dfb670  lea rcx,[0x4E05030]
                 // 0x4dfb677  call 0xE935740
-                sub_e935740(reinterpret_cast<void*>(0x4E05030));
+                void* destructor_fn = native::gameData<void*>(0x4E05030);
+                sub_e935740(destructor_fn);
                 // 0x4dfb67c  lea rcx,[0x129C13C0]
                 // 0x4dfb683  call 0xE938D70
-                sub_e938d70(reinterpret_cast<void*>(0x129C13C0));
+                sub_e938d70(guard_addr);
             }
             // 0x4dfb688  mov r8,rbx / 0x4dfb68b  jmp 0x4DFB5BE
         }
@@ -162,7 +156,7 @@ body:
         void** vtable = *static_cast<void***>(old);
         // 0x4dfb624  mov rcx,rsi / 0x4dfb627  mov rdi,r8
         // 0x4dfb62a  call qword ptr [0xF99FFA0]
-        sub_eea6040(old, vtable[0]);
+        reinterpret_cast<void(__fastcall*)(void*)>(vtable[0])(old);
         // 0x4dfb630  mov r8,rdi
         // 0x4dfb633  lock dec dword ptr [rsi+0xC]
         // 0x4dfb637  jne short 0x4DFB5F8
@@ -173,7 +167,7 @@ body:
             void** vtable_weak = *static_cast<void***>(old);
             // 0x4dfb640  mov rcx,rsi / 0x4dfb643  mov rsi,r8
             // 0x4dfb646  call qword ptr [0xF99FFA0]
-            sub_eea6040(old, vtable_weak[1]);
+            reinterpret_cast<void(__fastcall*)(void*)>(vtable_weak[1])(old);
         }
     }
     // 0x4dfb64c  mov rax,rsi / 0x4dfb64f  jmp short 0x4DFB5FB

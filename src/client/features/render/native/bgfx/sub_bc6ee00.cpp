@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6ee00.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 

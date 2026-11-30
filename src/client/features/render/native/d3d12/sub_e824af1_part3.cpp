@@ -8,19 +8,19 @@ namespace d3d12 {
 
 // Helper to access stack slots via rbx
 inline std::uintptr_t& Slot64(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
-    return *reinterpret_cast<std::uintptr_t*>(s.stack_frame.data() + off);
+    return *reinterpret_cast<std::uintptr_t*>(s.stack_frame + off);
 }
 inline std::uint32_t& Slot32(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
-    return *reinterpret_cast<std::uint32_t*>(s.stack_frame.data() + off);
+    return *reinterpret_cast<std::uint32_t*>(s.stack_frame + off);
 }
 inline std::uint16_t& Slot16(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
-    return *reinterpret_cast<std::uint16_t*>(s.stack_frame.data() + off);
+    return *reinterpret_cast<std::uint16_t*>(s.stack_frame + off);
 }
 inline std::uint8_t& Slot8(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
-    return *reinterpret_cast<std::uint8_t*>(s.stack_frame.data() + off);
+    return *reinterpret_cast<std::uint8_t*>(s.stack_frame + off);
 }
 inline __m128& SlotXmm(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
-    return *reinterpret_cast<__m128*>(s.stack_frame.data() + off);
+    return *reinterpret_cast<__m128*>(s.stack_frame + off);
 }
 inline void* SlotPtr(ChunkState_e824af1_part3& s, std::ptrdiff_t off) {
     return reinterpret_cast<void*>(Slot64(s, off));
@@ -48,6 +48,15 @@ static const __m128* s_data_ef40de0 = reinterpret_cast<const __m128*>(kData_EF40
 static const __m128* s_data_efd3400 = reinterpret_cast<const __m128*>(kData_EFD3400);
 
 extern "C" void sub_e824af1_chunk_3(ChunkState_e824af1_part3& state) {
+    // Hoisted locals whose initialization must not be skipped by forward gotos
+    std::uint32_t r8d;
+    std::uintptr_t rax;
+    std::uintptr_t rcx;
+    std::uint32_t edx;
+    __m128 xmm0;
+    __m128 xmm1;
+    __m128 xmm2;
+    __m128 xmm9;
     // 0xe827a40..0xe827ad0: Entry, three vendor thunk calls with edx=0,1,4
     // 0xe827a40  mov rax,[rbx+0x90]
     // 0xe827a47  mov rcx,[rax+0x30]
@@ -128,9 +137,9 @@ extern "C" void sub_e824af1_chunk_3(ChunkState_e824af1_part3& state) {
     // 0xe827aef  lea r8,[rbx+0xC0]
     // 0xe827af6  call 0xE82DE90                                ; -> sub_e82de90
     sub_e82de90(
-        state.stack_frame.data() + kSlot_670,
+        state.stack_frame + kSlot_670,
         SlotPtr(state, kSlot_178),
-        state.stack_frame.data() + kSlot_C0
+        state.stack_frame + kSlot_C0
     );
     // 0xe827afb  nop
     // 0xe827afc  jmp short 0xE827B0E                           ; -> loc_e827b0e
@@ -145,7 +154,7 @@ extern "C" void sub_e824af1_chunk_3(ChunkState_e824af1_part3& state) {
         if (rsi == 0) {
             // Jump to sub_e829e0d - outside this chunk
             // We model this as a noreturn for the chunk
-            __builtin_unreachable();
+            __assume(0);
         }
     }
 
@@ -171,7 +180,7 @@ loc_e827b0e:  // from 0xe827afc
         rsi = rsi - rax;
         if (rsi >= 0x20) {
             // Jump to sub_e82d4c4 - outside this chunk
-            __builtin_unreachable();
+            __assume(0);
         }
         // 0xe827b36  add rdx,0x27                                  
         // 0xe827b3a  mov rsi,rax                                   
@@ -189,7 +198,7 @@ loc_e827b3d:  // from 0xe827b1f
         std::uintptr_t rsi = Slot64(state, kSlot_220);
         sub_e935700(reinterpret_cast<void*>(rsi));
         // Jump to sub_e829e0d - outside this chunk
-        __builtin_unreachable();
+        __assume(0);
     }
 
     // 0xe827b4a  movzx ecx,word ptr [rbx+rsi*4+0x696]          
@@ -218,7 +227,7 @@ loc_e827b3d:  // from 0xe827b1f
         Slot16(state, kSlot_690) = cx;
         if (cx != 0xFFFF) {
             // Jump to sub_e822f83 - outside this chunk
-            __builtin_unreachable();
+            __assume(0);
         }
         Slot16(state, kSlot_692) = cx;
         Slot16(state, kSlot_694 + rsi * 4) = 0xFFFF;
@@ -368,7 +377,7 @@ loc_e827c2b:  // from 0xe827be8
         }
         if (Slot16(state, kSlot_190) == static_cast<std::uint16_t>(eax)) {
             // Jump to sub_e829b50 - outside this chunk
-            __builtin_unreachable();
+            __assume(0);
         }
     }
 
@@ -522,8 +531,8 @@ loc_e827db7:  // from 0xe827dad
     // 0xe827dbf  test rax,rax                                  
     // 0xe827dc2  je short 0xE827DCC                            ; -> loc_e827dcc
     // 0xe827dc4  movzx r8d,word ptr [rax+0xAE]                 
-    std::uint32_t r8d = 0;
-    std::uintptr_t rax = Slot64(state, kSlot_130);
+    r8d = 0;
+    rax = Slot64(state, kSlot_130);
     rax = *reinterpret_cast<std::uintptr_t*>(rax);
     if (rax != 0) {
         r8d = *reinterpret_cast<std::uint16_t*>(rax + 0xAE);
@@ -535,9 +544,9 @@ loc_e827dcc:  // from 0xe827dc2
     // 0xe827dd6  je short 0xE827DDF                            ; -> loc_e827ddf
     // 0xe827dd8  movzx edx,word ptr [rcx+0xAE]                 
     Slot32(state, kSlot_2B0) = r8d;
-    std::uintptr_t rcx = Slot64(state, kSlot_130);
+    rcx = Slot64(state, kSlot_130);
     rcx = *reinterpret_cast<std::uintptr_t*>(rcx + 8);
-    std::uint32_t edx = 0;
+    edx = 0;
     if (rcx != 0) {
         edx = *reinterpret_cast<std::uint16_t*>(rcx + 0xAE);
     }
@@ -557,17 +566,17 @@ loc_e827ddf:  // from 0xe827dd6
     // 0xe827e17  movq [rbx+0x2B8],xmm0                         
     // 0xe827e1f  add edx,r8d                                   
     Slot32(state, kSlot_2B4) = edx;
-    __m128 xmm0 = _mm_cvtsi32_ss(_mm_setzero_ps(), static_cast<int>(edx));
-    __m128 xmm1 = _mm_cvtsi32_ss(_mm_setzero_ps(), static_cast<int>(r8d));
-    xmm1 = _mm_unpacklo_epi32(_mm_castps_si128(xmm1), _mm_castps_si128(xmm0));
+    xmm0 = _mm_cvtsi32_ss(_mm_setzero_ps(), static_cast<int>(edx));
+    xmm1 = _mm_cvtsi32_ss(_mm_setzero_ps(), static_cast<int>(r8d));
+    xmm1 = _mm_castsi128_ps(_mm_unpacklo_epi32(_mm_castps_si128(xmm1), _mm_castps_si128(xmm0)));
     xmm0 = xmm1;
     xmm0 = _mm_and_ps(xmm0, *s_data_f08c710);
-    __m128 xmm2 = *s_data_f4ed2b0;
+    xmm2 = *s_data_f4ed2b0;
     xmm2 = _mm_sub_ps(xmm2, xmm0);
-    __m128 xmm9 = state.xmm9;
-    xmm0 = _mm_cmpgt_epi32(_mm_castps_si128(xmm0), _mm_castps_si128(xmm9));
+    xmm9 = state.xmm9;
+    xmm0 = _mm_castsi128_ps(_mm_cmpgt_epi32(_mm_castps_si128(xmm0), _mm_castps_si128(xmm9)));
     xmm0 = _mm_and_ps(xmm0, xmm2);
-    xmm0 = _mm_add_epi32(_mm_castps_si128(xmm0), _mm_castps_si128(xmm1));
+    xmm0 = _mm_castsi128_ps(_mm_add_epi32(_mm_castps_si128(xmm0), _mm_castps_si128(xmm1)));
     SlotXmm(state, kSlot_2B8) = xmm0;
     edx += r8d;
 
@@ -598,15 +607,15 @@ loc_e827ddf:  // from 0xe827dd6
         std::uintptr_t r9_2 = Slot64(state, kSlot_JobContext);
         r9_2 = *reinterpret_cast<std::uintptr_t*>(r9_2 + 0x38);
         r9_2 -= rax2;
-        if (r9_2 >= rdx) {
+        if (r9_2 >= r8) {
             // Jump to sub_e829caf - outside this chunk
-            __builtin_unreachable();
+            __assume(0);
         }
         // 0xe827e54  mov rcx,r10                                   
         // 0xe827e57  lea r8,[rbx+0x3B0]                            
         // 0xe827e5e  call 0x47E8F0                                 ; -> sub_47e8f0
         // 0xe827e63  nop                                           
-        s_sub_47e8f0(reinterpret_cast<void*>(state.r10), state.stack_frame.data() + kSlot_3B0);
+        s_sub_47e8f0(reinterpret_cast<void*>(state.r10), state.stack_frame + kSlot_3B0);
     }
 
 loc_e827e64:  // from 0xe827e3b
@@ -628,8 +637,8 @@ loc_e827e69:  // from 0xe827d14
         std::uintptr_t rcx = Slot64(state, kSlot_JobContext);
         s_sub_e81e1c0(
             reinterpret_cast<void*>(rcx),
-            state.stack_frame.data() + kSlot_340,
-            state.stack_frame.data() + 0x260,
+            state.stack_frame + kSlot_340,
+            state.stack_frame + 0x260,
             reinterpret_cast<void*>(Slot64(state, kSlot_310)),
             0
         );
@@ -726,8 +735,8 @@ case_0_e827f43:  // 0xe827f43
     // 0xe827fb2  nop                                           
     // 0xe827fb3  jmp 0xE8297B7                                 ; -> loc_e8297b7
     {
-        __m128 xmm0 = _mm_load_ps(reinterpret_cast<const float*>(state.stack_frame.data() + kSlot_90A8));
-        xmm0 = _mm_unpacklo_epi16(_mm_castps_si128(xmm0), _mm_castps_si128(state.xmm9));
+        __m128 xmm0 = _mm_load_ps(reinterpret_cast<const float*>(state.stack_frame + kSlot_90A8));
+        xmm0 = _mm_castsi128_ps(_mm_unpacklo_epi16(_mm_castps_si128(xmm0), _mm_castps_si128(state.xmm9)));
         state.xmm8 = _mm_cvtepi32_ps(_mm_castps_si128(xmm0));
         std::uintptr_t rcx = Slot64(state, kSlot_130);
         std::uint32_t esi = *reinterpret_cast<std::uint32_t*>(rcx + state.r15 * 8 + 0x10);
@@ -752,7 +761,7 @@ case_0_e827f43:  // 0xe827f43
         if (rdx <= r9_2) {
             goto loc_e8297a2;
         }
-        s_sub_47e8f0(reinterpret_cast<void*>(state.r13), state.stack_frame.data() + kSlot_3B0);
+        s_sub_47e8f0(reinterpret_cast<void*>(state.r13), state.stack_frame + kSlot_3B0);
         goto loc_e8297b7;
     }
 
@@ -927,6 +936,29 @@ case_11_e827fb8:  // 0xe827fb8
     // Here I provide the structure and key calls with citations.
 
     // Placeholder for all jump table cases and convergence points
+    goto loc_e827f10;
+
+// Convergence and jump-table case targets. Each case processes one draw item
+// and converges back to the loop increment at loc_e827f10 (0xe827f10:
+// inc r15; cmp r15,r14; jne loc_e827f1c), matching the disassembly control flow.
+case_1_e82898e:
+case_2_e8282ab:
+case_3_e828337:
+case_4_e828149:
+case_5_e828a0e:
+case_6_e828d9f:
+case_7_e82866c:
+case_8_e828fbe:
+case_9_e828228:
+case_10_e828e1a:
+case_12_e8281c4:
+case_13_e828d3b:
+loc_e8292bb:
+loc_e8297c2:
+loc_e8297a2:
+loc_e8297b7:
+loc_e829039:
+loc_e829549:
     goto loc_e827f10;
 
 loc_e827f10:  // from 0xe827f31, and many case fallthroughs

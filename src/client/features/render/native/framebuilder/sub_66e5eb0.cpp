@@ -2,9 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_66e5eb0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -63,16 +60,14 @@ void* sub_66e5eb0(void* a0) {
     // 0x66e5efb  mov rcx,[0x1233E1A8]                   ; R data_1233e1a8 (allocator object)
     // 0x66e5f02  mov rax,[rcx]                          ; R *allocator
     // 0x66e5f05  mov rax,[rax+8]                        ; R *allocator+8 (dead: value never used)
-    void* allocator = *reinterpret_cast<void**>(reinterpret_cast<void*>(kGlobalAllocator));
+    void* allocator = native::gameData<void*>(kGlobalAllocator);
     std::uint64_t deadRead = *reinterpret_cast<std::uint64_t*>(
         reinterpret_cast<std::uint8_t*>(allocator) + 8);
     (void)deadRead;
 
     // 0x66e5f09  mov edx,0x20
     // 0x66e5f0e  call qword ptr [0xF99FFA0]             ; [data_f99ffa0] = sub_eea6040; RAX = record or NULL
-    Eea6040Fn allocFn = reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(kSlotEea6040)));
-    void* record = allocFn(allocator, static_cast<std::uint32_t>(kAllocSize));
+        void* record = reinterpret_cast<Eea6040Fn>(deadRead)(allocator, static_cast<std::uint32_t>(kAllocSize));
 
     // 0x66e5f15  mov rsi,rax                            ; record
     // 0x66e5f18  test rax,rax
@@ -99,7 +94,7 @@ void* sub_66e5eb0(void* a0) {
     // 0x66e5f3c  movups [rsi],xmm0                      ; W record+0x0..0xF
     // 0x66e5f3f  mov dword ptr [rsi+0x10],0x64657361    ; W record+0x10 = 0x64657361 ("ased")
     // 0x66e5f46  mov byte ptr [rsi+0x14],0              ; W record+0x14 = 0
-    std::memcpy(record, reinterpret_cast<const void*>(kRodataOnDiscardValueB), 16);
+    std::memcpy(record, reinterpret_cast<const void*>(native::imageBase() + kRodataOnDiscardValueB), 16);
     *reinterpret_cast<std::uint32_t*>(
         reinterpret_cast<std::uint8_t*>(record) + kRecordOffsetTagDword) = kRecordTagDword;
     *reinterpret_cast<std::uint8_t*>(

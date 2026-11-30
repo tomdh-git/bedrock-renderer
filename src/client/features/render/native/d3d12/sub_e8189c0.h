@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::d3d12 {
 
@@ -25,7 +23,7 @@ constexpr std::uint32_t kNameCopyBound = 0xFA;          // dstSize passed to sub
 constexpr std::uint32_t kNameLengthCap = 0x7FFFFFFF;    // maxlen passed to sub_ebce5e0 and sub_ebce650
 
 // data_f847a07: default (empty) source string used when name is null (lea rax,[0xF847A07] at 0xe8189db).
-extern char data_f847a07[];
+// Read via native::gameData<char>(0xF847A07).
 
 // Lift-set callees (classified `lift` in docs/data/native_boundary.tsv, rows 504/474):
 // forward-declared with their exact ABI signatures and called like any lifted function.

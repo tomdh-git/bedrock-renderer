@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 
@@ -95,9 +92,11 @@ bool radix_pass(std::uint64_t* src, std::uint64_t* dst,
     return false;
 }
 
-std::uint32_t sub_bc62040_footprint(std::uint64_t* keys, std::uint64_t* workKeys,
-                                    std::uint16_t* words, std::uint16_t* workWords,
-                                    std::uint32_t count)
+} // namespace
+
+native::Footprint sub_bc62040_footprint(std::uint64_t* keys, std::uint64_t* workKeys,
+                                        std::uint16_t* words, std::uint16_t* workWords,
+                                        std::uint32_t count)
 {
     // Writes: keys, workKeys, words, workWords each `count` elements wide [V].
     return {
@@ -108,8 +107,6 @@ std::uint32_t sub_bc62040_footprint(std::uint64_t* keys, std::uint64_t* workKeys
     };
 }
 
-} // namespace
-
 extern "C" void sub_bc62040(std::uint64_t* keys, std::uint64_t* workKeys,
                             std::uint16_t* words, std::uint16_t* workWords,
                             std::uint32_t count)
@@ -117,7 +114,7 @@ extern "C" void sub_bc62040(std::uint64_t* keys, std::uint64_t* workKeys,
     // 0xbc62040..0xbc62bb2  full function coverage
     std::uintptr_t cookieSlot;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        native::gameData<std::uintptr_t>(0x1230A0C0u) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
     std::uint32_t counters[2048];
 
     //   0xbc62051  call 0xE9E7970   ; stack probe, eax = 0x2028, then sub rsp,rax
@@ -181,7 +178,7 @@ L_fixup:
 L_epilogue:
     // stack cookie check: [0x1230A0C0] == (cookieStored ^ &cookieSlot)
     //   0xbc62bac  call 0xE951550   ; noreturn on mismatch; 0xbc62bb1.. int3 (unreachable)
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(0x1230A0C0u) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
         __assume(false);   // `0xbc62bb1  int3` (noreturn, unreachable)

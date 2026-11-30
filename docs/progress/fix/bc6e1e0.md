@@ -1,0 +1,3 @@
+## NEXT
+DONE
+X1.bc6e1e0: GATE OK 0xBC6E1E0 — fixed void*→uintptr_t casts (ctx->objectBase at lines 54/107), de-narrowed int32→uint32 multiply (count), replaced the 0xF99FFA0 CFG-dispatch call with a call through the value in RAX (*(*(allocator)+8)), and rebased all game globals (cookie 0x1230A0C0, allocator 0x12ADF800, size table 0xF441930) via native::gameData<T>(rva) instead of absolute pointers.

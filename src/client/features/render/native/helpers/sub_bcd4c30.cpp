@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcd4c30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -70,7 +67,7 @@ uintptr_t sub_bcd4c30(uint64_t count, uint64_t, sub_bcd4c30_state* state)
                 //   xor ecx,edx,r8d,r9d            (zeroed call arguments)
                 //   the call site is 0xbcd4d16; if the slot call returns, int3 traps
                 auto failFn = reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-                    *reinterpret_cast<void** volatile*>(0xF9A8C78ull));
+                    native::gameData<void*>(0xF9A8C78));
                 failFn(nullptr, nullptr, nullptr, nullptr);
                 __debugbreak();
                 __assume(0);

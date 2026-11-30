@@ -1,0 +1,4 @@
+## NEXT
+DONE
+ITEM X7.5aba5c0: GATE OK 0x5ABA5C0
+Fixed: The lifted code was calling `sub_eea6040` (the compiler's indirect-call guard thunk at data slot 0xF99FFA0) instead of directly calling the vtable function pointers that the exe loads into RAX. The fix replicates the exe's exact sequence: for heap allocation, load heap pointer from [imageBase+0x1233E1A8], read its vtable, read alloc function from vtable+8, call it directly with (heap, 0x8C8); for factory invoke, load factory from [self+0x38], read its vtable, read invoke function from vtable+0x10, call it directly with (factory, &valueSlot). Removed the `sub_eea6040` boundary declaration from the header.

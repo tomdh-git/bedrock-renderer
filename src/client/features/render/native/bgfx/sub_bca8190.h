@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -32,6 +30,7 @@ struct VvFrameGraphBuilderState {
     uint8_t mPad30[0x8];                 // +0x30
     uint8_t mInlineObject[0x38];         // +0x38  inline object; its address is compared against mObject
     void* mObject;                       // +0x70  released object; may be &mInlineObject
+    uint8_t mPad78[0x8];                 // +0x78  padding to align slot B at +0x80
     union {                              // +0x80  slot B: heap pointer, or inline SSO bytes
         uint64_t mPtrB;
         uint8_t mInlineB[0x10];

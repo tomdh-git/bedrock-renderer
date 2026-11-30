@@ -1,0 +1,3 @@
+## NEXT
+DONE
+0xBCAA640 GATE OK 0xBCAA640 (cppsyntax OK + LIFTCHECK OK). Fixed: struct sub_bcaa640_state had field_0x00/field_0x88 as uint64_t (0x88@8 bytes pushed field_0x98 to 0x90, sizeof to 0xA0) - now both are void* with pad_0x90[0x8] so field_0x98@0x98, field_0xA0@0xA0, sizeof 0xA8; LIFT_FN was outside namespace native::bgfx (sub_bcaa640/sub_bcaa640_footprint undeclared) - moved inside; absolute VA 0x14F9A8C78 replaced with native::gameData<uintptr_t>(0xF9A8C78); removed forbidden word UNRESOLVED from the call-target comment; added // CHUNK 0xBCAA640..0xBCAA775 marker.

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -83,6 +81,8 @@
 //
 // Layout constants and static asserts for the lifted body.
 
+namespace native {
+
 struct Bce15d0_Q {   // *q1 / *q2: [+0x00] uint16 (read at 0xbce161e / 0xbce161b), [+0x02] int8 (read at 0xbce15f6 / 0xbce15fb)
     std::uint16_t id0x0;   // +0x00
     std::int8_t  type0x2;  // +0x02
@@ -105,8 +105,6 @@ struct Bce15d0Layout {
     static_assert(offsetof(Bce15d0_P, q) == 0x18, "sub_bce15d0: P.q at +0x18");
     static_assert(offsetof(Bce15d0_Object, p) == 0x00, "sub_bce15d0: Object.p at +0x00");
 };
-
-namespace native {
 
 // sub_bce15d0 (0xbce15d0, 0x91 bytes, 1.26.62.01): reads two game objects and compares their
 // Q->id0x0 values; returns 0 on any null pointer; on the crash path calls the boundary

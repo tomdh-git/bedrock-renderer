@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -91,8 +89,9 @@ namespace boundary {
 // sub_eea6040 (boundary/vendor): entered by `call qword ptr [0xF99FFA0]` with
 // RCX = self, RDX = out, RAX = caller-loaded trampoline target (out-of-ABI argument, not a
 // Microsoft-ABI register argument); body `jmp rax` tails to *RAX(RCX, RDX). Result delivered in AL.
+// The thunk pointer is not a C++ symbol: lifted code reloads RAX from the vtable slot (phase 1 of
+// sub_66397e0) and calls it directly; nothing declares or defines g_eea6040_thunk.
 using eea6040_fn = std::uint8_t (*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install; see native_boundary.tsv row 0xeea6040
 
 } // namespace boundary
 

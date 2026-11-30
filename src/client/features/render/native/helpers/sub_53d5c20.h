@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_53d5c20 (0x53d5c20, size 0xab, 1.26.62.01): copies 16 floats from a1 to a0,
 // guarded by the flag byte at a0+0x40. Full reversal in sub_53d5c20.cpp.

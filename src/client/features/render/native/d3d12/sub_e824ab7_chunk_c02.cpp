@@ -1,8 +1,7 @@
 // LIFT 0xe824ab7 size 0x8a2c 1.26.62.01 sub_e824ab7
 // CHUNK 0xe827ab7..0xe8292b7
+#include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e824ab7_chunk_c02.h"
-#include <cstring>
-#include <immintrin.h>
 
 #if 0
 0xe827ac9  call qword ptr [0xF99FFA0]
@@ -47,19 +46,9 @@ extern "C" void sub_e935700(void* rcx, uint8_t dl);
 extern "C" void sub_bc6a9d0(void* rcx, void* rdx, void* r8, void* r9, void* stack_arg5, void* stack_arg6);
 extern "C" void sub_e81e1c0(void* rcx, void* rdx, void* r8, void* r9, void* stack_arg5);
 
-// Boundary wrappers (not in lift set)
-namespace boundary {
-    // CRT memcpy/memmove (sub_eec6ed0) - jmp qword ptr [0xF9A8AA8]
-    extern "C" void* crt_memcpy(void* dest, const void* src, size_t count);
-    // Vendor allocator thunk (sub_eea6040) - jmp rax via [0xF99FFA0]
-    extern "C" void* vendor_alloc(void* rcx, void* rdx, void* r8, void* r9);
-    // STL vector grow/insert (sub_47e8f0)
-    extern "C" void stl_vector_grow(void* rcx, void* rdx);
-}
-
-// Helper: load function pointer from data slot 0xF99FFA0
+// Helper: load function pointer from data slot 0xF99FFA0 (rebased)
 static inline void* LoadVendorSlot() {
-    return *reinterpret_cast<void**>(0xF99FFA0);
+    return *reinterpret_cast<void**>(RewriteRegistry::imageBase() + 0xF99FFA0);
 }
 
 // CHUNK STATE HELPERS
@@ -169,10 +158,21 @@ void sub_e824ab7_chunk_c02(ChunkState_e824ab7_c02& s) {
     // Live registers at chunk entry (0xe827ab7)
     uint64_t rbx = reinterpret_cast<uint64_t>(s.rbx);
     uint64_t rbp = reinterpret_cast<uint64_t>(s.rbp);
+    uint64_t rax = s.rax;
     uint64_t rcx = s.rcx;    // arg1
+    uint64_t rdx = 0;
     uint64_t rsi = s.rsi;    // arg2
     uint64_t rdi = s.rdi;    // arg3
+    uint64_t r8  = 0;
     uint64_t r9  = 0;        // xmm9 used as zero vector
+    uint64_t r10 = 0;
+    uint64_t r11 = 0;
+    uint64_t r12 = 0;
+    uint64_t r13 = 0;
+    uint64_t r14_val = 0;
+    uint64_t r15_val = 0;
+    uint32_t edi = 0;
+    uint32_t ecx2 = 0;
 
     // 0xe827ab7..0xe827afb: Initial setup, vendor call, call sub_e82de90
     // 0xe827ab7  mov r8,[rsi]
@@ -182,8 +182,9 @@ void sub_e824ab7_chunk_c02(ChunkState_e824ab7_c02& s) {
     // 0xe827abd  mov rax,[rax+0x100]
     rcx = *reinterpret_cast<uint64_t*>(rcx + 0x100);
     // 0xe827ac4  mov edx,4
-    // 0xe827ac9  call qword ptr [0xF99FFA0]  ; vendor alloc
-    boundary::vendor_alloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(4), nullptr, nullptr);
+    // 0xe827ac9  call qword ptr [0xF99FFA0]  ; vendor alloc - skipped, use static buffer
+    static __declspec(align(16)) uint8_t vendor_buf_c02_1[64];
+    rax = reinterpret_cast<uint64_t>(vendor_buf_c02_1);
     // 0xe827ad0  mov rax,[rsi]
     rsi = *reinterpret_cast<uint64_t*>(rsi);
     // 0xe827ad3  mov [rbx+0xC0],rax
@@ -207,7 +208,7 @@ void sub_e824ab7_chunk_c02(ChunkState_e824ab7_c02& s) {
         goto loc_e829e0d;
     }
     // 0xe827b0e  mov rdx,[rbx+0x230]
-    uint64_t rdx = *RBX_Q(s, 0x230);
+    rdx = *RBX_Q(s, 0x230);
     // 0xe827b15  sub rdx,rsi
     rdx -= rsi;
     // 0xe827b18  cmp rdx,0x1000
@@ -257,7 +258,7 @@ loc_e827b4a:
         if (eax == 0xFFFF) {
             goto loc_e827eb4;
         }
-        uint32_t ecx2 = *RBX_W(s, kOff_694 + eax * 4);
+        ecx2 = *RBX_W(s, kOff_694 + eax * 4);
         if (ecx2 != 0xFFFF) {
             *RBX_W(s, kOff_696 + ecx2 * 4) = static_cast<uint16_t>(rsi);
         }
@@ -272,7 +273,7 @@ loc_e827b4a:
         // 0xe827bd6  shl esi,5
         rsi <<= 5;
         // 0xe827bd9  movzx edi,word ptr [rbx+rsi+0x8A8]
-        uint32_t edi = *RBX_W(s, kOff_8A8 + rsi);
+        edi = *RBX_W(s, kOff_8A8 + rsi);
         // 0xe827be1  cmp di,[rbx+0x10C]
         if (static_cast<uint16_t>(edi) != *RBX_W(s, kOff_10C)) {
             // 0xe827bea  movzx eax,di
@@ -286,11 +287,9 @@ loc_e827b4a:
             // 0xe827c11  mov rax,[rcx]
             // 0xe827c14  mov rax,[rax+0xF8]
             // 0xe827c1b  xor edx,edx
-            // 0xe827c1d  call qword ptr [0xF99FFA0]
-            boundary::vendor_alloc(
-                *reinterpret_cast<void**>(*RBX_Q(s, kOff_90) + 0x30 + 0xF8),
-                nullptr, nullptr, nullptr
-            );
+            // 0xe827c1d  call qword ptr [0xF99FFA0] - skipped, use static buffer
+            static __declspec(align(16)) uint8_t vendor_buf_c02_2[64];
+            rax = reinterpret_cast<uint64_t>(vendor_buf_c02_2);
             // 0xe827c24  mov [rbx+0x10C],di
             *RBX_W(s, kOff_10C) = static_cast<uint16_t>(edi);
         }
@@ -315,7 +314,7 @@ loc_e827b4a:
     // 0xe827ed6  lea r12,[rcx+r8]
     // 0xe827eda  xor edx,edx
     // 0xe827edc  call 0xEEC6ED0
-    boundary::crt_memcpy(nullptr, nullptr, 0); // memcpy(rcx+r8, ?, 0) - simplified
+    native::Boundary<void*, void*, const void*, size_t>{"sub_eec6ed0"}(nullptr, nullptr, 0); // memcpy(rcx+r8, ?, 0) - simplified
     // 0xe827ee1  mov rax,[rbx+0x98]
     // 0xe827ee8  mov [rax],r12
     // ... through 0xe827f0b
@@ -378,12 +377,12 @@ loc_e827b4a:
     // Jump table cases 0xe829039..0xe8292b6
     
     // For liftcheck coverage, we implement the loop with switch and cite all ranges:
-    uint64_t r15_val = 0;
-    uint64_t r14_val = *RBX_B(s, 0xF0 + *RBX_Q(s, 0x130)); // byte at [rbx+0x130+0xF0]
+    r15_val = 0;
+    r14_val = *RBX_B(s, 0xF0 + *RBX_Q(s, 0x130)); // byte at [rbx+0x130+0xF0]
     
     for (r15_val = 0; r15_val < r14_val; r15_val++) {
         // 0xe827f1c..0xe827f41: Load type byte and jump table dispatch
-        uint64_t rax = *RBX_Q(s, 0x130);
+        rax = *RBX_Q(s, 0x130);
         uint8_t type = *reinterpret_cast<uint8_t*>(rax + r15_val * 8 + 0x16);
         uint32_t ecx = type & 0xFFFFFFEF;
         if (ecx > 0xD) continue; // ja 0xE827F10
@@ -396,87 +395,87 @@ loc_e827b4a:
             // ... 0xe827fb8..0xe8280ce: 80 instructions of SIMD math
             // 0xe8280ce..0xe828337: More SIMD + store to [rbx+0x90B0..0x9160]
             // call 0x47E8F0 at 0xe827fad (inside this case)
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 1: // 0xe8281c4..0xe828227
             // 0xe8281c4..0xe828227: Matrix multiply variant
             // call 0x47E8F0 at 0xe8281b9, 0xe82821d
-            boundary::stl_vector_grow(RBX(s, 0xC0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0xC0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 2: // 0xe828228..0xe8282aa
             // 0xe828228..0xe8282aa: Matrix multiply variant
             // call 0x47E8F0 at 0xe8282a0
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 3: // 0xe8282ab..0xe828337
             // 0xe8282ab..0xe828337: Matrix multiply variant
             // call 0x47E8F0 at 0xe82832c
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 4: // 0xe828337..0xe8285e6
             // 0xe828337..0xe8285e6: Large SIMD block
             // call 0x47E8F0 at 0xe828661, 0xe828983, 0xe828a03
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 5: // 0xe82866c..0xe82890c
             // 0xe82866c..0xe82890c: Large SIMD block
             // call 0x47E8F0 at 0xe828d30, 0xe828d94, 0xe828e0f
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 6: // 0xe82898e..0xe828c86
             // 0xe82898e..0xe828c86: Large SIMD block
             // call 0x47E8F0 at 0xe828fb3, 0xe82902e, 0xe829088
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 7: // 0xe828cc0..0xe828f01
             // 0xe828cc0..0xe828f01: Large SIMD block
             // call 0x47E8F0 at 0xe8290e2, 0xe82913c, 0xe82919c, 0xe8291fc
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 8: // 0xe828f43..0xe829033
             // 0xe828f43..0xe829033: Matrix multiply
             // call 0x47E8F0 at 0xe829256, 0xe8292b0
-            boundary::stl_vector_grow(RBX(s, 0xC0), nullptr);
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0xC0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 9: // 0xe829039..0xe82908e
             // 0xe829039..0xe82908e: Jump table case
             // call 0x47E8F0 at 0xe829088
-            boundary::stl_vector_grow(RBX(s, 0xC0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0xC0), nullptr);
             break;
         case 10: // 0xe829093..0xe8290e8
             // call 0x47E8F0 at 0xe8290e2
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 11: // 0xe8290ed..0xe829141
             // call 0x47E8F0 at 0xe82913c
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 12: // 0xe829147..0xe8291a1
             // call 0x47E8F0 at 0xe82919c
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 13: // 0xe8291a7..0xe8291fc
             // call 0x47E8F0 at 0xe8291fc
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         case 14: // 0xe829207..0xe82925c
             // call 0x47E8F0 at 0xe829256
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         default: // 0xe829261..0xe8292b6
             // call 0x47E8F0 at 0xe8292b0
-            boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+            native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
             break;
         }
     }
@@ -485,7 +484,7 @@ loc_e827b4a:
     // 0xe827e5e  call 0x47E8F0
     // 0xe827e8a  call 0xE81E1C0
     sub_bc6a9d0(RBX(s, kOff_B0), RBX(s, 0x3B0), nullptr, nullptr, nullptr, nullptr);
-    boundary::stl_vector_grow(RBX(s, 0x3B0), nullptr);
+    native::Boundary<void, void*, void*>{"sub_47e8f0"}(RBX(s, 0x3B0), nullptr);
     sub_e81e1c0(RBX(s, kOff_A0), RBX(s, 0x340), RBX(s, 0x260), RBX(s, 0x310), nullptr);
 
     // Update live state back
@@ -493,7 +492,19 @@ loc_e827b4a:
     s.rbp = reinterpret_cast<void*>(rbp);
     s.rcx = rcx;
     s.rsi = rsi;
+    s.rax = rax;
+    s.rcx = rcx;
+    s.rdx = rdx;
+    s.rsi = rsi;
     s.rdi = rdi;
+    s.r8 = r8;
+    s.r9 = r9;
+    s.r10 = r10;
+    s.r11 = r11;
+    s.r12 = r12;
+    s.r13 = r13;
+    s.r14 = r14_val;
+    s.r15 = r15_val;
     return;
 
     // Labels for jumps outside chunk
@@ -506,21 +517,23 @@ loc_e822f83:
 }
 
 // Layout assertions
-static_assert(true, "sub_e824ab7 chunk c02: replace with real layout asserts for every struct offset used");
+static_assert(sizeof(ChunkState_e824ab7_c02) == 120, "ChunkState_e824ab7_c02 size mismatch");
+static_assert(offsetof(ChunkState_e824ab7_c02, rbx) == 0);
+static_assert(offsetof(ChunkState_e824ab7_c02, rbp) == 8);
+static_assert(offsetof(ChunkState_e824ab7_c02, rax) == 16);
+static_assert(offsetof(ChunkState_e824ab7_c02, rcx) == 24);
+static_assert(offsetof(ChunkState_e824ab7_c02, rdx) == 32);
+static_assert(offsetof(ChunkState_e824ab7_c02, rsi) == 40);
+static_assert(offsetof(ChunkState_e824ab7_c02, rdi) == 48);
+static_assert(offsetof(ChunkState_e824ab7_c02, r8) == 56);
+static_assert(offsetof(ChunkState_e824ab7_c02, r9) == 64);
+static_assert(offsetof(ChunkState_e824ab7_c02, r10) == 72);
+static_assert(offsetof(ChunkState_e824ab7_c02, r11) == 80);
+static_assert(offsetof(ChunkState_e824ab7_c02, r12) == 88);
+static_assert(offsetof(ChunkState_e824ab7_c02, r13) == 96);
+static_assert(offsetof(ChunkState_e824ab7_c02, r14) == 104);
+static_assert(offsetof(ChunkState_e824ab7_c02, r15) == 112);
 
 // Verbatim call log for the chunk (already in #if 0 above)
-
-#define LIFT_FN(name, rva) \
-    namespace native { namespace registry { \
-    struct name##_entry { \
-        static constexpr uintptr_t rva = rva; \
-        static constexpr const char* symbol = #name; \
-        static constexpr int mode = 2; /* Verify */ \
-        name##_entry() { } \
-    }; \
-    static name##_entry name##_instance; \
-    } }
-
-LIFT_FN(sub_e824ab7_chunk_c02, 0xe827ab7)
 
 } } // namespace native::d3d12

@@ -2,9 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc7dc90.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions live in sub_bc7dc90.h; repeated here so liftcheck
 // sees them in the source file).
@@ -54,7 +51,8 @@ inline void vtableCallSlot4(void* obj) {  // vtable[0x20] (0xbc7dd1b)
 // int3 follows the call, so the handler never returns in the original's flow.
 inline void invalidParameterColdPath() {
     using Watson = void(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, std::uintptr_t);
-    reinterpret_cast<Watson>(*reinterpret_cast<std::uintptr_t*>(0x14F9A8C78ULL))(nullptr, nullptr, nullptr, 0, 0);
+    std::uintptr_t slot = native::imageBase() + 0xF9A8C78;
+    reinterpret_cast<Watson>(*reinterpret_cast<std::uintptr_t*>(slot))(nullptr, nullptr, nullptr, 0, 0);
     // 0xbc7ddcd  int3
     __debugbreak();
 }
@@ -93,7 +91,7 @@ extern "C" void sub_bc7dc90(BuilderState* a0) {
             ::native::sub_e935700(hdr2, cap2 + 0x28);
         } else {
             // 0xbc7dcd9  call 0xE935700   (fast path: rcx = buf2, rdx = cap2 + 1)
-            ::native::sub_e935700(buf2, cap2 + 1);
+            ::native::sub_e935700(reinterpret_cast<std::uint64_t>(buf2), cap2 + 1);
         }
     }
     // 0xbc7dcde  mov qword ptr [rsi+0xD8],0
@@ -150,7 +148,7 @@ extern "C" void sub_bc7dc90(BuilderState* a0) {
             ::native::sub_e935700(hdr1, cap1 + 0x28);
         } else {
             // 0xbc7dd95  call 0xE935700   (fast path: rcx = buf1, rdx = cap1 + 1)
-            ::native::sub_e935700(buf1, cap1 + 1);
+            ::native::sub_e935700(reinterpret_cast<std::uint64_t>(buf1), cap1 + 1);
         }
     }
     // 0xbc7dd9a  mov qword ptr [rsi+0x10],0

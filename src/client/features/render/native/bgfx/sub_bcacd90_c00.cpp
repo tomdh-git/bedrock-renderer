@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcacd90_c00.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::bgfx {
 namespace {
@@ -429,6 +427,6 @@ static inline void sub_bcacd90_chunk00(ChunkState_bcacd90_c00& s) {
 0xbcae56b  jae short 0xBCAE593
 #endif
 
-LIFT_FN(sub_bcacd90, "VV frame-graph builder", 0xbcacd90, &sub_bcacd90_chunk00, nullptr);
+LIFT_FN(sub_bcacd90, "VV frame-graph builder", 0xbcacd90, sub_bcacd90_chunk00, nullptr);
 
 } // namespace native::bgfx

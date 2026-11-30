@@ -3,11 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
-#include <string>
-#include <vector>
 
 static_assert(sizeof(void*) == 8, "sub_e905ce0: x64 ABI, pointer-sized address space");
 static_assert(sizeof(bool (*)(void*, void*)) == 8, "sub_e905ce0: x64 function pointer is 8 bytes");

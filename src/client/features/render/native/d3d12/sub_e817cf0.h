@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -45,7 +43,8 @@ constexpr std::uintptr_t kBufArrayOff        = 0x1250;    // mov [rbx+rbp*8+0x12
 constexpr std::uintptr_t kTailThisOff        = 0xC9AA98;  // add rcx,0xC9AA98           this' passed to sub_e804590
 constexpr std::uintptr_t kAllocatorGlobalRva = 0x12ADF800;// mov rcx,[0x12ADF800]        allocator object pointer (data_12adf800)
 constexpr std::uintptr_t kSizeTableRva       = 0xF441930; // lea rax,[0xF441930]         u32 size table (data_f441930)
-constexpr std::uintptr_t kIndCallSlotRva     = 0xF99FFA0; // call qword ptr [0xF99FFA0]  data-slot call -> sub_eea6040
+// CFG-guarded indirect call slot at 0xF99FFA0 (holds sub_eea6040: jmp rax).
+// The actual target is vtable[1] loaded into RAX before each call.
 constexpr std::uint32_t  kSizeRoundAdd       = 0xF;       // add r14d,0xF
 constexpr std::uint32_t  kSizeAlignMask      = 0xFFFFFFF0;// and r14d,0xFFFFFFF0           round up to 16
 

@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bd11a0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -31,7 +29,6 @@ LIFT_FN(sub_bd11a0, "sub_bd11a0", 0xbd11a0, sub_bd11a0, nullptr);
 // (the exe follows it with int3, i.e. it does not return normally).
 // data_129726B0 is the absolute-data global compared at 0xbd12b7 / 0xbd13b7.
 extern void sub_78ed0();
-extern std::uint32_t data_129726B0;
 
 // Ranges: every instruction of [0xbd11a0, 0xbd12d3) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
@@ -214,7 +211,7 @@ uintptr_t sub_bd11a0(void* self, std::uint32_t edx) {
         std::uint8_t* rdx_ptr = reinterpret_cast<std::uint8_t*>(rax2) + static_cast<std::uint64_t>(rcx6); // 0xbd12ae
         std::uint32_t ecx4 = *reinterpret_cast<std::uint32_t*>(rdx_ptr);        // 0xbd12b2
         std::uintptr_t ret = 0;                                                 // 0xbd12b5
-        if (ecx4 != data_129726B0) ret = reinterpret_cast<std::uintptr_t>(rdx_ptr); // 0xbd12b7-0xbd12bd cmovne
+        if (ecx4 != native::gameData<std::uint32_t>(0x129726B0)) ret = reinterpret_cast<std::uintptr_t>(rdx_ptr); // 0xbd12b7-0xbd12bd cmovne
         return ret;                                                             // 0xbd12c1-0xbd12c5
     }
 

@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -152,7 +151,7 @@ loc_3cf45b9:  // from 0x3cf456a, 0x3cf459c
     // 0x3cf45d2  int3
     {
         using slot_t = void* (*)(void*, void*, void*, void*, void*);
-        slot_t slot = reinterpret_cast<slot_t>(*reinterpret_cast<std::uintptr_t*>(sub_3cf44f0Layout::kSlotVA));
+        slot_t slot = native::gameData<slot_t>(sub_3cf44f0Layout::kRvaSlotF9a8c78);
         slot(nullptr, nullptr, nullptr, nullptr, nullptr);       // 0x3cf45cc  call qword ptr [0xF9A8C78] ; all-zero args
         __debugbreak();                                          // 0x3cf45d2  int3
     }

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // LIFT 0xe81d850 size 0x1cd 1.26.62.01 sub_e81d850
 //

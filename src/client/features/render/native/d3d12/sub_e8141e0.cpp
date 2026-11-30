@@ -2,7 +2,6 @@
 #include "sub_e8141e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native { namespace d3d12 {
 
@@ -73,8 +72,6 @@ extern "C" void sub_e8141e0(void* a0, unsigned short a1) {
     // 0xe8142b1..0xe8142b7 : epilogue (add rsp,0x38 ; pop rdi ; pop rsi ; ret)
 }
 
-} }
-
 #if 0
 0xe8141e0  push rsi
 0xe8141e1  push rdi
@@ -131,3 +128,5 @@ extern "C" void sub_e8141e0(void* a0, unsigned short a1) {
 
 // Registry entry
 LIFT_FN(sub_e8141e0, "RendererContextD3D12 base slot 23", 0xe8141e0, sub_e8141e0, nullptr);
+
+} } // namespace

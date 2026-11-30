@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc60740.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -17,12 +15,6 @@ extern "C" void sub_bc7a7c0(void* storage, std::uint32_t idx);
 extern "C" void sub_eec6ec0(void* dst, const void* src, std::uint32_t n);
 
 // Boundary callees (via data slots / IAT)
-using Eea6040Fn = void (*)(void* iface, void* ptr, std::uint64_t size, std::uint32_t flags);
-inline Eea6040Fn eea6040_thunk() {
-    return reinterpret_cast<Eea6040Fn>(
-        *reinterpret_cast<std::uintptr_t*>(
-            RewriteRegistry::imageBase() + 0xF99FFA0ull));
-}
 inline void* allocator_global() {
     return *reinterpret_cast<void**>(
         RewriteRegistry::imageBase() + 0x12ADF800ull);
@@ -284,7 +276,7 @@ extern "C" void sub_bc60740(void* thisPtr, std::uint16_t viewId, std::uint16_t p
         std::uint32_t mask = e->m_draw.m_streamMask;
         std::uint32_t s = 0;
         while (mask != 0) {
-            std::uint32_t n = __tzcnt_u32(mask);
+            std::uint32_t n = _tzcnt_u32(mask);
             mask >>= n; s += n;
             std::uint32_t v = e->m_numVertices[s];
             if (v < numVertices) numVertices = v;
@@ -493,10 +485,12 @@ extern "C" void sub_bc60740(void* thisPtr, std::uint16_t viewId, std::uint16_t p
     // 0xbc60cfd  jmp 0xBC60815
     if (auto* t = e->m_sideTable) {
         if (void* alloc = allocator_global()) {
+            using FreeFn = void (*)(void*, void*, std::uint64_t, std::uint32_t);
+            FreeFn freeFn = reinterpret_cast<FreeFn>(reinterpret_cast<std::uintptr_t*>(alloc)[1]);
             SideTableEntry zeroEntry{};
             for (int k = 0; k < 0x41; ++k) {
                 void* ptr = t->entries[k].ptr;
-                eea6040_thunk()(alloc, ptr, 0, 0);
+                freeFn(alloc, ptr, 0, 0);
                 t->entries[k] = zeroEntry;
             }
         } else {

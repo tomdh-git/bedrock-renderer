@@ -35,4 +35,4 @@ wchar_t* sub_e93b480(wchar_t* first, wchar_t* last, wchar_t ch) {
 
 } // namespace native
 
-LIFT_FN(sub_e93b480, "sub_e93b480", 0xE93B480, sub_e93b480, nullptr);
+LIFT_FN(sub_e93b480, "sub_e93b480", 0xE93B480, ::native::sub_e93b480, nullptr);

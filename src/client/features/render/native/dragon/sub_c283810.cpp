@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (duplicated from header for liftcheck)
 static_assert(offsetof(native::RenderNode, nextSibling) == 0x00, "c283810: RenderNode::nextSibling at +0x00");
@@ -50,14 +47,15 @@ void sub_c283810(RenderNode* node) {
                 // 0xc28386e..0xc283872: lock dec dword ptr [rdi+8] ; jne short 0xC283830
                 if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&rc->strong)) == 0) {
                     // 0xc283874..0xc28387d: mov rax,[rdi] ; mov rax,[rax] ; mov rcx,rdi
-                    //   call qword ptr [0xF99FFA0] (sub_eea6040 -> vtable[0] = destructor)
-                    sub_eea6040(rc);   // 0xc28387d  call qword ptr [0xF99FFA0]
+                    //   call qword ptr [0xF99FFA0]: guarded indirect call through RAX = vtable[0] (destructor)
+                    using Fn = void (*)(RefCountBase*);
+                    reinterpret_cast<Fn>(reinterpret_cast<void**>(rc->vtable)[0])(rc);   // 0xc28387d  call through vtable[0]
 
                     // 0xc283883..0xc283887: lock dec dword ptr [rdi+0xC] ; jne short 0xC283830
                     if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&rc->weak)) == 0) {
                         // 0xc283889..0xc283893: mov rax,[rdi] ; mov rax,[rax+8] ; mov rcx,rdi
-                        //   call qword ptr [0xF99FFA0] (sub_eea6040 -> vtable[1] = deallocator)
-                        sub_eea6040(rc);   // 0xc283893  call qword ptr [0xF99FFA0]
+                        //   call qword ptr [0xF99FFA0]: guarded indirect call through RAX = vtable[1] (deallocator)
+                        reinterpret_cast<Fn>(reinterpret_cast<void**>(rc->vtable)[1])(rc);   // 0xc283893  call through vtable[1]
                     }
                 }
             }

@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67cace0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Forward declaration of lift-set callee sub_e935700 (0xE935700, tail jump to sub_392960).
 // ABI: argument in RCX, result in RAX.
@@ -136,7 +133,7 @@ uintptr_t sub_67cace0(void* self) {
                     // 0x67cadc9  xor r9d,r9d
                     // 0x67cadcc  call qword ptr [0xF9A8C78]
                     // 0x67cadd2  int3
-                    auto fp = *reinterpret_cast<void**>(0xF9A8C78);
+                    auto fp = native::gameData<void*>(0xF9A8C78);
                     using Fn = void(__fastcall*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
                     reinterpret_cast<Fn>(fp)(0, 0, 0, 0, 0);
                     __debugbreak(); // unreachable: matches int3
@@ -199,7 +196,7 @@ L_0x67cad73:
         std::uint64_t avail = (reinterpret_cast<std::uintptr_t>(base) - 8) - chunk_header;
         if (avail >= 0x20) {
             // 0x67cadb9..0x67cadd3: basic block 18
-            auto fp = *reinterpret_cast<void**>(0xF9A8C78);
+            auto fp = native::gameData<void*>(0xF9A8C78);
             using Fn = void(__fastcall*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
             reinterpret_cast<Fn>(fp)(0, 0, 0, 0, 0);
             __debugbreak(); // unreachable: matches int3

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -50,17 +48,6 @@ static_assert(offsetof(Sub6755b50Container, slot0x08) == 0x08, "6755b50: Sub6755
 static_assert(offsetof(Sub6755b50Container, slot0x28) == 0x28, "6755b50: Sub6755b50Container::slot0x28 at +0x28");
 static_assert(offsetof(Sub6755b50Container, slot0x38) == 0x38, "6755b50: Sub6755b50Container::slot0x38 at +0x38");
 static_assert(sizeof(void*) == 8, "6755b50: x64 pointer-sized fields (Microsoft x64 ABI)");
-
-// sub_eea6040 (0xeea6040, vendor boundary via data slot 0xF99FFA0;
-// native_boundary.tsv row 0xeea6040). The thunk at 0xeea6040 is `jmp rax`;
-// call sites load the target into RAX (vfptr[0] or vfptr[1]) and RCX = object.
-// The wrapper forwards (object, target entry) exactly as the original's
-// `call qword ptr [0xF99FFA0]` does (RDX/R8/R9 pass-throughs are not read by
-// the thunk). Return value is never observed by this function.
-namespace boundary {
-using eea6040_fn = void(*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install (symbol sub_eea6040)
-} // namespace boundary
 
 // x64 Microsoft ABI: RCX = bit index tested against mask 0x33 (a1), R8 =
 // container pointer. RDX/R9 are only forwarded into the noreturn thunk calls

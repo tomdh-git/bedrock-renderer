@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -14,6 +12,6 @@ static_assert(sizeof(std::uint32_t) == 4, "bc5b720: uint32_t is 4 bytes on x64")
 std::uint32_t sub_bc5b720(std::uintptr_t* ctx);
 
 // Footprint of sub 0xbc5b720: the context object the original writes through [V].
-std::uint32_t sub_bc5b720_footprint(std::uintptr_t* ctx);
+native::Footprint sub_bc5b720_footprint(std::uintptr_t* ctx);
 
 } // namespace native

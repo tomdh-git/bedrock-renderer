@@ -3,18 +3,15 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
-#include <vector>
-
-static_assert(offsetof(Pair, ptr) == 0x00, "bc5f7b0: Pair::ptr layout");
-static_assert(offsetof(Pair, len) == 0x08, "bc5f7b0: Pair::len layout");
-static_assert(sizeof(Pair) == 0x10, "bc5f7b0: Pair size");
 
 namespace native {
 
 namespace {
+
+// Pair layout assertions
+static_assert(offsetof(Pair, ptr) == 0x00, "bc5f7b0: Pair::ptr layout");
+static_assert(offsetof(Pair, len) == 0x08, "bc5f7b0: Pair::len layout");
+static_assert(sizeof(Pair) == 0x10, "bc5f7b0: Pair size");
 
 // Calls out of lifted code go through native::Boundary wrappers (spec section 6):
 // the original code runs and its calls are recorded/compared in Shadow/Verify
@@ -36,7 +33,7 @@ native::Boundary<std::uint32_t, const char*, std::uint32_t> sub_ebce5e0("sub_ebc
 native::Boundary<std::int32_t, const Pair*, const Pair*, std::uint32_t> sub_ebce570("sub_ebce570");
 native::Boundary<void> sub_e951550("sub_e951550");
 
-std::uint32_t sub_bc5f7b0_footprint(std::uintptr_t* a0, std::uint32_t /*arg*/) {
+Footprint sub_bc5f7b0_footprint(std::uintptr_t* a0, std::uint32_t /*arg*/) {
     return { { reinterpret_cast<void*>(a0), 8ull } }; // the function writes *a0 (+0x0, 8 bytes) [V]
 }
 
@@ -61,7 +58,7 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
     // 0xbc5f7ca  mov [rsp+0x48],rax
     std::uintptr_t cookieSlot = 0;                         // address stands in for the rsp-relative slot
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);  // 0xbc5f7c0..0xbc5f7ca
+        native::gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);  // 0xbc5f7c0..0xbc5f7ca
 
     // 0xbc5f7cf..0xbc5f7df
     // 0xbc5f7cf  mov r15,[rcx]
@@ -78,26 +75,28 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // 0xbc5f7e8  lea r12,[0xF847A07]
         // 0xbc5f7ef  mov [rsp+0x30],r12
         // 0xbc5f7f4  mov dword ptr [rsp+0x38],0
-        Pair pairA{0xF847A07, 0};                          // 0xbc5f7e5..0xbc5f7f4
+        const std::uintptr_t str1 = native::imageBase() + 0xF847A07;
+        Pair pairA{str1, 0};                          // 0xbc5f7e5..0xbc5f7f4
 
         // `0xbc5f7fc  lea r14,[0xF59FECD]`
         // `0xbc5f803  mov rcx,r14`
         // `0xbc5f806  mov edx,0x7FFFFFFF`
         // `0xbc5f80b  call 0xEBCE5E0`
+        const std::uintptr_t str2 = native::imageBase() + 0xF59FECD;
         const std::uint32_t lenA =
-            sub_ebce5e0(reinterpret_cast<const char*>(0xF59FECD), 0x7FFFFFFFu);
+            sub_ebce5e0(reinterpret_cast<const char*>(str2), 0x7FFFFFFFu);
         // `0xbc5f810  test eax,eax`
         // `0xbc5f812  je short 0xBC5F81D`
         if (lenA != 0) {                                   // 0xbc5f810..0xbc5f812
             // `0xbc5f814  mov [rsp+0x38],eax`
             // `0xbc5f818  mov [rsp+0x30],r14`
-            pairA.ptr = 0xF59FECD;                         // 0xbc5f818
+            pairA.ptr = str2;                         // 0xbc5f818
             pairA.len = lenA;                              // 0xbc5f814
         }
 
         // 0xbc5f81d  mov [rsp+0x20],r12
         // 0xbc5f822  mov dword ptr [rsp+0x28],0
-        Pair pairB{0xF847A07, 0};                          // 0xbc5f81d..0xbc5f822
+        Pair pairB{str1, 0};                          // 0xbc5f81d..0xbc5f822
 
         // `0xbc5f82a  mov rcx,rdi`
         // `0xbc5f82d  mov edx,0x7FFFFFFF`
@@ -134,7 +133,7 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
             // `0xbc5f86e  call 0xBC76380`
             const std::uint32_t depth1 = (arg & 0xFFFFFF00u) | (arg & 0x0Fu);
             const std::uint32_t eax1 =
-                Bc76380_lifted(slot, 0x3BULL, depth1, 0u);
+                native::bgfx::sub_bc76380(slot, 0x3Bu, depth1, 0u);
             // `0xbc5f873  mov ebp,eax`
             const std::uint32_t ebp = eax1;                // 0xbc5f873
 
@@ -145,7 +144,7 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
             // `0xbc5f880  call 0xBC76380`
             const std::uint32_t depth2 = (arg & 0xFFFFFF00u) | ((arg >> 4) & 0x0Fu);
             const std::uint32_t eax2 =
-                Bc76380_lifted(slot, 0x6DULL, depth2, 0u);
+                native::bgfx::sub_bc76380(slot, 0x6Du, depth2, 0u);
 
             // `0xbc5f885  mov ebx,eax`
             // `0xbc5f887  shl bl,4`
@@ -171,7 +170,7 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
     // 0xbc5f8a3  mov rcx,[0x1230A0C0]
     // 0xbc5f8aa  cmp rcx,rax
     // 0xbc5f8ad  jne short 0xBC5F8C0
-    if (*reinterpret_cast<std::uintptr_t*>(0x1230A0C0) !=
+    if (native::gameData<std::uintptr_t>(0x1230A0C0) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {  // 0xbc5f89b..0xbc5f8ad
         // `0xbc5f8c0  mov rcx,[rsp+0x48]`
         // `0xbc5f8c5  xor rcx,rsp`

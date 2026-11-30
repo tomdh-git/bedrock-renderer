@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -55,17 +53,15 @@ void* sub_bcd54a0(void* a0)
             goto loc_bcd54dd;
         }
 
-        // 0xbcd54b8  mov rax,[rdi]      R *(refObject)+0x0   (dead read: call target is the data slot)
+        // 0xbcd54b8  mov rax,[rdi]      R *(refObject)+0x0
         void** vtable = reinterpret_cast<void**>(refObject);   // *refObject  -> vtable pointer
-        // 0xbcd54bb  mov rax,[rax]      R *(*(refObject))+0x0 (dead read: call target is the data slot)
-        (void)vtable[0];                 // *vtable  -> vtable[0], value unused
+        // 0xbcd54bb  mov rax,[rax]      R *(*(refObject))+0x0  -> vtable[0] in RAX
         // 0xbcd54be  mov rcx,rdi        rcx = refObject
-        // 0xbcd54c1  call qword ptr [0xF99FFA0]   rcx=refObject
+        // 0xbcd54c1  call qword ptr [0xF99FFA0]   CFG thunk (jmp rax) -> calls vtable[0]
         {
             using DtorFn = void (*)(void*);
-            DtorFn dtor = reinterpret_cast<DtorFn>(
-                *reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-            dtor(refObject);             // 0xbcd54c1  call qword ptr [0xF99FFA0]
+            DtorFn dtor = reinterpret_cast<DtorFn>(vtable[0]);
+            dtor(refObject);             // 0xbcd54c1  call qword ptr [0xF99FFA0] (via CFG, target=RAX=vtable[0])
         }
 
         // 0xbcd54c7  lock dec dword ptr [rdi+0xC]   W *(refObject)+0xC
@@ -76,17 +72,15 @@ void* sub_bcd54a0(void* a0)
             goto loc_bcd54dd;
         }
 
-        // 0xbcd54cd  mov rax,[rdi]      R *(refObject)+0x0   (dead read)
+        // 0xbcd54cd  mov rax,[rdi]      R *(refObject)+0x0
         vtable = reinterpret_cast<void**>(refObject);
-        // 0xbcd54d0  mov rax,[rax+8]    R *(*(refObject))+0x8 (dead read)
-        (void)vtable[1];                 // *(vtable+1), value unused
+        // 0xbcd54d0  mov rax,[rax+8]    R *(*(refObject))+0x8  -> vtable[1] in RAX
         // 0xbcd54d4  mov rcx,rdi        rcx = refObject
-        // 0xbcd54d7  call qword ptr [0xF99FFA0]   rcx=refObject
+        // 0xbcd54d7  call qword ptr [0xF99FFA0]   CFG thunk (jmp rax) -> calls vtable[1]
         {
             using DtorFn = void (*)(void*);
-            DtorFn dtor = reinterpret_cast<DtorFn>(
-                *reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-            dtor(refObject);             // 0xbcd54d7  call qword ptr [0xF99FFA0]
+            DtorFn dtor = reinterpret_cast<DtorFn>(vtable[1]);
+            dtor(refObject);             // 0xbcd54d7  call qword ptr [0xF99FFA0] (via CFG, target=RAX=vtable[1])
         }
     }
 

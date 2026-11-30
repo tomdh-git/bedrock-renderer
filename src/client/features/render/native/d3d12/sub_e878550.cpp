@@ -49,14 +49,17 @@ extern "C" FrameBuilderNode* sub_e878550(void* builder, void* inputNode, void* u
 
     // 0xe878587..0xe8785a9: Allocate new node (0x50 bytes)
     // 0xe878587: mov rcx, [0x1233E1A8]  ; allocator object
-    // 0xe87858e: mov rax, [rcx]
-    // 0xe878591: mov rax, [rax+8]       ; allocator->vtable[1] (alloc function)
-    // 0xe878595: mov r8, [0xF99FFA0]    ; vendor thunk (sub_eea6040)
+    // 0xe87858e: mov rax, [rcx]         ; rax = allocator->vtable
+    // 0xe878591: mov rax, [rax+8]       ; rax = allocator->vtable[1] (alloc function)
+    // 0xe878595: mov r8, [0xF99FFA0]    ; CFG dispatch (sub_eea6040) - BYPASSED
     // 0xe87859c: mov qword ptr [rbp-0x10], 0
     // 0xe8785a4: mov edx, 0x50          ; size = 0x50
-    // 0xe8785a9: call r8                ; thunk_f99ffa0(allocator, 0x50)
-    void* allocator = *reinterpret_cast<void**>(kDataSlotAllocator);
-    void* node = boundary::thunk_f99ffa0(allocator, 0x50);
+    // 0xe8785a9: call r8                ; calls CFG dispatch with target in rax
+    // LIFT: call allocator->vtable[1] directly, bypassing CFG dispatch
+    void* allocator = native::gameData<void*>(0x1233E1A8);
+    void** vtable = *reinterpret_cast<void***>(allocator);
+    void* allocFn = vtable[1];
+    void* node = reinterpret_cast<void*(*)(void*, size_t)>(allocFn)(allocator, 0x50);
     FrameBuilderNode* r9 = reinterpret_cast<FrameBuilderNode*>(node);
 
     // 0xe8785b0..0xe8785b3: Check allocation success
@@ -137,22 +140,25 @@ extern "C" FrameBuilderNode* sub_e878550(void* builder, void* inputNode, void* u
         // 0xe878622..0xe878637: Get allocator again
         // 0xe878622: mov rcx, [0x1233E1A8]
         // 0xe878629: mov rax, [rcx]
-        // 0xe87862c: mov rax, [rax+8]
+        // 0xe87862c: mov rax, [rax+8]       ; allocator->vtable[1] (alloc function)
         // 0xe878630: cmp rdx, 0xFFF
         // 0xe878637: jb loc_e87866a
-        void* allocator2 = *reinterpret_cast<void**>(kDataSlotAllocator);
+        void* allocator2 = native::gameData<void*>(0x1233E1A8);
+        void** vtable2 = *reinterpret_cast<void***>(allocator2);
+        void* allocFn2 = vtable2[1];
 
         if (rdx < 0xFFF) {
             // loc_e87866a: Small allocation (rdx < 0xFFF)
             // 0xe87866a: lea rdx, [r12+1]     ; size = r12 + 1
-            // 0xe87866f: mov r8, [0xF99FFA0]  ; thunk
+            // 0xe87866f: mov r8, [0xF99FFA0]  ; CFG dispatch - BYPASSED
             // 0xe878676: mov [rbp-0x10], r9
-            // 0xe87867a: call r8              ; thunk_f99ffa0(allocator, r12+1)
+            // 0xe87867a: call r8              ; calls CFG dispatch with target in rax
             // 0xe87867d: mov r9, [rbp-8]      ; restore node pointer
             // 0xe878681: test rax, rax
             // 0xe878684: je loc_e878751
             // Falls through to loc_e87868a
-            void* rax = boundary::thunk_f99ffa0(allocator2, r12 + 1);
+            // LIFT: call allocator->vtable[1] directly
+            void* rax = reinterpret_cast<void*(*)(void*, size_t)>(allocFn2)(allocator2, r12 + 1);
             if (rax == nullptr) {
                 // loc_e878751: allocation failed
                 // 0xe878751: mov [rbp-0x10], r9
@@ -181,14 +187,15 @@ extern "C" FrameBuilderNode* sub_e878550(void* builder, void* inputNode, void* u
         } else {
             // loc_e878639: Large allocation (rdx >= 0xFFF)
             // 0xe878639: lea rdx, [r12+0x28]  ; size = r12 + 0x28 (with alignment padding)
-            // 0xe87863e: mov r8, [0xF99FFA0]
+            // 0xe87863e: mov r8, [0xF99FFA0]  ; CFG dispatch - BYPASSED
             // 0xe878645: mov [rbp-0x10], r9
-            // 0xe878649: call r8              ; thunk_f99ffa0(allocator, r12+0x28)
+            // 0xe878649: call r8              ; calls CFG dispatch with target in rax
             // 0xe87864c: mov r9, [rbp-8]
             // 0xe878650: test rax, rax
             // 0xe878653: je loc_e878732
             // Falls through to loc_e878659
-            void* rax = boundary::thunk_f99ffa0(allocator2, r12 + 0x28);
+            // LIFT: call allocator->vtable[1] directly
+            void* rax = reinterpret_cast<void*(*)(void*, size_t)>(allocFn2)(allocator2, r12 + 0x28);
             if (rax == nullptr) {
                 // loc_e878732: allocation failed
                 // 0xe878732: mov [rbp-0x10], r9
@@ -280,7 +287,7 @@ extern "C" FrameBuilderNode* sub_e878550(void* builder, void* inputNode, void* u
     return r9_save;
 }
 
+LIFT_FN(sub_e878550, "BgfxFrameBuilder_slot16", 0xe878550, native::d3d12::sub_e878550, nullptr);
+
 } // namespace d3d12
 } // namespace native
-
-LIFT_FN(sub_e878550, "BgfxFrameBuilder_slot16", 0xe878550, sub_e878550, nullptr);

@@ -1,7 +1,6 @@
 // LIFT 0x66399f0 size 0x64 1.26.62.01 BgfxFrameBuilder slot 92
 #include "sub_66399f0.h"
 
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "sub_66399f0: x64 ABI, pointer-sized address space");
 
@@ -125,4 +124,4 @@ uint8_t sub_66399f0(BgfxFrameBuilder* self) {
 
 } // namespace native
 
-LIFT_FN(sub_66399f0, "sub_66399f0", 0x66399f0, sub_66399f0, nullptr);
+LIFT_FN(sub_66399f0, "sub_66399f0", 0x66399f0, native::sub_66399f0, nullptr);

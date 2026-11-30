@@ -2,24 +2,51 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2981f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_c2981f0, "sub_c2981f0", 0xc2981f0, sub_c2981f0, nullptr);
 
+// Layout assertions for every offset this function reads or writes.
+static_assert(offsetof(sub_c2981f0_rcx, keys_begin) == 0x30, "sub_0xc2981f0 rcx+0x30 field");
+static_assert(offsetof(sub_c2981f0_rcx, keys_end) == 0x38, "sub_0xc2981f0 rcx+0x38 field");
+static_assert(offsetof(sub_c2981f0_rcx, values_begin) == 0x48, "sub_0xc2981f0 rcx+0x48 field");
+static_assert(offsetof(sub_c2981f0_rcx, values_end) == 0x50, "sub_0xc2981f0 rcx+0x50 field");
+static_assert(offsetof(sub_c2981f0_rdx, value) == 0x0, "sub_0xc2981f0 rdx+0x0 field");
+static_assert(offsetof(sub_c2981f0_rdx, found) == 0x4, "sub_0xc2981f0 rdx+0x4 field");
+static_assert(offsetof(sub_c2981f0_r8, value) == 0x0, "sub_0xc2981f0 r8+0x0 field");
+static_assert(offsetof(sub_c2981f0_rsi, value) == 0x0, "sub_0xc2981f0 rsi+0x0 field");
+
 // Verbatim call instructions from the disassembly of [0xc2981f0, 0xc298320) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
+// This range contains no call instruction.
 #if 0
 #endif
 
-// Ranges: every instruction of [0xc2981f0, 0xc298320) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+// Sorted-key lookup. Binary-searches the 8-byte key array at self+0x30..self+0x38
+// (an equal_range shape: lower bound in r10, upper bound in rsi), then on a hit
+// copies the 32-bit value at values_begin + 4*index into out->value and reports
+// success in out->found. On a miss only out->found is written (with 0).
 
-uintptr_t sub_c2981f0(void* self) {
+sub_c2981f0_rdx* sub_c2981f0(sub_c2981f0_rcx* self, sub_c2981f0_rdx* out, const sub_c2981f0_r8* key_ptr) {
+    std::uint64_t* keys_begin = nullptr;   // r9
+    std::uint64_t* keys_end = nullptr;     // rdx
+    std::uint64_t* lo = nullptr;           // r10
+    std::uint64_t* probe = nullptr;        // rsi
+    std::int64_t span = 0;                 // r11
+    std::int64_t len = 0;                  // rdi
+    std::uint64_t key = 0;                 // r8 during the search
+    std::uint64_t elem = 0;                // rbx
+    std::int64_t mid_offset = 0;           // rbx
+    std::uint8_t* value_ptr = nullptr;     // r8 during the result phase
+    std::uint8_t found_byte = 0;           // cl
+    std::int64_t value_offset = 0;
+    std::int64_t half = 0;
+    std::int64_t next_len = 0;
+    std::uint64_t* next_ptr = nullptr;
+    std::uint64_t* saved_ptr = nullptr;
+    bool taken = false;
+
     // 0xc2981f0..0xc298217: basic block 0
     // 0xc2981f0  push r15
     // 0xc2981f2  push r14
@@ -35,48 +62,44 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc29820a  sar r11,3
     // 0xc29820e  test r11,r11
     // 0xc298211  jle 0xC298308
-    // -> if ((*(a0+0x38) - *(a0+0x30)) >>s 0x3) <=s 0 goto L_0xc298308
-    // -> if ((*(a0+0x38) - *(a0+0x30)) >>s 0x3) >s 0 goto L_0xc298217
-    // [open] translate statements for this block
-    L_0xc2981f0:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    keys_begin = self->keys_begin;         // 0xc2981fc
+    keys_end = self->keys_end;             // 0xc298200
+    span = (static_cast<std::int64_t>(reinterpret_cast<std::intptr_t>(keys_end) -
+                                      reinterpret_cast<std::intptr_t>(keys_begin))) >> 3;
+    if (span <= 0) goto L_0xc298308;       // 0xc298211
 
     // 0xc298217..0xc298222: basic block 1
     // 0xc298217  mov r8,[r8]
     // 0xc29821a  mov r10,r9
     // 0xc29821d  mov rdi,r11
     // 0xc298220  jmp short 0xC298249
-    // -> if jmp goto L_0xc298249
-    // [open] translate statements for this block
-    L_0xc298217:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    key = key_ptr->value;                  // 0xc298217
+    lo = keys_begin;                       // 0xc29821a
+    len = span;                            // 0xc29821d
+    goto L_0xc298249;                      // 0xc298220
 
     // 0xc298222..0xc298230: basic block 2
     // 0xc298222  nop [rax+rax]
-    // -> if fallthrough goto L_0xc298230
-    // [open] translate statements for this block
-    L_0xc298222:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+L_0xc298222:
+    goto L_0xc298230;                      // padding; falls through to 0xc298230
 
     // 0xc298230..0xc29823d: basic block 3
     // 0xc298230  add rsi,8
     // 0xc298234  not rdi
     // 0xc298237  add rdi,r11
     // 0xc29823a  mov r10,rsi
-    // -> if fallthrough goto L_0xc29823d
-    // [open] translate statements for this block
-    L_0xc298230:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+L_0xc298230:
+    probe += 1;                            // 0xc298230
+    len = span - len - 1;                  // 0xc298234 not rdi; 0xc298237 add rdi,r11
+    lo = probe;                            // 0xc29823a
 
     // 0xc29823d..0xc298249: basic block 4
     // 0xc29823d  mov r11,rdi
     // 0xc298240  test rdi,rdi
     // 0xc298243  jle 0xC298308
-    // -> if ? <=s 0 goto L_0xc298308
-    // -> if ? >s 0 goto L_0xc298249
-    // [open] translate statements for this block
-    L_0xc29823d:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+L_0xc29823d:
+    span = len;                            // 0xc29823d
+    if (len <= 0) goto L_0xc298308;        // 0xc298243
 
     // 0xc298249..0xc298259: basic block 5
     // 0xc298249  shr rdi,1
@@ -84,36 +107,27 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc298250  mov rbx,[r10+rdi*8]
     // 0xc298254  cmp rbx,r8
     // 0xc298257  jb short 0xC298230
-    // -> if ? <u *(a2) goto L_0xc298230
-    // -> if ? >=u *(a2) goto L_0xc298259
-    // [open] translate statements for this block
-    L_0xc298249:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+L_0xc298249:
+    len >>= 1;                             // 0xc298249
+    probe = lo + len;                      // 0xc29824c
+    elem = *probe;                         // 0xc298250
+    if (elem < key) goto L_0xc298230;      // 0xc298257 jb
 
     // 0xc298259..0xc29825b: basic block 6
     // 0xc298259  ja short 0xC29823D
-    // -> if ? >u *(a2) goto L_0xc29823d
-    // -> if ? <=u *(a2) goto L_0xc29825b
-    // [open] translate statements for this block
-    L_0xc298259:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    if (elem > key) goto L_0xc29823d;      // 0xc298259 ja
 
     // 0xc29825b..0xc298268: basic block 7
     // 0xc29825b  lea rbx,[rdi*8]
     // 0xc298263  test rdi,rdi
     // 0xc298266  je short 0xC29829B
-    // -> if ? == 0 goto L_0xc29829b
-    // -> if ? != 0 goto L_0xc298268
-    // [open] translate statements for this block
-    L_0xc29825b:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    mid_offset = len * 8;                  // 0xc29825b
+    if (len == 0) goto L_0xc29829b;        // 0xc298266 je
 
     // 0xc298268..0xc298270: basic block 8
     // 0xc298268  nop [rax+rax]
-    // -> if fallthrough goto L_0xc298270
-    // [open] translate statements for this block
-    L_0xc298268:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+L_0xc298268:
+    goto L_0xc298270;                      // padding; falls through to 0xc298270
 
     // 0xc298270..0xc29829b: basic block 9
     // 0xc298270  mov r14,r10
@@ -129,11 +143,19 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc298293  mov rdi,r12
     // 0xc298296  test r12,r12
     // 0xc298299  jg short 0xC298270
-    // -> if ? >s 0 goto L_0xc298270
-    // -> if ? <=s 0 goto L_0xc29829b
-    // [open] translate statements for this block
-    L_0xc298270:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+L_0xc298270:
+    saved_ptr = lo;                        // 0xc298270
+    half = len >> 1;                       // 0xc298273 mov r15,rdi; 0xc298276 shr r15,1
+    next_len = len - half - 1;             // 0xc29827c not r12; 0xc29827f add r12,rdi
+    taken = lo[half] >= key;               // 0xc298282 cmp
+    next_ptr = lo + half + 1;              // 0xc298286 lea
+    if (taken) {                           // 0xc29828b cmovae
+        next_ptr = saved_ptr;
+        next_len = half;                   // 0xc29828f cmovae
+    }
+    lo = next_ptr;
+    len = next_len;                        // 0xc298293
+    if (next_len > 0) goto L_0xc298270;    // 0xc298299 jg
 
     // 0xc29829b..0xc2982b3: basic block 10
     // 0xc29829b  shl r11,3
@@ -143,18 +165,18 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc2982aa  sar r11,3
     // 0xc2982ae  test r11,r11
     // 0xc2982b1  jle short 0xC2982EB
-    // -> if ? <=s 0 goto L_0xc2982eb
-    // -> if ? >s 0 goto L_0xc2982b3
-    // [open] translate statements for this block
-    L_0xc29829b:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+L_0xc29829b:
+    span = span << 3;                      // 0xc29829b
+    span -= mid_offset;                    // 0xc29829f
+    probe += 1;                            // 0xc2982a2
+    span -= 8;                             // 0xc2982a6
+    span >>= 3;                            // 0xc2982aa sar
+    if (span <= 0) goto L_0xc2982eb;       // 0xc2982b1 jle
 
     // 0xc2982b3..0xc2982c0: basic block 11
     // 0xc2982b3  nop [rax+rax]
-    // -> if fallthrough goto L_0xc2982c0
-    // [open] translate statements for this block
-    L_0xc2982b3:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+L_0xc2982b3:
+    goto L_0xc2982c0;                      // padding; falls through to 0xc2982c0
 
     // 0xc2982c0..0xc2982eb: basic block 12
     // 0xc2982c0  mov rdi,rsi
@@ -170,20 +192,25 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc2982e3  mov r11,r14
     // 0xc2982e6  test r14,r14
     // 0xc2982e9  jg short 0xC2982C0
-    // -> if ? >s 0 goto L_0xc2982c0
-    // -> if ? <=s 0 goto L_0xc2982eb
-    // [open] translate statements for this block
-    L_0xc2982c0:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+L_0xc2982c0:
+    saved_ptr = probe;                     // 0xc2982c0
+    half = span >> 1;                      // 0xc2982c3 mov rbx,r11; 0xc2982c6 shr rbx,1
+    next_len = span - half - 1;            // 0xc2982cc not r14; 0xc2982cf add r14,r11
+    taken = key < probe[half];             // 0xc2982d2 cmp
+    next_ptr = probe + half + 1;           // 0xc2982d6 lea
+    if (taken) {                           // 0xc2982db cmovb
+        next_ptr = saved_ptr;
+        next_len = half;                   // 0xc2982df cmovb
+    }
+    probe = next_ptr;
+    span = next_len;                       // 0xc2982e3
+    if (next_len > 0) goto L_0xc2982c0;    // 0xc2982e9 jg
 
     // 0xc2982eb..0xc2982f0: basic block 13
     // 0xc2982eb  cmp r10,rsi
     // 0xc2982ee  je short 0xC298308
-    // -> if ? == ? goto L_0xc298308
-    // -> if ? != ? goto L_0xc2982f0
-    // [open] translate statements for this block
-    L_0xc2982eb:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+L_0xc2982eb:
+    if (lo == probe) goto L_0xc298308;     // 0xc2982ee je
 
     // 0xc2982f0..0xc298302: basic block 14
     // 0xc2982f0  mov r8,r10
@@ -192,27 +219,20 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc2982f9  add r8,[rcx+0x48]
     // 0xc2982fd  cmp r10,rdx
     // 0xc298300  jne short 0xC298317
-    // -> if ? != *(a0+0x38) goto L_0xc298317
-    // -> if ? == *(a0+0x38) goto L_0xc298302
-    // [open] translate statements for this block
-    L_0xc2982f0:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    value_offset = (static_cast<std::int64_t>(reinterpret_cast<std::intptr_t>(lo) -
+                                              reinterpret_cast<std::intptr_t>(keys_begin))) >> 1;
+    value_ptr = self->values_begin + value_offset;   // 0xc2982f9
+    if (lo != keys_end) goto L_0xc298317;            // 0xc298300 jne
 
     // 0xc298302..0xc298308: basic block 15
     // 0xc298302  cmp r8,[rcx+0x50]
     // 0xc298306  jne short 0xC298317
-    // -> if ? != *(a0+0x50) goto L_0xc298317
-    // -> if ? == *(a0+0x50) goto L_0xc298308
-    // [open] translate statements for this block
-    L_0xc298302:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    if (value_ptr != self->values_end) goto L_0xc298317;   // 0xc298306 jne
 
     // 0xc298308..0xc29830a: basic block 16
     // 0xc298308  xor ecx,ecx
-    // -> if fallthrough goto L_0xc29830a
-    // [open] translate statements for this block
-    L_0xc298308:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+L_0xc298308:
+    found_byte = 0;                        // 0xc298308
 
     // 0xc29830a..0xc298317: basic block 17
     // 0xc29830a  mov [rax+4],cl
@@ -223,22 +243,19 @@ uintptr_t sub_c2981f0(void* self) {
     // 0xc298312  pop r14
     // 0xc298314  pop r15
     // 0xc298316  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0xc29830a:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+L_0xc29830a:
+    out->found = found_byte;               // 0xc29830a
+    return out;                            // 0xc298316 ret, rax = out
 
     // 0xc298317..0xc298320: basic block 18
     // 0xc298317  mov ecx,[r8]
     // 0xc29831a  mov [rax],ecx
     // 0xc29831c  mov cl,1
     // 0xc29831e  jmp short 0xC29830A
-    // -> if jmp goto L_0xc29830a
-    // [open] translate statements for this block
-    L_0xc298317:;
-    __debugbreak(); // [open] NOT LIFTED block 18
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+L_0xc298317:
+    out->value = reinterpret_cast<const sub_c2981f0_rsi*>(value_ptr)->value;   // 0xc298317/0xc29831a
+    found_byte = 1;                        // 0xc29831c
+    goto L_0xc29830a;                      // 0xc29831e
 }
 
 } // namespace native::helpers

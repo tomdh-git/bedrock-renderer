@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -71,10 +69,9 @@ namespace native {
 namespace boundary {
 
 // sub_eea6040 (0xeea6040, vendor boundary via data slot 0xF99FFA0; native_boundary.tsv row 0xeea6040).
-// The thunk at 0xeea6040 is a one-byte `jmp rax`; g_eea6040_thunk(RCX = object, RDX = target funcptr)
-// moves RDX into RAX and jumps through the data slot, so the net effect is target(object).
+// The thunk at 0xeea6040 is a one-byte `jmp rax`; the slot at 0xF99FFA0 holds a function pointer
+// taking (void* rcx, void* rdx) that moves RDX to RAX and jumps, so the net effect is target(object).
 using eea6040_fn = void(*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install
 
 } // namespace boundary
 

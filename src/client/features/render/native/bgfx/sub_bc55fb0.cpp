@@ -2,9 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc55fb0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Layout assertions for FrameGraphOutput are in sub_bc55fb0.h (static_assert for all offsets and sizeof)
 
@@ -81,7 +78,7 @@ extern "C" void* sub_bc55fb0(
     // 0xbc5601d  movsd xmm1,[0xEFD3400]
     // 0xbc56025  movsd [rcx+0x54],xmm1     // +0x54 = double from [0xEFD3400]
     // 0xbc5602a  movups [rcx+0x5C],xmm0    // +0x5C..0x6B = 0
-    out->f54 = *reinterpret_cast<const double*>(kDataEFD3400);
+    out->f54 = gameData<const double>(kDataEFD3400);
     _mm_storeu_ps(reinterpret_cast<float*>(out) + 0x5C/4, zero);
 
     // 0xbc5602e  mov dword ptr [rcx+0x6C],0x3F800000  // +0x6C = 1.0f
@@ -101,14 +98,14 @@ extern "C" void* sub_bc55fb0(
     out->fa8 = 0;
 
     // 0xbc56065  movsd xmm0,[0xEFD32D0]
-    // 0xbc5606d  movups [rcx+0xAC],xmm0    // +0xAC..0xBB = double from [0xEFD32D0]
+    // 0xbc5606d  movups [rcx+0xAC],xmm0    // +0xAC..0xBB = 16 bytes from [0xEFD32D0]
     // 0xbc56074  movsd xmm0,[0xEFD32F0]
-    // 0xbc5607c  movups [rcx+0xBC],xmm0    // +0xBC..0xCB = double from [0xEFD32F0]
+    // 0xbc5607c  movups [rcx+0xBC],xmm0    // +0xBC..0xCB = 16 bytes from [0xEFD32F0]
     // 0xbc56083  movsd xmm0,[0xF0EC830]
     // 0xbc5608b  movsd [rcx+0xCC],xmm0     // +0xCC = double from [0xF0EC830]
-    out->fac = *reinterpret_cast<const double*>(kDataEFD32D0);
-    out->fbc = *reinterpret_cast<const double*>(kDataEFD32F0);
-    out->fcc = *reinterpret_cast<const double*>(kDataF0EC830);
+    std::memcpy(out->fac, reinterpret_cast<const void*>(imageBase() + kDataEFD32D0), 16);
+    std::memcpy(out->fbc, reinterpret_cast<const void*>(imageBase() + kDataEFD32F0), 16);
+    out->fcc = gameData<const double>(kDataF0EC830);
 
     // 0xbc56093  mov dword ptr [rcx+0xD4],0x3F800000  // +0xD4 = 1.0f
     // 0xbc5609d  mov word ptr [rcx+0xD8],7  // +0xD8 = 7 (word)
@@ -139,11 +136,13 @@ extern "C" void* sub_bc55fb0(
     // lea r9,[rbp-0x18]          // r9 = &local2 (rbp-0x18)
     // mov [rbp-8],rcx            // save out
     // call 0xBC56190             // sub_bc56190(out, qptr1, qptr2, &local2, &local1, 0xF4412A0, arg7, arg9, arg10)
-    Q9 q9{arg9, static_cast<std::uint32_t>(arg10)};
 
     // 0xbc56101  call 0xBC56190
-    sub_bc56190(out, qptr1, qptr2, &local_b, &local_b, &local_a3,
-                reinterpret_cast<const float*>(kDataF4412A0), nullptr, &q9);
+    sub_bc56190(out, qptr1, qptr2,
+                reinterpret_cast<const float*>(&local_a3),
+                &local_b,
+                reinterpret_cast<const float*>(imageBase() + kDataF4412A0),
+                arg7, arg9, arg10);
 
     // 0xbc56106  nop
     // 0xbc56107..0xbc56157: prepare and call sub_ebcd900

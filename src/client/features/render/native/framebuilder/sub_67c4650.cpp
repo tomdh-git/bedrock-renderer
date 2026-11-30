@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_67c4650.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_67c4650.h; repeated here so liftcheck sees them in the source file).

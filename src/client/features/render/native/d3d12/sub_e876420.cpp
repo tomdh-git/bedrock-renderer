@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout constants live in sub_e876420.h; cross-check the target model here [V].
 static_assert(sizeof(void*) == 8, "e876420: x64 target");
@@ -42,15 +40,15 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     //   mov [rsp+0x40],rax
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        gameData<std::uintptr_t>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     // 0xe87643b..0xe876446: first slot call with size=1
     //   lea rdx,[rsp+0x27]
     //   mov r8d,1
     //   call qword ptr [0xF9A7480]                   ; [data_f9a7480]
-    SlotFn slot = *reinterpret_cast<SlotFn*>(kSlotAddr);
-    void* result1 = slot(obj, dst, 1);                              // 0xe876446  call qword ptr [0xF9A7480]
-    std::int64_t status1 = *reinterpret_cast<std::int64_t*>(result1 + 8); // 0xe87644c  mov rax,[rax+8]
+    void* result1 = gameData<SlotFn>(kSlotAddr)(obj, dst, 1);       // 0xe876446  call qword ptr [0xF9A7480]
+    std::int64_t status1 = *reinterpret_cast<std::int64_t*>(
+        reinterpret_cast<char*>(result1) + 8); // 0xe87644c  mov rax,[rax+8]
 
     // 0xe876450..0xe876453: test status, branch on negative
     //   test rax,rax
@@ -65,8 +63,8 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
         //   lea rcx,[rsp+0x28]
         //   call 0xEEC6D80
         E876420ErrorRecord rec{};
-        rec.file = reinterpret_cast<void*>(kErrFilePtr);           // 0xe8764ba  lea rax,[0xF08E738] ; 0xe8764c1  mov [rsp+0x28],rax
-        sub_eec6d80(reinterpret_cast<uintptr_t>(&rec), kErrDataPtr, 0, 0); // 0xe8764c6..0xe8764d2
+        rec.file = reinterpret_cast<void*>(imageBase() + kErrFilePtr);           // 0xe8764ba  lea rax,[0xF08E738] ; 0xe8764c1  mov [rsp+0x28],rax
+        sub_eec6d80(reinterpret_cast<uintptr_t>(&rec), imageBase() + kErrDataPtr, 0, 0); // 0xe8764c6..0xe8764d2
 
         // Fall through to cookie check failure path (0xe8764d7..0xe8764e5)
         // 0xe8764d7..0xe8764e5: cookie mismatch -> call __security_check_cookie + int3
@@ -85,7 +83,7 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
         //   mov rdx,[0x1230A0C0]
         //   cmp rdx,rcx
         //   jne short 0xE8764D7
-        if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+        if (gameData<std::uintptr_t>(kGblCookie) !=
             (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
             // 0xe8764d7..0xe8764e5: cookie mismatch -> call __security_check_cookie + int3
             sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot)); // 0xe8764df  call 0xE951550
@@ -103,7 +101,7 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     if (byteVal >= 2) {                                             // 0xe87645b  movzx ecx,byte ptr [rsp+0x27] ; 0xe876460  cmp cl,2 ; 0xe876463  jae
         // 0xe876495: xor eax,eax  (return false)
         // 0xe876497..0xe8764a9: /GS cookie check
-        if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+        if (gameData<std::uintptr_t>(kGblCookie) !=
             (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
             sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
             __assume(false);
@@ -118,7 +116,7 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     bool ok = true;
     if (byteVal != 1) {                                             // 0xe876467  cmp cl,1  ; 0xe87646a  jne
         // 0xe876497..0xe8764a9: /GS cookie check
-        if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+        if (gameData<std::uintptr_t>(kGblCookie) !=
             (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
             sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
             __assume(false);
@@ -133,8 +131,9 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     //   mov rdx,rsi
     //   call qword ptr [0xF9A7480]                    ; [data_f9a7480]
     *reinterpret_cast<std::uint16_t*>(dst) = 0x100;                 // 0xe87646c  mov word ptr [rsi],0x100
-    void* result2 = slot(obj, dst, 1);                              // 0xe87647d  call qword ptr [0xF9A7480]
-    std::int64_t status2 = *reinterpret_cast<std::int64_t*>(result2 + 8); // 0xe876483  mov rax,[rax+8]
+    void* result2 = gameData<SlotFn>(kSlotAddr)(obj, dst, 1);       // 0xe87647d  call qword ptr [0xF9A7480]
+    std::int64_t status2 = *reinterpret_cast<std::int64_t*>(
+        reinterpret_cast<char*>(result2) + 8); // 0xe876483  mov rax,[rax+8]
 
     // 0xe876487..0xe87648a: test status2, branch on negative
     //   test rax,rax
@@ -142,8 +141,8 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     if (status2 < 0) {                                              // 0xe876487  test rax,rax  ; 0xe87648a  js
         // 0xe8764b2..0xe8764d2: error path (status < 0)
         E876420ErrorRecord rec{};
-        rec.file = reinterpret_cast<void*>(kErrFilePtr);
-        sub_eec6d80(reinterpret_cast<uintptr_t>(&rec), kErrDataPtr, 0, 0);
+        rec.file = reinterpret_cast<void*>(imageBase() + kErrFilePtr);
+        sub_eec6d80(reinterpret_cast<uintptr_t>(&rec), imageBase() + kErrDataPtr, 0, 0);
 
         // Fall through to cookie check failure path
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
@@ -162,7 +161,7 @@ extern "C" bool sub_e876420(void* obj, void* dst) {
     //   mov rdx,[0x1230A0C0]
     //   cmp rdx,rcx
     //   jne short 0xE8764D7
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // 0xe8764d7..0xe8764e5: cookie mismatch -> call __security_check_cookie + int3
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot)); // 0xe8764df  call 0xE951550

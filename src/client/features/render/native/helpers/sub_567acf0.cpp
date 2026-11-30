@@ -3,14 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-
-namespace native {
-    // Forward declaration: sub_e935700 (lift/set), void* sub_e935700(void*), tail jump to sub_392960.
-    void* sub_e935700(void* a0);
-}
 
 namespace native::helpers {
 
@@ -28,8 +20,7 @@ namespace native::helpers {
 //   +0x00  vfptr        void**
 //   +0x08  refcount     int32 (lock dec)
 //   +0x0C  count0xC     int32 (lock dec)
-//   vfptr[0] = destructor, vfptr[1] = operator delete, both invoked through sub_eea6040.
-//
+//   vfptr[0] = destructor, vfptr[1] = operator delete, both invoked directly via vtable entries.
 // Buffer release (after the element loop): rdx = self->buffer_end - self->data_start.
 //   if (rdx < 0x1000) -> sub_e935700(self->data_start)
 //   else:
@@ -37,7 +28,6 @@ namespace native::helpers {
 //     if (rdi >= 0x20) -> noreturn fail path: call [0xF9A8C78](0,0,0,0); int3
 //     rdx += 0x27; rdi = rax; -> sub_e935700(rax)
 // Then: self->data_start = 0; self->data_end = 0; self->buffer_end = 0; return sub_e935700 result.
-//
 // Same reads, same writes, same calls in the same order, same return. Nothing else happens
 // in [0x567acf0, 0x567add9).
 
@@ -104,8 +94,8 @@ uintptr_t sub_567acf0(sub_567acf0_state* self) {
                         //   0x567ad51  mov rcx,rbx              ; RCX = rbx
                         //   0x567ad54  call qword ptr [0xF99FFA0]  ; sub_eea6040(rbx, vfptr[0])
                         void** const vfptr = *reinterpret_cast<void***>(rbx);  // 0x567ad4b  mov rax,[rbx]
-                        (void)*vfptr;                                        // 0x567ad4e  mov rax,[rax]  (target in RAX)
-                        sub_eea6040(rbx, vfptr[0]);                        // 0x567ad51  mov rcx,rbx ; 0x567ad54  call
+                        void* const dtor = vfptr[0];                           // 0x567ad4e  mov rax,[rax]  (target in RAX)
+                        reinterpret_cast<void(*)(void*)>(dtor)(rbx);           // 0x567ad51  mov rcx,rbx ; 0x567ad54  call
                         // 0x567ad5a..0x567ad60:
                         //   0x567ad5a  lock dec dword ptr [rbx+0xC]   ; count0xC -1
                         //   0x567ad5e  jne short 0x567AD20            ; if not zero, skip
@@ -118,8 +108,8 @@ uintptr_t sub_567acf0(sub_567acf0_state* self) {
                             //   0x567ad67  mov rcx,rbx              ; RCX = rbx
                             //   0x567ad6a  call qword ptr [0xF99FFA0]  ; sub_eea6040(rbx, vfptr[1])
                             //   0x567ad70  jmp short 0x567AD20        ; advance
-                            sub_eea6040(rbx, vfptr[1]);  // 0x567ad60  mov rax,[rbx] ; 0x567ad63  mov rax,[rax+8]
-                                                         // 0x567ad67  mov rcx,rbx ; 0x567ad6a  call ; 0x567ad70  jmp
+                            void* const op_delete = vfptr[1];                  // 0x567ad60  mov rax,[rbx] ; 0x567ad63  mov rax,[rax+8]
+                            reinterpret_cast<void(*)(void*)>(op_delete)(rbx);  // 0x567ad67  mov rcx,rbx ; 0x567ad6a  call ; 0x567ad70  jmp
                         }
                     }
                 }
@@ -157,8 +147,7 @@ uintptr_t sub_567acf0(sub_567acf0_state* self) {
             //   0x567adc8..0x567adcf  xor ecx,edx,r8d,r9d   ; zero args
             //   0x567add2  call qword ptr [0xF9A8C78]     ; fail handler (noreturn)
             //   0x567add8  int3
-            auto failFn = reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-                *reinterpret_cast<void** volatile*>(0xF9A8C78ULL));
+            auto& failFn = native::gameData<void (*)(void*, void*, void*, void*)>(0xF9A8C78);
             failFn(nullptr, nullptr, nullptr, nullptr);  // 0x567add2  call qword ptr [0xF9A8C78]
             __assume(false);                            // 0x567add8  int3  (noreturn)
         }

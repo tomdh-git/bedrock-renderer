@@ -1,7 +1,6 @@
 // LIFT 0xbc3c6b0 size 0xcb 1.26.62.01 BgfxFrameBuilder slot 0
 #include "client/features/render/native/bgfx/sub_bc3c6b0.h"
 
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -123,7 +122,7 @@ bc3c6b0_error:
     // 0xbc3c774  call qword ptr [0xF9A8C78]
     // 0xbc3c77a  int3
     uintptr_t* fn_ptr = reinterpret_cast<uintptr_t*>(
-        RewriteRegistry::imageBase() + 0xF9A8C78);
+        native::imageBase() + 0xF9A8C78);
     using IndirectFn = void (*)(uint64_t, uint64_t, uint64_t, uint64_t);
     IndirectFn indirect = reinterpret_cast<IndirectFn>(*fn_ptr);
     indirect(0, 0, 0, 0);
@@ -132,4 +131,4 @@ bc3c6b0_error:
 
 } // namespace native::bgfx
 
-LIFT_FN(sub_bc3c6b0, "native::sub_bc3c6b0", 0xbc3c6b0, sub_bc3c6b0, nullptr);
+LIFT_FN(sub_bc3c6b0, "native::sub_bc3c6b0", 0xbc3c6b0, native::bgfx::sub_bc3c6b0, nullptr);

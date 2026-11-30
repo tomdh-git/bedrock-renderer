@@ -1,7 +1,6 @@
 // LIFT 0xeec6eb0 size 0x6 1.26.62.01 sub_eec6eb0
 #include "sub_eec6eb0.h"
 
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "sub_eec6eb0: x64 ABI, pointer-sized address space");
 

@@ -2,7 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_66a1820.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 

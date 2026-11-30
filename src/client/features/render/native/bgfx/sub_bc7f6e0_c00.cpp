@@ -1,6 +1,8 @@
 // LIFT 0xbc7f6e0 size 0x1a82 1.26.62.01 sub_bc7f6e0
 // CHUNK 0xbc7f6e0..0xbc80ed3
 
+#include "client/features/render/native/Lift.h"
+
 // Chunk state documented in docs/functions/bc7f6e0.md section 'Chunk state'.
 struct ChunkState_bc7f6e0_c00 {
     std::uint64_t rax;
@@ -25,6 +27,14 @@ static inline void sub_bc7f6e0_chunk00(ChunkState_bc7f6e0_c00& s) {
     (void)s;
     // 0xbc7f6e0..0xbc80ed3
 }
+
+namespace native {
+
+// Registry entry for the whole function (0xbc7f6e0..0xbc81162, chunked at 0xbc80ed3).
+// Chunk 1/2's step function is the registered lift entry; chunk 2/2 is sub_bc7f6e0_chunk_c01.
+LIFT_FN(sub_bc7f6e0, "VV frame-graph builder", 0xBC7F6E0, sub_bc7f6e0_chunk00, nullptr);
+
+} // namespace
 
 #if 0
 0xbc7f802  call 0x567C8B0

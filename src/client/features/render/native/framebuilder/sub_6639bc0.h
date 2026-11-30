@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -34,11 +32,10 @@
 // data_12ae0e90 (RVA 0x12AE0E90): global char buffer referenced by
 //   0x6639bc8  lea rcx,[0x12AE0E90]          ; [data_12ae0e90]
 // and by 0xE83EF68 in another function, annotated "log buffer"
-// [V] docs/progress/oc_U-A12d.md:402. Runtime address = imageBase + 0x12AE0E90; declared
-// here as extern so the lifted code takes its address exactly as the lea does. The buffer
+// [V] docs/progress/oc_U-A12d.md:402. The lifted code forms its address as
+// native::imageBase() + 0x12AE0E90 (no extern: nothing defines game data). The buffer
 // contents are only ever passed to strlen, whose result is stored; the buffer itself is
 // not read by this function.
-extern const char data_12ae0e90[];
 
 static constexpr std::size_t kSlot87OffsetPtr = 0x0;
 static constexpr std::size_t kSlot87OffsetLength = 0x8;

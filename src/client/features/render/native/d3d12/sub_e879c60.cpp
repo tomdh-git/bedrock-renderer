@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e879c60.h"
 
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
@@ -19,7 +18,8 @@ namespace d3d12 {
 
 extern "C" bool sub_e879c60(void* a0_container, void* a1_keyPtr) {
     // Registers (x64 Microsoft ABI): rcx=a0, rdx=a1, r8..r15 scratch.
-    uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rdi = 0, r8 = 0, r9 = 0;
+    uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rdi = 0, rsi = 0, rbp = 0;
+    uintptr_t r8 = 0, r9 = 0;
     uintptr_t r12 = 0, r13 = 0, r14 = 0, r15 = 0;
     uintptr_t rsp30 = 0, rsp28 = 0, rsp20 = 0;   // stack slots [rsp+0x30],[rsp+0x28],[rsp+0x20]
     bool al = false;
@@ -57,8 +57,8 @@ extern "C" bool sub_e879c60(void* a0_container, void* a1_keyPtr) {
     r13 = 0x100000001B3ULL;                             // 0xe879c87  FNV prime
     rax = a0->count;                                    // 0xe879c91
     rsp28 = rax;
-    rsi = a0->sentinel;                                 // 0xe879c95
-    r12 = a0->bucketBase;                               // 0xe879c99
+    rsi = reinterpret_cast<uintptr_t>(a0->sentinel);    // 0xe879c95
+    r12 = reinterpret_cast<uintptr_t>(a0->bucketBase);  // 0xe879c99
     rax = rax << 4;                                     // 0xe879ca2
     rcx = kBucketMask;                                  // 0xe879ca6
     rcx = rcx & rax;                                    // 0xe879cb0
@@ -83,7 +83,7 @@ L_e879cce:
     {
         KeyObj* kobj = reinterpret_cast<KeyObj*>(r15);
         if (kobj->cap >= 0x10) {                          // 0xe879cce-0xe879cd3
-            rdi = kobj->data;                             // 0xe879cd5
+            rdi = reinterpret_cast<uintptr_t>(kobj->data);// 0xe879cd5
         } else {
             rdi = r15 + 0x10;                             // 0xe879ce0 L_e879ce0
         }
@@ -145,7 +145,7 @@ L_e879d30:
     if (rbp == rax) goto L_e879cc0;                       // 0xe879d30-0xe879d33
     {
         HashNode* node = reinterpret_cast<HashNode*>(rbp);
-        rbp = node->next;                                 // 0xe879d35
+        rbp = reinterpret_cast<uintptr_t>(node->next);    // 0xe879d35
         if (node->size != 0) goto L_e879d30;              // 0xe879d39-0xe879d3e
     }
     goto L_e879d40;
@@ -275,7 +275,7 @@ L_e879e2a:
     {
         HashNode* node = reinterpret_cast<HashNode*>(rbp);
         if (node->cap >= 0x10) {                          // 0xe879e2a-0xe879e2f
-            rdx = node->data;                             // 0xe879e31
+            rdx = reinterpret_cast<uintptr_t>(node->data);// 0xe879e31
         } else {
             rdx = rbp + 0x10;                             // 0xe879e40 L_e879e40
         }
@@ -332,13 +332,13 @@ L_e879d40:
                 rcx = rbp + 0x30;                         // 0xe879d63 (inline node data2)
                 goto L_e879e74;
             } else {
-                rcx = node->data2;                        // 0xe879e70 (heap node data2)
+                rcx = reinterpret_cast<uintptr_t>(node->data2); // 0xe879e70 (heap node data2)
                 goto L_e879e74;
             }
         } else {
-            rdx = kobj->data2;                            // 0xe879d54 (heap obj data2)
+            rdx = reinterpret_cast<uintptr_t>(kobj->data2);// 0xe879d54 (heap obj data2)
             if (node->cap2 >= 0x10) {                     // 0xe879d58-0xe879d5d
-                rcx = node->data2;                        // 0xe879e70 (heap node data2)
+                rcx = reinterpret_cast<uintptr_t>(node->data2); // 0xe879e70 (heap node data2)
                 goto L_e879e74;
             } else {
                 rcx = rbp + 0x30;                         // 0xe879d63 (inline node data2)

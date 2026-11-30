@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -67,7 +65,10 @@ namespace native {
 // The thunk at 0xeea6040 is a single `jmp rax`: the caller must have loaded RAX with the
 // target function pointer (vfptr[0] or vfptr[1]) just before the call; RCX = object and
 // RDX = item object are forwarded by the `jmp rax` tail jump. Return value ignored.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
+// The thunk at sub_eea6040 (data slot 0xF99FFA0) is a single `jmp rax`.
+// The caller loads RAX with the vtable function pointer (vfptr[0] or vfptr[1]),
+// RCX = oldObj, RDX = item (preserved from function entry), then calls the thunk.
+// In lifted code we call the vtable function pointers directly with those arguments.
 
 // 0x5699be0..0x5699c75
 void sub_5699be0(void* passObj, void* item)
@@ -139,10 +140,9 @@ void sub_5699be0(void* passObj, void* item)
             //   0x5699c35  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk: jmp rax) -> vfptr[0](oldObj)
             void** const vfptr = *reinterpret_cast<void***>(oldObj);  // 0x5699c2c  mov rax,[rdi]
                                                                         // 0x5699c2f  mov rax,[rax]
-            void* const dtorEntry = vfptr[0];                         // 0x5699c2f  mov rax,[rax]  (RAX = gate target)
-            sub_eea6040(oldObj, item);   // 0x5699c32  mov rcx,rdi
-                                         // 0x5699c35  call qword ptr [0xF99FFA0]   ; gate: jmp rax -> vfptr[0](oldObj)
-            (void)dtorEntry;
+            using DtorFn = void(*)(void*, void*);
+            reinterpret_cast<DtorFn>(vfptr[0])(oldObj, item);         // 0x5699c32  mov rcx,rdi
+                                                                        // 0x5699c35  call qword ptr [0xF99FFA0] (jmp rax)
 
             // 0x5699c3b  lock dec dword ptr [rdi+0xC]   ; *(oldObj+0xC) count0xC -1
             // 0x5699c3f  jne short 0x5699C51           ; if not zero, skip delete
@@ -152,14 +152,15 @@ void sub_5699be0(void* passObj, void* item)
                         kRefcountedOffsetCount0xC)) == 0) {  // 0x5699c3b  lock dec dword ptr [rdi+0xC]
                                                               // 0x5699c3f  jne short 0x5699C51
 
-                // count0xC reached 0: virtual delete vfptr[1](oldObj)
-                // via sub_eea6040 thunk:
+                // count0xC reached 0: virtual delete vfptr[1](oldObj, item)
+                // via thunk at data slot 0xF99FFA0 (jmp rax):
                 //   0x5699c41  mov rax,[rdi]            ; rax = *oldObj (vfptr)
                 //   0x5699c44  mov rax,[rax+8]          ; rax = vfptr[1] (operator delete) -> RAX
                 //   0x5699c48  mov rcx,rdi              ; RCX = oldObj
-                //   0x5699c4b  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk: jmp rax) -> vfptr[1](oldObj)
-                sub_eea6040(oldObj, item);   // 0x5699c48  mov rcx,rdi
-                                             // 0x5699c4b  call qword ptr [0xF99FFA0]
+                //   0x5699c4b  call qword ptr [0xF99FFA0]   ; thunk jmp rax -> vfptr[1](oldObj, item)
+                using DeleteFn = void(*)(void*, void*);
+                reinterpret_cast<DeleteFn>(vfptr[1])(oldObj, item);   // 0x5699c48  mov rcx,rdi
+                                                                        // 0x5699c4b  call qword ptr [0xF99FFA0] (jmp rax)
             }
         }
     }

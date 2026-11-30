@@ -123,7 +123,7 @@ void sub_19bbc0(void* a0)
                 // 0x19bc84  xor r9d,r9d
                 // 0x19bc87  call qword ptr [0xF9A8C78]   (indirect call through data slot 0xF9A8C78; all args zeroed)
                 // 0x19bc8d  int3                         (noreturn)
-                auto fn = reinterpret_cast<void(*)()>(*reinterpret_cast<void**>(0xF9A8C78ULL));
+                auto fn = native::gameData<void(*)()>(0xF9A8C78);
                 fn();   // 0x19bc87  call qword ptr [0xF9A8C78]
                 __assume(false);   // 0x19bc8d  int3  (noreturn)
             } else {
@@ -181,7 +181,7 @@ void sub_19bbc0(void* a0)
             // 0x19bc4a  jae short 0x19BC74         (rcx >= 0x20 -> slow path via data slot)
             if (rcx >= 0x20) {
                 // loc_19bc74: (shared slow path)
-                auto fn = reinterpret_cast<void(*)()>(*reinterpret_cast<void**>(0xF9A8C78ULL));
+                auto fn = native::gameData<void(*)()>(0xF9A8C78);
                 fn();   // 0x19bc87  call qword ptr [0xF9A8C78]
                 __assume(false);   // 0x19bc8d  int3  (noreturn)
             } else {

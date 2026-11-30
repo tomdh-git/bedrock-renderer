@@ -3,11 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e8189c0.h"
 #include "client/features/render/native/helpers/sub_ebce650.h"
 
-#include <cstdint>
-#include <intrin.h>
-
-extern std::uintptr_t data_1230a0c0;   // [0x1230A0C0] stack security cookie (mov rax,[0x1230A0C0] at 0xe8189cc and 0xe818a3f)
-
 // Boundary callees (class `crt` per docs/data/native_boundary.tsv row 467: 0xe951550 crt).
 namespace native::boundary {
     // Stack-cookie failure route: argument = the current cookie value. Re-validates the cookie
@@ -43,11 +38,11 @@ void sub_e8189c0(RendererContextD3D12* ctx, std::uint16_t index, const char* nam
     // nothing to emit in C++.
 
     // 0xe8189cc..0xe8189d6: stack cookie = data_1230a0c0 ^ rsp, stored at [rsp+0x38].
-    std::uintptr_t cookie = data_1230a0c0 ^ reinterpret_cast<std::uintptr_t>(&cookie);
+    std::uintptr_t cookie = native::gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookie);
 
     // 0xe8189db..0xe8189e7: default descriptor { ptr = &data_f847a07, maxlen = 0 }.
     native::SrcDesc desc{};
-    desc.ptr = data_f847a07;
+    desc.ptr = &native::gameData<char>(0xF847A07);
     desc.maxlen = 0;
 
     // 0xe8189ef..0xe8189f2: if name == null, skip the length measurement.
@@ -71,7 +66,7 @@ void sub_e8189c0(RendererContextD3D12* ctx, std::uint16_t index, const char* nam
     (void)sub_ebce650(dst, kNameCopyBound, &desc, kNameLengthCap);
 
     // 0xe818a37..0xe818a49: verify the stored cookie; mismatch goes to the fail path.
-    if (data_1230a0c0 != (cookie ^ reinterpret_cast<std::uintptr_t>(&cookie))) {
+    if (native::gameData<std::uintptr_t>(0x1230A0C0) != (cookie ^ reinterpret_cast<std::uintptr_t>(&cookie))) {
         // loc_e818a53:
         // 0xe818a53..0xe818a5b: rcx = cookie; call sub_e951550(cookie).
         // 0xe818a5b  call 0xE951550

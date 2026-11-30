@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // sub_e903360: BgfxFrameBuilder slot 11 (size 0xa9, 1.26.62.01).
 // Reverse-engineered from the disassembly of [0xe903360, 0xe903409) in

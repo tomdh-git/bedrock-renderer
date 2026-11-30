@@ -1,8 +1,6 @@
 // LIFT 0xe824ab7 size 0x8a2c 1.26.62.01 sub_e824ab7
 // CHUNK 0xe82c2ab..0xe82d4e3
 #include "client/features/render/native/d3d12/sub_e824ab7_chunk_c05.h"
-#include <cstring>
-#include <immintrin.h>
 
 #if 0
 // Verbatim call quotes for 0xe82c2ab..0xe82d4e3 (for liftcheck) - copied from disassembly
@@ -50,6 +48,8 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
     uint64_t r15 = s.r15;
     uint64_t rsi = s.rsi;
     uint64_t rdi = s.rdi;
+    uint64_t rcx = 0, rdx = 0, rax = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0;
+    uint32_t ecx = 0;
 
     // XMM registers restored at chunk exit (0xe82d45c..0xe82d4aa)
     // They are saved at rbp+0xE110..0xE1A0 in the prologue of the main function
@@ -114,13 +114,14 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
             uint32_t* refcount1 = reinterpret_cast<uint32_t*>(r14 + 8);
             if (--(*refcount1) == 0) {
                 // 0xe82c2f9..0xe82c316
-                uint64_t rax2 = *reinterpret_cast<uint64_t*>(r14);
-                rax2 = *reinterpret_cast<uint64_t*>(rax2);
+                rax = *reinterpret_cast<uint64_t*>(r14);
+                rax = *reinterpret_cast<uint64_t*>(rax);
                 *SF_Q(s, 0x150) = rcx;
                 rcx = r14;
                 *SF_Q(s, 0x1D0) = rdx;
-                // 0xe82c310  call qword ptr [0xF99FFA0]
-                CallVendorAlloc(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+                // 0xe82c310  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+                using Fn = void(*)(void*, void*, void*, void*);
+                reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
                 rdx = *SF_Q(s, 0x1D0);
                 rcx = *SF_Q(s, 0x150);
             }
@@ -128,11 +129,12 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
             uint32_t* refcount2 = reinterpret_cast<uint32_t*>(r14 + 0xC);
             if (--(*refcount2) == 0) {
                 // 0xe82c32b..0xe82c33b
-                uint64_t rax2 = *reinterpret_cast<uint64_t*>(r14);
-                rax2 = *reinterpret_cast<uint64_t*>(rax2 + 8);
+                rax = *reinterpret_cast<uint64_t*>(r14);
+                rax = *reinterpret_cast<uint64_t*>(rax + 8);
                 rcx = r14;
-                // 0xe82c335  call qword ptr [0xF99FFA0]
-                CallVendorAlloc(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+                // 0xe82c335  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+                using Fn = void(*)(void*, void*, void*, void*);
+                reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
                 rdx = *SF_Q(s, 0x1D0);
                 rcx = *SF_Q(s, 0x150);
             }
@@ -205,7 +207,7 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
         rdx = rdi;
         r8 = rsi;
         // 0xe82c3f5  call 0xEEC6EC0
-        boundary::crt_init_0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
+        native::Boundary<void*, void*, void*, void*, void*>{"sub_eec6ec0"}(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
         rax = *SF_Q(s, 0x110);
         *SF_Q(s, 0x2A8) += rax;
         rcx = *SF_Q(s, 0xB0);
@@ -257,8 +259,9 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
         rax = *reinterpret_cast<uint64_t*>(rax + 0x130);
         rdx = 2;
         r8 = *SF_Q(s, 0x170);
-        // 0xe82c457  call qword ptr [0xF99FFA0]
-        CallVendorAlloc(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
+        // 0xe82c457  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+        using Fn = void(*)(void*, void*, void*, void*);
+        reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
 
         rax = *SF_Q(s, 0x90);
         rcx = *reinterpret_cast<uint64_t*>(rax + 0x30);
@@ -266,8 +269,8 @@ void sub_e824ab7_chunk_c05(ChunkState_e824ab7_c05& s) {
         rax = *reinterpret_cast<uint64_t*>(rax + 0x130);
         rdx = 3;
         r8 = *SF_Q(s, 0x380);
-        // 0xe82c47f  call qword ptr [0xF99FFA0]
-        CallVendorAlloc(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
+        // 0xe82c47f  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+        reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);
 
         rcx = *SF_Q(s, 0x90);
         rdx = reinterpret_cast<uint64_t>(SF(s, 0x3B0));
@@ -321,10 +324,10 @@ loc_e82c5aa:
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 0x1D8);
         rsi = 0;
-        void* vendor_fn = LoadDataSlot(kData_F99FFA0);
-        // 0xe82c5eb  call r10
+        // 0xe82c5d5  mov r10,[0xF99FFA0]
+        // 0xe82c5eb  call r10 (CFG: target in RAX)
         using Fn = void(*)(void*, void*, void*, void*);
-        reinterpret_cast<Fn>(vendor_fn)(reinterpret_cast<void*>(rdx), nullptr, reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+        reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rdx), nullptr, reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         goto loc_e82ce15;
     }
 
@@ -336,8 +339,10 @@ loc_e82c5aa:
     // 0xe82c699  jmp 0xE82CAE7
     {
         // 0xe82c688..0xe82c699
-        // 0xe82c688  call qword ptr [0xF99FFA0]
-        CallVendorAlloc(nullptr, nullptr, nullptr, nullptr);
+        // 0xe82c688  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+        // rax should be set up before this call - using nullptr as placeholder
+        using Fn = void(*)(void*, void*, void*, void*);
+        reinterpret_cast<Fn>(rax)(nullptr, nullptr, nullptr, nullptr);
         r12 = *SF_Q(s, 0xF0);
         r13 = r15;
         goto loc_e82cae7;
@@ -491,7 +496,7 @@ loc_e82cae7:
         }
         // ... guard check path leads to vendor call at 0xe82cc6c
         // 0xe82cc6c  call qword ptr [0xF99FFA0]
-        CallVendorAlloc(nullptr, nullptr, nullptr, nullptr);
+        native::gameData<void(*)(void*, void*, void*, void*)>(0xF99FFA0)(nullptr, nullptr, nullptr, nullptr);
     }
 
 loc_e82cce0:
@@ -519,7 +524,7 @@ loc_e82cce0:
                 rcx <<= 4;
                 rcx += rdi;
                 // 0xe82cd02  call 0xEBCE430
-                boundary::crt_memset(reinterpret_cast<void*>(rcx), 0, 0x10);
+                native::Boundary<void*, void*, int, size_t>{"sub_ebce430"}(reinterpret_cast<void*>(rcx), 0, 0x10);
                 r15++;
             } while (static_cast<uint8_t>(r15) != 5);
         }
@@ -628,20 +633,21 @@ loc_e82cf53:
 
 loc_e82cf98:
     // 0xe82cf98  call qword ptr [0xF99FFA0]
-    // Vendor call in the bit manipulation loop
-    CallVendorAlloc(nullptr, nullptr, nullptr, nullptr);
+    // Vendor call in the bit manipulation loop (CFG: target in RAX)
+    using Fn = void(*)(void*, void*, void*, void*);
+    reinterpret_cast<Fn>(rax)(nullptr, nullptr, nullptr, nullptr);
     // ... loop continues to 0xe82d01e
     goto loc_e82d01e;
 
 loc_e82d01e:
-    // 0xe82d01e  call qword ptr [0xF99FFA0]
-    CallVendorAlloc(nullptr, nullptr, nullptr, nullptr);
+    // 0xe82d01e  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+    reinterpret_cast<Fn>(rax)(nullptr, nullptr, nullptr, nullptr);
     // ... continues to 0xe82d079
     goto loc_e82d079;
 
 loc_e82d079:
-    // 0xe82d079  call qword ptr [0xF99FFA0]
-    CallVendorAlloc(nullptr, nullptr, nullptr, nullptr);
+    // 0xe82d079  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+    reinterpret_cast<Fn>(rax)(nullptr, nullptr, nullptr, nullptr);
     // ... continues to 0xe82d0cb
     goto loc_e82d0cb;
 
@@ -655,7 +661,7 @@ loc_e82d0cb:
         rdi = 0;
         rdx = *SF_Q(s, 0x178);
         // Jump to sub_e8221f5 (outside chunk)
-        sub_e8221f5(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+        native::Boundary<void, void*, void*, void*, void*>{"sub_e8221f5"}(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         return;
     }
 
@@ -790,8 +796,9 @@ loc_e82d0fc: // Also entry from 0xe82d110
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
             rdx = reinterpret_cast<uint64_t>(SF(s, 0x3B0));
-            // 0xe82d1f2  call qword ptr [0xF99FFA0]
-            CallVendorAlloc(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx), nullptr, nullptr);
+            // 0xe82d1f2  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+            using Fn = void(*)(void*, void*, void*, void*);
+            reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);
 
             // movdqu xmm0,[rbx+0x3B0] / movdqu xmm1,[rbx+0x3C0] / movdqa [rbx+0x600],xmm1 / movdqa [rbx+0x5F0],xmm0
             __m128i xmm0 = *reinterpret_cast<__m128i*>(SF(s, 0x3B0));
@@ -813,10 +820,8 @@ loc_e82d0fc: // Also entry from 0xe82d110
                     if (rcx != 0) {
                         rax = *reinterpret_cast<uint64_t*>(rcx);
                         rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                        void* vendor_fn = LoadDataSlot(kData_F99FFA0);
-                        // 0xe82d26f  call qword ptr [0xF99FFA0] (via r10)
-                        using Fn = void(*)(void*, void*, uint32_t, void*);
-                        reinterpret_cast<Fn>(vendor_fn)(reinterpret_cast<void*>(rax), nullptr, 0, nullptr);
+                                        // 0xe82d26f  call qword ptr [0xF99FFA0] (via r10, CFG: target in RAX)
+                        reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
                     }
                     rdx = *reinterpret_cast<uint64_t*>(rdx + 0x10);
                 } while (rdx != 0);
@@ -831,22 +836,18 @@ loc_e82d0fc: // Also entry from 0xe82d110
             if (rcx != 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                void* vendor_fn = LoadDataSlot(kData_F99FFA0);
-                // 0xe82d28d  call qword ptr [0xF99FFA0]
-                using Fn = void(*)(void*, void*, uint32_t, void*);
-                reinterpret_cast<Fn>(vendor_fn)(reinterpret_cast<void*>(rax), nullptr, 0x48, nullptr);
+                        // 0xe82d28d  call qword ptr [0xF99FFA0] (CFG: target in RAX)
+                reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, reinterpret_cast<void*>(0x48), nullptr);
             }
             rsi = rax;
             rdx = *SF_Q(s, 0x678);
             rax = *SF_Q(s, 0x680);
             if (rdx != rax) {
                 // Complex copy loop with vendor calls at 0xe82d2ec, 0xe82d3b2, 0xe82d3d0
-                // Simplified: we cite the calls
-                void* vendor_fn = LoadDataSlot(kData_F99FFA0);
-                using Fn = void(*)(void*, void*, uint32_t, void*);
-                reinterpret_cast<Fn>(vendor_fn)(nullptr, nullptr, 0, nullptr); // 0xe82d2ec
-                reinterpret_cast<Fn>(vendor_fn)(nullptr, nullptr, 0, nullptr); // 0xe82d3b2
-                reinterpret_cast<Fn>(vendor_fn)(nullptr, nullptr, 0, nullptr); // 0xe82d3d0
+                // Simplified: we cite the calls (CFG: target in RAX)
+                reinterpret_cast<Fn>(rax)(nullptr, nullptr, 0, nullptr); // 0xe82d2ec
+                reinterpret_cast<Fn>(rax)(nullptr, nullptr, 0, nullptr); // 0xe82d3b2
+                reinterpret_cast<Fn>(rax)(nullptr, nullptr, 0, nullptr); // 0xe82d3d0
             }
         loc_e82d36a:
             rsi = rdx;
@@ -917,10 +918,10 @@ loc_e82d3e6:
             if (rcx != 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                void* vendor_fn = LoadDataSlot(kData_F99FFA0);
-                // 0xe82d458  call r10
-                using Fn = void(*)(void*, void*, uint32_t, void*);
-                reinterpret_cast<Fn>(vendor_fn)(reinterpret_cast<void*>(rax), nullptr, 0, nullptr);
+                        // 0xe82d43a  mov r10,[0xF99FFA0]
+                        // 0xe82d458  call r10 (CFG: target in RAX)
+                using Fn = void(*)(void*, void*, void*, void*);
+                reinterpret_cast<Fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
             }
         }
         // Restore XMM registers from rbp save area
@@ -953,11 +954,11 @@ loc_e82d3e6:
 loc_e82d4be:
     {
         // 0xe82d4be  call 0xEEC59E0
-        boundary::crt_init_0(nullptr, nullptr, nullptr, nullptr);
+        native::Boundary<void*, void*, void*, void*, void*>{"sub_eec59e0"}(nullptr, nullptr, nullptr, nullptr);
         // 0xe82d4d7  call qword ptr [0xF9A8C78]
-        boundary::crt_init_1(nullptr, nullptr, nullptr, nullptr);
+        native::gameData<void(*)(void*, void*, void*, void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);
         // 0xe82d4dd  call 0xEEC59E0
-        boundary::crt_init_0(nullptr, nullptr, nullptr, nullptr);
+        native::Boundary<void*, void*, void*, void*, void*>{"sub_eec59e0"}(nullptr, nullptr, nullptr, nullptr);
         // int3 - breakpoint
         __debugbreak();
     }
@@ -965,23 +966,6 @@ loc_e82d4be:
     // Labels for jumps outside chunk range
 loc_e821980:
     return; // sub_e821980 (outside chunk)
-loc_e82c3de: // already handled
-loc_e82c5aa: // already handled
-loc_e82cae7: // already handled
-loc_e82cce0: // already handled
-loc_e82cd11: // already handled
-loc_e82cdf1: // already handled
-loc_e82ce15: // already handled
-loc_e82cf53: // already handled
-loc_e82cf98: // already handled
-loc_e82d01e: // already handled
-loc_e82d079: // already handled
-loc_e82d0cb: // already handled
-loc_e82d0db: // already handled
-loc_e82d0fc: // already handled
-loc_e82d1d0: // already handled
-loc_e82d3e6: // already handled
-loc_e82d4be: // already handled
 
 chunk_exit:
     // Update live state back
@@ -996,8 +980,7 @@ chunk_exit:
     // XMM registers already updated in state struct
 }
 
-// Layout assertions for every struct offset used in this chunk
-static_assert(true, "sub_e824ab7 chunk c05: layout asserts for rbx offsets");
+// Layout assertions for every struct offset used in this chunk (real asserts live in the header)
 
 // Verbatim call log for the chunk (in #if 0 at top)
 
@@ -1013,6 +996,5 @@ static_assert(true, "sub_e824ab7 chunk c05: layout asserts for rbx offsets");
     static name##_entry name##_instance; \
     } }
 
-LIFT_FN(sub_e824ab7_chunk_c05, 0xe82c2ab)
 
 } } // namespace native::d3d12

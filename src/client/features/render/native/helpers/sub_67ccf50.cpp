@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67ccf50.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -26,15 +23,12 @@ LIFT_FN(sub_67ccf50, "sub_67ccf50", 0x67ccf50, sub_67ccf50, nullptr);
 // Lifted logic (proven from the listing):
 //   The function walks the half-open range [*(a1+0), *(a1+0x8)) as a float array (stride 4).
 //   If a1+0x50 is non-null it is used as a context object; vtable slot 0 fills a local,
-//   then each loop iteration calls vtable slot 4 of *(context->vtable) with (context,
+//   then each loop iteration calls vtable slot 2 of *(context->vtable) with (context,
 //   &localA, &localB), and updates two cursors based on the low bit of the result.
 //   The chosen element pointer is stored at *a0, and a0 is returned.
 //   When context is null, the first element pointer is stored and a0 returned.
-//   If context+0x20 vtable slot exists (context != &localA), a release slot-5 call is made
+//   If context+0x20 vtable slot exists (context != &localA), a release slot-4 call is made
 //   before storing. Block 9 (call 0xeec59e0 then int3) is a trap tail that never returns.
-static void* import_eea6040(void* a, void** b) {
-    return ((void* (__fastcall*)(void*, void**))(void*)0xF99FFA0)(a, b);
-}
 
 // Layout assertion for the lifted state (offsets proven from the listing).
 static_assert(offsetof(sub_67ccf50_rdx, f50) == 0x50, "sub_0x67ccf50 rdx+0x50 field");
@@ -111,9 +105,10 @@ uintptr_t sub_67ccf50(void* self) {
     {
         sub_67ccf50_rcx* v0 = (sub_67ccf50_rcx*)rcx;
         vtable = v0->f0;
-        vtable0 = (sub_67ccf50_rcx*)vtable;
-        // call [0xF99FFA0](rcx, &local_48); result -> [rbp-0x10]
-        local_10 = (std::uint64_t)import_eea6040(rcx, &local_48);
+        // call vtable[0](rcx, &local_48); result -> [rbp-0x10]
+        using Fn0 = void* (__fastcall*)(void*, void**);
+        Fn0 slot0 = (Fn0)((void**)vtable)[0];
+        local_10 = (std::uint64_t)slot0(rcx, &local_48);
     }
     goto L_0x67ccf9c;
 
@@ -189,7 +184,7 @@ uintptr_t sub_67ccf50(void* self) {
         vtable = v0->f0;
         vtable0 = (sub_67ccf50_rax*)vtable;
         slot10 = (void* (*)(void*, void**, float*))((sub_67ccf50_rax*)vtable0)->f10;
-        // call [0xF99FFA0] with rcx=rcx2, rdx=&local_4, r8=&local_8 ; rax = slot10(rcx2,&local_4,&local_8)
+        // call vtable[2](rcx2, &local_4, &local_8)
         rax = slot10(rcx2, local_4, &local_8);
         // lea rcx,[r15+r13*4]; add rcx,4
         next = (void*)((char*)rbx + (size_t)r13 * 4 + 4);
@@ -232,8 +227,9 @@ uintptr_t sub_67ccf50(void* self) {
         sub_67ccf50_rax* v3 = (sub_67ccf50_rax*)rcx3;
         vtable = v3->f0;
         vtable0 = (sub_67ccf50_rax*)vtable;
-        // call [0xF99FFA0](rcx3) -> rax = vtable2->f20(rcx3)
-        void* (*slot20)(void*) = (void* (*)(void*))((sub_67ccf50_rax*)vtable0)->f20;
+        // call vtable[4](rcx3)
+        using Fn4 = void (__fastcall*)(void*);
+        Fn4 slot20 = (Fn4)((void**)vtable0)[4];
         slot20(rcx3);
     }
     goto L_0x67cd037;

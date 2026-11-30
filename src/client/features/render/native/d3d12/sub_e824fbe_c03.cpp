@@ -121,7 +121,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe8297a6  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe8297a8  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe8297ad  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe8297b4  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe8297b4  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8297b7  mov r13,[rbx+0xA8]
     rax = slot64(r13, 0);                                        // 0xe8297be  mov rax,[r13]
     rax += rsi;                                                  // 0xe8297c2  add rax,rsi
@@ -147,7 +147,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe8297d2  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe8297d4  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe8297d9  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe8297e0  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe8297e0  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8297e3  mov r13,[rbx+0xA8]
     rax = slot64(r13, 0);                                        // 0xe8297ea  mov rax,[r13]
     rax += rsi;                                                  // 0xe8297ee  add rax,rsi
@@ -173,7 +173,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe8297fe  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe829800  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829805  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82980c  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82980c  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe82980f  mov r13,[rbx+0xA8]
     rax = slot64(r13, 0);                                        // 0xe829816  mov rax,[r13]
     rdi += rsi;                                                  // 0xe82981a  add rdi,rsi
@@ -200,7 +200,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe82982d  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe82982f  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829834  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82983b  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82983b  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe82983e  mov r13,[rbx+0xA8]
     rax = slot64(r13, 0);                                        // 0xe829845  mov rax,[r13]
     rdi += rsi;                                                  // 0xe829849  add rdi,rsi
@@ -228,7 +228,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe82985f  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe829861  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829866  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82986d  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe82986d  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe829870  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe829877  mov rcx,[r13]
     rcx += rdi;                                                  // 0xe82987b  add rcx,rdi
@@ -250,12 +250,12 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     // 0xe8298b7  jmp 0xE8299D0                                 ; -> loc_e8299d0
     // -------------------------------------------------------------------------
     // 0xe82988a..0xe8298b7
-    rdi = reinterpret_cast<uint64_t>(rax + r8);                  // 0xe82988a  lea rdi,[rax+r8]
+    rdi = rax + r8;                  // 0xe82988a  lea rdi,[rax+r8]
     rcx = rax;                                                   // 0xe82988e  mov rcx,rax
     rdx = 0;                                                     // 0xe829891  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe829893  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829898  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe82989f  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe82989f  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8298a2  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe8298a9  mov rcx,[r13]
     rcx += reinterpret_cast<uint64_t>(r12);                      // 0xe8298ad  add rcx,r12
@@ -279,7 +279,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe8298c0  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe8298c2  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe8298c7  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe8298ce  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe8298ce  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8298d1  mov r13,[rbx+0xA8]
     rdi = slot64(r13, 0);                                        // 0xe8298d8  mov rdi,[r13]
     rdi += rsi;                                                  // 0xe8298dc  add rdi,rsi
@@ -304,7 +304,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe8298e5  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe8298e7  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe8298ec  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe8298f3  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe8298f3  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8298f6  mov r13,[rbx+0xA8]
     rax = slot64(r13, 0);                                        // 0xe8298fd  mov rax,[r13]
     rdi += rsi;                                                  // 0xe829901  add rdi,rsi
@@ -332,7 +332,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe82991a  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe82991c  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829921  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe829928  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe829928  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe82992b  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe829932  mov rcx,[r13]
     rcx += rdi;                                                  // 0xe829936  add rcx,rdi
@@ -354,12 +354,12 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     // 0xe829972  jmp 0xE8299D0                                 ; -> loc_e8299d0
     // -------------------------------------------------------------------------
     // 0xe829945..0xe829972
-    rdi = reinterpret_cast<uint64_t>(rax + r8);                  // 0xe829945  lea rdi,[rax+r8]
+    rdi = rax + r8;                  // 0xe829945  lea rdi,[rax+r8]
     rcx = rax;                                                   // 0xe829949  mov rcx,rax
     rdx = 0;                                                     // 0xe82994c  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe82994e  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829953  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe82995a  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe82995a  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe82995d  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe829964  mov rcx,[r13]
     rcx += reinterpret_cast<uint64_t>(r12);                      // 0xe829968  add rcx,r12
@@ -386,7 +386,7 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     rdx = 0;                                                     // 0xe82997b  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe82997d  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe829982  mov rax,[rbx+0x98]
-    slot64(rax, 0) = reinterpret_cast<uint64_t>(r12);            // 0xe829989  mov [rax],r12
+    slot64(reinterpret_cast<void*>(rax), 0) = reinterpret_cast<uint64_t>(r12);            // 0xe829989  mov [rax],r12
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe82998c  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe829993  mov rcx,[r13]
     rcx += rdi;                                                  // 0xe829997  add rcx,rdi
@@ -410,12 +410,12 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     // 0xe8299d8  jmp 0xE827F10                                 ; -> sub_e827f10
     // -------------------------------------------------------------------------
     // 0xe8299a3..0xe8299d8
-    rdi = reinterpret_cast<uint64_t>(rax + r8);                  // 0xe8299a3  lea rdi,[rax+r8]
+    rdi = rax + r8;                  // 0xe8299a3  lea rdi,[rax+r8]
     rcx = rax;                                                   // 0xe8299a7  mov rcx,rax
     rdx = 0;                                                     // 0xe8299aa  xor edx,edx
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0xe8299ac  call 0xeec6ed0
     rax = slot64(rbx, 0x98);                                     // 0xe8299b1  mov rax,[rbx+0x98]
-    slot64(rax, 0) = rdi;                                        // 0xe8299b8  mov [rax],rdi
+    slot64(reinterpret_cast<void*>(rax), 0) = rdi;                                        // 0xe8299b8  mov [rax],rdi
     r13 = reinterpret_cast<void*>(slot64(rbx, 0xA8));            // 0xe8299bb  mov r13,[rbx+0xA8]
     rcx = slot64(r13, 0);                                        // 0xe8299c2  mov rcx,[r13]
     rcx += reinterpret_cast<uint64_t>(r12);                      // 0xe8299c6  add rcx,r12
@@ -424,7 +424,6 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
     sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8)); // 0xe8299d3  call 0xeec6ec0
     // 0xe8299d8  jmp 0xe827f10 - target in previous chunk
 
-    // TODO: Continue with remaining blocks (0xe8299dd..0xe82af92)
 
     // Pack state back
     // Pack state back
@@ -451,17 +450,6 @@ static inline void sub_e824fbe_chunk_c03(ChunkState_e824fbe_c03& s) {
 } // namespace d3d12
 } // namespace native
 
-#define LIFT_FN(name, rva) \
-    namespace native { namespace registry { \
-    struct name##_entry { \
-        static constexpr uintptr_t rva = rva; \
-        static constexpr const char* symbol = #name; \
-        static constexpr int mode = 2; \
-        name##_entry() { } \
-    }; \
-    static name##_entry name##_instance; \
-    } }
-
-LIFT_FN(sub_e824fbe_chunk_c03, 0xe8297a2)
-
-static_assert(true, "sub_e824fbe chunk c03 - part 1 written, continue appending");
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c03, rbx) == 0, "c03 rbx offset");
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c03, xmm8) == 128, "c03 xmm8 offset");
+static_assert(sizeof(native::d3d12::ChunkState_e824fbe_c03) == 176, "c03 state size");

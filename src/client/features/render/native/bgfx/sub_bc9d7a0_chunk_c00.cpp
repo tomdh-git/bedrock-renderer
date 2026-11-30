@@ -2,8 +2,6 @@
 // CHUNK 0xbc9d7a0..0xbc9e11a
 
 // Chunk state documented in docs/functions/bc9d7a0.md section 'Chunk state'.
-#include <cstdint>
-#include <cstddef>
 
 struct ChunkState_bc9d7a0_c00 {
     std::uint64_t rax;
@@ -23,6 +21,8 @@ struct ChunkState_bc9d7a0_c00 {
     void* rbp;
     std::uint8_t stack[0x1098];
 };
+
+static_assert(sizeof(ChunkState_bc9d7a0_c00) == 0x1110, "ChunkState_bc9d7a0_c00 size mismatch");
 
 static inline void sub_bc9d7a0_chunk00(ChunkState_bc9d7a0_c00& s) {
     // 0xbc9d7a0..0xbc9d7b1

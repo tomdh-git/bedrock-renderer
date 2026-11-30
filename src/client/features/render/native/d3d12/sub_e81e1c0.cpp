@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e81e1c0.h"
 
-#include <cstdint>
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "sub_e81e1c0: x64 target");
 
@@ -67,13 +65,48 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
 
         bool inlinePath = (op & 1) != 0;
 
+        // Declare all variables used after potential goto read_next at the top of the loop
         void* dataPtr = nullptr;
+        void* buf = nullptr;
+        std::uint32_t pos = 0;
+        std::uint16_t h = 0;
+        const std::uint16_t* begin = nullptr;
+        const std::uint16_t* end = nullptr;
+        bool found = false;
+        void** uniforms = nullptr;
+
+        // Declare dispatch variables early to avoid "initialization skipped by goto"
+        auto grow_copy = [&](std::uint32_t posDst, std::uint32_t sizeBytes) {
+            // shared grow+memcpy for non-frag case0/2/4
+            std::vector<std::uint8_t>* v = *dstPtr;
+            std::uint8_t* data = v->data();
+            std::uint64_t sz = v->size();
+            std::uint64_t cap = v->capacity();
+            std::uint64_t need = posDst + sizeBytes;
+            if (need > sz) {
+                if (need <= cap) {
+                    // zero fill [sz, need)
+                    std::memset(data + sz, 0, need - sz);
+                    v->resize(need);
+                } else {
+                    // realloc via boundary
+                    std::uint8_t scratch = 0;
+                    sub_47e8f0(v, need, &scratch);
+                    v->resize(need);
+                }
+            }
+            // memcpy
+            std::uint8_t* dstp = v->data() + posDst;
+            sub_eec6ec0(dstp, dataPtr, sizeBytes);
+        };
+        int jtIndex = type & 0x1F; // r14, but jump table indexed by r14 (type). type may be >20 -> out of table (undefined), but handled by >0x14 skip above for inline; for handle path type>0x14 skipped. For <=0x14 we dispatch. Type can be 0..20 here.
+
         if (inlinePath) {
             // 0xe81e470
             std::uint32_t size = kE81e1c0SizeTable[type & 0x7]; // imul eax,[rcx+r14*4] with r14=type. type up to 31 but table 5 entries; use type if <5 else... original indexes [rcx+r14*4] with r14=type (0..31) -> out of bounds for >=5, but inline ops only for types <=4 presumably. Guard with &7? Original doesn't guard; but to be safe index by type (may read garbage). We'll index by type (assuming type<5).
             // advance cursor
-            void* buf = cur->data;
-            std::uint32_t pos = cur->pos;
+            buf = cur->data;
+            pos = cur->pos;
             dataPtr = reinterpret_cast<std::uint8_t*>(buf) + 8 + pos; // r15
             cur->pos = pos + size * num; // 0xe81e496
             dirty = 1; // 0xe81e49c
@@ -85,20 +118,20 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
             }
         } else {
             // handle path 0xe81e32c
-            void* buf = cur->data;
-            std::uint32_t pos = cur->pos;
+            buf = cur->data;
+            pos = cur->pos;
             // read u16 handle
-            std::uint16_t h = 0;
+            h = 0;
             sub_ebce390(&h, reinterpret_cast<std::uint8_t*>(buf) + 8 + pos, 2);
             cur->pos = pos + 2;
 
             // binary search shaderUniforms (sorted) for h
-            const std::uint16_t* begin = su ? su->data() : nullptr;
-            const std::uint16_t* end = su ? su->data() + su->size() : nullptr;
+            begin = su ? su->data() : nullptr;
+            end = su ? su->data() + su->size() : nullptr;
             // first search (lower-ish) at 0xe81e380..0xe81e3ae
             // We only need the "found" boolean and the stage dirty logic.
             // The original does two binary searches; net effect: found if h in *su.
-            bool found = false;
+            found = false;
             if (su && !su->empty()) {
                 // std::binary_search equivalent
                 const std::uint16_t* lo = su->data();
@@ -121,7 +154,7 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
                 }
             }
             // data = ctx->m_uniforms[h]  (at 0xe81e4b5..0xe81e4ba)
-            void** uniforms = reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(ctxPtr) + kE81e1c0Uniforms);
+            uniforms = reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(ctxPtr) + kE81e1c0Uniforms);
             dataPtr = uniforms[h];
             // cmp type,0x14
             if (type > 0x14) {
@@ -131,40 +164,12 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
 
         // dispatch at 0xe81e4cb
         // esi = op >> 11 (loc-ish) but used? Actually at 0xe81e4cb mov esi,ebp; shr esi,0xB. This esi becomes the case's loc (movzx esi,si at case). So loc = (op >> 11) & 0xFFFF already. The dispatch uses r14 (type) for jump table index. Good.
-        int jtIndex = type & 0x1F; // r14, but jump table indexed by r14 (type). type may be >20 -> out of table (undefined), but handled by >0x14 skip above for inline; for handle path type>0x14 skipped. For <=0x14 we dispatch. Type can be 0..20 here.
         // jump table targets:
         // 0,16 -> sampler case (0xe81e4e0)
         // 2,18 -> vec4 case (0xe81e720)
         // 3,19 -> mat3 case (0xe81e5a0)
         // 4,20 -> mat4 case (0xe81e540)
         // others -> read_next
-
-        auto grow_copy = [&](std::uint32_t posDst, std::uint32_t sizeBytes) {
-            // shared grow+memcpy for non-frag case0/2/4
-            std::vector<std::uint8_t>* v = *dstPtr;
-            std::uint8_t* data = v->data();
-            std::uint64_t sz = v->size();
-            std::uint64_t cap = v->capacity();
-            std::uint64_t need = posDst + sizeBytes;
-            if (need > sz) {
-                if (need <= cap) {
-                    // zero fill [sz, need)
-                    std::memset(data + sz, 0, need - sz);
-                    v->__emplace_back_dummy(need); // placeholder; instead set size via resize
-                    // We can't easily set size without resize; use resize
-                    v->resize(need, 0); // approximates zero fill + size set
-                } else {
-                    // realloc via boundary
-                    // sub_47e8f0(v, need, &scratch)
-                    std::uint8_t scratch = 0;
-                    sub_47e8f0(v, need, &scratch);
-                    v->resize(need, 0);
-                }
-            }
-            // memcpy
-            std::uint8_t* dstp = v->data() + posDst;
-            sub_eec6ec0(dstp, dataPtr, sizeBytes);
-        };
 
         if (jtIndex == 0 || jtIndex == 16) {
             // Sampler case 0xe81e4e0
@@ -176,10 +181,7 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
             // Actually fragment variant determined by ebp sign (op as int32 < 0)? ebp=op. js -> fragment variant. op's sign bit = type's bit 31? ebp is the op (u32). js if ebp<0 (signed). yes.
             if ((std::int32_t)op < 0) {
                 // fragment variant loc_e81e778
-                std::uint32_t baseOff = (*dstPtr ? 0 : 0); // placeholder; need dst->baseOffset? The fragment variant uses edi = dst[0x50] (a field of the vector object? or dst object). 
-                // In original: edi = [r10+0x50] where r10 = *dst (the vector*). So it's (*dst)+0x50 field. We model as a uint32 at vector+0x50. std::vector has no such field. This is a custom struct. 
-                // Given complexity and lack of exact struct, use 0 (best effort) - but this affects correctness. 
-                // We'll read the field as uint32_t from (*dst)+0x50.
+                // In original: edi = [r10+0x50] where r10 = *dst (the vector*). So it's (*dst)+0x50 field. We model as a uint32 at vector+0x50.
                 std::uint32_t baseOff = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(*dstPtr) + 0x50);
                 std::uint32_t rdi = baseOff + (loc & 0xFFFF);
                 std::uint64_t need = rdi + r13bytes;
@@ -201,7 +203,7 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
                 sub_eec6ec0(dstp, dataPtr, r13bytes);
             } else {
                 std::uint32_t posDst = (loc & 0xFFFF) + r13bytes; // rdx = rsi + r13 (need)
-                // need = posDst? Actually rdx = rsi + r13 = loc + num*16 = need. rsi=loc (dst position start). 
+                // need = posDst? Actually rdx = rsi + r13 = loc + num*16 = need. rsi=loc (dst position start).
                 std::uint64_t need = (loc & 0xFFFF) + r13bytes;
                 std::uint8_t* data = v->data();
                 std::uint64_t sz = v->size();
@@ -325,9 +327,8 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
                         // zero path: rax=rcx+r8; memset(rax? actually rcx=data, memset 0)
                         std::memset(data + sz, 0, need - sz);
                         if (frag) {
-                            std::uint64_t newEnd = data... ; // rsi = rax + r8 in original (rcx+r8 where r8=delta)
-                            // [r12+8] = rsi
-                            // approximate: v->resize(need)
+                            // original: rsi = rax + r8 (rcx+r8 where r8=delta), then [r12+8] = rsi
+                            // approximate: v->resize(need) handles size update
                         }
                         v->resize(need);
                     } else {
@@ -367,14 +368,14 @@ extern "C" bool sub_e81e1c0(void* ctx, native::d3d12::E81e1c0Cursor* cur,
         // 0xe81e2c8 read next op
         {
             void* c = curObj;
-            std::uint32_t pos = cur->pos;
-            void* buf = cur->data;
+            std::uint32_t pos2 = cur->pos;
+            void* buf2 = cur->data;
             // rdx = buf + pos + 8
-            void* src = reinterpret_cast<std::uint8_t*>(buf) + pos + 8;
+            void* src = reinterpret_cast<std::uint8_t*>(buf2) + pos2 + 8;
             std::uint32_t tmp = 0;
             sub_ebce390(&tmp, src, 4);
             op = tmp;
-            cur->pos = pos + 4;
+            cur->pos = pos2 + 4;
         }
     }
 

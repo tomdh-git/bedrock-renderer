@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c280b90.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -252,8 +249,9 @@ uintptr_t sub_c280b90(void* a0, void* a1) {
     L_0xc280c85:;
     rsp_state.f20 = 0;
     {
-        auto* slot = reinterpret_cast<void**>(0xF9A8C78);
-        auto fn = reinterpret_cast<void (*)(uintptr_t, uintptr_t, void*, void*)>(*slot);
+        // 0xc280c98  call qword ptr [0xF9A8C78]: the slot is game data holding a function pointer.
+        using Fn = void (*)(uintptr_t, uintptr_t, void*, void*);
+        auto fn = native::gameData<Fn>(0xF9A8C78);
         fn(0, 0, nullptr, nullptr);
     }
     __debugbreak(); // unreachable: original executes int3 after the call; no return path from here

@@ -1,17 +1,14 @@
 // LIFT 0xbc55ea0 size 0x105 1.26.62.01 sub_bc55ea0
+// CHUNK 0xbc55ea0..0xbc55fa5
 #include "client/features/render/native/bgfx/sub_bc55ea0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
+namespace native {
 
 static_assert(offsetof(Slot, raw) == native::kSlotRawOffset, "Slot::raw layout");
 static_assert(offsetof(Slot, ref) == native::kSlotRefOffset, "Slot::ref layout");
 static_assert(offsetof(RefCounted, strong) == native::kRefStrongOffset, "RefCounted::strong layout");
 static_assert(offsetof(RefCounted, weak) == native::kRefWeakOffset, "RefCounted::weak layout");
-
-namespace native {
 
 namespace {
 

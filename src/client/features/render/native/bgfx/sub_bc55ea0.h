@@ -1,14 +1,11 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <atomic>
 
 namespace native {
 
 // Layout recovered from the disassembly of 0xbc55ea0 (size 0x105).
-// Every offset below is read or written by that function at the stated offset [V];
-// role names are inferred from the access pattern [I].
+// Every offset below is read or written by that function at the stated offset;
+// role names are inferred from the access pattern.
 //
 // Slot:  +0x00 void* raw      copied between slots, never refcounted
 //        +0x08 RefCounted* ref  addrefed when acquired, released when replaced

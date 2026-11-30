@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -37,10 +35,9 @@ namespace boundary {
 
 // sub_eea6040 (0xeea6040) is reached through the data slot at 0xF99FFA0. The
 // installed wrapper takes the call target in RDX and transfers it to RAX before
-// the thunk's `jmp rax`, so g_eea6040_thunk(rcx, target) performs target(rcx).
+// the thunk's `jmp rax`, so eea6040_fn(rcx, target) performs target(rcx).
 // Return type is void* here because the call at 0x5e233d uses RAX afterwards.
 using eea6040_fn = void* (*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install
 
 } // namespace boundary
 

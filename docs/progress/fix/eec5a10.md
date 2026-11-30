@@ -1,0 +1,3 @@
+## NEXT
+DONE
+X7.eec5a10: GATE OK 0xEEC5A10 — the lifted forwarder redeclared `_Mtx_unlock` as `extern "C" void(struct _Mtx*)`, but the CRT header (xthreads.h) already declares it as `_Thrd_result __cdecl _Mtx_unlock(_Mtx_t) noexcept` (C++ linkage, `_Mtx_t = _Mtx_internal_imp_t*`). Dropped the conflicting redeclaration and changed the forwarder signature/body to take `_Mtx_t` and call the existing declaration as a statement (non-void return can't be `return`ed from a void function).

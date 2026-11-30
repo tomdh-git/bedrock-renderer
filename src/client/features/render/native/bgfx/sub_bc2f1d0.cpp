@@ -1,7 +1,6 @@
 // LIFT 0xbc2f1d0 size 0x1ec 1.26.62.01 sub_bc2f1d0
 #include "sub_bc2f1d0.h"
 
-#include <cstring>
 
 namespace native {
 

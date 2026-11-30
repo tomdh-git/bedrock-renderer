@@ -1,0 +1,3 @@
+## NEXT
+DONE
+X1.bcc24f0: GATE OK 0xBCC24F0 (cppsyntax OK, liftcheck OK, static_assert present). What was wrong: the LIFT_FN registry line only existed as a comment (`// LIFT_FN(sub_bcc24f0, 0xbcc24f0)`), so gate.py's `^[ \t]*LIFT_FN(` check failed. Fixed by adding `LIFT_FN(sub_bcc24f0, "sub_bcc24f0", 0xbcc24f0, sub_bcc24f0, nullptr);` after the function definition, in `namespace native`. The function itself (`void sub_bcc24f0(void*, void*, void*)`, matching the exe's `__fastcall(void*, void*, void*)` ABI as called via bsRva(0xBCC24F0) in RewritePasses.cpp) and the `// 0xbcc24f0..0xbcc26e0` range citation were already correct: the 0x1f1-byte body is straight-line argument/SIMD work with no calls, so no verbatim call quotes are needed.

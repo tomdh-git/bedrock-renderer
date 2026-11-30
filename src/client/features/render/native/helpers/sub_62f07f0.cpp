@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_62f07f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -258,9 +254,9 @@ L_0x62f08e1:;
         sub_62f07f0_rsp rsp_slot_local;
         sub_62f07f0_rsp* rsp_slot = &rsp_slot_local;
         rsp_slot->f20 = 0;
-        // indirect call qword ptr [0xF9A8C78]: target data slot, unresolved in static tables.
-        typedef void (*indirect_fn)(uint64_t, uint64_t, uint64_t, uint64_t);
-        indirect_fn fn = reinterpret_cast<indirect_fn>(*reinterpret_cast<void**>(0xF9A8C78));
+        // indirect call qword ptr [0xF9A8C78]: target data slot at RVA 0xF9A8C78.
+        using indirect_fn = void (*)(uint64_t, uint64_t, uint64_t, uint64_t);
+        indirect_fn fn = native::gameData<indirect_fn>(0xF9A8C78);
         fn(0, 0, 0, 0);
     }
     __debugbreak();

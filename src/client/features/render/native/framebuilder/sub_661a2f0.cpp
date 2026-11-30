@@ -2,11 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_661a2f0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 // Layout assertions (mirror of sub_661a2f0.h, also present there).
 static_assert(offsetof(Slot30, field_0x6EA) == kSlot30Field0x6EA, "sub_661a2f0: Slot30+0x6EA");
@@ -18,9 +13,7 @@ namespace native {
 
 namespace {
 
-// 0x1230A0C0: MSVC security cookie global (__security_cookie), read via absolute address
-// [V: 0x661a2f4 mov rax,[0x1230A0C0] and 0x661a37a mov rcx,[0x1230A0C0]].
-static std::uintptr_t* const kSecurityCookieAddr = reinterpret_cast<std::uintptr_t*>(0x1230A0C0);
+// 0x1230A0C0: MSVC security cookie global (__security_cookie), read via native::gameData.
 
 // sub_eec6d80 (0xeec6d80, lift set): tail-jumps to _CxxThrowException via data slot
 // 0xF9A8A18, noreturn [V: sub_eec6d80.h / sub_eec6d80.cpp]. Forward-declared here with its
@@ -56,7 +49,7 @@ void sub_661a2f0(Slot30* a0, float* a1) {
     // 0x661a2fb  xor rax,rsp                                   
     // 0x661a2fe  mov [rsp+0x40],rax                             ; cookie slot
     std::uintptr_t cookieSlot;
-    cookieSlot = *kSecurityCookieAddr ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);  // 0x661a2f4..0x661a2fe
+    cookieSlot = native::gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);  // 0x661a2f4..0x661a2fe
 
     float v0 = 0.0f;
     std::int32_t i0 = 0;
@@ -139,7 +132,7 @@ void sub_661a2f0(Slot30* a0, float* a1) {
     // 0x661a381  cmp rcx,rax                                   
     // 0x661a384  jne short 0x661A3B0                           ; cookie mismatch -> cookie failure
     loaded = cookieSlot ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);  // 0x661a372 mov rax,[rsp+0x40] ; 0x661a377 xor rax,rsp
-    if (loaded != *kSecurityCookieAddr) {                     // 0x661a37a mov rcx,[0x1230A0C0] ; 0x661a381 cmp rcx,rax ; 0x661a384 jne short 0x661A3B0
+    if (loaded != native::gameData<std::uintptr_t>(0x1230A0C0)) {                     // 0x661a37a mov rcx,[0x1230A0C0] ; 0x661a381 cmp rcx,rax ; 0x661a384 jne short 0x661A3B0
         // 0x661a3b0  mov rcx,[rsp+0x40]                            
         // 0x661a3b5  xor rcx,rsp                                   
         // 0x661a3b8  call 0xE951550                             ; -> sub_e951550 (noreturn)
@@ -162,8 +155,8 @@ errorThrow:
     // 0x661a3a6  lea rcx,[rsp+0x28]                             ; rcx = &exception object
     // 0x661a3ab  call 0xEEC6D80                                ; -> sub_eec6d80 (noreturn, throws)
     std::uint8_t excObj[16] = {};
-    *reinterpret_cast<std::uintptr_t*>(excObj) = 0xF08E738ull;  // 0x661a38b..0x661a39a
-    sub_eec6d80(excObj, 0xFB3B080ull, 0, 0);                   // 0x661a3ab  call 0xEEC6D80  (noreturn)
+    *reinterpret_cast<std::uintptr_t*>(excObj) = native::imageBase() + 0xF08E738ull;  // 0x661a38b..0x661a39a
+    sub_eec6d80(excObj, native::imageBase() + 0xFB3B080ull, 0, 0);                   // 0x661a3ab  call 0xEEC6D80  (noreturn)
     __assume(false);
 }
 

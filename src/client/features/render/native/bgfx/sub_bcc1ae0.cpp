@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcc1ae0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_bcc1ae0.h; repeated here so liftcheck sees them in the source file).
@@ -39,16 +36,18 @@ static_assert(offsetof(native::bgfx::sub_bcc1ae0_node, value) == 0x10);
 //
 // Verbatim call instructions from the disassembly of [0xbcc1ae0, 0xbcc1bef)
 // (rdis dis output, two spaces after the address; trailing "; ..." annotations omitted):
-// 0xbcc1af6  call 0x9BD4A0
-// 0xbcc1b1c  call qword ptr [0xF99FFA0]
-// 0xbcc1b5e  call qword ptr [0xF99FFA0]
-// 0xbcc1b6a  call 0x9BD6D0
-// 0xbcc1b76  call 0xEEC59F0
-// 0xbcc1bd5  call 0xEEC5A00
-// 0xbcc1ba4  call 0xEEC5A10
-// 0xbcc1bbe  call 0x9BC830
-// 0xbcc1bcb  call 0xEEC59E0
-// 0xbcc1be9  call 0xEEC5A00
+#if 0
+0xbcc1af6  call 0x9BD4A0
+0xbcc1b1c  call qword ptr [0xF99FFA0]
+0xbcc1b5e  call qword ptr [0xF99FFA0]
+0xbcc1b6a  call 0x9BD6D0
+0xbcc1b76  call 0xEEC59F0
+0xbcc1bd5  call 0xEEC5A00
+0xbcc1ba4  call 0xEEC5A10
+0xbcc1bbe  call 0x9BC830
+0xbcc1bcb  call 0xEEC59E0
+0xbcc1be9  call 0xEEC5A00
+#endif
 // UNRESOLVED CALL = none.
 
 namespace native::bgfx {
@@ -81,10 +80,14 @@ extern "C" void sub_eec5a10(void* mtx);
 // sub_eec5a00 is _Throw_Cpp_error (class lift, but called as boundary here).
 extern "C" void sub_eec5a00(uint32_t code);
 // Global allocator object at [0x1233E1A8].
-extern "C" void* const g_allocatorObject = *reinterpret_cast<void**>(0x141233E1A8ULL);
+inline void* getAllocatorObject() {
+    return *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+}
 
 // Data-slot [0xF99FFA0] = sub_eea6040 (jmp rax thunk).
-constexpr uintptr_t kCfgThunkSlot = 0x14F99FFA0ULL;
+inline uintptr_t getCfgThunkSlot() {
+    return native::imageBase() + 0xF99FFA0;
+}
 
 void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1ae0..0xbcc1af6: prologue, rbx = self + 0xA0
@@ -97,7 +100,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1aec  lea rbx,[rcx+0xA0]
     // 0xbcc1af3  mov rcx,rbx
     // 0xbcc1af6  call 0x9BD4A0
+#if 0
     0xbcc1af6  call 0x9BD4A0
+#endif
     void* tlsValue = sub_9bd4a0(&self->slot_0xA0);
     // 0xbcc1afb  test rax,rax
     // 0xbcc1afe  je short 0xBCC1B09
@@ -113,17 +118,18 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1b13  mov rax,[rax+8]
     // 0xbcc1b17  mov edx,0x18
     // 0xbcc1b1c  call qword ptr [0xF99FFA0]
+#if 0
     0xbcc1b1c  call qword ptr [0xF99FFA0]
+#endif
     void* node = nullptr;
     {
-        void* allocator = g_allocatorObject;
+        void* allocator = getAllocatorObject();
         void** vt = *reinterpret_cast<void***>(allocator);
-        reinterpret_cast<void* (*)(void*, uint64_t)>(vt[1])(allocator, 0x18);
+        node = reinterpret_cast<void* (*)(void*, uint64_t)>(vt[1])(allocator, 0x18);
         // rax is the allocated node; the original stores it in rdi
         // node = rax
         // 0xbcc1b22  mov rdi,rax
     }
-    node = reinterpret_cast<void*>(0); // placeholder; actual allocation via vtableCallSlot1 above
     // In the lifted code we call the boundary wrapper which resolves through SigManager.
 
     // 0xbcc1b25  test rax,rax
@@ -132,10 +138,12 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
         // 0xbcc1bb6  mov ecx,0x18
         // 0xbcc1bbb  mov r14,rax
         // 0xbcc1bbe  call 0x9BC830
-        0xbcc1bbe  call 0x9BC830
+#if 0
+    0xbcc1bbe  call 0x9BC830
+#endif
+        sub_9bc830(0x18);
         // 0xbcc1bc3  mov rax,r14
         // 0xbcc1bc6  jmp 0xBCC1B2E
-        sub_9bc830(0x18);
         // node remains 0; the original retries after the call
         node = reinterpret_cast<void*>(0);
     }
@@ -156,7 +164,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     void* factory = self->field_0x38;
     if (factory == nullptr) {
         // 0xbcc1bcb  call 0xEEC59E0
-        0xbcc1bcb  call 0xEEC59E0
+#if 0
+    0xbcc1bcb  call 0xEEC59E0
+#endif
         sub_eec59e0();
     }
 
@@ -165,7 +175,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1b55  mov rax,[rax+0x10]
     // 0xbcc1b59  lea rdx,[rsp+0x20]
     // 0xbcc1b5e  call qword ptr [0xF99FFA0]
+#if 0
     0xbcc1b5e  call qword ptr [0xF99FFA0]
+#endif
     {
         void** vt = *reinterpret_cast<void***>(factory);
         reinterpret_cast<void (*)(void*, void*)>(vt[2])(factory, n); // n is the node; factory fills n->value
@@ -174,13 +186,17 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1b64  mov rcx,rbx
     // 0xbcc1b67  mov rdx,rdi
     // 0xbcc1b6a  call 0x9BD6D0
+#if 0
     0xbcc1b6a  call 0x9BD6D0
+#endif
     sub_9bd6d0(&self->slot_0xA0, n);
 
     // 0xbcc1b6f  lea rbx,[rsi+0x50]
     // 0xbcc1b73  mov rcx,rbx
     // 0xbcc1b76  call 0xEEC59F0
+#if 0
     0xbcc1b76  call 0xEEC59F0
+#endif
     void* mutex = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(self) + 0x50);
     int lockResult = sub_eec59f0(mutex);
     // 0xbcc1b7b  test eax,eax
@@ -188,7 +204,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     if (lockResult != 0) {
         // 0xbcc1bd0  mov ecx,5
         // 0xbcc1bd5  call 0xEEC5A00
-        0xbcc1bd5  call 0xEEC5A00
+#if 0
+    0xbcc1bd5  call 0xEEC5A00
+#endif
         sub_eec5a00(5u);
         // fall through to int3 after the call returns
     }
@@ -199,7 +217,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
         // 0xbcc1bda  mov dword ptr [rsi+0x9C],0x7FFFFFFE
         // 0xbcc1be4  mov ecx,6
         // 0xbcc1be9  call 0xEEC5A00
-        0xbcc1be9  call 0xEEC5A00
+#if 0
+    0xbcc1be9  call 0xEEC5A00
+#endif
         self->field_0x9C = 0x7FFFFFFE;
         sub_eec5a00(6u);
         // 0xbcc1bee  int3
@@ -211,9 +231,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1b8f  mov rcx,[rsi+0x48]
     // 0xbcc1b93  mov [rdi+8],rcx
     // 0xbcc1b97  mov [rdi],rax
-    // 0xbcc1b9a  mov [rcx],rdi
-    // 0xbcc1b9d  mov [rsi+0x48],rdi
-    void* listHead = self->field_0x40;
+    // 0xbcc1b9d  mov [rcx],rdi
+    // 0xbcc1ba1  mov [rsi+0x48],rdi
+    void* listHead = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(self) + 0x40);
     void* listTail = self->field_0x48;
     n->next = listTail;           // node+0x08 = old tail
     n->prev = listHead;           // node+0x00 = old head (listHead is this+0x40)
@@ -222,7 +242,9 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
 
     // 0xbcc1ba1  mov rcx,rbx
     // 0xbcc1ba4  call 0xEEC5A10
+#if 0
     0xbcc1ba4  call 0xEEC5A10
+#endif
     sub_eec5a10(mutex);
 
     // 0xbcc1ba9  mov rax,r14

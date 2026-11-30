@@ -10,12 +10,21 @@ namespace native {
 // because [a0+0x08] is zeroed by the movups before it is loaded.
 
 // 0x78d07 / 0x78d1d / 0x78d43  call qword ptr [0xF99FFA0]
-// sub_eea6040 (vendor boundary) is the loader-resolved thunk in data slot 0xF99FFA0; each indirect
-// call reads the pointer at call time and invokes it with RCX = objectA (rule #69).
-static void callReleaseThunk(void* objectA)
+// The slot at 0xF99FFA0 holds a CFG dispatch thunk (jmp rax). The caller loads the actual target
+// from the object's vtable into RAX before the call: vfptr->[0] for destroy #1/#3, vfptr->[1] for destroy #2.
+// Lift as direct calls through those vtable entries.
+
+static void callVtableDestroy0(void* objectA)
 {
-    auto fn = reinterpret_cast<Eea6040Callee>(
-        *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + kReleaseSlotRva));
+    auto* obj = reinterpret_cast<Sub78ce0Refcounted*>(objectA);
+    auto fn = reinterpret_cast<Eea6040Callee>(obj->vfptr);
+    fn(objectA);
+}
+
+static void callVtableDestroy1(void* objectA)
+{
+    auto* obj = reinterpret_cast<Sub78ce0Refcounted*>(objectA);
+    auto fn = reinterpret_cast<Eea6040Callee>(*reinterpret_cast<std::uintptr_t*>(obj->vfptr + 8));
     fn(objectA);
 }
 
@@ -62,7 +71,7 @@ void sub_78ce0(void* a0)
         //   0x78d0d  lock dec dword ptr [rdi+0xC]    ; --objectA->weakRef
         //   0x78d11  jne short 0x78D23               ; weak != 0 -> block 2
         if (--objectA->strongRef == 0) {
-            callReleaseThunk(objectA);                // 0x78d07  call qword ptr [0xF99FFA0]
+            callVtableDestroy0(objectA);                // 0x78d07  call qword ptr [0xF99FFA0] (vfptr->[0])
             // 0x78d0d..0x78d11
             //   0x78d0d  lock dec dword ptr [rdi+0xC]   ; --objectA->weakRef
             //   0x78d11  jne short 0x78D23              ; weak != 0 -> block 2
@@ -71,7 +80,7 @@ void sub_78ce0(void* a0)
                 //   0x78d16  mov rax,[rax+8]            ; R objectA->vfptr->[1]
                 //   0x78d1a  mov rcx,rdi
                 //   0x78d1d  call qword ptr [0xF99FFA0] ; sub_eea6040(objectA) [destroy #2]
-                callReleaseThunk(objectA);              // 0x78d1d  call qword ptr [0xF99FFA0]
+                callVtableDestroy1(objectA);              // 0x78d1d  call qword ptr [0xF99FFA0] (vfptr->[1])
             }
         }
         // 0x78d23..0x78d2f  block 2: reached from block 1 in all cases
@@ -92,7 +101,7 @@ void sub_78ce0(void* a0)
                 //   0x78d3d  mov rax,[rax]               ; R objectA->vfptr->[0]
                 //   0x78d40  mov rcx,rdi
                 //   0x78d43  call qword ptr [0xF99FFA0]  ; sub_eea6040(objectA) [destroy #3]
-                callReleaseThunk(objectA);               // 0x78d43  call qword ptr [0xF99FFA0]
+                callVtableDestroy0(objectA);               // 0x78d43  call qword ptr [0xF99FFA0] (vfptr->[0])
                 // 0x78d49..0x78d4d
                 //   0x78d49  lock dec dword ptr [rdi+0xC]  ; --objectA->weakRef
                 //   0x78d4d  jne short 0x78D71             ; weak != 0 -> epilogue
@@ -105,7 +114,7 @@ void sub_78ce0(void* a0)
                     //   0x78d64  pop rdi
                     //   0x78d65  pop rsi
                     //   0x78d66  jmp rdx                  ; tail call sub_eea6040(objectA), noreturn
-                    callReleaseThunk(objectA);            // 0x78d56..0x78d66 tail call (dead)
+                    callVtableDestroy1(objectA);            // 0x78d56..0x78d66 tail call (dead)
                     __assume(false);                     // original: jmp rdx, does not return
                 }
             }
@@ -131,8 +140,10 @@ static_assert(offsetof(Sub78ce0This, field00) == 0x00, "sub_78ce0: field00 at +0
 static_assert(offsetof(Sub78ce0This, field08) == 0x08, "sub_78ce0: objectA pointer at +0x08");
 static_assert(offsetof(Sub78ce0This, field0x10) == 0x10, "sub_78ce0: clear field at +0x10");
 static_assert(sizeof(Sub78ce0This) == 0x18, "sub_78ce0: this object size 0x18");
+static_assert(offsetof(Sub78ce0Refcounted, vfptr) == 0x00, "sub_78ce0: vfptr at +0x00");
 static_assert(offsetof(Sub78ce0Refcounted, strongRef) == 0x08, "sub_78ce0: strong refcount at +0x08");
 static_assert(offsetof(Sub78ce0Refcounted, weakRef) == 0x0C, "sub_78ce0: weak refcount at +0x0C");
+static_assert(sizeof(Sub78ce0Refcounted) == 0x10, "sub_78ce0: refcounted object size 0x10");
 
 LIFT_FN(sub_78ce0, "sub_78ce0", 0x78CE0, sub_78ce0, &sub_78ce0Footprint);
 

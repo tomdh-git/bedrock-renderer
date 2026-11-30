@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -105,9 +103,7 @@ void sub_45e5c0(void* self, void* mutex_out, std::uint8_t init_flag);
 void sub_45e9b0(void* self, void* data_out, void* a2, void* a3);
 void sub_443a80(void* a1, void* a2, void* a3);
 
-// Global data arrays referenced via RIP-relative addressing in the listing.
-extern std::uint64_t data_128d0a50[];
-extern std::uint64_t data_128d0a38[];
+// Global data arrays are read via native::gameData<T>(rva) in the .cpp (Lift.h); no extern declarations.
 
 // x64 Microsoft ABI: RCX=self, RDX=out, R8=a2, R9=a3; returns RAX=out (the out pointer).
 void* sub_45e860(void* self, void* out, void* a2, void* a3);

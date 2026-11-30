@@ -1,9 +1,6 @@
 // LIFT 0xe824af1 size 0x89f2 1.26.62.01 sub_e824af1
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {

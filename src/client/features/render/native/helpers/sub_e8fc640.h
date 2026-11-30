@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "sub_2462890.h"   // lift callees: sub_2462890(void*) and sub_e935700(void*) forward declarations
 

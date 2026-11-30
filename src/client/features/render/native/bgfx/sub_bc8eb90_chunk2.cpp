@@ -66,22 +66,32 @@ namespace native {
 0xbc91b76  call qword ptr [0xF99FFA0]
 #endif
 
-// Helper to get the alloc function pointer from data slot
-static inline AllocFn get_alloc_fn(ChunkState_bc8eb90_c01& st) {
-    return *reinterpret_cast<AllocFn*>(0xF99FFA0);
+// Allocator / free function pointer held in game data slot 0xF99FFA0.
+static inline AllocFn get_alloc_fn() {
+    return native::gameData<AllocFn>(0xF99FFA0);
 }
-
-// Helper to get the free function pointer from data slot (same slot)
-static inline FreeFn get_free_fn(ChunkState_bc8eb90_c01& st) {
-    return *reinterpret_cast<FreeFn*>(0xF99FFA0);
+static inline FreeFn get_free_fn() {
+    return native::gameData<FreeFn>(0xF99FFA0);
 }
 
 static inline void chunk_bc8eb90_c01(ChunkState_bc8eb90_c01* st) {
+    // All register temporaries (all addresses/values are uint64_t).
+    uint64_t rax = 0;
+    uint64_t rcx = 0;
+    uint64_t rdx = 0;
+    uint64_t r8 = 0;
+    uint64_t r9 = 0;
+    uint64_t rsi = 0;
+    uint64_t r15_val = 0;
+    uint64_t* rbp_400 = nullptr;
+    __m128i xmm0 = _mm_setzero_si128();
+    __m128i xmm1;
+
     // 0xbc9037e..0xbc90385
     // lea r15,[r14+0x28]
     // mov rdx,r15
     uint64_t r15 = st->r14 + 0x28;
-    uint64_t rdx = r15;
+    rdx = r15;
 
     // 0xbc90385..0xbc903b0
     // 0xbc90385  call qword ptr [0xF99FFA0]
@@ -89,9 +99,9 @@ static inline void chunk_bc8eb90_c01(ChunkState_bc8eb90_c01* st) {
     // mov rsi,rax
     // test rax,rax
     // je 0xBC9389B
-    void* rax = get_alloc_fn(*st)(st->r14, rdx);
-    uint64_t rsi = reinterpret_cast<uint64_t>(rax);
-    if (rax == nullptr) {
+    rax = reinterpret_cast<uint64_t>(get_alloc_fn()(reinterpret_cast<void*>(st->r14), rdx));
+    rsi = rax;
+    if (rax == 0) {
         // Jump to sub_bc9389b (exception handler for allocation failure)
         return;
     }
@@ -102,10 +112,10 @@ static inline void chunk_bc8eb90_c01(ChunkState_bc8eb90_c01* st) {
     // and rsi,0xFFFFFFFFFFFFFFE0
     // mov [rsi-8],rax
     // jmp short 0xBC903C3
-    rax = reinterpret_cast<void*>(rsi);
+    rax = rsi;
     rsi += 0x27;
     rsi &= 0xFFFFFFFFFFFFFFE0ULL;
-    *reinterpret_cast<void**>(rsi - 8) = rax;
+    *reinterpret_cast<uint64_t*>(rsi - 8) = rax;
     goto loc_bc903c3;
 
     // 0xbc903a9..0xbc903bd (allocation failure path - second attempt with r14+1)
@@ -118,9 +128,9 @@ static inline void chunk_bc8eb90_c01(ChunkState_bc8eb90_c01* st) {
     // je 0xBC938A9
     r15 = st->r14 + 1;
     rdx = r15;
-    rax = get_alloc_fn(*st)(st->r14, rdx);
-    rsi = reinterpret_cast<uint64_t>(rax);
-    if (rax == nullptr) {
+    rax = reinterpret_cast<uint64_t>(get_alloc_fn()(reinterpret_cast<void*>(st->r14), rdx));
+    rsi = rax;
+    if (rax == 0) {
         // Jump to sub_bc938a9 (exception handler)
         return;
     }
@@ -141,14 +151,17 @@ loc_bc903c3:  // from 0xbc903a7
     // mov r8,r12
     *reinterpret_cast<uint64_t*>(st->rdi) = rsi;
     st->rdi = rsi;
-    uint64_t r13_val = (st->rbx < 0x10) ? (reinterpret_cast<uint64_t>(st->stack_base) + 0x110) : st->r13;
-    uint64_t* rbp_3f8 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x3F8));
-    rbp_3f8[0xA0/8] = st->r12;
-    rbp_3f8[0xA8/8] = st->r14;
-    st->r14 = reinterpret_cast<uint64_t>(rbp_3f8);
-    uint64_t rcx = st->rdi;
-    rdx = r13_val;
-    uint64_t r8 = st->r12;
+    r15_val = (st->rbx < 0x10) ? (reinterpret_cast<uint64_t>(st->stack_base) + 0x110) : st->r13;
+    rax = st->slot<uint64_t>(0x3F8);
+    {
+        uint64_t* rbp_3f8 = reinterpret_cast<uint64_t*>(rax);
+        rbp_3f8[0xA0 / 8] = st->r12;
+        rbp_3f8[0xA8 / 8] = st->r14;
+    }
+    st->r14 = st->slot<uint64_t>(0x3F8);
+    rcx = st->rdi;
+    rdx = r15_val;
+    r8 = st->r12;
 
     // 0xbc903f9  call 0xEEC6EC0
     sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
@@ -159,9 +172,9 @@ loc_bc903c3:  // from 0xbc903a7
     // mov r15,[rcx+0x10]
     // cmp r15,[rcx+0x18]
     *reinterpret_cast<uint8_t*>(st->rdi + st->r12) = 0;
-    uint64_t* rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    uint64_t r15_val = rbp_400[0x10/8];
-    uint64_t r15_cmp = rbp_400[0x18/8];
+    rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
+    r15_val = rbp_400[0x10 / 8];
+    uint64_t r15_cmp = rbp_400[0x18 / 8];
     if (r15_val == r15_cmp) {
         goto loc_bc90433;
     }
@@ -177,9 +190,9 @@ loc_bc903c3:  // from 0xbc903a7
     rax = st->slot<uint64_t>(0x3B0);
     *reinterpret_cast<uint64_t*>(r15_val) = rax;
     *reinterpret_cast<uint64_t*>(r15_val + 8) = st->r14;
-    rax = rbp_400[0x10/8];
+    rax = rbp_400[0x10 / 8];
     rax += 0x10;
-    rbp_400[0x10/8] = rax;
+    rbp_400[0x10 / 8] = rax;
     goto loc_bc9063b;
 
 loc_bc90433:  // from 0xbc90412
@@ -272,11 +285,10 @@ loc_bc90433:  // from 0xbc90412
         return;
     }
     rsi += 0x27;
-    uint64_t* data_1233e1a8 = *reinterpret_cast<uint64_t**>(0x1233E1A8);
-    rax = *data_1233e1a8;
+    rax = reinterpret_cast<uint64_t>(native::gameData<uint64_t*>(0x1233E1A8));
     rax = *reinterpret_cast<uint64_t*>(rax + 8);
     rdx = rsi;
-    rax = reinterpret_cast<uint64_t>(get_alloc_fn(*st)(reinterpret_cast<void*>(rax), rdx));
+    rax = reinterpret_cast<uint64_t>(get_alloc_fn()(reinterpret_cast<void*>(native::gameData<uint64_t*>(0x1233E1A8)), rdx));
     st->rdi = rax;
     if (rax == 0) {
         // Jump to sub_bc93928
@@ -308,11 +320,10 @@ loc_bc90501:  // from 0xbc904a8
     // test rax,rax
     // mov r14,[rbp+0x3F8]
     // je 0xBC93918
-    data_1233e1a8 = *reinterpret_cast<uint64_t**>(0x1233E1A8);
-    rax = *data_1233e1a8;
+    rax = reinterpret_cast<uint64_t>(native::gameData<uint64_t*>(0x1233E1A8));
     rax = *reinterpret_cast<uint64_t*>(rax + 8);
     rdx = rsi;
-    rax = reinterpret_cast<uint64_t>(get_alloc_fn(*st)(reinterpret_cast<void*>(rax), rdx));
+    rax = reinterpret_cast<uint64_t>(get_alloc_fn()(reinterpret_cast<void*>(native::gameData<uint64_t*>(0x1233E1A8)), rdx));
     st->rdi = rax;
     st->r14 = st->slot<uint64_t>(0x3F8);
     if (rax == 0) {
@@ -334,8 +345,8 @@ loc_bc9052c:  // from 0xbc904fb, 0xbc904ff, 0xbc90526
     *reinterpret_cast<uint64_t*>(st->rdi + st->rbx) = rax;
     *reinterpret_cast<uint64_t*>(st->rdi + st->rbx + 8) = st->r14;
     rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    rax = rbp_400[0x8/8];
-    rcx = rbp_400[0x10/8];
+    rax = rbp_400[0x8 / 8];
+    rcx = rbp_400[0x10 / 8];
     if (r15_val == rcx) {
         goto loc_bc905de;
     }
@@ -349,7 +360,7 @@ loc_bc9052c:  // from 0xbc904fb, 0xbc904ff, 0xbc90526
         goto loc_bc90596;
     }
     rcx = 0;
-    __m128i xmm0 = _mm_setzero_si128();
+    xmm0 = _mm_setzero_si128();
 
 loc_bc90560:  // from 0xbc90589
     // 0xbc90560..0xbc90589
@@ -377,7 +388,7 @@ loc_bc90560:  // from 0xbc90589
         goto loc_bc90560;
     }
     rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    rcx = rbp_400[0x10/8];
+    rcx = rbp_400[0x10 / 8];
 
 loc_bc90596:  // from 0xbc90557
     // 0xbc90596..0xbc905b0
@@ -410,16 +421,20 @@ loc_bc905b0:  // from 0xbc905da
     // cmp r8,rcx
     // jne short 0xBC905B0
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + rdx), xmm0);
-    uint64_t r8_val = *reinterpret_cast<uint64_t*>(r15_val + rdx);
-    *reinterpret_cast<uint64_t*>(rax + rdx) = r8_val;
-    r8_val = *reinterpret_cast<uint64_t*>(r15_val + rdx + 8);
-    *reinterpret_cast<uint64_t*>(rax + rdx + 8) = r8_val;
+    {
+        uint64_t r8_val = *reinterpret_cast<uint64_t*>(r15_val + rdx);
+        *reinterpret_cast<uint64_t*>(rax + rdx) = r8_val;
+        r8_val = *reinterpret_cast<uint64_t*>(r15_val + rdx + 8);
+        *reinterpret_cast<uint64_t*>(rax + rdx + 8) = r8_val;
+    }
     _mm_storeu_si128(reinterpret_cast<__m128i*>(r15_val + rdx), xmm0);
-    r8_val = r15_val + rdx;
-    r8_val += 0x10;
-    rdx += 0x10;
-    if (r8_val != rcx) {
-        goto loc_bc905b0;
+    {
+        uint64_t r8_val = r15_val + rdx;
+        r8_val += 0x10;
+        rdx += 0x10;
+        if (r8_val != rcx) {
+            goto loc_bc905b0;
+        }
     }
     goto loc_bc9061b;
 
@@ -477,7 +492,7 @@ loc_bc9061b:  // from 0xbc90599, 0xbc905dc, 0xbc905e1
     r9 = st->r13;
     sub_130ee0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8, r9);
     rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    rax = rbp_400[0x10/8];
+    rax = rbp_400[0x10 / 8];
 
 loc_bc9063b:  // from 0xbc9042e
     // 0xbc9063b..0xbc9064e
@@ -509,7 +524,7 @@ loc_bc9063b:  // from 0xbc9042e
     st->r14 = st->slot<uint64_t>(0x3C8);
     rcx = reinterpret_cast<uint64_t>(st->stack_base) + 0x178;
     rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    st->rbx = rbp_400[0x58/8];
+    st->rbx = rbp_400[0x58 / 8];
     rax = st->rbx + 8;
     if (rax == rcx) {
         goto loc_bc906d2;
@@ -581,7 +596,7 @@ loc_bc906d2:  // from 0xbc90674, 0xbc906af
     *reinterpret_cast<uint64_t*>(st->rbx + 8) = rax;
     *reinterpret_cast<uint64_t*>(st->rbx + 0x30) = 0;
     rbp_400 = reinterpret_cast<uint64_t*>(st->slot<uint64_t>(0x400));
-    rbp_400[0x58/8] = 0;
+    rbp_400[0x58 / 8] = 0;
     rax = st->slot<uint64_t>(0x198);
     if (rax < 0x10) {
         goto loc_bc90739;
@@ -622,7 +637,10 @@ loc_bc90739:  // from 0xbc906ff
     // 0xbc90739..0xbc90776
     // mov qword ptr [rbp+0x190],0
     // mov qword ptr [rbp+0x198],0xF
-    // mov b
+    // mov byte ptr [rbp+0x180],0
+    st->slot<uint64_t>(0x190) = 0;
+    st->slot<uint64_t>(0x198) = 0xF;
+    *reinterpret_cast<uint8_t*>(st->stack_base + 0x180) = 0;
 
     // 0xbc90b2a..0xbc90b9d
     // nop
@@ -644,22 +662,21 @@ loc_bc90739:  // from 0xbc906ff
     // mov edx,0x138
     // 0xbc90b9d  call qword ptr [0xF99FFA0]
     xmm0 = st->slot<__m128i>(0x390);
-    __m128i xmm1 = st->slot<__m128i>(0x3A0);
+    xmm1 = st->slot<__m128i>(0x3A0);
     st->slot<__m128i>(0x260) = xmm1;
     st->slot<__m128i>(0x250) = xmm0;
     st->slot<uint64_t>(0x3A0) = 0;
     st->slot<uint64_t>(0x3A8) = 0xF;
     *reinterpret_cast<uint8_t*>(st->stack_base + 0x390) = 0;
-    st->slot<uint32_t>(0x270) = esi;
+    st->slot<uint32_t>(0x270) = static_cast<uint32_t>(st->rsi);
     rax = st->slot<uint64_t>(0x318);
     st->slot<uint64_t>(0x278) = rax;
     st->slot<uint64_t>(0x280) = st->rdi;
     st->slot<uint64_t>(0x2C0) = 0;
-    data_1233e1a8 = *reinterpret_cast<uint64_t**>(0x1233E1A8);
-    rax = *data_1233e1a8;
+    rax = reinterpret_cast<uint64_t>(native::gameData<uint64_t*>(0x1233E1A8));
     rax = *reinterpret_cast<uint64_t*>(rax + 8);
     rdx = 0x138;
-    rax = reinterpret_cast<uint64_t>(get_alloc_fn(*st)(reinterpret_cast<void*>(rax), rdx));
+    rax = reinterpret_cast<uint64_t>(get_alloc_fn()(reinterpret_cast<void*>(native::gameData<uint64_t*>(0x1233E1A8)), rdx));
 
     // 0xbc90ba3..0xbc90cad
     // nop
@@ -709,7 +726,7 @@ loc_bc90739:  // from 0xbc906ff
         return;
     }
     st->rdi = rax;
-    *reinterpret_cast<uint64_t*>(st->rdi) = 0xF44B3F0;
+    *reinterpret_cast<uint64_t*>(st->rdi) = native::imageBase() + 0xF44B3F0;
     *reinterpret_cast<uint32_t*>(st->rdi + 8) = 0x3F800000;
     st->xmm7 = _mm_setzero_si128();
     *reinterpret_cast<__m128i*>(st->rdi + 0xC) = st->xmm7;
@@ -765,6 +782,9 @@ loc_bc90739:  // from 0xbc906ff
 
 } // end of function
 
-} // namespace native
+static_assert(offsetof(ChunkState_bc8eb90_c01, rbx) == 0x00, "ChunkState_bc8eb90_c01::rbx must be at +0x00");
+static_assert(offsetof(ChunkState_bc8eb90_c01, r15) == 0x38, "ChunkState_bc8eb90_c01::r15 must be at +0x38");
+static_assert(offsetof(ChunkState_bc8eb90_c01, xmm6) == 0x40, "ChunkState_bc8eb90_c01::xmm6 must be at +0x40");
+static_assert(offsetof(ChunkState_bc8eb90_c01, stack_base) == 0x60, "ChunkState_bc8eb90_c01::stack_base must be at +0x60");
 
-LIFT_FN(sub_bc8eb90, chunk_bc8eb90_c01);
+} // namespace native

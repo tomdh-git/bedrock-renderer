@@ -1,9 +1,6 @@
 // LIFT 0xe809980 size 0x10e 1.26.62.01 sub_e809980
 #include "sub_e809980.h"
-#include <cstring>
-#include <cstddef>
 
-// LIFT_FN(sub_e809980, 0xe809980, Shadow)
 static_assert(sizeof(void*) == 8, "x64");
 
 extern "C" void sub_eec5870(void* rcx, int edx);
@@ -48,6 +45,8 @@ extern "C" void* sub_e809980(void* a0) {
     // 0xe809a80
     return rsi; // 0xe809a80  mov rax,rsi
 }
+
+LIFT_FN(sub_e809980, "sub_e809980", 0xe809980, sub_e809980, nullptr);
 
 #if 0
 0xe809980  push rsi

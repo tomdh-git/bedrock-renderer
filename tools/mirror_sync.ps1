@@ -3,7 +3,7 @@
 #   powershell -File tools\mirror_sync.ps1            create what is missing (hardlinks for files, junctions for directories), report what has diverged
 #   powershell -File tools\mirror_sync.ps1 -Fix       also re-link a diverged file (an editor that saves by replacing the file breaks a hardlink): BlueySenseV2 is the truth
 #
-# Hardlinks: docs\*.md render docs, the two native tools. Junctions: docs\data, docs\functions, docs\progress (already there) and src\client\features\render\native (the native renderer source).
+# Hardlinks: docs\*.md render docs, the two native tools. Junctions: docs\data, docs\functions, docs\progress (already there), src\client\features\render\native (the native renderer source) and tools\framemeter.
 # BlueySenseV2 stays the place where work happens; commit and push from the mirror repo.
 param([switch]$Fix)
 $bs = "C:\Users\Atomi\Desktop\BlueySenseV2"
@@ -34,5 +34,5 @@ $docs | Sort-Object -Unique | ForEach-Object { Link-File "docs\$_" }
 Link-File "tools\native_checklist_gen.py"
 Link-File "tools\sigs\liftcheck.py"
 Link-File "tools\mirror_sync.ps1"
-foreach ($d in @("docs\data","docs\functions","docs\progress","src\client\features\render\native")) { Link-Dir $d }
+foreach ($d in @("docs\data","docs\functions","docs\progress","src\client\features\render\native","tools\framemeter")) { Link-Dir $d }
 Write-Host "mirror in sync; commit and push from $br"

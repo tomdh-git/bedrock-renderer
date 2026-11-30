@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout constants live in sub_e817790.h; cross-check the target model here [V].
 static_assert(sizeof(void*) == 8, "e817790: x64 target");
@@ -31,7 +29,7 @@ extern "C" void sub_e817790(void* self, std::uint16_t key, std::uint32_t value) 
     //   rcx = [0x1230A0C0]; xor rcx,rsp; mov [rsp+0x28],rcx.
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     E817790Registry* reg = static_cast<E817790Registry*>(self); // rax = self throughout
 
@@ -73,7 +71,7 @@ extern "C" void sub_e817790(void* self, std::uint16_t key, std::uint32_t value) 
             reinterpret_cast<void (*)(void*, std::uint32_t, const void*, void**)>(target2)(
                 connection2,                                       // rcx
                 static_cast<std::uint32_t>(r1),                    // 0xe81781d movzx edx,al
-                reinterpret_cast<const void*>(kData_f4ed2c0),      // 0xe817827 lea r8,[0xF4ED2C0]
+                reinterpret_cast<const void*>(imageBase() + 0xF4ED2C0),  // 0xe817827 lea r8,[0xF4ED2C0]
                 &outLocal);                                        // 0xe817833 call qword ptr [0xF99FFA0]
 
             // 0xe817839..0xe81784a: if (outLocal) outLocal->vtable[0x10](outLocal).
@@ -86,7 +84,7 @@ extern "C" void sub_e817790(void* self, std::uint16_t key, std::uint32_t value) 
     }
 
     // 0xe817850..0xe817869: /GS epilogue. rax = cookieStored ^ frame; cmp with [0x1230A0C0]; jne -> failure.
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (gameData<std::uintptr_t>(0x1230A0C0) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // 0xe81786a..0xe817877: failure path (cookie mismatch).
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot)); // 0xe817872 call 0xE951550

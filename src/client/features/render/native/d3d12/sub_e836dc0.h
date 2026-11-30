@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0xe836dc0 size 0x131 1.26.62.01 sub_e836dc0
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native { namespace d3d12 {
 

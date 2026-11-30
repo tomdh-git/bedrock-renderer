@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56cc4f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 // sub_e935700 (0xe935700, lift set): tail jump to sub_392960; single argument in RCX,
@@ -43,11 +40,6 @@ LIFT_FN(sub_56cc4f0, "sub_56cc4f0", 0x56cc4f0, sub_56cc4f0, nullptr);
 
 // Ranges: every instruction of [0x56cc4f0, 0x56cc5df) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-// sub_eea6040 (vendor thunk via data slot 0xF99FFA0): sub_eea6040(RefObj, destructorPtr).
-// sub_eea6040(RefObj, destructorPtr). Called with rcx = RefObj, rdx = vfptr[N]. Returns
-// void; result ignored, so a std::uintptr_t return boundary avoids sizeof(void) in Lift.h.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 void* sub_56cc4f0(void* self) {
     // 0x56cc4f0..0x56cc505
@@ -97,11 +89,11 @@ void* sub_56cc4f0(void* self) {
             if (_InterlockedDecrement(      // 0x56cc581  lock dec dword ptr [rbx+8]
                     reinterpret_cast<volatile long*>(&ref->f8)) == 0) {
                 // 0x56cc587..0x56cc59c  destroy via vfptr[0]
-                sub_eea6040(ref, reinterpret_cast<void**>(ref->vfptr)[0]);  // 0x56cc590  call qword ptr [0xF99FFA0]
+                reinterpret_cast<void(*)(void*)>(reinterpret_cast<void**>(ref->vfptr)[0])(ref);  // 0x56cc590  call qword ptr [0xF99FFA0] (guard) -> call vfptr[0] directly
                 if (_InterlockedDecrement(  // 0x56cc596  lock dec dword ptr [rbx+0xC]
                         reinterpret_cast<volatile long*>(&ref->fc)) == 0) {
                     // 0x56cc59c..0x56cc5ae  destroy via vfptr[1]
-                    sub_eea6040(ref, reinterpret_cast<void**>(ref->vfptr)[1]);  // 0x56cc5a6  call qword ptr [0xF99FFA0]
+                    reinterpret_cast<void(*)(void*)>(reinterpret_cast<void**>(ref->vfptr)[1])(ref);  // 0x56cc5a6  call qword ptr [0xF99FFA0] (guard) -> call vfptr[1] directly
                 }
             }
         }

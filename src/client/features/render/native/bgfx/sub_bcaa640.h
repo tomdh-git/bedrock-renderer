@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -19,7 +17,7 @@ namespace native::bgfx {
 // offsets the function touches are declared; the rest is padding. Verified against the
 // disassembly (rdis dis output).
 struct sub_bcaa640_state {
-    uint64_t field_0x00;           // +0x00  buffer B pointer (byte[0x00] written 0)
+    void*    field_0x00;           // +0x00  buffer B pointer (byte[0x00] written 0)
     uint8_t  pad_0x08[0x8];        // +0x08
     uint64_t field_0x10;           // +0x10  buffer B size-like field (written 0)
     uint64_t field_0x18;           // +0x18  buffer B capacity (read)
@@ -28,7 +26,8 @@ struct sub_bcaa640_state {
     uint8_t  pad_0x30[0x48];       // +0x30 (0x40 = SSO inline buffer address; used as &self+0x40)
     void*    field_0x78;           // +0x78  refcounted object B (vtable slot 4 release)
     uint8_t  pad_0x80[0x8];        // +0x80
-    uint64_t field_0x88;           // +0x88  buffer A pointer (byte[0x88] written 0)
+    void*    field_0x88;           // +0x88  buffer A pointer (byte[0x88] written 0)
+    uint8_t  pad_0x90[0x8];        // +0x90
     uint64_t field_0x98;           // +0x98  buffer A size (written 0)
     uint64_t field_0xA0;           // +0xA0  buffer A capacity (read)
 };                                 // sizeof == 0xA8

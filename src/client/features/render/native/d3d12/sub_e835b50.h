@@ -1,7 +1,5 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <cassert>
+
 
 namespace native::d3d12 {
 
@@ -14,6 +12,8 @@ static_assert(kVecData == 0, "vec data offset");
 static_assert(kVecSize == 8, "vec size offset");
 static_assert(kVecCap == 16, "vec cap offset");
 
-extern "C" void sub_e835b50(void* vec, std::size_t n);
+// sub_e835b50 (0xe835b50, size 0x1a5): vector resize implementation.
+// x64 Microsoft ABI: RCX = vector*, RDX = new_size (size_t), returns void.
+void sub_e835b50(void* vec, std::size_t n);
 
 } // namespace native::d3d12

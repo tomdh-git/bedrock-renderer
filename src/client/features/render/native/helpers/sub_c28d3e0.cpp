@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c28d3e0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -42,10 +39,10 @@ void sub_c28d3e0(sub_c28d3e0_rcx* self) {
     // xmm6 is always zero when used to clear memory; its [rsp+0x20] spill/reload and the
     // rbx/rdi/rsi/r14/r15 pushes are callee-save bookkeeping with no observable effect.
 
-    // Boundary target for all three `call qword ptr [0xF99FFA0]` sites:
-    // sub_eea6040(object, rdx). rdx = 1 is live from the `mov edx,1` at 0xc28d458 and is
-    // not rewritten before the second or third call site in the listing.
-    static native::Boundary<std::uintptr_t, void*, std::uintptr_t> sub_eea6040("sub_eea6040");
+    // The three call sites load a vtable function pointer into RAX, then call through the
+    // compiler's indirect-call guard at 0xF99FFA0 (sub_eea6040). The lift calls the vtable
+    // pointer directly: reinterpret_cast<Fn>(rax)(object, 1).
+    using VtableFn = void (*)(void*, std::uintptr_t);
 
     // All locals declared up front so that goto never jumps over an initialization.
     sub_c28d3e0_rbx* subEntry1 = nullptr;       // rbx: list 1 entry
@@ -126,8 +123,8 @@ L_0xc28d452:
     // 0xc28d452..0xc28d463: block 12 (destroy objB via vtable slot 0)
     //   mov rax,[rcx] / mov rax,[rax]   ; vtable[0]
     //   mov edx,1
-    //   call qword ptr [0xF99FFA0]      ; sub_eea6040(objB, 1)
-    sub_eea6040(objB, 1ui64);
+    //   call qword ptr [0xF99FFA0]      ; guard: call RAX(objB, 1)
+    reinterpret_cast<VtableFn>(*reinterpret_cast<void**>(objB))(objB, 1ui64);
 
 L_0xc28d463:
     // 0xc28d463..0xc28d46c: block 13 (objA = [it+8])
@@ -145,9 +142,9 @@ L_0xc28d46c:
 L_0xc28d472:
     // 0xc28d472..0xc28d481: block 15 (dealloc objA via vtable slot 1)
     //   mov rax,[rcx] / mov rax,[rax+8]   ; vtable[1]
-    //   call qword ptr [0xF99FFA0]        ; sub_eea6040(objA, 1)
+    //   call qword ptr [0xF99FFA0]        ; guard: call RAX(objA, 1)
     //   jmp 0xC28D440
-    sub_eea6040(objA, 1ui64);
+    reinterpret_cast<VtableFn>(reinterpret_cast<void**>(objA)[1])(objA, 1ui64);
     goto L_0xc28d440;
 
 L_0xc28d440:
@@ -206,9 +203,9 @@ L_0xc28d4e2:
 L_0xc28d4e8:
     // 0xc28d4e8..0xc28d4f7: block 29 (dealloc objC via vtable slot 1)
     //   mov rax,[rcx] / mov rax,[rax+8]   ; vtable[1]
-    //   call qword ptr [0xF99FFA0]        ; sub_eea6040(objC, 1)
+    //   call qword ptr [0xF99FFA0]        ; guard: call RAX(objC, 1)
     //   jmp 0xC28D4D0
-    sub_eea6040(objC, 1ui64);
+    reinterpret_cast<VtableFn>(reinterpret_cast<void**>(objC)[1])(objC, 1ui64);
     goto L_0xc28d4d0;
 
 L_0xc28d4d0:

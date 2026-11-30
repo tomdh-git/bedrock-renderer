@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/bgfx/sub_bc7f6e0_chunk_c01.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 

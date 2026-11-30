@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_6ae330 (0x6ae330, size 0xd4, 1.26.62.01): releases the refcounted objects referenced inside a
 // range of 0x18-byte elements ([a0+0x00]..[a0+0x08]), then calls sub_e935700 on a derived pointer
@@ -34,8 +32,6 @@ static_assert(offsetof(Sub6ae330Elem, field08) == 0x08, "sub_6ae330: element ref
 static_assert(offsetof(Sub6ae330Elem, field10) == 0x10, "sub_6ae330: element vfptr object at +0x10");
 static_assert(sizeof(Sub6ae330Elem) == 0x18, "sub_6ae330: element size 0x18");
 
-static constexpr std::uintptr_t kEea6040SlotRva = 0xF99FFA0;  // call qword ptr [0xF99FFA0] = sub_eea6040 (vendor boundary)
-static_assert(kEea6040SlotRva == 0xF99FFA0, "sub_6ae330: eea6040 thunk slot at RVA 0xF99FFA0");
 static constexpr std::uintptr_t kFatalSlotRva = 0xF9A8C78;    // call qword ptr [0xF9A8C78]
 static_assert(kFatalSlotRva == 0xF9A8C78, "sub_6ae330: fatal thunk slot at RVA 0xF9A8C78");
 

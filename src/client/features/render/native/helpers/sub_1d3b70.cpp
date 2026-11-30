@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_1d3b70.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Forward declaration: sub_e935700 is a lift-set callee in namespace native.
 // Its header has a self-referential static_assert bug; forward-declare instead.
@@ -32,13 +29,12 @@ LIFT_FN(sub_1d3b70, "sub_1d3b70", 0x1d3b70, sub_1d3b70, nullptr);
 
 void sub_1d3b70(void* self) {
     // Layout assertion: packed structs match observed offsets (see sub_1d3b70.h).
-static_assert(offsetof(sub_1d3b70_rcx, f18) == 0x18, "sub_1d3b70: rcx+0x18 is range-1 begin");
-static_assert(offsetof(sub_1d3b70_rcx, f20) == 0x20, "sub_1d3b70: rcx+0x20 is range-1 end");
-static_assert(offsetof(sub_1d3b70_rcx, f28) == 0x28, "sub_1d3b70: rcx+0x28 is range-1 capacity/end fallback");
+    static_assert(offsetof(sub_1d3b70_rcx, f18) == 0x18, "sub_1d3b70: rcx+0x18 is range-1 begin");
+    static_assert(offsetof(sub_1d3b70_rcx, f20) == 0x20, "sub_1d3b70: rcx+0x20 is range-1 end");
+    static_assert(offsetof(sub_1d3b70_rcx, f28) == 0x28, "sub_1d3b70: rcx+0x28 is range-1 capacity/end fallback");
 
-// Data-slot RVAs (call qword ptr [slot]; pointer read at call time, brief rule 69).
-static constexpr std::uintptr_t kRvaReleaseSlot = 0xF99FFA0;  // sub_eea6040, boundary/vendor thunk
-static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;     // fail handler (noreturn path, then int3)
+    // Data-slot RVA for the fail handler (noreturn path, then int3).
+    static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;
 
     // x64 Microsoft ABI: RCX = self. RBX, RDI, RSI, R14, R15 are callee-saved.
     void* rsi = self;          // RCX copy
@@ -72,11 +68,14 @@ static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;     // fail handler (n
     }
 
     // 0x1d3bb8..0x1d3bcd: block 7 (first vtable slot release + weak refcount decrement)
+    // 0x1d3bb8: mov rax,[rbx]       ; load vtable
+    // 0x1d3bbb: mov rax,[rax]       ; load vtable slot 0
+    // 0x1d3bbe: mov rcx,rbx         ; this pointer
+    // 0x1d3bc1: call qword ptr [0xF99FFA0]  ; CFG dispatch (jmp rax)
     {
-        auto releaseFn = reinterpret_cast<void (*)(void*)>(
-            *reinterpret_cast<const std::uintptr_t*>(
-                RewriteRegistry::imageBase() + kRvaReleaseSlot));  // mov rdx,[0xF99FFA0] (slot read at call time)
-        releaseFn(rbx);                                                      // call qword ptr [0xF99FFA0] ; rcx = rbx
+        void* vtable = *reinterpret_cast<void**>(rbx);                          // mov rax,[rbx]
+        auto releaseFn = *reinterpret_cast<void (**)(void*)>(vtable);           // mov rax,[rax] (slot 0)
+        releaseFn(rbx);                                                         // call [0xF99FFA0] via CFG -> jmp rax
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(reinterpret_cast<uint8_t*>(rbx) + 0xC)) != 0) {  // lock dec [rbx+0xC]
             goto L_0x1d3ba0;                                                  // jne block4
@@ -84,11 +83,15 @@ static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;     // fail handler (n
     }
 
     // 0x1d3bcd..0x1d3bdf: block 8 (second vtable slot release)
+    // 0x1d3bcd: mov rax,[rbx]       ; load vtable
+    // 0x1d3bd0: mov rax,[rax+8]     ; load vtable slot 1
+    // 0x1d3bd4: mov rcx,rbx         ; this pointer
+    // 0x1d3bd7: call qword ptr [0xF99FFA0]  ; CFG dispatch (jmp rax)
     {
-        auto releaseFn = reinterpret_cast<void (*)(void*)>(
-            *reinterpret_cast<const std::uintptr_t*>(
-                RewriteRegistry::imageBase() + kRvaReleaseSlot));
-        releaseFn(rbx);  // call qword ptr [0xF99FFA0] ; rcx = rbx
+        void* vtable = *reinterpret_cast<void**>(rbx);                          // mov rax,[rbx]
+        auto releaseFn = *reinterpret_cast<void (**)(void*)>(
+            reinterpret_cast<uint8_t*>(vtable) + 8);                            // mov rax,[rax+8] (slot 1)
+        releaseFn(rbx);                                                         // call [0xF99FFA0] via CFG -> jmp rax
     }
     goto L_0x1d3ba0;   // jmp block4
 
@@ -154,9 +157,7 @@ static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;     // fail handler (n
     // 0x1d3c70..0x1d3c8a: block 20 (noreturn fail path)
     L_0x1d3c70:;
     {
-        auto failFn = reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-            *reinterpret_cast<const std::uintptr_t*>(
-                RewriteRegistry::imageBase() + kRvaFailSlot));  // mov rdx,[0xF9A8C78] (slot read at call time)
+        auto failFn = native::gameData<void (*)(void*, void*, void*, void*)>(kRvaFailSlot);
         failFn(nullptr, nullptr, nullptr, nullptr);                             // call qword ptr [0xF9A8C78] ; 4 zeroed args
         __debugbreak();                                                         // int3
         __assume(false);                                                        // int3 is noreturn pad

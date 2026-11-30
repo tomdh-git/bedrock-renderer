@@ -1,10 +1,9 @@
 #pragma once
-#include <cstdint>
 
 namespace native::bgfx {
 
 extern "C" void sub_bcbf110(void* a0);
-extern "C" void sub_e935700(void* p); // forward-declared lift callee
+extern "C" void sub_e935700(void* p, std::uint64_t size); // forward-declared lift callee (rcx,rdx)
 
 // Layout constants
 constexpr std::size_t kOff_0x48 = 0x48;

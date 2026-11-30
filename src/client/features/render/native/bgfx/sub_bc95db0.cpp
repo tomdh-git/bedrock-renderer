@@ -1,10 +1,6 @@
 // LIFT 0xbc95db0 size 0x391 1.26.62.01 sub_bc95db0
 #include "client/features/render/native/bgfx/sub_bc95db0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -101,7 +97,7 @@ void sub_bc95db0(VvSmallString* dst, VvSmallString* src) {
     if (static_cast<int64_t>(saved_src_mSize) < 0) {
         // 0xbc9611b  call 0x75720                             ; -> sub_75720 (noreturn)
         sub_75720(dst);
-        __builtin_unreachable();
+        __assume(false);
     }
 
     // ---- src path selection by size ----
@@ -139,7 +135,7 @@ void sub_bc95db0(VvSmallString* dst, VvSmallString* src) {
             // 0xbc960e6  call 0x9BC830                       ; -> sub_9bc830 (allocSize)
             sub_9bc830(allocSize);
             // handler returns in one path; treat as noreturn here for fail-fast
-            __builtin_unreachable();
+            __assume(false);
         }
         // 0xbc95ec1  mov r14,rax
         // 0xbc95ec4  add r14,0x27
@@ -176,7 +172,7 @@ void sub_bc95db0(VvSmallString* dst, VvSmallString* src) {
     // saved values: r14=new_src_buf, rax=rax_val, rsi=saved_src_mSize, r12=new_cap
     // r13=saved_dst_mCap, r15=saved_dst_mSize
     // rdi = saved_dst_mData (reconstructed)
-    rdi = saved_dst_mData;
+    void* rdi = saved_dst_mData;
 
     // ---- dst old-data handling ----
     // 0xbc95f2f  cmovae rbx,rdi                                ; if dst.mCap>=0x10: rbx = dst.mData (heap ptr for free)
@@ -187,8 +183,9 @@ void sub_bc95db0(VvSmallString* dst, VvSmallString* src) {
     if (static_cast<int64_t>(saved_dst_mSize) < 0) {
         // 0xbc96121  call 0x75720                              ; -> sub_75720 (noreturn)
         sub_75720(dst);
-        __builtin_unreachable();
+        __assume(false);
     }
+    void* r14 = nullptr;
     if (saved_dst_mSize > 0xFULL) {
         // 0xbc95f62..0xbc95fde — heap dst path: alloc + copy old dst
         // 0xbc95f62  mov r12,rdx                                 ; r12 = rdx (=0x1000000010)
@@ -236,7 +233,7 @@ void sub_bc95db0(VvSmallString* dst, VvSmallString* src) {
         void* result2 = std::malloc(allocSize2);
         if (result2 == nullptr) {
             sub_9bc830(allocSize2);
-            __builtin_unreachable();
+            __assume(false);
         }
         r14 = reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(result2) + 0x27ULL) & ~0x1FULL);
         *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) - 8) = result2;
@@ -338,6 +335,6 @@ static_assert(offsetof(native::bgfx::VvSmallString, mSize) == 0x10, "sub_bc95db0
 static_assert(offsetof(native::bgfx::VvSmallString, mCapacity) == 0x18, "sub_bc95db0 reads/writes +0x18 mCapacity");
 static_assert(sizeof(native::bgfx::VvSmallString) == 0x20, "sub_bc95db0 small-string is 0x20 bytes");
 
-} // namespace native::bgfx
-
 LIFT_FN(sub_bc95db0, "sub_bc95db0", 0xbc95db0, sub_bc95db0, &sub_bc95db0_footprint);
+
+} // namespace native::bgfx

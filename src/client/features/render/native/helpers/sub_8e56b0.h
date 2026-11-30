@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -76,8 +74,9 @@ namespace boundary {
 // sub_eea6040 (0xeea6040, boundary/vendor): 1-byte thunk `jmp rax` reached by
 // `call qword ptr [0xF99FFA0]`; RAX holds the target function pointer
 // (out-of-ABI argument), RCX = the object. See native_boundary.tsv row 0xeea6040.
-using eea6040_fn = void(*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install
+// The thunk jumps to RAX with RCX = obj; the target (destructor/operator delete)
+// is a single-argument thiscall. We call the vfptr entry directly.
+using vfunc_fn = void(*)(void* rcx);
 
 } // namespace boundary
 

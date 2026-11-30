@@ -3,16 +3,11 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 namespace native {
 
 namespace {
 
-inline std::uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
 
 inline float dataF(std::uintptr_t rva) {
     // Const game data, read at the same address the original's rip-relative read resolves to.
@@ -136,12 +131,12 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b56a  lea rcx,[rbx+rbx*2]            idxD1*3
     // 0xbc7b56e  lea rdx,[0xF44A0A8]            table T1
     // 0xbc7b575  lea rax,[rax+rax*2]            idxE1*3
-    const TableRow* const t1 =
+    const TableRow* const t1tbl =
         reinterpret_cast<const TableRow*>(imageBase() + kRvaTable1);   // 0xbc7b56e
-    const float t1D1_f0 = t1[idxD1].f0;           // 0xbc7b58e (row lo spilled at [rsp+0x30])
-    const float t1D1_f8 = t1[idxD1].f8;           // 0xbc7b598
-    const float t1E1_f0 = t1[idxE1].f0;           // 0xbc7b584 (row lo spilled at [rsp+0x20])
-    const float t1E1_f8 = t1[idxE1].f8;           // 0xbc7b57d
+    const float t1D1_f0 = t1tbl[idxD1].f0;           // 0xbc7b58e (row lo spilled at [rsp+0x30])
+    const float t1D1_f8 = t1tbl[idxD1].f8;           // 0xbc7b598
+    const float t1E1_f0 = t1tbl[idxE1].f0;           // 0xbc7b584 (row lo spilled at [rsp+0x20])
+    const float t1E1_f8 = t1tbl[idxE1].f8;           // 0xbc7b57d
 
     // ---- channel 2 ----
     // 0xbc7b59f  movss xmm0,[rdi+8]              R in+0x8
@@ -176,7 +171,7 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
         trap78ed0();
     }
 
-    const TableRow* const t2 =
+    const TableRow* const t2tbl =
         reinterpret_cast<const TableRow*>(imageBase() + kRvaTable2);   // 0xbc7b67b
 
     const float diff1 = blended1 - d1;          // 0xbc7b637  subss xmm8,xmm10
@@ -208,8 +203,8 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // w2: 0xbc7b691  mulss xmm3,xmm9   (T2[idxE2].f8 * diff2)
     //     0xbc7b6a1  mulss xmm4,xmm0   (T2[idxD2].f8 * s2a)
     //     0xbc7b6a5  addss xmm4,xmm3
-    float w2 = t2[idxD2].f8 * s2a;              // 0xbc7b6a1
-    w2 += t2[idxE2].f8 * s2b;                   // 0xbc7b691 + 0xbc7b6a5
+    float w2 = t2tbl[idxD2].f8 * s2a;              // 0xbc7b6a1
+    w2 += t2tbl[idxE2].f8 * s2b;                   // 0xbc7b691 + 0xbc7b6a5
 
     // 0xbc7b6a9  movss xmm3,[rdi+0xC]            R in+0xC
     // 0xbc7b6ae  movss xmm5,[0xEFD3410]
@@ -234,15 +229,15 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
 
     // 0xbc7b6e9..0xbc7b6f2   row1 = s1a*rowLo(T1[idxD1]) + s1b*rowLo(T1[idxE1])
     const __m128 row1 =
-        _mm_add_ps(_mm_mul_ps(_mm_set1_ps(s1a), rowLo(&t1[idxD1])),
-                   _mm_mul_ps(_mm_set1_ps(s1b), rowLo(&t1[idxE1])));
+        _mm_add_ps(_mm_mul_ps(_mm_set1_ps(s1a), rowLo(&t1tbl[idxD1])),
+                   _mm_mul_ps(_mm_set1_ps(s1b), rowLo(&t1tbl[idxE1])));
 
     // 0xbc7b71d..0xbc7b723   row2 = s2a*rowLo(T2[idxD2]) + s2b*rowLo(T2[idxE2])
     //     (unpcklps yields {d,d,0,0}; _mm_set1_ps yields {d,d,d,d}; lanes 2,3 are never
     //     stored, so the results are identical where it matters)
     const __m128 row2 =
-        _mm_add_ps(_mm_mul_ps(_mm_set1_ps(s2a), rowLo(&t2[idxD2])),
-                   _mm_mul_ps(_mm_set1_ps(s2b), rowLo(&t2[idxE2])));
+        _mm_add_ps(_mm_mul_ps(_mm_set1_ps(s2a), rowLo(&t2tbl[idxD2])),
+                   _mm_mul_ps(_mm_set1_ps(s2b), rowLo(&t2tbl[idxE2])));
 
     // 0xbc7b743  addps xmm2,[0xF449700]
     outVec = _mm_add_ps(outVec,
@@ -278,7 +273,7 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b7c4  int3                           — handled by trap78ed0() (slot read + __debugbreak)
 }
 
-std::size_t sub_bc7b3a0_footprint(float* out, const float* /*in*/) {
+Footprint sub_bc7b3a0_footprint(float* out, const float* /*in*/) {
     // Bytes written directly by this function: [out, out+8) via movlps (0xbc7b753) and
     // [out+8,out+0xC) via movss (0xbc7b756) — i.e. [out, out+0xC) [V].
     return {{out, 0x0cull}};

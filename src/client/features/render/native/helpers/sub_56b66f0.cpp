@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56b66f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
-#include <intrin.h>
 
 // sub_e935700 is a lift-set callee: a tail-jump thunk to sub_392960. ABI recovered
 // from its disassembly: the single argument arrives in RCX and the result leaves

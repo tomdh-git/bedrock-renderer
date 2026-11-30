@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 
@@ -24,15 +22,14 @@
 //
 // Calls:
 //   sub_9bd4a0  (boundary/os)   tlsGet(&self->tlsSlot)             -> node*
-//   sub_eea6040 (boundary/vendor, indirect-call thunk via slot 0xF99FFA0)
-//                              heap->alloc(0x8C8)                   -> node*
-//                              factory->invoke(factory, &valueSlot) -> void
+//   heap->alloc (vtable slot 1)                   heap->alloc(0x8C8)                   -> node*
+//   factory->invoke (vtable slot 2)               factory->invoke(factory, &valueSlot) -> void
 //   sub_9bd6d0  (boundary/os)   tlsSet(&self->tlsSlot, node)       -> void
 //   sub_eec59f0 (lift set)      _Mtx_lock(&self->mutex)            -> int (0 success)
 //   sub_eec5a10 (lift set)      _Mtx_unlock(&self->mutex)          -> void
 //   sub_eec5a00 (lift set)      _Throw_Cpp_error(int)              -> noreturn
 //   sub_eec59e0 (lift set)      _Xbad_function_call(void)          -> noreturn
-//   0x5aba5fc / 0x5aba63e are indirect calls through data slot 0xF99FFA0 (sub_eea6040)
+//   0x5aba5fc / 0x5aba63e are indirect calls through vtable function pointers (not through sub_eea6040)
 //
 // x64 Microsoft ABI: this in RCX, return RAX = &node->value (void*).
 
@@ -60,8 +57,6 @@ struct sub_5aba5c0Layout {
     static_assert(kNodeSize == kAllocSize, "sub_5aba5c0: node size == alloc size");
     // Global data RVA read for the heap pointer
     static constexpr std::uintptr_t kRvaHeapPtr = 0x1233E1A8; // [data_1233e1a8] heap object pointer
-    // Indirect-call thunk data slot
-    static constexpr std::uintptr_t kSlotF99ffa0 = 0xF99FFA0; // data slot holding sub_eea6040
 };
 
 namespace native {
@@ -82,8 +77,6 @@ native::Boundary<void*, void*> sub_9bd4a0("sub_9bd4a0");
 native::Boundary<void*, void*, void*> sub_9bd6d0("sub_9bd6d0");
 // sub_9bc830 (alloc): allocator OOM handler(size) -> void (return discarded)
 native::Boundary<void*, void*> sub_9bc830("sub_9bc830");
-// sub_eea6040 (vendor): indirect-call thunk via data slot 0xF99FFA0(self, arg) -> void*
-native::Boundary<void*, void*, std::uintptr_t> sub_eea6040("sub_eea6040");
 
 } // namespace native
 

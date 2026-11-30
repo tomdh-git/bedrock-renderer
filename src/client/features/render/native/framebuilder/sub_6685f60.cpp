@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 #if 0
 // Verbatim instructions of sub_6685f60 ([0x6685f60, 0x6685f85), size 0x25):
@@ -28,6 +26,11 @@ namespace boundary {
     // because int3 follows at 0x6685f84. Signature confirmed only for the registers we pass; return type void.
     // [V: rdis dis 0x6685f60 0x25; native_boundary.tsv line 11]
     Boundary<void, void*, void*, void*> sub_78ed0("sub_78ed0");
+
+    // 0xC288650: tail-call target from 0x6685f7a (jmp). Takes three pointer args in rcx, rdx, r8.
+    // Return value passed through rax. Not in native_boundary.tsv; resolved via sub_<rva> fallback.
+    // [V: rdis dis 0xC288650 0x30]
+    Boundary<std::uintptr_t, void*, void*, void*> sub_c288650("sub_c288650");
 } // namespace boundary
 } // namespace native
 
@@ -53,7 +56,7 @@ std::uintptr_t sub_6685f60(void* a0, void* a1, void* a2)
     // 0x6685f7a..0x6685f7f: jmp 0xC288650   (tail call; callee 0xC288650 is outside the lift set and
     //   native_boundary.tsv: not resolved by this unit, see docs/progress/oc_U-EX4.6685f60.md)
     //   0x6685f7a  jmp 0xC288650
-    return sub_c288650(tailThis, a1, a2);   // 0x6685f7a  jmp 0xC288650
+    return native::boundary::sub_c288650(tailThis, a1, a2);   // 0x6685f7a  jmp 0xC288650
 }
 
 LIFT_FN(sub_6685f60, "BgfxFrameBuilder slot 61", 0x6685f60, sub_6685f60, nullptr);

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::d3d12 {
 
@@ -10,9 +8,10 @@ namespace native::d3d12 {
 // ObjB additionally stores at +0x40 and +0x48. Exact C++ type names are unknown; the layout below is
 // asserted statically so any drift from the exe layout fails the build.
 struct SlotObjA {
-    void* vptr;     // 0x00  vtable address, written 0xF4EE1D0  (0xe809cda..0xe809ce1)
+    void* vptr;     // 0x00  vtable address, written 0xF4EE1D0 (0xe809cda..0xe809ce1)
     void* unk08;    // 0x08  copy of the function's 2nd argument (0xe809ce5)
     // 0x10..0x37 not written by this function
+    char pad_0x10[0x38 - 0x10];  // +0x10..0x37 padding, not written by this function
     void* self;     // 0x38  back-pointer, written &objA (0xe809ce9..0xe809ced); read at 0xe809d39
 };                  // sizeof == 0x40: objB begins 0x40 bytes after objA on the stack
 
@@ -20,6 +19,7 @@ struct SlotObjB {
     void* vptr;     // 0x00  vtable address, written 0xF4EE200 (0xe809cf5..0xe809cfc)
     void* unk08;    // 0x08  copy of the function's 2nd argument (0xe809d00)
     // 0x10..0x37 not written by this function
+    char pad_0x10[0x38 - 0x10];  // +0x10..0x37 padding, not written by this function
     void* self;     // 0x38  back-pointer, written &objB (0xe809cf1..0xe809d04); read at 0xe809d15, cleared at 0xe809d31
     void* unk40;    // 0x40  copy of the function's 2nd argument (0xe809d08)
     __int64 state;  // 0x48  written -2 (0xe809cd2)

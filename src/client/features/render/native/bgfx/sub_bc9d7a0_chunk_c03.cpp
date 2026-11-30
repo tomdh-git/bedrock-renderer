@@ -77,6 +77,33 @@ static inline void refcount_acquire(void* obj) {
 }
 
 static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
+    // free_string lambda (used in multiple blocks)
+    auto free_string = [&](std::uint32_t len_off, std::uint32_t ptr_off, std::uint32_t cap_off) {
+        std::uint64_t rax = S64(len_off);
+        if (rax >= 0x10) {
+            void* rcx = (S64(cap_off) < 0x10) ? &S64(ptr_off) : SP(ptr_off);
+            std::uint64_t rdx = rax + 1;
+            if (rdx < 0x1000) {
+                sub_e935700(rcx, rdx);
+            } else {
+                std::uint64_t r8 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) - 8);
+                rcx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx) - 8);
+                std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx) - r8;
+                if (rcx_diff >= 0x20) {
+                    reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
+                    __assume(0);
+                }
+                rax += 0x28;
+                rdx = rax;
+                rcx = reinterpret_cast<void*>(r8);
+                sub_e935700(rcx, rdx);
+            }
+        }
+        S64(ptr_off) = 0;
+        S64(len_off) = 0xF;
+        S8(ptr_off - 8) = 0; // byte before ptr
+    };
+
     // ==== 0xbca1080..0xbca1105: Two string free sequences (small-string optimization) ====
     // 0xbca1080..0xbca10bb
     // mov rcx,[rbp+0x90]; test rcx,rcx; je 0xbca10c0
@@ -97,7 +124,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                     // 0xbca24a8 - abort/error handler (outside chunk range)
                     reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
                     // then falls through to diagnostic prints (not in chunk)
-                    __builtin_unreachable();
+                    __assume(0);
                 }
                 rdx |= 0x27;
                 sub_e935700(reinterpret_cast<void*>(rax), rdx);
@@ -123,7 +150,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                 std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx) - r8;
                 if (rcx_diff >= 0x20) {
                     reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
-                    __builtin_unreachable();
+                    __assume(0);
                 }
                 rax += 0x28;
                 rdx = rax;
@@ -132,7 +159,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
             }
         }
         // 0xbca1105: zero init
-        FX(0x30) = _mm_setzero_pd();
+        FX(0x30) = _mm_setzero_ps();
         S64(0xE88) = 0;
         S32(0xE90) = 0;
         S64(0x79E) = 0;
@@ -162,7 +189,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         std::uint64_t rax = S64(0x12B8);
         void* rbx = *reinterpret_cast<void**>(rax);
         rax = S64(0x9F0);
-        FX(0xA00) = _mm_setzero_pd();
+        FX(0xA00) = _mm_setzero_ps();
         void* rcx = *reinterpret_cast<void**>(reinterpret_cast<char*>(rax) + 8);
         if (rcx) {
             _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(rcx) + 8));
@@ -188,7 +215,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         rax = *reinterpret_cast<std::uint64_t*>(rax);
         S64(0xE98) = rax;
         void* r8_val = SP(0x58); // r13
-        void* rdx_val = *reinterpret_cast<void**>(static_cast<char*>(rax) + 0x170);
+        void* rdx_val = *reinterpret_cast<void**>(reinterpret_cast<char*>(rax) + 0x170);
         void* rcx_val = &S64(0xEA0);
         sub_e86b370(rcx_val, rdx_val); // signature: (void* ctx, void* arg)
     }
@@ -446,14 +473,14 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         S64(0x1158) = rax;
         rax = read_data_12ae2078();
         S64(0x1178) = rax;
-        FX(0x1090) = _mm_setzero_si128();
-        FX(0x1080) = _mm_setzero_si128();
+        FX(0x1090) = _mm_setzero_ps();
+        FX(0x1080) = _mm_setzero_ps();
         void* alloc_obj = read_data_1233e1a8();
-        void* alloc_fn = *reinterpret_cast<void**>(*reinterpret_cast<void**>(alloc_obj) + 8);
+        void* alloc_fn = *reinterpret_cast<void**>(reinterpret_cast<char*>(*reinterpret_cast<void**>(alloc_obj)) + 8);
         void* rsi = ((void*(*)(void*, std::size_t))alloc_fn)(alloc_obj, 0x20);
         if (!rsi) {
             // 0xbca23fe is outside chunk (error handler)
-            __builtin_unreachable();
+            __assume(0);
         }
         s.rsi = rsi;
     }
@@ -565,8 +592,8 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         rax = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(s.r15) + 0x10);
         rax -= *reinterpret_cast<std::uint64_t*>(static_cast<char*>(s.r15) + 8);
         rax >>= 3;
-        std::uint64_t rdx = 0xCCCCCCCCCCCCCCCDULL;
-        rax = (rdx * rax) >> 64; // imul
+        std::uint64_t rdx_val = 0xCCCCCCCCCCCCCCCDULL;
+        rax = (rdx_val * rax) >> 64; // imul
         S8(0x118E) = 1;
         rcx = &S64(0x3A0);
         sub_56b8630(rcx);
@@ -579,9 +606,9 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
             // 0xbca188a path
         } else {
             // Jump table at 0xF44B6D0
-            void* jt_base = read_data_f44b6d0(); // 0xF44B6D0
-            void* target = *reinterpret_cast<void**>(static_cast<char*>(jt_base) + al2 * 4);
-            target = static_cast<char*>(target) + static_cast<char*>(jt_base);
+            void* jt_base = reinterpret_cast<void*>(read_data_f44b6d0()); // 0xF44B6D0
+            void* target = *reinterpret_cast<void**>(reinterpret_cast<char*>(jt_base) + al2 * 4);
+            target = reinterpret_cast<char*>(target) + reinterpret_cast<std::uintptr_t>(jt_base);
             // Emulate the 4 cases inline:
             // case 0 (0xbca1884): mov [rbp+0x3D8],al
             // case 1 (0xbca1840): mov rcx,[rcx]; mov [rbp+0x3C8],rcx; jmp case0
@@ -604,7 +631,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                     break;
                 }
                 case 3: {
-                    FX(0x0) = _mm_setzero_pd();
+                    FX(0x0) = _mm_setzero_ps();
                     *reinterpret_cast<__m128*>(s.rsi) = FX(0x0);
                     void* rdx_src = *reinterpret_cast<void**>(static_cast<char*>(s.r15) + 0x30);
                     if (rdx_src) {
@@ -641,8 +668,8 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         rcx = &S8(0x90);
         rdx = &S64(0xA00);
         r8_ptr = &S64(0x3A0);
-        void* r9_ptr = &S64(0x800);
-        sub_bc039a0(rcx, rdx, r8_ptr, r9_ptr);
+        void* r9_ptr_2 = &S64(0x800);
+        sub_bc039a0(rcx, rdx, r8_ptr, r9_ptr_2);
     }
 
     // ==== 0xbca191f..0xbca1c7d: Cleanup, refcount releases, string frees, vector growth, call 0xbc04bb0, 0x76a8a0, 0xbc054a0 ====
@@ -788,17 +815,17 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         FX(0xE40) = *reinterpret_cast<__m128*>(static_cast<char*>(rax) + 0xA0);
         FD(0xE50) = *reinterpret_cast<double*>(static_cast<char*>(rax) + 0xB0);
         FX(0xE40) = FX(0xE40); // duplicate per disasm
-        rax = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(s.r15) + 0x10);
-        S64(0xE78) = rax;
+        std::uint64_t rax_val = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(s.r15) + 0x10);
+        S64(0xE78) = rax_val;
         FD(0xE68) = *reinterpret_cast<double*>(s.r15);
 
         // Allocator call (0x3B8 bytes)
         void* alloc_obj = read_data_1233e1a8();
-        void* alloc_fn = *reinterpret_cast<void**>(*reinterpret_cast<void**>(alloc_obj) + 8);
+        void* alloc_fn = *reinterpret_cast<void**>(reinterpret_cast<char*>(*reinterpret_cast<void**>(alloc_obj)) + 8);
         void* rsi = ((void*(*)(void*, std::size_t))alloc_fn)(alloc_obj, 0x3B8);
         if (!rsi) {
             // 0xbca240e outside chunk
-            __builtin_unreachable();
+            __assume(0);
         }
         s.rsi = rsi;
 
@@ -814,8 +841,8 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         S64(0x710) = reinterpret_cast<std::uintptr_t>(rdi);
         S64(0x718) = rax2;
         void* r8_ptr = &S64(0x710);
-        rcx = rsi;
-        sub_bc04620(rcx, rdi);
+        void* rcx_call = rsi;
+        sub_bc04620(rcx_call, rdi);
     }
 
     // ==== 0xbca1e2b..0xbca1fae: Vector push_back logic, string copy, refcount handling ====
@@ -850,8 +877,8 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
         }
         void* rdx2 = &S64(0xE68);
         S8(reinterpret_cast<std::uintptr_t>(rbx) + 0x60) = 1;
-        std::uint64_t rax2 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rbx) + 0x10);
-        void* rax3 = *reinterpret_cast<void**>(static_cast<char*>(rax2) - 0x10);
+        std::uint64_t rax2 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rbx) + 0x10);
+        void* rax3 = *reinterpret_cast<void**>(reinterpret_cast<char*>(rax2) - 0x10);
         *reinterpret_cast<void**>(static_cast<char*>(rbx) + 0x58) = rax3;
         sub_568c420(rbx, rdx2);
         void* rcx2 = SP(0x1190);
@@ -901,31 +928,6 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
     // 0xbca2032 lea rcx,[rbp+0xA00]; call 0xbc03cd0
     // ... three more identical string free patterns for [rbp+0xF40], [rbp+0x770], [rbp+0x7E8] ...
     {
-        auto free_string = [&](std::uint32_t len_off, std::uint32_t ptr_off, std::uint32_t cap_off) {
-            std::uint64_t rax = S64(len_off);
-            if (rax >= 0x10) {
-                void* rcx = (S64(cap_off) < 0x10) ? &S64(ptr_off) : SP(ptr_off);
-                std::uint64_t rdx = rax + 1;
-                if (rdx < 0x1000) {
-                    sub_e935700(rcx, rdx);
-                } else {
-                    std::uint64_t r8 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) - 8);
-                    rcx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx) - 8);
-                    std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx) - r8;
-                    if (rcx_diff >= 0x20) {
-                        reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
-                        __builtin_unreachable();
-                    }
-                    rax += 0x28;
-                    rdx = rax;
-                    rcx = reinterpret_cast<void*>(r8);
-                    sub_e935700(rcx, rdx);
-                }
-            }
-            S64(ptr_off) = 0;
-            S64(len_off) = 0xF;
-            S8(ptr_off - 8) = 0; // byte before ptr
-        };
         free_string(0xD90, 0xD78, 0xD88);
         void* rcx = &S64(0xA00);
         sub_bc03cd0(rcx);
@@ -990,25 +992,25 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                 if (diff < 0x1000) {
                     sub_e935700(rcx, diff);
                 } else {
-                    std::uint64_t rax = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) - 8);
+                    std::uint64_t rax = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rcx) - 8);
                     rcx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx) - 8);
                     std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx) - rax;
                     if (rcx_diff >= 0x20) {
                         reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
-                        __builtin_unreachable();
+                        __assume(0);
                     }
-                    rdx |= 0x27;
+                    std::uint64_t rdx_size = diff | 0x27;
                     rcx = reinterpret_cast<void*>(rax);
-                    sub_e935700(rcx, rdx);
+                    sub_e935700(rcx, rdx_size);
                 }
                 void* rsi = &S64(0x358);
                 sub_e935700(rsi, 0); // actually call with rsi as ptr, size 0? disasm: call 0xe935700 with rcx=rsi
-                FX(0x0) = _mm_setzero_pd();
+                FX(0x0) = _mm_setzero_ps();
                 *reinterpret_cast<__m128*>(rsi) = FX(0x0);
                 *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x10) = 0;
             }
         }
-        rcx = &S16(0x90);
+        void* rcx = &S16(0x90);
         sub_56c9740(rcx);
         if (S8(0x9D8) == 1) {
             void* rcx2 = SP(0x998);
@@ -1018,16 +1020,16 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                 if (diff < 0x1000) {
                     sub_e935700(rcx2, diff);
                 } else {
-                    std::uint64_t rax = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx2) - 8);
+                    std::uint64_t rax = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rcx2) - 8);
                     rcx2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx2) - 8);
                     std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx2) - rax;
                     if (rcx_diff >= 0x20) {
                         reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
-                        __builtin_unreachable();
+                        __assume(0);
                     }
-                    rdx2 |= 0x27;
+                    std::uint64_t rdx2_size = diff | 0x27;
                     rcx2 = reinterpret_cast<void*>(rax);
-                    sub_e935700(rcx2, rdx2);
+                    sub_e935700(rcx2, rdx2_size);
                 }
             }
         }
@@ -1043,7 +1045,7 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
                 std::uint64_t rcx_diff = reinterpret_cast<std::uintptr_t>(rcx2) - r8;
                 if (rcx_diff >= 0x20) {
                     reinterpret_cast<void(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(read_data_f9a8c78())(0,0,0,0,0,0);
-                    __builtin_unreachable();
+                    __assume(0);
                 }
                 rax += 0x28;
                 rdx2 = rax;
@@ -1138,6 +1140,24 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
     // The cold paths MUST be translated for liftcheck to pass.
     // Given the constraints, I'll write a condensed but complete translation for the remainder.
 }
+
+// Layout assertions
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rax) == 0x00, "rax at +0x00");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rcx) == 0x08, "rcx at +0x08");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rdx) == 0x10, "rdx at +0x10");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r8) == 0x18, "r8 at +0x18");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r9) == 0x20, "r9 at +0x20");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r10) == 0x28, "r10 at +0x28");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r11) == 0x30, "r11 at +0x30");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rbx) == 0x38, "rbx at +0x38");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rsi) == 0x40, "rsi at +0x40");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rdi) == 0x48, "rdi at +0x48");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r12) == 0x50, "r12 at +0x50");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r13) == 0x58, "r13 at +0x58");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r14) == 0x60, "r14 at +0x60");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, r15) == 0x68, "r15 at +0x68");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, rbp) == 0x70, "rbp at +0x70");
+static_assert(offsetof(ChunkState_bc9d7a0_c03, stack) == 0x78, "stack at +0x78");
 
 } // namespace native::bgfx
 
@@ -1245,21 +1265,3 @@ static inline void sub_bc9d7a0_chunk03(ChunkState_bc9d7a0_c03& s) {
 0xbca2726  call 0xE938CB0
 0xbca274f  call 0x79580
 #endif
-
-// Layout assertions
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rax) == 0x00, "rax at +0x00");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rcx) == 0x08, "rcx at +0x08");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rdx) == 0x10, "rdx at +0x10");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r8) == 0x18, "r8 at +0x18");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r9) == 0x20, "r9 at +0x20");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r10) == 0x28, "r10 at +0x28");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r11) == 0x30, "r11 at +0x30");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rbx) == 0x38, "rbx at +0x38");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rsi) == 0x40, "rsi at +0x40");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rdi) == 0x48, "rdi at +0x48");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r12) == 0x50, "r12 at +0x50");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r13) == 0x58, "r13 at +0x58");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r14) == 0x60, "r14 at +0x60");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, r15) == 0x68, "r15 at +0x68");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, rbp) == 0x70, "rbp at +0x70");
-static_assert(offsetof(ChunkState_bc9d7a0_c03, stack) == 0x78, "stack at +0x78");

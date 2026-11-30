@@ -1,10 +1,6 @@
 // LIFT 0xeec75a0 size 0x6 1.26.62.01 sub_eec75a0
 #include "sub_eec75a0.h"
 
-#include <cmath>
-
-static_assert(sizeof(void*) == 8, "sub_eec75a0: x64 ABI, pointer-sized address space");
-
 namespace native {
 
 // sub_eec75a0 (0xeec75a0, size 0x6, 1.26.62.01).
@@ -25,11 +21,13 @@ namespace native {
 0xeec75a0  jmp qword ptr [0xF9A8E60]
 #endif
 
+static_assert(sizeof(void*) == 8, "sub_eec75a0: x64 ABI, pointer-sized address space");
+
 float sub_eec75a0(float value) {
     // 0xeec75a0..0xeec75a6: jmp qword ptr [0xF9A8E60] ; tail call to floorf via data slot 0xF9A8E60 (value=XMM0, return=XMM0)
     return std::floorf(value);   // 0xeec75a0  jmp qword ptr [0xF9A8E60]
 }
 
-} // namespace native
-
 LIFT_FN(eec75a0, "sub_eec75a0", 0xEEC75A0, sub_eec75a0, nullptr);
+
+} // namespace native

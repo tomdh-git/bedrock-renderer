@@ -106,10 +106,8 @@ tail:
     return sub_e935700(objVtable);
 fail:
     {
-        void* const home5 = nullptr;
-        (void)home5;
         using FailFn = void (__cdecl)(void*, void*, void*, void*);
-        FailFn* const failFn = reinterpret_cast<FailFn*>(*reinterpret_cast<uintptr_t const volatile*>(0x14F9A8C78ULL));
+        FailFn* const failFn = native::gameData<FailFn*>(0xF9A8C78);
         failFn(nullptr, nullptr, nullptr, nullptr);
         __debugbreak();
         return nullptr;

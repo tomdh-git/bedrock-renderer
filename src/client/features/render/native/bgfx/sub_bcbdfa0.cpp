@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcbdfa0.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "x64 ABI");
 
@@ -123,4 +121,4 @@ void* sub_bcbdfa0(void* out, const char* str, std::size_t len, char c4, char c5)
 
 } // namespace native::bgfx
 
-LIFT_FN(sub_bcbdfa0, "sub_bcbdfa0", 0xbcbdfa0, sub_bcbdfa0, nullptr);
+LIFT_FN(sub_bcbdfa0, "sub_bcbdfa0", 0xbcbdfa0, native::bgfx::sub_bcbdfa0, nullptr);

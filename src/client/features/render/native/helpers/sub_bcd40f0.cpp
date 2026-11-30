@@ -133,7 +133,7 @@ void* sub_bcd40f0(void* thisPtr) noexcept {
                     // 0xbcd41a6  xor r8d,r8d
                     // 0xbcd41a9  xor r9d,r9d
                     // 0xbcd41ac  call qword ptr [0xF9A8C78]
-                    auto abortHandler = *reinterpret_cast<AbortHandlerFn*>(0xF9A8C78ULL);
+                    auto abortHandler = native::gameData<AbortHandlerFn>(0xF9A8C78);
                     abortHandler(0, 0, 0, 0, 0);  // noreturn
                     __assume(false);
                 }

@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions live in sub_6692d10.h; repeated here so
 // liftcheck sees them in the source file).

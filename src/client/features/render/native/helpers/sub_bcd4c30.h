@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_e935700 (0xe935700) is a lift-set callee (tail jump to sub_392960);
 // forward-declared here instead of including sub_e935700.h.

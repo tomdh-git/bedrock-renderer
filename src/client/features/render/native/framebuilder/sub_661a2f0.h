@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_661a2f0 (0x661a2f0, size 0xce, 1.26.62.01, "BgfxFrameBuilder slot 30").
 //

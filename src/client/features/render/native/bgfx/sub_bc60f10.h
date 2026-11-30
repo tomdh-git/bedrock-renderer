@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 
@@ -25,7 +23,7 @@ struct SideTable {
 
 struct Frame {
     std::uint8_t pad_0x0000[0x8B4778];
-    SideTable* m_sideTable;  // +0x8B4778 array of per-render-item SideTable* (8 bytes each)
+    SideTable** m_sideTable;  // +0x8B4778 array of per-render-item SideTable* (8 bytes each)
 };
 
 // Allocator handle used by the function: the encoder's bx::AllocatorI*, stored at image slot

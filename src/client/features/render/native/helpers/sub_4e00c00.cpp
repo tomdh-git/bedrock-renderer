@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_4e00c00.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -41,8 +38,11 @@ LIFT_FN(sub_4e00c00, "sub_4e00c00", 0x4e00c00, sub_4e00c00, nullptr);
 0x4e00d25  call 0x9BC830
 #endif
 
-extern "C" uintptr_t sub_eea6040(void* a1, uint64_t a2);
-extern "C" uintptr_t sub_9bc830(uint32_t size);
+// The two `call qword ptr [0xF99FFA0]` sites are the compiler's guarded indirect
+// calls (sub_eea6040 is `jmp rax`): the target is the value the code loads into
+// RAX, so each is lifted as a call through that loaded pointer, never by name.
+using FnGlobal = uintptr_t(__cdecl*)(void* global, uint64_t size);
+using FnDtor = void(__cdecl*)(void* obj);
 
 uintptr_t sub_4e00c00(uintptr_t self, void* a1, void* a2) {
     uintptr_t rax = 0;
@@ -57,19 +57,21 @@ uintptr_t sub_4e00c00(uintptr_t self, void* a1, void* a2) {
 
     // 0x4e00c00..0x4e00c19: basic block 0 (switch)
     // lea rax,[0xF215890]; movsxd rcx,[rax+rcx*4]; add rcx,rax; jmp rcx
+    // The table is read at its real address (image base + RVA); the resulting
+    // target is image base + RVA, compared against the rebased block entries.
     {
-        uintptr_t table_base = 0xF215890ULL;
-        std::int32_t* table = (std::int32_t*)table_base;
-        std::int32_t off = table[(std::uint32_t)self];
-        uintptr_t target = table_base + (uintptr_t)off;
-        switch (target) {
-            case 0x4E00C19: goto L_0x4e00c19;
-            case 0x4E00C20: goto L_0x4e00c20;
-            case 0x4E00C54: goto L_0x4e00c54;
-            case 0x4E00CDE: goto L_0x4e00cde;
-            case 0x4E00D13: goto L_0x4e00d13;
-            default: __assume(0);
-        }
+        const std::int32_t* const kJumpTable =
+            reinterpret_cast<const std::int32_t*>(native::imageBase() + 0xF215890u);
+        void* target = reinterpret_cast<void*>(
+            native::imageBase() + 0xF215890u +
+            static_cast<std::uintptr_t>(
+                static_cast<std::int64_t>(static_cast<std::int32_t>(kJumpTable[(std::uint32_t)self]))));
+        if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00C19u)) goto L_0x4e00c19;
+        if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00C20u)) goto L_0x4e00c20;
+        if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00C54u)) goto L_0x4e00c54;
+        if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00CDEu)) goto L_0x4e00cde;
+        if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00D13u)) goto L_0x4e00d13;
+        __assume(0);
     }
 
     // 0x4e00c19..0x4e00c20: basic block 1
@@ -122,17 +124,19 @@ L_0x4e00c3d:
 
     // 0x4e00c54..0x4e00c7f: basic block 5
     // mov rdi,r8; mov rsi,rdx; mov rbx,[rdx]; mov rcx,[0x1233E1A8];
-    // mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x20; call sub_eea6040;
+    // mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x20; call qword ptr [0xF99FFA0];
     // test rax,rax; je L_0x4e00d1d / jne L_0x4e00c7f
+    // The global is read through native::gameData; the guarded call target is the
+    // pointer loaded into RAX (global->[0]->[8]), called with (global, 0x20).
 L_0x4e00c54:
     {
-        void* global = *(void**)0x1233E1A8ULL;
+        void* global = native::gameData<void*>(0x1233E1A8u);
         rdi = a2;
         rsi = a1;
         rbx = *(void**)a1;
-        rax = (uintptr_t)*(void**)global;
-        rax = (uintptr_t)*(void**)(rax + 8);
-        rax = (uintptr_t)sub_eea6040(global, 0x20ULL);
+        void* fnptr = *(void**)global;
+        fnptr = *(void**)((uintptr_t)fnptr + 8);
+        rax = reinterpret_cast<FnGlobal>(fnptr)(global, 0x20ULL);
         if (rax == 0) goto L_0x4e00d1d;
         goto L_0x4e00c7f;
     }
@@ -181,15 +185,17 @@ L_0x4e00cb3:
     }
 
     // 0x4e00cb9..0x4e00cd2: basic block 9
-    // mov rdx,[rcx]; mov rdx,[rdx+8]; mov rbx,rax; mov rax,rdx; call sub_eea6040;
+    // mov rdx,[rcx]; mov rdx,[rdx+8]; mov rbx,rax; mov rax,rdx; call qword ptr [0xF99FFA0];
     // mov rax,rbx; mov rdx,rsi; fallthrough L_0x4e00cd2
+    // The guarded call target is obj->vtable[1] (the weak-ref dtor), called with
+    // (obj); its result is discarded (rax is restored from rbx afterwards).
 L_0x4e00cb9:
     {
         auto* obj = (sub_4e00c00_rcx*)rcx;
         void* vt = *(void**)obj;
         void* dtor = *(void**)((uintptr_t)vt + 8);
         rbx = (void*)rax;
-        rax = (uintptr_t)sub_eea6040(obj, 0ULL);
+        reinterpret_cast<FnDtor>(dtor)(obj);
         rax = (uintptr_t)rbx;
         rdx = (uintptr_t)rsi;
         goto L_0x4e00cd2;
@@ -265,10 +271,13 @@ L_0x4e00d13:
 
     // 0x4e00d1d..0x4e00d32: basic block 16
     // mov ecx,0x20; mov r14,rax; call sub_9bc830; mov rax,r14; jmp L_0x4e00c7f
+    // sub_9bc830 is the game's real allocation handler (0x9BC830): call it through
+    // a native::Boundary, save/restore rax around it exactly as the original does.
 L_0x4e00d1d:
     {
+        static native::Boundary<void, std::uintptr_t> sub_9bc830("sub_9bc830");
         uintptr_t saved_rax = rax;
-        (void)sub_9bc830(0x20u);
+        sub_9bc830(0x20u);
         rax = saved_rax;
         goto L_0x4e00c7f;
     }

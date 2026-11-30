@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 // sub_6685f60 (0x6685f60, size 0x25, 1.26.62.01): BgfxFrameBuilder slot 61.
 // Body [0x6685f60, 0x6685f85):

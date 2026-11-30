@@ -1,8 +1,6 @@
 // LIFT 0x66397e0 size 0x6d 1.26.62.01 BgfxFrameBuilder slot 74
 #include "sub_66397e0.h"
 
-#include <atomic>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "sub_66397e0: x64 ABI, pointer-sized address space");
 
@@ -49,11 +47,10 @@ void* sub_66397e0(void* selfArg /*RCX: self = BgfxFrameBuilder*/,
     // trampolineTarget is the value the original left in RAX before the call: sub_eea6040's body is
     // `jmp rax`, so RAX is an out-of-ABI argument (the trampoline target) and still holds it at
     // call entry because nothing between the load above and the call below touches RAX.
-    (void)trampolineTarget;  // read kept to mirror the load at 0x66397ef
-
-    // 0x66397f6  call qword ptr [0xF99FFA0]   ->  native::boundary::g_eea6040_thunk (sub_eea6040,
-    //          boundary/vendor; body `jmp rax` -> tails to the vtable-slot-74 target).
-    const std::uint8_t callResult = native::boundary::g_eea6040_thunk(self, out);
+    // 0x66397f6  call qword ptr [0xF99FFA0]   -> guarded indirect call: net effect is
+    //          *RAX(self, out) where RAX = vtable-slot-74 target loaded above; result in AL.
+    const std::uint8_t callResult =
+        reinterpret_cast<native::boundary::eea6040_fn>(trampolineTarget)(self, out);
 
     // 0x66397fc  test al,al
     // 0x66397fe  je short 0x6639832          ; AL == 0 -> zero path
@@ -107,7 +104,7 @@ void* sub_66397e0(void* selfArg /*RCX: self = BgfxFrameBuilder*/,
 
 } // namespace native
 
-LIFT_FN(sub_66397e0, "BgfxFrameBuilder slot 74", 0x66397e0, sub_66397e0, nullptr);
+LIFT_FN(sub_66397e0, "BgfxFrameBuilder slot 74", 0x66397e0, native::sub_66397e0, nullptr);
 
 #if 0
 // Verbatim instructions of the function (rdis dis 0x66397e0 0x6d); machine-checked by

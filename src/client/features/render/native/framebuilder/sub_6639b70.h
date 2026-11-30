@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -41,11 +39,10 @@ static constexpr std::size_t kSlot86OffsetVfptr = 0x0;
 static constexpr std::size_t kSlot86OffsetIndex = 0x6F8;
 static constexpr std::size_t kVtableSlot54Offset = 0x298;
 
-// Global data referenced by this function (RVAs relative to image base).
-// data_eec8060: single float, default return value.
-// data_f2bf170: array of 5 floats, indexed by this+0x6F8 (0..4).
-extern const float data_eec8060;
-extern const float data_f2bf170[5];
+// Global data referenced by this function (RVAs relative to image base, read via
+// native::gameData<float>(rva) / imageBase() + rva, never as fixed addresses):
+// data_eec8060: single float at RVA 0xEEC8060, default return value.
+// data_f2bf170: array of 5 floats at RVA 0xF2BF170, indexed by this+0x6F8 (0..4).
 
 namespace native {
 

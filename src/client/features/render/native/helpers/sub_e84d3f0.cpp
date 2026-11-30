@@ -1,11 +1,9 @@
 // LIFT 0xe84d3f0 size 0x12f 1.26.62.01 sub_e84d3f0
+// CHUNK 0xe84d3f0..0xe84d51f
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e84d3f0.h"
 #include "client/features/render/native/helpers/sub_ebce650.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -45,12 +43,12 @@ void sub_e84d3f0(void* start, void* end, void* output, void* unused) noexcept {
     // 0xe84d41c  mov rsi,rdx              // rsi = end
     // 0xe84d41f  mov rdi,rcx              // rdi = start
     // 0xe84d422  add rdi,0x20             // rdi = start + 0x20  (-> entry + 0x20)
-    // 0xe84d426  lea r12,[0xF847A07]      // r12 = constant pointer
-    // 0xe84d42d  jmp short 0xE84D449      // goto L_0xe84d449
+    // 0xe84d426  lea r12,[0xF847A07]      // r12 = constant pointer (rebased: imageBase() + 0xF847A07)
+    // 0xe84d42d  jmp short 0xE84D449      // goto L_0xe8d449
     // -> if jmp goto L_0xe84d449
     void* rsi = end;
     char* rdi_base = (char*)start + 0x20;
-    void* r12 = reinterpret_cast<void*>(0xF847A07ULL);
+    void* r12 = reinterpret_cast<void*>(native::imageBase() + 0xF847A07ULL);
     OutputEntry* r8 = (OutputEntry*)output;
 
     // Main loop: blocks 3/4 alternate, blocks 5-11 handle non-zero flag entries
@@ -98,14 +96,14 @@ void sub_e84d3f0(void* start, void* end, void* output, void* unused) noexcept {
             // 0xe84d478  call 0xEBCE610         // ebx = sub_ebce610(entry+0x20, 0x7FFFFFFF)
             // 0xe84d47d  nop
             // 0xe84d47e  mov ebx,eax
-            // 0xe84d480  mov rcx,[0x12ADF800]   // rcx = global pointer
+            // 0xe84d480  mov rcx,[0x12ADF800]   // rcx = global pointer (rebased: gameData(0x12ADF800))
             // 0xe84d487  test rcx,rcx
             // 0xe84d48a  je short 0xE84D4E0     // if global == 0 goto L_0xe84d4e0
             // -> if *(&data_12adf800) == 0 goto L_0xe84d4e0
             // -> if *(&data_12adf800) != 0 goto L_0xe84d48c
             OutputEntry* saved_r8 = r8;
             int ebx = sub_ebce610(rdi_base, 0x7FFFFFFF);
-            void* g_12adf800 = *reinterpret_cast<void**>(0x12ADF800ULL);
+            void* g_12adf800 = native::gameData<void*>(0x12ADF800);
 
             if (g_12adf800 == nullptr) {
                 // 0xe84d4e0..0xe84d4e7: basic block 10
@@ -159,21 +157,16 @@ void sub_e84d3f0(void* start, void* end, void* output, void* unused) noexcept {
                 // 0xe84d49f..0xe84d4d1: basic block 8
                 // 0xe84d49f  lea r14d,[rbx+1]     // r14d = ebx + 1
                 // 0xe84d4a3  movsxd r8,r14d       // r8 = (long long)(int)(ebx + 1)
-                // 0xe84d4a6  mov rax,[rcx]        // rax = *g_12ADF800 (vtable ptr; read but unused for call)
-                // 0xe84d4a9  mov rax,[rax+8]      // rax = vtable[1] (read but unused for call)
-                // 0xe84d4ad  mov r10,[0xF99FFA0]  // r10 = sub_eea6040 function pointer
-                // 0xe84d4b4  mov dword ptr [rsp+0x28],0  // stack arg = 0
-                // 0xe84d4bc  mov qword ptr [rsp+0x20],0  // stack arg = 0
-                // 0xe84d4c5  xor r9d,r9d          // r9d = 0
-                // 0xe84d4c8  call r10             // r15 = sub_eea6040(g_12ADF800, rdx, ebx+1, 0, 0, 0)
-                // 0xe84d4cb  nop
-                // 0xe84d4cc  mov r15,rax
-                // 0xe84d4cf  jmp short 0xE84D4E7  // goto block 11
+                // 0xe84d4a6  mov rax,[rcx]        // rax = *g_12adf800 (vtable pointer; read, feeds next read)
+                // 0xe84d4a9  mov rax,[rax+8]      // rax = vtable[1] = guarded-indirect-call target
+                // 0xe84d4c8  call r10             // CFG dispatch; target lands in rax
+                // Lift: call through the target value (rax) directly. Never load the CFG dispatch
+                // slot and never name the dispatch routine.
                 int r14d = ebx + 1;
                 long long r8_arg = (long long)(int)r14d;
-                // Vtable reads at 0xe84d4a6 and 0xe84d4a9 are performed but their results
-                // are not used for the call; the call goes through r10 = [0xF99FFA0].
-                void* r15 = sub_eea6040(g_12adf800, rdx, r8_arg, 0, 0, 0);
+                void* target = reinterpret_cast<void**>(g_12adf800)[1];
+                using EeaCall = void* (*)(void*, void*, long long, int, long long, int);
+                void* r15 = reinterpret_cast<EeaCall>(target)(g_12adf800, rdx, r8_arg, 0, 0, 0);
 
                 // 0xe84d4e7..0xe84d510: basic block 11
                 // 0xe84d4e7  mov rax,[rbp-0x10]   // rax = saved_r8

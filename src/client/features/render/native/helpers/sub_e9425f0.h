@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 // sub_e9425f0 (0xe9425f0, size 0x13, 1.26.62.01): transparent allocator forwarder.
 //

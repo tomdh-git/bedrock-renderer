@@ -97,13 +97,13 @@ extern "C" void sub_e806410(void* a0, void* a1) {
         *(void**)((char*)rax + 0x18) = rcx3;
     }
     // 0xe8064fe
-    void* data = *(void**)0x12ADF800;
+    void* data = native::gameData<void*>(0x12ADF800);
     if (data) {
         void** vtbl = *(void***)data;
         auto fn = (void(*)(void*,void*,void*,void*,void*,int,void*))vtbl[1]; // [rax+8]
-        void* slot = *(void**)0xF99FFA0;
-        // args: rcx=data, rdx=0, r8=0, r9=0, [rsp+0x20]=0, [rsp+0x28]=0
-        ((void(*)(void*,void*,void*,void*,void*,int,void*))slot)(data, nullptr, nullptr, nullptr, 0, 0, nullptr);
+        // call qword ptr [0xF99FFA0] is CFG-guarded: target is in RAX (vtbl[1])
+        using Fn = void(*)(void*,void*,void*,void*,void*,int,void*);
+        reinterpret_cast<Fn>(fn)(data, nullptr, nullptr, nullptr, nullptr, 0, nullptr);
         (void)fn;
     }
     // 0xe80652e
@@ -111,10 +111,4 @@ extern "C" void sub_e806410(void* a0, void* a1) {
 }
 
 // LIFT_FN registry entry
-// native::registry::register_fn("sub_e806410", 0xe806410, &sub_e806410);
-@9@<|channel|>assistant<|channel|>analysis<|message|>Wait the loop logic: original loop continues while cmp equal and r8 >= 0 after decrement. My for loop breaks when not equal. But after decrement if r8>=0 (jae) jumps back to compare. If r8 <0 (unsigned) exits. I used if (r8>=0) continue; else break. Good. But r8 is ptrdiff_t; after decrement could be -1. Compare unsigned? original `jae` treats r8 unsigned. Since r8 starts nonnegative and decrements, when r8=0, decrement -> -1 as unsigned huge >=0? Wait jae after sub r8,1: if r8 (unsigned) >=0 always true unless underflow? Actually sub sets flags; jae means unsigned >=. After sub, if result unsigned >= 0 always except... jae is carry flag clear. sub of 0 -1 sets carry, so jae false. So exits when r8 was 0. My `if (r8 >= 0)` where r8 is signed ptrdiff_t: after decrement r8=-1, signed >=0 false -> break. Good. But if r8 started huge? no.
-
-The boundary call: original calls slot with r8d=0, r9d=0, [rsp+0x20]=0 (qword), [rsp+0x28]=0 (dword). I passed (data, nullptr, nullptr, nullptr, 0, 0, nullptr) -> rdx=null, r8=null(0), r9=null(0), then stack args: r8d? Let me map: Microsoft ABI: rcx, rdx, r8, r9, then stack. Original: rcx=data, rdx=0 (xor r8d? wait r8d zeroed -> r8=0 but r8 is 4th? Let's check: xor r8d,r8d sets r8=0 (3rd arg). xor r9d,r9d sets r9=0 (4th arg). [rsp+0x20]=0 (5th arg). [rsp+0x28]=0 (6th arg, dword but slot expects? unknown). Actually call target sub_eea6040 signature unknown. We just call via slot with same args. I'll keep as is.
-
-Now create dossier.<|end|><|start|> fileList to=assistant<|channel|>analysis <|constrain|>xml<|message|><rfl:parameter name="command">
-mkdir -p docs/functions 2>/dev/null; python -c "print('ok')"
+LIFT_FN(sub_e806410, "sub_e806410", 0xe806410, sub_e806410, nullptr);

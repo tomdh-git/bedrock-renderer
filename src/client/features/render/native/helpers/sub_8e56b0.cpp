@@ -1,8 +1,6 @@
 // LIFT 0x8e56b0 size 0x78 1.26.62.01 sub_8e56b0
 #include "sub_8e56b0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -75,7 +73,7 @@ void sub_8e56b0(void* nodeArg) {
                 //   0x8e5707  mov rcx,rbx              ; RCX = obj
                 //   0x8e570a  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor)
                 void** const vfptr = *(void***)obj;
-                boundary::g_eea6040_thunk(obj, vfptr[0]);   // 0x8e570a  call qword ptr [0xF99FFA0]
+                reinterpret_cast<boundary::vfunc_fn>(vfptr[0])(obj);   // 0x8e570a  call qword ptr [0xF99FFA0]
 
                 // 0x8e5710  lock dec dword ptr [rbx+0xC]   ; W *(obj+0xC): count0xC -1
                 //   0x8e5714  jne short 0x8E56D0           ; count0xC != 0 -> release current
@@ -87,7 +85,7 @@ void sub_8e56b0(void* nodeArg) {
                     //   0x8e5719  mov rax,[rax+8]          ; R vfptr[1] (operator delete) -> RAX
                     //   0x8e571d  mov rcx,rbx              ; RCX = obj
                     //   0x8e5720  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor)
-                    boundary::g_eea6040_thunk(obj, vfptr[1]);   // 0x8e5720  call qword ptr [0xF99FFA0]
+                    reinterpret_cast<boundary::vfunc_fn>(vfptr[1])(obj);   // 0x8e5720  call qword ptr [0xF99FFA0]
                 }
             }
         }

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -19,9 +17,10 @@ struct sub_bc2c040_state {
                                    //        as arg2 (rdx) to the two vtable calls        // 0xbc2c089  lea r15,[rcx+0x38]
     uint64_t f0x70;               // +0x70  written 0, then the result of the first
                                    //        vtable call                               // 0xbc2c08d / 0xbc2c0bc
-    sub_bc2be20_state be20;       // +0x78  sub-object copied by sub_0xbc2be20 (0x2A0 bytes)
+    uint8_t be20[0x2A0];          // +0x78  sub-object copied by sub_0xbc2be20 (0x2A0 bytes)
                                    //        0x78 + 0x2A0 = 0x318                     // 0xbc2c0f6  call 0xBC2BE20
     uint8_t*  buf;                // +0x318 buffer pointer (16-byte zeroed, then assigned)
+    uint64_t  f0x320;             // +0x320 padding to align size at 0x328
                                    //                                        // 0xbc2c10b / 0xbc2c1a5
     uint64_t size;                // +0x328 written with a2->field_8                  // 0xbc2c1af  mov [r14+0x328],rsi
     uint64_t cap;                 // +0x330 written with the capacity (r12)            // 0xbc2c1b6  mov [r14+0x330],r12

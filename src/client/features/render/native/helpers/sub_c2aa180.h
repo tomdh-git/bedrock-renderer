@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -16,12 +14,8 @@ bool sub_e32a220(void* a0, void* buf);
 void* sub_e935700(void* a0);
 
 // sub_eea6040 (vendor boundary via data slot 0xF99FFA0; docs/data/native_boundary.tsv).
-// The thunk at 0xeea6040 is a one-byte `jmp rax`; g_eea6040_thunk(RCX = object, RDX = target funcptr)
-// moves RDX into RAX and jumps through the data slot, so the net effect is target(object).
-namespace boundary {
-using eea6040_fn = void(*)(void* rcx, void* rdx);
-extern eea6040_fn g_eea6040_thunk;   // resolved from Sigs.json at install
-} // namespace boundary
+// The thunk at 0xeea6040 is a one-byte `jmp rax`; the data slot at 0xF99FFA0 holds a function pointer
+// called as target(object, vfptr_entry). Lifted code reads it via native::gameData.
 
 } // namespace native
 

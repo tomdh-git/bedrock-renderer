@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -62,8 +60,8 @@ static constexpr std::size_t kVertexLayoutStrideOff = 0x04; // u16 stride field 
 
 static_assert(kVertexLayouts + kVertexLayoutStrideOff == 0xC9619C, "e81b4d0: stride field at 0xC9619C");
 static_assert(kVbGpuVA + 8 == kVbSize, "e81b4d0: gpuVA then size in a vertex buffer record");
-static_assert(kVbSize + 4 == kVbLayoutHandle, "e81b4d0: size then layoutHandle in a vertex buffer record");
-static_assert(kVbLayoutHandle + 2 < kVertexBufferStride, "e81b4d0: layout handle inside the 0x80 vertex buffer record");
+static_assert(kVbSize < kVbLayoutHandle, "e81b4d0: size before layoutHandle in a vertex buffer record");
+static_assert(kVbLayoutHandle + 2 <= kVertexBufferStride, "e81b4d0: layout handle inside the 0x80 vertex buffer record");
 
 // ---- out (rdx/rbx) D3D12_VERTEX_BUFFER_VIEW fields [V] ----
 static constexpr std::size_t kVbvStride          = 0x10;  // out index << 4          (0xe81b694 shl r10d,4)

@@ -1,7 +1,6 @@
 // LIFT 0xbc6af50 size 0x1f3 1.26.62.01 BgfxFrameBuilder slot 82
 #include "client/features/render/native/bgfx/sub_bc6af50.h"
 
-#include <cstring>
 
 // Layout assertion: stack buffer at rsp+0x24 is 0x9C bytes before the cookie
 // slot at rsp+0xC0 (0xC0 - 0x24 = 0x9C == memset count). [V]
@@ -20,6 +19,7 @@ uint32_t sub_bc6af50(uint8_t a1, uint32_t* a2) {
     std::uintptr_t cookie_slot =
         cookie_global ^ reinterpret_cast<std::uintptr_t>(&cookie_slot);
 
+    // Declare all variables upfront to avoid C2362 (init skipped by goto).
     // 0xbc6af75..0xbc6af8b: entry checks
     //   test cl,cl; je 0xBC6B053   (a1 == 0 -> second path)
     //   mov rdi,rdx; test rdx,rdx; je 0xBC6B053  (a2 == nullptr -> second path)
@@ -31,25 +31,27 @@ uint32_t sub_bc6af50(uint8_t a1, uint32_t* a2) {
     //   mov rbp,[0xF9A8780]     (rbp = fn2 pointer)
     //   xor r12d,r12d           (counter = 0)
     //   jmp short 0xBC6AFC1     (-> LOOP_BODY)
-// 0xbc6afaa  jmp short 0xBC6AFC1
-// 0xbc6afac  nop [rax]
+    std::uint8_t buffer[kMemsetSize];
+    std::uint8_t* gArrayPtr = nullptr;
+    std::uint8_t sil = 0;
+    std::uint64_t counter = 0;
+    void* (*fn1)(void*, int, int) = nullptr;
+    int (*fn2)(void*, int, void*) = nullptr;
+    void* v1 = nullptr;
+    void* v2 = nullptr;
+    int r = 0;
+
     if (a1 == 0 || a2 == nullptr) {
         goto second_path;
     }
+    // 0xbc6afaa..0xbc6afac: jmp short 0xBC6AFC1; nop [rax] (entry -> loop_body)
 
-    std::uint8_t buffer[kMemsetSize];
-    std::uint8_t* gArrayPtr =
-        reinterpret_cast<std::uint8_t*>(
-            RewriteRegistry::imageBase() + kDataArrayBase);
-    std::uint8_t sil = 0;
-    std::uint64_t counter = 0;
-
-    // Local function pointers (cached from data slots, as the original caches
-    // them in r13/rbp/rbx/r15). [V]
-    auto fn1 = reinterpret_cast<void* (*)(void*, int, int)>(
+    gArrayPtr = reinterpret_cast<std::uint8_t*>(
+        RewriteRegistry::imageBase() + kDataArrayBase);
+    fn1 = reinterpret_cast<void* (*)(void*, int, int)>(
         *reinterpret_cast<void**>(
             RewriteRegistry::imageBase() + kDataSlot_Fn1));
-    auto fn2 = reinterpret_cast<int (*)(void*, int, void*)>(
+    fn2 = reinterpret_cast<int (*)(void*, int, void*)>(
         *reinterpret_cast<void**>(
             RewriteRegistry::imageBase() + kDataSlot_Fn2));
 
@@ -81,24 +83,23 @@ loop_body:
 
     // 0xbc6aff1..0xbc6affb: call r13  -> fn1(nullptr, 2, 5)
     //   xor ecx,ecx; mov edx,2; mov r8b,5; call r13
-    void* v1 = fn1(nullptr, 2, kFn1Arg3);
+    v1 = fn1(nullptr, 2, kFn1Arg3);
 
     // 0xbc6affe..0xbc6b009: call r13  -> fn1(v1, 1, 5)
     //   mov rcx,rax; mov edx,1; mov r8b,5; call r13
-    void* v2 = fn1(v1, 1, kFn1Arg3);
+    v2 = fn1(v1, 1, kFn1Arg3);
 
     // 0xbc6b00c..0xbc6b017: call rbp  -> fn2(&buffer, 3, v2)
     //   mov rcx,r14; mov edx,3; mov r8,rax; call rbp
-    int r = fn2(reinterpret_cast<void*>(buffer), kFn2Arg2, v2);
+    r = fn2(reinterpret_cast<void*>(buffer), kFn2Arg2, v2);
 
     // 0xbc6b019..0xbc6b026: test eax,eax; sete al; cmp sil,bl; setb cl;
     //   test al,cl; je short 0xBC6AFB0   (if !(r==0 && sil<a1) -> LOOP)
     if (!((r == 0) && (sil < a1))) {
         goto loop;
     }
+    // 0xbc6b028..0xbc6b02a: jmp short 0xBC6B039; nop [rax+rax] (-> store)
 
-// 0xbc6b028  jmp short 0xBC6B039
-// 0xbc6b02a  nop [rax+rax]
     goto store;
 
 skip_store_check:
@@ -126,54 +127,52 @@ second_path:
     // 0xbc6b053..0xbc6b077: second path setup (a1==0 or a2==nullptr)
     //   lea rdi,[rsp+0x24]; memset(buffer,0,0x9C); buffer[0]=0x50000009C;
     //   buffer[11]=2; mov rbx,[0xF9A8770] (fn1)
-    {
-        std::uint8_t buffer2[kMemsetSize];
-        std::memset(buffer2, 0, kMemsetSize);
-        *reinterpret_cast<std::uint64_t*>(buffer2) = kBufInitVal;
-        *reinterpret_cast<std::uint32_t*>(buffer2 + kStackBufDwordOff) = kBufDwordVal;
+    std::memset(buffer, 0, kMemsetSize);
+    *reinterpret_cast<std::uint64_t*>(buffer) = kBufInitVal;
+    *reinterpret_cast<std::uint32_t*>(buffer + kStackBufDwordOff) = kBufDwordVal;
 
-        auto fn1b = reinterpret_cast<void* (*)(void*, int, int)>(
-            *reinterpret_cast<void**>(
-                RewriteRegistry::imageBase() + kDataSlot_Fn1));
-        auto fn2b = reinterpret_cast<int (*)(void*, int, void*)>(
-            *reinterpret_cast<void**>(
-                RewriteRegistry::imageBase() + kDataSlot_Fn2));
+    fn1 = reinterpret_cast<void* (*)(void*, int, int)>(
+        *reinterpret_cast<void**>(
+            RewriteRegistry::imageBase() + kDataSlot_Fn1));
+    fn2 = reinterpret_cast<int (*)(void*, int, void*)>(
+        *reinterpret_cast<void**>(
+            RewriteRegistry::imageBase() + kDataSlot_Fn2));
 
-        // 0xbc6b086..0xbc6b09d: fn1(nullptr,2,5); fn1(v1,1,5)
-        void* v1b = fn1b(nullptr, 2, kFn1Arg3);
-        void* v2b = fn1b(v1b, 1, kFn1Arg3);
+    // 0xbc6b086..0xbc6b09d: fn1(nullptr,2,5); fn1(v1,1,5)
+    v1 = fn1(nullptr, 2, kFn1Arg3);
+    v2 = fn1(v1, 1, kFn1Arg3);
 
-        // 0xbc6b09f..0xbc6b0b1: mov r15,[0xF9A8780]; fn2(&buffer,3,v2b)
-        //   mov r15,[0xF9A8780]; mov rcx,rdi; mov edx,3; mov r8,rax; call r15
-        int rb = fn2b(reinterpret_cast<void*>(buffer2), kFn2Arg2, v2b);
+    // 0xbc6b09f..0xbc6b0b1: mov r15,[0xF9A8780]; fn2(&buffer,3,v2b)
+    //   mov r15,[0xF9A8780]; mov rcx,rdi; mov edx,3; mov r8,rax; call r15
+    r = fn2(reinterpret_cast<void*>(buffer), kFn2Arg2, v2);
 
-        // 0xbc6b0b4..0xbc6b0b6: sete sil  (sil = (rb == 0))
-        sil = (rb == 0) ? 1u : 0u;
+    // 0xbc6b0b4..0xbc6b0b6: sete sil  (sil = (rb == 0))
+    sil = (r == 0) ? 1u : 0u;
 
-        // 0xbc6b0ba..0xbc6b0c5: second memset + reinit buffer
-        //   mov r8d,0x9C; mov rcx,rdi; xor edx,edx; call 0xEBCE430
+    // 0xbc6b0ba..0xbc6b0cf: second memset + reinit buffer
+    //   mov r8d,0x9C; mov rcx,rdi; xor edx,edx; call 0xEBCE430
 // 0xbc6b0ba  mov r8d,0x9C
 // 0xbc6b0c0  mov rcx,rdi
 // 0xbc6b0c3  xor edx,edx
 // 0xbc6b0c5  call 0xEBCE430
 // 0xbc6b0ca  mov [rsp+0x24],r14
 // 0xbc6b0cf  mov dword ptr [rsp+0x2C],2
-        std::memset(buffer2, 0, kMemsetSize);
-        *reinterpret_cast<std::uint64_t*>(buffer2) = kBufInitVal;
-        *reinterpret_cast<std::uint32_t*>(buffer2 + kStackBufDwordOff) = kBufDwordVal;
+    std::memset(buffer, 0, kMemsetSize);
+    *reinterpret_cast<std::uint64_t*>(buffer) = kBufInitVal;
+    *reinterpret_cast<std::uint32_t*>(buffer + kStackBufDwordOff) = kBufDwordVal;
 
-        // 0xbc6b0d7..0xbc6b0ee: fn1(nullptr,2,5); fn1(v1,1,5)
-        void* v1c = fn1b(nullptr, 2, kFn1Arg3);
-        void* v2c = fn1b(v1c, 1, kFn1Arg3);
+    // 0xbc6b0d7..0xbc6b0ee: fn1(nullptr,2,5); fn1(v1,1,5)
+    v1 = fn1(nullptr, 2, kFn1Arg3);
+    v2 = fn1(v1, 1, kFn1Arg3);
 
-        // 0xbc6b0f0..0xbc6b0fb: fn2(&buffer,3,v2c)
-        //   mov rcx,rdi; mov edx,3; mov r8,rax; call r15
-        int rc = fn2b(reinterpret_cast<void*>(buffer2), kFn2Arg2, v2c);
+    // 0xbc6b0f0..0xbc6b0fb: fn2(&buffer,3,v2c)
+    //   mov rcx,rdi; mov edx,3; mov r8,rax; call r15
+    r = fn2(reinterpret_cast<void*>(buffer), kFn2Arg2, v2);
 
-        // 0xbc6b0fe..0xbc6b101: cmp eax,1; adc sil,9
-        //   sil = sil + 9 + (rc == 0 ? 1 : 0)
-        sil = static_cast<std::uint8_t>(sil + 9u + (rc == 0 ? 1u : 0u));
-    }
+    // 0xbc6b0fe..0xbc6b101: cmp eax,1; adc sil,9
+    //   sil = sil + 9 + (rc == 0 ? 1 : 0)
+    sil = static_cast<std::uint8_t>(sil + 9u + (r == 0 ? 1u : 0u));
+
     goto epilogue;
 
 epilogue:

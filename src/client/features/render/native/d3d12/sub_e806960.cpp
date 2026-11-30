@@ -3,9 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e806960.h"
 #include "client/features/render/native/d3d12/sub_e834520.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "e806960 x64");
 

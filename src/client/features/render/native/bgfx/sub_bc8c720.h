@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -41,8 +39,9 @@ struct sub_bc8c720_state {
 struct sub_bc8c720_entry {
     uint8_t pad_0x00[8];           // +0x00
     void* field_0x08;              // +0x08  refcounted object pointer
-    uint8_t pad_0x10[0x7];         // +0x10
+    uint8_t pad_0x10[0x8];         // +0x10
     uint8_t field_0x18;            // +0x18  type byte; == 2 releases the object
+    uint8_t pad_0x19[0xF];         // +0x19
 };                                 // sizeof == 0x28
 
 static_assert(offsetof(sub_bc8c720_state, field_0x00) == 0x00, "sub_0xbc8c720: self+0x00");

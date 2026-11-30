@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc68e40_chunk2.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -15,34 +13,48 @@ extern "C" void sub_ebce390(void* out, const std::uint8_t* src, std::uint32_t co
 extern "C" void sub_bc6abd0(void* ctx, void* cmdbuf);                                      // 0xbc6abd0
 extern "C" void* sub_bc68840(void* out_struct, void* cmdbuf, void* arg3, std::uint32_t arg4); // 0xbc68840
 
-// Vendor boundary thunk via data slot 0xF99FFA0
-// sub_eea6040 at 0xeea6040 is a "jmp rax" thunk - caller loads vtable function into rax first.
-// Returns its result in rax (the exe sign-extends it with cdqe at the call sites).
-inline std::int64_t eea6040_call(void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
-                                 void* arg5, void* arg6, void* arg7, void* arg8) {
-    using Fn = std::int64_t (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
-                                void*, void*, void*, void*);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-    return fn(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+// Call a vtable function pointer directly (the game uses CFG thunk at 0xF99FFA0 which does `jmp rax`;
+// we call the function pointer in rax directly). All observed vtable calls pass up to 8 args after self.
+using VTableFn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
+                          void*, void*, void*, void*);
+inline void call_vtable_fn(void* fn, void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
+                           void* arg5, void* arg6, void* arg7, void* arg8) {
+    reinterpret_cast<VTableFn>(fn)(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+}
+
+// Call a vtable function pointer that returns int64_t (for cases with cdqe after call).
+using VTableFnInt64 = std::int64_t (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
+                                       void*, void*, void*, void*);
+inline std::int64_t call_vtable_fn_int64(void* fn, void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
+                                         void* arg5, void* arg6, void* arg7, void* arg8) {
+    return reinterpret_cast<VTableFnInt64>(fn)(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 } // namespace
+
+// Forward declaration for LIFT_FN
+void sub_bc68e40_chunk2_step(ChunkState_bc6a600* state);
 
 // Chunk 2 state: live at 0xbc6a600
 // rcx = Context*, rdx = CommandBuffer* (position at [rdx], data at rdx+8)
 // rbx = data pointer base (set to rsi+8 at 0xbc6a802)
 // r13 = command data base (rdx+8 from entry)
 // r12, r14, r15, rbp = temporaries (mapped to state fields)
+// Layout matches the x64 ABI register save area and stack frame:
+//   ctx at +0x00 (8 bytes), pos at +0x08 (4 bytes), 4 bytes padding,
+//   data at +0x10 (8 bytes), rbx at +0x18, r12 at +0x20, r14 at +0x28, r15 at +0x30, rbp at +0x38,
+//   stack[0x108] at +0x40. Total size 0x148.
 struct ChunkState_bc6a600 {
-    void* ctx;                    // rcx
-    std::uint32_t pos;            // [rsi] = cmdbuf->position
-    std::uint8_t* data;           // [rsi+8] = cmdbuf->data (r13)
-    std::uint8_t* rbx;            // data pointer base (set at 0xbc6a802)
-    std::uint64_t r12;
-    std::uint64_t r14;
-    std::uint64_t r15;
-    std::uint64_t rbp;
-    std::uint8_t stack[0x108];    // stack frame (rsp+0x00..rsp+0x107)
+    void* ctx;                    // +0x00
+    std::uint32_t pos;            // +0x08
+    std::uint32_t pad_0x0C;       // +0x0C: padding for 8-byte alignment
+    std::uint8_t* data;           // +0x10
+    std::uint8_t* rbx;            // +0x18
+    std::uint64_t r12;            // +0x20
+    std::uint64_t r14;            // +0x28
+    std::uint64_t r15;            // +0x30
+    std::uint64_t rbp;            // +0x38
+    std::uint8_t stack[0x108];    // +0x40
 };
 
 // LIFT_FN registration
@@ -56,6 +68,32 @@ void sub_bc68e40_chunk2_step(ChunkState_bc6a600* state) {
     std::uint8_t* data_ptr = state->data;  // r13
     std::uint8_t* rbx = state->rbx;
     std::uint8_t* stack = state->stack;
+    std::uint8_t* src_ptr = nullptr;
+    std::uint32_t count = 0;
+    std::uint64_t table_base = 0;
+    std::uint16_t idx = 0;
+    std::uint64_t r8 = 0;
+    std::uint16_t val = 0;
+    std::uint16_t val2 = 0;
+    std::uint32_t r15d = 0;
+    std::uint32_t r9d = 0;
+    std::uint32_t ecx = 0;
+    std::uint32_t eax = 0;
+    std::uint32_t ecx2 = 0;
+    void* renderer = nullptr;
+    void* vtable = nullptr;
+    void* fn = nullptr;
+    void* target = nullptr;
+    void* result_ptr = nullptr;
+    std::int64_t result_int = 0;
+    std::int64_t ret_val = 0;
+    std::uint8_t* table = nullptr;
+    std::uint32_t check = 0;
+    std::uint64_t rax = 0;
+    std::uint8_t* r14 = nullptr;
+    std::uint8_t* r8_ptr = nullptr;
+    std::uint8_t edx_val = 0;
+    std::uint8_t cmd = 0;
     
     // Prologue: push r15..rbx, sub rsp,0x108; rsi=rdx, rdi=rcx; [rdx]=0
     // Note: This chunk starts mid-function at 0xbc6a600, which is the tail of case 0x09.
@@ -71,9 +109,9 @@ void sub_bc68e40_chunk2_step(ChunkState_bc6a600* state) {
     state->pos = pos;
     // 0xbc6a608  add rdx,r13
     // 0xbc6a60b  lea rcx,[rsp+0x90]
-    std::uint8_t* src_ptr = data_ptr + pos;
+    src_ptr = data_ptr + pos;
     // 0xbc6a613  mov r8d,2
-    std::uint32_t count = 2;
+    count = 2;
     // 0xbc6a619  call 0xEBCE390
     sub_ebce390(stack + 0x90, src_ptr, count);
     
@@ -124,17 +162,17 @@ void sub_bc68e40_chunk2_step(ChunkState_bc6a600* state) {
     
     // 0xbc6a66c..0xbc6a697: stack_97 == 1 path - table lookup at [0x12AE1748]
     // 0xbc6a66c  mov rax,[0x12AE1748]
-    std::uint64_t table_base = *reinterpret_cast<std::uint64_t*>(RewriteRegistry::imageBase() + 0x12AE1748);
+    table_base = *reinterpret_cast<std::uint64_t*>(RewriteRegistry::imageBase() + 0x12AE1748);
     // 0xbc6a673  movzx ecx,word ptr [rsp+0x8C]
-    std::uint16_t idx = *reinterpret_cast<std::uint16_t*>(stack + 0x8C);
+    idx = *reinterpret_cast<std::uint16_t*>(stack + 0x8C);
     // 0xbc6a67b  lea r8,[rcx+rcx*8]
-    std::uint64_t r8 = idx + idx * 8;
+    r8 = idx + idx * 8;
     // 0xbc6a67f  lea r8,[r8+r8*2]
     r8 = r8 + r8 * 2;
     // 0xbc6a683  add r8,rcx
     r8 += idx;
     // 0xbc6a686  movzx eax,word ptr [rax+r8+0x1DBD0C8]
-    std::uint16_t val = *reinterpret_cast<std::uint16_t*>(table_base + r8 + 0x1DBD0C8);
+    val = *reinterpret_cast<std::uint16_t*>(table_base + r8 + 0x1DBD0C8);
     // 0xbc6a68f  mov [rsp+0x8C],ax
     *reinterpret_cast<std::uint16_t*>(stack + 0x8C) = val;
     
@@ -279,34 +317,34 @@ loc_bc6a697:
     // 0xbc6a787  lea r8,[rcx+rcx*4]
     r8 = idx + idx * 4;
     // 0xbc6a78b  movzx ecx,word ptr [rax+r8*4+0x1DA90C8]
-    std::uint16_t val2 = *reinterpret_cast<std::uint16_t*>(table_base + r8 * 4 + 0x1DA90C8);
+    val2 = *reinterpret_cast<std::uint16_t*>(table_base + r8 * 4 + 0x1DA90C8);
     // 0xbc6a794  mov [rsp+0x6A],cx
     *reinterpret_cast<std::uint16_t*>(stack + 0x6A) = val2;
     // 0xbc6a799  movzx r15d,word ptr [rax+r8*4+0x1DA90D8]
-    std::uint32_t r15d = *reinterpret_cast<std::uint16_t*>(table_base + r8 * 4 + 0x1DA90D8);
+    r15d = *reinterpret_cast<std::uint16_t*>(table_base + r8 * 4 + 0x1DA90D8);
     // 0xbc6a7a2  and r15d,0x1000
     r15d &= 0x1000;
     // 0xbc6a7a9  mov r9d,[rsp+0x60]
-    std::uint32_t r9d = *reinterpret_cast<std::uint32_t*>(stack + 0x60);
+    r9d = *reinterpret_cast<std::uint32_t*>(stack + 0x60);
     // 0xbc6a7ae  add r9d,[rax+r8*4+0x1DA90D4]
     r9d += *reinterpret_cast<std::uint32_t*>(table_base + r8 * 4 + 0x1DA90D4);
     // 0xbc6a7b6  cmp r15w,1
     // 0xbc6a7bb  mov ecx,2
     // 0xbc6a7c0  sbb ecx,0
-    std::uint32_t ecx = (r15d >= 1) ? 2 : (2 - 1); // sbb ecx,0 with CF from cmp
+    ecx = (r15d >= 1) ? 2 : 1; // sbb ecx,0 with CF from cmp
     // 0xbc6a7c3  shl r9d,cl
     r9d <<= ecx;
     // 0xbc6a7c6  mov [rsp+0x60],r9d
     *reinterpret_cast<std::uint32_t*>(stack + 0x60) = r9d;
     // 0xbc6a7cb  mov eax,[rax+r8*4+0x1DA90D0]
-    std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(table_base + r8 * 4 + 0x1DA90D0);
+    eax = *reinterpret_cast<std::uint32_t*>(table_base + r8 * 4 + 0x1DA90D0);
     // 0xbc6a7d3  test eax,eax
     // 0xbc6a7d5  je short 0xBC6A7E7
     if (eax != 0) {
         // 0xbc6a7d7  shr eax,cl
         eax >>= ecx;
         // 0xbc6a7d9  mov ecx,[rsp+0x98]
-        std::uint32_t ecx2 = *reinterpret_cast<std::uint32_t*>(stack + 0x98);
+        ecx2 = *reinterpret_cast<std::uint32_t*>(stack + 0x98);
         // 0xbc6a7e0  cmp ecx,eax
         // 0xbc6a7e2  cmovb eax,ecx
         if (ecx2 < eax) {
@@ -348,7 +386,7 @@ loc_bc6a802:
     state->pos = pos + 1;
     pos += 1;
     // 0xbc6a820  movzx eax,byte ptr [rsp+0x70]
-    std::uint8_t cmd = stack[0x70];
+    cmd = stack[0x70];
     
     // 0xbc6a820..0xbc6a828: if cmd == 0x19 goto epilogue
     // 0xbc6a820  movzx eax,byte ptr [rsp+0x70]
@@ -373,25 +411,25 @@ loc_bc6a802:
     
     // 0xbc6a838..0xbc6a886: cmd 0x1A path - renderer cleanup
     // 0xbc6a838  mov rcx,[rdi+0x1EBF2D0]
-    void* renderer = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2D0);
+    renderer = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2D0);
     // 0xbc6a83f  test rcx,rcx
     // 0xbc6a842  je short 0xBC6A869
     if (renderer != nullptr) {
         // 0xbc6a844  mov rax,[rcx]
-        void* vtable = *reinterpret_cast<void**>(renderer);
+        vtable = *reinterpret_cast<void**>(renderer);
         // 0xbc6a847  mov rax,[rax+8]
-        void* fn1 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
+        fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
         // 0xbc6a84b  call qword ptr [0xF99FFA0]
-        std::int64_t result = reinterpret_cast<std::int64_t>(eea6040_call(renderer, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr));
+        result_int = call_vtable_fn_int64(fn, renderer, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
         // 0xbc6a851  cdqe
         // 0xbc6a853  lea rax,[rax+rax*4]
-        result = result + result * 4;
+        result_int = result_int + result_int * 4;
         // 0xbc6a857  lea rcx,[0x127CA010]
-        std::uint8_t* table = reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase() + 0x127CA010);
+        table = reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase() + 0x127CA010);
         // 0xbc6a85e  mov rax,[rcx+rax*8+8]
-        void* target = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(table) + result * 8 + 8);
+        target = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(table) + result_int * 8 + 8);
         // 0xbc6a863  call qword ptr [0xF99FFA0]
-        eea6040_call(target, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
+        call_vtable_fn(target, nullptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
     }
     
 loc_bc6a869:
@@ -425,7 +463,7 @@ loc_bc6a89b:
     // 0xbc6a8a7  mov word ptr [rsp+0xB8],0
     *reinterpret_cast<std::uint16_t*>(stack + 0xB8) = 0;
     // 0xbc6a8b1  mov rax,0x2D000000500
-    std::uint64_t rax = 0x2D000000500;
+    rax = 0x2D000000500;
     // 0xbc6a8bb  mov [rsp+0xBC],rax
     *reinterpret_cast<std::uint64_t*>(stack + 0xBC) = rax;
     // 0xbc6a8c3  mov dword ptr [rsp+0xC4],0
@@ -455,7 +493,7 @@ loc_bc6a89b:
     // 0xbc6a911  add rdx,rbx
     src_ptr = rbx + pos;
     // 0xbc6a914  lea r14,[rsp+0xB0]
-    std::uint8_t* r14 = stack + 0xB0;
+    r14 = stack + 0xB0;
     // 0xbc6a91c  mov r8d,0x40
     count = 0x40;
     // 0xbc6a922  mov rcx,r14
@@ -482,41 +520,41 @@ loc_bc6a89b:
     
     // 0xbc6a949..0xbc6a95b: Call sub_bc68840(rcx=r14, rdx=[rsi] cmdbuf, r8=&ctx[0x1EBF2F2], r9d=stack_98)
     // 0xbc6a949  lea r8,[rdi+0x1EBF2F2]
-    std::uint8_t* r8_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2F2);
+    r8_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2F2);
     // 0xbc6a950  movzx edx,byte ptr [rsp+0x98]
-    std::uint8_t edx_val = stack[0x98];
+    edx_val = stack[0x98];
     // 0xbc6a958  mov rcx,r14
     // rdx is still cmdbuf pointer (&pos) from entry to the chunk; rcx = r14 (the 0x40-byte struct)
     // 0xbc6a95b  call 0xBC68840
-    void* result = sub_bc68840(r14, reinterpret_cast<void*>(&state->pos), r8_ptr, edx_val);
+    result_ptr = sub_bc68840(r14, reinterpret_cast<void*>(&state->pos), r8_ptr, edx_val);
     
     // 0xbc6a960  mov [rdi+0x1EBF2D0],rax
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2D0) = result;
+    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2D0) = result_ptr;
     // 0xbc6a967  test rax,rax
     // 0xbc6a96a  setne [rdi+0x1EBF2EC]
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2EC) = (result != nullptr) ? 1 : 0;
+    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2EC) = (result_ptr != nullptr) ? 1 : 0;
     // 0xbc6a971  je short 0xBC6A9A4
-    if (result == nullptr) {
+    if (result_ptr == nullptr) {
         goto loc_bc6a9a4;
     }
     
     // 0xbc6a973..0xbc6a980: Call sub_eea6040 and process result
     // 0xbc6a973  mov rcx,[rax]
-    void* vtable = *reinterpret_cast<void**>(result);
+    vtable = *reinterpret_cast<void**>(result_ptr);
     // 0xbc6a976  mov rdx,[rcx+8]
-    void* fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
+    fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
     // 0xbc6a97a  mov rcx,rax
     // 0xbc6a97d  mov rax,rdx
     // 0xbc6a980  call qword ptr [0xF99FFA0]
-    std::int64_t ret_val = reinterpret_cast<std::int64_t>(eea6040_call(result, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr));
+    ret_val = call_vtable_fn_int64(fn, result_ptr, nullptr, nullptr, 0, 0, nullptr, nullptr, nullptr, nullptr);
     
     // 0xbc6a986  cdqe
     // 0xbc6a988  lea rax,[rax+rax*4]
     ret_val = ret_val + ret_val * 4;
     // 0xbc6a98c  lea rcx,[0x127CA010]
-    std::uint8_t* table = reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase() + 0x127CA010);
+    table = reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase() + 0x127CA010);
     // 0xbc6a993  cmp dword ptr [rcx+rax*8+0x1C],1
-    std::uint32_t check = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(table) + ret_val * 8 + 0x1C);
+    check = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(table) + ret_val * 8 + 0x1C);
     // 0xbc6a998  sete [rdi+0x1EBF2F0]
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x1EBF2F0) = (check == 1) ? 1 : 0;
     // 0xbc6a99f  jmp 0xBC68E6D
@@ -548,14 +586,15 @@ loc_bc6a9a4:
 // Layout assertions
 static_assert(offsetof(ChunkState_bc6a600, ctx) == 0x00, "ctx at +0x00");
 static_assert(offsetof(ChunkState_bc6a600, pos) == 0x08, "pos at +0x08");
-static_assert(offsetof(ChunkState_bc6a600, data) == 0x0C, "data at +0x0C");
-static_assert(offsetof(ChunkState_bc6a600, rbx) == 0x10, "rbx at +0x10");
-static_assert(offsetof(ChunkState_bc6a600, r12) == 0x18, "r12 at +0x18");
-static_assert(offsetof(ChunkState_bc6a600, r14) == 0x20, "r14 at +0x20");
-static_assert(offsetof(ChunkState_bc6a600, r15) == 0x28, "r15 at +0x28");
-static_assert(offsetof(ChunkState_bc6a600, rbp) == 0x30, "rbp at +0x30");
-static_assert(offsetof(ChunkState_bc6a600, stack) == 0x38, "stack at +0x38");
-static_assert(sizeof(ChunkState_bc6a600) == 0x38 + 0x108, "state size 0x140");
+static_assert(offsetof(ChunkState_bc6a600, pad_0x0C) == 0x0C, "pad at +0x0C");
+static_assert(offsetof(ChunkState_bc6a600, data) == 0x10, "data at +0x10");
+static_assert(offsetof(ChunkState_bc6a600, rbx) == 0x18, "rbx at +0x18");
+static_assert(offsetof(ChunkState_bc6a600, r12) == 0x20, "r12 at +0x20");
+static_assert(offsetof(ChunkState_bc6a600, r14) == 0x28, "r14 at +0x28");
+static_assert(offsetof(ChunkState_bc6a600, r15) == 0x30, "r15 at +0x30");
+static_assert(offsetof(ChunkState_bc6a600, rbp) == 0x38, "rbp at +0x38");
+static_assert(offsetof(ChunkState_bc6a600, stack) == 0x40, "stack at +0x40");
+static_assert(sizeof(ChunkState_bc6a600) == 0x148, "state size 0x148");
 
 // Verbatim log of every call instruction in [0xbc6a600, 0xbc6a9c3) (rdis dis output, two spaces after address):
 #if 0

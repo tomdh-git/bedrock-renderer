@@ -4,9 +4,6 @@
 #include "client/features/render/native/helpers/sub_56aea80.h"
 #include "client/features/render/rewrite/RewriteRegistry.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // 0xE935700, lift set: tail jump to sub_392960; the argument arrives in rcx and
 // the size in rdx is dead inside the callee (declared in sub_e935700.h).

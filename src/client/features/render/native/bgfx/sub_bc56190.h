@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -64,10 +62,6 @@ struct Q9 {
 };
 
 // Read-only data constants read by the function (absolute addresses in the 1.26.62.01 image [V]):
-static constexpr std::uintptr_t kRecipNumeratorAddr = 0xEEC8060;  // 0xbc56296 movss xmm0,[0xEEC8060]
-static constexpr std::uintptr_t kSignMaskAddr = 0xEF3F050;        // 0xbc56424 movaps xmm10,[0xEF3F050]
-static constexpr std::uintptr_t kFailSlotAddr = 0xF9A8C78;        // 0xbc56600 call qword ptr [0xF9A8C78] (import slot)
-
 // Layout constants for the offsets used by 0xbc56190 [V]:
 static constexpr std::size_t kOutF08Offset = 0x08;
 static constexpr std::size_t kOutF10Offset = 0x10;

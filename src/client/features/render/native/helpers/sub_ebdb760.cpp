@@ -51,4 +51,4 @@ uint64_t sub_ebdb760_lifted(void) {
 
 } // namespace native
 
-LIFT_FN(sub_ebdb760, "sub_ebdb760", 0xEBDB760, sub_ebdb760_lifted, nullptr);
+LIFT_FN(sub_ebdb760, "sub_ebdb760", 0xEBDB760, native::sub_ebdb760_lifted, nullptr);

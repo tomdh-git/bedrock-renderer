@@ -4,13 +4,10 @@
 // 0xbc7373c  call 0xEBCE5E0
 // 0xbc7375b  call 0xBC76330
 #include "sub_bc735b0.h"
-#include <cstdint>
 
 static_assert(0x0 == 0x0);
 static_assert(0x8 == 0x8);
 static_assert(0x10 == 0x10);
-
-extern "C" int sub_ebce5e0(char* s, int n);
 
 namespace native::bgfx {
 
@@ -29,12 +26,20 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc735c3  setb r10b
     // 0xbc735c7  or r10b,al
     // 0xbc735ca  jne short 0xBC735D8
+    
+    // Pre-declare all variables to avoid goto initialization skipping
     char* msg = nullptr;
     char* rdi = nullptr;
+    std::uint32_t ecx = 0;
+    std::uint64_t r9v = 0;
+    std::uint32_t r10v = 0;
+    std::uint64_t edxv = 0;
+    std::uint32_t r8v = 0;
+
     if (cx >= 2 && dl == 1) {
         // 0xbc735cc  lea rdi,[0xF806679]
         // 0xbc735d3  jmp 0xBC736BE
-        rdi = reinterpret_cast<char*>(0xF806679);
+        rdi = reinterpret_cast<char*>(native::imageBase() + 0xF806679);
         goto finish;
     }
 
@@ -46,8 +51,8 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc735e7  lea rdi,[0xF7F5BA8]
     // 0xbc735ee  jmp 0xBC736BE
     if (!(cx < 2)) {
-        if ((reinterpret_cast<volatile std::uint8_t*>(0x12ADFA52)[0] & 1) == 0) {
-            rdi = reinterpret_cast<char*>(0xF7F5BA8);
+        if ((reinterpret_cast<volatile std::uint8_t*>(native::imageBase() + 0x12ADFA52)[0] & 1) == 0) {
+            rdi = reinterpret_cast<char*>(native::imageBase() + 0xF7F5BA8);
             goto finish;
         }
     }
@@ -64,7 +69,7 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     {
         std::uint32_t eax = stackFlags;
         if ((eax & 0xF000) && (eax & 0x800000)) {
-            rdi = reinterpret_cast<char*>(0xF80273C);
+            rdi = reinterpret_cast<char*>(native::imageBase() + 0xF80273C);
             goto finish;
         }
     }
@@ -77,8 +82,8 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc73626  lea rdi,[0xF7F5B33]
     // 0xbc7362d  jmp 0xBC736BE
     if (!(r8w < 2)) {
-        if ((reinterpret_cast<volatile std::uint8_t*>(0x12ADFA51)[0] & 0x80) == 0) {
-            rdi = reinterpret_cast<char*>(0xF7F5B33);
+        if ((reinterpret_cast<volatile std::uint8_t*>(native::imageBase() + 0x12ADFA51)[0] & 0x80) == 0) {
+            rdi = reinterpret_cast<char*>(native::imageBase() + 0xF7F5B33);
             goto finish;
         }
     }
@@ -95,16 +100,15 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc7365f  mov r10d,7
     // 0xbc73665  cmovae r10d,r8d
     // 0xbc73669  test dl,dl
-    // 0xbc7366b  mov edx,0x80
     // 0xbc73670  cmove rdx,r9
     // 0xbc73674  mov r8d,0x1C0
     // 0xbc7367a  cmove r8d,r10d
     // 0xbc7367e  and r8d,ecx
-    std::uint32_t ecx = *reinterpret_cast<std::uint16_t*>(0x12ADF818 + static_cast<std::int64_t>(r9d) * 2 + 0x15AC);
-    std::uint64_t r9v = (cx >= 2) ? 0x10u : 2u;
-    std::uint32_t r10v = (cx >= 2) ? 0x38u : 7u;
-    std::uint64_t edxv = (dl == 0) ? r9v : 0x80u;
-    std::uint32_t r8v = (dl == 0) ? r10v : 0x1C0u;
+    ecx = *reinterpret_cast<std::uint16_t*>(native::imageBase() + 0x12ADF818 + static_cast<std::int64_t>(r9d) * 2 + 0x15AC);
+    r9v = (cx >= 2) ? 0x10u : 2u;
+    r10v = (cx >= 2) ? 0x38u : 7u;
+    edxv = (dl == 0) ? r9v : 0x80u;
+    r8v = (dl == 0) ? r10v : 0x1C0u;
     r8v &= ecx;
 
     // 0xbc73681..0xbc7369e
@@ -117,7 +121,7 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc73695  lea rdi,[0xF7EFB38]
     // 0xbc7369c  jmp short 0xBC736BE
     if ((stackFlags & 0xF000) && r8v && !(ecx & 0x800)) {
-        rdi = reinterpret_cast<char*>(0xF7EFB38);
+        rdi = reinterpret_cast<char*>(native::imageBase() + 0xF7EFB38);
         goto finish;
     }
 
@@ -125,7 +129,7 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
     // 0xbc7369e  test r8d,r8d
     // 0xbc736a1  je short 0xBC73695
     if (r8v == 0) {
-        rdi = reinterpret_cast<char*>(0xF7EFB38);
+        rdi = reinterpret_cast<char*>(native::imageBase() + 0xF7EFB38);
         goto finish;
     }
 
@@ -142,7 +146,7 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
         std::uint8_t r8b = ((eax & 0x800) == 0) ? 1 : 0;
         std::uint8_t cl = static_cast<std::uint8_t>((ecx >> 13) & 1);
         if (((cl | r8b) & 1) == 0) {
-            rdi = reinterpret_cast<char*>(0xF80C0B2);
+            rdi = reinterpret_cast<char*>(native::imageBase() + 0xF80C0B2);
             goto finish;
         }
 
@@ -167,12 +171,12 @@ void sub_bc735b0(std::int32_t cx, std::uint8_t dl, std::uint16_t r8w, std::int32
         // 0xbc73756  mov edx,0x1006762
         // 0xbc7375b  call 0xBC76330                                ; -> sub_bc76330
         // 0xbc73760  jmp short 0xBC73703
-        if ((eax & 0x200000) && (reinterpret_cast<volatile std::uint8_t*>(0x12ADFA50)[0] & static_cast<std::uint8_t>(edxv)) == 0) {
+        if ((eax & 0x200000) && (reinterpret_cast<volatile std::uint8_t*>(native::imageBase() + 0x12ADFA50)[0] & static_cast<std::uint8_t>(edxv)) == 0) {
             struct Slot { char* p; std::int32_t n; };
             Slot slot;
-            slot.p = reinterpret_cast<char*>(0xF847A07);
+            slot.p = reinterpret_cast<char*>(native::imageBase() + 0xF847A07);
             slot.n = 0;
-            rdi = reinterpret_cast<char*>(0xF80C07A);
+            rdi = reinterpret_cast<char*>(native::imageBase() + 0xF80C07A);
             std::int32_t len = sub_ebce5e0(rdi, 0x7FFFFFFF);
             if (len != 0) {
                 slot.n = len;
@@ -204,8 +208,8 @@ finish:
     // 0xbc736fd  mov [rsi+8],eax
     // 0xbc73700  mov [rsi],rdi
     {
-        std::uint32_t a = static_cast<std::uint32_t>(sub_ebce5e0(rdi, 0x7FFFFFFF));
-        char* rcx = reinterpret_cast<char*>(0xF847A07);
+        std::int32_t a = sub_ebce5e0(rdi, 0x7FFFFFFF);
+        char* rcx = reinterpret_cast<char*>(native::imageBase() + 0xF847A07);
         if (a == 0) {
             rdi = rcx;
         }
@@ -214,7 +218,7 @@ finish:
             *reinterpret_cast<std::uint32_t*>(slot + 0x10) = 0x1006762;
             *reinterpret_cast<char**>(slot + 0x0) = rcx;
             *reinterpret_cast<std::uint32_t*>(slot + 0x8) = 0;
-            std::uint32_t b = static_cast<std::uint32_t>(sub_ebce5e0(rdi, static_cast<std::int32_t>(a)));
+            std::int32_t b = sub_ebce5e0(rdi, a);
             if (b != 0) {
                 *reinterpret_cast<std::uint32_t*>(slot + 0x8) = b;
                 *reinterpret_cast<char**>(slot + 0x0) = rdi;

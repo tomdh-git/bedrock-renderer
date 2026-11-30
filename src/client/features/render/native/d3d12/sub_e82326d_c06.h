@@ -2,8 +2,6 @@
 // LIFT 0xe82326d size 0xa276 1.26.62.01 sub_e82326d
 // CHUNK 0xe82c101..0xe82d4be
 
-#include <cstddef>
-#include <cstdint>
 
 struct ChunkState_e82326d_c06 {
     void* rbx_base;   // 'this' pointer, base object

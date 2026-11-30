@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8fc640.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions mirrored from the header so the compiled source carries them too.
 static_assert(offsetof(native::helpers::sub_e8fc640_list, vtable) == 0x0, "sub_0xe8fc640 list+0x0 field");
@@ -38,9 +35,7 @@ namespace native::helpers {
 
 // [0xF99FFA0] is the control-flow-guard dispatch slot (`jmp rax`): the target is the
 // function pointer loaded from the child vtable slot 0 before each call. [0xF9A8C78]
-// is the process failure handler (_invoke_watson); its absolute address is
-// image base 0x140000000 + RVA 0xF9A8C78.
-constexpr std::uintptr_t kFailureSlot = 0x14F9A8C78ULL;
+// is the process failure handler (_invoke_watson).
 
 void sub_e8fc640(void* self) {
     auto* const obj = static_cast<sub_e8fc640_rcx*>(self);
@@ -192,7 +187,7 @@ invalid_parameter:
         (void)home5;
         using FailFn = void (__cdecl*)(void*, void*, void*, std::uint32_t, std::uintptr_t);
         FailFn const failFn = reinterpret_cast<FailFn>(
-            *reinterpret_cast<std::uintptr_t const volatile*>(kFailureSlot));
+            *reinterpret_cast<std::uintptr_t const volatile*>(native::imageBase() + 0xF9A8C78ULL));
         failFn(nullptr, nullptr, nullptr, 0, 0);
         __assume(false);
     }

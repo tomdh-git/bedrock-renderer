@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "e84d1b0: x64 target");
 
@@ -17,92 +16,98 @@ namespace native {
 
 extern "C" void* sub_e935700(void* p, std::uint32_t size);
 
+static std::uint64_t fnv8(const void* p) {
+    const unsigned char* b = (const unsigned char*)p;
+    std::uint64_t h = 0xCBF29CE484222325ULL;
+    for (int k = 0; k < 8; ++k) {
+        h ^= b[k];
+        h *= 0x100000001B3ULL;
+    }
+    return h;
+}
+
 extern "C" void* sub_e84d1b0(void* ctx, void* node, void* end) {
     // 0xe84d1b0..0xe84d1c6
     if (node == end) {               // cmp rdx,r8 ; je
         return end;                  // 0xe84d3d8
     }
     // 0xe84d1cc..0xe84d1db
-    void** table = (void**)((char*)ctx + 0x18); // mov rdx,[rcx+0x18]
-    void* savedNode = *(void**)((char*)node + 0x08); // mov rax,[rbx+8]
-    std::uint64_t mask = *(std::uint64_t*)((char*)ctx + 0x30); // and r15,[rdi+0x30]
-    // hash node's 8 bytes +0x10..+0x17 (FNV-1a-ish)
-    std::uint64_t h = *(unsigned char*)((char*)node + 0x10); // movzx eax,byte ptr [rbx+0x10]
-    h ^= 0xCBF29CE484222325ULL;
-    h *= 0x100000001B3ULL;
-    for (int i = 1; i < 8; ++i) {
-        h ^= *(unsigned char*)((char*)node + 0x10 + i);
-        h *= 0x100000001B3ULL;
-    }
-    std::uint64_t idx = h & mask;
-    idx <<= 4;
-    void* slot0 = table[idx >> 4]; // mov rax,[rdx+r15]
-    void* slot1 = *((void**)((char*)table + idx + 8)); // mov r12,[rdx+r15+8]
-    void* cur = node;
+    char* c = (char*)ctx;
+    char* nd = (char*)node;
+    void* savedA = *(void**)(c + 0x08);              // mov rax,[rcx+8] ; [rsp+0x30]
+    void** table = *(void***)(c + 0x18);             // mov rdx,[rcx+0x18] ; [rsp+0x28]
+    void* savedNodeData = *(void**)(nd + 0x08);      // mov rax,[rbx+8] ; [rsp+0x38]
+    std::uint64_t mask = *(std::uint64_t*)(c + 0x30);
+
+    std::uint64_t idx = (fnv8(nd + 0x10) & mask) << 4; // hash + and + shl
+    void* slot0 = *(void**)((char*)table + idx);      // mov rax,[rdx+r15] ; [rsp+0x40]
+    void* slot1 = *(void**)((char*)table + idx + 8);  // mov r12,[rdx+r15+8]
+    void* cur = node;                                  // mov r13,rbx
+
     if (slot0 != node) {
-        // loop free chain
-        do {
-            void* prev = cur;
-            cur = *(void**)cur; // mov r13,[r13]
-            sub_e935700(prev, 0x48); // 0xe84d28f  call 0xe935700
-            --(*(std::uint64_t*)((char*)ctx + 0x10)); // dec qword ptr [rdi+0x10]
-            if (prev == slot1) goto done;
-        } while (cur != end);
-        return end;
-    }
-    // 0xe84d2b9 path
-    {
-        void* prev = cur;
-        cur = *(void**)cur;
-        sub_e935700(prev, 0x48); // 0xe84d2c8  call 0xe935700
-        --(*(std::uint64_t*)((char*)ctx + 0x10));
-        if (prev != slot1) {
-            // 0xe84d2b0
-            if (cur == end) goto finish;
+        // loc_e84d280: free chain until slot1 or end
+        for (;;) {
+            void* prev = cur;                         // mov r14,r13
+            cur = *(void**)cur;                       // mov r13,[r13]
+            sub_e935700(prev, 0x48);                  // 0xe84d28f  call 0xe935700
+            --(*(std::uint64_t*)(c + 0x10));          // dec qword ptr [rdi+0x10]
+            if (prev == slot1) goto done;             // cmp r14,r12 ; je 0xE84D2D6
+            if (cur == end) goto finish;              // cmp r13,rsi ; jne ... ; jmp 0xE84D3CC
         }
     }
-done:
-    // 0xe84d2d6
-    if (*((void**)((char*)table + idx)) != node) {
-        // mov [rcx+r15],rax (savedNode? actually saved table head)
+
+    // slot0 == node: loc_e84d2b9 path
+    for (;;) {
+        void* prev = cur;                             // mov r14,r13
+        cur = *(void**)cur;                           // mov r13,[r13]
+        sub_e935700(prev, 0x48);                      // 0xe84d2c8  call 0xe935700
+        --(*(std::uint64_t*)(c + 0x10));              // dec qword ptr [rdi+0x10]
+        if (prev == slot1) goto done;                // cmp r14,r12 ; jne 0xE84D2B0
+        if (cur == end) {                            // loc_e84d2b0: cmp r13,rsi ; je 0xE84D3C3
+            // loc_e84d3c3
+            *(void**)((char*)table + idx) = cur;      // mov [rax+r15],r13  (table[idx]=cur)
+            goto finish;
+        }
     }
-    *((void**)((char*)table + idx + 8)) = savedNode; // mov [rcx+r15+8],rax  (rax=savedNode)
-    if (cur == end) goto finish;
-    // 0xe84d2fe.. loop second
-    void* t2 = (void**)table; // r12 = table base
-    // recompute hash for cur node
-    // ... (omitted detail) simplified: iterate freeing
-    while (cur != end) {
-        std::uint64_t h2 = *(unsigned char*)((char*)cur + 0x10);
-        h2 ^= 0xCBF29CE484222325ULL;
-        h2 *= 0x100000001B3ULL;
-        for (int i = 1; i < 8; ++i) { h2 ^= *(unsigned char*)((char*)cur + 0x10 + i); h2 *= 0x100000001B3ULL; }
-        std::uint64_t idx2 = (h2 & mask) << 4;
-        void* s1 = *((void**)((char*)t2 + idx2 + 8));
-        void* c2 = cur;
-        do {
-            void* prev = c2;
-            c2 = *(void**)c2;
-            sub_e935700(prev, 0x48); // 0xe84d38f  call 0xe935700
-            --(*(std::uint64_t*)((char*)ctx + 0x10));
-            if (prev == s1) {
-                *((void**)((char*)t2 + idx2)) = *(void**)ctx; // mov [r12+r14],rax (savedNode ctx->a? rax from rsp+0x30 = ctx->a)
-                *((void**)((char*)t2 + idx2 + 8)) = *(void**)ctx;
-                goto check;
+
+done: // 0xe84d2d6
+    {
+        void* rax = savedNodeData;                   // mov rax,[rsp+0x38]
+        if (slot0 == node) {                         // cmp [rsp+0x40],rbx ; jne 0xE84D2F0
+            rax = savedA;                            // mov rax,[rsp+0x30]
+            *(void**)((char*)table + idx) = rax;     // mov [rcx+r15],rax
+        }
+        *(void**)((char*)table + idx + 8) = rax;     // mov [rcx+r15+8],rax
+    }
+    if (cur == end) goto finish;                     // cmp r13,rsi ; je 0xE84D3CC
+
+    // 0xe84d2fe.. second loop
+    for (;;) {                                       // loc_e84d303
+        std::uint64_t idx2 = (fnv8((char*)cur + 0x10) & mask) << 4; // r14
+        void* s1 = *(void**)((char*)table + idx2 + 8); // mov r15,[r12+r14+8]
+        for (;;) {                                   // loc_e84d380
+            void* prev = cur;                        // mov rbx,r13
+            cur = *(void**)cur;                      // mov r13,[r13]
+            sub_e935700(prev, 0x48);                 // 0xe84d38f  call 0xe935700
+            --(*(std::uint64_t*)(c + 0x10));         // dec qword ptr [rdi+0x10]
+            if (prev == s1) {                        // cmp rbx,r15 ; je 0xE84D3A4
+                *(void**)((char*)table + idx2) = savedA;     // mov [r12+r14],rax
+                *(void**)((char*)table + idx2 + 8) = savedA; // mov [r12+r14+8],rax
+                if (cur == end) goto finish;         // cmp r13,rsi ; jne 0xE84D303
+                break;                               // jne 0xE84D303
             }
-        } while (c2 != end);
-        *((void**)((char*)t2 + idx2)) = c2;
-        goto finish2;
-check:
-        if (c2 == end) goto finish;
+            if (cur == end) {                        // loc_e84d3bd
+                *(void**)((char*)table + idx2) = cur; // mov [r12+r14],r13
+                goto finish;
+            }
+        }
     }
-finish2:
-    *((void**)((char*)t2 + idx2)) = cur; // mov [r12+r14],r13
-finish:
+
+finish: // 0xe84d3cc
     // 0xe84d3cc
-    *(void**)savedNode = cur; // mov [rax],r13  (rax = savedNode? rsp+0x38)
-    *((void**)((char*)cur + 0x08)) = savedNode; // mov [r13+8],rax
-    return end;
+    *(void**)savedNodeData = cur;                     // mov [rax],r13  (rax = savedNodeData)
+    *((void**)((char*)cur + 0x08)) = savedNodeData;  // mov [r13+8],rax
+    return end;                                      // mov rax,rsi
 }
 
 } // namespace native

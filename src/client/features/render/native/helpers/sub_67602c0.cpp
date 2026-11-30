@@ -2,9 +2,6 @@
 #include "sub_67602c0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // sub_e935700 (lift set): argument forwarded in RCX, result in RAX.
 // Forward-declared here (native::sub_e935700) rather than including sub_e935700.h, which
@@ -173,7 +170,7 @@ void* sub_67602c0(sub_67602c0_state* self)
         // 0x67603a3  call qword ptr [0xF9A8C78]   ; fail handler via data slot, 4 zero args
         // 0x67603a9  int3                         ; noreturn pad
         auto failFn = reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-            *reinterpret_cast<const std::uintptr_t*>(kRvaFailSlot));  // slot read at call time
+            native::gameData<std::uintptr_t>(kRvaFailSlot));  // slot read at call time (rebased)
         failFn(nullptr, nullptr, nullptr, nullptr);    // 0x67603a3  call qword ptr [0xF9A8C78]
         __assume(false);                               // 0x67603a9  int3  (noreturn)
     }

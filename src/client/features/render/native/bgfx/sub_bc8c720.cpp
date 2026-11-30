@@ -2,26 +2,23 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc8c720.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions for every struct offset this function touches (defined in
 // sub_bc8c720.h; repeated here so liftcheck finds them in the source file).
-static_assert(offsetof(sub_bc8c720_state, field_0x00) == 0x00, "sub_0xbc8c720: self+0x00");
-static_assert(offsetof(sub_bc8c720_state, field_0x10) == 0x10, "sub_0xbc8c720: self+0x10");
-static_assert(offsetof(sub_bc8c720_state, field_0x18) == 0x18, "sub_0xbc8c720: self+0x18");
-static_assert(offsetof(sub_bc8c720_state, field_0x28) == 0x28, "sub_0xbc8c720: self+0x28");
-static_assert(offsetof(sub_bc8c720_state, field_0x30) == 0x30, "sub_0xbc8c720: self+0x30");
-static_assert(offsetof(sub_bc8c720_state, field_0x38) == 0x38, "sub_0xbc8c720: self+0x38");
-static_assert(offsetof(sub_bc8c720_state, field_0x50) == 0x50, "sub_0xbc8c720: self+0x50");
-static_assert(offsetof(sub_bc8c720_state, field_0x58) == 0x58, "sub_0xbc8c720: self+0x58");
-static_assert(offsetof(sub_bc8c720_state, field_0x78) == 0x78, "sub_0xbc8c720: self+0x78");
-static_assert(offsetof(sub_bc8c720_state, field_0x2F0) == 0x2F0, "sub_0xbc8c720: self+0x2F0");
-static_assert(sizeof(sub_bc8c720_state) == 0x2F8, "sub_0xbc8c720 object size");
-static_assert(offsetof(sub_bc8c720_entry, field_0x08) == 0x08, "list entry object at +0x08");
-static_assert(offsetof(sub_bc8c720_entry, field_0x18) == 0x18, "list entry type byte at +0x18");
-static_assert(sizeof(sub_bc8c720_entry) == 0x28, "list entry stride");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x00) == 0x00, "sub_0xbc8c720: self+0x00");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x10) == 0x10, "sub_0xbc8c720: self+0x10");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x18) == 0x18, "sub_0xbc8c720: self+0x18");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x28) == 0x28, "sub_0xbc8c720: self+0x28");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x30) == 0x30, "sub_0xbc8c720: self+0x30");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x38) == 0x38, "sub_0xbc8c720: self+0x38");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x50) == 0x50, "sub_0xbc8c720: self+0x50");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x58) == 0x58, "sub_0xbc8c720: self+0x58");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x78) == 0x78, "sub_0xbc8c720: self+0x78");
+static_assert(offsetof(native::bgfx::sub_bc8c720_state, field_0x2F0) == 0x2F0, "sub_0xbc8c720: self+0x2F0");
+static_assert(sizeof(native::bgfx::sub_bc8c720_state) == 0x2F8, "sub_0xbc8c720 object size");
+static_assert(offsetof(native::bgfx::sub_bc8c720_entry, field_0x08) == 0x08, "list entry object at +0x08");
+static_assert(offsetof(native::bgfx::sub_bc8c720_entry, field_0x18) == 0x18, "list entry type byte at +0x18");
+static_assert(sizeof(native::bgfx::sub_bc8c720_entry) == 0x28, "list entry stride");
 
 // Reversed from the disassembly of [0xbc8c720, 0xbc8c887), Minecraft Windows 1.26.62.01
 // (rdis dis output, docs/progress/pre/bc8c720_dis.txt). Every block carries the
@@ -93,7 +90,7 @@ static void releaseRefObj(void* obj) {
 // Return value ignored at the 0xbc8c76d call site.
 static void notifyField78(sub_bc8c720_state* self) {
     if (self->field_0x78 != 0) {
-        sub_e935700(self->field_0x78);                  // 0xbc8c76d  call 0xE935700
+        sub_e935700(reinterpret_cast<uint64_t>(self->field_0x78));                  // 0xbc8c76d  call 0xE935700
     }
 }
 
@@ -133,8 +130,8 @@ uintptr_t sub_bc8c720(sub_bc8c720_state* self) {
     }
 
     // 0xbc8c7ac..0xbc8c80c
-    void* head = self->field_0x28;                      // 0xbc8c7ac  mov rbx,[rsi+0x28]
-    void* end = self->field_0x30;                       // 0xbc8c7b9  mov r15,[rsi+0x30]
+    void* head = reinterpret_cast<void*>(self->field_0x28);                      // 0xbc8c7ac  mov rbx,[rsi+0x28]
+    void* end = reinterpret_cast<void*>(self->field_0x30);                       // 0xbc8c7b9  mov r15,[rsi+0x30]
     if (head != 0) {
         uint8_t* entry = reinterpret_cast<uint8_t*>(head);
         uint8_t* endPtr = reinterpret_cast<uint8_t*>(end);
@@ -158,9 +155,9 @@ uintptr_t sub_bc8c720(sub_bc8c720_state* self) {
     if (cap < 0x10) {                                   // 0xbc8c818  cmp rax,0x10; jb 0xBC8C84E
         ret = (uintptr_t)cap;                           // rax still holds cap
     } else {
-        void* ptr = self->field_0x00;                   // 0xbc8c81e  mov rcx,[rsi]
+        void* ptr = reinterpret_cast<void*>(self->field_0x00);                   // 0xbc8c81e  mov rcx,[rsi]
         if (cap + 1 < 0x1000) {                         // 0xbc8c821  lea rdx,[rax+1]; cmp rdx,0x1000; jb 0xBC8C849
-            ret = sub_e935700((uint64_t)ptr);           // 0xbc8c849  call 0xE935700 (rcx = ptr)
+            ret = sub_e935700(reinterpret_cast<uint64_t>(ptr));           // 0xbc8c849  call 0xE935700 (rcx = ptr)
         } else {
             uint64_t hdr = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptr) - 8);  // 0xbc8c82e  mov r8,[rcx-8]
             uint64_t delta = (reinterpret_cast<uintptr_t>(ptr) - 8) - hdr;          // 0xbc8c832  add rcx,0xFFFFFFFFFFFFFFF8; sub rcx,r8
@@ -168,7 +165,7 @@ uintptr_t sub_bc8c720(sub_bc8c720_state* self) {
                 // 0xbc8c86d..0xbc8c886: zero [rsp+0x20], ecx, edx, r8d, r9d, then
                 // 0xbc8c880  call qword ptr [0xF9A8C78] -> _invoke_watson(nullptr,nullptr,nullptr,0,0)
                 using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
-                return reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78))(nullptr, nullptr, nullptr, 0, 0);
+                return native::gameData<Watson>(0xF9A8C78)(nullptr, nullptr, nullptr, 0, 0);
             }
             ret = sub_e935700(hdr);                     // 0xbc8c849  call 0xE935700 (rcx = hdr)
         }

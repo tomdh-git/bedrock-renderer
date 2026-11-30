@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_67cab00.h"
 #include "client/features/render/native/helpers/sub_a784c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions for every field read or written (mirrored from the header).
 static_assert(offsetof(native::helpers::sub_67cab00_rcx, field_0x00) == 0x0, "sub_0x67cab00 rcx+0x0 field");
@@ -63,7 +60,7 @@ uintptr_t sub_67cab00(void* self) {
     // 0x67cab29  jne 0x67CABBF                                 ; -> loc_67cabbf
     // -> if *u8(a0+0x40) != 0x1 goto L_0x67cabbf
     // -> if *u8(a0+0x40) == 0x1 goto L_0x67cab2f
-    *reinterpret_cast<void**>(self) = reinterpret_cast<void*>(0xF2BEBD0ULL);
+    *reinterpret_cast<void**>(self) = reinterpret_cast<void*>(native::imageBase() + 0xF2BEBD0);
     if (s->shouldRender != 0x1u) {
         // 0x67cabbf..0x67cabce: basic block 2
         // 0x67cabbf  add rsp,0x30

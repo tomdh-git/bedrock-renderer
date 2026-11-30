@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -62,11 +60,9 @@ namespace native {
 // Same reads, same writes, same calls in the same order, same return. Nothing else
 // happens in [0x56c85c0, 0x56c8655).
 
-// Boundary callee: sub_eea6040, vendor class, reached through data slot 0xF99FFA0
-// (docs/data/native_boundary.tsv: "0xeea6040 vendor thunk via data slot 0xF99FFA0 (loader-resolved)").
-// The thunk is `jmp rax`; RAX must hold the target function pointer on entry.
-// Called with (rcx = object, rdx = vfptr entry); return value ignored.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
+// The exe calls virtual functions via the vendor thunk at data slot 0xF99FFA0 (sub_eea6040).
+// The thunk is `jmp rax`; the exe loads the vtable entry into RAX, sets RCX = object, then calls the thunk.
+// In lifted code we call the vtable function pointer directly: vfptr[0](oldObj) for destructor, vfptr[1](oldObj) for operator delete.
 
 // 0x56c85c0..0x56c8655
 void sub_56c85c0(void* passObj, void* item)
@@ -131,15 +127,15 @@ void sub_56c85c0(void* passObj, void* item)
                                                           // 0x56c860a  jne short 0x56C8631
 
             // refcount reached 0: virtual destructor vfptr[0](oldObj)
-            // via sub_eea6040 thunk:
+            // exe sequence:
             //   0x56c860c  mov rax,[rdi]            ; rax = *oldObj (vfptr)
             //   0x56c860f  mov rax,[rax]            ; rax = vfptr[0] (destructor) -> RAX
             //   0x56c8612  mov rcx,rdi              ; RCX = oldObj
-            //   0x56c8615  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk, jmp rax)
+            //   0x56c8615  call qword ptr [0xF99FFA0]   ; thunk jmp rax -> calls vfptr[0](oldObj)
             void** const vfptr = *reinterpret_cast<void***>(oldObj);  // 0x56c860c  mov rax,[rdi]
                                                                          // 0x56c860f  mov rax,[rax]
-            sub_eea6040(oldObj, vfptr[0]);   // 0x56c8612  mov rcx,rdi
-                                             // 0x56c8615  call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr[0])(oldObj);  // 0x56c8612  mov rcx,rdi
+                                                                 // 0x56c8615  call qword ptr [0xF99FFA0] (thunk jmp rax)
 
             // 0x56c861b  lock dec dword ptr [rdi+0xC]   ; *(oldObj+0xC) count0xC -1
             // 0x56c861f  jne short 0x56C8631           ; if not zero, skip delete
@@ -150,15 +146,15 @@ void sub_56c85c0(void* passObj, void* item)
                                                              // 0x56c861f  jne short 0x56C8631
 
                 // count0xC reached 0: virtual delete vfptr[1](oldObj)
-                // via sub_eea6040 thunk:
+                // exe sequence:
                 //   0x56c8621  mov rax,[rdi]            ; rax = *oldObj (vfptr)
                 //   0x56c8624  mov rax,[rax+8]          ; rax = vfptr[1] (operator delete) -> RAX
                 //   0x56c8628  mov rcx,rdi              ; RCX = oldObj
-                //   0x56c862b  call qword ptr [0xF99FFA0]   ; -> sub_eea6040 (boundary/vendor thunk, jmp rax)
-                sub_eea6040(oldObj, vfptr[1]);   // 0x56c8621  mov rax,[rdi]
-                                                  // 0x56c8624  mov rax,[rax+8]
-                                                  // 0x56c8628  mov rcx,rdi
-                                                  // 0x56c862b  call qword ptr [0xF99FFA0]
+                //   0x56c862b  call qword ptr [0xF99FFA0]   ; thunk jmp rax -> calls vfptr[1](oldObj)
+                reinterpret_cast<void(*)(void*)>(vfptr[1])(oldObj);  // 0x56c8621  mov rax,[rdi]
+                                                                     // 0x56c8624  mov rax,[rax+8]
+                                                                     // 0x56c8628  mov rcx,rdi
+                                                                     // 0x56c862b  call qword ptr [0xF99FFA0] (thunk jmp rax)
             }
         }
     }

@@ -1,10 +1,8 @@
 // LIFT 0xbc56190 size 0x477 1.26.62.01 sub_bc56190
+// CHUNK 0xbc56190..0xbc56607
 #include "client/features/render/native/bgfx/sub_bc56190.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 
@@ -44,7 +42,7 @@ extern "C" void sub_bc56190(FrameOutput* out, const void* qptr1, const void* qpt
     const float e0 = b[1] - a3[1];                        // 0xbc561f7  subps xmm0,xmm3 (low dword)
     const float d1 = b[2] - a3[2];                        // 0xbc56326  subps xmm1,xmm4 (low dword)
     const float len1s = d0 * d0 + e0 * e0;                // 0xbc5627c-0xbc5628b (mulps/mulss/addss)
-    const float num = *reinterpret_cast<const float*>(native::kRecipNumeratorAddr);  // 0xbc56296  movss xmm0,[0xEEC8060]
+    const float num = native::gameData<float>(0xEEC8060);  // 0xbc56296  movss xmm0,[0xEEC8060]
     const float len1 = sqrtf(d1 * d1 + len1s);            // 0xbc56287-0xbc56292 (shufps/addss/sqrtss)
     const float inv1 = num / len1;                        // 0xbc562a1  divss xmm7,xmm6
     const float t2 = num / len1;                          // 0xbc56354-0xbc5635c (divss/shufps; same value as inv1)
@@ -67,7 +65,7 @@ extern "C" void sub_bc56190(FrameOutput* out, const void* qptr1, const void* qpt
     const float t3 = num / len3;                          // 0xbc563c1  divss xmm0,xmm6
 
     // 0xbc563c9..0xbc564de: store pass-2 results (xorps mask lane 0 loaded at 0xEF3F050)
-    const float mask0 = *reinterpret_cast<const float*>(native::kSignMaskAddr);  // 0xbc56424  movaps xmm10,[0xEF3F050]
+    const float mask0 = native::gameData<float>(0xEF3F050);  // 0xbc56424  movaps xmm10,[0xEF3F050]
 
     out->f58 = t3 * C;                                    // 0xbc5642c  movss [rsi+0x58],xmm0
     out->f5c = (d1 * inv1 * A * t3) - (t2 * t3 * B);     // 0xbc56408-0xbc5641f
@@ -98,16 +96,17 @@ extern "C" void sub_bc56190(FrameOutput* out, const void* qptr1, const void* qpt
             reinterpret_cast<const std::uint8_t*>(flagptr) + 0x18) == 1u) {
         // 0xbc56525  call 0x3BAFDC0   ; boundary (stl) sub_3bafdc0; rcx=&out->f_e8, rdx=flagptr, r8=qptr2, r9=a3
         Boundary<void, void*, void*, void*, void*>{"sub_3bafdc0"}(
-            &out->f_e8, flagptr, qptr2, reinterpret_cast<const void*>(a3));
+            &out->f_e8, const_cast<void*>(flagptr), const_cast<void*>(qptr2),
+            const_cast<void*>(reinterpret_cast<const void*>(a3)));
         goto done;                                              // 0xbc5652a  jmp short 0xBC56591
     }
 
     // 0xbc5652c..0xbc5658a: out->f_100 == 1 path (heap-block span check)
     if (out->f_100 == 1u) {                                     // 0xbc5652c  cmp byte ptr [rsi+0x100],1 ; jne -> epilogue
-        const std::uintptr_t rax = reinterpret_cast<std::uintptr_t>(out->f_e8);  // 0xbc56535  mov rax,[rcx]
+        const std::uintptr_t rax = out->f_e8;                                     // 0xbc56535  mov rax,[rcx]
         if (rax != 0u) {                                        // 0xbc56538  test rax,rax ; je -> reset f_100 only
             const std::uintptr_t diff =
-                reinterpret_cast<std::uintptr_t>(out->f_f8) - rax;  // 0xbc5653d  mov rdx,[rsi+0xF8] ; 0xbc56544  sub rdx,rax
+                out->f_f8 - rax;  // 0xbc5653d  mov rdx,[rsi+0xF8] ; 0xbc56544  sub rdx,rax
             if (diff >= 0x1000u) {                              // 0xbc56547  cmp rdx,0x1000 ; jb -> below-0x1000 path
                 const std::uintptr_t blockSize =
                     *reinterpret_cast<const std::uintptr_t*>(rax - 8);  // 0xbc56550  mov r8,[rax-8] (heap block size)
@@ -115,7 +114,7 @@ extern "C" void sub_bc56190(FrameOutput* out, const void* qptr1, const void* qpt
                 if (blockStart >= 0x20u) {                      // 0xbc5655b  cmp rax,0x20 ; jae -> fail path
                     // 0xbc56600  call qword ptr [0xF9A8C78]   ; import slot, then 0xbc56606 int3
                     using fail_fn = void(__cdecl*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
-                    reinterpret_cast<fail_fn>(*reinterpret_cast<void**>(native::kFailSlotAddr))(0, 0, 0, 0, 0);
+                    native::gameData<fail_fn>(0xF9A8C78)(0, 0, 0, 0, 0);
                     __debugbreak();                             // 0xbc56606  int3
                     __assume(false);                            // noreturn: the original never continues past the int3
                 }
@@ -151,9 +150,9 @@ static native::Footprint sub_bc56190Footprint(FrameOutput* out, const void*, con
 0xbc56577  call 0xE935700          ; -> sub_e935700 (lift-set callee, size 0x5, forwarder jmp 0x392960)
 0xbc56600  call qword ptr [0xF9A8C78]   ; [data_f9a8c78] import-slot indirect call
 #endif
-// UNRESOLVED CALL = none: sub_3bafdc0 is a boundary wrapper (stl), sub_e935700 is a lift-set
-// callee (forwarder jmp 0x392960), and 0xF9A8C78 is an import slot called through a function
-// pointer (data-slot indirect call, hard rule).
+// Calls in range [0xbc56190, 0xbc56607): sub_3bafdc0 (boundary wrapper, stl) at 0xbc56525;
+// sub_e935700 (lift callee, forwarder jmp 0x392960) at 0xbc56577; import slot 0xF9A8C78
+// called indirectly at 0xbc56600 via data slot (hard rule).
 
 LIFT_FN(sub_bc56190, "native::sub_bc56190", 0xbc56190, sub_bc56190, sub_bc56190Footprint);
 

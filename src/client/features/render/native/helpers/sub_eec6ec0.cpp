@@ -1,11 +1,11 @@
 // LIFT 0xeec6ec0 size 0x6 1.26.62.01 sub_eec6ec0
-#include "sub_eec6ec0.h"
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstring>
+
+namespace native::helpers {
 
 static_assert(sizeof(void*) == 8, "sub_eec6ec0: x64 ABI, pointer-sized address space");
-
-namespace native {
 
 // sub_eec6ec0 (0xeec6ec0, size 0x6, 1.26.62.01).
 //
@@ -33,6 +33,6 @@ void* sub_eec6ec0(void* dst, const void* src, size_t n) {
     return std::memcpy(dst, src, n);   // 0xeec6ec0  jmp qword ptr [0xF9A8A98]
 }
 
-} // namespace native
+LIFT_FN(sub_eec6ec0, "sub_eec6ec0", 0xEEC6EC0, sub_eec6ec0, nullptr);
 
-LIFT_FN(eec6ec0, "sub_eec6ec0", 0xEEC6EC0, sub_eec6ec0, nullptr);
+} // namespace native::helpers

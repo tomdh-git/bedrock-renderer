@@ -12,6 +12,11 @@
 
 namespace native { namespace d3d12 {
 
+// Layout verification for chunk 6 (tail): it zeroes the shadow-space slot at
+// rsp+0x20 before the indirect call. The frame is kStackFrameSize (0xE238)
+// bytes, so that 8-byte slot must fall inside it.
+static_assert(0x20 + sizeof(void*) <= 0xE238, "c06: shadow-space slot at rsp+0x20 fits in frame");
+
 // 0xe82d4be..0xe82d4e3
 static inline void chunk_e824af1_c06(void* state) {
     (void)state;

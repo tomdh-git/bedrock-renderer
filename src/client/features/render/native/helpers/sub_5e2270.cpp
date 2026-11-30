@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_5e2270.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -141,7 +138,8 @@ void sub_5e2270(void* a0) {
         // 0x5e2343  test rax,rax
         // 0x5e2346  je short 0x5E2368
         auto* const vtbl = *reinterpret_cast<sub_5e2270_rax**>(object);  // 0x5e2336 mov rax,[rcx] ; 0x5e2339 mov rax,[rax+0x10]
-        queried = native::boundary::g_eea6040_thunk(object, vtbl->slot2); // 0x5e233d call qword ptr [0xF99FFA0]
+        using query_fn = void* (*)(void*);
+        queried = reinterpret_cast<query_fn>(vtbl->slot2)(object); // 0x5e233d call qword ptr [0xF99FFA0] (CFG dispatch: target in RAX=vtbl->slot2, RCX=object)
         if (queried != nullptr) {                                       // 0x5e2343 test rax,rax ; 0x5e2346 je short 0x5E2368
             // 0x5e2348..0x5e2368: basic block 12
             // 0x5e2348  mov rcx,[rax]

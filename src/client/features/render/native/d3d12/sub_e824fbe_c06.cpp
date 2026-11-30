@@ -26,17 +26,5 @@ static inline void sub_e824fbe_chunk_c06(ChunkState_e824fbe_c06& s) {
 } // namespace d3d12
 } // namespace native
 
-#define LIFT_FN(name, rva) \
-    namespace native { namespace registry { \
-    struct name##_entry { \
-        static constexpr uintptr_t rva = rva; \
-        static constexpr const char* symbol = #name; \
-        static constexpr int mode = 2; \
-        name##_entry() { } \
-    }; \
-    static name##_entry name##_instance; \
-    } }
-
-LIFT_FN(sub_e824fbe_chunk_c06, 0xe82d4c4)
-
-static_assert(true, "sub_e824fbe chunk c06 placeholder");
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c06, rbx) == 0, "c06 rbx offset");
+static_assert(sizeof(native::d3d12::ChunkState_e824fbe_c06) == 56, "c06 state size");

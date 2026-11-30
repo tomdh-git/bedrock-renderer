@@ -1,5 +1,9 @@
 // LIFT 0xe8230c8 size 0xa41b 1.26.62.01 sub_e8230c8
 // CHUNK 0xe82a7d6..0xe82bfb0
+#include "sub_e8230c8.h"
+
+namespace native {
+namespace d3d12 {
 
 // chunk state documented in docs/functions/e8230c8.md section 'Chunk state'
 struct ChunkState_e8230c8_c05 {
@@ -26,7 +30,7 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     // 0xe82a7d9  lea r8,[rbx+0x3B0]
     // 0xe82a7e0  call 0x47E8F0
     // 0xe82a7e5  nop
-    (void)sub_47e8f0(r13, rbx + 0x3B0);
+    sub_47e8f0(r13, (char*)rbx + 0x3B0, nullptr);
     // 0xe82a7e6..0xe82a80e
     // branch on flags test al,0x10
     // 0xe82a7e6  jmp 0xE82BB6E
@@ -40,12 +44,12 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     // 0xe82a809  shl edi,4
     // 0xe82a80c  test al,0x10
     // 0xe82a80e  jne 0xE82B6CE
-    unsigned ecx = *(unsigned short*)((char*)r14 + (size_t)r15*8 + 0x14);
+    unsigned ecx = *(unsigned short*)((char*)r14 + (size_t)r15 * 8 + 0x14);
     unsigned edi = *(unsigned short*)((char*)r12 + 0x5E);
     edi <<= 2;
     if (edi >= ecx) edi = ecx;
     unsigned r12d = *(unsigned*)((char*)r12 + 0x3C);
-    unsigned r13d = *(unsigned*)((char*)r14 + (size_t)r15*8 + 0x10);
+    unsigned r13d = *(unsigned*)((char*)r14 + (size_t)r15 * 8 + 0x10);
     edi <<= 4;
     // 0xe82a814..0xe82a869
     // rdx = rdi + r13; capacity checks against rbx+0x98/0xA8
@@ -55,9 +59,9 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     // 0xe82a863  call 0x47E8F0
     // 0xe82a868  nop
     // 0xe82a869  jmp 0xE82BBD2
-    void* rdx = (char*)rdi + r13d;
+    void* rdx = (char*)(size_t)edi + r13d;
     (void)rdx;
-    (void)sub_47e8f0(rdx, (char*)rbx + 0x98);
+    sub_47e8f0(rdx, (char*)rbx + 0x98, nullptr);
     // 0xe82a86e..0xe82a89e
     // 0xe82a86e  mov ecx,[r14+r15*8+0x14]
     // 0xe82a873  cmp cx,4
@@ -71,12 +75,12 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     // 0xe82a898  movzx r12d,cx
     // 0xe82a89c  test al,0x10
     // 0xe82a89e  jne 0xE82B72E
-    unsigned ecx2 = *(unsigned*)((char*)r14 + (size_t)r15*8 + 0x14);
+    unsigned ecx2 = *(unsigned*)((char*)r14 + (size_t)r15 * 8 + 0x14);
     if (ecx2 < 4) {} else ecx2 = 4;
     void* rdi2 = *(void**)((char*)rbx + 0x1E8);
     rdi2 = (char*)rdi2 + (*(int*)((char*)rbx + 0x90A0));
     (void)rdi2;
-    unsigned r13d2 = *(unsigned*)((char*)r14 + (size_t)r15*8 + 0x10);
+    unsigned r13d2 = *(unsigned*)((char*)r14 + (size_t)r15 * 8 + 0x10);
     ecx2 <<= 4;
     unsigned r12d2 = (unsigned short)ecx2;
     (void)r13d2; (void)r12d2;
@@ -88,7 +92,7 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     // 0xe82a8f9  jmp 0xE82BC41
     void* rdx2 = (char*)(size_t)r12d2 + r13d2;
     (void)rdx2;
-    (void)sub_47e8f0(rdx2, (char*)rbx + 0x98);
+    sub_47e8f0(rdx2, (char*)rbx + 0x98, nullptr);
     // 0xe82a8fe..0xe82a90c
     // 0xe82a8fe  movzx ecx,word ptr [rbx+0x10E]
     // 0xe82a905  cmp cx,[rbx+0xE174]
@@ -137,6 +141,9 @@ static inline void sub_e8230c8_chunk_c05(ChunkState_e8230c8_c05& s) {
     (void)al;
     (void)rbx; (void)r13; (void)r14; (void)r15; (void)r12; (void)rdi;
 }
+
+} // namespace d3d12
+} // namespace native
 
 #if 0
 0xe82a7d6  mov rcx,r13

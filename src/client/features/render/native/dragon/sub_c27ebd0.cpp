@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
 
 // Layout assertions (duplicated from header for liftcheck)
 static_assert(offsetof(native::RefCountBase, vtable) == 0x00, "c27ebd0: RefCountBase::vtable at +0x00");
@@ -19,12 +16,6 @@ static_assert(offsetof(native::FrameRendererNode, refCountedObject) == 0x48, "c2
 static_assert(offsetof(native::FrameRendererNode, type) == 0x50, "c27ebd0: FrameRendererNode::type at +0x50");
 
 namespace native {
-
-// Forward declaration for the vendor thunk at data slot 0xF99FFA0 -> sub_eea6040.
-// Called with rcx = RefCountBase*; the thunk is a `jmp rax` forwarder where RAX
-// holds the vtable entry (vtable[0] = destructor, vtable[8] = deallocator).
-// Return value ignored.
-void sub_eea6040(RefCountBase* obj);
 
 // Recursive self-call.
 void sub_c27ebd0(FrameRendererNode* node);
@@ -49,11 +40,9 @@ void sub_c27ebd0(FrameRendererNode* node) {
 
         // 0xc27ec06  mov rcx,[rsi+0x10]
         // 0xc27ec0a  call 0xC27EBD0
-        // Recursive call with recursiveArg
         sub_c27ebd0(static_cast<FrameRendererNode*>(prev->recursiveArg));
 
         // 0xc27ec0f  mov rsi,[rsi]
-        // Move to next node
         current = prev->next;
 
         // 0xc27ec12  movzx eax,byte ptr [rdi+0x50]
@@ -62,10 +51,10 @@ void sub_c27ebd0(FrameRendererNode* node) {
         // 0xc27ec1b  test eax,eax
         // 0xc27ec1d  jmp short 0xC27EC25
         // 0xc27ec1f  nop
+        // 0xc27ec20  cmp eax,2
+        // 0xc27ec23  jne short 0xC27EBF0
         std::uint8_t type = prev->type;
-        bool doRefcount = (type <= 1) || (type == 2);
-        // type 0 or 1 or 2: do refcount handling
-        // type >= 3: skip refcount handling, go straight to sub_e935700
+        const bool doRefcount = type <= 2;
 
         if (doRefcount) {
             // 0xc27ec25  mov rbx,[rdi+0x48]
@@ -75,28 +64,28 @@ void sub_c27ebd0(FrameRendererNode* node) {
             if (obj != nullptr) {
                 // 0xc27ec2e  lock dec dword ptr [rbx+8]
                 // 0xc27ec32  jne short 0xC27EBF0
-                std::atomic<std::int32_t>* strongAtomic =
-                    reinterpret_cast<std::atomic<std::int32_t>*>(&obj->strong);
-                if (strongAtomic->fetch_sub(1, std::memory_order_acq_rel) == 1) {
+                if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&obj->strong)) == 0) {
                     // 0xc27ec34  mov rax,[rbx]
                     // 0xc27ec37  mov rax,[rax]
                     // 0xc27ec3a  mov rcx,rbx
                     // 0xc27ec3d  call qword ptr [0xF99FFA0]
-                    // Call destructor via vtable[0] through vendor thunk
-                    sub_eea6040(obj);
+                    using DestroyFn = void (*)(void*);
+                    void** vtable = reinterpret_cast<void**>(obj->vtable);
+                    DestroyFn destroy = reinterpret_cast<DestroyFn>(vtable[0]);
+                    destroy(obj);
                 }
 
                 // 0xc27ec43  lock dec dword ptr [rbx+c]
                 // 0xc27ec47  jne short 0xC27EBF0
-                std::atomic<std::int32_t>* weakAtomic =
-                    reinterpret_cast<std::atomic<std::int32_t>*>(&obj->weak);
-                if (weakAtomic->fetch_sub(1, std::memory_order_acq_rel) == 1) {
+                if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&obj->weak)) == 0) {
                     // 0xc27ec49  mov rax,[rbx]
                     // 0xc27ec4c  mov rax,[rax+8]
                     // 0xc27ec50  mov rcx,rbx
                     // 0xc27ec53  call qword ptr [0xF99FFA0]
-                    // Call deallocator via vtable[8] through vendor thunk
-                    sub_eea6040(obj);
+                    using DeallocFn = void (*)(void*);
+                    void** vtable = reinterpret_cast<void**>(obj->vtable);
+                    DeallocFn dealloc = reinterpret_cast<DeallocFn>(vtable[1]);
+                    dealloc(obj);
                 }
             }
         }

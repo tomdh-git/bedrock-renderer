@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e834040.h"
 
-#include <cstdint>
 
 namespace native::d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
@@ -115,55 +114,81 @@ static_assert(sizeof(void*) == 8, "x64");
 void sub_e834040(void* a0, void* a1, std::uint16_t idx, std::uint32_t value) {
     // 0xe834040..0xe83405a
     if (idx > 0x7F) return;
+
+    // Indirect-call targets are the values the exe loads into RAX from vtable slots.
+    using SlotFn0 = std::uint8_t (*)(void* entry, void* a1);
+    using SlotFn1 = void (*)(void* entry, std::uint8_t al, void* str, void** out);
+    using SlotFn2 = void (*)(void* a1, std::uint32_t one, void** locals);
+    using SlotFn3 = void (*)(void* obj);
+
     // 0xe834065..0xe834084
     std::uint32_t i = idx;
     std::uint32_t word = i >> 6;
-    auto* bits = reinterpret_cast<std::uint64_t*>(static_cast<char*>(a0) + 0x10 + word * 8);
-    std::uint64_t mask = 1ULL << (idx & 63);
+    std::uint64_t* bits = reinterpret_cast<std::uint64_t*>(static_cast<char*>(a0) + 0x10 + static_cast<std::size_t>(word) * 8);
+    std::uint64_t mask = 1ULL << (idx & 63u);
     bool present = (*bits & mask) != 0;
     if (present) {
         // 0xe83408a..0xe834092
-        std::uint32_t old = *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x24 + i * 8);
+        std::uint32_t* valueSlot = reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x24 + static_cast<std::size_t>(i) * 8);
+        std::uint32_t old = *valueSlot;
         if (old == value) return;
         // 0xe834098
-        *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x24 + i * 8) = value;
+        *valueSlot = value;
         // 0xe83409d..0xe8340c5
         void* base = *reinterpret_cast<void**>(a0);
         std::size_t off = static_cast<std::size_t>(i) * 0x68;
         void* entry = *reinterpret_cast<void**>(static_cast<char*>(base) + off + 0x18);
         if (!entry) return;
         void* vtbl = *reinterpret_cast<void**>(entry);
-        using Fn0 = void (*)(void*, std::uint8_t);
-        auto f0 = reinterpret_cast<Fn0>(*reinterpret_cast<void**>(static_cast<char*>(vtbl) + 0x120));
-        f0(entry, static_cast<std::uint8_t>(value != 0 ? 1 : 0)); // placeholder approx
-        // 0xe8340cb..0xe8340e5
-        void* rcx = *reinterpret_cast<void**>(static_cast<char*>(base) + off + 0x18);
-        std::uint8_t al = 0; // from f0 return? original rax from call? Actually f0 returns void? 
-        // The original calls through slot again; we read slot at call time.
-        using SlotFn = void (*)(void*, std::uint8_t, void*, void*);
-        // approximate: skip exact second call semantics? 
-    } else {
-        // 0xe834138..0xe834158
-        *bits |= mask;
-        std::uint16_t cnt = *reinterpret_cast<std::uint16_t*>(static_cast<char*>(a0) + 8);
-        *reinterpret_cast<std::uint16_t*>(static_cast<char*>(a0) + cnt * 2 + 0x420) = idx;
-        *reinterpret_cast<std::uint16_t*>(static_cast<char*>(a0) + 8) = cnt + 1;
-        *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x20 + i * 8) = value;
-        *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x24 + i * 8) = value;
-        // 0xe83415d..0xe83417b
-        void* base2 = *reinterpret_cast<void**>(a0);
-        std::size_t off2 = static_cast<std::size_t>(i) * 0x68;
-        void* entry2 = *reinterpret_cast<void**>(static_cast<char*>(base2) + off2 + 0x18);
-        if (!entry2) return;
-        void* vtbl2 = *reinterpret_cast<void**>(entry2);
-        using Fn1 = void (*)(void*);
-        auto f1 = reinterpret_cast<Fn1>(*reinterpret_cast<void**>(static_cast<char*>(vtbl2) + 0x120));
-        f1(entry2);
-        // second indirect call via slot...
+        std::uint8_t al = reinterpret_cast<SlotFn0>(*reinterpret_cast<void**>(static_cast<char*>(vtbl) + 0x120))(entry, a1);
+        // 0xe8340cb..0xe8340e5  (string pointer is image-relative: imageBase() + 0xF4ED2C0)
+        void* out = nullptr;
+        reinterpret_cast<SlotFn1>(*reinterpret_cast<void**>(static_cast<char*>(vtbl) + 0x48))(
+            entry, al, reinterpret_cast<void*>(native::imageBase() + 0xF4ED2C0), &out);
+        // 0xe8340eb..0xe83410a
+        void* rbx = out;
+        out = nullptr;
+        void* saved = rbx;
+        std::int32_t local30 = -1;
+        std::uint32_t local34 = old;
+        std::uint32_t local38 = value;
+        // 0xe83410e..0xe834125
+        void* a1vtbl = *reinterpret_cast<void**>(a1);
+        reinterpret_cast<SlotFn2>(*reinterpret_cast<void**>(static_cast<char*>(a1vtbl) + 0xD0))(a1, 1u, &out);
+        // 0xe83412b..0xe8341b2
+        if (rbx != nullptr) {
+            void* rbxvtbl = *reinterpret_cast<void**>(rbx);
+            reinterpret_cast<SlotFn3>(*reinterpret_cast<void**>(static_cast<char*>(rbxvtbl) + 0x10))(rbx);
+        }
+        return;
+    }
+    // 0xe834138..0xe834158
+    *bits |= mask;
+    auto* store = reinterpret_cast<SlotStore*>(a0);
+    std::uint16_t cnt = store->count;
+    store->indexList[cnt] = static_cast<std::uint16_t>(idx);
+    store->count = static_cast<std::uint16_t>(cnt + 1);
+    *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x20 + static_cast<std::size_t>(i) * 8) = value;
+    *reinterpret_cast<std::uint32_t*>(static_cast<char*>(a0) + 0x24 + static_cast<std::size_t>(i) * 8) = value;
+    // 0xe83415d..0xe83417b
+    void* base2 = *reinterpret_cast<void**>(a0);
+    std::size_t off2 = static_cast<std::size_t>(i) * 0x68;
+    void* entry2 = *reinterpret_cast<void**>(static_cast<char*>(base2) + off2 + 0x18);
+    if (!entry2) return;
+    void* vtbl2 = *reinterpret_cast<void**>(entry2);
+    std::uint8_t al2 = reinterpret_cast<SlotFn0>(*reinterpret_cast<void**>(static_cast<char*>(vtbl2) + 0x120))(entry2, a1);
+    // 0xe834181..0xe83419b
+    void* out2 = nullptr;
+    reinterpret_cast<SlotFn1>(*reinterpret_cast<void**>(static_cast<char*>(vtbl2) + 0x48))(
+        entry2, al2, reinterpret_cast<void*>(native::imageBase() + 0xF4ED2C0), &out2);
+    // 0xe8341a1..0xe8341b2
+    if (out2 != nullptr) {
+        void* out2vtbl = *reinterpret_cast<void**>(out2);
+        reinterpret_cast<SlotFn3>(*reinterpret_cast<void**>(static_cast<char*>(out2vtbl) + 0x10))(out2);
     }
 }
 
-} // namespace native::d3d12
+// Registry entry: footprint is nullptr (no cross-function footprint declared for this lift).
+LIFT_FN(sub_e834040, "sub_e834040", 0xe834040, sub_e834040, nullptr);
 
-// LIFT_FN registration placeholder
-// LIFT_FN("sub_e834040", 0xe834040, sub_e834040);
+} // namespace native::d3d12

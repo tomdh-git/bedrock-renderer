@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -18,7 +16,7 @@
 //   Context+0x1CFD0C8    Frame* fillFrame
 //   Frame+0xE05820       u32   cmdPostCursor
 //   Frame+0xE05828       u8[]  cmdPostData
-//   Frame+0xE478AC       u16   handleList[256]     (0x200 bytes; handleListCount follows at 0xE498AC)
+//   Frame+0xE478AC       u16   handleList[4096]     (0x2000 bytes; handleListCount follows at 0xE498AC)
 //   Frame+0xE498AC       u16   handleListCount
 namespace native {
 
@@ -36,8 +34,9 @@ static_assert(offsetof(Context, fillFrame) == 0x1CFD0C8, "sub_bc6f800: Context+0
 struct Frame {
     std::uint8_t pad0[0xE05820];
     std::uint32_t cmdPostCursor;        // 0xE05820
+    std::uint8_t pad1[0xE05828 - 0xE05824];  // alignment gap to cmdPostData
     std::uint8_t cmdPostData[0xE478AC - 0xE05828];  // 0xE05828
-    std::uint16_t handleList[256];      // 0xE478AC, 0x200 bytes; handleListCount sits right after
+    std::uint16_t handleList[4096];     // 0xE478AC, 0x2000 bytes; handleListCount sits right after
     std::uint16_t handleListCount;      // 0xE498AC
 };
 static_assert(offsetof(Frame, cmdPostCursor) == 0xE05820, "sub_bc6f800: Frame+0xE05820 cmdPostCursor");

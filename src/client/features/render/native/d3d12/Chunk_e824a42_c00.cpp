@@ -26,7 +26,12 @@ void sub_bc5f110(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
 void sub_bc6a9d0(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
 
 // Boundary callees (via data slots)
-extern "C" void* g_vendor_thunk_eea6040;  // at 0xF99FFA0
+auto vendor_slot = [](uint32_t rva) {
+    return reinterpret_cast<void(*)(void*, void*, void*, void*)>(native::gameData<uintptr_t>(rva));
+};
+auto call_vendor = [&](uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4) {
+    vendor_slot(0xF99FFA0)(reinterpret_cast<void*>(a1), reinterpret_cast<void*>(a2), reinterpret_cast<void*>(a3), reinterpret_cast<void*>(a4));
+};
 
 // Static inline step function for chunk 0xe824a42..0xe826230
 // state struct documented in docs/functions/e824a42.md section 'Chunk state'
@@ -46,6 +51,9 @@ static inline void chunk_e824a42_c00(void* state) {
     };
     auto write_dword = [rbx](uint32_t off, uint32_t val) {
         *reinterpret_cast<uint32_t*>(rbx + off) = val;
+    };
+    auto write_word = [rbx](uint32_t off, uint16_t val) {
+        *reinterpret_cast<uint16_t*>(rbx + off) = val;
     };
     auto read_word = [rbx](uint32_t off) -> uint16_t {
         return *reinterpret_cast<uint16_t*>(rbx + off);
@@ -71,6 +79,10 @@ static inline void chunk_e824a42_c00(void* state) {
     uint64_t r13 = s->r13;
     uint64_t r14 = s->r14;
     uint64_t r15 = s->r15;
+    uint32_t eax = 0;
+    uint8_t al = 0;
+    uint8_t cl = 0;
+    uint8_t al_ret = 0;
 
     // 0xe824a42..0xe824a59
     rdi = rdi * 0x78;
@@ -109,8 +121,8 @@ loc_e824a59:
     r8 = *reinterpret_cast<uint32_t*>(rsi + 4);
 
     // 0xe824aa0..0xe824ab2
-    uint8_t al = static_cast<uint8_t>(rax);
-    uint8_t cl = 2;
+    al = static_cast<uint8_t>(rax);
+    cl = 2;
     if (al != 1) {
         cl = 0;  // sbb cl, 0 when al != 1
     }
@@ -230,12 +242,12 @@ loc_e824b63:
     rax = read_qword(rax + 0xD0);
     rcx = rdx;
     rdx = 1;
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe824c35 call qword ptr [0xF99FFA0]
     // call via data slot -> g_vendor_thunk_eea6040
     // In C++ we call the thunk directly
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e824da0;
 
@@ -273,10 +285,10 @@ loc_e824c41:
     rax = read_qword(rax + 0xD0);
     rcx = rdx;
     rdx = 1;
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe824cf0 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e824eb3;
 
@@ -305,10 +317,10 @@ loc_e824d36:
     rax = read_qword(rax + 0xD0);
     rcx = rdx;
     rdx = 1;
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe824d93 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e824da0;
 
@@ -372,13 +384,12 @@ loc_e824e01:
     rdx = read_qword(r15);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x98);
-    r10 = g_vendor_thunk_eea6040;
     // mov [rsp+0x20], r8 (stack arg)
     r8 = 0;
-    r9 = rbx + 0xC0;
+    r9 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe824e72 call r10
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(r10)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e824f88;
 
@@ -438,7 +449,7 @@ loc_e824f18:
     rax = r9;
     write_dword(0xC0, r13);
     rcx = *reinterpret_cast<uint32_t*>(r15 + 0x14);
-    rdx = rbx + 0xD4;
+    rdx = reinterpret_cast<uint64_t>(rbx + 0xD4);
     write_dword(rdx - 8, rcx);
     rcx = read_qword(r15 + 0xC);
     write_qword(rdx - 0x10, rcx);
@@ -454,10 +465,10 @@ loc_e824f18:
     rdx = read_qword(r15);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x90);
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe824f81 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
 loc_e824f88:
     // 0xe824f88..0xe824fbe
@@ -567,29 +578,30 @@ loc_e825098:
     }
 
     r8 = 0x28;
-    rcx = rbx + 0xC0;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0xC0);
     rdx = r9;
 
     // 0xe8250fb call 0xEBCE390
     sub_ebce390(rbx, rsi, rdi, rdx);
 
     rax = *reinterpret_cast<uint32_t*>(r14 + 0x6C);
+    eax = static_cast<uint32_t>(rax);
     write_dword(0xC8, r15);
-    r9 = rbx + 0xC0;
+    r9 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     if (eax == 8) {
         goto loc_e825138;
     }
 
-    rcx = rbx + 0xCC;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0xCC);
     if (eax != 5) {
         goto loc_e82512b;
     }
-    rcx = rbx + 0xD4;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0xD4);
 
 loc_e82512b:
     write_dword(rcx, 0);
-    r9 = rbx + 0xC0;
+    r9 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
 loc_e825138:
     rax = read_qword(0xB8);
@@ -597,13 +609,12 @@ loc_e825138:
     rdx = read_qword(r14);
     rax = read_qword(rsi);
     rax = read_qword(rax + 0x98);
-    r10 = g_vendor_thunk_eea6040;
     // mov [rsp+0x20], rcx
     r8 = 0;
     rcx = rsi;
 
     // 0xe825162 call r10
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(r10)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e825766;
 
@@ -677,20 +688,19 @@ loc_e8251c8:
     rdx = read_qword(rdi);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x98);
-    r10 = g_vendor_thunk_eea6040;
     // mov [rsp+0x20], r8
     r8 = 0;
-    r9 = rbx + 0xC0;
+    r9 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe825260 call r10
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(r10)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e825541;
 
 loc_e825269:
     // 0xe825269..0xe825289
     rcx = read_qword(0x1C0);
-    write_dword(rbx + rcx * 4 + 0x3B0, 0);
+    write_dword(rcx * 4 + 0x3B0, 0);
     r10 = read_dword(0xF0);
     rax = rax + 1;
     // jmp 0xE82306E (outside chunk)
@@ -710,7 +720,7 @@ loc_e825289:
     rdx = 0;
 
     // 0xe8252c4 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     r8 = read_qword(0xB8);
     rax = *reinterpret_cast<uint32_t*>(r8 + 0x18);
@@ -726,7 +736,7 @@ loc_e825289:
     r10 = r10 + 1;
     write_dword(0xF0, r10);
     rax = read_qword(0x1C0);
-    write_dword(rbx + rax * 4 + 0x3B0, 0);
+    write_dword(rax * 4 + 0x3B0, 0);
     rdx = read_qword(0x110);
     // jmp 0xE823066 (outside chunk)
 
@@ -746,7 +756,7 @@ loc_e825333:
     // 0xe82533b call 0xEBD1560
     sub_ebd1560(rbx, rsi, rdi, rdx);
 
-    uint8_t al_ret = static_cast<uint8_t>(rax);  // al return
+    al_ret = static_cast<uint8_t>(rax);  // al return
     r9 = 0xAC3;
     rax = 0x60;
     if (al_ret != 0) {
@@ -771,13 +781,14 @@ loc_e825333:
     }
 
     r8 = 0x28;
-    rcx = rbx + 0xC0;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0xC0);
     rdx = r10;
 
     // 0xe8253a6 call 0xEBCE390
     sub_ebce390(rbx, rsi, rdi, rdx);
 
     rax = *reinterpret_cast<uint32_t*>(r14 + 0x44);
+    eax = static_cast<uint32_t>(rax);
     write_dword(0xD0, r12);
     write_dword(0xD4, 1);
 
@@ -827,10 +838,10 @@ loc_e8253de:
     rax = read_qword(rax + 0xD0);
     rcx = rdx;
     rdx = 1;
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe82548c call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e8257de;
 
@@ -859,7 +870,7 @@ loc_e8254a6:
     rax = r9;
     write_dword(0xC0, r15);
     rcx = *reinterpret_cast<uint32_t*>(rdi + 0x14);
-    rdx = rbx + 0xD4;
+    rdx = reinterpret_cast<uint64_t>(rbx + 0xD4);
     write_dword(rdx - 8, rcx);
     rcx = read_qword(rdi + 0xC);
     write_qword(rdx - 0x10, rcx);
@@ -875,10 +886,10 @@ loc_e8254a6:
     rdx = read_qword(rdi);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x90);
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe82553a call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e825541;
 
@@ -897,7 +908,7 @@ loc_e825541:
 loc_e825566:
     // 0xe825566..0xe825578
     write_qword(0xD8, 0);
-    r10 = rbx + 0xC0;
+    r10 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
 loc_e825578:
     // 0xe825578..0xe82559d
@@ -910,7 +921,7 @@ loc_e825578:
     r8 = r10;
 
     // 0xe825596 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     rdx = read_qword(0xB8);
     rax = *reinterpret_cast<uint32_t*>(rdx + 0x18);
@@ -928,7 +939,7 @@ loc_e825578:
     }
     rax = rax & 0x1F0F07FF;
     rcx = read_qword(0x1C0);
-    write_dword(rbx + rcx * 4 + 0x3B0, rax);
+    write_dword(rcx * 4 + 0x3B0, static_cast<uint32_t>(rax));
     r10 = read_dword(0xF0);
 
     goto loc_e825790;
@@ -958,10 +969,10 @@ loc_e82562c:
     rax = read_qword(rax + 0xD0);
     rcx = rdx;
     rdx = 1;
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe825688 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
 loc_e82568f:
     // 0xe82568f..0xe825766
@@ -1022,13 +1033,12 @@ loc_e8256f1:
     rdx = read_qword(r14);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x98);
-    r10 = g_vendor_thunk_eea6040;
     // mov [rsp+0x20], r8
     r8 = 0;
-    r9 = rbx + 0xC0;
+    r9 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe825762 call r10
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(r10)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     goto loc_e825766;
 
@@ -1105,7 +1115,7 @@ loc_e825844:
     rax = r9;
     write_dword(0xC0, r15);
     rcx = *reinterpret_cast<uint32_t*>(r14 + 0x14);
-    rdx = rbx + 0xD4;
+    rdx = reinterpret_cast<uint64_t>(rbx + 0xD4);
     write_dword(rdx - 8, rcx);
     rcx = read_qword(r14 + 0xC);
     write_qword(rdx - 0x10, rcx);
@@ -1121,10 +1131,10 @@ loc_e825844:
     rdx = read_qword(r14);
     rax = read_qword(rcx);
     rax = read_qword(rax + 0x90);
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe8258ad call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     rdx = read_qword(0xB8);
     rax = *reinterpret_cast<uint32_t*>(rdx + 0x18);
@@ -1138,14 +1148,14 @@ loc_e825844:
     write_qword(rdx + 0x10, rax);
 
     rax = read_qword(0x1C0);
-    write_dword(rbx + rax * 4 + 0x3B0, 0);
+    write_dword(rax * 4 + 0x3B0, 0);
     // jmp 0xE825790 (outside chunk, goes to loop increment)
     goto loc_e825790;
 
 loc_e8258f5:
     // 0xe8258f5..0xe825a66
     rcx = read_qword(0xA0);
-    rdx = rbx + 0x3B0;
+    rdx = reinterpret_cast<uint64_t>(rbx + 0x3B0);
     r8 = 0x41;
     r9 = read_qword(0x388);
 
@@ -1170,7 +1180,7 @@ loc_e8258f5:
     rdx = 0;
 
     // 0xe825954 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     write_word(0x10C, static_cast<uint16_t>(rsi));
 
@@ -1185,7 +1195,7 @@ loc_e825962:
     rdx = 1;
 
     // 0xe825986 call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     rax = read_qword(0x90);
     rcx = read_qword(rax + 0x30);
@@ -1195,14 +1205,14 @@ loc_e825962:
     rdx = 4;
 
     // 0xe8259aa call qword ptr [0xF99FFA0]
-    reinterpret_cast<void(*)(void*, void*, void*, void*)>(g_vendor_thunk_eea6040)(rcx, rdx, r8, r9);
+    call_vendor(rcx, rdx, r8, r9);
 
     rax = read_qword(rdi);
     write_qword(0xC0, rax);
     write_dword(0xC8, static_cast<uint32_t>(rsi));
-    rcx = rbx + 0x670;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0x670);
     rdx = read_qword(0x178);
-    r8 = rbx + 0xC0;
+    r8 = reinterpret_cast<uint64_t>(rbx + 0xC0);
 
     // 0xe8259d7 call 0xE82DE90
     sub_e82de90(rbx, rsi, rdi, rdx);
@@ -1237,14 +1247,14 @@ loc_e825a19:
     // movdqa [rbx+0x220], xmm9 (skip xmm)
     write_qword(0x230, 0);
     rdx = 0x41;
-    rcx = rbx + 0x220;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0x220);
 
     // 0xe825a39 call 0xE835B50
     sub_e835b50(rbx, rsi, rdi, rdx);
 
     *reinterpret_cast<uint64_t*>(rbx + 0x200) += rdi;
     r8 = 0x104;
-    rcx = rbx + 0x3B0;
+    rcx = reinterpret_cast<uint64_t>(rbx + 0x3B0);
     rdx = 0;
 
     // 0xe825a55 call 0xEEC6ED0
@@ -1270,7 +1280,7 @@ loc_e825a70:
     rax = *reinterpret_cast<uint32_t*>(r8 + 0x18);
     rax = rax + rdx;
     write_qword(r8 + 0x10, rax);
-    write_dword(rbx + r11 * 4 + 0x3B0, 0);
+    write_dword(r11 * 4 + 0x3B0, 0);
     rax = read_dword(0x1D0);
     rax = rax + 1;
 
@@ -1305,6 +1315,16 @@ loc_e825ab3:
 
     // For chunk 0, we stop here as the chunk ends at 0xe826230
     // The remaining code from 0xe825b15 onwards continues in chunk 1
+
+    // Forward label targets for gotos exiting this chunk
+    loc_e8251f0:;
+    loc_e8252f3:;
+    loc_e824b4a:;
+    loc_e8254d2:;
+    loc_e8250a5:;
+    loc_e825571:;
+    loc_e825786:;
+    loc_e825790:;
 
     // Write back register state to struct
     s->rdi = rdi;

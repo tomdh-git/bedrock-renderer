@@ -1,13 +1,8 @@
-// LIFT 0xe836f30 size 0x91e 1.26.62.01 
+// LIFT 0xe836f30 size 0x91e 1.26.62.01
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e836f30.h"
 
-#include <cstdint>
-#include <cstring>
-
 namespace native::d3d12 {
-
-namespace {
 
 // Boundary callees (not in lift set) - use native::Boundary wrappers
 //   0xe8370b8: call 0xA7AAF0                                 ; -> sub_a7aaf0 -> sub_a7aaf0
@@ -32,204 +27,712 @@ namespace {
 //   0xe837833: call 0x9BC830                                 ; -> sub_9bc830 -> sub_9bc830
 //   0xe837843: call 0x9BC830                                 ; -> sub_9bc830 -> sub_9bc830
 
-} // namespace
+// sub_a7aaf0(void* rcx, int edx)
+static native::Boundary<void, void*, int> sub_a7aaf0_boundary("sub_a7aaf0");
+// sub_9bc830(int ecx)
+static native::Boundary<void, int> sub_9bc830_boundary("sub_9bc830");
 
-// LIFT-BODY: replace with exact x64 Microsoft ABI signature matching the original
-extern "C" void sub_e836f30(/* LIFT-BODY: exact args */);
+} // namespace native::d3d12
 
-void sub_e836f30(/* LIFT-BODY: exact args */) {
-    // 0xe836f30..0xe836f8c
-    LIFT-BODY;  // implement basic block 0xe836f30..0xe836f8c
+namespace native::d3d12 {
 
-    // 0xe836f92..0xe836fd6
-    LIFT-BODY;  // implement basic block 0xe836f92..0xe836fd6
+// Exact x64 Microsoft ABI signature matching the original
+extern "C" void sub_e836f30(void* rcx) {
+    Obj_e836f30* rsi = static_cast<Obj_e836f30*>(rcx);
+    uintptr_t r15 = 0;
+    uintptr_t r14 = 0;
+    uintptr_t rbx = 0;
+    uintptr_t rdi = 0;
+    uintptr_t rax = 0;
+    uintptr_t rcx_val = 0;
+    uintptr_t rdx = 0;
+    uintptr_t r8 = 0;
+    uintptr_t r9 = 0;
+    uintptr_t r10 = 0;
+    uintptr_t r12 = 0;
+    uintptr_t r13 = 0;
 
-    // 0xe836fdb..0xe837007
-    LIFT-BODY;  // implement basic block 0xe836fdb..0xe837007
+    // Stack frame: rbp-0x30 (TempFrame_e836f30)
+    TempFrame_e836f30 frame{};
 
-    // 0xe837009..0xe83704b
-    LIFT-BODY;  // implement basic block 0xe837009..0xe83704b
+    // Pre-declare all variables to avoid goto initialization skipping
+    std::atomic<uint64_t>* a78 = nullptr;
+    std::atomic<uint32_t>* inc = nullptr;
+    std::atomic<uint32_t>* inc1 = nullptr;
+    std::atomic<uint32_t>* inc2 = nullptr;
+    std::atomic<uint32_t>* inc3 = nullptr;
+    std::atomic<uint32_t>* inc4 = nullptr;
+    std::atomic<uint32_t>* inc5 = nullptr;
+    std::atomic<uint32_t>* inc6 = nullptr;
+    std::atomic<uint32_t>* inc7 = nullptr;
 
-    // 0xe837050..0xe837077
-    LIFT-BODY;  // implement basic block 0xe837050..0xe837077
+    // Helper for atomic increment of refcount at ptr+8
+    auto atomic_inc_ref = [&](uintptr_t ptr) {
+        if (ptr != 0) {
+            std::atomic<uint32_t>* ref = reinterpret_cast<std::atomic<uint32_t>*>(ptr + 8);
+            ref->fetch_add(1, std::memory_order_seq_cst);
+        }
+    };
 
-    // 0xe83707c..0xe83707c
-    LIFT-BODY;  // implement basic block 0xe83707c..0xe83707c
+    // Helper for writing element data from frame (16 bytes from xmm0, 16 from xmm1)
+    auto write_element = [&](Element_e836f30* elem, uintptr_t ptr00, uintptr_t ptr08) {
+        elem->elem_ptr00 = reinterpret_cast<void*>(ptr00);
+        elem->elem_ptr08 = reinterpret_cast<void*>(ptr08);
+        std::memcpy(&elem->data_10[0], &frame.xmm0_10[0], 16);
+        std::memcpy(&elem->data_10[16], &frame.xmm1_20[0], 16);
+    };
 
-    // 0xe83707f..0xe8370c2
-    0xe8370b8  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe83707f..0xe8370c2
+    // Helper for calling the vtable function via CFG dispatch slot data_f99ffa0
+    // Original: mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x30; call qword ptr [0xF99FFA0]
+    // The call goes through CFG thunk at 0xF99FFA0 (sub_eea6040 = jmp rax). We call the target directly.
+    auto call_vtable_fn = [&]() -> uintptr_t {
+        void* rcx_ptr = native::gameData<void*>(0x1233E1A8);
+        void* rax_ptr = *reinterpret_cast<void**>(rcx_ptr);
+        void* target_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_ptr) + 8);
+        using fn_type = void* (*)(void*, int);
+        return reinterpret_cast<uintptr_t>(reinterpret_cast<fn_type>(target_fn)(rax_ptr, 0x30));
+    };
 
-    // 0xe8370c6..0xe837107
-    0xe8370fa  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe8370c6..0xe837107
+    // 0xe836f30..0xe836f8c: initial checks
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    if (rax == 0) goto epilogue;
 
-    // 0xe83710d..0xe837123
-    LIFT-BODY;  // implement basic block 0xe83710d..0xe837123
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    if (rax == 0) goto path_fdb;
 
-    // 0xe837127..0xe83715f
-    LIFT-BODY;  // implement basic block 0xe837127..0xe83715f
+    if (rax > reinterpret_cast<uintptr_t>(rsi->ptr_60)) goto path_009;
 
-    // 0xe837164..0xe837190
-    LIFT-BODY;  // implement basic block 0xe837164..0xe837190
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    if (rax != rcx_val) goto path_f92;
 
-    // 0xe837195..0xe837195
-    LIFT-BODY;  // implement basic block 0xe837195..0xe837195
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_50);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    rax = rax - rcx_val;
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    if (rax != 0) goto path_164;
 
-    // 0xe837198..0xe8371da
-    0xe8371d0  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe837198..0xe8371da
+path_f92:
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_50);
+    if (rax == 0) goto path_462;
 
-    // 0xe8371de..0xe83721f
-    0xe837212  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe8371de..0xe83721f
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    rax = rax - rcx_val;
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    a78 = reinterpret_cast<std::atomic<uint64_t>*>(&rsi->atomic_78);
+    a78->fetch_add(rax, std::memory_order_seq_cst);
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_399;
 
-    // 0xe837225..0xe83723b
-    LIFT-BODY;  // implement basic block 0xe837225..0xe83723b
+path_fdb:
+    rbx = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    r14 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_07f;
 
-    // 0xe83723f..0xe83728c
-    LIFT-BODY;  // implement basic block 0xe83723f..0xe83728c
+path_009:
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    if (rax != rcx_val) goto path_050;
 
-    // 0xe83728e..0xe83728e
-    LIFT-BODY;  // implement basic block 0xe83728e..0xe83728e
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    if (rax == reinterpret_cast<uintptr_t>(rsi->ptr_48)) goto path_6d1;
 
-    // 0xe837291..0xe8372d3
-    0xe8372c9  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe837291..0xe8372d3
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rcx_val = rcx_val - rdx;
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_5ca;
 
-    // 0xe8372d7..0xe837318
-    0xe83730b  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe8372d7..0xe837318
+path_050:
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    r14 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_198;
 
-    // 0xe83731e..0xe837334
-    LIFT-BODY;  // implement basic block 0xe83731e..0xe837334
+path_07f:
+    r15 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r15);
+    frame.frame_ptr08 = reinterpret_cast<void*>(r14);
+    frame.qword_m10 = 0;
+    frame.qword_m8 = rax;
+    r12 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r12 > rcx_val) {
+        sub_a7aaf0_boundary(&rsi->field_18, 1);
+        r12 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r12--;
+    r13 = rsi->mask_30;
+    r13 = r13 & r12;
+    rsi->mask_30 = r13;
+    r13 = r13 + rax;
+    r12 = r12 & r13;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r12 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_7de;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r13;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax - rbx;
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    rsi->ptr_48 = reinterpret_cast<void*>(rbx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rbx);
+    goto path_6b9;
 
-    // 0xe837338..0xe837392
-    LIFT-BODY;  // implement basic block 0xe837338..0xe837392
+path_164:
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_6ea;
 
-    // 0xe837397..0xe837397
-    LIFT-BODY;  // implement basic block 0xe837397..0xe837397
+path_198:
+    rdi = reinterpret_cast<uintptr_t>(&rsi->field_18);
+    r15 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r15);
+    frame.frame_ptr08 = reinterpret_cast<void*>(r14);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = 0;
+    frame.qword_m10 = 0;
+    frame.qword_m8 = rax;
+    r12 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r12 > rcx_val) {
+        sub_a7aaf0_boundary(reinterpret_cast<void*>(rdi), 1);
+        r12 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r12--;
+    r13 = rsi->mask_30;
+    r13 = r13 & r12;
+    rsi->mask_30 = r13;
+    r13 = r13 + rax;
+    r12 = r12 & r13;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r12 * 8);
+    if (rax == 0) {
+        rbx = call_vtable_fn();
+        if (rbx == 0) goto path_7ee;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rbx;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r13;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rcx_val = rcx_val - rdx;
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    r14 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_291;
 
-    // 0xe837399..0xe8373d8
-    0xe8373ce  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe837399..0xe8373d8
+path_291:
+    r15 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r15);
+    frame.frame_ptr08 = reinterpret_cast<void*>(r14);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = rdx;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = rcx_val;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[8]) = rax;
+    r12 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r12 > rcx_val) {
+        sub_a7aaf0_boundary(reinterpret_cast<void*>(rdi), 1);
+        r12 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r12--;
+    r13 = rsi->mask_30;
+    r13 = r13 & r12;
+    rsi->mask_30 = r13;
+    r13 = r13 + rax;
+    r12 = r12 & r13;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r12 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_7fe;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r13;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rcx_val = rcx_val - reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax + rcx_val;
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    r9 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    r8 = r8 - r9;
+    r8 = r8 + rdx;
+    rsi->ptr_48 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_58 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_50 = reinterpret_cast<void*>(r8);
+    r8 = r8 + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rsi->ptr_60 = reinterpret_cast<void*>(r8);
+    rsi->ptr_70 = reinterpret_cast<void*>(r8);
+    goto path_6c9;
 
-    // 0xe8373dc..0xe83741d
-    0xe837410  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe8373dc..0xe83741d
+path_399:
+    r14 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r14);
+    frame.frame_ptr08 = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = 0;
+    frame.qword_m10 = 0;
+    frame.qword_m8 = rax;
+    r15 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r15 > rcx_val) {
+        sub_a7aaf0_boundary(&rsi->field_18, 1);
+        r15 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r15--;
+    r12 = rsi->mask_30;
+    r12 = r12 & r15;
+    rsi->mask_30 = r12;
+    r12 = r12 + rax;
+    r15 = r15 & r12;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r15 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_80e;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r12;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    if (r8 == reinterpret_cast<uintptr_t>(rsi->ptr_60)) goto path_570;
 
-    // 0xe837423..0xe837439
-    LIFT-BODY;  // implement basic block 0xe837423..0xe837439
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = r8 - reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rdx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(rdx);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_49b;
 
-    // 0xe83743d..0xe83745e
-    LIFT-BODY;  // implement basic block 0xe83743d..0xe83745e
+path_49b:
+    r14 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r14);
+    frame.frame_ptr08 = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[0]) = rcx_val;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[8]) = rax;
+    r15 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r15 > rcx_val) {
+        sub_a7aaf0_boundary(&rsi->field_18, 1);
+        r15 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r15--;
+    r12 = rsi->mask_30;
+    r12 = r12 & r15;
+    rsi->mask_30 = r12;
+    r12 = r12 + rax;
+    r15 = r15 & r12;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r15 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_81e;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r12;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    r10 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    r9 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    if (r8 != 0) {
+        rax = rax - r10;
+        rax = rax + rcx_val;
+        rdx = rdx + rcx_val;
+        rdx = rdx - r9;
+        rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+        rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+        goto path_6b9;
+    }
+    rcx_val = rcx_val - r10;
+    rcx_val = rcx_val + rax;
+    rdx = rdx - r9;
+    rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_50 = reinterpret_cast<void*>(rcx_val);
+    rcx_val = rcx_val + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rsi->ptr_60 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_70 = reinterpret_cast<void*>(rcx_val);
+    goto path_6c9;
 
-    // 0xe837462..0xe837497
-    LIFT-BODY;  // implement basic block 0xe837462..0xe837497
+path_570:
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_5ca;
 
-    // 0xe837499..0xe837499
-    LIFT-BODY;  // implement basic block 0xe837499..0xe837499
+path_5ca:
+    r14 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r14);
+    frame.frame_ptr08 = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = rdx;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = rcx_val;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[8]) = rax;
+    r15 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r15 > rcx_val) {
+        sub_a7aaf0_boundary(&rsi->field_18, 1);
+        r15 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r15--;
+    r12 = rsi->mask_30;
+    r12 = r12 & r15;
+    rsi->mask_30 = r12;
+    r12 = r12 + rax;
+    r15 = r15 & r12;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r15 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_82e;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r12;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    rcx_val = rcx_val - reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rcx_val = rcx_val + rax;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax - rcx_val;
+    rsi->ptr_48 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_58 = reinterpret_cast<void*>(rcx_val);
 
-    // 0xe83749b..0xe8374e2
-    0xe8374d8  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe83749b..0xe8374e2
+path_6b9:
+    rsi->ptr_50 = reinterpret_cast<void*>(rax);
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rsi->ptr_60 = reinterpret_cast<void*>(rax);
+    rsi->ptr_70 = reinterpret_cast<void*>(rax);
 
-    // 0xe8374e6..0xe837527
-    0xe83751a  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe8374e6..0xe837527
+path_6c9:
+    rsi->ptr_68 = nullptr;
 
-    // 0xe83752d..0xe837543
-    LIFT-BODY;  // implement basic block 0xe83752d..0xe837543
+path_6d1:
+    rax = 0;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rsi->ptr_40 = nullptr;
 
-    // 0xe837547..0xe83756c
-    LIFT-BODY;  // implement basic block 0xe837547..0xe83756c
+path_462:
+    goto epilogue;
 
-    // 0xe837570..0xe83759d
-    LIFT-BODY;  // implement basic block 0xe837570..0xe83759d
+epilogue:
+    return;
 
-    // 0xe8375a2..0xe8375c3
-    LIFT-BODY;  // implement basic block 0xe8375a2..0xe8375c3
+path_6ea:
+    r14 = reinterpret_cast<uintptr_t>(rsi->vtable_or_ptr00);
+    frame.frame_ptr00 = reinterpret_cast<void*>(r14);
+    frame.frame_ptr08 = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[0]) = rdx;
+    *reinterpret_cast<uint64_t*>(&frame.xmm0_10[8]) = rcx_val;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[0]) = 0;
+    *reinterpret_cast<uint64_t*>(&frame.xmm1_20[8]) = rax;
+    r15 = rsi->capacity_28;
+    rax = rsi->counter_38;
+    rcx_val = rax + 1;
+    if (r15 > rcx_val) {
+        sub_a7aaf0_boundary(&rsi->field_18, 1);
+        r15 = rsi->capacity_28;
+        rax = rsi->counter_38;
+    }
+    r15--;
+    r12 = rsi->mask_30;
+    r12 = r12 & r15;
+    rsi->mask_30 = r12;
+    r12 = r12 + rax;
+    r15 = r15 & r12;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rax = *reinterpret_cast<uintptr_t*>(rax + r15 * 8);
+    if (rax == 0) {
+        rdi = call_vtable_fn();
+        if (rdi == 0) goto path_83e;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+        rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+        rcx_val = rsi->capacity_28;
+        rcx_val--;
+        rcx_val = rcx_val & r12;
+        rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    }
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_50);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rax = rax - rcx_val;
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rdx = rdx + rcx_val;
+    rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_50 = reinterpret_cast<void*>(rax);
+    goto path_6d1;
 
-    // 0xe8375c8..0xe8375c8
-    LIFT-BODY;  // implement basic block 0xe8375c8..0xe8375c8
+path_7de:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r13;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax - rbx;
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    rsi->ptr_48 = reinterpret_cast<void*>(rbx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rbx);
+    goto path_6b9;
 
-    // 0xe8375ca..0xe83760d
-    0xe837603  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe8375ca..0xe83760d
+path_7ee:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rbx;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r13;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rcx_val = rcx_val - rdx;
+    r15 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(r15);
+    r14 = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_291;
 
-    // 0xe837611..0xe837652
-    0xe837645  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe837611..0xe837652
+path_7fe:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r12 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r13;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r15, r14);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rcx_val = rcx_val - reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax + rcx_val;
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    r9 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    r8 = r8 - r9;
+    r8 = r8 + rdx;
+    rsi->ptr_48 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_58 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_50 = reinterpret_cast<void*>(r8);
+    r8 = r8 + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rsi->ptr_60 = reinterpret_cast<void*>(r8);
+    rsi->ptr_70 = reinterpret_cast<void*>(r8);
+    goto path_6c9;
 
-    // 0xe837658..0xe83766e
-    LIFT-BODY;  // implement basic block 0xe837658..0xe83766e
+path_80e:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r12;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    if (r8 == reinterpret_cast<uintptr_t>(rsi->ptr_60)) goto path_570;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_88);
+    rcx_val = r8 - reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rdx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    atomic_inc_ref(rdx);
+    rbx = reinterpret_cast<uintptr_t>(rsi->refcounted_ptr08);
+    goto path_49b;
 
-    // 0xe837672..0xe8376b5
-    LIFT-BODY;  // implement basic block 0xe837672..0xe8376b5
+path_81e:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r12;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    r8 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    r10 = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_70);
+    r9 = reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    if (r8 != 0) {
+        rax = rax - r10;
+        rax = rax + rcx_val;
+        rdx = rdx + rcx_val;
+        rdx = rdx - r9;
+        rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+        rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+        goto path_6b9;
+    }
+    rcx_val = rcx_val - r10;
+    rcx_val = rcx_val + rax;
+    rdx = rdx - r9;
+    rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_50 = reinterpret_cast<void*>(rcx_val);
+    rcx_val = rcx_val + reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rsi->ptr_60 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_70 = reinterpret_cast<void*>(rcx_val);
+    goto path_6c9;
 
-    // 0xe8376b9..0xe8376c5
-    LIFT-BODY;  // implement basic block 0xe8376b9..0xe8376c5
+path_82e:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r12;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_58);
+    rcx_val = rcx_val - reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rcx_val = rcx_val + rax;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_68);
+    rax = rax + reinterpret_cast<uintptr_t>(rsi->ptr_60);
+    rax = rax - rcx_val;
+    rsi->ptr_48 = reinterpret_cast<void*>(rcx_val);
+    rsi->ptr_58 = reinterpret_cast<void*>(rcx_val);
+    goto path_6b9;
 
-    // 0xe8376c9..0xe8376c9
-    LIFT-BODY;  // implement basic block 0xe8376c9..0xe8376c9
-
-    // 0xe8376d1..0xe8376d3
-    LIFT-BODY;  // implement basic block 0xe8376d1..0xe8376d3
-
-    // 0xe8376d7..0xe8376e7
-    LIFT-BODY;  // implement basic block 0xe8376d7..0xe8376e7
-
-    // 0xe8376e8..0xe8376e8
-    LIFT-BODY;  // implement basic block 0xe8376e8..0xe8376e8
-
-    // 0xe8376ea..0xe83772d
-    0xe837723  call 0xA7AAF0                                 ; -> sub_a7aaf0
-    LIFT-BODY;  // implement basic block 0xe8376ea..0xe83772d
-
-    // 0xe837731..0xe837772
-    0xe837765  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-    LIFT-BODY;  // implement basic block 0xe837731..0xe837772
-
-    // 0xe837778..0xe83778e
-    LIFT-BODY;  // implement basic block 0xe837778..0xe83778e
-
-    // 0xe837792..0xe8377d9
-    LIFT-BODY;  // implement basic block 0xe837792..0xe8377d9
-
-    // 0xe8377de..0xe8377e9
-    0xe8377e3  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe8377de..0xe8377e9
-
-    // 0xe8377ee..0xe8377f9
-    0xe8377f3  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe8377ee..0xe8377f9
-
-    // 0xe8377fe..0xe837809
-    0xe837803  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe8377fe..0xe837809
-
-    // 0xe83780e..0xe837819
-    0xe837813  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe83780e..0xe837819
-
-    // 0xe83781e..0xe837829
-    0xe837823  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe83781e..0xe837829
-
-    // 0xe83782e..0xe837839
-    0xe837833  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe83782e..0xe837839
-
-    // 0xe83783e..0xe837849
-    0xe837843  call 0x9BC830                                 ; -> sub_9bc830
-    LIFT-BODY;  // implement basic block 0xe83783e..0xe837849
-
+path_83e:
+    sub_9bc830_boundary(0x30);
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    *reinterpret_cast<uintptr_t*>(rax + r15 * 8) = rdi;
+    rax = reinterpret_cast<uintptr_t>(rsi->array_ptr_20);
+    rcx_val = rsi->capacity_28;
+    rcx_val--;
+    rcx_val = rcx_val & r12;
+    rax = *reinterpret_cast<uintptr_t*>(rax + rcx_val * 8);
+    write_element(reinterpret_cast<Element_e836f30*>(rax), r14, rbx);
+    rsi->counter_38++;
+    rax = reinterpret_cast<uintptr_t>(rsi->ptr_50);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rax = rax - rcx_val;
+    rcx_val = reinterpret_cast<uintptr_t>(rsi->ptr_48);
+    rdx = reinterpret_cast<uintptr_t>(rsi->ptr_40);
+    rdx = rdx + rcx_val;
+    rsi->ptr_48 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_58 = reinterpret_cast<void*>(rdx);
+    rsi->ptr_50 = reinterpret_cast<void*>(rax);
+    goto path_6d1;
 }
 
-// Layout assertions (LIFT-BODY: replace with real offsetof/sizeof asserts)
-static_assert(true, "sub_e836f30: replace with real layout asserts for every struct read/written");
+// Layout assertions
+static_assert(offsetof(Obj_e836f30, vtable_or_ptr00) == 0x00, "vtable_or_ptr00");
+static_assert(offsetof(Obj_e836f30, refcounted_ptr08) == 0x08, "refcounted_ptr08");
+static_assert(offsetof(Obj_e836f30, field_18) == 0x18, "field_18");
+static_assert(offsetof(Obj_e836f30, array_ptr_20) == 0x20, "array_ptr_20");
+static_assert(offsetof(Obj_e836f30, capacity_28) == 0x28, "capacity_28");
+static_assert(offsetof(Obj_e836f30, mask_30) == 0x30, "mask_30");
+static_assert(offsetof(Obj_e836f30, counter_38) == 0x38, "counter_38");
+static_assert(offsetof(Obj_e836f30, ptr_40) == 0x40, "ptr_40");
+static_assert(offsetof(Obj_e836f30, ptr_48) == 0x48, "ptr_48");
+static_assert(offsetof(Obj_e836f30, ptr_50) == 0x50, "ptr_50");
+static_assert(offsetof(Obj_e836f30, ptr_58) == 0x58, "ptr_58");
+static_assert(offsetof(Obj_e836f30, ptr_60) == 0x60, "ptr_60");
+static_assert(offsetof(Obj_e836f30, ptr_68) == 0x68, "ptr_68");
+static_assert(offsetof(Obj_e836f30, ptr_70) == 0x70, "ptr_70");
+static_assert(offsetof(Obj_e836f30, atomic_78) == 0x78, "atomic_78");
+static_assert(offsetof(Obj_e836f30, ptr_88) == 0x88, "ptr_88");
+static_assert(sizeof(Obj_e836f30) == 0x90, "Obj_e836f30 size");
+static_assert(sizeof(Element_e836f30) == 0x30, "Element_e836f30 size");
+static_assert(sizeof(TempFrame_e836f30) == 0x40, "TempFrame_e836f30 size");
 
-// Verbatim log of every call instruction in [0xe836f30, 0xe83784e) (rdis dis output, two spaces after address):
+// Verbatim log of every call instruction in [0xe836f30, 0xe83784e)
 #if 0
 0xe8370b8  call 0xA7AAF0                                 ; -> sub_a7aaf0
 0xe8370fa  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
@@ -253,30 +756,6 @@ static_assert(true, "sub_e836f30: replace with real layout asserts for every str
 0xe837833  call 0x9BC830                                 ; -> sub_9bc830
 0xe837843  call 0x9BC830                                 ; -> sub_9bc830
 #endif
-
-// Calls out of lifted code:
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_a7aaf0 (0xa7aaf0, boundary) - call 0xA7AAF0                                 ; -> sub_a7aaf0
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, boundary via data slot)
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   sub_9bc830 (0x9bc830, boundary) - call 0x9BC830                                 ; -> sub_9bc830
-//   UNRESOLVED CALL = none: every call target is either lifted or in native_boundary.tsv
 
 LIFT_FN(sub_e836f30, "sub_e836f30", 0xe836f30, sub_e836f30, nullptr);
 

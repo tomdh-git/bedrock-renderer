@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -48,8 +46,8 @@ void sub_8f21d0(void* a0) {
         void* func;   // [rbp-0x40] = 0x873D0
     };
     LocalParam local;
-    local.data = reinterpret_cast<void*>(0xEFCA680ULL);
-    local.func = reinterpret_cast<void*>(0x873D0ULL);
+    local.data = reinterpret_cast<void*>(native::imageBase() + 0xEFCA680);
+    local.func = reinterpret_cast<void*>(native::imageBase() + 0x873D0);
     sub_7705b0(a0, &local);   // 0x8f2208  call 0x7705B0   ; 0x8f220d  nop
 
     // 0x8f220e..0x8f221a:  rdi = [a0+0x150]; if rdi == 0 goto loc_8f2285 (skip release)
@@ -108,8 +106,8 @@ void sub_8f21d0(void* a0) {
                 // 0x8f22a9  xor r9d,r9d
                 // 0x8f22ac  call qword ptr [0xF9A8C78]   ; [data_f9a8c78]
                 // 0x8f22b2  int3
-                auto fn = reinterpret_cast<void(*)(void*, void*, void*, void*)>(
-                    *reinterpret_cast<void**>(0xF9A8C78ULL));
+                using SlowFn = void(*)(void*, void*, void*, void*);
+                auto fn = native::gameData<SlowFn>(0xF9A8C78);
                 fn(nullptr, nullptr, nullptr, nullptr);   // 0x8f22ac  call qword ptr [0xF9A8C78]
                 __assume(false);                          // 0x8f22b2  int3  (noreturn)
             }

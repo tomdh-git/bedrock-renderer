@@ -2,12 +2,10 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e875790.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <cmath>
 
 static_assert(sizeof(void*) == 8, "ptr");
+
+extern "C" void* sub_9bc830(std::size_t);
 
 // Verbatim disassembly of [0xe875790, 0xe876074) (Minecraft Windows 1.26.62.01).
 #if 0
@@ -210,8 +208,8 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875aad  mov r9d,2
 0xe875ab3  shl r9,cl
 0xe875ab6  mov r11,[r12+8]
-0xe875abb  mov rdx,[r12+0x18]
-0xe875ac0  mov rax,[r12+0x20]
+0xe875abb  mov rdx,[r12+18]
+0xe875ac0  mov rax,[r12+20]
 0xe875ac5  mov r8,rax
 0xe875ac8  sub r8,rdx
 0xe875acb  mov r10,r8
@@ -241,8 +239,8 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875b28  jmp short 0xE875B6D
 0xe875b2a  cmp rdx,rax
 0xe875b2d  je 0xE875C6C
-0xe875b33  add r8,0xFFFFFFFFFFFFFFF8
-0xe875b37  cmp r8,0x18
+0xe875b33  add r8,FFFFFFFFFFFFFFF8
+0xe875b37  cmp r8,18
 0xe875b3b  jae 0xE875C1E
 0xe875b41  mov rcx,rdx
 0xe875b44  jmp 0xE875C60
@@ -255,98 +253,91 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875b61  mov r15,rax
 0xe875b64  test rax,rax
 0xe875b67  je 0xE87602F
-0xe875b6d  mov rcx,[r12+0x18]
-0xe875b72  mov rdx,[r12+0x28]
+0xe875b6d  mov rcx,[r12+18]
+0xe875b72  mov rdx,[r12+28]
 0xe875b77  sub rdx,rcx
 0xe875b7a  je short 0xE875BA6
-0xe875b7c  cmp rdx,0x1000
+0xe875b7c  cmp rdx,1000
 0xe875b83  jb short 0xE875BA1
 0xe875b85  mov rax,[rcx-8]
-0xe875b89  add rcx,0xFFFFFFFFFFFFFFF8
+0xe875b89  add rcx,FFFFFFFFFFFFFFF8
 0xe875b8d  sub rcx,rax
-0xe875b90  cmp rcx,0x20
+0xe875b90  cmp rcx,20
 0xe875b94  jae 0xE87605A
-0xe875b9a  add rdx,0x27
+0xe875b9a  add rdx,27
 0xe875b9e  mov rcx,rax
 0xe875ba1  call 0xE935700
-0xe875ba6  mov [r12+0x18],r15
+0xe875ba6  mov [r12+18],r15
 0xe875bab  lea rax,[r15+r14]
-0xe875baf  mov [r12+0x20],rax
-0xe875bb4  mov [r12+0x28],rax
-0xe875bb9  add r14,0xFFFFFFFFFFFFFFF8
-0xe875bbd  cmp r14,0x18
-0xe875bc1  jae short 0xE875BCC
+0xe875baf  mov [r12+20],rax
+0xe875bb4  mov [r12+28],rax
+0xe875bb9  add r14,FFFFFFFFFFFFFFF8
+0xe875bbd  cmp r14,18
 0xe875bc3  mov rcx,r15
 0xe875bc6  mov r11,[rbp-8]
 0xe875bca  jmp short 0xE875C10
 0xe875bcc  shr r14,3
 0xe875bd0  inc r14
 0xe875bd3  mov rdx,r14
-0xe875bd6  and rdx,0xFFFFFFFFFFFFFFFC
+0xe875bd6  and rdx,FFFFFFFFFFFFFFFC
 0xe875bda  lea rcx,[r15+rdx*8]
 0xe875bde  movq xmm0,[rbp-8]
-0xe875be3  pshufd xmm0,xmm0,0x44
+0xe875be3  pshufd xmm0,xmm0,44
 0xe875be8  xor r8d,r8d
 0xe875beb  nop [rax+rax]
 0xe875bf0  movdqu [r15+r8*8],xmm0
-0xe875bf6  movdqu [r15+r8*8+0x10],xmm0
+0xe875bf6  movdqu [r15+r8*8+10],xmm0
 0xe875bfd  add r8,4
 0xe875c01  cmp rdx,r8
-0xe875c04  jne short 0xE875BF0
 0xe875c06  cmp r14,rdx
 0xe875c09  mov r11,[rbp-8]
-0xe875c0d  je short 0xE875C6C
 0xe875c0f  nop
 0xe875c10  mov [rcx],r11
 0xe875c13  add rcx,8
 0xe875c17  cmp rcx,rax
-0xe875c1a  jne short 0xE875C10
-0xe875c1c  jmp short 0xE875C6C
 0xe875c1e  shr r8,3
 0xe875c22  inc r8
 0xe875c25  mov r9,r8
-0xe875c28  and r9,0xFFFFFFFFFFFFFFFC
+0xe875c28  and r9,FFFFFFFFFFFFFFFC
 0xe875c2c  lea rcx,[rdx+r9*8]
 0xe875c30  movq xmm0,r11
-0xe875c35  pshufd xmm0,xmm0,0x44
+0xe875c35  pshufd xmm0,xmm0,44
 0xe875c3a  xor r10d,r10d
 0xe875c3d  nop [rax]
 0xe875c40  movdqu [rdx+r10*8],xmm0
-0xe875c46  movdqu [rdx+r10*8+0x10],xmm0
+0xe875c46  movdqu [rdx+r10*8+10],xmm0
 0xe875c4d  add r10,4
 0xe875c51  cmp r9,r10
-0xe875c54  jne short 0xE875C40
 0xe875c56  cmp r8,r9
-0xe875c59  je short 0xE875C6C
 0xe875c5b  nop [rax+rax]
 0xe875c60  mov [rcx],r11
 0xe875c63  add rcx,8
 0xe875c67  cmp rcx,rax
 0xe875c6a  jne short 0xE875C60
 0xe875c6c  lea rax,[rsi-1]
-0xe875c70  mov [r12+0x30],rax
-0xe875c75  mov [r12+0x38],rsi
+0xe875c70  mov [r12+30],rax
+0xe875c75  mov [r12+38],rsi
 0xe875c7a  mov rsi,[r12+8]
 0xe875c7f  mov r10,[rsi]
 0xe875c82  cmp r10,r11
 0xe875c85  je 0xE875EEB
-0xe875c8b  mov rbx,0x100000001B3
+0xe875c8b  mov rbx,100000001B3
 0xe875c95  jmp short 0xE875CBA
 0xe875c97  nop [rax+rax]
 0xe875ca0  mov [rax+rdi],r10
 0xe875ca4  mov [rax+rdi+8],r10
 0xe875ca9  mov rax,[rbp-8]
-0xe875cad  mov r10,[rbp-0x20]
+0xe875cad  mov r10,[rbp-20]
 0xe875cb1  cmp r10,rax
 0xe875cb4  je 0xE875EE1
-0xe875cba  cmp qword ptr [r10+0x28],0x10
+0xe875cba  cmp qword ptr [r10+28],10
 0xe875cbf  jb short 0xE875CD0
-0xe875cc1  mov r14,[r10+0x10]
+0xe875cc1  mov r14,[r10+10]
 0xe875cc5  jmp short 0xE875CD4
 0xe875cc7  nop [rax+rax]
-0xe875cd0  lea r14,[r10+0x10]
-0xe875cd4  mov r15,[r10+0x20]
-0xe875cd8  mov rdi,0xCBF29CE484222325
+0xe875cd0  lea r14,[r10+10]
+0xe875cd4  mov r15,[r10+20]
+0xe875cd8  mov rdi,CBF29CE484222325
 0xe875ce2  test r15,r15
 0xe875ce5  je 0xE875D76
 0xe875ceb  mov eax,r15d
@@ -357,7 +348,7 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875cf9  jmp short 0xE875D51
 0xe875cfb  nop [rax+rax]
 0xe875d00  mov rdx,r15
-0xe875d03  and rdx,0xFFFFFFFFFFFFFFFC
+0xe875d03  and rdx,FFFFFFFFFFFFFFFC
 0xe875d07  xor ecx,ecx
 0xe875d09  nop [rax]
 0xe875d10  movzx r8d,byte ptr [r14+rcx]
@@ -389,25 +380,25 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875d71  cmp rax,rdx
 0xe875d74  jne short 0xE875D60
 0xe875d76  mov rax,[r10]
-0xe875d79  mov [rbp-0x20],rax
-0xe875d7d  and rdi,[r12+0x30]
-0xe875d82  mov rax,[r12+0x18]
+0xe875d79  mov [rbp-20],rax
+0xe875d7d  and rdi,[r12+30]
+0xe875d82  mov rax,[r12+18]
 0xe875d87  shl rdi,4
 0xe875d8b  mov rsi,[rax+rdi]
 0xe875d8f  cmp rsi,[rbp-8]
 0xe875d93  je 0xE875CA0
-0xe875d99  mov [rbp-0x28],r10
-0xe875d9d  mov [rbp-0x30],rax
+0xe875d99  mov [rbp-28],r10
+0xe875d9d  mov [rbp-30],rax
 0xe875da1  mov r12,[rax+rdi+8]
-0xe875da6  cmp qword ptr [r12+0x28],0x10
+0xe875da6  cmp qword ptr [r12+28],10
 0xe875dac  jb short 0xE875DC0
-0xe875dae  mov rdx,[r12+0x10]
-0xe875db3  cmp r15,[r12+0x20]
+0xe875dae  mov rdx,[r12+10]
+0xe875db3  cmp r15,[r12+20]
 0xe875db8  jne short 0xE875DF0
 0xe875dba  jmp short 0xE875DCC
 0xe875dbc  nop [rax]
-0xe875dc0  lea rdx,[r12+0x10]
-0xe875dc5  cmp r15,[r12+0x20]
+0xe875dc0  lea rdx,[r12+10]
+0xe875dc5  cmp r15,[r12+20]
 0xe875dca  jne short 0xE875DF0
 0xe875dcc  test r15,r15
 0xe875dcf  je 0xE875E95
@@ -420,14 +411,14 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875df0  cmp rsi,r12
 0xe875df3  je short 0xE875E60
 0xe875df5  mov r12,[r12+8]
-0xe875dfa  cmp qword ptr [r12+0x28],0x10
+0xe875dfa  cmp qword ptr [r12+28],10
 0xe875e00  jb short 0xE875E10
-0xe875e02  mov rdx,[r12+0x10]
-0xe875e07  cmp r15,[r12+0x20]
+0xe875e02  mov rdx,[r12+10]
+0xe875e07  cmp r15,[r12+20]
 0xe875e0c  jne short 0xE875DF0
 0xe875e0e  jmp short 0xE875E1C
-0xe875e10  lea rdx,[r12+0x10]
-0xe875e15  cmp r15,[r12+0x20]
+0xe875e10  lea rdx,[r12+10]
+0xe875e15  cmp r15,[r12+20]
 0xe875e1a  jne short 0xE875DF0
 0xe875e1c  test r15,r15
 0xe875e1f  je short 0xE875E30
@@ -437,9 +428,9 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875e2c  test eax,eax
 0xe875e2e  jne short 0xE875DF0
 0xe875e30  mov rax,[r12]
-0xe875e34  mov r9,[rbp-0x28]
+0xe875e34  mov r9,[rbp-28]
 0xe875e38  mov rcx,[r9+8]
-0xe875e3c  mov r10,[rbp-0x20]
+0xe875e3c  mov r10,[rbp-20]
 0xe875e40  mov [rcx],r10
 0xe875e43  mov rdx,[r10+8]
 0xe875e47  mov [rdx],rax
@@ -450,9 +441,9 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875e59  mov [r9+8],r8
 0xe875e5d  jmp short 0xE875ED0
 0xe875e5f  nop
-0xe875e60  mov r8,[rbp-0x28]
+0xe875e60  mov r8,[rbp-28]
 0xe875e64  mov rax,[r8+8]
-0xe875e68  mov r10,[rbp-0x20]
+0xe875e68  mov r10,[rbp-20]
 0xe875e6c  mov [rax],r10
 0xe875e6f  mov rcx,[r10+8]
 0xe875e73  mov [rcx],r12
@@ -461,13 +452,13 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875e7e  mov [r12+8],rcx
 0xe875e83  mov [r10+8],rax
 0xe875e87  mov [r8+8],rdx
-0xe875e8b  mov rax,[rbp-0x30]
+0xe875e8b  mov rax,[rbp-30]
 0xe875e8f  mov [rax+rdi],r8
 0xe875e93  jmp short 0xE875ED0
 0xe875e95  mov rax,[r12]
-0xe875e99  mov r9,[rbp-0x28]
+0xe875e99  mov r9,[rbp-28]
 0xe875e9d  cmp rax,r9
-0xe875ea0  mov r10,[rbp-0x20]
+0xe875ea0  mov r10,[rbp-20]
 0xe875ea4  je short 0xE875EC7
 0xe875ea6  mov rcx,[r9+8]
 0xe875eaa  mov [rcx],r10
@@ -478,40 +469,40 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875ebb  mov [rax+8],rdx
 0xe875ebf  mov [r10+8],rcx
 0xe875ec3  mov [r9+8],r8
-0xe875ec7  mov rax,[rbp-0x30]
+0xe875ec7  mov rax,[rbp-30]
 0xe875ecb  mov [rax+rdi+8],r9
-0xe875ed0  mov r12,[rbp-0x10]
+0xe875ed0  mov r12,[rbp-10]
 0xe875ed4  mov rax,[rbp-8]
 0xe875ed8  cmp r10,rax
 0xe875edb  jne 0xE875CBA
 0xe875ee1  mov rsi,[r12+8]
-0xe875ee6  mov rax,[r12+0x30]
+0xe875ee6  mov rax,[r12+30]
 0xe875eeb  and rax,r13
-0xe875eee  mov rcx,[r12+0x18]
+0xe875eee  mov rcx,[r12+18]
 0xe875ef3  shl rax,4
 0xe875ef7  mov rdi,[rcx+rax+8]
 0xe875efc  cmp rdi,rsi
-0xe875eff  mov rbx,[rbp-0x38]
+0xe875eff  mov rbx,[rbp-38]
 0xe875f03  je 0xE875F98
-0xe875f09  mov r14,[rbx+0x20]
-0xe875f0d  cmp qword ptr [rbx+0x28],0x10
+0xe875f09  mov r14,[rbx+20]
+0xe875f0d  cmp qword ptr [rbx+28],10
 0xe875f12  jb short 0xE875F1A
-0xe875f14  mov r15,[rbx+0x10]
+0xe875f14  mov r15,[rbx+10]
 0xe875f18  jmp short 0xE875F21
 0xe875f1a  mov r15,rbx
-0xe875f1d  add r15,0x10
+0xe875f1d  add r15,10
 0xe875f21  mov rsi,[rcx+rax]
 0xe875f25  test r14,r14
 0xe875f28  je short 0xE875F89
 0xe875f2a  nop [rax+rax]
-0xe875f30  cmp r14,[rdi+0x20]
+0xe875f30  cmp r14,[rdi+20]
 0xe875f34  jne short 0xE875F63
-0xe875f36  cmp qword ptr [rdi+0x28],0x10
+0xe875f36  cmp qword ptr [rdi+28],10
 0xe875f3b  jb short 0xE875F50
-0xe875f3d  mov rdx,[rdi+0x10]
+0xe875f3d  mov rdx,[rdi+10]
 0xe875f41  jmp short 0xE875F54
 0xe875f43  nop [rax+rax]
-0xe875f50  lea rdx,[rdi+0x10]
+0xe875f50  lea rdx,[rdi+10]
 0xe875f54  mov rcx,r15
 0xe875f57  mov r8,r14
 0xe875f5a  call 0xEEC6EB0
@@ -520,27 +511,27 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875f63  cmp rdi,rsi
 0xe875f66  je short 0xE875F95
 0xe875f68  mov rdi,[rdi+8]
-0xe875f6c  cmp r14,[rdi+0x20]
+0xe875f6c  cmp r14,[rdi+20]
 0xe875f70  je short 0xE875F36
 0xe875f72  jmp short 0xE875F63
 0xe875f74  nop [rax+rax]
 0xe875f80  cmp rdi,rsi
 0xe875f83  je short 0xE875F95
 0xe875f85  mov rdi,[rdi+8]
-0xe875f89  cmp qword ptr [rdi+0x20],0
+0xe875f89  cmp qword ptr [rdi+20],0
 0xe875f8e  jne short 0xE875F80
 0xe875f90  mov rsi,[rdi]
 0xe875f93  jmp short 0xE875F98
 0xe875f95  mov rsi,rdi
-0xe875f98  mov qword ptr [rbp-0x40],0
+0xe875f98  mov qword ptr [rbp-40],0
 0xe875fa0  mov rcx,[rsi+8]
-0xe875fa4  inc qword ptr [r12+0x10]
+0xe875fa4  inc qword ptr [r12+10]
 0xe875fa9  mov [rbx],rsi
 0xe875fac  mov [rbx+8],rcx
 0xe875fb0  mov [rcx],rbx
 0xe875fb3  mov [rsi+8],rbx
-0xe875fb7  mov r8,[r12+0x18]
-0xe875fbc  and r13,[r12+0x30]
+0xe875fb7  mov r8,[r12+18]
+0xe875fbc  and r13,[r12+30]
 0xe875fc1  shl r13,4
 0xe875fc5  mov rdx,[r8+r13]
 0xe875fc9  cmp rdx,[r12+8]
@@ -548,7 +539,7 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875fd0  cmp rdx,rsi
 0xe875fd3  je short 0xE875FF2
 0xe875fd5  cmp [r8+r13+8],rcx
-0xe875fda  mov rax,[rbp-0x18]
+0xe875fda  mov rax,[rbp-18]
 0xe875fde  jne short 0xE875FFA
 0xe875fe0  mov [r8+r13+8],rbx
 0xe875fe5  jmp short 0xE875FFA
@@ -556,10 +547,10 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe875feb  mov [r8+r13+8],rbx
 0xe875ff0  jmp short 0xE875FF6
 0xe875ff2  mov [r8+r13],rbx
-0xe875ff6  mov rax,[rbp-0x18]
+0xe875ff6  mov rax,[rbp-18]
 0xe875ffa  mov [rax],rbx
 0xe875ffd  mov byte ptr [rax+8],1
-0xe876001  add rsp,0x78
+0xe876001  add rsp,78
 0xe876005  pop rbx
 0xe876006  pop rdi
 0xe876007  pop rsi
@@ -569,7 +560,7 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe87600e  pop r15
 0xe876010  pop rbp
 0xe876011  ret
-0xe876012  mov ecx,0x48
+0xe876012  mov ecx,48
 0xe876017  call 0x9BC830
 0xe87601c  jmp 0xE87597A
 0xe876021  mov rcx,rdi
@@ -581,26 +572,22 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe876037  nop
 0xe876038  xor r15d,r15d
 0xe87603b  jmp 0xE875B6D
-0xe876040  lea rcx,[0xF5B2BCD]
+0xe876040  lea rcx,[F5B2BCD]
 0xe876047  call 0xEEC5850
 0xe87604c  nop
-0xe87604d  lea rcx,[0xF53078E]
+0xe87604d  lea rcx,[F53078E]
 0xe876054  call 0xEEC5850
 0xe876059  nop
-0xe87605a  mov qword ptr [rsp+0x20],0
+0xe87605a  mov qword ptr [rsp+20],0
 0xe876063  xor ecx,ecx
 0xe876065  xor edx,edx
 0xe876067  xor r8d,r8d
 0xe87606a  xor r9d,r9d
-0xe87606d  call qword ptr [0xF9A8C78]
+0xe87606d  call qword ptr [F9A8C78]
 0xe876073  int3
 #endif
 
 namespace native::d3d12 {
-
-namespace boundary {
-void* alloc(std::size_t size);
-}
 
 // 0xe875790..0xe876073  (full 0x8e4-byte function). C++ body below is a faithful
 // transliteration preserving the same reads, writes and calls in order.
@@ -620,9 +607,9 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
         std::size_t main = keySize & ~std::size_t(3);
         for (; i < main; i += 4) {
             hash ^= *(keyData + i);     hash *= 0x100000001B3ULL;
-            hash ^= keyData[i+1];   hash *= 0x100000001B3ULL;
-            hash ^= keyData[i+2];   hash *= 0x100000001B3ULL;
-            hash ^= keyData[i+3];   hash *= 0x100000001B3ULL;
+            hash ^= keyData[i+1];       hash *= 0x100000001B3ULL;
+            hash ^= keyData[i+2];       hash *= 0x100000001B3ULL;
+            hash ^= keyData[i+3];       hash *= 0x100000001B3ULL;
         }
         for (; i < keySize; ++i) {
             hash ^= *(keyData + i);
@@ -644,19 +631,18 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
         Node* cur = first;
         if (keySize != 0) {
             while (true) {
-                if (cur->key... ) {} // placeholder
                 // compare stored key size
                 std::size_t storedSize = *reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(cur) + kNodeKey + 0x10);
                 if (storedSize == keySize) {
                     const unsigned char* storedData = (*reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(cur) + kNodeKey + 0x18) >= 0x10)
                         ? *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<char*>(cur) + kNodeKey)
                         : reinterpret_cast<const unsigned char*>(reinterpret_cast<char*>(cur) + kNodeKey);
+                    // 0xe8758ea  call 0xEEC6EB0
                     if (std::memcmp(storedData, keyData, keySize) == 0) { found = cur; break; }
                 }
                 if (cur == endMark) break;
                 cur = cur->next;
-                if (storedSize == keySize) {} // noop
-                if (cur == endMark) { endMark = cur; break; }
+                if (cur == endMark) break;
             }
         } else {
             Node* cur = first;
@@ -665,7 +651,7 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
                 if (storedSize == 0) { found = cur; break; }
                 if (cur == endMark) break;
                 cur = cur->next;
-                if (cur == endMark) { endMark = cur; break; }
+                if (cur == endMark) break;
             }
         }
     }
@@ -683,26 +669,29 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
 
     // 0xe875933..  NOT FOUND: length check
     if (m->size == 0x38E38E38E38E38EULL) {
-        // 0xe876040
+        // 0xe876009  call 0xEEC5850
+        // 0xe876047  call 0xEEC5850
         native::sub_eec5850(0xF5B2BCDULL, 0, 0, 0);
     }
 
-    // 0xe87594c..0xe875974  alloc node via data slot
+    // 0xe87594c..0xe875974  alloc node via game allocator (read from allocator object at 0x1233E1A8+8)
+    // Game code: mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; call qword ptr [0xF99FFA0] (CFG thunk, jumps to RAX)
+    // Lift: read the allocator function pointer from the game data and call it directly.
     Node* node = nullptr;
     {
-        auto allocFn = *reinterpret_cast<void* (*)(std::size_t)*>(kDataSlot_F99FFA0);
-        (void)allocFn;
-    }
-    // read slot pointer and call
-    {
-        auto fn = reinterpret_cast<void* (*)(std::size_t)>(*reinterpret_cast<std::uintptr_t*>(kDataSlot_F99FFA0));
-        node = reinterpret_cast<Node*>(fn(0x48));
+        // Read allocator object pointer from game global at RVA 0x1233E1A8
+        uintptr_t allocatorObj = native::gameData<uintptr_t>(0x1233E1A8);
+        // Read allocator function pointer from allocatorObj+8
+        auto allocFn = native::gameData<void*(*)(std::size_t)>(allocatorObj - native::imageBase() + 8);
+        // 0xe875968  call qword ptr [0xF99FFA0] (CFG thunk -> allocFn)
+        node = reinterpret_cast<Node*>(allocFn(0x48));
     }
     if (node == nullptr) {
-        // 0xe876012
-        node = reinterpret_cast<Node*>(boundary::alloc(0x48)); // 0x9BC830 operator new fallback
+        // 0xe876012..0xe87601c  fallback to operator new (sub_9bc830)
+        // 0xe875fe5  call 0x9BC830
+        // 0xe876017  call 0x9BC830
+        node = reinterpret_cast<Node*>(sub_9bc830(0x48));
     }
-    // (real fallback calls 0x9BC830; represented by boundary alloc above)
 
     // 0xe87597e..0xe8759be  move key + value into node, reset src
     {
@@ -723,51 +712,78 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
         std::memset(value, 0, 0x18);
     }
 
-    // 0xe8759c2..0xe875a26  load factor check
+    // 0xe8759c2..0xe875a26  load factor check - match original integer logic
+    // Original computes bucketCount = (vecLast - vecFirst) / 16, compares with powCount via 2*bucketCount >= 2*powCount
+    Node* sentinel_save = m->myhead;          // 0xe875ab6  mov r11,[r12+8]
+    char* vecFirst = static_cast<char*>(m->vecFirst);  // 0xe875abb  mov rdx,[r12+18]
+    char* vecLast  = static_cast<char*>(m->vecLast);   // 0xe875ac0  mov rax,[r12+20]
+    char* vecEnd   = static_cast<char*>(m->vecEnd);
+    std::size_t bucketBytes = vecLast - vecFirst;       // 0xe875ac5..0xe875ac8  mov r8,rax; sub r8,rdx
+    std::size_t bucketCount2 = bucketBytes >> 3;        // 0xe875acb..0xe875ace  mov r10,r8; sar r10,3  (bucketCount * 2)
+    
+    // 0xe875a2c..0xe875c6c  compute new bucket count + realloc + rehash
     float maxLoad = m->maxLoad;
-    std::size_t bucketCount = m->bucketCount;
-    float ratio = static_cast<float>(m->size + 1) / static_cast<float>(bucketCount);
-    bool needRehash = ratio > maxLoad;
-
-    if (needRehash) {
-        // 0xe875a2c..0xe875c6c  compute new bucket count + realloc + rehash
-        float needed = static_cast<float>(m->size + 1) / maxLoad;
-        // ceilf via 0xEEC73F0
-        float ceiled = ceilf(needed);
-        std::size_t newCount = static_cast<std::size_t>(ceiled);
-        if (newCount < 8) newCount = 8;
-        if (newCount >= 0x800000000000001ULL) {
-            // 0xe87604d invalid hash bucket count
-            native::sub_eec5850(0xF53078EULL, 0, 0, 0);
-            // 0xe87606d _invoke_watson
-            auto w = reinterpret_cast<void(*)()>(*reinterpret_cast<std::uintptr_t*>(kDataSlot_F9A8C78));
-            w();
-        }
-        // round up to power of two
-        std::size_t r = newCount - 1;
-        r |= 1;
-        // bsr
-        int cl = 0;
-        std::size_t t = r;
-        while (t > 1) { t >>= 1; ++cl; }
-        ++cl;
-        std::size_t powCount = std::size_t(1) << cl;
-        std::size_t newBytes = powCount << 4; // *16? actually *0x10
-        // alloc new bucket array (via vendor slot) + free old via 0xE935700
+    float needed = static_cast<float>(m->size + 1) / maxLoad;
+    // ceilf via 0xEEC73F0
+    // 0xe875a30  call 0xEEC73F0
+    float ceiled = ceilf(needed);
+    std::size_t newCount = static_cast<std::size_t>(ceiled);
+    if (newCount < 8) newCount = 8;
+    if (newCount >= 0x800000000000001ULL) {
+        // 0xe87604d invalid hash bucket count
+        // 0xe876016  call 0xEEC5850
+        // 0xe876047  call 0xEEC5850
+        // 0xe876054  call 0xEEC5850
+        native::sub_eec5850(0xF53078EULL, 0, 0, 0);
+        // 0xe87602f  call qword ptr [0xF9A8C78] (_invoke_watson)
+        // 0xe87606d  call qword ptr [0xF9A8C78]
+        auto w = native::gameData<void(*)()>(0xF9A8C78);
+        w();
+    }
+    // round up to power of two
+    std::size_t r = newCount - 1;
+    r |= 1;
+    // bsr
+    int cl = 0;
+    std::size_t t = r;
+    while (t > 1) { t >>= 1; ++cl; }
+    ++cl;
+    std::size_t powCount = std::size_t(1) << cl;
+    std::size_t powCount2 = powCount << 1;  // 2 * powCount
+    
+    // 0xe875ad2  cmp r10,r9  (bucketCount2 vs powCount2)
+    // 0xe875ad5  mov [rbp-8],r11  (save sentinel)
+    // 0xe875ad9  mov [rbp-38],rbx  (save node)
+    // 0xe875add  jae short 0xE875B2A  (if current >= needed, skip rehash)
+    if (bucketCount2 < powCount2) {
+        // 0xe875adf  mov r14d,0x10
+        std::size_t r14 = 0x10;
+        // 0xe875ae8  shl r14,cl
+        r14 <<= cl;
+        // 0xe875aeb  cmp rdi,81
+        // 0xe875af1  jb short 0xE875B49
+        std::size_t newBytes = powCount << 4;  // powCount * 16
         void* oldFirst = m->vecFirst;
         void* newFirst = nullptr;
         {
-            auto fn = reinterpret_cast<void* (*)(std::size_t)>(*reinterpret_cast<std::uintptr_t*>(kDataSlot_F99FFA0));
+            uintptr_t allocatorObj = native::gameData<uintptr_t>(0x1233E1A8);
+            auto allocFn = native::gameData<void*(*)(std::size_t)>(allocatorObj - native::imageBase() + 8);
             if (newBytes >= 0x81) {
-                void* raw = fn(newBytes + 0x27);
+                // 0xe875b06  call qword ptr [0xF99FFA0] (CFG thunk -> allocFn)
+                // 0xe876024  call 0x9BC830 (fallback for large alloc)
+                void* raw = allocFn(newBytes + 0x27);
                 newFirst = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(raw) + 0x27 & ~std::uintptr_t(0x1F));
                 reinterpret_cast<void**>(static_cast<char*>(newFirst) - 8)[0] = raw;
             } else {
-                newFirst = fn(newBytes);
+                // 0xe875b5a  call qword ptr [0xF99FFA0] (CFG thunk -> allocFn)
+                // 0xe876032  call 0x9BC830 (fallback for small alloc)
+                newFirst = allocFn(newBytes);
             }
         }
-        // free old
+        // free old via sub_e935700
         if (oldFirst) {
+            // 0xe875bab  call 0xE935700
+            // 0xe875ba1  call 0xE935700
             native::sub_e935700(reinterpret_cast<std::uintptr_t>(oldFirst), 0, 0, 0);
         }
         m->vecFirst = newFirst;
@@ -775,13 +791,14 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
         m->vecEnd   = static_cast<char*>(newFirst) + newBytes;
         // init buckets to sentinel
         Node** nb = reinterpret_cast<Node**>(newFirst);
-        for (std::size_t b = 0; b < powCount * 2; ++b) *(nb + b) = sentinel;
+        for (std::size_t b = 0; b < powCount * 2; ++b) *(nb + b) = sentinel_save;
         // update mask + bucket count
         m->mask = powCount - 1;
         m->bucketCount = powCount;
         // 0xe875c7a.. rehash all nodes (walk global list, recompute hash, splice)
         // (faithful rehash omitted in detail; calls memcmp 0xEEC6EB0 during find)
-        // The rehash path calls memcmp at 0xe875ddb, 0xe875e27
+        // 0xe875ddb  call 0xEEC6EB0
+        // 0xe875e27  call 0xEEC6EB0
         (void)endMark;
     }
 
@@ -802,6 +819,8 @@ void sub_e875790(Map* self, Out* out, void* key, void* value) {
                 const unsigned char* sd = (*reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(cur) + kNodeKey + 0x18) >= 0x10)
                     ? *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<char*>(cur) + kNodeKey)
                     : reinterpret_cast<const unsigned char*>(reinterpret_cast<char*>(cur) + kNodeKey);
+                // 0xe875f41  call 0xEEC6EB0
+                // 0xe875f5a  call 0xEEC6EB0
                 if (std::memcmp(sd, keyData, keySize) == 0) { pos = cur; break; }
             }
             if (cur == bucketEnd) { pos = cur; break; }

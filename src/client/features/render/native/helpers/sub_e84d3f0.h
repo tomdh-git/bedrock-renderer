@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -66,11 +64,6 @@ static_assert(sizeof(OutputEntry) >= 0x2c, "sub_0xe84d3f0 output sizeof lower bo
 // Callee sub_ebce610 (0xebce610): not in the lift set, called as a native boundary.
 // Observed at call site 0xe84d478: rcx=input_entry+0x20, rdx=0x7FFFFFFF, return eax->ebx.
 extern "C" int sub_ebce610(void* entry, int maxlen) noexcept;
-
-// Callee sub_eea6040 (0xF99FFA0 global = sub_eea6040): called via indirect call r10 at 0xe84d4c8.
-// Observed arguments: rcx=g_12ADF800, rdx=0 or out->dst, r8=(long long)(int)(ebx+1), r9=0,
-// stack[0x20]=0, stack[0x28]=0. Return rax->r15 (void*).
-extern "C" void* sub_eea6040(void* a1, void* a2, long long a3, int a4, long long a5, int a6) noexcept;
 
 // Signature (x64 Microsoft ABI):
 //   rcx = void* start  input range start

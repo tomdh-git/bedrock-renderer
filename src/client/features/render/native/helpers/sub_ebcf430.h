@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -20,9 +18,9 @@ struct SubEbcf430Frame {
     std::uint8_t pad0[0x40];
     std::uintptr_t r14_save;   // offset 0x40
     std::uint8_t pad1[0x10];
-    void* rbp_save;            // offset 0x58
-    void* rsi_save;            // offset 0x60
-    void* rdi_save;            // offset 0x68
+    std::uintptr_t rbp_save;   // offset 0x58
+    std::uintptr_t rsi_save;   // offset 0x60
+    std::uintptr_t rdi_save;   // offset 0x68
 };
 static_assert(sizeof(SubEbcf430Frame) == 0x70, "sub_ebcf430: prologue frame is 0x70 bytes");
 static_assert(offsetof(SubEbcf430Frame, r14_save) == 0x40, "sub_ebcf430: r14 save slot at [RSP+0x40]");

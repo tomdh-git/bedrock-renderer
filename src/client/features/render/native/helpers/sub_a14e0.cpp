@@ -2,8 +2,6 @@
 #include "sub_a14e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 

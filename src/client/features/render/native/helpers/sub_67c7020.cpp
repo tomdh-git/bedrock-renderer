@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67c7020.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 static_assert(sizeof(native::helpers::sub_67c7020_rdx) >= 0x30,
               "sub_0x67c7020 node layout covers the 0x30-byte allocation");
@@ -23,12 +20,12 @@ extern "C" void sub_a4c70(void* map, void* hint, void* node);
 extern "C" __declspec(noreturn) void sub_a4ea0(void* map);
 Boundary<std::uint64_t, std::uint64_t> sub_9bc830("sub_9bc830");
 
-// 0xeea6040 is the vendor thunk held in the data slot at 0xF99FFA0; the
-// allocator object comes from the global at 0x1233E1A8. Args: rcx=allocator,
-// rdx=0x30. The two vtable reads before the call are dead reads.
+// The allocator object comes from the global at 0x1233E1A8. Args: rcx=allocator,
+// rdx=0x30. The call is the CFG-guarded indirect call at 0x67c70c1: rax holds
+// vtable[1] (loaded via mov rax,[rcx] / mov rax,[rax+8] at 0x67c70b5/0x67c70b8)
+// and 0xF99FFA0 is just the guard dispatch that jumps to rax.
 using Eea6040Fn = void* (*)(void*, std::uint32_t);
 static constexpr std::uintptr_t kAllocatorGlobal = 0x1233E1A8;
-static constexpr std::uintptr_t kAllocatorSlot   = 0xF99FFA0;
 static constexpr std::uint64_t  kTreeMaxSize     = 0x0555555555555555ull;
 static constexpr std::uint32_t  kNodeSize        = 0x30;
 
@@ -124,14 +121,11 @@ sub_67c7020_rsi* sub_67c7020(sub_67c7020_rcx* a0, sub_67c7020_rsi* a1,
     // 0x67c70ca test rax,rax / 0x67c70cd je short 0x67C712D
     L_0x67c70ae:;
     {
-        void* allocator = *reinterpret_cast<void**>(
-            reinterpret_cast<void*>(kAllocatorGlobal));
+        void* allocator = native::gameData<void*>(0x1233E1A8);
         void* vtable = *reinterpret_cast<void**>(allocator);
-        std::uint64_t deadSlot = *reinterpret_cast<std::uint64_t*>(
+        void* rax = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(vtable) + 8);
-        (void)deadSlot;
-        Eea6040Fn allocFn = reinterpret_cast<Eea6040Fn>(
-            *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(kAllocatorSlot)));
+        Eea6040Fn allocFn = reinterpret_cast<Eea6040Fn>(rax);
         rbx = reinterpret_cast<sub_67c7020_rdx*>(
             allocFn(allocator, static_cast<std::uint32_t>(kNodeSize)));
     }

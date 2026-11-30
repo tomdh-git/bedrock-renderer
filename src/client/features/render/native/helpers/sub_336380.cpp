@@ -1,8 +1,6 @@
 // LIFT 0x336380 size 0x97 1.26.62.01 sub_336380
 #include "sub_336380.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 

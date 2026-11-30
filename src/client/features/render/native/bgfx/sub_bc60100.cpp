@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc60100.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Reversed from the disassembly of [0xbc60100, 0xbc60731), Minecraft Windows 1.26.62.01
 // (rdis dis output). Every block carries the instruction range it implements as
@@ -84,10 +81,10 @@ int sub_bc60100(const char* name) {
     //   0xbc6013a  lea rbx,[rsp+0x28]
     //   0xbc6013f  lea r14,[rsp+0x38]
     //   0xbc60144  nop [rax+rax]
-    uintptr_t cookie = *reinterpret_cast<uintptr_t*>(0x141230A0C0ULL);
+    uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
     uintptr_t guardSlot = cookie ^ reinterpret_cast<uintptr_t>(&guardSlot);
-    const char* const empty = reinterpret_cast<const char*>(0x14F847A07ULL);
-    const char* const* table = reinterpret_cast<const char* const*>(0x14F4418C0ULL);
+    const char* const empty = native::gameData<const char*>(0xF847A07);
+    const char* const* table = native::gameData<const char* const*>(0xF4418C0);
 
     if (name == 0) {
         // 0xbc601d2..0xbc606a5: null-name path. "" vs each literal; all fail -> 14.

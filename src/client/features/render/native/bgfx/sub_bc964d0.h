@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -21,7 +19,7 @@ namespace native::bgfx {
 // Only offsets the function touches are declared; the rest is padding.
 struct sub_bc964d0_state {
     void* field_0x00;               // +0x00  VA of rodata slot data_f44b350 (stored verbatim)
-    uint8_t pad_0x08[0x18];         // +0x08..0x27  zeroed
+    uint8_t pad_0x08[0x20];         // +0x08..0x27  zeroed
     uint64_t field_0x28;            // +0x28  = 0xF
     uint64_t field_0x30;            // +0x30  = 0
     void* field_0x38;               // +0x38  &field_0x38 passed as vtable-call argument

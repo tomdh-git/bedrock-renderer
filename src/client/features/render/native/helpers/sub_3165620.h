@@ -1,65 +1,54 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
-// Typed state layout(s) for sub_3165620, reverse-engineered from the disassembly
-// of [0x3165620, 0x3165757), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// State layouts for sub_3165620, [0x3165620, 0x3165757), Minecraft Windows 1.26.62.01.
+// Offsets and widths are proven from the instruction operands; field names are this
+// lift's interpretation. Each struct is packed so offsetof() matches the observed
+// offset exactly; sizeof is a lower bound (the real object may have more fields).
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
+// Base register rcx (the self object, saved into rsi at 0x3165626).
+// +0x68: pointer to a second container whose +0x30 is passed to the second lookup
+//        (R: 0x316566f).
 struct sub_3165620_rcx {
-    std::uint8_t pad0x00[0x68];   // +0x00..+0x67 padding (no observed access)
-    std::uint64_t f68;   // // +0x68: std::uint64_t R  (R/W cited: 0x316566f:R)
+    std::uint8_t pad0x00[0x68];
+    void* containerAt68;   // +0x68
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// TLS slot addressed by gs:[0x58][data_128767c8].
+// +0x04: signed 32-bit epoch compared against data_1294a594 (R: 0x3165646, 0x3165690).
 #pragma pack(push, 1)
 struct sub_3165620_rdx {
-    std::uint8_t pad0x00[0x4];   // +0x00..+0x03 padding (no observed access)
-    std::uint8_t f4;   // // +0x04: std::uint8_t R  (R/W cited: 0x3165646:R, 0x3165690:R)
+    std::uint8_t pad0x00[0x4];
+    std::int32_t tlsEpoch;   // +0x04
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Stack scratch keys passed by address to sub_9b8d610.
+// +0x24: first 16-bit key (W: 0x3165655, R: 0x316565a)
+// +0x26: second 16-bit key (W: 0x316569f, R: 0x31656a4)
 #pragma pack(push, 1)
 struct sub_3165620_rsp {
-    std::uint8_t pad0x00[0x24];   // +0x00..+0x23 padding (no observed access)
-    std::uint8_t f24;   // // +0x24: std::uint8_t R/W  (R/W cited: 0x3165655:W, 0x316565a:R)
-    std::uint8_t pad0x25[0x1];   // +0x25..+0x25 padding (no observed access)
-    std::uint8_t f26;   // // +0x26: std::uint8_t R/W  (R/W cited: 0x316569f:W, 0x31656a4:R)
+    std::uint8_t pad0x00[0x24];
+    std::uint16_t keyFirst;    // +0x24
+    std::uint16_t keySecond;   // +0x26
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(sub_3165620_rcx, containerAt68) == 0x68, "sub_3165620 rcx+0x68 field");
+static_assert(sizeof(sub_3165620_rcx) >= 0x70, "sub_3165620 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_3165620_rcx, f68) == 0x68, "sub_0x3165620 rcx+0x68 field");
-static_assert(sizeof(sub_3165620_rcx) >= 0x70, "sub_0x3165620 rcx sizeof lower bound");
+static_assert(offsetof(sub_3165620_rdx, tlsEpoch) == 0x04, "sub_3165620 rdx+0x04 field");
+static_assert(sizeof(sub_3165620_rdx) >= 0x08, "sub_3165620 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_3165620_rdx, f4) == 0x4, "sub_0x3165620 rdx+0x4 field");
-static_assert(sizeof(sub_3165620_rdx) >= 0x5, "sub_0x3165620 rdx sizeof lower bound");
+static_assert(offsetof(sub_3165620_rsp, keyFirst) == 0x24, "sub_3165620 rsp+0x24 field");
+static_assert(offsetof(sub_3165620_rsp, keySecond) == 0x26, "sub_3165620 rsp+0x26 field");
+static_assert(sizeof(sub_3165620_rsp) >= 0x28, "sub_3165620 rsp sizeof lower bound");
 
-static_assert(offsetof(sub_3165620_rsp, f24) == 0x24, "sub_0x3165620 rsp+0x24 field");
-static_assert(offsetof(sub_3165620_rsp, f26) == 0x26, "sub_0x3165620 rsp+0x26 field");
-static_assert(sizeof(sub_3165620_rsp) >= 0x27, "sub_0x3165620 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x3165620  push rsi; 0x3165621  push rdi; 0x3165622  sub rsp,0x28; 0x3165626  mov rsi,rcx
-uintptr_t sub_3165620(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Exact x64 Microsoft ABI mirror: RCX = self; RAX = lookup result pointer (or 0).
+// The first lookup container is self+8; the second is *(void**)(self+0x68) + 0x30.
+uintptr_t sub_3165620(void* self);
 
 } // namespace native::helpers

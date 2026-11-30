@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -46,16 +44,19 @@ static_assert(offsetof(Str, cap) == 0x18, "sub_bca7c80: Str::cap at +0x18");
 static_assert(sizeof(Str) == 0x20, "sub_bca7c80: Str is 0x20 bytes");
 
 // Published state block layout (at imageBase() + 0x12AE2210) [V].
+// Offsets match the exact stores in the function body.
 struct PublishBlock {
     std::uint64_t tag;       // +0x00  0x12AE2210
     std::uint32_t one1;      // +0x08  0x12AE2218
+    std::uint32_t pad0c;     // +0x0C  padding to align dataQ0 to 0x10
     std::uint64_t dataQ0;    // +0x10  0x12AE2220
     std::uint64_t dataQ1;    // +0x18  0x12AE2228
     std::uint64_t size;      // +0x20  0x12AE2230
     std::uint64_t cap;       // +0x28  0x12AE2238
-    // +0x30..+0x37 not written by this function
+    std::uint64_t gap30;     // +0x30  0x12AE2240 (not written by this function)
     std::uint64_t flags;     // +0x38  0x12AE2248
     std::uint32_t one2;      // +0x40  0x12AE2250
+    std::uint32_t pad44;     // +0x44  padding to align finalQ0 to 0x48
     std::uint64_t finalQ0;   // +0x48  0x12AE2258
     std::uint64_t finalQ1;   // +0x50  0x12AE2260
     std::uint64_t a0size;    // +0x58  0x12AE2268
@@ -97,6 +98,6 @@ void sub_bca7c80(Str* a0, Str* a1);
 // operand objects (each 0x20 bytes: buf[0], size, cap). The heap buffers allocated inside
 // (r14) are dynamic and cannot be named statically; their writes are covered by the lifted
 // callees' own footprints (sub_eec6ec0 writes count bytes at r14).
-std::size_t sub_bca7c80_footprint(Str* a0, Str* a1);
+Footprint sub_bca7c80_footprint(Str* a0, Str* a1);
 
 } // namespace native

@@ -1,7 +1,6 @@
 // LIFT 0x4e00d40 size 0x94 1.26.62.01 sub_4e00d40
 #include "sub_4e00d40.h"
 
-#include <atomic>
 
 namespace native {
 
@@ -63,26 +62,27 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
     // 0x4e00d41  sub rsp,0x20
     // Callee-saved frame setup; no stack argument is read by this function.
 
-    // 0x4e00d45  lea rax,[0xF2158A4]   ; jump table base (image base 0x140000000 + RVA 0xF2158A4 = VA 0x14F2158A4)
+    // 0x4e00d45  lea rax,[0xF2158A4]   ; jump table base (RVA 0xF2158A4)
     // 0x4e00d4c  movsxd rcx,[rax+rcx*4]   ; entry = (int32_t)table[index], sign-extended
     // 0x4e00d50  add rcx,rax              ; target = table base + entry
     // 0x4e00d53  jmp rcx                  ; computed tail jump
     // No bounds check: indexes >= 19 read past the 19-entry table, exactly as
     // the original does. The table is read at its real address, so the same
     // bytes the exe reads are read here.
-    static const std::int32_t* const kJumpTable =
-        reinterpret_cast<const std::int32_t*>(0x14F2158A4ULL);
+    const std::int32_t* const kJumpTable =
+        reinterpret_cast<const std::int32_t*>(native::imageBase() + 0xF2158A4u);
     void* target = reinterpret_cast<void*>(
-        0x14F2158A4ULL +
-        static_cast<std::int64_t>(static_cast<std::int32_t>(kJumpTable[index])));
+        native::imageBase() + 0xF2158A4u +
+        static_cast<std::uintptr_t>(
+            static_cast<std::int64_t>(static_cast<std::int32_t>(kJumpTable[index]))));
 
     // 0x4e00dce  add rsp,0x20 / pop rsi / ret   (shared epilogue; indexes 0 and 1)
-    if (target == reinterpret_cast<void*>(0x144E00DCE)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00DCEu)) {
         return;   // 0x4e00dce..0x4e00dd3: add rsp,0x20; pop rsi; ret
     }
 
     // 0x4e00d55..0x4e00d8f   release path for the object at [a2+0x10] (indexes 3 and 4)
-    if (target == reinterpret_cast<void*>(0x144E00D55)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00D55u)) {
         // 0x4e00d55  mov rsi,[r8+0x10]   ; obj = a2+0x10
         void* obj = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(a2) + 0x10);
@@ -127,7 +127,7 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
 
     // 0x4e00d92..0x4e00dc9   release path for the object at [a2+0x0] (index 2),
     // then tail call sub_e935700 (0x4e00dc9  jmp 0xE935700)
-    if (target == reinterpret_cast<void*>(0x144E00D92)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00D92u)) {
         // 0x4e00d92  mov rcx,[r8]      ; obj = a2+0x0
         void* obj = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a2));
         // 0x4e00d95  test rcx,rcx   ; 0x4e00d98  je short 0x4E00DCE

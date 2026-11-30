@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -45,7 +43,7 @@ struct Bc2e890Object {
     std::byte f78[16];               // +0x78  16 bytes: read src, written dest
     uint64_t f88;                    // +0x88  u64: read src, written dest
     uint64_t f90;                    // +0x90  u64: read src, written dest
-    std::byte f98[0x18];             // +0x98  0x18 bytes: passed to sub_e869ff0(dest + 0x98, src + 0x98)
+    std::byte f98[0x78];             // +0x98  0x78 bytes: passed to sub_e869ff0(dest + 0x98, src + 0x98)
     uint64_t f110;                   // +0x110 u64: read src (return value), written dest, zeroed in src
     std::byte pad118[0x124];         // +0x118 passed to sub_5669770(dest + 0x118, src + 0x118); ends at 0x23C
     std::byte f23c[16];              // +0x23C 16 bytes: read src, written dest
@@ -57,8 +55,10 @@ struct Bc2e890Object {
     float f25c;                      // +0x25C f32: read src, written dest
     float f260;                      // +0x260 f32: read src, written dest
     std::byte f264[16];              // +0x264 16 bytes: read src, written dest
-    std::byte f274[16];              // +0x274 16 bytes: read src, written dest (overlaps f283 at 0x283)
-    std::byte f283[16];              // +0x283 16 bytes: read src, written dest (last field touched)
+    union {
+        struct { std::byte f274[16]; };                         // +0x274 16 bytes: read src, written dest
+        struct { std::byte _pad283[15]; std::byte f283[16]; };  // +0x283 16 bytes: read src, written dest (overlaps f274)
+    };
 };
 
 static_assert(offsetof(Bc2e890Object, f00) == 0x000, "bc2e890: layout +0x000");

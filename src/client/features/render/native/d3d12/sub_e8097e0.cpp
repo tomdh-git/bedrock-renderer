@@ -2,8 +2,6 @@
 #include "sub_e8097e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native { namespace d3d12 {
 
@@ -73,7 +71,7 @@ extern "C" void sub_e8097e0(void* a0) {
     if (check != cookie) {
         // 0xe809967..0xe809974  failure path (noreturn)
         sub_e951550(check);            // 0xe80996f  call 0xE951550
-        __builtin_unreachable();       // 0xe809974  int3 (padding after the noreturn call)
+        __assume(false);               // 0xe809974  int3 (padding after the noreturn call)
     }
     // 0xe809961..0xe809966  add rsp,0x40 ; pop rsi ; ret
 }

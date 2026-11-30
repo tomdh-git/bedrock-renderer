@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e82326d.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::d3d12 {
 

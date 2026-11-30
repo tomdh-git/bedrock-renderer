@@ -1,6 +1,6 @@
 // LIFT 0xe870630 size 0x7b 1.26.62.01 BgfxFrameBuilder slot 16
 #include "sub_e870630.h"
-#include "Lift.h"
+#include "client/features/render/native/Lift.h"
 static_assert(sizeof(void*) == 8, "ptr");
 
 #if 0
@@ -36,15 +36,21 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe8706ab  int3
 #endif
 
+namespace native {
+namespace boundary {
+    native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
+} // namespace boundary
+} // namespace native
+
 extern "C" bool sub_e870630(void* rcx, const void* rdx) {
     (void)rcx; (void)rdx;
     // 0xe870630..0xe870642
-    uintptr_t cookie = *reinterpret_cast<uintptr_t*>(0x1230A0C0);
+    uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
     uintptr_t guard = cookie ^ reinterpret_cast<uintptr_t>(&guard);
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<char*>(&guard) + 0) = guard; // [rsp+0x40]
 
     // 0xe870643..0xe870649
-    void* (*indirect_fn)(uint32_t) = reinterpret_cast<void* (*)(uint32_t)>(*reinterpret_cast<uintptr_t*>(0xF9A7480));
+    void* (*indirect_fn)(uint32_t) = reinterpret_cast<void* (*)(uint32_t)>(*reinterpret_cast<uintptr_t*>(native::imageBase() + 0xF9A7480));
     void* ret = indirect_fn(8u);
 
     // 0xe87064f..0xe87065c
@@ -54,18 +60,18 @@ extern "C" bool sub_e870630(void* rcx, const void* rdx) {
     if (sz < 0) {
         // 0xe870678..0xe870698
         struct { void* a; uint64_t b; } err;
-        err.a = reinterpret_cast<void*>(0xF08E738);
+        err.a = reinterpret_cast<void*>(native::imageBase() + 0xF08E738);
         err.b = 0;
-        sub_eec6d80(&err, reinterpret_cast<void*>(0xFB3B080)); // noreturn
-        __builtin_unreachable();
+        native::sub_eec6d80(&err, reinterpret_cast<void*>(native::imageBase() + 0xFB3B080)); // noreturn
+        __assume(false);
     } else {
         // 0xe870658..0xe87065c
         ok = (sz == 8);
     }
 
     // 0xe87065f..0xe870671
-    if (*reinterpret_cast<uintptr_t*>(0x1230A0C0) != (guard ^ reinterpret_cast<uintptr_t>(&guard)))
-        boundary::sub_e951550(reinterpret_cast<void*>(&guard)); // __stack_chk_fail; noreturn
+    if (native::gameData<uintptr_t>(0x1230A0C0) != (guard ^ reinterpret_cast<uintptr_t>(&guard)))
+        native::boundary::sub_e951550(reinterpret_cast<uintptr_t>(&guard)); // __stack_chk_fail; noreturn
 
     // 0xe870673..0xe870677
     return ok;

@@ -1,9 +1,8 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/helpers/sub_ebce650.h"
+#include "client/features/render/native/helpers/sub_ebce5e0.h"
 
 namespace native::bgfx {
 
@@ -40,13 +39,12 @@ static_assert(CtxLayout::kGroupItemsOffset == 0x1E1DAA8,   "sub_bc75b20: ctx gro
 // Default empty-string data address (RVA 0xF847A07, materialized by lea rax,[0xF847A07]).
 static constexpr std::uintptr_t kEmptyStringRva = 0xF847A07;
 
-// Callee forward declarations (all classified lift in docs/data/native_boundary.tsv):
+// Callee declarations (all classified lift in docs/data/native_boundary.tsv):
 //   sub_ebce650(char*, int, SrcDesc*, int) -> int   — declared in sub_ebce650.h (included above)
+//   sub_ebce5e0(const char*, std::int32_t) -> std::int32_t   — declared in sub_ebce5e0.h (included above)
 //   sub_ebdbf10(void* lock) -> void                 — 0xebdbf10, tail jump through data slot 0xF9A7B10
-//   sub_ebce5e0(const char*, std::int32_t) -> std::int32_t   — 0xebce5e0, bounded string length
 //   sub_ebdbf20(void* a0) -> void                   — 0xebdbf20, tail jump through data slot 0xF9A7B28
 extern "C" void sub_ebdbf10(void* lock) noexcept;
-extern "C" std::int32_t sub_ebce5e0(const char* str, std::int32_t maxlen) noexcept;
 extern "C" void sub_ebdbf20(void* a0) noexcept;
 
 // sub_bc75b20(ctx, idx, out) -> void

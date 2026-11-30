@@ -4,7 +4,6 @@
 
 #include "sub_bcb3cf0_chunk2.h"
 
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -335,9 +334,10 @@ loc_bcb560a:
         uint8_t dl = (rcx != r15) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        // 0xbcb56a7  call qword ptr [0xF99FFA0]
-        thunk_eea6040_t thunk = *reinterpret_cast<thunk_eea6040_t*>(kDataSlot_F99FFA0);
-        thunk(rcx, rdx, r8, r9);
+        // 0xbcb56a7  call qword ptr [0xF99FFA0] (CFG thunk: jmp rax)
+        // rax holds the deallocate function pointer (vtable[4] or similar)
+        using dealloc_fn = void (*)(void*, void*, uintptr_t, uintptr_t);
+        reinterpret_cast<dealloc_fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8, r9);
         state.at_rbp<uintptr_t>(0x540) = 0;
     }
 
@@ -526,9 +526,9 @@ loc_bcb560a:
         uint8_t dl = (rcx != r14) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        // 0xbcb5806  call qword ptr [0xF99FFA0]
-        thunk_eea6040_t thunk2 = *reinterpret_cast<thunk_eea6040_t*>(kDataSlot_F99FFA0);
-        thunk2(rcx, rdx, r8, r9);
+        // 0xbcb5806  call qword ptr [0xF99FFA0] (CFG thunk: jmp rax)
+        using dealloc_fn = void (*)(void*, void*, uintptr_t, uintptr_t);
+        reinterpret_cast<dealloc_fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8, r9);
         state.at_rbp<uintptr_t>(0x2D8) = 0;
     }
     // 0xbcb580c  jmp 0xBCB5C23
@@ -554,14 +554,14 @@ loc_bcb560a:
     // This is a cold path (jmp target from 0xbcb57e0 area)
     // We'll handle it as a label
 loc_bcb581c:
-    rcx = *reinterpret_cast<uintptr_t*>(0x1233E1A8);
+    rcx = native::gameData<uint64_t>(0x1233E1A8);
     rax = *reinterpret_cast<uintptr_t*>(rcx);
     rax = *reinterpret_cast<uintptr_t*>(rax + 8);
     rdx = r12;
-    // 0xbcb582d  call qword ptr [0xF99FFA0]
-    thunk_eea6040_t thunk3 = *reinterpret_cast<thunk_eea6040_t*>(kDataSlot_F99FFA0);
-    thunk3(rcx, rdx, r8, r9);
-    r15 = rax;
+    // 0xbcb582d  call qword ptr [0xF99FFA0] (CFG thunk: jmp rax)
+    // rax holds the allocate function pointer (vtable[1])
+    using alloc_fn = void* (*)(void* this_ptr, void* rdx, uint32_t size);
+    r15 = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), nullptr, 0x130));
     if (rax == 0) {
         rcx = r12;
         // 0xbcb583f  call 0x9BC830
@@ -875,9 +875,9 @@ loc_bcb5a1a:
         uint8_t dl = (rcx != r15) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        // 0xbcb5ab7  call qword ptr [0xF99FFA0]
-        thunk_eea6040_t thunk4 = *reinterpret_cast<thunk_eea6040_t*>(kDataSlot_F99FFA0);
-        thunk4(rcx, rdx, r8, r9);
+        // 0xbcb5ab7  call qword ptr [0xF99FFA0] (CFG thunk: jmp rax)
+        using dealloc_fn = void (*)(void*, void*, uintptr_t, uintptr_t);
+        reinterpret_cast<dealloc_fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8, r9);
         state.at_rbp<uintptr_t>(0x6C8) = 0;
     }
 
@@ -1064,9 +1064,9 @@ loc_bcb5a1a:
         uint8_t dl = (rcx != r14) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        // 0xbcb5c12  call qword ptr [0xF99FFA0]
-        thunk_eea6040_t thunk5 = *reinterpret_cast<thunk_eea6040_t*>(kDataSlot_F99FFA0);
-        thunk5(rcx, rdx, r8, r9);
+        // 0xbcb5c12  call qword ptr [0xF99FFA0] (CFG thunk: jmp rax)
+        using dealloc_fn = void (*)(void*, void*, uintptr_t, uintptr_t);
+        reinterpret_cast<dealloc_fn>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8, r9);
     }
 
     // ============================================================
@@ -1286,9 +1286,10 @@ loc_bcb5dca_cold:
     // Cold path at 0xbcb5dca
     *reinterpret_cast<uintptr_t*>(/*rsp+0x20*/0) = 0;  // rsp not modeled
     rcx = 0; rdx = 0; r8 = 0; r9 = 0;
-    // 0xbcb5ddd  call qword ptr [0xF9A8C78]
-    thunk_f9a8c78_t thunk_f9a8c78 = *reinterpret_cast<thunk_f9a8c78_t*>(kDataSlot_F9A8C78);
-    thunk_f9a8c78(rcx, rdx, r8, r9);
+    // 0xbcb5ddd  call qword ptr [0xF9A8C78] (invalid parameter handler)
+    using invalid_param_handler_t = void (*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+    auto handler = native::gameData<invalid_param_handler_t>(0xF9A8C78);
+    handler(rcx, rdx, r8, r9);
     // 0xbcb5de4  call 0x75720
     boundary::sub_75720(rcx, rdx, r8, r9);
     // 0xbcb5dea  call 0x75720

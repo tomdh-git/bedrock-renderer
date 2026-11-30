@@ -1,0 +1,3 @@
+## NEXT
+DONE
+GATE OK 0xBCD54A0: Fixed CFG thunk calls at 0xF99FFA0 - the original code incorrectly called the CFG dispatch thunk (sub_eea6040) by reading its address from the data slot. The `call qword ptr [0xF99FFA0]` is a Control Flow Guard guarded indirect call where the thunk does `jmp rax`; the actual target is the value in RAX (vtable[0] and vtable[1] respectively). Fixed both call sites to call the vtable entries directly via `reinterpret_cast<DtorFn>(vtable[0])(refObject)` and `reinterpret_cast<DtorFn>(vtable[1])(refObject)`.

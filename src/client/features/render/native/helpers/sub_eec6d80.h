@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -30,9 +29,9 @@ struct sub_eec6d80Layout {
 
 // VCRUNTIME140!_CxxThrowException -- target of the tail jump through data slot 0xF9A8A18
 // [V: PE import table read via tools/sigs/peimports.py: slot RVA 0xF9A8A18 ->
-// VCRUNTIME140.dll !_CxxThrowException]. Declared with C linkage; the real parameter types
-// are (void* exceptionObject, const _s__ThrowInfo* throwInfo) and the function never returns.
-extern "C" void _CxxThrowException(void* exceptionObject, const void* throwInfo);
+// VCRUNTIME140.dll !_CxxThrowException]. The real parameter types are
+// (void* exceptionObject, _ThrowInfo* throwInfo) and the function never returns.
+void _CxxThrowException(void* exceptionObject, _ThrowInfo* throwInfo);
 
 namespace native {
 

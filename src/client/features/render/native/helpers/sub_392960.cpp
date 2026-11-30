@@ -54,15 +54,9 @@ namespace native {
 0x392994  ret
 #endif
 
-// Boundary callee: sub_eea6040, vendor class, reached through data slot 0xF99FFA0
-// (docs/data/native_boundary.tsv). Called with rcx = global object, rdx = argument;
-// the thunk tail-jumps to RAX (vfptr[2] of the global object). Return value ignored.
-native::Boundary<void, void*, void*> sub_eea6040("sub_eea6040");
-
-// [data_1233e1a8]: pointer to the global object, stored at image RVA 0x1233E1A8,
-// i.e. VA 0x15233E1A8 = image base 0x140000000 [V: PE optional header ImageBase] +
-// RVA 0x1233E1A8 [V: rdis data label data_1233e1a8].
-static void** g_globalObject = reinterpret_cast<void**>(0x15233E1A8ULL);
+// The exe loads vfptr[2] into RAX, then calls the boundary thunk at data_f99ffa0 (sub_eea6040)
+// which tail-jumps to RAX. The lift must call the vfptr[2] function pointer directly with
+// (globalObject, argument) per the x64 ABI (rcx = globalObject, rdx = argument).
 
 void sub_392960(void* argument)
 {
@@ -72,17 +66,20 @@ void sub_392960(void* argument)
     void* thisPtr = argument;                                           // 0x392972  mov rdx,rcx
 
     // 0x392975..0x39297c   mov rcx,[0x1233E1A8]   ; [data_1233e1a8] global object pointer
-    void** globalObject = g_globalObject;                               // 0x392975  mov rcx,[0x1233E1A8]
+    void* globalObject = native::gameData<void*>(0x1233E1A8);           // 0x392975  mov rcx,[0x1233E1A8]
 
     // 0x39297c..0x39298f   test rdx,rdx ; je short 0x39298F            (skip the call when the argument is NULL)
     if (thisPtr != nullptr) {                                           // 0x39297c  test rdx,rdx ; 0x39297f  je short 0x39298F
         // 0x392981..0x392984   mov rax,[rcx]      ; rax = *globalObject (vfptr)
         // 0x392984..0x392988   mov rax,[rax+0x10] ; rax = vfptr[2] (boundary thunk target in RAX)
-        void* thunkTarget = reinterpret_cast<void**>(*globalObject)[2]; // 0x392981  mov rax,[rcx] ; 0x392984  mov rax,[rax+0x10]
-        (void)thunkTarget;
+        void** vfptr = *reinterpret_cast<void***>(globalObject);        // 0x392981  mov rax,[rcx]
+        using Fn = void (*)(void*, void*);                              // vfptr[2] takes (this, argument)
+        Fn target = reinterpret_cast<Fn>(vfptr[2]);                     // 0x392984  mov rax,[rax+0x10]
 
         // 0x392988..0x39298f   call qword ptr [0xF99FFA0] ; nop        (boundary call; return value ignored)
-        sub_eea6040(globalObject, thisPtr);  // 0x392988  call qword ptr [0xF99FFA0]
+        // The boundary thunk at data_f99ffa0 (sub_eea6040) just does an indirect jump through RAX.
+        // Call the vfptr[2] function pointer directly with the same arguments the thunk would see.
+        target(globalObject, thisPtr);                                  // 0x392988  call qword ptr [0xF99FFA0]
     }
 
     // 0x39298f..0x392995   add rsp,0x30; pop rbp; ret                  (compiler epilogue)

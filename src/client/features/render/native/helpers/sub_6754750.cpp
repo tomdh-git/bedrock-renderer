@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6754750.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Callee lifted by its own unit, declared in sub_e935700.h as
 // `namespace native { void* sub_e935700(void* a0); }` and called here as

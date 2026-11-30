@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e834520.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
@@ -111,7 +109,7 @@ void* sub_e834520(void* a0, std::uint32_t a1) {
     void* rbx = buf + 10; // rsp+0x4A
     std::uint32_t edx = a1;
     std::size_t rdi = 0;
-    std::uint32_t eax = 0xCCCCCCCD;
+    const std::uint32_t eax = 0xCCCCCCCD;
     // 0xe834540..0xe83456e
     for (;;) {
         std::uint32_t ecx = edx;
@@ -128,7 +126,6 @@ void* sub_e834520(void* a0, std::uint32_t a1) {
         edx = (std::uint32_t)rcx;
         if (!(prev > 9)) break;
     }
-    // Actually loop condition uses original edx; restructure below is approximate.
     // 0xe834570..0xe834573
     // zero 16 bytes at rsi
     for (int k = 0; k < 16; k++) static_cast<unsigned char*>(rsi)[k] = 0;
@@ -143,9 +140,9 @@ void* sub_e834520(void* a0, std::uint32_t a1) {
         if (rdx >= 0xB) r13 = rdx;
         std::size_t r14 = r13 + r13;
         // allocator from 0x1233E1A8 -> vtable+8
-        void** allocObj = *reinterpret_cast<void***>(0x1233E1A8);
+        void* allocObj = native::gameData<void*>(0x1233E1A8);
         using AllocFn = void* (*)(void*, std::size_t);
-        auto alloc = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(allocObj))[1]); // [rax+8]
+        auto alloc = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>(reinterpret_cast<char*>(allocObj) + 8)); // [rax+8]
         if (rdx >= 0x7FF) {
             r14 += 0x29;
             std::size_t sz = r14;
@@ -187,4 +184,4 @@ void* sub_e834520(void* a0, std::uint32_t a1) {
 }
 
 } // namespace native::d3d12
-// LIFT_FN("sub_e834520", 0xe834520, sub_e834520);
+LIFT_FN(sub_e834520, "sub_e834520", 0xe834520, native::d3d12::sub_e834520, nullptr);

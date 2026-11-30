@@ -1,5 +1,7 @@
 // LIFT 0xbc66de0 size 0x19d7 1.26.62.01 bgfx::Context::frame
 // CHUNK 0xbc66de0..0xbc685af
+static_assert(sizeof(void*) == 8, "bgfx::Context::frame (0xbc66de0): x64 ABI, pointer-sized address space");
+
 #if 0
 0xbc66de0  push rbp
 0xbc66de1  push r15

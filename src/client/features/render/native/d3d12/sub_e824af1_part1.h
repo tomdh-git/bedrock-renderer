@@ -1,8 +1,6 @@
 // LIFT 0xe824af1 size 0x89f2 1.26.62.01 sub_e824af1 (part 1/7)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees (lift set)
 namespace native {
@@ -78,6 +76,7 @@ struct ChunkState_e824af1_part1 {
     void* r15;
     void* rsi;  // draw item list base (from rdx)
     void* rdi;  // loop counter / index
+    void* r9;   // saved r9 from loc_e824f88
     // xmm6-xmm15 preserved (not modeled here)
 
     // Arguments at parent entry (sub_e821120)
@@ -194,5 +193,3 @@ extern "C" void sub_e824af1_chunk_0(ChunkState_e824af1_part1* state);
 
 // Registry entry via LIFT_FN
 #define LIFT_FN_e824af1_chunk_0 LIFT_FN(sub_e824af1_chunk_0, "sub_e824af1", 0xe824af1, 0x89f2, NativeMode::Shadow)
-
-#endif // sub_e824af1_part1_h

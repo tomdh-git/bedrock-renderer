@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -39,6 +38,6 @@ namespace native {
 // shuffling). x64 Microsoft ABI: the error code arrives in RCX, the return is void; the
 // original is a tail jump through data slot 0xF9A72F0 to std::_Throw_Cpp_error(int)
 // [V: rdis dis 0xeec5a00 = jmp qword ptr [0xF9A72F0]; peimports.py for the slot target].
-void sub_eec5a00(int errorCode);
+[[noreturn]] void sub_eec5a00(int errorCode);
 
 } // namespace native

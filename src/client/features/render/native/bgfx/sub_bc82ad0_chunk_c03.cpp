@@ -8,7 +8,7 @@ static inline void sub_bc82ad0_chunk_c03(ChunkState_bc82ad0_c03& s) {
 
     // 0xbc864bb..0xbc864df
     // 0xbc864bb  mov [0x12AE1AC0],rdx
-    *reinterpret_cast<uint64_t*>(0x12AE1AC0) = s.rdx;
+    native::gameData<uint64_t>(0x12AE1AC0) = s.rdx;
 
     // 0xbc864c2  lea rcx,[rbp+0x770]
     // 0xbc864c9  call 0x73150
@@ -16,7 +16,7 @@ static inline void sub_bc82ad0_chunk_c03(ChunkState_bc82ad0_c03& s) {
 
     // 0xbc864ce  lea rcx,[0x12AE1AC8]
     // 0xbc864d5  call 0xE938D70
-    native::boundary::sub_e938d70(reinterpret_cast<void*>(0x12AE1AC8));
+    native::boundary::sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12AE1AC8));
 
     // 0xbc864da  jmp 0xBC83AEE
     // 0xbc864df  nop
@@ -24,7 +24,7 @@ static inline void sub_bc82ad0_chunk_c03(ChunkState_bc82ad0_c03& s) {
     native::sub_bc83aee(s.rbp);
 
     // unreachable - the jmp transfers control
-    __builtin_unreachable();
+    __assume(false);
 }
 
 #if 0

@@ -12,6 +12,8 @@ static inline void chunk_e824a42_c04(void* state) {
     (void)state;
 }
 
+static_assert(sizeof(void*) == 8, "layout static_assert for 0xE824A42.c04");
+
 } // namespace native
 
 #if 0

@@ -3,8 +3,6 @@
 #include "client/features/render/rewrite/RewriteVerify.h"
 #include "sdk/SigManager.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // sub_bc2f1d0: bgfx field move / take (size 0x1ec, 1.26.62.01).
 // Layout constants and static asserts for the lifted body.
@@ -15,6 +13,9 @@
 
 namespace native {
 
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// asserted offset; several fields (f23c/f244 onward) live at naturally unaligned offsets.
+#pragma pack(push, 1)
 struct Bc2f1d0Object {
     std::uint64_t f00;                    // +0x00  qword move a1->a0
     std::uint64_t f08;                    // +0x08  qword move a1->a0; src zeroed
@@ -52,13 +53,14 @@ struct Bc2f1d0Object {
     float         f260;                   // +0x260 float move a1->a0
     std::uint64_t f264;                   // +0x264 16-byte move a1->a0 (with f26c)
     std::uint64_t f26c;                   // +0x26C
-    std::uint64_t f274;                   // +0x274 16-byte move a1->a0 (with f27c)
-    std::uint64_t f27c;                   // +0x27C
+    std::uint64_t f274;                   // +0x274 16-byte move a1->a0 (covers f27c bytes 0x27C..0x282)
+    std::uint8_t  f27c[7];                // +0x27C..0x282 (remainder of the 0x274 16-byte block)
     std::uint64_t f283;                   // +0x283 16-byte move a1->a0 (with f28b)
     std::uint64_t f28b;                   // +0x28B
     std::uint8_t  pad293;                 // +0x293
     std::uint16_t f294;                   // +0x294 word move a1->a0
 };
+#pragma pack(pop)
 
 static_assert(offsetof(Bc2f1d0Object, f00) == 0x00, "bc2f1d0: f00 offset");
 static_assert(offsetof(Bc2f1d0Object, f08) == 0x08, "bc2f1d0: f08 offset");

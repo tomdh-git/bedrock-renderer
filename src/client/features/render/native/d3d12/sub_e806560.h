@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 extern "C" void* sub_e806560(void* a0, void* a1, int a2, void* a3, void* a4);

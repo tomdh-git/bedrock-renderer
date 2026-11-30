@@ -2,16 +2,13 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e806810.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "e806810 x64");
 
 namespace native {
 namespace {
 // Registry entry (mirrors the sibling lift sub_e834330 in the same folder).
-LIFT_FN(sub_e806810, "sub_e806810", 0xe806810, Off);
+LIFT_FN(sub_e806810, "sub_e806810", 0xe806810, sub_e806810, nullptr);
 } // namespace
 
 extern "C" void* sub_e806810(void* out, const std::uint16_t* u16Ptr) {
@@ -54,7 +51,7 @@ extern "C" void* sub_e806810(void* out, const std::uint16_t* u16Ptr) {
 
         // 0xe806878  cmp rcx,8
         // 0xe80687c  mov rdx,[rbp-0x20]
-        const void* data = *reinterpret_cast<void**>(tmp);
+        void* data = *reinterpret_cast<void**>(tmp);
 
         // 0xe806880  mov rbx,rdi        (rdi still = rbp-0x20 = &tmp)
         // 0xe806883  cmovae rbx,rdx     (if cap>=8 unsigned: data pointer, else &tmp = SSO)

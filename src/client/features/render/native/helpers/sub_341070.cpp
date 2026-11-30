@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_341070.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -68,18 +66,18 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
         // 0x341097..0x3410ce: basic block 1
         //   lea rax,[0xEFFC3C0]
         //   mov [rbx+0x78],rax
-        *reinterpret_cast<void**>(s + 0x78) = reinterpret_cast<void*>(kData_EFFC3C0);
+        *reinterpret_cast<void**>(s + 0x78) = reinterpret_cast<void*>(native::imageBase() + kData_EFFC3C0);
         //   lea rcx,[rbx+0x90]
         //   call qword ptr [0xF9A70E8]   RCX=&s[0x90], RDX=a2, R8=a3, R9D=a4
         {
             using fn_t = void (*)(void*, void*, void*, std::uint32_t);
             auto fn = reinterpret_cast<fn_t>(
-                *reinterpret_cast<void**>(kSlot_0xF9A70E8));
+                native::gameData<void*>(kSlot_0xF9A70E8));
             fn(reinterpret_cast<void*>(s + 0x90), a2, a3, a4);
         }
         //   lea rax,[0xEFCA660]
         //   mov [rbx+0x90],rax
-        *reinterpret_cast<void**>(s + 0x90) = reinterpret_cast<void*>(kData_EFCA660);
+        *reinterpret_cast<void**>(s + 0x90) = reinterpret_cast<void*>(native::imageBase() + kData_EFCA660);
         //   xorps xmm0,xmm0
         //   movups [rbx+0xD8],xmm0       (16-byte zero store)
         *reinterpret_cast<std::uint64_t*>(s + 0xD8) = 0;
@@ -95,7 +93,7 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
     {
         using fn_t = void (*)(void*, void*, void*, std::uint32_t);
         auto fn = reinterpret_cast<fn_t>(
-            *reinterpret_cast<void**>(kSlot_0xF9A70B8));
+            native::gameData<void*>(kSlot_0xF9A70B8));
         fn(self, a2, a3, a4);
     }
     //   mov rdx,[rbp-8]                (rdx = self)
@@ -119,7 +117,7 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
     //   lea rsi,[0xEFFC3D0]
     //   mov [rdx],rsi                  (s + 0x00) = kData_EFFC3D0
     *reinterpret_cast<void**>(s + 0x00) =
-        reinterpret_cast<void*>(kData_EFFC3D0);
+        reinterpret_cast<void*>(native::imageBase() + kData_EFFC3D0);
 
     // Repeated field: off = sign-extend(*(int32*)(*(void**)(s + 0x78) + 4)).
     const std::intptr_t off = off_of(s);
@@ -128,7 +126,7 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
     //   lea rdi,[0xEFFC448]
     //   mov [rdx+rax+0x78],rdi         (s + 0x78 + off + 0x78) = kData_EFFC448
     *reinterpret_cast<void**>(indexed_addr(s, off)) =
-        reinterpret_cast<void*>(kData_EFFC448);
+        reinterpret_cast<void*>(native::imageBase() + kData_EFFC448);
     //   mov rax,[rdx+0x78]
     //   movsxd rax,[rax+4]
     //   lea ecx,[rax-0x18]
@@ -141,7 +139,7 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
     //   lea rcx,[0xEFCA670]
     //   mov [rdx+rax+0x78],rcx         (s + 0x78 + off + 0x78) = kData_EFCA670
     *reinterpret_cast<void**>(indexed_addr(s, off)) =
-        reinterpret_cast<void*>(kData_EFCA670);
+        reinterpret_cast<void*>(native::imageBase() + kData_EFCA670);
     //   mov rax,[rdx+0x78]
     //   movsxd rax,[rax+4]
     //   lea ecx,[rax-0x18]
@@ -160,19 +158,19 @@ uintptr_t sub_341070(void* self, void* a2, void* a3, std::uint32_t a4) {
     {
         using fn_t = void (*)(void*, void*, std::uintptr_t, std::uint32_t);
         auto fn = reinterpret_cast<fn_t>(
-            *reinterpret_cast<void**>(kSlot_0xF9A7440));
+            native::gameData<void*>(kSlot_0xF9A7440));
         fn(indexed_addr(s, off), self, 0, a4);
     }
     //   nop
     //   mov rax,[rbp-8]                (rax = self)
     //   mov [rax],rsi                  (s + 0x00) = kData_EFFC3D0  (rewritten, same value)
     *reinterpret_cast<void**>(s + 0x00) =
-        reinterpret_cast<void*>(kData_EFFC3D0);
+        reinterpret_cast<void*>(native::imageBase() + kData_EFFC3D0);
     //   mov rcx,[rax+0x78]
     //   movsxd rcx,[rcx+4]             (rcx = off, recomputed)
     //   mov [rax+rcx+0x78],rdi         (s + 0x78 + off + 0x78) = kData_EFFC448
     *reinterpret_cast<void**>(indexed_addr(s, off)) =
-        reinterpret_cast<void*>(kData_EFFC448);
+        reinterpret_cast<void*>(native::imageBase() + kData_EFFC448);
     //   mov rcx,[rax+0x78]
     //   movsxd rdx,[rcx+4]             (rdx = off, recomputed)
     //   lea ecx,[rdx-0x18]

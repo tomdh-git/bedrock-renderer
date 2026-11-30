@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -20,6 +18,7 @@ struct FbSsoString {
     uint8_t mHeader[16];     // +0x00  16-byte header, copied from src+0x00
     uint64_t mField10;       // +0x10  copied from src+0x10
     uint8_t* mData;          // +0x18  heap pointer; inline data base (&this+0x18) in the SSO path
+    uint8_t mReserved20[8];  // +0x20  padding, not touched by this function
     uint64_t mSize;          // +0x28  size in bytes
     uint64_t mCapacity;      // +0x30  capacity
     uint32_t mField38;       // +0x38  copied from src+0x38

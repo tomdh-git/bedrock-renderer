@@ -1,8 +1,8 @@
 // LIFT 0xe834660 size 0x15f 1.26.62.01 sub_e834660
+// CHUNK 0xe834660..0xe8347bf
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e834660.h"
 
-#include <cstdint>
 
 namespace native::d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
@@ -92,55 +92,58 @@ static_assert(sizeof(void*) == 8, "x64");
 
 void sub_e834660(void* a0) {
     // 0xe834660..0xe834678
-    auto* rsi = a0;
-    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0xE030) = 0;
+    char* rsi = static_cast<char*>(a0);
+    // guarded indirect call: target is the vtable method in RAX = *(*(rcx)+8); args rcx, rdx, r8d=0, r9d=1, [rsp+0x20]=string, [rsp+0x28]=0
+    using CallFn = void (*)(void*, void*, std::uint32_t, std::uint32_t, const char*, std::uint32_t);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xE030) = 0;
     // 0xe834683..0xe83468d
-    auto* rax = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0xE028);
+    void* rax = *reinterpret_cast<void**>(rsi + 0xE028);
     if (rax) {
         // 0xe834693..0xe83469d
-        auto* rdx = *reinterpret_cast<void**>(rax);
-        const char* rdi = "NOFILE";
+        void* rdx = *reinterpret_cast<void**>(rax);
+        const char* rdi = reinterpret_cast<const char*>(native::imageBase() + 0xF7CC762); // "NOFILE"
         // 0xe8346a0..0xe8346de
         while (rdx) {
-            auto* rbx = *reinterpret_cast<void**>(static_cast<char*>(rdx) + 0x2000);
-            auto* rcx = *reinterpret_cast<void**>(0x12ADF800ULL);
-            auto fn = *reinterpret_cast<void(**)(void*, std::uint32_t, std::uint32_t, std::uint32_t, const char*, std::uint32_t)>(reinterpret_cast<char*>(*reinterpret_cast<void**>(rcx)) + 8);
-            // call through slot 0xF99FFA0
-            using CallFn = void(*)(void*, std::uint32_t, std::uint32_t, std::uint32_t, const char*, std::uint32_t);
-            auto slot = *reinterpret_cast<CallFn*>(0xF99FFA0ULL);
-            // args: rcx (from rcx+8 vtable), r8d=0, r9d=1, rsp+0x20=rdi, rsp+0x28=0
-            slot(rcx, 0, 1, 0, rdi, 0);
+            void* rbx = *reinterpret_cast<void**>(static_cast<char*>(rdx) + 0x2000);
+            void* rcx = native::gameData<void*>(0x12ADF800);
+            void* vtbl = *reinterpret_cast<void**>(rcx);
+            CallFn fn = *reinterpret_cast<CallFn*>(static_cast<char*>(vtbl) + 8);
+            fn(rcx, rdx, 0, 1, rdi, 0);
             rdx = rbx;
         }
         // 0xe8346e0..0xe834715
-        rdx = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0xE028);
-        rcx = *reinterpret_cast<void**>(0x12ADF800ULL);
-        fn = *reinterpret_cast<void(**)(...)>(reinterpret_cast<char*>(*reinterpret_cast<void**>(rcx)) + 8);
-        slot = *reinterpret_cast<CallFn*>(0xF99FFA0ULL);
-        slot(rcx, 0, 1, 0, rdi, 0);
+        rdx = *reinterpret_cast<void**>(rsi + 0xE028);
+        void* rcx = native::gameData<void*>(0x12ADF800);
+        void* vtbl = *reinterpret_cast<void**>(rcx);
+        CallFn fn = *reinterpret_cast<CallFn*>(static_cast<char*>(vtbl) + 8);
+        fn(rcx, rdx, 0, 1, rdi, 0);
     }
     // 0xe834716..0xe8347b5
-    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0xC010) = 0;
-    rax = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0xC008);
-    if (rax) {
-        auto* rdx2 = *reinterpret_cast<void**>(rax);
-        const char* rdi2 = "NOFILE";
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xC010) = 0;
+    void* rax2 = *reinterpret_cast<void**>(rsi + 0xC008);
+    if (rax2) {
+        void* rdx2 = *reinterpret_cast<void**>(rax2);
+        const char* rdi2 = reinterpret_cast<const char*>(native::imageBase() + 0xF7CC762); // "NOFILE"
+        // 0xe834740..0xe83477e
         while (rdx2) {
-            auto* rbx2 = *reinterpret_cast<void**>(static_cast<char*>(rdx2) + 0xC000);
-            auto* rcx2 = *reinterpret_cast<void**>(0x12ADF800ULL);
-            auto slot2 = *reinterpret_cast<CallFn*>(0xF99FFA0ULL);
-            slot2(rcx2, 0, 1, 0, rdi2, 0);
+            void* rbx2 = *reinterpret_cast<void**>(static_cast<char*>(rdx2) + 0xC000);
+            void* rcx2 = native::gameData<void*>(0x12ADF800);
+            void* vtbl2 = *reinterpret_cast<void**>(rcx2);
+            CallFn fn2 = *reinterpret_cast<CallFn*>(static_cast<char*>(vtbl2) + 8);
+            fn2(rcx2, rdx2, 0, 1, rdi2, 0);
             rdx2 = rbx2;
         }
-        rdx2 = *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0xC008);
-        auto* rcx3 = *reinterpret_cast<void**>(0x12ADF800ULL);
-        auto slot3 = *reinterpret_cast<CallFn*>(0xF99FFA0ULL);
-        slot3(rcx3, 0, 1, 0, rdi2, 0);
+        // 0xe834780..0xe8347b5
+        rdx2 = *reinterpret_cast<void**>(rsi + 0xC008);
+        void* rcx3 = native::gameData<void*>(0x12ADF800);
+        void* vtbl3 = *reinterpret_cast<void**>(rcx3);
+        CallFn fn3 = *reinterpret_cast<CallFn*>(static_cast<char*>(vtbl3) + 8);
+        fn3(rcx3, rdx2, 0, 1, rdi2, 0);
     }
     // 0xe8347b6..0xe8347be
 }
 
 // Registry entry
-LIFT_FN(sub_e834660, "sub_e834660", 0xe834660, Off);
+LIFT_FN(sub_e834660, "sub_e834660", 0xe834660, sub_e834660, nullptr);
 
 } // namespace native::d3d12

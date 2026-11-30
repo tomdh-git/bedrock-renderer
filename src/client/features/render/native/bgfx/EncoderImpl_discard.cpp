@@ -1,11 +1,96 @@
 // LIFT 0xbc60d10 size 0x1fc 1.26.62.01 bgfx::EncoderImpl::discard
+#pragma pack(push, 1)
 #include "client/features/render/native/bgfx/EncoderImpl_discard.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <cstdint>
 
 namespace native {
+
+// Layout of the game's bgfx::EncoderImpl as accessed by 0xbc60d10
+// (discard/reset, size 0x1fc bytes). Every offset below is read or written by
+// that function; field roles are inferred from the written values and
+// the struct is byte-identical to the game object, so the lifted function can
+// write through these offsets directly.
+struct EncoderImpl {
+    std::uint8_t m_pad00[0x40];                    // +0x00..+0x3F untouched
+    std::uint64_t m_field40;                       // +0x40 = 0xFFFFFFFF00000000
+    std::uint8_t  m_pad48[0x60 - 0x48];            // +0x48..+0x5F untouched
+    std::uint64_t m_field60;                       // +0x60 = 0x01000050000001F
+    std::uint64_t m_field68;                       // +0x68 = 0
+    std::uint8_t m_field70[16];                    // +0x70 = 0 (16 bytes)
+    std::uint8_t m_field80[16];                    // +0x80 = copy of the rodata constant at [0xF08EF70] (16 bytes)
+    std::uint64_t m_field90;                       // +0x90 = 0x100000000
+    std::uint64_t m_field98;                       // +0x98 = 0x0001FFFF00000000
+    std::uint16_t m_fieldA0;                       // +0xA0 = 0xFFFF
+    std::uint8_t  m_fieldA2;                       // +0xA2 = 0
+    std::uint16_t m_fieldA3;                       // +0xA3 = 0xFF00 (byte +0xA4 becomes 0xFF)
+    std::uint8_t  m_padA5[0xA8 - 0xA5];            // +0xA5..+0xA7 untouched (3 bytes)
+    std::uint32_t m_fieldA8;                       // +0xA8 = 0x7FFFFFFF
+    std::uint64_t m_fieldAC;                       // +0xAC = 0
+    std::uint64_t m_fieldB4;                       // +0xB4 = 0xFFFFFFFFFFFFFFFF
+    std::uint8_t  m_padBC[0xC0 - 0xBC];            // +0xBC..+0xBF untouched (4 bytes)
+    std::uint64_t m_fieldC0;                       // +0xC0 = 0
+    std::uint32_t m_fieldC8;                       // 0xC8 = 0
+    std::uint16_t m_fieldCC;                       // +0xCC = 0xFFFF
+    std::uint8_t  m_padCE[0xD0 - 0xCE];            // +0xCE..+0xCF untouched (2 bytes)
+    std::uint64_t m_fieldD0;                       // +0xD0 = 0
+    std::uint32_t m_fieldD8;                       // +0xD8 = 0
+    std::uint32_t m_fieldDC;                       // +0xDC = 0xFFFF0000
+    std::uint16_t m_fieldE0;                       // +0xE0 = 0
+    std::uint8_t  m_fieldE2;                       // +0xE2 = 0xFF
+    std::uint8_t  m_fieldE3;                       // +0xE3 = 0
+    std::uint8_t  m_padE4[0x680 - 0xE4];           // +0xE4..+0x67F untouched
+    void* m_sideTable;                             // +0x680
+    std::uint8_t m_bindDirty;                      // +0x688 = 1
+    std::uint8_t m_pad689[0x6AD - 0x689];          // +0x689..+0x6AC untouched
+    std::uint8_t m_discard;                        // +0x6AD = 0
+};
+
+// One side-table entry: +0x00 pointer freed through the allocator interface,
+// the rest of the 16-byte entry is zeroed when the entry is released.
+struct SideTableEntry {
+    void* m_ptr;                                   // +0x00
+    std::uint64_t m_reserved;                      // +0x08
+};
+
+// Side table: 65 entries of 0x10 bytes at +0x00, then a u32 count at +0x410.
+struct SideTable {
+    SideTableEntry m_entry[65];                    // +0x00..+0x40F
+    std::uint32_t m_count;                         // +0x410
+};
+
+// One binding at m_bind + i*0x28 (i = 0..32). Only the listed fields are
+// written; everything else in the 0x28-byte record is left untouched.
+// m_f13 (word at +0x13) overlaps m_f14 (dword at +0x14) on byte +0x14, and
+// m_f1c (dword at +0x1C) overlaps m_f1e (word at +0x1E) on bytes +0x1E/+0x1F;
+// the write order in the source follows the disassembly exactly.
+struct Binding {
+    std::uint32_t m_f00;                           // +0x00 = 0
+    std::uint8_t  m_pad04[0x0A - 0x04];            // +0x04..+0x09 untouched
+    std::uint8_t  m_f0a;                           // +0x0A = 0
+    std::uint8_t  m_pad0b[0x0C - 0x0B];            // +0x0B untouched
+    std::uint32_t m_f0c;                           // +0x0C = 0xFFFFFFFF
+    std::uint8_t  m_pad10[0x13 - 0x10];            // +0x10..+0x12 untouched
+    
+    // Overlapping fields at +0x13/+0x14: m_f13 (word) at +0x13, m_f14 (dword) at +0x14
+    union {
+        struct { std::uint8_t _pad13; std::uint32_t m_f14; }; // m_f14 at +0x14
+        struct { std::uint16_t m_f13; std::uint8_t _pad13b[3]; }; // m_f13 at +0x13
+        std::uint8_t _raw13[5];
+    };
+    
+    std::uint8_t  m_pad18[0x1C - 0x18];            // +0x18..+0x1B untouched
+    
+    // Overlapping fields at +0x1C/+0x1E: m_f1c (dword) at +0x1C, m_f1e (word) at +0x1E
+    union {
+        std::uint32_t m_f1c;                       // +0x1C = 0xFFFFFFFF
+        struct { std::uint16_t _pad1c; std::uint16_t m_f1e; }; // m_f1e at +0x1E
+        std::uint8_t _raw1c[4];
+    };
+    
+    std::uint8_t  m_pad20[0x27 - 0x20];            // +0x20..+0x26 untouched
+    std::uint8_t  m_f27;                           // +0x27 = 0
+};
 
 // Layout assertions: every struct offset read or written by the function is a
 // named constant tied to the real struct layout.
@@ -48,6 +133,8 @@ static_assert(offsetof(Binding, m_f1c) == 0x1C, "Binding::m_f1c must be at +0x1C
 static_assert(offsetof(Binding, m_f1e) == 0x1E, "Binding::m_f1e must be at +0x1E");
 static_assert(offsetof(Binding, m_f27) == 0x27, "Binding::m_f27 must be at +0x27");
 static_assert(sizeof(Binding) == 0x28, "Binding must be 0x28 bytes");
+
+#pragma pack(pop)
 
 // [0x12ADF800] holds the process-wide allocator interface pointer.
 inline void** globalAllocatorPtr() {
@@ -147,7 +234,7 @@ extern "C" void EncoderImpl_discard(EncoderImpl* encoder) {
     }
 
     // 0xbc60e65..0xbc60eec
-    SideTable* table = encoder->m_sideTable;        // 0xbc60e65  mov rdi,[rsi+0x680]
+    SideTable* table = reinterpret_cast<SideTable*>(encoder->m_sideTable);        // 0xbc60e65  mov rdi,[rsi+0x680]
     if (table != nullptr) {                         // 0xbc60e6c  test rdi,rdi / 0xbc60e6f  je 0xBC60EF6
         void* alloc = *globalAllocatorPtr();        // 0xbc60e75  mov rcx,[0x12ADF800]
         if (alloc != nullptr) {                     // 0xbc60e7c  test rcx,rcx / 0xbc60e7f  je short 0xBC60EDC
@@ -155,9 +242,9 @@ extern "C" void EncoderImpl_discard(EncoderImpl* encoder) {
                 SideTableEntry* entry = table->m_entry + i;
                 if (alloc != nullptr) {             // 0xbc60ed3  test rcx,rcx / 0xbc60ed6  jne short 0xBC60E90
                     void* ptr = entry->m_ptr;       // 0xbc60e90  mov rdx,[r14]
-                    void** vt = *reinterpret_cast<void**>(alloc);   // 0xbc60e93  mov rax,[rcx]
+                    void** vt = reinterpret_cast<void**>(alloc);      // 0xbc60e93  mov rax,[rcx]
                     AllocatorFree freeFn =
-                        reinterpret_cast<AllocatorFree>(vt[1]);     // 0xbc60e96  mov rax,[rax+8] (vtable slot 1 = free)
+                        reinterpret_cast<AllocatorFree>(vt[1]);       // 0xbc60e96  mov rax,[rax+8] (vtable slot 1 = free)
                     // 0xbc60eb1  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040 = `jmp rax`
                     freeFn(alloc, ptr);
                     alloc = *globalAllocatorPtr();  // 0xbc60eb7  mov rcx,[0x12ADF800]

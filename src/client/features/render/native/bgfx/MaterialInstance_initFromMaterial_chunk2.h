@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in the lift set
 namespace native {
@@ -12,15 +10,27 @@ namespace native {
     struct Material;
     struct UniformBlock;
 
+    // Data slot constants
+    static constexpr std::uintptr_t kDataSlot_F99FFA0 = 0xF99FFA0;  // CFG thunk for vendor allocator (sub_eea6040)
+    static constexpr std::uintptr_t kDataSlot_1233E1A8 = 0x1233E1A8; // allocator object
+
+    // Allocator helper: the exe loads the allocator from kDataSlot_1233E1A8, reads vtable[1] at +8,
+    // and calls through the CFG thunk at kDataSlot_F99FFA0. We model this by reading the function
+    // pointer directly from the allocator's vtable and calling it with (allocator, size).
+    static inline void* allocator_alloc(std::uint64_t size) {
+        void* allocator_obj = native::gameData<void*>(kDataSlot_1233E1A8);
+        using AllocFn = void* (*)(void*, std::uint64_t);
+        AllocFn fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<std::uintptr_t>(allocator_obj) + 8);
+        return fn(allocator_obj, size);
+    }
+
     // Callees (forward declarations with exact ABI signatures)
-    void* sub_eea6040(void* allocator, size_t size);                                    // 0xeea6040 - allocator
     void sub_eec73f0();                                                                  // 0xeec73f0
     void sub_e935700(void* ptr, size_t size);                                           // 0xe935700
     void* sub_9bc830(size_t size);                                                      // 0x9bc830
     void sub_eec6de0(void* dst, const void* src, size_t count);                         // 0xeec6de0
     void sub_eec6ec0(void* dst, const void* src, size_t count);                         // 0xeec6ec0
     void sub_bcd7310(void* rcx, void* rdx, void* r8);                                   // 0xbcd7310
-    void sub_eec6ec0(void* dst, const void* src, size_t count);                         // 0xeec6ec0 (dup)
     void sub_a0850(void* rcx, int edx, void* r9);                                       // 0xa0850
     void sub_bcd7480(void* rcx, void* rdx, void* r8);                                   // 0xbcd7480
     void sub_1eac280(void* rcx, void* rdx, void* r8);                                   // 0x1eac280
@@ -133,7 +143,7 @@ namespace native {
 
     // Layout assertions (verified against SDK headers)
     static_assert(sizeof(void*) == 8, "64-bit pointers required");
-    static_assert(alignof(max_align_t) >= 16, "SSE alignment required");
+    static_assert(alignof(std::max_align_t) >= 8, "SSE alignment required");
 
     // Chunk entry point
     void MaterialInstance_initFromMaterial_chunk2(MaterialInstance* this_ptr, const Material* m, Chunk2State& state);

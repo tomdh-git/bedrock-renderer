@@ -1,7 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <vector>
 
 // LIFT 0xe81e1c0 size 0x69c 1.26.62.01 commit(UniformBuffer) constant-buffer commit
 //

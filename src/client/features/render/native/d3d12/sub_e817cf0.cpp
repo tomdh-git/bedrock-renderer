@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e817cf0.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "ptr");
 
@@ -100,25 +98,22 @@ namespace native::d3d12 {
 
 namespace {
 
-// The single data-slot call used for both the release and the allocate:
-//   0xe817d60 / 0xe817dc6  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040
-// The two instructions that precede each call (`mov rax,[rcx]` ; `mov rax,[rax+8]`)
-// load vtable[1] into rax, but the call goes through the slot and never reads rax,
-// so in the original they are dead loads. They are reproduced here (volatile) so the
-// lifted function performs the same reads at the same point.
-using SlotFn = void* (*)(void* rcx, void* rdx, std::uint64_t r8, std::uint64_t r9,
-                         std::uint64_t stack5, std::uint32_t stack6);
+// The CFG-guarded indirect call pattern:
+//   0xe817d40/0xe817da8  mov rax,[rcx]       ; load vtable
+//   0xe817d43/0xe817dab  mov rax,[rax+8]     ; load vtable[1] -> rax
+//   0xe817d60/0xe817dc6  call qword ptr [0xF99FFA0]  ; CFG thunk: jmp rax
+// The slot at 0xF99FFA0 holds a CFG thunk (sub_eea6040) that jumps to RAX.
+// The actual target is vtable[1]. Reproduce the vtable loads and call vtable[1] directly.
 
-void deadVtableLoad(void* obj) {
-    void* volatile vt = *reinterpret_cast<void* volatile*>(obj);    // mov rax,[rcx]
-    void* volatile slot1 = reinterpret_cast<void**>(vt)[1];         // mov rax,[rax+8]  (vtable[1])
-    (void)vt;
-    (void)slot1;
-}
+using VtableFn = void* (*)(void* rcx, void* rdx, std::uint64_t r8, std::uint64_t r9,
+                           std::uint64_t stack5, std::uint32_t stack6);
 
-SlotFn loadSlot(std::uintptr_t base) {
-    // read the function pointer out of the slot at call time (call qword ptr [0xF99FFA0])
-    return reinterpret_cast<SlotFn>(*reinterpret_cast<void**>(base + kIndCallSlotRva));
+// Load vtable[1] from an object (reproduces: mov rax,[rcx]; mov rax,[rax+8]).
+VtableFn loadVtable1(void* obj) {
+    void* volatile vt = *reinterpret_cast<void* volatile*>(obj);          // mov rax,[rcx]
+    VtableFn fn = reinterpret_cast<VtableFn>(reinterpret_cast<void**>(vt)[1]); // mov rax,[rax+8]
+    (void)vt; // suppress unused if fn not used in some paths
+    return fn;
 }
 
 } // namespace
@@ -145,8 +140,8 @@ extern "C" void sub_e817cf0(void* a0, std::uint16_t a1, std::int32_t a2, std::ui
 
         // 0xe817d9e..0xe817dcc  release the previous buffer (only when old != 0 and allocator != 0)
         if (old != nullptr && alloc != nullptr) {
-            deadVtableLoad(alloc);                                    // mov rax,[rcx] ; mov rax,[rax+8]
-            loadSlot(base)(alloc, old, 0, 0, 0, 0);                   // call qword ptr [0xF99FFA0]  (release)
+            VtableFn releaseFn = loadVtable1(alloc);                  // mov rax,[rcx] ; mov rax,[rax+8]
+            releaseFn(alloc, old, 0, 0, 0, 0);                        // call qword ptr [0xF99FFA0] -> vtable[1] (release)
             alloc = *reinterpret_cast<void**>(base + kAllocatorGlobalRva); // mov rcx,[0x12ADF800]
         }
 
@@ -158,8 +153,8 @@ extern "C" void sub_e817cf0(void* a0, std::uint16_t a1, std::int32_t a2, std::ui
         // 0xe817dea..0xe817d66  allocate a fresh buffer when the allocator is present
         void* newbuf;
         if (alloc != nullptr) {                                       // test rcx,rcx ; jne 0xE817D40
-            deadVtableLoad(alloc);                                    // mov rax,[rcx] ; mov rax,[rax+8]
-            newbuf = loadSlot(base)(alloc, nullptr, size, 0, 0, 0);   // call qword ptr [0xF99FFA0]  (alloc) -> rax
+            VtableFn allocFn = loadVtable1(alloc);                    // mov rax,[rcx] ; mov rax,[rax+8]
+            newbuf = allocFn(alloc, nullptr, size, 0, 0, 0);          // call qword ptr [0xF99FFA0] -> vtable[1] (alloc) -> rax
         } else {
             newbuf = nullptr;                                         // xor r15d,r15d
         }

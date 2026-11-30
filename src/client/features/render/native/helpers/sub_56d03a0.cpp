@@ -1,10 +1,8 @@
 // LIFT 0x56d03a0 size 0x12a 1.26.62.01 sub_56d03a0
+// CHUNK 0x56d03a0..0x56d04ca
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56d03a0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -137,7 +135,8 @@ std::uintptr_t sub_56d03a0(void* self) {
     // 0x56d0430  mov qword ptr [rsi+0xC8],0
     //            -> fallthrough goto L_0x56d043b
     L_0x56d0416:;
-    sub_eea6040(reinterpret_cast<void*>(rcx));
+    // 0x56d042a  call qword ptr [import slot]  -- CFG guarded indirect call: target is the value in RAX
+    reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
     a0->fc8 = nullptr;
     goto L_0x56d043b;
 
@@ -244,7 +243,7 @@ std::uintptr_t sub_56d03a0(void* self) {
     // 0x56d04c9  int3                         (no return; unreachable)
     L_0x56d04b0:; {
         // mov qword ptr [rsp+0x20],0  -- stack home slot; no observable effect outside this frame.
-        sub_slot_f9a8c78(0, 0, 0, 0);
+        native::gameData<void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>(0xF9A8C78)(0, 0, 0, 0);
         __assume(false);  // original hits int3 here; control never returns
     }
 }

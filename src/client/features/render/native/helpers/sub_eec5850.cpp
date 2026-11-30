@@ -29,4 +29,4 @@ void sub_eec5850(const char* message) {
 
 } // namespace native
 
-LIFT_FN(eec5850, "sub_eec5850", 0xEEC5850, sub_eec5850, nullptr);
+LIFT_FN(eec5850, "sub_eec5850", 0xEEC5850, ::native::sub_eec5850, nullptr);

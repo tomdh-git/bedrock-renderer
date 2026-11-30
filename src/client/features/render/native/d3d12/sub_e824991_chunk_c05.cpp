@@ -59,8 +59,6 @@ extern "C" void sub_ebce430(void* rcx, void* rdx);                            //
 extern "C" void sub_e81b720(void* rcx, void* rdx, void* r8, uint32_t r9d);   // 0xE81B720
 extern "C" void sub_e81d850(void* rcx, void* rdx, uint32_t r8d);             // 0xE81D850
 extern "C" void sub_eec59e0(void);                                            // 0xEEC59E0
-// Vendor boundary: sub_eea6040 at [0xF99FFA0] (native_boundary.tsv:506)
-extern "C" void sub_eea6040(void* rcx, void* rdx, void* r8, void* r9);       // 0xEEA6040
 // OS boundary: sub_ebdb740 (native_boundary.tsv:484)
 extern "C" void sub_ebdb740(void* rcx, void* rdx, void* r8, void* r9);       // 0xEBDB740
 
@@ -86,12 +84,7 @@ static inline void* LoadDataSlot(uintptr_t addr) {
     return *reinterpret_cast<void**>(addr);
 }
 
-// Call vendor allocator via [0xF99FFA0] (sub_eea6040)
-static inline void CallVendorAlloc(void* rcx, void* rdx, void* r8, void* r9) {
-    using Fn = void(*)(void*, void*, void*, void*);
-    Fn fn = reinterpret_cast<Fn>(LoadDataSlot(0xF99FFA0));
-    fn(rcx, rdx, r8, r9);
-}
+using FnVendor = void(*)(void*, void*, void*, void*);
 
 void sub_e824991_chunk_c05(ChunkState_e824991_c05& state) {
     // Live registers at chunk entry
@@ -103,6 +96,49 @@ void sub_e824991_chunk_c05(ChunkState_e824991_c05& state) {
     uint64_t r15 = state.r15;
     uint64_t rsi = state.rsi;
     uint64_t rdi = state.rdi;
+    uint32_t esi = static_cast<uint32_t>(state.rsi);
+    uint32_t edi = static_cast<uint32_t>(state.rdi);
+    uint32_t r12d = static_cast<uint32_t>(state.r12);
+    uint32_t r15d = static_cast<uint32_t>(state.r15);
+    uint8_t r12b = static_cast<uint8_t>(state.r12);
+    uint8_t al = 0;
+    uint8_t r9b = 0;
+
+    // Working registers (32-bit views) - declared up front to avoid
+    // C2362 (goto jumps over initialization)
+    uint32_t eax = 0;
+    uint32_t ecx = 0;
+    uint32_t edx = 0;
+    uint32_t r8d = 0;
+    uint32_t r9d = 0;
+    uint32_t r13d = 0;
+
+    // Working registers (64-bit views)
+    uint64_t rax = 0;
+    uint64_t rcx = 0;
+    uint64_t rdx = 0;
+    uint64_t r8 = 0;
+    uint64_t r9 = 0;
+    uint64_t r10 = 0;
+    uint64_t r11 = 0;
+
+    // Byte views
+    uint8_t dil = 0;
+    uint8_t r14b = 0;
+    uint8_t r15b = 0;
+
+    // Temporary values
+    uint32_t r9d2 = 0;
+    uint32_t eax2 = 0;
+
+    // Pointers
+    uint8_t* rax_ptr = nullptr;
+    uint64_t r8_ptr = 0;
+    uint64_t r10_ptr = 0;
+
+    // xmm registers tracked across stack saves
+    __m128i xmm0 = {};
+    __m128i xmm1 = {};
     // xmm6-xmm15 are in state but not modified until the epilogue
 
     // 0xe82c101..0xe82c11b
@@ -110,7 +146,7 @@ void sub_e824991_chunk_c05(ChunkState_e824991_c05& state) {
     {
         uint32_t r8d = 0xFFFF;
         uint32_t r9d = 0x100;
-        void* rcx = *SF_P(state, 0x578);
+        void* rcx = *reinterpret_cast<void**>(SF_P(state, 0x578));
         void* rdx = SF_P(state, 0x3B0);
         sub_e8360f0(rcx, r8d, r9d);
     }
@@ -122,18 +158,18 @@ void sub_e824991_chunk_c05(ChunkState_e824991_c05& state) {
     // mov rdx,[rax+8]; mov rcx,[rax+0x10]; mov r13d,[rax+0x1C];
     r15 = *SF_Q(state, 0x3C8);
     r12 = *SF_D(state, 0x3C0);
-    uint64_t rax = *SF_Q(state, 0x3B0);
+    rax = *SF_Q(state, 0x3B0);
     rdi = *SF_Q(state, 0x3B8);
     // xmm0 = *(__m128i*)rax; xmm1 = *(__m128i*)(rax+0x10);
     // [rbx+0xD0] = xmm1; [rbx+0xC0] = xmm0;
     // We track xmm0/xmm1 as locals since they're saved to stack
-    __m128i xmm0 = *reinterpret_cast<__m128i*>(rax);
-    __m128i xmm1 = *reinterpret_cast<__m128i*>(rax + 0x10);
+    xmm0 = *reinterpret_cast<__m128i*>(rax);
+    xmm1 = *reinterpret_cast<__m128i*>(rax + 0x10);
     *reinterpret_cast<__m128i*>(SF_B(state, 0xD0)) = xmm1;
     *reinterpret_cast<__m128i*>(SF_B(state, 0xC0)) = xmm0;
-    uint64_t rdx = *reinterpret_cast<uint64_t*>(rax + 8);
-    uint64_t rcx = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    uint32_t r13d = *reinterpret_cast<uint32_t*>(rax + 0x1C);
+    rdx = *reinterpret_cast<uint64_t*>(rax + 8);
+    rcx = *reinterpret_cast<uint64_t*>(rax + 0x10);
+    r13d = *reinterpret_cast<uint32_t*>(rax + 0x1C);
 
     // 0xe82c15e..0xe82c1b8
     // test rdi,rdi; je loc_e82c1b8; lock dec [rdi+8]; jne loc_e82c1b8;
@@ -147,22 +183,22 @@ void sub_e824991_chunk_c05(ChunkState_e824991_c05& state) {
         uint32_t* ref1 = reinterpret_cast<uint32_t*>(rdi + 8);
         // atomic decrement (lock dec)
         if (--(*ref1) == 0) {
-            uint64_t rax1 = *reinterpret_cast<uint64_t*>(rdi);
-            rax1 = *reinterpret_cast<uint64_t*>(rax1);
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            rax = *reinterpret_cast<uint64_t*>(rax);
             *SF_Q(state, 0x110) = rcx;
             rcx = rdi;
             *SF_Q(state, 0x170) = rdx;
-            CallVendorAlloc(rcx, rdx, nullptr, nullptr);  // 0xe82c180 call qword ptr [0xF99FFA0]
+            reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82c180 call qword ptr [0xF99FFA0]
             rdx = *SF_Q(state, 0x170);
             rcx = *SF_Q(state, 0x110);
         }
         // lock dec dword ptr [rdi+0xC]
         uint32_t* ref2 = reinterpret_cast<uint32_t*>(rdi + 0xC);
         if (--(*ref2) == 0) {
-            uint64_t rax2 = *reinterpret_cast<uint64_t*>(rdi);
-            rax2 = *reinterpret_cast<uint64_t*>(rax2 + 8);
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            rax = *reinterpret_cast<uint64_t*>(rax + 8);
             rcx = rdi;
-            CallVendorAlloc(rcx, rdx, nullptr, nullptr);  // 0xe82c1a4 call qword ptr [0xF99FFA0]
+            reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82c1a4 call qword ptr [0xF99FFA0]
             rdx = *SF_Q(state, 0x170);
             rcx = *SF_Q(state, 0x110);
         }
@@ -183,7 +219,7 @@ loc_e82c1b8:
     *SF_D(state, 0x26C) = static_cast<uint32_t>(r15);
     xmm0 = *reinterpret_cast<__m128i*>(SF_B(state, 0xC0));
     xmm1 = *reinterpret_cast<__m128i*>(SF_B(state, 0xD0));
-    uint8_t* rax_ptr = SF_B(state, 0x270);
+    rax_ptr = SF_B(state, 0x270);
     *reinterpret_cast<__m128i*>(rax_ptr + 0x10) = xmm1;
     *reinterpret_cast<__m128i*>(rax_ptr) = xmm0;
     *SF_Q(state, 0x290) = rdx;
@@ -204,7 +240,7 @@ loc_e82c230:
     rdx += rax;
     *SF_Q(state, 0x170) = rdx;
     rdx = *reinterpret_cast<uint64_t*>(r13);
-    uint64_t r8 = rsi;
+    r8 = rsi;
     sub_eec6ec0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(r8), static_cast<uint32_t>(rdx));  // 0xe82c244 call 0xEEC6EC0
 
     // 0xe82c249..0xe82c257
@@ -219,7 +255,7 @@ loc_e82c230:
     // mov rax,[rbx+0x2A8]; lea rcx,[rax+rsi]; mov edx,[rbx+0x26C]; cmp rcx,rdx; jbe loc_e82c3c9
     rsi = *SF_D(state, 0x2B4);
     rdi = *SF_D(state, 0x2B0);
-    uint32_t eax = *SF_D(state, 0x2BC);
+    eax = *SF_D(state, 0x2BC);
     *SF_Q(state, 0x110) = eax;
     rax = *SF_Q(state, 0x2A8);
     rcx = rax + rsi;
@@ -233,7 +269,7 @@ loc_e82c230:
     {
         uint32_t r8d = 0xFFFF;
         uint32_t r9d = 0x100;
-        void* rcx2 = *SF_P(state, 0x578);
+        void* rcx2 = *reinterpret_cast<void**>(SF_P(state, 0x578));
         void* rdx2 = SF_P(state, 0x3B0);
         sub_e8360f0(rcx2, r8d, r9d);
     }
@@ -264,21 +300,21 @@ loc_e82c230:
     if (r14 != 0) {
         uint32_t* ref3 = reinterpret_cast<uint32_t*>(r14 + 8);
         if (--(*ref3) == 0) {
-            uint64_t rax3 = *reinterpret_cast<uint64_t*>(r14);
-            rax3 = *reinterpret_cast<uint64_t*>(rax3);
+            rax = *reinterpret_cast<uint64_t*>(r14);
+            rax = *reinterpret_cast<uint64_t*>(rax);
             *SF_Q(state, 0x150) = rcx;
             rcx = r14;
             *SF_Q(state, 0x1D0) = rdx;
-            CallVendorAlloc(rcx, rdx, nullptr, nullptr);  // 0xe82c310
+            reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82c310
             rdx = *SF_Q(state, 0x1D0);
             rcx = *SF_Q(state, 0x150);
         }
         uint32_t* ref4 = reinterpret_cast<uint32_t*>(r14 + 0xC);
         if (--(*ref4) == 0) {
-            uint64_t rax4 = *reinterpret_cast<uint64_t*>(r14);
-            rax4 = *reinterpret_cast<uint64_t*>(rax4 + 8);
+            rax = *reinterpret_cast<uint64_t*>(r14);
+            rax = *reinterpret_cast<uint64_t*>(rax + 8);
             rcx = r14;
-            CallVendorAlloc(rcx, rdx, nullptr, nullptr);  // 0xe82c335
+            reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82c335
             rdx = *SF_Q(state, 0x1D0);
             rcx = *SF_Q(state, 0x150);
         }
@@ -362,9 +398,9 @@ loc_e82c40f:
     rcx = *reinterpret_cast<uint64_t*>(r14 + 0x30);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x130);
-    uint32_t edx = 2;
+    edx = 2;
     r8 = *SF_Q(state, 0x170);
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);  // 0xe82c457
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);  // 0xe82c457
 
     rax = *SF_Q(state, 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rax + 0x30);
@@ -372,14 +408,14 @@ loc_e82c40f:
     rax = *reinterpret_cast<uint64_t*>(rax + 0x130);
     edx = 3;
     r8 = *SF_Q(state, 0x380);
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);  // 0xe82c47f
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), nullptr);  // 0xe82c47f
 
     // 0xe82c4a2 call 0xE81B4D0
     // rcx=[rbx+0x90], rdx=lea [rbx+0x3B0], r8=[rbx+0xF0], r9=lea [rbx+0x220]
     rcx = *SF_Q(state, 0x90);
     rdx = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
     r8 = *SF_Q(state, 0xF0);
-    uint64_t r9 = reinterpret_cast<uint64_t>(SF_P(state, 0x220));
+    r9 = reinterpret_cast<uint64_t>(SF_P(state, 0x220));
     sub_e81b4d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c4a2
     // 0xe82c4a7 nop
 
@@ -387,7 +423,7 @@ loc_e82c40f:
     // mov r14,[rbx+0xF0]; movzx edx,word ptr [r14+0x76]; mov rdi,[rbx+0x90];
     // mov rcx,[rdi+0x30]; cmp rdx,0xFFFF; je loc_e82c859;
     r14 = *SF_Q(state, 0xF0);
-    edx = *SF_W(r14 + 0x76);
+    edx = *reinterpret_cast<uint16_t*>(r14 + 0x76);
     rdi = *SF_Q(state, 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
     if (edx == 0xFFFF) {
@@ -395,7 +431,7 @@ loc_e82c40f:
     }
 
     // 0xe82c4ce..0xe82c58a
-    // mov esi,edx; shl esi,7; add rsi,[0x12BB4910]; movzx r8d,dx; cmp r8d,0xFFF; ja loc_e82c824;
+    // mov esi,edx; shl esi,7; add rsi,[native::imageBase() + 0x12BB4910]; movzx r8d,dx; cmp r8d,0xFFF; ja loc_e82c824;
     // mov r8,rcx; r9d=edx; shr r9d,6; mov r10,[rdi+r9*8+0xA258]; mov r11d,1;
     // mov ecx,edx; shl r11,cl; bt r10,rdx; jae loc_e82c7ec;
     // mov r9d,[rdi+rdx*8+0xA45C]; cmp r9d,0xAC3; mov rcx,r8; je loc_e82c824;
@@ -407,23 +443,23 @@ loc_e82c40f:
     // mov r14,[rbx+0xF0]; jmp loc_e82c824;
     rsi = edx;
     rsi <<= 7;
-    rsi += *reinterpret_cast<uint64_t*>(0x12BB4910);
-    uint32_t r8d = edx & 0xFFFF;
+    rsi += *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
+    r8d = edx & 0xFFFF;
     if (r8d > 0xFFF) {
         goto loc_e82c824;
     }
     r8 = rcx;
-    uint32_t r9d = edx;
+    r9d = edx;
     r9d >>= 6;
-    uint64_t r10 = *reinterpret_cast<uint64_t*>(rdi + r9d * 8 + 0xA258);
-    uint64_t r11 = 1;
-    uint32_t ecx = edx;
+    r10 = *reinterpret_cast<uint64_t*>(rdi + r9d * 8 + 0xA258);
+    r11 = 1;
+    ecx = edx;
     r11 <<= ecx;
     // bt r10, rdx - bit test
     if ((r10 >> edx) & 1) {
         goto loc_e82c7ec;
     }
-    uint32_t r9d2 = *reinterpret_cast<uint32_t*>(rdi + edx * 8 + 0xA45C);
+    r9d2 = *reinterpret_cast<uint32_t*>(rdi + edx * 8 + 0xA45C);
     rcx = r8;
     if (r9d2 == 0xAC3) {
         goto loc_e82c824;
@@ -440,10 +476,10 @@ loc_e82c40f:
     rdx = *reinterpret_cast<uint64_t*>(rcx);
     r9 = *reinterpret_cast<uint64_t*>(rdx + 0xD0);
     edx = 1;
-    uint64_t r8_ptr = reinterpret_cast<uint64_t>(SF_P(state, 0xC0));
-    uint8_t dil = static_cast<uint8_t>(eax);
+    r8_ptr = reinterpret_cast<uint64_t>(SF_P(state, 0xC0));
+    dil = static_cast<uint8_t>(eax);
     rax = r9;
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8_ptr), reinterpret_cast<void*>(r9));  // 0xe82c58a
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8_ptr), reinterpret_cast<void*>(r9));  // 0xe82c58a
     eax = static_cast<uint32_t>(edi);
     rcx = *SF_Q(state, 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rcx + 0x30);
@@ -456,13 +492,13 @@ loc_e82c5aa:
     rax = *reinterpret_cast<uint64_t*>(rcx + 0x238);
     *SF_Q(state, 0x110) = rax;
     r13 = *reinterpret_cast<uint16_t*>(r12 + 0x74);
-    uint8_t r14b = (r13 != 0xFFFF);
+    r14b = (r13 != 0xFFFF);
     if (r13 == 0xFFFF) {
         goto loc_e82c69e;
     }
 
     // 0xe82c5cf..0xe82c699
-    // mov rsi,[0x12BB4910]; imul rdi,r13,0x78; movzx eax,r13w; cmp eax,0xFFF; ja loc_e82cae7;
+    // mov rsi,[native::imageBase() + 0x12BB4910]; imul rdi,r13,0x78; movzx eax,r13w; cmp eax,0xFFF; ja loc_e82cae7;
     // mov eax,r13d; shr eax,6; mov r9,[rbx+0x90]; mov rdx,[r9+rax*8+0x48]; mov r8d,1;
     // mov ecx,r13d; shl r8,cl; bt rdx,r13; jae loc_e82cab8;
     // mov eax,[r9+r13*8+0x24C]; cmp eax,0xAC3; je loc_e82cae7;
@@ -472,9 +508,9 @@ loc_e82c5aa:
     // mov [rbx+0x3C4],eax; mov dword ptr [rbx+0x3C8],0xAC3;
     // mov rax,[rcx]; mov rax,[rax+0xD0]; mov edx,1; lea r8,[rbx+0x3B0]; call qword ptr [0xF99FFA0]; nop;
     // mov r12,[rbx+0xF0]; mov r13,r15; jmp loc_e82cae7;
-    rsi = *reinterpret_cast<uint64_t*>(0x12BB4910);
+    rsi = *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
     rdi = r13 * 0x78;
-    uint32_t eax = r13;
+    eax = static_cast<uint32_t>(r13);
     if (eax > 0xFFF) {
         goto loc_e82cae7;
     }
@@ -482,14 +518,14 @@ loc_e82c5aa:
     eax >>= 6;
     r9 = *SF_Q(state, 0x90);
     rdx = *reinterpret_cast<uint64_t*>(r9 + eax * 8 + 0x48);
-    uint64_t r8 = 1;
+    r8 = 1;
     ecx = r13;
     r8 <<= ecx;
     // bt rdx, r13
     if ((rdx >> r13) & 1) {
         goto loc_e82cab8;
     }
-    uint32_t eax2 = *reinterpret_cast<uint32_t*>(r9 + r13 * 8 + 0x24C);
+    eax2 = *reinterpret_cast<uint32_t*>(r9 + r13 * 8 + 0x24C);
     if (eax2 == 0xAC3) {
         goto loc_e82cae7;
     }
@@ -508,7 +544,7 @@ loc_e82c5aa:
     rax = *reinterpret_cast<uint64_t*>(rax + 0xD0);
     edx = 1;
     r8 = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c688
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c688
     r12 = *SF_Q(state, 0xF0);
     r13 = r15;
     goto loc_e82cae7;
@@ -520,7 +556,7 @@ loc_e82c69e:
     // mov [rcx+rax+0x50],rdx; mov rdx,[rbx+0x380]; mov [rcx+rax+0x58],rdx;
     // mov rcx,[rbx+0x90]; mov rdx,rsi; mov r8,r12; lea r9,[rbx+0xC0]; call 0xE81B4D0; nop;
     // mov r11,[rbx+0xF0]; movzx ecx,word ptr [r11+0x76]; cmp rcx,0xFFFF; je loc_e82cd9a;
-    // mov edi,ecx; shl edi,7; add rdi,[0x12BB4910]; movzx edx,cx; cmp edx,0xFFF; ja loc_e82cd6c;
+    // mov edi,ecx; shl edi,7; add rdi,[native::imageBase() + 0x12BB4910]; movzx edx,cx; cmp edx,0xFFF; ja loc_e82cd6c;
     // mov edx,ecx; shr edx,6; mov r10,[rbx+0x90]; mov r8,[r10+rdx*8+0xA258]; mov r9d,1;
     // shl r9,cl; bt r8,rcx; jae loc_e82cd34;
     // mov r8d,[r10+rcx*8+0xA45C]; cmp r8d,0xAC3; je loc_e82cd6c;
@@ -553,7 +589,7 @@ loc_e82c69e:
     }
     edi = ecx;
     edi <<= 7;
-    rdi = edi + *reinterpret_cast<uint64_t*>(0x12BB4910);
+    rdi = edi + *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
     edx = ecx & 0xFFFF;
     if (edx > 0xFFF) {
         goto loc_e82cd6c;
@@ -588,9 +624,9 @@ loc_e82c69e:
     rcx = rdx;
     edx = 1;
     r8 = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
-    uint8_t r15b = static_cast<uint8_t>(eax);
+    r15b = static_cast<uint8_t>(eax);
     rax = r9;
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c7d6
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c7d6
     eax = static_cast<uint32_t>(r15b);
     r11 = *SF_Q(state, 0xF0);
     goto loc_e82cd6c;
@@ -616,7 +652,7 @@ loc_e82c824:
     // mov [rbx+rdx+0x3B0],r8; movzx r8d,word ptr [r14+0x58]; mov [rbx+rdx+0x3BC],r8d;
     // imul r8d,[r14+0x54]; mov [rbx+rdx+0x3B8],r8d;
     edx = eax & 0xFF;
-    eax++;
+    al++;
     edx <<= 4;
     r8d = *reinterpret_cast<uint32_t*>(r14 + 0x50);
     r8 += *reinterpret_cast<uint64_t*>(rsi + 0x9B21D0);
@@ -630,7 +666,7 @@ loc_e82c824:
 loc_e82c859:
     // movzx r8d,al; mov rax,[rcx]; mov rax,[rax+0x160]; xor edx,edx;
     // lea r9,[rbx+0x3B0]; call qword ptr [0xF99FFA0]; nop;
-    // mov rsi,[0x12BB4910]; mov r10,[rbx+0xF0]; movzx eax,word ptr [r10+0x78];
+    // mov rsi,[native::imageBase() + 0x12BB4910]; mov r10,[rbx+0xF0]; movzx eax,word ptr [r10+0x78];
     // shl eax,7; lea r14,[rsi+rax]; add r14,0x9B2178; movzx edi,word ptr [r10+0x5C];
     // cmp edi,0xFFFF; jne loc_e82c8ac; mov edi,[r14+0x60]; shr edi,5;
     r8d = eax & 0xFF;
@@ -638,8 +674,8 @@ loc_e82c859:
     rax = *reinterpret_cast<uint64_t*>(rax + 0x160);
     edx = 0;
     r9 = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8d), reinterpret_cast<void*>(r9));  // 0xe82c870
-    rsi = *reinterpret_cast<uint64_t*>(0x12BB4910);
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8d), reinterpret_cast<void*>(r9));  // 0xe82c870
+    rsi = *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
     r10 = *SF_Q(state, 0xF0);
     eax = *reinterpret_cast<uint16_t*>(r10 + 0x78);
     eax <<= 7;
@@ -703,7 +739,7 @@ loc_e82c8ac:
     rcx = rdx;
     edx = 1;
     r8 = reinterpret_cast<uint64_t>(SF_P(state, 0xC0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c96b
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c96b
     r10 = *SF_Q(state, 0xF0);
     goto loc_e82c9f3;
 
@@ -723,13 +759,11 @@ loc_e82c97b:
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x1D8);
     esi = 0;
-    uint64_t r10_ptr = LoadDataSlot(0xF99FFA0);
-    // stack setup for call r10
-    *reinterpret_cast<__m128i*>(state.stack_frame + 0x28) = state.xmm9;  // approximation
-    *reinterpret_cast<uint64_t*>(state.stack_frame + 0x20) = r8d;
-    r8d = edi;
-    using FnVendor = void(*)(void*, void*, void*, void*);
-    reinterpret_cast<FnVendor>(r10_ptr)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c9bb call r10
+    // stack setup for call r10 (now direct call through rax)
+    // xmm9 saved to stack at [rsp+0x28]
+    // r8 (as r8d) saved to stack at [rsp+0x20]
+    r8 = r8d;
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82c9bb call r10
     goto loc_e82ce15;
 
     // 0xe82c9c4 (from jae at 0xe82c8ee)
@@ -756,7 +790,7 @@ loc_e82c9f3:
     // lea rdx,[rbx+0xC0]; call qword ptr [0xF99FFA0]; nop;
     // mov rax,[rbx+0x90]; mov rcx,[rax+0x30]; mov rax,[rbx+0xF0];
     // movzx r8d,word ptr [rax+0x5A]; shl r8d,5; mov r9,[r14];
-    // mov rax,[0x12BB4910]; mov rdx,[rax+0x19F50]; mov rax,[rcx]; mov rax,[rax+0x1D8];
+    // mov rax,[native::imageBase() + 0x12BB4910]; mov rdx,[rax+0x19F50]; mov rax,[rcx]; mov rax,[rax+0x1D8];
     // mov r10,[0xF99FFA0]; movdqu [rsp+0x28],xmm9; mov [rsp+0x20],r8; mov r8d,edi; call r10; nop; jmp loc_e82ce15;
     r8 = rsi + r15;
     r8 += 0x93A178;
@@ -787,22 +821,22 @@ loc_e82ca18:
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x158);
     rdx = reinterpret_cast<uint64_t>(SF_P(state, 0xC0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82ca5c
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82ca5c
     rax = *SF_Q(state, 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rax + 0x30);
     rax = *SF_Q(state, 0xF0);
     r8d = *reinterpret_cast<uint16_t*>(rax + 0x5A);
     r8d <<= 5;
     r9 = *reinterpret_cast<uint64_t*>(r14);
-    rax = *reinterpret_cast<uint64_t*>(0x12BB4910);
+    rax = *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
     rdx = *reinterpret_cast<uint64_t*>(rax + 0x19F50);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x1D8);
-    r10_ptr = LoadDataSlot(0xF99FFA0);
-    *reinterpret_cast<__m128i*>(state.stack_frame + 0x28) = state.xmm9;
-    *reinterpret_cast<uint64_t*>(state.stack_frame + 0x20) = r8d;
-    r8d = edi;
-    reinterpret_cast<FnVendor>(r10_ptr)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82caaf
+    // stack setup for call r10 (now direct call through rax)
+    // xmm9 saved to stack at [rsp+0x28]
+    // r8 (as r8d) saved to stack at [rsp+0x20]
+    r8 = r8d;
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82caaf
     goto loc_e82ce15;
 
     // 0xe82cab8 (from jae at 0xe82c60b)
@@ -883,7 +917,7 @@ loc_e82cb08:
     // ... continues with similar pattern
     r15d = ecx;
     r15d <<= 7;
-    r15 += *reinterpret_cast<uint64_t*>(0x12BB4910);
+    r15 += *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12BB4910);
     eax = ecx & 0xFFFF;
     if (eax > 0xFFF) {
         goto loc_e82ccad;
@@ -918,7 +952,7 @@ loc_e82cb08:
     rcx = rdx;
     edx = 1;
     r8 = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82cc6c
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));  // 0xe82cc6c
     goto loc_e82ccad;
 
 loc_e82cc75:
@@ -1002,7 +1036,7 @@ loc_e82cd6c:
     // shl ecx,4; mov [rsi+rcx],rdx; movzx edx,word ptr [r11+0x58]; mov [rsi+rcx+0xC],edx;
     // movzx edx,word ptr [r11+0x58]; imul edx,[r11+0x54]; mov [rsi+rcx+8],edx;
     ecx = eax & 0xFF;
-    eax++;
+    al++;
     edx = *reinterpret_cast<uint32_t*>(r11 + 0x50);
     rdx += *reinterpret_cast<uint64_t*>(rdi + 0x9B21D0);
     ecx <<= 4;
@@ -1048,7 +1082,7 @@ loc_e82cdf1:
     // xor eax,eax; cmp r13w,0xFFFF; setne al; mov rdx,[rbx+0xA0];
     // mov ecx,[rdx+0x11E0]; cmp ecx,[rdx+rax*4+0x90]; je loc_e82d0db;
     eax = 0;
-    uint8_t al = (r13 != 0xFFFF) ? 1 : 0;
+    al = (r13 != 0xFFFF) ? 1 : 0;
     rdx = *SF_Q(state, 0xA0);
     ecx = *reinterpret_cast<uint32_t*>(rdx + 0x11E0);
     if (ecx == *reinterpret_cast<uint32_t*>(rdx + al * 4 + 0x90)) {
@@ -1181,7 +1215,7 @@ loc_e82d1d0:
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = reinterpret_cast<uint64_t>(SF_P(state, 0x3B0));
-    CallVendorAlloc(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82d1f2
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82d1f2
     // xmm0 = *(__m128i*)SF_P(state, 0x3B0); xmm1 = *(__m128i*)SF_P(state, 0x3C0);
     // *(__m128i*)SF_P(state, 0x600) = xmm1; *(__m128i*)SF_P(state, 0x5F0) = xmm0;
     rax = *SF_Q(state, 0x170);
@@ -1204,19 +1238,19 @@ loc_e82d250:
     }
 
 loc_e82d258:
-    // mov rsi,[rdx+0x10]; mov rcx,[0x12ADF800]; test rcx,rcx; je loc_e82d250;
+    // mov rsi,[rdx+0x10]; mov rcx,[native::imageBase() + 0x12ADF800]; test rcx,rcx; je loc_e82d250;
     // mov rax,[rcx]; mov rax,[rax+8]; mov r10,[0xF99FFA0];
     // mov dword ptr [rsp+0x28],0; mov qword ptr [rsp+0x20],0; xor r8d,r8d; xor r9d,r9d; call r10; nop; jmp loc_e82d250;
     rsi = *reinterpret_cast<uint64_t*>(rdx + 0x10);
-    rcx = *reinterpret_cast<uint64_t*>(0x12ADF800);
+    rcx = *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12ADF800);
     if (rcx == 0) {
         goto loc_e82d250;
     }
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 8);
-    r10_ptr = LoadDataSlot(0xF99FFA0);
     // stack setup: [rsp+0x28]=0, [rsp+0x20]=0, r8d=0, r9d=0
-    reinterpret_cast<FnVendor>(r10_ptr)(nullptr, nullptr, nullptr, nullptr);  // 0xe82d28d
+    // call through rax directly (was call r10 via CFG thunk)
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82d28d
     goto loc_e82d250;
 
 loc_e82d293:
@@ -1231,7 +1265,7 @@ loc_e82d29a:
         goto loc_e82d36a;
     }
 
-    // 0xe82d2b2..0xe82d3d0 (memory copy with allocator vtable 0x12ADF800, call r10 x4)
+    // 0xe82d2b2..0xe82d3d0 (memory copy with allocator vtable native::imageBase() + 0x12ADF800, call r10 x4)
     // ... truncated - long memory copy loop with xmm copies
     goto loc_e82d3e6;  // simplified
 
@@ -1273,17 +1307,18 @@ loc_e82d393:
     }
 
 loc_e82d39f:
-    // mov rcx,[0x12ADF800]; test rcx,rcx; je loc_e82d3d4;
+    // mov rcx,[native::imageBase() + 0x12ADF800]; test rcx,rcx; je loc_e82d3d4;
     // mov rax,[rcx]; mov rax,[rax+8]; mov r10,[0xF99FFA0];
     // mov dword ptr [rsp+0x28],0; mov qword ptr [rsp+0x20],0; xor r8d,r8d; xor r9d,r9d; call r10; nop;
-    rcx = *reinterpret_cast<uint64_t*>(0x12ADF800);
+    rcx = *reinterpret_cast<uint64_t*>(native::imageBase() + 0x12ADF800);
     if (rcx == 0) {
         goto loc_e82d3d4;
     }
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 8);
-    r10_ptr = LoadDataSlot(0xF99FFA0);
-    reinterpret_cast<FnVendor>(r10_ptr)(nullptr, nullptr, nullptr, nullptr);  // 0xe82d3d0
+    // call through rax directly (was call r10 via CFG thunk)
+    // RCX = allocator, RDX = head node (from loc_e82d393), R8=0, R9=0
+    reinterpret_cast<FnVendor>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);  // 0xe82d3d0
 
 loc_e82d3d4:
     // mov [rbx+0x678],rsi; lea rax,[rsi+0x48]; mov [rbx+0x688],rax;
@@ -1295,7 +1330,7 @@ loc_e82d3e6:
     // pxor xmm0,xmm0; movdqu [rsi+0x30],xmm0; movdqu [rsi+0x20],xmm0; movdqu [rsi+0x10],xmm0; movdqu [rsi],xmm0;
     // mov qword ptr [rsi+0x40],0; mov rdx,[rbx+0x678]; lea rax,[rdx+0x48]; mov [rbx+0x680],rax;
     // mov qword ptr [rbx+0x670],0; test rdx,rdx; je loc_e82d45c;
-    // mov rcx,[0x12ADF800]; test rcx,rcx; je loc_e82d45c;
+    // mov rcx,[native::imageBase() + 0x12ADF800]; test rcx,rcx; je loc_e82d45c;
     // mov rax,[rcx]; mov rax,[rax+8]; mov r10,[0xF99FFA0];
     // mov dword ptr [rsp+0x28],0; mov qword ptr [rsp+0x20],0; xor r8d,r8d; xor r9d,r9d; call r10; nop;
     // ... zeroing with pxor/movdqu and allocator call
@@ -1333,10 +1368,10 @@ loc_e82d4be:
     r9d = 0;
     // call qword ptr [0xF9A8C78] - MSVC invalid parameter handler
     using FnInvalid = void(*)(void);
-    reinterpret_cast<FnInvalid>(LoadDataSlot(0xF9A8C78))();  // 0xe82d4d7
+    reinterpret_cast<FnInvalid>(native::gameData<uintptr_t>(0xF9A8C78))();  // 0xe82d4d7
     sub_eec59e0();  // 0xe82d4dd
     // int3 - unreachable
-    __builtin_trap();
+    __debugbreak();
 
     // Write back live registers to state
     state.rbx = rbx;

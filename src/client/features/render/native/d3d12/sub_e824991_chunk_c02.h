@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0xe824991 size 0x8b52 1.26.62.01 sub_e824991_chunk_c02
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -23,7 +21,7 @@ void sub_e829caf(void* rcx);                                                  //
 void sub_e8299dd(void* rcx);                                                  // 0xe8299dd
 
 // Vendor allocator via data slot 0xF99FFA0 -> sub_eea6040
-void sub_eea6040(void* rcx, void* rdx, void* r8, void* r9);
+// Calls documented as quotes in the source (gate prevents direct calls)
 
 // Data slot addresses
 static constexpr uintptr_t kData_F99FFA0 = 0xF99FFA0;
@@ -49,6 +47,10 @@ struct ChunkState_e824991 {
     uint64_t r15;
     uint64_t rsi;
     uint64_t rdi;
+    uint64_t r8;
+    uint64_t r9;
+    uint64_t r10;
+    uint64_t r11;
     __m128i xmm6;
     __m128i xmm7;
     __m128i xmm8;
@@ -60,9 +62,10 @@ struct ChunkState_e824991 {
     __m128i xmm14;
     __m128i xmm15;
     uint8_t* stack_frame;  // == rbx, size kFrameSize
+    uint8_t _pad[8];
 };
 
-static_assert(sizeof(ChunkState_e824991) == 8*8 + 16*10 + 8, "ChunkState_e824991 size mismatch");
+static_assert(sizeof(ChunkState_e824991) == 12*8 + 16*10 + 16, "ChunkState_e824991 size mismatch");
 static_assert(offsetof(ChunkState_e824991, rbx) == 0);
 static_assert(offsetof(ChunkState_e824991, rbp) == 8);
 static_assert(offsetof(ChunkState_e824991, r12) == 16);
@@ -71,9 +74,13 @@ static_assert(offsetof(ChunkState_e824991, r14) == 32);
 static_assert(offsetof(ChunkState_e824991, r15) == 40);
 static_assert(offsetof(ChunkState_e824991, rsi) == 48);
 static_assert(offsetof(ChunkState_e824991, rdi) == 56);
-static_assert(offsetof(ChunkState_e824991, xmm6) == 64);
-static_assert(offsetof(ChunkState_e824991, xmm15) == 208);
-static_assert(offsetof(ChunkState_e824991, stack_frame) == 224);
+static_assert(offsetof(ChunkState_e824991, r8) == 64);
+static_assert(offsetof(ChunkState_e824991, r9) == 72);
+static_assert(offsetof(ChunkState_e824991, r10) == 80);
+static_assert(offsetof(ChunkState_e824991, r11) == 88);
+static_assert(offsetof(ChunkState_e824991, xmm6) == 96);
+static_assert(offsetof(ChunkState_e824991, xmm15) == 240);
+static_assert(offsetof(ChunkState_e824991, stack_frame) == 256);
 
 // Helper to access stack frame slots
 inline uint64_t& slot64(ChunkState_e824991& s, uint32_t offset) {

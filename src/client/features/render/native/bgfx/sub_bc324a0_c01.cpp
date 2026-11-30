@@ -1,15 +1,7 @@
 // LIFT 0xbc324a0 size 0x1e7c 1.26.62.01 sub_bc324a0
 // CHUNK 0xbc332ae..0xbc3431c
 
-// chunk state documented in docs/functions/bc324a0.md section 'Chunk state'
-struct ChunkState_bc324a0_c01 {
-    void* rbp_frame_base;
-    void* r12_ctx;
-    void* r15_scratch;
-    void* rsi_scratch;
-    void* rdi_scratch;
-    void* rbx_scratch;
-};
+#include "client/features/render/native/bgfx/sub_bc324a0_c01.h"
 
 static inline void sub_bc324a0_chunk01(ChunkState_bc324a0_c01& s) {
     // 0xbc332ae..0xbc332c6

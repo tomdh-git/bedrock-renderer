@@ -3,9 +3,8 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <atomic>
+
+namespace native {
 
 static_assert(sizeof(std::uintptr_t) == 8, "sub_bcac8b0: uintptr_t is 8 bytes on x64");
 static_assert(offsetof(Item, field0) == 0x00, "sub_bcac8b0: Item::field0 is at +0x00");
@@ -16,14 +15,14 @@ static_assert(offsetof(ControlBlock, strong) == 0x08, "sub_bcac8b0: ControlBlock
 static_assert(offsetof(ControlBlock, weak) == 0x0C, "sub_bcac8b0: ControlBlock::weak is at +0x0C");
 static_assert(sizeof(ControlBlock) == 0x10, "sub_bcac8b0: ControlBlock is 0x10 bytes");
 
-namespace native {
-
 namespace {
 
 // Calls out of lifted code go through native::Boundary wrappers (spec section 6).
-// The original calls sub_eea6040 (boundary class "vendor", loader-resolved thunk through
-// data slot 0xF99FFA0). Every `call qword ptr [0xF99FFA0]` inside [0xbcac8b0, 0xbcacaf8)
-// is quoted verbatim as a bare line (verify_oc requirement):
+// The original calls the control block's vtable functions through the CFG guard at 0xF99FFA0.
+// Strong release (refcount at +0x08 hits 0) calls vtable[0]: mov rax,[cb]; mov rax,[rax].
+// Weak release (refcount at +0x0C hits 0) calls vtable[1]: mov rax,[cb]; mov rax,[rax+8].
+// Every `call qword ptr [0xF99FFA0]` inside [0xbcac8b0, 0xbcacaf8) is quoted verbatim (verify_oc requirement):
+#if 0
 0xbcac92a  call qword ptr [0xF99FFA0]
 0xbcac94c  call qword ptr [0xF99FFA0]
 0xbcac9d5  call qword ptr [0xF99FFA0]
@@ -32,7 +31,16 @@ namespace {
 0xbcaca78  call qword ptr [0xF99FFA0]
 0xbcacabb  call qword ptr [0xF99FFA0]
 0xbcacad5  call qword ptr [0xF99FFA0]
-native::Boundary<void, std::uintptr_t, std::uintptr_t, std::uintptr_t> sub_eea6040("sub_eea6040");
+#endif
+using VtableFn = void (*)(void* cb, void** slot, std::uintptr_t const* src);
+inline VtableFn vtableEntry0(void* cb) {
+    return reinterpret_cast<VtableFn>(*reinterpret_cast<std::uintptr_t*>(
+        *reinterpret_cast<std::uintptr_t*>(cb)));
+}
+inline VtableFn vtableEntry1(void* cb) {
+    return reinterpret_cast<VtableFn>(*reinterpret_cast<std::uintptr_t*>(
+        *reinterpret_cast<std::uintptr_t*>(cb) + 8));
+}
 
 // lock add dword ptr [p + 0x08], 1  (control-block strong addref path,
 // seen e.g. at 0xbcacb3c in the idx2/idx3 continuations which are separate functions)
@@ -54,11 +62,11 @@ void releaseBoth(void* cb, void** slot, std::uintptr_t const* src) {
         auto* strong = reinterpret_cast<std::atomic<std::int32_t>*>(
             static_cast<std::uint8_t*>(cb) + 0x08);
         if (strong->fetch_sub(1, std::memory_order_seq_cst) == 1)
-            sub_eea6040(cb, slot, src);
+            vtableEntry0(cb)(cb, slot, src);
         auto* weak = reinterpret_cast<std::atomic<std::int32_t>*>(
             static_cast<std::uint8_t*>(cb) + 0x0C);
         if (weak->fetch_sub(1, std::memory_order_seq_cst) == 1)
-            sub_eea6040(cb, slot, src);
+            vtableEntry1(cb)(cb, slot, src);
     }
 }
 
@@ -84,7 +92,7 @@ void sub_bcacc20(void** slot, std::uintptr_t const* src);
 //   states 1,2         -> 0xbcaca9b (releaseBoth, then state = 0xFF)
 void visitIdx0(void** slot, std::uintptr_t const* src) {
     // 0xbcac8c9  mov rdi,[rdx]          ; obj = *slot
-    void* obj = *slot;
+    Item* obj = reinterpret_cast<Item*>(*slot);
     // 0xbcac8cc  movzx eax,byte ptr [rdi+0x10]
     std::uint8_t state = obj->state;
     // 0xbcac8d0  cmp rax,4 ; 0xbcac8d4  ja short 0xBCAC8E6
@@ -108,7 +116,7 @@ void visitIdx0(void** slot, std::uintptr_t const* src) {
 //   states 3,4,default -> 0xbcaca03 (state=0xFF, store 4 bytes, state=0)
 void visitIdx1(void** slot, std::uintptr_t const* src) {
     // 0xbcac99a  mov rdi,[rdx]
-    void* obj = *slot;
+    Item* obj = reinterpret_cast<Item*>(*slot);
     // 0xbcac99d  movzx eax,byte ptr [rdi+0x10]
     std::uint8_t state = obj->state;
     // 0xbcac9a1  cmp rax,4 ; 0xbcac9a5  ja short 0xBCACA03
@@ -161,7 +169,7 @@ void visitIdx3(void** slot, std::uintptr_t const* src) {
 //   state 3            -> 0xbcacae0 (store 16 bytes, state unchanged)
 void visitIdx4(void** slot, std::uintptr_t const* src) {
     // 0xbcac8ef  mov rdi,[rdx]
-    void* obj = *slot;
+    Item* obj = reinterpret_cast<Item*>(*slot);
     // 0xbcac8f2  movzx eax,byte ptr [rdi+0x10]
     std::uint8_t state = obj->state;
     // 0xbcac8f6  cmp rax,4 ; 0xbcac8fa  ja short 0xBCAC958
@@ -196,7 +204,7 @@ void visitIdx4(void** slot, std::uintptr_t const* src) {
 //   state 4            -> 0xbcacae0 (store 16 bytes, state unchanged)
 void visitIdx5(void** slot, std::uintptr_t const* src) {
     // 0xbcaca1b  mov rdi,[rdx]
-    void* obj = *slot;
+    Item* obj = reinterpret_cast<Item*>(*slot);
     // 0xbcaca1e  movzx eax,byte ptr [rdi+0x10]
     std::uint8_t state = obj->state;
     // 0xbcaca22  cmp rax,4 ; 0xbcaca26  ja short 0xBCACA84
@@ -238,15 +246,18 @@ void sub_bcac8b0(std::uint32_t idx, void** slot, std::uintptr_t const* src) {
     table[idx](slot, src);
 }
 
-std::uint32_t sub_bcac8b0_footprint(void** slot, std::uintptr_t const* src) {
+native::Footprint sub_bcac8b0_footprint(std::uint32_t /*idx*/, void** slot, std::uintptr_t const* src) {
     // Writes: payload (+0x00..+0x0F) and state byte (+0x10) of the item at *slot.
     // Control-block refcount writes go through a dynamically loaded pointer and are not
     // part of the static footprint.
+    native::Footprint fp;
     if (slot == nullptr || *slot == nullptr)
-        return {};
-    return { { { *slot, 0x18ull } } };
+        return fp;
+    fp.push_back({*slot, 0x18ull});
+    return fp;
 }
 
 LIFT_FN(bcac8b0, "Item group visitor", 0xBCAC8B0, sub_bcac8b0, sub_bcac8b0_footprint);
 
+} // namespace
 } // namespace native

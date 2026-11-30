@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 // sub_ebd2160 (0xebd2160, size 0x5c, 1.26.62.01): builds a 0x38-byte descriptor on the
 // stack and calls sub_ebd1f80 with it; returns sub_ebd1f80's result in rax.
@@ -33,10 +32,10 @@ struct sub_ebd2160Layout {
     static constexpr std::uintptr_t kF20_Arg2 = 0x20;    // qword arg2 (rdx)
     static constexpr std::uintptr_t kF28_Zero3 = 0x28;   // qword 0
     static constexpr std::uintptr_t kF30_Arg3 = 0x30;    // qword zero_extend(arg3 r8d)
-    // Immediate absolute addresses loaded by the lea instructions.
-    static constexpr std::uintptr_t kImm0 = 0x000000000F847A07ui64;   // 0xebd216a lea r8,[0xF847A07]
-    static constexpr std::uintptr_t kImm1 = 0x000000000F449520ui64;   // 0xebd218b lea r9,[0xF449520]
-    static constexpr std::uintptr_t kImm2 = 0x000000000F449530ui64;   // 0xebd2196 lea r9,[0xF449530]
+    // Immediate RVAs loaded by the lea instructions (game image-relative).
+    static constexpr std::uint32_t kImm0Rva = 0xF847A07;   // 0xebd216a lea r8,[0xF847A07]
+    static constexpr std::uint32_t kImm1Rva = 0xF449520;   // 0xebd218b lea r9,[0xF449520]
+    static constexpr std::uint32_t kImm2Rva = 0xF449530;   // 0xebd2196 lea r9,[0xF449530]
     static_assert(kDescOffsetFromRsp == 0x20, "sub_ebd2160: descriptor at rsp+0x20");
     static_assert(kDescSize == 0x38, "sub_ebd2160: descriptor size 0x38");
     static_assert(kF00_Addr0 == 0x00, "sub_ebd2160: field 0 at +0x00");

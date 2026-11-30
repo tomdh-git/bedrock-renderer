@@ -1,7 +1,6 @@
 // LIFT 0x5aba5c0 size 0x10f 1.26.62.01 ThreadLocalObject<T>::get
 #include "sub_5aba5c0.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -44,9 +43,13 @@ void* ThreadLocalObject_get(void* self)
     // 0x5aba5f3  mov rax,[rax+8]                                ; rax = heap->alloc (vtable slot 1)
     // 0x5aba5f7  mov edx,0x8C8                                  ; rdx = alloc size
     // 0x5aba5fc  call qword ptr [0xF99FFA0]                    ; sub_eea6040 (indirect-call thunk) -> rax = node
-    void* heap = *reinterpret_cast<void**>(RewriteRegistry::imageBase() + sub_5aba5c0Layout::kRvaHeapPtr);  // 0x5aba5e9  mov rcx,[0x1233E1A8]
+    void* heap = *reinterpret_cast<void**>(native::imageBase() + sub_5aba5c0Layout::kRvaHeapPtr);  // 0x5aba5e9  mov rcx,[0x1233E1A8]
     retry_alloc:
-    node = sub_eea6040(heap, sub_5aba5c0Layout::kAllocSize);     // 0x5aba5fc  call qword ptr [0xF99FFA0] ; heap->alloc(0x8C8)
+    // 0x5aba5f0..0x5aba5f3: load heap->alloc from vtable slot 1 (+8)
+    void* heapVft = *reinterpret_cast<void**>(heap);                       // 0x5aba5f0  mov rax,[rcx]
+    using HeapAllocFn = void* (*)(void*, std::size_t);
+    HeapAllocFn heapAlloc = *reinterpret_cast<HeapAllocFn*>(reinterpret_cast<uintptr_t>(heapVft) + 8);  // 0x5aba5f3  mov rax,[rax+8]
+    node = heapAlloc(heap, sub_5aba5c0Layout::kAllocSize);                 // 0x5aba5f7..0x5aba5fc  call heap->alloc(0x8C8)
     void* rdi = node;                                            // 0x5aba602  mov rdi,rax
     // 0x5aba605  test rax,rax
     // 0x5aba608  je 0x5ABA696                                   ; if alloc failed -> OOM path
@@ -91,7 +94,10 @@ void* ThreadLocalObject_get(void* self)
     // 0x5aba639  lea rdx,[rsp+0x20]                             ; rdx = &valueSlot (address of saved &value)
     // 0x5aba63e  call qword ptr [0xF99FFA0]                    ; sub_eea6040 (indirect-call thunk)
     //      tail-calls factory->invoke(factory, &valueSlot)
-    sub_eea6040(factory, reinterpret_cast<std::uintptr_t>(&valueSlot));  // 0x5aba63e  call qword ptr [0xF99FFA0] ; factory->invoke(factory, &valueSlot)
+    void* factoryVft = *reinterpret_cast<void**>(factory);                        // 0x5aba632  mov rax,[rcx]
+    using FactoryInvokeFn = void (*)(void*, void**);
+    FactoryInvokeFn factoryInvoke = *reinterpret_cast<FactoryInvokeFn*>(reinterpret_cast<uintptr_t>(factoryVft) + 0x10);  // 0x5aba635  mov rax,[rax+0x10]
+    factoryInvoke(factory, &valueSlot);                                        // 0x5aba639..0x5aba63e  call factory->invoke(factory, &valueSlot)
 
     // 0x5aba644  mov rcx,rbx                                    ; rcx = &self->tlsSlot
     // 0x5aba647  mov rdx,rdi                                    ; rdx = node

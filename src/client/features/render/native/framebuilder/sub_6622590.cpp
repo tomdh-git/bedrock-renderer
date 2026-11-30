@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6622590.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions (definitions live in sub_6622590.h; repeated here so liftcheck
 // sees them in the source file).
@@ -17,7 +14,7 @@ static_assert(offsetof(native::ScopeCounter, flag0x12) == 0x12,
 // listing and machine-checked with tools/sigs/verify_oc.py).
 // All three calls go to `os` boundary functions in docs/data/native_boundary.tsv
 // (0xe935740, 0xe938cb0, 0xe938d70) and are made through native::boundary wrappers.
-// UNRESOLVED CALL = none.
+// All calls resolved.
 #if 0
 0x6622590  push rsi
 0x6622591  sub rsp,0x20
@@ -52,8 +49,8 @@ static_assert(offsetof(native::ScopeCounter, flag0x12) == 0x12,
 namespace native {
 
 // Helpers over the two absolute data globals the function reads (same image base).
-static uint32_t& scopeSeqRef() { return *reinterpret_cast<uint32_t*>(0x0129C13C0ULL); }
-static uint32_t& tlsIndexRef() { return *reinterpret_cast<uint32_t*>(0x0128767C8ULL); }
+static uint32_t& scopeSeqRef() { return native::gameData<uint32_t>(0x129C13C0); }
+static uint32_t& tlsIndexRef() { return native::gameData<uint32_t>(0x128767C8); }
 
 // sub_6622590(a0 = rcx).
 // Scope-gated flag read with an interlocked 16-bit increment on (*a0)+0x10:
@@ -86,14 +83,14 @@ bool sub_6622590(void** a0) {
     uintptr_t tlsData = *reinterpret_cast<uintptr_t*>(teb + tlsIdx * 8);  // 0x66225b2  mov rcx,[rdx+rcx*8]
     if (gSeq > *reinterpret_cast<uint32_t*>(tlsData + 4)) {   // 0x66225b6  cmp eax,[rcx+4] ; 0x66225bc  jg short 0x66225D3
         // 0x66225d3..0x66225da: lea rcx,[0x129C13C0]; call 0xE938CB0 — enter the trace scope.
-        boundary::sub_e938cb0(reinterpret_cast<uintptr_t>(&scopeSeqRef()), 0, 0, 0);  // 0x66225da  call 0xE938CB0
+        boundary::sub_e938cb0(native::imageBase() + 0x129C13C0, 0, 0, 0);  // 0x66225da  call 0xE938CB0
         // 0x66225df..0x66225e6: re-read the global; cmp dword ptr [0x129C13C0],0xFFFFFFFF.
         // 0x66225e6: jne short 0x66225BE — scope began normally, skip the failure path.
         if (scopeSeqRef() == 0xFFFFFFFFu) {                 // 0x66225df  cmp ... ; 0x66225e6  jne (not taken)
             // 0x66225e8..0x66225ef: lea rcx,[0x4E05030]; call 0xE935740 — scope begin failure.
-            boundary::sub_e935740(static_cast<uintptr_t>(0x004E05030ULL), 0, 0, 0);  // 0x66225ef  call 0xE935740
+            boundary::sub_e935740(native::imageBase() + 0x4E05030, 0, 0, 0);  // 0x66225ef  call 0xE935740
             // 0x66225f4..0x66225fb: lea rcx,[0x129C13C0]; call 0xE938D70 — leave the trace scope.
-            boundary::sub_e938d70(reinterpret_cast<uintptr_t>(&scopeSeqRef()), 0, 0, 0);  // 0x66225fb  call 0xE938D70
+            boundary::sub_e938d70(native::imageBase() + 0x129C13C0, 0, 0, 0);  // 0x66225fb  call 0xE938D70
             // 0x6622600..0x6622602: jmp short 0x66225BE — converges into the increment below.
         }
     }

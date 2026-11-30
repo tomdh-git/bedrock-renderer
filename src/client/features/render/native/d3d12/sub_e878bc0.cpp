@@ -1,10 +1,6 @@
 // LIFT 0xe878bc0 size 0xba 1.26.62.01 sub_e878bc0
 #include "sub_e878bc0.h"
 
-#include <atomic>
-#include <cstdint>
-#include <string>
-#include <vector>
 
 #include "client/features/render/native/Lift.h"
 
@@ -74,13 +70,9 @@ void sub_e878bc0(void* a0)
                 (reinterpret_cast<uintptr_t>(buf) - 8) - reinterpret_cast<uintptr_t>(blockHdr);
             if (blockSize >= 0x20ULL) {
                 // loc_e878c60..0xe878c7a: heap corruption -> call qword ptr [0xF9A8C78]
-                // (_invoke_watson via IAT slot 0xF9A8C78, VA 0x14F9A8C78 at image base 0x140000000;
+                // (_invoke_watson via IAT slot 0xF9A8C78, VA = imageBase() + 0xF9A8C78;
                 // all five arguments zeroed; noreturn - int3 padding follows at 0xe878c79..0xe878c7f)
-                uintptr_t watsonSlot =
-                    *reinterpret_cast<uintptr_t*>(0x140000000ULL + 0xF9A8C78);
-                reinterpret_cast<void(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*,
-                                                unsigned int, uintptr_t)>(
-                    watsonSlot)(nullptr, nullptr, nullptr, 0, 0);
+                native::gameData<boundary::WatsonFn>(0xF9A8C78)(nullptr, nullptr, nullptr, 0, 0);
                 // noreturn: control never continues past this call
             }
             buf = blockHdr;

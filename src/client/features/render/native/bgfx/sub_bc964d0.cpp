@@ -2,28 +2,25 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc964d0.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_bc964d0.h; repeated here so liftcheck sees them in the source file).
-static_assert(offsetof(native::sub_bc964d0_state, field_0x00) == 0x00);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x28) == 0x28);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x30) == 0x30);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x38) == 0x38);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x70) == 0x70);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x78) == 0x78);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x80) == 0x80);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x88) == 0x88);
-static_assert(offsetof(native::sub_bc964d0_state, field_0x98) == 0x98);
-static_assert(offsetof(native::sub_bc964d0_state, field_0xA0) == 0xA0);
-static_assert(sizeof(native::sub_bc964d0_state) == 0xA8);
-static_assert(offsetof(native::sub_bc964d0_source, field_0x38) == 0x38);
-static_assert(sizeof(native::sub_bc964d0_source) == 0x40);
-static_assert(offsetof(native::sub_bc964d0_str, field_0x00) == 0x00);
-static_assert(offsetof(native::sub_bc964d0_str, field_0x08) == 0x08);
-static_assert(sizeof(native::sub_bc964d0_str) == 0x10);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x00) == 0x00);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x28) == 0x28);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x30) == 0x30);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x38) == 0x38);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x70) == 0x70);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x78) == 0x78);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x80) == 0x80);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x88) == 0x88);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0x98) == 0x98);
+static_assert(offsetof(native::bgfx::sub_bc964d0_state, field_0xA0) == 0xA0);
+static_assert(sizeof(native::bgfx::sub_bc964d0_state) == 0xA8);
+static_assert(offsetof(native::bgfx::sub_bc964d0_source, field_0x38) == 0x38);
+static_assert(sizeof(native::bgfx::sub_bc964d0_source) == 0x40);
+static_assert(offsetof(native::bgfx::sub_bc964d0_str, field_0x00) == 0x00);
+static_assert(offsetof(native::bgfx::sub_bc964d0_str, field_0x08) == 0x08);
+static_assert(sizeof(native::bgfx::sub_bc964d0_str) == 0x10);
 
 // Boundary callees through their native symbols (docs/data/native_boundary.tsv):
 //   0x75720 stl: entry 0x75720 = sub rsp,0x28; lea rcx,"string too long"; call sub_eec5850 -
@@ -58,19 +55,19 @@ namespace native::bgfx {
 // sub_eea6040 ([data_f99ffa0]) is a `jmp rax` thunk, so each `call qword ptr [0xF99FFA0]`
 // above tail-calls the vtable slot the original already loaded into rax with the same
 // register arguments; calling the slot directly is instruction-equivalent in effect.
-using VTableCall1 = uintptr_t (*)(void* obj, void* arg);   // vtable slot 1 (+8), returns pointer
+using RefCountVTableCall1 = void* (*)(void* obj, void* arg);  // refcounted object vtable[1]: addref(obj, &dest)
+using AllocatorVTableCall1 = void* (*)(void* obj, uint64_t size);  // allocator vtable[1]: allocate(obj, size)
 using VTableCall4 = void (*)(void* obj, void* taggedArg);  // vtable slot 4 (+0x20), return ignored
 
-// The allocator global read by the original at [RVA 0x1233E1A8] (VA 0x15233E1A8 at the exe's
-// fixed image base 0x140000000). Its vtable slot 1 (+8) is the allocate function.
+// The allocator global read by the original at [RVA 0x1233E1A8]. Its vtable slot 1 (+8) is the
+// allocate function.
 static void* allocatorObject(void) {
-    return *reinterpret_cast<void**>(0x15233E1A8ull);
+    return *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
 }
 
 static void* allocateRaw(uint64_t size) {
     void* allocator = allocatorObject();
-    void** vt = *reinterpret_cast<void***>(allocator);
-    return reinterpret_cast<VTableCall1>((*reinterpret_cast<void***>(allocator))[1])(allocator, size);   // allocator vtable[1](allocator, size)
+    return reinterpret_cast<AllocatorVTableCall1>((*reinterpret_cast<void***>(allocator))[1])(allocator, size);   // allocator vtable[1](allocator, size)
 }
 
 sub_bc964d0_state* sub_bc964d0(sub_bc964d0_state* self /*rcx*/, sub_bc964d0_source* a1 /*rdx*/,
@@ -103,8 +100,8 @@ sub_bc964d0_state* sub_bc964d0(sub_bc964d0_state* self /*rcx*/, sub_bc964d0_sour
     self->field_0x30 = 0;
 
     // 0xbc96513..0xbc9651a: lea rax,[0xF44B350]; mov [rcx],rax
-    // The VA of rodata slot data_f44b350 (image base 0x140000000 + RVA 0xF44B350) stored verbatim.
-    self->field_0x00 = reinterpret_cast<void*>(0x140000000ull + 0xF44B350);
+    // The VA of rodata slot data_f44b350 stored verbatim (imageBase + RVA 0xF44B350).
+    self->field_0x00 = reinterpret_cast<void*>(native::imageBase() + 0xF44B350);
 
     // 0xbc9651d..0xbc96529: lea r15,[rcx+0x38]  (&self->field_0x38, vtable-call argument below);
     //                       mov qword ptr [rcx+0x70],0
@@ -119,7 +116,7 @@ sub_bc964d0_state* sub_bc964d0(sub_bc964d0_state* self /*rcx*/, sub_bc964d0_sour
             // 0xbc96540..0xbc96550: mov rax,[rcx]; mov rax,[rax+8]; mov rdx,r15;
             //   0xbc9654a  call qword ptr [0xF99FFA0]   vtable[1](obj, &self->field_0x38)
             //   mov [r14+0x70],rax
-            self->field_0x70 = reinterpret_cast<VTableCall1>((*reinterpret_cast<void***>(obj))[1])(obj, &self->field_0x38);
+            self->field_0x70 = reinterpret_cast<RefCountVTableCall1>((*reinterpret_cast<void***>(obj))[1])(obj, &self->field_0x38);
             // 0xbc96554..0xbc9655b: mov rcx,[rdi+0x38]; test rcx,rcx; je short 0xBC96578
             obj = a1ptr->field_0x38;   // 0xbc96554  (reload; non-zero here, the je never branches)
             if (obj != nullptr) {      // 0xbc96558 test; 0xbc9655b je short 0xBC96578
@@ -143,7 +140,7 @@ sub_bc964d0_state* sub_bc964d0(sub_bc964d0_state* self /*rcx*/, sub_bc964d0_sour
     // movups [r14+0x98],xmm6; movups [r14+0x88],xmm6
     // -> move a3 into self+0x78/+0x80, zero a3[0,16) and self+0x88..0x97 (self+0x98 re-zeroed).
     self->field_0x78 = a3->field_0x00;
-    self->field_0x80 = a3->field_0x08;
+    self->field_0x80 = reinterpret_cast<void*>(a3->field_0x08);
     a3->field_0x00 = nullptr;
     a3->field_0x08 = 0;
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(self) + 0x88) = 0;
@@ -205,14 +202,14 @@ sub_bc964d0_state* sub_bc964d0(sub_bc964d0_state* self /*rcx*/, sub_bc964d0_sour
 }
 
 static native::Footprint sub_bc964d0_footprint(sub_bc964d0_state* self, sub_bc964d0_source* a1,
-                                               sub_bc964d0_str* /*a2*/, sub_bc964d0_str* /*a3*/) {
+                                               sub_bc964d0_str* /*a2*/, sub_bc964d0_str* a3) {
     // Bytes written by sub_0xbc964d0 itself: self[0, 0xA8), a1+0x38 (conservatively all of a1),
     // a3[0, 16). The string buffer written via native::sub_eec6ec0 (inline at self+0x88 or the
     // heap allocation) is outside self - same convention as sub_bc2bca0_footprint:
     // out-of-function side effects are not declared.
-    return { { self, sizeof(native::sub_bc964d0_state) },
-             { a1, sizeof(native::sub_bc964d0_source) },
-             { a3, sizeof(native::sub_bc964d0_str) } };
+    return { { self, sizeof(sub_bc964d0_state) },
+             { a1, sizeof(sub_bc964d0_source) },
+             { a3, sizeof(sub_bc964d0_str) } };
 }
 
 LIFT_FN(sub_bc964d0, "sub_bc964d0", 0xbc964d0, sub_bc964d0, &sub_bc964d0_footprint);

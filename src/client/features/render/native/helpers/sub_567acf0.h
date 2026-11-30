@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 
@@ -27,13 +25,16 @@ namespace native::helpers {
 //   +0x08  refcount     R/W int32, lock dec at 0x567ad45           [V: 0x567ad45]
 //   +0x0C  count0xC     R/W int32, lock dec at 0x567ad5a           [V: 0x567ad5a]
 //   vfptr[0] = destructor, vfptr[1] = operator delete, both invoked
-//   through the sub_eea6040 thunk via data slot 0xF99FFA0.
+//   directly via the vtable entries loaded into RAX.
 
 struct sub_567acf0_state {
     void* data_start;   // +0x00
     void* data_end;     // +0x08
     void* buffer_end;   // +0x10
 };
+
+// sub_e935700 (0xE935700): void* sub_e935700(void* buffer), tail jump to sub_392960.
+native::Boundary<void*, void*> sub_e935700("sub_e935700");
 
 static_assert(offsetof(sub_567acf0_state, data_start) == 0x00,
               "sub_567acf0: data_start at +0x00");
@@ -42,10 +43,6 @@ static_assert(offsetof(sub_567acf0_state, data_end) == 0x08,
 static_assert(offsetof(sub_567acf0_state, buffer_end) == 0x10,
               "sub_567acf0: buffer_end at +0x10");
 static_assert(sizeof(void*) == 8, "sub_567acf0: x64 pointers are 8 bytes");
-
-// sub_eea6040 (boundary/vendor, via data slot 0xF99FFA0): std::uintptr_t
-// sub_eea6040(void* object, void* vfptr_entry); return value ignored (thunk jmp rax).
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 // Signature (x64 Microsoft ABI) - arg1 (RCX) = this pointer to sub_567acf0_state,
 // return value in RAX = result of sub_e935700 (the freed-buffer pointer).

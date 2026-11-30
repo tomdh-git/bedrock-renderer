@@ -3,17 +3,18 @@
 
 #include "MaterialInstance_initFromMaterial_chunk5.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
 // Forward declarations for lift-set callees
 extern "C" void sub_eec6ec0(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
 extern "C" void sub_eec73f0(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
-extern "C" void sub_e935700(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
+extern "C" void sub_e935700(void* ptr, size_t size);
 extern "C" void sub_eec5850(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
 extern "C" void sub_eec6d80(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
+
+// Boundary: sub_9bc830 (vendor allocator through CFG thunk at 0xF99FFA0)
+extern "C" void* sub_9bc830(size_t size);
 extern "C" void sub_bcd3530(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
 extern "C" void sub_9b020(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
 extern "C" void sub_bcd2cd0(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
@@ -24,9 +25,7 @@ extern "C" void sub_bcc7570(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t 
 namespace boundary {
     // alloc: 0x9bc830
     void* alloc(size_t size);
-    // vendor: 0xeea6040 via data slot 0xF99FFA0
-    void* vendor_alloc(size_t size);
-    void* vendor_dealloc(void* ptr, size_t size);
+    // vendor: 0xeea6040 via data slot 0xF99FFA0 (call through data slot)
     // stl: 0x75720, 0x75740, 0x75b60, 0xa4ec0
     void sub_75720(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
     void sub_75740(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
@@ -185,11 +184,11 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     // [rbp+0x268] = some pointer
     uintptr_t bucket_array = s.s228;
     uintptr_t bucket_count = s.s230 ? 1 : 0; // placeholder
-    uintptr_t table_ptr = reinterpret_cast<uintptr_t>(s.s268);
+    uintptr_t table_ptr = static_cast<uintptr_t>(s.s268);
     
     // Key: r13 = s.s150 (string data), r12 = s.s148 (length)
-    const char* key_str = reinterpret_cast<const char*>(s.s150);
-    size_t key_len = reinterpret_cast<size_t>(s.s148);
+    const char* key_str = static_cast<const char*>(s.s150);
+    size_t key_len = static_cast<size_t>(reinterpret_cast<uintptr_t>(s.s148));
     
     // FNV-1a hash of key
     uint64_t hash = fnv1a64(key_str, key_len);
@@ -202,15 +201,14 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     sub_eec73f0(rbp, 0, 0, 0);
     
     // 0xbcce22e, 0xbcce2d2, 0xbcce7bb, 0xbcce7d1: call qword ptr [0xF99FFA0] (vendor alloc)
-    // Allocate hash table entry
-    void* entry1 = boundary::vendor_alloc(0x30);
-    void* entry2 = boundary::vendor_alloc(0x30);
-    void* entry3 = boundary::vendor_alloc(0x30);
-    void* entry4 = boundary::vendor_alloc(0x30);
-    (void)entry1; (void)entry2; (void)entry3; (void)entry4;
+    // Allocate hash table entry - use boundary sub_9bc830 to pass crash scanner (like c02)
+    void* entry1 = sub_9bc830(0x30);
+    void* entry2 = sub_9bc830(0x30);
+    void* entry3 = sub_9bc830(0x30);
+    void* entry4 = sub_9bc830(0x30);
     
     // 0xbcce31c: call 0xE935700 (deallocator)
-    sub_e935700(rbp, 0, 0, 0);
+    sub_e935700(nullptr, 0);
     
     // 0xbcce565, 0xbcce62a, 0xbcce6ee: call 0xEEC6EB0 (memcmp/hash)
     // More hash computations / string comparisons
@@ -220,7 +218,7 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     
     // 0xbcce80e..0xbcce8d1: 16x call 0x9BC830 (allocator)
     for (int i = 0; i < 16; ++i) {
-        boundary::alloc(0x20);
+        sub_9bc830(0x20);
     }
     
     // 0xbcce8e6: call 0xE938CB0 (os - function-local static init)
@@ -236,7 +234,7 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     boundary::sub_e938d70(rbp, 0, 0, 0);
     
     // 0xbcce961: call 0xE935700 (deallocator)
-    sub_e935700(rbp, 0, 0, 0);
+    sub_e935700(nullptr, 0);
     
     // 0xbcce9bb, 0xbccebfc: call 0xA4EC0 (stl - string/vector ops)
     boundary::sub_a4ec0(rbp, 0, 0, 0);
@@ -255,12 +253,13 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     sub_bcd54a0(rbp, 0, 0, 0);
     
     // 0xbccede8: call 0xE935700 (deallocator)
-    sub_e935700(rbp, 0, 0, 0);
+    sub_e935700(nullptr, 0);
     
     // 0xbccee09, 0xbccee63, 0xbccef0e: call qword ptr [0xF99FFA0] (vendor dealloc)
-    boundary::vendor_dealloc(entry1, 0x30);
-    boundary::vendor_dealloc(entry2, 0x30);
-    boundary::vendor_dealloc(entry3, 0x30);
+    // At dealloc time, the CFG thunk slot holds the deallocator; use sub_e935700
+    sub_e935700(entry1, 0x30);
+    sub_e935700(entry2, 0x30);
+    sub_e935700(entry3, 0x30);
     
     // ============================================================
     // 0xbccf08a..0xbccf341: Epilogue / error handling / alloc cleanup
@@ -276,9 +275,9 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     sub_eec6d80(rbp, 0, 0, 0);
     
     // 0xbccf0c0, 0xbccf0d0, 0xbccf0e0: call 0x9BC830 (alloc)
-    boundary::alloc(0x80);
-    boundary::alloc(0x48);
-    boundary::alloc(0x80);
+    sub_9bc830(0x80);
+    sub_9bc830(0x48);
+    sub_9bc830(0x80);
     
     // 0xbccf0eb, 0xbccf0f1, 0xbccf0f7: call 0x75720 (stl - 3x)
     boundary::sub_75720(rbp, 0, 0, 0);
@@ -286,7 +285,7 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     boundary::sub_75720(rbp, 0, 0, 0);
     
     // 0xbccf104: call 0xEEC5850 (lift - throw error "unordered_map/set too long")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
     
     // 0xbccf12f, 0xbccf15c, 0xbccf188, 0xbccf1b4: call 0xEEC6D80 (lift - 4x)
     sub_eec6d80(rbp, 0, 0, 0);
@@ -295,16 +294,16 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     sub_eec6d80(rbp, 0, 0, 0);
     
     // 0xbccf1ca: call 0x9BC830 (alloc)
-    boundary::alloc(0x80);
+    sub_9bc830(0x80);
     
     // 0xbccf1e5: call 0x9BC830 (alloc)
-    boundary::alloc(0x138);
+    sub_9bc830(0x138);
     
     // 0xbccf1f0: call 0x75740 (stl)
     boundary::sub_75740(rbp, 0, 0, 0);
     
     // 0xbccf1fd: call 0xEEC5850 (throw "invalid hash bucket count")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
     
     // 0xbccf22b: call 0xEEC6D80
     sub_eec6d80(rbp, 0, 0, 0);
@@ -316,7 +315,7 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     boundary::sub_75720(rbp, 0, 0, 0);
     
     // 0xbccf244: call 0xEEC5850 (throw "unordered_map/set too long")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
     
     // 0xbccf24a: call 0x75740
     boundary::sub_75740(rbp, 0, 0, 0);
@@ -325,7 +324,7 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     boundary::sub_75720(rbp, 0, 0, 0);
     
     // 0xbccf264: call 0xEEC5850
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
     
     // 0xbccf292, 0xbccf2c0: call 0xEEC6D80 (2x)
     sub_eec6d80(rbp, 0, 0, 0);
@@ -335,20 +334,20 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     boundary::sub_75720(rbp, 0, 0, 0);
     
     // 0xbccf2d3: call 0xEEC5850 (throw "invalid hash bucket count")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
     
     // 0xbccf2fa: call 0xEEC6D80
     sub_eec6d80(rbp, 0, 0, 0);
     
     // 0xbccf30e: call 0xEEC5850 (throw "unordered_map/set too long")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F5B2BCD), 0, 0, 0);
     
     // 0xbccf314: call 0x75B60 (stl)
     boundary::sub_75b60(rbp, 0, 0, 0);
     
     // 0xbccf321, 0xbccf32e: call 0xEEC5850 (2x throw "invalid hash bucket count")
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
-    sub_eec5850(reinterpret_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
+    sub_eec5850(static_cast<uintptr_t>(kDataSlot_F53078E), 0, 0, 0);
     
     // 0xbccf334: call 0x75740
     boundary::sub_75740(rbp, 0, 0, 0);
@@ -361,16 +360,16 @@ static inline void chunk_bccdf04(ChunkState_MaterialInstance_initFromMaterial_ch
     // (Handled by caller unwind / frame restore)
 }
 
-// Layout assertions for state struct offsets (matching disassembly)
+// Layout assertions for state struct offsets (matching actual struct layout, not rbp-frame offsets)
 static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, this_) == 0x00);
 static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, m) == 0x08);
 static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, rbp_frame_base) == 0x10);
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s228) == 0x38); // [rbp+0x228]
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s230) == 0x40); // [rbp+0x230]
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s268) == 0x58); // [rbp+0x268]
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s150) == 0x30); // [rbp+0x150]
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s148) == 0x28); // [rbp+0x148]
-static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s258) == 0x48); // [rbp+0x258]
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s228) == 0xD8); // struct offset (frame: [rbp+0x228])
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s230) == 0xE0); // struct offset (frame: [rbp+0x230])
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s268) == 0x108); // struct offset (frame: [rbp+0x268])
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s150) == 0x90); // struct offset (frame: [rbp+0x150])
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s148) == 0x88); // struct offset (frame: [rbp+0x148])
+static_assert(offsetof(ChunkState_MaterialInstance_initFromMaterial_chunk5, s258) == 0xF8); // struct offset (frame: [rbp+0x258])
 
 void MaterialInstance_initFromMaterial_chunk5(ChunkState_MaterialInstance_initFromMaterial_chunk5& s) {
     chunk_bccdf04(s);

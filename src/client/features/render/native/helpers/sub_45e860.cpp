@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_45e860.h"
 #include "client/features/render/native/helpers/sub_87440.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -77,11 +74,11 @@ void* sub_45e860(void* self, void* out, void* a2, void* a3) {
         // 0x45e8ce  jmp short 0x45E8DF
         // 0x45e8df  lock inc qword ptr [r8]   ; data_128d0a50[0]++
         _InterlockedIncrement64(
-            reinterpret_cast<volatile LONG64*>(&data_128d0a50[0]));
+            reinterpret_cast<volatile LONG64*>(&native::gameData<std::uint64_t>(0x128D0A50)));
         // 0x45e8e3  lea r8,[0x128D0A38]
         // 0x45e8ea  lock add [rcx+r8],r9   ; data_128d0a38[4] += a3 (ecx = 0x20)
         _InterlockedExchangeAdd64(
-            reinterpret_cast<volatile LONG64*>(&data_128d0a38[4]),
+            reinterpret_cast<volatile LONG64*>(&native::gameData<std::uint64_t>(0x128D0A58)),
             reinterpret_cast<LONG64>(a3));
     } else {
         // Block 2 (0x45e8d0..0x45e8df): flag == 0 path
@@ -94,7 +91,7 @@ void* sub_45e860(void* self, void* out, void* a2, void* a3) {
         // 0x45e8e3  lea r8,[0x128D0A38]
         // 0x45e8ea  lock add [rcx+r8],r9   ; data_128d0a38[5] += 1 (ecx = 0x28, r9 = 1)
         _InterlockedExchangeAdd64(
-            reinterpret_cast<volatile LONG64*>(&data_128d0a38[5]),
+            reinterpret_cast<volatile LONG64*>(&native::gameData<std::uint64_t>(0x128D0A60)),
             1);
     }
 

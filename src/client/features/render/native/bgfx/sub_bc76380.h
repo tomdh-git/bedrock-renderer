@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -31,7 +29,8 @@ static constexpr uint32_t kBc76380DestOffset = 0x34;     // copy destination, rs
 static constexpr uint32_t kBc76380CookieOffset = 0x38;   // cookie slot, rsp+0x38
 static constexpr uint32_t kBc76380MaxDiff = 0x2;         // accepted char offset <= 2 (cmp rax,2 / jg)
 static constexpr uint32_t kBc76380StrlenMax = 0x7FFFFFFF;// strlen cap passed by the original
-static constexpr uintptr_t kBc76380DefaultPtr = 0xF847A07;// default record pointer (data_f847a07)
+static constexpr uint32_t kBc76380DefaultPtrRva = 0xF847A07;// default record pointer (data_f847a07)
+inline char* kBc76380DefaultPtr() { return reinterpret_cast<char*>(native::imageBase() + kBc76380DefaultPtrRva); }
 static_assert(kBc76380RecordOffset == 0x20, "bc76380: record offset");
 static_assert(kBc76380RecordLenOffset == 0x28, "bc76380: record length offset");
 static_assert(kBc76380DestOffset == 0x34, "bc76380: copy destination offset");

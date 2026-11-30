@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native {
 
@@ -14,10 +13,12 @@ struct E84d1b0Node {
 static_assert(sizeof(E84d1b0Node) == 0x18, "e84d1b0: node stride 0x18");
 
 struct E84d1b0Ctx {
-    void* a;             // +0x00
-    std::uint64_t count; // +0x10
-    void* table;         // +0x18
-    void* mask;          // +0x30
+    void* a;              // +0x00
+    unsigned char pad0[8];// +0x08
+    std::uint64_t count;  // +0x10
+    void* table;          // +0x18
+    unsigned char pad1[0x10]; // +0x20..+0x2f
+    std::uint64_t mask;   // +0x30
 };
 static_assert(sizeof(E84d1b0Ctx) == 0x38, "e84d1b0: ctx size 0x38");
 

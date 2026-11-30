@@ -1,84 +1,65 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
-// Typed state layout(s) for sub_c2981f0, reverse-engineered from the disassembly
-// of [0xc2981f0, 0xc298320), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// State layouts for sub_c2981f0, taken from the instruction operands of
+// [0xc2981f0, 0xc298320), Minecraft Windows 1.26.62.01. Every struct is packed so
+// each field sits at the byte offset the exe uses; sizeof is a lower bound because
+// the original objects may carry trailing padding.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// rcx (a0): the sorted table that is searched. Keys are 8 bytes wide, values 4.
 #pragma pack(push, 1)
 struct sub_c2981f0_rcx {
-    std::uint8_t pad0x00[0x30];   // +0x00..+0x2f padding (no observed access)
-    std::uint64_t f30;   // // +0x30: std::uint64_t R  (R/W cited: 0xc2981fc:R)
-    void* f38;   // // +0x38: void* R  (R/W cited: 0xc298200:R)
-    std::uint8_t pad0x40[0x8];   // +0x40..+0x47 padding (no observed access)
-    std::uint8_t f48;   // // +0x48: std::uint8_t R  (R/W cited: 0xc2982f9:R)
-    std::uint8_t pad0x49[0x7];   // +0x49..+0x4f padding (no observed access)
-    std::uint8_t f50;   // // +0x50: std::uint8_t R  (R/W cited: 0xc298302:R)
+    std::uint8_t pad0x00[0x30];       // +0x00..+0x2f: not accessed by this function
+    std::uint64_t* keys_begin;        // +0x30: first key             (R at 0xc2981fc, 8 bytes)
+    std::uint64_t* keys_end;          // +0x38: one past last key     (R at 0xc298200, 8 bytes)
+    std::uint8_t pad0x40[0x8];        // +0x40..+0x47: not accessed by this function
+    std::uint8_t* values_begin;       // +0x48: value array base      (R at 0xc2982f9, 8 bytes)
+    std::uint8_t* values_end;         // +0x50: value array end       (R at 0xc298302, 8 bytes)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// rdx (a1): result written by the function; `value` is stored only on a hit.
 #pragma pack(push, 1)
 struct sub_c2981f0_rdx {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xc29831a:W)
-    std::uint8_t pad0x01[0x3];   // +0x01..+0x03 padding (no observed access)
-    std::uint8_t f4;   // // +0x04: std::uint8_t W  (R/W cited: 0xc29830a:W)
+    std::int32_t value;               // +0x00: 32-bit result         (W at 0xc29831a, 4 bytes)
+    std::uint8_t found;               // +0x04: 1 on hit, 0 otherwise (W at 0xc29830a, 1 byte)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// r8 (a2): the key to look up; `mov r8,[r8]` loads it before the search.
 #pragma pack(push, 1)
 struct sub_c2981f0_r8 {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0xc298217:R)
+    std::uint64_t value;              // +0x00: search key            (R at 0xc298217, 8 bytes)
 };
 #pragma pack(pop)
 
-// Struct for base register rsi (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// rsi: one 4-byte entry of the value array addressed through rcx+0x48.
 #pragma pack(push, 1)
 struct sub_c2981f0_rsi {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0xc298317:R)
+    std::int32_t value;               // +0x00: value array element   (R at 0xc298317, 4 bytes)
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(sub_c2981f0_rcx, keys_begin) == 0x30, "sub_0xc2981f0 rcx+0x30 field");
+static_assert(offsetof(sub_c2981f0_rcx, keys_end) == 0x38, "sub_0xc2981f0 rcx+0x38 field");
+static_assert(offsetof(sub_c2981f0_rcx, values_begin) == 0x48, "sub_0xc2981f0 rcx+0x48 field");
+static_assert(offsetof(sub_c2981f0_rcx, values_end) == 0x50, "sub_0xc2981f0 rcx+0x50 field");
+static_assert(sizeof(sub_c2981f0_rcx) >= 0x58, "sub_0xc2981f0 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_c2981f0_rcx, f30) == 0x30, "sub_0xc2981f0 rcx+0x30 field");
-static_assert(offsetof(sub_c2981f0_rcx, f38) == 0x38, "sub_0xc2981f0 rcx+0x38 field");
-static_assert(offsetof(sub_c2981f0_rcx, f48) == 0x48, "sub_0xc2981f0 rcx+0x48 field");
-static_assert(offsetof(sub_c2981f0_rcx, f50) == 0x50, "sub_0xc2981f0 rcx+0x50 field");
-static_assert(sizeof(sub_c2981f0_rcx) >= 0x51, "sub_0xc2981f0 rcx sizeof lower bound");
-
-static_assert(offsetof(sub_c2981f0_rdx, f0) == 0x0, "sub_0xc2981f0 rdx+0x0 field");
-static_assert(offsetof(sub_c2981f0_rdx, f4) == 0x4, "sub_0xc2981f0 rdx+0x4 field");
+static_assert(offsetof(sub_c2981f0_rdx, value) == 0x0, "sub_0xc2981f0 rdx+0x0 field");
+static_assert(offsetof(sub_c2981f0_rdx, found) == 0x4, "sub_0xc2981f0 rdx+0x4 field");
 static_assert(sizeof(sub_c2981f0_rdx) >= 0x5, "sub_0xc2981f0 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_c2981f0_r8, f0) == 0x0, "sub_0xc2981f0 r8+0x0 field");
+static_assert(offsetof(sub_c2981f0_r8, value) == 0x0, "sub_0xc2981f0 r8+0x0 field");
 static_assert(sizeof(sub_c2981f0_r8) >= 0x8, "sub_0xc2981f0 r8 sizeof lower bound");
 
-static_assert(offsetof(sub_c2981f0_rsi, f0) == 0x0, "sub_0xc2981f0 rsi+0x0 field");
+static_assert(offsetof(sub_c2981f0_rsi, value) == 0x0, "sub_0xc2981f0 rsi+0x0 field");
 static_assert(sizeof(sub_c2981f0_rsi) >= 0x4, "sub_0xc2981f0 rsi sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xc2981f0  push r15; 0xc2981f2  push r14; 0xc2981f4  push r12; 0xc2981f6  push rsi
-uintptr_t sub_c2981f0(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature (x64 Microsoft ABI): rcx = table, rdx = result, r8 = key pointer;
+// rax is set to rdx at 0xc2981f9 and never rewritten, so the pointer to the
+// result is returned.
+sub_c2981f0_rdx* sub_c2981f0(sub_c2981f0_rcx* self, sub_c2981f0_rdx* out, const sub_c2981f0_r8* key_ptr);
 
 } // namespace native::helpers

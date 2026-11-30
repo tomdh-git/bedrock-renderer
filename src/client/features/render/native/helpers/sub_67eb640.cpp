@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67eb640.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -42,6 +39,7 @@ LIFT_FN(sub_67eb640, "sub_67eb640", 0x67eb640, sub_67eb640, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 // Forward declaration for direct call callee (native symbol, signature [open] per ABI evidence).
+// The testing DLL resolves "sub_e935700" to native::imageBase() + 0xE935700.
 extern "C" uintptr_t sub_e935700(uint64_t arg0, uint64_t arg1, void* arg2, void* arg3);
 
 uintptr_t sub_67eb640(void* self) {
@@ -64,9 +62,6 @@ uintptr_t sub_67eb640(void* self) {
     sub_67eb640_rdi* rdi = nullptr;
     uint64_t rsi = 0;
     sub_67eb640_rax* rax2 = nullptr;
-    uintptr_t* v0 = nullptr;
-    uintptr_t rdx2 = 0;
-    uintptr_t (*vfn)(uintptr_t) = nullptr;
 
     // 0x67eb653..0x67eb664: basic block 1
     // 0x67eb653  mov rcx,[rsi+0x30]
@@ -193,7 +188,7 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb6f3  mov rax,[rsi]
     // 0x67eb6f6  mov rax,[rax]
     // 0x67eb6f9  mov rcx,rsi
-    // 0x67eb6fc  call qword ptr [0xF99FFA0]
+    // 0x67eb6fc  call qword ptr [0xF99FFA0]  // CFG guarded indirect call: target in RAX
     // 0x67eb702  lock dec dword ptr [rsi+0xC]
     // 0x67eb706  jne short 0x67EB722
     // -> if (Dec *u32(*(a0+0x8)+0xC), ?) != 0 goto L_0x67eb722
@@ -203,25 +198,22 @@ uintptr_t sub_67eb640(void* self) {
     rax = reinterpret_cast<uintptr_t>(rax2->f0);
     rax = *reinterpret_cast<uintptr_t*>(rax);
     rcx = rsi;
-    v0 = reinterpret_cast<uintptr_t*>(0xF99FFA0);
-    vfn = reinterpret_cast<uintptr_t(*)(uintptr_t)>(*v0);
-    vfn(rcx);
+    reinterpret_cast<uintptr_t(*)(uintptr_t)>(rax)(rcx);
     if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<uint8_t*>(rsi) + 0xC)) != 0) goto L_0x67eb722;
 
     // 0x67eb708..0x67eb722: basic block 13
     // 0x67eb708  mov rax,[rsi]
     // 0x67eb70b  mov rax,[rax+8]
-    // 0x67eb70f  mov rdx,[0xF99FFA0]
+    // 0x67eb70f  mov rdx,[0xF99FFA0]  // CFG guard (tail call target)
     // 0x67eb716  mov rcx,rsi
     // 0x67eb719  add rsp,0x28
     // 0x67eb71d  pop rdi
     // 0x67eb71e  pop rsi
-    // 0x67eb71f  jmp rdx
+    // 0x67eb71f  jmp rdx  // tail call through CFG guard to vtable[1]
     // -> (fall-through / ret / end)
     L_0x67eb708:;
     rax = reinterpret_cast<uintptr_t>(rax2->f0);
     rax = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(rax) + 8);
-    rdx2 = *v0;
     rcx = rsi;
     return rax;
 
@@ -244,7 +236,8 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb742  int3
     // -> (fall-through / ret / end)
     L_0x67eb729:;
-    auto slot = reinterpret_cast<uintptr_t(*)(uint64_t,uint64_t,void*,void*)>(0xF9A8C78);
+    using Fn = uintptr_t(*)(uint64_t, uint64_t, void*, void*);
+    auto slot = native::gameData<Fn>(0xF9A8C78);
     slot(0, 0, nullptr, nullptr);
     __debugbreak();
 }

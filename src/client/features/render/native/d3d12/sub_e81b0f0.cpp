@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e81b0f0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout constants live in sub_e81b0f0.h; cross-check the target model here [V].
 static_assert(sizeof(void*) == 8, "e81b0f0: x64 target");
@@ -32,7 +30,7 @@ extern "C" void sub_e81b0f0(void* a0) {
     //   rax = [0x1230A0C0] ^ rsp; mov [rsp+0x8A8],rax.
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        native::gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     char* const self = static_cast<char*>(a0);
 
@@ -100,7 +98,7 @@ extern "C" void sub_e81b0f0(void* a0) {
             // 0xe81b17c mov r9d,edx ; 0xe81b17f mov [rsp+r9*8+0x20],r8
             nextPtrs[idx] = next;
             // 0xe81b184 inc rdx ; 0xe81b187 add rax,0xFFFFFFFFFFFFFFF8 ; 0xe81b18b je 0xE81B1E6
-            ++i;
+            ++idx;
             remaining -= 8;
             if (remaining == 0) break;
         }
@@ -118,7 +116,7 @@ extern "C" void sub_e81b0f0(void* a0) {
 
     // 0xe81b20a..0xe81b229: /GS epilogue. rax = cookieStored ^ frame;
     //   cmp with [0x1230A0C0]; jne -> failure.
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(0x1230A0C0) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // 0xe81b22a..0xe81b23a: cookie mismatch (cold path, never taken unless the
         //   stack frame was corrupted, exactly as the original /GS check).

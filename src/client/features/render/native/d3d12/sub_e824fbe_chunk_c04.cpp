@@ -2734,4 +2734,5 @@ static inline void sub_e824fbe_chunk_c04(ChunkState_e824fbe_c04& s) {
 
 } }
 
-LIFT_FN(sub_e824fbe_chunk_c04, 0xe82af92)
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c04, rbx) == 0, "c04 rbx offset");
+static_assert(sizeof(native::d3d12::ChunkState_e824fbe_c04) == 80, "c04 state size");

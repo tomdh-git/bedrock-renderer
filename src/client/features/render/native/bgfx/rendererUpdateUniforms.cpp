@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/rendererUpdateUniforms.h"
 
-#include <algorithm>
-#include <cstddef>
-#include <cstring>
 
 // Reversed from the disassembly of [0xbc6a9d0, 0xbc6abd0), Minecraft Windows 1.26.62.01
 // (rdis dis output). Every block carries the instruction range it implements as

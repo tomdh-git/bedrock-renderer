@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc2be20.h"
 
-#include <cstdint>
-#include <emmintrin.h>
-#include <intrin.h>
 
 namespace {
 using u8 = uint8_t;

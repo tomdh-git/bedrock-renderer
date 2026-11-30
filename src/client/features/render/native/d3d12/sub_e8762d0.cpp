@@ -1,11 +1,12 @@
 // LIFT 0xe8762d0 size 0x74 1.26.62.01 sub_e8762d0
 #include "sub_e8762d0.h"
 #include "client/features/render/native/Lift.h"
-#include "client/features/render/native/boundary.h"
 
-#include <cstdint>
 
 namespace native { namespace d3d12 {
+
+using FnSlot = void* (*)(void* rcx, std::uint32_t edx);
+native::Boundary<void*, std::size_t> sub_9bc830{"sub_9bc830"};
 
 extern "C" void* sub_e8762d0(void* a0) {
     // 0xe8762d0..0xe8762e2
@@ -17,19 +18,18 @@ extern "C" void* sub_e8762d0(void* a0) {
     }
 
     // 0xe8762f5..0xe876308
-    // rcx = [0x1233E1A8]; rax = [rcx]; rax = [rax+8]; edx = 0x50; call qword ptr [0xF99FFA0]  (data slot -> sub_eea6040)
-    using FnSlot = void* (*)(void* rcx, std::uint32_t edx);
-    std::uintptr_t rcxv = *reinterpret_cast<std::uintptr_t*>(0x1233E1A8);
+    // rcx = [0x1233E1A8]; rax = [rcx]; rax = [rax+8]; edx = 0x50; call qword ptr [0xF99FFA0]  (CFG guarded call, target in RAX)
+    std::uintptr_t rcxv = native::gameData<std::uintptr_t>(0x1233E1A8);
     std::uintptr_t raxv = *reinterpret_cast<std::uintptr_t*>(rcxv);
     raxv = *reinterpret_cast<std::uintptr_t*>(raxv + 8);
-    void* rsi = reinterpret_cast<FnSlot>(raxv)(reinterpret_cast<void*>(rcxv), 0x50); // 0xe876308 call qword ptr [0xF99FFA0]
+    void* rsi = reinterpret_cast<FnSlot>(raxv)(reinterpret_cast<void*>(rcxv), 0x50); // 0xe876308 call qword ptr [0xF99FFA0] (CFG: target in RAX)
 
     // 0xe87630e..0xe876315
     // nop; mov rsi,rax; test rax,rax; je 0xe876337
     if (rsi == nullptr) {
         // 0xe876337..0xe876342
         // mov ecx,0x50; call 0x9BC830; nop; jmp 0xe876317
-        rsi = boundary::alloc(0x50); // 0xe87633c  call 0x9BC830
+        rsi = sub_9bc830(0x50); // 0xe87633c  call 0x9BC830
     }
 
     // 0xe876317..0xe876336

@@ -1,6 +1,5 @@
 // LIFT 0xbcacd90 chunk c00 header
 #pragma once
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -34,8 +33,8 @@ struct ChunkState_bcacd90_c00 {
     std::uintptr_t branch;   // set to a fail-handler RVA when an availability gate jumps out of the chunk (0 = fall through)
 };
 
-static_assert(kSlotVec4 + 0x10 <= kSlotCountRec, "vec4 must not overlap the count record");
-static_assert(kSlotCountRec + 0x10 == kSlotDataPtr + 0x8, "count record layout");
+static_assert(kSlotCountRec + 0x10 <= kSlotVec4, "count record must not overlap the vec4");
+static_assert(kSlotDataPtr == kSlotCountRec + 0x8, "count record layout");
 static_assert(kFrameSize >= kSpillF50 + 0x8, "frame must hold the spills");
 
 // Signature (static inline step function):

@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -18,16 +17,16 @@
 // There are no layout offsets to assert (no struct fields touched); the x64 ABI contract
 // is asserted below.
 
-struct _Mtx;  // opaque MSVCP140 C11 mutex; the pointee is never inspected by this forwarder
-
-// MSVCP140!_Mtx_unlock, the target of data slot 0xF9A75B8. Declared with its real C
-// signature so the lifted body of sub_eec5a10 calls exactly what the original's
-// jmp qword ptr [0xF9A75B8] dispatches to at runtime.
-extern "C" void _Mtx_unlock(struct _Mtx* mtx);
+// _Mtx_t (MSVCP140 C11 mutex handle, = _Mtx_internal_imp_t*) and MSVCP140!_Mtx_unlock
+// (the target of data slot 0xF9A75B8) are already declared by the CRT headers pulled in
+// above (xthreads.h: _CRTIMP2_PURE _Thrd_result __cdecl _Mtx_unlock(_Mtx_t) noexcept).
+// The lifted body of sub_eec5a10 calls that declaration, which is exactly what the
+// original's jmp qword ptr [0xF9A75B8] dispatches to at runtime; the pointee is never
+// inspected by this forwarder.
 
 struct sub_eec5a10Layout {
     static_assert(sizeof(void*) == 8, "sub_eec5a10: x64 ABI, pointer-sized address space");
-    using Fn = void (__cdecl*)(struct _Mtx*);
+    using Fn = void (__cdecl*)(_Mtx_t);
     static_assert(sizeof(Fn) == 8, "sub_eec5a10: x64 function pointer is 8 bytes");
 };
 
@@ -36,6 +35,6 @@ namespace native {
 // Signature of sub_eec5a10 itself: identical to the target (tail forwarder, no register
 // shuffling). x64 Microsoft ABI: one pointer argument (RCX), void return; control passes
 // straight to _Mtx_unlock.
-void sub_eec5a10(struct _Mtx* mtx);
+void sub_eec5a10(_Mtx_t mtx);
 
 } // namespace native

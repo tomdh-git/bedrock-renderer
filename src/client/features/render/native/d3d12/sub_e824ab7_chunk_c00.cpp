@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e824ab7_chunk_c00.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 namespace d3d12 {
@@ -28,10 +26,10 @@ extern "C" void sub_ebd1560(void* a1);                                     // 0x
 
 // Vendor boundary thunk via data slot 0xF99FFA0
 // sub_eea6040 at 0xeea6040 is a "jmp rax" thunk - caller loads target into rax first
-inline void eea6040_call(void* self, void* arg1, uint32_t arg2, void* arg3) {
+inline void eea6040_call(std::uintptr_t self, std::uintptr_t arg1, uint32_t arg2, std::uintptr_t arg3) {
     using Fn = void (*)(void*, void*, uint32_t, void*);
     Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(RewriteRegistry::imageBase() + 0xF99FFA0));
-    fn(self, arg1, arg2, arg3);
+    fn(reinterpret_cast<void*>(self), reinterpret_cast<void*>(arg1), arg2, reinterpret_cast<void*>(arg3));
 }
 
 // Data pointer 0x12BB4910
@@ -93,7 +91,7 @@ loc_e824af1:
     // 0xe824b0e  xor edi,edi
     s.rdi = 0;
     // 0xe824b10  mov r14,[rbx+0x2C0]
-    s.r14 = s.arr_0x2C0;
+    s.r14 = reinterpret_cast<std::uintptr_t>(s.arr_0x2C0);
     // 0xe824b17  jmp short 0xE824B63
     goto loc_e824b63;
 
@@ -106,7 +104,7 @@ loc_e824b20:
     s.cmdbuf_0xB8.count += s.cmdbuf_0xB8.elem_size;
     // 0xe824b38  mov rcx,[rdx+0x10]
     // 0xe824b3c  mov [r14+rax*8],rcx
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r14) + s.idx_0xF0 * 8) = s.cmdbuf_0xB8.data;
+    *reinterpret_cast<void**>(s.r14 + s.idx_0xF0 * 8) = s.cmdbuf_0xB8.data;
     // 0xe824b40  mov eax,[rdx+0x18]
     // 0xe824b43  add rax,rcx
     // 0xe824b46  mov [rdx+0x10],rax
@@ -125,18 +123,18 @@ loc_e824b63:
     // 0xe824b63  mov ecx,edi
     // 0xe824b65  cmp [rsi+8],rcx
     // 0xe824b69  jbe 0xE825269
-    if (*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rsi) + 8) <= static_cast<uint32_t>(s.rdi)) {
+    if (*reinterpret_cast<uint32_t*>(s.rsi + 8) <= static_cast<uint32_t>(s.rdi)) {
         goto loc_e825269;
     }
     // 0xe824b6f  mov rax,[rsi]
     // 0xe824b72  test rax,rax
     // 0xe824b75  je short 0xE824B20
-    if (!*reinterpret_cast<void**>(s.rsi)) {
+    if (!*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.rsi))) {
         goto loc_e824b20;
     }
     // 0xe824b77  lea rdx,[rcx+rcx*4]
     // 0xe824b7b  movzx ecx,word ptr [rax+rdx*4+0xA]
-    s.rcx = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rsi)) + s.rdi * 20 + 0xA);
+    s.rcx = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.rsi))) + s.rdi * 20 + 0xA);
     // 0xe824b80  cmp rcx,0xFFFF
     // 0xe824b87  je short 0xE824B20
     if (s.rcx == 0xFFFF) {
@@ -166,9 +164,9 @@ loc_e824b63:
     // 0xe824bc7  shr r8d,6
     s.r8 = s.rcx >> 6;
     // 0xe824bcb  mov r11,[rbx+0x90]
-    s.r11 = s.ctx_0x90;
+    s.r11 = reinterpret_cast<std::uintptr_t>(s.ctx_0x90);
     // 0xe824bd2  mov r9,[r11+r8*8+0x224A8]
-    s.r9 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.r8 * 8 + 0x224A8);
+    s.r9 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.r8 * 8 + 0x224A8);
     // 0xe824bda  mov r10d,1
     // 0xe824be0  shl r10,cl
     s.r10 = 1ull << s.rcx;
@@ -178,7 +176,7 @@ loc_e824b63:
         goto loc_e824cfc;
     }
     // 0xe824bed  mov r8d,[r11+rcx*8+0x226AC]
-    s.r8 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rcx * 8 + 0x226AC);
+    s.r8 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rcx * 8 + 0x226AC);
     // 0xe824bf5  cmp r8d,8
     // 0xe824bf9  jne 0xE824D36
     if (s.r8 != 8) {
@@ -186,7 +184,7 @@ loc_e824b63:
     }
     // 0xe824bff  mov rcx,[r11+0x22498]
     // 0xe824c06  mov rax,[rcx+rax]
-    s.rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r11) + 0x22498)) + s.rcx * 0x78);
+    s.rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.r11) + 0x22498)) + s.rcx * 0x78));
     // 0xe824c0a  mov qword ptr [rbx+0xC0],2
     *reinterpret_cast<uint64_t*>(s.scratch_0xC0 + 0x00) = 2;
     // 0xe824c15  mov [rbx+0xC8],rax
@@ -199,10 +197,10 @@ loc_e824b63:
     // 0xe824c35  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0xE824C35
     {
-        void* rdx_val = s.cmdbuf_0xB8.data; // rdx is ptr_0x90+0x30 from earlier
-        void* rcx_val = rdx_val;
-        void* rax_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0);
-        eea6040_call(rcx_val, s.scratch_0xC0, 1, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0));
+        std::uintptr_t rdx_val = reinterpret_cast<std::uintptr_t>(s.cmdbuf_0xB8.data);
+        std::uintptr_t rcx_val = rdx_val;
+        std::uintptr_t rax_val = *reinterpret_cast<std::uintptr_t*>(rdx_val + 0xD0);
+        eea6040_call(rcx_val, reinterpret_cast<std::uintptr_t>(s.scratch_0xC0), 1, rdx_val + 0xD0);
     }
     // 0xe824c3b  nop
     // 0xe824c3c  jmp 0xE824DA0
@@ -218,9 +216,9 @@ loc_e824c41:
     // 0xe824c51  shr r8d,6
     s.r8 = s.rcx >> 6;
     // 0xe824c55  mov r11,[rbx+0x90]
-    s.r11 = s.ctx_0x90;
+    s.r11 = reinterpret_cast<std::uintptr_t>(s.ctx_0x90);
     // 0xe824c5c  mov r9,[r11+r8*8+0x224A8]
-    s.r9 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.r8 * 8 + 0x224A8);
+    s.r9 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.r8 * 8 + 0x224A8);
     // 0xe824c64  mov r10d,1
     // 0xe824c6a  shl r10,cl
     s.r10 = 1ull << s.rcx;
@@ -230,7 +228,7 @@ loc_e824c41:
         goto loc_e824e7b;
     }
     // 0xe824c77  mov r8d,[r11+rcx*8+0x226AC]
-    s.r8 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rcx * 8 + 0x226AC);
+    s.r8 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rcx * 8 + 0x226AC);
     // 0xe824c7f  cmp r8d,0xAC3
     // 0xe824c86  je 0xE824EB3
     if (s.r8 == 0xAC3) {
@@ -238,10 +236,10 @@ loc_e824c41:
     }
     // 0xe824c8c  mov r9,[rbx+0x90]
     // 0xe824c93  mov dword ptr [r9+rcx*8+0x226AC],0xAC3
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.r9) + s.rcx * 8 + 0x226AC) = 0xAC3;
+    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(s.r9) + s.rcx * 8 + 0x226AC) = 0xAC3;
     // 0xe824c9f  mov rcx,[r9+0x22498]
     // 0xe824ca6  mov rax,[rcx+rax]
-    s.rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r9) + 0x22498)) + s.rcx * 0x78);
+    s.rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.r9) + 0x22498)) + s.rcx * 0x78));
     // 0xe824caa  mov qword ptr [rbx+0xC0],0
     *reinterpret_cast<uint64_t*>(s.scratch_0xC0 + 0x00) = 0;
     // 0xe824cb5  mov [rbx+0xC8],rax
@@ -260,10 +258,10 @@ loc_e824c41:
     // 0xe824cf0  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0xE824CF0
     {
-        void* rdx_val = s.cmdbuf_0xB8.data;
-        void* rcx_val = rdx_val;
-        void* rax_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0);
-        eea6040_call(rcx_val, s.scratch_0xC0, 1, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0));
+        std::uintptr_t rdx_val = reinterpret_cast<std::uintptr_t>(s.cmdbuf_0xB8.data);
+        std::uintptr_t rcx_val = rdx_val;
+        std::uintptr_t rax_val = *reinterpret_cast<std::uintptr_t*>(rdx_val + 0xD0);
+        eea6040_call(rcx_val, reinterpret_cast<std::uintptr_t>(s.scratch_0xC0), 1, rdx_val + 0xD0);
     }
     // 0xe824cf6  nop
     // 0xe824cf7  jmp 0xE824EB3
@@ -272,27 +270,27 @@ loc_e824c41:
 loc_e824cfc:
     // 0xe824cfc  or r9,r10
     // 0xe824cff  mov [r11+r8*8+0x224A8],r9
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.r8 * 8 + 0x224A8) = s.r9 | s.r10;
+    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.r8 * 8 + 0x224A8) = s.r9 | s.r10;
     // 0xe824d07  movzx eax,word ptr [r11+0x224A0]
-    s.rax = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + 0x224A0);
+    s.rax = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + 0x224A0);
     // 0xe824d0f  mov [r11+rax*2+0x2A6A8],cx
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rax * 2 + 0x2A6A8) = static_cast<uint16_t>(s.rcx);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rax * 2 + 0x2A6A8) = static_cast<uint16_t>(s.rcx);
     // 0xe824d18  inc eax
     s.rax++;
     // 0xe824d1a  mov [r11+0x224A0],ax
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + 0x224A0) = static_cast<uint16_t>(s.rax);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + 0x224A0) = static_cast<uint16_t>(s.rax);
     // 0xe824d22  mov rax,0x800000008
     // 0xe824d2c  mov [r11+rcx*8+0x226A8],rax
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rcx * 8 + 0x226A8) = 0x800000008;
+    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rcx * 8 + 0x226A8) = 0x800000008;
     // 0xe824d34  jmp short 0xE824DA0
     goto loc_e824da0;
 
 loc_e824d36:
     // 0xe824d36  mov dword ptr [r11+rcx*8+0x226AC],8
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rcx * 8 + 0x226AC) = 8;
+    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rcx * 8 + 0x226AC) = 8;
     // 0xe824d42  mov rcx,[r11+0x22498]
     // 0xe824d49  mov rax,[rcx+rax]
-    s.rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r11) + 0x22498)) + s.rcx * 0x78);
+    s.rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.r11) + 0x22498)) + s.rcx * 0x78));
     // 0xe824d4d  mov qword ptr [rbx+0xC0],0
     *reinterpret_cast<uint64_t*>(s.scratch_0xC0 + 0x00) = 0;
     // 0xe824d58  mov [rbx+0xC8],rax
@@ -311,10 +309,10 @@ loc_e824d36:
     // 0xe824d93  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0xE824D93
     {
-        void* rdx_val = s.cmdbuf_0xB8.data;
-        void* rcx_val = rdx_val;
-        void* rax_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0);
-        eea6040_call(rcx_val, s.scratch_0xC0, 1, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx_val) + 0xD0));
+        std::uintptr_t rdx_val = reinterpret_cast<std::uintptr_t>(s.cmdbuf_0xB8.data);
+        std::uintptr_t rcx_val = rdx_val;
+        std::uintptr_t rax_val = *reinterpret_cast<std::uintptr_t*>(rdx_val + 0xD0);
+        eea6040_call(rcx_val, reinterpret_cast<std::uintptr_t>(s.scratch_0xC0), 1, rdx_val + 0xD0);
     }
     // 0xe824d99  nop
     // 0xe824d9a  nop [rax+rax]
@@ -403,28 +401,30 @@ loc_e824e01:
     // 0xe824e2b  lea rax,[rbx+0xD4]
     // 0xe824e32  movups [rax+4],xmm0
     // 16 bytes from r15+0x48 to scratch+0xD8
-    std::memcpy(s.scratch_0xC0 + 0x18, reinterpret_cast<void*>(s.r15 + 0x48), 16);
+    std::memcpy(s.scratch_0xC0 + 0x18, reinterpret_cast<uint8_t*>(s.r15 + 0x48), 16);
     // 0xe824e36  mov rax,[0x12BB4910]
     // 0xe824e3d  mov rcx,[rax+0x400]
-    s.rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(data_12BB4910()) + 0x400);
+    s.rcx = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(data_12BB4910()) + 0x400));
     // 0xe824e44  mov rax,[rbx+0xB8]
     // 0xe824e4b  mov r8,[rax+8]
-    s.r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&s.cmdbuf_0xB8) + 8);
+    s.r8 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&s.cmdbuf_0xB8) + 8));
     // 0xe824e4f  mov rdx,[r15]
-    s.rdx = *reinterpret_cast<void**>(s.r15);
+    s.rdx = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(s.r15));
     // 0xe824e52  mov rax,[rcx]
     // 0xe824e55  mov rax,[rax+0x98]
-    s.rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rcx)) + 0x98);
+    s.rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rcx)) + 0x98));
     // 0xe824e5c  mov r10,[0xF99FFA0]
-    s.r10 = *reinterpret_cast<void**>(RewriteRegistry::imageBase() + 0xF99FFA0);
+    s.r10 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(RewriteRegistry::imageBase() + 0xF99FFA0));
     // 0xe824e63  mov [rsp+0x20],r8
     // 0xe824e68  xor r8d,r8d
     // 0xe824e6b  lea r9,[rbx+0xC0]
     // 0xe824e72  call r10
     // 0xE824E72  call r10 (indirect)
-    using Fn = void (*)(void*, void*, uint32_t, void*);
-    Fn fn = reinterpret_cast<Fn>(s.r10);
-    fn(s.rdx, s.scratch_0xC0, 0, s.r8);
+    {
+        using Fn = void (*)(std::uintptr_t, std::uintptr_t, uint32_t, std::uintptr_t);
+        Fn fn = reinterpret_cast<Fn>(s.r10);
+        fn(s.rdx, reinterpret_cast<std::uintptr_t>(s.scratch_0xC0), 0, s.r8);
+    }
     // 0xe824e75  nop
     // 0xe824e76  jmp 0xE824F88
     goto loc_e824f88;
@@ -432,22 +432,22 @@ loc_e824e01:
 loc_e824e7b:
     // 0xe824e7b  or r9,r10
     // 0xe824e7e  mov [r11+r8*8+0x224A8],r9
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.r8 * 8 + 0x224A8) = s.r9 | s.r10;
+    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.r8 * 8 + 0x224A8) = s.r9 | s.r10;
     // 0xe824e86  movzx eax,word ptr [r11+0x224A0]
-    s.rax = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + 0x224A0);
+    s.rax = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + 0x224A0);
     // 0xe824e8e  mov [r11+rax*2+0x2A6A8],cx
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rax * 2 + 0x2A6A8) = static_cast<uint16_t>(s.rcx);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rax * 2 + 0x2A6A8) = static_cast<uint16_t>(s.rcx);
     // 0xe824e97  inc eax
     s.rax++;
     // 0xe824e99  mov [r11+0x224A0],ax
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(s.r11) + 0x224A0) = static_cast<uint16_t>(s.rax);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(s.r11) + 0x224A0) = static_cast<uint16_t>(s.rax);
     // 0xe824ea1  mov rax,0xAC300000AC3
     // 0xe824eab  mov [r11+rcx*8+0x226A8],rax
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r11) + s.rcx * 8 + 0x226A8) = 0xAC300000AC3;
+    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(s.r11) + s.rcx * 8 + 0x226A8) = 0xAC300000AC3;
 
 loc_e824eb3:
     // 0xe824eb3  mov r10,[r15+0x28]
-    s.r10 = *reinterpret_cast<void**>(s.r15 + 0x28);
+    s.r10 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s.r15 + 0x28)));
     // 0xe824eb7  cmp byte ptr [r12+0x13],1
     // 0xe824ebd  mov r8d,[r15+0x60]
     s.r8 = *reinterpret_cast<uint32_t*>(s.r15 + 0x60);
@@ -530,23 +530,23 @@ loc_e824f18:
     *reinterpret_cast<uint64_t*>(s.scratch_0xC0 + 0x20) = s.r10;
     // 0xe824f54  mov rax,[0x12BB4910]
     // 0xe824f5b  mov rcx,[rax+0x400]
-    s.rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(data_12BB4910()) + 0x400);
+    s.rcx = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(data_12BB4910()) + 0x400));
     // 0xe824f62  mov rax,[rbx+0xB8]
     // 0xe824f69  mov r9,[rax+8]
-    s.r9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&s.cmdbuf_0xB8) + 8);
+    s.r9 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&s.cmdbuf_0xB8) + 8));
     // 0xe824f6d  mov rdx,[r15]
-    s.rdx = *reinterpret_cast<void**>(s.r15);
+    s.rdx = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(s.r15));
     // 0xe824f70  mov rax,[rcx]
     // 0xe824f73  mov rax,[rax+0x90]
-    s.rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rcx)) + 0x90);
+    s.rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rcx)) + 0x90));
     // 0xe824f7a  lea r8,[rbx+0xC0]
     // 0xe824f81  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0xE824F81
     {
-        void* rdx_val = s.rdx;
-        void* rcx_val = s.rdx;
-        void* rax_val = s.rax;
-        void* r8_val = s.scratch_0xC0;
+        std::uintptr_t rdx_val = s.rdx;
+        std::uintptr_t rcx_val = s.rdx;
+        std::uintptr_t rax_val = s.rax;
+        std::uintptr_t r8_val = reinterpret_cast<std::uintptr_t>(s.scratch_0xC0);
         eea6040_call(rcx_val, r8_val, 1, rax_val);
     }
     // 0xe824f87  nop
@@ -560,13 +560,13 @@ loc_e824f88:
     s.cmdbuf_0xB8.count += s.cmdbuf_0xB8.elem_size;
     // 0xe824fa0  mov rcx,[rdx+0x10]
     // 0xe824fa4  mov [r14+rax*8],rcx
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r14) + s.idx_0xF0 * 8) = s.cmdbuf_0xB8.data;
+    *reinterpret_cast<void**>(s.r14 + s.idx_0xF0 * 8) = s.cmdbuf_0xB8.data;
     // 0xe824fa8  mov eax,[rdx+0x18]
     // 0xe824fab  add rax,rcx
     // 0xe824fae  mov [rdx+0x10],rax
     s.cmdbuf_0xB8.data = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.cmdbuf_0xB8.data) + s.cmdbuf_0xB8.elem_size);
     // 0xe824fb2  mov r9,[rbx+0xB0]
-    s.r9 = s.ptr_0xB0;
+    s.r9 = reinterpret_cast<std::uintptr_t>(s.ptr_0xB0);
     // 0xe824fb9  jmp 0xE824B4A
     goto loc_e824b4a;
 
@@ -580,6 +580,14 @@ loc_e824f88:
     // The rest follows the same mechanical translation.
 
     (void)s; // suppress unused for now
+loc_e825289:
+    ;
+loc_e8252F3:
+    ;
+loc_e825498:
+    ;
+loc_e825269:
+    ;
 }
 
 // LIFT_FN registration for the main function - chunk c00 doesn't register, the assembled function does

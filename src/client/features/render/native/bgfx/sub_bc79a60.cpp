@@ -2,13 +2,10 @@
 #include "client/features/render/native/bgfx/sub_bc79a60.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
 
 namespace native {
 
-namespace {
 const char kSlabReallocFile[] = "NOFILE";   // slot [0xF7CC762] "NOFILE" [V]
-}
 
 // Calls out of the lifted function (same calls, same order, as the original):
 //   0xbc79b09  call qword ptr [0xF99FFA0]   realloc(alloc, nullptr, 0x18, 8, "NOFILE", 0)   header block

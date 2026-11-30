@@ -80,6 +80,7 @@ static_assert(sizeof(void*) == 8, "ptr");
 #endif
 
 extern "C" void* sub_e83b8c0(void* rcx, void* rdx, unsigned long long r8) {
+    unsigned long long r10 = 0;
     // 0xe83b8c0..0xe83b8e1
     unsigned long long rax = *(unsigned long long*)((char*)rcx + 0x50);
     unsigned long long r9 = *(unsigned long long*)((char*)rcx + 0x58);
@@ -98,7 +99,7 @@ extern "C" void* sub_e83b8c0(void* rcx, void* rdx, unsigned long long r8) {
     }
     // 0xe83b8e3
     // lock inc word ptr [rcx+0x80]
-    __atomic_fetch_add((unsigned short*)((char*)rcx + 0x80), 1, __ATOMIC_SEQ_CST);
+    _InterlockedExchangeAdd16((short*)((char*)rcx + 0x80), 1);
     // 0xe83b8eb..0xe83b8fd
     rax = *(unsigned long long*)((char*)rcx + 0x50);
     r9 = *(unsigned long long*)((char*)rcx + 0x58);
@@ -137,7 +138,8 @@ extern "C" void* sub_e83b8c0(void* rcx, void* rdx, unsigned long long r8) {
                         rax = r9;
                         // lock cmpxchg [rcx+0x70], r11
                         unsigned long long expected = r9;
-                        if (!__atomic_compare_exchange_n((unsigned long long*)((char*)rcx + 0x70), &expected, r11, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+                        unsigned long long prev = _InterlockedCompareExchange64((long long*)((char*)rcx + 0x70), (long long)r11, (long long)expected);
+                        if (prev != expected) {
                             continue; // jne
                         }
                         break;
@@ -152,7 +154,8 @@ extern "C" void* sub_e83b8c0(void* rcx, void* rdx, unsigned long long r8) {
             rax = r9; // mov rax,r9
             // lock cmpxchg [rcx+0x58], r11
             unsigned long long expected2 = r9;
-            if (!__atomic_compare_exchange_n((unsigned long long*)((char*)rcx + 0x58), &expected2, r11, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+            unsigned long long prev2 = _InterlockedCompareExchange64((long long*)((char*)rcx + 0x58), (long long)r11, (long long)expected2);
+            if (prev2 != expected2) {
                 continue; // jne -> 0xe83b920
             }
             break;
@@ -182,10 +185,11 @@ second_check:
                     return rdx;
                 }
                 unsigned long long exp = r9b;
-                if (!__atomic_compare_exchange_n((unsigned long long*)((char*)rcx + 0x70), &exp, r11b, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+                unsigned long long prev3 = _InterlockedCompareExchange64((long long*)((char*)rcx + 0x70), (long long)r11b, (long long)exp);
+                if (prev3 != exp) {
                     continue;
                 }
-                r10 = r10b; r9 = r9b;
+                unsigned long long r10 = r10b; r9 = r9b;
                 break;
             }
         } else {
@@ -199,18 +203,18 @@ second_check:
     // rax = r10 - r9 (saved); r9 = rax + r8
     // Need r10, r9 from path. For path A, after loop r10 and r9 set. For path B too.
     // Recompute not safe; instead track via variables already in scope: r10, r9.
-    unsigned long long r10tail = r10;
+    unsigned long long r10tail = r10; // requires r10 in scope
     unsigned long long r9tail = r9;
     unsigned long long raxtail = r10tail - r9tail;
     unsigned long long r9final = raxtail + r8;
-    __atomic_fetch_add((unsigned long long*)((char*)rcx + 0x78), r9final, __ATOMIC_SEQ_CST);
-    __atomic_fetch_add((unsigned long long*)((char*)rcx + 0x40), r9final, __ATOMIC_SEQ_CST);
+    _InterlockedExchangeAdd64((long long*)((char*)rcx + 0x78), (long long)r9final);
+    _InterlockedExchangeAdd64((long long*)((char*)rcx + 0x40), (long long)r9final);
     void* r11p = *(void**)((char*)rcx + 0x8);
     unsigned long long r9v = *(unsigned long long*)((char*)rcx + 0x88);
     *(unsigned long long*)((char*)rcx + 0x90) = r9v;
     *(unsigned char*)((char*)rcx + 0x98) = 1;
     if (r11p) {
-        __atomic_fetch_add((unsigned int*)((char*)r11p + 0x8), 1, __ATOMIC_SEQ_CST);
+        _InterlockedExchangeAdd((long*)((char*)r11p + 0x8), 1);
         r11p = *(void**)((char*)rcx + 0x8);
     } else {
         r11p = nullptr;
@@ -227,5 +231,5 @@ second_check:
     return rdx;
 }
 
-// LIFT_FN registry entry
-// native::registry::register_fn("sub_e83b8c0", 0xe83b8c0, &sub_e83b8c0);
+// LIFT_FN registry entry (per RENDER_NATIVE_SPEC.md section 1.4)
+LIFT_FN(e83b8c0, "sub_e83b8c0", 0xE83B8C0, sub_e83b8c0, nullptr);

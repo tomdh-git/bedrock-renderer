@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0xe878df0 size 0x1e2 1.26.62.01 sub_e878df0
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
@@ -38,34 +36,6 @@ static_assert(offsetof(Slot16State, field20) == 0x20, "e878df0: field20 offset")
 static_assert(offsetof(Slot16State, field28) == 0x28, "e878df0: field28 offset");
 static_assert(offsetof(Slot16State, field30) == 0x30, "e878df0: field30 offset");
 static_assert(offsetof(Slot16State, field38) == 0x38, "e878df0: field38 offset");
-
-// ------------------------------------------------------------------
-// Forward declarations of lift-set callees [V from native_boundary.tsv]
-// sub_e935700: class lift, 0xe935700 = jmp 0x392960 (sized dealloc via allocator global)
-//   rcx = pointer, rdx = size; return value unused by this caller (dead path)
-extern "C" void sub_e935700(void* ptr, std::uint64_t size); // 0xe935700
-
-// ------------------------------------------------------------------
-// Boundary callees [V from native_boundary.tsv]
-// 0x9bc830 = alloc (noreturn OOM handler)   [boundary.tsv line 149]
-// 0xeea6040 = vendor thunk via data slot 0xF99FFA0 (sub_eea6040) [boundary.tsv line 506]
-// 0xF9A8C78 = std::terminate (IAT, noreturn) - dead code path, followed by int3
-namespace boundary {
-
-// Vendor allocator thunk via data slot 0xF99FFA0 (sub_eea6040)
-// Called as: call qword ptr [0xF99FFA0] with rcx = allocator object, rdx = size
-void* thunk_f99ffa0(void* allocator, std::size_t size);
-
-// Alloc boundary: sub_9bc830 (class alloc) - noreturn on allocation failure
-__declspec(noreturn) void sub_9bc830(std::size_t size);
-
-// CRT boundary: std::terminate via IAT data slot 0xF9A8C78 - noreturn
-// Dead code path (followed by int3 at 0xe878fd1); reached only if the grow
-//   block's inline-fail branch is taken. sub_9bc830 is noreturn so this is
-//   unreachable in practice, but the instruction exists in the function body.
-__declspec(noreturn) void terminate_f9a8c78();
-
-} // namespace boundary
 
 // ------------------------------------------------------------------
 // Function signature: x64 Microsoft ABI

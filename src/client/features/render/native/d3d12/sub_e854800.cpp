@@ -1,7 +1,5 @@
 // LIFT 0xe854800 size 0x18b 1.26.62.01 sub_e854800
 #include "sub_e854800.h"
-#include <cstdint>
-#include <cstddef>
 
 #if 0
 0xe8548b5  call qword ptr [0xF99FFA0]
@@ -25,5 +23,4 @@ extern "C" void sub_e854800(void* self_, std::size_t n) {
     std::size_t cur = (reinterpret_cast<std::uintptr_t>(end) - reinterpret_cast<std::uintptr_t>(p)) / (sizeof(void*) * 3); // approximate
     // skip complex; just call alloc path
     (void)cur; (void)n;
-}
 }

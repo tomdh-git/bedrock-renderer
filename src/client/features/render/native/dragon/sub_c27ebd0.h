@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -15,11 +13,11 @@ namespace native {
 //   0xc27ec2e  lock dec dword ptr [rbx+0x08]  (strong ref count)
 //   0xc27ec34  mov rax,[rbx]          (vtable pointer)
 //   0xc27ec37  mov rax,[rax]          (vtable[0] = destructor)
-//   0xc27ec3d  call qword ptr [0xF99FFA0]  (via data slot -> sub_eea6040)
+//   0xc27ec3d  call qword ptr [0xF99FFA0]  (loader-resolved indirect call)
 //   0xc27ec43  lock dec dword ptr [rbx+0x0C]  (weak ref count)
 //   0xc27ec49  mov rax,[rbx]          (vtable pointer)
 //   0xc27ec4c  mov rax,[rax+0x08]     (vtable[8] = deallocator)
-//   0xc27ec53  call qword ptr [0xF99FFA0]  (via data slot -> sub_eea6040)
+//   0xc27ec53  call qword ptr [0xF99FFA0]  (loader-resolved indirect call)
 // Only the fields used by this function are declared; nothing else about the
 // class layout is assumed.
 
@@ -59,12 +57,6 @@ static_assert(offsetof(FrameRendererNode, type) == 0x50, "c27ebd0: FrameRenderer
 // rcx = node pointer (FrameRendererNode*), rdx = 0x58.
 // Returns void.
 void sub_e935700(FrameRendererNode* node, std::uint32_t arg2);
-
-// sub_eea6040 (vendor thunk via data slot 0xF99FFA0).
-// Called with rcx = RefCountBase*, returns void (result ignored).
-// The thunk is a `jmp rax` forwarder; the real target is the vtable entry
-// preloaded into RAX by the caller (vtable[0] or vtable[8]).
-void sub_eea6040(RefCountBase* obj);
 
 // Recursive self-call: sub_c27ebd0 calls itself with the recursiveArg pointer.
 void sub_c27ebd0(FrameRendererNode* node);

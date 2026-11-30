@@ -1,8 +1,4 @@
 // LIFT 0xe878df0 size 0x1e2 1.26.62.01 sub_e878df0
-#include <atomic>
-#include <cstdint>
-#include <string>
-#include <vector>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e878df0.h"
 
@@ -30,17 +26,19 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
     s0->field08 = nullptr;                            // 0xe878e15  xorps xmm6,xmm6
     s0->field10 = nullptr;                            // 0xe878e18  movups [rcx+8],xmm6
 
-    // Allocate node: 0x48 bytes via vendor thunk [0xF99FFA0]
+    // Allocate node: 0x48 bytes via vendor allocator
     // mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x48;
-    // call qword ptr [0xF99FFA0];                     // 0xe878e2f  call qword ptr [0xF99FFA0]
-    void* allocator = *reinterpret_cast<void**>(kDataSlotAllocator);
-    allocator = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocator) + 8);
-    void* rbx = boundary::thunk_f99ffa0(allocator, 0x48);
+    // call qword ptr [0xF99FFA0];                     // 0xe878e2f  call qword ptr [0xF99FFA0] (CFG guard -> rax)
+    // rax holds the allocator function: [[allocator_obj] + 8]
+    void* allocator_obj = native::gameData<void*>(kDataSlotAllocator);
+    void* allocator_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(allocator_obj)) + 8);
+    using AllocFn = void* (*)(void*, std::size_t);
+    void* rbx = reinterpret_cast<AllocFn>(allocator_fn)(allocator_obj, 0x48);
 
     // 0xe878e38  test rax,rax / 0xe878e3b  je 0xE878F99
     if (rbx == nullptr) {
         // loc_e878f99: 0xe878f99  mov ecx,0x48 / 0xe878f9e  call 0x9BC830 / 0xe878fa3  jmp 0xE878E41
-        boundary::sub_9bc830(0x48);                   // 0xe878f9e  call 0x9BC830  (noreturn)
+        native::Boundary<void, std::size_t>("sub_9bc830")(0x48);  // 0xe878f9e  call 0x9BC830  (noreturn)
     }
 
     // 0xe878e41 : loc_e878e41
@@ -58,19 +56,19 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
     s0->field20 = nullptr;                            // 0xe878e5c  movups [rsi+0x18],xmm6
     s0->field28 = nullptr;                            // 0xe878e60  mov qword ptr [rsi+0x28],0
 
-    // Allocate buffer: 0x80 bytes via vendor thunk [0xF99FFA0]
+    // Allocate buffer: 0x80 bytes via vendor allocator
     // mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x80;
-    // call qword ptr [0xF99FFA0];                     // 0xe878e7b  call qword ptr [0xF99FFA0]
+    // call qword ptr [0xF99FFA0];                     // 0xe878e7b  call qword ptr [0xF99FFA0] (CFG guard -> rax)
     // nop
     // mov r14,rax
-    allocator = *reinterpret_cast<void**>(kDataSlotAllocator);
-    allocator = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocator) + 8);
-    void* r14 = boundary::thunk_f99ffa0(allocator, 0x80);
+    allocator_obj = native::gameData<void*>(kDataSlotAllocator);
+    allocator_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(allocator_obj)) + 8);
+    void* r14 = reinterpret_cast<AllocFn>(allocator_fn)(allocator_obj, 0x80);
 
     // 0xe878e85  test rax,rax / 0xe878e88  je 0xE878FA8
     if (r14 == nullptr) {
         // loc_e878fa8: 0xe878fa8  mov ecx,0x80 / 0xe878fad  call 0x9BC830 / 0xe878fb3  jmp 0xE878E8E
-        boundary::sub_9bc830(0x80);                   // 0xe878fad  call 0x9BC830  (noreturn)
+        native::Boundary<void, std::size_t>("sub_9bc830")(0x80);  // 0xe878fad  call 0x9BC830  (noreturn)
     }
 
     // 0xe878e8e : loc_e878e8e — grow check
@@ -83,7 +81,7 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
         if (used < 0x1000) {
             // 0xe878e9b  cmp rdx,0x1000 / 0xe878ea2  jb short 0xE878EC0
             // 0xe878ec0: call 0xE935700 (rcx=a0+0x18=0, rdx=used)
-            sub_e935700(s0->field18, used);           // 0xe878ec0  call 0xE935700
+            native::Boundary<void, void*, uint64_t>("sub_e935700")(s0->field18, used);  // 0xe878ec0  call 0xE935700
         } else {
             // 0xe878ea4..0xe878eb3: complex grow path
             // mov rax,[rcx-8]; add rcx,0xFFFFFFFFFFFFFFF8; sub rcx,rax; cmp rcx,0x20; jae 0xE878FB8
@@ -97,12 +95,13 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
                 // 0xe878fc5  xor r8d,r8d; 0xe878fc8  xor r9d,r9d;
                 // 0xe878fcb  call qword ptr [0xF9A8C78];   // std::terminate (IAT, noreturn)
                 // 0xe878fd1  int3
-                boundary::terminate_f9a8c78();        // 0xe878fcb  call qword ptr [0xF9A8C78] (noreturn)
+                using TerminateFn = void (*)();
+                native::gameData<TerminateFn>(kDataSlotF9A8C78)();  // 0xe878fcb  call qword ptr [0xF9A8C78] (noreturn)
             }
             // 0xe878eb9  add rdx,0x27; 0xe878ebd  mov rcx,rax;
             // 0xe878ec0: call 0xE935700 (rcx=rax, rdx=used+0x27)
             used += 0x27;
-            sub_e935700(reinterpret_cast<void*>(rax_val), used); // 0xe878ec0  call 0xE935700
+            native::Boundary<void, void*, uint64_t>("sub_e935700")(reinterpret_cast<void*>(rax_val), used); // 0xe878ec0  call 0xE935700
         }
     }
 

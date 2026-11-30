@@ -1,12 +1,11 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
 // Layout of the object passed to sub_0xbc6e360 in rcx (this), reverse-engineered from the
 // disassembly of [0xbc6e360, 0xbc6e54b), Minecraft Windows 1.26.62.01. Only offsets the
 // function touches are declared; the rest is padding. Verified against the disassembly.
+#pragma pack(push, 1)
 struct sub_bc6e360_state {
     uint8_t pad_0x000[0x14A];                    // +0x000
     uint16_t field_0x14A;                        // +0x14A  word array base; element (u8)idx is at +0x14A+idx*0x14 (word@0, byte@9)
@@ -17,6 +16,7 @@ struct sub_bc6e360_state {
     uint8_t field_0x688;                         // +0x688  u8 flag, written 1 just before return
     uint8_t pad_0x689[1];                        // +0x689
 };                                               // sizeof == 0x68A
+#pragma pack(pop)
 
 // Entry layout at field_0x680 + idx*0x10.
 struct sub_bc6e360_entry {

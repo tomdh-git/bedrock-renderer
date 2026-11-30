@@ -11,7 +11,7 @@ namespace native {
 //   0xeec59f0  jmp qword ptr [0xF9A75A8]     ; [data_f9a75a8]
 //
 // Slot 0xF9A75A8 (.rdata) holds the import-by-name RVA 0xF9AB92C (hint 1413) for
-// MSVCP140!_Mtx_lock: void _Mtx_lock(struct _Mtx*). At runtime the loader fills the slot
+// MSVCP140!_Mtx_lock: int _Mtx_lock(struct _Mtx*). At runtime the loader fills the slot
 // with that function's address, so the instruction tail-jumps to _Mtx_lock(mtx): the
 // pointer argument arrives in RCX, is forwarded as-is, and control never returns to the
 // caller. No memory is read or written by the instruction itself beyond the slot load.
@@ -21,10 +21,10 @@ namespace native {
 0xeec59f0  jmp qword ptr [0xF9A75A8]
 #endif
 
-void sub_eec59f0(struct _Mtx* mtx)
+int sub_eec59f0(struct _Mtx* mtx)
 {
     // 0xeec59f0..0xeec59f6: jmp qword ptr [0xF9A75A8] ; tail jump to MSVCP140!_Mtx_lock via data slot 0xF9A75A8
-    return ::_Mtx_lock(mtx);   // 0xeec59f0  jmp qword ptr [0xF9A75A8]
+    return native::gameData<sub_eec59f0Layout::Fn>(0xF9A75A8)(mtx);
 }
 
 } // namespace native

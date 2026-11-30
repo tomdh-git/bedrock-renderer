@@ -2,9 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc7c4e0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
 
 static_assert(offsetof(native::FrameSlot, raw) == native::kFrameSlotRawOffset, "FrameSlot::raw layout");
 static_assert(offsetof(native::FrameSlot, ref) == native::kFrameSlotRefOffset, "FrameSlot::ref layout");

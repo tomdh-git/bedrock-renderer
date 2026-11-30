@@ -17,9 +17,8 @@ extern void* sub_e935700(void* a0);
 extern void sub_a89240(void* a0);
 
 // 0xaaa7b0 call qword ptr [0xF9A8C78] is an indirect call through data slot 0xF9A8C78
-// (noreturn terminate / range-check-failure path). Not a blocker per rule 68: the pointer is
-// read from the slot at call time and invoked as a function pointer; the slot RVA is documented.
-extern "C" __declspec(noreturn) void f9a8c78_slot_call(void);
+// (noreturn terminate / range-check-failure path). The pointer is read from the slot at call
+// time and invoked as a function pointer; accessed via native::gameData<void(*)()>(0xF9A8C78).
 
 // Verbatim instructions of [0xaaa6e0, 0xaaa7b7) (rdis dis 0xaaa6e0; exact listing matches
 // docs/progress/pack/aaa6e0.md lines 16-84). The function ends at 0xaaa7b7; 0xaaa7b6 int3 is
@@ -204,7 +203,7 @@ loc_aaa79d:                                   // 0xaaa79d  ; terminate path
     //   0xaaa7ad  xor r9d,r9d
     //   0xaaa7b0  call qword ptr [0xF9A8C78]  ; terminate via data slot 0xF9A8C78 [verbatim above]
     //   0xaaa7b6  int3                        ; unreachable padding
-    f9a8c78_slot_call();
+    native::gameData<void(*)()>(0xF9A8C78)();
     __assume(false);
 }
 

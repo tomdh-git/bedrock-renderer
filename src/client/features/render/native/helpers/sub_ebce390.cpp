@@ -27,4 +27,4 @@ void sub_ebce390_lifted(void* dst, void* src, std::uint32_t count) {
 
 } // namespace native
 
-LIFT_FN(sub_ebce390, "sub_ebce390", 0xEBCE390, sub_ebce390_lifted, nullptr);
+LIFT_FN(sub_ebce390, "sub_ebce390", 0xEBCE390, native::sub_ebce390_lifted, nullptr);

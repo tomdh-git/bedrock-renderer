@@ -2,8 +2,6 @@
 // LIFT 0xe824991 size 0x8b52 1.26.62.01 sub_e824991
 // CHUNK 0xe82d4dd..0xe82d4e3
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -32,9 +30,10 @@ struct ChunkState_e824991_c06 {
     __m128i xmm14;
     __m128i xmm15;
     uint8_t* stack_frame;
+    uint8_t _pad[8];
 };
 
-static_assert(sizeof(ChunkState_e824991_c06) == 8*8 + 16*10 + 8, "ChunkState_e824991_c06 size mismatch");
+static_assert(sizeof(ChunkState_e824991_c06) == 8*8 + 16*10 + 16, "ChunkState_e824991_c06 size mismatch");
 static_assert(offsetof(ChunkState_e824991_c06, rbx) == 0);
 static_assert(offsetof(ChunkState_e824991_c06, rbp) == 8);
 static_assert(offsetof(ChunkState_e824991_c06, r12) == 16);

@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -95,9 +93,7 @@ void sub_c293af0(void* a0) {
                 // 0xc293bbc  xor r9d,r9d
                 // 0xc293bbf  call qword ptr [0xF9A8C78]  ; indirect call through data slot
                 // 0xc293bc5  int3                         ; noreturn
-                auto fn = reinterpret_cast<void(*)()>(
-                    *reinterpret_cast<void**>(0xF9A8C78ULL));
-                fn();   // 0xc293bbf  call qword ptr [0xF9A8C78]
+                native::gameData<void (*)()>(0xF9A8C78)();   // 0xc293bbf  call qword ptr [0xF9A8C78]
                 __assume(false);   // 0xc293bc5  int3  (noreturn)
             } else {
                 // 0xc293b67  add rax,0x28         ; rdx = size + 0x28

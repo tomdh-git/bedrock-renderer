@@ -16,6 +16,18 @@ namespace native {
 //   0xbc75eb2  call 0xEBCE390    sub_ebce390(dst,&savedIdx,2)  [lift]
 //   0xbc75ec6  call 0xEBDBF20    sub_ebdbf20(lock)             [lift, every path]
 
+static std::uint32_t hashAux(std::uint32_t v) {       // 0xbc75db0..0xbc75dc6
+    // 0xbc75db0  imul ebx,r11d,0x5EBCA77
+    // 0xbc75db7  shr ebx,0x13
+    // 0xbc75dba  imul ebx,0x1B1
+    // 0xbc75dc0  and ebx,0x3FF
+    std::uint32_t h = v * kHashMul1;
+    h >>= kHashShift;
+    h *= kHashMul2;
+    h &= kHashMask;
+    return h;
+}
+
 extern "C" void sub_bc75c30(Ctx* ctx, std::uint16_t idx) {
     // 0xbc75c30..0xbc75c70: prologue (pushes, sub rsp,0x48, frame cookie),
     //   lock = ctx + 0x1C0 (lea, no load), sub_ebdbf10(lock),
@@ -85,30 +97,32 @@ extern "C" void sub_bc75c30(Ctx* ctx, std::uint16_t idx) {
         //   0xbc75ca8  mov rcx,[0x12ADF800]          ; g = data_12adf800
         //   0xbc75caf  test rcx,rcx
         //   0xbc75cb2  je short 0xBC75CE0            ; -> loc_bc75ce0   (g == 0 -> default state)
-        void* g = *reinterpret_cast<void**>(0x12ADF800);  // 0xbc75ca8  mov rcx,[0x12ADF800]
+        void* g = native::gameData<void*>(0x12ADF800);  // 0xbc75ca8  mov rcx,[0x12ADF800]
         if (g != nullptr) {                             // 0xbc75caf  test rcx,rcx
                                                           // 0xbc75cb2  je short 0xBC75CE0
             // 0xbc75cb4..0xbc75cdf: call the loader-resolved thunk via data
             //   slot 0xF99FFA0 ([data_f99ffa0] = sub_eea6040, rule 69).
             //   0xbc75cb4  mov rdx,[rbx]             ; rdx = slot->ptr
-            //   0xbc75cb7  mov rax,[rcx]             ; (dead read of g->vtable[1])
-            //   0xbc75cba  mov rax,[rax+8]
-            //   0xbc75cbe  mov r10,[0xF99FFA0]       ; r10 = thunk pointer
+            //   0xbc75cb7  mov rax,[rcx]             ; rax = g->vtable
+            //   0xbc75cba  mov rax,[rax+8]           ; rax = g->vtable[1]
+            //   0xbc75cbe  mov r10,[0xF99FFA0]       ; r10 = thunk pointer (sub_eea6040 = jmp rax)
             //   0xbc75cc5  mov dword ptr [rsp+0x28],0
             //   0xbc75ccd  mov qword ptr [rsp+0x20],0
             //   0xbc75cd6  xor r8d,r8d
             //   0xbc75cd9  xor r9d,r9d
-            //   0xbc75cdc  call r10                  ; -> sub_eea6040 via slot
-            Eea6040Fn eea6040 = reinterpret_cast<Eea6040Fn>(
-                *reinterpret_cast<void**>(0xF99FFA0));  // 0xbc75cbe  mov r10,[0xF99FFA0]
-            eea6040(g, slot->ptr, 0u, 0u, 0ull, 0ull);  // 0xbc75cdc  call r10   [`0xbc75cdc  call r10`]
+            //   0xbc75cdc  call r10                  ; -> sub_eea6040 via slot = jmp rax = g->vtable[1]
+            // The thunk is sub_eea6040 = `jmp rax`; RAX already holds g->vtable[1].
+            // Lift: call g->vtable[1] directly; never reference the 0xF99FFA0 slot.
+            void** g_vtable = *reinterpret_cast<void***>(g);
+            using VtableFn = void (*)(void*, void*, std::uint32_t, std::uint32_t, std::uint64_t, std::uint64_t);
+            reinterpret_cast<VtableFn>(g_vtable[1])(g, slot->ptr, 0u, 0u, 0ull, 0ull);  // 0xbc75cdc  call r10   [`0xbc75cdc  call r10`]
         } else {
             // 0xbc75ce0..0xbc75cea: g == 0 -> reset the slot to the default
             //   pointer at data 0xF847A07 and clear the flag.
             //   0xbc75ce0  lea rax,[0xF847A07]       ; [data_f847a07]
             //   0xbc75ce7  mov [rbx],rax             ; slot->ptr = data_f847a07
             //   0xbc75cea  mov dword ptr [rbx+8],0  ; slot->flag = 0
-            slot->ptr = *reinterpret_cast<void**>(0xF847A07);  // 0xbc75ce7  mov [rbx],rax
+            slot->ptr = native::gameData<void*>(0xF847A07);  // 0xbc75ce7  mov [rbx],rax
             slot->flag = 0u;                                   // 0xbc75cea  mov dword ptr [rbx+8],0
         }
     }
@@ -291,18 +305,6 @@ extern "C" void sub_bc75c30(Ctx* ctx, std::uint16_t idx) {
     //   0xbc75ed8  ret
     sub_ebdbf20(lock);                                // 0xbc75ec6  call 0xEBDBF20   [`0xbc75ec6  call 0xEBDBF20`]
     return;
-}
-
-static std::uint32_t hashAux(std::uint32_t v) {       // 0xbc75db0..0xbc75dc6
-    // 0xbc75db0  imul ebx,r11d,0x5EBCA77
-    // 0xbc75db7  shr ebx,0x13
-    // 0xbc75dba  imul ebx,0x1B1
-    // 0xbc75dc0  and ebx,0x3FF
-    std::uint32_t h = v * kHashMul1;
-    h >>= kHashShift;
-    h *= kHashMul2;
-    h &= kHashMask;
-    return h;
 }
 
 static_assert(offsetof(Ctx, lockField) == 0x1C0, "sub_bc75c30: Ctx+0x1C0 lockField");

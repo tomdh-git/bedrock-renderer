@@ -2,19 +2,10 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_663d280.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_663d280, "sub_663d280", 0x663d280, sub_663d280, nullptr);
-
-// Boundary callee: sub_eea6040, vendor thunk via data slot 0xF99FFA0
-// (docs/data/native_boundary.tsv: "0xeea6040 vendor thunk via data slot 0xF99FFA0 (loader-resolved)").
-// The thunk is `jmp rax`; RAX must hold the target function pointer on entry.
-// Called with (rcx = object, rdx = vfptr entry); return value ignored.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 // Verbatim call instructions from the disassembly of [0x663d280, 0x663d376) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -38,6 +29,9 @@ static_assert(offsetof(sub_663d280_rdx, flag70) == 0x70, "sub_663d280 flag70 at 
 static_assert(offsetof(sub_663d280_rdx, obj80) == 0x80, "sub_663d280 obj80 at +0x80");
 static_assert(offsetof(sub_663d280_rdx, flag88) == 0x88, "sub_663d280 flag88 at +0x88");
 static_assert(offsetof(sub_663d280_rdx, field90) == 0x90, "sub_663d280 field90 at +0x90");
+
+using DestructorFn = void(*)(void*);
+using DeleteFn = void(*)(void*);
 
 uintptr_t sub_663d280(void* a1, void* self)
 {
@@ -63,10 +57,10 @@ uintptr_t sub_663d280(void* a1, void* self)
             if (_InterlockedDecrement(
                     reinterpret_cast<volatile long*>(o + 8)) == 0) {
                 void** const vfptr = *reinterpret_cast<void***>(obj);
-                sub_eea6040(obj, vfptr[0]);   // 0x663d2bf  call qword ptr [0xF99FFA0]
+                reinterpret_cast<DestructorFn>(vfptr[0])(obj);   // 0x663d2bf  call qword ptr [0xF99FFA0]
                 if (_InterlockedDecrement(
                         reinterpret_cast<volatile long*>(o + 0xC)) == 0) {
-                    sub_eea6040(obj, vfptr[1]);   // 0x663d2d5  call qword ptr [0xF99FFA0]
+                    reinterpret_cast<DeleteFn>(vfptr[1])(obj);   // 0x663d2d5  call qword ptr [0xF99FFA0]
                 }
             }
         }
@@ -85,10 +79,10 @@ uintptr_t sub_663d280(void* a1, void* self)
             if (_InterlockedDecrement(
                     reinterpret_cast<volatile long*>(o + 8)) == 0) {
                 void** const vfptr = *reinterpret_cast<void***>(obj);
-                sub_eea6040(obj, vfptr[0]);   // 0x663d2fd  call qword ptr [0xF99FFA0]
+                reinterpret_cast<DestructorFn>(vfptr[0])(obj);   // 0x663d2fd  call qword ptr [0xF99FFA0]
                 if (_InterlockedDecrement(
                         reinterpret_cast<volatile long*>(o + 0xC)) == 0) {
-                    sub_eea6040(obj, vfptr[1]);   // 0x663d313  call qword ptr [0xF99FFA0]
+                    reinterpret_cast<DeleteFn>(vfptr[1])(obj);   // 0x663d313  call qword ptr [0xF99FFA0]
                 }
             }
         }
@@ -107,10 +101,10 @@ uintptr_t sub_663d280(void* a1, void* self)
             if (_InterlockedDecrement(
                     reinterpret_cast<volatile long*>(o + 8)) == 0) {
                 void** const vfptr = *reinterpret_cast<void***>(obj);
-                sub_eea6040(obj, vfptr[0]);   // 0x663d341  call qword ptr [0xF99FFA0]
+                reinterpret_cast<DestructorFn>(vfptr[0])(obj);   // 0x663d341  call qword ptr [0xF99FFA0]
                 if (_InterlockedDecrement(
                         reinterpret_cast<volatile long*>(o + 0xC)) == 0) {
-                    sub_eea6040(obj, vfptr[1]);   // 0x663d357  call qword ptr [0xF99FFA0]
+                    reinterpret_cast<DeleteFn>(vfptr[1])(obj);   // 0x663d357  call qword ptr [0xF99FFA0]
                 }
             }
         }

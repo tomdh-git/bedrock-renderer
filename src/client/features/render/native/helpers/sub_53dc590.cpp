@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_53dc590.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -92,7 +90,7 @@ void sub_53dc590(void* self) {
         DtorFn dtor = reinterpret_cast<DtorFn>(rdi->vtable[0]);
         dtor(rdi, 0u);
     }
-    g = reinterpret_cast<sub_53dc590_Global*>(*reinterpret_cast<void**>(0x1233E1A8ULL));
+    g = native::gameData<sub_53dc590_Global*>(0x1233E1A8);
     release = reinterpret_cast<FreeFn>(g->vtable[2]);
     release(g, rdi);
     rdi = rbx;
@@ -153,7 +151,7 @@ void sub_53dc590(void* self) {
     // 0x53dc62d  nop
     // 0x53dc62e  mov rdx,rdi
     // 0x53dc631  jmp short 0x53DC610
-    g = reinterpret_cast<sub_53dc590_Global*>(*reinterpret_cast<void**>(0x1233E1A8ULL));
+    g = native::gameData<sub_53dc590_Global*>(0x1233E1A8);
     release = reinterpret_cast<FreeFn>(g->vtable[2]);
     release(g, rdx);
     rdx = rdi;
@@ -174,7 +172,7 @@ void sub_53dc590(void* self) {
     // 0x53dc64a  je short 0x53DC65A
     L_0x53dc63c:;
     rdx = a0->ptr18;
-    g = reinterpret_cast<sub_53dc590_Global*>(*reinterpret_cast<void**>(0x1233E1A8ULL));
+    g = native::gameData<sub_53dc590_Global*>(0x1233E1A8);
     if (rdx == nullptr) goto L_0x53dc65a;
 
     // 0x53dc64c..0x53dc65a: basic block 12
@@ -222,7 +220,7 @@ void sub_53dc590(void* self) {
     // 0x53dc696  call qword ptr [0xF99FFA0]
     // 0x53dc69c  nop
     // 0x53dc69d  jmp short 0x53DC670
-    g = reinterpret_cast<sub_53dc590_Global*>(*reinterpret_cast<void**>(0x1233E1A8ULL));
+    g = native::gameData<sub_53dc590_Global*>(0x1233E1A8);
     release = reinterpret_cast<FreeFn>(g->vtable[2]);
     release(g, rdx);
     goto L_0x53dc670;

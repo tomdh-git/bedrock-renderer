@@ -2,7 +2,6 @@
 
 #include "sub_3b2020.h"
 
-#include <intrin.h> // _InterlockedExchangeAdd64, _InterlockedAnd64
 
 namespace native {
 
@@ -120,7 +119,6 @@ void sub_3b2020(sub_3b2020_state* self) {
 #endif
 
 // Registry entry
-// Note: LIFT_FN macro is defined in the project's lift framework
-// LIFT_FN(sub_3b2020, "sub_3b2020", 0x3B2020, native::sub_3b2020, nullptr);
+LIFT_FN(sub_3b2020, "sub_3b2020", 0x3B2020, native::sub_3b2020, nullptr);
 
 } // namespace native

@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e81d660.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "ptr");
 

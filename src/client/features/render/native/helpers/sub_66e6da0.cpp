@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_66e6da0.h"
 #include "client/features/render/native/helpers/sub_67d0ff0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -27,12 +24,6 @@ LIFT_FN(sub_66e6da0, "sub_66e6da0", 0x66e6da0, sub_66e6da0, nullptr);
 // noreturn on stack-cookie mismatch. It takes the cookie ^ rsp probe value in RCX.
 Boundary<std::uintptr_t, std::uintptr_t> sub_e951550("sub_e951550");
 
-// 0xF99FFA0 holds the sub_eea6040 vendor thunk (a single `jmp rax`, docs/data/native_boundary.tsv:
-// "0xeea6040 vendor thunk via data slot 0xF99FFA0 (loader-resolved)"). The caller loads RAX with
-// the vtable slot to invoke and RCX with the refcounted object. Modelled here as a two-argument
-// call sub_eea6040(obj, vfptr[N]), matching the pattern used by sub_568b9e0/sub_5699be0.
-Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
-
 // Layout assertions (mirrored from the header for liftcheck)
 static_assert(offsetof(sub_66e6da0_rsp, f20) == 0x20, "sub_66e6da0 rsp+0x20 field");
 static_assert(offsetof(sub_66e6da0_rsp, f28) == 0x28, "sub_66e6da0 rsp+0x28 field");
@@ -51,19 +42,22 @@ static_assert(offsetof(sub_66e6da0_rdi, fc) == 0xc, "sub_66e6da0 rdi+0xc field")
 // 0x66e6e2f..0x66e6e5a and 0x66e6e64..0x66e6e8f:
 //   lock dec [obj+0x8]          (strong refcount)
 //   if result == 0:
-//       sub_eea6040(obj, *(void**)obj->f0)    // vfptr[0] = destructor
+//       call vfptr[0](obj)    // destructor
 //       lock dec [obj+0xc]      (secondary refcount)
 //       if result == 0:
-//           sub_eea6040(obj, *(void**)(obj->f0 + 8))  // vfptr[1] = deallocator
+//           call vfptr[1](obj)  // deallocator
 static void release_refcounted(sub_66e6da0_rdi* obj) {
     if (obj == nullptr) {
         return;
     }
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->f8)) == 0) {
         void* vtable = obj->f0;                                 // mov rax,[rdi]
-        sub_eea6040(obj, *reinterpret_cast<void**>(vtable));    // mov rax,[rax] = vfptr[0]; call thunk
+        using VtableFn = void(*)(void*);
+        VtableFn destructor = *reinterpret_cast<VtableFn*>(vtable);  // vfptr[0]
+        destructor(obj);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->fc)) == 0) {
-            sub_eea6040(obj, *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable) + 8));  // vfptr[1]
+            VtableFn deallocator = *reinterpret_cast<VtableFn*>(reinterpret_cast<std::uint8_t*>(vtable) + 8);  // vfptr[1]
+            deallocator(obj);
         }
     }
 }

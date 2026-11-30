@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -9,6 +7,7 @@ namespace native::bgfx {
 // function touches are declared; the rest is padding. Verified against the disassembly.
 struct sub_bc2bca0_state {
     uint64_t field_0x00;          // +0x00  buffer pointer (read, written 0)
+    uint8_t pad_0x08[8];          // +0x08
     uint64_t field_0x10;          // +0x10  size-like field (written 0)
     uint64_t field_0x18;          // +0x18  capacity (read)
     uint8_t field_0x20[0x40];     // +0x20  container destroyed via sub_655cea0(&field_0x20); [0x20,0x60)
@@ -26,8 +25,9 @@ struct sub_bc2bca0_state {
 struct sub_bc2bca0_entry {
     uint8_t pad_0x00[8];          // +0x00
     void* field_0x08;             // +0x08  refcounted object pointer
-    uint8_t pad_0x10[0x7];        // +0x10
+    uint8_t pad_0x10[8];          // +0x10
     uint8_t field_0x18;           // +0x18  type byte; == 2 releases the object
+    uint8_t pad_0x19[0xF];        // +0x19
 };                                // sizeof == 0x28
 
 static_assert(offsetof(sub_bc2bca0_state, field_0x00) == 0x00, "sub_0xbc2bca0 reads/writes self+0x00");

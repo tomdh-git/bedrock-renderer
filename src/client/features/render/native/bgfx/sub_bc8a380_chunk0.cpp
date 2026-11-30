@@ -2,8 +2,6 @@
 // CHUNK 0xbc8a380..0xbc8bb76
 
 #include "sub_bc8a380_chunk0.h"
-#include <emmintrin.h>
-#include <smmintrin.h>
 
 namespace native::bc8a380 {
 
@@ -114,8 +112,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // jg 0xBC8B93C
     {
         // 0xbc8a3bd..0xbc8a3dc
-        uint32_t eax = *reinterpret_cast<uint32_t*>(DATA_12AE1B60);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(DATA_128767C8);
+        uint32_t eax = native::gameData<uint32_t>(RVA_12AE1B60);
+        uint32_t ecx = native::gameData<uint32_t>(RVA_128767C8);
         uint64_t gs_base = __readgsqword(0x58);
         uint64_t rcx = *reinterpret_cast<uint64_t*>(gs_base + ecx * 8);
         if (eax > *reinterpret_cast<uint32_t*>(rcx + 4)) {
@@ -134,8 +132,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // jg 0xBC8B9AE
     {
         // 0xbc8a3e2..0xbc8a401
-        uint32_t eax = *reinterpret_cast<uint32_t*>(DATA_12AE1B70);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(DATA_128767C8);
+        uint32_t eax = native::gameData<uint32_t>(RVA_12AE1B70);
+        uint32_t ecx = native::gameData<uint32_t>(RVA_128767C8);
         uint64_t gs_base = __readgsqword(0x58);
         uint64_t rcx = *reinterpret_cast<uint64_t*>(gs_base + ecx * 8);
         if (eax > *reinterpret_cast<uint32_t*>(rcx + 4)) {
@@ -152,8 +150,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // jg 0xBC8BA20
     {
         // 0xbc8a407..0xbc8a426
-        uint32_t eax = *reinterpret_cast<uint32_t*>(DATA_12AE1B80);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(DATA_128767C8);
+        uint32_t eax = native::gameData<uint32_t>(RVA_12AE1B80);
+        uint32_t ecx = native::gameData<uint32_t>(RVA_128767C8);
         uint64_t gs_base = __readgsqword(0x58);
         uint64_t rcx = *reinterpret_cast<uint64_t*>(gs_base + ecx * 8);
         if (eax > *reinterpret_cast<uint32_t*>(rcx + 4)) {
@@ -187,7 +185,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         s->slot(SLOT_9B8) = s->rdi;
         uint64_t rdx = s->rbp + SLOT_9C0;
         uint64_t rax = *reinterpret_cast<uint64_t*>(s->rdi); // [rdi]
-        s->slot(SLOT_9C0) = DATA_F25C7F0;
+        s->slot(SLOT_9C0) = native::imageBase() + RVA_F25C7F0;
         s->slot(SLOT_9C8) = rax;
         s->slot(SLOT_9F8) = rdx;
         uint64_t rdi_new = s->rbp + SLOT_A00;
@@ -223,8 +221,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // jg 0xBC8BA92
     {
         // 0xbc8a4bf..0xbc8a4de
-        uint32_t eax = *reinterpret_cast<uint32_t*>(DATA_12AE1B98);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(DATA_128767C8);
+        uint32_t eax = native::gameData<uint32_t>(RVA_12AE1B98);
+        uint32_t ecx = native::gameData<uint32_t>(RVA_128767C8);
         uint64_t gs_base = __readgsqword(0x58);
         uint64_t rcx = *reinterpret_cast<uint64_t*>(gs_base + ecx * 8);
         if (eax > *reinterpret_cast<uint32_t*>(rcx + 4)) {
@@ -250,11 +248,11 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     {
         // 0xbc8a4e4..0xbc8a52c
         s->slot128(SLOT_330) = _mm_setzero_ps();
-        s->slot(SLOT_NEG_50) = DATA_F5B67DB;
+        s->slot(SLOT_NEG_50) = native::imageBase() + RVA_F5B67DB;
         s->slot(SLOT_NEG_48) = 9;
         s->slot(SLOT_NEG_58) = s->rbp + SLOT_330; // [rsp+0x28] = &slot_330
         // [rsp+0x20] = &slot_neg_50 (16-byte struct)
-        uint64_t r8 = DATA_12AE1B88;
+        uint64_t r8 = native::imageBase() + RVA_12AE1B88;
         uint64_t rdx = s->rbp + SLOT_BD8;
         uint64_t rcx = s->r15;
         uint64_t r9 = s->r14;
@@ -316,13 +314,13 @@ void sub_bc8a380_chunk0(ChunkState* s) {
                     uint64_t rax2 = *reinterpret_cast<uint64_t*>(r14_val);
                     rax2 = *reinterpret_cast<uint64_t*>(rax2);
                     // 0xbc8a571  call qword ptr [0xF99FFA0]
-                    native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(r14_val), reinterpret_cast<void*>(rax2));
+                    reinterpret_cast<void(*)(void*)>(rax2)(reinterpret_cast<void*>(r14_val));
                     // lock dec dword ptr [r14+0xC]
                     if (_InterlockedDecrement(reinterpret_cast<long*>(r14_val + 0xC)) == 0) {
                         rax2 = *reinterpret_cast<uint64_t*>(r14_val);
                         rax2 = *reinterpret_cast<uint64_t*>(rax2 + 8);
                         // 0xbc8a588  call qword ptr [0xF99FFA0]
-                        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(r14_val), reinterpret_cast<void*>(rax2));
+                        reinterpret_cast<void(*)(void*)>(rax2)(reinterpret_cast<void*>(r14_val));
                     }
                 }
             }
@@ -383,12 +381,12 @@ void sub_bc8a380_chunk0(ChunkState* s) {
                 uint64_t rax = *reinterpret_cast<uint64_t*>(s->r15);
                 rax = *reinterpret_cast<uint64_t*>(rax);
                 // 0xbc8a602  call qword ptr [0xF99FFA0]
-                native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(s->r15), reinterpret_cast<void*>(rax));
+                reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(s->r15));
                 if (_InterlockedDecrement(reinterpret_cast<long*>(s->r15 + 0xC)) == 0) {
                     rax = *reinterpret_cast<uint64_t*>(s->r15);
                     rax = *reinterpret_cast<uint64_t*>(rax + 8);
                     // 0xbc8a619  call qword ptr [0xF99FFA0]
-                    native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(s->r15), reinterpret_cast<void*>(rax));
+                    reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(s->r15));
                 }
             }
         }
@@ -403,8 +401,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // jg 0xBC8BAFA
     {
         // 0xbc8a61f..0xbc8a63e
-        uint32_t eax = *reinterpret_cast<uint32_t*>(DATA_12AE1BA8);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(DATA_128767C8);
+        uint32_t eax = native::gameData<uint32_t>(RVA_12AE1BA8);
+        uint32_t ecx = native::gameData<uint32_t>(RVA_128767C8);
         uint64_t gs_base = __readgsqword(0x58);
         uint64_t rcx = *reinterpret_cast<uint64_t*>(gs_base + ecx * 8);
         if (eax > *reinterpret_cast<uint32_t*>(rcx + 4)) {
@@ -462,19 +460,19 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         uint64_t r8 = s->slot(0xD10);
         uint64_t rsi = s->slot(0xD08);
         s->r15 = s->slot(0xCF0);
-        uint64_t r9 = *reinterpret_cast<uint64_t*>(DATA_12AE1BA0);
+        uint64_t r9 = native::gameData<uint64_t>(RVA_12AE1BA0);
         s->slot(SLOT_C40) = r9;
         rdx = *reinterpret_cast<uint64_t*>(rdx + 8);
         s->slot(SLOT_C48) = rdx;
-        rdx = *reinterpret_cast<uint64_t*>(DATA_12AE1B58);
+        rdx = native::gameData<uint64_t>(RVA_12AE1B58);
         s->slot(SLOT_C38) = rdx;
         rdx = *reinterpret_cast<uint64_t*>(r8 + 8);
         s->slot(SLOT_C50) = rdx;
-        rdx = *reinterpret_cast<uint64_t*>(DATA_12AE1B78);
+        rdx = native::gameData<uint64_t>(RVA_12AE1B78);
         s->slot(SLOT_BF0) = rdx;
         rax = *reinterpret_cast<uint64_t*>(rax + 8);
         s->slot(SLOT_BE8) = rax;
-        s->rbx = *reinterpret_cast<uint64_t*>(DATA_12AE1B68);
+        s->rbx = native::gameData<uint64_t>(RVA_12AE1B68);
         s->r12 = *reinterpret_cast<uint64_t*>(rcx + 8);
         __m128 xmm0 = _mm_setzero_ps();
         s->slot128(SLOT_700) = xmm0;
@@ -489,8 +487,9 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         rax = rax - rax2;
         rax = rax >> 3; // sar rax,3
         uint64_t rdx_val = 0xCCCCCCCCCCCCCCCD;
-        __int128 prod = (__int128)rax * (__int128)rdx_val;
-        rdx_val = (uint64_t)(prod >> 64); // imul rdx,rax (high 64 bits)
+        uint64_t lo = 0;
+        uint64_t hi = _umul128(rax, rdx_val, &lo); // imul rdx,rax (high 64 bits)
+        rdx_val = hi;
         uint64_t r8_val = rsi + 8;
         uint64_t r9_val = rsi + 0x10;
         uint64_t rcx_val = s->rbp + SLOT_720;
@@ -522,7 +521,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         } else {
             uint64_t rdx = s->rbp + SLOT_748;
             uint64_t rcx = s->slot(0xD08) + 0x28;
-            uint64_t r8 = DATA_F44B310;
+            uint64_t r8 = native::imageBase() + RVA_F44B310;
             int32_t offset = *reinterpret_cast<int32_t*>(r8 + eax * 4);
             uint64_t r9 = r8 + offset;
             // jmp r9 - jump table dispatch
@@ -598,12 +597,12 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         uint64_t rax = *reinterpret_cast<uint64_t*>(rsi_val + 0x50);
         s->slot(SLOT_770) = rax;
         s->slot128(SLOT_760) = *reinterpret_cast<__m128*>(rsi_val + 0x40);
-        uint64_t rcx = *reinterpret_cast<uint64_t*>(DATA_1233E1A8);
+        uint64_t rcx = native::gameData<uint64_t>(RVA_1233E1A8);
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 8);
         uint32_t edx = 0x88;
         // 0xbc8a7ca  call qword ptr [0xF99FFA0]
-        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(edx));
+        reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(static_cast<uintptr_t>(edx)));
         s->rsi = rax;
         if (rax == 0) {
             // je 0xBC8B8C4 (outside chunk 0) - not taken in normal flow
@@ -736,7 +735,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         s->slot128(SLOT_798) = xmm0;
         s->slot(SLOT_7A8) = 0x3F800000;
         s->slot128(SLOT_7AC) = xmm0;
-        double xmm6_val = *reinterpret_cast<double*>(DATA_EFD3400);
+        double xmm6_val = native::gameData<double>(RVA_EFD3400);
         *reinterpret_cast<double*>(s->rbp + SLOT_7BC) = xmm6_val;
         s->slot128(SLOT_7C4) = xmm0;
         s->slot(SLOT_7D4) = 0x3F800000;
@@ -781,7 +780,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         rdx = *reinterpret_cast<uint64_t*>(s->r15);
         s->slot(SLOT_8FC) = rdx;
         uint32_t edx = *reinterpret_cast<uint32_t*>(rcx + 0x34);
-        uint64_t r8_addr = DATA_F441220;
+        uint64_t r8_addr = native::imageBase() + RVA_F441220;
         double xmm0_sd = *reinterpret_cast<double*>(r8_addr + edx * 8);
         *reinterpret_cast<double*>(s->rbp + SLOT_904) = xmm0_sd;
         uint8_t dl = *reinterpret_cast<uint8_t*>(rax + 0xD0);
@@ -877,8 +876,8 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         s->slot(SLOT_C10) = 0xF;
         s->slot(SLOT_BF8) = 0;
         s->r15 = s->rbp + SLOT_NEG_30;
-        rdx = s->rbp + SLOT_720;
-        rcx = s->r15;
+        uint64_t rdx = s->rbp + SLOT_720;
+        uint64_t rcx = s->r15;
         // 0xbc8ab91  call 0xBC8C890
         native::sub_bc8c890(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     }
@@ -898,12 +897,12 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     {
         // 0xbc8ab96..0xbc8abb5
         s->slot(SLOT_2A0) = 0;
-        uint64_t rcx = *reinterpret_cast<uint64_t*>(DATA_1233E1A8);
+        uint64_t rcx = native::gameData<uint64_t>(RVA_1233E1A8);
         uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 8);
         uint32_t edx = 0x130;
         // 0xbc8abb5  call qword ptr [0xF99FFA0]
-        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(edx));
+        reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(static_cast<uintptr_t>(edx)));
         s->r14 = rax;
         if (rax == 0) {
             // je 0xBC8B8D4 (outside chunk 0) - not taken
@@ -946,7 +945,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // movups [r14+0x11C],xmm0
     {
         // 0xbc8abc8..0xbc8ace3
-        uint64_t rax = DATA_F44B2E0;
+        uint64_t rax = native::imageBase() + RVA_F44B2E0;
         *reinterpret_cast<uint64_t*>(s->r14) = rax;
         *reinterpret_cast<uint32_t*>(s->r14 + 8) = 0x3F800000;
         __m128 xmm0 = _mm_setzero_ps();
@@ -955,7 +954,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         *reinterpret_cast<__m128*>(s->r14 + 0x20) = xmm0;
         *reinterpret_cast<uint32_t*>(s->r14 + 0x30) = 0x3F800000;
         *reinterpret_cast<__m128*>(s->r14 + 0x34) = xmm0;
-        *reinterpret_cast<double*>(s->r14 + 0x44) = xmm6_val;
+        *reinterpret_cast<double*>(s->r14 + 0x44) = native::gameData<double>(RVA_EFD3400);
         *reinterpret_cast<__m128*>(s->r14 + 0x4C) = xmm0;
         *reinterpret_cast<uint32_t*>(s->r14 + 0x5C) = 0x3F800000;
         *reinterpret_cast<__m128*>(s->r14 + 0x60) = xmm0;
@@ -970,7 +969,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         *reinterpret_cast<__m128*>(s->r14 + 0xB4) = xmm0;
         *reinterpret_cast<uint32_t*>(s->r14 + 0xC4) = 0x3F800000;
         *reinterpret_cast<__m128*>(s->r14 + 0xC8) = xmm0;
-        *reinterpret_cast<double*>(s->r14 + 0xD8) = xmm6_val;
+        *reinterpret_cast<double*>(s->r14 + 0xD8) = native::gameData<double>(RVA_EFD3400);
         *reinterpret_cast<__m128*>(s->r14 + 0xE0) = xmm0;
         *reinterpret_cast<uint32_t*>(s->r14 + 0xF0) = 0x3F800000;
         *reinterpret_cast<__m128*>(s->r14 + 0xF4) = xmm0;
@@ -1060,7 +1059,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         native::boundary::sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
         s->rsi = s->slot(SLOT_BA8);
         rcx = s->slot(SLOT_BB0);
-        rax = s->slot(SLOT_BC8);
+        uint64_t rax = s->slot(SLOT_BC8);
         s->slot(SLOT_BC8) = 0xF;
         s->slot(SLOT_BB0) = 0;
         s->slot(SLOT_B70) = 0;
@@ -1153,28 +1152,28 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         s->rbx = s->rbp + SLOT_A98;
         s->r12 = s->rbp + SLOT_5E8;
         s->slot(SLOT_620) = 0;
-        rcx = s->slot(SLOT_2A0);
+        uint64_t rcx = s->slot(SLOT_2A0);
         if (rcx == 0) {
             // je 0xBC8AF11
         } else {
             s->r15 = s->rbp + SLOT_268;
             if (rcx == s->r15) {
                 // je 0xBC8AED0
-                rax = *reinterpret_cast<uint64_t*>(rcx);
+                uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                rdx = s->r12;
+                uint64_t rdx = s->r12;
                 // 0xbc8aeda  call qword ptr [0xF99FFA0]
-                native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx));
+                reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
                 s->slot(SLOT_620) = rax;
-                rcx = s->slot(SLOT_2A0);
+                uint64_t rcx = s->slot(SLOT_2A0);
                 if (rcx == 0) {
                     // je 0xBC8AF11
                 } else {
                     if (rcx != s->r15) {
-                        rax = *reinterpret_cast<uint64_t*>(rcx);
+                        uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
                         rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
                         // 0xbc8af00  call qword ptr [0xF99FFA0]
-                        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax));
+                        reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
                     }
                 }
             } else {
@@ -1230,7 +1229,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         s->slot(SLOT_A88) = 0xF;
         s->slot(SLOT_A70) = 0;
         s->slot(SLOT_628) = s->rsi;
-        rax = s->slot(SLOT_A98 + 0x20);
+        uint64_t rax = s->slot(SLOT_A98 + 0x20);
         s->slot(SLOT_678) = rax;
         xmm0 = s->slot128(SLOT_A98);
         xmm1 = s->slot128(SLOT_A98 + 0x10);
@@ -1285,29 +1284,29 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // mov qword ptr [r13+0x80],0
     {
         // 0xbc8afd1..0xbc8aff7
-        rcx = *reinterpret_cast<uint64_t*>(DATA_1233E1A8);
-        rax = *reinterpret_cast<uint64_t*>(rcx);
+        uint64_t rcx = native::gameData<uint64_t>(RVA_1233E1A8);
+        uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 8);
         uint32_t edx = 0x340;
         // 0xbc8afe4  call qword ptr [0xF99FFA0]
-        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(edx));
+        reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(static_cast<uintptr_t>(edx)));
         s->r13 = rax;
         if (rax == 0) {
             // je 0xBC8B8E4 (outside chunk 0) - not taken
         }
         rax = 0x100000001;
         *reinterpret_cast<uint64_t*>(s->r13 + 8) = rax;
-        rax = DATA_F09A740;
+        rax = native::imageBase() + RVA_F09A740;
         *reinterpret_cast<uint64_t*>(s->r13) = rax;
         s->rbx = s->slot(SLOT_348);
         s->rsi = s->slot(SLOT_330);
         s->r15 = s->slot(SLOT_340);
-        xmm0 = _mm_setzero_ps();
+        __m128 xmm0 = _mm_setzero_ps();
         *reinterpret_cast<__m128*>(s->r13 + 0x28) = xmm0;
         *reinterpret_cast<__m128*>(s->r13 + 0x18) = xmm0;
         *reinterpret_cast<uint64_t*>(s->r13 + 0x38) = 0xF;
         *reinterpret_cast<uint64_t*>(s->r13 + 0x40) = 0;
-        rax = DATA_F44B2C0;
+        rax = native::imageBase() + RVA_F44B2C0;
         *reinterpret_cast<uint64_t*>(s->r13 + 0x10) = rax;
         rax = s->r13 + 0x48;
         s->slot(SLOT_C48) = rax;
@@ -1352,17 +1351,17 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     // nop
     {
         // 0xbc8b005..0xbc8b0f6
-        rcx = s->slot(SLOT_620);
+        uint64_t rcx = s->slot(SLOT_620);
         if (rcx == 0) {
             // je 0xBC8B0D7
         } else {
             if (rcx == s->r12) {
                 // je 0xBC8B08B
-                rax = *reinterpret_cast<uint64_t*>(rcx);
+                uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                rdx = s->slot(SLOT_C48);
+                uint64_t rdx = s->slot(SLOT_C48);
                 // 0xbc8b092  call qword ptr [0xF99FFA0]
-                native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx));
+                reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
                 rcx = s->slot(SLOT_C60);
                 *reinterpret_cast<uint64_t*>(rcx + 0x80) = rax;
                 rcx = s->slot(SLOT_620);
@@ -1370,14 +1369,14 @@ void sub_bc8a380_chunk0(ChunkState* s) {
                     // je 0xBC8B0D7
                 } else {
                     if (rcx != s->r12) {
-                        rax = *reinterpret_cast<uint64_t*>(rcx);
+                        uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
                         rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
                         // 0xbc8b0c6  call qword ptr [0xF99FFA0]
-                        native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax));
+                        reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
                     }
                 }
             } else {
-                rax = s->slot(SLOT_C60);
+                uint64_t rax = s->slot(SLOT_C60);
                 *reinterpret_cast<uint64_t*>(rax + 0x80) = rcx;
             }
             // loc_bc8b0cc:
@@ -1385,11 +1384,11 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         }
         // loc_bc8b0d7:
         rcx = s->slot(SLOT_C60);
-        rax = rcx + 0x10;
+        uint64_t rax = rcx + 0x10;
         s->slot(SLOT_C40) = rax;
         s->r12 = rcx + 0x88;
         rcx = s->r12;
-        rdx = s->r14;
+        uint64_t rdx = s->r14;
         // 0xbc8b0f6  call 0xBC8C890
         native::sub_bc8c890(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     }
@@ -1486,7 +1485,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
     {
         // 0xbc8b0fc..0xbc8bb76 (chunk ends at 0xbc8bb76)
         s->slot(SLOT_C50) = s->r12;
-        xmm0 = _mm_setzero_ps();
+        __m128 xmm0 = _mm_setzero_ps();
         s->r12 = s->slot(SLOT_C60);
         *reinterpret_cast<__m128*>(s->r12 + 0x330) = xmm0;
         *reinterpret_cast<__m128*>(s->r12 + 0x320) = xmm0;
@@ -1507,14 +1506,14 @@ void sub_bc8a380_chunk0(ChunkState* s) {
             } else {
                 r13d = (uint32_t)rdx;
             }
-            rcx = *reinterpret_cast<uint64_t*>(DATA_1233E1A8);
-            rax = *reinterpret_cast<uint64_t*>(rcx);
+            uint64_t rcx = native::gameData<uint64_t>(RVA_1233E1A8);
+            uint64_t rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 8);
             if (rdx < 0xFFF) {
                 // jb 0xBC8B191
                 rdx = r13d + 1;
                 // 0xbc8b195  call qword ptr [0xF99FFA0]
-                native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx));
+                reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
                 s->r12 = rax;
                 if (rax == 0) {
                     // je 0xBC8B903 (outside chunk 0) - not taken
@@ -1522,7 +1521,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
             } else {
                 rdx = r13d + 0x28;
                 // 0xbc8b16c  call qword ptr [0xF99FFA0]
-                native::boundary::g_eea6040_thunk(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx));
+                reinterpret_cast<void(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
                 s->r12 = rax;
                 if (rax == 0) {
                     // je 0xBC8B8F4 (outside chunk 0) - not taken
@@ -1537,6 +1536,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
             s->r12 = s->slot(SLOT_C60);
         }
         // loc_bc8b1b5:
+        uint64_t rdx = 0;
         if (s->rbx >= 0x10) {
             rdx = s->rsi;
         } else {
@@ -1544,7 +1544,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         }
         *reinterpret_cast<uint64_t*>(s->r12 + 0x330) = s->r15;
         *reinterpret_cast<uint64_t*>(s->r12 + 0x338) = r13d;
-        rcx = s->r14;
+        uint64_t rcx = s->r14;
         uint64_t r8 = s->r15;
         // 0xbc8b1d7  call 0xEEC6EC0
         native::sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx));
@@ -1554,7 +1554,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         if (s->rsi == *reinterpret_cast<uint64_t*>(rcx + 0x18)) {
             // je 0xBC8B214
         } else {
-            rax = s->slot(SLOT_C40);
+            uint64_t rax = s->slot(SLOT_C40);
             *reinterpret_cast<uint64_t*>(s->rsi) = rax;
             *reinterpret_cast<uint64_t*>(s->rsi + 8) = s->r12;
             rax = *reinterpret_cast<uint64_t*>(rcx + 0x10);
@@ -1574,7 +1574,7 @@ void sub_bc8a380_chunk0(ChunkState* s) {
         uint64_t r9_val = s->r12 + 0xC;
         s->rbx = s->rsi;
         s->rbx -= *reinterpret_cast<uint64_t*>(r8_val);
-        rax = s->rbx;
+        uint64_t rax = s->rbx;
         rax >>= 4;
         s->r14 = rax + 1;
         s->r15 = rax;

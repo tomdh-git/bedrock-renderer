@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_c28bc30.h"
 #include "client/features/render/native/helpers/sub_6ae330.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -20,21 +16,6 @@ LIFT_FN(sub_c28bc30, "sub_c28bc30", 0xc28bc30, sub_c28bc30, nullptr);
 0xc28bcc1  call qword ptr [0xF99FFA0]
 0xc28bccd  call 0x6AE330
 #endif
-
-namespace {
-
-// sub_eea6040 via the vendor data slot at RVA 0xF99FFA0. This function's call sites never set
-// a flag argument (edx), so it is invoked with just the object pointer, matching the listing.
-void callEea6040(void* object)
-{
-    using Eea6040Callee = void (*)(void*);
-    auto fn = reinterpret_cast<Eea6040Callee>(
-        *reinterpret_cast<std::uintptr_t*>(
-            RewriteRegistry::imageBase() + ::kEea6040SlotRva));
-    fn(object);
-}
-
-} // namespace
 
 uintptr_t sub_c28bc30(sub_c28bc30_state* self)
 {
@@ -95,23 +76,23 @@ acquired:                                                                       
     if (InterlockedDecrement(reinterpret_cast<volatile long*>(&rdi->refCount)) != 0) {
         goto loop_increment;
     }
-    // 0xc28bca2..0xc28bcb1 mov rax,[rdi] ; mov rax,[rax] ; mov rcx,rdi ; call qword ptr [0xF99FFA0]
+    // 0xc28bca2..0xc28bcab mov rax,[rdi] ; mov rax,[rax] ; mov rcx,rdi ; call rax (CFG dispatch)
     {
-        void* vfptr0 = rdi->vfptr->dtor0;                                         // dead read of vfptr[0]
-        (void)vfptr0;
+        using Dtor0 = void (*)(void*);
+        auto fn = reinterpret_cast<Dtor0>(rdi->vfptr->dtor0);                     // 0xc28bca5 mov rax,[rax]
+        fn(rdi);                                                                 // 0xc28bcab call rax (rcx=rdi)
     }
-    callEea6040(rdi);                                                             // 0xc28bcab call qword ptr [0xF99FFA0] -> sub_eea6040(rdi)
     // 0xc28bcb1..0xc28bcb7 lock dec dword ptr [rdi+0xC] ; jne short loc_c28bc50
     if (InterlockedDecrement(reinterpret_cast<volatile long*>(&rdi->weakCount)) != 0) {
         goto loop_increment;
     }
-    // 0xc28bcb7..0xc28bcc7 mov rax,[rdi] ; mov rax,[rax+8] ; mov rcx,rdi ; call qword ptr [0xF99FFA0]
+    // 0xc28bcb7..0xc28bcc1 mov rax,[rdi] ; mov rax,[rax+8] ; mov rcx,rdi ; call rax (CFG dispatch)
     {
-        void* vfptr8 = rdi->vfptr->dtor8;                                         // dead read of vfptr[8]
-        (void)vfptr8;
+        using Dtor8 = void (*)(void*);
+        auto fn = reinterpret_cast<Dtor8>(rdi->vfptr->dtor8);                     // 0xc28bcba mov rax,[rax+8]
+        fn(rdi);                                                                 // 0xc28bcc1 call rax (rcx=rdi)
     }
-    callEea6040(rdi);                                                             // 0xc28bcc1 call qword ptr [0xF99FFA0] -> sub_eea6040(rdi)
-    goto loop_increment;                                                          // 0xc28bcc7 jmp short loc_c28bc50
+    goto loop_increment;                                                          // 0xc28bcc7..0xc28bcc7 jmp short loc_c28bc50
 
 epilogue:                                                                         // 0xc28bcc9..0xc28bcea lea rcx,[rsi+0x18] ; call 0x6AE330 ; xorps ; movups ; mov qword ; add rsp ; pops ; ret
     native::sub_6ae330(&self->nested);                                            // 0xc28bccd call 0x6AE330

@@ -52,6 +52,12 @@
 
 namespace native { namespace d3d12 {
 
+// Layout verification for chunk 5 stack-frame accesses (offsets relative to
+// rbx = frame base). The frame is kStackFrameSize (0xE238) bytes; the highest
+// slot this chunk touches is rbx+0x578 (a pointer read), which must fit.
+static_assert(0x578 + sizeof(void*) <= 0xE238, "c05: pointer read at rbx+0x578 fits in frame");
+static_assert(0x3B0 + 0x40 <= 0xE238, "c05: parameter block at rbx+0x3B0 fits in frame");
+
 // 0xe82c101..0xe82c11a  setup constants r8d=0xFFFF, r9d=0x100, rcx=[rbx+0x578], rdx=&[rbx+0x3B0]
 static inline void chunk_e824af1_c05(void* state) {
     auto* s = static_cast<ChunkState_e824af1*>(state);

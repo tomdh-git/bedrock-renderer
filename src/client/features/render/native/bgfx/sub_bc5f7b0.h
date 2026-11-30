@@ -1,6 +1,9 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
+
+// Callee 0xbc76380 is itself lifted (X1.bc76380; defined in
+// sub_bc76380.cpp as native::bgfx::sub_bc76380). Called directly per spec
+// section 6: the declaration must name the exact sub_<rva> symbol.
+#include "client/features/render/native/bgfx/sub_bc76380.h"
 
 namespace native {
 
@@ -38,14 +41,8 @@ static_assert(kBc5f7b0FrameSize == 0x50, "bc5f7b0: frame size 0x50");
 // edx = arg (uint32_t, carried in ebx), return eax = ebx (uint32_t) [V].
 extern "C" std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg);
 
-// Native symbol of the lifted callee 0xbc76380 (CALLEES list, X1.bc76380;
-// its definition lives in src/client/features/render/native/bgfx/sub_bc76380.cpp).
-// Call sites of 0xbc5f7b0: rcx = &savedPtr, rdx = ch (';' at 0xbc5f86e, 'm' at
-// 0xbc5f880; the callee reads the low byte only [V]), r8d = depth, r9 is never
-// read by the callee [V]. eax is consumed after both calls
-// (0xbc5f873 mov ebp,eax; 0xbc5f885 mov ebx,eax; 0xbc5f8af mov eax,ebx), so the
-// return type is uint32_t [V].
-extern "C" std::uint32_t Bc76380_lifted(std::uint64_t* slot, std::uint64_t counter,
-                                        std::uint32_t depth, std::uint32_t flags);
+// The callee declaration (native::bgfx::sub_bc76380, (slot, ch, depth, flags)
+// with r9 unused and eax returned) comes from the included sub_bc76380.h; the
+// call sites pass rcx=&savedPtr, rdx=ch, r8d=depth [V].
 
 } // namespace native

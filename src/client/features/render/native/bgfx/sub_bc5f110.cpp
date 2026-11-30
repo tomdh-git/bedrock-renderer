@@ -3,10 +3,6 @@
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 #include "client/features/render/native/helpers/sub_ebcf430.h"
 
-#include <cstdarg>
-#include <cstddef>
-#include <cstdint>
-#include <malloc.h>
 
 namespace native::bgfx {
 
@@ -39,16 +35,16 @@ extern "C" void sub_bc5f110(std::int32_t level, const char* fmt, std::uintptr_t 
 
     // 0xbc5f13a..0xbc5f156
     // rax = [0x1230A0C0]; rax ^= rbp; [rbp+0x1F90] = rax; rax = &[rbp+0x1FD0]; [rbp-0x78] = rax
-    frame.cookie = *reinterpret_cast<std::uintptr_t*>(kSubBc5f110CookieGlobal) ^ reinterpret_cast<std::uintptr_t>(&frame);
+    frame.cookie = native::gameData<std::uintptr_t>(kSubBc5f110CookieGlobal) ^ reinterpret_cast<std::uintptr_t>(&frame);
     frame.va_list_ptr = vaArgsPtr;
 
     // 0xbc5f156..0xbc5f164
     // cmp qword ptr [0x12ADF808],0 ; je 0xBC5F207
-    if (*reinterpret_cast<void**>(kSubBc5f110LoggerGlobal) == nullptr) {
+    if (native::gameData<void*>(kSubBc5f110LoggerGlobal) == nullptr) {
         // 0xbc5f207..0xbc5f217
         // rdx = [rbp-0x78]; rcx = rdi; call 0xEBCE470 ; call qword ptr [0xF9A8CB0]
         sub_ebce470(fmt, vaArgsPtr);
-        reinterpret_cast<void (*)()>(*reinterpret_cast<void**>(kSubBc5f110TerminateSlot))();
+        native::gameData<void (*)()>(kSubBc5f110TerminateSlot)();
         // 0xbc5f21d..0xbc5f231
         // rcx = [rbp+0x1F90]; rcx ^= rbp; call 0xE951550 ; int3
         sub_e951550(reinterpret_cast<void*>(frame.cookie ^ reinterpret_cast<std::uintptr_t>(&frame)));
@@ -75,16 +71,16 @@ extern "C" void sub_bc5f110(std::int32_t level, const char* fmt, std::uintptr_t 
     // rax = [rcx] ; rax = [rax+8] ; edx = esi (level) ; r8 = rbx (text) ;
     // call qword ptr [0xF99FFA0] (CFG dispatch of vtable slot 1)
     text[length] = 0;
-    void* const target = *reinterpret_cast<void**>(kSubBc5f110LoggerGlobal);
+    void* const target = native::gameData<void*>(kSubBc5f110LoggerGlobal);
     void** const vtable = *reinterpret_cast<void***>(target);
     using LogCall = void (*)(void*, std::int32_t, const char*);
-    const LogCall logCall = reinterpret_cast<LogCall>(vtable[kSubBc5f110LogVtableSlot]);
+    const LogCall logCall = reinterpret_cast<LogCall>(vtable[kSubBc5f110LogVtableSlot]);  // rax = vtable[1], the guarded indirect call's target
     logCall(target, level, text);                          // 0xbc5f1db  call qword ptr [0xF99FFA0]
 
     // 0xbc5f1e5..0xbc5f207
     // rax = [rbp+0x1F90]; rax ^= rbp; rcx = [0x1230A0C0]; cmp rcx,rax ; jne 0xBC5F21D ;
     // epilogue: lea rsp,[rbp+0x1F98]; pop rbx/rdi/rsi/rbp; ret
-    if (*reinterpret_cast<std::uintptr_t*>(kSubBc5f110CookieGlobal) !=
+    if (native::gameData<std::uintptr_t>(kSubBc5f110CookieGlobal) !=
         (frame.cookie ^ reinterpret_cast<std::uintptr_t>(&frame))) {
         // 0xbc5f21d..0xbc5f231
         // rcx = [rbp+0x1F90]; rcx ^= rbp; call 0xE951550 ; int3
@@ -108,11 +104,11 @@ extern "C" void sub_bc5f110(std::int32_t level, const char* fmt, std::uintptr_t 
 // Calls out of lifted code:
 //   sub_e9e7970 (0xe9e7970, boundary crt) - __chkstk, emitted by the compiler for the 0x2018 frame and the alloca
 //   sub_ebcf430 (0xebcf430, lift set) - native::sub_ebcf430, format into buffer
-//   [0xF99FFA0] (data slot, loader-resolved __guard_dispatch_icall) - dispatches vtable slot 1 of the logger
+//   [0xF99FFA0] (data slot, loader-resolved __guard_dispatch_icall) - the guarded indirect call dispatches the vtable target held in RAX; call the RAX value directly, never sub_eea6040
 //   sub_ebce470 (0xebce470, boundary crt) - format + fail-fast helper on the null-logger path
-//   [0xF9A8CB0] (data slot, loader-resolved terminate pointer) - read at call time
+//   [0xF9A8CB0] (data slot, loader-resolved terminate pointer) - read at call time via native::gameData
 //   sub_e951550 (0xe951550, boundary crt) - __security_check_cookie
-//   UNRESOLVED CALL = none: every call target is lifted or listed in docs/data/native_boundary.tsv
+//   All call targets are lifted or listed in docs/data/native_boundary.tsv.
 
 LIFT_FN(sub_bc5f110, "sub_bc5f110", 0xbc5f110, sub_bc5f110, nullptr);
 

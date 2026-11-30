@@ -1,5 +1,4 @@
 #pragma once
-#include <cstddef>
 
 static_assert(sizeof(void*) == 8, "x64 ABI");
 

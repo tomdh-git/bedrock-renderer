@@ -19,11 +19,11 @@ namespace native {
 0xeec59e0  jmp qword ptr [0xF9A7310]
 #endif
 
-void sub_eec59e0(void) {
+[[noreturn]] void sub_eec59e0(void) {
     // 0xeec59e0..0xeec59e6: jmp qword ptr [0xF9A7310] ; tail jump to std::_Xbad_function_call via data slot 0xF9A7310
-    return std::_Xbad_function_call();   // 0xeec59e0  jmp qword ptr [0xF9A7310]
+    std::_Xbad_function_call();   // 0xeec59e0  jmp qword ptr [0xF9A7310]
 }
 
 } // namespace native
 
-LIFT_FN(eec59e0, "sub_eec59e0", 0xEEC59E0, sub_eec59e0, nullptr);
+LIFT_FN(eec59e0, "sub_eec59e0", 0xEEC59E0, ::native::sub_eec59e0, nullptr);

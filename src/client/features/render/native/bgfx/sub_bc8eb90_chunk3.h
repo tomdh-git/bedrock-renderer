@@ -1,7 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 
@@ -45,7 +42,6 @@ struct ChunkState_bc8eb90_c03 {
 extern "C" void sub_9d6d0(void*, void*, void*, uint64_t);
 extern "C" void sub_eec6de0(void*, void*, uint64_t);
 extern "C" void sub_e935700(void*, uint64_t);
-extern "C" void sub_eea6040(void*);
 extern "C" void sub_9bc830(uint64_t);
 extern "C" void sub_e938cb0(void*);
 extern "C" void sub_79580(void*, void*);

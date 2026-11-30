@@ -1,8 +1,6 @@
 // LIFT 0xbc66c50 size 0x11e 1.26.62.01 Frame renderer lambda
 #include "client/features/render/native/bgfx/sub_bc66c50.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::bgfx {
 
@@ -15,7 +13,7 @@ namespace native::bgfx {
 // they are forward-declared in native (sub_bc66c50.h) and called directly, exactly
 // like the original direct calls. The os call goes through a native::Boundary
 // wrapper (spec section 6), resolving sub_ebdb740 from Sigs.json.
-native::Boundary<void*, std::uint16_t, std::uint16_t, std::uint16_t>
+native::Boundary<void*, void*, std::uint16_t, std::uint16_t, std::uint16_t>
     sub_ebdb740("sub_ebdb740");
 
 // Arguments/return (x64 Microsoft ABI): self = rcx, return in rax.
@@ -30,7 +28,7 @@ void* sub_bc66c50(void* self) {
     // 0xbc66c68..0xbc66c85: backend-tag fast path: gidx = [0x128767C8];
     // entry = ((uintptr_t*)__readgsqword(0x58))[gidx];
     // if (*(uint32_t*)(entry + 0x2D4C) == 0x78666762 ("bgfx")) -> fast path
-    const std::uint32_t gidx = *reinterpret_cast<const std::uint32_t*>(kGlobalRva);   // 0xbc66c68  mov eax,[0x128767C8]
+    const std::uint32_t gidx = native::gameData<std::uint32_t>(kGlobalRva);   // 0xbc66c68  mov eax,[0x128767C8]
     const std::uintptr_t tls = __readgsqword(kTlsOff);                                // 0xbc66c6e  mov rcx,gs:[0x58]
     const std::uintptr_t entry = reinterpret_cast<const std::uintptr_t*>(tls)[gidx];  // 0xbc66c77  mov rax,[rcx+rax*8]
     if (*reinterpret_cast<const std::uint32_t*>(entry + 0x2D4C) == kTagBgfx) {        // 0xbc66c7b cmp dword ptr [rax+0x2D4C],0x78666762 ; 0xbc66c85 jne short 0xBC66C93
@@ -75,7 +73,7 @@ void* sub_bc66c50(void* self) {
         reinterpret_cast<void*>(field_0x1CFD0C8), limit, count,
         static_cast<std::uint16_t>(count + 1u));
     // 0xbc66d04 nop
-    elem->field_0x6F0 = created;                                                     // 0xbc66d05 add rsi,rbx ; 0xbc66d08 mov [rsi+0x6F0],rax
+    elem->field_0x6F0 = reinterpret_cast<std::uint64_t>(created);                    // 0xbc66d05 add rsi,rbx ; 0xbc66d08 mov [rsi+0x6F0],rax
     elem->field_0x6AC = static_cast<std::uint8_t>(pick);                             // 0xbc66d0f mov [rsi+0x6AC],dil
     elem->field_0x694 = 0;                                                           // 0xbc66d16 mov qword ptr [rsi+0x694],0
 

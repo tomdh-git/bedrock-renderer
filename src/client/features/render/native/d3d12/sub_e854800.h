@@ -1,9 +1,10 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
+
 
 namespace native {
+#pragma pack(push, 1)
 struct Vec12 { void* p; float f; }; // placeholder, 12 bytes
+#pragma pack(pop)
 static_assert(sizeof(Vec12) == 12, "Vec12 size");
 
 // Layout constants

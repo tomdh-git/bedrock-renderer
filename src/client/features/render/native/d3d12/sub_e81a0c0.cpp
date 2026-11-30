@@ -3,14 +3,14 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "ptr");
 
 namespace {
 
-// Global allocator interface pointer: data slot [0x12ADF800] (VA = imageBase 0x140000000 + 0x12ADF800).
-constexpr uintptr_t kGAllocSlot = 0x1412ADF800ULL;
+// Global allocator interface pointer: data slot [0x12ADF800] (VA = imageBase + 0x12ADF800).
+// Read via native::gameData so the address is rebased at runtime; the game never loads at a
+// fixed VA, so 0x1412ADF800 must never be used as a pointer.
 // CFG dispatch thunk: [0xF99FFA0] = sub_eea6040 (`jmp rax`), loader-resolved
 // (docs/data/native_boundary.tsv, class vendor). Each `call qword ptr [0xF99FFA0]` in the
 // original tail-jumps to the rax preloaded immediately before the call, so the net effect is
@@ -35,7 +35,7 @@ inline void FreeList(uint64_t& g, void* head) {
         void* nxt = *reinterpret_cast<void**>(reinterpret_cast<char*>(cur) + 0x10);
         if (g) {
             Alloc(reinterpret_cast<void*>(g), cur, 0);          // free(cur)
-            g = *reinterpret_cast<uint64_t*>(kGAllocSlot);      // reload allocator
+            g = native::gameData<uint64_t>(0x12ADF800U);      // reload allocator
         }
         cur = nxt;
     }
@@ -66,7 +66,7 @@ inline void ResetBuf(void** pFirst, void** pLast, void** pEnd, uint64_t& g) {
             std::memmove(buf, first, reinterpret_cast<char*>(last) - reinterpret_cast<char*>(first));
         }
         void* old = first;
-        g = *reinterpret_cast<uint64_t*>(kGAllocSlot);       // reload allocator
+        g = native::gameData<uint64_t>(0x12ADF800U);       // reload allocator
         if (old) {
             if (g) Alloc(reinterpret_cast<void*>(g), old, 0); // free old buffer
         }
@@ -121,7 +121,7 @@ extern "C" void sub_e81a0c0(void* rcx) {
     //   0xe81a0fe  mov r8,[rdx]
     //   0xe81a101  mov rcx,[0x12ADF800]
     //   0xe81a10b  je 0xE81A174   (head == 0)
-    uint64_t g = *reinterpret_cast<uint64_t*>(kGAllocSlot);
+    uint64_t g = native::gameData<uint64_t>(0x12ADF800U);
     FreeList(g, *reinterpret_cast<void**>(reinterpret_cast<char*>(&self->vecA_first)));
 
     // 0xe81a174..0xe81a2de: reset vecA buffer (first/last/end at +0x48/+0x50/+0x58).
@@ -156,7 +156,7 @@ extern "C" void sub_e81a0c0(void* rcx) {
     void* buf = nullptr;
     if (g) {
         Alloc(reinterpret_cast<void*>(g), oldP08, 0);        // free old index buffer
-        g = *reinterpret_cast<uint64_t*>(kGAllocSlot);       // reload allocator
+        g = native::gameData<uint64_t>(0x12ADF800U);       // reload allocator
         if (g) {
             buf = Alloc(reinterpret_cast<void*>(g), nullptr, static_cast<uint64_t>(count) * 4 + 4);
         }

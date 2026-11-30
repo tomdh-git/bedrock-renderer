@@ -1,6 +1,5 @@
 // LIFT 0xbc8c890 size 0x435 1.26.62.01 sub_bc8c890
 #include "client/features/render/native/bgfx/sub_bc8c890.h"
-#include <cstring>
 
 // Layout assertions anchoring this file to the lifted function's header
 // (the full set of offset static_asserts lives in sub_bc8c890.h).

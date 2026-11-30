@@ -1,7 +1,7 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
+#include "client/features/render/native/Lift.h"
+
 
 namespace native::bgfx {
 
@@ -38,6 +38,21 @@ static_assert(offsetof(BgfxFrameBuilder, mField60) == 0x60);
 static_assert(offsetof(BgfxFrameBuilder, mField78) == 0x78);
 static_assert(offsetof(BgfxFrameBuilder, mField80) == 0x80);
 static_assert(sizeof(BgfxFrameBuilder) >= 0x81);
+
+// Allocator interface: vtable[1] is the allocate function (RCX = this, RDX = size) -> RAX = pointer or nullptr.
+using AllocatorAllocFn = void* (__fastcall*)(void* allocator_iface, std::uintptr_t size);
+
+// Data slot RVAs (1.26.62.01).
+static constexpr std::uintptr_t kRvaAllocatorPtr = 0x1233E1A8;  // [data_1233e1a8] global allocator pointer
+
+// sub_9bc830 (0x9bc830, boundary/alloc): allocator OOM handler. Called with RCX = allocation size. Noreturn.
+native::Boundary<void, std::uintptr_t> sub_9bc830("sub_9bc830");
+
+// sub_75720 (0x75720, boundary/crt): invalid_parameter handler. Called with RCX = offending size. Noreturn.
+native::Boundary<void, std::uintptr_t> sub_75720("sub_75720");
+
+// sub_eec6ec0 (0xeec6ec0, lift): memcpy-like tail forwarder. Signature: void* (void* dst, const void* src, uint64_t size).
+void* sub_eec6ec0(void* dst, const void* src, std::uint64_t size);
 
 // endFrame(BgfxFrameBuilder* this = rcx, void* frameData = rdx) -> BgfxFrameBuilder* (rax = this)
 BgfxFrameBuilder* endFrame(BgfxFrameBuilder* dst, void* src);

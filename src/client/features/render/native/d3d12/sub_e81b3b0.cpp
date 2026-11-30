@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout constants live in sub_e81b3b0.h; cross-check the target model here [V].
 static_assert(sizeof(void*) == 8, "e81b3b0: x64 target");
@@ -38,7 +36,7 @@ extern "C" bool sub_e81b3b0(void* self) {
     //   /GS cookie: rax = [0x1230A0C0]; xor rax,rsp; mov [rsp+0x28],rax.
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        native::gameData<std::uintptr_t>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     E81b3b0Context* ctx = static_cast<E81b3b0Context*>(self); // rdi = rcx throughout
 
@@ -103,7 +101,7 @@ extern "C" bool sub_e81b3b0(void* self) {
     const bool result = (id != std::uint64_t(-1));
 
     // 0xe81b495..0xe81b4a7: /GS epilogue. rcx = cookieStored ^ frame; cmp with [0x1230A0C0]; jne -> failure.
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // 0xe81b4ba..0xe81b4c2: failure path (cookie mismatch).
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot)); // 0xe81b4c2 call 0xE951550

@@ -4,8 +4,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::bgfx {
 
@@ -55,5 +53,17 @@ struct ChunkState_bc7f6e0_c01 {
     // rdi = [rbp+0x308] saved across the chunk (context pointer)
     uintptr_t rdi;
 };
+
+// Layout assertions for ChunkState_bc7f6e0_c01: one uintptr_t per live GP register at
+// chunk entry 0xbc80ed3, natural declaration order = rising offsets, no padding.
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rbp) == 0x00, "rbp at +0x00");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rsi) == 0x08, "rsi at +0x08");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rdx) == 0x10, "rdx at +0x10");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rax) == 0x18, "rax at +0x18");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rcx) == 0x20, "rcx at +0x20");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, r8) == 0x28, "r8 at +0x28");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, r9) == 0x30, "r9 at +0x30");
+static_assert(offsetof(ChunkState_bc7f6e0_c01, rdi) == 0x38, "rdi at +0x38");
+static_assert(sizeof(ChunkState_bc7f6e0_c01) == 0x40, "state size 0x40 (8 x uintptr_t)");
 
 } // namespace native::bgfx

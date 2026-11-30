@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/setVertexBuffers.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 // Layout constants live in setVertexBuffers.h; the target model is x64 [V].
 static_assert(sizeof(void*) == 8, "e81b4d0: x64 target");
@@ -33,7 +31,8 @@ extern "C" std::uint8_t setVertexBuffers(void* ctx, void* out, const void* draw,
     //   /GS: rax = [0x1230A0C0] ^ rsp; mov [rsp+0x50],rax.
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
+        native::gameData<std::uintptr_t>(kGblCookie) ^
+            reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     char* const c = static_cast<char*>(ctx);
     char* const o = static_cast<char*>(out);
@@ -76,7 +75,7 @@ loc_e81b547: // 0xe81b547..0xe81b563: pick the stream, read its handle, bail if 
     mask >>= tz;          // 0xe81b547 shr ebp,cl
     idx += tz;            // 0xe81b549 add r12d,ecx
     handle = *reinterpret_cast<const std::uint16_t*>(d + idx * kStreamStride + kStreamHandleOff); // 0xe81b54c movzx r13d,word ptr [rdi+r12*8+4]
-    g = *reinterpret_cast<char**>(kGblRenderD3D12); // 0xe81b552 mov rsi,[0x12BB4910]
+    g = native::gameData<char*>(kGblRenderD3D12); // 0xe81b552 mov rsi,[0x12BB4910]
     if (handle > kHandleMax) // 0xe81b55c cmp r13d,0xFFF ; 0xe81b563 ja 0xE81B650
         goto loc_e81b650;
 
@@ -112,7 +111,7 @@ loc_e81b547: // 0xe81b547..0xe81b563: pick the stream, read its handle, bail if 
         reinterpret_cast<void (*)(void*, std::uint32_t, void*)>(target)(       // 0xe81b5fc mov edx,1 ; 0xe81b601 lea r8 ; 0xe81b606 call qword ptr [0xF99FFA0]
             commandList, 1u, &barrier);
         // 0xe81b60c mov rax,[0x12BB4910] ; 0xe81b613 jmp 0xE81B650
-        g = *reinterpret_cast<char**>(kGblRenderD3D12);
+        g = native::gameData<char*>(kGblRenderD3D12);
         goto loc_e81b650;
     }
 
@@ -169,7 +168,7 @@ loc_e81b650: // 0xe81b650..0xe81b6b4: build out[numStreams] = {gpuVA+startVertex
     }
 
 epilogue: // 0xe81b6e9..0xe81b710: /GS cookie check, then return r15b
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) { // 0xe81b6f8 cmp rcx,rax ; 0xe81b6fb jne 0xE81B711
         // 0xe81b711..0xe81b71e: cookie mismatch -> __security_check_cookie (noreturn)
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot)); // 0xe81b719 call 0xE951550

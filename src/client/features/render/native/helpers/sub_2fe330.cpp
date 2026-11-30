@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_2fe330.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -118,7 +115,7 @@ uintptr_t sub_2fe330(sub_2fe330_rcx* a0, const sub_2fe330_rdx* a1, std::uint32_t
     a0->ff8[1] = 0;
     a0->f108 = 0;
     a0->ff0 = 0;
-    a0->fe0 = reinterpret_cast<void*>(0xF1B4480);  // "UNSET"
+    a0->fe0 = reinterpret_cast<void*>(native::imageBase() + 0xF1B4480);  // "UNSET"
     a0->fe8 = 5;
     a0->f110 = 0;
     a0->f128 = 0;

@@ -2,8 +2,6 @@
 #include "client/features/render/native/d3d12/sub_e817e50.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // Verbatim disassembly of [0xe817e50, 0xe81804e) (Minecraft Windows 1.26.62.01).
 #if 0
@@ -245,4 +243,4 @@ extern "C" void sub_e817e50(void* a0, unsigned short a1) {
 } } // namespace native::d3d12
 
 // Registry entry: NAME = Sigs.json symbol (sig anchors are appended at the milestone gate).
-LIFT_FN(sub_e817e50, "RendererContextD3D12 base slot 43", 0xe817e50, sub_e817e50, nullptr);
+LIFT_FN(sub_e817e50, "RendererContextD3D12 base slot 43", 0xe817e50, native::d3d12::sub_e817e50, nullptr);

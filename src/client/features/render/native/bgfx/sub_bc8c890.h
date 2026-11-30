@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -20,6 +18,7 @@ namespace native::bgfx {
 // The type has no public symbol name; VvFrameGraphBuilder is a local layout name.
 // Only offsets read or written by sub_0xbc8c890 are declared; padding is unnamed.
 // Verified against the disassembly of [0xbc8c890, 0xbc8ccc5).
+#pragma pack(push, 1)
 struct VvFrameGraphBuilder {
     uint8_t mBlock00[0x10];   // +0x00  16 bytes copied src->dst; src+0x8 additionally zeroed
     uint8_t mBlock10[0x10];   // +0x10  16 bytes copied src->dst, then zeroed on src
@@ -41,8 +40,9 @@ struct VvFrameGraphBuilder {
     float mField1A4;          // +0x1A4
     float mField1A8;          // +0x1A8
     uint8_t mBlock1AC[0x10];  // +0x1AC copied (ends at 0x1BC)
-    uint8_t mBlock1BC[0x10];  // +0x1BC copied (ends at 0x1CB)
-    uint8_t mBlock1CB[0x10];  // +0x1CB copied (ends at 0x1DC; overlaps last byte of mBlock1BC)
+    uint8_t mBlock1BC[0xF];   // +0x1BC copied (15 bytes; game writes 16 bytes overlapping mBlock1CB[0])
+    uint8_t mBlock1CB[0x10];  // +0x1CB copied (16 bytes; ends at 0x1DA)
+    uint8_t mPad1DB;          // +0x1DB  padding
     uint64_t mField1DC;       // +0x1DC copied
     float mField1E4;          // +0x1E4
     float mField1E8;          // +0x1E8
@@ -53,6 +53,7 @@ struct VvFrameGraphBuilder {
     uint8_t mPad1FE[0x2];     // +0x1FE
     float mBlock200[38];      // +0x200 38 floats copied (ends at 0x298)
 };
+#pragma pack(pop)
 static_assert(offsetof(VvFrameGraphBuilder, mBlock00) == 0x00);
 static_assert(offsetof(VvFrameGraphBuilder, mBlock10) == 0x10);
 static_assert(offsetof(VvFrameGraphBuilder, mField20) == 0x20);

@@ -2,7 +2,6 @@
 // Layout constants for chunk 0xe824ab7..0xe8262b7 of sub_e824ab7 (D3D12 draw executor, part 1/6)
 // Every offset below is the rbx-relative offset read/written by this chunk.
 // static_asserts are added as each offset is confirmed from the disassembly.
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
@@ -78,18 +77,20 @@ struct ChunkState_e824ab7_c00 {
     std::uint32_t flags_0x3B0;
 
     // ---- live registers across chunk entry/exit ----
-    std::uint64_t rdi;
-    std::uint64_t rsi;
-    std::uint64_t r9;
-    std::uint64_t r8;
-    std::uint64_t r10;
-    std::uint64_t r14;
-    std::uint64_t r15;
-    std::uint64_t r12;
-    std::uint64_t r13;
-    std::uint64_t rax;
-    std::uint64_t rcx;
-    std::uint64_t rdx;
+    // Use uintptr_t for registers that may hold pointers or integers interchangeably
+    std::uintptr_t rdi;
+    std::uintptr_t rsi;
+    std::uintptr_t r9;
+    std::uintptr_t r8;
+    std::uintptr_t r10;
+    std::uintptr_t r11;
+    std::uintptr_t r14;
+    std::uintptr_t r15;
+    std::uintptr_t r12;
+    std::uintptr_t r13;
+    std::uintptr_t rax;
+    std::uintptr_t rcx;
+    std::uintptr_t rdx;
 };
 
 } // namespace d3d12

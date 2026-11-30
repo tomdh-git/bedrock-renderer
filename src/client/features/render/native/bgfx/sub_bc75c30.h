@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -102,22 +100,17 @@ static_assert(sizeof(SlotObject) == kSlotObjectStride, "SlotObject stride 0x18")
 //   0xbc75c5c  call 0xEBDBF10    sub_ebdbf10(lock)              lock = ctx + 0x1C0
 //   0xbc75ec6  call 0xEBDBF20    sub_ebdbf20(lock)              on every path
 //   0xbc75e86/0xbc75eb2  call 0xEBCE390  sub_ebce390(dst, src, n)  memcpy-like copy
-// sub_eea6040 is a vendor boundary thunk (native_boundary.tsv: "thunk via data
-// slot 0xF99FFA0 (loader-resolved)"). The original does not call it by symbol:
-// 0xbc75cbe  mov r10,[0xF99FFA0] / 0xbc75cdc  call r10 (rule 69: read the
-// pointer from the slot at call time and call it as a function pointer).
-// Called as (g, slot->ptr, 0, 0, 0, 0) with g = *(void**)0x12ADF800; return
-// value unused. Declared here to document the native symbol; the callsite
-// reads data slot 0xF99FFA0 at call time.
+// The fourth call site (0xbc75cdc) is an indirect call through a vtable:
+//   0xbc75cb4  mov rdx,[rbx]             ; rdx = slot->ptr
+//   0xbc75cb7  mov rax,[rcx]             ; rax = g->vtable
+//   0xbc75cba  mov rax,[rax+8]           ; rax = g->vtable[1] (real target)
+//   0xbc75cbe  mov r10,[0xF99FFA0]       ; r10 = thunk (sub_eea6040 = jmp rax)
+//   0xbc75cdc  call r10                  ; calls g->vtable[1](g, slot->ptr, 0, 0, 0, 0)
+// The thunk sub_eea6040 is the compiler's indirect-call guard; it is never
+// called by symbol. The lift calls g->vtable[1] directly.
 extern "C" void sub_ebdbf10(void* lock);
 extern "C" void sub_ebce390(void* dst, const void* src, std::uint32_t n);
 extern "C" void sub_ebdbf20(void* lock);
-extern "C" void sub_eea6040(void* a1, void* a2, std::uint32_t a3,
-                            std::uint32_t a4, std::uint64_t a5,
-                            std::uint64_t a6);
-
-using Eea6040Fn = void (*)(void*, void*, std::uint32_t, std::uint32_t,
-                            std::uint64_t, std::uint64_t);
 
 // Lifted function: 0xbc75c30, size 0x2a9, returns void.
 // x64 Microsoft ABI: rcx = ctx (Ctx*), edx = idx (std::uint16_t, zero extended);

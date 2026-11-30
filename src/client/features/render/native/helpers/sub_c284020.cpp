@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_c284020.h"
 #include "client/features/render/native/helpers/sub_c28bc30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 
@@ -25,7 +22,7 @@ LIFT_FN(sub_c284020, "sub_c284020", 0xc284020, sub_c284020, nullptr);
 // Verbatim call instructions from the disassembly of [0xc284020, 0xc28412b) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
-// Two indirect calls go through data slot 0xF99FFA0 (vendor release thunk, no static target by design).
+// Two indirect calls are control-flow-guard dispatches (target is the value in RAX).
 // One direct call goes to sub_e935700 (lift-set callee, forwarded to sub_392960).
 // One direct call goes to sub_c28bc30 (lift-set callee).
 // One indirect call goes through data slot 0xF9A8C78 (abort/corruption path, then int3).
@@ -134,14 +131,17 @@ L_0xc284079:;
         // 0xc284088  mov rax,[rbx]
         // 0xc28408b  mov rax,[rax]
         // 0xc28408e  mov rcx,rbx
-        // 0xc284091  call qword ptr [0xF99FFA0]                ; [data_f99ffa0] = sub_eea6040
+        // 0xc284091  call qword ptr [0xF99FFA0]
         // 0xc284097  lock dec dword ptr [rbx+0xC]
         // 0xc28409b  jne short 0xC284070                       ; -> loc_c284070
         // -> if (Dec ?, ?) != 0 goto L_0xc284070
         // -> if (Dec ?, ?) == 0 goto L_0xc28409d
         {
-            release_fn eea6040 = *reinterpret_cast<release_fn*>(static_cast<uintptr_t>(0xF99FFA0));
-            eea6040(rbx);
+            // 0xc284088  mov rax,[rbx]
+            // 0xc28408b  mov rax,[rax]
+            auto rax0 = *reinterpret_cast<void**>(rbx);
+            auto fn0 = *reinterpret_cast<release_fn*>(rax0);
+            fn0(rbx);
             if (::InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<uint8_t*>(rbx) + 0xC)) != 0)
                 goto L_0xc284070;
 
@@ -149,11 +149,10 @@ L_0xc284079:;
             // 0xc28409d  mov rax,[rbx]
             // 0xc2840a0  mov rax,[rax+8]
             // 0xc2840a4  mov rcx,rbx
-            // 0xc2840a7  call qword ptr [0xF99FFA0]           ; [data_f99ffa0] = sub_eea6040
-            // 0xc2840ad  jmp short 0xC284070                  ; -> loc_c284070
-            // -> if jmp goto L_0xc284070
-            eea6040 = *reinterpret_cast<release_fn*>(static_cast<uintptr_t>(0xF99FFA0));
-            eea6040(rbx);
+            // 0xc2840a7  call qword ptr [0xF99FFA0]
+            auto rax1 = *reinterpret_cast<void**>(rbx);
+            auto fn1 = *reinterpret_cast<release_fn*>(reinterpret_cast<uint8_t*>(rax1) + 8);
+            fn1(rbx);
         }
     }
     goto L_0xc284070;
@@ -243,7 +242,7 @@ L_0xc2840f4:
     // int3 is not reproduced (no placeholder debugbreak); the slot call is the observable action.
 L_0xc284111:;
     {
-        abort_fn slot = *reinterpret_cast<abort_fn*>(static_cast<uintptr_t>(0xF9A8C78));
+        abort_fn slot = native::gameData<abort_fn>(0xF9A8C78);
         return slot(0, 0, 0, 0);
     }
 }

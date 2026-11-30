@@ -15,10 +15,6 @@ namespace native {
 // loop if sub_e92a350 returns non-zero. Unlocks the mutex and returns 1 if the loop
 // broke early, 0 if it ran to completion.
 //
-// sub_e92a350 is not classified in native_functions.tsv or native_boundary.tsv; the
-// call site is documented in docs/progress/oc_U-EX7.e92a800.md under the callee-status section.
-// No wrapper is invented for it.
-//
 // Verbatim instructions of the function (matches rdis dis 0xe92a800 0xbf):
 #if 0
 e92a800  push rbp
@@ -86,16 +82,13 @@ int sub_e92a800(void* a0, void* arg2)
 {
     // 0xe92a800..0xe92a824: prologue (push rbp,r14,rsi,rdi,rbx; sub rsp,0x30; lea rbp;
     // mov [rbp-8],-2; mov rdi,rdx; mov rsi,rcx; lea rbx,[rcx+0x30]) then lock the mutex
-    // at a0+0x30 via _Mtx_lock (sub_eec59f0 is an indirect tail jump through slot 0xF9A75A8
-    // to this same target; we call ::_Mtx_lock directly so we can inspect its _Thrd_result
-    // return). _Mtx_t is the MSVC CRT's opaque mutex handle type; a0+0x30 holds the address
-    // of the embedded mutex, which we pass to ::_Mtx_lock / ::_Mtx_unlock directly.
+    // at a0+0x30 via sub_eec59f0 (_Mtx_lock through data slot 0xF9A75A8).
     _Mtx_t mtx = reinterpret_cast<_Mtx_t>(
         reinterpret_cast<uint8_t*>(a0) + sub_e92a800Layout::kMutexOffset);
-    _Thrd_result lockResult = ::_Mtx_lock(mtx);   // 0xe92a824  call 0xEEC59F0   ; sub_eec59f0 = _Mtx_lock via slot 0xF9A75A8
+    int lockResult = static_cast<int>(native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(mtx)));   // 0xe92a824  call 0xEEC59F0   ; sub_eec59f0 = _Mtx_lock via slot 0xF9A75A8
 
     // 0xe92a829  test eax,eax ; 0xe92a82b  jne short 0xE92A8A3  : lock failed -> throw error 5
-    if (static_cast<int>(lockResult) != 0) {
+    if (lockResult != 0) {
         // loc_e92a8a3:  0xe92a8a3  mov ecx,5 ; 0xe92a8a8  call 0xEEC5A00   (std::_Throw_Cpp_error, never returns)
         native::sub_eec5a00(5);   // 0xe92a8a8  call 0xEEC5A00
         // Unreachable: _Throw_Cpp_error throws (mirrors the original which never continues past this call).
@@ -144,10 +137,10 @@ int sub_e92a800(void* a0, void* arg2)
         }
         // 0xe92a875  mov r8,[rsi+0x128]  : ptr128 = a0+0x128
         // 0xe92a87c  mov rdx,rdi         : arg2
-        // 0xe92a87f  call 0xE92A350      : sub_e92a350(element, arg2, ptr128)  ; callee not in either native table
+        // 0xe92a87f  call 0xE92A350      : sub_e92a350(element, arg2, ptr128)
         void* ptr128 = reinterpret_cast<void*>(
             *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(a0) + sub_e92a800Layout::kCalleeArgOffset));
-        int callResult = sub_e92a350(element, arg2, ptr128);   // 0xe92a87f  call 0xE92A350
+        int callResult = native::helpers::sub_e92a350(element, reinterpret_cast<std::uint64_t>(arg2), ptr128);   // 0xe92a87f  call 0xE92A350
         // 0xe92a884  nop
         // 0xe92a885  jmp short 0xE92A842 ; 0xe92a842  lea rcx,[rbx+1]
         index = current + 1;
@@ -159,8 +152,7 @@ int sub_e92a800(void* a0, void* arg2)
 
     // loc_e92a887: 0xe92a887  cmp rbx,r14 ; 0xe92a88a  setb bl  : bl = (current < count)
     // 0xe92a88d  mov rcx,[rbp-0x10]  ;  0xe92a891  call 0xEEC5A10  : _Mtx_unlock(mtx) (sub_eec5a10 = _Mtx_unlock via slot 0xF9A75B8)
-    ::_Mtx_unlock(mtx);   // 0xe92a891  call 0xEEC5A10   ; sub_eec5a10 = _Mtx_unlock via slot 0xF9A75B8
-    // 0xe92a896  mov eax,ebx  : return = (current < count) ? 1 : 0
+    native::sub_eec5a10(mtx);   // 0xe92a891  call 0xEEC5A10   ; sub_eec5a10 = _Mtx_unlock via slot 0xF9A75B8    // 0xe92a896  mov eax,ebx  : return = (current < count) ? 1 : 0
     // 0xe92a898..0xe92a8a2: add rsp,0x30; pop rbx,rdi,rsi,r14,rbp; ret
     return static_cast<int>(current < count);   // 0xe92a88a  setb bl ; 0xe92a896  mov eax,ebx
 }

@@ -2,8 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_bc04530.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -82,10 +80,10 @@ void sub_bc04530(PassBodyD* a0, std::uint64_t a1) {
     // 0xbc0459e  call qword ptr [0xF99FFA0]                ; [data_f99ffa0] = sub_eea6040; body `jmp rax` -> target(obj2, &saved_3a8)
     void** const obj2_vtable = *reinterpret_cast<void***>(obj2);  // 0xbc04593 mov rax,[rcx]
     void* const target1 = obj2_vtable[2];                  // 0xbc04596 mov rax,[rax+0x10]  (vtable[0x10/8=2])
-    (void)target1;  // keep RAX = target1 for sub_eea6040's `jmp rax`
     // 0xbc0459a  lea rdx,[rbp-0x18]                         ; RDX = &saved_3a8
     // 0xbc0459e  call qword ptr [0xF99FFA0]                ; -> sub_eea6040: jmp rax -> target1(obj2)
-    boundary::g_eea6040_thunk(obj2, reinterpret_cast<void*>(&saved_3a8));           // 0xbc0459e call qword ptr [0xF99FFA0]
+    using CallbackFn = void (*)(void*, void*);
+    reinterpret_cast<CallbackFn>(target1)(obj2, &saved_3a8);  // 0xbc0459e call qword ptr [0xF99FFA0]
 
     // 0xbc045a4  nop                                        ; (padding after call, no semantic effect)
     // 0xbc045a5  mov rax,[rbp-0x10]                         ; R obj1
@@ -106,10 +104,10 @@ void sub_bc04530(PassBodyD* a0, std::uint64_t a1) {
             // 0xbc045c9  call qword ptr [0xF99FFA0]        ; [data_f99ffa0] = sub_eea6040; jmp rax -> destructor(old_ref)
             void** const old_vtable = *reinterpret_cast<void***>(old_ref);  // 0xbc045c0 mov rax,[rsi]
             void* const destructor = old_vtable[0];        // 0xbc045c3 mov rax,[rax]  (vtable[0])
-            (void)destructor;  // keep RAX = destructor for sub_eea6040's `jmp rax`
             // 0xbc045c6  mov rcx,rsi                        ; RCX = old_ref
             // 0xbc045c9  call qword ptr [0xF99FFA0]        ; -> sub_eea6040: jmp rax -> destructor(old_ref)
-            boundary::g_eea6040_thunk(old_ref, nullptr);   // 0xbc045c9 call qword ptr [0xF99FFA0]
+            using DestructorFn = void (*)(void*);
+            reinterpret_cast<DestructorFn>(destructor)(old_ref);  // 0xbc045c9 call qword ptr [0xF99FFA0]
 
             // 0xbc045cf  lock dec dword ptr [rsi+0xC]      ; W old_ref+0xC  weak release
             // 0xbc045d3  jne short 0xBC045E6               ; not taken when weak reached 0
@@ -120,10 +118,10 @@ void sub_bc04530(PassBodyD* a0, std::uint64_t a1) {
                 // 0xbc045dc  mov rcx,rsi                    ; RCX = old_ref
                 // 0xbc045df  call qword ptr [0xF99FFA0]    ; [data_f99ffa0] = sub_eea6040; jmp rax -> deleter(old_ref)
                 void* const deleter = old_vtable[1];       // 0xbc045d5 mov rax,[rsi] ; 0xbc045d8 mov rax,[rax+8]  (vtable[8/8=1])
-                (void)deleter;  // keep RAX = deleter for sub_eea6040's `jmp rax`
                 // 0xbc045dc  mov rcx,rsi                    ; RCX = old_ref
                 // 0xbc045df  call qword ptr [0xF99FFA0]    ; -> sub_eea6040: jmp rax -> deleter(old_ref)
-                boundary::g_eea6040_thunk(old_ref, nullptr);  // 0xbc045df call qword ptr [0xF99FFA0]
+                using DeleterFn = void (*)(void*);
+                reinterpret_cast<DeleterFn>(deleter)(old_ref);  // 0xbc045df call qword ptr [0xF99FFA0]
             }
         }
     }

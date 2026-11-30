@@ -3,8 +3,6 @@
 #include "client/features/render/rewrite/RewriteVerify.h"
 #include "sdk/SigManager.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // sub_e83aaa0: RendererContextD3D12 base slot 59 (size 0x10d, 1.26.62.01).
 // Layout constants and static asserts for the lifted body.

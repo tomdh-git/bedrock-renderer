@@ -3,8 +3,6 @@
 #include "client/features/render/native/bgfx/sub_bcbe100.h"
 #include "client/features/render/native/bgfx/sub_bcbe410.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 static_assert(sizeof(void*) == 8, "x64 ABI");
 
@@ -45,7 +43,7 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
             // 0xbcbe139  cmp r8b,0x30
             if (r8b != 0x30) {
                 // 0xbcbe23a  call 0xBCBE410
-    // 0xbcbe23f  int3
+        // 0xbcbe23f  int3
                 native::bgfx::sub_bcbe410();
                 __debugbreak();
                 return;
@@ -62,13 +60,15 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
     const unsigned char* rsi = rdx + r9 - 1;
     uint64_t r10 = 0;
     uint32_t ebx = 0;
+    uint32_t r11d = 0;
     // 0xbcbe16a loop
     while (true) {
         const unsigned char* r14 = rdi - 0x20;
         uint64_t r15 = r9 - 1;
         const unsigned char* r12 = rsi;
         uint64_t r8 = 0;
-        uint32_t r11d = 0;
+        // 0xbcbe178  xor r11d,r11d
+        r11d = 0;
         // 0xbcbe180 loop
         while (true) {
             // 0xbcbe180  movzx r13d,byte ptr [r12]
@@ -86,6 +86,7 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
                 __debugbreak();
                 return;
             }
+            // 0xbcbe1a2  or ebp,r11d
             r11d |= ebp;
             // 0xbcbe1a5  cmp r15,r8
             if (r15 == r8) {
@@ -95,11 +96,13 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
             }
             // 0xbcbe1aa  movzx r13d,byte ptr [r12-1]
             r13b = r12[-1];
+            // 0xbcbe1b0  xor r11d,r11d
             uint32_t tmp = 0;
+            // 0xbcbe1b3  cmp r13b,0x31
             if (r13b == 0x31) tmp = 1;
             // 0xbcbe1bb  lea ecx,[r8+1]
             unsigned char sh = (unsigned char)(r8 + 1);
-            // 0xbcbe1bf  shl r11d,cl  (r11d here is tmp)
+            // 0xbcbe1bf  shl r11d,cl
             tmp <<= sh;
             r13b &= 0xFE;
             if (r13b != 0x30) {
@@ -107,9 +110,7 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
                 __debugbreak();
                 return;
             }
-            r11d = tmp | (r11d & ~0u); // or r11d,ebp already done above? 
-            // Actually: or r11d,ebp was: r11d |= ebp before; then r11d = (tmp<<sh) | ebp
-            // redo carefully:
+            // 0xbcbe1cc  or r11d,ebp
             r11d = tmp | ebp;
             // 0xbcbe1cf  cmp r8,0x1E
             if (r8 == 0x1E) {
@@ -117,6 +118,7 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
                 ++r10;
                 rsi -= 0x20;
                 r9 -= 0x20;
+                // 0xbcbe1fb  mov ebx,r11d
                 ebx = r11d;
                 rdi = r14;
                 if (rdx == r14) {
@@ -132,12 +134,18 @@ void sub_bcbe100(uint32_t* out, const void* a1) {
             }
         }
         // 0xbcbe20f
+        // 0xbcbe20f  xor ecx,ecx
+        // 0xbcbe211  cmp rdi,rdx
+        // 0xbcbe214  setne cl
+        // 0xbcbe217  cmove r11d,ebx
         uint32_t ecx = (rdi != rdx) ? 1 : 0;
         if (rdi == rdx) r11d = ebx;
+        // 0xbcbe21b  add r10,rcx
         r10 += ecx;
-        // 0xbcbe21e
+        // 0xbcbe21e  test r10,r10
+        // 0xbcbe221  jne short 0xBCBE226
         if (r10 != 0) break;
-        // 0xbcbe223
+        // 0xbcbe223  xor r11d,r11d
         r11d = 0;
         break;
     }
@@ -148,4 +156,4 @@ done:
 
 } // namespace native::bgfx
 
-LIFT_FN(sub_bcbe100, "sub_bcbe100", 0xbcbe100, sub_bcbe100, nullptr);
+LIFT_FN(sub_bcbe100, "sub_bcbe100", 0xbcbe100, native::bgfx::sub_bcbe100, nullptr);

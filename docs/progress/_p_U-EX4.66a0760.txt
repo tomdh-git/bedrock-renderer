@@ -1,0 +1,757 @@
+UNIT U-EX4.66a0760: lift the function at 0x66a0760 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
+
+PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
+  * src/client/features/render/native/helpers/sub_66a0760.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
+  * src/client/features/render/native/helpers/sub_66a0760.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
+  * docs/functions/66a0760.md  dossier skeleton with a ## DECISIONS section.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x66a0760`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x66A0760.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+
+RESULT FILE docs/progress/oc_U-EX4.66a0760.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+
+DATA ROW AND CALLEES (orchestrator data file):
+FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
+0x66a0760	0x87	3	4	framebuilder	D0		group insert UI	0x567db00	0xe935740,0xe938cb0,0xe938d70
+
+CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; id, name, header):
+X5.567db00		lifted header: src/client/features/render/native\helpers\sub_567db00.h
+
+
+STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
+# ctxpack build 0x66a0760
+
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+
+## HEADER
+  rva        : 0x66a0760
+  size       : 0x87 (135 bytes)
+  depth      : 
+  D-rank     : [open] (not derivable from static data)
+  callees    : 4 (direct), depth 1
+  callers    : 1
+
+## EXACT LISTING (0x66a0760..0x66a07e7)
+```
+sub_66a0760  [0x66a0760..0x66a2760)  size 0x2000  5 xrefs in
+  66a0760  push rbp                                      
+  66a0761  push rsi                                      
+  66a0762  sub rsp,0x28                                  
+  66a0766  lea rbp,[rsp+0x20]                            
+  66a076b  mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE        
+  66a0773  mov rsi,[rcx]                                 ; R a0+0x0
+  66a0776  test rsi,rsi                                  
+  66a0779  je short 0x66A07A2                            ; -> loc_66a07a2
+  66a077b  mov eax,[0x129CA5E0]                          ; [data_129ca5e0]
+  66a0781  mov ecx,[0x128767C8]                          ; [data_128767c8]
+  66a0787  mov rdx,gs:[0x58]                             
+  66a0790  mov rcx,[rdx+rcx*8]                           
+  66a0794  cmp eax,[rcx+4]                               
+  66a079a  jg short 0x66A07AB                            ; -> loc_66a07ab
+
+loc_66a079c:  ; from 66a07be, 66a07e5
+  66a079c  movzx eax,byte ptr [rsi+0x10]                 ; R *(a0+0x0)+0x10
+  66a07a0  jmp short 0x66A07A4                           ; -> loc_66a07a4
+
+loc_66a07a2:  ; from 66a0779
+  66a07a2  xor eax,eax                                   
+
+loc_66a07a4:  ; from 66a07a0
+  66a07a4  add rsp,0x28                                  
+  66a07a8  pop rsi                                       
+  66a07a9  pop rbp                                       
+  66a07aa  ret                                           
+
+loc_66a07ab:  ; from 66a079a
+  66a07ab  lea rcx,[0x129CA5E0]                          ; [data_129ca5e0]
+  66a07b2  call 0xE938CB0                                ; -> sub_e938cb0
+  66a07b7  cmp dword ptr [0x129CA5E0],0xFFFFFFFF         ; [data_129ca5e0]
+  66a07be  jne short 0x66A079C                           ; -> loc_66a079c
+  66a07c0  lea rcx,[0x129CA568]                          ; [data_129ca568]
+  66a07c7  call 0x567DB00                                ; -> sub_567db00
+  66a07cc  nop                                           
+  66a07cd  lea rcx,[0x567DBA0]                           ; [sub_567dba0]
+  66a07d4  call 0xE935740                                ; -> sub_e935740
+  66a07d9  lea rcx,[0x129CA5E0]                          ; [data_129ca5e0]
+  66a07e0  call 0xE938D70                                ; -> sub_e938d70
+  66a07e5  jmp short 0x66A079C                           ; -> loc_66a079c
+  66a07e7  nop [rax+rax]                                 ; R ret@e938d70+0x0+idx
+  66a07f0  mov [rsp+0x10],rdx                            
+  66a07f5  push rbp                                      
+  66a07f6  push rsi                                      
+  66a07f7  sub rsp,0x28                                  
+  66a07fb  lea rbp,[rdx+0x20]                            
+  66a07ff  lea rcx,[0x129CA5E0]                          ; [data_129ca5e0]
+  66a0806  call 0xE938D30                                ; -> sub_e938d30
+  66a080b  nop                                           
+  66a080c  add rsp,0x28                                  
+  66a0810  pop rsi                                       
+  66a0811  pop rbp                                       
+  66a0812  ret                                           
+  66a0813  int3                                          
+  66a0814  int3                                          
+  66a0815  int3                                          
+  66a0816  int3                                          
+  66a0817  int3                                          
+  66a0818  int3                                          
+  66a0819  int3                                          
+  66a081a  int3                                          
+  66a081b  int3                                          
+  66a081c  int3                                          
+  66a081d  int3                                          
+  66a081e  int3                                          
+  66a081f  int3                                          
+  66a0820  push rsi                                      
+  66a0821  sub rsp,0x20                                  
+  66a0825  mov rax,[rcx]                                 
+  66a0828  test rax,rax                                  
+  66a082b  je short 0x66A0841                            ; -> loc_66a0841
+  66a082d  cmp byte ptr [rax],1                          
+  66a0830  jne short 0x66A0841                           ; -> loc_66a0841
+  66a0832  mov rcx,[rcx+0x10]                            
+  66a0836  mov eax,0xC0                                  
+  66a083b  add rax,[rcx+0x18]                            
+  66a083f  jmp short 0x66A0869                           ; -> loc_66a0869
+
+loc_66a0841:  ; from 66a082b, 66a0830
+  66a0841  mov ecx,[0x129FB168]                          ; [data_129fb168]
+  66a0847  mov eax,[0x128767C8]                          ; [data_128767c8]
+  66a084d  mov rdx,gs:[0x58]                             
+  66a0856  mov rdx,[rdx+rax*8]                           
+  66a085a  lea rax,[0x129FB158]                          ; [data_129fb158]
+  66a0861  cmp ecx,[rdx+4]                               
+  66a0867  jg short 0x66A086F                            ; -> loc_66a086f
+
+loc_66a0869:  ; from 66a083f, 66a08a2
+  66a0869  add rsp,0x20                                  
+  66a086d  pop rsi                                       
+  66a086e  ret                                           
+
+loc_66a086f:  ; from 66a0867
+  66a086f  mov rsi,rax                                   
+  66a0872  lea rcx,[0x129FB168]                          ; [data_129fb168]
+  66a0879  call 0xE938CB0                                ; -> sub_e938cb0
+  66a087e  cmp dword ptr [0x129FB168],0xFFFFFFFF         ; [data_129fb168]
+  66a0885  jne short 0x66A089F                           ; -> loc_66a089f
+  66a0887  lea rcx,[0x675DEA0]                           ; [sub_675dea0]
+  66a088e  call 0xE935740                                ; -> sub_e935740
+  66a0893  lea rcx,[0x129FB168]                          ; [data_129fb168]
+  66a089a  call 0xE938D70                                ; -> sub_e938d70
+
+loc_66a089f:  ; from 66a0885
+  66a089f  mov rax,rsi                                   
+  66a08a2  jmp short 0x66A0869                           ; -> loc_66a0869
+  66a08a4  int3                                          
+  66a08a5  int3                                          
+  66a08a6  int3                                          
+  66a08a7  int3                                          
+  66a08a8  int3                                          
+  66a08a9  int3                                          
+  66a08aa  int3                                          
+  66a08ab  int3                                          
+  66a08ac  int3                                          
+  66a08ad  int3                                          
+  66a08ae  int3                                          
+  66a08af  int3                                          
+  66a08b0  push rbp                                      
+  66a08b1  push r15                                      
+  66a08b3  push r14                                      
+  66a08b5  push r13                                      
+  66a08b7  push r12                                      
+  66a08b9  push rsi                                      
+  66a08ba  push rdi                                      
+  66a08bb  push rbx                                      
+  66a08bc  sub rsp,0xA8                                  
+  66a08c3  lea rbp,[rsp+0x80]                            
+  66a08cb  movaps [rbp+0x10],xmm6                        
+  66a08cf  mov qword ptr [rbp+8],0xFFFFFFFFFFFFFFFE      
+  66a08d7  mov rsi,rcx                                   
+  66a08da  mov rax,[rcx]                                 
+  66a08dd  mov r14,[rax]                                 
+  66a08e0  mov r15,[rax+8]                               
+  66a08e4  cmp r14,r15                                   
+  66a08e7  je 0x66A099E                                  ; -> loc_66a099e
+  66a08ed  lea rdi,[rbp-0x40]                            
+  66a08f1  lea rbx,[rbp-0x20]                            
+  66a08f5  jmp short 0x66A090D                           ; -> loc_66a090d
+  66a08f7  nop [rax+rax]                                 
+
+loc_66a0900:  ; from 66a0953, 66a0966, 66a0999
+  66a0900  add r14,0x18                                  
+  66a0904  cmp r14,r15                                   
+  66a0907  je 0x66A099E                                  ; -> loc_66a099e
+
+loc_66a090d:  ; from 66a08f5
+  66a090d  mov rax,[rsi+0x48]                            
+  66a0911  movzx r8d,word ptr [rsi+0x52]                 
+  66a0916  mov ecx,r8d                                   
+  66a0919  shl ecx,4                                     
+  66a091c  lea rdx,[rcx+rcx*2]                           
+  66a0920  mov rcx,rax                                   
+  66a0923  test r8,r8                                    
+  66a0926  je short 0x66A0960                            ; -> loc_66a0960
+  66a0928  mov r8,[r14]                                  
+  66a092b  mov r9,rdx                                    
+  66a092e  mov rcx,rax                                   
+  66a0931  nop [rax+rax]                                 
+
+loc_66a0940:  ; from 66a0951
+  66a0940  mov r10,[rcx]                                 
+  66a0943  cmp [r10+0x28],r8                             
+  66a0947  je short 0x66A0960                            ; -> loc_66a0960
+  66a0949  add rcx,0x30                                  
+  66a094d  add r9,0xFFFFFFFFFFFFFFD0                     
+  66a0951  jne short 0x66A0940                           ; -> loc_66a0940
+  66a0953  jmp short 0x66A0900                           ; -> loc_66a0900
+  66a0955  nop [rax+rax]                                 
+
+loc_66a0960:  ; from 66a0926, 66a0947
+  66a0960  add rdx,rax                                   
+  66a0963  cmp rcx,rdx                                   
+  66a0966  jae short 0x66A0900                           ; -> loc_66a0900
+  66a0968  lea r8,[r14+8]                                
+  66a096c  sub ecx,eax                                   
+  66a096e  shr ecx,4                                     
+  66a0971  imul eax,ecx,0xFFFFAAAB                       
+  66a0977  mov [rbp-0x40],ax                             
+  66a097b  mov byte ptr [rbp-0x3E],1                     
+  66a097f  mov byte ptr [rbp-0x14],0                     
+  66a0983  mov dword ptr [rsp+0x20],0                    
+  66a098b  mov rcx,rsi                                   
+  66a098e  mov rdx,rdi                                   
+  66a0991  mov r9,rbx                                    
+  66a0994  call 0xBCABA00                                ; -> sub_bcaba00
+  66a0999  jmp 0x66A0900                                 ; -> loc_66a0900
+
+loc_66a099e:  ; from 66a08e7, 66a0907
+  66a099e  mov eax,[0x129F8D18]                          ; [data_129f8d18]
+  66a09a4  mov ecx,[0x128767C8]                          ; [data_128767c8]
+  66a09aa  mov rdx,gs:[0x58]                             
+  66a09b3  mov rcx,[rdx+rcx*8]                           
+  66a09b7  cmp eax,[rcx+4]                               
+  66a09bd  jg 0x66A0CA6                                  ; -> loc_66a0ca6
+
+loc_66a09c3:  ; from 66a0cb9, 66a0dc2
+  66a09c3  mov r8,[rsi]                                  
+  66a09c6  mov rcx,[0x129F8D10]                          ; [data_129f8d10]
+  66a09cd  mov rdx,[r8+0x3D8]                            
+  66a09d4  and rdx,rcx                                   
+  66a09d7  mov rax,[r8+0x3B0]                            
+  66a09de  mov r8,[r8+0x3C0]                             
+  66a09e5  shl rdx,4                                     
+  66a09e9  mov r14,[r8+rdx+8]                            
+  66a09ee  cmp r14,rax                                   
+  66a09f1  je 0x66A0C57                                  ; -> loc_66a0c57
+  66a09f7  cmp rcx,[r14+0x10]                            
+  66a09fb  je short 0x66A0A23                            ; -> loc_66a0a23
+  66a09fd  mov rdx,[r8+rdx]                              
+  66a0a01  nop [rax+rax]                                 
+
+loc_66a0a10:  ; from 66a0a21
+  66a0a10  cmp r14,rdx                                   
+  66a0a13  je 0x66A0C57                                  ; -> loc_66a0c57
+  66a0a19  mov r14,[r14+8]                               
+  66a0a1d  cmp rcx,[r14+0x10]                            
+  66a0a21  jne short 0x66A0A10                           ; -> loc_66a0a10
+
+loc_66a0a23:  ; from 66a09fb
+  66a0a23  cmp r14,rax                                   
+  66a0a26  je 0x66A0C57                                  ; -> loc_66a0c57
+  66a0a2c  mov r12,[r14+0x18]                            
+  66a0a30  mov r13,[r14+0x20]                            
+  66a0a34  mov r15,r13                                   
+  66a0a37  sub r15,r12                                   
+  66a0a3a  mov rbx,r13                                   
+  66a0a3d  xorps xmm0,xmm0                               
+  66a0a40  movaps [rbp-0x20],xmm0                        
+  66a0a44  mov qword ptr [rbp-0x10],0                    
+  66a0a4c  sub rbx,r12                                   
+  66a0a4f  je short 0x66A0AA3                            ; -> loc_66a0aa3
+  66a0a51  sar r15,3                                     
+  66a0a55  mov rax,r15                                   
+  66a0a58  shr rax,0x3E                                  
+  66a0a5c  jne 0x66A0D1A                                 ; -> loc_66a0d1a
+  66a0a62  sar rbx,1                                     
+  66a0a65  cmp r15,0x400                                 
+  66a0a6c  jb short 0x66A0AB5                            ; -> loc_66a0ab5
+  66a0a6e  add rbx,0x27                                  
+  66a0a72  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
+  66a0a79  mov rax,[rcx]                                 
+  66a0a7c  mov rax,[rax+8]                               
+  66a0a80  mov rdx,rbx                                   
+  66a0a83  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+  66a0a89  test rax,rax                                  
+  66a0a8c  je 0x66A0C84                                  ; -> loc_66a0c84
+
+loc_66a0a92:  ; from 66a0c92
+  66a0a92  mov rdi,rax                                   
+  66a0a95  add rdi,0x27                                  
+  66a0a99  and rdi,0xFFFFFFFFFFFFFFE0                    
+  66a0a9d  mov [rdi-8],rax                               
+  66a0aa1  jmp short 0x66A0AD8                           ; -> loc_66a0ad8
+
+loc_66a0aa3:  ; from 66a0a4f
+  66a0aa3  xor edx,edx                                   
+  66a0aa5  xor edi,edi                                   
+  66a0aa7  cmp r12,r13                                   
+  66a0aaa  jne 0x66A0B5F                                 ; -> loc_66a0b5f
+  66a0ab0  jmp 0x66A0C22                                 ; -> loc_66a0c22
+
+loc_66a0ab5:  ; from 66a0a6c
+  66a0ab5  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
+  66a0abc  mov rax,[rcx]                                 
+  66a0abf  mov rax,[rax+8]                               
+  66a0ac3  mov rdx,rbx                                   
+  66a0ac6  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+  66a0acc  mov rdi,rax                                   
+  66a0acf  test rax,rax                                  
+  66a0ad2  je 0x66A0C97                                  ; -> loc_66a0c97
+
+loc_66a0ad8:  ; from 66a0aa1, 66a0ca1
+  66a0ad8  mov [rbp-0x20],rdi                            
+  66a0adc  lea rdx,[rdi+r15*4]                           
+  66a0ae0  mov [rbp-0x10],rdx                            
+  66a0ae4  mov rcx,r15                                   
+  66a0ae7  and rcx,7                                     
+  66a0aeb  je 0x66A0C6F                                  ; -> loc_66a0c6f
+  66a0af1  xor r8d,r8d                                   
+  66a0af4  mov rax,rdi                                   
+  66a0af7  nop [rax+rax]                                 
+
+loc_66a0b00:  ; from 66a0b0e
+  66a0b00  mov byte ptr [rax+2],0                        
+  66a0b04  add rax,4                                     
+  66a0b08  inc r8                                        
+  66a0b0b  cmp rcx,r8                                    
+  66a0b0e  jne short 0x66A0B00                           ; -> loc_66a0b00
+  66a0b10  mov rcx,r15                                   
+  66a0b13  sub rcx,r8                                    
+  66a0b16  cmp r15,8                                     
+  66a0b1a  jb short 0x66A0B4A                            ; -> loc_66a0b4a
+  66a0b1c  nop [rax]                                     
+
+loc_66a0b20:  ; from 66a0b48, 66a0c79
+  66a0b20  mov byte ptr [rax+2],0                        
+  66a0b24  mov byte ptr [rax+6],0                        
+  66a0b28  mov byte ptr [rax+0xA],0                      
+  66a0b2c  mov byte ptr [rax+0xE],0                      
+  66a0b30  mov byte ptr [rax+0x12],0                     
+  66a0b34  mov byte ptr [rax+0x16],0                     
+  66a0b38  mov byte ptr [rax+0x1A],0                     
+  66a0b3c  mov byte ptr [rax+0x1E],0                     
+  66a0b40  add rax,0x20                                  
+  66a0b44  add rcx,0xFFFFFFFFFFFFFFF8                    
+  66a0b48  jne short 0x66A0B20                           ; -> loc_66a0b20
+
+loc_66a0b4a:  ; from 66a0b1a, 66a0c7f
+  66a0b4a  mov [rbp-0x18],rax                            
+  66a0b4e  mov r12,[r14+0x18]                            
+  66a0b52  mov r13,[r14+0x20]                            
+  66a0b56  cmp r12,r13                                   
+  66a0b59  je 0x66A0C22                                  ; -> loc_66a0c22
+
+loc_66a0b5f:  ; from 66a0aaa
+  66a0b5f  movaps xmm6,[0xEFFE380]                       ; [data_effe380]
+  66a0b66  lea rbx,[rbp-0x40]                            
+  66a0b6a  lea r14,[rbp+4]                               
+  66a0b6e  lea r15,[rbp-0x50]                            
+  66a0b72  jmp short 0x66A0B9A                           ; -> loc_66a0b9a
+  66a0b74  nop [rax+rax]                                 
+
+loc_66a0b80:  ; from 66a0be3, 66a0bf6
+  66a0b80  mov byte ptr [rbp+6],0                        
+
+loc_66a0b84:  ; from 66a0c15
+  66a0b84  mov eax,[rbp+4]                               
+  66a0b87  mov [rdi],eax                                 
+  66a0b89  add r12,8                                     
+  66a0b8d  add rdi,4                                     
+  66a0b91  cmp r12,r13                                   
+  66a0b94  je 0x66A0C1A                                  ; -> loc_66a0c1a
+
+loc_66a0b9a:  ; from 66a0b72
+  66a0b9a  movaps [rbp-0x40],xmm6                        
+  66a0b9e  mov qword ptr [rbp-0x50],1                    
+  66a0ba6  mov [rbp-0x48],rbx                            
+  66a0baa  mov rax,[rsi+0x38]                            
+  66a0bae  movzx r8d,word ptr [rsi+0x42]                 
+  66a0bb3  mov edx,r8d                                   
+  66a0bb6  shl edx,4                                     
+  66a0bb9  mov rcx,rax                                   
+  66a0bbc  test r8d,r8d                                  
+  66a0bbf  je short 0x66A0BF0                            ; -> loc_66a0bf0
+  66a0bc1  mov r8,[r12]                                  
+  66a0bc5  mov r9,rdx                                    
+  66a0bc8  mov rcx,rax                                   
+  66a0bcb  nop [rax+rax]                                 
+
+loc_66a0bd0:  ; from 66a0be1
+  66a0bd0  mov r10,[rcx]                                 
+  66a0bd3  cmp [r10+0x28],r8                             
+  66a0bd7  je short 0x66A0BF0                            ; -> loc_66a0bf0
+  66a0bd9  add rcx,0x10                                  
+  66a0bdd  add r9,0xFFFFFFFFFFFFFFF0                     
+  66a0be1  jne short 0x66A0BD0                           ; -> loc_66a0bd0
+  66a0be3  jmp short 0x66A0B80                           ; -> loc_66a0b80
+  66a0be5  nop [rax+rax]                                 
+
+loc_66a0bf0:  ; from 66a0bbf, 66a0bd7
+  66a0bf0  add rdx,rax                                   
+  66a0bf3  cmp rcx,rdx                                   
+  66a0bf6  jae short 0x66A0B80                           ; -> loc_66a0b80
+  66a0bf8  sub ecx,eax                                   
+  66a0bfa  shr ecx,4                                     
+  66a0bfd  mov [rbp+4],cx                                
+  66a0c01  mov byte ptr [rbp+6],1                        
+  66a0c05  lea rcx,[rsi+8]                               
+  66a0c09  mov rdx,r14                                   
+  66a0c0c  mov r8,r15                                    
+  66a0c0f  call 0x5679DB0                                ; -> sub_5679db0
+  66a0c14  nop                                           
+  66a0c15  jmp 0x66A0B84                                 ; -> loc_66a0b84
+
+loc_66a0c1a:  ; from 66a0b94
+  66a0c1a  mov rdi,[rbp-0x20]                            
+  66a0c1e  mov rdx,[rbp-0x10]                            
+
+loc_66a0c22:  ; from 66a0ab0, 66a0b59
+  66a0c22  test rdi,rdi                                  
+  66a0c25  je short 0x66A0C57                            ; -> loc_66a0c57
+  66a0c27  sub rdx,rdi                                   
+  66a0c2a  cmp rdx,0x1000                                
+  66a0c31  jb short 0x66A0C4F                            ; -> loc_66a0c4f
+  66a0c33  mov rax,[rdi-8]                               
+  66a0c37  add rdi,0xFFFFFFFFFFFFFFF8                    
+  66a0c3b  sub rdi,rax                                   
+  66a0c3e  cmp rdi,0x20                                  
+  66a0c42  jae 0x66A0DC7                                 ; -> loc_66a0dc7
+  66a0c48  add rdx,0x27                                  
+  66a0c4c  mov rdi,rax                                   
+
+loc_66a0c4f:  ; from 66a0c31
+  66a0c4f  mov rcx,rdi                                   
+  66a0c52  call 0xE935700                                ; -> sub_e935700
+
+loc_66a0c57:  ; from 66a09f1, 66a0a13, 66a0a26, 66a0c25
+  66a0c57  movaps xmm6,[rbp+0x10]                        
+  66a0c5b  add rsp,0xA8                                  
+  66a0c62  pop rbx                                       
+  66a0c63  pop rdi                                       
+  66a0c64  pop rsi                                       
+  66a0c65  pop r12                                       
+  66a0c67  pop r13                                       
+  66a0c69  pop r14                                       
+  66a0c6b  pop r15                                       
+  66a0c6d  pop rbp                                       
+  66a0c6e  ret                                           
+
+loc_66a0c6f:  ; from 66a0aeb
+  66a0c6f  mov rcx,r15                                   
+  66a0c72  mov rax,rdi                                   
+  66a0c75  cmp r15,8                                     
+  66a0c79  jae 0x66A0B20                                 ; -> loc_66a0b20
+  66a0c7f  jmp 0x66A0B4A                                 ; -> loc_66a0b4a
+
+loc_66a0c84:  ; from 66a0a8c
+  66a0c84  mov rcx,rbx                                   
+  66a0c87  mov rdi,rax                                   
+  66a0c8a  call 0x9BC830                                 ; -> sub_9bc830
+  66a0c8f  mov rax,rdi                                   
+  66a0c92  jmp 0x66A0A92                                 ; -> loc_66a0a92
+
+loc_66a0c97:  ; from 66a0ad2
+  66a0c97  mov rcx,rbx                                   
+  66a0c9a  call 0x9BC830                                 ; -> sub_9bc830
+  66a0c9f  xor edi,edi                                   
+  66a0ca1  jmp 0x66A0AD8                                 ; -> loc_66a0ad8
+
+loc_66a0ca6:  ; from 66a09bd
+  66a0ca6  lea rcx,[0x129F8D18]                          ; [data_129f8d18]
+  66a0cad  call 0xE938CB0                                ; -> sub_e938cb0
+  66a0cb2  cmp dword ptr [0x129F8D18],0xFFFFFFFF         ; [data_129f8d18]
+  66a0cb9  jne 0x66A09C3                                 ; -> loc_66a09c3
+  66a0cbf  lea rdx,[0xF57F447]                           ; [data_f57f447] "TerrainInfo"
+  66a0cc6  lea rcx,[rbp-0x40]                            
+  66a0cca  call 0x79580                                  ; -> sub_79580
+  66a0ccf  nop                                           
+  66a0cd0  lea rdi,[rbp-0x20]                            
+  66a0cd4  lea rdx,[rbp-0x40]                            
+  66a0cd8  mov rcx,rdi                                   
+  66a0cdb  call 0x66AD950                                ; -> sub_66ad950
+  66a0ce0  nop                                           
+  66a0ce1  mov r8,[rbp-0x10]                             
+  66a0ce5  cmp qword ptr [rbp-8],0x10                    
+  66a0cea  jb short 0x66A0CF0                            ; -> loc_66a0cf0
+  66a0cec  mov rdi,[rbp-0x20]                            
+
+loc_66a0cf0:  ; from 66a0cea
+  66a0cf0  test r8,r8                                    
+  66a0cf3  je short 0x66A0D1F                            ; -> loc_66a0d1f
+  66a0cf5  mov eax,r8d                                   
+  66a0cf8  and eax,3                                     
+  66a0cfb  mov rcx,0x100000001B3                         
+  66a0d05  cmp r8,4                                      
+  66a0d09  jae short 0x66A0D2B                           ; -> loc_66a0d2b
+  66a0d0b  mov rdx,0xCBF29CE484222325                    
+  66a0d15  xor r9d,r9d                                   
+  66a0d18  jmp short 0x66A0D7D                           ; -> loc_66a0d7d
+
+loc_66a0d1a:  ; from 66a0a5c
+  66a0d1a  call 0x75B60                                  ; -> sub_75b60
+
+loc_66a0d1f:  ; from 66a0cf3
+  66a0d1f  mov rdx,0xCBF29CE484222325                    
+  66a0d29  jmp short 0x66A0D9D                           ; -> loc_66a0d9d
+
+loc_66a0d2b:  ; from 66a0d09
+  66a0d2b  and r8,0xFFFFFFFFFFFFFFFC                     
+  66a0d2f  mov rdx,0xCBF29CE484222325                    
+  66a0d39  xor r9d,r9d                                   
+
+loc_66a0d3c:  ; from 66a0d76
+  66a0d3c  movzx r10d,byte ptr [rdi+r9]                  
+  66a0d41  xor r10,rdx                                   
+  66a0d44  imul r10,rcx                                  
+  66a0d48  movzx edx,byte ptr [rdi+r9+1]                 
+  66a0d4e  xor rdx,r10                                   
+  66a0d51  imul rdx,rcx                                  
+  66a0d55  movzx r10d,byte ptr [rdi+r9+2]                
+  66a0d5b  xor r10,rdx                                   
+  66a0d5e  imul r10,rcx                                  
+  ... (--max 400)
+```
+
+## CALLERS
+```
+  0x674a3a0 sub_674a3a0 size 0x4c66
+  -- 1 calling function(s)
+```
+
+## CALLEES (signature + status, trust [proven] from exe)
+  rva        name               status     signature  trust     boundary  source/dossier
+  0x567db00   sub_567db00       set         [open]     [proven]  src=src\client\features\render\native\helpers\sub_567db00.cpp;src\client\features\render\native\helpers\sub_567db00.h
+  0xe935740   sub_e935740       unknown     [open]     [proven]  boundary=os
+  0xe938cb0   sub_e938cb0       unknown     [open]     [proven]  boundary=os
+  0xe938d70   sub_e938d70       unknown     [open]     [proven]  boundary=os
+
+## STRINGS AND RIP REFS
+  (none)
+
+## FIELD ACCESS TABLE (descscan2, regs rdi,rsi,r9,r15)
+  (no [reg+off] description reads detected; register unknown -> [open])
+
+## KNOWN STRUCT LAYOUTS TOUCHED
+  (none detected)
+
+## CLOSEST FINISHED LIFT (style example, same size band + call shape)
+  0x6692d10.md  size 0x79  callees~48  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\0x6692d10.md
+
+## KNOWN FACTS [derived]
+  (none in ctx_facts.tsv for target or its direct callees/callers)
+
+## DEAD ENDS [open]
+  Unverified questions from oc_U-E*.md for target or its direct callees/callers.
+  - UNRESOLVED CALL: none — all three calls (0xe938cb0, 0xe935740, 0xe938d70) are `os` boundary functions in docs/data/native_boundary.tsv, called through native::boundary wrappers. 0 callees in the lift set. (from docs\progress\oc_U-EX4.6622590.md)
+
+## DECISIONS
+  - D-rank not derivable from static data; needs a model/orchestrator decision [open]
+  - description register for descscan2 unknown; tried rdi,rsi,r9,r15, result best-effort [open]
+  - callee signatures not available (no Sigs.json); each callee ABI/signature is [open]
+  - field offsets above are [derived] from descscan2; struct/meaning is [open]
+  - 'closest finished lift' size-band match is [derived], not verified as same call shape [open]
+
+
+
+CURRENT FILES (written by the scaffold program):
+===== src/client/features/render/native/helpers/sub_66a0760.h (current content on disk) =====
+#pragma once
+#include <cstddef>
+#include <cstdint>
+
+namespace native::helpers {
+
+// Typed state layout(s) for sub_66a0760, reverse-engineered from the disassembly
+// of [0x66a0760, 0x66a07e7), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
+// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
+// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+
+// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+#pragma pack(push, 1)
+struct sub_66a0760_rcx {
+    void* f0;   // // +0x00: void* R  (R/W cited: 0x66a0773:R)
+    // // +0x04: std::uint8_t R  (R/W cited: 0x66a0794:R)   [subsumed by earlier field; overlapping access, no separate field]
+};
+#pragma pack(pop)
+
+// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+#pragma pack(push, 1)
+struct sub_66a0760_rbp {
+    std::uint64_t f0;   // // +0x00: std::uint64_t W  (R/W cited: 0x66a076b:W)
+};
+#pragma pack(pop)
+
+// Struct for base register rsi (dereferenced in this function) [proven base, [open] name/meaning]
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+#pragma pack(push, 1)
+struct sub_66a0760_rsi {
+    std::uint8_t pad0x00[0x10];   // +0x00..+0x0f padding (no observed access)
+    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0x66a079c:R)
+};
+#pragma pack(pop)
+
+// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+#pragma pack(push, 1)
+struct sub_66a0760_rsp {
+    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
+    std::uint8_t f20;   // // +0x20: std::uint8_t R  (R/W cited: 0x66a0766:R)
+};
+#pragma pack(pop)
+
+// sizeof lower bound: the largest observed offset plus its width across all structs.
+
+static_assert(offsetof(sub_66a0760_rcx, f0) == 0x0, "sub_0x66a0760 rcx+0x0 field");
+static_assert(sizeof(sub_66a0760_rcx) >= 0x8, "sub_0x66a0760 rcx sizeof lower bound");
+
+static_assert(offsetof(sub_66a0760_rbp, f0) == 0x0, "sub_0x66a0760 rbp+0x0 field");
+static_assert(sizeof(sub_66a0760_rbp) >= 0x8, "sub_0x66a0760 rbp sizeof lower bound");
+
+static_assert(offsetof(sub_66a0760_rsi, f10) == 0x10, "sub_0x66a0760 rsi+0x10 field");
+static_assert(sizeof(sub_66a0760_rsi) >= 0x11, "sub_0x66a0760 rsi sizeof lower bound");
+
+static_assert(offsetof(sub_66a0760_rsp, f20) == 0x20, "sub_0x66a0760 rsp+0x20 field");
+static_assert(sizeof(sub_66a0760_rsp) >= 0x21, "sub_0x66a0760 rsp sizeof lower bound");
+
+// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
+// derivable from static analysis; the first instructions of the prologue are cited.
+// 0x66a0760  push rbp; 0x66a0761  push rsi; 0x66a0762  sub rsp,0x28; 0x66a0766  lea rbp,[rsp+0x20]
+uintptr_t sub_66a0760(void* self);   // [open] signature placeholder (return type, arg types TBD)
+
+} // namespace native::helpers
+
+===== src/client/features/render/native/helpers/sub_66a0760.cpp (current content on disk) =====
+// LIFT 0x66a0760 size 0x87 1.26.62.01 sub_66a0760
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_66a0760.h"
+
+#include <cstdint>
+#include <cstddef>
+#include <intrin.h>
+
+namespace native::helpers {
+
+LIFT_FN(sub_66a0760, "sub_66a0760", 0x66a0760, sub_66a0760, nullptr);
+
+// Verbatim call instructions from the disassembly of [0x66a0760, 0x66a07e7) (rdis `fn` output).
+// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
+// Preprocessor-excluded below so the skeleton stays valid C++.
+#if 0
+0x66a07b2  call 0xE938CB0
+0x66a07c7  call 0x567DB00
+0x66a07d4  call 0xE935740
+0x66a07e0  call 0xE938D70
+#endif
+
+// Ranges: every instruction of [0x66a0760, 0x66a07e7) is covered by a block range comment and/or
+// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+
+uintptr_t sub_66a0760(void* self) {
+    // 0x66a0760..0x66a077b: basic block 0
+    // 0x66a0760  push rbp
+    // 0x66a0761  push rsi
+    // 0x66a0762  sub rsp,0x28
+    // 0x66a0766  lea rbp,[rsp+0x20]
+    // 0x66a076b  mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE
+    // 0x66a0773  mov rsi,[rcx]
+    // 0x66a0776  test rsi,rsi
+    // 0x66a0779  je short 0x66A07A2
+    // -> if *(a0) == 0 goto L_0x66a07a2
+    // -> if *(a0) != 0 goto L_0x66a077b
+    // [open] translate statements for this block
+    L_0x66a0760:;
+    __debugbreak(); // [open] NOT LIFTED block 0
+
+    // 0x66a077b..0x66a079c: basic block 1
+    // 0x66a077b  mov eax,[0x129CA5E0]
+    // 0x66a0781  mov ecx,[0x128767C8]
+    // 0x66a0787  mov rdx,gs:[0x58]
+    // 0x66a0790  mov rcx,[rdx+rcx*8]
+    // 0x66a0794  cmp eax,[rcx+4]
+    // 0x66a079a  jg short 0x66A07AB
+    // -> if *u32(&data_129ca5e0) >s *u32(*((*(gs(0x0)+0x58) + (*u32(&data_128767c8) * 0x8)))+0x4) goto L_0x66a07ab
+    // -> if *u32(&data_129ca5e0) <=s *u32(*((*(gs(0x0)+0x58) + (*u32(&data_128767c8) * 0x8)))+0x4) goto L_0x66a079c
+    // [open] translate statements for this block
+    L_0x66a077b:;
+    __debugbreak(); // [open] NOT LIFTED block 1
+
+    // 0x66a079c..0x66a07a2: basic block 2
+    // 0x66a079c  movzx eax,byte ptr [rsi+0x10]
+    // 0x66a07a0  jmp short 0x66A07A4
+    // -> if jmp goto L_0x66a07a4
+    // [open] translate statements for this block
+    L_0x66a079c:;
+    __debugbreak(); // [open] NOT LIFTED block 2
+
+    // 0x66a07a2..0x66a07a4: basic block 3
+    // 0x66a07a2  xor eax,eax
+    // -> if fallthrough goto L_0x66a07a4
+    // [open] translate statements for this block
+    L_0x66a07a2:;
+    __debugbreak(); // [open] NOT LIFTED block 3
+
+    // 0x66a07a4..0x66a07ab: basic block 4
+    // 0x66a07a4  add rsp,0x28
+    // 0x66a07a8  pop rsi
+    // 0x66a07a9  pop rbp
+    // 0x66a07aa  ret
+    // -> (fall-through / ret / end)
+    // [open] translate statements for this block
+    L_0x66a07a4:;
+    __debugbreak(); // [open] NOT LIFTED block 4
+
+    // 0x66a07ab..0x66a07c0: basic block 5
+    // 0x66a07ab  lea rcx,[0x129CA5E0]
+    // 0x66a07b2  call 0xE938CB0
+    // 0x66a07b7  cmp dword ptr [0x129CA5E0],0xFFFFFFFF
+    // 0x66a07be  jne short 0x66A079C
+    // -> if *u32(&data_129ca5e0) != -0x1 goto L_0x66a079c
+    // -> if *u32(&data_129ca5e0) == -0x1 goto L_0x66a07c0
+    // [open] translate statements for this block
+    L_0x66a07ab:;
+    __debugbreak(); // [open] NOT LIFTED block 5
+
+    // 0x66a07c0..0x66a07e7: basic block 6
+    // 0x66a07c0  lea rcx,[0x129CA568]
+    // 0x66a07c7  call 0x567DB00
+    // 0x66a07cc  nop
+    // 0x66a07cd  lea rcx,[0x567DBA0]
+    // 0x66a07d4  call 0xE935740
+    // 0x66a07d9  lea rcx,[0x129CA5E0]
+    // 0x66a07e0  call 0xE938D70
+    // 0x66a07e5  jmp short 0x66A079C
+    // -> if jmp goto L_0x66a079c
+    // [open] translate statements for this block
+    L_0x66a07c0:;
+    __debugbreak(); // [open] NOT LIFTED block 6
+
+    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+}
+
+} // namespace native::helpers
+

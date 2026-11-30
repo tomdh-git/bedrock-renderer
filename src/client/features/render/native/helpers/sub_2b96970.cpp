@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_2b96970.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -25,12 +22,12 @@ static_assert(offsetof(sub_2b96970_rdi, count0xC) == 0xc, "sub_0x2b96970 rdi+0xc
 
 LIFT_FN(sub_2b96970, "sub_2b96970", 0x2b96970, sub_2b96970, nullptr);
 
-// Boundary callee: sub_eea6040, vendor class, reached through data slot 0xF99FFA0.
-// The thunk is `jmp rax`; RAX must hold the target function pointer on entry.
-// Called with (rcx = object, rdx = vfptr entry); return value ignored.
-// 0x2b96a4a  call qword ptr [0xF99FFA0]  ; sub_eea6040(refObj, vfptr[0])  -- destructor
-// 0x2b96a60  call qword ptr [0xF99FFA0]  ; sub_eea6040(refObj, vfptr[1])  -- deallocator
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
+// 0x2b96a41  mov rax,[rdi] / 0x2b96a44  mov rax,[rax]  -- load vfptr[0] into RAX
+// 0x2b96a47  mov rcx,rdi / 0x2b96a4a  call qword ptr [0xF99FFA0]  -- indirect call via guard; RAX holds vfptr[0]
+// 0x2b96a56  mov rax,[rdi] / 0x2b96a59  mov rax,[rax+8]  -- load vfptr[1] into RAX
+// 0x2b96a5d  mov rcx,rdi / 0x2b96a60  call qword ptr [0xF99FFA0]  -- indirect call via guard; RAX holds vfptr[1]
+// The guard at [0xF99FFA0] is a thunk (jmp rax); we call the vtable function directly.
+using VTableFn = void(__fastcall*)(void*);
 
 // Verbatim call instructions from the disassembly of [0x2b96970, 0x2b96a70) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -138,11 +135,11 @@ void* sub_2b96970(void* a0, void* a1) {
             reinterpret_cast<volatile long*>(&refObjTyped->refcount)) == 0) {  // 0x2b96a3f  jne short 0x2B96A66 (not taken)
         // 0x2b96a41  mov rax,[rdi] / 0x2b96a44  mov rax,[rax]
         void** const vfptr = *reinterpret_cast<void***>(refObj);
-        sub_eea6040(refObj, vfptr[0]);                         // 0x2b96a47  mov rcx,rdi / 0x2b96a4a  call [0xF99FFA0]
+        reinterpret_cast<VTableFn>(vfptr[0])(refObj);          // 0x2b96a47  mov rcx,rdi / 0x2b96a4a  call [0xF99FFA0] (via guard; RAX=vfptr[0])
         if (_InterlockedDecrement(                             // 0x2b96a50  lock dec dword ptr [rdi+0xC]
                 reinterpret_cast<volatile long*>(&refObjTyped->count0xC)) == 0) {  // 0x2b96a54  jne short 0x2B96A66 (not taken)
             // 0x2b96a56  mov rax,[rdi] / 0x2b96a59  mov rax,[rax+8]
-            sub_eea6040(refObj, vfptr[1]);                     // 0x2b96a5d  mov rcx,rdi / 0x2b96a60  call [0xF99FFA0]
+            reinterpret_cast<VTableFn>(vfptr[1])(refObj);      // 0x2b96a5d  mov rcx,rdi / 0x2b96a60  call [0xF99FFA0] (via guard; RAX=vfptr[1])
         }
     }
 

@@ -2,9 +2,8 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e878010.h"
 
-#include <cstdint>
 
-static_assert(sizeof(HashMapNode) == 0x50, "e878010: HashMapNode size must be 0x50");
+static_assert(sizeof(native::HashMapNode) == 0x50, "e878010: HashMapNode size must be 0x50");
 
 namespace native {
 namespace d3d12 {
@@ -13,9 +12,7 @@ namespace d3d12 {
 // Boundary wrappers [V from native_boundary.tsv]
 // ------------------------------------------------------------------
 
-static void* call_thunk_f99ffa0(void* allocator, std::size_t size) {
-    return boundary::thunk_f99ffa0(allocator, size);
-}
+using ThunkFn = void* (*)(void*, std::size_t);
 
 // ------------------------------------------------------------------
 // sub_e878010 - hash map find_or_insert (BgfxFrameBuilder slot 16)
@@ -51,9 +48,12 @@ extern "C" void* sub_e878010(void* a0_container, void* a1_output, void* a2_key) 
     }
 
     // 0xe87804c..0xe87811d : Path A - key setup, comparison call, result processing
-    void* r12 = rax;
-    void* r13 = rcx_saved;
-    void* r15_saved = r15;
+    void* r12;
+    void* r13;
+    void* r15_saved;
+    r12 = rax;
+    r13 = rcx_saved;
+    r15_saved = r15;
 
 loc_e87804f_a:
     // 0xe87804f: cmp byte ptr [r15+0x19],0
@@ -76,10 +76,12 @@ loc_e87804f_a:
     }
 
     // 0xe8780f9: mov rdi,[r15+0x30]
-    uintptr_t keyLenA = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(r15) + 0x30);
+    uintptr_t keyLenA;
+    keyLenA = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(r15) + 0x30);
 
     // 0xe8780fd: mov r14,[rbx+0x10]
-    uintptr_t keyLenB = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x10);
+    uintptr_t keyLenB;
+    keyLenB = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x10);
 
     // 0xe878101..0xe87810e: Load key B data pointer (SSO or heap)
     void* rcx_keyB;
@@ -90,13 +92,16 @@ loc_e87804f_a:
     }
 
     // 0xe87810e..0xe878118: min size + call 0xEEC6EB0
-    std::size_t minSize = (keyLenA < keyLenB) ? keyLenA : keyLenB;
-    int cmpResult = sub_eec6eb0(rcx_keyB, rdx_keyA, minSize);
+    std::size_t minSize;
+    int cmpResult;
+    minSize = (keyLenA < keyLenB) ? keyLenA : keyLenB;
+    cmpResult = sub_eec6eb0(rcx_keyB, rdx_keyA, minSize);
 
     // 0xe8780af..0xe8780db: Process comparison result
     sil = 0;
     sil = (reinterpret_cast<uintptr_t>(r15) < keyLenA) ? 1 : 0;
-    uint8_t cl = (cmpResult >= 0) ? 1 : 0;
+    uint8_t cl;
+    cl = (cmpResult >= 0) ? 1 : 0;
     if (cmpResult != 0) {
         sil = cl;
     }
@@ -104,7 +109,8 @@ loc_e87804f_a:
     if (sil == 0) {
         r15 = r12;
     }
-    uintptr_t offset = static_cast<uintptr_t>(sil) << 4;
+    uintptr_t offset;
+    offset = static_cast<uintptr_t>(sil) << 4;
     rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r12) + offset);
 
     // 0xe8780d7..0xe8780db: Check flag, loop or continue
@@ -127,14 +133,17 @@ path_b:
     } else {
         r14 = *reinterpret_cast<void**>(rbx);
     }
-    uintptr_t rdi_int = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x10);
+    uintptr_t rdi_int;
+    rdi_int = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x10);
 
     // 0xe8780e1..0xe8780ea: Bucket setup for Path B
     r12 = rax;
+    void* rcx;
     if (*reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rax) + 0x38) < 0x10) {
         // 0xe8780eb: mov r13,r15
         // 0xe8780ee: lea rcx,[r12+0x20]
         r13 = r15;
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + 0x20);
         // r15 is containerA from prologue
         // rcx = &containerB+0x20
     } else {
@@ -145,8 +154,10 @@ path_b:
     }
 
     // 0xe878098..0xe8780aa: Key len + call 0xEEC6EB0
-    uintptr_t r15_int = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(r12) + 0x30);
-    std::size_t minSizeB = (r15_int < rdi_int) ? r15_int : rdi_int;
+    uintptr_t r15_int;
+    std::size_t minSizeB;
+    r15_int = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(r12) + 0x30);
+    minSizeB = (r15_int < rdi_int) ? r15_int : rdi_int;
     cmpResult = sub_eec6eb0(rcx, r14, minSizeB);
 
     // 0xe8780af..0xe8780db: Process comparison result (Path B)
@@ -173,7 +184,6 @@ path_b:
 loc_e87813e:
 bucket_common:
     {
-    loc_e87813e:
         // 0xe87813e: mov rax,0x333333333333333
         // 0xe878148: cmp [r13+8],rax
         // 0xe87814c: je 0xE8784F1
@@ -183,9 +193,10 @@ bucket_common:
         }
 
         // 0xe878152..0xe878171: Allocate node (0x50 bytes)
-        void* allocator = *reinterpret_cast<void**>(kDataSlotAllocator);
-        allocator = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocator) + 8);
-        void* nodeMem = call_thunk_f99ffa0(allocator, 0x50);
+        void* allocator = native::gameData<void*>(kDataSlotAllocator);
+        void* rax_fn = *reinterpret_cast<void**>(allocator);
+        rax_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_fn) + 8);
+        void* nodeMem = reinterpret_cast<ThunkFn>(rax_fn)(allocator, 0x50);
         void* r15_node = nodeMem;
 
         if (r15_node == nullptr) {
@@ -222,13 +233,14 @@ bucket_common:
             void* rbp_8 = r15_node;
             uint64_t rdx_size = a2KeyLen | 0xF;
             uint64_t rdi_cap = (rdx_size >= 0x17) ? rdx_size : 0x16;
-            void* allocator2 = *reinterpret_cast<void**>(kDataSlotAllocator);
-            allocator2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocator2) + 8);
+            void* allocator2 = native::gameData<void*>(kDataSlotAllocator);
+            void* rax_fn2 = *reinterpret_cast<void**>(allocator2);
+            rax_fn2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_fn2) + 8);
             void* keyBuf;
             if (rdx_size < 0xFFF) {
-                keyBuf = call_thunk_f99ffa0(allocator2, rdi_cap + 1);
+                keyBuf = reinterpret_cast<ThunkFn>(rax_fn2)(allocator2, rdi_cap + 1);
             } else {
-                keyBuf = call_thunk_f99ffa0(allocator2, rdi_cap + 0x28);
+                keyBuf = reinterpret_cast<ThunkFn>(rax_fn2)(allocator2, rdi_cap + 0x28);
             }
             if (keyBuf == nullptr) {
                 if (rdx_size < 0xFFF) {

@@ -4,8 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc75c30.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native { namespace d3d12 {
 
@@ -23,7 +21,7 @@ void sub_e87c6d0(void* a0)
         // 0xe87c6f0  mov rcx,[0x12AE1748]    ; [data_12ae1748]
         // 0xe87c6f7  call 0xBC75C30          ; -> sub_bc75c30 (lift set)
         // 0xe87c6fc  nop
-        std::uintptr_t ctxv = *reinterpret_cast<std::uintptr_t*>(0x12AE1748);
+        std::uintptr_t ctxv = ::native::gameData<std::uintptr_t>(0x12AE1748);
         ::native::sub_bc75c30(reinterpret_cast<::native::Ctx*>(ctxv),
                               static_cast<std::uint16_t>(a->field32));
     }
@@ -57,10 +55,9 @@ void sub_e87c6d0(void* a0)
                 // 0xe87c763  xor r9d,r9d
                 // 0xe87c766  call qword ptr [0xF9A8C78]   ; loader-resolved data slot -> FailFn
                 // 0xe87c76c  int3                         ; function ends here
-                std::uintptr_t failv = *reinterpret_cast<std::uintptr_t*>(0xF9A8C78);
                 using FailFn = void (*)(void*, void*, void*, void*, void*);
-                FailFn fail = reinterpret_cast<FailFn>(failv);
-                fail(nullptr, nullptr, nullptr, nullptr, nullptr);
+                ::native::gameData<FailFn>(0xF9A8C78)(
+                    nullptr, nullptr, nullptr, nullptr, nullptr);
                 __debugbreak();
                 return;
             }

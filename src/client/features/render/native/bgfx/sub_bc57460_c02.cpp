@@ -8,6 +8,7 @@ struct ChunkState_bc57460_c02 {
     void* r12_ctx;
     void* r13_scratch;
 };
+static_assert(sizeof(ChunkState_bc57460_c02) == 4 * sizeof(void*), "sub_bc57460 c02 chunk state size");
 
 static inline void sub_bc57460_chunk02(ChunkState_bc57460_c02& s) {
     // 0xbc5a261..0xbc5a28f

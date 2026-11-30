@@ -1,7 +1,6 @@
 #pragma once
 // LIFT 0xe824a4f size 0x8a94 1.26.62.01 sub_e824a4f
 
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
@@ -80,6 +79,8 @@ struct ChunkState_e824a4f {
     uint64_t r15 = 0; // element stride accumulator
     uint64_t rdi = 0; // element index
     uint64_t rsi = 0; // element count / draw item pointer
+    uint64_t rdx = 0; // arg1 (x64 ABI: 2nd integer arg)
+    uint64_t rax = 0; // CFG guard call target (volatile, set per call site)
     uint64_t r10 = 0; // scratch / object pointer
     uint64_t r11 = 0; // scratch
 
@@ -121,8 +122,6 @@ namespace boundary {
     void sub_47e8f0(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
     // CRT import thunk: sub_eec6ed0 (jmp qword ptr [IAT])
     void sub_eec6ed0(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
-    // Vendor: data slot 0xF99FFA0 -> sub_eea6040
-    void thunk_f99ffa0(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
     // Vendor: sub_ebd21c0, sub_ebd3c60
     void sub_ebd21c0(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
     void sub_ebd3c60(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx);
@@ -134,8 +133,6 @@ namespace boundary {
 // Signature: void sub_e824a4f(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx, uint64_t rcx, uint64_t r8, uint64_t r9)
 // Actual x64 ABI: rcx=this, rdx=arg1, r8=arg2, r9=arg3; rbx=stack base (non-volatile, preserved from parent)
 using Fn_e824a4f = void(*)(void* rbx, uint64_t rsi, uint64_t rdi, uint64_t rdx, uint64_t rcx, uint64_t r8, uint64_t r9);
-
-constexpr Fn_e824a4f LIFT_FN_e824a4f = reinterpret_cast<Fn_e824a4f>(0xE824A4F);
 
 // Main lifted function entry point
 void sub_e824a4f(ChunkState_e824a4f& state, uint64_t rcx, uint64_t rdx, uint64_t r8, uint64_t r9);

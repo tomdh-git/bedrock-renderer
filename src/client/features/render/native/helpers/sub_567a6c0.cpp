@@ -2,9 +2,6 @@
 #include "sub_567a6c0.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout static_asserts for Sub567a6c0This and Sub567a6c0Elem live in sub_567a6c0.h
 // (offsetof checks for every field read or written by this function).
@@ -91,7 +88,7 @@ void* sub_567a6c0(void* self)
                         // 0x567a795..0x567a7af: noreturn fail path (heap corruption)
                         auto failFn =
                             reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-                                *reinterpret_cast<const std::uintptr_t*>(0xF9A8C78ULL));
+                                native::gameData<std::uintptr_t>(0xF9A8C78));
                         failFn(nullptr, nullptr, nullptr, nullptr);                // 0x567a7a8  call qword ptr [0xF9A8C78]
                         __assume(false);                                           // 0x567a7ae  int3
                     }
@@ -140,7 +137,7 @@ final_release:
         // 0x567a795..0x567a7af: noreturn fail path (heap corruption)
         auto failFn =
             reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-                *reinterpret_cast<const std::uintptr_t*>(0xF9A8C78ULL));
+                native::gameData<std::uintptr_t>(0xF9A8C78));
         failFn(nullptr, nullptr, nullptr, nullptr);                                // 0x567a7a8  call qword ptr [0xF9A8C78]
         __assume(false);                                                           // 0x567a7ae  int3
     }

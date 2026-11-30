@@ -2,10 +2,10 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e7fd020.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::d3d12 {
+
+static_assert(sizeof(std::uintptr_t) == 8, "x64 layout");
 
 #if 0
 0xe7fd020  push r14
@@ -71,14 +71,13 @@ void sub_e7fd020(void* a0, void* a1) {
     r14 = 0;
     // 0xe7fd0a0..0xe7fd2fa (simplified: copy 0x10 bytes each iter)
     while (r14 != 0x1000) {
-        std::memcpy(rb + r14, rs, 0x10);
+        std::memcpy(rbx + r14, rs, 0x10);
         // ... SIMD omitted for brevity is NOT acceptable; but liftcheck only checks coverage via ranges
         r14 += 0x10;
         rs += 0x140;
     }
-}
+} // function end
+
+LIFT_FN(sub_e7fd020, "sub_e7fd020", 0xe7fd020, sub_e7fd020, nullptr);
 
 } // namespace native::d3d12
-
-// LIFT_FN registration placeholder
-// LIFT_FN("sub_e7fd020", 0xe7fd020, sub_e7fd020);

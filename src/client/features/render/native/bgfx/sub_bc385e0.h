@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -19,15 +17,15 @@ struct Bc385e0State {
     std::uint64_t f30;                           // +0x30  = 0
     void* f38;                                   // +0x38  address taken, passed to vcall
     std::uint8_t pad_0x40[0x30];                 // +0x40..0x6F  untouched
-    std::uint64_t f70;                           // +0x70  = 0, then [a1+0x38] or vcall result
+    void* f70;                                   // +0x70  = 0, then [a1+0x38] or vcall result
     void* f78;                                   // +0x78  = [a3+0x00]
     std::uint64_t f80;                           // +0x80  = 0 then [a3+0x08]
     std::uint64_t f88;                           // +0x88  = [a3+0x10]
     std::uint8_t pad_0x90[0x10];                 // +0x90..0x9F  zeroed
     std::uint64_t fA0;                           // +0xA0  = 0
     std::uint8_t fA8;                            // +0xA8  = byte [a3+0x30]
-    std::uint8_t pad_0xA9[0x0F];                 // +0xA9..0xB7
-    std::uint64_t fB0;                           // +0xB0  = [a3+0x38] (conditional)
+    std::uint8_t pad_0xA9[0x07];                 // +0xA9..0xAF
+    void* fB0;                                   // +0xB0  = [a3+0x38] (conditional)
     std::uint8_t pad_0xB8[0x10];                 // +0xB8..0xC7  = [a3+0x40] (16 bytes)
     std::uint8_t pad_0xC8[0x10];                 // +0xC8..0xD7  = [a3+0x50] (16 bytes)
     std::uint8_t fD8;                            // +0xD8  = 0, then 1 (conditional)
@@ -45,8 +43,9 @@ struct Bc385e0State {
     std::uint8_t pad_0x249[0x03];                // +0x249..0x24B
     std::uint8_t pad_0x24C[0x10];                // +0x24C..0x25B = [a3+0x1D4] (16 bytes)
     std::uint8_t pad_0x25C[0x10];                // +0x25C..0x26B = [a3+0x1E4] (16 bytes)
-    std::uint8_t pad_0x26C[0x10];                // +0x26C..0x279 = [a3+0x1F4] (16 bytes)
+    std::uint8_t pad_0x26C[0x0E];                // +0x26C..0x279 = [a3+0x1F4] (14 bytes; exe writes 16, overlaps pad_0x27A)
     std::uint8_t pad_0x27A[0x10];                // +0x27A..0x289 = [a3+0x202] (16 bytes)
+    std::uint8_t pad_0x28A[0x02];                // +0x28A..0x28B
     std::uint8_t f28C;                           // +0x28C = 0 then 1
     std::uint8_t pad_0x28D[0x03];                // +0x28D..0x28F
     void* f290;                                  // +0x290  small-string buffer ptr (heap) or SSO base

@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_2fd4210.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -27,20 +24,15 @@ static_assert(offsetof(sub_2fd4210_rbp, f24) == 0x24, "sub_0x2fd4210 rbp+0x24 fi
 // Ranges: every instruction of [0x2fd4210, 0x2fd432f) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-// sub_eea6040 boundary: vendor thunk via data slot 0xF99FFA0.
-// Called with (rcx=this, rdx=out_buf) in block 1; (rcx=this, rdx=bool) in block 3.
-// Returns uintptr_t in rax.
-static native::Boundary<uintptr_t, void*, void*> sub_eea6040_boundary("sub_eea6040");
-
 // sub_2fd3e60: direct call, NOT in lift set, NOT a classified boundary.
 // Signature unknown; best-effort declaration based on the call site at 0x2fd42f7:
 //   rcx=self, rdx=&rect, r8d=saved_r9d, r9d=low_byte_of_a1,
 //   stack[0]=&output_buffer, stack[1]=a3_home
 // Return value is discarded (rax overwritten immediately after call).
 // Call at 0x2fd42f7: call 0x2FD3E60 (callee signature not available from static data).
-extern "C" void sub_2fd3e60(void* self, void* rect, std::uint32_t arg3, std::uint8_t arg4, void* output_buf, void* arg6);
+static native::Boundary<void, void*, void*, std::uint32_t, std::uint8_t, void*, void*> sub_2fd3e60_boundary("sub_2fd3e60");
 
-// Output buffer at [rbp-0x48], used by sub_eea6040 (block 1) and sub_2fd3e60 (block 2).
+// Output buffer at [rbp-0x48], used by vtable[0] call (block 1) and sub_2fd3e60 (block 2).
 // Size unknown from static analysis; covers [rbp-0x48..rbp-0x8).
 struct alignas(8) OutputBuffer {
     std::uint8_t data[0x40];
@@ -106,8 +98,12 @@ uintptr_t sub_2fd4210(void* self, sub_2fd4210_rdx* a1, sub_2fd4210_r8* a2, uint3
         // -> if fallthrough goto L_0x2fd426c
         L_0x2fd424e:;
         void* saved_self = self;                                // r14 = rcx
-        uintptr_t sub_eea6040_ret = sub_eea6040_boundary(r8_val, &output_buffer); // sub_eea6040(r8_val, &output_buffer)
-        local_0x10 = reinterpret_cast<void*>(sub_eea6040_ret);  // [rbp-0x10] = rax
+        // Direct vtable[0] call: rax = vtable[0] from object at r8_val
+        void** vtable = static_cast<void**>(r8_val);
+        using Fn0 = uintptr_t(*)(void*, void*);
+        Fn0 func0 = reinterpret_cast<Fn0>(vtable[0]);
+        uintptr_t ret = func0(r8_val, &output_buffer);
+        local_0x10 = reinterpret_cast<void*>(ret);              // [rbp-0x10] = rax
         self = saved_self;                                      // rcx = r14
     }
 
@@ -179,7 +175,7 @@ uintptr_t sub_2fd4210(void* self, sub_2fd4210_rdx* a1, sub_2fd4210_r8* a2, uint3
 
     // sub_2fd3e60(self, &rect, saved_a3_low, a1_low_byte, &output_buffer, a3_home)
     // call at 0x2fd42f7: call 0x2FD3E60 (callee signature not available from static data)
-    sub_2fd3e60(self, &rect, saved_a3_low, a1_low_byte, stack_slot_0x20, stack_slot_0x28);
+    sub_2fd3e60_boundary(self, &rect, saved_a3_low, a1_low_byte, stack_slot_0x20, stack_slot_0x28);
 
     // 0x2fd430d..0x2fd4321: basic block 3
     // 0x2fd430d  cmp rcx,rax
@@ -195,8 +191,11 @@ uintptr_t sub_2fd4210(void* self, sub_2fd4210_rdx* a1, sub_2fd4210_r8* a2, uint3
     void* rcx_val = static_cast<sub_2fd4210_rax*>(a2_home)->f38;   // rcx = [a2+0x38]
     if (rcx_val != nullptr) {
         bool ne = (rcx_val != a2_home); // setne dl: dl = (rcx != rax)
-        // sub_eea6040(rcx_val, (void*)(uintptr_t)ne)
-        result = sub_eea6040_boundary(rcx_val, reinterpret_cast<void*>(static_cast<uintptr_t>(ne ? 1 : 0)));
+        // Direct vtable[4] call: rax = vtable[4] from object at rcx_val
+        void** vtable = static_cast<void**>(rcx_val);
+        using Fn4 = uintptr_t(*)(void*, void*);
+        Fn4 func4 = reinterpret_cast<Fn4>(vtable[4]);
+        result = func4(rcx_val, reinterpret_cast<void*>(static_cast<uintptr_t>(ne ? 1 : 0)));
     }
 
     // 0x2fd4321..0x2fd432f: basic block 4

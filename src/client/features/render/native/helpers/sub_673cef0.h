@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 
@@ -8,19 +6,18 @@
 // Releases four vendor ref-counted objects owned by the frame builder:
 //   self+0x50 (released first), self+0x40, self+0x30, then self+0x08 (released last).
 // Each release: atomic strong-refcount-- at obj+0x8; if it reaches 0, call vfptr[0] (destroy)
-// via the sub_eea6040 thunk; then atomic weak-refcount-- at obj+0xC; if it reaches 0, call
-// vfptr[8] (delete, at vfptr+0x8) via the same thunk. The final object (self+0x08) tail-calls
-// the delete through the thunk and never returns.
+// directly; then atomic weak-refcount-- at obj+0xC; if it reaches 0, call vfptr[8] (delete, at vfptr+0x8)
+// directly. The final object (self+0x08) tail-calls the delete and never returns.
 //
 //   0x673cef9  mov rdi,[rcx+0x50]     ; obj = self->m_obj50
 //   0x673cf02  lock dec dword ptr [rdi+8]      ; strong-- (atomic write)
 //   0x673cf08  mov rax,[rdi]      ; vfptr = obj->m_vfptr                       (read obj+0x0)
 //   0x673cf0b  mov rax,[rax]      ; destroy = vfptr[0]                         (read vfptr+0x0)
-//   0x673cf11  call qword ptr [0xF99FFA0]       ; sub_eea6040(obj, destroy) via data-slot thunk (jmp rax)
+//   0x673cf11  call qword ptr [0xF99FFA0]       ; sub_eea6040 thunk: jmp rax -> destroy(obj)
 //   0x673cf17  lock dec dword ptr [rdi+0xC]    ; weak-- (atomic write)
 //   0x673cf1d  mov rax,[rdi]      ; vfptr re-read                                  (read obj+0x0)
 //   0x673cf20  mov rax,[rax+8]    ; delete = vfptr[8]                          (read vfptr+0x8)
-//   0x673cf27  call qword ptr [0xF99FFA0]       ; sub_eea6040(obj, delete)
+//   0x673cf27  call qword ptr [0xF99FFA0]       ; sub_eea6040 thunk: jmp rax -> delete(obj)
 // Identical sequence for self+0x40 (0x673cf2d..0x673cf61) and self+0x30 (0x673cf61..0x673cf95).
 // For self+0x08 (0x673cf95..0x673cfda) the delete call is a tail call:
 //   0x673cfc0  mov rdx,[0xF99FFA0] ; 0x673cfc7  mov rcx,obj ; 0x673cfd0  jmp rdx
@@ -29,18 +26,6 @@
 // thunk whose body is `jmp rax`: RCX = object, RAX = vtable entry to tail-jump to.
 // Field semantics of self+0x08/+0x30/+0x40/+0x50 are not derivable from the listing;
 // neutral names below ([open]: see docs/functions/673cef0.md '## DECISIONS').
-
-namespace native {
-
-// sub_eea6040 (0xeea6040, vendor boundary via data slot 0xF99FFA0): `jmp rax` thunk.
-// Called with rcx = object pointer; the vtable entry to jump to is passed as the second
-// argument (it is what RAX holds at the call site). Return value is the tail-jumped entry's;
-// ignored by this lift (the thunk never returns to its caller).
-// Declared with void* return because Lift.h's Boundary static_assert (sizeof(R) <= 8) cannot
-// be instantiated with R = void.
-::native::Boundary<void*, void*, void*> sub_eea6040("sub_eea6040");
-
-} // namespace native
 
 namespace native::helpers {
 

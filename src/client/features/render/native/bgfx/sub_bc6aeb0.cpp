@@ -1,9 +1,6 @@
 // LIFT 0xbc6aeb0 size 0x86 1.26.62.01 sub_bc6aeb0
 #include "client/features/render/native/bgfx/sub_bc6aeb0.h"
 
-#include <cstddef>
-#include <cstdint>
-
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc7a9d0.h"
 
@@ -20,9 +17,20 @@ native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
 
 } // namespace
 
-namespace native::bgfx {
+namespace native {
 
-bool sub_bc6aeb0(void* p) {
+// Layout of the input struct at rcx (p).
+struct Bc6aeb0Input {
+    std::uint32_t count;        // +0x00
+    std::uint32_t keys[];       // +0x04, flexible array (count elements)
+    // ParIn starts at +0x404, so there are 0x100 (256) dwords of keys.
+    // std::uint32_t parIn[];    // +0x404, flexible array (count elements)
+};
+
+static_assert(offsetof(Bc6aeb0Input, count) == 0x00);
+static_assert(offsetof(Bc6aeb0Input, keys) == 0x04);
+
+extern "C" bool sub_bc6aeb0(void* p) {
     // 0xbc6aeb0..0xbc6aec4 — prologue + load count = *(u32*)p.
     std::uint32_t count = *static_cast<std::uint32_t*>(p);   // 0xbc6aec4  mov esi,[rcx]
 
@@ -44,22 +52,20 @@ bool sub_bc6aeb0(void* p) {
     // buf0/buf1 are the two stack buffers; pass them as the workKeys/parOut args.
     std::uint8_t buf0[0x400];
     std::uint8_t buf1[0x400];
-    sub_bc7a9d0(static_cast<std::uint32_t*>(static_cast<void*>(static_cast<char*>(p) + 4)),
+    auto* input = static_cast<Bc6aeb0Input*>(p);
+    sub_bc7a9d0(input->keys,
                 reinterpret_cast<std::uint32_t*>(buf0),
-                static_cast<std::uint32_t*>(static_cast<void*>(static_cast<char*>(p) + 0x404)),
+                reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(input->keys) + 0x400),
                 reinterpret_cast<std::uint32_t*>(buf1),
                 count);                                       // 0xbc6aefd  call 0xBC7A9D0
 
     // 0xbc6af02  add rsp,0x30
     // 0xbc6af02 — add rsp,0x30 (performed by scope).
-    // 0xbc6af06.. — epilogue.
+    // 0xbc6af06..0xbc6af24 — epilogue (cookie ok): test/setne, cookie check, ret.
+    // 0xbc6af25..0xbc6af36 — cookie mismatch: call sub_e951550, int3.
     return count != 0;                                        // 0xbc6af06  test esi,esi / 0xbc6af08  setne al
 }
 
-} // namespace native::bgfx
-
 LIFT_FN(sub_bc6aeb0, "sub_bc6aeb0", 0xbc6aeb0, sub_bc6aeb0, nullptr);
 
-// Stack cookie check at 0xbc6af0b..0xbc6af35 is compiler-generated; on mismatch
-// the original calls sub_e951550 (boundary crt, noreturn) at 0xbc6af30.
-static_assert(true, "sub_bc6aeb0: no struct offsets beyond the leading count");
+} // namespace native

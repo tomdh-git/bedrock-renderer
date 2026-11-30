@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -41,20 +39,20 @@ void sub_56b67f0(void* a0)
     void* rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(thisObj) + kThisOffset0xD0);  // 0x56b67f8  mov rcx,[rcx+0xD0]
     if (rcx != nullptr) {                                                // 0x56b67ff  test rcx,rcx
-                                                                          // 0x56b6802  je short 0x56B6817
+                                                                           // 0x56b6802  je short 0x56B6817
         // 0x56b6804  lock dec dword ptr [rcx+0xC]
         // 0x56b6808  jne short 0x56B6817
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b6804  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b6808  jne short 0x56B6817
+                                                                                                   // 0x56b6808  jne short 0x56B6817
             // 0x56b680a  mov rax,[rcx]
             // 0x56b680d  mov rax,[rax+8]
             // 0x56b6811  call qword ptr [0xF99FFA0]
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b680a  mov rax,[rcx]
-                                                                    // 0x56b680d  mov rax,[rax+8]
+                                                                     // 0x56b680d  mov rax,[rax+8]
             DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);  // vfptr[1] at +0x8
-            dealloc(rcx);  // 0x56b6811  call qword ptr [0xF99FFA0]
+            dealloc(rcx);  // 0x56b6811  call qword ptr [0xF99FFA0] (CFG guarded, target in RAX)
         }
     }
 
@@ -65,20 +63,20 @@ void sub_56b67f0(void* a0)
     rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsi) + kThisOffset0xB0);  // 0x56b6817  mov rcx,[rsi+0xB0]
     if (rcx != nullptr) {                                             // 0x56b681e  test rcx,rcx
-                                                                         // 0x56b6821  je short 0x56B6836
+                                                                          // 0x56b6821  je short 0x56B6836
         // 0x56b6823  lock dec dword ptr [rcx+0xC]
         // 0x56b6827  jne short 0x56B6836
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b6823  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b6827  jne short 0x56B6836
+                                                                                                   // 0x56b6827  jne short 0x56B6836
             // 0x56b6829  mov rax,[rcx]
             // 0x56b682c  mov rax,[rax+8]
             // 0x56b6830  call qword ptr [0xF99FFA0]
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b6829  mov rax,[rcx]
-                                                                    // 0x56b682c  mov rax,[rax+8]
+                                                                     // 0x56b682c  mov rax,[rax+8]
             DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);
-            dealloc(rcx);  // 0x56b6830  call qword ptr [0xF99FFA0]
+            dealloc(rcx);  // 0x56b6830  call qword ptr [0xF99FFA0] (CFG guarded, target in RAX)
         }
     }
 
@@ -89,20 +87,20 @@ void sub_56b67f0(void* a0)
     rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsi) + kThisOffset0x90);  // 0x56b6836  mov rcx,[rsi+0x90]
     if (rcx != nullptr) {                                             // 0x56b683d  test rcx,rcx
-                                                                         // 0x56b6840  je short 0x56B6855
+                                                                          // 0x56b6840  je short 0x56B6855
         // 0x56b6842  lock dec dword ptr [rcx+0xC]
         // 0x56b6846  jne short 0x56B6855
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b6842  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b6846  jne short 0x56B6855
+                                                                                                   // 0x56b6846  jne short 0x56B6855
             // 0x56b6848  mov rax,[rcx]
             // 0x56b684b  mov rax,[rax+8]
             // 0x56b684f  call qword ptr [0xF99FFA0]
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b6848  mov rax,[rcx]
-                                                                    // 0x56b684b  mov rax,[rax+8]
+                                                                     // 0x56b684b  mov rax,[rax+8]
             DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);
-            dealloc(rcx);  // 0x56b684f  call qword ptr [0xF99FFA0]
+            dealloc(rcx);  // 0x56b684f  call qword ptr [0xF99FFA0] (CFG guarded, target in RAX)
         }
     }
 
@@ -113,20 +111,20 @@ void sub_56b67f0(void* a0)
     rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsi) + kThisOffset0x70);  // 0x56b6855  mov rcx,[rsi+0x70]
     if (rcx != nullptr) {                                             // 0x56b6859  test rcx,rcx
-                                                                         // 0x56b685c  je short 0x56B6871
+                                                                          // 0x56b685c  je short 0x56B6871
         // 0x56b685e  lock dec dword ptr [rcx+0xC]
         // 0x56b6862  jne short 0x56B6871
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b685e  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b6862  jne short 0x56B6871
+                                                                                                   // 0x56b6862  jne short 0x56B6871
             // 0x56b6864  mov rax,[rcx]
             // 0x56b6867  mov rax,[rax+8]
             // 0x56b686b  call qword ptr [0xF99FFA0]
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b6864  mov rax,[rcx]
-                                                                    // 0x56b6867  mov rax,[rax+8]
+                                                                     // 0x56b6867  mov rax,[rax+8]
             DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);
-            dealloc(rcx);  // 0x56b686b  call qword ptr [0xF99FFA0]
+            dealloc(rcx);  // 0x56b686b  call qword ptr [0xF99FFA0] (CFG guarded, target in RAX)
         }
     }
 
@@ -137,37 +135,37 @@ void sub_56b67f0(void* a0)
     rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsi) + kThisOffset0x50);  // 0x56b6871  mov rcx,[rsi+0x50]
     if (rcx != nullptr) {                                             // 0x56b6875  test rcx,rcx
-                                                                         // 0x56b6878  je short 0x56B688D
+                                                                          // 0x56b6878  je short 0x56B688D
         // 0x56b687a  lock dec dword ptr [rcx+0xC]
         // 0x56b687e  jne short 0x56B688D
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b687a  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b687e  jne short 0x56B688D
+                                                                                                   // 0x56b687e  jne short 0x56B688D
             // 0x56b6880  mov rax,[rcx]
             // 0x56b6883  mov rax,[rax+8]
             // 0x56b6887  call qword ptr [0xF99FFA0]
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b6880  mov rax,[rcx]
-                                                                    // 0x56b6883  mov rax,[rax+8]
+                                                                     // 0x56b6883  mov rax,[rax+8]
             DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);
-            dealloc(rcx);  // 0x56b6887  call qword ptr [0xF99FFA0]
+            dealloc(rcx);  // 0x56b6887  call qword ptr [0xF99FFA0] (CFG guarded, target in RAX)
         }
     }
 
-    // loc_56b688d: Slot at +0x30 (last, uses tail call)
+    // loc_56b688d: Slot at +0x30 (last, uses tail call in asm)
     // 0x56b688d  mov rcx,[rsi+0x30]
     // 0x56b6891  test rcx,rcx
     // 0x56b6894  je short 0x56B68B2
     rcx = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsi) + kThisOffset0x30);  // 0x56b688d  mov rcx,[rsi+0x30]
     if (rcx != nullptr) {                                             // 0x56b6891  test rcx,rcx
-                                                                         // 0x56b6894  je short 0x56B68B2
+                                                                          // 0x56b6894  je short 0x56B68B2
         // 0x56b6896  lock dec dword ptr [rcx+0xC]
         // 0x56b689a  jne short 0x56B68B2
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(rcx) + kRefcountedOffsetCount0xC)) == 0) {  // 0x56b6896  lock dec dword ptr [rcx+0xC]
-                                                                                                  // 0x56b689a  jne short 0x56B68B2
+                                                                                                   // 0x56b689a  jne short 0x56B68B2
             // 0x56b689c  mov rax,[rcx]
             // 0x56b689f  mov rax,[rax+8]
             // 0x56b68a3  mov rdx,[0xF99FFA0]
@@ -175,11 +173,9 @@ void sub_56b67f0(void* a0)
             // 0x56b68ae  pop rsi
             // 0x56b68af  jmp rdx
             void** const vfptr = *reinterpret_cast<void***>(rcx);  // 0x56b689c  mov rax,[rcx]
-                                                                    // 0x56b689f  mov rax,[rax+8]
-            void* const target = *reinterpret_cast<void**>(0xF99FFA0);  // 0x56b68a3  mov rdx,[0xF99FFA0]
-            // Tail call: clean up stack frame and jump
-            // add rsp,0x20; pop rsi; jmp rdx
-            reinterpret_cast<DeallocFn>(target)(rcx);  // 0x56b68af  jmp rdx (tail call)
+                                                                     // 0x56b689f  mov rax,[rax+8]
+            DeallocFn dealloc = reinterpret_cast<DeallocFn>(vfptr[1]);  // target in RAX
+            dealloc(rcx);  // 0x56b68af  jmp rdx (tail call via CFG dispatch; lifted as direct call to vfptr[1])
             return;
         }
     }

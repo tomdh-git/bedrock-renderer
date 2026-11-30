@@ -1,8 +1,6 @@
 // LIFT 0xe824af1 size 0x89f2 1.26.62.01 sub_e824af1
 // CHUNK 0xe826261..0xe827a40
 #include "sub_e824af1_chunk2.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 namespace d3d12 {

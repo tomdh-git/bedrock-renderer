@@ -1,11 +1,8 @@
 // LIFT 0xbc2c040 size 0x1c5 1.26.62.01 sub_bc2c040
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc2c040.h"
+namespace native::bgfx { struct sub_bc2be20_state; sub_bc2be20_state* sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src); }
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
-#include <intrin.h>
 
 // Callee forward declarations per docs/data/native_boundary.tsv and native_functions.tsv:
 // - sub_bc2be20 (0xbc2be20): class lift, already lifted, header at sub_bc2be20.h
@@ -14,13 +11,11 @@
 // - sub_75720 (0x75720): class stl, boundary
 // - sub_eec6ec0 (0xeec6ec0): class lift, called directly at 0xbc2c1c6
 namespace native {
-void sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src);
 // sub_eea6040 is a `jmp rax` thunk; the original does indirect vtable calls through it.
 // We model each `call qword ptr [0xF99FFA0]` as a virtual call whose slot index the
 // original already loaded into rax. The two call sites in this function use rax loaded
 // from [obj] (vtable[1] at +8) and [obj+0x20] respectively.
 void vtableCallSlot1(void* obj);   // target from [obj+8]
-void vtableCallSlot4(void* obj);   // target from [obj+0x20]
 // alloc boundary (sub_9bc830) — called when allocation fails
 void* sub_9bc830(void* ptr);
 // stl boundary (sub_75720) — string too long / std::string::reserve failure
@@ -73,7 +68,7 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
     *reinterpret_cast<uint64_t*>(self + kOff0x30) = 0;
     // 0xbc2c07f  lea rax,[0xF43F9C0]
     // 0xbc2c086  mov [rcx],rax
-    *reinterpret_cast<uint64_t*>(self + kOff0x00) = 0x14F43F9C0; // image base 0x140000000 + RVA 0xF43F9C0
+    *reinterpret_cast<uint64_t*>(self + kOff0x00) = static_cast<uint64_t>(native::imageBase() + 0xF43F9C0);
 
     // 0xbc2c089  lea r15,[rcx+0x38]
     uint8_t* region38 = self + kOff0x38;
@@ -96,7 +91,9 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
             // 0xbc2c0b3  mov rdx,r15
             // 0xbc2c0b6  call qword ptr [0xF99FFA0]
             // 0xbc2c0bc  mov [r14+0x70],rax
-            *reinterpret_cast<uint64_t*>(self + kOff0x70) = reinterpret_cast<uint64_t>(native::vtableCallSlot1(obj));
+            void* vtbl1 = *reinterpret_cast<void**>(obj);
+auto fn1 = reinterpret_cast<void*(*)(void*, void*)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl1) + 8));
+*reinterpret_cast<uint64_t*>(self + kOff0x70) = reinterpret_cast<uintptr_t>(fn1(obj, region38));
             // 0xbc2c0c0  mov rcx,[rdi+0x38]
             // 0xbc2c0c4  test rcx,rcx
             // 0xbc2c0c7  je short 0xBC2C0E4
@@ -106,8 +103,11 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
                 // 0xbc2c0cc  setne dl
                 // 0xbc2c0cf  mov rax,[rcx]
                 // 0xbc2c0d2  mov rax,[rax+0x20]
-                // 0xbc2c0d6  call qword ptr [0xF99FFA0]
-                native::vtableCallSlot4(obj);
+                // 0xbc2c0d6  call qword ptr [0xF99FFA0]   ; guard thunk: call the value the exe loaded into rax
+                void* vtbl4 = *reinterpret_cast<void**>(obj);
+                auto fn4 = reinterpret_cast<void(*)(void*, void*)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl4) + 0x20));
+                // rcx = obj (set by [rcx] above), rdx = setne result (obj != a1)
+                fn4(obj, reinterpret_cast<void*>(static_cast<uintptr_t>(obj != a1_copy)));
             }
         } else {
             // 0xbc2c0a6  mov [r14+0x70],rcx
@@ -127,7 +127,7 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
     // 0xbc2c0f2  mov [rbp-0x10],r14
     // 0xbc2c0f6  call 0xBC2BE20
     // 0xbc2c0fb  nop
-    native::sub_bc2be20(&a0->be20, reinterpret_cast<sub_bc2be20_state*>(a3_arg));
+    sub_bc2be20(reinterpret_cast<sub_bc2be20_state*>(&a0->be20), reinterpret_cast<sub_bc2be20_state*>(a3_arg));
 
     // 0xbc2c0fc..0xbc2c112: zero buffer pointer and size fields
     // 0xbc2c0fc  xorps xmm0,xmm0
@@ -186,7 +186,10 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
         // 0xbc2c188  mov [r14-8],rax
         // 0xbc2c18c  jmp short 0xBC2C1A5
         if (rdx >= 0xFFF) {
-            void* alloc_ptr = native::vtableCallSlot1WithSize(rdx); // vtable[1] with rdx=cap+0x28
+            void* gptr = native::gameData<void*>(0x1233E1A8);
+            void* vtbl = *reinterpret_cast<void**>(gptr);
+            auto fnptr = reinterpret_cast<void*(*)(void*, uint64_t)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl) + 8));
+            void* alloc_ptr = fnptr(gptr, cap + 0x28);
             if (alloc_ptr == nullptr) {
                 // 0xbc2c1e1  mov rcx,r15
                 // 0xbc2c1e4  call 0x9BC830
@@ -215,7 +218,10 @@ void* sub_bc2c040(sub_bc2c040_state* a0, void* a1, void* a2, void* a3) {
             // 0xbc2c1f4  nop
             // 0xbc2c1f5  xor r14d,r14d
             // 0xbc2c1f8  jmp short 0xBC2C1A5
-            void* alloc_ptr = native::vtableCallSlot1WithSize(cap + 1);
+            void* gptr2 = native::gameData<void*>(0x1233E1A8);
+            void* vtbl2 = *reinterpret_cast<void**>(gptr2);
+            auto fnptr2 = reinterpret_cast<void*(*)(void*, uint64_t)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl2) + 8));
+            void* alloc_ptr = fnptr2(gptr2, cap + 1);
             if (alloc_ptr == nullptr) {
                 native::sub_9bc830(nullptr);
                 alloc_ptr = nullptr;

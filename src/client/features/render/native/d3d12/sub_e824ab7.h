@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native {
 // Layout constants for 0xe824ab7 (none determined yet for chunk c00)

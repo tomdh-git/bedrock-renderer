@@ -1,15 +1,13 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {
 
 namespace boundary {
-    // vendor thunk via data slot 0xF99FFA0 (sub_eea6040)
-    void* thunk_f99ffa0(void* a0, std::uint64_t a1, std::uint32_t a2, std::uint32_t a3, const void* a4, std::uint32_t a5);
-    // CRT import thunk: memset (sub_eec6ed0)
-    void* sub_eec6ed0(void* dst, std::uint64_t val, std::uint64_t n);
+    // Allocator vtable function at offset +8: void* fn(void* allocator, int val, uint32_t size, uint32_t align, const void* tag, uint32_t flags)
+    using alloc_vtable_fn = void* (*)(void*, int, std::uint32_t, std::uint32_t, const void*, std::uint32_t);
+    // CRT memset import: sub_eec6ed0(void* dst, int val, size_t n) -> void*
+    extern "C" void* sub_eec6ed0(void* dst, int val, std::uint64_t n);
 }
 
 // Layout recovered from the disassembly of 0xe83b200 (size 0x1c5, 1.26.62.01).

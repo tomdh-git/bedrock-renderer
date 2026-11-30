@@ -1,11 +1,8 @@
 // LIFT 0xbc70ca0 size 0x1b0 1.26.62.01 sub_bc70ca0
 #include "sub_bc70ca0.h"
 
-#include <cstdint>
 
 namespace native {
-
-namespace {
 
 // Lifted body of sub 0xbc70ca0 (bgfx command allocator / command-buffer encoder, size 0x1b0, 1.26.62.01).
 //
@@ -25,6 +22,19 @@ namespace {
 std::uint16_t* Bc70ca0_lifted(State* state /*rcx*/, std::uint16_t* out /*rdx*/,
                               std::uint32_t arg2 /*r8d*/, std::uint32_t arg3 /*r9d*/,
                               std::uint16_t arg4 /*5th argument, passed on the stack*/) {
+    // Declare all variables upfront to avoid C2362 (initialization skipped by goto)
+    std::uint16_t count = 0;
+    std::uint16_t max = 0;
+    std::uint16_t* values = nullptr;
+    std::uint16_t val = 0;
+    std::uint16_t local = 0;
+    Record* records = nullptr;
+    std::uint32_t product = 0;
+    CommandBuffer* buf = nullptr;
+    std::uint8_t tag = 0;
+    std::uint32_t c0 = 0;
+    std::uint32_t c4 = 0;
+
     // 0xbc70ca0..0xbc70cd3 : prologue (pushes, frame, cookie), argument stash and lock address
     //   state = rcx, out = rdx, arg2 = r8d, arg3 = r9d, arg4 = 5th stack argument;
     //   r15 = state + 0x1C0 = &state->lock
@@ -34,37 +44,37 @@ std::uint16_t* Bc70ca0_lifted(State* state /*rcx*/, std::uint16_t* out /*rdx*/,
     sub_ebdbf10(static_cast<void*>(&state->lock));
 
     // 0xbc70cd8..0xbc70ce9 : allocator header read and bounds check
-    std::uint16_t count = state->count;                         // 0xbc70cd8  movzx eax,word ptr [rbx+0x1DF7488]
-    std::uint16_t max = state->max;                             // 0xbc70cdf  movzx ecx,word ptr [rbx+0x1DF748A]
-    if (count >= max) goto fail;                                // 0xbc70ce6  cmp ax,cx ; 0xbc70ce9  jae 0xBC70E32
+    count = state->count;                         // 0xbc70cd8  movzx eax,word ptr [rbx+0x1DF7488]
+    max = state->max;                             // 0xbc70cdf  movzx ecx,word ptr [rbx+0x1DF748A]
+    if (count >= max) goto fail;                  // 0xbc70ce6  cmp ax,cx ; 0xbc70ce9  jae 0xBC70E32
 
     // 0xbc70cef..0xbc70d1f : pop a handle, advance the count, set the reverse map
     state->count = static_cast<std::uint16_t>(count + 1);       // 0xbc70cf6  mov [rbx+0x1DF7488],r8w
-    std::uint16_t* const values = reinterpret_cast<std::uint16_t*>(
+    values = reinterpret_cast<std::uint16_t*>(
         reinterpret_cast<std::uint8_t*>(state) + Bc70ca0Layout::offValues);
-    std::uint16_t val = values[count];                          // 0xbc70cfe  movzx edx,word ptr [rbx+rdx*2+0x1DF748C]
-    values[max + val] = count;                                  // 0xbc70d11  mov [rcx+rdx*2],ax
-                                                                  //   (rcx = state + 0x1DF748C + 2*max, i.e. reverseMap[val])
-    std::uint16_t local = val;                                  // 0xbc70d15  mov [rbp-4],dx
-    if (val == 0xFFFF) goto fail;                               // 0xbc70d19  cmp edx,0xFFFF ; 0xbc70d1f  je 0xBC70E32
+    val = values[count];                          // 0xbc70cfe  movzx edx,word ptr [rbx+rdx*2+0x1DF748C]
+    values[max + val] = count;                    // 0xbc70d11  mov [rcx+rdx*2],ax
+                                                    //   (rcx = state + 0x1DF748C + 2*max, i.e. reverseMap[val])
+    local = val;                                  // 0xbc70d15  mov [rbp-4],dx
+    if (val == 0xFFFF) goto fail;                 // 0xbc70d19  cmp edx,0xFFFF ; 0xbc70d1f  je 0xBC70E32
 
     // 0xbc70d25..0xbc70d4d : record store at records[val], then accumulator update
-    Record* const records = reinterpret_cast<Record*>(
+    records = reinterpret_cast<Record*>(
         reinterpret_cast<std::uint8_t*>(state) + Bc70ca0Layout::offRecords);
-    records[val].field00 = arg3;                                // 0xbc70d2d  mov [rbx+rax*8+0x1E7DAF0],edi  (rax = val*5 = stride 0x28; edi = arg3)
-    records[val].field04 = arg2;                                // 0xbc70d34  mov [rbx+rax*8+0x1E7DAF4],r14d (r14d = arg2)
-    records[val].field08 = 1;                                   // 0xbc70d3c  mov word ptr [rbx+rax*8+0x1E7DAF8],1
-    const std::uint32_t product = static_cast<std::uint32_t>(arg3 * arg2);   // 0xbc70d46  imul edi,r14d
+    records[val].field00 = arg3;                  // 0xbc70d2d  mov [rbx+rax*8+0x1E7DAF0],edi  (rax = val*5 = stride 0x28; edi = arg3)
+    records[val].field04 = arg2;                  // 0xbc70d34  mov [rbx+rax*8+0x1E7DAF4],r14d (r14d = arg2)
+    records[val].field08 = 1;                     // 0xbc70d3c  mov word ptr [rbx+rax*8+0x1E7DAF8],1
+    product = static_cast<std::uint32_t>(arg3 * arg2);   // 0xbc70d46  imul edi,r14d
     state->accumulator += static_cast<std::uint64_t>(product);  // 0xbc70d4d  add [rbx+0x1EBF1E8],rdi  (rdi = zero-extended product)
 
     // 0xbc70d54..0xbc70e1e : command packet into cmdBuffer->data (cursor +0xDC5818, data +0xDC5820)
-    CommandBuffer* const buf = state->cmdBuffer;                // 0xbc70d54  mov rbx,[rbx+0x1CFD0C8]
-    const std::uint8_t tag = 0x0F;                              // 0xbc70d5b  mov byte ptr [rbp-1],0xF
-    std::uint32_t c0 = buf->cursor;                             // 0xbc70d5f  mov eax,[rbx+0xDC5818]
+    buf = state->cmdBuffer;                       // 0xbc70d54  mov rbx,[rbx+0x1CFD0C8]
+    tag = 0x0F;                                   // 0xbc70d5b  mov byte ptr [rbp-1],0xF
+    c0 = buf->cursor;                             // 0xbc70d5f  mov eax,[rbx+0xDC5818]
     // 0xbc70d7a  call 0xEBCE390
     // `0xbc70d7a  call 0xEBCE390`
     sub_ebce390(buf->data + c0, &tag, 1);
-    buf->cursor = (c0 & 0xFFFFFFFEu) + 2u;                      // 0xbc70d87  mov ecx,[rbx+0xDC5818] ; and ecx,0xFFFFFFFE ; add ecx,2 ; 0xbc70d93  mov [rbx+0xDC5818],ecx
+    buf->cursor = (c0 & 0xFFFFFFFEu) + 2u;        // 0xbc70d87  mov ecx,[rbx+0xDC5818] ; and ecx,0xFFFFFFFE ; add ecx,2 ; 0xbc70d93  mov [rbx+0xDC5818],ecx
     // 0xbc70da6  call 0xEBCE390
     // `0xbc70da6  call 0xEBCE390`
     sub_ebce390(buf->data + buf->cursor, &local, 2);
@@ -76,14 +86,14 @@ std::uint16_t* Bc70ca0_lifted(State* state /*rcx*/, std::uint16_t* out /*rdx*/,
     // 0xbc70df0  call 0xEBCE390
     // `0xbc70df0  call 0xEBCE390`
     sub_ebce390(buf->data + buf->cursor, &product, 4);
-    std::uint32_t c4 = (buf->cursor + 5u) & 0xFFFFFFFEu;        // 0xbc70df6  mov eax,[rbx+0xDC5818] ; add eax,5 ; and eax,0xFFFFFFFE ; 0xbc70e02  mov [rbx+0xDC5818],eax
+    c4 = (buf->cursor + 5u) & 0xFFFFFFFEu;        // 0xbc70df6  mov eax,[rbx+0xDC5818] ; add eax,5 ; and eax,0xFFFFFFFE ; 0xbc70e02  mov [rbx+0xDC5818],eax
     // 0xbc70e18  call 0xEBCE390
     // `0xbc70e18  call 0xEBCE390`
     sub_ebce390(buf->data + c4, &arg4, 2);
-    buf->cursor = c4 + 2u;                                      // 0xbc70e1e  add dword ptr [rbx+0xDC5818],2
+    buf->cursor = c4 + 2u;                        // 0xbc70e1e  add dword ptr [rbx+0xDC5818],2
 
     // 0xbc70e25..0xbc70e30 : *out = value
-    *out = local;                                               // 0xbc70e25  movzx eax,word ptr [rbp-4] ; 0xbc70e29  mov [rsi],ax
+    *out = local;                                 // 0xbc70e25  movzx eax,word ptr [rbp-4] ; 0xbc70e29  mov [rsi],ax
     goto done;
 
 fail:
@@ -99,8 +109,6 @@ done:
     return out;                                                 // 0xbc70e40  mov rax,rsi ; 0xbc70e43..0xbc70e4f  epilogue, ret
 }
 
-} // namespace
-
-LIFT_FN(bc70ca0, "sub_bc70ca0", 0xBC70CA0, Bc70ca0_lifted, nullptr);
+LIFT_FN(Sub_bc70ca0, "sub_bc70ca0", 0xBC70CA0, Bc70ca0_lifted, nullptr);
 
 } // namespace native

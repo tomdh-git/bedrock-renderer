@@ -1,7 +1,7 @@
 // LIFT 0x6639bc0 size 0x24 1.26.62.01 sub_6639bc0
+// CHUNK 0x6639bc0..0x6639be4
 #include "sub_6639bc0.h"
 
-#include <cstring>
 
 static_assert(sizeof(void*) == 8, "sub_6639bc0: x64 ABI, pointer-sized address space");
 
@@ -38,7 +38,7 @@ namespace native {
 void* sub_6639bc0(void* /*RCX entry argument: dead, overwritten before any read*/,
                   FrameBuilderSlot87* out) {
     // 0x6639bc0..0x6639be4
-    out->ptr = data_12ae0e90;                                        // 0x6639bc8 lea rcx,[0x12AE0E90]; 0x6639bcf mov [rdx],rcx ; W out+0x0 = &data_12ae0e90
+    out->ptr = reinterpret_cast<const char*>(native::imageBase() + 0x12AE0E90);  // 0x6639bc8 lea rcx,[0x12AE0E90]; 0x6639bcf mov [rdx],rcx ; W out+0x0 = &data_12ae0e90 (game global at imageBase + 0x12AE0E90)
     out->length = std::strlen(out->ptr);                             // 0x6639bd2 call 0xEEC7570 (strlen thunk); 0x6639bd7 mov [rsi+8],rax ; W out+0x8 = strlen(out->ptr)
     return out;                                                      // 0x6639bdb mov rax,rsi; 0x6639bde add rsp,0x20; 0x6639be2 pop rsi; 0x6639be3 ret ; RAX = out = RDX
 }
@@ -61,4 +61,4 @@ void* sub_6639bc0(void* /*RCX entry argument: dead, overwritten before any read*
 
 } // namespace native
 
-LIFT_FN(sub_6639bc0, "sub_6639bc0", 0x6639bc0, sub_6639bc0, nullptr);
+LIFT_FN(sub_6639bc0, "sub_6639bc0", 0x6639bc0, native::sub_6639bc0, nullptr);

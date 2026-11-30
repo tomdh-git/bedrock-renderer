@@ -1,24 +1,24 @@
 // LIFT 0xbc45130 size 0x161 1.26.62.01 sub_bc45130
 #include "client/features/render/native/bgfx/sub_bc45130.h"
 
-#include <cstdlib>
-#include <cstring>
 
 // Verbatim call instructions from the disassembly of [0xbc45130, 0xbc45291)
 // (two spaces after each address, exactly as printed by rdis):
 // `0xbc451ec  call qword ptr [0xF99FFA0]`   ; [data_f99ffa0] = sub_eea6040, imported CRT allocator ("malloc")
 // `0xbc45214  call qword ptr [0xF99FFA0]`   ; [data_f99ffa0] = sub_eea6040, imported CRT allocator ("malloc")
 // `0xbc4523f  call 0xEEC6EC0`               ; -> sub_eec6ec0, memcpy
-// `0xbc45271  call 0x9BC830`                ; -> sub_9bc830, noreturn heap-failure handler
-// `0xbc4527c  call 0x9BC830`                ; -> sub_9bc830, noreturn heap-failure handler
-// `0xbc4528a  call 0x75720`                 ; -> sub_75720, noreturn invalid-parameter handler
+// `0xbc45271  call 0x9BC830`                ; -> sub_9bc830, noreturn heap-failure handler (RCX = dst)
+// `0xbc4527c  call 0x9BC830`                ; -> sub_9bc830, noreturn heap-failure handler (RCX = dst)
+// `0xbc4528a  call 0x75720`                 ; -> sub_75720, noreturn invalid-parameter handler (RCX = dst)
 // UNRESOLVED CALL = none. (0x75720 and 0x9BC830 are listed in docs/data/native_boundary.tsv (stl / alloc);
 // sub_eea6040 via IAT slot [0xF99FFA0] and sub_eec6ec0 are CRT/library intrinsics, per the sub_bc44b40 precedent.)
 
-extern "C" __declspec(noreturn) void invalid_parameter(void* object);   // 0x75720: invalid-parameter-like handler, noreturn
-extern "C" __declspec(noreturn) void heap_failure(void* object);        // 0x9BC830: allocator out-of-memory handler, noreturn
-
 namespace native::bgfx {
+
+// Error-path callees (not in lift set) — called through native::Boundary with the
+// exact register arguments the exe passes at each call site (RCX = dst).
+static native::Boundary<void, void*> sub_75720("sub_75720");   // 0x75720: invalid-parameter handler, noreturn
+static native::Boundary<void, void*> sub_9bc830("sub_9bc830"); // 0x9BC830: allocator out-of-memory handler, noreturn
 
 FbSsoString* sub_bc45130(FbSsoString* dst, const FbSsoString* src) {
     // 0xbc45130..0xbc4513a — prologue: push rbp, r15, r14, r12, rsi, rdi, rbx; sub rsp, 0x30; lea rbp,[rsp+0x30]
@@ -41,7 +41,7 @@ FbSsoString* sub_bc45130(FbSsoString* dst, const FbSsoString* src) {
         srcData = src->mData;
     }
     if (static_cast<int64_t>(size) < 0) {                                        // 0xbc45187  test rsi,rsi / 0xbc4518a  js 0xBC45286
-        invalid_parameter(dst);                                                  // 0xbc4528a  call 0x75720 (noreturn; nop+int3 padding follows)
+        sub_75720(dst);                                                          // 0xbc4528a  call 0x75720 (noreturn; nop+int3 padding follows)
     }
     if (size > 0xF) {                                                            // 0xbc45190  cmp rsi,0xF / 0xbc45194  ja short 0xBC451B1 -> heap path
         // 0xbc451b1..0xbc451f2 — heap path: save dst/src, allocator setup, size class, malloc
@@ -58,7 +58,7 @@ FbSsoString* sub_bc45130(FbSsoString* dst, const FbSsoString* src) {
         const uint64_t allocSize = (rdx < 0xFFFULL) ? capacity + 1 : capacity + 0x28ULL;
         void* allocated = std::malloc(allocSize);                                // 0xbc451ec / 0xbc45214  call qword ptr [0xF99FFA0] (rcx = allocator handle, rdx = allocSize)
         if (allocated == nullptr) {                                              // 0xbc451f6  test rax,rax / 0xbc451f9 je 0xBC4526E / 0xbc4521e test / 0xbc45221 je 0xBC45279
-            heap_failure(dst);                                                   // 0xbc45271 / 0xbc4527c  call 0x9BC830 (noreturn)
+            sub_9bc830(dst);                                                   // 0xbc45271 / 0xbc4527c  call 0x9BC830 (noreturn)
         }
         // 0xbc451fb..0xbc4520a — align block and store the base pointer cookie at aligned-8
         uintptr_t aligned = (reinterpret_cast<uintptr_t>(allocated) + 0x27ULL) & ~0x1FULL;

@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_673cef0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -35,6 +33,8 @@ LIFT_FN(sub_673cef0, "sub_673cef0", 0x673cef0, sub_673cef0, nullptr);
 0x673cfad  call qword ptr [0xF99FFA0]
 #endif
 
+using VendorFn = void (*)(sub_673cef0_refobj*);
+
 // Release one vendor ref-counted object: strong-- at obj+0x8, destroy at vfptr[0] if 0,
 // weak-- at obj+0xC, delete at vfptr[8] if 0. Reads/writes/calls in listing order.
 //  0xA..0xB   lock dec [obj+8] / mov rax,[obj] / mov rax,[rax] / call [slot] /
@@ -49,8 +49,8 @@ static void release_obj(sub_673cef0_refobj* obj)
         // 0x673cf0b  mov rax,[rax]      ; destroy = vfptr[0]                 (read vfptr+0x0)
         void* destroy = vfptr[0];
         // 0x673cf0e  mov rcx,obj
-        // 0x673cf11  call qword ptr [0xF99FFA0]   ; sub_eea6040(obj, destroy)
-        sub_eea6040(obj, destroy);           // 0x673cf11 (destroy runs, then returns here)
+        // 0x673cf11  call qword ptr [0xF99FFA0]   ; sub_eea6040 thunk -> jmp rax -> destroy(obj)
+        reinterpret_cast<VendorFn>(destroy)(obj);           // 0x673cf11 (destroy runs, then returns here)
         // 0x673cf17  lock dec dword ptr [obj+0xC] ; weak-- (atomic write)
         std::uint32_t* weak = &obj->m_weak;
         if (--(*weak) == 0) {                // 0x673cf1b  jne skip (proceed iff weak == 0)
@@ -59,8 +59,8 @@ static void release_obj(sub_673cef0_refobj* obj)
             // 0x673cf20  mov rax,[rax+8]    ; delete = vfptr[8]              (read vfptr+0x8)
             void* del = vfptr2[1];
             // 0x673cf24  mov rcx,obj
-            // 0x673cf27  call qword ptr [0xF99FFA0]   ; sub_eea6040(obj, del)
-            sub_eea6040(obj, del);           // 0x673cf27
+            // 0x673cf27  call qword ptr [0xF99FFA0]   ; sub_eea6040 thunk -> jmp rax -> delete(obj)
+            reinterpret_cast<VendorFn>(del)(obj);           // 0x673cf27
         }
     }
 }
@@ -121,8 +121,8 @@ void sub_673cef0(sub_673cef0_state* self)
                 void** vfptr = obj->m_vfptr;
                 // 0x673cfa7  mov rax,[rax]      ; destroy = vfptr[0]         (read vfptr+0x0)
                 void* destroy = vfptr[0];
-                // 0x673cfad  call qword ptr [0xF99FFA0]   ; sub_eea6040(obj, destroy)
-                sub_eea6040(obj, destroy);   // 0x673cfad
+                // 0x673cfad  call qword ptr [0xF99FFA0]   ; sub_eea6040 thunk -> jmp rax -> destroy(obj)
+                reinterpret_cast<VendorFn>(destroy)(obj);   // 0x673cfad
                 // 0x673cfb3  lock dec dword ptr [obj+0xC] ; weak-- (atomic write)
                 std::uint32_t* weak = &obj->m_weak;
                 if (--(*weak) == 0) {        // 0x673cfb7  jne loc_673cfd3 (proceed iff weak == 0)
@@ -135,8 +135,8 @@ void sub_673cef0(sub_673cef0_state* self)
                     // 0x673cfca  add rsp,0x28
                     // 0x673cfce  pop rdi
                     // 0x673cfcf  pop rsi
-                    // 0x673cfd0  jmp rdx            ; tail call sub_eea6040(obj, del) -> vfptr[8](obj)
-                    sub_eea6040(obj, del);   // 0x673cfc0..0x673cfd0 tail call via thunk; never returns
+                    // 0x673cfd0  jmp rdx            ; tail call sub_eea6040 thunk -> jmp rax -> delete(obj) -> never returns
+                    reinterpret_cast<VendorFn>(del)(obj);   // 0x673cfc0..0x673cfd0 tail call via thunk; never returns
                     // Unreachable: the thunk tail-jumps to vfptr[8]; control never resumes here.
                 }
             }

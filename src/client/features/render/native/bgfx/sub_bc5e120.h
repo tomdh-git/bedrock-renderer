@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -15,8 +13,10 @@ struct Entry; // 0x48-byte entry of a searched range (defined below)
 // Object at *(view + 0x08): the entry range being searched.
 struct EntryRange {
     // +0x00..0x07 not read by this function
+    std::uint64_t pad0;   // +0x00
     const Entry* begin; // +0x08 first entry (walk pointer rax starts here)
     const Entry* end;   // +0x10 one-past-last entry (walk ends here)
+    // sizeof == 0x18
 };
 
 // One entry of the range; consecutive entries are 0x48 bytes apart [V].
@@ -24,16 +24,22 @@ struct Entry {
     std::uint64_t id;     // +0x00 compared with key->id
     std::uint8_t version; // +0x08 compared with key->version
     // +0x09..0x17 not read by this function
+    std::uint8_t pad1[0x0F]; // +0x09..0x17
     std::uint64_t dataPtr; // +0x18 out->value1 when both payload fields are nonzero
     std::uint64_t dataEnd; // +0x20 out->value0 = dataEnd - dataPtr
     // +0x28..0x2f not read by this function
+    std::uint8_t pad2[0x08]; // +0x28..0x2f
     std::uint8_t kind; // +0x30 jump-table index; 0..2 -> payload, 3..6 -> not found
+    // +0x31..0x47 not read by this function
+    std::uint8_t pad3[0x17]; // +0x31..0x47
 };
 
 // The view argument (rcx): only +0x08 is read.
 struct View {
     // +0x00..0x07 not read by this function
+    std::uint64_t pad0;      // +0x00
     const EntryRange* range; // +0x08 *(view + 0x08)
+    // sizeof == 0x10
 };
 
 // The key argument (r8).
@@ -47,6 +53,8 @@ struct LookupResult {
     std::uint64_t value0; // +0x00
     std::uint64_t value1; // +0x08
     std::uint8_t found;   // +0x10; 0 = not found, 1 = found
+    // +0x11..0x17 not written by this function
+    std::uint8_t pad0[0x07]; // +0x11..0x17
 };
 
 static_assert(sizeof(View) == 0x10, "View must be 0x10 bytes");

@@ -1,9 +1,8 @@
 // LIFT 0xe824ab7 size 0x8a2c 1.26.62.01 sub_e824ab7
 // CHUNK 0xe8292b7..0xe82aaab
+#include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e824ab7_chunk_c03.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::d3d12 {
 
@@ -11,22 +10,40 @@ namespace native::d3d12 {
 extern "C" void* __cdecl sub_47e8f0(void* rcx, uint64_t rdx);           // stl vector grow
 extern "C" void* __cdecl sub_eec6ed0(void* rcx, void* rdx, uint64_t r8); // crt memcpy
 extern "C" void* __cdecl sub_eec6ec0(void* rcx, void* rdx, uint64_t r8); // crt memmove
-extern "C" void* __cdecl sub_eea6040(...);                                // vendor_alloc via [0xF99FFA0]
 extern "C" void* __cdecl sub_e8360f0(uint64_t rcx, uint64_t rdx, uint64_t r8, uint64_t r9); // upload ring allocator
+
+// Call the vendor-allocator pointer stored in data slot 0xF99FFA0 (the CGU-guarded
+// indirect call target lives in RAX at the call site), passing the live rcx/rdx/r8/r9.
+static inline void VendorCall(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4) {
+    using Fn = void(*)(void*, void*, void*, void*);
+    reinterpret_cast<Fn>(native::gameData<void*>(0xF99FFA0))(
+        reinterpret_cast<void*>(a1), reinterpret_cast<void*>(a2),
+        reinterpret_cast<void*>(a3), reinterpret_cast<void*>(a4));
+}
 extern "C" int   __cdecl sub_bc6a9d0(uint64_t rcx, uint64_t rdx, uint64_t r8, uint64_t r9); // lifted
 extern "C" int   __cdecl sub_e81e1c0(uint64_t rcx, uint64_t rdx, uint64_t r8, uint64_t r9); // lifted
 
 // Entry: 0xe8292b7
-// State: st->rbx (frame base), st->r13 = [rbx+0xA8], st->r14 (array ptr), st->r15 (loop counter), st->rsi (index), st->rdi, st->rcx, st->rdx, st->r8, st->r9
-void sub_e824ab7_chunk_c03(ChunkState_e824ab7_c03* st) {
-    uint8_t* rbx = static_cast<uint8_t*>(st->rbx);
-    uint64_t r13 = st->r13;
-    uint64_t r14 = st->r14;
-    uint64_t r15 = st->r15;
-    uint64_t rsi = st->rsi;
-    uint64_t rdi = st->rdi;
-    uint64_t rcx, rdx, r8, r9;
+// State: st.rbx (frame base), st.r13 = [rbx+0xA8], st.r14 (array ptr), st.r15 (loop counter), st.rsi (index), st.rdi, st.rcx, st.rdx, st.r8, st.r9
+void sub_e824ab7_chunk_c03(ChunkState_e824ab7_c03& st) {
+    uint8_t* rbx = static_cast<uint8_t*>(st.rbx);
+    uint64_t rax = st.rax;
+    uint64_t r13 = st.r13;
+    uint64_t r14 = st.r14;
+    uint64_t r15 = st.r15;
+    uint64_t rsi = st.rsi;
+    uint64_t rdi = st.rdi;
+    uint64_t rcx = st.rcx;
+    uint64_t rdx = st.rdx;
+    uint64_t r8 = st.r8;
+    uint64_t r9 = st.r9;
+    uint64_t r10 = st.r10;
+    uint64_t r11 = st.r11;
+    uint64_t r12 = st.r12;
     // xmm9 is zero vector constant (pcmpgtd xmm0, xmm9 at 0xe827e0a in prev chunk)
+    __m128 xmm0, xmm1, xmm2, xmm8;
+    __m128i xmm0i, xmm1i, xmm2i;
+    uint8_t al = 0;
 
     // ============================================================
     // 0xe8292b7..0xe829314: First matrix store path (case 0 entry via int 4)
@@ -139,7 +156,7 @@ L_0xe829315: // 0xe829315..0xe82936E
     // 0xe8293c4  jmp 0xE8298A2
     // ============================================================
 L_0xe82936F: // 0xe82936F..0xe8293CE
-    uint64_t r12 = *reinterpret_cast<uint32_t*>(rbx + 0x2B0);
+    r12 = *reinterpret_cast<uint32_t*>(rbx + 0x2B0);
     r12 += rdi;
     rdx = r12 + rsi;
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
@@ -350,6 +367,7 @@ L_0xe829559: // 0xe829559..0xe82957E
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = rdi;
+L_0xe829571: // 0xe829571
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rcx = *reinterpret_cast<uint64_t*>(r13);
     rcx += r12;
@@ -614,6 +632,7 @@ L_0xe8297FA: // 0xe8297FA..0xe829824
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = r12;
+L_0xe82980F: // 0xe82980f
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rax = *reinterpret_cast<uint64_t*>(r13);
     rdi += rsi;
@@ -629,6 +648,7 @@ L_0xe829829: // 0xe829829..0xe829852
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = r12;
+L_0xe82983E: // 0xe82983e
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rax = *reinterpret_cast<uint64_t*>(r13);
     rdi += rsi;
@@ -659,6 +679,7 @@ L_0xe82988A: // 0xe82988A..0xe8298BC
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = rdi;
+L_0xe8298A2: // 0xe8298a2
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rcx = *reinterpret_cast<uint64_t*>(r13);
     rcx += r12;
@@ -684,6 +705,7 @@ L_0xe8298E1: // 0xe8298E1..0xe829906
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = r12;
+L_0xe8298F6: // 0xe8298f6
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rax = *reinterpret_cast<uint64_t*>(r13);
     rdi += rsi;
@@ -758,6 +780,7 @@ L_0xe8299A3: // 0xe8299A3..0xe8299CF
     sub_eec6ed0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x98);
     *reinterpret_cast<uint64_t*>(rax) = rdi;
+L_0xe8299BB: // 0xe8299bb
     r13 = *reinterpret_cast<uint64_t*>(rbx + 0xA8);
     rcx = *reinterpret_cast<uint64_t*>(r13);
     rcx += r12;
@@ -828,10 +851,10 @@ L_0xe8299DD: // 0xe8299DD..0xe829C8F
     r12 = *reinterpret_cast<uint32_t*>(rbx + 0x3C0);
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x3B0);
     rdi = *reinterpret_cast<uint64_t*>(rbx + 0x3B8);
-    xmm0 = *reinterpret_cast<__m128i*>(rax);
-    xmm1 = *reinterpret_cast<__m128i*>(rax + 0x10);
-    *reinterpret_cast<__m128i*>(rbx + 0xD0) = xmm1;
-    *reinterpret_cast<__m128i*>(rbx + 0xC0) = xmm0;
+    xmm0i = *reinterpret_cast<__m128i*>(rax);
+    xmm1i = *reinterpret_cast<__m128i*>(rax + 0x10);
+    *reinterpret_cast<__m128i*>(rbx + 0xD0) = xmm1i;
+    *reinterpret_cast<__m128i*>(rbx + 0xC0) = xmm0i;
     rdx = *reinterpret_cast<uint64_t*>(rax + 8);
     rcx = *reinterpret_cast<uint64_t*>(rax + 0x10);
     r13 = *reinterpret_cast<uint32_t*>(rax + 0x1C);
@@ -865,7 +888,7 @@ L_0xe8299DD: // 0xe8299DD..0xe829C8F
         rcx = rdi;
         *reinterpret_cast<uint64_t*>(rbx + 0x170) = rdx;
         // 0xe829a83  call qword ptr [0xF99FFA0]
-        sub_eea6040(rcx);
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         rdx = *reinterpret_cast<uint64_t*>(rbx + 0x170);
         rcx = *reinterpret_cast<uint64_t*>(rbx + 0xF0);
         uint32_t* ref2 = reinterpret_cast<uint32_t*>(rdi + 0xC);
@@ -875,7 +898,7 @@ L_0xe8299DD: // 0xe8299DD..0xe829C8F
         rax = *reinterpret_cast<uint64_t*>(rax + 8);
         rcx = rdi;
         // 0xe829aa7  call qword ptr [0xF99FFA0]
-        sub_eea6040(rcx);
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         rdx = *reinterpret_cast<uint64_t*>(rbx + 0x170);
         rcx = *reinterpret_cast<uint64_t*>(rbx + 0xF0);
     }
@@ -886,11 +909,11 @@ L_0xe829ABB: // 0xe829ABB..0xe829B1F
     rdx += r12;
     *reinterpret_cast<uint32_t*>(rbx + 0x268) = static_cast<uint32_t>(r12);
     *reinterpret_cast<uint32_t*>(rbx + 0x26C) = static_cast<uint32_t>(r15);
-    xmm0 = *reinterpret_cast<__m128i*>(rbx + 0xC0);
-    xmm1 = *reinterpret_cast<__m128i*>(rbx + 0xD0);
+    xmm0i = *reinterpret_cast<__m128i*>(rbx + 0xC0);
+    xmm1i = *reinterpret_cast<__m128i*>(rbx + 0xD0);
     rax = reinterpret_cast<uint64_t>(rbx + 0x270);
-    *reinterpret_cast<__m128i*>(rax + 0x10) = xmm1;
-    *reinterpret_cast<__m128i*>(rax) = xmm0;
+    *reinterpret_cast<__m128i*>(rax + 0x10) = xmm1i;
+    *reinterpret_cast<__m128i*>(rax) = xmm0i;
     *reinterpret_cast<uint64_t*>(rbx + 0x290) = rdx;
     *reinterpret_cast<uint64_t*>(rbx + 0x298) = rcx;
     *reinterpret_cast<uint64_t*>(rbx + 0x2A8) = 0;
@@ -910,6 +933,7 @@ L_0xe829ABB: // 0xe829ABB..0xe829B1F
     L_0xe829B20: // 0xe829B20..0xe829B50
     rdx = *reinterpret_cast<uint64_t*>(rbx + 0x290);
     rcx = *reinterpret_cast<uint64_t*>(rbx + 0x298);
+L_0xe829B2E: // 0xe829b2e
     rcx += rax;
     rdx += rax;
     *reinterpret_cast<uint64_t*>(rbx + 0x170) = rdx;
@@ -933,7 +957,7 @@ L_0xe829ABB: // 0xe829ABB..0xe829B1F
     rdx = 2;
     r8 = *reinterpret_cast<uint64_t*>(rbx + 0x170);
     // 0xe829b71  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx, rdx, r8);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
 
     // 0xe829b78  mov r8,[rbx+0x1B0]
     // 0xe829b7f  cmp byte ptr [r8+0x23],1
@@ -962,15 +986,12 @@ L_0xe829ABB: // 0xe829ABB..0xe829B1F
         rcx = *reinterpret_cast<uint64_t*>(rbx + 0xB0);
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 0x200);
-        void* r10 = *reinterpret_cast<void**>(0xF99FFA0);
-        r8 = *reinterpret_cast<uint64_t*>(rbx + 0x318);
-        // stack args for call r10
+        // 0xe829ba8  mov r10,[0xF99FFA0]  -> VendorCall (indirect through slot)
         rdx = *reinterpret_cast<uint64_t*>(rbx + 0x1F0);
         rdx = *reinterpret_cast<uint64_t*>(rbx + 0x90);
         r8 = *reinterpret_cast<uint64_t*>(rbx + 0x658);
         r9 = *reinterpret_cast<uint64_t*>(rbx + 0x660);
-        // 0xe829be1  call r10
-        reinterpret_cast<void(*)()>(r10)(); // vendor call via r10
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         goto L_0xe829C90;
     } else {
         // 0xe829bea  movzx eax,word ptr [r8+0xC]
@@ -1013,14 +1034,14 @@ L_0xe829C1E:
         r10 = *reinterpret_cast<uint16_t*>(rdx + 0x1C);
         r10 <<= 5;
         r9 = *reinterpret_cast<uint64_t*>(rax);
-        rax = *reinterpret_cast<uint64_t*>(0x12BB4910);
+        rax = *reinterpret_cast<uint64_t*>(RewriteRegistry::imageBase() + 0x12BB4910);
         rdx = *reinterpret_cast<uint64_t*>(rax + 0x19F40);
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 0x1D8);
-        void* r11 = *reinterpret_cast<void**>(0xF99FFA0);
+        // 0xe829c4d  mov r11,[0xF99FFA0]  -> VendorCall (indirect through slot)
         // stack: xmm9, r10
         // 0xe829c60  call r11
-        reinterpret_cast<void(*)()>(r11)(); // vendor call via r11
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         goto L_0xe829C90;
 
 L_0xe829C66: // 0xe829C66..0xe829C8F
@@ -1031,11 +1052,11 @@ L_0xe829C66: // 0xe829C66..0xe829C8F
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 0x70);
         // 0xe829c7d  call qword ptr [0xF99FFA0]
-        sub_eea6040(rcx, rdx, r8, r9);
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     }
 
 L_0xe829C90: // 0xe829C90..0xe829CAE
-    st->rdi = 1; // dil=1
+    st.rdi = 1; // dil=1
     rcx = 0;
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x160);
     *reinterpret_cast<uint16_t*>(rbx + 0x190) = static_cast<uint16_t>(rax);
@@ -1128,11 +1149,11 @@ L_0xe829D5E: // 0xe829D5E..0xe829E3D
     rax = *reinterpret_cast<uint64_t*>(rax + 0x100);
     rdx = 0;
     // 0xe829da5  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx, rdx, r8);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     *reinterpret_cast<uint16_t*>(rbx + 0x10C) = static_cast<uint16_t>(rdi);
 
 L_0xe829DB3: // 0xe829DB3..0xe829E0B
-    rsi += rbx + 0x670;
+    rsi = reinterpret_cast<uint64_t>(rbx) + 0x670;
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rax + 0x30);
     r8 = *reinterpret_cast<uint64_t*>(rsi + 0x230);
@@ -1140,7 +1161,7 @@ L_0xe829DB3: // 0xe829DB3..0xe829E0B
     rax = *reinterpret_cast<uint64_t*>(rax + 0x100);
     rdx = 1;
     // 0xe829dde  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx, rdx, r8);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x90);
     rcx = *reinterpret_cast<uint64_t*>(rax + 0x30);
     r8 = *reinterpret_cast<uint64_t*>(rsi + 0x230);
@@ -1148,7 +1169,7 @@ L_0xe829DB3: // 0xe829DB3..0xe829E0B
     rax = *reinterpret_cast<uint64_t*>(rax + 0x100);
     rdx = 4;
     // 0xe829e06  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx, rdx, r8);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
 
     // 0xe829e0d  cmp qword ptr [rbx+0x240],0
     // 0xe829e15  je short 0xE829E3E
@@ -1167,7 +1188,7 @@ L_0xe829DB3: // 0xe829DB3..0xe829E0B
         rax = *reinterpret_cast<uint64_t*>(rcx);
         rax = *reinterpret_cast<uint64_t*>(rax + 0xC0);
         // 0xe829e37  call qword ptr [0xF99FFA0]
-        sub_eea6040(rcx, rdx, r8); // r8 from prev
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9)); // r8 from prev
     }
 
     // ============================================================
@@ -1191,25 +1212,25 @@ L_0xe829E3E: // 0xe829E3E..0xe829F85
             r8 = *reinterpret_cast<uint16_t*>(rbx + 0x300);
             rax = rsi;
             rax >>= 0x10;
-            xmm0 = _mm_cvtsi32_si128(rsi);
-            xmm1 = xmm0;
-            xmm1 = _mm_srli_epi32(xmm1, 8);
-            xmm1 = _mm_unpacklo_epi32(xmm1, xmm0);
-            xmm1 = _mm_and_si128(xmm1, *reinterpret_cast<__m128i*>(0xF08C710));
+            xmm0i = _mm_cvtsi32_si128(rsi);
+            xmm1i = xmm0i;
+            xmm1i = _mm_srli_epi32(xmm1i, 8);
+            xmm1i = _mm_unpacklo_epi32(xmm1i, xmm0i);
+            xmm1i = _mm_and_si128(xmm1i, *reinterpret_cast<__m128i*>(RewriteRegistry::imageBase() + 0xF08C710));
             rax = static_cast<uint8_t>(al);
-            xmm0 = _mm_srli_epi32(xmm0, 0x18);
-            xmm2 = _mm_cvtsi32_si128(static_cast<int>(rax));
-            xmm0 = _mm_unpacklo_epi32(xmm0, xmm2);
-            xmm0 = _mm_unpacklo_epi64(xmm0, xmm1);
-            xmm0 = _mm_cvtepi32_ps(xmm0);
-            xmm0 = _mm_div_ps(xmm0, *reinterpret_cast<__m128*>(0xF0837E0));
+            xmm0i = _mm_srli_epi32(xmm0i, 0x18);
+            xmm2i = _mm_cvtsi32_si128(static_cast<int>(rax));
+            xmm0i = _mm_unpacklo_epi32(xmm0i, xmm2i);
+            xmm0i = _mm_unpacklo_epi64(xmm0i, xmm1i);
+            xmm0 = _mm_cvtepi32_ps(xmm0i);
+            xmm0 = _mm_div_ps(xmm0, *reinterpret_cast<__m128*>(RewriteRegistry::imageBase() + 0xF0837E0));
             *reinterpret_cast<__m128*>(rbx + 0x3B0) = xmm0;
             rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0xB8);
             rdx = reinterpret_cast<uint64_t>(rbx + 0x3B0);
             // 0xe829ec4  call qword ptr [0xF99FFA0]
-            sub_eea6040(rcx, rdx);
+            reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
             *reinterpret_cast<uint32_t*>(rbx + 0x258) = rsi;
         }
     }
@@ -1243,7 +1264,7 @@ L_0xe829F10: // 0xe829F10..0xe829F85
     rax = *reinterpret_cast<uint64_t*>(rax + 0xA0);
     *reinterpret_cast<uint32_t*>(rbx + 0x25C) = rdx;
     // 0xe829f60  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     rax = *reinterpret_cast<uint64_t*>(rbx + 0x210);
     rax &= 7;
     *reinterpret_cast<uint64_t*>(rbx + 0x210) = rax;
@@ -1271,22 +1292,24 @@ L_0xe829F94: // 0xe829F94..0xe82A0FD
             uint32_t ecx = *reinterpret_cast<uint32_t*>(rbx + 0x1AC);
             ecx ^= 1;
             if ((al & ecx) != 0) { goto L_0xe82A0F4; }
-            eax = *reinterpret_cast<uint32_t*>(rbx + 0x5A4);
-            *reinterpret_cast<uint32_t*>(rbx + 0x3B0) = eax;
+            uint32_t eax_val;
+            eax_val = *reinterpret_cast<uint32_t*>(rbx + 0x5A4);
+            *reinterpret_cast<uint32_t*>(rbx + 0x3B0) = eax_val;
             rax = *reinterpret_cast<uint64_t*>(rbx + 0x630);
             *reinterpret_cast<uint32_t*>(rbx + 0x3B4) = static_cast<uint32_t>(rax);
-            eax = *reinterpret_cast<uint32_t*>(rbx + 0x5A0);
-            *reinterpret_cast<uint32_t*>(rbx + 0x3B8) = eax;
-            eax = *reinterpret_cast<uint32_t*>(rbx + 0x59C);
-            *reinterpret_cast<uint32_t*>(rbx + 0x3BC) = eax;
+            eax_val = *reinterpret_cast<uint32_t*>(rbx + 0x5A0);
+            *reinterpret_cast<uint32_t*>(rbx + 0x3B8) = eax_val;
+            eax_val = *reinterpret_cast<uint32_t*>(rbx + 0x59C);
+            *reinterpret_cast<uint32_t*>(rbx + 0x3BC) = eax_val;
             rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0xB0);
             rdx = 1;
             r8 = reinterpret_cast<uint64_t>(rbx + 0x3B0);
             // 0xe82a0ed  call qword ptr [0xF99FFA0]
-            sub_eea6040(rcx, rdx, r8);
+            reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
         }
+L_0xe82A0F4: // 0xe82a0f4
         *reinterpret_cast<uint32_t*>(rbx + 0x1AC) = 0;
         goto L_0xe82A0FE;
     }
@@ -1322,18 +1345,18 @@ L_0xe829F94: // 0xe829F94..0xe82A0FD
     if (static_cast<uint16_t>(rdx) <= static_cast<uint16_t>(rax)) { goto L_0xe82D0CB; }
     if (static_cast<uint16_t>(r8) <= static_cast<uint16_t>(rcx)) { goto L_0xe82D0CB; }
     rax = static_cast<uint32_t>(static_cast<uint16_t>(rax));
-    xmm0 = _mm_cvtsi32_si128(static_cast<int>(rax));
-    xmm0 = _mm_insert_epi16(xmm0, static_cast<int>(rcx), 2);
-    xmm0 = _mm_insert_epi16(xmm0, static_cast<int>(rdx), 4);
-    xmm0 = _mm_insert_epi16(xmm0, static_cast<int>(r8), 6);
-    *reinterpret_cast<__m128i*>(rbx + 0x3B0) = xmm0;
+    xmm0i = _mm_cvtsi32_si128(static_cast<int>(rax));
+    xmm0i = _mm_insert_epi16(xmm0i, static_cast<int>(rcx), 2);
+    xmm0i = _mm_insert_epi16(xmm0i, static_cast<int>(rdx), 4);
+    xmm0i = _mm_insert_epi16(xmm0i, static_cast<int>(r8), 6);
+    *reinterpret_cast<__m128i*>(rbx + 0x3B0) = xmm0i;
     rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0xB0);
     rdx = 1;
     r8 = reinterpret_cast<uint64_t>(rbx + 0x3B0);
     // 0xe82a079  call qword ptr [0xF99FFA0]
-    sub_eea6040(rcx, rdx, r8);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     *reinterpret_cast<uint8_t*>(rbx + 0x1AC) = 1;
     goto L_0xe82A0FE;
 
@@ -1344,23 +1367,54 @@ L_0xe82A08A: // 0xe82A08A..0xe82A0FD
     // ============================================================
     // 0xe82A0FE..0xe82A3E1: Buffer bind / resource setup
     // 0xe82a0fe  mov rax,[rbx+0x580]
+    L_0xe82A0FE: // 0xe82a0fe
     // 0xe82a105  test rax,rax
     // ... through 0xE82A3E1
     // ============================================================
     // (continues in next piece)
 
+    // Unresolved jump targets (some cross-chunk, handled by other chunks) - exit this chunk
+L_0xe822FC5:
+L_0xe827E69:
+L_0xe827E90:
+L_0xe827F03:
+L_0xe827F10:
+L_0xe82A39B:
+L_0xe82A3B1:
+L_0xe82D0CB:
+L_0xe82D0CF:
+    return;
+
     // Save state before boundary jumps
-    st->rbx = rbx;
-    st->r13 = r13;
-    st->r14 = r14;
-    st->r15 = r15;
-    st->rsi = rsi;
-    st->rdi = rdi;
-    st->rcx = rcx;
-    st->rdx = rdx;
-    st->r8 = r8;
-    st->r9 = r9;
+    st.rbx = rbx;
+    st.r13 = r13;
+    st.r14 = r14;
+    st.r15 = r15;
+    st.rsi = rsi;
+    st.rdi = rdi;
+    st.rcx = rcx;
+    st.rdx = rdx;
+    st.r8 = r8;
+    st.r9 = r9;
 }
+
+// Layout assertions
+static_assert(sizeof(ChunkState_e824ab7_c03) == 120, "ChunkState_e824ab7_c03 size mismatch");
+static_assert(offsetof(ChunkState_e824ab7_c03, rbx) == 0);
+static_assert(offsetof(ChunkState_e824ab7_c03, rbp) == 8);
+static_assert(offsetof(ChunkState_e824ab7_c03, rax) == 16);
+static_assert(offsetof(ChunkState_e824ab7_c03, r13) == 24);
+static_assert(offsetof(ChunkState_e824ab7_c03, r14) == 32);
+static_assert(offsetof(ChunkState_e824ab7_c03, r15) == 40);
+static_assert(offsetof(ChunkState_e824ab7_c03, rsi) == 48);
+static_assert(offsetof(ChunkState_e824ab7_c03, rdi) == 56);
+static_assert(offsetof(ChunkState_e824ab7_c03, rcx) == 64);
+static_assert(offsetof(ChunkState_e824ab7_c03, rdx) == 72);
+static_assert(offsetof(ChunkState_e824ab7_c03, r8) == 80);
+static_assert(offsetof(ChunkState_e824ab7_c03, r9) == 88);
+static_assert(offsetof(ChunkState_e824ab7_c03, r10) == 96);
+static_assert(offsetof(ChunkState_e824ab7_c03, r11) == 104);
+static_assert(offsetof(ChunkState_e824ab7_c03, r12) == 112);
 
 } // namespace native::d3d12
 

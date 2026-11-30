@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2878c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 static_assert(offsetof(native::helpers::sub_c2878c0_a0, f0) == 0x0, "sub_c2878c0 layout: a0+0x0");
 static_assert(offsetof(native::helpers::sub_c2878c0_a0, f10) == 0x10, "sub_c2878c0 layout: a0+0x10");

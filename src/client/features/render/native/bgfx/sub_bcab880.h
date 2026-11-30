@@ -2,9 +2,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
 
 // Layout model for the argument of sub 0xbcab880 ("group insert UI", region bgfx).
 // Every offset below is read from the disassembly of [0xbcab880, 0xbcab8ea)

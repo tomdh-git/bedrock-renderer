@@ -9,7 +9,7 @@ namespace native {
 std::uint64_t* sub_3b23c0(void)
 {
     // 0x3b23c0..0x3b23c8  lea rax,[0x128CC490] ; ret   (returns &data_128cc490 in RAX)
-    return reinterpret_cast<std::uint64_t*>(sub_3b23c0Layout::kGlobalDataRva);
+    return &gameData<std::uint64_t>(sub_3b23c0Layout::kGlobalDataRva);
 }
 
 #if 0

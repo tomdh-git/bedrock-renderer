@@ -2,8 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc5e120.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -28,13 +26,16 @@ extern "C" LookupResult* sub_bc5e120(const View* view, LookupResult* out,
     const auto* first = view->range->begin;                  // 0xbc5e124 mov rcx,[rcx+8]
                                                              // 0xbc5e128 mov rax,[rcx+8]
     const auto* last = view->range->end;                     // 0xbc5e12c mov rcx,[rcx+0x10]
+    // Declared before any goto so no jump skips their initialization (C2362).
+    std::uint64_t id = 0;                                    // 0xbc5e140 mov r8,[r8]
+    std::uint8_t kind = 0;                                   // 0xbc5e184 movzx r8d,byte ptr [rax+0x30]
+    const std::uint8_t version = key->version;               // 0xbc5e135 movzx r9d,byte ptr [r8+8]
     if (first == last) goto notFound;                        // 0xbc5e130 cmp rax,rcx
                                                              // 0xbc5e133 je short 0xBC5E17F
 
-    const std::uint8_t version = key->version;               // 0xbc5e135 movzx r9d,byte ptr [r8+8]
     if (version == 0xFF) goto wildcard;                      // 0xbc5e13a cmp r9b,0xFF
                                                              // 0xbc5e13e je short 0xBC5E179
-    const std::uint64_t id = key->id;                        // 0xbc5e140 mov r8,[r8]
+    id = key->id;                                            // 0xbc5e140 mov r8,[r8]
     goto scan;                                               // 0xbc5e143 jmp short 0xBC5E159
                                                              // 0xbc5e145 nop [rax+rax] (10-byte pad)
 
@@ -66,7 +67,7 @@ wildcardNext:                                                // (0xbc5e170..0xbc
 found:                                                        // 0xbc5e17f..0xbc5e1a5
     if (first == last) goto notFound;                         // 0xbc5e17f cmp rax,rcx
                                                               // 0xbc5e182 je short 0xBC5E1A8
-    const std::uint8_t kind = first->kind;                    // 0xbc5e184 movzx r8d,byte ptr [rax+0x30]
+    kind = first->kind;                                       // 0xbc5e184 movzx r8d,byte ptr [rax+0x30]
     if (kind > 6) {                                           // 0xbc5e189 cmp r8,6
                                                               // 0xbc5e18d ja short 0xBC5E1DB
         // 0xbc5e1db  call 0x1166E0   ; noreturn; sub_1166e0 reads none of its register arguments

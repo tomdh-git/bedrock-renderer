@@ -18,7 +18,8 @@ static std::mutex& rwListMutex() {
     return sMutex;
 }
 
-RewriteReg::RewriteReg(RewriteEntry& entry) {
+RewriteReg::RewriteReg(RewriteEntry& entry, bool lifted) {
+    entry.lifted = lifted;
     RewriteRegistry::record(entry);
 }
 

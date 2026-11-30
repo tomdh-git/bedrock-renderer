@@ -1452,3 +1452,5 @@ static inline void sub_e824fbe_chunk_c05(ChunkState_e824fbe_c05& s) {
 }
 
 } } // namespace
+static_assert(offsetof(native::d3d12::ChunkState_e824fbe_c05, rbx) == 0, "c05 rbx offset");
+static_assert(sizeof(native::d3d12::ChunkState_e824fbe_c05) == 64, "c05 state size");

@@ -2,13 +2,12 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc76330.h"
 
-#include <cstddef>
-#include <cstdint>
+namespace native::bgfx {
 
 // Layout assertions (full set in sub_bc76330.h; repeated here so liftcheck sees them).
-static_assert(offsetof(native::Bc76330State, name) == 0x00, "sub_0xbc76330: state name at +0x00");
-static_assert(offsetof(native::Bc76330State, flag) == 0x10, "sub_0xbc76330: state flag at +0x10");
-static_assert(offsetof(native::Bc76330Arg, name) == 0x00, "sub_0xbc76330: arg name at +0x00");
+static_assert(offsetof(Bc76330State, name) == 0x00, "sub_0xbc76330: state name at +0x00");
+static_assert(offsetof(Bc76330State, flag) == 0x10, "sub_0xbc76330: state flag at +0x10");
+static_assert(offsetof(Bc76330Arg, name) == 0x00, "sub_0xbc76330: arg name at +0x00");
 
 // Reversed from the disassembly of [0xbc76330, 0xbc7637a), Minecraft Windows 1.26.62.01
 // (rdis dis output). Every block carries the instruction range it implements as
@@ -29,8 +28,6 @@ static_assert(offsetof(native::Bc76330Arg, name) == 0x00, "sub_0xbc76330: arg na
 0xbc76369  call 0xEBCE5E0
 #endif
 // The only call target above is lift-set (sub_ebce5e0).
-
-namespace native::bgfx {
 
 int sub_bc76330(Bc76330State* state, std::uint32_t seed, const Bc76330Arg* arg) {
     // 0xbc76330..0xbc76342: prologue, init guard, shared epilogue
@@ -68,7 +65,7 @@ int sub_bc76330(Bc76330State* state, std::uint32_t seed, const Bc76330Arg* arg) 
     state->flag = seed;                                  // 0xbc76343  mov [rcx+0x10],edx
     const std::uint32_t maxLen = arg->maxLen;            // 0xbc76346  mov edx,[r8+8]
     const char* const s = arg->name;                     // 0xbc7634a  mov rsi,[r8]
-    state->name = reinterpret_cast<const char*>(0x14F847A07ULL); // 0xbc7634d lea rax,[0xF847A07]
+    state->name = reinterpret_cast<const char*>(native::imageBase() + 0xF847A07); // 0xbc7634d lea rax,[0xF847A07]
                                                             // 0xbc76354  mov [rcx],rax
     state->nameLen = 0;                                  // 0xbc76357  mov dword ptr [rcx+8],0
     if (s == 0) {

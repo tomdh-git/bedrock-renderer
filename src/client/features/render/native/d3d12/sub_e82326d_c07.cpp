@@ -11,7 +11,9 @@ extern "C" void sub_eec59e0();
 
 // Boundary: indirect call through data slot 0xF9A8C78
 using data_slot_f9a8c78_fn = void(*)();
-extern "C" void* data_slot_f9a8c78;  // resolves to data_f9a8c78 at runtime
+
+static_assert(offsetof(ChunkState_e82326d_c07, rbx_base) == 0, "c07 layout");
+static_assert(sizeof(ChunkState_e82326d_c07) == 8, "c07 layout");
 
 static inline void sub_e82326d_chunk_c07(ChunkState_e82326d_c07& s) {
     // 0xe82d4be..0xe82d4e3: Cold path / debug trap sequence
@@ -36,7 +38,7 @@ static inline void sub_e82326d_chunk_c07(ChunkState_e82326d_c07& s) {
 
     // 0xe82d4d7..0xe82d4dd
     // 0xe82d4d7  call qword ptr [0xF9A8C78]
-    reinterpret_cast<data_slot_f9a8c78_fn>(data_slot_f9a8c78)();
+    reinterpret_cast<data_slot_f9a8c78_fn>(*reinterpret_cast<std::uintptr_t*>(native::imageBase() + 0xF9A8C78))();
 
     // 0xe82d4dd..0xe82d4e2
     // 0xe82d4dd  call 0xEEC59E0

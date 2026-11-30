@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -84,7 +81,7 @@ uintptr_t sub_6754880(sub_6754880_state* self) {
                                 reinterpret_cast<std::uint8_t*>(rdi) + 8)) == 0) {
                         // 0x67548f9..0x6754902: primary destroy (vfptr[0])
                         void** const vfptr = *(void***)rdi;
-                        sub_eea6040(rdi, vfptr[0]);  // 0x6754902 call qword ptr [0xF99FFA0]
+                        reinterpret_cast<void(*)(void*)>(vfptr[0])(rdi);  // 0x6754902 call qword ptr [0xF99FFA0]
                         // 0x6754908: lock dec dword ptr [rdi+0xC]
                         // 0x675490c: jne short 0x67548C0
                         if (_InterlockedDecrement(
@@ -92,7 +89,7 @@ uintptr_t sub_6754880(sub_6754880_state* self) {
                                     reinterpret_cast<std::uint8_t*>(rdi) + 0xC)) == 0) {
                             // 0x675490e..0x6754918: secondary destroy (vfptr[1])
                             void** const vfptr2 = *(void***)rdi;
-                            sub_eea6040(rdi, vfptr2[1]);  // 0x6754977 call qword ptr [0xF99FFA0]
+                            reinterpret_cast<void(*)(void*)>(vfptr2[1])(rdi);  // 0x6754977 call qword ptr [0xF99FFA0]
                         }
                     }
                 }
@@ -149,7 +146,7 @@ uintptr_t sub_6754880(sub_6754880_state* self) {
                             reinterpret_cast<std::uint8_t*>(rdi) + 8)) == 0) {
                     // 0x6754958..0x6754961: primary destroy (vfptr[0])
                     void** const vfptr = *(void***)rdi;
-                    sub_eea6040(rdi, vfptr[0]);  // 0x6754961 call qword ptr [0xF99FFA0]
+                    reinterpret_cast<void(*)(void*)>(vfptr[0])(rdi);  // 0x6754961 call qword ptr [0xF99FFA0]
                     // 0x6754967: lock dec dword ptr [rdi+0xC]
                     // 0x675496b: jne short 0x6754940
                     if (_InterlockedDecrement(
@@ -157,7 +154,7 @@ uintptr_t sub_6754880(sub_6754880_state* self) {
                                 reinterpret_cast<std::uint8_t*>(rdi) + 0xC)) == 0) {
                         // 0x675496d..0x6754977: secondary destroy (vfptr[1])
                         void** const vfptr2 = *(void***)rdi;
-                        sub_eea6040(rdi, vfptr2[1]);  // 0x6754977 call qword ptr [0xF99FFA0]
+                        reinterpret_cast<void(*)(void*)>(vfptr2[1])(rdi);  // 0x6754977 call qword ptr [0xF99FFA0]
                     }
                 }
             }

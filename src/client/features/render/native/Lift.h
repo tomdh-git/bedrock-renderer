@@ -30,6 +30,14 @@ struct Region {
 };
 using Footprint = std::vector<Region>;
 
+// The base of the game image, and the game's data at an rva of the 1.26.62.01 build. Lifted code reads game globals through these: nothing defines an
+// `extern` for game data, so a file declaring one does not link.
+inline uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
+template <typename T>
+inline T& gameData(uint32_t rva) {
+    return *reinterpret_cast<T*>(imageBase() + rva);
+}
+
 // The recording of one differential run, thread-local like RewriteBusy.
 struct BoundaryTape {
     enum class Mode : uint8_t { Idle, Record, Replay };
@@ -47,7 +55,45 @@ struct BoundaryTape {
     }
 };
 
-// A call into the game's own code that stays original. Resolved through Sigs.json (fatal when missing). Arguments must be trivially copyable, the result at most 8 bytes.
+// Sigs.json resolves a boundary (anchors are added at the milestone gate). The testing DLL also takes "sub_<hex rva>" with no anchor yet: the name is the
+// address on the one build its lift runner installs on.
+inline uintptr_t boundaryAddress(const char* symbol) {
+#ifdef BS2_TESTBED
+    if (std::strncmp(symbol, "sub_", 4) == 0 && !SigManager::tryGet(symbol)) {
+        char* end = nullptr;
+        const uintptr_t rva = std::strtoull(symbol + 4, &end, 16);
+        if (rva && *end == '\0')
+            return RewriteRegistry::imageBase() + rva;
+    }
+#endif
+    return SigManager::get(symbol);
+}
+
+#ifdef BS2_TESTBED
+// The lifted function this thread is in (the innermost one entered through its hook): what the testing DLL blames a crash on.
+inline thread_local RewriteEntry* activeLift = nullptr;
+struct ActiveLift {
+    RewriteEntry* const outer = activeLift;
+    explicit ActiveLift(RewriteEntry* entry) { activeLift = entry; }
+    ~ActiveLift() { activeLift = outer; }
+};
+
+// One call in this many (per function and thread) is timed: timing every call would cost the hot ones real frame time.
+inline constexpr uint32_t kLiftSample = 32;
+
+// Adds one call's TSC ticks to the entry's slot (0 lifted, 1 optimized).
+struct LiftTimer {
+    RewriteEntry& entry;
+    const int slot;
+    const uint64_t t0 = __rdtsc();
+    ~LiftTimer() {
+        entry.timedTicks[slot].fetch_add(__rdtsc() - t0, std::memory_order_relaxed);
+        entry.timedCalls[slot].fetch_add(1, std::memory_order_relaxed);
+    }
+};
+#endif
+
+// A call into the game's own code that stays original. Resolved through boundaryAddress (fatal when unknown). Arguments must be trivially copyable, the result at most 8 bytes.
 template <typename R, typename... A>
 struct Boundary {
     const char* symbol;
@@ -56,13 +102,14 @@ struct Boundary {
 
     R operator()(A... a) const {
         if (address == 0)
-            address = SigManager::get(symbol);
+            address = boundaryAddress(symbol);
         auto fn = reinterpret_cast<R (*)(A...)>(address);
         BoundaryTape* tape = BoundaryTape::current();
         if (tape == nullptr || tape->mode == BoundaryTape::Mode::Idle)
             return fn(a...);
         static_assert((std::is_trivially_copyable_v<A> && ...), "boundary arguments must be trivially copyable");
-        static_assert(std::is_void_v<R> || sizeof(R) <= 8, "boundary result must fit 8 bytes");
+        if constexpr (!std::is_void_v<R>) // sizeof(void) does not compile, even behind ||
+            static_assert(sizeof(R) <= 8, "boundary result must fit 8 bytes");
         std::vector<uint8_t> bytes;
         auto pack = [&bytes](const auto& v) {
             const uint8_t* p = reinterpret_cast<const uint8_t*>(&v);
@@ -100,13 +147,38 @@ struct Thunk;
 
 template <typename R, typename... A, R (*Lifted)(A...), RewriteEntry* E, auto Foot>
 struct Thunk<Lifted, E, Foot> {
+    // What runs in place of the original: the lifted function, or in the testing DLL its optimized version when one is switched in.
+    static R rewrite(A... a) {
+#ifdef BS2_TESTBED
+        if (void* variant = E->variant.load(std::memory_order_acquire))
+            return reinterpret_cast<R (*)(A...)>(variant)(a...);
+#endif
+        return Lifted(a...);
+    }
+
+    // A call in mode On. In the testing DLL it names itself for the crash note, and one call in kLiftSample is timed. With an optimized version the samples
+    // take turns between it and the lifted function, so both are measured while the optimized one does nearly all the work.
+    static R replaced(A... a) {
+#ifdef BS2_TESTBED
+        ActiveLift active{E};
+        static thread_local uint32_t entries = 0;
+        if (const uint32_t n = entries++; n % kLiftSample == 0) {
+            void* const variant = E->variant.load(std::memory_order_acquire);
+            const bool optimized = variant && (n / kLiftSample) % 2 == 0;
+            LiftTimer timer{*E, optimized ? 1 : 0};
+            return optimized ? reinterpret_cast<R (*)(A...)>(variant)(a...) : Lifted(a...);
+        }
+#endif
+        return rewrite(a...);
+    }
+
     static R call(A... a) {
         E->calls.fetch_add(1, std::memory_order_relaxed);
         const RewriteMode mode = E->current();
         if (mode == RewriteMode::Off || RewriteBusy::depth > 0)
             return E->template original<&call>()(a...);
         if (mode == RewriteMode::On)
-            return Lifted(a...);
+            return replaced(a...);
         return differential(mode, a...);
     }
 
@@ -133,7 +205,7 @@ struct Thunk<Lifted, E, Foot> {
         BoundaryTape::current() = &tape;
         // original on the real memory
         auto runOriginal = [&]() -> R { return E->template original<&call>()(a...); };
-        auto runLifted = [&]() -> R { return Lifted(a...); };
+        auto runLifted = [&]() -> R { return rewrite(a...); };
         if constexpr (std::is_void_v<R>) {
             runOriginal();
             BoundaryTape::current() = nullptr;
@@ -182,4 +254,4 @@ struct Thunk<Lifted, E, Foot> {
 // FOOTPRINT = &function returning native::Footprint with the same arguments, or nullptr for a pure function.
 #define LIFT_FN(ID, NAME, RVA, LIFTED, FOOTPRINT)                                                                                                \
     static RewriteEntry gLiftEntry_##ID(NAME, NAME, RVA, reinterpret_cast<void*>(&::native::Thunk<&LIFTED, &gLiftEntry_##ID, FOOTPRINT>::call)); \
-    static const RewriteReg gLiftReg_##ID(gLiftEntry_##ID)
+    static const RewriteReg gLiftReg_##ID(gLiftEntry_##ID, true)

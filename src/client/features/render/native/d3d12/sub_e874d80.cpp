@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -33,14 +32,14 @@ extern "C" bool sub_e874d80(void* stream, void* out) {
     std::uint8_t byteBuf = 0;
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^
+        native::gameData<std::uintptr_t>(kGblCookie) ^
         reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
     // 0xe874d88..0xe874d92: /GS cookie: rax = [0x1230A0C0] ^ rsp; [rsp+0x48] = rax
     // cookieSlot at &byteBuf (frame-relative) satisfies the same check: [0x1230A0C0] == (cookieStored ^ &cookieSlot)
 
     // 0xe874d97..0xe874da2: lea rdx,[rsp+0x2F]; mov r8d,1; call qword ptr [0xF9A7480]
-    StreamReadFn fnRead = reinterpret_cast<StreamReadFn>(*reinterpret_cast<void**>(kIndirectSlot));
+    StreamReadFn fnRead = native::gameData<StreamReadFn>(kIndirectSlot);
     void* const streamRet = fnRead(stream, &byteBuf, 1);
 
     // 0xe874da8..0xe874db5: mov rax,[rax+8]; test rax,rax; js 0xE874DE2; cmp rax,1; jne 0xE874DC6
@@ -51,8 +50,8 @@ extern "C" bool sub_e874d80(void* stream, void* out) {
         // 0xe874de2..0xe874e02: throw path
         //   xorps xmm0,xmm0; movups [rsp+0x38],xmm0; lea rax,[0xF08E738];
         //   mov [rsp+0x30],rax; lea rdx,[0xFB3B080]; lea rcx,[rsp+0x30]; call 0xEEC6D80
-        void* exceptObj[2] = { reinterpret_cast<void*>(kData_F08E738), nullptr };
-        sub_eec6d80(exceptObj, kData_FB3B080, 1, 0);
+        void* exceptObj[2] = { reinterpret_cast<void*>(native::imageBase() + kData_F08E738), nullptr };
+        sub_eec6d80(exceptObj, native::imageBase() + kData_FB3B080, 1, 0);
         // 0xe874e07..0xe874e14 falls through (unreachable: sub_eec6d80 throws via _CxxThrowException)
     } else if (gcount == 1) {
         // 0xe874db7..0xe874dbe: movzx eax,byte ptr [rsp+0x2F]; cmp al,1; ja 0xE874DC6
@@ -64,11 +63,11 @@ extern "C" bool sub_e874d80(void* stream, void* out) {
     }
     // 0xe874dc6 (result=false) falls through; 0xe874dc4 (result=true) jmps to 0xe874dc8
     // 0xe874dc8..0xe874dda: /GS cookie check
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // 0xe874e07..0xe874e0f: mov rcx,[rsp+0x48]; xor rcx,rsp; call 0xE951550
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
-        __builtin_unreachable();  // 0xe874e14 int3
+        __assume(0);  // 0xe874e14 int3
     }
     // 0xe874ddc..0xe874de1: add rsp,0x50; pop rsi; ret
     return result;

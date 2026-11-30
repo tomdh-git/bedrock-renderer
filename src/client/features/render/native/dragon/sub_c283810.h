@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -34,9 +32,8 @@ struct RefCountBase {
     void* vtable;        // [rc + 0x00]
     std::int32_t strong; // [rc + 0x08]  interlocked decrement
     std::int32_t weak;   // [rc + 0x0C]  interlocked decrement
-    // vtable[0] (destructor) and vtable[8] (deallocator) are invoked through
-    // loader-resolved data slot 0xF99FFA0 (sub_eea6040, a `jmp rax` thunk,
-    // docs/data/native_boundary.tsv class vendor); rcx = rc on entry.
+    // vtable[0] (destructor) and vtable[8] (deallocator) are invoked through the
+    // value preloaded into RAX by the caller; rcx = rc on entry.
 };
 
 static_assert(offsetof(RenderNode, nextSibling) == 0x00, "sub_c283810: RenderNode::nextSibling at +0x00");
@@ -48,13 +45,6 @@ static_assert(offsetof(RefCountBase, vtable) == 0x00, "sub_c283810: RefCountBase
 static_assert(offsetof(RefCountBase, strong) == 0x08, "sub_c283810: RefCountBase::strong at +0x08");
 static_assert(offsetof(RefCountBase, weak) == 0x0C, "sub_c283810: RefCountBase::weak at +0x0C");
 static_assert(sizeof(void*) == 8, "sub_c283810: x64 ABI, pointer-sized address space");
-
-// Forward declarations of callees
-// sub_eea6040 (vendor thunk via data slot 0xF99FFA0, class vendor).
-// Called with rcx = RefCountBase*, returns void. The thunk is a `jmp rax`
-// forwarder; the real target is the vtable entry preloaded into RAX by the
-// caller (vtable[0] or vtable[8]).
-void sub_eea6040(RefCountBase* obj);
 
 // Recursive self-call: sub_c283810 calls itself with the child pointer.
 void sub_c283810(RenderNode* node);

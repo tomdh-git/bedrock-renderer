@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56aea80.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -27,19 +24,6 @@ static_assert(offsetof(sub_56aea80_r8, f40) == 0x40, "0x56aea80: layout r8+0x40"
 
 // Ranges: every instruction of [0x56aea80, 0x56aeb93) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-namespace {
-    using slot_fn_void = void (*)(void*, void*);
-    using slot_fn_ptr  = void* (*)(void*, void*);
-
-    inline void slot_call0(void* rcx, void* rdx) {
-        auto slot = reinterpret_cast<slot_fn_void*>(0xF99FFA0);
-        (*slot)(rcx, rdx);
-    }
-    inline void* slot_read_ptr() {
-        return *reinterpret_cast<void** volatile*>(0xF99FFA0);
-    }
-}
 
 // sub_e935700 is lift set; declared in native::sub_e935700.h.
 void* sub_e935700(void* a0);
@@ -72,7 +56,7 @@ uintptr_t sub_56aea80(void* self) {
         switch (state) {
         // 0x56aea80..0x56aea96: basic block 0 (switch dispatch via table at 0xF25D16C)
         case B0: {
-            std::uintptr_t* table = reinterpret_cast<std::uintptr_t*>(0xF25D16C);
+            std::uintptr_t* table = reinterpret_cast<std::uintptr_t*>(native::imageBase() + 0xF25D16C);
             std::uintptr_t target_addr = reinterpret_cast<std::uintptr_t>(table) + table[self == nullptr ? 0 : 0];
             using goto_fn = uintptr_t (*)(void*);
             return reinterpret_cast<goto_fn>(target_addr)(self);
@@ -134,7 +118,8 @@ uintptr_t sub_56aea80(void* self) {
         case B7: {
             vt = *reinterpret_cast<void**>(owned);
             fn = *reinterpret_cast<void**>(vt);
-            slot_call0(owned, self);
+            using slot_fn = void (*)(void*, void*);
+            reinterpret_cast<slot_fn>(fn)(owned, self);
             state = B7b;  // after the dec at +0xC
             break;
         }
@@ -151,7 +136,8 @@ uintptr_t sub_56aea80(void* self) {
         case B8: {
             vt = *reinterpret_cast<void**>(owned);
             fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vt) + 8);
-            slot_call0(owned, fn);
+            using slot_fn = void (*)(void*, void*);
+            reinterpret_cast<slot_fn>(fn)(owned, fn);
             state = B12;
             break;
         }
@@ -199,7 +185,9 @@ uintptr_t sub_56aea80(void* self) {
         // 0x56aeb43..0x56aeb58: basic block 14
         case B14: {
             vt = *reinterpret_cast<void**>(rsi);
-            slot_call0(rsi, nullptr);
+            fn = *reinterpret_cast<void**>(vt);
+            using slot_fn = void (*)(void*, void*);
+            reinterpret_cast<slot_fn>(fn)(rsi, nullptr);
             state = B14b;  // after the dec at +0xC
             break;
         }
@@ -212,13 +200,12 @@ uintptr_t sub_56aea80(void* self) {
             break;
         }
 
-        // 0x56aeb58..0x56aeb72: basic block 15 (tail call through slot ptr)
+        // 0x56aeb58..0x56aeb72: basic block 15 (tail call through vtable slot 1)
         case B15: {
             vt = *reinterpret_cast<void**>(rsi);
             fn = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vt) + 8);
-            target = slot_read_ptr();
             using tail_fn = uintptr_t (*)(void*, void*);
-            return reinterpret_cast<tail_fn>(target)(rsi, nullptr);
+            return reinterpret_cast<tail_fn>(fn)(rsi, nullptr);
         }
 
         // 0x56aeb72..0x56aeb79: basic block 16
@@ -230,7 +217,7 @@ uintptr_t sub_56aea80(void* self) {
             scratch_f20 = 0;  // [rsp+0x20] = 0
             (void)scratch_f20;
             using fh_fn = void (*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
-            auto fh = reinterpret_cast<fh_fn*>(0xF9A8C78);
+            auto fh = native::gameData<fh_fn>(0xF9A8C78);
             (*fh)(0, 0, 0, 0);
             // noreturn: halt (matches int3 intent)
             for (;;) {}

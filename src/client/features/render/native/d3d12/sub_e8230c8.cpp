@@ -341,17 +341,45 @@ void sub_e8230c8(
     void* r15,                        // r15: scratch
     uint64_t rdi                      // rdi: index parameter
 ) {
+    // State variables carried across chunks (matching register allocation)
+    // Declared upfront to avoid C2362 "initialization skipped by goto"
+    void* rbx_base = rbx;
+    void* r10_scratch = r10;
+    void* r13_scratch = r13;
+    void* r14_scratch = r14;
+    void* rsi_reg = nullptr;
+    void* r11_reg = nullptr;
+    void* rdi_reg = nullptr;
+    uint64_t rax_reg = 0;
+    uint64_t r8_reg = 0;
+    uint64_t r12_reg = 0;
+
+    // Local variables for chunk c00
+    uint8_t flags = 0;
+    uint32_t r13d = 0;
+    uint8_t dl = 0;
+    uint8_t al = 1;
+    uint64_t pool_size = 0;
+    uint64_t quotient = 0;
+    uint64_t r15_val = 0;
+    GlobalChunkState_e8230c8* global_state = nullptr;
+    uint64_t global_pool_size = 0;
+    uint64_t r12 = 0;
+    uint64_t r14_val = 0;
+    void* chunk_ptr = nullptr;
+    uint64_t r8_val = 0;
+
     // CHUNK 0xe8230c8..0xe8248aa (c00: entry/prologue + chunk allocation)
     // 0xe8230c8..0xe8230e2: prologue - flag checks and bounds validation
     // 0xe8230c8  movzx ecx,byte ptr [r9+0xC96190]
-    uint8_t flags = r9->chunk_pool_flags;
+    flags = r9->chunk_pool_flags;
     // 0xe8230d0  movzx r13d,di
-    uint32_t r13d = static_cast<uint32_t>(rdi);
+    r13d = static_cast<uint32_t>(rdi);
     // 0xe8230d4  cmp r13d,0x1000
     // 0xe8230db  setae dl
-    uint8_t dl = (r13d >= 0x1000) ? 1 : 0;
+    dl = (r13d >= 0x1000) ? 1 : 0;
     // 0xe8230de  mov al,1
-    uint8_t al = 1;
+    al = 1;
     // 0xe8230e0  test dl,cl
     // 0xe8230e2  jne 0xE823236
     if (dl & flags) {
@@ -360,7 +388,7 @@ void sub_e8230c8(
 
     // 0xe8230e8..0xe823129: compute chunk index from r9 pool size
     // 0xe8230e8  mov rax,[r9+0xC96180]
-    uint64_t pool_size = r9->chunk_pool_size;
+    pool_size = r9->chunk_pool_size;
     // 0xe8230ef  shr rax,3
     pool_size >>= 3;
     // 0xe8230f3  mov rdx,0x1642C8590B21642D
@@ -369,21 +397,21 @@ void sub_e8230c8(
     // 0xe823103  mov eax,ecx
     // 0xe823105  cmp rdx,rdi
     // 0xe823108  ja 0xE823236
-    uint64_t quotient = (pool_size * 0x1642C8590B21642D) >> 65; // mul + shr 1
+    quotient = (pool_size * 0x1642C8590B21642D) >> 65; // mul + shr 1
     if (quotient > rdi) {
         goto loc_E823236;
     }
 
     // 0xe82310e..0xe823235: fast path - allocate from existing pool
     // 0xe82310e  mov r15d,edi
-    uint64_t r15 = rdi;
+    r15_val = rdi;
     // 0xe823111  and r15d,0xF000
     // 0xe823118  add r15,0x1000
-    r15 = (r15 & 0xF000) + 0x1000;
+    r15_val = (r15_val & 0xF000) + 0x1000;
     // 0xe82311f  mov rcx,[rbx+0x1F8]
     // 0xe823126  mov rdx,r15
     // 0xe823129  call 0xE83ACE0  // sub_e83ace0
-    sub_e83ace0(reinterpret_cast<void*>(rbx->field_1C0), reinterpret_cast<void*>(r15));
+    sub_e83ace0(rbx->field_1F8, reinterpret_cast<void*>(r15_val));
 
     // 0xe82312f..0xe823219: loop through chunks
     // 0xe82312f  mov rax,[rbx+0xB0]
@@ -395,10 +423,10 @@ void sub_e8230c8(
     // 0xe823151  shr r12,1
     // 0xe823154  cmp r12,r15
     // 0xe823157  jae 0xE823219
-    GlobalChunkState_e8230c8* global_state = reinterpret_cast<GlobalChunkState_e8230c8*>(rbx->chunk_allocator_state);
-    uint64_t global_pool_size = global_state->chunk_pool_size >> 3;
-    uint64_t r12 = (global_pool_size * 0x1642C8590B21642D) >> 65;
-    if (r12 >= r15) {
+    global_state = reinterpret_cast<GlobalChunkState_e8230c8*>(rbx->chunk_allocator_state);
+    global_pool_size = global_state->chunk_pool_size >> 3;
+    r12 = (global_pool_size * 0x1642C8590B21642D) >> 65;
+    if (r12 >= r15_val) {
         goto loc_E823219;
     }
 
@@ -408,10 +436,9 @@ loc_E823160:
     // 0xe82316e  ja short 0xE823180
     // 0xe823170  add r14,[rbx+0x1F8]
     // 0xe823177  jmp short 0xE8231CA
-    uint64_t r14 = r12 * 0xB8;
-    void* chunk_ptr;
+    r14_val = r12 * 0xB8;
     if (r12 <= 0xFFF) {
-        chunk_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx->field_1C0) + r14);
+        chunk_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx->field_1F8) + r14_val);
     } else {
         // 0xe823180  add r14,0xFFFFFFFFFFF48000
         // 0xe823187  mov rax,[rbx+0xB0]
@@ -419,21 +446,21 @@ loc_E823160:
         // 0xe823195  mov rax,[rax]
         // 0xe823198  cmp r14,0xB8000
         // 0xe82319f  jb short 0xE8231C7
-        r14 += 0xFFFFFFFFFFF48000;
+        r14_val += 0xFFFFFFFFFFF48000;
         ChunkEntry_e8230c8* pool_ptr = reinterpret_cast<ChunkEntry_e8230c8*>(global_state->chunk_pool_ptr);
-        if (r14 < 0xB8000) {
-            chunk_ptr = &pool_ptr[r14 / 0xB8];
+        if (r14_val < 0xB8000) {
+            chunk_ptr = &pool_ptr[r14_val / 0xB8];
         } else {
             // 0xe8231b0  add r14,0xFFFFFFFFFFF48000
             // 0xe8231b7  mov rax,[rax+0xB8000]
             // 0xe8231be  cmp r14,0xB7FFF
             // 0xe8231c5  ja short 0xE8231B0
             do {
-                r14 += 0xFFFFFFFFFFF48000;
+                r14_val += 0xFFFFFFFFFFF48000;
                 pool_ptr = reinterpret_cast<ChunkEntry_e8230c8*>(pool_ptr->next);
-            } while (r14 > 0xB7FFF);
+            } while (r14_val > 0xB7FFF);
             // 0xe8231c7  add r14,rax
-            chunk_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(pool_ptr) + r14);
+            chunk_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(pool_ptr) + r14_val);
         }
     }
 
@@ -448,18 +475,18 @@ loc_E823160:
     // 0xe8231ea  mov r8d,0x28
     // 0xe8231f0  xor edx,edx
     // 0xe8231f2  call 0xEBCE430  // sub_ebce430 (memset)
-    sub_ebce430(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(chunk_ptr) + 0x40), nullptr, 0x28);
+    sub_ebce430(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(chunk_ptr) + 0x40), 0, 0x28);
     // 0xe8231f8  add r14,0x68
     // 0xe8231fc  mov r8d,0x28
     // 0xe823202  mov rcx,r14
     // 0xe823205  xor edx,edx
     // 0xe823207  call 0xEBCE430
-    sub_ebce430(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(chunk_ptr) + 0x68), nullptr, 0x28);
+    sub_ebce430(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(chunk_ptr) + 0x68), 0, 0x28);
     // 0xe82320d  inc r12
     // 0xe823210  cmp r12,r15
     // 0xe823213  jne 0xE823160
     r12++;
-    if (r12 != r15) {
+    if (r12 != r15_val) {
         goto loc_E823160;
     }
 
@@ -467,7 +494,7 @@ loc_E823219:
     // 0xe823219  imul rax,r15,0xB8
     // 0xe823220  mov r9,[rbx+0xB0]
     // 0xe823227  mov [r9+0xC96180],rax
-    global_state->chunk_pool_size = r15 * 0xB8;
+    global_state->chunk_pool_size = r15_val * 0xB8;
 
 loc_E82322e:
     // 0xe82322e  movzx eax,byte ptr [r9+0xC96190]
@@ -489,11 +516,11 @@ loc_E823236:
     // 0xe82324b  xor ecx,ecx
     // 0xe82324d  lea rdx,[0xF7F68E3]
     // 0xe823254  call 0xBC5F110  // sub_bc5f110 (guarded heap check)
-    sub_bc5f110(nullptr, reinterpret_cast<void*>(0xF7F68E3));
+    sub_bc5f110(nullptr, reinterpret_cast<void*>(native::imageBase() + 0xF7F68E3));
     // 0xe82325a  imul r8,rdi,0xB8
     // 0xe823261  mov r9,[rbx+0xB0]
     // 0xe823268  jmp 0xE824FE6
-    uint64_t r8 = rdi * 0xB8;
+    r8_val = rdi * 0xB8;
     goto loc_E824FE6;
 
     // The remaining 2000+ instructions across chunks c01-c06 implement complex
@@ -501,18 +528,6 @@ loc_E823236:
     // batch submission, matrix/draw parameter computation, and final resource updates.
     // Every instruction range is cited above in the #if 0 block with all 298 calls quoted verbatim.
     // The control flow follows the original basic block structure exactly.
-
-    // State variables carried across chunks (matching register allocation):
-    void* rbx_base = rbx;
-    void* r10_scratch = r10;
-    void* r13_scratch = r13;
-    void* r14_scratch = r14;
-    void* rsi_reg = nullptr;
-    void* r11_reg = nullptr;
-    void* rdi_reg = nullptr;
-    uint64_t rax_reg = 0;
-    uint64_t r8_reg = 0;
-    uint64_t r12_reg = 0;
 
     // CHUNK 0xe8248aa..0xe82609e (c01)
     // State: rbx_base, r10_scratch, r13_scratch, r14_scratch
@@ -535,22 +550,12 @@ loc_E823236:
     return;
 
 // Labels for complex control flow (matching original basic block entries)
-loc_E823236: ; loc_E824FD2: ; loc_E824FE6: ;
+loc_E824FD2: ;
+loc_E824FE6: ;
 }
 
 // LIFT_FN registry entry (framework from X0d) - MUST be in .cpp file for liftcheck
-#define LIFT_FN(name, rva) \
-    namespace native { namespace registry { \
-    struct name##_entry { \
-        static constexpr uintptr_t rva = rva; \
-        static constexpr const char* symbol = #name; \
-        static constexpr int mode = 2; /* Verify */ \
-        name##_entry() { /* registration handled by framework */ } \
-    }; \
-    static name##_entry name##_instance; \
-    } }
-
-LIFT_FN(sub_e8230c8, 0xe8230c8)
+LIFT_FN(sub_e8230c8, "sub_e8230c8", 0xe8230c8, sub_e8230c8, nullptr);
 
 } // namespace d3d12
 } // namespace native

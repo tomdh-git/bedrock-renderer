@@ -1,12 +1,11 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
 // Layout of the object passed to sub_0xbc6e550 in rcx (this), reverse-engineered from the
 // disassembly of [0xbc6e550, 0xbc6e766), Minecraft Windows 1.26.62.01. Only offsets the
 // function touches are declared; the rest is padding. Verified against the disassembly.
+#pragma pack(push, 1)
 struct sub_bc6e550_state {
     uint8_t pad_0x000[0x14A];                    // +0x000
     uint16_t field_0x14A;                        // +0x14A  word array base; element (u8)idx at +0x14A+idx*0x14
@@ -17,9 +16,11 @@ struct sub_bc6e550_state {
     uint8_t field_0x688;                         // +0x688  u8 ready flag, written 1 just before return
     uint8_t pad_0x689[1];                        // +0x689
 };                                               // sizeof == 0x68A
+#pragma pack(pop)
 
 // Record layout within the slot buffer, stride 0x14.
 // Write order observed per index: +0x0A, +0x00, +0x10, +0x11, +0x12, +0x04, +0x08.
+#pragma pack(push, 1)
 struct sub_bc6e550_record {
     uint32_t field_0x00;                         // +0x00  u32: 0
     uint32_t field_0x04;                         // +0x04  u32: dC
@@ -30,12 +31,15 @@ struct sub_bc6e550_record {
     uint8_t field_0x11;                          // +0x11  u8: (u8)dB
     uint16_t field_0x12;                         // +0x12  u16: 0x400
 };                                               // sizeof == 0x14
+#pragma pack(pop)
 
 // Slot layout at field_0x680 + idx*0x10.
+#pragma pack(push, 1)
 struct sub_bc6e550_slot {
     sub_bc6e550_record* field_0x00;              // +0x00  record buffer pointer
     uint64_t field_0x08;                         // +0x08  record limit
 };                                               // sizeof == 0x10
+#pragma pack(pop)
 
 static_assert(offsetof(sub_bc6e550_state, field_0x14A) == 0x14A, "sub_0xbc6e550 writes word state+0x14A+idx*0x14");
 static_assert(offsetof(sub_bc6e550_state, field_0x153) == 0x153, "sub_0xbc6e550 writes byte state+0x153+idx*0x14");

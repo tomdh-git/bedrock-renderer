@@ -4,9 +4,6 @@
 
 #include "client/features/render/native/passes/sub_567e430.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

@@ -22,4 +22,4 @@ void* sub_e935700(void* a0) {
 
 } // namespace native
 
-LIFT_FN(e935700, "sub_e935700", 0xE935700, sub_e935700, nullptr);
+LIFT_FN(e935700, "sub_e935700", 0xE935700, ::native::sub_e935700, nullptr);

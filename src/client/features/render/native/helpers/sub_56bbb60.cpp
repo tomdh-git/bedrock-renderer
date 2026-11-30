@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56bbb60.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -14,11 +11,6 @@ LIFT_FN(sub_56bbb60, "sub_56bbb60", 0x56bbb60, sub_56bbb60, nullptr);
 static_assert(offsetof(sub_56bbb60_rdi, value) == 0x0, "0x56bbb60: layout rdi+0x0");
 static_assert(offsetof(sub_56bbb60_rdi, state) == 0x18, "0x56bbb60: layout rdi+0x18");
 static_assert(offsetof(sub_56bbb60_rsi, count0xC) == 0xc, "0x56bbb60: layout rsi+0xc");
-
-// Boundary callee: sub_eea6040, a vendor thunk reached through data slot 0xF99FFA0
-// (loader-resolved; docs/data/native_boundary.tsv). The thunk is `jmp rax`, so the
-// call takes the vtable target in RAX and the object in RCX; rdx carries the target.
-native::Boundary<std::uintptr_t, void*, void*> sub_eea6040("sub_eea6040");
 
 // Verbatim call instructions from the disassembly of [0x56bbb60, 0x56bbc7d) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -181,7 +173,7 @@ L_0x56bbbcb:
                 // 0x56bbc5a  lock dec dword ptr [rsi+0xC]
                 // 0x56bbc5e  jne short 0x56BBC70
                 void** const vf = *reinterpret_cast<void***>(oldCtrl);  // 0x56bbc4b/0x56bbc4e
-                sub_eea6040(oldCtrl, vf[0]);                            // 0x56bbc51/0x56bbc54
+                reinterpret_cast<void(*)(void*)>(vf[0])(oldCtrl);       // 0x56bbc51/0x56bbc54
                 if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                         reinterpret_cast<std::uint8_t*>(oldCtrl) + 0xC)) == 0) {  // 0x56bbc5a/0x56bbc5e
                     // 0x56bbc60..0x56bbc70: basic block 16
@@ -191,7 +183,7 @@ L_0x56bbbcb:
                     // 0x56bbc6a  call qword ptr [0xF99FFA0]
                     // -> if fallthrough goto L_0x56bbc70
                     void** const vf2 = *reinterpret_cast<void***>(oldCtrl);  // 0x56bbc60/0x56bbc63
-                    sub_eea6040(oldCtrl, vf2[1]);                       // 0x56bbc67/0x56bbc6a
+                    reinterpret_cast<void(*)(void*)>(vf2[1])(oldCtrl);    // 0x56bbc67/0x56bbc6a
                 }
             }
         }
@@ -236,7 +228,7 @@ L_0x56bbbe1:
                 // 0x56bbc0b  lock dec dword ptr [rsi+0xC]
                 // 0x56bbc0f  jne 0x56BBB86
                 void** const vf = *reinterpret_cast<void***>(ctrl);     // 0x56bbbf0/0x56bbbf3
-                sub_eea6040(ctrl, vf[0]);                               // 0x56bbbf9/0x56bbbff
+                reinterpret_cast<void(*)(void*)>(vf[0])(ctrl);          // 0x56bbbf9/0x56bbbff
                 if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                         reinterpret_cast<std::uint8_t*>(ctrl) + 0xC)) == 0) {  // 0x56bbc0b/0x56bbc0f
                     // 0x56bbc15..0x56bbc30: basic block 11
@@ -248,7 +240,7 @@ L_0x56bbbe1:
                     // 0x56bbc28  mov rcx,rbx
                     // 0x56bbc2b  jmp 0x56BBB86
                     void** const vf2 = *reinterpret_cast<void***>(ctrl);  // 0x56bbc15/0x56bbc18
-                    sub_eea6040(ctrl, vf2[1]);                          // 0x56bbc1c/0x56bbc1f
+                    reinterpret_cast<void(*)(void*)>(vf2[1])(ctrl);     // 0x56bbc1c/0x56bbc1f
                 }
             }
         }

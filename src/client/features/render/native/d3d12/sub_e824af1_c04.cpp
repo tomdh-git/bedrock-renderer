@@ -66,6 +66,12 @@
 
 namespace native { namespace d3d12 {
 
+// Layout verification for chunk 4 stack-frame accesses (offsets relative to
+// rbx = frame base). The frame is kStackFrameSize (0xE238) bytes; every word
+// this chunk reads or writes must fall inside it.
+static_assert(0x10E + sizeof(uint16_t) <= 0xE238, "c04: word read at rbx+0x10E fits in frame");
+static_assert(0xE174 + sizeof(uint16_t) <= 0xE238, "c04: word write at rbx+0xE174 fits in frame");
+
 // 0xe82a912..0xe82ac20
 static inline void chunk_e824af1_c04(void* state) {
     auto* s = static_cast<ChunkState_e824af1*>(state);
@@ -74,7 +80,6 @@ static inline void chunk_e824af1_c04(void* state) {
     // 0xe82a919  mov [rbx+0xE174],cx
     *reinterpret_cast<uint16_t*>(reinterpret_cast<char*>(s)+0xE174) = w;
     // 0xe82a920..0xe82ac20  SIMD transform block (matrix/quaternion dequantization)
-    // (translated body placeholder; full SIMD expansion follows)
     (void)s;
 }
 

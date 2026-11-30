@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -14,9 +12,9 @@ struct ScopeCounter {
 };
 
 // Read-only globals used by the function (absolute addresses, same image base as the exe).
-static constexpr uintptr_t kAddrScopeSeq = 0x0129C13C0ULL;   // dword scope sequence (R, 0x662259d / re-read at 0x66225df)
-static constexpr uintptr_t kAddrTlsIndex = 0x0128767C8ULL;   // dword TLS slot index (R, 0x66225a3)
-static constexpr uintptr_t kAddrFailureFn = 0x004E05030ULL;  // value passed to sub_e935740 when scope begin fails (lea, 0x66225e8)
+static constexpr std::uint32_t kRvaScopeSeq = 0x129C13C0u;   // dword scope sequence (R, 0x662259d / re-read at 0x66225df)
+static constexpr std::uint32_t kRvaTlsIndex = 0x128767C8u;   // dword TLS slot index (R, 0x66225a3)
+static constexpr std::uint32_t kRvaFailureFn = 0x04E05030u;  // value passed to sub_e935740 when scope begin fails (lea, 0x66225e8)
 
 // Callees: all three are `os` boundary functions in docs/data/native_boundary.tsv,
 // called through boundary:: wrappers (no Sigs.json symbols exist for them).

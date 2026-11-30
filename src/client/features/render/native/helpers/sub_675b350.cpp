@@ -2,10 +2,6 @@
 #include "client/features/render/native/helpers/sub_675b350.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
-#include <intrin.h>
 
 static_assert(offsetof(native::helpers::sub_675b350_self, self2) == 0x8, "675b350 self+0x8 self2 field");
 static_assert(offsetof(native::helpers::sub_675b350_self, count) == 0x10, "675b350 self+0x10 count field");

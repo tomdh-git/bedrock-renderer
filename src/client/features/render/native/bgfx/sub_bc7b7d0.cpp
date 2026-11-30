@@ -2,18 +2,12 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc7b7d0.h"
 
-#include <algorithm>
-#include <cstdint>
-#include <cstring>
 
-#include <intrin.h>
-#include <xmmintrin.h>
 
 namespace native::bgfx {
 
 namespace {
 
-inline std::uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
 
 // The three external callees are import thunks (jmp qword ptr [data slot]):
 //   0xEEC75A0 = jmp qword ptr [0xF9A8E60]   (float (float))   called 0xbc7b839, 0xbc7b8fd

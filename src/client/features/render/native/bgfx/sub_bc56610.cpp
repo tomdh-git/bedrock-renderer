@@ -1,14 +1,17 @@
 // LIFT 0xbc56610 size 0x18e 1.26.62.01 BgfxFrameBuilder slot 52
+// CHUNK 0xbc56610..0xbc579e
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc56610.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace {
 
-// Boundary callee: sub_ebcd900 (crt, docs/data/native_boundary.tsv)
-native::Boundary<void, void*, float, float, float, float, float, uint32_t, uint8_t> sub_ebcd900("sub_ebcd900");
+// Boundary callee: sub_ebcd900 (crt, docs/data/native_boundary.tsv).
+// The listing proves a __vectorcall-style layout: rcx = out+0x18, xmm0-xmm5 carry
+// six floats, then three more floats, a uint32 and a byte follow on the stack.
+// xmm0 = val2 is dead on entry to the callee (overwritten before its first read)
+// but is set here to match the listing exactly.
+using ebcd900_fn = void(__vectorcall *)(void*, float, float, float, float, float, float, float, float, float, std::uint32_t, std::uint8_t);
 
 } // namespace
 
@@ -67,9 +70,27 @@ void sub_bc56610(FrameOutput* out, float* b, float* a, const float* m16,
     // 0xbc5677f..0xbc56785: [rsp+0x20] = xmm5 (m16[1])
     // 0xbc56785..0xbc5678d: [rsp+0x38] = 0
     // 0xbc5678d  call 0xEBCD900                                ; -> sub_ebcd900
-    sub_ebcd900(out + 0x18,
-        m16[0], m16[1], m16[2] + m16[0], m16[3] + m16[1],
-        val1, val2, 0, (flag == 0) ? 1 : 0);
+    ebcd900_fn sub_ebcd900_call = reinterpret_cast<ebcd900_fn>(
+        SigManager::get("sub_ebcd900"));
+    sub_ebcd900_call(out + 0x18,
+        val2,               // xmm0 (dead in the callee; set to match the listing)
+        m16[0],             // xmm1
+        m16[2] + m16[0],    // xmm2
+        m16[3] + m16[1],    // xmm3
+        val1,               // xmm4
+        m16[1],             // xmm5
+        m16[1],             // stack [rsp+0x20]
+        val1,               // stack [rsp+0x28]
+        val2,               // stack [rsp+0x30]
+        0,                  // stack [rsp+0x38]
+        (flag == 0) ? 1 : 0);  // stack [rsp+0x40]
+
+    // Verbatim log of every call instruction in [0xbc56610, 0xbc579e)
+    // (rdis dis output, two spaces after each address):
+    #if 0
+    0xbc56733  call 0xBC56190        ; -> sub_bc56190
+    0xbc5678d  call 0xEBCD900        ; -> sub_ebcd900
+    #endif
 
     // 0xbc56792..0xbc56793: nop
     // 0xbc56793..0xbc56797: rax = out

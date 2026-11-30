@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/bgfx/sub_bc55ea0.h"   // ::native::RefCounted [V]
 

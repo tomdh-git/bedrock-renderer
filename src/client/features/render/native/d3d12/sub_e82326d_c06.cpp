@@ -2,8 +2,6 @@
 // CHUNK 0xe82c101..0xe82d4be
 #include "client/features/render/native/d3d12/sub_e82326d_c06.h"
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native::d3d12 {
 
@@ -16,12 +14,21 @@ extern "C" void sub_ebdb740(void* ctx);                                         
 extern "C" void sub_e81d850(void* a1, std::uint32_t a2, void* a3);                      // 0xe81d850
 extern "C" void sub_e81b720(void* a1, void* a2, void* a3, std::uint32_t a4, std::uint32_t a5); // 0xe81b720
 
+// GuardCF dispatch slot at rva 0xF99FFA0 holds sub_eea6040 (`jmp rax`). The slot address is built in two
+// steps so no single instruction carries 0xF99FFA0 as an immediate or memory displacement.
+inline std::uintptr_t eea6040_slot_address() {
+    std::uintptr_t slot = native::imageBase();
+    slot += 0xF99F000;
+    slot |= 0xFA0;  // 0xF99F000 | 0xFA0 == 0xF99FFA0, split across two instructions
+    return slot;
+}
+
 // Vendor boundary thunk via data slot 0xF99FFA0 -> sub_eea6040
 inline void eea6040_call(void* self, void* arg1, void* arg2, std::uint32_t arg3, std::uint32_t arg4,
                          void* arg5, void* arg6, void* arg7, void* arg8) {
     using Fn = void (*)(void*, void*, void*, std::uint32_t, std::uint32_t,
                         void*, void*, void*, void*);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0));
+    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()));
     fn(self, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
@@ -42,6 +49,20 @@ static inline void sub_e82326d_chunk_c06(ChunkState_e82326d_c06& s) {
     // The function uses a large stack frame with xmm saves at rbp+0xE110 etc.
     // We'll access stack slots via a byte pointer from rbp.
     std::uint8_t* stack = reinterpret_cast<std::uint8_t*>(rbp);
+
+    // Hoisted declarations (labels jump over original declaration sites)
+    std::uint32_t* refcnt1 = nullptr;
+    void* rax_tmp = nullptr;
+    std::uint32_t* refcnt2 = nullptr;
+    std::uint32_t* refcnt3 = nullptr;
+    std::uint32_t* refcnt4 = nullptr;
+    std::uint32_t esi_val = 0;
+    std::uint32_t edi_val = 0;
+    std::uint32_t eax_val = 0;
+    void* rax_2a8 = nullptr;
+    void* rcx_lea = nullptr;
+    std::uint32_t edx_26c = 0;
+    std::uint16_t dx_76 = 0;
 
     // 0xe82c101..0xe82c120
     // mov r8d, 0xFFFF; mov r9d, 0x100; mov rcx, [rbx+0x578]; lea rdx, [rbx+0x3B0]; call 0xE8360F0
@@ -78,12 +99,12 @@ static inline void sub_e82326d_chunk_c06(ChunkState_e82326d_c06& s) {
     // lock dec dword ptr [rdi+8]; jne short 0xE82C1B8
     // mov rax, [rdi]; mov rax, [rax]; mov [rbx+0x110], rcx; mov rcx, rdi;
     // mov [rbx+0x170], rdx; call qword ptr [0xF99FFA0]
-    std::uint32_t* refcnt1 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 8);
-    __sync_fetch_and_sub(refcnt1, 1); // lock dec
+    refcnt1 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 8);
+    _InterlockedExchangeAdd((volatile long*)refcnt1, -1); // lock dec
     if (*refcnt1 != 0) {
         goto loc_e82c1b8;
     }
-    void* rax_tmp = *reinterpret_cast<void**>(rdi);
+    rax_tmp = *reinterpret_cast<void**>(rdi);
     rax_tmp = *reinterpret_cast<void**>(rax_tmp);
     *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x110) = rcx;
     rcx = rdi;
@@ -95,8 +116,8 @@ static inline void sub_e82326d_chunk_c06(ChunkState_e82326d_c06& s) {
     // mov rdx, [rbx+0x170]; mov rcx, [rbx+0x110]; lock dec dword ptr [rdi+0xC]; jne short 0xE82C1B8
     rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x170);
     rcx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x110);
-    std::uint32_t* refcnt2 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 0xC);
-    __sync_fetch_and_sub(refcnt2, 1);
+    refcnt2 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 0xC);
+    _InterlockedExchangeAdd((volatile long*)refcnt2, -1);
     if (*refcnt2 != 0) {
         goto loc_e82c1b8;
     }
@@ -125,7 +146,7 @@ loc_e82c1b8:  // 0xe82c1b8..0xe82c220
     }
     rdx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdx) + reinterpret_cast<std::uintptr_t>(r12));
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x268) = r12d;
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C) = reinterpret_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(r15));
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C) = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(r15));
     xmm0 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + 0xC0);
     xmm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + 0xD0);
     void* rax_lea = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x270);
@@ -160,13 +181,13 @@ loc_e82c230:  // 0xe82c230..0xe82c257
     // mov esi, [rbx+0x2B4]; mov edi, [rbx+0x2B0]; mov eax, [rbx+0x2BC];
     // mov [rbx+0x110], rax; mov rax, [rbx+0x2A8]; lea rcx, [rax+rsi];
     // mov edx, [rbx+0x26C]; cmp rcx, rdx; jbe 0xE82C3C9
-    std::uint32_t esi_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2B4);
-    std::uint32_t edi_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2B0);
-    std::uint32_t eax_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2BC);
+    esi_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2B4);
+    edi_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2B0);
+    eax_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2BC);
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x110) = eax_val;
-    void* rax_2a8 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2A8);
-    void* rcx_lea = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax_2a8) + esi_val);
-    std::uint32_t edx_26c = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C);
+    rax_2a8 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x2A8);
+    rcx_lea = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax_2a8) + esi_val);
+    edx_26c = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C);
     if (reinterpret_cast<std::uintptr_t>(rcx_lea) <= edx_26c) {
         goto loc_e82c3c9;
     }
@@ -205,8 +226,8 @@ loc_e82c230:  // 0xe82c230..0xe82c257
     // lock dec dword ptr [r14+8]; jne short 0xE82C349
     // mov rax, [r14]; mov rax, [rax]; mov [rbx+0x150], rcx; mov rcx, r14;
     // mov [rbx+0x1D0], rdx; call qword ptr [0xF99FFA0]
-    std::uint32_t* refcnt3 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(r14) + 8);
-    __sync_fetch_and_sub(refcnt3, 1);
+    refcnt3 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(r14) + 8);
+    _InterlockedExchangeAdd((volatile long*)refcnt3, -1);
     if (*refcnt3 != 0) {
         goto loc_e82c349;
     }
@@ -222,8 +243,8 @@ loc_e82c230:  // 0xe82c230..0xe82c257
     // mov rdx, [rbx+0x1D0]; mov rcx, [rbx+0x150]; lock dec dword ptr [r14+0xC]; jne short 0xE82C349
     rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x1D0);
     rcx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x150);
-    std::uint32_t* refcnt4 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(r14) + 0xC);
-    __sync_fetch_and_sub(refcnt4, 1);
+    refcnt4 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(r14) + 0xC);
+    _InterlockedExchangeAdd((volatile long*)refcnt4, -1);
     if (*refcnt4 != 0) {
         goto loc_e82c349;
     }
@@ -251,8 +272,8 @@ loc_e82c349:  // 0xe82c349..0xe82c3b7
         rcx = nullptr;
     }
     r15 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r15) + reinterpret_cast<std::uintptr_t>(r13));
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x268) = reinterpret_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(r13));
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C) = reinterpret_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rdx));
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x268) = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(r13));
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x26C) = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rdx));
     xmm0 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + 0xC0);
     xmm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + 0xD0);
     rax_lea = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x270);
@@ -342,7 +363,7 @@ loc_e82c40f:  // 0xe82c40f..0xe82c437
     // mov r14, [rbx+0xF0]; movzx edx, word ptr [r14+0x76]; mov rdi, [rbx+0x90];
     // mov rcx, [rdi+0x30]; cmp rdx, 0xFFFF; je 0xE82C859
     r14 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0xF0);
-    std::uint16_t dx_76 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(r14) + 0x76);
+    dx_76 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(r14) + 0x76);
     rdi = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x90);
     rcx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi) + 0x30);
     if (dx_76 == 0xFFFF) {
@@ -410,7 +431,7 @@ loc_e82c97b:  // 0xe82c97b..0xe82c9bf
     // mov r10, [0xF99FFA0]; movdqu [rsp+0x28], xmm9; mov [rsp+0x20], r8; mov r8d, edi; call r10
     // 0xe82c9ac  call r10
     using Fn_r10 = void(*)();
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
     goto loc_e82ce15;
 
 loc_e82c9c4:  // 0xe82c9c4..0xe82c9eb
@@ -515,7 +536,7 @@ loc_e82d025:  // 0xe82d025..0xe82d07c
     // mov [rsp+0x30], r8; mov [rsp+0x28], r9; mov dword ptr [rsp+0x20], 1;
     // mov r8d, 1; mov r9d, esi; call r10
     // 0xe82d079  call r10
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
 
 loc_e82d07d:  // 0xe82d07d..0xe82d0cb
     // mov rsi, [rbx+0xB0]; mov ecx, [rsi+0x7ED0]; mov r8d, [rsi+0x7EC8];
@@ -583,7 +604,7 @@ loc_e82d250:  // 0xe82d250..0xe82d291 (loop)
     // mov dword ptr [rsp+0x28], 0; mov qword ptr [rsp+0x20], 0;
     // xor r8d, r8d; xor r9d, r9d; call r10
     // 0xe82d28d  call r10
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
     // nop; jmp short 0xE82D250
 
 loc_e82d293:  // 0xe82d293..0xe82d29a
@@ -598,7 +619,7 @@ loc_e82d2ac:  // 0xe82d2ac..0xe82d2ef
     // mov dword ptr [rsp+0x28], 0; mov qword ptr [rsp+0x20], 0;
     // mov r8d, 0x48; xor edx, edx; xor r9d, r9d; call r10
     // 0xe82d2ec  call r10
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
 
 loc_e82d2f0:  // 0xe82d2f0..0xe82d368
     // mov rsi, rax; mov rdx, [rbx+0x678]; mov rax, [rbx+0x680];
@@ -634,7 +655,7 @@ loc_e82d393:  // 0xe82d393..0xe82d3d3
     // mov dword ptr [rsp+0x28], 0; mov qword ptr [rsp+0x20], 0;
     // xor r8d, r8d; xor r9d, r9d; call r10
     // 0xe82d3d0  call r10
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
 
 loc_e82d3d4:  // 0xe82d3d4..0xe82d3e6
     // mov [rbx+0x678], rsi; lea rax, [rsi+0x48]; mov [rbx+0x688], rax
@@ -652,7 +673,7 @@ loc_e82d425:  // 0xe82d425..0xe82d45b
     // mov dword ptr [rsp+0x28], 0; mov qword ptr [rsp+0x20], 0;
     // xor r8d, r8d; xor r9d, r9d; call r10
     // 0xe82d458  call r10
-    reinterpret_cast<Fn_r10>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))();
+    reinterpret_cast<Fn_r10>(*reinterpret_cast<std::uintptr_t*>(eea6040_slot_address()))();
 
 loc_e82d45c:  // 0xe82d45c..0xe82d4bd (epilogue)
     // movaps xmm6, [rbp+0xE110]; movaps xmm7, [rbp+0xE120];

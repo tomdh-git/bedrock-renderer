@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -28,7 +26,6 @@ static_assert(offsetof(Bc5fce0Params, flag) == 0x10, "bc5fce0: Params::flag at +
 struct Bc5fce0Ctx {
     std::uint8_t  pad0[0x08];
     void*         sinkPtr;   // +0x08
-    std::uint8_t  pad1[0x08];
     void*         vtxBase;   // +0x10
 };
 static_assert(offsetof(Bc5fce0Ctx, sinkPtr) == 0x08, "bc5fce0: Ctx::sinkPtr at +0x08");

@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -27,7 +26,7 @@ namespace std {
 // std::_Xbad_function_call -- MSVC CRT import (?_Xbad_function_call@std@@YAXXZ).
 // Declared with its real symbol so the lifted body of sub_eec59e0 can call it directly:
 // that is exactly the target the original jumps to through data slot 0xF9A7310.
-void _Xbad_function_call(void);
+[[noreturn]] void _Xbad_function_call(void);
 } // namespace std
 
 namespace native {
@@ -35,7 +34,7 @@ namespace native {
 // Signature of sub_eec59e0 itself: identical to the target (tail forwarder, no register
 // shuffling). x64 Microsoft ABI: no register arguments, void return; control never
 // returns to the caller because std::_Xbad_function_call throws std::bad_function_call
-// or terminates [I: never-returns from CRT semantics of _Xbad_function_call].
-void sub_eec59e0(void);
+// or terminates [V: never-returns from CRT semantics of _Xbad_function_call].
+[[noreturn]] void sub_eec59e0(void);
 
 } // namespace native

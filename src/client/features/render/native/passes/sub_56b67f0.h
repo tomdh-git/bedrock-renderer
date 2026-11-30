@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_56b67f0 (0x56b67f0, size 0xc8, 1.26.62.01).
 //

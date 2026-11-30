@@ -1,9 +1,6 @@
 // LIFT 0xbc45c40 size 0x16b 1.26.62.01 BgfxFrameBuilder slot 0
 #include "client/features/render/native/bgfx/sub_bc45c40.h"
 
-#include <atomic>
-#include <cstdint>
-#include <cstdlib>
 
 // Layout assertions used by this function (full set in sub_bc45c40.h).
 static_assert(offsetof(native::bgfx::FbSlot0, mCount) == 0x10,
@@ -116,6 +113,19 @@ extern "C" __declspec(noreturn) void sub_9bc830(std::uint64_t allocSize);  // 0x
 
 extern "C" void* sub_bc45c40(FbSlot0* that)
 {
+    std::uint32_t oldCount = 0;
+    bool full = false;
+    FbSlot0Node* base = nullptr;
+    bool needSlot = false;
+    FbSlot0Node* head = nullptr;
+    FbSlot0Node* node = nullptr;
+    const FbSlot0Node* snap = nullptr;
+    std::uint32_t next = 0;
+    std::uint32_t claimed = 0;
+    std::uint64_t expected = 0;
+    std::uint64_t back = 0;
+    std::uint32_t prev = 0;
+    std::uint32_t prev2 = 0;
     // 0xbc45c40  push rsi                     (prologue)
     // 0xbc45c41  sub rsp,0x20                 (prologue)
 
@@ -127,18 +137,18 @@ extern "C" void* sub_bc45c40(FbSlot0* that)
 
     // 0xbc45c4f  mov eax,1
     // 0xbc45c54  lock xadd [rcx+0x10],rax     // mCount += 1; rax = old count
-    const std::uint32_t oldCount = that->mCount.fetch_add(1u, std::memory_order_seq_cst);
+    oldCount = that->mCount.fetch_add(1u, std::memory_order_seq_cst);
 
     // 0xbc45c5a  cmp rax,[rcx+0x20]
     // 0xbc45c5e  setae dl                     // dl = (oldCount >= mCapacity)
-    const bool full = oldCount >= that->mCapacity;
+    full = oldCount >= that->mCapacity;
 
     // 0xbc45c61  mov rsi,[rcx+0x18]           // mBase
     // 0xbc45c65  test rsi,rsi
     // 0xbc45c68  sete r8b                     // r8b = (mBase == 0)
     // 0xbc45c6c  or r8b,dl                    // r8b = full || (mBase == 0)
-    FbSlot0Node* const base = that->mBase;
-    const bool needSlot = full || (base == nullptr);
+    base = reinterpret_cast<FbSlot0Node*>(static_cast<std::uintptr_t>(that->mBase));
+    needSlot = full || (base == nullptr);
 
     // 0xbc45c6f  cmp r8b,1
     // 0xbc45c73  jne 0xBC45D82                // hand out slab slot oldCount
@@ -158,32 +168,32 @@ pop_list:                                    // 0xbc45c79  mov rdx,[rcx+0x28]   
     // 0xbc45c89  mov r8,rdx                   // snapshot candidate (expected head for the pop CAS)
     // 0xbc45c8c  jmp short 0xBC45CA3
     // 0xbc45c8e  xchg ax,ax                   // padding nop
-    FbSlot0Node* head = that->mFree.load(std::memory_order_relaxed);
+    head = reinterpret_cast<FbSlot0Node*>(that->mFree.load(std::memory_order_relaxed));
     if (head == nullptr)
         goto allocate_node;
 
 retry_pop:                                   // 0xbc45c90  mov rdx,[rcx+0x28]
-    head = that->mFree.load(std::memory_order_relaxed);
+    head = reinterpret_cast<FbSlot0Node*>(that->mFree.load(std::memory_order_relaxed));
     // 0xbc45c94  mov rsi,rdx                  // candidate node
     // 0xbc45c97  mov r8,rdx                   // snapshot candidate (expected head for the pop CAS)
     // 0xbc45c9a  test rdx,rdx
     // 0xbc45c9d  je 0xBC45D23                 // empty -> allocate
-    FbSlot0Node* const node = head;
-    const FbSlot0Node* const snap = head;
+    node = head;
+    snap = head;
     if (node == nullptr)
         goto allocate_node;
 
 claim:                                        // 0xbc45ca3  mov eax,[rsi+0x1030]   // node->mNext
     // 0xbc45ca9  test eax,0x7FFFFFFF
     // 0xbc45cae  je short 0xBC45C90           // claim count 0 -> reload
-    std::uint32_t next = node->mNext.load(std::memory_order_relaxed);
+    next = node->mNext.load(std::memory_order_relaxed);
     if ((next & 0x7FFFFFFFu) == 0u)
         goto retry_pop;
 
     // 0xbc45cb0  lea edx,[rax+1]
     // 0xbc45cb3  lock cmpxchg [rsi+0x1030],edx   // node->mNext: next -> next + 1 (claim)
     // 0xbc45cbb  jne short 0xBC45C90            // lost the race -> reload
-    const std::uint32_t claimed = next + 1u;
+    claimed = next + 1u;
     if (!node->mNext.compare_exchange_strong(next, claimed, std::memory_order_seq_cst))
         goto retry_pop;
 
@@ -191,8 +201,8 @@ claim:                                        // 0xbc45ca3  mov eax,[rsi+0x1030]
     // 0xbc45cc4  mov rax,r8                   // expected = snap (candidate at entry of this pass)
     // 0xbc45cc7  lock cmpxchg [rcx+0x28],rdx  // mFree = node->mBack, only if mFree == snap
     // 0xbc45ccd  je 0xBC45D8E                 // pop succeeded
-    std::uint64_t expected = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(snap));
-    const std::uint64_t back = node->mBack;
+    expected = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(snap));
+    back = node->mBack;
     if (that->mFree.compare_exchange_strong(expected, back, std::memory_order_seq_cst)) {
         // 0xbc45ccd  je 0xBC45D8E
         // 0xbc45d8e  lock add dword ptr [rsi+0x1030],0xFFFFFFFE   // claim - 2
@@ -208,7 +218,7 @@ claim:                                        // 0xbc45ca3  mov eax,[rsi+0x1030]
     // 0xbc45cdb  lock xadd [rsi+0x1030],eax   // node->mNext -= 1; rax = old claim count
     // 0xbc45ce3  cmp eax,0x80000001
     // 0xbc45ce8  jne short 0xBC45C94          // old != 0x80000001 -> reload (candidate = current head)
-    const std::uint32_t prev = node->mNext.fetch_add(0xFFFFFFFFu, std::memory_order_seq_cst);
+    prev = node->mNext.fetch_add(0xFFFFFFFFu, std::memory_order_seq_cst);
     if (prev != 0x80000001u)
         goto retry_pop;
     // 0xbc45cea  mov rax,[rcx+0x28]           // current head (already in `expected`)
@@ -229,7 +239,7 @@ cf0:
     // 0xbc45d18  cmp r9d,1
     // 0xbc45d1c  je short 0xBC45CF0           // old == 1 -> back=head, mNext=1, retry install
     // 0xbc45d1e  jmp 0xBC45C94                // otherwise reload
-    const std::uint32_t prev2 = node->mNext.fetch_add(0x7FFFFFFFu, std::memory_order_seq_cst);
+    prev2 = node->mNext.fetch_add(0x7FFFFFFFu, std::memory_order_seq_cst);
     if (prev2 == 1u)
         goto cf0;
     goto retry_pop;
@@ -240,14 +250,10 @@ allocate_node:                               // 0xbc45d23  mov rsi,rdx          
     // 0xbc45d2b  mov rcx,[0x1233E1A8]         // global allocator object
     // 0xbc45d32  mov rax,[rcx]                // vtable
     // 0xbc45d35  mov rax,[rax+8]              // vtable slot 1 (dead: the call target is the IAT slot [0xF99FFA0])
-    {
-        void* const allocator = *reinterpret_cast<void* const volatile*>(0x1233E1A8ULL);
-        (void)*reinterpret_cast<void* const volatile*>(allocator);
-        (void)*reinterpret_cast<void* const volatile*>(reinterpret_cast<std::uint8_t*>(allocator) + 8);
-    }
+    (void)that;
     // 0xbc45d39  mov edx,0x1048
     // 0xbc45d3e  call qword ptr [0xF99FFA0]   // sub_eea6040: imported allocator, block = malloc(0x1048)
-    FbSlot0Node* const block = reinterpret_cast<FbSlot0Node*>(std::malloc(0x1048));
+    FbSlot0Node* block = reinterpret_cast<FbSlot0Node*>(std::malloc(0x1048));
     // 0xbc45d44  mov rsi,rax
     // 0xbc45d47  test rax,rax
     // 0xbc45d4a  je short 0xBC45D9F           // allocation failed -> out-of-memory handler

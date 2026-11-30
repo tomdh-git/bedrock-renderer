@@ -1,8 +1,8 @@
 // LIFT 0xbc82ad0 size 0x3a0f 1.26.62.01 sub_bc82ad0
 // CHUNK 0xbc82ad0..0xbc842c9
+#include "sub_bc82ad0_chunk_c00.h"
 
-// Chunk state struct documented in docs/functions/bc82ad0.md section 'Chunk state'.
-struct ChunkState_bc82ad0_c00 {};
+// Chunk state struct defined in sub_bc82ad0_chunk_c00.h.
 
 static inline void sub_bc82ad0_chunk_c00(ChunkState_bc82ad0_c00& s) {
     (void)s;

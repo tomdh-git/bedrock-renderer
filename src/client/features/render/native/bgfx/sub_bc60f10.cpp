@@ -2,8 +2,6 @@
 #include "client/features/render/native/bgfx/sub_bc60f10.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 
@@ -86,9 +84,10 @@ extern "C" void commitSideTable(Frame* frame, std::uint32_t idx, const SideTable
                 //   0xbc61115  jne short 0xBC610D0
                 //   0xbc61117  xor ecx,ecx
                 //   0xbc61119  jmp short 0xBC610FE
+                ReallocFn realloc = allocatorRealloc(alloc);
                 for (std::uint32_t i = 0; i < kSideTableStageCount; ++i) {
                     SideEntry& e = *(dst->entry + i);
-                    allocatorRealloc(alloc, e.data, 0, 0, nullptr, 0);
+                    realloc(alloc, e.data, 0, 0, nullptr, 0);
                     e.data = nullptr;
                     e.count = 0;
                 }
@@ -186,18 +185,19 @@ extern "C" void commitSideTable(Frame* frame, std::uint32_t idx, const SideTable
         //   0xbc6106c  lea r8,[r12+r12*4]
         //   0xbc61070  call 0xEBCE390
         //   0xbc61075  jmp 0xBC60FB0
+        ReallocFn realloc = alloc != nullptr ? allocatorRealloc(alloc) : nullptr;
         for (std::uint32_t i = 0; i < kSideTableStageCount; ++i) {
             const SideEntry& se = *(src->entry + i);
             SideEntry& e = *(dst->entry + i);
             const std::uint64_t n = se.count;
             void* oldData = e.data;
-            if (alloc != nullptr) {
-                allocatorRealloc(alloc, oldData, 0, 0, nullptr, 0);   // free the old array
+            if (realloc != nullptr) {
+                realloc(alloc, oldData, 0, 0, nullptr, 0);   // free the old array
             }
             e.data = nullptr;   // movups [entry],xmm6 zeroes data and count
             e.count = 0;
-            void* p = alloc != nullptr
-                ? allocatorRealloc(alloc, nullptr, n * kBindingSize, 0, nullptr, 0)
+            void* p = realloc != nullptr
+                ? realloc(alloc, nullptr, n * kBindingSize, 0, nullptr, 0)
                 : nullptr;
             e.data = p;
             e.count = n;

@@ -290,15 +290,15 @@ namespace d3d12 {
 
 // Helper: emit a call to a lifted callee (class=lift)
 #define CALL_LIFT(callee, state) \
-    native::callee(state.rbx, state.rsi, state.rdi, state.rdx)
+    callee(state.rbx, state.rsi, state.rdi, state.rdx)
 
 // Helper: emit a call to a boundary callee (class=stl/crt/vendor/os)
 #define CALL_BOUNDARY(callee, state) \
-    native::d3d12::boundary::callee(state.rbx, state.rsi, state.rdi, state.rdx)
+    boundary::callee(state.rbx, state.rsi, state.rdi, state.rdx)
 
-// Helper: emit a call to data slot 0xF99FFA0 (vendor thunk)
+// Helper: emit a call to vendor boundary (CFG guard calls through 0xF99FFA0 target vendor functions)
 #define CALL_THUNK_F99FFA0(state) \
-    native::d3d12::boundary::thunk_f99ffa0(state.rbx, state.rsi, state.rdi, state.rdx)
+    boundary::sub_ebd21c0(state.rbx, state.rsi, state.rdi, state.rdx)
 
 // Helper: emit an indirect call through state.r10 or state.r11
 #define CALL_R10(state) \
@@ -422,7 +422,7 @@ static void chunk_c00(ChunkState_e824a4f& state, uint64_t rcx, uint64_t rdx, uin
     CALL_THUNK_F99FFA0(state);
 
     // 0xe8259aa: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe8259d7: call 0xE82DE90  (append 0x670-byte record)
     CALL_LIFT(sub_e82de90, state);
@@ -443,16 +443,16 @@ static void chunk_c00(ChunkState_e824a4f& state, uint64_t rcx, uint64_t rdx, uin
     CALL_THUNK_F99FFA0(state);
 
     // 0xe825dd3: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe825e76: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe825f52: call r10
     CALL_R10(state);
 
     // 0xe826061: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe8261e2: call 0xE83ACE0
     CALL_LIFT(sub_e83ace0, state);
@@ -529,82 +529,82 @@ static void chunk_c01(ChunkState_e824a4f& state) {
     CALL_LIFT(sub_e83aed0, state);
 
     // 0xe826a70: call 0xE83AED0
-    CALL_LIFT(sub_e83aed0, state).
+    CALL_LIFT(sub_e83aed0, state);
 
     // 0xe826a8d: call 0xE83ABB0
-    CALL_LIFT(sub_e83abb0, state).
+    CALL_LIFT(sub_e83abb0, state);
 
     // 0xe826ab2: call 0xBC5F110
-    CALL_LIFT(sub_bc5f110, state).
+    CALL_LIFT(sub_bc5f110, state);
 
     // 0xe826be7: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe826c8a: call 0xE835F00
-    CALL_LIFT(sub_e835f00, state).
+    CALL_LIFT(sub_e835f00, state);
 
     // 0xe826cf0: call 0xBC5F110
-    CALL_LIFT(sub_bc5f110, state).
+    CALL_LIFT(sub_bc5f110, state);
 
     // 0xe826f42: call 0xE83ACE0
-    CALL_LIFT(sub_e83ace0, state).
+    CALL_LIFT(sub_e83ace0, state);
 
     // 0xe826ff2: call 0xEBCE430
-    CALL_LIFT(sub_ebce430, state).
+    CALL_LIFT(sub_ebce430, state);
 
     // 0xe827007: call 0xEBCE430
-    CALL_LIFT(sub_ebce430, state).
+    CALL_LIFT(sub_ebce430, state);
 
     // 0xe82704b: call 0xBC5F110
-    CALL_LIFT(sub_bc5f110, state).
+    CALL_LIFT(sub_bc5f110, state);
 
     // 0xe827094: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827193: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe8271a9: call 0xE83ABB0
-    CALL_LIFT(sub_e83abb0, state).
+    CALL_LIFT(sub_e83abb0, state);
 
     // 0xe8271da: call 0xBC5F110
-    CALL_LIFT(sub_bc5f110, state).
+    CALL_LIFT(sub_bc5f110, state);
 
     // 0xe827255: call 0xE82DCC0
-    CALL_LIFT(sub_e82dcc0, state).
+    CALL_LIFT(sub_e82dcc0, state);
 
     // 0xe827333: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe827395: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82756e: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82760e: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82764b: call 0xEBD1560
-    CALL_LIFT(sub_ebd1560, state).
+    CALL_LIFT(sub_ebd1560, state);
 
     // 0xe827679: call 0xE82D960
-    CALL_LIFT(sub_e82d960, state).
+    CALL_LIFT(sub_e82d960, state);
 
     // 0xe8276b0: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe8277ab: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827885: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe8279c9: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827a2f: call 0xE820500
-    CALL_LIFT(sub_e820500, state).
+    CALL_LIFT(sub_e820500, state);
 }
 
 // === CHUNK c02: 0xe827a40 .. 0xe829235 ===
@@ -617,34 +617,34 @@ static void chunk_c02(ChunkState_e824a4f& state) {
     CALL_THUNK_F99FFA0(state);
 
     // 0xe827ac9: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827af6: call 0xE82DE90
-    CALL_LIFT(sub_e82de90, state).
+    CALL_LIFT(sub_e82de90, state);
 
     // 0xe827b40: call 0xE935700
-    CALL_LIFT(sub_e935700, state).
+    CALL_LIFT(sub_e935700, state);
 
     // 0xe827c1d: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827c56: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827c7e: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe827cf4: call 0xBC6A9D0
-    CALL_LIFT(sub_bc6a9d0, state).
+    CALL_LIFT(sub_bc6a9d0, state);
 
     // 0xe827e5e: call 0x47E8F0 (STL)
-    CALL_BOUNDARY(sub_47e8f0, state).
+    CALL_BOUNDARY(sub_47e8f0, state);
 
     // 0xe827e8a: call 0xE81E1C0
-    CALL_LIFT(sub_e81e1c0, state).
+    CALL_LIFT(sub_e81e1c0, state);
 
     // 0xe827edc: call 0xEEC6ED0 (CRT import thunk)
-    CALL_BOUNDARY(sub_eec6ed0, state).
+    CALL_BOUNDARY(sub_eec6ed0, state);
 
     // 0xe827fad..0xe8291fc: repeated calls to 0x47E8F0 (STL)
     // 24 calls to sub_47e8f0 in this range
@@ -708,114 +708,109 @@ static void chunk_c05(ChunkState_e824a4f& state) {
     CALL_THUNK_F99FFA0(state);
 
     // 0xe82c335: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c3f5: call 0xEEC6EC0
-    CALL_LIFT(sub_eec6ec0, state).
+    CALL_LIFT(sub_eec6ec0, state);
 
     // 0xe82c457: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c47f: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c4a2: call 0xE81B4D0
-    CALL_LIFT(sub_e81b4d0, state).
+    CALL_LIFT(sub_e81b4d0, state);
 
     // 0xe82c58a: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c688: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c6ef: call 0xE81B4D0
-    CALL_LIFT(sub_e81b4d0, state).
+    CALL_LIFT(sub_e81b4d0, state);
 
     // 0xe82c7d6: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c870: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c96b: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82c9bb: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82ca5c: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82caaf: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82cb8b: call 0xE81B4D0
-    CALL_LIFT(sub_e81b4d0, state).
+    CALL_LIFT(sub_e81b4d0, state);
 
     // 0xe82cc6c: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82cd02: call 0xEBCE430
-    CALL_LIFT(sub_ebce430, state).
+    CALL_LIFT(sub_ebce430, state);
 
     // 0xe82cdc2: call 0xEBCE430
-    CALL_LIFT(sub_ebce430, state).
+    CALL_LIFT(sub_ebce430, state);
 
     // 0xe82cf98: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82cfc1: call 0xE81B720
-    CALL_LIFT(sub_e81b720, state).
+    CALL_LIFT(sub_e81b720, state);
 
     // 0xe82cfde: call 0xE81B720
-    CALL_LIFT(sub_e81b720, state).
+    CALL_LIFT(sub_e81b720, state);
 
     // 0xe82d01e: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82d079: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82d0f6: call 0xE81B720
-    CALL_LIFT(sub_e81b720, state).
+    CALL_LIFT(sub_e81b720, state);
 
     // 0xe82d12b: call 0xE81B720
-    CALL_LIFT(sub_e81b720, state).
+    CALL_LIFT(sub_e81b720, state);
 
     // 0xe82d148: call 0xE81B720
-    CALL_LIFT(sub_e81b720, state).
+    CALL_LIFT(sub_e81b720, state);
 
     // 0xe82d179: call 0xEBDB740 (OS)
-    CALL_BOUNDARY(sub_ebdb740, state).
+    CALL_BOUNDARY(sub_ebdb740, state);
 
     // 0xe82d198: call 0xE81D850
-    CALL_LIFT(sub_e81d850, state).
+    CALL_LIFT(sub_e81d850, state);
 
     // 0xe82d1f2: call qword ptr [0xF99FFA0]
-    CALL_THUNK_F99FFA0(state).
+    CALL_THUNK_F99FFA0(state);
 
     // 0xe82d28d: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82d2ec: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82d3d0: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // 0xe82d458: call r10
-    CALL_R10(state).
+    CALL_R10(state);
 
     // Falls through to parent epilogue at 0xe82d4be
 }
 
-// LIFT_FN registry entry for liftcheck verification
-// Signature: void sub_e824a4f(ChunkState_e824a4f&, uint64_t, uint64_t, uint64_t, uint64_t)
-// Matches x64 ABI: rcx=state, rdx=rcx, r8=rdx, r9=r8, [rsp+0x20]=r9
-// But our actual signature uses rbx as stack base passed via state.rbx
-extern "C" void LIFT_FN_e824a4f_registry(ChunkState_e824a4f& state, uint64_t rcx, uint64_t rdx, uint64_t r8, uint64_t r9) {
-    sub_e824a4f(state, rcx, rdx, r8, r9);
-}
+// LIFT_FN registry entry
+LIFT_FN(e824a4f, "sub_e824a4f", 0xE824A4F, sub_e824a4f, nullptr);
 
 // Layout assertion for liftcheck
 static_assert(sizeof(ChunkState_e824a4f) > 0, "ChunkState_e824a4f layout assertion");
@@ -826,6 +821,7 @@ void sub_e824a4f(ChunkState_e824a4f& state, uint64_t rcx, uint64_t rdx, uint64_t
     // Initialize state from arguments (parent prologue already stored them at [rbx+...])
     state.rbx = state.rbx; // already set
     state.r14 = rdx;       // r14 = arg1 per parent prologue
+    state.rdx = rdx;       // preserve arg1 for callee calls
 
     // Execute all chunks in order
     chunk_c00(state, rcx, rdx, r8, r9);  // 0xe824a4f..0xe826240

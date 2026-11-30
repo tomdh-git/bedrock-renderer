@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0xe879c60 size 0x24b 1.26.62.01 sub_e879c60
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -68,7 +66,6 @@ static constexpr std::uintptr_t kNodeCap2   = 0x48u;
 struct HashNode {
     uint8_t   pad00[0x08];
     void*     next;      // +0x08
-    uint8_t   pad10[0x10 - 0x08];
     void*     data;      // +0x10
     uint8_t   pad18[0x20 - 0x18];
     uint64_t  size;      // +0x20

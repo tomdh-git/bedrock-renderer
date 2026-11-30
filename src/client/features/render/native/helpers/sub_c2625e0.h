@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -156,8 +154,11 @@ static_assert(sizeof(sub_c2625e0_rsi) >= 0x10, "sub_c2625e0: rsi sizeof lower bo
 //   0x00F478480 : pointer value stored at allocated object +0x10   (0xc26262c / 0xc262698)
 //   0x00EFFC850 : vtable pointer stored at allocated object +0x00   (0xc262687 / 0xc26268e)
 //   0x01233E1A8 : allocator interface pointer                      (0xc262653)
-//   0x00F99FFA0 : IAT slot holding sub_eea6040 (RCX = interface, RDX = size)
-//   0x009BC830  : fallback allocator (RCX = 0x58)                  (0xc262705)
+//   0x009BC830  : fallback allocator, called directly (RCX = 0x58) (0xc262705)
+
+// Function signatures for callees
+using Eea6040Fn = void*(void* allocator, std::uint64_t size);
+using Sub9bc830Fn = void*(std::uint64_t size);
 
 // Signature (x64 Microsoft ABI):
 //   RCX = self   (out-pair: [self] = payload pointer, [self+8] = allocated object)

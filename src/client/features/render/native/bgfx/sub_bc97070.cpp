@@ -3,8 +3,8 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
+namespace native::bgfx {
+
 
 static_assert(sizeof(std::uintptr_t) == 8, "bc97070: uintptr_t is 8 bytes on x64");
 static_assert(sizeof(std::uint32_t) == 4, "bc97070: uint32_t is 4 bytes on x64");
@@ -121,7 +121,7 @@ void sub_bc97070(VvFrameGraphBuilder* self) {
     // 0xbc970db  mov rcx,[rsi+0x70]
     // 0xbc970df  test rcx,rcx
     // 0xbc970e2  je short 0xBC97103
-    if (void* iface = self->mBlock70) {
+    if (void* iface = reinterpret_cast<void*>(self->mBlock70)) {
         // 0xbc970e4  lea rax,[rsi+0x38]
         // 0xbc970e8  cmp rcx,rax
         // 0xbc970eb  setne dl          ; dl = (iface != &self + 0x38)
@@ -131,7 +131,7 @@ void sub_bc97070(VvFrameGraphBuilder* self) {
         // 0xbc970f5  call qword ptr [0xF99FFA0]   ; vtable[4](iface, external) via the jmp-rax thunk
         vtableRelease(iface)(iface, external);
         // 0xbc970fb  mov qword ptr [rsi+0x70],0
-        self->mBlock70 = nullptr;
+        self->mBlock70 = 0;
     }
 
     // ---- refcounted object at +0x30 ----

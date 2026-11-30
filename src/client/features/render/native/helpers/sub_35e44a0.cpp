@@ -32,12 +32,13 @@ void sub_35e44a0(sub_35e44a0_node* a0) {
 
     // 0x35e44ac..0x35e44b0: init cursor (mov rsi,rcx; nop)
     sub_35e44a0_node* cur = a0;
+    sub_35e44a0_node* child = nullptr;
     do {
         // 0x35e44b0..0x35e44b9: recurse on next0x10 (mov rcx,[rsi+0x10]; call 0x35E44A0)
         sub_35e44a0(cur->next0x10);                 // 0x35e44b4  call 0x35E44A0
 
         // 0x35e44b9..0x35e44c4: load child, set args (mov rdi,[rsi]; mov edx,0x40; mov rcx,rsi)
-        sub_35e44a0_node* child = cur->field0x0;    // 0x35e44b9  mov rdi,[rsi]
+        child = cur->field0x0;                      // 0x35e44b9  mov rdi,[rsi]
         // RDX=0x40 is dead on entry to sub_e935700 (sub_392960: mov rdx,rcx)
         sub_e935700(cur);                           // 0x35e44c4  call 0xE935700
 
@@ -49,4 +50,4 @@ void sub_35e44a0(sub_35e44a0_node* a0) {
 
 } // namespace native
 
-LIFT_FN(35e44a0, "sub_35e44a0", 0x35E44A0, sub_35e44a0, nullptr);
+LIFT_FN(35e44a0, "sub_35e44a0", 0x35E44A0, native::sub_35e44a0, nullptr);

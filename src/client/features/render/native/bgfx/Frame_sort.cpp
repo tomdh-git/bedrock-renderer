@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/Frame_sort.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(0x14700 == 0x14700);
 static_assert(0x94700 == 0x94700);
@@ -28,14 +26,14 @@ void Frame_sort(void* self) {
     // 0xbc61e20..0xbc61e3e
     uint16_t viewRemap[256];
     // 0xbc61e40..0xbc61e7a
-    for (uint32_t idx = 0; i < 256; idx += 4) {
-        uint16_t v0 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + idx*2);
+    for (uint32_t i = 0; i < 256; i += 4) {
+        uint16_t v0 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + i*2);
         viewRemap[v0] = static_cast<uint16_t>(i);
-        uint16_t v1 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (idx+1)*2);
+        uint16_t v1 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (i+1)*2);
         viewRemap[v1] = static_cast<uint16_t>(i+1);
-        uint16_t v2 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (idx+2)*2);
+        uint16_t v2 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (i+2)*2);
         viewRemap[v2] = static_cast<uint16_t>(i+2);
-        uint16_t v3 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (idx+3)*2);
+        uint16_t v3 = *reinterpret_cast<const uint16_t*>(static_cast<const uint8_t*>(self) + 0x0 + (i+3)*2);
         viewRemap[v3] = static_cast<uint16_t>(i+3);
     }
 
@@ -61,7 +59,7 @@ void Frame_sort(void* self) {
     }
 
     // 0xbc61f3a..0xbc61f67  call 0xbc62040
-    void* ctx = *reinterpret_cast<void**>(0x12AE1748);
+    void* ctx = native::gameData<void*>(0x12AE1748);
     void* tempKeys = static_cast<uint8_t*>(ctx) + 0x1CFD0D0;
     void* tempValues = static_cast<uint8_t*>(ctx) + 0x1D7D0C8;
     void* sortValues = static_cast<uint8_t*>(self) + 0x94700;

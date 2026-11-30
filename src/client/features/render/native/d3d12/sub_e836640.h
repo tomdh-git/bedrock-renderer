@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native::d3d12 {
 extern "C" void* sub_e836640(void* rcx, void* rdx, std::uint64_t r8, std::uint64_t r9);

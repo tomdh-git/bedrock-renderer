@@ -1,9 +1,8 @@
 // LIFT 0xe836640 size 0x12d 1.26.62.01 sub_e836640
+// CHUNK 0xe836640..0xe83676d
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e836640.h"
 
-#include <cstdint>
-#include <atomic>
 
 namespace native::d3d12 {
 static_assert(sizeof(void*) == 8, "x64");
@@ -98,9 +97,8 @@ static_assert(sizeof(void*) == 8, "x64");
 #endif
 
 extern "C" void* sub_e836640(void* rcx, void* rdx_out, std::uint64_t r8, std::uint64_t r9) {
-    // 0xe836640..0xe836664
     void* rsi = rcx;
-    // compute capacity check
+    // 0xe836640..0xe836664
     std::uint64_t a50 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x50);
     std::uint64_t a58 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x58);
     std::uint64_t a48 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x48);
@@ -108,154 +106,121 @@ extern "C" void* sub_e836640(void* rcx, void* rdx_out, std::uint64_t r8, std::ui
     std::uint64_t a70 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
     std::uint64_t a60 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x60);
     std::uint64_t cap = a50 - a58 + a48 + a68 - a70 + a60;
-    if (r8 > cap) { // 0xe836664 ja
-        // 0xe836696
-        std::uint8_t al = 0;
-        *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = al;
+    if (r8 > cap) { // 0xe836664 ja -> 0xe836696 fail
+        *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 0;
         return rdx_out;
     }
-    // 0xe836666 lock inc
-    std::atomic<std::uint16_t>* w = reinterpret_cast<std::atomic<std::uint16_t>*>(static_cast<char*>(rsi) + 0x80);
-    w->fetch_add(1, std::memory_order_seq_cst);
-    // recompute
+    // 0xe836666 lock inc word ptr [rcx+0x80]
+    {
+        std::atomic<std::uint16_t>* w = reinterpret_cast<std::atomic<std::uint16_t>*>(static_cast<char*>(rsi) + 0x80);
+        w->fetch_add(1, std::memory_order_seq_cst);
+    }
+    // 0xe83666e..0xe836680 cap2 = [0x50]-[0x58]+[0x48]; jbe -> first path (slot 0x58)
     a50 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x50);
     a58 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x58);
     a48 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x48);
     std::uint64_t cap2 = a50 - a58 + a48;
-    if (r8 > cap2) { // 0xe836680 jbe -> else second branch
-        // 0xe836682
+    bool pathA = r8 <= cap2;
+    if (!pathA) {
+        // 0xe836682 cap3 = [0x68]-[0x70]+[0x60]; fall to 0xe836696 fail if r8 > cap3
         a68 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x68);
         a70 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
         a60 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x60);
         std::uint64_t cap3 = a68 - a70 + a60;
-        if (r8 > cap3) { // 0xe836694 jbe -> if ja fail
-            std::uint8_t al = 0;
-            *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = al;
+        if (r8 > cap3) {
+            *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 0;
             return rdx_out;
         }
-        // 0xe8366d9 second path
-        std::uint64_t rsi2 = r9 - 1;
-        std::uint64_t r9n = ~r9 + 1; // neg
-        std::uint64_t r11;
-        std::uint64_t rdi2;
-        while (true) {
-            std::uint64_t t70 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
-            r11 = (rsi2 + t70) & r9n;
-            rdi2 = r11 + r8;
-            std::uint64_t a68b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x68);
-            std::uint64_t a60b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x60);
-            if (rdi2 > (a68b + a60b)) { // 0xe8366fa ja -> fail
-                std::uint8_t al = 0;
-                *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = al;
-                return rdx_out;
-            }
-            std::uint64_t expected = t70;
-            // lock cmpxchg [rcx+0x70], rdi
-            std::uint64_t* slot70 = reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
-            if (__atomic_compare_exchange_n(slot70, &expected, rdi2, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
-                break;
-            }
-            // jne loop
-        }
-        // fall to 0xe836707 with r10 = old t70? Need old value. We lost. Use expected? After success expected old. We'll set r10 = expected (old).
-        std::uint64_t r10 = expected;
-        // 0xe836707
-        std::uint64_t raxv = r11 - r10;
-        std::uint64_t r9v = raxv + r8;
-        // lock add
-        std::atomic<std::uint64_t>* a78 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x78);
-        a78->fetch_add(r9v, std::memory_order_seq_cst);
-        std::atomic<std::uint64_t>* a40 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x40);
-        a40->fetch_add(r9v, std::memory_order_seq_cst);
-        // 0xe83671b...
-        std::uint64_t r10b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
-        std::uint64_t r9p = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x88);
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x90) = r9p;
-        *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rsi) + 0x98) = 1;
-        std::uint64_t r10c;
-        if (r10b) {
-            std::atomic<std::uint32_t>* inc = reinterpret_cast<std::atomic<std::uint32_t>*>(static_cast<char*>(r10b) + 8);
-            inc->fetch_add(1, std::memory_order_seq_cst);
-            r10c = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
+    }
+    // 0xe83669d / 0xe8366d9 ring slot loop: pathA uses slot 0x58 with range [0x50]+[0x48],
+    // otherwise slot 0x70 with range [0x68]+[0x60]. mask = (uint64_t)(0 - r9), index base = r9 - 1.
+    std::uint64_t rsi2 = r9 - 1;
+    std::uint64_t rmask = 0 - r9; // neg r9
+    std::uint64_t r11v = 0;
+    std::uint64_t r10v = 0;
+    while (true) {
+        std::uint64_t tslot;
+        std::uint64_t rangehi;
+        if (pathA) {
+            // 0xe8366b0
+            tslot = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x58);
+            rangehi = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x50)
+                    + *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x48);
         } else {
-            r10c = 0;
+            // 0xe8366e0
+            tslot = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
+            rangehi = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x68)
+                    + *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x60);
         }
-        std::uint64_t rcxv = *reinterpret_cast<std::uint64_t*>(rsi);
-        *reinterpret_cast<std::uint64_t*>(rdx_out) = rcxv;
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 8) = r10c;
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x10) = r11;
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x18) = r8;
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x20) = raxv;
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x28) = r9p;
-        *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 1;
-        return rdx_out;
-    } else {
-        // 0xe83669d first path
-        std::uint64_t rsi2 = r9 - 1;
-        std::uint64_t rdi2 = ~r9 + 1; // neg rdi? rdi=r9; neg rdi => -r9
-        // Actually rdi = r9; neg rdi => -r9. mask = rdi (negative) => high bits. and r11, rdi.
-        while (true) {
-            std::uint64_t t58 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x58);
-            std::uint64_t r11 = (rsi2 + t58) & rdi2;
-            std::uint64_t rbx = r11 + r8;
-            std::uint64_t a50b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x50);
-            std::uint64_t a48b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x48);
-            if (rbx > (a50b + a48b)) { // 0xe8366ca ja -> 0xe836682 -> second capacity check already? 
-                // jump to 0xe836682 then check cap3; if fail return 0
+        std::uint64_t r11 = (rsi2 + tslot) & rmask;
+        std::uint64_t rdi = r11 + r8;
+        if (pathA) {
+            if (rdi > rangehi) { // 0xe8366ca ja -> 0xe836682
                 a68 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x68);
                 a70 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x70);
                 a60 = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x60);
                 std::uint64_t cap3 = a68 - a70 + a60;
-                if (r8 > cap3) {
-                    std::uint8_t al = 0;
-                    *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = al;
+                if (r8 > cap3) { // fall to 0xe836696 fail
+                    *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 0;
                     return rdx_out;
                 }
-                // else go to second path handling? Actually 0xe836682 falls through? In original 0xe836682 checks cmp r8,rax; jbe 0xe8366d9 (second path). So yes second path. But implementing nested fully is complex; approximate by break? 
-                // For simplicity, treat as second path by goto? We'll just continue outer? This is getting too deep.
-                std::uint8_t al = 0;
-                *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = al;
+                pathA = false; // enter 0xe8366d9 second path
+                continue;
+            }
+        } else {
+            if (rdi > rangehi) { // 0xe8366fa ja -> 0xe836696 fail
+                *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 0;
                 return rdx_out;
             }
-            std::uint64_t expected = t58;
-            std::uint64_t* slot58 = reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x58);
-            if (__atomic_compare_exchange_n(slot58, &expected, rbx, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
-                // success -> 0xe8366d7 jmp 0xe836707
-                std::uint64_t r10 = expected;
-                std::uint64_t r11v = r11;
-                std::uint64_t raxv = r11v - r10;
-                std::uint64_t r9v = raxv + r8;
-                std::atomic<std::uint64_t>* a78 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x78);
-                a78->fetch_add(r9v, std::memory_order_seq_cst);
-                std::atomic<std::uint64_t>* a40 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x40);
-                a40->fetch_add(r9v, std::memory_order_seq_cst);
-                std::uint64_t r10b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
-                std::uint64_t r9p = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x88);
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x90) = r9p;
-                *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rsi) + 0x98) = 1;
-                std::uint64_t r10c;
-                if (r10b) {
-                    std::atomic<std::uint32_t>* inc = reinterpret_cast<std::atomic<std::uint32_t>*>(static_cast<char*>(r10b) + 8);
-                    inc->fetch_add(1, std::memory_order_seq_cst);
-                    r10c = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
-                } else {
-                    r10c = 0;
-                }
-                std::uint64_t rcxv = *reinterpret_cast<std::uint64_t*>(rsi);
-                *reinterpret_cast<std::uint64_t*>(rdx_out) = rcxv;
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 8) = r10c;
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x10) = r11v;
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x18) = r8;
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x20) = raxv;
-                *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x28) = r9p;
-                *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 1;
-                return rdx_out;
-            }
-            // jne loop
         }
+        std::uint64_t expected = tslot;
+        std::atomic<std::uint64_t>* slot = reinterpret_cast<std::atomic<std::uint64_t>*>(
+            static_cast<char*>(rsi) + (pathA ? 0x58 : 0x70));
+        if (slot->compare_exchange_strong(expected, rdi, std::memory_order_seq_cst)) {
+            // cmpxchg success: expected holds the old slot value
+            r10v = expected;
+            r11v = r11;
+            break;
+        }
+        // jne -> retry; compare_exchange_strong reloaded expected
     }
+    // 0xe836707 tail
+    std::uint64_t raxv = r11v - r10v;
+    std::uint64_t r9v = raxv + r8;
+    // 0xe836711 lock add [rcx+0x78], r9
+    {
+        std::atomic<std::uint64_t>* a78 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x78);
+        a78->fetch_add(r9v, std::memory_order_seq_cst);
+    }
+    // 0xe836716 lock add [rcx+0x40], r9
+    {
+        std::atomic<std::uint64_t>* a40 = reinterpret_cast<std::atomic<std::uint64_t>*>(static_cast<char*>(rsi) + 0x40);
+        a40->fetch_add(r9v, std::memory_order_seq_cst);
+    }
+    // 0xe83671b..
+    std::uint64_t r10b = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
+    std::uint64_t r9p = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x88);
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 0x90) = r9p;
+    *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rsi) + 0x98) = 1;
+    std::uint64_t r10c;
+    if (r10b) {
+        std::atomic<std::uint32_t>* inc = reinterpret_cast<std::atomic<std::uint32_t>*>(reinterpret_cast<char*>(r10b) + 8);
+        inc->fetch_add(1, std::memory_order_seq_cst);
+        r10c = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rsi) + 8);
+    } else {
+        r10c = 0;
+    }
+    std::uint64_t rcxv = *reinterpret_cast<std::uint64_t*>(rsi);
+    *reinterpret_cast<std::uint64_t*>(rdx_out) = rcxv;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 8) = r10c;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x10) = r11v;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x18) = r8;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x20) = raxv;
+    *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rdx_out) + 0x28) = r9p;
+    *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rdx_out) + 0x30) = 1;
+    return rdx_out;
 }
 
-LIFT_FN(sub_e836640, "sub_e836640", 0xe836640, Off);
+LIFT_FN(sub_e836640, "sub_e836640", 0xe836640, sub_e836640, nullptr);
 
 } // namespace native::d3d12

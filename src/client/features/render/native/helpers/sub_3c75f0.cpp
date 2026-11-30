@@ -1,7 +1,6 @@
 // LIFT 0x3c75f0 size 0xb2 1.26.62.01 sub_3c75f0
 #include "sub_3c75f0.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -26,7 +25,7 @@ sub_3c75f0Out* sub_3c75f0(sub_3c75f0Out* out, void* param)
     // 0x3c7619  mov dl,7                                      ; RDX = param with low byte forced to 7
     // 0x3c761b  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (boundary/vendor thunk)
     // 0x3c7621  mov [rbp-1],al                                ; own stack byte slot = call #1 result (low byte)
-    void** globalA = reinterpret_cast<void**>(0x15233E1B0ULL); // 0x3c760b  mov rcx,[0x1233E1B0]  (VA = image base 0x140000000 + RVA 0x1233E1B0)
+    void** globalA = &native::gameData<void*>(0x1233E1B0);    // 0x3c760b  mov rcx,[0x1233E1B0]
     void* objectA = *globalA;                                   // 0x3c7612  mov rax,[rcx]
     void* call1Target = reinterpret_cast<void**>(objectA)[2];   // 0x3c7615  mov rax,[rax+0x10]
     (void)call1Target; // RAX set-up consumed by sub_eea6040's `jmp rax`
@@ -41,7 +40,7 @@ sub_3c75f0Out* sub_3c75f0(sub_3c75f0Out* out, void* param)
     // 0x3c7635  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x3c763b  nop                                           
     // 0x3c763c  mov rbx,rax                                   ; rbx = call #2 result
-    void** globalB = reinterpret_cast<void**>(0x15233E1A8ULL); // 0x3c7624  mov rcx,[0x1233E1A8]  (VA = image base 0x140000000 + RVA 0x1233E1A8)
+    void** globalB = &native::gameData<void*>(0x1233E1A8);    // 0x3c7624  mov rcx,[0x1233E1A8]
     void* objectB = *globalB;                                   // 0x3c762b  mov rax,[rcx]
     void* call2Target = reinterpret_cast<void**>(objectB)[1];   // 0x3c762e  mov rax,[rax+8]
     (void)call2Target; // RAX set-up consumed by sub_eea6040's `jmp rax`
@@ -82,18 +81,18 @@ sub_3c75f0Out* sub_3c75f0(sub_3c75f0Out* out, void* param)
     // 0x3c766e  movzx edx,byte ptr [rbp-1]                    ; RDX = flag (zero-extended)
     // 0x3c7672  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040, return ignored
     // 0x3c7678  nop                                           
-    void** globalA2 = reinterpret_cast<void**>(0x15233E1B0ULL); // 0x3c7660  mov rcx,[0x1233E1B0]
+    void** globalA2 = &native::gameData<void*>(0x1233E1B0);   // 0x3c7660  mov rcx,[0x1233E1B0]
     void* objectA2 = *globalA2;                                 // 0x3c7667  mov rax,[rcx]
     void* call3Target = reinterpret_cast<void**>(objectA2)[2];  // 0x3c766a  mov rax,[rax+0x10]
     (void)call3Target; // RAX set-up consumed by sub_eea6040's `jmp rax`
-    sub_eea6040(objectA2, static_cast<std::uintptr_t>(flag));   // 0x3c766e  movzx edx,byte ptr [rbp-1] ; 0x3c7672  call qword ptr [0xF99FFA0] ; 0x3c7678  nop
+    sub_eea6040(objectA2, static_cast<std::uintptr_t>(flag));   // 0x3c766e  mov zx edx,byte ptr [rbp-1] ; 0x3c7672  call qword ptr [0xF99FFA0] ; 0x3c7678  nop
 
     // 0x3c7679..0x3c768e
     // 0x3c7679  lea rax,[0x3C7B10]                            ; rax = 0x00000000003C7B10
     // 0x3c7680  mov [rsi],rax                                 ; W out+0x0
     // 0x3c7683  mov [rsi+8],rbx                               ; W out+0x8
     // 0x3c7687  mov [rsi+0x10],rdi                            ; W out+0x10
-    out->field00 = reinterpret_cast<void*>(sub_3c75f0Layout::kRvaSub3c7b10); // 0x3c7679  lea rax,[0x3C7B10] ; 0x3c7680  mov [rsi],rax
+    out->field00 = reinterpret_cast<void*>(native::imageBase() + sub_3c75f0Layout::kRvaSub3c7b10); // 0x3c7679  lea rax,[0x3C7B10] ; 0x3c7680  mov [rsi],rax
     out->field08 = rbx;                                         // 0x3c7683  mov [rsi+8],rbx
     out->field10 = param;                                       // 0x3c7687  mov [rsi+0x10],rdi
 

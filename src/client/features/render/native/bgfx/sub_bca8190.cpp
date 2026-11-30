@@ -1,14 +1,12 @@
 // LIFT 0xbca8190 size 0x135 1.26.62.01 sub_bca8190
 #include "client/features/render/native/bgfx/sub_bca8190.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 
 // Calls out of this function, verbatim from the disassembly of [0xbca8190, 0xbca82c5):
 // 0xbca81d9  call 0xE935700                 ; native::sub_e935700 (lift-classified callee, jmp sub_392960)
-// 0xbca8215  call qword ptr [0xF99FFA0]     ; native::Boundary sub_eea6040 via data slot 0xF99FFA0 (vendor)
+// 0xbca8215  call qword ptr [0xF99FFA0]     ; data slot 0xF99FFA0: loader-resolved function pointer (vendor)
 // 0xbca823b  call qword ptr [0xF99FFA0]     ; same
 // 0xbca8251  call qword ptr [0xF99FFA0]     ; same
 // 0xbca828c  call 0xE935700                 ; native::sub_e935700
@@ -16,17 +14,9 @@
 //                                        ; called through the pointer read from the slot with zeroed argument registers (data-slot rule)
 // UNRESOLVED CALL = none
 
-namespace {
-
-// 0xeea6040 (vendor, docs/data/native_boundary.tsv): thunk through data slot 0xF99FFA0, loader-resolved.
-// Called with the released object in rcx; the return value is unused (void).
-native::Boundary<void, void*> sub_eea6040("sub_eea6040");
-
-} // namespace
-
 namespace native::bgfx {
 
-static native::Footprint sub_bca8190_footprint(VvFrameGraphBuilderState* /*self*/) {
+static native::Footprint sub_bca8190_footprint(VvFrameGraphBuilderState* self) {
     return { { { self, 0xA0ull } } };
 }
 
@@ -56,7 +46,7 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
     // 0xbca81d9  call 0xE935700
     using FatalFn = void (*)(void*, void*, void*, void*);
     if (self->mCapB >= 0x10ULL) {
-        void* ptrB = self->mPtrB;
+        void* ptrB = reinterpret_cast<void*>(self->mPtrB);
         if (self->mCapB + 1ULL >= 0x1000ULL) {
             uint64_t blockSize = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptrB) - 8);
             uint8_t* blockBase = reinterpret_cast<uint8_t*>(ptrB) - 8;
@@ -98,49 +88,47 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
     // 0xbca8204  lea rax,[rsi+0x38]           ; address of &self->mInlineObject
     // 0xbca8208  cmp rcx,rax
     // 0xbca820b  setne dl                     ; result unused
-    // 0xbca820e  mov rax,[rcx]                ; R *mObject (vptr), unused
-    // 0xbca8211  mov rax,[rax+0x20]           ; R *(mObject->vtable + 0x20), unused
-    // 0xbca8215  call qword ptr [0xF99FFA0]   ; sub_eea6040(mObject)
+    // 0xbca820e  mov rax,[rcx]                ; R *mObject (vptr)
+    // 0xbca8211  mov rax,[rax+0x20]           ; R *(mObject->vtable + 0x20) = release function
+    // 0xbca8215  call qword ptr [0xF99FFA0]   ; guard -> jmp rax (calls vtable+0x20 with rcx=obj)
     // 0xbca821b  mov qword ptr [rsi+0x70],0   ; W self->mObject = nullptr
     if (void* obj = self->mObject) {
         (void)(obj != reinterpret_cast<void*>(&self->mInlineObject));
         uintptr_t vptr = *reinterpret_cast<uintptr_t*>(obj);
-        uintptr_t vslot4 = *reinterpret_cast<uintptr_t*>(vptr + 0x20);
-        (void)vptr;
-        (void)vslot4;
-        sub_eea6040(obj);
+        using ReleaseFn = void (*)(void*);
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(*reinterpret_cast<uintptr_t*>(vptr + 0x20));
+        release(obj);
         self->mObject = nullptr;
     }
 
     // 0xbca8223..0xbca8258 : release mRefObject (+0x28). Decrement the refcount at +8; when it
-    // reaches zero call sub_eea6040(mRefObject), then decrement the weak count at +0xC; when it
-    // reaches zero call sub_eea6040(mRefObject) again. The field itself is not cleared.
+    // reaches zero call vtable+0 (refObj), then decrement the weak count at +0xC; when it
+    // reaches zero call vtable+8 (refObj). The field itself is not cleared.
     // 0xbca8223  mov rdi,[rsi+0x28]           ; R self->mRefObject
     // 0xbca8227  test rdi,rdi
     // 0xbca822a  je short 0xBCA8257
     // 0xbca822c  lock dec dword ptr [rdi+8]   ; W *(mRefObject + 8)
     // 0xbca8230  jne short 0xBCA8257
-    // 0xbca8232  mov rax,[rdi]                ; R *mRefObject (vptr), unused
-    // 0xbca8235  mov rax,[rax]                ; R *(mRefObject->vtable + 0), unused
+    // 0xbca8232  mov rax,[rdi]                ; R *mRefObject (vptr)
+    // 0xbca8235  mov rax,[rax]                ; R *(mRefObject->vtable + 0) = release function
     // 0xbca8238  mov rcx,rdi
-    // 0xbca823b  call qword ptr [0xF99FFA0]   ; sub_eea6040(mRefObject)
+    // 0xbca823b  call qword ptr [0xF99FFA0]   ; guard -> jmp rax (calls vtable+0 with rcx=refObj)
     // 0xbca8241  lock dec dword ptr [rdi+0xC] ; W *(mRefObject + 0xC)
     // 0xbca8245  jne short 0xBCA8257
-    // 0xbca8247  mov rax,[rdi]
-    // 0xbca824a  mov rax,[rax+8]              ; R *(mRefObject->vtable + 8), unused
+    // 0xbca8247  mov rax,[rdi]                ; R *mRefObject (vptr)
+    // 0xbca824a  mov rax,[rax+8]              ; R *(mRefObject->vtable + 8) = weak release function
     // 0xbca824e  mov rcx,rdi
-    // 0xbca8251  call qword ptr [0xF99FFA0]   ; sub_eea6040(mRefObject)
+    // 0xbca8251  call qword ptr [0xF99FFA0]   ; guard -> jmp rax (calls vtable+8 with rcx=refObj)
     if (void* refObj = self->mRefObject) {
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<uint8_t*>(refObj) + 8)) == 0) {
-            uintptr_t rvptr = *reinterpret_cast<uintptr_t*>(refObj);
-            rvptr = *reinterpret_cast<uintptr_t*>(rvptr + 0);
-            (void)rvptr;
-            sub_eea6040(refObj);
+            uintptr_t vptr = *reinterpret_cast<uintptr_t*>(refObj);
+            using ReleaseFn = void (*)(void*);
+            ReleaseFn release = reinterpret_cast<ReleaseFn>(*reinterpret_cast<uintptr_t*>(vptr + 0));
+            release(refObj);
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<uint8_t*>(refObj) + 0xC)) == 0) {
-                uintptr_t rwptr = *reinterpret_cast<uintptr_t*>(refObj);
-                rwptr = *reinterpret_cast<uintptr_t*>(rwptr + 8);
-                (void)rwptr;
-                sub_eea6040(refObj);
+                vptr = *reinterpret_cast<uintptr_t*>(refObj);
+                ReleaseFn weakRelease = reinterpret_cast<ReleaseFn>(*reinterpret_cast<uintptr_t*>(vptr + 8));
+                weakRelease(refObj);
             }
         }
     }
@@ -163,7 +151,7 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
     // 0xbca8289  mov rcx,r8                  ; rcx = blockSize
     // 0xbca828c  call 0xE935700
     if (self->mCapA >= 0x10ULL) {
-        void* ptrA = self->mPtrA;
+        void* ptrA = reinterpret_cast<void*>(self->mPtrA);
         if (self->mCapA + 1ULL >= 0x1000ULL) {
             uint64_t blockSize = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptrA) - 8);
             uint8_t* blockBase = reinterpret_cast<uint8_t*>(ptrA) - 8;

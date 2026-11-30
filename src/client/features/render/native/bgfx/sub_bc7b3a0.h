@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -78,7 +76,7 @@ float sub_eec73f0(float x);
 float* sub_bc7b3a0(float* out, const float* in);
 
 // Footprint of sub 0xbc7b3a0: [out, out+0xC) written directly (movlps + movss) [V].
-std::size_t sub_bc7b3a0_footprint(float* out, const float* in);
+Footprint sub_bc7b3a0_footprint(float* out, const float* in);
 
 static_assert(sizeof(std::uintptr_t) == 8, "sub_bc7b3a0: uintptr_t is 8 bytes on x64");
 static_assert(sizeof(float) == 4, "sub_bc7b3a0: float is 4 bytes");

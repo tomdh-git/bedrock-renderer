@@ -1,4 +1,5 @@
 // LIFT 0xe9425f0 size 0x13 1.26.62.01 sub_e9425f0
+// CHUNK 0xe9425f0..0xe942603
 #include "sub_e9425f0.h"
 
 #include "client/features/render/native/Lift.h"
@@ -27,6 +28,6 @@ void* sub_e9425f0(std::uint64_t size) {
     return native::boundary::sub_392920(size);   // 0xe9425f4  call 0x392920
 }
 
-} // namespace native
-
 LIFT_FN(sub_e9425f0, "sub_e9425f0", 0xE9425F0, sub_e9425f0, nullptr);
+
+} // namespace native

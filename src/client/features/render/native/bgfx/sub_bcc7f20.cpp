@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcc7f20.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 

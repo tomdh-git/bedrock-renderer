@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/helpers/sub_ebce650.h"
 
@@ -32,10 +30,6 @@ struct FrameBlock {
 };
 static_assert(offsetof(FrameBlock, data) == 0x00, "sub_bc6ef50: FrameBlock::data must be at +0x00");
 static_assert(sizeof(FrameBlock) == 0x138, "sub_bc6ef50: FrameBlock must be 0x138 bytes");
-
-// data_f847a07: default (empty) source string used when a block's string length is 0;
-// declared in src/client/features/render/native/d3d12/sub_e8189c0.h.
-extern char data_f847a07[];
 
 // Lifted function: 0xbc6ef50, size 0xf1, range [0xbc6ef50, 0xbc6f041), returns int.
 // x64 Microsoft ABI:

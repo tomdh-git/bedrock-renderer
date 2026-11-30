@@ -3,8 +3,6 @@
 // Chunk state for sub_bc82ad0 range 0xbc85abd..0xbc864bb
 // Mirrors the rbp-frame locals live across this chunk boundary.
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for lifted callees in this chunk (jump targets within the same function)
 namespace native {

@@ -37,4 +37,4 @@ void sub_568cd70(void* a0 /* dropped by the thunk */, void* view, void* state)
 
 } // namespace native
 
-LIFT_FN(sub_568cd70, "sub_568cd70", 0x568CD70, sub_568cd70, nullptr);
+LIFT_FN(sub_568cd70, "sub_568cd70", 0x568CD70, ::native::sub_568cd70, nullptr);

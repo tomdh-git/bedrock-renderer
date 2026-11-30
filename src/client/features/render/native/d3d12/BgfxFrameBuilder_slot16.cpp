@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/BgfxFrameBuilder_slot16.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 
@@ -35,7 +33,7 @@ extern "C" bool BgfxFrameBuilder_slot16(void* stream, void* out) {
     // push rsi; push rdi; push rbx; sub rsp,0x50
     // mov rdi,rdx; mov rsi,rcx
     // mov rax,[0x1230A0C0]; xor rax,rsp; mov [rsp+0x48],rax
-    const std::uintptr_t cookieStored = *reinterpret_cast<const std::uintptr_t*>(kGblCookie);
+    const std::uintptr_t cookieStored = native::gameData<std::uintptr_t>(kGblCookie);
     std::uintptr_t cookieSlot = 0;
     cookieSlot = cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot); // [rsp+0x48]
 
@@ -44,19 +42,26 @@ extern "C" bool BgfxFrameBuilder_slot16(void* stream, void* out) {
 
     bool success = false;
 
+    // Variables that must be declared before any goto cookie_check
+    std::uint32_t length = 0;
+    std::uint8_t* begin = nullptr;
+    std::uint8_t* end = nullptr;
+    std::size_t available = 0;
+
     // 0xe87650c..0xe87651d
     // lea rdx,[rsp+0x2C]; mov r8d,4; call qword ptr [0xF9A7480]   (quoted below)
     std::uint32_t lengthBuf = 0;
     using ReadFn = void* (*)(void*, void*, std::uint32_t);
-    void* readResult = (*reinterpret_cast<ReadFn*>(0x140000000 + kIstreamReadSlot))(s, &lengthBuf, 4);
+    ReadFn readFn = native::gameData<ReadFn>(kIstreamReadSlot);
+    void* readResult = readFn(s, &lengthBuf, 4);
 
     // 0xe87651d..0xe876524
     // mov rax,[rax+8]; test rax,rax
     std::int64_t gcount = *reinterpret_cast<const std::int64_t*>(reinterpret_cast<std::uintptr_t>(readResult) + 8);
     if (gcount < 0) {
         // 0xe8765c2..0xe8765e2 (exception path; falls through to cookie_check like the original)
-        std::uintptr_t exceptionObjAddr = reinterpret_cast<std::uintptr_t>(0x140000000 + kExceptObj);
-        std::uintptr_t typeInfoAddr = reinterpret_cast<std::uintptr_t>(0x140000000 + kExceptTypeInfo);
+        std::uintptr_t exceptionObjAddr = native::imageBase() + kExceptObj;
+        std::uintptr_t typeInfoAddr = native::imageBase() + kExceptTypeInfo;
         sub_eec6d80(reinterpret_cast<void**>(&exceptionObjAddr), reinterpret_cast<const void*>(typeInfoAddr));
         goto cookie_check;
     }
@@ -72,11 +77,11 @@ extern "C" bool BgfxFrameBuilder_slot16(void* stream, void* out) {
     // 0xe876530..0xe876549
     // mov edx,[rsp+0x2C]; mov rax,[rdi]; mov rcx,[rdi+8]
     // mov r9,rcx; sub r9,rax; mov r8,rdx; sub r8,r9
-    std::uint32_t length = lengthBuf;                       // [rsp+0x2C]
-    std::uint8_t* begin = *reinterpret_cast<std::uint8_t**>(o + kOutBegin);
-    std::uint8_t* end   = *reinterpret_cast<std::uint8_t**>(o + kOutEnd);
-    std::size_t available = static_cast<std::size_t>(end - begin);
-    if (static_cast<std::size_t>(length) >= available) {    // jae short 0xE876556
+    length = lengthBuf;                                       // [rsp+0x2C]
+    begin = *reinterpret_cast<std::uint8_t**>(o + kOutBegin);
+    end   = *reinterpret_cast<std::uint8_t**>(o + kOutEnd);
+    available = static_cast<std::size_t>(end - begin);
+    if (static_cast<std::size_t>(length) >= available) {      // jae short 0xE876556
         // 0xe876556..0xe876558
         // jbe short 0xE876582   (taken iff length == available)
         if (static_cast<std::size_t>(length) == available) {
@@ -109,15 +114,15 @@ second_read:
     // 0xe876582..0xe87658d
     // mov rdx,[rdi]; mov r8d,[rsp+0x2C]; mov rcx,rsi
     begin = *reinterpret_cast<std::uint8_t**>(o + kOutBegin);
-    readResult = (*reinterpret_cast<ReadFn*>(0x140000000 + kIstreamReadSlot))(s, begin, length);
+    readResult = readFn(s, begin, length);
 
     // 0xe876593..0xe87659a
     // mov rax,[rax+8]; test rax,rax
     gcount = *reinterpret_cast<const std::int64_t*>(reinterpret_cast<std::uintptr_t>(readResult) + 8);
     if (gcount < 0) {
         // 0xe8765c2..0xe8765e2 (exception path)
-        std::uintptr_t exceptionObjAddr = reinterpret_cast<std::uintptr_t>(0x140000000 + kExceptObj);
-        std::uintptr_t typeInfoAddr = reinterpret_cast<std::uintptr_t>(0x140000000 + kExceptTypeInfo);
+        std::uintptr_t exceptionObjAddr = native::imageBase() + kExceptObj;
+        std::uintptr_t typeInfoAddr = native::imageBase() + kExceptTypeInfo;
         sub_eec6d80(reinterpret_cast<void**>(&exceptionObjAddr), reinterpret_cast<const void*>(typeInfoAddr));
         goto cookie_check;
     }

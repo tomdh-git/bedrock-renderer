@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -74,10 +72,6 @@ static_assert(sizeof(sub_4e00c00_rax) >= 0x20, "sub_4e00c00 rax sizeof lower bou
 
 static_assert(offsetof(sub_4e00c00_rbx, byte0) == 0x0, "sub_4e00c00 rbx+0x0 field");
 static_assert(sizeof(sub_4e00c00_rbx) >= 0x1, "sub_4e00c00 rbx sizeof lower bound");
-
-// Callee declarations
-extern "C" uintptr_t sub_eea6040(void* a1, uint64_t a2);
-extern "C" uintptr_t sub_9bc830(uint32_t size);
 
 // Signature (x64 Microsoft ABI): self is used as jump-table index; a1/a2 are pointer args.
 // 0x4e00c00  push r14; 0x4e00c02  push rsi; 0x4e00c03  push rdi; 0x4e00c04  push rbx

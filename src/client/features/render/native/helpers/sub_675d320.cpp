@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_675d320.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -35,7 +32,7 @@ void sub_eec59e0();
 void sub_eec5a00(int);
 
 // Global indirect-call thunk slot [data_f99ffa0] = sub_eea6040.
-extern void** g_data_F99FFA0;
+// Access via native::gameData<void*>(0xF99FFA0) per Lift.h
 
 // Verbatim call instructions from the disassembly of [0x675d320, 0x675d42f) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -106,11 +103,10 @@ uintptr_t sub_675d320(void* self) {
     // -> if ret@675d35c != 0 goto L_0x675d36e
     L_0x675d349:;
     {
-        void* g_data_1233e1a8 = *reinterpret_cast<void**>(0x1233E1A8);
+        void* g_data_1233e1a8 = native::gameData<void*>(0x1233E1A8);
         sub_675d320_rax* rax_obj = reinterpret_cast<sub_675d320_rax*>(g_data_1233e1a8);
-        void* vt_slot2 = rax_obj->f8;
-        auto* ret675d35c = reinterpret_cast<void* (__cdecl*)(void*, int)>(
-            g_data_F99FFA0[0])(rax_obj, 0x100);
+        using Fn1 = void* (__cdecl*)(void*, int);
+        auto* ret675d35c = reinterpret_cast<Fn1>(rax_obj->f8)(rax_obj, 0x100);
         rdi = ret675d35c;
         if (rdi == nullptr) goto L_0x675d3f6;
         goto L_0x675d36e;
@@ -165,9 +161,8 @@ uintptr_t sub_675d320(void* self) {
         void* rax_vt0 = rcx_obj->f0;
         sub_675d320_rax* rax_obj2 = reinterpret_cast<sub_675d320_rax*>(rax_vt0);
         void* rax_f10_val = rax_obj2->f10;
-        auto* call_fn = reinterpret_cast<void* (__cdecl*)(void*, void*, int)>(
-            g_data_F99FFA0[0]);
-        void* ret675d39e = call_fn(&rsp_local20, rdi, 0x20);
+        using Fn2 = void* (__cdecl*)(void*, void*, int);
+        void* ret675d39e = reinterpret_cast<Fn2>(rax_f10_val)(&rsp_local20, rdi, 0x20);
         sub_675d320_rbx* rbx_obj = reinterpret_cast<sub_675d320_rbx*>(rbx);
         sub_9bd6d0(rbx_obj, rdi);
         sub_675d320_rcx* a0 = reinterpret_cast<sub_675d320_rcx*>(self);

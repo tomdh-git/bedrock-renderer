@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6637a70.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native::helpers {
 
@@ -36,7 +33,7 @@ uintptr_t sub_6637a70(void* self) {
     // 0x6637a79  mov rcx,[0x1233E1A8]
     // 0x6637a80  mov rax,[rcx]
     // 0x6637a83  mov rax,[rax+8]
-    void* global = *reinterpret_cast<void**>(0x1233E1A8ULL);
+    void* global = native::gameData<void*>(0x1233E1A8);
     void* a0 = *reinterpret_cast<void**>(global);
     void* a1 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a0) + 8);
     (void)a0;
@@ -44,8 +41,8 @@ uintptr_t sub_6637a70(void* self) {
 
     // 0x6637a87  mov edx,0xB0
     // 0x6637a8c  call qword ptr [0xF99FFA0]  ; vendor alloc thunk (global, 0xB0)
-    auto allocFn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(
-        *reinterpret_cast<const std::uintptr_t*>(0xF99FFA0ULL));
+    void* allocFnPtr = a1;
+    auto allocFn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocFnPtr);
     void* alloc = allocFn(global, 0xB0);
 
     // 0x6637a92  test rax,rax
@@ -69,7 +66,7 @@ uintptr_t sub_6637a70(void* self) {
 
     // 0x6637aa9  lea rcx,[0xF121010]
     // 0x6637ab0  mov [rax],rcx
-    hdr->vtable = *reinterpret_cast<void**>(0xF121010ULL);
+    hdr->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF121010);
 
     // 0x6637ab3  mov rcx,rax
     // 0x6637ab6  add rcx,0x10                 ; rcx = object pointer (alloc+0x10)
@@ -83,7 +80,7 @@ uintptr_t sub_6637a70(void* self) {
     // 0x6637aea  movaps xmm1,[0xF2BDD80]
     // 0x6637af1  movups [rax+0x10],xmm1
     {
-        const double* d80 = reinterpret_cast<const double*>(0xF2BDD80ULL);
+        const double* d80 = reinterpret_cast<const double*>(native::imageBase() + 0xF2BDD80);
         obj->f0x00 = d80[0];
         obj->f0x08 = d80[1];
     }
@@ -97,7 +94,7 @@ uintptr_t sub_6637a70(void* self) {
     // 0x6637afc  movaps xmm1,[0xF2BDD90]
     // 0x6637b03  movups [rax+0x28],xmm1
     {
-        const double* d90 = reinterpret_cast<const double*>(0xF2BDD90ULL);
+        const double* d90 = reinterpret_cast<const double*>(native::imageBase() + 0xF2BDD90);
         obj->f0x18 = d90[0];
         obj->f0x20 = d90[1];
     }

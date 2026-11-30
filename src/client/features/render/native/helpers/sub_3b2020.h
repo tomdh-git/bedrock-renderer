@@ -1,7 +1,6 @@
 // LIFT 0x3b2020 size 0xac 1.26.62.01 sub_3b2020
 #pragma once
 
-#include <cstdint>
 
 namespace native {
 

@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 
@@ -73,7 +70,7 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     std::uintptr_t cookieSlot;
     std::uint32_t counters[kCounterBins];
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<std::uintptr_t*>(kGblCookie) ^
+        native::gameData<std::uintptr_t>(kGblCookie) ^
         reinterpret_cast<std::uintptr_t>(&cookieSlot);   // 0xbc7a9fc..0xbc7aa06
     // 0xbc7a9e1  call 0xE9E7970   ; -> sub_e9e7970  (eax = 0x2028; sub rsp,rax)
     (void)sub_e9e7970(kStackSize);
@@ -85,6 +82,17 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7aa1b  call 0xEBCE430   ; -> sub_ebce430
     // 0xbc7aa0e..0xbc7aa1b
     std::memset(counters, 0, kCounterBytes);   // 0xbc7aa1b call 0xEBCE430  (memset counters,0,0x2000)
+
+    // Declared at function scope (no initializer) so the forward gotos to
+    // L_tail / L_epilogue below never skip an initialization (MSVC C2362).
+    // Each is assigned at its point of use before it is read.
+    bool pass1Sorted;
+    bool pass2Sorted;
+    bool pass3Sorted;
+    std::uint32_t idx;
+    std::uint32_t lim8;
+    std::uint32_t r;
+    std::uint32_t rem;
 
     // 0xbc7aa20..0xbc7aa22: count == 0 goes straight to the epilogue.
     //   0xbc7aa20  test ebp,ebp
@@ -127,11 +135,11 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7aa99  test cl,cl                       ; even n: sorted flag decides
     //   0xbc7aa9b  je short 0xBC7AAC9               ; -> loc_bc7aac9  (not sorted)
     //   0xbc7aa9d  jmp 0xBC7AF77                    ; sorted -> epilogue, data in place
-    bool pass1Sorted = true;
+    pass1Sorted = true;
     {
         std::uint32_t prev = keys[0];                // 0xbc7aa28 mov eax,[r14]
         std::uint32_t limit = count & ~1u;           // 0xbc7aa39 and r8d,0xFFFFFFFE
-        std::uint32_t idx = 0;
+        idx = 0;
         // 0xbc7aa50..0xbc7aa91
         for (; idx < limit; idx += 2u) {
             const std::uint32_t cur = keys[idx];       // 0xbc7aa50 mov r9d,[r14+rdx*4]
@@ -230,7 +238,7 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7aba4  mov [rsi+r8*4],eax
     // loc_bc7aba8:
     {
-        std::uint32_t idx = 0;
+        idx = 0;
         const std::uint32_t lim = count & ~1u;
         // 0xbc7ab20..0xbc7ab77
         for (; idx < lim; idx += 2u) {
@@ -289,17 +297,17 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7ac23  je short 0xBC7AC54               ; not sorted -> scan + distribute
     //   0xbc7ac25  jmp 0xBC7AEBF                    ; sorted -> tail copy
     std::memset(counters, 0, kCounterBytes);         // 0xbc7abb8 call 0xEBCE430
-    bool pass2Sorted = true;
+    pass2Sorted = true;
     {
         std::uint32_t prev = workKeys[0];            // 0xbc7abbd mov eax,[rbx]
         std::uint32_t limit = count & ~1u;
-        std::uint32_t idx = 0;
+        idx = 0;
         // 0xbc7abd0..0xbc7ac19
         for (; idx < limit; idx += 2u) {
             const std::uint32_t cur = workKeys[idx];                       // 0xbc7abd0
             ++counters[((cur >> 9u) & kDigitMaskB) >> 2u];               // 0xbc7abd4..0xbc7abe2 (byte-offset bin)
             const bool lePrev = (prev <= cur);                           // 0xbc7abe7..0xbc7abea
-            const std::uint32_t nxt = workKeys[i + 1u];                  // 0xbc7abee
+            const std::uint32_t nxt = workKeys[idx + 1u];                  // 0xbc7abee
             ++counters[((nxt >> 9u) & kDigitMaskB) >> 2u];               // 0xbc7abf3..0xbc7ac01
             // 0xbc7ac06..0xbc7ac0f
             pass2Sorted = (cur <= nxt) && lePrev && pass2Sorted;
@@ -392,7 +400,7 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7ad39  mov eax,[rsi+rax*4]
     //   0xbc7ad3c  mov [rdi+r8*4],eax
     {
-        std::uint32_t idx = 0;
+        idx = 0;
         const std::uint32_t lim = count & ~1u;
         // 0xbc7acb0..0xbc7ad0d
         for (; idx < lim; idx += 2u) {
@@ -452,11 +460,11 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7adb5  je short 0xBC7ADDF               ; not sorted -> scan + distribute
     //   0xbc7adb7  jmp 0xBC7AF77                    ; sorted -> epilogue (keys in place)
     std::memset(counters, 0, kCounterBytes);         // 0xbc7ad50 call 0xEBCE430
-    bool pass3Sorted = true;
+    pass3Sorted = true;
     {
         std::uint32_t prev = keys[0];                // 0xbc7ad55 mov eax,[r14]
         std::uint32_t limit = count & ~1u;
-        std::uint32_t idx = 0;
+        idx = 0;
         // 0xbc7ad70..0xbc7adab
         for (; idx < limit; idx += 2u) {
             const std::uint32_t cur = keys[idx];       // 0xbc7ad70
@@ -552,7 +560,7 @@ extern "C" void sub_bc7a9d0(std::uint32_t* keys, std::uint32_t* workKeys,
     //   0xbc7aea8  mov eax,[rdi+rax*4]
     //   0xbc7aebb  mov [rsi+r8*4],eax
     {
-        std::uint32_t idx = 0;
+        idx = 0;
         const std::uint32_t lim = count & ~1u;
         // 0xbc7ae40..0xbc7ae91
         for (; idx < lim; idx += 2u) {
@@ -583,7 +591,7 @@ L_tail:
     //   0xbc7aed0  call 0xEBCE390               ; -> sub_ebce390  memcpy(keys, workKeys, count*4)
     // 0xbc7aebf..0xbc7aed0
     sub_ebce390(keys, workKeys,
-                static_cast<std::uint64>(count) * 4u);   // 0xbc7aed0 call 0xEBCE390
+                static_cast<std::uint64_t>(count) * 4u);   // 0xbc7aed0 call 0xEBCE390
 
     // 0xbc7aed5..0xbc7af75: copy the parallel array parOut -> parIn (count u32).
     //   0xbc7aed5  cmp ebp,8
@@ -597,7 +605,7 @@ L_tail:
     //   0xbc7aeec  xor eax,eax
     //   0xbc7aeee  jmp short 0xBC7AF20
     if (count >= 8u &&
-        static_cast<std::uint64>(
+        static_cast<std::uint64_t>(
             reinterpret_cast<std::uintptr_t>(parIn) -
             reinterpret_cast<std::uintptr_t>(parOut)) >= 0x20u) {
         // 0xbc7aef0..0xbc7af1e: movups bulk path, 32-byte (8 u32) chunks.
@@ -615,8 +623,8 @@ L_tail:
         //   0xbc7af19  jne short 0xBC7AF00
         //   0xbc7af1b  cmp eax,r12d
         //   0xbc7af1e  je short 0xBC7AF77        ; (count & ~7) == count -> epilogue
-        std::uint32_t idx = 0;
-        const std::uint32_t lim8 = count & ~7u;
+        idx = 0;
+        lim8 = count & ~7u;
         // 0xbc7af00..0xbc7af19
         for (; idx < lim8; idx += 8u) {          // 8 u32 = 32 bytes per iteration (movups x2)
             parOut[idx + 0] = parIn[idx + 0];
@@ -659,15 +667,15 @@ L_tail:
         //   0xbc7af75  jne short 0xBC7AF50
         // 0xbc7af20..0xbc7af75
         {
-            std::uint32_t rem = count & 3u;
-            std::uint32_t r = lim8;
+            rem = count & 3u;
+            r = lim8;
             // 0xbc7af30..0xbc7af3e
             for (; rem != 0u; --rem) {           // count & 3 single u32 copies
                 parOut[r] = parIn[r];
                 ++r;
             }
             // 0xbc7af40..0xbc7af47: (count & ~7) - count > 0xFFFFFFFC (wrapped u32) => epilogue
-            if (static_cast<std::uint64>(static_cast<std::uint32_t>(lim8 - count)) >
+            if (static_cast<std::uint64_t>(static_cast<std::uint32_t>(lim8 - count)) >
                 0xFFFFFFFCull) goto L_epilogue;
             // 0xbc7af50..0xbc7af75: 4 u32 per iteration
             for (; r != count; r += 4u) {        // 0xbc7af50..0xbc7af72
@@ -690,15 +698,15 @@ L_tail:
         //   0xbc7af47  ja short 0xBC7AF77        ; epilogue when count < 4
         // loc_bc7af50: ... (4-u32 copies) ...
         // 0xbc7aeec..0xbc7af75
-        std::uint32_t rem = count & 3u;
-        std::uint32_t r = 0;
+        rem = count & 3u;
+        r = 0;
         // 0xbc7af30..0xbc7af3e
         for (; rem != 0u; --rem) {
             parOut[r] = parIn[r];
             ++r;
         }
         // 0xbc7af40..0xbc7af47: -count > 0xFFFFFFFC (wrapped u32) <=> count < 4
-        if (static_cast<std::uint64>(static_cast<std::uint32_t>(0u - count)) >
+        if (static_cast<std::uint64_t>(static_cast<std::uint32_t>(0u - count)) >
             0xFFFFFFFCull) goto L_epilogue;
         // 0xbc7af50..0xbc7af75
         for (; r != count; r += 4u) {
@@ -727,7 +735,7 @@ L_epilogue:
     //   0xbc7af9f  pop r15
     //   0xbc7afa1  ret
     // 0xbc7af77..0xbc7afa1
-    if (*reinterpret_cast<std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
         // loc_bc7afa2: 0xbc7afa2..0xbc7afb2
         //   0xbc7afa2  mov rcx,[rsp+0x2020]

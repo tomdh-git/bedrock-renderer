@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -12,11 +10,11 @@
 //   +0x10  void*       next0x10   read as [rsi+0x10] (sibling/next pointer, recursed into)
 //   +0x19  uint8_t     flag0x19   read as [rcx+0x19] and [rdi+0x19] (compared against 0)
 struct sub_35e44a0_node {
-    void*       field0x0;   // +0x00
-    uint8_t     pad0x08[0x10 - 0x08]; // +0x08..0x0f not read
-    void*       next0x10;   // +0x10
-    uint8_t     pad0x18[0x19 - 0x18]; // +0x18
-    uint8_t     flag0x19;   // +0x19
+    sub_35e44a0_node* field0x0;   // +0x00
+    uint8_t           pad0x08[0x10 - 0x08]; // +0x08..0x0f not read
+    sub_35e44a0_node* next0x10;   // +0x10
+    uint8_t           pad0x18[0x19 - 0x18]; // +0x18
+    uint8_t           flag0x19;   // +0x19
 };
 static_assert(offsetof(sub_35e44a0_node, field0x0) == 0x00, "sub_35e44a0: field0x0 at +0x00");
 static_assert(offsetof(sub_35e44a0_node, next0x10) == 0x10, "sub_35e44a0: next0x10 at +0x10");

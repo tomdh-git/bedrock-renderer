@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56b84e0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -51,9 +49,9 @@ LIFT_FN(sub_56b84e0, "sub_56b84e0", 0x56b84e0, sub_56b84e0, nullptr);
 
 namespace {
 
-// Heap object pointer stored at the global [0x1233E1A8].
+// Heap object pointer stored at the global [0x1233E1A8] (RVA).
 inline void* heapObject() {
-    return *reinterpret_cast<void**>(0x1233E1A8);
+    return native::gameData<void*>(0x1233E1A8);
 }
 
 // Allocator = heap vtable slot 1, invoked as allocFunc(heap, size). This performs the same
@@ -205,7 +203,7 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // -> if src == srcEnd goto L_0x56b85bf
     L_0x56b85a0:;
     for (;;) {
-        sub_8da480(dest, src);
+        call_sub_8da480(dest, src);
         rax = reinterpret_cast<uintptr_t>(dest);
         dest = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(dest) + 0x248);
         src = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(src) + 0x248);
@@ -238,7 +236,7 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b85db  mov rax,r15
     // 0x56b85de  jmp 0x56B854F
     L_0x56b85d0:;
-    sub_9bc830(total + 0x27);   // noreturn; noreturn block keeps rax = size value semantics
+    call_sub_9bc830(total + 0x27);   // noreturn; noreturn block keeps rax = size value semantics
 
     // 0x56b85e3..0x56b85f0: basic block 12 (sub_9bc830 is noreturn)
     // 0x56b85e3  mov rcx,r14
@@ -246,13 +244,13 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b85eb  xor r15d,r15d
     // 0x56b85ee  jmp short 0x56B857F
     L_0x56b85e3:;
-    sub_9bc830(total);          // noreturn
+    call_sub_9bc830(total);          // noreturn
 
     // 0x56b85f0..0x56b85f6: basic block 13 (sub_75b60 is noreturn)
     // 0x56b85f0  call 0x75B60   -> sub_75b60  ("vector too long", noreturn)
     // 0x56b85f5  int3
     L_0x56b85f0:;
-    sub_75b60();                // noreturn
+    call_sub_75b60();                // noreturn
 }
 
 } // namespace native::helpers

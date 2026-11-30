@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/bgfx/sub_bc60f10.h"
 #include "client/features/render/rewrite/RewriteRegistry.h"

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {   // reopen ::native: forward declaration of the lift-set callee
 void* sub_e935700(void* a0);   // 0xe935700 (docs/data/native_boundary.tsv line 505: `0xe935700 lift`; lifted at helpers/sub_e935700.cpp)

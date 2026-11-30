@@ -1,7 +1,6 @@
 // LIFT 0xbc2e890 size 0x1de 1.26.62.01 sub_bc2e890
 #include "client/features/render/native/bgfx/sub_bc2e890.h"
 
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -129,9 +128,10 @@ uint64_t sub_bc2e890(Bc2e890Object* dest, Bc2e890Object* src) {
             dest->f68 = src->f68;                         // 0xbc2e950  mov rcx,[rsi+0x68] / 0xbc2e954  mov [r10+0x68],rcx
             break;
         }
-        // 0xbc2e958  mov [r10+0x70],al  (common tail of cases 0..3; not reached on default)
-        dest->f70 = v;                                    // 0xbc2e958  mov [r10+0x70],al
     }
+    // 0xbc2e958  mov [r10+0x70],al  (common tail of cases 0..3; not reached on default)
+    dest->f70 = v;                                    // 0xbc2e958  mov [r10+0x70],al
+}
 
     // 0xbc2e95c..0xbc2e960: dead store &dest+0x38 to stack slot [rbp-0x10],
     // never read again.

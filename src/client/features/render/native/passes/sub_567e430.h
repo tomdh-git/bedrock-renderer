@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_567e430 (0x567e430, size 0xdd, 1.26.62.01): pass-tasks inline-buffer release.
 //

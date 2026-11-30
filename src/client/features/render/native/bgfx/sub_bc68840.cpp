@@ -3,13 +3,10 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 static_assert(sizeof(std::uintptr_t) == 8, "sub_bc68840: uintptr_t is 8 bytes on x64");
 static_assert(sizeof(std::uint32_t) == 4, "sub_bc68840: uint32_t is 4 bytes");
+
 
 // Calls out of lifted code go to boundary callees (docs/data/native_boundary.tsv, class crt),
 // declared extern "C" and called directly (sub_bc60100.cpp precedent).
@@ -24,7 +21,7 @@ namespace {
 // Indirect calls go through the data slot read at call time, exactly as the
 // `mov r64,[imm64]` / `call qword ptr [imm64]` instructions do [V].
 std::uintptr_t readSlot(std::uintptr_t slotRva) {
-    return *reinterpret_cast<std::uintptr_t*>(slotRva);
+    return *reinterpret_cast<std::uintptr_t*>(native::imageBase() + slotRva);
 }
 
 using Fn770 = std::uintptr_t(__cdecl)(std::uint32_t a, std::uint32_t b, std::uint8_t c);
@@ -57,9 +54,9 @@ void memsetScratch(std::uint8_t* scratch, std::uint32_t fillDword, std::uintptr_
 
 } // namespace
 
-std::uint32_t sub_bc68840_footprint(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled) {
-    return { { outSignaled, 1ull } };   // statically known out-of-stack write [V]; handle-array flag
-                                        // bytes are written at dynamic indices (V3 thread-model proof)
+Footprint sub_bc68840_footprint(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled) {
+    // Statically known out-of-stack write: handle-array flag byte at dynamic index [V]
+    return { { outSignaled, 1ull } };
 }
 
 bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled) {
@@ -72,20 +69,20 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
     std::uint32_t ebp = 0;                          // entry count
 
     std::uintptr_t cookieGuard =
-        *reinterpret_cast<std::uintptr_t*>(kGCookieSecret) ^
+        native::gameData<std::uintptr_t>(0x1230A0C0) ^
         reinterpret_cast<std::uintptr_t>(&cookieGuard);   // [rsp+0x110] = secret ^ rsp
 
     std::uint32_t table[kTableMaxEntries] = {};     // [rsp+0x40 + n*4]
     std::uint8_t scratch[kScratchSize];             // [rsp+0x74]
 
-    const std::uint32_t tlsIndex = *reinterpret_cast<std::uint32_t*>(kGTlsIndex);
+    const std::uint32_t tlsIndex = native::gameData<std::uint32_t>(0x128767C8);
     std::uint32_t* const tlsMagic = reinterpret_cast<std::uint32_t*>(
         *reinterpret_cast<std::uintptr_t*>(__readgsqword(kTlsArrayGva) + tlsIndex * 8) + kTlsSlotOffset);
-    std::uintptr_t* const handleArray = reinterpret_cast<std::uintptr_t*>(kGHandleArray);
-    std::uint8_t* const surfaceArray = reinterpret_cast<std::uint8_t*>(kGSurfaceArray);
+    std::uintptr_t* const handleArray = reinterpret_cast<std::uintptr_t*>(native::imageBase() + kGHandleArray);
+    std::uint8_t* const surfaceArray = reinterpret_cast<std::uint8_t*>(native::imageBase() + kGSurfaceArray);
 
     // 0xbc6888a..0xbc6889b: P2a timeout value esi = (*ctx == 0) ? 0x3E800 : 0
-    if (*reinterpret_cast<std::uint8_t*>(kGFlagSingleThread) == 1) {
+    if (native::gameData<std::uint8_t>(0x127CA028) == 1) {
         const std::uint32_t esi = (*ctxp == 0) ? kTimeoutValue : 0u;
 
         // 0xbc6889c..0xbc68944: P2a surface entry, attempt 1 (scratch[0x7C] = 2), retry on eax == 0 (scratch[0x7C] = 1)
@@ -94,12 +91,12 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
             memsetScratch(scratch, 2, kScratchPattern);             // 0xbc688ac  call 0xEBCE430
             std::uintptr_t obj = invoke770(fn770, 0u, 2u, 3u);      // 0xbc688cf  call rdi
             obj = invoke770(fn770, obj, 1u, 3u);                    // 0xbc688e1  call rdi
-            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc688ee  call qword ptr [0xF9A8780]
+            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc688ee  call qword ptr [0xF9A8780]
             if (eax == 0) {
                 memsetScratch(scratch, 1, kScratchPattern);         // 0xbc68908  call 0xEBCE430
                 obj = invoke770(fn770, 0u, 2u, 3u);                 // 0xbc68924  call rdi
                 obj = invoke770(fn770, obj, 1u, 3u);                // 0xbc68931  call rdi
-                eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc6893e  call qword ptr [0xF9A8780]
+                eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc6893e  call qword ptr [0xF9A8780]
             }
         }
         table[0] = esi;            // 0xbc68944  mov [rsp+0x40],esi   (raw, not shifted)
@@ -107,21 +104,21 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
     }
 
     // 0xbc68963..0xbc68a4c: P2d [ctx]==1 bias block, gated by flag[0x127CA050] == 1
-    if (*reinterpret_cast<std::uint8_t*>(kGFlagBias1) == 1) {
+    if (native::gameData<std::uint8_t>(0x127CA050) == 1) {
         std::uint32_t edi = (*ctxp == 1) ? kBiasValue : 1u;
         {
             const std::uintptr_t fn770 = readSlot(kSlotF9A8770);   // 0xbc689a3  mov rsi,[0xF9A8770]
             memsetScratch(scratch, 2, kScratchPattern);             // 0xbc68991  call 0xEBCE430
             std::uintptr_t obj = invoke770(fn770, 0u, 2u, 3u);      // 0xbc689b4  call rsi
             obj = invoke770(fn770, obj, 1u, 3u);                    // 0xbc689c1  call rsi
-            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc689ce  call qword ptr [0xF9A8780]
+            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc689ce  call qword ptr [0xF9A8780]
             if (eax != 0) {
                 edi |= 0x14u;                                       // 0xbc689d8  or edi,0x14
             } else {
                 memsetScratch(scratch, 1, kScratchPattern);         // 0xbc689ed  call 0xEBCE430
                 obj = invoke770(fn770, 0u, 2u, 3u);                 // 0xbc68a09  call rsi
                 obj = invoke770(fn770, obj, 1u, 3u);                // 0xbc68a16  call rsi
-                eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc68a23  call qword ptr [0xF9A8780]
+                eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68a23  call qword ptr [0xF9A8780]
                 const std::uint32_t ecx = edi | 0x14u;              // 0xbc68a29  mov ecx,edi / 0xbc68a2b  or ecx,0x14
                 if (eax != 0) edi = ecx;                            // 0xbc68a30  cmovne edi,ecx
             }
@@ -131,21 +128,21 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
     }
 
     // 0xbc68a4d..0xbc68b1e: P2e [ctx]==2 bias block, gated by flag[0x127CA078] == 1
-    if (*reinterpret_cast<std::uint8_t*>(kGFlagBias2) == 1) {
+    if (native::gameData<std::uint8_t>(0x127CA078) == 1) {
         std::uint32_t edi = (*ctxp == 2) ? kBiasValue : 1u;
         {
             const std::uintptr_t fn770 = readSlot(kSlotF9A8770);   // 0xbc68a84  mov rsi,[0xF9A8770]
             memsetScratch(scratch, 2, kScratchPattern);             // 0xbc68a72  call 0xEBCE430
             std::uintptr_t obj = invoke770(fn770, 0u, 2u, 3u);      // 0xbc68a95  call rsi
             obj = invoke770(fn770, obj, 1u, 3u);                    // 0xbc68aa2  call rsi
-            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc68aaf  call qword ptr [0xF9A8780]
+            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68aaf  call qword ptr [0xF9A8780]
             if (eax != 0) {
                 edi += 0x1Eu;                                       // 0xbc68b0f  add edi,ecx  (ecx = 0x1E)
             } else {
                 memsetScratch(scratch, 1, kScratchPattern);         // 0xbc68ace  call 0xEBCE430
                 obj = invoke770(fn770, 0u, 2u, 3u);                 // 0xbc68aea  call rsi
                 obj = invoke770(fn770, obj, 1u, 3u);                // 0xbc68af7  call rsi
-                eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc68b04  call qword ptr [0xF9A8780]
+                eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68b04  call qword ptr [0xF9A8780]
                 edi += 0xFFFFFF9Cu;                                 // 0xbc68b0a  mov ecx,0xFFFFFF9C / add edi,ecx
             }
         }
@@ -154,21 +151,21 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
     }
 
     // 0xbc68b31..0xbc68bfe: P2g [ctx]==3 bias block, gated by flag[0x127CA0A0] == 1
-    if (*reinterpret_cast<std::uint8_t*>(kGFlagBias3) == 1) {
+    if (native::gameData<std::uint8_t>(0x127CA0A0) == 1) {
         std::uint32_t edi = (*ctxp == 3) ? kBiasValue : 1u;
         {
             const std::uintptr_t fn770 = readSlot(kSlotF9A8770);   // 0xbc68b68  mov rsi,[0xF9A8770]
             memsetScratch(scratch, 2, kScratchPattern);             // 0xbc68b56  call 0xEBCE430
             std::uintptr_t obj = invoke770(fn770, 0u, 2u, 3u);      // 0xbc68b79  call rsi
             obj = invoke770(fn770, obj, 1u, 3u);                    // 0xbc68b86  call rsi
-            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc68b93  call qword ptr [0xF9A8780]
+            std::uint32_t eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68b93  call qword ptr [0xF9A8780]
             if (eax != 0) {
                 edi += 0xAu;                                        // 0xbc68b9d  add edi,0xA
             } else {
                 memsetScratch(scratch, 1, kScratchPattern);         // 0xbc68bb2  call 0xEBCE430
                 obj = invoke770(fn770, 0u, 2u, 3u);                 // 0xbc68bce  call rsi
                 obj = invoke770(fn770, obj, 1u, 3u);                // 0xbc68bdb  call rsi
-                eax = invoke780(readSlot(kSlotF9A8780), scratch, 3u, obj);  // 0xbc68be8  call qword ptr [0xF9A8780]
+                eax = invoke780(readSlot(kSlotF9A8780), reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68be8  call qword ptr [0xF9A8780]
             }
         }
         table[ebp] = (edi << 8) | 3u;
@@ -188,12 +185,12 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
                 memsetScratch(scratch, 2, kScratchPattern);         // 0xbc68c65  call 0xEBCE430
                 std::uintptr_t obj = invoke770(fn770, 0u, 2u, 3u);  // 0xbc68c81  call rdi
                 obj = invoke770(fn770, obj, 1u, 3u);                // 0xbc68c8e  call rdi
-                std::uint32_t eax = invoke780(fn780, scratch, 3u, obj);  // 0xbc68c9b  call rbx
+                std::uint32_t eax = invoke780(fn780, reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68c9b  call rbx
                 if (eax == 0) {
                     memsetScratch(scratch, 1, kScratchPattern);     // 0xbc68cb0  call 0xEBCE430
                     obj = invoke770(fn770, 0u, 2u, 3u);             // 0xbc68ccc  call rdi
                     obj = invoke770(fn770, obj, 1u, 3u);            // 0xbc68cd9  call rdi
-                    eax = invoke780(fn780, scratch, 3u, obj);       // 0xbc68ce6  call rbx
+                    eax = invoke780(fn780, reinterpret_cast<std::uintptr_t*>(scratch), 3u, obj);  // 0xbc68ce6  call rbx
                 }
                 esi += r12d;                          // 0xbc68c20  add esi,r12d  (both paths)
                 table[ebp] = esi;                     // 0xbc68c27  mov [rsp+rax*4+0x40],esi
@@ -207,7 +204,7 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
     // 0xbc68ced..0xbc68df9: P3 multi-surface wait (table, count = ebp, 4, comparator 0xbc6af40)
     using SurfaceCmp = std::int32_t(__cdecl)(const std::uint32_t* a, const std::uint32_t* b);
     // 0xbc6af40: mov eax,[rdx]; sub eax,[rcx]; ret  -> *b - *a  [V]
-    SurfaceCmp* const cmpCb = reinterpret_cast<SurfaceCmp*>(kCallbackRva);
+    SurfaceCmp* const cmpCb = reinterpret_cast<SurfaceCmp*>(native::imageBase() + kCallbackRva);
     sub_ebdbc90(table, ebp, kWaitArg, cmpCb);         // 0xbc68d01  call 0xEBDBC90
 
     std::uint32_t eaxRet = 0;                         // 0xbc68df9  xor eax,eax  (default return)
@@ -215,7 +212,7 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
         const std::uint32_t count = ebp;              // 0xbc68d0e  mov edi,ebp
         if (modeSaved == 0) {
             // 0xbc68daa..0xbc68ded: linear loop (rbx index; r14 still holds &scratch[0] from P2h setup)
-            std::uintptr_t rsi = kGHandleArray;       // 0xbc68daa  lea rsi,[0x127CA010]
+            std::uintptr_t rsi = native::imageBase() + kGHandleArray;       // 0xbc68daa  lea rsi,[0x127CA010]
             std::uintptr_t rbxIndex = 0;              // 0xbc68db1  xor ebx,ebx
             const std::uintptr_t r14 = reinterpret_cast<std::uintptr_t>(scratch);  // 0xbc68c09  lea r14,[rsp+0x74]
             for (; rbxIndex != count; ++rbxIndex) {   // 0xbc68de8  cmp rdi,rbx
@@ -261,13 +258,14 @@ bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignal
 
 cookieCheck:
     // 0xbc68dfb..0xbc68e25: cookie verify + epilogue; mismatch -> call 0xE951550 + int3 (unreachable)
-    if (cookieGuard != (*reinterpret_cast<std::uintptr_t*>(kGCookieSecret) ^
+    if (cookieGuard != (native::gameData<std::uintptr_t>(0x1230A0C0) ^
                         reinterpret_cast<std::uintptr_t>(&cookieGuard))) {
-        sub_e951550(cookieGuard, *reinterpret_cast<std::uintptr_t*>(kGCookieSecret));
+        sub_e951550(cookieGuard, native::gameData<std::uintptr_t>(0x1230A0C0));
         // 0xbc68e31  call 0xE951550   ; 0xbc68e36  int3  (unreachable, noreturn path)
         __assume(false);
     }
     return eaxRet != 0;               // 0xbc68e25  ret  (al)
+}
 
 LIFT_FN(bc68840, "bgfx render-thread begin/init step (TLS magic)", 0xBC68840, sub_bc68840,
         &sub_bc68840_footprint);

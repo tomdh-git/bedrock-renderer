@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // sub_bca92f0: VV frame-graph builder temp-buffer releaser (size 0x13b, 1.26.62.01).
 // Layout of the `this` object, taken from the disassembly of [0xbca92f0, 0xbca942b).
@@ -25,7 +23,7 @@ struct alignas(std::uintptr_t) Builder {
     char pad0[0x10 - 0x08];    // +0x08
     std::uint64_t size_a;      // +0x10  written (0), never read by this function
     std::uint64_t cap_a;       // +0x18
-    char pad1[0x28 - 0x1C];    // +0x1C
+    char pad1[0x28 - 0x20];    // +0x20
     RefCounted* shared;        // +0x28
     char pad2[0x50 - 0x30];    // +0x30
     char inline_obj[0x38];     // +0x50  embedded object; only its address is compared with obj_a
@@ -49,7 +47,7 @@ static_assert(sizeof(Builder) == 0xB8, "sub_bca92f0: Builder is 0xB8 bytes");
 
 // Import slot called on the heap-guard failure path: `call qword ptr [0xF9A8C78]`
 // with rcx=rdx=r8=r9=0, followed by int3 (noreturn). [V: rdis dis, [data_f9a8c78]]
-static constexpr std::uintptr_t kFailSlotAddr = 0xF9A8C78;
+static constexpr std::uint32_t kFailSlotRva = 0xF9A8C78;
 
 // 0xe935700 (size 0x5): `jmp 0x392960` forwarder = sized deallocator entry
 // (rcx = pointer to free; the size passed in rdx by the caller is overwritten inside

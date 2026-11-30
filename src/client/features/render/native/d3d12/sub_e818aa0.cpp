@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e818aa0.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "ptr");
 
@@ -88,12 +86,12 @@ void sub_e818aa0(void* a0, unsigned short a1) {
     const std::int32_t normTail = esi + tail;                          // 0xe818acf  add esi,edx
     const std::int32_t headPlus1 = head + 1;                           // 0xe818ad1  inc eax
     std::uint32_t i = 0;                                               // 0xe818ad3  xor r9d,r9d
+    const std::int32_t evenCount = count & static_cast<std::int32_t>(kRingModMask); // 0xe818ada  mov esi,r11d ; 0xe818add  and esi,0xFFFFFFFE
     if (normTail == headPlus1) {                                       // 0xe818ad6  cmp esi,eax ; 0xe818ad8  je short 0xE818B49
-        goto single;
+        goto single;   // evenCount initialized above: the goto skips no initialization
     }
 
     // 0xe818ada..0xe818ae3  even count (pairs), enter the pair loop at its first slot
-    const std::int32_t evenCount = count & static_cast<std::int32_t>(kRingModMask); // 0xe818ada  mov esi,r11d ; 0xe818add  and esi,0xFFFFFFFE
     i = 0;                                                             // 0xe818ae0  xor r9d,r9d
     // 0xe818ae3  jmp short 0xE818AF9  (0xe818ae5 nop [rax+rax] is alignment padding)
 

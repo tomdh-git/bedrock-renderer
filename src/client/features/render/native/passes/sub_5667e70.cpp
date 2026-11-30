@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -155,7 +153,7 @@ fail:
     // 0x5667f4f  call qword ptr [0xF9A8C78]   ; fail handler via data slot 0xF9A8C78, 4 zero args
     // 0x5667f55  int3                         ; noreturn pad
     auto failFn = reinterpret_cast<void (*)(void*, void*, void*, void*)>(
-        *reinterpret_cast<const std::uintptr_t*>(0xF9A8C78ULL));  // slot read at call time
+        native::gameData<std::uintptr_t>(0xF9A8C78));  // slot read at call time (rebased)
     failFn(nullptr, nullptr, nullptr, nullptr);                    // 0x5667f4f  call qword ptr [0xF9A8C78]
     __assume(false);                                               // 0x5667f55  int3  (noreturn)
 }

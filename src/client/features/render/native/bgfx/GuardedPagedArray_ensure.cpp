@@ -2,25 +2,25 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/GuardedPagedArray_ensure.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace {
 
-// [0x12322E58] holds the platform-memory interface object pointer (VA = imageBase + 0x12322E58).
-constexpr uintptr_t kPlatformMemoryGlobal = 0x1412322E58ULL;
+// [0x12322E58] holds the platform-memory interface object pointer.
+inline void* platformMemory() {  // 0xbc7a858  mov rax,[0x12322E58]
+    return native::gameData<void*>(0x12322E58);
+}
 
-// CFG-thunk data slot: [0xF99FFA0] = sub_eea6040, a `jmp rax` forwarder (VA 0x14F99FFA0).
+// CFG-thunk data slot: [0xF99FFA0] = sub_eea6040, a `jmp rax` forwarder.
 // The caller preloads rax with [g_iface + 0x28] (query) or [g_iface + 0x8] (commit), so the
 // net effect of each `call qword ptr [0xF99FFA0]` is an indirect interface call through that
 // preloaded entry; the slot itself only validates the indirect target.
-constexpr uintptr_t kCfgThunkSlot = 0x14F99FFA0ULL;
+inline uintptr_t& cfgThunkSlot() {
+    return native::gameData<uintptr_t>(0xF99FFA0);
+}
 
 // Fail-fast import via data slot [0xF9A8CB0] (`call qword ptr [0xF9A8CB0]` at 0xbc7a97a).
-constexpr uintptr_t kFailFastSlot = 0x14F9A8CB0ULL;
-
-inline void* platformMemory() {  // 0xbc7a858  mov rax,[0x12322E58]
-    return *reinterpret_cast<void**>(kPlatformMemoryGlobal);
+inline uintptr_t& failFastSlot() {
+    return native::gameData<uintptr_t>(0xF9A8CB0);
 }
 
 // Report block modelled on the stack frame at rbp-0x48 .. rbp+0x77 (0x78 bytes).
@@ -81,7 +81,7 @@ void GuardedPagedArray_ensure(GuardedPagedArray* self, uint32_t idx) {
     //   0xbc7a7e2  jae 0xBC7A97A
     if (idx >= self->maxCount) {
         // 0xbc7a97a  call qword ptr [0xF9A8CB0]
-        reinterpret_cast<void(__fastcall*)()>(*reinterpret_cast<uintptr_t*>(kFailFastSlot))();
+        reinterpret_cast<void(__fastcall*)()>(failFastSlot())();
         // original falls through here if the slot call returns:
         // 0xbc7a980  mov ecx,5
         // 0xbc7a985  call 0xEEC5A00
@@ -226,11 +226,11 @@ void GuardedPagedArray_ensure(GuardedPagedArray* self, uint32_t idx) {
     //   0xbc7a908  mov r8d,0x2D
     //   0xbc7a90e  call 0x3AFBE0
     report.assertId = 0x235B04BE0011DCAALL;
-    report.assertMsg = reinterpret_cast<const char*>(0x140F81EDF7ULL);
+    report.assertMsg = reinterpret_cast<const char*>(native::imageBase() + 0xF81EDF7);
     report.assertU64 = 1;
     report.assertLine = 0x71u;
-    report.callbackA = reinterpret_cast<void*>(0x1400AA6D0ULL);   // sub_aa6d0
-    report.callbackB = reinterpret_cast<void*>(0x14003AFCB0ULL);   // sub_3afcb0
+    report.callbackA = reinterpret_cast<void*>(native::imageBase() + 0xAA6D0);   // sub_aa6d0
+    report.callbackB = reinterpret_cast<void*>(native::imageBase() + 0x3AFCB0);   // sub_3afcb0
     // 0xbc7a90e  call 0x3AFBE0   (sub_3afbe0 stl boundary; writes report.assertResult at +0x40)
     sub_3afbe0(&report, 0x1010008ULL, 0x2Du, report.callbackA, &report);
 
@@ -239,7 +239,7 @@ void GuardedPagedArray_ensure(GuardedPagedArray* self, uint32_t idx) {
     //   0xbc7a917  je short 0xBC7A97A
     if (report.assertResult == 0) {
         // 0xbc7a97a  call qword ptr [0xF9A8CB0]
-        reinterpret_cast<void(__fastcall*)()>(*reinterpret_cast<uintptr_t*>(kFailFastSlot))();
+        reinterpret_cast<void(__fastcall*)()>(failFastSlot())();
         sub_eec5a00(5u);
         self->commitGuard = 0x7FFFFFFEu;
         sub_eec5a00(6u);

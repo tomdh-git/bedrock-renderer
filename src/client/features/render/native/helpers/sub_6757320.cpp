@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6757320.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native::helpers {
 
@@ -13,7 +9,6 @@ namespace native::helpers {
 // and from the native symbol sub_6ae330. Signatures are reconstructed from the
 // call sites: sub_eea6040 is entered with rcx = pointer and a second argument of 1;
 // sub_6ae330 is entered with rcx = &self->f18.
-void sub_eea6040(void* ptr, std::uint32_t delta);
 void sub_6ae330(void* self);
 
 // Layout assertions mirroring the state structs in sub_6757320.h.
@@ -153,12 +148,13 @@ void sub_6757320(void* self) {
             h->f68 = nullptr;                                                                          // [rax+0x68]=0
 
             // 0x67573ce..0x67573df: basic block 10
-            // 0x67573ce  mov rax,[rcx]
-            // 0x67573d1  mov rax,[rax]
-            // 0x67573d4  mov edx,1
-            // 0x67573d9  call qword ptr [0xF99FFA0]   ; sub_eea6040(f68 object, 1)
+            // 0x67573ce  mov rax,[rcx]              ; rax = f68obj->vtable
+            // 0x67573d1  mov rax,[rax]              ; rax = vtable[0] (release_strong)
+            // 0x67573d4  mov edx,1                  ; second arg = 1
+            // 0x67573d9  call qword ptr [0xF99FFA0] ; CFG-guarded call to vtable[0](f68obj, 1)
             if (f68obj != nullptr) {
-                sub_eea6040(f68obj, 1u);
+                auto vt = reinterpret_cast<const sub_6757320_vtable*>(*reinterpret_cast<void* const*>(f68obj));
+                vt->release_strong(f68obj);
             }
 
             // 0x67573df..0x67573e4: basic block 11
@@ -171,14 +167,28 @@ void sub_6757320(void* self) {
         // 0x67573ed  lock dec dword ptr [rdi+8]
         // 0x67573f1  jne 0x6757350       ; -> if dec != 0 goto next element
         if (_InterlockedDecrement(reinterpret_cast<long volatile*>(&cb->f8)) != 0) goto next_element_iter;
-        // 0x67573f7..0x6757400  call sub_eea6040(control)   (block 14)
+        // 0x67573f7..0x6757400  call vtable[0](control)   (block 14)
+        // 0x67573f7  mov rax,[rdi]              ; rax = control->vtable
+        // 0x67573fa  mov rax,[rax]              ; rax = vtable[0] (release_strong)
+        // 0x67573fd  mov rcx,rdi                ; rcx = control
+        // 0x6757400  call qword ptr [0xF99FFA0] ; CFG-guarded call to vtable[0](control)
+        {
+            auto vt = reinterpret_cast<const sub_6757320_vtable*>(*reinterpret_cast<void* const*>(control));
+            vt->release_strong(control);
+        }
         // 0x6757406  lock dec dword ptr [rdi+0xC]
         // 0x675740a  jne 0x6757350       ; -> if dec != 0 goto next element
-        sub_eea6040(control, 1u);
         if (_InterlockedDecrement(reinterpret_cast<long volatile*>(&cb->fc)) != 0) goto next_element_iter;
-        // 0x6757410..0x675741a  call sub_eea6040(control)   (block 15)
+        // 0x6757410..0x675741a  call vtable[1](control)   (block 15)
+        // 0x6757410  mov rax,[rdi]              ; rax = control->vtable
+        // 0x6757413  mov rax,[rax+8]            ; rax = vtable[1] (release_weak)
+        // 0x6757417  mov rcx,rdi                ; rcx = control
+        // 0x675741a  call qword ptr [0xF99FFA0] ; CFG-guarded call to vtable[1](control)
         // 0x6757420  jmp 0x6757350       ; -> next element
-        sub_eea6040(control, 1u);
+        {
+            auto vt = reinterpret_cast<const sub_6757320_vtable*>(*reinterpret_cast<void* const*>(control));
+            vt->release_weak(control);
+        }
 
     next_element_iter:
         ; // outer for-increment advances rbx to the next element
@@ -190,7 +200,7 @@ void sub_6757320(void* self) {
     // 0x675742e  xorps xmm0,xmm0
     // 0x6757431  movups [rsi+0x18],xmm0  ; zero f18
     // 0x6757435  mov qword ptr [rsi+0x28],0   ; f28 = 0
-    // 0x675743d  movaps xmm6,[rsp+0x20]  ; restore xmm6 (compiler epilogue)
+    // 0x67573d  movaps xmm6,[rsp+0x20]  ; restore xmm6 (compiler epilogue)
     // 0x6757442  add rsp,0x30
     // 0x6757446..0x675744d  pop rbx,rdi,rsi,r14,r15; ret
     sub_6ae330(reinterpret_cast<void*>(&a0->f18));

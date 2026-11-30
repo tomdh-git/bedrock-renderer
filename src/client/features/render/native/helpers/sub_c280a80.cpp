@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c280a80.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -155,9 +152,8 @@ sub_c280a80_rcx* sub_c280a80(sub_c280a80_rcx* dest, sub_c280a80_rdx* src) {
         L_0xc280ad9:;
         {
             sub_c280a80_rax* vtable = reinterpret_cast<sub_c280a80_rax*>(r14->f0);
-            void* destructor = vtable->f0;
-            auto thunk = reinterpret_cast<vtable_call_t>(0xF99FFA0);
-            thunk(r14, destructor);
+            void* destructor = vtable->f0;  // rax = [r14]; rax = [rax]
+            reinterpret_cast<void (*)(sub_c280a80_r14*)>(destructor)(r14);  // guarded call rax, rcx=r14
         }
         long weak_ref = _InterlockedDecrement(reinterpret_cast<volatile long*>(&r14->fc));
         if (weak_ref != 0) {
@@ -174,9 +170,8 @@ sub_c280a80_rcx* sub_c280a80(sub_c280a80_rcx* dest, sub_c280a80_rdx* src) {
         L_0xc280aef:;
         {
             sub_c280a80_rax* vtable = reinterpret_cast<sub_c280a80_rax*>(r14->f0);
-            void* deleter = vtable->f8;
-            auto thunk = reinterpret_cast<vtable_call_t>(0xF99FFA0);
-            thunk(r14, deleter);
+            void* deleter = vtable->f8;  // rax = [r14]; rax = [rax+8]
+            reinterpret_cast<void (*)(sub_c280a80_r14*)>(deleter)(r14);  // guarded call rax, rcx=r14
         }
         goto L_0xc280ac0;
     }
@@ -282,8 +277,7 @@ sub_c280a80_rcx* sub_c280a80(sub_c280a80_rcx* dest, sub_c280a80_rdx* src) {
     // 0xc280b8e  int3
     // -> (fall-through / ret / end)
     L_0xc280b75:;
-    auto error_handler = reinterpret_cast<error_handler_t>(*reinterpret_cast<void**>(0xF9A8C78));
-    error_handler(0, 0, 0, 0);
+    native::gameData<error_handler_t>(0xF9A8C78)(0, 0, 0, 0);
     __debugbreak();  // int3
     __debugbreak();  // int3
     // Unreachable

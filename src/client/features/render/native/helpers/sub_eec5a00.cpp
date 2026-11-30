@@ -23,11 +23,11 @@ namespace native {
 0xeec5a00  jmp qword ptr [0xF9A72F0]
 #endif
 
-void sub_eec5a00(int errorCode) {
+[[noreturn]] void sub_eec5a00(int errorCode) {
     // 0xeec5a00..0xeec5a06: jmp qword ptr [0xF9A72F0] ; tail call to std::_Throw_Cpp_error via data slot 0xF9A72F0
-    return std::_Throw_Cpp_error(errorCode);   // 0xeec5a00  jmp qword ptr [0xF9A72F0]
+    std::_Throw_Cpp_error(errorCode);   // 0xeec5a00  jmp qword ptr [0xF9A72F0]
 }
 
-} // namespace native
-
 LIFT_FN(eec5a00, "sub_eec5a00", 0xEEC5A00, sub_eec5a00, nullptr);
+
+} // namespace native

@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -75,8 +74,7 @@ void sub_bcd41c0(void* a0)
             // 0xbcd425c..0xbcd4263   xor ecx,ecx ; xor edx,edx ; xor r8d,r8d ; xor r9d,r9d
             // 0xbcd4266  call qword ptr [0xF9A8C78]   ; [data_f9a8c78]
             using FnPtr = void (*)(void*, void*, void*, void*, void*);
-            FnPtr fn = reinterpret_cast<FnPtr>(
-                *reinterpret_cast<uintptr_t*>(0x140000000ULL + 0xF9A8C78ULL));
+            FnPtr fn = native::gameData<FnPtr>(0xF9A8C78);
             fn(nullptr, nullptr, nullptr, nullptr, nullptr);
             // 0xbcd426c  int3   (trap after indirect call return; end of function)
             return;

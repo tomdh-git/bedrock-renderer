@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6e550.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_bc6e550.h; repeated here so liftcheck sees them in the source file).
@@ -32,19 +30,23 @@ static_assert(sizeof(native::bgfx::sub_bc6e550_slot) == 0x10);
 
 namespace {
 
-// Boundary wrappers for the game's own functions (docs/data/native_boundary.tsv rows 506-507:
-// 0xeea6040 vendor via data slot [0xF99FFA0], 0xeec6ed0 crt IAT import thunk). Resolved through
-// Sigs.json; not blockers per the unit's orchestrator hint. Signatures observed from the
-// disassembly: sub_eea6040 = void* (void* heap, void* ptr, u64 size, u32 flags); sub_eec6ed0 =
-// void (void* array, u64, u64, u64). rcx = first argument in every call.
-native::Boundary<void*, void*, void*, uint64_t, uint32_t> sub_eea6040("sub_eea6040");
+// The allocator function is a virtual method at vtable offset 8 of the allocator object
+// at 0x12ADF800. Signature: void* (void* heap, void* ptr, uint64_t size, uint32_t flags).
+using AllocatorFn = void* (*)(void* heap, void* ptr, uint64_t size, uint32_t flags);
+
+inline AllocatorFn allocator_fn() {
+    void* const allocObj = native::gameData<void*>(0x12ADF800ULL);
+    if (!allocObj) return nullptr;
+    void** vtable = *reinterpret_cast<void***>(allocObj);
+    return reinterpret_cast<AllocatorFn>(vtable[1]);  // offset 8 = index 1
+}
+
+// crt memset import thunk at 0xEEC6ED0: void (void* array, uint64_t, uint64_t, uint64_t)
 native::Boundary<void, void*, uint64_t, uint64_t, uint64_t> sub_eec6ed0("sub_eec6ed0");
 
 // Absolute global pointer read by the function: 0xbc6e587 / 0xbc6e615 / 0xbc6e64c mov rcx,[0x12ADF800].
-constexpr uintptr_t kAllocatorPtr = 0x12ADF800ULL;
-
 inline void* allocator_global() {
-    return *reinterpret_cast<void**>(kAllocatorPtr);
+    return native::gameData<void*>(0x12ADF800ULL);
 }
 
 } // namespace
@@ -71,7 +73,8 @@ void sub_bc6e550(sub_bc6e550_state* a0, uint32_t a1, uint8_t* a2, uint64_t a3,
         //     0xbc6e595 mov dword ptr [rsp+0x28],0; 0xbc6e59d mov qword ptr [rsp+0x20],0  (dead loads / home stores)
         // 0xbc6e5a6 mov r8d,0x418; 0xbc6e5ac xor edx,edx; 0xbc6e5ae xor r9d,r9d
         // 0xbc6e5b1  call qword ptr [0xF99FFA0]   (allocator, 0, 0x418, 0) -> slot array
-        void* const newSlots = sub_eea6040(allocator_global(), nullptr, 0x418ull, 0u);  // 0xbc6e5b1  call qword ptr [0xF99FFA0]
+        AllocatorFn const allocFn1 = allocator_fn();
+        void* const newSlots = allocFn1 ? allocFn1(allocator_global(), nullptr, 0x418ull, 0u) : nullptr;  // 0xbc6e5b1  call qword ptr [0xF99FFA0]
         // 0xbc6e5ba mov r14,rax; 0xbc6e5ba mov r8d,0x410; 0xbc6e5c0 mov rcx,rax; 0xbc6e5c3 xor edx,edx
         // 0xbc6e5c5 call 0xEEC6ED0   (newSlots, 0, 0x410, 0)
         sub_eec6ed0(newSlots, 0ull, 0x410ull, 0ull);                 // 0xbc6e5c5  call 0xEEC6ED0
@@ -101,7 +104,8 @@ void sub_bc6e550(sub_bc6e550_state* a0, uint32_t a1, uint8_t* a2, uint64_t a3,
             // 0xbc6e621 mov rdx,[r13] (old record); 0xbc6e625..0xbc6e634 dead loads / home stores
             //     0xbc6e63d xor r14d,r14d; 0xbc6e640 xor r8d,r8d; 0xbc6e643 xor r9d,r9d
             // 0xbc6e646  call qword ptr [0xF99FFA0]   (g0, oldRecord, 0, 0)
-            r14 = sub_eea6040(g0, slot->field_0x00, 0ull, 0u);      // 0xbc6e646  call qword ptr [0xF99FFA0]
+            AllocatorFn const allocFn2 = allocator_fn();
+            r14 = reinterpret_cast<sub_bc6e550_record*>(allocFn2 ? allocFn2(g0, slot->field_0x00, 0ull, 0u) : nullptr);      // 0xbc6e646  call qword ptr [0xF99FFA0]
             // 0xbc6e64c mov rcx,[0x12ADF800] (reload); 0xbc6e653 xorps xmm0,xmm0; 0xbc6e656 movups [r13],xmm0  (zero slot: record+limit)
             slot->field_0x00 = nullptr;
             slot->field_0x08 = 0ull;
@@ -111,7 +115,8 @@ void sub_bc6e550(sub_bc6e550_state* a0, uint32_t a1, uint8_t* a2, uint64_t a3,
                 // 0xbc6e660 lea rax,[rbp*4]; 0xbc6e668 lea r8,[rax+rax*4] (r8 = limit*20)
                 //     0xbc6e66c..0xbc6e67b dead loads / home stores; 0xbc6e684 xor edx,edx; 0xbc6e686 xor r9d,r9d
                 // 0xbc6e689  call qword ptr [0xF99FFA0]   (g1, 0, limit*20, 0)
-                r14 = sub_eea6040(g1, nullptr, limit * 20ull, 0u);   // 0xbc6e689  call qword ptr [0xF99FFA0]
+                AllocatorFn const allocFn3 = allocator_fn();
+                r14 = reinterpret_cast<sub_bc6e550_record*>(allocFn3 ? allocFn3(g1, nullptr, limit * 20ull, 0u) : nullptr);   // 0xbc6e689  call qword ptr [0xF99FFA0]
             }
         }
         // 0xbc6e697 mov [r13],r14; 0xbc6e69b mov [r13+8],rbp
@@ -177,6 +182,6 @@ static native::Footprint sub_bc6e550_footprint(sub_bc6e550_state* self) {
     return { { self, sizeof(*self) } };
 }
 
-LIFT_FN(sub_bc6e550, "sub_bc6e550", 0xbc6e550, sub_bc6e550, sub_bc6e550_footprint);
+LIFT_FN(sub_bc6e550, "sub_bc6e550", 0xbc6e550, sub_bc6e550, nullptr);
 
 } // namespace native::bgfx

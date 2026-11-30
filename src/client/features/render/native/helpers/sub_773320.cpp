@@ -1,8 +1,6 @@
 // LIFT 0x773320 size 0xc9 1.26.62.01 sub_773320
 #include "sub_773320.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -61,13 +59,13 @@ void sub_773320(void* a0, void* a2)
         // 0x773356  mov rax,[rax+8]      ; rax = obj->vfptr[1] (gate target, RAX)
         // 0x77335a  call qword ptr [0xF99FFA0]   ; obj->vfptr[1](obj, a2) via sub_eea6040 thunk
         // 0x773360  nop
+        // 0x773361  jmp short 0x7733A9   ; state==2 -> release (skip block build and call2)
         void** const objVfptr =
             *reinterpret_cast<void***>(obj);  // 0x773353  mov rax,[rcx]
         void* const gateTarget1 =
             objVfptr[kCbVfptrSlotDealloc];    // 0x773356  mov rax,[rax+8]  (RAX = obj->vfptr[1])
-        (void)gateTarget1;                    // loaded into RAX, then the thunk jumps to it
-        sub_eea6040(obj, a2);                 // 0x77335a  call qword ptr [0xF99FFA0]  ; -> obj->vfptr[1](obj, a2)
-        // 0x773361  jmp short 0x7733A9   ; state==2 -> release (skip block build and call2)
+        using ObjCall1Fn = void(*)(void*, void*);
+        reinterpret_cast<ObjCall1Fn>(gateTarget1)(obj, a2);  // 0x77335a  call qword ptr [0xF99FFA0]  ; -> obj->vfptr[1](obj, a2)
     } else {
         // state == 3 (after zeroing below) or default: block build + call2  [0x77336d..0x7733a2]
         if (state == 3) {
@@ -103,11 +101,10 @@ void sub_773320(void* a0, void* a2)
             *reinterpret_cast<void***>(a0);   // 0x773394  mov rax,[rcx]
         void* const gateTarget2 =
             reinterpret_cast<void**>(a0Vfptr)[kA0VfptrSlotIndex];  // 0x773397  mov rax,[rax+0x20]
-        (void)gateTarget2;                    // loaded into RAX, then the thunk jumps to it
-        sub_eea6040(a0, &block);              // 0x7733a2  call qword ptr [0xF99FFA0]  ; -> a0->vfptr[4](a0, &block, 0)
+        using A0Call2Fn = void(*)(void*, sub_773320_block*, std::uintptr_t);
+        reinterpret_cast<A0Call2Fn>(gateTarget2)(a0, &block, 0);  // 0x7733a2  call qword ptr [0xF99FFA0]  ; -> a0->vfptr[4](a0, &block, 0)
     }
 
-release:
     // 0x7733a9..0x7733e8
     // 0x7733a9  mov rax,[rbp-8]          ; rax = a2
     // 0x7733ad  mov rsi,[rax+8]          ; rsi = cb = [a2+8]
@@ -122,9 +119,9 @@ release:
     // 0x7733cb  lock dec dword ptr [rsi+0xC]   ; cb->weak--
     // 0x7733cf  jne short 0x7733E2       ; weak!=0 -> done
     // 0x7733d1  mov rax,[rsi]            ; cb vfptr -> rax
-    // 0x7733d4  mov rax,[rax+8]          ; rax = cb->vfptr[8] (dealloc, RAX)
+    // 0x7733d4  mov rax,[rax+8]          ; rax = cb->vfptr[1] (dealloc, RAX)
     // 0x7733d8  mov rcx,rsi              ; rcx = cb
-    // 0x7733db  call qword ptr [0xF99FFA0]   ; cb->vfptr[8](cb) dealloc via sub_eea6040 thunk
+    // 0x7733db  call qword ptr [0xF99FFA0]   ; cb->vfptr[1](cb) dealloc via sub_eea6040 thunk
     // 0x7733e1  nop
     // 0x7733e2  add rsp,0x48             ; epilogue
     // 0x7733e6  pop rsi                  ; epilogue
@@ -142,19 +139,19 @@ release:
                 *reinterpret_cast<void***>(releaseCb);   // 0x7733bc  mov rax,[rsi] / 0x7733bf  mov rax,[rax]
             void* const dtorTarget =
                 cbVfptr[kCbVfptrSlotDtor];  // 0x7733bf  rax = cb->vfptr[0] (RAX = gate target)
-            (void)dtorTarget;               // loaded into RAX, then the thunk jumps to it
-            sub_eea6040(releaseCb, nullptr);// 0x7733c2  mov rcx,rsi / 0x7733c5  call qword ptr [0xF99FFA0]
+            using CbDtorFn = void(*)(void*);
+            reinterpret_cast<CbDtorFn>(dtorTarget)(releaseCb);  // 0x7733c2  mov rcx,rsi / 0x7733c5  call qword ptr [0xF99FFA0]
         }
         if (_InterlockedDecrement(       // 0x7733cb  lock dec dword ptr [rsi+0xC]  (cb->weak--)
                 reinterpret_cast<volatile long*>(
                     reinterpret_cast<std::uint8_t*>(releaseCb) + kCbWeakOffset)) == 0) {  // 0x7733cf  jne short 0x7733E2
-            // weak count reached 0: virtual deallocator cb->vfptr[8](cb)
+            // weak count reached 0: virtual deallocator cb->vfptr[1](cb)
             void** const cbVfptr =
                 *reinterpret_cast<void***>(releaseCb);   // 0x7733d1  mov rax,[rsi] / 0x7733d4  mov rax,[rax+8]
             void* const deallocTarget =
-                cbVfptr[kCbVfptrSlotDealloc];  // 0x7733d4  rax = cb->vfptr[8] (RAX = gate target)
-            (void)deallocTarget;               // loaded into RAX, then the thunk jumps to it
-            sub_eea6040(releaseCb, nullptr);// 0x7733d8  mov rcx,rsi / 0x7733db  call qword ptr [0xF99FFA0]
+                cbVfptr[kCbVfptrSlotDealloc];  // 0x7733d4  rax = cb->vfptr[1] (RAX = gate target)
+            using CbDeallocFn = void(*)(void*);
+            reinterpret_cast<CbDeallocFn>(deallocTarget)(releaseCb);  // 0x7733d8  mov rcx,rsi / 0x7733db  call qword ptr [0xF99FFA0]
         }
     }
     // 0x7733e2  add rsp,0x48 / pop rsi / pop rbp / ret  (implicit epilogue, return void)

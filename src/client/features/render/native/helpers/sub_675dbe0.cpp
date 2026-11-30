@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_675dbe0.h"
 #include "client/features/render/native/helpers/sub_1d3b70.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 // Forward declaration: sub_e935700 is a lift-set callee in namespace native.

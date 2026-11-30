@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_6758b90.h"
 #include "client/features/render/native/helpers/sub_a784c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions for every field read or written (mirrored from the header so
 // liftcheck sees them in the compiled source too).
@@ -125,7 +122,7 @@ void* sub_6758b90(sub_6758b90_rcx* self) {
     // -> (fall-through / ret / end)
 
     // 0x6758bad..0x6758bb4: the static table address is written to this+0x00.
-    self->vtable = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0xF2BE800u));
+    self->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF2BE800);
 
     // 0x6758bb7..0x6758bd3: all eight owner pointers are loaded before any call.
     void* const owner08 = self->owner08;   // rsi

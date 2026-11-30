@@ -1,7 +1,6 @@
 // LIFT 0xbc76380 size 0x107 1.26.62.01 D3D12 submit RTX override
 #include "client/features/render/native/bgfx/sub_bc76380.h"
 
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -47,9 +46,9 @@ const char* find_char_bounded(const char* ptr, uint32_t len, uint8_t ch) {
     if (n == 0) {
         return nullptr;
     }
-    for (uint32_t i = 0; i < n; ++i) {
-        if (ptr[i] == ch) {
-            return ptr + i;
+    for (uint32_t idx = 0; idx < n; ++idx) {
+        if (ptr[idx] == ch) {
+            return ptr + idx;
         }
     }
     return nullptr;
@@ -89,7 +88,7 @@ uint32_t sub_bc76380(uint64_t* slot, uint32_t ch, uint32_t flags, uint32_t /*unu
     //   0xbc763ce  je short 0xBC763D9
     //   0xbc763d0  mov [rsp+0x28],eax
     //   0xbc763d4  mov [rsp+0x20],rbx
-    Bc76380Record record{reinterpret_cast<char*>(kBc76380DefaultPtr), 0};
+    Bc76380Record record{kBc76380DefaultPtr(), 0};
     if (cursor != 0) {
         const uint32_t len1 = static_cast<uint32_t>(std::strlen(reinterpret_cast<const char*>(cursor)));
         if (len1 != 0) {
@@ -133,7 +132,7 @@ uint32_t sub_bc76380(uint64_t* slot, uint32_t ch, uint32_t flags, uint32_t /*unu
         //   0xbc7641d  je short 0xBC76428
         //   0xbc7641f  mov [rsp+0x28],ecx
         //   0xbc76423  mov [rsp+0x20],rbx
-        record = Bc76380Record{reinterpret_cast<char*>(kBc76380DefaultPtr), 0};
+        record = Bc76380Record{kBc76380DefaultPtr(), 0};
         if (cursor != 0) {
             const uint32_t len2 = static_cast<uint32_t>(std::strlen(reinterpret_cast<const char*>(cursor)));
             if (len2 != 0) {

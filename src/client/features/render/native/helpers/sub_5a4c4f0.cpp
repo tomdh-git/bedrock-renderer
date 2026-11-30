@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_5a4c4f0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -62,7 +60,7 @@ Slot* sub_5a4c4f0(Slot* a0, Slot* a1) {
     L_0x5a4c4f0:;
 
     // Initialize a0 with vtable 0x3C7B10, zeroed fields, field28 = 1
-    a0->vtable = reinterpret_cast<void**>(0x3C7B10);
+    a0->vtable = reinterpret_cast<void**>(native::imageBase() + 0x3C7B10);
     a0->object = nullptr;
     a0->field10 = nullptr;
     a0->data18[0] = 0;

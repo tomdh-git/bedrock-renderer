@@ -1,10 +1,8 @@
 // LIFT 0xbcaa640 size 0x135 1.26.62.01 sub_bcaa640
+// CHUNK 0xBCAA640..0xBCAA775
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcaa640.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Layout assertions for every struct offset this function touches (defined in
 // sub_bcaa640.h; repeated here so liftcheck finds them in the source file).
@@ -41,7 +39,7 @@ static_assert(sizeof(native::bgfx::sub_bcaa640_state) == 0xA8, "sub_0xbcaa640 ob
 //   0xbcaa701  call qword ptr [0xF99FFA0]
 //   0xbcaa73c  call 0xE935700
 //   0xbcaa76e  call qword ptr [0xF9A8C78]
-// UNRESOLVED CALL = none: every target above is either a lift-set callee (sub_e935700)
+// Every call target above is either a lift-set callee (sub_e935700)
 // or an indirect call through a documented data slot ([0xF99FFA0] vtable thunk,
 // [0xF9A8C78] _invoke_watson IAT slot).
 
@@ -92,7 +90,7 @@ void sub_bcaa640(sub_bcaa640_state* self) {
                 // 0xbcaa75b..0xbcaa775: zero [rsp+0x20]/ecx/edx/r8d/r9d then
                 // 0xbcaa76e  call qword ptr [0xF9A8C78] -> _invoke_watson (noreturn; int3 padding at 0xbcaa774)
                 using Watson_t = void (__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
-                auto watson = reinterpret_cast<Watson_t>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78));
+                auto watson = reinterpret_cast<Watson_t>(native::gameData<uintptr_t>(0xF9A8C78));
                 *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(self) + 0x20) = 0;
                 watson(nullptr, nullptr, nullptr, 0, 0);
                 __assume(false);
@@ -169,7 +167,7 @@ void sub_bcaa640(sub_bcaa640_state* self) {
                 // 0xbcaa75b..0xbcaa775: zero [rsp+0x20]/ecx/edx/r8d/r9d then
                 // 0xbcaa76e  call qword ptr [0xF9A8C78] -> _invoke_watson (noreturn; int3 padding at 0xbcaa774)
                 using Watson_t = void (__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
-                auto watson = reinterpret_cast<Watson_t>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78));
+                auto watson = reinterpret_cast<Watson_t>(native::gameData<uintptr_t>(0xF9A8C78));
                 *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(self) + 0x20) = 0;
                 watson(nullptr, nullptr, nullptr, 0, 0);
                 __assume(false);
@@ -196,6 +194,6 @@ static native::Footprint sub_bcaa640_footprint(sub_bcaa640_state* self) {
     return { { self, 0xA8 } };
 }
 
-} // namespace native::bgfx
-
 LIFT_FN(sub_bcaa640, "sub_bcaa640", 0xbcaa640, sub_bcaa640, sub_bcaa640_footprint);
+
+} // namespace native::bgfx

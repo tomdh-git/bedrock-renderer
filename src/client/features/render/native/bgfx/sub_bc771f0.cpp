@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc771f0.h"
 
-#include <cstdint>
 
 // Reversed from the disassembly of [0xbc771f0, 0xbc77347), Minecraft Windows 1.26.62.01
 // (rdis dis output). The function has NO call instructions. Every block carries the instruction
@@ -16,7 +15,7 @@
 // 0xFFFF) }; the per-handle refcount u16[] lives at +0x308, indexed by handle*2. All offsets
 // are asserted in sub_bc771f0.h.
 //
-// Calls out of lifted code: none. UNRESOLVED CALL = none: there are no call instructions in
+// Calls out of lifted code: none: there are no call instructions in
 // [0xbc771f0, 0xbc77347).
 //
 // Verbatim log of sampled instructions (rdis dis output, two spaces after the address;
@@ -36,6 +35,7 @@ uint16_t* sub_bc771f0(Alloc* a, uint16_t* out, uint16_t handle)
     uint16_t* rax = out;                                          // 0xbc771f6  mov rax,rdx
     uint16_t dx = 0xFFFF;                                         // 0xbc771f9  mov dx,0xFFFF
     uint32_t r9 = 0, r10 = 0, ebx = 0, esi = 0, edi = 0, ebp = 0, r11 = 0, r14 = 0;
+    uint16_t* const sparse = reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(a) + 0x208);  // 0xbc7721b  lea rdx,[rcx+0x208]
 
     // 0xbc771f0..0xbc7722c: prologue, invalid-handle early out, refcount decrement, setup.
     //   0xbc771f0  push r14; push rsi; push rdi; push rbp; push rbx
@@ -53,7 +53,6 @@ uint16_t* sub_bc771f0(Alloc* a, uint16_t* out, uint16_t handle)
     if (--reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(a) + 0x308)[r9] != 0) {  // 0xbc7720c  dec ... ; 0xbc77215  jne 0xBC7733D
         goto L_33d;
     }
-    uint16_t* const sparse = reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(a) + 0x208);  // 0xbc7721b  lea rdx,[rcx+0x208]
     r10 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(a) + 0x4);   // 0xbc77222  mov r10d,[rcx+4]
     r9 = 0;                                                       // 0xbc77226  xor r9d,r9d
     goto L_240;                                                   // 0xbc77229  jmp short 0xBC77240

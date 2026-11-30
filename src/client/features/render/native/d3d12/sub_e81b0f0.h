@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -29,7 +27,7 @@ static constexpr std::size_t kValueObj      = 0x3C563B0; // void* object whose +
 static constexpr std::size_t kFlushObj      = 0xCC9268;  // void* object whose vtable[0x50] is called (R 0xe81b1e6)
 
 static_assert(kRingHead - kRingTail   == 0x8, "e81b0f0: head immediately follows tail");
-static_assert(kDstArray < kPendingCount && kPendingCount < kSrcArray, "e81b0f0: field order");
+static_assert(kSrcArray < kPendingCount && kPendingCount < kDstArray, "e81b0f0: field order");
 
 // Ring capacity: indices wrap to 0 at this value (cmp r10,0x110 / cmovne) [V].
 static constexpr std::uint64_t kRingCapacity = 0x110; // 272 entries

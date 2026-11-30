@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -44,21 +42,24 @@ constexpr std::uint32_t kBiasValue = 0x3E9UL;                       // esi/edi b
 constexpr std::uint32_t kLoopBiasMatch = 0x3E900UL;                 // loop entry when *ctx == surface index
 constexpr std::uint32_t kLoopBiasNomatch = 0x100UL;                 // loop entry otherwise
 
-// Handle entry layout ([rbx + index*8]): qword callable at +0x00, byte cleared at +0x18 after the call,
-// flag byte at +0x20 read before the call [V].
+// Handle entry layout ([rbx + index*8] where index = table_entry * 5): qword callable at +0x00,
+// byte cleared at +0x18 after the call, flag byte at +0x20 read before the call [V].
+// Logical entries are spaced 0x28 bytes apart (5 * 8).
 struct HandleEntry {
     std::uintptr_t fn;              // +0x00
     std::uint8_t pad0x08[0x10];     // +0x08..0x17
     std::uint8_t cleared0x18;       // +0x18
+    std::uint8_t pad0x19[0x07];     // +0x19..0x1F
     std::uint8_t flag0x20;          // +0x20
+    std::uint8_t pad0x21[0x07];     // +0x21..0x27
 };
 static_assert(offsetof(HandleEntry, fn) == 0x00, "sub_bc68840: handle callable at +0x00");
 static_assert(offsetof(HandleEntry, cleared0x18) == 0x18, "sub_bc68840: handle cleared byte at +0x18");
 static_assert(offsetof(HandleEntry, flag0x20) == 0x20, "sub_bc68840: handle flag byte at +0x20");
-static_assert(sizeof(HandleEntry) == 0x21, "sub_bc68840: handle entry size 0x21");
+static_assert(sizeof(HandleEntry) == 0x28, "sub_bc68840: handle entry size 0x28");
 
 // bool sub_bc68840(std::uintptr_t* ctx /*rcx*/, std::uint8_t mode /*dl*/, std::uint8_t* outSignaled /*r8*/) returns al
 bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
-std::uint32_t sub_bc68840_footprint(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
+Footprint sub_bc68840_footprint(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
 
 } // namespace native

@@ -1,7 +1,6 @@
 // LIFT 0xbc70ea0 size 0xf2 1.26.62.01 sub_bc70ea0
 #include "sub_bc70ea0.h"
 
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "x64");
 
@@ -49,26 +48,28 @@ std::uint16_t* sub_bc70ea0(void* ctx /*rcx*/, std::uint16_t* out /*rdx*/, void* 
         if (p0 != static_cast<char*>(info) + 0x10) {
             if (p1 != nullptr) {
                 void* p2 = *reinterpret_cast<void**>(static_cast<char*>(info) + 0x18);
-                auto fn = *reinterpret_cast<void(*)(void*, void*, std::uint32_t, std::uint32_t)*>(kSlotF99FFA0);
-                // 0xbc70f32  call qword ptr [0xF99FFA0]
+                // 0xbc70f32  call qword ptr [0xF99FFA0]  (CFG trampoline; target in RAX = p1)
                 // `0xbc70f32  call qword ptr [0xF99FFA0]`
-                fn(p0, p2, 0, 0);
+                using Fn = void(*)(void*, void*, std::uint32_t, std::uint32_t);
+                reinterpret_cast<Fn>(p1)(p0, p2, 0, 0);
             }
         }
         // 0xbc70f39..0xbc70f74 : global ptr
         // read [0x12ADF800]
-        void* g = *reinterpret_cast<void**>(0x12ADF800ULL);
+        void* g = native::gameData<void*>(0x12ADF800);
         if (g != nullptr) {
             // 0xbc70f49..0xbc70f71
             auto vtbl = *reinterpret_cast<void**>(g);
-            auto m = *reinterpret_cast<void(*)(void*, void*, std::uint32_t, std::uint32_t, std::uint64_t, std::uint64_t)>(static_cast<char*>(vtbl) + 8);
-            std::uint64_t zero = 0;
+            using M = void(*)(void*, void*, std::uint32_t, std::uint32_t, std::uint64_t, std::uint64_t);
+            auto m = reinterpret_cast<M>(reinterpret_cast<std::uintptr_t*>(vtbl)[1]);
+            // 0xbc70f50  mov r10,[0xF99FFA0]  (CFG trampoline; target in RAX = vtbl[1])
             // 0xbc70f71  call r10
             // `0xbc70f71  call r10`
             m(g, info, 0, 0, 0, 0);
         }
         // 0xbc70f75 : *out (rsi) = 0xFFFF
         // ebx = 0xFFFF
+        local = 0xFFFF;
     }
 
     // 0xbc70f75  mov [rsi],bx   (bx = local on success, 0xFFFF on fail)

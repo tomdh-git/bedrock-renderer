@@ -1,6 +1,34 @@
 // LIFT 0xbcc7f20 size 0x7421 1.26.62.01 MaterialInstance::initFromMaterial
 #include "MaterialInstance_initFromMaterial.h"
+#include "client/features/render/native/Lift.h"
 namespace native { namespace bgfx {
+
+// Forward declarations for game functions called directly from this chunk
+extern "C" void* sub_9d6d0(void* dst, std::uint64_t size);                                       // 0x9d6d0
+extern "C" void sub_eec6de0(void* dst, const void* src, std::uint64_t count);                      // 0xeec6de0
+extern "C" void sub_1cfdf0(void* ptr);                                                           // 0x1cfdf0
+extern "C" void sub_e935700(void* ptr, std::uint64_t size);                                      // 0xe935700
+extern "C" void sub_660e670(void* out, void** temp, std::uint64_t flags);                        // 0x660e670
+extern "C" void* sub_e86a1b0(void* alloc, const void* m, void* a, void* b);                      // 0xe86a1b0
+extern "C" void sub_53d5c20(void* a, void* b);                                                   // 0x53d5c20
+extern "C" void* sub_9bc830(std::uint64_t size);                                                 // 0x9bc830
+extern "C" void sub_bcd5a20(void* node, void* src, void* dst);                                   // 0xbcd5a20
+extern "C" void sub_bcd6df0(void* a, void* b);                                                   // 0xbcd6df0
+extern "C" void sub_bcd6840(void* a, void* b, void* c);                                          // 0xbcd6840
+extern "C" void sub_bcd6770(void* ptr);                                                          // 0xbcd6770
+extern "C" void sub_bcd3f50(void* ptr);                                                          // 0xbcd3f50
+extern "C" uint32_t sub_eec73f0(float v);                                                        // 0xeec73f0
+extern "C" void sub_77d80(void* map, std::uintptr_t mask);                                       // 0x77d80
+
+// Allocator thunk via data slot 0xF99FFA0 (sub_eea6040). Never call sub_eea6040 by name.
+static inline uint64_t eea6040_tag(std::uint32_t tag) {
+    using TagFn = std::uint64_t (*)(std::uint32_t);
+    return native::gameData<TagFn>(0xF99FFA0)(tag);
+}
+static inline void* eea6040_alloc(std::uint64_t size) {
+    using AllocFn = void* (*)(std::uint64_t);
+    return native::gameData<AllocFn>(0xF99FFA0)(size);
+}
 
 // CHUNK 0xbcc7f20..0xbcc9718
 static inline void chunk_c00(State& s) {
@@ -26,13 +54,14 @@ static inline void chunk_c00(State& s) {
     // 0xbcc7fa4  mov rax,[rax+0x10]
     // 0xbcc7fa8  mov dl,0x2F
     // 0xbcc7faa  call qword ptr [0xF99FFA0]  (allocator)
-    s.stack_allocator_tag = sub_eea6040(0x2F);  // 0xbcc7faa  call qword ptr [0xF99FFA0]
+    s.stack_allocator_tag = eea6040_tag(0x2F);  // 0xbcc7faa  call qword ptr [0xF99FFA0]
     s.stack_u8_257 = static_cast<uint8_t>(s.stack_allocator_tag);
     // 0xbcc7fb6..0xbcc7fd6: save m to [rbp+0x178], set up this+0x128 (name), save this to [rbp+0x270]
     s.m_ptr = s.m;
     s.this_name_ptr = reinterpret_cast<char*>(s.this_ptr + 0x128);
     s.m_name_ptr = reinterpret_cast<char*>(s.m_ptr + 0x40);
     s.this_ptr_saved = s.this_ptr;
+    void* dst_value = nullptr;
     // 0xbcc7fcf..0xbcc7fd6: cmp this_name_ptr, m_name_ptr; je 0xbcc8055
     if (s.this_name_ptr == s.m_name_ptr) {
         goto loc_bcc8055;
@@ -135,7 +164,7 @@ loc_bcc8055:
                 // large allocation path - check allocator metadata
                 uint64_t alloc_size = *reinterpret_cast<uint64_t*>(heap_ptr - 8);
                 char* alloc_base = heap_ptr - 8;
-                uint64_t user_size = alloc_base - alloc_size;
+                uint64_t user_size = reinterpret_cast<uintptr_t>(alloc_base) - alloc_size;
                 if (user_size >= 0x20) {
                     // 0xBCCECCC - allocator error path
                     goto loc_bcc80c2;  // fallback
@@ -195,18 +224,18 @@ loc_bcc80ed:
         sub_660e670(uniform_block_out, &temp_ptr, 0);  // 0xbcc80fe  call 0x660E670
         s.temp_alloc_ptr = temp_ptr;
         // allocator call for 0x78 bytes
-        void* alloc_ptr = sub_eea6040(0x78);  // 0xbcc811e  call qword ptr [0xF99FFA0]
+        void* alloc_ptr = eea6040_alloc(0x78);  // 0xbcc811e  call qword ptr [0xF99FFA0]
         s.uniform_block_alloc = alloc_ptr;
         if (!alloc_ptr) {
             goto loc_bccf0bb;  // allocation failed
         }
-        s.this_ptr = *reinterpret_cast<void**>(s.rbp + 0x270);
-        void* r8_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x238);
+        s.this_ptr = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rbp + 0x270));
+        void* r8_ptr = reinterpret_cast<void*>(s.this_ptr + 0x238);
         void* rdi_plus_40 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(temp_ptr) + 0x40);
         s.saved_alloc_ptr = alloc_ptr;
-        void* new_uniform_block = sub_e86a1b0(alloc_ptr, s.m_ptr, rdi_plus_40, r8_ptr);  // 0xbcc8157  call 0xE86A1B0
-        void* old_uniform_block = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x170);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x170) = new_uniform_block;
+        void* new_uniform_block = sub_e86a1b0(alloc_ptr, reinterpret_cast<const void*>(s.m_ptr), rdi_plus_40, r8_ptr);  // 0xbcc8157  call 0xE86A1B0
+        void* old_uniform_block = *reinterpret_cast<void**>(s.this_ptr + 0x170);
+        *reinterpret_cast<void**>(s.this_ptr + 0x170) = new_uniform_block;
         if (old_uniform_block) {
             sub_e935700(old_uniform_block, 0x78);  // 0xbcc817c  call 0xE935700
         }
@@ -232,21 +261,21 @@ loc_bcc8181:
     // 0xbcc81de  je 0xBCC86AB
     // 0xbcc81e4  lea r13,[0xF44C110]
     // 0xbcc81eb  jmp short 0xBCC820F
-    s.m_buf_defs_end = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.m_ptr) + 0x90 + 0x20);  // m+0x110 map end
-    s.this_buf_defs_map = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x328);
+    s.m_buf_defs_end = reinterpret_cast<void*>(s.m_ptr + 0x90 + 0x20);  // m+0x110 map end
+    s.this_buf_defs_map = reinterpret_cast<void*>(s.this_ptr + 0x328);
     *reinterpret_cast<void**>(s.rbp + 0x268) = s.this_buf_defs_map;
     if (s.this_buf_defs_map == s.m_buf_defs_end) {
         goto loc_bcc8944;
     }
-    s.m_buf_defs_map = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(s.m_ptr) + 0x98));
-    s.this_buf_defs_bucket_array = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x330);
+    s.m_buf_defs_map = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(s.m_ptr + 0x98));
+    s.this_buf_defs_bucket_array = *reinterpret_cast<void**>(s.this_ptr + 0x330);
     s.r15 = *reinterpret_cast<void**>(s.m_buf_defs_map);  // first node
     s.r12 = s.this_buf_defs_bucket_array;
     s.rdi = *reinterpret_cast<void**>(s.r12);  // first bucket
     if (s.rdi == s.r12) {
         goto loc_bcc86ab;
     }
-    s.r13 = reinterpret_cast<void*>(0xF44C110);  // jump table for uniform types
+    s.r13 = reinterpret_cast<void*>(native::imageBase() + 0xF44C110);  // jump table for uniform types
     goto loc_bcc820f;
 
     // Main loop over buffer definitions (uniform nodes)
@@ -271,6 +300,7 @@ loc_bcc820f:
         goto loc_bcc8281;
     }
     // copy string key (SSO handling)
+    {
     uint64_t key_cap = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x28);
     char* key_src;
     if (key_cap < 0x10) {
@@ -294,6 +324,7 @@ loc_bcc820f:
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x20) = key_len;
     sub_eec6de0(key_dst, key_src, key_len);  // 0xbcc8277  call 0xEEC6DE0
     *(key_dst + key_len) = 0;
+    }
 
 loc_bcc8281:
     // 0xbcc8281..0xbcc829c: switch on uniform type (node+0x7C)
@@ -304,17 +335,18 @@ loc_bcc8281:
     // 0xbcc8294  movsxd rcx,[r13+rcx*4]
     // 0xbcc8299  add rcx,r13
     // 0xbcc829c  jmp rcx
-    uint8_t uniform_type = *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x7C);
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x7C) = 0xFF;  // mark as processing
-    if (uniform_type > 3) {
-        goto loc_bcc81ed;  // invalid type, skip
-    }
-    void* dst_value = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x30);
     // Jump table at r13 (0xF44C110) with 4 entries for types 0,1,2,3
     // type 0: 0xbcc829e..0xbcc82ac
     // type 1: 0xbcc82b1..0xbcc82cb
     // type 2: 0xbcc82d0..0xbcc8488
     // type 3: 0xbcc835b..0xbcc8570
+    {
+    uint8_t uniform_type = *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x7C);
+    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x7C) = 0xFF;  // mark as processing
+    if (uniform_type > 3) {
+        goto loc_bcc81ed;  // invalid type, skip
+    }
+    dst_value = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x30);
     switch (uniform_type) {
         case 0: {
             // 0xbcc829e..0xbcc82ac: type 0 - copy 8 bytes (mat2? or vec2?)
@@ -426,16 +458,19 @@ loc_bcc8281:
             goto loc_bcc85df;
         }
     }
+    } // close block for uniform_type/dst_value
 
     // Additional cases for type 0/1/2/3 fallthrough paths
 loc_bcc83dd:
     // 0xbcc83dd..0xbcc83f1: type 0 fallthrough - set to 4
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x7C) = 0xFF;
+    {
     uint32_t* src_dd = reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x30);
     uint32_t* dst_dd = reinterpret_cast<uint32_t*>(dst_value);
     dst_dd[2] = src_dd[2];
     dst_dd[3] = src_dd[3];
     *reinterpret_cast<uint64_t*>(dst_dd) = *reinterpret_cast<uint64_t*>(src_dd);
+    }
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x7C) = 4;
     goto loc_bcc8200;
 
@@ -447,6 +482,7 @@ loc_bcc83f6:
     if (*reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x58) != 1) {
         goto loc_bcc8473;
     }
+    {
     float* src_f6 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x34);
     float* dst_f6 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x34);
     dst_f6[0] = src_f6[0];
@@ -458,6 +494,7 @@ loc_bcc83f6:
     dst_f6[6] = src_f6[6];
     dst_f6[7] = src_f6[7];
     dst_f6[8] = src_f6[8];
+    }
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x58) = 1;
 
 loc_bcc8473:
@@ -474,10 +511,12 @@ loc_bcc848d:
     if (*reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x74) != 1) {
         goto loc_bcc855b;
     }
+    {
     float* src_f3 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x34);
     float* dst_f3 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x34);
     for (int idx = 0; idx < 16; idx++) {
         dst_f3[idx] = src_f3[idx];
+    }
     }
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x74) = 1;
 
@@ -508,6 +547,7 @@ loc_bcc85f5:
 
 loc_bcc85fe:
     // 0xbcc85fe..0xbcc8651: mat3 partial default
+    {
     float* src_fe = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x38);
     float* dst_fe = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x38);
     dst_fe[0] = src_fe[0];
@@ -518,13 +558,16 @@ loc_bcc85fe:
     dst_fe[5] = src_fe[5];
     dst_fe[6] = src_fe[6];
     dst_fe[7] = src_fe[7];
+    }
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x58) = 1;
 
 loc_bcc8655:
     // 0xbcc8655..0xbcc865a
+    {
     float* src_55 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x54);
     float* dst_55 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x54);
     *dst_55 = *src_55;
+    }
 
 loc_bcc865a:
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x5E) = *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x5E);
@@ -533,17 +576,21 @@ loc_bcc865a:
 
 loc_bcc8670:
     // 0xbcc8670..0xbcc8690: vec4 partial default
+    {
     float* src_70 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x38);
     float* dst_70 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x38);
     dst_70[0] = src_70[0];
     dst_70[1] = src_70[1];
     dst_70[2] = src_70[2];
+    }
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x44) = 1;
 
 loc_bcc8690:
+    {
     float* src_90 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.r15) + 0x40);
     float* dst_90 = reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x40);
     *dst_90 = *src_90;
+    }
 
 loc_bcc8695:
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x4A) = *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.r15) + 0x4A);
@@ -581,8 +628,9 @@ loc_bcc86ab:
     // 0xbcc8732  mov [rbp+0x1B0],rdi
     // 0xbcc8739  mov r14d,1
     // 0xbcc873f  mov r12,rdi
-    s.this_ptr = *reinterpret_cast<void**>(s.rbp + 0x270);
-    void* bucket_array_head = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x330);
+    s.this_ptr = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.rbp + 0x270));
+    {
+    void* bucket_array_head = reinterpret_cast<void*>(s.this_ptr + 0x330);
     *reinterpret_cast<void**>(s.rbp + 0x1A0) = bucket_array_head;
     s.list_head = nullptr;
     s.list_tail = nullptr;
@@ -624,6 +672,7 @@ loc_bcc8750:
     s.list_count++;
     s.r12 = next_node;
     goto loc_bcc8750;
+    }
 
 loc_bcc87bf:
     // 0xbcc87bf..0xbcc87d5: allocation failed, free list and retry?
@@ -631,33 +680,41 @@ loc_bcc87bf:
     sub_9bc830(0x80);  // 0xbcc87cf  call 0x9BC830
     goto loc_bcc8790;
 
+loc_bcc8790:
+    // 0xbcc8790 - missing in lift, falls through to loc_bcc87d7
+
 loc_bcc87d7:
     // 0xbcc87d7..0xbcc8804: link list into bucket array
     if (s.list_count == 0) {
         goto loc_bcc8804;
     }
-    void* bucket_array = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x330);
+    {
+    void* bucket_array = *reinterpret_cast<void**>(s.this_ptr + 0x330);
     void* bucket_next = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(bucket_array) + 8);
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.rdi) + 8) = bucket_next;
     *reinterpret_cast<void**>(bucket_next) = s.rdi;
     *reinterpret_cast<void**>(s.r12) = bucket_array;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(bucket_array) + 8) = s.r12;
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x338) += s.list_count;
+    *reinterpret_cast<uint64_t*>(s.this_ptr + 0x338) += s.list_count;
+    }
 
 loc_bcc8804:
-    s.rsi = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x338);
+    s.rsi = *reinterpret_cast<uint64_t*>(s.this_ptr + 0x338);
     goto loc_bcc88a4;
 
 loc_bcc8810:
     // 0xbcc8810..0xbcc8820: empty list case
+    {
     void* bucket_next_810 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.rdi) + 8);
     *reinterpret_cast<void**>(bucket_next_810) = s.r12;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r12) + 8) = bucket_next_810;
+    }
     s.rsi = 0;
     goto loc_bcc885b;
 
     // 0xbcc8820..0xbcc88a4: free list cleanup (when replacing bucket array)
 loc_bcc8820:
+    {
     uint64_t new_size = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x28) + 0x28;
     uint64_t* alloc_base = reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x10);
     uint64_t alloc_size = alloc_base[-1];
@@ -665,6 +722,7 @@ loc_bcc8820:
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x28) = 0xF;
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x10) = 0;
     sub_e935700(reinterpret_cast<void*>(alloc_base - 1), new_size);  // 0xbcc884b  call 0xE935700
+    }
     s.rsi--;
     s.rdi = s.rbx;
     if (s.rbx == s.r12) {
@@ -673,6 +731,7 @@ loc_bcc8820:
 
 loc_bcc885b:
     s.rbx = *reinterpret_cast<void**>(s.rdi);
+    {
     uint64_t cap = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x28);
     if (cap < 0x10) {
         goto loc_bcc882f;
@@ -692,12 +751,15 @@ loc_bcc885b:
         new_cap += 0x28;
         sub_e935700(alloc_base_85b, new_cap);  // 0xbcc882a  call 0xE935700
     }
+    }
 
 loc_bcc882f:
+    {
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x20) = 0;
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x28) = 0xF;
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(s.rdi) + 0x10) = 0;
     sub_e935700(s.rdi, 0x80);  // 0xbcc884b  call 0xE935700
+    }
     s.rsi--;
     s.rdi = s.rbx;
     if (s.rbx == s.r12) {
@@ -705,7 +767,7 @@ loc_bcc882f:
     }
 
 loc_bcc888f:
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x338) += s.rsi;
+    *reinterpret_cast<uint64_t*>(s.this_ptr + 0x338) += s.rsi;
 
 loc_bcc88a4:
     // 0xbcc88a4..0xbcc8943: calculate bucket count and resize (call 0x77D80)
@@ -748,7 +810,7 @@ loc_bcc88a4:
     // 0xbcc893e  call 0x77D80
     // 0xbcc8943  nop
     {
-        uint64_t bucket_mask = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x360);
+        uint64_t bucket_mask = *reinterpret_cast<uint64_t*>(s.this_ptr + 0x360);
         int64_t count = s.rsi;
         float load_factor;
         if (count < 0) {
@@ -758,7 +820,7 @@ loc_bcc88a4:
         } else {
             load_factor = static_cast<float>(count);
         }
-        float inv_bucket_count = load_factor / static_cast<float>(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x328));
+        float inv_bucket_count = load_factor / static_cast<float>(*reinterpret_cast<uint32_t*>(s.this_ptr + 0x328));
         uint32_t new_bucket_count = sub_eec73f0(inv_bucket_count);  // 0xbcc88e1  call 0xEEC73F0
         float adjusted = inv_bucket_count - *reinterpret_cast<float*>(0xEEE6700);
         int32_t adjusted_int = static_cast<int32_t>(adjusted);
@@ -788,14 +850,14 @@ loc_bcc8944:
     // 0xbcc896f  mov rdx,[rbp+0x178]
     // 0xbcc8976  mov eax,[rdx+0x110]
     // 0xbcc897c  mov [rcx+0x3E8],eax
-    s.m_second_map_end = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.m_ptr) + 0x110 + 0x20);
-    s.this_second_map = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3E8);
+    s.m_second_map_end = reinterpret_cast<void*>(s.m_ptr + 0x110 + 0x20);
+    s.this_second_map = reinterpret_cast<void*>(s.this_ptr + 0x3E8);
     *reinterpret_cast<void**>(s.rbp + 0x130) = s.this_second_map;
     if (s.this_second_map == s.m_second_map_end) {
         goto loc_bcc8ce8;
     }
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3E8) = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.m_ptr) + 0x110);
-    s.m_second_map = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(s.m_ptr) + 0x118));
+    *reinterpret_cast<uint32_t*>(s.this_ptr + 0x3E8) = *reinterpret_cast<uint32_t*>(s.m_ptr + 0x110);
+    s.m_second_map = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(s.m_ptr + 0x118));
     s.this_second_bucket_array = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_second_map) + 0x3F0);
     s.r12 = *reinterpret_cast<void**>(s.m_second_map);
     s.r13 = s.this_second_bucket_array;
@@ -813,6 +875,7 @@ loc_bcc89a0:
         goto loc_bcc8a11;
     }
     // Copy key string
+    {
     uint64_t key_cap_9a = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.r12) + 0x28);
     char* key_src_9a;
     if (key_cap_9a < 0x10) {
@@ -836,6 +899,7 @@ loc_bcc89a0:
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rbx) + 0x20) = key_len_9a;
     sub_eec6de0(key_dst_9a, key_src_9a, key_len_9a);  // 0xbcc8a07  call 0xEEC6DE0
     *(key_dst_9a + key_len_9a) = 0;
+    }
 
 loc_bcc8a11:
     // 0xbcc8a11..0xbcc8a2a: call 0xBCD6DF0 to copy value
@@ -849,7 +913,8 @@ loc_bcc8a11:
 
 loc_bcc8a30:
     // 0xbcc8a30..0xbcc8b81: build linked list for second map (similar to first)
-    void* second_bucket_array_head = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3F0);
+    {
+    void* second_bucket_array_head = reinterpret_cast<void*>(s.this_ptr + 0x3F0);
     *reinterpret_cast<void**>(s.rbp + 0x1A0) = second_bucket_array_head;
     s.list_head = nullptr;
     s.list_tail = nullptr;
@@ -887,24 +952,30 @@ loc_bcc8ac0:
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(next_node_2) + 8) = s.r13;
     s.r13 = next_node_2;
     goto loc_bcc8ac0;
+    }
 
 loc_bcc8b31:
     *reinterpret_cast<void**>(s.rbp + 0xF8) = nullptr;
     sub_9bc830(0x138);  // 0xbcc8b41  call 0x9BC830
     goto loc_bcc8b0b;
 
+loc_bcc8b0b:
+    // 0xbcc8b0b - missing in lift, falls through to loc_bcc8b49
+
 loc_bcc8b49:
     if (s.list_count == 0) {
         goto loc_bcc8b81;
     }
-    void* second_bucket_array = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3F0);
+    {
+    void* second_bucket_array = *reinterpret_cast<void**>(s.this_ptr + 0x3F0);
     void* second_bucket_next = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(second_bucket_array) + 8);
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.rbx) + 8) = second_bucket_next;
     *reinterpret_cast<void**>(second_bucket_next) = s.rbx;
     *reinterpret_cast<void**>(s.r13) = second_bucket_array;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(second_bucket_array) + 8) = s.r13;
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3F8) += s.list_count;
+    *reinterpret_cast<uint64_t*>(s.this_ptr + 0x3F8) += s.list_count;
     *reinterpret_cast<uint64_t*>(s.rbp + 0x1A8) = 0;
+    }
 
 loc_bcc8b81:
     // 0xbcc8b81..0xbcc8b8d: call 0xBCD6770
@@ -916,9 +987,11 @@ loc_bcc8b92:
     if (s.rbx == s.r13) {
         goto loc_bcc8c37;
     }
+    {
     void* rbx_next = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.rbx) + 8);
     *reinterpret_cast<void**>(rbx_next) = s.r13;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.r13) + 8) = rbx_next;
+    }
     s.rsi = 0;
     goto loc_bcc8be1;
 
@@ -940,6 +1013,7 @@ loc_bcc8bb5:
 loc_bcc8be1:
     s.r14 = *reinterpret_cast<void**>(s.rbx);
     sub_bcd3f50(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.rbx) + 0x30));  // 0xbcc8be8  call 0xBCD3F50
+    {
     uint64_t cap_be = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.rbx) + 0x28);
     if (cap_be < 0x10) {
         goto loc_bcc8bb5;
@@ -959,13 +1033,15 @@ loc_bcc8be1:
         new_cap_be += 0x28;
         sub_e935700(alloc_base_be, new_cap_be);  // 0xbcc8c27  call 0xE935700
     }
+    }
 
 loc_bcc8c29:
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x3F8) += s.rsi;
+    *reinterpret_cast<uint64_t*>(s.this_ptr + 0x3F8) += s.rsi;
 
 loc_bcc8c37:
     // 0xbcc8c37..0xbcc8ce7: calculate bucket count for second map and resize (call 0x77D80)
     // Similar to loc_bcc88a4 but for second map at +0x3E8/+0x3F0/+0x3F8
+    {
     void* this_ptr_c37 = *reinterpret_cast<void**>(s.rbp + 0x270);
     uint64_t second_count = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(this_ptr_c37) + 0x3F8);
     uint64_t second_bucket_mask = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(this_ptr_c37) + 0x420);
@@ -992,6 +1068,7 @@ loc_bcc8c37:
         second_bucket_mask = needed_c37;
     }
     sub_77d80(s.this_second_map, second_bucket_mask);  // 0xbcc8cdb  call 0x77D80
+    }
 
 loc_bcc8ce8:
     // 0xbcc8ce8..0xbcc8ddc: cleanup some list at this+0x370
@@ -1028,10 +1105,11 @@ loc_bcc8ce8:
     // 0xbcc8d84  jae short 0xBCC8D8B
     // 0xbcc8d86  mov r8,rdx
     // 0xbcc8d89  jmp short 0xBCC8DD0
-    if (*reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x378) == 0) {
+    if (*reinterpret_cast<uint64_t*>(s.this_ptr + 0x378) == 0) {
         goto loc_bcc8ddc;
     }
-    void* list_head_ce = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x370);
+    {
+    void* list_head_ce = *reinterpret_cast<void**>(s.this_ptr + 0x370);
     void* list_next = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(list_head_ce) + 8);
     *reinterpret_cast<uint64_t*>(list_next) = 0;
     void* list_curr = *reinterpret_cast<void**>(list_head_ce);
@@ -1042,17 +1120,24 @@ loc_bcc8ce8:
     }
     *reinterpret_cast<void**>(list_head_ce) = list_head_ce;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(list_head_ce) + 8) = list_head_ce;
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x378) = 0;
-    void* list_start = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x380);
-    void* list_end = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(s.this_ptr) + 0x388);
+    *reinterpret_cast<uint64_t*>(s.this_ptr + 0x378) = 0;
+    void* list_start = *reinterpret_cast<void**>(s.this_ptr + 0x380);
+    void* list_end = *reinterpret_cast<void**>(s.this_ptr + 0x388);
     if (list_start == list_end) {
         goto loc_bcc8ddc;
+    }
     }
     // ... rest of cleanup (truncated at 0xbcc9718 boundary)
 
 loc_bcc8ddc:
     // End of chunk range 0xbcc7f20..0xbcc9718
     return;
+
+// External labels referenced from other chunks (c01-c04)
+loc_bccf0bb: ;  // 0xbccf0bb - in c04
+loc_bccf1ba: ;  // 0xbccf1ba - in c04
+loc_bcceccc: ;  // 0xbcceccc - in c04
+loc_bccf1d5: ;  // 0xbccf1d5 - in c04
 }
 
 } }

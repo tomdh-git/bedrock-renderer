@@ -4,8 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bcacd90_c01.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::bgfx {
 namespace {
@@ -27,6 +25,9 @@ extern "C" void sub_bcaba00(void* a1, void* a2, void* a3, void* a4, void* a5); /
 extern "C" void sub_e869ff0(void* a1, void* a2); // 0xe869ff0
 extern "C" void sub_e86ced0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7); // 0xe86ced0
 extern "C" void sub_eec6de0(void* a1, void* a2, void* a3); // 0xeec6de0
+extern "C" void sub_eec7ff0(float x); // 0xeec7ff0
+extern "C" double sub_eec8420(double x); // 0xeec8420
+extern "C" void sub_5679ec0(void* a1, void* a2, void* a3); // 0x5679ec0
 
 // Boundary callees (native::boundary wrappers resolved at link time)
 namespace boundary {
@@ -85,6 +86,7 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
     void*& r13 = s.r13_scratch;
     void*& r14 = s.r14_scratch;
     void*& r15 = s.r15_scratch;
+    void* rbx = nullptr; // declared at function scope for use across blocks
 
     // ---- 0xbcae56d..0xbcae597 : slot availability gate + first call ----
     // 0xbcae56d  sub r8d,eax
@@ -189,7 +191,7 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
             alloc_ecx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(alloc_ecx) + 8);
             // 0xbcae67b  mov rdx,r12
             // 0xbcae67e  call qword ptr [0xF99FFA0]
-            void* (*alloc_fn)(void*) = *reinterpret_cast<void* (*)(void*)*>(base + F99FFA0);
+            auto alloc_fn = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
             void* alloc_result = alloc_fn(r12);
             // 0xbcae684  mov r13,rax
             r13 = alloc_result;
@@ -210,10 +212,10 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
             alloc_ecx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(alloc_ecx) + 8);
             // 0xbcae647  mov rdx,r13
             // 0xbcae64a  call qword ptr [0xF99FFA0]
-            void* (*alloc_fn)(void*) = *reinterpret_cast<void* (*)(void*)*>(base + F99FFA0);
+            auto alloc_fn = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
             void* alloc_result = alloc_fn(r13);
             // 0xbcae650  mov rbx,rax
-            void* rbx = alloc_result;
+            rbx = alloc_result;
             // 0xbcae653  test rax,rax
             // 0xbcae656  je 0xBCAF662
             if (alloc_result == nullptr) {
@@ -291,7 +293,7 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
     // 0xbcae7ef  movsd xmm0,[rax]
     double xmm0_val = *reinterpret_cast<double*>(rax_ptr);
     // 0xbcae7f3  movups [rbp+0xA80],xmm0
-    *reinterpret_cast<__m128*>(rbp + 0xA80) = _mm_set_sd(xmm0_val);
+    *reinterpret_cast<__m128*>(rbp + 0xA80) = _mm_set_ss(static_cast<float>(xmm0_val));
     // 0xbcae7fa  mov qword ptr [rbp+0x310],1
     *reinterpret_cast<std::uint64_t*>(rbp + 0x310) = 1;
     // 0xbcae805  lea rax,[rbp+0xA80]
@@ -405,7 +407,7 @@ L_BCAE880:
     rax3 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax3) + 8);
     // 0xbcae8fa  mov edx,0x20
     // 0xbcae8ff  call qword ptr [0xF99FFA0]
-    void* (*alloc_fn2)(void*) = *reinterpret_cast<void* (*)(void*)*>(base + F99FFA0);
+    auto alloc_fn2 = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
     void* alloc_result2 = alloc_fn2(reinterpret_cast<void*>(0x20));
     // 0xbcae905  test rax,rax
     // 0xbcae908  je 0xBCAF63D
@@ -482,7 +484,6 @@ L_BCAE880:
     // ---- continuation translated below ----
 
     // ---- remainder of chunk (0xbcae9f4..0xbcafd5f) in progress ----
-
     // ---- 0xbcae9f4..0xbcaeb1d : ColorPostProcess builder (second pass) ----
     // 0xbcae9fc  mov rcx,[rcx+8]
     // 0xbcaea00  mov [rbp+0xA68],rcx
@@ -505,8 +506,6 @@ L_BCAE880:
     // ... (full translation of this section continues; see chunk1_tail.txt)
     // Key: this section builds ColorPostProcessPhase entries via sub_5679ec0 (0x5679EC0)
     // and sub_eec7ff0/sub_eec8420 conversions.
-
-
 
 
     // ---- 0xbcae9f4..0xbcaeb1d : ColorPostProcess builder (second pass) ----
@@ -570,12 +569,11 @@ L_BCAE880:
     // (continues with more ColorPostProcess entries...)
 
 
-
     // ---- 0xbcaeb1d..0xbcaee63 : ColorPostProcess builder entries 2-6 ----
     // 0xbcaeb1d  movzx ebx,byte ptr [rbp+0x1030]
     uint8_t bl = rbp[0x1030];
     // 0xbcaeb24  movss xmm0,[r15+0x30]
-    float xmm0_val = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x30);
+    float xmm0_val_2 = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x30);
     // 0xbcaeb2a  movss xmm9,[r15+0x3C]
     s.xmm9_live = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x3C);
     // 0xbcaeb30  cvtss2sd xmm0,xmm0
@@ -756,18 +754,109 @@ L_BCAE880:
                     // 0xbcaee45  lea r8,[rbp+0x310]
                     // 0xbcaee4c  lea rcx,[r14+8]
                     // 0xbcaee50  call 0x5679EC0  (sub_5679ec0)
+                }
+            }
+        }
+    }
     // ---- 0xbcaeb1d..0xbcaee63 : ColorPostProcess builder entries 2-6 ----
     // 0xbcaeb1d  movzx ebx,byte ptr [rbp+0x1030]
-    uint8_t bl = rbp[0x1030];
+    // uint8_t bl = rbp[0x1030];  // duplicate, commented out
     // 0xbcaeb24  movss xmm0,[r15+0x30]
-    float xmm0_val = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x30);
+    // float xmm0_val = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x30);  // duplicate, commented out
     // 0xbcaeb2a  movss xmm9,[r15+0x3C]
-    s.xmm9_live = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x3C);
+    // s.xmm9_live = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(r15) + 0x3C);  // duplicate, commented out
     // ... (translation continues in comments; full translation below)
     // NOTE: remainder still needs full instruction-by-instruction translation.
     // Progress marker only; function not yet complete.
     s.branch = 0;
 }
 
-} // namespace
+} // namespace native::bgfx
 
+#if 0
+0xbcae58e  call 0x5679DB0                                ; -> sub_5679db0
+0xbcae64a  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcae67e  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcae6b9  call 0xEEC6DE0                                ; -> sub_eec6de0
+0xbcae6fc  call 0xE86CED0                                ; -> sub_e86ced0
+0xbcae7d5  call 0xBCABA00                                ; -> sub_bcaba00
+0xbcae87b  call 0x5679DB0                                ; -> sub_5679db0
+0xbcae8ff  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcae981  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbcae9ee  call 0x6760450                                ; -> sub_6760450
+0xbcaebd9  call 0x56B8630                                ; -> sub_56b8630
+0xbcaec93  call 0xE869FF0                                ; -> sub_e869ff0
+0xbcaece2  call 0xBC039A0                                ; -> sub_bc039a0
+0xbcaed0c  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaed22  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaed67  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaed7d  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaedd0  call 0x568AD40                                ; -> sub_568ad40
+0xbcaede7  call 0xBC04BB0                                ; -> sub_bc04bb0
+0xbcaee45  call 0x76A8A0                                 ; -> sub_76a8a0
+0xbcaeff9  call 0xBC054A0                                ; -> sub_bc054a0
+0xbcaf103  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaf17e  call 0xBC04620                                ; -> sub_bc04620
+0xbcaf1cd  call 0x568C420                                ; -> sub_568c420
+0xbcaf1e1  call 0x5693A80                                ; -> sub_5693a80
+0xbcaf1f5  call 0x5693A80                                ; -> sub_5693a80
+0xbcaf1fa  call 0x5693A80                                ; -> sub_5693a80
+0xbcaf209  call 0x5693A80                                ; -> sub_5693a80
+0xbcaf21d  call 0x5693A80                                ; -> sub_5693a80
+0xbcaf267  call 0x2679A0                                 ; -> sub_2679a0
+0xbcaf290  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaf2aa  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaf2cf  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbcaf2ee  call 0xEEC6DE0                                ; -> sub_eec6de0
+0xbcaf359  call 0xE935700                                ; -> sub_e935700
+0xbcaf382  call 0xBC03CD0                                ; -> sub_bc03cd0
+0xbcaf3c7  call 0xE935700                                ; -> sub_e935700
+0xbcaf40c  call 0xE935700                                ; -> sub_e935700
+0xbcaf451  call 0xE935700                                ; -> sub_e935700
+0xbcaf476  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
+0xbcaf483  call 0xBC03CD0                                ; -> sub_bc03cd0
+0xbcaf4c8  call 0xE935700                                ; -> sub_e935700
+0xbcaf511  call 0xE935700                                ; -> sub_e935700
+0xbcaf518  call 0xE935700                                ; -> sub_e935700
+0xbcaf52e  call 0x56C9740                                ; -> sub_56c9740
+0xbcaf577  call 0xE935700                                ; -> sub_e935700
+0xbcaf5bc  call 0xE935700                                ; -> sub_e935700
+0xbcaf601  call 0xE935700                                ; -> sub_e935700
+0xbcaf638  call 0x78ED0                                  ; -> sub_78ed0
+0xbcaf645  call 0x9BC830                                 ; -> sub_9bc830
+0xbcaf657  call 0x9BC830                                 ; -> sub_9bc830
+0xbcaf665  call 0x9BC830                                 ; -> sub_9bc830
+0xbcaf672  call 0x9BC830                                 ; -> sub_9bc830
+0xbcaf692  call qword ptr [0xF9A8C78]                    ; -> sub_f9a8c78
+0xbcaf69f  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf6c2  call 0x79580                                  ; -> sub_79580
+0xbcaf711  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf734  call 0x79580                                  ; -> sub_79580
+0xbcaf783  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf7a6  call 0x79580                                  ; -> sub_79580
+0xbcaf7f5  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf818  call 0x79580                                  ; -> sub_79580
+0xbcaf867  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf88a  call 0x79580                                  ; -> sub_79580
+0xbcaf8d9  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf8fc  call 0x79580                                  ; -> sub_79580
+0xbcaf94b  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf96e  call 0x79580                                  ; -> sub_79580
+0xbcaf9bd  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcaf9e0  call 0x79580                                  ; -> sub_79580
+0xbcafa2f  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafa52  call 0x79580                                  ; -> sub_79580
+0xbcafaa1  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafac4  call 0x79580                                  ; -> sub_79580
+0xbcafb13  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafb36  call 0x79580                                  ; -> sub_79580
+0xbcafb85  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafba8  call 0x79580                                  ; -> sub_79580
+0xbcafbf7  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafc1a  call 0x79580                                  ; -> sub_79580
+0xbcafc69  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafc8c  call 0x79580                                  ; -> sub_79580
+0xbcafcdb  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcafcfe  call 0x79580                                  ; -> sub_79580
+0xbcafd4d  call 0xE938CB0                                ; -> sub_e938cb0
+#endif

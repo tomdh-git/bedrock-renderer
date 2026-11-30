@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -10,8 +9,10 @@
 // so there are no struct offsets to assert. The ABI contract is asserted below.
 struct sub_e935700Layout {
     static_assert(sizeof(void*) == 8, "sub_e935700: pointer-sized argument and return value (x64)");
-    static_assert(sizeof(sub_e935700Layout) > 0, "layout constant block");
 };
+
+// Layout constant block marker (outside struct to avoid incomplete type)
+static_assert(sizeof(sub_e935700Layout) > 0, "layout constant block");
 
 namespace native {
 

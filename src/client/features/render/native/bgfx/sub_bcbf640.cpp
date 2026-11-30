@@ -1,7 +1,6 @@
 // LIFT 0xbcbf640 size 0xef 1.26.62.01 sub_bcbf640
 #include "sub_bcbf640.h"
 
-#include <cstring>
 static_assert(sizeof(void*) == 8, "x64");
 
 namespace native {
@@ -31,4 +30,4 @@ void sub_bcbf640(void* a0) {
 }
 
 } // namespace native
-LIFT_FN(0xbcbf640, sub_bcbf640);
+LIFT_FN(sub_bcbf640, "sub_bcbf640", 0xbcbf640, native::sub_bcbf640, nullptr);

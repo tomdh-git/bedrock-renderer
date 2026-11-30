@@ -58,3 +58,6 @@ static inline void sub_e824fbe_chunk_c01(ChunkState_e824fbe_c01& s) {
 0xe827e8a  call 0xE81E1C0
 0xe827edc  call 0xEEC6ED0
 #endif
+static_assert(offsetof(ChunkState_e824fbe_c01, rbx_base) == 0, "c01 rbx_base offset");
+static_assert(offsetof(ChunkState_e824fbe_c01, r14_scratch) == 24, "c01 r14_scratch offset");
+static_assert(sizeof(ChunkState_e824fbe_c01) == 4 * sizeof(void*), "c01 state size");

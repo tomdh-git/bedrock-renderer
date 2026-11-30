@@ -1,0 +1,3 @@
+## NEXT
+DONE
+0xBCA92F0 GATE OK 0xBCA92F0: X1.bca92f0 LIFT sub_bca92f0 — cppsyntax + liftcheck + layout static_asserts all pass. Fix: replaced calls to the CFG guard thunk sub_eea6040 (via data slot 0xF99FFA0) with direct calls to the vtable function pointers that the exe loads into RAX before each indirect call (obj_a->vtable[4] at +0x20, shared->vtable[0] at +0x00, shared->vtable[1] at +0x08), each called with the real arguments (rcx=object, rdx=flag).

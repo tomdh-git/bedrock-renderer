@@ -3,7 +3,6 @@
 
 #include "sub_bc301c0.h"
 
-#include <cstring>
 
 namespace native {
 

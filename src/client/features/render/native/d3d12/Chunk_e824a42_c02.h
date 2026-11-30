@@ -2,7 +2,6 @@
 // LIFT 0xe824a42 size 0x8aa1 1.26.62.01 sub_e824a42
 // CHUNK 0xe827a1a..0xe829207
 
-#include <cstdint>
 
 namespace native {
 
@@ -26,6 +25,8 @@ struct ChunkState_e824a42_c02 {
         return *reinterpret_cast<const T*>(reinterpret_cast<const char*>(this) + off);
     }
 };
+
+static_assert(sizeof(void*) == 8, "layout static_assert for 0xE824A42.c02");
 
 void chunk_e824a42_c02(void* state);
 

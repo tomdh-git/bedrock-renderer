@@ -1,7 +1,6 @@
 // LIFT 0xe874f20 size 0x127 1.26.62.01 BgfxFrameBuilder slot 16
 #pragma once
 
-#include <cstdint>
 
 namespace native::d3d12 {
 
@@ -9,10 +8,13 @@ struct FrameSlot16 {
     uint32_t field_00;        // +0x00
     float field_04[16];       // +0x04 .. +0x43 (16 floats = 64 bytes)
     uint8_t field_44;         // +0x44 - flag
+    uint8_t pad_45[3];        // +0x45..0x47
     uint16_t field_48;        // +0x48 - word
     uint8_t field_4A;         // +0x4A - byte
+    uint8_t pad_4B;           // +0x4B
     uint8_t field_4C;         // +0x4C - state
-    // size = 0x4D, padded to 0x50
+    uint8_t pad_4D[3];        // +0x4D..0x4F
+    // size = 0x50
 };
 static_assert(sizeof(FrameSlot16) == 0x50, "FrameSlot16 size mismatch");
 static_assert(offsetof(FrameSlot16, field_00) == 0x00, "FrameSlot16::field_00 offset mismatch");

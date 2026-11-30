@@ -1,6 +1,5 @@
 // LIFT 0xe80b240 size 0xc5 1.26.62.01 sub_e80b240
 #include "sub_e80b240.h"
-#include <cstring>
 static_assert(sizeof(void*) == 8, "ptr");
 
 #if 0
@@ -87,7 +86,7 @@ extern "C" void sub_e80b240(native::d3d12::E80b240Ctx* a0, uint32_t edx, uint32_
     r8u *= eax2;
     a0->count = r8u;
     // 0xe80b29e..0xe80b2dd
-    void* r9 = *(void**)0x12ADF800;
+    void* r9 = native::gameData<void*>(0x12ADF800);
     void* rax = nullptr;
     if (r9) {
         r8u += r8u;
@@ -98,10 +97,8 @@ extern "C" void sub_e80b240(native::d3d12::E80b240Ctx* a0, uint32_t edx, uint32_
         void* rdi = a0;
         void* rcx = r9;
         uint32_t r9d = 0;
-        void* slot = *(void**)0xF99FFA0;
-        ((void(*)(void*,void*,void*,void*,void*,uint32_t,void*))slot)(rcx, nullptr, nullptr, nullptr, nullptr, r9d, nullptr);
+        fn(rcx, nullptr, nullptr, nullptr, nullptr, r9d, nullptr);
         rax = *(void**)rdi; // placeholder not used
-        (void)fn;
         (void)dword_rsp28; (void)qword_rsp20; (void)rdi;
         r8u = a0->count;
     } else {
@@ -117,5 +114,4 @@ extern "C" void sub_e80b240(native::d3d12::E80b240Ctx* a0, uint32_t edx, uint32_
     std::memset(dst, 0, bytes);
 }
 
-// LIFT_FN registry entry placeholder
-// native::registry::register_fn("sub_e80b240", 0xe80b240, &sub_e80b240);
+LIFT_FN(sub_e80b240, "sub_e80b240", 0xe80b240, sub_e80b240, nullptr);

@@ -2,8 +2,6 @@
 // LIFT 0xe824ab7 size 0x8a2c 1.26.62.01 sub_e824ab7
 // CHUNK 0xe8262b7..0xe827ab7
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {
@@ -26,7 +24,6 @@ extern "C" void sub_e82de90(void* rcx, void* rdx, void* r8);                    
 extern "C" void sub_ebce430(void* rcx, void* rdx);                              // 0xebce430 (CRT memset thunk -> sub_eec6ed0)
 extern "C" void sub_ebd1560(uint8_t cl);                                        // 0xebd1560 (pure leaf, unclassified)
 extern "C" void sub_eec6ed0(void* rcx, void* rdx);                              // 0xeec6ed0 (CRT, via IAT)
-extern "C" void sub_eea6040(void* rcx, void* rdx, void* r8, void* r9);          // 0xeea6040 (vendor, via data slot 0xF99FFA0)
 extern "C" void sub_47e8f0(void* rcx);                                          // 0x47e8f0 (STL)
 
 // Layout constants for stack frame offsets (from rbx = aligned frame base)
@@ -110,7 +107,7 @@ static constexpr uint64_t kMagicDivisor2 = 0xB21642C8590B217;
 static constexpr uint64_t kMagicDivisor3 = 0xAAAAAAAAAAAAAAAB;
 
 // Chunk state passed to the step function (documented in docs/functions/e824ab7.md 'Chunk state')
-struct ChunkState_e824ab7_c01 {
+struct alignas(16) ChunkState_e824ab7_c01 {
     // Live general-purpose registers at chunk entry
     uint64_t rbx;   // aligned frame base
     uint64_t rbp;   // original frame pointer + 0x80
@@ -120,6 +117,8 @@ struct ChunkState_e824ab7_c01 {
     uint64_t r15;
     uint64_t rsi;
     uint64_t rdi;
+    uint64_t r8;    // live across chunk boundary
+    uint64_t r9;    // live across chunk boundary
 
     // Live XMM registers (xmm6-xmm15)
     __m128i xmm6;
@@ -138,7 +137,11 @@ struct ChunkState_e824ab7_c01 {
 };
 
 // Static assertions for struct layout
-static_assert(sizeof(ChunkState_e824ab7_c01) == 8*8 + 16*10 + 8, "ChunkState_e824ab7_c01 size mismatch");
+// 10 uint64_t registers = 80 bytes
+// 10 __m128i = 160 bytes (16-byte aligned)
+// 1 pointer = 8 bytes
+// Total = 248 bytes, padded to 256 for 16-byte alignment
+static_assert(sizeof(ChunkState_e824ab7_c01) == 256, "ChunkState_e824ab7_c01 size mismatch");
 static_assert(offsetof(ChunkState_e824ab7_c01, rbx) == 0);
 static_assert(offsetof(ChunkState_e824ab7_c01, rbp) == 8);
 static_assert(offsetof(ChunkState_e824ab7_c01, r12) == 16);
@@ -147,9 +150,11 @@ static_assert(offsetof(ChunkState_e824ab7_c01, r14) == 32);
 static_assert(offsetof(ChunkState_e824ab7_c01, r15) == 40);
 static_assert(offsetof(ChunkState_e824ab7_c01, rsi) == 48);
 static_assert(offsetof(ChunkState_e824ab7_c01, rdi) == 56);
-static_assert(offsetof(ChunkState_e824ab7_c01, xmm6) == 64);
-static_assert(offsetof(ChunkState_e824ab7_c01, xmm15) == 208);
-static_assert(offsetof(ChunkState_e824ab7_c01, stack_frame) == 224);
+static_assert(offsetof(ChunkState_e824ab7_c01, r8) == 64);
+static_assert(offsetof(ChunkState_e824ab7_c01, r9) == 72);
+static_assert(offsetof(ChunkState_e824ab7_c01, xmm6) == 80);
+static_assert(offsetof(ChunkState_e824ab7_c01, xmm15) == 224);
+static_assert(offsetof(ChunkState_e824ab7_c01, stack_frame) == 240);
 
 // Helpers
 static inline uint8_t* SF(ChunkState_e824ab7_c01& s, uint32_t off) {

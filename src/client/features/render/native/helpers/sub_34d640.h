@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
@@ -19,7 +17,9 @@
 // no semantics are claimed. Offsets are [V] from the disassembly.
 struct Sub34d640Node {
     Sub34d640Node* p0;   // +0x00 next-sibling pointer
+    uint8_t _pad08[8];   // +0x08..0x0F padding to align p10 at +0x10
     Sub34d640Node* p10;  // +0x10 first-child pointer
+    uint8_t _pad18;      // +0x18 padding
     uint8_t b19;         // +0x19 done byte
 };
 static_assert(offsetof(Sub34d640Node, p0)  == 0x00, "sub_34d640: node->p0 at +0x00");

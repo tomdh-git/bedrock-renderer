@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -89,8 +87,6 @@ static_assert(sizeof(sub_56d03a0_rsp) >= 0x28, "sub_0x56d03a0 rsp sizeof lower b
 // Callee declarations (native symbols / boundary).
 extern "C" std::uintptr_t sub_e935700(std::uint64_t a1, std::uint64_t a2, std::uint64_t a3, std::uint64_t a4);
 extern "C" void sub_655cea0(void* ptr);
-extern "C" std::uintptr_t sub_eea6040(void* a);          // [0xF99FFA0] import slot target
-extern "C" std::uintptr_t sub_slot_f9a8c78(std::uint64_t a1, std::uint64_t a2, std::uint64_t a3, std::uint64_t a4);  // [0xF9A8C78] import slot target
 
 // Signature (x64 Microsoft ABI). Prologue: push rsi; sub rsp,0x30; mov rsi,rcx; mov rax,[rcx+0xF0].
 std::uintptr_t sub_56d03a0(void* self);

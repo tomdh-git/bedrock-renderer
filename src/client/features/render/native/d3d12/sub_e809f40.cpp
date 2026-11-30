@@ -2,7 +2,6 @@
 #include "sub_e809f40.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native { namespace d3d12 {
 

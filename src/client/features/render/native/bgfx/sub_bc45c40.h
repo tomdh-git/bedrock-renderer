@@ -1,8 +1,5 @@
 #pragma once
 
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -13,6 +10,7 @@ namespace native::bgfx {
 //   +0x20 u32 capacity   (branched on)
 //   +0x28 u64 free head  (lock cmpxchg pop of the recycled-node list)
 struct FbSlot0 {
+    std::uint8_t mReserved00[0x10];      // +0x00..+0x0F
     std::atomic<std::uint32_t> mCount;   // +0x10
     std::uint64_t mBase;                 // +0x18
     std::uint32_t mCapacity;             // +0x20

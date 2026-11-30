@@ -1,10 +1,6 @@
 // LIFT 0xbc431b0 size 0x129 1.26.62.01 sub_bc431b0
 #include "client/features/render/native/bgfx/sub_bc431b0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -50,9 +46,9 @@ VvFrameGraphBuilder* sub_bc431b0(VvFrameGraphBuilder* dst, const VvFrameGraphBui
     // 0xbc431dc..0xbc431ed — size = src+0x28; src data = inline &src+0x18 when src+0x30 < 0x10,
     // otherwise the heap pointer at src+0x18.
     uint64_t size = s->mSize;                           // 0xbc431dc  mov rbx,[rdx+0x28]
-    void* srcData;
+    const void* srcData;
     if (s->mCapacity < 0x10ULL) {                       // 0xbc431e0  cmp qword ptr [rdx+0x30],0x10 / 0xbc431e5  jb short 0xBC431ED
-        srcData = reinterpret_cast<void*>(reinterpret_cast<const uint8_t*>(s) + 0x18);  // 0xbc431ed  lea r14,[rdi+0x18]  (&src+0x18)
+        srcData = reinterpret_cast<const uint8_t*>(s) + 0x18;  // 0xbc431ed  lea r14,[rdi+0x18]  (&src+0x18)
     } else {                                            // 0xbc431e7  mov r14,[rdi+0x18] / 0xbc431eb  jmp short 0xBC431F1
         srcData = s->mData;                             // 0xbc431e7  mov r14,[rdi+0x18]
     }
@@ -79,7 +75,8 @@ VvFrameGraphBuilder* sub_bc431b0(VvFrameGraphBuilder* dst, const VvFrameGraphBui
         if (result == nullptr) {                        // 0xbc43256  test rax,rax / 0xbc43259  je short 0xBC432BB
             sub_9bc830(allocSize);                      // 0xbc432bb  mov rcx,r15 / 0xbc432c1  call 0x9BC830  (noreturn; arg = alloc size)
         }
-        uint8_t* aligned = (reinterpret_cast<uint8_t*>(result) + 0x27ULL) & ~0x1FULL;  // 0xbc4325b  mov rcx,rax / 0xbc4325e  add rcx,0x27 / 0xbc43262  and rcx,0xFFFFFFFFFFFFFFE0
+        uint8_t* aligned = reinterpret_cast<uint8_t*>(
+            (reinterpret_cast<uintptr_t>(result) + 0x27ULL) & ~0x1FULL);  // 0xbc4325b  mov rcx,rax / 0xbc4325e  add rcx,0x27 / 0xbc43262  and rcx,0xFFFFFFFFFFFFFFE0
         *reinterpret_cast<void**>(aligned - 8) = result;// 0xbc43266  mov [rcx-8],rax
         dst->mData = aligned;                           // 0xbc43282  mov [rsi+0x18],rcx
         dst->mSize = size;                              // 0xbc43286  mov [rsi+0x28],rbx

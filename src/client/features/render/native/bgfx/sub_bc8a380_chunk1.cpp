@@ -24,15 +24,6 @@ static inline void chunk_bc8bb76(State& s) {
     s.rcx = 0xCBF29CE484222325ULL;
 // 0xbc8bb94
     goto loc_bc8bc4a;
-// 0xbc8bb99..0xbc8bba3
-    s.rcx = 0xCBF29CE484222325ULL;
-    goto loc_bc8bcf2;
-// 0xbc8bba8..0xbc8bbb2
-    s.rcx = 0xCBF29CE484222325ULL;
-    goto loc_bc8bd9a;
-// 0xbc8bbb7..0xbc8bbc1
-    s.rdx = 0xCBF29CE484222325ULL;
-    goto loc_bc8be51;
 // 0xbc8bbc6..0xbc8bbd7
     s.rdx &= ~3ULL;
     s.rcx = 0xCBF29CE484222325ULL;

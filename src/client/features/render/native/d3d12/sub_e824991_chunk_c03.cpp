@@ -1,7 +1,6 @@
 // LIFT 0xe824991 size 0x8b52 1.26.62.01 sub_e824991
 // CHUNK 0xe829147..0xe82a912
 #include "client/features/render/native/d3d12/sub_e824991_chunk_c03.h"
-#include <cstring>
 
 #if 0
 0xe82919c  call 0x47E8F0

@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native {
 // LIFT 0xbcc24f0

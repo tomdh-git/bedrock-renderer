@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_147b10.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -38,10 +35,9 @@ static_assert(offsetof(sub_147b10_rsp, f20) == 0x20, "sub_0x147b10 rsp+0x20 fiel
 // rcx=[rsi+0x40]/[rsi+0x20]/[rsi] (a void*). Declared to match register usage.
 extern "C" void sub_e935700(void* rcx_arg, uintptr_t rdx_arg, void* r8_arg);
 
-// data_f9a8c78 is an imported function-pointer slot called indirectly through
-// [0xF9A8C78] with no static target available. Declared as an extern function
-// pointer so the indirect call is emitted as `call qword ptr [data_f9a8c78]`.
-extern "C" void data_f9a8c78(void);
+// Function pointer type for the game data slot at 0xF9A8C78.
+// Called with rcx=0, rdx=0, r8=0, r9=0 (zeroed before the indirect call).
+using sub_F9A8C78_fn = void(*)(void*, void*, void*, void*);
 
 // Ranges: every instruction of [0x147b10, 0x147c27) is covered by a block range
 // comment and/or a verbatim quote, so liftcheck instruction coverage is
@@ -271,7 +267,7 @@ uintptr_t sub_147b10(void* self) {
     // -> (fall-through / ret / end)
     L_0x147c0d:;
     rsp_state.f20 = 0;
-    data_f9a8c78();
+    native::gameData<sub_F9A8C78_fn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);
     __debugbreak();
 
     __assume(0);

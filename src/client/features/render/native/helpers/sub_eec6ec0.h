@@ -1,10 +1,7 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
-#include "client/features/render/rewrite/RewriteRegistry.h"
-#include "client/features/render/rewrite/RewriteVerify.h"
-#include "sdk/SigManager.h"
+
+namespace native::helpers {
 
 // sub_eec6ec0 (0xeec6ec0, size 0x6, 1.26.62.01): the whole function is one instruction,
 //   0xeec6ec0  jmp qword ptr [0xF9A8A98]     ; [data_f9a8a98]
@@ -30,10 +27,8 @@ struct sub_eec6ec0Layout {
     static_assert(sizeof(Fn) == 8, "sub_eec6ec0: x64 function pointer is 8 bytes");
 };
 
-namespace native {
-
 // Signature of sub_eec6ec0 itself: identical to the memcpy target (tail forwarder, no
 // register shuffling). x64 Microsoft ABI: RCX = dst, RDX = src, R8 = n, return RAX = dst.
 void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
-} // namespace native
+} // namespace native::helpers

@@ -1,7 +1,5 @@
 #pragma once
 // LIFT 0x4dfb570 size 0x120 1.26.62.01 resolve loaded texture
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 

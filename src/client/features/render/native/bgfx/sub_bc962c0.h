@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -33,12 +31,15 @@ struct sub_bc962c0_state {
     uint8_t pad_0x08[8];            // +0x08  untouched by this function
     std::uint64_t field_0x10;       // +0x10  buffer A size (written 0)
     std::uint64_t field_0x18;       // +0x18  buffer A capacity (read; written 0xF)
+    uint8_t pad_0x20[8];            // +0x20  untouched by this function
     RefObj* field_0x28;             // +0x28  refcounted object B (released via vtable[0],[1]);
                                     //        NOT cleared after release (dangling pointer left)
     uint8_t pad_0x30[0x38];         // +0x30..+0x67 untouched (&self+0x30 appears only in a
                                     //        dead comparator whose result is never read)
     RefObj* field_0x68;             // +0x68  refcounted object C (vtable[4] called); cleared to 0
+    uint8_t pad_0x70[8];            // +0x70  untouched by this function
     void* field_0x78;               // +0x78  buffer B data pointer (heap); low byte written 0
+    uint8_t pad_0x80[8];            // +0x80  untouched by this function
     std::uint64_t field_0x88;       // +0x88  buffer B size (written 0)
     std::uint64_t field_0x90;       // +0x90  buffer B capacity (read; written 0xF)
 };                                  // sizeof == 0x98

@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66982a0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -263,7 +260,7 @@ void sub_66982a0(sub_66982a0_rcx* self) {
     // -> (fall-through / ret / end)
     L_0x6698391:;
     // Error handler: invalid allocation header
-    handler = reinterpret_cast<ErrorHandler>(*reinterpret_cast<void**>(0xF9A8C78));
+    handler = native::gameData<ErrorHandler>(0xF9A8C78);
     handler(0, 0, 0, 0);
     __debugbreak(); // int3
 }

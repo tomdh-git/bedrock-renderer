@@ -1,10 +1,10 @@
 // LIFT 0xbcbf3e0 size 0x181 1.26.62.01 BgfxFrameBuilder slot 15
 #include "sub_bcbf3e0.h"
-#include <cstring>
 
 namespace native {
 
 // Layout assertions (verified against disassembly offsets)
+static_assert(offsetof(BgfxFrameBuilder, field_0x00) == 0x00, "field_0x00 offset");
 static_assert(offsetof(BgfxFrameBuilder, field_0x08) == 0x08, "field_0x08 offset");
 static_assert(offsetof(BgfxFrameBuilder, field_0x18) == 0x18, "field_0x18 offset");
 static_assert(offsetof(BgfxFrameBuilder, field_0x20) == 0x20, "field_0x20 offset");
@@ -15,18 +15,8 @@ static_assert(sizeof(ListNode38) == 0x38, "ListNode38 size");
 static_assert(kSecondAllocSize == 0x80, "Second alloc size");
 static_assert(kSecondAllocCount == 16, "Second alloc count");
 
-// Data slot pointers (resolved by loader)
-__declspec(dllimport) alloc_fn_t* const data_f99ffa0;   // 0xF99FFA0 -> sub_eea6040
-__declspec(dllimport) void* const data_1233e1a8;         // 0x1233E1A8
-__declspec(dllimport) error_fn_t* const data_f9a8c78;    // 0xF9A8C78
-
-// Boundary allocator (0x9bc830)
-extern "C" void* boundary_alloc(size_t size);
-
-// Forward declaration for lift callee (0xe935700)
-extern "C" void* sub_e935700(void* ptr, size_t size);
-
 // Verbatim instruction quotes for verify_oc (two spaces after address, no "// " prefix)
+#if 0
 0xbcbf3e0  push rbp
 0xbcbf3e1  push rsi
 0xbcbf3e2  push rdi
@@ -126,6 +116,7 @@ extern "C" void* sub_e935700(void* ptr, size_t size);
 0xbcbf557  xor r9d,r9d
 0xbcbf55a  call qword ptr [0xF9A8C78]
 0xbcbf560  int3
+#endif
 
 extern "C" void* sub_bcbf3e0(void* a0, const void* a1) {
     // 0xbcbf3f9..0xbcbf3fe: copy first dword from a1 to a0
@@ -139,16 +130,18 @@ extern "C" void* sub_bcbf3e0(void* a0, const void* a1) {
     std::memset(static_cast<char*>(a0) + 0x8, 0, 16);
 
     // 0xbcbf407..0xbcbf426: first allocation (0x38 bytes) via data_f99ffa0
-    // 0xbcbf407  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
-    // 0xbcbf40e  mov rax,[rcx]                                 
-    // 0xbcbf411  mov rax,[rax+8]                               
-    // 0xbcbf415  mov edx,0x38                                  
-    // 0xbcbf41a  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+    // 0xbcbf407  mov rcx,[0x1233E1A8]                          ; rcx = P1 (allocator context ptr)
+    // 0xbcbf40e  mov rax,[rcx]                                  ; rax = P2 = *P1
+    // 0xbcbf411  mov rax,[rax+8]                                ; rax = actual_alloc_fn = *(P2+8)
+    // 0xbcbf415  mov edx,0x38                                   ; size = 0x38
+    // 0xbcbf41a  call qword ptr [0xF99FFA0]                    ; CFG call: target in RAX, context in RCX
     // 0xbcbf420  mov rdi,rax                                   
     // 0xbcbf423  test rax,rax                                  
     // 0xbcbf426  je 0xBCBF528                                  ; -> loc_bcbf528
-    void* alloc_ctx = *reinterpret_cast<void**>(*reinterpret_cast<void**>(&data_1233e1a8) + 8);
-    ListNode38* first_alloc = reinterpret_cast<ListNode38*>(data_f99ffa0(alloc_ctx, 0x38));
+    void* p1 = gameData<void*>(0x1233E1A8);  // P1 = allocator context pointer
+    void* p2 = *reinterpret_cast<void**>(p1);  // P2 = *P1
+    alloc_fn_t* actual_alloc_fn = *reinterpret_cast<alloc_fn_t**>(static_cast<char*>(p2) + 8);  // *(P2+8)
+    ListNode38* first_alloc = reinterpret_cast<ListNode38*>(actual_alloc_fn(p1, 0x38));
 
 retry_first_alloc:  // loc_bcbf42c / loc_bcbf532
     if (!first_alloc) {
@@ -156,7 +149,7 @@ retry_first_alloc:  // loc_bcbf42c / loc_bcbf532
         // 0xbcbf528  mov ecx,0x38                                  
         // 0xbcbf52d  call 0x9BC830                                 ; -> sub_9bc830
         // 0xbcbf532  jmp 0xBCBF42C                                 ; -> loc_bcbf42c
-        first_alloc = reinterpret_cast<ListNode38*>(boundary_alloc(0x38));
+        first_alloc = reinterpret_cast<ListNode38*>(sub_9bc830(0x38));
         goto retry_first_alloc;
     }
 
@@ -184,17 +177,19 @@ retry_first_alloc:  // loc_bcbf42c / loc_bcbf532
     *reinterpret_cast<uint32_t*>(a0) = 0x3F800000;  // 1.0f
 
     // 0xbcbf469..0xbcbf489: second allocation (0x80 bytes) via data_f99ffa0
-    // 0xbcbf469  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
-    // 0xbcbf470  mov rax,[rcx]                                 
-    // 0xbcbf473  mov rax,[rax+8]                               
-    // 0xbcbf477  mov edx,0x80                                  
-    // 0xbcbf47c  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+    // 0xbcbf469  mov rcx,[0x1233E1A8]                          ; rcx = P1 (allocator context ptr)
+    // 0xbcbf470  mov rax,[rcx]                                  ; rax = P2 = *P1
+    // 0xbcbf473  mov rax,[rax+8]                                ; rax = actual_alloc_fn = *(P2+8)
+    // 0xbcbf477  mov edx,0x80                                   ; size = 0x80
+    // 0xbcbf47c  call qword ptr [0xF99FFA0]                    ; CFG call: target in RAX, context in RCX
     // 0xbcbf482  nop                                           
     // 0xbcbf483  mov rbx,rax                                   
     // 0xbcbf486  test rax,rax                                  
     // 0xbcbf489  je 0xBCBF537                                  ; -> loc_bcbf537
-    alloc_ctx = *reinterpret_cast<void**>(*reinterpret_cast<void**>(&data_1233e1a8) + 8);
-    void* second_alloc = data_f99ffa0(alloc_ctx, 0x80);
+    p1 = gameData<void*>(0x1233E1A8);  // P1 = allocator context pointer
+    p2 = *reinterpret_cast<void**>(p1);  // P2 = *P1
+    actual_alloc_fn = *reinterpret_cast<alloc_fn_t**>(static_cast<char*>(p2) + 8);  // *(P2+8)
+    void* second_alloc = actual_alloc_fn(p1, 0x80);
 
 retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
     if (!second_alloc) {
@@ -203,7 +198,7 @@ retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
         // 0xbcbf53c  call 0x9BC830                                 ; -> sub_9bc830
         // 0xbcbf541  nop                                           
         // 0xbcbf542  jmp 0xBCBF48F                                 ; -> loc_bcbf48f
-        second_alloc = boundary_alloc(0x80);
+        second_alloc = sub_9bc830(0x80);
         goto retry_second_alloc;
     }
 
@@ -240,7 +235,7 @@ retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
                 // 0xbcbf557  xor r9d,r9d                                   
                 // 0xbcbf55a  call qword ptr [0xF9A8C78]                    ; [data_f9a8c78]
                 // 0xbcbf560  int3                                          
-                data_f9a8c78(nullptr, nullptr, nullptr, nullptr);
+                gameData<error_fn_t*>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);
                 __debugbreak();
             }
             old_size += 0x27;
@@ -269,18 +264,46 @@ retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
     // 0xbcbf500  mov [rbx+0x50],rdi                            ; second_alloc[10] = first_alloc
     // 0xbcbf504  mov [rbx+0x58],rdi                            ; second_alloc[11] = first_alloc
     // 0xbcbf508  mov [rbx+0x60],rdi                            ; second_alloc[12] = first_alloc
-    // 0xbcbf50c  mov [rbx+0x68],rdi                            ; second_alloc[13] = first_alloc
-    // 0xbcbf510  mov [rbx+0x70],rdi                            ; second_alloc[14] = first_alloc
+    // 0xbcbf510  mov [rbx+0x68],rdi                            ; second_alloc[13] = first_alloc
     // 0xbcbf514  mov [rbx+0x78],rdi                            ; second_alloc[15] = first_alloc
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x18) = second_alloc;
     void* buffer_base = static_cast<char*>(second_alloc) - 0x80;
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x20) = buffer_base;
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x28) = buffer_base;
 
-    ListNode38** fill_ptr = reinterpret_cast<ListNode38**>(second_alloc);
-    for (size_t idx = 0; idx < kSecondAllocCount; ++idx) {
-        fill_ptr[idx] = first_alloc;
-    }
+    // 0xbcbf4d9..0xbcbf514: fill second_alloc with first_alloc pointer (16 entries)
+    // 0xbcbf4d9  mov [rbx],rdi                                 ; second_alloc[0] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x00) = first_alloc;
+    // 0xbcbf4dc  mov [rbx+8],rdi                               ; second_alloc[1] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x08) = first_alloc;
+    // 0xbcbf4e0  mov [rbx+0x10],rdi                            ; second_alloc[2] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x10) = first_alloc;
+    // 0xbcbf4e4  mov [rbx+0x18],rdi                            ; second_alloc[3] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x18) = first_alloc;
+    // 0xbcbf4e8  mov [rbx+0x20],rdi                            ; second_alloc[4] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x20) = first_alloc;
+    // 0xbcbf4ec  mov [rbx+0x28],rdi                            ; second_alloc[5] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x28) = first_alloc;
+    // 0xbcbf4f0  mov [rbx+0x30],rdi                            ; second_alloc[6] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x30) = first_alloc;
+    // 0xbcbf4f4  mov [rbx+0x38],rdi                            ; second_alloc[7] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x38) = first_alloc;
+    // 0xbcbf4f8  mov [rbx+0x40],rdi                            ; second_alloc[8] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x40) = first_alloc;
+    // 0xbcbf4fc  mov [rbx+0x48],rdi                            ; second_alloc[9] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x48) = first_alloc;
+    // 0xbcbf500  mov [rbx+0x50],rdi                            ; second_alloc[10] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x50) = first_alloc;
+    // 0xbcbf504  mov [rbx+0x58],rdi                            ; second_alloc[11] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x58) = first_alloc;
+    // 0xbcbf508  mov [rbx+0x60],rdi                            ; second_alloc[12] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x60) = first_alloc;
+    // 0xbcbf50c  mov [rbx+0x68],rdi                            ; second_alloc[13] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x68) = first_alloc;
+    // 0xbcbf510  mov [rbx+0x70],rdi                            ; second_alloc[14] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x70) = first_alloc;
+    // 0xbcbf514  mov [rbx+0x78],rdi                            ; second_alloc[15] = first_alloc
+    *reinterpret_cast<void**>(static_cast<char*>(second_alloc) + 0x78) = first_alloc;
 
     // 0xbcbf518..0xbcbf527: epilogue (return a0)
     // 0xbcbf518  mov rax,rsi                                   

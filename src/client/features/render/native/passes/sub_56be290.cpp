@@ -2,8 +2,6 @@
 #include "sub_56be290.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 
@@ -28,7 +26,7 @@ void sub_56be290(void* a0)
     //   0x56be298  lea rax,[0xF25CB90]
     //   0x56be29f  mov [rcx],rax
     uint8_t* const thisObj = reinterpret_cast<uint8_t*>(a0);
-    *reinterpret_cast<void**>(a0) = reinterpret_cast<void*>(0xF25CB90);  // 0x56be298  lea rax,[0xF25CB90]; 0x56be29f  mov [rcx],rax
+    *reinterpret_cast<void**>(a0) = reinterpret_cast<void*>(native::imageBase() + 0xF25CB90);  // 0x56be298  lea rax,[0xF25CB90]; 0x56be29f  mov [rcx],rax
 
     // 0x56be2a2..0x56be2d8
     //   0x56be2a2  mov rax,[rcx+0x88]
@@ -89,45 +87,44 @@ void sub_56be290(void* a0)
     *reinterpret_cast<std::uint64_t*>(thisObj + Sub56be290Layout::kOffField0x88) = 0xF; // 0x56be2eb  mov qword ptr [rsi+0x88],0xF
     *reinterpret_cast<uint8_t*>(thisObj + Sub56be290Layout::kOffData) = 0;              // 0x56be2f6  mov byte ptr [rsi+0x70],0
 
-    // 0x56be2fa..0x56be30b   release releaseObj (a0+0x18) through data slot 0xF99FFA0
+    // 0x56be2fa..0x56be30b   release releaseObj (a0+0x18): load vtable[1] from *releaseObj, call with &releaseObj
     //   0x56be2fa  mov rax,[rsi+0x18]
     //   0x56be2fe  test rax,rax
     //   0x56be301  je short 0x56BE311
     //   0x56be303  lea rcx,[rsi+0x18]
-    //   0x56be307  mov rax,[rax+8]        ; dead load
-    //   0x56be30b  call qword ptr [0xF99FFA0]   ; sub_eea6040, boundary/vendor thunk via data slot
+    //   0x56be307  mov rax,[rax+8]        ; rax = (*releaseObj)->vfptr[1] (release function)
+    //   0x56be30b  call qword ptr [0xF99FFA0]   ; CFG dispatch: validates rax, jumps to it
     void** const releaseObj = reinterpret_cast<void**>(thisObj + 0x18);
     if (*releaseObj != nullptr) {  // 0x56be2fe  test rax,rax ; 0x56be301  je short 0x56BE311
-        (void)*reinterpret_cast<const std::uint64_t*>(
-            reinterpret_cast<uint8_t*>(*releaseObj) + 8);  // 0x56be307  mov rax,[rax+8] (dead)
-        // 0x56be303  lea rcx,[rsi+0x18]  -> rcx = releaseObj
+        // 0x56be307  mov rax,[rax+8]  -> rax = *(*releaseObj + 8) = vtable[1]
         auto releaseFn18 = reinterpret_cast<void (*)(void**)>(
             *reinterpret_cast<const std::uintptr_t*>(
-                RewriteRegistry::imageBase() + kRvaReleaseSlot));  // slot read at call time
-        releaseFn18(releaseObj);  // 0x56be30b  call qword ptr [0xF99FFA0]  ; rcx = &a0+0x18
+                reinterpret_cast<const uint8_t*>(*releaseObj) + 8));  // 0x56be307  vtable[1] of *releaseObj
+        // 0x56be303  lea rcx,[rsi+0x18]  -> rcx = releaseObj (&a0+0x18)
+        releaseFn18(releaseObj);  // 0x56be30b  call through vtable[1] (CFG dispatch in original)
     }
 
-    // 0x56be311..0x56be33b   release refObj (a0+0x10)
+    // 0x56be311..0x56be33b   release refObj (a0+0x10): lock dec refcount, tail call vtable[1] on zero
     //   0x56be311  mov rcx,[rsi+0x10]
     //   0x56be315  test rcx,rcx
     //   0x56be318  je short 0x56BE336
     //   0x56be31a  lock dec dword ptr [rcx+0xC]
     //   0x56be31e  jne short 0x56BE336
+    //   0x56be320  mov rax,[rcx]         ; rax = refObj->vfptr
+    //   0x56be323  mov rax,[rax+8]       ; rax = vfptr[1] (release function)
+    //   0x56be327  mov rdx,[0xF99FFA0]   ; rdx = CFG dispatch
+    //   0x56be333  jmp rdx               ; tail jump to CFG dispatch with rcx=refObj, rax=vfptr[1]
     void* const refObj = *reinterpret_cast<void**>(thisObj + 0x10);  // 0x56be311  mov rcx,[rsi+0x10]
     if (refObj != nullptr) {  // 0x56be315  test rcx,rcx ; 0x56be318  je short 0x56BE336
         if (_InterlockedDecrement(
                 reinterpret_cast<volatile long*>(reinterpret_cast<uint8_t*>(refObj) + 0xC)) == 0) {  // 0x56be31a..0x56be31e
-            //   0x56be320  mov rax,[rcx]
-            //   0x56be323  mov rax,[rax+8]   ; dead load
-            //   0x56be327  mov rdx,[0xF99FFA0]
-            //   0x56be333  jmp rdx            ; tail jmp through data slot 0xF99FFA0: rcx = refObj, rdx = slot value
-            (void)*reinterpret_cast<void**>(refObj);             // 0x56be320  mov rax,[rcx] (dead)
-            (void)*reinterpret_cast<const std::uint64_t*>(  // 0x56be323  mov rax,[rax+8] (dead)
-                reinterpret_cast<uint8_t*>(refObj) + 8);
-            auto releaseFn10 = reinterpret_cast<void (*)(void*, void*)>(
+            // 0x56be320  mov rax,[rcx]         -> rax = *(void**)refObj (vfptr)
+            // 0x56be323  mov rax,[rax+8]       -> rax = vfptr[1]
+            auto releaseFn10 = reinterpret_cast<void (*)(void*)>(
                 *reinterpret_cast<const std::uintptr_t*>(
-                    RewriteRegistry::imageBase() + kRvaReleaseSlot));  // 0x56be327  mov rdx,[0xF99FFA0] (slot read at call time)
-            releaseFn10(refObj, releaseFn10);  // 0x56be333  jmp rdx  ; rcx = refObj, rdx = slot value (tail call)
+                    reinterpret_cast<const uint8_t*>(*reinterpret_cast<void* const*>(refObj)) + 8));  // vtable[1] of refObj
+            // 0x56be333  jmp rdx  -> tail call vtable[1](refObj)
+            releaseFn10(refObj);  // tail call
             __assume(false);                       // tail jump: control never returns to this frame
         }
     }

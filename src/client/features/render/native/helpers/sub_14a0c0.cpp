@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_14a0c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -55,14 +51,6 @@ void sub_14a260(void* self, sub_14a0c0_rdx** savedRdxSlot, std::uint8_t* savedBy
 void sub_14a430(void* rcx, std::uint32_t edx, std::uint32_t r8d, std::uint32_t r9d);
 // sub_14abf0(rcx=self->f0, rdx=&saved16) - 0x14a18a call 0x14ABF0
 void sub_14abf0(void* rcx, void* savedState);
-// sub_eea6040(object, auxiliary) - every indirect call goes through data slot 0xF99FFA0,
-// which the pack holds at sub_eea6040 ([data_f99ffa0]).
-void sub_eea6040(void* object, void* auxiliary = nullptr);
-
-// Model of the indirect-call data slot: dereference the slot once and reuse the
-// resolved function pointer, same convention as sub_11666d0.cpp.
-static auto eea6040 = reinterpret_cast<decltype(&sub_eea6040)>(
-    *reinterpret_cast<void**>(0xF99FFA0));
 
 // Ranges: every instruction of [0x14a0c0, 0x14a1f0) is covered by a block range comment
 // and/or a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
@@ -167,7 +155,7 @@ uintptr_t sub_14a0c0(void* self, sub_14a0c0_rdx* a1, sub_14a0c0_r8* a2, void* a3
     vtableOfA1 = *reinterpret_cast<void**>(saved_rdx);        // 0x14a138 mov rax,[rcx]
     releaseFn = *reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(vtableOfA1) + 0x18);  // 0x14a13b mov rax,[rax+0x18]
-    eea6040(releaseFn, savedPair);                   // 0x14a143 call qword ptr [0xF99FFA0]
+    reinterpret_cast<void (*)(void*, void*)>(releaseFn)(savedPair[0], savedPair[1]); // 0x14a143 call qword ptr [0xF99FFA0]
     rax = a3;                                        // 0x14a14a mov rax,[rbp-0x20]
     if (*reinterpret_cast<void**>(a3) == nullptr) goto L_0x14a190; // 0x14a152 je short 0x14A190
 
@@ -233,7 +221,8 @@ uintptr_t sub_14a0c0(void* self, sub_14a0c0_rdx* a1, sub_14a0c0_r8* a2, void* a3
     L_0x14a1a3:;
     rsiVtable = *reinterpret_cast<void**>(rsi);      // 0x14a1a6 mov rax,[rax] (dead load)
     (void)rsiVtable;
-    eea6040(rsi, nullptr);                           // 0x14a1ac call qword ptr [0xF99FFA0]
+    // 0x14a1a9 mov rcx,rsi; 0x14a1ac call qword ptr [0xF99FFA0] (target in rax = vtable[0])
+    reinterpret_cast<void (*)(void*)>(*reinterpret_cast<void**>(rsi))(rsi);
     if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(
             reinterpret_cast<std::uint8_t*>(rsi) + 0xC)) != 0)
         goto L_0x14a1c8;                             // 0x14a1b6 jne short 0x14A1C8
@@ -247,7 +236,9 @@ uintptr_t sub_14a0c0(void* self, sub_14a0c0_rdx* a1, sub_14a0c0_r8* a2, void* a3
     L_0x14a1b8:;
     (void)*reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(rsiVtable) + 8); // 0x14a1bb mov rax,[rax+8] (dead read)
-    eea6040(rsi, nullptr);                           // 0x14a1c2 call qword ptr [0xF99FFA0]
+    // 0x14a1bf mov rcx,rsi; 0x14a1c2 call qword ptr [0xF99FFA0] (target in rax = vtable[1])
+    reinterpret_cast<void (*)(void*)>(*reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(rsi)) + 8))(rsi);
 
     // 0x14a1c8..0x14a1d8: basic block 9
     // 0x14a1c8  mov rcx,[rbp+0x48]
@@ -270,7 +261,9 @@ uintptr_t sub_14a0c0(void* self, sub_14a0c0_rdx* a1, sub_14a0c0_r8* a2, void* a3
     L_0x14a1d8:;
     (void)*reinterpret_cast<void**>(
         reinterpret_cast<std::uint8_t*>(objVtable) + 8); // 0x14a1d8 mov rax,[rax+8] (dead read)
-    eea6040(frameObj, nullptr);                      // 0x14a1dc call qword ptr [0xF99FFA0]
+    // 0x14a1dc call qword ptr [0xF99FFA0] (target in rax = vtable[1] of frameObj)
+    reinterpret_cast<void (*)(void*)>(*reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(frameObj)) + 8))(frameObj);
 
     // 0x14a1e2..0x14a1f0: basic block 11
     // 0x14a1e2  mov rax,rsi          rsi == self here

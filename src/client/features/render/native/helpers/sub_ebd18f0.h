@@ -1,8 +1,6 @@
 // LIFT 0xebd18f0 size 0xb9 1.26.62.01 sub_ebd18f0
 #pragma once
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 

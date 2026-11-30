@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e804590.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 static_assert(sizeof(void*) == 8, "e804590: x64 target");
 
@@ -37,7 +35,7 @@ extern "C" std::uint16_t* sub_e804590(void* rcx, std::uint32_t edx, const char* 
     // 0xe804590..0xe8045a9  prologue + /GS cookie store
     std::uintptr_t cookieSlot = 0;
     const std::uintptr_t cookieStored =
-        *reinterpret_cast<const std::uintptr_t*>(kGblCookie) ^
+        native::gameData<std::uintptr_t>(kGblCookie) ^
         reinterpret_cast<std::uintptr_t>(&cookieSlot);
     char* const rsi = static_cast<char*>(rcx);   // mov rsi,rcx  (self / map object)
     const std::uint32_t edi = edx;               // mov edi,edx
@@ -51,9 +49,9 @@ extern "C" std::uint16_t* sub_e804590(void* rcx, std::uint32_t edx, const char* 
         std::uint32_t eax = sub_ebce5e0(str, 0x7FFFFFFFu);  // call 0xEBCE5E0  (rcx=r8, edx=0x7FFFFFFF)
         r8d = eax;                               // mov r8d,eax
         rdx = (eax != 0u) ? str                  // cmovne rdx,rbx  (len!=0 -> use str)
-                     : reinterpret_cast<const char*>(kDefaultString);
+                     : &native::gameData<const char>(kDefaultString);
     } else {
-        rdx = reinterpret_cast<const char*>(kDefaultString); // lea rdx,[0xF847A07]
+        rdx = &native::gameData<const char>(kDefaultString); // lea rdx,[0xF847A07]
         r8d = 0u;                                // xor r8d,r8d
     }
 
@@ -99,7 +97,7 @@ extern "C" std::uint16_t* sub_e804590(void* rcx, std::uint32_t edx, const char* 
 
     std::uintptr_t r11 = 0;
     std::uint32_t r9d = bucket;
-    std::uint32_t r8d = 0;
+    r8d = 0;
     std::uint32_t r10d = 0;
     std::uint32_t ebx = 0, ebp = 0, r14d = 0;
     std::uint32_t savedR8d = 0;
@@ -179,7 +177,7 @@ L_writeturn:  // 0xe8047f4
     slots[di] = static_cast<std::uint16_t>(di);                          // 0xe8047f4  movzx eax,di ; 0xe8047f7  mov [rsi+rax*2+0x1808],di
 
     // 0xe8047ff..0xe804827  /GS cookie check + epilogue + return
-    if (*reinterpret_cast<const std::uintptr_t*>(kGblCookie) !=
+    if (native::gameData<std::uintptr_t>(kGblCookie) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {  // 0xe8047ff  mov rcx,[rsp+0x38] ; xor rcx,rsp ; 0xe804807  mov rdx,[0x1230A0C0] ; cmp
         boundary::sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));  // 0xe804830  call 0xE951550 (noreturn)
         __assume(false);                                                 // 0xe804835  int3 (unreachable)

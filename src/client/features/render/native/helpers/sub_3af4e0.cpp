@@ -1,7 +1,6 @@
 // LIFT 0x3af4e0 size 0x83 1.26.62.01 sub_3af4e0
 #include "sub_3af4e0.h"
 #include "client/features/render/native/Lift.h"
-#include <cstdint>
 
 namespace native {
 
@@ -74,7 +73,7 @@ uint64_t sub_3af4e0(uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t arg4) 
     // 0x3af50b  mov [rsp+0x30], rbx
     uint8_t stack_probe;
     uintptr_t rsp_proxy = reinterpret_cast<uintptr_t>(&stack_probe);
-    uintptr_t cookie = __security_cookie ^ rsp_proxy;
+    uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0) ^ rsp_proxy;
     uint64_t* rbx_ptr = &arg3_save;
 
     // 0x3af510..0x3af515: Call sub_3b23c0 (lift callee), get first qword of returned pointer
@@ -97,8 +96,7 @@ uint64_t sub_3af4e0(uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t arg4) 
 
     // 0x3af533: Indirect call through data slot 0xF9A8B30
     // 0x3af533  call qword ptr [0xF9A8B30]
-    slot_f9a8b30_t slot_fn = *reinterpret_cast<slot_f9a8b30_t*>(0xF9A8B30);
-    uint64_t rax_result = slot_fn(rcx_val, rdx_val, r8_val, r9_val);
+    uint64_t rax_result = native::gameData<slot_f9a8b30_t>(0xF9A8B30)(rcx_val, rdx_val, r8_val, r9_val);
 
     // 0x3af539..0x3af54b: Stack cookie verification
     // 0x3af539  mov rcx, [rsp+0x38]
@@ -107,12 +105,12 @@ uint64_t sub_3af4e0(uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t arg4) 
     // 0x3af548  cmp rdx, rcx
     // 0x3af54b  jne short 0x3AF555
     uintptr_t check_cookie = cookie ^ rsp_proxy;
-    if (__security_cookie != check_cookie) {
+    if (native::gameData<uintptr_t>(0x1230A0C0) != check_cookie) {
         // 0x3af555..0x3af55d: Cookie mismatch - call __report_gsfailure (0xE951550)
         // 0x3af555  mov rcx, [rsp+0x38]
         // 0x3af55a  xor rcx, rsp
         // 0x3af55d  call 0xE951550
-        __report_gsfailure(check_cookie);
+        sub_e951550(check_cookie);
     }
 
     // 0x3af54d..0x3af554: Normal epilog

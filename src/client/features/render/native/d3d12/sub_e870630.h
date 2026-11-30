@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 
 namespace native {
 
@@ -19,9 +18,9 @@ namespace e870630 {
     constexpr int kRetSizeField    = 8;    // [ret+8] size field
 }
 
-static_assert(kCookieStackOff + sizeof(uintptr_t) <= 0x48, "cookie slot within frame");
-static_assert(kErrStructAOff + sizeof(void*) <= 0x48, "err.a within frame");
-static_assert(kErrStructBOff + sizeof(uint64_t) <= 0x48, "err.b within frame");
+static_assert(e870630::kCookieStackOff + sizeof(uintptr_t) <= 0x48, "cookie slot within frame");
+static_assert(e870630::kErrStructAOff + sizeof(void*) <= 0x48, "err.a within frame");
+static_assert(e870630::kErrStructBOff + sizeof(uint64_t) <= 0x48, "err.b within frame");
 static_assert(sizeof(void*) == 8, "x64");
 
 // Forward-declared lift-set callee (native_boundary.tsv line 521: 0xeec6d80 = lift)

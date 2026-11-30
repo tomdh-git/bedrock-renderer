@@ -71,4 +71,4 @@ void sub_bc6f2a0(Context* ctx, std::uint16_t handle)
 
 } // namespace native
 
-LIFT_FN(bc6f2a0, "bgfx destroy-handle enqueue (cmd 0x1C)", 0xBC6F2A0, sub_bc6f2a0, nullptr);
+LIFT_FN(bc6f2a0, "bgfx destroy-handle enqueue (cmd 0x1C)", 0xBC6F2A0, native::sub_bc6f2a0, nullptr);

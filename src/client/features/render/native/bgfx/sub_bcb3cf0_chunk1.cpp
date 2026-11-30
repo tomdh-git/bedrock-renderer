@@ -1,8 +1,6 @@
 // LIFT 0xbcb3cf0 size 0x2119 1.26.62.01 sub_bcb3cf0_chunk1
 #include "client/features/render/native/bgfx/sub_bcb3cf0_chunk1.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 
@@ -16,33 +14,8 @@ extern "C" void sub_eec6ec0(void* rcx, void* rdx, uint64_t r8);
 extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8);
 extern "C" void sub_e935700(void* rcx, void* rdx);
 
-// Boundary callees (via data slot or direct)
+// Allocator thunk is stored in a data slot at 0xF99FFA0; read via gameData
 using alloc_fn = void* (*)(void* this_ptr, void* rdx, uint32_t size);
-static alloc_fn* const g_alloc_thunk = reinterpret_cast<alloc_fn*>(0xF99FFA0);
-static void (*const g_sub_76a8a0)(void*, void*) = reinterpret_cast<void(*)(void*, void*)>(0x76A8A0);
-static void* (*const g_sub_9bc830)(uint64_t) = reinterpret_cast<void*(*)(uint64_t)>(0x9BC830);
-static void (*const g_sub_78ed0)() = reinterpret_cast<void(*)()>(0x78ED0);
-static void (*const g_sub_75720)() = reinterpret_cast<void(*)()>(0x75720);
-static void (*const g_sub_75740)() = reinterpret_cast<void(*)()>(0x75740);
-static void (*const g_sub_9d6d0)(void*, void*, void*) = reinterpret_cast<void(*)(void*, void*, void*)>(0x9D6D0);
-
-// Data addresses
-static const uint64_t* const g_data_12ae24e8 = reinterpret_cast<const uint64_t*>(0x12AE24E8);
-static const uint64_t* const g_data_12ae24f0 = reinterpret_cast<const uint64_t*>(0x12AE24F0);
-static const uint64_t* const g_data_12ae24f8 = reinterpret_cast<const uint64_t*>(0x12AE24F8);
-static const uint32_t* const g_data_12ae2500 = reinterpret_cast<const uint32_t*>(0x12AE2500);
-static const uint64_t* const g_data_12ae2504 = reinterpret_cast<const uint64_t*>(0x12AE2504);
-static const uint32_t* const g_data_12ae250c = reinterpret_cast<const uint32_t*>(0x12AE250C);
-static const uint64_t* const g_data_12ae2510 = reinterpret_cast<const uint64_t*>(0x12AE2510);
-static const uint32_t* const g_data_12ae2518 = reinterpret_cast<const uint32_t*>(0x12AE2518);
-static const uint64_t* const g_data_1233e1a8 = reinterpret_cast<const uint64_t*>(0x1233E1A8);
-static const double* const g_data_efd3400 = reinterpret_cast<const double*>(0xEFD3400);
-static const uint64_t* const g_data_f44be30 = reinterpret_cast<const uint64_t*>(0xF44BE30);
-static const uint64_t* const g_data_f44be80 = reinterpret_cast<const uint64_t*>(0xF44BE80);
-static const uint64_t* const g_data_f44be10 = reinterpret_cast<const uint64_t*>(0xF44BE10);
-static const uint64_t* const g_data_f44be60 = reinterpret_cast<const uint64_t*>(0xF44BE60);
-static const uint64_t* const g_data_f084570 = reinterpret_cast<const uint64_t*>(0xF084570);
-static const uint64_t* const g_data_f0e1d60 = reinterpret_cast<const uint64_t*>(0xF0E1D60);
 
 // CHUNK 0xbcb3cf0..0xbcb54d0
 extern "C" void sub_bcb3cf0_chunk1(
@@ -71,6 +44,15 @@ extern "C" void sub_bcb3cf0_chunk1(
     // 0xbcb3d3c  cmp byte ptr [rcx+0x15],1
     // 0xbcb3d40  jne 0xBCB41D1
 
+    // Boundary callees (via data slot or direct) - use imageBase() + RVA for code addresses
+    // These are function-local statics to avoid runtime initialization at DLL load
+    static void (*const sub_76a8a0)(void*, void*) = reinterpret_cast<void(*)(void*, void*)>(native::imageBase() + 0x76A8A0);
+    static void* (*const sub_9bc830)(uint64_t) = reinterpret_cast<void*(*)(uint64_t)>(native::imageBase() + 0x9BC830);
+    static void (*const sub_78ed0)() = reinterpret_cast<void(*)()>(native::imageBase() + 0x78ED0);
+    static void (*const sub_75720)() = reinterpret_cast<void(*)()>(native::imageBase() + 0x75720);
+    static void (*const sub_75740)() = reinterpret_cast<void(*)()>(native::imageBase() + 0x75740);
+    static void (*const sub_9d6d0)(void*, void*, void*) = reinterpret_cast<void(*)(void*, void*, void*)>(native::imageBase() + 0x9D6D0);
+
     uint8_t* rbp = state->rbp;
     // Save xmm6 to stack (rbp+0x8F0)
     // Save cookie (rbp+0x8E8)
@@ -80,6 +62,8 @@ extern "C" void sub_bcb3cf0_chunk1(
 
     // Branch on a0+0x15
     uint8_t* a0_ptr = static_cast<uint8_t*>(a0);
+    uint64_t rax = 0;
+    uint64_t rcx_val = 0;
     if (a0_ptr[0x15] == 1) {
         // 0xbcb3d46..0xbcb3e27: True branch (a0+0x15 == 1)
         // 0xbcb3d46  movups xmm0,[rbx]
@@ -129,32 +113,32 @@ extern "C" void sub_bcb3cf0_chunk1(
         sub_e869ff0(rdi, a1);  // 0xbcb3d5c  call 0xE869FF0
 
         // rax = [rbx+0x90]
-        uint64_t rax = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a1) + 0x90);
+        rax = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a1) + 0x90);
         *reinterpret_cast<uint64_t*>(rbp + 0x40) = rax;
         *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a1) + 0x90) = 0;
 
-        // Load globals
-        state->r14 = *g_data_12ae24f0;
-        state->data_12ae24f0 = *g_data_12ae24f0;
-        state->data_12ae24f8 = *g_data_12ae24f8;
-        *reinterpret_cast<uint64_t*>(rbp + 0x7E0) = *g_data_12ae24f8;
-        state->data_12ae2500 = *g_data_12ae2500;
-        *reinterpret_cast<uint32_t*>(rbp + 0x7E8) = *g_data_12ae2500;
+        // Load globals via gameData
+        state->r14 = native::gameData<uint64_t>(0x12AE24F0);
+        state->data_12ae24f0 = state->r14;
+        state->data_12ae24f8 = native::gameData<uint64_t>(0x12AE24F8);
+        *reinterpret_cast<uint64_t*>(rbp + 0x7E0) = state->data_12ae24f8;
+        state->data_12ae2500 = native::gameData<uint32_t>(0x12AE2500);
+        *reinterpret_cast<uint32_t*>(rbp + 0x7E8) = state->data_12ae2500;
 
         // r12 = [r15+8]
-        state->r12 = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(state->r15) + 8);
+        state->r12 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(state->r15) + 8);
 
         // r15 = [0x12AE24E8]
-        state->r15 = *g_data_12ae24e8;
-        state->data_12ae24e8 = *g_data_12ae24e8;
+        state->r15 = native::gameData<uint64_t>(0x12AE24E8);
+        state->data_12ae24e8 = state->r15;
 
-        *reinterpret_cast<uint64_t*>(rbp + 0x838) = *g_data_12ae2504;
-        state->data_12ae2504 = *g_data_12ae2504;
-        *reinterpret_cast<uint32_t*>(rbp + 0x840) = *g_data_12ae250c;
-        state->data_12ae250c = *g_data_12ae250c;
+        *reinterpret_cast<uint64_t*>(rbp + 0x838) = native::gameData<uint64_t>(0x12AE2504);
+        state->data_12ae2504 = *reinterpret_cast<uint64_t*>(rbp + 0x838);
+        *reinterpret_cast<uint32_t*>(rbp + 0x840) = native::gameData<uint32_t>(0x12AE250C);
+        state->data_12ae250c = *reinterpret_cast<uint32_t*>(rbp + 0x840);
 
         // r13 = [r13+8]
-        state->r13 = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(state->r13) + 8);
+        state->r13 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(state->r13) + 8);
 
         *reinterpret_cast<uint64_t*>(rbp + 0x800) = 0;
         *reinterpret_cast<uint64_t*>(rbp + 0x810) = 0xF;
@@ -166,7 +150,7 @@ extern "C" void sub_bcb3cf0_chunk1(
 
         // rax = [rsi+0x10]
         rax = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a2) + 0x10);
-        uint64_t rcx_val = ( *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a2) + 0x18) < 0x10 ) 
+        rcx_val = ( *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a2) + 0x18) < 0x10 ) 
             ? reinterpret_cast<uint64_t>(a2) 
             : *reinterpret_cast<uint64_t*>(a2);
         *reinterpret_cast<uint64_t*>(rbp + 0x7D0) = rcx_val;
@@ -190,9 +174,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         // 0xbcb420d  mov dword ptr [rbp+0x50],0x3F800000
         // 0xbcb4214  xorps xmm0,xmm0
         // 0xbcb4217  movups [rbp+0x54],xmm0
-        // 0xbcb421b  mov dword ptr [rbp+0x64],0x3F800000
-        // 0xbcb4222  movups [rbp+0x68],xmm0
-        // 0xbcb4226  mov dword ptr [rbp+0x78],0x3F800000
+        // 0xbcb4222  mov dword ptr [rbp+0x64],0x3F800000
         // 0xbcb422d  movups [rbp+0x7C],xmm0
         // 0xbcb4231  movsd xmm6,[0xEFD3400]
         // 0xbcb4239  movsd [rbp+0x8C],xmm6
@@ -207,38 +189,37 @@ extern "C" void sub_bcb3cf0_chunk1(
         // 0xbcb4285  movups [rbp+0xE8],xmm0
         // 0xbcb428c  mov dword ptr [rbp+0xF8],0x3F800000
         // 0xbcb4296  movups [rbp+0xFC],xmm0
-        // 0xbcb429d  mov dword ptr [rbp+0x10C],0x3F800000
-        // 0xbcb42a7  movaps [rbp+0x110],xmm0
-        // 0xbcb42ae  movsd [rbp+0x120],xmm6
-        // 0xbcb42b6  movups [rbp+0x128],xmm0
-        // 0xbcb42bd  mov dword ptr [rbp+0x138],0x3F800000
-        // 0xbcb42c7  movups [rbp+0x13C],xmm0
-        // 0xbcb42d8  movaps [rbp+0x150],xmm0
-        // 0xbcb42df  mov dword ptr [rbp+0x160],0x3F800000
-        // 0xbcb42e9  movups [rbp+0x164],xmm0
-        // 0xbcb42f0  mov byte ptr [rbp+0x182],2
-        // 0xbcb42f7  mov dword ptr [rbp+0x184],0
-        // 0xbcb4301  mov byte ptr [rbp+0x188],0
-        // 0xbcb4308  movups [rbp+0x198],xmm0
-        // 0xbcb430f  movups [rbp+0x18C],xmm0
-        // 0xbcb4316  mov byte ptr [rbp+0x1A8],8
-        // 0xbcb431d  mov qword ptr [rbp+0x1AC],0
-        // 0xbcb4328  mov dword ptr [rbp+0x1B4],0
-        // 0xbcb4332  mov byte ptr [rbp+0x1B8],8
-        // 0xbcb4339  mov qword ptr [rbp+0x1BC],0
-        // 0xbcb4344  mov qword ptr [rbp+0x1C2],0
-        // 0xbcb434f  mov byte ptr [rbp+0x1CA],0xFF
-        // 0xbcb4356  mov byte ptr [rbp+0x178],0xF
-        // 0xbcb435d  mov dword ptr [rbp+0x174],0
-        // 0xbcb4367  mov word ptr [rbp+0x180],0
-        // 0xbcb4370  mov dword ptr [rbp+0x17C],0
+        // 0xbcb42a7  mov dword ptr [rbp+0x10C],0x3F800000
+        // 0xbcb42ae  movaps [rbp+0x110],xmm0
+        // 0xbcb42b6  movsd [rbp+0x120],xmm6
+        // 0xbcb42bd  movups [rbp+0x128],xmm0
+        // 0xbcb42c7  mov dword ptr [rbp+0x138],0x3F800000
+        // 0xbcb42d8  movups [rbp+0x13C],xmm0
+        // 0xbcb42df  movaps [rbp+0x150],xmm0
+        // 0xbcb42e9  mov dword ptr [rbp+0x160],0x3F800000
+        // 0xbcb42f0  movups [rbp+0x164],xmm0
+        // 0xbcb42f7  mov byte ptr [rbp+0x182],2
+        // 0xbcb4301  mov dword ptr [rbp+0x184],0
+        // 0xbcb4308  mov byte ptr [rbp+0x188],0
+        // 0xbcb4316  movups [rbp+0x198],xmm0
+        // 0xbcb431d  movups [rbp+0x18C],xmm0
+        // 0xbcb4323  mov byte ptr [rbp+0x1A8],8
+        // 0xbcb432d  mov qword ptr [rbp+0x1AC],0
+        // 0xbcb4332  mov dword ptr [rbp+0x1B4],0
+        // 0xbcb4339  mov byte ptr [rbp+0x1B8],8
+        // 0xbcb4344  mov qword ptr [rbp+0x1BC],0
+        // 0xbcb434f  mov qword ptr [rbp+0x1C2],0
+        // 0xbcb4356  mov byte ptr [rbp+0x1CA],0xFF
+        // 0xbcb435d  mov byte ptr [rbp+0x178],0xF
+        // 0xbcb4367  mov dword ptr [rbp+0x174],0
+        // 0xbcb4370  mov word ptr [rbp+0x180],0
         // 0xbcb437a  mov rax,[rbx]
         // 0xbcb437d  mov [rbp+0xD0],rax
         // 0xbcb4384  mov [rbp+0xD8],rax
         // 0xbcb438b  mov eax,[rbp+0xE0]
         // 0xbcb4391  mov [rbp+0x830],eax
         // 0xbcb4397  mov rax,[rbp+0xD0]
-        // 0xbcb439e  mov [rbp+0x820],rax
+        // 0xbcb43a3  mov [rbp+0x820],rax
         // 0xbcb43ac  mov rax,[rbp+0xD8]
         // 0xbcb43b3  mov [rbp+0x828],rax
         // 0xbcb43ba  movaps [rbp+0x7E0],xmm0
@@ -272,7 +253,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         *reinterpret_cast<uint64_t*>(rbp + 0x40) = rax;
         *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(a1) + 0x90) = 0;
 
-        *reinterpret_cast<uint64_t*>(rbp + 0x48) = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(state->r14) + 8);
+        *reinterpret_cast<uint64_t*>(rbp + 0x48) = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(state->r14) + 8);
         *reinterpret_cast<uint32_t*>(rbp + 0x50) = 0x3F800000;
         __m128 xmm0 = _mm_setzero_ps();
         _mm_storeu_ps(reinterpret_cast<float*>(rbp + 0x54), xmm0);
@@ -282,7 +263,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         _mm_storeu_ps(reinterpret_cast<float*>(rbp + 0x7C), xmm0);
 
         // movsd xmm6, [0xEFD3400]
-        double xmm6_val = *g_data_efd3400;
+        double xmm6_val = native::gameData<double>(0xEFD3400);
         *reinterpret_cast<double*>(rbp + 0x8C) = xmm6_val;
         state->data_efd3400 = xmm6_val;
 
@@ -330,14 +311,14 @@ extern "C" void sub_bcb3cf0_chunk1(
         *reinterpret_cast<uint64_t*>(rbp + 0x828) = *reinterpret_cast<uint64_t*>(rbp + 0xD8);
         _mm_store_ps(reinterpret_cast<float*>(rbp + 0x7E0), xmm0);
 
-        state->r14 = *g_data_12ae24e8;
-        state->data_12ae24e8 = *g_data_12ae24e8;
-        *reinterpret_cast<uint64_t*>(rbp + 0x740) = *g_data_12ae2510;
-        state->data_12ae2510 = *g_data_12ae2510;
-        *reinterpret_cast<uint32_t*>(rbp + 0x748) = *g_data_12ae2518;
-        state->data_12ae2518 = *g_data_12ae2518;
+        state->r14 = native::gameData<uint64_t>(0x12AE24E8);
+        state->data_12ae24e8 = state->r14;
+        *reinterpret_cast<uint64_t*>(rbp + 0x740) = native::gameData<uint64_t>(0x12AE2510);
+        state->data_12ae2510 = *reinterpret_cast<uint64_t*>(rbp + 0x740);
+        *reinterpret_cast<uint32_t*>(rbp + 0x748) = native::gameData<uint32_t>(0x12AE2518);
+        state->data_12ae2518 = *reinterpret_cast<uint32_t*>(rbp + 0x748);
 
-        state->r12 = *reinterpret_cast<uint64_t*>(static_cast<uint8_t*>(state->r13) + 8);
+        state->r12 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(state->r13) + 8);
 
         *reinterpret_cast<uint64_t*>(rbp + 0x800) = 0;
         *reinterpret_cast<uint64_t*>(rbp + 0x810) = 0xF;
@@ -426,11 +407,14 @@ extern "C" void sub_bcb3cf0_chunk1(
         *reinterpret_cast<uint64_t*>(rbp + 0x40) = 0;
         *reinterpret_cast<uint64_t*>(rbp + 0x2C0) = 0;
 
-        // Allocator call
-        uint64_t alloc_this = *g_data_1233e1a8;
-        alloc_this = *reinterpret_cast<uint64_t*>(alloc_this);
-        alloc_this = *reinterpret_cast<uint64_t*>(alloc_this + 8);
-        void* rdi_val = (*g_alloc_thunk)(reinterpret_cast<void*>(alloc_this), nullptr, 0x130);
+        // Allocator call: original does call qword ptr [0xF99FFA0] (CFG thunk jmp rax)
+        // rax holds vtable[1] (allocate function) at the call site
+        uint64_t alloc_this = native::gameData<uint64_t>(0x1233E1A8);
+        alloc_this = *reinterpret_cast<uint64_t*>(alloc_this);      // *alloc_this = vtable
+        uint64_t alloc_fn_ptr = *reinterpret_cast<uint64_t*>(alloc_this + 8);  // vtable[1] = allocate fn
+        // Call the allocate function directly (bypass CFG thunk)
+        using alloc_fn = void* (*)(void* this_ptr, void* rdx, uint32_t size);
+        void* rdi_val = reinterpret_cast<alloc_fn>(alloc_fn_ptr)(reinterpret_cast<void*>(alloc_this), nullptr, 0x130);
         *reinterpret_cast<uint64_t*>(rbp + 0x2C0) = reinterpret_cast<uint64_t>(rdi_val);
 
         if (!rdi_val) {
@@ -447,7 +431,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         }
 
         // Initialize allocated object
-        *reinterpret_cast<uint64_t*>(rdi_val) = *g_data_f44be30;
+        *reinterpret_cast<uint64_t*>(rdi_val) = native::gameData<uint64_t>(0xF44BE30);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 8) = 0x3F800000;
         xmm0_val = _mm_setzero_ps();
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xC), xmm0_val);
@@ -455,7 +439,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0x20), xmm0_val);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 0x30) = 0x3F800000;
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0x34), xmm0_val);
-        *reinterpret_cast<double*>(static_cast<uint8_t*>(rdi_val) + 0x44) = *g_data_efd3400;
+        *reinterpret_cast<double*>(static_cast<uint8_t*>(rdi_val) + 0x44) = native::gameData<double>(0xEFD3400);
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0x4C), xmm0_val);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 0x5C) = 0x3F800000;
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0x60), xmm0_val);
@@ -469,7 +453,7 @@ extern "C" void sub_bcb3cf0_chunk1(
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xB4), xmm0_val);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 0xC4) = 0x3F800000;
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xC8), xmm0_val);
-        *reinterpret_cast<double*>(static_cast<uint8_t*>(rdi_val) + 0xD8) = *g_data_efd3400;
+        *reinterpret_cast<double*>(static_cast<uint8_t*>(rdi_val) + 0xD8) = native::gameData<double>(0xEFD3400);
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xE0), xmm0_val);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 0xF0) = 0x3F800000;
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xF4), xmm0_val);
@@ -494,7 +478,7 @@ extern "C" void sub_bcb3cf0_chunk1(
 
         // 0xbcb3fe9..0xbcb41cc: Setup and call sub_76a8a0, then more setup
         void* rcx2 = rbp + 0x848;
-        g_sub_76a8a0(rcx2, a2);  // 0xbcb3ff3  call 0x76A8A0
+        sub_76a8a0(rcx2, a2);  // 0xbcb3ff3  call 0x76A8A0
 
         // ... (continuing setup)
         // This is getting very long. Let me write the rest in a more compact form.
@@ -588,4 +572,13 @@ LIFT_FN(sub_bcb3cf0_chunk1, "sub_bcb3cf0_chunk1", 0xbcb3cf0, sub_bcb3cf0_chunk1,
 0xbcb5c12  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
 0xbcb5c63  call 0xE935700                                ; -> sub_e935700
 0xbcb5cc5  call 0xE935700                                ; -> sub_e935700
+0xbcb5d0a  call 0xE935700                                ; -> sub_e935700
+0xbcb5d2a  call 0x78ED0                                 ; -> sub_78ed0
+0xbcb5ddd  call qword ptr [0xF9A8C78]                    ; [data_f9a8c78] = unresolved
+0xbcb5de4  call 0x75720                                 ; -> sub_75720
+0xbcb5dea  call 0x75720                                 ; -> sub_75720
+0xbcb5df0  call 0x75740                                 ; -> sub_75740
+0xbcb5df6  call 0x75740                                 ; -> sub_75740
+0xbcb5dfc  call 0x75740                                 ; -> sub_75740
+0xbcb5e02  call 0x75740                                 ; -> sub_75740
 #endif

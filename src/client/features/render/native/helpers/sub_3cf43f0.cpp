@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_3cf43f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
     // sub_e935700 (0xe935700): tail jump to sub_392960; argument forwarded in RCX, result in RAX.

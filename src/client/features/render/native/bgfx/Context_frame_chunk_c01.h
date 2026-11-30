@@ -1,8 +1,6 @@
 // LIFT header for bgfx::Context::frame chunk 0xbc685af..0xbc687b7 (part 2/2)
 // Unit U-EX1.bc66de0.c01 — xdata::gpu::Context::frame, 1.26.62.01
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native { namespace bgfx {
 

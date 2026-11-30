@@ -2,10 +2,6 @@
 #include "sub_c2aa180.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -101,9 +97,9 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
             //   0xc2aa1dd  mov rax,[rdi]      R object+0x00 (vfptr)
             //   0xc2aa1e0  mov rax,[rax]      R vfptr[0] -> RAX
             //   0xc2aa1e3  mov rcx,rdi         RCX = object
-            //   0xc2aa1e6  call qword ptr [0xF99FFA0]   -> boundary::g_eea6040_thunk(object, vfptr[0])
+            //   0xc2aa1e6  call qword ptr [0xF99FFA0]   -> CFG call: target is RAX (vfptr[0])
             void** const vfptr = *reinterpret_cast<void***>(object);   // 0xc2aa1dd/0xc2aa1e0
-            boundary::g_eea6040_thunk(object, vfptr[0]);   // 0xc2aa1e6 call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr[0])(object);   // 0xc2aa1e6 call qword ptr [0xF99FFA0] (CFG: RAX=vfptr[0])
         }
 
         // 0xc2aa1ec  lock dec dword ptr [rdi+0xC]   W *(object+0xC)
@@ -113,9 +109,9 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
             //   0xc2aa1f2  mov rax,[rdi]      R object+0x00 (vfptr)
             //   0xc2aa1f5  mov rax,[rax+8]    R vfptr[1] -> RAX
             //   0xc2aa1f9  mov rcx,rdi         RCX = object
-            //   0xc2aa1fc  call qword ptr [0xF99FFA0]   -> boundary::g_eea6040_thunk(object, vfptr[1])
+            //   0xc2aa1fc  call qword ptr [0xF99FFA0]   -> CFG call: target is RAX (vfptr[1])
             void** const vfptr = *reinterpret_cast<void***>(object);   // 0xc2aa1f2/0xc2aa1f5
-            boundary::g_eea6040_thunk(object, vfptr[1]);   // 0xc2aa1fc call qword ptr [0xF99FFA0]
+            reinterpret_cast<void(*)(void*)>(vfptr[1])(object);   // 0xc2aa1fc call qword ptr [0xF99FFA0] (CFG: RAX=vfptr[1])
         }
     }
 
@@ -157,11 +153,7 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
                 //   0xc2aa262  xor r9d,r9d
                 //   0xc2aa265  call qword ptr [0xF9A8C78]   ; [data_f9a8c78]
                 //   0xc2aa26b  int3
-                using failfast_fn = void(__cdecl*)(void*, void*, void*, void*);
-                failfast_fn const failfast = reinterpret_cast<failfast_fn>(
-                    *reinterpret_cast<uintptr_t*>(
-                        RewriteRegistry::imageBase() + sub_c2aa180Layout::kFailfastSlotRva));
-                failfast(nullptr, nullptr, nullptr, nullptr);   // 0xc2aa265 call qword ptr [0xF9A8C78]
+                native::gameData<void(__cdecl*)(void*, void*, void*, void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);   // 0xc2aa265 call qword ptr [0xF9A8C78]
                 __debugbreak();                                 // 0xc2aa26b int3
                 __assume(false);
             }

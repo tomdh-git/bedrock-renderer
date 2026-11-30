@@ -1,7 +1,6 @@
 // LIFT 0x4e01c30 size 0x9d 1.26.62.01 sub_4e01c30
 #include "sub_4e01c30.h"
 
-#include <atomic>
 
 namespace native {
 
@@ -68,26 +67,26 @@ void sub_4e01c30(std::int32_t index, void* a1, void* a2)
     // 0x4e01c32  sub rsp,0x28
     // Callee-saved frame setup; no stack location is read by this function.
 
-    // 0x4e01c36  lea rax,[0xF2158B8]   ; jump table base (image base 0x140000000 + RVA 0xF2158B8 = VA 0x14F2158B8)
+    // 0x4e01c36  lea rax,[0xF2158B8]   ; jump table base (image base + RVA 0xF2158B8)
     // 0x4e01c3d  movsxd rcx,[rax+rcx*4]   ; entry = (int32_t)table[index], sign-extended
     // 0x4e01c41  add rcx,rax              ; target = table base + entry
     // 0x4e01c44  jmp rcx                  ; computed tail jump
     // No bounds check: any index reads the table at its real address, so the
     // same bytes the exe reads are read here.
     static const std::int32_t* const kJumpTable =
-        reinterpret_cast<const std::int32_t*>(0x14F2158B8ULL);
+        reinterpret_cast<const std::int32_t*>(native::imageBase() + 0xF2158B8);
     void* target = reinterpret_cast<void*>(
-        0x14F2158B8ULL +
+        native::imageBase() + 0xF2158B8 +
         static_cast<std::int64_t>(static_cast<std::int32_t>(kJumpTable[index])));
 
     // 0x4e01c84..0x4e01c8a   shared epilogue: add rsp,0x28; pop rdi; pop rsi; ret
-    if (target == reinterpret_cast<void*>(0x144E01C84ULL)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E01C84)) {
         return;   // 0x4e01c44  jmp rcx   -> table entry points at the epilogue
     }
 
     // 0x4e01c8b..0x4e01cc8   release the object at [a2+0x18], then
     // 0x4e01cc8  jmp 0x4E01C46   joins the [a2+8] release path below.
-    if (target == reinterpret_cast<void*>(0x144E01C8BULL)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E01C8B)) {
         // 0x4e01c8b  mov rsi,[r8+0x18]   ; obj = a2+0x18
         void* obj = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(a2) + 0x18);
@@ -129,7 +128,7 @@ void sub_4e01c30(std::int32_t index, void* a1, void* a2)
             }
         }
         // 0x4e01c92 / 0x4e01c98 / 0x4e01cb3 / 0x4e01cc8 all join here at 0x4e01c46
-    } else if (target != reinterpret_cast<void*>(0x144E01C46ULL)) {
+    } else if (target != reinterpret_cast<void*>(native::imageBase() + 0x4E01C46)) {
         // 0x4e01c44  jmp rcx   — any other table entry tail-jumps to code
         // outside this function with RCX = the target address, RDX = a1,
         // R8 = a2 forwarded unchanged.

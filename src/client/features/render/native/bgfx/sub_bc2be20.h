@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::bgfx {
 
@@ -16,10 +14,10 @@ struct sub_bc2be20_state {
     uint64_t field_0x10;          // +0x10  qword copy src->dst
     uint8_t  field_0x18[0x10];    // +0x18  16-byte zero store to dst; [0x18,0x28)
     uint64_t field_0x28;          // +0x28  dst written 0
-    uint8_t  pad_0x2C[4];         // +0x2C
     uint8_t  field_0x30;          // +0x30  byte copy src->dst (switch tag at +0x70 is separate)
     uint8_t  pad_0x31[7];         // +0x31
-    uint8_t  field_0x38[16];      // +0x38  16-byte copy src->dst
+    uint64_t field_0x38;          // +0x38  low qword of 16-byte copy src->dst
+    uint64_t field_0x40;          // +0x40  high qword of 16-byte copy; src+0x40 zeroed
     uint8_t  field_0x48[16];      // +0x48  16-byte copy src->dst; then src+0x48 zeroed
     uint64_t field_0x58;          // +0x58  qword copy src->dst
     uint64_t field_0x60;          // +0x60  pointer field: switch on byte +0x70 copies it
@@ -30,6 +28,7 @@ struct sub_bc2be20_state {
     uint64_t field_0x88;          // +0x88  qword copy src->dst
     uint64_t field_0x90;          // +0x90  qword copy src->dst
     uint8_t  field_0x98[0x18];    // +0x98  sub_e869ff0(&dst+0x98, &src+0x98) operates here
+    uint8_t  pad_0xB0[0x60];      // +0xB0  padding to reach 0x110
     uint64_t field_0x110;         // +0x110 qword move src->dst, then src+0x110 = 0
     uint8_t  field_0x118[0x124];  // +0x118 sub_5669770(&dst+0x118, &src+0x118) operates here
     uint8_t  field_0x23C[16];     // +0x23C 16-byte copy src->dst
@@ -41,10 +40,11 @@ struct sub_bc2be20_state {
     float    field_0x25C;         // +0x25C float copy src->dst
     float    field_0x260;         // +0x260 float copy src->dst
     uint8_t  field_0x264[16];     // +0x264 16-byte copy src->dst
-    uint8_t  field_0x274[15];     // +0x274 [0x274,0x283) of the 16-byte copy src->dst
-    uint8_t  field_0x283[16];     // +0x283 [0x283,0x293) 16-byte copy src->dst (overlaps +0x274 tail)
+    uint8_t  field_0x274[15];     // +0x274 [0x274,0x283) 15 bytes of 16-byte copy src->dst
+    uint8_t  field_0x283[16];     // +0x283 [0x283,0x293) 16-byte copy src->dst
     uint8_t  pad_0x293[1];        // +0x293
     uint64_t field_0x294;         // +0x294 qword copy src->dst
+    uint8_t  pad_0x29C[4];        // +0x29C padding to reach 0x2A0
 };                                // sizeof == 0x2A0
 #pragma pack(pop)
 

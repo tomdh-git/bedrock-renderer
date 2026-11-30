@@ -2,8 +2,6 @@
 #include "client/features/render/native/d3d12/sub_e87bb00.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstdlib>
 
 namespace native {
 
@@ -36,6 +34,9 @@ extern "C" void sub_e87bb00(void* self)
     std::uintptr_t rcx_adj = 0;   // adjusted rcx
     void* rax2 = nullptr;   // heap block header
     std::uint64_t patternVal = 0; // broadcast fill pattern
+    void* rcx_link = nullptr; // &rsi+0x38 (unlink path)
+    void* rdx_unlink = nullptr; // &rsi+0x38 (unlink path)
+    void* failSlotPtr = nullptr; // error path fail slot
 
     // 0xe87bb10..0xe87bb1b
     // mov rdi,[rcx+0x40]; mov rbx,[rcx+0x48]; cmp rdi,rbx
@@ -138,11 +139,11 @@ unlink_node:
     // 0xe87bbcd: mov rax,[rsi+0x38]
     rax = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(rsi) + 0x38);
     // 0xe87bbd1: lea rcx,[rsi+0x38]
-    void* rcx_link = static_cast<std::uint8_t*>(rsi) + 0x38;
+    rcx_link = static_cast<std::uint8_t*>(rsi) + 0x38;
     // 0xe87bbd5: mov r8,[rax+8]
     r8 = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(rax) + 8);
     // 0xe87bbd9: mov rdx,rcx
-    void* rdx_unlink = rcx_link;
+    rdx_unlink = rcx_link;
     // 0xe87bbdc: call 0x1F5EF50  (stl boundary)
     Boundary<void, void*, void*, void*>{"sub_1f5ef50"}(rcx_link, rdx_unlink, r8);
     // 0xe87bbe1..0xe87bbe5
@@ -283,7 +284,8 @@ fill_simple:
 error_path:
     // 0xe87bca5: call qword ptr [0xF9A8C78]  (import slot, all-zero args)
     using fail_fn = void(__cdecl*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
-    reinterpret_cast<fail_fn>(*reinterpret_cast<void**>(kFailSlotAddr))(0, 0, 0, 0);
+    failSlotPtr = native::gameData<void*>(kFailSlotAddr);
+    reinterpret_cast<fail_fn>(failSlotPtr)(0, 0, 0, 0);
     // 0xe87bcab: int3  (noreturn; the original never continues past this point)
     __assume(false);
 

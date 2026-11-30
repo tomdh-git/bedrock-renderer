@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // sub_3cf44f0 (0x3cf44f0, size 0xe3, 1.26.62.01).
 //
@@ -44,9 +42,7 @@ struct sub_3cf44f0Layout {
     static_assert(offsetof(sub_3cf44f0Entry, field10) == 0x10, "sub_3cf44f0: entry+0x10");
     static_assert(offsetof(sub_3cf44f0Entry, field18) == 0x18, "sub_3cf44f0: entry+0x18");
     static_assert(sizeof(sub_3cf44f0Entry) == 0x40, "sub_3cf44f0: entry is 0x40 bytes");
-    static constexpr std::uintptr_t kImageBase = 0x140000000ULL;   // [V: PE optional header ImageBase]
     static constexpr std::uintptr_t kRvaSlotF9a8c78 = 0xF9A8C78;  // [data_f9a8c78] indirect-call slot (RVA)
-    static constexpr std::uintptr_t kSlotVA = kImageBase + kRvaSlotF9a8c78; // 0x14F9A8C78
     static constexpr std::uintptr_t kEntryStep = 0x40;              // entry stride
     static constexpr std::uintptr_t kHeapHeaderSize = 8;            // heap size field before an allocated pointer
     static constexpr std::uintptr_t kSmallCount = 0x10;             // count < 0x10 -> zero entry
@@ -54,6 +50,5 @@ struct sub_3cf44f0Layout {
     static constexpr std::uintptr_t kMinAlloc = 0x20;               // 0x20 minimum
     static constexpr std::uintptr_t kExtra = 0x28;                  // rax + 0x28
     static constexpr std::uintptr_t kSlotTag = 0x27;                // or 0x27
-    static_assert(kImageBase + kRvaSlotF9a8c78 == 0x14F9A8C78ULL, "sub_3cf44f0: slot VA 0x14F9A8C78");
     static_assert(kEntryStep == 0x40, "sub_3cf44f0: entry stride 0x40");
 };

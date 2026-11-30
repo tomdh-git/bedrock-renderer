@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 static_assert(sizeof(std::uintptr_t) == 8, "130ee0: uintptr_t is 8 bytes on x64");
 static_assert(sizeof(std::uint32_t) == 4, "130ee0: uint32_t is 4 bytes on x64");

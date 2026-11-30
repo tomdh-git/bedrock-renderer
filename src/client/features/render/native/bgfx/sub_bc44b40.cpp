@@ -1,8 +1,7 @@
 // LIFT 0xbc44b40 size 0x133 1.26.62.01 sub_bc44b40
 #include "client/features/render/native/bgfx/sub_bc44b40.h"
+#include "client/features/render/native/Lift.h"
 
-#include <cstdlib>
-#include <cstring>
 
 // Layout assertions used by this function (full set in sub_bc44b40.h).
 static_assert(offsetof(native::bgfx::FbSlot41Dst, mSize) == 0x30,
@@ -11,20 +10,27 @@ static_assert(offsetof(native::bgfx::FbSlot41Dst, mCapacity) == 0x38,
               "sub_bc44b40 branches on/writes dst+0x38 as capacity");
 
 // Verbatim call instructions from the disassembly of [0xbc44b40, 0xbc44c73).
-// All external targets are CRT/library intrinsics (spec §5/6): the two IAT
-// calls go to the imported allocator (sub_eea6040, "malloc"), 0xEEC6EC0 is
-// memcpy, and 0x75720/0x9BC830 are noreturn CRT handlers
-// (invalid_parameter / heap failure). None are game calls needing a wrapper.
+// All external targets are resolved via native::Boundary or STL equivalents:
+//   [0xF99FFA0] = allocator allocate (IAT thunk, resolves to sub_eea6040): compiled to std::malloc (spec §5).
+//   0xEEC6EC0 = memcpy thunk: compiled to std::memcpy (spec §5).
+//   0x75720 (native_boundary.tsv: stl) and 0x9BC830 (native_boundary.tsv: alloc)
+//   are boundary callees, called through native::Boundary wrappers.
 // UNRESOLVED CALL = none.
-// 0xbc44be5  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040
-// 0xbc44c08  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040
-// 0xbc44c2b  call 0xEEC6EC0               ; -> sub_eec6ec0
-// 0xbc44c5b  call 0x9BC830                ; -> sub_9bc830
-// 0xbc44c65  call 0x75720                 ; -> sub_75720
-// 0xbc44c6d  call 0x9BC830                ; -> sub_9bc830
+// 0xbc44be5  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040 (malloc, large)
+// 0xbc44c08  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040 (malloc, small)
+// 0xbc44c2b  call 0xEEC6EC0               ; -> sub_eec6ec0 (memcpy)
+// 0xbc44c5b  call 0x9BC830                ; -> sub_9bc830 (heap failure, large alloc)
+// 0xbc44c65  call 0x75720                 ; -> sub_75720 (invalid_parameter, size < 0)
+// 0xbc44c6d  call 0x9BC830                ; -> sub_9bc830 (heap failure, small alloc)
 
-extern "C" __declspec(noreturn) void invalid_parameter(void* dst, uint8_t tag, const void* src, void* extra);
-extern "C" __declspec(noreturn) void heap_failure(uint64_t alloc_size);
+namespace {
+
+// Boundary wrappers for the classified callees (docs/data/native_boundary.tsv).
+// Addresses resolve from Sigs.json at install; both are noreturn on the paths that reach them.
+native::Boundary<void, void*> sub_75720("sub_75720");          // 0x75720: invalid_parameter-like handler, reached when size < 0; arg = dst
+native::Boundary<void, uint64_t> sub_9bc830("sub_9bc830");     // 0x9bc830: heap-failure handler, reached when allocation returns NULL; arg = alloc size
+
+} // namespace
 
 namespace native::bgfx {
 
@@ -42,7 +48,7 @@ FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint8_t tag, const FbSlot41Src* src, 
         srcData = src->mData;
     }
     if (static_cast<int64_t>(size) < 0) {                                             // 0xbc44b8a  test r14,r14 / 0xbc44b8d  js 0xBC44C65  // 0xbc44b8a..0xbc44b8d
-        invalid_parameter(dst, tag, src, extra);                                      // 0xbc44c65  call 0x75720  // 0xbc44c65..0xbc44c65
+        sub_75720(dst);                                                               // 0xbc44c65  call 0x75720  // 0xbc44c65..0xbc44c65
     }
     if (size > 0xF) {                                                                 // 0xbc44b93  cmp r14,0xF / 0xbc44b97  ja short 0xBC44BB2  // 0xbc44b93..0xbc44b97
         // 0xbc44bb2..0xbc44bc3 — size class: rdx = size | 0xF; capacity = (rdx >= 0x17) ? rdx : 0x16   // 0xbc44bb2..0xbc44bc3
@@ -55,14 +61,14 @@ FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint8_t tag, const FbSlot41Src* src, 
         void* allocated;
         if (rdx < 0xFFF) {
             allocated = std::malloc(capacity + 1);                                    // 0xbc44c01  lea r12,[r13+1] / 0xbc44c05  mov rdx,r12  // 0xbc44c01..0xbc44c05
-            if (!allocated) heap_failure(capacity + 1);                               // 0xbc44c08  call qword ptr [0xF99FFA0] / 0xbc44c0e  mov rcx,rax / 0xbc44c11  test rax,rax / 0xbc44c14  je short 0xBC44C6A / 0xbc44c55  mov rcx,r12 / 0xbc44c58  mov r12,rax / 0xbc44c5b  call 0x9BC830  // 0xbc44c08..0xbc44c5b
+            if (!allocated) sub_9bc830(capacity + 1);                                 // 0xbc44c08  call qword ptr [0xF99FFA0] / 0xbc44c0e  mov rcx,rax / 0xbc44c11  test rax,rax / 0xbc44c14  je short 0xBC44C6A / 0xbc44c55  mov rcx,r12 / 0xbc44c58  mov r12,rax / 0xbc44c5b  call 0x9BC830  // 0xbc44c08..0xbc44c5b
         } else {
             allocated = std::malloc(capacity + 0x28);                                 // 0xbc44bde  lea r12,[r13+0x28] / 0xbc44be2  mov rdx,r12  // 0xbc44bde..0xbc44be2
-            if (!allocated) heap_failure(capacity + 0x28);                            // 0xbc44be5  call qword ptr [0xF99FFA0] / 0xbc44beb  test rax,rax / 0xbc44bee  je short 0xBC44C55  // 0xbc44be5..0xbc44bee
+            if (!allocated) sub_9bc830(capacity + 0x28);                              // 0xbc44be5  call qword ptr [0xF99FFA0] / 0xbc44beb  test rax,rax / 0xbc44bee  je short 0xBC44C55  // 0xbc44be5..0xbc44bee
             uint8_t* p = reinterpret_cast<uint8_t*>(allocated);
             uintptr_t aligned = (reinterpret_cast<uintptr_t>(p) + 0x27) & ~0x1FULL;
             *reinterpret_cast<uintptr_t*>(aligned - 8) = reinterpret_cast<uintptr_t>(p);  // 0xbc44bf0  mov rcx,rax / 0xbc44bf3  add rcx,0x27 / 0xbc44bf7  and rcx,0xFFFFFFFFFFFFFFE0 / 0xbc44bfb  mov [rcx-8],rax  // 0xbc44bf0..0xbc44bfb
-            dst->mData = reinterpret_cast<void*>(aligned);                            // 0xbc44bff  jmp short 0xBC44C16 / 0xbc44c16  mov [rdi+0x20],rcx  // 0xbc44bff..0xbc44c16
+            dst->mData = reinterpret_cast<uint8_t*>(aligned);                         // 0xbc44bff  jmp short 0xBC44C16 / 0xbc44c16  mov [rdi+0x20],rcx  // 0xbc44bff..0xbc44c16
         }
         dst->mSize = size;                                                            // 0xbc44c1a  mov [rdi+0x30],r14  // 0xbc44c1a..0xbc44c1a
         dst->mCapacity = capacity;                                                    // 0xbc44c1e  mov [rdi+0x38],r13  // 0xbc44c1e..0xbc44c1e

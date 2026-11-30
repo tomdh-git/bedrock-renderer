@@ -69,6 +69,8 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     uint64_t r15 = state.r15;
     uint64_t r13 = state.r13;
     uint64_t r12 = state.r12;
+    uint64_t rcx = 0, rdx = 0, rax = 0, r9 = 0, r8 = 0;
+    uint32_t edi = 0, ecx = 0;
 
     // 0xe82aaab..0xe82ab81: Initial SIMD math operations
     // 0xe82aaab  ret far 0x44B1
@@ -86,7 +88,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     // 0xe82aac0  subps xmm11,xmm12
     state.xmm11 = _mm_sub_ps(state.xmm11, state.xmm12);
     // 0xe82aac4  movdqa xmm12,[0xF441630]
-    state.xmm12 = kData_F441630;
+    state.xmm12 = native::gameData<__m128>(0xF441630);
     // 0xe82aacd  movaps xmm2,xmm3
     state.xmm2 = state.xmm3;
     // 0xe82aad0  mulps xmm1,xmm3
@@ -104,7 +106,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     // 0xe82aae4  addps xmm10,xmm11
     state.xmm10 = _mm_add_ps(state.xmm10, state.xmm11);
     // 0xe82aae8  movdqa xmm11,[0xF08ED30]
-    state.xmm11 = kData_F08ED30;
+    state.xmm11 = native::gameData<__m128>(0xF08ED30);
     // 0xe82aaf1  shufps xmm6,xmm6,0x1B
     state.xmm6 = _mm_shuffle_ps(state.xmm6, state.xmm6, 0x1B);
     // 0xe82aaf5  movaps xmm3,[rbx+0x1B0]
@@ -166,7 +168,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     // 0xe82ab71  addps xmm1,xmm0
     state.xmm1 = _mm_add_ps(state.xmm1, state.xmm0);
     // 0xe82ab74  movaps xmm0,[0xEF40DE0]
-    state.xmm0 = kData_EF40DE0;
+    state.xmm0 = native::gameData<__m128>(0xEF40DE0);
     // 0xe82ab7b  divps xmm0,xmm1
     state.xmm0 = _mm_div_ps(state.xmm0, state.xmm1);
     // 0xe82ab7e  mulps xmm10,xmm0
@@ -174,7 +176,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     // 0xe82ab82  movaps [rbx+0x90B0],xmm10
     *reinterpret_cast<__m128*>(rbx + kOff_90B0) = state.xmm10;
     // 0xe82ab8a  movdqa xmm10,[0xF441650]
-    state.xmm10 = kData_F441650;
+    state.xmm10 = native::gameData<__m128>(0xF441650);
     // 0xe82ab93  mulps xmm7,xmm0
     state.xmm7 = _mm_mul_ps(state.xmm7, state.xmm0);
     // 0xe82ab96  movaps [rbx+0x90C0],xmm7
@@ -192,7 +194,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
 
     // 0xe82abb8..0xe82ac2b: First bounds check and vector grow
     // 0xe82abb8  mov ecx,[r14+r15*8+0x14]
-    uint32_t ecx = *reinterpret_cast<uint32_t*>(r14 + r15 * 8 + 0x14);
+    ecx = *reinterpret_cast<uint32_t*>(r14 + r15 * 8 + 0x14);
     // 0xe82abbd  cmp cx,4
     // 0xe82abc1  mov edx,4
     // 0xe82abc6  cmovae ecx,edx
@@ -202,24 +204,24 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     // 0xe82abce  shl ecx,4
     ecx <<= 4;
     // 0xe82abd1  movzx edi,cx
-    uint32_t edi = ecx & 0xFFFF;
+    edi = ecx & 0xFFFF;
     // 0xe82abd4  test al,0x10
     // 0xe82abd6  jne 0xE82B78E
     if ((edi & 0x10) == 0) {
         // 0xe82abdc  lea rdx,[rdi+r12]
-        uint64_t rdx = edi + r12;
+        rdx = edi + r12;
         // 0xe82abe0  mov rax,[rbx+0x98]
-        uint64_t rax = *reinterpret_cast<uint64_t*>(rbx + kOff_98);
+        rax = *reinterpret_cast<uint64_t*>(rbx + kOff_98);
         // 0xe82abe7  mov rax,[rax]
         rax = *reinterpret_cast<uint64_t*>(rax);
         // 0xe82abea  mov rcx,[r13]
-        uint64_t rcx = *reinterpret_cast<uint64_t*>(r13);
+        rcx = *reinterpret_cast<uint64_t*>(r13);
         // 0xe82abee  mov r9,rax
-        uint64_t r9 = rax;
+        r9 = rax;
         // 0xe82abf1  sub r9,rcx
         r9 -= rcx;
         // 0xe82abf4  mov r8,rdx
-        uint64_t r8 = rdx;
+        r8 = rdx;
         // 0xe82abf7  sub r8,r9
         r8 -= r9;
         // 0xe82abfa  jbe 0xE82BCB0
@@ -238,7 +240,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
                 // 0xe82ac1a  lea r8,[rbx+0x3B0]
                 r8 = reinterpret_cast<uint64_t>(rbx + kOff_3B0);
                 // 0xe82ac21  call 0x47E8F0
-                boundary_stl_vector_grow(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+                native::Boundary<void, void*, void*>{"sub_47e8f0"}(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
                 // 0xe82ac26  nop
                 // 0xe82ac27  jmp 0xE82BCA5
             }
@@ -447,7 +449,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82add9  subps xmm11,xmm12
         state.xmm11 = _mm_sub_ps(state.xmm11, state.xmm12);
         // 0xe82addd  movdqa xmm12,[0xF441630]
-        state.xmm12 = kData_F441630;
+        state.xmm12 = native::gameData<__m128>(0xF441630);
         // 0xe82ade6  movaps xmm2,xmm3
         state.xmm2 = state.xmm3;
         // 0xe82ade9  mulps xmm1,xmm3
@@ -465,7 +467,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82adfd  addps xmm10,xmm11
         state.xmm10 = _mm_add_ps(state.xmm10, state.xmm11);
         // 0xe82ae01  movdqa xmm11,[0xF08ED30]
-        state.xmm11 = kData_F08ED30;
+        state.xmm11 = native::gameData<__m128>(0xF08ED30);
         // 0xe82ae0a  shufps xmm6,xmm6,0x1B
         state.xmm6 = _mm_shuffle_ps(state.xmm6, state.xmm6, 0x1B);
         // 0xe82ae0e  movaps xmm3,[rbx+0x1B0]
@@ -527,7 +529,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82ae8a  addps xmm1,xmm0
         state.xmm1 = _mm_add_ps(state.xmm1, state.xmm0);
         // 0xe82ae8d  movaps xmm0,[0xEF40DE0]
-        state.xmm0 = kData_EF40DE0;
+        state.xmm0 = native::gameData<__m128>(0xEF40DE0);
         // 0xe82ae94  divps xmm0,xmm1
         state.xmm0 = _mm_div_ps(state.xmm0, state.xmm1);
         // 0xe82ae97  mulps xmm10,xmm0
@@ -535,7 +537,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82ae9b  movaps [rbx+0x9130],xmm10
         *reinterpret_cast<__m128*>(rbx + kOff_9130) = state.xmm10;
         // 0xe82aea3  movdqa xmm10,[0xF441650]
-        state.xmm10 = kData_F441650;
+        state.xmm10 = native::gameData<__m128>(0xF441650);
         // 0xe82aeac  mulps xmm7,xmm0
         state.xmm7 = _mm_mul_ps(state.xmm7, state.xmm0);
         // 0xe82aeaf  movaps [rbx+0x9140],xmm7
@@ -601,7 +603,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
                 // 0xe82af33  lea r8,[rbx+0x3B0]
                 r8 = reinterpret_cast<uint64_t>(rbx + kOff_3B0);
                 // 0xe82af3a  call 0x47E8F0
-                boundary_stl_vector_grow(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+                native::Boundary<void, void*, void*>{"sub_47e8f0"}(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
                 // 0xe82af3f  nop
                 // 0xe82af40  jmp 0xE82BD0D
             }
@@ -611,13 +613,13 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
 
     // 0xe82af45..0xe82b0eb: Third matrix case (different source pointer)
     // 0xe82af45  movd xmm0,[rbx+0x90AC]
-    state.xmm0 = _mm_cvtsi32_si128(*reinterpret_cast<int32_t*>(rbx + 0x90AC));
+    state.xmm0 = _mm_castsi128_ps(_mm_cvtsi32_si128(*reinterpret_cast<int32_t*>(rbx + 0x90AC)));
     // 0xe82af4d  punpcklwd xmm0,xmm9
-    state.xmm0 = _mm_unpacklo_epi16(state.xmm0, state.xmm9);
+    state.xmm0 = _mm_castsi128_ps(_mm_unpacklo_epi16(_mm_castps_si128(state.xmm0), _mm_castps_si128(state.xmm9)));
     // 0xe82af52  cvtdq2ps xmm0,xmm0
-    state.xmm0 = _mm_cvtepi32_ps(state.xmm0);
+    state.xmm0 = _mm_cvtepi32_ps(_mm_castps_si128(state.xmm0));
     // 0xe82af55  movaps xmm8,[0xEFD3400]
-    state.xmm8 = kData_EFD3400;
+    state.xmm8 = native::gameData<__m128>(0xEFD3400);
     // 0xe82af5d  divps xmm8,xmm0
     state.xmm8 = _mm_div_ps(state.xmm8, state.xmm0);
     // 0xe82af61  mov edi,[r14+r15*8+0x10]
@@ -657,7 +659,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
                 // 0xe82afac  lea r8,[rbx+0x3B0]
                 r8 = reinterpret_cast<uint64_t>(rbx + kOff_3B0);
                 // 0xe82afb3  call 0x47E8F0
-                boundary_stl_vector_grow(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+                native::Boundary<void, void*, void*>{"sub_47e8f0"}(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
                 // 0xe82afb8  nop
                 // 0xe82afb9  jmp 0xE82BDAF
             }
@@ -864,7 +866,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82b178  subps xmm11,xmm12
         state.xmm11 = _mm_sub_ps(state.xmm11, state.xmm12);
         // 0xe82b17c  movdqa xmm12,[0xF441630]
-        state.xmm12 = kData_F441630;
+        state.xmm12 = native::gameData<__m128>(0xF441630);
         // 0xe82b185  movaps xmm2,xmm3
         state.xmm2 = state.xmm3;
         // 0xe82b188  mulps xmm1,xmm3
@@ -882,7 +884,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82b19c  addps xmm10,xmm11
         state.xmm10 = _mm_add_ps(state.xmm10, state.xmm11);
         // 0xe82b1a0  movdqa xmm11,[0xF08ED30]
-        state.xmm11 = kData_F08ED30;
+        state.xmm11 = native::gameData<__m128>(0xF08ED30);
         // 0xe82b1a9  shufps xmm6,xmm6,0x1B
         state.xmm6 = _mm_shuffle_ps(state.xmm6, state.xmm6, 0x1B);
         // 0xe82b1ad  movaps xmm3,[rbx+0x1B0]
@@ -944,7 +946,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82b229  addps xmm1,xmm0
         state.xmm1 = _mm_add_ps(state.xmm1, state.xmm0);
         // 0xe82b22c  movaps xmm0,[0xEF40DE0]
-        state.xmm0 = kData_EF40DE0;
+        state.xmm0 = native::gameData<__m128>(0xEF40DE0);
         // 0xe82b233  divps xmm0,xmm1
         state.xmm0 = _mm_div_ps(state.xmm0, state.xmm1);
         // 0xe82b236  mulps xmm10,xmm0
@@ -952,7 +954,7 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
         // 0xe82b23a  movaps [rbx+0x90F0],xmm10
         *reinterpret_cast<__m128*>(rbx + kOff_90F0) = state.xmm10;
         // 0xe82b242  movdqa xmm10,[0xF441650]
-        state.xmm10 = kData_F441650;
+        state.xmm10 = native::gameData<__m128>(0xF441650);
         // 0xe82b24b  mulps xmm7,xmm0
         state.xmm7 = _mm_mul_ps(state.xmm7, state.xmm0);
         // 0xe82b24e  movaps [rbx+0x9100],xmm7
@@ -983,6 +985,8 @@ void step_e824ab7_c04(ChunkState_e824ab7_c04& state) {
     state.r13 = r13;
     state.r12 = r12;
 }
+
+static_assert(sizeof(ChunkState_e824ab7_c04) == 304, "ChunkState_e824ab7_c04 size mismatch");
 
 } // namespace d3d12
 } // namespace native

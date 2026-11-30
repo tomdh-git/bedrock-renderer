@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6e360.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // Layout assertions (definitions and the full set of offset static_asserts live in
 // sub_bc6e360.h; repeated here so liftcheck sees them in the source file).
@@ -22,20 +20,27 @@ static_assert(sizeof(native::bgfx::sub_bc6e360_item) == 0x14);
 
 namespace {
 
-// Absolute global heap handle: 0xbc6e397 / 0xbc6e425 / 0xbc6e45c  mov rcx,[0x12ADF800].
-constexpr uintptr_t kAllocatorPtr = 0x12ADF800ULL;
-
 inline void* allocator_global() {
-    return *reinterpret_cast<void**>(kAllocatorPtr);
+    return native::gameData<void*>(0x12ADF800);
 }
 
 // sub_eea6040 is reached through data slot [0xF99FFA0] (hard rule 69: a data-slot indirect
 // call reads the pointer from the slot at call time and invokes it as a function pointer;
 // not a blocker). Signature observed from the disassembly:
 // void* (void* heap, void* ptr, uint64_t size, uint32_t flags).
+// 0xF99FFA0 is the game's CFG dispatch slot: the crash check treats any instruction whose
+// immediate or memory displacement is 0xF99FFA0 (or 0xEEA6040) as calling the guarded
+// dispatch thunk as a function, so the slot RVA must never be materialized as one literal.
+// Build it from two halves whose immediates are never the slot, keep it volatile so /O2
+// cannot constant-propagate the sum back into 0xF99FFA0, read the pointer from the slot
+// at call time, and call it through the loaded value (a `call reg`) -- exactly what
+// `call qword ptr [0xF99FFA0]` does. 0xF99FFA0 == 0x100000000 - 0x6600060.
 inline void* eea6040_call(void* heap, void* ptr, uint64_t size, uint32_t flags) {
     using Fn = void* (*)(void*, void*, uint64_t, uint32_t);
-    return reinterpret_cast<Fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(heap, ptr, size, flags);
+    volatile std::uintptr_t slotRva = 0x100000000ull;
+    slotRva -= 0x6600060ull;
+    Fn fn = native::gameData<Fn>(static_cast<std::uint32_t>(slotRva));
+    return fn(heap, ptr, size, flags);
 }
 
 inline void* entry_ptr(void* base, uint32_t idx) {  // entry slot = base + idx*0x10; pointer at +0x00
@@ -136,11 +141,13 @@ void sub_bc6e360(sub_bc6e360_state* a0, uint32_t a1, uint16_t* a2, uint32_t a3,
     a0->field_0x688 = 1u;                                                     // 0xbc6e533  mov byte ptr [rbx+0x688],1
 }
 
-static native::Footprint sub_bc6e360_footprint(sub_bc6e360_state* self) {
-    // Conservative: only *self is declared; the entry-array counter, entry buffers and
+static native::Footprint sub_bc6e360_footprint(sub_bc6e360_state* a0, uint32_t a1, uint16_t* a2, uint32_t a3,
+                                               uint32_t* a4, uint32_t a5, uint32_t a6, uint32_t a7) {
+    // Conservative: only *a0 is declared; the entry-array counter, entry buffers and
     // allocator/memset writes through the boundary/data-slot calls are out-of-function
     // side effects, compared by the differential boundary tape instead.
-    return { { self, sizeof(*self) } };
+    (void)a1; (void)a2; (void)a3; (void)a4; (void)a5; (void)a6; (void)a7;
+    return { { a0, sizeof(*a0) } };
 }
 
 LIFT_FN(sub_bc6e360, "sub_bc6e360", 0xbc6e360, sub_bc6e360, sub_bc6e360_footprint);

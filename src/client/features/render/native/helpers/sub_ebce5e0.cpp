@@ -90,6 +90,8 @@ std::int32_t sub_ebce5e0_lifted(const char* str, std::int32_t maxlen) {
             return (std::int32_t)(p - str);      // 0xebce5fe sub eax,ecx ; 0xebce600 ret
         }
     }
+} // sub_ebce5e0_lifted
+
 } // namespace native
 
-LIFT_FN(sub_ebce5e0, "sub_ebce5e0", 0xEBCE5E0, sub_ebce5e0_lifted, nullptr);
+LIFT_FN(sub_ebce5e0, "sub_ebce5e0", 0xEBCE5E0, native::sub_ebce5e0_lifted, nullptr);

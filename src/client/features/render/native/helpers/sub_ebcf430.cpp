@@ -1,9 +1,6 @@
 // LIFT 0xebcf430 size 0x2a 1.26.62.01 sub_ebcf430
 #include "sub_ebcf430.h"
 
-#include <atomic>
-#include <string>
-#include <vector>
 
 #include "client/features/render/native/Lift.h"
 
@@ -67,10 +64,10 @@ int32_t sub_ebcf430_lifted(void* a1 [[maybe_unused]], int32_t a2 [[maybe_unused]
     // 0xebcf43a  mov [rsp+0x20],rdi   -> frame.rdi_save  (offset 0x68)
     // 0xebcf43f  push r14             -> frame.r14_save  (offset 0x40; [entry RSP-8])
     // 0xebcf441  sub rsp,0x40          (frame base already assumes the post-sub RSP)
+    frame.r14_save = saved_r14;
     frame.rbp_save = saved_rbp;
     frame.rsi_save = saved_rsi;
     frame.rdi_save = saved_rdi;
-    frame.r14_save = saved_r14;
 
     // 0xebcf445  mov rsi,r9
     // 0xebcf448  mov rbp,r8
@@ -94,6 +91,6 @@ int32_t sub_ebcf430_lifted(void* a1 [[maybe_unused]], int32_t a2 [[maybe_unused]
     __assume(false);
 }
 
-} // namespace native
-
 LIFT_FN(sub_ebcf430, "sub_ebcf430", 0xEBCF430, sub_ebcf430_lifted, nullptr);
+
+} // namespace native

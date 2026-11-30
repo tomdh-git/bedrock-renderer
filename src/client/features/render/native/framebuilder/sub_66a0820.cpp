@@ -2,7 +2,6 @@
 #include "client/features/render/native/framebuilder/sub_66a0820.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
 
 namespace native {
 
@@ -42,15 +41,15 @@ void* sub_66a0820(void* a0) {
 
 slow_path:
     // 0x66a0841  mov ecx,[0x129FB168]          ; R data_129FB168
-    std::uint32_t counter = *reinterpret_cast<std::uint32_t*>(kGlobalCounter);
+    std::uint32_t counter = native::gameData<std::uint32_t>(kGlobalCounter);
     // 0x66a0847  mov eax,[0x128767C8]          ; R data_128767C8
-    std::uint32_t tls_index = *reinterpret_cast<std::uint32_t*>(kGlobalTlsIndex);
+    std::uint32_t tls_index = native::gameData<std::uint32_t>(kGlobalTlsIndex);
     // 0x66a04d  mov rdx,gs:[0x58]             ; R TEB
     // 0x66a056  mov rdx,[rdx+rax*8]           ; R TEB slot array
     std::uintptr_t teb = __readgsqword(0x58);
     std::uintptr_t* slot_array = *reinterpret_cast<std::uintptr_t**>(teb + tls_index * 8);
     // 0x66a05a  lea rax,[0x129FB158]          ; R data_129FB158 (address)
-    void* slow_ret = reinterpret_cast<void*>(kGlobalSlowRetPtr);
+    void* slow_ret = reinterpret_cast<void*>(native::imageBase() + kGlobalSlowRetPtr);
     // 0x66a061  cmp ecx,[rdx+4]               ; compare counter vs slot_array[1]
     // 0x66a067  jg short 0x66a06f
     if (counter > *reinterpret_cast<std::uint32_t*>(slot_array + 1)) {
@@ -67,19 +66,19 @@ error_path:
     void* saved_ret = slow_ret;
     // 0x66a072  lea rcx,[0x129FB168]
     // 0x66a079  call 0xE938CB0                ; sub_e938cb0
-    sub_e938cb0(kGlobalCounter);
+    sub_e938cb0(native::imageBase() + kGlobalCounter);
     // 0x66a07e  cmp dword ptr [0x129FB168],0xFFFFFFFF
     // 0x66a085  jne short 0x66a09f
-    if (*reinterpret_cast<std::uint32_t*>(kGlobalCounter) != 0xFFFFFFFFu) {
+    if (native::gameData<std::uint32_t>(kGlobalCounter) != 0xFFFFFFFFu) {
         goto return_saved;
     }
 
     // 0x66a087  lea rcx,[0x675DEA0]
     // 0x66a08e  call 0xE935740                ; sub_e935740
-    sub_e935740(kGlobalCallbackPtr);
+    sub_e935740(native::imageBase() + kGlobalCallbackPtr);
     // 0x66a093  lea rcx,[0x129FB168]
     // 0x66a09a  call 0xE938D70                ; sub_e938d70
-    sub_e938d70(kGlobalCounter);
+    sub_e938d70(native::imageBase() + kGlobalCounter);
 
 return_saved:
     // 0x66a09f  mov rax,rsi
@@ -88,12 +87,6 @@ return_saved:
 }
 
 // Footprint: the function writes no memory directly (all writes are via boundary callees).
-// The only observable state changes are through the three os boundary calls.
-// For V2 differential verification, we declare an empty footprint because the lifted
-// function itself performs no writes; the boundary calls are recorded/replayed separately.
-// However, the original *does* read globals and TEB. The footprint mechanism snapshots
-// regions before/after; since we don't write them, an empty footprint is correct.
-// (If the boundary wrappers are recorded, their effects are compared via the tape.)
 static native::Footprint sub_66a0820Footprint(void* /*a0*/) {
     return {}; // no direct writes by this function
 }

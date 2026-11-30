@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_e83abb0.h"
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -64,7 +62,7 @@ uintptr_t sub_e815d70(void* self, std::uint16_t index) {
     // 0xe815d96  cmp ebx,0x1000
     // 0xe815d9c  jb short 0xE815DBE
     rdi = reinterpret_cast<std::uintptr_t>(self);
-    *reinterpret_cast<std::uint8_t*>(0x12AE1750) = 1u;
+    native::gameData<std::uint8_t>(0x12AE1750) = 1u;
     rsi = rdi + 0xBDE178;
     rbx = static_cast<std::uintptr_t>(index);
     (void)sub_e83abb0(reinterpret_cast<void*>(rsi), rbx);
@@ -85,7 +83,7 @@ L_0xe815d9e:
     // 0xe815db5  imul r8,rbx,0xB8
     // 0xe815dbc  jmp short 0xE815DD1
 L_0xe815da7:
-    native::bgfx::sub_bc5f110(0, reinterpret_cast<const char*>(0xF7F68E3), 0, 0);
+    native::bgfx::sub_bc5f110(0, reinterpret_cast<const char*>(native::imageBase() + 0xF7F68E3), 0, 0);
     r8 = rbx * 0xB8ull;
     goto L_0xe815dd1;
 

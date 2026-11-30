@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -30,6 +28,9 @@ namespace native::bgfx {
 
 // Slice of the a0 object: only offsets the function touches are real fields;
 // everything between them is padding that carries no meaning [V].
+// Fields are laid out in ascending offset order so every inter-field pad is
+// non-negative; the listing touches the offsets in call order, not declaration
+// order (e.g. w_0x1DE534C at +0x1DE534C sits below w_0x1DFB48C at +0x1DFB48C).
 struct A0 {
     std::byte pad_0x0000[0x1C0];
     void* p_0x1C0;                                // +0x1C0 [V]: lea rdi,[rcx+0x1C0] at 0xbc6ee1d;
@@ -39,26 +40,27 @@ struct A0 {
                                                   // byte base for the r14-relative reads below
     std::byte pad_0x1CFD0D0[0x1DDD308 - 0x1CFD0D0];
     std::uint16_t w_0x1DDD308;                    // +0x1DDD308 [V]: movzx eax,word ptr [rbx+0x1DDD308] at 0xbc6ee6e
+    std::byte pad_0x1DDD30A[0x1DE1348 - 0x1DDD30A];
     std::uint16_t w_0x1DE1348;                    // +0x1DE1348 [V] at 0xbc6ee79
-    std::byte pad_0x1DE134A[0x1DFB48C - 0x1DE134A];
-    std::uint16_t w_0x1DFB48C;                    // +0x1DFB48C [V] at 0xbc6ee84
-    std::byte pad_0x1DFB48E[0x1DE534C - 0x1DFB48E];
+    std::byte pad_0x1DE134A[0x1DE534C - 0x1DE134A];
     std::uint16_t w_0x1DE534C;                    // +0x1DE534C [V] at 0xbc6ee8f
-    std::byte pad_0x1DE534E[0x1DFBE94 - 0x1DE534E];
-    std::uint16_t w_0x1DFBE94;                    // +0x1DFBE94 [V] at 0xbc6ee9a
-    std::byte pad_0x1DFBE96[0x1DF145C - 0x1DFBE96];
-    std::uint16_t w_0x1DF145C;                    // +0x1DF145C [V] at 0xbc6eea5
-    std::byte pad_0x1DF145E[0x1DED458 - 0x1DF145E];
-    std::uint16_t w_0x1DED458;                    // +0x1DED458 [V] at 0xbc6eeb0
-    std::byte pad_0x1DED45A[0x1DF7478 - 0x1DED45A];
-    std::uint16_t w_0x1DF7478;                    // +0x1DF7478 [V] at 0xbc6eebe
-    std::byte pad_0x1DF747A[0x1DFB690 - 0x1DF747A];
-    std::uint16_t w_0x1DFB690;                    // +0x1DFB690 [V] at 0xbc6eecc
-    std::byte pad_0x1DFB692[0x1DE9454 - 0x1DFB692];
-    std::uint16_t w_0x1DE9454;                    // +0x1DE9454 [V] at 0xbc6eeda
-    std::byte pad_0x1DE9456[0x1DE9350 - 0x1DE9456];
+    std::byte pad_0x1DE534E[0x1DE9350 - 0x1DE534E];
     std::uint16_t w_0x1DE9350;                    // +0x1DE9350 [V] at 0xbc6eee8
-    std::byte pad_0x1DE9352[0x1EBF1D8 - 0x1DE9352];
+    std::byte pad_0x1DE9352[0x1DE9454 - 0x1DE9352];
+    std::uint16_t w_0x1DE9454;                    // +0x1DE9454 [V] at 0xbc6eeda
+    std::byte pad_0x1DE9456[0x1DED458 - 0x1DE9456];
+    std::uint16_t w_0x1DED458;                    // +0x1DED458 [V] at 0xbc6eeb0
+    std::byte pad_0x1DED45A[0x1DF145C - 0x1DED45A];
+    std::uint16_t w_0x1DF145C;                    // +0x1DF145C [V] at 0xbc6eeac
+    std::byte pad_0x1DF145E[0x1DF7478 - 0x1DF145E];
+    std::uint16_t w_0x1DF7478;                    // +0x1DF7478 [V] at 0xbc6eebe
+    std::byte pad_0x1DF747A[0x1DFB48C - 0x1DF747A];
+    std::uint16_t w_0x1DFB48C;                    // +0x1DFB48C [V] at 0xbc6ee84
+    std::byte pad_0x1DFB48E[0x1DFB690 - 0x1DFB48E];
+    std::uint16_t w_0x1DFB690;                    // +0x1DFB690 [V] at 0xbc6eecc
+    std::byte pad_0x1DFB692[0x1DFBE94 - 0x1DFB692];
+    std::uint16_t w_0x1DFBE94;                    // +0x1DFBE94 [V] at 0xbc6ee9a
+    std::byte pad_0x1DFBE96[0x1EBF1D8 - 0x1DFBE96];
     std::uint8_t block_0x1EBF1D8[16];             // +0x1EBF1D8 [V]: movdqu xmm0,[rbx+0x1EBF1D8] at 0xbc6eef6
 };
 static_assert(offsetof(A0, p_0x1C0) == 0x1C0, "sub_0xbc6ee00: A0::p_0x1C0 at +0x1C0");
