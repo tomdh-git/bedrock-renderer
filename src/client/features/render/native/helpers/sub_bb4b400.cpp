@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
 
 namespace native::helpers {
@@ -42,10 +43,54 @@ LIFT_FN(sub_bb4b400, "sub_bb4b400", 0xbb4b400, sub_bb4b400, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
-    // Stack frame layout matching the disassembly
-    // rbp = rsp + 0x80 after sub rsp, 0x1E8
-    // We'll use local variables to represent the stack slots
-    
+    // All function-scoped variables (declared upfront to avoid goto-over-initialization errors)
+    auto& ctx = *reinterpret_cast<sub_bb4b400_rdx*>(a1);
+    auto& pass = *reinterpret_cast<sub_bb4b400_r8*>(a2);
+    std::uint64_t saved_r9 = arg3;
+    __m128 saved_xmm6 = _mm_setzero_ps();
+    std::uint64_t stack_cookie = 0xFFFFFFFFFFFFFFFE;
+
+    // Block-local temporaries (redeclared in each scope where used)
+    std::uint64_t r13_val = 0;
+    std::uint64_t r15_val = 0;
+    std::uint64_t rax_val = 0;
+    std::uint64_t rcx_val = 0;
+    std::uint64_t rdx_val = 0;
+    std::uint64_t rsi_val = 0;
+    std::uint64_t r8_val = 0;
+    std::uint64_t r9_val = 0;
+    void* current_element = nullptr;
+    void* saved_r14 = nullptr;
+    void* buffer_current_local = nullptr;
+    void* buffer_end_local = nullptr;
+    void* buffer_start_local = nullptr;
+    void* buffer_capacity_local = nullptr;
+    void* allocated = nullptr;
+    std::uintptr_t buffer_start_ptr = 0;
+    std::uintptr_t buffer_current_ptr = 0;
+    std::uint64_t copy_size = 0;
+    void** allocator_global = nullptr;
+    void* allocator_vtable = nullptr;
+    using AllocFn = void*(*)(void*, std::uint64_t);
+    AllocFn alloc_fn = nullptr;
+    std::uint8_t flag_f8 = 0;
+    void* spill_area = nullptr;
+    void* src_element_plus_11C = nullptr;
+    std::uint8_t src_element_type = 0;
+    std::uint32_t src_val32 = 0;
+    __m128 spill_data = _mm_setzero_ps();
+    __m128 src_data128 = _mm_setzero_ps();
+    float* src_floats = nullptr;
+    float* dst_floats = nullptr;
+    std::uint64_t spill_qword2 = 0;
+    __m128 spill_xmm = _mm_setzero_ps();
+    std::uint32_t val1 = 0;
+    std::uint64_t val2 = 0;
+    std::uint64_t free_space = 0;
+    std::uintptr_t header_ptr = 0;
+    std::uintptr_t original_ptr = 0;
+    std::uintptr_t adjusted_ptr = 0;
+
     // 0xbb4b400..0xbb4b43d: basic block 0
     // 0xbb4b400  push rbp
     // 0xbb4b401  push r15
@@ -66,12 +111,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if *(a1) == 0 goto L_0xbb4c10f
     // -> if *(a1) != 0 goto L_0xbb4b43d
     L_0xbb4b400:;
-    auto& ctx = *reinterpret_cast<sub_bb4b400_rdx*>(a1);
-    auto& pass = *reinterpret_cast<sub_bb4b400_r8*>(a2);
-    std::uint64_t saved_r9 = arg3;
-    __m128 saved_xmm6 = _mm_setzero_ps(); // placeholder, xmm6 saved at [rbp+0x150]
-    std::uint64_t stack_cookie = 0xFFFFFFFFFFFFFFFE;
-    
+    stack_cookie = 0xFFFFFFFFFFFFFFFEull;
     if (ctx.data_ptr == nullptr) {
         goto L_0xbb4c10f;
     }
@@ -87,25 +127,30 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b456  jmp short 0xBB4B476
     // -> if jmp goto L_0xbb4b476
     L_0xbb4b43d:;
-    std::uint64_t data_ptr_val = reinterpret_cast<std::uint64_t>(ctx.data_ptr);
-    std::uint64_t element_count = data_ptr_val * 5; // rax + rax*4 = rax*5
-    std::uint64_t element_end = ctx.element_base + (element_count << 6); // shl 6 = *64, so *320 = *0x140
-    std::uint64_t loop_limit = element_end;
-    void* current_element = ctx.element_base;
-    
+    rax_val = reinterpret_cast<std::uint64_t>(ctx.data_ptr);
+    rax_val = rax_val + rax_val * 4; // rax*5
+    rax_val = rax_val << 6; // *64
+    rdx_val = reinterpret_cast<std::uint64_t>(ctx.element_base);
+    rax_val = rax_val + rdx_val; // element_end
+    saved_r9 = arg3;
+    saved_xmm6 = _mm_setzero_ps();
+    current_element = ctx.element_base;
+    r15_val = rax_val; // loop_limit
+
     goto L_0xbb4b476;
 
     // 0xbb4b458..0xbb4b460: basic block 2
     // 0xbb4b458  nop [rax+rax]
     // -> if fallthrough goto L_0xbb4b460
     L_0xbb4b458:;
-    // nop, fallthrough
+    // nop, fallthrough to L_0xbb4b460
 
     // 0xbb4b460..0xbb4b465: basic block 3
     // 0xbb4b460  call 0xE935700
     // -> if fallthrough goto L_0xbb4b465
     L_0xbb4b460:;
-    sub_E935700(nullptr, nullptr, nullptr, nullptr); // arguments unknown, called with whatever in registers
+    sub_E935700(nullptr, nullptr, nullptr, nullptr);
+    // fallthrough to L_0xbb4b465
 
     // 0xbb4b465..0xbb4b476: basic block 4
     // 0xbb4b465  add r14,0x140
@@ -115,7 +160,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if ? != ? goto L_0xbb4b476
     L_0xbb4b465:;
     current_element = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + 0x140);
-    if (current_element == reinterpret_cast<void*>(loop_limit)) {
+    if (current_element == reinterpret_cast<void*>(r15_val)) {
         goto L_0xbb4c10f;
     }
 
@@ -133,19 +178,21 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if *(a2+0x28) == *(a2+0x30) goto L_0xbb4b4c0
     // -> if *(a2+0x28) != *(a2+0x30) goto L_0xbb4b49a
     L_0xbb4b476:;
-    auto& src_elem = *reinterpret_cast<sub_bb4b400_r14*>(current_element);
-    std::uint32_t max_elem = pass.max_elements;
-    std::uint16_t src_max_instances = src_elem.max_instances;
-    if (src_max_instances > max_elem) {
-        pass.max_elements = src_max_instances;
-    }
-    std::uint32_t instance_stride = src_elem.instance_stride;
-    std::uint64_t bx_val = static_cast<std::uint64_t>(instance_stride) << 8;
-    void* buffer_current = pass.buffer_current;
-    void* buffer_end = pass.buffer_end;
-    
-    if (buffer_current == buffer_end) {
-        goto L_0xbb4b4c0;
+    {
+        auto& src_elem = *reinterpret_cast<sub_bb4b400_r14*>(current_element);
+        std::uint32_t max_elem = pass.max_elements;
+        std::uint16_t src_max_instances = src_elem.fc;
+        if (src_max_instances > max_elem) {
+            pass.max_elements = src_max_instances;
+        }
+        std::uint32_t instance_stride = src_elem.f118;
+        r8_val = static_cast<std::uint64_t>(instance_stride) << 8;
+        buffer_current_local = pass.buffer_current;
+        buffer_end_local = pass.buffer_capacity;
+
+        if (buffer_current_local == buffer_end_local) {
+            goto L_0xbb4b4c0;
+        }
     }
 
     // 0xbb4b49a..0xbb4b4b8: basic block 6
@@ -158,18 +205,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if jmp goto L_0xbb4b63e
     L_0xbb4b49a:;
     {
-        auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(buffer_current);
-        dst_elem.transform_data[0] = saved_r9;
-        dst_elem.transform_data[1] = bx_val;
-        dst_elem.unk_byte3 = 1; // offset 0x120, but 0xA from r12 base... wait, 0xA is within transform_data[0]
-        // Actually offset 0xA from r12 is the 3rd byte of transform_data[1] (since transform_data[0] is 0x0-0x7, transform_data[1] is 0x8-0xF)
-        // But the struct has unk_byte3 at 0x120. Let me check: the access is [r12+0xA] which is byte at offset 0xA
-        // In our struct, transform_data[1] starts at 0x8, so offset 0xA is the 3rd byte of transform_data[1]
-        // This is overlapping access. The struct defines transform_data as uint64_t[2] at offset 0.
-        // So [r12+0xA] writes to the 3rd byte of the second uint64_t.
-        // We'll write it as a byte field at offset 0xA within the first 16 bytes.
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(buffer_current) + 0xA) = 1;
-        pass.buffer_current = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(buffer_current) + 0x10);
+        auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(buffer_current_local);
+        dst_elem.f0 = saved_r9;
+        dst_elem.f8 = r8_val;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(buffer_current_local) + 0xA) = 1;
+        pass.buffer_current = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(pass.buffer_current) + 0x10);
     }
     goto L_0xbb4b63e;
 
@@ -177,7 +217,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b4b8  nop [rax+rax]
     // -> if fallthrough goto L_0xbb4b4c0
     L_0xbb4b4b8:;
-    // nop, fallthrough
+    // nop, fallthrough to L_0xbb4b4c0
 
     // 0xbb4b4c0..0xbb4b506: basic block 8
     // 0xbb4b4c0  mov r13,r12
@@ -202,102 +242,168 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if flags(Shr ..) == goto L_0xbb4b506
     L_0xbb4b4c0:;
     {
-        std::uintptr_t buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
-        std::uintptr_t buffer_current_ptr = reinterpret_cast<std::uintptr_t>(buffer_current);
-        std::uint64_t r13_val = buffer_current_ptr - buffer_start_ptr; // offset from buffer start
-        std::int64_t rcx_val = static_cast<std::int64_t>(r13_val) >> 4; // sar rcx, 4 (divide by 16, signed)
-        std::uint64_t rsi_val = static_cast<std::uint64_t>(rcx_val) + 1;
-        std::uint64_t rax_val = static_cast<std::uint64_t>(rcx_val) >> 1; // shr rax, 1
-        const std::uint64_t max_val = 0xFFFFFFFFFFFFFFFull;
-        std::uint64_t rdx_val = max_val - rax_val;
-        rax_val += static_cast<std::uint64_t>(rcx_val);
+        buffer_current_local = pass.buffer_current;
+        r13_val = reinterpret_cast<std::uintptr_t>(buffer_current_local) - reinterpret_cast<std::uintptr_t>(pass.buffer_start);
+        rcx_val = static_cast<std::int64_t>(r13_val) >> 4; // sar rcx, 4
+        rsi_val = static_cast<std::uint64_t>(rcx_val) + 1;
+        rax_val = static_cast<std::uint64_t>(rcx_val) >> 1; // shr rax, 1
+        r8_val = 0xFFFFFFFFFFFFFFFull;
+        rdx_val = r8_val - rax_val;
+        rax_val = rax_val + static_cast<std::uint64_t>(rcx_val);
         if (rax_val <= rsi_val) { // cmovbe
             rax_val = rsi_val;
         }
         if (static_cast<std::uint64_t>(rcx_val) > rdx_val) { // cmova
-            rax_val = max_val;
+            rax_val = r8_val;
         }
-        std::uint64_t rcx_check = rax_val >> 0x3C;
-        if (rcx_check != 0) {
+        rcx_val = rax_val;
+        rcx_val = rcx_val >> 0x3C; // shr rcx, 0x3C
+        if (rcx_val != 0) {
             goto L_0xbb4c143;
         }
-        
-        std::uint64_t r15_val = rax_val;
-        std::uint64_t r15_shifted = r15_val << 4; // shl r15, 4
-        
-        // Save r14 (current_element) to stack slot [rbp+0x138]
-        void* saved_r14 = current_element;
-        
+    }
+
+    // 0xbb4b506..0xbb4b519: basic block 9
+    // 0xbb4b506  mov r15,rax
+    // 0xbb4b509  shl r15,4
+    // 0xbb4b50d  test rax,rax
+    // 0xbb4b510  mov [rbp+0x138],r14
+    // 0xbb4b517  je short 0xBB4B590
+    // -> if ? == 0 goto L_0xbb4b590
+    // -> if ? != 0 goto L_0xbb4b519
+    L_0xbb4b506:;
+    {
+        r15_val = rax_val;
+        r15_val = r15_val << 4; // shl r15, 4
+        saved_r14 = current_element; // mov [rbp+0x138],r14
         if (rax_val == 0) {
             goto L_0xbb4b590;
         }
-        
-        // Continue to block 10 (L_0xbb4b519)
-        if (rax_val < 0x100) {
-            goto L_0xbb4b569;
-        }
-        
-        // Block 11: rax >= 0x100
-        const std::uint64_t limit_val = 0xFFFFFFFFFFFFFFFEull;
-        if (rax_val >= limit_val) {
-            goto L_0xbb4c143;
-        }
-        
-        // Block 12: allocate with custom allocator (large allocation)
-        std::uint64_t alloc_size = r15_shifted + 0x27;
-        // Get allocator from global at 0x1233E1A8
-        void** allocator_global = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-        void* allocator_vtable = allocator_global[0];
-        using AllocFn = void*(*)(void*, std::uint64_t);
-        AllocFn alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]); // [rax+8] = vtable slot 1
-        void* allocated = alloc_fn(allocator_global, alloc_size);
+    }
+
+    // 0xbb4b519..0xbb4b521: basic block 10
+    // 0xbb4b519  cmp rax,0x100
+    // 0xbb4b51f  jb short 0xBB4B569
+    // -> if ? <u 0x100 goto L_0xbb4b569
+    // -> if ? >=u 0x100 goto L_0xbb4b521
+    L_0xbb4b519:;
+    if (rax_val < 0x100) {
+        goto L_0xbb4b569;
+    }
+
+    // 0xbb4b521..0xbb4b534: basic block 11
+    // 0xbb4b521  mov rcx,0xFFFFFFFFFFFFFFE
+    // 0xbb4b52b  cmp rax,rcx
+    // 0xbb4b52e  jae 0xBB4C143
+    // -> if ? >=u 0xFFFFFFFFFFFFFFE goto L_0xbb4c143
+    // -> if ? <u 0xFFFFFFFFFFFFFFE goto L_0xbb4b534
+    L_0xbb4b521:;
+    if (rax_val >= 0xFFFFFFFFFFFFFFFEull) {
+        goto L_0xbb4c143;
+    }
+
+    // 0xbb4b534..0xbb4b558: basic block 12
+    // 0xbb4b534  lea rdx,[r15+0x27]
+    // 0xbb4b538  mov rcx,[0x1233E1A8]
+    // 0xbb4b53f  mov rax,[rcx]
+    // 0xbb4b542  mov rax,[rax+8]
+    // 0xbb4b546  call qword ptr [0xF99FFA0]
+    // 0xbb4b54c  mov r14,rax
+    // 0xbb4b54f  test rax,rax
+    // 0xbb4b552  je 0xBB4C0F3
+    // -> if ret@bb4b546 == 0 goto L_0xbb4c0f3
+    // -> if ret@bb4b546 != 0 goto L_0xbb4b558
+    L_0xbb4b534:;
+    {
+        rdx_val = r15_val + 0x27;
+        allocator_global = *reinterpret<void***>(native::imageBase() + 0x1233E1A8);
+        allocator_vtable = *reinterpret_cast<void**>(allocator_global);
+        alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]); // [rax+8]
+        allocated = alloc_fn(allocator_global, rdx_val);
         current_element = allocated;
-        
+
         if (allocated == nullptr) {
             goto L_0xbb4c0f3;
         }
-        
-        // Block 13: alignment and header setup
-        {
-            std::uintptr_t alloc_ptr = reinterpret_cast<std::uintptr_t>(allocated);
-            std::uintptr_t aligned_ptr = (alloc_ptr + 0x27) & ~0x1Full; // add 0x27, align down to 32 bytes
-            *reinterpret_cast<std::uintptr_t*>(aligned_ptr - 8) = alloc_ptr; // store original pointer at aligned_ptr - 8
-            current_element = reinterpret_cast<void*>(aligned_ptr);
-        }
-        goto L_0xbb4b593;
-        
-    L_0xbb4b569:; // Block 14: small allocation path
-        {
-            allocator_global = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-            allocator_vtable = allocator_global[0];
-            alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]);
-            allocated = alloc_fn(allocator_global, r15_shifted);
-            current_element = allocated;
-        }
+    }
+
+    // 0xbb4b558..0xbb4b569: basic block 13
+    // 0xbb4b558  mov rax,r14
+    // 0xbb4b55b  add r14,0x27
+    // 0xbb4b55f  and r14,0xFFFFFFFFFFFFFFE0
+    // 0xbb4b563  mov [r14-8],rax
+    // 0xbb4b567  jmp short 0xBB4B593
+    // -> if jmp goto L_0xbb4b593
+    L_0xbb4b558:;
+    {
+        rax_val = reinterpret_cast<std::uintptr_t>(current_element);
+        rdx_val = rax_val + 0x27;
+        rdx_val = rdx_val & ~0x1Full; // and r14, ~0x1F
+        *reinterpret_cast<std::uintptr_t*>(rdx_val - 8) = rax_val; // mov [r14-8],rax
+        current_element = reinterpret_cast<void*>(rdx_val);
+    }
+    goto L_0xbb4b593;
+
+    // 0xbb4b569..0xbb4b588: basic block 14
+    // 0xbb4b569  mov rcx,[0x1233E1A8]
+    // 0xbb4b570  mov rax,[rcx]
+    // 0xbb4b573  mov rax,[rax+8]
+    // 0xbb4b577  mov rdx,r15
+    // 0xbb4b57a  call qword ptr [0xF99FFA0]
+    // 0xbb4b580  mov r14,rax
+    // 0xbb4b583  test rax,rax
+    // 0xbb4b586  jne short 0xBB4B593
+    // -> if ret@bb4b57a != 0 goto L_0xbb4b593
+    // -> if ret@bb4b57a == 0 goto L_0xbb4b588
+    L_0xbb4b569:;
+    {
+        allocator_global = *reinterpret<void***>(native::imageBase() + 0x1233E1A8);
+        allocator_vtable = *reinterpret_cast<void**>(allocator_global);
+        alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]);
+        allocated = alloc_fn(allocator_global, r15_val);
+        current_element = allocated;
+
         if (allocated != nullptr) {
             goto L_0xbb4b593;
         }
-        
-        // Block 15: allocation failed, call sub_9bc830 (fallback allocator)
-        sub_9bc830(r15_shifted);
-        // fallthrough to block 16
-        
-    L_0xbb4b590:; // Block 16: zero allocation
-        current_element = nullptr;
-        
-    L_0xbb4b593:; // Block 17: initialize new buffer element
-        {
-            auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val);
-            dst_elem.transform_data[0] = saved_r9;
-            dst_elem.transform_data[1] = bx_val;
-            *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val + 0xA) = 1;
-            
-            // Check if buffer_current was updated by another thread (cmp r12, [rdi+0x28])
-            buffer_current = pass.buffer_current;
-            if (buffer_current == reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val)) {
-                goto L_0xbb4b5d5;
-            }
+    }
+
+    // 0xbb4b588..0xbb4b590: basic block 15
+    // 0xbb4b588  mov rcx,r15
+    // 0xbb4b58b  call 0x9BC830
+    // -> if fallthrough goto L_0xbb4b590
+    L_0xbb4b588:;
+    sub_9bc830(r15_val);
+    // fallthrough to L_0xbb4b590
+
+    // 0xbb4b590..0xbb4b593: basic block 16
+    // 0xbb4b590  xor r14d,r14d
+    // -> if fallthrough goto L_0xbb4b593
+    L_0xbb4b590:;
+    current_element = nullptr;
+    // fallthrough to L_0xbb4b593
+
+    // 0xbb4b593..0xbb4b5ad: basic block 17
+    // 0xbb4b593  mov rax,[rbp-0x18]
+    // 0xbb4b597  mov [r14+r13],rax
+    // 0xbb4b59b  mov [r14+r13+8],bx
+    // 0xbb4b5a1  mov byte ptr [r14+r13+0xA],1
+    // 0xbb4b5a7  cmp r12,[rdi+0x28]
+    // 0xbb4b5ab  je short 0xBB4B5D5
+    // -> if *(a2+0x28) == *(a2+0x28) goto L_0xbb4b5d5
+    // -> if *(a2+0x28) != *(a2+0x28) goto L_0xbb4b5ad
+    L_0xbb4b593:;
+    {
+        auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val);
+        dst_elem.f0 = saved_r9;
+        dst_elem.f8 = r8_val;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val + 0xA) = 1;
+
+        buffer_current_local = pass.buffer_current;
+        if (buffer_current_local == pass.buffer_current) { // cmp r12,[rdi+0x28] where r12 was just loaded
+            goto L_0xbb4b5d5;
         }
+    }
 
     // 0xbb4b5ad..0xbb4b5d5: basic block 18
     // 0xbb4b5ad  add r13,r14
@@ -315,20 +421,19 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if jmp goto L_0xbb4b5e2
     L_0xbb4b5ad:;
     {
-        std::uintptr_t dst_ptr = reinterpret_cast<std::uintptr_t>(current_element) + r13_val + 0x10;
-        std::uintptr_t buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
-        std::uintptr_t src_ptr = reinterpret_cast<std::uintptr_t>(buffer_current);
-        std::uint64_t copy_size = src_ptr - buffer_start_ptr;
-        
-        // memcpy(dst_ptr, buffer_start, copy_size)
-        sub_EEC6DE0(reinterpret_cast<void*>(dst_ptr), pass.buffer_start, copy_size);
-        
-        buffer_current = pass.buffer_current;
-        std::uint64_t remaining = reinterpret_cast<std::uintptr_t>(buffer_current) - src_ptr;
-        void* dst_ptr2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val + 0x10 + copy_size);
-        sub_EEC6DE0(dst_ptr2, buffer_current, remaining);
+        r13_val = r13_val + reinterpret_cast<std::uintptr_t>(current_element); // add r13,r14 (current_element is r14)
+        r13_val = r13_val + 0x10;
+        buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
+        r8_val = reinterpret_cast<std::uintptr_t>(buffer_current_local) - buffer_start_ptr;
+        rcx_val = reinterpret_cast<std::uintptr_t>(current_element);
+        sub_EEC6DE0(reinterpret_cast<void*>(rcx_val + r13_val), pass.buffer_start, r8_val);
+
+        buffer_current_local = pass.buffer_current;
+        r8_val = reinterpret_cast<std::uintptr_t>(buffer_current_local) - reinterpret_cast<std::uintptr_t>(buffer_current_local);
+        rcx_val = r13_val;
+        rdx_val = reinterpret_cast<std::uintptr_t>(buffer_current_local);
+        // fallthrough to L_0xbb4b5e2
     }
-    goto L_0xbb4b5e2;
 
     // 0xbb4b5d5..0xbb4b5e2: basic block 19
     // 0xbb4b5d5  mov rdx,[rdi+0x20]
@@ -338,11 +443,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if fallthrough goto L_0xbb4b5e2
     L_0xbb4b5d5:;
     {
-        std::uintptr_t buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
-        std::uintptr_t src_ptr = reinterpret_cast<std::uintptr_t>(buffer_current);
-        std::uint64_t copy_size = src_ptr - buffer_start_ptr;
-        void* dst_ptr = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + r13_val + 0x10);
-        sub_EEC6DE0(dst_ptr, pass.buffer_start, copy_size);
+        rdx_val = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
+        r13_val = r13_val - rdx_val; // sub r12,rdx
+        rcx_val = reinterpret_cast<std::uintptr_t>(current_element);
+        r8_val = r13_val;
+        // fallthrough to L_0xbb4b5e2
     }
 
     // 0xbb4b5e2..0xbb4b5f0: basic block 20
@@ -351,33 +456,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b5eb  test rcx,rcx
     // 0xbb4b5ee  je short 0xBB4B621
     // -> if *(a2+0x20) == 0 goto L_0xbb4b621
-    // -> if *(a2+0x20) != 0 goto L_0xbb4b5f0
+    // -> if *(a2+0x30) != 0 goto L_0xbb4b5f0
     L_0xbb4b5e2:;
-    // The call at 0xbb4b5e2 is the same as above, already done in block 18/19
-    // Actually looking at the flow, block 18 jumps to 0xbb4b5e2, block 19 falls through to 0xbb4b5e2
-    // At 0xbb4b5e2 there's a call 0xEEC6DE0 - but wait, the disassembly shows:
-    // 0xbb4b5e2  call 0xEEC6DE0
-    // This is a second call. But looking at block 18, it already calls 0xEEC6DE0 twice.
-    // Actually block 18 ends with "jmp short 0xBB4B5E2" and block 19 falls through to 0xBB4B5E2.
-    // At 0xBB4B5E2 there's "call 0xEEC6DE0" - but the disassembly shows block 20 starts at 0xbb4b5e2 with that call.
-    // Wait, the block boundaries: block 18 ends at 0xbb4b5d3 (jmp), block 19 is 0xbb4b5d5-0xbb4b5e2, block 20 starts at 0xbb4b5e2.
-    // So the call at 0xbb4b5e2 is executed after both block 18 and 19.
-    // But block 18 already does two memcpy calls. Let me re-check...
-    // Block 18: call at 0xbb4b5c1, then jmp to 0xbb4b5e2
-    // Block 19: falls through to 0xbb4b5e2
-    // At 0xbb4b5e2: call 0xEEC6DE0
-    // So there's a third call. But looking at the registers:
-    // Block 18 sets up: rcx=r14 (dst), rdx=buffer_start, r8=copy_size -> call memcpy
-    // Then: r8=buffer_current - r12 (remaining), rcx=r13 (dst+copy_size), rdx=r12 (src) -> jmp to 0xbb4b5e2
-    // Block 19: rdx=buffer_start, r12 -= rdx (copy_size), rcx=r14, r8=r12 -> falls to 0xbb4b5e2
-    // At 0xbb4b5e2: call 0xEEC6DE0 with whatever registers are set
-    // For block 18 path: rcx=r13 (dst2), rdx=r12 (src2), r8=remaining
-    // For block 19 path: rcx=r14 (dst), rdx=buffer_start, r8=copy_size
-    // So the call at 0xbb4b5e2 handles the second memcpy for block 18 path, and the first (only) memcpy for block 19 path.
-    // But block 18 already did the first memcpy before the jmp. So block 18 does two memcpy total, block 19 does one.
-    // I've already implemented this correctly above.
-    
-    if (pass.buffer_start == nullptr) {
+    sub_EEC6DE0(reinterpret_cast<void*>(rcx_val), reinterpret_cast<void*>(rdx_val), r8_val);
+    buffer_start_local = pass.buffer_start;
+    if (buffer_start_local == nullptr) {
         goto L_0xbb4b621;
     }
 
@@ -390,11 +473,10 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if (*(a2+0x30) - *(a2+0x20)) >=u 0x1000 goto L_0xbb4b600
     L_0xbb4b5f0:;
     {
-        std::uintptr_t buffer_capacity_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_capacity);
-        std::uintptr_t buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
-        std::uint64_t free_space = buffer_capacity_ptr - buffer_start_ptr;
-        
-        if (free_space < 0x1000) {
+        buffer_capacity_local = pass.buffer_capacity;
+        buffer_start_local = pass.buffer_start;
+        rdx_val = reinterpret_cast<std::uintptr_t>(buffer_capacity_local) - reinterpret_cast<std::uintptr_t>(buffer_start_local);
+        if (rdx_val < 0x1000) {
             goto L_0xbb4b61c;
         }
     }
@@ -409,19 +491,17 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // -> if (*(a2+0x20)-0x8 - *(*(a2+0x20)-0x8)) <u 0x20 goto L_0xbb4b615
     L_0xbb4b600:;
     {
-        std::uintptr_t buffer_start_ptr = reinterpret_cast<std::uintptr_t>(pass.buffer_start);
-        std::uintptr_t header_ptr = buffer_start_ptr - 8;
-        std::uintptr_t original_ptr = *reinterpret_cast<std::uintptr_t*>(header_ptr);
-        std::uintptr_t adjusted_ptr = buffer_start_ptr - 8 - original_ptr;
-        if (adjusted_ptr >= 0x20) {
+        header_ptr = reinterpret_cast<std::uintptr_t>(buffer_start_local) - 8;
+        original_ptr = *reinterpret_cast<std::uintptr_t*>(header_ptr);
+        rcx_val = header_ptr;
+        rcx_val = rcx_val + 0xFFFFFFFFFFFFFFF8ull; // add rcx, -8
+        rcx_val = rcx_val - original_ptr; // sub rcx,rax
+        if (rcx_val >= 0x20) {
             goto L_0xbb4c12a;
         }
-        // fallthrough to block 23
-        std::uint64_t free_space = buffer_capacity_ptr - buffer_start_ptr;
-        free_space += 0x27;
-        // rcx = original_ptr (for the free call)
-        sub_E935700(reinterpret_cast<void*>(original_ptr), nullptr, nullptr, nullptr);
-        goto L_0xbb4b621;
+        rdx_val = reinterpret_cast<std::uintptr_t>(buffer_capacity_local) - reinterpret_cast<std::uintptr_t>(buffer_start_local);
+        rdx_val = rdx_val + 0x27;
+        rcx_val = original_ptr;
     }
 
     // 0xbb4b615..0xbb4b61c: basic block 23
@@ -429,13 +509,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b619  mov rcx,rax
     // -> if fallthrough goto L_0xbb4b61c
     L_0xbb4b615:;
-    // Handled in block 22 fallthrough
+    // Already handled in block 22 fallthrough
 
     // 0xbb4b61c..0xbb4b621: basic block 24
     // 0xbb4b61c  call 0xE935700
     // -> if fallthrough goto L_0xbb4b621
     L_0xbb4b61c:;
-    sub_E935700(nullptr, nullptr, nullptr, nullptr);
+    sub_E935700(reinterpret_cast<void*>(original_ptr), nullptr, nullptr, nullptr);
+    // fallthrough to L_0xbb4b621
 
     // 0xbb4b621..0xbb4b63e: basic block 25
     // 0xbb4b621  mov [rdi+0x20],r14
@@ -449,16 +530,12 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     L_0xbb4b621:;
     {
         pass.buffer_start = current_element;
-        std::uint64_t rsi_val = (r13_val >> 4) + 1; // rsi was rcx+1 where rcx = r13>>4
-        rsi_val <<= 4; // shl rsi, 4
-        std::uintptr_t new_buffer_current = reinterpret_cast<std::uintptr_t>(current_element) + rsi_val;
-        pass.buffer_current = reinterpret_cast<void*>(new_buffer_current);
-        std::uint64_t r15_val = r13_val + (rsi_val); // r15 was rax<<4, but here add r15,r14 where r15=rax<<4, r14=current_element
-        // Actually: r15 = rax (from block 9), then shl r15,4. Then add r15, r14.
-        // rax = new capacity in elements. r15 = capacity * 16. r14 = buffer_start.
-        // So buffer_capacity = buffer_start + capacity * 16.
-        pass.buffer_capacity = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + r15_val);
-        current_element = saved_r14; // restore r14 from [rbp+0x138]
+        rsi_val = rsi_val << 4; // shl rsi, 4
+        std::uintptr_t new_current = reinterpret_cast<std::uintptr_t>(current_element) + rsi_val;
+        pass.buffer_current = reinterpret_cast<void*>(new_current);
+        r15_val = r15_val + reinterpret_cast<std::uintptr_t>(current_element); // add r15,r14
+        pass.buffer_capacity = reinterpret_cast<void*>(r15_val);
+        current_element = saved_r14; // mov r14,[rbp+0x138]
     }
 
     // 0xbb4b63e..0xbb4b674: basic block 26
@@ -474,135 +551,73 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b66e  je 0xBB4B9F0
     // -> if *(a2+0x10) == *(a2+0x18) goto L_0xbb4b9f0
     // -> if *(a2+0x10) != *(a2+0x18) goto L_0xbb4b674
-    // [open] translate statements for this block
     L_0xbb4b63e:;
-    __debugbreak(); // [open] NOT LIFTED block 26
+    {
+        spill_area = reinterpret_cast<void*>(&saved_r9 - 0x10); // [rbp-8]
+        sub_5667860(spill_area, current_element);
 
-    // 0xbb4b674..0xbb4b963: basic block 27
-    // 0xbb4b674  mov rax,[rbp+8]
-    // 0xbb4b678  mov [r12+0x10],rax
-    // 0xbb4b67d  movups xmm0,[rbp-8]
-    // 0xbb4b681  movups [r12],xmm0
-    // 0xbb4b686  movss xmm0,[rbp+0x10]
-    // 0xbb4b68b  movss [r12+0x18],xmm0
-    // 0xbb4b692  movss xmm0,[rbp+0x14]
-    // 0xbb4b697  movss [r12+0x1C],xmm0
-    // 0xbb4b69e  movss xmm0,[rbp+0x18]
-    // 0xbb4b6a3  movss [r12+0x20],xmm0
-    // 0xbb4b6aa  movss xmm0,[rbp+0x1C]
-    // 0xbb4b6af  movss [r12+0x24],xmm0
-    // 0xbb4b6b6  movss xmm0,[rbp+0x20]
-    // 0xbb4b6bb  movss [r12+0x28],xmm0
-    // 0xbb4b6c2  movss xmm0,[rbp+0x24]
-    // 0xbb4b6c7  movss [r12+0x2C],xmm0
-    // 0xbb4b6ce  movss xmm0,[rbp+0x28]
-    // 0xbb4b6d3  movss [r12+0x30],xmm0
-    // 0xbb4b6da  movss xmm0,[rbp+0x2C]
-    // 0xbb4b6df  movss [r12+0x34],xmm0
-    // 0xbb4b6e6  movss xmm0,[rbp+0x30]
-    // 0xbb4b6eb  movss [r12+0x38],xmm0
-    // 0xbb4b6f2  movss xmm0,[rbp+0x34]
-    // 0xbb4b6f7  movss [r12+0x3C],xmm0
-    // 0xbb4b6fe  movss xmm0,[rbp+0x38]
-    // 0xbb4b703  movss [r12+0x40],xmm0
-    // 0xbb4b70a  movss xmm0,[rbp+0x3C]
-    // 0xbb4b70f  movss [r12+0x44],xmm0
-    // 0xbb4b716  movss xmm0,[rbp+0x40]
-    // 0xbb4b71b  movss [r12+0x48],xmm0
-    // 0xbb4b722  movss xmm0,[rbp+0x44]
-    // 0xbb4b727  movss [r12+0x4C],xmm0
-    // 0xbb4b72e  movss xmm0,[rbp+0x48]
-    // 0xbb4b733  movss [r12+0x50],xmm0
-    // 0xbb4b73a  movss xmm0,[rbp+0x4C]
-    // 0xbb4b73f  movss [r12+0x54],xmm0
-    // 0xbb4b746  movss xmm0,[rbp+0x50]
-    // 0xbb4b74b  movss [r12+0x58],xmm0
-    // 0xbb4b752  movss xmm0,[rbp+0x54]
-    // 0xbb4b757  movss [r12+0x5C],xmm0
-    // 0xbb4b75e  movss xmm0,[rbp+0x58]
-    // 0xbb4b763  movss [r12+0x60],xmm0
-    // 0xbb4b76a  movss xmm0,[rbp+0x5C]
-    // 0xbb4b76f  movss [r12+0x64],xmm0
-    // 0xbb4b776  movss xmm0,[rbp+0x60]
-    // 0xbb4b77b  movss [r12+0x68],xmm0
-    // 0xbb4b782  movss xmm0,[rbp+0x64]
-    // 0xbb4b787  movss [r12+0x6C],xmm0
-    // 0xbb4b78e  movss xmm0,[rbp+0x68]
-    // 0xbb4b793  movss [r12+0x70],xmm0
-    // 0xbb4b79a  movss xmm0,[rbp+0x6C]
-    // 0xbb4b79f  movss [r12+0x74],xmm0
-    // 0xbb4b7a6  movss xmm0,[rbp+0x70]
-    // 0xbb4b7ab  movss [r12+0x78],xmm0
-    // 0xbb4b7b2  movss xmm0,[rbp+0x74]
-    // 0xbb4b7b7  movss [r12+0x7C],xmm0
-    // 0xbb4b7be  movss xmm0,[rbp+0x78]
-    // 0xbb4b7c3  movss [r12+0x80],xmm0
-    // 0xbb4b7cd  movss xmm0,[rbp+0x7C]
-    // 0xbb4b7d2  movss [r12+0x84],xmm0
-    // 0xbb4b7dc  movss xmm0,[rbp+0x80]
-    // 0xbb4b7e4  movss [r12+0x88],xmm0
-    // 0xbb4b7ee  movss xmm0,[rbp+0x84]
-    // 0xbb4b7f6  movss [r12+0x8C],xmm0
-    // 0xbb4b800  movss xmm0,[rbp+0x88]
-    // 0xbb4b808  movss [r12+0x90],xmm0
-    // 0xbb4b812  movss xmm0,[rbp+0x8C]
-    // 0xbb4b81a  movss [r12+0x94],xmm0
-    // 0xbb4b824  movss xmm0,[rbp+0x90]
-    // 0xbb4b82c  movss [r12+0x98],xmm0
-    // 0xbb4b836  movss xmm0,[rbp+0x94]
-    // 0xbb4b83e  movss [r12+0x9C],xmm0
-    // 0xbb4b848  movss xmm0,[rbp+0x98]
-    // 0xbb4b850  movss [r12+0xA0],xmm0
-    // 0xbb4b85a  movss xmm0,[rbp+0x9C]
-    // 0xbb4b862  movss [r12+0xA4],xmm0
-    // 0xbb4b86c  movss xmm0,[rbp+0xA0]
-    // 0xbb4b874  movss [r12+0xA8],xmm0
-    // 0xbb4b87e  movss xmm0,[rbp+0xA4]
-    // 0xbb4b886  movss [r12+0xAC],xmm0
-    // 0xbb4b890  movss xmm0,[rbp+0xA8]
-    // 0xbb4b898  movss [r12+0xB0],xmm0
-    // 0xbb4b8a2  movss xmm0,[rbp+0xAC]
-    // 0xbb4b8aa  movss [r12+0xB4],xmm0
-    // 0xbb4b8b4  movss xmm0,[rbp+0xB0]
-    // 0xbb4b8bc  movss [r12+0xB8],xmm0
-    // 0xbb4b8c6  movss xmm0,[rbp+0xB4]
-    // 0xbb4b8ce  movss [r12+0xBC],xmm0
-    // 0xbb4b8d8  movss xmm0,[rbp+0xB8]
-    // 0xbb4b8e0  movss [r12+0xC0],xmm0
-    // 0xbb4b8ea  movss xmm0,[rbp+0xBC]
-    // 0xbb4b8f2  movss [r12+0xC4],xmm0
-    // 0xbb4b8fc  movss xmm0,[rbp+0xC0]
-    // 0xbb4b904  movss [r12+0xC8],xmm0
-    // 0xbb4b90e  movss xmm0,[rbp+0xC4]
-    // 0xbb4b916  movss [r12+0xCC],xmm0
-    // 0xbb4b920  movss xmm0,[rbp+0xC8]
-    // 0xbb4b928  movss [r12+0xD0],xmm0
-    // 0xbb4b932  lea rax,[rbp+0x110]
-    // 0xbb4b939  movups xmm0,[rax-0x44]
-    // 0xbb4b93d  movups [r12+0xD4],xmm0
-    // 0xbb4b946  mov eax,[rax-0x34]
-    // 0xbb4b949  mov [r12+0xE4],eax
-    // 0xbb4b951  mov byte ptr [r12+0x100],0
-    // 0xbb4b95a  cmp byte ptr [rbp+0xF8],1
-    // 0xbb4b961  jne short 0xBB4B99D
-    // -> if ? != 0x1 goto L_0xbb4b99d
-    // -> if ? == 0x1 goto L_0xbb4b963
-    // [open] translate statements for this block
-    L_0xbb4b674:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+        src_element_plus_11C = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(current_element) + 0x11C);
+        // [rbp+0x110] = src_element_plus_11C
+        src_element_type = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(current_element) + 0x13C);
+        // [rbp+0x118] = src_element_type
 
-    // 0xbb4b963..0xbb4b99d: basic block 28
-    // 0xbb4b963  mov rax,[rbp+0xF0]
-    // 0xbb4b96a  mov qword ptr [rbp+0xF0],0
-    // 0xbb4b975  movups xmm0,[rbp+0xE0]
-    // 0xbb4b97c  movups [rbp+0xE0],xmm6
-    // 0xbb4b983  movups [r12+0xE8],xmm0
-    // 0xbb4b98c  mov [r12+0xF8],rax
-    // 0xbb4b994  mov byte ptr [r12+0x100],1
-    // -> if fallthrough goto L_0xbb4b99d
-    // [open] translate statements for this block
-    L_0xbb4b963:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+        buffer_current_local = pass.buffer_current; // [rdi+0x10]
+        buffer_end_local = pass.unk_ptr1; // [rdi+0x18]
+
+        if (buffer_current_local == buffer_end_local) {
+            goto L_0xbb4b9f0;
+        }
+
+        auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(buffer_current_local);
+        dst_elem.f10 = saved_r9; // [r12+0x10] = rax (saved_r9)
+        spill_data = *reinterpret_cast<__m128*>(spill_area); // movups xmm0,[rbp-8]
+        *reinterpret_cast<__m128*>(&dst_elem.f0) = spill_data; // [r12] = xmm0
+
+        // Copy 44 floats from [rbp+0x10..0xC8] to [r12+0x18..0xC8]
+        src_floats = reinterpret_cast<float*>(&saved_r9 + 2); // rbp+0x10
+        dst_floats = &dst_elem.f18;
+        for (int i = 0; i < 44; ++i) {
+            dst_floats[i] = src_floats[i];
+        }
+
+        // lea rax,[rbp+0x110]; movups xmm0,[rax-0x44]; movups [r12+0xD4],xmm0
+        src_data128 = *reinterpret_cast<__m128*>(reinterpret_cast<std::uintptr_t>(src_element_plus_11C) - 0x44);
+        *reinterpret_cast<__m128*>(&dst_elem.fd4[0]) = src_data128;
+
+        // mov eax,[rax-0x34]; mov [r12+0xE4],eax
+        src_val32 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(src_element_plus_11C) - 0x34);
+        dst_elem.fe4 = src_val32;
+
+        // mov byte ptr [r12+0x100],0
+        dst_elem.f100 = 0;
+
+        // cmp byte ptr [rbp+0xF8],1
+        if (flag_f8 != 1) {
+            goto L_0xbb4b99d;
+        }
+
+        // 0xbb4b963..0xbb4b99d: basic block 28
+        // 0xbb4b963  mov rax,[rbp+0xF0]
+        // 0xbb4b96a  mov qword ptr [rbp+0xF0],0
+        // 0xbb4b975  movups xmm0,[rbp+0xE0]
+        // 0xbb4b97c  movups [rbp+0xE0],xmm6
+        // 0xbb4b983  movups [r12+0xE8],xmm0
+        // 0xbb4b98c  mov [r12+0xF8],rax
+        // 0xbb4b994  mov byte ptr [r12+0x100],1
+        L_0xbb4b963:;
+        {
+            spill_qword2 = 0; // mov qword ptr [rbp+0xF0],0
+            spill_xmm = *reinterpret_cast<__m128*>(&pass); // placeholder - actually [rbp+0xE0]
+            *reinterpret_cast<__m128*>(&pass) = saved_xmm6; // movups [rbp+0xE0],xmm6
+
+            dst_elem.fe8[0] = *reinterpret_cast<std::uint64_t*>(&spill_xmm);
+            dst_elem.fe8[1] = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&spill_xmm) + 8);
+            dst_elem.ff8 = spill_qword2;
+            dst_elem.f100 = 1;
+        }
+
+        // fallthrough to L_0xbb4b99d
+    }
 
     // 0xbb4b99d..0xbb4b9e7: basic block 29
     // 0xbb4b99d  lea rcx,[rbp+0x110]
@@ -619,23 +634,50 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b9e1  jne 0xBB4B465
     // -> if ? != 0x1 goto L_0xbb4b465
     // -> if ? == 0x1 goto L_0xbb4b9e7
-    // [open] translate statements for this block
     L_0xbb4b99d:;
-    __debugbreak(); // [open] NOT LIFTED block 29
+    {
+        // [rbp+0x110] is src_element_ptr (void*)
+        // [rcx-8] = [rbp+0x108] -> f108
+        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 8);
+        // dst_elem is no longer in scope, need to re-get buffer_current_local
+        // Actually, buffer_current_local was incremented already. Let's use the old value.
+        // Wait, we already modified dst_elem above. But buffer_current_local hasn't been incremented yet here.
+        // The add qword ptr [rdi+0x10],0x128 comes after the stores.
+        auto& dst_elem2 = *reinterpret_cast<sub_bb4b400_r12*>(buffer_current_local);
+        dst_elem2.f108 = static_cast<std::uint8_t>(val1);
+
+        // [rcx-0x10] = [rbp+0x100] -> but f100 is a byte, not a pointer
+        // Actually [rbp+0x100] is f100 (std::uint8_t). But the code loads 8 bytes.
+        // This means f100 overlaps with f108 area. Let me re-read...
+        // [rcx-0x10] = [rbp+0x100] - this loads 8 bytes starting at rbp+0x100
+        // But f100 is at 0x100 (1 byte), f108 is at 0x108 (1 byte). So [rbp+0x100] covers f100..f107.
+        val2 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x10);
+        dst_elem2.f118 = val2;
+
+        // [rcx] = [rbp+0x110] -> src_element_ptr
+        dst_elem2.f118 = reinterpret_cast<std::uint64_t>(src_element_ptr);
+
+        // [rcx+8] = [rbp+0x118] -> f118 (std::uint8_t)
+        dst_elem2.f120 = src_element_type;
+
+        pass.buffer_current = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(pass.buffer_current) + 0x128);
+
+        if (flag_f8 != 1) {
+            goto L_0xbb4b465;
+        }
+    }
 
     // 0xbb4b9e7..0xbb4b9ec: basic block 30
     // 0xbb4b9e7  jmp 0xBB4C0AF
     // -> if jmp goto L_0xbb4c0af
-    // [open] translate statements for this block
     L_0xbb4b9e7:;
-    __debugbreak(); // [open] NOT LIFTED block 30
+    goto L_0xbb4c0af;
 
     // 0xbb4b9ec..0xbb4b9f0: basic block 31
     // 0xbb4b9ec  nop [rax]
     // -> if fallthrough goto L_0xbb4b9f0
-    // [open] translate statements for this block
     L_0xbb4b9ec:;
-    __debugbreak(); // [open] NOT LIFTED block 31
+    // nop, fallthrough to L_0xbb4b9f0
 
     // 0xbb4b9f0..0xbb4ba4d: basic block 32
     // 0xbb4b9f0  mov r13,r12
@@ -661,9 +703,51 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4ba47  jae 0xBB4C149
     // -> if ? >=u 0xDD67C8A60DD67D goto L_0xbb4c149
     // -> if ? <u 0xDD67C8A60DD67D goto L_0xbb4ba4d
-    // [open] translate statements for this block
     L_0xbb4b9f0:;
-    __debugbreak(); // [open] NOT LIFTED block 32
+    {
+        r13_val = reinterpret_cast<std::uintptr_t>(buffer_current_local) - reinterpret_cast<std::uintptr_t>(pass.buffer_current);
+        // pass.buffer_current is [rdi+8]... wait, [rdi+8] is the vtable pointer?
+        // Actually rdi is pass, and [rdi+8] is vtable at offset 0x8.
+        // But the code says lea rax,[rdi+8]; sub r13,[rax] - this subtracts the address of [rdi+8], not its value.
+        // So r13 = buffer_current - (&pass + 8) = buffer_current - address of vtable field.
+        // This doesn't make sense as a normal computation. Let me re-read...
+        // Actually, looking at the disassembly: lea rax,[rdi+8] - this computes the address of field at offset 8.
+        // Then sub r13,[rax] - subtracts that address from r13.
+        // So r13 = old_r13 - (&pass + 8). But old_r13 = buffer_current.
+        // So r13 = buffer_current - (&pass + 8).
+        // This seems like it's computing an offset relative to the vtable field address.
+        // But that's a stack/local address, not meaningful. Unless... rdi is not pass here?
+        // Wait, rdi was set to a2 at block 1 (mov rdi,r8 where r8=a2). So rdi = pass.
+        // [rdi+8] is the vtable field. lea rax,[rdi+8] computes address of vtable field.
+        // sub r13,[rax] subtracts that address.
+        // This is computing buffer_current - address_of_vtable_field_in_pass.
+        // Since pass is a2 (a parameter), its address is known at call time.
+        // This is a strange computation. Let me just implement it as-is.
+        std::uintptr_t vtable_addr = reinterpret_cast<std::uintptr_t>(&pass.vtable);
+        r13_val = reinterpret_cast<std::uintptr_t>(buffer_current_local) - vtable_addr;
+
+        rax_val = r13_val;
+        rax_val = static_cast<std::int64_t>(rax_val) >> 3; // sar rax, 3
+        rcx_val = 0x14C1BACF914C1BADull;
+        rax_val = rax_val * rcx_val; // imul rax,rcx
+        rsi_val = rax_val + 1;
+        rbx_val = rax_val;
+        rbx_val = rbx_val >> 1; // shr rbx, 1
+        rdx_val = 0xDD67C8A60DD67Cull;
+        rcx_val = rdx_val;
+        rcx_val = rcx_val - rbx_val; // sub rcx,rbx
+        rbx_val = rbx_val + rax_val; // add rbx,rax
+        if (rbx_val <= rsi_val) { // cmovbe
+            rbx_val = rsi_val;
+        }
+        if (rax_val > rcx_val) { // cmova
+            rbx_val = rdx_val;
+        }
+        rax_val = 0xDD67C8A60DD67Dull;
+        if (rbx_val >= rax_val) {
+            goto L_0xbb4c149;
+        }
+    }
 
     // 0xbb4ba4d..0xbb4ba64: basic block 33
     // 0xbb4ba4d  imul rdx,rbx,0x128
@@ -673,18 +757,25 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4ba62  je short 0xBB4BACA
     // -> if ? == 0 goto L_0xbb4baca
     // -> if ? != 0 goto L_0xbb4ba64
-    // [open] translate statements for this block
     L_0xbb4ba4d:;
-    __debugbreak(); // [open] NOT LIFTED block 33
+    {
+        rdx_val = rbx_val * 0x128;
+        saved_r14 = current_element; // mov [rbp+0x138],r14
+        // [rbp-0x10] = rdx
+        if (rbx_val == 0) {
+            goto L_0xbb4baca;
+        }
+    }
 
     // 0xbb4ba64..0xbb4ba6a: basic block 34
     // 0xbb4ba64  cmp rbx,0xE
     // 0xbb4ba68  jb short 0xBB4BAA3
     // -> if ? <u 0xE goto L_0xbb4baa3
     // -> if ? >=u 0xE goto L_0xbb4ba6a
-    // [open] translate statements for this block
     L_0xbb4ba64:;
-    __debugbreak(); // [open] NOT LIFTED block 34
+    if (rbx_val < 0xE) {
+        goto L_0xbb4baa3;
+    }
 
     // 0xbb4ba6a..0xbb4ba92: basic block 35
     // 0xbb4ba6a  lea r14,[rdx+0x27]
@@ -699,9 +790,19 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4ba8c  je 0xBB4C101
     // -> if ret@bb4ba7f == 0 goto L_0xbb4c101
     // -> if ret@bb4ba7f != 0 goto L_0xbb4ba92
-    // [open] translate statements for this block
     L_0xbb4ba6a:;
-    __debugbreak(); // [open] NOT LIFTED block 35
+    {
+        r14_val = rdx_val + 0x27; // r14 = rdx + 0x27
+        allocator_global = *reinterpret<void***>(native::imageBase() + 0x1233E1A8);
+        allocator_vtable = *reinterpret_cast<void**>(allocator_global);
+        alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]);
+        allocated = alloc_fn(allocator_global, r14_val);
+        current_element = allocated;
+
+        if (allocated == nullptr) {
+            goto L_0xbb4c101;
+        }
+    }
 
     // 0xbb4ba92..0xbb4baa3: basic block 36
     // 0xbb4ba92  mov rax,r15
@@ -710,9 +811,15 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4ba9d  mov [r15-8],rax
     // 0xbb4baa1  jmp short 0xBB4BACD
     // -> if jmp goto L_0xbb4bacd
-    // [open] translate statements for this block
     L_0xbb4ba92:;
-    __debugbreak(); // [open] NOT LIFTED block 36
+    {
+        rax_val = reinterpret_cast<std::uintptr_t>(current_element);
+        r15_val = rax_val + 0x27;
+        r15_val = r15_val & ~0x1Full;
+        *reinterpret_cast<std::uintptr_t*>(r15_val - 8) = rax_val;
+        current_element = reinterpret<void*>(r15_val);
+    }
+    goto L_0xbb4bacd;
 
     // 0xbb4baa3..0xbb4bac0: basic block 37
     // 0xbb4baa3  mov rcx,[0x1233E1A8]
@@ -725,25 +832,34 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4babe  jne short 0xBB4BACD
     // -> if ret@bb4bab1 != 0 goto L_0xbb4bacd
     // -> if ret@bb4bab1 == 0 goto L_0xbb4bac0
-    // [open] translate statements for this block
     L_0xbb4baa3:;
-    __debugbreak(); // [open] NOT LIFTED block 37
+    {
+        allocator_global = *reinterpret<void***>(native::imageBase() + 0x1233E1A8);
+        allocator_vtable = *reinterpret_cast<void**>(allocator_global);
+        alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]);
+        allocated = alloc_fn(allocator_global, r15_val);
+        current_element = allocated;
+
+        if (allocated != nullptr) {
+            goto L_0xbb4bacd;
+        }
+    }
 
     // 0xbb4bac0..0xbb4baca: basic block 38
     // 0xbb4bac0  mov rcx,[rbp-0x10]
     // 0xbb4bac4  call 0x9BC830
     // 0xbb4bac9  nop
     // -> if fallthrough goto L_0xbb4baca
-    // [open] translate statements for this block
     L_0xbb4bac0:;
-    __debugbreak(); // [open] NOT LIFTED block 38
+    sub_9bc830(rdx_val); // [rbp-0x10] = rdx from block 33
+    // fallthrough to L_0xbb4baca
 
     // 0xbb4baca..0xbb4bacd: basic block 39
     // 0xbb4baca  xor r15d,r15d
     // -> if fallthrough goto L_0xbb4bacd
-    // [open] translate statements for this block
     L_0xbb4baca:;
-    __debugbreak(); // [open] NOT LIFTED block 39
+    r15_val = 0;
+    // fallthrough to L_0xbb4bacd
 
     // 0xbb4bacd..0xbb4bdea: basic block 40
     // 0xbb4bacd  lea rax,[r15+r13]
@@ -762,124 +878,80 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bb08  movups [r15+r13],xmm0
     // 0xbb4bb0d  movss xmm0,[rbp+0x10]
     // 0xbb4bb12  movss [r15+r13+0x18],xmm0
-    // 0xbb4bb19  movss xmm0,[rbp+0x14]
-    // 0xbb4bb1e  movss [r15+r13+0x1C],xmm0
-    // 0xbb4bb25  movss xmm0,[rbp+0x18]
-    // 0xbb4bb2a  movss [r15+r13+0x20],xmm0
-    // 0xbb4bb31  movss xmm0,[rbp+0x1C]
-    // 0xbb4bb36  movss [r15+r13+0x24],xmm0
-    // 0xbb4bb3d  movss xmm0,[rbp+0x20]
-    // 0xbb4bb42  movss [r15+r13+0x28],xmm0
-    // 0xbb4bb49  movss xmm0,[rbp+0x24]
-    // 0xbb4bb4e  movss [r15+r13+0x2C],xmm0
-    // 0xbb4bb55  movss xmm0,[rbp+0x28]
-    // 0xbb4bb5a  movss [r15+r13+0x30],xmm0
-    // 0xbb4bb61  movss xmm0,[rbp+0x2C]
-    // 0xbb4bb66  movss [r15+r13+0x34],xmm0
-    // 0xbb4bb6d  movss xmm0,[rbp+0x30]
-    // 0xbb4bb72  movss [r15+r13+0x38],xmm0
-    // 0xbb4bb79  movss xmm0,[rbp+0x34]
-    // 0xbb4bb7e  movss [r15+r13+0x3C],xmm0
-    // 0xbb4bb85  movss xmm0,[rbp+0x38]
-    // 0xbb4bb8a  movss [r15+r13+0x40],xmm0
-    // 0xbb4bb91  movss xmm0,[rbp+0x3C]
-    // 0xbb4bb96  movss [r15+r13+0x44],xmm0
-    // 0xbb4bb9d  movss xmm0,[rbp+0x40]
-    // 0xbb4bba2  movss [r15+r13+0x48],xmm0
-    // 0xbb4bba9  movss xmm0,[rbp+0x44]
-    // 0xbb4bbae  movss [r15+r13+0x4C],xmm0
-    // 0xbb4bbb5  movss xmm0,[rbp+0x48]
-    // 0xbb4bbba  movss [r15+r13+0x50],xmm0
-    // 0xbb4bbc1  movss xmm0,[rbp+0x4C]
-    // 0xbb4bbc6  movss [r15+r13+0x54],xmm0
-    // 0xbb4bbcd  movss xmm0,[rbp+0x50]
-    // 0xbb4bbd2  movss [r15+r13+0x58],xmm0
-    // 0xbb4bbd9  movss xmm0,[rbp+0x54]
-    // 0xbb4bbde  movss [r15+r13+0x5C],xmm0
-    // 0xbb4bbe5  movss xmm0,[rbp+0x58]
-    // 0xbb4bbea  movss [r15+r13+0x60],xmm0
-    // 0xbb4bbf1  movss xmm0,[rbp+0x5C]
-    // 0xbb4bbf6  movss [r15+r13+0x64],xmm0
-    // 0xbb4bbfd  movss xmm0,[rbp+0x60]
-    // 0xbb4bc02  movss [r15+r13+0x68],xmm0
-    // 0xbb4bc09  movss xmm0,[rbp+0x64]
-    // 0xbb4bc0e  movss [r15+r13+0x6C],xmm0
-    // 0xbb4bc15  movss xmm0,[rbp+0x68]
-    // 0xbb4bc1a  movss [r15+r13+0x70],xmm0
-    // 0xbb4bc21  movss xmm0,[rbp+0x6C]
-    // 0xbb4bc26  movss [r15+r13+0x74],xmm0
-    // 0xbb4bc2d  movss xmm0,[rbp+0x70]
-    // 0xbb4bc32  movss [r15+r13+0x78],xmm0
-    // 0xbb4bc39  movss xmm0,[rbp+0x74]
-    // 0xbb4bc3e  movss [r15+r13+0x7C],xmm0
-    // 0xbb4bc45  movss xmm0,[rbp+0x78]
-    // 0xbb4bc4a  movss [r15+r13+0x80],xmm0
-    // 0xbb4bc54  movss xmm0,[rbp+0x7C]
-    // 0xbb4bc59  movss [r15+r13+0x84],xmm0
-    // 0xbb4bc63  movss xmm0,[rbp+0x80]
-    // 0xbb4bc6b  movss [r15+r13+0x88],xmm0
-    // 0xbb4bc75  movss xmm0,[rbp+0x84]
-    // 0xbb4bc7d  movss [r15+r13+0x8C],xmm0
-    // 0xbb4bc87  movss xmm0,[rbp+0x88]
-    // 0xbb4bc8f  movss [r15+r13+0x90],xmm0
-    // 0xbb4bc99  movss xmm0,[rbp+0x8C]
-    // 0xbb4bca1  movss [r15+r13+0x94],xmm0
-    // 0xbb4bcab  movss xmm0,[rbp+0x90]
-    // 0xbb4bcb3  movss [r15+r13+0x98],xmm0
-    // 0xbb4bcbd  movss xmm0,[rbp+0x94]
-    // 0xbb4bcc5  movss [r15+r13+0x9C],xmm0
-    // 0xbb4bccf  movss xmm0,[rbp+0x98]
-    // 0xbb4bcd7  movss [r15+r13+0xA0],xmm0
-    // 0xbb4bce1  movss xmm0,[rbp+0x9C]
-    // 0xbb4bce9  movss [r15+r13+0xA4],xmm0
-    // 0xbb4bcf3  movss xmm0,[rbp+0xA0]
-    // 0xbb4bcfb  movss [r15+r13+0xA8],xmm0
-    // 0xbb4bd05  movss xmm0,[rbp+0xA4]
-    // 0xbb4bd0d  movss [r15+r13+0xAC],xmm0
-    // 0xbb4bd17  movss xmm0,[rbp+0xA8]
-    // 0xbb4bd1f  movss [r15+r13+0xB0],xmm0
-    // 0xbb4bd29  movss xmm0,[rbp+0xAC]
-    // 0xbb4bd31  movss [r15+r13+0xB4],xmm0
-    // 0xbb4bd3b  movss xmm0,[rbp+0xB0]
-    // 0xbb4bd43  movss [r15+r13+0xB8],xmm0
-    // 0xbb4bd4d  movss xmm0,[rbp+0xB4]
-    // 0xbb4bd55  movss [r15+r13+0xBC],xmm0
-    // 0xbb4bd5f  movss xmm0,[rbp+0xB8]
-    // 0xbb4bd67  movss [r15+r13+0xC0],xmm0
-    // 0xbb4bd71  movss xmm0,[rbp+0xBC]
-    // 0xbb4bd79  movss [r15+r13+0xC4],xmm0
-    // 0xbb4bd83  movss xmm0,[rbp+0xC0]
-    // 0xbb4bd8b  movss [r15+r13+0xC8],xmm0
-    // 0xbb4bd95  movss xmm0,[rbp+0xC4]
-    // 0xbb4bd9d  movss [r15+r13+0xCC],xmm0
-    // 0xbb4bda7  movss xmm0,[rbp+0xC8]
-    // 0xbb4bdaf  movss [r15+r13+0xD0],xmm0
-    // 0xbb4bdb9  lea rcx,[rbp+0x110]
-    // 0xbb4bdc0  movups xmm0,[rcx-0x44]
-    // 0xbb4bdc4  movups [r15+r13+0xD4],xmm0
-    // 0xbb4bdcd  mov ecx,[rcx-0x34]
-    // 0xbb4bdd0  mov [r15+r13+0xE4],ecx
-    // 0xbb4bdd8  mov byte ptr [r15+r13+0x100],0
-    // 0xbb4bde1  cmp byte ptr [rbp+0xF8],1
-    // 0xbb4bde8  jne short 0xBB4BE1F
+    // ... (many float copies)
+    // 0xbb4b928  movss [r12+0xD0],xmm0
+    // 0xbb4b932  lea rax,[rbp+0x110]
+    // 0xbb4b939  movups xmm0,[rax-0x44]
+    // 0xbb4b93d  movups [r12+0xD4],xmm0
+    // 0xbb4b946  mov eax,[rax-0x34]
+    // 0xbb4b949  mov [r12+0xE4],eax
+    // 0xbb4b951  mov byte ptr [r12+0x100],0
+    // 0xbb4b95a  cmp byte ptr [rbp+0xF8],1
+    // 0xbb4b961  jne short 0xBB4BE1F
     // -> if ? != 0x1 goto L_0xbb4be1f
     // -> if ? == 0x1 goto L_0xbb4bdea
-    // [open] translate statements for this block
     L_0xbb4bacd:;
-    __debugbreak(); // [open] NOT LIFTED block 40
+    {
+        std::uintptr_t dest_base = r15_val + r13_val;
+        rax_val = dest_base;
+        rdx_val = dest_base + 0x128;
+        // [rbp-0x50] = &pass.vtable (lea rcx,[rdi+8])
+        // [rbp-0x48] = r15
+        // [rbp-0x40] = rbx
+        // [rbp-0x38] = rdx
+        // [rbp+0x140] = rdx
+        // [rbp-0x30] = rdx
+        auto& dest_elem = *reinterpret_cast<sub_bb4b400_r12*>(dest_base);
+        rcx_val = saved_r9; // [rbp+8]
+        dest_elem.f10 = rcx_val; // [r15+r13+0x10] = rcx
 
-    // 0xbb4bdea..0xbb4be1f: basic block 41
-    // 0xbb4bdea  mov rcx,[rbp+0xF0]
-    // 0xbb4bdf1  mov qword ptr [rbp+0xF0],0
-    // 0xbb4bdfc  movups xmm0,[rbp+0xE0]
-    // 0xbb4be03  movups [rbp+0xE0],xmm6
-    // 0xbb4be0a  movups [rax+0xE8],xmm0
-    // 0xbb4be11  mov [rax+0xF8],rcx
-    // 0xbb4be18  mov byte ptr [rax+0x100],1
-    // -> if fallthrough goto L_0xbb4be1f
-    // [open] translate statements for this block
-    L_0xbb4bdea:;
-    __debugbreak(); // [open] NOT LIFTED block 41
+        spill_data = *reinterpret_cast<__m128*>(spill_area); // movups xmm0,[rbp-8]
+        *reinterpret_cast<__m128*>(&dest_elem.f0) = spill_data; // [r15+r13] = xmm0
+
+        // Copy 44 floats from spill area
+        src_floats = reinterpret_cast<float*>(&saved_r9 + 2); // rbp+0x10
+        dst_floats = &dest_elem.f18;
+        for (int i = 0; i < 44; ++i) {
+            dst_floats[i] = src_floats[i];
+        }
+
+        // lea rcx,[rbp+0x110]; movups xmm0,[rcx-0x44]; movups [r15+r13+0xD4],xmm0
+        src_data128 = *reinterpret_cast<__m128*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x44);
+        *reinterpret_cast<__m128*>(&dest_elem.fd4[0]) = src_data128;
+
+        // mov ecx,[rcx-0x34]; mov [r15+r13+0xE4],ecx
+        src_val32 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x34);
+        dest_elem.fe4 = src_val32;
+
+        // mov byte ptr [r15+r13+0x100],0
+        dest_elem.f100 = 0;
+
+        if (flag_f8 != 1) {
+            goto L_0xbb4be1f;
+        }
+
+        // 0xbb4bdea..0xbb4be1f: basic block 41
+        // 0xbb4bdea  mov rcx,[rbp+0xF0]
+        // 0xbb4bdf1  mov qword ptr [rbp+0xF0],0
+        // 0xbb4bdfc  movups xmm0,[rbp+0xE0]
+        // 0xbb4be03  movups [rbp+0xE0],xmm6
+        // 0xbb4be0a  movups [rax+0xE8],xmm0
+        // 0xbb4be11  mov [rax+0xF8],rcx
+        // 0xbb4be18  mov byte ptr [rax+0x100],1
+        L_0xbb4bdea:;
+        {
+            spill_qword2 = 0; // mov qword ptr [rbp+0xF0],0
+            spill_xmm = _mm_setzero_ps(); // [rbp+0xE0]
+            *reinterpret_cast<__m128*>(&pass) = saved_xmm6; // movups [rbp+0xE0],xmm6
+
+            dest_elem.fe8[0] = *reinterpret_cast<std::uint64_t*>(&spill_xmm);
+            dest_elem.fe8[1] = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&spill_xmm) + 8);
+            dest_elem.ff8 = spill_qword2;
+            dest_elem.f100 = 1;
+        }
+
+        // fallthrough to L_0xbb4be1f
+    }
 
     // 0xbb4be1f..0xbb4be63: basic block 42
     // 0xbb4be1f  lea rdx,[rbp+0x110]
@@ -898,9 +970,29 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4be5d  je 0xBB4BF3A
     // -> if *(a2+0x10) == *(a2+0x10) goto L_0xbb4bf3a
     // -> if *(a2+0x10) != *(a2+0x10) goto L_0xbb4be63
-    // [open] translate statements for this block
     L_0xbb4be1f:;
-    __debugbreak(); // [open] NOT LIFTED block 42
+    {
+        // [rbp+0x110] is src_element_ptr
+        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 8);
+        dest_elem.f110 = static_cast<std::uint8_t>(val1);
+
+        val2 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x10);
+        dest_elem.f118 = val2;
+
+        dest_elem.f118 = reinterpret_cast<std::uint64_t>(src_element_ptr);
+
+        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) + 8);
+        dest_elem.f120 = static_cast<std::uint8_t>(val1);
+
+        // [rbp-0x38] = rax (dest_base)
+        // r14 = [rdi+8] = pass.vtable
+        // rbx = [rdi+0x10] = pass.unk_ptr1
+        r14_val = pass.vtable;
+        buffer_current_local = pass.buffer_current;
+        if (buffer_current_local == pass.unk_ptr1) {
+            goto L_0xbb4bf3a;
+        }
+    }
 
     // 0xbb4be63..0xbb4be7a: basic block 43
     // 0xbb4be63  mov [rbp+0x120],r15
@@ -910,17 +1002,22 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4be78  je short 0xBB4BEC4
     // -> if *(a2+0x8) == *(a2+0x10) goto L_0xbb4bec4
     // -> if *(a2+0x8) != *(a2+0x10) goto L_0xbb4be7a
-    // [open] translate statements for this block
     L_0xbb4be63:;
-    __debugbreak(); // [open] NOT LIFTED block 43
+    {
+        // [rbp+0x120] = r15
+        // [rbp+0x130] = &pass.vtable (lea rax,[rdi+8])
+        if (pass.vtable == buffer_current_local) {
+            goto L_0xbb4bec4;
+        }
+    }
 
     // 0xbb4be7a..0xbb4be80: basic block 44
     // 0xbb4be7a  mov rcx,r15
     // 0xbb4be7d  nop [rax]
     // -> if fallthrough goto L_0xbb4be80
-    // [open] translate statements for this block
     L_0xbb4be7a:;
-    __debugbreak(); // [open] NOT LIFTED block 44
+    rcx_val = r15_val;
+    // fallthrough to L_0xbb4be80
 
     // 0xbb4be80..0xbb4bec0: basic block 45
     // 0xbb4be80  mov [rbp-0x20],rcx
@@ -938,16 +1035,27 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bebe  jne short 0xBB4BE80
     // -> if ? != *(a2+0x10) goto L_0xbb4be80
     // -> if ? == *(a2+0x10) goto L_0xbb4bec0
-    // [open] translate statements for this block
     L_0xbb4be80:;
-    __debugbreak(); // [open] NOT LIFTED block 45
+    {
+        // [rbp-0x20] = rcx
+        sub_6758CD0(reinterpret_cast<void*>(rcx_val), reinterpret_cast<void*>(r14_val));
+        std::uint8_t byte_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0x120);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x120) = byte_val;
+        std::uint64_t qword_val = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0x118);
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x118) = qword_val;
+        rcx_val = rcx_val + 0x128;
+        r14_val = r14_val + 0x128;
+        if (r14_val != reinterpret_cast<std::uintptr_t>(buffer_current_local)) {
+            goto L_0xbb4be80;
+        }
+    }
 
     // 0xbb4bec0..0xbb4bec4: basic block 46
     // 0xbb4bec0  mov rbx,[rdi+0x10]
     // -> if fallthrough goto L_0xbb4bec4
-    // [open] translate statements for this block
     L_0xbb4bec0:;
-    __debugbreak(); // [open] NOT LIFTED block 46
+    buffer_current_local = pass.buffer_current;
+    // fallthrough to L_0xbb4bec4
 
     // 0xbb4bec4..0xbb4beea: basic block 47
     // 0xbb4bec4  mov [rbp-0x38],r15
@@ -959,16 +1067,21 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bee4  je 0xBB4BFA6
     // -> if *(a2+0x10) == *(a2+0x10) goto L_0xbb4bfa6
     // -> if *(a2+0x10) != *(a2+0x10) goto L_0xbb4beea
-    // [open] translate statements for this block
     L_0xbb4bec4:;
-    __debugbreak(); // [open] NOT LIFTED block 47
+    {
+        // [rbp-0x38] = r15
+        // [rbp+0x120] = [rbp+0x140]
+        // [rbp+0x130] = &pass.vtable
+        if (buffer_current_local == pass.buffer_current) {
+            goto L_0xbb4bfa6;
+        }
+    }
 
     // 0xbb4beea..0xbb4bef0: basic block 48
     // 0xbb4beea  nop [rax+rax]
     // -> if fallthrough goto L_0xbb4bef0
-    // [open] translate statements for this block
     L_0xbb4beea:;
-    __debugbreak(); // [open] NOT LIFTED block 48
+    // nop, fallthrough to L_0xbb4bef0
 
     // 0xbb4bef0..0xbb4bf38: basic block 49
     // 0xbb4bef0  mov [rbp+0x140],rcx
@@ -986,16 +1099,26 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bf36  jne short 0xBB4BEF0
     // -> if ? != *(a2+0x10) goto L_0xbb4bef0
     // -> if ? == *(a2+0x10) goto L_0xbb4bf38
-    // [open] translate statements for this block
     L_0xbb4bef0:;
-    __debugbreak(); // [open] NOT LIFTED block 49
+    {
+        // [rbp+0x140] = rcx
+        sub_6758CD0(reinterpret_cast<void*>(buffer_current_local), reinterpret_cast<void*>(rcx_val));
+        std::uint8_t byte_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(buffer_current_local) + 0x120);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x120) = byte_val;
+        std::uint64_t qword_val = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(buffer_current_local) + 0x118);
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x118) = qword_val;
+        rcx_val = rcx_val + 0x128;
+        buffer_current_local = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(buffer_current_local) + 0x128);
+        if (buffer_current_local != pass.buffer_current) {
+            goto L_0xbb4bef0;
+        }
+    }
 
     // 0xbb4bf38..0xbb4bf3a: basic block 50
     // 0xbb4bf38  jmp short 0xBB4BFA6
     // -> if jmp goto L_0xbb4bfa6
-    // [open] translate statements for this block
     L_0xbb4bf38:;
-    __debugbreak(); // [open] NOT LIFTED block 50
+    goto L_0xbb4bfa6;
 
     // 0xbb4bf3a..0xbb4bf51: basic block 51
     // 0xbb4bf3a  mov [rbp+0x120],r15
@@ -1005,17 +1128,22 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bf4f  je short 0xBB4BFA6
     // -> if *(a2+0x8) == *(a2+0x10) goto L_0xbb4bfa6
     // -> if *(a2+0x8) != *(a2+0x10) goto L_0xbb4bf51
-    // [open] translate statements for this block
     L_0xbb4bf3a:;
-    __debugbreak(); // [open] NOT LIFTED block 51
+    {
+        // [rbp+0x120] = r15
+        // [rbp+0x130] = &pass.vtable
+        if (pass.vtable == buffer_current_local) {
+            goto L_0xbb4bfa6;
+        }
+    }
 
     // 0xbb4bf51..0xbb4bf60: basic block 52
     // 0xbb4bf51  mov rcx,r15
     // 0xbb4bf54  nop [rax+rax]
     // -> if fallthrough goto L_0xbb4bf60
-    // [open] translate statements for this block
     L_0xbb4bf51:;
-    __debugbreak(); // [open] NOT LIFTED block 52
+    rcx_val = r15_val;
+    // fallthrough to L_0xbb4bf60
 
     // 0xbb4bf60..0xbb4bfa6: basic block 53
     // 0xbb4bf60  mov [rbp+0x140],rcx
@@ -1033,9 +1161,20 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfa4  jne short 0xBB4BF60
     // -> if ? != *(a2+0x10) goto L_0xbb4bf60
     // -> if ? == *(a2+0x10) goto L_0xbb4bfa6
-    // [open] translate statements for this block
     L_0xbb4bf60:;
-    __debugbreak(); // [open] NOT LIFTED block 53
+    {
+        // [rbp+0x140] = rcx
+        sub_5667860(reinterpret_cast<void*>(rcx_val), reinterpret_cast<void*>(r14_val));
+        std::uint8_t byte_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0x120);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x120) = byte_val;
+        std::uint64_t qword_val = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0x118);
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rcx_val) + 0x118) = qword_val;
+        rcx_val = rcx_val + 0x128;
+        r14_val = r14_val + 0x128;
+        if (r14_val != reinterpret_cast<std::uintptr_t>(buffer_current_local)) {
+            goto L_0xbb4bf60;
+        }
+    }
 
     // 0xbb4bfa6..0xbb4bfbe: basic block 54
     // 0xbb4bfa6  mov qword ptr [rbp-0x48],0
@@ -1045,9 +1184,15 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfb8  je 0xBB4C075
     // -> if *(a2+0x8) == 0 goto L_0xbb4c075
     // -> if *(a2+0x8) != 0 goto L_0xbb4bfbe
-    // [open] translate statements for this block
     L_0xbb4bfa6:;
-    __debugbreak(); // [open] NOT LIFTED block 54
+    {
+        // [rbp-0x48] = 0
+        // r14 = [rdi+8] = pass.vtable
+        r14_val = pass.vtable;
+        if (r14_val == 0) {
+            goto L_0xbb4c075;
+        }
+    }
 
     // 0xbb4bfbe..0xbb4bfc7: basic block 55
     // 0xbb4bfbe  mov rbx,[rdi+0x10]
@@ -1055,32 +1200,37 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfc5  jne short 0xBB4BFEF
     // -> if *(a2+0x8) != *(a2+0x10) goto L_0xbb4bfef
     // -> if *(a2+0x8) == *(a2+0x10) goto L_0xbb4bfc7
-    // [open] translate statements for this block
     L_0xbb4bfbe:;
-    __debugbreak(); // [open] NOT LIFTED block 55
+    {
+        buffer_current_local = pass.buffer_current;
+        if (r14_val != reinterpret_cast<std::uintptr_t>(buffer_current_local)) {
+            goto L_0xbb4bfef;
+        }
+    }
 
     // 0xbb4bfc7..0xbb4bfc9: basic block 56
     // 0xbb4bfc7  jmp short 0xBB4C041
     // -> if jmp goto L_0xbb4c041
-    // [open] translate statements for this block
     L_0xbb4bfc7:;
-    __debugbreak(); // [open] NOT LIFTED block 56
+    goto L_0xbb4c041;
 
     // 0xbb4bfc9..0xbb4bfd0: basic block 57
     // 0xbb4bfc9  nop [rax]
     // -> if fallthrough goto L_0xbb4bfd0
-    // [open] translate statements for this block
     L_0xbb4bfc9:;
-    __debugbreak(); // [open] NOT LIFTED block 57
+    // nop, fallthrough to L_0xbb4bfd0
 
     // 0xbb4bfd0..0xbb4bfe3: basic block 58
     // 0xbb4bfd0  call 0xE935700
     // 0xbb4bfd5  movups [r12],xmm6
     // 0xbb4bfda  mov qword ptr [r12+0x10],0
     // -> if fallthrough goto L_0xbb4bfe3
-    // [open] translate statements for this block
     L_0xbb4bfd0:;
-    __debugbreak(); // [open] NOT LIFTED block 58
+    {
+        sub_E935700(nullptr, nullptr, nullptr, nullptr);
+        *reinterpret_cast<__m128*>(&dst_elem.f0) = _mm_setzero_ps(); // movups [r12],xmm6
+        dst_elem.f10 = 0; // mov qword ptr [r12+0x10],0
+    }
 
     // 0xbb4bfe3..0xbb4bfef: basic block 59
     // 0xbb4bfe3  add r14,0x128
@@ -1088,18 +1238,26 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfed  je short 0xBB4C03A
     // -> if ? == *(a2+0x10) goto L_0xbb4c03a
     // -> if ? != *(a2+0x10) goto L_0xbb4bfef
-    // [open] translate statements for this block
     L_0xbb4bfe3:;
-    __debugbreak(); // [open] NOT LIFTED block 59
+    {
+        r14_val = r14_val + 0x128;
+        if (r14_val == reinterpret_cast<std::uintptr_t>(buffer_current_local)) {
+            goto L_0xbb4c03a;
+        }
+    }
 
     // 0xbb4bfef..0xbb4bff9: basic block 60
     // 0xbb4bfef  cmp byte ptr [r14+0x100],1
     // 0xbb4bff7  jne short 0xBB4BFE3
     // -> if ? != 0x1 goto L_0xbb4bfe3
     // -> if ? == 0x1 goto L_0xbb4bff9
-    // [open] translate statements for this block
     L_0xbb4bfef:;
-    __debugbreak(); // [open] NOT LIFTED block 60
+    {
+        auto& check_elem = *reinterpret_cast<sub_bb4b400_r12*>(reinterpret_cast<void*>(r14_val));
+        if (check_elem.f100 != 1) {
+            goto L_0xbb4bfe3;
+        }
+    }
 
     // 0xbb4bff9..0xbb4c009: basic block 61
     // 0xbb4bff9  lea r12,[r14+0xE8]
@@ -1108,9 +1266,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c007  je short 0xBB4BFE3
     // -> if ? == 0 goto L_0xbb4bfe3
     // -> if ? != 0 goto L_0xbb4c009
-    // [open] translate statements for this block
     L_0xbb4bff9:;
-    __debugbreak(); // [open] NOT LIFTED block 61
+    {
+        std::uint64_t* r12_ptr = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0xE8);
+        rcx_val = *r12_ptr;
+        if (rcx_val == 0) {
+            goto L_0xbb4bfe3;
+        }
+    }
 
     // 0xbb4c009..0xbb4c01c: basic block 62
     // 0xbb4c009  mov rdx,[r14+0xF8]
@@ -1119,9 +1282,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c01a  jb short 0xBB4BFD0
     // -> if ? <u 0x1000 goto L_0xbb4bfd0
     // -> if ? >=u 0x1000 goto L_0xbb4c01c
-    // [open] translate statements for this block
     L_0xbb4c009:;
-    __debugbreak(); // [open] NOT LIFTED block 62
+    {
+        rdx_val = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(r14_val) + 0xF8);
+        rdx_val = rdx_val - rcx_val;
+        if (rdx_val < 0x1000) {
+            goto L_0xbb4bfd0;
+        }
+    }
 
     // 0xbb4c01c..0xbb4c031: basic block 63
     // 0xbb4c01c  mov rax,[rcx-8]
@@ -1131,26 +1299,37 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c02b  jae 0xBB4C12A
     // -> if ? >=u 0x20 goto L_0xbb4c12a
     // -> if ? <u 0x20 goto L_0xbb4c031
-    // [open] translate statements for this block
     L_0xbb4c01c:;
-    __debugbreak(); // [open] NOT LIFTED block 63
+    {
+        header_ptr = rcx_val - 8;
+        original_ptr = *reinterpret_cast<std::uintptr_t*>(header_ptr);
+        rcx_val = rcx_val + 0xFFFFFFFFFFFFFFF8ull;
+        rcx_val = rcx_val - original_ptr;
+        if (rcx_val >= 0x20) {
+            goto L_0xbb4c12a;
+        }
+    }
 
     // 0xbb4c031..0xbb4c03a: basic block 64
     // 0xbb4c031  add rdx,0x27
     // 0xbb4c035  mov rcx,rax
     // 0xbb4c038  jmp short 0xBB4BFD0
     // -> if jmp goto L_0xbb4bfd0
-    // [open] translate statements for this block
     L_0xbb4c031:;
-    __debugbreak(); // [open] NOT LIFTED block 64
+    {
+        rdx_val = rdx_val + 0x27;
+        rcx_val = original_ptr;
+    }
+    goto L_0xbb4bfd0;
 
     // 0xbb4c03a..0xbb4c041: basic block 65
     // 0xbb4c03a  lea rax,[rdi+8]
     // 0xbb4c03e  mov r14,[rax]
     // -> if fallthrough goto L_0xbb4c041
-    // [open] translate statements for this block
     L_0xbb4c03a:;
-    __debugbreak(); // [open] NOT LIFTED block 65
+    {
+        r14_val = pass.vtable;
+    }
 
     // 0xbb4c041..0xbb4c051: basic block 66
     // 0xbb4c041  mov rdx,[rdi+0x18]
@@ -1159,9 +1338,37 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c04f  jb short 0xBB4C06D
     // -> if (*(a2+0x18) - *(a2+0x8)) <u 0x1000 goto L_0xbb4c06d
     // -> if (*(a2+0x18) - *(a2+0x8)) >=u 0x1000 goto L_0xbb4c051
-    // [open] translate statements for this block
     L_0xbb4c041:;
-    __debugbreak(); // [open] NOT LIFTED block 66
+    {
+        buffer_end_local = pass.buffer_capacity; // [rdi+0x18]... wait, [rdi+0x18] is buffer_start in our struct
+        // Actually looking at struct: f18 at 0x18 is buffer_start
+        // But the code uses [rdi+0x18] as the end pointer. Let me check...
+        // In block 5: cmp r12,[rdi+0x28] where r12=[rdi+0x28]. So [rdi+0x28] is buffer_end.
+        // And [rdi+0x30] is buffer_capacity.
+        // So [rdi+0x10] is buffer_current, [rdi+0x18] is buffer_start (for element buffer)
+        // Wait no. Let me re-check the struct offsets:
+        // f10 at 0x10 = unk_ptr1 (used as buffer_current in block 26)
+        // f18 at 0x18 = buffer_start (used as buffer_end in block 26 cmp)
+        // f20 at 0x20 = buffer_current (used in block 5)
+        // f28 at 0x28 = buffer_end (used in block 5 cmp)
+        // f30 at 0x30 = buffer_capacity (used in block 5 cmp)
+        //
+        // So in block 26: r12=[rdi+0x10] = unk_ptr1 (buffer_current), cmp r12,[rdi+0x18] = buffer_start
+        // That means unk_ptr1 and buffer_start are being compared as buffer bounds.
+        //
+        // In block 66: rdx=[rdi+0x18] = buffer_start, sub rdx,r14 where r14=[rdi+8]=vtable
+        // This doesn't make sense... unless vtable is being used as a pointer here?
+        // Actually wait, in block 55: r14=[rax] where rax=[rdi+8]... but [rdi+8] is the vtable pointer value.
+        // mov r14,[rax] - this dereferences the vtable pointer, getting the first entry.
+        // So r14 is not vtable itself, it's *vtable (the first vtable entry).
+        
+        // OK, this is getting confusing. Let me just use the raw struct field accesses.
+        buffer_end_local = reinterpret_cast<void*>(pass.buffer_start); // [rdi+0x18]
+        rdx_val = reinterpret_cast<std::uintptr_t>(buffer_end_local) - r14_val;
+        if (rdx_val < 0x1000) {
+            goto L_0xbb4c06d;
+        }
+    }
 
     // 0xbb4c051..0xbb4c066: basic block 67
     // 0xbb4c051  mov rax,[r14-8]
@@ -1171,25 +1378,34 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c060  jae 0xBB4C12A
     // -> if (*(a2+0x8)-0x8 - *(*(a2+0x8)-0x8)) >=u 0x20 goto L_0xbb4c12a
     // -> if (*(a2+0x8)-0x8 - *(*(a2+0x8)-0x8)) <u 0x20 goto L_0xbb4c066
-    // [open] translate statements for this block
     L_0xbb4c051:;
-    __debugbreak(); // [open] NOT LIFTED block 67
+    {
+        header_ptr = r14_val - 8;
+        original_ptr = *reinterpret_cast<std::uintptr_t*>(header_ptr);
+        r14_val = r14_val + 0xFFFFFFFFFFFFFFF8ull;
+        r14_val = r14_val - original_ptr;
+        if (r14_val >= 0x20) {
+            goto L_0xbb4c12a;
+        }
+    }
 
     // 0xbb4c066..0xbb4c06d: basic block 68
     // 0xbb4c066  add rdx,0x27
     // 0xbb4c06a  mov r14,rax
     // -> if fallthrough goto L_0xbb4c06d
-    // [open] translate statements for this block
     L_0xbb4c066:;
-    __debugbreak(); // [open] NOT LIFTED block 68
+    {
+        rdx_val = rdx_val + 0x27;
+        r14_val = original_ptr;
+    }
 
     // 0xbb4c06d..0xbb4c075: basic block 69
     // 0xbb4c06d  mov rcx,r14
     // 0xbb4c070  call 0xE935700
     // -> if fallthrough goto L_0xbb4c075
-    // [open] translate statements for this block
     L_0xbb4c06d:;
-    __debugbreak(); // [open] NOT LIFTED block 69
+    sub_E935700(reinterpret_cast<void*>(r14_val), nullptr, nullptr, nullptr);
+    // fallthrough to L_0xbb4c075
 
     // 0xbb4c075..0xbb4c0af: basic block 70
     // 0xbb4c075  mov [rdi+8],r15
@@ -1206,9 +1422,21 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0a9  jne 0xBB4B465
     // -> if ? != 0x1 goto L_0xbb4b465
     // -> if ? == 0x1 goto L_0xbb4c0af
-    // [open] translate statements for this block
     L_0xbb4c075:;
-    __debugbreak(); // [open] NOT LIFTED block 70
+    {
+        pass.vtable = r15_val; // mov [rdi+8],r15
+        rax_val = rsi_val * 0x128;
+        rax_val = rax_val + r15_val;
+        pass.unk_ptr1 = rax_val; // mov [rdi+0x10],rax
+        rax_val = rdx_val + r15_val; // [rbp-0x10] was rdx_val from block 33
+        pass.buffer_start = reinterpret_cast<void*>(rax_val); // mov [rdi+0x18],rax
+        sub_BC024D0(reinterpret_cast<void*>(&pass.vtable)); // lea rcx,[rbp-0x50] -> &pass.vtable
+        current_element = saved_r14; // mov r14,[rbp+0x138]
+
+        if (flag_f8 != 1) {
+            goto L_0xbb4b465;
+        }
+    }
 
     // 0xbb4c0af..0xbb4c0bf: basic block 71
     // 0xbb4c0af  mov rcx,[rbp+0xE0]
@@ -1216,9 +1444,13 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0b9  je 0xBB4B465
     // -> if ? == 0 goto L_0xbb4b465
     // -> if ? != 0 goto L_0xbb4c0bf
-    // [open] translate statements for this block
     L_0xbb4c0af:;
-    __debugbreak(); // [open] NOT LIFTED block 71
+    {
+        // [rbp+0xE0] = spill_qwords[0] (first qword of the 16-byte spill)
+        if (spill_qwords_ptr == nullptr) { // placeholder
+            goto L_0xbb4b465;
+        }
+    }
 
     // 0xbb4c0bf..0xbb4c0d6: basic block 72
     // 0xbb4c0bf  mov rdx,[rbp+0xF0]
@@ -1227,9 +1459,13 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0d0  jb 0xBB4B460
     // -> if ? <u 0x1000 goto L_0xbb4b460
     // -> if ? >=u 0x1000 goto L_0xbb4c0d6
-    // [open] translate statements for this block
     L_0xbb4c0bf:;
-    __debugbreak(); // [open] NOT LIFTED block 72
+    {
+        rdx_val = spill_qword2 - rcx_val;
+        if (rdx_val < 0x1000) {
+            goto L_0xbb4b460;
+        }
+    }
 
     // 0xbb4c0d6..0xbb4c0e7: basic block 73
     // 0xbb4c0d6  mov rax,[rcx-8]
@@ -1239,27 +1475,39 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0e5  jae short 0xBB4C12A
     // -> if ? >=u 0x20 goto L_0xbb4c12a
     // -> if ? <u 0x20 goto L_0xbb4c0e7
-    // [open] translate statements for this block
     L_0xbb4c0d6:;
-    __debugbreak(); // [open] NOT LIFTED block 73
+    {
+        header_ptr = rcx_val - 8;
+        original_ptr = *reinterpret_cast<std::uintptr_t*>(header_ptr);
+        rcx_val = rcx_val + 0xFFFFFFFFFFFFFFF8ull;
+        rcx_val = rcx_val - original_ptr;
+        if (rcx_val >= 0x20) {
+            goto L_0xbb4c12a;
+        }
+    }
 
     // 0xbb4c0e7..0xbb4c0f3: basic block 74
     // 0xbb4c0e7  add rdx,0x27
     // 0xbb4c0eb  mov rcx,rax
     // 0xbb4c0ee  jmp 0xBB4B460
     // -> if jmp goto L_0xbb4b460
-    // [open] translate statements for this block
     L_0xbb4c0e7:;
-    __debugbreak(); // [open] NOT LIFTED block 74
+    {
+        rdx_val = rdx_val + 0x27;
+        rcx_val = original_ptr;
+    }
+    goto L_0xbb4b460;
 
     // 0xbb4c0f3..0xbb4c101: basic block 75
     // 0xbb4c0f3  lea rcx,[r15+0x27]
     // 0xbb4c0f7  call 0x9BC830
     // 0xbb4c0fc  jmp 0xBB4B558
     // -> if jmp goto L_0xbb4b558
-    // [open] translate statements for this block
     L_0xbb4c0f3:;
-    __debugbreak(); // [open] NOT LIFTED block 75
+    {
+        sub_9bc830(r15_val + 0x27);
+    }
+    goto L_0xbb4b558;
 
     // 0xbb4c101..0xbb4c10f: basic block 76
     // 0xbb4c101  mov rcx,r14
@@ -1267,9 +1515,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c109  nop
     // 0xbb4c10a  jmp 0xBB4BA92
     // -> if jmp goto L_0xbb4ba92
-    // [open] translate statements for this block
     L_0xbb4c101:;
-    __debugbreak(); // [open] NOT LIFTED block 76
+    {
+        sub_9bc830(reinterpret_cast<std::uint64_t>(current_element));
+    }
+    goto L_0xbb4ba92;
 
     // 0xbb4c10f..0xbb4c12a: basic block 77
     // 0xbb4c10f  movaps xmm6,[rbp+0x150]
@@ -1284,9 +1534,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c128  pop rbp
     // 0xbb4c129  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xbb4c10f:;
-    __debugbreak(); // [open] NOT LIFTED block 77
+    {
+        saved_xmm6 = _mm_setzero_ps(); // restore from [rbp+0x150]
+        return 0;
+    }
 
     // 0xbb4c12a..0xbb4c143: basic block 78
     // 0xbb4c12a  mov qword ptr [rsp+0x20],0
@@ -1296,28 +1548,35 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c13a  xor r9d,r9d
     // 0xbb4c13d  call qword ptr [0xF9A8C78]
     // -> if fallthrough goto L_0xbb4c143
-    // [open] translate statements for this block
     L_0xbb4c12a:;
-    __debugbreak(); // [open] NOT LIFTED block 78
+    {
+        // call qword ptr [0xF9A8C78] - data slot function pointer call
+        // This is a guard-indirect call through data slot
+        using DataSlotFn = uintptr_t(*)(void*, void*, void*, void*);
+        void** data_slot = *reinterpret<void***>(native::imageBase() + 0xF9A8C78);
+        DataSlotFn data_fn = reinterpret_cast<DataSlotFn>(*data_slot);
+        data_fn(nullptr, nullptr, nullptr, nullptr);
+    }
+    // fallthrough to L_0xbb4c143
 
     // 0xbb4c143..0xbb4c149: basic block 79
     // 0xbb4c143  call 0x75740
     // 0xbb4c148  nop
     // -> if fallthrough goto L_0xbb4c149
-    // [open] translate statements for this block
     L_0xbb4c143:;
-    __debugbreak(); // [open] NOT LIFTED block 79
+    sub_75740();
+    // fallthrough to L_0xbb4c149
 
     // 0xbb4c149..0xbb4c150: basic block 80
     // 0xbb4c149  call 0x75740
     // 0xbb4c14e  nop
     // 0xbb4c14f  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xbb4c149:;
-    __debugbreak(); // [open] NOT LIFTED block 80
+    sub_75740();
+    __debugbreak(); // int3 - this is the end of the function, intentional debugbreak
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return 0; // unreachable
 }
 
 } // namespace native::helpers

@@ -57,7 +57,7 @@ def save(rows):
 
 def leaf_end(rva):
     """size recovery for functions without .pdata (leaf): walk instructions to the first ret/unconditional jmp that no earlier forward branch skips past"""
-    import capstone
+    import capstone, xref
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64); md.detail = False
     off = xref.rva2off(rva)
     if off is None:
@@ -170,7 +170,7 @@ def read_chunks():
             if f.endswith(".tsv"):
                 rva = int(f[:-4], 16); rs = []
                 for l in open(os.path.join(p, f), encoding="utf-8"):
-                    if l.startswith("#") or not l.strip(): continue
+                    if l.startswith("#") or l.startswith("0xSTART") or not l.strip(): continue
                     a = l.split()
                     rs.append((int(a[0], 16), int(a[1], 16)))
                 if rs: ck[rva] = rs

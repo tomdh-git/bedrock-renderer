@@ -2,20 +2,20 @@
 # Native render checklist: every render function lifted to our own verified source, then run as our own code
 
 <!-- STATUS:BEGIN -->
-## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-11-29)
-**Items: 1016 done / 874 open.** Lifted code (L1, statically complete, liftcheck OK): **505 of 3935 KB (12%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
+## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-12-01)
+**Items: 1181 done / 709 open.** Lifted code (L1, statically complete, liftcheck OK): **758 of 3935 KB (19%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
 **Last change:** 
 
 | Section | done | open | lifted bytes |
 |---|---|---|---|
 | X0 | 13 | 1 |  |
-| X1 | 158 | 89 | 59 / 322 KB (18%) |
-| X2 | 189 | 122 | 174 / 645 KB (26%) |
-| X3 | 62 | 84 | 27 / 214 KB (12%) |
-| X4 | 254 | 293 | 116 / 1523 KB (7%) |
-| X5 | 101 | 144 | 43 / 580 KB (7%) |
+| X1 | 163 | 84 | 73 / 322 KB (22%) |
+| X2 | 226 | 85 | 216 / 645 KB (33%) |
+| X3 | 85 | 61 | 59 / 214 KB (27%) |
+| X4 | 331 | 216 | 237 / 1523 KB (15%) |
+| X5 | 102 | 143 | 45 / 580 KB (7%) |
 | X6 | 0 | 6 |  |
-| X7 | 239 | 129 | 84 / 649 KB (12%) |
+| X7 | 261 | 107 | 125 / 649 KB (19%) |
 | XO | 0 | 6 |  |
 <!-- STATUS:END -->
 
@@ -65,7 +65,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc5b130 LIFT sub_bc5b130 (0xbc5b130, 0x472 bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bc5b720 LIFT sub_bc5b720 (0xbc5b720, 0x136 bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bc5e120 LIFT sub_bc5e120 (0xbc5e120, 0xc1 bytes, depth 2, D0, 0 callees in set)
-- [x] X1.bc5e400 LIFT sub_bc5e400 (0xbc5e400, 0x2f1 bytes, depth 2, D0, 0 callees in set)
+- [x] X1.bc5e400 LIFT sub_bc5e400 (0xbc5e400, 0x2f1 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX1.bc5e400.md gate OK
 - [x] X1.bc5fce0 LIFT sub_bc5fce0 (0xbc5fce0, 0x41d bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bc60100 LIFT sub_bc60100 (0xbc60100, 0x631 bytes, depth 1, D0, 0 callees in set)
 - [x] X1.bc60d10 LIFT bgfx::EncoderImpl::discard (reset), fully reversed (0xbc60d10, 0x1fc bytes, depth 1, D2, 0 callees in set)
@@ -114,7 +114,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bcbf110 LIFT sub_bcbf110 (0xbcbf110, 0x180 bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bcbf3e0 LIFT sub_bcbf3e0 (0xbcbf3e0, 0x181 bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bcbf640 LIFT sub_bcbf640 (0xbcbf640, 0xef bytes, depth 2, D0, 0 callees in set)
-- [x] X1.bcc1ae0 LIFT sub_bcc1ae0 (0xbcc1ae0, 0x10f bytes, depth 2, D0, 0 callees in set)
+- [x] X1.bcc1ae0 LIFT sub_bcc1ae0 (0xbcc1ae0, 0x10f bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX1.bcc1ae0.md gate OK
 - [x] X1.bcc24f0 LIFT sub_bcc24f0 (0xbcc24f0, 0x1f1 bytes, depth 3, D0, 0 callees in set)
 - [x] X1.bcc7570 LIFT sub_bcc7570 (0xbcc7570, 0x54e bytes, depth 2, D0, 0 callees in set)
 - [x] X1.bc2c040 LIFT sub_bc2c040 (0xbc2c040, 0x1c5 bytes, depth 1, D0, 1 callees in set)
@@ -124,7 +124,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc55fb0 LIFT sub_bc55fb0 (0xbc55fb0, 0x1b8 bytes, depth 1, D0, 1 callees in set)
 - [x] X1.bc56610 LIFT sub_bc56610 (0xbc56610, 0x18e bytes, depth 1, D0, 1 callees in set)
 - [x] X1.bc567c0 LIFT sub_bc567c0 (0xbc567c0, 0x193 bytes, depth 1, D0, 1 callees in set)
-- [ ] X1.bc56990 LIFT sub_bc56990 (0xbc56990, 0x2a5 bytes, depth 1, D0, 1 callees in set)
+- [x] X1.bc56990 LIFT sub_bc56990 (0xbc56990, 0x2a5 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX1.bc56990.md gate OK
 - [x] X1.bc5f110 LIFT sub_bc5f110 (0xbc5f110, 0x121 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX1.bc5f110.md liftcheck OK
 - [x] X1.bc60740 LIFT bgfx::Encoder::submit (0xbc60740, 0x5d0 bytes, depth 2, D2, 4 callees in set)
 - [x] X1.bc61140 LIFT EncoderImpl::dispatch (compute), fully reversed (0xbc61140, 0x411 bytes, depth 0, D2, 4 callees in set)
@@ -137,7 +137,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc71140 LIFT sub_bc71140 (0xbc71140, 0x235 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX1.bc71140.md gate OK
 - [x] X1.bc729e0 LIFT bgfx::setName(ShaderHandle, name, len) [I] (0xbc729e0, 0x23f bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX1.bc729e0.md gate OK
 - [x] X1.bc735b0 LIFT sub_bc735b0 (0xbc735b0, 0x1b2 bytes, depth 6, D0, 1 callees in set)
-- [ ] X1.bc75440 LIFT sub_bc75440 (0xbc75440, 0x67a bytes, depth 2, D0, 3 callees in set)
+- [x] X1.bc75440 LIFT sub_bc75440 (0xbc75440, 0x67a bytes, depth 2, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX1.bc75440.md gate OK
 - [x] X1.bc75b20 LIFT sub_bc75b20 (0xbc75b20, 0xb9 bytes, depth 2, D0, 1 callees in set)
 - [x] X1.bc76380 LIFT sub_bc76380 (0xbc76380, 0x107 bytes, depth 5, D0, 1 callees in set)
 - [x] X1.bc79790 LIFT sub_bc79790 (0xbc79790, 0x2ce bytes, depth 2, D0, 1 callees in set)
@@ -153,30 +153,30 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc5f7b0 LIFT sub_bc5f7b0 (0xbc5f7b0, 0x11e bytes, depth 4, D0, 1 callees in set)
 - [x] X1.bc6abd0 LIFT sub_bc6abd0 (0xbc6abd0, 0x2df bytes, depth 3, D0, 1 callees in set)
 - [x] X1.bc6e770 LIFT sub_bc6e770 (0xbc6e770, 0x22e bytes, depth 4, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX1.bc6e770.md gate OK
-- [ ] X1.bc71f60 LIFT bgfx::createShader(const Memory*) [I] (0xbc71f60, 0xa05 bytes, depth 2, D0, 2 callees in set)
+- [x] X1.bc71f60 LIFT bgfx::createShader(const Memory*) [I] (0xbc71f60, 0xa05 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX1.bc71f60.md gate OK
 - [x] X1.bc72c80 LIFT bgfx::createProgram(vsh, fsh, destroy) [I] (0xbc72c80, 0x321 bytes, depth 2, D0, 1 callees in set)
 - [x] X1.bc73000 LIFT bgfx::createProgram(ShaderHandle, destroy) [I] (0xbc73000, 0x285 bytes, depth 2, D0, 1 callees in set)
 - [x] X1.bc732e0 LIFT sub_bc732e0 (0xbc732e0, 0x280 bytes, depth 1, D0, 1 callees in set)
 - [ ] X1.bc73770 LIFT sub_bc73770 (0xbc73770, 0x424 bytes, depth 6, D0, 5 callees in set)
 - [x] X1.bc748b0 LIFT sub_bc748b0 (0xbc748b0, 0x176 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX1.bc748b0.md gate OK
-- [ ] X1.bc79ed0 LIFT sub_bc79ed0 (0xbc79ed0, 0x4fc bytes, depth 1, D0, 2 callees in set)
+- [x] X1.bc79ed0 LIFT sub_bc79ed0 (0xbc79ed0, 0x4fc bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX1.bc79ed0.md gate OK
 - [x] X1.bcac390 LIFT sub_bcac390 (0xbcac390, 0x1c6 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX1.bcac390.md gate OK
 - [x] X1.bcc3fa0 LIFT sub_bcc3fa0 (0xbcc3fa0, 0x1af bytes, depth 4, D0, 1 callees in set)
-- [ ] X1.bc55100 LIFT sub_bc55100 (0xbc55100, 0x58e bytes, depth 1, D0, 1 callees in set)
+- [x] X1.bc55100 LIFT sub_bc55100 (0xbc55100, 0x58e bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX1.bc55100.md gate OK
 - [ ] X1.bc5eb10 LIFT sub_bc5eb10 (0xbc5eb10, 0x162 bytes, depth 3, D0, 1 callees in set)
 - [ ] X1.bc5eca0 LIFT sub_bc5eca0 (0xbc5eca0, 0x1aa bytes, depth 3, D0, 1 callees in set)
 - [x] X1.bc5f630 LIFT sub_bc5f630 (0xbc5f630, 0x178 bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX1.bc5f630.md gate OK
 - [x] X1.bc68e40.plan PLAN bgfx render-thread command buffer interpreter (40-way jump table): split 0xbc68e40..0xbc6a9c3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc68e40.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bc68e40.c00 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 1/2 range 0xbc68e40..0xbc6a600
-- [x] X1.bc68e40.c01 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 2/2 range 0xbc6a600..0xbc6a9c3
+- [ ] X1.bc68e40.c01 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 2/2 range 0xbc6a600..0xbc6a9c3
 - [ ] X1.bc68e40.asm LIFT ASSEMBLE bgfx render-thread command buffer interpreter (40-way jump table): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X1.bc73bf0 LIFT sub_bc73bf0 (0xbc73bf0, 0x2de bytes, depth 5, D0, 2 callees in set)
 - [ ] X1.bc73ed0 LIFT sub_bc73ed0 (0xbc73ed0, 0x24d bytes, depth 5, D0, 2 callees in set)
 - [ ] X1.bc74120 LIFT sub_bc74120 (0xbc74120, 0x24e bytes, depth 5, D0, 2 callees in set)
-- [ ] X1.bc74a80 LIFT bgfx createDynamicTexture region (0xbc74a80, 0x5c5 bytes, depth 4, D1, 3 callees in set)
-- [ ] X1.bc752f0 LIFT sub_bc752f0 (0xbc752f0, 0xfe bytes, depth 3, D0, 1 callees in set)
+- [x] X1.bc74a80 LIFT bgfx createDynamicTexture region (0xbc74a80, 0x5c5 bytes, depth 4, D1, 3 callees in set) | DONE 2026-11-30 oc_U-EX1.bc74a80.md gate OK
+- [x] X1.bc752f0 LIFT sub_bc752f0 (0xbc752f0, 0xfe bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX1.bc752f0.md gate OK
 - [ ] X1.bcc0960 LIFT ResourceLoader::track (weak_ptr owner/per-thread) (0xbcc0960, 0x55d bytes, depth 2, D1, 2 callees in set)
-- [ ] X1.bcc3190 LIFT sub_bcc3190 (0xbcc3190, 0x74a bytes, depth 3, D0, 6 callees in set)
+- [x] X1.bcc3190 LIFT sub_bcc3190 (0xbcc3190, 0x74a bytes, depth 3, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX1.bcc3190.md gate OK
 - [ ] X1.bcc7ce0 LIFT material pass -> program handle (0xbcc7ce0, 0x17b bytes, depth 2, D0, 1 callees in set)
 - [ ] X1.bc347b0 LIFT sub_bc347b0 (0xbc347b0, 0x2c8 bytes, depth 2, D0, 5 callees in set)
 - [ ] X1.bc353b0 LIFT sub_bc353b0 (0xbc353b0, 0x3ee bytes, depth 3, D0, 3 callees in set)
@@ -187,11 +187,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bc9d350 LIFT sub_bc9d350 (0xbc9d350, 0x2e8 bytes, depth 2, D0, 4 callees in set)
 - [ ] X1.bcaba00 LIFT sub_bcaba00 (0xbcaba00, 0x83f bytes, depth 1, D0, 5 callees in set)
 - [x] X1.bcb3cf0.plan PLAN sub_bcb3cf0: split 0xbcb3cf0..0xbcb5e09 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bcb3cf0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [x] X1.bcb3cf0.c00 LIFT CHUNK sub_bcb3cf0 part 1/2 range 0xbcb3cf0..0xbcb54d0
+- [ ] X1.bcb3cf0.c00 LIFT CHUNK sub_bcb3cf0 part 1/2 range 0xbcb3cf0..0xbcb54d0
 - [x] X1.bcb3cf0.c01 LIFT CHUNK sub_bcb3cf0 part 2/2 range 0xbcb54d0..0xbcb5e09
 - [ ] X1.bcb3cf0.asm LIFT ASSEMBLE sub_bcb3cf0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
-- [ ] X1.bcc2820 LIFT resolve vertex stream reference (3-way variant, layout override map) (0xbcc2820, 0x2de bytes, depth 4, D2, 1 callees in set)
-- [ ] X1.bcc2eb0 LIFT bindIndexBuffer (geometry ref index variant +0x28, start +0x40, count +0x48 -> RenderDraw) (0xbcc2eb0, 0x287 bytes, depth 3, D1, 1 callees in set)
+- [x] X1.bcc2820 LIFT resolve vertex stream reference (3-way variant, layout override map) (0xbcc2820, 0x2de bytes, depth 4, D2, 1 callees in set) | DONE 2026-11-30 oc_U-EX1.bcc2820.md gate OK
+- [x] X1.bcc2eb0 LIFT bindIndexBuffer (geometry ref index variant +0x28, start +0x40, count +0x48 -> RenderDraw) (0xbcc2eb0, 0x287 bytes, depth 3, D1, 1 callees in set) | DONE 2026-11-29 oc_U-EX1.bcc2eb0.md gate OK
 - [ ] X1.bcc4150 LIFT sub_bcc4150 (0xbcc4150, 0x6a6 bytes, depth 4, D0, 3 callees in set)
 - [x] X1.bc301c0.plan PLAN sub_bc301c0: split 0xbc301c0..0xbc3203c at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc301c0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bc301c0.c00 LIFT CHUNK sub_bc301c0 part 1/2 range 0xbc301c0..0xbc31997
@@ -214,7 +214,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bcac2b0 LIFT sub_bcac2b0 (0xbcac2b0, 0xdc bytes, depth 3, D0, 1 callees in set)
 - [ ] X1.bcb64f0 LIFT sub_bcb64f0 (0xbcb64f0, 0xa90 bytes, depth 1, D0, 4 callees in set)
 - [ ] X1.bcbf730 LIFT ResourceLoader::loadAsync (job to owner or per-thread queue), fully reversed (0xbcbf730, 0xc69 bytes, depth 1, D2, 5 callees in set)
-- [ ] X1.bcc2b00 LIFT bindVertexStreams (geometry ref +0x08..+0x20 -> RenderDraw streams, stream mask) (0xbcc2b00, 0x354 bytes, depth 3, D1, 1 callees in set)
+- [x] X1.bcc2b00 LIFT bindVertexStreams (geometry ref +0x08..+0x20 -> RenderDraw streams, stream mask) (0xbcc2b00, 0x354 bytes, depth 3, D1, 1 callees in set) | DONE 2026-11-30 oc_U-EX1.bcc2b00.md gate OK
 - [ ] X1.bcc38e0 LIFT submitGeometry (variant: none / 64-byte items / mesh) (0xbcc38e0, 0xce bytes, depth 3, D2, 2 callees in set)
 - [ ] X1.bc34be0 LIFT sub_bc34be0 (0xbc34be0, 0x277 bytes, depth 1, D0, 2 callees in set)
 - [ ] X1.bc37320 LIFT buildScreenPass (packet, std::function execute 0xF440710, registerPass) (0xbc37320, 0x784 bytes, depth 1, D1, 9 callees in set)
@@ -230,10 +230,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bcacd90.c03 LIFT CHUNK sub_bcacd90 part 4/4 range 0xbcb153c..0xbcb1d0b
 - [ ] X1.bcacd90.asm LIFT ASSEMBLE sub_bcacd90: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X1.bcc7f20.plan PLAN MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs): split 0xbcc7f20..0xbccf341 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bcc7f20.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [x] X1.bcc7f20.c00 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 1/5 range 0xbcc7f20..0xbcc9718
+- [ ] X1.bcc7f20.c00 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 1/5 range 0xbcc7f20..0xbcc9718
 - [x] X1.bcc7f20.c01 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 2/5 range 0xbcc9718..0xbccaf16
 - [x] X1.bcc7f20.c02 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 3/5 range 0xbccaf16..0xbccc713
-- [x] X1.bcc7f20.c03 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 4/5 range 0xbccc713..0xbccdf04
+- [ ] X1.bcc7f20.c03 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 4/5 range 0xbccc713..0xbccdf04
 - [x] X1.bcc7f20.c04 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 5/5 range 0xbccdf04..0xbccf341
 - [ ] X1.bcc7f20.asm LIFT ASSEMBLE MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X1.bc5dc40 LIFT sub_bc5dc40 (0xbc5dc40, 0x16b bytes, depth 1, D0, 1 callees in set)
@@ -275,9 +275,9 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bc8a380.asm LIFT ASSEMBLE sub_bc8a380: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X1.bc8eb90.plan PLAN sub_bc8eb90: split 0xbc8eb90..0xbc94737 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc8eb90.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X1.bc8eb90.c00 LIFT CHUNK sub_bc8eb90 part 1/4 range 0xbc8eb90..0xbc9037e
-- [x] X1.bc8eb90.c01 LIFT CHUNK sub_bc8eb90 part 2/4 range 0xbc9037e..0xbc91b7c
+- [ ] X1.bc8eb90.c01 LIFT CHUNK sub_bc8eb90 part 2/4 range 0xbc9037e..0xbc91b7c
 - [ ] X1.bc8eb90.c02 LIFT CHUNK sub_bc8eb90 part 3/4 range 0xbc91b7c..0xbc93379
-- [x] X1.bc8eb90.c03 LIFT CHUNK sub_bc8eb90 part 4/4 range 0xbc93379..0xbc94737
+- [ ] X1.bc8eb90.c03 LIFT CHUNK sub_bc8eb90 part 4/4 range 0xbc93379..0xbc94737
 - [ ] X1.bc8eb90.asm LIFT ASSEMBLE sub_bc8eb90: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X1.bc98310.plan PLAN sub_bc98310: split 0xbc98310..0xbc99e3a at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc98310.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X1.bc98310.c00 LIFT CHUNK sub_bc98310 part 1/2 range 0xbc98310..0xbc99adb
@@ -335,7 +335,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X2.e8230c8.asm LIFT ASSEMBLE sub_e8230c8: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e82326d.plan PLAN sub_e82326d: split 0xe82326d..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e82326d.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e82326d.c00 LIFT CHUNK sub_e82326d part 1/8 range 0xe82326d..0xe824a6a
-- [x] X2.e82326d.c01 LIFT CHUNK sub_e82326d part 2/8 range 0xe824a6a..0xe826261
+- [ ] X2.e82326d.c01 LIFT CHUNK sub_e82326d part 2/8 range 0xe824a6a..0xe826261
 - [x] X2.e82326d.c02 LIFT CHUNK sub_e82326d part 3/8 range 0xe826261..0xe827a40
 - [x] X2.e82326d.c03 LIFT CHUNK sub_e82326d part 4/8 range 0xe827a40..0xe829235
 - [ ] X2.e82326d.c04 LIFT CHUNK sub_e82326d part 5/8 range 0xe829235..0xe82a912
@@ -345,15 +345,15 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X2.e82326d.asm LIFT ASSEMBLE sub_e82326d: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e824991.plan PLAN sub_e824991: split 0xe824991..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e824991.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e824991.c00 LIFT CHUNK sub_e824991 part 1/7 range 0xe824991..0xe826168
-- [x] X2.e824991.c01 LIFT CHUNK sub_e824991 part 2/7 range 0xe826168..0xe827960
+- [ ] X2.e824991.c01 LIFT CHUNK sub_e824991 part 2/7 range 0xe826168..0xe827960
 - [x] X2.e824991.c02 LIFT CHUNK sub_e824991 part 3/7 range 0xe827960..0xe829147
-- [x] X2.e824991.c03 LIFT CHUNK sub_e824991 part 4/7 range 0xe829147..0xe82a912
+- [ ] X2.e824991.c03 LIFT CHUNK sub_e824991 part 4/7 range 0xe829147..0xe82a912
 - [x] X2.e824991.c04 LIFT CHUNK sub_e824991 part 5/7 range 0xe82a912..0xe82c101
 - [x] X2.e824991.c05 LIFT CHUNK sub_e824991 part 6/7 range 0xe82c101..0xe82d4dd
 - [x] X2.e824991.c06 LIFT CHUNK sub_e824991 part 7/7 range 0xe82d4dd..0xe82d4e3
 - [ ] X2.e824991.asm LIFT ASSEMBLE sub_e824991: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e824a42.plan PLAN sub_e824a42: split 0xe824a42..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e824a42.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [x] X2.e824a42.c00 LIFT CHUNK sub_e824a42 part 1/6 range 0xe824a42..0xe826230
+- [ ] X2.e824a42.c00 LIFT CHUNK sub_e824a42 part 1/6 range 0xe824a42..0xe826230
 - [x] X2.e824a42.c01 LIFT CHUNK sub_e824a42 part 2/6 range 0xe826230..0xe827a1a
 - [ ] X2.e824a42.c02 LIFT CHUNK sub_e824a42 part 3/6 range 0xe827a1a..0xe829207
 - [x] X2.e824a42.c03 LIFT CHUNK sub_e824a42 part 4/6 range 0xe829207..0xe82a912
@@ -369,12 +369,12 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e824a4f.c05 LIFT CHUNK sub_e824a4f part 6/6 range 0xe82c101..0xe82d4e3
 - [x] X2.e824a4f.asm LIFT ASSEMBLE sub_e824a4f: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e824ab7.plan PLAN sub_e824ab7: split 0xe824ab7..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e824ab7.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [x] X2.e824ab7.c00 LIFT CHUNK sub_e824ab7 part 1/6 range 0xe824ab7..0xe8262b7
-- [x] X2.e824ab7.c01 LIFT CHUNK sub_e824ab7 part 2/6 range 0xe8262b7..0xe827ab7
-- [x] X2.e824ab7.c02 LIFT CHUNK sub_e824ab7 part 3/6 range 0xe827ab7..0xe8292b7
-- [x] X2.e824ab7.c03 LIFT CHUNK sub_e824ab7 part 4/6 range 0xe8292b7..0xe82aaab
+- [ ] X2.e824ab7.c00 LIFT CHUNK sub_e824ab7 part 1/6 range 0xe824ab7..0xe8262b7
+- [ ] X2.e824ab7.c01 LIFT CHUNK sub_e824ab7 part 2/6 range 0xe8262b7..0xe827ab7
+- [ ] X2.e824ab7.c02 LIFT CHUNK sub_e824ab7 part 3/6 range 0xe827ab7..0xe8292b7
+- [ ] X2.e824ab7.c03 LIFT CHUNK sub_e824ab7 part 4/6 range 0xe8292b7..0xe82aaab
 - [x] X2.e824ab7.c04 LIFT CHUNK sub_e824ab7 part 5/6 range 0xe82aaab..0xe82c2ab
-- [x] X2.e824ab7.c05 LIFT CHUNK sub_e824ab7 part 6/6 range 0xe82c2ab..0xe82d4e3
+- [ ] X2.e824ab7.c05 LIFT CHUNK sub_e824ab7 part 6/6 range 0xe82c2ab..0xe82d4e3
 - [x] X2.e824ab7.asm LIFT ASSEMBLE sub_e824ab7: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e824af1.plan PLAN sub_e824af1: split 0xe824af1..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e824af1.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X2.e824af1.c00 LIFT CHUNK sub_e824af1 part 1/7 range 0xe824af1..0xe826261
@@ -397,7 +397,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e82dcc0 LIFT sub_e82dcc0 (0xe82dcc0, 0x1cf bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e834040 LIFT sub_e834040 (0xe834040, 0x1a3 bytes, depth 1, D0, 0 callees in set)
 - [x] X2.e834330 LIFT sub_e834330 (0xe834330, 0x1ee bytes, depth 1, D0, 0 callees in set)
-- [x] X2.e834520 LIFT sub_e834520 (0xe834520, 0x13d bytes, depth 1, D0, 0 callees in set)
+- [x] X2.e834520 LIFT sub_e834520 (0xe834520, 0x13d bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX2.e834520.md gate OK
 - [x] X2.e834660 LIFT sub_e834660 (0xe834660, 0x15f bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e834b50 LIFT sub_e834b50 (0xe834b50, 0xf4 bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e834c50 LIFT sub_e834c50 (0xe834c50, 0x1d8 bytes, depth 1, D0, 0 callees in set)
@@ -405,7 +405,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e835f00 LIFT sub_e835f00 (0xe835f00, 0x1e6 bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e836640 LIFT sub_e836640 (0xe836640, 0x12d bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e836dc0 LIFT sub_e836dc0 (0xe836dc0, 0x131 bytes, depth 3, D0, 0 callees in set)
-- [x] X2.e836f30 LIFT sub_e836f30 (0xe836f30, 0x91e bytes, depth 3, D0, 0 callees in set)
+- [ ] X2.e836f30 LIFT sub_e836f30 (0xe836f30, 0x91e bytes, depth 3, D0, 0 callees in set)
 - [x] X2.e838560 LIFT sub_e838560 (0xe838560, 0x8fb bytes, depth 3, D0, 0 callees in set)
 - [x] X2.e839020 LIFT sub_e839020 (0xe839020, 0x72f bytes, depth 1, D0, 0 callees in set)
 - [x] X2.e83aaa0 LIFT sub_e83aaa0 (0xe83aaa0, 0x10d bytes, depth 1, D0, 0 callees in set)
@@ -457,12 +457,12 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e80da50 LIFT sub_e80da50 (0xe80da50, 0x2e7 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e80da50.md gate OK
 - [x] X2.e80dd60 LIFT sub_e80dd60 (0xe80dd60, 0x151 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX2.e80dd60.md gate OK
 - [x] X2.e811fb0 LIFT sub_e811fb0 (0xe811fb0, 0x504 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e811fb0.md gate OK
-- [ ] X2.e815590 LIFT sub_e815590 (0xe815590, 0x2af bytes, depth 1, D0, 2 callees in set)
+- [x] X2.e815590 LIFT sub_e815590 (0xe815590, 0x2af bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e815590.md gate OK
 - [ ] X2.e818490 LIFT sub_e818490 (0xe818490, 0x4e6 bytes, depth 1, D0, 1 callees in set)
 - [x] X2.e8189c0 LIFT sub_e8189c0 (0xe8189c0, 0xa1 bytes, depth 0, D0, 1 callees in set)
 - [x] X2.e820500 LIFT sub_e820500 (0xe820500, 0x409 bytes, depth 1, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX2.e820500.md gate OK
 - [x] X2.e82de90 LIFT sub_e82de90 (0xe82de90, 0x399 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e82de90.md gate OK
-- [ ] X2.e835490 LIFT sub_e835490 (0xe835490, 0x677 bytes, depth 1, D0, 1 callees in set)
+- [x] X2.e835490 LIFT sub_e835490 (0xe835490, 0x677 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX2.e835490.md gate OK
 - [x] X2.e836770 LIFT sub_e836770 (0xe836770, 0x1b5 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e836770.md gate OK
 - [x] X2.e83abb0 LIFT sub_e83abb0 (0xe83abb0, 0x12f bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX2.e83abb0.md liftcheck OK
 - [x] X2.e84d3f0 LIFT sub_e84d3f0 (0xe84d3f0, 0x12f bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX2.e84d3f0.md liftcheck OK
@@ -476,40 +476,40 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e876600 LIFT sub_e876600 (0xe876600, 0x152 bytes, depth 6, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX2.e876600.md gate OK
 - [x] X2.e877670 LIFT sub_e877670 (0xe877670, 0x194 bytes, depth 6, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e877670.md gate OK
 - [x] X2.e878c80 LIFT sub_e878c80 (0xe878c80, 0x16d bytes, depth 7, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e878c80.md gate OK
-- [ ] X2.e879100 LIFT sub_e879100 (0xe879100, 0xa2a bytes, depth 6, D0, 1 callees in set)
+- [x] X2.e879100 LIFT sub_e879100 (0xe879100, 0xa2a bytes, depth 6, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e879100.md gate OK
 - [x] X2.e87c6d0 LIFT sub_e87c6d0 (0xe87c6d0, 0x9d bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e80bc90 LIFT sub_e80bc90 (0xe80bc90, 0x14b bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e80bde0 LIFT sub_e80bde0 (0xe80bde0, 0xf2 bytes, depth 1, D0, 1 callees in set)
+- [x] X2.e80bc90 LIFT sub_e80bc90 (0xe80bc90, 0x14b bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX2.e80bc90.md gate OK
+- [x] X2.e80bde0 LIFT sub_e80bde0 (0xe80bde0, 0xf2 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX2.e80bde0.md gate OK
 - [ ] X2.e80ecb0 LIFT sub_e80ecb0 (0xe80ecb0, 0x1c6 bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e80ef60 LIFT sub_e80ef60 (0xe80ef60, 0x329 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e80ef60.md gate OK
 - [x] X2.e80f290 LIFT sub_e80f290 (0xe80f290, 0x35e bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e80f290.md gate OK
-- [ ] X2.e80f820 LIFT sub_e80f820 (0xe80f820, 0x889 bytes, depth 1, D0, 4 callees in set)
+- [x] X2.e80f820 LIFT sub_e80f820 (0xe80f820, 0x889 bytes, depth 1, D0, 4 callees in set) | DONE 2026-11-30 oc_U-EX2.e80f820.md gate OK
 - [ ] X2.e8137b0 LIFT createShader (parse CSH/FSH/VSH binary, fill ShaderD3D12 record, MurmurHash2A) (0xe8137b0, 0xa22 bytes, depth 0, D1, 3 callees in set)
 - [x] X2.e815d70 LIFT sub_e815d70 (0xe815d70, 0x12b bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-25 oc_U-EX2.e815d70.md liftcheck OK
 - [x] X2.e815ea0 LIFT sub_e815ea0 (0xe815ea0, 0x11f bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-25 oc_U-EX2.e815ea0.md liftcheck OK
-- [ ] X2.e817070 LIFT sub_e817070 (0xe817070, 0x5e2 bytes, depth 0, D0, 1 callees in set)
+- [x] X2.e817070 LIFT sub_e817070 (0xe817070, 0x5e2 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e817070.md gate OK
 - [x] X2.e818b70 LIFT sub_e818b70 (0xe818b70, 0x4c bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-25 oc_U-EX2.e818b70.md liftcheck OK
-- [ ] X2.e819b50 LIFT framebuffer post-create (derive color/depth from attachments) (0xe819b50, 0x570 bytes, depth 1, D0, 2 callees in set)
+- [x] X2.e819b50 LIFT framebuffer post-create (derive color/depth from attachments) (0xe819b50, 0x570 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e819b50.md gate OK
 - [ ] X2.e81ac80 LIFT sub_e81ac80 (0xe81ac80, 0x18c bytes, depth 1, D0, 1 callees in set)
 - [ ] X2.e81bf30 LIFT TextureD3D12::create (dimensions, type, formats, mips; resource and views) (0xe81bf30, 0x1727 bytes, depth 1, D1, 3 callees in set)
 - [ ] X2.e81e860.plan PLAN D3D12 graphics PSO builder: split 0xe81e860..0xe8204fa at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e81e860.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e81e860.asm LIFT ASSEMBLE D3D12 graphics PSO builder (waits for chunks)
 - [x] X2.e835d00 LIFT sub_e835d00 (0xe835d00, 0x1f1 bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e835d00.md gate OK
-- [ ] X2.e836970 LIFT sub_e836970 (0xe836970, 0x334 bytes, depth 2, D0, 3 callees in set)
+- [x] X2.e836970 LIFT sub_e836970 (0xe836970, 0x334 bytes, depth 2, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX2.e836970.md gate OK
 - [x] X2.e837b40 LIFT sub_e837b40 (0xe837b40, 0x12b bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e837b40.md gate OK
-- [ ] X2.e837ca0 LIFT sub_e837ca0 (0xe837ca0, 0x610 bytes, depth 2, D0, 2 callees in set)
+- [x] X2.e837ca0 LIFT sub_e837ca0 (0xe837ca0, 0x610 bytes, depth 2, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e837ca0.md gate OK
 - [x] X2.e83aed0 LIFT sub_e83aed0 (0xe83aed0, 0x201 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e83aed0.md gate OK
-- [ ] X2.e83d7d0 LIFT sub_e83d7d0 (0xe83d7d0, 0x671 bytes, depth 0, D0, 3 callees in set)
+- [x] X2.e83d7d0 LIFT sub_e83d7d0 (0xe83d7d0, 0x671 bytes, depth 0, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX2.e83d7d0.md gate OK
 - [ ] X2.e84ba30 LIFT sub_e84ba30 (0xe84ba30, 0xb27 bytes, depth 1, D0, 1 callees in set)
 - [x] X2.e8546c0 LIFT sub_e8546c0 (0xe8546c0, 0x108 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e8546c0.md gate OK
 - [x] X2.e854ee0 LIFT sub_e854ee0 (0xe854ee0, 0x156 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e854ee0.md gate OK
-- [ ] X2.e86eef0 LIFT sub_e86eef0 (0xe86eef0, 0x5f8 bytes, depth 2, D0, 2 callees in set)
+- [x] X2.e86eef0 LIFT sub_e86eef0 (0xe86eef0, 0x5f8 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e86eef0.md gate OK
 - [ ] X2.e877960 LIFT sub_e877960 (0xe877960, 0x52c bytes, depth 6, D0, 1 callees in set)
 - [x] X2.e878800 LIFT sub_e878800 (0xe878800, 0x308 bytes, depth 6, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e878800.md gate OK
 - [ ] X2.e879eb0 LIFT sub_e879eb0 (0xe879eb0, 0x568 bytes, depth 3, D0, 4 callees in set)
-- [ ] X2.e87c210 LIFT sub_e87c210 (0xe87c210, 0x436 bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e809a90 LIFT sub_e809a90 (0xe809a90, 0x13d bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e809da0 LIFT sub_e809da0 (0xe809da0, 0x13d bytes, depth 1, D0, 1 callees in set)
+- [x] X2.e87c210 LIFT sub_e87c210 (0xe87c210, 0x436 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX2.e87c210.md gate OK
+- [x] X2.e809a90 LIFT sub_e809a90 (0xe809a90, 0x13d bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e809a90.md gate OK
+- [x] X2.e809da0 LIFT sub_e809da0 (0xe809da0, 0x13d bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e809da0.md gate OK
 - [ ] X2.e80b780 LIFT sub_e80b780 (0xe80b780, 0x505 bytes, depth 1, D0, 2 callees in set)
 - [ ] X2.e80ee80 LIFT sub_e80ee80 (0xe80ee80, 0xd9 bytes, depth 1, D0, 2 callees in set)
 - [ ] X2.e80f630 LIFT sub_e80f630 (0xe80f630, 0x45 bytes, depth 0, D0, 2 callees in set)
@@ -523,7 +523,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X2.e818050 LIFT sub_e818050 (0xe818050, 0x438 bytes, depth 0, D0, 6 callees in set)
 - [x] X2.e81da20 LIFT sub_e81da20 (0xe81da20, 0x412 bytes, depth 1, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX2.e81da20.md gate OK
 - [x] X2.e82d960 LIFT resource state transition helper (0xe82d960, 0x359 bytes, depth 1, D1, 3 callees in set) | DONE 2026-11-28 oc_U-EX2.e82d960.md gate OK
-- [ ] X2.e8360f0 LIFT upload ring allocator (0xe8360f0, 0x3f6 bytes, depth 1, D1, 3 callees in set)
+- [x] X2.e8360f0 LIFT upload ring allocator (0xe8360f0, 0x3f6 bytes, depth 1, D1, 3 callees in set) | DONE 2026-12-01 oc_U-EX2.e8360f0.md gate OK
 - [x] X2.e837a10 LIFT sub_e837a10 (0xe837a10, 0x122 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e837a10.md gate OK
 - [x] X2.e83b0e0 LIFT sub_e83b0e0 (0xe83b0e0, 0x11c bytes, depth 1, D0, 4 callees in set) | DONE 2026-11-28 oc_U-EX2.e83b0e0.md gate OK
 - [ ] X2.e83b3d0 LIFT sub_e83b3d0 (0xe83b3d0, 0x3d0 bytes, depth 2, D0, 2 callees in set)
@@ -531,57 +531,57 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e84b980 LIFT sub_e84b980 (0xe84b980, 0xae bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e84b980.md gate OK
 - [x] X2.e84ce00 LIFT sub_e84ce00 (0xe84ce00, 0x3a3 bytes, depth 2, D0, 4 callees in set) | DONE 2026-11-28 oc_U-EX2.e84ce00.md gate OK
 - [ ] X2.e86b370 LIFT sub_e86b370 (0xe86b370, 0x293 bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e86c820 LIFT sub_e86c820 (0xe86c820, 0x687 bytes, depth 4, D0, 8 callees in set)
-- [ ] X2.e86ced0 LIFT sub_e86ced0 (0xe86ced0, 0x5be bytes, depth 2, D0, 5 callees in set)
-- [ ] X2.e86ea20 LIFT sub_e86ea20 (0xe86ea20, 0x48f bytes, depth 3, D0, 2 callees in set)
-- [ ] X2.e86f700 LIFT sub_e86f700 (0xe86f700, 0x44a bytes, depth 2, D0, 2 callees in set)
-- [ ] X2.e875050 LIFT sub_e875050 (0xe875050, 0x73c bytes, depth 6, D0, 2 callees in set)
+- [x] X2.e86c820 LIFT sub_e86c820 (0xe86c820, 0x687 bytes, depth 4, D0, 8 callees in set) | DONE 2026-11-30 oc_U-EX2.e86c820.md gate OK
+- [x] X2.e86ced0 LIFT sub_e86ced0 (0xe86ced0, 0x5be bytes, depth 2, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX2.e86ced0.md gate OK
+- [x] X2.e86ea20 LIFT sub_e86ea20 (0xe86ea20, 0x48f bytes, depth 3, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e86ea20.md gate OK
+- [x] X2.e86f700 LIFT sub_e86f700 (0xe86f700, 0x44a bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e86f700.md gate OK
+- [x] X2.e875050 LIFT sub_e875050 (0xe875050, 0x73c bytes, depth 6, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e875050.md gate OK
 - [x] X2.e800c10 LIFT sub_e800c10 (0xe800c10, 0x58 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e800c10.md gate OK
 - [x] X2.e807a80 LIFT sub_e807a80 (0xe807a80, 0x5a bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e807a80.md gate OK
 - [x] X2.e809c30 LIFT sub_e809c30 (0xe809c30, 0x69 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e809c30.md gate OK
 - [x] X2.e80bf90 LIFT sub_e80bf90 (0xe80bf90, 0x1ef bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e80bf90.md gate OK
-- [x] X2.e80c180 LIFT sub_e80c180 (0xe80c180, 0x47a bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX2.e80c180.md gate OK
+- [x] X2.e80c180 LIFT sub_e80c180 (0xe80c180, 0x47a bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e80c180.md gate OK
 - [x] X2.e80da20 LIFT sub_e80da20 (0xe80da20, 0x2d bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e80da20.md gate OK
 - [ ] X2.e80dec0 LIFT sub_e80dec0 (0xe80dec0, 0xdad bytes, depth 0, D0, 15 callees in set)
 - [x] X2.e80f680 LIFT sub_e80f680 (0xe80f680, 0x196 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e80f680.md gate OK
-- [ ] X2.e812740 LIFT BufferD3D12::create (record fields, SRV/UAV descs, persistent map) (0xe812740, 0x446 bytes, depth 1, D2, 2 callees in set)
-- [ ] X2.e813110 LIFT sub_e813110 (0xe813110, 0x1f7 bytes, depth 0, D0, 1 callees in set)
-- [ ] X2.e8135a0 LIFT sub_e8135a0 (0xe8135a0, 0x20a bytes, depth 0, D0, 1 callees in set)
+- [x] X2.e812740 LIFT BufferD3D12::create (record fields, SRV/UAV descs, persistent map) (0xe812740, 0x446 bytes, depth 1, D2, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e812740.md gate OK
+- [x] X2.e813110 LIFT sub_e813110 (0xe813110, 0x1f7 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e813110.md gate OK
+- [x] X2.e8135a0 LIFT sub_e8135a0 (0xe8135a0, 0x20a bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e8135a0.md gate OK
 - [ ] X2.e8143c0 LIFT createTexture base (handle -> record incl. overflow pages, TextureD3D12::create) (0xe8143c0, 0x2e1 bytes, depth 0, D1, 8 callees in set)
-- [ ] X2.e814a70 LIFT sub_e814a70 (0xe814a70, 0x674 bytes, depth 0, D0, 4 callees in set)
+- [x] X2.e814a70 LIFT sub_e814a70 (0xe814a70, 0x674 bytes, depth 0, D0, 4 callees in set) | DONE 2026-12-01 oc_U-EX2.e814a70.md gate OK
 - [ ] X2.e8150f0 LIFT sub_e8150f0 (0xe8150f0, 0x498 bytes, depth 0, D0, 7 callees in set)
-- [ ] X2.e816380 LIFT sub_e816380 (0xe816380, 0x1f8 bytes, depth 0, D0, 1 callees in set)
-- [ ] X2.e8176a0 LIFT createFrameBuffer(handle, num, attachments) slot 40, fully reversed (0xe8176a0, 0xeb bytes, depth 0, D2, 4 callees in set)
+- [x] X2.e816380 LIFT sub_e816380 (0xe816380, 0x1f8 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e816380.md gate OK
+- [x] X2.e8176a0 LIFT createFrameBuffer(handle, num, attachments) slot 40, fully reversed (0xe8176a0, 0xeb bytes, depth 0, D2, 4 callees in set) | DONE 2026-11-30 oc_U-EX2.e8176a0.md gate OK
 - [ ] X2.e817880 LIFT createFrameBuffer(window) slot 39 (swap chain, RTVs, window list) (0xe817880, 0x37b bytes, depth 0, D1, 6 callees in set)
-- [ ] X2.e819750 LIFT sub_e819750 (0xe819750, 0x3f9 bytes, depth 0, D0, 1 callees in set)
+- [x] X2.e819750 LIFT sub_e819750 (0xe819750, 0x3f9 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e819750.md gate OK
 - [ ] X2.e81a610 LIFT reset handler (slot 60, base) (0xe81a610, 0x670 bytes, depth 0, D1, 5 callees in set)
-- [ ] X2.e81b720 LIFT D3D12 draw batch flush (DrawInstanced / DrawIndexedInstanced / ExecuteIndirect) (0xe81b720, 0x803 bytes, depth 2, D2, 1 callees in set)
+- [x] X2.e81b720 LIFT D3D12 draw batch flush (DrawInstanced / DrawIndexedInstanced / ExecuteIndirect) (0xe81b720, 0x803 bytes, depth 2, D2, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e81b720.md gate OK
 - [ ] X2.e833210 LIFT sub_e833210 (0xe833210, 0xde4 bytes, depth 2, D0, 8 callees in set)
 - [x] X2.e834aa0 LIFT sub_e834aa0 (0xe834aa0, 0xad bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e834aa0.md gate OK
 - [ ] X2.e83f1d0 LIFT RTX GPU skinning (slot 63) (0xe83f1d0, 0x107b bytes, depth 0, D1, 5 callees in set)
 - [x] X2.e84c560 LIFT sub_e84c560 (0xe84c560, 0x229 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX2.e84c560.md gate OK
 - [x] X2.e8542d0 LIFT sub_e8542d0 (0xe8542d0, 0x3a6 bytes, depth 1, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX2.e8542d0.md gate OK
 - [ ] X2.e86a1b0 LIFT material uniform block create (instance+0x170) (0xe86a1b0, 0xf0d bytes, depth 2, D0, 3 callees in set)
-- [ ] X2.e86e7d0 LIFT sub_e86e7d0 (0xe86e7d0, 0x24b bytes, depth 2, D0, 1 callees in set)
-- [ ] X2.e86fb90 LIFT sub_e86fb90 (0xe86fb90, 0x19f bytes, depth 2, D0, 2 callees in set)
-- [ ] X2.e86fd80 LIFT sub_e86fd80 (0xe86fd80, 0x14d bytes, depth 2, D0, 2 callees in set)
+- [x] X2.e86e7d0 LIFT sub_e86e7d0 (0xe86e7d0, 0x24b bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX2.e86e7d0.md gate OK
+- [x] X2.e86fb90 LIFT sub_e86fb90 (0xe86fb90, 0x19f bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e86fb90.md gate OK
+- [x] X2.e86fd80 LIFT sub_e86fd80 (0xe86fd80, 0x14d bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX2.e86fd80.md gate OK
 - [ ] X2.e876760 LIFT sub_e876760 (0xe876760, 0x943 bytes, depth 6, D0, 8 callees in set)
 - [ ] X2.e87a470 LIFT sub_e87a470 (0xe87a470, 0x645 bytes, depth 3, D0, 6 callees in set)
 - [ ] X2.e87bd50 LIFT sub_e87bd50 (0xe87bd50, 0x2cc bytes, depth 7, D0, 2 callees in set)
 - [x] X2.e807b00 LIFT sub_e807b00 (0xe807b00, 0x445 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-29 oc_U-EX2.e807b00.md gate OK
 - [ ] X2.e80c600 LIFT sub_e80c600 (0xe80c600, 0x1286 bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e8124c0 LIFT createIndexBuffer base (record create + used-handle bitset) (0xe8124c0, 0x23b bytes, depth 0, D1, 2 callees in set)
-- [ ] X2.e812be0 LIFT createVertexBuffer base (0xe812be0, 0x257 bytes, depth 0, D0, 2 callees in set)
-- [ ] X2.e812ea0 LIFT sub_e812ea0 (0xe812ea0, 0x22f bytes, depth 0, D0, 2 callees in set)
-- [ ] X2.e813310 LIFT sub_e813310 (0xe813310, 0x24f bytes, depth 0, D0, 2 callees in set)
-- [ ] X2.e815fc0 LIFT sub_e815fc0 (0xe815fc0, 0x337 bytes, depth 0, D0, 3 callees in set)
-- [ ] X2.e8165a0 LIFT sub_e8165a0 (0xe8165a0, 0x99c bytes, depth 0, D0, 3 callees in set)
+- [x] X2.e8124c0 LIFT createIndexBuffer base (record create + used-handle bitset) (0xe8124c0, 0x23b bytes, depth 0, D1, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e8124c0.md gate OK
+- [x] X2.e812be0 LIFT createVertexBuffer base (0xe812be0, 0x257 bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e812be0.md gate OK
+- [x] X2.e812ea0 LIFT sub_e812ea0 (0xe812ea0, 0x22f bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e812ea0.md gate OK
+- [x] X2.e813310 LIFT sub_e813310 (0xe813310, 0x24f bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e813310.md gate OK
+- [x] X2.e815fc0 LIFT sub_e815fc0 (0xe815fc0, 0x337 bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX2.e815fc0.md gate OK
+- [x] X2.e8165a0 LIFT sub_e8165a0 (0xe8165a0, 0x99c bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX2.e8165a0.md gate OK
 - [ ] X2.e81af20 LIFT sub_e81af20 (0xe81af20, 0x1c8 bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e81de60 LIFT sub_e81de60 (0xe81de60, 0x352 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX2.e81de60.md gate OK
-- [ ] X2.e820910 LIFT sub_e820910 (0xe820910, 0x80c bytes, depth 1, D0, 4 callees in set)
+- [x] X2.e820910 LIFT sub_e820910 (0xe820910, 0x80c bytes, depth 1, D0, 4 callees in set) | DONE 2026-11-30 oc_U-EX2.e820910.md gate OK
 - [ ] X2.e83e980 LIFT sub_e83e980 (0xe83e980, 0x2e5 bytes, depth 0, D0, 4 callees in set)
 - [ ] X2.e83ec70 LIFT reset handler RTX override (DLSS mode select) (0xe83ec70, 0x55e bytes, depth 0, D1, 3 callees in set)
-- [ ] X2.e84b620 LIFT sub_e84b620 (0xe84b620, 0x351 bytes, depth 1, D0, 2 callees in set)
+- [x] X2.e84b620 LIFT sub_e84b620 (0xe84b620, 0x351 bytes, depth 1, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e84b620.md gate OK
 - [ ] X2.e84e210.plan PLAN sub_e84e210: split 0xe84e210..0xe85428f at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e84e210.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e84e210.asm LIFT ASSEMBLE sub_e84e210 (waits for chunks)
 - [ ] X2.e86d7f0 LIFT sub_e86d7f0 (0xe86d7f0, 0xfd6 bytes, depth 1, D0, 8 callees in set)
@@ -594,15 +594,15 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X2.e821120.asm LIFT ASSEMBLE D3D12 draw executor (per-job item loop) (waits for chunks)
 - [ ] X2.e82e230.plan PLAN RendererContextD3D12::submit (slot 50, base): split 0xe82e230..0xe832fc1 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e82e230.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e82e230.asm LIFT ASSEMBLE RendererContextD3D12::submit (slot 50, base) (waits for chunks)
-- [ ] X2.e83c630 LIFT sub_e83c630 (0xe83c630, 0x2d bytes, depth 0, D0, 1 callees in set)
-- [ ] X2.e83d210 LIFT RTX createIndexBuffer override (track handle for RTX) (0xe83d210, 0x47 bytes, depth 0, D2, 1 callees in set)
-- [ ] X2.e83d260 LIFT RTX createVertexBuffer override (track handle, register geometry 0xe84b620) (0xe83d260, 0x85 bytes, depth 0, D2, 2 callees in set)
-- [ ] X2.e83d340 LIFT sub_e83d340 (0xe83d340, 0x47 bytes, depth 0, D0, 1 callees in set)
-- [ ] X2.e83d390 LIFT sub_e83d390 (0xe83d390, 0x6d bytes, depth 0, D0, 2 callees in set)
-- [ ] X2.e83df70 LIFT sub_e83df70 (0xe83df70, 0x28a bytes, depth 0, D0, 1 callees in set)
+- [x] X2.e83c630 LIFT sub_e83c630 (0xe83c630, 0x2d bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX2.e83c630.md gate OK
+- [x] X2.e83d210 LIFT RTX createIndexBuffer override (track handle for RTX) (0xe83d210, 0x47 bytes, depth 0, D2, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e83d210.md gate OK
+- [x] X2.e83d260 LIFT RTX createVertexBuffer override (track handle, register geometry 0xe84b620) (0xe83d260, 0x85 bytes, depth 0, D2, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e83d260.md gate OK
+- [x] X2.e83d340 LIFT sub_e83d340 (0xe83d340, 0x47 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e83d340.md gate OK
+- [x] X2.e83d390 LIFT sub_e83d390 (0xe83d390, 0x6d bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX2.e83d390.md gate OK
+- [x] X2.e83df70 LIFT sub_e83df70 (0xe83df70, 0x28a bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX2.e83df70.md gate OK
 - [ ] X2.e8403d0.plan PLAN RTX SuperSampling evaluate (slot 64): split 0xe8403d0..0xe84ae2b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e8403d0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e8403d0.asm LIFT ASSEMBLE RTX SuperSampling evaluate (slot 64) (waits for chunks)
-- [ ] X2.e84b280 LIFT sub_e84b280 (0xe84b280, 0x39d bytes, depth 0, D0, 2 callees in set)
+- [x] X2.e84b280 LIFT sub_e84b280 (0xe84b280, 0x39d bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX2.e84b280.md gate OK
 - [ ] X2.e870870.plan PLAN Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick): split 0xe870870..0xe8735ea at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e870870.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e870870.asm LIFT ASSEMBLE Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) (waits for chunks)
 - [ ] X2.e83c390 LIFT draw executor wrapper (job launch) (0xe83c390, 0xd0 bytes, depth 0, D1, 1 callees in set)
@@ -624,7 +624,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c272e10 LIFT sub_c272e10 (0xc272e10, 0x17c bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.c272e10.md gate OK
 - [x] X3.c27ebd0 LIFT sub_c27ebd0 (0xc27ebd0, 0x8b bytes, depth 3, D0, 0 callees in set)
 - [x] X3.c27ed70 LIFT sub_c27ed70 (0xc27ed70, 0x237 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.c27ed70.md gate OK
-- [ ] X3.c27efb0 LIFT sub_c27efb0 (0xc27efb0, 0x848 bytes, depth 3, D0, 0 callees in set)
+- [x] X3.c27efb0 LIFT sub_c27efb0 (0xc27efb0, 0x848 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX3.c27efb0.md gate OK
 - [x] X3.c27f940 LIFT sub_c27f940 (0xc27f940, 0x377 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.c27f940.md gate OK
 - [x] X3.c27fcc0 LIFT sub_c27fcc0 (0xc27fcc0, 0x34b bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.c27fcc0.md gate OK
 - [x] X3.c280a80 LIFT sub_c280a80 (0xc280a80, 0x10f bytes, depth 4, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX3.c280a80.md liftcheck OK
@@ -636,25 +636,25 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c28a920 LIFT sub_c28a920 (0xc28a920, 0xeb bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX3.c28a920.md liftcheck OK
 - [x] X3.c28d3e0 LIFT sub_c28d3e0 (0xc28d3e0, 0x128 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX3.c28d3e0.md liftcheck OK
 - [x] X3.c28d710 LIFT sub_c28d710 (0xc28d710, 0x144 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX3.c28d710.md gate OK
-- [ ] X3.c28e330 LIFT sub_c28e330 (0xc28e330, 0xcc6 bytes, depth 1, D0, 0 callees in set)
+- [x] X3.c28e330 LIFT sub_c28e330 (0xc28e330, 0xcc6 bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX3.c28e330.md gate OK
 - [x] X3.c293af0 LIFT sub_c293af0 (0xc293af0, 0xd6 bytes, depth 3, D0, 0 callees in set)
 - [x] X3.c2981f0 LIFT sub_c2981f0 (0xc2981f0, 0x130 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX3.c2981f0.md liftcheck OK
 - [x] X3.e8fe1d0 LIFT sub_e8fe1d0 (0xe8fe1d0, 0x483 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.e8fe1d0.md gate OK
-- [ ] X3.e8ffc10 LIFT sub_e8ffc10 (0xe8ffc10, 0x689 bytes, depth 2, D0, 0 callees in set)
+- [x] X3.e8ffc10 LIFT sub_e8ffc10 (0xe8ffc10, 0x689 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX3.e8ffc10.md gate OK
 - [x] X3.e9045b0 LIFT sub_e9045b0 (0xe9045b0, 0x1fe bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.e9045b0.md gate OK
 - [x] X3.e9058a0 LIFT sub_e9058a0 (0xe9058a0, 0xbd bytes, depth 5, D0, 0 callees in set)
 - [ ] X3.e905ce0 LIFT sub_e905ce0 (0xe905ce0, 0x19 bytes, depth 3, D0, 0 callees in set)
 - [x] X3.e905d00 LIFT sub_e905d00 (0xe905d00, 0x1ec bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.e905d00.md gate OK
 - [x] X3.e905ef0 LIFT sub_e905ef0 (0xe905ef0, 0x177 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.e905ef0.md gate OK
-- [x] X3.e906cd0 LIFT sub_e906cd0 (0xe906cd0, 0x260 bytes, depth 4, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX3.e906cd0.md gate OK
+- [ ] X3.e906cd0 LIFT sub_e906cd0 (0xe906cd0, 0x260 bytes, depth 4, D0, 0 callees in set)
 - [x] X3.c25fe20 LIFT GraphicsTasks task runner (0xc25fe20, 0x1e0 bytes, depth 1, D2, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c25fe20.md gate OK
 - [x] X3.c2635e0 LIFT sub_c2635e0 (0xc2635e0, 0x3d9 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c2635e0.md gate OK
 - [x] X3.c2639c0 LIFT sub_c2639c0 (0xc2639c0, 0x266 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c2639c0.md gate OK
 - [ ] X3.c271290 LIFT sub_c271290 (0xc271290, 0x123 bytes, depth 2, D0, 1 callees in set)
 - [x] X3.c27ec60 LIFT sub_c27ec60 (0xc27ec60, 0x10d bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c27ec60.md gate OK
-- [ ] X3.c280010 LIFT std::_Insertion_sort_unchecked on 0x80-byte pass records keyed by +0x78 (0xc280010, 0x98d bytes, depth 3, D2, 3 callees in set)
-- [ ] X3.c281240 LIFT sub_c281240 (0xc281240, 0xc0d bytes, depth 4, D0, 4 callees in set)
-- [ ] X3.c281e50 LIFT sub_c281e50 (0xc281e50, 0x54e bytes, depth 5, D0, 2 callees in set)
+- [x] X3.c280010 LIFT std::_Insertion_sort_unchecked on 0x80-byte pass records keyed by +0x78 (0xc280010, 0x98d bytes, depth 3, D2, 3 callees in set) | DONE 2026-11-30 oc_U-EX3.c280010.md gate OK
+- [x] X3.c281240 LIFT sub_c281240 (0xc281240, 0xc0d bytes, depth 4, D0, 4 callees in set) | DONE 2026-12-01 oc_U-EX3.c281240.md gate OK
+- [x] X3.c281e50 LIFT sub_c281e50 (0xc281e50, 0x54e bytes, depth 5, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.c281e50.md gate OK
 - [x] X3.c2834c0 LIFT sub_c2834c0 (0xc2834c0, 0x25d bytes, depth 7, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX3.c2834c0.md gate OK
 - [x] X3.c283720 LIFT sub_c283720 (0xc283720, 0xe6 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c283720.md gate OK
 - [x] X3.c2838a0 LIFT sub_c2838a0 (0xc2838a0, 0x438 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c2838a0.md gate OK
@@ -665,8 +665,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c28bcf0 LIFT loader shutdown unload (tracked resources, drop pending) (0xc28bcf0, 0x186 bytes, depth 3, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c28bcf0.md gate OK
 - [x] X3.c2914b0 LIFT sub_c2914b0 (0xc2914b0, 0x18f bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c2914b0.md gate OK
 - [x] X3.c293850 LIFT sub_c293850 (0xc293850, 0x20d bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c293850.md gate OK
-- [ ] X3.c293ed0 LIFT sub_c293ed0 (0xc293ed0, 0x651 bytes, depth 4, D0, 1 callees in set)
-- [ ] X3.c29d620 LIFT sub_c29d620 (0xc29d620, 0x258 bytes, depth 2, D0, 2 callees in set)
+- [x] X3.c293ed0 LIFT sub_c293ed0 (0xc293ed0, 0x651 bytes, depth 4, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX3.c293ed0.md gate OK
+- [x] X3.c29d620 LIFT sub_c29d620 (0xc29d620, 0x258 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.c29d620.md gate OK
 - [x] X3.e8fc640 LIFT sub_e8fc640 (0xe8fc640, 0x11f bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX3.e8fc640.md liftcheck OK
 - [x] X3.e8feb10 LIFT PipelineDiskCache::tick (0xe8feb10, 0x2df bytes, depth 1, D1, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.e8feb10.md gate OK
 - [x] X3.e903290 LIFT sub_e903290 (0xe903290, 0xc3 bytes, depth 2, D0, 1 callees in set)
@@ -674,9 +674,9 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.e9055a0 LIFT sub_e9055a0 (0xe9055a0, 0x2c2 bytes, depth 5, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.e9055a0.md gate OK
 - [x] X3.c25f650 LIFT sub_c25f650 (0xc25f650, 0x2c bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c25f650.md gate OK
 - [ ] X3.c260f60 LIFT sub_c260f60 (0xc260f60, 0x426 bytes, depth 2, D0, 4 callees in set)
-- [ ] X3.c261680 LIFT sub_c261680 (0xc261680, 0x6d6 bytes, depth 3, D0, 3 callees in set)
-- [ ] X3.c262b70 LIFT sub_c262b70 (0xc262b70, 0x434 bytes, depth 5, D0, 2 callees in set)
-- [ ] X3.c265b20 LIFT sub_c265b20 (0xc265b20, 0x6d6 bytes, depth 2, D0, 3 callees in set)
+- [x] X3.c261680 LIFT sub_c261680 (0xc261680, 0x6d6 bytes, depth 3, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX3.c261680.md gate OK
+- [x] X3.c262b70 LIFT sub_c262b70 (0xc262b70, 0x434 bytes, depth 5, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX3.c262b70.md gate OK
+- [x] X3.c265b20 LIFT sub_c265b20 (0xc265b20, 0x6d6 bytes, depth 2, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX3.c265b20.md gate OK
 - [ ] X3.c2664a0 LIFT sub_c2664a0 (0xc2664a0, 0x426 bytes, depth 2, D0, 4 callees in set)
 - [x] X3.c266ba0 LIFT sub_c266ba0 (0xc266ba0, 0x434 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c266ba0.md gate OK
 - [ ] X3.c267b90 LIFT sub_c267b90 (0xc267b90, 0x154d bytes, depth 1, D0, 6 callees in set)
@@ -684,8 +684,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c26c9c0 LIFT sub_c26c9c0 (0xc26c9c0, 0x98 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c26c9c0.md gate OK
 - [ ] X3.c270330 LIFT sub_c270330 (0xc270330, 0x124 bytes, depth 1, D0, 5 callees in set)
 - [ ] X3.c273060 LIFT sub_c273060 (0xc273060, 0x2bd bytes, depth 2, D0, 5 callees in set)
-- [ ] X3.c280ca0 LIFT std::stable_sort driver (chunks of 0x20) over pass records (0xc280ca0, 0x599 bytes, depth 4, D2, 3 callees in set)
-- [ ] X3.c282db0 LIFT sub_c282db0 (0xc282db0, 0x70c bytes, depth 6, D0, 4 callees in set)
+- [x] X3.c280ca0 LIFT std::stable_sort driver (chunks of 0x20) over pass records (0xc280ca0, 0x599 bytes, depth 4, D2, 3 callees in set) | DONE 2026-11-30 oc_U-EX3.c280ca0.md gate OK
+- [x] X3.c282db0 LIFT sub_c282db0 (0xc282db0, 0x70c bytes, depth 6, D0, 4 callees in set) | DONE 2026-11-30 oc_U-EX3.c282db0.md gate OK
 - [x] X3.c284020 LIFT sub_c284020 (0xc284020, 0x10b bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX3.c284020.md liftcheck OK
 - [x] X3.c288880 LIFT per-frame pending merge driver (7 loaders, from endFrame) (0xc288880, 0x10d bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c288880.md gate OK
 - [ ] X3.c28b930 LIFT sub_c28b930 (0xc28b930, 0x2bd bytes, depth 3, D0, 5 callees in set)
@@ -696,40 +696,40 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X3.c29ae80.plan PLAN sub_c29ae80: split 0xc29ae80..0xc29c78b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/c29ae80.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X3.c29ae80.asm LIFT ASSEMBLE sub_c29ae80 (waits for chunks)
 - [x] X3.c29cbd0 LIFT sub_c29cbd0 (0xc29cbd0, 0x3d8 bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c29cbd0.md gate OK
-- [ ] X3.c29d8b0 LIFT sub_c29d8b0 (0xc29d8b0, 0x52e bytes, depth 2, D0, 2 callees in set)
+- [x] X3.c29d8b0 LIFT sub_c29d8b0 (0xc29d8b0, 0x52e bytes, depth 2, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX3.c29d8b0.md gate OK
 - [x] X3.c29e150 LIFT sub_c29e150 (0xc29e150, 0x3a8 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c29e150.md gate OK
-- [ ] X3.c29f820 LIFT sub_c29f820 (0xc29f820, 0x6e8 bytes, depth 1, D0, 3 callees in set)
+- [x] X3.c29f820 LIFT sub_c29f820 (0xc29f820, 0x6e8 bytes, depth 1, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX3.c29f820.md gate OK
 - [ ] X3.e8fc760 LIFT sub_e8fc760 (0xe8fc760, 0x17e8 bytes, depth 1, D0, 9 callees in set)
 - [ ] X3.e904c20 LIFT sub_e904c20 (0xe904c20, 0x75b bytes, depth 4, D0, 3 callees in set)
 - [ ] X3.e906230 LIFT sub_e906230 (0xe906230, 0x805 bytes, depth 6, D0, 3 callees in set)
 - [ ] X3.c25ad50 LIFT sub_c25ad50 (0xc25ad50, 0x322 bytes, depth 2, D0, 1 callees in set)
-- [x] X3.c25c820 LIFT sub_c25c820 (0xc25c820, 0x241 bytes, depth 2, D0, 3 callees in set) | DONE 2026-11-29 oc_U-EX3.c25c820.md gate OK
-- [ ] X3.c262820 LIFT sub_c262820 (0xc262820, 0x220 bytes, depth 4, D0, 3 callees in set)
+- [ ] X3.c25c820 LIFT sub_c25c820 (0xc25c820, 0x241 bytes, depth 2, D0, 3 callees in set)
+- [x] X3.c262820 LIFT sub_c262820 (0xc262820, 0x220 bytes, depth 4, D0, 3 callees in set) | DONE 2026-11-29 oc_U-EX3.c262820.md gate OK
 - [ ] X3.c264090 LIFT sub_c264090 (0xc264090, 0x164a bytes, depth 1, D0, 5 callees in set)
-- [ ] X3.c2809a0 LIFT sub_c2809a0 (0xc2809a0, 0xd6 bytes, depth 3, D0, 2 callees in set)
-- [ ] X3.c282b80 LIFT sub_c282b80 (0xc282b80, 0x225 bytes, depth 5, D0, 2 callees in set)
+- [x] X3.c2809a0 LIFT sub_c2809a0 (0xc2809a0, 0xd6 bytes, depth 3, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX3.c2809a0.md gate OK
+- [x] X3.c282b80 LIFT sub_c282b80 (0xc282b80, 0x225 bytes, depth 5, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.c282b80.md gate OK
 - [x] X3.c28f220 LIFT sub_c28f220 (0xc28f220, 0xc2 bytes, depth 2, D0, 4 callees in set) | DONE 2026-11-28 oc_U-EX3.c28f220.md gate OK
 - [x] X3.c295b80 LIFT sub_c295b80 (0xc295b80, 0x12f bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX3.c295b80.md gate OK
-- [ ] X3.c29d090 LIFT sub_c29d090 (0xc29d090, 0x47c bytes, depth 1, D0, 5 callees in set)
+- [x] X3.c29d090 LIFT sub_c29d090 (0xc29d090, 0x47c bytes, depth 1, D0, 5 callees in set) | DONE 2026-12-01 oc_U-EX3.c29d090.md gate OK
 - [ ] X3.c29e5e0 LIFT sub_c29e5e0 (0xc29e5e0, 0xea6 bytes, depth 1, D0, 5 callees in set)
 - [x] X3.e904280 LIFT sub_e904280 (0xe904280, 0x224 bytes, depth 4, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.e904280.md gate OK
-- [ ] X3.e904a70 LIFT sub_e904a70 (0xe904a70, 0x126 bytes, depth 3, D0, 2 callees in set)
+- [x] X3.e904a70 LIFT sub_e904a70 (0xe904a70, 0x126 bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.e904a70.md gate OK
 - [ ] X3.e906be0 LIFT sub_e906be0 (0xe906be0, 0x81 bytes, depth 5, D0, 1 callees in set)
 - [ ] X3.c25a8d0 LIFT sub_c25a8d0 (0xc25a8d0, 0x3f1 bytes, depth 1, D0, 4 callees in set)
 - [ ] X3.c25b1a0 LIFT task scheduler (0xc25b1a0, 0x960 bytes, depth 0, D1, 3 callees in set)
 - [ ] X3.c25c5c0 LIFT sub_c25c5c0 (0xc25c5c0, 0x1b6 bytes, depth 1, D0, 2 callees in set)
-- [ ] X3.c2623a0 LIFT sub_c2623a0 (0xc2623a0, 0x1a5 bytes, depth 3, D0, 2 callees in set)
+- [x] X3.c2623a0 LIFT sub_c2623a0 (0xc2623a0, 0x1a5 bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.c2623a0.md gate OK
 - [x] X3.c283d50 LIFT sub_c283d50 (0xc283d50, 0x193 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c283d50.md gate OK
-- [ ] X3.c283f10 LIFT sub_c283f10 (0xc283f10, 0xe5 bytes, depth 2, D0, 1 callees in set)
-- [ ] X3.c28b720 LIFT loader releaseAll (destroy MaterialInstances) (0xc28b720, 0x142 bytes, depth 3, D1, 2 callees in set)
+- [x] X3.c283f10 LIFT sub_c283f10 (0xc283f10, 0xe5 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX3.c283f10.md gate OK
+- [x] X3.c28b720 LIFT loader releaseAll (destroy MaterialInstances) (0xc28b720, 0x142 bytes, depth 3, D1, 2 callees in set) | DONE 2026-11-30 oc_U-EX3.c28b720.md gate OK
 - [x] X3.c28f380 LIFT sub_c28f380 (0xc28f380, 0xf5 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c28f380.md gate OK
 - [x] X3.c28f4b0 LIFT sub_c28f4b0 (0xc28f4b0, 0xfc bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c28f4b0.md gate OK
 - [x] X3.c28f5e0 LIFT sub_c28f5e0 (0xc28f5e0, 0xfc bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c28f5e0.md gate OK
 - [x] X3.c28f710 LIFT sub_c28f710 (0xc28f710, 0xf5 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX3.c28f710.md gate OK
 - [ ] X3.c290410 LIFT sub_c290410 (0xc290410, 0xd12 bytes, depth 4, D0, 4 callees in set)
 - [ ] X3.c296b50 LIFT sub_c296b50 (0xc296b50, 0x461 bytes, depth 4, D0, 5 callees in set)
-- [ ] X3.e903410 LIFT sub_e903410 (0xe903410, 0xa8b bytes, depth 3, D0, 3 callees in set)
-- [ ] X3.e905990 LIFT sub_e905990 (0xe905990, 0x34a bytes, depth 3, D0, 1 callees in set)
+- [x] X3.e903410 LIFT sub_e903410 (0xe903410, 0xa8b bytes, depth 3, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX3.e903410.md gate OK
+- [x] X3.e905990 LIFT sub_e905990 (0xe905990, 0x34a bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX3.e905990.md gate OK
 - [ ] X3.c25a540 LIFT sub_c25a540 (0xc25a540, 0x2e9 bytes, depth 2, D0, 1 callees in set)
 - [ ] X3.c25c190 LIFT sub_c25c190 (0xc25c190, 0x3a8 bytes, depth 1, D0, 3 callees in set)
 - [ ] X3.c25cd00.plan PLAN sub_c25cd00: split 0xc25cd00..0xc25ea8b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/c25cd00.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -776,7 +776,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6637a70 LIFT sub_6637a70 (0x6637a70, 0xf6 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX4.6637a70.md liftcheck OK
 - [x] X4.6637c40 LIFT sub_6637c40 (0x6637c40, 0x255 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6637c40.md gate OK
 - [x] X4.6637ea0 LIFT sub_6637ea0 (0x6637ea0, 0x178 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6637ea0.md gate OK
-- [ ] X4.6638a50 LIFT sub_6638a50 (0x6638a50, 0x7f3 bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6638a50 LIFT sub_6638a50 (0x6638a50, 0x7f3 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.6638a50.md gate OK
 - [x] X4.66397e0 LIFT sub_66397e0 (0x66397e0, 0x6d bytes, depth 0, D0, 0 callees in set)
 - [x] X4.6639850 LIFT sub_6639850 (0x6639850, 0x6d bytes, depth 0, D0, 0 callees in set)
 - [x] X4.6639930 LIFT sub_6639930 (0x6639930, 0x72 bytes, depth 0, D0, 0 callees in set)
@@ -815,10 +815,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6686030 LIFT sub_6686030 (0x6686030, 0x1a7 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6686030.md gate OK
 - [x] X4.66861e0 LIFT sub_66861e0 (0x66861e0, 0x16d bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.66861e0.md gate OK
 - [x] X4.668b6e0 LIFT RenderNametagDescription constructor, fully reversed (0x668b6e0, 0x170 bytes, depth 1, D2, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.668b6e0.md gate OK
-- [ ] X4.668d350 LIFT RenderSkinnedMeshDescription constructor, fully reversed (0x668d350, 0x5cf bytes, depth 1, D2, 0 callees in set)
+- [x] X4.668d350 LIFT RenderSkinnedMeshDescription constructor, fully reversed (0x668d350, 0x5cf bytes, depth 1, D2, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.668d350.md gate OK
 - [x] X4.668e940 LIFT RenderCloudsDescription constructor, fully reversed (0x668e940, 0x1c3 bytes, depth 1, D2, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.668e940.md gate OK
 - [x] X4.6691110 LIFT sub_6691110 (0x6691110, 0x1cd bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6691110.md gate OK
-- [ ] X4.6692480 LIFT sub_6692480 (0x6692480, 0x797 bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6692480 LIFT sub_6692480 (0x6692480, 0x797 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.6692480.md gate OK
 - [x] X4.6692d10 LIFT sub_6692d10 (0x6692d10, 0x79 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.6694560 LIFT sub_6694560 (0x6694560, 0xfe bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.6694560.md liftcheck OK
 - [x] X4.6698060 LIFT sub_6698060 (0x6698060, 0x240 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6698060.md gate OK
@@ -841,7 +841,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66b2b30 LIFT sub_66b2b30 (0x66b2b30, 0x2a8 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.66b2b30.md gate OK
 - [x] X4.66bf150 LIFT sub_66bf150 (0x66bf150, 0x140 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.66bf150.md gate OK
 - [x] X4.66c11b0 LIFT sub_66c11b0 (0x66c11b0, 0x242 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.66c11b0.md gate OK
-- [x] X4.66c1400 LIFT sub_66c1400 (0x66c1400, 0x350 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.66c1400.md gate OK
+- [x] X4.66c1400 LIFT sub_66c1400 (0x66c1400, 0x350 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.66c1400.md gate OK
 - [x] X4.66c17e0 LIFT sub_66c17e0 (0x66c17e0, 0x140 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.66c17e0.md gate OK
 - [x] X4.66cc400 LIFT sub_66cc400 (0x66cc400, 0x25b bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.66cc400.md gate OK
 - [x] X4.66cc660 LIFT sub_66cc660 (0x66cc660, 0x140 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.66cc660.md gate OK
@@ -860,7 +860,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.673cc80 LIFT sub_673cc80 (0x673cc80, 0x184 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.673cc80.md gate OK
 - [x] X4.673cef0 LIFT sub_673cef0 (0x673cef0, 0xea bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX4.673cef0.md liftcheck OK
 - [x] X4.674a1d0 LIFT sub_674a1d0 (0x674a1d0, 0x1c1 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.674a1d0.md gate OK
-- [ ] X4.6751170 LIFT sub_6751170 (0x6751170, 0x5dc bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6751170 LIFT sub_6751170 (0x6751170, 0x5dc bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.6751170.md gate OK
 - [ ] X4.6751750 LIFT sub_6751750 (0x6751750, 0x12c4 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6752a20 LIFT sub_6752a20 (0x6752a20, 0x1eb bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6752a20.md gate OK
 - [x] X4.6752c10 LIFT sub_6752c10 (0x6752c10, 0x1d5 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6752c10.md gate OK
@@ -873,16 +873,16 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67549a0 LIFT sub_67549a0 (0x67549a0, 0x28c bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67549a0.md gate OK
 - [x] X4.6754f80 LIFT sub_6754f80 (0x6754f80, 0x2f4 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6754f80.md gate OK
 - [x] X4.6755280 LIFT sub_6755280 (0x6755280, 0x356 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6755280.md gate OK
-- [x] X4.67555e0 LIFT sub_67555e0 (0x67555e0, 0x238 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67555e0.md gate OK
+- [ ] X4.67555e0 LIFT sub_67555e0 (0x67555e0, 0x238 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.6755820 LIFT sub_6755820 (0x6755820, 0x1a9 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6755820.md gate OK
 - [x] X4.6755b50 LIFT sub_6755b50 (0x6755b50, 0xe2 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.6755c40 LIFT sub_6755c40 (0x6755c40, 0x164 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6755c40.md gate OK
-- [x] X4.67577c0 LIFT sub_67577c0 (0x67577c0, 0x10f bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.67577c0.md liftcheck OK
+- [ ] X4.67577c0 LIFT sub_67577c0 (0x67577c0, 0x10f bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6757d70 LIFT sub_6757d70 (0x6757d70, 0x1b0 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6757d70.md gate OK
 - [x] X4.6758fc0 LIFT sub_6758fc0 (0x6758fc0, 0xff bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.6758fc0.md liftcheck OK
-- [ ] X4.6759740 LIFT sub_6759740 (0x6759740, 0x755 bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6759740 LIFT sub_6759740 (0x6759740, 0x755 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.6759740.md gate OK
 - [x] X4.675a5f0 LIFT sub_675a5f0 (0x675a5f0, 0x34e bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.675a5f0.md gate OK
-- [x] X4.675a9e0 LIFT sub_675a9e0 (0x675a9e0, 0x160 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.675a9e0.md gate OK
+- [x] X4.675a9e0 LIFT sub_675a9e0 (0x675a9e0, 0x160 bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX4.675a9e0.md gate OK
 - [x] X4.675b350 LIFT sub_675b350 (0x675b350, 0xfb bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX4.675b350.md liftcheck OK
 - [x] X4.675b450 LIFT sub_675b450 (0x675b450, 0xc8 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.675b550 LIFT sub_675b550 (0x675b550, 0xc8 bytes, depth 2, D0, 0 callees in set)
@@ -890,11 +890,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.675b8a0 LIFT sub_675b8a0 (0x675b8a0, 0x26b bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.675b8a0.md gate OK
 - [x] X4.675bb10 LIFT sub_675bb10 (0x675bb10, 0x25e bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.675bb10.md gate OK
 - [ ] X4.675c530 LIFT sub_675c530 (0x675c530, 0x49e bytes, depth 2, D0, 0 callees in set)
-- [x] X4.675d320 LIFT sub_675d320 (0x675d320, 0x10f bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.675d320.md liftcheck OK
+- [ ] X4.675d320 LIFT sub_675d320 (0x675d320, 0x10f bytes, depth 1, D0, 0 callees in set)
 - [x] X4.675d840 LIFT sub_675d840 (0x675d840, 0x181 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.675d840.md gate OK
 - [x] X4.675df40 LIFT sub_675df40 (0x675df40, 0x160 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.675df40.md gate OK
 - [x] X4.675e290 LIFT sub_675e290 (0x675e290, 0xf4 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX4.675e290.md liftcheck OK
-- [ ] X4.675f3b0 LIFT DrawItem pool +0x780 push (0x58 material record) (0x675f3b0, 0x700 bytes, depth 1, D1, 0 callees in set)
+- [x] X4.675f3b0 LIFT DrawItem pool +0x780 push (0x58 material record) (0x675f3b0, 0x700 bytes, depth 1, D1, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.675f3b0.md gate OK
 - [x] X4.67602c0 LIFT sub_67602c0 (0x67602c0, 0xea bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX4.67602c0.md liftcheck OK
 - [x] X4.6760560 LIFT sub_6760560 (0x6760560, 0x1a3 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6760560.md gate OK
 - [x] X4.6760710 LIFT sub_6760710 (0x6760710, 0x327 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6760710.md gate OK
@@ -909,11 +909,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67675d0 LIFT sub_67675d0 (0x67675d0, 0x1ef bytes, depth 4, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67675d0.md gate OK
 - [x] X4.67677c0 LIFT sub_67677c0 (0x67677c0, 0x2bd bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67677c0.md gate OK
 - [x] X4.6767a80 LIFT sub_6767a80 (0x6767a80, 0x36d bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6767a80.md gate OK
-- [ ] X4.67681d0 LIFT sub_67681d0 (0x67681d0, 0x547 bytes, depth 4, D0, 0 callees in set)
+- [x] X4.67681d0 LIFT sub_67681d0 (0x67681d0, 0x547 bytes, depth 4, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.67681d0.md gate OK
 - [x] X4.67693f0 LIFT DrawItem pool +0x108 push (0x38: two shared_ptr, 16 bytes, u64) (0x67693f0, 0x4a3 bytes, depth 2, D2, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67693f0.md gate OK
 - [x] X4.6769910 LIFT sub_6769910 (0x6769910, 0x159 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.6769910.md gate OK
 - [ ] X4.6769b00 LIFT sub_6769b00 (0x6769b00, 0x34f bytes, depth 3, D0, 0 callees in set)
-- [ ] X4.6769ee0 LIFT sub_6769ee0 (0x6769ee0, 0x53a bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6769ee0 LIFT sub_6769ee0 (0x6769ee0, 0x53a bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.6769ee0.md gate OK
 - [x] X4.676a480 LIFT sub_676a480 (0x676a480, 0x1c8 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.676a480.md gate OK
 - [ ] X4.676a670 LIFT sub_676a670 (0x676a670, 0x4d9 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.676c540 LIFT sub_676c540 (0x676c540, 0x282 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.676c540.md gate OK
@@ -923,7 +923,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67743c0 LIFT sub_67743c0 (0x67743c0, 0x282 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67743c0.md gate OK
 - [x] X4.6774ed0 LIFT sub_6774ed0 (0x6774ed0, 0x159 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.6774ed0.md gate OK
 - [ ] X4.67750c0 LIFT sub_67750c0 (0x67750c0, 0x2d4 bytes, depth 1, D0, 0 callees in set)
-- [x] X4.6775450 LIFT sub_6775450 (0x6775450, 0x178 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6775450.md gate OK
+- [ ] X4.6775450 LIFT sub_6775450 (0x6775450, 0x178 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6775700 LIFT sub_6775700 (0x6775700, 0x1bb bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6775700.md gate OK
 - [x] X4.6776020 LIFT sub_6776020 (0x6776020, 0x28a bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.6776020.md gate OK
 - [x] X4.678d170 LIFT sub_678d170 (0x678d170, 0x163 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.678d170.md gate OK
@@ -967,8 +967,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67d0b00 LIFT sub_67d0b00 (0x67d0b00, 0x4ee bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d0b00.md gate OK
 - [x] X4.67d0ff0 LIFT sub_67d0ff0 (0x67d0ff0, 0x12e bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.67d0ff0.md liftcheck OK
 - [x] X4.67d1120 LIFT sub_67d1120 (0x67d1120, 0x182 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d1120.md gate OK
-- [x] X4.67d5ce0 LIFT sub_67d5ce0 (0x67d5ce0, 0x30f bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d5ce0.md gate OK
-- [ ] X4.67d7410 LIFT sub_67d7410 (0x67d7410, 0x610 bytes, depth 2, D0, 0 callees in set)
+- [ ] X4.67d5ce0 LIFT sub_67d5ce0 (0x67d5ce0, 0x30f bytes, depth 2, D0, 0 callees in set)
+- [x] X4.67d7410 LIFT sub_67d7410 (0x67d7410, 0x610 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX4.67d7410.md gate OK
 - [x] X4.67d8950 LIFT sub_67d8950 (0x67d8950, 0x1c8 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d8950.md gate OK
 - [x] X4.67d8b40 LIFT sub_67d8b40 (0x67d8b40, 0x1c8 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d8b40.md gate OK
 - [x] X4.67d8d30 LIFT sub_67d8d30 (0x67d8d30, 0x1c8 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67d8d30.md gate OK
@@ -978,7 +978,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67e23f0 LIFT sub_67e23f0 (0x67e23f0, 0x147 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.67e23f0.md gate OK
 - [x] X4.67e40a0 LIFT sub_67e40a0 (0x67e40a0, 0x147 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.67e40a0.md gate OK
 - [x] X4.67e5d10 LIFT sub_67e5d10 (0x67e5d10, 0x1c8 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX4.67e5d10.md gate OK
-- [ ] X4.67e90d0 LIFT Light tag 5 0xB00 record copy-construct into pass vector (+0x260) (0x67e90d0, 0x719 bytes, depth 2, D0, 0 callees in set)
+- [x] X4.67e90d0 LIFT Light tag 5 0xB00 record copy-construct into pass vector (+0x260) (0x67e90d0, 0x719 bytes, depth 2, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX4.67e90d0.md gate OK
 - [x] X4.67eb640 LIFT sub_67eb640 (0x67eb640, 0x103 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX4.67eb640.md liftcheck OK
 - [x] X4.67edd40 LIFT sub_67edd40 (0x67edd40, 0x159 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX4.67edd40.md gate OK
 - [x] X4.bc04270 LIFT sub_bc04270 (0xbc04270, 0x95 bytes, depth 0, D0, 0 callees in set)
@@ -1009,11 +1009,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6632bf0 LIFT deferred texture/buffer transactions flush (0x6632bf0, 0x34b bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6632bf0.md gate OK
 - [ ] X4.6638020 LIFT sub_6638020 (0x6638020, 0x4b7 bytes, depth 1, D0, 1 callees in set)
 - [x] X4.66385e0 LIFT sub_66385e0 (0x66385e0, 0x306 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.66385e0.md gate OK
-- [x] X4.6684e70 LIFT sub_6684e70 (0x6684e70, 0x333 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6684e70.md gate OK
+- [ ] X4.6684e70 LIFT sub_6684e70 (0x6684e70, 0x333 bytes, depth 0, D0, 1 callees in set)
 - [x] X4.6689f60 LIFT sub_6689f60 (0x6689f60, 0x19f bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6689f60.md gate OK
 - [x] X4.668b400 LIFT RenderEnvironmentalTextDescription constructor, fully reversed (0x668b400, 0x2db bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668b400.md gate OK
-- [ ] X4.668b850 LIFT RenderMeshFallbackDescription constructor, fully reversed (0x668b850, 0x5f9 bytes, depth 1, D2, 1 callees in set)
-- [x] X4.668c750 LIFT RenderUITextDescription constructor, fully reversed (0x668c750, 0x172 bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668c750.md gate OK
+- [x] X4.668b850 LIFT RenderMeshFallbackDescription constructor, fully reversed (0x668b850, 0x5f9 bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-30 oc_U-EX4.668b850.md gate OK
+- [x] X4.668c750 LIFT RenderUITextDescription constructor, fully reversed (0x668c750, 0x172 bytes, depth 1, D2, 1 callees in set) | DONE 2026-12-01 oc_U-EX4.668c750.md gate OK
 - [x] X4.668c910 LIFT RenderSkyDescription constructor, fully reversed (0x668c910, 0x21a bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668c910.md gate OK
 - [x] X4.668d990 LIFT RenderBlockSelectionOverlayBlockEntityDescription constructor, fully reversed (0x668d990, 0x2f0 bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668d990.md gate OK
 - [x] X4.668eb10 LIFT RenderCubemapDescription ctor (texture ref, mat4, u16, u8), fully reversed (0x668eb10, 0xce bytes, depth 2, D2, 1 callees in set) | DONE 2026-11-25 oc_U-EX4.668eb10.md liftcheck OK
@@ -1036,7 +1036,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6758860 LIFT sub_6758860 (0x6758860, 0x1e0 bytes, depth 4, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6758860.md gate OK
 - [x] X4.6758b90 LIFT sub_6758b90 (0x6758b90, 0xdd bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX4.6758b90.md liftcheck OK
 - [x] X4.67591e0 LIFT merge per-thread pending jobs into loader+0x18 (drops jobs of dead resources) (0x67591e0, 0x28d bytes, depth 1, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67591e0.md gate OK
-- [ ] X4.67594c0 LIFT sub_67594c0 (0x67594c0, 0x23d bytes, depth 1, D0, 2 callees in set)
+- [x] X4.67594c0 LIFT sub_67594c0 (0x67594c0, 0x23d bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.67594c0.md gate OK
 - [x] X4.675a170 LIFT sub_675a170 (0x675a170, 0x479 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.675a170.md gate OK
 - [x] X4.675aec0 LIFT sub_675aec0 (0x675aec0, 0x386 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.675aec0.md gate OK
 - [x] X4.675da10 LIFT sub_675da10 (0x675da10, 0xaf bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX4.675da10.md gate OK
@@ -1045,26 +1045,26 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6760450 LIFT sub_6760450 (0x6760450, 0x110 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6760450.md gate OK
 - [x] X4.6765870 LIFT sub_6765870 (0x6765870, 0x370 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6765870.md gate OK
 - [x] X4.6766510 LIFT sub_6766510 (0x6766510, 0x2a0 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6766510.md gate OK
-- [ ] X4.67667d0 LIFT sub_67667d0 (0x67667d0, 0xbab bytes, depth 3, D0, 2 callees in set)
-- [ ] X4.6767df0 LIFT sub_6767df0 (0x6767df0, 0x3d4 bytes, depth 3, D0, 2 callees in set)
+- [x] X4.67667d0 LIFT sub_67667d0 (0x67667d0, 0xbab bytes, depth 3, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX4.67667d0.md gate OK
+- [x] X4.6767df0 LIFT sub_6767df0 (0x6767df0, 0x3d4 bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.6767df0.md gate OK
 - [x] X4.6768720 LIFT sub_6768720 (0x6768720, 0x2eb bytes, depth 4, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.6768720.md gate OK
 - [x] X4.676b770 LIFT sub_676b770 (0x676b770, 0x2f8 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.676b770.md gate OK
 - [x] X4.676edb0 LIFT sub_676edb0 (0x676edb0, 0x328 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.676edb0.md gate OK
 - [x] X4.6774650 LIFT sub_6774650 (0x6774650, 0x159 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX4.6774650.md gate OK
-- [ ] X4.67747b0 LIFT sub_67747b0 (0x67747b0, 0x576 bytes, depth 2, D0, 1 callees in set)
-- [ ] X4.678d690 LIFT sub_678d690 (0x678d690, 0x5d5 bytes, depth 1, D0, 1 callees in set)
+- [x] X4.67747b0 LIFT sub_67747b0 (0x67747b0, 0x576 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX4.67747b0.md gate OK
+- [x] X4.678d690 LIFT sub_678d690 (0x678d690, 0x5d5 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX4.678d690.md gate OK
 - [x] X4.6792160 LIFT sub_6792160 (0x6792160, 0x262 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6792160.md gate OK
 - [x] X4.6792570 LIFT sub_6792570 (0x6792570, 0x262 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6792570.md gate OK
 - [x] X4.6792980 LIFT sub_6792980 (0x6792980, 0x262 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6792980.md gate OK
 - [x] X4.67b7810 LIFT 0x40-byte parameter-table copy (u32 + unordered_map deep copy) (0x67b7810, 0x359 bytes, depth 3, D1, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67b7810.md gate OK
 - [x] X4.67b7c10 LIFT sub_67b7c10 (0x67b7c10, 0x379 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67b7c10.md gate OK
-- [ ] X4.67b9c90 LIFT sub_67b9c90 (0x67b9c90, 0x988 bytes, depth 3, D0, 3 callees in set)
+- [x] X4.67b9c90 LIFT sub_67b9c90 (0x67b9c90, 0x988 bytes, depth 3, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX4.67b9c90.md gate OK
 - [x] X4.67bd4b0 LIFT sub_67bd4b0 (0x67bd4b0, 0x405 bytes, depth 3, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.67bd4b0.md gate OK
 - [x] X4.67bf5b0 LIFT sub_67bf5b0 (0x67bf5b0, 0x4a9 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX4.67bf5b0.md gate OK
 - [ ] X4.67c0090 LIFT sub_67c0090 (0x67c0090, 0x268 bytes, depth 2, D0, 2 callees in set)
 - [x] X4.67ca960 LIFT sub_67ca960 (0x67ca960, 0x197 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.67ca960.md gate OK
 - [x] X4.67cab00 LIFT sub_67cab00 (0x67cab00, 0xce bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX4.67cab00.md liftcheck OK
-- [ ] X4.67cf410 LIFT sub_67cf410 (0x67cf410, 0x73f bytes, depth 3, D0, 3 callees in set)
+- [x] X4.67cf410 LIFT sub_67cf410 (0x67cf410, 0x73f bytes, depth 3, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX4.67cf410.md gate OK
 - [x] X4.67d0420 LIFT sub_67d0420 (0x67d0420, 0x262 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67d0420.md gate OK
 - [x] X4.67d5ff0 LIFT sub_67d5ff0 (0x67d5ff0, 0x475 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67d5ff0.md gate OK
 - [x] X4.67e06a0 LIFT sub_67e06a0 (0x67e06a0, 0xfe bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.67e06a0.md gate OK
@@ -1072,11 +1072,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6c961e0 LIFT insert<Editor variant 6> thin clone (Editor tag 6), fully reversed (0x6c961e0, 0x139 bytes, depth 0, D2, 3 callees in set)
 - [ ] X4.4def480 LIFT insert<RenderMeshFallbackDescription> generic mesh insert (Item tag 2) (0x4def480, 0x714 bytes, depth 0, D2, 9 callees in set)
 - [ ] X4.53e62b0 LIFT insert<RenderPlayerVisionDescription> fat clone (Effect tag 3) (0x53e62b0, 0x591 bytes, depth 0, D2, 7 callees in set)
-- [ ] X4.66042b0 LIFT sub_66042b0 (0x66042b0, 0x873 bytes, depth 1, D0, 1 callees in set)
+- [x] X4.66042b0 LIFT sub_66042b0 (0x66042b0, 0x873 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX4.66042b0.md gate OK
 - [ ] X4.660e670 LIFT sub_660e670 (0x660e670, 0x1da bytes, depth 1, D0, 2 callees in set)
 - [x] X4.660ebe0 LIFT sub_660ebe0 (0x660ebe0, 0x8a bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.660ebe0.md gate OK
 - [x] X4.6619c20 LIFT sub_6619c20 (0x6619c20, 0x1f4 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6619c20.md gate OK
-- [x] X4.661a0e0 LIFT sub_661a0e0 (0x661a0e0, 0xaa bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.661a0e0.md gate OK
+- [x] X4.661a0e0 LIFT sub_661a0e0 (0x661a0e0, 0xaa bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.661a0e0.md gate OK
 - [x] X4.661a1d0 LIFT sub_661a1d0 (0x661a1d0, 0x9b bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.661a1d0.md gate OK
 - [x] X4.6622610 LIFT ResourceLoader::processPending (merge, take pending, run, continuations), fully reversed (0x6622610, 0x1c8 bytes, depth 1, D2, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6622610.md gate OK
 - [ ] X4.6634db0.plan PLAN sub_6634db0: split 0x6634db0..0x6636d13 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6634db0.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -1085,20 +1085,20 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6639df0 LIFT sub_6639df0 (0x6639df0, 0x88 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6639df0.md gate OK
 - [x] X4.6639ec0 LIFT sub_6639ec0 (0x6639ec0, 0x88 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6639ec0.md gate OK
 - [x] X4.6639f90 LIFT sub_6639f90 (0x6639f90, 0x165 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6639f90.md gate OK
-- [x] X4.663a1a0 LIFT sub_663a1a0 (0x663a1a0, 0x1e8 bytes, depth 0, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.663a1a0.md gate OK
-- [ ] X4.663aa40 LIFT sub_663aa40 (0x663aa40, 0x715 bytes, depth 0, D0, 2 callees in set)
-- [ ] X4.663c280 LIFT sub_663c280 (0x663c280, 0xcff bytes, depth 1, D0, 3 callees in set)
+- [x] X4.663a1a0 LIFT sub_663a1a0 (0x663a1a0, 0x1e8 bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX4.663a1a0.md gate OK
+- [x] X4.663aa40 LIFT sub_663aa40 (0x663aa40, 0x715 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.663aa40.md gate OK
+- [x] X4.663c280 LIFT sub_663c280 (0x663c280, 0xcff bytes, depth 1, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX4.663c280.md gate OK
 - [ ] X4.663d380 LIFT sub_663d380 (0x663d380, 0xc5d bytes, depth 0, D0, 2 callees in set)
 - [ ] X4.663e500 LIFT sub_663e500 (0x663e500, 0xf69 bytes, depth 0, D0, 2 callees in set)
-- [ ] X4.66400a0 LIFT sub_66400a0 (0x66400a0, 0x801 bytes, depth 0, D0, 3 callees in set)
-- [ ] X4.66853c0 LIFT sub_66853c0 (0x66853c0, 0x4fa bytes, depth 0, D0, 2 callees in set)
-- [ ] X4.6685920 LIFT sub_6685920 (0x6685920, 0x518 bytes, depth 0, D0, 2 callees in set)
+- [x] X4.66400a0 LIFT sub_66400a0 (0x66400a0, 0x801 bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-01 oc_U-EX4.66400a0.md gate OK
+- [x] X4.66853c0 LIFT sub_66853c0 (0x66853c0, 0x4fa bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX4.66853c0.md gate OK
+- [x] X4.6685920 LIFT sub_6685920 (0x6685920, 0x518 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX4.6685920.md gate OK
 - [x] X4.6686350 LIFT sub_6686350 (0x6686350, 0x2f bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.6686350.md gate OK
 - [ ] X4.6686380 LIFT sub_6686380 (0x6686380, 0x144d bytes, depth 0, D0, 3 callees in set)
 - [x] X4.668aa80 LIFT sub_668aa80 (0x668aa80, 0x231 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.668aa80.md gate OK
 - [x] X4.668ef10 LIFT sub_668ef10 (0x668ef10, 0x164 bytes, depth 2, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668ef10.md gate OK
 - [x] X4.66912e0 LIFT sub_66912e0 (0x66912e0, 0x158 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.66912e0.md gate OK
-- [ ] X4.6698610 LIFT sub_6698610 (0x6698610, 0x57b bytes, depth 1, D0, 5 callees in set)
+- [x] X4.6698610 LIFT sub_6698610 (0x6698610, 0x57b bytes, depth 1, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX4.6698610.md gate OK
 - [x] X4.66a0760 LIFT sub_66a0760 (0x66a0760, 0x87 bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.66a0760.md gate OK
 - [x] X4.66a0ec0 LIFT sub_66a0ec0 (0x66a0ec0, 0x9f bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.66a0ec0.md gate OK
 - [x] X4.66d93c0 LIFT sub_66d93c0 (0x66d93c0, 0x30d bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.66d93c0.md gate OK
@@ -1109,11 +1109,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67580d0 LIFT sub_67580d0 (0x67580d0, 0x206 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-28 oc_U-EX4.67580d0.md gate OK
 - [x] X4.6758660 LIFT sub_6758660 (0x6758660, 0x1fb bytes, depth 3, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6758660.md gate OK
 - [x] X4.6759ea0 LIFT sub_6759ea0 (0x6759ea0, 0x240 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX4.6759ea0.md gate OK
-- [ ] X4.675fb30 LIFT DrawItem pool +0x648 push (0x48 transform variant) (0x675fb30, 0x728 bytes, depth 1, D1, 2 callees in set)
+- [x] X4.675fb30 LIFT DrawItem pool +0x648 push (0x48 transform variant) (0x675fb30, 0x728 bytes, depth 1, D1, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.675fb30.md gate OK
 - [ ] X4.6765c00 LIFT sub_6765c00 (0x6765c00, 0x876 bytes, depth 2, D0, 7 callees in set)
-- [ ] X4.67b6300 LIFT Light tag 5 description -> 0xB00 record conversion (41 unordered_map deep copies) (0x67b6300, 0x8bd bytes, depth 2, D1, 3 callees in set)
-- [ ] X4.67bf2c0 LIFT sub_67bf2c0 (0x67bf2c0, 0x260 bytes, depth 1, D0, 2 callees in set)
-- [ ] X4.67bfa60 LIFT sub_67bfa60 (0x67bfa60, 0x107 bytes, depth 1, D0, 1 callees in set)
+- [x] X4.67b6300 LIFT Light tag 5 description -> 0xB00 record conversion (41 unordered_map deep copies) (0x67b6300, 0x8bd bytes, depth 2, D1, 3 callees in set) | DONE 2026-11-30 oc_U-EX4.67b6300.md gate OK
+- [x] X4.67bf2c0 LIFT sub_67bf2c0 (0x67bf2c0, 0x260 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-29 oc_U-EX4.67bf2c0.md gate OK
+- [x] X4.67bfa60 LIFT sub_67bfa60 (0x67bfa60, 0x107 bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX4.67bfa60.md gate OK
 - [x] X4.67cc3e0 LIFT sub_67cc3e0 (0x67cc3e0, 0x34e bytes, depth 1, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.67cc3e0.md gate OK
 - [x] X4.67ce200 LIFT sub_67ce200 (0x67ce200, 0x2f8 bytes, depth 2, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.67ce200.md gate OK
 - [ ] X4.67eb810 LIFT sub_67eb810 (0x67eb810, 0x7f1 bytes, depth 1, D0, 2 callees in set)
@@ -1123,7 +1123,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6618810 LIFT sub_6618810 (0x6618810, 0x1328 bytes, depth 1, D0, 12 callees in set)
 - [x] X4.661a2b0 LIFT sub_661a2b0 (0x661a2b0, 0x33 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.661a2b0.md gate OK
 - [ ] X4.6639590 LIFT sub_6639590 (0x6639590, 0x192 bytes, depth 0, D0, 1 callees in set)
-- [ ] X4.6639730 LIFT sub_6639730 (0x6639730, 0x77 bytes, depth 0, D0, 2 callees in set)
+- [x] X4.6639730 LIFT sub_6639730 (0x6639730, 0x77 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX4.6639730.md gate OK
 - [ ] X4.663b160 LIFT sub_663b160 (0x663b160, 0x74a bytes, depth 0, D0, 1 callees in set)
 - [ ] X4.663bbb0 LIFT sub_663bbb0 (0x663bbb0, 0x204 bytes, depth 0, D0, 2 callees in set)
 - [ ] X4.663bf40 LIFT sub_663bf40 (0x663bf40, 0x2fe bytes, depth 0, D0, 1 callees in set)
@@ -1135,7 +1135,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.668a140 LIFT sub_668a140 (0x668a140, 0x3f6 bytes, depth 2, D0, 5 callees in set)
 - [x] X4.668acc0 LIFT sub_668acc0 (0x668acc0, 0xe5 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX4.668acc0.md gate OK
 - [x] X4.668ecb0 LIFT sub_668ecb0 (0x668ecb0, 0x1fd bytes, depth 2, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.668ecb0.md gate OK
-- [ ] X4.6693320 LIFT sub_6693320 (0x6693320, 0x4ff bytes, depth 1, D0, 1 callees in set)
+- [x] X4.6693320 LIFT sub_6693320 (0x6693320, 0x4ff bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX4.6693320.md gate OK
 - [ ] X4.66bb7b0 LIFT sub_66bb7b0 (0x66bb7b0, 0x114f bytes, depth 1, D0, 11 callees in set)
 - [ ] X4.66bd430 LIFT sub_66bd430 (0x66bd430, 0x11f0 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66bf290 LIFT sub_66bf290 (0x66bf290, 0x12e6 bytes, depth 1, D0, 12 callees in set)
@@ -1144,73 +1144,73 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66c5760 LIFT sub_66c5760 (0x66c5760, 0x12e6 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66c7680 LIFT sub_66c7680 (0x66c7680, 0x13f2 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66c98e0 LIFT sub_66c98e0 (0x66c98e0, 0x13f2 bytes, depth 1, D0, 12 callees in set)
-- [ ] X4.66cba10 LIFT sub_66cba10 (0x66cba10, 0x62d bytes, depth 1, D0, 7 callees in set)
+- [x] X4.66cba10 LIFT sub_66cba10 (0x66cba10, 0x62d bytes, depth 1, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.66cba10.md gate OK
 - [ ] X4.66cc7a0 LIFT sub_66cc7a0 (0x66cc7a0, 0x13f2 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66ce8d0 LIFT sub_66ce8d0 (0x66ce8d0, 0x13f2 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66e6c20 LIFT sub_66e6c20 (0x66e6c20, 0x10a bytes, depth 1, D0, 2 callees in set)
-- [ ] X4.675eae0 LIFT sub_675eae0 (0x675eae0, 0x56a bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.6761970 LIFT sub_6761970 (0x6761970, 0x593 bytes, depth 2, D0, 7 callees in set)
-- [ ] X4.6765020 LIFT DrawItem writer A (pools + 0xC8 index record, kind +0x04) (0x6765020, 0x550 bytes, depth 2, D2, 8 callees in set)
-- [ ] X4.6768c70 LIFT DrawItem writer B (pools + 0xC8 index record, kind +0x0A) (0x6768c70, 0x4d5 bytes, depth 2, D1, 7 callees in set)
-- [ ] X4.676abe0 LIFT sub_676abe0 (0x676abe0, 0x70d bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.676bab0 LIFT sub_676bab0 (0x676bab0, 0x667 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.676c7d0 LIFT sub_676c7d0 (0x676c7d0, 0x70d bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.676d360 LIFT sub_676d360 (0x676d360, 0x667 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.676e120 LIFT sub_676e120 (0x676e120, 0x7ad bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.676f120 LIFT sub_676f120 (0x676f120, 0x709 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.676ff60 LIFT sub_676ff60 (0x676ff60, 0x70d bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.6770af0 LIFT sub_6770af0 (0x6770af0, 0x667 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.6771580 LIFT sub_6771580 (0x6771580, 0x70d bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.6772110 LIFT sub_6772110 (0x6772110, 0x667 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.6772ba0 LIFT sub_6772ba0 (0x6772ba0, 0x7ad bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.6773830 LIFT sub_6773830 (0x6773830, 0x709 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.67758c0 LIFT sub_67758c0 (0x67758c0, 0x4b9 bytes, depth 2, D0, 7 callees in set)
-- [ ] X4.678e670 LIFT sub_678e670 (0x678e670, 0x569 bytes, depth 1, D0, 6 callees in set)
+- [x] X4.675eae0 LIFT sub_675eae0 (0x675eae0, 0x56a bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.675eae0.md gate OK
+- [x] X4.6761970 LIFT sub_6761970 (0x6761970, 0x593 bytes, depth 2, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.6761970.md gate OK
+- [x] X4.6765020 LIFT DrawItem writer A (pools + 0xC8 index record, kind +0x04) (0x6765020, 0x550 bytes, depth 2, D2, 8 callees in set) | DONE 2026-11-30 oc_U-EX4.6765020.md gate OK
+- [x] X4.6768c70 LIFT DrawItem writer B (pools + 0xC8 index record, kind +0x0A) (0x6768c70, 0x4d5 bytes, depth 2, D1, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.6768c70.md gate OK
+- [x] X4.676abe0 LIFT sub_676abe0 (0x676abe0, 0x70d bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.676abe0.md gate OK
+- [x] X4.676bab0 LIFT sub_676bab0 (0x676bab0, 0x667 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.676bab0.md gate OK
+- [x] X4.676c7d0 LIFT sub_676c7d0 (0x676c7d0, 0x70d bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.676c7d0.md gate OK
+- [x] X4.676d360 LIFT sub_676d360 (0x676d360, 0x667 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.676d360.md gate OK
+- [x] X4.676e120 LIFT sub_676e120 (0x676e120, 0x7ad bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.676e120.md gate OK
+- [x] X4.676f120 LIFT sub_676f120 (0x676f120, 0x709 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.676f120.md gate OK
+- [x] X4.676ff60 LIFT sub_676ff60 (0x676ff60, 0x70d bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.676ff60.md gate OK
+- [x] X4.6770af0 LIFT sub_6770af0 (0x6770af0, 0x667 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.6770af0.md gate OK
+- [x] X4.6771580 LIFT sub_6771580 (0x6771580, 0x70d bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.6771580.md gate OK
+- [x] X4.6772110 LIFT sub_6772110 (0x6772110, 0x667 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.6772110.md gate OK
+- [x] X4.6772ba0 LIFT sub_6772ba0 (0x6772ba0, 0x7ad bytes, depth 3, D0, 9 callees in set) | DONE 2026-11-30 oc_U-EX4.6772ba0.md gate OK
+- [x] X4.6773830 LIFT sub_6773830 (0x6773830, 0x709 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.6773830.md gate OK
+- [x] X4.67758c0 LIFT sub_67758c0 (0x67758c0, 0x4b9 bytes, depth 2, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.67758c0.md gate OK
+- [x] X4.678e670 LIFT sub_678e670 (0x678e670, 0x569 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.678e670.md gate OK
 - [ ] X4.678f950 LIFT sub_678f950 (0x678f950, 0xfe0 bytes, depth 2, D0, 12 callees in set)
-- [ ] X4.67a7830 LIFT sub_67a7830 (0x67a7830, 0x4f4 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67a8030 LIFT sub_67a8030 (0x67a8030, 0x44c bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67a8720 LIFT sub_67a8720 (0x67a8720, 0x452 bytes, depth 1, D0, 6 callees in set)
+- [x] X4.67a7830 LIFT sub_67a7830 (0x67a7830, 0x4f4 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67a7830.md gate OK
+- [x] X4.67a8030 LIFT sub_67a8030 (0x67a8030, 0x44c bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67a8030.md gate OK
+- [x] X4.67a8720 LIFT sub_67a8720 (0x67a8720, 0x452 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67a8720.md gate OK
 - [ ] X4.67a8e20 LIFT sub_67a8e20 (0x67a8e20, 0xee5 bytes, depth 2, D0, 12 callees in set)
-- [ ] X4.67b1a70 LIFT sub_67b1a70 (0x67b1a70, 0x4ee bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67b2260 LIFT sub_67b2260 (0x67b2260, 0x4f4 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67b2a60 LIFT sub_67b2a60 (0x67b2a60, 0x480 bytes, depth 1, D0, 7 callees in set)
-- [ ] X4.67b3180 LIFT sub_67b3180 (0x67b3180, 0x44c bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67b3870 LIFT sub_67b3870 (0x67b3870, 0x452 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67b40d0 LIFT sub_67b40d0 (0x67b40d0, 0x456 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67b47d0 LIFT sub_67b47d0 (0x67b47d0, 0x60f bytes, depth 2, D0, 6 callees in set)
+- [x] X4.67b1a70 LIFT sub_67b1a70 (0x67b1a70, 0x4ee bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b1a70.md gate OK
+- [x] X4.67b2260 LIFT sub_67b2260 (0x67b2260, 0x4f4 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b2260.md gate OK
+- [x] X4.67b2a60 LIFT sub_67b2a60 (0x67b2a60, 0x480 bytes, depth 1, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.67b2a60.md gate OK
+- [x] X4.67b3180 LIFT sub_67b3180 (0x67b3180, 0x44c bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b3180.md gate OK
+- [x] X4.67b3870 LIFT sub_67b3870 (0x67b3870, 0x452 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b3870.md gate OK
+- [x] X4.67b40d0 LIFT sub_67b40d0 (0x67b40d0, 0x456 bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b40d0.md gate OK
+- [x] X4.67b47d0 LIFT sub_67b47d0 (0x67b47d0, 0x60f bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67b47d0.md gate OK
 - [ ] X4.67baa90 LIFT sub_67baa90 (0x67baa90, 0x763 bytes, depth 3, D0, 6 callees in set)
-- [ ] X4.67bb9f0 LIFT sub_67bb9f0 (0x67bb9f0, 0x56b bytes, depth 3, D0, 6 callees in set)
+- [x] X4.67bb9f0 LIFT sub_67bb9f0 (0x67bb9f0, 0x56b bytes, depth 3, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67bb9f0.md gate OK
 - [ ] X4.67bc400 LIFT sub_67bc400 (0x67bc400, 0x38e bytes, depth 3, D0, 5 callees in set)
-- [ ] X4.67bcc80 LIFT sub_67bcc80 (0x67bcc80, 0x525 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.67bdb70 LIFT sub_67bdb70 (0x67bdb70, 0x9cf bytes, depth 3, D0, 5 callees in set)
-- [ ] X4.67beb70 LIFT sub_67beb70 (0x67beb70, 0x4aa bytes, depth 3, D0, 6 callees in set)
+- [x] X4.67bcc80 LIFT sub_67bcc80 (0x67bcc80, 0x525 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.67bcc80.md gate OK
+- [x] X4.67bdb70 LIFT sub_67bdb70 (0x67bdb70, 0x9cf bytes, depth 3, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX4.67bdb70.md gate OK
+- [x] X4.67beb70 LIFT sub_67beb70 (0x67beb70, 0x4aa bytes, depth 3, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67beb70.md gate OK
 - [x] X4.67bfe80 LIFT sub_67bfe80 (0x67bfe80, 0x1b5 bytes, depth 1, D0, 3 callees in set) | DONE 2026-11-28 oc_U-EX4.67bfe80.md gate OK
 - [ ] X4.67c1790.plan PLAN sub_67c1790: split 0x67c1790..0x67c388e at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/67c1790.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.67c1790.asm LIFT ASSEMBLE sub_67c1790 (waits for chunks)
 - [ ] X4.67d14e0 LIFT sub_67d14e0 (0x67d14e0, 0x109d bytes, depth 1, D0, 11 callees in set)
-- [ ] X4.67d2f80 LIFT sub_67d2f80 (0x67d2f80, 0x56a bytes, depth 2, D0, 6 callees in set)
+- [x] X4.67d2f80 LIFT sub_67d2f80 (0x67d2f80, 0x56a bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67d2f80.md gate OK
 - [ ] X4.67d3850 LIFT sub_67d3850 (0x67d3850, 0x4d0 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67d4020 LIFT sub_67d4020 (0x67d4020, 0x4d0 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67d47f0 LIFT sub_67d47f0 (0x67d47f0, 0x56a bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67d50c0 LIFT sub_67d50c0 (0x67d50c0, 0x819 bytes, depth 3, D0, 5 callees in set)
-- [ ] X4.67d7e70 LIFT sub_67d7e70 (0x67d7e70, 0x717 bytes, depth 3, D0, 7 callees in set)
-- [ ] X4.67d9080 LIFT sub_67d9080 (0x67d9080, 0xa1b bytes, depth 2, D0, 8 callees in set)
-- [ ] X4.67daa20 LIFT sub_67daa20 (0x67daa20, 0x59a bytes, depth 2, D0, 5 callees in set)
-- [ ] X4.67db7a0 LIFT sub_67db7a0 (0x67db7a0, 0xab2 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67dc7e0 LIFT sub_67dc7e0 (0x67dc7e0, 0x4f8 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67dcfe0 LIFT sub_67dcfe0 (0x67dcfe0, 0x56b bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67dd8b0 LIFT sub_67dd8b0 (0x67dd8b0, 0x4f6 bytes, depth 1, D0, 6 callees in set)
+- [x] X4.67d4020 LIFT sub_67d4020 (0x67d4020, 0x4d0 bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67d4020.md gate OK
+- [x] X4.67d47f0 LIFT sub_67d47f0 (0x67d47f0, 0x56a bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67d47f0.md gate OK
+- [x] X4.67d50c0 LIFT sub_67d50c0 (0x67d50c0, 0x819 bytes, depth 3, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX4.67d50c0.md gate OK
+- [x] X4.67d7e70 LIFT sub_67d7e70 (0x67d7e70, 0x717 bytes, depth 3, D0, 7 callees in set) | DONE 2026-11-30 oc_U-EX4.67d7e70.md gate OK
+- [x] X4.67d9080 LIFT sub_67d9080 (0x67d9080, 0xa1b bytes, depth 2, D0, 8 callees in set) | DONE 2026-12-01 oc_U-EX4.67d9080.md gate OK
+- [x] X4.67daa20 LIFT sub_67daa20 (0x67daa20, 0x59a bytes, depth 2, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX4.67daa20.md gate OK
+- [x] X4.67db7a0 LIFT sub_67db7a0 (0x67db7a0, 0xab2 bytes, depth 2, D0, 6 callees in set) | DONE 2026-12-01 oc_U-EX4.67db7a0.md gate OK
+- [x] X4.67dc7e0 LIFT sub_67dc7e0 (0x67dc7e0, 0x4f8 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67dc7e0.md gate OK
+- [x] X4.67dcfe0 LIFT sub_67dcfe0 (0x67dcfe0, 0x56b bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67dcfe0.md gate OK
+- [x] X4.67dd8b0 LIFT sub_67dd8b0 (0x67dd8b0, 0x4f6 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67dd8b0.md gate OK
 - [ ] X4.67de380 LIFT sub_67de380 (0x67de380, 0x161d bytes, depth 2, D0, 11 callees in set)
-- [ ] X4.67e07c0 LIFT sub_67e07c0 (0x67e07c0, 0x4f6 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67e0fc0 LIFT sub_67e0fc0 (0x67e0fc0, 0x373 bytes, depth 2, D0, 5 callees in set)
-- [ ] X4.67e1990 LIFT sub_67e1990 (0x67e1990, 0x4f4 bytes, depth 1, D0, 6 callees in set)
+- [x] X4.67e07c0 LIFT sub_67e07c0 (0x67e07c0, 0x4f6 bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67e07c0.md gate OK
+- [x] X4.67e0fc0 LIFT sub_67e0fc0 (0x67e0fc0, 0x373 bytes, depth 2, D0, 5 callees in set) | DONE 2026-11-30 oc_U-EX4.67e0fc0.md gate OK
+- [x] X4.67e1990 LIFT sub_67e1990 (0x67e1990, 0x4f4 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67e1990.md gate OK
 - [ ] X4.67e2540 LIFT sub_67e2540 (0x67e2540, 0xfe0 bytes, depth 2, D0, 12 callees in set)
 - [ ] X4.67e4280 LIFT sub_67e4280 (0x67e4280, 0xee5 bytes, depth 2, D0, 12 callees in set)
 - [ ] X4.67e6730 LIFT sub_67e6730 (0x67e6730, 0x214 bytes, depth 1, D0, 4 callees in set)
-- [ ] X4.67e6a70 LIFT sub_67e6a70 (0x67e6a70, 0x60f bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67e7400 LIFT sub_67e7400 (0x67e7400, 0x6a9 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67ea0d0 LIFT sub_67ea0d0 (0x67ea0d0, 0x6ab bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67eab80 LIFT sub_67eab80 (0x67eab80, 0x564 bytes, depth 2, D0, 6 callees in set)
+- [x] X4.67e6a70 LIFT sub_67e6a70 (0x67e6a70, 0x60f bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67e6a70.md gate OK
+- [x] X4.67e7400 LIFT sub_67e7400 (0x67e7400, 0x6a9 bytes, depth 1, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67e7400.md gate OK
+- [x] X4.67ea0d0 LIFT sub_67ea0d0 (0x67ea0d0, 0x6ab bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67ea0d0.md gate OK
+- [x] X4.67eab80 LIFT sub_67eab80 (0x67eab80, 0x564 bytes, depth 2, D0, 6 callees in set) | DONE 2026-11-30 oc_U-EX4.67eab80.md gate OK
 - [ ] X4.6b84e60.plan PLAN insert<RenderSkinnedMeshDescription> general: split 0x6b84e60..0x6b86a50 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6b84e60.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.6b84e60.asm LIFT ASSEMBLE insert<RenderSkinnedMeshDescription> general (waits for chunks)
 - [ ] X4.e71330 LIFT insert<EnvironmentalText/UIText> (0xe71330, 0x1075 bytes, depth 0, D1, 9 callees in set)
@@ -1240,7 +1240,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66a08b0 LIFT sub_66a08b0 (0x66a08b0, 0x531 bytes, depth 1, D0, 3 callees in set)
 - [ ] X4.67c0970 LIFT sub_67c0970 (0x67c0970, 0x106 bytes, depth 1, D0, 1 callees in set)
 - [ ] X4.67c0a80 LIFT sub_67c0a80 (0x67c0a80, 0x1af bytes, depth 1, D0, 1 callees in set)
-- [ ] X4.67c7140 LIFT sub_67c7140 (0x67c7140, 0x16e bytes, depth 1, D0, 1 callees in set)
+- [x] X4.67c7140 LIFT sub_67c7140 (0x67c7140, 0x16e bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX4.67c7140.md gate OK
 - [ ] X4.67c82f0 LIFT sub_67c82f0 (0x67c82f0, 0x1131 bytes, depth 1, D0, 2 callees in set)
 - [ ] X4.6606580 LIFT Cubemap description producer (0x6606580, 0xb18 bytes, depth 1, D0, 5 callees in set)
 - [ ] X4.661a770.plan PLAN sub_661a770: split 0x661a770..0x661dc99 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/661a770.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -1368,7 +1368,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X5.56c82d0 LIFT sub_56c82d0 (0x56c82d0, 0x282 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX5.56c82d0.md gate OK
 - [x] X5.56c85c0 LIFT sub_56c85c0 (0x56c85c0, 0x95 bytes, depth 0, D0, 0 callees in set)
 - [x] X5.56c8810 LIFT pass task render-thread body (class C, same template) (0x56c8810, 0xc4 bytes, depth 0, D2, 0 callees in set)
-- [x] X5.56c8900 LIFT sub_56c8900 (0x56c8900, 0x269 bytes, depth 3, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX5.56c8900.md gate OK
+- [x] X5.56c8900 LIFT sub_56c8900 (0x56c8900, 0x269 bytes, depth 3, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX5.56c8900.md gate OK
 - [x] X5.56c9740 LIFT sub_56c9740 (0x56c9740, 0x1e7 bytes, depth 1, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX5.56c9740.md gate OK
 - [x] X5.56cc4f0 LIFT sub_56cc4f0 (0x56cc4f0, 0xef bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX5.56cc4f0.md liftcheck OK
 - [x] X5.56cca60 LIFT sub_56cca60 (0x56cca60, 0x181 bytes, depth 2, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX5.56cca60.md gate OK
@@ -1417,14 +1417,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X5.568c4e0 LIFT sub_568c4e0 (0x568c4e0, 0x158 bytes, depth 2, D0, 1 callees in set)
 - [x] X5.5698290 LIFT sub_5698290 (0x5698290, 0x123 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX5.5698290.md gate OK
 - [x] X5.56b68c0 LIFT sub_56b68c0 (0x56b68c0, 0x2e2 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX5.56b68c0.md gate OK
-- [x] X5.56b7280 LIFT sub_56b7280 (0x56b7280, 0x2d0 bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX5.56b7280.md gate OK
+- [ ] X5.56b7280 LIFT sub_56b7280 (0x56b7280, 0x2d0 bytes, depth 1, D0, 2 callees in set)
 - [x] X5.56ba620 LIFT sub_56ba620 (0x56ba620, 0x13b bytes, depth 1, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX5.56ba620.md gate OK
 - [x] X5.56c0280 LIFT sub_56c0280 (0x56c0280, 0x14d bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX5.56c0280.md gate OK
 - [x] X5.56c9d50 LIFT sub_56c9d50 (0x56c9d50, 0x1de bytes, depth 3, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX5.56c9d50.md gate OK
 - [x] X5.56ca5e0 LIFT sub_56ca5e0 (0x56ca5e0, 0x1c5 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX5.56ca5e0.md gate OK
 - [x] X5.56cfd40 LIFT sub_56cfd40 (0x56cfd40, 0x384 bytes, depth 4, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX5.56cfd40.md gate OK
 - [x] X5.56d55e0 LIFT sub_56d55e0 (0x56d55e0, 0xbb bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX5.56d55e0.md gate OK
-- [ ] X5.5667fe0 LIFT sub_5667fe0 (0x5667fe0, 0x515 bytes, depth 1, D0, 1 callees in set)
+- [x] X5.5667fe0 LIFT sub_5667fe0 (0x5667fe0, 0x515 bytes, depth 1, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX5.5667fe0.md gate OK
 - [ ] X5.567b890 LIFT sub_567b890 (0x567b890, 0x116 bytes, depth 2, D0, 1 callees in set)
 - [ ] X5.567bce0 LIFT sub_567bce0 (0x567bce0, 0x292 bytes, depth 2, D0, 2 callees in set)
 - [ ] X5.567c6e0 LIFT sub_567c6e0 (0x567c6e0, 0x1aa bytes, depth 2, D0, 1 callees in set)
@@ -1501,7 +1501,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X5.56cc5e0 LIFT sub_56cc5e0 (0x56cc5e0, 0x3e6 bytes, depth 2, D0, 2 callees in set)
 - [ ] X5.56d4dc0 LIFT sub_56d4dc0 (0x56d4dc0, 0x35c bytes, depth 2, D0, 1 callees in set)
 - [ ] X5.56d5140 LIFT sub_56d5140 (0x56d5140, 0x32f bytes, depth 1, D0, 2 callees in set)
-- [ ] X5.566cb20 LIFT sub_566cb20 (0x566cb20, 0x69b bytes, depth 1, D0, 4 callees in set)
+- [x] X5.566cb20 LIFT sub_566cb20 (0x566cb20, 0x69b bytes, depth 1, D0, 4 callees in set) | DONE 2026-11-30 oc_U-EX5.566cb20.md gate OK
 - [ ] X5.567e2b0 LIFT sub_567e2b0 (0x567e2b0, 0x141 bytes, depth 1, D0, 1 callees in set)
 - [ ] X5.568b0d0 LIFT sub_568b0d0 (0x568b0d0, 0x2d7 bytes, depth 1, D0, 4 callees in set)
 - [ ] X5.5693680 LIFT sub_5693680 (0x5693680, 0x294 bytes, depth 1, D0, 5 callees in set)
@@ -1600,11 +1600,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.1a1e80 LIFT sub_1a1e80 (0x1a1e80, 0xd2 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.1a2440 LIFT sub_1a2440 (0x1a2440, 0x236 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1a2440.md gate OK
 - [x] X7.1c3170 LIFT sub_1c3170 (0x1c3170, 0x3a0 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1c3170.md gate OK
-- [x] X7.1d2c10 LIFT sub_1d2c10 (0x1d2c10, 0x4f5 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1d2c10.md gate OK
+- [ ] X7.1d2c10 LIFT sub_1d2c10 (0x1d2c10, 0x4f5 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.1d3b70 LIFT sub_1d3b70 (0x1d3b70, 0x11a bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.1d3b70.md liftcheck OK
-- [x] X7.2014b0 LIFT sub_2014b0 (0x2014b0, 0x1db bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.2014b0.md gate OK
-- [x] X7.20b330 LIFT sub_20b330 (0x20b330, 0x1c4 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.20b330.md gate OK
-- [x] X7.2791b0 LIFT sub_2791b0 (0x2791b0, 0x143 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.2791b0.md gate OK
+- [ ] X7.2014b0 LIFT sub_2014b0 (0x2014b0, 0x1db bytes, depth 0, D0, 0 callees in set)
+- [x] X7.20b330 LIFT sub_20b330 (0x20b330, 0x1c4 bytes, depth 0, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX7.20b330.md gate OK
+- [x] X7.2791b0 LIFT sub_2791b0 (0x2791b0, 0x143 bytes, depth 0, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX7.2791b0.md gate OK
 - [x] X7.2e8fc0 LIFT sub_2e8fc0 (0x2e8fc0, 0x178 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.2e8fc0.md gate OK
 - [x] X7.2fe330 LIFT sub_2fe330 (0x2fe330, 0x10b bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.2fe330.md liftcheck OK
 - [x] X7.336380 LIFT sub_336380 (0x336380, 0x97 bytes, depth 0, D0, 0 callees in set)
@@ -1617,7 +1617,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.3b23c0 LIFT sub_3b23c0 (0x3b23c0, 0x8 bytes, depth 0, D0, 0 callees in set)
 - [ ] X7.3c75f0 LIFT sub_3c75f0 (0x3c75f0, 0xb2 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.42c180 LIFT sub_42c180 (0x42c180, 0x1f8 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.42c180.md gate OK
-- [x] X7.446cb0 LIFT sub_446cb0 (0x446cb0, 0x1bd bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.446cb0.md gate OK
+- [x] X7.446cb0 LIFT sub_446cb0 (0x446cb0, 0x1bd bytes, depth 0, D0, 0 callees in set) | DONE 2026-12-01 oc_U-EX7.446cb0.md gate OK
 - [x] X7.58f1b0 LIFT sub_58f1b0 (0x58f1b0, 0x141 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.58f1b0.md gate OK
 - [x] X7.5e2270 LIFT sub_5e2270 (0x5e2270, 0x118 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.5e2270.md liftcheck OK
 - [x] X7.6ae330 LIFT sub_6ae330 (0x6ae330, 0xd4 bytes, depth 0, D0, 0 callees in set)
@@ -1635,7 +1635,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.aa6580 LIFT mat4 multiply (out=rcx, A=rdx, B=r8), pure leaf (0xaa6580, 0x1c6 bytes, depth 0, D1, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.aa6580.md gate OK
 - [x] X7.aaa420 LIFT sub_aaa420 (0xaaa420, 0x1f6 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.aaa420.md gate OK
 - [ ] X7.aaa6e0 LIFT sub_aaa6e0 (0xaaa6e0, 0xd7 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.ab49c0 LIFT sub_ab49c0 (0xab49c0, 0x6f9 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.ab49c0 LIFT sub_ab49c0 (0xab49c0, 0x6f9 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.ab49c0.md gate OK
 - [x] X7.bd11a0 LIFT sub_bd11a0 (0xbd11a0, 0x133 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.bd11a0.md liftcheck OK
 - [x] X7.c4bba0 LIFT sub_c4bba0 (0xc4bba0, 0x2ca bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.c4bba0.md gate OK
 - [x] X7.e7e150 LIFT sub_e7e150 (0xe7e150, 0x10d bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.e7e150.md liftcheck OK
@@ -1652,7 +1652,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.1751bf0 LIFT sub_1751bf0 (0x1751bf0, 0x1d9 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1751bf0.md gate OK
 - [x] X7.19932c0 LIFT sub_19932c0 (0x19932c0, 0x32d bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.19932c0.md gate OK
 - [x] X7.1999140 LIFT sub_1999140 (0x1999140, 0x241 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1999140.md gate OK
-- [ ] X7.1999390 LIFT sub_1999390 (0x1999390, 0x855 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.1999390 LIFT sub_1999390 (0x1999390, 0x855 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.1999390.md gate OK
 - [x] X7.1a459d0 LIFT sub_1a459d0 (0x1a459d0, 0xb9 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.1eac280 LIFT sub_1eac280 (0x1eac280, 0x332 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.1eac280.md gate OK
 - [x] X7.2462890 LIFT sub_2462890 (0x2462890, 0xc5 bytes, depth 0, D0, 0 callees in set)
@@ -1664,17 +1664,17 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.32d0f30 LIFT sub_32d0f30 (0x32d0f30, 0x1b8 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.32d0f30.md gate OK
 - [x] X7.35e44a0 LIFT sub_35e44a0 (0x35e44a0, 0x39 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.38464c0 LIFT sub_38464c0 (0x38464c0, 0x1ca bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.38464c0.md gate OK
-- [ ] X7.39a7d40 LIFT sub_39a7d40 (0x39a7d40, 0x612 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.39a7d40 LIFT sub_39a7d40 (0x39a7d40, 0x612 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.39a7d40.md gate OK
 - [x] X7.3cf43f0 LIFT sub_3cf43f0 (0x3cf43f0, 0xfd bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.3cf43f0.md liftcheck OK
 - [x] X7.3cf44f0 LIFT sub_3cf44f0 (0x3cf44f0, 0xe3 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.4bc9d20 LIFT sub_4bc9d20 (0x4bc9d20, 0x1f1 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4bc9d20.md gate OK
-- [x] X7.4de83f0 LIFT sub_4de83f0 (0x4de83f0, 0x3ab bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4de83f0.md gate OK
+- [x] X7.4de83f0 LIFT sub_4de83f0 (0x4de83f0, 0x3ab bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.4de83f0.md gate OK
 - [x] X7.4dea990 LIFT sub_4dea990 (0x4dea990, 0x155 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.4dea990.md gate OK
 - [x] X7.4dedd00 LIFT sub_4dedd00 (0x4dedd00, 0x1cd bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4dedd00.md gate OK
 - [x] X7.4def080 LIFT Mesh::hasDrawableData, fully reversed (0x4def080, 0x225 bytes, depth 0, D2, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4def080.md gate OK
 - [x] X7.4def2b0 LIFT sub_4def2b0 (0x4def2b0, 0x1cf bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4def2b0.md gate OK
 - [x] X7.4df6a90 LIFT sub_4df6a90 (0x4df6a90, 0x21b bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4df6a90.md gate OK
-- [ ] X7.4df6e80 LIFT sub_4df6e80 (0x4df6e80, 0x641 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.4df6e80 LIFT sub_4df6e80 (0x4df6e80, 0x641 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.4df6e80.md gate OK
 - [x] X7.4dfb470 LIFT sub_4dfb470 (0x4dfb470, 0x47 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.4dfb570 LIFT resolve loaded texture (handle -> shared texture), fully reversed (0x4dfb570, 0x120 bytes, depth 0, D2, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.4dfb570.md liftcheck OK
 - [x] X7.4e00c00 LIFT sub_4e00c00 (0x4e00c00, 0x132 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.4e00c00.md liftcheck OK
@@ -1684,7 +1684,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.4e3b020 LIFT sub_4e3b020 (0x4e3b020, 0x11e bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.4e3b020.md liftcheck OK
 - [x] X7.4e69050 LIFT sub_4e69050 (0x4e69050, 0x213 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4e69050.md gate OK
 - [x] X7.4e69270 LIFT sub_4e69270 (0x4e69270, 0xea bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX7.4e69270.md liftcheck OK
-- [ ] X7.4e69370 LIFT sub_4e69370 (0x4e69370, 0x555 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.4e69370 LIFT sub_4e69370 (0x4e69370, 0x555 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.4e69370.md gate OK
 - [x] X7.4e8eb00 LIFT sub_4e8eb00 (0x4e8eb00, 0x16f bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.4e8eb00.md gate OK
 - [x] X7.5353600 LIFT sub_5353600 (0x5353600, 0x17d bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.5353600.md gate OK
 - [x] X7.539d8c0 LIFT sub_539d8c0 (0x539d8c0, 0x2f0 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.539d8c0.md gate OK
@@ -1698,40 +1698,40 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.5aba5c0 LIFT ThreadLocalObject<T>::get (per-thread frame-data block), fully reversed (0x5aba5c0, 0x10f bytes, depth 0, D2, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.5aba5c0.md liftcheck OK
 - [x] X7.5ac2420 LIFT sub_5ac2420 (0x5ac2420, 0x216 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.5ac2420.md gate OK
 - [x] X7.62f07f0 LIFT sub_62f07f0 (0x62f07f0, 0x10b bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.62f07f0.md liftcheck OK
-- [x] X7.62f1240 LIFT sub_62f1240 (0x62f1240, 0x44a bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.62f1240.md gate OK
+- [ ] X7.62f1240 LIFT sub_62f1240 (0x62f1240, 0x44a bytes, depth 0, D0, 0 callees in set)
 - [x] X7.62f20f0 LIFT sub_62f20f0 (0x62f20f0, 0x2a4 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.62f20f0.md gate OK
 - [x] X7.68b5ee0 LIFT sub_68b5ee0 (0x68b5ee0, 0x4a0 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.68b5ee0.md gate OK
 - [ ] X7.68b9bf0.plan PLAN sub_68b9bf0: split 0x68b9bf0..0x68bb6fb at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/68b9bf0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.68b9bf0.asm LIFT ASSEMBLE sub_68b9bf0 (waits for chunks)
 - [ ] X7.68bb9a0 LIFT sub_68bb9a0 (0x68bb9a0, 0x1334 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.6a5e8f0 LIFT sub_6a5e8f0 (0x6a5e8f0, 0x1d0 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.6a5e8f0.md gate OK
-- [ ] X7.6adb8b0 LIFT sub_6adb8b0 (0x6adb8b0, 0x73f bytes, depth 0, D0, 0 callees in set)
+- [x] X7.6adb8b0 LIFT sub_6adb8b0 (0x6adb8b0, 0x73f bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6adb8b0.md gate OK
 - [x] X7.6afa940 LIFT sub_6afa940 (0x6afa940, 0x151 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.6afa940.md gate OK
 - [x] X7.6b31510 LIFT sub_6b31510 (0x6b31510, 0x1f2 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.6b31510.md gate OK
 - [ ] X7.6b86e80 LIFT sub_6b86e80 (0x6b86e80, 0xf7c bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2bb10 LIFT sub_6c2bb10 (0x6c2bb10, 0x661 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2c180 LIFT sub_6c2c180 (0x6c2c180, 0x661 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2c7f0 LIFT sub_6c2c7f0 (0x6c2c7f0, 0x661 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2ce60 LIFT sub_6c2ce60 (0x6c2ce60, 0x661 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2d4d0 LIFT sub_6c2d4d0 (0x6c2d4d0, 0x661 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.6c2db40 LIFT sub_6c2db40 (0x6c2db40, 0x661 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.6c2bb10 LIFT sub_6c2bb10 (0x6c2bb10, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2bb10.md gate OK
+- [x] X7.6c2c180 LIFT sub_6c2c180 (0x6c2c180, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2c180.md gate OK
+- [x] X7.6c2c7f0 LIFT sub_6c2c7f0 (0x6c2c7f0, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2c7f0.md gate OK
+- [x] X7.6c2ce60 LIFT sub_6c2ce60 (0x6c2ce60, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2ce60.md gate OK
+- [x] X7.6c2d4d0 LIFT sub_6c2d4d0 (0x6c2d4d0, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2d4d0.md gate OK
+- [x] X7.6c2db40 LIFT sub_6c2db40 (0x6c2db40, 0x661 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.6c2db40.md gate OK
 - [ ] X7.6e184f0 LIFT sub_6e184f0 (0x6e184f0, 0x179 bytes, depth 0, D0, 0 callees in set)
 - [ ] X7.77a2500 LIFT sub_77a2500 (0x77a2500, 0x359 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.bb47d30 LIFT sub_bb47d30 (0xbb47d30, 0x11f bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.bb47d30.md liftcheck OK
 - [x] X7.bb67fd0 LIFT sub_bb67fd0 (0xbb67fd0, 0xef bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX7.bb67fd0.md liftcheck OK
 - [x] X7.bb680f0 LIFT sub_bb680f0 (0xbb680f0, 0x181 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bb680f0.md gate OK
 - [x] X7.bb682b0 LIFT sub_bb682b0 (0xbb682b0, 0x39f bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bb682b0.md gate OK
-- [ ] X7.bb68930 LIFT sub_bb68930 (0xbb68930, 0x899 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.bb68930 LIFT sub_bb68930 (0xbb68930, 0x899 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.bb68930.md gate OK
 - [x] X7.bc05af0 LIFT sub_bc05af0 (0xbc05af0, 0x266 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bc05af0.md gate OK
 - [x] X7.bc090b0 LIFT sub_bc090b0 (0xbc090b0, 0x193 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bc090b0.md gate OK
 - [x] X7.bcd1540 LIFT sub_bcd1540 (0xbcd1540, 0x4a6 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd1540.md gate OK
-- [ ] X7.bcd2cd0 LIFT sub_bcd2cd0 (0xbcd2cd0, 0x6f7 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.bcd2cd0 LIFT sub_bcd2cd0 (0xbcd2cd0, 0x6f7 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.bcd2cd0.md gate OK
 - [x] X7.bcd3530 LIFT sub_bcd3530 (0xbcd3530, 0x109 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.bcd3530.md liftcheck OK
-- [ ] X7.bcd3640 LIFT sub_bcd3640 (0xbcd3640, 0x6ed bytes, depth 0, D0, 0 callees in set)
+- [x] X7.bcd3640 LIFT sub_bcd3640 (0xbcd3640, 0x6ed bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.bcd3640.md gate OK
 - [x] X7.bcd40f0 LIFT sub_bcd40f0 (0xbcd40f0, 0xc3 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.bcd4330 LIFT sub_bcd4330 (0xbcd4330, 0x181 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd4330.md gate OK
 - [x] X7.bcd4740 LIFT sub_bcd4740 (0xbcd4740, 0x150 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.bcd4740.md gate OK
-- [x] X7.bcd4930 LIFT sub_bcd4930 (0xbcd4930, 0x181 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd4930.md gate OK
+- [ ] X7.bcd4930 LIFT sub_bcd4930 (0xbcd4930, 0x181 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.bcd4c30 LIFT sub_bcd4c30 (0xbcd4c30, 0xed bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX7.bcd4c30.md liftcheck OK
 - [x] X7.bcd5080 LIFT sub_bcd5080 (0xbcd5080, 0x34e bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd5080.md gate OK
 - [x] X7.bcd54a0 LIFT sub_bcd54a0 (0xbcd54a0, 0xb9 bytes, depth 0, D0, 0 callees in set)
@@ -1740,14 +1740,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bcd5a20 LIFT sub_bcd5a20 (0xbcd5a20, 0x2e5 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd5a20.md gate OK
 - [x] X7.bce07c0 LIFT sub_bce07c0 (0xbce07c0, 0x2ab bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.bce07c0.md gate OK
 - [x] X7.bce15d0 LIFT sub_bce15d0 (0xbce15d0, 0x91 bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.c2a4290 LIFT sub_c2a4290 (0xc2a4290, 0x959 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.c2a4290 LIFT sub_c2a4290 (0xc2a4290, 0x959 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.c2a4290.md gate OK
 - [x] X7.c2a4cb0 LIFT sub_c2a4cb0 (0xc2a4cb0, 0x140 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.c2a4cb0.md gate OK
 - [x] X7.c2a7b60 LIFT sub_c2a7b60 (0xc2a7b60, 0x151 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-27 oc_U-EX7.c2a7b60.md gate OK
 - [x] X7.c2aa180 LIFT sub_c2aa180 (0xc2aa180, 0xec bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-24 oc_U-EX7.c2aa180.md liftcheck OK
 - [x] X7.c2adfd0 LIFT sub_c2adfd0 (0xc2adfd0, 0x261 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.c2adfd0.md gate OK
 - [x] X7.c2ae6c0 LIFT sub_c2ae6c0 (0xc2ae6c0, 0x10d bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-25 oc_U-EX7.c2ae6c0.md liftcheck OK
 - [x] X7.e9241b0 LIFT sub_e9241b0 (0xe9241b0, 0x2ed bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.e9241b0.md gate OK
-- [ ] X7.e928fb0 LIFT sub_e928fb0 (0xe928fb0, 0x848 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.e928fb0 LIFT sub_e928fb0 (0xe928fb0, 0x848 bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-30 oc_U-EX7.e928fb0.md gate OK
 - [x] X7.e92a350 LIFT sub_e92a350 (0xe92a350, 0x22a bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.e92a350.md gate OK
 - [x] X7.e92a5f0 LIFT sub_e92a5f0 (0xe92a5f0, 0x1dd bytes, depth 0, D0, 0 callees in set) | DONE 2026-11-28 oc_U-EX7.e92a5f0.md gate OK
 - [x] X7.e935700 LIFT sub_e935700 (0xe935700, 0x5 bytes, depth 0, D0, 0 callees in set)
@@ -1798,7 +1798,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.8f1e10 LIFT sub_8f1e10 (0x8f1e10, 0x118 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX7.8f1e10.md liftcheck OK
 - [x] X7.8f1fa0 LIFT sub_8f1fa0 (0x8f1fa0, 0x17d bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.8f1fa0.md gate OK
 - [x] X7.a77be0 LIFT sub_a77be0 (0xa77be0, 0x1b8 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.a77be0.md gate OK
-- [ ] X7.a79330 LIFT sub_a79330 (0xa79330, 0x251 bytes, depth 0, D0, 1 callees in set)
+- [x] X7.a79330 LIFT sub_a79330 (0xa79330, 0x251 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX7.a79330.md gate OK
 - [x] X7.aa7fe0 LIFT sub_aa7fe0 (0xaa7fe0, 0x2ca bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.aa7fe0.md gate OK
 - [ ] X7.11662f0 LIFT sub_11662f0 (0x11662f0, 0x123 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.16cf670 LIFT sub_16cf670 (0x16cf670, 0x2a0 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.16cf670.md gate OK
@@ -1806,18 +1806,18 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.17716b0 LIFT ResourceLoader pending.emplace_back(weak res, job) (0x17716b0, 0xdc bytes, depth 0, D2, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.17716b0.md gate OK
 - [ ] X7.1994f90 LIFT sub_1994f90 (0x1994f90, 0xac5 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.4de7670 LIFT sub_4de7670 (0x4de7670, 0x31e bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.4de7670.md gate OK
-- [ ] X7.4de9fa0 LIFT sub_4de9fa0 (0x4de9fa0, 0x866 bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.4df8370 LIFT sub_4df8370 (0x4df8370, 0xaf6 bytes, depth 0, D0, 2 callees in set)
+- [x] X7.4de9fa0 LIFT sub_4de9fa0 (0x4de9fa0, 0x866 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX7.4de9fa0.md gate OK
+- [x] X7.4df8370 LIFT sub_4df8370 (0x4df8370, 0xaf6 bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX7.4df8370.md gate OK
 - [x] X7.4e00090 LIFT sub_4e00090 (0x4e00090, 0x1de bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.4e00090.md gate OK
 - [x] X7.5391130 LIFT sub_5391130 (0x5391130, 0x33c bytes, depth 0, D0, 4 callees in set) | DONE 2026-11-28 oc_U-EX7.5391130.md gate OK
-- [ ] X7.5418de0 LIFT sub_5418de0 (0x5418de0, 0x7fe bytes, depth 0, D0, 1 callees in set)
+- [x] X7.5418de0 LIFT sub_5418de0 (0x5418de0, 0x7fe bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX7.5418de0.md gate OK
 - [ ] X7.5a4d0d0 LIFT sub_5a4d0d0 (0x5a4d0d0, 0x177 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.62f1fd0 LIFT sub_62f1fd0 (0x62f1fd0, 0xe2 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.62f1fd0.md gate OK
 - [ ] X7.681b6d0 LIFT sub_681b6d0 (0x681b6d0, 0x11cd bytes, depth 0, D0, 3 callees in set)
 - [x] X7.6a3a660 LIFT sub_6a3a660 (0x6a3a660, 0x106 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX7.6a3a660.md liftcheck OK
 - [ ] X7.6add4f0 LIFT sub_6add4f0 (0x6add4f0, 0x15cd bytes, depth 0, D0, 1 callees in set)
 - [ ] X7.6adfe20 LIFT sub_6adfe20 (0x6adfe20, 0x1059 bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.6be16b0 LIFT sub_6be16b0 (0x6be16b0, 0xa4f bytes, depth 0, D0, 1 callees in set)
+- [x] X7.6be16b0 LIFT sub_6be16b0 (0x6be16b0, 0xa4f bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-01 oc_U-EX7.6be16b0.md gate OK
 - [ ] X7.77a1400 LIFT sub_77a1400 (0x77a1400, 0x144 bytes, depth 0, D0, 3 callees in set)
 - [x] X7.bb3ccc0 LIFT sub_bb3ccc0 (0xbb3ccc0, 0xd2 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bb3ccc0.md gate OK
 - [ ] X7.bb4b400 LIFT sub_bb4b400 (0xbb4b400, 0xd50 bytes, depth 0, D0, 1 callees in set)
@@ -1826,14 +1826,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bcd2790 LIFT sub_bcd2790 (0xbcd2790, 0xf2 bytes, depth 0, D0, 5 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd2790.md gate OK
 - [x] X7.bcd3f50 LIFT sub_bcd3f50 (0xbcd3f50, 0x19f bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd3f50.md gate OK
 - [x] X7.bcd4630 LIFT sub_bcd4630 (0xbcd4630, 0x10f bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-27 oc_U-EX7.bcd4630.md gate OK
-- [x] X7.bcd4d20 LIFT sub_bcd4d20 (0xbcd4d20, 0x35f bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd4d20.md gate OK
+- [ ] X7.bcd4d20 LIFT sub_bcd4d20 (0xbcd4d20, 0x35f bytes, depth 0, D0, 1 callees in set)
 - [x] X7.bcd6840 LIFT sub_bcd6840 (0xbcd6840, 0x42a bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd6840.md gate OK
 - [x] X7.bcd7040 LIFT sub_bcd7040 (0xbcd7040, 0x15c bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd7040.md gate OK
 - [x] X7.bcd71a0 LIFT sub_bcd71a0 (0xbcd71a0, 0x164 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd71a0.md gate OK
 - [x] X7.bcd7310 LIFT sub_bcd7310 (0xbcd7310, 0x16d bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd7310.md gate OK
 - [x] X7.bcd7480 LIFT sub_bcd7480 (0xbcd7480, 0x15c bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bcd7480.md gate OK
 - [x] X7.c2a4150 LIFT sub_c2a4150 (0xc2a4150, 0x132 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX7.c2a4150.md liftcheck OK
-- [x] X7.c2a7ce0 LIFT sub_c2a7ce0 (0xc2a7ce0, 0x3d9 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX7.c2a7ce0.md gate OK
+- [x] X7.c2a7ce0 LIFT sub_c2a7ce0 (0xc2a7ce0, 0x3d9 bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-01 oc_U-EX7.c2a7ce0.md gate OK
 - [x] X7.c2a80c0 LIFT sub_c2a80c0 (0xc2a80c0, 0x13a bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.c2a80c0.md gate OK
 - [ ] X7.c2ad210 LIFT sub_c2ad210 (0xc2ad210, 0x872 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.e92a800 LIFT sub_e92a800 (0xe92a800, 0xbf bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.e92a800.md gate OK
@@ -1842,11 +1842,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.43c5d0 LIFT sub_43c5d0 (0x43c5d0, 0x16b bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.43c5d0.md gate OK
 - [x] X7.45e860 LIFT sub_45e860 (0x45e860, 0x102 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-25 oc_U-EX7.45e860.md liftcheck OK
 - [ ] X7.a78940 LIFT sub_a78940 (0xa78940, 0x540 bytes, depth 0, D0, 1 callees in set)
-- [x] X7.4e05450 LIFT sub_4e05450 (0x4e05450, 0x3f3 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX7.4e05450.md gate OK
+- [ ] X7.4e05450 LIFT sub_4e05450 (0x4e05450, 0x3f3 bytes, depth 0, D0, 2 callees in set)
 - [ ] X7.4e36150.plan PLAN sub_4e36150: split 0x4e36150..0x4e39b21 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/4e36150.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.4e36150.asm LIFT ASSEMBLE sub_4e36150 (waits for chunks)
 - [x] X7.5ab9970 LIFT sub_5ab9970 (0x5ab9970, 0x37b bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-28 oc_U-EX7.5ab9970.md gate OK
-- [ ] X7.5ad70c0 LIFT sub_5ad70c0 (0x5ad70c0, 0x144 bytes, depth 0, D0, 2 callees in set)
+- [x] X7.5ad70c0 LIFT sub_5ad70c0 (0x5ad70c0, 0x144 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX7.5ad70c0.md gate OK
 - [x] X7.8b9e5f0 LIFT sub_8b9e5f0 (0x8b9e5f0, 0x2bf bytes, depth 0, D0, 4 callees in set) | DONE 2026-11-28 oc_U-EX7.8b9e5f0.md gate OK
 - [x] X7.bc03e70 LIFT sub_bc03e70 (0xbc03e70, 0x361 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bc03e70.md gate OK
 - [x] X7.bc04620 LIFT sub_bc04620 (0xbc04620, 0x348 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bc04620.md gate OK
@@ -1860,8 +1860,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bcd6df0 LIFT sub_bcd6df0 (0xbcd6df0, 0x24e bytes, depth 0, D0, 3 callees in set)
 - [ ] X7.c2aa290 LIFT sub_c2aa290 (0xc2aa290, 0x10ac bytes, depth 0, D0, 2 callees in set)
 - [x] X7.c2ae5b0 LIFT sub_c2ae5b0 (0xc2ae5b0, 0x105 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.c2ae5b0.md gate OK
-- [ ] X7.e328dd0 LIFT sub_e328dd0 (0xe328dd0, 0x6e8 bytes, depth 0, D0, 3 callees in set)
-- [ ] X7.e32f300 LIFT sub_e32f300 (0xe32f300, 0x6e8 bytes, depth 0, D0, 3 callees in set)
+- [x] X7.e328dd0 LIFT sub_e328dd0 (0xe328dd0, 0x6e8 bytes, depth 0, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX7.e328dd0.md gate OK
+- [x] X7.e32f300 LIFT sub_e32f300 (0xe32f300, 0x6e8 bytes, depth 0, D0, 3 callees in set) | DONE 2026-11-30 oc_U-EX7.e32f300.md gate OK
 - [ ] X7.aa710 LIFT sub_aa710 (0xaa710, 0xef bytes, depth 0, D0, 2 callees in set)
 - [ ] X7.7d7890 LIFT sub_7d7890 (0x7d7890, 0x66 bytes, depth 0, D0, 2 callees in set)
 - [ ] X7.4defed0 LIFT sub_4defed0 (0x4defed0, 0x9e bytes, depth 0, D0, 1 callees in set)
@@ -1871,9 +1871,9 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bb93890 LIFT sub_bb93890 (0xbb93890, 0x128 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-28 oc_U-EX7.bb93890.md gate OK
 - [ ] X7.bc08590 LIFT sub_bc08590 (0xbc08590, 0x444 bytes, depth 0, D0, 2 callees in set)
 - [ ] X7.bc08ac0 LIFT sub_bc08ac0 (0xbc08ac0, 0x444 bytes, depth 0, D0, 2 callees in set)
-- [ ] X7.e327b30 LIFT sub_e327b30 (0xe327b30, 0x60e bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.e32e310 LIFT sub_e32e310 (0xe32e310, 0x4d6 bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.e9309e0 LIFT sub_e9309e0 (0xe9309e0, 0x167 bytes, depth 0, D0, 2 callees in set)
+- [x] X7.e327b30 LIFT sub_e327b30 (0xe327b30, 0x60e bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-30 oc_U-EX7.e327b30.md gate OK
+- [x] X7.e32e310 LIFT sub_e32e310 (0xe32e310, 0x4d6 bytes, depth 0, D0, 1 callees in set) | DONE 2026-11-29 oc_U-EX7.e32e310.md gate OK
+- [x] X7.e9309e0 LIFT sub_e9309e0 (0xe9309e0, 0x167 bytes, depth 0, D0, 2 callees in set) | DONE 2026-11-30 oc_U-EX7.e9309e0.md gate OK
 - [ ] X7.5ad6da0 LIFT sub_5ad6da0 (0x5ad6da0, 0x147 bytes, depth 0, D0, 3 callees in set)
 - [ ] X7.bb43a90 LIFT sub_bb43a90 (0xbb43a90, 0x132b bytes, depth 0, D0, 4 callees in set)
 - [ ] X7.bbd3a90 LIFT sub_bbd3a90 (0xbbd3a90, 0x6e8 bytes, depth 0, D0, 5 callees in set)

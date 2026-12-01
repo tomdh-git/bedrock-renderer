@@ -104,15 +104,18 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // -> if jmp goto L_0xe80a178
     L_0xe80a090:;
     auto* ctx = static_cast<RendererContextD3D12_sub_e80a090*>(self);
-    auto* ctx_plus8 = static_cast<RendererContext_plus8_sub_e80a090*>(ctx->field_8); // rcx+8
-    __m128i xmm6 = _mm_setzero_si128();
-    std::uint64_t rbp_const_neg2 = 0xFFFFFFFFFFFFFFFF - 1; // -2
-    void* saved_a1 = a1;
-    std::uint64_t frame_index = *ctx->frame_index_ptr;
+    void* rbp_68 = reinterpret_cast<void*>(0xFFFFFFFFFFFFFFFF - 1);
+    void* rbp_m38 = a1;
+    void* r15 = self;
     ctx->field_2f8d148 = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(a2) & 0xFF);
     ctx->field_2f8b798 = 0;
-    std::uint64_t loop_counter = 0;
-    void* magic_const = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
+    void* r14 = ctx->field_8;
+    void* rax = *ctx->frame_index_ptr;
+    void* rcx = nullptr;
+    void* rdi = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
+    void* rbp_20 = r15;
+    void* rbp_10 = r14;
+    goto L_0xe80a178;
 
     // 0xe80a0f7..0xe80a100: basic block 1 - nop, fallthrough
     // 0xe80a0f7  nop [rax+rax]
@@ -143,16 +146,101 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // -> if ? != 0x110 goto L_0xe80a178
     L_0xe80a100:;
     {
-        auto* rbx_saved = *reinterpret_cast<CommandQueueWrapper_sub_e80a090**>(&saved_a1); // [rbp+0x60] will be set later, but here it's not yet
-        // Actually [rbp+0x60] is written at 0xe80a1ff, so at this point it's uninitialized.
-        // But the code reads [rbp+0x60] at 0xe80a107 before writing it. This seems like a bug in my understanding.
-        // Looking again: block 2 is reached from block 0 via jmp, and [rbp+0x60] hasn't been set yet.
-        // But wait - block 2 is also reached from block 4 (0xe80a244) and block 7 (0xe80a2a3) where [rbp+0x60] IS set.
-        // So the first iteration (from block 0) reads uninitialized [rbp+0x60]. That's suspicious.
-        // Let me check: at 0xe80a0f2 jmp 0xe80a178 (block 3), not block 2. Block 2 is at 0xe80a100.
-        // The flow is: block 0 -> jmp 0xe80a178 (block 3) -> ... -> block 4 -> jb 0xe80a100 (block 2)
-        // So block 2 is only entered from block 4 and block 7, where [rbp+0x60] is set.
-        // Good, so we need a loop structure.
+        void* rcx_tmp = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x22498);
+        void* rdx_tmp = rbp_60;
+        rdx_tmp = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx_tmp) + 0x22460);
+        uint32_t r8d = 0xA730;
+        sub_eec6ec0(rcx_tmp, rdx_tmp, reinterpret_cast<void*>(static_cast<uintptr_t>(r8d)), nullptr);
+        auto* rdi_fa = static_cast<FrameAllocator_sub_e80a090*>(rdi);
+        rdi_fa->field_2cbc8 = 0;
+        rdi_fa->field_2cbd8 = 0;
+        *reinterpret_cast<__m128i*>(&rdi_fa->field_2cbe0) = _mm_setzero_si128();
+        rdi_fa->field_2cbf0 = 0;
+        r15 = rbp_20;
+        rax = *static_cast<RendererContextD3D12_sub_e80a090*>(r15)->frame_index_ptr;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
+        *static_cast<RendererContextD3D12_sub_e80a090*>(r15)->frame_index_ptr = reinterpret_cast<uint64_t>(rax);
+        rcx = rbp_18;
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 1);
+        r14 = rbp_10;
+        rdi = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
+        if (reinterpret_cast<uintptr_t>(rcx) == 0x110) goto L_0xe80a61a;
+        else goto L_0xe80a178;
+    }
+
+    // 0xe80a178..0xe80a215: basic block 3
+    L_0xe80a178:;
+    {
+        rbp_18 = rcx;
+        rbx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r15) + 0x2F8B790);
+        rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 0x2CBF8ULL);
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + reinterpret_cast<uintptr_t>(rsi));
+        rbp_30 = rax;
+        *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x10) = _mm_setzero_si128();
+        *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi)) = _mm_setzero_si128();
+        *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x20) = 0xFFFF;
+        *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x30) = 0;
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x38);
+        *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x24) = 0;
+        *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x2C) = 0;
+        uint32_t r8d_2 = 0x14420;
+        rdx = rbx;
+        sub_eec6ec0(rcx, rbx, reinterpret_cast<void*>(static_cast<uintptr_t>(r8d_2)), nullptr);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rbx) + 0x14420);
+        *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x14458) = rax;
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi));
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) + 0x14460);
+        *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x20460) = _mm_setzero_si128();
+        *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x20470) = 0;
+        rbp_60 = rbx;
+        rbp_38 = reinterpret_cast<uintptr_t>(rcx);
+        auto* cqw = static_cast<CommandQueueWrapper_sub_e80a090*>(rbx);
+        if (cqw->allocator_limit >= 0xC) goto L_0xe80a410;
+        else goto L_0xe80a215;
+    }
+
+    // 0xe80a215..0xe80a24a: basic block 4
+    L_0xe80a215:;
+    {
+        rcx = rbp_60;
+        uint8_t al = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x20440);
+        rdi = rbp_30;
+        static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_20478 = al;
+        *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(rdi) + 0x22480) = _mm_setzero_si128();
+        static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22490 = 0;
+        auto* cqw2 = static_cast<CommandQueueWrapper_sub_e80a090*>(rcx);
+        if (cqw2->field_22450 < 2) goto L_0xe80a100;
+        else goto L_0xe80a24a;
+    }
+
+    // 0xe80a24a..0xe80a273: basic block 5
+    L_0xe80a24a:;
+    {
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rdi) + 0x20480);
+        rax = rbp_60;
+        rsi = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rax) + 0x20448);
+        rbx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rdi) + 0x22480);
+        r14 = reinterpret_cast<void*>(0xFFFFFFFFFFFFC000ULL);
+        r12 = nullptr;
+        rbp_28 = reinterpret_cast<uintptr_t>(rcx);
+        goto L_0xe80a2a9;
+    }
+
+    // 0xe80a273..0xe80a280: basic block 6 - nop, fallthrough
+    L_0xe80a273:;
+
+    // 0xe80a280..0xe80a2a9: basic block 7
+    L_0xe80a280:;
+    {
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) * 2);
+        static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22488 = reinterpret_cast<uintptr_t>(rax);
+        rax = rbp_60;
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x22450);
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) >> 1);
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 2);
+        r12 = r15;
+        if (reinterpret_cast<uintptr_t>(r15) >= reinterpret_cast<uintptr_t>(rax)) goto L_0xe80a100;
+        else goto L_0xe80a2a9;
     }
 
     // 0xe80a2a9..0xe80a2b6: basic block 8

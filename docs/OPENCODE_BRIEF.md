@@ -72,4 +72,27 @@ A callee classified `lift` (in docs/data/native_functions.tsv or native_boundary
 - `python tools/sigs/liftcheck.py --explain <rva>`: prints per-failed-check fix data (uncovered instruction ranges with disassembly, missing call quotes as verbatim lines, stub/TODO matches with line numbers, verify_oc mismatches).
 - `python tools/sigs/lift_scaffold.py <rva> [--out path]`: generates a starting-point C++ file + dossier skeleton from rdis output (LIFT marker, ABI placeholder, call quotes, basic-block range citations, static_assert placeholder, LIFT_FN registry, forward declarations for lift-set callees); the scaffold passes coverage/call-quote checks once LIFT-BODY markers are replaced.
 
-Quote format trap: verify_oc only parses PLAIN lines `0xRVA  mnemonic operands` (two spaces, nothing before 0x on the line except whitespace). A `// 0xRVA  call ...` comment line is not parsed, so a source with only commented quotes fails with 'verify_oc found no quoted instruction lines'. Put the verbatim quotes as plain lines inside a /* */ block comment in the .cpp (see sub_bc7a3d0.cpp ~line 263) or in a code block in docs/functions/<rva>.md.
+Quote format trap: verify_oc only parses PLAIN lines `0xRVA  mnemonic operands` (two spaces, nothing before 0x on the line except whitespace). A `// 0xRVA  call ...` comment line is not parsed, so a source with only commented quotes fails with 'verify_oc found no quoted instruction lines'. Put the verbatim quotes as plain lines inside an `#if 0 ... #endif` block in the .cpp (see sub_bc7a3d0.cpp ~line 258) or in a code block in docs/functions/<rva>.md.
+
+Before writing any throwaway script, read docs/TOOLS_INDEX.md: the tool almost certainly exists. Your scripts in the temp dir are reviewed and generalized by the orchestrator.
+
+Chunk items (X*.cNN): your chunk source file must contain the marker line `// CHUNK 0xSTART..0xEND` (the exact range from the checklist line) so `python tools/sigs/liftcheck.py --range <fn rva> 0xSTART 0xEND` can find it, and the verbatim call quotes must be PLAIN lines (`0xRVA  call ...`, two spaces) inside an `#if 0 ... #endif` block in that file. Run the --range check until LIFTCHECK OK before CLOSES? YES.
+
+## Chunk items: translate the body (density rule)
+A chunk source that is only the `#if 0` call-quote list is rejected. Every instruction in the range must be translated into C++ (>= ~1 source line per 20 bytes of range, e.g. >= 300 lines for a 0x1800 chunk). The auto-tick enforces 0.05 lines/byte.
+
+## Long chunks: write in pieces
+Never generate a whole 300+ line chunk body in one message (the message does not complete). Write the header/marker and ~60 lines, then append ~60 lines per tool call until the range is covered, then liftcheck --range.
+
+## Checking C++ syntax (and never opening files)
+* To syntax-check a lifted `.cpp`, run exactly `python tools/cppsyntax.py <file.cpp>` (MSVC `cl /Zs`, about 4 s, writes nothing, prints at most 60 diagnostic lines).
+* NEVER run `cmd /c`, `vcvars64.bat`, `cl`, `msbuild`, `devenv`, `start`, `explorer`, `Invoke-Item` or `code` yourself. In git bash the `/c` of `cmd /c` is rewritten to `C:/`, cmd then runs the .cpp path as a command and opens Visual Studio on the user's desktop once per check.
+* Read source files with the read tool only; never open a file with a program.
+
+## Speed rules (2026-11-24, measured: your time goes to thinking and to turns, not to tools)
+* **Batch tool calls.** Every turn costs ~13 s before the first token. Issue all independent reads/queries in ONE turn (several tool calls at once); never one read per turn.
+* **Do not re-read the static docs.** This brief, docs/RENDER_NATIVE_SPEC.md, tools/sigs/liftcheck.py, tools/sigs/verify_oc.py and src/client/features/render/native/Lift.h are summarised here: the first line of a lift is `// LIFT 0x<rva> size 0x<size> 1.26.62.01 <name>`; quote every instruction as a PLAIN line `0xRVA  mnemonic operands` (two spaces) inside an `#if 0 ... #endif`; the function body goes in `namespace native { ... }`; the registry line `LIFT_FN(sub_<rva>, "sub_<rva>", 0x<RVA>, native::sub_<rva>, nullptr);` is written with the `native::` prefix; forward-declare callees that are not lifted yet (see the rules above) instead of stopping.
+* **Pack file.** If docs/progress/pack/<rva>.md exists, read it FIRST: it holds the listing, callers, callee status, strings, field accesses and the closest finished lift, computed by programs (labels: [proven] from the exe, [derived], [open] = needs your decision). Do not recompute what it states; spend your thinking only on the [open] decisions.
+* **Check with the gate, once, at the end.** `python tools/ctx/gate.py 0x<rva>` runs the syntax check (with the project's real include paths and Pch.h), liftcheck and the layout asserts and prints ONE line (`GATE OK` / `GATE FAIL <rva>: ...`; the full log is docs/progress/gate/<rva>.log). Fix what it reports; only then write `CLOSES? YES` and set ## NEXT to DONE. A source that does not compile is not a finished lift.
+* **Think briefly.** Copy the listing; do not simulate the assembly in your head; if something is unclear write `[UNVERIFIED: 0xrva question]` and move on.
+* **HARD LIMIT ON REPLY TEXT (measured: 2 turns per unit wrote 20-28k tokens of visible reasoning = a third of the whole unit's time).** Between tool calls write at most 2 short lines. Never analyse, recap, simulate the assembly, or re-read the task in your reply text: decide and call the next tool. If you catch yourself writing "Wait, let me re-read" or listing the data file again, stop and make the tool call. A reply over 15 lines is a failure. Target for a small function (<= 0x100 bytes): under 12 turns and under 10 minutes; open only the files the pack names.

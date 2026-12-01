@@ -235,6 +235,10 @@ void* sub_6765c00(void* self, void* first, void* last) {
     void* allocator_data = nullptr;
     std::uint64_t alloc_size = 0;
     void* alloc_result = nullptr;
+    uintptr_t allocator_addr = 0;
+    void* allocator_ptr = nullptr;
+    __m128i dup_data = _mm_setzero_si128();
+    void* exception_obj = nullptr;
     void* allocator_fallback = native::gameData<void*>(0x1233E1A8);
     std::uint64_t rdi_counter2_val = 0;
     void* stack_buf = nullptr;
@@ -343,8 +347,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> else goto L_0x6765c95
     L_0x6765c6b:;
     alloc_bytes = count * 32;
-    uintptr_t allocator_addr = native::imageBase() + 0x1233E1A8;
-    void* allocator_ptr = *reinterpret_cast<void**>(allocator_addr);
+    allocator_addr = native::imageBase() + 0x1233E1A8;
+    allocator_ptr = *reinterpret_cast<void**>(allocator_addr);
     new_buffer = reinterpret_cast<alloc_fn>(*reinterpret_cast<void**>(*reinterpret_cast<void**>(allocator_addr) + 8))(allocator_ptr, alloc_bytes);
     dest_buffer = new_buffer;
     
@@ -1262,9 +1266,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67660aa  add rdi,0x20
     // -> if fallthrough goto L_0x67660ae
     L_0x67660a0:;
-    auto* src_dup = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x10);
-    auto* dst_dup = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x30);
-    __m128i dup_data = _mm_loadu_si128(reinterpret_cast<__m128i*>(&src_dup->elem_data[0]));
+    src_dup = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x10);
+    dst_dup = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x30);
+    dup_data = _mm_loadu_si128(reinterpret_cast<__m128i*>(&src_dup->elem_data[0]));
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&dst_dup->elem_data[0]), dup_data);
     rdi_ptr = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 32);
 
@@ -1287,8 +1291,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if rdi[1].ptr != elem[scan_offset+0x10].ptr goto L_0x67660e0
     // -> else goto L_0x67660c2
     L_0x67660b7:;
-    auto* rdi_elem1 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x10);
-    auto* scan_elem1 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x10);
+    rdi_elem1 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x10);
+    scan_elem1 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x10);
     if (rdi_elem1->ptr != scan_elem1->ptr) {
         goto L_0x67660e0;
     }
@@ -1311,9 +1315,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if elem[scan_offset+0x1C].elem_field == rdi[1].elem_field goto L_0x67660ae (keep)
     // -> else goto L_0x67660d6
     L_0x67660cc:;
-    auto* scan_elem2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x1C);
+    scan_elem2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset + 0x1C);
     // rdi+0x1C is within the rdi element at offset 0x1C
-    auto* rdi_elem_field = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x1C);
+    rdi_elem_field = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x1C);
     if (scan_elem2->elem_field == *rdi_elem_field) {
         goto L_0x67660ae;
     }
@@ -1335,14 +1339,14 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if refcount == 0 goto L_0x67660a0
     // -> else goto L_0x67660f7
     L_0x67660e0:;
-    auto* scan_elem_base = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset);
-    __m128i scan_data = _mm_loadu_si128(reinterpret_cast<__m128i*>(scan_elem_base));
+    scan_elem_base = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin) + scan_offset);
+    scan_data = _mm_loadu_si128(reinterpret_cast<__m128i*>(scan_elem_base));
     _mm_storeu_si128(reinterpret_cast<__m128i*>(scan_elem_base), xmm6_zero); // zero out
     
-    auto* rdi_elem_dest = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x20);
+    rdi_elem_dest = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr) + 0x20);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&rdi_elem_dest->elem_data[0]), scan_data);
     
-    void* refcount_dup = rdi_ptr[1].ptr; // rdi+0x28 is the next element's ptr (refcount)
+    refcount_dup = rdi_ptr[1].ptr; // rdi+0x28 is the next element's ptr (refcount)
     if (!refcount_dup) {
         goto L_0x67660a0;
     }
@@ -1353,7 +1357,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if dec(refcount) != 0 goto L_0x67660a0
     // -> else goto L_0x67660fd
     L_0x67660f7:;
-    std::int32_t* refcount_dup_dec = reinterpret_cast<std::int32_t*>(reinterpret_cast<uintptr_t>(refcount_dup) + 0xC);
+    refcount_dup_dec = reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcount_dup) + 0xC);
     if (_InterlockedDecrement(refcount_dup_dec) != 0) {
         goto L_0x67660a0;
     }
@@ -1365,9 +1369,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x676610a  jmp short 0x67660A0
     // -> if jmp goto L_0x67660a0
     L_0x67660fd:;
-    using destroy_fn = void(*)(void*);
-    void* vtable_dup = *reinterpret_cast<void**>(refcount_dup);
-    destroy_fn destroy_dup = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup) + 8));
+    vtable_dup = *reinterpret_cast<void**>(refcount_dup);
+    destroy_dup = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup) + 8));
     destroy_dup(refcount_dup);
     goto L_0x67660a0;
 
@@ -1394,10 +1397,10 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if rdi == data_end goto L_0x67661b7 (all unique, done)
     // -> else goto L_0x6766132 (have duplicates to remove)
     L_0x6766119:;
-    auto* data_begin2 = vec_saved->data;
-    std::uint32_t size2 = vec_saved->size;
-    std::uint64_t size_bytes2 = static_cast<std::uint64_t>(size2) * 32;
-    auto* data_end2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin2) + size_bytes2);
+    data_begin2 = vec_saved->data;
+    size2 = vec_saved->size;
+    size_bytes2 = static_cast<std::uint64_t>(size2) * 32;
+    data_end2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin2) + size_bytes2);
     if (rdi_ptr == data_end2) {
         goto L_0x67661b7;
     }
@@ -1407,7 +1410,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766135  jmp short 0x6766155
     // -> if jmp goto L_0x6766155
     L_0x6766132:;
-    __m128i xmm6_zero2 = _mm_setzero_si128();
+    xmm6_zero2 = _mm_setzero_si128();
     goto L_0x6766155;
 
     // 0x6766137..0x6766140: basic block 81
@@ -1426,9 +1429,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if rbx == r14 (end of unique elements) goto L_0x67661b1
     // -> else goto L_0x6766155
     L_0x6766140:;
-    auto* rbx_ptr = rdi_ptr; // rbx starts at rdi (first duplicate)
-    auto* rdi_ptr2 = rdi_ptr;
-    auto* r14_ptr = data_end2; // r14 = data_end
+    rbx_ptr = rdi_ptr; // rbx starts at rdi (first duplicate)
+    rdi_ptr2 = rdi_ptr;
+    r14_ptr = data_end2; // r14 = data_end
     while (true) {
         // Copy element data (skip ptr/refcount at +0, copy from +0x10)
         auto* src_elem = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rbx_ptr) + 0x10);
@@ -1462,7 +1465,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
         _mm_storeu_si128(reinterpret_cast<__m128i*>(rbx_ptr), xmm6_zero2); // zero source
         _mm_storeu_si128(reinterpret_cast<__m128i*>(rdi_ptr2), full_elem); // copy to dest
         
-        void* refcount_dup2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr2) + 1)->ptr; // rdi+8
+        refcount_dup2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr2) + 1)->ptr; // rdi+8
         if (!refcount_dup2) {
             rdi_ptr2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr2) + 32);
             rbx_ptr = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rbx_ptr) + 32);
@@ -1475,7 +1478,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
         // -> if dec(refcount) != 0 goto L_0x6766140
         // -> else goto L_0x676616d
         L_0x6766167:;
-        std::int32_t* refcount_dup_dec2 = reinterpret_cast<std::int32_t*>(reinterpret_cast<uintptr_t>(refcount_dup2) + 0xC);
+        refcount_dup_dec2 = reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcount_dup2) + 0xC);
         if (_InterlockedDecrement(refcount_dup_dec2) != 0) {
             rdi_ptr2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr2) + 32);
             rbx_ptr = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rbx_ptr) + 32);
@@ -1489,9 +1492,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
         // 0x676617a  jmp short 0x6766140
         // -> if jmp goto L_0x6766140
         L_0x676616d:;
-        using destroy_fn = void(*)(void*);
-        void* vtable_dup2 = *reinterpret_cast<void**>(refcount_dup2);
-        destroy_fn destroy_dup2 = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup2) + 8));
+        vtable_dup2 = *reinterpret_cast<void**>(refcount_dup2);
+        destroy_dup2 = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup2) + 8));
         destroy_dup2(refcount_dup2);
         
         rdi_ptr2 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(rdi_ptr2) + 32);
@@ -1509,7 +1511,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // r13 = elem_offset (insert position), rdi = neg_old_bytes + elem_offset
     // So rdi + r13 = neg_old_bytes + 2*elem_offset
     // If this equals -32, special handling
-    std::int64_t rdi_val2 = neg_old_bytes + static_cast<std::int64_t>(elem_offset);
+    rdi_val2 = neg_old_bytes + static_cast<std::int64_t>(elem_offset);
     if (rdi_val2 + static_cast<std::int64_t>(elem_offset) == -32) {
         goto L_0x6766217;
     }
@@ -1526,9 +1528,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if min(remaining_old, remaining_new) > 102 goto L_0x67662c5 (large rotation)
     // -> else goto L_0x67661a8 (small rotation, use stack buffer)
     L_0x6766189:;
-    std::uint64_t remaining_old = (old_size_bytes2 - elem_offset) / 32;
-    std::uint64_t remaining_new = (new_size_bytes - elem_offset) / 32;
-    std::uint64_t rdi_val3 = (remaining_old < remaining_new) ? remaining_old : remaining_new;
+    remaining_old = (old_size_bytes2 - elem_offset) / 32;
+    remaining_new = (new_size_bytes - elem_offset) / 32;
+    rdi_val3 = (remaining_old < remaining_new) ? remaining_old : remaining_new;
     if (rdi_val3 > 0x66) {
         goto L_0x67662c5;
     }
@@ -1538,7 +1540,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67661ac  jmp 0x676632B
     // -> if jmp goto L_0x676632b
     L_0x67661a8:;
-    void* stack_buffer = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x30); // rbp-0x30
+    stack_buffer = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x30); // rbp-0x30
     goto L_0x676632b;
 
     // 0x67661b1..0x67661b7: basic block 89
@@ -1546,8 +1548,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67661b4  mov eax,[rsi+8]
     // -> if fallthrough goto L_0x67661b7
     L_0x67661b1:;
-    auto* data_begin3 = vec_saved->data;
-    std::uint32_t size3 = vec_saved->size;
+    data_begin3 = vec_saved->data;
+    size3 = vec_saved->size;
 
     // 0x67661b7..0x67661c8: basic block 90
     // 0x67661b7  mov edx,eax
@@ -1559,9 +1561,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if rdi == data_end goto L_0x67661ff (no more duplicates)
     // -> else goto L_0x67661c8
     L_0x67661b7:;
-    std::uint64_t size_bytes3 = static_cast<std::uint64_t>(size3) * 32;
-    auto* data_end3 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin3) + size_bytes3);
-    std::uint32_t edx_val = size3;
+    size_bytes3 = static_cast<std::uint64_t>(size3) * 32;
+    data_end3 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin3) + size_bytes3);
+    edx_val = size3;
     if (rdi_ptr == data_end3) {
         goto L_0x67661ff;
     }
@@ -1571,7 +1573,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67661cb  jmp short 0x67661D9
     // -> if jmp goto L_0x67661d9
     L_0x67661c8:;
-    auto* r14_ptr2 = rdi_ptr; // r14 = rdi (first duplicate)
+    r14_ptr2 = rdi_ptr; // r14 = rdi (first duplicate)
     goto L_0x67661d9;
 
     // 0x67661cd..0x67661d0: basic block 92
@@ -1599,7 +1601,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if refcount == 0 goto L_0x67661d0
     // -> else goto L_0x67661e2
     L_0x67661d9:;
-    void* refcount_dup3 = r14_ptr2[1].ptr; // r14+8
+    refcount_dup3 = r14_ptr2[1].ptr; // r14+8
     if (!refcount_dup3) {
         goto L_0x67661d0;
     }
@@ -1610,7 +1612,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if dec(refcount) != 0 goto L_0x67661d0
     // -> else goto L_0x67661e8
     L_0x67661e2:;
-    std::int32_t* refcount_dup_dec3 = reinterpret_cast<std::int32_t*>(reinterpret_cast<uintptr_t>(refcount_dup3) + 0xC);
+    refcount_dup_dec3 = reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcount_dup3) + 0xC);
     if (_InterlockedDecrement(refcount_dup_dec3) != 0) {
         goto L_0x67661d0;
     }
@@ -1622,9 +1624,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67661f5  jmp short 0x67661D0
     // -> if jmp goto L_0x67661d0
     L_0x67661e8:;
-    using destroy_fn = void(*)(void*);
-    void* vtable_dup3 = *reinterpret_cast<void**>(refcount_dup3);
-    destroy_fn destroy_dup3 = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup3) + 8));
+    vtable_dup3 = *reinterpret_cast<void**>(refcount_dup3);
+    destroy_dup3 = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_dup3) + 8));
     destroy_dup3(refcount_dup3);
     goto L_0x67661d0;
 
@@ -1634,9 +1635,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67661fd  mov edx,eax
     // -> if fallthrough goto L_0x67661ff
     L_0x67661f7:;
-    auto* data_begin4 = vec_saved->data;
-    std::uint32_t size4 = vec_saved->size;
-    std::uint32_t edx_val2 = size4;
+    data_begin4 = vec_saved->data;
+    size4 = vec_saved->size;
+    edx_val2 = size4;
 
     // 0x67661ff..0x6766217: basic block 98
     // 0x67661ff  shl rax,5
@@ -1648,11 +1649,11 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766212  jmp 0x676600E
     // -> if jmp goto L_0x676600e
     L_0x67661ff:;
-    std::uint64_t new_size_bytes4 = static_cast<std::uint64_t>(size4) * 32;
-    auto* new_end4 = reinterpret_cast<uintptr_t>(data_begin4) + new_size_bytes4;
-    std::uint64_t removed_count = (new_end4 - reinterpret_cast<uintptr_t>(rdi_ptr)) / 32;
-    std::uint32_t new_size = edx_val2 - static_cast<std::uint32_t>(removed_count);
-    vec_saved->size = new_size;
+    new_size_bytes4 = static_cast<std::uint64_t>(size4) * 32;
+    new_end4 = reinterpret_cast<uintptr_t>(data_begin4) + new_size_bytes4;
+    removed_count = (new_end4 - reinterpret_cast<uintptr_t>(rdi_ptr)) / 32;
+    new_size2 = edx_val2 - static_cast<std::uint32_t>(removed_count);
+    vec_saved->size = new_size2;
     goto L_0x676600e;
 
     // 0x6766217..0x6766238: basic block 99
@@ -1669,16 +1670,16 @@ void* sub_6765c00(void* self, void* first, void* last) {
     L_0x6766217:;
     // Large rotation path (rdi > 102)
     // r10 = saved element at insert position (from L_0x67661a8 path)
-    auto* r10_ptr = r10_save; // saved from block 41
-    __m128i xmm6_save = _mm_loadu_si128(reinterpret_cast<__m128i*>(r10_ptr));
-    __m128i xmm7_zero = _mm_setzero_si128();
+    r10_ptr = r10_save; // saved from block 41
+    xmm6_save = _mm_loadu_si128(reinterpret_cast<__m128i*>(r10_ptr));
+    xmm7_zero = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(r10_ptr), xmm7_zero); // zero it
     
-    auto* insert_elem = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin3) + elem_offset);
-    __m128i xmm0_save = _mm_loadu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(insert_elem) + 0x10));
+    insert_elem = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(data_begin3) + elem_offset);
+    xmm0_save = _mm_loadu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(insert_elem) + 0x10));
     // Save to rbp-0x40 (simulated with local variable)
-    __m128i saved_xmm0 = xmm0_save;
-    std::uint32_t edi_counter = 16; // 0x10 elements to process in chunks
+    saved_xmm0 = xmm0_save;
+    edi_counter = 16; // 0x10 elements to process in chunks
 
     // 0x6766238..0x6766240: basic block 100
     // 0x6766238  nop [rax+rax]
@@ -1697,11 +1698,11 @@ void* sub_6765c00(void* self, void* first, void* last) {
     L_0x6766240:;
     // r9 = old_end, r13 = base, r15 = old_size_bytes (from block 87)
     // rdi = element counter, r14 = remaining count
-    auto* r9_ptr = old_end;
-    auto* r13_ptr = data_begin3;
-    std::uint64_t r15_val = old_size_bytes2;
-    std::uint64_t rdi_counter2 = 0;
-    std::uint64_t r14_counter = remaining_old; // from block 87
+    r9_ptr = old_end;
+    r13_ptr = data_begin3;
+    r15_val = old_size_bytes2;
+    rdi_counter2 = 0;
+    r14_counter = remaining_old; // from block 87
     
     while (true) {
         auto* src = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r9_ptr) + rdi_counter2);
@@ -1735,7 +1736,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
         auto* dst3 = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val - 0x10);
         _mm_storeu_si128(reinterpret_cast<__m128i*>(dst3), rot_data2);
         
-        void* refcount_rot = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val - 8)->ptr; // r13+r15-8
+        refcount_rot = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val - 8)->ptr; // r13+r15-8
         if (!refcount_rot) {
             continue; // goto L_0x6766240
         }
@@ -1746,7 +1747,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
         // -> if dec(refcount) != 0 goto L_0x6766240
         // -> else goto L_0x676627b
         L_0x6766275:;
-        std::int32_t* refcount_rot_dec = reinterpret_cast<std::int32_t*>(reinterpret_cast<uintptr_t>(refcount_rot) + 0xC);
+        refcount_rot_dec = reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcount_rot) + 0xC);
         if (_InterlockedDecrement(refcount_rot_dec) != 0) {
             continue; // goto L_0x6766240
         }
@@ -1760,10 +1761,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
         // 0x676628e  jmp short 0x6766240
         // -> if jmp goto L_0x6766240
         L_0x676627b:;
-        using destroy_fn = void(*)(void*);
-        void* vtable_rot = *reinterpret_cast<void**>(refcount_rot);
-        destroy_fn destroy_rot = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_rot) + 8));
-        destroy_rot(refcount_rot);
+        vtable_rot2 = *reinterpret_cast<void**>(refcount_rot);
+        destroy_rot2 = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_rot2) + 8));
+        destroy_rot2(refcount_rot);
         // r9 = r12 (saved), but r12 = r9 so no change
     }
 
@@ -1778,8 +1778,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     L_0x6766290:;
     // rbx = r15 (old_size_bytes), rdi = element counter
     // r13 = base, r13+rbx = old_end
-    auto* final_elem = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val + rdi_counter2 - 8);
-    void* refcount_final = final_elem[1].ptr; // +8 offset
+    final_elem = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val + rdi_counter2 - 8);
+    refcount_final = final_elem[1].ptr; // +8 offset
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val + rdi_counter2 - 0x10), xmm6_save);
     
     if (!refcount_final) {
@@ -1792,7 +1792,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if dec(refcount) != 0 goto L_0x67662b6
     // -> else goto L_0x67662a9
     L_0x67662a3:;
-    std::int32_t* refcount_final_dec = reinterpret_cast<std::int32_t*>(reinterpret_cast<uintptr_t>(refcount_final) + 0xC);
+    refcount_final_dec = reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcount_final) + 0xC);
     if (_InterlockedDecrement(refcount_final_dec) != 0) {
         goto L_0x67662b6;
     }
@@ -1803,9 +1803,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67662b0  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0x67662b6
     L_0x67662a9:;
-    using destroy_fn = void(*)(void*);
-    void* vtable_final = *reinterpret_cast<void**>(refcount_final);
-    destroy_fn destroy_final = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_final) + 8));
+    vtable_final = *reinterpret_cast<void**>(refcount_final);
+    destroy_final = reinterpret_cast<destroy_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_final) + 8));
     destroy_final(refcount_final);
 
     // 0x67662b6..0x67662c5: basic block 108
@@ -1815,7 +1814,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if jmp goto L_0x6766004
     L_0x67662b6:;
     // Restore saved xmm0 to insert position
-    auto* insert_pos_final = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val);
+    insert_pos_final = reinterpret_cast<sub_6765c00_r9*>(reinterpret_cast<uintptr_t>(r13_ptr) + r15_val);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(insert_pos_final) + 0x10), saved_xmm0);
     goto L_0x6766004;
 
@@ -1832,10 +1831,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // r10 = saved element, save to rbp+0x1000
     // r13 = r9 (old_end)
     // This is the fallback for extremely large rotations
-    auto* saved_elem_ptr = r10_ptr; // saved from block 41
+    saved_elem_ptr = r10_ptr; // saved from block 41
     // r13 = r9 = old_end
     // Check if rdi > 0x666666666666666 (practically never true for element counts)
-    static volatile std::uint64_t huge_constant = 0x666666666666666ULL;
     if (rdi_counter2 > huge_constant) {
         goto L_0x6766311;
     }
@@ -1845,7 +1843,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if fallthrough goto L_0x67662e5
     L_0x67662de:;
     // rbx = pointer to some allocator data structure
-    void* allocator_data = native::gameData<void*>(0xEECC260);
+    allocator_data = native::gameData<void*>(0xEECC260);
 
     // 0x67662e5..0x6766302: basic block 111
     // 0x67662e5  lea rax,[rdi*8]
@@ -1857,10 +1855,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if allocation succeeded goto L_0x676641d
     // -> else goto L_0x6766302 (retry with half size)
     L_0x67662e5:;
-    extern "C" void* sub_e9425f0(void* allocator_data, std::uint64_t size);
     while (true) {
-        std::uint64_t alloc_size = rdi_counter2 * 40; // rdi * 8 * 5
-        void* alloc_result = sub_e9425f0(allocator_data, alloc_size);
+        alloc_size = rdi_counter2 * 40; // rdi * 8 * 5
+        alloc_result = sub_e9425f0(allocator_data, alloc_size);
         if (alloc_result) {
             goto L_0x676641d;
         }
@@ -1883,7 +1880,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766311  mov rax,[0x1233E1A8]
     // -> if fallthrough goto L_0x6766318
     L_0x6766311:;
-    auto allocator_fallback = native::gameData<void*>(0x1233E1A8);
+    allocator_fallback = native::gameData<void*>(0x1233E1A8);
 
     // 0x6766318..0x6766321: basic block 114
     // 0x6766318  mov edi,0x66
@@ -1891,15 +1888,15 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if fallthrough goto L_0x6766321
     L_0x6766318:;
     rdi_counter2 = 0x66; // fallback to small rotation size
-    void* stack_buf = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x30);
+    stack_buf = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x30);
 
     // 0x6766321..0x676632b: basic block 115
     // 0x6766321  mov r9,r13
     // 0x6766324  mov r10,[rbp+0x1000]
     // -> if fallthrough goto L_0x676632b
     L_0x6766321:;
-    auto* r9_ptr2 = r9_ptr; // old_end
-    auto* r10_ptr2 = saved_elem_ptr; // saved element
+    r9_ptr2 = r9_ptr; // old_end
+    r10_ptr2 = saved_elem_ptr; // saved element
 
     // 0x676632b..0x6766338: basic block 116
     // 0x676632b  mov [rbp-0x40],rax
@@ -1911,8 +1908,8 @@ void* sub_6765c00(void* self, void* first, void* last) {
     L_0x676632b:;
     // Save rax (stack buffer) to rbp-0x40, rdi to rbp-0x38
     // Compare remaining_old (r14) vs remaining_new (r15) signed
-    std::int64_t r14_signed = static_cast<std::int64_t>(remaining_old);
-    std::int64_t r15_signed = static_cast<std::int64_t>(remaining_new);
+    r14_signed = static_cast<std::int64_t>(remaining_old);
+    r15_signed = static_cast<std::int64_t>(remaining_new);
     if (r14_signed < r15_signed) {
         goto L_0x6766371;
     }
@@ -1941,7 +1938,6 @@ void* sub_6765c00(void* self, void* first, void* last) {
     L_0x676633d:;
     // Case: remaining_old >= remaining_new and remaining_new <= rdi
     // Call sub_67677c0 to handle rotation
-    extern "C" void sub_67677c0(void** r8, void** rdx, void** rcx, void* r9);
     sub_67677c0(
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFF0),
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFD0),
@@ -1977,7 +1973,6 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if jmp goto L_0x67663eb
     // [Note: This block was not in the original listing but is the fallthrough from 119]
     L_0x6766376:;
-    extern "C" void sub_6767df0(void** r8, void** rdx, void** rcx, void* r9, std::uint64_t rsp20, void* rsp28, std::uint64_t rsp30);
     sub_6767df0(
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFF0),
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFD0),
@@ -2000,7 +1995,6 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x67663e6  call 0x6767A80
     // -> fallthrough to L_0x67663eb
     L_0x67663b9:;
-    extern "C" void sub_6767a80(void** r8, void** rdx, void** rcx, void* r9);
     sub_6767a80(
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFF0),
         reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&vec_saved) + 0xFD0),
@@ -2031,14 +2025,13 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if rdx == 0 goto L_0x6766004
     // -> else call deallocator
     L_0x67663f6:;
-    void* buf_to_free = stack_buf;
-    auto allocator_final = native::gameData<void*>(0x1233E1A8);
+    buf_to_free = stack_buf;
+    allocator_final = native::gameData<void*>(0x1233E1A8);
     if (!buf_to_free) {
         goto L_0x6766004;
     }
-    using dealloc_fn = void(*)(void*, void*);
-    void* vtable_final2 = *reinterpret_cast<void**>(allocator_final);
-    dealloc_fn dealloc_final = reinterpret_cast<dealloc_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_final2) + 0x10));
+    vtable_final2 = *reinterpret_cast<void**>(allocator_final);
+    dealloc_final = reinterpret_cast<dealloc_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_final2) + 0x10));
     dealloc_final(allocator_final, buf_to_free);
     goto L_0x6766004;
 
@@ -2057,12 +2050,11 @@ void* sub_6765c00(void* self, void* first, void* last) {
     if (rdi_counter2 > 0x66) {
         goto L_0x6766321;
     }
-    auto allocator_alloc = native::gameData<void*>(0x1233E1A8);
-    void* vtable_alloc = *reinterpret_cast<void**>(allocator_alloc);
-    void* dealloc_fn_ptr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_alloc) + 0x10);
-    void* alloc_result = reinterpret_cast<void*>(alloc_result); // rax from successful allocation
-    using dealloc_fn2 = void(*)(void*, void*);
-    dealloc_fn2 dealloc_alloc = reinterpret_cast<dealloc_fn2>(dealloc_fn_ptr);
+    allocator_alloc = native::gameData<void*>(0x1233E1A8);
+    vtable_alloc = *reinterpret_cast<void**>(allocator_alloc);
+    dealloc_fn_ptr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable_alloc) + 0x10);
+    alloc_result = reinterpret_cast<void*>(alloc_result); // rax from successful allocation
+    dealloc_alloc = reinterpret_cast<dealloc_fn2>(dealloc_fn_ptr);
     dealloc_alloc(allocator_alloc, alloc_result);
     goto L_0x6766318;
 
@@ -2076,12 +2068,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766464  call 0xEEC6D80
     // -> throws std::length_error
     L_0x6766447:;
-    extern "C" void sub_76850(void* exception_obj, const char* msg);
-    extern "C" void sub_eec6d80(void* exception_obj, void* type_info);
-    static const char* overflow_msg = "Requested capacity greater than max_size";
     void* exception_obj = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x40);
     sub_76850(exception_obj, overflow_msg);
-    static void* type_info = native::gameData<void*>(0xFAA85B0);
+    type_info = native::gameData<void*>(0xFAA85B0);
     sub_eec6d80(exception_obj, type_info);
     // Never returns (throws)
 
@@ -2091,7 +2080,6 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766471  jmp 0x6765C95
     // -> calls bad_alloc handler, then retries allocation
     L_0x6766469:;
-    extern "C" void sub_9bc830(std::uint64_t size);
     sub_9bc830(alloc_bytes);
     goto L_0x6765c95; // Retry allocation
 
