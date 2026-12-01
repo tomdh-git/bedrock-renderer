@@ -10,9 +10,6 @@ namespace native {
 void* sub_e935700(void* a0);
 }
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

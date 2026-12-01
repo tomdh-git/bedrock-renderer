@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
 
-#include <cstdint>
-#include <cstddef>
 
 // Layout assertions for liftcheck (must be in the .cpp file for the checker to see them)
 static_assert(offsetof(native::helpers::sub_c26c9c0_rcx, f0) == 0x0, "sub_0xc26c9c0 rcx+0x0 field");

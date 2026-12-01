@@ -4,7 +4,6 @@
 // Reads/writes a guarded paged resource table and emits one D3D12 resource
 // barrier (transition or UAV) through CmdListWrapper vtable slot 26.
 
-#include <cstdint>
 
 namespace native::d3d12 {
 

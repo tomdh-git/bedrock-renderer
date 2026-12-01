@@ -54,9 +54,9 @@ Thread-local object getter for a frame-render lambda (one per thread). `this` ow
 ### Reversed source
 
 ```cpp
-// 0xbcc1ae0..0xbcc1af6
+// 0xbcc1ae0..0xbcc1bef
 void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
-    // 0xbcc1ae0..0xbcc1af6: prologue, rbx = self + 0xA0
+    // 0xbcc1ae0..0xbcc1af6: prologue, rbx = &self->slot_0xA0
     // 0xbcc1ae0  push r14
     // 0xbcc1ae2  push rsi
     // 0xbcc1ae3  push rdi
@@ -73,33 +73,29 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     if (tlsValue != nullptr) {
         // 0xbcc1b00  add rax,0x10
         // 0xbcc1b04  jmp 0xBCC1BAC
-        return reinterpret_cast<void**>(tlsValue)[2]; // node+0x10 == value
+        return reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(tlsValue) + 0x10); // &node->value
     }
 
-    // 0xbcc1b09..0xbcc1b2e: alloc node (0x18 bytes) via allocator vtable[1]
+    // 0xbcc1b09..0xbcc1b22: alloc node (0x18 bytes) via allocator vtable[1]
     // 0xbcc1b09  mov rcx,[0x1233E1A8]
     // 0xbcc1b10  mov rax,[rcx]
-    // 0xbcc1b13  mov rax,[rax+8]
+    // 0xbcc1b13  mov rax,[rax+8]        ; rax = vtable[1] = allocate
     // 0xbcc1b17  mov edx,0x18
-    // 0xbcc1b1c  call qword ptr [0xF99FFA0]
-    void* node = nullptr;
-    {
-        void* allocator = g_allocatorObject;
-        void** vt = *reinterpret_cast<void***>(allocator);
-        reinterpret_cast<void* (*)(void*, uint64_t)>(vt[1])(allocator, 0x18);
-        node = reinterpret_cast<void*>(0); // allocation happens in the call
-    }
+    // 0xbcc1b1c  call qword ptr [0xF99FFA0]   -> vtable[1](allocator, 0x18)
+    void* allocator = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+    void** allocVt = *reinterpret_cast<void***>(allocator);
+    void* node = reinterpret_cast<void* (*)(void*, uint64_t)>(allocVt[1])(allocator, 0x18);
 
+    // 0xbcc1b22  mov rdi,rax
     // 0xbcc1b25  test rax,rax
     // 0xbcc1b28  je 0xBCC1BB6
     if (node == nullptr) {
         // 0xbcc1bb6  mov ecx,0x18
-        // 0xbcc1bbb  mov r14,rax
         // 0xbcc1bbe  call 0x9BC830
-        // 0xbcc1bc3  mov rax,r14
+        // 0xbcc1bc3  mov rax,r14   (rax = 0)
         // 0xbcc1bc6  jmp 0xBCC1B2E
         sub_9bc830(0x18);
-        node = reinterpret_cast<void*>(0);
+        // node stays nullptr; the store below dereferences null, matching the original crash
     }
 
     // 0xbcc1b2e  mov [rdi],rdi
@@ -111,25 +107,24 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     n->prev = n;
     n->next = n;
     n->value = nullptr;
+    void* valuePtr = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(n) + 0x10); // rax = node+0x10 = &n->value
 
     // 0xbcc1b46  mov rcx,[rsi+0x38]
     // 0xbcc1b4a  test rcx,rcx
     // 0xbcc1b4d  je short 0xBCC1BCB
     void* factory = self->field_0x38;
     if (factory == nullptr) {
-        // 0xbcc1bcb  call 0xEEC59E0
-        sub_eec59e0();
+        // 0xbcc1bcb  call 0xEEC59E0   (noreturn)
+        ::native::sub_eec59e0();
     }
 
-    // 0xbcc1b4f  mov r14,rax
+    // 0xbcc1b4f  mov r14,rax        (r14 = &n->value = valuePtr)
     // 0xbcc1b52  mov rax,[rcx]
-    // 0xbcc1b55  mov rax,[rax+0x10]
-    // 0xbcc1b59  lea rdx,[rsp+0x20]
-    // 0xbcc1b5e  call qword ptr [0xF99FFA0]
-    {
-        void** vt = *reinterpret_cast<void***>(factory);
-        reinterpret_cast<void (*)(void*, void*)>(vt[2])(factory, n); // n is the node; factory fills n->value
-    }
+    // 0xbcc1b55  mov rax,[rax+0x10]   ; rax = vtable[2] = std::function call operator
+    // 0xbcc1b59  lea rdx,[rsp+0x20]   ; rdx = &saved &n->value
+    // 0xbcc1b5e  call qword ptr [0xF99FFA0]   -> vtable[2](factory, &valuePtr)
+    void** factoryVt = *reinterpret_cast<void***>(factory);
+    reinterpret_cast<void (*)(void*, void**)>(factoryVt[2])(factory, &valuePtr);
 
     // 0xbcc1b64  mov rcx,rbx
     // 0xbcc1b67  mov rdx,rdi
@@ -139,14 +134,14 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1b6f  lea rbx,[rsi+0x50]
     // 0xbcc1b73  mov rcx,rbx
     // 0xbcc1b76  call 0xEEC59F0
-    void* mutex = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(self) + 0x50);
-    int lockResult = sub_eec59f0(mutex);
+    void* mutexRaw = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(self) + 0x50);
+    int lockResult = ::native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(mutexRaw));
     // 0xbcc1b7b  test eax,eax
     // 0xbcc1b7d  jne short 0xBCC1BD0
     if (lockResult != 0) {
         // 0xbcc1bd0  mov ecx,5
-        // 0xbcc1bd5  call 0xEEC5A00
-        sub_eec5a00(5u);
+        // 0xbcc1bd5  call 0xEEC5A00   (noreturn)
+        ::native::sub_eec5a00(5u);
     }
 
     // 0xbcc1b7f  cmp dword ptr [rsi+0x9C],0x7FFFFFFF
@@ -154,29 +149,29 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     if (self->field_0x9C == 0x7FFFFFFF) {
         // 0xbcc1bda  mov dword ptr [rsi+0x9C],0x7FFFFFFE
         // 0xbcc1be4  mov ecx,6
-        // 0xbcc1be9  call 0xEEC5A00
+        // 0xbcc1be9  call 0xEEC5A00   (noreturn)
+        // 0xbcc1bee  int3
         self->field_0x9C = 0x7FFFFFFE;
-        sub_eec5a00(6u);
+        ::native::sub_eec5a00(6u);
         __debugbreak();
-        __assume(false);
     }
 
-    // 0xbcc1b8b  lea rax,[rsi+0x40]
-    // 0xbcc1b8f  mov rcx,[rsi+0x48]
-    // 0xbcc1b93  mov [rdi+8],rcx
-    // 0xbcc1b97  mov [rdi],rax
-    // 0xbcc1b9a  mov [rcx],rdi
-    // 0xbcc1b9d  mov [rsi+0x48],rdi
-    void* listHead = self->field_0x40;
+    // 0xbcc1b8b  lea rax,[rsi+0x40]            ; &self->field_0x40
+    // 0xbcc1b8f  mov rcx,[rsi+0x48]            ; old tail
+    // 0xbcc1b93  mov [rdi+8],rcx               ; node->next = old tail
+    // 0xbcc1b97  mov [rdi],rax                 ; node->prev = &self->field_0x40
+    // 0xbcc1b9a  mov [rcx],rdi                 ; old tail->prev = node
+    // 0xbcc1b9d  mov [rsi+0x48],rdi            ; self->field_0x48 = node
+    void* listHead = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(self) + 0x40); // &self->field_0x40
     void* listTail = self->field_0x48;
-    n->next = listTail;           // node+0x08 = old tail
-    n->prev = listHead;           // node+0x00 = old head (listHead is this+0x40)
-    reinterpret_cast<sub_bcc1ae0_node*>(listTail)->prev = n; // old tail prev = node
-    self->field_0x48 = n;         // new tail = node
+    n->next = listTail;
+    n->prev = listHead;
+    reinterpret_cast<sub_bcc1ae0_node*>(listTail)->prev = n;
+    self->field_0x48 = n;
 
     // 0xbcc1ba1  mov rcx,rbx
     // 0xbcc1ba4  call 0xEEC5A10
-    sub_eec5a10(mutex);
+    ::native::sub_eec5a10(reinterpret_cast<_Mtx_t>(mutexRaw));
 
     // 0xbcc1ba9  mov rax,r14
     // 0xbcc1bac  add rsp,0x28
@@ -185,7 +180,7 @@ void* sub_bcc1ae0(sub_bcc1ae0_state* self) {
     // 0xbcc1bb2  pop rsi
     // 0xbcc1bb3  pop r14
     // 0xbcc1bb5  ret
-    return n->value;
+    return valuePtr;
 }
 ```
 

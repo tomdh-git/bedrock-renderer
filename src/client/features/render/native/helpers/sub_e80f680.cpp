@@ -4,9 +4,6 @@
 #include "client/features/render/native/d3d12/sub_e834040.h"
 #include "client/features/render/native/d3d12/sub_e82d960.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 static_assert(sizeof(void*) == 8, "x64");

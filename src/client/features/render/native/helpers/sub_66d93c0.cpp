@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_66d93c0.h"
 #include "client/features/render/native/passes/UniformBlock_setUniform_vec4array.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 

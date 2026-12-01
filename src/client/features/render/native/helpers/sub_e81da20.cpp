@@ -6,9 +6,6 @@
 #include "client/features/render/native/d3d12/sub_e8041a0.h"
 #include "client/features/render/native/d3d12/sub_e81a0c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstdlib>
 
 namespace native::helpers {
 

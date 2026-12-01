@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_bc40b80.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 // Forward declarations for callees in the lift set (avoid including sub_4e05450.h which has conflicting forward declarations)
 namespace native::helpers {

@@ -19,15 +19,14 @@ Chunk 0xbc6a600..0xbc6a9c3 (size 0x3c3): every instruction in range cited with /
 0xbc6a744  call 0xEBCE390
 0xbc6a761  call 0xEBCE390
 0xbc6a814  call 0xEBCE390
+0xbc6a84b  call qword ptr [0xF99FFA0]
+0xbc6a863  call qword ptr [0xF99FFA0]
+0xbc6a881  call 0xBC6ABD0
 0xbc6a925  call 0xEBCE390
 0xbc6a942  call 0xEBCE390
 0xbc6a95b  call 0xBC68840
-0xbc6a97d  call qword ptr [0xF99FFA0]
 0xbc6a980  call qword ptr [0xF99FFA0]
 0xbc6a9b7  call 0xEBCE390
-0xbc6a881  call 0xBC6ABD0
-0xbc6a84b  call qword ptr [0xF99FFA0]
-0xbc6a863  call qword ptr [0xF99FFA0]
 Range first instruction: 0xbc6a600  and edx,0xFFFFFFFE
 Range last instruction: 0xbc6a9c3  int3
 All calls resolve to: lifted functions (sub_bc68840, sub_bc6abd0) or boundary (sub_ebce390=memcpy, sub_eea6040 via [0xF99FFA0]). No UNVERIFIED/TODO/[?] tags in source.

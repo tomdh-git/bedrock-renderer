@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_77d80.h"
 #include "client/features/render/native/helpers/sub_76b30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Forward declarations for external callees (not in lift set or boundary table)
 int sub_eec6eb0(const void* a, const void* b, std::size_t len); // FNV-1a key compare (memcmp-like)

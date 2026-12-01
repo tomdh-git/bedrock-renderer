@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6759ea0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions (verified against disassembly offsets)
 static_assert(offsetof(native::helpers::sub_6759ea0_rcx, vtable) == 0x0, "sub_0x6759ea0 rcx+0x0 field");

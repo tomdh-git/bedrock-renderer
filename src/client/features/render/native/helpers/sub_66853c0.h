@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -501,7 +499,7 @@ using sub_66853c0_slot_t  = sub_66853c0_slot;
 
 // Forward declarations of callees (native symbols, already lifted).
 uintptr_t sub_bc567c0(void*, void*, void*, void*, void*, float, float, float,
-                      void*, void*, bool, void*, float, float);
+                      void*, void*, bool, void*, float);
 uintptr_t sub_675aec0(std::uint64_t, void*);
 void sub_e935700(std::uint64_t, std::uint64_t, void*, void*);
 

@@ -3,11 +3,6 @@
 #include "client/features/render/native/helpers/sub_e81de60.h"
 #include "client/features/render/native/helpers/sub_e80f680.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <xmmintrin.h>
-#include <cstddef>
 static_assert(offsetof(native::helpers::sub_e81de60_rdx, f20) == 0x20, "layout");
 
 namespace native::helpers {

@@ -5,9 +5,6 @@
 
 static_assert(offsetof(native::helpers::sub_c25f650_rcx, f58) == 0x58, "layout");
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

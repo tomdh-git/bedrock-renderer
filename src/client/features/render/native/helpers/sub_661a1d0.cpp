@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 

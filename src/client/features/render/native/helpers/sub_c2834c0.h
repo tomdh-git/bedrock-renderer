@@ -182,9 +182,9 @@ static_assert(offsetof(StackFrame, fb0) == 0xb0, "StackFrame fb0 offset");
 static_assert(sizeof(StackFrame) >= 0xc0, "StackFrame sizeof lower bound");
 
 // Forward declarations for callees in the lift set
-void sub_c27ed70(void* rcx);
+uintptr_t sub_c27ed70(void* rcx);
 void sub_c280a80(void* rcx, void* rdx);
-void sub_c280b90(void* rcx, void* rdx);
+uintptr_t sub_c280b90(void* rcx, void* rdx);
 
 // Boundary function (CRT security cookie check)
 extern "C" void __security_check_cookie(uintptr_t cookie);

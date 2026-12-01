@@ -4,9 +4,6 @@
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions for liftcheck (must be in source file)
 static_assert(offsetof(native::helpers::sub_6639f90_refcounted, f0) == 0x0, "sub_6639f90_refcounted f0");

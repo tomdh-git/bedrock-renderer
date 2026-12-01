@@ -9,8 +9,6 @@
 #include "client/features/render/native/helpers/sub_eec59f0.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 #include "client/features/render/native/helpers/sub_eec5a00.h"
-#include <cstdint>
-#include <intrin.h>
 
 // sub_e8feb10 (0xe8feb10, size 0x2df, 1.26.62.01): PipelineDiskCache::tick
 //

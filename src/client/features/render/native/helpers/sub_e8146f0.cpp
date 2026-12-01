@@ -4,9 +4,6 @@
 
 namespace native::helpers { void sub_e83abb0(void*, std::uint64_t); void sub_bc5f110(void*, void*); void sub_e80f290(void*); }
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

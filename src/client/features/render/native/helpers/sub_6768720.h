@@ -1,7 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <nmmintrin.h>
 
 namespace native::helpers {
 

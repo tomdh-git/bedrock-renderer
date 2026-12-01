@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 // Layout assertions for the lifted function's stack frame and struct accesses
 static_assert(sizeof(native::helpers::sub_c29cbd0_r8) >= 0x2b1, "sub_c29cbd0_r8 layout");

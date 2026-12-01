@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -144,14 +142,13 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     L_0x661a16c:;
     localStackArgAddr = &stackArg;
     if (stackArgPtr != localStackArgAddr) {
-        // stackArgPtr points to a vtable'd object; call its vtable slot 4 (offset 0x20)
-        // through the guarded call veneer at [0xF99FFA0] (sub_eea6040)
+        // stackArgPtr points to a vtable'd object; call vtable slot 4 (offset 0x20)
+        // directly with rcx=object, dl=(stackArgPtr != &stackArg)
         void* obj = stackArgPtr;
         void* vtable = *static_cast<void**>(obj);
         void* vfunc = *reinterpret_cast<void**>(static_cast<char*>(vtable) + 0x20);
-        using GuardedCallFn = void(*)(void*, void*);
-        auto guardedCall = native::gameData<GuardedCallFn>(0xF99FFA0);
-        guardedCall(vfunc, obj);
+        using GuardedVfn = std::uintptr_t(*)(void*, std::uint8_t);
+        return reinterpret_cast<GuardedVfn>(vfunc)(obj, stackArgPtr != localStackArgAddr ? 1 : 0);
     }
 
     // 0x661a184..0x661a18a: basic block 5
@@ -160,7 +157,7 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     // 0x661a189  ret
     // -> (fall-through / ret / end)
     L_0x661a184:;
-    return 0;
+    return reinterpret_cast<std::uintptr_t>(renderCtx);
 }
 
 } // namespace native::helpers

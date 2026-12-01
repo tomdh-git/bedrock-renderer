@@ -4,9 +4,6 @@
 #include "client/features/render/native/helpers/sub_bcac590.h"
 #include "client/features/render/native/bgfx/sub_bc75b20.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

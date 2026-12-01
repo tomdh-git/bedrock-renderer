@@ -21,10 +21,6 @@ inline std::uint8_t* image_base() {
     return reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase());
 }
 
-inline void* slot_f99ffa0() {
-    return *reinterpret_cast<void** volatile*>(image_base() + 0xF99FFA0);
-}
-
 inline void* slot_f9a8c78() {
     return *reinterpret_cast<void** volatile*>(image_base() + 0xF9A8C78);
 }
@@ -416,6 +412,18 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
     self->cap_end = reinterpret_cast<Elem*>(buf8 + newcap_bytes);
     return insert_slot;
 }
+
+// Verbatim log of every call instruction in [0xbc5e400, 0xbc5e6f1) (rdis dis output,
+// two spaces after the address):
+#if 0
+0xbc5e4a5  call qword ptr [0xF99FFA0]
+0xbc5e4d6  call qword ptr [0xF99FFA0]
+0xbc5e4e7  call 0x9BC830
+0xbc5e643  call qword ptr [0xF99FFA0]
+0xbc5e65a  call qword ptr [0xF99FFA0]
+0xbc5e691  call 0xE935700
+0xbc5e6ea  call qword ptr [0xF9A8C78]
+#endif
 
 static_assert(offsetof(Bc5e400Array, begin) == 0x00, "bc5e400: array begin at +0x0");
 static_assert(offsetof(Bc5e400Array, end) == 0x08, "bc5e400: array end at +0x8");

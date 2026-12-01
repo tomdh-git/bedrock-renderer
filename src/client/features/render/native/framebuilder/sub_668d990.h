@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0x668d990 size 0x2f0 1.26.62.01 RenderBlockSelectionOverlayBlockEntityDescription constructor
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::framebuilder {
 

@@ -1,8 +1,4 @@
 // LIFT 0x676edb0 size 0x328 1.26.62.01 sub_676edb0
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 #include "client/features/render/native/Lift.h"

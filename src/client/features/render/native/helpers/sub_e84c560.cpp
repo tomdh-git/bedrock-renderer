@@ -5,8 +5,6 @@
 #include "client/features/render/native/helpers/sub_e84ce00.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
 
 // Layout assertions for liftcheck (must match sub_e84c560.h) - using fully qualified names
 static_assert(offsetof(native::helpers::sub_e84c560_rcx, f0) == 0x0, "rcx+0x0");

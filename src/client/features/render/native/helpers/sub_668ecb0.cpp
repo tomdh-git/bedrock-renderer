@@ -14,9 +14,6 @@ struct TransactionInput;
 std::uintptr_t sub_4e05450(RenderContext* self, TransactionOutput* output, TransactionInput* input);
 }
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

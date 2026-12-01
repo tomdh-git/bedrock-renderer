@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_e80da20.h"
 #include "client/features/render/native/helpers/sub_e81da20.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

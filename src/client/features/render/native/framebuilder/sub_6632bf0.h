@@ -1,8 +1,6 @@
 #pragma once
 // LIFT 0x6632bf0 size 0x34b 1.26.62.01 deferred texture/buffer transactions flush
 
-#include <cstdint>
-#include <cstddef>
 
 // sub_6632bf0 (0x6632bf0, size 0x34b, 1.26.62.01, "deferred texture/buffer transactions flush").
 //

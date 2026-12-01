@@ -6,10 +6,6 @@
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 #include "client/features/render/native/helpers/sub_eec6d80.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 static_assert(offsetof(native::helpers::sub_e32e310_rdi, f68) == 0x68, "sub_e32e310 rdi+0x68 layout");
 
@@ -91,7 +87,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     // ================= block 0: 0xe32e310..0xe32e33d =================
     L_0xe32e310:;
     // prologue: push rbp,r15,r14,r13,r12,rsi,rdi,rbx; sub rsp,0xD8;
-    // lea rbp,[rsp+0x80] (frame setup, no C++ equivalent)
+    // lea rbp,[rsp+0x80] (frame setup; prologue has no direct C++ statement)
     v_50 = 0xFFFFFFFFFFFFFFFFui64;   // 0xe32e32b mov qword [rbp+0x50],-2
     if (((uint8_t)r9 & 1u) == 0u) goto L_0xe32e487;   // test r9b,1; je -> block 9
     // fallthrough -> block 1

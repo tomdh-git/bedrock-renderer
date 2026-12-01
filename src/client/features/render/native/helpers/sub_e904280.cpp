@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e904280.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout assertions (verified against instruction operands)
 static_assert(offsetof(native::helpers::sub_e904280_rcx, f0) == 0x0, "sub_e904280 rcx+0x0");

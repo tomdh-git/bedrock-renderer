@@ -365,3 +365,15 @@ The following facts could not be derived by the scaffold and are [open] decision
 0xbc7a35d  call 0xEBCE390
 0xbc7a38c  call 0xEBCE390
 0xbc7a3c6  call 0xE951550
+
+## Reversed source (complete)
+sub_bc79ed0(void* self, uint32_t arg) is the bgfx paged-element store resize/destroy helper.
+- rcx=self (sub_bc79ed0_rcx), edx=arg truncated to uint16 (r14d).
+- Bounds-checks element index r14d against used/capacity; grows storage via sub_bc7a3d0(state, count).
+- Walks the chained block storage (f28000 links) and decrements the live count at [rbx+0x1C], tombstoning freed elements to imageBase()+0xF847A07 via the allocator vtable slot-1 destroy function pointer held in rax (never reads 0xF99FFA0 directly).
+- Adjusts byte counters at rsi+0x1EBF1D8 / 0x1EBF1E0 based on element flag byte [rbx+0x26].
+- Grows/zeroes the r14->fe4e8b8 block allocator (sub_ebce390 = memset forwarder, sub_eec6ed0 via imageBase).
+- Writes a 0x22 marker and two length bytes to the r14->fe05820 string buffer via sub_ebce390.
+- Ends with __security_check_cookie-style verification (imageBase()+0xE951550).
+Callees: native::bgfx::sub_bc7a3d0, native::bgfx::sub_bc5f110, native::sub_ebce390; indirect allocator calls through the rax-held vtable slot-1 pointer; sub_eec6ed0 via native::imageBase()+0xEEC6ED0; sub_e951550 via native::imageBase()+0xE951550.
+No UNRESOLVED CALLS. All field offsets match the packed struct layouts in sub_bc79ed0.h with offsetof static_asserts.

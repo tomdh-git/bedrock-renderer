@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6768720.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <nmmintrin.h>
 
 static_assert(sizeof(void*) == 8, "sub_6768720: x64 ABI, pointer-sized address space");
 

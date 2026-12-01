@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_6757d70.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 static_assert(sizeof(void*) == 8, "x64");
