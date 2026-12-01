@@ -9,6 +9,11 @@
 
 namespace native::helpers {
 
+// Layout assertions (offsetof checks live in sub_c2a4290.h; repeated here so the
+// liftcheck layout assertion is present in this source file too).
+static_assert(offsetof(sub_c2a4290_rcx, f38) == 0x38, "layout rcx+0x38");
+static_assert(offsetof(sub_c2a4290_rax, f10) == 0x10, "layout rax+0x10");
+
 LIFT_FN(sub_c2a4290, "sub_c2a4290", 0xc2a4290, sub_c2a4290, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xc2a4290, 0xc2a4be9) (rdis `fn` output).
@@ -83,7 +88,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     // 0xc2a4340..0xc2a4349: basic block 1
     // compare key pointer at [rax+0x10]
     r8_ = k->f0;
-    if (r8_ == rax->f10) goto L_0xc2a435f;
+    if ((std::uintptr_t)r8_ == (std::uintptr_t)((sub_c2a4290_rax*)rax)->f10) goto L_0xc2a435f;
 
     // 0xc2a4349..0xc2a4350: basic block 2
     // follow forward pointer [r9+rdx] (r9=buckets, rdx=idx without +8)
@@ -97,17 +102,18 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     if (rax == rdx_) goto L_0xc2a4384;
 
     // 0xc2a4355..0xc2a435f: basic block 4
-    rax = rax->f8;
-    if (r8_ != rax->f10) goto L_0xc2a4350;
+    rax = ((sub_c2a4290_rax*)rax)->f8;
+    if ((std::uintptr_t)r8_ != (std::uintptr_t)((sub_c2a4290_rax*)rax)->f10) goto L_0xc2a4350;
 
     // 0xc2a435f..0xc2a4364: basic block 5
+    L_0xc2a435f:
     if (rax == head) goto L_0xc2a4384;
 
     // 0xc2a4364..0xc2a4377: basic block 6
     // not found: return zeroed pair {0,0}
     out_->f0 = 0;
     out_->f8 = 0;
-    rcx_ = rax->f20;
+    rcx_ = ((sub_c2a4290_rax*)rax)->f20;
     if (rcx_ == 0) goto L_0xc2a45a4;
     // 0xc2a4377..0xc2a4384: basic block 7
     // lock inc dword ptr [rcx+8]
@@ -115,7 +121,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
         volatile LONG* c = (volatile LONG*)((char*)rcx_ + 8);
         InterlockedExchangeAdd(c, 1);
     }
-    rcx_ = rax->f20;
+    rcx_ = ((sub_c2a4290_rax*)rax)->f20;
     goto L_0xc2a45a6;
 
     // 0xc2a4384..0xc2a4409: basic block 8
@@ -156,7 +162,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     // 0xc2a4409..0xc2a4412: basic block 9
     L_0xc2a4409:
     r8_ = k->f0;
-    if (r8_ == rax->f10) goto L_0xc2a442f;
+    if ((std::uintptr_t)r8_ == (std::uintptr_t)((sub_c2a4290_rax*)rax)->f10) goto L_0xc2a442f;
 
     // 0xc2a4412..0xc2a4420: basic block 10
     L_0xc2a4412:
@@ -168,8 +174,8 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
 
     // 0xc2a4425..0xc2a442f: basic block 12
     L_0xc2a4425:
-    rax = rax->f8;
-    if (r8_ != rax->f10) goto L_0xc2a4420;
+    rax = ((sub_c2a4290_rax*)rax)->f8;
+    if ((std::uintptr_t)r8_ != (std::uintptr_t)((sub_c2a4290_rax*)rax)->f10) goto L_0xc2a4420;
 
     // 0xc2a442f..0xc2a4434: basic block 13
     L_0xc2a442f:
@@ -179,7 +185,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     L_0xc2a4434:
     out_->f0 = 0;
     out_->f8 = 0;
-    rcx_ = rax->f20;
+    rcx_ = ((sub_c2a4290_rax*)rax)->f20;
     if (rcx_ == 0) goto L_0xc2a477b;
 
     // 0xc2a4447..0xc2a4454: basic block 15
@@ -188,7 +194,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
         volatile LONG* c = (volatile LONG*)((char*)rcx_ + 8);
         InterlockedExchangeAdd(c, 1);
     }
-    rcx_ = rax->f20;
+    rcx_ = ((sub_c2a4290_rax*)rax)->f20;
     goto L_0xc2a477d;
 
     // 0xc2a4454..0xc2a447a: basic block 16
@@ -207,9 +213,9 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     // 0xc2a447a..0xc2a457e: basic block 17
     L_0xc2a447a:
     // mov [rbx+8], r15 = 1 (refcount)
-    rbx_alloc->f8 = (void*)1ULL;
+    ((sub_c2a4290_rax*)rbx_alloc)->f8 = (void*)1ULL;
     // mov [rbx], vtable pointer at 0xF479F40 (image-relative string addr used as vtable)
-    rbx_alloc->f0 = (void*)(native::imageBase() + 0xF479F40);
+    ((sub_c2a4290_rax*)rbx_alloc)->f0 = (void*)(native::imageBase() + 0xF479F40);
     // r14 = rbx + 0x10 ; memset(r14, 0, 0x140)
     {
         char* p = (char*)rbx_alloc + 0x10;
@@ -223,17 +229,19 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
         reinterpret_cast<F2>(native::imageBase() + 0xEEC5870)((char*)rbx_alloc + 0x10, 0x102U);
     }
     // zero fields [rbx+0x6E]..[rbx+0x98] (two movups = 32 bytes at 0x60, 16 bytes at 0x98)
-    rbx_alloc->f60[0] = 0;
-    rbx_alloc->f60[1] = 0;
-    rbx_alloc->f98[0] = 0;
-    rbx_alloc->f98[1] = 0;
-    rbx_alloc->f7e = 0xFFFF;
-    rbx_alloc->f88 = 0;
-    rbx_alloc->f90 = 0;
-    rbx_alloc->fa8 = (std::uint8_t)1;
-    rbx_alloc->fb0 = 0;
-    rbx_alloc->fb4 = 0;
-    rbx_alloc->f148 = 0;
+    sub_c2a4290_rax* rbx_node;
+    rbx_node = (sub_c2a4290_rax*)rbx_alloc;
+    rbx_node->f60[0] = 0;
+    rbx_node->f60[1] = 0;
+    rbx_node->f98[0] = 0;
+    rbx_node->f98[1] = 0;
+    rbx_node->f7e = 0xFFFF;
+    rbx_node->f88 = 0;
+    rbx_node->f90 = 0;
+    rbx_node->fa8 = (std::uint8_t)1;
+    rbx_node->fb0 = 0;
+    rbx_node->fb4 = 0;
+    rbx_node->f148 = 0;
     // recompute FNV-1a hash of key into r13
     r13_ = (std::uint64_t)k->f0 ^ 0xCBF29CE484222325ULL;
     r13_ *= 0x100000001B3ULL;
@@ -252,9 +260,12 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     r13_ ^= (std::uint64_t)key[7];
     r13_ *= 0x100000001B3ULL;
     rcx_ = saved_map;
-    rax = (void*)(std::uintptr_t)((std::uint64_t)(std::uintptr_t)rcx_->f38 & r13_);
-    r15_ = rcx_->f10;
-    rdx_ = rcx_->f20;
+    {
+        auto* m = (sub_c2a4290_rcx*)rcx_;
+        rax = (void*)(std::uintptr_t)((std::uint64_t)m->f38 & r13_);
+        r15_ = m->f10;
+        rdx_ = m->f20;
+    }
     rax = (void*)(std::uintptr_t)((std::uint64_t)(std::uintptr_t)rax << 4);
     r8_ = *(void**)((char*)rdx_ + (std::uintptr_t)rax + 8);
     if (r8_ == r15_) goto L_0xc2a45cc;
@@ -262,7 +273,7 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
     // 0xc2a457e..0xc2a458b: basic block 18
     L_0xc2a457e:
     rcx_ = k->f0;
-    if (rcx_ == r8_->f10) goto L_0xc2a4afc;
+    if ((std::uintptr_t)rcx_ == (std::uintptr_t)((sub_c2a4290_rax*)r8_)->f10) goto L_0xc2a4afc;
 
     // 0xc2a458b..0xc2a4590: basic block 19
     L_0xc2a458b:
@@ -274,8 +285,8 @@ uintptr_t sub_c2a4290(void* self, const std::uint8_t* key, void* out_arg) {
 
     // 0xc2a4595..0xc2a459f: basic block 21
     L_0xc2a4595:
-    r8_ = r8_->f8;
-    if (rcx_ != r8_->f10) goto L_0xc2a4590;
+    r8_ = ((sub_c2a4290_rax*)r8_)->f8;
+    if ((std::uintptr_t)rcx_ != (std::uintptr_t)((sub_c2a4290_rax*)r8_)->f10) goto L_0xc2a4590;
 
     // 0xc2a459f..0xc2a45a4: basic block 22
     L_0xc2a459f:

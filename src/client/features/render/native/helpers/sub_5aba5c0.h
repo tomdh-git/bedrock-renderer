@@ -81,4 +81,6 @@ native::Boundary<void*, void*> sub_9bc830("sub_9bc830");
 } // namespace native
 
 // sub_5aba5c0 (0x5aba5c0, 0x10f bytes, 1.26.62.01): this in RCX, returns RAX = &node->value.
+namespace native {
 void* ThreadLocalObject_get(void* self);
+}

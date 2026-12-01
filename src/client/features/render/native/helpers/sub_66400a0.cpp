@@ -398,8 +398,9 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     }
     {
         void* allocator = native::gameData<void*>(0x1233E1A8);
+        std::uintptr_t vtable = *reinterpret_cast<std::uintptr_t*>(allocator);
         using AllocFn = void*(*)(void*, std::size_t);
-        AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(native::imageBase() + 0xF99FFA0);
+        AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(vtable + 8);
         if (rdx_calc >= 0xFFF) {
             goto L_0x6640390;
         }

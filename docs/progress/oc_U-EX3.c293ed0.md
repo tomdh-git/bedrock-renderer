@@ -2,15 +2,14 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_c293ed0.h
-- src/client/features/render/native/helpers/sub_c293ed0.cpp
-- docs/functions/c293ed0.md
+src/client/features/render/native/helpers/sub_c293ed0.cpp
+src/client/features/render/native/helpers/sub_c293ed0.h
+docs/functions/c293ed0.md
 
 ## LIFTCHECK
-LIFTCHECK OK 0xc293ed0
+GATE OK 0xC293ED0
 
 ## UNRESOLVED CALL
 none
 
-## CLOSES
 CLOSES? YES

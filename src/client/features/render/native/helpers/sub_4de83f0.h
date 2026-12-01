@@ -24,7 +24,7 @@ struct sub_4de83f0_rcx {
     std::uint8_t field_38;        // +0x38
     std::uint8_t field_39;        // +0x39
     std::uint8_t pad0x3a[0x6];    // +0x3a..+0x3f padding (no observed access)
-    std::uint64_t ref_ptr[2];     // +0x40: pointer pair (refcounted data pointer + size/cap)
+    std::uint64_t ref_ptr[2];     // +0x40: pointer pair (refcounted data pointer + weak pointer)
     std::uint8_t byte_50;         // +0x50
 };
 #pragma pack(pop)

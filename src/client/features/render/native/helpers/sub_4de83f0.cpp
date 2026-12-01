@@ -98,7 +98,18 @@ static_assert(offsetof(sub_4de83f0_rsp, slot_50) == 0x50, "rsp+0x50");
 namespace {
 
 using dtor_fn = void (*)(void*);
+using dealloc_fn = void (*)(void*);
 using alloc_fn = void* (*)(void*, std::uint64_t);
+
+// Allocator helper: reads the allocator context at [0x1233E1A8], takes the
+// function pointer at *(*context + 8), and calls it as func(context, size).
+// Matches `mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; call qword ptr [0xF99FFA0]`.
+static void* do_alloc(void* context, std::uint64_t size) {
+    void** context_ptr = reinterpret_cast<void**>(context);
+    void* func = *reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(context_ptr) + 8);
+    return reinterpret_cast<alloc_fn>(func)(context, size);
+}
 
 [[noreturn]] void noreturn_stl() {
     // block 37: noreturn error path (sub_75b60 boundary)
@@ -108,18 +119,18 @@ using alloc_fn = void* (*)(void*, std::uint64_t);
 
 void release_ref_obj(void* obj) {
     // Blocks 10-12 / 16-18 / 31-33: strong decrement; if it hits zero, run destructor
-    // via vendor data slot [0xF99FFA0] (sub_eea6040), then weak decrement; if it hits
-    // zero, run deallocator via the same slot.
+    // via vtable slot [0] (RAX preloaded: mov rax,[rdi]; mov rax,[rax]), then weak
+    // decrement; if it hits zero, run deallocator via vtable slot [8]
+    // (RAX preloaded: mov rax,[rdi]; mov rax,[rax+8]).
     if (obj == nullptr) return;
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
             static_cast<std::uint8_t*>(obj) + 0x8)) == 0) {
-        dtor_fn dtor = reinterpret_cast<dtor_fn>(
-            native::gameData<std::uintptr_t>(0xF99FFA0));
+        void** vt = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
+        dtor_fn dtor = reinterpret_cast<dtor_fn>(vt[0]);
         dtor(obj);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                 static_cast<std::uint8_t*>(obj) + 0xC)) == 0) {
-            dtor_fn dealloc = reinterpret_cast<dtor_fn>(
-                native::gameData<std::uintptr_t>(0xF99FFA0));
+            dealloc_fn dealloc = reinterpret_cast<dealloc_fn>(vt[1]);
             dealloc(obj);
         }
     }
@@ -140,6 +151,7 @@ void* sub_4de83f0(void* dest, void* src) {
     void* rdx_src = nullptr;
     std::int64_t rdi_diff2 = 0;
     void* rcx_tmp = nullptr;
+    void* heap_ctx = nullptr;
 
     // 0x4de83f0..0x4de8427: basic block 0
     rcx_dest->header[0] = 0;
@@ -219,9 +231,9 @@ L_0x4de8483:
 
     // 0x4de84d8..0x4de84ed: basic block 11
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor = *reinterpret_cast<void**>(vt0);
-        reinterpret_cast<dtor_fn>(dtor)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dtor_fn dtor = reinterpret_cast<dtor_fn>(vt0[0]);
+        dtor(rdi);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                 static_cast<std::uint8_t*>(rdi) + 0xC)) != 0)
             goto L_0x4de8518;
@@ -229,10 +241,9 @@ L_0x4de8483:
 
     // 0x4de84ed..0x4de84ff: basic block 12
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor2 = *reinterpret_cast<void**>(
-            reinterpret_cast<std::uint8_t*>(vt0) + 8);
-        reinterpret_cast<dtor_fn>(dtor2)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dealloc_fn dealloc = reinterpret_cast<dealloc_fn>(vt0[1]);
+        dealloc(rdi);
     }
     goto L_0x4de8518;
 
@@ -263,9 +274,9 @@ L_0x4de8518:
 
     // 0x4de8554..0x4de8569: basic block 17
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor = *reinterpret_cast<void**>(vt0);
-        reinterpret_cast<dtor_fn>(dtor)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dtor_fn dtor = reinterpret_cast<dtor_fn>(vt0[0]);
+        dtor(rdi);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                 static_cast<std::uint8_t*>(rdi) + 0xC)) != 0)
             goto L_0x4de8594;
@@ -273,10 +284,9 @@ L_0x4de8518:
 
     // 0x4de8569..0x4de857b: basic block 18
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor2 = *reinterpret_cast<void**>(
-            reinterpret_cast<std::uint8_t*>(vt0) + 8);
-        reinterpret_cast<dtor_fn>(dtor2)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dealloc_fn dealloc = reinterpret_cast<dealloc_fn>(vt0[1]);
+        dealloc(rdi);
     }
     goto L_0x4de8594;
 
@@ -320,11 +330,8 @@ L_0x4de8594:
     // 0x4de8661..0x4de8689: basic block 23
     {
         std::uint64_t alloc_size = static_cast<std::uint64_t>(rdi_diff) + 0x27;
-        void* heap_ptr = native::gameData<void*>(0x1233E1A8);
-        void* heap_first = *reinterpret_cast<void**>(heap_ptr);
-        alloc_fn alloc = reinterpret_cast<alloc_fn>(
-            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(heap_first) + 8));
-        rbx_val = alloc(heap_first, alloc_size);
+        heap_ctx = native::gameData<void*>(0x1233E1A8);
+        rbx_val = do_alloc(heap_ctx, alloc_size);
         if (rbx_val == nullptr) goto L_0x4de8776;
     }
 
@@ -345,11 +352,8 @@ L_0x4de8689:
 L_0x4de869a:
     // 0x4de869a..0x4de86be: basic block 25
     {
-        void* heap_ptr = native::gameData<void*>(0x1233E1A8);
-        void* heap_first = *reinterpret_cast<void**>(heap_ptr);
-        alloc_fn alloc = reinterpret_cast<alloc_fn>(
-            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(heap_first) + 8));
-        rbx_val = alloc(heap_first, static_cast<std::uint64_t>(rdi_diff));
+        heap_ctx = native::gameData<void*>(0x1233E1A8);
+        rbx_val = do_alloc(heap_ctx, static_cast<std::uint64_t>(rdi_diff));
         if (rbx_val == nullptr) goto L_0x4de8784;
     }
     goto L_0x4de86be;
@@ -367,7 +371,7 @@ L_0x4de86be:
     rdi_diff2 =
         reinterpret_cast<std::int64_t>(rdi) -
         reinterpret_cast<std::int64_t>(rdx_src);
-    sub_eec6de0(rbx_val, rdx_src, static_cast<std::uint64_t>(rdi_diff2));
+    native::sub_eec6de0(rbx_val, rdx_src, static_cast<std::uint64_t>(rdi_diff2));
     rdi_end = reinterpret_cast<std::uint64_t>(rdi) +
               reinterpret_cast<std::uint64_t>(rbx_val);
     a0->buf_range[1] = static_cast<std::uintptr_t>(rdi_end);
@@ -406,9 +410,9 @@ L_0x4de8715:
 
     // 0x4de872e..0x4de8743: basic block 32
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor = *reinterpret_cast<void**>(vt0);
-        reinterpret_cast<dtor_fn>(dtor)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dtor_fn dtor = reinterpret_cast<dtor_fn>(vt0[0]);
+        dtor(rdi);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
                 static_cast<std::uint8_t*>(rdi) + 0xC)) != 0)
             goto L_0x4de8753;
@@ -416,10 +420,9 @@ L_0x4de8715:
 
     // 0x4de8743..0x4de8753: basic block 33
     {
-        void* vt0 = *reinterpret_cast<void**>(rdi);
-        void* dtor2 = *reinterpret_cast<void**>(
-            reinterpret_cast<std::uint8_t*>(vt0) + 8);
-        reinterpret_cast<dtor_fn>(dtor2)(rdi);
+        void** vt0 = reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
+        dealloc_fn dealloc = reinterpret_cast<dealloc_fn>(vt0[1]);
+        dealloc(rdi);
     }
     goto L_0x4de8753;
 

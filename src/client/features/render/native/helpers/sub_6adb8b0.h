@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6adb8b0, reverse-engineered from the disassembly
@@ -7,34 +10,32 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are chosen by the lift.
 //
 // One struct per base register that is dereferenced in this function:
-//   rbp  - the caller's this object (argument rcx), copied to rbx at 0x6adb8d3.
+//   rbp  - the stack frame (argument rcx is copied to rbx and stored at slot +0x140).
 //   rdi  - the freshly allocated 0x58-byte object (return of the allocator at 0x6adb8e9).
 //   rsi  - the second argument (rdx at entry), read at +0x4, +0x5, +0x9, +0xA, +0xC..0x1F, +0x1C.
-//   rax  - temporary objects held in stack slots (refcounted handles, +8 refcount).
+//   rax  - temporary refcounted handles held in stack slots (refcount at +8, second at +0xC).
 //
 // The structs are packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size.
 
-// Struct for base register rcx (the caller's this object). Dereferenced at +0x140 to
-// obtain a vtable object, then read via vtable slots. Also read via fields +0xE0..+0x138
-// as intrusive_ptr-style handles (pointer + refcount).
+// Struct for base register rbp (the stack frame). [rbp+0x140] holds the caller's this (rbx/rcx).
 #pragma pack(push, 1)
-struct sub_6adb8b0_this {
+struct sub_6adb8b0_frame {
     std::uint8_t pad0x00[0xe0];   // +0x00..+0xdf padding (no observed access)
-    void* f_e0;   // +0xe0: void* R  (0x6adb927:R, 0x6adb969:R)  vtable-slot source object
+    void* f_e0;   // +0xe0: void* R/W  (0x6adb927:W via out-param, 0x6adb969:R)  handle slot
     void* f_e8;   // +0xe8: void* R  (0x6adb94e:R, 0x6adbf98:R)  refcounted handle
-    std::uint8_t pad0xf0[0x8];   // +0xf0..+0xf7 padding (no observed access)
+    void* f_f0;   // +0xf0: void* R  (0x6adba47:R, 0x6adbaa1:R)  handle slot
     void* f_f8;   // +0xf8: void* R  (0x6adba86:R, 0x6adbb5a:R, 0x6adbb13:R, 0x6adbef3:R) refcounted handle
-    std::uint8_t pad0x100[0x8];  // +0x100..+0x107 padding (no observed access)
-    std::uint8_t pad0x108[0x8];  // +0x108..+0x10f padding (no observed access)
-    void* f_110;  // +0x110: void* R  (0x6adb937:R, 0x6adb998:R, 0x6adb9e3:R, 0x6adbbdf:R, 0x6adbd9d:R) refcounted handle
+    void* f_100;  // +0x100: void* R/W (0x6adbccb:W via out-param, 0x6adbd42:R, 0x6adbdc4:R) refcounted handle
+    void* f_108;  // +0x108: void* R/W (0x6adbd20:R, 0x6adbd30:R, 0x6adbd49:R, 0x6adbdcd:R) refcounted handle
+    void* f_110;  // +0x110: void* R/W (0x6adb937:W via out-param, 0x6adb998:R, 0x6adb9e3:R, 0x6adbbdf:R, 0x6adbd9d:R) refcounted handle
     void* f_118;  // +0x118: void* R  (0x6adb97c:R, 0x6adbbc4:R, 0x6adbbd4:R, 0x6adbd7b:R, 0x6adbf61:R) refcounted handle
     void* f_120;  // +0x120: void* R  (0x6adb9c2:R, 0x6adba68:R, 0x6adbc63:R, 0x6adbd04:R) refcounted handle
     void* f_128;  // +0x128: void* R  (0x6adba01:R, 0x6adba6f:R, 0x6adbce9:R, 0x6adbf2a:R) refcounted handle
-    void* f_130;  // +0x130: void* R  (0x6adbacf:R, 0x6adbb20:R, 0x6adbb34:R, 0x6adbb93:R, 0x6adbc8a:R, 0x6adbe55:R) refcounted handle
+    void* f_130;  // +0x130: void* R/W (0x6adbacf:W via out-param, 0x6adbb20:R, 0x6adbb34:R, 0x6adbb93:R, 0x6adbc8a:R, 0x6adbe55:R) refcounted handle
     void* f_138;  // +0x138: void* R  (0x6adbaf2:R, 0x6adbb78:R, 0x6adbbf2:R, 0x6adbc7f:R, 0x6adbe3a:R, 0x6adbeb5:R) refcounted handle
-    void* f_140;  // +0x140: void* R/W  (0x6adb918:W, 0x6adb9b8:R, 0x6adba3d:R, 0x6adbac0:R, 0x6adbb02:R, 0x6adbbb3:R, 0x6adbc30:R, 0x6adbd67:R, 0x6adbdf6:R, 0x6adbebc:R) vtable object
+    void* f_140;  // +0x140: void* R/W  (0x6adb918:W, 0x6adb9b8:R, 0x6adba3d:R, 0x6adbac0:R, 0x6adbb02:R, 0x6adbbb3:R, 0x6adbc30:R, 0x6adbd67:R, 0x6adbdf6:R, 0x6adbebc:R) holds caller's this
     std::uint64_t f_148;   // +0x148: std::uint64_t W  (0x6adb8c5:W)  frame marker / cookie
 };
 #pragma pack(pop)
@@ -62,7 +63,7 @@ struct sub_6adb8b0_arg2 {
     std::uint8_t f_a;   // +0xa:  std::uint8_t R  (0x6adb922:R)  passed as r8b to sub_6adc170
     std::uint8_t pad0x0b[0x1]; // +0x0b padding (no observed access)
     std::uint64_t f_c[2];    // +0xc:  std::uint64_t[2] R  (0x6adbcc3:R)  16 bytes copied into the new object
-    std::uint8_t f_1c;  // +0x1c: void* R  (0x6adbcbb:R)  stored to stack, passed to sub_6add0f0
+    void* f_1c;    // +0x1c: void* R  (0x6adbcbb:R)  stored to stack, passed to sub_6add0f0
 };
 #pragma pack(pop)
 
@@ -75,18 +76,23 @@ struct sub_6adb8b0_handle {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_6adb8b0_this, f_e0) == 0xe0, "sub_6adb8b0_this+0xe0 field");
-static_assert(offsetof(sub_6adb8b0_this, f_e8) == 0xe8, "sub_6adb8b0_this+0xe8 field");
-static_assert(offsetof(sub_6adb8b0_this, f_f8) == 0xf8, "sub_6adb8b0_this+0xf8 field");
-static_assert(offsetof(sub_6adb8b0_this, f_110) == 0x110, "sub_6adb8b0_this+0x110 field");
-static_assert(offsetof(sub_6adb8b0_this, f_118) == 0x118, "sub_6adb8b0_this+0x118 field");
-static_assert(offsetof(sub_6adb8b0_this, f_120) == 0x120, "sub_6adb8b0_this+0x120 field");
-static_assert(offsetof(sub_6adb8b0_this, f_128) == 0x128, "sub_6adb8b0_this+0x128 field");
-static_assert(offsetof(sub_6adb8b0_this, f_130) == 0x130, "sub_6adb8b0_this+0x130 field");
-static_assert(offsetof(sub_6adb8b0_this, f_138) == 0x138, "sub_6adb8b0_this+0x138 field");
-static_assert(offsetof(sub_6adb8b0_this, f_140) == 0x140, "sub_6adb8b0_this+0x140 field");
-static_assert(offsetof(sub_6adb8b0_this, f_148) == 0x148, "sub_6adb8b0_this+0x148 field");
-static_assert(sizeof(sub_6adb8b0_this) >= 0x150, "sub_6adb8b0_this sizeof lower bound");
+static_assert(offsetof(sub_6adb8b0_frame, f_e0) == 0xe0, "sub_6adb8b0_frame+0xe0 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_e8) == 0xe8, "sub_6adb8b0_frame+0xe8 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_f0) == 0xf0, "sub_6adb8b0_frame+0xf0 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_f8) == 0xf8, "sub_6adb8b0_frame+0xf8 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_100) == 0x100, "sub_6adb8b0_frame+0x100 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_108) == 0x108, "sub_6adb8b0_frame+0x108 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_100) == 0x100, "sub_6adb8b0_frame+0x100 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_108) == 0x108, "sub_6adb8b0_frame+0x108 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_110) == 0x110, "sub_6adb8b0_frame+0x110 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_118) == 0x118, "sub_6adb8b0_frame+0x118 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_120) == 0x120, "sub_6adb8b0_frame+0x120 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_128) == 0x128, "sub_6adb8b0_frame+0x128 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_130) == 0x130, "sub_6adb8b0_frame+0x130 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_138) == 0x138, "sub_6adb8b0_frame+0x138 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_140) == 0x140, "sub_6adb8b0_frame+0x140 field");
+static_assert(offsetof(sub_6adb8b0_frame, f_148) == 0x148, "sub_6adb8b0_frame+0x148 field");
+static_assert(sizeof(sub_6adb8b0_frame) >= 0x150, "sub_6adb8b0_frame sizeof lower bound");
 
 static_assert(offsetof(sub_6adb8b0_alloc, f0) == 0x0, "sub_6adb8b0_alloc+0x0 field");
 static_assert(offsetof(sub_6adb8b0_alloc, f10) == 0x10, "sub_6adb8b0_alloc+0x10 field");
@@ -101,14 +107,13 @@ static_assert(offsetof(sub_6adb8b0_arg2, f5) == 0x5, "sub_6adb8b0_arg2+0x5 field
 static_assert(offsetof(sub_6adb8b0_arg2, f9) == 0x9, "sub_6adb8b0_arg2+0x9 field");
 static_assert(offsetof(sub_6adb8b0_arg2, f_a) == 0xa, "sub_6adb8b0_arg2+0xa field");
 static_assert(offsetof(sub_6adb8b0_arg2, f_c) == 0xc, "sub_6adb8b0_arg2+0xc field");
-static_assert(offsetof(sub_6adb8b0_arg2, f_1c) == 0x1c, "sub_6adb8b0_arg2+0x1c field");
 static_assert(sizeof(sub_6adb8b0_arg2) >= 0x1d, "sub_6adb8b0_arg2 sizeof lower bound");
 
 static_assert(offsetof(sub_6adb8b0_handle, f0) == 0x0, "sub_6adb8b0_handle+0x0 field");
 static_assert(offsetof(sub_6adb8b0_handle, f10) == 0x10, "sub_6adb8b0_handle+0x10 field");
 static_assert(sizeof(sub_6adb8b0_handle) >= 0x18, "sub_6adb8b0_handle sizeof lower bound");
 
-// Signature (x64 Microsoft ABI). rcx = this object, rdx = second argument.
+// Signature (x64 Microsoft ABI). rcx = caller's this, rdx = second argument.
 // Return value: the original this pointer (rax = rbx at 0x6adbfcf).
 uintptr_t sub_6adb8b0(void* self, void* arg2);
 

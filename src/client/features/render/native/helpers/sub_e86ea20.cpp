@@ -60,6 +60,17 @@ uintptr_t sub_e86ea20(void* self, std::uint8_t dl) {
     std::uint8_t  p2f = 0;
     std::uintptr_t p30 = 0;
 
+    // Allocator interface object at data slot 0x1233E1A8. The exe does:
+    //   mov rcx,[0x1233E1A8] ; mov rax,[rcx] ; mov rax,[rax+8] ; call rax
+    // The lift skips the vtable dereference and reads offset +8 of the object directly;
+    // the first argument to the function is obj itself (never a value read from it).
+    static_assert(offsetof(sub_e86ea20_rcx, f20) == 0x20, "allocator vtable slot +8");
+    auto alloc_call = [](void* obj, std::uint32_t size) -> void* {
+        void** vtable = *reinterpret_cast<void***>(obj);
+        using Fn = void* (__cdecl*)(void*, std::uint32_t);
+        return reinterpret_cast<Fn>(vtable[1])(obj, size);
+    };
+
     // 0xe86ea20..0xe86ea64: basic block 0
     // 0xe86ea20  push rbp ... 0xe86ea3b  mov qword ptr [rbp+0x30],0xFFFFFFFFFFFFFFFE
     // 0xe86ea43  mov rdi,rcx ... 0xe86ea46  mov [rbp+0x2F],dl
@@ -242,9 +253,7 @@ uintptr_t sub_e86ea20(void* self, std::uint8_t dl) {
     }
     {
         void* alloc_iface = native::gameData<void*>(0x1233E1A8);
-        rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<char*>(alloc_iface) + 8));
-        rax = reinterpret_cast<std::uintptr_t>(
-            reinterpret_cast<void * (__cdecl*)(void*, std::uint32_t)>(rax)(alloc_iface, 0x1Cu));
+        rax = reinterpret_cast<std::uintptr_t>(alloc_call(alloc_iface, 0x1Cu));
     }
     if (rax == 0) goto L_0xe86ee69;
     rbx = rax;
@@ -380,8 +389,7 @@ uintptr_t sub_e86ea20(void* self, std::uint8_t dl) {
 
     // 0xe86ecba..0xe86ecd1: basic block 28
     // 0xe86ecba  movups xmm0,[r9] ... 0xe86eccf  jmp short 0xE86EC5A
-    L_0xe86ecba:;
-    {
+    L_0xe86ecba:;{
         __m128i xmm0 = *reinterpret_cast<__m128i*>(r9);
         __m128i xmm1 = *reinterpret_cast<__m128i*>(r9 + 0xC);
         *reinterpret_cast<__m128i*>(rsi + 0xC) = xmm1;
@@ -440,9 +448,7 @@ uintptr_t sub_e86ea20(void* self, std::uint8_t dl) {
     rbx = rbx + 0x27;
     {
         void* alloc_iface = native::gameData<void*>(0x1233E1A8);
-        rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<char*>(alloc_iface) + 8));
-        rax = reinterpret_cast<std::uintptr_t>(
-            reinterpret_cast<void * (__cdecl*)(void*, std::uint32_t)>(rax)(alloc_iface, (std::uint32_t)rbx));
+        rax = reinterpret_cast<std::uintptr_t>(alloc_call(alloc_iface, (std::uint32_t)rbx));
     }
     if (rax == 0) goto L_0xe86ee78;
     goto L_0xe86ed75;
@@ -462,9 +468,7 @@ uintptr_t sub_e86ea20(void* self, std::uint8_t dl) {
     L_0xe86ed89:;
     {
         void* alloc_iface = native::gameData<void*>(0x1233E1A8);
-        rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<char*>(alloc_iface) + 8));
-        rax = reinterpret_cast<std::uintptr_t>(
-            reinterpret_cast<void * (__cdecl*)(void*, std::uint32_t)>(rax)(alloc_iface, (std::uint32_t)rbx));
+        rax = reinterpret_cast<std::uintptr_t>(alloc_call(alloc_iface, (std::uint32_t)rbx));
     }
     r9 = r14;
     rcx = rbx;

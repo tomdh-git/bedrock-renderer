@@ -303,9 +303,7 @@ L_0x56c8a5c:
     r12_val = allocSize;
 
     globalAllocator = native::gameData<void*>(0x1233E1A8);
-    globalVTable = *reinterpret_cast<AllocatorVTable**>(globalAllocator);
-    allocateTarget = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(globalAllocator) + 8);
-    globalAllocFn = reinterpret_cast<AllocFn>(allocateTarget);
+    globalAllocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(globalAllocator))[1]);
 
     if (size_or_15 < 0xFFF) {
         goto L_0x56c8aee;

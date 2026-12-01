@@ -192,9 +192,10 @@ uintptr_t sub_c29f820(void* self) {
     // -> if ret@c29f8b8 != 0 goto L_0xc29f8ca
     L_0xc29f8a1:;
     // rdx (2nd arg) is not available in C++, skipping store to rbp->f0
-    allocator_vtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]); // [rax+8]
-    rsi = reinterpret_cast<std::uintptr_t>(alloc_fn(allocator_vtable, 0x28));
+    void* allocator_obj; allocator_obj = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable = *reinterpret_cast<void***>(allocator_obj);
+    alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]);
+    rsi = reinterpret_cast<std::uintptr_t>(alloc_fn(allocator_obj, 0x28));
     if (!rsi) goto L_0xc29feaf;
 
     // 0xc29f8ca..0xc29f90e: basic block 5
@@ -702,10 +703,11 @@ uintptr_t sub_c29f820(void* self) {
     // -> if ret@c29fb99 != 0 goto L_0xc29fbac
     L_0xc29fb83:;
     rdx += 0x27;
-    allocator_vtable2 = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
+    void* allocator_obj2; allocator_obj2 = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable2 = *reinterpret_cast<void***>(allocator_obj2);
     alloc_fn2 = reinterpret_cast<AllocFn>(allocator_vtable2[1]);
     rbp->f8 = rdx;
-    r13 = reinterpret_cast<std::uintptr_t>(alloc_fn2(allocator_vtable2, rdx));
+    r13 = reinterpret_cast<std::uintptr_t>(alloc_fn2(allocator_obj2, rdx));
     if (!r13) goto L_0xc29fc9b;
 
     // 0xc29fbac..0xc29fbbd: basic block 38
@@ -733,9 +735,10 @@ uintptr_t sub_c29f820(void* self) {
     // -> if ret@c29fbcb != 0 goto L_0xc29fbe7
     // -> if ret@c29fbcb == 0 goto L_0xc29fbda
     L_0xc29fbbd:;
-    allocator_vtable2 = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
+    void* allocator_obj2b; allocator_obj2b = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable2 = *reinterpret_cast<void***>(allocator_obj2b);
     alloc_fn2 = reinterpret_cast<AllocFn>(allocator_vtable2[1]);
-    r13 = reinterpret_cast<std::uintptr_t>(alloc_fn2(allocator_vtable2, rdx));
+    r13 = reinterpret_cast<std::uintptr_t>(alloc_fn2(allocator_obj2b, rdx));
     if (r13) goto L_0xc29fbe7;
 
     // 0xc29fbda..0xc29fbe4: basic block 40
@@ -912,10 +915,11 @@ uintptr_t sub_c29f820(void* self) {
     L_0xc29fcaa:;
     r14 = rsi + 8;
     _InterlockedIncrement(reinterpret_cast<volatile long*>(r14));
-    allocator_vtable3 = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
+    void* allocator_obj3; allocator_obj3 = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable3 = *reinterpret_cast<void***>(allocator_obj3);
     alloc_fn3 = reinterpret_cast<AllocFn>(allocator_vtable3[1]);
     rbp->f20 = rsi;
-    rbx = reinterpret_cast<std::uintptr_t>(alloc_fn3(allocator_vtable3, 0x50));
+    rbx = reinterpret_cast<std::uintptr_t>(alloc_fn3(allocator_obj3, 0x50));
     if (!rbx) goto L_0xc29febe;
 
     // 0xc29fce0..0xc29fd5b: basic block 53
@@ -1015,9 +1019,10 @@ uintptr_t sub_c29f820(void* self) {
     rbp->f38 = reinterpret_cast<void*>(rbx);
     rbx = rbx + 0xC;
     rbp->f28 = reinterpret_cast<void*>(rbx);
-    allocator_vtable4 = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
+    void* allocator_obj4; allocator_obj4 = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable4 = *reinterpret_cast<void***>(allocator_obj4);
     alloc_fn4 = reinterpret_cast<AllocFn>(allocator_vtable4[1]);
-    rbx = reinterpret_cast<std::uintptr_t>(alloc_fn4(allocator_vtable4, 0x28));
+    rbx = reinterpret_cast<std::uintptr_t>(alloc_fn4(allocator_obj4, 0x28));
     if (!rbx) goto L_0xc29fed2;
 
     // 0xc29fda8..0xc29fdf6: basic block 56

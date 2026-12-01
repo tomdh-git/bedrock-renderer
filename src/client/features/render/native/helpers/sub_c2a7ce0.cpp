@@ -281,11 +281,10 @@ uintptr_t sub_c2a7ce0(HashTable* self) {
     // -> if ret@c2a7dfd != 0 goto L_0xc2a7e0f
     L_0xc2a7de1:;
     allocSize = (r14 << 5) | 0x1F;
-    allocCtxBase = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+    allocCtxBase = native::gameData<void*>(0x1233E1A8);
     allocCtxVtable = *reinterpret_cast<void**>(allocCtxBase);
-    allocator = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocCtxVtable) + 8);
-    allocCtx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocCtxBase) + 8);
-    newBuckets = reinterpret_cast<BucketArray*>(allocator(allocCtx, allocSize));
+    allocator = reinterpret_cast<AllocFn>(reinterpret_cast<void**>(allocCtxVtable)[1]);
+    newBuckets = reinterpret_cast<BucketArray*>(allocator(allocCtxBase, allocSize));
     if (!newBuckets) {
         goto L_0xc2a7ec2;
     }
@@ -567,11 +566,10 @@ uintptr_t sub_c2a7ce0(HashTable* self) {
     // -> if ret@c2a7f8f == 0 goto L_0xc2a80aa
     // -> if ret@c2a7f8f != 0 goto L_0xc2a7fa1
     L_0xc2a7f7c:;
-    allocCtxBase = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+    allocCtxBase = native::gameData<void*>(0x1233E1A8);
     allocCtxVtable = *reinterpret_cast<void**>(allocCtxBase);
-    allocator = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocCtxVtable) + 8);
-    allocCtx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(allocCtxBase) + 8);
-    freeNode = reinterpret_cast<HashNode*>(allocator(allocCtx, 0x88));
+    allocator = reinterpret_cast<AllocFn>(reinterpret_cast<void**>(allocCtxVtable)[1]);
+    freeNode = reinterpret_cast<HashNode*>(allocator(allocCtxBase, 0x88));
     if (!freeNode) {
         goto L_0xc2a80aa;
     }

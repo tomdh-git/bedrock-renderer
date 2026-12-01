@@ -136,17 +136,16 @@ RenderUITextDescription* sub_668c750(
 
             // 0x668c822  mov rcx,[0x1233E1A8]   ; rcx = global pointer
             // 0x668c829  mov rax,[rcx]           ; rax = *global
-            // 0x668c82c  mov rax,[rax+8]         ; rax = allocator function = [global+8]
+            // 0x668c82c  mov rax,[rax+8]         ; rax = vtable[1] = allocator function
             // 0x668c830  mov edx,0x20            ; edx = size 0x20
             // 0x668c835  call qword ptr [0xF99FFA0]  ; sub_eea6040 (jmp rax) -> target(global, 0x20)
             //          targetFn read from memory at call time (rule 68: indirect call through loaded pointer)
-            void* const globalPtr =
-                reinterpret_cast<void*>(gameData<std::uintptr_t>(0x1233E1A8));
-            void* const allocatorFn =
-                *reinterpret_cast<void**>(
-                    reinterpret_cast<std::uint8_t*>(globalPtr) + 8);
+            void* const obj =
+                native::gameData<void*>(0x1233E1A8);
+            void** const vtable = *reinterpret_cast<void***>(obj);
             using alloc_fn_t = void* (*)(void*, std::uint32_t);
-            void* block = reinterpret_cast<alloc_fn_t>(allocatorFn)(globalPtr, 0x20);  // 0x668c835..0x668c83c
+            void* block =
+                reinterpret_cast<alloc_fn_t>(vtable[1])(obj, 0x20);  // 0x668c835..0x668c83c
 
             // 0x668c83c  mov rdi,rax            ; rdi = block
             // 0x668c83f  test rax,rax

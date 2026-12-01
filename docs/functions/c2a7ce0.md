@@ -624,3 +624,6 @@ uintptr_t sub_c2a7ce0(HashTable* self) {
 
 } // namespace native::helpers
 ```
+
+## Reversed source (complete)
+The full lift lives in src/client/features/render/native/helpers/sub_c2a7ce0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_c2a7ce0.h.

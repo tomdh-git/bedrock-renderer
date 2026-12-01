@@ -116,14 +116,13 @@ void sub_663a1a0(void* self, const sub_663a1a0_rdx* range) {
     allocatedObject = 0;
 
     // Allocate 0x28 bytes via global allocator vtable
-    // rcx = [0x1233E1A8] -> vtable -> slot 1 (offset 8)
-    // call qword ptr [0xF99FFA0] with rcx=vtable, edx=0x28
-    // [0xF99FFA0] is sub_eea6040 thunk: jmp [rax] where rax = rcx (vtable), so calls vtable[1](vtable, 0x28)
-    void** allocator_vtable = gameData<void**>(0x1233E1A8);
-    void* allocator_ctx = allocator_vtable[0];
+    // slot 0x1233E1A8 holds a pointer to the allocator OBJECT.
+    // exe: mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; call rax
+    void* allocator_obj = gameData<void*>(0x1233E1A8);
+    void** allocator_vtable = *reinterpret_cast<void***>(allocator_obj);
     using AllocFn = void* (*)(void*, std::uint32_t);
     AllocFn alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]);
-    allocatedObject = reinterpret_cast<std::uint64_t>(alloc_fn(allocator_ctx, 0x28));
+    allocatedObject = reinterpret_cast<std::uint64_t>(alloc_fn(allocator_obj, 0x28));
 
     if (allocatedObject == 0) {
         goto L_0x663a35e;

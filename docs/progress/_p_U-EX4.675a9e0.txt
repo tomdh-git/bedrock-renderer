@@ -4,15 +4,17 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * src/client/features/render/native/helpers/sub_675a9e0.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_675a9e0.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/675a9e0.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+The source for this item is already on disk and one kind of mistake remains (run the gate: it lists every line). The slot 0x1233E1A8 holds a pointer to the allocator OBJECT. The exe does: mov rcx,[0x1233E1A8] ; mov rax,[rcx] ; mov rax,[rax+8] ; call rax. The lift skips the vtable dereference and reads offset +8 of the object. Correct form: void* obj = native::gameData<void*>(0x1233E1A8); void** vtable = *reinterpret_cast<void***>(obj); auto fn = reinterpret_cast<Fn>(vtable[1]); result = fn(obj, size); (use vtable[N/8] where the listing has [rax+N]; the first argument is obj itself, never a value read from it). Fix every such site, change nothing else, then run the gate until GATE OK.
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static).
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x675a9e0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x675A9E0.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x675a9e0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x675A9E0.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX4.675a9e0.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX4.675a9e0.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +27,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x675a9e0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=675a9e0.md:c6fab749befb036b01bac957ff12320655d6e9f96decb5aec1d062f8b0699f90,liftsrc=sub_675a9e0.cpp:e6d12ed3a6fc5f9790fb705b0af38a4de4c8d977d669ec83a7a2c0e3f70e15c9,liftsrc=sub_675a9e0.h:03dd8dd1dc6762fabfcd7d611b6c9876ba403c6e4cec5e9e6d99775cf573de0b,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x675a9e0
@@ -533,8 +535,6 @@ loc_675ae0e:  ; from 675adde
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_675a9e0.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -550,10 +550,9 @@ namespace native::helpers {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_675a9e0_rcx {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R/W  (R/W cited: 0x675aa31:R, 0x675aa65:R, 0x675aa7e:W)
-    std::uint8_t f8;   // // +0x08: std::uint8_t W  (R/W cited: 0x675aa81:W, 0x675ab0c:W)
-    std::uint8_t pad0x09[0x7];   // +0x09..+0x0f padding (no observed access)
-    std::uint8_t f10;   // // +0x10: std::uint8_t W  (R/W cited: 0x675aa90:W)
+    std::uint64_t f0;   // +0x00: std::uint64_t R/W  (R/W cited: 0x675aa31:R, 0x675aa65:R, 0x675aa7e:W)
+    std::uint64_t f8;   // +0x08: std::uint64_t W  (R/W cited: 0x675aa81:W, 0x675ab0c:W)
+    std::uint64_t f10;  // +0x10: std::uint64_t W  (R/W cited: 0x675aa90:W)
 };
 #pragma pack(pop)
 
@@ -563,13 +562,14 @@ struct sub_675a9e0_rcx {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_675a9e0_rdx {
-    std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] W  (R/W cited: 0x675aaed:W, 0x675aafa:W)
-    // // +0x08: std::uint64_t R/W  (R/W cited: 0x675aa34:R, 0x675aa68:R, 0x675ab01:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] W  (R/W cited: 0x675aab4:W)
-    float f20;   // // +0x20: float W  (R/W cited: 0x675aabd:W)
-    float f24;   // // +0x24: float W  (R/W cited: 0x675aac7:W)
-    float f28;   // // +0x28: float W  (R/W cited: 0x675aad1:W)
-    std::uint8_t f2c;   // // +0x2c: std::uint8_t W  (R/W cited: 0x675aadb:W)
+    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] W  (R/W cited: 0x675aaed:W, 0x675aafa:W)
+    // +0x08: std::uint64_t R/W  (R/W cited: 0x675aa34:R, 0x675aa68:R, 0x675ab01:W)   [subsumed by earlier field; overlapping access, no separate field]
+    std::uint64_t f10[2];   // +0x10: std::uint64_t[2] W  (R/W cited: 0x675aab4:W)
+    float f20;              // +0x20: float W  (R/W cited: 0x675aabd:W)
+    float f24;              // +0x24: float W  (R/W cited: 0x675aac7:W)
+    float f28;              // +0x28: float W  (R/W cited: 0x675aad1:W)
+    std::uint8_t f2c;       // +0x2c: std::uint8_t W  (R/W cited: 0x675aadb:W)
+    std::uint8_t pad0x2d[3]; // padding to 0x30
 };
 #pragma pack(pop)
 
@@ -579,9 +579,9 @@ struct sub_675a9e0_rdx {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_675a9e0_r8 {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x675aa97:R)
-    std::uint8_t pad0x08[0x4];   // +0x08..+0x0b padding (no observed access)
-    std::uint32_t fc;   // // +0x0c: std::uint32_t RW  (R/W cited: 0x675ab05:RW)
+    void* f0;               // +0x00: void* R  (R/W cited: 0x675aa97:R)
+    std::uint8_t pad0x08[4]; // +0x08..+0x0b padding
+    std::uint32_t fc;       // +0x0c: std::uint32_t RW  (R/W cited: 0x675ab05:RW)
 };
 #pragma pack(pop)
 
@@ -591,7 +591,7 @@ struct sub_675a9e0_r8 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_675a9e0_r9 {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x675aa94:R)
+    void* f0;               // +0x00: void* R  (R/W cited: 0x675aa94:R)
 };
 #pragma pack(pop)
 
@@ -601,13 +601,14 @@ struct sub_675a9e0_r9 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_675a9e0_r15 {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x675aaf7:R)
-    void* f8;   // // +0x08: void* R  (R/W cited: 0x675aaf0:R, 0x675aafd:R)
-    std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] R  (R/W cited: 0x675aab0:R)
-    float f20;   // // +0x20: float R  (R/W cited: 0x675aab8:R)
-    float f24;   // // +0x24: float R  (R/W cited: 0x675aac2:R)
-    float f28;   // // +0x28: float R  (R/W cited: 0x675aacc:R)
-    std::uint16_t f2c;   // // +0x2c: std::uint16_t R  (R/W cited: 0x675aad6:R)
+    std::uint64_t f0;       // +0x00: std::uint64_t R  (R/W cited: 0x675aaf7:R)
+    void* f8;               // +0x08: void* R  (R/W cited: 0x675aaf0:R, 0x675aafd:R)
+    std::uint64_t f10[2];   // +0x10: std::uint64_t[2] R  (R/W cited: 0x675aab0:R)
+    float f20;              // +0x20: float R  (R/W cited: 0x675aab8:R)
+    float f24;              // +0x24: float R  (R/W cited: 0x675aac2:R)
+    float f28;              // +0x28: float R  (R/W cited: 0x675aacc:R)
+    std::uint16_t f2c;      // +0x2c: std::uint16_t R  (R/W cited: 0x675aad6:R)
+    std::uint8_t pad0x2e[2]; // padding to 0x30
 };
 #pragma pack(pop)
 
@@ -616,7 +617,7 @@ struct sub_675a9e0_r15 {
 static_assert(offsetof(sub_675a9e0_rcx, f0) == 0x0, "sub_0x675a9e0 rcx+0x0 field");
 static_assert(offsetof(sub_675a9e0_rcx, f8) == 0x8, "sub_0x675a9e0 rcx+0x8 field");
 static_assert(offsetof(sub_675a9e0_rcx, f10) == 0x10, "sub_0x675a9e0 rcx+0x10 field");
-static_assert(sizeof(sub_675a9e0_rcx) >= 0x11, "sub_0x675a9e0 rcx sizeof lower bound");
+static_assert(sizeof(sub_675a9e0_rcx) >= 0x18, "sub_0x675a9e0 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_675a9e0_rdx, f0) == 0x0, "sub_0x675a9e0 rdx+0x0 field");
 static_assert(offsetof(sub_675a9e0_rdx, f10) == 0x10, "sub_0x675a9e0 rdx+0x10 field");
@@ -624,7 +625,7 @@ static_assert(offsetof(sub_675a9e0_rdx, f20) == 0x20, "sub_0x675a9e0 rdx+0x20 fi
 static_assert(offsetof(sub_675a9e0_rdx, f24) == 0x24, "sub_0x675a9e0 rdx+0x24 field");
 static_assert(offsetof(sub_675a9e0_rdx, f28) == 0x28, "sub_0x675a9e0 rdx+0x28 field");
 static_assert(offsetof(sub_675a9e0_rdx, f2c) == 0x2c, "sub_0x675a9e0 rdx+0x2c field");
-static_assert(sizeof(sub_675a9e0_rdx) >= 0x2d, "sub_0x675a9e0 rdx sizeof lower bound");
+static_assert(sizeof(sub_675a9e0_rdx) >= 0x30, "sub_0x675a9e0 rdx sizeof lower bound");
 
 static_assert(offsetof(sub_675a9e0_r8, f0) == 0x0, "sub_0x675a9e0 r8+0x0 field");
 static_assert(offsetof(sub_675a9e0_r8, fc) == 0xc, "sub_0x675a9e0 r8+0xc field");
@@ -640,23 +641,23 @@ static_assert(offsetof(sub_675a9e0_r15, f20) == 0x20, "sub_0x675a9e0 r15+0x20 fi
 static_assert(offsetof(sub_675a9e0_r15, f24) == 0x24, "sub_0x675a9e0 r15+0x24 field");
 static_assert(offsetof(sub_675a9e0_r15, f28) == 0x28, "sub_0x675a9e0 r15+0x28 field");
 static_assert(offsetof(sub_675a9e0_r15, f2c) == 0x2c, "sub_0x675a9e0 r15+0x2c field");
-static_assert(sizeof(sub_675a9e0_r15) >= 0x2e, "sub_0x675a9e0 r15 sizeof lower bound");
+static_assert(sizeof(sub_675a9e0_r15) >= 0x30, "sub_0x675a9e0 r15 sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x675a9e0  push r15; 0x675a9e2  push r14; 0x675a9e4  push r12; 0x675a9e6  push rsi
-uintptr_t sub_675a9e0(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Forward declarations for callees (boundary functions)
+using sub_75b60_t = void(*)();
+using sub_9bc830_t = void*(*)(std::uint64_t size);
+using sub_eea6040_t = void*(*)(void* allocator, std::uint64_t size);
+
+// Signature (x64 Microsoft ABI) - exact argument and return types from disassembly.
+// rcx = self (BgfxFrameBuilder*), rdx = count, r8 = src_ptr, r9 = dst_ptr
+std::uint64_t sub_675a9e0(void* self, std::uint64_t count, void* src_ptr, void* dst_ptr);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_675a9e0.cpp (current content on disk) =====
 // LIFT 0x675a9e0 size 0x160 1.26.62.01 sub_675a9e0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_675a9e0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -676,7 +677,28 @@ LIFT_FN(sub_675a9e0, "sub_675a9e0", 0x675a9e0, sub_675a9e0, nullptr);
 // Ranges: every instruction of [0x675a9e0, 0x675ab40) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_675a9e0(void* self) {
+std::uint64_t sub_675a9e0(void* self, std::uint64_t count, void* src_ptr, void* dst_ptr) {
+    // Pre-declare all variables to avoid goto-skipping-initialization errors
+    std::uint64_t r14 = 0;
+    std::uint64_t r15 = 0;
+    sub_675a9e0_r9* rbx = nullptr;
+    sub_675a9e0_r8* rdi = nullptr;
+    sub_675a9e0_rcx* rsi = nullptr;
+    std::uint64_t rcx = 0;
+    void* dst_data = nullptr;
+    void* src_data = nullptr;
+    __m128i xmm0 = _mm_setzero_si128();
+    sub_675a9e0_r15* src_elem = nullptr;
+    sub_675a9e0_rdx* dst_elem = nullptr;
+    void* ptr0 = nullptr;
+    void* ptr8 = nullptr;
+    // For allocator calls (block 3 and 5)
+    void** allocator_vtable = nullptr;
+    void* allocator_ctx = nullptr;
+    sub_eea6040_t alloc_fn = nullptr;
+    std::uintptr_t rax = 0;
+    void* rax_ptr = nullptr;
+
     // 0x675a9e0..0x675a9f6: basic block 0
     // 0x675a9e0  push r15
     // 0x675a9e2  push r14
@@ -687,22 +709,23 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675a9e9  sub rsp,0x28
     // 0x675a9ed  test rdx,rdx
     // 0x675a9f0  je 0x675AB10
-    // -> if a1 == 0 goto L_0x675ab10
-    // -> if a1 != 0 goto L_0x675a9f6
-    // [open] translate statements for this block
-    L_0x675a9e0:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    // -> if count == 0 goto L_0x675ab10
+    // -> if count != 0 goto L_0x675a9f6
+    if (count == 0) {
+        goto L_0x675ab10;
+    }
 
     // 0x675a9f6..0x675aa0c: basic block 1
     // 0x675a9f6  mov r14,rdx
     // 0x675a9f9  mov rax,0x555555555555556
     // 0x675aa03  cmp rdx,rax
     // 0x675aa06  jae 0x675AB3A
-    // -> if a1 >=u 0x555555555555556 goto L_0x675ab3a
-    // -> if a1 <u 0x555555555555556 goto L_0x675aa0c
-    // [open] translate statements for this block
-    L_0x675a9f6:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    // -> if count >= 0x555555555555556 goto L_0x675ab3a
+    // -> if count < 0x555555555555556 goto L_0x675aa0c
+    r14 = count;
+    if (r14 >= 0x555555555555556ui64) {
+        goto L_0x675ab3a;
+    }
 
     // 0x675aa0c..0x675aa26: basic block 2
     // 0x675aa0c  mov rbx,r9
@@ -713,11 +736,15 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675aa1c  lea r15,[rax+rax*2]
     // 0x675aa20  cmp r14,0x56
     // 0x675aa24  jb short 0x675AA5E
-    // -> if a1 <u 0x56 goto L_0x675aa5e
-    // -> if a1 >=u 0x56 goto L_0x675aa26
-    // [open] translate statements for this block
-    L_0x675aa0c:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    // -> if count < 0x56 goto L_0x675aa5e
+    // -> if count >= 0x56 goto L_0x675aa26
+    rbx = static_cast<sub_675a9e0_r9*>(dst_ptr);
+    rdi = static_cast<sub_675a9e0_r8*>(src_ptr);
+    rsi = static_cast<sub_675a9e0_rcx*>(self);
+    r15 = r14 * 48; // shl 4 (x16) + lea [rax+rax*2] (x3) = x48
+    if (r14 < 0x56) {
+        goto L_0x675aa5e;
+    }
 
     // 0x675aa26..0x675aa4d: basic block 3
     // 0x675aa26  add r15,0x27
@@ -729,22 +756,31 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675aa41  mov r12,rax
     // 0x675aa44  test rax,rax
     // 0x675aa47  je 0x675AB1E
-    // -> if ret@675aa3b == 0 goto L_0x675ab1e
-    // -> if ret@675aa3b != 0 goto L_0x675aa4d
-    // [open] translate statements for this block
+    // -> if alloc result == 0 goto L_0x675ab1e
+    // -> if alloc result != 0 goto L_0x675aa4d
     L_0x675aa26:;
-    __debugbreak(); // [open] NOT LIFTED block 3
-
-    // 0x675aa4d..0x675aa5e: basic block 4
-    // 0x675aa4d  mov rax,r12
-    // 0x675aa50  add rax,0x27
-    // 0x675aa54  and rax,0xFFFFFFFFFFFFFFE0
-    // 0x675aa58  mov [rax-8],r12
-    // 0x675aa5c  jmp short 0x675AA7E
-    // -> if jmp goto L_0x675aa7e
-    // [open] translate statements for this block
-    L_0x675aa4d:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    r15 += 0x27;
+    allocator_vtable = native::gameData<void**>(0x1233E1A8);
+    allocator_ctx = allocator_vtable[0];
+    alloc_fn = reinterpret_cast<sub_eea6040_t>(allocator_vtable[1]);
+    {
+        void* r12 = alloc_fn(allocator_ctx, r15);
+        if (r12 == nullptr) {
+            goto L_0x675ab1e;
+        }
+        // 0x675aa4d..0x675aa5e: basic block 4
+        // 0x675aa4d  mov rax,r12
+        // 0x675aa50  add rax,0x27
+        // 0x675aa54  and rax,0xFFFFFFFFFFFFFFE0
+        // 0x675aa58  mov [rax-8],r12
+        // 0x675aa5c  jmp short 0x675AA7E
+        // -> if jmp goto L_0x675aa7e
+        rax = reinterpret_cast<std::uintptr_t>(r12);
+        rax += 0x27;
+        rax &= 0xFFFFFFFFFFFFFFE0ui64;
+        *reinterpret_cast<void**>(rax - 8) = r12;
+        goto L_0x675aa7e;
+    }
 
     // 0x675aa5e..0x675aa7e: basic block 5
     // 0x675aa5e  mov rcx,[0x1233E1A8]
@@ -754,12 +790,18 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675aa6f  call qword ptr [0xF99FFA0]
     // 0x675aa75  test rax,rax
     // 0x675aa78  je 0x675AB2B
-    // -> if ret@675aa6f == 0 goto L_0x675ab2b
-    // -> if ret@675aa6f != 0 goto L_0x675aa7e
-    // [open] translate statements for this block
+    // -> if alloc result == 0 goto L_0x675ab2b
+    // -> if alloc result != 0 goto L_0x675aa7e
     L_0x675aa5e:;
-    __debugbreak(); // [open] NOT LIFTED block 5
-
+    allocator_vtable = native::gameData<void**>(0x1233E1A8);
+    allocator_ctx = allocator_vtable[0];
+    alloc_fn = reinterpret_cast<sub_eea6040_t>(allocator_vtable[1]);
+    rax_ptr = alloc_fn(allocator_ctx, r15);
+    if (rax_ptr == nullptr) {
+        goto L_0x675ab2b;
+    }
+    rax = reinterpret_cast<std::uintptr_t>(rax_ptr);
+    // fallthrough to L_0x675aa7e
     // 0x675aa7e..0x675aa9f: basic block 6
     // 0x675aa7e  mov [rsi],rax
     // 0x675aa81  mov [rsi+8],rax
@@ -771,28 +813,33 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675aa97  mov rdx,[rdi]
     // 0x675aa9a  cmp rdx,rcx
     // 0x675aa9d  je short 0x675AB0C
-    // -> if *(a2) == *(a3) goto L_0x675ab0c
-    // -> if *(a2) != *(a3) goto L_0x675aa9f
-    // [open] translate statements for this block
+    // -> if *dst_ptr == *src_ptr goto L_0x675ab0c
+    // -> if *dst_ptr != *src_ptr goto L_0x675aa9f
     L_0x675aa7e:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    rsi->f0 = rax;
+    rsi->f8 = rax;
+    rcx = r14 * 3; // lea [r14+r14*2] = r14*3
+    rcx <<= 4; // shl 4 = *16, so rcx = r14 * 48
+    rsi->f10 = rax + rcx;
+    dst_data = rbx->f0;
+    src_data = rdi->f0;
+    if (dst_data == src_data) {
+        goto L_0x675ab0c;
+    }
 
     // 0x675aa9f..0x675aaa4: basic block 7
     // 0x675aa9f  xorps xmm0,xmm0
     // 0x675aaa2  jmp short 0x675AAED
     // -> if jmp goto L_0x675aaed
-    // [open] translate statements for this block
-    L_0x675aa9f:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    xmm0 = _mm_setzero_si128();
+    goto L_0x675aaed;
 
-    // 0x675aaa4..0x675aab0: basic block 8
+    // 0x675aaa4..0x675aab0: basic block 8 (nop, fallthrough)
     // 0x675aaa4  nop [rax+rax]
     // -> if fallthrough goto L_0x675aab0
-    // [open] translate statements for this block
     L_0x675aaa4:;
-    __debugbreak(); // [open] NOT LIFTED block 8
 
-    // 0x675aab0..0x675aaed: basic block 9
+    // 0x675aab0..0x675aaed: basic block 9 (copy loop body)
     // 0x675aab0  movups xmm1,[rdx+0x10]
     // 0x675aab4  movups [rax+0x10],xmm1
     // 0x675aab8  movss xmm1,[rdx+0x20]
@@ -807,21 +854,39 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675aae4  add rdx,0x30
     // 0x675aae8  cmp rdx,rcx
     // 0x675aaeb  je short 0x675AB0C
-    // -> if ? == *(a3) goto L_0x675ab0c
-    // -> if ? != *(a3) goto L_0x675aaed
-    // [open] translate statements for this block
+    // -> if src_end == dst_end_ptr goto L_0x675ab0c
+    // -> if src_end != dst_end_ptr goto L_0x675aaed
     L_0x675aab0:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    // This block is reached via jump from L_0x675aaed when [rdx+8] != 0
+    // Copy 0x30 bytes from src (rdx) to dst (rax)
+    src_elem = reinterpret_cast<sub_675a9e0_r15*>(src_data);
+    dst_elem = reinterpret_cast<sub_675a9e0_rdx*>(rax);
+    // Copy f10[2] (16 bytes at +0x10)
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&dst_elem->f10[0]), _mm_loadu_si128(reinterpret_cast<const __m128i*>(&src_elem->f10[0])));
+    // Copy f20, f24, f28 (3 floats at +0x20, +0x24, +0x28)
+    dst_elem->f20 = src_elem->f20;
+    dst_elem->f24 = src_elem->f24;
+    dst_elem->f28 = src_elem->f28;
+    // Copy f2c (uint16 at +0x2c, stored as uint8)
+    dst_elem->f2c = static_cast<std::uint8_t>(src_elem->f2c);
+    rax += 0x30;
+    src_data = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(src_data) + 0x30);
+    if (src_data == dst_data) {
+        goto L_0x675ab0c;
+    }
+    // fallthrough to L_0x675aaed
 
     // 0x675aaed..0x675aaf7: basic block 10
     // 0x675aaed  movups [rax],xmm0
     // 0x675aaf0  cmp qword ptr [rdx+8],0
     // 0x675aaf5  je short 0x675AAB0
-    // -> if ? == 0x0 goto L_0x675aab0
-    // -> if ? != 0x0 goto L_0x675aaf7
-    // [open] translate statements for this block
+    // -> if [src+8] == 0 goto L_0x675aab0
+    // -> if [src+8] != 0 goto L_0x675aaf7
     L_0x675aaed:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
+    if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(src_data) + 8) == 0) {
+        goto L_0x675aab0;
+    }
 
     // 0x675aaf7..0x675ab0c: basic block 11
     // 0x675aaf7  mov r8,[rdx]
@@ -831,18 +896,22 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675ab05  lock inc dword ptr [r8+0xC]
     // 0x675ab0a  jmp short 0x675AAB0
     // -> if jmp goto L_0x675aab0
-    // [open] translate statements for this block
     L_0x675aaf7:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    ptr0 = *reinterpret_cast<void**>(src_data);
+    *reinterpret_cast<void**>(rax) = ptr0;
+    ptr8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(src_data) + 8);
+    *reinterpret_cast<void**>(rax + 8) = ptr8;
+    // lock inc dword ptr [r8+0xC] - increment refcount at offset 0xC
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uintptr_t>(ptr8) + 0xC));
+    goto L_0x675aab0;
 
     // 0x675ab0c..0x675ab10: basic block 12
     // 0x675ab0c  mov [rsi+8],rax
     // -> if fallthrough goto L_0x675ab10
-    // [open] translate statements for this block
     L_0x675ab0c:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    rsi->f8 = rax;
 
-    // 0x675ab10..0x675ab1e: basic block 13
+    // 0x675ab10..0x675ab1e: basic block 13 (epilogue/return)
     // 0x675ab10  add rsp,0x28
     // 0x675ab14  pop rbx
     // 0x675ab15  pop rdi
@@ -852,18 +921,25 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675ab1b  pop r15
     // 0x675ab1d  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x675ab10:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    return rsi->f8;
 
     // 0x675ab1e..0x675ab2b: basic block 14
     // 0x675ab1e  mov rcx,r15
     // 0x675ab21  call 0x9BC830
     // 0x675ab26  jmp 0x675AA4D
     // -> if jmp goto L_0x675aa4d
-    // [open] translate statements for this block
     L_0x675ab1e:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    {
+        auto fallback_alloc = native::gameData<sub_9bc830_t>(0x9BC830);
+        void* r12 = fallback_alloc(r15);
+        // 0x675aa4d..0x675aa5e: basic block 4
+        rax = reinterpret_cast<std::uintptr_t>(r12);
+        rax += 0x27;
+        rax &= 0xFFFFFFFFFFFFFFE0ui64;
+        *reinterpret_cast<void**>(rax - 8) = r12;
+        goto L_0x675aa7e;
+    }
 
     // 0x675ab2b..0x675ab3a: basic block 15
     // 0x675ab2b  mov rcx,r15
@@ -871,20 +947,25 @@ uintptr_t sub_675a9e0(void* self) {
     // 0x675ab33  xor eax,eax
     // 0x675ab35  jmp 0x675AA7E
     // -> if jmp goto L_0x675aa7e
-    // [open] translate statements for this block
     L_0x675ab2b:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    {
+        auto fallback_alloc = native::gameData<sub_9bc830_t>(0x9BC830);
+        fallback_alloc(r15); // result ignored
+        rax = 0;
+        goto L_0x675aa7e;
+    }
 
     // 0x675ab3a..0x675ab40: basic block 16
     // 0x675ab3a  call 0x75B60
     // 0x675ab3f  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x675ab3a:;
-    __debugbreak(); // [open] NOT LIFTED block 16
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    {
+        auto invalid_param = native::gameData<sub_75b60_t>(0x75B60);
+        invalid_param();
+        __debugbreak(); // int3
+        return 0;
+    }
 }
 
 } // namespace native::helpers
-

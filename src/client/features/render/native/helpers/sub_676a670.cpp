@@ -449,8 +449,8 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a920..0x676a926: basic block 35
     // 0x676a920  lock dec dword ptr [rcx+0xC]
     // 0x676a924  jne short 0x676A933
-    // -> if (Dec ?, ?) != 0 goto L_0x676a933
-    // -> if (Dec ?, ?) == 0 goto L_0x676a926
+    // -> if (Dec ?) != 0 goto L_0x676a933
+    // -> if (Dec ?) == 0 goto L_0x676a926
     // [open] translate statements for this block
     L_0x676a920:;
     __debugbreak(); // [open] NOT LIFTED block 35
@@ -509,8 +509,8 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a975..0x676a97b: basic block 41
     // 0x676a975  lock dec dword ptr [rcx+0xC]
     // 0x676a979  jne short 0x676A950
-    // -> if (Dec ?, ?) != 0 goto L_0x676a950
-    // -> if (Dec ?, ?) == 0 goto L_0x676a97b
+    // -> if (Dec ?) != 0 goto L_0x676a950
+    // -> if (Dec ?) == 0 goto L_0x676a97b
     // [open] translate statements for this block
     L_0x676a975:;
     __debugbreak(); // [open] NOT LIFTED block 41
@@ -539,8 +539,8 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a99b..0x676a9a6: basic block 44
     // 0x676a99b  lock dec dword ptr [r11+0xC]
     // 0x676a9a0  jne 0x676AAC8
-    // -> if (Dec *u32(*(a2+0x8)+0xC), ?) != 0 goto L_0x676aac8
-    // -> if (Dec *u32(*(a2+0x8)+0xC), ?) == 0 goto L_0x676a9a6
+    // -> if (Dec *u32(*(a2+0x8)+0xC)) != 0 goto L_0x676aac8
+    // -> if (Dec *u32(*(a2+0x8)+0xC)) == 0 goto L_0x676a9a6
     // [open] translate statements for this block
     L_0x676a99b:;
     __debugbreak(); // [open] NOT LIFTED block 44
@@ -666,8 +666,8 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa53..0x676aa59: basic block 56
     // 0x676aa53  lock dec dword ptr [rcx+0xC]
     // 0x676aa57  jne short 0x676AA40
-    // -> if (Dec ?, ?) != 0 goto L_0x676aa40
-    // -> if (Dec ?, ?) == 0 goto L_0x676aa59
+    // -> if (Dec ?) != 0 goto L_0x676aa40
+    // -> if (Dec ?) == 0 goto L_0x676aa59
     // [open] translate statements for this block
     L_0x676aa53:;
     __debugbreak(); // [open] NOT LIFTED block 56

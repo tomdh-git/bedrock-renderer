@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_446cb0, reverse-engineered from the disassembly
@@ -13,9 +16,10 @@ namespace native::helpers {
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size.
 // Fields:
-//   f0   +0x00: void* R/W — vtable pointer (data_efcc480 / data_f07d760)
+//   f0   +0x00: void* R/W — vtable pointer (data_efcc480 / data_f07d760 / data_effde50)
 //   f8   +0x08: void* R/W — allocated-block pointer
 //   f10  +0x10: void* R/W — allocated-block pointer
+//   f18  +0x18: void* R/W — d block pointer
 #pragma pack(push, 1)
 struct sub_446cb0_rcx {
     void* f0;   // +0x00: void* R/W (R/W cited: 0x446cd1:W, 0x446d2c:W)

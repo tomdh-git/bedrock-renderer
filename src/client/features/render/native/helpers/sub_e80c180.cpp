@@ -212,8 +212,8 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     L_0xe80c22e:;
     saved_value = reinterpret_cast<std::uint64_t*>(value);
     new_size_bytes += 0x27;
-    allocator_vtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-    allocator = allocator_vtable[0];
+    allocator = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable = *reinterpret_cast<void***>(allocator);
     allocate = reinterpret_cast<AllocFn>(allocator_vtable[1]);
     allocation = allocate(allocator, new_size_bytes);
     if (allocation == nullptr) {
@@ -249,8 +249,8 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     // -> if ret@e80c27d != 0 goto L_0xe80c29b
     // -> if ret@e80c27d == 0 goto L_0xe80c28e
     L_0xe80c269:;
-    allocator_vtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-    allocator = allocator_vtable[0];
+    allocator = native::gameData<void*>(0x1233E1A8);
+    allocator_vtable = *reinterpret_cast<void***>(allocator);
     allocate = reinterpret_cast<AllocFn>(allocator_vtable[1]);
     saved_value = reinterpret_cast<std::uint64_t*>(value);
     allocation = allocate(allocator, new_size_bytes);

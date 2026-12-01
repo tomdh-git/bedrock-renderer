@@ -127,15 +127,14 @@ void* sub_20b330(sub_20b330_rcx* self) {
     r12 = r15 << 4;                    // r15 * 16
     allocSize = r12 + size * 8 + 0x36; // r15*16 + size*8 + 54
 
-    // mov rcx,[0x1233E1A8] -> heap = native::gameData<void*>(0x1233E1A8)
-    void* heap = native::gameData<void*>(0x1233E1A8);
-    // mov rax,[rcx] -> vtable = *heap
+    // mov rcx,[0x1233E1A8] -> obj = allocator object pointer
+    void* obj = native::gameData<void*>(0x1233E1A8);
+    // mov rax,[rcx] -> vtable = *obj
     // mov rax,[rax+8] -> allocFn = vtable[1]
+    void** vtable = *reinterpret_cast<void***>(obj);
     using AllocFn = void* (*)(void*, std::uint64_t);
-    AllocFn allocFn = reinterpret_cast<AllocFn>(
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(heap) + 8)
-    );
-    newBlock = allocFn(heap, allocSize);
+    AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
+    newBlock = allocFn(obj, allocSize);
 
     if (newBlock == nullptr) {
         goto L_0x20b4e1;

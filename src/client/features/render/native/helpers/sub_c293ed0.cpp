@@ -28,11 +28,10 @@ using TerminatorFn = void(*)();
 
 // Allocator access: global at 0x1233E1A8 -> vtable slot 1 -> allocator object -> vtable slot 0 -> allocate method
 inline void* allocate_memory(std::uint64_t size) {
-    void* global = native::gameData<void*>(0x1233E1A8);
-    void* allocatorObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(global) + 8);
-    void* allocatorVtable = *reinterpret_cast<void**>(allocatorObj);
-    AllocFn allocMethod = *reinterpret_cast<AllocFn*>(allocatorVtable);
-    return allocMethod(allocatorObj, size);
+    void* obj = native::gameData<void*>(0x1233E1A8);
+    void** vtable = *reinterpret_cast<void***>(obj);
+    auto fn = reinterpret_cast<AllocFn>(vtable[1]);
+    return fn(obj, size);
 }
 
 FindResult* sub_c293ed0(HashTable* table, FindResult* out, const Key4* key) {

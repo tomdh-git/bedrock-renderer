@@ -82,9 +82,10 @@ uintptr_t sub_446cb0(void* self) {
         auto* s = static_cast<sub_446cb0_rcx*>(self);
         s->f0 = reinterpret_cast<void*>(&native::gameData<uintptr_t>(0xEFCC480));
         rsi = s->f0;
-        auto* heap = reinterpret_cast<void**>(native::gameData<uintptr_t*>(0x1233E1A8));
-        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(heap[1]);
-        rax = fn(heap, 0x18);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(obj);
+        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(vtable[1]);
+        rax = fn(obj, 0x18);
         frame.f38 = 0xFFFFFFFFFFFFFFFEULL;
         if (rax == nullptr) goto L_0x446e38;
         goto L_0x446cf6;
@@ -127,9 +128,10 @@ uintptr_t sub_446cb0(void* self) {
         s->f10 = rax;
         s->f0 = reinterpret_cast<void*>(&native::gameData<uintptr_t>(0xF07D760));
         frame.f28 = s;
-        auto* heap = reinterpret_cast<void**>(native::gameData<uintptr_t*>(0x1233E1A8));
-        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(heap[1]);
-        rax = fn(heap, 0x80);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(obj);
+        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(vtable[1]);
+        rax = fn(obj, 0x80);
         if (rax == nullptr) goto L_0x446e4d;
         goto L_0x446d55;
     }
@@ -172,9 +174,10 @@ uintptr_t sub_446cb0(void* self) {
         a->f0 = reinterpret_cast<void*>(&native::gameData<uintptr_t>(0xEFFDE50));
         frame.f30 = s;
         a->f8 = rsi;
-        auto* heap = reinterpret_cast<void**>(native::gameData<uintptr_t*>(0x1233E1A8));
-        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(heap[1]);
-        rsi = fn(heap, 0x18);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(obj);
+        auto* fn = reinterpret_cast<void* (*)(void*, uintptr_t)>(vtable[1]);
+        rsi = fn(obj, 0x18);
         if (rsi == nullptr) goto L_0x446e5d;
         goto L_0x446db3;
     }

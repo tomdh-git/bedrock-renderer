@@ -75,9 +75,10 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     frame.f100 = self;
 
     // Pre-declare all variables to avoid goto initialization issues
-    auto allocator_vtable = native::gameData<void**>(0x1233E1A8);
+    void* allocator_obj = native::gameData<void*>(0x1233E1A8);
+    void** allocator_vtable = *reinterpret_cast<void***>(allocator_obj);
     using AllocFn = void* (*)(void*, std::size_t);
-    AllocFn alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]); // slot 1
+    AllocFn alloc_fn = reinterpret_cast<AllocFn>(allocator_vtable[1]); // slot 1 (vtable[1])
     LightNode* node = nullptr;
     void* buffer = nullptr;
     std::uint64_t self_f468 = 0;
@@ -135,7 +136,7 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     // 0x67e931c  mov rdi,rax
     // 0x67e931f  test rax,rax
     // 0x67e9322  je 0x67E97AF
-    node = reinterpret_cast<LightNode*>(alloc_fn(allocator_vtable, 0x18));
+    node = reinterpret_cast<LightNode*>(alloc_fn(allocator_obj, 0x18));
     if (!node) {
         // 0x67e97af: allocation failed, call fallback allocator
         node = reinterpret_cast<LightNode*>(sub_9bc830(0x18));
@@ -169,7 +170,7 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     // 0x67e9388  mov rbx,rax
     // 0x67e938b  test rax,rax
     // 0x67e938e  je 0x67E97BF
-    buffer = alloc_fn(allocator_vtable, 0x80);
+    buffer = alloc_fn(allocator_obj, 0x80);
     if (!buffer) {
         // 0x67e97bf: allocation failed, call fallback allocator
         buffer = sub_9bc830(0x80);
@@ -478,7 +479,7 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     self->f448[0] = reinterpret_cast<uintptr_t>(node);
     self->f448[1] = 0;
     self_f468 = 0;
-    buffer = alloc_fn(allocator_vtable, 0x80);
+    buffer = alloc_fn(allocator_obj, 0x80);
     if (!buffer) {
         goto L_0x67e97bf;
     }
