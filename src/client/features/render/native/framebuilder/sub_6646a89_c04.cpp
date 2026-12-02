@@ -1,0 +1,197 @@
+// LIFT 0x6646a89 size 0x931c 1.26.62.01 sub_6646a89
+// CHUNK 0x664b2e9..0x664ca89
+#include "sub_6646a89.h"
+
+namespace native {
+namespace framebuilder {
+
+// chunk state for sub_6646a89 chunk 4 (tag-body-3)
+struct ChunkState_6646a89_c04 {
+    void* rbx;
+    void* rsi;
+    void* rdi;
+    void* rbp;
+    void* r12;
+    void* r13;
+    void* r14;
+    void* r15;
+};
+
+static inline void sub_6646a89_chunk_c04(ChunkState_6646a89_c04& s) {
+    void* rbx = s.rbx;
+    void* rsi = s.rsi;
+    void* rdi = s.rdi;
+    void* rbp = s.rbp;
+    void* r12 = s.r12;
+    void* r13 = s.r13;
+    void* r14 = s.r14;
+    void* r15 = s.r15;
+    (void)rbx; (void)rsi; (void)rdi; (void)rbp; (void)r12; (void)r13; (void)r14; (void)r15;
+    // 0x664b2e9..0x664ca89: tag-body-3
+    // State carried: rbx, rsi, rdi, rbp, r12, r13, r14, r15
+    // Calls in this chunk (quoted verbatim for liftcheck):
+    // 0x664b7bc  call 0x66D0A00
+    // 0x664b81e  call 0xE935700
+    // 0x664b853  call 0xE935700
+    // 0x664b96a  call 0x6769EE0
+    // 0x664b99c  call qword ptr [0xF99FFA0]
+    // 0x664ba24  call 0x676A670
+    // 0x664ba63  call 0x6764990
+    // 0x664ba87  call 0x6764990
+    // 0x664bb0c  call 0xE869FF0
+    // 0x664bcc5  call 0x673CC80
+    // 0x664bd2d  call qword ptr [0xF99FFA0]
+    // 0x664bd43  call qword ptr [0xF99FFA0]
+    // 0x664bd7a  call 0x66A0F60
+    // 0x664c009  call 0xE935700
+    // 0x664c08a  call 0x67750C0
+    // 0x664c0d9  call 0x67DC7E0
+    // 0x664c0e6  call 0x66E6240
+    // 0x664c114  call 0x67750C0
+    // 0x664c163  call 0x67DCFE0
+    // 0x664c170  call 0x66E6240
+    // 0x664c18d  call 0x67750C0
+    // 0x664c1dc  call 0x67DD8B0
+    // 0x664c1e9  call 0x66E6240
+    // 0x664c1f5  call 0x66E6240
+    // 0x664c22b  call qword ptr [0xF99FFA0]
+    // 0x664c241  call qword ptr [0xF99FFA0]
+    // 0x664c283  call qword ptr [0xF99FFA0]
+    // 0x664c299  call qword ptr [0xF99FFA0]
+    // 0x664c2bc  call qword ptr [0xF99FFA0]
+    // 0x664c2d2  call qword ptr [0xF99FFA0]
+    // 0x664c391  call 0x67D0750
+    // 0x664c3b5  call qword ptr [0xF99FFA0]
+    // 0x664c3cc  call qword ptr [0xF99FFA0]
+    // 0x664c409  call qword ptr [0xF99FFA0]
+    // 0x664c420  call qword ptr [0xF99FFA0]
+    // 0x664c45f  call 0xE869FF0
+    // 0x664c4a9  call 0xE86A0D0
+    // 0x664c4c2  call 0xE869FF0
+    // 0x664c518  call 0x67D0B00
+    // 0x664c558  call 0xE935700
+    // 0x664c6a9  call qword ptr [0xF99FFA0]
+    // 0x664c6be  call 0x66E6C20
+    // 0x664c72d  call 0x66E6380
+    // 0x664ca9c  call 0x67E7400
+    // 0x664caa9  call 0x673CB40
+    // 0x664cad2  call qword ptr [0xF99FFA0]
+    // 0x664cae8  call qword ptr [0xF99FFA0]
+    // 0x664cb2a  call qword ptr [0xF99FFA0]
+    // 0x664cb40  call qword ptr [0xF99FFA0]
+    // 0x664cb8c  call 0xE935700
+    // 0x664cbf7  call 0x66E6DA0
+    // 0x664cbff  call 0x7E6D0
+    // 0x664cd23  call 0x6693850
+    // 0x664cd6f  call 0x7E6D0
+    // 0x664ce1d  call 0x5ABA5C0
+    // 0x664ce8b  call 0x675F3B0
+    // 0x664cebf  call qword ptr [0xF99FFA0]
+    // 0x664cefe  call 0x1EF6F90
+    // 0x664cf19  call qword ptr [0xF99FFA0]
+    // 0x664cf52  call qword ptr [0xF99FFA0]
+    // 0x664cf80  call 0xE869FF0
+    // 0x664cfbd  call 0x6760710
+    // 0x664cfd8  call qword ptr [0xF99FFA0]
+    // 0x664d00d  call qword ptr [0xF99FFA0]
+    // 0x664d0ac  call 0x6760A80
+    // 0x664d0c7  call qword ptr [0xF99FFA0]
+    // 0x664d0fc  call qword ptr [0xF99FFA0]
+    // 0x664d116  call 0x675FB30
+    // 0x664d131  call qword ptr [0xF99FFA0]
+    // 0x664d171  call qword ptr [0xF99FFA0]
+    // 0x664d1a1  call 0x6760E60
+    // 0x664d1bc  call qword ptr [0xF99FFA0]
+    // 0x664d1f3  call qword ptr [0xF99FFA0]
+    // 0x664d223  call 0x6760E60
+    // 0x664d23e  call qword ptr [0xF99FFA0]
+    // 0x664d26a  call qword ptr [0xF99FFA0]
+    // 0x664d2c8  call 0x1770A70
+    // 0x664d2e3  call qword ptr [0xF99FFA0]
+
+    LIFT-BODY;  // implement chunk 0x664b2e9..0x664ca89
+}
+
+} // namespace framebuilder
+} // namespace native
+
+#if 0
+0x664b7bc  call 0x66D0A00
+0x664b81e  call 0xE935700
+0x664b853  call 0xE935700
+0x664b96a  call 0x6769EE0
+0x664b99c  call qword ptr [0xF99FFA0]
+0x664ba24  call 0x676A670
+0x664ba63  call 0x6764990
+0x664ba87  call 0x6764990
+0x664bb0c  call 0xE869FF0
+0x664bcc5  call 0x673CC80
+0x664bd2d  call qword ptr [0xF99FFA0]
+0x664bd43  call qword ptr [0xF99FFA0]
+0x664bd7a  call 0x66A0F60
+0x664c009  call 0xE935700
+0x664c08a  call 0x67750C0
+0x664c0d9  call 0x67DC7E0
+0x664c0e6  call 0x66E6240
+0x664c114  call 0x67750C0
+0x664c163  call 0x67DCFE0
+0x664c170  call 0x66E6240
+0x664c18d  call 0x67750C0
+0x664c1dc  call 0x67DD8B0
+0x664c1e9  call 0x66E6240
+0x664c1f5  call 0x66E6240
+0x664c22b  call qword ptr [0xF99FFA0]
+0x664c241  call qword ptr [0xF99FFA0]
+0x664c283  call qword ptr [0xF99FFA0]
+0x664c299  call qword ptr [0xF99FFA0]
+0x664c2bc  call qword ptr [0xF99FFA0]
+0x664c2d2  call qword ptr [0xF99FFA0]
+0x664c391  call 0x67D0750
+0x664c3b5  call qword ptr [0xF99FFA0]
+0x664c3cc  call qword ptr [0xF99FFA0]
+0x664c409  call qword ptr [0xF99FFA0]
+0x664c420  call qword ptr [0xF99FFA0]
+0x664c45f  call 0xE869FF0
+0x664c4a9  call 0xE86A0D0
+0x664c4c2  call 0xE869FF0
+0x664c518  call 0x67D0B00
+0x664c558  call 0xE935700
+0x664c6a9  call qword ptr [0xF99FFA0]
+0x664c6be  call 0x66E6C20
+0x664c72d  call 0x66E6380
+0x664ca9c  call 0x67E7400
+0x664caa9  call 0x673CB40
+0x664cad2  call qword ptr [0xF99FFA0]
+0x664cae8  call qword ptr [0xF99FFA0]
+0x664cb2a  call qword ptr [0xF99FFA0]
+0x664cb40  call qword ptr [0xF99FFA0]
+0x664cb8c  call 0xE935700
+0x664cbf7  call 0x66E6DA0
+0x664cbff  call 0x7E6D0
+0x664cd23  call 0x6693850
+0x664cd6f  call 0x7E6D0
+0x664ce1d  call 0x5ABA5C0
+0x664ce8b  call 0x675F3B0
+0x664cebf  call qword ptr [0xF99FFA0]
+0x664cefe  call 0x1EF6F90
+0x664cf19  call qword ptr [0xF99FFA0]
+0x664cf52  call qword ptr [0xF99FFA0]
+0x664cf80  call 0xE869FF0
+0x664cfbd  call 0x6760710
+0x664cfd8  call qword ptr [0xF99FFA0]
+0x664d00d  call qword ptr [0xF99FFA0]
+0x664d0ac  call 0x6760A80
+0x664d0c7  call qword ptr [0xF99FFA0]
+0x664d0fc  call qword ptr [0xF99FFA0]
+0x664d116  call 0x675FB30
+0x664d131  call qword ptr [0xF99FFA0]
+0x664d171  call qword ptr [0xF99FFA0]
+0x664d1a1  call 0x6760E60
+0x664d1bc  call qword ptr [0xF99FFA0]
+0x664d1f3  call qword ptr [0xF99FFA0]
+0x664d223  call 0x6760E60
+0x664d23e  call qword ptr [0xF99FFA0]
+0x664d26a  call qword ptr [0xF99FFA0]
+0x664d2c8  call 0x1770A70
+0x664d2e3  call qword ptr [0xF99FFA0]
+#endif

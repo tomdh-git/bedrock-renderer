@@ -313,6 +313,7 @@ struct sub_6762900_rbp {
     float f838[2];   // // +0x838: float[2] R/W  (R/W cited: 0x67630d0:W, 0x6763252:R, 0x67632b4:R, 0x67632d6:R, 0x67632e0:W, 0x6763fc0:W, 0x6763ff1:W)
     // // +0x83c: std::uint64_t[2] R/W  (R/W cited: 0x67630d8:W, 0x6763262:R)   [subsumed by earlier field; overlapping access, no separate field]
     // // +0x840: std::uint8_t R  (R/W cited: 0x67632c4:R)   [subsumed by earlier field; overlapping access, no separate field]
+    std::uint8_t pad0x840[0x8];   // +0x840..+0x847 padding (subsumed access region)
     std::uint64_t f848;   // // +0x848: std::uint64_t W  (R/W cited: 0x67632cb:W, 0x6763ff8:W)
     // // +0x84c: std::uint64_t[2] R/W  (R/W cited: 0x67630df:W, 0x6763270:R)   [subsumed by earlier field; overlapping access, no separate field]
     std::uint8_t pad0x850[0xc];   // +0x850..+0x85b padding (no observed access)
@@ -389,7 +390,7 @@ struct sub_6762900_rbp {
     std::uint64_t fa90[2];   // // +0xa90: std::uint64_t[2] R/W  (R/W cited: 0x6762bd5:W, 0x6762c1d:W, 0x6762cf3:W, 0x6762f20:R, 0x6762f35:R)
     void* faa0;   // // +0xaa0: void* R/W // vtable-call slot(s) slot 0,slot 2,slot 16  (R/W cited: 0x6762be0:W, 0x6762c2b:W, 0x6762cfe:W, 0x6762f27:R)
     std::uint64_t faa8;   // // +0xaa8: std::uint64_t W  (R/W cited: 0x6762922:W)
-    std::uint8_t fab0;   // // +0xab0: std::uint8_t R/W  (R/W cited: 0x676291b:W, 0x6763f95:R)
+    std::uint64_t fab0[2];   // // +0xab0: std::uint64_t[2] R/W  (R/W cited: 0x676291b:W, 0x6763f95:R)
 };
 #pragma pack(pop)
 
@@ -622,7 +623,7 @@ static_assert(offsetof(sub_6762900_rbp, fa90) == 0xa90, "sub_0x6762900 rbp+0xa90
 static_assert(offsetof(sub_6762900_rbp, faa0) == 0xaa0, "sub_0x6762900 rbp+0xaa0 field");
 static_assert(offsetof(sub_6762900_rbp, faa8) == 0xaa8, "sub_0x6762900 rbp+0xaa8 field");
 static_assert(offsetof(sub_6762900_rbp, fab0) == 0xab0, "sub_0x6762900 rbp+0xab0 field");
-static_assert(sizeof(sub_6762900_rbp) >= 0xab1, "sub_0x6762900 rbp sizeof lower bound");
+static_assert(sizeof(sub_6762900_rbp) >= 0xac0, "sub_0x6762900 rbp sizeof lower bound");
 
 static_assert(offsetof(sub_6762900_rbx, f0) == 0x0, "sub_0x6762900 rbx+0x0 field");
 static_assert(offsetof(sub_6762900_rbx, f10) == 0x10, "sub_0x6762900 rbx+0x10 field");

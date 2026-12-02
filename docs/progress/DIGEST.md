@@ -1,6 +1,25 @@
-# DIGEST (auto, 2026-12-02 00:54:41) - the only file the orchestrator needs to read
+# DIGEST (auto, 2026-12-02 12:17:53) - the only file the orchestrator needs to read
 
-## VERIFY (24): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
+## VERIFY (43): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
+- X4.6722cb0.c81  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c81.md
+- X4.6722cb0.c109  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c109.md
+- X7.bb4c2e0.c28  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb4c2e0.c28.md
+- X4.6722cb0.c09  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c09.md
+- X4.6646a10.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6646a10.plan.md
+- X4.6646bc6.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6646bc6.plan.md
+- X4.6647383.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 11 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6647383.plan.md
+- X4.6646dc2.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6646dc2.plan.md
+- X4.66471de.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 9 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66471de.plan.md
+- X4.6646d5f.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6646d5f.plan.md
+- X4.6646f5b.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6646f5b.plan.md
+- X4.6647320.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6647320.plan.md
+- X4.66473e6.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66473e6.plan.md
+- X2.e81bf30  runs=8  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e81bf30.md
+- X4.6762900  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6762900.md
+- X7.bb6b350.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb6b350.plan.md
+- X5.56a06a0.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 5 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56a06a0.plan.md
+- X5.56876f0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56876f0.md
+- X4.661a770.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.661a770.plan.md
 - X5.56a8bb0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56a8bb0.md
 - X7.e93b480  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.e93b480.md
 - X5.569cbf0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.569cbf0.md

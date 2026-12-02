@@ -1,0 +1,189 @@
+// LIFT 0x6646a89 size 0x931c 1.26.62.01 sub_6646a89
+// CHUNK 0x664824b..0x6648f34
+#include "sub_6646a89.h"
+
+namespace native {
+namespace framebuilder {
+
+// chunk state for sub_6646a89 chunk 1 (shared-tail-1)
+struct ChunkState_6646a89_c01 {
+    void* rbx;
+    void* rsi;
+    void* rdi;
+    void* rbp;
+    void* r12;
+    void* r13;
+    void* r14;
+    void* r15;
+};
+
+static inline void sub_6646a89_chunk_c01(ChunkState_6646a89_c01& s) {
+    void* rbx = s.rbx;
+    void* rsi = s.rsi;
+    void* rdi = s.rdi;
+    void* rbp = s.rbp;
+    void* r12 = s.r12;
+    void* r13 = s.r13;
+    void* r14 = s.r14;
+    void* r15 = s.r15;
+    (void)rbx; (void)rsi; (void)rdi; (void)rbp; (void)r12; (void)r13; (void)r14; (void)r15;
+    // 0x664824b..0x6648f34: shared-tail-1
+    // State carried: rbx, rsi, rdi, rbp, r12, r13, r14, r15
+    // Calls in this chunk (quoted verbatim for liftcheck):
+    // 0x66482bb  call qword ptr [0xF99FFA0]
+    // 0x66482d6  call qword ptr [0xF99FFA0]
+    // 0x66482ec  call 0x58F330
+    // 0x66482fc  call 0x567CF50
+    // 0x664830c  call 0x567D9F0
+    // 0x6648323  call 0x567D280
+    // 0x66483c8  call qword ptr [0xF99FFA0]
+    // 0x6648428  call qword ptr [0xF99FFA0]
+    // 0x6648441  call qword ptr [0xF99FFA0]
+    // 0x6648568  call 0x9B020
+    // 0x66485d2  call 0x567DBB0
+    // 0x66485e8  call 0x567E2B0
+    // 0x66485fc  call 0x567E2B0
+    // 0x664861e  call 0xBCBF730
+    // 0x664862b  call 0x82BE0
+    // 0x6648637  call 0x82BE0
+    // 0x664866d  call qword ptr [0xF99FFA0]
+    // 0x6648684  call qword ptr [0xF99FFA0]
+    // 0x66486a6  call qword ptr [0xF99FFA0]
+    // 0x66486bd  call qword ptr [0xF99FFA0]
+    // 0x66486ca  call 0x82BE0
+    // 0x664870e  call 0xEEC5A10
+    // 0x6648724  call qword ptr [0xF99FFA0]
+    // 0x6648797  call qword ptr [0xF99FFA0]
+    // 0x66487ae  call qword ptr [0xF99FFA0]
+    // 0x6648823  call qword ptr [0xF99FFA0]
+    // 0x664883e  call qword ptr [0xF99FFA0]
+    // 0x6648a87  call 0xE86B370
+    // 0x6648ab0  call qword ptr [0xF99FFA0]
+    // 0x6648ac7  call qword ptr [0xF99FFA0]
+    // 0x6648aff  call 0xBBD7C70
+    // 0x6648b0f  call 0x4DEDD00
+    // 0x6648bc0  call 0xBCABA00
+    // 0x6648be5  call 0xBBD7F70
+    // 0x6648c38  call 0x6693320
+    // 0x6648dca  call 0x66E75F0
+    // 0x6648dd7  call 0x539DD40
+    // 0x6648e19  call 0xE86B370
+    // 0x6648e42  call qword ptr [0xF99FFA0]
+    // 0x6648e59  call qword ptr [0xF99FFA0]
+    // 0x6648e92  call 0xBBD7C70
+    // 0x6648ea2  call 0x4DEDD00
+    // 0x6649137  call 0x6698060
+    // 0x66491cc  call 0xE86B370
+    // 0x66491fe  call qword ptr [0xF99FFA0]
+    // 0x6649217  call qword ptr [0xF99FFA0]
+    // 0x66492db  call 0xE86B370
+    // 0x6649304  call qword ptr [0xF99FFA0]
+    // 0x664931b  call qword ptr [0xF99FFA0]
+    // 0x66493d5  call 0x5679DB0
+    // 0x66493fa  call 0xBBD7F70
+    // 0x664951c  call 0xE869FF0
+    // 0x664962e  call 0x5679DB0
+    // 0x66496bb  call 0x5679DB0
+    // 0x6649749  call 0x5679DB0
+    // 0x66497d6  call 0x5679DB0
+    // 0x6649867  call 0x5679DB0
+    // 0x664990f  call 0x5679DB0
+    // 0x6649a0a  call 0xBCABA00
+    // 0x6649aba  call 0x5679DB0
+    // 0x6649b7d  call 0x5679DB0
+    // 0x6649b98  call 0xBBD7F70
+    // 0x6649bbd  call 0x66B2B30
+    // 0x6649d1a  call 0xE869FF0
+    // 0x6649de3  call 0xE93BF00
+    // 0x6649e3c  call 0xE935700
+    // 0x6649e53  call 0x66B2B30
+    // 0x6649f2b  call qword ptr [0xF99FFA0]
+    // 0x6649f53  call qword ptr [0xF99FFA0]
+    // 0x6649f83  call 0xEEC6EC0
+    // 0x664a032  call 0xEEC6EB0
+    // 0x664a0ee  call 0xBBD46C0
+    // 0x664a175  call qword ptr [0xF99FFA0]
+    // 0x664a200  call 0x5AB9970
+
+    LIFT-BODY;  // implement chunk 0x664824b..0x6648f34
+}
+
+} // namespace framebuilder
+} // namespace native
+
+#if 0
+0x66482bb  call qword ptr [0xF99FFA0]
+0x66482d6  call qword ptr [0xF99FFA0]
+0x66482ec  call 0x58F330
+0x66482fc  call 0x567CF50
+0x664830c  call 0x567D9F0
+0x6648323  call 0x567D280
+0x66483c8  call qword ptr [0xF99FFA0]
+0x6648428  call qword ptr [0xF99FFA0]
+0x6648441  call qword ptr [0xF99FFA0]
+0x6648568  call 0x9B020
+0x66485d2  call 0x567DBB0
+0x66485e8  call 0x567E2B0
+0x66485fc  call 0x567E2B0
+0x664861e  call 0xBCBF730
+0x664862b  call 0x82BE0
+0x6648637  call 0x82BE0
+0x664866d  call qword ptr [0xF99FFA0]
+0x6648684  call qword ptr [0xF99FFA0]
+0x66486a6  call qword ptr [0xF99FFA0]
+0x66486bd  call qword ptr [0xF99FFA0]
+0x66486ca  call 0x82BE0
+0x664870e  call 0xEEC5A10
+0x6648724  call qword ptr [0xF99FFA0]
+0x6648797  call qword ptr [0xF99FFA0]
+0x66487ae  call qword ptr [0xF99FFA0]
+0x6648823  call qword ptr [0xF99FFA0]
+0x664883e  call qword ptr [0xF99FFA0]
+0x6648a87  call 0xE86B370
+0x6648ab0  call qword ptr [0xF99FFA0]
+0x6648ac7  call qword ptr [0xF99FFA0]
+0x6648aff  call 0xBBD7C70
+0x6648b0f  call 0x4DEDD00
+0x6648bc0  call 0xBCABA00
+0x6648be5  call 0xBBD7F70
+0x6648c38  call 0x6693320
+0x6648dca  call 0x66E75F0
+0x6648dd7  call 0x539DD40
+0x6648e19  call 0xE86B370
+0x6648e42  call qword ptr [0xF99FFA0]
+0x6648e59  call qword ptr [0xF99FFA0]
+0x6648e92  call 0xBBD7C70
+0x6648ea2  call 0x4DEDD00
+0x6649137  call 0x6698060
+0x66491cc  call 0xE86B370
+0x66491fe  call qword ptr [0xF99FFA0]
+0x6649217  call qword ptr [0xF99FFA0]
+0x66492db  call 0xE86B370
+0x6649304  call qword ptr [0xF99FFA0]
+0x664931b  call qword ptr [0xF99FFA0]
+0x66493d5  call 0x5679DB0
+0x66493fa  call 0xBBD7F70
+0x664951c  call 0xE869FF0
+0x664962e  call 0x5679DB0
+0x66496bb  call 0x5679DB0
+0x6649749  call 0x5679DB0
+0x66497d6  call 0x5679DB0
+0x6649867  call 0x5679DB0
+0x664990f  call 0x5679DB0
+0x6649a0a  call 0xBCABA00
+0x6649aba  call 0x5679DB0
+0x6649b7d  call 0x5679DB0
+0x6649b98  call 0xBBD7F70
+0x6649bbd  call 0x66B2B30
+0x6649d1a  call 0xE869FF0
+0x6649de3  call 0xE93BF00
+0x6649e3c  call 0xE935700
+0x6649e53  call 0x66B2B30
+0x6649f2b  call qword ptr [0xF99FFA0]
+0x6649f53  call qword ptr [0xF99FFA0]
+0x6649f83  call 0xEEC6EC0
+0x664a032  call 0xEEC6EB0
+0x664a0ee  call 0xBBD46C0
+0x664a175  call qword ptr [0xF99FFA0]
+0x664a200  call 0x5AB9970
+#endif

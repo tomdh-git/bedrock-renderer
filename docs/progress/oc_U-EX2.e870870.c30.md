@@ -1,0 +1,14 @@
+## NEXT
+DONE
+
+## FILES
+src/client/features/render/native/d3d12/sub_e870870_chunk_c30.h
+src/client/features/render/native/d3d12/sub_e870870_chunk_c30.cpp
+
+## LIFTCHECK
+LIFTCHECK OK 0xe870870 0xe87333c..0xe873349
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

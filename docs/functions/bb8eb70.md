@@ -26,7 +26,7 @@ Entry `rsp = R`. Prologue pushes 8 GPRs (0x40 bytes), then `__chkstk(0x1488)`:
 
 - `__chkstk` with `eax=0x1488`, then `sub rsp,0x1488` => `rsp = R-0x14C8`; `lea rbp,[rsp+0x80]` => `rbp = R-0x1448`. [V]
 - Frame size `0x1488`; locals span `[rbp-0x80, rbp+0x1408)` = `[R-0x14C8, R-0x40)`. [V]
-- Saved GPR slots: `rbx@rbp-0x40`, `rdi@rbp-0x38`, `rsi@rbp-0x30`, `r12@rbp-0x28`, `r13@rbp-0x20`, `r14@rbp-0x18`, `r15@rbp-0x10`, `rbp@rbp-0x08`. [V]
+- Saved GPR slots (above the locals, below the return address): `rbx@rbp+0x1408`, `rdi@rbp+0x1410`, `rsi@rbp+0x1418`, `r12@rbp+0x1420`, `r13@rbp+0x1428`, `r14@rbp+0x1430`, `r15@rbp+0x1438`, `rbp@rbp+0x1440`. [V]
 - Saved XMM6-XMM15 at `rbp+0x1360..0x13F0` (0xA0 bytes), `movaps`/`movdqa` pairs. [V]
 - GS cookie: `[rbp+0x1358] = -2` at `0xbb8ebe0`; flag byte `[rbp+0x1357]` set 1 at `0xbb8fde3`, cleared 0 at `0xbb8fe29`. [V]
 - Single `ret` at `0xbb90a46`; no explicit `rax` assignment on the return path, so return value is void/unspecified. [V]
@@ -145,16 +145,16 @@ Chosen 3-chunk split (all boundaries are basic-block starts; exact coverage):
 
 | chunk | range | size | role | entry edges |
 |---|---|---|---|---|
-| C1 | `0xbb8eb70..0xbb8ff15` | `0x13a5` | entry + body part 1 (prologue, arg capture, state machine, switch, first guard retries) | function entry; 16 back-edges from C3 at interior block starts (enumerated above) |
-| C2 | `0xbb8ff15..0xbb90a47` | `0xb32` | body part 2 (copies, object construct `0xbb9047f`, cleanup) + epilogue/`ret` | single linear fallthrough from C1; one interior entry from C3 at `0xbb9047f` |
-| C3 | `0xbb90a47..0xbb918d8` | `0xe91` | tail alloc thunks + 13 static-guard dispatch blocks | single edge: NotTaken of `0xbb8ffa1` (`0xbb8ff44`); interior entries from C1/C2 at `0xbb90a96` and the 12 dispatch block starts `0xbb90afe..0xbb90fe9` |
+| C1 | `0xbb8eb70..0xbb8ffa7` | `0x1437` | entry + body part 1 (prologue, arg capture, state machine, switch, first guard retries) | function entry; 15 back-edges from C3 at interior block starts (enumerated above) |
+| C2 | `0xbb8ffa7..0xbb90a47` | `0xaa0` | body part 2 (copies, object construct `0xbb9047f`, cleanup) + epilogue/`ret` | single edge: NotTaken of `jne 0xbb8ffa1` (block `0xbb8ff44`); one interior entry from C3 at `0xbb9047f` |
+| C3 | `0xbb90a47..0xbb918d8` | `0xe91` | tail alloc thunks + 13 static-guard dispatch blocks | single edge: Taken of `jne 0xbb8ffa1` (block `0xbb8ff44`); interior entries from C1/C2 at `0xbb90a96` and the 12 dispatch block starts `0xbb90afe..0xbb90fe9` |
 
 Boundary justification:
 
-- `0xbb8ff15` is a block start with exactly one predecessor: the NotTaken edge of block `0xbb8eef2` (terminator `0xbb8ff11`). [V cfg]
-- `0xbb90a47` is a block start with exactly one predecessor: the NotTaken edge of `jne` at `0xbb8ffa1` (block `0xbb8ff44`). [V cfg]
+- `0xbb8ffa7` is a block start with exactly one predecessor: the NotTaken edge of `jne` at `0xbb8ffa1` (block `0xbb8ff44`). This is a cleaner boundary than `0xbb8ff15`, which has two conditional predecessors (`0xbb8feb0` and `0xbb8fed4`). [V cfg]
+- `0xbb90a47` is a block start with exactly one predecessor: the Taken edge of the same `jne` at `0xbb8ffa1` (block `0xbb8ff44`). [V cfg]
 
-Live state at `0xbb8ff15`: `rbp` (frame base), `rbx`, `rsi`, `rdi`, `r12`, `r13`, `r14`, `r15`; `xmm6-xmm15` only in their frame slots; entire `0x1488` frame; `[rbp+0xE0]` is tested for null immediately at the boundary. [V disasm]
+Live state at `0xbb8ffa7`: `rax = 0xF43FDB0` (stored at `0xbb8ff7d  lea rax,[0xF43FDB0]` and consumed at `0xbb8ffae  mov [rbp+0x6B0],rax`), `rbp` (frame base), `rbx`, `rsi`, `rdi`, `r12`, `r13`, `r14`, `r15`; `xmm6-xmm15` only in their frame slots; entire `0x1488` frame; `[rbp+0x348]` string_view, `[rbp+0x880]` string, `[rbp+0x1310]` string are live. [V disasm]
 
 Live state at `0xbb90a47`: `rbp`, `rbx`, `rsi`, `rdi`, `r12`-`r15`; `xmm6-xmm15` in frame; full frame; `[rbp+0x6E8] != 0` (the `jne` guard that selects this path); alloc results (`rax`) return into C1 at `0xbb8f546`, `0xbb8fabc`, `0xbb9047f`. [V disasm]
 
@@ -166,4 +166,4 @@ Honest limitation [I]: a strict single-entry contiguous partition is impossible 
 
 ## Reversed source (complete)
 
-Not written at PLAN stage. Chunk lift order: C1 (`0xbb8eb70..0xbb8ff15`), then C2 (`0xbb8ff15..0xbb90a47`), then C3 (`0xbb90a47..0xbb918d8`). The three chunks must preserve the cross-chunk register/stack state listed above and must share the single frame layout from this dossier. [I plan]
+Not written at PLAN stage. Chunk lift order: C1 (`0xbb8eb70..0xbb8ffa7`), then C2 (`0xbb8ffa7..0xbb90a47`), then C3 (`0xbb90a47..0xbb918d8`). The three chunks must preserve the cross-chunk register/stack state listed above and must share the single frame layout from this dossier. [I plan]
