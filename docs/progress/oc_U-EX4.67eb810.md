@@ -1,17 +1,17 @@
 ## NEXT
-DONE
+Resolve boundary classification for VCRUNTIME import 0xEEC6E70; its thunk jumps through slot 0xF9A8A70 to VCRUNTIME140.dll!__std_type_info_name. It is absent from both lift and boundary tables, so stop before implementing/registering a lift that cannot satisfy the call-target rule. 0xEEC7570 is resolved by the import table as strlen (api-ms-win-crt-string-l1-1-0.dll).
 
 ## FILES
 - docs/progress/oc_U-EX4.67eb810.md
-- src/client/features/render/native/framebuilder/sub_67eb810.h
-- src/client/features/render/native/framebuilder/sub_67eb810.cpp
 
 ## LIFTCHECK
-LIFTCHECK FAIL 0x67eb810: dossier has no 'Reversed source' section; no registry entry; no layout assertion; verify_oc real:<no instruction at rva>
+Pending rerun below.
 
 ## UNRESOLVED CALL
-- 0xEEC6E70 at 0x67eb8a7 (call 0xEEC6E70): neither lifted nor boundary
-- 0xEEC7570 at 0x67eb8b9 (call 0xEEC7570): neither lifted nor boundary
-- 0xE935700 at 0x67ebc8f/0x67ebceb/0x67ebd3e/0x67ebd7d/0x67ebdbc/0x67ebdfb (call 0xE935700): neither lifted nor boundary
+- 0xEEC6E70 at 0x67EB8A7: target thunk uses slot 0xF9A8A70, resolved by peimports.py to VCRUNTIME140.dll!__std_type_info_name; target has no native_functions.tsv or native_boundary.tsv row.
 
-## CLOSES? NO: unresolved calls (0xEEC6E70, 0xEEC7570, 0xE935700) not in lift set or boundary table; full hand-lift of 0x7f1 bytes not completed this pass.
+## TOOL REQUESTS
+None
+GATE FAIL 0x67EB810: liftcheck failed for 0x67EB810; no layout static_assert for 0x67EB810; no LIFT_FN registry line (the testing DLL cannot run the function)
+
+CLOSES? NO 0xEEC6E70 targets VCRUNTIME140.dll!__std_type_info_name and is absent from native lift and boundary classifications.

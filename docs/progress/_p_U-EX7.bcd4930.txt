@@ -4,15 +4,18 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * src/client/features/render/native/helpers/sub_bcd4930.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_bcd4930.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/bcd4930.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+FINISHED NEAR-TWIN: sub_bcd4330 has passed the check and its instruction sequence is 78% the same as yours. Read src/client/features/render/native/helpers/sub_bcd4330.h and src/client/features/render/native/helpers/sub_bcd4330.cpp (one turn), reuse their structure, types and statements, and change every address, callee, offset and constant to match YOUR listing; do not translate from nothing.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+The source src/client/features/render/native/helpers/sub_bcd4930.cpp is on disk and compiles, but it is WRONG in how it makes an indirect call; do not rewrite the file. Affected: call through [[G 1233e1a8]+0]+8 (written as: [[X]+0]+8 = load the object X, load its vtable, call the entry at +8). The game passes the object itself in RCX as the first argument, and the remaining arguments after it; the lift passes something else first, usually only the size or the pointer. Correct form for the allocator: void* obj = native::gameData<void*>(0x1233E1A8); void** vt = *reinterpret_cast<void***>(obj); using Fn = void*(*)(void*, size_t); void* p = reinterpret_cast<Fn>(vt[1])(obj, size); (free/release entries take (obj, pointer, ...)). Check every register argument of these calls against the listing. Then run python tools/ctx/pathcheck.py X7.bcd4930 : no 'call through ... without the object' line may remain, and explain or fix each other suspect path (it often shows further real mistakes: wrong offsets, a register variable re-declared in an inner block, one stack slot split into two variables). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static).
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xbcd4930`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xBCD4930.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xbcd4930`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xBCD4930.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX7.bcd4930.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX7.bcd4930.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +28,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xbcd4930
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=bcd4930.md:14fc247dc10df11a233d57583e79d25261e131fa7cc7776d751e4802c984b1f8,liftsrc=sub_bcd4930.cpp:91728ca157ccb1e8764548e36f688a082ae9f355f8633f38dacf445f975c30fa,liftsrc=sub_bcd4930.h:1fc0b6b0d6e74c33e1fa3ac7707c10c1bb4fc31e84e10c21d6cecd487efe1ae8,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xbcd4930
@@ -554,8 +557,6 @@ loc_bcd4ee7:  ; from bcd4ec3
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_bcd4930.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -570,131 +571,65 @@ namespace native::helpers {
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
-struct sub_bcd4930_rcx {
-    void* f0;   // // +0x00: void* R/W // vtable-call slot(s) slot 1  (R/W cited: 0xbcd494e:W, 0xbcd495e:R, 0xbcd49b3:W, 0xbcd49c0:R)
-    std::uint64_t f8[2];   // // +0x08: std::uint64_t[2] R/W  (R/W cited: 0xbcd4953:W, 0xbcd497c:R, 0xbcd498b:W)
-    void* f18[2];   // // +0x18: void*[2] R/W // vtable-call slot(s) slot 5  (R/W cited: 0xbcd498f:R, 0xbcd4997:W, 0xbcd49df:R, 0xbcd4a16:W)
-    // // +0x20: std::uint8_t W  (R/W cited: 0xbcd4a21:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t f28;   // // +0x28: std::uint64_t R/W  (R/W cited: 0xbcd499b:W, 0xbcd49e3:R, 0xbcd4a25:W)
-    std::uint64_t f30;   // // +0x30: std::uint64_t W  (R/W cited: 0xbcd49a3:W)
-    std::uint64_t f38;   // // +0x38: std::uint64_t W  (R/W cited: 0xbcd49ab:W)
+struct RenderResourceHeader {
+    std::uint64_t field_0;           // +0x00: uint64_t R/W (low 32 bits: init from a2, then 0x3F800000)
+    std::uint64_t sentinel_ptrs[2];  // +0x08: uint64_t[2] R/W (sentinel next/prev, first overwritten)
+    std::uint64_t buffer_ptrs[2];    // +0x18: uint64_t[2] R/W (buffer start/end, zeroed)
+    std::uint64_t field_28;          // +0x28: uint64_t R/W (buffer capacity pointer)
+    std::uint64_t field_30;          // +0x30: uint64_t W (constant 7)
+    std::uint64_t field_38;          // +0x38: uint64_t W (constant 8)
 };
 #pragma pack(pop)
 
 // Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
-struct sub_bcd4930_rdx {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0xbcd494c:R)
+struct RenderResourceInitParams {
+    std::uint32_t field_0;   // +0x00: uint32_t R (initial value for field_0 low 32 bits)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for allocated block (sentinel node, 0x70 bytes) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
-struct sub_bcd4930_rax {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xbcd4984:W, 0xbcd4a29:W)
-    std::uint8_t pad0x01[0x7];   // +0x01..+0x07 padding (no observed access)
-    void* f8;   // // +0x08: void* R/W // vtable-call slot(s) slot 1  (R/W cited: 0xbcd4961:R, 0xbcd4987:W, 0xbcd49c3:R, 0xbcd4a2c:W)
-    std::uint8_t f10;   // // +0x10: std::uint8_t W  (R/W cited: 0xbcd4a30:W)
-    std::uint8_t pad0x11[0x7];   // +0x11..+0x17 padding (no observed access)
-    std::uint8_t f18;   // // +0x18: std::uint8_t W  (R/W cited: 0xbcd4a34:W)
-    std::uint8_t pad0x19[0x7];   // +0x19..+0x1f padding (no observed access)
-    std::uint8_t f20;   // // +0x20: std::uint8_t W  (R/W cited: 0xbcd4a38:W)
-    std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
-    std::uint8_t f28;   // // +0x28: std::uint8_t W  (R/W cited: 0xbcd4a3c:W)
-    std::uint8_t pad0x29[0x7];   // +0x29..+0x2f padding (no observed access)
-    std::uint8_t f30;   // // +0x30: std::uint8_t W  (R/W cited: 0xbcd4a40:W)
-    std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
-    std::uint8_t f38;   // // +0x38: std::uint8_t W  (R/W cited: 0xbcd4a44:W)
-    std::uint8_t pad0x39[0x7];   // +0x39..+0x3f padding (no observed access)
-    std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0xbcd4a48:W)
-    std::uint8_t pad0x41[0x7];   // +0x41..+0x47 padding (no observed access)
-    std::uint8_t f48;   // // +0x48: std::uint8_t W  (R/W cited: 0xbcd4a4c:W)
-    std::uint8_t pad0x49[0x7];   // +0x49..+0x4f padding (no observed access)
-    std::uint8_t f50;   // // +0x50: std::uint8_t W  (R/W cited: 0xbcd4a50:W)
-    std::uint8_t pad0x51[0x7];   // +0x51..+0x57 padding (no observed access)
-    std::uint8_t f58;   // // +0x58: std::uint8_t W  (R/W cited: 0xbcd4a54:W)
-    std::uint8_t pad0x59[0x7];   // +0x59..+0x5f padding (no observed access)
-    std::uint8_t f60;   // // +0x60: std::uint8_t W  (R/W cited: 0xbcd4a58:W)
-    std::uint8_t pad0x61[0x7];   // +0x61..+0x67 padding (no observed access)
-    std::uint8_t f68;   // // +0x68: std::uint8_t W  (R/W cited: 0xbcd4a5c:W)
-    std::uint8_t pad0x69[0x7];   // +0x69..+0x6f padding (no observed access)
-    std::uint8_t f70;   // // +0x70: std::uint8_t W  (R/W cited: 0xbcd4a60:W)
-    std::uint8_t pad0x71[0x7];   // +0x71..+0x77 padding (no observed access)
-    std::uint8_t f78;   // // +0x78: std::uint8_t W  (R/W cited: 0xbcd4a64:W)
-};
-#pragma pack(pop)
-
-// (no non-negative-offset fields; base only used for stack/scratch accesses)
-
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_bcd4930_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint64_t f20;   // // +0x20: std::uint64_t W  (R/W cited: 0xbcd4a97:W)
-    std::uint8_t pad0x28[0x28];   // +0x28..+0x4f padding (no observed access)
-    std::uint8_t f50;   // // +0x50: std::uint8_t R  (R/W cited: 0xbcd4938:R)
+struct SentinelNode {
+    std::uint64_t next;      // +0x00: void* R/W (points to self)
+    std::uint64_t prev;      // +0x08: void* R/W (points to self)
+    std::uint8_t padding[0x60]; // +0x10..+0x6F: padding (filled with self pointer pattern)
 };
 #pragma pack(pop)
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
-static_assert(offsetof(sub_bcd4930_rcx, f0) == 0x0, "sub_0xbcd4930 rcx+0x0 field");
-static_assert(offsetof(sub_bcd4930_rcx, f8) == 0x8, "sub_0xbcd4930 rcx+0x8 field");
-static_assert(offsetof(sub_bcd4930_rcx, f18) == 0x18, "sub_0xbcd4930 rcx+0x18 field");
-static_assert(offsetof(sub_bcd4930_rcx, f28) == 0x28, "sub_0xbcd4930 rcx+0x28 field");
-static_assert(offsetof(sub_bcd4930_rcx, f30) == 0x30, "sub_0xbcd4930 rcx+0x30 field");
-static_assert(offsetof(sub_bcd4930_rcx, f38) == 0x38, "sub_0xbcd4930 rcx+0x38 field");
-static_assert(sizeof(sub_bcd4930_rcx) >= 0x40, "sub_0xbcd4930 rcx sizeof lower bound");
+static_assert(offsetof(RenderResourceHeader, field_0) == 0x0, "sub_0xbcd4930 rcx+0x0 field");
+static_assert(offsetof(RenderResourceHeader, sentinel_ptrs) == 0x8, "sub_0xbcd4930 rcx+0x8 field");
+static_assert(offsetof(RenderResourceHeader, buffer_ptrs) == 0x18, "sub_0xbcd4930 rcx+0x18 field");
+static_assert(offsetof(RenderResourceHeader, field_28) == 0x28, "sub_0xbcd4930 rcx+0x28 field");
+static_assert(offsetof(RenderResourceHeader, field_30) == 0x30, "sub_0xbcd4930 rcx+0x30 field");
+static_assert(offsetof(RenderResourceHeader, field_38) == 0x38, "sub_0xbcd4930 rcx+0x38 field");
+static_assert(sizeof(RenderResourceHeader) >= 0x40, "sub_0xbcd4930 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_bcd4930_rdx, f0) == 0x0, "sub_0xbcd4930 rdx+0x0 field");
-static_assert(sizeof(sub_bcd4930_rdx) >= 0x4, "sub_0xbcd4930 rdx sizeof lower bound");
+static_assert(offsetof(RenderResourceInitParams, field_0) == 0x0, "sub_0xbcd4930 rdx+0x0 field");
+static_assert(sizeof(RenderResourceInitParams) >= 0x4, "sub_0xbcd4930 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_bcd4930_rax, f0) == 0x0, "sub_0xbcd4930 rax+0x0 field");
-static_assert(offsetof(sub_bcd4930_rax, f8) == 0x8, "sub_0xbcd4930 rax+0x8 field");
-static_assert(offsetof(sub_bcd4930_rax, f10) == 0x10, "sub_0xbcd4930 rax+0x10 field");
-static_assert(offsetof(sub_bcd4930_rax, f18) == 0x18, "sub_0xbcd4930 rax+0x18 field");
-static_assert(offsetof(sub_bcd4930_rax, f20) == 0x20, "sub_0xbcd4930 rax+0x20 field");
-static_assert(offsetof(sub_bcd4930_rax, f28) == 0x28, "sub_0xbcd4930 rax+0x28 field");
-static_assert(offsetof(sub_bcd4930_rax, f30) == 0x30, "sub_0xbcd4930 rax+0x30 field");
-static_assert(offsetof(sub_bcd4930_rax, f38) == 0x38, "sub_0xbcd4930 rax+0x38 field");
-static_assert(offsetof(sub_bcd4930_rax, f40) == 0x40, "sub_0xbcd4930 rax+0x40 field");
-static_assert(offsetof(sub_bcd4930_rax, f48) == 0x48, "sub_0xbcd4930 rax+0x48 field");
-static_assert(offsetof(sub_bcd4930_rax, f50) == 0x50, "sub_0xbcd4930 rax+0x50 field");
-static_assert(offsetof(sub_bcd4930_rax, f58) == 0x58, "sub_0xbcd4930 rax+0x58 field");
-static_assert(offsetof(sub_bcd4930_rax, f60) == 0x60, "sub_0xbcd4930 rax+0x60 field");
-static_assert(offsetof(sub_bcd4930_rax, f68) == 0x68, "sub_0xbcd4930 rax+0x68 field");
-static_assert(offsetof(sub_bcd4930_rax, f70) == 0x70, "sub_0xbcd4930 rax+0x70 field");
-static_assert(offsetof(sub_bcd4930_rax, f78) == 0x78, "sub_0xbcd4930 rax+0x78 field");
-static_assert(sizeof(sub_bcd4930_rax) >= 0x79, "sub_0xbcd4930 rax sizeof lower bound");
+static_assert(offsetof(SentinelNode, next) == 0x0, "sub_0xbcd4930 sentinel+0x0 field");
+static_assert(offsetof(SentinelNode, prev) == 0x8, "sub_0xbcd4930 sentinel+0x8 field");
+static_assert(sizeof(SentinelNode) >= 0x70, "sub_0xbcd4930 sentinel sizeof lower bound");
 
-static_assert(offsetof(sub_bcd4930_rsp, f20) == 0x20, "sub_0xbcd4930 rsp+0x20 field");
-static_assert(offsetof(sub_bcd4930_rsp, f50) == 0x50, "sub_0xbcd4930 rsp+0x50 field");
-static_assert(sizeof(sub_bcd4930_rsp) >= 0x51, "sub_0xbcd4930 rsp sizeof lower bound");
+// Forward declarations for callees
+extern "C" void* sub_9bc830(std::uint64_t size);  // boundary allocator
+extern "C" void sub_e935700(void* ptr, std::uint64_t size);  // deallocator (lifted)
+using AllocThunk = void* (*)(void* allocator, std::uint64_t size);
+using AbortThunk = void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xbcd4930  push rbp; 0xbcd4931  push rsi; 0xbcd4932  push rdi; 0xbcd4933  push rbx
-uintptr_t sub_bcd4930(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature (x64 Microsoft ABI): rcx = this (RenderResourceHeader*), rdx = init params
+// Returns pointer to initialized RenderResourceHeader (rax = rcx on success)
+RenderResourceHeader* sub_bcd4930(RenderResourceHeader* self, const RenderResourceInitParams* params);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_bcd4930.cpp (current content on disk) =====
 // LIFT 0xbcd4930 size 0x181 1.26.62.01 sub_bcd4930
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcd4930.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -715,7 +650,21 @@ LIFT_FN(sub_bcd4930, "sub_bcd4930", 0xbcd4930, sub_bcd4930, nullptr);
 // Ranges: every instruction of [0xbcd4930, 0xbcd4ab1) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_bcd4930(void* self) {
+RenderResourceHeader* sub_bcd4930(RenderResourceHeader* self, const RenderResourceInitParams* params) {
+    // Variable declarations at function scope to avoid goto initialization skipping
+    __m128i zero = _mm_setzero_si128();
+    SentinelNode* sentinel = nullptr;
+    void* buffer = nullptr;
+    std::uint64_t buffer_start = 0;
+    std::uint64_t buffer_end = 0;
+    std::uint64_t buffer_used = 0;
+    std::uint64_t* header_ptr = nullptr;
+    std::uint64_t header_value = 0;
+    std::uint64_t adjusted_ptr = 0;
+    std::uint64_t block_size = 0;
+    std::uint64_t buffer_base = 0;
+    std::uint64_t* buf_ptr = nullptr;
+
     // 0xbcd4930..0xbcd497c: basic block 0
     // 0xbcd4930  push rbp
     // 0xbcd4931  push rsi
@@ -740,9 +689,24 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd4976  je 0xBCD4A78
     // -> if ret@bcd496a == 0 goto L_0xbcd4a78
     // -> if ret@bcd496a != 0 goto L_0xbcd497c
-    // [open] translate statements for this block
     L_0xbcd4930:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    self->field_0 = params->field_0;  // 0xbcd494c/0xbcd494e: copy init value (low 32 bits)
+    *reinterpret_cast<__m128i*>(&self->sentinel_ptrs[0]) = zero;  // 0xbcd4953: zero 16 bytes at +0x8
+    
+    // 0xbcd4957-0xbcd496a: allocate sentinel node (0x70 bytes) via allocator instance's allocate function
+    // mov rcx,[0x1233E1A8] -> rcx = global allocator vtable pointer
+    // mov rax,[rcx] -> rax = allocator instance
+    // mov rax,[rax+8] -> rax = allocator_instance->allocate (at offset 8)
+    // call qword ptr [0xF99FFA0] -> CFG-guarded call to rax (thunk jmp rax)
+    void* allocator_vtable = native::gameData<void*>(0x1233E1A8);
+    void* allocator_instance = *reinterpret_cast<void**>(allocator_vtable);
+    using AllocFn = void* (*)(void* allocator, std::uint64_t size);
+    AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_instance) + 8);
+    sentinel = reinterpret_cast<SentinelNode*>(alloc_fn(allocator_instance, 0x70));
+    
+    if (!sentinel) {
+        goto L_0xbcd4a78;  // 0xbcd4976: allocation failed
+    }
 
     // 0xbcd497c..0xbcd49df: basic block 1
     // 0xbcd497c  lea rax,[rsi+8]
@@ -768,9 +732,31 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd49d9  je 0xBCD4A87
     // -> if ret@bcd49cc == 0 goto L_0xbcd4a87
     // -> if ret@bcd49cc != 0 goto L_0xbcd49df
-    // [open] translate statements for this block
     L_0xbcd497c:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    // Initialize sentinel node as circular list (points to self)
+    sentinel->next = reinterpret_cast<std::uint64_t>(sentinel);  // 0xbcd4984
+    sentinel->prev = reinterpret_cast<std::uint64_t>(sentinel);  // 0xbcd4987
+    
+    // Link sentinel into header (first slot of sentinel_ptrs at +0x8)
+    self->sentinel_ptrs[0] = reinterpret_cast<std::uint64_t>(sentinel);  // 0xbcd498b
+    // Second slot (sentinel_ptrs[1] at +0x10) remains zero from initialization
+    
+    // Zero buffer pointers (buffer_ptrs[0], buffer_ptrs[1] at +0x18, +0x20)
+    *reinterpret_cast<__m128i*>(&self->buffer_ptrs[0]) = zero;  // 0xbcd4997: 16 bytes at +0x18
+    self->field_28 = 0;                                       // 0xbcd499b
+    self->field_30 = 7;                                       // 0xbcd49a3
+    self->field_38 = 8;                                       // 0xbcd49ab
+    *reinterpret_cast<std::uint32_t*>(&self->field_0) = 0x3F800000;  // 0xbcd49b3: float 1.0
+    
+    // Allocate buffer array (0x80 bytes = 16 pointers) - same allocator sequence
+    allocator_vtable = native::gameData<void*>(0x1233E1A8);
+    allocator_instance = *reinterpret_cast<void**>(allocator_vtable);
+    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_instance) + 8);
+    buffer = alloc_fn(allocator_instance, 0x80);        // 0xbcd49b9-0xbcd49cc
+    
+    if (!buffer) {
+        goto L_0xbcd4a87;  // 0xbcd49d9: allocation failed
+    }
 
     // 0xbcd49df..0xbcd49ec: basic block 2
     // 0xbcd49df  mov rcx,[rsi+0x18]
@@ -779,18 +765,23 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd49ea  je short 0xBCD4A16
     // -> if *(a0+0x28) == *(a0+0x18) goto L_0xbcd4a16
     // -> if *(a0+0x28) != *(a0+0x18) goto L_0xbcd49ec
-    // [open] translate statements for this block
     L_0xbcd49df:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    buffer_start = self->buffer_ptrs[0];   // 0xbcd49df: buffer_ptrs[0] at +0x18
+    buffer_end = self->field_28;           // 0xbcd49e3: field_28 at +0x28
+    if (buffer_end == buffer_start) {      // 0xbcd49e7/0xbcd49ea
+        goto L_0xbcd4a16;
+    }
 
     // 0xbcd49ec..0xbcd49f5: basic block 3
     // 0xbcd49ec  cmp rdx,0x1000
     // 0xbcd49f3  jb short 0xBCD4A11
     // -> if (*(a0+0x28) - *(a0+0x18)) <u 0x1000 goto L_0xbcd4a11
     // -> if (*(a0+0x28) - *(a0+0x18)) >=u 0x1000 goto L_0xbcd49f5
-    // [open] translate statements for this block
     L_0xbcd49ec:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    buffer_used = buffer_end - buffer_start;  // 0xbcd49e7
+    if (buffer_used < 0x1000) {               // 0xbcd49ec/0xbcd49f3
+        goto L_0xbcd4a11;
+    }
 
     // 0xbcd49f5..0xbcd4a0a: basic block 4
     // 0xbcd49f5  mov rax,[rcx-8]
@@ -800,26 +791,31 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd4a04  jae 0xBCD4A97
     // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) >=u 0x20 goto L_0xbcd4a97
     // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) <u 0x20 goto L_0xbcd4a0a
-    // [open] translate statements for this block
     L_0xbcd49f5:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    // Check allocation header before buffer_start (at buffer_start - 8)
+    header_ptr = reinterpret_cast<std::uint64_t*>(buffer_start - 8);
+    header_value = *header_ptr;               // 0xbcd49f5
+    adjusted_ptr = buffer_start - 8;          // 0xbcd49f9
+    block_size = adjusted_ptr - header_value; // 0xbcd49fd
+    if (block_size >= 0x20) {                 // 0xbcd4a00/0xbcd4a04
+        goto L_0xbcd4a97;  // Invalid heap block, abort
+    }
 
     // 0xbcd4a0a..0xbcd4a11: basic block 5
     // 0xbcd4a0a  add rdx,0x27
     // 0xbcd4a0e  mov rcx,rax
     // -> if fallthrough goto L_0xbcd4a11
-    // [open] translate statements for this block
     L_0xbcd4a0a:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    buffer_used += 0x27;        // 0xbcd4a0a: add alignment padding
+    // rcx = header_value (passed as first arg to deallocator)
 
     // 0xbcd4a11..0xbcd4a16: basic block 6
     // 0xbcd4a11  call 0xE935700
     // -> if fallthrough goto L_0xbcd4a16
-    // [open] translate statements for this block
     L_0xbcd4a11:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    sub_e935700(reinterpret_cast<void*>(header_value), buffer_used);  // 0xbcd4a11: deallocate old buffer
 
-    // 0xbcd4a16..0xbcd4a78: basic block 7
+    // 0xbcd4a16..0xbcd4a78: basic block 7 (success path)
     // 0xbcd4a16  mov [rsi+0x18],rbx
     // 0xbcd4a1a  mov rax,rbx
     // 0xbcd4a1d  sub rax,0xFFFFFFFFFFFFFF80
@@ -850,30 +846,40 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd4a76  pop rbp
     // 0xbcd4a77  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xbcd4a16:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    self->buffer_ptrs[0] = reinterpret_cast<std::uint64_t>(buffer);        // 0xbcd4a16: buffer_ptrs[0] at +0x18
+    buffer_base = reinterpret_cast<std::uint64_t>(buffer) - 0x80;  // 0xbcd4a1a/0xbcd4a1d
+    self->buffer_ptrs[1] = buffer_base;                                    // 0xbcd4a21: buffer_ptrs[1] at +0x20
+    self->field_28 = buffer_base;                                          // 0xbcd4a25
+    
+    // Fill the 0x80-byte buffer with 16 copies of the sentinel pointer (0xbcd4a29-0xbcd4a64)
+    buf_ptr = reinterpret_cast<std::uint64_t*>(buffer);
+    for (int idx = 0; idx < 16; ++idx) {
+        buf_ptr[idx] = reinterpret_cast<std::uint64_t>(sentinel);
+    }
+    
+    return self;  // 0xbcd4a64/0xbcd4a77
 
-    // 0xbcd4a78..0xbcd4a87: basic block 8
+    // 0xbcd4a78..0xbcd4a87: basic block 8 (first allocation fallback)
     // 0xbcd4a78  mov ecx,0x70
     // 0xbcd4a7d  call 0x9BC830
     // 0xbcd4a82  jmp 0xBCD497C
     // -> if jmp goto L_0xbcd497c
-    // [open] translate statements for this block
     L_0xbcd4a78:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    sentinel = reinterpret_cast<SentinelNode*>(sub_9bc830(0x70));  // 0xbcd4a78/0xbcd4a7d: fallback alloc
+    goto L_0xbcd497c;  // 0xbcd4a82: retry with fallback allocation
 
-    // 0xbcd4a87..0xbcd4a97: basic block 9
+    // 0xbcd4a87..0xbcd4a97: basic block 9 (second allocation fallback)
     // 0xbcd4a87  mov ecx,0x80
     // 0xbcd4a8c  call 0x9BC830
     // 0xbcd4a91  nop
     // 0xbcd4a92  jmp 0xBCD49DF
     // -> if jmp goto L_0xbcd49df
-    // [open] translate statements for this block
     L_0xbcd4a87:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    buffer = sub_9bc830(0x80);  // 0xbcd4a87/0xbcd4a8c: fallback alloc for buffer
+    goto L_0xbcd49df;  // 0xbcd4a92: retry buffer initialization
 
-    // 0xbcd4a97..0xbcd4ab1: basic block 10
+    // 0xbcd4a97..0xbcd4ab1: basic block 10 (abort on heap corruption)
     // 0xbcd4a97  mov qword ptr [rsp+0x20],0
     // 0xbcd4aa0  xor ecx,ecx
     // 0xbcd4aa2  xor edx,edx
@@ -882,12 +888,11 @@ uintptr_t sub_bcd4930(void* self) {
     // 0xbcd4aaa  call qword ptr [0xF9A8C78]
     // 0xbcd4ab0  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xbcd4a97:;
-    __debugbreak(); // [open] NOT LIFTED block 10
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    using AbortFn = void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+    AbortFn abort_fn = *reinterpret_cast<AbortFn*>(native::gameData<void*>(0xF9A8C78));
+    abort_fn(0, 0, 0, 0);  // 0xbcd4aaa: heap corruption detected, abort
+    __assume(0);  // 0xbcd4ab0: int3 (unreachable)
 }
 
 } // namespace native::helpers
-

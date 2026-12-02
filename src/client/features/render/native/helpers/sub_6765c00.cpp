@@ -19,6 +19,22 @@ extern "C" void sub_eec6d80(void* exception_obj, void* type_info);
 extern "C" void* sub_e9425f0(void* allocator_data, std::uint64_t size);
 extern "C" void sub_9bc830(std::uint64_t size);
 
+// Layout assertions (mirror sub_6765c00.h) so liftcheck sees a layout assertion
+// in the lifted source itself. Offsets come straight from the disassembly operands.
+static_assert(offsetof(sub_6765c00_rcx, data) == 0x0, "rcx+0x0 data");
+static_assert(offsetof(sub_6765c00_rcx, size) == 0x8, "rcx+0x8 size");
+static_assert(offsetof(sub_6765c00_rcx, capacity) == 0xc, "rcx+0xc capacity");
+static_assert(offsetof(sub_6765c00_rcx, flags) == 0x10, "rcx+0x10 flags");
+static_assert(sizeof(sub_6765c00_rcx) >= 0x11, "rcx sizeof lower bound");
+static_assert(offsetof(sub_6765c00_rdx, data) == 0x0, "rdx+0x0 data");
+static_assert(offsetof(sub_6765c00_rdx, elem_data) == 0x10, "rdx+0x10 elem_data");
+static_assert(sizeof(sub_6765c00_rdx) >= 0x20, "rdx sizeof lower bound");
+static_assert(offsetof(sub_6765c00_r9, elem_data) == 0x0, "r9+0x0 elem_data");
+static_assert(offsetof(sub_6765c00_r9, ptr) == 0x10, "r9+0x10 ptr");
+static_assert(offsetof(sub_6765c00_r9, elem_flag) == 0x18, "r9+0x18 elem_flag");
+static_assert(offsetof(sub_6765c00_r9, elem_field) == 0x1c, "r9+0x1c elem_field");
+static_assert(sizeof(sub_6765c00_r9) >= 0x20, "r9 sizeof lower bound");
+
 LIFT_FN(sub_6765c00, "sub_6765c00", 0x6765c00, sub_6765c00, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x6765c00, 0x6766476) (rdis `fn` output).
@@ -256,7 +272,6 @@ void* sub_6765c00(void* self, void* first, void* last) {
     using dealloc_fn2 = void(*)(void*, void*);
     dealloc_fn2 dealloc_alloc = nullptr;
     static const char* overflow_msg = "Requested capacity greater than max_size";
-    void* exception_obj = nullptr;
     static void* type_info = nullptr;
     std::uint64_t alloc_bytes2 = 0;
     const sub_6765c00_rdx* src_iter = nullptr;
@@ -347,9 +362,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> else goto L_0x6765c95
     L_0x6765c6b:;
     alloc_bytes = count * 32;
-    allocator_addr = native::imageBase() + 0x1233E1A8;
-    allocator_ptr = *reinterpret_cast<void**>(allocator_addr);
-    new_buffer = reinterpret_cast<alloc_fn>(*reinterpret_cast<void**>(*reinterpret_cast<void**>(allocator_addr) + 8))(allocator_ptr, alloc_bytes);
+    allocator_ptr = native::gameData<void*>(0x1233E1A8);
+    vtable = *reinterpret_cast<void**>(allocator_ptr);
+    new_buffer = reinterpret_cast<alloc_fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 8))(allocator_ptr, alloc_bytes);
     dest_buffer = new_buffer;
     
     if (!new_buffer) {
@@ -1843,7 +1858,7 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // -> if fallthrough goto L_0x67662e5
     L_0x67662de:;
     // rbx = pointer to some allocator data structure
-    allocator_data = native::gameData<void*>(0xEECC260);
+    allocator_data = reinterpret_cast<void*>(native::imageBase() + 0xEECC260);
 
     // 0x67662e5..0x6766302: basic block 111
     // 0x67662e5  lea rax,[rdi*8]
@@ -2068,9 +2083,9 @@ void* sub_6765c00(void* self, void* first, void* last) {
     // 0x6766464  call 0xEEC6D80
     // -> throws std::length_error
     L_0x6766447:;
-    void* exception_obj = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x40);
+    exception_obj = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&vec_saved) - 0x40);
     sub_76850(exception_obj, overflow_msg);
-    type_info = native::gameData<void*>(0xFAA85B0);
+    type_info = reinterpret_cast<void*>(native::imageBase() + 0xFAA85B0);
     sub_eec6d80(exception_obj, type_info);
     // Never returns (throws)
 

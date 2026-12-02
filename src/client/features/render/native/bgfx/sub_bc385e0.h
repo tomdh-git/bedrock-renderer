@@ -103,3 +103,9 @@ static_assert(sizeof(Bc385e0SmallString) == 0x10, "bc385e0: small-string size 0x
 extern "C" void* sub_bc385e0(void* a0, void* a1, void* a2, void* a3);
 
 } // namespace native::bgfx
+
+// lift-set callee (passes/sub_5669770): straight-line copy of exactly [0x00, 0x124)
+// bytes from src to dst, returns dst; called as ::native::sub_5669770 from sub_bc385e0.
+namespace native {
+void* sub_5669770(void* dst, const void* src);
+}

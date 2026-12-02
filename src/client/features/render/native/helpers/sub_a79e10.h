@@ -177,6 +177,6 @@ static_assert(sizeof(sub_a79e10_rsp) >= 0x51, "sub_0xa79e10 rsp sizeof lower bou
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0xa79e10  push rbp; 0xa79e11  push r15; 0xa79e13  push r14; 0xa79e15  push r13
-uintptr_t sub_a79e10(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void sub_a79e10(void* self);
 
 } // namespace native::helpers

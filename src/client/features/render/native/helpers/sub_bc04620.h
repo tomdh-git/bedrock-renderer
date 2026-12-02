@@ -222,10 +222,10 @@ static_assert(sizeof(sub_bc04620_rsp) >= 0x41, "sub_0xbc04620 rsp sizeof lower b
 //   - sub_75720's return (a pointer) when *(a2+8) is negative (allocator fatal path);
 //   - sub_56c9fc0's return (= this) on the normal copy path.
 // Arguments: (void* this, void* a1, void* a2, void* a3).
-uintptr_t sub_bc04620(void* self, void* a1, void* a2, void* a3);
+void* sub_bc04620(void* self, void* a1, void* a2, void* a3);
 
 // Boundary callees (native_boundary.tsv): prototypes only, defined by the game.
 void* sub_75720();
-void sub_9bc830(void* size);
+void sub_9bc830(std::uintptr_t size);
 
 } // namespace native::helpers

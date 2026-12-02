@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bcd4d20, reverse-engineered from the disassembly
@@ -43,7 +46,6 @@ struct sub_bcd4d20_block {
     std::uint8_t  pad0x04[0x4];
     std::uint64_t ptr0[2];   // +0x08
     std::uint64_t len0[2];   // +0x18
-    // +0x28 covered by f28 below
     std::uint64_t extra;     // +0x28
     std::uint64_t ptr1[2];   // +0x30
     std::uint64_t len1[2];   // +0x40

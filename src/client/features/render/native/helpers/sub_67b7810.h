@@ -15,7 +15,7 @@ struct sub_67b7810_rcx {
     void* list_head;          // +0x08: sentinel node of the intrusive list (W 0x67b7873, R 0x67b7915, 0x67b7a6d, 0x67b7aea)
     std::uint64_t size;       // +0x10: element count (W 0x67b783e, R 0x67b795e, 0x67b7996, RW 0x67b7ac4)
     void* buckets;            // +0x18: bucket array begin (W 0x67b787b, R 0x67b7919, 0x67b7a71, 0x67b7ada)
-    void* buckets_end;        // +0x20: bucket array end (W 0x67b787b, R 0x67b7a71 family)
+    void* buckets_end;        // +0x20: bucket array end (W 0x67b787b)
     void* buckets_cap;        // +0x28: bucket array capacity end (W 0x67b787f)
     std::uint64_t mask;       // +0x30: bucket mask (W 0x67b788b, R 0x67b790e, 0x67b7a66, 0x67b7ade)
     std::uint64_t bound;      // +0x38: load bound (W 0x67b7893, R 0x67b79c9)

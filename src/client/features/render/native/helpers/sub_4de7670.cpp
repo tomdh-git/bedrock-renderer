@@ -93,7 +93,7 @@ uintptr_t sub_4de7670(void* self) {
     // -> if *(&data_128c5038) == 0 goto L_0x4de76dc
     // -> if *(&data_128c5038) != 0 goto L_0x4de76b0
     L_0x4de7670:;
-    objA = gameData<sub_3b2020_state*>(GLOBAL_OBJ_A);
+    objA = reinterpret_cast<sub_3b2020_state*>(native::imageBase() + 0x128c4fd0);
     reinterpret_cast<SubE943178_t>(native::boundaryAddress("sub_e943178"))(objA);
     _InterlockedIncrement64(reinterpret_cast<volatile long long*>(native::imageBase() + GLOBAL_COUNTER_B));
     reinterpret_cast<SubE94319C_t>(native::boundaryAddress("sub_e94319c"))(objA);

@@ -42,10 +42,10 @@ uintptr_t sub_1d2c10(void* self, std::uint64_t a1) {
         s->f18 = 0;
     } else {
         std::uint64_t rdi = rbx0 * 0x848;
-        void** obj = native::gameData<void**>(0x1233e1a8);
-        void** vt = reinterpret_cast<void**>(*obj);
-        auto alloc = reinterpret_cast<void*(*)(void*, std::uint64_t)>(vt[1]);
-        void* mem = alloc(*obj, rdi);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using Fn = void*(*)(void*, std::size_t);
+        void* mem = reinterpret_cast<Fn>(vt[1])(obj, rdi);
         if (rdi != 0 && mem == nullptr) {
             sub_9bc830(reinterpret_cast<void*>(rdi));
             mem = nullptr;

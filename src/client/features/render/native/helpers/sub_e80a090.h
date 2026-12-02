@@ -5,162 +5,159 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e80a090, reverse-engineered from the disassembly
-// of [0xe80a090, 0xe80ae26), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are inferred from usage.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0xe80a090, 0xe80ae26), Minecraft Windows 1.26.62.01.
+// Fields are declared at their observed offsets; padding comes AFTER each field
+// to bridge to the next field's offset (required with #pragma pack(1)).
+// offsetof() static_asserts verify every declared offset.
 
-// RendererContextD3D12 (rcx / this) - base register for the renderer context
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.
+// RendererContextD3D12 (rcx / this)
 #pragma pack(push, 1)
 struct RendererContextD3D12_sub_e80a090 {
-    std::uint64_t vtable_ptr;                    // +0x0000: vtable pointer
-    std::uint8_t pad0x0008[0x8];                 // +0x0008..+0x000f padding
-    void* field_8;                               // +0x0008: some pointer (read at 0xe80a0d0)
-    std::uint8_t pad0x0010[0x2f8b778];           // +0x0010..+0x2f8b787 padding
-    std::uint64_t* frame_index_ptr;              // +0x2f8b788: pointer to frame index/counter (R/W)
-    void* command_queue_or_device;               // +0x2f8b790: pointer to sub-object (rbx base)
-    std::uint64_t field_2f8b798;                 // +0x2f8b798: zeroed at entry (W)
-    std::uint8_t pad0x2f8b7a0[0x1998];           // +0x2f8b7a0..+0x2f8d137 padding
-    std::uint8_t allocator_init_flag;            // +0x2f8d138: byte flag (R at 0xe80a696, 0xe80ad9c)
-    std::uint8_t pad0x2f8d139[0x7];              // +0x2f8d139..+0x2f8d13f padding
-    std::uint64_t allocator_count;               // +0x2f8d140: allocator count (R/W)
-    std::uint8_t field_2f8d148;                  // +0x2f8d148: stores r8 arg (W at 0xe80a0be)
-    std::uint8_t pad0x2f8d149[0x7];              // +0x2f8d149..+0x2f8d14f padding
-    std::uint8_t field_2f8d150;                  // +0x2f8d150: set to 1 on success (W at 0xe80a663)
+    std::uint64_t vtable_ptr;                    // +0x0000
+    void* field_8;                               // +0x0008
+    std::uint8_t pad0x0010[0x2f8b778];           // +0x0010..+0x2f8b787
+    std::uint64_t* frame_index_ptr;              // +0x2f8b788
+    void* command_queue_or_device;               // +0x2f8b790
+    std::uint64_t field_2f8b798;                 // +0x2f8b798
+    std::uint8_t pad0x2f8b7a0[0x1998];           // +0x2f8b7a0..+0x2f8d137
+    std::uint64_t allocator_init_flag;           // +0x2f8d138 (qword; also zeroed as 16B at 0x2f8d138)
+    std::uint64_t allocator_count;               // +0x2f8d140
+    std::uint8_t field_2f8d148;                  // +0x2f8d148
+    std::uint8_t pad0x2f8d149[0x7];              // +0x2f8d149..+0x2f8d14f
+    std::uint8_t field_2f8d150;                  // +0x2f8d150
 };
 #pragma pack(pop)
 
-// Sub-object at rcx+0x2f8b790 (rbx base) - appears to be a command queue or device wrapper
+// Sub-object at rcx+0x2f8b790 (rbx base)
 #pragma pack(push, 1)
 struct CommandQueueWrapper_sub_e80a090 {
-    void* vtable;                                // +0x0000: vtable
-    std::uint8_t pad0x0008[0x28];                // +0x0008..+0x002f padding
-    std::uint8_t field_30;                       // +0x0030: written at 0xe80ad6b
-    std::uint8_t pad0x0031[0x143ef];             // +0x0031..+0x1441f padding
-    void* field_14420;                           // +0x14420: pointer (read at 0xe80a1d0)
-    std::uint8_t pad0x14428[0xc008];             // +0x14428..+0x2042f padding
-    std::uint64_t allocator_limit;               // +0x20430: compared to 0xC (R at 0xe80a203, 0xe80a46a)
+    void* vtable;                                // +0x0000
+    std::uint8_t pad0x0008[0x28];                // +0x0008..+0x002f
+    std::uint8_t field_30;                       // +0x0030
+    std::uint8_t pad0x0031[0x143ef];             // +0x0031..+0x1441f
+    void* field_14420;                           // +0x14420
+    std::uint8_t pad0x14428[0xc008];             // +0x14428..+0x2042f
+    std::uint64_t allocator_limit;               // +0x20430
+    std::uint8_t pad0x20438[0x2018];             // +0x20438..+0x2244f
+    std::uint64_t field_22450;                   // +0x22450
 };
 #pragma pack(pop)
 
-// Per-frame/allocator structure (rdi base) - 0x2CBF8 bytes each
+// Per-frame/allocator structure (rdi base)
 #pragma pack(push, 1)
 struct FrameAllocator_sub_e80a090 {
-    std::uint8_t field_0;                        // +0x0000: written at 0xe80a5be
-    std::uint8_t pad0x0001[0x7];                 // +0x0001..+0x0007 padding
-    std::uint32_t field_8;                       // +0x0008: written at 0xe80a5b3
-    std::uint8_t pad0x000c[0xc];                 // +0x000c..+0x0017 padding
-    void* field_18;                              // +0x0018: read at 0xe80a628
-    std::uint8_t pad0x0020[0x20458];             // +0x0020..+0x20477 padding
-    std::uint8_t field_20478;                    // +0x20478: written at 0xe80a224
-    std::uint8_t pad0x20479[0x7];                // +0x20479..+0x2047f padding
-    std::uint8_t field_20480;                    // +0x20480: read at 0xe80a24a, 0xe80a396
-    std::uint8_t pad0x20481[0x1fff];             // +0x20481..+0x2247f padding
-    std::uint64_t field_22480[2];                // +0x22480: xmm6 zeroed (W at 0xe80a22a, R at 0xe80a25c)
-    std::uint64_t field_22490;                   // +0x22490: zeroed (W at 0xe80a231)
-    std::uint8_t field_22498;                    // +0x22498: read at 0xe80a100
-    std::uint8_t pad0x22499[0xa72f];             // +0x22499..+0x2cbc7 padding
-    std::uint64_t field_2cbc8;                   // +0x2cbc8: zeroed (W at 0xe80a11d)
-    std::uint8_t pad0x2cbd0[0x8];                // +0x2cbd0..+0x2cbd7 padding
-    std::uint8_t field_2cbd8;                    // +0x2cbd8: zeroed (W at 0xe80a128)
-    std::uint8_t pad0x2cbd9[0x7];                // +0x2cbd9..+0x2cbdf padding
-    std::uint64_t field_2cbe0[2];                // +0x2cbe0: xmm6 zeroed (W at 0xe80a12f)
-    std::uint64_t field_2cbf0;                   // +0x2cbf0: zeroed (W at 0xe80a136)
+    std::uint8_t field_0;                        // +0x0000
+    std::uint8_t pad0x0001[0x7];                 // +0x0001..+0x0007
+    std::uint32_t field_8;                       // +0x0008
+    std::uint8_t pad0x000c[0xc];                 // +0x000c..+0x0017
+    void* field_18;                              // +0x0018
+    std::uint8_t pad0x0020[0x20458];             // +0x0020..+0x20477
+    std::uint8_t field_20478;                    // +0x20478
+    std::uint8_t pad0x20479[0x7];                // +0x20479..+0x2047f
+    std::uint8_t field_20480;                    // +0x20480
+    std::uint8_t pad0x20481[0x1fff];             // +0x20481..+0x2247f
+    std::uint64_t field_22480[2];                // +0x22480: [0]=xmm6 zeroed, [1]=field_22488
+    std::uint64_t field_22490;                   // +0x22490
+    std::uint8_t field_22498;                    // +0x22498
+    std::uint8_t pad0x22499[0xA72F];            // +0x22499..+0x2cbc7
+    std::uint64_t field_2cbc8;                   // +0x2cbc8
+    std::uint8_t pad0x2cbd0[0x8];                // +0x2cbd0..+0x2cbd7
+    std::uint8_t field_2cbd8;                    // +0x2cbd8
+    std::uint8_t pad0x2cbd9[0x7];                // +0x2cbd9..+0x2cbdf
+    std::uint64_t field_2cbe0[2];                // +0x2cbe0
+    std::uint64_t field_2cbf0;                   // +0x2cbf0
 };
 #pragma pack(pop)
 
 // Structure at rcx+8 (r14 base)
 #pragma pack(push, 1)
 struct RendererContext_plus8_sub_e80a090 {
-    std::uint64_t field_0;                       // +0x0000: read at 0xe80a5bb
-    std::uint32_t field_8;                       // +0x0008: read at 0xe80a5b3
+    std::uint64_t field_0;                       // +0x0000
+    std::uint32_t field_8;                       // +0x0008
 };
 #pragma pack(pop)
 
-// Tree/node structure (r13 base) - appears to be a red-black tree or similar
+// Tree/node structure (r13 base)
 #pragma pack(push, 1)
 struct TreeNode_sub_e80a090 {
-    std::uint64_t child_or_link[2];              // +0x0000: left/right or parent/child (R/W)
-    std::uint8_t pad0x0010[0x2];                 // +0x0010..+0x0011 padding
-    std::uint8_t color_or_flag;                  // +0x0012: read at 0xe80a880 (rbx+0x12)
-    std::uint8_t pad0x0013[0x1d];                // +0x0013..+0x002f padding
-    std::uint64_t field_30;                      // +0x0030: read at 0xe80a96b, 0xe80aca9
-    std::uint8_t pad0x0038[0x8];                 // +0x0038..+0x003f padding
-    void* vtable_slot_3;                         // +0x0040: vtable+0x30 (CreateCommandAllocator)
-    void* vtable_slot_9;                         // +0x0048: vtable+0x48
-    std::uint8_t pad0x0050[0x10];                // +0x0050..+0x005f padding
-    void* vtable_slot_12;                        // +0x0060: vtable+0x60
+    std::uint64_t child_or_link[2];              // +0x0000
+    std::uint8_t pad0x0010[0x2];                 // +0x0010..+0x0011
+    std::uint8_t color_or_flag;                  // +0x0012
+    std::uint8_t pad0x0013[0x1d];                // +0x0013..+0x002f
+    std::uint64_t field_30;                      // +0x0030
+    std::uint8_t pad0x0038[0x8];                 // +0x0038..+0x003f
+    void* vtable_slot_3;                         // +0x0040
+    void* vtable_slot_9;                         // +0x0048
+    std::uint8_t pad0x0050[0x10];                // +0x0050..+0x005f
+    void* vtable_slot_12;                        // +0x0060
 };
 #pragma pack(pop)
 
-// Tree node accessed via rax (similar to r13 but different offsets)
+// Tree node accessed via rax
 #pragma pack(push, 1)
 struct TreeNodeAlt_sub_e80a090 {
-    void* vtable_slot_1024;                      // +0x0000: vtable slot 1024
-    std::uint8_t pad0x0008[0x1ff8];              // +0x0008..+0x1fff padding
-    void* vtable_slot_1024_2;                    // +0x2000: vtable slot 1024 (chain)
-    std::uint8_t pad0x2008[0x1e440];             // +0x2008..+0x20447 padding
-    std::uint8_t field_20448;                    // +0x20448: read at 0xe80a255
-    std::uint8_t pad0x20449[0x1fff];             // +0x20449..+0x22447 padding
-    void* vtable_slot_0_or_1024;                 // +0x22448: vtable slot 0 or 1024
-    void* vtable_slot_0_1024_17545;              // +0x22450: vtable slot 0, 1024, or 17545
+    void* vtable_slot_1024;                      // +0x0000
+    std::uint8_t pad0x0008[0x1ff8];              // +0x0008..+0x1fff
+    void* vtable_slot_1024_2;                    // +0x2000
+    std::uint8_t pad0x2008[0x1e440];             // +0x2008..+0x20447
+    std::uint8_t field_20448;                    // +0x20448
+    std::uint8_t pad0x20449[0x1fff];             // +0x20449..+0x22447
+    void* vtable_slot_0_or_1024;                 // +0x22448
+    void* vtable_slot_0_1024_17545;              // +0x22450
 };
 #pragma pack(pop)
 
 // Stack frame structure (rbp base)
 #pragma pack(push, 1)
 struct StackFrame_sub_e80a090 {
-    std::uint8_t pad0x00[0x8];                   // +0x00..+0x07 padding
-    void* saved_r14_vtable_slot_6232616;         // +0x08: vtable slot 6232616
-    void* saved_r14;                             // +0x10: saved r14 (rcx+8)
-    void* saved_rcx;                             // +0x18: saved rcx/self
-    std::uint64_t saved_r15;                     // +0x20: saved r15 (self)
-    std::uint64_t scratch_28;                    // +0x28: scratch
-    void* scratch_30;                            // +0x30: scratch pointer
-    std::uint64_t scratch_38;                    // +0x38: scratch / frame index
-    void* xmm_save_area;                         // +0x40: 16-byte aligned xmm save area
-    std::uint8_t pad0x48[0x8];                   // +0x48..+0x4f padding
-    std::uint64_t scratch_50;                    // +0x50: scratch
-    std::uint64_t scratch_58;                    // +0x58: scratch
-    void* saved_rbx;                             // +0x60: saved rbx (command queue wrapper)
-    std::uint64_t const_neg2;                    // +0x68: constant -2
-    std::uint8_t saved_xmm6_low;                 // +0x70: low byte of saved xmm6
+    std::uint8_t pad0x00[0x8];                   // +0x00..+0x07
+    void* saved_r14_vtable_slot_6232616;         // +0x08
+    void* saved_r14;                             // +0x10
+    void* saved_rcx;                             // +0x18
+    std::uint64_t saved_r15;                     // +0x20
+    std::uint64_t scratch_28;                    // +0x28
+    void* scratch_30;                            // +0x30
+    std::uint64_t scratch_38;                    // +0x38
+    void* xmm_save_area;                         // +0x40
+    std::uint8_t pad0x48[0x8];                   // +0x48..+0x4f
+    std::uint64_t scratch_50;                    // +0x50
+    std::uint64_t scratch_58;                    // +0x58
+    void* saved_rbx;                             // +0x60
+    std::uint64_t const_neg2;                    // +0x68
+    std::uint8_t saved_xmm6_low;                 // +0x70
 };
 #pragma pack(pop)
 
-// Structure at r8 (another tree/array)
+// Tree array structure (r8 base)
 #pragma pack(push, 1)
 struct TreeArray_sub_e80a090 {
-    std::uint64_t field_0;                       // +0x0000: written at 0xe80a3b8, read at 0xe80a4d2, 0xe80a51c
-    std::uint8_t pad0x0008[0xbff8];              // +0x0008..+0xbfff padding
-    void* chain_ptr;                             // +0xc000: pointer chain (read multiple times)
-    std::uint8_t pad0xc008[0x14420];             // +0xc008..+0x20427 padding
-    void* field_20428;                           // +0x20428: pointer to pointer (read at 0xe80a4cb)
-    std::uint8_t pad0x20430[0x38];               // +0x20430..+0x20467 padding
-    std::uint64_t field_20468;                   // +0x20468: written at 0xe80a44f, read at 0xe80a58d
+    std::uint64_t field_0;                       // +0x0000
+    std::uint8_t pad0x0008[0xbff8];              // +0x0008..+0xbfff
+    void* chain_ptr;                             // +0xc000
+    std::uint8_t pad0xc008[0x14420];             // +0xc008..+0x20427
+    void* field_20428;                           // +0x20428
+    std::uint8_t pad0x20430[0x38];               // +0x20430..+0x20467
+    std::uint64_t field_20468;                   // +0x20468
 };
 #pragma pack(pop)
 
-// Structure at rsi
+// RSI structure
 #pragma pack(push, 1)
 struct RsiStruct_sub_e80a090 {
-    std::uint64_t field_0;                       // +0x0000: read at 0xe80a5e9, 0xe80ad5a
+    std::uint64_t field_0;                       // +0x0000
 };
 #pragma pack(pop)
 
-// Stack pointer relative (rsp base)
+// RSP relative structure
 #pragma pack(push, 1)
 struct RspRelative_sub_e80a090 {
-    std::uint8_t pad0x00[0x20];                  // +0x00..+0x1f padding
-    std::uint64_t rsp_20;                        // +0x20: written at 0xe80aa38, 0xe80ae0c
-    std::uint8_t rsp_28;                         // +0x28: written at 0xe80aa33
-    std::uint8_t pad0x29[0x7];                   // +0x29..+0x2f padding
-    std::uint8_t rsp_30;                         // +0x30: written at 0xe80aa27
-    std::uint8_t pad0x31[0x4f];                  // +0x31..+0x7f padding
-    std::uint8_t rbp_base;                       // +0x80: rbp = rsp+0x80 (read at 0xe80a0a3)
+    std::uint8_t pad0x00[0x20];                  // +0x00..+0x1f
+    std::uint64_t rsp_20;                        // +0x20
+    std::uint8_t rsp_28;                         // +0x28
+    std::uint8_t pad0x29[0x7];                   // +0x29..+0x2f
+    std::uint8_t rsp_30;                         // +0x30
+    std::uint8_t pad0x31[0x4f];                  // +0x31..+0x7f
+    std::uint8_t rbp_base;                       // +0x80
 };
 #pragma pack(pop)
 
@@ -180,7 +177,8 @@ static_assert(offsetof(CommandQueueWrapper_sub_e80a090, vtable) == 0x0, "rbx+0x0
 static_assert(offsetof(CommandQueueWrapper_sub_e80a090, field_30) == 0x30, "rbx+0x30");
 static_assert(offsetof(CommandQueueWrapper_sub_e80a090, field_14420) == 0x14420, "rbx+0x14420");
 static_assert(offsetof(CommandQueueWrapper_sub_e80a090, allocator_limit) == 0x20430, "rbx+0x20430");
-static_assert(sizeof(CommandQueueWrapper_sub_e80a090) >= 0x20438, "rbx sizeof");
+static_assert(offsetof(CommandQueueWrapper_sub_e80a090, field_22450) == 0x22450, "rbx+0x22450");
+static_assert(sizeof(CommandQueueWrapper_sub_e80a090) >= 0x22458, "rbx sizeof");
 
 static_assert(offsetof(FrameAllocator_sub_e80a090, field_0) == 0x0, "rdi+0x0");
 static_assert(offsetof(FrameAllocator_sub_e80a090, field_8) == 0x8, "rdi+0x8");
@@ -246,25 +244,16 @@ static_assert(offsetof(RspRelative_sub_e80a090, rbp_base) == 0x80, "rsp+0x80");
 static_assert(sizeof(RspRelative_sub_e80a090) >= 0x81, "rsp sizeof");
 
 // Forward declarations for callees in the lift set
-extern "C" void sub_e834330(void* rcx, void* rdx, void* r8, void* r9);  // signature [open]
-extern "C" void sub_e835f00(void* rcx, void* rdx);                        // signature [open]
-extern "C" void sub_e83b200(void* rcx, void* rdx);                        // signature [open]
-extern "C" void sub_e935700(void* rcx, void* rdx, void* r8, void* r9);    // signature [open]
-extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8, void* r9);    // memcpy
-extern "C" void sub_eec6ec0(void* rcx, void* rdx, void* r8, void* r9);    // memcpy
+extern "C" void sub_e834330(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_e835f00(void* rcx, void* rdx);
+extern "C" void sub_e83b200(void* rcx, void* rdx);
+extern "C" void sub_e935700(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_eec6ec0(void* rcx, void* rdx, void* r8, void* r9);
 
-// Boundary functions (from native_boundary.tsv)
-extern "C" void sub_75720();           // STL boundary
-extern "C" void sub_9bc830(void* rcx); // allocator boundary
+extern "C" void sub_75720();
+extern "C" void sub_9bc830(void* rcx);
 
-// Vtable thunk at 0xF99FFA0 = sub_eea6040 (guarded indirect call)
-// Called as: call qword ptr [0xF99FFA0] with rax holding the target
-// We call through the function pointer in rax directly.
-
-// Data slot at 0xF9A8C78 - function pointer called at 0xe80ae1f
-
-// Signature: x64 Microsoft ABI
-// rcx = this (RendererContextD3D12*), rdx = a1, r8 = a2, r9 = a3 (unused)
 uintptr_t sub_e80a090(void* self, void* a1, void* a2);
 
 } // namespace native::helpers

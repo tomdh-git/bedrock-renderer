@@ -107,7 +107,7 @@ L_0x56bc131:
         rax = r64((std::uintptr_t)p);                     // 0x56bc13c mov rax,[rcx]
         rax = r64(rax + 8);                               // 0x56bc13f mov rax,[rax+8]
         rdx = r14;                                        // 0x56bc143 mov rdx,r14
-        std::uintptr_t ret = reinterpret_cast<VTableFn>(rax)((void*)rcx, (void*)rdx);  // 0x56bc146 guarded call
+        std::uintptr_t ret = reinterpret_cast<VTableFn>(rax)(p, (void*)rdx);  // 0x56bc146 guarded call (rcx = object)
         rax = ret;
         if (rax == 0) goto L_0x56bc770;                   // 0x56bc14f je
     }
@@ -128,7 +128,7 @@ L_0x56bc166:
         rax = r64((std::uintptr_t)p);                     // 0x56bc16d mov rax,[rcx]
         rax = r64(rax + 8);                               // 0x56bc170 mov rax,[rax+8]
         rdx = rbx;                                        // 0x56bc174 mov rdx,rbx
-        std::uintptr_t ret = reinterpret_cast<VTableFn>(rax)((void*)rcx, (void*)rdx);  // 0x56bc177 guarded call
+        std::uintptr_t ret = reinterpret_cast<VTableFn>(rax)(p, (void*)rdx);  // 0x56bc177 guarded call (rcx = object)
         rax = ret;
         r14 = rax;                                        // 0x56bc17d mov r14,rax
         if (rax == 0) goto L_0x56bc783;                   // 0x56bc180 je
@@ -803,7 +803,7 @@ L_0x56bc798:
     // ---- Block 88: 0x56bc7b1..0x56bc7b7 ----
 L_0x56bc7b1:
     sub_1166e0();                                         // 0x56bc7b1 call sub_1166e0
-    __debugbreak();                                       // 0x56bc7b6 int3
+    // 0x56bc7b6 int3 (unreachable trap after the noreturn call)
     return rax;
 }
 

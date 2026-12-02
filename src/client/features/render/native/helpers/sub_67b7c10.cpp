@@ -23,7 +23,7 @@ LIFT_FN(sub_67b7c10, "sub_67b7c10", 0x67b7c10, sub_67b7c10, nullptr);
 0x67b7f82  call 0xEEC5850
 #endif
 
-using raw_alloc_fn = void*(*)(std::uint64_t size);
+using raw_alloc_fn = void*(*)(void* object, std::uint64_t size);
 using rehash_fn = void(*)(void* table, std::uint64_t new_count);
 
 // sub_9bc830 is an alloc/OOM boundary whose return value is discarded at both call sites
@@ -107,8 +107,9 @@ uintptr_t sub_67b7c10(void* map, void* allocator) {
         xmm6 = _mm_setzero_ps();
 
         void* game_allocator = native::gameData<void*>(0x1233E1A8);
-        raw_alloc_fn alloc = *reinterpret_cast<raw_alloc_fn**>(game_allocator)[1];
-        alloc_ptr = alloc(0x20);
+        auto** allocator_table = *reinterpret_cast<void***>(game_allocator);
+        auto alloc = reinterpret_cast<raw_alloc_fn>(allocator_table[1]);
+        alloc_ptr = alloc(game_allocator, 0x20);
         if (alloc_ptr == nullptr) {
             goto L_0x67b7f66;
         }
@@ -315,8 +316,9 @@ L_0x67b7d68:
     // alloc 0x20 via slot; rdi=result; if null -> block 39 else block 14
     {
         void* game_allocator = native::gameData<void*>(0x1233E1A8);
-        raw_alloc_fn alloc = *reinterpret_cast<raw_alloc_fn**>(game_allocator)[1];
-        rdi = alloc(0x20);
+        auto** allocator_table = *reinterpret_cast<void***>(game_allocator);
+        auto alloc = reinterpret_cast<raw_alloc_fn>(allocator_table[1]);
+        rdi = alloc(game_allocator, 0x20);
         if (rdi == nullptr) {
             goto L_0x67b7f3e;
         }

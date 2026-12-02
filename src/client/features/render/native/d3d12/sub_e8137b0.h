@@ -79,8 +79,10 @@ static_assert(sizeof(HashMurmur2A) == 0x10, "HashMurmur2A size 0x10");
 // ShaderSource struct matching the argument layout: r8 = ShaderSource* { const void* ptr; uint64_t len; }
 struct ShaderSource {
     const void* ptr;
-    uint64_t len;
+    uint32_t len;
 };
+static_assert(offsetof(ShaderSource, ptr) == 0x00, "ShaderSource::ptr at +0x00");
+static_assert(offsetof(ShaderSource, len) == 0x08, "ShaderSource::len at +0x08");
 
 // Forward declarations of lift-set callees
 namespace native {
@@ -99,11 +101,9 @@ using RendererVCall = void(*)(void* renderer, void* arg1, uint32_t arg2, void* a
 // Allocator virtual call (through [alloc+8] = alloc->vtable[1])
 using AllocVCall = void*(*)(void* alloc, uint32_t size, uint32_t alignment, uint32_t flags, void* context);
 
-// UNRESOLVED CALLS (not in lift set, not in native_boundary.tsv)
-// 0xEBCE430 at 0xe814001: memset-like, clears 0x26 bytes at rbx (rcx=rbx, rdx=0, r8d=0x26)
-// 0xE333080 at 0xe81407c: takes rcx from [rsp+0x50], returns int compared to 0x13
-extern "C" void sub_ebce430(void* dst, uint8_t value, uint32_t count);  // [UNRESOLVED]
-extern "C" int32_t sub_e333080(void* arg);  // [UNRESOLVED]
+// Direct callees from the CALLEES list; call arguments follow the call-site register setup.
+extern "C" void sub_ebce430(void* dst, uint32_t value, uint32_t count);
+extern "C" int32_t sub_e333080(uint32_t value);
 
 // Boundary: STL terminate
 extern "C" void sub_310610();  // boundary (stl)

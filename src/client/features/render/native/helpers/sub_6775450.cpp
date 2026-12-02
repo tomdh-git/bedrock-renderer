@@ -62,10 +62,11 @@ L_0x67754bf:
     if (reinterpret_cast<char*>(a0) + 0x330 == rdi) goto L_0x67754e8;
     if (rdi == nullptr) goto L_0x67754e8;
     {
-        auto rcx_obj = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
-        auto vt = reinterpret_cast<void**>(rcx_obj);
-        auto fn = reinterpret_cast<void(*)(void*, void*)>(vt[2]);
-        fn(rcx_obj, rdi);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using Fn = void(*)(void*, void*);
+        auto fn = reinterpret_cast<Fn>(vt[2]);
+        fn(obj, rdi);
     }
 
 L_0x67754e8:

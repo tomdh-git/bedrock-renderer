@@ -409,9 +409,9 @@ void* sub_bcac390(void* a1, void* a2, void* a3, void* a4) {
     L_0xbcac532:;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rbp_frame) - 0x40) = 0;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rbp_frame) - 0x38) = 0;
-    vtable_exc = native::gameData<void*>(0xF08E738);
+    vtable_exc = reinterpret_cast<void*>(native::imageBase() + 0xF08E738);
     *reinterpret_cast<void**>(reinterpret_cast<char*>(rbp_frame) - 0x48) = vtable_exc;
-    exc_info = native::gameData<void*>(0xFB3B080);
+    exc_info = reinterpret_cast<void*>(native::imageBase() + 0xFB3B080);
     exc_frame = reinterpret_cast<char*>(rbp_frame) - 0x48;
     using ExcFn = void(*)(void*, void*);
     reinterpret_cast<ExcFn>(native::imageBase() + 0xEEC6D80)(exc_frame, exc_info);

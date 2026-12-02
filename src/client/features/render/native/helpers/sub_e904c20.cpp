@@ -228,9 +228,9 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     // Allocator call: get allocator from global, call allocate(0x30)
     allocator = native::gameData<void*>(0x1233E1A8);
     {
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
-        rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), 0x30));
+        void** vt = *reinterpret_cast<void***>(allocator);
+        using Fn = void*(*)(void*, std::uint64_t);
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, 0x30));
     }
     r14 = rax;
 
@@ -265,7 +265,7 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     {
         auto obj1 = reinterpret_cast<sub_e904c20_rax*>(r14);
         obj1->refcount = 0x100000001;
-        obj1->vtable = native::gameData<void*>(0xF2BEF50);
+        obj1->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF2BEF50);
         rbp_98 = r14 + 0x10;
         obj1->string_data[0] = 0;
         obj1->string_data[1] = 0;
@@ -275,9 +275,9 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
         // Second allocation
         allocator = native::gameData<void*>(0x1233E1A8);
         {
-            void* vtable = *reinterpret_cast<void**>(allocator);
-            AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
-            rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), 2));
+            void** vt = *reinterpret_cast<void***>(allocator);
+            using Fn = void*(*)(void*, std::uint64_t);
+            rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, 2));
         }
         r14 = rax;
 
@@ -404,7 +404,7 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     {
         auto obj = reinterpret_cast<sub_e904c20_rax*>(rcx_val);
         _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uintptr_t>(obj) + 0xC));
-        rbp_minus_30[0] = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0xF4F2130));
+        rbp_minus_30[0] = static_cast<std::uint64_t>(native::imageBase() + 0xF4F2130);
         rbp_minus_30[1] = 0; // padding
         rbp_minus_20[0] = rbp_c0;
         rbp_minus_20[1] = rcx_val;
@@ -452,10 +452,10 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     L_0xe904e04:;
     {
         allocator = native::gameData<void*>(0x1233E1A8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
+        void** vt = *reinterpret_cast<void***>(allocator);
+        using Fn = void*(*)(void*, std::uint64_t);
         r14 = r15 + 0x28;
-        rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), r14));
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, r14));
         if (rax == 0) {
             goto L_0xe90531b;
         }
@@ -489,10 +489,10 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     L_0xe904e2b:;
     {
         allocator = native::gameData<void*>(0x1233E1A8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
+        void** vt = *reinterpret_cast<void***>(allocator);
+        using Fn = void*(*)(void*, std::uint64_t);
         r14 = r15 + 1;
-        rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), r14));
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, r14));
         if (rax == 0) {
             goto L_0xe905372;
         }
@@ -532,8 +532,8 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     // -> if ret@e904e7e >=0 0 goto L_0xe904e8c
     L_0xe904e5e:;
     {
-        rcx = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0x12862648));
-        rdx = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0x1287EBE0));
+        rcx = static_cast<std::uint64_t>(native::imageBase() + 0x12862648);
+        rdx = static_cast<std::uint64_t>(native::imageBase() + 0x1287EBE0);
         rax = reinterpret_cast<std::uint64_t>(sub_eec6e70(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)));
         rdi = rax;
         rbp_70 = 0;
@@ -608,10 +608,10 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     L_0xe904ecd:;
     {
         allocator = native::gameData<void*>(0x1233E1A8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
+        void** vt = *reinterpret_cast<void***>(allocator);
+        using Fn = void*(*)(void*, std::uint64_t);
         r15_val = r12 + 0x28;
-        rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), r15_val));
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, r15_val));
         if (rax == 0) {
             goto L_0xe90532e;
         }
@@ -647,10 +647,10 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     L_0xe904ef9:;
     {
         allocator = native::gameData<void*>(0x1233E1A8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        AllocFn allocate_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((std::uintptr_t)vtable + 8));
+        void** vt = *reinterpret_cast<void***>(allocator);
+        using Fn = void*(*)(void*, std::uint64_t);
         r15 = r12 + 1;
-        rax = reinterpret_cast<std::uint64_t>(allocate_fn(*reinterpret_cast<void**>(allocator), r15));
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<Fn>(vt[1])(allocator, r15));
         if (rax == 0) {
             goto L_0xe90533c;
         }
@@ -724,7 +724,7 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     {
         // Stack spill at rsp+0x20 = 2
         // This is a stack slot for the call
-        void* r9 = native::gameData<void*>(0xF8407B6); // ">" string
+        void* r9 = reinterpret_cast<void*>(native::imageBase() + 0xF8407B6); // ">" string
         void* rcx = reinterpret_cast<void*>(rbp_a0);
         std::uint32_t edx = 2;
         void* rax = sub_a0850(rcx, edx, r9); // sub_a0850 likely takes (rcx, edx, r9) + stack
@@ -1218,7 +1218,7 @@ sub_e904c20_rdx* sub_e904c20(sub_e904c20_rcx* self, sub_e904c20_rdx* out_str, su
     // -> if fallthrough goto L_0xe9051f0
     // [open] translate statements for this block
     L_0xe9051de:;
-    rbp_minus_30[0] = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0xF4F2130));
+    rbp_minus_30[0] = static_cast<std::uint64_t>(native::imageBase() + 0xF4F2130);
     rbp_minus_30[1] = 0;
     *reinterpret_cast<__m128i*>(&rbp_minus_20[0]) = _mm_setzero_si128(); // rbp-0x28 is rbp_minus_20
 

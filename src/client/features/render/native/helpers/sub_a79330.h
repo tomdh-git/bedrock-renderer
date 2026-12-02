@@ -9,11 +9,11 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
+
+// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_a79330_rcx {
     void* vtable;                 // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 4  (R/W cited: 0xa79367:R, 0xa793e9:R)
@@ -31,9 +31,6 @@ struct sub_a79330_rcx {
 #pragma pack(pop)
 
 // Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_rdx {
     void* out_ptr0;               // +0x00: void* R/W // vtable-call slot(s) slot 1  (R/W cited: 0xa7943d:W, 0xa79464:R)
@@ -42,9 +39,6 @@ struct sub_a79330_rdx {
 #pragma pack(pop)
 
 // Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_r8 {
     std::uint8_t pad0x00[0x80];   // +0x00..+0x7f padding (no observed access)
@@ -55,9 +49,6 @@ struct sub_a79330_r8 {
 #pragma pack(pop)
 
 // Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_rax {
     void* vtable;                 // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xa7939d:W, 0xa79413:W, 0xa794c9:R, 0xa79501:R, 0xa79528:R)
@@ -69,9 +60,6 @@ struct sub_a79330_rax {
 #pragma pack(pop)
 
 // Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_rbp {
     std::uint8_t byte_0;          // +0x00: std::uint8_t R/W  (R/W cited: 0xa79422:W, 0xa79460:R, 0xa79467:W)
@@ -87,9 +75,6 @@ struct sub_a79330_rbp {
 #pragma pack(pop)
 
 // Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_rbx {
     void* vtable;                 // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xa794c6:R, 0xa794db:R, 0xa794fe:R, 0xa79513:R)
@@ -99,9 +84,6 @@ struct sub_a79330_rbx {
 #pragma pack(pop)
 
 // Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_a79330_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
@@ -166,12 +148,12 @@ extern "C" void sub_a79900(void* rcx, void* rdx);                         // 0xA
 extern "C" void sub_a79ba0(void* rdx, void* r8, void* r9, void* rsp20, void* rsp28); // 0xA79BA0 [unresolved] -- stack args at [rsp+0x20], [rsp+0x28]
 extern "C" void sub_a79e10(void* rcx, std::uint16_t field_80);            // 0xA79E10 [lifted]
 
-// Global allocator vtable pointer at 0x1233E1A8
-inline void** get_global_allocator_vtable() {
+// Global allocator object pointer at 0x1233E1A8 (the game loads [object], then its table)
+inline void** get_global_allocator_object_ptr() {
     return reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
 }
 
-// Vtable constants (rip-relative addresses)
+// Vtable constants (rip-relative addresses, stored via imageBase)
 inline void* vtable_alloc1() { return reinterpret_cast<void*>(native::imageBase() + 0xF088990); }  // 0xF088990
 inline void* vtable_alloc2() { return reinterpret_cast<void*>(native::imageBase() + 0xF0A3D90); }  // 0xF0A3D90
 

@@ -25,16 +25,22 @@ LIFT_FN(sub_bcd4d20, "sub_bcd4d20", 0xbcd4d20, sub_bcd4d20, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 // Forward declarations for callees (signatures match observed register usage).
+// sub_8db490 is in the lift set; declared here for direct call.
 void sub_8db490(void* src);
 void sub_9bc830(uintptr_t a);
 void sub_75740();
 void sub_e935700(uintptr_t a);
 
+// Data-slot indirect call at 0xbcd5078 calls qword ptr [0xF9A8C78] with
+// rcx=0, rdx=0, r8=0, r9=0 (all zeroed). Signature matches the zeroed args.
+using FnDataSlot0xF9A8C78 = void (*)(uintptr_t, uintptr_t, void*, void*);
+
+// Data-slot allocator at 0xF99FFA0: vtable slot +8 on the object at [0x1233E1A8].
+// Object itself passed in RCX as first argument per x64 ABI, then size.
+using FnAlloc = void* (*)(void*, uintptr_t);
+
 uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
     // All locals live in one flat scope so gotos between basic-block labels resolve.
-    using FnAlloc = uintptr_t (*)(uintptr_t, uintptr_t);
-    using Fn2 = void (*)(uintptr_t, uintptr_t, void*, void*);
-
     uintptr_t begin = 0, cap = 0, count = 0, r9 = 0, magic = 0;
     int64_t rcx_in = 0;
     uintptr_t rax = 0, rbx = 0, r12 = 0, r14 = 0, rcx_g = 0;
@@ -50,8 +56,6 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
     uintptr_t diff = 0, hdr = 0, r15b = 0, rdx2 = 0, r15al = 0;
     uintptr_t r14_al3 = 0;
     uintptr_t r12_end = 0;
-    __m128i zero = _mm_setzero_si128();
-    (void)zero;
 
     // 0xbcd4d20..0xbcd4d89: basic block 0
     // 0xbcd4d20  push r15
@@ -102,7 +106,7 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
     rcx_g = native::gameData<uintptr_t>(0x1233E1A8);
     fn = reinterpret_cast<FnAlloc>(*reinterpret_cast<uintptr_t*>(rcx_g));
     fn = reinterpret_cast<FnAlloc>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(fn) + 8));
-    rax_alloc = fn(reinterpret_cast<uintptr_t>(fn), r14);
+    rax_alloc = reinterpret_cast<uintptr_t>(fn(reinterpret_cast<void*>(rcx_g), r14));
     if (rax_alloc == 0) goto L_0xbcd503d;
     r14_al = rax_alloc + 0x27ULL;
     r14_al &= 0xFFFFFFFFFFFFFFE0ULL;
@@ -111,7 +115,7 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
 
     // 0xbcd4deb..0xbcd4e0e: basic block 4 (alloc path with size = count*0x88)
     L_0xbcd4deb:;
-    rax_alloc2 = fn(reinterpret_cast<uintptr_t>(fn), rbx);
+    rax_alloc2 = reinterpret_cast<uintptr_t>(fn(reinterpret_cast<void*>(rcx_g), rbx));
     if (rax_alloc2 == 0) goto L_0xbcd5050;
     r14_al2 = rax_alloc2;
     goto L_0xbcd4e0e;
@@ -247,8 +251,10 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
         sub_bcd4d20_block* prev = reinterpret_cast<sub_bcd4d20_block*>(reinterpret_cast<uint8_t*>(dcur) - 0x80);
         prev->head = sb->head;
         dcur->head = 0;
-        std::memset(&dcur->pad0x04, 0, 16);
-        std::memset(&dcur->pad0x04, 0, 16);
+        dcur->pad0x04[0] = 0;
+        dcur->pad0x04[1] = 0;
+        dcur->pad0x04[2] = 0;
+        dcur->pad0x04[3] = 0;
         dcur->ptr0[0] = sb->ptr0[0];
         dcur->ptr0[1] = sb->ptr0[1];
         dcur->len0[0] = sb->len0[0];
@@ -257,8 +263,8 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
         sb->len0[1] = 0xF;
         sb->ptr0[0] = 0;
         dcur->extra = sb->extra;
-        std::memset(&dcur->ptr1, 0, 16);
-        std::memset(&dcur->ptr1, 0, 16);
+        dcur->ptr1[0] = 0;
+        dcur->ptr1[1] = 0;
         dcur->ptr1[0] = sb->ptr1[0];
         dcur->ptr1[1] = sb->ptr1[1];
         dcur->len1[0] = sb->len1[0];
@@ -266,8 +272,8 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
         sb->len1[0] = 0;
         sb->len1[1] = 0xF;
         sb->ptr1[0] = 0;
-        std::memset(&dcur->ptr2, 0, 16);
-        std::memset(&dcur->ptr2, 0, 16);
+        dcur->ptr2[0] = 0;
+        dcur->ptr2[1] = 0;
         dcur->ptr2[0] = sb->ptr2[0];
         dcur->ptr2[1] = sb->ptr2[1];
         dcur->len2[0] = sb->len2[0];
@@ -461,9 +467,8 @@ uintptr_t sub_bcd4d20(sub_bcd4d20_state* self, uintptr_t size) {
     // -> (fall-through / ret / end)
     L_0xbcd5065:;
     {
-        Fn2 fn2 = reinterpret_cast<Fn2>(native::gameData<uintptr_t>(0xF9A8C78));
+        FnDataSlot0xF9A8C78 fn2 = reinterpret_cast<FnDataSlot0xF9A8C78>(native::gameData<uintptr_t>(0xF9A8C78));
         fn2(0, 0, nullptr, nullptr);
-        __debugbreak();
     }
     return 0;
 }

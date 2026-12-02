@@ -32,7 +32,8 @@ void sub_6792c20(void* self) {
     std::uint64_t rbx_scaled = 0;
     std::uint64_t r14_index = 0;
     sub_6792c20_rdi* rcx_obj = nullptr;
-    sub_6792c20_rax* global_ptr = nullptr;
+    void* allocator_obj = nullptr;
+    void** allocator_table = nullptr;
 
     // 0x6792c20..0x6792c45: basic block 0
     // 0x6792c20  push rbp
@@ -316,7 +317,7 @@ void sub_6792c20(void* self) {
     // -> if *(a0) == 0 goto L_0x6792d61
     // -> if *(a0) != 0 goto L_0x6792d50
     L_0x6792d44:;
-    global_ptr = gameData<sub_6792c20_rax*>(0x1233E1A8);
+    allocator_obj = gameData<void*>(0x1233E1A8);
     if (rdi_obj == nullptr) {
         goto L_0x6792d61;
     }
@@ -329,7 +330,8 @@ void sub_6792c20(void* self) {
     // 0x6792d60  nop
     // -> if fallthrough goto L_0x6792d61
     L_0x6792d50:;
-    reinterpret_cast<sub_eea6040_t>(global_ptr->f10)(rdi_obj);
+    allocator_table = *static_cast<void***>(allocator_obj);
+    reinterpret_cast<sub_6792c20_free_t>(allocator_table[2])(allocator_obj, rdi_obj);
 
     // 0x6792d61..0x6792d6e: basic block 27
     // 0x6792d61  add rsp,0x28

@@ -156,7 +156,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     std::uintptr_t rcxm10_diff = 0;
     TransactionObject* old_b8 = nullptr;
     TransactionObject* prev_txn = nullptr;
-    std::uint32_t unique_id = 0;
+    std::uint64_t unique_id = 0;
     volatile long* ref_count = nullptr;
     void* vtable = nullptr;
     void (*destructor)(void*) = nullptr;
@@ -202,7 +202,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     UnhandledExceptionFilterFn uef = nullptr;
 
     // Save xmm6
-    __m128i saved_xmm6;
+    __m128i saved_xmm6 = _mm_setzero_si128();
     _mm_store_si128(reinterpret_cast<__m128i*>(&frame->saved_xmm6_e0), saved_xmm6);
 
     frame->saved_xmm6_d8 = 0xFFFFFFFFFFFFFFFE;
@@ -247,7 +247,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rdi), xmm0);
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x13) = 0;
 
-    txn = sub_eec6e70(native::gameData<void*>(0x125D7EC8), native::gameData<void*>(0x1287EBE0));
+    txn = sub_eec6e70(reinterpret_cast<void*>(native::imageBase() + 0x125D7EC8), reinterpret_cast<void*>(native::imageBase() + 0x1287EBE0));
     rdi = reinterpret_cast<BgfxFrameBuilder*>(txn);
 
     _mm_store_si128(reinterpret_cast<__m128i*>(&frame->local_40), zero);
@@ -320,9 +320,8 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x45) = 0;
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x68) = 0;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x70), zero);
-    unique_id = 1;
-    _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(native::imageBase() + 0x12862690), unique_id);
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x80) = static_cast<std::uint8_t>(unique_id);
+    unique_id = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(native::imageBase() + 0x12862690), 1);
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x80) = unique_id;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x90), zero);
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0xA0) = 0xFFFFFFFF;
     prev_txn = reinterpret_cast<TransactionObject*>(frame->local_80);

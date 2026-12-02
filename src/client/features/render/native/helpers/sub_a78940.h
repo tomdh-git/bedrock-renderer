@@ -20,8 +20,8 @@ struct sub_a78940_rcx {
     std::uint8_t pad0x01[0x7];   // +0x01..+0x07 padding (no observed access)
     std::uint64_t f8;   // // +0x08: std::uint64_t RW  (R/W cited: 0xa7897d:RW, 0xa78a1a:RW)
     void* f10;   // // +0x10: void* R // vtable-call slot(s) slot 1  (R/W cited: 0xa78b27:R)
-    std::uint8_t f18;   // // +0x18: std::uint8_t RW  (R/W cited: 0xa78cc8:RW)
-    std::uint8_t pad0x19[0xf];   // +0x19..+0x27 padding (no observed access)
+    std::uint64_t f18;   // // +0x18: std::uint64_t RW  (R/W cited: 0xa78cc8:RW - 64-bit lock add)
+    std::uint8_t pad0x20[0x8];   // +0x20..+0x27 padding (no observed access)
     void* f28;   // // +0x28: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xa78b2b:R)
     void* f30;   // // +0x30: void* R // vtable-call slot(s) slot 0  (R/W cited: 0xa78b2f:R)
     std::uint8_t pad0x38[0x8];   // +0x38..+0x3f padding (no observed access)
@@ -77,7 +77,8 @@ struct sub_a78940_r9 {
 #pragma pack(push, 1)
 struct sub_a78940_rax {
     void* f0;   // // +0x00: void* R/RW // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xa789ea:R, 0xa78b69:RW, 0xa78d22:R, 0xa78dd0:R, 0xa78e04:R, 0xa78e3e:R)
-    void* f8;   // // +0x08: void* R/RW // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xa789b5:RW, 0xa789ff:R, 0xa78a66:RW, 0xa78aa2:RW, 0xa78b1a:RW, 0xa78ce0:RW, 0xa78d37:R, 0xa78de5:R, 0xa78e19:R, 0xa78e53:R)
+    std::uint32_t f8;   // // +0x08: std::uint32_t RW  (R/W cited: 0xa789b5:RW, 0xa78a66:RW, 0xa78aa2:RW, 0xa78b1a:RW, 0xa78ce0:RW - 32-bit lock inc)
+    std::uint8_t pad0x0c[0x4];   // +0x0c..+0x0f padding (no observed access)
 };
 #pragma pack(pop)
 
@@ -154,9 +155,8 @@ static_assert(sizeof(sub_a78940_rbp) >= 0x58, "sub_0xa78940 rbp sizeof lower bou
 static_assert(offsetof(sub_a78940_rsp, f80) == 0x80, "sub_0xa78940 rsp+0x80 field");
 static_assert(sizeof(sub_a78940_rsp) >= 0x81, "sub_0xa78940 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xa78940  push rbp; 0xa78941  push r15; 0xa78943  push r14; 0xa78945  push r13
-uintptr_t sub_a78940(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature (x64 Microsoft ABI), read from the prologue/args: rcx=self, rdx=out,
+// r8=a2, r9=a3; the function returns out (rsi) in rax. 0xa78940 push rbp; 0xa78941 push r15.
+uintptr_t sub_a78940(void* self, void* out, void* a2, void* a3);
 
 } // namespace native::helpers

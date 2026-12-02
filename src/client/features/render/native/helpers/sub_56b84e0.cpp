@@ -54,30 +54,28 @@ inline void* heapObject() {
     return native::gameData<void*>(0x1233E1A8);
 }
 
-// Allocator = heap vtable slot 1, invoked as allocFunc(heap, size). This performs the same
-// reads ([0x1233E1A8], [heap], [heap+8]) and the same call as the [0xF99FFA0] thunk sequence.
+// The global points to the heap object; its first field points to the allocator table.
 inline void* heapAlloc(uint64_t size) {
     void* heap = heapObject();                                    // mov rcx,[0x1233E1A8]
-    const sub_56b84e0_rax* h = reinterpret_cast<const sub_56b84e0_rax*>(heap);
-    void* vtable = h->vtable;                                     // mov rax,[rcx]
-    void* allocFunc = h->allocFunc;                               // mov rax,[rax+8]
+    void* table = *reinterpret_cast<void**>(heap);                // mov rax,[rcx]
+    void* allocFunc = *reinterpret_cast<void**>(static_cast<uint8_t*>(table) + 8); // mov rax,[rax+8]
     using alloc_fn = void*(*)(void*, uint64_t);
     return reinterpret_cast<alloc_fn>(allocFunc)(heap, size);     // call [0xF99FFA0] -> sub_eea6040 (jmp rax)
 }
 
 } // namespace
 
-uintptr_t sub_56b84e0(void* self, uint64_t count,
+void sub_56b84e0(void* self, uint64_t count,
                       sub_56b84e0_r8* srcCur, sub_56b84e0_r9* srcEnd) {
     sub_56b84e0_rcx* fb = reinterpret_cast<sub_56b84e0_rcx*>(self);
     void* buf = nullptr;
     void* start = nullptr;
-    uintptr_t rax = 0;
     uint64_t total = 0;
     void* dest = nullptr;
     void* src = nullptr;
     const void* srcEndPtr = nullptr;
     uintptr_t end = 0;
+    uintptr_t allocationAddress = 0;
 
     // 0x56b84e0..0x56b8502: basic block 0
     // 0x56b84e0  push rbp
@@ -93,8 +91,7 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b84fc  je 0x56B85C3
     // -> if count == 0 goto L_0x56b85c3
     // -> if count != 0 goto L_0x56b8502
-    if (count == 0) goto L_0x56b85c3;
-    L_0x56b84e0:;
+    if (count == 0) return;
 
     // 0x56b8502..0x56b8515: basic block 1
     // 0x56b8502  mov rax,0x70381C0E070382
@@ -139,8 +136,8 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b8556  and r15,0xFFFFFFFFFFFFFFE0   ; align_down(buf + 0x27, 32)
     // 0x56b855a  mov [r15-8],rax     ; [start - 8] = original buf
     // 0x56b855e  jmp short 0x56B857F
-    rax = reinterpret_cast<uintptr_t>(buf);
-    start = reinterpret_cast<void*>((rax + 0x27) & ~0x1FULL);
+    allocationAddress = reinterpret_cast<uintptr_t>(buf);
+    start = reinterpret_cast<void*>((allocationAddress + 0x27) & ~0x1FULL);
     *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(start) - 8) = buf;
     goto L_0x56b857f;
     L_0x56b854f:;
@@ -158,7 +155,6 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // -> if alloc result != 0 goto L_0x56b857f
     buf = heapAlloc(total);
     if (buf == nullptr) goto L_0x56b85e3;
-    rax = reinterpret_cast<uintptr_t>(buf);
     start = buf;
     goto L_0x56b857f;
     L_0x56b8560:;
@@ -204,7 +200,6 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     L_0x56b85a0:;
     for (;;) {
         call_sub_8da480(dest, src);
-        rax = reinterpret_cast<uintptr_t>(dest);
         dest = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(dest) + 0x248);
         src = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(src) + 0x248);
         if (src == srcEndPtr) break;
@@ -227,7 +222,7 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b85ce  pop rbp
     // 0x56b85cf  ret
     L_0x56b85c3:;
-    return rax - 0x248;  // rax = last chunk destination (block 8 leaves rax = dest before final increment)
+    return;
 
     // 0x56b85d0..0x56b85e3: basic block 11 (sub_9bc830 is noreturn)
     // 0x56b85d0  mov rcx,r15
@@ -236,7 +231,9 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b85db  mov rax,r15
     // 0x56b85de  jmp 0x56B854F
     L_0x56b85d0:;
-    call_sub_9bc830(total + 0x27);   // noreturn; noreturn block keeps rax = size value semantics
+    call_sub_9bc830(total + 0x27);
+    buf = nullptr;
+    goto L_0x56b854f;
 
     // 0x56b85e3..0x56b85f0: basic block 12 (sub_9bc830 is noreturn)
     // 0x56b85e3  mov rcx,r14
@@ -244,13 +241,16 @@ uintptr_t sub_56b84e0(void* self, uint64_t count,
     // 0x56b85eb  xor r15d,r15d
     // 0x56b85ee  jmp short 0x56B857F
     L_0x56b85e3:;
-    call_sub_9bc830(total);          // noreturn
+    call_sub_9bc830(total);
+    start = nullptr;
+    goto L_0x56b857f;
 
     // 0x56b85f0..0x56b85f6: basic block 13 (sub_75b60 is noreturn)
     // 0x56b85f0  call 0x75B60   -> sub_75b60  ("vector too long", noreturn)
     // 0x56b85f5  int3
     L_0x56b85f0:;
     call_sub_75b60();                // noreturn
+    __debugbreak();
 }
 
 } // namespace native::helpers

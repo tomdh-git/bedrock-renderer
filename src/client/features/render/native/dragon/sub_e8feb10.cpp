@@ -278,7 +278,7 @@ void sub_e8feb10(PipelineDiskCache* this_ptr)
         //   a3: void* (zeroed 16 bytes)
         // Construct temporary structs to match.
         helpers::sub_14a0c0_rcx self_arg{};
-        self_arg.f0 = native::gameData<void*>(0xF4F2070);  // vtable_ptr from 0xe8fecd2/0xe8fecd9 (rebased)
+        self_arg.f0 = reinterpret_cast<void*>(native::imageBase() + 0xF4F2070);  // vtable_ptr from 0xe8fecd2/0xe8fecd9 (lea, address taken, not loaded)
         self_arg.f8 = reinterpret_cast<std::uint64_t>(this_ptr);  // this_ptr from 0xe8fecdd
 
         helpers::sub_14a0c0_rdx a1_arg{};

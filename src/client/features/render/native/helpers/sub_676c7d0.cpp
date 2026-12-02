@@ -127,7 +127,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676c878  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -142,7 +142,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676c895  movzx edx,byte ptr [rbp+0x77]
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -191,7 +191,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676c90a  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -251,7 +251,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676c9a1  mov [rbp-0x2E],ax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -271,7 +271,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676c9bb  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -341,7 +341,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676ca54  mov qword ptr [rbp-0x58],0x3007000
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -369,7 +369,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676ca94  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -415,7 +415,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676caf0  mov [rbp-0x48],ax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -432,7 +432,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cb0a  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -474,7 +474,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cb4f  mov qword ptr [rbp-0x58],0x3087001
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -494,7 +494,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cb7f  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -537,7 +537,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cbcb  mov qword ptr [rbp-0x50],0x80
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -558,7 +558,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cbfb  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -603,7 +603,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cc47  mov qword ptr [rbp-0x58],0x3487001
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -626,7 +626,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cc79  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -677,7 +677,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cccc  mov [rbp+0x30],ax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -692,7 +692,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cce6  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -735,7 +735,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cd35  mov [rbp-0x58],rax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -755,7 +755,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cd61  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -825,7 +825,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cdbb  mov [rbp-4],ax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -845,7 +845,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cdd5  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -902,7 +902,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676ce48  mov [rbp-0x58],rax
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }
@@ -927,7 +927,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676ce7d  mov [rbp+0x77],al
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
@@ -989,7 +989,7 @@ void* sub_676c7d0(void* self, void* a2, void* a3, void* a4) {
     // 0x676cedc  ret
     {
         void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
         rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
     }

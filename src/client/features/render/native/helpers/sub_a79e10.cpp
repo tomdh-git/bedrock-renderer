@@ -76,7 +76,7 @@ static_assert(sizeof(sub_a79e10_rcx) >= 0x90, "sub_a79e10 rcx sizeof lower bound
 // Ranges: every instruction of [0xa79e10, 0xa7a92b) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_a79e10(void* self) {
+void sub_a79e10(void* self) {
     // 0xa79e10..0xa79e3a: basic block 0
     // 0xa79e10  push rbp
     // 0xa79e11  push r15
@@ -471,8 +471,8 @@ uintptr_t sub_a79e10(void* self) {
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + 8));
     // call via thunk at 0xF99FFA0 (CRT memcpy/memmove thunk, actually calls sub_eea6040)
     // This is a guarded indirect call - call the value in rax
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a8bb;
     }
@@ -641,7 +641,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a0b5  jmp 0xA7A6DE
     // -> if jmp goto L_0xa7a6de
     L_0xa7a0ac:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8) + 8));
     r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a6de;
 
@@ -739,8 +739,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rbx = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rbx = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rbx == 0) {
         goto L_0xa7a8cb;
     }
@@ -787,7 +787,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a181  jmp short 0xA7A185
     // -> if jmp goto L_0xa7a185
     L_0xa7a173:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r12 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r12) + 8));
     r15 = reinterpret_cast<uintptr_t>(stack_m30_0);
     rbx = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a185;
@@ -893,7 +893,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a1fc  jmp short 0xA7A201
     // -> if jmp goto L_0xa7a201
     L_0xa7a1f3:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8) + 8));
     r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a201;
 
@@ -988,8 +988,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a8db;
     }
@@ -1033,7 +1033,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a2c0  jmp short 0xA7A2C4
     // -> if jmp goto L_0xa7a2c4
     L_0xa7a2b3:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r15 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r15) + 8));
     rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
     rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a2c4;
@@ -1074,7 +1074,7 @@ uintptr_t sub_a79e10(void* self) {
     // -> if (Dec ?) != 0 goto L_0xa7a310
     // -> if (Dec ?) == 0 goto L_0xa7a2eb
     L_0xa7a2e5:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a310;
     }
 
@@ -1237,8 +1237,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a8eb;
     }
@@ -1284,7 +1284,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a411  jmp short 0xA7A415
     // -> if jmp goto L_0xa7a415
     L_0xa7a404:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14) + 8));
     rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
     rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a415;
@@ -1325,7 +1325,7 @@ uintptr_t sub_a79e10(void* self) {
     // -> if (Dec ?) != 0 goto L_0xa7a45f
     // -> if (Dec ?) == 0 goto L_0xa7a43a
     L_0xa7a434:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a45f;
     }
 
@@ -1400,7 +1400,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a494  jmp short 0xA7A499
     // -> if jmp goto L_0xa7a499
     L_0xa7a48c:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdx + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdx) + 8));
     r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a499;
 
@@ -1497,8 +1497,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a8fb;
     }
@@ -1544,7 +1544,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a561  jmp short 0xA7A565
     // -> if jmp goto L_0xa7a565
     L_0xa7a554:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14) + 8));
     rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
     rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a565;
@@ -1585,7 +1585,7 @@ uintptr_t sub_a79e10(void* self) {
     // -> if (Dec ?) != 0 goto L_0xa7a5af
     // -> if (Dec ?) == 0 goto L_0xa7a58a
     L_0xa7a584:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a5af;
     }
 
@@ -1780,8 +1780,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a90b;
     }
@@ -1827,7 +1827,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a6d6  jmp 0xA7A7AD
     // -> if jmp goto L_0xa7a7ad
     L_0xa7a6c9:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14) + 8));
     rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
     rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a7ad;
@@ -1924,8 +1924,8 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
     rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
-    using alloc_fn = void*(*)(uintptr_t);
-    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    using alloc_fn = void*(*)(void*, size_t);
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(reinterpret_cast<void*>(rcx), 0x30));
     if (rdi == 0) {
         goto L_0xa7a91b;
     }
@@ -2250,9 +2250,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a847  ret
     // -> (fall-through / ret / end)
     L_0xa7a837:;
-    return rax;
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return;
 }
 
 } // namespace native::helpers

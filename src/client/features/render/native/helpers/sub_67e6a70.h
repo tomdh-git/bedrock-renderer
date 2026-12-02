@@ -244,6 +244,8 @@ static_assert(sizeof(sub_67e6a70_rsp) >= 0x81, "sub_0x67e6a70 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x67e6a70  push rbp; 0x67e6a71  push r15; 0x67e6a73  push r14; 0x67e6a75  push r13
-uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4);
+// rcx = a1, rdx = a2, r8 = a3, r9 = a4; a5 at [rbp+0xF0], a6 at [rbp+0xF8]
+// (5th and 6th stack arguments in the Microsoft x64 calling convention).
+uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);
 
 } // namespace native::helpers

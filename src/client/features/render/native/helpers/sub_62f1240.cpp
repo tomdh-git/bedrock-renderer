@@ -31,7 +31,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
 
     // ---- allocator helpers (game globals) ----
     // data_1233e1a8 is an allocator object; its vtable[1] entry is the allocate function.
-    using AllocFn = void* (*)(std::uintptr_t);
+    using AllocFn = void* (*)(void*, std::size_t);
     static_assert(sizeof(AllocFn) == 8, "allocator function pointer is pointer sized");
 
     // ---- vector state (rcx/rsi == this) ----
@@ -155,11 +155,10 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     L_0x62f12d6:;
     {
         rbx  = rbx + 0x27;
-        U64 allocObj = native::gameData<U64>(0x1233E1A8);
-        U64 vtable   = rd(allocObj);
-        U64 alloc    = rd(vtable + 8);
-        U64 (*allocFn)(U64) = reinterpret_cast<U64 (*)(U64)>(alloc);
-        rdi  = allocFn(rbx);
+        void* allocObj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(allocObj);
+        AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
+        rdi = reinterpret_cast<U64>(allocFn(allocObj, static_cast<std::size_t>(rbx)));
         if (rdi == 0) goto L_0x62f1658;
     }
     goto L_0x62f12fa;
@@ -193,11 +192,10 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // -> if ret@62f131c == 0 goto L_0x62f132a
     L_0x62f130b:;
     {
-        U64 allocObj = native::gameData<U64>(0x1233E1A8);
-        U64 vtable   = rd(allocObj);
-        U64 alloc    = rd(vtable + 8);
-        U64 (*allocFn)(U64) = reinterpret_cast<U64 (*)(U64)>(alloc);
-        rdi  = allocFn(rbx);
+        void* allocObj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(allocObj);
+        AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
+        rdi = reinterpret_cast<U64>(allocFn(allocObj, static_cast<std::size_t>(rbx)));
         if (rdi != 0) goto L_0x62f1334;
     }
     goto L_0x62f132a;
@@ -314,7 +312,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // -> if fallthrough goto L_0x62f13b0
     L_0x62f139c:;
     {
-        r15  = reinterpret_cast<U64>(begin);
+        rcx  = reinterpret_cast<U64>(begin);
         rdx  = rdi;
     }
     goto L_0x62f13b0;
@@ -332,12 +330,12 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     L_0x62f13b0:;
     {
         while (true) {
-            r8   = rd(r15);
-            wr(r15, 0);
+            r8   = rd(rcx);
+            wr(rcx, 0);
             wr(rdx, r8);
             rdx  = rdx + 8;
-            r15  = r15 + 8;
-            if (r15 == r14) break;
+            rcx  = rcx + 8;
+            if (rcx == r14) break;
         }
     }
     goto L_0x62f13ca;
@@ -929,7 +927,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // -> if fallthrough goto L_0x62f1670
     L_0x62f166b:;
     {
-        sub_75740(static_cast<UPtr>(r13));
+        sub_75740(static_cast<UPtr>(rcx));
     }
     goto L_0x62f1670;
 
@@ -945,9 +943,9 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     L_0x62f1670:;
     {
         // std::_Xlength_error via data slot 0xF9A8C78 (noreturn).
-        using XlenFn = void (*)(void*, void*, void*, void*);
+        using XlenFn = void (*)(void*, void*, void*, void*, U64);
         XlenFn fn = reinterpret_cast<XlenFn>(native::gameData<void*>(0xF9A8C78));
-        fn(nullptr, nullptr, nullptr, nullptr);
+        fn(nullptr, nullptr, nullptr, nullptr, 0);
         // sub_e935700 / _Xlength_error path is noreturn; no return needed.
     }
 }

@@ -313,3 +313,6 @@ The following facts could not be derived by the scaffold and are [open] decision
 - Calls: sub_bcc2820 (lift set); [0xF99FFA0] = VCRUNTIME140!_CxxThrowException via sub_1166e0/sub_eec6d80 (noreturn, never comes back).
 - Error paths: sub_1166e0 at 0xbcc2e07; sub_eec6d80 at 0xbcc2e0d/0xbcc2e30 (throw, no return).
 - No null guards, no SEH, no extern globals; game addresses via native::imageBase()/gameData only.
+
+## Reversed source (complete)
+src/client/features/render/native/helpers/sub_bcc2b00.cpp holds the lift; offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcc2b00.h.

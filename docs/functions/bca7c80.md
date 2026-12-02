@@ -17,7 +17,7 @@ Depth 2, milestone 1. Region: bgfx "VV frame-graph builder".
 - [0xF9A8C78] = terminate slot; read at call time (hard rule 69), then int3.
 
 ## Globals / data slots
-- 0x1233E1A8  allocator vtable pointer (rcx = *it before each slot alloc) [V].
+- 0x1233E1A8  pointer to allocator object (rcx); load [object] to get its table before indexing +8 [V].
 - 0x12AE2210..0x12AE2270  published state block, 0x68 bytes [V]:
   +0x00 tag (rdx = 0xF or 0x1000000010), +0x08 dword 1, +0x10/+0x18 movups (desc q0/q1),
   +0x20/+0x28 movups (desc size/cap), +0x38 0x800000008, +0x40 dword 1,

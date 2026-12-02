@@ -136,7 +136,7 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     // 0xc296964  nop
     // -> fallthrough to L_0xc296965
     {
-        void* tempVtable = native::gameData<void*>(0xF479C80);
+        void* tempVtable = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
         uintptr_t abd50Result = sub_abd50(dest->vtablePtr);
         sub_ac130(reinterpret_cast<void*>(abd50Result), &tempVtable);
         goto L_0xc296965;
@@ -150,7 +150,7 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     // -> if rbx != 0 goto L_0xc29696e
     L_0xc296965:;
     {
-        void* tempVtable = native::gameData<void*>(0xF479C80);
+        void* tempVtable = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
         if (tempVtable == nullptr) {
             goto L_0xc296981;
         } else {
@@ -174,7 +174,7 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     // -> fallthrough to L_0xc296981
     L_0xc296971:;
     {
-        void* vtablePtr = native::gameData<void*>(0xF479C80);
+        void* vtablePtr = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
         using Fn = void(*)(void*, uint8_t);
         Fn slot4 = *reinterpret_cast<Fn*>(reinterpret_cast<uintptr_t>(vtablePtr) + 0x20);
         slot4(vtablePtr, 1);

@@ -421,7 +421,7 @@ uintptr_t sub_e820910(void* self, void* a1, uint32_t a2, uint32_t a3) {
     // [open] translate statements for this block
     L_0xe820ab4:;
     {
-        const char* msg = native::gameData<const char*>(0xF7F68E3);
+        const char* msg = reinterpret_cast<const char*>(native::imageBase() + 0xf7f68e3);
         native::bgfx::sub_bc5f110(0, msg, 0, 0);
     }
     r9_val = static_cast<uint64_t>(ebp_val) * 0xB8;
@@ -649,7 +649,7 @@ uintptr_t sub_e820910(void* self, void* a1, uint32_t a2, uint32_t a3) {
     // [open] translate statements for this block
     L_0xe820bfe:;
     {
-        const char* msg = native::gameData<const char*>(0xF7F68E3);
+        const char* msg = reinterpret_cast<const char*>(native::imageBase() + 0xf7f68e3);
         native::bgfx::sub_bc5f110(0, msg, 0, 0);
     }
     r8_val = static_cast<uint64_t>(r12_val) * 0xB8;
@@ -868,7 +868,7 @@ uintptr_t sub_e820910(void* self, void* a1, uint32_t a2, uint32_t a3) {
     // [open] translate statements for this block
     L_0xe820d48:;
     {
-        const char* msg = native::gameData<const char*>(0xF7F68E3);
+        const char* msg = reinterpret_cast<const char*>(native::imageBase() + 0xf7f68e3);
         native::bgfx::sub_bc5f110(0, msg, 0, 0);
     }
     r9_val = static_cast<uint64_t>(ebp_val2) * 0xB8;
@@ -1079,7 +1079,7 @@ uintptr_t sub_e820910(void* self, void* a1, uint32_t a2, uint32_t a3) {
     // [open] translate statements for this block
     L_0xe820e7e:;
     {
-        const char* msg = native::gameData<const char*>(0xF7F68E3);
+        const char* msg = reinterpret_cast<const char*>(native::imageBase() + 0xf7f68e3);
         native::bgfx::sub_bc5f110(0, msg, 0, 0);
     }
     r8_val = static_cast<uint64_t>(r12_val) * 0xB8;

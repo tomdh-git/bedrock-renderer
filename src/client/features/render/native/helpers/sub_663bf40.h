@@ -9,145 +9,123 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
+
+// Struct for base register rcx (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_rcx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bf83:R, 0x663c083:R)
-    std::uint8_t pad0x08[0x18];   // +0x08..+0x1f padding (no observed access)
-    void* f20;   // // +0x20: void* R // vtable-call slot(s) slot 0,slot 1,slot 70,slot 117  (R/W cited: 0x663c06b:R)
-    void* f28;   // // +0x28: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663c01d:R)
-    std::uint8_t pad0x30[0xc0];   // +0x30..+0xef padding (no observed access)
-    void* ff0;   // // +0xf0: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bfe1:R)
-    std::uint8_t pad0xf8[0x8];   // +0xf8..+0xff padding (no observed access)
-    std::uint8_t f100;   // // +0x100: std::uint8_t R  (R/W cited: 0x663c007:R)
-    std::uint8_t pad0x101[0x15f];   // +0x101..+0x25f padding (no observed access)
-    void* f260;   // // +0x260: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663c012:R)
-    std::uint64_t f268[2];   // // +0x268: std::uint64_t[2] R  (R/W cited: 0x663c060:R)
-    std::uint8_t pad0x278[0xe0];   // +0x278..+0x357 padding (no observed access)
-    void* f358;   // // +0x358: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c09b:R)
-    std::uint8_t pad0x360[0xc];   // +0x360..+0x36b padding (no observed access)
-    std::uint32_t f36c;   // // +0x36c: std::uint32_t R  (R/W cited: 0x663c07a:R)
-    std::uint8_t f370;   // // +0x370: std::uint8_t R  (R/W cited: 0x663c0b5:R)
-    std::uint8_t pad0x371[0xf];   // +0x371..+0x37f padding (no observed access)
-    void* f380;   // // +0x380: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bffc:R)
+    void* f0;   // +0x00: void* R  vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bf83:R, 0x663c083:R)
+    std::uint8_t pad0x08[0x18];
+    void* f20;   // +0x20: void* R  (R/W cited: 0x663c06b:R)
+    void* f28;   // +0x28: void* R  (R/W cited: 0x663c01d:R)
+    std::uint8_t pad0x30[0xc0];
+    void* ff0;   // +0xf0: void* R  (R/W cited: 0x663bfe1:R)
+    std::uint8_t pad0xf8[0x8];
+    std::uint8_t f100;   // +0x100: std::uint8_t R  lea rbx+0x100 computes address (R/W cited: 0x663c007:R)
+    std::uint8_t pad0x101[0x15f];
+    void* f260;   // +0x260: void* R  (R/W cited: 0x663c012:R)
+    std::uint64_t f268[2];   // +0x268: std::uint64_t[2] R  (R/W cited: 0x663c060:R)
+    std::uint8_t pad0x278[0xe0];
+    void* f358;   // +0x358: void* R  (R/W cited: 0x663c09b:R)
+    std::uint8_t pad0x360[0xc];
+    std::uint32_t f36c;   // +0x36c: std::uint32_t R  (R/W cited: 0x663c07a:R)
+    std::uint8_t f370;   // +0x370: std::uint8_t R  (R/W cited: 0x663c0b5:R)
+    std::uint8_t pad0x371[0xf];
+    void* f380;   // +0x380: void* R  (R/W cited: 0x663bffc:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rdx (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_rdx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c18c:R, 0x663c1a1:R)
-    std::uint32_t f8;   // // +0x08: std::uint32_t RW  (R/W cited: 0x663c186:RW)
-    std::uint32_t fc;   // // +0x0c: std::uint32_t RW  (R/W cited: 0x663c19b:RW)
-    std::uint8_t pad0x10[0x68];   // +0x10..+0x77 padding (no observed access)
-    std::uint8_t f78;   // // +0x78: std::uint8_t R/W  (R/W cited: 0x663c0fe:R, 0x663c121:W, 0x663c16b:W)
-    std::uint8_t pad0x79[0x7];   // +0x79..+0x7f padding (no observed access)
-    std::uint64_t f80;   // // +0x80: std::uint64_t R/W  (R/W cited: 0x663c125:R, 0x663c12c:W, 0x663c16f:W)
-    std::uint8_t f88;   // // +0x88: std::uint8_t R/W  (R/W cited: 0x663c0e2:R, 0x663c176:W)
+    void* f0;   // +0x00: void* R  (R/W cited: 0x663c18c:R, 0x663c1a1:R)
+    std::uint32_t f8;   // +0x08: std::uint32_t RW  (R/W cited: 0x663c186:RW)
+    std::uint32_t fc;   // +0x0c: std::uint32_t RW  (R/W cited: 0x663c19b:RW)
+    std::uint8_t pad0x10[0x68];
+    std::uint8_t f78;   // +0x78: std::uint8_t R/W  (R/W cited: 0x663c0fe:R, 0x663c121:W, 0x663c16b:W)
+    std::uint8_t pad0x79[0x7];
+    std::uint64_t f80;  // +0x80: std::uint64_t R/W  (R/W cited: 0x663c125:R, 0x663c12c:W, 0x663c16f:W)
+    std::uint8_t f88;   // +0x88: std::uint8_t R/W  (R/W cited: 0x663c0e2:R, 0x663c176:W)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r8 (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_r8 {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 4,slot 5,slot 30,slot 76,slot 107,slot 112  (R/W cited: 0x663bfcf:R)
-    void* f8;   // // +0x08: void* R // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bfcb:R)
+    void* f0;   // +0x00: void* R  (R/W cited: 0x663bfcf:R)
+    void* f8;   // +0x08: void* R  (R/W cited: 0x663bfcb:R)
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r9 (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_r9 {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c13e:R, 0x663c153:R)
-    std::uint32_t f8;   // // +0x08: std::uint32_t RW  (R/W cited: 0x663c138:RW)
-    std::uint32_t fc;   // // +0x0c: std::uint32_t RW  (R/W cited: 0x663c14d:RW)
+    void* f0;   // +0x00: void* R  (R/W cited: 0x663c13e:R, 0x663c153:R)
+    std::uint32_t f8;   // +0x08: std::uint32_t RW  (R/W cited: 0x663c138:RW)
+    std::uint32_t fc;   // +0x0c: std::uint32_t RW  (R/W cited: 0x663c14d:RW)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rax (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_rax {
-    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663bfc4:W, 0x663c105:W, 0x663c141:R, 0x663c18f:R)
-    // // +0x01: std::uint8_t R  (R/W cited: 0x663c1bf:R)   [subsumed by earlier field; overlapping access, no separate field]
-    // // +0x08: void* R/RW // vtable-call slot(s) slot 0,slot 1,slot 3,slot 70,slot 117  (R/W cited: 0x663bf86:R, 0x663c0f4:RW, 0x663c111:RW, 0x663c156:R, 0x663c1a4:R)   [subsumed by earlier field; overlapping access, no separate field]
-    // // +0x0e: std::uint64_t[2] W  (R/W cited: 0x663bfb9:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    void* f18;   // // +0x18: void* R // vtable-call slot(s) slot 0,slot 1,slot 70,slot 117  (R/W cited: 0x663c021:R)
-    // // +0x1e: std::uint8_t W  (R/W cited: 0x663bfc7:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint8_t pad0x20[0x210];   // +0x20..+0x22f padding (no observed access)
-    void* f230;   // // +0x230: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c086:R)
-    std::uint8_t pad0x238[0x170];   // +0x238..+0x3a7 padding (no observed access)
-    void* f3a8;   // // +0x3a8: void* R // vtable-call slot(s) slot 0,slot 1,slot 70  (R/W cited: 0x663c06f:R)
-    std::uint8_t pad0x3b0[0x2f1];   // +0x3b0..+0x6a0 padding (no observed access)
-    std::uint8_t f6a1;   // // +0x6a1: std::uint8_t R  (R/W cited: 0x663c0a7:R)
-    std::uint8_t pad0x6a2[0x7be];   // +0x6a2..+0xe5f padding (no observed access)
-    std::uint8_t fe60;   // // +0xe60: std::uint8_t R  (R/W cited: 0x663c04d:R)
+    void* f0[2];   // +0x00: void*[2] R/W  vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663bfc4:W, 0x663c105:W, 0x663c141:R, 0x663c18f:R)
+    std::uint8_t pad0x10[0x8];
+    void* f18;   // +0x18: void* R  (R/W cited: 0x663c021:R)
+    std::uint8_t pad0x20[0x210];
+    void* f230;   // +0x230: void* R  (R/W cited: 0x663c086:R)
+    std::uint8_t pad0x238[0x170];
+    void* f3a8;   // +0x3a8: void* R  (R/W cited: 0x663c06f:R)
+    std::uint8_t pad0x3b0[0x2f1];
+    std::uint8_t f6a1;   // +0x6a1: std::uint8_t R  (R/W cited: 0x663c0a7:R)
+    std::uint8_t pad0x6a2[0x7be];
+    std::uint8_t fe60;   // +0xe60: std::uint8_t R  (R/W cited: 0x663c04d:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rbp (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_rbp {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0x663c054:W)
-    std::uint8_t pad0x01[0x7];   // +0x01..+0x07 padding (no observed access)
-    std::uint8_t f8;   // // +0x08: std::uint8_t W  (R/W cited: 0x663c05c:W)
-    std::uint8_t pad0x09[0x7];   // +0x09..+0x0f padding (no observed access)
-    std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] W  (R/W cited: 0x663c067:W)
-    std::uint8_t f20;   // // +0x20: std::uint8_t W  (R/W cited: 0x663c076:W)
-    std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
-    std::uint8_t f28;   // // +0x28: std::uint8_t W  (R/W cited: 0x663c080:W)
-    std::uint8_t pad0x29[0x3];   // +0x29..+0x2b padding (no observed access)
-    std::uint8_t f2c;   // // +0x2c: std::uint8_t W  (R/W cited: 0x663c0b2:W)
-    std::uint8_t f2d;   // // +0x2d: std::uint8_t W  (R/W cited: 0x663c0bc:W)
-    std::uint8_t pad0x2e[0x2];   // +0x2e..+0x2f padding (no observed access)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R/W  (R/W cited: 0x663bfd5:W, 0x663c0d5:R)
-    std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
-    std::uint8_t f38;   // // +0x38: std::uint8_t W  (R/W cited: 0x663bfd9:W)
-    std::uint8_t pad0x39[0x7];   // +0x39..+0x3f padding (no observed access)
-    std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0x663bfdd:W)
-    std::uint8_t pad0x41[0x7];   // +0x41..+0x47 padding (no observed access)
-    std::uint64_t f48;   // // +0x48: std::uint64_t R/W  (R/W cited: 0x663bf9e:W, 0x663c0bf:R, 0x663c1bb:R)
-    std::uint64_t f50;   // // +0x50: std::uint64_t W  (R/W cited: 0x663bf74:W)
-    std::uint64_t f58;   // // +0x58: std::uint64_t W  (R/W cited: 0x663bfa2:W)
-    void* f60;   // // +0x60: void* R/W  (R/W cited: 0x663bfaa:W, 0x663c1b1:R)
-    std::uint64_t f68;   // // +0x68: std::uint64_t R  (R/W cited: 0x663c0cd:R, 0x663c11d:R, 0x663c167:R)
-    void* f70;   // // +0x70: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c0eb:R, 0x663c0f8:R, 0x663c108:R, 0x663c115:R, 0x663c17d:R)
-    std::uint64_t f78;   // // +0x78: std::uint64_t W  (R/W cited: 0x663bf59:W)
-    std::uint8_t pad0x80[0x60];   // +0x80..+0xdf padding (no observed access)
-    std::uint64_t fe0;   // // +0xe0: std::uint64_t R  (R/W cited: 0x663bf6d:R)
+    std::uint8_t f0;   // +0x00: std::uint8_t W  (R/W cited: 0x663c054:W)
+    std::uint8_t pad0x01[0x7];
+    std::uint8_t f8;   // +0x08: std::uint8_t W  (R/W cited: 0x663c05c:W)
+    std::uint8_t pad0x09[0x7];
+    std::uint64_t f10[2];   // +0x10: std::uint64_t[2] W  (R/W cited: 0x663c067:W)
+    std::uint8_t f20;   // +0x20: std::uint8_t W  (R/W cited: 0x663c076:W)
+    std::uint8_t pad0x21[0x7];
+    std::uint8_t f28;   // +0x28: std::uint8_t W  (R/W cited: 0x663c080:W)
+    std::uint8_t pad0x29[0x3];
+    std::uint8_t f2c;   // +0x2c: std::uint8_t W  (R/W cited: 0x663c0b2:W)
+    std::uint8_t f2d;   // +0x2d: std::uint8_t W  (R/W cited: 0x663c0bc:W)
+    std::uint8_t pad0x2e[0x2];
+    std::uint8_t f30;   // +0x30: std::uint8_t R/W  (R/W cited: 0x663bfd5:W, 0x663c0d5:R)
+    std::uint8_t pad0x31[0x7];
+    std::uint8_t f38;   // +0x38: std::uint8_t W  (R/W cited: 0x663bfd9:W)
+    std::uint8_t pad0x39[0x7];
+    std::uint8_t f40;   // +0x40: std::uint8_t W  (R/W cited: 0x663bfdd:W)
+    std::uint8_t pad0x41[0x7];
+    std::uint64_t f48;   // +0x48: std::uint64_t R/W  (R/W cited: 0x663bf9e:W, 0x663c0bf:R, 0x663c1bb:R)
+    std::uint64_t f50;   // +0x50: std::uint64_t W  (R/W cited: 0x663bf74:W)
+    std::uint64_t f58;   // +0x58: std::uint64_t W  (R/W cited: 0x663bfa2:W)
+    void* f60;   // +0x60: void* R/W  (R/W cited: 0x663bfaa:W, 0x663c1b1:R)
+    std::uint64_t f68;   // +0x68: std::uint64_t R  (R/W cited: 0x663c0cd:R, 0x663c11d:R, 0x663c167:R)
+    void* f70;   // +0x70: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c0eb:R, 0x663c0f8:R, 0x663c108:R, 0x663c115:R, 0x663c17d:R)
+    std::uint64_t f78;   // +0x78: std::uint64_t W  (R/W cited: 0x663bf59:W)
+    std::uint8_t pad0x80[0x60];
+    std::uint64_t fe0;   // +0xe0: std::uint64_t R  (R/W cited: 0x663bf6d:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rsp (dereferenced in this function)
 #pragma pack(push, 1)
 struct sub_663bf40_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint64_t f20;   // // +0x20: std::uint64_t W  (R/W cited: 0x663c0c8:W, 0x663c224:W)
-    std::uint8_t f28;   // // +0x28: std::uint8_t W  (R/W cited: 0x663c0c3:W)
-    std::uint8_t pad0x29[0x57];   // +0x29..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t R  (R/W cited: 0x663bf51:R)
+    std::uint8_t pad0x00[0x20];
+    std::uint64_t f20;   // +0x20: std::uint64_t W  (R/W cited: 0x663c0c8:W, 0x663c224:W)
+    std::uint8_t f28;   // +0x28: std::uint8_t W  (R/W cited: 0x663c0c3:W)
+    std::uint8_t pad0x29[0x57];
+    std::uint8_t f80;   // +0x80: std::uint8_t R  (R/W cited: 0x663bf51:R)
 };
 #pragma pack(pop)
 
@@ -216,9 +194,8 @@ static_assert(offsetof(sub_663bf40_rsp, f28) == 0x28, "sub_0x663bf40 rsp+0x28 fi
 static_assert(offsetof(sub_663bf40_rsp, f80) == 0x80, "sub_0x663bf40 rsp+0x80 field");
 static_assert(sizeof(sub_663bf40_rsp) >= 0x81, "sub_0x663bf40 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI).  rcx=self, rdx=a1, r8=a2, r9=a3 per prologue
 // 0x663bf40  push rbp; 0x663bf41  push r15; 0x663bf43  push r14; 0x663bf45  push r12
-uintptr_t sub_663bf40(void* self);   // [open] signature placeholder (return type, arg types TBD)
+uintptr_t sub_663bf40(void* self, void* a1, void* a2, void* a3);
 
 } // namespace native::helpers

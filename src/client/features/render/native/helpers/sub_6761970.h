@@ -270,17 +270,18 @@ void* sub_6760e60(void* self); // vector push (0x0C stride)
 void* sub_6762270(void* self, void* item); // DrawItem pool +0x660 push (0x2C: optional box + 4 floats)
 
 // Boundary callees (declared as game functions through their RVA).
-extern "C" void* sub_14db710(void* a0, void* a1); // 0x14DB710 - boundary=stl
-extern "C" void* sub_1ef6f90(void* a0, void* a1); // 0x1EF6F90 - boundary=stl
+extern "C" void* sub_14db710(void* a0, void* a1, void* a2); // 0x14DB710 - boundary=stl
+extern "C" void* sub_1ef6f90(void* a0, void* a1, void* a2); // 0x1EF6F90 - boundary=stl
 extern "C" void* sub_5aba6d0(void* a0, void* a1, void* a2); // 0x5ABA6D0 - boundary=stl
 extern "C" void* sub_e869ff0(void* dst, void* src); // 0xE869FF0 - element copy
 extern "C" void* sub_eec6ec0(void* dst, const void* src, std::size_t n); // 0xEEC6EC0 - memcpy thunk
 
-// vtable-slot-2 indirect call: rcx = interface object, dl = 0x4A flag byte, result al.
+// vtable-slot-2 indirect call: rcx = interface object, dl = 0x4A or flag77, result al.
 using Slot2Fn = std::uint8_t (__cdecl*)(void*, std::uint8_t);
 
-// Signature (x64 Microsoft ABI): RCX = self (unused), RDX = a1 (FrameData pool base),
-// R8 = a2 (source item / DrawItemPool*), R9 = a3 (source item).
-uintptr_t sub_6761970(void* self, void* frameData, void* sourceItem2, void* sourceItem3);
+// Signature (x64 Microsoft ABI): RCX = self, RDX = a1, R8 = a2, R9 = a3,
+// stack [rbp+0xD0..0xF0] = arg5..arg9.
+uintptr_t sub_6761970(void* self, void* frameData, void* sourceItem2, void* sourceItem3,
+                      void* arg5, void* arg6, void* arg7, void* arg8, void* arg9);
 
 } // namespace native::helpers

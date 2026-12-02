@@ -29,9 +29,9 @@ sub_53d3fd0_rcx* sub_53d3fd0(sub_53d3fd0_rcx* self, const sub_53d3fd0_rdx* sourc
     sub_53d3fd0_node* second_node = nullptr;
     std::uintptr_t diff = 0;
     std::uintptr_t node_minus_80 = 0;
-    void* allocator_vtable = native::gameData<void*>(0x1233E1A8);
-    void** vtable = reinterpret_cast<void**>(allocator_vtable);
-    AllocFn alloc_fn = reinterpret_cast<AllocFn>(vtable[1]); // vtable slot 1 at offset 8
+    void* object = native::gameData<void*>(0x1233E1A8);
+    void** table = reinterpret_cast<void**>(*reinterpret_cast<void**>(object));
+    AllocFn alloc_fn = reinterpret_cast<AllocFn>(table[1]); // [object]+8
 
     // 0x53d3fd0..0x53d401c: basic block 0
     // 0x53d3fd0  push rbp
@@ -63,7 +63,7 @@ sub_53d3fd0_rcx* sub_53d3fd0(sub_53d3fd0_rcx* self, const sub_53d3fd0_rdx* sourc
     self->list_head[1] = nullptr;
     
     // Call allocator vtable slot 1 (offset 8) with size 0x190
-    node = reinterpret_cast<sub_53d3fd0_node*>(alloc_fn(allocator_vtable, 0x190));
+    node = reinterpret_cast<sub_53d3fd0_node*>(alloc_fn(object, 0x190));
     if (!node) goto L_0x53d4118;
 
     // 0x53d401c..0x53d407f: basic block 1
@@ -103,7 +103,7 @@ sub_53d3fd0_rcx* sub_53d3fd0(sub_53d3fd0_rcx* self, const sub_53d3fd0_rdx* sourc
     self->field_38 = 8;
     self->scale = 1.0f;  // 0x3F800000
     
-    second_node = reinterpret_cast<sub_53d3fd0_node*>(alloc_fn(allocator_vtable, 0x80));
+    second_node = reinterpret_cast<sub_53d3fd0_node*>(alloc_fn(object, 0x80));
     if (!second_node) goto L_0x53d4127;
 
     // 0x53d407f..0x53d408c: basic block 2

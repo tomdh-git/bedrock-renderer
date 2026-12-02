@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x663d380` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x663d380`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.663d380: lift the function at 0x663d380 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -9,6 +14,7 @@ NEVER read these (their behaviour is stated here; reading them costs turns): too
 ORCHESTRATOR HINT from the last run of this item (follow it):
 Every block of sub_663d380.cpp is already translated; do NOT rewrite it. Only errors remain: run python tools/ctx/gate.py 0x663d380 and fix one family per small edit. (1) C2338 failing static_asserts for rbp+0x.. fields in the .h from line 192: an earlier member of that struct has the wrong size or padding, fix the first wrong member with explicit pad arrays, keep the asserts. (2) The .cpp reads the slot 0xF99FFA0: that is the guard dispatch (jmp rax); at each such call, call the value the listing has in RAX. (3) Remaining compile errors, then GATE OK, then write the report.
 Every block of sub_663d380.cpp is translated; do NOT rewrite it. Fix only the errors, small edits, rerun python tools/ctx/gate.py 0x663d380 after each. (1) line 84: no inline __asm on x64; keep xmm saves as __m128 locals (or delete the save, the compiler preserves xmm6). (2) C2065 undeclared identifiers (41): declare each register variable once at the top of the function as uintptr_t. (3) C2039 missing struct members: add them at their offsets with padding; C2338 asserts in the .h from line 247: fix the first wrong member's padding, keep the asserts. (4) Remove every read of 0xF99FFA0 and every sub_eea6040 call: call the value the listing has in RAX. (5) Append '## Reversed source (complete)' naming the source file to docs/functions/663d380.md. Then GATE OK and write the report.
+The source is on disk; do NOT rewrite the file, fix the compile errors family by family: C2065 undeclared identifiers (declare each register/stack variable once at the top of the function), C2039 missing struct members (add the member at that offset to the header struct with padding, or use raw offset reads), C2371/C2374 redefinitions (declare once, assign afterwards; never re-declare a register variable inside a block, that creates a second variable and later code uses the stale one). The gate also rejects reading the slot 0xF99FFA0: that call is 'jmp rax', so call the pointer your code just loaded into rax. Run python tools/ctx/gate.py 0x663d380 after each family until GATE OK, run python tools/ctx/pathcheck.py X4.663d380 and explain or fix every suspect path, and start the report with the two lines '## NEXT' and 'DONE'.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -29,7 +35,7 @@ X7.a77be0		lifted header: src/client/features/render/native\helpers\sub_a77be0.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x663d380
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=663d380.md:0abfc364cbf8b0785cc85ad1296c2bc13309f8affa99ce3a279577d84c656018,liftsrc=sub_663d380.cpp:00ae581a2c75d525f5394582665bd645af3db0ccfef507fc2d5e44f332b2bebb,liftsrc=sub_663d380.h:5df4c96f3f974938fe955056bb72d09966ab7a01d99db15af8292a2f28512949,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=663d380.md:0abfc364cbf8b0785cc85ad1296c2bc13309f8affa99ce3a279577d84c656018,liftsrc=sub_663d380.cpp:6825bab49ebdbe91cc05586081e425e63f8abe65e295bd679249523a8172ab47,liftsrc=sub_663d380.h:86188851388122ee685ccdf50f36e216bcf22700786b489cd0de85745b8a768a,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x663d380
@@ -1111,6 +1117,11 @@ struct FrameBuilder {
     void* field_20;                   // +0x20
     void* vftable2;                   // +0x28
 };
+static_assert(offsetof(FrameBuilder, vftable) == 0x0, "sub_0x663d380 rcx+0x0 field");
+static_assert(offsetof(FrameBuilder, field_18) == 0x18, "sub_0x663d380 rcx+0x18 field");
+static_assert(offsetof(FrameBuilder, field_20) == 0x20, "sub_0x663d380 rcx+0x20 field");
+static_assert(offsetof(FrameBuilder, vftable2) == 0x28, "sub_0x663d380 rcx+0x28 field");
+static_assert(sizeof(FrameBuilder) >= 0x30, "sub_0x663d380 rcx sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1118,6 +1129,8 @@ struct Arg1 {
     std::uint8_t pad0x00[0x38];       // +0x00..+0x37
     std::uint8_t flag_38;             // +0x38
 };
+static_assert(offsetof(Arg1, flag_38) == 0x38, "sub_0x663d380 rdx+0x38 field");
+static_assert(sizeof(Arg1) >= 0x39, "sub_0x663d380 rdx sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1125,6 +1138,8 @@ struct Arg2 {
     std::uint8_t pad0x00[0x38];       // +0x00..+0x37
     void* vftable_38;                 // +0x38
 };
+static_assert(offsetof(Arg2, vftable_38) == 0x38, "sub_0x663d380 r8+0x38 field");
+static_assert(sizeof(Arg2) >= 0x40, "sub_0x663d380 r8 sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1132,6 +1147,9 @@ struct Arg3 {
     void* vftable;                    // +0x00
     void* field_8;                    // +0x08
 };
+static_assert(offsetof(Arg3, vftable) == 0x0, "sub_0x663d380 r9+0x0 field");
+static_assert(offsetof(Arg3, field_8) == 0x8, "sub_0x663d380 r9+0x8 field");
+static_assert(sizeof(Arg3) >= 0x10, "sub_0x663d380 r9 sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1143,6 +1161,11 @@ struct InternalObj {
     void* ptr_48;                     // +0x48
     std::uint8_t flag_50;             // +0x50
 };
+static_assert(offsetof(InternalObj, field_0) == 0x0, "sub_0x663d380 r12+0x0 field");
+static_assert(offsetof(InternalObj, flag_40) == 0x40, "sub_0x663d380 r12+0x40 field");
+static_assert(offsetof(InternalObj, ptr_48) == 0x48, "sub_0x663d380 r12+0x48 field");
+static_assert(offsetof(InternalObj, flag_50) == 0x50, "sub_0x663d380 r12+0x50 field");
+static_assert(sizeof(InternalObj) >= 0x51, "sub_0x663d380 r12 sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1151,6 +1174,9 @@ struct VTableObject {
     std::uint8_t pad0x08[0x228];      // +0x08..+0x22f
     void* field_230;                  // +0x230
 };
+static_assert(offsetof(VTableObject, vftable) == 0x0, "sub_0x663d380 rax+0x0 field");
+static_assert(offsetof(VTableObject, field_230) == 0x230, "sub_0x663d380 rax+0x230 field");
+static_assert(sizeof(VTableObject) >= 0x238, "sub_0x663d380 rax sizeof lower bound");
 #pragma pack(pop)
 
 #pragma pack(push, 1)
@@ -1159,31 +1185,31 @@ struct StackFrame {
     void* saved_ptr_8;                // +0x08
     void* arg2_copy_10;               // +0x10
     std::uint8_t pad0x18[0x8];        // +0x18..+0x1f
-    uint64_t xmm_save_20_lo;          // +0x20
-    uint64_t field_28;                // +0x28
-    void* alloc_ptr_30;               // +0x30
+    std::uint64_t xmm_save_20_lo;     // +0x20
+    std::uint64_t xmm_save_20_hi;     // +0x28
+    void* field_30;                   // +0x30
     std::uint8_t pad0x38[0x8];        // +0x38..+0x3f
     std::uint8_t byte_40;             // +0x40
     std::uint8_t pad0x41[0x7];        // +0x41..+0x47
     void* ptr_48;                     // +0x48
-    __m128i xmm_50;                   // +0x50 (16 bytes)
+    std::uint64_t xmm_50_lo;          // +0x50
+    std::uint64_t xmm_50_hi;          // +0x58
     void* ptr_60;                     // +0x60
     std::uint8_t pad0x68[0x8];        // +0x68..+0x6f
     void* string_buf_70;              // +0x70
     std::uint8_t pad0x78[0x8];        // +0x78..+0x7f
     void* string_buf_80;              // +0x80
-    uint64_t string_len_88;           // +0x88
+    std::uint64_t string_len_88;      // +0x88
     void* obj_90;                     // +0x90
     void* obj_98;                     // +0x98
-    int32_t int_a0;                   // +0xa0
+    std::int32_t int_a0;              // +0xa0
     std::uint8_t pad0xa4[0x4];        // +0xa4..+0xa7
-    uint64_t ptr_a8_lo;               // +0xa8
-    uint64_t ptr_a8_hi;               // +0xb0
+    void* ptr_a8[2];                  // +0xa8..+0xb7 (two pointers)
     void* ptr_b8;                     // +0xb8
     void* cleanup_ptr_c0;             // +0xc0
-    uint64_t xmm_c8_0_lo;             // +0xc8
-    uint64_t xmm_c8_0_hi;             // +0xd0
-    uint64_t field_d8;                // +0xd8
+    std::uint64_t xmm_c8_lo;          // +0xc8
+    std::uint64_t xmm_c8_hi;          // +0xd0
+    std::uint64_t field_d8;           // +0xd8
     std::uint8_t byte_e0;             // +0xe0
     std::uint8_t pad0xe1[0x17];       // +0xe1..+0xf7
     void* cleanup_ptr_f8;             // +0xf8
@@ -1191,115 +1217,27 @@ struct StackFrame {
     void* ref_obj_108;                // +0x108
     void* arg2_copy_110;              // +0x110
     void* saved_ptr_118;              // +0x118
-    uint64_t str_obj_120_lo;          // +0x120
-    void* ref_obj_128;                // +0x128
-    uint64_t field_130_lo;            // +0x130
-    uint64_t string_cap_138;          // +0x138
+    std::uint64_t str_obj_120_lo;     // +0x120
+    std::uint64_t str_obj_120_hi;     // +0x128
+    void* ref_obj_128;                // +0x130 (was field_130)
+    std::uint64_t string_cap_138;     // +0x138
     std::uint8_t pad0x140[0x8];       // +0x140..+0x147
     void* arg1_copy_148;              // +0x148
     std::uint8_t pad0x150[0x7];       // +0x150..+0x156
     std::uint8_t byte_157;            // +0x157
-    uint64_t cookie_158;              // +0x158
-    __m128i xmm6_save_160;            // +0x160 (16 bytes)
+    std::uint64_t cookie_158;         // +0x158
+    std::uint64_t xmm6_save_160_lo;   // +0x160
+    std::uint64_t xmm6_save_160_hi;   // +0x168
     std::uint8_t pad0x170[0x70];      // +0x170..+0x1df
     std::uint8_t byte_1e0;            // +0x1e0
 };
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct Transaction {
-    // Overlapping layout: vftable (8 bytes at 0) vs refcount_4 (4 bytes at 4)
-    union {
-        uint64_t vftable;
-        struct {
-            uint32_t vftable_low;
-            uint32_t refcount_4;
-        };
-    };
-    uint32_t pad0x08;                 // +0x08
-    uint32_t weak_refcount_c;         // +0x0c
-    // field_10[2] at 0x10 (16 bytes) overlaps with byte_13 at 0x13 and field_18 at 0x18
-    union {
-        void* field_10[2];
-        struct {
-            uint8_t pad0x10[3];
-            uint8_t byte_13;
-            uint8_t pad0x14[4];
-            void* field_18;
-        };
-    };
-    void* field_20;                   // +0x20
-    void* alloc_header_28;            // +0x28
-    std::uint8_t pad0x30[0x8];        // +0x30..+0x37
-    void* field_38;                   // +0x38
-    std::uint8_t pad0x40[0x18];       // +0x40..+0x57
-    __m128i xmm_58;                   // +0x58
-    __m128i xmm_68;                   // +0x68
-    __m128i xmm_78;                   // +0x78
-    void* field_88;                   // +0x88
-    void* field_90;                   // +0x90
-    std::uint8_t byte_98;             // +0x98
-    std::uint8_t pad0x99[0x23f];      // +0x99..+0x2d7
-    void* field_2d8;                  // +0x2d8
-    std::uint8_t pad0x2e0[0x8];       // +0x2e0..+0x2e7
-    std::uint8_t byte_2e8;            // +0x2e8
-    std::uint8_t pad0x2e9[0x4b];      // +0x2e9..+0x333
-    uint32_t counter_334;             // +0x334
-    std::uint8_t pad0x338[0x600];     // +0x338..+0x937
-    std::uint8_t byte_938;            // +0x938
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct FrameContext {
-    std::uint8_t pad0x00[0x950];      // +0x00..+0x94f
-    std::uint8_t flag_950;            // +0x950
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct StackAccess {
-    std::uint8_t pad0x00[0x20];       // +0x00..+0x1f
-    void* cleanup_slot_20;            // +0x20
-    std::uint8_t pad0x28[0x58];       // +0x28..+0x7f
-    std::uint8_t byte_80;             // +0x80
-};
-#pragma pack(pop)
-
-static_assert(offsetof(FrameBuilder, vftable) == 0x0, "sub_0x663d380 rcx+0x0 field");
-static_assert(offsetof(FrameBuilder, field_18) == 0x18, "sub_0x663d380 rcx+0x18 field");
-static_assert(offsetof(FrameBuilder, field_20) == 0x20, "sub_0x663d380 rcx+0x20 field");
-static_assert(offsetof(FrameBuilder, vftable2) == 0x28, "sub_0x663d380 rcx+0x28 field");
-static_assert(sizeof(FrameBuilder) >= 0x30, "sub_0x663d380 rcx sizeof lower bound");
-
-static_assert(offsetof(Arg1, flag_38) == 0x38, "sub_0x663d380 rdx+0x38 field");
-static_assert(sizeof(Arg1) >= 0x39, "sub_0x663d380 rdx sizeof lower bound");
-
-static_assert(offsetof(Arg2, vftable_38) == 0x38, "sub_0x663d380 r8+0x38 field");
-static_assert(sizeof(Arg2) >= 0x40, "sub_0x663d380 r8 sizeof lower bound");
-
-static_assert(offsetof(Arg3, vftable) == 0x0, "sub_0x663d380 r9+0x0 field");
-static_assert(offsetof(Arg3, field_8) == 0x8, "sub_0x663d380 r9+0x8 field");
-static_assert(sizeof(Arg3) >= 0x10, "sub_0x663d380 r9 sizeof lower bound");
-
-static_assert(offsetof(InternalObj, field_0) == 0x0, "sub_0x663d380 r12+0x0 field");
-static_assert(offsetof(InternalObj, flag_40) == 0x40, "sub_0x663d380 r12+0x40 field");
-static_assert(offsetof(InternalObj, ptr_48) == 0x48, "sub_0x663d380 r12+0x48 field");
-static_assert(offsetof(InternalObj, flag_50) == 0x50, "sub_0x663d380 r12+0x50 field");
-static_assert(sizeof(InternalObj) >= 0x51, "sub_0x663d380 r12 sizeof lower bound");
-
-static_assert(offsetof(VTableObject, vftable) == 0x0, "sub_0x663d380 rax+0x0 field");
-static_assert(offsetof(VTableObject, field_230) == 0x230, "sub_0x663d380 rax+0x230 field");
-static_assert(sizeof(VTableObject) >= 0x238, "sub_0x663d380 rax sizeof lower bound");
-
 static_assert(offsetof(StackFrame, saved_ptr_8) == 0x8, "sub_0x663d380 rbp+0x8 field");
 static_assert(offsetof(StackFrame, arg2_copy_10) == 0x10, "sub_0x663d380 rbp+0x10 field");
 static_assert(offsetof(StackFrame, xmm_save_20_lo) == 0x20, "sub_0x663d380 rbp+0x20 field");
-static_assert(offsetof(StackFrame, field_28) == 0x28, "sub_0x663d380 rbp+0x28 field");
-static_assert(offsetof(StackFrame, alloc_ptr_30) == 0x30, "sub_0x663d380 rbp+0x30 field");
+static_assert(offsetof(StackFrame, field_30) == 0x30, "sub_0x663d380 rbp+0x30 field");
 static_assert(offsetof(StackFrame, byte_40) == 0x40, "sub_0x663d380 rbp+0x40 field");
 static_assert(offsetof(StackFrame, ptr_48) == 0x48, "sub_0x663d380 rbp+0x48 field");
-static_assert(offsetof(StackFrame, xmm_50) == 0x50, "sub_0x663d380 rbp+0x50 field");
+static_assert(offsetof(StackFrame, xmm_50_lo) == 0x50, "sub_0x663d380 rbp+0x50 field");
 static_assert(offsetof(StackFrame, ptr_60) == 0x60, "sub_0x663d380 rbp+0x60 field");
 static_assert(offsetof(StackFrame, string_buf_70) == 0x70, "sub_0x663d380 rbp+0x70 field");
 static_assert(offsetof(StackFrame, string_buf_80) == 0x80, "sub_0x663d380 rbp+0x80 field");
@@ -1307,10 +1245,10 @@ static_assert(offsetof(StackFrame, string_len_88) == 0x88, "sub_0x663d380 rbp+0x
 static_assert(offsetof(StackFrame, obj_90) == 0x90, "sub_0x663d380 rbp+0x90 field");
 static_assert(offsetof(StackFrame, obj_98) == 0x98, "sub_0x663d380 rbp+0x98 field");
 static_assert(offsetof(StackFrame, int_a0) == 0xa0, "sub_0x663d380 rbp+0xa0 field");
-static_assert(offsetof(StackFrame, ptr_a8_lo) == 0xa8, "sub_0x663d380 rbp+0xa8 field");
+static_assert(offsetof(StackFrame, ptr_a8) == 0xa8, "sub_0x663d380 rbp+0xa8 field");
 static_assert(offsetof(StackFrame, ptr_b8) == 0xb8, "sub_0x663d380 rbp+0xb8 field");
 static_assert(offsetof(StackFrame, cleanup_ptr_c0) == 0xc0, "sub_0x663d380 rbp+0xc0 field");
-static_assert(offsetof(StackFrame, xmm_c8_0_lo) == 0xc8, "sub_0x663d380 rbp+0xc8 field");
+static_assert(offsetof(StackFrame, xmm_c8_lo) == 0xc8, "sub_0x663d380 rbp+0xc8 field");
 static_assert(offsetof(StackFrame, field_d8) == 0xd8, "sub_0x663d380 rbp+0xd8 field");
 static_assert(offsetof(StackFrame, byte_e0) == 0xe0, "sub_0x663d380 rbp+0xe0 field");
 static_assert(offsetof(StackFrame, cleanup_ptr_f8) == 0xf8, "sub_0x663d380 rbp+0xf8 field");
@@ -1319,16 +1257,61 @@ static_assert(offsetof(StackFrame, ref_obj_108) == 0x108, "sub_0x663d380 rbp+0x1
 static_assert(offsetof(StackFrame, arg2_copy_110) == 0x110, "sub_0x663d380 rbp+0x110 field");
 static_assert(offsetof(StackFrame, saved_ptr_118) == 0x118, "sub_0x663d380 rbp+0x118 field");
 static_assert(offsetof(StackFrame, str_obj_120_lo) == 0x120, "sub_0x663d380 rbp+0x120 field");
-static_assert(offsetof(StackFrame, ref_obj_128) == 0x128, "sub_0x663d380 rbp+0x128 field");
-static_assert(offsetof(StackFrame, field_130_lo) == 0x130, "sub_0x663d380 rbp+0x130 field");
+static_assert(offsetof(StackFrame, ref_obj_128) == 0x130, "sub_0x663d380 rbp+0x130 field");
 static_assert(offsetof(StackFrame, string_cap_138) == 0x138, "sub_0x663d380 rbp+0x138 field");
 static_assert(offsetof(StackFrame, arg1_copy_148) == 0x148, "sub_0x663d380 rbp+0x148 field");
 static_assert(offsetof(StackFrame, byte_157) == 0x157, "sub_0x663d380 rbp+0x157 field");
 static_assert(offsetof(StackFrame, cookie_158) == 0x158, "sub_0x663d380 rbp+0x158 field");
-static_assert(offsetof(StackFrame, xmm6_save_160) == 0x160, "sub_0x663d380 rbp+0x160 field");
+static_assert(offsetof(StackFrame, xmm6_save_160_lo) == 0x160, "sub_0x663d380 rbp+0x160 field");
 static_assert(offsetof(StackFrame, byte_1e0) == 0x1e0, "sub_0x663d380 rbp+0x1e0 field");
 static_assert(sizeof(StackFrame) >= 0x1e1, "sub_0x663d380 rbp sizeof lower bound");
+#pragma pack(pop)
 
+#pragma pack(push, 1)
+struct Transaction {
+    // Overlapping layout: vftable (8 bytes at 0) vs refcount_4 (4 bytes at 4)
+    union {
+        std::uint64_t vftable;
+        struct {
+            std::uint32_t vftable_low;
+            std::uint32_t refcount_4;
+        };
+    };
+    std::uint32_t pad0x08;                 // +0x08
+    std::uint32_t weak_refcount_c;         // +0x0c
+    // field_10[2] at 0x10 (16 bytes) overlaps with byte_13 at 0x13 and field_18 at 0x18
+    union {
+        void* field_10[2];
+        struct {
+            std::uint8_t pad0x10[3];
+            std::uint8_t byte_13;
+            std::uint8_t pad0x14[4];
+            void* field_18;
+        };
+    };
+    void* field_20;                   // +0x20
+    void* alloc_header_28;            // +0x28
+    std::uint8_t pad0x30[0x8];        // +0x30..+0x37
+    void* field_38;                   // +0x38
+    std::uint8_t pad0x40[0x18];       // +0x40..+0x57
+    std::uint64_t xmm_58_lo;          // +0x58
+    std::uint64_t xmm_58_hi;          // +0x60
+    std::uint64_t xmm_68_lo;          // +0x68
+    std::uint64_t xmm_68_hi;          // +0x70
+    std::uint64_t xmm_78_lo;          // +0x78
+    std::uint64_t xmm_78_hi;          // +0x80
+    void* field_88;                   // +0x88
+    void* field_90;                   // +0x90
+    std::uint8_t byte_98;             // +0x98
+    std::uint8_t pad0x99[0x23f];      // +0x99..+0x2d7
+    void* field_2d8;                  // +0x2d8
+    std::uint8_t pad0x2e0[0x8];       // +0x2e0..+0x2e7
+    std::uint8_t byte_2e8;            // +0x2e8
+    std::uint8_t pad0x2e9[0x4b];      // +0x2e9..+0x333
+    std::uint32_t counter_334;        // +0x334
+    std::uint8_t pad0x338[0x600];     // +0x338..+0x937
+    std::uint8_t byte_938;            // +0x938
+};
 static_assert(offsetof(Transaction, vftable) == 0x0, "sub_0x663d380 rbx+0x0 field");
 static_assert(offsetof(Transaction, refcount_4) == 0x4, "sub_0x663d380 rbx+0x4 field");
 static_assert(offsetof(Transaction, weak_refcount_c) == 0xc, "sub_0x663d380 rbx+0xc field");
@@ -1338,9 +1321,9 @@ static_assert(offsetof(Transaction, field_18) == 0x18, "sub_0x663d380 rbx+0x18 f
 static_assert(offsetof(Transaction, field_20) == 0x20, "sub_0x663d380 rbx+0x20 field");
 static_assert(offsetof(Transaction, alloc_header_28) == 0x28, "sub_0x663d380 rbx+0x28 field");
 static_assert(offsetof(Transaction, field_38) == 0x38, "sub_0x663d380 rbx+0x38 field");
-static_assert(offsetof(Transaction, xmm_58) == 0x58, "sub_0x663d380 rbx+0x58 field");
-static_assert(offsetof(Transaction, xmm_68) == 0x68, "sub_0x663d380 rbx+0x68 field");
-static_assert(offsetof(Transaction, xmm_78) == 0x78, "sub_0x663d380 rbx+0x78 field");
+static_assert(offsetof(Transaction, xmm_58_lo) == 0x58, "sub_0x663d380 rbx+0x58 field");
+static_assert(offsetof(Transaction, xmm_68_lo) == 0x68, "sub_0x663d380 rbx+0x68 field");
+static_assert(offsetof(Transaction, xmm_78_lo) == 0x78, "sub_0x663d380 rbx+0x78 field");
 static_assert(offsetof(Transaction, field_88) == 0x88, "sub_0x663d380 rbx+0x88 field");
 static_assert(offsetof(Transaction, field_90) == 0x90, "sub_0x663d380 rbx+0x90 field");
 static_assert(offsetof(Transaction, byte_98) == 0x98, "sub_0x663d380 rbx+0x98 field");
@@ -1349,16 +1332,33 @@ static_assert(offsetof(Transaction, byte_2e8) == 0x2e8, "sub_0x663d380 rbx+0x2e8
 static_assert(offsetof(Transaction, counter_334) == 0x334, "sub_0x663d380 rbx+0x334 field");
 static_assert(offsetof(Transaction, byte_938) == 0x938, "sub_0x663d380 rbx+0x938 field");
 static_assert(sizeof(Transaction) >= 0x939, "sub_0x663d380 rbx sizeof lower bound");
+#pragma pack(pop)
 
+#pragma pack(push, 1)
+struct FrameContext {
+    std::uint8_t pad0x00[0x950];      // +0x00..+0x94f
+    std::uint8_t flag_950;            // +0x950
+};
 static_assert(offsetof(FrameContext, flag_950) == 0x950, "sub_0x663d380 rdi+0x950 field");
 static_assert(sizeof(FrameContext) >= 0x951, "sub_0x663d380 rdi sizeof lower bound");
+#pragma pack(pop)
 
+#pragma pack(push, 1)
+struct StackAccess {
+    std::uint8_t pad0x00[0x20];       // +0x00..+0x1f
+    void* cleanup_slot_20;            // +0x20
+    std::uint8_t pad0x28[0x58];       // +0x28..+0x7f
+    std::uint8_t byte_80;             // +0x80
+};
 static_assert(offsetof(StackAccess, cleanup_slot_20) == 0x20, "sub_0x663d380 rsp+0x20 field");
 static_assert(offsetof(StackAccess, byte_80) == 0x80, "sub_0x663d380 rsp+0x80 field");
 static_assert(sizeof(StackAccess) >= 0x81, "sub_0x663d380 rsp sizeof lower bound");
+#pragma pack(pop)
 
 // Forward declarations for external functions
-extern "C" void* sub_eea6040(void* allocator, size_t size);  // malloc thunk via slot 0xF99FFA0
+// Guarded indirect calls via slot 0xF99FFA0: call the value in RAX (vtable slot), not the slot itself.
+// Direct calls to game functions use their RVA names.
+extern "C" void* sub_eea6040(void* allocator, size_t size);  // malloc thunk via slot 0xF99FFA0 (not called directly)
 extern "C" void sub_eec6de0(void* dst, const void* src, size_t count);  // memcpy
 extern "C" void* sub_eec6e70(void* a1, void* a2);  // unresolved
 extern "C" int sub_eec7570(void* str);  // strlen-like
@@ -1462,14 +1462,26 @@ LIFT_FN(sub_663d380, "sub_663d380", 0x663d380, sub_663d380, nullptr);
 // Ranges: every instruction of [0x663d380, 0x663dfdd) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
+using uptr = uintptr_t;
+
 uintptr_t sub_663d380(FrameBuilder* self, Arg1* a1, Arg2* a2, Arg3* a3) {
     StackFrame frame{};
-    __m128 xmm6_save;
-    __asm { movaps xmm6_save, xmm6 }
+    __m128 xmm6_save = _mm_setzero_ps();  // compiler preserves xmm6 across calls; save explicitly
+    // Register variables (all uptr unless noted)
+    uptr rax=0, rbx=0, rcx=0, rdx=0, rsi=0, rdi=0, r8=0, r9=0, r10=0, r11=0;
+    uptr r12=0, r13=0, r14=0, r15=0;
+    uptr r12b=0, r13b=0, r14b=0, r15b=0;
+    uptr esi=0, edi=0, ebx=0, ecx=0, eax=0, edx=0;
+    uptr sil=0, dil=0, bl=0, cl=0, al=0, dl=0;
+
     frame.cookie_158 = 0xFFFFFFFFFFFFFFFE;
     frame.arg2_copy_110 = a2;
     frame.saved_ptr_8 = nullptr;
     frame.arg2_copy_10 = a2;
+    r15 = reinterpret_cast<uptr>(self);
+    rsi = reinterpret_cast<uptr>(a1);
+    r14 = reinterpret_cast<uptr>(a3);
+    rdi = 0;  // will be set at 0x663d3ea
 
     // 0x663d380..0x663d3ce: basic block 0
     // 0x663d380  push rbp

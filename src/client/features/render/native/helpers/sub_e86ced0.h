@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e86ced0, reverse-engineered from the disassembly
@@ -13,7 +15,7 @@ namespace native::helpers {
 // rcx = a3 (keyframe array object): +0x0=begin ptr, +0x8=end ptr, +0x10=end-ish field
 #pragma pack(push, 1)
 struct sub_e86ced0_rcx {
-    void* begin;    // +0x00: void* R  (R/W cited: 0xe86cfe5:R, 0xe86d040:R, 0xe86d22f:R)
+    void* begin;      // +0x00: void* R  (R/W cited: 0xe86cfe5:R, 0xe86d040:R, 0xe86d22f:R)
     std::uint64_t end;   // +0x08: std::uint64_t R  (R/W cited: 0xe86cfe8:R) -- 8-byte cmp [rcx+8],rax
     std::uint64_t field10; // +0x10: std::uint64_t R  (R/W cited: 0xe86d237:R)
 };

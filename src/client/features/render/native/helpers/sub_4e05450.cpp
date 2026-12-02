@@ -2,6 +2,9 @@
 // Forward declare sub_1771500 with correct signature to avoid conflict with void declaration in include chain
 namespace native::helpers { void* sub_1771500(void* self, void* slot_entry, void* arg3); }
 
+extern "C" void* sub_4e05900(void* buffer, void* input);
+extern "C" void* sub_9bc830(std::uint32_t size);
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_4e05450.h"
 #include "client/features/render/native/helpers/sub_a77be0.h"
@@ -46,6 +49,7 @@ std::uintptr_t sub_4e05450(RenderContext* self, TransactionOutput* output, Trans
     void* localBuffer = nullptr;
     TransactionObject* prevTransaction = nullptr;
     std::uint64_t len = 0;
+    void* sub_e935700_arg = nullptr;
 
     // 0x4e05450..0x4e05473: basic block 0
     // 0x4e05450  push rbp
@@ -78,9 +82,8 @@ std::uintptr_t sub_4e05450(RenderContext* self, TransactionOutput* output, Trans
     // -> if ? >=u 0x10 goto L_0x4e05489
 L_0x4e05473:;
     {
-        // sub_4e05900 is not in lift set - call via gameData
-        using Sub4e05900Fn = void(*)(void*, TransactionInput*);
-        native::gameData<Sub4e05900Fn>(0x4e05900)(&localBuffer, input);
+        // sub_4e05900 is not in lift set - direct call via extern
+        (void)sub_4e05900(&localBuffer, input);
         len = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(&localBuffer) + 0x18);
         if (len < 0x10) {
             goto L_0x4e054be;
@@ -101,6 +104,7 @@ L_0x4e05489:;
         void* buffer = *reinterpret_cast<void**>(&localBuffer);
         std::uint64_t newLen = len + 1;
         if (newLen < 0x1000) {
+            sub_e935700_arg = buffer;
             goto L_0x4e054b9;
         } else {
             goto L_0x4e0549a;
@@ -124,6 +128,7 @@ L_0x4e0549a:;
         if (diff >= 0x20) {
             goto L_0x4e05829;
         } else {
+            sub_e935700_arg = allocHeader;
             goto L_0x4e054af;
         }
     }
@@ -136,7 +141,7 @@ L_0x4e0549a:;
 L_0x4e054af:;
     {
         std::uint64_t newLen = len + 0x28;
-        void* allocHeader = *reinterpret_cast<void**>(reinterpret_cast<char*>(*reinterpret_cast<void**>(&localBuffer)) - 8);
+        (void)newLen;
         goto L_0x4e054b9;
     }
 
@@ -145,8 +150,8 @@ L_0x4e054af:;
     // -> if fallthrough goto L_0x4e054be
 L_0x4e054b9:;
     {
-        // sub_e935700 is in lift set - takes 1 argument
-        sub_e935700(nullptr);
+        // sub_e935700 is in lift set - takes 1 argument (the pointer from block 2 or 3)
+        (void)sub_e935700(sub_e935700_arg);
         goto L_0x4e054be;
     }
 
@@ -183,11 +188,10 @@ L_0x4e054c6:;
         __m128i zero = _mm_setzero_si128();
         *reinterpret_cast<__m128i*>(&localTransaction) = zero; // [rbp-0x30]
 
-        void* allocator = native::gameData<void*>(0x1233e1a8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        using AllocFn = void*(*)(std::uint32_t size);
-        AllocFn alloc = *reinterpret_cast<AllocFn*>(reinterpret_cast<char*>(vtable) + 8);
-        TransactionObject* tx = reinterpret_cast<TransactionObject*>(alloc(0x30));
+        void* obj = native::gameData<void*>(0x1233e1a8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using Fn = void*(*)(void*, std::uint32_t);
+        TransactionObject* tx = reinterpret_cast<TransactionObject*>(reinterpret_cast<Fn>(vt[1])(obj, 0x30));
         localTransaction = tx;
 
         if (tx == nullptr) {
@@ -224,17 +228,16 @@ L_0x4e054f9:;
     {
         TransactionObject* tx = localTransaction;
         tx->refCountAndVtable[0] = reinterpret_cast<void*>(0x100000001);
-        tx->vtable = native::gameData<void*>(0xf215850);
+        tx->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF215850);
         __m128i zero = _mm_setzero_si128();
         _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(tx) + 0x10), zero);
         prevTransaction = tx;
         tx->type = 0;
 
-        void* allocator = native::gameData<void*>(0x1233e1a8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        using AllocFn = void*(*)(std::uint32_t size);
-        AllocFn alloc = *reinterpret_cast<AllocFn*>(reinterpret_cast<char*>(vtable) + 8);
-        TransactionObject* tx2 = reinterpret_cast<TransactionObject*>(alloc(0xA8));
+        void* obj = native::gameData<void*>(0x1233e1a8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using Fn = void*(*)(void*, std::uint32_t);
+        TransactionObject* tx2 = reinterpret_cast<TransactionObject*>(reinterpret_cast<Fn>(vt[1])(obj, 0xA8));
         localTransaction = tx2;
 
         if (tx2 == nullptr) {
@@ -289,9 +292,9 @@ L_0x4e05554:;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<char*>(tx) + 0x45) = 0;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<char*>(tx) + 0x68) = 0;
         _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(tx) + 0x70), zero);
-        std::uint32_t id = 1;
-        std::uint32_t* globalId = native::gameData<std::uint32_t*>(0x12862690);
-        std::uint32_t prevId = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(globalId), id);
+        std::uint64_t id = 1;
+        std::uint64_t* globalId = reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12862690);
+        std::uint64_t prevId = _InterlockedExchangeAdd64(reinterpret_cast<volatile long long*>(globalId), id);
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(tx) + 0x80) = prevId;
         _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(tx) + 0x90), zero);
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(tx) + 0xA0) = 0xFFFFFFFF;
@@ -383,11 +386,10 @@ L_0x4e055ff:;
     // -> if ret@4e05622 != 0 goto L_0x4e05635
 L_0x4e0560f:;
     {
-        void* allocator = native::gameData<void*>(0x1233e1a8);
-        void* vtable = *reinterpret_cast<void**>(allocator);
-        using AllocFn = void*(*)(std::uint32_t size);
-        AllocFn alloc = *reinterpret_cast<AllocFn*>(reinterpret_cast<char*>(vtable) + 8);
-        TransactionObject* tx = reinterpret_cast<TransactionObject*>(alloc(0xE8));
+        void* obj = native::gameData<void*>(0x1233e1a8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using Fn = void*(*)(void*, std::uint32_t);
+        TransactionObject* tx = reinterpret_cast<TransactionObject*>(reinterpret_cast<Fn>(vt[1])(obj, 0xE8));
         localTransaction = tx;
 
         if (tx == nullptr) {
@@ -434,7 +436,7 @@ L_0x4e05645:;
         std::uint32_t* refCount = reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(outerTx) + 0xC);
         _InterlockedIncrement(refCount);
 
-        tx->vtable = native::gameData<void*>(0xf215838);
+        tx->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF215838);
         tx->refCountAndVtable[0] = vtable2;
         tx->refCountAndVtable[1] = outerTx;
 
@@ -451,7 +453,7 @@ L_0x4e05645:;
 L_0x4e05665:;
     {
         TransactionObject* tx = localTransaction;
-        tx->vtable = native::gameData<void*>(0xf215838);
+        tx->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF215838);
         __m128i zero = _mm_setzero_si128();
         _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(tx) + 8), zero);
         goto L_0x4e05676;
@@ -786,8 +788,7 @@ L_0x4e057e7:;
     // -> if jmp goto L_0x4e054f9
 L_0x4e057f9:;
     {
-        // sub_9bc830 is a boundary alloc function
-        native::gameData<void(*)(std::uint32_t)>(0x9bc830)(0x30);
+        (void)sub_9bc830(0x30);
         goto L_0x4e054f9;
     }
 
@@ -799,7 +800,7 @@ L_0x4e057f9:;
     // -> if jmp goto L_0x4e05554
 L_0x4e05809:;
     {
-        native::gameData<void(*)(std::uint32_t)>(0x9bc830)(0xA8);
+        (void)sub_9bc830(0xA8);
         goto L_0x4e05554;
     }
 
@@ -811,7 +812,7 @@ L_0x4e05809:;
     // -> if jmp goto L_0x4e05635
 L_0x4e05819:;
     {
-        native::gameData<void(*)(std::uint32_t)>(0x9bc830)(0xE8);
+        (void)sub_9bc830(0xE8);
         goto L_0x4e05635;
     }
 
@@ -828,8 +829,7 @@ L_0x4e05829:;
     {
         using ExceptionFn = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         native::gameData<ExceptionFn>(0xf9a8c78)(0, 0, 0, 0);
-        __debugbreak();
-        return 0;
+        return reinterpret_cast<std::uintptr_t>(output);
     }
 }
 

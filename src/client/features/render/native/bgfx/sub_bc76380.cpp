@@ -34,6 +34,8 @@ extern "C" __declspec(noreturn) void sub_e951550();
 //   0xebce790..0xebce7b2  n <= 0 -> ret 0
 //   0xebce7a0..0xebce7ae  scan [ptr, ptr+n) for byte == ch -> ptr + index or ret 0
 const char* find_char_bounded(const char* ptr, uint32_t len, uint8_t ch) {
+    // The default record pointer (imageBase()+0xF847A07) is used as a sentinel
+    // value only; the original never dereferences it (len is 0 on that path).
     if (ptr == nullptr) {
         return nullptr;
     }
@@ -88,7 +90,7 @@ uint32_t sub_bc76380(uint64_t* slot, uint32_t ch, uint32_t flags, uint32_t /*unu
     //   0xbc763ce  je short 0xBC763D9
     //   0xbc763d0  mov [rsp+0x28],eax
     //   0xbc763d4  mov [rsp+0x20],rbx
-    Bc76380Record record{kBc76380DefaultPtr(), 0};
+    Bc76380Record record{reinterpret_cast<char*>(native::imageBase() + 0xF847A07), 0};
     if (cursor != 0) {
         const uint32_t len1 = static_cast<uint32_t>(std::strlen(reinterpret_cast<const char*>(cursor)));
         if (len1 != 0) {
@@ -106,7 +108,8 @@ uint32_t sub_bc76380(uint64_t* slot, uint32_t ch, uint32_t flags, uint32_t /*unu
     //   0xbc763eb  sub rax,rbx
     //   0xbc763ee  cmp rax,2
     //   0xbc763f2  jg short 0xBC76458
-    const char* const found = find_char_bounded(record.ptr, record.len, static_cast<uint8_t>(ch));
+    const char* const found = (record.len == 0) ? nullptr
+        : find_char_bounded(record.ptr, record.len, static_cast<uint8_t>(ch));
     int64_t diff = 0;
     bool accepted = false;
     if (found != nullptr) {
@@ -132,7 +135,7 @@ uint32_t sub_bc76380(uint64_t* slot, uint32_t ch, uint32_t flags, uint32_t /*unu
         //   0xbc7641d  je short 0xBC76428
         //   0xbc7641f  mov [rsp+0x28],ecx
         //   0xbc76423  mov [rsp+0x20],rbx
-        record = Bc76380Record{kBc76380DefaultPtr(), 0};
+        record = Bc76380Record{reinterpret_cast<char*>(native::imageBase() + 0xF847A07), 0};
         if (cursor != 0) {
             const uint32_t len2 = static_cast<uint32_t>(std::strlen(reinterpret_cast<const char*>(cursor)));
             if (len2 != 0) {

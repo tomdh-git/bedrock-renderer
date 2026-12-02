@@ -106,9 +106,10 @@ L_0x675f3b0:
     //   cmp r13,[rsi+0x10]      ; compare r13 vs self->f10
     //   je short 0x675F45D      ; if equal goto block
     {
-        void** vt = reinterpret_cast<void**>(native::gameData<sub_675f3b0_rcx*>(0x1233E1B0)->f0);
+        void* g = native::gameData<void*>(0x1233E1B0);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        r10 = reinterpret_cast<V2Fn>(vt[2])(native::gameData<sub_675f3b0_rcx*>(0x1233E1B0), 0x4A);
+        r10 = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
     }
     r10b = static_cast<std::uint8_t>(r10);
     r13 = self->f0[1] ? reinterpret_cast<std::uintptr_t>(self->f0[1]) : reinterpret_cast<std::uintptr_t>(self->f0[1]);
@@ -270,7 +271,7 @@ L_0x675f4ba:
     rdi = rdx + 0x27;
     rcx = native::gameData<std::uintptr_t>(0x1233E1A8);
     {
-        void** vt = reinterpret_cast<void**>(rcx);
+        void** vt = *reinterpret_cast<void***>(rcx);
         using AllocFn = void* (*)(void*, std::uintptr_t);
         rbx = reinterpret_cast<std::uintptr_t>(reinterpret_cast<AllocFn>(vt[1])(reinterpret_cast<void*>(rcx), rdi));
     }
@@ -377,7 +378,7 @@ L_0x675f562:
     //   nop
     {
         rcx = native::gameData<std::uintptr_t>(0x1233E1A8);
-        void** vt = reinterpret_cast<void**>(rcx);
+        void** vt = *reinterpret_cast<void***>(rcx);
         using DeallocFn = void* (*)(void*);
         rbx = reinterpret_cast<std::uintptr_t>(reinterpret_cast<DeallocFn>(vt[1])(reinterpret_cast<void*>(rcx)));
     }
@@ -1258,9 +1259,10 @@ L_0x675fa4f:
     //   pop rbx; pop rdi; pop rsi; pop r12; pop r13; pop r14; pop r15; pop rbp
     //   ret
     {
-        void** vt = reinterpret_cast<void**>(native::gameData<sub_675f3b0_rcx*>(0x1233E1B0)->f0);
+        void* g = native::gameData<void*>(0x1233E1B0);
+        void** vt = *reinterpret_cast<void***>(g);
         using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(native::gameData<sub_675f3b0_rcx*>(0x1233E1B0), r10b);
+        rax = reinterpret_cast<V2Fn>(vt[2])(g, r10b);
     }
     return reinterpret_cast<void*>(rax);
 

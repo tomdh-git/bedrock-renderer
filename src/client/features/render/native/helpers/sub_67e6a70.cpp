@@ -29,7 +29,7 @@ void sub_75740();
 // Pattern: mov rcx,[0x1233E1B0]; mov rax,[rcx]; mov rax,[rax+0x10]; call qword ptr [0xF99FFA0]
 static unsigned char vtbl2_call(void* r8_arg, void* r9_arg, unsigned char dl) {
     void* obj = native::gameData<void*>(0x1233E1B0);
-    void** vt = reinterpret_cast<void**>(obj);
+    void** vt = *reinterpret_cast<void***>(obj);
     auto fn = reinterpret_cast<unsigned char (*)(void*, unsigned char, void*, void*)>(vt[2]);
     return fn(obj, dl, r8_arg, r9_arg);
 }
@@ -37,12 +37,12 @@ static unsigned char vtbl2_call(void* r8_arg, void* r9_arg, unsigned char dl) {
 // Helper: call vtable slot 1 of the object at native global 0x1233E1A8
 static void* vtbl1_alloc_1a8(std::uint64_t size) {
     void* obj = native::gameData<void*>(0x1233E1A8);
-    void** vt = reinterpret_cast<void**>(obj);
+    void** vt = *reinterpret_cast<void***>(obj);
     auto fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vt[1]);
     return fn(obj, size);
 }
 
-uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4) {
+uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6) {
     // 0x67e6a70..0x67e6b35: basic block 0
     void* r14 = a2;
     void* rdi = a4;
@@ -61,8 +61,8 @@ uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4) {
     void* rax_local = nullptr;
     void* rax = nullptr;
     std::uint64_t rcx_val = 0;
-    void* rbp_f0 = nullptr;   // [rbp+0xF0] stack slot
-    void* rbp_f8 = nullptr;   // [rbp+0xF8] stack slot
+    void* rbp_f0 = a5;   // [rbp+0xF0]: 5th stack argument
+    void* rbp_f8 = a6;   // [rbp+0xF8]: 6th stack argument
     void* r15 = nullptr;
     std::uint64_t r12 = 0;
 
@@ -122,6 +122,7 @@ uintptr_t sub_67e6a70(void* a1, void* a2, void* a3, void* a4) {
         --eax2;
         bp_e = static_cast<std::uint16_t>(eax2);
     }
+    rdi = rbp_f0;
     {
         bp_7f = vtbl2_call(nullptr, nullptr, bp_7f);
     }

@@ -82,8 +82,8 @@ void* sub_bc09250(void* self, void* a2) {
     // -> if *(a0+0x28) != *(a0+0x30) goto L_0xbc092b1
     L_0xbc09292:;
     {
-        // Set vtable of allocated object
-        *reinterpret_cast<void**>(rdi) = native::gameData<void*>(0xF43EF30);
+        // Set vtable of allocated object: lea rax,[0xF43EF30] (address itself)
+        *reinterpret_cast<void**>(rdi) = reinterpret_cast<void*>(native::imageBase() + 0xF43EF30);
         // Copy data from a2 (rbx) to allocated object+8
         *reinterpret_cast<void**>(static_cast<std::uint8_t*>(rdi) + 8) = r8_obj->f0;
         local_rdi = rdi;

@@ -2,21 +2,14 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_12b5f0.h
 - src/client/features/render/native/helpers/sub_12b5f0.cpp
+- src/client/features/render/native/helpers/sub_12b5f0.h
 - docs/functions/12b5f0.md
+- docs/progress/oc_U-EX7.12b5f0.md
+
+## PATHCHECK
+X7.12b5f0: 1 suspect path: write 4 bytes at A1+0+i; game at this depth: nothing. The write corresponds to the input value store at 0x12b6f1 into the newly allocated output vector at the insertion position.
 
 ## LIFTCHECK
-=== cppsyntax src/client/features/render/native\helpers\sub_12b5f0.cpp ===
-src/client/features/render/native\helpers\sub_12b5f0.cpp: OK (syntax)
-  C:\Users\Atomi\Desktop\BlueySenseV2\src\client\features\render\native\helpers\sub_12b5f0.cpp(398) : warning C4715: 'native::helpers::sub_12b5f0': not all control paths return a value
-  'vswhere.exe' is not recognized as an internal or external command,
-  operable program or batch file.
-
-=== liftcheck 0x12B5F0 ===
 GATE OK 0x12B5F0
-
-## UNRESOLVED CALL
-none
-
-## CLOSES? YES
+CLOSES? YES

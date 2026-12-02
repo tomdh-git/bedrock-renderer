@@ -312,3 +312,6 @@ Logic:
 10. Finalize: self->begin = alloc_base; self->end = alloc_base + size*0x88; self->cap = alloc_base + count*0x88; return alloc_base.
 
 Blocks use packed struct sub_bcd4d20_block with fields head(+0x00 u32), ptr0/len0(+0x08/+0x18 u64[2]), extra(+0x28 u64), ptr1/len1(+0x30/+0x40 u64[2]), ptr2/len2(+0x50/+0x60 u64[2]), tail(+0x70 u64), flag(+0x78 u32), mark(+0x80 u8). All offsetof static_asserts are in sub_bcd4d20.h.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_bcd4d20.cpp with its offsetof static_assert layout checks in src/client/features/render/native/helpers/sub_bcd4d20.h.

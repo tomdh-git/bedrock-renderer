@@ -37,8 +37,10 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     std::uint64_t r15 = 0;                         // allocation size
     const void* r9 = nullptr;                      // source pointer
     void* r14 = nullptr;                           // destination or source pointer (path-dependent)
-    void* pMalloc = nullptr;                       // malloc result
-    void* rcx = nullptr;                           // aligned destination buffer
+    void* pMalloc = nullptr;                       // allocator result
+    void* rcx = nullptr;                           // buffer pointer (aligned if large alloc)
+    void* alloc_obj = nullptr;                     // allocator object from [0x1233E1A8]
+    void* (*alloc_fn)(void*, std::uint64_t) = nullptr; // allocator vtable+8 function
 
     // 0x6e184f0..0x6e18509  block 0
     // 0x6e184fd  mov rdi,rdx
@@ -124,7 +126,7 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18589  cmp rdx,0x17
     // 0x6e1858d  mov r12d,0x16
     // 0x6e18593  cmovae r12,rdx         -> r12 = (rdx >=u 0x17) ? rdx : 0x16
-    // 0x6e18597  mov rcx,[0x1233E1A8]   (dead read chain: [rcx], [rax+8], result unused)
+    // 0x6e18597  mov rcx,[0x1233E1A8]
     // 0x6e1859e  mov rax,[rcx]
     // 0x6e185a1  mov rax,[rax+8]
     // 0x6e185a5  cmp rdx,0xFFF
@@ -133,25 +135,32 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
         std::uint64_t rdx = rbx | std::uint64_t{0xF};
         r12 = std::uint64_t{0x16};
         if (rdx >= std::uint64_t{0x17}) r12 = rdx;
-        void* g = native::gameData<void*>(0x1233E1A8);
-        void* p0 = *reinterpret_cast<void**>(g);
-        (void)*reinterpret_cast<void**>(reinterpret_cast<char*>(p0) + 8);
+        alloc_obj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(alloc_obj);
+        alloc_fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vtable[1]);
         if (rdx < std::uint64_t{0xFFF}) goto L_0x6e18601;
     }
 
     // 0x6e185ae..0x6e185c5  block 12 (large allocation)
     // 0x6e185ae  lea r15,[r12+0x28]
     // 0x6e185b3  mov rdx,r15
-    // 0x6e185b6  call qword ptr [0xF99FFA0]   -> pMalloc = malloc(r15)
+    // 0x6e185b6  call qword ptr [0xF99FFA0]   -> pMalloc = alloc_fn(alloc_obj, r15)
     // 0x6e185bc  test pMalloc,pMalloc
     // 0x6e185bf  je 0x6E18648             -> if pMalloc == 0 goto L_0x6e18648
     L_0x6e185ae:;
     r15 = r12 + std::uint64_t{0x28};
-    {
-        auto& malloc_fn = gameData<void* (*)(std::uint64_t)>(0xF99FFA0);
-        pMalloc = malloc_fn(r15);
-    }
+    pMalloc = alloc_fn(alloc_obj, r15);
     if (pMalloc == nullptr) goto L_0x6e18648;
+
+    // 0x6e185c5..0x6e185d6  block 13 (large allocation alignment)
+    // 0x6e185c5  mov rcx,rax
+    // 0x6e185c8  add rcx,0x27
+    // 0x6e185cc  and rcx,0xFFFFFFFFFFFFFFE0
+    // 0x6e185d0  mov [rcx-8],rax
+    // 0x6e185d4  jmp short 0x6E18617
+    L_0x6e185c5:;
+    rcx = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(pMalloc) + std::uintptr_t{0x27}) & ~std::uintptr_t{0x1F});
+    *reinterpret_cast<void**>(reinterpret_cast<char*>(rcx) - 8) = pMalloc;
     goto L_0x6e18617;
 
     // 0x6e185d6..0x6e185e2  block 14 + block 15 fallthrough
@@ -188,16 +197,13 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18601..0x6e18617  block 18 (small allocation)
     // 0x6e18601  lea r15,[r12+1]
     // 0x6e18606  mov rdx,r15
-    // 0x6e18609  call qword ptr [0xF99FFA0]   -> pMalloc = malloc(r15)
+    // 0x6e18609  call qword ptr [0xF99FFA0]   -> pMalloc = alloc_fn(alloc_obj, r15)
     // 0x6e1860f  mov rcx,pMalloc
     // 0x6e18612  test pMalloc,pMalloc
     // 0x6e18615  je short 0x6E18660         -> if pMalloc == 0 goto L_0x6e18660
     L_0x6e18601:;
     r15 = r12 + std::uint64_t{1};
-    {
-        auto& malloc_fn = gameData<void* (*)(std::uint64_t)>(0xF99FFA0);
-        pMalloc = malloc_fn(r15);
-    }
+    pMalloc = alloc_fn(alloc_obj, r15);
     rcx = pMalloc;
     if (pMalloc == nullptr) goto L_0x6e18660;
     goto L_0x6e18617;
@@ -211,13 +217,11 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18628  mov r8,rbx
     // 0x6e1862b  call 0xEEC6EC0           -> sub_eec6ec0(dst=rcx, src=r14, n=rbx)
     L_0x6e18617:;
-    rcx = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(pMalloc) + std::uintptr_t{0x27}) & ~std::uintptr_t{0x1F});
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(rcx) - 8) = pMalloc;
     a0->_Myptr = reinterpret_cast<char*>(rcx);
     a0->_Mysize = rbx;
     a0->_Myres = r12;
     rbx = rbx + std::uint64_t{1};
-    native::sub_eec6ec0(rcx, reinterpret_cast<const void*>(r14), rbx);
+    sub_eec6ec0(rcx, reinterpret_cast<const void*>(r14), rbx);
     goto L_0x6e18630;
 
     // 0x6e18630..0x6e1863a  block 20

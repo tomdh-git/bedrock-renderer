@@ -25,7 +25,7 @@ namespace native {
 //   [0xF9A8C78] = terminate slot — read from the slot at call time (hard rule 69), then int3.
 //
 // Data slots / globals (addresses are RVAs resolved through imageBase()) [V]:
-//   0x1233E1A8  allocator vtable pointer (rcx = *it before each slot alloc)
+//   0x1233E1A8  pointer to allocator object (rcx); load [object] to get its table before indexing +8
 //   0x12AE2210..0x12AE2270  published state block (0x68 bytes: tag, dword 1, movups q0/q1,
 //     movups size/cap, 0x800000008, dword 1, final q0/q1, a0.size, final size) [V].
 //

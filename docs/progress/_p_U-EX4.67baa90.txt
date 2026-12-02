@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x67baa90` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x67baa90`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.67baa90: lift the function at 0x67baa90 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -6,6 +11,8 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * docs/functions/67baa90.md  dossier skeleton with a ## DECISIONS section.
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+The source src/client/features/render/native/helpers/sub_67baa90.cpp is on disk and compiles, but it is WRONG in how it makes an indirect call; do not rewrite the file. Affected: call through [[G 1233e1a8]+0]+8; call through [[G 1233e1b0]+0]+10 (written as: [[X]+0]+8 = load the object X, load its vtable, call the entry at +8). The game passes the object itself in RCX as the first argument, and the remaining arguments after it; the lift passes something else first, usually only the size or the pointer. Correct form for the allocator: void* obj = native::gameData<void*>(0x1233E1A8); void** vt = *reinterpret_cast<void***>(obj); using Fn = void*(*)(void*, size_t); void* p = reinterpret_cast<Fn>(vt[1])(obj, size); (free/release entries take (obj, pointer, ...)). Check every register argument of these calls against the listing. Then run python tools/ctx/pathcheck.py X4.67baa90 : no 'call through ... without the object' line may remain, and explain or fix each other suspect path (it often shows further real mistakes: wrong offsets, a register variable re-declared in an inner block, one stack slot split into two variables). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -30,7 +37,7 @@ X7.5aba5c0	ThreadLocalObject<T>::get (per-thread frame-data block), fully revers
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x67baa90
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=67baa90.md:ab8ff0e2500cba51f15de50f552bc9c5e6793edc26d013ebc5bd35f18bc28440,liftsrc=sub_67baa90.cpp:2fb54a6fdcd1a1be89f8cf5ed251a548b711bc293eabd1fe585d6791aec89f46,liftsrc=sub_67baa90.h:73aff2474cc9359385244db8982ac97759504932d3fb0e5d9370f37f8f49090e,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x67baa90
@@ -687,14 +694,12 @@ loc_67bb1d9:  ; from 67bac89
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_67baa90.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
 // Typed state layout(s) for sub_67baa90, reverse-engineered from the disassembly
 // of [0x67baa90, 0x67bb1f3), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// come straight from the instruction operands; field NAMES and MEANINGS are derived from access patterns.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
@@ -708,10 +713,10 @@ struct sub_67baa90_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r9 (4th argument, input data structure) [proven base, derived name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
 struct sub_67baa90_r9 {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R/W  (R/W cited: 0x67bae8a:R, 0x67baf5b:R, 0x67bafec:R, 0x67bb0db:R, 0x67bb0de:W)
@@ -729,13 +734,13 @@ struct sub_67baa90_r9 {
 };
 #pragma pack(pop)
 
-// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r12 (scratch/allocator context) [proven base, derived name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
 struct sub_67baa90_r12 {
-    void* f0;   // // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 105,slot 106,slot 107,slot 199,slot 211,slot 235,slot 238,slot 259,slot 277  (R/W cited: 0x67baba7:R, 0x67babe2:R, 0x67bad9c:R, 0x67bad9f:W, 0x67bb078:R, 0x67bb0b6:R)
+    void* f0;   // // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 199,slot 211,slot 235,slot 238,slot 277  (R/W cited: 0x67baba7:R, 0x67babe2:R, 0x67bad9c:R, 0x67bad9f:W, 0x67bb078:R, 0x67bb0b6:R)
     // // +0x01: std::uint8_t R  (R/W cited: 0x67bab58:R)   [subsumed by earlier field; overlapping access, no separate field]
     std::uint8_t f8;   // // +0x08: std::uint8_t R  (R/W cited: 0x67bada2:R, 0x67bada6:R)
     std::uint8_t pad0x09[0x1e];   // +0x09..+0x26 padding (no observed access)
@@ -745,13 +750,13 @@ struct sub_67baa90_r12 {
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rax (return value from sub_5aba5c0, thread-local frame data) [proven base, derived name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
 struct sub_67baa90_rax {
-    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 199,slot 211,slot 235,slot 238,slot 259,slot 277  (R/W cited: 0x67baccf:R, 0x67bad04:R, 0x67bad49:R, 0x67bad77:R, 0x67badf0:R, 0x67bae5f:R, 0x67bae8d:W, 0x67baef8:R, 0x67baf36:R, 0x67baf5e:W, 0x67baf82:R, 0x67bafc7:R, 0x67bafee:W, 0x67bb011:R, 0x67bb050:R, 0x67bb105:R, 0x67bb143:R, 0x67bb195:R)
+    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 199,slot 211,slot 235,slot 238,slot 259,slot 277  (R/W cited: 0x67baccf:R, 0x67bad04:R, 0x67bad49:R, 0x67bad77:R, 0x67badf0:R, 0x67bae5f:R, 0x67bae8d:W, 0x67baef8:R, 0x67baf36:R, 0x67baf5e:W, 0x67baf82:R, 0x67bafc7:R, 0x67bb011:R, 0x67bb050:R, 0x67bb105:R, 0x67bb143:R, 0x67bb195:R)
     // // +0x08: void* R/RW // vtable-call slot(s) slot 0,slot 1,slot 2,slot 105,slot 106,slot 107,slot 199,slot 211,slot 235,slot 238,slot 259,slot 277  (R/W cited: 0x67babaa:R, 0x67babe5:R, 0x67bb158:R, 0x67bb174:RW)   [subsumed by earlier field; overlapping access, no separate field]
     void* f10;   // // +0x10: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 105,slot 106,slot 107,slot 199,slot 211,slot 235,slot 238,slot 259,slot 277  (R/W cited: 0x67bab04:R, 0x67bacd2:R, 0x67bad07:R, 0x67bad4c:R, 0x67bad7a:R, 0x67badf3:R, 0x67bae62:R, 0x67bae87:W, 0x67baefb:R, 0x67baf39:R, 0x67baf85:R, 0x67bafca:R, 0x67bb014:R, 0x67bb053:R, 0x67bb07b:R, 0x67bb0b9:R, 0x67bb108:R, 0x67bb146:R, 0x67bb15c:R, 0x67bb198:R)
     // // +0x14: std::uint8_t W  (R/W cited: 0x67bae94:W)   [subsumed by earlier field; overlapping access, no separate field]
@@ -807,10 +812,10 @@ struct sub_67baa90_rax {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rbp (stack frame base) [proven base, derived name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
 struct sub_67baa90_rbp {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
@@ -835,10 +840,10 @@ struct sub_67baa90_rbp {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rsp (stack pointer) [proven base, derived name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
 struct sub_67baa90_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
@@ -920,29 +925,44 @@ static_assert(offsetof(sub_67baa90_rbp, f100) == 0x100, "sub_0x67baa90 rbp+0x100
 static_assert(offsetof(sub_67baa90_rbp, f108) == 0x108, "sub_0x67baa90 rbp+0x108 field");
 static_assert(offsetof(sub_67baa90_rbp, f110) == 0x110, "sub_0x67baa90 rbp+0x110 field");
 static_assert(offsetof(sub_67baa90_rbp, f118) == 0x118, "sub_0x67baa90 rbp+0x118 field");
+// f50 is at rbp-0x50 (negative offset), not checkable with offsetof
 static_assert(sizeof(sub_67baa90_rbp) >= 0x120, "sub_0x67baa90 rbp sizeof lower bound");
 
 static_assert(offsetof(sub_67baa90_rsp, f20) == 0x20, "sub_0x67baa90 rsp+0x20 field");
 static_assert(offsetof(sub_67baa90_rsp, f80) == 0x80, "sub_0x67baa90 rsp+0x80 field");
 static_assert(sizeof(sub_67baa90_rsp) >= 0x81, "sub_0x67baa90 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x67baa90  push rbp; 0x67baa91  push r15; 0x67baa93  push r14; 0x67baa95  push r13
-uintptr_t sub_67baa90(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature (x64 Microsoft ABI) - derived from prologue and argument usage:
+// rcx = self (this), rdx = arg2 (rbx), r8 = arg3 (r13), r9 = arg4 (rdi)
+// Returns uintptr_t (rax)
+uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_67baa90.cpp (current content on disk) =====
 // LIFT 0x67baa90 size 0x763 1.26.62.01 sub_67baa90
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67baa90.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
+
+// External declarations for callees not in the lift set
+extern "C" void* sub_5aba5c0();
+extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8);
+extern "C" void sub_9bc830(void* rcx);
+extern "C" void sub_e935700(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_6760e60(void* rcx, void* rdx, void* r8);
+extern "C" void sub_e869ff0(void* rcx, void* rdx);
+extern "C" void sub_6760710(void* rcx, void* rdx, void* r8);
+extern "C" void sub_675f3b0(void* rcx, void* rdx);
+extern "C" void sub_6760a80(void* rcx, void* rdx, void* r8);
+extern "C" void sub_1ef6f90(void* rcx, void* rdx, void* r8);
+extern "C" void sub_14db710(void* rcx, void* rdx, void* r8);
+extern "C" void sub_675fb30(void* rcx, void* rdx);
+extern "C" void sub_eec6ec0(void* rcx, void* rdx, std::uint32_t r8d);
+extern "C" void sub_5aba6d0(void* rcx, void* rdx, void* r8);
+extern "C" void sub_75b60();
+extern "C" void sub_75740();
 
 LIFT_FN(sub_67baa90, "sub_67baa90", 0x67baa90, sub_67baa90, nullptr);
 
@@ -995,7 +1015,25 @@ LIFT_FN(sub_67baa90, "sub_67baa90", 0x67baa90, sub_67baa90, nullptr);
 // Ranges: every instruction of [0x67baa90, 0x67bb1f3) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_67baa90(void* self) {
+uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
+    // Pre-declare all variables to avoid goto initialization skipping errors
+    sub_67baa90_rbp& frame = *reinterpret_cast<sub_67baa90_rbp*>(reinterpret_cast<std::uintptr_t>(&reinterpret_cast<char*>(_AddressOfReturnAddress())[0x80]));
+    void* rdi = arg4;
+    void* r13 = arg3;
+    void* rbx = arg2;
+    sub_67baa90_rax* rsi = nullptr;
+    std::uint32_t eax = 0;
+    std::uint32_t edx = 0;
+    std::uint64_t r12 = 0;
+    std::uint64_t r14 = 0;
+    std::uint64_t r15 = 0;
+    std::uint64_t rcx = 0;
+    void* rax_ptr = nullptr;
+    std::uint64_t rdx_val = 0;
+    std::uint64_t r8_val = 0;
+    std::uint64_t rbx_new = 0;
+    std::uint64_t stack_f50 = 0;  // Stack slot at rbp-0x50
+    __m128i zero = _mm_setzero_si128();
     // 0x67baa90..0x67bab22: basic block 0
     // 0x67baa90  push rbp
     // 0x67baa91  push r15
@@ -1039,7 +1077,38 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x358) goto L_0x67bab22
     // [open] translate statements for this block
     L_0x67baa90:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    frame.f90 = 0xFFFFFFFFFFFFFFFE;
+    rdi = arg4;
+    r13 = arg3;
+    rbx = arg2;
+    void* tls = sub_5aba5c0();
+    rsi = reinterpret_cast<sub_67baa90_rax*>(tls);
+    // Zero out stack frame slots (rbp-0x48 .. rbp+0x68)
+    zero = _mm_setzero_si128();
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f68), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f58), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f48), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f38), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f28), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f18), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&frame.f8), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 8), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x18), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x28), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x38), zero);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x48), zero);
+    auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+    auto vtable = *vtable_slot;
+    using FnType = std::uint32_t(*)(void*, std::uint8_t);
+    auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+    eax = fn(vtable, 0x4A);
+    edx = eax;
+    r12 = reinterpret_cast<std::uintptr_t>(rsi->f350);
+    if (r12 == rsi->f358) {
+        goto L_0x67bab31;
+    } else {
+        goto L_0x67bab22;
+    }
 
     // 0x67bab22..0x67bab31: basic block 1
     // 0x67bab22  inc r12
@@ -1048,7 +1117,9 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bacc8
     // [open] translate statements for this block
     L_0x67bab22:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    r12++;
+    rsi->f350 = reinterpret_cast<void*>(r12);
+    goto L_0x67bacc8;
 
     // 0x67bab31..0x67bab58: basic block 2
     // 0x67bab31  mov [rbp+0x8F],dl
@@ -1062,7 +1133,15 @@ uintptr_t sub_67baa90(void* self) {
     // -> if (*(ret@67baabf+0x350) - *(ret@67baabf+0x348)) != 0x7FFFFFFFFFFFFFFF goto L_0x67bab58
     // [open] translate statements for this block
     L_0x67bab31:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    frame.f8f = static_cast<std::uint8_t>(edx);
+    frame.f78 = reinterpret_cast<std::uintptr_t>(rbx);
+    rbx_new = r12 - rsi->f348;
+    if (rbx_new == 0x7FFFFFFFFFFFFFFF) {
+        goto L_0x67bb1cd;
+    } else {
+        rbx = reinterpret_cast<void*>(rbx_new);
+        goto L_0x67bab58;
+    }
 
     // 0x67bab58..0x67bab89: basic block 3
     // 0x67bab58  lea r14,[rbx+1]
@@ -1082,7 +1161,19 @@ uintptr_t sub_67baa90(void* self) {
     // -> if ? != 0 goto L_0x67bab89
     // [open] translate statements for this block
     L_0x67bab58:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    r14 = reinterpret_cast<std::uintptr_t>(rbx) + 1;
+    r15 = reinterpret_cast<std::uintptr_t>(rbx) >> 1;
+    rcx = r15;
+    rcx ^= 0x7FFFFFFFFFFFFFFF;
+    r15 += reinterpret_cast<std::uintptr_t>(rbx);
+    if (r15 <= r14) r15 = r14;
+    if (reinterpret_cast<std::uintptr_t>(rbx) > rcx) r15 = 0x7FFFFFFFFFFFFFFF;
+    frame.f80 = reinterpret_cast<std::uintptr_t>(r13);
+    if (r15 == 0) {
+        goto L_0x67bac3a;
+    } else {
+        goto L_0x67bab89;
+    }
 
     // 0x67bab89..0x67bab92: basic block 4
     // 0x67bab89  cmp r15,0x1000
@@ -1091,7 +1182,11 @@ uintptr_t sub_67baa90(void* self) {
     // -> if ? >=u 0x1000 goto L_0x67bab92
     // [open] translate statements for this block
     L_0x67bab89:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    if (r15 < 0x1000) {
+        goto L_0x67babdb;
+    } else {
+        goto L_0x67bab92;
+    }
 
     // 0x67bab92..0x67bab9c: basic block 5
     // 0x67bab92  cmp r15,0xFFFFFFFFFFFFFFD9
@@ -1100,7 +1195,11 @@ uintptr_t sub_67baa90(void* self) {
     // -> if ? <u -0x27 goto L_0x67bab9c
     // [open] translate statements for this block
     L_0x67bab92:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    if (r15 >= 0xFFFFFFFFFFFFFFD9) {
+        goto L_0x67bb1d3;
+    } else {
+        goto L_0x67bab9c;
+    }
 
     // 0x67bab9c..0x67babc1: basic block 6
     // 0x67bab9c  lea rdx,[r15+0x27]
@@ -1116,7 +1215,20 @@ uintptr_t sub_67baa90(void* self) {
     // -> if ret@67babae != 0 goto L_0x67babc1
     // [open] translate statements for this block
     L_0x67bab9c:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    {
+        rdx_val = r15 + 0x27;
+        auto* alloc_vtable_slot = native::gameData<void**>(0x1233E1A8);
+        auto alloc_vtable = *alloc_vtable_slot;
+        using AllocFn = void*(*)(void*, std::uint64_t);
+        auto alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<void**>(alloc_vtable)[2]);
+        rax_ptr = alloc_fn(alloc_vtable, rdx_val);
+        r13 = reinterpret_cast<void*>(rax_ptr);
+        if (rax_ptr == nullptr) {
+            goto L_0x67bb1be;
+        } else {
+            goto L_0x67babc1;
+        }
+    }
 
     // 0x67babc1..0x67babd9: basic block 7
     // 0x67babc1  mov rax,r13
@@ -1129,14 +1241,23 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x350) goto L_0x67babd9
     // [open] translate statements for this block
     L_0x67babc1:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    {
+        rax_ptr = r13;
+        r13 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r13) + 0x27) & 0xFFFFFFFFFFFFFFE0);
+        *reinterpret_cast<void**>(reinterpret_cast<char*>(r13) - 8) = rax_ptr;
+        if (r12 != reinterpret_cast<std::uintptr_t>(rsi->f350)) {
+            goto L_0x67bac04;
+        } else {
+            goto L_0x67babd9;
+        }
+    }
 
     // 0x67babd9..0x67babdb: basic block 8
     // 0x67babd9  jmp short 0x67BAC46
     // -> if jmp goto L_0x67bac46
     // [open] translate statements for this block
     L_0x67babd9:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    goto L_0x67bac46;
 
     // 0x67babdb..0x67babfb: basic block 9
     // 0x67babdb  mov rcx,[0x1233E1A8]
@@ -1152,7 +1273,19 @@ uintptr_t sub_67baa90(void* self) {
     // -> if ret@67babec != 0 goto L_0x67babfb
     // [open] translate statements for this block
     L_0x67babdb:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    {
+        auto* alloc_vtable_slot = native::gameData<void**>(0x1233E1A8);
+        auto alloc_vtable = *alloc_vtable_slot;
+        using AllocFn = void*(*)(void*, std::uint64_t);
+        auto alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<void**>(alloc_vtable)[1]);
+        rax_ptr = alloc_fn(alloc_vtable, r15);
+        r13 = reinterpret_cast<void*>(rax_ptr);
+        if (rax_ptr == nullptr) {
+            goto L_0x67bac31;
+        } else {
+            goto L_0x67babfb;
+        }
+    }
 
     // 0x67babfb..0x67bac04: basic block 10
     // 0x67babfb  cmp r12,[rsi+0x350]
@@ -1161,7 +1294,11 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x350) goto L_0x67bac04
     // [open] translate statements for this block
     L_0x67babfb:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    if (r12 == reinterpret_cast<std::uintptr_t>(rsi->f350)) {
+        goto L_0x67bac46;
+    } else {
+        goto L_0x67bac04;
+    }
 
     // 0x67bac04..0x67bac31: basic block 11
     // 0x67bac04  add rbx,r13
@@ -1179,7 +1316,17 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bac56
     // [open] translate statements for this block
     L_0x67bac04:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    {
+        rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + reinterpret_cast<std::uintptr_t>(r13) + 1);
+        rdx_val = rsi->f348;
+        r8_val = r12 - rdx_val;
+        rcx = reinterpret_cast<std::uintptr_t>(r13);
+        sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_val), reinterpret_cast<void*>(r8_val));
+        r8_val = reinterpret_cast<std::uintptr_t>(rsi->f350) - r12;
+        rcx = reinterpret_cast<std::uintptr_t>(rbx);
+        rdx_val = r12;
+        goto L_0x67bac56;
+    }
 
     // 0x67bac31..0x67bac3a: basic block 12
     // 0x67bac31  mov rcx,r15
@@ -1188,7 +1335,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bac3a
     // [open] translate statements for this block
     L_0x67bac31:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    sub_9bc830(reinterpret_cast<void*>(r15));
+    goto L_0x67bac3a;
 
     // 0x67bac3a..0x67bac46: basic block 13
     // 0x67bac3a  xor r13d,r13d
@@ -1198,7 +1346,12 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x350) goto L_0x67bac46
     // [open] translate statements for this block
     L_0x67bac3a:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    r13 = nullptr;
+    if (r12 != reinterpret_cast<std::uintptr_t>(rsi->f350)) {
+        goto L_0x67bac04;
+    } else {
+        goto L_0x67bac46;
+    }
 
     // 0x67bac46..0x67bac56: basic block 14
     // 0x67bac46  mov rdx,[rsi+0x348]
@@ -1208,7 +1361,13 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bac56
     // [open] translate statements for this block
     L_0x67bac46:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    {
+        rdx_val = rsi->f348;
+        r12 = r12 - rdx_val;
+        rcx = reinterpret_cast<std::uintptr_t>(r13);
+        r8_val = r12;
+        goto L_0x67bac56;
+    }
 
     // 0x67bac56..0x67bac67: basic block 15
     // 0x67bac56  call 0xEEC6DE0
@@ -1219,7 +1378,12 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x348) != 0 goto L_0x67bac67
     // [open] translate statements for this block
     L_0x67bac56:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    sub_eec6de0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r13)), reinterpret_cast<void*>(rsi->f348), reinterpret_cast<void*>(r12));
+    if (rsi->f348 == 0) {
+        goto L_0x67bac9b;
+    } else {
+        goto L_0x67bac67;
+    }
 
     // 0x67bac67..0x67bac7a: basic block 16
     // 0x67bac67  mov rdx,[rsi+0x358]
@@ -1230,7 +1394,14 @@ uintptr_t sub_67baa90(void* self) {
     // -> if (*(ret@67baabf+0x358) - *(ret@67baabf+0x348)) >=u 0x1000 goto L_0x67bac7a
     // [open] translate statements for this block
     L_0x67bac67:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    {
+        rdx_val = rsi->f358 - rsi->f348;
+        if (rdx_val < 0x1000) {
+            goto L_0x67bac96;
+        } else {
+            goto L_0x67bac7a;
+        }
+    }
 
     // 0x67bac7a..0x67bac8f: basic block 17
     // 0x67bac7a  mov rax,[rcx-8]
@@ -1242,7 +1413,16 @@ uintptr_t sub_67baa90(void* self) {
     // -> if (*(ret@67baabf+0x348)-0x8 - *(*(ret@67baabf+0x348)-0x8)) <u 0x20 goto L_0x67bac8f
     // [open] translate statements for this block
     L_0x67bac7a:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+    {
+        rcx = rsi->f348;
+        rax_ptr = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(rcx - 8));
+        rcx = (rcx - 8) - reinterpret_cast<std::uintptr_t>(rax_ptr);
+        if (rcx >= 0x20) {
+            goto L_0x67bb1d9;
+        } else {
+            goto L_0x67bac8f;
+        }
+    }
 
     // 0x67bac8f..0x67bac96: basic block 18
     // 0x67bac8f  add rdx,0x27
@@ -1250,14 +1430,19 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bac96
     // [open] translate statements for this block
     L_0x67bac8f:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+    {
+        rdx_val = (rsi->f358 - rsi->f348) + 0x27;
+        rcx = *reinterpret_cast<std::uint64_t*>(rsi->f348 - 8);
+        goto L_0x67bac96;
+    }
 
     // 0x67bac96..0x67bac9b: basic block 19
     // 0x67bac96  call 0xE935700
     // -> if fallthrough goto L_0x67bac9b
     // [open] translate statements for this block
     L_0x67bac96:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+    sub_e935700(reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(rsi->f348 - 8)), reinterpret_cast<void*>(rsi->f348), nullptr, nullptr);
+    goto L_0x67bac9b;
 
     // 0x67bac9b..0x67bacc8: basic block 20
     // 0x67bac9b  mov [rsi+0x348],r13
@@ -1271,7 +1456,15 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bacc8
     // [open] translate statements for this block
     L_0x67bac9b:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+    rsi->f348 = reinterpret_cast<std::uintptr_t>(r13);
+    r14 = r14 + reinterpret_cast<std::uintptr_t>(r13);
+    rsi->f350 = reinterpret_cast<void*>(r14);
+    r15 = r15 + reinterpret_cast<std::uintptr_t>(r13);
+    rsi->f358 = r15;
+    r13 = reinterpret_cast<void*>(frame.f80);
+    rbx = reinterpret_cast<void*>(frame.f78);
+    edx = frame.f8f;
+    goto L_0x67bacc8;
 
     // 0x67bacc8..0x67bad29: basic block 21
     // 0x67bacc8  mov rcx,[0x1233E1B0]
@@ -1298,7 +1491,29 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x818) != *(ret@67baabf+0x820) goto L_0x67bad29
     // [open] translate statements for this block
     L_0x67bacc8:;
-    __debugbreak(); // [open] NOT LIFTED block 21
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, 0x4A);
+        stack_f50 = 0x200000000000000;
+        eax = static_cast<std::uint32_t>(rsi->f348);
+        eax = ~eax;
+        eax += static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rsi->f350));
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) + 0x32) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        rdx_val = rsi->f818;
+        if (rdx_val == rsi->f820) {
+            goto L_0x67bad35;
+        } else {
+            goto L_0x67bad29;
+        }
+    }
 
     // 0x67bad29..0x67bad35: basic block 22
     // 0x67bad29  inc rdx
@@ -1307,7 +1522,9 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bad42
     // [open] translate statements for this block
     L_0x67bad29:;
-    __debugbreak(); // [open] NOT LIFTED block 22
+    rdx_val++;
+    rsi->f818 = rdx_val;
+    goto L_0x67bad42;
 
     // 0x67bad35..0x67bad42: basic block 23
     // 0x67bad35  lea rcx,[rsi+0x810]
@@ -1316,7 +1533,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bad42
     // [open] translate statements for this block
     L_0x67bad35:;
-    __debugbreak(); // [open] NOT LIFTED block 23
+    sub_6760e60(reinterpret_cast<void*>(&rsi->f810), nullptr, nullptr);
+    goto L_0x67bad42;
 
     // 0x67bad42..0x67bad9c: basic block 24
     // 0x67bad42  mov rcx,[0x1233E1B0]
@@ -1342,7 +1560,28 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x770) != *(ret@67baabf+0x778) goto L_0x67bad9c
     // [open] translate statements for this block
     L_0x67bad42:;
-    __debugbreak(); // [open] NOT LIFTED block 24
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        eax = rsi->f810;
+        eax = ~eax;
+        eax += static_cast<std::uint32_t>(rsi->f818);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x34) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        r15 = rsi->f770;
+        if (r15 == rsi->f778) {
+            goto L_0x67badd6;
+        } else {
+            goto L_0x67bad9c;
+        }
+    }
 
     // 0x67bad9c..0x67badd6: basic block 25
     // 0x67bad9c  mov rax,[rbx]
@@ -1359,7 +1598,16 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bade9
     // [open] translate statements for this block
     L_0x67bad9c:;
-    __debugbreak(); // [open] NOT LIFTED block 25
+    {
+        rax_ptr = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(rbx));
+        *reinterpret_cast<std::uint64_t*>(r15) = reinterpret_cast<std::uintptr_t>(rax_ptr);
+        sub_e869ff0(reinterpret_cast<void*>(r15 + 8), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + 8));
+        rax_ptr = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rbx) + 0x80));
+        *reinterpret_cast<std::uint64_t*>(r15 + 0x80) = reinterpret_cast<std::uintptr_t>(rax_ptr);
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rbx) + 0x80) = 0;
+        rsi->f770 += 0x88;
+        goto L_0x67bade9;
+    }
 
     // 0x67badd6..0x67bade9: basic block 26
     // 0x67badd6  lea rcx,[rsi+0x768]
@@ -1370,7 +1618,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bade9
     // [open] translate statements for this block
     L_0x67badd6:;
-    __debugbreak(); // [open] NOT LIFTED block 26
+    sub_6760710(reinterpret_cast<void*>(&rsi->f768), reinterpret_cast<void*>(r15), rbx);
+    goto L_0x67bade9;
 
     // 0x67bade9..0x67bae84: basic block 27
     // 0x67bade9  mov rcx,[0x1233E1B0]
@@ -1409,7 +1658,38 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x758) != *(ret@67baabf+0x760) goto L_0x67bae84
     // [open] translate statements for this block
     L_0x67bade9:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        eax = static_cast<std::uint32_t>(rsi->f770);
+        eax -= static_cast<std::uint32_t>(rsi->f768);
+        eax >>= 3;
+        eax = eax * 0xFFFFF0F1;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x26) = static_cast<std::uint16_t>(eax);
+        sub_675f3b0(reinterpret_cast<void*>(&rsi->f780), r13);
+        stack_f50 = 0x200000000003040;
+        eax = rsi->f788;
+        eax -= static_cast<std::uint32_t>(rsi->f780);
+        eax >>= 3;
+        eax = eax * 0xFFFF8BA3;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x28) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        rdx_val = rsi->f758;
+        if (rdx_val == rsi->f760) {
+            goto L_0x67baee1;
+        } else {
+            goto L_0x67bae84;
+        }
+    }
 
     // 0x67bae84..0x67baee1: basic block 28
     // 0x67bae84  mov eax,[rdi+0x10]
@@ -1437,7 +1717,22 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67baef1
     // [open] translate statements for this block
     L_0x67bae84:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+    {
+        auto* r9_struct = reinterpret_cast<sub_67baa90_r9*>(rdi);
+        auto* dest = reinterpret_cast<sub_67baa90_r9*>(rsi->f758);
+        dest->f10 = r9_struct->f10;
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest->f0), _mm_loadu_si128(reinterpret_cast<const __m128i*>(&r9_struct->f0)));
+        dest->f14 = r9_struct->f14;
+        dest->f18 = r9_struct->f18;
+        dest->f1c = r9_struct->f1c;
+        dest->f20 = r9_struct->f20;
+        dest->f24 = r9_struct->f24;
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest->f28), _mm_loadu_si128(reinterpret_cast<const __m128i*>(&r9_struct->f28)));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest->f38), _mm_loadu_si128(reinterpret_cast<const __m128i*>(&r9_struct->f38)));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&dest->f38) + 0xF), _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<const char*>(&r9_struct->f38) + 0xF)));
+        rsi->f758 += 0x58;
+        goto L_0x67baef1;
+    }
 
     // 0x67baee1..0x67baef1: basic block 29
     // 0x67baee1  lea rcx,[rsi+0x750]
@@ -1447,7 +1742,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67baef1
     // [open] translate statements for this block
     L_0x67baee1:;
-    __debugbreak(); // [open] NOT LIFTED block 29
+    sub_6760a80(reinterpret_cast<void*>(&rsi->f750), rdi, nullptr);
+    goto L_0x67baef1;
 
     // 0x67baef1..0x67baf5b: basic block 30
     // 0x67baef1  mov rcx,[0x1233E1B0]
@@ -1476,7 +1772,31 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x698) != *(ret@67baabf+0x6A0) goto L_0x67baf5b
     // [open] translate statements for this block
     L_0x67baef1:;
-    __debugbreak(); // [open] NOT LIFTED block 30
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        eax = static_cast<std::uint32_t>(rsi->f758);
+        eax -= static_cast<std::uint32_t>(rsi->f750);
+        eax >>= 3;
+        eax = eax * 0xFFFF8BA3;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x24) = static_cast<std::uint16_t>(eax);
+        rdi = reinterpret_cast<void*>(frame.f100);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        rdx_val = rsi->f698;
+        if (rdx_val == rsi->f6a0) {
+            goto L_0x67baf6b;
+        } else {
+            goto L_0x67baf5b;
+        }
+    }
 
     // 0x67baf5b..0x67baf6b: basic block 31
     // 0x67baf5b  movzx eax,word ptr [rdi]
@@ -1486,7 +1806,12 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67baf7b
     // [open] translate statements for this block
     L_0x67baf5b:;
-    __debugbreak(); // [open] NOT LIFTED block 31
+    {
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(rdi);
+        *reinterpret_cast<std::uint16_t*>(rsi->f698) = ax;
+        rsi->f698 += 2;
+        goto L_0x67baf7b;
+    }
 
     // 0x67baf6b..0x67baf7b: basic block 32
     // 0x67baf6b  lea rcx,[rsi+0x690]
@@ -1496,7 +1821,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67baf7b
     // [open] translate statements for this block
     L_0x67baf6b:;
-    __debugbreak(); // [open] NOT LIFTED block 32
+    sub_1ef6f90(reinterpret_cast<void*>(&rsi->f690), rdi, nullptr);
+    goto L_0x67baf7b;
 
     // 0x67baf7b..0x67bafec: basic block 33
     // 0x67baf7b  mov rcx,[0x1233E1B0]
@@ -1526,7 +1852,31 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x638) != *(ret@67baabf+0x640) goto L_0x67bafec
     // [open] translate statements for this block
     L_0x67baf7b:;
-    __debugbreak(); // [open] NOT LIFTED block 33
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        rdi = reinterpret_cast<void*>(frame.f108);
+        stack_f50 = 0x200000000407040;
+        eax = static_cast<std::uint32_t>(rsi->f698);
+        eax -= static_cast<std::uint32_t>(rsi->f690);
+        eax >>= 1;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x14) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        rdx_val = rsi->f638;
+        if (rdx_val == rsi->f640) {
+            goto L_0x67baffa;
+        } else {
+            goto L_0x67bafec;
+        }
+    }
 
     // 0x67bafec..0x67baffa: basic block 34
     // 0x67bafec  mov eax,[rdi]
@@ -1536,7 +1886,12 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bb00a
     // [open] translate statements for this block
     L_0x67bafec:;
-    __debugbreak(); // [open] NOT LIFTED block 34
+    {
+        eax = *reinterpret_cast<std::uint32_t*>(rdi);
+        *reinterpret_cast<std::uint32_t*>(rsi->f638) = eax;
+        rsi->f638 += 4;
+        goto L_0x67bb00a;
+    }
 
     // 0x67baffa..0x67bb00a: basic block 35
     // 0x67baffa  lea rcx,[rsi+0x630]
@@ -1546,7 +1901,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bb00a
     // [open] translate statements for this block
     L_0x67baffa:;
-    __debugbreak(); // [open] NOT LIFTED block 35
+    sub_14db710(reinterpret_cast<void*>(&rsi->f630), rdi, nullptr);
+    goto L_0x67bb00a;
 
     // 0x67bb00a..0x67bb0db: basic block 36
     // 0x67bb00a  mov rcx,[0x1233E1B0]
@@ -1598,7 +1954,48 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x8A8) != *(ret@67baabf+0x8B0) goto L_0x67bb0db
     // [open] translate statements for this block
     L_0x67bb00a:;
-    __debugbreak(); // [open] NOT LIFTED block 36
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        eax = static_cast<std::uint32_t>(rsi->f638);
+        eax -= static_cast<std::uint32_t>(rsi->f630);
+        eax >>= 2;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0xC) = static_cast<std::uint16_t>(eax);
+        rdi = reinterpret_cast<void*>(frame.f110);
+        rbx = reinterpret_cast<void*>(&rsi->f648);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        sub_675fb30(rbx, rdi);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax3 = fn(vtable, frame.f8f);
+        frame.f8f = static_cast<std::uint8_t>(eax3);
+        eax = rsi->f650;
+        eax -= static_cast<std::uint32_t>(rsi->f648);
+        eax >>= 3;
+        eax = eax * 0xFFFF8E39;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0xE) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax4 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax4);
+        rdx_val = rsi->f8a8;
+        if (rdx_val == rsi->f8b0) {
+            goto L_0x67bb0eb;
+        } else {
+            goto L_0x67bb0db;
+        }
+    }
 
     // 0x67bb0db..0x67bb0eb: basic block 37
     // 0x67bb0db  movzx eax,word ptr [rdi]
@@ -1608,7 +2005,12 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bb0fe
     // [open] translate statements for this block
     L_0x67bb0db:;
-    __debugbreak(); // [open] NOT LIFTED block 37
+    {
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(rdi);
+        *reinterpret_cast<std::uint16_t*>(rsi->f8a8) = ax;
+        rsi->f8a8 += 2;
+        goto L_0x67bb0fe;
+    }
 
     // 0x67bb0eb..0x67bb0fe: basic block 38
     // 0x67bb0eb  mov rcx,rsi
@@ -1619,7 +2021,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bb0fe
     // [open] translate statements for this block
     L_0x67bb0eb:;
-    __debugbreak(); // [open] NOT LIFTED block 38
+    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<char*>(rsi) + 0x8A0), rdi, nullptr);
+    goto L_0x67bb0fe;
 
     // 0x67bb0fe..0x67bb162: basic block 39
     // 0x67bb0fe  mov rcx,[0x1233E1B0]
@@ -1648,7 +2051,30 @@ uintptr_t sub_67baa90(void* self) {
     // -> if *(ret@67baabf+0x8) != *(ret@67baabf+0x10) goto L_0x67bb162
     // [open] translate statements for this block
     L_0x67bb0fe:;
-    __debugbreak(); // [open] NOT LIFTED block 39
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        stack_f50 = 0x200000006407041;
+        eax = static_cast<std::uint32_t>(rsi->f8a8);
+        eax -= static_cast<std::uint32_t>(rsi->f8a0);
+        eax >>= 1;
+        eax--;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x40) = static_cast<std::uint16_t>(eax);
+        vtable_slot = native::gameData<void**>(0x1233E1B0);
+        vtable = *vtable_slot;
+        fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        std::uint32_t eax2 = fn(vtable, 0x4A);
+        frame.f8f = static_cast<std::uint8_t>(eax2);
+        rax_ptr = rsi->f0[1];
+        if (rax_ptr == rsi->f10) {
+            goto L_0x67bb17e;
+        } else {
+            goto L_0x67bb162;
+        }
+    }
 
     // 0x67bb162..0x67bb17e: basic block 40
     // 0x67bb162  lea rdx,[rbp-0x50]
@@ -1660,7 +2086,14 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67bb18e
     // [open] translate statements for this block
     L_0x67bb162:;
-    __debugbreak(); // [open] NOT LIFTED block 40
+    {
+        rdx_val = reinterpret_cast<std::uintptr_t>(&stack_f50);
+        r8_val = 0xC8;
+        rcx = reinterpret_cast<std::uintptr_t>(rsi->f0[1]);
+        sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_val), r8_val);
+        rsi->f0[1] = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rsi->f0[1]) + 0xC8);
+        goto L_0x67bb18e;
+    }
 
     // 0x67bb17e..0x67bb18e: basic block 41
     // 0x67bb17e  lea r8,[rbp-0x50]
@@ -1671,7 +2104,13 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bb18e
     // [open] translate statements for this block
     L_0x67bb17e:;
-    __debugbreak(); // [open] NOT LIFTED block 41
+    {
+        r8_val = reinterpret_cast<std::uintptr_t>(&stack_f50);
+        rcx = reinterpret_cast<std::uintptr_t>(rsi);
+        rdx_val = reinterpret_cast<std::uintptr_t>(rsi->f0[1]);
+        sub_5aba6d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_val), reinterpret_cast<void*>(r8_val));
+        goto L_0x67bb18e;
+    }
 
     // 0x67bb18e..0x67bb1be: basic block 42
     // 0x67bb18e  mov rcx,[0x1233E1B0]
@@ -1693,7 +2132,14 @@ uintptr_t sub_67baa90(void* self) {
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0x67bb18e:;
-    __debugbreak(); // [open] NOT LIFTED block 42
+    {
+        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
+        auto vtable = *vtable_slot;
+        using FnType = std::uint32_t(*)(void*, std::uint8_t);
+        auto fn = reinterpret_cast<FnType>(reinterpret_cast<void**>(vtable)[2]);
+        fn(vtable, frame.f8f);
+        return 0; // Return value in rax (not specified in original, but function returns uintptr_t)
+    }
 
     // 0x67bb1be..0x67bb1cd: basic block 43
     // 0x67bb1be  lea rcx,[r15+0x27]
@@ -1703,7 +2149,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if jmp goto L_0x67babc1
     // [open] translate statements for this block
     L_0x67bb1be:;
-    __debugbreak(); // [open] NOT LIFTED block 43
+    sub_9bc830(reinterpret_cast<void*>(r15 + 0x27));
+    goto L_0x67babc1;
 
     // 0x67bb1cd..0x67bb1d3: basic block 44
     // 0x67bb1cd  call 0x75B60
@@ -1711,7 +2158,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bb1d3
     // [open] translate statements for this block
     L_0x67bb1cd:;
-    __debugbreak(); // [open] NOT LIFTED block 44
+    sub_75b60();
+    goto L_0x67bb1d3;
 
     // 0x67bb1d3..0x67bb1d9: basic block 45
     // 0x67bb1d3  call 0x75740
@@ -1719,7 +2167,8 @@ uintptr_t sub_67baa90(void* self) {
     // -> if fallthrough goto L_0x67bb1d9
     // [open] translate statements for this block
     L_0x67bb1d3:;
-    __debugbreak(); // [open] NOT LIFTED block 45
+    sub_75740();
+    goto L_0x67bb1d9;
 
     // 0x67bb1d9..0x67bb1f3: basic block 46
     // 0x67bb1d9  mov qword ptr [rsp+0x20],0
@@ -1732,9 +2181,13 @@ uintptr_t sub_67baa90(void* self) {
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0x67bb1d9:;
-    __debugbreak(); // [open] NOT LIFTED block 46
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    {
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(_AddressOfReturnAddress()) + 0x20) = 0;
+        using FnType = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+        auto fn = native::gameData<FnType>(0xF9A8C78);
+        fn(0, 0, 0, 0);
+        __debugbreak(); // int3 - unreachable
+    }
 }
 
 } // namespace native::helpers

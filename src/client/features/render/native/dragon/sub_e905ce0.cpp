@@ -2,23 +2,14 @@
 #include "client/features/render/native/dragon/sub_e905ce0.h"
 
 #include "client/features/render/native/Lift.h"
-
+#include "client/features/render/native/helpers/sub_eec6eb0.h"
 
 static_assert(sizeof(void*) == 8, "sub_e905ce0: x64 ABI, pointer-sized address space");
-static_assert(sizeof(bool (*)(void*, void*)) == 8, "sub_e905ce0: x64 function pointer is 8 bytes");
+static_assert(sizeof(bool (*)(const void*, const void*)) == 8, "sub_e905ce0: x64 function pointer is 8 bytes");
 
 namespace native {
 
-// Best-effort declaration of the callee at 0xeec6eb0 (an IAT import thunk,
-// 0xeec6eb0  jmp qword ptr [0xF9A8A90]). It is absent from
-// docs/data/native_functions.tsv and docs/data/native_boundary.tsv, so it is not a
-// lifted function and not a boundary wrapper; this declaration only expresses the
-// call observed at 0xe905cea. Its target/signature are unresolved. Observed
-// signature from the call site: rcx=a1, rdx=a2, r8d=0x66 -> eax (tested for == 0
-// by the caller).
-std::int32_t sub_eec6eb0(void* a1, void* a2, std::uint32_t a3);
-
-bool sub_e905ce0(void* a1, void* a2) {
+bool sub_e905ce0(const void* a1, const void* a2) {
     // 0xe905ce0..0xe905cf9: sub rsp,0x28; mov r8d,0x66; call 0xEEC6EB0;
     //   test eax,eax; sete al; add rsp,0x28; ret
     //   a1=RCX, a2=RDX, callee's 3rd arg R8D=0x66; return AL = (eax == 0).

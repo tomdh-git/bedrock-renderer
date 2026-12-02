@@ -198,7 +198,7 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *u8(a3+0x48) == 0x1 goto L_0x67db937
     // -> if *u8(a3+0x48) != 0x1 goto L_0x67db868
     L_0x67db85e:;
-    if (a3->flag48 == 1) goto L_0x67db937;
+    if (*reinterpret_cast<std::uint8_t*>(&a3->data48) == 1) goto L_0x67db937;
     goto L_0x67db868;
 
     // 0x67db868..0x67db86d: basic block 3
@@ -232,10 +232,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x770) != *(ret@67db7cf+0x778) goto L_0x67db8a2
     L_0x67db879:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]); // [rax+0x10] = vtable[2]
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     r14 = fd->ptr770;
@@ -297,10 +297,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *u8(a3+0x48) == 0x1 goto L_0x67db937
     L_0x67db8ef:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x2000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -311,7 +311,7 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     eax--;
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(frame) - 0x26) = static_cast<std::uint16_t>(eax);
     r14b = 1;
-    if (a3->flag48 != 1) goto L_0x67db9a5;
+    if (*reinterpret_cast<std::uint8_t*>(&a3->data48) != 1) goto L_0x67db9a5;
     goto L_0x67db937;
 
     // 0x67db937..0x67db9a5: basic block 9
@@ -345,18 +345,18 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     L_0x67db937:;
     rbx = reinterpret_cast<std::uint64_t>(reinterpret_cast<char*>(fd) + 0x648);
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     sub_675fb30(reinterpret_cast<void*>(rbx), a3);
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x2000000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -394,10 +394,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x758) != *(ret@67db7cf+0x760) goto L_0x67db9df
     L_0x67db9b6:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->cursor758;
@@ -441,7 +441,7 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
         dst->f24 = src->f24;
         *reinterpret_cast<__m128i*>(&dst->data28) = *reinterpret_cast<__m128i*>(&src->data28);
         *reinterpret_cast<__m128i*>(&dst->data38) = *reinterpret_cast<__m128i*>(&src->data38);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(dst) + 0x47) = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(src) + 0x47);
+        *reinterpret_cast<__m128i*>(reinterpret_cast<char*>(dst) + 0x47) = *reinterpret_cast<__m128i*>(reinterpret_cast<char*>(src) + 0x47);
     }
     fd->cursor758 += 0x58;
     goto L_0x67dba4c;
@@ -475,10 +475,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dba8e
     L_0x67dba4c:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x4000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -516,10 +516,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x680) != *(ret@67db7cf+0x688) goto L_0x67dbac8
     L_0x67dba9f:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->cursor680;
@@ -576,10 +576,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dbb40
     L_0x67dbafe:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x800000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -617,10 +617,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x8A8) != *(ret@67db7cf+0x8B0) goto L_0x67dbb7a
     L_0x67dbb51:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->cursor8a8;
@@ -666,10 +666,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dbbd2
     L_0x67dbb9a:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 1;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -706,10 +706,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x830) != *(ret@67db7cf+0x838) goto L_0x67dbc08
     L_0x67dbbdf:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->cursor830;
@@ -751,10 +751,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dbc57
     L_0x67dbc21:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x20;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -790,10 +790,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x410) != *(ret@67db7cf+0x418) goto L_0x67dbc91
     L_0x67dbc68:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->ptr410;
@@ -836,10 +836,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dbce9
     L_0x67dbcaa:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x2000000000000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -875,10 +875,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x608) != *(ret@67db7cf+0x610) goto L_0x67dbd1f
     L_0x67dbcf6:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rdx = fd->cursor608;
@@ -921,10 +921,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dbd74
     L_0x67dbd3b:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x10000000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -962,10 +962,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x4E8) != *(ret@67db7cf+0x4F0) goto L_0x67dbdb0
     L_0x67dbd88:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rbx2 = fd->allocCursor4e8;
@@ -1296,10 +1296,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if ? == 0x1 goto L_0x67dbf9b
     L_0x67dbf59:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f); // call with dl = vtableSlot7f, but this call ignores dl
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f); // call with dl = vtableSlot7f, but this call ignores dl
     }
     r12 |= 0x10000000000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -1324,10 +1324,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x4D0) != *(ret@67db7cf+0x4D8) goto L_0x67dbfc3
     L_0x67dbf9b:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rbx3 = fd->cursor4d0;
@@ -1629,10 +1629,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dc185
     L_0x67dc14d:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     r12 |= 0x20000000000;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = r12;
@@ -1656,10 +1656,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *(ret@67db7cf+0x8) != *(ret@67db7cf+0x10) goto L_0x67dc1a8
     L_0x67dc185:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        std::uint8_t result = fn(vtable[0], 0x4A);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        std::uint8_t result = fn(obj, 0x4A);
         frame->vtableSlot7f = result;
     }
     rax_fd = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(fd) + 8);
@@ -1702,10 +1702,10 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if fallthrough goto L_0x67dc1ed
     L_0x67dc1d4:;
     {
-        auto vtable = native::gameData<void**>(0x1233E1B0);
+        void* obj = native::gameData<void*>(0x1233E1B0);
         using Fn = std::uint8_t(*)(void*, std::uint8_t);
-        Fn fn = reinterpret_cast<Fn>(vtable[2]);
-        fn(vtable[0], frame->vtableSlot7f);
+        Fn fn = reinterpret_cast<Fn>((*reinterpret_cast<void***>(obj))[2]);
+        fn(obj, frame->vtableSlot7f);
     }
     goto L_0x67dc1ed;
 

@@ -30,8 +30,7 @@ struct sub_663c280_rcx {
     // // +0x18: std::uint64_t[2] W  (R/W cited: 0x663c8e7:W, 0x663cc38:W, 0x663cc76:W)   [subsumed by earlier field; overlapping access, no separate field]
     std::uint8_t f20;   // // +0x20: std::uint8_t W  (R/W cited: 0x663c618:W, 0x663c658:W)
     std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
-    std::uint8_t f28;   // // +0x28: std::uint8_t R/W  (R/W cited: 0x663c672:W, 0x663c7b1:R)
-    std::uint8_t pad0x29[0x7];   // +0x29..+0x2f padding (no observed access)
+    void* f28;   // // +0x28: void* R/W  (R/W cited: 0x663c672:W, 0x663c7b1:R)
     std::uint8_t f30;   // // +0x30: std::uint8_t W  (R/W cited: 0x663c654:W)
     std::uint8_t pad0x31[0xf];   // +0x31..+0x3f padding (no observed access)
     std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0x663c650:W)
@@ -171,8 +170,7 @@ struct sub_663c280_rbp {
     std::uint64_t f158;   // // +0x158: std::uint64_t R/W  (R/W cited: 0x663c833:W, 0x663c9ce:R)
     void* f160;   // // +0x160: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 15,slot 17,slot 18,slot 35  (R/W cited: 0x663c581:W, 0x663c5a6:R, 0x663c7f6:W, 0x663c853:R, 0x663ca20:R)
     std::uint8_t pad0x168[0x8];   // +0x168..+0x16f padding (no observed access)
-    std::uint8_t f170;   // // +0x170: std::uint8_t W  (R/W cited: 0x663c7fd:W)
-    std::uint8_t pad0x171[0x7];   // +0x171..+0x177 padding (no observed access)
+    std::uint64_t f170;   // // +0x170: std::uint64_t W  (R/W cited: 0x663c7fd:W)
     std::uint64_t f178;   // // +0x178: std::uint64_t R/W  (R/W cited: 0x663c804:W, 0x663ca13:R)
     std::uint8_t pad0x180[0x8];   // +0x180..+0x187 padding (no observed access)
     void* f188;   // // +0x188: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 15,slot 17,slot 18,slot 35  (R/W cited: 0x663c534:W, 0x663c701:W, 0x663c8fd:R, 0x663ca65:R, 0x663cc3d:R, 0x663cc53:R, 0x663cc60:R, 0x663cc6b:W, 0x663cd0c:R, 0x663cd1c:R, 0x663cd29:W, 0x663cd47:R, 0x663cd57:R)
@@ -323,6 +321,6 @@ static_assert(sizeof(sub_663c280_rsp) >= 0x81, "sub_0x663c280 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x663c280  push rbp; 0x663c281  push r15; 0x663c283  push r14; 0x663c285  push r13
-uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3);
+uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3, void* a4, void* a5);
 
 } // namespace native::helpers

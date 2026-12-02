@@ -119,9 +119,7 @@ void* sub_675bb10(void* self, const void* src) {
     L_0x675bb67:;
     dst->f0[0] = a1->f0;
     dst->f0[1] = a1->f8;
-    dst->f10[0] = reinterpret_cast<std::uint64_t>(a1->f10[0]);
-    dst->f10[1] = reinterpret_cast<std::uint64_t>(a1->f10[1]);
-    dst->f20[0] = *reinterpret_cast<const float*>(&a1->f20[0]);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(dst) + 0x10, reinterpret_cast<const std::uint8_t*>(a1) + 0x10, 0x14);
     goto L_0x675bd30;
 
     // 0x675bba3..0x675bbb3: basic block 5
@@ -174,9 +172,7 @@ void* sub_675bb10(void* self, const void* src) {
     // 0x675bbf7  jmp 0x675BD30
     // -> if jmp goto L_0x675bd30
     L_0x675bbd7:;
-    dst->f10[0] = reinterpret_cast<std::uint64_t>(a1->f10[0]);
-    dst->f10[1] = reinterpret_cast<std::uint64_t>(a1->f10[1]);
-    std::memcpy(&dst->f20[0], &a1->f20[0], 0x8);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(dst) + 0x10, reinterpret_cast<const std::uint8_t*>(a1) + 0x10, 0x20);
     dst->f30 = a1->f30;
     goto L_0x675bd30;
 
@@ -301,10 +297,11 @@ void* sub_675bb10(void* self, const void* src) {
     L_0x675bcab:;
     alloc_size = capacity + 0x28;
     {
-        uintptr_t rcx_val = native::gameData<uintptr_t>(0x1233E1A8);
-        malloc_rax = *reinterpret_cast<uintptr_t*>(rcx_val + 8);
+        uintptr_t object = native::gameData<uintptr_t>(0x1233E1A8);
+        uintptr_t table = *reinterpret_cast<uintptr_t*>(object);
+        malloc_rax = *reinterpret_cast<uintptr_t*>(table + 8);
     }
-    alloc_result = reinterpret_cast<void* (*)(std::size_t)>(malloc_rax)(alloc_size);
+    alloc_result = reinterpret_cast<void* (*)(void*, std::size_t)>(malloc_rax)(native::gameData<void*>(0x1233E1A8), alloc_size);
     if (alloc_result == nullptr) goto L_0x675bd48;
 
     // 0x675bcc5..0x675bcd6: basic block 20
@@ -333,10 +330,11 @@ void* sub_675bb10(void* self, const void* src) {
     L_0x675bcd6:;
     alloc_size = capacity + 1;
     {
-        uintptr_t rcx_val = native::gameData<uintptr_t>(0x1233E1A8);
-        malloc_rax = *reinterpret_cast<uintptr_t*>(rcx_val + 8);
+        uintptr_t object = native::gameData<uintptr_t>(0x1233E1A8);
+        uintptr_t table = *reinterpret_cast<uintptr_t*>(object);
+        malloc_rax = *reinterpret_cast<uintptr_t*>(table + 8);
     }
-    alloc_result = reinterpret_cast<void* (*)(std::size_t)>(malloc_rax)(alloc_size);
+    alloc_result = reinterpret_cast<void* (*)(void*, std::size_t)>(malloc_rax)(native::gameData<void*>(0x1233E1A8), alloc_size);
     if (alloc_result == nullptr) goto L_0x675bd56;
     goto L_0x675bcec;
 
@@ -371,10 +369,7 @@ void* sub_675bb10(void* self, const void* src) {
     // 0x675bd2b  mov [r14+0x54],ax
     // -> if fallthrough goto L_0x675bd30
     L_0x675bd10:;
-    dst->f4c = static_cast<std::uint8_t>(src_backup->f4c);
-    dst->f48 = static_cast<std::uint8_t>(src_backup->f48);
-    dst->f50 = static_cast<std::uint8_t>(src_backup->f50);
-    dst->f54 = static_cast<std::uint8_t>(src_backup->f54);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(dst) + 0x48, reinterpret_cast<const std::uint8_t*>(src_backup) + 0x48, 0x10);
 
     // 0x675bd30..0x675bd34: basic block 24
     // 0x675bd30  mov [r14+0x58],r15b
@@ -429,6 +424,7 @@ void* sub_675bb10(void* self, const void* src) {
     L_0x675bd63:;
     stack_dst = dst;
     sub_75720();
+    return self;
 }
 
 } // namespace native::helpers

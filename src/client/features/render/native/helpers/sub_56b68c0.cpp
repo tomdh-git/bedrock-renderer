@@ -45,8 +45,8 @@ static_assert(sizeof(Sub5667e70This) == 0x170, "element size is 0x170");
 void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* element_src) {
     // All variables declared upfront to avoid "initialization skipped by goto" errors
     void* begin = nullptr;
-    std::uint64_t end_offset = 0;
-    std::uint64_t capacity_end_offset = 0;
+    void* end_pointer = nullptr;
+    void* capacity_end_pointer = nullptr;
     std::uint64_t size = 0;
     std::uint64_t capacity = 0;
     std::uint64_t new_capacity = 0;
@@ -76,8 +76,9 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     void* free_result = nullptr;
     // Allocator-related variables (used in blocks 3 and 5)
     void* allocator_ctx = nullptr;
-    sub_56b68c0_rax* allocator = nullptr;
-    void* (*alloc_fn)(void*, void*) = nullptr;
+    void** allocator_vtable = nullptr;
+    using AllocatorFn = void* (*)(void*, std::uint64_t);
+    AllocatorFn alloc_fn = nullptr;
     void* alloc_result = nullptr;
 
     // 0x56b68c0..0x56b6948: basic block 0
@@ -121,17 +122,17 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> if new_capacity < 0xB21642C8590B22 goto L_0x56b6948
     L_0x56b68c0:;
     begin = self->begin;
-    end_offset = self->end;
-    capacity_end_offset = self->capacity_end;
+    end_pointer = self->end;
+    capacity_end_pointer = self->capacity_end;
 
     // Size in elements (end - begin) / 0x10 (sar 4 = divide by 16)
-    size = (end_offset - reinterpret_cast<std::uintptr_t>(begin)) >> 4;
+    size = (reinterpret_cast<std::uintptr_t>(end_pointer) - reinterpret_cast<std::uintptr_t>(begin)) >> 4;
     // Capacity in elements (capacity_end - begin) / 0x10
-    capacity = (capacity_end_offset - reinterpret_cast<std::uintptr_t>(begin)) >> 4;
+    capacity = (reinterpret_cast<std::uintptr_t>(capacity_end_pointer) - reinterpret_cast<std::uintptr_t>(begin)) >> 4;
 
     // Growth policy using magic constant 0xD37A6F4DE9BD37A7 (reciprocal of 0x10 * something)
     constexpr std::uint64_t kGrowthMul = 0xD37A6F4DE9BD37A7ULL;
-    size = size * kGrowthMul + 1;  // new_size = size * mul + 1
+    size = size * kGrowthMul + 1;
 
     new_capacity = capacity * kGrowthMul;
     half_new_capacity = new_capacity >> 1;
@@ -195,10 +196,9 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     L_0x56b696a:;
     // Get allocator context from global data slot
     allocator_ctx = native::gameData<void*>(0x1233E1A8);
-    allocator = reinterpret_cast<sub_56b68c0_rax*>(allocator_ctx);
-    // Allocator function takes (context, size) - size is in rdx which is r15 = &alloc_param->alloc_hint
-    alloc_fn = reinterpret_cast<void* (*)(void*, void*)>(allocator->allocator_fn);
-    alloc_result = alloc_fn(allocator_ctx, &alloc_param_reg->alloc_hint);
+    allocator_vtable = *reinterpret_cast<void***>(allocator_ctx);
+    alloc_fn = reinterpret_cast<AllocatorFn>(allocator_vtable[1]);
+    alloc_result = alloc_fn(allocator_ctx, alloc_size + 0x27);
     if (alloc_result == nullptr) {
         goto L_0x56b6b70;
     }
@@ -229,9 +229,9 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> if allocation failed goto L_0x56b69bb
     L_0x56b69a2:;
     allocator_ctx = native::gameData<void*>(0x1233E1A8);
-    allocator = reinterpret_cast<sub_56b68c0_rax*>(allocator_ctx);
-    alloc_fn = reinterpret_cast<void* (*)(void*, void*)>(allocator->allocator_fn);
-    alloc_result = alloc_fn(allocator_ctx, &alloc_param_reg->alloc_hint);
+    allocator_vtable = *reinterpret_cast<void***>(allocator_ctx);
+    alloc_fn = reinterpret_cast<AllocatorFn>(allocator_vtable[1]);
+    alloc_result = alloc_fn(allocator_ctx, alloc_size);
     if (alloc_result != nullptr) {
         new_begin = alloc_result;
         goto L_0x56b69c6;
@@ -284,7 +284,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     dest_cursor = element_dest;  // [rbp-0x30] = r15 (points to inserted element)
 
     old_begin = self->begin;
-    old_end = reinterpret_cast<void*>(self->end);
+    old_end = self->end;
 
     if (alloc_param_reg == old_end) {
         goto L_0x56b6aa1;
@@ -338,7 +338,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // 0x56b6a53  mov rdi,[rsi+8]                  ; rdi = old_end
     // -> if fallthrough goto L_0x56b6a57
     L_0x56b6a53:;
-    old_end = reinterpret_cast<void*>(self_saved->end);
+    old_end = self_saved->end;
 
     // 0x56b6a57..0x56b6a64: basic block 13
     // 0x56b6a57  mov [rbp-0x30],r13               ; dest_cursor = new_begin
@@ -456,7 +456,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> if old_begin == old_end goto L_0x56b6b17
     // -> if old_begin != old_end goto L_0x56b6afc
     L_0x56b6af3:;
-    old_end = reinterpret_cast<void*>(self_saved->end);
+    old_end = self_saved->end;
     if (old_begin == old_end) {
         goto L_0x56b6b17;
     }
@@ -494,7 +494,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> if capacity < 0x1000 goto L_0x56b6b3f
     // -> if capacity >= 0x1000 goto L_0x56b6b27
     L_0x56b6b17:;
-    capacity_bytes = self_saved->capacity_end - reinterpret_cast<std::uintptr_t>(old_begin);
+    capacity_bytes = reinterpret_cast<std::uintptr_t>(self_saved->capacity_end) - reinterpret_cast<std::uintptr_t>(old_begin);
     if (capacity_bytes < 0x1000) {
         goto L_0x56b6b3f;
     }
@@ -510,7 +510,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     L_0x56b6b27:;
     block_header = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(old_begin) - 8);
     block_base = reinterpret_cast<std::uintptr_t>(old_begin) - 8 - block_header;
-    if (block_base >= 0x20) {
+    if ((reinterpret_cast<std::uintptr_t>(old_begin) - 8 - block_header) >= 0x20) {
         goto L_0x56b6b88;
     }
 
@@ -520,7 +520,7 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> if fallthrough goto L_0x56b6b3f
     L_0x56b6b38:;
     capacity_bytes += 0x27;
-    free_ptr = reinterpret_cast<std::uintptr_t>(old_begin) - 8 - block_header;
+    free_ptr = block_header;
 
     // 0x56b6b3f..0x56b6b47: basic block 29
     // 0x56b6b3f  mov rcx,r14                      ; rcx = block_base (or adjusted)
@@ -549,8 +549,8 @@ void* sub_56b68c0(sub_56b68c0_rcx* self, sub_56b68c0_rdx* alloc_param, void* ele
     // -> (fall-through / ret / end)
     L_0x56b6b47:;
     self->begin = new_begin_saved;
-    self->end = reinterpret_cast<std::uintptr_t>(new_begin_saved) + size * 0x170;
-    self->capacity_end = reinterpret_cast<std::uintptr_t>(new_begin_saved) + alloc_size_saved;
+    self->end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(new_begin_saved) + size * 0x170);
+    self->capacity_end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(new_begin_saved) + alloc_size_saved);
     return free_result;
 
     // 0x56b6b70..0x56b6b83: basic block 31 (allocation failure retry for large alloc)

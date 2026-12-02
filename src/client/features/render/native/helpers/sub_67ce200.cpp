@@ -102,9 +102,10 @@ uintptr_t sub_67ce200(void* self, void* output, void* a2param) {
     RelFn relFn = nullptr;         // reused release/dealloc call temp
     RelFn2 relFn2 = nullptr;       // reused release-with-flag call temp
 
-    // Allocator object reached through game global 0x1233E1A8.
+    // Allocator object reached through game global 0x1233E1A8. The global holds a
+    // pointer to an object; the game loads [object] (its vtable pointer) before
+    // indexing slot 1 (offset 8).
     void* g = nullptr;
-    void** gvt = nullptr;
     using AllocFn = void* (*)(void*, std::uint64_t);
     AllocFn allocFn = nullptr;
 
@@ -167,8 +168,9 @@ uintptr_t sub_67ce200(void* self, void* output, void* a2param) {
     {
         std::memset(localStrBuf, 0, 16);   // 0x67ce282 movaps [rbp-0x30],xmm0
         g = native::gameData<void*>(0x1233E1A8);
-        gvt = reinterpret_cast<void**>(g);
-        allocFn = reinterpret_cast<AllocFn>(gvt[1]);
+        allocFn = reinterpret_cast<AllocFn>(
+            *reinterpret_cast<void**>(
+                reinterpret_cast<char*>(*reinterpret_cast<void**>(g)) + 8));
         goto L_0x67ce2ac;
     }
 

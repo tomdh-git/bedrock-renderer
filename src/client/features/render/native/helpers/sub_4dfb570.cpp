@@ -89,7 +89,7 @@ sub_4dfb570_out* sub_4dfb570(sub_4dfb570_out* out, const sub_4dfb570_handle* h) 
             if (guard == -1) {
                 // 0x4dfb670  lea rcx,[0x4E05030]
                 // 0x4dfb677  call 0xE935740
-                void* destructor_fn = native::gameData<void*>(0x4E05030);
+                void* destructor_fn = reinterpret_cast<void*>(native::imageBase() + 0x4E05030);
                 sub_e935740(destructor_fn);
                 // 0x4dfb67c  lea rcx,[0x129C13C0]
                 // 0x4dfb683  call 0xE938D70

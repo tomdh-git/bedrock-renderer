@@ -179,9 +179,9 @@ error_path: // 0xbcc4124
     // Zero 16 bytes at rsp+0x38 (errStruct)
     errStruct = Bcc3fa0_ErrorStruct{}; // zero-initialize
     // 0xbcc412c: lea rax, [0xF08E738]
-    errStruct.ptr_data_f08e738 = reinterpret_cast<void*>(gameData<uintptr_t>(0xF08E738));
+    errStruct.ptr_data_f08e738 = reinterpret_cast<void*>(imageBase() + 0xF08E738);
     // 0xbcc4138: lea rdx, [0xFB3B080]
-    rdx_err = reinterpret_cast<void*>(gameData<uintptr_t>(0xFB3B080));
+    rdx_err = reinterpret_cast<void*>(imageBase() + 0xFB3B080);
     // 0xbcc413f: lea rcx, [rsp+0x30]
     // 0xbcc4144: call 0xEEC6D80
     sub_eec6d80(&errStruct, rdx_err);

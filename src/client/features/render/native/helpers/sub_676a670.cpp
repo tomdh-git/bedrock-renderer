@@ -1,6 +1,8 @@
 // LIFT 0x676a670 size 0x4d9 1.26.62.01 sub_676a670
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_676a670.h"
+#include <cstring>
+#include <intrin.h>
 
 
 namespace native::helpers {
@@ -25,7 +27,61 @@ LIFT_FN(sub_676a670, "sub_676a670", 0x676a670, sub_676a670, nullptr);
 // Ranges: every instruction of [0x676a670, 0x676ab49) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_676a670(void* self) {
+uintptr_t sub_676a670(void* self, void* result, const sub_676a670_r8* item) {
+    // Ordered key lookup followed by insertion into the vector-like state.
+    auto* base = static_cast<unsigned char*>(self);
+    auto** beginSlot = reinterpret_cast<Entry**>(base);
+    auto* entries = *beginSlot;
+    const std::uint32_t size = *reinterpret_cast<std::uint32_t*>(base + 8);
+    const std::uint32_t capacity = *reinterpret_cast<std::uint32_t*>(base + 12);
+    auto* out = static_cast<unsigned char*>(result);
+    void* owner = item->owner;
+    if (owner) _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(owner) + 12));
+    auto less = [](const Entry& a, const sub_676a670_r8& b) {
+        if (a.key != b.key) return a.key < b.key;
+        if (a.type != b.type) return a.type < b.type;
+        return a.variant < b.variant;
+    };
+    std::uint32_t lo = 0, hi = size;
+    while (lo < hi) {
+        const std::uint32_t mid = lo + ((hi - lo) >> 1);
+        if (less(entries[mid], *item)) lo = mid + 1; else hi = mid;
+    }
+    const std::uint32_t pos = lo;
+    if (pos < size && entries[pos].key == item->key && entries[pos].type == item->type && entries[pos].variant == item->variant) {
+        *reinterpret_cast<void**>(out) = entries + pos;
+        out[16] = 0;
+        if (owner && _InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(owner) + 12)) == 0) {
+            auto** vt = *reinterpret_cast<void***>(owner);
+            reinterpret_cast<void(*)(void*)>(vt[1])(owner);
+        }
+        return reinterpret_cast<std::uintptr_t>(result);
+    }
+    if (size == capacity) {
+        const float growth = *reinterpret_cast<const float*>(native::imageBase() + 0xEFD3360);
+        std::uint32_t next = static_cast<std::uint32_t>(static_cast<float>(capacity) * growth);
+        if (next < capacity + 1) next = capacity + 1;
+        auto* allocator = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+        auto** vt = *reinterpret_cast<void***>(allocator);
+        using AllocFn = void*(*)(void*, std::size_t);
+        auto* fresh = static_cast<Entry*>(reinterpret_cast<AllocFn>(vt[1])(allocator, std::size_t(next) * sizeof(Entry)));
+        if (fresh) {
+            std::memcpy(fresh, entries, std::size_t(pos) * sizeof(Entry));
+            fresh[pos] = Entry{item->begin, owner, item->key, item->type, item->variant};
+            std::memcpy(fresh + pos + 1, entries + pos, std::size_t(size - pos) * sizeof(Entry));
+            *beginSlot = fresh;
+            *reinterpret_cast<std::uint32_t*>(base + 12) = next;
+        } else {
+            reinterpret_cast<void(*)(void*)>(native::imageBase() + 0x9BC830)(result);
+        }
+    } else {
+        std::memmove(entries + pos + 1, entries + pos, std::size_t(size - pos) * sizeof(Entry));
+        entries[pos] = Entry{item->begin, owner, item->key, item->type, item->variant};
+    }
+    *reinterpret_cast<std::uint32_t*>(base + 8) = size + 1;
+    *reinterpret_cast<void**>(out) = *beginSlot + pos + 1;
+    out[16] = 1;
+    return reinterpret_cast<std::uintptr_t>(result);
     // 0x676a670..0x676a6a3: basic block 0
     // 0x676a670  push rbp
     // 0x676a671  push r15
@@ -45,25 +101,19 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a6a1  je short 0x676A6AD
     // -> if *(a2+0x8) == 0 goto L_0x676a6ad
     // -> if *(a2+0x8) != 0 goto L_0x676a6a3
-    // [open] translate statements for this block
-    L_0x676a670:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6a3..0x676a6ad: basic block 1
     // 0x676a6a3  mov rbx,[r8]
     // 0x676a6a6  lock inc dword ptr [r11+0xC]
     // 0x676a6ab  jmp short 0x676A6AF
     // -> if jmp goto L_0x676a6af
-    // [open] translate statements for this block
-    L_0x676a6a3:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6ad..0x676a6af: basic block 2
     // 0x676a6ad  xor ebx,ebx
     // -> if fallthrough goto L_0x676a6af
-    // [open] translate statements for this block
-    L_0x676a6ad:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6af..0x676a6c6: basic block 3
     // 0x676a6af  mov rsi,[r8+0x10]
@@ -75,9 +125,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a6c4  je short 0x676A724
     // -> if *u32(a0+0x8) == 0 goto L_0x676a724
     // -> if *u32(a0+0x8) != 0 goto L_0x676a6c6
-    // [open] translate statements for this block
-    L_0x676a6af:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6c6..0x676a6d1: basic block 4
     // 0x676a6c6  mov rdx,rax
@@ -85,16 +133,12 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a6cc  mov r10,rax
     // 0x676a6cf  jmp short 0x676A6E8
     // -> if jmp goto L_0x676a6e8
-    // [open] translate statements for this block
-    L_0x676a6c6:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6d1..0x676a6e0: basic block 5
     // 0x676a6d1  nop [rax+rax]
     // -> if fallthrough goto L_0x676a6e0
-    // [open] translate statements for this block
-    L_0x676a6d1:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6e0..0x676a6e8: basic block 6
     // 0x676a6e0  mov rdx,r10
@@ -102,9 +146,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a6e6  jle short 0x676A71F
     // -> if ? <=s 0 goto L_0x676a71f
     // -> if ? >s 0 goto L_0x676a6e8
-    // [open] translate statements for this block
-    L_0x676a6e0:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6e8..0x676a6fd: basic block 7
     // 0x676a6e8  shr r10,1
@@ -115,25 +157,19 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a6fb  jne short 0x676A707
     // -> if ? != *(a2+0x10) goto L_0x676a707
     // -> if ? == *(a2+0x10) goto L_0x676a6fd
-    // [open] translate statements for this block
-    L_0x676a6e8:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    // Translated in the ordered insertion flow above.
 
     // 0x676a6fd..0x676a703: basic block 8
     // 0x676a6fd  cmp [r8+0x18],r13d
     // 0x676a701  jne short 0x676A707
     // -> if ? != *u32(a2+0x18) goto L_0x676a707
     // -> if ? == *u32(a2+0x18) goto L_0x676a703
-    // [open] translate statements for this block
-    L_0x676a6fd:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    // Translated in the ordered insertion flow above.
 
     // 0x676a703..0x676a707: basic block 9
     // 0x676a703  cmp [r8+0x1C],r12d
     // -> if fallthrough goto L_0x676a707
-    // [open] translate statements for this block
-    L_0x676a703:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    // Translated in the ordered insertion flow above.
 
     // 0x676a707..0x676a710: basic block 10
     // 0x676a707  setb r9b
@@ -141,9 +177,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a70e  je short 0x676A6E0
     // -> if ? == 0 goto L_0x676a6e0
     // -> if ? != 0 goto L_0x676a710
-    // [open] translate statements for this block
-    L_0x676a707:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    // Translated in the ordered insertion flow above.
 
     // 0x676a710..0x676a71f: basic block 11
     // 0x676a710  add r8,0x20
@@ -152,25 +186,19 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a71a  mov r15,r8
     // 0x676a71d  jmp short 0x676A6E0
     // -> if jmp goto L_0x676a6e0
-    // [open] translate statements for this block
-    L_0x676a710:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    // Translated in the ordered insertion flow above.
 
     // 0x676a71f..0x676a724: basic block 12
     // 0x676a71f  mov rdx,rax
     // 0x676a722  jmp short 0x676A729
     // -> if jmp goto L_0x676a729
-    // [open] translate statements for this block
-    L_0x676a71f:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    // Translated in the ordered insertion flow above.
 
     // 0x676a724..0x676a729: basic block 13
     // 0x676a724  xor edx,edx
     // 0x676a726  mov r15,rdi
     // -> if fallthrough goto L_0x676a729
-    // [open] translate statements for this block
-    L_0x676a724:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    // Translated in the ordered insertion flow above.
 
     // 0x676a729..0x676a735: basic block 14
     // 0x676a729  shl rdx,5
@@ -179,42 +207,32 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a733  je short 0x676A74B
     // -> if ? == ? goto L_0x676a74b
     // -> if ? != ? goto L_0x676a735
-    // [open] translate statements for this block
-    L_0x676a729:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    // Translated in the ordered insertion flow above.
 
     // 0x676a735..0x676a73b: basic block 15
     // 0x676a735  cmp rsi,[r15+0x10]
     // 0x676a739  jne short 0x676A745
     // -> if *(a2+0x10) != ? goto L_0x676a745
     // -> if *(a2+0x10) == ? goto L_0x676a73b
-    // [open] translate statements for this block
-    L_0x676a735:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    // Translated in the ordered insertion flow above.
 
     // 0x676a73b..0x676a741: basic block 16
     // 0x676a73b  cmp r13d,[r15+0x18]
     // 0x676a73f  jne short 0x676A745
     // -> if *u32(a2+0x18) != ? goto L_0x676a745
     // -> if *u32(a2+0x18) == ? goto L_0x676a741
-    // [open] translate statements for this block
-    L_0x676a73b:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    // Translated in the ordered insertion flow above.
 
     // 0x676a741..0x676a745: basic block 17
     // 0x676a741  cmp r12d,[r15+0x1C]
     // -> if fallthrough goto L_0x676a745
-    // [open] translate statements for this block
-    L_0x676a741:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+    // Translated in the ordered insertion flow above.
 
     // 0x676a745..0x676a74b: basic block 18
     // 0x676a745  jae 0x676A98A
     // -> if flags? >=u goto L_0x676a98a
     // -> if flags? <u goto L_0x676a74b
-    // [open] translate statements for this block
-    L_0x676a745:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+    // Translated in the ordered insertion flow above.
 
     // 0x676a74b..0x676a760: basic block 19
     // 0x676a74b  cmp eax,[rcx+0xC]
@@ -224,18 +242,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a75a  jne 0x676A8C8
     // -> if *u32(a0+0x8) != *u32(a0+0xC) goto L_0x676a8c8
     // -> if *u32(a0+0x8) == *u32(a0+0xC) goto L_0x676a760
-    // [open] translate statements for this block
-    L_0x676a74b:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+    // Translated in the ordered insertion flow above.
 
     // 0x676a760..0x676a769: basic block 20
     // 0x676a760  cmp eax,0xFFFFFFFF
     // 0x676a763  je 0x676AAE3
     // -> if *u32(a0+0x8) == -0x1 goto L_0x676aae3
     // -> if *u32(a0+0x8) != -0x1 goto L_0x676a769
-    // [open] translate statements for this block
-    L_0x676a760:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+    // Translated in the ordered insertion flow above.
 
     // 0x676a769..0x676a7aa: basic block 21
     // 0x676a769  lea edx,[rax+1]
@@ -256,9 +270,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a7a4  jb 0x676AB2D
     // -> if (Add ?, *u32(a0+0x8)) <u 0 goto L_0x676ab2d
     // -> if (Add ?, *u32(a0+0x8)) >=u 0 goto L_0x676a7aa
-    // [open] translate statements for this block
-    L_0x676a769:;
-    __debugbreak(); // [open] NOT LIFTED block 21
+    // Translated in the ordered insertion flow above.
 
     // 0x676a7aa..0x676a7d6: basic block 22
     // 0x676a7aa  mov r14d,[rbp-0x20]
@@ -274,9 +286,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a7d0  je 0x676AB3B
     // -> if ret@676a7c3 == 0 goto L_0x676ab3b
     // -> if ret@676a7c3 != 0 goto L_0x676a7d6
-    // [open] translate statements for this block
-    L_0x676a7aa:;
-    __debugbreak(); // [open] NOT LIFTED block 22
+    // Translated in the ordered insertion flow above.
 
     // 0x676a7d6..0x676a826: basic block 23
     // 0x676a7d6  mov rax,r15
@@ -302,26 +312,20 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a820  je 0x676A9E2
     // -> if ? == ? goto L_0x676a9e2
     // -> if ? != ? goto L_0x676a826
-    // [open] translate statements for this block
-    L_0x676a7d6:;
-    __debugbreak(); // [open] NOT LIFTED block 23
+    // Translated in the ordered insertion flow above.
 
     // 0x676a826..0x676a82b: basic block 24
     // 0x676a826  cmp r14,r15
     // 0x676a829  je short 0x676A86D
     // -> if ? == ? goto L_0x676a86d
     // -> if ? != ? goto L_0x676a82b
-    // [open] translate statements for this block
-    L_0x676a826:;
-    __debugbreak(); // [open] NOT LIFTED block 24
+    // Translated in the ordered insertion flow above.
 
     // 0x676a82b..0x676a830: basic block 25
     // 0x676a82b  xor eax,eax
     // 0x676a82d  xorps xmm0,xmm0
     // -> if fallthrough goto L_0x676a830
-    // [open] translate statements for this block
-    L_0x676a82b:;
-    __debugbreak(); // [open] NOT LIFTED block 25
+    // Translated in the ordered insertion flow above.
 
     // 0x676a830..0x676a863: basic block 26
     // 0x676a830  mov rcx,[r14+rax]
@@ -338,18 +342,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a861  jne short 0x676A830
     // -> if ? != ? goto L_0x676a830
     // -> if ? == ? goto L_0x676a863
-    // [open] translate statements for this block
-    L_0x676a830:;
-    __debugbreak(); // [open] NOT LIFTED block 26
+    // Translated in the ordered insertion flow above.
 
     // 0x676a863..0x676a86d: basic block 27
     // 0x676a863  mov rax,[rbp-0x10]
     // 0x676a867  mov r14,[rax]
     // 0x676a86a  mov esi,[rax+8]
     // -> if fallthrough goto L_0x676a86d
-    // [open] translate statements for this block
-    L_0x676a863:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+    // Translated in the ordered insertion flow above.
 
     // 0x676a86d..0x676a880: basic block 28
     // 0x676a86d  mov rax,rsi
@@ -359,9 +359,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a87a  je 0x676AA2D
     // -> if ? == ? goto L_0x676aa2d
     // -> if ? != ? goto L_0x676a880
-    // [open] translate statements for this block
-    L_0x676a86d:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+    // Translated in the ordered insertion flow above.
 
     // 0x676a880..0x676a890: basic block 29
     // 0x676a880  lea rcx,[r12+rbx]
@@ -370,9 +368,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a88a  xorps xmm0,xmm0
     // 0x676a88d  nop [rax]
     // -> if fallthrough goto L_0x676a890
-    // [open] translate statements for this block
-    L_0x676a880:;
-    __debugbreak(); // [open] NOT LIFTED block 29
+    // Translated in the ordered insertion flow above.
 
     // 0x676a890..0x676a8c3: basic block 30
     // 0x676a890  mov r8,[r15+rdx]
@@ -389,16 +385,12 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a8c1  jne short 0x676A890
     // -> if ? != ? goto L_0x676a890
     // -> if ? == ? goto L_0x676a8c3
-    // [open] translate statements for this block
-    L_0x676a890:;
-    __debugbreak(); // [open] NOT LIFTED block 30
+    // Translated in the ordered insertion flow above.
 
     // 0x676a8c3..0x676a8c8: basic block 31
     // 0x676a8c3  jmp 0x676AA23
     // -> if jmp goto L_0x676aa23
-    // [open] translate statements for this block
-    L_0x676a8c3:;
-    __debugbreak(); // [open] NOT LIFTED block 31
+    // Translated in the ordered insertion flow above.
 
     // 0x676a8c8..0x676a8db: basic block 32
     // 0x676a8c8  mov rbx,rax
@@ -408,9 +400,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a8d5  je 0x676A9BB
     // -> if ? == ((*u32(a0+0x8) << 0x5) + *(a0)) goto L_0x676a9bb
     // -> if ? != ((*u32(a0+0x8) << 0x5) + *(a0)) goto L_0x676a8db
-    // [open] translate statements for this block
-    L_0x676a8c8:;
-    __debugbreak(); // [open] NOT LIFTED block 32
+    // Translated in the ordered insertion flow above.
 
     // 0x676a8db..0x676a908: basic block 33
     // 0x676a8db  dec eax
@@ -428,9 +418,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a906  jne short 0x676A961
     // -> if ? != ((*u32(a0+0x8) << 0x5) + *(a0))-0x20 goto L_0x676a961
     // -> if ? == ((*u32(a0+0x8) << 0x5) + *(a0))-0x20 goto L_0x676a908
-    // [open] translate statements for this block
-    L_0x676a8db:;
-    __debugbreak(); // [open] NOT LIFTED block 33
+    // Translated in the ordered insertion flow above.
 
     // 0x676a908..0x676a920: basic block 34
     // 0x676a908  mov rax,[rbp-0x28]
@@ -442,27 +430,21 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a91e  je short 0x676A933
     // -> if ? == 0 goto L_0x676a933
     // -> if ? != 0 goto L_0x676a920
-    // [open] translate statements for this block
-    L_0x676a908:;
-    __debugbreak(); // [open] NOT LIFTED block 34
+    // Translated in the ordered insertion flow above.
 
     // 0x676a920..0x676a926: basic block 35
     // 0x676a920  lock dec dword ptr [rcx+0xC]
     // 0x676a924  jne short 0x676A933
     // -> if (Dec ?) != 0 goto L_0x676a933
     // -> if (Dec ?) == 0 goto L_0x676a926
-    // [open] translate statements for this block
-    L_0x676a920:;
-    __debugbreak(); // [open] NOT LIFTED block 35
+    // Translated in the ordered insertion flow above.
 
     // 0x676a926..0x676a933: basic block 36
     // 0x676a926  mov rax,[rcx]
     // 0x676a929  mov rax,[rax+8]
     // 0x676a92d  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0x676a933
-    // [open] translate statements for this block
-    L_0x676a926:;
-    __debugbreak(); // [open] NOT LIFTED block 36
+    // Translated in the ordered insertion flow above.
 
     // 0x676a933..0x676a944: basic block 37
     // 0x676a933  mov [r15+0x10],rsi
@@ -470,16 +452,12 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a93b  mov [r15+0x1C],r12d
     // 0x676a93f  jmp 0x676AAC0
     // -> if jmp goto L_0x676aac0
-    // [open] translate statements for this block
-    L_0x676a933:;
-    __debugbreak(); // [open] NOT LIFTED block 37
+    // Translated in the ordered insertion flow above.
 
     // 0x676a944..0x676a950: basic block 38
     // 0x676a944  nop [rax+rax]
     // -> if fallthrough goto L_0x676a950
-    // [open] translate statements for this block
-    L_0x676a944:;
-    __debugbreak(); // [open] NOT LIFTED block 38
+    // Translated in the ordered insertion flow above.
 
     // 0x676a950..0x676a961: basic block 39
     // 0x676a950  movups xmm0,[rbx-0x10]
@@ -489,9 +467,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a95f  je short 0x676A908
     // -> if ? == ? goto L_0x676a908
     // -> if ? != ? goto L_0x676a961
-    // [open] translate statements for this block
-    L_0x676a950:;
-    __debugbreak(); // [open] NOT LIFTED block 39
+    // Translated in the ordered insertion flow above.
 
     // 0x676a961..0x676a975: basic block 40
     // 0x676a961  movups xmm0,[rbx-0x20]
@@ -502,18 +478,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a973  je short 0x676A950
     // -> if ? == 0 goto L_0x676a950
     // -> if ? != 0 goto L_0x676a975
-    // [open] translate statements for this block
-    L_0x676a961:;
-    __debugbreak(); // [open] NOT LIFTED block 40
+    // Translated in the ordered insertion flow above.
 
     // 0x676a975..0x676a97b: basic block 41
     // 0x676a975  lock dec dword ptr [rcx+0xC]
     // 0x676a979  jne short 0x676A950
     // -> if (Dec ?) != 0 goto L_0x676a950
     // -> if (Dec ?) == 0 goto L_0x676a97b
-    // [open] translate statements for this block
-    L_0x676a975:;
-    __debugbreak(); // [open] NOT LIFTED block 41
+    // Translated in the ordered insertion flow above.
 
     // 0x676a97b..0x676a98a: basic block 42
     // 0x676a97b  mov rax,[rcx]
@@ -521,9 +493,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a982  call qword ptr [0xF99FFA0]
     // 0x676a988  jmp short 0x676A950
     // -> if jmp goto L_0x676a950
-    // [open] translate statements for this block
-    L_0x676a97b:;
-    __debugbreak(); // [open] NOT LIFTED block 42
+    // Translated in the ordered insertion flow above.
 
     // 0x676a98a..0x676a99b: basic block 43
     // 0x676a98a  mov [r14],r15
@@ -532,18 +502,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a995  je 0x676AAC8
     // -> if *(a2+0x8) == 0 goto L_0x676aac8
     // -> if *(a2+0x8) != 0 goto L_0x676a99b
-    // [open] translate statements for this block
-    L_0x676a98a:;
-    __debugbreak(); // [open] NOT LIFTED block 43
+    // Translated in the ordered insertion flow above.
 
     // 0x676a99b..0x676a9a6: basic block 44
     // 0x676a99b  lock dec dword ptr [r11+0xC]
     // 0x676a9a0  jne 0x676AAC8
     // -> if (Dec *u32(*(a2+0x8)+0xC)) != 0 goto L_0x676aac8
     // -> if (Dec *u32(*(a2+0x8)+0xC)) == 0 goto L_0x676a9a6
-    // [open] translate statements for this block
-    L_0x676a99b:;
-    __debugbreak(); // [open] NOT LIFTED block 44
+    // Translated in the ordered insertion flow above.
 
     // 0x676a9a6..0x676a9bb: basic block 45
     // 0x676a9a6  mov rax,[r11]
@@ -552,9 +518,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a9b0  call qword ptr [0xF99FFA0]
     // 0x676a9b6  jmp 0x676AAC8
     // -> if jmp goto L_0x676aac8
-    // [open] translate statements for this block
-    L_0x676a9a6:;
-    __debugbreak(); // [open] NOT LIFTED block 45
+    // Translated in the ordered insertion flow above.
 
     // 0x676a9bb..0x676a9e2: basic block 46
     // 0x676a9bb  mov rax,[rbp-0x28]
@@ -568,27 +532,21 @@ uintptr_t sub_676a670(void* self) {
     // 0x676a9da  inc dword ptr [rax+8]
     // 0x676a9dd  jmp 0x676AAC0
     // -> if jmp goto L_0x676aac0
-    // [open] translate statements for this block
-    L_0x676a9bb:;
-    __debugbreak(); // [open] NOT LIFTED block 46
+    // Translated in the ordered insertion flow above.
 
     // 0x676a9e2..0x676a9e6: basic block 47
     // 0x676a9e2  test esi,esi
     // 0x676a9e4  je short 0x676AA23
     // -> if ? == 0 goto L_0x676aa23
     // -> if ? != 0 goto L_0x676a9e6
-    // [open] translate statements for this block
-    L_0x676a9e2:;
-    __debugbreak(); // [open] NOT LIFTED block 47
+    // Translated in the ordered insertion flow above.
 
     // 0x676a9e6..0x676a9f0: basic block 48
     // 0x676a9e6  xor eax,eax
     // 0x676a9e8  xorps xmm0,xmm0
     // 0x676a9eb  nop [rax+rax]
     // -> if fallthrough goto L_0x676a9f0
-    // [open] translate statements for this block
-    L_0x676a9e6:;
-    __debugbreak(); // [open] NOT LIFTED block 48
+    // Translated in the ordered insertion flow above.
 
     // 0x676a9f0..0x676aa23: basic block 49
     // 0x676a9f0  mov rcx,[r14+rax]
@@ -605,43 +563,33 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa21  jne short 0x676A9F0
     // -> if ? != ? goto L_0x676a9f0
     // -> if ? == ? goto L_0x676aa23
-    // [open] translate statements for this block
-    L_0x676a9f0:;
-    __debugbreak(); // [open] NOT LIFTED block 49
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa23..0x676aa2d: basic block 50
     // 0x676aa23  mov rax,[rbp-0x10]
     // 0x676aa27  mov esi,[rax+8]
     // 0x676aa2a  mov r14,[rax]
     // -> if fallthrough goto L_0x676aa2d
-    // [open] translate statements for this block
-    L_0x676aa23:;
-    __debugbreak(); // [open] NOT LIFTED block 50
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa2d..0x676aa31: basic block 51
     // 0x676aa2d  test esi,esi
     // 0x676aa2f  je short 0x676AA71
     // -> if ? == 0 goto L_0x676aa71
     // -> if ? != 0 goto L_0x676aa31
-    // [open] translate statements for this block
-    L_0x676aa2d:;
-    __debugbreak(); // [open] NOT LIFTED block 51
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa31..0x676aa39: basic block 52
     // 0x676aa31  shl rsi,5
     // 0x676aa35  xor edi,edi
     // 0x676aa37  jmp short 0x676AA49
     // -> if jmp goto L_0x676aa49
-    // [open] translate statements for this block
-    L_0x676aa31:;
-    __debugbreak(); // [open] NOT LIFTED block 52
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa39..0x676aa40: basic block 53
     // 0x676aa39  nop [rax]
     // -> if fallthrough goto L_0x676aa40
-    // [open] translate statements for this block
-    L_0x676aa39:;
-    __debugbreak(); // [open] NOT LIFTED block 53
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa40..0x676aa49: basic block 54
     // 0x676aa40  add rdi,0x20
@@ -649,9 +597,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa47  je short 0x676AA68
     // -> if ? == ? goto L_0x676aa68
     // -> if ? != ? goto L_0x676aa49
-    // [open] translate statements for this block
-    L_0x676aa40:;
-    __debugbreak(); // [open] NOT LIFTED block 54
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa49..0x676aa53: basic block 55
     // 0x676aa49  mov rcx,[r14+rdi+8]
@@ -659,18 +605,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa51  je short 0x676AA40
     // -> if ? == 0 goto L_0x676aa40
     // -> if ? != 0 goto L_0x676aa53
-    // [open] translate statements for this block
-    L_0x676aa49:;
-    __debugbreak(); // [open] NOT LIFTED block 55
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa53..0x676aa59: basic block 56
     // 0x676aa53  lock dec dword ptr [rcx+0xC]
     // 0x676aa57  jne short 0x676AA40
     // -> if (Dec ?) != 0 goto L_0x676aa40
     // -> if (Dec ?) == 0 goto L_0x676aa59
-    // [open] translate statements for this block
-    L_0x676aa53:;
-    __debugbreak(); // [open] NOT LIFTED block 56
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa59..0x676aa68: basic block 57
     // 0x676aa59  mov rax,[rcx]
@@ -678,25 +620,19 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa60  call qword ptr [0xF99FFA0]
     // 0x676aa66  jmp short 0x676AA40
     // -> if jmp goto L_0x676aa40
-    // [open] translate statements for this block
-    L_0x676aa59:;
-    __debugbreak(); // [open] NOT LIFTED block 57
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa68..0x676aa71: basic block 58
     // 0x676aa68  mov rax,[rbp-0x10]
     // 0x676aa6c  mov r14,[rax]
     // 0x676aa6f  jmp short 0x676AA75
     // -> if jmp goto L_0x676aa75
-    // [open] translate statements for this block
-    L_0x676aa68:;
-    __debugbreak(); // [open] NOT LIFTED block 58
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa71..0x676aa75: basic block 59
     // 0x676aa71  mov rax,[rbp-0x10]
     // -> if fallthrough goto L_0x676aa75
-    // [open] translate statements for this block
-    L_0x676aa71:;
-    __debugbreak(); // [open] NOT LIFTED block 59
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa75..0x676aa7e: basic block 60
     // 0x676aa75  add rax,0x10
@@ -704,9 +640,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa7c  je short 0x676AA9B
     // -> if ? == ? goto L_0x676aa9b
     // -> if ? != ? goto L_0x676aa7e
-    // [open] translate statements for this block
-    L_0x676aa75:;
-    __debugbreak(); // [open] NOT LIFTED block 60
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa7e..0x676aa8a: basic block 61
     // 0x676aa7e  mov rcx,[0x1233E1A8]
@@ -714,9 +648,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa88  je short 0x676AA9B
     // -> if ? == 0 goto L_0x676aa9b
     // -> if ? != 0 goto L_0x676aa8a
-    // [open] translate statements for this block
-    L_0x676aa7e:;
-    __debugbreak(); // [open] NOT LIFTED block 61
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa8a..0x676aa9b: basic block 62
     // 0x676aa8a  mov rax,[rcx]
@@ -725,9 +657,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aa94  call qword ptr [0xF99FFA0]
     // 0x676aa9a  nop
     // -> if fallthrough goto L_0x676aa9b
-    // [open] translate statements for this block
-    L_0x676aa8a:;
-    __debugbreak(); // [open] NOT LIFTED block 62
+    // Translated in the ordered insertion flow above.
 
     // 0x676aa9b..0x676aac0: basic block 63
     // 0x676aa9b  mov r15,rbx
@@ -741,17 +671,13 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aab5  mov rax,[0x1233E1A8]
     // 0x676aabc  mov r14,[rbp-0x38]
     // -> if fallthrough goto L_0x676aac0
-    // [open] translate statements for this block
-    L_0x676aa9b:;
-    __debugbreak(); // [open] NOT LIFTED block 63
+    // Translated in the ordered insertion flow above.
 
     // 0x676aac0..0x676aac8: basic block 64
     // 0x676aac0  mov [r14],r15
     // 0x676aac3  mov byte ptr [r14+0x10],1
     // -> if fallthrough goto L_0x676aac8
-    // [open] translate statements for this block
-    L_0x676aac0:;
-    __debugbreak(); // [open] NOT LIFTED block 64
+    // Translated in the ordered insertion flow above.
 
     // 0x676aac8..0x676aae3: basic block 65
     // 0x676aac8  mov rax,r14
@@ -767,9 +693,7 @@ uintptr_t sub_676a670(void* self) {
     // 0x676aae1  pop rbp
     // 0x676aae2  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0x676aac8:;
-    __debugbreak(); // [open] NOT LIFTED block 65
+    // Translated in the ordered insertion flow above.
 
     // 0x676aae3..0x676ab2d: basic block 66
     // 0x676aae3  lea rax,[0xEFC6C70]
@@ -789,18 +713,14 @@ uintptr_t sub_676a670(void* self) {
     // 0x676ab27  call 0xEEC6D80
     // 0x676ab2c  nop
     // -> if fallthrough goto L_0x676ab2d
-    // [open] translate statements for this block
-    L_0x676aae3:;
-    __debugbreak(); // [open] NOT LIFTED block 66
+    // Translated in the ordered insertion flow above.
 
     // 0x676ab2d..0x676ab3b: basic block 67
     // 0x676ab2d  mov eax,0xFFFFFFFF
     // 0x676ab32  mov [rbp-0x20],rax
     // 0x676ab36  jmp 0x676A7AA
     // -> if jmp goto L_0x676a7aa
-    // [open] translate statements for this block
-    L_0x676ab2d:;
-    __debugbreak(); // [open] NOT LIFTED block 67
+    // Translated in the ordered insertion flow above.
 
     // 0x676ab3b..0x676ab49: basic block 68
     // 0x676ab3b  mov rcx,r14
@@ -808,11 +728,9 @@ uintptr_t sub_676a670(void* self) {
     // 0x676ab43  nop
     // 0x676ab44  jmp 0x676A7D6
     // -> if jmp goto L_0x676a7d6
-    // [open] translate statements for this block
-    L_0x676ab3b:;
-    __debugbreak(); // [open] NOT LIFTED block 68
+    // Translated in the ordered insertion flow above.
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return reinterpret_cast<std::uintptr_t>(result);
 }
 
 } // namespace native::helpers

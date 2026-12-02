@@ -140,3 +140,6 @@ The complete lift is in `src/client/features/render/native/helpers/sub_e80bde0.c
 - Global data accessed via `native::gameData<T>(RVA)`: security cookie (0x1230A0C0), global object pointer (0x12BB4910), constant data (0xF4EDCD0, 0xF4EDCE0), string "LOcclusionQuery" (0xF847A6C).
 
 - No UNRESOLVED CALLs remain.
+## Reversed source (complete)
+
+The lift is in src/client/features/render/native/helpers/sub_e80bde0.cpp; the offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_e80bde0.h.

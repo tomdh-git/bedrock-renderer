@@ -2,6 +2,14 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6760710.h"
 
+namespace native::d3d12 {
+struct MoveStruct;
+extern "C" MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src);
+}
+
+namespace native {
+void* sub_e935700(void* a0);
+}
 
 namespace native::helpers {
 
@@ -22,257 +30,157 @@ LIFT_FN(sub_6760710, "sub_6760710", 0x6760710, sub_6760710, nullptr);
 0x6760a30  call qword ptr [0xF9A8C78]
 #endif
 
-// Element size is 0x88 (136) bytes
-constexpr std::uintptr_t ELEMENT_SIZE = 0x88;
+namespace {
 
-using AllocFn = void* (*)(void* allocator, size_t size);
-using AbortFn = void (*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+constexpr std::uintptr_t kElementSize = 0x88;
+constexpr std::uintptr_t kSmallAllocationLimit = 0x1F;
+constexpr std::uintptr_t kBigAllocationThreshold = 0x1000;
+constexpr std::uintptr_t kBigAllocationSentinel = 0x27;
+constexpr std::uintptr_t kMaxSize = 0x1E1E1E1E1E1E1E1;
+constexpr std::uintptr_t kMaxSizePlusOne = 0x1E1E1E1E1E1E1E2;
+constexpr std::uintptr_t kAlignmentMask = ~static_cast<std::uintptr_t>(0x1F);
 
-uintptr_t sub_6760710(VecBase* self, Element* position, Element* value) {
-    // Declare all variables upfront to avoid C2362 errors from goto crossing initialization
-    std::uintptr_t begin, end, capacity;
-    std::uintptr_t size, cap, new_cap;
-    Element* val;
-    Element* pos;
-    std::uintptr_t pos_offset, alloc_size;
-    std::uintptr_t raw_size;
-    void* allocator_obj;
-    AllocFn alloc_fn;
-    void* raw_ptr;
-    std::uintptr_t aligned, new_begin;
-    std::uintptr_t saved_alloc_size;
-    Element* dest_insert;
-    std::uintptr_t new_end, new_capacity_ptr;
-    VecBase* vec;
-    Element* old_begin;
-    Element* dest_first;
-    std::uint64_t data80;
-    std::uintptr_t src_ptr, dst_after_insert, old_end;
-    Element* dst;
-    Element* src;
-    std::uintptr_t old_capacity, old_buffer_size;
-    void* alloc_header;
-    std::uintptr_t alloc_size_check;
-    std::uintptr_t new_end_ptr;
-    void* failed_ptr;
+using AllocFn = void* (*)(void* object, std::size_t bytes);
+using AbortFn = void (*)(const wchar_t* expression, const wchar_t* function,
+                         const wchar_t* file, unsigned int line,
+                         std::uintptr_t reserved);
 
-    // 0x6760710..0x6760799: basic block 0
-    L_0x6760710:;
-    begin = self->begin;
-    end = self->end;
-    capacity = self->capacity;
+} // namespace
 
-    size = (end - begin) >> 3;  // size in elements
-    cap = (capacity - begin) >> 3;  // capacity in elements
-    new_cap = cap + (cap >> 1);  // cap * 1.5
-    if (new_cap < size) new_cap = size;
-    if (cap > (0x1E1E1E1E1E1E1E1 - (cap >> 1)))
-        new_cap = 0x1E1E1E1E1E1E1E1;
-    if (new_cap >= 0x1E1E1E1E1E1E1E2)
-        goto L_0x6760a18;
+static_assert(kElementSize == sizeof(Element), "element size");
 
-    // 0x6760799..0x67607b5: basic block 1
-    L_0x6760799:;
-    val = value;
-    pos = position;
-    pos_offset = reinterpret_cast<std::uintptr_t>(pos) - begin;
-    alloc_size = new_cap * ELEMENT_SIZE;
-    if (new_cap == 0)
-        goto L_0x6760817;
+extern "C" [[noreturn]] void sub_75740();
+extern "C" [[noreturn]] void sub_9bc830(std::size_t bytes);
 
-    // 0x67607b5..0x67607bb: basic block 2
-    L_0x67607b5:;
-    if (new_cap < 0x1F)
-        goto L_0x67607f0;
+Element* sub_6760710(VecBase* self, Element* where, Element* value) {
+    const std::uintptr_t begin = self->begin;
+    const std::uintptr_t end = self->end;
+    const std::uintptr_t old_capacity_bytes = self->capacity;
 
-    // 0x67607bb..0x67607df: basic block 3
-    L_0x67607bb:;
-    raw_size = alloc_size + 0x27;
-    allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<std::uintptr_t>(allocator_obj) + 8);
-    raw_ptr = alloc_fn(allocator_obj, raw_size);
-    if (!raw_ptr)
-        goto L_0x6760a05;
+    const std::uintptr_t old_size = (end - begin) / kElementSize;
+    const std::uintptr_t new_size = old_size + 1;
+    const std::uintptr_t old_capacity = (old_capacity_bytes - begin) / kElementSize;
 
-    // 0x67607df..0x67607f0: basic block 4
-    L_0x67607df:;
-    aligned = (reinterpret_cast<std::uintptr_t>(raw_ptr) + 0x27) & ~0x1F;
-    *reinterpret_cast<void**>(aligned - 8) = raw_ptr;
-    new_begin = aligned;
-    goto L_0x676081a;
+    std::uintptr_t new_capacity = old_capacity + (old_capacity >> 1);
+    if (new_capacity < new_size)
+        new_capacity = new_size;
+    if (old_capacity > kMaxSize - (old_capacity >> 1))
+        new_capacity = kMaxSize;
+    if (new_capacity >= kMaxSizePlusOne)
+        sub_75740();
 
-    // 0x67607f0..0x676080f: basic block 5
-    L_0x67607f0:;
-    allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<std::uintptr_t>(allocator_obj) + 8);
-    raw_ptr = alloc_fn(allocator_obj, alloc_size);
-    new_begin = reinterpret_cast<std::uintptr_t>(raw_ptr);
-    if (raw_ptr)
-        goto L_0x676081a;
+    const std::uintptr_t where_offset = reinterpret_cast<std::uintptr_t>(where) - begin;
+    const std::uintptr_t alloc_bytes = new_capacity * kElementSize;
 
-    // 0x676080f..0x6760817: basic block 6
-    L_0x676080f:;
-    raw_ptr = sub_9bc830(alloc_size);
-    new_begin = reinterpret_cast<std::uintptr_t>(raw_ptr);
-
-    // 0x6760817..0x676081a: basic block 7
-    L_0x6760817:;
-    if (!raw_ptr)
-        new_begin = 0;
-
-    // 0x676081a..0x676088e: basic block 8
-    L_0x676081a:;
-    saved_alloc_size = alloc_size;
-    dest_insert = reinterpret_cast<Element*>(new_begin + pos_offset + ELEMENT_SIZE);
-    new_end = new_begin + alloc_size;
-    new_capacity_ptr = new_begin + alloc_size;
-    vec = self;
-    old_begin = reinterpret_cast<Element*>(begin);
-    dest_first = reinterpret_cast<Element*>(new_begin + pos_offset);
-    dest_first->data0 = old_begin->data0;
-    sub_e869ff0(reinterpret_cast<void*>(dest_first + 1),
-                reinterpret_cast<void*>(old_begin + 1));
-    data80 = old_begin->data80;
-    dest_first->data80 = data80;
-    old_begin->data80 = 0;
-    src_ptr = begin;
-    dst_after_insert = new_begin + pos_offset + ELEMENT_SIZE;
-    old_end = end;
-
-    // 0x676088e..0x6760893: basic block 9
-    L_0x676088e:;
-    if (old_begin == pos)
-        goto L_0x67608e8;
-
-    // 0x6760893..0x67608a0: basic block 10
-    L_0x6760893:;
-    dst = reinterpret_cast<Element*>(dst_after_insert);
-
-    // 0x67608a0..0x67608e0: basic block 11 (loop)
-    L_0x67608a0:;
-    while (src_ptr != reinterpret_cast<std::uintptr_t>(pos)) {
-        Element* src_elem = reinterpret_cast<Element*>(src_ptr);
-        dst->data0 = src_elem->data0;
-        sub_e869ff0(reinterpret_cast<void*>(dst + 1),
-                    reinterpret_cast<void*>(src_elem + 1));
-        dst->data80 = src_elem->data80;
-        src_elem->data80 = 0;
-        dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + ELEMENT_SIZE);
-        src_ptr += ELEMENT_SIZE;
+    std::uintptr_t new_vec = 0;
+    if (new_capacity == 0) {
+        new_vec = 0;
+    } else if (new_capacity < kSmallAllocationLimit) {
+        void* object = native::gameData<void*>(0x1233E1A8);
+        AllocatorObject* allocator = reinterpret_cast<AllocatorObject*>(object);
+        AllocFn allocate = reinterpret_cast<AllocFn>(allocator->table->f08);
+        void* raw = allocate(object, alloc_bytes);
+        if (raw == nullptr)
+            sub_9bc830(alloc_bytes);
+        new_vec = reinterpret_cast<std::uintptr_t>(raw);
+    } else {
+        const std::size_t request = alloc_bytes + kBigAllocationSentinel;
+        void* object = native::gameData<void*>(0x1233E1A8);
+        AllocatorObject* allocator = reinterpret_cast<AllocatorObject*>(object);
+        AllocFn allocate = reinterpret_cast<AllocFn>(allocator->table->f08);
+        void* raw = allocate(object, request);
+        if (raw == nullptr)
+            sub_9bc830(request);
+        const std::uintptr_t aligned =
+            (reinterpret_cast<std::uintptr_t>(raw) + kBigAllocationSentinel) & kAlignmentMask;
+        *reinterpret_cast<void**>(aligned - 8) = raw;
+        new_vec = aligned;
     }
 
-    // 0x67608e0..0x67608e8: basic block 12
-    L_0x67608e0:;
-    old_end = vec->end;
+    // 0x6760841..0x6760876: construct the inserted element from value.
+    Element* inserted = reinterpret_cast<Element*>(new_vec + where_offset);
+    inserted->head = value->head;
+    native::d3d12::sub_e869ff0(
+        reinterpret_cast<native::d3d12::MoveStruct*>(inserted->body),
+        reinterpret_cast<const native::d3d12::MoveStruct*>(value->body));
+    inserted->tail = value->tail;
+    value->tail = 0;
 
-    // 0x67608e8..0x67608f5: basic block 13
-    L_0x67608e8:;
-    dst_after_insert = reinterpret_cast<std::uintptr_t>(dst);
-    if (pos == reinterpret_cast<Element*>(old_end))
-        goto L_0x6760990;
-
-    // 0x67608f5..0x6760900: basic block 14
-    L_0x67608f5:;
-
-    // 0x6760900..0x6760941: basic block 15 (loop)
-    L_0x6760900:;
-    src = pos;
-    dst = reinterpret_cast<Element*>(dest_insert);
-    while (src != reinterpret_cast<Element*>(old_end)) {
-        dst->data0 = src->data0;
-        sub_e869ff0(reinterpret_cast<void*>(dst + 1),
-                    reinterpret_cast<void*>(src + 1));
-        dst->data80 = src->data80;
-        src->data80 = 0;
-        dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + ELEMENT_SIZE);
-        src = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(src) + ELEMENT_SIZE);
+    // 0x676087e..0x6760941: move [begin, where) then [where, end).
+    std::uintptr_t old_begin = self->begin;
+    std::uintptr_t old_end = self->end;
+    if (where != reinterpret_cast<Element*>(old_end)) {
+        if (reinterpret_cast<Element*>(old_begin) != where) {
+            Element* dst = reinterpret_cast<Element*>(new_vec);
+            Element* src = reinterpret_cast<Element*>(old_begin);
+            do {
+                dst->head = src->head;
+                native::d3d12::sub_e869ff0(
+                    reinterpret_cast<native::d3d12::MoveStruct*>(dst->body),
+                    reinterpret_cast<const native::d3d12::MoveStruct*>(src->body));
+                dst->tail = src->tail;
+                src->tail = 0;
+                dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + kElementSize);
+                src = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(src) + kElementSize);
+            } while (src != where);
+        }
+        old_end = self->end;
+        if (where != reinterpret_cast<Element*>(old_end)) {
+            Element* dst = reinterpret_cast<Element*>(new_vec + where_offset + kElementSize);
+            Element* src = where;
+            do {
+                dst->head = src->head;
+                native::d3d12::sub_e869ff0(
+                    reinterpret_cast<native::d3d12::MoveStruct*>(dst->body),
+                    reinterpret_cast<const native::d3d12::MoveStruct*>(src->body));
+                dst->tail = src->tail;
+                src->tail = 0;
+                dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + kElementSize);
+                src = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(src) + kElementSize);
+            } while (src != reinterpret_cast<Element*>(old_end));
+        }
+    } else {
+        if (reinterpret_cast<Element*>(old_begin) != where) {
+            Element* dst = reinterpret_cast<Element*>(new_vec);
+            Element* src = reinterpret_cast<Element*>(old_begin);
+            do {
+                dst->head = src->head;
+                native::d3d12::sub_e869ff0(
+                    reinterpret_cast<native::d3d12::MoveStruct*>(dst->body),
+                    reinterpret_cast<const native::d3d12::MoveStruct*>(src->body));
+                dst->tail = src->tail;
+                src->tail = 0;
+                dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + kElementSize);
+                src = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(src) + kElementSize);
+            } while (src != where);
+        }
     }
-    goto L_0x6760990;
 
-    // 0x6760941..0x6760943: basic block 16
-    L_0x6760941:;
-    goto L_0x6760990;
-
-    // 0x6760943..0x6760948: basic block 17
-    L_0x6760943:;
-    if (old_begin == pos)
-        goto L_0x6760997;
-
-    // 0x6760948..0x6760950: basic block 18
-    L_0x6760948:;
-    dst = reinterpret_cast<Element*>(dst_after_insert);
-
-    // 0x6760950..0x6760990: basic block 19 (loop)
-    L_0x6760950:;
-    src_ptr = begin;
-    while (src_ptr != reinterpret_cast<std::uintptr_t>(pos)) {
-        Element* src_elem = reinterpret_cast<Element*>(src_ptr);
-        dst->data0 = src_elem->data0;
-        sub_e869ff0(reinterpret_cast<void*>(dst + 1),
-                    reinterpret_cast<void*>(src_elem + 1));
-        dst->data80 = src_elem->data80;
-        src_elem->data80 = 0;
-        dst = reinterpret_cast<Element*>(reinterpret_cast<std::uintptr_t>(dst) + ELEMENT_SIZE);
-        src_ptr += ELEMENT_SIZE;
+    // 0x6760990..0x67609d4: free the old buffer.
+    std::uintptr_t old_begin_to_free = self->begin;
+    if (old_begin_to_free != 0) {
+        std::uintptr_t old_bytes = self->capacity - old_begin_to_free;
+        if (old_bytes >= kBigAllocationThreshold) {
+            void* original = *reinterpret_cast<void**>(old_begin_to_free - 8);
+            const std::uintptr_t adjustment =
+                (old_begin_to_free - 8) - reinterpret_cast<std::uintptr_t>(original);
+            if (adjustment >= 0x20) {
+                AbortFn abort_fn = native::gameData<AbortFn>(0xF9A8C78);
+                abort_fn(nullptr, nullptr, nullptr, 0, 0);
+                __assume(0);
+            }
+            old_bytes += kBigAllocationSentinel;
+            old_begin_to_free = reinterpret_cast<std::uintptr_t>(original);
+        }
+        native::sub_e935700(reinterpret_cast<void*>(old_begin_to_free));
     }
 
-    // 0x6760990..0x6760997: basic block 20
-    L_0x6760990:;
-    old_begin = reinterpret_cast<Element*>(vec->begin);
-
-    // 0x6760997..0x67609a0: basic block 21
-    L_0x6760997:;
-    if (!old_begin)
-        goto L_0x67609d4;
-
-    // 0x67609a0..0x67609b4: basic block 22
-    L_0x67609a0:;
-    old_capacity = vec->capacity;
-    old_buffer_size = old_capacity - begin;
-    if (old_buffer_size < 0x1000)
-        goto L_0x67609cc;
-
-    // 0x67609b4..0x67609c5: basic block 23
-    L_0x67609b4:;
-    alloc_header = *reinterpret_cast<void**>(begin - 8);
-    alloc_size_check = begin - 8 - reinterpret_cast<std::uintptr_t>(alloc_header);
-    if (alloc_size_check >= 0x20)
-        goto L_0x6760a1d;
-    old_buffer_size += 0x27;
-    alloc_header = *reinterpret_cast<void**>(begin - 8);
-
-    // 0x67609c5..0x67609cc: basic block 24
-    L_0x67609c5:;
-
-    // 0x67609cc..0x67609d4: basic block 25
-    L_0x67609cc:;
-    sub_e935700(alloc_header);
-
-    // 0x67609d4..0x6760a05: basic block 26 (success return)
-    L_0x67609d4:;
-    vec->begin = new_begin;
-    new_end_ptr = new_begin + (size + 1) * ELEMENT_SIZE;
-    vec->end = new_end_ptr;
-    vec->capacity = new_begin + alloc_size;
-    return new_begin + pos_offset;
-
-    // 0x6760a05..0x6760a18: basic block 27 (allocation failure retry)
-    L_0x6760a05:;
-    failed_ptr = raw_ptr;
-    sub_9bc830(reinterpret_cast<std::uintptr_t>(failed_ptr));
-    raw_ptr = failed_ptr;
-    goto L_0x67607df;
-
-    // 0x6760a18..0x6760a1d: basic block 28 (size overflow)
-    L_0x6760a18:;
-    sub_75740();
-
-    // 0x6760a1d..0x6760a37: basic block 29 (abort)
-    L_0x6760a1d:;
-    AbortFn abort_fn = *reinterpret_cast<AbortFn*>(native::imageBase() + 0xF9A8C78);
-    abort_fn(0, 0, 0, 0);
-    __debugbreak();
-    return 0;
+    // 0x67609d4..0x6760a04: publish the new array and return the new end.
+    self->begin = new_vec;
+    Element* new_end = reinterpret_cast<Element*>(new_vec + new_size * kElementSize);
+    self->end = reinterpret_cast<std::uintptr_t>(new_end);
+    self->capacity = new_vec + alloc_bytes;
+    return new_end;
 }
 
 } // namespace native::helpers

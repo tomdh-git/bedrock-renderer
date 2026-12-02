@@ -49,7 +49,6 @@ uintptr_t sub_5698290(void* a0, void* a1) {
         // 0x56983a4..0x56983ae: basic block 9
         // mov ecx,0x28; call sub_9bc830; jmp loc_56982d2 (retry allocation)
         sub_9bc830(0x28);
-        buf = allocFn(allocObj, 0x28);
     }
 
     // 0x56982d2..0x56982f9: basic block 1
@@ -59,7 +58,7 @@ uintptr_t sub_5698290(void* a0, void* a1) {
     // mov [rbp-0x18],rdi   (saved = buf)
     // mov rdx,[rsi+0x28]; cmp rdx,[rsi+0x30]
     std::uint8_t* out = static_cast<std::uint8_t*>(buf);
-    *reinterpret_cast<void**>(out) = *reinterpret_cast<void**>(native::imageBase() + 0xF25C820);
+    *reinterpret_cast<void**>(out) = reinterpret_cast<void*>(native::imageBase() + 0xF25C820);
     std::memcpy(out + 8, value, 16);
     std::memcpy(out + 0x14, reinterpret_cast<const std::uint8_t*>(value) + 0xC, 16);
     void* saved = buf;

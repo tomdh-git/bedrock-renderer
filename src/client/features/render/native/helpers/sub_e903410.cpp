@@ -382,7 +382,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     f.str1_size_cap[0] = 0; // [rbp+0x58] = 0
     // global at 0x1233E1A8 -> allocator vtable
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     rax = reinterpret_cast<uintptr_t>(alloc_fn(allocator_vtable, 0x20));
     rdi_val = rax;
     if (rdi_val == 0) {
@@ -425,8 +425,8 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     static const uint64_t unnamed_txn_data[2] = { 0x6D656E6E614EU, 0x6E6F697461637361U };
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rdi_val), _mm_load_si128(reinterpret_cast<const __m128i*>(unnamed_txn_data)));
     *reinterpret_cast<uint8_t*>(rdi_val + 0x13) = 0;
-    rcx_ptr = native::gameData<void*>(0x12862608);
-    rdx_ptr = native::gameData<void*>(0x1287EBE0);
+    rcx_ptr = reinterpret_cast<void*>(native::imageBase() + 0x12862608);
+    rdx_ptr = reinterpret_cast<void*>(native::imageBase() + 0x1287EBE0);
     rax = sub_eec6e70(rcx_ptr, rdx_ptr);
     rdi_val = rax;
     xmm0_zero = _mm_setzero_si128();
@@ -482,7 +482,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     L_0xe9035f1:;
     _mm_store_si128(reinterpret_cast<__m128i*>(&f.str4_ptr), _mm_setzero_si128());
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     rax = reinterpret_cast<uintptr_t>(alloc_fn(allocator_vtable, 0x30));
     rbx = rax;
     if (rbx == 0) {
@@ -518,7 +518,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     L_0xe903621:;
     *reinterpret_cast<uint64_t*>(rbx + 8) = 0x100000001;
     // 0xF276AC0 is a vtable pointer
-    vtable_f276ac0 = native::gameData<void*>(0xF276AC0);
+    vtable_f276ac0 = reinterpret_cast<void*>(native::imageBase() + 0xF276AC0);
     *reinterpret_cast<void**>(rbx) = vtable_f276ac0;
     rax = rbx + 0x10;
     f.varF8 = rax;
@@ -526,7 +526,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     f.obj140 = reinterpret_cast<void*>(rbx);
     *reinterpret_cast<uint8_t*>(rbx + 0x20) = 0;
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     rax = reinterpret_cast<uintptr_t>(alloc_fn(allocator_vtable, 0xC));
     rbx = rax;
     if (rbx == 0) {
@@ -681,7 +681,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
         r12d_val = static_cast<uint32_t>(rdx);
     }
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     if (rdx < 0xFFF) {
         goto L_0xe90378b;
     } else {
@@ -821,7 +821,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     // [open] translate statements for this block
     L_0xe903812:;
     spill20_val = 2;
-    r9_ptr = native::gameData<void*>(0xF8407B6);
+    r9_ptr = reinterpret_cast<void*>(native::imageBase() + 0xF8407B6);
     rcx = reinterpret_cast<uintptr_t>(&f.str3_ptr);
     rdx = 2;
     rax = sub_a0850(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), nullptr, r9_ptr, spill20_val); // stack args: rcx, rdx, r8, r9, [rsp+0x20]
@@ -1455,7 +1455,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     L_0xe903ae6:;
     r12 = r14 + 0x27;
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     rdx = r12;
     rax = reinterpret_cast<uintptr_t>(alloc_fn(allocator_vtable, rdx));
     r15 = rax;
@@ -1494,7 +1494,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     // [open] translate statements for this block
     L_0xe903b1f:;
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     rdx = r14;
     rax = reinterpret_cast<uintptr_t>(alloc_fn(allocator_vtable, rdx));
     r15 = rax;
@@ -1630,7 +1630,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
         r13d = static_cast<uint32_t>(rdx);
     }
     allocator_vtable = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
+    alloc_fn = *reinterpret_cast<AllocFn*>(*reinterpret_cast<uintptr_t*>(allocator_vtable) + 8);
     if (rdx < 0xFFF) {
         goto L_0xe903c26;
     } else {
@@ -2190,7 +2190,6 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     // [open] translate statements for this block
     L_0xe903e94:;
     sub_75b60();
-    __debugbreak(); // int3
     // unreachable
     return 0;
 }

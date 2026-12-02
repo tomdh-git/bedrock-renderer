@@ -34,7 +34,7 @@ void sub_67d5ce0(LightVector* self, LightElement* insert_pos, const LightElement
     const LightElement* src_elem = value;
     LightElement* insert_ptr = insert_pos;
     uint64_t alloc_bytes = 0;
-    void** allocator_obj = nullptr;
+    void* allocator_obj = nullptr;
     void* (*alloc_fn)(void*, uint64_t) = nullptr;
     void* new_buffer = nullptr;
     uint8_t* aligned_ptr = nullptr;
@@ -156,8 +156,8 @@ void sub_67d5ce0(LightVector* self, LightElement* insert_pos, const LightElement
     // -> if allocation succeeded goto L_0x67d5db6
     L_0x67d5d92:;
     alloc_bytes += 0x27;
-    allocator_obj = *native::gameData<void***>(0x1233E1A8);
-    alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>(allocator_obj[1]); // vtable slot 1
+    allocator_obj = native::gameData<void*>(0x1233E1A8);
+    alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>((*reinterpret_cast<void***>(allocator_obj))[1]); // vtable slot 1
     new_buffer = alloc_fn(allocator_obj, alloc_bytes);
     if (!new_buffer) {
         goto L_0x67d5fbd;
@@ -190,8 +190,8 @@ void sub_67d5ce0(LightVector* self, LightElement* insert_pos, const LightElement
     // -> if allocation succeeded goto L_0x67d5df0
     // -> if allocation failed goto L_0x67d5de6
     L_0x67d5dc7:;
-    allocator_obj = *native::gameData<void***>(0x1233E1A8);
-    alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>(allocator_obj[1]);
+    allocator_obj = native::gameData<void*>(0x1233E1A8);
+    alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>((*reinterpret_cast<void***>(allocator_obj))[1]);
     new_buffer = alloc_fn(allocator_obj, new_capacity * 0x14);
     aligned_ptr = static_cast<uint8_t*>(new_buffer);
     if (aligned_ptr) {

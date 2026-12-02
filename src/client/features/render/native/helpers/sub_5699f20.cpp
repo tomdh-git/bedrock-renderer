@@ -91,7 +91,7 @@ uintptr_t sub_5699f20(void* self, void* a1, void* a2, void* a3) {
     self_obj->sso_pad0[1] = 0;
     self_obj->sso_capacity = 0xF;
     self_obj->size = 0;
-    self_obj->vtable = native::gameData<void*>(0xF25C850);
+    self_obj->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF25C850);
     r15 = self_obj->sso_buffer;
     self_obj->heap_ptr = 0;
     rcx = a1_obj->obj_ptr;

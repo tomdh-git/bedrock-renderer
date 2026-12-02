@@ -26,7 +26,7 @@ extern "C" void sub_e935700(void* ptr, std::uint64_t size, void* unused1, void* 
 // Ranges: every instruction of [0x76b30, 0x76d48) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-using allocate_fn = void*(*)(std::uint64_t size);
+using allocate_fn = void*(*)(void* obj, std::uint64_t size);
 using fallback_alloc_fn = void*(*)(std::uint64_t size);
 using invalid_arg_fn = void(*)();
 using terminate_fn = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
@@ -118,9 +118,10 @@ uintptr_t sub_76b30(void* container, std::uint64_t new_size, std::uintptr_t fill
     // -> if ret@76b9e != 0 goto L_0x76bad
     {
         std::uint64_t aligned_request = new_byte_size + 0x27;
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        raw_ptr = alloc(aligned_request);
+        void* allocator_obj = native::gameData<void*>(0x1233E1A8);
+        void* allocator_table = *reinterpret_cast<void**>(allocator_obj);
+        allocate_fn alloc = reinterpret_cast<allocate_fn>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(allocator_table) + 8));
+        raw_ptr = alloc(allocator_obj, aligned_request);
         if (!raw_ptr) {
             goto L_0x76d16;
         }
@@ -188,9 +189,10 @@ uintptr_t sub_76b30(void* container, std::uint64_t new_size, std::uintptr_t fill
     // -> if ret@76bee != 0 goto L_0x76c00
     L_0x76bdd:
     {
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        raw_ptr = alloc(new_byte_size);
+        void* allocator_obj = native::gameData<void*>(0x1233E1A8);
+        void* allocator_table = *reinterpret_cast<void**>(allocator_obj);
+        allocate_fn alloc = reinterpret_cast<allocate_fn>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(allocator_table) + 8));
+        raw_ptr = alloc(allocator_obj, new_byte_size);
         if (!raw_ptr) {
             goto L_0x76d06;
         }

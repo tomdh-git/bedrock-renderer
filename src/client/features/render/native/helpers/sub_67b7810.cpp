@@ -24,7 +24,7 @@ LIFT_FN(sub_67b7810, "sub_67b7810", 0x67b7810, sub_67b7810, nullptr);
 0x67b7b62  call 0xEEC5850
 #endif
 
-using allocate_fn = void*(*)(std::uint64_t size);
+using allocate_fn = void*(*)(void* object, std::uint64_t size);
 using fallback_alloc_fn = void*(*)(std::uint64_t size);
 using rehash_fn = void(*)(void* table, std::uint64_t new_count);
 
@@ -69,9 +69,13 @@ void* sub_67b7810(void* a0, void* a1) {
     dst->list_head = nullptr;
     dst->size = 0;
     {
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        rax = reinterpret_cast<std::uint64_t>(alloc(0x18));
+        // 0x1233E1A8 holds a pointer to an object; the game loads [object] (its table)
+        // before indexing it: [object] is the vtable, table slot +8 is the allocator entry,
+        // called through the guarded indirect call site (call value in RAX, never sub_eea6040).
+        void* object = native::gameData<void*>(0x1233E1A8);
+        void* table = *reinterpret_cast<void**>(object);
+        std::uint64_t entry = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(table) + 8);
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<allocate_fn>(entry)(object, 0x18));
     }
     if (rax == 0) {
         goto L_0x67b7b46;
@@ -104,6 +108,7 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b78a7  mov r8,rax
     r8 = rax;
     // 0x67b78aa  call 0x76B30
+    // rcx = &dst->buckets (dst + 0x18), rdx = bucket count, r8 = new node (rax)
     sub_76b30(reinterpret_cast<char*>(dst) + 0x18, rdx, static_cast<std::uintptr_t>(r8));
     // 0x67b78b0  mov rbx,[rdi+8]
     rbx = reinterpret_cast<std::uint64_t>(src->list_head);
@@ -233,9 +238,10 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7976  mov edx,0x18
     // 0x67b797b  call qword ptr [0xF99FFA0]
     {
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        rax = reinterpret_cast<std::uint64_t>(alloc(0x18));
+        void* object = native::gameData<void*>(0x1233E1A8);
+        void* table = *reinterpret_cast<void**>(object);
+        std::uint64_t entry = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(table) + 8);
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<allocate_fn>(entry)(object, 0x18));
     }
     // 0x67b7982  mov rdi,rax
     rdi = rax;
@@ -270,7 +276,7 @@ void* sub_67b7810(void* a0, void* a1) {
 
     // 0x67b79aa..0x67b79b0: basic block 16
     L_0x67b79aa:
-    // 0x67b79aa  nop [rax+rax]
+    // 0x67b79aa nop [rax+rax]
 
     // 0x67b79b0..0x67b79c5: basic block 17
     L_0x67b79b0:
@@ -327,8 +333,8 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b79fa  divss xmm3,xmm2
     xmm3 = xmm0 / xmm2;
     // 0x67b79fe  ucomiss xmm3,xmm1
-    // 0x67b7a01  jbe 0x67B7AC0
-    if (xmm3 <= xmm1) {
+    // 0x67b7a01  jbe 0x67B7AC0   (jump if xmm3 <= xmm1 or unordered)
+    if (!(xmm3 > xmm1)) {
         goto L_0x67b7ac0;
     }
 
@@ -336,7 +342,7 @@ void* sub_67b7810(void* a0, void* a1) {
     L_0x67b7a07:
     // 0x67b7a07  divss xmm0,xmm1
     xmm0 = xmm0 / xmm1;
-    // 0x67b7a0b  call 0xEEC73F0
+    // 0x67b7a0b  call 0xEEC73F0   (ceilf via data slot)
     xmm0 = native::sub_eec73f0(xmm0);
     // 0x67b7a10  cvttss2si rcx,xmm0
     rcx = static_cast<std::uint64_t>(static_cast<std::int64_t>(xmm0));
@@ -524,7 +530,7 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b23  call 0x9BC830
     {
         fallback_alloc_fn fallback_alloc = reinterpret_cast<fallback_alloc_fn>(native::imageBase() + 0x9BC830);
-        fallback_alloc(0x18); // operator new(0x18); rdi stays null (throws on failure, no normal return)
+        fallback_alloc(0x18); // operator new(0x18); rdi/rax stay 0 (throws on failure, no normal return)
     }
     // 0x67b7b29  jmp 0x67B798E
     goto L_0x67b798e;
@@ -538,14 +544,14 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b46..0x67b7b5b: basic block 41
     L_0x67b7b46:
     // 0x67b7b46  mov ecx,0x18
-    // 0x67b7b4b  mov rbx,rax
+    // 0x67b7b4b  mov rbx,rax   (rax is 0 here)
     // 0x67b7b4e  call 0x9BC830
-    // 0x67b7b53  mov rax,rbx
+    // 0x67b7b53  mov rax,rbx   (rax back to 0)
     {
-        std::uint64_t saved = rax; // rbx = rax (null)
+        std::uint64_t saved = rax; // rbx = rax (0)
         fallback_alloc_fn fallback_alloc = reinterpret_cast<fallback_alloc_fn>(native::imageBase() + 0x9BC830);
         fallback_alloc(0x18); // operator new(0x18); throws on failure
-        rax = saved;          // mov rax,rbx
+        rax = saved;          // mov rax,rbx -> rax = 0
     }
     // 0x67b7b56  jmp 0x67B7864
     goto L_0x67b7864;
@@ -553,7 +559,7 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b5b..0x67b7b69: basic block 42
     L_0x67b7b5b:
     // 0x67b7b5b  lea rcx,[0xF5B2BCD]
-    // 0x67b7b62  call 0xEEC5850
+    // 0x67b7b62  call 0xEEC5850   ("unordered_map/set too long", never returns)
     native::sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD));
     // 0x67b7b68  int3
     __debugbreak(); // int3

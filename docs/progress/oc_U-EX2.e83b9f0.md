@@ -1,13 +1,15 @@
 ## NEXT
-done
+DONE
 
 ## FILES
-(none created; blocked by unresolved call)
+- src/client/features/render/native/helpers/sub_e83b9f0.h
+- src/client/features/render/native/helpers/sub_e83b9f0.cpp
+- docs/functions/e83b9f0.md
 
 ## LIFTCHECK
-(not run; blocked by unresolved call)
+GATE OK 0xE83B9F0
 
 ## UNRESOLVED CALL
-0xe83b8c0 (caller instruction 0xe83ba79  call 0xE83B8C0); not in lift set or native_boundary.tsv; separate helper function that computes available capacity and bumps a refcount.
+none
 
-CLOSES? NO UNRESOLVED CALL 0xe83b8c0
+CLOSES? YES

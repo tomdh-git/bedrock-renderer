@@ -70,11 +70,11 @@ RenderResourceHeader* sub_bcd4930(RenderResourceHeader* self, const RenderResour
     // mov rax,[rcx] -> rax = allocator instance
     // mov rax,[rax+8] -> rax = allocator_instance->allocate (at offset 8)
     // call qword ptr [0xF99FFA0] -> CFG-guarded call to rax (thunk jmp rax)
-    void* allocator_vtable = native::gameData<void*>(0x1233E1A8);
-    void* allocator_instance = *reinterpret_cast<void**>(allocator_vtable);
-    using AllocFn = void* (*)(void* allocator, std::uint64_t size);
-    AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_instance) + 8);
-    sentinel = reinterpret_cast<SentinelNode*>(alloc_fn(allocator_instance, 0x70));
+    void* obj = native::gameData<void*>(0x1233E1A8);
+    void** vt = *reinterpret_cast<void***>(obj);
+    using AllocFn = void* (*)(void* obj, std::uint64_t size);
+    AllocFn alloc_fn = reinterpret_cast<AllocFn>(vt[1]);
+    sentinel = reinterpret_cast<SentinelNode*>(alloc_fn(obj, 0x70));
     
     if (!sentinel) {
         goto L_0xbcd4a78;  // 0xbcd4976: allocation failed
@@ -121,10 +121,10 @@ RenderResourceHeader* sub_bcd4930(RenderResourceHeader* self, const RenderResour
     *reinterpret_cast<std::uint32_t*>(&self->field_0) = 0x3F800000;  // 0xbcd49b3: float 1.0
     
     // Allocate buffer array (0x80 bytes = 16 pointers) - same allocator sequence
-    allocator_vtable = native::gameData<void*>(0x1233E1A8);
-    allocator_instance = *reinterpret_cast<void**>(allocator_vtable);
-    alloc_fn = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_instance) + 8);
-    buffer = alloc_fn(allocator_instance, 0x80);        // 0xbcd49b9-0xbcd49cc
+    obj = native::gameData<void*>(0x1233E1A8);
+    vt = *reinterpret_cast<void***>(obj);
+    alloc_fn = reinterpret_cast<AllocFn>(vt[1]);
+    buffer = alloc_fn(obj, 0x80);        // 0xbcd49b9-0xbcd49cc
     
     if (!buffer) {
         goto L_0xbcd4a87;  // 0xbcd49d9: allocation failed

@@ -3,13 +3,13 @@
 #include "client/features/render/native/helpers/sub_bcc2b00.h"
 #include "sub_bcc2820.h"
 
-
 namespace native {
 void sub_eec6d80(void* a0, std::uintptr_t a1, std::uintptr_t a2, std::uintptr_t a3);
 }
 
 namespace native::helpers {
 
+// Forward declarations (full definitions in included sub_bcc2820.h).
 struct sub_bcc2820_rcx;
 struct sub_bcc2820_rdx;
 struct sub_bcc2820_r8;
@@ -54,8 +54,6 @@ std::uintptr_t sub_bcc2b00(sub_bcc2b00_rcx* self, sub_bcc2b00_rdx* a1) {
 
     auto g_12AE0D8C = ::native::gameData<std::uint32_t>(0x12AE0D8C);
     auto g_12AE1748 = ::native::gameData<void*>(0x12AE1748);
-    auto g_F08E738  = ::native::gameData<void*>(0xF08E738);
-    auto g_FB3B080  = ::native::gameData<void*>(0xFB3B080);
 
 L_0xbcc2b00:
     // 0xbcc2b00..0xbcc2b36: block 0
@@ -146,8 +144,8 @@ L_0xbcc2be3:
     // 0xbcc2be3..0xbcc2c6d: block 10
     r15 = rdi;
     r8 = (std::uint16_t)rdx;                      // movzx r8d, dx
-    rax = fp->f58;
-    (void)rd16(reinterpret_cast<char*>(rax) + 4); // movzx eax,word [rax+4] (dead read)
+    rax = (fp->f58 & 0xFFFFFFFF00000000ui64) | (std::uint64_t)rd16(reinterpret_cast<char*>(fp->f58) + 4);
+    // movzx eax,word [rax+4]: rax = (fp->f58 & upper32) | word[fp->f58+4]
     {
         std::uintptr_t obj = reinterpret_cast<std::uintptr_t>(fp->f50);
         std::uint64_t rdx2 = rcx + 4;
@@ -180,7 +178,7 @@ L_0xbcc2be3:
 
 L_0xbcc2c6d:
     // 0xbcc2c6d..0xbcc2cfd: block 11
-    r12 = (std::uint16_t)rdx;        // movzx r12d, ax (ax==dx)
+    r12 = (std::uint16_t)rax;        // movzx r12d, ax (rax = word[fp->f58+4] zero-extended)
     rdi = rdi + r14 + 0x1DBD0C8;
     {
         std::uint32_t ecx = rd32(reinterpret_cast<char*>(rbx) + 0x20); // [rbx+0x20]
@@ -203,13 +201,11 @@ L_0xbcc2c6d:
         eax2 = fp->f6c;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(rsi) + (std::size_t)r9 * 8 + 0x46) = (std::uint16_t)eax2;
         {
-            std::uint32_t ecx5 = ecx4 - r14d;
-            if ((std::int32_t)ecx5 < 0) ecx5 = 0;                      // cmovb after sub
+            std::uint32_t ecx5 = (ecx4 < r14d) ? 0u : (ecx4 - r14d);    // cmovb after sub (unsigned)
             std::uint32_t eax4 = rd32(reinterpret_cast<char*>(rdi) + 8);
-            std::int64_t sub3 = (std::int64_t)eax4 - (std::int64_t)ecx5;
-            std::uint32_t eax5 = (std::uint32_t)sub3 < (std::uint32_t)ecx5 ? 0u : (std::uint32_t)sub3;
+            std::uint32_t eax5 = (eax4 < ecx5) ? 0u : (eax4 - ecx5);   // cmovb after sub (unsigned)
             eax5 = eax5 / (std::uint32_t)r12;
-            if ((std::uint32_t)r10 < eax5) eax5 = (std::uint32_t)r10;  // cmovb eax,r10d
+            if ((std::uint32_t)r10 < eax5) eax5 = (std::uint32_t)r10;  // cmovb eax,r10d (unsigned)
             rax = eax5;
         }
     }
@@ -333,20 +329,20 @@ L_0xbcc2e0d:
         std::uint64_t zero = 0;
         std::memcpy(reinterpret_cast<char*>(fp) + 0x40, &zero, 16);
     }
-    fp->f38 = reinterpret_cast<std::uintptr_t>(g_F08E738);
+    fp->f38 = static_cast<std::uint8_t>(imageBase() + 0xF08E738);
     sub_eec6d80(reinterpret_cast<char*>(fp) + 0x38,
-                          reinterpret_cast<std::uintptr_t>(g_FB3B080), 0, 0);
-    return 0;  // unreachable
+                          static_cast<std::uintptr_t>(imageBase() + 0xFB3B080), 0, 0);
+    return 0;  // unreachable: sub_eec6d80 never returns
 
 L_0xbcc2e30:
     {
         std::uint64_t zero = 0;
         std::memcpy(reinterpret_cast<char*>(fp) + 0x40, &zero, 16);
     }
-    fp->f38 = reinterpret_cast<std::uintptr_t>(g_F08E738);
+    fp->f38 = static_cast<std::uint8_t>(imageBase() + 0xF08E738);
     sub_eec6d80(reinterpret_cast<char*>(fp) + 0x38,
-                          reinterpret_cast<std::uintptr_t>(g_FB3B080), 0, 0);
-    return 0;  // unreachable
+                          static_cast<std::uintptr_t>(imageBase() + 0xFB3B080), 0, 0);
+    return 0;  // unreachable: sub_eec6d80 never returns
 }
 
 } // namespace native::helpers

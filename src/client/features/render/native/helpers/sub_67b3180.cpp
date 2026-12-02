@@ -63,7 +63,7 @@ LIFT_FN(sub_67b3180, "sub_67b3180", 0x67b3180, sub_67b3180, nullptr);
 // Returns the full RAX; the low byte (AL) is the flag used by subsequent calls.
 static uintptr_t vtable2_call(uint8_t flag) {
     void* globalObj = native::gameData<void*>(0x1233E1B0);
-    void** vt = reinterpret_cast<void**>(globalObj);
+    void** vt = *reinterpret_cast<void***>(globalObj);
     void* vtable2 = vt[2];  // this is the value the exe leaves in RAX for the thunk's jmp rax
     using V2Fn = uintptr_t (*)(void*, uint8_t);
     return reinterpret_cast<V2Fn>(vtable2)(globalObj, flag);
@@ -77,14 +77,15 @@ uintptr_t sub_67b3180(void* self, void* a1, void* a2, void* a3, void* a4, void* 
 
     // All locals declared up front so no goto jumps over an initialization.
     uint8_t flag = 0;                       // [rbp+0x77]
-    uintptr_t local_0x58 = 0;               // [rbp-0x58]
-    int16_t local_0x48 = 0;                 // [rbp-0x48]
-    int16_t local_0x2C = 0;                 // [rbp-0x2C]
-    int16_t local_0x3E = 0;                 // [rbp-0x3E]
-    int16_t local_0x16 = 0;                 // [rbp-0x16]
-    int16_t local_0x30 = 0;                 // [rbp-0x30]
-    int16_t local_0x2E = 0;                 // [rbp-0x2E]
-    int16_t local_0x10 = 0;                 // [rbp-0x10]
+    uint8_t frame_buf[0xC8] = {};           // [rbp-0x58 .. rbp+0x70): zeroed 0xC8-byte item passed to sub_eec6ec0 / sub_5aba6d0
+    auto& local_0x58 = *reinterpret_cast<uintptr_t*>(frame_buf + 0x00); // [rbp-0x58]
+    auto& local_0x48 = *reinterpret_cast<int16_t*>(frame_buf + 0x10);   // [rbp-0x48]
+    auto& local_0x3E = *reinterpret_cast<int16_t*>(frame_buf + 0x1A);   // [rbp-0x3E]
+    auto& local_0x30 = *reinterpret_cast<int16_t*>(frame_buf + 0x28);   // [rbp-0x30]
+    auto& local_0x2E = *reinterpret_cast<int16_t*>(frame_buf + 0x2A);   // [rbp-0x2E]
+    auto& local_0x2C = *reinterpret_cast<int16_t*>(frame_buf + 0x2C);   // [rbp-0x2C]
+    auto& local_0x16 = *reinterpret_cast<int16_t*>(frame_buf + 0x42);   // [rbp-0x16]
+    auto& local_0x10 = *reinterpret_cast<int16_t*>(frame_buf + 0x48);   // [rbp-0x10]
     void* rdi = a3;                         // scratch register
     void* rbx = a2;                         // scratch register
     void* r14 = a1;                         // saved a1
@@ -141,6 +142,9 @@ uintptr_t sub_67b3180(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         dst->block_0x28[1] = src->block_0x28[1];
         dst->block_0x38[0] = src->block_0x38[0];
         dst->block_0x38[1] = src->block_0x38[1];
+        _mm_storeu_si128(
+            reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(dst) + 0x47),
+            _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<const uint8_t*>(src) + 0x47)));
     }
     rsi->buf2_end = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi->buf2_end) + 0x58);
     goto L_0x67b32f6;
@@ -258,13 +262,13 @@ uintptr_t sub_67b3180(void* self, void* a1, void* a2, void* a3, void* a4, void* 
 
     // 0x67b3579..0x67b3595: basic block 16
     L_0x67b3579:;
-    sub_eec6ec0(rsi->field_08, &local_0x58, 0xC8u);
+    sub_eec6ec0(rsi->field_08, frame_buf, 0xC8u);
     rsi->field_08 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi->field_08) + 0xC8);
     goto L_0x67b35a5;
 
     // 0x67b3595..0x67b35a5: basic block 17
     L_0x67b3595:;
-    sub_5aba6d0_boundary(rsi, rsi->field_08, &local_0x58);
+    sub_5aba6d0_boundary(rsi, rsi->field_08, frame_buf);
     goto L_0x67b35a5;
 
     // 0x67b35a5..0x67b35cc: basic block 18

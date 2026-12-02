@@ -19,18 +19,20 @@ LIFT_FN(sub_67555e0, "sub_67555e0", 0x67555e0, sub_67555e0, nullptr);
 0x67557fc  call qword ptr [0xF99FFA0]
 #endif
 
-// All six indirect calls go through the single guarded slot at 0xF99FFA0: the value in
-// RAX (a vtable slot of the smart-pointer control block) is called with the x64 ABI.
-using fn_acquire = void* (*)(void* controlBlock, void* destination);
-using fn_release = void  (*)(void* controlBlock, bool);
+// All six indirect calls dispatch through the vtable of the object held at
+// src+0x68 / src+0xA8 / src+0x158. The listing loads RCX = the object itself, then
+// RAX = [RCX] (vtable), then the slot, and calls with RCX = object and RDX = the
+// destination sub-object (slot +0x8) or the "not embedded" flag (slot +0x20).
+using fn_clone   = void* (*)(void* object, void* destination);
+using fn_release = void  (*)(void* object, bool notEmbedded);
 
 // Ranges: every instruction of [0x67555e0, 0x6755818) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
-    void* base30;
-    void* base70;
-    void* base120;
+    void* base30 = nullptr;
+    void* base70 = nullptr;
+    void* base120 = nullptr;
     // 0x67555e0..0x67555f7: basic block 0
     // 0x67555e0  push rsi
     // 0x67555e1  push rdi
@@ -72,7 +74,7 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
         std::memcpy(self->f0, srcData, 0x10);
         src->f10[0] = 0;
         src->f10[1] = 0xF;
-        src->f0[0] = 0;
+        *reinterpret_cast<std::uint8_t*>(src->f0) = 0;
         self->f20 = src->f20;
         self->f28 = 1;
     }
@@ -120,9 +122,9 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x675564c..0x6755668
     {
         void* dest30 = reinterpret_cast<void*>(reinterpret_cast<char*>(self) + 0x30);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(p68);
-        fn_acquire acquire = reinterpret_cast<fn_acquire>(cb->f8);
-        void* r = acquire(cb, dest30);
+        void* object = p68;
+        void** vt = *reinterpret_cast<void***>(object);
+        void* r = reinterpret_cast<fn_clone>(vt[1])(object, dest30);
         self->f68 = reinterpret_cast<std::uint64_t>(r);
         p68 = src->f68;
     }
@@ -136,10 +138,10 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x6755677  call qword ptr [0xF99FFA0]
     // 0x675566a..0x6755677
     {
-        bool notBase = (p68 != base30);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(p68);
-        fn_release release = reinterpret_cast<fn_release>(cb->f20);
-        release(cb, notBase);
+        bool notEmbedded = (p68 != base30);
+        void* object = p68;
+        void** vt = *reinterpret_cast<void***>(object);
+        reinterpret_cast<fn_release>(vt[4])(object, notEmbedded);
     }
 
     // 0x675567d..0x6755685: basic block 7
@@ -192,9 +194,9 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x67556ae..0x67556d0
     {
         void* dest70 = reinterpret_cast<void*>(reinterpret_cast<char*>(self) + 0x70);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(pa8);
-        fn_acquire acquire = reinterpret_cast<fn_acquire>(cb->f8);
-        void* r = acquire(cb, dest70);
+        void* object = pa8;
+        void** vt = *reinterpret_cast<void***>(object);
+        void* r = reinterpret_cast<fn_clone>(vt[1])(object, dest70);
         self->fa8 = reinterpret_cast<std::uint64_t>(r);
         pa8 = src->fa8;
     }
@@ -208,10 +210,10 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x67556df  call qword ptr [0xF99FFA0]
     // 0x67556d2..0x67556df
     {
-        bool notBase = (pa8 != base70);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(pa8);
-        fn_release release = reinterpret_cast<fn_release>(cb->f20);
-        release(cb, notBase);
+        bool notEmbedded = (pa8 != base70);
+        void* object = pa8;
+        void** vt = *reinterpret_cast<void***>(object);
+        reinterpret_cast<fn_release>(vt[4])(object, notEmbedded);
     }
 
     // 0x67556e5..0x67556f0: basic block 13
@@ -274,8 +276,15 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     }
     src->fd8[0] = 0;
     src->fd8[1] = 0xF;
-    src->fc8[0] = 0;
-    self->fe8 = src->fe8;
+    *reinterpret_cast<std::uint8_t*>(src->fc8) = 0;
+    {
+        std::uint64_t tail0;
+        std::uint64_t tail1;
+        std::memcpy(&tail0, src->fe8, 8);
+        std::memcpy(&tail1, src->fe8 + 6, 8);
+        std::memcpy(self->fe8, &tail0, 8);
+        std::memcpy(self->fe8 + 6, &tail1, 8);
+    }
     self->f118 = reinterpret_cast<std::uint64_t>(src->f118);
     {
         std::uint64_t tmpF8[2];
@@ -320,9 +329,9 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x67557c8..0x67557ed
     {
         void* dest120 = reinterpret_cast<void*>(reinterpret_cast<char*>(self) + 0x120);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(p158);
-        fn_acquire acquire = reinterpret_cast<fn_acquire>(cb->f8);
-        void* r = acquire(cb, dest120);
+        void* object = p158;
+        void** vt = *reinterpret_cast<void***>(object);
+        void* r = reinterpret_cast<fn_clone>(vt[1])(object, dest120);
         self->f158 = reinterpret_cast<std::uint64_t>(r);
         p158 = src->f158;
     }
@@ -336,10 +345,10 @@ sub_67555e0_rcx* sub_67555e0(sub_67555e0_rcx* self, sub_67555e0_rdx* src) {
     // 0x67557fc  call qword ptr [0xF99FFA0]
     // 0x67557ef..0x67557fc
     {
-        bool notBase = (p158 != base120);
-        sub_67555e0_rax* cb = *reinterpret_cast<sub_67555e0_rax**>(p158);
-        fn_release release = reinterpret_cast<fn_release>(cb->f20);
-        release(cb, notBase);
+        bool notEmbedded = (p158 != base120);
+        void* object = p158;
+        void** vt = *reinterpret_cast<void***>(object);
+        reinterpret_cast<fn_release>(vt[4])(object, notEmbedded);
     }
 
     // 0x6755802..0x675580d: basic block 19

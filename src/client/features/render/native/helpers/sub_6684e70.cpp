@@ -30,12 +30,12 @@ LIFT_FN(sub_6684e70, "sub_6684e70", 0x6684e70, sub_6684e70, nullptr);
 0x668519c  call 0xEEC59E0
 #endif
 
-// The compiler's guarded indirect call: RAX holds the target (set by the preceding
-// mov rax,[...] sequence), called as guard_indirect(rcx, rdx, rax_arg). This matches
-// the listing exactly: every such call reads rax as its third argument.
-static inline uintptr_t guard_indirect(void* rcx, void* rdx, uintptr_t rax_arg) {
-    using Fn = uintptr_t(__fastcall*)(void*, void*, uintptr_t);
-    return reinterpret_cast<Fn>(rax_arg)(rcx, rdx, rax_arg);
+// Guarded indirect virtual call through data slot 0xF99FFA0 (CFG thunk sub_eea6040).
+// RAX holds only the call target; the callee signature is (object, arg) = (rcx, rdx).
+// RAX is never passed as an argument: target is invoked directly as fn(rcx, rdx).
+static inline uintptr_t guard_indirect(void* rcx, void* rdx, void* target) {
+    using Fn = uintptr_t(*)(void*, void*);
+    return reinterpret_cast<Fn>(target)(rcx, rdx);
 }
 
 // "divide a signed int64 by 2 with rounding toward +inf, cast to float, double it":
@@ -176,7 +176,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     rcx2 = reinterpret_cast<uintptr_t>(rax_obj->f0);
     r8_obj = reinterpret_cast<sub_6684e70_r8*>(reinterpret_cast<void*>(rcx2));
     rax2 = r8_obj->f0;
-    state.fd0 = reinterpret_cast<void*>(guard_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(&state.f98), rax2));
+    state.fd0 = reinterpret_cast<void*>(guard_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(&state.f98), reinterpret_cast<void*>(rax2)));
     goto L_0x6684f17;
 
     // 0x6684f01..0x6684f17: basic block 3
@@ -312,7 +312,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x6684fde:;
     rax_obj2 = reinterpret_cast<sub_6684e70_rax*>(rcx5b);
     rax4 = rax_obj2->f10;
-    (void)guard_indirect(rcx5b, reinterpret_cast<void*>(&state.fd8), rax4);
+    (void)guard_indirect(rcx5b, reinterpret_cast<void*>(&state.fd8), reinterpret_cast<void*>(rax4));
     rcx6 = state.fd0;
     if (rcx6 == nullptr) {
         goto L_0x6685019;
@@ -331,7 +331,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl = (rcx6 != reinterpret_cast<void*>(&state.f98)) ? 1 : 0;
     rax_obj3 = reinterpret_cast<sub_6684e70_rax*>(rcx6);
     rax5 = rax_obj3->f20;
-    (void)guard_indirect(rcx6, reinterpret_cast<void*>(static_cast<uintptr_t>(dl)), rax5);
+    (void)guard_indirect(rcx6, reinterpret_cast<void*>(static_cast<uintptr_t>(dl)), reinterpret_cast<void*>(rax5));
     goto L_0x6685019;
 
     // 0x6685019..0x6685034: basic block 12
@@ -363,7 +363,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x6685034:;
     rax_obj4 = reinterpret_cast<sub_6684e70_rax*>(rcx7);
     rax6 = reinterpret_cast<uintptr_t>(rax_obj4->f0);
-    state.f50 = reinterpret_cast<void*>(guard_indirect(rcx7, reinterpret_cast<void*>(&state.f18), rax6));
+    state.f50 = reinterpret_cast<void*>(guard_indirect(rcx7, reinterpret_cast<void*>(&state.f18), reinterpret_cast<void*>(rax6)));
     goto L_0x6685049;
 
     // 0x6685049..0x668507b: basic block 14
@@ -489,7 +489,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x668510f:;
     rax_obj5 = reinterpret_cast<sub_6684e70_rax*>(rcx10);
     rax8 = rax_obj5->f10;
-    (void)guard_indirect(rcx10, reinterpret_cast<void*>(&state.fd8), rax8);
+    (void)guard_indirect(rcx10, reinterpret_cast<void*>(&state.fd8), reinterpret_cast<void*>(rax8));
     rcx11 = state.f50;
     if (rcx11 == nullptr) {
         goto L_0x6685144;
@@ -508,7 +508,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl2 = (rcx11 != reinterpret_cast<void*>(&state.f18)) ? 1 : 0;
     rax_obj6 = reinterpret_cast<sub_6684e70_rax*>(rcx11);
     rax9 = rax_obj6->f20;
-    (void)guard_indirect(rcx11, reinterpret_cast<void*>(static_cast<uintptr_t>(dl2)), rax9);
+    (void)guard_indirect(rcx11, reinterpret_cast<void*>(static_cast<uintptr_t>(dl2)), reinterpret_cast<void*>(rax9));
     goto L_0x6685144;
 
     // 0x6685144..0x6685157: basic block 22
@@ -538,7 +538,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl3 = (rcx12 != reinterpret_cast<void*>(&state.f58)) ? 1 : 0;
     rax_obj7 = reinterpret_cast<sub_6684e70_rax*>(rcx12);
     rax10 = rax_obj7->f20;
-    (void)guard_indirect(rcx12, reinterpret_cast<void*>(static_cast<uintptr_t>(dl3)), rax10);
+    (void)guard_indirect(rcx12, reinterpret_cast<void*>(static_cast<uintptr_t>(dl3)), reinterpret_cast<void*>(rax10));
     goto L_0x668516e;
 
     // 0x668516e..0x6685177: basic block 24
@@ -566,7 +566,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl4 = (rcx13 != rsi_obj4) ? 1 : 0;
     rax_obj8 = reinterpret_cast<sub_6684e70_rax*>(rcx13);
     rax11 = rax_obj8->f20;
-    (void)guard_indirect(rcx13, reinterpret_cast<void*>(static_cast<uintptr_t>(dl4)), rax11);
+    (void)guard_indirect(rcx13, reinterpret_cast<void*>(static_cast<uintptr_t>(dl4)), reinterpret_cast<void*>(rax11));
     goto L_0x668518b;
 
     // 0x668518b..0x6685196: basic block 26

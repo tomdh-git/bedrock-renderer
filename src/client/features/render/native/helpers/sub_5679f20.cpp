@@ -12,7 +12,7 @@ static_assert(offsetof(sub_5679f20_rcx, f40) == 0x40, "sub_0x5679f20 rcx+0x40 fi
 static_assert(sizeof(sub_5679f20_rcx) >= 0x58, "sub_0x5679f20 rcx sizeof lower bound");
 
 // Boundary callees (proven boundary: sub_42a4c0 stl, sub_9bc830 alloc).
-extern "C" void sub_42a4c0(void* a0, void* a1);
+extern "C" void sub_42a4c0(std::uint8_t* a1, void** a2);
 extern "C" void sub_9bc830(std::uint64_t allocSize);
 
 LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
@@ -35,14 +35,12 @@ LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
 uintptr_t sub_5679f20(void* self) {
     auto* const a0 = static_cast<sub_5679f20_rcx*>(self);
 
-    void* allocator = nullptr;
-    void* vtable = nullptr;
     void* node = nullptr;
     void* saved = nullptr;
     void** savedp = &saved;
     void* rbx = nullptr;
     void* r14v = nullptr;
-    sub_5679f20_rcx* a0next = nullptr;
+    void* a0next = nullptr;
     std::uint32_t count = 0;
 
     // 0x5679f20..0x5679f5f: basic block 0
@@ -65,8 +63,8 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f59  je 0x567A028                                  ; -> if node == 0 goto L_0x567a028
     // -> if node != 0 goto L_0x5679f5f
     L_0x5679f20:;
-    allocator = native::gameData<void*>(0x1233E1A8);
-    vtable = *reinterpret_cast<void**>(allocator);
+    void* const allocator = native::gameData<void*>(0x1233E1A8);
+    void* const vtable = *reinterpret_cast<void**>(allocator);
     using AllocateFn = void* (*)(void*, std::size_t);
     AllocateFn const allocate = *reinterpret_cast<AllocateFn*>(
         reinterpret_cast<std::uint8_t*>(vtable) + 8);          // 0x5679f44  vtable+8
@@ -76,7 +74,7 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f5f..0x5679f7d: basic block 1
     // 0x5679f5f  xorps xmm0,xmm0
     // 0x5679f62  movaps [rdi],xmm0                              ; node+0 = 0 (16 bytes)
-    // 0x5679f65  lea rax,[0xF25C7D0]                            ; [data_f25c7d0]
+    // 0x5679f65  lea rax,[0xF25C7D0]                            ; [data_f25c7d0] - address taken only, not loaded
     // 0x5679f6c  mov [rdi],rax                                  ; node+0 = vtable pointer
     // 0x5679f6f  mov [rbp-0x18],rdi                             ; saved = node
     // 0x5679f73  mov rdx,[rsi+0x28]                             ; rdx = a0->f28
@@ -86,7 +84,7 @@ uintptr_t sub_5679f20(void* self) {
     L_0x5679f5f:;
     *reinterpret_cast<std::uint64_t*>(node) = 0;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(node) + 8) = 0;
-    *reinterpret_cast<void**>(node) = native::gameData<void*>(0xF25C7D0);
+    *reinterpret_cast<void**>(node) = reinterpret_cast<void*>(native::imageBase() + 0xf25c7d0);
     saved = node;
     if (reinterpret_cast<uintptr_t>(a0->f28) == a0->f30) goto L_0x5679f87;
 
@@ -131,7 +129,6 @@ uintptr_t sub_5679f20(void* self) {
     L_0x5679faf:;
     r14v = reinterpret_cast<void*>(a0->f38);
     rbx = a0->f40;
-    // r8v = a0->f50 is reloaded where used; block 6 reads a0->f50 directly
     if (rbx != reinterpret_cast<void*>(a0->f48)) goto L_0x5679fc1;
 
     // 0x5679fda..0x5679ff2: basic block 7
@@ -140,10 +137,9 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679fe2  mov [rsp+0x20],rax
     // 0x5679fe7  mov rdx,rbx                                    ; rdx = a0->f40
     // 0x5679fea  mov r9,rdi                                     ; r9 = node
-    // 0x5679fed  call 0x567A0E0                                 ; sub_567a0e0(&a0->f38, a0->f40, &saved, node)
+    // 0x5679fed  call 0x567A0E0                                 ; sub_567a0e0(&a0->f38, a0->f40, a0->f50, node, &saved)
     L_0x5679fda:;
-    reinterpret_cast<uintptr_t (*)(void*, void*, std::uint64_t, void*)>(sub_567a0e0)(
-        &a0->f38, rbx, a0->f50, node);
+    sub_567a0e0(reinterpret_cast<void**>(&a0->f38), rbx, reinterpret_cast<void*>(a0->f50), node, savedp);
     goto L_0x5679ff2;
 
     // 0x5679fc1..0x5679fda: basic block 6
@@ -177,9 +173,9 @@ uintptr_t sub_5679f20(void* self) {
         const uintptr_t diff = reinterpret_cast<uintptr_t>(rbx) - reinterpret_cast<uintptr_t>(r14v);
         count = static_cast<std::uint32_t>(diff >> 4) * 0xCCCCCCCDu;
     }
-    a0next = reinterpret_cast<sub_5679f20_rcx*>(
+    a0next = reinterpret_cast<void*>(
         reinterpret_cast<std::uint8_t*>(a0) + 0x68);
-    sub_567a7b0(a0next, reinterpret_cast<void*>(savedp), reinterpret_cast<const void*>(&count));
+    sub_567a7b0(a0next, saved, reinterpret_cast<const void*>(&count));
     return reinterpret_cast<uintptr_t>(node);
     // 0x567a028..0x567a037: basic block 9
     // 0x567a028  mov ecx,0x10

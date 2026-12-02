@@ -9,35 +9,34 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
+
 #pragma pack(push, 1)
+// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameBuilder {
-    void* vtable;                    // +0x00: void* R // vtable-call slot(s) slot 0  (R/W cited: 0x67c00a6:R, 0x67c02c9:R)
-    std::uint64_t* currentPtr;       // +0x08: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 15  (R/W cited: 0x67c00a9:R, 0x67c015d:R, 0x67c0173:W, 0x67c0245:R, 0x67c02be:R)
+    void* vtable;                    // +0x00: void* R  (R/W cited: 0x67c00a6:R, 0x67c02c9:R)
+    std::uint64_t* currentPtr;       // +0x08: void* R/W (R/W cited: 0x67c00a9:R, 0x67c015d:R, 0x67c0173:W, 0x67c0245:R, 0x67c02be:R)
     std::uint8_t pad0x10[0x8];       // +0x10..+0x17 padding (no observed access)
-    std::uint64_t* endPtr;           // +0x18: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x67c00ad:R)
+    std::uint64_t* endPtr;           // +0x18: void* R  (R/W cited: 0x67c00ad:R)
     std::uint64_t committedPtr;      // +0x20: std::uint64_t R/W  (R/W cited: 0x67c00ca:R, 0x67c0177:R, 0x67c01eb:R, 0x67c0241:W, 0x67c02ba:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameBuilderArg {
-    void* vtable;                    // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 15  (R/W cited: 0x67c00f0:R, 0x67c0250:R)
+    void* vtable;                    // +0x00: void* R  (R/W cited: 0x67c00f0:R, 0x67c0250:R)
     void* field8;                    // +0x08: void* R  (R/W cited: 0x67c0253:R)
 };
 #pragma pack(pop)
 
-// Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameState {
     std::uint8_t pad0x00[0x10];      // +0x00..+0x0f padding (no observed access)
-    std::uint8_t field10;            // +0x10: std::uint8_t R  (R/W cited: 0x67c02a3:R)
-    std::uint8_t pad0x11[0x7];       // +0x11..+0x17 padding (no observed access)
+    std::uint64_t field10;           // +0x10: std::uint64_t R  (R/W cited: 0x67c02a3:R)
     std::uint64_t atomicCounter18;   // +0x18: std::uint64_t RW  (R/W cited: 0x67c0295:RW)
     std::uint64_t atomicCounter20;   // +0x20: std::uint64_t RW  (R/W cited: 0x67c0150:RW)
     std::uint8_t pad0x28[0x30];      // +0x28..+0x57 padding (no observed access)
@@ -45,18 +44,18 @@ struct FrameState {
 };
 #pragma pack(pop)
 
-// Struct for base register r14 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register r14 (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameIter {
     std::uint64_t field0;            // +0x00: std::uint64_t R  (R/W cited: 0x67c02a0:R)
     std::uint8_t field8;             // +0x08: std::uint8_t R  (R/W cited: 0x67c0155:R)
 };
 #pragma pack(pop)
 
-// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
 struct RefCounted {
-    void* vtable;                    // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 15  (R/W cited: 0x67c0127:R, 0x67c013d:R, 0x67c01c3:R, 0x67c01d9:R, 0x67c0219:R, 0x67c022f:R)
+    void* vtable;                    // +0x00: void* R  (R/W cited: 0x67c0127:R, 0x67c013d:R, 0x67c01c3:R, 0x67c01d9:R, 0x67c0219:R, 0x67c022f:R)
     std::uint32_t strongRefCount;    // +0x08: std::uint32_t RW  (R/W cited: 0x67c0120:RW, 0x67c01bc:RW, 0x67c0212:RW)
     std::uint32_t weakRefCount;      // +0x0c: std::uint32_t RW  (R/W cited: 0x67c0136:RW, 0x67c01d2:RW, 0x67c0228:RW)
     std::uint8_t pad0x10[0x70];      // +0x10..+0x7f padding (no observed access)
@@ -67,11 +66,11 @@ struct RefCounted {
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameData {
-    void* vtable;                    // +0x00: void* R/RW // vtable-call slot(s) slot 0,slot 1,slot 15  (R/W cited: 0x67c00f3:R, 0x67c012a:R, 0x67c01c6:R, 0x67c01f9:RW, 0x67c021c:R, 0x67c025b:R, 0x67c029c:RW)
-    RefCounted* refCounted;          // +0x08: void* R/RW // vtable-call slot(s) slot 0,slot 1,slot 4,slot 15  (R/W cited: 0x67c0106:R, 0x67c0113:RW, 0x67c0117:R, 0x67c0140:R, 0x67c01dc:R, 0x67c0232:R)
+    void* vtable;                    // +0x00: void* R/RW (R/W cited: 0x67c00f3:R, 0x67c012a:R, 0x67c01c6:R, 0x67c021c:R, 0x67c025b:R)
+    RefCounted* refCounted;          // +0x08: RefCounted* R/RW (R/W cited: 0x67c0106:R, 0x67c0113:RW, 0x67c0117:R, 0x67c0140:R, 0x67c01dc:R, 0x67c0232:R)
     std::uint64_t field10;           // +0x10: std::uint64_t R  (R/W cited: 0x67c010a:R)
     std::uint8_t pad0x18[0x60];      // +0x18..+0x77 padding (no observed access)
     std::uint64_t field78;           // +0x78: std::uint64_t R  (R/W cited: 0x67c028c:R)
@@ -82,17 +81,16 @@ struct FrameData {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
 struct FrameArray {
-    RefCounted* items[2];            // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 15  (R/W cited: 0x67c00d9:R, 0x67c01b2:W, 0x67c0257:R, 0x67c0288:R)
-    // // +0x08: void* R // vtable-call slot(s) slot 0  (R/W cited: 0x67c01ad:R, 0x67c0209:R)   [subsumed by earlier field; overlapping access, no separate field]
+    RefCounted* items[2];            // +0x00: void*[2] R/W (R/W cited: 0x67c00d9:R, 0x67c01b2:W, 0x67c0257:R, 0x67c0288:R)
     std::uint64_t fields10[2];       // +0x10: std::uint64_t[2] R/W  (R/W cited: 0x67c0159:R, 0x67c0194:R, 0x67c019e:R, 0x67c01a7:W)
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
+// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
 struct StackFrame {
     std::uint32_t field0;            // +0x00: std::uint32_t RW  (R/W cited: 0x67c02ad:RW)
     std::uint8_t pad0x04[0x24];      // +0x04..+0x27 padding (no observed access)
@@ -100,8 +98,6 @@ struct StackFrame {
     std::uint64_t savedEndPtr;       // +0x30: std::uint64_t R/W  (R/W cited: 0x67c00b4:W, 0x67c02d2:R)
 };
 #pragma pack(pop)
-
-// sizeof lower bound: the largest observed offset plus its width across all structs.
 
 static_assert(offsetof(FrameBuilder, vtable) == 0x0, "sub_0x67c0090 rcx+0x0 field");
 static_assert(offsetof(FrameBuilder, currentPtr) == 0x8, "sub_0x67c0090 rcx+0x8 field");
@@ -148,12 +144,10 @@ static_assert(offsetof(StackFrame, savedCurrentPtr) == 0x28, "sub_0x67c0090 rsp+
 static_assert(offsetof(StackFrame, savedEndPtr) == 0x30, "sub_0x67c0090 rsp+0x30 field");
 static_assert(sizeof(StackFrame) >= 0x38, "sub_0x67c0090 rsp sizeof lower bound");
 
-// Forward declarations for callees in the lift set
 extern "C" void sub_a79e10(RefCounted* rcx, void* rdx);
 extern "C" void sub_67c0300(RefCounted* rcx, void* rdx);
 extern "C" void sub_eec6de0(void* rcx, void* rdx, std::uint64_t r8);
 
-// Signature (x64 Microsoft ABI) - first two args in rcx, rdx
 std::uint64_t sub_67c0090(FrameBuilder* self, FrameBuilderArg* arg);
 
 } // namespace native::helpers

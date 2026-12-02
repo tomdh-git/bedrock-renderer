@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xa79e10` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xa79e10`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX7.a79e10: lift the function at 0xa79e10 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-All blocks are already translated in sub_a79e10.cpp; only compile errors remain, so do NOT rewrite it. Run python tools/ctx/gate.py 0xa79e10 and fix one error family per small edit: (1) C2036/C2110 'void *' unknown size = arithmetic on a void pointer: cast first, reinterpret_cast<char*>(p)+off, or declare the register variable as uintptr_t and cast only at the dereference; (2) _InterlockedAdd64 not found: add #include <intrin.h> at the top. Repeat until GATE OK, then write the report.
+The source src/client/features/render/native/helpers/sub_a79e10.cpp is on disk and compiles, but it is WRONG in how it makes an indirect call; do not rewrite the file. Affected: call through [[G 1233e1a8]+0]+8 (written as: [[X]+0]+8 = load the object X, load its vtable, call the entry at +8). The game passes the object itself in RCX as the first argument, and the remaining arguments after it; the lift passes something else first, usually only the size or the pointer. Correct form for the allocator: void* obj = native::gameData<void*>(0x1233E1A8); void** vt = *reinterpret_cast<void***>(obj); using Fn = void*(*)(void*, size_t); void* p = reinterpret_cast<Fn>(vt[1])(obj, size); (free/release entries take (obj, pointer, ...)). Check every register argument of these calls against the listing. Then run python tools/ctx/pathcheck.py X7.a79e10 : no 'call through ... without the object' line may remain, and explain or fix each other suspect path (it often shows further real mistakes: wrong offsets, a register variable re-declared in an inner block, one stack slot split into two variables). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -27,7 +32,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xa79e10
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=a79e10.md:854bc8fe6da5bbc63d6ce4eeb029d37290b63d3680d521b40995131bc1689432,liftsrc=sub_a79e10.cpp:330f38fd8a4c9f2600ee905ab3a46d512902ab6e90b2dfc595a720ad6fb09246,liftsrc=sub_a79e10.h:45c310ed5b0d5bb4e1a698edc0ba8d953195fcbf4cf687aed2ca2fa991bd20ff,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=a79e10.md:7f6d3d197e628216a40d777433c8d0956a7bd074f7f580a4fa2b6fcd80f13abf,liftsrc=sub_a79e10.cpp:fc2e5c4f3678c70097451c0d31c4d61663214db612320bb56dae0c6646152c90,liftsrc=sub_a79e10.h:45c310ed5b0d5bb4e1a698edc0ba8d953195fcbf4cf687aed2ca2fa991bd20ff,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xa79e10
@@ -1171,10 +1176,32 @@ uintptr_t sub_a79e10(void* self);   // [open] signature placeholder (return type
 #include <cstdint>
 #include <cstddef>
 #include <intrin.h>
+#include <emmintrin.h>
+
+// Boundary function declarations (called via direct calls in the lifted code)
+extern "C" void sub_a7aaf0(void*, int);
+extern "C" void sub_9bc830(uintptr_t);
 
 namespace native::helpers {
 
 LIFT_FN(sub_a79e10, "sub_a79e10", 0xa79e10, sub_a79e10, nullptr);
+
+// Layout assertion (static_assert) for struct field offsets matching disassembly
+static_assert(offsetof(sub_a79e10_rcx, f0) == 0x0, "sub_a79e10 rcx+0x0 field");
+static_assert(offsetof(sub_a79e10_rcx, f10) == 0x10, "sub_a79e10 rcx+0x10 field");
+static_assert(offsetof(sub_a79e10_rcx, f20) == 0x20, "sub_a79e10 rcx+0x20 field");
+static_assert(offsetof(sub_a79e10_rcx, f28) == 0x28, "sub_a79e10 rcx+0x28 field");
+static_assert(offsetof(sub_a79e10_rcx, f30) == 0x30, "sub_a79e10 rcx+0x30 field");
+static_assert(offsetof(sub_a79e10_rcx, f38) == 0x38, "sub_a79e10 rcx+0x38 field");
+static_assert(offsetof(sub_a79e10_rcx, f40) == 0x40, "sub_a79e10 rcx+0x40 field");
+static_assert(offsetof(sub_a79e10_rcx, f48) == 0x48, "sub_a79e10 rcx+0x48 field");
+static_assert(offsetof(sub_a79e10_rcx, f58) == 0x58, "sub_a79e10 rcx+0x58 field");
+static_assert(offsetof(sub_a79e10_rcx, f60) == 0x60, "sub_a79e10 rcx+0x60 field");
+static_assert(offsetof(sub_a79e10_rcx, f68) == 0x68, "sub_a79e10 rcx+0x68 field");
+static_assert(offsetof(sub_a79e10_rcx, f70) == 0x70, "sub_a79e10 rcx+0x70 field");
+static_assert(offsetof(sub_a79e10_rcx, f78) == 0x78, "sub_a79e10 rcx+0x78 field");
+static_assert(offsetof(sub_a79e10_rcx, f88) == 0x88, "sub_a79e10 rcx+0x88 field");
+static_assert(sizeof(sub_a79e10_rcx) >= 0x90, "sub_a79e10 rcx sizeof lower bound");
 
 // Verbatim call instructions from the disassembly of [0xa79e10, 0xa7a92b) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -1240,6 +1267,47 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x40) != 0 goto L_0xa79e3a
     L_0xa79e10:;
     auto* a0 = static_cast<sub_a79e10_rcx*>(self);
+    auto* rsi_ptr = a0;  // rsi points to the same object
+    // Stack frame variables (rbp = rsp + 0x50)
+    // [rbp-0x30] = rsp+0x20 (16 bytes for SIMD, first 8 bytes for pointer)
+    // [rbp-0x28] = rsp+0x28 (8 bytes pointer)
+    // [rbp-0x20] = rsp+0x30 (16 bytes for SIMD, first 8 bytes for pointer)
+    // [rbp-0x18] = rsp+0x38 (8 bytes pointer)
+    // [rbp-0x10] = rsp+0x40 (8 bytes pointer)
+    // [rbp-0x8]  = rsp+0x48 (8 bytes pointer)
+    alignas(16) __m128i stack_m30_simd = {};
+    void* stack_m30_0 = nullptr;
+    void* stack_m28 = nullptr;
+    alignas(16) __m128i stack_m20_simd = {};
+    void* stack_m20 = nullptr;
+    void* stack_m18 = nullptr;
+    void* stack_m10 = nullptr;
+    void* stack_m8 = nullptr;
+
+    // Register variables - use uintptr_t for all to support both pointer and integer arithmetic
+    uintptr_t rax = 0;
+    uintptr_t rcx = 0;
+    uintptr_t rdx = 0;
+    uintptr_t r8 = 0;
+    uintptr_t r9 = 0;
+    uintptr_t r10 = 0;
+    uintptr_t r11 = 0;
+    uintptr_t r12 = 0;
+    uintptr_t r13 = 0;
+    uintptr_t r14 = 0;
+    uintptr_t r15 = 0;
+    uintptr_t rbx = 0;
+    uintptr_t rsi = reinterpret_cast<uintptr_t>(a0);
+    uintptr_t rdi = 0;
+
+    // Local variables used across basic blocks (declared here to avoid C2362 goto initialization errors)
+    __m128i xmm0 = {};
+    __m128i xmm1 = {};
+    alignas(16) __m128i stack_m30 = {};
+    uintptr_t r12_val = 0;
+    uintptr_t r13_val = 0;
+    uintptr_t rcx_val = 0;
+
     if (a0->f40 == nullptr) {
         goto L_0xa7a837;
     }
@@ -1252,9 +1320,8 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x48) == 0 goto L_0xa79ebb
     // -> if *(a0+0x48) != 0 goto L_0xa79e46
     L_0xa79e3a:;
-    auto rsi = a0;
-    auto rax = rsi->f48[0];
-    if (rax == nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    if (rax == 0) {
         goto L_0xa79ebb;
     }
 
@@ -1266,11 +1333,11 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x48) <=u *(a0+0x60) goto L_0xa79ee9
     // -> if *(a0+0x48) >u *(a0+0x60) goto L_0xa79e58
     L_0xa79e46:;
-    if (rax <= rsi->f60) {
+    if (rax <= reinterpret_cast<uintptr_t>(rsi_ptr->f60)) {
         goto L_0xa79ee9;
     }
-    rax = rsi->f70;
-    auto rcx = rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
 
     // 0xa79e58..0xa79e5d: basic block 3
     // 0xa79e58  cmp rax,rcx
@@ -1291,10 +1358,9 @@ uintptr_t sub_a79e10(void* self) {
     // -> if (Add (*(a0+0x50) - *(a0+0x58)), *(a0+0x48)) != 0 goto L_0xa7a089
     // -> if (Add (*(a0+0x50) - *(a0+0x58)), *(a0+0x48)) == 0 goto L_0xa79e72
     L_0xa79e5d:;
-    rax = rsi->f48[1];
-    rcx = rsi->f58;
-    rax = rax - rcx;
-    rax = rax + rsi->f48[0];
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f48[1]);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f58);
+    rax = rax - rcx + reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
     if (rax != 0) {
         goto L_0xa7a089;
     }
@@ -1306,8 +1372,8 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x50) == 0 goto L_0xa7a45f
     // -> if *(a0+0x50) != 0 goto L_0xa79e7f
     L_0xa79e72:;
-    rax = rsi->f48[1];
-    if (rax == nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f48[1]);
+    if (rax == 0) {
         goto L_0xa7a45f;
     }
 
@@ -1326,21 +1392,20 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a34e
     // -> if *(a0+0x8) != 0 goto L_0xa79eae
     L_0xa79e7f:;
-    rcx = rsi->f58;
-    rax = rax - rcx;
-    rax = rax + rsi->f48[0];
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f58);
+    rax = rax - rcx + reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
     // lock add [rsi+0x78], rax
-    _InterlockedAdd64(reinterpret_cast<volatile long long*>(&rsi->f78), rax);
-    rax = rsi->f88;
+    _InterlockedExchangeAdd64(reinterpret_cast<volatile long long*>(&rsi_ptr->f78), static_cast<long long>(rax));
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
     // movups xmm0,[rsi+0x48] - loading 16 bytes from f48
-    __m128i xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rsi->f48));
-    __m128i xmm1 = _mm_setzero_si128();
+    xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rsi_ptr->f48));
+    xmm1 = _mm_setzero_si128();
     // movaps [rbp-0x30],xmm1 - store to stack frame
     // (rbp frame is at rsp+0x50, so rbp-0x30 = rsp+0x20)
     // We'll use a local variable for the stack frame
-    alignas(16) __m128i stack_m30 = xmm1;
-    rcx = rsi->f0[1]; // rcx = [rsi+8]
-    if (rcx == nullptr) {
+    stack_m30 = xmm1;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]); // rcx = [rsi+8]
+    if (rcx == 0) {
         goto L_0xa7a34e;
     }
 
@@ -1351,8 +1416,8 @@ uintptr_t sub_a79e10(void* self) {
     // -> if jmp goto L_0xa7a351
     L_0xa79eae:;
     // lock inc dword ptr [rcx+8]
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(rcx) + 8));
-    void* r14 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rcx) + 8));
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a351;
 
     // 0xa79ebb..0xa79ede: basic block 8
@@ -1368,14 +1433,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa79f5c
     // -> if *(a0+0x8) != 0 goto L_0xa79ede
     L_0xa79ebb:;
-    void* rbx = rsi->f40;
-    rax = rsi->f88;
-    rcx = rsi->f40;
-    void* rdx = rsi->f48[0];
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f40);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f40);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
     xmm0 = _mm_setzero_si128();
     stack_m30 = xmm0;
-    void* r8 = rsi->f0[1];
-    if (r8 == nullptr) {
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (r8 == 0) {
         goto L_0xa79f5c;
     }
 
@@ -1385,8 +1450,8 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa79ee7  jmp short 0xA79F5F
     // -> if jmp goto L_0xa79f5f
     L_0xa79ede:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r8) + 8));
-    void* r15 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8) + 8));
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa79f5f;
 
     // 0xa79ee9..0xa79eee: basic block 10
@@ -1406,8 +1471,8 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x58) == *(a0+0x48) goto L_0xa7a831
     // -> if *(a0+0x58) != *(a0+0x48) goto L_0xa79efc
     L_0xa79eee:;
-    rax = rsi->f58;
-    if (rax == rsi->f48[0]) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f58);
+    if (rax == reinterpret_cast<uintptr_t>(rsi_ptr->f48[0])) {
         goto L_0xa7a831;
     }
 
@@ -1424,14 +1489,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a60b
     // -> if *(a0+0x8) != 0 goto L_0xa79f22
     L_0xa79efc:;
-    rax = rsi->f88;
-    rcx = rsi->f58;
-    rdx = rsi->f48[0];
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f58);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
     rcx = rcx - rdx;
     xmm0 = _mm_setzero_si128();
     stack_m30 = xmm0;
-    r8 = rsi->f0[1];
-    if (r8 == nullptr) {
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (r8 == 0) {
         goto L_0xa7a60b;
     }
 
@@ -1441,8 +1506,8 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa79f2b  jmp 0xA7A60E
     // -> if jmp goto L_0xa7a60e
     L_0xa79f22:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r8) + 8));
-    r14 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8) + 8));
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a60e;
 
     // 0xa79f30..0xa79f4f: basic block 14
@@ -1456,12 +1521,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a0ba
     // -> if *(a0+0x8) != 0 goto L_0xa79f4f
     L_0xa79f30:;
-    rax = rsi->f88;
-    xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rsi->f48));
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rsi_ptr->f48));
     xmm1 = _mm_setzero_si128();
     stack_m30 = xmm1;
-    rcx = rsi->f0[1];
-    if (rcx == nullptr) {
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (rcx == 0) {
         goto L_0xa7a0ba;
     }
 
@@ -1471,15 +1536,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa79f57  jmp 0xA7A0BD
     // -> if jmp goto L_0xa7a0bd
     L_0xa79f4f:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(rcx) + 8));
-    void* r12 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rcx) + 8));
+    r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a0bd;
 
     // 0xa79f5c..0xa79f5f: basic block 16
     // 0xa79f5c  xor r15d,r15d
     // -> if fallthrough goto L_0xa79f5f
     L_0xa79f5c:;
-    r15 = nullptr;
+    r15 = 0;
 
     // 0xa79f5f..0xa79f8f: basic block 17
     // 0xa79f5f  mov r14,[rsi]
@@ -1497,19 +1562,18 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa79fa6
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa79f8f
     L_0xa79f5f:;
-    r14 = rsi->f0[0];
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
     // Stack frame: rbp = rsp + 0x50
     // [rbp-0x30] = rsp+0x20, [rbp-0x28] = rsp+0x28, [rbp-0x20] = rsp+0x30
     // [rbp-0x18] = rsp+0x38, [rbp-0x10] = rsp+0x40, [rbp-8] = rsp+0x48
-    // We'll use local variables for the stack frame
-    void* stack_m30_0 = r14;
-    void* stack_m28 = r15;
-    void* stack_m20 = rdx;
-    void* stack_m18 = rcx;
-    void* stack_m10 = nullptr;
-    void* stack_m8 = rax;
-    r12 = rsi->f28;
-    rax = rsi->f38;
+    stack_m30_0 = reinterpret_cast<void*>(r14);
+    stack_m28 = reinterpret_cast<void*>(r15);
+    stack_m20 = reinterpret_cast<void*>(rdx);
+    stack_m18 = reinterpret_cast<void*>(rcx);
+    stack_m10 = nullptr;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r12 > rcx) {
         goto L_0xa79fa6;
@@ -1524,14 +1588,12 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa79fa2  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa79fa6
     L_0xa79f8f:;
-    rcx = reinterpret_cast<uintptr_t>(rsi) + 0x18;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     // call sub_a7aaf0(rcx, 1)
     // sub_a7aaf0 is a boundary function (STL-like)
-    using sub_a7aaf0_fn = void(*)(void*, int);
-    extern "C" void sub_a7aaf0(void*, int);
     sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
-    r12 = rsi->f28;
-    rax = rsi->f38;
+    r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa79fa6..0xa79fc7: basic block 19
     // 0xa79fa6  dec r12
@@ -1547,16 +1609,17 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? != 0 goto L_0xa7a007
     // -> if ? == 0 goto L_0xa79fc7
     L_0xa79fa6:;
-    r12 = r12 - 1;
-    auto r13 = rsi->f30;
-    r13 = r13 & r12;
-    rsi->f30 = r13;
-    r13 = r13 + rax;
-    r12 = r12 & r13;
-    rax = rsi->f20;
+    r12_val = r12;
+    r12_val = r12_val - 1;
+    r13_val = rsi_ptr->f30;
+    r13_val = r13_val & r12_val;
+    rsi_ptr->f30 = r13_val;
+    r13_val = r13_val + rax;
+    r12_val = r12_val & r13_val;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
     // rax = [rax + r12*8] - this is an array access
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r12 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r12_val * 8));
+    if (rax != 0) {
         goto L_0xa7a007;
     }
 
@@ -1574,14 +1637,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a79fda != 0 goto L_0xa79fed
     L_0xa79fc7:;
     // gameData for global at 0x1233E1A8
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rcx));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + 8));
     // call via thunk at 0xF99FFA0 (CRT memcpy/memmove thunk, actually calls sub_eea6040)
     // This is a guarded indirect call - call the value in rax
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a8bb;
     }
 
@@ -1595,13 +1658,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a003  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a007
     L_0xa79fed:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r12 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
-    rcx = rcx - 1;
-    rcx = rcx & r13;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r12 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx_val = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rcx_val = rcx_val - 1;
+    rcx_val = rcx_val & r13;
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx_val * 8));
 
     // 0xa7a007..0xa7a016: basic block 22
     // 0xa7a007  lea rcx,[rbp-0x20]
@@ -1616,7 +1679,7 @@ uintptr_t sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(&stack_m20);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r15 == nullptr) {
+    if (r15 == 0) {
         goto L_0xa7a025;
     }
 
@@ -1627,16 +1690,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a023  jmp short 0xA7A027
     // -> if jmp goto L_0xa7a027
     L_0xa7a016:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r15) + 8));
-    r14 = stack_m30_0;
-    void* rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r15) + 8));
+    r14 = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a027;
 
     // 0xa7a025..0xa7a027: basic block 24
     // 0xa7a025  xor edi,edi
     // -> if fallthrough goto L_0xa7a027
     L_0xa7a025:;
-    rdi = nullptr;
+    rdi = 0;
 
     // 0xa7a027..0xa7a046: basic block 25
     // 0xa7a027  mov [rax],r14
@@ -1651,24 +1714,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a071
     // -> if ? != 0 goto L_0xa7a046
     L_0xa7a027:;
-    *reinterpret_cast<void**>(rax) = r14;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(r14);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(rcx) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a071;
     }
 
     // 0xa7a046..0xa7a04c: basic block 26
     // 0xa7a046  lock dec dword ptr [rdi+8]
     // 0xa7a04a  jne short 0xA7A071
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a071
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a04c
+    // -> if (Dec ?) != 0 goto L_0xa7a071
+    // -> if (Dec ?) == 0 goto L_0xa7a04c
     L_0xa7a046:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a071;
     }
 
@@ -1679,16 +1742,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a055  call qword ptr [0xF99FFA0]
     // 0xa7a05b  lock dec dword ptr [rdi+0xC]
     // 0xa7a05f  jne short 0xA7A071
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a071
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a061
+    // -> if (Dec ?) != 0 goto L_0xa7a071
+    // -> if (Dec ?) == 0 goto L_0xa7a061
     L_0xa7a04c:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     // call via thunk at 0xF99FFA0 - call the function pointer in rax
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 0xC)) != 0) {
         goto L_0xa7a071;
     }
 
@@ -1699,10 +1762,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a06b  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a071
     L_0xa7a061:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a071..0xa7a089: basic block 29
     // 0xa7a071  mov rax,[rsi+0x60]
@@ -1713,12 +1776,12 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a084  jmp 0xA7A819
     // -> if jmp goto L_0xa7a819
     L_0xa7a071:;
-    rax = rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     rax = rax - rbx;
-    rax = rax + rsi->f68;
-    rsi->f48[0] = rbx;
+    rax = rax + reinterpret_cast<uintptr_t>(rsi_ptr->f68);
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rbx);
     // xchg [rsi+0x58], rbx
-    rbx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rbx);
+    rbx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rbx)));
     goto L_0xa7a819;
 
     // 0xa7a089..0xa7a0ac: basic block 30
@@ -1733,13 +1796,13 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a6db
     // -> if *(a0+0x8) != 0 goto L_0xa7a0ac
     L_0xa7a089:;
-    rax = rsi->f88;
-    rcx = rsi->f40;
-    rdx = rsi->f48[0];
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f40);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
     xmm0 = _mm_setzero_si128();
     stack_m30 = xmm0;
-    r8 = rsi->f0[1];
-    if (r8 == nullptr) {
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (r8 == 0) {
         goto L_0xa7a6db;
     }
 
@@ -1749,15 +1812,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a0b5  jmp 0xA7A6DE
     // -> if jmp goto L_0xa7a6de
     L_0xa7a0ac:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r8) + 8));
-    r14 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8 + 8)));
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a6de;
 
     // 0xa7a0ba..0xa7a0bd: basic block 32
     // 0xa7a0ba  xor r12d,r12d
     // -> if fallthrough goto L_0xa7a0bd
     L_0xa7a0ba:;
-    r12 = nullptr;
+    r12 = 0;
 
     // 0xa7a0bd..0xa7a0ed: basic block 33
     // 0xa7a0bd  lea rdi,[rsi+0x18]
@@ -1775,16 +1838,17 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a103
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a0ed
     L_0xa7a0bd:;
-    rdi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x18);
-    r15 = rsi->f0[0];
-    stack_m30_0 = r15;
-    stack_m28 = r12;
+    rdi = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(r15);
+    stack_m28 = reinterpret_cast<void*>(r12);
     // movaps [rbp-0x20],xmm0 - xmm0 is zero from earlier
-    __m128i stack_m20 = xmm0;
+    stack_m20_simd = xmm0;
+    stack_m20 = nullptr; // placeholder for pointer use
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r14 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r14 > rcx) {
         goto L_0xa7a103;
@@ -1800,9 +1864,9 @@ uintptr_t sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a103
     L_0xa7a0ed:;
     // call sub_a7aaf0(rdi, 1)
-    sub_a7aaf0(rdi, 1);
-    r14 = rsi->f28;
-    rax = rsi->f38;
+    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1);
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a103..0xa7a124: basic block 35
     // 0xa7a103  dec r14
@@ -1819,14 +1883,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a124
     L_0xa7a103:;
     r14 = r14 - 1;
-    r13 = rsi->f30;
+    r13 = static_cast<uintptr_t>(rsi_ptr->f30);
     r13 = r13 & r14;
-    rsi->f30 = r13;
+    rsi_ptr->f30 = r13;
     r13 = r13 + rax;
     r14 = r14 & r13;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r14 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r14 * 8));
+    if (rax != 0) {
         goto L_0xa7a164;
     }
 
@@ -1843,12 +1907,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a137 == 0 goto L_0xa7a8cb
     // -> if ret@a7a137 != 0 goto L_0xa7a14a
     L_0xa7a124:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rbx = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rbx == nullptr) {
+    rbx = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rbx == 0) {
         goto L_0xa7a8cb;
     }
 
@@ -1862,13 +1926,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a160  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a164
     L_0xa7a14a:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r14 * 8) = rbx;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r14 * 8) = reinterpret_cast<void*>(rbx);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r13;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a164..0xa7a173: basic block 38
     // 0xa7a164  lea r14,[rbp-0x20]
@@ -1880,10 +1944,10 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? != 0 goto L_0xa7a173
     L_0xa7a164:;
     // r14 = &stack_m20 (rbp-0x20)
-    r14 = reinterpret_cast<void*>(&stack_m20);
+    r14 = reinterpret_cast<uintptr_t>(&stack_m20_simd);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r12 == nullptr) {
+    if (r12 == 0) {
         goto L_0xa7a183;
     }
 
@@ -1894,16 +1958,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a181  jmp short 0xA7A185
     // -> if jmp goto L_0xa7a185
     L_0xa7a173:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r12) + 8));
-    r15 = stack_m30_0;
-    rbx = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r12 + 8)));
+    r15 = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rbx = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a185;
 
     // 0xa7a183..0xa7a185: basic block 40
     // 0xa7a183  xor ebx,ebx
     // -> if fallthrough goto L_0xa7a185
     L_0xa7a183:;
-    rbx = nullptr;
+    rbx = 0;
 
     // 0xa7a185..0xa7a1a6: basic block 41
     // 0xa7a185  mov [rax],r15
@@ -1918,24 +1982,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a1d1
     // -> if ? != 0 goto L_0xa7a1a6
     L_0xa7a185:;
-    *reinterpret_cast<void**>(rax) = r15;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rbx;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(r15);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rbx);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(r14));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rbx == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(r14 + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rbx == 0) {
         goto L_0xa7a1d1;
     }
 
     // 0xa7a1a6..0xa7a1ac: basic block 42
     // 0xa7a1a6  lock dec dword ptr [rbx+8]
     // 0xa7a1aa  jne short 0xA7A1D1
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a1d1
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a1ac
+    // -> if (Dec ?) != 0 goto L_0xa7a1d1
+    // -> if (Dec ?) == 0 goto L_0xa7a1ac
     L_0xa7a1a6:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rbx) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rbx + 8))) != 0) {
         goto L_0xa7a1d1;
     }
 
@@ -1946,15 +2010,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a1b5  call qword ptr [0xF99FFA0]
     // 0xa7a1bb  lock dec dword ptr [rbx+0xC]
     // 0xa7a1bf  jne short 0xA7A1D1
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a1d1
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a1c1
+    // -> if (Dec ?) != 0 goto L_0xa7a1d1
+    // -> if (Dec ?) == 0 goto L_0xa7a1c1
     L_0xa7a1ac:;
-    rax = *reinterpret_cast<void**>(rbx);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rbx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rbx;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rbx) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rbx + 0xC))) != 0) {
         goto L_0xa7a1d1;
     }
 
@@ -1965,10 +2029,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a1cb  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a1d1
     L_0xa7a1c1:;
-    rax = *reinterpret_cast<void**>(rbx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rbx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     rcx = rbx;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a1d1..0xa7a1f3: basic block 45
     // 0xa7a1d1  mov rax,[rsi+0x88]
@@ -1983,14 +2047,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a1fe
     // -> if *(a0+0x8) != 0 goto L_0xa7a1f3
     L_0xa7a1d1:;
-    rax = rsi->f88;
-    rcx = rsi->f70;
-    rdx = rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     rcx = rcx - rdx;
     xmm0 = _mm_setzero_si128();
     stack_m30 = xmm0;
-    r8 = rsi->f0[1];
-    if (r8 == nullptr) {
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (r8 == 0) {
         goto L_0xa7a1fe;
     }
 
@@ -2000,15 +2064,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a1fc  jmp short 0xA7A201
     // -> if jmp goto L_0xa7a201
     L_0xa7a1f3:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r8) + 8));
-    r15 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r8 + 8)));
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a201;
 
     // 0xa7a1fe..0xa7a201: basic block 47
     // 0xa7a1fe  xor r15d,r15d
     // -> if fallthrough goto L_0xa7a201
     L_0xa7a1fe:;
-    r15 = nullptr;
+    r15 = 0;
 
     // 0xa7a201..0xa7a231: basic block 48
     // 0xa7a201  mov rbx,[rsi]
@@ -2026,15 +2090,15 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a247
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a231
     L_0xa7a201:;
-    rbx = rsi->f0[0];
-    stack_m30_0 = rbx;
-    stack_m28 = r15;
-    stack_m20 = rdx;
-    stack_m18 = rcx;
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(rbx);
+    stack_m28 = reinterpret_cast<void*>(r15);
+    stack_m20 = reinterpret_cast<void*>(rdx);
+    stack_m18 = reinterpret_cast<void*>(rcx);
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r12 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r12 > rcx) {
         goto L_0xa7a247;
@@ -2049,9 +2113,9 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a243  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a247
     L_0xa7a231:;
-    sub_a7aaf0(rdi, 1);
-    r12 = rsi->f28;
-    rax = rsi->f38;
+    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1);
+    r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a247..0xa7a268: basic block 50
     // 0xa7a247  dec r12
@@ -2068,14 +2132,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a268
     L_0xa7a247:;
     r12 = r12 - 1;
-    r13 = rsi->f30;
+    r13 = static_cast<uintptr_t>(rsi_ptr->f30);
     r13 = r13 & r12;
-    rsi->f30 = r13;
+    rsi_ptr->f30 = r13;
     r13 = r13 + rax;
     r12 = r12 & r13;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r12 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r12 * 8));
+    if (rax != 0) {
         goto L_0xa7a2a8;
     }
 
@@ -2092,12 +2156,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a27b == 0 goto L_0xa7a8db
     // -> if ret@a7a27b != 0 goto L_0xa7a28e
     L_0xa7a268:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a8db;
     }
 
@@ -2111,13 +2175,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a2a4  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a2a8
     L_0xa7a28e:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r12 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r12 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r13;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a2a8..0xa7a2b3: basic block 53
     // 0xa7a2a8  xorps xmm0,xmm0
@@ -2129,7 +2193,7 @@ uintptr_t sub_a79e10(void* self) {
     L_0xa7a2a8:;
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r15 == nullptr) {
+    if (r15 == 0) {
         goto L_0xa7a2c2;
     }
 
@@ -2140,16 +2204,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a2c0  jmp short 0xA7A2C4
     // -> if jmp goto L_0xa7a2c4
     L_0xa7a2b3:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r15) + 8));
-    rbx = stack_m30_0;
-    rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r15 + 8)));
+    rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a2c4;
 
     // 0xa7a2c2..0xa7a2c4: basic block 55
     // 0xa7a2c2  xor edi,edi
     // -> if fallthrough goto L_0xa7a2c4
     L_0xa7a2c2:;
-    rdi = nullptr;
+    rdi = 0;
 
     // 0xa7a2c4..0xa7a2e5: basic block 56
     // 0xa7a2c4  mov [rax],rbx
@@ -2164,24 +2228,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a310
     // -> if ? != 0 goto L_0xa7a2e5
     L_0xa7a2c4:;
-    *reinterpret_cast<void**>(rax) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(r14));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(r14 + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a310;
     }
 
     // 0xa7a2e5..0xa7a2eb: basic block 57
     // 0xa7a2e5  lock dec dword ptr [rdi+8]
     // 0xa7a2e9  jne short 0xA7A310
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a310
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a2eb
+    // -> if (Dec ?) != 0 goto L_0xa7a310
+    // -> if (Dec ?) == 0 goto L_0xa7a2eb
     L_0xa7a2e5:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
         goto L_0xa7a310;
     }
 
@@ -2192,15 +2256,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a2f4  call qword ptr [0xF99FFA0]
     // 0xa7a2fa  lock dec dword ptr [rdi+0xC]
     // 0xa7a2fe  jne short 0xA7A310
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a310
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a300
+    // -> if (Dec ?) != 0 goto L_0xa7a310
+    // -> if (Dec ?) == 0 goto L_0xa7a300
     L_0xa7a2eb:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 0xC))) != 0) {
         goto L_0xa7a310;
     }
 
@@ -2211,10 +2275,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a30a  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a310
     L_0xa7a300:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a310..0xa7a34e: basic block 60
     // 0xa7a310  mov rax,[rsi+0x60]
@@ -2235,28 +2299,28 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a349  jmp 0xA7A829
     // -> if jmp goto L_0xa7a829
     L_0xa7a310:;
-    rax = rsi->f60;
-    rcx = rsi->f70;
-    rcx = rcx - rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    rcx = rcx - reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     rcx = rcx + rax;
-    rax = rsi->f68;
-    rdx = rsi->f70;
-    r8 = rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f68);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     r8 = r8 - rdx;
     r8 = r8 + rax;
-    rsi->f48[0] = rcx;
-    rcx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rcx);
-    rsi->f48[1] = r8;
-    r8 = r8 + rsi->f48[0];
-    rsi->f60 = r8;
-    r8 = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f70), r8);
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rcx);
+    rcx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rcx)));
+    rsi_ptr->f48[1] = reinterpret_cast<void*>(r8);
+    r8 = r8 + reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    rsi_ptr->f60 = reinterpret_cast<void*>(r8);
+    r8 = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f70), reinterpret_cast<void*>(r8)));
     goto L_0xa7a829;
 
     // 0xa7a34e..0xa7a351: basic block 61
     // 0xa7a34e  xor r14d,r14d
     // -> if fallthrough goto L_0xa7a351
     L_0xa7a34e:;
-    r14 = nullptr;
+    r14 = 0;
 
     // 0xa7a351..0xa7a37d: basic block 62
     // 0xa7a351  mov rbx,[rsi]
@@ -2273,15 +2337,16 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a394
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a37d
     L_0xa7a351:;
-    rbx = rsi->f0[0];
-    stack_m30_0 = rbx;
-    stack_m28 = r14;
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(rbx);
+    stack_m28 = reinterpret_cast<void*>(r14);
     // movaps [rbp-0x20],xmm0 - xmm0 from earlier
-    stack_m20 = *reinterpret_cast<void*>(&xmm0);
+    stack_m20_simd = xmm0;
+    stack_m20 = nullptr; // placeholder for pointer use
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r15 > rcx) {
         goto L_0xa7a394;
@@ -2296,10 +2361,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a390  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a394
     L_0xa7a37d:;
-    rcx = reinterpret_cast<uintptr_t>(rsi) + 0x18;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a394..0xa7a3b5: basic block 64
     // 0xa7a394  dec r15
@@ -2316,14 +2381,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a3b5
     L_0xa7a394:;
     r15 = r15 - 1;
-    r12 = rsi->f30;
+    r12 = static_cast<uintptr_t>(rsi_ptr->f30);
     r12 = r12 & r15;
-    rsi->f30 = r12;
+    rsi_ptr->f30 = r12;
     r12 = r12 + rax;
     r15 = r15 & r12;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r15 * 8));
+    if (rax != 0) {
         goto L_0xa7a3f5;
     }
 
@@ -2340,12 +2405,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a3c8 == 0 goto L_0xa7a8eb
     // -> if ret@a7a3c8 != 0 goto L_0xa7a3db
     L_0xa7a3b5:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a8eb;
     }
 
@@ -2359,13 +2424,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a3f1  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a3f5
     L_0xa7a3db:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r15 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r12;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a3f5..0xa7a404: basic block 67
     // 0xa7a3f5  lea rcx,[rbp-0x20]
@@ -2376,10 +2441,10 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a413
     // -> if ? != 0 goto L_0xa7a404
     L_0xa7a3f5:;
-    rcx = reinterpret_cast<uintptr_t>(&stack_m20);
+    rcx = reinterpret_cast<uintptr_t>(&stack_m20_simd);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r14 == nullptr) {
+    if (r14 == 0) {
         goto L_0xa7a413;
     }
 
@@ -2390,16 +2455,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a411  jmp short 0xA7A415
     // -> if jmp goto L_0xa7a415
     L_0xa7a404:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r14) + 8));
-    rbx = stack_m30_0;
-    rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a415;
 
     // 0xa7a413..0xa7a415: basic block 69
     // 0xa7a413  xor edi,edi
     // -> if fallthrough goto L_0xa7a415
     L_0xa7a413:;
-    rdi = nullptr;
+    rdi = 0;
 
     // 0xa7a415..0xa7a434: basic block 70
     // 0xa7a415  mov [rax],rbx
@@ -2414,24 +2479,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a45f
     // -> if ? != 0 goto L_0xa7a434
     L_0xa7a415:;
-    *reinterpret_cast<void**>(rax) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(rcx) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a45f;
     }
 
     // 0xa7a434..0xa7a43a: basic block 71
     // 0xa7a434  lock dec dword ptr [rdi+8]
     // 0xa7a438  jne short 0xA7A45F
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a45f
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a43a
+    // -> if (Dec ?) != 0 goto L_0xa7a45f
+    // -> if (Dec ?) == 0 goto L_0xa7a43a
     L_0xa7a434:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
         goto L_0xa7a45f;
     }
 
@@ -2442,15 +2507,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a443  call qword ptr [0xF99FFA0]
     // 0xa7a449  lock dec dword ptr [rdi+0xC]
     // 0xa7a44d  jne short 0xA7A45F
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a45f
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a44f
+    // -> if (Dec ?) != 0 goto L_0xa7a45f
+    // -> if (Dec ?) == 0 goto L_0xa7a44f
     L_0xa7a43a:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 0xC))) != 0) {
         goto L_0xa7a45f;
     }
 
@@ -2461,10 +2526,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a459  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a45f
     L_0xa7a44f:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a45f..0xa7a46d: basic block 74
     // 0xa7a45f  mov r8,[rsi+0x70]
@@ -2473,8 +2538,8 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x70) == *(a0+0x60) goto L_0xa7a5b3
     // -> if *(a0+0x70) != *(a0+0x60) goto L_0xa7a46d
     L_0xa7a45f:;
-    auto r8 = rsi->f70;
-    if (r8 == rsi->f60) {
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    if (r8 == reinterpret_cast<uintptr_t>(rsi_ptr->f60)) {
         goto L_0xa7a5b3;
     }
 
@@ -2490,13 +2555,13 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0xa7a496
     // -> if *(a0+0x8) != 0 goto L_0xa7a48c
     L_0xa7a46d:;
-    rax = rsi->f88;
-    rcx = rsi->f70;
-    rcx = rcx - rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f88);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    rcx = rcx - reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     xmm0 = _mm_setzero_si128();
     stack_m30 = xmm0;
-    rdx = rsi->f0[1];
-    if (rdx == nullptr) {
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
+    if (rdx == 0) {
         goto L_0xa7a496;
     }
 
@@ -2506,15 +2571,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a494  jmp short 0xA7A499
     // -> if jmp goto L_0xa7a499
     L_0xa7a48c:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdx) + 8));
-    r14 = rsi->f0[1];
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdx + 8)));
+    r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f0[1]);
     goto L_0xa7a499;
 
     // 0xa7a496..0xa7a499: basic block 77
     // 0xa7a496  xor r14d,r14d
     // -> if fallthrough goto L_0xa7a499
     L_0xa7a496:;
-    r14 = nullptr;
+    r14 = 0;
 
     // 0xa7a499..0xa7a4cd: basic block 78
     // 0xa7a499  mov rbx,[rsi]
@@ -2532,16 +2597,16 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a4e4
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a4cd
     L_0xa7a499:;
-    rbx = rsi->f0[0];
-    stack_m30_0 = rbx;
-    stack_m28 = r14;
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(rbx);
+    stack_m28 = reinterpret_cast<void*>(r14);
     // mov qword ptr [rbp-0x20],0
     stack_m20 = nullptr;
-    stack_m18 = rcx;
+    stack_m18 = reinterpret_cast<void*>(rcx);
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r15 > rcx) {
         goto L_0xa7a4e4;
@@ -2556,10 +2621,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a4e0  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a4e4
     L_0xa7a4cd:;
-    rcx = reinterpret_cast<uintptr_t>(rsi) + 0x18;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a4e4..0xa7a505: basic block 80
     // 0xa7a4e4  dec r15
@@ -2576,14 +2641,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a505
     L_0xa7a4e4:;
     r15 = r15 - 1;
-    r12 = rsi->f30;
+    r12 = static_cast<uintptr_t>(rsi_ptr->f30);
     r12 = r12 & r15;
-    rsi->f30 = r12;
+    rsi_ptr->f30 = r12;
     r12 = r12 + rax;
     r15 = r15 & r12;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r15 * 8));
+    if (rax != 0) {
         goto L_0xa7a545;
     }
 
@@ -2600,12 +2665,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a518 == 0 goto L_0xa7a8fb
     // -> if ret@a7a518 != 0 goto L_0xa7a52b
     L_0xa7a505:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a8fb;
     }
 
@@ -2619,13 +2684,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a541  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a545
     L_0xa7a52b:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r15 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r12;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a545..0xa7a554: basic block 83
     // 0xa7a545  lea rcx,[rbp-0x20]
@@ -2636,10 +2701,10 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a563
     // -> if ? != 0 goto L_0xa7a554
     L_0xa7a545:;
-    rcx = reinterpret_cast<uintptr_t>(&stack_m20);
+    rcx = reinterpret_cast<uintptr_t>(&stack_m20_simd);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r14 == nullptr) {
+    if (r14 == 0) {
         goto L_0xa7a563;
     }
 
@@ -2650,16 +2715,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a561  jmp short 0xA7A565
     // -> if jmp goto L_0xa7a565
     L_0xa7a554:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r14) + 8));
-    rbx = stack_m30_0;
-    rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a565;
 
     // 0xa7a563..0xa7a565: basic block 85
     // 0xa7a563  xor edi,edi
     // -> if fallthrough goto L_0xa7a565
     L_0xa7a563:;
-    rdi = nullptr;
+    rdi = 0;
 
     // 0xa7a565..0xa7a584: basic block 86
     // 0xa7a565  mov [rax],rbx
@@ -2674,24 +2739,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a5af
     // -> if ? != 0 goto L_0xa7a584
     L_0xa7a565:;
-    *reinterpret_cast<void**>(rax) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(rcx) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a5af;
     }
 
     // 0xa7a584..0xa7a58a: basic block 87
     // 0xa7a584  lock dec dword ptr [rdi+8]
     // 0xa7a588  jne short 0xA7A5AF
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a5af
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a58a
+    // -> if (Dec ?) != 0 goto L_0xa7a5af
+    // -> if (Dec ?) == 0 goto L_0xa7a58a
     L_0xa7a584:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 8))) != 0) {
         goto L_0xa7a5af;
     }
 
@@ -2702,15 +2767,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a593  call qword ptr [0xF99FFA0]
     // 0xa7a599  lock dec dword ptr [rdi+0xC]
     // 0xa7a59d  jne short 0xA7A5AF
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a5af
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a59f
+    // -> if (Dec ?) != 0 goto L_0xa7a5af
+    // -> if (Dec ?) == 0 goto L_0xa7a59f
     L_0xa7a58a:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi + 0xC))) != 0) {
         goto L_0xa7a5af;
     }
 
@@ -2721,16 +2786,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a5a9  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a5af
     L_0xa7a59f:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a5af..0xa7a5b3: basic block 90
     // 0xa7a5af  mov r8,[rsi+0x60]
     // -> if fallthrough goto L_0xa7a5b3
     L_0xa7a5af:;
-    r8 = rsi->f60;
+    r8 = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
 
     // 0xa7a5b3..0xa7a5cc: basic block 91
     // 0xa7a5b3  mov rax,[rsi+0x68]
@@ -2743,12 +2808,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a5e5
     // -> if ? != 0 goto L_0xa7a5cc
     L_0xa7a5b3:;
-    rax = rsi->f68;
-    auto r10 = rsi->f70;
-    rcx = rsi->f60;
-    rdx = rsi->f70;
-    auto r9 = rsi->f60;
-    if (r8 == nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f68);
+    r10 = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f70);
+    r9 = reinterpret_cast<uintptr_t>(rsi_ptr->f60);
+    if (r8 == 0) {
         goto L_0xa7a5e5;
     }
 
@@ -2766,8 +2831,8 @@ uintptr_t sub_a79e10(void* self) {
     rax = rax + rcx;
     rdx = rdx + rcx;
     rdx = rdx - r9;
-    rsi->f48[0] = rdx;
-    rdx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rdx);
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rdx);
+    rdx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rdx)));
     goto L_0xa7a819;
 
     // 0xa7a5e5..0xa7a60b: basic block 93
@@ -2786,19 +2851,19 @@ uintptr_t sub_a79e10(void* self) {
     rcx = rcx - r10;
     rcx = rcx + rax;
     rdx = rdx - r9;
-    rsi->f48[0] = rdx;
-    rdx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rdx);
-    rsi->f48[1] = rcx;
-    rcx = rcx + rsi->f48[0];
-    rsi->f60 = rcx;
-    rcx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f70), rcx);
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rdx);
+    rdx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rdx)));
+    rsi_ptr->f48[1] = reinterpret_cast<void*>(rcx);
+    rcx = rcx + reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    rsi_ptr->f60 = reinterpret_cast<void*>(rcx);
+    rcx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f70), reinterpret_cast<void*>(rcx)));
     goto L_0xa7a829;
 
     // 0xa7a60b..0xa7a60e: basic block 94
     // 0xa7a60b  xor r14d,r14d
     // -> if fallthrough goto L_0xa7a60e
     L_0xa7a60b:;
-    r14 = nullptr;
+    r14 = 0;
 
     // 0xa7a60e..0xa7a63e: basic block 95
     // 0xa7a60e  mov rbx,[rsi]
@@ -2816,15 +2881,15 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a655
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a63e
     L_0xa7a60e:;
-    rbx = rsi->f0[0];
-    stack_m30_0 = rbx;
-    stack_m28 = r14;
-    stack_m20 = rdx;
-    stack_m18 = rcx;
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(rbx);
+    stack_m28 = reinterpret_cast<void*>(r14);
+    stack_m20 = reinterpret_cast<void*>(rdx);
+    stack_m18 = reinterpret_cast<void*>(rcx);
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r15 > rcx) {
         goto L_0xa7a655;
@@ -2839,10 +2904,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a651  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a655
     L_0xa7a63e:;
-    rcx = reinterpret_cast<uintptr_t>(rsi) + 0x18;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a655..0xa7a676: basic block 97
     // 0xa7a655  dec r15
@@ -2859,14 +2924,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a676
     L_0xa7a655:;
     r15 = r15 - 1;
-    r12 = rsi->f30;
+    r12 = static_cast<uintptr_t>(rsi_ptr->f30);
     r12 = r12 & r15;
-    rsi->f30 = r12;
+    rsi_ptr->f30 = r12;
     r12 = r12 + rax;
     r15 = r15 & r12;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r15 * 8));
+    if (rax != 0) {
         goto L_0xa7a6b6;
     }
 
@@ -2883,12 +2948,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a689 == 0 goto L_0xa7a90b
     // -> if ret@a7a689 != 0 goto L_0xa7a69c
     L_0xa7a676:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a90b;
     }
 
@@ -2902,13 +2967,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a6b2  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a6b6
     L_0xa7a69c:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r15 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r12;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a6b6..0xa7a6c9: basic block 100
     // 0xa7a6b6  lea rcx,[rbp-0x20]
@@ -2919,10 +2984,10 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a7ab
     // -> if ? != 0 goto L_0xa7a6c9
     L_0xa7a6b6:;
-    rcx = reinterpret_cast<uintptr_t>(&stack_m20);
+    rcx = reinterpret_cast<uintptr_t>(&stack_m20_simd);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r14 == nullptr) {
+    if (r14 == 0) {
         goto L_0xa7a7ab;
     }
 
@@ -2933,16 +2998,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a6d6  jmp 0xA7A7AD
     // -> if jmp goto L_0xa7a7ad
     L_0xa7a6c9:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r14) + 8));
-    rbx = stack_m30_0;
-    rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14 + 8)));
+    rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a7ad;
 
     // 0xa7a6db..0xa7a6de: basic block 102
     // 0xa7a6db  xor r14d,r14d
     // -> if fallthrough goto L_0xa7a6de
     L_0xa7a6db:;
-    r14 = nullptr;
+    r14 = 0;
 
     // 0xa7a6de..0xa7a70e: basic block 103
     // 0xa7a6de  mov rbx,[rsi]
@@ -2960,15 +3025,15 @@ uintptr_t sub_a79e10(void* self) {
     // -> if *(a0+0x28) >u *(a0+0x38)+0x1 goto L_0xa7a725
     // -> if *(a0+0x28) <=u *(a0+0x38)+0x1 goto L_0xa7a70e
     L_0xa7a6de:;
-    rbx = rsi->f0[0];
-    stack_m30_0 = rbx;
-    stack_m28 = r14;
-    stack_m20 = rdx;
-    stack_m18 = rcx;
+    rbx = reinterpret_cast<uintptr_t>(rsi_ptr->f0[0]);
+    stack_m30_0 = reinterpret_cast<void*>(rbx);
+    stack_m28 = reinterpret_cast<void*>(r14);
+    stack_m20 = reinterpret_cast<void*>(rdx);
+    stack_m18 = reinterpret_cast<void*>(rcx);
     stack_m10 = nullptr;
-    stack_m8 = rax;
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    stack_m8 = reinterpret_cast<void*>(rax);
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
     rcx = rax + 1;
     if (r15 > rcx) {
         goto L_0xa7a725;
@@ -2983,10 +3048,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a721  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a725
     L_0xa7a70e:;
-    rcx = reinterpret_cast<uintptr_t>(rsi) + 0x18;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
-    r15 = rsi->f28;
-    rax = rsi->f38;
+    r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
     // 0xa7a725..0xa7a746: basic block 105
     // 0xa7a725  dec r15
@@ -3003,14 +3068,14 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a746
     L_0xa7a725:;
     r15 = r15 - 1;
-    r12 = rsi->f30;
+    r12 = static_cast<uintptr_t>(rsi_ptr->f30);
     r12 = r12 & r15;
-    rsi->f30 = r12;
+    rsi_ptr->f30 = r12;
     r12 = r12 + rax;
     r15 = r15 & r12;
-    rax = rsi->f20;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8);
-    if (rax != nullptr) {
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + r15 * 8));
+    if (rax != 0) {
         goto L_0xa7a786;
     }
 
@@ -3027,12 +3092,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ret@a7a759 == 0 goto L_0xa7a91b
     // -> if ret@a7a759 != 0 goto L_0xa7a76c
     L_0xa7a746:;
-    rcx = native::gameData<void*>(0x1233E1A8);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax + 8)));
     using alloc_fn = void*(*)(uintptr_t);
-    void* rdi = reinterpret_cast<alloc_fn>(rax)(0x30);
-    if (rdi == nullptr) {
+    rdi = reinterpret_cast<uintptr_t>(reinterpret_cast<alloc_fn>(rax)(0x30));
+    if (rdi == 0) {
         goto L_0xa7a91b;
     }
 
@@ -3046,13 +3111,13 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a782  mov rax,[rax+rcx*8]
     // -> if fallthrough goto L_0xa7a786
     L_0xa7a76c:;
-    rax = rsi->f20;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + r15 * 8) = rdi;
-    rax = rsi->f20;
-    rcx = rsi->f28;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    *reinterpret_cast<void**>(rax + r15 * 8) = reinterpret_cast<void*>(rdi);
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f20);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rcx = rcx - 1;
     rcx = rcx & r12;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + rcx * 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rax + rcx * 8));
 
     // 0xa7a786..0xa7a799: basic block 108
     // 0xa7a786  lea rcx,[rbp-0x20]
@@ -3063,10 +3128,10 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a848
     // -> if ? != 0 goto L_0xa7a799
     L_0xa7a786:;
-    rcx = reinterpret_cast<uintptr_t>(&stack_m20);
+    rcx = reinterpret_cast<uintptr_t>(&stack_m20_simd);
     xmm0 = _mm_setzero_si128();
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rax), xmm0);
-    if (r14 == nullptr) {
+    if (r14 == 0) {
         goto L_0xa7a848;
     }
 
@@ -3077,16 +3142,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a7a6  jmp 0xA7A84A
     // -> if jmp goto L_0xa7a84a
     L_0xa7a799:;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(static_cast<char*>(r14) + 8));
-    rbx = stack_m30_0;
-    rdi = stack_m28;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14) + 8));
+    rbx = reinterpret_cast<uintptr_t>(stack_m30_0);
+    rdi = reinterpret_cast<uintptr_t>(stack_m28);
     goto L_0xa7a84a;
 
     // 0xa7a7ab..0xa7a7ad: basic block 110
     // 0xa7a7ab  xor edi,edi
     // -> if fallthrough goto L_0xa7a7ad
     L_0xa7a7ab:;
-    rdi = nullptr;
+    rdi = 0;
 
     // 0xa7a7ad..0xa7a7cc: basic block 111
     // 0xa7a7ad  mov [rax],rbx
@@ -3101,24 +3166,24 @@ uintptr_t sub_a79e10(void* self) {
     // -> if ? == 0 goto L_0xa7a7f7
     // -> if ? != 0 goto L_0xa7a7cc
     L_0xa7a7ad:;
-    *reinterpret_cast<void**>(rax) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(rcx) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a7f7;
     }
 
     // 0xa7a7cc..0xa7a7d2: basic block 112
     // 0xa7a7cc  lock dec dword ptr [rdi+8]
     // 0xa7a7d0  jne short 0xA7A7F7
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a7f7
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a7d2
+    // -> if (Dec ?) != 0 goto L_0xa7a7f7
+    // -> if (Dec ?) == 0 goto L_0xa7a7d2
     L_0xa7a7cc:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a7f7;
     }
 
@@ -3129,15 +3194,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a7db  call qword ptr [0xF99FFA0]
     // 0xa7a7e1  lock dec dword ptr [rdi+0xC]
     // 0xa7a7e5  jne short 0xA7A7F7
-    // -> if (Dec ?, ?) != 0 goto L_0xa7a7f7
-    // -> if (Dec ?, ?) == 0 goto L_0xa7a7e7
+    // -> if (Dec ?) != 0 goto L_0xa7a7f7
+    // -> if (Dec ?) == 0 goto L_0xa7a7e7
     L_0xa7a7d2:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 0xC)) != 0) {
         goto L_0xa7a7f7;
     }
 
@@ -3148,10 +3213,10 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a7f1  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xa7a7f7
     L_0xa7a7e7:;
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<char*>(reinterpret_cast<void*>(rax)) + 8));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a7f7..0xa7a819: basic block 115
     // 0xa7a7f7  mov rax,[rsi+0x48]
@@ -3165,15 +3230,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a815  xchg [rsi+0x58],rcx
     // -> if fallthrough goto L_0xa7a819
     L_0xa7a7f7:;
-    rax = rsi->f48[0];
-    rcx = rsi->f58;
-    rcx = rcx - rsi->f48[0];
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f58);
+    rcx = rcx - rax;
     rcx = rcx + rax;
-    rax = rsi->f68;
-    rax = rax + rsi->f60;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f68);
+    rax = rax + reinterpret_cast<uintptr_t>(rsi_ptr->f60);
     rax = rax - rcx;
-    rsi->f48[0] = rcx;
-    rcx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rcx);
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rcx);
+    rcx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rcx)));
 
     // 0xa7a819..0xa7a829: basic block 116
     // 0xa7a819  mov [rsi+0x50],rax
@@ -3182,16 +3247,16 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a825  xchg [rsi+0x70],rax
     // -> if fallthrough goto L_0xa7a829
     L_0xa7a819:;
-    rsi->f48[1] = rax;
-    rax = rax + rsi->f48[0];
-    rsi->f60 = rax;
-    rax = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f70), rax);
+    rsi_ptr->f48[1] = reinterpret_cast<void*>(rax);
+    rax = rax + reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    rsi_ptr->f60 = reinterpret_cast<void*>(rax);
+    rax = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f70), reinterpret_cast<void*>(rax)));
 
     // 0xa7a829..0xa7a831: basic block 117
     // 0xa7a829  mov qword ptr [rsi+0x68],0
     // -> if fallthrough goto L_0xa7a831
     L_0xa7a829:;
-    rsi->f68 = nullptr;
+    rsi_ptr->f68 = nullptr;
 
     // 0xa7a831..0xa7a837: basic block 118
     // 0xa7a831  xor eax,eax
@@ -3199,12 +3264,12 @@ uintptr_t sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a837
     L_0xa7a831:;
     rax = 0;
-    rax = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f40), rax);
+    rax = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f40), reinterpret_cast<void*>(rax)));
 
     // 0xa7a848: from a7a793 (block 108) and a7a7d2 (block 113)
     // 0xa7a848  xor edi,edi
     L_0xa7a848:;
-    rdi = nullptr;
+    rdi = 0;
     // fall through to L_0xa7a84a
 
     // 0xa7a84a: from a7a7a6 (block 109)
@@ -3230,31 +3295,31 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a88b  mov rcx,rdi
     // 0xa7a88e  call qword ptr [0xF99FFA0]
     L_0xa7a84a:;
-    *reinterpret_cast<void**>(rax) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8) = rdi;
+    *reinterpret_cast<void**>(rax) = reinterpret_cast<void*>(rbx);
+    *reinterpret_cast<void**>(rax + 8) = reinterpret_cast<void*>(rdi);
     xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx));
-    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(rcx) + 0x10));
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x10), xmm0);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rax) + 0x20), xmm1);
-    rsi->f38 = rsi->f38 + 1;
-    if (rdi == nullptr) {
+    xmm1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rcx + 0x10));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x10), xmm0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(rax + 0x20), xmm1);
+    rsi_ptr->f38 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_ptr->f38) + 1);
+    if (rdi == 0) {
         goto L_0xa7a894;
     }
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 8)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 8)) != 0) {
         goto L_0xa7a894;
     }
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(rax);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rax)));
     rcx = rdi;
     using release_fn = void(*)(void*);
-    reinterpret_cast<release_fn>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(static_cast<char*>(rdi) + 0xC)) != 0) {
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(rdi) + 0xC)) != 0) {
         goto L_0xa7a894;
     }
-    rax = *reinterpret_cast<void**>(rdi);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(rdi)));
+    rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<char*>(reinterpret_cast<void*>(rax)) + 8));
     rcx = rdi;
-    reinterpret_cast<release_fn>(rax)(rcx);
+    reinterpret_cast<release_fn>(rax)(reinterpret_cast<void*>(rcx));
 
     // 0xa7a894: from a7a867, a7a86d, a7a882
     // 0xa7a894  mov rax,[rsi+0x50]
@@ -3268,15 +3333,15 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a8b2  mov [rsi+0x50],rax
     // 0xa7a8b6  jmp 0xA7A831
     L_0xa7a894:;
-    rax = rsi->f48[1];
-    rcx = rsi->f40;
+    rax = reinterpret_cast<uintptr_t>(rsi_ptr->f48[1]);
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f40);
     rax = rax - rcx;
-    rcx = rsi->f48[0];
-    rdx = rsi->f40;
+    rcx = reinterpret_cast<uintptr_t>(rsi_ptr->f48[0]);
+    rdx = reinterpret_cast<uintptr_t>(rsi_ptr->f40);
     rdx = rdx + rcx;
-    rsi->f48[0] = rdx;
-    rdx = _InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi->f58), rdx);
-    rsi->f48[1] = rax;
+    rsi_ptr->f48[0] = reinterpret_cast<void*>(rdx);
+    rdx = reinterpret_cast<uintptr_t>(_InterlockedExchangePointer(reinterpret_cast<void* volatile*>(&rsi_ptr->f58), reinterpret_cast<void*>(rdx)));
+    rsi_ptr->f48[1] = reinterpret_cast<void*>(rax);
     goto L_0xa7a831;
 
     // 0xa7a8bb: from a79fe7 (block 20)
@@ -3286,7 +3351,6 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a8c6  jmp 0xA79FED
     L_0xa7a8bb:;
     // sub_9bc830 is a boundary function (allocator error handler)
-    extern "C" void sub_9bc830(uintptr_t);
     sub_9bc830(0x30);
     goto L_0xa79fed;
 
@@ -3357,7 +3421,7 @@ uintptr_t sub_a79e10(void* self) {
     // 0xa7a847  ret
     // -> (fall-through / ret / end)
     L_0xa7a837:;
-    return reinterpret_cast<uintptr_t>(rax);
+    return rax;
 
     return 0;   // unreachable; kept so the skeleton compiles until every block is translated
 }

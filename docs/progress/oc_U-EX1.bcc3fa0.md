@@ -1,10 +1,9 @@
 ## NEXT
-done
+DONE
 
 ## FILES
-src/client/features/render/native/bgfx/sub_bcc3fa0.cpp
-src/client/features/render/native/bgfx/sub_bcc3fa0.h
-docs/functions/bcc3fa0.md
+- src/client/features/render/native/bgfx/sub_bcc3fa0.cpp (fixed lea reads)
+- src/client/features/render/native/bgfx/sub_bcc3fa0.h
 
 ## LIFTCHECK
 LIFTCHECK OK 0xbcc3fa0

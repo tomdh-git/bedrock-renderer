@@ -23,27 +23,35 @@ LIFT_FN(sub_661a0e0, "sub_661a0e0", 0x661a0e0, sub_661a0e0, nullptr);
 
 // Layout assertions for liftcheck
 static_assert(offsetof(sub_661a0e0_this, renderContext) == 0x28, "layout: this+0x28");
-static_assert(offsetof(sub_661a0e0_this, frameData) == 0x48, "layout: this+0x48");
 static_assert(offsetof(sub_661a0e0_this, dirtyFlag) == 0x6e8, "layout: this+0x6e8");
-static_assert(offsetof(sub_661a0e0_renderContext, vtable) == 0x0, "layout: renderContext+0x0");
 static_assert(offsetof(sub_661a0e0_renderContext, resourcePtr) == 0x20, "layout: renderContext+0x20");
 static_assert(offsetof(sub_661a0e0_renderContext, contextData) == 0x28, "layout: renderContext+0x28");
 static_assert(offsetof(sub_661a0e0_renderContext, flags) == 0x30, "layout: renderContext+0x30");
+static_assert(offsetof(sub_661a0e0_resource, handle) == 0x48, "layout: resource+0x48");
+static_assert(offsetof(sub_661a0e0_global, callback) == 0x20, "layout: global+0x20");
 
 uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
-    // Pre-declare all variables to avoid C2362 (goto skipping initialization)
+    // Pre-declare all variables to avoid C2362 (goto skipping initialization).
     auto* thiz = static_cast<sub_661a0e0_this*>(self);
     sub_661a0e0_renderContext* renderCtx = nullptr;
+    sub_661a0e0_resource* resource = nullptr;
+    sub_661a0e0_global* globalObj = nullptr;
+    std::uint8_t flagBit = 0;
     std::uint32_t oldFlags = 0;
     std::uint32_t newFlags = 0;
-    void* resourcePtr = nullptr;
-    std::uint32_t flagsCopy = 0;
+    std::uint32_t flagsNew = 0;
     void* contextData = nullptr;
-    sub_661a0e0_stackArg stackArg{};
-    void* stackArgPtr = nullptr;
-    void* frameData = nullptr;
-    void* abd50Result = nullptr;
-    void* localStackArgAddr = nullptr;
+    std::uint32_t stack38 = 0;
+    void* stack40 = nullptr;
+    void* globalBase = nullptr;
+    void* stack48 = nullptr;
+    void** stack10 = nullptr;
+    void* handle = nullptr;
+    uintptr_t abd50Result = 0;
+    void** rcxVal = nullptr;
+    void* localSlotAddr = nullptr;
+    std::uint8_t dl = 0;
+    void* fnPtr = nullptr;
 
     // 0x661a0e0..0x661a122: basic block 0
     // 0x661a0e0  push rbp
@@ -63,16 +71,15 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     // 0x661a119  mov [rax+0x30],r8d
     // 0x661a11d  cmp ecx,r8d
     // 0x661a120  je short 0x661A184
-    // -> if *u32(*(this+0x28)+0x30) == newValue goto L_0x661a184
-    // -> if *u32(*(this+0x28)+0x30) != newValue goto L_0x661a122
+    // -> if old flags == new flags goto L_0x661a184
     L_0x661a0e0:;
-    thiz->dirtyFlag = (flag == 1) ? 1 : 0;
+    flagBit = (flag == 1) ? 1 : 0;
+    thiz->dirtyFlag = flagBit;
 
-    renderCtx = static_cast<sub_661a0e0_renderContext*>(thiz->renderContext);
+    renderCtx = thiz->renderContext;
     oldFlags = renderCtx->flags;
-    newFlags = (oldFlags & 0xFFFFFF7F) | (static_cast<std::uint32_t>(thiz->dirtyFlag) << 7);
+    newFlags = (oldFlags & 0xFFFFFF7Fu) | (static_cast<std::uint32_t>(flagBit) << 7);
     renderCtx->flags = newFlags;
-
     if (oldFlags == newFlags) {
         goto L_0x661a184;
     }
@@ -93,20 +100,22 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     // 0x661a151  test rax,rax
     // 0x661a154  je short 0x661A163
     // -> if ret@661a14b == 0 goto L_0x661a163
-    // -> if ret@661a14b != 0 goto L_0x661a156
     L_0x661a122:;
-    resourcePtr = renderCtx->resourcePtr;
-    flagsCopy = renderCtx->flags;
+    resource = static_cast<sub_661a0e0_resource*>(renderCtx->resourcePtr);
+    flagsNew = renderCtx->flags;
     contextData = renderCtx->contextData;
 
-    stackArg.globalDataPtr = native::gameData<void*>(0xF478950);
-    stackArgPtr = &stackArg;
+    stack38 = flagsNew;
+    stack40 = contextData;
+    globalBase = reinterpret_cast<void*>(native::imageBase() + 0xF478950);
+    stack48 = globalBase;
+    stack10 = &stack48;
+    (void)stack38;
+    (void)stack40;
 
-    // RCX for sub_abd50 comes from this->frameData (at offset 0x48)
-    frameData = thiz->frameData;
-    abd50Result = reinterpret_cast<void*>(sub_abd50(frameData));
-
-    if (abd50Result == nullptr) {
+    handle = resource->handle;
+    abd50Result = sub_abd50(handle);
+    if (abd50Result == 0) {
         goto L_0x661a163;
     }
 
@@ -115,18 +124,18 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     // 0x661a15a  mov rcx,rax
     // 0x661a15d  call 0x5F6920
     // 0x661a162  nop
-    // -> if fallthrough goto L_0x661a163
+    // -> fall through to L_0x661a163
     L_0x661a156:;
-    sub_5f6920(abd50Result, stackArgPtr);
+    sub_5f6920(reinterpret_cast<void*>(abd50Result), &stack48);
 
     // 0x661a163..0x661a16c: basic block 3
     // 0x661a163  mov rcx,[rbp-0x10]
     // 0x661a167  test rcx,rcx
     // 0x661a16a  je short 0x661A184
-    // -> if stackArgPtr == 0 goto L_0x661a184
-    // -> if stackArgPtr != 0 goto L_0x661a16c
+    // -> if stack slot pointer == 0 goto L_0x661a184
     L_0x661a163:;
-    if (stackArgPtr == nullptr) {
+    rcxVal = stack10;
+    if (rcxVal == nullptr) {
         goto L_0x661a184;
     }
 
@@ -138,26 +147,23 @@ uintptr_t sub_661a0e0(void* self, std::uint8_t flag) {
     // 0x661a179  mov rax,[rax+0x20]
     // 0x661a17d  call qword ptr [0xF99FFA0]
     // 0x661a183  nop
-    // -> if fallthrough goto L_0x661a184
+    // -> guarded indirect call: rax holds the target, rcx = &stack48, dl = (rcx != &stack48)
     L_0x661a16c:;
-    localStackArgAddr = &stackArg;
-    if (stackArgPtr != localStackArgAddr) {
-        // stackArgPtr points to a vtable'd object; call vtable slot 4 (offset 0x20)
-        // directly with rcx=object, dl=(stackArgPtr != &stackArg)
-        void* obj = stackArgPtr;
-        void* vtable = *static_cast<void**>(obj);
-        void* vfunc = *reinterpret_cast<void**>(static_cast<char*>(vtable) + 0x20);
-        using GuardedVfn = std::uintptr_t(*)(void*, std::uint8_t);
-        return reinterpret_cast<GuardedVfn>(vfunc)(obj, stackArgPtr != localStackArgAddr ? 1 : 0);
+    localSlotAddr = &stack48;
+    dl = (rcxVal != localSlotAddr) ? 1 : 0;
+    globalObj = static_cast<sub_661a0e0_global*>(*rcxVal);
+    fnPtr = globalObj->callback;
+    {
+        using GuardedFn = uintptr_t(*)(void*, std::uint8_t);
+        return reinterpret_cast<GuardedFn>(fnPtr)(rcxVal, dl);
     }
 
     // 0x661a184..0x661a18a: basic block 5
     // 0x661a184  add rsp,0x70
     // 0x661a188  pop rbp
     // 0x661a189  ret
-    // -> (fall-through / ret / end)
     L_0x661a184:;
-    return reinterpret_cast<std::uintptr_t>(renderCtx);
+    return reinterpret_cast<uintptr_t>(renderCtx);
 }
 
 } // namespace native::helpers

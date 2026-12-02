@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x6693850` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x6693850`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.6693850: lift the function at 0x6693850 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -9,6 +14,7 @@ NEVER read these (their behaviour is stated here; reading them costs turns): too
 ORCHESTRATOR HINT from the last run of this item (follow it):
 A previous attempt got stuck for 40 minutes because its edit tool calls kept failing: the oldString did not match the file. Before each edit, read just the 40 lines you are changing (read with offset and limit) and copy oldString exactly from that output; after one failed edit, re-read, never retry the same oldString. 103 '[open] NOT LIFTED' lines remain: translate them a few blocks per edit, top to bottom. Existing errors to fix as you go: declare register variables (rbx etc.) once at the top as uintptr_t and cast at dereferences (no '&' or arithmetic on void*); the allocator call is obj = native::gameData<void*>(0x1233E1A8); fn = (*reinterpret_cast<void***>(obj))[1]; fn(obj, size).
 Every block of sub_6693850.cpp is translated; do NOT rewrite it. Fix only the errors in small edits, rerunning python tools/ctx/gate.py 0x6693850 after each. (1) C2440/C2446/C2296 void* vs integer: declare register variables as uintptr_t once and cast only where a pointer is required. (2) C2664 sub_eec6ed0 argument 1: pass reinterpret_cast<void*>(x). (3) C2039 missing members such as field1E4: add them at their offsets with padding. (4) lines 386 and 899: allocator call is obj = native::gameData<void*>(0x1233E1A8); fn = (*reinterpret_cast<void***>(obj))[1]; fn(obj, size). Finally add an offsetof static_assert in the .h if none exists, append '## Reversed source (complete)' naming the source file to docs/functions/6693850.md, get GATE OK and write the report.
+The source is on disk and compiles, but it is WRONG: do not rewrite the file, fix this kind of mistake. 'void* r14 = allocFn(allocatorObj, 0x278);' at line 387 declares a NEW r14 inside a block (shadowing). The writes after it (for example _mm_storeu_si128(r14 + 0x1D0) at line 455) therefore use the OLD r14 = rdi + 0x40 and overwrite the map object; the game does 'mov r14, rax' at 0x6693a03, so every later write goes into the new 0x278-byte block. Assign to the existing variable instead (r14 = reinterpret_cast<uintptr_t>(...)), and do the same for every other register variable that is re-declared in an inner scope (compile warnings C4456/C4457 list them). Then check with: python tools/ctx/pathcheck.py X4.6693850 (every remaining suspect path must be explained by the listing), run python tools/ctx/gate.py 0x6693850 until GATE OK, and write the report with its first lines exactly '## NEXT' then 'DONE'.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -30,7 +36,7 @@ X7.4dea990		lifted header: src/client/features/render/native\helpers\sub_4dea990
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x6693850
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6693850.md:ffced780c22942d320f39209a37bf32752c76b4cba360e13252e8de762b2cc00,liftsrc=sub_6693850.cpp:c381b37d3748f1057bcaec2ae85771714e5a4fc3d6a6d72f7e6bc09010a52094,liftsrc=sub_6693850.h:0c2a6705066ff7c3192d7d6ba41f0dcc2104d4cdccd1caac3cd579b3074a34d0,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6693850.md:0a5e01c41a1bd8fbb4a42f2b744183ad584e5c2be090517909397174a30940e5,liftsrc=sub_6693850.cpp:2777af1536234b8b7bf281adf6251d0cf597278ba926d51eed28f48d5e34ecc5,liftsrc=sub_6693850.h:172cbd33d0b102338a7909ad571bdb80b7bb60b5fcce735a48dc1841a5d8ed03,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x6693850
@@ -1075,8 +1081,8 @@ struct sub_6693850_r8 {
     std::uint64_t size;              // +0x10: current size (element count)
     void* allocator;                 // +0x18: allocator object (vtable slots 0,1,2,4,336)
     std::uint64_t field20;           // +0x20: end pointer (for capacity calc)
-    void* field28;                   // +0x28: allocator-related (vtable slots 0,1,2,4)
-    void* field30;                   // +0x30: hash seed/mask (vtable slots 0,2)
+    std::uint64_t field28;           // +0x28: allocator-related (vtable slots 0,1,2,4)
+    std::uint64_t field30;           // +0x30: hash seed/mask (vtable slots 0,2)
     std::uint64_t field38;           // +0x38: max size / capacity related
     std::uint8_t field40;            // +0x40: flag byte (read at 0x669387f)
     std::uint8_t pad0x41[0x4b];      // +0x41..+0x8b padding
@@ -1117,7 +1123,7 @@ struct sub_6693850_rbp {
     std::uint64_t savedMask;         // +0x218: hash mask (bucket count - 1)
     std::uint64_t savedNodePtr;      // +0x220: allocated node pointer
     void* savedThis;                 // +0x228: saved r15 (this pointer)
-    void* savedR14;                  // +0x230: saved r13 (allocator vtable ptr)
+    std::uint64_t savedR14;          // +0x230: saved r13 (hash mask)
     std::uint64_t savedR14_2;        // +0x238: saved r14 (rdi+0x40)
     std::uint64_t stackCookie;       // +0x240: stack cookie / SEH frame
 };
@@ -1141,8 +1147,7 @@ struct sub_6693850_rbx {
 #pragma pack(push, 1)
 struct sub_6693850_rsi {
     void* vtable;                    // +0x00: vtable pointer
-    std::uint32_t refCount;          // +0x08: atomic ref count
-    std::uint32_t weakRefCount;      // +0x0c: atomic weak ref count
+    void* field8;                    // +0x08: link pointer (to refcounted object)
     void* field10;                   // +0x10: initialized to -1 (empty hash)
     std::uint16_t field18;           // +0x18: initialized to 0
     std::uint8_t pad0x1a[0x6];       // +0x1a..+0x1f padding
@@ -1249,8 +1254,7 @@ static_assert(offsetof(sub_6693850_rbx, valuePtr) == 0x28, "sub_0x6693850 rbx+0x
 static_assert(sizeof(sub_6693850_rbx) >= 0x30, "sub_0x6693850 rbx sizeof lower bound");
 
 static_assert(offsetof(sub_6693850_rsi, vtable) == 0x0, "sub_0x6693850 rsi+0x0 field");
-static_assert(offsetof(sub_6693850_rsi, refCount) == 0x8, "sub_0x6693850 rsi+0x8 field");
-static_assert(offsetof(sub_6693850_rsi, weakRefCount) == 0xc, "sub_0x6693850 rsi+0xc field");
+static_assert(offsetof(sub_6693850_rsi, field8) == 0x8, "sub_0x6693850 rsi+0x8 field");
 static_assert(offsetof(sub_6693850_rsi, field10) == 0x10, "sub_0x6693850 rsi+0x10 field");
 static_assert(offsetof(sub_6693850_rsi, field18) == 0x18, "sub_0x6693850 rsi+0x18 field");
 static_assert(offsetof(sub_6693850_rsi, keyPtr) == 0x20, "sub_0x6693850 rsi+0x20 field");
@@ -1574,7 +1578,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         uint64_t rcx_val = mapStruct->field30 & 0xE4436B5EAA412655ULL;
         rcx_val <<= 4;
         auto* rdx_val = mapStruct->allocator;
-        auto* rcx_ptr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + rcx_val);
+        uintptr_t rcx_ptr = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + rcx_val));
         if (rbx == rcx_ptr) {
             goto L_0x6693992;
         }
@@ -1589,7 +1593,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693985:;
     {
         auto* rbx_struct = reinterpret_cast<sub_6693850_rbx*>(rbx);
-        rbx = rbx_struct->next;
+        rbx = reinterpret_cast<uintptr_t>(rbx_struct->next);
         rbx_struct = reinterpret_cast<sub_6693850_rbx*>(rbx);
         if (rbx_struct->hash != ~0ULL) {
             goto L_0x6693980;
@@ -1606,7 +1610,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     // 0x6693992  xor ebx,ebx
     // -> if fallthrough goto L_0x6693994
     L_0x6693992:;
-    rbx = nullptr;
+    rbx = 0;
 
     // 0x6693994..0x66939a0: basic block 11
     // 0x6693994  test rbx,rbx
@@ -1618,8 +1622,8 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693994:;
     {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
-        void* rax_val = mapStruct->bucketArray;
-        if (rbx == nullptr) {
+        uintptr_t rax_val = reinterpret_cast<uintptr_t>(mapStruct->bucketArray);
+        if (rbx == 0) {
             rbx = rax_val;
         }
         if (rbx == rax_val) {
@@ -1695,10 +1699,10 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x66939e2:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40); // rbp is stack frame
-        rbp_frame->savedR14_2 = reinterpret_cast<uintptr_t>(reinterpret_cast<uintptr_t>(map) + 0x40);
-        auto* allocatorVtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-        auto* allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
-        void* r14 = allocFn(allocatorVtable, 0x278);
+        rbp_frame->savedR14_2 = reinterpret_cast<uintptr_t>(map) + 0x40;
+        void* allocatorObj = native::gameData<void*>(0x1233E1A8);
+        auto allocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(allocatorObj))[1]);
+        void* r14 = allocFn(allocatorObj, 0x278);
         if (r14 == nullptr) {
             goto L_0x66942ee;
         }
@@ -1757,49 +1761,49 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     // -> if *(ret@66939fc+0x8) != 0 goto L_0x6693b31
     L_0x6693a0f:;
     {
-        void* rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0x60);
-        sub_eec6ed0(r14, nullptr, 0x278);
+        void* rbx = reinterpret_cast<void*>(r14 + 0x60);
+        sub_eec6ed0(reinterpret_cast<void*>(r14), nullptr, 0x278);
         sub_4df0440(rbx);
         auto* rsi = reinterpret_cast<sub_6693850_rsi*>(r14);
-        rsi->field1E4 = 0;
-        rsi->field1E8 = 0;
+        rsi->field1e4 = 0;
+        rsi->field1e8 = 0;
         // Zero xmm0 to 0x1C0 and 0x1D0
         __m128i xmm0 = _mm_setzero_si128();
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x1C0), xmm0);
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x1D0), xmm0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x1C0), xmm0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x1D0), xmm0);
         // xmm1 = all ones (-1)
         __m128i xmm1 = _mm_cmpeq_epi32(_mm_setzero_si128(), _mm_setzero_si128());
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x1EA), xmm1);
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x1F8), xmm1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x1EA), xmm1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x1F8), xmm1);
         rsi->field208 = 0;
-        rsi->field20A = 1;
-        rsi->field20C = 0;
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x20E), xmm1);
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x21C), xmm1);
-        rsi->field22C = 0;
-        rsi->field22E = 1;
+        rsi->field20a = 1;
+        rsi->field20c = 0;
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x20E), xmm1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x21C), xmm1);
+        rsi->field22c = 0;
+        rsi->field22e = 1;
         rsi->field230 = 0;
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x232), xmm1);
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x240), xmm1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x232), xmm1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x240), xmm1);
         rsi->field250 = 0;
         rsi->field252 = 1;
         rsi->field254 = 0;
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x268), xmm0);
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(r14) + 0x258), xmm0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x268), xmm0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14 + 0x258), xmm0);
 
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        rbp_frame->savedNodePtr = reinterpret_cast<uintptr_t>(r14);
+        rbp_frame->savedNodePtr = r14;
         rbp_frame->savedThis = self;
 
-        void* rbx2 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0x10);
+        void* rbx2 = reinterpret_cast<void*>(r14 + 0x10);
         sub_4de83f0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(map) - 0x40 - 0x50), key);
         sub_4de8170(rbx2, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(map) - 0x40 - 0x50));
         sub_4dea990(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(map) - 0x40 - 0x50));
 
         xmm0 = _mm_setzero_si128();
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(r14), xmm0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<void*>(r14)), xmm0);
 
-        void* r15 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r14) + 8);
+        void* r15 = *reinterpret_cast<void**>(r14 + 8);
         if (r15 == nullptr) {
             goto L_0x6693b5e;
         }
@@ -1833,7 +1837,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn = void(*)(void*);
         FreeFn freeFn = reinterpret_cast<FreeFn>(vtable[0]);
-        freeFn(r15);
+        freeFn(reinterpret_cast<void*>(r15));
         auto* r15_obj2 = reinterpret_cast<sub_6693850_rcx*>(r15);
         if (_InterlockedDecrement(reinterpret_cast<long*>(&r15_obj2->weakRefCount)) != 0) {
             goto L_0x6693b5e;
@@ -1852,7 +1856,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn2 = void(*)(void*);
         FreeFn2 freeFn2 = reinterpret_cast<FreeFn2>(vtable[1]);
-        freeFn2(r15);
+        freeFn2(reinterpret_cast<void*>(r15));
     }
 
     // 0x6693b5e..0x6693b7a: basic block 20
@@ -1894,7 +1898,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         __m128i xmm0 = _mm_setzero_si128();
         _mm_store_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x50), xmm0);
         void* rdx = rbp_frame->savedThis;
-        void* r8 = rbx;
+        void* r8 = reinterpret_cast<void*>(rbx);
         sub_6693320(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x50), rdx, r8);
         void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48);
         if (rax == nullptr) {
@@ -1912,7 +1916,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         auto* rax_obj = reinterpret_cast<sub_6693850_rcx*>(rax);
         _InterlockedIncrement(reinterpret_cast<long*>(&rax_obj->refCount));
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48);
+        rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48));
         goto L_0x6693baa;
     }
 
@@ -1921,7 +1925,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     // -> if fallthrough goto L_0x6693baa
     L_0x6693ba8:;
     {
-        rax = nullptr;
+        rax = 0;
     }
 
     // 0x6693baa..0x6693bbe: basic block 24
@@ -1938,9 +1942,9 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
         void* rcx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x50);
         *reinterpret_cast<void**>(r14) = rcx_val;
-        r15 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r14) + 8);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r14) + 8) = rax;
-        if (r15 == nullptr) {
+        r15 = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(r14 + 8));
+        *reinterpret_cast<void**>(r14 + 8) = reinterpret_cast<void*>(rax);
+        if (r15 == 0) {
             goto L_0x6693beb;
         }
     }
@@ -1973,7 +1977,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn = void(*)(void*);
         FreeFn freeFn = reinterpret_cast<FreeFn>(vtable[0]);
-        freeFn(r15);
+        freeFn(reinterpret_cast<void*>(r15));
         if (_InterlockedDecrement(reinterpret_cast<long*>(&r15_obj->weakRefCount)) != 0) {
             goto L_0x6693beb;
         }
@@ -1991,7 +1995,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn2 = void(*)(void*);
         FreeFn2 freeFn2 = reinterpret_cast<FreeFn2>(vtable[1]);
-        freeFn2(r15);
+        freeFn2(reinterpret_cast<void*>(r15));
     }
 
     // 0x6693beb..0x6693bf4: basic block 28
@@ -2003,8 +2007,8 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693beb:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        r15 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48);
-        if (r15 == nullptr) {
+        r15 = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48));
+        if (r15 == 0) {
             goto L_0x6693c21;
         }
     }
@@ -2037,7 +2041,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn = void(*)(void*);
         FreeFn freeFn = reinterpret_cast<FreeFn>(vtable[0]);
-        freeFn(r15);
+        freeFn(reinterpret_cast<void*>(r15));
         if (_InterlockedDecrement(reinterpret_cast<long*>(&r15_obj->weakRefCount)) != 0) {
             goto L_0x6693c21;
         }
@@ -2055,7 +2059,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         void** vtable = *reinterpret_cast<void***>(r15_obj->vtable);
         using FreeFn2 = void(*)(void*);
         FreeFn2 freeFn2 = reinterpret_cast<FreeFn2>(vtable[1]);
-        freeFn2(r15);
+        freeFn2(reinterpret_cast<void*>(r15));
     }
 
     // 0x6693c21..0x6693c3e: basic block 32
@@ -2073,11 +2077,11 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
         uint64_t rcx_val = mapStruct->field30 & r13;
-        r15 = mapStruct->bucketArray;
+        r15 = reinterpret_cast<uintptr_t>(mapStruct->bucketArray);
         void* rdx_val = mapStruct->allocator;
         rcx_val <<= 4;
         void* rax_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + rcx_val + 8);
-        if (rax_val == r15) {
+        if (rax_val == reinterpret_cast<void*>(r15)) {
             goto L_0x6693c85;
         }
     }
@@ -2092,7 +2096,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
         void* rdx_val = mapStruct->allocator;
-        rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + (rcx & ~0xF)); // rcx was shifted by 4, bucket entry at base+index*16
+        rcx = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx_val) + (rcx & ~0xF))); // rcx was shifted by 4, bucket entry at base+index*16
         auto* rax_node = reinterpret_cast<sub_6693850_rbx*>(rax);
         if (rax_node->hash != ~0ULL) {
             goto L_0x6693c70;
@@ -2126,7 +2130,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693c57:;
     {
         auto* rax_node = reinterpret_cast<sub_6693850_rbx*>(rax);
-        if (key == *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x20)) {
+        if (key == *reinterpret_cast<void**>(rax + 0x20)) {
             goto L_0x6694331;
         }
     }
@@ -2158,7 +2162,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693c75:;
     {
         auto* rax_node = reinterpret_cast<sub_6693850_rbx*>(rax);
-        rax = rax_node->next;
+        rax = reinterpret_cast<uintptr_t>(rax_node->next);
         auto* next_node = reinterpret_cast<sub_6693850_rbx*>(rax);
         if (next_node->hash != ~0ULL) {
             goto L_0x6693c70;
@@ -2209,10 +2213,10 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
         *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x50) = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(map) + 8);
-        auto* allocatorVtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-        auto* allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
-        rbx = allocFn(allocatorVtable, 0x30);
-        if (rbx == nullptr) {
+        void* allocatorObj = native::gameData<void*>(0x1233E1A8);
+        auto allocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(allocatorObj))[1]);
+        rbx = reinterpret_cast<uintptr_t>(allocFn(allocatorObj, 0x30));
+        if (rbx == 0) {
             goto L_0x66942fe;
         }
     }
@@ -2232,13 +2236,13 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693cc7:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48) = rbx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_frame) - 0x48) = reinterpret_cast<void*>(rbx);
         auto* rbx_node = reinterpret_cast<sub_6693850_r13*>(rbx);
         rbx_node->field8 = ~0ULL;
         rbx_node->field0 = 0; // field18 is at offset 0x27 in r13 struct, but here at rbx+0x18
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbx) + 0x20) = key;
+        *reinterpret_cast<void**>(rbx + 0x20) = key;
         rbp_frame->savedNodePtr = 0;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbx) + 0x28) = r14;
+        *reinterpret_cast<void**>(rbx + 0x28) = reinterpret_cast<void*>(r14);
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
         rax = mapStruct->size;
         rax++;
@@ -2443,7 +2447,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         rcx_val++;
         uint64_t r11_val = 1ULL << rcx_val;
         uint64_t r9_val = 2ULL << rcx_val;
-        r14 = mapStruct->bucketArray;
+        r14 = reinterpret_cast<uintptr_t>(mapStruct->bucketArray);
         void* rdx_val = mapStruct->allocator;
         uint64_t rax_val = mapStruct->field20;
         uint64_t r8_val = rax_val - reinterpret_cast<uint64_t>(rdx_val);
@@ -2494,12 +2498,12 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
         uint64_t rdx_val = r13 + 0x27;
-        auto* allocatorVtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-        auto* allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
+        void* allocatorObj = native::gameData<void*>(0x1233E1A8);
+        auto allocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(allocatorObj))[1]);
         rbp_frame->savedAllocSize = rdx_val;
-        r15 = allocFn(allocatorVtable, rdx_val);
+        r15 = reinterpret_cast<uintptr_t>(allocFn(allocatorObj, rdx_val));
         r12 = r13;
-        if (r15 == nullptr) {
+        if (r15 == 0) {
             goto L_0x669430e;
         }
     }
@@ -2514,7 +2518,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         rax = r15;
         r15 = (r15 + 0x27) & 0xFFFFFFFFFFFFFFE0ULL;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r15) - 8) = rax;
+        *reinterpret_cast<void**>(r15 - 8) = reinterpret_cast<void*>(rax);
     }
 
     // 0x6693e5b..0x6693e64: basic block 58
@@ -2588,12 +2592,12 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6693e83:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        auto* allocatorVtable = *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
-        auto* allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
-        r15 = allocFn(allocatorVtable, r13);
+        void* allocatorObj = native::gameData<void*>(0x1233E1A8);
+        auto allocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(allocatorObj))[1]);
+        r15 = reinterpret_cast<uintptr_t>(allocFn(allocatorObj, r13));
         r12 = r13;
         r13 = rbp_frame->savedR14;
-        if (r15 == nullptr) {
+        if (r15 == 0) {
             goto L_0x6694320;
         }
     }
@@ -2679,8 +2683,8 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
         mapStruct->allocator = reinterpret_cast<void*>(r15);
         rax = r15 + r12;
-        mapStruct->field20 = reinterpret_cast<void*>(rax);
-        mapStruct->field28 = reinterpret_cast<void*>(rax);
+        mapStruct->field20 = rax;
+        mapStruct->field28 = rax;
         r12 -= 8;
         if (r12 >= 0x18) {
             goto L_0x6693f0e;
@@ -2869,11 +2873,11 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
         rcx = r11 - 1;
-        mapStruct->field30 = reinterpret_cast<void*>(rcx);
+        mapStruct->field30 = rcx;
         mapStruct->field38 = r11;
-        r15 = mapStruct->bucketArray;
-        rax = reinterpret_cast<uint64_t>(*reinterpret_cast<void**>(r15));
-        if (rax == reinterpret_cast<uint64_t>(r14)) {
+        r15 = reinterpret_cast<uintptr_t>(mapStruct->bucketArray);
+        rax = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(r15)));
+        if (rax == r14) {
             goto L_0x6694212;
         }
     }
@@ -2933,7 +2937,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     // -> if ? != *(a2+0x8) goto L_0x669400f
     L_0x6694006:;
     {
-        if (rax == reinterpret_cast<uint64_t>(r14)) {
+        if (rax == r14) {
             goto L_0x669420a;
         }
     }
@@ -3105,7 +3109,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         r9_val = reinterpret_cast<uint64_t>(mapStruct->allocator);
         r8_val <<= 4;
         r11_val = *reinterpret_cast<uint64_t*>(r9_val + r8_val);
-        if (r11_val == reinterpret_cast<uint64_t>(r14)) {
+        if (r11_val == r14) {
             goto L_0x66941d0;
         }
     }
@@ -3318,8 +3322,8 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x669420a:;
     {
         auto* mapStruct = reinterpret_cast<sub_6693850_r8*>(map);
-        r15 = reinterpret_cast<uint64_t>(mapStruct->bucketArray);
-        rcx = reinterpret_cast<uint64_t>(mapStruct->field30);
+        r15 = reinterpret_cast<uintptr_t>(mapStruct->bucketArray);
+        rcx = mapStruct->field30;
     }
 
     // 0x6694212..0x6694227: basic block 102
@@ -3358,7 +3362,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         rcx = *reinterpret_cast<uint64_t*>(rdx + rcx);
         rdx = rbx_node->hash;
         r8 = rbx_node->field18;
-        r9 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x20);
+        r9 = *reinterpret_cast<uint64_t*>(rbx + 0x20);
         if (rdx != *reinterpret_cast<uint64_t*>(rax + 0x10)) {
             goto L_0x669424d;
         }
@@ -3415,7 +3419,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x6694252:;
     {
         auto* rax_node = reinterpret_cast<sub_6693850_rbx*>(rax);
-        rax = rax_node->next;
+        rax = reinterpret_cast<uintptr_t>(rax_node->next);
         auto* next_node = reinterpret_cast<sub_6693850_rbx*>(rax);
         if (rdx == next_node->hash) {
             goto L_0x6694240;
@@ -3472,13 +3476,13 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
         mapStruct->size++;
         auto* rbx_node = reinterpret_cast<sub_6693850_rbx*>(rbx);
         rbx_node->next = reinterpret_cast<void*>(r15);
-        rbx_node->field8 = r15_obj->field8;  // rbx+8 = r15+8
-        *reinterpret_cast<uint64_t*>(r15 + 8) = reinterpret_cast<uint64_t>(rbx);
-        rax = reinterpret_cast<uint64_t>(mapStruct->allocator);
+        *reinterpret_cast<void**>(rbx + 0x08) = r15_obj->field8;  // rbx+8 = r15+8
+        *reinterpret_cast<uint64_t*>(r15 + 8) = static_cast<uint64_t>(rbx);
+        rax = reinterpret_cast<uintptr_t>(mapStruct->allocator);
         r13 &= mapStruct->field30;
         r13 <<= 4;
         rdx = *reinterpret_cast<uint64_t*>(rax + r13);
-        if (rdx == reinterpret_cast<uint64_t>(mapStruct->bucketArray)) {
+        if (rdx == reinterpret_cast<uintptr_t>(mapStruct->bucketArray)) {
             goto L_0x66942c2;
         }
     }
@@ -3493,7 +3497,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
         if (rdx == r15) {
-            r15 = rbp_frame->savedThis;
+            r15 = reinterpret_cast<uintptr_t>(rbp_frame->savedThis);
             goto L_0x66942de;
         }
     }
@@ -3519,7 +3523,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     // -> if jmp goto L_0x66939a0
     L_0x66942b8:;
     {
-        *reinterpret_cast<uint64_t*>(rax + r13 + 8) = reinterpret_cast<uint64_t>(rbx);
+        *reinterpret_cast<uint64_t*>(rax + r13 + 8) = static_cast<uint64_t>(rbx);
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
         r14 = rbp_frame->savedR14_2;
         goto L_0x66939a0;
@@ -3535,10 +3539,10 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x66942c2:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        *reinterpret_cast<uint64_t*>(rax + r13) = reinterpret_cast<uint64_t>(rbx);
-        *reinterpret_cast<uint64_t*>(rax + r13 + 8) = reinterpret_cast<uint64_t>(rbx);
+        *reinterpret_cast<uint64_t*>(rax + r13) = static_cast<uint64_t>(rbx);
+        *reinterpret_cast<uint64_t*>(rax + r13 + 8) = static_cast<uint64_t>(rbx);
         r14 = rbp_frame->savedR14_2;
-        r15 = rbp_frame->savedThis;
+        r15 = reinterpret_cast<uintptr_t>(rbp_frame->savedThis);
         goto L_0x66939a0;
     }
 
@@ -3550,7 +3554,7 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     L_0x66942de:;
     {
         auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
-        *reinterpret_cast<uint64_t*>(rax + r13) = reinterpret_cast<uint64_t>(rbx);
+        *reinterpret_cast<uint64_t*>(rax + r13) = static_cast<uint64_t>(rbx);
         r14 = rbp_frame->savedR14_2;
         goto L_0x66939a0;
     }
@@ -3577,6 +3581,175 @@ uintptr_t sub_6693850(void* self, void* key, void* map) {
     {
         sub_9bc830(0x30);
         goto L_0x6693cc7;
+    }
+
+    // 0x669430e..0x6694320: basic block - allocation failure for large alloc
+    // 0x669430e  mov rcx,[rbp+0x210]
+    // 0x6694315  call 0x9BC830
+    // 0x669431a  nop
+    // 0x669431b  jmp 0x6693E4C
+    // -> if jmp goto L_0x6693e4c
+    L_0x669430e:;
+    {
+        auto* rbp_frame = reinterpret_cast<sub_6693850_rbp*>(reinterpret_cast<uintptr_t>(map) - 0x40);
+        sub_9bc830(rbp_frame->savedAllocSize);
+        goto L_0x6693e4c;
+    }
+
+    // 0x6694320..0x6694331: basic block - allocation failure for second alloc
+    // 0x6694320  mov rcx,r12
+    // 0x6694323  call 0x9BC830
+    // 0x6694328  nop
+    // 0x6694329  xor r15d,r15d
+    // 0x669432c  jmp 0x6693E5B
+    // -> if jmp goto L_0x6693e5b
+    L_0x6694320:;
+    {
+        sub_9bc830(r12);
+        r15 = 0;
+        goto L_0x6693e5b;
+    }
+
+    // 0x6694331..0x669437f: basic block - found existing key, cleanup allocated node
+    // 0x6694331  test r14,r14
+    // 0x6694334  je short 0x669437F
+    // 0x6694336  mov rcx,rbx
+    // 0x6694339  call 0x4DEA990
+    // 0x669433e  mov rsi,[r14+8]
+    // 0x6694342  test rsi,rsi
+    // 0x6694345  je short 0x6694372
+    // 0x6694347  lock dec dword ptr [rsi+8]
+    // 0x669434b  jne short 0x6694372
+    // 0x669434d  mov rax,[rsi]
+    // 0x6694350  mov rax,[rax]
+    // 0x6694353  mov rcx,rsi
+    // 0x6694356  call qword ptr [0xF99FFA0]
+    // 0x669435c  lock dec dword ptr [rsi+0xC]
+    // 0x6694360  jne short 0x6694372
+    // 0x6694362  mov rax,[rsi]
+    // 0x6694365  mov rax,[rax+8]
+    // 0x6694369  mov rcx,rsi
+    // 0x669436c  call qword ptr [0xF99FFA0]
+    //
+    // loc_6694372:
+    // 0x6694372  mov edx,0x278
+    // 0x6694377  mov rcx,r14
+    // 0x669437a  call 0xE935700
+    //
+    // loc_669437f:
+    // 0x669437f  call 0x78ED0
+    // 0x6694384  mov ecx,5
+    // 0x6694389  call 0xEEC5A00
+    // -> if fallthrough goto L_0x6694384
+    L_0x6694331:;
+    {
+        if (r14 != 0) {
+            sub_4dea990(reinterpret_cast<void*>(rbx));
+            void* rsi = *reinterpret_cast<void**>(r14 + 8);
+            if (rsi != nullptr) {
+                if (_InterlockedDecrement(reinterpret_cast<long*>(reinterpret_cast<uintptr_t>(rsi) + 8)) == 0) {
+                    auto* rsi_obj = reinterpret_cast<sub_6693850_rcx*>(rsi);
+                    void** vtable = *reinterpret_cast<void***>(rsi_obj->vtable);
+                    using FreeFn = void(*)(void*);
+                    FreeFn freeFn = reinterpret_cast<FreeFn>(vtable[0]);
+                    freeFn(rsi);
+                    if (_InterlockedDecrement(reinterpret_cast<long*>(reinterpret_cast<uintptr_t>(rsi) + 0xC)) == 0) {
+                        auto* rsi_obj2 = reinterpret_cast<sub_6693850_rcx*>(rsi);
+                        void** vtable2 = *reinterpret_cast<void***>(rsi_obj2->vtable);
+                        using FreeFn2 = void(*)(void*);
+                        FreeFn2 freeFn2 = reinterpret_cast<FreeFn2>(vtable2[1]);
+                        freeFn2(rsi);
+                    }
+                }
+            }
+            sub_e935700(reinterpret_cast<void*>(r14), reinterpret_cast<void*>(0x278));
+        }
+        goto L_0x669437f;
+    }
+
+    // 0x669437f..0x6694384: basic block - cleanup and error
+    // 0x669437f  call 0x78ED0
+    // -> if fallthrough goto L_0x6694384
+    L_0x669437f:;
+    {
+        sub_78ed0();
+        goto L_0x6694384;
+    }
+
+    // 0x6694384..0x669438e: basic block - error path 1
+    // 0x6694384  mov ecx,5
+    // 0x6694389  call 0xEEC5A00
+    // 0x669438e  mov dword ptr [rdi+0x8C],0x7FFFFFFE
+    // -> if fallthrough goto L_0x669438e
+    L_0x6694384:;
+    {
+        sub_eec5a00(5);
+        *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(map) + 0x8C) = 0x7FFFFFFE;
+        goto L_0x669438e;
+    }
+
+    // 0x669438e..0x66943a3: basic block - error path 2
+    // 0x669438e  mov ecx,6
+    // 0x6694393  call 0xEEC5A00
+    // 0x6694398  mov dword ptr [rdi+0x8C],0x7FFFFFFE
+    // 0x66943a2  nop
+    // 0x66943a3  lea rcx,[0xF5B2BCD]
+    // 0x66943aa  call 0xEEC5850
+    // 0x66943af  nop
+    // -> if fallthrough goto L_0x66943a3
+    L_0x669438e:;
+    {
+        sub_eec5a00(6);
+        *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(map) + 0x8C) = 0x7FFFFFFE;
+        goto L_0x66943a3;
+    }
+
+    // 0x66943a3..0x66943b0: basic block - "unordered_map/set too long" error
+    // 0x66943a3  lea rcx,[0xF5B2BCD]
+    // 0x66943aa  call 0xEEC5850
+    // 0x66943af  nop
+    // 0x66943b0  lea rcx,[0xF53078E]
+    // 0x66943b7  call 0xEEC5850
+    // 0x66943bc  nop
+    // -> if fallthrough goto L_0x66943b0
+    L_0x66943a3:;
+    {
+        sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD));
+        goto L_0x66943b0;
+    }
+
+    // 0x66943b0..0x66943bd: basic block - "invalid hash bucket count" error
+    // 0x66943b0  lea rcx,[0xF53078E]
+    // 0x66943b7  call 0xEEC5850
+    // 0x66943bc  nop
+    // 0x66943bd  mov qword ptr [rsp+0x20],0
+    // 0x66943c6  xor ecx,ecx
+    // 0x66943c8  xor edx,edx
+    // 0x66943ca  xor r8d,r8d
+    // 0x66943cd  xor r9d,r9d
+    // 0x66943d0  call qword ptr [0xF9A8C78]
+    // 0x66943d6  int3
+    // -> if fallthrough goto L_0x66943bd
+    L_0x66943b0:;
+    {
+        sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF53078E));
+        goto L_0x66943bd;
+    }
+
+    // 0x66943bd..: basic block - terminate handler
+    // 0x66943bd  mov qword ptr [rsp+0x20],0
+    // 0x66943c6  xor ecx,ecx
+    // 0x66943c8  xor edx,edx
+    // 0x66943ca  xor r8d,r8d
+    // 0x66943cd  xor r9d,r9d
+    // 0x66943d0  call qword ptr [0xF9A8C78]
+    // 0x66943d6  int3
+    L_0x66943bd:;
+    {
+        using TerminateFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
+        auto terminateFn = reinterpret_cast<TerminateFn>(*reinterpret_cast<void**>(native::imageBase() + 0xF9A8C78));
+        terminateFn(0, 0, 0, 0);
+        __debugbreak();
     }
 
     return 0;   // unreachable; kept so the skeleton compiles until every block is translated

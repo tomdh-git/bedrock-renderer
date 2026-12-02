@@ -1,262 +1,221 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
-// Typed state layout(s) for sub_6772110, reverse-engineered from the disassembly
-// of [0x6772110, 0x6772777), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// Typed state layouts for sub_6772110, reverse-engineered from the disassembly
+// of [0x6772110, 0x6772777), Minecraft Windows 1.26.62.01. Offsets, widths and
+// signedness come straight from the instruction operands of that listing.
+// The frame-data block is returned by sub_5aba5c0 (native::ThreadLocalObject_get).
+// Field names describe the access pattern; every offset below is cited in the
+// comments and asserted with offsetof.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Thread-local frame-data block (rsi after 0x6772136). Holds DrawItem pools and
+// three-pointer buffer descriptors {begin, cur, end}.
 #pragma pack(push, 1)
-struct sub_6772110_rcx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 64,slot 97,slot 127,slot 211,slot 220,slot 235,slot 238,slot 274,slot 277  (R/W cited: 0x67721a9:R)
+struct FrameData6772110 {
+    std::uint8_t pad0x000[0x008];    // +0x000..0x007
+    void* buf008_begin;              // +0x008 R 0x677271a
+    void* buf008_end;                // +0x010 R 0x677271e
+    std::uint8_t pad0x018[0x1E0];    // +0x018..0x1F7
+
+    void* buf1F8_begin;              // +0x1F8 R 0x67724de, 0x6772513
+    void* buf1F8_cur;                // +0x200 R/W 0x67724c2, 0x67724d5, 0x677251b
+    void* buf1F8_end;                // +0x208 R 0x67724c9
+    std::uint8_t pad0x210[0xF0];     // +0x210..0x2FF
+
+    void* buf300_begin;              // +0x300 R 0x67725d0, 0x6772604
+    void* buf300_cur;                // +0x308 R/W 0x67725b4, 0x67725c7, 0x677260c
+    void* buf300_end;                // +0x310 R 0x67725bb
+    std::uint8_t pad0x318[0xD8];     // +0x318..0x3EF
+
+    void* buf3F0_begin;              // +0x3F0 R 0x67726b8, 0x67726ef
+    void* buf3F0_cur;                // +0x3F8 R/W 0x677269c, 0x67726af, 0x67726f7
+    void* buf3F0_end;                // +0x400 R 0x67726a3
+    std::uint8_t pad0x408[0x240];    // +0x408..0x647
+
+    void* pool648;                   // +0x648 R 0x677219b, 0x67721ed
+    std::uint32_t pool648_count;     // +0x650 R 0x67721e7
+    std::uint8_t pad0x654[0x0C];     // +0x654..0x65F
+
+    void* pool660;                   // +0x660 R 0x6772202, 0x677221f
+    std::uint32_t pool660_count;     // +0x668 R 0x6772219
+    std::uint8_t pad0x66C[0x24];     // +0x66C..0x68F
+
+    void* buf690_begin;              // +0x690 R 0x677255e, 0x677258d
+    void* buf690_cur;                // +0x698 R/W 0x677253e, 0x6772554, 0x6772587
+    void* buf690_end;                // +0x6A0 R 0x6772545
+    std::uint8_t pad0x6A8[0x30];     // +0x6A8..0x6D7
+
+    void* buf6D8_begin;              // +0x6D8 R 0x6772469, 0x6772497
+    void* buf6D8_cur;                // +0x6E0 R/W 0x677244d, 0x6772460, 0x677249f
+    void* buf6D8_end;                // +0x6E8 R 0x6772454
+    std::uint8_t pad0x6F0[0x60];     // +0x6F0..0x74F
+
+    void* buf750_begin;              // +0x750 R 0x677236b, 0x67723a2
+    void* buf750_cur;                // +0x758 R/W 0x67722fe, 0x6772361, 0x677239c
+    void* buf750_end;                // +0x760 R 0x6772305
+
+    void* buf768_begin;              // +0x768 R 0x6772297, 0x67722c9
+    void* buf768_cur;                // +0x770 R/W 0x677224d, 0x677228a, 0x67722c3
+    void* buf768_end;                // +0x778 R 0x6772254
+
+    void* pool780;                   // +0x780 R 0x6772171, 0x6772186
+    std::uint32_t pool780_count;     // +0x788 R 0x6772180
+    std::uint8_t pad0x78C[0xFC];     // +0x78C..0x887
+
+    void* buf888_begin;              // +0x888 R 0x677264b, 0x6772671
+    void* buf888_cur;                // +0x890 R/W 0x677262f, 0x6772642, 0x6772679
+    void* buf888_end;                // +0x898 R 0x6772636
+
+    void* buf8A0_begin;              // +0x8A0 R 0x67723f7, 0x6772426
+    void* buf8A0_cur;                // +0x8A8 R/W 0x67723d7, 0x67723ed, 0x6772420
+    void* buf8A0_end;                // +0x8B0 R 0x67723de
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Object reached through the game global at 0x1233E1B0. Its first field is a
+// pointer to its method table; the called slot is table entry 2 at +0x10
+// (0x67721a9 mov rax,[rcx]; 0x67721ac mov rax,[rax+0x10]). The object pointer
+// itself is the first argument (rcx) of every such call.
 #pragma pack(push, 1)
-struct sub_6772110_rdx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 64,slot 97,slot 127,slot 211,slot 220,slot 235,slot 238,slot 274,slot 277  (R/W cited: 0x67721ce:R, 0x677223b:R, 0x67722b1:R, 0x67722ec:R, 0x6772382:R, 0x67723c5:R, 0x677240e:R, 0x677243b:R, 0x677247d:R, 0x67724b0:R, 0x67724f2:R, 0x677252c:R, 0x6772575:R, 0x67725a2:R, 0x67725e4:R, 0x677261d:R, 0x677265f:R, 0x677268a:R)
+struct VTableObject6772110 {
+    void** table;                    // +0x00 R 0x67721a9, 0x67721ce, 0x677223b
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// 0x88-byte DrawItem element copied into [rsi+0x770] at 0x677225d..0x677228a.
+// The qword at +0x00 is copied verbatim, the 0x78 bytes at +0x08 are moved by
+// sub_e869ff0, and the qword at +0x80 is moved then cleared in the source.
 #pragma pack(push, 1)
-struct sub_6772110_r8 {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 64,slot 97,slot 127,slot 211,slot 220,slot 235,slot 238,slot 274,slot 277  (R/W cited: 0x677225d:R)
-    std::uint8_t f8;   // // +0x08: std::uint8_t R  (R/W cited: 0x6772267:R)
-    std::uint8_t pad0x09[0x77];   // +0x09..+0x7f padding (no observed access)
-    void* f80;   // // +0x80: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 64,slot 97,slot 127,slot 211,slot 220,slot 235,slot 238,slot 274,slot 277  (R/W cited: 0x6772271:R, 0x677227f:W)
+struct Element88_6772110 {
+    std::uint64_t head;              // +0x00 R/W 0x677225d, 0x6772260
+    std::uint8_t body[0x78];         // +0x08..0x7F moved by sub_e869ff0 (0x677226b)
+    void* tail;                      // +0x80 R/W 0x6772271, 0x6772278, 0x677227f
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// 0x58-byte record copied into [rsi+0x758] at 0x677230e..0x677235d.
+// The listing reads 16 bytes at +0x00, a dword at +0x10, a byte at +0x14,
+// four floats at +0x18/+0x1C/+0x20/+0x24, 16 bytes at +0x28 and +0x38, and an
+// overlapping 16-byte block at +0x47; the record ends at +0x58.
 #pragma pack(push, 1)
-struct sub_6772110_r9 {
-    std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R/W  (R/W cited: 0x6772260:W, 0x6772314:R, 0x6772317:W, 0x67723e7:R, 0x67723ea:W, 0x677254e:R, 0x6772551:W)
-    // // +0x08: std::uint8_t R  (R/W cited: 0x6772263:R)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint32_t f10;   // // +0x10: std::uint32_t R/W  (R/W cited: 0x677230e:R, 0x6772311:W)
-    std::uint8_t f14;   // // +0x14: std::uint8_t R/W  (R/W cited: 0x677231a:R, 0x677231e:W)
-    std::uint8_t pad0x15[0x3];   // +0x15..+0x17 padding (no observed access)
-    float f18;   // // +0x18: float R/W  (R/W cited: 0x6772321:R, 0x6772326:W)
-    float f1c;   // // +0x1c: float R/W  (R/W cited: 0x677232b:R, 0x6772330:W)
-    float f20;   // // +0x20: float R/W  (R/W cited: 0x6772335:R, 0x677233a:W)
-    float f24;   // // +0x24: float R/W  (R/W cited: 0x677233f:R, 0x6772344:W)
-    std::uint64_t f28[2];   // // +0x28: std::uint64_t[2] R/W  (R/W cited: 0x6772349:R, 0x6772355:W)
-    std::uint64_t f38[2];   // // +0x38: std::uint64_t[2] R/W  (R/W cited: 0x677234d:R, 0x6772359:W)
-    // // +0x47: std::uint64_t[2] R/W  (R/W cited: 0x6772351:R, 0x677235d:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint8_t pad0x48[0x38];   // +0x48..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t W  (R/W cited: 0x6772278:W)
+struct Record58_6772110 {
+    std::uint64_t f00[2];            // +0x00 R 0x6772314
+    std::uint32_t f10;               // +0x10 R 0x677230e
+    std::uint8_t f14;                // +0x14 R 0x677231a
+    std::uint8_t pad0x15[0x03];      // +0x15..0x17
+    float f18;                       // +0x18 R 0x6772321
+    float f1c;                       // +0x1C R 0x677232b
+    float f20;                       // +0x20 R 0x6772335
+    float f24;                       // +0x24 R 0x677233f
+    std::uint64_t f28[2];            // +0x28 R 0x6772349
+    std::uint64_t f38[2];            // +0x38..0x47 R 0x677234d
+    std::uint8_t pad0x48[0x10];      // +0x48..0x57 (the +0x47 block overlaps f38)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_6772110_rax {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x67726cf:R, 0x6772708:R, 0x6772757:R)
-    void* f8;   // // +0x08: void* R/RW // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x677271a:R, 0x6772736:RW)
-    void* f10;   // // +0x10: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 64,slot 97,slot 127,slot 211,slot 220,slot 235,slot 238,slot 274,slot 277  (R/W cited: 0x67721ac:R, 0x67721d1:R, 0x677223e:R, 0x67722b4:R, 0x67722ef:R, 0x6772385:R, 0x67723c8:R, 0x6772411:R, 0x677243e:R, 0x6772480:R, 0x67724b3:R, 0x67724f5:R, 0x677252f:R, 0x6772578:R, 0x67725a5:R, 0x67725e7:R, 0x6772620:R, 0x6772662:R, 0x677268d:R, 0x67726d2:R, 0x677270b:R, 0x677271e:R, 0x677275a:R)
-    std::uint8_t pad0x18[0x1e0];   // +0x18..+0x1f7 padding (no observed access)
-    std::uint32_t f1f8;   // // +0x1f8: std::uint32_t R  (R/W cited: 0x67724de:R, 0x6772513:R)
-    std::uint8_t pad0x1fc[0x4];   // +0x1fc..+0x1ff padding (no observed access)
-    void* f200;   // // +0x200: void* R/W // vtable-call slot(s) slot 0  (R/W cited: 0x67724c2:R, 0x67724d5:W, 0x677251b:R)
-    std::uint8_t f208;   // // +0x208: std::uint8_t R  (R/W cited: 0x67724c9:R)
-    std::uint8_t pad0x209[0xf7];   // +0x209..+0x2ff padding (no observed access)
-    std::uint32_t f300;   // // +0x300: std::uint32_t R  (R/W cited: 0x67725d0:R, 0x6772604:R)
-    std::uint8_t pad0x304[0x4];   // +0x304..+0x307 padding (no observed access)
-    void* f308;   // // +0x308: void* R/W // vtable-call slot(s) slot 0  (R/W cited: 0x67725b4:R, 0x67725c7:W, 0x677260c:R)
-    std::uint8_t f310;   // // +0x310: std::uint8_t R  (R/W cited: 0x67725bb:R)
-    std::uint8_t pad0x311[0xdf];   // +0x311..+0x3ef padding (no observed access)
-    std::uint32_t f3f0;   // // +0x3f0: std::uint32_t R  (R/W cited: 0x67726ef:R)
-    std::uint8_t pad0x3f4[0x4];   // +0x3f4..+0x3f7 padding (no observed access)
-    std::uint64_t f3f8;   // // +0x3f8: std::uint64_t R/W  (R/W cited: 0x677269c:R, 0x67726af:W, 0x67726f7:R)
-    std::uint8_t f400;   // // +0x400: std::uint8_t R  (R/W cited: 0x67726a3:R)
-    std::uint8_t pad0x401[0x247];   // +0x401..+0x647 padding (no observed access)
-    std::uint8_t f648;   // // +0x648: std::uint8_t R  (R/W cited: 0x677219b:R, 0x67721ed:R)
-    std::uint8_t pad0x649[0x7];   // +0x649..+0x64f padding (no observed access)
-    std::uint32_t f650;   // // +0x650: std::uint32_t R  (R/W cited: 0x67721e7:R)
-    std::uint8_t pad0x654[0xc];   // +0x654..+0x65f padding (no observed access)
-    std::uint8_t f660;   // // +0x660: std::uint8_t R  (R/W cited: 0x6772202:R, 0x677221f:R)
-    std::uint8_t pad0x661[0x7];   // +0x661..+0x667 padding (no observed access)
-    std::uint32_t f668;   // // +0x668: std::uint32_t R  (R/W cited: 0x6772219:R)
-    std::uint8_t pad0x66c[0x24];   // +0x66c..+0x68f padding (no observed access)
-    std::uint8_t f690;   // // +0x690: std::uint8_t R  (R/W cited: 0x677255e:R, 0x677258d:R)
-    std::uint8_t pad0x691[0x7];   // +0x691..+0x697 padding (no observed access)
-    void* f698;   // // +0x698: void* R/RW // vtable-call slot(s) slot 0  (R/W cited: 0x677253e:R, 0x6772554:RW, 0x6772587:R)
-    std::uint8_t f6a0;   // // +0x6a0: std::uint8_t R  (R/W cited: 0x6772545:R)
-    std::uint8_t pad0x6a1[0x37];   // +0x6a1..+0x6d7 padding (no observed access)
-    std::uint32_t f6d8;   // // +0x6d8: std::uint32_t R  (R/W cited: 0x6772469:R, 0x6772497:R)
-    std::uint8_t pad0x6dc[0x4];   // +0x6dc..+0x6df padding (no observed access)
-    void* f6e0;   // // +0x6e0: void* R/W // vtable-call slot(s) slot 0  (R/W cited: 0x677244d:R, 0x6772460:W, 0x677249f:R)
-    std::uint8_t f6e8;   // // +0x6e8: std::uint8_t R  (R/W cited: 0x6772454:R)
-    std::uint8_t pad0x6e9[0x67];   // +0x6e9..+0x74f padding (no observed access)
-    std::uint8_t f750;   // // +0x750: std::uint8_t R  (R/W cited: 0x677236b:R, 0x67723a2:R)
-    std::uint8_t pad0x751[0x7];   // +0x751..+0x757 padding (no observed access)
-    void* f758;   // // +0x758: void* R/RW // vtable-call slot(s) slot 0  (R/W cited: 0x67722fe:R, 0x6772361:RW, 0x677239c:R)
-    std::uint8_t f760;   // // +0x760: std::uint8_t R  (R/W cited: 0x6772305:R)
-    std::uint8_t pad0x761[0x7];   // +0x761..+0x767 padding (no observed access)
-    std::uint8_t f768;   // // +0x768: std::uint8_t R  (R/W cited: 0x6772297:R, 0x67722c9:R)
-    std::uint8_t pad0x769[0x7];   // +0x769..+0x76f padding (no observed access)
-    std::uint64_t f770;   // // +0x770: std::uint64_t R/RW  (R/W cited: 0x677224d:R, 0x677228a:RW, 0x67722c3:R)
-    std::uint8_t f778;   // // +0x778: std::uint8_t R  (R/W cited: 0x6772254:R)
-    std::uint8_t pad0x779[0x7];   // +0x779..+0x77f padding (no observed access)
-    std::uint8_t f780;   // // +0x780: std::uint8_t R  (R/W cited: 0x6772171:R, 0x6772186:R)
-    std::uint8_t pad0x781[0x7];   // +0x781..+0x787 padding (no observed access)
-    std::uint32_t f788;   // // +0x788: std::uint32_t R  (R/W cited: 0x6772180:R)
-    std::uint8_t pad0x78c[0xfc];   // +0x78c..+0x887 padding (no observed access)
-    std::uint32_t f888;   // // +0x888: std::uint32_t R  (R/W cited: 0x677264b:R, 0x6772671:R)
-    std::uint8_t pad0x88c[0x4];   // +0x88c..+0x88f padding (no observed access)
-    void* f890;   // // +0x890: void* R/W // vtable-call slot(s) slot 0  (R/W cited: 0x677262f:R, 0x6772642:W, 0x6772679:R)
-    std::uint8_t f898;   // // +0x898: std::uint8_t R  (R/W cited: 0x6772636:R)
-    std::uint8_t pad0x899[0x7];   // +0x899..+0x89f padding (no observed access)
-    std::uint8_t f8a0;   // // +0x8a0: std::uint8_t R  (R/W cited: 0x67723f7:R, 0x6772426:R)
-    std::uint8_t pad0x8a1[0x7];   // +0x8a1..+0x8a7 padding (no observed access)
-    void* f8a8;   // // +0x8a8: void* R/RW // vtable-call slot(s) slot 0  (R/W cited: 0x67723d7:R, 0x67723ed:RW, 0x6772420:R)
-    std::uint8_t f8b0;   // // +0x8b0: std::uint8_t R  (R/W cited: 0x67723de:R)
-};
-#pragma pack(pop)
-
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Frame scratch anchored at rbp; only the positive offsets that are actually
+// used as named slots are listed. The 0xC8-byte record built at rbp-0x58 is
+// assembled from the individual negative-offset locals in the body.
 #pragma pack(push, 1)
 struct sub_6772110_rbp {
-    std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] W  (R/W cited: 0x6772159:W)
-    std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] W  (R/W cited: 0x6772155:W)
-    // // +0x1c: std::uint8_t W  (R/W cited: 0x67726fd:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t f20[2];   // // +0x20: std::uint64_t[2] W  (R/W cited: 0x6772151:W)
-    std::uint64_t f30[2];   // // +0x30: std::uint64_t[2] W  (R/W cited: 0x677214d:W, 0x6772612:W)
-    std::uint64_t f40[2];   // // +0x40: std::uint64_t[2] W  (R/W cited: 0x6772149:W)
-    // // +0x46: std::uint8_t W  (R/W cited: 0x6772521:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t f50[2];   // // +0x50: std::uint64_t[2] W  (R/W cited: 0x6772145:W)
-    std::uint64_t f60[2];   // // +0x60: std::uint64_t[2] W  (R/W cited: 0x6772141:W)
-    std::uint8_t pad0x70[0x7];   // +0x70..+0x76 padding (no observed access)
-    std::uint8_t f77;   // // +0x77: std::uint8_t R/W  (R/W cited: 0x67721b8:W, 0x67721d5:R, 0x677224a:W, 0x67722b8:R, 0x67722fb:W, 0x6772389:R, 0x67723d4:W, 0x6772415:R, 0x677244a:W, 0x6772484:R, 0x67724bf:W, 0x67724f9:R, 0x677253b:W, 0x677257c:R, 0x67725b1:W, 0x67725eb:R, 0x677262c:W, 0x6772666:R, 0x6772699:W, 0x67726d6:R, 0x6772717:W, 0x677275e:R)
-    std::uint64_t f78;   // // +0x78: std::uint64_t W  (R/W cited: 0x6772125:W)
-    std::uint8_t pad0x80[0x50];   // +0x80..+0xcf padding (no observed access)
-    std::uint64_t fd0;   // // +0xd0: std::uint64_t R  (R/W cited: 0x67721e0:R)
-    std::uint64_t fd8;   // // +0xd8: std::uint64_t R  (R/W cited: 0x67722cf:R)
-    std::uint64_t fe0;   // // +0xe0: std::uint64_t R  (R/W cited: 0x67723a8:R)
-    std::uint64_t fe8;   // // +0xe8: std::uint64_t R  (R/W cited: 0x6772504:R)
+    std::uint64_t f00[2];            // +0x00 W 0x6772159
+    std::uint64_t f10[2];            // +0x10 W 0x6772155
+    std::uint64_t f20[2];            // +0x20 W 0x6772151
+    std::uint64_t f30[2];            // +0x30 W 0x677214d, 0x6772612
+    std::uint64_t f40[2];            // +0x40 W 0x6772149
+    std::uint64_t f50[2];            // +0x50 W 0x6772145
+    std::uint64_t f60[2];            // +0x60 W 0x6772141
+    std::uint8_t pad0x70[0x07];      // +0x70..0x76
+    std::uint8_t f77;                // +0x77 R/W 0x67721b8, 0x67721d5
+    std::uint64_t f78;               // +0x78 W 0x6772125 (cookie -2)
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_6772110_rsp {
-    std::uint8_t pad0x00[0x80];   // +0x00..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t R  (R/W cited: 0x677211d:R)
+    std::uint8_t pad0x00[0x80];      // +0x00..0x7F
+    std::uint8_t f80;                // +0x80 R 0x677211d
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(FrameData6772110, buf008_begin) == 0x008, "FrameData6772110 buf008_begin at +0x008");
+static_assert(offsetof(FrameData6772110, buf008_end) == 0x010, "FrameData6772110 buf008_end at +0x010");
+static_assert(offsetof(FrameData6772110, buf1F8_begin) == 0x1F8, "FrameData6772110 buf1F8_begin at +0x1F8");
+static_assert(offsetof(FrameData6772110, buf1F8_cur) == 0x200, "FrameData6772110 buf1F8_cur at +0x200");
+static_assert(offsetof(FrameData6772110, buf1F8_end) == 0x208, "FrameData6772110 buf1F8_end at +0x208");
+static_assert(offsetof(FrameData6772110, buf300_begin) == 0x300, "FrameData6772110 buf300_begin at +0x300");
+static_assert(offsetof(FrameData6772110, buf300_cur) == 0x308, "FrameData6772110 buf300_cur at +0x308");
+static_assert(offsetof(FrameData6772110, buf300_end) == 0x310, "FrameData6772110 buf300_end at +0x310");
+static_assert(offsetof(FrameData6772110, buf3F0_begin) == 0x3F0, "FrameData6772110 buf3F0_begin at +0x3F0");
+static_assert(offsetof(FrameData6772110, buf3F0_cur) == 0x3F8, "FrameData6772110 buf3F0_cur at +0x3F8");
+static_assert(offsetof(FrameData6772110, buf3F0_end) == 0x400, "FrameData6772110 buf3F0_end at +0x400");
+static_assert(offsetof(FrameData6772110, pool648) == 0x648, "FrameData6772110 pool648 at +0x648");
+static_assert(offsetof(FrameData6772110, pool648_count) == 0x650, "FrameData6772110 pool648_count at +0x650");
+static_assert(offsetof(FrameData6772110, pool660) == 0x660, "FrameData6772110 pool660 at +0x660");
+static_assert(offsetof(FrameData6772110, pool660_count) == 0x668, "FrameData6772110 pool660_count at +0x668");
+static_assert(offsetof(FrameData6772110, buf690_begin) == 0x690, "FrameData6772110 buf690_begin at +0x690");
+static_assert(offsetof(FrameData6772110, buf690_cur) == 0x698, "FrameData6772110 buf690_cur at +0x698");
+static_assert(offsetof(FrameData6772110, buf690_end) == 0x6A0, "FrameData6772110 buf690_end at +0x6A0");
+static_assert(offsetof(FrameData6772110, buf6D8_begin) == 0x6D8, "FrameData6772110 buf6D8_begin at +0x6D8");
+static_assert(offsetof(FrameData6772110, buf6D8_cur) == 0x6E0, "FrameData6772110 buf6D8_cur at +0x6E0");
+static_assert(offsetof(FrameData6772110, buf6D8_end) == 0x6E8, "FrameData6772110 buf6D8_end at +0x6E8");
+static_assert(offsetof(FrameData6772110, buf750_begin) == 0x750, "FrameData6772110 buf750_begin at +0x750");
+static_assert(offsetof(FrameData6772110, buf750_cur) == 0x758, "FrameData6772110 buf750_cur at +0x758");
+static_assert(offsetof(FrameData6772110, buf750_end) == 0x760, "FrameData6772110 buf750_end at +0x760");
+static_assert(offsetof(FrameData6772110, buf768_begin) == 0x768, "FrameData6772110 buf768_begin at +0x768");
+static_assert(offsetof(FrameData6772110, buf768_cur) == 0x770, "FrameData6772110 buf768_cur at +0x770");
+static_assert(offsetof(FrameData6772110, buf768_end) == 0x778, "FrameData6772110 buf768_end at +0x778");
+static_assert(offsetof(FrameData6772110, pool780) == 0x780, "FrameData6772110 pool780 at +0x780");
+static_assert(offsetof(FrameData6772110, pool780_count) == 0x788, "FrameData6772110 pool780_count at +0x788");
+static_assert(offsetof(FrameData6772110, buf888_begin) == 0x888, "FrameData6772110 buf888_begin at +0x888");
+static_assert(offsetof(FrameData6772110, buf888_cur) == 0x890, "FrameData6772110 buf888_cur at +0x890");
+static_assert(offsetof(FrameData6772110, buf888_end) == 0x898, "FrameData6772110 buf888_end at +0x898");
+static_assert(offsetof(FrameData6772110, buf8A0_begin) == 0x8A0, "FrameData6772110 buf8A0_begin at +0x8A0");
+static_assert(offsetof(FrameData6772110, buf8A0_cur) == 0x8A8, "FrameData6772110 buf8A0_cur at +0x8A8");
+static_assert(offsetof(FrameData6772110, buf8A0_end) == 0x8B0, "FrameData6772110 buf8A0_end at +0x8B0");
+static_assert(sizeof(FrameData6772110) >= 0x8B1, "FrameData6772110 size lower bound");
 
-static_assert(offsetof(sub_6772110_rcx, f0) == 0x0, "sub_0x6772110 rcx+0x0 field");
-static_assert(sizeof(sub_6772110_rcx) >= 0x8, "sub_0x6772110 rcx sizeof lower bound");
+static_assert(offsetof(VTableObject6772110, table) == 0x00, "VTableObject6772110 table at +0x00");
+static_assert(sizeof(VTableObject6772110) >= 0x08, "VTableObject6772110 size lower bound");
 
-static_assert(offsetof(sub_6772110_rdx, f0) == 0x0, "sub_0x6772110 rdx+0x0 field");
-static_assert(sizeof(sub_6772110_rdx) >= 0x8, "sub_0x6772110 rdx sizeof lower bound");
+static_assert(offsetof(Element88_6772110, head) == 0x00, "Element88_6772110 head at +0x00");
+static_assert(offsetof(Element88_6772110, body) == 0x08, "Element88_6772110 body at +0x08");
+static_assert(offsetof(Element88_6772110, tail) == 0x80, "Element88_6772110 tail at +0x80");
+static_assert(sizeof(Element88_6772110) >= 0x88, "Element88_6772110 size lower bound");
 
-static_assert(offsetof(sub_6772110_r8, f0) == 0x0, "sub_0x6772110 r8+0x0 field");
-static_assert(offsetof(sub_6772110_r8, f8) == 0x8, "sub_0x6772110 r8+0x8 field");
-static_assert(offsetof(sub_6772110_r8, f80) == 0x80, "sub_0x6772110 r8+0x80 field");
-static_assert(sizeof(sub_6772110_r8) >= 0x88, "sub_0x6772110 r8 sizeof lower bound");
+static_assert(offsetof(Record58_6772110, f00) == 0x00, "Record58_6772110 f00 at +0x00");
+static_assert(offsetof(Record58_6772110, f10) == 0x10, "Record58_6772110 f10 at +0x10");
+static_assert(offsetof(Record58_6772110, f14) == 0x14, "Record58_6772110 f14 at +0x14");
+static_assert(offsetof(Record58_6772110, f18) == 0x18, "Record58_6772110 f18 at +0x18");
+static_assert(offsetof(Record58_6772110, f1c) == 0x1C, "Record58_6772110 f1c at +0x1C");
+static_assert(offsetof(Record58_6772110, f20) == 0x20, "Record58_6772110 f20 at +0x20");
+static_assert(offsetof(Record58_6772110, f24) == 0x24, "Record58_6772110 f24 at +0x24");
+static_assert(offsetof(Record58_6772110, f28) == 0x28, "Record58_6772110 f28 at +0x28");
+static_assert(offsetof(Record58_6772110, f38) == 0x38, "Record58_6772110 f38 at +0x38");
+static_assert(sizeof(Record58_6772110) >= 0x58, "Record58_6772110 size lower bound");
 
-static_assert(offsetof(sub_6772110_r9, f0) == 0x0, "sub_0x6772110 r9+0x0 field");
-static_assert(offsetof(sub_6772110_r9, f10) == 0x10, "sub_0x6772110 r9+0x10 field");
-static_assert(offsetof(sub_6772110_r9, f14) == 0x14, "sub_0x6772110 r9+0x14 field");
-static_assert(offsetof(sub_6772110_r9, f18) == 0x18, "sub_0x6772110 r9+0x18 field");
-static_assert(offsetof(sub_6772110_r9, f1c) == 0x1c, "sub_0x6772110 r9+0x1c field");
-static_assert(offsetof(sub_6772110_r9, f20) == 0x20, "sub_0x6772110 r9+0x20 field");
-static_assert(offsetof(sub_6772110_r9, f24) == 0x24, "sub_0x6772110 r9+0x24 field");
-static_assert(offsetof(sub_6772110_r9, f28) == 0x28, "sub_0x6772110 r9+0x28 field");
-static_assert(offsetof(sub_6772110_r9, f38) == 0x38, "sub_0x6772110 r9+0x38 field");
-static_assert(offsetof(sub_6772110_r9, f80) == 0x80, "sub_0x6772110 r9+0x80 field");
-static_assert(sizeof(sub_6772110_r9) >= 0x81, "sub_0x6772110 r9 sizeof lower bound");
+static_assert(offsetof(sub_6772110_rbp, f00) == 0x00, "sub_6772110_rbp f00 at +0x00");
+static_assert(offsetof(sub_6772110_rbp, f10) == 0x10, "sub_6772110_rbp f10 at +0x10");
+static_assert(offsetof(sub_6772110_rbp, f20) == 0x20, "sub_6772110_rbp f20 at +0x20");
+static_assert(offsetof(sub_6772110_rbp, f30) == 0x30, "sub_6772110_rbp f30 at +0x30");
+static_assert(offsetof(sub_6772110_rbp, f40) == 0x40, "sub_6772110_rbp f40 at +0x40");
+static_assert(offsetof(sub_6772110_rbp, f50) == 0x50, "sub_6772110_rbp f50 at +0x50");
+static_assert(offsetof(sub_6772110_rbp, f60) == 0x60, "sub_6772110_rbp f60 at +0x60");
+static_assert(offsetof(sub_6772110_rbp, f77) == 0x77, "sub_6772110_rbp f77 at +0x77");
+static_assert(offsetof(sub_6772110_rbp, f78) == 0x78, "sub_6772110_rbp f78 at +0x78");
+static_assert(sizeof(sub_6772110_rbp) >= 0x80, "sub_6772110_rbp size lower bound");
 
-static_assert(offsetof(sub_6772110_rax, f0) == 0x0, "sub_0x6772110 rax+0x0 field");
-static_assert(offsetof(sub_6772110_rax, f8) == 0x8, "sub_0x6772110 rax+0x8 field");
-static_assert(offsetof(sub_6772110_rax, f10) == 0x10, "sub_0x6772110 rax+0x10 field");
-static_assert(offsetof(sub_6772110_rax, f1f8) == 0x1f8, "sub_0x6772110 rax+0x1f8 field");
-static_assert(offsetof(sub_6772110_rax, f200) == 0x200, "sub_0x6772110 rax+0x200 field");
-static_assert(offsetof(sub_6772110_rax, f208) == 0x208, "sub_0x6772110 rax+0x208 field");
-static_assert(offsetof(sub_6772110_rax, f300) == 0x300, "sub_0x6772110 rax+0x300 field");
-static_assert(offsetof(sub_6772110_rax, f308) == 0x308, "sub_0x6772110 rax+0x308 field");
-static_assert(offsetof(sub_6772110_rax, f310) == 0x310, "sub_0x6772110 rax+0x310 field");
-static_assert(offsetof(sub_6772110_rax, f3f0) == 0x3f0, "sub_0x6772110 rax+0x3f0 field");
-static_assert(offsetof(sub_6772110_rax, f3f8) == 0x3f8, "sub_0x6772110 rax+0x3f8 field");
-static_assert(offsetof(sub_6772110_rax, f400) == 0x400, "sub_0x6772110 rax+0x400 field");
-static_assert(offsetof(sub_6772110_rax, f648) == 0x648, "sub_0x6772110 rax+0x648 field");
-static_assert(offsetof(sub_6772110_rax, f650) == 0x650, "sub_0x6772110 rax+0x650 field");
-static_assert(offsetof(sub_6772110_rax, f660) == 0x660, "sub_0x6772110 rax+0x660 field");
-static_assert(offsetof(sub_6772110_rax, f668) == 0x668, "sub_0x6772110 rax+0x668 field");
-static_assert(offsetof(sub_6772110_rax, f690) == 0x690, "sub_0x6772110 rax+0x690 field");
-static_assert(offsetof(sub_6772110_rax, f698) == 0x698, "sub_0x6772110 rax+0x698 field");
-static_assert(offsetof(sub_6772110_rax, f6a0) == 0x6a0, "sub_0x6772110 rax+0x6a0 field");
-static_assert(offsetof(sub_6772110_rax, f6d8) == 0x6d8, "sub_0x6772110 rax+0x6d8 field");
-static_assert(offsetof(sub_6772110_rax, f6e0) == 0x6e0, "sub_0x6772110 rax+0x6e0 field");
-static_assert(offsetof(sub_6772110_rax, f6e8) == 0x6e8, "sub_0x6772110 rax+0x6e8 field");
-static_assert(offsetof(sub_6772110_rax, f750) == 0x750, "sub_0x6772110 rax+0x750 field");
-static_assert(offsetof(sub_6772110_rax, f758) == 0x758, "sub_0x6772110 rax+0x758 field");
-static_assert(offsetof(sub_6772110_rax, f760) == 0x760, "sub_0x6772110 rax+0x760 field");
-static_assert(offsetof(sub_6772110_rax, f768) == 0x768, "sub_0x6772110 rax+0x768 field");
-static_assert(offsetof(sub_6772110_rax, f770) == 0x770, "sub_0x6772110 rax+0x770 field");
-static_assert(offsetof(sub_6772110_rax, f778) == 0x778, "sub_0x6772110 rax+0x778 field");
-static_assert(offsetof(sub_6772110_rax, f780) == 0x780, "sub_0x6772110 rax+0x780 field");
-static_assert(offsetof(sub_6772110_rax, f788) == 0x788, "sub_0x6772110 rax+0x788 field");
-static_assert(offsetof(sub_6772110_rax, f888) == 0x888, "sub_0x6772110 rax+0x888 field");
-static_assert(offsetof(sub_6772110_rax, f890) == 0x890, "sub_0x6772110 rax+0x890 field");
-static_assert(offsetof(sub_6772110_rax, f898) == 0x898, "sub_0x6772110 rax+0x898 field");
-static_assert(offsetof(sub_6772110_rax, f8a0) == 0x8a0, "sub_0x6772110 rax+0x8a0 field");
-static_assert(offsetof(sub_6772110_rax, f8a8) == 0x8a8, "sub_0x6772110 rax+0x8a8 field");
-static_assert(offsetof(sub_6772110_rax, f8b0) == 0x8b0, "sub_0x6772110 rax+0x8b0 field");
-static_assert(sizeof(sub_6772110_rax) >= 0x8b1, "sub_0x6772110 rax sizeof lower bound");
+static_assert(offsetof(sub_6772110_rsp, f80) == 0x80, "sub_6772110_rsp f80 at +0x80");
+static_assert(sizeof(sub_6772110_rsp) >= 0x81, "sub_6772110_rsp size lower bound");
 
-static_assert(offsetof(sub_6772110_rbp, f0) == 0x0, "sub_0x6772110 rbp+0x0 field");
-static_assert(offsetof(sub_6772110_rbp, f10) == 0x10, "sub_0x6772110 rbp+0x10 field");
-static_assert(offsetof(sub_6772110_rbp, f20) == 0x20, "sub_0x6772110 rbp+0x20 field");
-static_assert(offsetof(sub_6772110_rbp, f30) == 0x30, "sub_0x6772110 rbp+0x30 field");
-static_assert(offsetof(sub_6772110_rbp, f40) == 0x40, "sub_0x6772110 rbp+0x40 field");
-static_assert(offsetof(sub_6772110_rbp, f50) == 0x50, "sub_0x6772110 rbp+0x50 field");
-static_assert(offsetof(sub_6772110_rbp, f60) == 0x60, "sub_0x6772110 rbp+0x60 field");
-static_assert(offsetof(sub_6772110_rbp, f77) == 0x77, "sub_0x6772110 rbp+0x77 field");
-static_assert(offsetof(sub_6772110_rbp, f78) == 0x78, "sub_0x6772110 rbp+0x78 field");
-static_assert(offsetof(sub_6772110_rbp, fd0) == 0xd0, "sub_0x6772110 rbp+0xd0 field");
-static_assert(offsetof(sub_6772110_rbp, fd8) == 0xd8, "sub_0x6772110 rbp+0xd8 field");
-static_assert(offsetof(sub_6772110_rbp, fe0) == 0xe0, "sub_0x6772110 rbp+0xe0 field");
-static_assert(offsetof(sub_6772110_rbp, fe8) == 0xe8, "sub_0x6772110 rbp+0xe8 field");
-static_assert(sizeof(sub_6772110_rbp) >= 0xf0, "sub_0x6772110 rbp sizeof lower bound");
-
-static_assert(offsetof(sub_6772110_rsp, f80) == 0x80, "sub_0x6772110 rsp+0x80 field");
-static_assert(sizeof(sub_6772110_rsp) >= 0x81, "sub_0x6772110 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI), recovered from the prologue:
-//   rcx = self   -> passed to sub_5aba5c0
-//   rdx = a2     -> copied to r14
-//   r8  = a3     -> copied to rbx
-//   r9  = a4     -> copied to rdi
-//   return       -> RAX (pointer returned by the final memcpy/sub_5aba6d0 path)
-void* sub_6772110(void* self, void* a2, void* a3, void* a4);
+// Signature (x64 Microsoft ABI): rcx=self, rdx=a2, r8=a3, r9=a4, and the four
+// stack arguments at [rbp+0xD0], [rbp+0xD8], [rbp+0xE0], [rbp+0xE8] (a5..a8).
+// Return value is RAX (the final memcpy result or the sub_5aba6d0 result).
+void* sub_6772110(void* self, void* a2, void* a3, void* a4,
+                  void* a5, void* a6, void* a7, void* a8);
 
 } // namespace native::helpers

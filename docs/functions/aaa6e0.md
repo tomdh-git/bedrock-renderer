@@ -74,3 +74,7 @@ No allocation; reads/writes only the pointer-chained object graph reachable from
 - Static: `python tools/sigs/liftcheck.py 0xaaa6e0` must print `LIFTCHECK OK 0xaaa6e0`. Blocked: sub_a89240 is outside both tables (see CLOSES? below).
 - The struct layout constants are asserted via `static_assert` in `sub_aaa6e0.h` (ABI contract; no single game struct defined).
 - The `LIFT_FN` registry entry is in `sub_aaa6e0.cpp`.
+\n## Reversed source (complete)\n\nThe lift is in src/client/features/render/native/helpers/sub_aaa6e0.cpp. Its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_aaa6e0.h.\n
+## Reversed source (complete)
+
+The lift is in src/client/features/render/native/helpers/sub_aaa6e0.cpp. Its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_aaa6e0.h.

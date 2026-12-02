@@ -13,8 +13,8 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_56b68c0_rcx {
     void* begin;        // +0x00: buffer begin pointer, R/W
-    std::uint64_t end;  // +0x08: buffer end pointer (as offset from begin), R/W
-    std::uint64_t capacity_end; // +0x10: capacity end pointer (as offset from begin), R/W
+    void* end;  // +0x08: buffer end pointer, R/W
+    void* capacity_end; // +0x10: capacity end pointer, R/W
 };
 #pragma pack(pop)
 

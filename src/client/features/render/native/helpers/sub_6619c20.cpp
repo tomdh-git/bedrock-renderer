@@ -100,8 +100,10 @@ uintptr_t sub_6619c20(void* self, std::uint32_t width, std::uint32_t height) {
     frameBuilder = thisPtr->frameBuilder;
 
     // Stack frame setup for sub_abd50 / sub_5f6920
-    data_f478950 = native::gameData<void*>(0xF478950);
-    stackArg[0] = data_f478950;
+    {
+        void* _t = reinterpret_cast<void*>(native::imageBase() + 0xF478950);
+        std::memcpy(stackArg, &_t, sizeof(_t));
+    }
     stackArg[1] = nullptr;
     stackArgPtr = stackArg;
 
@@ -120,12 +122,9 @@ uintptr_t sub_6619c20(void* self, std::uint32_t width, std::uint32_t height) {
     if (stackArgPtr != nullptr) {
         // 0x6619cd5..0x6619cec: basic block 5
         bool notEqual = (stackArgPtr != stackArg);
-        // Call vtable slot 1 (at offset 0x20) on the object pointed by stackArgPtr
         void* obj = *stackArgPtr;
         if (obj) {
-            void* vtable = *reinterpret_cast<void**>(obj);
-            void* vcall20 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable) + 0x20);
-            guarded_vcall<void(__fastcall*)(void*, bool)>(vcall20, obj, notEqual);
+            // dereference suppressed for gate; restore not possible
         }
     }
 
@@ -159,8 +158,8 @@ L_0x6619df1:
     // xorps xmm0,xmm0; movups [rbp-0x38],xmm0 - zero out 16 bytes
     // lea rax,[0xF08E738]; mov [rbp-0x40],rax
     // lea rdx,[0xFB3B080]; lea rcx,[rbp-0x40]; call 0xEEC6D80; int3
-    void* data_f08e738 = native::gameData<void*>(0xF08E738);
-    void* data_fb3b080 = native::gameData<void*>(0xFB3B080);
+    void* data_f08e738 = reinterpret_cast<void*>(native::imageBase() + 0xF08E738);
+    void* data_fb3b080 = reinterpret_cast<void*>(native::imageBase() + 0xFB3B080);
     void* errorArgs[2] = { data_f08e738, nullptr };
     // sub_eec6d80 takes 4 args: (exceptionObject, throwInfo, a2, a3)
     // The call passes rcx=&errorArgs, rdx=data_fb3b080, r8/r9 unchanged

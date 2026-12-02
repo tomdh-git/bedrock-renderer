@@ -79,11 +79,11 @@ void* sub_c28f380(void* self, void* arg2, std::uint32_t arg3) {
     // 0xc28f3e0  mov [rbp-0x40],rax
     frame.param_struct_ptr_40 = 0x100000001;
     // 0xc28f3e4  mov dword ptr [rbp-0x38],0x1C
-    // (in overlap padding region, not separately modeled)
+    *reinterpret_cast<std::uint32_t*>(frame.pad0x08) = 0x1C;
     // 0xc28f3eb  lea r9,[0xF7CE003]                            ; "Missing Texture 2D"
     // 0xc28f3f2  mov edx,0x12
     // 0xc28f3f7  call 0x9D6D0                                  ; -> sub_9d6d0
-    sub_9d6d0(str.buffer, 0x12, native::gameData<const char*>(0xF7CE003));
+    sub_9d6d0(str.buffer, 0x12, reinterpret_cast<const char*>(native::imageBase() + 0xF7CE003));
     // 0xc28f3fc  nop
     // 0xc28f3fd  mov [rbp-8],ebx
     frame.arg3_save = ebx;
@@ -108,7 +108,7 @@ void* sub_c28f380(void* self, void* arg2, std::uint32_t arg3) {
     // 0xc28f422  lea rdx,[rax+1]
     // 0xc28f426  cmp rdx,0x1000
     // 0xc28f42d  jb short 0xC28F44A                            ; -> if rdx < 0x1000 goto L_0xc28f44a
-    str.capacity = *reinterpret_cast<std::uint64_t*>(str.buffer);  // rcx = [rbp-0x28] (heap pointer for large strings)
+    rcx = *reinterpret_cast<std::uint64_t*>(str.buffer);  // rcx = [rbp-0x28] (heap pointer for large strings)
     rdx = rax + 1;
     if (rdx < 0x1000) {
         goto L_0xc28f44a;
@@ -120,8 +120,8 @@ void* sub_c28f380(void* self, void* arg2, std::uint32_t arg3) {
     // 0xc28f437  sub rcx,r8
     // 0xc28f43a  cmp rcx,0x20
     // 0xc28f43e  jae short 0xC28F45B                           ; -> if rcx >= 0x20 goto L_0xc28f45b
-    r8 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(str.capacity) - 8);
-    rcx = str.capacity - 8;
+    r8 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rcx) - 8);
+    rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
         goto L_0xc28f45b;

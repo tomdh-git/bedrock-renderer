@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x663c280` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x663c280`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.663c280: lift the function at 0x663c280 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-Every block of sub_663c280.cpp is translated; do NOT rewrite it. Fix only the errors, small edits, rerun python tools/ctx/gate.py 0x663c280 after each. (1) 23 x C2440 'void *' to integer: the destination is an integer register, so add the cast at the assignment (static_cast of reinterpret_cast<uintptr_t>(p)) or change that variable's declared type to uintptr_t once. (2) C2664 at sub_eec6ec0: argument 3 is size_t, pass reinterpret_cast<size_t>(p). (3) C2039 f118 missing in the rbp struct: add the member at offset 0x118 with padding. (4) The .cpp reads the slot 0xF99FFA0: that is the guard dispatch; call the value the listing has in RAX instead. (5) Append '## Reversed source (complete)' naming the source file to docs/functions/663c280.md. Then GATE OK and write the report.
+The source src/client/features/render/native/helpers/sub_663c280.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads G f0f9c50: the game only takes the address of 0xf0f9c50 (lea): use imageBase() + 0xf0f9c50 itself, do not load from it. Then run python tools/ctx/pathcheck.py X4.663c280 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -29,7 +34,7 @@ X7.a77be0		lifted header: src/client/features/render/native\helpers\sub_a77be0.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x663c280
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=663c280.md:ec97216f97ebdb33afebf2a5d6ad60106fbb4e3c1cdd5c88bb653ac5dd649480,liftsrc=sub_663c280.cpp:066a0234dbb44b2f79880293575a35eb5ebf01a38ada036edd76e1a319212223,liftsrc=sub_663c280.h:92875c0d20ab3119cea517198b482d12e4bb0d814a19f28292aa19ded72a9f87,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=663c280.md:bf557c682d9cdd7c5bdb117b1cb458c2f655367562e44ba392dd06891eb69826,liftsrc=sub_663c280.cpp:1525164ce45db90505b0d31e95c6a1096ef42cdb12317b7358c232c5dcec88ef,liftsrc=sub_663c280.h:bf20d10959e442759c964e44bab4b332d3ca4e5425675e2698f27efc210961bb,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x663c280
@@ -1287,7 +1292,7 @@ struct sub_663c280_rbp {
     std::uint64_t ff8;   // // +0xf8: std::uint64_t R/W  (R/W cited: 0x663c4c4:W, 0x663cb84:R, 0x663cb8b:W, 0x663cde8:R)
     void* f100[2];   // // +0x100: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c4db:W, 0x663c72e:R, 0x663cbe2:W, 0x663cda4:R)
     std::uint64_t f110[2];   // // +0x110: std::uint64_t[2] W  (R/W cited: 0x663c4d4:W, 0x663cbcc:W)
-    // // +0x118: std::uint64_t R/W  (R/W cited: 0x663cbd7:W, 0x663cd97:R)   [subsumed by earlier field; overlapping access, no separate field]
+    // // +0x118: std::uint64_t R/W  (R/W cited: 0x663cbd7:W, 0x663cd97:R)   [subsumed by f110[1]; overlapping access, no separate field]
     void* f120;   // // +0x120: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x663c4a4:W, 0x663ce1c:R)
     std::uint8_t pad0x128[0x8];   // +0x128..+0x12f padding (no observed access)
     std::uint64_t f130;   // // +0x130: std::uint64_t R/W  (R/W cited: 0x663c4ab:W, 0x663ce28:R)
@@ -1565,10 +1570,17 @@ static uint64_t mulhi_u64(uint64_t a, uint64_t b) {
 
 uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     using MallocFn = void* (*)(void*, uintptr_t);
-    // Vendor thunk via data slot 0xF99FFA0 (sub_eea6040). Read the slot value
-    // through imageBase(); never hardcode the raw slot address.
-    uintptr_t g_slot = *reinterpret_cast<uintptr_t*>(native::imageBase() + 0xF99FFA0);
-    auto g_indirect = reinterpret_cast<MallocFn>(g_slot);
+    // Vendor thunk via data slot 0xF99FFA0 (sub_eea6040). The listing calls
+    // `call qword ptr [0xF99FFA0]` after loading RAX = obj[0][slot] (a vtable
+    // slot); call that RAX value, never the slot address itself.
+    auto slot0 = [](void* obj) -> MallocFn {
+        return reinterpret_cast<MallocFn>(*reinterpret_cast<void**>(
+            *reinterpret_cast<void**>(obj)));
+    };
+    auto slot1 = [](void* obj) -> MallocFn {
+        return reinterpret_cast<MallocFn>(*reinterpret_cast<void**>(
+            reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(obj)) + 8));
+    };
 
     // Data-slot constants in the 0xF000000..0x1383E000 range must be stored
     // via function-local static volatile std::uint32_t (no extern globals).
@@ -1701,7 +1713,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if ret == 0 goto L_0x663cf22 else goto L_0x663c35b
     L_0x663c333:;
     {
-        rsi = g_indirect(g_global_ptr, r12 + 0x27);
+        rsi = slot1(g_global_ptr)(g_global_ptr, r12 + 0x27);
         if (!rsi) goto L_0x663cf22;
         goto L_0x663c35b;
     }
@@ -1744,7 +1756,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if ret == 0 goto L_0x663cf2f else goto L_0x663c396
     L_0x663c373:;
     {
-        r15 = g_indirect(g_global_ptr, r12);
+        r15 = slot1(g_global_ptr)(g_global_ptr, r12);
         if (!r15) goto L_0x663cf2f;
         goto L_0x663c396;
     }
@@ -1913,7 +1925,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663c503:;
     {
         s.f190 = 0;
-        rdi = g_indirect(g_global_ptr, 0x20);
+        rdi = slot1(g_global_ptr)(g_global_ptr, 0x20);
         if (!rdi) goto L_0x663ced2;
         goto L_0x663c534;
     }
@@ -1975,7 +1987,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663c5b7:;
     {
         s.f1f0 = nullptr;
-        rsi = g_indirect(g_global_ptr, 0x30);
+        rsi = slot1(g_global_ptr)(g_global_ptr, 0x30);
         if (!rsi) goto L_0x663cee2;
         goto L_0x663c5e4;
     }
@@ -1995,7 +2007,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x18) = 0;
         s.f210 = reinterpret_cast<uint64_t>(rsi);
         *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x20) = 0;
-        rbx = g_indirect(g_global_ptr, 0x70);
+        rbx = slot1(g_global_ptr)(g_global_ptr, 0x70);
         if (!rbx) goto L_0x663cef2;
         goto L_0x663c642;
     }
@@ -2015,11 +2027,11 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x60) = 0;
         *reinterpret_cast<uint16_t*>(rbx) = 0xFFFF;
         *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(rbx) + 0xC) = 0xFFFF;
-        reinterpret_cast<sub_663c280_rcx*>(s.f210)->f28 = rbx;
+        reinterpret_cast<sub_663c280_rcx*>(reinterpret_cast<void*>(static_cast<uintptr_t>(s.f210)))->f28 = reinterpret_cast<uint8_t>(rbx);
         s.f1f0 = s.f1e8;
         {
             void* old = rbx;
-            rbx = reinterpret_cast<void*>(s.f1f8);
+            rbx = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8));
             s.f1f8 = s.f210;
             if (old) {
                 if (--(*reinterpret_cast<int32_t*>(reinterpret_cast<uintptr_t>(old) + 8)) == 0) {
@@ -2048,7 +2060,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663c69d:;
     {
         rax = *reinterpret_cast<void**>(*reinterpret_cast<void**>(rbx));
-        g_indirect(rbx, reinterpret_cast<uintptr_t>(rax));
+        slot0(rbx)(rbx, reinterpret_cast<uintptr_t>(rax));
         if (--(*reinterpret_cast<int32_t*>(reinterpret_cast<uintptr_t>(rbx) + 0xC)) != 0) goto L_0x663c6c2;
         goto L_0x663c6b2;
     }
@@ -2059,7 +2071,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663c6b2:;
     {
         rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rbx)) + 8);
-        g_indirect(rbx, reinterpret_cast<uintptr_t>(rax));
+        slot1(rbx)(rbx, reinterpret_cast<uintptr_t>(rax));
         goto L_0x663c6c2;
     }
 
@@ -2068,7 +2080,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if ret==0 goto L_0x663cf02 else goto L_0x663c6e8
     L_0x663c6c2:;
     {
-        rsi = g_indirect(g_global_ptr, 0x128);
+        rsi = slot1(g_global_ptr)(g_global_ptr, 0x128);
         if (!rsi) goto L_0x663cf02;
         goto L_0x663c6e8;
     }
@@ -2082,7 +2094,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         s.f210 = reinterpret_cast<uint64_t>(rsi);
         s.f190 = 0;
         s.f188 = reinterpret_cast<void*>(native::imageBase() + 0xF2BEE40);
-        rbx = g_indirect(g_global_ptr, 0xC8);
+        rbx = slot1(g_global_ptr)(g_global_ptr, 0xC8);
         if (!rbx) goto L_0x663cf12;
         goto L_0x663c72e;
     }
@@ -2096,7 +2108,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x78) = 0;
         rax = s.fd0;
         if (!rax) goto L_0x663cb68;
-        r14 = s.f210;
+        r14 = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f210));
         goto L_0x663c754;
     }
 
@@ -2137,7 +2149,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         if (reinterpret_cast<uintptr_t>(rdx) < 0xFFF) goto L_0x663c7dc;
         r15 = reinterpret_cast<void*>(esi + 0x28);
         rdx = r15;
-        r14 = g_indirect(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
+        r14 = slot1(g_global_ptr)(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
         if (!r14) goto L_0x663cf3f;
         goto L_0x663c7cb;
     }
@@ -2150,7 +2162,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     {
         r15 = reinterpret_cast<void*>(esi + 0x28);
         rdx = r15;
-        r14 = g_indirect(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
+        r14 = slot1(g_global_ptr)(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
         if (!r14) goto L_0x663cf3f;
         goto L_0x663c7cb;
     }
@@ -2175,7 +2187,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     {
         r15 = reinterpret_cast<void*>(esi + 1);
         rdx = r15;
-        r14 = g_indirect(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
+        r14 = slot1(g_global_ptr)(g_global_ptr, reinterpret_cast<uintptr_t>(r15));
         if (!r14) goto L_0x663cf4d;
         goto L_0x663c7f6;
     }
@@ -2195,9 +2207,9 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rdx>=u 2 goto L_0x663c8a4 else goto L_0x663c87d
     L_0x663c7fd:;
     {
-        s.f170 = rbx;
-        s.f178 = rsi;
-        sub_eec6ec0(r14, rdi, rbx);
+        s.f170 = reinterpret_cast<uint8_t>(rbx);
+        s.f178 = reinterpret_cast<uint64_t>(rsi);
+        sub_eec6ec0(r14, rdi, static_cast<size_t>(reinterpret_cast<uintptr_t>(rbx)));
         *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(r14) + reinterpret_cast<uintptr_t>(rbx)) = 0;
         s.f140 = nullptr;
         s.f150 = 1;
@@ -2207,7 +2219,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         r8 = &s.f140;
         r9 = &s.f160;
         sub_11d1f0(rdi, r8, r9);
-        rax = s.f1d8;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1d8));
         rcx = s.f1e0;
         rdx = rcx;
         rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) - reinterpret_cast<uintptr_t>(rax));
@@ -2234,7 +2246,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663c8a4:;
     {
         rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 2);
-        s.f1d8 = rdx;
+        s.f1d8 = reinterpret_cast<uint64_t>(rdx);
         rdx = rdi;
         if (reinterpret_cast<uintptr_t>(rcx) < 0x10) goto L_0x663c8bf;
         rdx = s.f1c8;
@@ -2268,7 +2280,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         {
             uintptr_t rdiv = reinterpret_cast<uintptr_t>(rdi);
             s.f200 = reinterpret_cast<uint64_t*>(rdiv)[2];
-            s.f1f0 = reinterpret_cast<uint64_t*>(rdiv)[0];
+            s.f1f0 = reinterpret_cast<void*>(reinterpret_cast<uint64_t*>(rdiv)[0]);
             reinterpret_cast<uint64_t*>(rdiv)[2] = 0;
             reinterpret_cast<uint64_t*>(rdiv)[3] = 0xF;
             *reinterpret_cast<uint8_t*>(rdiv) = 0;
@@ -2277,7 +2289,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         r8 = &s.f1f0;
         r9 = &s.f188;
         sub_11d1f0(rcx, r8, r9);
-        rax = s.f208;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f208));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663c94f;
         goto L_0x663c917;
     }
@@ -2382,7 +2394,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         s.f1d8 = 0;
         s.f1e0 = nullptr;
         *reinterpret_cast<uint8_t*>(&s.f1c8) = 0;
-        rax = s.f158;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f158));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663ca13;
         goto L_0x663c9db;
     }
@@ -2430,7 +2442,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rax<u 0x10 goto L_0x663ca58 else goto L_0x663ca20
     L_0x663ca13:;
     {
-        rax = s.f178;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f178));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663ca58;
         goto L_0x663ca20;
     }
@@ -2478,7 +2490,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rax<u 0x10 goto L_0x663ca9d else goto L_0x663ca65
     L_0x663ca58:;
     {
-        rax = s.f1a0;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1a0));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663ca9d;
         goto L_0x663ca65;
     }
@@ -2526,7 +2538,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rax<u 0x10 goto L_0x663cadc else goto L_0x663caa7
     L_0x663ca9d:;
     {
-        rax = s.f50;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f50));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663cadc;
         goto L_0x663caa7;
     }
@@ -2663,12 +2675,12 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663cb68:;
     {
         s.fd8 = *reinterpret_cast<const uint16_t*>(&s.fd8);
-        rbx->f88 = s.fe0;
+        reinterpret_cast<sub_663c280_rcx*>(rbx)->f88 = reinterpret_cast<uint64_t>(reinterpret_cast<void*>(static_cast<uintptr_t>(s.fe0)));
         {
-            uintptr_t f8v = reinterpret_cast<uintptr_t>(s.ff8);
-            *reinterpret_cast<uint64_t*>(f8v + 0x90) = s.fe8[0];
-            *reinterpret_cast<uint64_t*>(f8v + 0x98) = s.fe8[1];
-            *reinterpret_cast<void**>(f8v + 0xA0) = s.fe0;
+            uintptr_t f8v = static_cast<uintptr_t>(s.ff8);
+            *reinterpret_cast<uint64_t*>(f8v + 0x90) = reinterpret_cast<uint64_t>(s.fe8[0]);
+            *reinterpret_cast<uint64_t*>(f8v + 0x98) = reinterpret_cast<uint64_t>(s.fe8[1]);
+            *reinterpret_cast<void**>(f8v + 0xA0) = reinterpret_cast<void*>(static_cast<uintptr_t>(s.fe0));
         }
         {
             uintptr_t r8v = reinterpret_cast<uintptr_t>(r8);
@@ -2683,8 +2695,8 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         s.f110[0] = 0;
         s.f110[1] = 0xF;
         *reinterpret_cast<uint8_t*>(&s.f100) = 0;
-        s.f190 = rbx;
-        rbx = s.f1f8;
+        s.f190 = reinterpret_cast<uint64_t>(rbx);
+        rbx = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8));
         if (rbx) {
             ++(*reinterpret_cast<int32_t*>(reinterpret_cast<uintptr_t>(rbx) + 0xC));
             *reinterpret_cast<uint64_t*>(r14) = native::gameData<uint64_t>(0xF0F9C50);
@@ -2733,7 +2745,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     {
         rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0x18);
         rax = *reinterpret_cast<void**>(rax);
-        g_indirect(&s.f188, reinterpret_cast<uintptr_t>(rdx));
+        slot0(s.f188)(s.f188, reinterpret_cast<uintptr_t>(rdx));
         rax = s.f188;
         goto L_0x663cc6b;
     }
@@ -2789,7 +2801,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if !=0 goto L_0x663cd0c else goto L_0x663ccfc
     L_0x663ccf6:;
     {
-        if (--(*reinterpret_cast<int32_t*>(reinterpret_cast<uintptr_t>(s.f1f8) + 0xC)) != 0) goto L_0x663cd0c;
+        if (--(*reinterpret_cast<int32_t*>(static_cast<uintptr_t>(s.f1f8) + 0xC)) != 0) goto L_0x663cd0c;
         goto L_0x663ccfc;
     }
 
@@ -2799,7 +2811,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663ccfc:;
     {
         rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(s.f1f8)) + 8);
-        g_indirect(s.f1f8, reinterpret_cast<uintptr_t>(rax));
+        slot1(reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8)))(reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8)), reinterpret_cast<uintptr_t>(rax));
         goto L_0x663cd0c;
     }
 
@@ -2819,7 +2831,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663cd18:;
     {
         rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 8);
-        g_indirect(&s.f188, reinterpret_cast<uintptr_t>(rax));
+        slot1(s.f188)(s.f188, reinterpret_cast<uintptr_t>(rax));
         goto L_0x663cd29;
     }
 
@@ -2843,7 +2855,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663cd63:;
     {
         rax = *reinterpret_cast<void**>(*reinterpret_cast<void**>(rcx));
-        g_indirect(rcx, 1);
+        slot0(rcx)(rcx, 1);
         goto L_0x663cd74;
     }
 
@@ -2864,7 +2876,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663cd84:;
     {
         *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x10) = 1;
-        rax = s.f1f8;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8));
         goto L_0x663cd8f;
     }
 
@@ -2876,7 +2888,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     {
         *reinterpret_cast<void**>(r13) = rsi;
         *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r13) + 8) = rax;
-        rax = s.f118;
+        rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f110[1]));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663cddc;
         goto L_0x663cda4;
     }
@@ -2935,7 +2947,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rdx<u 0x1000 goto L_0x663ce17 else goto L_0x663cdfb
     L_0x663cde8:;
     {
-        rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.ff8) - reinterpret_cast<uintptr_t>(rcx));
+        rdx = reinterpret_cast<void*>(static_cast<uintptr_t>(s.ff8) - reinterpret_cast<uintptr_t>(rcx));
         if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0x663ce17;
         goto L_0x663cdfb;
     }
@@ -2985,7 +2997,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rdx<u 0x1000 goto L_0x663ce57 else goto L_0x663ce3b
     L_0x663ce28:;
     {
-        rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(s.f130) - reinterpret_cast<uintptr_t>(rcx));
+        rdx = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f130) - reinterpret_cast<uintptr_t>(rcx));
         if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0x663ce57;
         goto L_0x663ce3b;
     }
@@ -3032,7 +3044,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     // -> if rdi==0 goto L_0x663cade else goto L_0x663ce8a
     L_0x663ce7a:;
     {
-        rdi = s.f1f8;
+        rdi = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1f8));
         if (!rdi) goto L_0x663cade;
         goto L_0x663ce8a;
     }
@@ -3053,7 +3065,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663ce94:;
     {
         rax = *reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi));
-        g_indirect(rdi, reinterpret_cast<uintptr_t>(rax));
+        slot0(rdi)(rdi, reinterpret_cast<uintptr_t>(rax));
         if (--(*reinterpret_cast<int32_t*>(reinterpret_cast<uintptr_t>(rdi) + 0xC)) != 0) goto L_0x663cade;
         goto L_0x663cead;
     }
@@ -3064,7 +3076,7 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
     L_0x663cead:;
     {
         rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rdi)) + 8);
-        g_indirect(rdi, reinterpret_cast<uintptr_t>(rax));
+        slot1(rdi)(rdi, reinterpret_cast<uintptr_t>(rax));
         goto L_0x663cade;
     }
 
@@ -3113,6 +3125,65 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3) {
         esi = 0x70;
         sub_9bc830(0x70);
         goto L_0x663c642;
+    }
+
+    // 0x663cf22  mov rcx,r15; call sub_9bc830(r15); jmp L_0x663c35b   [terminal error path]
+    L_0x663cf22:;
+    {
+        sub_9bc830(reinterpret_cast<uintptr_t>(r15));
+        goto L_0x663c35b;
+    }
+
+    // 0x663cf2f  mov rcx,r12; call sub_9bc830(r12); r15=0; jmp L_0x663c396   [terminal error path]
+    L_0x663cf2f:;
+    {
+        sub_9bc830(static_cast<uintptr_t>(r12));
+        r15 = nullptr;
+        goto L_0x663c396;
+    }
+
+    // 0x663cf78  call sub_75720   [terminal guard-fail path]
+    L_0x663cf78:;
+    {
+        sub_75720();
+        return 0;
+    }
+
+    // 0x663cf02  mov ecx,0x128; call sub_9bc830(0x128); jmp L_0x663c6e8   [terminal error path]
+    L_0x663cf02:;
+    {
+        sub_9bc830(0x128);
+        goto L_0x663c6e8;
+    }
+
+    // 0x663cf12  mov ecx,0xC8; call sub_9bc830(0xC8); jmp L_0x663c72e   [terminal error path]
+    L_0x663cf12:;
+    {
+        sub_9bc830(0xC8);
+        goto L_0x663c72e;
+    }
+
+    // 0x663cf3f  mov rcx,r15; call sub_9bc830(r15); jmp L_0x663c7cb   [terminal error path]
+    L_0x663cf3f:;
+    {
+        sub_9bc830(reinterpret_cast<uintptr_t>(r15));
+        goto L_0x663c7cb;
+    }
+
+    // 0x663cf4d  mov rcx,r15; call sub_9bc830(r15); r14=0; jmp L_0x663c7f6   [terminal error path]
+    L_0x663cf4d:;
+    {
+        sub_9bc830(reinterpret_cast<uintptr_t>(r15));
+        r14 = nullptr;
+        goto L_0x663c7f6;
+    }
+
+    // 0x663cf5e  mov [rsp+0x20],0; call qword ptr [0xF9A8C78]   [terminal guard path]
+    L_0x663cf5e:;
+    {
+        *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(&s) + 0x20) = 0;
+        sub_75720();
+        return 0;
     }
 }
 

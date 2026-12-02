@@ -162,7 +162,7 @@ static_assert(offsetof(sub_e32e310_rsp, f80) == 0x80, "sub_0xe32e310 rsp+0x80 fi
 static_assert(sizeof(sub_e32e310_rsp) >= 0x81, "sub_0xe32e310 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). The original reads rcx(self), rdx(a1), r8(a2),
-// r9(a3) at entry; all four are parameters of the lifted function.
-uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3);
+// r9(a3), and [rsp_entry+0x28](a4) at [rbp+0xC0]; all five are parameters.
+uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3, uintptr_t a4);
 
 } // namespace native::helpers

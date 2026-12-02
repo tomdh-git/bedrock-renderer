@@ -16,7 +16,7 @@ namespace native {
 // below match the observed call setup (rcx/rdx/r8/edx) and unused return values.
 uintptr_t sub_e943178(void*);
 uintptr_t sub_e94319c(void*);
-uintptr_t sub_e330400(void* a1, void* a2, uint32_t a3);
+uintptr_t sub_e330400(void* a0, uint32_t a1, void* a2);
 uintptr_t sub_e330470(void*);
 
 } // namespace native
@@ -27,11 +27,11 @@ namespace native::helpers {
 // single-argument signature is superseded by the observed two-argument form.
 uintptr_t sub_c25f650(void* a0, void* a1);
 
-uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
-    // Register file (x64 Microsoft ABI: rcx=self, rdx=a1, r8=a2, r9=a3).
+uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3, uintptr_t a4) {
+    // Register file (x64 Microsoft ABI: rcx=self, rdx=a1, r8=a2, r9=a3, [rsp+0x28]=a4).
     uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, r8 = 0, r9 = 0;
     uintptr_t r10 = 0, r11 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
-    uint32_t edi = 0, esi = 0, eax_b = 0, ecx = 0;
+    uint32_t edi = 0, eax_b = 0, ecx = 0;
     // Stack slots mirroring [rbp+off] / [rbp-off].
     uintptr_t v_30 = 0, v_38 = 0, v_40 = 0, v_48 = 0, v_50 = 0, v_c0 = 0, v_m18 = 0;
     uintptr_t v_m10 = 0, v_m8 = 0, v_00 = 0, v_08 = 0, v_28 = 0, v_m20 = 0;
@@ -127,9 +127,9 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     r13 = (uint8_t)(r13 & 0xFF);                   // 0xe32e3ce movzx r13d,r13b
     rdx ^= r13;                                    // 0xe32e3d2
     rdx *= r8;                                     // 0xe32e3d5 imul
-    esi = (uint32_t)(uint8_t)(r12 & 0xFF);         // 0xe32e3d9 movzx esi,r12b
+    rsi = (uint8_t)(r12 & 0xFF);                   // 0xe32e3d9 movzx esi,r12b
     r12 = v_m18;                                   // 0xe32e3dd mov r12,[rbp-0x18]
-    rdx ^= (uintptr_t)esi;                         // 0xe32e3e1
+    rdx ^= rsi;                                    // 0xe32e3e1
     rdx *= r8;                                     // 0xe32e3e4 imul
     rdx ^= r15;                                    // 0xe32e3e8
     rdx *= r8;                                     // 0xe32e3eb imul
@@ -193,7 +193,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
 
     // ================= block 9: 0xe32e487..0xe32e490 =================
     L_0xe32e487:;
-    selfW1(0x18, 0);                               // mov byte [rdx+0x18],0  (rdx == a1)
+    nodeW1((void*)rdx, 0x18, 0);                   // mov byte [rdx+0x18],0  (rdx == a1)
     goto L_0xe32e754;                              // jmp -> block 41
 
     // ================= block 10: 0xe32e490..0xe32e49b =================
@@ -206,7 +206,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     // ================= block 11: 0xe32e49b..0xe32e4ac =================
     L_0xe32e49b:;
     rax = v_38;                                    // mov rax,[rbp+0x38]
-    selfW1(0x18, 0);                               // mov byte [rax+0x18],0  (rax == a1)
+    nodeW1((void*)rax, 0x18, 0);                   // mov byte [rax+0x18],0  (rax == a1)
     if (rsi == 0) goto L_0xe32e754;                // test rsi,rsi; je -> block 41
     // fallthrough -> block 12
 
@@ -277,7 +277,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
 
     // ================= block 20: 0xe32e573..0xe32e583 =================
     L_0xe32e573:;
-    v_c0 = selfR1(0xC0);                           // movzx eax,byte [rbp+0xC0]
+    v_c0 = (uint8_t)a4;                            // movzx eax,byte [rbp+0xC0]  (5th param a4)
     rbx = reinterpret_cast<uintptr_t>((char*)(uintptr_t)rdi + 0x78); // lea rbx,[rdi+0x78]
     if (ecx == 1) goto L_0xe32e5cc;                // cmp ecx,1; je -> block 24
     // fallthrough -> block 21
@@ -304,7 +304,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     rdx = nodeRD4((void*)rax, 0x6E);               // mov edx,[rax+0x6E]
     rcx = v_38;                                    // mov rcx,[rbp+0x38]
     r8 = rbx;                                      // mov r8,rbx  (rbx == rdi+0x78)
-    (void)sub_e330400((void*)rcx, (void*)r8, (uint32_t)rdx); // call sub_e330400
+    (void)sub_e330400((void*)rcx, (uint32_t)rdx, (void*)r8); // call sub_e330400
     goto L_0xe32e73e;                              // jmp -> block 40
 
     // ================= block 24: 0xe32e5cc..0xe32e5d4 =================
@@ -323,7 +323,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     rdx = nodeRD4((void*)rax, 0x6E);               // mov edx,[rax+0x6E]
     rcx = v_38;                                    // mov rcx,[rbp+0x38]
     r8 = rbx;                                      // mov r8,rbx  (rbx == rdi+0x78)
-    (void)sub_e330400((void*)rcx, (void*)r8, (uint32_t)rdx); // call sub_e330400
+    (void)sub_e330400((void*)rcx, (uint32_t)rdx, (void*)r8); // call sub_e330400
     goto L_0xe32e73e;                              // jmp -> block 40
 
     // ================= block 26: 0xe32e606..0xe32e630 =================
@@ -373,7 +373,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     rdx = nodeRD4((void*)rax, 0x6E);               // mov edx,[rax+0x6E]
     rcx = v_38;                                    // mov rcx,[rbp+0x38]
     r8 = rbx;                                      // mov r8,rbx  (rbx == rdi+0x78)
-    (void)sub_e330400((void*)rcx, (void*)r8, (uint32_t)rdx); // call sub_e330400
+    (void)sub_e330400((void*)rcx, (uint32_t)rdx, (void*)r8); // call sub_e330400
     goto L_0xe32e73e;                              // jmp -> block 40
 
     // ================= block 32: 0xe32e68d..0xe32e696 =================
@@ -386,7 +386,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
 
     // ================= block 33-tail: 0xe32e69a..0xe32e6c8 =================
     L_0xe32e69a:;
-    v_m10 = (uintptr_t)native::gameData<void*>(0xF4DE4E0);  // lea rax,[0xF4DE4E0]; mov [rbp-0x10],rax
+    v_m10 = native::imageBase() + 0xF4DE4E0;                // lea rax,[0xF4DE4E0]; mov [rbp-0x10],rax
     v_m8 = v_m18;                                           // mov [rbp-8],r12   (r12 == self)
     v_00 = rdi;                                             // mov [rbp],rdi
     v_08 = rsi;                                             // mov [rbp+8],rsi
@@ -401,10 +401,9 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
         void* rcx2 = (void*)v_28;                  // mov rcx,[rbp+0x28]
         if (rcx2 != nullptr) {
             bool dl = (rcx2 != (void*)&v_m10);     // cmp rcx,[rbp-0x10]; setne dl
-            (void)dl;
             rax = nodeR8(rcx2, 0);                 // mov rax,[rcx]
             rax = nodeR8((void*)rax, 0x20);        // mov rax,[rax+0x20]
-            call_cfg(rax, rcx2);                   // call via rax (rcx == rcx2)
+            reinterpret_cast<void(*)(void*, uint8_t)>(rax)(rcx2, dl ? 1u : 0u); // call via rax
         }
     }
     // fallthrough -> block 36
@@ -441,7 +440,7 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     // ================= block 39: 0xe32e71e..0xe32e73e =================
     L_0xe32e71e:;
     rcx = v_38;                                    // mov rcx,[rbp+0x38]
-    nodeW8((void*)rcx, 0, r8);                     // mov [rcx],r8d
+    nodeW4((void*)rcx, 0, (uint32_t)r8);           // mov [rcx],r8d
     nodeW1((void*)rcx, 0xC, (uint8_t)(eax_b & 0xFF)); // mov [rcx+0xC],al
     nodeW4((void*)rcx, 4, 0u);                     // mov dword [rcx+4],0
     nodeW4((void*)rcx, 8, (uint32_t)rdx);          // mov [rcx+8],edx
@@ -479,9 +478,10 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
     // ================= block 44: 0xe32e78d..0xe32e7b2 =================
     L_0xe32e78d:;
     v_m8 = 0;                                      // pxor xmm0; movdqu [rbp-8],xmm0 (zero slot)
-    v_m10 = (uintptr_t)native::gameData<void*>(0xF08E738);  // lea rax,[0xF08E738]; mov [rbp-0x10],rax
+    v_00 = 0;
+    v_m10 = native::imageBase() + 0xF08E738;       // lea rax,[0xF08E738]; mov [rbp-0x10],rax
     {
-        void* throwInfo = native::gameData<void*>(0xFB3B080); // lea rdx,[0xFB3B080]
+        void* throwInfo = reinterpret_cast<void*>(native::imageBase() + 0xFB3B080); // lea rdx,[0xFB3B080]
         native::sub_eec6d80((void*)&v_m10, (uintptr_t)throwInfo, r8, r9); // call sub_eec6d80 (noreturn)
     }
     __assume(false);
@@ -499,8 +499,14 @@ uintptr_t sub_e32e310(void* self, void* a1, uintptr_t a2, uintptr_t a3) {
 
     // ================= block 46: 0xe32e7c0..0xe32e7e6 =================
     L_0xe32e7c0:;
-    // int3 trap block (unreachable after the noreturn calls above)
-    return (uintptr_t)rax;
+    v_m8 = 0;                                      // pxor xmm0; movdqu [rbp-8],xmm0 (zero slot)
+    v_00 = 0;
+    v_m10 = native::imageBase() + 0xF08E738;       // lea rax,[0xF08E738]; mov [rbp-0x10],rax
+    {
+        void* throwInfo = reinterpret_cast<void*>(native::imageBase() + 0xFB3B080); // lea rdx,[0xFB3B080]
+        native::sub_eec6d80((void*)&v_m10, (uintptr_t)throwInfo, r8, r9); // call sub_eec6d80 (noreturn)
+    }
+    __assume(false);
 }
 
 LIFT_FN(sub_e32e310, "sub_e32e310", 0xe32e310, sub_e32e310, nullptr);

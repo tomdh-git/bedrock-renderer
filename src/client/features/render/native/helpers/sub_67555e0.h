@@ -30,8 +30,8 @@ struct sub_67555e0_rcx {          // destination object (also the return value)
     std::uint64_t fc0;            // +0xc0 pointer copied from a1+0xc0
     std::uint64_t fc8[2];         // +0xc8 third smart-pointer control block (moved)
     std::uint64_t fd8[2];         // +0xd8 third smart-pointer capacity/count (moved)
-    std::uint64_t fe8;            // +0xe8 first qword of the tail block copied from a1+0xe8
-    std::uint8_t  f0f0[0x8];      // +0xf0..+0xf7 padding
+    std::uint8_t  fe8[0xE];       // +0xe8..+0xf5 14-byte tail blob copied as qword@+0xe8 and qword@+0xee
+    std::uint8_t  pad0xf6[0x2];   // +0xf6..+0xf7 padding
     std::uint64_t ff8[2];         // +0xf8 16 bytes copied from a1+0xf8
     std::uint64_t f108[2];        // +0x108 16 bytes copied from a1+0x108
     std::uint64_t f118;           // +0x118 qword copied from a1+0x118
@@ -61,8 +61,8 @@ struct sub_67555e0_rdx {
     void*         fc0;            // +0xc0 pointer copied out
     std::uint64_t fc8[2];         // +0xc8 third smart-pointer control block (moved, then zeroed)
     std::uint64_t fd8[2];         // +0xd8 third smart-pointer capacity/count (moved, then zeroed)
-    std::uint64_t fe8;            // +0xe8 first qword copied from +0xe8
-    std::uint8_t  f0f0[0x8];      // +0xf0..+0xf7 padding
+    std::uint8_t  fe8[0xE];       // +0xe8..+0xf5 14-byte tail blob copied as qword@+0xe8 and qword@+0xee
+    std::uint8_t  pad0xf6[0x2];   // +0xf6..+0xf7 padding
     std::uint64_t ff8[2];         // +0xf8 16 bytes copied out
     std::uint64_t f108[2];        // +0x108 16 bytes copied out
     void*         f118;           // +0x118 qword copied out

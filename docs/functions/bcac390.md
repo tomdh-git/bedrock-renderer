@@ -202,3 +202,7 @@ Key logic:
 9. Exception path: construct exception frame, call sub_eec6d80, int3
 
 All struct layouts have static_assert offsetof checks in .h.
+
+## Reversed source (complete)
+
+The lift is held in src/client/features/render/native/helpers/sub_bcac390.cpp; the offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcac390.h.

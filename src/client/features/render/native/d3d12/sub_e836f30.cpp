@@ -1,4 +1,4 @@
-// LIFT 0xe836f30 size 0x91e 1.26.62.01
+// LIFT 0xe836f30 size 0x91e 1.26.62.01 sub_e836f30
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e836f30.h"
 
@@ -89,8 +89,8 @@ extern "C" void sub_e836f30(void* rcx) {
         void* rcx_ptr = native::gameData<void*>(0x1233E1A8);
         void* rax_ptr = *reinterpret_cast<void**>(rcx_ptr);
         void* target_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_ptr) + 8);
-        using fn_type = void* (*)(void*, int);
-        return reinterpret_cast<uintptr_t>(reinterpret_cast<fn_type>(target_fn)(rax_ptr, 0x30));
+        using fn_type = void* (*)(void*, size_t);
+        return reinterpret_cast<uintptr_t>(reinterpret_cast<fn_type>(target_fn)(rcx_ptr, 0x30));
     };
 
     // 0xe836f30..0xe836f8c: initial checks

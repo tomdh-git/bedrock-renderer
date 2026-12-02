@@ -71,13 +71,13 @@ inline uint64_t& hash_seed() {
     return native::gameData<uint64_t>(0x12ADF738);
 }
 inline void* exception_vtable() {
-    return native::gameData<void*>(0xF08E738);
+    return reinterpret_cast<void*>(native::imageBase() + 0xF08E738);
 }
 inline void* terminate_handler() {
-    return native::gameData<void*>(0xFB3B080);
+    return reinterpret_cast<void*>(native::imageBase() + 0xFB3B080);
 }
 inline const char* color0_string() {
-    return native::gameData<const char*>(0xF7E41CA);
+    return reinterpret_cast<const char*>(native::imageBase() + 0xF7E41CA);
 }
 inline TerminateFn terminate_handler_fn() {
     return native::gameData<TerminateFn>(0xF9A8C78);

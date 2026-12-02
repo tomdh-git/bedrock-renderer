@@ -1,6 +1,6 @@
 # ctxpack build 0xaaa6e0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:bdcd6148497d9602d8b6e2502f9eeacac70d17f7043d54b487f012c7c593c182,data=native_deps.tsv:3a011b1beb8abc9cee35af6b8def513461bb5c74a237acd078264ae2eeae7369,data=native_boundary.tsv:09d2c7e87589c4874db33822736157330acef9a310eb3c5672cfea2172b1000d,data=native_boundary_candidates.tsv:5dbcc428209895d9e114212ccd83d2cdc3d5e8f37ef0c1a03b1f4d609ef5aebb
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=aaa6e0.md:8c43070803dc207dfaa0409c401377d020a6f6aa09492b8e99314c63c2203b8d,liftsrc=sub_aaa6e0.cpp:9e0da81bcdedfde4f62b3f884278e57900e642d3fd0bf07da8474e27bfa0bf65,liftsrc=sub_aaa6e0.h:c87aaf3230ecb713a1eab05a3d08d6229714f1f4581ceee1e3b49092501c07cf,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:bfbc4f07f5bce26338395b6e28803653a589679ca32f70c39a47409f56f6ccfc,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xaaa6e0
@@ -512,8 +512,21 @@ loc_aaaca5:  ; from aaac64
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  56b67f0.md  size 0xc8  callees~22  trust [derived]
-  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\56b67f0.md
+  c293af0.md  size 0xd6  callees~28  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\c293af0.md
+
+## KNOWN FACTS [derived]
+  (none in ctx_facts.tsv for target or its direct callees/callers)
+
+## DEAD ENDS [open]
+  Unverified questions from oc_U-E*.md for target or its direct callees/callers.
+  - UNRESOLVED CALL: - 0xe935700 (sub_e935700): `call 0xE935700` at 0xbc3c6f8 and 0xbc3c741. sub_e935700 is a thunk (`jmp sub_392960` @0xe935700). Neither sub_e935700 nor sub_392960 appears in docs/data/native_functions.tsv or docs/data/native_boundary.tsv. Declared as `extern "C" void sub_e935700(uint64_t, uint64_t, void*, void*)` matching register usage; no wrapper invented. (from docs\progress\oc_U-EX1.bc3c6b0.md)
+  - UNRESOLVED CALL: 0xE935700 at 0xbc56577: `0xbc56577  call 0xE935700` — direct call target neither in the lift set (callees_in_set empty per unit data) nor in docs/data/native_boundary.tsv. Checked docs/data/native_functions.tsv, native_boundary.tsv, function_classes.tsv, native_deps.tsv, native_roots.txt, native_unresolved_indirect.tsv: no entry. Not emitted in lifted code (no wrapper per unit rules); quoted verbatim in source for coverage. (from docs\progress\oc_U-EX1.bc56190_r1.md)
+  - UNRESOLVED CALL: 0xE935700 at 0xbc56577 (direct call 0xE935700: target neither lifted nor boundary); import-slot call qword ptr [0xF9A8C78] at 0xbc56600 likewise outside both tables (from docs\progress\oc_U-EX1.bc56190_r1.md)
+  - UNRESOLVED CALL: none. All six calls resolved: `call 0xE935700` x2 (lift callee sub_e935700, forward-declared and called directly), `call qword ptr [0xF99FFA0]` x3 (vtable slots 4/0/1 through the jmp-rax thunk, no static target by design), `call qword ptr [0xF9A8C78]` x1 (data-slot function-pointer call, rule 69, documented with slot RVA). (from docs\progress\oc_U-EX1.bc97070.md)
+  - UNRESOLVED CALL: 0xa89240 — direct call `0xaaa72c  call 0xA89240` (RCX = rdi + 0x18; return value discarded by caller). (from docs\progress\oc_U-EX7.aaa6e0.md)
+  - UNRESOLVED CALL: ee 0xa89240 does not fail liftcheck mechanically (liftcheck verifies quoting/coverage, not table membership), but it is a semantic blocker: the callee is outside both native_functions.tsv and native_boundary.tsv. (from docs\progress\oc_U-EX7.aaa6e0.md)
+  - UNRESOLVED CALL: 0xa89240 (direct call at 0xaaa72c `call 0xA89240`; callee outside both native_functions.tsv and native_boundary.tsv, only unclassified in native_boundary_candidates.tsv; no native symbol, no wrapper invented per GOAL) (from docs\progress\oc_U-EX7.aaa6e0.md)
 
 ## DECISIONS
   - D-rank not derivable from static data; needs a model/orchestrator decision [open]

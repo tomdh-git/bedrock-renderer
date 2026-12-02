@@ -8,59 +8,61 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, name/meaning to be determined]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. Field meanings to be determined.
+// The first argument (rcx) supplies the object reached through rcx+0x138. The accessed
+// offsets of the two objects are disjoint, so one packed layout describes both: only
+// +0x138 is read on the argument object, while +0x90/+0x98/+0x350 are read on the
+// object loaded from that field. The struct is packed (#pragma pack(1)) so every
+// declared field sits exactly at its observed offset and offsetof() matches it.
 #pragma pack(push, 1)
 struct FrameContext {
-    void* vtable;                    // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 4,slot 5,slot 11,slot 21,slot 29
+    void* vtable;                    // +0x00: void* R
     std::uint8_t pad0x08[0x88];      // +0x08..+0x8f padding (no observed access)
-    std::uint8_t refCountByte;       // +0x90: std::uint8_t RW  (lock xadd)
-    std::uint8_t pad0x91[0x7];       // +0x91..+0x97 padding (no observed access)
-    void* renderTargetPtr;           // +0x98: void* R // vtable-call slot(s) slot 0,slot 1,slot 4,slot 5
+    std::uint32_t atomicCounter;     // +0x90: std::uint32_t RW (lock xadd dword)
+    std::uint8_t pad0x94[0x4];       // +0x94..+0x97 padding (no observed access)
+    void* listStorage;               // +0x98: void* R (address passed to sub_abd50; head read by the traversal)
     std::uint8_t pad0xa0[0x98];      // +0xa0..+0x137 padding (no observed access)
-    void* frameDataPtr;              // +0x138: std::uint64_t R
+    FrameContext* frameData;         // +0x138: FrameContext* R (loaded into rsi)
     std::uint8_t pad0x140[0x210];    // +0x140..+0x34f padding (no observed access)
-    std::uint8_t flag350;            // +0x350: std::uint8_t R
+    std::uint8_t conditionVar;       // +0x350: std::uint8_t R (address passed to sub_eec5b90)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, name/meaning to be determined]
+// Struct for base register rdx (a1) [proven base, name/meaning to be determined]
 #pragma pack(push, 1)
 struct DrawContext {
     std::uint8_t pad0x00[0x38];      // +0x00..+0x37 padding (no observed access)
-    void* resourcePtr;               // +0x38: void* R // vtable-call slot(s) slot 0,slot 19,slot 39
+    void* resourcePtr;               // +0x38: void* R
 };
 #pragma pack(pop)
 
-// Struct for base register rax/r14/rdi (the allocated frame builder object) [proven base, name/meaning to be determined]
+// Struct for the allocated builder object (r14/rdi) [proven base, name/meaning to be determined]
 #pragma pack(push, 1)
 struct BgfxFrameBuilder {
-    void* vtable;                    // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 4,slot 5
-    std::uint64_t refCount;          // +0x08: void* R/RW/W // vtable-call slot(s) slot 0,slot 1,slot 4,slot 5,slot 11,slot 21,slot 29 (actually uint64_t refcount)
+    void* vtable;                    // +0x00: void* W
+    std::uint32_t refCount;          // +0x08: std::uint32_t RW (lock dec dword)
+    std::uint32_t refCount2;         // +0x0c: std::uint32_t RW (lock dec dword)
     std::uint32_t flags10;           // +0x10: std::uint32_t W
     std::uint8_t pad0x14[0x4];       // +0x14..+0x17 padding
-    std::uint64_t data18[2];         // +0x18: std::uint64_t[2] R/W
-    void* ptrs28[2];                 // +0x28: void*[2] R/W // vtable-call slot(s) slot 0
+    std::uint64_t data18[2];         // +0x18: std::uint64_t[2] W
+    void* ptrs28[2];                 // +0x28: void*[2] W
     std::uint64_t data38[2];         // +0x38: std::uint64_t[2] W
     std::uint64_t data48[2];         // +0x48: std::uint64_t[2] W
     std::uint64_t data58;            // +0x58: std::uint64_t W
-    std::uint32_t flags60;           // +0x60: std::uint32_t R/W
+    std::uint32_t flags60;           // +0x60: std::uint32_t W
     std::uint8_t pad0x64[0x4];       // +0x64..+0x67 padding
     std::uint64_t data68[2];         // +0x68: std::uint64_t[2] W
     std::uint64_t data78[2];         // +0x78: std::uint64_t[2] W
     std::uint64_t data88[2];         // +0x88: std::uint64_t[2] W
     std::uint64_t data98[2];         // +0x98: std::uint64_t[2] W
     std::uint64_t dataA8;            // +0xa8: std::uint64_t W
-    std::uint8_t byteB0;             // +0xb0: std::uint8_t R
+    std::uint8_t byteB0;             // +0xb0: std::uint8_t R (address passed to the resource slot)
     std::uint8_t pad0xb1[0x37];      // +0xb1..+0xe7 padding
-    std::uint64_t ptrE8;             // +0xe8: std::uint64_t W
+    void* ptrE8;                     // +0xe8: void* W
     std::uint8_t byteF0;             // +0xf0: std::uint8_t W
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (stack frame) [proven base, name/meaning to be determined]
+// Struct for base register rbp (stack frame, rbp = rsp + 0x80) [proven base, name/meaning to be determined]
 #pragma pack(push, 1)
 struct StackFrame {
     BgfxFrameBuilder* savedBuilder;  // +0x00: std::uint64_t R/W
@@ -72,10 +74,10 @@ struct StackFrame {
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
 static_assert(offsetof(FrameContext, vtable) == 0x0, "sub_0xc25c820 rcx+0x0 field");
-static_assert(offsetof(FrameContext, refCountByte) == 0x90, "sub_0xc25c820 rcx+0x90 field");
-static_assert(offsetof(FrameContext, renderTargetPtr) == 0x98, "sub_0xc25c820 rcx+0x98 field");
-static_assert(offsetof(FrameContext, frameDataPtr) == 0x138, "sub_0xc25c820 rcx+0x138 field");
-static_assert(offsetof(FrameContext, flag350) == 0x350, "sub_0xc25c820 rcx+0x350 field");
+static_assert(offsetof(FrameContext, atomicCounter) == 0x90, "sub_0xc25c820 rcx+0x90 field");
+static_assert(offsetof(FrameContext, listStorage) == 0x98, "sub_0xc25c820 rcx+0x98 field");
+static_assert(offsetof(FrameContext, frameData) == 0x138, "sub_0xc25c820 rcx+0x138 field");
+static_assert(offsetof(FrameContext, conditionVar) == 0x350, "sub_0xc25c820 rcx+0x350 field");
 static_assert(sizeof(FrameContext) >= 0x351, "sub_0xc25c820 rcx sizeof lower bound");
 
 static_assert(offsetof(DrawContext, resourcePtr) == 0x38, "sub_0xc25c820 rdx+0x38 field");
@@ -83,6 +85,7 @@ static_assert(sizeof(DrawContext) >= 0x40, "sub_0xc25c820 rdx sizeof lower bound
 
 static_assert(offsetof(BgfxFrameBuilder, vtable) == 0x0, "sub_0xc25c820 rax+0x0 field");
 static_assert(offsetof(BgfxFrameBuilder, refCount) == 0x8, "sub_0xc25c820 rax+0x8 field");
+static_assert(offsetof(BgfxFrameBuilder, refCount2) == 0xc, "sub_0xc25c820 rax+0xc field");
 static_assert(offsetof(BgfxFrameBuilder, flags10) == 0x10, "sub_0xc25c820 rax+0x10 field");
 static_assert(offsetof(BgfxFrameBuilder, data18) == 0x18, "sub_0xc25c820 rax+0x18 field");
 static_assert(offsetof(BgfxFrameBuilder, ptrs28) == 0x28, "sub_0xc25c820 rax+0x28 field");

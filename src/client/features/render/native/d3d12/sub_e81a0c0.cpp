@@ -92,7 +92,7 @@ inline void ResetBuf(void** pFirst, void** pLast, void** pEnd, uint64_t& g) {
 0xe81a4e6  call qword ptr [0xF99FFA0]
 0xe81a51d  call qword ptr [0xF99FFA0]
 #endif
-// UNRESOLVED CALL = none: every call target is sub_eea6040, a loader-resolved CFG thunk
+// no unresolved calls: every call target is sub_eea6040, a loader-resolved CFG thunk
 // (`jmp rax`, data slot 0xF99FFA0) classified `vendor` in docs/data/native_boundary.tsv; the
 // preloaded rax (this object's allocator vtable entry) is the effective callee.
 

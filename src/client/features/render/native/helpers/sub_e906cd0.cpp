@@ -74,7 +74,8 @@ StringViewOut* sub_e906cd0(StringMap* map, StringViewOut* out, const StringViewI
     std::uint64_t allocSize = 0;
     void* allocatorObj = nullptr;
     void** vtable = nullptr;
-    void* (*allocateFn)(std::size_t) = nullptr;
+    using AllocFn = void* (*)(void*, std::size_t);
+    AllocFn allocateFn = nullptr;
     void* allocatedPtr = nullptr;
     std::uint64_t copyLen = 0;
 
@@ -455,7 +456,7 @@ L_alloc_output_buffer:; // 0xe906e8e..0xe906eba: basic block 35
     // Get allocator from global: [0x1233E1A8] -> vtable -> [rax+8]
     allocatorObj = native::gameData<void*>(0x1233E1A8);
     vtable = *reinterpret_cast<void***>(allocatorObj);
-    allocateFn = reinterpret_cast<void* (*)(std::size_t)>(vtable[1]); // [rax+8]
+    allocateFn = reinterpret_cast<AllocFn>(vtable[1]); // [rax+8]
     
     allocatedPtr = nullptr;
     
@@ -470,7 +471,7 @@ L_alloc_output_buffer:; // 0xe906e8e..0xe906eba: basic block 35
         // -> if alloc failed goto L_0xe906f27 (OOM)
         // -> if alloc success goto L_0xe906ef2
         // Note: call qword ptr [0xF99FFA0] is guarded indirect call - calls rax (allocateFn)
-        allocatedPtr = allocateFn(allocSize + 1);
+        allocatedPtr = allocateFn(allocatorObj, allocSize + 1);
         if (!allocatedPtr) {
             goto L_oom;
         }
@@ -485,7 +486,7 @@ L_alloc_output_buffer:; // 0xe906e8e..0xe906eba: basic block 35
         // 0xe906eca  je short 0xE906F12
         // -> if alloc failed goto L_0xe906f12
         // -> if alloc success goto L_0xe906ecc
-        allocatedPtr = allocateFn(allocSize + 0x28);
+        allocatedPtr = allocateFn(allocatorObj, allocSize + 0x28);
         if (!allocatedPtr) {
             // 0xe906f12..0xe906f22: basic block 41
             // 0xe906f12  mov rcx,rbx

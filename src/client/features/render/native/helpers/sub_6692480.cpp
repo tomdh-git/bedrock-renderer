@@ -158,7 +158,7 @@ uintptr_t sub_6692480(BgfxFrameBuilder* self, DrawCallArgs* args, uint8_t flag) 
     L_0x66924f5:;
     {
         rbx->field_8 = reinterpret_cast<void*>(0x100000001);
-        rbx->vtable = native::gameData<void*>(0xF2BED60);
+        rbx->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF2BED60);
         xmm0 = _mm_setzero_si128();
         _mm_storeu_si128(reinterpret_cast<__m128i*>(&rbx->field_10[0]), xmm0);
         rbx->field_20 = 0;

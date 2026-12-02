@@ -1,33 +1,35 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_676bab0, reverse-engineered from the disassembly
-// of [0x676bab0, 0x676c117), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are assigned
-// from the access pattern (field meaning is [open]). One struct per base register that is
-// dereferenced. The struct is packed (#pragma pack(1)) so every declared field sits exactly
-// at its observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.
+// of [0x676bab0, 0x676c117), Minecraft Windows 1.26.62.01.
+// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
+// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at
+// its observed offset and offsetof() matches it. Fields are declared in sequential
+// offset order; explicit padding arrays appear only where there is a genuine gap
+// between observed fields.
 
-// Struct for base register rcx (the heap allocator interface object, read via [rcx] then
-// [rax+0x10] for vtable calls through data slot 0xF99FFA0). [proven base]
+// Struct for base register rcx (vtable-call slot(s)) [proven base]
 #pragma pack(push, 1)
 struct sub_676bab0_rcx {
     void* f0;   // +0x00: void* R  vtable-call slot(s) slot 0 (R/W cited: 0x676bb49:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (the allocator interface object read the same way as rcx).
-// [proven base]
+// Struct for base register rdx (vtable-call slot(s)) [proven base]
 #pragma pack(push, 1)
 struct sub_676bab0_rdx {
     void* f0;   // +0x00: void* R  vtable-call slot(s) slot 0 (many cites)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (an item/element object 0x88 bytes: vtable ptr at +0x00,
-// byte at +0x08, qword at +0x80). [proven base]
+// Struct for base register r8 (an item/element object 0x88 bytes).
+// Touches: +0x00 qword copy, +0x08 byte base for memcpy, +0x80 qword R/W. [proven base]
 #pragma pack(push, 1)
 struct sub_676bab0_r8 {
     void* f0;   // +0x00: void* R  vtable ptr (R/W cited: 0x676bbfd:R)
@@ -38,166 +40,135 @@ struct sub_676bab0_r8 {
 #pragma pack(pop)
 
 // Struct for base register r9 (the DrawItem pool state object 0x8b9 bytes).
-// Touches: +0x00 qword copy, +0x10 u32 count, +0x14 u8, +0x18-0x24 floats,
-// +0x28-0x47 qword blocks, +0x80 u8 byte write, plus per-element count offsets
-// 0x648/0x650, 0x660/0x668, 0x750/0x758/0x760/0x768/0x770/0x778,
-// 0x858/0x860/0x868, 0x8a0/0x8a8/0x8b0, 0x690/0x698/0x6a0,
-// 0x300/0x308/0x310, 0x570/0x578/0x580, 0x1f8/0x200/0x208,
-// 0x6d8/0x6e0/0x6e8, 0x698/0x698... wait 0x698/0x6a0 already, plus 0x200/0x208.
-// [proven base]
+// Fields declared in sequential offset order with pack(1).
 #pragma pack(push, 1)
 struct sub_676bab0_r9 {
-    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] R/W (R/W cited: 0x676bc00:W, 0x676bcb4:R, 0x676bcb7:W, 0x676bd87:R, 0x676bd8a:W, 0x676beee:R, 0x676bef1:W)
-    // +0x08: std::uint8_t R (R/W cited: 0x676bc03:R) overlaps f0[1]; no separate field (subsumed).
-    std::uint32_t f10;   // +0x10: std::uint32_t R/W (R/W cited: 0x676bcae:R, 0x676bcb1:W)
-    std::uint8_t f14;   // +0x14: std::uint8_t R/W (R/W cited: 0x676bcba:R, 0x676bcbe:W)
-    std::uint8_t pad0x15[0x3];   // +0x15..+0x17 padding (no observed access)
-    float f18;   // +0x18: float R/W (R/W cited: 0x676bcc1:R, 0x676bcc6:W)
-    float f1c;   // +0x1c: float R/W (R/W cited: 0x676bccb:R, 0x676bcd0:W)
-    float f20;   // +0x20: float R/W (R/W cited: 0x676bcd5:R, 0x676bcda:W)
-    float f24;   // +0x24: float R/W (R/W cited: 0x676bcdf:R, 0x676bce4:W)
-    std::uint64_t f28[2];   // +0x28: std::uint64_t[2] R/W (R/W cited: 0x676bce9:R, 0x676bcf5:W)
-    std::uint64_t f38[2];   // +0x38: std::uint64_t[2] R/W (R/W cited: 0x676bced:R, 0x676bcf9:W)
-    // +0x47: std::uint64_t[2] R/W (R/W cited: 0x676bcf1:R, 0x676bcfd:W) overlaps f38 at +0x47; no separate field.
-    std::uint8_t pad0x48[0x38];   // +0x48..+0x7f padding (no observed access)
-    std::uint8_t f80;   // +0x80: std::uint8_t W (R/W cited: 0x676bc18:W)
-    std::uint8_t pad0x81[0x5c7];   // +0x81..+0x647 padding (no observed access)
-
-    // Per-element count pairs (cur, cap) used by the element-count arithmetic:
-    // 0x648/0x650, 0x660/0x668, 0x750/0x758, 0x768/0x770/0x778, 0x858/0x860/0x868,
-    // 0x8a0/0x8a8/0x8b0, 0x690/0x698/0x6a0, 0x300/0x308/0x310, 0x570/0x578/0x580,
-    // 0x1f8/0x200/0x208, 0x6d8/0x6e0/0x6e8.
-    std::uint8_t f648;   // +0x648: std::uint8_t R (R/W cited: 0x676bb3b:R, 0x676bb8d:R)
-    std::uint8_t pad0x649[0x7];   // +0x649..+0x64f padding
-    std::uint32_t f650;   // +0x650: std::uint32_t R (R/W cited: 0x676bb87:R)
-    std::uint8_t pad0x654[0xc];   // +0x654..+0x65f padding
-    std::uint8_t f660;   // +0x660: std::uint8_t R (R/W cited: 0x676bba2:R, 0x676bbbf:R)
-    std::uint8_t pad0x661[0x7];   // +0x661..+0x667 padding
-    std::uint32_t f668;   // +0x668: std::uint32_t R (R/W cited: 0x676bbb9:R)
-    std::uint8_t pad0x66c[0x24];   // +0x66c..+0x68f padding
-    std::uint8_t f690;   // +0x690: std::uint8_t R (R/W cited: 0x676befe:R, 0x676bf2d:R)
-    std::uint8_t pad0x691[0x7];   // +0x691..+0x697 padding
-    void* f698;   // +0x698: void* R/RW (R/W cited: 0x676bede:R, 0x676bef4:RW, 0x676bf27:R)
-    std::uint8_t f6a0;   // +0x6a0: std::uint8_t R (R/W cited: 0x676bee5:R)
-    std::uint8_t pad0x6a1[0x37];   // +0x6a1..+0x6d7 padding
-    std::uint32_t f6d8;   // +0x6d8: std::uint32_t R (R/W cited: 0x676be09:R, 0x676be37:R)
-    std::uint8_t pad0x6dc[0x4];   // +0x6dc..+0x6df padding
-    void* f6e0;   // +0x6e0: void* R/W (R/W cited: 0x676bded:R, 0x676be00:W, 0x676be3f:R)
-    std::uint8_t f6e8;   // +0x6e8: std::uint8_t R (R/W cited: 0x676bdf4:R)
-    std::uint8_t pad0x6e9[0x67];   // +0x6e9..+0x74f padding
-    std::uint8_t f750;   // +0x750: std::uint8_t R (R/W cited: 0x676bd0b:R, 0x676bd42:R)
-    std::uint8_t pad0x751[0x7];   // +0x751..+0x757 padding
-    void* f758;   // +0x758: void* R/RW (R/W cited: 0x676bc9e:R, 0x676bd01:RW, 0x676bd3c:R)
-    std::uint8_t f760;   // +0x760: std::uint8_t R (R/W cited: 0x676bca5:R)
-    std::uint8_t pad0x761[0x7];   // +0x761..+0x767 padding
-    std::uint8_t f768;   // +0x768: std::uint8_t R (R/W cited: 0x676bc37:R, 0x676bc69:R)
-    std::uint8_t pad0x769[0x7];   // +0x769..+0x76f padding
-    std::uint64_t f770;   // +0x770: std::uint64_t R/RW (R/W cited: 0x676bbed:R, 0x676bc2a:RW, 0x676bc63:R)
-    std::uint8_t f778;   // +0x778: std::uint8_t R (R/W cited: 0x676bbf4:R)
-    std::uint8_t pad0x779[0x7];   // +0x779..+0x77f padding
-    std::uint8_t f780;   // +0x780: std::uint8_t R (R/W cited: 0x676bb11:R, 0x676bb26:R)
-    std::uint8_t pad0x781[0x7];   // +0x781..+0x787 padding
-    std::uint32_t f788;   // +0x788: std::uint32_t R (R/W cited: 0x676bb20:R)
-    std::uint8_t pad0x78c[0xcc];   // +0x78c..+0x857 padding
-    std::uint32_t f858;   // +0x858: std::uint32_t R (R/W cited: 0x676bfeb:R, 0x676c011:R)
-    std::uint8_t pad0x85c[0x4];   // +0x85c..+0x85f padding
-    void* f860;   // +0x860: void* R/W (R/W cited: 0x676bfcf:R, 0x676bfe2:W, 0x676c019:R)
-    std::uint8_t f868;   // +0x868: std::uint8_t R (R/W cited: 0x676bfd6:R)
-    std::uint8_t pad0x869[0x37];   // +0x869..+0x89f padding
-    std::uint8_t f8a0;   // +0x8a0: std::uint8_t R (R/W cited: 0x676bd97:R, 0x676bdc6:R)
-    std::uint8_t pad0x8a1[0x7];   // +0x8a1..+0x8a7 padding
-    void* f8a8;   // +0x8a8: void* R/RW (R/W cited: 0x676bd77:R, 0x676bd8d:RW, 0x676bdc0:R)
-    std::uint8_t f8b0;   // +0x8b0: std::uint8_t R (R/W cited: 0x676bd7e:R)
+    std::uint64_t f0[2];        // +0x00: std::uint64_t[2] R/W (ends +0x10)
+    std::uint32_t f10;          // +0x10: std::uint32_t R/W (ends +0x14)
+    std::uint8_t f14;           // +0x14: std::uint8_t R/W (ends +0x15)
+    std::uint8_t pad0x15[3];    // +0x15..+0x17 padding
+    float f18;                  // +0x18: float R/W (ends +0x1c)
+    float f1c;                  // +0x1c: float R/W (ends +0x20)
+    float f20;                  // +0x20: float R/W (ends +0x24)
+    float f24;                  // +0x24: float R/W (ends +0x28)
+    std::uint64_t f28[2];       // +0x28: std::uint64_t[2] R/W (ends +0x38)
+    std::uint64_t f38[2];       // +0x38: std::uint64_t[2] R/W (ends +0x48)
+    std::uint8_t pad0x48[0x38]; // +0x48..+0x7f padding
+    std::uint8_t f80;           // +0x80: std::uint8_t W (ends +0x81)
+    std::uint8_t pad0x81[0x177];// +0x81..+0x1f7 padding
+    std::uintptr_t f1f8;        // +0x1f8: std::uintptr_t R
+    std::uintptr_t f200;        // +0x200: std::uintptr_t R/W
+    std::uintptr_t f208;        // +0x208: std::uintptr_t R
+    std::uint8_t pad0x210[0xf0];// +0x210..+0x2ff padding
+    std::uintptr_t f300;        // +0x300: std::uintptr_t R
+    std::uintptr_t f308;        // +0x308: std::uintptr_t R/W
+    std::uintptr_t f310;        // +0x310: std::uintptr_t R
+    std::uint8_t pad0x318[0x258];// +0x318..+0x56f padding
+    std::uintptr_t f570;        // +0x570: std::uintptr_t R
+    std::uintptr_t f578;        // +0x578: std::uintptr_t R/W
+    std::uintptr_t f580;        // +0x580: std::uintptr_t R
+    std::uint8_t pad0x588[0xc0];// +0x588..+0x647 padding
+    std::uintptr_t f648;        // +0x648: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f650;         // +0x650: std::uint32_t R (ends +0x654)
+    std::uint8_t pad0x654[0xc]; // +0x654..+0x65f padding
+    std::uintptr_t f660;        // +0x660: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f668;         // +0x668: std::uint32_t R (ends +0x66c)
+    std::uint8_t pad0x66c[0x24];// +0x66c..+0x68f padding
+    std::uintptr_t f690;        // +0x690: std::uintptr_t R
+    std::uintptr_t f698;        // +0x698: std::uintptr_t R/RW
+    std::uintptr_t f6a0;        // +0x6a0: std::uintptr_t R
+    std::uint8_t pad0x6a8[0x30];// +0x6a8..+0x6d7 padding
+    std::uintptr_t f6d8;        // +0x6d8: std::uintptr_t R
+    std::uintptr_t f6e0;        // +0x6e0: std::uintptr_t R/W
+    std::uintptr_t f6e8;        // +0x6e8: std::uintptr_t R
+    std::uint8_t pad0x6f0[0x60];// +0x6f0..+0x74f padding
+    std::uintptr_t f750;        // +0x750: std::uintptr_t R
+    std::uintptr_t f758;        // +0x758: std::uintptr_t R/W
+    std::uintptr_t f760;        // +0x760: std::uintptr_t R
+    std::uintptr_t f768;        // +0x768: std::uintptr_t R
+    std::uintptr_t f770;        // +0x770: std::uintptr_t R/RW (ends +0x778)
+    std::uintptr_t f778;        // +0x778: std::uintptr_t R (ends +0x780)
+    std::uintptr_t f780;        // +0x780: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f788;         // +0x788: std::uint32_t R (ends +0x78c)
+    std::uint8_t pad0x78c[0xcc];// +0x78c..+0x857 padding
+    std::uintptr_t f858;        // +0x858: std::uintptr_t R
+    std::uintptr_t f860;        // +0x860: std::uintptr_t R/W
+    std::uintptr_t f868;        // +0x868: std::uintptr_t R
+    std::uint8_t pad0x870[0x30];// +0x870..+0x89f padding
+    std::uintptr_t f8a0;        // +0x8a0: std::uintptr_t R
+    std::uintptr_t f8a8;        // +0x8a8: std::uintptr_t R/RW
+    std::uintptr_t f8b0;        // +0x8b0: std::uintptr_t R (ends +0x8b8)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (a large state object 0x8b1 bytes touched at many offsets).
-// [proven base]
+// Struct for base register rax (same object as r9: frame data block) [proven base]
 #pragma pack(push, 1)
 struct sub_676bab0_rax {
-    void* f0;   // +0x00: void* R (R/W cited: 0x676c06f:R, 0x676c0a8:R, 0x676c0f7:R)
-    void* f8;   // +0x08: void* R/RW (R/W cited: 0x676c0ba:R, 0x676c0d6:RW)
-    void* f10;   // +0x10: void* R (many cites)
-    std::uint8_t pad0x18[0x1e0];   // +0x18..+0x1f7 padding (no observed access)
-    std::uint32_t f1f8;   // +0x1f8: std::uint32_t R (R/W cited: 0x676be7e:R, 0x676beb3:R)
-    std::uint8_t pad0x1fc[0x4];   // +0x1fc..+0x1ff padding
-    void* f200;   // +0x200: void* R/W (R/W cited: 0x676be62:R, 0x676be75:W, 0x676bebb:R)
-    std::uint8_t f208;   // +0x208: std::uint8_t R (R/W cited: 0x676be69:R)
-    std::uint8_t pad0x209[0xf7];   // +0x209..+0x2ff padding
-    std::uint32_t f300;   // +0x300: std::uint32_t R (R/W cited: 0x676bf70:R, 0x676bfa4:R)
-    std::uint8_t pad0x304[0x4];   // +0x304..+0x307 padding
-    void* f308;   // +0x308: void* R/W (R/W cited: 0x676bf54:R, 0x676bf67:W, 0x676bfac:R)
-    std::uint8_t f310;   // +0x310: std::uint8_t R (R/W cited: 0x676bf5b:R)
-    std::uint8_t pad0x311[0x25f];   // +0x311..+0x56f padding
-    std::uint32_t f570;   // +0x570: std::uint32_t R (R/W cited: 0x676c08f:R)
-    std::uint8_t pad0x574[0x4];   // +0x574..+0x577 padding
-    std::uint64_t f578;   // +0x578: std::uint64_t R/W (R/W cited: 0x676c03c:R, 0x676c04f:W, 0x676c097:R)
-    std::uint8_t f580;   // +0x580: std::uint8_t R (R/W cited: 0x676c043:R)
-    std::uint8_t pad0x581[0xc7];   // +0x581..+0x647 padding
-    std::uint8_t f648;   // +0x648: std::uint8_t R (R/W cited: 0x676bb3b:R, 0x676bb8d:R)
-    std::uint8_t pad0x649[0x7];   // +0x649..+0x64f padding
-    std::uint32_t f650;   // +0x650: std::uint32_t R (R/W cited: 0x676bb87:R)
-    std::uint8_t pad0x654[0xc];   // +0x654..+0x65f padding
-    std::uint8_t f660;   // +0x660: std::uint8_t R (R/W cited: 0x676bba2:R, 0x676bbbf:R)
-    std::uint8_t pad0x661[0x7];   // +0x661..+0x667 padding
-    std::uint32_t f668;   // +0x668: std::uint32_t R (R/W cited: 0x676bbb9:R)
-    std::uint8_t pad0x66c[0x24];   // +0x66c..+0x68f padding
-    std::uint8_t f690;   // +0x690: std::uint8_t R (R/W cited: 0x676befe:R, 0x676bf2d:R)
-    std::uint8_t pad0x691[0x7];   // +0x691..+0x697 padding
-    void* f698;   // +0x698: void* R/RW (R/W cited: 0x676bede:R, 0x676bef4:RW, 0x676bf27:R)
-    std::uint8_t f6a0;   // +0x6a0: std::uint8_t R (R/W cited: 0x676bee5:R)
-    std::uint8_t pad0x6a1[0x37];   // +0x6a1..+0x6d7 padding
-    std::uint32_t f6d8;   // +0x6d8: std::uint32_t R (R/W cited: 0x676be09:R, 0x676be37:R)
-    std::uint8_t pad0x6dc[0x4];   // +0x6dc..+0x6df padding
-    void* f6e0;   // +0x6e0: void* R/W (R/W cited: 0x676bded:R, 0x676be00:W, 0x676be3f:R)
-    std::uint8_t f6e8;   // +0x6e8: std::uint8_t R (R/W cited: 0x676bdf4:R)
-    std::uint8_t pad0x6e9[0x67];   // +0x6e9..+0x74f padding
-    std::uint8_t f750;   // +0x750: std::uint8_t R (R/W cited: 0x676bd0b:R, 0x676bd42:R)
-    std::uint8_t pad0x751[0x7];   // +0x751..+0x757 padding
-    void* f758;   // +0x758: void* R/RW (R/W cited: 0x676bc9e:R, 0x676bd01:RW, 0x676bd3c:R)
-    std::uint8_t f760;   // +0x760: std::uint8_t R (R/W cited: 0x676bca5:R)
-    std::uint8_t pad0x761[0x7];   // +0x761..+0x767 padding
-    std::uint8_t f768;   // +0x768: std::uint8_t R (R/W cited: 0x676bc37:R, 0x676bc69:R)
-    std::uint8_t pad0x769[0x7];   // +0x769..+0x76f padding
-    std::uint64_t f770;   // +0x770: std::uint64_t R/RW (R/W cited: 0x676bbed:R, 0x676bc2a:RW, 0x676bc63:R)
-    std::uint8_t f778;   // +0x778: std::uint8_t R (R/W cited: 0x676bbf4:R)
-    std::uint8_t pad0x779[0x7];   // +0x779..+0x77f padding
-    std::uint8_t f780;   // +0x780: std::uint8_t R (R/W cited: 0x676bb11:R, 0x676bb26:R)
-    std::uint8_t pad0x781[0x7];   // +0x781..+0x787 padding
-    std::uint32_t f788;   // +0x788: std::uint32_t R (R/W cited: 0x676bb20:R)
-    std::uint8_t pad0x78c[0xcc];   // +0x78c..+0x857 padding
-    std::uint32_t f858;   // +0x858: std::uint32_t R (R/W cited: 0x676bfeb:R, 0x676c011:R)
-    std::uint8_t pad0x85c[0x4];   // +0x85c..+0x85f padding
-    void* f860;   // +0x860: void* R/W (R/W cited: 0x676bfcf:R, 0x676bfe2:W, 0x676c019:R)
-    std::uint8_t f868;   // +0x868: std::uint8_t R (R/W cited: 0x676bfd6:R)
-    std::uint8_t pad0x869[0x37];   // +0x869..+0x89f padding
-    std::uint8_t f8a0;   // +0x8a0: std::uint8_t R (R/W cited: 0x676bd97:R, 0x676bdc6:R)
-    std::uint8_t pad0x8a1[0x7];   // +0x8a1..+0x8a7 padding
-    void* f8a8;   // +0x8a8: void* R/RW (R/W cited: 0x676bd77:R, 0x676bd8d:RW, 0x676bdc0:R)
-    std::uint8_t f8b0;   // +0x8b0: std::uint8_t R (R/W cited: 0x676bd7e:R)
+    void* f0;                   // +0x00: void* R (ends +0x8)
+    void* f8;                   // +0x08: void* R/RW (ends +0x10)
+    void* f10;                  // +0x10: void* R (ends +0x18)
+    std::uint8_t pad0x18[0x1e0];// +0x18..+0x1f7 padding
+    std::uintptr_t f1f8;        // +0x1f8: std::uintptr_t R
+    std::uintptr_t f200;        // +0x200: std::uintptr_t R/W
+    std::uintptr_t f208;        // +0x208: std::uintptr_t R
+    std::uint8_t pad0x210[0xf0];// +0x210..+0x2ff padding
+    std::uintptr_t f300;        // +0x300: std::uintptr_t R
+    std::uintptr_t f308;        // +0x308: std::uintptr_t R/W
+    std::uintptr_t f310;        // +0x310: std::uintptr_t R
+    std::uint8_t pad0x318[0x258];// +0x318..+0x56f padding
+    std::uintptr_t f570;        // +0x570: std::uintptr_t R
+    std::uintptr_t f578;        // +0x578: std::uintptr_t R/W
+    std::uintptr_t f580;        // +0x580: std::uintptr_t R
+    std::uint8_t pad0x588[0xc0];// +0x588..+0x647 padding
+    std::uintptr_t f648;        // +0x648: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f650;         // +0x650: std::uint32_t R (ends +0x654)
+    std::uint8_t pad0x654[0xc]; // +0x654..+0x65f padding
+    std::uintptr_t f660;        // +0x660: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f668;         // +0x668: std::uint32_t R (ends +0x66c)
+    std::uint8_t pad0x66c[0x24];// +0x66c..+0x68f padding
+    std::uintptr_t f690;        // +0x690: std::uintptr_t R
+    std::uintptr_t f698;        // +0x698: std::uintptr_t R/RW
+    std::uintptr_t f6a0;        // +0x6a0: std::uintptr_t R
+    std::uint8_t pad0x6a8[0x30];// +0x6a8..+0x6d7 padding
+    std::uintptr_t f6d8;        // +0x6d8: std::uintptr_t R
+    std::uintptr_t f6e0;        // +0x6e0: std::uintptr_t R/W
+    std::uintptr_t f6e8;        // +0x6e8: std::uintptr_t R
+    std::uint8_t pad0x6f0[0x60];// +0x6f0..+0x74f padding
+    std::uintptr_t f750;        // +0x750: std::uintptr_t R
+    std::uintptr_t f758;        // +0x758: std::uintptr_t R/W
+    std::uintptr_t f760;        // +0x760: std::uintptr_t R
+    std::uintptr_t f768;        // +0x768: std::uintptr_t R
+    std::uintptr_t f770;        // +0x770: std::uintptr_t R/RW (ends +0x778)
+    std::uintptr_t f778;        // +0x778: std::uintptr_t R (ends +0x780)
+    std::uintptr_t f780;        // +0x780: std::uintptr_t R (pool pointer, read as u32)
+    std::uint32_t f788;         // +0x788: std::uint32_t R (ends +0x78c)
+    std::uint8_t pad0x78c[0xcc];// +0x78c..+0x857 padding
+    std::uintptr_t f858;        // +0x858: std::uintptr_t R
+    std::uintptr_t f860;        // +0x860: std::uintptr_t R/W
+    std::uintptr_t f868;        // +0x868: std::uintptr_t R
+    std::uint8_t pad0x870[0x30];// +0x870..+0x89f padding
+    std::uintptr_t f8a0;        // +0x8a0: std::uintptr_t R
+    std::uintptr_t f8a8;        // +0x8a8: std::uintptr_t R/RW
+    std::uintptr_t f8b0;        // +0x8b0: std::uintptr_t R (ends +0x8b8)
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (the stack frame 0xf0 bytes).
-// [proven base]
+// Struct for base register rbp (the stack frame 0xf0 bytes). [proven base]
 #pragma pack(push, 1)
 struct sub_676bab0_rbp {
-    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] W (R/W cited: 0x676baf9:W)
-    std::uint64_t f10[2];   // +0x10: std::uint64_t[2] W (R/W cited: 0x676baf5:W)
-    std::uint64_t f20[2];   // +0x20: std::uint64_t[2] W (R/W cited: 0x676baf1:W)
-    std::uint64_t f30[2];   // +0x30: std::uint64_t[2] W (R/W cited: 0x676baed:W, 0x676bfb2:W)
-    std::uint64_t f40[2];   // +0x40: std::uint64_t[2] W (R/W cited: 0x676bae9:W)
-    // +0x46: std::uint8_t W (R/W cited: 0x676bec1:W) overlaps f30; no separate field.
-    std::uint64_t f50[2];   // +0x50: std::uint64_t[2] W (R/W cited: 0x676bae5:W)
-    std::uint64_t f60[2];   // +0x60: std::uint64_t[2] W (R/W cited: 0x676bae1:W)
-    std::uint8_t pad0x70[0x7];   // +0x70..+0x76 padding (no observed access)
-    std::uint8_t f77;   // +0x77: std::uint8_t R/W (many cites - the "call index"/cookie byte)
-    std::uint64_t f78;   // +0x78: std::uint64_t W (R/W cited: 0x676bac5:W)
-    std::uint8_t pad0x80[0x50];   // +0x80..+0xcf padding (no observed access)
-    std::uint64_t fd0;   // +0xd0: std::uint64_t R (R/W cited: 0x676bb80:R)
-    std::uint64_t fd8;   // +0xd8: std::uint64_t R (R/W cited: 0x676bc6f:R)
-    std::uint64_t fe0;   // +0xe0: std::uint64_t R (R/W cited: 0x676bd48:R)
-    std::uint64_t fe8;   // +0xe8: std::uint64_t R (R/W cited: 0x676bea4:R)
+    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] W
+    std::uint64_t f10[2];   // +0x10: std::uint64_t[2] W
+    std::uint64_t f20[2];   // +0x20: std::uint64_t[2] W
+    std::uint64_t f30[2];   // +0x30: std::uint64_t[2] W
+    std::uint64_t f40[2];   // +0x40: std::uint64_t[2] W
+    std::uint8_t pad0x50[0x27];   // +0x50..+0x76 padding
+    std::uint8_t f77;   // +0x77: std::uint8_t R/W
+    std::uint64_t f78;   // +0x78: std::uint64_t W
+    std::uint8_t pad0x80[0x50];   // +0x80..+0xcf padding
+    std::uint64_t fd0;   // +0xd0: std::uint64_t R
+    std::uint64_t fd8;   // +0xd8: std::uint64_t R
+    std::uint64_t fe0;   // +0xe0: std::uint64_t R
+    std::uint64_t fe8;   // +0xe8: std::uint64_t R
 };
 #pragma pack(pop)
 
@@ -232,6 +203,15 @@ static_assert(offsetof(sub_676bab0_r9, f24) == 0x24, "sub_0x676bab0 r9+0x24 fiel
 static_assert(offsetof(sub_676bab0_r9, f28) == 0x28, "sub_0x676bab0 r9+0x28 field");
 static_assert(offsetof(sub_676bab0_r9, f38) == 0x38, "sub_0x676bab0 r9+0x38 field");
 static_assert(offsetof(sub_676bab0_r9, f80) == 0x80, "sub_0x676bab0 r9+0x80 field");
+static_assert(offsetof(sub_676bab0_r9, f1f8) == 0x1f8, "sub_0x676bab0 r9+0x1f8 field");
+static_assert(offsetof(sub_676bab0_r9, f200) == 0x200, "sub_0x676bab0 r9+0x200 field");
+static_assert(offsetof(sub_676bab0_r9, f208) == 0x208, "sub_0x676bab0 r9+0x208 field");
+static_assert(offsetof(sub_676bab0_r9, f300) == 0x300, "sub_0x676bab0 r9+0x300 field");
+static_assert(offsetof(sub_676bab0_r9, f308) == 0x308, "sub_0x676bab0 r9+0x308 field");
+static_assert(offsetof(sub_676bab0_r9, f310) == 0x310, "sub_0x676bab0 r9+0x310 field");
+static_assert(offsetof(sub_676bab0_r9, f570) == 0x570, "sub_0x676bab0 r9+0x570 field");
+static_assert(offsetof(sub_676bab0_r9, f578) == 0x578, "sub_0x676bab0 r9+0x578 field");
+static_assert(offsetof(sub_676bab0_r9, f580) == 0x580, "sub_0x676bab0 r9+0x580 field");
 static_assert(offsetof(sub_676bab0_r9, f648) == 0x648, "sub_0x676bab0 r9+0x648 field");
 static_assert(offsetof(sub_676bab0_r9, f650) == 0x650, "sub_0x676bab0 r9+0x650 field");
 static_assert(offsetof(sub_676bab0_r9, f660) == 0x660, "sub_0x676bab0 r9+0x660 field");
@@ -301,8 +281,6 @@ static_assert(offsetof(sub_676bab0_rbp, f10) == 0x10, "sub_0x676bab0 rbp+0x10 fi
 static_assert(offsetof(sub_676bab0_rbp, f20) == 0x20, "sub_0x676bab0 rbp+0x20 field");
 static_assert(offsetof(sub_676bab0_rbp, f30) == 0x30, "sub_0x676bab0 rbp+0x30 field");
 static_assert(offsetof(sub_676bab0_rbp, f40) == 0x40, "sub_0x676bab0 rbp+0x40 field");
-static_assert(offsetof(sub_676bab0_rbp, f50) == 0x50, "sub_0x676bab0 rbp+0x50 field");
-static_assert(offsetof(sub_676bab0_rbp, f60) == 0x60, "sub_0x676bab0 rbp+0x60 field");
 static_assert(offsetof(sub_676bab0_rbp, f77) == 0x77, "sub_0x676bab0 rbp+0x77 field");
 static_assert(offsetof(sub_676bab0_rbp, f78) == 0x78, "sub_0x676bab0 rbp+0x78 field");
 static_assert(offsetof(sub_676bab0_rbp, fd0) == 0xd0, "sub_0x676bab0 rbp+0xd0 field");

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6792c20, reverse-engineered from the disassembly
@@ -128,10 +131,10 @@ static_assert(sizeof(sub_6792c20_rdi) >= 0x10, "sub_0x6792c20 rdi sizeof lower b
 static_assert(offsetof(sub_6792c20_rsp, f20) == 0x20, "sub_0x6792c20 rsp+0x20 field");
 static_assert(sizeof(sub_6792c20_rsp) >= 0x21, "sub_0x6792c20 rsp sizeof lower bound");
 
-// External function: sub_eea6040 at 0xF99FFA0 (vtable slot 0/1/2 calls)
+// Indirect call targets: each call site loads the function pointer from the receiver's
+// table ([object] then [table+slot]) and the guarded call dispatches that value directly.
 using sub_eea6040_t = void(*)(void*);
-
-extern "C" sub_eea6040_t sub_eea6040;
+using sub_6792c20_free_t = void(*)(void* allocator, void* block);
 
 // Signature (x64 Microsoft ABI) - exact argument and return types from prologue analysis.
 // 0x6792c20  push rbp; 0x6792c21  push r15; 0x6792c23  push r14; 0x6792c25  push rsi

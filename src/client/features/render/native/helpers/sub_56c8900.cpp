@@ -3,6 +3,9 @@
 #include "client/features/render/native/helpers/sub_56c8900.h"
 
 
+extern "C" void sub_9bc830(std::size_t);
+extern "C" void sub_75720();
+
 namespace native::helpers {
 
 LIFT_FN(sub_56c8900, "sub_56c8900", 0x56c8900, sub_56c8900, nullptr);
@@ -84,7 +87,7 @@ FrameGraphNode* sub_56c8900(FrameGraphNode* outputNode, InputObjectA1* a1, Input
     std::memset(&outputNode->pad0x08, 0, 0x20); // zero pad0x08[2] and pad0x18[2] (0x18-0x30)
     outputNode->smallBufferCapacity = 0xF;
     outputNode->smallBufferSize = 0;
-    outputNode->vtable = native::gameData<void*>(0xF25C960);
+    outputNode->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF25C960);
     outputNode->allocOutput = 0; // r15 points here, used as output param for allocation
     outputNode->stringDataPtr = nullptr;
 
@@ -133,7 +136,7 @@ L_0x56c896c:
         // Lifted as direct call to the function pointer in RAX
         using AllocFn = void* (*)(void*, std::uint8_t*, std::size_t);
         AllocFn allocateFn = reinterpret_cast<AllocFn>(vtablePtr[1]);
-        void* result = allocateFn(a1_managedPtr, &outputNode->allocOutput, 0);
+        void* result = allocateFn(a1_managedPtr, &outputNode->allocOutput, reinterpret_cast<std::size_t>(a2));
         outputNode->stringDataPtr = result;
     }
 
@@ -155,7 +158,9 @@ L_0x56c896c:
         // rax = vtable[4] (deallocate), then CFG-guarded call through 0xF99FFA0
         using DeallocFn = void (*)(void*, void*, std::size_t);
         DeallocFn deallocateFn = reinterpret_cast<DeallocFn>(vtablePtr2[4]);
-        deallocateFn(a1_managedPtr2, a1_managedPtr2, 0);
+        std::uintptr_t secondArg = reinterpret_cast<std::uintptr_t>(saved_r15);
+        secondArg = (secondArg & ~std::uintptr_t{0xFF}) | static_cast<std::uintptr_t>(a1_managedPtr2 != a1_copy);
+        deallocateFn(a1_managedPtr2, reinterpret_cast<void*>(secondArg), reinterpret_cast<std::size_t>(a2));
     }
 
     // 0x56c899c..0x56c89a4: basic block 5
@@ -268,7 +273,7 @@ L_0x56c8a5c:
     // -> if *(a2+0x8) <u 0x10 goto L_0x56c8b0f
     // -> if *(a2+0x8) >=u 0x10 goto L_0x56c8a92
 
-    stringBufferPtr = reinterpret_cast<std::uint8_t*>(&outputNode->stringBufferEnd); // rdi = r14+0xE0
+    stringBufferPtr = reinterpret_cast<std::uint8_t*>(&outputNode->stringBuffer); // rdi = r14+0xE0
     a2_dataPtr = a2->dataPtr; // rbx = [rbx] (a2->dataPtr)
     r12_val = 0xF; // SSO capacity
 
@@ -302,7 +307,7 @@ L_0x56c8a5c:
     }
     r12_val = allocSize;
 
-    globalAllocator = native::gameData<void*>(0x1233E1A8);
+    globalAllocator = *native::gameData<void**>(0x1233E1A8);
     globalAllocFn = reinterpret_cast<AllocFn>((*reinterpret_cast<void***>(globalAllocator))[1]);
 
     if (size_or_15 < 0xFFF) {
@@ -418,7 +423,7 @@ L_0x56c8b0f:
 L_0x56c8b41:
     // Allocation failed for large size - call sub_9bc830 (likely _nh_malloc_dbg or similar)
     // rcx = r15 (saved_r15, which is &outputNode->allocOutput)
-    native::gameData<void(*)(std::uint8_t*)>(0x9BC830)(saved_r15);
+    sub_9bc830(reinterpret_cast<std::size_t>(saved_r15));
     goto L_0x56c8add;
 
     // 0x56c8b4c..0x56c8b5a: basic block 17
@@ -431,7 +436,7 @@ L_0x56c8b41:
 
 L_0x56c8b4c:
     // Allocation failed for small size
-    native::gameData<void(*)(std::uint8_t*)>(0x9BC830)(saved_r15);
+    sub_9bc830(reinterpret_cast<std::size_t>(saved_r15));
     r14_alloc = nullptr;
     goto L_0x56c8b05;
 
@@ -449,9 +454,9 @@ L_0x56c8b5a:
     saved_r15_2 = &outputNode->allocOutput;
     saved_r14_2 = outputNode;
     // Call sub_75720 - this is a boundary function (STL)
-    native::gameData<void(*)()>(0x75720)();
+    sub_75720();
     // Should not return - int3 follows
-    __debugbreak(); // Unreachable, but matches the int3
+    __debugbreak(); // Matches the int3 after the non-returning boundary call
 }
 
 } // namespace native::helpers

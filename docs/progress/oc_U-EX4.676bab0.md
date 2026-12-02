@@ -2,8 +2,8 @@
 DONE
 
 ## FILES
-src/client/features/render/native/helpers/sub_676bab0.cpp
 src/client/features/render/native/helpers/sub_676bab0.h
+src/client/features/render/native/helpers/sub_676bab0.cpp
 docs/functions/676bab0.md
 
 ## LIFTCHECK

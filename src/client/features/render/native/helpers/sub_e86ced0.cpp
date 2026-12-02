@@ -124,10 +124,11 @@ void sub_e86ced0(void* self, void* a2, void* a3, uint16_t count, float base, flo
 
     // Block 5: large alloc
     {
-        void* globalMgr = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-        void** vt = reinterpret_cast<void**>(globalMgr);
+        void* globalPtr = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+        void* object = *reinterpret_cast<void**>(globalPtr);
+        void** vt = reinterpret_cast<void**>(object);
         AllocVTable1Fn allocFn = reinterpret_cast<AllocVTable1Fn>(vt[1]);
-        rbx = allocFn(globalMgr, static_cast<uintptr_t>(r12d) * 4 + 0x27);
+        rbx = allocFn(globalPtr, static_cast<uintptr_t>(r12d) * 4 + 0x27);
         if (rbx == nullptr) goto L_0xe86d456;
     }
     // Block 6
@@ -323,10 +324,11 @@ L_0xe86d268:
 
 L_0xe86d2b2:
     {
-        void* globalMgr = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-        void** vt = reinterpret_cast<void**>(globalMgr);
+        void* globalPtr = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+        void* object = *reinterpret_cast<void**>(globalPtr);
+        void** vt = reinterpret_cast<void**>(object);
         AllocVTable1Fn allocFn = reinterpret_cast<AllocVTable1Fn>(vt[1]);
-        rbx = allocFn(globalMgr, static_cast<uintptr_t>(r12d) * 4);
+        rbx = allocFn(globalPtr, static_cast<uintptr_t>(r12d) * 4);
         if (rbx == nullptr) goto L_0xe86d464;
     }
     goto L_0xe86d2d6;

@@ -65,7 +65,7 @@ sub_56d1040_rcx* sub_56d1040(sub_56d1040_rcx* self, sub_56d1040_rdx* a1, sub_56d
     self->f30 = 0;
     // 0x56d1083: lea rax, [0xF25CA90] (vtable)
     // 0x56d108a: mov [rcx], rax
-    self->f0 = native::gameData<void*>(0xF25CA90);
+    self->f0 = reinterpret_cast<void*>(native::imageBase() + 0xF25CA90);
     // 0x56d108d: lea r15, [rcx+0x38]  (r15 = &self->f38)
     // 0x56d1091: mov qword ptr [rcx+0x70], 0
     self->f70 = 0;

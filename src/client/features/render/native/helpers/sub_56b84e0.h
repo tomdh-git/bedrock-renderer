@@ -83,7 +83,7 @@ inline void call_sub_9bc830(uint64_t size) {
 // Signature (x64 Microsoft ABI):
 //   rcx = self (FrameBuilder*), rdx = count, r8 = source-cursor cell, r9 = source-end cell
 //   return = rax (value left by the copy loop, i.e. end - 0x248 on the success path)
-uintptr_t sub_56b84e0(void* self, uint64_t count,
+void sub_56b84e0(void* self, uint64_t count,
                       sub_56b84e0_r8* srcCur, sub_56b84e0_r9* srcEnd);
 
 } // namespace native::helpers

@@ -122,7 +122,7 @@ extern "C" void sub_bc75c30(Ctx* ctx, std::uint16_t idx) {
             //   0xbc75ce0  lea rax,[0xF847A07]       ; [data_f847a07]
             //   0xbc75ce7  mov [rbx],rax             ; slot->ptr = data_f847a07
             //   0xbc75cea  mov dword ptr [rbx+8],0  ; slot->flag = 0
-            slot->ptr = native::gameData<void*>(0xF847A07);  // 0xbc75ce7  mov [rbx],rax
+            slot->ptr = reinterpret_cast<void*>(native::imageBase() + 0xF847A07);  // 0xbc75ce7  mov [rbx],rax
             slot->flag = 0u;                                   // 0xbc75cea  mov dword ptr [rbx+8],0
         }
     }

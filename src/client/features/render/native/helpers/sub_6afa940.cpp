@@ -22,9 +22,8 @@ LIFT_FN(sub_6afa940, "sub_6afa940", 0x6afa940, sub_6afa940, nullptr);
 #endif
 
 // Callee declarations (native symbols / boundary functions).
-// sub_eea6040 is reached through the data slot [0xF99FFA0]; at each call site RAX
-// holds vtable[1] of the global heap object, so the call is emitted as a direct
-// call to that vtable slot (sub_eea6040 is `jmp rax`, so this is identical).
+// The two vtable[1] calls go through the global heap object at data slot 0x1233E1A8:
+// RAX = object->vtable[1] (the allocator entry); called as (object, size).
 extern "C" [[noreturn]] void sub_75740();                                    // 0x75740, boundary=stl (bad_array_new_length)
 extern "C" [[noreturn]] void sub_9bc830(std::uint64_t size);                 // 0x9BC830, boundary=alloc (alloc failure)
 extern "C" void* sub_eec6de0(void* dst, const void* src, std::uint64_t size); // 0xEEC6DE0, lift-set (memmove)
@@ -107,11 +106,11 @@ std::uintptr_t sub_6afa940(void* self, const std::uint64_t* countPtr) {
 
     // 0x6afa991..0x6afa9b5: basic block 4
     // 0x6afa991  add r14,0x27
-    // 0x6afa995  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8] global heap object
-    // 0x6afa99c  mov rax,[rcx]                                 ; R rax+0x0  (vtable)
-    // 0x6afa99f  mov rax,[rax+8]                               ; R rax+0x8  (vtable slot 1 = allocator)
+    // 0x6afa995  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8] global heap object (pointer)
+    // 0x6afa99c  mov rax,[rcx]                                 ; R object+0x0  (vtable pointer)
+    // 0x6afa99f  mov rax,[rax+8]                               ; R vtable+0x8  (vtable slot 1 = allocator entry)
     // 0x6afa9a3  mov rdx,r14
-    // 0x6afa9a6  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040, RAX=vtable[1]
+    // 0x6afa9a6  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040, RAX=vtable[1] called as allocator(object, size)
     // 0x6afa9ac  test rax,rax
     // 0x6afa9af  je 0x6AFAA5F                                   ; -> if alloc result == 0 goto L_0x6afaa5f
     // -> if alloc result != 0 goto L_0x6afa9b5
@@ -119,10 +118,9 @@ std::uintptr_t sub_6afa940(void* self, const std::uint64_t* countPtr) {
     r14 = r14 + 0x27;                                             // 0x6afa991  add r14,0x27
     {
         void* heapObject = native::gameData<void*>(0x1233E1A8);   // 0x6afa995  mov rcx,[0x1233E1A8]
-        void** vtable = reinterpret_cast<void**>(heapObject);     // 0x6afa99c  mov rax,[rcx]
-        void* allocSlot = vtable[1];                              // 0x6afa99f  mov rax,[rax+8]
+        void** vtable = reinterpret_cast<void**>(*reinterpret_cast<void**>(heapObject)); // 0x6afa99c  mov rax,[rcx]  (vtable pointer)
         rdx = r14;                                                // 0x6afa9a3  mov rdx,r14
-        rax = reinterpret_cast<std::uintptr_t(*)(void*, std::uint64_t)>(allocSlot)(heapObject, rdx); // 0x6afa9a6  call qword ptr [0xF99FFA0]
+        rax = reinterpret_cast<std::uintptr_t(*)(void*, std::uint64_t)>(vtable[1])(heapObject, rdx); // 0x6afa99f+0x6afa9a6  mov rax,[rax+8] ; call
     }
     if (rax == 0) {                                               // 0x6afa9ac  test rax,rax ; 0x6afa9af  je
         goto L_0x6afaa5f;
@@ -147,7 +145,7 @@ std::uintptr_t sub_6afa940(void* self, const std::uint64_t* countPtr) {
     // 0x6afa9cd  mov rax,[rcx]
     // 0x6afa9d0  mov rax,[rax+8]
     // 0x6afa9d4  mov rdx,r14
-    // 0x6afa9d7  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040, RAX=vtable[1]
+    // 0x6afa9d7  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040, RAX=vtable[1] called as allocator(object, size)
     // 0x6afa9dd  mov rbx,rax
     // 0x6afa9e0  test rax,rax
     // 0x6afa9e3  jne short 0x6AFA9EF                             ; -> if alloc result != 0 goto L_0x6afa9ef
@@ -155,10 +153,9 @@ std::uintptr_t sub_6afa940(void* self, const std::uint64_t* countPtr) {
     L_0x6afa9c6:;
     {
         void* heapObject = native::gameData<void*>(0x1233E1A8);   // 0x6afa9c6  mov rcx,[0x1233E1A8]
-        void** vtable = reinterpret_cast<void**>(heapObject);     // 0x6afa9cd  mov rax,[rcx]
-        void* allocSlot = vtable[1];                              // 0x6afa9d0  mov rax,[rax+8]
+        void** vtable = reinterpret_cast<void**>(*reinterpret_cast<void**>(heapObject)); // 0x6afa9cd  mov rax,[rcx]
         rdx = r14;                                                // 0x6afa9d4  mov rdx,r14
-        rax = reinterpret_cast<std::uintptr_t(*)(void*, std::uint64_t)>(allocSlot)(heapObject, rdx); // 0x6afa9d7  call qword ptr [0xF99FFA0]
+        rax = reinterpret_cast<std::uintptr_t(*)(void*, std::uint64_t)>(vtable[1])(heapObject, rdx); // 0x6afa9d0+0x6afa9d7
     }
     rbx = rax;                                                    // 0x6afa9dd  mov rbx,rax
     if (rax != 0) {                                               // 0x6afa9e0  test rax,rax ; 0x6afa9e3  jne

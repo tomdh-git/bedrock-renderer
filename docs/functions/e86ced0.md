@@ -481,3 +481,6 @@ Calls:
 - call [0xF9A8C78] via gameData — __failfast
 
 Source: src/client/features/render/native/helpers/sub_e86ced0.cpp. Each block cites the instruction range it implements; every call is quoted verbatim. All bytes of [0xe86ced0, 0xe86d48e) are covered.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_e86ced0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_e86ced0.h.

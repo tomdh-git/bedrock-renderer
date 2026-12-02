@@ -49,17 +49,15 @@ struct sub_663b160_rdx {
     std::uint8_t pad0x39[0x7];   // +0x39..+0x3f padding (no observed access)
     std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0x663b4c3:W)
     std::uint8_t pad0x41[0x7];   // +0x41..+0x47 padding (no observed access)
-    std::uint8_t f48;   // // +0x48: std::uint8_t R/W  (R/W cited: 0x663b3af:R, 0x663b3db:W, 0x663b424:W)
-    std::uint8_t pad0x49[0x7];   // +0x49..+0x4f padding (no observed access)
+    void* f48;   // // +0x48: void* R/W  (R/W cited: 0x663b3af:R, 0x663b3db:W, 0x663b424:W)
     std::uint64_t f50;   // // +0x50: std::uint64_t R/W  (R/W cited: 0x663b3df:R, 0x663b3e3:W, 0x663b428:W)
     std::uint8_t f58;   // // +0x58: std::uint8_t R/W  (R/W cited: 0x663b390:R, 0x663b42c:W)
     std::uint8_t pad0x59[0x7];   // +0x59..+0x5f padding (no observed access)
-    std::uint8_t f60;   // // +0x60: std::uint8_t R/W  (R/W cited: 0x663b5d4:R, 0x663b600:W, 0x663b649:W)
-    std::uint8_t pad0x61[0x7];   // +0x61..+0x67 padding (no observed access)
+    void* f60;   // // +0x60: void* R/W  (R/W cited: 0x663b5d4:R, 0x663b600:W, 0x663b64d:W)
     std::uint64_t f68;   // // +0x68: std::uint64_t R/W  (R/W cited: 0x663b604:R, 0x663b608:W, 0x663b64d:W)
     std::uint8_t f70;   // // +0x70: std::uint8_t R/W  (R/W cited: 0x663b5b5:R, 0x663b651:W)
     std::uint8_t pad0x71[0x1f];   // +0x71..+0x8f padding (no observed access)
-    std::uint8_t f90;   // // +0x90: std::uint8_t W  (R/W cited: 0x663b4b1:W)
+    std::uint64_t f90;   // // +0x90: std::uint64_t W  (R/W cited: 0x663b4b1:W)
 };
 #pragma pack(pop)
 
@@ -247,7 +245,7 @@ static_assert(offsetof(sub_663b160_rdx, f60) == 0x60, "sub_0x663b160 rdx+0x60 fi
 static_assert(offsetof(sub_663b160_rdx, f68) == 0x68, "sub_0x663b160 rdx+0x68 field");
 static_assert(offsetof(sub_663b160_rdx, f70) == 0x70, "sub_0x663b160 rdx+0x70 field");
 static_assert(offsetof(sub_663b160_rdx, f90) == 0x90, "sub_0x663b160 rdx+0x90 field");
-static_assert(sizeof(sub_663b160_rdx) >= 0x91, "sub_0x663b160 rdx sizeof lower bound");
+static_assert(sizeof(sub_663b160_rdx) >= 0x98, "sub_0x663b160 rdx sizeof lower bound");
 
 static_assert(offsetof(sub_663b160_r8, f0) == 0x0, "sub_0x663b160 r8+0x0 field");
 static_assert(offsetof(sub_663b160_r8, f19) == 0x19, "sub_0x663b160 r8+0x19 field");
@@ -322,6 +320,6 @@ static_assert(sizeof(sub_663b160_rsp) >= 0x81, "sub_0x663b160 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x663b160  push rbp; 0x663b161  push r15; 0x663b163  push r14; 0x663b165  push r13
-uintptr_t sub_663b160(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void sub_663b160(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);
 
 } // namespace native::helpers

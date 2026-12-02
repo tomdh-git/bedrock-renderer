@@ -19,12 +19,10 @@ struct sub_bc09250_rcx {
     std::uint8_t f20;   // +0x20: std::uint8_t R  (R/W cited: 0xbc092bb:R)
     std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
     void* f28;   // +0x28: void* R/RW  (R/W cited: 0xbc092a7:R, 0xbc092b4:RW)
-    std::uint8_t f30;   // +0x30: std::uint8_t R  (R/W cited: 0xbc092ab:R) -- actually 8-byte pointer per cmp
-    std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
+    void* f30;   // +0x30: void* R  (R/W cited: 0xbc092ab:R)
     std::uint64_t f38;   // +0x38: std::uint64_t R  (R/W cited: 0xbc092e3:R, 0xbc0930e:R)
     std::uint64_t f40;   // +0x40: std::uint64_t R/RW  (R/W cited: 0xbc092e7:R, 0xbc09307:RW)
-    std::uint8_t f48;   // +0x48: std::uint8_t R  (R/W cited: 0xbc092ef:R) -- actually 8-byte pointer per cmp
-    std::uint8_t pad0x49[0x7];   // +0x49..+0x4f padding (no observed access)
+    void* f48;   // +0x48: void* R  (R/W cited: 0xbc092ef:R)
     void* f50;   // +0x50: void* R  (R/W cited: 0xbc092eb:R)
 };
 #pragma pack(pop)

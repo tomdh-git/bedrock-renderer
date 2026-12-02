@@ -1,15 +1,20 @@
 ## NEXT
-done
+DONE
 
 ## FILES
-- docs/functions/e7fd020.md
-- src/client/features/render/native/d3d12/sub_e7fd020.h
-- src/client/features/render/native/d3d12/sub_e7fd020.cpp
+docs/functions/e7fd020.md
+src/client/features/render/native/d3d12/sub_e7fd020.cpp
+src/client/features/render/native/d3d12/sub_e7fd020.h
+docs/progress/oc_U-EX2.e7fd020.md
 
 ## LIFTCHECK
-LIFTCHECK FAIL 0xe7fd020 (no layout assertion static_assert in source or dossier)
+LIFTCHECK OK 0xe7fd020
+GATE OK 0xE7FD020
 
 ## UNRESOLVED CALL
-none (sub_ebce390 is lift-classified)
+none
 
-CLOSES? NO missing static_assert layout constant in source/dossier
+## TOOL REQUESTS
+None
+
+CLOSES? YES

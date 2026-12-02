@@ -11,9 +11,13 @@ LIFT_FN(sub_668b850, "sub_668b850", 0x668B850, native::framebuilder::sub_668b850
 // Boundary callees (docs/data/native_boundary.tsv, class alloc)
 native::Boundary<void, std::uint32_t> sub_9bc830("sub_9bc830");
 
-// Helper: read the game's allocator vtable pointer (at 0x1233E1A8)
-inline void** get_allocator_vtable() {
-    return *reinterpret_cast<void***>(native::imageBase() + 0x1233E1A8);
+// 0x1233E1A8 holds a pointer to an allocator object; its vtable is [object]
+// and the allocate entry is vtable[1] (0x668bc10..0x668bc1a).
+inline void* allocator_object() {
+    return native::gameData<void*>(0x1233E1A8);
+}
+inline void** allocator_vtable(void* object) {
+    return *reinterpret_cast<void***>(object);
 }
 
 // Layout assertions (mirrored from header for liftcheck)
@@ -68,92 +72,86 @@ static_assert(offsetof(RenderMeshFallbackDescriptionLayout, mMeshVec4) == 0x1C0,
 
 
 
-// TextureSpan layout as used by the function: { uint64_t count; const Binding16* data; }
+// TextureSpan: { uint64_t count; const Binding16* data; } read at 0x668bd47/0x668bd5e.
 struct TextureSpan {
     std::uint64_t count;
     const void* data; // Binding16* (16 bytes each)
 };
 
-// OptionalVec4 layout: { uint8_t has; float v[4]; }
+// OptionalVec4: float v[4] at +0x00, uint8_t has at +0x10 (0x668bb27/0x668bb2d).
 struct OptionalVec4 {
-    std::uint8_t has;
     float v[4];
+    std::uint8_t has;   // +0x10
+    std::uint8_t pad[3];
 };
 
-// ParamVariant layout (partial, as accessed by this function):
-// +0x00: uint8_t head[16] (mVariantHead)
-// +0x10: uint8_t byte (mVariantByte)
-// +0x18: void* ptr18 (for kind 1 weak copy)
-// +0x20: void* ptr20 (for kind 0 SharedRef.ptr)
-// +0x28: void* ctrl28 (for kind 0 SharedRef.ctrl)
-// +0x30: uint8_t index (variant kind)
+// ParamVariant (as accessed here): head[16] at +0, byte at +0x10, ptr18 at
+// +0x18, ptr20 at +0x20, ctrl28 at +0x28, index at +0x30 (0x668bb9c..0x668bbe8).
 struct ParamVariant {
     std::uint8_t head[16];
-    std::uint8_t byte;
-    std::uint8_t pad[15]; // +0x11..+0x1F
-    void* ptr18;
-    void* ptr20;
-    void* ctrl28;
-    std::uint8_t index; // at +0x30
+    std::uint8_t byte;    // +0x10
+    std::uint8_t pad[7];  // +0x11..+0x17
+    void* ptr18;          // +0x18
+    void* ptr20;          // +0x20
+    void* ctrl28;         // +0x28
+    std::uint8_t index;   // +0x30
 };
 
-// ExtractCtx layout (partial, as accessed by this function):
-// +0x10: void* params (mParams)
-// +0x20: float[4] (mBlockE4)
-// +0x28: float[4] (mBlockF4)
-// +0x50: OptionalVec4 override
-// +0x65: uint8_t b65
-// +0x66: uint8_t b66
-// +0x68: uint8_t b68 (mFlagDE)
-// +0x6B: uint8_t b6B (mFlagDF)
-// +0x6C: uint8_t b6C (mFlagE0)
-// +0x6D: int8_t b6D (mContext6D)
+// ExtractCtx (as accessed here): two pointers at +0x20 and +0x28 (each the
+// address of a 16-byte value), byte at +0x68, signed byte at +0x6D.
 struct ExtractCtx {
-    std::uint8_t pad0[0x10];
-    void* params;
-    std::uint8_t pad1[0x10];
-    float blockE4[4];
-    float blockF4[4];
-    std::uint8_t pad2[0x24];
-    OptionalVec4 override;
-    std::uint8_t pad3[0x11];
-    std::uint8_t b65;
-    std::uint8_t b66;
-    std::uint8_t b68;
-    std::uint8_t pad4[2];
-    std::uint8_t b6B;
-    std::uint8_t b6C;
-    std::int8_t b6D;
+    std::uint8_t pad0[0x20];
+    const void* blockE4;  // +0x20: pointer, 16 bytes read from it
+    const void* blockF4;  // +0x28: pointer, 16 bytes read from it
+    std::uint8_t pad1[0x38];
+    std::uint8_t b68;     // +0x68
+    std::uint8_t pad2[4];
+    std::int8_t b6D;      // +0x6D
 };
 
-// Mesh layout (partial):
-// +0x100: ParamObject* (for mParam100)
-// +0x150: ParamObject* (for mParam150)
-// +0x70: ParamObject* (for mParam70)
-// +0x78: ParamObject* (for mParam78)
-// +0x80: ParamObject* (for mParam80)
-// +0x178: float[6] (meshBounds)
-// +0x190: float[4] (mMeshVec4)
+// ParamObject: value[4] at +0x40 (0x668ba47 etc.).
 struct ParamObject {
     std::uint8_t pad[0x40];
-    float value[4]; // at +0x40
+    float value[4];
 };
 
-struct Mesh {
-    std::uint8_t pad0[0x100];
-    ParamObject* p100;
-    std::uint8_t pad1[0x48];
-    ParamObject* p150;
-    std::uint8_t pad2[0x20];
-    ParamObject* p70;
-    std::uint8_t pad3[0x08];
-    ParamObject* p78;
-    std::uint8_t pad4[0x08];
-    ParamObject* p80;
-    std::uint8_t pad5[0xF8];
-    float bounds[6]; // +0x178
-    float vec4[4];   // +0x190
+// Params object: ParamObject pointers at +0x70, +0x78, +0x80, +0x100, +0x150.
+struct Params {
+    std::uint8_t pad0[0x70];
+    ParamObject* p70;     // +0x70
+    ParamObject* p78;     // +0x78
+    ParamObject* p80;     // +0x80
+    std::uint8_t pad1[0x78];
+    ParamObject* p100;    // +0x100
+    std::uint8_t pad2[0x48];
+    ParamObject* p150;    // +0x150
 };
+
+// Mesh: the only read from r8 is float vec4[4] at +0x190.
+struct Mesh {
+    std::uint8_t pad0[0x190];
+    float vec4[4];        // +0x190
+};
+
+static_assert(offsetof(TextureSpan, count) == 0x00, "TextureSpan count");
+static_assert(offsetof(TextureSpan, data) == 0x08, "TextureSpan data");
+static_assert(offsetof(OptionalVec4, has) == 0x10, "OptionalVec4 has");
+static_assert(offsetof(ParamVariant, byte) == 0x10, "ParamVariant byte");
+static_assert(offsetof(ParamVariant, ptr18) == 0x18, "ParamVariant ptr18");
+static_assert(offsetof(ParamVariant, ptr20) == 0x20, "ParamVariant ptr20");
+static_assert(offsetof(ParamVariant, ctrl28) == 0x28, "ParamVariant ctrl28");
+static_assert(offsetof(ParamVariant, index) == 0x30, "ParamVariant index");
+static_assert(offsetof(ExtractCtx, blockE4) == 0x20, "ExtractCtx blockE4");
+static_assert(offsetof(ExtractCtx, blockF4) == 0x28, "ExtractCtx blockF4");
+static_assert(offsetof(ExtractCtx, b68) == 0x68, "ExtractCtx b68");
+static_assert(offsetof(ExtractCtx, b6D) == 0x6D, "ExtractCtx b6D");
+static_assert(offsetof(ParamObject, value) == 0x40, "ParamObject value");
+static_assert(offsetof(Params, p70) == 0x70, "Params p70");
+static_assert(offsetof(Params, p78) == 0x78, "Params p78");
+static_assert(offsetof(Params, p80) == 0x80, "Params p80");
+static_assert(offsetof(Params, p100) == 0x100, "Params p100");
+static_assert(offsetof(Params, p150) == 0x150, "Params p150");
+static_assert(offsetof(Mesh, vec4) == 0x190, "Mesh vec4");
 
 // SharedRef control block layout (for ref counting)
 struct SharedRefCtrl {
@@ -330,31 +328,25 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
     o->mMaterial.mCtrl = material->mCtrl;
     o->mParams = params;
 
-    // 0x668ba40..0x668ba7a: mParam100[4] from params->p100->value
+    // 0x668ba40..0x668ba7a: mParam100[4] from params->p100->value (+0x40)
     // 0x668ba40  mov r10,[rcx+0x100]                            ; params->p100
     // 0x668ba47  mov r10,[r10+0x40]                             ; p100->value
     // 0x668ba4b  movss xmm0,[r10]                               ; value[0]
     // 0x668ba50  movss [rsi+0x120],xmm0                        ; W a0+0x120
     // ... (4 floats)
-    if (const auto* p100 = static_cast<const Mesh*>(mesh)->p100) {
-        o->mParam100[0] = p100->value[0];
-        o->mParam100[1] = p100->value[1];
-        o->mParam100[2] = p100->value[2];
-        o->mParam100[3] = p100->value[3];
-    } else {
-        o->mParam100[0] = o->mParam100[1] = o->mParam100[2] = o->mParam100[3] = 0.0f;
-    }
+    const auto* prm = static_cast<const Params*>(params);
+    const ParamObject* const p100 = prm->p100;
+    o->mParam100[0] = p100->value[0];
+    o->mParam100[1] = p100->value[1];
+    o->mParam100[2] = p100->value[2];
+    o->mParam100[3] = p100->value[3];
 
     // 0x668ba82..0x668ba92: mParam150 from params->p150->value
     // 0x668ba82  mov r10,[rcx+0x150]                            ; params->p150
     // 0x668ba89  mov r10,[r10+0x40]                             ; p150->value
     // 0x668ba8d  movss xmm0,[r10]                               ; value[0]
     // 0x668ba92  movss [rsi+0x130],xmm0                        ; W a0+0x130
-    if (const auto* p150 = static_cast<const Mesh*>(mesh)->p150) {
-        o->mParam150 = p150->value[0];
-    } else {
-        o->mParam150 = 0.0f;
-    }
+    o->mParam150 = prm->p150->value[0];
 
     // 0x668ba9a..0x668baa5: mContext6D = float(int8_t(ctx->b6D))
     // 0x668ba9a  movsx edx,byte ptr [rdx+0x6D]                 ; R a1+0x6D
@@ -370,14 +362,11 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
     // 0x668bab5  movss xmm0,[rdx]                               ; value[0]
     // 0x668bab9  movss [rsi+0x138],xmm0                        ; W a0+0x138
     // ... (4 floats)
-    if (const auto* p70 = static_cast<const Mesh*>(mesh)->p70) {
-        o->mParam70[0] = p70->value[0];
-        o->mParam70[1] = p70->value[1];
-        o->mParam70[2] = p70->value[2];
-        o->mParam70[3] = p70->value[3];
-    } else {
-        o->mParam70[0] = o->mParam70[1] = o->mParam70[2] = o->mParam70[3] = 0.0f;
-    }
+    const ParamObject* const p70 = prm->p70;
+    o->mParam70[0] = p70->value[0];
+    o->mParam70[1] = p70->value[1];
+    o->mParam70[2] = p70->value[2];
+    o->mParam70[3] = p70->value[3];
 
     // 0x668bae8..0x668bb01: mParam78[2] from params->p78->value
     // 0x668bae8  mov rdx,[rcx+0x78]                             ; params->p78
@@ -386,23 +375,16 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
     // 0x668baf4  movss [rsi+0x148],xmm0                        ; W a0+0x148
     // 0x668bafc  movss xmm0,[rdx+4]                             ; value[1]
     // 0x668bb01  movss [rsi+0x14C],xmm0                        ; W a0+0x14C
-    if (const auto* p78 = static_cast<const Mesh*>(mesh)->p78) {
-        o->mParam78[0] = p78->value[0];
-        o->mParam78[1] = p78->value[1];
-    } else {
-        o->mParam78[0] = o->mParam78[1] = 0.0f;
-    }
+    const ParamObject* const p78 = prm->p78;
+    o->mParam78[0] = p78->value[0];
+    o->mParam78[1] = p78->value[1];
 
     // 0x668bb09..0x668bb18: mParam80 from params->p80->value
     // 0x668bb09  mov rcx,[rcx+0x80]                             ; params->p80
     // 0x668bb10  mov rcx,[rcx+0x40]                             ; p80->value
     // 0x668bb14  movss xmm0,[rcx]                               ; value[0]
     // 0x668bb18  movss [rsi+0x150],xmm0                        ; W a0+0x150
-    if (const auto* p80 = static_cast<const Mesh*>(mesh)->p80) {
-        o->mParam80 = p80->value[0];
-    } else {
-        o->mParam80 = 0.0f;
-    }
+    o->mParam80 = prm->p80->value[0];
 
     // 0x668bb20..0x668bb67: mOverride and mHasOverride
     // 0x668bb20  mov byte ptr [rsi+0x164],0                    ; W a0+0x164 mHasOverride = false
@@ -447,15 +429,11 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
 
     const std::uint8_t variantIndex = static_cast<const ParamVariant*>(pv)->index;
 
-    // Jump table cases:
-    // case 0: 0x668bbbb..0x668bbf9 -> loc_668bca4
-    // case 1: 0x668bbfe..0x668bca0 -> loc_668bca4
-    // case 2: 0x668bbbb (same as case 3) -> loc_668bca4
-    // case 3: 0x668bbbb -> loc_668bca4
-    // default: 0x668bcab -> loc_668bca4
-
-    if (variantIndex == 0) {
-        // case 0: 0x668bbbb..0x668bbf9
+    // Jump table 0xF2BF660 (decoded): 0 -> 0x668bca4, 1 -> 0x668bbfe,
+    // 2 -> 0x668bbbb, 3 -> 0x668bbbb. An index > 3 jumps to 0x668bcab and
+    // leaves mVariantIndex at 0xFF.
+    if (variantIndex == 2 || variantIndex == 3) {
+        // cases 2, 3: 0x668bbbb..0x668bbf9
         // 0x668bbbb  mov rax,[rbx+0x18]                         ; pv->ptr18 (u64 payload)
         // 0x668bbbf  mov [rsi+0x188],rax                       ; W a0+0x188 mVariantPayload.ptr = pv->ptr18
         // 0x668bbc6  lea rax,[rsi+0x190]                       ; &mVariantPayload+8 (SharedRef location)
@@ -490,101 +468,80 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
         // 0x668bc02  mov r15,r8                                 ; save r8 (mesh)
         // 0x668bc05  lea rax,[rsi+0x188]                       ; &mVariantPayload
         // 0x668bc0c  mov [rbp-0x20],rax                         ; save it
-        // 0x668bc10  mov rcx,[0x1233E1A8]                      ; allocator vtable
-        // 0x668bc17  mov rax,[rcx]
-        // 0x668bc1a  mov rax,[rax+8]                           ; vtable[1] = allocate
+        // 0x668bc10  mov rcx,[0x1233E1A8]                      ; rcx = allocator object
+        // 0x668bc17  mov rax,[rcx]                              ; rax = [object] (its table)
+        // 0x668bc1a  mov rax,[rax+8]                           ; table[1] = allocate
         // 0x668bc1e  mov edx,0x20                              ; size 0x20
-        // 0x668bc23  call qword ptr [0xF99FFA0]                ; dispatch thunk
+        // 0x668bc23  call qword ptr [0xF99FFA0]                ; thunk jmp rax
         // 0x668bc29  nop
-        // 0x668bc2a  mov rdi,rax                               ; rdi = allocated memory
+        // 0x668bc2a  mov rdi,rax                               ; rdi = block
         // 0x668bc2d  test rax,rax
-        // 0x668bc30  je 0x668BE39                              ; alloc failed -> failure handler
+        // 0x668bc30  je 0x668BE39                              ; allocation failed
 
-        void** allocatorVtable = get_allocator_vtable();
-        void* allocated = nullptr;
-        if (allocatorVtable) {
-            // Get allocate function from vtable slot 1 (index 1 = second entry)
-            using AllocFn = void*(__fastcall*)(void*, std::uint32_t);
-            AllocFn allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
-            allocated = allocFn(allocatorVtable, 0x20);
-        }
-
-        if (!allocated) {
-            // 0x668be39: alloc failure handler
+        void* const allocator = allocator_object();
+        using AllocateFn = void* (*)(void*, std::size_t);
+        AllocateFn const allocate = reinterpret_cast<AllocateFn>(allocator_vtable(allocator)[1]);
+        void* const block = allocate(allocator, 0x20);
+        if (block == nullptr) {
             // 0x668be39  mov ecx,0x20
-            // 0x668be3e  call 0x9BC830                         ; sub_9bc830
-            // 0x668be43  nop
-            // 0x668be44  jmp 0x668BC36                         ; retry? or continue with zeroed memory
+            // 0x668be3e  call 0x9BC830
+            // 0x668be44  jmp 0x668BC36
             sub_9bc830(0x20);
-            // After alloc failure, the original jumps to 0x668bc36 which zeroes the allocated memory
-            // but since allocation failed, allocated is null. The original code would crash or
-            // the alloc handler would terminate. We mirror the control flow.
-            allocated = nullptr; // In practice, sub_9bc830 likely doesn't return.
         }
 
-        // 0x668bc36..0x668bca0: case 1 body (also entered from alloc failure)
         // 0x668bc36  xorps xmm0,xmm0
-        // 0x668bc39  movups [rdi+0x10],xmm0                    ; zero allocated+0x10
-        // 0x668bc3d  movups [rdi],xmm0                         ; zero allocated+0x0
-        // 0x668bc40  lea rax,[rsi+0x188]                       ; &mVariantPayload
-        // 0x668bc47  mov [rax],rdi                             ; mVariantPayload.ptr = allocated
-        // 0x668bc4a  mov rbx,[rbx+0x18]                        ; rbx = pv->ptr18 (SharedRef to weak copy)
-        // 0x668bc4e  mov rax,[rbx+8]                           ; rax = ptr18->ctrl
+        // 0x668bc39  movups [rdi+0x10],xmm0                    ; zero block+0x10
+        // 0x668bc3d  movups [rdi],xmm0                         ; zero block+0x0
+        std::memset(block, 0, 0x20);
+        // 0x668bc40  lea rax,[rsi+0x188]
+        // 0x668bc47  mov [rax],rdi                             ; o+0x188 = block
+        *reinterpret_cast<void**>(&o->mVariantPayload[0]) = block;
+        // 0x668bc4a  mov rbx,[rbx+0x18]                        ; rbx = pv->ptr18
+        const std::uint8_t* const src =
+            static_cast<const std::uint8_t*>(static_cast<const ParamVariant*>(pv)->ptr18);
+        // 0x668bc4e  mov rax,[rbx+8]                           ; its control block
+        void* const ctrl = *reinterpret_cast<void* const*>(src + 8);
         // 0x668bc52  test rax,rax
-        // 0x668bc55  je short 0x668BC8D
-        // 0x668bc57  mov rdx,[rbx]                             ; rdx = ptr18->ptr
-        // 0x668bc5a  lock inc dword ptr [rax+0xC]              ; inc weak on ctrl
-        // 0x668bc5e  mov rcx,[rdi+8]                           ; rcx = allocated+8 (old ctrl, zero)
-        // 0x668bc62  mov [rdi],rdx                             ; allocated.ptr = ptr18->ptr
-        // 0x668bc65  mov [rdi+8],rax                           ; allocated.ctrl = ptr18->ctrl
-        // 0x668bc69  test rcx,rcx
-        // 0x668bc6c  mov r8,r15                                ; restore r8 (mesh)
-        // 0x668bc6f  lea r12,[rsi+8]                           ; restore r12
-        // 0x668bc73  je short 0x668BC9C
-        // 0x668bc75  lock dec dword ptr [rcx+0xC]              ; dec weak on old ctrl
-        // 0x668bc79  jne short 0x668BC9C
-        // 0x668bc7b  mov rax,[rcx]                             ; old ctrl->vtable
-        // 0x668bc7e  mov rax,[rax+8]                           ; vtable[1] = deallocate
-        // 0x668bc82  call qword ptr [0xF99FFA0]                ; deallocate old ctrl
-        // 0x668bc88  mov r8,r15
-        // 0x668bc8b  jmp short 0x668BC9C
-        // 0x668bc8d  mov qword ptr [rdi+8],0                   ; allocated.ctrl = 0
-        // 0x668bc95  mov r8,r15
-        // 0x668bc98  lea r12,[rsi+8]
-        // 0x668bc9c  movups xmm0,[rbx+0x10]                    ; xmm0 = ptr18+0x10 (16 bytes)
-        // 0x668bca0  movups [rdi+0x10],xmm0                    ; allocated+0x10 = ptr18+0x10
-
-        if (allocated) {
-            std::memset(allocated, 0, 0x20);
-            *reinterpret_cast<void**>(&o->mVariantPayload[0]) = allocated;
-
-            void* ptr18 = static_cast<const ParamVariant*>(pv)->ptr18;
-            if (ptr18) {
-                void* ctrl = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(ptr18) + 8);
-                if (ctrl) {
-                    _InterlockedIncrement(reinterpret_cast<volatile long*>(
-                        static_cast<std::uint8_t*>(ctrl) + offsetof(SharedRefCtrl, weak)));
-                    *reinterpret_cast<void**>(allocated) = *reinterpret_cast<void**>(ptr18);
-                    *reinterpret_cast<void**>(static_cast<std::uint8_t*>(allocated) + 8) = ctrl;
-                } else {
-                    *reinterpret_cast<void**>(static_cast<std::uint8_t*>(allocated) + 8) = nullptr;
+        if (ctrl != nullptr) {
+            // 0x668bc57  mov rdx,[rbx]
+            void* const ptr = *reinterpret_cast<void* const*>(src);
+            // 0x668bc5a  lock inc dword ptr [rax+0xC]              ; weak++
+            _InterlockedIncrement(reinterpret_cast<volatile long*>(
+                static_cast<std::uint8_t*>(ctrl) + offsetof(SharedRefCtrl, weak)));
+            // 0x668bc5e  mov rcx,[rdi+8]                           ; old control (zeroed above)
+            void* const old = *reinterpret_cast<void* const*>(
+                static_cast<std::uint8_t*>(block) + 8);
+            // 0x668bc62  mov [rdi],rdx
+            // 0x668bc65  mov [rdi+8],rax
+            *reinterpret_cast<void**>(block) = ptr;
+            *reinterpret_cast<void**>(static_cast<std::uint8_t*>(block) + 8) = ctrl;
+            // 0x668bc69  test rcx,rcx
+            if (old != nullptr) {
+                // 0x668bc75  lock dec dword ptr [rcx+0xC]              ; weak--
+                if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
+                        static_cast<std::uint8_t*>(old) + offsetof(SharedRefCtrl, weak))) == 0) {
+                    // 0x668bc7b  mov rax,[rcx]
+                    // 0x668bc7e  mov rax,[rax+8]
+                    // 0x668bc82  call qword ptr [0xF99FFA0]                ; destroy old control
+                    void** const table = *reinterpret_cast<void***>(old);
+                    reinterpret_cast<void (*)(void*)>(table[1])(old);
                 }
-                // Copy 16 bytes from ptr18+0x10 to allocated+0x10
-                std::memcpy(static_cast<std::uint8_t*>(allocated) + 0x10,
-                           static_cast<std::uint8_t*>(ptr18) + 0x10, 16);
-            } else {
-                *reinterpret_cast<void**>(allocated) = nullptr;
-                *reinterpret_cast<void**>(static_cast<std::uint8_t*>(allocated) + 8) = nullptr;
             }
         } else {
-            *reinterpret_cast<void**>(&o->mVariantPayload[0]) = nullptr;
+            // 0x668bc8d  mov qword ptr [rdi+8],0                   ; block+8 = 0
+            *reinterpret_cast<void**>(static_cast<std::uint8_t*>(block) + 8) = nullptr;
         }
+        // 0x668bc9c  movups xmm0,[rbx+0x10]
+        // 0x668bca0  movups [rdi+0x10],xmm0                    ; block+0x10 = ptr18+0x10
+        std::memcpy(static_cast<std::uint8_t*>(block) + 0x10, src + 0x10, 16);
     }
-    // cases 2, 3 and default: no payload copy, mVariantPayload remains zeroed (from earlier zeroing or uninitialized)
+    // variants 0 and >3: no payload, and >3 leaves the index at 0xFF
 
-    // 0x668bca4: loc_668bca4 (common exit from variant switch)
+    // 0x668bca4: loc_668bca4 (common exit for index 0..3)
     // 0x668bca4  mov [rsi+0x1A0],r14b                           ; mVariantIndex = pv->index
-    o->mVariantIndex = variantIndex;
+    if (variantIndex <= 3) {
+        o->mVariantIndex = variantIndex;
+    }
 
     // 0x668bcab..0x668bd3f: mBounds[6] and mMeshVec4[4]
     // 0x668bcab  mov rcx,[rbp+0xB8]                             ; rcx = meshBounds
@@ -625,59 +582,99 @@ mce::framebuilder::RenderMeshFallbackDescription* sub_668b850(
     // 0x668bd47  mov r15,[rax]                                  ; r15 = textures->count
     // 0x668bd4a  test r15,r15
     // 0x668bd4d  je 0x668BE23                                  ; if count == 0, skip loop
-    // 0x668bd53  lea rcx,[rsi+0x170]                            ; rcx = &mTextures[0] (but mTextures starts at +0x8!)
-    // Wait: mTextures is at +0x8, each SharedRef is 16 bytes. The loop uses r12 = rsi+8.
+    // 0x668bd53  lea rcx,[rsi+0x170]
     // 0x668bd5a  mov [rbp-0x20],rcx
-    // 0x668bd5e  mov rdi,[rax+8]                                ; rdi = textures->data (Binding16*)
-    // 0x668bd62  shl r15,4                                      ; r15 = count * 16 (byte count)
-    // 0x668bd66  lea rbx,[rbp-0x40]                             ; rbx = local_out for sub_4dfb570
-    // 0x668bd6a  xorps xmm6,xmm6                                ; xmm6 = 0
-    // 0x668bd6d  mov [rbp-0x28],r12                             ; save r12
+    // 0x668bd5e  mov rdi,[rax+8]                                ; rdi = textures->data
+    // 0x668bd62  shl r15,4                                      ; r15 = count * 16
+    // 0x668bd66  lea rbx,[rbp-0x40]                             ; local return value
+    // 0x668bd6a  xorps xmm6,xmm6
+    // 0x668bd6d  mov [rbp-0x28],r12
     // 0x668bd71  jmp short 0x668BD8E
 
-    const TextureSpan* texSpan = static_cast<const TextureSpan*>(textures);
-    std::uint64_t count = texSpan->count;
-    const void* data = texSpan->data;
+    const TextureSpan* const texSpan = static_cast<const TextureSpan*>(textures);
+    const std::uint64_t count = texSpan->count;
+    const std::uint8_t* data = static_cast<const std::uint8_t*>(texSpan->data);
+    std::uint64_t remainingBytes = count * 16;
 
-    if (count > 0) {
-        // Local output for sub_4dfb570 (16 bytes)
-        native::helpers::sub_4dfb570_out localOut;
-        const std::uint8_t* bindingPtr = static_cast<const std::uint8_t*>(data);
-        std::uint64_t remainingBytes = count * 16;
-
+    if (remainingBytes != 0) {
         // mTextures starts at offset 0x8 in the struct (after mMesh at 0x0)
-        mce::framebuilder::SharedRef* mTextures = reinterpret_cast<mce::framebuilder::SharedRef*>(
-            reinterpret_cast<std::uint8_t*>(o) + 0x8);
+        mce::framebuilder::SharedRef* const mTextures =
+            reinterpret_cast<mce::framebuilder::SharedRef*>(
+                reinterpret_cast<std::uint8_t*>(o) + 0x8);
+        native::helpers::sub_4dfb570_handle handle;
+        native::helpers::sub_4dfb570_out localOut;
 
-        while (remainingBytes > 0) {
+        do {
             // 0x668bd8e..0x668bd94: call sub_4dfb570
             // 0x668bd8e  mov rcx,rbx                           ; rcx = &localOut
             // 0x668bd91  mov rdx,rdi                           ; rdx = current binding
             // 0x668bd94  call 0x4DFB570
-            native::helpers::sub_4dfb570_handle handle;
-            handle.object = const_cast<void*>(reinterpret_cast<const void*>(bindingPtr));
+            handle.object = const_cast<void*>(static_cast<const void*>(data));
             native::helpers::sub_4dfb570(&localOut, &handle);
 
-            // 0x668bd99..0x668bda9: store result in mTextures[mNumTextures]
+            // 0x668bd99..0x668bda9: zero the output slot
             // 0x668bd99  mov rax,[rsi+0x88]                     ; mNumTextures
             // 0x668bda1  shl rax,4                              ; * 16
             // 0x668bda5  lea r12,[rsi+8]                        ; &mTextures[0]
-            // 0x668bda9  movups [r12+rax],xmm6                  ; store result
-            std::uint64_t idx = o->mNumTextures;
+            // 0x668bda9  movups [r12+rax],xmm6                  ; zero 16 bytes
+            const std::uint64_t idx = o->mNumTextures;
+            mTextures[idx].mPtr = nullptr;
+            mTextures[idx].mCtrl = nullptr;
+
+            // 0x668bdae..0x668bddd: take a strong reference, store it
+            // 0x668bdae  mov rcx,[rbp-0x38]                     ; localOut.ctrl
+            // 0x668bdb2  test rcx,rcx
+            // 0x668bdb5  je short 0x668BDD0
+            // 0x668bdb7  lock inc dword ptr [rcx+8]             ; strong++
+            // 0x668bdbb  mov r14,[rbp-0x38]
+            void* dropped = localOut.ctrl;
+            if (dropped != nullptr) {
+                _InterlockedIncrement(reinterpret_cast<volatile long*>(
+                    static_cast<std::uint8_t*>(dropped) + offsetof(SharedRefCtrl, strong)));
+            } else {
+                dropped = nullptr;
+            }
+            // 0x668bdd3  add rax,r12
+            // 0x668bdd6  mov rcx,[rbp-0x40]                     ; localOut.ptr
+            // 0x668bdda  mov [rax],rcx
+            // 0x668bddd  mov [rax+8],r14
             mTextures[idx].mPtr = localOut.ptr;
-            mTextures[idx].mCtrl = localOut.ctrl;
-            o->mNumTextures = idx + 1;
+            mTextures[idx].mCtrl = dropped;
+            // 0x668bde1  inc qword ptr [rsi+0x88]
+            ++o->mNumTextures;
 
-            // 0x668bdae..0x668bdd6: ref counting on temporary (rbp-0x38)
-            // The original code loads a temporary from rbp-0x38, increments strong, then later decrements weak.
-            // This temporary appears to be the control block from the sub_4dfb570 result.
-            // Our lifted sub_4dfb570 already handles ref counting correctly in its return value.
-            // We replicate the logical effect: the stored SharedRef has a valid strong reference.
-
-            // Advance to next binding
-            bindingPtr += 16;
+            // 0x668bde8..0x668be1e: release the temporary reference
+            // 0x668bde8  test r14,r14
+            // 0x668bdeb  je short 0x668BD80
+            if (dropped != nullptr) {
+                // 0x668bded  lock dec dword ptr [r14+8]             ; strong--
+                // 0x668bdf2  jne short 0x668BD80
+                if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
+                        static_cast<std::uint8_t*>(dropped) + offsetof(SharedRefCtrl, strong))) == 0) {
+                    // 0x668bdf4  mov rax,[r14]
+                    // 0x668bdf7  mov rax,[rax]
+                    // 0x668bdfa  mov rcx,r14
+                    // 0x668bdfd  call qword ptr [0xF99FFA0]             ; dispose
+                    void** const table = *reinterpret_cast<void***>(dropped);
+                    reinterpret_cast<void (*)(void*)>(table[0])(dropped);
+                    // 0x668be03  lock dec dword ptr [r14+0xC]         ; weak--
+                    // 0x668be08  jne 0x668BD80
+                    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
+                            static_cast<std::uint8_t*>(dropped) + offsetof(SharedRefCtrl, weak))) == 0) {
+                        // 0x668be0e  mov rax,[r14]
+                        // 0x668be11  mov rax,[rax+8]
+                        // 0x668be15  mov rcx,r14
+                        // 0x668be18  call qword ptr [0xF99FFA0]         ; destroy
+                        reinterpret_cast<void (*)(void*)>(table[1])(dropped);
+                    }
+                }
+            }
+            // 0x668bd80  add rdi,0x10                           ; next binding
+            // 0x668bd84  add r15,0xFFFFFFFFFFFFFFF0
+            // 0x668bd88  je 0x668BE23                            ; done
+            data += 16;
             remainingBytes -= 16;
-        }
+        } while (remainingBytes != 0);
     }
 
     // 0x668be23..0x668be38: epilogue

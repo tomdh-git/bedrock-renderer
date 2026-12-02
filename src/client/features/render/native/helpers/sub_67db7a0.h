@@ -52,10 +52,8 @@ struct TransformData {
     float f24;                    // +0x24: float (R/W cited: 0x67dba10:R, 0x67dba15:W)
     std::uint64_t data28[2];      // +0x28: uint64[2] (R/W cited: 0x67dba1a:R, 0x67dba26:W)
     std::uint64_t data38[2];      // +0x38: uint64[2] (R/W cited: 0x67dba1e:R, 0x67dba2a:W)
-    std::uint8_t pad0x48[0x8];    // +0x48..+0x4f padding (for data at 0x47)
-    std::uint8_t flag48;          // +0x50: actually at offset 0x50 based on layout
-    std::uint8_t pad0x51[0x7];    // +0x51..+0x57 padding
-    std::uint8_t flag58;          // +0x58: flag (R cited: 0x67db9ac:R)
+    std::uint64_t data48[2];      // +0x48: uint64[2] 16-byte field (R/W cited: 0x67dba22:R@0x47, 0x67dba2e:W@0x47; game reads unaligned at 0x47)
+    std::uint8_t flag58;          // +0x58: flag (R cited: 0x67db9ac:R, 0x67db85e:R@a3+0x48 checks first byte of data48)
 };
 #pragma pack(pop)
 
@@ -190,7 +188,7 @@ static_assert(offsetof(TransformData, f20) == 0x20, "TransformData f20 offset");
 static_assert(offsetof(TransformData, f24) == 0x24, "TransformData f24 offset");
 static_assert(offsetof(TransformData, data28) == 0x28, "TransformData data28 offset");
 static_assert(offsetof(TransformData, data38) == 0x38, "TransformData data38 offset");
-static_assert(offsetof(TransformData, flag48) == 0x50, "TransformData flag48 offset");
+static_assert(offsetof(TransformData, data48) == 0x48, "TransformData data48 offset");
 static_assert(offsetof(TransformData, flag58) == 0x58, "TransformData flag58 offset");
 static_assert(sizeof(TransformData) >= 0x59, "TransformData sizeof lower bound");
 
@@ -233,6 +231,13 @@ static_assert(offsetof(FrameData, flag8a0) == 0x8a0, "FrameData flag8a0 offset")
 static_assert(offsetof(FrameData, cursor8a8) == 0x8a8, "FrameData cursor8a8 offset");
 static_assert(offsetof(FrameData, flag8b0) == 0x8b0, "FrameData flag8b0 offset");
 static_assert(sizeof(FrameData) >= 0x8b1, "FrameData sizeof lower bound");
+static_assert(offsetof(FrameData, count408) == 0x408, "FrameData count408 offset check");
+static_assert(offsetof(FrameData, count600) == 0x600, "FrameData count600 offset check");
+static_assert(offsetof(FrameData, cursor608) == 0x608, "FrameData cursor608 offset check");
+static_assert(offsetof(FrameData, cursor680) == 0x680, "FrameData cursor680 offset check");
+static_assert(offsetof(FrameData, cursor758) == 0x758, "FrameData cursor758 offset check");
+static_assert(offsetof(FrameData, cursor830) == 0x830, "FrameData cursor830 offset check");
+static_assert(offsetof(FrameData, cursor8a8) == 0x8a8, "FrameData cursor8a8 offset check");
 
 static_assert(offsetof(StackFrame, xmmSave) == 0x0, "StackFrame xmmSave offset");
 static_assert(offsetof(StackFrame, val70) == 0x60, "StackFrame val70 offset");

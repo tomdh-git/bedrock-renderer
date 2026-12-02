@@ -87,9 +87,10 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // -> if fallthrough goto L_0xc25a2a3
     L_0xc25a28e:;
     {
-        void* vtable = self->f0;
-        VtableFn fn = *reinterpret_cast<VtableFn*>(vtable);
-        frame.vtable_call_result = fn(vtable, &frame.stack_temp);
+        void* object = a1->f38;
+        void** vtable = *reinterpret_cast<void***>(object);
+        VtableFn fn = reinterpret_cast<VtableFn>(vtable[0]);
+        frame.vtable_call_result = fn(object, &frame.stack_temp);
     }
     goto L_0xc25a2a3;
 
@@ -110,9 +111,10 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     frame.allocated_obj = nullptr;
     {
         void* allocator = native::gameData<void*>(0x1233E1A8);
-        void* allocator_vtable = *reinterpret_cast<void**>(allocator);
-        VtableFn allocate_fn = *reinterpret_cast<VtableFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
-        frame.allocated_obj = allocate_fn(allocator_vtable, reinterpret_cast<void*>(0x48));
+        void** allocator_vtable = *reinterpret_cast<void***>(allocator);
+        using AllocateFn = void*(__fastcall*)(void*, std::size_t);
+        AllocateFn allocate_fn = reinterpret_cast<AllocateFn>(allocator_vtable[1]);
+        frame.allocated_obj = allocate_fn(allocator, 0x48);
     }
     if (frame.allocated_obj == nullptr) {
         goto L_0xc25a3cc;
@@ -130,7 +132,7 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // -> if ? != 0 goto L_0xc25a2ec
     L_0xc25a2d1:;
     {
-        void* vtable_ptr = native::gameData<void*>(0xF478510); // "p4&L"
+        void* vtable_ptr = reinterpret_cast<void*>(native::imageBase() + 0xF478510); // "p4&L"
         *reinterpret_cast<void**>(frame.allocated_obj) = vtable_ptr;
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(frame.allocated_obj) + 0x40) = 0;
     }
@@ -153,12 +155,13 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // -> if fallthrough goto L_0xc25a310
     L_0xc25a2ec:;
     {
-        void* vtable = frame.vtable_call_result;
-        VtableFn fn = *reinterpret_cast<VtableFn*>(vtable);
+        void* object = frame.vtable_call_result;
+        void** vtable = *reinterpret_cast<void***>(object);
+        VtableFn fn = reinterpret_cast<VtableFn>(vtable[0]);
         void* arg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(frame.allocated_obj) + 8);
         frame.vtable_call_arg = arg;
         frame.vtable_call_this = frame.allocated_obj;
-        void* result = fn(vtable, arg);
+        void* result = fn(object, arg);
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(frame.allocated_obj) + 0x40) = reinterpret_cast<uintptr_t>(result);
     }
     goto L_0xc25a310;
@@ -243,9 +246,10 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // -> if (Dec ?, ?) == 0 goto L_0xc25a368
     L_0xc25a353:;
     {
-        void* vtable = *reinterpret_cast<void**>(frame.refcounted_ptr);
-        VtableFn fn = *reinterpret_cast<VtableFn*>(vtable);
-        fn(vtable, frame.refcounted_ptr);
+        void* object = frame.refcounted_ptr;
+        void** vtable = *reinterpret_cast<void***>(object);
+        VtableFn fn = reinterpret_cast<VtableFn>(vtable[0]);
+        fn(object, nullptr);
         std::uint32_t* refcount2 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(frame.refcounted_ptr) + 0xC);
         if (_InterlockedDecrement(refcount2) != 0) {
             goto L_0xc25a378;
@@ -261,9 +265,10 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // -> if fallthrough goto L_0xc25a378
     L_0xc25a368:;
     {
-        void* vtable = *reinterpret_cast<void**>(frame.refcounted_ptr);
-        VtableFn fn = *reinterpret_cast<VtableFn*>(reinterpret_cast<uintptr_t>(vtable) + 8);
-        fn(vtable, frame.refcounted_ptr);
+        void* object = frame.refcounted_ptr;
+        void** vtable = *reinterpret_cast<void***>(object);
+        VtableFn fn = reinterpret_cast<VtableFn>(vtable[1]);
+        fn(object, nullptr);
     }
     goto L_0xc25a378;
 
@@ -340,7 +345,7 @@ uintptr_t sub_c25a260(sub_c25a260_rcx* self, sub_c25a260_rdx* a1) {
     // 0xc25a3cb  ret
     // -> (fall-through / ret / end)
     L_0xc25a3c1:;
-    return 0;
+    return reinterpret_cast<uintptr_t>(frame.vtable_call_result);
 
     // 0xc25a3cc..0xc25a3dc: basic block 16
     // 0xc25a3cc  mov ecx,0x48

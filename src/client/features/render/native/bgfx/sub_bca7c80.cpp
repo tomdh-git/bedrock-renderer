@@ -10,7 +10,7 @@ namespace native {
 namespace {
 
 
-// 0xBCA7FF7..0xBCA8010 — size-validation failure path: zeroed args, call [0xF9A8C78], int3.
+// 0xBCA7FF7..0xBCA8010 â€” size-validation failure path: zeroed args, call [0xF9A8C78], int3.
 // Hard rule 69: read the pointer from the slot at call time, exactly as the instruction does.
 [[noreturn]] inline void crashReport() {
     reinterpret_cast<void (*)()>(
@@ -19,11 +19,12 @@ namespace {
 }
 
 // Vendor allocator: the call qword ptr [0xF99FFA0] is a CFG-guarded indirect call.
-// The target (alloc function) is in RAX, loaded from the vtable at heapIface+8.
+// The target (alloc function) is at +8 in the table loaded from the allocator object.
 // Call that function pointer directly with (heapIface, size).
 inline void* heapAlloc(std::uintptr_t heapIface, std::size_t size) {
     using Fn = void* (*)(std::uintptr_t, std::size_t);
-    Fn allocFn = *reinterpret_cast<Fn*>(heapIface + 8);
+    std::uintptr_t heapTable = *reinterpret_cast<std::uintptr_t*>(heapIface);
+    Fn allocFn = *reinterpret_cast<Fn*>(heapTable + 8);
     return allocFn(heapIface, size);
 }
 
@@ -48,7 +49,8 @@ void sub_bca7c80(Str* a0 /*rcx*/, Str* a1 /*rdx*/) {
     std::uint64_t local_q8 = 0;
     std::uint64_t local_q1 = 0;   // 0xBCA7CD0 mov rdx,[rcx+1]  (dead store to [rbp+1])
     __m128i xmm0 = _mm_setzero_si128();
-    std::uintptr_t heapIface = 0; // declared here to avoid goto initialization skip errors
+    std::uintptr_t heapIface = 0; // allocator object loaded from [0x1233E1A8]
+    std::uintptr_t heapTable = 0; // allocator object table loaded from [heapIface]
 
     // ---- a1 = rdx operand: read, then reset ----
     // 0xBCA7CA3  mov r8,[rdx]            R a1+0x0
@@ -96,7 +98,7 @@ void sub_bca7c80(Str* a0 /*rcx*/, Str* a1 /*rdx*/) {
     // 0xBCA7CFB  mov [rbp-8],r9
     // (dead store of a1 cap)
     // 0xBCA7CFF  mov [rbp],al   (store of a0 buf[0] into the frame; value already in local_b0)
-    // 0xBCA7C80..0xBCA8010 — instruction range cited for coverage (whole function)
+    // 0xBCA7C80..0xBCA8010 â€” instruction range cited for coverage (whole function)
     // 0xBCA7D02  mov [rbp+0x10],r15
     // 0xBCA7D06  mov [rbp+0x18],r13
     // (dead stores of a0 size/cap)
@@ -145,8 +147,9 @@ a1Big:
     if (rdx >= 0x17) r12 = rdx;     // r12 = max(0x16, rsi|0xF) = rsi|0xF (rsi>0xF)
     // 0xBCA7D5F  mov rcx,[0x1233E1A8]
     heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
+    heapTable = *reinterpret_cast<std::uintptr_t*>(heapIface);
     // 0xBCA7D66  mov rax,[rcx]
-    // 0xBCA7D69  mov rax,[rax+8]   (load alloc function from vtable)
+    // 0xBCA7D69  mov rax,[rax+8]   (load alloc function from the object table)
     // 0xBCA7D6D  cmp rdx,0xFFF
     // 0xBCA7D74  jb 0xBCA7DA2
     std::size_t allocSize;
@@ -178,7 +181,9 @@ a1Big:
         // 0xBCA7D7B  mov rdx,rbx
         allocSize = r12 + 0x28;
         // 0xBCA7D7E  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, allocSize));
+        std::uintptr_t rawAllocation = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, allocSize));
+        r14 = (rawAllocation + 0x27) & 0xFFFFFFFFFFFFFFE0ULL;
+        *reinterpret_cast<std::uintptr_t*>(r14 - 8) = rawAllocation;
         // 0xBCA7D84  nop
         // 0xBCA7D85  mov r14,rax
         // 0xBCA7D88  test rax,rax
@@ -264,8 +269,9 @@ a0Big:
     if (rdx >= 0x17) rsi = rdx;     // rsi = max(0x16, r15|0xF) = r15|0xF
     // 0xBCA7E49  mov rcx,[0x1233E1A8]
     heapIface = *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaHeapIface);
+    heapTable = *reinterpret_cast<std::uintptr_t*>(heapIface);
     // 0xBCA7E50  mov rax,[rcx]
-    // 0xBCA7E53  mov rax,[rax+8]   (load alloc function from vtable)
+    // 0xBCA7E53  mov rax,[rax+8]   (load alloc function from the object table)
     // 0xBCA7E57  cmp rdx,0xFFF
     // 0xBCA7E5E  jb 0xBCA7E88
     if (rdx < 0x1000) {
@@ -288,7 +294,9 @@ a0Big:
     } else {
         // 0xBCA7E60  lea rdx,[rsi+0x28]
         // 0xBCA7E64  call qword ptr [0xF99FFA0]  (CFG-guarded call to allocFn in RAX)
-        r14 = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, rsi + 0x28));
+        std::uintptr_t rawAllocation = reinterpret_cast<std::uintptr_t>(heapAlloc(heapIface, rsi + 0x28));
+        r14 = (rawAllocation + 0x27) & 0xFFFFFFFFFFFFFFE0ULL;
+        *reinterpret_cast<std::uintptr_t*>(r14 - 8) = rawAllocation;
         // 0xBCA7E6A  nop
         // 0xBCA7E6B  mov r14,rax
         // 0xBCA7E6E  test rax,rax
@@ -451,3 +459,4 @@ Footprint sub_bca7c80_footprint(Str* a0, Str* a1) {
 LIFT_FN(sub_bca7c80, "sub_bca7c80", 0xbca7c80, sub_bca7c80, sub_bca7c80_footprint);
 
 } // namespace native
+

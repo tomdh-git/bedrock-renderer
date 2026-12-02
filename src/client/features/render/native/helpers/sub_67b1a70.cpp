@@ -114,7 +114,7 @@ static inline void* getGlobalObj() {
 }
 static inline std::uintptr_t (*getVTable2())(void*, std::uint8_t) {
     void* obj = getGlobalObj();
-    void** vt = reinterpret_cast<void**>(obj);
+    void** vt = *reinterpret_cast<void***>(obj);
     return reinterpret_cast<std::uintptr_t(*)(void*, std::uint8_t)>(vt[2]);
 }
 
@@ -432,12 +432,10 @@ L_0x67b1f0b:
 L_0x67b1f27:
     // 0x67b1f27..0x67b1f37: block 20 (sub_5aba6d0 boundary call)
     //   lea r8,[rbp-0x58]; mov rcx,rsi; mov rdx,rax; call sub_5aba6d0
-    // sub_5aba6d0_boundary call disabled for debugging
-        // sub_5aba6d0_boundary(
-        //     reinterpret_cast<void*>(rsi),
-        //     reinterpret_cast<void*>(ret_rax),
-        //     reinterpret_cast<void*>(&loc_58));
-        (void)0;
+    sub_5aba6d0_boundary(
+        reinterpret_cast<void*>(rsi),
+        reinterpret_cast<void*>(ret_rax),
+        reinterpret_cast<void*>(&loc_58));
     goto L_0x67b1f37;
 
 L_0x67b1f37:

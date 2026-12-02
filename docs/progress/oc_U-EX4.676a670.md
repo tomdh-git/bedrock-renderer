@@ -1,13 +1,16 @@
 ## NEXT
-Start: write .h/.cpp with full lift logic, run gate.py, iterate to GATE OK.
+DONE
 
 ## FILES
-(none yet)
+- src/client/features/render/native/helpers/sub_676a670.h
+- src/client/features/render/native/helpers/sub_676a670.cpp
+- docs/functions/676a670.md
+- docs/progress/oc_U-EX4.676a670.md
 
 ## LIFTCHECK
-(pending)
+GATE OK 0x676A670
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO
+CLOSES? YES

@@ -15,7 +15,7 @@ namespace native::helpers {
 struct sub_6691610_rcx {
     void* f0;                                    // +0x00: R (slot-1 vtable read)
     std::uint8_t pad0x08[0x338];                 // +0x08..0x33f
-    void* f340;                                  // +0x340: R/W (array base)
+    void** f340;                                  // +0x340: R/W (array base)
     std::uint64_t f348;                          // +0x348: R/W (element count used for indexing)
     std::uint64_t f350;                          // +0x350: R/W (index mask)
     std::uint64_t f358;                          // +0x358: R/W (element count)

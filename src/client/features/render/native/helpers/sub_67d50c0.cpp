@@ -64,9 +64,34 @@ LIFT_FN(sub_67d50c0, "sub_67d50c0", 0x67d50c0, sub_67d50c0, nullptr);
 0x67d58d2  call 0x75740
 #endif
 
-uintptr_t sub_67d50c0(void* self) {
-    // Stack frame mirroring [rsp+0x80 .. rsp+0x187] used via rbp = rsp+0x80.
-    std::byte stackFrame[0x188] = {};
+namespace {
+
+using sub_67d50c0_guarded_fn = char (__cdecl*)(void*, char);
+using sub_67d50c0_alloc_fn = void* (__cdecl*)(void*, std::uint64_t);
+
+// 0x1233E1B0 object + table slot 0x10, called with (object, char).
+char guarded_call(char c) {
+    void* obj = *allocatorSlot();
+    void* table = *reinterpret_cast<void**>(obj);
+    auto fn = reinterpret_cast<sub_67d50c0_guarded_fn>(
+        *reinterpret_cast<void**>(static_cast<std::uint8_t*>(table) + 0x10));
+    return fn(obj, c);
+}
+
+// 0x1233E1A8 object + table slot 0x08, called with (object, size).
+void* guarded_alloc(std::uint64_t n) {
+    void* obj = *allocatorVtableSlot();
+    void* table = *reinterpret_cast<void**>(obj);
+    auto fn = reinterpret_cast<sub_67d50c0_alloc_fn>(
+        *reinterpret_cast<void**>(static_cast<std::uint8_t*>(table) + 0x08));
+    return fn(obj, n);
+}
+
+} // namespace
+
+uintptr_t sub_67d50c0(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6) {
+    // Stack frame mirroring [rsp+0x00 .. rsp+0x107] used via rbp = rsp+0x80.
+    std::byte stackFrame[0x108] = {};
     std::uintptr_t rsp = reinterpret_cast<std::uintptr_t>(stackFrame);
     std::uintptr_t rbp = rsp + 0x80;
     auto* rbpFrame = reinterpret_cast<sub_67d50c0_rbp*>(stackFrame);
@@ -78,13 +103,13 @@ uintptr_t sub_67d50c0(void* self) {
     std::uint8_t dl = 0;
 
     // 0x67d50c0..0x67d5185: basic block 0
-    rdi = r9;
-    rbx = r8;
-    r14 = rdx;
+    rdi = reinterpret_cast<std::uintptr_t>(a3);
+    rbx = reinterpret_cast<std::uintptr_t>(a2);
+    r14 = reinterpret_cast<std::uintptr_t>(a1);
     rsi = reinterpret_cast<std::uintptr_t>(sub_5aba5c0(self));
     rbpFrame->f80 = static_cast<std::uint64_t>(-2);
-    // zero the stack slots [rbp-0x48..rbp+0x68] (14 x 16-byte movups)
-    std::memset(reinterpret_cast<void*>(rbp - 0x48), 0, 0xb0);
+    // zero the stack slots [rbp-0x48..rbp+0x68] (12 x 16-byte movups)
+    std::memset(reinterpret_cast<void*>(rbp - 0x48), 0, 0xc0);
     sub_675f3b0(reinterpret_cast<void*>(rsi + kRcx_0x780), reinterpret_cast<void*>(r14));
     rbpFrame->fNeg50 = tag0x1000();
     {
@@ -96,15 +121,11 @@ uintptr_t sub_67d50c0(void* self) {
         rbpFrame->f28 = static_cast<std::uint16_t>(n);
     }
     {
-        void* allocObj = *allocatorSlot();
-        auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-        void* fn = alloc->f10;
-        using GuardedFn = char (__cdecl*)(void*, char);
-        char result = reinterpret_cast<GuardedFn>(fn)(allocObj, 0x4A);
+        char result = guarded_call(0x4A);
         rbpFrame->f7f = static_cast<std::uint8_t>(result);
     }
     if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a8)
-        == *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8b0))
+        == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8b0))
         goto L_0x67d5195;
     else
         goto L_0x67d5185;
@@ -126,7 +147,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d519c  mov r8,rbx
     // 0x67d519f  call 0x1EF6F90
     L_0x67d5195:;
-    sub_1ef6f90(reinterpret_cast<void*>(rsi + kRcx_0x8a0), reinterpret_cast<void*>(rbx));
+    sub_1ef6f90(reinterpret_cast<void*>(rsi + kRcx_0x8a0), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(rbx));
 
     // 0x67d51a5..0x67d5262: basic block 3
     // 0x67d51a5  mov rcx,[0x1233E1B0]
@@ -150,17 +171,11 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d5260  je short 0x67D529C
     L_0x67d51a5:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         {
-            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a8))
-                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a0));
+            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a8))
+                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a0));
             n >>= 1;
             n -= 1;
             rbpFrame->f40 = static_cast<std::uint16_t>(n);
@@ -171,13 +186,13 @@ uintptr_t sub_67d50c0(void* self) {
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         {
             std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x650))
-                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x648));
+                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x648));
             n >>= 3;
             n = static_cast<std::int32_t>(static_cast<std::uint32_t>(n) * 0xFFFF8E39u);
             n -= 1;
             rbpFrame->fE = static_cast<std::uint16_t>(n);
         }
-        rdi = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) + 0xf0); // [rbp+0xF0]
+        rdi = reinterpret_cast<std::uintptr_t>(a4); // [rbp+0xF0] = 5th stack argument
         rbx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x770);
         if (rbx == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x778))
             goto L_0x67d529c;
@@ -232,18 +247,12 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d5311  je short 0x67D5322
     L_0x67d52af:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         rbpFrame->fNeg50 = tag0x2003001();
         {
-            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x770))
-                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x768));
+            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x770))
+                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x768));
             n >>= 3;
             n = static_cast<std::int32_t>(static_cast<std::uint32_t>(n) * 0xFFFFF0F1u);
             n -= 1;
@@ -307,11 +316,7 @@ uintptr_t sub_67d50c0(void* self) {
     L_0x67d537f:;
     {
         r15 = rdi + 0x27;
-        void* allocObj = *allocatorVtableSlot();
-        auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-        void* fn = alloc->f08;
-        using GuardedFn2 = void* (__cdecl*)(void*, std::uint64_t);
-        r14 = reinterpret_cast<std::uintptr_t>(reinterpret_cast<GuardedFn2>(fn)(allocObj, r15));
+        r14 = reinterpret_cast<std::uintptr_t>(guarded_alloc(r15));
         if (r14 == 0) goto L_0x67d56ce; else goto L_0x67d53a7;
     }
 
@@ -342,11 +347,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d53d9  mov r14,rax
     L_0x67d53c1:;
     {
-        void* allocObj = *allocatorVtableSlot();
-        auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-        void* fn = alloc->f08;
-        using GuardedFn2 = void* (__cdecl*)(void*, std::uint64_t);
-        rax = reinterpret_cast<std::uintptr_t>(reinterpret_cast<GuardedFn2>(fn)(allocObj, rdi));
+        rax = reinterpret_cast<std::uintptr_t>(guarded_alloc(rdi));
         r14 = rax;
         if (rax == 0) goto L_0x67d5418; else goto L_0x67d53e1;
     }
@@ -455,7 +456,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d547d  call 0xE935700
     L_0x67d547d:;
     {
-        sub_e935700(reinterpret_cast<void*>(rcx));
+        sub_e935700(reinterpret_cast<void*>(rcx), rdx);
     }
 
     // 0x67d5482..0x67d54a1: basic block 26
@@ -487,23 +488,17 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d54ef  cmp rdx,[rsi+0x760]
     L_0x67d54a1:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
-        rdi = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) + 0xf8); // [rbp+0xF8]
+        rdi = reinterpret_cast<std::uintptr_t>(a5); // [rbp+0xF8] = 6th stack argument
         {
-            std::int32_t n = ~static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x840));
-            n += static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x848));
+            std::int32_t n = ~static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x840));
+            n += static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x848));
             rbpFrame->f38 = static_cast<std::uint16_t>(n);
         }
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         rdx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x758);
-        if (rdx == *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x760))
+        if (rdx == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x760))
             goto L_0x67d5555;
         else
             goto L_0x67d54f8;
@@ -555,18 +550,12 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d55c0  cmp rbx,[rsi+0x1C0]
     L_0x67d5565:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         rbpFrame->fNeg50 = tag0x2007011();
         {
-            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x758))
-                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x750));
+            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x758))
+                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x750));
             n >>= 3;
             n = static_cast<std::int32_t>(static_cast<std::uint32_t>(n) * 0xFFFF8BA3u);
             n -= 1;
@@ -627,11 +616,7 @@ uintptr_t sub_67d50c0(void* self) {
     L_0x67d5635:;
     {
         r15 = rdi + 0x27;
-        void* allocObj = *allocatorVtableSlot();
-        auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-        void* fn = alloc->f08;
-        using GuardedFn2 = void* (__cdecl*)(void*, std::uint64_t);
-        r14 = reinterpret_cast<std::uintptr_t>(reinterpret_cast<GuardedFn2>(fn)(allocObj, r15));
+        r14 = reinterpret_cast<std::uintptr_t>(guarded_alloc(r15));
         if (r14 == 0) goto L_0x67d5898; else goto L_0x67d565d;
     }
 
@@ -653,11 +638,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d5677..0x67d5697: basic block 39
     L_0x67d5677:;
     {
-        void* allocObj = *allocatorVtableSlot();
-        auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-        void* fn = alloc->f08;
-        using GuardedFn2 = void* (__cdecl*)(void*, std::uint64_t);
-        rax = reinterpret_cast<std::uintptr_t>(reinterpret_cast<GuardedFn2>(fn)(allocObj, rdi));
+        rax = reinterpret_cast<std::uintptr_t>(guarded_alloc(rdi));
         r14 = rax;
         if (rax == 0) goto L_0x67d56dc; else goto L_0x67d5697;
     }
@@ -750,7 +731,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d5741..0x67d5746: basic block 50
     L_0x67d5741:;
     {
-        sub_e935700(reinterpret_cast<void*>(rcx));
+        sub_e935700(reinterpret_cast<void*>(rcx), rdx);
     }
 
     // 0x67d5746..0x67d5765: basic block 51
@@ -777,24 +758,18 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d57bb  cmp rdx,[rsi+0x6A0]
     L_0x67d5765:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
-        rdi = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) + 0x100); // [rbp+0x100]
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(rbp) - 0x48) = tag0x400();
+        rdi = reinterpret_cast<std::uintptr_t>(a6); // [rbp+0x100] = 7th stack argument
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) - 0x48) = static_cast<std::uint64_t>(tag0x400());
         {
-            std::int32_t n = ~static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x1b0));
-            n += static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x1b8));
+            std::int32_t n = ~static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x1b0));
+            n += static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x1b8));
             rbpFrame->f54 = static_cast<std::uint16_t>(n);
         }
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         rdx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x698);
-        if (rdx == *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x6a0))
+        if (rdx == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x6a0))
             goto L_0x67d57d4;
         else
             goto L_0x67d57c4;
@@ -817,7 +792,7 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d57de  mov r8,rdi
     // 0x67d57e1  call 0x1EF6F90
     L_0x67d57d4:;
-    sub_1ef6f90(reinterpret_cast<void*>(rsi + kRcx_0x690), reinterpret_cast<void*>(rdi));
+    sub_1ef6f90(reinterpret_cast<void*>(rsi + kRcx_0x690), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(rdi));
 
     // 0x67d57e7..0x67d583f: basic block 55
     // ... guarded calls ...
@@ -830,25 +805,19 @@ uintptr_t sub_67d50c0(void* self) {
     // 0x67d5839  cmp rax,[rsi+0x10]
     L_0x67d57e7:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = guarded(rbpFrame->f7f);
         rbpFrame->fNeg50 = tag0x2407011();
         {
-            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x698))
-                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x690));
+            std::int32_t n = static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x698))
+                           - static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x690));
             n >>= 1;
             n -= 1;
             rbpFrame->f14 = static_cast<std::uint16_t>(n);
         }
         rbpFrame->f7f = guarded(rbpFrame->f7f);
-        rax = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 8); // [rsi+8]
-        if (rax == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x10)) // [rsi+0x10]
+        rax = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x008);
+        if (rax == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x010))
             goto L_0x67d585b;
         else
             goto L_0x67d583f;
@@ -880,22 +849,16 @@ uintptr_t sub_67d50c0(void* self) {
         r8 = rbp - 0x50;
         rcx = rsi;
         rdx = rax;
-        sub_5aba6d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), 0xC8u);
+        sub_5aba6d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));
     }
 
     // 0x67d586b..0x67d5898: basic block 58
     // ... final guarded call ... ret
     L_0x67d586b:;
     {
-        auto guarded = [&](char c) -> char {
-            void* allocObj = *allocatorSlot();
-            auto* alloc = reinterpret_cast<sub_67d50c0_rax*>(allocObj);
-            void* fn = alloc->f10;
-            using GuardedFn = char (__cdecl*)(void*, char);
-            return reinterpret_cast<GuardedFn>(fn)(allocObj, c);
-        };
+        auto guarded = &guarded_call;
         rbpFrame->f7f = static_cast<std::uint8_t>(guarded(rbpFrame->f7f));
-        return 0;
+        return static_cast<std::uintptr_t>(rbpFrame->f7f);
     }
 
     // 0x67d5898..0x67d58a6: basic block 59
@@ -938,10 +901,9 @@ uintptr_t sub_67d50c0(void* self) {
     L_0x67d58d2:;
     {
         sub_75740();
-        __debugbreak();
     }
 
-    return 0;
+    return rax;
 }
 
 } // namespace native::helpers

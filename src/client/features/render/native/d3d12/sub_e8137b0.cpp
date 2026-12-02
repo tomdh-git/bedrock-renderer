@@ -258,10 +258,12 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
     // Variables that must be initialized before potential goto
     uint8_t shaderTypeFlag = 0;
     uint32_t stageIndex = 0;
+    uint32_t hashTableData = 0;
     uint32_t seenUniforms = 0;
     HashMurmur2A murmur{};
     void* rendererInterface1 = nullptr;
-    RendererVCall renderCall = nullptr;
+    void* rendererInterface2 = nullptr;
+
 
     if (numStages == 0) {
         goto loc_e813ec1;
@@ -273,8 +275,8 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
     std::memset(&murmur, 0, sizeof(murmur));
 
     // Get renderer interface function pointer (loaded before each call in original)
-    rendererInterface1 = *::native::gameData<void**>(kRendererInterfacePtr1Rva);
-    renderCall = *reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8);
+    rendererInterface1 = reinterpret_cast<void*>(::native::imageBase() + kRendererInterfacePtr1Rva);
+    rendererInterface2 = reinterpret_cast<void*>(::native::imageBase() + kRendererInterfacePtr2Rva);
 
     // 0xe8139e0..0xe8139f4
     // Loop back-edge (from 0xe813c02)
@@ -304,6 +306,10 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         if (stageIndex >= numStages) break;
 
         uint8_t temp_byte = 0;
+        uint8_t stage_flags = 0;
+        uint8_t stage_temp = 0;
+        uint16_t stage_data1 = 0;
+        uint16_t stage_data2 = 0;
         StrDesc strDesc{};
         strDesc.ptr = reinterpret_cast<const char*>(::native::imageBase() + kLoggerGlobalRva);
         strDesc.len = 0;
@@ -311,7 +317,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813a3a  call qword ptr [0xF99FFA0] (via guard dispatch, rax=renderCall)
         // 0xe813a1a  mov rax,[rsp+0x78]
         // 0xe813a1f  mov rax,[rax+8]
-        renderCall(rendererInterface1, &strDesc, 1, &strDesc);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &temp_byte, 1, &strDesc);
 
         // 0xe813a40..0xe813ac0 zeroing stack with xmm6 (omitted, murmur already zeroed)
 
@@ -325,7 +331,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813ae7  mov rdx,rbx
         // 0xe813aea  mov r9,r15
         // 0xe813aed  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &temp_byte, 1, &murmur);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &strDesc, temp_byte, &murmur);
 
         // 0xe813af3  movzx eax,byte ptr [rsp+0x3F]
         // 0xe813af8  mov byte ptr [rsp+rax+0xB0],0
@@ -340,7 +346,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813b2b  mov r8d,1
         // 0xe813b31  mov r9,r15
         // 0xe813b34  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &temp_byte, 1, &murmur);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &stage_flags, 1, &murmur);
 
         // 0xe813b3a  mov byte ptr [rsp+0x47],0
         // 0xe813b3f  mov [rsp+0x50],rbp
@@ -353,7 +359,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813b65  mov r8d,1
         // 0xe813b6b  mov r9,r15
         // 0xe813b6e  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &temp_byte, 1, &murmur);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &stage_temp, 1, &murmur);
 
         // 0xe813b74  mov word ptr [rsp+0x40],0
         // 0xe813b7b  mov [rsp+0x50],rbp
@@ -366,7 +372,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813ba1  mov r8d,2
         // 0xe813ba7  mov r9,r15
         // 0xe813baa  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &temp_byte, 2, &murmur);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &stage_data1, 2, &murmur);
 
         // 0xe813bb0  mov word ptr [rsp+0x44],0
         // 0xe813bb7  mov [rsp+0x50],rbp
@@ -379,7 +385,7 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813bdd  mov r8d,2
         // 0xe813be3  mov r9,r15
         // 0xe813be6  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &temp_byte, 2, &murmur);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &stage_data2, 2, &murmur);
 
         // 0xe813bec  mov rcx,rbx
         // 0xe813bef  call 0xBC60100
@@ -399,13 +405,13 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813c32  mov rdx,rsi
         // 0xe813c35  mov r8d,eax
         // 0xe813c38  call 0xBC76610
-        uint32_t uniformIndex = native::bgfx::sub_bc60100(strDesc.ptr);
+        uint32_t uniformIndex = native::bgfx::sub_bc60100(reinterpret_cast<const char*>(&strDesc));
 
         if (uniformIndex == kUniformIndexNameHash) {
             // Special case: hash the uniform name
             // 0xe813bfd  test byte ptr [rsp+0x43],0x20
             // 0xe813c02  jne 0xE8139E0
-            if (temp_byte & 0x20) {
+            if (stage_flags & 0x20) {
                 continue; // skip to next stage
             }
 
@@ -416,11 +422,11 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
             // 0xe813c17  mov rcx,rsi
             // 0xe813c1a  mov edx,0x7FFFFFFF
             // 0xe813c1f  call 0xEBCE5E0
-            int32_t nameLen = native::sub_ebce5e0(strDesc.ptr, 0x7FFFFFFF);
+            int32_t nameLen = native::sub_ebce5e0(reinterpret_cast<const char*>(&strDesc), 0x7FFFFFFF);
 
             // 0xe813c24  test eax,eax
             // 0xe813c26  cmove rsi,rbp
-            const char* namePtr = (nameLen == 0) ? reinterpret_cast<const char*>(::native::imageBase() + kLoggerGlobalRva) : strDesc.ptr;
+            const char* namePtr = (nameLen == 0) ? reinterpret_cast<const char*>(::native::imageBase() + kLoggerGlobalRva) : reinterpret_cast<const char*>(&strDesc);
 
             // 0xe813c2a  movaps [rsp+0x50],xmm6  (zero murmur)
             std::memset(&murmur, 0, sizeof(murmur));
@@ -546,8 +552,10 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
                 if (!hashNode) {
                     void* allocator = *::native::gameData<void**>(kAllocGlobalRva);
                     if (allocator) {
-                        AllocVCall allocFn = *reinterpret_cast<AllocVCall*>(reinterpret_cast<uintptr_t>(allocator) + 8);
-                        hashNode = allocFn(allocator, 0x408, 0, 0, nullptr);
+                        void** allocatorVtable = *reinterpret_cast<void***>(allocator);
+            using AllocFn = void*(*)(void*, uint32_t, size_t, uint32_t, uint32_t, uint32_t);
+            AllocFn allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
+                        hashNode = allocFn(allocator, 0, 0x408, 0, 0, 0);
                     }
                 }
                 if (hashNode) {
@@ -605,8 +613,8 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
             // 0xe813e73  mov r12,[rsp+0xA8]
             // 0xe813e7b  jmp 0xE8139E3
             {
-                uint16_t data2 = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(&murmur) + 0x2); // [rsp+0x44]
-                uint16_t data1 = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(&murmur) + 0x0); // [rsp+0x40]
+                uint16_t data2 = stage_data2; // [rsp+0x44]
+                uint16_t data1 = stage_data1; // [rsp+0x40]
                 uint8_t flags = temp_byte | shaderTypeFlag; // [rsp+0x43] | [rsp+0x70]
 
                 void* hashNode = reinterpret_cast<void*>(shaderRecord->bufferPtr);
@@ -663,11 +671,10 @@ extern "C" void sub_e8137b0(void* this_ptr, uint16_t shaderType, const void* sha
         // 0xe813d4b  jmp 0xE8139E3
         uint8_t currentStageCount = shaderRecord->stageCount;
         uint8_t* stageSlot = &shaderRecord->stageData[currentStageCount * 8];
-        *reinterpret_cast<uint16_t*>(stageSlot + 0x00) = static_cast<uint16_t>(uniformIndex);
-        *reinterpret_cast<uint16_t*>(stageSlot + 0x02) = 0; // padding
-        *reinterpret_cast<uint16_t*>(stageSlot + 0x04) = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(&murmur) + 0x2); // data2 from [rsp+0x44]
+        *reinterpret_cast<uint32_t*>(stageSlot + 0x00) = uniformIndex;
+
+        *reinterpret_cast<uint16_t*>(stageSlot + 0x04) = stage_data2; // data2 from [rsp+0x44]
         stageSlot[0x06] = temp_byte | shaderTypeFlag; // flags
-        stageSlot[0x07] = 0; // padding
         shaderRecord->stageCount = currentStageCount + 1;
     }
 
@@ -704,7 +711,7 @@ loc_e813ec1:
         strDesc2.ptr = reinterpret_cast<const char*>(::native::imageBase() + kLoggerGlobalRva);
         strDesc2.len = 0;
 
-        renderCall(rendererInterface1, &strDesc2, 4, &strDesc2);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &hashTableData, 4, &strDesc2);
 
         // 0xe813f15  mov rdi,[rsp+0x88]
         // 0xe813f1d  add rdi,[rsp+0x90]
@@ -715,7 +722,7 @@ loc_e813ec1:
         // 0xe813f37  mov rcx,rbx
         // 0xe813f3a  mov r8d,1
         // 0xe813f40  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &strDesc2, 1, &strDesc2);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface2) + 8))(&rendererInterface2, reinterpret_cast<void*>(static_cast<uintptr_t>(hashTableData + 1)), 1, &strDesc2);
 
         // 0xe813f46  mov ebx,[rsp+0x48]
         // 0xe813f4a  mov rcx,[0x12ADF800]
@@ -743,8 +750,10 @@ loc_e813ec1:
         uint32_t allocSize = strDesc2.len + 0x10;
 
         if (allocator) {
-            AllocVCall allocFn = *reinterpret_cast<AllocVCall*>(reinterpret_cast<uintptr_t>(allocator) + 8);
-            newBuf = allocFn(allocator, allocSize, 0, 0, nullptr);
+            void** allocatorVtable = *reinterpret_cast<void***>(allocator);
+            using AllocFn = void*(*)(void*, uint32_t, size_t, uint32_t, uint32_t, uint32_t);
+            AllocFn allocFn = reinterpret_cast<AllocFn>(allocatorVtable[1]);
+            newBuf = allocFn(allocator, 0, allocSize, 0, 0, 0);
         }
 
         if (newBuf) {
@@ -753,7 +762,7 @@ loc_e813ec1:
             native::sub_ebce390(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(newBuf) + 0x10), const_cast<void*>(reinterpret_cast<const void*>(src_ptr)), strDesc2.len);
         }
 
-        shaderRecord->bufferPtr = reinterpret_cast<uintptr_t>(newBuf);
+        shaderRecord->field_00 = reinterpret_cast<uintptr_t>(newBuf);
 
         // 0xe813f9b  mov [r12],r14
         // 0xe813f9f  mov byte ptr [rsp+0x40],0
@@ -768,7 +777,7 @@ loc_e813ec1:
         // 0xe813fdd  mov r8d,1
         // 0xe813fe3  call qword ptr [0xF99FFA0]
         uint8_t temp_byte2 = 0;
-        renderCall(rendererInterface1, &temp_byte2, 1, &strDesc2);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &temp_byte2, 1, &strDesc2);
 
         // 0xe813fe9  mov rbp,r12
         // 0xe813fec  lea rbx,[r12+0x80]
@@ -811,9 +820,9 @@ loc_e813ec1:
         // 0xe814088  mov word ptr [rbx+rax*2],0xFFFF
         // 0xe81408e  jmp short 0xE814030
         for (uint32_t i = 0; i < temp_byte2; ++i) {
-            renderCall(rendererInterface1, &murmur, 2, &strDesc2);
+            (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, &murmur, 2, &strDesc2);
             uint16_t val = *reinterpret_cast<uint16_t*>(&murmur);
-            int32_t result = sub_e333080(reinterpret_cast<void*>(static_cast<uintptr_t>(val)));
+            int32_t result = sub_e333080(static_cast<uint32_t>(val));
             if (result == 0x13) {
                 continue;
             }
@@ -919,7 +928,7 @@ loc_e813ec1:
         // 0xe81419c  lea r9,[rsp+0xB0]
         // 0xe8141a4  mov r8d,2
         // 0xe8141aa  call qword ptr [0xF99FFA0]
-        renderCall(rendererInterface1, &strDesc2, 2, &strDesc2);
+        (*reinterpret_cast<RendererVCall*>(reinterpret_cast<uintptr_t>(rendererInterface1) + 8))(&rendererInterface1, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(shaderRecord) + 0xAE), 2, &strDesc2);
 
         // 0xe8141b0  movaps xmm6,[rsp+0x1B0]
         // 0xe8141b8  add rsp,0x1C8
@@ -943,6 +952,47 @@ loc_e813ec1:
 
 } // namespace native::d3d12
 
+
+#if 0
+0xe81382e  call 0xEBCE390
+0xe813848  call 0xEBCE5E0
+0xe81385c  call 0xEBCE5E0
+0xe81388c  call 0xBC5F110
+0xe8138d0  call 0xEBCE390
+0xe8138ed  call 0xEBCE5E0
+0xe813901  call 0xEBCE5E0
+0xe813940  call 0xEBCE390
+0xe813965  call 0xEBCE5E0
+0xe813979  call 0xEBCE5E0
+0xe813a3a  call qword ptr [0xF99FFA0]
+0xe813aed  call qword ptr [0xF99FFA0]
+0xe813b34  call qword ptr [0xF99FFA0]
+0xe813b6e  call qword ptr [0xF99FFA0]
+0xe813baa  call qword ptr [0xF99FFA0]
+0xe813be6  call qword ptr [0xF99FFA0]
+0xe813bef  call 0xBC60100
+0xe813c1f  call 0xEBCE5E0
+0xe813c38  call 0xBC76610
+0xe813d89  call qword ptr [0xF99FFA0]
+0xe813db5  call 0xEBCE390
+0xe813e2b  call 0xEBCE390
+0xe813e65  call 0xEBCE390
+0xe813eb5  call 0xEBCE390
+0xe813f0f  call qword ptr [0xF99FFA0]
+0xe813f40  call qword ptr [0xF99FFA0]
+0xe813f77  call qword ptr [0xF99FFA0]
+0xe813f96  call 0xEBCE390
+0xe813fe3  call qword ptr [0xF99FFA0]
+0xe814001  call 0xEBCE430
+0xe814071  call qword ptr [0xF99FFA0]
+0xe81407c  call 0xE333080
+0xe8140bc  call 0xBC76610
+0xe8140cc  call 0xBC76610
+0xe8140ee  call 0xBC76610
+0xe8140ff  call 0xBC76610
+0xe8141aa  call qword ptr [0xF99FFA0]
+0xe8141cc  call 0x310610
+#endif
 // LIFT_FN registration (per RENDER_NATIVE_SPEC.md section 1.4)
 static native::Footprint sub_e8137b0_footprint(void* this_ptr, uint16_t shaderType, const void* shaderSource, void* unused) {
     (void)this_ptr; (void)shaderType; (void)shaderSource; (void)unused;

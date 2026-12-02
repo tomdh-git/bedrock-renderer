@@ -4,15 +4,18 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * src/client/features/render/native/helpers/sub_c287400.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_c287400.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/c287400.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+FINISHED NEAR-TWIN: sub_bcd5080 has passed the check and its instruction sequence is 83% the same as yours. Read src/client/features/render/native/helpers/sub_bcd5080.h and src/client/features/render/native/helpers/sub_bcd5080.cpp (one turn), reuse their structure, types and statements, and change every address, callee, offset and constant to match YOUR listing; do not translate from nothing.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+The source src/client/features/render/native/helpers/sub_c287400.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads [G 1233e1a8]+8: 0x1233E1A8/B0 hold a pointer to an object; the game loads [object] (its table) before indexing it. Then run python tools/ctx/pathcheck.py X3.c287400 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xc287400`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xC287400.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xc287400`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xC287400.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX3.c287400.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX3.c287400.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +28,7 @@ X7.58f1b0		lifted header: src/client/features/render/native\helpers\sub_58f1b0.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xc287400
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c287400.md:50255078ffa17d423ce6fbfffb376163874a351ac485a2c49e9c14f3884d4e34,liftsrc=sub_c287400.cpp:b99ec7886bacdb72c71bd38e3500d52b1fb1670d7606cde8bc14a9c12c264e93,liftsrc=sub_c287400.h:febb2909c5b228c6f1ffa171f4d35209dea18718ebffa13c0a6f2afefc8c6163,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c287400.md:50255078ffa17d423ce6fbfffb376163874a351ac485a2c49e9c14f3884d4e34,liftsrc=sub_c287400.cpp:ac3c9b0e303384f9252efb639ce33b3e08a9e8faf52946130f320285f9ce21c9,liftsrc=sub_c287400.h:febb2909c5b228c6f1ffa171f4d35209dea18718ebffa13c0a6f2afefc8c6163,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xc287400
@@ -657,12 +660,10 @@ static_assert(offsetof(sub_c287400_rcx, f78) == 0x78, "sub_c287400 rcx layout as
 LIFT_FN(sub_c287400, "sub_c287400", 0xc287400, sub_c287400, nullptr);
 
 // Boundary callees (docs/data/native_boundary.tsv):
-//   sub_eea6040 via data slot 0xF99FFA0: allocator virtual call, RCX = allocator
-//               ([0x1233E1A8], VA 0x15233E1A8), RDX = size, target = vfptr[1]
-//               left in RAX for the thunk's `jmp rax`
+//   sub_eea6040 via data slot 0xF99FFA0: the guarded indirect call loads RAX with the
+//   allocator's vtable[1] target and calls that pointer (never sub_eea6040 by name).
 //   sub_9bc830  : RCX = object / size argument
 //   sub_75720   : RCX = self (error handler, noreturn)
-native::Boundary<void*, void*, std::uintptr_t> sub_eea6040("sub_eea6040");
 native::Boundary<void*, void*> sub_9bc830("sub_9bc830");
 native::Boundary<void*, void*> sub_75720("sub_75720");
 
@@ -694,7 +695,8 @@ native::Boundary<void*, void*> sub_75720("sub_75720");
 uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     // Register aliases matching the disassembly:
     //   r13 = self (dest), rsi = source, rdi = size, rbx = source buffer,
-    //   r14 = alloc result, r15/r12 = capacity, rbp stack slots for saved dest.
+    //   r14 = alloc result, r15/r12 = capacity, rax = allocator vtable[1] target,
+    //   rbp stack slots for saved dest.
     void* r13 = self;
     void* rsi = source;
     void* rbx = nullptr;
@@ -702,6 +704,7 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     std::uint64_t r12 = 0;
     std::uint64_t r15 = 0;
     void* r14 = nullptr;
+    std::uintptr_t rax = 0;
     void* saved_r13 = nullptr;   // [rbp-8]
 
     // ------------------------------------------------------------------
@@ -774,21 +777,22 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         std::uint64_t rdx = rdi;
         rdx |= 0xFu;
         r15 = 0x16u;
-        if (rdx >= 0x17u) r15 = rdx;
         void* allocator = native::gameData<void*>(0x1233E1A8);   // 0xc28747b
         void** vtable = reinterpret_cast<void**>(allocator);
         (void)vtable[0];                                          // 0xc287482  mov rax,[rcx]
-        void* allocateTarget = vtable[1];                         // 0xc287485  mov rax,[rax+8] (target left in RAX)
-        (void)allocateTarget;                                     // RAX = call target for thunk
+        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);        // 0xc287485  mov rax,[rax+8]
         if (rdx < 0xFFFu) goto L_0xc2874b9;
 
         // 0xc287492..0xc2874a8: basic block 6 (large alloc)
         // 0xc287492  lea r14,[r15+0x28]
         // 0xc287496  mov rdx,r14
-        // 0xc287499  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r15+0x28)
+        // 0xc287499  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r15+0x28)
         // 0xc28749f  test rax,rax
         // 0xc2874a2  je 0xC2876F1              ; if result == 0 goto L_0xc2876f1
-        r14 = sub_eea6040(allocator, r15 + 0x28u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r15 + 0x28u);
+        }
         if (r14 == nullptr) goto L_0xc2876f1;
 
         // 0xc2874a8..0xc2874b9: basic block 7 (align large alloc)
@@ -808,12 +812,15 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         // 0xc2874b9..0xc2874d2: basic block 8 (small alloc)
         // 0xc2874b9  lea r14,[r15+1]
         // 0xc2874bd  mov rdx,r14
-        // 0xc2874c0  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r15+1)
+        // 0xc2874c0  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r15+1)
         // 0xc2874c6  mov rcx,rax
         // 0xc2874c9  test rax,rax
         // 0xc2874cc  je 0xC287754              ; if result == 0 goto L_0xc287754
     L_0xc2874b9:;
-        r14 = sub_eea6040(allocator, r15 + 1u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r15 + 1u);
+        }
         if (r14 == nullptr) goto L_0xc287754;
         // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc2874d2
     }
@@ -871,8 +878,8 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     saved_r13 = r13;
     if ((std::int64_t)rdi < 0) goto L_0xc287748;
     {
-        void* const rax = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(self) + 0x20);
-        (void)rax;   // &self->buffer1, saved at [rbp-0x18]
+        void* const rax_local = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(self) + 0x20);
+        (void)rax_local;   // &self->buffer1, saved at [rbp-0x18]
         if (rdi > 0xFu) goto L_0xc287540;
     }
 
@@ -910,22 +917,24 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         std::uint64_t rdx = rdi;
         rdx |= 0xFu;
         r12 = 0x16u;
-        if (rdx >= 0x17u) r12 = rdx;
         void* allocator = native::gameData<void*>(0x1233E1A8);
         void** vtable = reinterpret_cast<void**>(allocator);
         (void)vtable[0];
-        (void)vtable[1];
+        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);
         if (rdx < 0xFFFu) goto L_0xc287598;
 
         // 0xc28756c..0xc287587: basic block 17 (large alloc)
         // 0xc28756c  lea r15,[r12+0x28]
         // 0xc287571  mov rdx,r15
-        // 0xc287574  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r12+0x28)
+        // 0xc287574  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+0x28)
         // 0xc28757a  nop
         // 0xc28757b  mov r14,rax
         // 0xc28757e  test rax,rax
         // 0xc287581  je 0xC287704              ; if result == 0 goto L_0xc287704
-        r14 = sub_eea6040(allocator, r12 + 0x28u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 0x28u);
+        }
         if (r14 == nullptr) goto L_0xc287704;
 
         // 0xc287587..0xc287598: basic block 18 (align large alloc)
@@ -945,13 +954,16 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         // 0xc287598..0xc2875b3: basic block 19 (small alloc)
         // 0xc287598  lea r15,[r12+1]
         // 0xc28759d  mov rdx,r15
-        // 0xc2875a0  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r12+1)
+        // 0xc2875a0  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+1)
         // 0xc2875a6  nop
         // 0xc2875a7  mov r14,rax
         // 0xc2875aa  test rax,rax
         // 0xc2875ad  je 0xC287712              ; if result == 0 goto L_0xc287712
     L_0xc287598:;
-        r14 = sub_eea6040(allocator, r12 + 1u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 1u);
+        }
         if (r14 == nullptr) goto L_0xc287712;
         // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc2875b3
     }
@@ -1048,22 +1060,24 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         std::uint64_t rdx = rdi;
         rdx |= 0xFu;
         r12 = 0x16u;
-        if (rdx >= 0x17u) r12 = rdx;
         void* allocator = native::gameData<void*>(0x1233E1A8);
         void** vtable = reinterpret_cast<void**>(allocator);
         (void)vtable[0];
-        (void)vtable[1];
+        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);
         if (rdx < 0xFFFu) goto L_0xc28767f;
 
         // 0xc287653..0xc28766e: basic block 28 (large alloc)
         // 0xc287653  lea r15,[r12+0x28]
         // 0xc287658  mov rdx,r15
-        // 0xc28765b  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r12+0x28)
+        // 0xc28765b  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+0x28)
         // 0xc287661  nop
         // 0xc287662  mov r14,rax
         // 0xc287665  test rax,rax
         // 0xc287668  je 0xC287723              ; if result == 0 goto L_0xc287723
-        r14 = sub_eea6040(allocator, r12 + 0x28u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 0x28u);
+        }
         if (r14 == nullptr) goto L_0xc287723;
 
         // 0xc28766e..0xc28767f: basic block 29 (align large alloc)
@@ -1083,13 +1097,16 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         // 0xc28767f..0xc28769a: basic block 30 (small alloc)
         // 0xc28767f  lea r15,[r12+1]
         // 0xc287684  mov rdx,r15
-        // 0xc287687  call qword ptr [0xF99FFA0]  ; sub_eea6040(allocator, r12+1)
+        // 0xc287687  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+1)
         // 0xc28768d  nop
         // 0xc28768e  mov r14,rax
         // 0xc287691  test rax,rax
         // 0xc287694  je 0xC287731              ; if result == 0 goto L_0xc287731
     L_0xc28767f:;
-        r14 = sub_eea6040(allocator, r12 + 1u);
+        {
+            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
+            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 1u);
+        }
         if (r14 == nullptr) goto L_0xc287731;
         // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc28769a
     }
@@ -1116,7 +1133,7 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
 
     // 0xc2876bb..0xc2876f1: basic block 32 (trailing sub-object + return)
     // 0xc2876bb  lea rax,[r13+0x40]           ; rax = &self->field40
-    // 0xc2876bf  mov [rbp-0x10],rax         ; save &self->field40 to stack
+    // 0xc2876bf  mov [rbp-0x10],rax         ; save &self->field40 to stack (dead store)
     // 0xc2876c3  movups xmm0,[rsi+0x68]     ; R 16 bytes at source+0x68
     // 0xc2876c7  movups [r13+0x68],xmm0     ; W self->f68[0..1]
     // 0xc2876cc  lea rcx,[r13+0x78]         ; RCX = &self+0x78
@@ -1126,10 +1143,6 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     // 0xc2876dc  nop
     // 0xc2876dd  mov rax,r13                ; RAX = dest (return value)
     L_0xc2876bb:;
-    {
-        void* const rax = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(self) + 0x40);
-        (void)rax;   // &self->field40 saved at [rbp-0x10]
-    }
     self->f68[0] = source->f68[0];
     self->f68[1] = source->f68[1];
     (void)sub_58f1b0(
@@ -1142,27 +1155,27 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     // ------------------------------------------------------------------
 
     // 0xc2876f1..0xc287704: basic block 33 (block0 large alloc fail)
-    // 0xc2876f1  mov rcx,r14                ; RCX = alloc size (r15+0x28)
-    // 0xc2876f4  mov r14,rax                ; r14 = nullptr
-    // 0xc2876f7  call 0x9BC830              ; sub_9bc830(alloc_size)
-    // 0xc2876fc  mov rax,r14                ; rax = nullptr
-    // 0xc2876ff  jmp 0xC2874A8              ; goto L_0xc2874a8 (crash path)
+    // 0xc2876f1  mov rcx,r14                ; RCX = r14 (nullptr, alloc failed)
+    // 0xc2876f4  mov r14,rax                ; r14 = rax = 0
+    // 0xc2876f7  call 0x9BC830              ; sub_9bc830(nullptr)
+    // 0xc2876fc  mov rax,r14                ; rax = 0
+    // 0xc2876ff  jmp 0xC2874A8              ; goto L_0xc2874a8 (null-deref crash)
     L_0xc2876f1:;
-    sub_9bc830(reinterpret_cast<void*>(r15 + 0x28u));
+    sub_9bc830(nullptr);
     __assume(false);
 
     // 0xc287704..0xc287712: basic block 34 (block1 large alloc fail)
-    // 0xc287704  mov rcx,r15                ; RCX = alloc size (r12+0x28)
-    // 0xc287707  call 0x9BC830              ; sub_9bc830(alloc_size)
+    // 0xc287704  mov rcx,r15                ; RCX = r15 (r12+0x28)
+    // 0xc287707  call 0x9BC830              ; sub_9bc830(r12+0x28)
     // 0xc28770c  nop
-    // 0xc28770d  jmp 0xC287587              ; goto L_0xc287587 (crash path)
+    // 0xc28770d  jmp 0xC287587              ; goto L_0xc287587 (null-deref crash)
     L_0xc287704:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287712..0xc287723: basic block 35 (block1 small alloc fail)
-    // 0xc287712  mov rcx,r15                ; RCX = alloc size (r12+1)
-    // 0xc287715  call 0x9BC830              ; sub_9bc830(alloc_size)
+    // 0xc287712  mov rcx,r15                ; RCX = r15 (r12+1)
+    // 0xc287715  call 0x9BC830              ; sub_9bc830(r12+1)
     // 0xc28771a  nop
     // 0xc28771b  xor r14d,r14d              ; r14 = 0
     // 0xc28771e  jmp 0xC2875B3              ; goto L_0xc2875b3 (crash path)
@@ -1172,17 +1185,17 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875b3;
 
     // 0xc287723..0xc287731: basic block 36 (block2 large alloc fail)
-    // 0xc287723  mov rcx,r15                ; RCX = alloc size (r12+0x28)
-    // 0xc287726  call 0x9BC830              ; sub_9bc830(alloc_size)
+    // 0xc287723  mov rcx,r15                ; RCX = r15 (r12+0x28)
+    // 0xc287726  call 0x9BC830              ; sub_9bc830(r12+0x28)
     // 0xc28772b  nop
-    // 0xc28772c  jmp 0xC28766E              ; goto L_0xc28766E (crash path)
+    // 0xc28772c  jmp 0xC28766E              ; goto L_0xc28766E (null-deref crash)
     L_0xc287723:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287731..0xc287742: basic block 37 (block2 small alloc fail)
-    // 0xc287731  mov rcx,r15                ; RCX = alloc size (r12+1)
-    // 0xc287734  call 0x9BC830              ; sub_9bc830(alloc_size)
+    // 0xc287731  mov rcx,r15                ; RCX = r15 (r12+1)
+    // 0xc287734  call 0x9BC830              ; sub_9bc830(r12+1)
     // 0xc287739  nop
     // 0xc28773a  xor r14d,r14d              ; r14 = 0
     // 0xc28773d  jmp 0xC28769A              ; goto L_0xc28769A (crash path)
@@ -1192,32 +1205,32 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc28769a;
 
     // 0xc287742..0xc287748: basic block 38 (size0 < 0)
-    // 0xc287742  call 0x75720               ; sub_75720(self)
-    // 0xc287747  nop                        ; fall through to block 39 (dead, sub_75720 noreturn)
+    // 0xc287742  call 0x75720               ; sub_75720(self) noreturn
+    // 0xc287747  nop                        ; dead
     L_0xc287742:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287748..0xc28774e: basic block 39 (size1 < 0)
-    // 0xc287748  call 0x75720               ; sub_75720(???)
-    // 0xc28774d  nop                        ; fall through to block 40 (dead, sub_75720 noreturn)
+    // 0xc287748  call 0x75720               ; sub_75720(self) noreturn
+    // 0xc28774d  nop                        ; dead
     L_0xc287748:;
     sub_75720(self);
     __assume(false);
 
     // 0xc28774e..0xc287754: basic block 40 (size2 < 0)
-    // 0xc28774e  call 0x75720               ; sub_75720(???)
-    // 0xc287753  nop                        ; fall through to block 41 (dead, sub_75720 noreturn)
+    // 0xc28774e  call 0x75720               ; sub_75720(self) noreturn
+    // 0xc287753  nop                        ; dead
     L_0xc28774e:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287754..0xc28775d: basic block 41 (block0 small alloc fail)
-    // 0xc287754  mov rcx,r14                ; RCX = alloc size (r15+1)
-    // 0xc287757  call 0x9BC830              ; sub_9bc830(alloc_size)
+    // 0xc287754  mov rcx,r14                ; RCX = r14 (nullptr, alloc failed)
+    // 0xc287757  call 0x9BC830              ; sub_9bc830(nullptr)
     // 0xc28775c  int3                       ; crash
     L_0xc287754:;
-    sub_9bc830(reinterpret_cast<void*>(r15 + 1u));
+    sub_9bc830(nullptr);
     __debugbreak();
     __assume(false);
 }

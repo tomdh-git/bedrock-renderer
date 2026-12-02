@@ -171,11 +171,10 @@ sub_56b7280_rcx* sub_56b7280(sub_56b7280_rcx* dst, const sub_56b7280_rdx* src) {
     L_0x56b734d:;
     {
         uintptr_t alloc_size = size + 0x27;
-        auto allocator = native::gameData<uint64_t*>(0x1233E1A8);
-        uintptr_t vtable = *allocator;
-        using AllocFn = void*(*)(uintptr_t);
-        AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(vtable + 8);
-        r14 = reinterpret_cast<AllocFn>(alloc_fn)(alloc_size);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using AllocFn = void*(*)(void*, size_t);
+        r14 = reinterpret_cast<AllocFn>(vt[1])(obj, alloc_size);
         if (r14 == nullptr) {
             goto L_0x56b752a;
         }
@@ -206,11 +205,10 @@ sub_56b7280_rcx* sub_56b7280(sub_56b7280_rcx* dst, const sub_56b7280_rdx* src) {
     // -> if ret@56b7397 != 0 goto L_0x56b73aa
     L_0x56b7386:;
     {
-        auto allocator = native::gameData<uint64_t*>(0x1233E1A8);
-        uintptr_t vtable = *allocator;
-        using AllocFn = void*(*)(uintptr_t);
-        AllocFn alloc_fn = *reinterpret_cast<AllocFn*>(vtable + 8);
-        r14 = reinterpret_cast<AllocFn>(alloc_fn)(size);
+        void* obj = native::gameData<void*>(0x1233E1A8);
+        void** vt = *reinterpret_cast<void***>(obj);
+        using AllocFn = void*(*)(void*, size_t);
+        r14 = reinterpret_cast<AllocFn>(vt[1])(obj, size);
         if (r14 == nullptr) {
             goto L_0x56b7538;
         }

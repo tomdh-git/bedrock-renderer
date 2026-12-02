@@ -56,6 +56,7 @@ std::uint64_t sub_1eac280(void* vector, std::uint64_t new_count) {
     std::uint64_t free_size = 0;
     std::uint64_t free_ptr = 0;
     void* allocator_obj = nullptr;
+    void** allocator_table = nullptr;
     using AllocFn = void*(*)(void*, std::uint64_t);
     AllocFn alloc_fn = nullptr;
     void* new_memory = nullptr;
@@ -165,7 +166,8 @@ std::uint64_t sub_1eac280(void* vector, std::uint64_t new_count) {
     L_0x1eac302:;
     alloc_size = new_capacity_bytes | 0x27;
     allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint64_t>(allocator_obj) + 8));
+    allocator_table = *reinterpret_cast<void***>(allocator_obj);
+    alloc_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(allocator_table) + 8));
     new_memory = alloc_fn(allocator_obj, alloc_size);
     if (new_memory == nullptr) {
         goto L_0x1eac57b;
@@ -196,7 +198,8 @@ std::uint64_t sub_1eac280(void* vector, std::uint64_t new_count) {
     // -> if ret@1eac34b == 0 goto L_0x1eac359
     L_0x1eac33a:;
     allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    alloc_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint64_t>(allocator_obj) + 8));
+    allocator_table = *reinterpret_cast<void***>(allocator_obj);
+    alloc_fn = reinterpret_cast<AllocFn>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(allocator_table) + 8));
     new_memory = alloc_fn(allocator_obj, new_capacity_bytes);
     new_begin = reinterpret_cast<std::uint64_t>(new_memory);
     if (new_memory != nullptr) {

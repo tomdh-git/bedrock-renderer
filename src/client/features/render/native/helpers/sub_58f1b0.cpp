@@ -52,6 +52,7 @@ uintptr_t sub_58f1b0(sub_58f1b0_rcx* self, sub_58f1b0_rdx* other) {
     sub_58f1b0_rcx* saved_self = nullptr;
     void* allocator = nullptr;
     void* allocateTarget = nullptr;
+    void* table = nullptr;
 
     // 0x58f1b0..0x58f1d9: basic block 0
     // 0x58f1b0  push rbp                                      
@@ -147,8 +148,8 @@ uintptr_t sub_58f1b0(sub_58f1b0_rcx* self, sub_58f1b0_rdx* other) {
     r12 = 0x16u;
     if (rdx >= 0x17u) r12 = rdx;
     allocator = native::gameData<void*>(0x1233E1A8);      // 0x58f236  mov rcx,[0x1233E1A8]
-    allocateTarget = reinterpret_cast<void**>(allocator)[1];     // 0x58f23d  mov rax,[rcx]
-                                                                  // 0x58f240  mov rax,[rax+8] (RAX = call target)
+    table = *reinterpret_cast<void**>(allocator);         // 0x58f23d  mov rax,[rcx]
+    allocateTarget = reinterpret_cast<void**>(table)[1];  // 0x58f240  mov rax,[rax+8] (RAX = call target)
     if (rdx < 0xFFFu) goto L_0x58f275;
 
     // 0x58f24d..0x58f264: basic block 7

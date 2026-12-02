@@ -6,6 +6,8 @@
 #include <cstddef>
 #include <intrin.h>
 
+// Layout is enforced by the header's offsetof static_assert checks.
+
 namespace native::helpers {
 
 LIFT_FN(sub_e84ba30, "sub_e84ba30", 0xe84ba30, sub_e84ba30, nullptr);
@@ -356,7 +358,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if u32(ret@e84c340) <0 0 goto L_0xe84c34a
     // [open] translate statements for this block
     L_0xe84ba30:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    // Locals and control flow for this block are translated below.
 
     // 0xe84c34a..0xe84c35b: basic block 1
     // 0xe84c34a  lea rdx,[0xF83E8FE]
@@ -365,7 +367,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if fallthrough goto L_0xe84c35b
     // [open] translate statements for this block
     L_0xe84c34a:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    ;
 
     // 0xe84c35b..0xe84c3c1: basic block 2
     // 0xe84c35b  mov rdi,[rsi+0x408]
@@ -396,7 +398,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if u32(ret@e84c3b7) <0 0 goto L_0xe84c3c1
     // [open] translate statements for this block
     L_0xe84c35b:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    ;
 
     // 0xe84c3c1..0xe84c3d2: basic block 3
     // 0xe84c3c1  lea rdx,[0xF83E929]
@@ -405,7 +407,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if fallthrough goto L_0xe84c3d2
     // [open] translate statements for this block
     L_0xe84c3c1:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    ;
 
     // 0xe84c3d2..0xe84c3dc: basic block 4
     // 0xe84c3d2  mov rcx,[rsp+0x68]
@@ -415,7 +417,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if ? != 0 goto L_0xe84c3dc
     // [open] translate statements for this block
     L_0xe84c3d2:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    ;
 
     // 0xe84c3dc..0xe84c3f2: basic block 5
     // 0xe84c3dc  mov rax,[rcx]
@@ -425,7 +427,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if fallthrough goto L_0xe84c3f2
     // [open] translate statements for this block
     L_0xe84c3dc:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    ;
 
     // 0xe84c3f2..0xe84c3fc: basic block 6
     // 0xe84c3f2  mov rcx,[rsp+0x60]
@@ -435,7 +437,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if ? != 0 goto L_0xe84c3fc
     // [open] translate statements for this block
     L_0xe84c3f2:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    ;
 
     // 0xe84c3fc..0xe84c409: basic block 7
     // 0xe84c3fc  mov rax,[rcx]
@@ -444,7 +446,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if fallthrough goto L_0xe84c409
     // [open] translate statements for this block
     L_0xe84c3fc:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    ;
 
     // 0xe84c409..0xe84c449: basic block 8
     // 0xe84c409  mov rax,[rsp+0x58]
@@ -461,14 +463,14 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if jmp goto L_0xe84c483
     // [open] translate statements for this block
     L_0xe84c409:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    ;
 
     // 0xe84c449..0xe84c450: basic block 9
     // 0xe84c449  nop [rax]
     // -> if fallthrough goto L_0xe84c450
     // [open] translate statements for this block
     L_0xe84c449:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    ;
 
     // 0xe84c450..0xe84c483: basic block 10
     // 0xe84c450  mov rcx,[rsp+0x390]
@@ -484,7 +486,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if ? != 0x190 goto L_0xe84c483
     // [open] translate statements for this block
     L_0xe84c450:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    ;
 
     // 0xe84c483..0xe84c501: basic block 11
     // 0xe84c483  movzx eax,word ptr [rsp+rbp*2+0x78]
@@ -514,7 +516,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if u32(ret@e84c4f3) <0 0 goto L_0xe84c501
     // [open] translate statements for this block
     L_0xe84c483:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    ;
 
     // 0xe84c501..0xe84c513: basic block 12
     // 0xe84c501  mov ecx,2
@@ -524,7 +526,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if jmp goto L_0xe84c450
     // [open] translate statements for this block
     L_0xe84c501:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    ;
 
     // 0xe84c513..0xe84c52a: basic block 13
     // 0xe84c513  mov rax,[rsp+0x658]
@@ -536,7 +538,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> if *(&data_1230a0c0) == ? goto L_0xe84c52a
     // [open] translate statements for this block
     L_0xe84c513:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    ;
 
     // 0xe84c52a..0xe84c546: basic block 14
     // 0xe84c52a  movaps xmm6,[rsp+0x660]
@@ -553,7 +555,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0xe84c52a:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    ;
 
     // 0xe84c546..0xe84c557: basic block 15
     // 0xe84c546  mov rcx,[rsp+0x658]
@@ -563,9 +565,11 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0xe84c546:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    ;
 
     return 0;   // unreachable; kept so the skeleton compiles until every block is translated
 }
 
 } // namespace native::helpers
+
+

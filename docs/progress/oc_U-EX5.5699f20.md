@@ -2,8 +2,8 @@
 DONE
 
 ## FILES
-src/client/features/render/native/helpers/sub_5699f20.h
 src/client/features/render/native/helpers/sub_5699f20.cpp
+src/client/features/render/native/helpers/sub_5699f20.h
 docs/functions/5699f20.md
 
 ## LIFTCHECK

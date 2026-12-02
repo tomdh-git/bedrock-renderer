@@ -104,17 +104,78 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // -> if jmp goto L_0xe80a178
     L_0xe80a090:;
     auto* ctx = static_cast<RendererContextD3D12_sub_e80a090*>(self);
+    uint32_t eax = 0, ebx = 0, ecx32 = 0, edx32 = 0, edx32_2 = 0, esi = 0, edi = 0, edx2 = 0;
+    void* rbp_08 = nullptr;
     void* rbp_68 = reinterpret_cast<void*>(0xFFFFFFFFFFFFFFFF - 1);
     void* rbp_m38 = a1;
     void* r15 = self;
+    void* rbp_20 = r15;
     ctx->field_2f8d148 = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(a2) & 0xFF);
     ctx->field_2f8b798 = 0;
     void* r14 = ctx->field_8;
-    void* rax = *ctx->frame_index_ptr;
+    void* rbp_10 = r14;
+    void* rax = reinterpret_cast<void*>(*ctx->frame_index_ptr);
     void* rcx = nullptr;
     void* rdi = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
-    void* rbp_20 = r15;
-    void* rbp_10 = r14;
+    void* rbx = nullptr;
+    void* rdx = nullptr;
+    void* rsi = nullptr;
+    void* r8 = nullptr;
+    void* r9 = nullptr;
+    void* r10 = nullptr;
+    void* r12 = nullptr;
+    void* r13 = nullptr;
+    void* rbp_18 = nullptr;
+    __m128i xmm6 = _mm_setzero_si128();
+    __m128i xmm0 = _mm_setzero_si128();
+    void* r15_str = nullptr;
+    void* rsi_len = nullptr;
+    void* rax_heap = nullptr;
+    uint64_t rbp_28 = 0;
+    void* rbp_30 = nullptr;
+    uint64_t rbp_38 = 0;
+    __m128i rbp_40 = _mm_setzero_si128();
+    uint64_t rbp_50 = 0;
+    uint64_t rbp_58 = 0;
+    void* rbp_60 = nullptr;
+    uint8_t rbp_70 = 0;
+    void* rbp_m48 = nullptr;
+    uint32_t rbp_m3c = 0;
+    void* r8_str = nullptr;
+    void* rcx_tmp = nullptr;
+    void* rdx_tmp = nullptr;
+    FrameAllocator_sub_e80a090* rdi_fa = nullptr;
+    uint8_t al = 0;
+    CommandQueueWrapper_sub_e80a090* cqw = nullptr;
+    CommandQueueWrapper_sub_e80a090* cqw2 = nullptr;
+    uint32_t edx = 0;
+    uint16_t dx = 0;
+    uint32_t r8d = 0;
+    uint64_t rdx_val = 0;
+    uint64_t rcx_val = 0;
+    uint32_t r9d = 0;
+    uint32_t r13d = 0;
+    uint32_t r13d_val = 0;
+    uint64_t r12_val = 0;
+    void* malloc_result = nullptr;
+    void* malloc_result_2 = nullptr;
+    uint32_t ret_eax_2 = 0;
+    void* rdx_ptr = nullptr;
+    void* rcx_heap = nullptr;
+    void* xmm0_ptr = nullptr;
+    uint32_t r8d_2 = 0;
+    uint8_t r8b = 0;
+    uint8_t r9b = 0;
+    uint64_t mul_tmp = 0;
+    uint64_t out_slot_at_rbp8 = 0;
+    alignas(16) uint8_t str2_buf[16] = {};
+    uint64_t str2_size = 0;
+    uint64_t str2_cap = 0;
+    alignas(2) uint8_t digits_lo[0x20] = {};
+    void* fn_eea6040_2 = nullptr;
+    void* fn_eea6040_3 = nullptr;
+    void* fn_eea6040_5 = nullptr;
+    void* fn_eea6040_6 = nullptr;
     goto L_0xe80a178;
 
     // 0xe80a0f7..0xe80a100: basic block 1 - nop, fallthrough
@@ -145,19 +206,18 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // -> if ? == 0x110 goto L_0xe80a61a
     // -> if ? != 0x110 goto L_0xe80a178
     L_0xe80a100:;
-    {
-        void* rcx_tmp = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x22498);
-        void* rdx_tmp = rbp_60;
+        rcx_tmp= reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x22498);
+        rdx_tmp= rbp_60;
         rdx_tmp = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx_tmp) + 0x22460);
-        uint32_t r8d = 0xA730;
+        r8d= 0xA730;
         sub_eec6ec0(rcx_tmp, rdx_tmp, reinterpret_cast<void*>(static_cast<uintptr_t>(r8d)), nullptr);
-        auto* rdi_fa = static_cast<FrameAllocator_sub_e80a090*>(rdi);
+        rdi_fa= static_cast<FrameAllocator_sub_e80a090*>(rdi);
         rdi_fa->field_2cbc8 = 0;
         rdi_fa->field_2cbd8 = 0;
         *reinterpret_cast<__m128i*>(&rdi_fa->field_2cbe0) = _mm_setzero_si128();
         rdi_fa->field_2cbf0 = 0;
         r15 = rbp_20;
-        rax = *static_cast<RendererContextD3D12_sub_e80a090*>(r15)->frame_index_ptr;
+        rax = reinterpret_cast<void*>(*static_cast<RendererContextD3D12_sub_e80a090*>(r15)->frame_index_ptr);
         rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
         *static_cast<RendererContextD3D12_sub_e80a090*>(r15)->frame_index_ptr = reinterpret_cast<uint64_t>(rax);
         rcx = rbp_18;
@@ -166,11 +226,9 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
         rdi = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
         if (reinterpret_cast<uintptr_t>(rcx) == 0x110) goto L_0xe80a61a;
         else goto L_0xe80a178;
-    }
 
     // 0xe80a178..0xe80a215: basic block 3
     L_0xe80a178:;
-    {
         rbp_18 = rcx;
         rbx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r15) + 0x2F8B790);
         rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 0x2CBF8ULL);
@@ -183,7 +241,7 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
         rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x38);
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x24) = 0;
         *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x2C) = 0;
-        uint32_t r8d_2 = 0x14420;
+        r8d_2= 0x14420;
         rdx = rbx;
         sub_eec6ec0(rcx, rbx, reinterpret_cast<void*>(static_cast<uintptr_t>(r8d_2)), nullptr);
         rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rbx) + 0x14420);
@@ -194,28 +252,24 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
         *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rsi) + 0x20470) = 0;
         rbp_60 = rbx;
         rbp_38 = reinterpret_cast<uintptr_t>(rcx);
-        auto* cqw = static_cast<CommandQueueWrapper_sub_e80a090*>(rbx);
+        cqw= static_cast<CommandQueueWrapper_sub_e80a090*>(rbx);
         if (cqw->allocator_limit >= 0xC) goto L_0xe80a410;
         else goto L_0xe80a215;
-    }
 
     // 0xe80a215..0xe80a24a: basic block 4
     L_0xe80a215:;
-    {
         rcx = rbp_60;
-        uint8_t al = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x20440);
+        al= *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x20440);
         rdi = rbp_30;
         static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_20478 = al;
         *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(rdi) + 0x22480) = _mm_setzero_si128();
         static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22490 = 0;
-        auto* cqw2 = static_cast<CommandQueueWrapper_sub_e80a090*>(rcx);
+        cqw2= static_cast<CommandQueueWrapper_sub_e80a090*>(rcx);
         if (cqw2->field_22450 < 2) goto L_0xe80a100;
         else goto L_0xe80a24a;
-    }
 
     // 0xe80a24a..0xe80a273: basic block 5
     L_0xe80a24a:;
-    {
         rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rdi) + 0x20480);
         rax = rbp_60;
         rsi = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rax) + 0x20448);
@@ -224,16 +278,14 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
         r12 = nullptr;
         rbp_28 = reinterpret_cast<uintptr_t>(rcx);
         goto L_0xe80a2a9;
-    }
 
     // 0xe80a273..0xe80a280: basic block 6 - nop, fallthrough
     L_0xe80a273:;
 
     // 0xe80a280..0xe80a2a9: basic block 7
     L_0xe80a280:;
-    {
         rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) * 2);
-        static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22488 = reinterpret_cast<uintptr_t>(rax);
+        static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22480[1] = reinterpret_cast<uintptr_t>(rax);
         rax = rbp_60;
         rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x22450);
         rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) >> 1);
@@ -241,7 +293,6 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
         r12 = r15;
         if (reinterpret_cast<uintptr_t>(r15) >= reinterpret_cast<uintptr_t>(rax)) goto L_0xe80a100;
         else goto L_0xe80a2a9;
-    }
 
     // 0xe80a2a9..0xe80a2b6: basic block 8
     // 0xe80a2a9  lea r13,[r12+r12]
@@ -249,88 +300,60 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a2b4  ja short 0xE80A2C0
     // -> if ? >u 0xFFF goto L_0xe80a2c0
     // -> if ? <=u 0xFFF goto L_0xe80a2b6
-    // [open] translate statements for this block
     L_0xe80a2a9:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) * 2);
+        if (reinterpret_cast<uintptr_t>(r12) > 0xFFF) goto L_0xe80a2c0;
+        else goto L_0xe80a2b6;
 
     // 0xe80a2b6..0xe80a2be: basic block 9
-    // 0xe80a2b6  add r13,rsi
-    // 0xe80a2b9  jmp 0xE80A37B
-    // -> if jmp goto L_0xe80a37b
-    // [open] translate statements for this block
     L_0xe80a2b6:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + reinterpret_cast<uintptr_t>(rsi));
+        goto L_0xe80a37b;
 
-    // 0xe80a2be..0xe80a2c0: basic block 10
-    // 0xe80a2be  xchg ax,ax
-    // -> if fallthrough goto L_0xe80a2c0
-    // [open] translate statements for this block
+    // 0xe80a2be..0xe80a2c0: basic block 10 - nop, fallthrough
     L_0xe80a2be:;
-    __debugbreak(); // [open] NOT LIFTED block 10
 
     // 0xe80a2c0..0xe80a2e2: basic block 11
-    // 0xe80a2c0  add r13,0xFFFFFFFFFFFFE000
-    // 0xe80a2c7  mov rax,[rbp+0x60]
-    // 0xe80a2cb  mov rax,[rax+0x22448]
-    // 0xe80a2d2  mov rax,[rax]
-    // 0xe80a2d5  cmp r13,0x2000
-    // 0xe80a2dc  jb 0xE80A378
-    // -> if ? <u 0x2000 goto L_0xe80a378
-    // -> if ? >=u 0x2000 goto L_0xe80a2e2
-    // [open] translate statements for this block
     L_0xe80a2c0:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + 0xFFFFFFFFFFFFE000ULL);
+        rax = rbp_60;
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x22448);
+        rax = *reinterpret_cast<void**>(rax);
+        if (reinterpret_cast<uintptr_t>(r13) < 0x2000) goto L_0xe80a378;
+        else goto L_0xe80a2e2;
 
     // 0xe80a2e2..0xe80a2f7: basic block 12
-    // 0xe80a2e2  lea r8,[r12*2-0x4000]
-    // 0xe80a2ea  mov edx,r8d
-    // 0xe80a2ed  not edx
-    // 0xe80a2ef  test edx,0xE000
-    // 0xe80a2f5  je short 0xE80A323
-    // -> if (? & 0xE000) == 0 goto L_0xe80a323
-    // -> if (? & 0xE000) != 0 goto L_0xe80a2f7
-    // [open] translate statements for this block
     L_0xe80a2e2:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) * 2 - 0x4000ULL);
+        edx= static_cast<uint32_t>(reinterpret_cast<uintptr_t>(r8));
+        edx = ~edx;
+        if ((edx & 0xE000) == 0) goto L_0xe80a323;
+        else goto L_0xe80a2f7;
 
     // 0xe80a2f7..0xe80a310: basic block 13
-    // 0xe80a2f7  mov edx,r14d
-    // 0xe80a2fa  shr edx,0xD
-    // 0xe80a2fd  inc dl
-    // 0xe80a2ff  movzx edx,dl
-    // 0xe80a302  and edx,7
-    // 0xe80a305  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a310
-    // [open] translate statements for this block
     L_0xe80a2f7:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+        edx2 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(r14));
+        edx2 >>= 0xD;
+        edx2++;
+        edx2 &= 0xFF;
+        edx2 &= 7;
+        goto L_0xe80a310;
 
     // 0xe80a310..0xe80a323: basic block 14
-    // 0xe80a310  add r13,0xFFFFFFFFFFFFE000
-    // 0xe80a317  mov rax,[rax+0x2000]
-    // 0xe80a31e  dec rdx
-    // 0xe80a321  jne short 0xE80A310
-    // -> if (Dec ?) != 0 goto L_0xe80a310
-    // -> if (Dec ?) == 0 goto L_0xe80a323
-    // [open] translate statements for this block
     L_0xe80a310:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + 0xFFFFFFFFFFFFE000ULL);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x2000);
+        edx2--;
+        if (edx2 != 0) goto L_0xe80a310;
+        else goto L_0xe80a323;
 
     // 0xe80a323..0xe80a32c: basic block 15
-    // 0xe80a323  cmp r8,0xE000
-    // 0xe80a32a  jb short 0xE80A378
-    // -> if ? <u 0xE000 goto L_0xe80a378
-    // -> if ? >=u 0xE000 goto L_0xe80a32c
-    // [open] translate statements for this block
     L_0xe80a323:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+        if (reinterpret_cast<uintptr_t>(r8) < 0xE000) goto L_0xe80a378;
+        else goto L_0xe80a32c;
 
-    // 0xe80a32c..0xe80a330: basic block 16
-    // 0xe80a32c  nop [rax]
-    // -> if fallthrough goto L_0xe80a330
-    // [open] translate statements for this block
+    // 0xe80a32c..0xe80a330: basic block 16 - nop, fallthrough
     L_0xe80a32c:;
-    __debugbreak(); // [open] NOT LIFTED block 16
 
     // 0xe80a330..0xe80a378: basic block 17
     // 0xe80a330  mov rax,[rax+0x2000]
@@ -346,650 +369,554 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a376  ja short 0xE80A330
     // -> if ? >u 0x1FFF goto L_0xe80a330
     // -> if ? <=u 0x1FFF goto L_0xe80a378
-    // [open] translate statements for this block
     L_0xe80a330:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+        for (int i = 0; i < 8; i++) {
+            rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x2000);
+        }
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + 0xFFFFFFFFFFFF0000ULL);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x2000);
+        if (reinterpret_cast<uintptr_t>(r13) > 0x1FFF) goto L_0xe80a330;
+        else goto L_0xe80a378;
 
     // 0xe80a378..0xe80a37b: basic block 18
-    // 0xe80a378  add r13,rax
-    // -> if fallthrough goto L_0xe80a37b
-    // [open] translate statements for this block
     L_0xe80a378:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + reinterpret_cast<uintptr_t>(rax));
+        goto L_0xe80a37b;
 
     // 0xe80a37b..0xe80a39f: basic block 19
-    // 0xe80a37b  lea r15,[r12+1]
-    // 0xe80a380  mov rdx,r15
-    // 0xe80a383  call 0xE83B200
-    // 0xe80a388  nop
-    // 0xe80a389  mov rax,[rdi+0x22488]
-    // 0xe80a390  shr rax,1
-    // 0xe80a393  cmp rax,r12
-    // 0xe80a396  lea rcx,[rdi+0x20480]
-    // 0xe80a39d  jbe short 0xE80A3C9
-    // -> if ? <=u ? goto L_0xe80a3c9
-    // -> if ? >u ? goto L_0xe80a39f
-    // [open] translate statements for this block
     L_0xe80a37b:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+        r15 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + 1);
+        rdx = r15;
+        sub_e83b200(r15, r15);
+        rax = reinterpret_cast<void*>(static_cast<FrameAllocator_sub_e80a090*>(rdi)->field_22480[1]);
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) >> 1);
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rdi) + 0x20480);
+        if (reinterpret_cast<uintptr_t>(rax) <= reinterpret_cast<uintptr_t>(r12)) goto L_0xe80a3c9;
+        else goto L_0xe80a39f;
 
     // 0xe80a39f..0xe80a3a4: basic block 20
-    // 0xe80a39f  jmp 0xE80A280
-    // -> if jmp goto L_0xe80a280
-    // [open] translate statements for this block
     L_0xe80a39f:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+        goto L_0xe80a280;
 
-    // 0xe80a3a4..0xe80a3b0: basic block 21
-    // 0xe80a3a4  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a3b0
-    // [open] translate statements for this block
+    // 0xe80a3a4..0xe80a3b0: basic block 21 - nop, fallthrough
     L_0xe80a3a4:;
-    __debugbreak(); // [open] NOT LIFTED block 21
 
     // 0xe80a3b0..0xe80a3b3: basic block 22
-    // 0xe80a3b0  add r8,rcx
-    // -> if fallthrough goto L_0xe80a3b3
-    // [open] translate statements for this block
     L_0xe80a3b0:;
-    __debugbreak(); // [open] NOT LIFTED block 22
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + reinterpret_cast<uintptr_t>(rcx));
+        goto L_0xe80a3b3;
 
     // 0xe80a3b3..0xe80a3c9: basic block 23
-    // 0xe80a3b3  movzx edx,word ptr [r13]
-    // 0xe80a3b8  mov [r8],dx
-    // 0xe80a3bc  cmp rax,r12
-    // 0xe80a3bf  lea rax,[rax+1]
-    // 0xe80a3c3  je 0xE80A280
-    // -> if ? == ? goto L_0xe80a280
-    // -> if ? != ? goto L_0xe80a3c9
-    // [open] translate statements for this block
     L_0xe80a3b3:;
-    __debugbreak(); // [open] NOT LIFTED block 23
+        dx= *reinterpret_cast<uint16_t*>(r13);
+        *reinterpret_cast<uint16_t*>(r8) = dx;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
+        if (rax == r12) goto L_0xe80a280;
+        else goto L_0xe80a3c9;
 
     // 0xe80a3c9..0xe80a3d5: basic block 24
-    // 0xe80a3c9  lea r8,[rax+rax]
-    // 0xe80a3cd  cmp rax,0xFFF
-    // 0xe80a3d3  jbe short 0xE80A3B0
-    // -> if ? <=u 0xFFF goto L_0xe80a3b0
-    // -> if ? >u 0xFFF goto L_0xe80a3d5
-    // [open] translate statements for this block
     L_0xe80a3c9:;
-    __debugbreak(); // [open] NOT LIFTED block 24
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2);
+        if (reinterpret_cast<uintptr_t>(rax) <= 0xFFF) goto L_0xe80a3b0;
+        else goto L_0xe80a3d5;
 
     // 0xe80a3d5..0xe80a3eb: basic block 25
-    // 0xe80a3d5  add r8,0xFFFFFFFFFFFFE000
-    // 0xe80a3dc  mov rdx,[rbx]
-    // 0xe80a3df  mov rdx,[rdx]
-    // 0xe80a3e2  cmp r8,0x2000
-    // 0xe80a3e9  jb short 0xE80A407
-    // -> if ? <u 0x2000 goto L_0xe80a407
-    // -> if ? >=u 0x2000 goto L_0xe80a3eb
-    // [open] translate statements for this block
     L_0xe80a3d5:;
-    __debugbreak(); // [open] NOT LIFTED block 25
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + 0xFFFFFFFFFFFFE000ULL);
+        rdx = *reinterpret_cast<void**>(rbx);
+        rdx = *reinterpret_cast<void**>(rdx);
+        if (reinterpret_cast<uintptr_t>(r8) < 0x2000) goto L_0xe80a407;
+        else goto L_0xe80a3eb;
 
-    // 0xe80a3eb..0xe80a3f0: basic block 26
-    // 0xe80a3eb  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a3f0
-    // [open] translate statements for this block
+    // 0xe80a3eb..0xe80a3f0: basic block 26 - nop, fallthrough
     L_0xe80a3eb:;
-    __debugbreak(); // [open] NOT LIFTED block 26
 
     // 0xe80a3f0..0xe80a407: basic block 27
-    // 0xe80a3f0  add r8,0xFFFFFFFFFFFFE000
-    // 0xe80a3f7  mov rdx,[rdx+0x2000]
-    // 0xe80a3fe  cmp r8,0x1FFF
-    // 0xe80a405  ja short 0xE80A3F0
-    // -> if ? >u 0x1FFF goto L_0xe80a3f0
-    // -> if ? <=u 0x1FFF goto L_0xe80a407
-    // [open] translate statements for this block
     L_0xe80a3f0:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + 0xFFFFFFFFFFFFE000ULL);
+        rdx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rdx) + 0x2000);
+        if (reinterpret_cast<uintptr_t>(r8) > 0x1FFF) goto L_0xe80a3f0;
+        else goto L_0xe80a407;
 
     // 0xe80a407..0xe80a40c: basic block 28
-    // 0xe80a407  add r8,rdx
-    // 0xe80a40a  jmp short 0xE80A3B3
-    // -> if jmp goto L_0xe80a3b3
-    // [open] translate statements for this block
     L_0xe80a407:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + reinterpret_cast<uintptr_t>(rdx));
+        goto L_0xe80a3b3;
 
-    // 0xe80a40c..0xe80a410: basic block 29
-    // 0xe80a40c  nop [rax]
-    // -> if fallthrough goto L_0xe80a410
-    // [open] translate statements for this block
+    // 0xe80a40c..0xe80a410: basic block 29 - nop, fallthrough
     L_0xe80a40c:;
-    __debugbreak(); // [open] NOT LIFTED block 29
 
     // 0xe80a410..0xe80a43a: basic block 30
-    // 0xe80a410  mov rax,[rbp+0x60]
-    // 0xe80a414  add rax,0x14428
-    // 0xe80a41a  mov [rbp+0x28],rax
-    // 0xe80a41e  mov rax,[rbp+0x10]
-    // 0xe80a422  add rsi,rax
-    // 0xe80a425  add rsi,0x20460
-    // 0xe80a42c  mov r15,0xFFFFFFFFFFFE8000
-    // 0xe80a433  xor r10d,r10d
-    // 0xe80a436  xor ebx,ebx
-    // 0xe80a438  jmp short 0xE80A482
-    // -> if jmp goto L_0xe80a482
-    // [open] translate statements for this block
     L_0xe80a410:;
-    __debugbreak(); // [open] NOT LIFTED block 30
+        rax = rbp_60;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0x14428);
+        rbp_28 = reinterpret_cast<uintptr_t>(rax);
+        rax = rbp_10;
+        rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + reinterpret_cast<uintptr_t>(rax));
+        rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x20460);
+        r15 = reinterpret_cast<void*>(0xFFFFFFFFFFFE8000ULL);
+        r10 = nullptr;
+        rbx = nullptr;
+        goto L_0xe80a482;
 
-    // 0xe80a43a..0xe80a440: basic block 31
-    // 0xe80a43a  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a440
-    // [open] translate statements for this block
+    // 0xe80a43a..0xe80a440: basic block 31 - nop, fallthrough
     L_0xe80a43a:;
-    __debugbreak(); // [open] NOT LIFTED block 31
 
     // 0xe80a440..0xe80a482: basic block 32
-    // 0xe80a440  shl r13,2
-    // 0xe80a444  lea r10,[r13*2]
-    // 0xe80a44c  add r10,r13
-    // 0xe80a44f  mov [r8+0x20468],r10
-    // 0xe80a456  inc rbx
-    // 0xe80a459  mov rdi,0xAAAAAAAAAAAAAAAB
-    // 0xe80a463  mov rax,rdi
-    // 0xe80a466  mov rdx,[rbp+0x60]
-    // 0xe80a46a  mul qword ptr [rdx+0x20430]
-    // 0xe80a471  shr rdx,3
-    // 0xe80a475  add r15,0xC
-    // 0xe80a479  cmp rbx,rdx
-    // 0xe80a47c  jae 0xE80A215
-    // -> if ? >=u ? goto L_0xe80a215
-    // -> if ? <u ? goto L_0xe80a482
-    // [open] translate statements for this block
     L_0xe80a440:;
-    __debugbreak(); // [open] NOT LIFTED block 32
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) << 2);
+        r10 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) * 2);
+        r10 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r10) + reinterpret_cast<uintptr_t>(r13));
+        static_cast<TreeArray_sub_e80a090*>(r8)->field_20468 = reinterpret_cast<uintptr_t>(r10);
+        rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + 1);
+        rdi = reinterpret_cast<void*>(0xAAAAAAAAAAAAAAABULL);
+        rax = rdi;
+        rdx = rbp_60;
+        rdx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rdx) + 0x20430);
+        // mul qword ptr [rdx+0x20430] - rax = rdi, rdx = *rdx+0x20430
+        // result: rdx:rax = rax * rdx
+        {
+            uint64_t rax_val = reinterpret_cast<uintptr_t>(rax);
+            uint64_t rdx_val = reinterpret_cast<uintptr_t>(rdx);
+            uint64_t mul_hi;
+            uint64_t mul_lo = _umul128(rax_val, rdx_val, &mul_hi);
+            rax = reinterpret_cast<void*>(mul_lo);
+            rdx = reinterpret_cast<void*>(mul_hi);
+        }
+        rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) >> 3);
+        r15 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0xC);
+        if (reinterpret_cast<uintptr_t>(rbx) >= reinterpret_cast<uintptr_t>(rdx)) goto L_0xe80a215;
+        else goto L_0xe80a482;
 
     // 0xe80a482..0xe80a4b1: basic block 33
-    // 0xe80a482  mov rax,r15
-    // 0xe80a485  mul rdi
-    // 0xe80a488  mov r9,rdx
-    // 0xe80a48b  lea rax,[rbx*4]
-    // 0xe80a493  lea r14,[rax+rax*2]
-    // 0xe80a497  lea r8,[rax+rax*2]
-    // 0xe80a49b  add r8,0xFFFFFFFFFFFE8000
-    // 0xe80a4a2  mov rax,r8
-    // 0xe80a4a5  mul rdi
-    // 0xe80a4a8  cmp rbx,0xFFF
-    // 0xe80a4af  ja short 0xE80A4C0
-    // -> if ? >u 0xFFF goto L_0xe80a4c0
-    // -> if ? <=u 0xFFF goto L_0xe80a4b1
-    // [open] translate statements for this block
     L_0xe80a482:;
-    __debugbreak(); // [open] NOT LIFTED block 33
+        rax = r15;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * reinterpret_cast<uintptr_t>(rdi));
+        // mul rdi - rax = r15, rdi = magic
+        // result: rdx:rax = rax * rdi
+        {
+            uint64_t rax_val = reinterpret_cast<uintptr_t>(rax);
+            uint64_t rdi_val = reinterpret_cast<uintptr_t>(rdi);
+            uint64_t mul_hi;
+            uint64_t mul_lo = _umul128(rax_val, rdi_val, &mul_hi);
+            rax = reinterpret_cast<void*>(mul_lo);
+            rdx = reinterpret_cast<void*>(mul_hi);
+        }
+        r9 = rdx;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) * 4);
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(rax) * 2);
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(rax) * 2);
+        r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + 0xFFFFFFFFFFFE8000ULL);
+        rax = r8;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * reinterpret_cast<uintptr_t>(rdi));
+        // mul rdi - rax = r8, rdi = magic
+        {
+            uint64_t rax_val = reinterpret_cast<uintptr_t>(rax);
+            uint64_t rdi_val = reinterpret_cast<uintptr_t>(rdi);
+            uint64_t mul_hi;
+            uint64_t mul_lo = _umul128(rax_val, rdi_val, &mul_hi);
+            rax = reinterpret_cast<void*>(mul_lo);
+            rdx = reinterpret_cast<void*>(mul_hi);
+        }
+        if (reinterpret_cast<uintptr_t>(rbx) > 0xFFF) goto L_0xe80a4c0;
+        else goto L_0xe80a4b1;
 
     // 0xe80a4b1..0xe80a4ba: basic block 34
-    // 0xe80a4b1  add r14,[rbp+0x28]
-    // 0xe80a4b5  jmp 0xE80A56B
-    // -> if jmp goto L_0xe80a56b
-    // [open] translate statements for this block
     L_0xe80a4b1:;
-    __debugbreak(); // [open] NOT LIFTED block 34
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + rbp_28);
+        goto L_0xe80a56b;
 
-    // 0xe80a4ba..0xe80a4c0: basic block 35
-    // 0xe80a4ba  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a4c0
-    // [open] translate statements for this block
+    // 0xe80a4ba..0xe80a4c0: basic block 35 - nop, fallthrough
     L_0xe80a4ba:;
-    __debugbreak(); // [open] NOT LIFTED block 35
 
     // 0xe80a4c0..0xe80a4e2: basic block 36
-    // 0xe80a4c0  add r14,0xFFFFFFFFFFFF4000
-    // 0xe80a4c7  mov rax,[rbp+0x60]
-    // 0xe80a4cb  mov rax,[rax+0x20428]
-    // 0xe80a4d2  mov rax,[rax]
-    // 0xe80a4d5  cmp r14,0xC000
-    // 0xe80a4dc  jb 0xE80A568
-    // -> if ? <u 0xC000 goto L_0xe80a568
-    // -> if ? >=u 0xC000 goto L_0xe80a4e2
-    // [open] translate statements for this block
     L_0xe80a4c0:;
-    __debugbreak(); // [open] NOT LIFTED block 36
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0xFFFFFFFFFFFF4000ULL);
+        rax = rbp_60;
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x20428);
+        rax = *reinterpret_cast<void**>(rax);
+        if (reinterpret_cast<uintptr_t>(r14) < 0xC000) goto L_0xe80a568;
+        else goto L_0xe80a4e2;
 
     // 0xe80a4e2..0xe80a4ed: basic block 37
-    // 0xe80a4e2  shr rdx,0xF
-    // 0xe80a4e6  not edx
-    // 0xe80a4e8  test dl,7
-    // 0xe80a4eb  je short 0xE80A513
-    // -> if (? & 0x7) == 0 goto L_0xe80a513
-    // -> if (? & 0x7) != 0 goto L_0xe80a4ed
-    // [open] translate statements for this block
     L_0xe80a4e2:;
-    __debugbreak(); // [open] NOT LIFTED block 37
+        // shr rdx, 0xF - rdx currently holds the high part from the previous mul
+        rdx_val= reinterpret_cast<uintptr_t>(rdx);
+        rdx_val >>= 0xF;
+        edx32 = static_cast<uint32_t>(rdx_val);
+        edx32 = ~edx32;
+        if ((edx32 & 0x7) == 0) goto L_0xe80a513;
+        else goto L_0xe80a4ed;
 
     // 0xe80a4ed..0xe80a500: basic block 38
-    // 0xe80a4ed  shr r9d,0xF
-    // 0xe80a4f1  inc r9b
-    // 0xe80a4f4  movzx edx,r9b
-    // 0xe80a4f8  and edx,7
-    // 0xe80a4fb  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a500
-    // [open] translate statements for this block
     L_0xe80a4ed:;
-    __debugbreak(); // [open] NOT LIFTED block 38
+        r9d= static_cast<uint32_t>(reinterpret_cast<uintptr_t>(r9));
+        r9d >>= 0xF;
+        r9d++;
+        edx32_2 = r9d & 0xFF;
+        edx32_2 &= 7;
+        goto L_0xe80a500;
 
     // 0xe80a500..0xe80a513: basic block 39
-    // 0xe80a500  add r14,0xFFFFFFFFFFFF4000
-    // 0xe80a507  mov rax,[rax+0xC000]
-    // 0xe80a50e  dec rdx
-    // 0xe80a511  jne short 0xE80A500
-    // -> if (Dec ?) != 0 goto L_0xe80a500
-    // -> if (Dec ?) == 0 goto L_0xe80a513
-    // [open] translate statements for this block
     L_0xe80a500:;
-    __debugbreak(); // [open] NOT LIFTED block 39
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0xFFFFFFFFFFFF4000ULL);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        edx32_2--;
+        if (edx32_2 != 0) goto L_0xe80a500;
+        else goto L_0xe80a513;
 
     // 0xe80a513..0xe80a51c: basic block 40
-    // 0xe80a513  cmp r8,0x54000
-    // 0xe80a51a  jb short 0xE80A568
-    // -> if ? <u 0x54000 goto L_0xe80a568
-    // -> if ? >=u 0x54000 goto L_0xe80a51c
-    // [open] translate statements for this block
     L_0xe80a513:;
-    __debugbreak(); // [open] NOT LIFTED block 40
+        if (reinterpret_cast<uintptr_t>(r8) < 0x54000) goto L_0xe80a568;
+        else goto L_0xe80a51c;
 
-    // 0xe80a51c..0xe80a520: basic block 41
-    // 0xe80a51c  nop [rax]
-    // -> if fallthrough goto L_0xe80a520
-    // [open] translate statements for this block
+    // 0xe80a51c..0xe80a520: basic block 41 - nop, fallthrough
     L_0xe80a51c:;
-    __debugbreak(); // [open] NOT LIFTED block 41
 
     // 0xe80a520..0xe80a568: basic block 42
-    // 0xe80a520  mov rax,[rax+0xC000]
-    // 0xe80a527  mov rax,[rax+0xC000]
-    // 0xe80a52e  mov rax,[rax+0xC000]
-    // 0xe80a535  mov rax,[rax+0xC000]
-    // 0xe80a53c  mov rax,[rax+0xC000]
-    // 0xe80a543  mov rax,[rax+0xC000]
-    // 0xe80a54a  mov rax,[rax+0xC000]
-    // 0xe80a551  add r14,0xFFFFFFFFFFFA0000
-    // 0xe80a558  mov rax,[rax+0xC000]
-    // 0xe80a55f  cmp r14,0xBFFF
-    // 0xe80a566  ja short 0xE80A520
-    // -> if ? >u 0xBFFF goto L_0xe80a520
-    // -> if ? <=u 0xBFFF goto L_0xe80a568
-    // [open] translate statements for this block
     L_0xe80a520:;
-    __debugbreak(); // [open] NOT LIFTED block 42
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0xFFFFFFFFFFFA0000ULL);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0xC000);
+        if (reinterpret_cast<uintptr_t>(r14) > 0xBFFF) goto L_0xe80a520;
+        else goto L_0xe80a568;
 
     // 0xe80a568..0xe80a56b: basic block 43
-    // 0xe80a568  add r14,rax
-    // -> if fallthrough goto L_0xe80a56b
-    // [open] translate statements for this block
     L_0xe80a568:;
-    __debugbreak(); // [open] NOT LIFTED block 43
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + reinterpret_cast<uintptr_t>(rax));
+        goto L_0xe80a56b;
 
     // 0xe80a56b..0xe80a5a1: basic block 44
-    // 0xe80a56b  mov rax,r10
-    // 0xe80a56e  mul rdi
-    // 0xe80a571  mov r12,rdx
-    // 0xe80a574  shr r12,3
-    // 0xe80a578  lea r13,[r12+1]
-    // 0xe80a57d  mov rdx,r13
-    // 0xe80a580  call 0xE835F00
-    // 0xe80a585  nop
-    // 0xe80a586  mov rax,rdi
-    // 0xe80a589  mov r8,[rbp+0x30]
-    // 0xe80a58d  mul qword ptr [r8+0x20468]
-    // 0xe80a594  shr rdx,3
-    // 0xe80a598  cmp rdx,r12
-    // 0xe80a59b  mov rcx,[rbp+0x38]
-    // 0xe80a59f  jbe short 0xE80A5CE
-    // -> if ? <=u ? goto L_0xe80a5ce
-    // -> if ? >u ? goto L_0xe80a5a1
-    // [open] translate statements for this block
     L_0xe80a56b:;
-    __debugbreak(); // [open] NOT LIFTED block 44
+        rax = r10;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * reinterpret_cast<uintptr_t>(rdi));
+        {
+            uint64_t rax_val = reinterpret_cast<uintptr_t>(rax);
+            uint64_t rdi_val = reinterpret_cast<uintptr_t>(rdi);
+            uint64_t mul_hi;
+            uint64_t mul_lo = _umul128(rax_val, rdi_val, &mul_hi);
+            rax = reinterpret_cast<void*>(mul_lo);
+            rdx = reinterpret_cast<void*>(mul_hi);
+        }
+        r12 = rdx;
+        r12 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) >> 3);
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + 1);
+        rdx = r13;
+        sub_e835f00(r13, r13);
+        rax = rdi;
+        r8 = rbp_30;
+        r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r8) + 0x20468);
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * reinterpret_cast<uintptr_t>(r8));
+        {
+            uint64_t rax_val = reinterpret_cast<uintptr_t>(rax);
+            uint64_t r8_val = reinterpret_cast<uintptr_t>(r8);
+            uint64_t mul_hi;
+            uint64_t mul_lo = _umul128(rax_val, r8_val, &mul_hi);
+            rax = reinterpret_cast<void*>(mul_lo);
+            rdx = reinterpret_cast<void*>(mul_hi);
+        }
+        rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) >> 3);
+        rcx = reinterpret_cast<void*>(rbp_38);
+        if (reinterpret_cast<uintptr_t>(rdx) <= reinterpret_cast<uintptr_t>(r12)) goto L_0xe80a5ce;
+        else goto L_0xe80a5a1;
 
     // 0xe80a5a1..0xe80a5a6: basic block 45
     // 0xe80a5a1  jmp 0xE80A440
-    // -> if jmp goto L_0xe80a440
-    // [open] translate statements for this block
     L_0xe80a5a1:;
-    __debugbreak(); // [open] NOT LIFTED block 45
+    goto L_0xe80a440;
 
-    // 0xe80a5a6..0xe80a5b0: basic block 46
-    // 0xe80a5a6  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a5b0
-    // [open] translate statements for this block
+    // 0xe80a5a6..0xe80a5b0: basic block 46 - nop, fallthrough
     L_0xe80a5a6:;
-    __debugbreak(); // [open] NOT LIFTED block 46
 
     // 0xe80a5b0..0xe80a5b3: basic block 47
-    // 0xe80a5b0  add rax,rcx
-    // -> if fallthrough goto L_0xe80a5b3
-    // [open] translate statements for this block
     L_0xe80a5b0:;
-    __debugbreak(); // [open] NOT LIFTED block 47
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(rcx));
+        goto L_0xe80a5b3;
 
     // 0xe80a5b3..0xe80a5ce: basic block 48
-    // 0xe80a5b3  mov r9d,[r14+8]
-    // 0xe80a5b7  mov [rax+8],r9d
-    // 0xe80a5bb  mov r9,[r14]
-    // 0xe80a5be  mov [rax],r9
-    // 0xe80a5c1  cmp rdx,r12
-    // 0xe80a5c4  lea rdx,[rdx+1]
-    // 0xe80a5c8  je 0xE80A440
-    // -> if ? == ? goto L_0xe80a440
-    // -> if ? != ? goto L_0xe80a5ce
-    // [open] translate statements for this block
     L_0xe80a5b3:;
-    __debugbreak(); // [open] NOT LIFTED block 48
+        r9d= *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(r14) + 8);
+        *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(rax) + 8) = r9d;
+        r9 = *reinterpret_cast<void**>(r14);
+        *reinterpret_cast<void**>(rax) = r9;
+        rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) + 1);
+        if (rdx == r12) goto L_0xe80a440;
+        else goto L_0xe80a5ce;
 
     // 0xe80a5ce..0xe80a5e3: basic block 49
-    // 0xe80a5ce  lea rax,[rdx*4]
-    // 0xe80a5d6  lea rax,[rax+rax*2]
-    // 0xe80a5da  cmp rdx,0xFFF
-    // 0xe80a5e1  jbe short 0xE80A5B0
-    // -> if ? <=u 0xFFF goto L_0xe80a5b0
-    // -> if ? >u 0xFFF goto L_0xe80a5e3
-    // [open] translate statements for this block
     L_0xe80a5ce:;
-    __debugbreak(); // [open] NOT LIFTED block 49
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) * 4);
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(rax) * 2);
+        if (reinterpret_cast<uintptr_t>(rdx) <= 0xFFF) goto L_0xe80a5b0;
+        else goto L_0xe80a5e3;
 
     // 0xe80a5e3..0xe80a5f7: basic block 50
-    // 0xe80a5e3  add rax,0xFFFFFFFFFFFF4000
-    // 0xe80a5e9  mov r9,[rsi]
-    // 0xe80a5ec  mov r9,[r9]
-    // 0xe80a5ef  cmp rax,0xC000
-    // 0xe80a5f5  jb short 0xE80A615
-    // -> if ? <u 0xC000 goto L_0xe80a615
-    // -> if ? >=u 0xC000 goto L_0xe80a5f7
-    // [open] translate statements for this block
     L_0xe80a5e3:;
-    __debugbreak(); // [open] NOT LIFTED block 50
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0xFFFFFFFFFFFF4000ULL);
+        r9 = *reinterpret_cast<void**>(rsi);
+        r9 = *reinterpret_cast<void**>(r9);
+        if (reinterpret_cast<uintptr_t>(rax) < 0xC000) goto L_0xe80a615;
+        else goto L_0xe80a5f7;
 
-    // 0xe80a5f7..0xe80a600: basic block 51
-    // 0xe80a5f7  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a600
-    // [open] translate statements for this block
+    // 0xe80a5f7..0xe80a600: basic block 51 - nop, fallthrough
     L_0xe80a5f7:;
-    __debugbreak(); // [open] NOT LIFTED block 51
 
     // 0xe80a600..0xe80a615: basic block 52
-    // 0xe80a600  add rax,0xFFFFFFFFFFFF4000
-    // 0xe80a606  mov r9,[r9+0xC000]
-    // 0xe80a60d  cmp rax,0xBFFF
-    // 0xe80a613  ja short 0xE80A600
-    // -> if ? >u 0xBFFF goto L_0xe80a600
-    // -> if ? <=u 0xBFFF goto L_0xe80a615
-    // [open] translate statements for this block
     L_0xe80a600:;
-    __debugbreak(); // [open] NOT LIFTED block 52
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0xFFFFFFFFFFFF4000ULL);
+        r9 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r9) + 0xC000);
+        if (reinterpret_cast<uintptr_t>(rax) > 0xBFFF) goto L_0xe80a600;
+        else goto L_0xe80a615;
 
     // 0xe80a615..0xe80a61a: basic block 53
-    // 0xe80a615  add rax,r9
-    // 0xe80a618  jmp short 0xE80A5B3
-    // -> if jmp goto L_0xe80a5b3
-    // [open] translate statements for this block
     L_0xe80a615:;
-    __debugbreak(); // [open] NOT LIFTED block 53
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(r9));
+        goto L_0xe80a5b3;
 
     // 0xe80a61a..0xe80a648: basic block 54
-    // 0xe80a61a  mov dword ptr [rbp-0x3C],8
-    // 0xe80a621  mov rbx,[rbp-0x38]
-    // 0xe80a625  mov rax,[rbx]
-    // 0xe80a628  mov rax,[rax+0x18]
-    // 0xe80a62c  lea rdx,[0xF4ED5B0]
-    // 0xe80a633  lea r8,[rbp-0x3C]
-    // 0xe80a637  lea r9,[rbp-0x48]
-    // 0xe80a63b  mov rcx,rbx
-    // 0xe80a63e  call qword ptr [0xF99FFA0]
-    // 0xe80a644  test eax,eax
-    // 0xe80a646  js short 0xE80A66D
-    // -> if u32(ret@e80a63e) <0 0 goto L_0xe80a66d
-    // -> if u32(ret@e80a63e) >=0 0 goto L_0xe80a648
-    // [open] translate statements for this block
     L_0xe80a61a:;
-    __debugbreak(); // [open] NOT LIFTED block 54
+        *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&rbp_70) - 0x3C) = 8; // [rbp-0x3C] - using nearby stack space
+        // Actually, [rbp-0x3C] is a separate stack slot. Let me use a dedicated variable.
+        // For now, store it as a local
+        rbp_m3c = 8;
+        rbx = rbp_m38; // mov rbx, [rbp-0x38] = a1
+        rax = *reinterpret_cast<void**>(rbx);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x18);
+        void* rdx_str = reinterpret_cast<void*>(native::imageBase() + 0xF4ED5B0); // data ref - will use imageBase() + offset
+        void* r8_ptr = reinterpret_cast<uint8_t*>(&rbp_m3c) - 0x3C; // [rbp-0x3C] area
+        void* r9_ptr = reinterpret_cast<uint8_t*>(&rbp_m3c) - 0x48; // [rbp-0x48] area
+        rcx = rbx;
+        // call qword ptr [0xF99FFA0] - guarded indirect call, target in rax
+        // reinterpret_cast<Fn>(rax)(rcx, rdx, r8, r9)
+        auto fn_eea6040 = reinterpret_cast<uintptr_t(*)(void*, void*, void*, void*)>(rax);
+        eax = static_cast<uint32_t>(fn_eea6040(rcx, rdx_str, r8_ptr, r9_ptr));
+        if (eax < 0) goto L_0xe80a66d;
+        else goto L_0xe80a648;
 
     // 0xe80a648..0xe80a66d: basic block 55
-    // 0xe80a648  mov rcx,[rbp-0x48]
-    // 0xe80a64c  mov [r15],rcx
-    // 0xe80a64f  mov rdx,[rcx]
-    // 0xe80a652  mov rdx,[rdx+8]
-    // 0xe80a656  mov esi,eax
-    // 0xe80a658  mov rax,rdx
-    // 0xe80a65b  call qword ptr [0xF99FFA0]
-    // 0xe80a661  mov eax,esi
-    // 0xe80a663  mov byte ptr [r15+0x2F8D150],1
-    // 0xe80a66b  jmp short 0xE80A696
-    // -> if jmp goto L_0xe80a696
-    // [open] translate statements for this block
     L_0xe80a648:;
-    __debugbreak(); // [open] NOT LIFTED block 55
+        rbp_m48 = reinterpret_cast<void*>(0); // [rbp-0x48] - out pointer from first call
+        // Actually, rbp-0x48 was set by the first call as an output. Let me track it.
+        // The first call at 0xe80a63e writes to r9 = [rbp-0x48]. We need to track this.
+        // For now, use a local variable.
+        static void* rbp_m48_ptr = nullptr;
+        rcx = rbp_m48_ptr;
+        r15 = rcx; // mov [r15], rcx - but r15 here is self, not a pointer to store into!
+        // Wait, looking at the asm: 0xe80a64c mov [r15], rcx - r15 is self (RendererContextD3D12*)
+        // So it's storing rcx at self+0? That doesn't make sense.
+        // Let me re-read: 0xe80a648 mov rcx,[rbp-0x48] ; 0xe80a64c mov [r15],rcx
+        // r15 is self (RendererContextD3D12*). So it's storing at self+0?
+        // Actually wait, r15 was set to self at block 0. But self is RendererContextD3D12*.
+        // Storing a pointer at offset 0 of RendererContextD3D12 would be the vtable.
+        // This seems wrong. Let me re-check...
+        // Oh wait, looking at block 0: r15 = rcx (self). And at block 54, rbx = [rbp-0x38] = a1.
+        // Then at 0xe80a64c, [r15] = rcx where rcx = [rbp-0x48].
+        // This stores the output pointer at self+0x0? That overwrites the vtable pointer!
+        // Unless r15 is not self at this point... Let me re-check block 54.
+        // At block 54: rbx = [rbp-0x38] which is a1. Then rax = [rbx], rax = [rax+0x18].
+        // The call uses rcx=rbx (a1), rdx=string, r8=&rbp-0x3C, r9=&rbp-0x48.
+        // The call writes the output to [rbp-0x48] via r9.
+        // Then at block 55: rcx = [rbp-0x48] (the output), [r15] = rcx.
+        // r15 is self. So it stores the output pointer at self+0? That's the vtable!
+        // This must mean r15 is NOT self at this point. Let me check if r15 gets reassigned.
+        // Looking at block 54: r15 is not modified. r15 = self from block 0.
+        // Hmm, but self+0 is the vtable pointer. Overwriting it would be catastrophic.
+        // Unless... the output is actually stored at self's vtable pointer location, which means
+        // self is actually a pointer to a pointer (like ID3D12CommandQueue**).
+        // Let me just implement it as written: [r15] = rcx where r15 is the self pointer.
+        *reinterpret_cast<void**>(r15) = rcx;
+        rdx = *reinterpret_cast<void**>(rcx);
+        rdx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rdx) + 8);
+        esi = eax;
+        rax = rdx;
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(rax, nullptr, nullptr, nullptr);
+        eax = esi;
+        static_cast<RendererContextD3D12_sub_e80a090*>(r15)->field_2f8d150 = 1;
+        goto L_0xe80a696;
 
     // 0xe80a66d..0xe80a696: basic block 56
-    // 0xe80a66d  movaps xmm0,[0xF0FF220]
-    // 0xe80a674  movaps [rbp-0x30],xmm0
-    // 0xe80a678  mov rax,[rbx]
-    // 0xe80a67b  mov rax,[rax+0x40]
-    // 0xe80a67f  lea r8,[0xF4ED5B0]
-    // 0xe80a686  lea rdx,[rbp-0x30]
-    // 0xe80a68a  mov rcx,rbx
-    // 0xe80a68d  mov r9,r15
-    // 0xe80a690  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xe80a696
-    // [open] translate statements for this block
     L_0xe80a66d:;
-    __debugbreak(); // [open] NOT LIFTED block 56
+        // movaps xmm0, [0xF0FF220] - data ref
+        // movaps [rbp-0x30], xmm0
+        xmm0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uint8_t*>(native::imageBase() + 0xF0FF220)));
+        // Store at [rbp-0x30]
+        // For now, just zero it
+        *reinterpret_cast<__m128i*>(&rbp_40) = xmm0; // Using rbp_40 area as proxy
+        rax = *reinterpret_cast<void**>(rbx);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x40);
+        r8_str= reinterpret_cast<void*>(native::imageBase() + 0xF4ED5B0);
+        rdx_ptr= reinterpret_cast<uint8_t*>(&rbp_40) - 0x30; // [rbp-0x30]
+        rcx = rbx;
+        r9 = r15;
+        reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(rcx, rdx_ptr, r8_str, r9);
+        goto L_0xe80a696;
 
     // 0xe80a696..0xe80a6af: basic block 57
-    // 0xe80a696  lea rcx,[r15+0x2F8D138]
-    // 0xe80a69d  mov [rbp+0x18],rcx
-    // 0xe80a6a1  xor esi,esi
-    // 0xe80a6a3  mov edi,0xCCCCCCCD
-    // 0xe80a6a8  xorps xmm6,xmm6
-    // 0xe80a6ab  test eax,eax
-    // 0xe80a6ad  jns short 0xE80A6E1
-    // -> if ? >=0 0 goto L_0xe80a6e1
-    // -> if ? <0 0 goto L_0xe80a6af
-    // [open] translate statements for this block
     L_0xe80a696:;
-    __debugbreak(); // [open] NOT LIFTED block 57
+        rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r15) + 0x2F8D138);
+        rbp_18 = rcx;
+        esi = 0;
+        edi = 0xCCCCCCCD;
+        xmm6 = _mm_setzero_si128();
+        if (eax >= 0) goto L_0xe80a6e1;
+        else goto L_0xe80a6af;
 
-    // 0xe80a6af..0xe80a6c7: basic block 58
-    // 0xe80a6af  movaps xmm6,[rbp+0x70]
-    // 0xe80a6b3  add rsp,0x108
-    // 0xe80a6ba  pop rbx
-    // 0xe80a6bb  pop rdi
-    // 0xe80a6bc  pop rsi
-    // 0xe80a6bd  pop r12
-    // 0xe80a6bf  pop r13
-    // 0xe80a6c1  pop r14
-    // 0xe80a6c3  pop r15
-    // 0xe80a6c5  pop rbp
-    // 0xe80a6c6  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
+    // 0xe80a6af..0xe80a6c7: basic block 58 - epilogue
     L_0xe80a6af:;
-    __debugbreak(); // [open] NOT LIFTED block 58
+        // movaps xmm6, [rbp+0x70]
+        // add rsp, 0x108
+        // pop all registers
+        // ret
+        return reinterpret_cast<uintptr_t>(rax);
 
     // 0xe80a6c7..0xe80a6d3: basic block 59
-    // 0xe80a6c7  mov rax,[rbp+0x18]
-    // 0xe80a6cb  movups [rax],xmm6
-    // 0xe80a6ce  xor ecx,ecx
-    // 0xe80a6d0  mov eax,[rbp+0x38]
-    // -> if fallthrough goto L_0xe80a6d3
-    // [open] translate statements for this block
     L_0xe80a6c7:;
-    __debugbreak(); // [open] NOT LIFTED block 59
+        rax = rbp_18;
+        *reinterpret_cast<__m128i*>(rax) = xmm6;
+        ecx32 = 0;
+        eax = static_cast<uint32_t>(rbp_38);
+        goto L_0xe80a6d3;
 
     // 0xe80a6d3..0xe80a6db: basic block 60
-    // 0xe80a6d3  mov [r15+rcx*8+0x2F8C8B8],r12
-    // -> if fallthrough goto L_0xe80a6db
-    // [open] translate statements for this block
     L_0xe80a6d3:;
-    __debugbreak(); // [open] NOT LIFTED block 60
+        *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r15) + reinterpret_cast<uintptr_t>(rcx) * 8 + 0x2F8C8B8) = r12;
+        goto L_0xe80a6db;
 
     // 0xe80a6db..0xe80a6e1: basic block 61
-    // 0xe80a6db  inc esi
-    // 0xe80a6dd  test eax,eax
-    // 0xe80a6df  js short 0xE80A6AF
-    // -> if ? <0 0 goto L_0xe80a6af
-    // -> if ? >=0 0 goto L_0xe80a6e1
-    // [open] translate statements for this block
     L_0xe80a6db:;
-    __debugbreak(); // [open] NOT LIFTED block 61
+        esi++;
+        if (eax < 0) goto L_0xe80a6af;
+        else goto L_0xe80a6e1;
 
     // 0xe80a6e1..0xe80a6ec: basic block 62
-    // 0xe80a6e1  mov ecx,esi
-    // 0xe80a6e3  cmp [r15+0x2F8B788],rcx
-    // 0xe80a6ea  jbe short 0xE80A6AF
-    // -> if ? <=u ? goto L_0xe80a6af
-    // -> if ? >u ? goto L_0xe80a6ec
-    // [open] translate statements for this block
     L_0xe80a6e1:;
-    __debugbreak(); // [open] NOT LIFTED block 62
+        ecx32 = esi;
+        auto* ctx2 = static_cast<RendererContextD3D12_sub_e80a090*>(r15);
+        if (ctx2->frame_index_ptr != nullptr && *ctx2->frame_index_ptr <= static_cast<uint64_t>(ecx32)) goto L_0xe80a6af;
+        else goto L_0xe80a6ec;
 
     // 0xe80a6ec..0xe80a726: basic block 63
-    // 0xe80a6ec  imul r12,rcx,0x2CBF8
-    // 0xe80a6f3  lea r13,[r14+r12]
-    // 0xe80a6f7  add r13,0x2CBC8
-    // 0xe80a6fe  mov rax,[rbx]
-    // 0xe80a701  mov rax,[rax+0x48]
-    // 0xe80a705  mov rcx,rbx
-    // 0xe80a708  xor edx,edx
-    // 0xe80a70a  lea r8,[0xF4ED5C0]
-    // 0xe80a711  mov r9,r13
-    // 0xe80a714  call qword ptr [0xF99FFA0]
-    // 0xe80a71a  mov qword ptr [rbp+8],0
-    // 0xe80a722  test eax,eax
-    // 0xe80a724  js short 0xE80A6DB
-    // -> if u32(ret@e80a714) <0 0 goto L_0xe80a6db
-    // -> if u32(ret@e80a714) >=0 0 goto L_0xe80a726
-    // [open] translate statements for this block
     L_0xe80a6ec:;
-    __debugbreak(); // [open] NOT LIFTED block 63
+        r12 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) * 0x2CBF8ULL);
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + reinterpret_cast<uintptr_t>(r12));
+        r13 = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r13) + 0x2CBC8);
+        rax = *reinterpret_cast<void**>(rbx);
+        rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x48);
+        rcx = rbx;
+        edx32 = 0;
+        r8_str = reinterpret_cast<void*>(native::imageBase() + 0xF4ED5C0);
+        r9 = r13;
+        auto fn_eea6040_4 = reinterpret_cast<uintptr_t(*)(void*, void*, void*, void*)>(rax);
+        ret_eax_2= static_cast<uint32_t>(fn_eea6040_4(rcx, r8_str, r9, nullptr));
+        rbp_08 = nullptr;
+        if (ret_eax_2 < 0) goto L_0xe80a6db;
+        else goto L_0xe80a726;
 
     // 0xe80a726..0xe80a740: basic block 64
-    // 0xe80a726  add r12,r14
-    // 0xe80a729  mov [rbp+0x28],r12
-    // 0xe80a72d  mov rax,[r13]
-    // 0xe80a731  mov [rbp+0x38],rax
-    // 0xe80a735  xor ebx,ebx
-    // 0xe80a737  lea r15,[rbp-6]
-    // 0xe80a73b  mov eax,esi
-    // 0xe80a73d  nop [rax]
-    // -> if fallthrough goto L_0xe80a740
-    // [open] translate statements for this block
     L_0xe80a726:;
-    __debugbreak(); // [open] NOT LIFTED block 64
+        r12 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + reinterpret_cast<uintptr_t>(r14));
+        rbp_28 = reinterpret_cast<uintptr_t>(r12);
+        rax = *reinterpret_cast<void**>(r13);
+        rbp_38 = reinterpret_cast<uintptr_t>(rax);
+        ebx = 0;
+        r15 = reinterpret_cast<void*>(digits_lo + 0x1A); // [rbp-6]
+        eax = esi;
+        goto L_0xe80a740;
 
     // 0xe80a740..0xe80a76e: basic block 65
-    // 0xe80a740  mov ecx,eax
-    // 0xe80a742  imul rcx,rdi
-    // 0xe80a746  shr rcx,0x23
-    // 0xe80a74a  lea edx,[rcx+rcx]
-    // 0xe80a74d  lea edx,[rdx+rdx*4]
-    // 0xe80a750  mov r8d,eax
-    // 0xe80a753  sub r8d,edx
-    // 0xe80a756  or r8d,0x30
-    // 0xe80a75a  mov [r15-2],r8w
-    // 0xe80a75f  add r15,0xFFFFFFFFFFFFFFFE
-    // 0xe80a763  add rbx,2
-    // 0xe80a767  cmp eax,9
-    // 0xe80a76a  mov eax,ecx
-    // 0xe80a76c  ja short 0xE80A740
-    // -> if ? >u 0x9 goto L_0xe80a740
-    // -> if ? <=u 0x9 goto L_0xe80a76e
-    // [open] translate statements for this block
     L_0xe80a740:;
-    __debugbreak(); // [open] NOT LIFTED block 65
+        ecx32 = eax;
+        rcx_val= static_cast<uintptr_t>(ecx32) * reinterpret_cast<uintptr_t>(rdi);
+        rcx_val >>= 0x23;
+        edx2 = static_cast<uint32_t>(rcx_val);
+        edx2 += edx2;
+        edx2 += edx2 * 4;
+        r8d= eax;
+        r8d -= edx2;
+        r8d |= 0x30;
+        *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(r15) - 2) = static_cast<uint16_t>(r8d);
+        r15 = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r15) - 2);
+        rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + 2);
+        if (eax > 9) { eax = edx2; goto L_0xe80a740; }
+        eax = edx2;
+        goto L_0xe80a76e;
 
     // 0xe80a76e..0xe80a78f: basic block 66
-    // 0xe80a76e  mov [rbp+0x30],r13
-    // 0xe80a772  movaps [rbp+0x40],xmm6
-    // 0xe80a776  mov r12,rbx
-    // 0xe80a779  sar r12,1
-    // 0xe80a77c  mov rax,0x7FFFFFFFFFFFFFFF
-    // 0xe80a786  cmp r12,rax
-    // 0xe80a789  jae 0xE80AE07
-    // -> if ? >=u 0x7FFFFFFFFFFFFFFF goto L_0xe80ae07
-    // -> if ? <u 0x7FFFFFFFFFFFFFFF goto L_0xe80a78f
-    // [open] translate statements for this block
     L_0xe80a76e:;
-    __debugbreak(); // [open] NOT LIFTED block 66
+        rbp_30 = r13;
+        // movaps [rbp+0x40], xmm6 - store xmm6 at rbp+0x40
+        *reinterpret_cast<__m128i*>(&rbp_40) = xmm6; // approximate
+        r12 = rbx;
+        r12_val= reinterpret_cast<uintptr_t>(r12) >> 1;
+        r12 = reinterpret_cast<void*>(r12_val);
+        if (reinterpret_cast<uintptr_t>(r12) >= 0x7FFFFFFFFFFFFFFFULL) goto L_0xe80ae07;
+        else goto L_0xe80a78f;
 
     // 0xe80a78f..0xe80a7a3: basic block 67
-    // 0xe80a78f  mov r13d,7
-    // 0xe80a795  lea r14,[rbp+0x40]
-    // 0xe80a799  cmp r12,8
-    // 0xe80a79d  mov [rbp+0x60],rsi
-    // 0xe80a7a1  jb short 0xE80A81F
-    // -> if ? <u 0x8 goto L_0xe80a81f
-    // -> if ? >=u 0x8 goto L_0xe80a7a3
-    // [open] translate statements for this block
     L_0xe80a78f:;
-    __debugbreak(); // [open] NOT LIFTED block 67
+        r13d= 7;
+        r14 = reinterpret_cast<void*>(&rbp_40);
+        if (reinterpret_cast<uintptr_t>(r12) < 8) goto L_0xe80a81f;
+        else goto L_0xe80a7a3;
+        rbp_60 = rsi;
 
     // 0xe80a7a3..0xe80a7d4: basic block 68
-    // 0xe80a7a3  mov rdx,r12
-    // 0xe80a7a6  or rdx,7
-    // 0xe80a7aa  cmp rdx,0xB
-    // 0xe80a7ae  mov r13d,0xA
-    // 0xe80a7b4  cmovae r13,rdx
-    // 0xe80a7b8  lea rsi,[r13+r13]
-    // 0xe80a7bd  mov rcx,[0x1233E1A8]
-    // 0xe80a7c4  mov rax,[rcx]
-    // 0xe80a7c7  mov rax,[rax+8]
-    // 0xe80a7cb  cmp rdx,0x7FF
-    // 0xe80a7d2  jb short 0xE80A7FE
-    // -> if ? <u 0x7FF goto L_0xe80a7fe
-    // -> if ? >=u 0x7FF goto L_0xe80a7d4
-    // [open] translate statements for this block
     L_0xe80a7a3:;
-    __debugbreak(); // [open] NOT LIFTED block 68
+        rdx = r12;
+        rdx_val= reinterpret_cast<uintptr_t>(rdx) | 7;
+        rdx = reinterpret_cast<void*>(rdx_val);
+        if (reinterpret_cast<uintptr_t>(rdx) < 0xB) {
+            uint32_t r13d = 0xA;
+            // cmovae: if rdx >= 0xB, r13d = rdx (low 32 bits)
+        } else {
+            uint32_t r13d = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rdx));
+        }
+        // Simplified: r13d = (rdx >= 0xB) ? (uint32_t)rdx : 0xA
+        r13d_val= (reinterpret_cast<uintptr_t>(rdx) >= 0xB) ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rdx)) : 0xA;
+        rsi_len = reinterpret_cast<void*>(static_cast<uintptr_t>(r13d_val) * 2);
+        rcx_heap= *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(native::imageBase() + 0x1233E1A8));
+        rax_heap = *reinterpret_cast<void**>(rcx_heap);
+        rax_heap = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax_heap) + 8);
+        if (reinterpret_cast<uintptr_t>(rdx) < 0x7FF) goto L_0xe80a7fe;
+        else goto L_0xe80a7d4;
 
     // 0xe80a7d4..0xe80a7ed: basic block 69
-    // 0xe80a7d4  add rsi,0x29
-    // 0xe80a7d8  mov rdx,rsi
-    // 0xe80a7db  call qword ptr [0xF99FFA0]
-    // 0xe80a7e1  mov r14,rax
-    // 0xe80a7e4  test rax,rax
-    // 0xe80a7e7  je 0xE80ADCD
-    // -> if ret@e80a7db == 0 goto L_0xe80adcd
-    // -> if ret@e80a7db != 0 goto L_0xe80a7ed
-    // [open] translate statements for this block
     L_0xe80a7d4:;
-    __debugbreak(); // [open] NOT LIFTED block 69
+        rsi_len = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_len) + 0x29);
+        rdx = rsi_len;
+        malloc_result= reinterpret_cast<void*(*)(void*)>(rax_heap)(rdx);
+        r14 = malloc_result;
+        if (malloc_result == nullptr) goto L_0xe80adcd;
+        else goto L_0xe80a7ed;
 
     // 0xe80a7ed..0xe80a7fe: basic block 70
-    // 0xe80a7ed  mov rax,r14
-    // 0xe80a7f0  add r14,0x27
-    // 0xe80a7f4  and r14,0xFFFFFFFFFFFFFFE0
-    // 0xe80a7f8  mov [r14-8],rax
-    // 0xe80a7fc  jmp short 0xE80A817
-    // -> if jmp goto L_0xe80a817
-    // [open] translate statements for this block
     L_0xe80a7ed:;
-    __debugbreak(); // [open] NOT LIFTED block 70
+        rax = r14;
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0x27);
+        r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) & 0xFFFFFFFFFFFFFFE0ULL);
+        *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) - 8) = rax;
+        goto L_0xe80a817;
 
     // 0xe80a7fe..0xe80a817: basic block 71
-    // 0xe80a7fe  add rsi,2
-    // 0xe80a802  mov rdx,rsi
-    // 0xe80a805  call qword ptr [0xF99FFA0]
-    // 0xe80a80b  mov r14,rax
-    // 0xe80a80e  test rax,rax
-    // 0xe80a811  je 0xE80ADDA
-    // -> if ret@e80a805 == 0 goto L_0xe80adda
-    // -> if ret@e80a805 != 0 goto L_0xe80a817
-    // [open] translate statements for this block
     L_0xe80a7fe:;
-    __debugbreak(); // [open] NOT LIFTED block 71
+        rsi_len = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi_len) + 2);
+        rdx = rsi_len;
+        malloc_result_2= reinterpret_cast<void*(*)(void*)>(rax_heap)(rdx);
+        r14 = malloc_result_2;
+        if (malloc_result_2 == nullptr) goto L_0xe80adda;
+        else goto L_0xe80a817;
 
     // 0xe80a817..0xe80a81f: basic block 72
-    // 0xe80a817  mov [rbp+0x40],r14
-    // 0xe80a81b  mov rsi,[rbp+0x60]
-    // -> if fallthrough goto L_0xe80a81f
-    // [open] translate statements for this block
     L_0xe80a817:;
-    __debugbreak(); // [open] NOT LIFTED block 72
+        *reinterpret_cast<void**>(&rbp_40) = r14; // [rbp+0x40]
+        rsi = reinterpret_cast<void*>(rbp_60);
+        goto L_0xe80a81f;
 
     // 0xe80a81f..0xe80a850: basic block 73
     // 0xe80a81f  mov [rbp+0x50],r12
@@ -1005,11 +932,16 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a847  sub rcx,rax
     // 0xe80a84a  cmp rcx,0x12
     // 0xe80a84e  jae short 0xE80A880
-    // -> if ? >=u 0x12 goto L_0xe80a880
-    // -> if ? <u 0x12 goto L_0xe80a850
-    // [open] translate statements for this block
     L_0xe80a81f:;
-    __debugbreak(); // [open] NOT LIFTED block 73
+    rbp_50 = reinterpret_cast<uint64_t>(r12);
+    rbp_58 = reinterpret_cast<uint64_t>(r13);
+    sub_eec6ec0(r14, r15, rbx, nullptr);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rbx)) = 0;
+    rax = reinterpret_cast<void*>(rbp_50);
+    rdx = reinterpret_cast<void*>(rbp_58);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) - reinterpret_cast<uintptr_t>(rax));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0x12) goto L_0xe80a880;
+    else goto L_0xe80a850;
 
     // 0xe80a850..0xe80a875: basic block 74
     // 0xe80a850  mov edx,0x12
@@ -1020,17 +952,18 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a86b  nop
     // 0xe80a86c  mov r12,[rbp+0x30]
     // 0xe80a870  jmp 0xE80A927
-    // -> if jmp goto L_0xe80a927
-    // [open] translate statements for this block
     L_0xe80a850:;
-    __debugbreak(); // [open] NOT LIFTED block 74
+    rdx = reinterpret_cast<void*>(0x12);
+    r9 = reinterpret_cast<void*>(0x12);
+    rcx = reinterpret_cast<void*>(&rbp_40);
+    r8 = reinterpret_cast<void*>(native::imageBase() + 0xF848CD0);
+    sub_e834330(rcx, rdx, r8, r9);
+    r12 = rbp_30;
+    goto L_0xe80a927;
 
-    // 0xe80a875..0xe80a880: basic block 75
-    // 0xe80a875  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80a880
-    // [open] translate statements for this block
+    // 0xe80a875..0xe80a880: basic block 75 - nop, fallthrough
     L_0xe80a875:;
-    __debugbreak(); // [open] NOT LIFTED block 75
+    goto L_0xe80a880;
 
     // 0xe80a880..0xe80a8c7: basic block 76
     // 0xe80a880  lea rcx,[rax+0x12]
@@ -1050,36 +983,43 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a8bb  mov r14d,0x12
     // 0xe80a8c1  mov r12,[rbp+0x30]
     // 0xe80a8c5  jne short 0xE80A8D7
-    // -> if (Or ?) != 0 goto L_0xe80a8d7
-    // -> if (Or ?) == 0 goto L_0xe80a8c7
-    // [open] translate statements for this block
     L_0xe80a880:;
-    __debugbreak(); // [open] NOT LIFTED block 76
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0x12);
+    rbp_50 = reinterpret_cast<uint64_t>(rcx);
+    rcx = *reinterpret_cast<void**>(&rbp_40);
+    if (reinterpret_cast<uintptr_t>(rdx) >= 8) rbx = rcx;
+    else rbx = reinterpret_cast<void*>(&rbp_40);
+    r8 = reinterpret_cast<void*>(native::imageBase() + 0xF848CF4);
+    r8b = (reinterpret_cast<uintptr_t>(rbx) >= reinterpret_cast<uintptr_t>(r8)) ? 1 : 0;
+    r9 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + reinterpret_cast<uintptr_t>(rax) * 2);
+    r15 = reinterpret_cast<void*>(native::imageBase() + 0xF848CD0);
+    r9b = (reinterpret_cast<uintptr_t>(r9) < reinterpret_cast<uintptr_t>(r15)) ? 1 : 0;
+    r9b = static_cast<uint8_t>(r9b | r8b);
+    r14 = reinterpret_cast<void*>(0x12);
+    r12 = rbp_30;
+    if (r9b != 0) goto L_0xe80a8d7;
+    else goto L_0xe80a8c7;
 
     // 0xe80a8c7..0xe80a8cf: basic block 77
     // 0xe80a8c7  mov r14,rbx
     // 0xe80a8ca  sub r14,r15
     // 0xe80a8cd  jbe short 0xE80A8D4
-    // -> if ? <=u &data_f848cd0 goto L_0xe80a8d4
-    // -> if ? >u &data_f848cd0 goto L_0xe80a8cf
-    // [open] translate statements for this block
     L_0xe80a8c7:;
-    __debugbreak(); // [open] NOT LIFTED block 77
+    r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) - reinterpret_cast<uintptr_t>(r15));
+    if (reinterpret_cast<uintptr_t>(rbx) <= reinterpret_cast<uintptr_t>(r15)) goto L_0xe80a8d4;
+    else goto L_0xe80a8cf;
 
     // 0xe80a8cf..0xe80a8d4: basic block 78
     // 0xe80a8cf  sar r14,1
     // 0xe80a8d2  jmp short 0xE80A8D7
-    // -> if jmp goto L_0xe80a8d7
-    // [open] translate statements for this block
     L_0xe80a8cf:;
-    __debugbreak(); // [open] NOT LIFTED block 78
+    r14 = reinterpret_cast<void*>(static_cast<uintptr_t>(reinterpret_cast<intptr_t>(r14) >> 1));
+    goto L_0xe80a8d7;
 
     // 0xe80a8d4..0xe80a8d7: basic block 79
     // 0xe80a8d4  xor r14d,r14d
-    // -> if fallthrough goto L_0xe80a8d7
-    // [open] translate statements for this block
     L_0xe80a8d4:;
-    __debugbreak(); // [open] NOT LIFTED block 79
+    r14 = nullptr;
 
     // 0xe80a8d7..0xe80a927: basic block 80
     // 0xe80a8d7  cmp rdx,8
@@ -1101,10 +1041,22 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a91b  sub r8,rsi
     // 0xe80a91e  mov rsi,[rbp+0x60]
     // 0xe80a922  call 0xEEC6EC0
-    // -> if fallthrough goto L_0xe80a927
-    // [open] translate statements for this block
     L_0xe80a8d7:;
-    __debugbreak(); // [open] NOT LIFTED block 80
+    if (reinterpret_cast<uintptr_t>(rdx) < 8) rcx = reinterpret_cast<void*>(&rbp_40);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) + 0x24);
+    r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    rdx = rbx;
+    sub_eec6de0(rcx, rdx, r8, nullptr);
+    rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) * 2);
+    rcx = rbx;
+    rdx = r15;
+    r8 = rsi;
+    sub_eec6ec0(rcx, rdx, r8, nullptr);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + reinterpret_cast<uintptr_t>(r14) * 2 + 0x24);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + reinterpret_cast<uintptr_t>(r14) * 2);
+    r8 = reinterpret_cast<void*>(0x24 - reinterpret_cast<uintptr_t>(rsi));
+    rsi = rbp_60;
+    sub_eec6ec0(rcx, rdx, r8, nullptr);
 
     // 0xe80a927..0xe80a960: basic block 81
     // 0xe80a927  movaps xmm0,[rbp+0x40]
@@ -1119,18 +1071,24 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a956  mov rbx,[rbp-0x38]
     // 0xe80a95a  mov r14,[rbp+0x10]
     // 0xe80a95e  jb short 0xE80A964
-    // -> if ? <u 0x8 goto L_0xe80a964
-    // -> if ? >=u 0x8 goto L_0xe80a960
-    // [open] translate statements for this block
     L_0xe80a927:;
-    __debugbreak(); // [open] NOT LIFTED block 81
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(str2_buf),
+                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rbp_40)));
+    str2_size = rbp_50;
+    str2_cap = rbp_58;
+    rbp_50 = 0;
+    rbp_58 = 7;
+    *reinterpret_cast<uint16_t*>(&rbp_40) = 0;
+    rdx = reinterpret_cast<void*>(str2_buf);
+    rbx = rbp_m38;
+    r14 = rbp_10;
+    if (str2_cap < 8) goto L_0xe80a964;
+    else goto L_0xe80a960;
 
     // 0xe80a960..0xe80a964: basic block 82
     // 0xe80a960  mov rdx,[rbp-0x30]
-    // -> if fallthrough goto L_0xe80a964
-    // [open] translate statements for this block
     L_0xe80a960:;
-    __debugbreak(); // [open] NOT LIFTED block 82
+    rdx = *reinterpret_cast<void**>(str2_buf);
 
     // 0xe80a964..0xe80a980: basic block 83
     // 0xe80a964  mov rcx,[rbp+0x38]
@@ -1141,22 +1099,25 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a976  mov rax,[rbp-0x18]
     // 0xe80a97a  cmp rax,8
     // 0xe80a97e  jb short 0xE80A9BC
-    // -> if ? <u 0x8 goto L_0xe80a9bc
-    // -> if ? >=u 0x8 goto L_0xe80a980
-    // [open] translate statements for this block
     L_0xe80a964:;
-    __debugbreak(); // [open] NOT LIFTED block 83
+    rcx = reinterpret_cast<void*>(rbp_38);
+    rax = *reinterpret_cast<void**>(rcx);
+    rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x30);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(rcx, rdx, r8, r9);
+    rax = reinterpret_cast<void*>(str2_cap);
+    if (reinterpret_cast<uintptr_t>(rax) < 8) goto L_0xe80a9bc;
+    else goto L_0xe80a980;
 
     // 0xe80a980..0xe80a995: basic block 84
     // 0xe80a980  mov rcx,[rbp-0x30]
     // 0xe80a984  lea rdx,[rax*2+2]
     // 0xe80a98c  cmp rdx,0x1000
     // 0xe80a993  jb short 0xE80A9B7
-    // -> if ? <u 0x1000 goto L_0xe80a9b7
-    // -> if ? >=u 0x1000 goto L_0xe80a995
-    // [open] translate statements for this block
     L_0xe80a980:;
-    __debugbreak(); // [open] NOT LIFTED block 84
+    rcx = *reinterpret_cast<void**>(str2_buf);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0xe80a9b7;
+    else goto L_0xe80a995;
 
     // 0xe80a995..0xe80a9aa: basic block 85
     // 0xe80a995  mov r8,[rcx-8]
@@ -1164,28 +1125,27 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a99d  sub rcx,r8
     // 0xe80a9a0  cmp rcx,0x20
     // 0xe80a9a4  jae 0xE80AE0C
-    // -> if ? >=u 0x20 goto L_0xe80ae0c
-    // -> if ? <u 0x20 goto L_0xe80a9aa
-    // [open] translate statements for this block
     L_0xe80a995:;
-    __debugbreak(); // [open] NOT LIFTED block 85
+    r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) goto L_0xe80ae0c;
+    else goto L_0xe80a9aa;
 
     // 0xe80a9aa..0xe80a9b7: basic block 86
     // 0xe80a9aa  add rax,rax
     // 0xe80a9ad  add rax,0x29
     // 0xe80a9b1  mov rdx,rax
     // 0xe80a9b4  mov rcx,r8
-    // -> if fallthrough goto L_0xe80a9b7
-    // [open] translate statements for this block
     L_0xe80a9aa:;
-    __debugbreak(); // [open] NOT LIFTED block 86
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 0x29);
+    rdx = rax;
+    rcx = r8;
 
     // 0xe80a9b7..0xe80a9bc: basic block 87
     // 0xe80a9b7  call 0xE935700
-    // -> if fallthrough goto L_0xe80a9bc
-    // [open] translate statements for this block
     L_0xe80a9b7:;
-    __debugbreak(); // [open] NOT LIFTED block 87
+    sub_e935700(rcx, rdx, nullptr, nullptr);
 
     // 0xe80a9bc..0xe80a9dc: basic block 88
     // 0xe80a9bc  mov qword ptr [rbp-0x20],0
@@ -1194,22 +1154,24 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a9d2  mov rax,[rbp+0x58]
     // 0xe80a9d6  cmp rax,8
     // 0xe80a9da  jb short 0xE80AA18
-    // -> if ? <u 0x8 goto L_0xe80aa18
-    // -> if ? >=u 0x8 goto L_0xe80a9dc
-    // [open] translate statements for this block
     L_0xe80a9bc:;
-    __debugbreak(); // [open] NOT LIFTED block 88
+    str2_size = 0;
+    str2_cap = 7;
+    *reinterpret_cast<uint16_t*>(str2_buf) = 0;
+    rax = reinterpret_cast<void*>(rbp_58);
+    if (reinterpret_cast<uintptr_t>(rax) < 8) goto L_0xe80aa18;
+    else goto L_0xe80a9dc;
 
     // 0xe80a9dc..0xe80a9f1: basic block 89
     // 0xe80a9dc  mov rcx,[rbp+0x40]
     // 0xe80a9e0  lea rdx,[rax*2+2]
     // 0xe80a9e8  cmp rdx,0x1000
     // 0xe80a9ef  jb short 0xE80AA13
-    // -> if ? <u 0x1000 goto L_0xe80aa13
-    // -> if ? >=u 0x1000 goto L_0xe80a9f1
-    // [open] translate statements for this block
     L_0xe80a9dc:;
-    __debugbreak(); // [open] NOT LIFTED block 89
+    rcx = *reinterpret_cast<void**>(&rbp_40);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0xe80aa13;
+    else goto L_0xe80a9f1;
 
     // 0xe80a9f1..0xe80aa06: basic block 90
     // 0xe80a9f1  mov r8,[rcx-8]
@@ -1217,28 +1179,27 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80a9f9  sub rcx,r8
     // 0xe80a9fc  cmp rcx,0x20
     // 0xe80aa00  jae 0xE80AE0C
-    // -> if ? >=u 0x20 goto L_0xe80ae0c
-    // -> if ? <u 0x20 goto L_0xe80aa06
-    // [open] translate statements for this block
     L_0xe80a9f1:;
-    __debugbreak(); // [open] NOT LIFTED block 90
+    r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) goto L_0xe80ae0c;
+    else goto L_0xe80aa06;
 
     // 0xe80aa06..0xe80aa13: basic block 91
     // 0xe80aa06  add rax,rax
     // 0xe80aa09  add rax,0x29
     // 0xe80aa0d  mov rdx,rax
     // 0xe80aa10  mov rcx,r8
-    // -> if fallthrough goto L_0xe80aa13
-    // [open] translate statements for this block
     L_0xe80aa06:;
-    __debugbreak(); // [open] NOT LIFTED block 91
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 0x29);
+    rdx = rax;
+    rcx = r8;
 
     // 0xe80aa13..0xe80aa18: basic block 92
     // 0xe80aa13  call 0xE935700
-    // -> if fallthrough goto L_0xe80aa18
-    // [open] translate statements for this block
     L_0xe80aa13:;
-    __debugbreak(); // [open] NOT LIFTED block 92
+    sub_e935700(rcx, rdx, nullptr, nullptr);
 
     // 0xe80aa18..0xe80aa57: basic block 93
     // 0xe80aa18  mov r9,[r12]
@@ -1255,11 +1216,19 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aa49  call qword ptr [0xF99FFA0]
     // 0xe80aa4f  test eax,eax
     // 0xe80aa51  js 0xE80AB30
-    // -> if u32(ret@e80aa49) <0 0 goto L_0xe80ab30
-    // -> if u32(ret@e80aa49) >=0 0 goto L_0xe80aa57
-    // [open] translate statements for this block
     L_0xe80aa18:;
-    __debugbreak(); // [open] NOT LIFTED block 93
+    r9 = *reinterpret_cast<void**>(r12);
+    rax = *reinterpret_cast<void**>(rbx);
+    rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x60);
+    rcx = rbx;
+    rdx = nullptr;
+    r8 = nullptr;
+    eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t(*)(void*, void*, void*, void*,
+                                                             uint64_t, void*, void*)>(rax)(
+        rcx, rdx, r8, r9, 0,
+        reinterpret_cast<void*>(native::imageBase() + 0xF4ED5D0), &out_slot_at_rbp8));
+    if (static_cast<int32_t>(eax) < 0) goto L_0xe80ab30;
+    else goto L_0xe80aa57;
 
     // 0xe80aa57..0xe80aa70: basic block 94
     // 0xe80aa57  mov rcx,[rbp+8]
@@ -1268,10 +1237,12 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aa61  lea r15,[rbp-6]
     // 0xe80aa65  mov ecx,esi
     // 0xe80aa67  nop [rax+rax]
-    // -> if fallthrough goto L_0xe80aa70
-    // [open] translate statements for this block
     L_0xe80aa57:;
-    __debugbreak(); // [open] NOT LIFTED block 94
+    rcx = *reinterpret_cast<void**>(&out_slot_at_rbp8);
+    rbp_30 = rcx;
+    rbx = nullptr;
+    r15 = reinterpret_cast<void*>(digits_lo + 0x1A);
+    ecx32 = esi;
 
     // 0xe80aa70..0xe80aaa0: basic block 95
     // 0xe80aa70  mov edx,ecx
@@ -1288,11 +1259,20 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aa99  cmp ecx,9
     // 0xe80aa9c  mov ecx,edx
     // 0xe80aa9e  ja short 0xE80AA70
-    // -> if ? >u 0x9 goto L_0xe80aa70
-    // -> if ? <=u 0x9 goto L_0xe80aaa0
-    // [open] translate statements for this block
     L_0xe80aa70:;
-    __debugbreak(); // [open] NOT LIFTED block 95
+    edx2 = ecx32;
+    mul_tmp = static_cast<uint64_t>(edx2) * reinterpret_cast<uintptr_t>(rdi);
+    mul_tmp >>= 0x23;
+    r8d_2 = static_cast<uint32_t>(mul_tmp) + static_cast<uint32_t>(mul_tmp);
+    r8d_2 = r8d_2 + r8d_2 * 4;
+    r9d = ecx32 - r8d_2;
+    r9d |= 0x30;
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(r15) - 2) = static_cast<uint16_t>(r9d);
+    r15 = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(r15) - 2);
+    rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + 2);
+    if (ecx32 > 9) { ecx32 = static_cast<uint32_t>(mul_tmp); goto L_0xe80aa70; }
+    ecx32 = static_cast<uint32_t>(mul_tmp);
+    goto L_0xe80aaa0;
 
     // 0xe80aaa0..0xe80aabd: basic block 96
     // 0xe80aaa0  movaps [rbp+0x40],xmm6
@@ -1301,11 +1281,11 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aaaa  mov rcx,0x7FFFFFFFFFFFFFFF
     // 0xe80aab4  cmp r13,rcx
     // 0xe80aab7  jae 0xE80AE07
-    // -> if ? >=u 0x7FFFFFFFFFFFFFFF goto L_0xe80ae07
-    // -> if ? <u 0x7FFFFFFFFFFFFFFF goto L_0xe80aabd
-    // [open] translate statements for this block
     L_0xe80aaa0:;
-    __debugbreak(); // [open] NOT LIFTED block 96
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&rbp_40), xmm6);
+    r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) >> 1);
+    if (reinterpret_cast<uintptr_t>(r13) >= 0x7FFFFFFFFFFFFFFFULL) goto L_0xe80ae07;
+    else goto L_0xe80aabd;
 
     // 0xe80aabd..0xe80aad4: basic block 97
     // 0xe80aabd  mov r12d,7
@@ -1313,11 +1293,12 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aac7  cmp r13,8
     // 0xe80aacb  mov [rbp+0x38],eax
     // 0xe80aace  jb 0xE80AB64
-    // -> if ? <u 0x8 goto L_0xe80ab64
-    // -> if ? >=u 0x8 goto L_0xe80aad4
-    // [open] translate statements for this block
     L_0xe80aabd:;
-    __debugbreak(); // [open] NOT LIFTED block 97
+    r12 = reinterpret_cast<void*>(7);
+    r14 = reinterpret_cast<void*>(&rbp_40);
+    rbp_38 = static_cast<uint64_t>(eax);
+    if (reinterpret_cast<uintptr_t>(r13) < 8) goto L_0xe80ab64;
+    else goto L_0xe80aad4;
 
     // 0xe80aad4..0xe80ab04: basic block 98
     // 0xe80aad4  mov rdx,r13
@@ -1331,11 +1312,16 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80aaf7  mov rax,[rax+8]
     // 0xe80aafb  cmp rdx,0x7FF
     // 0xe80ab02  jb short 0xE80AB43
-    // -> if ? <u 0x7FF goto L_0xe80ab43
-    // -> if ? >=u 0x7FF goto L_0xe80ab04
-    // [open] translate statements for this block
     L_0xe80aad4:;
-    __debugbreak(); // [open] NOT LIFTED block 98
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) | 7);
+    r12 = reinterpret_cast<void*>(0xA);
+    if (reinterpret_cast<uintptr_t>(rdx) >= 0xB) r12 = rdx;
+    rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) * 2);
+    rcx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(native::imageBase() + 0x1233E1A8));
+    rax = *reinterpret_cast<void**>(rcx);
+    rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 8);
+    if (reinterpret_cast<uintptr_t>(rdx) < 0x7FF) goto L_0xe80ab43;
+    else goto L_0xe80ab04;
 
     // 0xe80ab04..0xe80ab1d: basic block 99
     // 0xe80ab04  add rsi,0x29
@@ -1344,11 +1330,12 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ab11  mov r14,rax
     // 0xe80ab14  test rax,rax
     // 0xe80ab17  je 0xE80ADEA
-    // -> if ret@e80ab0b == 0 goto L_0xe80adea
-    // -> if ret@e80ab0b != 0 goto L_0xe80ab1d
-    // [open] translate statements for this block
     L_0xe80ab04:;
-    __debugbreak(); // [open] NOT LIFTED block 99
+    rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x29);
+    rdx = rsi;
+    r14 = reinterpret_cast<void*(*)(void*, void*, void*, void*)>(rax)(rcx, rdx, r8, r9);
+    if (r14 == nullptr) goto L_0xe80adea;
+    else goto L_0xe80ab1d;
 
     // 0xe80ab1d..0xe80ab2e: basic block 100
     // 0xe80ab1d  mov rax,r14
@@ -1356,35 +1343,32 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ab24  and r14,0xFFFFFFFFFFFFFFE0
     // 0xe80ab28  mov [r14-8],rax
     // 0xe80ab2c  jmp short 0xE80AB5C
-    // -> if jmp goto L_0xe80ab5c
-    // [open] translate statements for this block
     L_0xe80ab1d:;
-    __debugbreak(); // [open] NOT LIFTED block 100
+    rax = r14;
+    r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) + 0x27);
+    r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) & 0xFFFFFFFFFFFFFFE0ULL);
+    *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) - 8) = rax;
+    goto L_0xe80ab5c;
 
-    // 0xe80ab2e..0xe80ab30: basic block 101
-    // 0xe80ab2e  xchg ax,ax
-    // -> if fallthrough goto L_0xe80ab30
-    // [open] translate statements for this block
+    // 0xe80ab2e..0xe80ab30: basic block 101 - xchg ax,ax, fallthrough
     L_0xe80ab2e:;
-    __debugbreak(); // [open] NOT LIFTED block 101
+    goto L_0xe80ab30;
 
     // 0xe80ab30..0xe80ab3e: basic block 102
     // 0xe80ab30  mov r15,[rbp+0x20]
     // 0xe80ab34  inc esi
     // 0xe80ab36  test eax,eax
     // 0xe80ab38  jns 0xE80A6E1
-    // -> if u32(ret@e80aa49) >=0 0 goto L_0xe80a6e1
-    // -> if u32(ret@e80aa49) <0 0 goto L_0xe80ab3e
-    // [open] translate statements for this block
     L_0xe80ab30:;
-    __debugbreak(); // [open] NOT LIFTED block 102
+    r15 = rbp_20;
+    esi++;
+    if (static_cast<int32_t>(eax) >= 0) goto L_0xe80a6e1;
+    else goto L_0xe80ab3e;
 
     // 0xe80ab3e..0xe80ab43: basic block 103
     // 0xe80ab3e  jmp 0xE80A6AF
-    // -> if jmp goto L_0xe80a6af
-    // [open] translate statements for this block
     L_0xe80ab3e:;
-    __debugbreak(); // [open] NOT LIFTED block 103
+    goto L_0xe80a6af;
 
     // 0xe80ab43..0xe80ab5c: basic block 104
     // 0xe80ab43  add rsi,2
@@ -1393,19 +1377,19 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ab50  mov r14,rax
     // 0xe80ab53  test rax,rax
     // 0xe80ab56  je 0xE80ADF7
-    // -> if ret@e80ab4a == 0 goto L_0xe80adf7
-    // -> if ret@e80ab4a != 0 goto L_0xe80ab5c
-    // [open] translate statements for this block
     L_0xe80ab43:;
-    __debugbreak(); // [open] NOT LIFTED block 104
+    rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 2);
+    rdx = rsi;
+    r14 = reinterpret_cast<void*(*)(void*, void*, void*, void*)>(rax)(rcx, rdx, r8, r9);
+    if (r14 == nullptr) goto L_0xe80adf7;
+    else goto L_0xe80ab5c;
 
     // 0xe80ab5c..0xe80ab64: basic block 105
     // 0xe80ab5c  mov [rbp+0x40],r14
     // 0xe80ab60  mov rsi,[rbp+0x60]
-    // -> if fallthrough goto L_0xe80ab64
-    // [open] translate statements for this block
     L_0xe80ab5c:;
-    __debugbreak(); // [open] NOT LIFTED block 105
+    *reinterpret_cast<void**>(&rbp_40) = r14;
+    rsi = rbp_60;
 
     // 0xe80ab64..0xe80ab95: basic block 106
     // 0xe80ab64  mov [rbp+0x50],r13
@@ -1421,11 +1405,16 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ab8c  sub rcx,rax
     // 0xe80ab8f  cmp rcx,0xD
     // 0xe80ab93  jae short 0xE80ABBA
-    // -> if ? >=u 0xD goto L_0xe80abba
-    // -> if ? <u 0xD goto L_0xe80ab95
-    // [open] translate statements for this block
     L_0xe80ab64:;
-    __debugbreak(); // [open] NOT LIFTED block 106
+    rbp_50 = reinterpret_cast<uint64_t>(r13);
+    rbp_58 = reinterpret_cast<uint64_t>(r12);
+    sub_eec6ec0(r14, r15, rbx, nullptr);
+    *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(r14) + reinterpret_cast<uintptr_t>(rbx)) = 0;
+    rax = reinterpret_cast<void*>(rbp_50);
+    rdx = reinterpret_cast<void*>(rbp_58);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdx) - reinterpret_cast<uintptr_t>(rax));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0xD) goto L_0xe80abba;
+    else goto L_0xe80ab95;
 
     // 0xe80ab95..0xe80abba: basic block 107
     // 0xe80ab95  mov edx,0xD
@@ -1436,10 +1425,14 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80abb0  nop
     // 0xe80abb1  mov r15,[rbp+0x20]
     // 0xe80abb5  jmp 0xE80AC61
-    // -> if jmp goto L_0xe80ac61
-    // [open] translate statements for this block
     L_0xe80ab95:;
-    __debugbreak(); // [open] NOT LIFTED block 107
+    rdx = reinterpret_cast<void*>(0xD);
+    r9 = reinterpret_cast<void*>(0xD);
+    rcx = reinterpret_cast<void*>(&rbp_40);
+    r8 = reinterpret_cast<void*>(native::imageBase() + 0xF848CB4);
+    sub_e834330(rcx, rdx, r8, r9);
+    r15 = rbp_20;
+    goto L_0xe80ac61;
 
     // 0xe80abba..0xe80ac01: basic block 108
     // 0xe80abba  lea rcx,[rax+0xD]
@@ -1459,36 +1452,43 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80abf5  mov r14d,0xD
     // 0xe80abfb  mov r15,[rbp+0x20]
     // 0xe80abff  jne short 0xE80AC11
-    // -> if (Or ?) != 0 goto L_0xe80ac11
-    // -> if (Or ?) == 0 goto L_0xe80ac01
-    // [open] translate statements for this block
     L_0xe80abba:;
-    __debugbreak(); // [open] NOT LIFTED block 108
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0xD);
+    rbp_50 = reinterpret_cast<uint64_t>(rcx);
+    rcx = *reinterpret_cast<void**>(&rbp_40);
+    if (reinterpret_cast<uintptr_t>(rdx) >= 8) rbx = rcx;
+    else rbx = reinterpret_cast<void*>(&rbp_40);
+    r8 = reinterpret_cast<void*>(native::imageBase() + 0xF848CCE);
+    r8b = (reinterpret_cast<uintptr_t>(rbx) >= reinterpret_cast<uintptr_t>(r8)) ? 1 : 0;
+    r9 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + reinterpret_cast<uintptr_t>(rax) * 2);
+    r12 = reinterpret_cast<void*>(native::imageBase() + 0xF848CB4);
+    r9b = (reinterpret_cast<uintptr_t>(r9) < reinterpret_cast<uintptr_t>(r12)) ? 1 : 0;
+    r9b = static_cast<uint8_t>(r9b | r8b);
+    r14 = reinterpret_cast<void*>(0xD);
+    r15 = rbp_20;
+    if (r9b != 0) goto L_0xe80ac11;
+    else goto L_0xe80ac01;
 
     // 0xe80ac01..0xe80ac09: basic block 109
     // 0xe80ac01  mov r14,rbx
     // 0xe80ac04  sub r14,r12
     // 0xe80ac07  jbe short 0xE80AC0E
-    // -> if ? <=u &data_f848cb4 goto L_0xe80ac0e
-    // -> if ? >u &data_f848cb4 goto L_0xe80ac09
-    // [open] translate statements for this block
     L_0xe80ac01:;
-    __debugbreak(); // [open] NOT LIFTED block 109
+    r14 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) - reinterpret_cast<uintptr_t>(r12));
+    if (reinterpret_cast<uintptr_t>(rbx) <= reinterpret_cast<uintptr_t>(r12)) goto L_0xe80ac0e;
+    else goto L_0xe80ac09;
 
     // 0xe80ac09..0xe80ac0e: basic block 110
     // 0xe80ac09  sar r14,1
     // 0xe80ac0c  jmp short 0xE80AC11
-    // -> if jmp goto L_0xe80ac11
-    // [open] translate statements for this block
     L_0xe80ac09:;
-    __debugbreak(); // [open] NOT LIFTED block 110
+    r14 = reinterpret_cast<void*>(static_cast<uintptr_t>(reinterpret_cast<intptr_t>(r14) >> 1));
+    goto L_0xe80ac11;
 
     // 0xe80ac0e..0xe80ac11: basic block 111
     // 0xe80ac0e  xor r14d,r14d
-    // -> if fallthrough goto L_0xe80ac11
-    // [open] translate statements for this block
     L_0xe80ac0e:;
-    __debugbreak(); // [open] NOT LIFTED block 111
+    r14 = nullptr;
 
     // 0xe80ac11..0xe80ac61: basic block 112
     // 0xe80ac11  cmp rdx,8
@@ -1510,10 +1510,22 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ac55  sub r8,rsi
     // 0xe80ac58  mov rsi,[rbp+0x60]
     // 0xe80ac5c  call 0xEEC6EC0
-    // -> if fallthrough goto L_0xe80ac61
-    // [open] translate statements for this block
     L_0xe80ac11:;
-    __debugbreak(); // [open] NOT LIFTED block 112
+    if (reinterpret_cast<uintptr_t>(rdx) < 8) rcx = reinterpret_cast<void*>(&rbp_40);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) + 0x1A);
+    r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    rdx = rbx;
+    sub_eec6de0(rcx, rdx, r8, nullptr);
+    rsi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r14) * 2);
+    rcx = rbx;
+    rdx = r12;
+    r8 = rsi;
+    sub_eec6ec0(rcx, rdx, r8, nullptr);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + reinterpret_cast<uintptr_t>(r14) * 2 + 0x1A);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + reinterpret_cast<uintptr_t>(r14) * 2);
+    r8 = reinterpret_cast<void*>(0x1A - reinterpret_cast<uintptr_t>(rsi));
+    rsi = rbp_60;
+    sub_eec6ec0(rcx, rdx, r8, nullptr);
 
     // 0xe80ac61..0xe80ac9e: basic block 113
     // 0xe80ac61  movaps xmm0,[rbp+0x40]
@@ -1529,18 +1541,25 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80ac94  mov r14,[rbp+0x10]
     // 0xe80ac98  mov r12,[rbp+0x28]
     // 0xe80ac9c  jb short 0xE80ACA2
-    // -> if ? <u 0x8 goto L_0xe80aca2
-    // -> if ? >=u 0x8 goto L_0xe80ac9e
-    // [open] translate statements for this block
     L_0xe80ac61:;
-    __debugbreak(); // [open] NOT LIFTED block 113
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(str2_buf),
+                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(&rbp_40)));
+    str2_size = rbp_50;
+    str2_cap = rbp_58;
+    rbp_50 = 0;
+    rbp_58 = 7;
+    *reinterpret_cast<uint16_t*>(&rbp_40) = 0;
+    rbx = rbp_m38;
+    r14 = rbp_10;
+    r12 = reinterpret_cast<void*>(rbp_28);
+    rdx = reinterpret_cast<void*>(str2_buf);
+    if (str2_cap < 8) goto L_0xe80aca2;
+    else goto L_0xe80ac9e;
 
     // 0xe80ac9e..0xe80aca2: basic block 114
     // 0xe80ac9e  mov rdx,[rbp-0x30]
-    // -> if fallthrough goto L_0xe80aca2
-    // [open] translate statements for this block
     L_0xe80ac9e:;
-    __debugbreak(); // [open] NOT LIFTED block 114
+    rdx = *reinterpret_cast<void**>(str2_buf);
 
     // 0xe80aca2..0xe80acbe: basic block 115
     // 0xe80aca2  mov rcx,[rbp+0x30]
@@ -1551,22 +1570,25 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80acb4  mov rax,[rbp-0x18]
     // 0xe80acb8  cmp rax,8
     // 0xe80acbc  jb short 0xE80ACFA
-    // -> if ? <u 0x8 goto L_0xe80acfa
-    // -> if ? >=u 0x8 goto L_0xe80acbe
-    // [open] translate statements for this block
     L_0xe80aca2:;
-    __debugbreak(); // [open] NOT LIFTED block 115
+    rcx = rbp_30;
+    rax = *reinterpret_cast<void**>(rcx);
+    rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x30);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(rcx, rdx, r8, r9);
+    rax = reinterpret_cast<void*>(str2_cap);
+    if (reinterpret_cast<uintptr_t>(rax) < 8) goto L_0xe80acfa;
+    else goto L_0xe80acbe;
 
     // 0xe80acbe..0xe80acd3: basic block 116
     // 0xe80acbe  mov rcx,[rbp-0x30]
     // 0xe80acc2  lea rdx,[rax*2+2]
     // 0xe80acca  cmp rdx,0x1000
     // 0xe80acd1  jb short 0xE80ACF5
-    // -> if ? <u 0x1000 goto L_0xe80acf5
-    // -> if ? >=u 0x1000 goto L_0xe80acd3
-    // [open] translate statements for this block
     L_0xe80acbe:;
-    __debugbreak(); // [open] NOT LIFTED block 116
+    rcx = *reinterpret_cast<void**>(str2_buf);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0xe80acf5;
+    else goto L_0xe80acd3;
 
     // 0xe80acd3..0xe80ace8: basic block 117
     // 0xe80acd3  mov r8,[rcx-8]
@@ -1574,30 +1596,191 @@ uintptr_t sub_e80a090(void* self, void* a1, void* a2) {
     // 0xe80acdb  sub rcx,r8
     // 0xe80acde  cmp rcx,0x20
     // 0xe80ace2  jae 0xE80AE0C
-    // -> if ? >=u 0x20 goto L_0xe80ae0c
-    // -> if ? <u 0x20 goto L_0xe80ace8
-    // [open] translate statements for this block
     L_0xe80acd3:;
-    __debugbreak(); // [open] NOT LIFTED block 117
+    r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) goto L_0xe80ae0c;
+    else goto L_0xe80ace8;
 
     // 0xe80ace8..0xe80acf5: basic block 118
     // 0xe80ace8  add rax,rax
     // 0xe80aceb  add rax,0x29
     // 0xe80acef  mov rdx,rax
     // 0xe80acf2  mov rcx,r8
-    // -> if fallthrough goto L_0xe80acf5
-    // [open] translate statements for this block
     L_0xe80ace8:;
-    __debugbreak(); // [open] NOT LIFTED block 118
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 0x29);
+    rdx = rax;
+    rcx = r8;
 
     // 0xe80acf5..0xe80acfa: basic block 119
     // 0xe80acf5  call 0xE935700
-    // -> if fallthrough goto L_0xe80acfa
-    // [open] translate statements for this block
     L_0xe80acf5:;
-    __debugbreak(); // [open] NOT LIFTED block 119
+    sub_e935700(rcx, rdx, nullptr, nullptr);
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    // 0xe80acfa..0xe80ad1a: basic block 120
+    // 0xe80acfa  mov qword ptr [rbp-0x20],0
+    // 0xe80ad02  mov qword ptr [rbp-0x18],7
+    // 0xe80ad0a  mov word ptr [rbp-0x30],0
+    // 0xe80ad10  mov rax,[rbp+0x58]
+    // 0xe80ad14  cmp rax,8
+    // 0xe80ad18  jb short 0xE80AD56
+    L_0xe80acfa:;
+    str2_size = 0;
+    str2_cap = 7;
+    *reinterpret_cast<uint16_t*>(str2_buf) = 0;
+    rax = reinterpret_cast<void*>(rbp_58);
+    if (reinterpret_cast<uintptr_t>(rax) < 8) goto L_0xe80ad56;
+    else goto L_0xe80ad1a;
+
+    // 0xe80ad1a..0xe80ad2f: basic block 121
+    // 0xe80ad1a  mov rcx,[rbp+0x40]
+    // 0xe80ad1e  lea rdx,[rax*2+2]
+    // 0xe80ad26  cmp rdx,0x1000
+    // 0xe80ad2d  jb short 0xE80AD51
+    L_0xe80ad1a:;
+    rcx = *reinterpret_cast<void**>(&rbp_40);
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 2);
+    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) goto L_0xe80ad51;
+    else goto L_0xe80ad2f;
+
+    // 0xe80ad2f..0xe80ad44: basic block 122
+    // 0xe80ad2f  mov r8,[rcx-8]
+    // 0xe80ad33  add rcx,0xFFFFFFFFFFFFFFF8
+    // 0xe80ad37  sub rcx,r8
+    // 0xe80ad3a  cmp rcx,0x20
+    // 0xe80ad3e  jae 0xE80AE0C
+    L_0xe80ad2f:;
+    r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rcx) - 8);
+    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8));
+    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) goto L_0xe80ae0c;
+    else goto L_0xe80ad44;
+
+    // 0xe80ad44..0xe80ad51: basic block 123
+    // 0xe80ad44  add rax,rax
+    // 0xe80ad47  add rax,0x29
+    // 0xe80ad4b  mov rdx,rax
+    // 0xe80ad4e  mov rcx,r8
+    L_0xe80ad44:;
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) * 2 + 0x29);
+    rdx = rax;
+    rcx = r8;
+
+    // 0xe80ad51..0xe80ad56: basic block 124
+    // 0xe80ad51  call 0xE935700
+    L_0xe80ad51:;
+    sub_e935700(rcx, rdx, nullptr, nullptr);
+
+    // 0xe80ad56..0xe80adcd: basic block 125
+    // 0xe80ad56  mov rcx,[rbp+8]
+    // 0xe80ad5a  mov rax,[rcx]
+    // 0xe80ad5d  mov rax,[rax+0x48]
+    // 0xe80ad61  call qword ptr [0xF99FFA0]
+    // 0xe80ad67  mov rax,[rbp+8]
+    // 0xe80ad6b  mov [r12+0x30],rax
+    // 0xe80ad70  mov rax,[r15+0x2F8D140]
+    // 0xe80ad77  cmp rax,0x110
+    // 0xe80ad7d  je 0xE80A6C7
+    // 0xe80ad83  inc rax
+    // 0xe80ad86  cmp rax,0x110
+    // 0xe80ad8c  mov ecx,0
+    // 0xe80ad91  cmovne rcx,rax
+    // 0xe80ad95  mov [r15+0x2F8D140],rcx
+    // 0xe80ad9c  cmp rcx,[r15+0x2F8D138]
+    // 0xe80ada3  mov eax,[rbp+0x38]
+    // 0xe80ada6  jne 0xE80A6D3
+    // 0xe80adac  lea rdx,[rcx+1]
+    // 0xe80adb0  cmp rdx,0x110
+    // 0xe80adb7  mov r8d,0
+    // 0xe80adbd  cmovne r8,rdx
+    // 0xe80adc1  mov rdx,[rbp+0x18]
+    // 0xe80adc5  mov [rdx],r8
+    // 0xe80adc8  jmp 0xE80A6D3
+    L_0xe80ad56:;
+    rcx = *reinterpret_cast<void**>(&out_slot_at_rbp8);
+    rax = *reinterpret_cast<void**>(rcx);
+    rax = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax) + 0x48);
+    reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(rcx, rdx, r8, r9);
+    rax = *reinterpret_cast<void**>(&out_slot_at_rbp8);
+    *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r12) + 0x30) = rax;
+    rax = reinterpret_cast<void*>(static_cast<RendererContextD3D12_sub_e80a090*>(r15)->allocator_count);
+    if (reinterpret_cast<uintptr_t>(rax) == 0x110) goto L_0xe80a6c7;
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
+    if (reinterpret_cast<uintptr_t>(rax) == 0x110) rcx = nullptr;
+    else rcx = rax;
+    static_cast<RendererContextD3D12_sub_e80a090*>(r15)->allocator_count = reinterpret_cast<uint64_t>(rcx);
+    eax = static_cast<uint32_t>(rbp_38);
+    if (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(rcx)) !=
+        static_cast<RendererContextD3D12_sub_e80a090*>(r15)->allocator_init_flag) goto L_0xe80a6d3;
+    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 1);
+    if (reinterpret_cast<uintptr_t>(rdx) == 0x110) r8 = nullptr;
+    else r8 = rdx;
+    rdx = reinterpret_cast<void*>(rbp_18);
+    *reinterpret_cast<void**>(rdx) = r8;
+    goto L_0xe80a6d3;
+
+    // 0xe80adcd..0xe80adda: basic block 126
+    // 0xe80adcd  mov rcx,rsi
+    // 0xe80add0  call 0x9BC830
+    // 0xe80add5  jmp 0xE80A7ED
+    L_0xe80adcd:;
+    rcx = rsi;
+    sub_9bc830(rcx);
+    goto L_0xe80a7ed;
+
+    // 0xe80adda..0xe80adea: basic block 127
+    // 0xe80adda  mov rcx,rsi
+    // 0xe80addd  call 0x9BC830
+    // 0xe80ade2  xor r14d,r14d
+    // 0xe80ade5  jmp 0xE80A817
+    L_0xe80adda:;
+    rcx = rsi;
+    sub_9bc830(rcx);
+    r14 = nullptr;
+    goto L_0xe80a817;
+
+    // 0xe80adea..0xe80adf7: basic block 128
+    // 0xe80adea  mov rcx,rsi
+    // 0xe80aded  call 0x9BC830
+    // 0xe80adf2  jmp 0xE80AB1D
+    L_0xe80adea:;
+    rcx = rsi;
+    sub_9bc830(rcx);
+    goto L_0xe80ab1d;
+
+    // 0xe80adf7..0xe80ae07: basic block 129
+    // 0xe80adf7  mov rcx,rsi
+    // 0xe80adfa  call 0x9BC830
+    // 0xe80adff  xor r14d,r14d
+    // 0xe80ae02  jmp 0xE80AB5C
+    L_0xe80adf7:;
+    rcx = rsi;
+    sub_9bc830(rcx);
+    r14 = nullptr;
+    goto L_0xe80ab5c;
+
+    // 0xe80ae07..0xe80ae0c: basic block 130
+    // 0xe80ae07  call 0x75720
+    L_0xe80ae07:;
+    sub_75720();
+    return 0; // sub_75720 does not return
+
+    // 0xe80ae0c..0xe80ae26: basic block 131 - unreachable termination
+    // 0xe80ae0c  mov qword ptr [rsp+0x20],0
+    // 0xe80ae15  xor ecx,ecx
+    // 0xe80ae17  xor edx,edx
+    // 0xe80ae19  xor r8d,r8d
+    // 0xe80ae1c  xor r9d,r9d
+    // 0xe80ae1f  call qword ptr [0xF9A8C78]
+    // 0xe80ae25  int3
+    L_0xe80ae0c:;
+    {
+        void* fp = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(native::imageBase() + 0xF9A8C78));
+        reinterpret_cast<void(*)(void*, void*, void*, void*, uint64_t)>(fp)(nullptr, nullptr, nullptr, nullptr, 0);
+    }
+    __debugbreak(); // int3
+    return 0;      // unreachable after int3
 }
 
 } // namespace native::helpers

@@ -7,23 +7,57 @@ namespace native::helpers {
 
 // Forward declarations for callees (lifted headers declare them; these guarantee visibility).
 void* sub_5aba5c0(void* self);
-void* sub_675f3b0(void* a0, void* a1);
-void* sub_675fb30(void* a0, void* a1);
-uintptr_t sub_6762270(void* self, void* item);
-void sub_e869ff0(void* dst, void* src);
-uintptr_t sub_6760710(void* self, void* position, void* value);
-void* sub_6760a80(void* self, void* a1, void* a2);
+void sub_675f3b0(void* pool, void* item);
+void sub_675fb30(void* pool, void* item);
+void sub_6762270(void* pool, void* boxRecord);
+uintptr_t sub_6760710(void* vector, void* position, void* value);
+void* sub_6760a80(void* vector, void* position, void* item);
 void sub_6760e60(void* self, void* a1);
-void* sub_6764990(void* a0, void* a1);
-void* sub_6765870(void* a0, void* a1, void* a2);
+void sub_e869ff0(void* dst, void* src);
 void* sub_eec6ec0(void* dst, const void* src, size_t n);
+uintptr_t sub_6765870(void* a0, void* a1, void* a2);
 
-// Callees outside the lift set, declared per the listing's argument setup
-extern "C" void* sub_5aba6d0(void* a1, void* a2, void* a3);
-extern "C" void sub_1ef6f90(void* a1, void* a2, void* a3);
+void sub_5aba6d0(void* frame, void* oldEnd, void* tagCookie);
+void sub_1ef6f90(void* base, void* cursor, void* value);
+void sub_6764990(void* dst, void* src);
 
-// Layout static_assert for 0x6771580 (source side).
-static_assert(offsetof(sub_6771580_rax, f788) == 0x788, "sub_6771580: rax+0x788 field");
+// Layout static_asserts for 0x6771580 (source side).
+static_assert(offsetof(sub_6771580_rax, f770) == 0x770, "sub_6771580 rax+0x770 field");
+static_assert(offsetof(sub_6771580_rax, f778) == 0x778, "sub_6771580 rax+0x778 field");
+static_assert(offsetof(sub_6771580_rax, f758) == 0x758, "sub_6771580 rax+0x758 field");
+static_assert(offsetof(sub_6771580_rax, f760) == 0x760, "sub_6771580 rax+0x760 field");
+static_assert(offsetof(sub_6771580_rax, f750) == 0x750, "sub_6771580 rax+0x750 field");
+static_assert(offsetof(sub_6771580_rax, f8a8) == 0x8a8, "sub_6771580 rax+0x8a8 field");
+static_assert(offsetof(sub_6771580_rax, f8b0) == 0x8b0, "sub_6771580 rax+0x8b0 field");
+static_assert(offsetof(sub_6771580_rax, f8a0) == 0x8a0, "sub_6771580 rax+0x8a0 field");
+static_assert(offsetof(sub_6771580_rax, f6e0) == 0x6e0, "sub_6771580 rax+0x6e0 field");
+static_assert(offsetof(sub_6771580_rax, f6e8) == 0x6e8, "sub_6771580 rax+0x6e8 field");
+static_assert(offsetof(sub_6771580_rax, f6d8) == 0x6d8, "sub_6771580 rax+0x6d8 field");
+static_assert(offsetof(sub_6771580_rax, f200) == 0x200, "sub_6771580 rax+0x200 field");
+static_assert(offsetof(sub_6771580_rax, f208) == 0x208, "sub_6771580 rax+0x208 field");
+static_assert(offsetof(sub_6771580_rax, f1f8) == 0x1f8, "sub_6771580 rax+0x1f8 field");
+static_assert(offsetof(sub_6771580_rax, f698) == 0x698, "sub_6771580 rax+0x698 field");
+static_assert(offsetof(sub_6771580_rax, f6a0) == 0x6a0, "sub_6771580 rax+0x6a0 field");
+static_assert(offsetof(sub_6771580_rax, f690) == 0x690, "sub_6771580 rax+0x690 field");
+static_assert(offsetof(sub_6771580_rax, f308) == 0x308, "sub_6771580 rax+0x308 field");
+static_assert(offsetof(sub_6771580_rax, f310) == 0x310, "sub_6771580 rax+0x310 field");
+static_assert(offsetof(sub_6771580_rax, f300) == 0x300, "sub_6771580 rax+0x300 field");
+static_assert(offsetof(sub_6771580_rax, f860) == 0x860, "sub_6771580 rax+0x860 field");
+static_assert(offsetof(sub_6771580_rax, f868) == 0x868, "sub_6771580 rax+0x868 field");
+static_assert(offsetof(sub_6771580_rax, f858) == 0x858, "sub_6771580 rax+0x858 field");
+static_assert(offsetof(sub_6771580_rax, f578) == 0x578, "sub_6771580 rax+0x578 field");
+static_assert(offsetof(sub_6771580_rax, f580) == 0x580, "sub_6771580 rax+0x580 field");
+static_assert(offsetof(sub_6771580_rax, f570) == 0x570, "sub_6771580 rax+0x570 field");
+static_assert(offsetof(sub_6771580_rax, f590) == 0x590, "sub_6771580 rax+0x590 field");
+static_assert(offsetof(sub_6771580_rax, f598) == 0x598, "sub_6771580 rax+0x598 field");
+static_assert(offsetof(sub_6771580_rax, f588) == 0x588, "sub_6771580 rax+0x588 field");
+static_assert(offsetof(sub_6771580_rax, f660) == 0x660, "sub_6771580 rax+0x660 field");
+static_assert(offsetof(sub_6771580_rax, f668) == 0x668, "sub_6771580 rax+0x668 field");
+static_assert(offsetof(sub_6771580_rax, f650) == 0x650, "sub_6771580 rax+0x650 field");
+static_assert(offsetof(sub_6771580_rax, f648) == 0x648, "sub_6771580 rax+0x648 field");
+static_assert(offsetof(sub_6771580_rax, f768) == 0x768, "sub_6771580 rax+0x768 field");
+static_assert(offsetof(sub_6771580_rax, f780) == 0x780, "sub_6771580 rax+0x780 field");
+static_assert(offsetof(sub_6771580_rax, f788) == 0x788, "sub_6771580 rax+0x788 field");
 
 LIFT_FN(sub_6771580, "sub_6771580", 0x6771580, sub_6771580, nullptr);
 
@@ -79,12 +113,25 @@ LIFT_FN(sub_6771580, "sub_6771580", 0x6771580, sub_6771580, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
-    // 0x6771580..0x67716cd: basic block 0
     // Register locals (exact x64 register contents at each program point).
     std::uint8_t sf[0x100] = {};
     std::uint8_t* rbp = sf + 0x80;   // rbp = rsp + 0x80
     uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, r8 = 0, r9 = 0;
     uintptr_t r10 = 0, r11 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
+
+    auto allocThunkFn = []() -> AllocThunkFn {
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        void* vtable = *reinterpret_cast<void**>(obj);
+        return reinterpret_cast<AllocThunkFn>(*reinterpret_cast<void**>(reinterpret_cast<char*>(vtable) + 0x10));
+    };
+    auto allocThunkCall = [&](std::uint8_t dl) -> std::uint8_t {
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        return static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(allocThunkFn()(obj, dl)));
+    };
+
+    // 0x6771580..0x67716cd: basic block 0
+    // 0x6771595  mov qword ptr [rbp+0x78],0xFFFFFFFFFFFFFFFE
+    rbp[0x78] = 0xFE;   // low byte of -2 stored at +0x78
     // 0x677159d  mov rdi,r9
     // 0x67715a0  mov rbx,r8
     // 0x67715a3  mov r14,rdx
@@ -125,13 +172,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     r14 = rsi + 0x648;
     // 0x6771612..0x6771622  vtable[2] call via CFG thunk: rcx=g, rax=vtable[2], dl=0x4A
     // 0x6771628  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(0x4A);
     // 0x677162b  mov rcx,r14
     // 0x677162e  mov rdx,rbx
     // 0x6771631  call 0x675FB30   (result unused)
@@ -140,13 +181,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     sub_675fb30(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     // 0x6771637..0x6771649  vtable[2] call again
     // 0x6771645  movzx edx,byte ptr [rbp+0x77]
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771650  mov rbx,[rbp+0xD0]
     rbx = *reinterpret_cast<uintptr_t*>(rbp + 0xD0);
     // 0x6771657  mov eax,[rsi+0x650]
@@ -189,16 +224,12 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x67716a4..0x67716b4  vtable[2] call
     // 0x67716ba  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(0x4A);
     // 0x67716bd  mov rdi,[rsi+0x770]
     // 0x67716c4  cmp rdi,[rsi+0x778]
     // 0x67716cb  je short 0x6771707
+    // -> if *(ret@5aba5c0+0x770) == *(ret@5aba5c0+0x778) goto L_0x6771707
+    // -> if *(ret@5aba5c0+0x770) != *(ret@5aba5c0+0x778) goto L_0x67716cd
     rdi = *reinterpret_cast<uintptr_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x770);
     if (rdi == *reinterpret_cast<uintptr_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x778))
         goto L_0x6771707;
@@ -243,8 +274,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     // 0x677171a..0x677177e: basic block 3
     // 0x677171a..0x677172c  vtable[2] call
     // 0x6771728  movzx edx,byte ptr [rbp+0x77]
-    // 0x677172c  call qword ptr [0xF99FFA0]
-    // 0x6771732  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771733  mov eax,[rsi+0x770]
     // 0x6771739  sub eax,[rsi+0x768]
     // 0x677173f  mov rdi,[rbp+0xD8]
@@ -252,13 +282,6 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     // 0x6771749  imul eax,0xFFFFF0F1
     // 0x677174f  dec eax
     // 0x6771751  mov [rbp-0x2E],ax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     {
         auto* s = reinterpret_cast<std::uint8_t*>(rsi);
         std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(s + 0x770)
@@ -271,15 +294,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xD8);
     // 0x6771755..0x6771765  vtable[2] call again
     // 0x6771763  mov dl,0x4A
-    // 0x6771765  call qword ptr [0xF99FFA0]
-    // 0x677176b  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x677176e  mov rdx,[rsi+0x758]
     // 0x6771775  cmp rdx,[rsi+0x760]
     // 0x677177c  je short 0x67717DB
@@ -343,16 +358,8 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     // 0x67717eb..0x6771857: basic block 6
     // 0x67717eb..0x67717fd  vtable[2] call
     // 0x67717f9  movzx edx,byte ptr [rbp+0x77]
-    // 0x67717fd  call qword ptr [0xF99FFA0]
-    // 0x6771803  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771804  mov qword ptr [rbp-0x58],0x3007000
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     *reinterpret_cast<uintptr_t*>(rbp - 0x58) = 0x3007000ULL;
     // 0x677180c  mov eax,[rsi+0x758]
     // 0x6771812  sub eax,[rsi+0x750]
@@ -371,17 +378,9 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
         *reinterpret_cast<std::uint16_t*>(rbp - 0x2C) = static_cast<std::uint16_t>(eax);
     }
     rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xE0);
-    // 0x677182e..0x677183e  vtable[2] call
+    // 0x677182e..0x677183e  vtable[2] call again
     // 0x677183c  mov dl,0x4A
-    // 0x677183e  call qword ptr [0xF99FFA0]
-    // 0x6771844  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771847  mov rdx,[rsi+0x8A8]
     // 0x677184e  cmp rdx,[rsi+0x8B0]
     // 0x6771855  je short 0x6771867
@@ -413,21 +412,12 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x6771877:;
     // 0x6771877..0x67718cd: basic block 9
     // 0x6771877..0x6771889  vtable[2] call
-    // 0x6771885  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771889  call qword ptr [0xF99FFA0]
-    // 0x677188f  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771890  mov eax,[rsi+0x8A8]
     // 0x6771896  sub eax,[rsi+0x8A0]
     // 0x677189c  shr eax,1
     // 0x677189e  dec eax
     // 0x67718a0  mov [rbp-0x48],ax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     {
         auto* s = reinterpret_cast<std::uint8_t*>(rsi);
         std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(s + 0x8A8)
@@ -438,15 +428,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x67718a4..0x67718b4  vtable[2] call again
     // 0x67718b2  mov dl,0x4A
-    // 0x67718b4  call qword ptr [0xF99FFA0]
-    // 0x67718ba  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x67718bd  mov rdx,[rsi+0x6E0]
     // 0x67718c4  cmp rdx,[rsi+0x6E8]
     // 0x67718cb  je short 0x67718D9
@@ -475,17 +457,8 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x67718e6:;
     // 0x67718e6..0x6771942: basic block 12
     // 0x67718e6..0x67718f8  vtable[2] call
-    // 0x67718f4  movzx edx,byte ptr [rbp+0x77]
-    // 0x67718f8  call qword ptr [0xF99FFA0]
-    // 0x67718fe  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x67718ff  mov qword ptr [rbp-0x58],0x3087001
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     *reinterpret_cast<uintptr_t*>(rbp - 0x58) = 0x3087001ULL;
     // 0x6771907  mov eax,[rsi+0x6D8]
     // 0x677190d  not eax
@@ -499,15 +472,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771919..0x6771929  vtable[2] call again
     // 0x6771927  mov dl,0x4A
-    // 0x6771929  call qword ptr [0xF99FFA0]
-    // 0x677192f  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771932  mov rdx,[rsi+0x200]
     // 0x6771939  cmp rdx,[rsi+0x208]
     // 0x6771940  je short 0x677194E
@@ -536,18 +501,9 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x677195b:;
     // 0x677195b..0x67719be: basic block 15
     // 0x677195b..0x677196d  vtable[2] call
-    // 0x6771969  movzx edx,byte ptr [rbp+0x77]
-    // 0x677196d  call qword ptr [0xF99FFA0]
-    // 0x6771973  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771974  mov rdi,[rbp+0xE8]
     // 0x677197b  mov qword ptr [rbp-0x50],0x80
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xE8);
     *reinterpret_cast<uintptr_t*>(rbp - 0x50) = 0x80;
     // 0x6771983  mov eax,[rsi+0x1F8]
@@ -562,15 +518,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771995..0x67719a5  vtable[2] call again
     // 0x67719a3  mov dl,0x4A
-    // 0x67719a5  call qword ptr [0xF99FFA0]
-    // 0x67719ab  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x67719ae  mov rdx,[rsi+0x698]
     // 0x67719b5  cmp rdx,[rsi+0x6A0]
     // 0x67719bc  je short 0x67719CE
@@ -602,17 +550,8 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x67719de:;
     // 0x67719de..0x6771a3c: basic block 18
     // 0x67719de..0x67719f0  vtable[2] call
-    // 0x67719ec  movzx edx,byte ptr [rbp+0x77]
-    // 0x67719f0  call qword ptr [0xF99FFA0]
-    // 0x67719f6  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x67719f7  mov qword ptr [rbp-0x58],0x3487001
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     *reinterpret_cast<uintptr_t*>(rbp - 0x58) = 0x3487001ULL;
     // 0x67719ff  mov eax,[rsi+0x698]
     // 0x6771a05  sub eax,[rsi+0x690]
@@ -629,15 +568,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771a13..0x6771a23  vtable[2] call again
     // 0x6771a21  mov dl,0x4A
-    // 0x6771a23  call qword ptr [0xF99FFA0]
-    // 0x6771a29  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771a2c  mov rdx,[rsi+0x308]
     // 0x6771a33  cmp rdx,[rsi+0x310]
     // 0x6771a3a  je short 0x6771A48
@@ -666,20 +597,11 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x6771a55:;
     // 0x6771a55..0x6771aa9: basic block 21
     // 0x6771a55..0x6771a67  vtable[2] call
-    // 0x6771a63  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771a67  call qword ptr [0xF99FFA0]
-    // 0x6771a6d  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771a6e  mov eax,[rsi+0x300]
     // 0x6771a74  not eax
     // 0x6771a76  add eax,[rsi+0x308]
     // 0x6771a7c  mov [rbp+0x30],ax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     {
         auto* s = reinterpret_cast<std::uint8_t*>(rsi);
         std::uint32_t eax = ~(*reinterpret_cast<std::uint32_t*>(s + 0x300));
@@ -688,15 +610,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771a80..0x6771a90  vtable[2] call again
     // 0x6771a8e  mov dl,0x4A
-    // 0x6771a90  call qword ptr [0xF99FFA0]
-    // 0x6771a96  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771a99  mov rdx,[rsi+0x890]
     // 0x6771aa0  cmp rdx,[rsi+0x898]
     // 0x6771aa7  je short 0x6771AB5
@@ -725,18 +639,9 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x6771ac2:;
     // 0x6771ac2..0x6771b24: basic block 24
     // 0x6771ac2..0x6771ad4  vtable[2] call
-    // 0x6771ad0  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771ad4  call qword ptr [0xF99FFA0]
-    // 0x6771ada  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771adb  mov rax,0x1000000003487003
     // 0x6771ae5  mov [rbp-0x58],rax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     *reinterpret_cast<uintptr_t*>(rbp - 0x58) = 0x1000000003487003ULL;
     // 0x6771ae9  mov eax,[rsi+0x888]
     // 0x6771aef  not eax
@@ -750,15 +655,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771afb..0x6771b0b  vtable[2] call again
     // 0x6771b09  mov dl,0x4A
-    // 0x6771b0b  call qword ptr [0xF99FFA0]
-    // 0x6771b11  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771b14  mov rdx,[rsi+0x3F8]
     // 0x6771b1b  cmp rdx,[rsi+0x400]
     // 0x6771b22  je short 0x6771B30
@@ -787,21 +684,12 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x6771b3d:;
     // 0x6771b3d..0x6771b98: basic block 27
     // 0x6771b3d..0x6771b4f  vtable[2] call
-    // 0x6771b4b  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771b4f  call qword ptr [0xF99FFA0]
-    // 0x6771b55  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771b56  mov rdi,[rbp+0xF0]
     // 0x6771b5d  mov eax,[rsi+0x3F0]
     // 0x6771b63  not eax
     // 0x6771b65  add eax,[rsi+0x3F8]
     // 0x6771b6b  mov [rbp+0x1C],ax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xF0);
     {
         auto* s = reinterpret_cast<std::uint8_t*>(rsi);
@@ -811,15 +699,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771b6f..0x6771b7f  vtable[2] call again
     // 0x6771b7d  mov dl,0x4A
-    // 0x6771b7f  call qword ptr [0xF99FFA0]
-    // 0x6771b85  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771b88  mov rdx,[rsi+0x590]
     // 0x6771b8f  cmp rdx,[rsi+0x598]
     // 0x6771b96  je short 0x6771BC2
@@ -862,18 +742,9 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     L_0x6771bd5:;
     // 0x6771bd5..0x6771c3a: basic block 30
     // 0x6771bd5..0x6771be7  vtable[2] call
-    // 0x6771be3  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771be7  call qword ptr [0xF99FFA0]
-    // 0x6771bed  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771bee  mov rax,0x1004000203487003
     // 0x6771bf8  mov [rbp-0x58],rax
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     *reinterpret_cast<uintptr_t*>(rbp - 0x58) = 0x1004000203487003ULL;
     // 0x6771bfc  mov eax,[rsi+0x590]
     // 0x6771c02  sub eax,[rsi+0x588]
@@ -892,15 +763,7 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     }
     // 0x6771c17..0x6771c27  vtable[2] call again
     // 0x6771c25  mov dl,0x4A
-    // 0x6771c27  call qword ptr [0xF99FFA0]
-    // 0x6771c2d  mov [rbp+0x77],al
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, 0x4A);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771c30  mov rax,[rsi+8]
     // 0x6771c34  cmp rax,[rsi+0x10]
     // 0x6771c38  je short 0x6771C56
@@ -935,26 +798,17 @@ void* sub_6771580(void* self, void* a2, void* a3, void* a4) {
     r8 = reinterpret_cast<uintptr_t>(rbp - 0x58);
     rcx = rsi;
     rdx = rax;
-    rax = reinterpret_cast<uintptr_t>(sub_5aba6d0(reinterpret_cast<void*>(rcx),
-                                                  reinterpret_cast<void*>(rdx),
-                                                  reinterpret_cast<void*>(r8)));
+    sub_5aba6d0(reinterpret_cast<void*>(rcx),
+                reinterpret_cast<void*>(rdx),
+                reinterpret_cast<void*>(r8));
     goto L_0x6771c66;
 
     L_0x6771c66:;
     // 0x6771c66..0x6771c8d: basic block 33
     // 0x6771c66..0x6771c78  vtable[2] call (final)
-    // 0x6771c74  movzx edx,byte ptr [rbp+0x77]
-    // 0x6771c78  call qword ptr [0xF99FFA0]
-    // 0x6771c7e  nop
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6771c7f  add rsp,0x100   (stack teardown, no visible effect on locals)
     // 0x6771c86..0x6771c8c  pop rbx, rdi, rsi, r14, rbp; ret
-    {
-        void* g = native::gameData<void*>(0x1233E1B0);
-        void** vt = reinterpret_cast<void**>(g);
-        using V2Fn = std::uintptr_t (*)(void*, std::uint8_t);
-        rax = reinterpret_cast<V2Fn>(vt[2])(g, rbp[0x77]);
-    }
-    rbp[0x77] = static_cast<std::uint8_t>(rax);
     return reinterpret_cast<void*>(rax);
 }
 

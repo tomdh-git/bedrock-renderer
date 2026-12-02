@@ -55,11 +55,11 @@ static inline void zero_40(void* p) {
 
 uintptr_t sub_67d5ff0(sub_67d5ff0_rsi* state, sub_67d5ff0_rdx* block) {
     // 0x67d5ff0..0x67d6036: basic block 0 (prologue + vtable slot 2 call)
-    auto* g = native::gameData<void*>(0x1233E1B0);
-    auto** g_vfptr = *reinterpret_cast<void***>(&g);
+    void* g_object = native::gameData<void*>(0x1233E1B0);
+    auto** g_vfptr = *reinterpret_cast<void***>(g_object);
     using Slot2Fn = uintptr_t(*)(void*, uint64_t);
     auto slot2_fn = reinterpret_cast<Slot2Fn>(g_vfptr[2]);  // vfptr[0x10]
-    uint8_t saved_flag = static_cast<uint8_t>(slot2_fn(g, 0x4A));
+    uint8_t saved_flag = static_cast<uint8_t>(slot2_fn(g_object, 0x4A));
 
     // All variables declared up front so goto cannot skip initialization.
     uintptr_t rdi = 0;
@@ -136,11 +136,11 @@ L_0x67d60fb:
     // 0x67d60fb..0x67d6123: basic block 4/5 (normal alloc path)
     r15 |= 0x27;
     {
-        auto* a = native::gameData<void*>(0x1233E1A8);
-        auto** a_vfptr = *reinterpret_cast<void***>(&a);
+        void* a_object = native::gameData<void*>(0x1233E1A8);
+        auto** a_vfptr = *reinterpret_cast<void***>(a_object);
         using AllocFn = void*(*)(void*, uint64_t);
         auto alloc_fn = reinterpret_cast<AllocFn>(a_vfptr[1]);  // [rcx]+8 = slot 1
-        rbx = alloc_fn(a, r15);
+        rbx = alloc_fn(a_object, r15);
     }
     if (rbx == nullptr) {
         goto L_0x67d6427;
@@ -165,11 +165,11 @@ L_0x67d6138:
 L_0x67d613c:
     // 0x67d613c..0x67d6164: basic block 9 (small alloc path)
     {
-        auto* a = native::gameData<void*>(0x1233E1A8);
-        auto** a_vfptr = *reinterpret_cast<void***>(&a);
+        void* a_object = native::gameData<void*>(0x1233E1A8);
+        auto** a_vfptr = *reinterpret_cast<void***>(a_object);
         using AllocFn = void*(*)(void*, uint64_t);
         auto alloc_fn = reinterpret_cast<AllocFn>(a_vfptr[1]);
-        rbx = alloc_fn(a, r15);
+        rbx = alloc_fn(a_object, r15);
     }
     if (rbx == nullptr) {
         r15 = saved_capacity;
@@ -309,7 +309,7 @@ L_0x67d63e4:
 
 L_0x67d63fe:
     // 0x67d63fe..0x67d6426: basic block 33 (final vtable call + return)
-    return slot2_fn(g, saved_flag);
+    return slot2_fn(g_object, saved_flag);
 
 L_0x67d6300:
     // 0x67d6300..0x67d6309: basic block 19

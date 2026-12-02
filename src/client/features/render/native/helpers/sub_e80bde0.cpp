@@ -88,7 +88,7 @@ void* sub_e80bde0(void* self) {
         // rcx = targetObject (this), rdx = &frame.largeConstant, r8 = data_F4EDCD0, r9 = self+8
         void* vtable = *reinterpret_cast<void**>(targetObject);
         VirtualFn vtableSlot39 = reinterpret_cast<VirtualFn>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 0x138));
-        void* data_F4EDCD0 = native::gameData<void*>(0xF4EDCD0);
+        void* data_F4EDCD0 = reinterpret_cast<void*>(native::imageBase() + 0xF4EDCD0);
 
         // Direct call of the virtual function (CFG guard in exe validates RAX then jmp rax)
         vtableSlot39(targetObject, &frame.largeConstant, data_F4EDCD0, reinterpret_cast<std::uint8_t*>(self) + 8);
@@ -98,7 +98,7 @@ void* sub_e80bde0(void* self) {
 
         // Prepare stack arguments for sub_e815590 (shadow space + 3 stack args at rsp+0x20, 0x28, 0x30)
         // The C++ call with 7 args will handle shadow space and stack args correctly.
-        const char* nameLOcclusionQuery = native::gameData<const char*>(0xF847A6C);
+        const char* nameLOcclusionQuery = reinterpret_cast<const char*>(native::imageBase() + 0xF847A6C);
 
         // Call sub_e815590(rcx=globalData, rdx=&frame.pQueryResult, r8=nameLOcclusionQuery, r9=3,
         //                 [rsp+0x20]=0x800, [rsp+0x28]=0x400, [rsp+0x30]=0)

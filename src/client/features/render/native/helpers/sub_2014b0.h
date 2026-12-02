@@ -10,17 +10,17 @@ namespace native::helpers {
 //
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 
 // Struct for base register rcx (the growable buffer object, 'self').
-//   +0x00 data  : pointer to the element buffer            (R 0x20154e:[rsi], W 0x2015CB:[rsi])
+//   +0x00 data  : pointer to the element buffer            (R 0x20154E:[rsi], W 0x2015CB:[rsi])
 //   +0x10 length: number of elements currently stored      (R 0x2014C0:[rcx+0x10], W 0x201540:[rsi+0x10])
 //   +0x18 capacity: total room in the element buffer       (R 0x2014E9:[rcx+0x18], W 0x201544:[rsi+0x18])
 // Note: +0x18 is used as an integer size throughout this function (compared against 0x10,
 // 0x1000, used in the growth computation), so it is typed std::uint64_t, not a pointer.
 #pragma pack(push, 1)
 struct sub_2014b0_self {
-    void* data;            // +0x00: element buffer pointer   (R/W cited: 0x20154e:R, 0x2015CB:W)
+    void* data;            // +0x00: element buffer pointer   (R/W cited: 0x20154E:R, 0x2015CB:W)
     std::uint8_t pad0x08[0x10 - 0x08];
     std::uint64_t length;  // +0x10: element count            (R/W cited: 0x2014C0:R, 0x201540:W)
     std::uint64_t capacity;// +0x18: buffer capacity          (R/W cited: 0x2014E9:R, 0x201544:W)
@@ -68,7 +68,7 @@ extern "C" void sub_75740();           // boundary=stl, 0x75740
 extern "C" void sub_9bc830(void* ptr); // boundary=alloc, 0x9bc830 (free)
 
 // 0xEEC6ED0 is a CRT memory import thunk (boundary=crt, jmp qword ptr [IAT]); called directly
-// with (dest = RCX, byte = EDX, src = R8) as observed at 0x20156a and 0x2015C2.
+// with (dest = RCX, byte = EDX, src = R8) as observed at 0x20156A and 0x2015C2.
 extern "C" void* sub_eec6ed0(void* dest, std::uint8_t c, const void* src);
 
 // Signature (x64 Microsoft ABI):

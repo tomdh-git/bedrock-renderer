@@ -122,7 +122,7 @@ sub_c25a540_rdx* sub_c25a540(sub_c25a540_rcx* self, sub_c25a540_rdx* output, sub
 
     // Initialize obj1 (0x38-byte object)
     obj1->f0[1] = reinterpret_cast<void*>(0x100000001);  // refcount at f0[1] (+0x08)
-    obj1->f0[0] = native::gameData<void*>(0xF2ACEF0);    // vtable at f0[0] (+0x00)
+    obj1->f0[0] = reinterpret_cast<void*>(native::imageBase() + 0xF2ACEF0);    // vtable at f0[0] (+0x00) (lea)
     obj1->f10[0] = 0;
     obj1->f10[1] = 0;
     obj1->f30 = 0;
@@ -156,11 +156,10 @@ sub_c25a540_rdx* sub_c25a540(sub_c25a540_rcx* self, sub_c25a540_rdx* output, sub
         // -> if *(a2+0x38) == 0 goto L_0xc25a61a
         // -> if *(a2+0x38) != 0 goto L_0xc25a5ff
 
-        // Call allocator from inputNext's vtable slot 1
-        void* next_vtable = inputNext->f0;
-        AllocFn allocate2 = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(next_vtable) + 8);
-        // Size is still 0x38 in edx from earlier? But edx not reset. Assume same allocator pattern.
-        tempPtr = reinterpret_cast<sub_c25a540_rcx*>(allocate2(next_vtable, 0x38));
+        // Call through vtable slot 1: rcx = obj (inputNext), rdx = &tempPtr (rbp-0x18)
+        void** vt_next = *reinterpret_cast<void***>(inputNext);
+        using AllocFn2 = void*(*)(void*, void*);
+        reinterpret_cast<AllocFn2>(vt_next[1])(inputNext, tempPtr_addr);
 
         if (!tempPtr) {
             goto L_0xc25a61a;
@@ -253,7 +252,7 @@ L_0xc25a61a:
     sub_c25a540_rax** obj1_slot = reinterpret_cast<sub_c25a540_rax**>(&obj1);  // via rbp+0x28
 
     // Initialize obj2 (0x58-byte object)
-    obj2->f0[0] = native::gameData<void*>(0xF4784E0);  // vtable
+    obj2->f0[0] = reinterpret_cast<void*>(native::imageBase() + 0xF4784E0);  // vtable (lea)
     obj2->f40 = 0;  // f40 at +0x40 (ownedPtr low bits? but 8 bytes)
 
     sub_c25a540_rcx* ownedPtr = tempPtr;
@@ -283,10 +282,10 @@ L_0xc25a61a:
         // -> if ? == 0 goto L_0xc25a6c3
         // -> if ? != 0 goto L_0xc25a6a8
 
-        // rdx = rbx + 8 = obj2 + 8 (refcount field f0[1])
-        // Call allocator from ownedPtr's vtable slot 1 with context = obj2+8
-        AllocFn owned_allocate = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(ownedPtr->f0) + 8);
-        obj2->f40 = reinterpret_cast<uintptr_t>(owned_allocate(reinterpret_cast<void*>(&obj2->f0[1]), 0x18));
+        // rcx = ownedPtr (obj), rdx = &obj2->f0[1] (obj2+8); result -> obj2->f40
+        void** vt_owned = *reinterpret_cast<void***>(ownedPtr);
+        using AllocFn3 = void*(*)(void*, void*);
+        obj2->f40 = reinterpret_cast<uintptr_t>(reinterpret_cast<AllocFn3>(vt_owned[1])(ownedPtr, reinterpret_cast<void*>(&obj2->f0[1])));
 
         if (!obj2->f40) {
             goto L_0xc25a6c3;

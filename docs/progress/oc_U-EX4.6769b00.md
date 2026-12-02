@@ -1,21 +1,15 @@
 ## NEXT
-
-start: need to write .h and .cpp, run gate.py until GATE OK.
-
-## DONE
-
-(none yet)
+DONE
 
 ## FILES
-
-(none yet)
+- src/client/features/render/native/helpers/sub_6769b00.h
+- src/client/features/render/native/helpers/sub_6769b00.cpp
+- docs/functions/6769b00.md
 
 ## LIFTCHECK
-
-(none yet)
+GATE OK 0x6769B00
 
 ## UNRESOLVED CALL
-
 none
 
-CLOSES? NO
+CLOSES? YES

@@ -26,11 +26,12 @@ void sub_6760e60(void* a0, void* a1);                // 0x6760E60 lifted
 // Listing: mov rcx,[0x1233E1B0]; mov rax,[rcx]; mov rax,[rax+0x10]; mov dl,<imm>;
 // call qword ptr [0xF99FFA0]  (tail-calls vtable[2] of the allocator object).
 // Returns the low byte (AL) stored to [rbp+0x77].
+// The slot-0xF99FFA0 object is read via [data_1233e1b0] then [object+0x10] for its vtable.
 static std::uint8_t guardedCall(std::uint8_t dl) {
-    void* alloc = gameData<void*>(0x1233E1B0);
-    void** vtable = reinterpret_cast<void**>(alloc);
-    auto fn = reinterpret_cast<std::uint8_t(__cdecl*)(void*, std::uint8_t)>(vtable[2]);
-    return fn(alloc, dl);
+    std::uintptr_t obj = native::gameData<std::uintptr_t>(0x1233E1B0);
+    void** vtable = *reinterpret_cast<void***>(obj);
+    auto fn = reinterpret_cast<std::uint8_t(__cdecl*)(std::uintptr_t, std::uint8_t)>(vtable[2]);
+    return fn(obj, dl);
 }
 
 LIFT_FN(sub_676bab0, "sub_676bab0", 0x676bab0, sub_676bab0, nullptr);
@@ -174,7 +175,8 @@ uintptr_t sub_676bab0(void* self, void* a1, void* a2, void* a3) {
 L_0x676bbfd:
     // 0x676bbfd  mov rax,[rbx]   rax = item->f0
     // 0x676bc00  mov [rdi],rax   *pool->f770 = item->f0
-    *reinterpret_cast<std::uint64_t*>(pool->f770) =
+    *reinterpret_cast<std::uint64_t*>(
+        reinterpret_cast<std::uint8_t*>(pool->f770)) =
         reinterpret_cast<std::uint64_t>(reinterpret_cast<sub_676bab0_r8*>(rbx)->f0);
     // 0x676bc03  lea rcx,[rdi+8]   rcx = &dst+8
     // 0x676bc07  lea rdx,[rbx+8]   rdx = &src+8
@@ -192,8 +194,7 @@ L_0x676bbfd:
     // 0x676bc1f  mov qword ptr [rbx+0x80],0   item->f80 = 0
     reinterpret_cast<sub_676bab0_r8*>(rbx)->f80 = nullptr;
     // 0x676bc2a  add qword ptr [rsi+0x770],0x88   pool->f770 += 0x88
-    pool->f770 = static_cast<std::uint64_t>(
-        static_cast<std::uintptr_t>(pool->f770) + 0x88);
+    pool->f770 = static_cast<std::uint64_t>(pool->f770 + 0x88);
     // 0x676bc35  jmp short 0x676BC4A   goto L_0x676bc4a
     goto L_0x676bc4a;
 
@@ -225,7 +226,7 @@ L_0x676bc4a:
     frame.f77 = guardedCall(0x4A);
     // 0x676bc9e  mov rdx,[rsi+0x758]   rdx = pool->f758
     // 0x676bca5  cmp rdx,[rsi+0x760]   if pool->f758 == pool->f760 goto L_0x676bd0b else L_0x676bcae
-    if (reinterpret_cast<std::uintptr_t>(pool->f758) == static_cast<std::uintptr_t>(pool->f760)) {
+    if (pool->f758 == pool->f760) {
         goto L_0x676bd0b;
     } else {
         goto L_0x676bcae;
@@ -283,8 +284,7 @@ L_0x676bcae:
         *reinterpret_cast<std::uint64_t*>(dst + 0x4f) =
             *reinterpret_cast<std::uint64_t*>(frame.fd8 + 0x4f);
         // 0x676bd01  add qword ptr [rsi+0x758],0x58   pool->f758 += 0x58
-        pool->f758 = reinterpret_cast<void*>(
-            reinterpret_cast<std::uintptr_t>(dst) + 0x58);
+        pool->f758 = reinterpret_cast<std::uintptr_t>(dst) + 0x58;
     }
     // 0x676bd09  jmp short 0x676BD1B   goto L_0x676bd1b
     goto L_0x676bd1b;
@@ -294,7 +294,7 @@ L_0x676bd0b:
     // 0x676bd12  mov r8,rdi   r8 = frame.fd8
     // 0x676bd15  call 0x6760A80   sub_6760a80(pool+0x750, rdx=pool->f758, r8=frame.fd8)
     sub_6760a80(reinterpret_cast<std::uint8_t*>(pool) + 0x750,
-                pool->f758, reinterpret_cast<void*>(frame.fd8));
+                reinterpret_cast<void*>(pool->f758), reinterpret_cast<void*>(frame.fd8));
     // 0x676bd1a  nop   fallthrough to L_0x676bd1b
     goto L_0x676bd1b;
 
@@ -312,14 +312,14 @@ L_0x676bd1b:
     // 0x676bd5a  mov [rbp-0x2C],ax   local_2c (uint16)
     local_2c = static_cast<std::uint16_t>(
         (static_cast<std::uint32_t>(
-             (reinterpret_cast<std::uintptr_t>(pool->f758) -
+             (pool->f758 -
               static_cast<std::uintptr_t>(pool->f750)) / 3u) *
          0xFFFF8BA3u) - 1u);
     // 0x676bd5e..0x676bd74  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676bd77  mov rdx,[rsi+0x8A8]   rdx = pool->f8a8
     // 0x676bd7e  cmp rdx,[rsi+0x8B0]   if pool->f8a8 == pool->f8b0 goto L_0x676bd97 else L_0x676bd87
-    if (reinterpret_cast<std::uintptr_t>(pool->f8a8) == static_cast<std::uintptr_t>(pool->f8b0)) {
+    if (pool->f8a8 == pool->f8b0) {
         goto L_0x676bd97;
     } else {
         goto L_0x676bd87;
@@ -331,8 +331,7 @@ L_0x676bd87:
     *reinterpret_cast<std::uint16_t*>(pool->f8a8) =
         *reinterpret_cast<std::uint16_t*>(frame.fe0);
     // 0x676bd8d  add qword ptr [rsi+0x8A8],2   pool->f8a8 += 2
-    pool->f8a8 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uint8_t*>(pool->f8a8) + 2);
+    pool->f8a8 = pool->f8a8 + 2;
     // 0x676bd95  jmp short 0x676BDA7   goto L_0x676bda7
     goto L_0x676bda7;
 
@@ -354,14 +353,14 @@ L_0x676bda7:
     // 0x676bdd0  mov [rbp-0x48],ax   local_48 (uint16)
     local_48 = static_cast<std::uint16_t>(
         (static_cast<std::uint32_t>(
-             (reinterpret_cast<std::uintptr_t>(pool->f8a8) -
-              static_cast<std::uintptr_t>(pool->f8a0)) / 1u) -
+             (pool->f8a8 -
+              pool->f8a0) / 1u) -
          1u));
     // 0x676bdd4..0x676bdea  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676bded  mov rdx,[rsi+0x6E0]   rdx = pool->f6e0
     // 0x676bdf4  cmp rdx,[rsi+0x6E8]   if pool->f6e0 == pool->f6e8 goto L_0x676be09 else L_0x676bdfd
-    if (reinterpret_cast<std::uintptr_t>(pool->f6e0) == static_cast<std::uintptr_t>(pool->f6e8)) {
+    if (pool->f6e0 == pool->f6e8) {
         goto L_0x676be09;
     } else {
         goto L_0x676bdfd;
@@ -370,8 +369,7 @@ L_0x676bda7:
 L_0x676bdfd:
     // 0x676bdfd  inc rdx   rdx = pool->f6e0 + 1
     // 0x676be00  mov [rsi+0x6E0],rdx   pool->f6e0 = rdx
-    pool->f6e0 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uintptr_t>(pool->f6e0) + 1);
+    pool->f6e0 = pool->f6e0 + 1;
     // 0x676be07  jmp short 0x676BE16   goto L_0x676be16
     goto L_0x676be16;
 
@@ -393,12 +391,12 @@ L_0x676be16:
     // 0x676be45  mov [rbp-0x22],ax   local_22 (uint16)
     local_22 = static_cast<std::uint16_t>(
         (~static_cast<std::uint32_t>(pool->f6d8) +
-         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pool->f6e0))));
+         static_cast<std::uint32_t>(pool->f6e0)));
     // 0x676be49..0x676be5f  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676be62  mov rdx,[rsi+0x200]   rdx = pool->f200
     // 0x676be69  cmp rdx,[rsi+0x208]   if pool->f200 == pool->f208 goto L_0x676be7e else L_0x676be72
-    if (reinterpret_cast<std::uintptr_t>(pool->f200) == static_cast<std::uintptr_t>(pool->f208)) {
+    if (pool->f200 == pool->f208) {
         goto L_0x676be7e;
     } else {
         goto L_0x676be72;
@@ -407,8 +405,7 @@ L_0x676be16:
 L_0x676be72:
     // 0x676be72  inc rdx   rdx = pool->f200 + 1
     // 0x676be75  mov [rsi+0x200],rdx   pool->f200 = rdx
-    pool->f200 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uintptr_t>(pool->f200) + 1);
+    pool->f200 = pool->f200 + 1;
     // 0x676be7c  jmp short 0x676BE8B   goto L_0x676be8b
     goto L_0x676be8b;
 
@@ -431,12 +428,12 @@ L_0x676be8b:
     // 0x676bec1  mov [rbp+0x46],ax   local_46 (uint16)
     local_46 = static_cast<std::uint16_t>(
         (~static_cast<std::uint32_t>(pool->f1f8) +
-         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pool->f200))));
+         static_cast<std::uint32_t>(pool->f200)));
     // 0x676bec5..0x676bedb  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676bede  mov rdx,[rsi+0x698]   rdx = pool->f698
     // 0x676bee5  cmp rdx,[rsi+0x6A0]   if pool->f698 == pool->f6a0 goto L_0x676befe else L_0x676beee
-    if (reinterpret_cast<std::uintptr_t>(pool->f698) == static_cast<std::uintptr_t>(pool->f6a0)) {
+    if (pool->f698 == pool->f6a0) {
         goto L_0x676befe;
     } else {
         goto L_0x676beee;
@@ -448,8 +445,7 @@ L_0x676beee:
     *reinterpret_cast<std::uint16_t*>(pool->f698) =
         *reinterpret_cast<std::uint16_t*>(frame.fe8);
     // 0x676bef4  add qword ptr [rsi+0x698],2   pool->f698 += 2
-    pool->f698 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uint8_t*>(pool->f698) + 2);
+    pool->f698 = pool->f698 + 2;
     // 0x676befc  jmp short 0x676BF0E   goto L_0x676bf0e
     goto L_0x676bf0e;
 
@@ -471,14 +467,14 @@ L_0x676bf0e:
     // 0x676bf37  mov [rbp-0x1C],ax   local_1c (uint16)
     local_1c = static_cast<std::uint16_t>(
         (static_cast<std::uint32_t>(
-             (reinterpret_cast<std::uintptr_t>(pool->f698) -
-              static_cast<std::uintptr_t>(pool->f690)) / 1u) -
+             (pool->f698 -
+              pool->f690) / 1u) -
          1u));
     // 0x676bf3b..0x676bf51  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676bf54  mov rdx,[rsi+0x308]   rdx = pool->f308
     // 0x676bf5b  cmp rdx,[rsi+0x310]   if pool->f308 == pool->f310 goto L_0x676bf70 else L_0x676bf64
-    if (reinterpret_cast<std::uintptr_t>(pool->f308) == static_cast<std::uintptr_t>(pool->f310)) {
+    if (pool->f308 == pool->f310) {
         goto L_0x676bf70;
     } else {
         goto L_0x676bf64;
@@ -487,8 +483,7 @@ L_0x676bf0e:
 L_0x676bf64:
     // 0x676bf64  inc rdx   rdx = pool->f308 + 1
     // 0x676bf67  mov [rsi+0x308],rdx   pool->f308 = rdx
-    pool->f308 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uintptr_t>(pool->f308) + 1);
+    pool->f308 = pool->f308 + 1;
     // 0x676bf6e  jmp short 0x676BF7D   goto L_0x676bf7d
     goto L_0x676bf7d;
 
@@ -511,12 +506,12 @@ L_0x676bf7d:
     // 0x676bfb2  mov [rbp+0x30],ax   local_30b (uint16)
     local_30b = static_cast<std::uint16_t>(
         (~static_cast<std::uint32_t>(pool->f300) +
-         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pool->f308))));
+         static_cast<std::uint32_t>(pool->f308)));
     // 0x676bfb6..0x676bfcc  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676bfcf  mov rdx,[rsi+0x860]   rdx = pool->f860
     // 0x676bfd6  cmp rdx,[rsi+0x868]   if pool->f860 == pool->f868 goto L_0x676bfeb else L_0x676bfdf
-    if (reinterpret_cast<std::uintptr_t>(pool->f860) == static_cast<std::uintptr_t>(pool->f868)) {
+    if (pool->f860 == pool->f868) {
         goto L_0x676bfeb;
     } else {
         goto L_0x676bfdf;
@@ -525,8 +520,7 @@ L_0x676bf7d:
 L_0x676bfdf:
     // 0x676bfdf  inc rdx   rdx = pool->f860 + 1
     // 0x676bfe2  mov [rsi+0x860],rdx   pool->f860 = rdx
-    pool->f860 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uintptr_t>(pool->f860) + 1);
+    pool->f860 = pool->f860 + 1;
     // 0x676bfe9  jmp short 0x676BFF8   goto L_0x676bff8
     goto L_0x676bff8;
 
@@ -546,7 +540,7 @@ L_0x676bff8:
     // 0x676c01f  mov [rbp-0x42],ax   local_42 (uint16)
     local_42 = static_cast<std::uint16_t>(
         (~static_cast<std::uint32_t>(pool->f858) +
-         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pool->f860))));
+         static_cast<std::uint32_t>(pool->f860)));
     // 0x676c023..0x676c039  guarded call slot 0xF99FFA0, dl=0x4A -> frame.f77
     frame.f77 = guardedCall(0x4A);
     // 0x676c03c  mov rdx,[rsi+0x578]   rdx = pool->f578
@@ -560,8 +554,7 @@ L_0x676bff8:
 L_0x676c04c:
     // 0x676c04c  inc rdx   rdx = pool->f578 + 1
     // 0x676c04f  mov [rsi+0x578],rdx   pool->f578 = rdx
-    pool->f578 = static_cast<std::uint64_t>(
-        static_cast<std::uintptr_t>(pool->f578) + 1);
+    pool->f578 = pool->f578 + 1;
     // 0x676c056  jmp short 0x676C068   goto L_0x676c068
     goto L_0x676c068;
 

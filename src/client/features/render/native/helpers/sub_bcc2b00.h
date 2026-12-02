@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for bindVertexStreams (geometry ref +0x08..+0x20 -> RenderDraw streams, stream mask)

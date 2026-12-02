@@ -72,9 +72,10 @@ void sub_67dc7e0(void* self, void* a1, DrawItem* drawItemPool, SourceItem* src) 
     // vtable-slot-2 indirect call helper: rcx = [kRvaHeapPtr], rax = [rcx], rax = [rax+0x10],
     // dl = flag byte, result al.
     auto slot2 = [&](std::uint8_t dl_in) -> std::uint8_t {
-        uintptr_t iface = gameData<uintptr_t>(kRvaHeapPtr);
-        void* fn = *reinterpret_cast<void**>(iface + 0x10);
-        return reinterpret_cast<Slot2Fn>(fn)(reinterpret_cast<void*>(iface), dl_in);
+        uintptr_t obj = gameData<uintptr_t>(kRvaHeapPtr);
+        uintptr_t table = *reinterpret_cast<uintptr_t*>(obj);
+        void* fn = *reinterpret_cast<void**>(table + 0x10);
+        return reinterpret_cast<Slot2Fn>(fn)(reinterpret_cast<void*>(obj), dl_in);
     };
 
     // 0x67dc7e0..0x67dc89c: basic block 0

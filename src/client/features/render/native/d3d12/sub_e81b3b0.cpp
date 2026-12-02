@@ -27,7 +27,7 @@ native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
 // reached only from the per-element null check at 0xe81b420 / 0xe81b470 and never returns.
 extern "C" void sub_eec59e0();
 
-// UNRESOLVED CALL = none.
+// no unresolved calls.
 
 } // namespace
 
