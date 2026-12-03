@@ -68,6 +68,12 @@ A callee classified `lift` (in docs/data/native_functions.tsv or native_boundary
 ## Indirect calls through data slots (hard rule)
 `call [rip+slot]` / `call [0xRVA]` is not a blocker: read the pointer from the slot at call time (exactly what the instruction does) and call it as a function pointer with the same arguments, documenting the slot RVA. A tiny forwarder (jmp to another function) is a normal lift item: forward-declare it.
 
+## Every lift and chunk needs a layout static_assert (hard rule, 2026-12-03)
+Put at least one `static_assert` on a struct size or field offset in the chunk's .cpp or its own .h. Without one the gate fails with `no layout static_assert`.
+
+## Never call sub_eea6040 or the slot at 0xF99FFA0 (hard rule, 2026-12-03)
+`call 0xEEA6040`, `call qword ptr [0xF99FFA0]` (or a thunk/slot that lands there) is the compiler's indirect-call guard, not a real callee. The target of the call is the pointer in RAX at that instruction: call THAT pointer, with the real arguments (rcx, rdx, r8, r9, stack). A source file that calls `sub_eea6040` fails the gate as a hollow lift.
+
 ## Tools (added 2026-11-23)
 - `python tools/sigs/liftcheck.py --explain <rva>`: prints per-failed-check fix data (uncovered instruction ranges with disassembly, missing call quotes as verbatim lines, stub/TODO matches with line numbers, verify_oc mismatches).
 - `python tools/sigs/lift_scaffold.py <rva> [--out path]`: generates a starting-point C++ file + dossier skeleton from rdis output (LIFT marker, ABI placeholder, call quotes, basic-block range citations, static_assert placeholder, LIFT_FN registry, forward declarations for lift-set callees); the scaffold passes coverage/call-quote checks once LIFT-BODY markers are replaced.

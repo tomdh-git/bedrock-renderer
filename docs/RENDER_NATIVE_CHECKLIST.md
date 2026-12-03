@@ -2,20 +2,20 @@
 # Native render checklist: every render function lifted to our own verified source, then run as our own code
 
 <!-- STATUS:BEGIN -->
-## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-12-02)
-**Items: 1703 done / 1032 open.** Lifted code (L1, statically complete, liftcheck OK): **1248 of 3936 KB (31%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
-**Last change:** tick X4.6722cb0.c81
+## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-12-03)
+**Items: 1980 done / 755 open.** Lifted code (L1, statically complete, liftcheck OK): **1248 of 3936 KB (31%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
+**Last change:** chunk check failed; auto-hinted
 
 | Section | done | open | lifted bytes |
 |---|---|---|---|
 | X0 | 13 | 1 |  |
-| X1 | 176 | 71 | 88 / 322 KB (27%) |
-| X2 | 280 | 119 | 272 / 645 KB (42%) |
-| X3 | 110 | 56 | 95 / 214 KB (44%) |
-| X4 | 522 | 525 | 369 / 1523 KB (24%) |
-| X5 | 220 | 83 | 215 / 580 KB (37%) |
+| X1 | 177 | 70 | 88 / 322 KB (27%) |
+| X2 | 321 | 78 | 272 / 645 KB (42%) |
+| X3 | 113 | 53 | 95 / 214 KB (44%) |
+| X4 | 713 | 334 | 369 / 1523 KB (24%) |
+| X5 | 221 | 82 | 215 / 580 KB (37%) |
 | X6 | 0 | 6 |  |
-| X7 | 382 | 165 | 206 / 649 KB (31%) |
+| X7 | 422 | 125 | 206 / 649 KB (31%) |
 | XO | 0 | 6 |  |
 <!-- STATUS:END -->
 
@@ -168,7 +168,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc5f630 LIFT sub_bc5f630 (0xbc5f630, 0x178 bytes, depth 3, D0, 2 callees in set)
 - [x] X1.bc68e40.plan PLAN bgfx render-thread command buffer interpreter (40-way jump table): split 0xbc68e40..0xbc6a9c3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc68e40.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bc68e40.c00 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 1/2 range 0xbc68e40..0xbc6a600
-- [ ] X1.bc68e40.c01 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 2/2 range 0xbc6a600..0xbc6a9c3
+- [x] X1.bc68e40.c01 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 2/2 range 0xbc6a600..0xbc6a9c3 | DONE 2026-12-03 oc_U-EX1.bc68e40.c01.md gate OK
 - [ ] X1.bc68e40.asm LIFT ASSEMBLE bgfx render-thread command buffer interpreter (40-way jump table): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X1.bc73bf0 LIFT sub_bc73bf0 (0xbc73bf0, 0x2de bytes, depth 5, D0, 2 callees in set)
 - [ ] X1.bc73ed0 LIFT sub_bc73ed0 (0xbc73ed0, 0x24d bytes, depth 5, D0, 2 callees in set)
@@ -493,10 +493,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e81ac80 LIFT sub_e81ac80 (0xe81ac80, 0x18c bytes, depth 1, D0, 1 callees in set)
 - [ ] X2.e81bf30 LIFT TextureD3D12::create (dimensions, type, formats, mips; resource and views) (0xe81bf30, 0x1727 bytes, depth 1, D1, 3 callees in set)
 - [x] X2.e81e860.plan PLAN D3D12 graphics PSO builder: split 0xe81e860..0xe8204fa at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e81e860.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X2.e81e860.c00 LIFT CHUNK D3D12 graphics PSO builder part 1/4 range 0xe81e860..0xe81ef04
-- [ ] X2.e81e860.c01 LIFT CHUNK D3D12 graphics PSO builder part 2/4 range 0xe81ef04..0xe81f357
+- [x] X2.e81e860.c00 LIFT CHUNK D3D12 graphics PSO builder part 1/4 range 0xe81e860..0xe81ef04 | DONE 2026-12-03 oc_U-EX2.e81e860.c00.md gate OK
+- [x] X2.e81e860.c01 LIFT CHUNK D3D12 graphics PSO builder part 2/4 range 0xe81ef04..0xe81f357 | DONE 2026-12-03 oc_U-EX2.e81e860.c01.md gate OK
 - [ ] X2.e81e860.c02 LIFT CHUNK D3D12 graphics PSO builder part 3/4 range 0xe81f357..0xe81fd5b
-- [ ] X2.e81e860.c03 LIFT CHUNK D3D12 graphics PSO builder part 4/4 range 0xe81fd5b..0xe8204fa
+- [x] X2.e81e860.c03 LIFT CHUNK D3D12 graphics PSO builder part 4/4 range 0xe81fd5b..0xe8204fa | DONE 2026-12-03 oc_U-EX2.e81e860.c03.md gate OK
 - [ ] X2.e81e860.asm LIFT ASSEMBLE D3D12 graphics PSO builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e835d00 LIFT sub_e835d00 (0xe835d00, 0x1f1 bytes, depth 3, D0, 2 callees in set)
 - [x] X2.e836970 LIFT sub_e836970 (0xe836970, 0x334 bytes, depth 2, D0, 3 callees in set)
@@ -519,7 +519,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e80f630 LIFT sub_e80f630 (0xe80f630, 0x45 bytes, depth 0, D0, 2 callees in set)
 - [x] X2.e8102b0.plan PLAN device-lost / TDR handler (slot 7): split 0xe8102b0..0xe811bd4 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e8102b0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e8102b0.c00 LIFT CHUNK device-lost / TDR handler (slot 7) part 1/2 range 0xe8102b0..0xe811a1e
-- [ ] X2.e8102b0.c01 LIFT CHUNK device-lost / TDR handler (slot 7) part 2/2 range 0xe811a1e..0xe811bd4
+- [x] X2.e8102b0.c01 LIFT CHUNK device-lost / TDR handler (slot 7) part 2/2 range 0xe811a1e..0xe811bd4 | DONE 2026-12-03 oc_U-EX2.e8102b0.c01.md gate OK
 - [ ] X2.e8102b0.asm LIFT ASSEMBLE device-lost / TDR handler (slot 7): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e8146f0 LIFT sub_e8146f0 (0xe8146f0, 0x372 bytes, depth 0, D0, 3 callees in set)
 - [ ] X2.e815840 LIFT sub_e815840 (0xe815840, 0x3ae bytes, depth 0, D0, 6 callees in set)
@@ -590,11 +590,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e84b620 LIFT sub_e84b620 (0xe84b620, 0x351 bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e84e210.plan PLAN sub_e84e210: split 0xe84e210..0xe85428f at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e84e210.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e84e210.c00 LIFT CHUNK sub_e84e210 part 1/6 range 0xe84e210..0xe84f9e7
-- [ ] X2.e84e210.c01 LIFT CHUNK sub_e84e210 part 2/6 range 0xe84f9e7..0xe84ff63
+- [x] X2.e84e210.c01 LIFT CHUNK sub_e84e210 part 2/6 range 0xe84f9e7..0xe84ff63 | DONE 2026-12-03 oc_U-EX2.e84e210.c01.md gate OK
 - [ ] X2.e84e210.c02 LIFT CHUNK sub_e84e210 part 3/6 range 0xe84ff63..0xe851763
 - [ ] X2.e84e210.c03 LIFT CHUNK sub_e84e210 part 4/6 range 0xe851763..0xe852f63
 - [ ] X2.e84e210.c04 LIFT CHUNK sub_e84e210 part 5/6 range 0xe852f63..0xe854210
-- [ ] X2.e84e210.c05 LIFT CHUNK sub_e84e210 part 6/6 range 0xe854210..0xe85428f
+- [x] X2.e84e210.c05 LIFT CHUNK sub_e84e210 part 6/6 range 0xe854210..0xe85428f | DONE 2026-12-03 oc_U-EX2.e84e210.c05.md gate OK
 - [ ] X2.e84e210.asm LIFT ASSEMBLE sub_e84e210: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e86d7f0 LIFT sub_e86d7f0 (0xe86d7f0, 0xfd6 bytes, depth 1, D0, 8 callees in set)
 - [ ] X2.e86ff10 LIFT material setFlag (define -> flag table) (0xe86ff10, 0x39a bytes, depth 2, D0, 5 callees in set)
@@ -605,26 +605,26 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e821120.plan PLAN D3D12 draw executor (per-job item loop): split 0xe821120..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e821120.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e821120.c00 LIFT CHUNK D3D12 draw executor (per-job item loop) part 1/16 range 0xe821120..0xe8221f5
 - [ ] X2.e821120.c01 LIFT CHUNK D3D12 draw executor (per-job item loop) part 2/16 range 0xe8221f5..0xe822c68
-- [ ] X2.e821120.c02 LIFT CHUNK D3D12 draw executor (per-job item loop) part 3/16 range 0xe822c68..0xe8232a0
+- [x] X2.e821120.c02 LIFT CHUNK D3D12 draw executor (per-job item loop) part 3/16 range 0xe822c68..0xe8232a0 | DONE 2026-12-03 oc_U-EX2.e821120.c02.md gate OK
 - [ ] X2.e821120.c03 LIFT CHUNK D3D12 draw executor (per-job item loop) part 4/16 range 0xe8232a0..0xe82497a
 - [ ] X2.e821120.c04 LIFT CHUNK D3D12 draw executor (per-job item loop) part 5/16 range 0xe82497a..0xe825b0c
-- [ ] X2.e821120.c05 LIFT CHUNK D3D12 draw executor (per-job item loop) part 6/16 range 0xe825b0c..0xe82609e
+- [x] X2.e821120.c05 LIFT CHUNK D3D12 draw executor (per-job item loop) part 6/16 range 0xe825b0c..0xe82609e | DONE 2026-12-03 oc_U-EX2.e821120.c05.md gate OK
 - [ ] X2.e821120.c06 LIFT CHUNK D3D12 draw executor (per-job item loop) part 7/16 range 0xe82609e..0xe82719f
 - [ ] X2.e821120.c07 LIFT CHUNK D3D12 draw executor (per-job item loop) part 8/16 range 0xe82719f..0xe827f3a
 - [ ] X2.e821120.c08 LIFT CHUNK D3D12 draw executor (per-job item loop) part 9/16 range 0xe827f3a..0xe828d3b
 - [ ] X2.e821120.c09 LIFT CHUNK D3D12 draw executor (per-job item loop) part 10/16 range 0xe828d3b..0xe829b50
-- [ ] X2.e821120.c10 LIFT CHUNK D3D12 draw executor (per-job item loop) part 11/16 range 0xe829b50..0xe829cd2
+- [x] X2.e821120.c10 LIFT CHUNK D3D12 draw executor (per-job item loop) part 11/16 range 0xe829b50..0xe829cd2 | DONE 2026-12-03 oc_U-EX2.e821120.c10.md gate OK
 - [ ] X2.e821120.c11 LIFT CHUNK D3D12 draw executor (per-job item loop) part 12/16 range 0xe829cd2..0xe82a49e
 - [ ] X2.e821120.c12 LIFT CHUNK D3D12 draw executor (per-job item loop) part 13/16 range 0xe82a49e..0xe82b341
 - [ ] X2.e821120.c13 LIFT CHUNK D3D12 draw executor (per-job item loop) part 14/16 range 0xe82b341..0xe82c40f
 - [ ] X2.e821120.c14 LIFT CHUNK D3D12 draw executor (per-job item loop) part 15/16 range 0xe82c40f..0xe82d110
-- [ ] X2.e821120.c15 LIFT CHUNK D3D12 draw executor (per-job item loop) part 16/16 range 0xe82d110..0xe82d4e3
+- [x] X2.e821120.c15 LIFT CHUNK D3D12 draw executor (per-job item loop) part 16/16 range 0xe82d110..0xe82d4e3 | DONE 2026-12-03 oc_U-EX2.e821120.c15.md gate OK
 - [ ] X2.e821120.asm LIFT ASSEMBLE D3D12 draw executor (per-job item loop): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e82e230.plan PLAN RendererContextD3D12::submit (slot 50, base): split 0xe82e230..0xe832fc1 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e82e230.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X2.e82e230.c00 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 1/4 range 0xe82e230..0xe82fa30
 - [ ] X2.e82e230.c01 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 2/4 range 0xe82fa30..0xe831230
 - [ ] X2.e82e230.c02 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 3/4 range 0xe831230..0xe832a30
-- [ ] X2.e82e230.c03 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 4/4 range 0xe832a30..0xe832fc1
+- [x] X2.e82e230.c03 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 4/4 range 0xe832a30..0xe832fc1 | DONE 2026-12-03 oc_U-EX2.e82e230.c03.md gate OK
 - [ ] X2.e82e230.asm LIFT ASSEMBLE RendererContextD3D12::submit (slot 50, base): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X2.e83c630 LIFT sub_e83c630 (0xe83c630, 0x2d bytes, depth 0, D0, 1 callees in set)
 - [x] X2.e83d210 LIFT RTX createIndexBuffer override (track handle for RTX) (0xe83d210, 0x47 bytes, depth 0, D2, 1 callees in set)
@@ -649,7 +649,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e870870.c02 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 3/48 range 0xe871a31..0xe871a36
 - [x] X2.e870870.c03 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 4/48 range 0xe871a36..0xe871a39
 - [ ] X2.e870870.c04 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 5/48 range 0xe871a39..0xe872101
-- [ ] X2.e870870.c05 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 6/48 range 0xe872101..0xe87211a
+- [x] X2.e870870.c05 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 6/48 range 0xe872101..0xe87211a | DONE 2026-12-02 oc_U-EX2.e870870.c05.md gate OK
 - [x] X2.e870870.c06 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 7/48 range 0xe87211a..0xe872123 | DONE 2026-12-02 oc_U-EX2.e870870.c06.md gate OK
 - [x] X2.e870870.c07 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 8/48 range 0xe872123..0xe87212a | DONE 2026-12-02 oc_U-EX2.e870870.c07.md gate OK
 - [x] X2.e870870.c08 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 9/48 range 0xe87212a..0xe87212f
@@ -657,41 +657,41 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e870870.c10 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 11/48 range 0xe87213b..0xe872142 | DONE 2026-12-02 oc_U-EX2.e870870.c10.md gate OK
 - [x] X2.e870870.c11 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 12/48 range 0xe872142..0xe872147
 - [x] X2.e870870.c12 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 13/48 range 0xe872147..0xe87214a
-- [ ] X2.e870870.c13 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 14/48 range 0xe87214a..0xe87216f
+- [x] X2.e870870.c13 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 14/48 range 0xe87214a..0xe87216f | DONE 2026-12-02 oc_U-EX2.e870870.c13.md gate OK
 - [ ] X2.e870870.c14 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 15/48 range 0xe87216f..0xe8730eb
 - [x] X2.e870870.c15 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 16/48 range 0xe8730eb..0xe8730f4 | DONE 2026-12-02 oc_U-EX2.e870870.c15.md gate OK
-- [ ] X2.e870870.c16 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 17/48 range 0xe8730f4..0xe87311f
-- [ ] X2.e870870.c17 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 18/48 range 0xe87311f..0xe87314b
-- [ ] X2.e870870.c18 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 19/48 range 0xe87314b..0xe873177
-- [ ] X2.e870870.c19 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 20/48 range 0xe873177..0xe8731a3
-- [ ] X2.e870870.c20 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 21/48 range 0xe8731a3..0xe8731cf
-- [ ] X2.e870870.c21 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 22/48 range 0xe8731cf..0xe8731fb
-- [ ] X2.e870870.c22 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 23/48 range 0xe8731fb..0xe873227
-- [ ] X2.e870870.c23 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 24/48 range 0xe873227..0xe873253
-- [ ] X2.e870870.c24 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 25/48 range 0xe873253..0xe87327f
-- [ ] X2.e870870.c25 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 26/48 range 0xe87327f..0xe8732ab
-- [ ] X2.e870870.c26 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 27/48 range 0xe8732ab..0xe8732d7
-- [ ] X2.e870870.c27 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 28/48 range 0xe8732d7..0xe873303
-- [ ] X2.e870870.c28 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 29/48 range 0xe873303..0xe87332f
+- [x] X2.e870870.c16 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 17/48 range 0xe8730f4..0xe87311f | DONE 2026-12-02 oc_U-EX2.e870870.c16.md gate OK
+- [x] X2.e870870.c17 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 18/48 range 0xe87311f..0xe87314b | DONE 2026-12-02 oc_U-EX2.e870870.c17.md gate OK
+- [x] X2.e870870.c18 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 19/48 range 0xe87314b..0xe873177 | DONE 2026-12-02 oc_U-EX2.e870870.c18.md gate OK
+- [x] X2.e870870.c19 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 20/48 range 0xe873177..0xe8731a3 | DONE 2026-12-02 oc_U-EX2.e870870.c19.md gate OK
+- [x] X2.e870870.c20 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 21/48 range 0xe8731a3..0xe8731cf | DONE 2026-12-02 oc_U-EX2.e870870.c20.md gate OK
+- [x] X2.e870870.c21 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 22/48 range 0xe8731cf..0xe8731fb | DONE 2026-12-02 oc_U-EX2.e870870.c21.md gate OK
+- [x] X2.e870870.c22 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 23/48 range 0xe8731fb..0xe873227 | DONE 2026-12-02 oc_U-EX2.e870870.c22.md gate OK
+- [x] X2.e870870.c23 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 24/48 range 0xe873227..0xe873253 | DONE 2026-12-02 oc_U-EX2.e870870.c23.md gate OK
+- [x] X2.e870870.c24 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 25/48 range 0xe873253..0xe87327f | DONE 2026-12-02 oc_U-EX2.e870870.c24.md gate OK
+- [x] X2.e870870.c25 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 26/48 range 0xe87327f..0xe8732ab | DONE 2026-12-02 oc_U-EX2.e870870.c25.md gate OK
+- [x] X2.e870870.c26 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 27/48 range 0xe8732ab..0xe8732d7 | DONE 2026-12-02 oc_U-EX2.e870870.c26.md gate OK
+- [x] X2.e870870.c27 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 28/48 range 0xe8732d7..0xe873303 | DONE 2026-12-02 oc_U-EX2.e870870.c27.md gate OK
+- [x] X2.e870870.c28 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 29/48 range 0xe873303..0xe87332f | DONE 2026-12-02 oc_U-EX2.e870870.c28.md gate OK
 - [x] X2.e870870.c29 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 30/48 range 0xe87332f..0xe87333c | DONE 2026-12-02 oc_U-EX2.e870870.c29.md gate OK
 - [x] X2.e870870.c30 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 31/48 range 0xe87333c..0xe873349 | DONE 2026-12-02 oc_U-EX2.e870870.c30.md gate OK
 - [x] X2.e870870.c31 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 32/48 range 0xe873349..0xe87334f
-- [ ] X2.e870870.c32 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 33/48 range 0xe87334f..0xe87337b
-- [ ] X2.e870870.c33 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 34/48 range 0xe87337b..0xe8733a7
+- [x] X2.e870870.c32 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 33/48 range 0xe87334f..0xe87337b | DONE 2026-12-02 oc_U-EX2.e870870.c32.md gate OK
+- [x] X2.e870870.c33 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 34/48 range 0xe87337b..0xe8733a7 | DONE 2026-12-02 oc_U-EX2.e870870.c33.md gate OK
 - [x] X2.e870870.c34 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 35/48 range 0xe8733a7..0xe8733ad
-- [ ] X2.e870870.c35 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 36/48 range 0xe8733ad..0xe8733d9
-- [ ] X2.e870870.c36 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 37/48 range 0xe8733d9..0xe873405
-- [ ] X2.e870870.c37 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 38/48 range 0xe873405..0xe873431
-- [ ] X2.e870870.c38 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 39/48 range 0xe873431..0xe87345d
-- [ ] X2.e870870.c39 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 40/48 range 0xe87345d..0xe873489
-- [ ] X2.e870870.c40 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 41/48 range 0xe873489..0xe8734b5
-- [ ] X2.e870870.c41 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 42/48 range 0xe8734b5..0xe8734e1
-- [ ] X2.e870870.c42 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 43/48 range 0xe8734e1..0xe87350d
-- [ ] X2.e870870.c43 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 44/48 range 0xe87350d..0xe873539
-- [ ] X2.e870870.c44 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 45/48 range 0xe873539..0xe873565
-- [ ] X2.e870870.c45 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 46/48 range 0xe873565..0xe873591
-- [ ] X2.e870870.c46 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 47/48 range 0xe873591..0xe8735bd
-- [ ] X2.e870870.c47 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 48/48 range 0xe8735bd..0xe8735ea
+- [x] X2.e870870.c35 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 36/48 range 0xe8733ad..0xe8733d9 | DONE 2026-12-02 oc_U-EX2.e870870.c35.md gate OK
+- [x] X2.e870870.c36 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 37/48 range 0xe8733d9..0xe873405 | DONE 2026-12-02 oc_U-EX2.e870870.c36.md gate OK
+- [x] X2.e870870.c37 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 38/48 range 0xe873405..0xe873431 | DONE 2026-12-02 oc_U-EX2.e870870.c37.md gate OK
+- [x] X2.e870870.c38 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 39/48 range 0xe873431..0xe87345d | DONE 2026-12-02 oc_U-EX2.e870870.c38.md gate OK
+- [x] X2.e870870.c39 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 40/48 range 0xe87345d..0xe873489 | DONE 2026-12-02 oc_U-EX2.e870870.c39.md gate OK
+- [x] X2.e870870.c40 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 41/48 range 0xe873489..0xe8734b5 | DONE 2026-12-02 oc_U-EX2.e870870.c40.md gate OK
+- [x] X2.e870870.c41 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 42/48 range 0xe8734b5..0xe8734e1 | DONE 2026-12-02 oc_U-EX2.e870870.c41.md gate OK
+- [x] X2.e870870.c42 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 43/48 range 0xe8734e1..0xe87350d | DONE 2026-12-02 oc_U-EX2.e870870.c42.md gate OK
+- [x] X2.e870870.c43 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 44/48 range 0xe87350d..0xe873539 | DONE 2026-12-02 oc_U-EX2.e870870.c43.md gate OK
+- [x] X2.e870870.c44 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 45/48 range 0xe873539..0xe873565 | DONE 2026-12-02 oc_U-EX2.e870870.c44.md gate OK
+- [x] X2.e870870.c45 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 46/48 range 0xe873565..0xe873591 | DONE 2026-12-02 oc_U-EX2.e870870.c45.md gate OK
+- [x] X2.e870870.c46 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 47/48 range 0xe873591..0xe8735bd | DONE 2026-12-02 oc_U-EX2.e870870.c46.md gate OK
+- [x] X2.e870870.c47 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 48/48 range 0xe8735bd..0xe8735ea | DONE 2026-12-02 oc_U-EX2.e870870.c47.md gate OK
 - [ ] X2.e870870.asm LIFT ASSEMBLE Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X2.e83c390 LIFT draw executor wrapper (job launch) (0xe83c390, 0xd0 bytes, depth 0, D1, 1 callees in set)
 - [ ] X2.e83d440 LIFT RendererContextD3D12 RTX submit override (slot 50) (0xe83d440, 0x381 bytes, depth 0, D1, 7 callees in set)
@@ -827,10 +827,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c25a540 LIFT sub_c25a540 (0xc25a540, 0x2e9 bytes, depth 2, D0, 1 callees in set)
 - [ ] X3.c25c190 LIFT sub_c25c190 (0xc25c190, 0x3a8 bytes, depth 1, D0, 3 callees in set)
 - [x] X3.c25cd00.plan PLAN sub_c25cd00: split 0xc25cd00..0xc25ea8b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/c25cd00.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X3.c25cd00.c00 LIFT CHUNK sub_c25cd00 part 1/4 range 0xc25cd00..0xc25cd80
+- [x] X3.c25cd00.c00 LIFT CHUNK sub_c25cd00 part 1/4 range 0xc25cd00..0xc25cd80 | DONE 2026-12-03 oc_U-EX3.c25cd00.c00.md gate OK
 - [ ] X3.c25cd00.c01 LIFT CHUNK sub_c25cd00 part 2/4 range 0xc25cd80..0xc25e4f5
-- [ ] X3.c25cd00.c02 LIFT CHUNK sub_c25cd00 part 3/4 range 0xc25e4f5..0xc25e8c6
-- [ ] X3.c25cd00.c03 LIFT CHUNK sub_c25cd00 part 4/4 range 0xc25e8c6..0xc25ea8b
+- [x] X3.c25cd00.c02 LIFT CHUNK sub_c25cd00 part 3/4 range 0xc25e4f5..0xc25e8c6 | DONE 2026-12-03 oc_U-EX3.c25cd00.c02.md gate OK
+- [x] X3.c25cd00.c03 LIFT CHUNK sub_c25cd00 part 4/4 range 0xc25e8c6..0xc25ea8b | DONE 2026-12-03 oc_U-EX3.c25cd00.c03.md gate OK
 - [ ] X3.c25cd00.asm LIFT ASSEMBLE sub_c25cd00: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X3.c28b100 LIFT loader destructor (0xc28b100, 0x529 bytes, depth 3, D1, 3 callees in set)
 - [x] X3.c28f840 LIFT sub_c28f840 (0xc28f840, 0x112 bytes, depth 1, D0, 2 callees in set)
@@ -1269,10 +1269,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.661a1d0 LIFT sub_661a1d0 (0x661a1d0, 0x9b bytes, depth 0, D0, 2 callees in set)
 - [x] X4.6622610 LIFT ResourceLoader::processPending (merge, take pending, run, continuations), fully reversed (0x6622610, 0x1c8 bytes, depth 1, D2, 2 callees in set)
 - [x] X4.6634db0.plan PLAN sub_6634db0: split 0x6634db0..0x6636d13 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6634db0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.6634db0.c00 LIFT CHUNK sub_6634db0 part 1/4 range 0x6634db0..0x6635385
+- [x] X4.6634db0.c00 LIFT CHUNK sub_6634db0 part 1/4 range 0x6634db0..0x6635385 | DONE 2026-12-03 oc_U-EX4.6634db0.c00.md gate OK
 - [ ] X4.6634db0.c01 LIFT CHUNK sub_6634db0 part 2/4 range 0x6635385..0x66361c0
 - [ ] X4.6634db0.c02 LIFT CHUNK sub_6634db0 part 3/4 range 0x66361c0..0x6636c16
-- [ ] X4.6634db0.c03 LIFT CHUNK sub_6634db0 part 4/4 range 0x6636c16..0x6636d13
+- [x] X4.6634db0.c03 LIFT CHUNK sub_6634db0 part 4/4 range 0x6636c16..0x6636d13 | DONE 2026-12-03 oc_U-EX4.6634db0.c03.md gate OK
 - [ ] X4.6634db0.asm LIFT ASSEMBLE sub_6634db0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6639bf0 LIFT sub_6639bf0 (0x6639bf0, 0x174 bytes, depth 0, D0, 2 callees in set)
 - [x] X4.6639df0 LIFT sub_6639df0 (0x6639df0, 0x88 bytes, depth 0, D0, 2 callees in set)
@@ -1325,10 +1325,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6640d80.c00 LIFT CHUNK Light group visitor, dispatch reversed part 1/4 range 0x6640d80..0x6642580
 - [ ] X4.6640d80.c01 LIFT CHUNK Light group visitor, dispatch reversed part 2/4 range 0x6642580..0x6643ce6
 - [ ] X4.6640d80.c02 LIFT CHUNK Light group visitor, dispatch reversed part 3/4 range 0x6643ce6..0x6644d1c
-- [ ] X4.6640d80.c03 LIFT CHUNK Light group visitor, dispatch reversed part 4/4 range 0x6644d1c..0x6644d9a
+- [x] X4.6640d80.c03 LIFT CHUNK Light group visitor, dispatch reversed part 4/4 range 0x6644d1c..0x6644d9a | DONE 2026-12-03 oc_U-EX4.6640d80.c03.md gate OK
 - [ ] X4.6640d80.asm LIFT ASSEMBLE Light group visitor, dispatch reversed: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6687c70.plan PLAN sub_6687c70: split 0x6687c70..0x6689920 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6687c70.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.6687c70.c00 LIFT CHUNK sub_6687c70 part 1/2 range 0x6687c70..0x6688157
+- [x] X4.6687c70.c00 LIFT CHUNK sub_6687c70 part 1/2 range 0x6687c70..0x6688157 | DONE 2026-12-03 oc_U-EX4.6687c70.c00.md gate OK
 - [ ] X4.6687c70.c01 LIFT CHUNK sub_6687c70 part 2/2 range 0x6688157..0x6689920
 - [ ] X4.6687c70.asm LIFT ASSEMBLE sub_6687c70: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.668a140 LIFT sub_668a140 (0x668a140, 0x3f6 bytes, depth 2, D0, 5 callees in set)
@@ -1423,7 +1423,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.668a700 LIFT sub_668a700 (0x668a700, 0x2a4 bytes, depth 2, D0, 1 callees in set)
 - [x] X4.668f080.plan PLAN sub_668f080: split 0x668f080..0x6690cca at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/668f080.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.668f080.c00 LIFT CHUNK sub_668f080 part 1/3 range 0x668f080..0x668fc02
-- [ ] X4.668f080.c01 LIFT CHUNK sub_668f080 part 2/3 range 0x668fc02..0x66903aa
+- [x] X4.668f080.c01 LIFT CHUNK sub_668f080 part 2/3 range 0x668fc02..0x66903aa | DONE 2026-12-03 oc_U-EX4.668f080.c01.md gate OK
 - [ ] X4.668f080.c02 LIFT CHUNK sub_668f080 part 3/3 range 0x66903aa..0x6690cca
 - [ ] X4.668f080.asm LIFT ASSEMBLE sub_668f080: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6693850 LIFT sub_6693850 (0x6693850, 0xb87 bytes, depth 1, D0, 3 callees in set)
@@ -1439,14 +1439,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67e2190 LIFT sub_67e2190 (0x67e2190, 0x1ea bytes, depth 2, D0, 3 callees in set)
 - [x] X4.539b7c0.plan PLAN insert<BlockSelectionOverlayBlockEntity>: split 0x539b7c0..0x539d3c0 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/539b7c0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.539b7c0.c00 LIFT CHUNK insert<BlockSelectionOverlayBlockEntity> part 1/2 range 0x539b7c0..0x539cf50
-- [ ] X4.539b7c0.c01 LIFT CHUNK insert<BlockSelectionOverlayBlockEntity> part 2/2 range 0x539cf50..0x539d3c0
+- [x] X4.539b7c0.c01 LIFT CHUNK insert<BlockSelectionOverlayBlockEntity> part 2/2 range 0x539cf50..0x539d3c0 | DONE 2026-12-03 oc_U-EX4.539b7c0.c01.md gate OK
 - [ ] X4.539b7c0.asm LIFT ASSEMBLE insert<BlockSelectionOverlayBlockEntity>: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.6609f20 LIFT sub_6609f20 (0x6609f20, 0xecb bytes, depth 2, D0, 3 callees in set)
 - [ ] X4.6632fd0 LIFT sub_6632fd0 (0x6632fd0, 0x1531 bytes, depth 1, D0, 18 callees in set)
 - [x] X4.6694660.plan PLAN sub_6694660: split 0x6694660..0x6697c05 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6694660.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.6694660.c00 LIFT CHUNK sub_6694660 part 1/3 range 0x6694660..0x6695e31
 - [ ] X4.6694660.c01 LIFT CHUNK sub_6694660 part 2/3 range 0x6695e31..0x6697616
-- [ ] X4.6694660.c02 LIFT CHUNK sub_6694660 part 3/3 range 0x6697616..0x6697c05
+- [x] X4.6694660.c02 LIFT CHUNK sub_6694660 part 3/3 range 0x6697616..0x6697c05 | DONE 2026-12-03 oc_U-EX4.6694660.c02.md gate OK
 - [ ] X4.6694660.asm LIFT ASSEMBLE sub_6694660: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66a08b0 LIFT sub_66a08b0 (0x66a08b0, 0x531 bytes, depth 1, D0, 3 callees in set)
 - [ ] X4.67c0970 LIFT sub_67c0970 (0x67c0970, 0x106 bytes, depth 1, D0, 1 callees in set)
@@ -1463,7 +1463,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.661f200.plan PLAN sub_661f200: split 0x661f200..0x6621df9 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/661f200.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.661f200.c00 LIFT CHUNK sub_661f200 part 1/3 range 0x661f200..0x6620630
 - [ ] X4.661f200.c01 LIFT CHUNK sub_661f200 part 2/3 range 0x6620630..0x6621c01
-- [ ] X4.661f200.c02 LIFT CHUNK sub_661f200 part 3/3 range 0x6621c01..0x6621df9
+- [x] X4.661f200.c02 LIFT CHUNK sub_661f200 part 3/3 range 0x6621c01..0x6621df9 | DONE 2026-12-03 oc_U-EX4.661f200.c02.md gate OK
 - [ ] X4.661f200.asm LIFT ASSEMBLE sub_661f200: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6637830 LIFT sub_6637830 (0x6637830, 0x1ae bytes, depth 1, D0, 4 callees in set)
 - [x] X4.66a0f60 LIFT sub_66a0f60 (0x66a0f60, 0x3ba bytes, depth 1, D0, 5 callees in set)
@@ -1476,7 +1476,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.5369b30.c00 LIFT CHUNK sub_5369b30 part 1/4 range 0x5369b30..0x536b330
 - [ ] X4.5369b30.c01 LIFT CHUNK sub_5369b30 part 2/4 range 0x536b330..0x536cb30
 - [ ] X4.5369b30.c02 LIFT CHUNK sub_5369b30 part 3/4 range 0x536cb30..0x536e330
-- [ ] X4.5369b30.c03 LIFT CHUNK sub_5369b30 part 4/4 range 0x536e330..0x536e6cc
+- [x] X4.5369b30.c03 LIFT CHUNK sub_5369b30 part 4/4 range 0x536e330..0x536e6cc | DONE 2026-12-03 oc_U-EX4.5369b30.c03.md gate OK
 - [ ] X4.5369b30.asm LIFT ASSEMBLE sub_5369b30: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.661a400 LIFT sub_661a400 (0x661a400, 0x2e6 bytes, depth 0, D0, 3 callees in set)
 - [x] X4.66742f0.plan PLAN Editor group visitor, dispatch reversed: split 0x66742f0..0x667e281 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66742f0.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -1500,16 +1500,16 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6698e30.c03 LIFT CHUNK ItemInHand extractor part 4/7 range 0x669c2a6..0x669cc4b
 - [ ] X4.6698e30.c04 LIFT CHUNK ItemInHand extractor part 5/7 range 0x669cc4b..0x669d983
 - [ ] X4.6698e30.c05 LIFT CHUNK ItemInHand extractor part 6/7 range 0x669d983..0x669e78d
-- [ ] X4.6698e30.c06 LIFT CHUNK ItemInHand extractor part 7/7 range 0x669e78d..0x669ede4
+- [x] X4.6698e30.c06 LIFT CHUNK ItemInHand extractor part 7/7 range 0x669e78d..0x669ede4 | DONE 2026-12-03 oc_U-EX4.6698e30.c06.md gate OK
 - [ ] X4.6698e30.asm LIFT ASSEMBLE ItemInHand extractor: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66a6830.plan PLAN Shadow volume builder: split 0x66a6830..0x66a88c7 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66a6830.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66a6830.c00 LIFT CHUNK Shadow volume builder part 1/3 range 0x66a6830..0x66a7cc8
 - [ ] X4.66a6830.c01 LIFT CHUNK Shadow volume builder part 2/3 range 0x66a7cc8..0x66a861f
-- [ ] X4.66a6830.c02 LIFT CHUNK Shadow volume builder part 3/3 range 0x66a861f..0x66a88c7
+- [x] X4.66a6830.c02 LIFT CHUNK Shadow volume builder part 3/3 range 0x66a861f..0x66a88c7 | DONE 2026-12-03 oc_U-EX4.66a6830.c02.md gate OK
 - [ ] X4.66a6830.asm LIFT ASSEMBLE Shadow volume builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66a9d50.plan PLAN sub_66a9d50: split 0x66a9d50..0x66ab74d at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66a9d50.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66a9d50.c00 LIFT CHUNK sub_66a9d50 part 1/2 range 0x66a9d50..0x66ab544
-- [ ] X4.66a9d50.c01 LIFT CHUNK sub_66a9d50 part 2/2 range 0x66ab544..0x66ab74d
+- [x] X4.66a9d50.c01 LIFT CHUNK sub_66a9d50 part 2/2 range 0x66ab544..0x66ab74d | DONE 2026-12-03 oc_U-EX4.66a9d50.c01.md gate OK
 - [ ] X4.66a9d50.asm LIFT ASSEMBLE sub_66a9d50: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66b2de0.plan PLAN sub_66b2de0: split 0x66b2de0..0x66b759c at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66b2de0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66b2de0.c00 LIFT CHUNK sub_66b2de0 part 1/6 range 0x66b2de0..0x66b3b7a
@@ -1517,7 +1517,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66b2de0.c02 LIFT CHUNK sub_66b2de0 part 3/6 range 0x66b4855..0x66b53ca
 - [ ] X4.66b2de0.c03 LIFT CHUNK sub_66b2de0 part 4/6 range 0x66b53ca..0x66b6b4c
 - [ ] X4.66b2de0.c04 LIFT CHUNK sub_66b2de0 part 5/6 range 0x66b6b4c..0x66b731a
-- [ ] X4.66b2de0.c05 LIFT CHUNK sub_66b2de0 part 6/6 range 0x66b731a..0x66b759c
+- [x] X4.66b2de0.c05 LIFT CHUNK sub_66b2de0 part 6/6 range 0x66b731a..0x66b759c | DONE 2026-12-03 oc_U-EX4.66b2de0.c05.md gate OK
 - [ ] X4.66b2de0.asm LIFT ASSEMBLE sub_66b2de0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66d9af0.plan PLAN batch-actor extractor: split 0x66d9af0..0x66e26a7 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66d9af0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66d9af0.c00 LIFT CHUNK batch-actor extractor part 1/6 range 0x66d9af0..0x66db2e1
@@ -1532,7 +1532,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6674050 LIFT FrameBuilder insert wrapper (Editor group, slot) (0x6674050, 0x214 bytes, depth 0, D2, 4 callees in set)
 - [x] X4.66e75f0.plan PLAN BlockSelectionOverlayBlockEntity extractor (Item tag 8 handler): split 0x66e75f0..0x66e92fc at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66e75f0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66e75f0.c00 LIFT CHUNK BlockSelectionOverlayBlockEntity extractor (Item tag 8 handler) part 1/2 range 0x66e75f0..0x66e8de7
-- [ ] X4.66e75f0.c01 LIFT CHUNK BlockSelectionOverlayBlockEntity extractor (Item tag 8 handler) part 2/2 range 0x66e8de7..0x66e92fc
+- [x] X4.66e75f0.c01 LIFT CHUNK BlockSelectionOverlayBlockEntity extractor (Item tag 8 handler) part 2/2 range 0x66e8de7..0x66e92fc | DONE 2026-12-03 oc_U-EX4.66e75f0.c01.md gate OK
 - [ ] X4.66e75f0.asm LIFT ASSEMBLE BlockSelectionOverlayBlockEntity extractor (Item tag 8 handler): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.670b6e0.plan PLAN RenderChunkFogAlpha draw-builder: split 0x670b6e0..0x6713c64 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/670b6e0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.670b6e0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/6 range 0x670b6e0..0x670c75a
@@ -1543,213 +1543,213 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.670b6e0.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/6 range 0x671254d..0x6713c64
 - [ ] X4.670b6e0.asm LIFT ASSEMBLE RenderChunkFogAlpha draw-builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6722cb0.plan PLAN RenderChunkFogAlpha draw-builder: split 0x6722cb0..0x672a464 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6722cb0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.6722cb0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/207 range 0x6722cb0..0x6722d79
-- [ ] X4.6722cb0.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/207 range 0x6722d79..0x6722de0
-- [ ] X4.6722cb0.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/207 range 0x6722de0..0x6722df5
-- [ ] X4.6722cb0.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/207 range 0x6722df5..0x6722e2d
+- [x] X4.6722cb0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/207 range 0x6722cb0..0x6722d79 | DONE 2026-12-03 oc_U-EX4.6722cb0.c00.md gate OK
+- [x] X4.6722cb0.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/207 range 0x6722d79..0x6722de0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c01.md gate OK
+- [x] X4.6722cb0.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/207 range 0x6722de0..0x6722df5 | DONE 2026-12-02 oc_U-EX4.6722cb0.c02.md gate OK
+- [x] X4.6722cb0.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/207 range 0x6722df5..0x6722e2d | DONE 2026-12-03 oc_U-EX4.6722cb0.c03.md gate OK
 - [x] X4.6722cb0.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/207 range 0x6722e2d..0x6722e34 | DONE 2026-12-02 oc_U-EX4.6722cb0.c04.md gate OK
-- [ ] X4.6722cb0.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/207 range 0x6722e34..0x6722ef2
-- [ ] X4.6722cb0.c06 LIFT CHUNK RenderChunkFogAlpha draw-builder part 7/207 range 0x6722ef2..0x6722fdc
+- [x] X4.6722cb0.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/207 range 0x6722e34..0x6722ef2 | DONE 2026-12-03 oc_U-EX4.6722cb0.c05.md gate OK
+- [x] X4.6722cb0.c06 LIFT CHUNK RenderChunkFogAlpha draw-builder part 7/207 range 0x6722ef2..0x6722fdc | DONE 2026-12-03 oc_U-EX4.6722cb0.c06.md gate OK
 - [x] X4.6722cb0.c07 LIFT CHUNK RenderChunkFogAlpha draw-builder part 8/207 range 0x6722fdc..0x6722ff0 | DONE 2026-12-02 oc_U-EX4.6722cb0.c07.md gate OK
-- [ ] X4.6722cb0.c08 LIFT CHUNK RenderChunkFogAlpha draw-builder part 9/207 range 0x6722ff0..0x67230b0
-- [ ] X4.6722cb0.c09 LIFT CHUNK RenderChunkFogAlpha draw-builder part 10/207 range 0x67230b0..0x67230be
+- [x] X4.6722cb0.c08 LIFT CHUNK RenderChunkFogAlpha draw-builder part 9/207 range 0x6722ff0..0x67230b0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c08.md gate OK
+- [x] X4.6722cb0.c09 LIFT CHUNK RenderChunkFogAlpha draw-builder part 10/207 range 0x67230b0..0x67230be | DONE 2026-12-02 oc_U-EX4.6722cb0.c09.md gate OK
 - [x] X4.6722cb0.c10 LIFT CHUNK RenderChunkFogAlpha draw-builder part 11/207 range 0x67230be..0x67230c2
 - [ ] X4.6722cb0.c11 LIFT CHUNK RenderChunkFogAlpha draw-builder part 12/207 range 0x67230c2..0x6724872
-- [ ] X4.6722cb0.c12 LIFT CHUNK RenderChunkFogAlpha draw-builder part 13/207 range 0x6724872..0x6724a2f
+- [x] X4.6722cb0.c12 LIFT CHUNK RenderChunkFogAlpha draw-builder part 13/207 range 0x6724872..0x6724a2f | DONE 2026-12-03 oc_U-EX4.6722cb0.c12.md gate OK
 - [x] X4.6722cb0.c13 LIFT CHUNK RenderChunkFogAlpha draw-builder part 14/207 range 0x6724a2f..0x6724a43 | DONE 2026-12-02 oc_U-EX4.6722cb0.c13.md gate OK
-- [ ] X4.6722cb0.c14 LIFT CHUNK RenderChunkFogAlpha draw-builder part 15/207 range 0x6724a43..0x6724b3a
+- [x] X4.6722cb0.c14 LIFT CHUNK RenderChunkFogAlpha draw-builder part 15/207 range 0x6724a43..0x6724b3a | DONE 2026-12-03 oc_U-EX4.6722cb0.c14.md gate OK
 - [x] X4.6722cb0.c15 LIFT CHUNK RenderChunkFogAlpha draw-builder part 16/207 range 0x6724b3a..0x6724b4e | DONE 2026-12-02 oc_U-EX4.6722cb0.c15.md gate OK
-- [ ] X4.6722cb0.c16 LIFT CHUNK RenderChunkFogAlpha draw-builder part 17/207 range 0x6724b4e..0x6724c3b
+- [x] X4.6722cb0.c16 LIFT CHUNK RenderChunkFogAlpha draw-builder part 17/207 range 0x6724b4e..0x6724c3b | DONE 2026-12-03 oc_U-EX4.6722cb0.c16.md gate OK
 - [x] X4.6722cb0.c17 LIFT CHUNK RenderChunkFogAlpha draw-builder part 18/207 range 0x6724c3b..0x6724c4f | DONE 2026-12-02 oc_U-EX4.6722cb0.c17.md gate OK
-- [ ] X4.6722cb0.c18 LIFT CHUNK RenderChunkFogAlpha draw-builder part 19/207 range 0x6724c4f..0x6724d3c
+- [x] X4.6722cb0.c18 LIFT CHUNK RenderChunkFogAlpha draw-builder part 19/207 range 0x6724c4f..0x6724d3c | DONE 2026-12-03 oc_U-EX4.6722cb0.c18.md gate OK
 - [x] X4.6722cb0.c19 LIFT CHUNK RenderChunkFogAlpha draw-builder part 20/207 range 0x6724d3c..0x6724d50 | DONE 2026-12-02 oc_U-EX4.6722cb0.c19.md gate OK
-- [ ] X4.6722cb0.c20 LIFT CHUNK RenderChunkFogAlpha draw-builder part 21/207 range 0x6724d50..0x6724e3d
+- [x] X4.6722cb0.c20 LIFT CHUNK RenderChunkFogAlpha draw-builder part 21/207 range 0x6724d50..0x6724e3d | DONE 2026-12-03 oc_U-EX4.6722cb0.c20.md gate OK
 - [x] X4.6722cb0.c21 LIFT CHUNK RenderChunkFogAlpha draw-builder part 22/207 range 0x6724e3d..0x6724e51 | DONE 2026-12-02 oc_U-EX4.6722cb0.c21.md gate OK
-- [ ] X4.6722cb0.c22 LIFT CHUNK RenderChunkFogAlpha draw-builder part 23/207 range 0x6724e51..0x6724f48
+- [x] X4.6722cb0.c22 LIFT CHUNK RenderChunkFogAlpha draw-builder part 23/207 range 0x6724e51..0x6724f48 | DONE 2026-12-03 oc_U-EX4.6722cb0.c22.md gate OK
 - [x] X4.6722cb0.c23 LIFT CHUNK RenderChunkFogAlpha draw-builder part 24/207 range 0x6724f48..0x6724f5c | DONE 2026-12-02 oc_U-EX4.6722cb0.c23.md gate OK
-- [ ] X4.6722cb0.c24 LIFT CHUNK RenderChunkFogAlpha draw-builder part 25/207 range 0x6724f5c..0x6725053
+- [x] X4.6722cb0.c24 LIFT CHUNK RenderChunkFogAlpha draw-builder part 25/207 range 0x6724f5c..0x6725053 | DONE 2026-12-03 oc_U-EX4.6722cb0.c24.md gate OK
 - [x] X4.6722cb0.c25 LIFT CHUNK RenderChunkFogAlpha draw-builder part 26/207 range 0x6725053..0x6725067 | DONE 2026-12-02 oc_U-EX4.6722cb0.c25.md gate OK
-- [ ] X4.6722cb0.c26 LIFT CHUNK RenderChunkFogAlpha draw-builder part 27/207 range 0x6725067..0x67250e3
+- [x] X4.6722cb0.c26 LIFT CHUNK RenderChunkFogAlpha draw-builder part 27/207 range 0x6725067..0x67250e3 | DONE 2026-12-03 oc_U-EX4.6722cb0.c26.md gate OK
 - [x] X4.6722cb0.c27 LIFT CHUNK RenderChunkFogAlpha draw-builder part 28/207 range 0x67250e3..0x67250f7 | DONE 2026-12-02 oc_U-EX4.6722cb0.c27.md gate OK
-- [ ] X4.6722cb0.c28 LIFT CHUNK RenderChunkFogAlpha draw-builder part 29/207 range 0x67250f7..0x6725173
+- [x] X4.6722cb0.c28 LIFT CHUNK RenderChunkFogAlpha draw-builder part 29/207 range 0x67250f7..0x6725173 | DONE 2026-12-03 oc_U-EX4.6722cb0.c28.md gate OK
 - [x] X4.6722cb0.c29 LIFT CHUNK RenderChunkFogAlpha draw-builder part 30/207 range 0x6725173..0x6725187 | DONE 2026-12-02 oc_U-EX4.6722cb0.c29.md gate OK
-- [ ] X4.6722cb0.c30 LIFT CHUNK RenderChunkFogAlpha draw-builder part 31/207 range 0x6725187..0x6725203
+- [x] X4.6722cb0.c30 LIFT CHUNK RenderChunkFogAlpha draw-builder part 31/207 range 0x6725187..0x6725203 | DONE 2026-12-03 oc_U-EX4.6722cb0.c30.md gate OK
 - [x] X4.6722cb0.c31 LIFT CHUNK RenderChunkFogAlpha draw-builder part 32/207 range 0x6725203..0x6725217 | DONE 2026-12-02 oc_U-EX4.6722cb0.c31.md gate OK
-- [ ] X4.6722cb0.c32 LIFT CHUNK RenderChunkFogAlpha draw-builder part 33/207 range 0x6725217..0x6725293
+- [x] X4.6722cb0.c32 LIFT CHUNK RenderChunkFogAlpha draw-builder part 33/207 range 0x6725217..0x6725293 | DONE 2026-12-03 oc_U-EX4.6722cb0.c32.md gate OK
 - [x] X4.6722cb0.c33 LIFT CHUNK RenderChunkFogAlpha draw-builder part 34/207 range 0x6725293..0x67252a7 | DONE 2026-12-02 oc_U-EX4.6722cb0.c33.md gate OK
-- [ ] X4.6722cb0.c34 LIFT CHUNK RenderChunkFogAlpha draw-builder part 35/207 range 0x67252a7..0x6725323
+- [x] X4.6722cb0.c34 LIFT CHUNK RenderChunkFogAlpha draw-builder part 35/207 range 0x67252a7..0x6725323 | DONE 2026-12-03 oc_U-EX4.6722cb0.c34.md gate OK
 - [x] X4.6722cb0.c35 LIFT CHUNK RenderChunkFogAlpha draw-builder part 36/207 range 0x6725323..0x6725337 | DONE 2026-12-02 oc_U-EX4.6722cb0.c35.md gate OK
-- [ ] X4.6722cb0.c36 LIFT CHUNK RenderChunkFogAlpha draw-builder part 37/207 range 0x6725337..0x67253b3
+- [x] X4.6722cb0.c36 LIFT CHUNK RenderChunkFogAlpha draw-builder part 37/207 range 0x6725337..0x67253b3 | DONE 2026-12-03 oc_U-EX4.6722cb0.c36.md gate OK
 - [x] X4.6722cb0.c37 LIFT CHUNK RenderChunkFogAlpha draw-builder part 38/207 range 0x67253b3..0x67253c0 | DONE 2026-12-02 oc_U-EX4.6722cb0.c37.md gate OK
-- [ ] X4.6722cb0.c38 LIFT CHUNK RenderChunkFogAlpha draw-builder part 39/207 range 0x67253c0..0x6725512
+- [x] X4.6722cb0.c38 LIFT CHUNK RenderChunkFogAlpha draw-builder part 39/207 range 0x67253c0..0x6725512 | DONE 2026-12-03 oc_U-EX4.6722cb0.c38.md gate OK
 - [x] X4.6722cb0.c39 LIFT CHUNK RenderChunkFogAlpha draw-builder part 40/207 range 0x6725512..0x672551f | DONE 2026-12-02 oc_U-EX4.6722cb0.c39.md gate OK
-- [ ] X4.6722cb0.c40 LIFT CHUNK RenderChunkFogAlpha draw-builder part 41/207 range 0x672551f..0x6725671
+- [x] X4.6722cb0.c40 LIFT CHUNK RenderChunkFogAlpha draw-builder part 41/207 range 0x672551f..0x6725671 | DONE 2026-12-03 oc_U-EX4.6722cb0.c40.md gate OK
 - [x] X4.6722cb0.c41 LIFT CHUNK RenderChunkFogAlpha draw-builder part 42/207 range 0x6725671..0x672567e | DONE 2026-12-02 oc_U-EX4.6722cb0.c41.md gate OK
-- [ ] X4.6722cb0.c42 LIFT CHUNK RenderChunkFogAlpha draw-builder part 43/207 range 0x672567e..0x67257d0
+- [x] X4.6722cb0.c42 LIFT CHUNK RenderChunkFogAlpha draw-builder part 43/207 range 0x672567e..0x67257d0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c42.md gate OK
 - [x] X4.6722cb0.c43 LIFT CHUNK RenderChunkFogAlpha draw-builder part 44/207 range 0x67257d0..0x67257dd | DONE 2026-12-02 oc_U-EX4.6722cb0.c43.md gate OK
-- [ ] X4.6722cb0.c44 LIFT CHUNK RenderChunkFogAlpha draw-builder part 45/207 range 0x67257dd..0x672592f
+- [x] X4.6722cb0.c44 LIFT CHUNK RenderChunkFogAlpha draw-builder part 45/207 range 0x67257dd..0x672592f | DONE 2026-12-03 oc_U-EX4.6722cb0.c44.md gate OK
 - [x] X4.6722cb0.c45 LIFT CHUNK RenderChunkFogAlpha draw-builder part 46/207 range 0x672592f..0x672593c | DONE 2026-12-02 oc_U-EX4.6722cb0.c45.md gate OK
-- [ ] X4.6722cb0.c46 LIFT CHUNK RenderChunkFogAlpha draw-builder part 47/207 range 0x672593c..0x6725a8e
+- [x] X4.6722cb0.c46 LIFT CHUNK RenderChunkFogAlpha draw-builder part 47/207 range 0x672593c..0x6725a8e | DONE 2026-12-03 oc_U-EX4.6722cb0.c46.md gate OK
 - [x] X4.6722cb0.c47 LIFT CHUNK RenderChunkFogAlpha draw-builder part 48/207 range 0x6725a8e..0x6725a9b | DONE 2026-12-02 oc_U-EX4.6722cb0.c47.md gate OK
-- [ ] X4.6722cb0.c48 LIFT CHUNK RenderChunkFogAlpha draw-builder part 49/207 range 0x6725a9b..0x6725bed
-- [ ] X4.6722cb0.c49 LIFT CHUNK RenderChunkFogAlpha draw-builder part 50/207 range 0x6725bed..0x6725c04
-- [ ] X4.6722cb0.c50 LIFT CHUNK RenderChunkFogAlpha draw-builder part 51/207 range 0x6725c04..0x6725c82
-- [ ] X4.6722cb0.c51 LIFT CHUNK RenderChunkFogAlpha draw-builder part 52/207 range 0x6725c82..0x6725c99
-- [ ] X4.6722cb0.c52 LIFT CHUNK RenderChunkFogAlpha draw-builder part 53/207 range 0x6725c99..0x6725d20
-- [ ] X4.6722cb0.c53 LIFT CHUNK RenderChunkFogAlpha draw-builder part 54/207 range 0x6725d20..0x6725d37
-- [ ] X4.6722cb0.c54 LIFT CHUNK RenderChunkFogAlpha draw-builder part 55/207 range 0x6725d37..0x6725dd7
-- [ ] X4.6722cb0.c55 LIFT CHUNK RenderChunkFogAlpha draw-builder part 56/207 range 0x6725dd7..0x6725dee
-- [ ] X4.6722cb0.c56 LIFT CHUNK RenderChunkFogAlpha draw-builder part 57/207 range 0x6725dee..0x6725e8e
-- [ ] X4.6722cb0.c57 LIFT CHUNK RenderChunkFogAlpha draw-builder part 58/207 range 0x6725e8e..0x6725ea5
+- [x] X4.6722cb0.c48 LIFT CHUNK RenderChunkFogAlpha draw-builder part 49/207 range 0x6725a9b..0x6725bed | DONE 2026-12-03 oc_U-EX4.6722cb0.c48.md gate OK
+- [x] X4.6722cb0.c49 LIFT CHUNK RenderChunkFogAlpha draw-builder part 50/207 range 0x6725bed..0x6725c04 | DONE 2026-12-02 oc_U-EX4.6722cb0.c49.md gate OK
+- [x] X4.6722cb0.c50 LIFT CHUNK RenderChunkFogAlpha draw-builder part 51/207 range 0x6725c04..0x6725c82 | DONE 2026-12-03 oc_U-EX4.6722cb0.c50.md gate OK
+- [x] X4.6722cb0.c51 LIFT CHUNK RenderChunkFogAlpha draw-builder part 52/207 range 0x6725c82..0x6725c99 | DONE 2026-12-02 oc_U-EX4.6722cb0.c51.md gate OK
+- [x] X4.6722cb0.c52 LIFT CHUNK RenderChunkFogAlpha draw-builder part 53/207 range 0x6725c99..0x6725d20 | DONE 2026-12-03 oc_U-EX4.6722cb0.c52.md gate OK
+- [x] X4.6722cb0.c53 LIFT CHUNK RenderChunkFogAlpha draw-builder part 54/207 range 0x6725d20..0x6725d37 | DONE 2026-12-02 oc_U-EX4.6722cb0.c53.md gate OK
+- [x] X4.6722cb0.c54 LIFT CHUNK RenderChunkFogAlpha draw-builder part 55/207 range 0x6725d37..0x6725dd7 | DONE 2026-12-03 oc_U-EX4.6722cb0.c54.md gate OK
+- [x] X4.6722cb0.c55 LIFT CHUNK RenderChunkFogAlpha draw-builder part 56/207 range 0x6725dd7..0x6725dee | DONE 2026-12-02 oc_U-EX4.6722cb0.c55.md gate OK
+- [x] X4.6722cb0.c56 LIFT CHUNK RenderChunkFogAlpha draw-builder part 57/207 range 0x6725dee..0x6725e8e | DONE 2026-12-03 oc_U-EX4.6722cb0.c56.md gate OK
+- [x] X4.6722cb0.c57 LIFT CHUNK RenderChunkFogAlpha draw-builder part 58/207 range 0x6725e8e..0x6725ea5 | DONE 2026-12-02 oc_U-EX4.6722cb0.c57.md gate OK
 - [ ] X4.6722cb0.c58 LIFT CHUNK RenderChunkFogAlpha draw-builder part 59/207 range 0x6725ea5..0x6725f34
-- [ ] X4.6722cb0.c59 LIFT CHUNK RenderChunkFogAlpha draw-builder part 60/207 range 0x6725f34..0x6725f4b
-- [ ] X4.6722cb0.c60 LIFT CHUNK RenderChunkFogAlpha draw-builder part 61/207 range 0x6725f4b..0x6725feb
+- [x] X4.6722cb0.c59 LIFT CHUNK RenderChunkFogAlpha draw-builder part 60/207 range 0x6725f34..0x6725f4b | DONE 2026-12-02 oc_U-EX4.6722cb0.c59.md gate OK
+- [x] X4.6722cb0.c60 LIFT CHUNK RenderChunkFogAlpha draw-builder part 61/207 range 0x6725f4b..0x6725feb | DONE 2026-12-03 oc_U-EX4.6722cb0.c60.md gate OK
 - [x] X4.6722cb0.c61 LIFT CHUNK RenderChunkFogAlpha draw-builder part 62/207 range 0x6725feb..0x6725ff8 | DONE 2026-12-02 oc_U-EX4.6722cb0.c61.md gate OK
-- [ ] X4.6722cb0.c62 LIFT CHUNK RenderChunkFogAlpha draw-builder part 63/207 range 0x6725ff8..0x6726079
+- [x] X4.6722cb0.c62 LIFT CHUNK RenderChunkFogAlpha draw-builder part 63/207 range 0x6725ff8..0x6726079 | DONE 2026-12-03 oc_U-EX4.6722cb0.c62.md gate OK
 - [x] X4.6722cb0.c63 LIFT CHUNK RenderChunkFogAlpha draw-builder part 64/207 range 0x6726079..0x6726086 | DONE 2026-12-02 oc_U-EX4.6722cb0.c63.md gate OK
-- [ ] X4.6722cb0.c64 LIFT CHUNK RenderChunkFogAlpha draw-builder part 65/207 range 0x6726086..0x67260f9
+- [x] X4.6722cb0.c64 LIFT CHUNK RenderChunkFogAlpha draw-builder part 65/207 range 0x6726086..0x67260f9 | DONE 2026-12-03 oc_U-EX4.6722cb0.c64.md gate OK
 - [x] X4.6722cb0.c65 LIFT CHUNK RenderChunkFogAlpha draw-builder part 66/207 range 0x67260f9..0x672610d | DONE 2026-12-02 oc_U-EX4.6722cb0.c65.md gate OK
-- [ ] X4.6722cb0.c66 LIFT CHUNK RenderChunkFogAlpha draw-builder part 67/207 range 0x672610d..0x672618b
+- [x] X4.6722cb0.c66 LIFT CHUNK RenderChunkFogAlpha draw-builder part 67/207 range 0x672610d..0x672618b | DONE 2026-12-03 oc_U-EX4.6722cb0.c66.md gate OK
 - [x] X4.6722cb0.c67 LIFT CHUNK RenderChunkFogAlpha draw-builder part 68/207 range 0x672618b..0x672619f | DONE 2026-12-02 oc_U-EX4.6722cb0.c67.md gate OK
-- [ ] X4.6722cb0.c68 LIFT CHUNK RenderChunkFogAlpha draw-builder part 69/207 range 0x672619f..0x6726226
+- [x] X4.6722cb0.c68 LIFT CHUNK RenderChunkFogAlpha draw-builder part 69/207 range 0x672619f..0x6726226 | DONE 2026-12-03 oc_U-EX4.6722cb0.c68.md gate OK
 - [x] X4.6722cb0.c69 LIFT CHUNK RenderChunkFogAlpha draw-builder part 70/207 range 0x6726226..0x672623a | DONE 2026-12-02 oc_U-EX4.6722cb0.c69.md gate OK
-- [ ] X4.6722cb0.c70 LIFT CHUNK RenderChunkFogAlpha draw-builder part 71/207 range 0x672623a..0x67262b5
+- [x] X4.6722cb0.c70 LIFT CHUNK RenderChunkFogAlpha draw-builder part 71/207 range 0x672623a..0x67262b5 | DONE 2026-12-03 oc_U-EX4.6722cb0.c70.md gate OK
 - [x] X4.6722cb0.c71 LIFT CHUNK RenderChunkFogAlpha draw-builder part 72/207 range 0x67262b5..0x67262c9 | DONE 2026-12-02 oc_U-EX4.6722cb0.c71.md gate OK
-- [ ] X4.6722cb0.c72 LIFT CHUNK RenderChunkFogAlpha draw-builder part 73/207 range 0x67262c9..0x6726358
+- [x] X4.6722cb0.c72 LIFT CHUNK RenderChunkFogAlpha draw-builder part 73/207 range 0x67262c9..0x6726358 | DONE 2026-12-03 oc_U-EX4.6722cb0.c72.md gate OK
 - [x] X4.6722cb0.c73 LIFT CHUNK RenderChunkFogAlpha draw-builder part 74/207 range 0x6726358..0x6726364 | DONE 2026-12-02 oc_U-EX4.6722cb0.c73.md gate OK
-- [ ] X4.6722cb0.c74 LIFT CHUNK RenderChunkFogAlpha draw-builder part 75/207 range 0x6726364..0x6726398
+- [x] X4.6722cb0.c74 LIFT CHUNK RenderChunkFogAlpha draw-builder part 75/207 range 0x6726364..0x6726398 | DONE 2026-12-03 oc_U-EX4.6722cb0.c74.md gate OK
 - [x] X4.6722cb0.c75 LIFT CHUNK RenderChunkFogAlpha draw-builder part 76/207 range 0x6726398..0x67263a5 | DONE 2026-12-02 oc_U-EX4.6722cb0.c75.md gate OK
-- [ ] X4.6722cb0.c76 LIFT CHUNK RenderChunkFogAlpha draw-builder part 77/207 range 0x67263a5..0x6726431
+- [x] X4.6722cb0.c76 LIFT CHUNK RenderChunkFogAlpha draw-builder part 77/207 range 0x67263a5..0x6726431 | DONE 2026-12-03 oc_U-EX4.6722cb0.c76.md gate OK
 - [x] X4.6722cb0.c77 LIFT CHUNK RenderChunkFogAlpha draw-builder part 78/207 range 0x6726431..0x672643e | DONE 2026-12-02 oc_U-EX4.6722cb0.c77.md gate OK
-- [ ] X4.6722cb0.c78 LIFT CHUNK RenderChunkFogAlpha draw-builder part 79/207 range 0x672643e..0x67264bf
+- [x] X4.6722cb0.c78 LIFT CHUNK RenderChunkFogAlpha draw-builder part 79/207 range 0x672643e..0x67264bf | DONE 2026-12-03 oc_U-EX4.6722cb0.c78.md gate OK
 - [x] X4.6722cb0.c79 LIFT CHUNK RenderChunkFogAlpha draw-builder part 80/207 range 0x67264bf..0x67264cc | DONE 2026-12-02 oc_U-EX4.6722cb0.c79.md gate OK
-- [ ] X4.6722cb0.c80 LIFT CHUNK RenderChunkFogAlpha draw-builder part 81/207 range 0x67264cc..0x672653f
+- [x] X4.6722cb0.c80 LIFT CHUNK RenderChunkFogAlpha draw-builder part 81/207 range 0x67264cc..0x672653f | DONE 2026-12-03 oc_U-EX4.6722cb0.c80.md gate OK
 - [x] X4.6722cb0.c81 LIFT CHUNK RenderChunkFogAlpha draw-builder part 82/207 range 0x672653f..0x6726553 | DONE 2026-12-02 oc_U-EX4.6722cb0.c81.md gate OK
-- [ ] X4.6722cb0.c82 LIFT CHUNK RenderChunkFogAlpha draw-builder part 83/207 range 0x6726553..0x6726623
+- [x] X4.6722cb0.c82 LIFT CHUNK RenderChunkFogAlpha draw-builder part 83/207 range 0x6726553..0x6726623 | DONE 2026-12-03 oc_U-EX4.6722cb0.c82.md gate OK
 - [x] X4.6722cb0.c83 LIFT CHUNK RenderChunkFogAlpha draw-builder part 84/207 range 0x6726623..0x6726637 | DONE 2026-12-02 oc_U-EX4.6722cb0.c83.md gate OK
-- [ ] X4.6722cb0.c84 LIFT CHUNK RenderChunkFogAlpha draw-builder part 85/207 range 0x6726637..0x67266b2
+- [x] X4.6722cb0.c84 LIFT CHUNK RenderChunkFogAlpha draw-builder part 85/207 range 0x6726637..0x67266b2 | DONE 2026-12-03 oc_U-EX4.6722cb0.c84.md gate OK
 - [x] X4.6722cb0.c85 LIFT CHUNK RenderChunkFogAlpha draw-builder part 86/207 range 0x67266b2..0x67266c6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c85.md gate OK
-- [ ] X4.6722cb0.c86 LIFT CHUNK RenderChunkFogAlpha draw-builder part 87/207 range 0x67266c6..0x6726741
+- [x] X4.6722cb0.c86 LIFT CHUNK RenderChunkFogAlpha draw-builder part 87/207 range 0x67266c6..0x6726741 | DONE 2026-12-03 oc_U-EX4.6722cb0.c86.md gate OK
 - [x] X4.6722cb0.c87 LIFT CHUNK RenderChunkFogAlpha draw-builder part 88/207 range 0x6726741..0x672674d | DONE 2026-12-02 oc_U-EX4.6722cb0.c87.md gate OK
-- [ ] X4.6722cb0.c88 LIFT CHUNK RenderChunkFogAlpha draw-builder part 89/207 range 0x672674d..0x672677a
+- [x] X4.6722cb0.c88 LIFT CHUNK RenderChunkFogAlpha draw-builder part 89/207 range 0x672674d..0x672677a | DONE 2026-12-02 oc_U-EX4.6722cb0.c88.md gate OK
 - [x] X4.6722cb0.c89 LIFT CHUNK RenderChunkFogAlpha draw-builder part 90/207 range 0x672677a..0x6726787 | DONE 2026-12-02 oc_U-EX4.6722cb0.c89.md gate OK
-- [ ] X4.6722cb0.c90 LIFT CHUNK RenderChunkFogAlpha draw-builder part 91/207 range 0x6726787..0x6726813
+- [x] X4.6722cb0.c90 LIFT CHUNK RenderChunkFogAlpha draw-builder part 91/207 range 0x6726787..0x6726813 | DONE 2026-12-03 oc_U-EX4.6722cb0.c90.md gate OK
 - [x] X4.6722cb0.c91 LIFT CHUNK RenderChunkFogAlpha draw-builder part 92/207 range 0x6726813..0x6726823 | DONE 2026-12-02 oc_U-EX4.6722cb0.c91.md gate OK
-- [ ] X4.6722cb0.c92 LIFT CHUNK RenderChunkFogAlpha draw-builder part 93/207 range 0x6726823..0x67268c0
+- [x] X4.6722cb0.c92 LIFT CHUNK RenderChunkFogAlpha draw-builder part 93/207 range 0x6726823..0x67268c0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c92.md gate OK
 - [x] X4.6722cb0.c93 LIFT CHUNK RenderChunkFogAlpha draw-builder part 94/207 range 0x67268c0..0x67268d4 | DONE 2026-12-02 oc_U-EX4.6722cb0.c93.md gate OK
-- [ ] X4.6722cb0.c94 LIFT CHUNK RenderChunkFogAlpha draw-builder part 95/207 range 0x67268d4..0x67269a4
-- [ ] X4.6722cb0.c95 LIFT CHUNK RenderChunkFogAlpha draw-builder part 96/207 range 0x67269a4..0x67269bb
-- [ ] X4.6722cb0.c96 LIFT CHUNK RenderChunkFogAlpha draw-builder part 97/207 range 0x67269bb..0x6726a4b
-- [ ] X4.6722cb0.c97 LIFT CHUNK RenderChunkFogAlpha draw-builder part 98/207 range 0x6726a4b..0x6726a5f
-- [ ] X4.6722cb0.c98 LIFT CHUNK RenderChunkFogAlpha draw-builder part 99/207 range 0x6726a5f..0x6726ada
+- [x] X4.6722cb0.c94 LIFT CHUNK RenderChunkFogAlpha draw-builder part 95/207 range 0x67268d4..0x67269a4 | DONE 2026-12-03 oc_U-EX4.6722cb0.c94.md gate OK
+- [x] X4.6722cb0.c95 LIFT CHUNK RenderChunkFogAlpha draw-builder part 96/207 range 0x67269a4..0x67269bb | DONE 2026-12-02 oc_U-EX4.6722cb0.c95.md gate OK
+- [x] X4.6722cb0.c96 LIFT CHUNK RenderChunkFogAlpha draw-builder part 97/207 range 0x67269bb..0x6726a4b | DONE 2026-12-03 oc_U-EX4.6722cb0.c96.md gate OK
+- [x] X4.6722cb0.c97 LIFT CHUNK RenderChunkFogAlpha draw-builder part 98/207 range 0x6726a4b..0x6726a5f | DONE 2026-12-02 oc_U-EX4.6722cb0.c97.md gate OK
+- [x] X4.6722cb0.c98 LIFT CHUNK RenderChunkFogAlpha draw-builder part 99/207 range 0x6726a5f..0x6726ada | DONE 2026-12-03 oc_U-EX4.6722cb0.c98.md gate OK
 - [x] X4.6722cb0.c99 LIFT CHUNK RenderChunkFogAlpha draw-builder part 100/207 range 0x6726ada..0x6726ae6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c99.md gate OK
-- [ ] X4.6722cb0.c100 LIFT CHUNK RenderChunkFogAlpha draw-builder part 101/207 range 0x6726ae6..0x6726b1a
+- [x] X4.6722cb0.c100 LIFT CHUNK RenderChunkFogAlpha draw-builder part 101/207 range 0x6726ae6..0x6726b1a | DONE 2026-12-03 oc_U-EX4.6722cb0.c100.md gate OK
 - [x] X4.6722cb0.c101 LIFT CHUNK RenderChunkFogAlpha draw-builder part 102/207 range 0x6726b1a..0x6726b2a | DONE 2026-12-02 oc_U-EX4.6722cb0.c101.md gate OK
-- [ ] X4.6722cb0.c102 LIFT CHUNK RenderChunkFogAlpha draw-builder part 103/207 range 0x6726b2a..0x6726bbe
-- [ ] X4.6722cb0.c103 LIFT CHUNK RenderChunkFogAlpha draw-builder part 104/207 range 0x6726bbe..0x6726beb
-- [ ] X4.6722cb0.c104 LIFT CHUNK RenderChunkFogAlpha draw-builder part 105/207 range 0x6726beb..0x6726ce5
-- [ ] X4.6722cb0.c105 LIFT CHUNK RenderChunkFogAlpha draw-builder part 106/207 range 0x6726ce5..0x6726cfc
-- [ ] X4.6722cb0.c106 LIFT CHUNK RenderChunkFogAlpha draw-builder part 107/207 range 0x6726cfc..0x6726dbe
-- [ ] X4.6722cb0.c107 LIFT CHUNK RenderChunkFogAlpha draw-builder part 108/207 range 0x6726dbe..0x6727128
-- [ ] X4.6722cb0.c108 LIFT CHUNK RenderChunkFogAlpha draw-builder part 109/207 range 0x6727128..0x672724e
+- [x] X4.6722cb0.c102 LIFT CHUNK RenderChunkFogAlpha draw-builder part 103/207 range 0x6726b2a..0x6726bbe | DONE 2026-12-03 oc_U-EX4.6722cb0.c102.md gate OK
+- [x] X4.6722cb0.c103 LIFT CHUNK RenderChunkFogAlpha draw-builder part 104/207 range 0x6726bbe..0x6726beb | DONE 2026-12-02 oc_U-EX4.6722cb0.c103.md gate OK
+- [x] X4.6722cb0.c104 LIFT CHUNK RenderChunkFogAlpha draw-builder part 105/207 range 0x6726beb..0x6726ce5 | DONE 2026-12-03 oc_U-EX4.6722cb0.c104.md gate OK
+- [x] X4.6722cb0.c105 LIFT CHUNK RenderChunkFogAlpha draw-builder part 106/207 range 0x6726ce5..0x6726cfc | DONE 2026-12-02 oc_U-EX4.6722cb0.c105.md gate OK
+- [x] X4.6722cb0.c106 LIFT CHUNK RenderChunkFogAlpha draw-builder part 107/207 range 0x6726cfc..0x6726dbe | DONE 2026-12-03 oc_U-EX4.6722cb0.c106.md gate OK
+- [x] X4.6722cb0.c107 LIFT CHUNK RenderChunkFogAlpha draw-builder part 108/207 range 0x6726dbe..0x6727128 | DONE 2026-12-03 oc_U-EX4.6722cb0.c107.md gate OK
+- [x] X4.6722cb0.c108 LIFT CHUNK RenderChunkFogAlpha draw-builder part 109/207 range 0x6727128..0x672724e | DONE 2026-12-03 oc_U-EX4.6722cb0.c108.md gate OK
 - [x] X4.6722cb0.c109 LIFT CHUNK RenderChunkFogAlpha draw-builder part 110/207 range 0x672724e..0x6727262 | DONE 2026-12-02 oc_U-EX4.6722cb0.c109.md gate OK
 - [x] X4.6722cb0.c110 LIFT CHUNK RenderChunkFogAlpha draw-builder part 111/207 range 0x6727262..0x6727276 | DONE 2026-12-02 oc_U-EX4.6722cb0.c110.md gate OK
 - [ ] X4.6722cb0.c111 LIFT CHUNK RenderChunkFogAlpha draw-builder part 112/207 range 0x6727276..0x6727750
 - [x] X4.6722cb0.c112 LIFT CHUNK RenderChunkFogAlpha draw-builder part 113/207 range 0x6727750..0x672775c | DONE 2026-12-02 oc_U-EX4.6722cb0.c112.md gate OK
 - [x] X4.6722cb0.c113 LIFT CHUNK RenderChunkFogAlpha draw-builder part 114/207 range 0x672775c..0x672776e | DONE 2026-12-02 oc_U-EX4.6722cb0.c113.md gate OK
-- [ ] X4.6722cb0.c114 LIFT CHUNK RenderChunkFogAlpha draw-builder part 115/207 range 0x672776e..0x6727ad8
-- [ ] X4.6722cb0.c115 LIFT CHUNK RenderChunkFogAlpha draw-builder part 116/207 range 0x6727ad8..0x6727aec
+- [x] X4.6722cb0.c114 LIFT CHUNK RenderChunkFogAlpha draw-builder part 115/207 range 0x672776e..0x6727ad8 | DONE 2026-12-03 oc_U-EX4.6722cb0.c114.md gate OK
+- [x] X4.6722cb0.c115 LIFT CHUNK RenderChunkFogAlpha draw-builder part 116/207 range 0x6727ad8..0x6727aec | DONE 2026-12-02 oc_U-EX4.6722cb0.c115.md gate OK
 - [ ] X4.6722cb0.c116 LIFT CHUNK RenderChunkFogAlpha draw-builder part 117/207 range 0x6727aec..0x6728150
 - [x] X4.6722cb0.c117 LIFT CHUNK RenderChunkFogAlpha draw-builder part 118/207 range 0x6728150..0x6728159 | DONE 2026-12-02 oc_U-EX4.6722cb0.c117.md gate OK
-- [ ] X4.6722cb0.c118 LIFT CHUNK RenderChunkFogAlpha draw-builder part 119/207 range 0x6728159..0x6728178
+- [x] X4.6722cb0.c118 LIFT CHUNK RenderChunkFogAlpha draw-builder part 119/207 range 0x6728159..0x6728178 | DONE 2026-12-02 oc_U-EX4.6722cb0.c118.md gate OK
 - [x] X4.6722cb0.c119 LIFT CHUNK RenderChunkFogAlpha draw-builder part 120/207 range 0x6728178..0x6728186 | DONE 2026-12-02 oc_U-EX4.6722cb0.c119.md gate OK
-- [ ] X4.6722cb0.c120 LIFT CHUNK RenderChunkFogAlpha draw-builder part 121/207 range 0x6728186..0x67281d0
+- [x] X4.6722cb0.c120 LIFT CHUNK RenderChunkFogAlpha draw-builder part 121/207 range 0x6728186..0x67281d0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c120.md gate OK
 - [x] X4.6722cb0.c121 LIFT CHUNK RenderChunkFogAlpha draw-builder part 122/207 range 0x67281d0..0x67281d9 | DONE 2026-12-02 oc_U-EX4.6722cb0.c121.md gate OK
-- [ ] X4.6722cb0.c122 LIFT CHUNK RenderChunkFogAlpha draw-builder part 123/207 range 0x67281d9..0x67281f8
+- [x] X4.6722cb0.c122 LIFT CHUNK RenderChunkFogAlpha draw-builder part 123/207 range 0x67281d9..0x67281f8 | DONE 2026-12-02 oc_U-EX4.6722cb0.c122.md gate OK
 - [x] X4.6722cb0.c123 LIFT CHUNK RenderChunkFogAlpha draw-builder part 124/207 range 0x67281f8..0x6728206 | DONE 2026-12-02 oc_U-EX4.6722cb0.c123.md gate OK
-- [ ] X4.6722cb0.c124 LIFT CHUNK RenderChunkFogAlpha draw-builder part 125/207 range 0x6728206..0x6728236
-- [ ] X4.6722cb0.c125 LIFT CHUNK RenderChunkFogAlpha draw-builder part 126/207 range 0x6728236..0x6728250
+- [x] X4.6722cb0.c124 LIFT CHUNK RenderChunkFogAlpha draw-builder part 125/207 range 0x6728206..0x6728236 | DONE 2026-12-03 oc_U-EX4.6722cb0.c124.md gate OK
+- [x] X4.6722cb0.c125 LIFT CHUNK RenderChunkFogAlpha draw-builder part 126/207 range 0x6728236..0x6728250 | DONE 2026-12-02 oc_U-EX4.6722cb0.c125.md gate OK
 - [x] X4.6722cb0.c126 LIFT CHUNK RenderChunkFogAlpha draw-builder part 127/207 range 0x6728250..0x6728259 | DONE 2026-12-02 oc_U-EX4.6722cb0.c126.md gate OK
-- [ ] X4.6722cb0.c127 LIFT CHUNK RenderChunkFogAlpha draw-builder part 128/207 range 0x6728259..0x6728277
+- [x] X4.6722cb0.c127 LIFT CHUNK RenderChunkFogAlpha draw-builder part 128/207 range 0x6728259..0x6728277 | DONE 2026-12-02 oc_U-EX4.6722cb0.c127.md gate OK
 - [x] X4.6722cb0.c128 LIFT CHUNK RenderChunkFogAlpha draw-builder part 129/207 range 0x6728277..0x672827e | DONE 2026-12-02 oc_U-EX4.6722cb0.c128.md gate OK
-- [ ] X4.6722cb0.c129 LIFT CHUNK RenderChunkFogAlpha draw-builder part 130/207 range 0x672827e..0x67282b5
-- [ ] X4.6722cb0.c130 LIFT CHUNK RenderChunkFogAlpha draw-builder part 131/207 range 0x67282b5..0x67282c9
-- [ ] X4.6722cb0.c131 LIFT CHUNK RenderChunkFogAlpha draw-builder part 132/207 range 0x67282c9..0x672889b
+- [x] X4.6722cb0.c129 LIFT CHUNK RenderChunkFogAlpha draw-builder part 130/207 range 0x672827e..0x67282b5 | DONE 2026-12-03 oc_U-EX4.6722cb0.c129.md gate OK
+- [x] X4.6722cb0.c130 LIFT CHUNK RenderChunkFogAlpha draw-builder part 131/207 range 0x67282b5..0x67282c9 | DONE 2026-12-02 oc_U-EX4.6722cb0.c130.md gate OK
+- [x] X4.6722cb0.c131 LIFT CHUNK RenderChunkFogAlpha draw-builder part 132/207 range 0x67282c9..0x672889b | DONE 2026-12-03 oc_U-EX4.6722cb0.c131.md gate OK
 - [x] X4.6722cb0.c132 LIFT CHUNK RenderChunkFogAlpha draw-builder part 133/207 range 0x672889b..0x67288ac | DONE 2026-12-02 oc_U-EX4.6722cb0.c132.md gate OK
-- [ ] X4.6722cb0.c133 LIFT CHUNK RenderChunkFogAlpha draw-builder part 134/207 range 0x67288ac..0x67288c0
-- [ ] X4.6722cb0.c134 LIFT CHUNK RenderChunkFogAlpha draw-builder part 135/207 range 0x67288c0..0x67289b7
-- [ ] X4.6722cb0.c135 LIFT CHUNK RenderChunkFogAlpha draw-builder part 136/207 range 0x67289b7..0x67289cb
-- [ ] X4.6722cb0.c136 LIFT CHUNK RenderChunkFogAlpha draw-builder part 137/207 range 0x67289cb..0x6728ac2
-- [ ] X4.6722cb0.c137 LIFT CHUNK RenderChunkFogAlpha draw-builder part 138/207 range 0x6728ac2..0x6728ad6
-- [ ] X4.6722cb0.c138 LIFT CHUNK RenderChunkFogAlpha draw-builder part 139/207 range 0x6728ad6..0x6728b52
-- [ ] X4.6722cb0.c139 LIFT CHUNK RenderChunkFogAlpha draw-builder part 140/207 range 0x6728b52..0x6728b66
-- [ ] X4.6722cb0.c140 LIFT CHUNK RenderChunkFogAlpha draw-builder part 141/207 range 0x6728b66..0x6728be2
+- [x] X4.6722cb0.c133 LIFT CHUNK RenderChunkFogAlpha draw-builder part 134/207 range 0x67288ac..0x67288c0 | DONE 2026-12-02 oc_U-EX4.6722cb0.c133.md gate OK
+- [x] X4.6722cb0.c134 LIFT CHUNK RenderChunkFogAlpha draw-builder part 135/207 range 0x67288c0..0x67289b7 | DONE 2026-12-03 oc_U-EX4.6722cb0.c134.md gate OK
+- [x] X4.6722cb0.c135 LIFT CHUNK RenderChunkFogAlpha draw-builder part 136/207 range 0x67289b7..0x67289cb | DONE 2026-12-02 oc_U-EX4.6722cb0.c135.md gate OK
+- [x] X4.6722cb0.c136 LIFT CHUNK RenderChunkFogAlpha draw-builder part 137/207 range 0x67289cb..0x6728ac2 | DONE 2026-12-03 oc_U-EX4.6722cb0.c136.md gate OK
+- [x] X4.6722cb0.c137 LIFT CHUNK RenderChunkFogAlpha draw-builder part 138/207 range 0x6728ac2..0x6728ad6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c137.md gate OK
+- [x] X4.6722cb0.c138 LIFT CHUNK RenderChunkFogAlpha draw-builder part 139/207 range 0x6728ad6..0x6728b52 | DONE 2026-12-03 oc_U-EX4.6722cb0.c138.md gate OK
+- [x] X4.6722cb0.c139 LIFT CHUNK RenderChunkFogAlpha draw-builder part 140/207 range 0x6728b52..0x6728b66 | DONE 2026-12-02 oc_U-EX4.6722cb0.c139.md gate OK
+- [x] X4.6722cb0.c140 LIFT CHUNK RenderChunkFogAlpha draw-builder part 141/207 range 0x6728b66..0x6728be2 | DONE 2026-12-03 oc_U-EX4.6722cb0.c140.md gate OK
 - [x] X4.6722cb0.c141 LIFT CHUNK RenderChunkFogAlpha draw-builder part 142/207 range 0x6728be2..0x6728bef | DONE 2026-12-02 oc_U-EX4.6722cb0.c141.md gate OK
-- [ ] X4.6722cb0.c142 LIFT CHUNK RenderChunkFogAlpha draw-builder part 143/207 range 0x6728bef..0x6728d41
+- [x] X4.6722cb0.c142 LIFT CHUNK RenderChunkFogAlpha draw-builder part 143/207 range 0x6728bef..0x6728d41 | DONE 2026-12-03 oc_U-EX4.6722cb0.c142.md gate OK
 - [x] X4.6722cb0.c143 LIFT CHUNK RenderChunkFogAlpha draw-builder part 144/207 range 0x6728d41..0x6728d4e | DONE 2026-12-02 oc_U-EX4.6722cb0.c143.md gate OK
-- [ ] X4.6722cb0.c144 LIFT CHUNK RenderChunkFogAlpha draw-builder part 145/207 range 0x6728d4e..0x6728ea0
-- [ ] X4.6722cb0.c145 LIFT CHUNK RenderChunkFogAlpha draw-builder part 146/207 range 0x6728ea0..0x6728eb7
-- [ ] X4.6722cb0.c146 LIFT CHUNK RenderChunkFogAlpha draw-builder part 147/207 range 0x6728eb7..0x6728f3e
-- [ ] X4.6722cb0.c147 LIFT CHUNK RenderChunkFogAlpha draw-builder part 148/207 range 0x6728f3e..0x6728f55
-- [ ] X4.6722cb0.c148 LIFT CHUNK RenderChunkFogAlpha draw-builder part 149/207 range 0x6728f55..0x6728fd1
+- [x] X4.6722cb0.c144 LIFT CHUNK RenderChunkFogAlpha draw-builder part 145/207 range 0x6728d4e..0x6728ea0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c144.md gate OK
+- [x] X4.6722cb0.c145 LIFT CHUNK RenderChunkFogAlpha draw-builder part 146/207 range 0x6728ea0..0x6728eb7 | DONE 2026-12-02 oc_U-EX4.6722cb0.c145.md gate OK
+- [x] X4.6722cb0.c146 LIFT CHUNK RenderChunkFogAlpha draw-builder part 147/207 range 0x6728eb7..0x6728f3e | DONE 2026-12-03 oc_U-EX4.6722cb0.c146.md gate OK
+- [x] X4.6722cb0.c147 LIFT CHUNK RenderChunkFogAlpha draw-builder part 148/207 range 0x6728f3e..0x6728f55 | DONE 2026-12-02 oc_U-EX4.6722cb0.c147.md gate OK
+- [x] X4.6722cb0.c148 LIFT CHUNK RenderChunkFogAlpha draw-builder part 149/207 range 0x6728f55..0x6728fd1 | DONE 2026-12-03 oc_U-EX4.6722cb0.c148.md gate OK
 - [x] X4.6722cb0.c149 LIFT CHUNK RenderChunkFogAlpha draw-builder part 150/207 range 0x6728fd1..0x6728fde | DONE 2026-12-02 oc_U-EX4.6722cb0.c149.md gate OK
-- [ ] X4.6722cb0.c150 LIFT CHUNK RenderChunkFogAlpha draw-builder part 151/207 range 0x6728fde..0x6729073
+- [x] X4.6722cb0.c150 LIFT CHUNK RenderChunkFogAlpha draw-builder part 151/207 range 0x6728fde..0x6729073 | DONE 2026-12-03 oc_U-EX4.6722cb0.c150.md gate OK
 - [x] X4.6722cb0.c151 LIFT CHUNK RenderChunkFogAlpha draw-builder part 152/207 range 0x6729073..0x6729080 | DONE 2026-12-02 oc_U-EX4.6722cb0.c151.md gate OK
-- [ ] X4.6722cb0.c152 LIFT CHUNK RenderChunkFogAlpha draw-builder part 153/207 range 0x6729080..0x6729104
-- [ ] X4.6722cb0.c153 LIFT CHUNK RenderChunkFogAlpha draw-builder part 154/207 range 0x6729104..0x672911b
-- [ ] X4.6722cb0.c154 LIFT CHUNK RenderChunkFogAlpha draw-builder part 155/207 range 0x672911b..0x67291b5
+- [x] X4.6722cb0.c152 LIFT CHUNK RenderChunkFogAlpha draw-builder part 153/207 range 0x6729080..0x6729104 | DONE 2026-12-03 oc_U-EX4.6722cb0.c152.md gate OK
+- [x] X4.6722cb0.c153 LIFT CHUNK RenderChunkFogAlpha draw-builder part 154/207 range 0x6729104..0x672911b | DONE 2026-12-02 oc_U-EX4.6722cb0.c153.md gate OK
+- [x] X4.6722cb0.c154 LIFT CHUNK RenderChunkFogAlpha draw-builder part 155/207 range 0x672911b..0x67291b5 | DONE 2026-12-03 oc_U-EX4.6722cb0.c154.md gate OK
 - [x] X4.6722cb0.c155 LIFT CHUNK RenderChunkFogAlpha draw-builder part 156/207 range 0x67291b5..0x67291c2 | DONE 2026-12-02 oc_U-EX4.6722cb0.c155.md gate OK
-- [ ] X4.6722cb0.c156 LIFT CHUNK RenderChunkFogAlpha draw-builder part 157/207 range 0x67291c2..0x6729257
+- [x] X4.6722cb0.c156 LIFT CHUNK RenderChunkFogAlpha draw-builder part 157/207 range 0x67291c2..0x6729257 | DONE 2026-12-03 oc_U-EX4.6722cb0.c156.md gate OK
 - [x] X4.6722cb0.c157 LIFT CHUNK RenderChunkFogAlpha draw-builder part 158/207 range 0x6729257..0x6729267 | DONE 2026-12-02 oc_U-EX4.6722cb0.c157.md gate OK
-- [ ] X4.6722cb0.c158 LIFT CHUNK RenderChunkFogAlpha draw-builder part 159/207 range 0x6729267..0x6729310
+- [x] X4.6722cb0.c158 LIFT CHUNK RenderChunkFogAlpha draw-builder part 159/207 range 0x6729267..0x6729310 | DONE 2026-12-03 oc_U-EX4.6722cb0.c158.md gate OK
 - [x] X4.6722cb0.c159 LIFT CHUNK RenderChunkFogAlpha draw-builder part 160/207 range 0x6729310..0x6729319 | DONE 2026-12-02 oc_U-EX4.6722cb0.c159.md gate OK
-- [ ] X4.6722cb0.c160 LIFT CHUNK RenderChunkFogAlpha draw-builder part 161/207 range 0x6729319..0x6729338
+- [x] X4.6722cb0.c160 LIFT CHUNK RenderChunkFogAlpha draw-builder part 161/207 range 0x6729319..0x6729338 | DONE 2026-12-02 oc_U-EX4.6722cb0.c160.md gate OK
 - [x] X4.6722cb0.c161 LIFT CHUNK RenderChunkFogAlpha draw-builder part 162/207 range 0x6729338..0x6729346 | DONE 2026-12-02 oc_U-EX4.6722cb0.c161.md gate OK
-- [ ] X4.6722cb0.c162 LIFT CHUNK RenderChunkFogAlpha draw-builder part 163/207 range 0x6729346..0x6729390
+- [x] X4.6722cb0.c162 LIFT CHUNK RenderChunkFogAlpha draw-builder part 163/207 range 0x6729346..0x6729390 | DONE 2026-12-03 oc_U-EX4.6722cb0.c162.md gate OK
 - [x] X4.6722cb0.c163 LIFT CHUNK RenderChunkFogAlpha draw-builder part 164/207 range 0x6729390..0x6729399 | DONE 2026-12-02 oc_U-EX4.6722cb0.c163.md gate OK
-- [ ] X4.6722cb0.c164 LIFT CHUNK RenderChunkFogAlpha draw-builder part 165/207 range 0x6729399..0x67293b8
+- [x] X4.6722cb0.c164 LIFT CHUNK RenderChunkFogAlpha draw-builder part 165/207 range 0x6729399..0x67293b8 | DONE 2026-12-02 oc_U-EX4.6722cb0.c164.md gate OK
 - [x] X4.6722cb0.c165 LIFT CHUNK RenderChunkFogAlpha draw-builder part 166/207 range 0x67293b8..0x67293c6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c165.md gate OK
-- [ ] X4.6722cb0.c166 LIFT CHUNK RenderChunkFogAlpha draw-builder part 167/207 range 0x67293c6..0x67293f6
-- [ ] X4.6722cb0.c167 LIFT CHUNK RenderChunkFogAlpha draw-builder part 168/207 range 0x67293f6..0x6729410
+- [x] X4.6722cb0.c166 LIFT CHUNK RenderChunkFogAlpha draw-builder part 167/207 range 0x67293c6..0x67293f6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c166.md gate OK
+- [x] X4.6722cb0.c167 LIFT CHUNK RenderChunkFogAlpha draw-builder part 168/207 range 0x67293f6..0x6729410 | DONE 2026-12-02 oc_U-EX4.6722cb0.c167.md gate OK
 - [x] X4.6722cb0.c168 LIFT CHUNK RenderChunkFogAlpha draw-builder part 169/207 range 0x6729410..0x6729419 | DONE 2026-12-02 oc_U-EX4.6722cb0.c168.md gate OK
-- [ ] X4.6722cb0.c169 LIFT CHUNK RenderChunkFogAlpha draw-builder part 170/207 range 0x6729419..0x6729437
+- [x] X4.6722cb0.c169 LIFT CHUNK RenderChunkFogAlpha draw-builder part 170/207 range 0x6729419..0x6729437 | DONE 2026-12-02 oc_U-EX4.6722cb0.c169.md gate OK
 - [x] X4.6722cb0.c170 LIFT CHUNK RenderChunkFogAlpha draw-builder part 171/207 range 0x6729437..0x672943e | DONE 2026-12-02 oc_U-EX4.6722cb0.c170.md gate OK
-- [ ] X4.6722cb0.c171 LIFT CHUNK RenderChunkFogAlpha draw-builder part 172/207 range 0x672943e..0x6729475
-- [ ] X4.6722cb0.c172 LIFT CHUNK RenderChunkFogAlpha draw-builder part 173/207 range 0x6729475..0x6729489
-- [ ] X4.6722cb0.c173 LIFT CHUNK RenderChunkFogAlpha draw-builder part 174/207 range 0x6729489..0x6729952
+- [x] X4.6722cb0.c171 LIFT CHUNK RenderChunkFogAlpha draw-builder part 172/207 range 0x672943e..0x6729475 | DONE 2026-12-03 oc_U-EX4.6722cb0.c171.md gate OK
+- [x] X4.6722cb0.c172 LIFT CHUNK RenderChunkFogAlpha draw-builder part 173/207 range 0x6729475..0x6729489 | DONE 2026-12-02 oc_U-EX4.6722cb0.c172.md gate OK
+- [x] X4.6722cb0.c173 LIFT CHUNK RenderChunkFogAlpha draw-builder part 174/207 range 0x6729489..0x6729952 | DONE 2026-12-03 oc_U-EX4.6722cb0.c173.md gate OK
 - [x] X4.6722cb0.c174 LIFT CHUNK RenderChunkFogAlpha draw-builder part 175/207 range 0x6729952..0x6729963 | DONE 2026-12-02 oc_U-EX4.6722cb0.c174.md gate OK
-- [ ] X4.6722cb0.c175 LIFT CHUNK RenderChunkFogAlpha draw-builder part 176/207 range 0x6729963..0x672997a
-- [ ] X4.6722cb0.c176 LIFT CHUNK RenderChunkFogAlpha draw-builder part 177/207 range 0x672997a..0x6729ac0
+- [x] X4.6722cb0.c175 LIFT CHUNK RenderChunkFogAlpha draw-builder part 176/207 range 0x6729963..0x672997a | DONE 2026-12-02 oc_U-EX4.6722cb0.c175.md gate OK
+- [x] X4.6722cb0.c176 LIFT CHUNK RenderChunkFogAlpha draw-builder part 177/207 range 0x672997a..0x6729ac0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c176.md gate OK
 - [x] X4.6722cb0.c177 LIFT CHUNK RenderChunkFogAlpha draw-builder part 178/207 range 0x6729ac0..0x6729ac9 | DONE 2026-12-02 oc_U-EX4.6722cb0.c177.md gate OK
-- [ ] X4.6722cb0.c178 LIFT CHUNK RenderChunkFogAlpha draw-builder part 179/207 range 0x6729ac9..0x6729ae8
+- [x] X4.6722cb0.c178 LIFT CHUNK RenderChunkFogAlpha draw-builder part 179/207 range 0x6729ac9..0x6729ae8 | DONE 2026-12-02 oc_U-EX4.6722cb0.c178.md gate OK
 - [x] X4.6722cb0.c179 LIFT CHUNK RenderChunkFogAlpha draw-builder part 180/207 range 0x6729ae8..0x6729af6 | DONE 2026-12-02 oc_U-EX4.6722cb0.c179.md gate OK
-- [ ] X4.6722cb0.c180 LIFT CHUNK RenderChunkFogAlpha draw-builder part 181/207 range 0x6729af6..0x6729b40
+- [x] X4.6722cb0.c180 LIFT CHUNK RenderChunkFogAlpha draw-builder part 181/207 range 0x6729af6..0x6729b40 | DONE 2026-12-03 oc_U-EX4.6722cb0.c180.md gate OK
 - [x] X4.6722cb0.c181 LIFT CHUNK RenderChunkFogAlpha draw-builder part 182/207 range 0x6729b40..0x6729b49 | DONE 2026-12-02 oc_U-EX4.6722cb0.c181.md gate OK
-- [ ] X4.6722cb0.c182 LIFT CHUNK RenderChunkFogAlpha draw-builder part 183/207 range 0x6729b49..0x6729b68
+- [x] X4.6722cb0.c182 LIFT CHUNK RenderChunkFogAlpha draw-builder part 183/207 range 0x6729b49..0x6729b68 | DONE 2026-12-02 oc_U-EX4.6722cb0.c182.md gate OK
 - [x] X4.6722cb0.c183 LIFT CHUNK RenderChunkFogAlpha draw-builder part 184/207 range 0x6729b68..0x6729b76 | DONE 2026-12-02 oc_U-EX4.6722cb0.c183.md gate OK
-- [ ] X4.6722cb0.c184 LIFT CHUNK RenderChunkFogAlpha draw-builder part 185/207 range 0x6729b76..0x6729ba6
-- [ ] X4.6722cb0.c185 LIFT CHUNK RenderChunkFogAlpha draw-builder part 186/207 range 0x6729ba6..0x6729bc0
+- [x] X4.6722cb0.c184 LIFT CHUNK RenderChunkFogAlpha draw-builder part 185/207 range 0x6729b76..0x6729ba6 | DONE 2026-12-03 oc_U-EX4.6722cb0.c184.md gate OK
+- [x] X4.6722cb0.c185 LIFT CHUNK RenderChunkFogAlpha draw-builder part 186/207 range 0x6729ba6..0x6729bc0 | DONE 2026-12-02 oc_U-EX4.6722cb0.c185.md gate OK
 - [x] X4.6722cb0.c186 LIFT CHUNK RenderChunkFogAlpha draw-builder part 187/207 range 0x6729bc0..0x6729bc9 | DONE 2026-12-02 oc_U-EX4.6722cb0.c186.md gate OK
-- [ ] X4.6722cb0.c187 LIFT CHUNK RenderChunkFogAlpha draw-builder part 188/207 range 0x6729bc9..0x6729be7
+- [x] X4.6722cb0.c187 LIFT CHUNK RenderChunkFogAlpha draw-builder part 188/207 range 0x6729bc9..0x6729be7 | DONE 2026-12-02 oc_U-EX4.6722cb0.c187.md gate OK
 - [x] X4.6722cb0.c188 LIFT CHUNK RenderChunkFogAlpha draw-builder part 189/207 range 0x6729be7..0x6729bee | DONE 2026-12-02 oc_U-EX4.6722cb0.c188.md gate OK
-- [ ] X4.6722cb0.c189 LIFT CHUNK RenderChunkFogAlpha draw-builder part 190/207 range 0x6729bee..0x6729c25
-- [ ] X4.6722cb0.c190 LIFT CHUNK RenderChunkFogAlpha draw-builder part 191/207 range 0x6729c25..0x6729c39
-- [ ] X4.6722cb0.c191 LIFT CHUNK RenderChunkFogAlpha draw-builder part 192/207 range 0x6729c39..0x672a18c
+- [x] X4.6722cb0.c189 LIFT CHUNK RenderChunkFogAlpha draw-builder part 190/207 range 0x6729bee..0x6729c25 | DONE 2026-12-03 oc_U-EX4.6722cb0.c189.md gate OK
+- [x] X4.6722cb0.c190 LIFT CHUNK RenderChunkFogAlpha draw-builder part 191/207 range 0x6729c25..0x6729c39 | DONE 2026-12-02 oc_U-EX4.6722cb0.c190.md gate OK
+- [x] X4.6722cb0.c191 LIFT CHUNK RenderChunkFogAlpha draw-builder part 192/207 range 0x6729c39..0x672a18c | DONE 2026-12-03 oc_U-EX4.6722cb0.c191.md gate OK
 - [x] X4.6722cb0.c192 LIFT CHUNK RenderChunkFogAlpha draw-builder part 193/207 range 0x672a18c..0x672a198 | DONE 2026-12-02 oc_U-EX4.6722cb0.c192.md gate OK
 - [x] X4.6722cb0.c193 LIFT CHUNK RenderChunkFogAlpha draw-builder part 194/207 range 0x672a198..0x672a1a0 | DONE 2026-12-02 oc_U-EX4.6722cb0.c193.md gate OK
 - [x] X4.6722cb0.c194 LIFT CHUNK RenderChunkFogAlpha draw-builder part 195/207 range 0x672a1a0..0x672a1ae | DONE 2026-12-02 oc_U-EX4.6722cb0.c194.md gate OK
-- [ ] X4.6722cb0.c195 LIFT CHUNK RenderChunkFogAlpha draw-builder part 196/207 range 0x672a1ae..0x672a1f0
-- [ ] X4.6722cb0.c196 LIFT CHUNK RenderChunkFogAlpha draw-builder part 197/207 range 0x672a1f0..0x672a210
+- [x] X4.6722cb0.c195 LIFT CHUNK RenderChunkFogAlpha draw-builder part 196/207 range 0x672a1ae..0x672a1f0 | DONE 2026-12-03 oc_U-EX4.6722cb0.c195.md gate OK
+- [x] X4.6722cb0.c196 LIFT CHUNK RenderChunkFogAlpha draw-builder part 197/207 range 0x672a1f0..0x672a210 | DONE 2026-12-02 oc_U-EX4.6722cb0.c196.md gate OK
 - [x] X4.6722cb0.c197 LIFT CHUNK RenderChunkFogAlpha draw-builder part 198/207 range 0x672a210..0x672a214
-- [ ] X4.6722cb0.c198 LIFT CHUNK RenderChunkFogAlpha draw-builder part 199/207 range 0x672a214..0x672a25a
-- [ ] X4.6722cb0.c199 LIFT CHUNK RenderChunkFogAlpha draw-builder part 200/207 range 0x672a25a..0x672a30f
+- [x] X4.6722cb0.c198 LIFT CHUNK RenderChunkFogAlpha draw-builder part 199/207 range 0x672a214..0x672a25a | DONE 2026-12-03 oc_U-EX4.6722cb0.c198.md gate OK
+- [x] X4.6722cb0.c199 LIFT CHUNK RenderChunkFogAlpha draw-builder part 200/207 range 0x672a25a..0x672a30f | DONE 2026-12-03 oc_U-EX4.6722cb0.c199.md gate OK
 - [x] X4.6722cb0.c200 LIFT CHUNK RenderChunkFogAlpha draw-builder part 201/207 range 0x672a30f..0x672a315
 - [x] X4.6722cb0.c201 LIFT CHUNK RenderChunkFogAlpha draw-builder part 202/207 range 0x672a315..0x672a325 | DONE 2026-12-02 oc_U-EX4.6722cb0.c201.md gate OK
 - [x] X4.6722cb0.c202 LIFT CHUNK RenderChunkFogAlpha draw-builder part 203/207 range 0x672a325..0x672a32b
 - [x] X4.6722cb0.c203 LIFT CHUNK RenderChunkFogAlpha draw-builder part 204/207 range 0x672a32b..0x672a331
 - [x] X4.6722cb0.c204 LIFT CHUNK RenderChunkFogAlpha draw-builder part 205/207 range 0x672a331..0x672a337
-- [ ] X4.6722cb0.c205 LIFT CHUNK RenderChunkFogAlpha draw-builder part 206/207 range 0x672a337..0x672a350
-- [ ] X4.6722cb0.c206 LIFT CHUNK RenderChunkFogAlpha draw-builder part 207/207 range 0x672a350..0x672a464
+- [x] X4.6722cb0.c205 LIFT CHUNK RenderChunkFogAlpha draw-builder part 206/207 range 0x672a337..0x672a350 | DONE 2026-12-02 oc_U-EX4.6722cb0.c205.md gate OK
+- [x] X4.6722cb0.c206 LIFT CHUNK RenderChunkFogAlpha draw-builder part 207/207 range 0x672a350..0x672a464 | DONE 2026-12-03 oc_U-EX4.6722cb0.c206.md gate OK
 - [ ] X4.6722cb0.asm LIFT ASSEMBLE RenderChunkFogAlpha draw-builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.6753b50 LIFT sub_6753b50 (0x6753b50, 0x9bc bytes, depth 1, D0, 2 callees in set)
 - [ ] X4.67612a0 LIFT sub_67612a0 (0x67612a0, 0x1b3 bytes, depth 2, D0, 4 callees in set)
@@ -1766,60 +1766,60 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6792d90.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/6 range 0x6794526..0x6795ca9
 - [ ] X4.6792d90.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/6 range 0x6795ca9..0x67974a5
 - [ ] X4.6792d90.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/6 range 0x67974a5..0x6798ca2
-- [ ] X4.6792d90.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/6 range 0x6798ca2..0x6798f60
+- [x] X4.6792d90.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/6 range 0x6798ca2..0x6798f60 | DONE 2026-12-03 oc_U-EX4.6792d90.c04.md gate OK
 - [ ] X4.6792d90.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/6 range 0x6798f60..0x679a524
 - [ ] X4.6792d90.asm LIFT ASSEMBLE RenderChunkFogAlpha draw-builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.67aa700.plan PLAN RenderChunkFogAlpha draw-builder: split 0x67aa700..0x67ad3ae at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/67aa700.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.67aa700.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/50 range 0x67aa700..0x67aa7cd
-- [ ] X4.67aa700.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/50 range 0x67aa7cd..0x67aa937
-- [ ] X4.67aa700.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/50 range 0x67aa937..0x67aaa25
-- [ ] X4.67aa700.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/50 range 0x67aaa25..0x67aaa3c
-- [ ] X4.67aa700.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/50 range 0x67aaa3c..0x67aaab0
+- [x] X4.67aa700.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/50 range 0x67aa700..0x67aa7cd | DONE 2026-12-03 oc_U-EX4.67aa700.c00.md gate OK
+- [x] X4.67aa700.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/50 range 0x67aa7cd..0x67aa937 | DONE 2026-12-03 oc_U-EX4.67aa700.c01.md gate OK
+- [x] X4.67aa700.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/50 range 0x67aa937..0x67aaa25 | DONE 2026-12-03 oc_U-EX4.67aa700.c02.md gate OK
+- [x] X4.67aa700.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/50 range 0x67aaa25..0x67aaa3c | DONE 2026-12-02 oc_U-EX4.67aa700.c03.md gate OK
+- [x] X4.67aa700.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/50 range 0x67aaa3c..0x67aaab0 | DONE 2026-12-03 oc_U-EX4.67aa700.c04.md gate OK
 - [x] X4.67aa700.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/50 range 0x67aaab0..0x67aaab4
 - [ ] X4.67aa700.c06 LIFT CHUNK RenderChunkFogAlpha draw-builder part 7/50 range 0x67aaab4..0x67ac261
-- [ ] X4.67aa700.c07 LIFT CHUNK RenderChunkFogAlpha draw-builder part 8/50 range 0x67ac261..0x67ac2ff
-- [ ] X4.67aa700.c08 LIFT CHUNK RenderChunkFogAlpha draw-builder part 9/50 range 0x67ac2ff..0x67ac316
-- [ ] X4.67aa700.c09 LIFT CHUNK RenderChunkFogAlpha draw-builder part 10/50 range 0x67ac316..0x67ac3b6
-- [ ] X4.67aa700.c10 LIFT CHUNK RenderChunkFogAlpha draw-builder part 11/50 range 0x67ac3b6..0x67ac3ca
-- [ ] X4.67aa700.c11 LIFT CHUNK RenderChunkFogAlpha draw-builder part 12/50 range 0x67ac3ca..0x67ac446
-- [ ] X4.67aa700.c12 LIFT CHUNK RenderChunkFogAlpha draw-builder part 13/50 range 0x67ac446..0x67ac45a
-- [ ] X4.67aa700.c13 LIFT CHUNK RenderChunkFogAlpha draw-builder part 14/50 range 0x67ac45a..0x67ac4df
-- [ ] X4.67aa700.c14 LIFT CHUNK RenderChunkFogAlpha draw-builder part 15/50 range 0x67ac4df..0x67ac4f3
-- [ ] X4.67aa700.c15 LIFT CHUNK RenderChunkFogAlpha draw-builder part 16/50 range 0x67ac4f3..0x67ac582
+- [x] X4.67aa700.c07 LIFT CHUNK RenderChunkFogAlpha draw-builder part 8/50 range 0x67ac261..0x67ac2ff | DONE 2026-12-03 oc_U-EX4.67aa700.c07.md gate OK
+- [x] X4.67aa700.c08 LIFT CHUNK RenderChunkFogAlpha draw-builder part 9/50 range 0x67ac2ff..0x67ac316 | DONE 2026-12-02 oc_U-EX4.67aa700.c08.md gate OK
+- [x] X4.67aa700.c09 LIFT CHUNK RenderChunkFogAlpha draw-builder part 10/50 range 0x67ac316..0x67ac3b6 | DONE 2026-12-03 oc_U-EX4.67aa700.c09.md gate OK
+- [x] X4.67aa700.c10 LIFT CHUNK RenderChunkFogAlpha draw-builder part 11/50 range 0x67ac3b6..0x67ac3ca | DONE 2026-12-02 oc_U-EX4.67aa700.c10.md gate OK
+- [x] X4.67aa700.c11 LIFT CHUNK RenderChunkFogAlpha draw-builder part 12/50 range 0x67ac3ca..0x67ac446 | DONE 2026-12-03 oc_U-EX4.67aa700.c11.md gate OK
+- [x] X4.67aa700.c12 LIFT CHUNK RenderChunkFogAlpha draw-builder part 13/50 range 0x67ac446..0x67ac45a | DONE 2026-12-02 oc_U-EX4.67aa700.c12.md gate OK
+- [x] X4.67aa700.c13 LIFT CHUNK RenderChunkFogAlpha draw-builder part 14/50 range 0x67ac45a..0x67ac4df | DONE 2026-12-03 oc_U-EX4.67aa700.c13.md gate OK
+- [x] X4.67aa700.c14 LIFT CHUNK RenderChunkFogAlpha draw-builder part 15/50 range 0x67ac4df..0x67ac4f3 | DONE 2026-12-02 oc_U-EX4.67aa700.c14.md gate OK
+- [x] X4.67aa700.c15 LIFT CHUNK RenderChunkFogAlpha draw-builder part 16/50 range 0x67ac4f3..0x67ac582 | DONE 2026-12-03 oc_U-EX4.67aa700.c15.md gate OK
 - [x] X4.67aa700.c16 LIFT CHUNK RenderChunkFogAlpha draw-builder part 17/50 range 0x67ac582..0x67ac58f | DONE 2026-12-02 oc_U-EX4.67aa700.c16.md gate OK
-- [ ] X4.67aa700.c17 LIFT CHUNK RenderChunkFogAlpha draw-builder part 18/50 range 0x67ac58f..0x67ac612
+- [x] X4.67aa700.c17 LIFT CHUNK RenderChunkFogAlpha draw-builder part 18/50 range 0x67ac58f..0x67ac612 | DONE 2026-12-03 oc_U-EX4.67aa700.c17.md gate OK
 - [x] X4.67aa700.c18 LIFT CHUNK RenderChunkFogAlpha draw-builder part 19/50 range 0x67ac612..0x67ac61f | DONE 2026-12-02 oc_U-EX4.67aa700.c18.md gate OK
-- [ ] X4.67aa700.c19 LIFT CHUNK RenderChunkFogAlpha draw-builder part 20/50 range 0x67ac61f..0x67ac690
-- [ ] X4.67aa700.c20 LIFT CHUNK RenderChunkFogAlpha draw-builder part 21/50 range 0x67ac690..0x67ac6a4
-- [ ] X4.67aa700.c21 LIFT CHUNK RenderChunkFogAlpha draw-builder part 22/50 range 0x67ac6a4..0x67ac71f
+- [x] X4.67aa700.c19 LIFT CHUNK RenderChunkFogAlpha draw-builder part 20/50 range 0x67ac61f..0x67ac690 | DONE 2026-12-03 oc_U-EX4.67aa700.c19.md gate OK
+- [x] X4.67aa700.c20 LIFT CHUNK RenderChunkFogAlpha draw-builder part 21/50 range 0x67ac690..0x67ac6a4 | DONE 2026-12-02 oc_U-EX4.67aa700.c20.md gate OK
+- [x] X4.67aa700.c21 LIFT CHUNK RenderChunkFogAlpha draw-builder part 22/50 range 0x67ac6a4..0x67ac71f | DONE 2026-12-03 oc_U-EX4.67aa700.c21.md gate OK
 - [x] X4.67aa700.c22 LIFT CHUNK RenderChunkFogAlpha draw-builder part 23/50 range 0x67ac71f..0x67ac72f | DONE 2026-12-02 oc_U-EX4.67aa700.c22.md gate OK
-- [ ] X4.67aa700.c23 LIFT CHUNK RenderChunkFogAlpha draw-builder part 24/50 range 0x67ac72f..0x67ac75c
+- [x] X4.67aa700.c23 LIFT CHUNK RenderChunkFogAlpha draw-builder part 24/50 range 0x67ac72f..0x67ac75c | DONE 2026-12-03 oc_U-EX4.67aa700.c23.md gate OK
 - [x] X4.67aa700.c24 LIFT CHUNK RenderChunkFogAlpha draw-builder part 25/50 range 0x67ac75c..0x67ac769 | DONE 2026-12-02 oc_U-EX4.67aa700.c24.md gate OK
-- [ ] X4.67aa700.c25 LIFT CHUNK RenderChunkFogAlpha draw-builder part 26/50 range 0x67ac769..0x67ac7f3
-- [ ] X4.67aa700.c26 LIFT CHUNK RenderChunkFogAlpha draw-builder part 27/50 range 0x67ac7f3..0x67ac807
-- [ ] X4.67aa700.c27 LIFT CHUNK RenderChunkFogAlpha draw-builder part 28/50 range 0x67ac807..0x67ac8d7
-- [ ] X4.67aa700.c28 LIFT CHUNK RenderChunkFogAlpha draw-builder part 29/50 range 0x67ac8d7..0x67ac8eb
-- [ ] X4.67aa700.c29 LIFT CHUNK RenderChunkFogAlpha draw-builder part 30/50 range 0x67ac8eb..0x67ac964
+- [x] X4.67aa700.c25 LIFT CHUNK RenderChunkFogAlpha draw-builder part 26/50 range 0x67ac769..0x67ac7f3 | DONE 2026-12-03 oc_U-EX4.67aa700.c25.md gate OK
+- [x] X4.67aa700.c26 LIFT CHUNK RenderChunkFogAlpha draw-builder part 27/50 range 0x67ac7f3..0x67ac807 | DONE 2026-12-02 oc_U-EX4.67aa700.c26.md gate OK
+- [x] X4.67aa700.c27 LIFT CHUNK RenderChunkFogAlpha draw-builder part 28/50 range 0x67ac807..0x67ac8d7 | DONE 2026-12-03 oc_U-EX4.67aa700.c27.md gate OK
+- [x] X4.67aa700.c28 LIFT CHUNK RenderChunkFogAlpha draw-builder part 29/50 range 0x67ac8d7..0x67ac8eb | DONE 2026-12-02 oc_U-EX4.67aa700.c28.md gate OK
+- [x] X4.67aa700.c29 LIFT CHUNK RenderChunkFogAlpha draw-builder part 30/50 range 0x67ac8eb..0x67ac964 | DONE 2026-12-03 oc_U-EX4.67aa700.c29.md gate OK
 - [x] X4.67aa700.c30 LIFT CHUNK RenderChunkFogAlpha draw-builder part 31/50 range 0x67ac964..0x67ac974 | DONE 2026-12-02 oc_U-EX4.67aa700.c30.md gate OK
-- [ ] X4.67aa700.c31 LIFT CHUNK RenderChunkFogAlpha draw-builder part 32/50 range 0x67ac974..0x67acb1c
-- [ ] X4.67aa700.c32 LIFT CHUNK RenderChunkFogAlpha draw-builder part 33/50 range 0x67acb1c..0x67acb33
-- [ ] X4.67aa700.c33 LIFT CHUNK RenderChunkFogAlpha draw-builder part 34/50 range 0x67acb33..0x67acbfb
-- [ ] X4.67aa700.c34 LIFT CHUNK RenderChunkFogAlpha draw-builder part 35/50 range 0x67acbfb..0x67acc0f
-- [ ] X4.67aa700.c35 LIFT CHUNK RenderChunkFogAlpha draw-builder part 36/50 range 0x67acc0f..0x67ad0f0
+- [x] X4.67aa700.c31 LIFT CHUNK RenderChunkFogAlpha draw-builder part 32/50 range 0x67ac974..0x67acb1c | DONE 2026-12-03 oc_U-EX4.67aa700.c31.md gate OK
+- [x] X4.67aa700.c32 LIFT CHUNK RenderChunkFogAlpha draw-builder part 33/50 range 0x67acb1c..0x67acb33 | DONE 2026-12-02 oc_U-EX4.67aa700.c32.md gate OK
+- [x] X4.67aa700.c33 LIFT CHUNK RenderChunkFogAlpha draw-builder part 34/50 range 0x67acb33..0x67acbfb | DONE 2026-12-03 oc_U-EX4.67aa700.c33.md gate OK
+- [x] X4.67aa700.c34 LIFT CHUNK RenderChunkFogAlpha draw-builder part 35/50 range 0x67acbfb..0x67acc0f | DONE 2026-12-02 oc_U-EX4.67aa700.c34.md gate OK
+- [x] X4.67aa700.c35 LIFT CHUNK RenderChunkFogAlpha draw-builder part 36/50 range 0x67acc0f..0x67ad0f0 | DONE 2026-12-03 oc_U-EX4.67aa700.c35.md gate OK
 - [x] X4.67aa700.c36 LIFT CHUNK RenderChunkFogAlpha draw-builder part 37/50 range 0x67ad0f0..0x67ad0f8 | DONE 2026-12-02 oc_U-EX4.67aa700.c36.md gate OK
-- [ ] X4.67aa700.c37 LIFT CHUNK RenderChunkFogAlpha draw-builder part 38/50 range 0x67ad0f8..0x67ad160
+- [x] X4.67aa700.c37 LIFT CHUNK RenderChunkFogAlpha draw-builder part 38/50 range 0x67ad0f8..0x67ad160 | DONE 2026-12-03 oc_U-EX4.67aa700.c37.md gate OK
 - [x] X4.67aa700.c38 LIFT CHUNK RenderChunkFogAlpha draw-builder part 39/50 range 0x67ad160..0x67ad164
-- [ ] X4.67aa700.c39 LIFT CHUNK RenderChunkFogAlpha draw-builder part 40/50 range 0x67ad164..0x67ad1aa
-- [ ] X4.67aa700.c40 LIFT CHUNK RenderChunkFogAlpha draw-builder part 41/50 range 0x67ad1aa..0x67ad25f
+- [x] X4.67aa700.c39 LIFT CHUNK RenderChunkFogAlpha draw-builder part 40/50 range 0x67ad164..0x67ad1aa | DONE 2026-12-03 oc_U-EX4.67aa700.c39.md gate OK
+- [x] X4.67aa700.c40 LIFT CHUNK RenderChunkFogAlpha draw-builder part 41/50 range 0x67ad1aa..0x67ad25f | DONE 2026-12-03 oc_U-EX4.67aa700.c40.md gate OK
 - [x] X4.67aa700.c41 LIFT CHUNK RenderChunkFogAlpha draw-builder part 42/50 range 0x67ad25f..0x67ad26f | DONE 2026-12-02 oc_U-EX4.67aa700.c41.md gate OK
 - [x] X4.67aa700.c42 LIFT CHUNK RenderChunkFogAlpha draw-builder part 43/50 range 0x67ad26f..0x67ad275
 - [x] X4.67aa700.c43 LIFT CHUNK RenderChunkFogAlpha draw-builder part 44/50 range 0x67ad275..0x67ad27b | DONE 2026-12-02 oc_U-EX4.67aa700.c43.md gate OK
-- [ ] X4.67aa700.c44 LIFT CHUNK RenderChunkFogAlpha draw-builder part 45/50 range 0x67ad27b..0x67ad2f0
-- [ ] X4.67aa700.c45 LIFT CHUNK RenderChunkFogAlpha draw-builder part 46/50 range 0x67ad2f0..0x67ad309
+- [x] X4.67aa700.c44 LIFT CHUNK RenderChunkFogAlpha draw-builder part 45/50 range 0x67ad27b..0x67ad2f0 | DONE 2026-12-03 oc_U-EX4.67aa700.c44.md gate OK
+- [x] X4.67aa700.c45 LIFT CHUNK RenderChunkFogAlpha draw-builder part 46/50 range 0x67ad2f0..0x67ad309 | DONE 2026-12-02 oc_U-EX4.67aa700.c45.md gate OK
 - [x] X4.67aa700.c46 LIFT CHUNK RenderChunkFogAlpha draw-builder part 47/50 range 0x67ad309..0x67ad315 | DONE 2026-12-02 oc_U-EX4.67aa700.c46.md gate OK
-- [ ] X4.67aa700.c47 LIFT CHUNK RenderChunkFogAlpha draw-builder part 48/50 range 0x67ad315..0x67ad367
-- [ ] X4.67aa700.c48 LIFT CHUNK RenderChunkFogAlpha draw-builder part 49/50 range 0x67ad367..0x67ad387
-- [ ] X4.67aa700.c49 LIFT CHUNK RenderChunkFogAlpha draw-builder part 50/50 range 0x67ad387..0x67ad3ae
+- [x] X4.67aa700.c47 LIFT CHUNK RenderChunkFogAlpha draw-builder part 48/50 range 0x67ad315..0x67ad367 | DONE 2026-12-03 oc_U-EX4.67aa700.c47.md gate OK
+- [x] X4.67aa700.c48 LIFT CHUNK RenderChunkFogAlpha draw-builder part 49/50 range 0x67ad367..0x67ad387 | DONE 2026-12-02 oc_U-EX4.67aa700.c48.md gate OK
+- [x] X4.67aa700.c49 LIFT CHUNK RenderChunkFogAlpha draw-builder part 50/50 range 0x67ad387..0x67ad3ae | DONE 2026-12-02 oc_U-EX4.67aa700.c49.md gate OK
 - [ ] X4.67aa700.asm LIFT ASSEMBLE RenderChunkFogAlpha draw-builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66117f0.plan PLAN sub_66117f0: split 0x66117f0..0x66157b0 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66117f0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66117f0.c00 LIFT CHUNK sub_66117f0 part 1/3 range 0x66117f0..0x6612fa6
@@ -1839,13 +1839,13 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66ea3d0.plan PLAN terrain/chunk draw builder: split 0x66ea3d0..0x66f9800 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66ea3d0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66ea3d0.c00 LIFT CHUNK terrain/chunk draw builder part 1/22 range 0x66ea3d0..0x66ea7fb
 - [ ] X4.66ea3d0.c01 LIFT CHUNK terrain/chunk draw builder part 2/22 range 0x66ea7fb..0x66eb581
-- [ ] X4.66ea3d0.c02 LIFT CHUNK terrain/chunk draw builder part 3/22 range 0x66eb581..0x66eba3b
-- [ ] X4.66ea3d0.c03 LIFT CHUNK terrain/chunk draw builder part 4/22 range 0x66eba3b..0x66ebc51
-- [ ] X4.66ea3d0.c04 LIFT CHUNK terrain/chunk draw builder part 5/22 range 0x66ebc51..0x66ec126
-- [ ] X4.66ea3d0.c05 LIFT CHUNK terrain/chunk draw builder part 6/22 range 0x66ec126..0x66ec64c
-- [ ] X4.66ea3d0.c06 LIFT CHUNK terrain/chunk draw builder part 7/22 range 0x66ec64c..0x66eca7c
-- [ ] X4.66ea3d0.c07 LIFT CHUNK terrain/chunk draw builder part 8/22 range 0x66eca7c..0x66ed053
-- [ ] X4.66ea3d0.c08 LIFT CHUNK terrain/chunk draw builder part 9/22 range 0x66ed053..0x66ed500
+- [x] X4.66ea3d0.c02 LIFT CHUNK terrain/chunk draw builder part 3/22 range 0x66eb581..0x66eba3b | DONE 2026-12-03 oc_U-EX4.66ea3d0.c02.md gate OK
+- [x] X4.66ea3d0.c03 LIFT CHUNK terrain/chunk draw builder part 4/22 range 0x66eba3b..0x66ebc51 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c03.md gate OK
+- [x] X4.66ea3d0.c04 LIFT CHUNK terrain/chunk draw builder part 5/22 range 0x66ebc51..0x66ec126 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c04.md gate OK
+- [x] X4.66ea3d0.c05 LIFT CHUNK terrain/chunk draw builder part 6/22 range 0x66ec126..0x66ec64c | DONE 2026-12-03 oc_U-EX4.66ea3d0.c05.md gate OK
+- [x] X4.66ea3d0.c06 LIFT CHUNK terrain/chunk draw builder part 7/22 range 0x66ec64c..0x66eca7c | DONE 2026-12-03 oc_U-EX4.66ea3d0.c06.md gate OK
+- [x] X4.66ea3d0.c07 LIFT CHUNK terrain/chunk draw builder part 8/22 range 0x66eca7c..0x66ed053 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c07.md gate OK
+- [x] X4.66ea3d0.c08 LIFT CHUNK terrain/chunk draw builder part 9/22 range 0x66ed053..0x66ed500 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c08.md gate OK
 - [ ] X4.66ea3d0.c09 LIFT CHUNK terrain/chunk draw builder part 10/22 range 0x66ed500..0x66ee122
 - [ ] X4.66ea3d0.c10 LIFT CHUNK terrain/chunk draw builder part 11/22 range 0x66ee122..0x66ef308
 - [ ] X4.66ea3d0.c11 LIFT CHUNK terrain/chunk draw builder part 12/22 range 0x66ef308..0x66f0553
@@ -1857,8 +1857,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66ea3d0.c17 LIFT CHUNK terrain/chunk draw builder part 18/22 range 0x66f5c00..0x66f6e36
 - [ ] X4.66ea3d0.c18 LIFT CHUNK terrain/chunk draw builder part 19/22 range 0x66f6e36..0x66f7c00
 - [ ] X4.66ea3d0.c19 LIFT CHUNK terrain/chunk draw builder part 20/22 range 0x66f7c00..0x66f9380
-- [ ] X4.66ea3d0.c20 LIFT CHUNK terrain/chunk draw builder part 21/22 range 0x66f9380..0x66f9450
-- [ ] X4.66ea3d0.c21 LIFT CHUNK terrain/chunk draw builder part 22/22 range 0x66f9450..0x66f9800
+- [x] X4.66ea3d0.c20 LIFT CHUNK terrain/chunk draw builder part 21/22 range 0x66f9380..0x66f9450 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c20.md gate OK
+- [x] X4.66ea3d0.c21 LIFT CHUNK terrain/chunk draw builder part 22/22 range 0x66f9450..0x66f9800 | DONE 2026-12-03 oc_U-EX4.66ea3d0.c21.md gate OK
 - [ ] X4.66ea3d0.asm LIFT ASSEMBLE terrain/chunk draw builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.67ec9e0 LIFT sub_67ec9e0 (0x67ec9e0, 0xc02 bytes, depth 0, D0, 14 callees in set)
 - [x] X4.66232b0.plan PLAN BgfxFrameBuilder::endFrame: split 0x66232b0..0x662e680 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66232b0.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -1871,7 +1871,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66232b0.c06 LIFT CHUNK BgfxFrameBuilder::endFrame part 7/10 range 0x662b435..0x662c995
 - [ ] X4.66232b0.c07 LIFT CHUNK BgfxFrameBuilder::endFrame part 8/10 range 0x662c995..0x662d8d9
 - [ ] X4.66232b0.c08 LIFT CHUNK BgfxFrameBuilder::endFrame part 9/10 range 0x662d8d9..0x662e232
-- [ ] X4.66232b0.c09 LIFT CHUNK BgfxFrameBuilder::endFrame part 10/10 range 0x662e232..0x662e680
+- [x] X4.66232b0.c09 LIFT CHUNK BgfxFrameBuilder::endFrame part 10/10 range 0x662e232..0x662e680 | DONE 2026-12-03 oc_U-EX4.66232b0.c09.md gate OK
 - [ ] X4.66232b0.asm LIFT ASSEMBLE BgfxFrameBuilder::endFrame: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.67c9c20 LIFT Frame renderer - Frame (0x67c9c20, 0x966 bytes, depth 0, D2, 11 callees in set)
 - [ ] X4.661edd0 LIFT sub_661edd0 (0x661edd0, 0x3a5 bytes, depth 0, D0, 1 callees in set)
@@ -1883,7 +1883,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6646980.c03 LIFT CHUNK Item group visitor (_insert slot 0x378), dispatch reversed part 4/7 range 0x664b09e..0x664c895
 - [ ] X4.6646980.c04 LIFT CHUNK Item group visitor (_insert slot 0x378), dispatch reversed part 5/7 range 0x664c895..0x664e08c
 - [ ] X4.6646980.c05 LIFT CHUNK Item group visitor (_insert slot 0x378), dispatch reversed part 6/7 range 0x664e08c..0x664f88b
-- [ ] X4.6646980.c06 LIFT CHUNK Item group visitor (_insert slot 0x378), dispatch reversed part 7/7 range 0x664f88b..0x664fda5
+- [x] X4.6646980.c06 LIFT CHUNK Item group visitor (_insert slot 0x378), dispatch reversed part 7/7 range 0x664f88b..0x664fda5 | DONE 2026-12-03 oc_U-EX4.6646980.c06.md gate OK
 - [ ] X4.6646980.asm LIFT ASSEMBLE Item group visitor (_insert slot 0x378), dispatch reversed: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.66560f0.plan PLAN Sky group visitor, dispatch reversed: split 0x66560f0..0x665e7ae at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66560f0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.66560f0.c00 LIFT CHUNK Sky group visitor, dispatch reversed part 1/6 range 0x66560f0..0x66578e0
@@ -1894,8 +1894,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66560f0.c05 LIFT CHUNK Sky group visitor, dispatch reversed part 6/6 range 0x665d8b2..0x665e7ae
 - [ ] X4.66560f0.asm LIFT ASSEMBLE Sky group visitor, dispatch reversed: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.666aca0.plan PLAN Effect group visitor, dispatch reversed: split 0x666aca0..0x667191c at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/666aca0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.666aca0.c00 LIFT CHUNK Effect group visitor, dispatch reversed part 1/9 range 0x666aca0..0x666ae72
-- [ ] X4.666aca0.c01 LIFT CHUNK Effect group visitor, dispatch reversed part 2/9 range 0x666ae72..0x666b316
+- [x] X4.666aca0.c00 LIFT CHUNK Effect group visitor, dispatch reversed part 1/9 range 0x666aca0..0x666ae72 | DONE 2026-12-03 oc_U-EX4.666aca0.c00.md gate OK
+- [x] X4.666aca0.c01 LIFT CHUNK Effect group visitor, dispatch reversed part 2/9 range 0x666ae72..0x666b316 | DONE 2026-12-03 oc_U-EX4.666aca0.c01.md gate OK
 - [ ] X4.666aca0.c02 LIFT CHUNK Effect group visitor, dispatch reversed part 3/9 range 0x666b316..0x666c846
 - [ ] X4.666aca0.c03 LIFT CHUNK Effect group visitor, dispatch reversed part 4/9 range 0x666c846..0x666ce59
 - [ ] X4.666aca0.c04 LIFT CHUNK Effect group visitor, dispatch reversed part 5/9 range 0x666ce59..0x666e5ac
@@ -1907,7 +1907,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.674a3a0.plan PLAN UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case: split 0x674a3a0..0x674f006 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/674a3a0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X4.674a3a0.c00 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 1/5 range 0x674a3a0..0x674bae0
 - [ ] X4.674a3a0.c01 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 2/5 range 0x674bae0..0x674cc90
-- [ ] X4.674a3a0.c02 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 3/5 range 0x674cc90..0x674ce4f
+- [x] X4.674a3a0.c02 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 3/5 range 0x674cc90..0x674ce4f | DONE 2026-12-03 oc_U-EX4.674a3a0.c02.md gate OK
 - [ ] X4.674a3a0.c03 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 4/5 range 0x674ce4f..0x674e000
 - [ ] X4.674a3a0.c04 LIFT CHUNK UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case part 5/5 range 0x674e000..0x674f006
 - [ ] X4.674a3a0.asm LIFT ASSEMBLE UI text renderer (UI/Text, UI/Glint), called by the UIText visitor case: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
@@ -1918,7 +1918,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6664a00.c01 LIFT CHUNK UI group visitor, dispatch reversed part 2/5 range 0x666581e..0x6666c4e
 - [ ] X4.6664a00.c02 LIFT CHUNK UI group visitor, dispatch reversed part 3/5 range 0x6666c4e..0x66678c7
 - [ ] X4.6664a00.c03 LIFT CHUNK UI group visitor, dispatch reversed part 4/5 range 0x66678c7..0x66680d5
-- [ ] X4.6664a00.c04 LIFT CHUNK UI group visitor, dispatch reversed part 5/5 range 0x66680d5..0x6668510
+- [x] X4.6664a00.c04 LIFT CHUNK UI group visitor, dispatch reversed part 5/5 range 0x66680d5..0x6668510 | DONE 2026-12-03 oc_U-EX4.6664a00.c04.md gate OK
 - [ ] X4.6664a00.asm LIFT ASSEMBLE UI group visitor, dispatch reversed: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X4.666aa00 LIFT FrameBuilder insert wrapper (Effect group, slot) (0x666aa00, 0x218 bytes, depth 0, D2, 4 callees in set)
 - [ ] X4.6664760 LIFT FrameBuilder insert wrapper (UI group, slot) (0x6664760, 0x218 bytes, depth 0, D2, 4 callees in set)
@@ -2228,7 +2228,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X5.55f1450.c50 LIFT CHUNK VV frame-graph builder (giant) part 51/54 range 0x563aeb5..0x563c698
 - [ ] X5.55f1450.c51 LIFT CHUNK VV frame-graph builder (giant) part 52/54 range 0x563c698..0x563de8d
 - [ ] X5.55f1450.c52 LIFT CHUNK VV frame-graph builder (giant) part 53/54 range 0x563de8d..0x563f567
-- [ ] X5.55f1450.c53 LIFT CHUNK VV frame-graph builder (giant) part 54/54 range 0x563f567..0x563f594
+- [x] X5.55f1450.c53 LIFT CHUNK VV frame-graph builder (giant) part 54/54 range 0x563f567..0x563f594 | DONE 2026-12-02 oc_U-EX5.55f1450.c53.md gate OK
 - [ ] X5.55f1450.asm LIFT ASSEMBLE VV frame-graph builder (giant): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X5z GATE (orchestrator): all X5 items [x]; build the DLL, fix compile errors, run the milestone verify scenes (docs/NATIVE_VERIFY_PROTOCOL.md), zero divergence; set functions.tsv rows to L2; push mirror
 
@@ -2571,7 +2571,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bcdd3c0 LIFT sub_bcdd3c0 (0xbcdd3c0, 0x73c bytes, depth 0, D0, 9 callees in set)
 - [x] X7.bb418d0.plan PLAN sub_bb418d0: split 0xbb418d0..0xbb4324b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb418d0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb418d0.c00 LIFT CHUNK sub_bb418d0 part 1/2 range 0xbb418d0..0xbb43069
-- [ ] X7.bb418d0.c01 LIFT CHUNK sub_bb418d0 part 2/2 range 0xbb43069..0xbb4324b
+- [x] X7.bb418d0.c01 LIFT CHUNK sub_bb418d0 part 2/2 range 0xbb43069..0xbb4324b | DONE 2026-12-03 oc_U-EX7.bb418d0.c01.md gate OK
 - [ ] X7.bb418d0.asm LIFT ASSEMBLE sub_bb418d0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb47e50 LIFT sub_bb47e50 (0xbb47e50, 0x253 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.bbbd3d0 LIFT declareScreenPass (optional ViewSetup -> buildScreenPass), fully reversed (0xbbbd3d0, 0x3e6 bytes, depth 0, D2, 1 callees in set)
@@ -2583,59 +2583,59 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb4c2e0.c00 LIFT CHUNK sub_bb4c2e0 part 1/101 range 0xbb4c2e0..0xbb4dad7
 - [x] X7.bb4c2e0.c01 LIFT CHUNK sub_bb4c2e0 part 2/101 range 0xbb4dad7..0xbb4dae1 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c01.md gate OK
 - [x] X7.bb4c2e0.c02 LIFT CHUNK sub_bb4c2e0 part 3/101 range 0xbb4dae1..0xbb4dae6 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c02.md gate OK
-- [ ] X7.bb4c2e0.c03 LIFT CHUNK sub_bb4c2e0 part 4/101 range 0xbb4dae6..0xbb4dcdb
+- [x] X7.bb4c2e0.c03 LIFT CHUNK sub_bb4c2e0 part 4/101 range 0xbb4dae6..0xbb4dcdb | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c03.md gate OK
 - [x] X7.bb4c2e0.c04 LIFT CHUNK sub_bb4c2e0 part 5/101 range 0xbb4dcdb..0xbb4dcea | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c04.md gate OK
-- [ ] X7.bb4c2e0.c05 LIFT CHUNK sub_bb4c2e0 part 6/101 range 0xbb4dcea..0xbb4dd00
-- [ ] X7.bb4c2e0.c06 LIFT CHUNK sub_bb4c2e0 part 7/101 range 0xbb4dd00..0xbb4dd4d
-- [ ] X7.bb4c2e0.c07 LIFT CHUNK sub_bb4c2e0 part 8/101 range 0xbb4dd4d..0xbb4dd7c
-- [ ] X7.bb4c2e0.c08 LIFT CHUNK sub_bb4c2e0 part 9/101 range 0xbb4dd7c..0xbb4de20
+- [x] X7.bb4c2e0.c05 LIFT CHUNK sub_bb4c2e0 part 6/101 range 0xbb4dcea..0xbb4dd00 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c05.md gate OK
+- [x] X7.bb4c2e0.c06 LIFT CHUNK sub_bb4c2e0 part 7/101 range 0xbb4dd00..0xbb4dd4d | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c06.md gate OK
+- [x] X7.bb4c2e0.c07 LIFT CHUNK sub_bb4c2e0 part 8/101 range 0xbb4dd4d..0xbb4dd7c | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c07.md gate OK
+- [x] X7.bb4c2e0.c08 LIFT CHUNK sub_bb4c2e0 part 9/101 range 0xbb4dd7c..0xbb4de20 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c08.md gate OK
 - [ ] X7.bb4c2e0.c09 LIFT CHUNK sub_bb4c2e0 part 10/101 range 0xbb4de20..0xbb4f60e
-- [ ] X7.bb4c2e0.c10 LIFT CHUNK sub_bb4c2e0 part 11/101 range 0xbb4f60e..0xbb4f62d
+- [x] X7.bb4c2e0.c10 LIFT CHUNK sub_bb4c2e0 part 11/101 range 0xbb4f60e..0xbb4f62d | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c10.md gate OK
 - [x] X7.bb4c2e0.c11 LIFT CHUNK sub_bb4c2e0 part 12/101 range 0xbb4f62d..0xbb4f632 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c11.md gate OK
-- [ ] X7.bb4c2e0.c12 LIFT CHUNK sub_bb4c2e0 part 13/101 range 0xbb4f632..0xbb4f95e
+- [x] X7.bb4c2e0.c12 LIFT CHUNK sub_bb4c2e0 part 13/101 range 0xbb4f632..0xbb4f95e | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c12.md gate OK
 - [x] X7.bb4c2e0.c13 LIFT CHUNK sub_bb4c2e0 part 14/101 range 0xbb4f95e..0xbb4f96c | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c13.md gate OK
-- [ ] X7.bb4c2e0.c14 LIFT CHUNK sub_bb4c2e0 part 15/101 range 0xbb4f96c..0xbb4f980
-- [ ] X7.bb4c2e0.c15 LIFT CHUNK sub_bb4c2e0 part 16/101 range 0xbb4f980..0xbb4f9e2
-- [ ] X7.bb4c2e0.c16 LIFT CHUNK sub_bb4c2e0 part 17/101 range 0xbb4f9e2..0xbb4fa34
+- [x] X7.bb4c2e0.c14 LIFT CHUNK sub_bb4c2e0 part 15/101 range 0xbb4f96c..0xbb4f980 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c14.md gate OK
+- [x] X7.bb4c2e0.c15 LIFT CHUNK sub_bb4c2e0 part 16/101 range 0xbb4f980..0xbb4f9e2 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c15.md gate OK
+- [x] X7.bb4c2e0.c16 LIFT CHUNK sub_bb4c2e0 part 17/101 range 0xbb4f9e2..0xbb4fa34 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c16.md gate OK
 - [ ] X7.bb4c2e0.c17 LIFT CHUNK sub_bb4c2e0 part 18/101 range 0xbb4fa34..0xbb51230
 - [x] X7.bb4c2e0.c18 LIFT CHUNK sub_bb4c2e0 part 19/101 range 0xbb51230..0xbb5123c | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c18.md gate OK
 - [ ] X7.bb4c2e0.c19 LIFT CHUNK sub_bb4c2e0 part 20/101 range 0xbb5123c..0xbb529b3
-- [ ] X7.bb4c2e0.c20 LIFT CHUNK sub_bb4c2e0 part 21/101 range 0xbb529b3..0xbb529e2
+- [x] X7.bb4c2e0.c20 LIFT CHUNK sub_bb4c2e0 part 21/101 range 0xbb529b3..0xbb529e2 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c20.md gate OK
 - [ ] X7.bb4c2e0.c21 LIFT CHUNK sub_bb4c2e0 part 22/101 range 0xbb529e2..0xbb541dd
-- [ ] X7.bb4c2e0.c22 LIFT CHUNK sub_bb4c2e0 part 23/101 range 0xbb541dd..0xbb54271
+- [x] X7.bb4c2e0.c22 LIFT CHUNK sub_bb4c2e0 part 23/101 range 0xbb541dd..0xbb54271 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c22.md gate OK
 - [x] X7.bb4c2e0.c23 LIFT CHUNK sub_bb4c2e0 part 24/101 range 0xbb54271..0xbb5427f | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c23.md gate OK
 - [x] X7.bb4c2e0.c24 LIFT CHUNK sub_bb4c2e0 part 25/101 range 0xbb5427f..0xbb54290 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c24.md gate OK
-- [ ] X7.bb4c2e0.c25 LIFT CHUNK sub_bb4c2e0 part 26/101 range 0xbb54290..0xbb542d3
-- [ ] X7.bb4c2e0.c26 LIFT CHUNK sub_bb4c2e0 part 27/101 range 0xbb542d3..0xbb54302
-- [ ] X7.bb4c2e0.c27 LIFT CHUNK sub_bb4c2e0 part 28/101 range 0xbb54302..0xbb5438c
-- [ ] X7.bb4c2e0.c28 LIFT CHUNK sub_bb4c2e0 part 29/101 range 0xbb5438c..0xbb5439f
+- [x] X7.bb4c2e0.c25 LIFT CHUNK sub_bb4c2e0 part 26/101 range 0xbb54290..0xbb542d3 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c25.md gate OK
+- [x] X7.bb4c2e0.c26 LIFT CHUNK sub_bb4c2e0 part 27/101 range 0xbb542d3..0xbb54302 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c26.md gate OK
+- [x] X7.bb4c2e0.c27 LIFT CHUNK sub_bb4c2e0 part 28/101 range 0xbb54302..0xbb5438c | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c27.md gate OK
+- [x] X7.bb4c2e0.c28 LIFT CHUNK sub_bb4c2e0 part 29/101 range 0xbb5438c..0xbb5439f | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c28.md gate OK
 - [ ] X7.bb4c2e0.c29 LIFT CHUNK sub_bb4c2e0 part 30/101 range 0xbb5439f..0xbb55b9c
-- [ ] X7.bb4c2e0.c30 LIFT CHUNK sub_bb4c2e0 part 31/101 range 0xbb55b9c..0xbb55c92
+- [x] X7.bb4c2e0.c30 LIFT CHUNK sub_bb4c2e0 part 31/101 range 0xbb55b9c..0xbb55c92 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c30.md gate OK
 - [x] X7.bb4c2e0.c31 LIFT CHUNK sub_bb4c2e0 part 32/101 range 0xbb55c92..0xbb55ca0 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c31.md gate OK
-- [ ] X7.bb4c2e0.c32 LIFT CHUNK sub_bb4c2e0 part 33/101 range 0xbb55ca0..0xbb55cc0
-- [ ] X7.bb4c2e0.c33 LIFT CHUNK sub_bb4c2e0 part 34/101 range 0xbb55cc0..0xbb55d17
-- [ ] X7.bb4c2e0.c34 LIFT CHUNK sub_bb4c2e0 part 35/101 range 0xbb55d17..0xbb55d46
+- [x] X7.bb4c2e0.c32 LIFT CHUNK sub_bb4c2e0 part 33/101 range 0xbb55ca0..0xbb55cc0 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c32.md gate OK
+- [x] X7.bb4c2e0.c33 LIFT CHUNK sub_bb4c2e0 part 34/101 range 0xbb55cc0..0xbb55d17 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c33.md gate OK
+- [x] X7.bb4c2e0.c34 LIFT CHUNK sub_bb4c2e0 part 35/101 range 0xbb55d17..0xbb55d46 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c34.md gate OK
 - [ ] X7.bb4c2e0.c35 LIFT CHUNK sub_bb4c2e0 part 36/101 range 0xbb55d46..0xbb57540
-- [ ] X7.bb4c2e0.c36 LIFT CHUNK sub_bb4c2e0 part 37/101 range 0xbb57540..0xbb5758d
-- [ ] X7.bb4c2e0.c37 LIFT CHUNK sub_bb4c2e0 part 38/101 range 0xbb5758d..0xbb575bc
+- [x] X7.bb4c2e0.c36 LIFT CHUNK sub_bb4c2e0 part 37/101 range 0xbb57540..0xbb5758d | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c36.md gate OK
+- [x] X7.bb4c2e0.c37 LIFT CHUNK sub_bb4c2e0 part 38/101 range 0xbb5758d..0xbb575bc | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c37.md gate OK
 - [ ] X7.bb4c2e0.c38 LIFT CHUNK sub_bb4c2e0 part 39/101 range 0xbb575bc..0xbb58dab
-- [ ] X7.bb4c2e0.c39 LIFT CHUNK sub_bb4c2e0 part 40/101 range 0xbb58dab..0xbb58de3
-- [ ] X7.bb4c2e0.c40 LIFT CHUNK sub_bb4c2e0 part 41/101 range 0xbb58de3..0xbb58e32
+- [x] X7.bb4c2e0.c39 LIFT CHUNK sub_bb4c2e0 part 40/101 range 0xbb58dab..0xbb58de3 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c39.md gate OK
+- [x] X7.bb4c2e0.c40 LIFT CHUNK sub_bb4c2e0 part 41/101 range 0xbb58de3..0xbb58e32 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c40.md gate OK
 - [x] X7.bb4c2e0.c41 LIFT CHUNK sub_bb4c2e0 part 42/101 range 0xbb58e32..0xbb58e40 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c41.md gate OK
-- [ ] X7.bb4c2e0.c42 LIFT CHUNK sub_bb4c2e0 part 43/101 range 0xbb58e40..0xbb58e60
-- [ ] X7.bb4c2e0.c43 LIFT CHUNK sub_bb4c2e0 part 44/101 range 0xbb58e60..0xbb58ead
-- [ ] X7.bb4c2e0.c44 LIFT CHUNK sub_bb4c2e0 part 45/101 range 0xbb58ead..0xbb58edc
-- [ ] X7.bb4c2e0.c45 LIFT CHUNK sub_bb4c2e0 part 46/101 range 0xbb58edc..0xbb58f99
-- [ ] X7.bb4c2e0.c46 LIFT CHUNK sub_bb4c2e0 part 47/101 range 0xbb58f99..0xbb5917e
-- [ ] X7.bb4c2e0.c47 LIFT CHUNK sub_bb4c2e0 part 48/101 range 0xbb5917e..0xbb59254
+- [x] X7.bb4c2e0.c42 LIFT CHUNK sub_bb4c2e0 part 43/101 range 0xbb58e40..0xbb58e60 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c42.md gate OK
+- [x] X7.bb4c2e0.c43 LIFT CHUNK sub_bb4c2e0 part 44/101 range 0xbb58e60..0xbb58ead | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c43.md gate OK
+- [x] X7.bb4c2e0.c44 LIFT CHUNK sub_bb4c2e0 part 45/101 range 0xbb58ead..0xbb58edc | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c44.md gate OK
+- [x] X7.bb4c2e0.c45 LIFT CHUNK sub_bb4c2e0 part 46/101 range 0xbb58edc..0xbb58f99 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c45.md gate OK
+- [x] X7.bb4c2e0.c46 LIFT CHUNK sub_bb4c2e0 part 47/101 range 0xbb58f99..0xbb5917e | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c46.md gate OK
+- [x] X7.bb4c2e0.c47 LIFT CHUNK sub_bb4c2e0 part 48/101 range 0xbb5917e..0xbb59254 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c47.md gate OK
 - [ ] X7.bb4c2e0.c48 LIFT CHUNK sub_bb4c2e0 part 49/101 range 0xbb59254..0xbb5aa54
 - [ ] X7.bb4c2e0.c49 LIFT CHUNK sub_bb4c2e0 part 50/101 range 0xbb5aa54..0xbb5c23a
 - [ ] X7.bb4c2e0.c50 LIFT CHUNK sub_bb4c2e0 part 51/101 range 0xbb5c23a..0xbb5d9b2
 - [x] X7.bb4c2e0.c51 LIFT CHUNK sub_bb4c2e0 part 52/101 range 0xbb5d9b2..0xbb5d9b7 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c51.md gate OK
-- [ ] X7.bb4c2e0.c52 LIFT CHUNK sub_bb4c2e0 part 53/101 range 0xbb5d9b7..0xbb5da3d
-- [ ] X7.bb4c2e0.c53 LIFT CHUNK sub_bb4c2e0 part 54/101 range 0xbb5da3d..0xbb5da6d
-- [ ] X7.bb4c2e0.c54 LIFT CHUNK sub_bb4c2e0 part 55/101 range 0xbb5da6d..0xbb5da86
-- [ ] X7.bb4c2e0.c55 LIFT CHUNK sub_bb4c2e0 part 56/101 range 0xbb5da86..0xbb5da9b
+- [x] X7.bb4c2e0.c52 LIFT CHUNK sub_bb4c2e0 part 53/101 range 0xbb5d9b7..0xbb5da3d | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c52.md gate OK
+- [x] X7.bb4c2e0.c53 LIFT CHUNK sub_bb4c2e0 part 54/101 range 0xbb5da3d..0xbb5da6d | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c53.md gate OK
+- [x] X7.bb4c2e0.c54 LIFT CHUNK sub_bb4c2e0 part 55/101 range 0xbb5da6d..0xbb5da86 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c54.md gate OK
+- [x] X7.bb4c2e0.c55 LIFT CHUNK sub_bb4c2e0 part 56/101 range 0xbb5da86..0xbb5da9b | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c55.md gate OK
 - [x] X7.bb4c2e0.c56 LIFT CHUNK sub_bb4c2e0 part 57/101 range 0xbb5da9b..0xbb5daa1 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c56.md gate OK
 - [x] X7.bb4c2e0.c57 LIFT CHUNK sub_bb4c2e0 part 58/101 range 0xbb5daa1..0xbb5daa7 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c57.md gate OK
 - [x] X7.bb4c2e0.c58 LIFT CHUNK sub_bb4c2e0 part 59/101 range 0xbb5daa7..0xbb5daad | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c58.md gate OK
@@ -2685,11 +2685,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bb60cd0.plan PLAN sub_bb60cd0: split 0xbb60cd0..0xbb6426d at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb60cd0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb60cd0.c00 LIFT CHUNK sub_bb60cd0 part 1/3 range 0xbb60cd0..0xbb6247c
 - [ ] X7.bb60cd0.c01 LIFT CHUNK sub_bb60cd0 part 2/3 range 0xbb6247c..0xbb63c76
-- [ ] X7.bb60cd0.c02 LIFT CHUNK sub_bb60cd0 part 3/3 range 0xbb63c76..0xbb6426d
+- [x] X7.bb60cd0.c02 LIFT CHUNK sub_bb60cd0 part 3/3 range 0xbb63c76..0xbb6426d | DONE 2026-12-03 oc_U-EX7.bb60cd0.c02.md gate OK
 - [ ] X7.bb60cd0.asm LIFT ASSEMBLE sub_bb60cd0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb64cd0.plan PLAN sub_bb64cd0: split 0xbb64cd0..0xbb66875 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb64cd0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb64cd0.c00 LIFT CHUNK sub_bb64cd0 part 1/2 range 0xbb64cd0..0xbb664cb
-- [ ] X7.bb64cd0.c01 LIFT CHUNK sub_bb64cd0 part 2/2 range 0xbb664cb..0xbb66875
+- [x] X7.bb64cd0.c01 LIFT CHUNK sub_bb64cd0 part 2/2 range 0xbb664cb..0xbb66875 | DONE 2026-12-03 oc_U-EX7.bb64cd0.c01.md gate OK
 - [ ] X7.bb64cd0.asm LIFT ASSEMBLE sub_bb64cd0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb78240.plan PLAN sub_bb78240: split 0xbb78240..0xbb7a44b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb78240.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb78240.c00 LIFT CHUNK sub_bb78240 part 1/2 range 0xbb78240..0xbb798bd
@@ -2719,8 +2719,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb96320.c14 LIFT CHUNK sub_bb96320 part 15/19 range 0xbbaae3f..0xbbac5ee
 - [ ] X7.bb96320.c15 LIFT CHUNK sub_bb96320 part 16/19 range 0xbbac5ee..0xbbadde5
 - [ ] X7.bb96320.c16 LIFT CHUNK sub_bb96320 part 17/19 range 0xbbadde5..0xbbaf581
-- [ ] X7.bb96320.c17 LIFT CHUNK sub_bb96320 part 18/19 range 0xbbaf581..0xbbaf96b
-- [ ] X7.bb96320.c18 LIFT CHUNK sub_bb96320 part 19/19 range 0xbbaf96b..0xbbaf9ce
+- [x] X7.bb96320.c17 LIFT CHUNK sub_bb96320 part 18/19 range 0xbbaf581..0xbbaf96b | DONE 2026-12-03 oc_U-EX7.bb96320.c17.md gate OK
+- [x] X7.bb96320.c18 LIFT CHUNK sub_bb96320 part 19/19 range 0xbbaf96b..0xbbaf9ce | DONE 2026-12-03 oc_U-EX7.bb96320.c18.md gate OK
 - [ ] X7.bb96320.asm LIFT ASSEMBLE sub_bb96320: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X7.bbbd7f0 LIFT sub_bbbd7f0 (0xbbbd7f0, 0x1ed bytes, depth 0, D0, 2 callees in set)
 - [x] X7.bbbfc50.plan PLAN sub_bbbfc50: split 0xbbbfc50..0xbbc83eb at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bbbfc50.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -2752,7 +2752,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bb7efb0.plan PLAN sub_bb7efb0: split 0xbb7efb0..0xbb807dc at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb7efb0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb7efb0.c00 LIFT CHUNK sub_bb7efb0 part 1/3 range 0xbb7efb0..0xbb7f8b8
 - [ ] X7.bb7efb0.c01 LIFT CHUNK sub_bb7efb0 part 2/3 range 0xbb7f8b8..0xbb800d7
-- [ ] X7.bb7efb0.c02 LIFT CHUNK sub_bb7efb0 part 3/3 range 0xbb800d7..0xbb807dc
+- [x] X7.bb7efb0.c02 LIFT CHUNK sub_bb7efb0 part 3/3 range 0xbb800d7..0xbb807dc | DONE 2026-12-03 oc_U-EX7.bb7efb0.c02.md gate OK
 - [ ] X7.bb7efb0.asm LIFT ASSEMBLE sub_bb7efb0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb81880.plan PLAN sub_bb81880: split 0xbb81880..0xbb83ab1 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb81880.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bb81880.c00 LIFT CHUNK sub_bb81880 part 1/3 range 0xbb81880..0xbb8232b
@@ -2801,4 +2801,6 @@ Method: the lifted tree is the baseline. Each change is a source change to a lif
 - [ ] XO1 Profile the native build per frame stage and per lifted function (RewriteTimed/Profiler rows, GPU timestamps via custom item), on the scene list; ranked table `docs/data/native_profile.tsv`.
 - [ ] XO2 Candidate list: for the top 40 functions by cost, the specific waste (redundant work, allocation per frame, std container churn, repeated hashing, sort, unnecessary copies, serial where parallel is possible), with the invariant that must hold for the change to be safe.
 - [ ] XO3 Hot-path rewrites in cost order, one item per function or fusion, each with before/after output equality and a measured gain.
-- [ ] XO4 Allocation and memory layout: per-frame arena for transient data, pooled descriptions, cache-friendly records, only where the game's observable 
+- [ ] XO4 Allocation and memory layout: per-frame arena for transient data, pooled descriptions, cache-friendly records, only where the game's observable memory contract is kept.
+- [ ] XO5 Threading and pipelining changes the lifted structure now allows (encode parallelism, extractor parallelism), with the thread-model proof of the original first.
+- [ ] XO6 New renderer pieces behind the lifted interfaces (own terrain submission, own culling, own post), only after XO1-XO3 show where the time goes.

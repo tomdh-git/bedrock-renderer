@@ -1742,13 +1742,13 @@ loc_e840f4e:
     // 0xe8413b6  mov [rsi+0x415E6B4],eax
     *reinterpret_cast<uint32_t*>(rsi + 0x415E6B4) = (uint32_t)eax;
     // 0xe8413bc  add r10d,ebx
-    r10 += (uint64_t)(uint32_t)ebx;
+    r10 += (uint64_t)(uint32_t)rbx;
     // 0xe8413bf  mov rsi,[rbp+0x9F0]
     rsi = s.slot_0x9F0;
     // 0xe8413c6  mov [rsi+0x415E6B8],ebx
-    *reinterpret_cast<uint32_t*>(rsi + 0x415E6B8) = (uint32_t)ebx;
+    *reinterpret_cast<uint32_t*>(rsi + 0x415E6B8) = (uint32_t)rbx;
     // 0xe8413cc  imul ebx,edx
-    ebx = (uint64_t)((uint32_t)ebx * (uint32_t)edx);
+    rbx = (uint64_t)((uint32_t)rbx * (uint32_t)edx);
     // 0xe8413cf  lea r12,[r8+rbx]
     r12 = r8 + rbx;
     // 0xe8413d3  mov rsi,[rbp+0x9F0]
@@ -2472,8 +2472,15 @@ loc_e841aff:
     if (rbx != 0) {
         goto loc_e841b70;
     }
-    // 0xe841bb4  jmp 0xE841D34
-    goto loc_e841d34;
+    // 0xe841bb4  jmp 0xE841D34  ; exit chunk, enter chunk 1 at 0xe841d34
+    s.chunk1_r15 = r13 + 0x20480;
+    s.chunk1_rsi = *reinterpret_cast<uintptr_t*>(r13 + 0x22488) >> 1;
+    s.chunk1_r12 = s.chunk1_rsi + 1;
+    s.rdi = rdi; s.rsi = rsi; s.rdx = rdx; s.rcx = rcx;
+    s.r8 = r8; s.r9 = r9; s.r10 = r10; s.r11 = r11;
+    s.r12 = r12; s.r13 = r13; s.r14 = r14; s.r15 = r15;
+    s.rax = rax; s.rbx = rbx;
+    return;
 
 loc_e841bb9:
     s.chunk1_r15 = r13 + 0x20480;

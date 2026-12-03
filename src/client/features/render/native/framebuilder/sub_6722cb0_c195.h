@@ -17,30 +17,30 @@ constexpr uint64_t kStack_6722cb0_slot_hi = 0x970;              // [rbp+0x970] h
 constexpr uint64_t kXmmSave_6722cb0_lo = 0x830;                 // [rbp+0x830] first saved xmm slot
 constexpr uint64_t kXmmSave_6722cb0_hi = 0x8c0;                 // [rbp+0x8c0] last saved xmm slot (xmm15)
 
-// Chunk state passed to the step function of chunk 195/207 (range 0x672a1a0..0x672a1ae).
-// Live-in registers at 0x672a1a0 (docs/data/native_chunks/6722cb0.tsv line 195):
-//   r12,r13,r14,r15,rbp,rbx,rdi,rsi ; rsp is the stack pointer itself (implicit, frame-live).
-//   rax,rcx,rdx,r8,r9 are dead at entry (volatile call-arg regs, not part of the passed state).
+// Chunk state passed to the step function of chunk 196/207 (range 0x672a1ae..0x672a1f0).
+// Live-in registers at 0x672a1ae (docs/data/native_chunks/6722cb0.tsv line 196):
+//   r12,r13,r14,r15,rax,rbp,rbx,rdi,rsi ; rsp is the stack pointer itself (implicit, frame-live).
+//   rcx,rdx,r8,r9 are dead at entry (volatile call-arg regs, not part of the passed state).
 struct alignas(8) ChunkState_6722cb0_c195 {
     uintptr_t r12;   // +0x00
     uintptr_t r13;   // +0x08
     uintptr_t r14;   // +0x10
     uintptr_t r15;   // +0x18
-    uintptr_t rbp;   // +0x20
-    uintptr_t rbx;   // +0x28
-    uintptr_t rdi;   // +0x30
-    uintptr_t rsi;   // +0x38
+    uintptr_t rax;   // +0x20
+    uintptr_t rbp;   // +0x28
+    uintptr_t rbx;   // +0x30
+    uintptr_t rdi;   // +0x38
+    uintptr_t rsi;   // +0x40
 };
 
-static_assert(sizeof(ChunkState_6722cb0_c195) == 0x40, "ChunkState_6722cb0_c195 size mismatch");
+static_assert(sizeof(ChunkState_6722cb0_c195) == 0x48, "ChunkState_6722cb0_c195 size mismatch");
 static_assert(offsetof(ChunkState_6722cb0_c195, r12) == 0x00, "ChunkState_6722cb0_c195 r12 offset mismatch");
-static_assert(offsetof(ChunkState_6722cb0_c195, rsi) == 0x38, "ChunkState_6722cb0_c195 rsi offset mismatch");
+static_assert(offsetof(ChunkState_6722cb0_c195, rsi) == 0x40, "ChunkState_6722cb0_c195 rsi offset mismatch");
 
-// Signature of the chunk step function: reads the live-in registers, executes [0x672a1a0, 0x672a1ae),
+// Signature of the chunk step function: reads the live-in registers, executes [0x672a1ae, 0x672a1f0),
 // writes the live-out registers back into the same struct. rsp is not part of the passed state.
-// The range holds three instructions: call 0x67E23F0; cmp byte ptr [rbp+0x80],3; jne short 0x672A1F0.
-// The jne branches to 0x672a1f0 (chunk 197/207) when taken, falls through to 0x672a1ae (chunk 196/207) otherwise.
-// The cross-chunk jump is performed by the assembled function; this step function computes the condition.
+// The range holds 15 instructions including two virtual calls via vtable[0] and vtable[1].
+// Control flow: multiple conditional branches to 0x672a1f0 (chunk 197/207); fall-through to 0x672a1f0 at range end.
 static inline void sub_6722cb0_chunk_c195(ChunkState_6722cb0_c195& s);
 
 // Signature of the assembled function sub_6722cb0 (x64 Microsoft ABI: a1=rcx, a2=rdx, a3=r8d, a4=r9;
@@ -52,7 +52,7 @@ void sub_6722cb0(void* rcx, void* rdx, void* r8, uintptr_t r9);
 void sub_67e23f0(void* rcx, void* rdx, void* r8, uintptr_t r9);
 
 // Registry entry for the assembled function (LIFT_FN, docs/RENDER_NATIVE_SPEC.md section 1 item 4).
-// Full body = chunks 0..206; this unit provides chunk 195 (0x672a1a0..0x672a1ae). Footprint = nullptr
+// Full body = chunks 0..206; this unit provides chunk 196 (0x672a1ae..0x672a1f0). Footprint = nullptr
 // until the assembled function's writes are enumerated.
 LIFT_FN(sub_6722cb0, "sub_6722cb0", 0x6722cb0, native::framebuilder::sub_6722cb0, nullptr);
 

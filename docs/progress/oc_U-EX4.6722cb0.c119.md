@@ -1,5 +1,5 @@
 ## NEXT
-step 2
+DONE
 
 ## DONE
 Lifted chunk 120/207 of sub_6722cb0 "RenderChunkFogAlpha" (draw-builder, framebuilder), range 0x6728178..0x6728186 (14 bytes, two instructions). Created:

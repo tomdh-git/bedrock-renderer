@@ -216,3 +216,288 @@ jump to the chunk-1 labels, and the chunks are lifted into one file with
   two `cfg` pages; `next_offset` 120 then `None`).
 - Boundary predecessor set of `0xbb664cb` = `{0xbb664b6}` (term `0xbb664c5`).
 - TSV re-read: sizes `0x17fb` and `0x3aa`, sum `0x1ba5`.
+
+## Reversed source (complete) — chunk 2/2, range 0xbb664cb..0xbb66875
+
+Lifted as `sub_bb64cd0_chunk2` in `src/client/features/render/native/helpers/sub_bb64cd0.cpp`
+with state struct `sub_bb64cd0_chunk2_state` in `sub_bb64cd0.h`.
+`// CHUNK 0xbb664cb..0xbb66875` marker present in the .cpp.
+`LIFT_FN(sub_bb64cd0_chunk2, "sub_bb64cd0_chunk2", 0xbb664cb, sub_bb64cd0_chunk2, sub_bb64cd0_chunk2_footprint)`.
+LIFTCHECK OK for range 0xbb664cb..0xbb66875.
+
+Every instruction of [0xbb664cb, 0xbb66875) is translated below with its cited range.
+All calls are quoted verbatim in the #if 0 block of the .cpp.
+
+### Chunk state
+Live at boundary 0xbb664cb:
+- `rbp` = frame base; `rdi` = &[rbp+0x4B0] (scene-element output object #1); `rsi` = &[rbp+0x958] (merge/string buffer header); `r12` = outer cursor; `xmm6` = 0.
+- Seven std::string objects destroyed: [rbp+0x1A0], [rbp+0xA48]/[0xA60], [rbp+0x6D0]/[0x6E8], [rbp+0x490]/[0x4A8], [rbp+0xA90]/[0xAA8], [rbp+0x960]/[0x978], [rbp+0x9D8]/[0x9F0]. Each string: ptr at +0x00, size at +0x08, capacity at +0x10; SSO when capacity < 0x10. Capacity checked at the "extra" offset +0x18 from ptr (e.g. [rbp+0xA60] for string with ptr at [rbp+0xA48]).
+- Flag/data slots: [rbp+0x510] (byte), [rbp+0x4F8] (qword), [rbp+0x7A0] (byte), [rbp+0x788] (qword), [rbp+0xA88] (end of scene list), [rbp+0x9C8] (callable target), [rbp+0x990] (callable object).
+- Saved registers: [rbp+0xB70] (rdi), [rbp+0xB20] (r12), [rbp+0xB28] (a1), [rbp+0xB58] (rbx), [rbp+0xB90] (xmm6), [rbp+0xBA0] (xmm7).
+- Stack args: [rbp+0xC30] (a7), [rbp+0xC40] (a9).
+
+### Instruction-by-instruction translation
+
+// 0xbb664cb..0xbb6653b: str1A0 large-path tail (continuation from chunk 1) + zeroing + strA48 capacity load
+//   0xbb664cb  add rax,0x28
+//   0xbb664cf  mov rdx,rax
+//   0xbb664d2  mov rcx,r8
+//   0xbb664d5  call 0xE935700
+//   0xbb664da  mov qword ptr [rbp+0x1B0],0
+//   0xbb664e5  mov qword ptr [rbp+0x1B8],0xF
+//   0xbb664f0  mov byte ptr [rbp+0x1A0],0
+//   0xbb664f7  mov rax,[rbp+0xB10]
+//   0xbb664fe  cmp rax,0x10
+//   0xbb66502  jb short 0xBB6653C
+if (s.str1A0_cap() < 0x10) goto L_0xbb6653c;
+
+// 0xbb66504..0xbb66537: strA48 large path
+//   0xbb66504  mov rcx,[rbp+0xAF8]
+//   0xbb6650b  lea rdx,[rax+1]
+//   0xbb6650f  cmp rdx,0x1000
+//   0xbb66516  jb short 0xBB66537
+//   0xbb66518  mov r8,[rcx-8]
+//   0xbb6651c  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb66520  sub rcx,r8
+//   0xbb66523  cmp rcx,0x20
+//   0xbb66527  jae 0xBB66832
+//   0xbb6652d  add rax,0x28
+//   0xbb66531  mov rdx,rax
+//   0xbb66534  mov rcx,r8
+//   0xbb66537  call 0xE935700
+sub_e935700(rcx, rdx);  // 0xbb66537  call 0xE935700
+
+// 0xbb6653c..0xbb6657c: strA48 destroy (continuation)
+//   0xbb6653c  mov rax,[rbp+0xA60]
+//   0xbb66543  cmp rax,0x10
+//   0xbb66547  jb short 0xBB66581
+//   0xbb66549  mov rcx,[rbp+0xA48]
+//   0xbb66550  lea rdx,[rax+1]
+//   0xbb66554  cmp rdx,0x1000
+//   0xbb6655b  jb short 0xBB6657C
+//   0xbb6655d  mov r8,[rcx-8]
+//   0xbb66561  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb66565  sub rcx,r8
+//   0xbb66568  cmp rcx,0x20
+//   0xbb6656c  jae 0xBB66832
+//   0xbb66572  add rax,0x28
+//   0xbb66576  mov rdx,rax
+//   0xbb66579  mov rcx,r8
+//   0xbb6657c  call 0xE935700
+sub_e935700(rcx, rdx);  // 0xbb6657c  call 0xE935700
+
+// 0xbb66581..0xbb665a7: callable at [rbp+0x730] via CFG thunk [0xF99FFA0]
+//   0xbb66581  mov rcx,[rbp+0x730]
+//   0xbb66588  test rcx,rcx
+//   0xbb6658b  je short 0xBB665B2
+//   0xbb6658d  lea rax,[rbp+0x6F8]
+//   0xbb66594  cmp rcx,rax
+//   0xbb66597  setne dl
+//   0xbb6659a  mov rax,[rcx]
+//   0xbb6659d  mov rax,[rax+0x20]
+//   0xbb665a1  call qword ptr [0xF99FFA0]
+//   0xbb665a7  mov qword ptr [rbp+0x730],0
+reinterpret_cast<vfunc_fn>(vtable[4])(target);  // 0xbb665a1  call qword ptr [0xF99FFA0]
+
+// 0xbb665b2..0xbb665f7: str6D0 destroy
+//   0xbb665b2  mov rax,[rbp+0x6E8]
+//   0xbb665b9  cmp rax,0x10
+//   0xbb665bd  jb short 0xBB665F7
+//   0xbb665bf  mov rcx,[rbp+0x6D0]
+//   0xbb665c6  lea rdx,[rax+1]
+//   0xbb665ca  cmp rdx,0x1000
+//   0xbb665d1  jb short 0xBB665F2
+//   0xbb665d3  mov r8,[rcx-8]
+//   0xbb665d7  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb665db  sub rcx,r8
+//   0xbb665de  cmp rcx,0x20
+//   0xbb665e2  jae 0xBB66832
+//   0xbb665e8  add rax,0x28
+//   0xbb665ec  mov rdx,rax
+//   0xbb665ef  mov rcx,r8
+//   0xbb665f2  call 0xE935700
+sub_e935700(rcx, rdx);  // 0xbb665f2  call 0xE935700
+
+// 0xbb665f7..0xbb66633: str6D0 zeroing + conditional flag logic
+//   0xbb665f7  mov qword ptr [rbp+0x6E0],0
+//   0xbb66602  mov qword ptr [rbp+0x6E8],0xF
+//   0xbb6660d  mov byte ptr [rbp+0x6D0],0
+//   0xbb66614  cmp byte ptr [rbp+0x510],1
+//   0xbb6661b  jne short 0xBB66633
+//   0xbb6661d  cmp qword ptr [rbp+0x4F8],0
+//   0xbb66625  je short 0xBB66633
+//   0xbb66627  movups [rdi+0x48],xmm6
+//   0xbb6662b  mov qword ptr [rdi+0x58],0
+if (s.flag510() != 1) goto L_0xbb66633;
+if (s.slot4F8() == 0) goto L_0xbb66633;
+
+// 0xbb66633..0xbb66682: str490 destroy via sub_655cea0 boundary call
+//   0xbb66633  mov rcx,rdi
+//   0xbb66636  call 0x655CEA0
+//   0xbb6663b  mov rax,[rbp+0x4A8]
+//   0xbb66642  cmp rax,0x10
+//   0xbb66646  mov rdi,[rbp+0xB70]
+//   0xbb6664d  jb short 0xBB66687
+//   0xbb6664f  mov rcx,[rbp+0x490]
+//   0xbb66656  lea rdx,[rax+1]
+//   0xbb6665a  cmp rdx,0x1000
+//   0xbb66661  jb short 0xBB66682
+//   0xbb66663  mov r8,[rcx-8]
+//   0xbb66667  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb6666b  sub rcx,r8
+//   0xbb6666e  cmp rcx,0x20
+//   0xbb66672  jae 0xBB66832
+//   0xbb66678  add rax,0x28
+//   0xbb6667c  mov rdx,rax
+//   0xbb6667f  mov rcx,r8
+//   0xbb66682  call 0xE935700
+boundary::sub_655cea0(rdi);  // 0xbb66636  call 0x655CEA0
+sub_e935700(rcx, rdx);  // 0xbb66682  call 0xE935700
+
+// 0xbb66687..0xbb666e4: str490 zeroing + strA90 destroy
+//   0xbb66687  mov qword ptr [rbp+0x4A0],0
+//   0xbb66692  mov qword ptr [rbp+0x4A8],0xF
+//   0xbb6669d  mov byte ptr [rbp+0x490],0
+//   0xbb666a4  mov rax,[rbp+0xAA8]
+//   0xbb666ab  cmp rax,0x10
+//   0xbb666af  jb short 0xBB666E9
+//   0xbb666b1  mov rcx,[rbp+0xA90]
+//   0xbb666b8  lea rdx,[rax+1]
+//   0xbb666bc  cmp rdx,0x1000
+//   0xbb666c3  jb short 0xBB666E4
+//   0xbb666c5  mov r8,[rcx-8]
+//   0xbb666c9  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb666cd  sub rcx,r8
+//   0xbb666d0  cmp rcx,0x20
+//   0xbb666d4  jae 0xBB66832
+//   0xbb666da  add rax,0x28
+//   0xbb666de  mov rdx,rax
+//   0xbb666e1  mov rcx,r8
+//   0xbb666e4  call 0xE935700
+sub_e935700(rcx, rdx);  // 0xbb666e4  call 0xE935700
+
+// 0xbb666e9..0xbb6672e: str960 destroy
+//   0xbb666e9  mov rax,[rbp+0x978]
+//   0xbb666f0  cmp rax,0x10
+//   0xbb666f4  jb short 0xBB6672E
+//   0xbb666f6  mov rcx,[rbp+0x960]
+//   0xbb666fd  lea rdx,[rax+1]
+//   0xbb66701  cmp rdx,0x1000
+//   0xbb66708  jb short 0xBB66729
+//   0xbb6670a  mov r8,[rcx-8]
+//   0xbb6670e  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb66712  sub rcx,r8
+//   0xbb66715  cmp rcx,0x20
+//   0xbb66719  jae 0xBB66832
+//   0xbb6671f  add rax,0x28
+//   0xbb66723  mov rdx,rax
+//   0xbb66726  mov rcx,r8
+//   0xbb66729  call 0xE935700
+sub_e935700(rcx, rdx);  // 0xbb66729  call 0xE935700
+
+// 0xbb6672e..0xbb6677d: str960 zeroing + conditional flag logic + jump to chunk1 0xBB65670
+//   0xbb6672e  mov qword ptr [rbp+0x970],0
+//   0xbb66739  mov qword ptr [rbp+0x978],0xF
+//   0xbb66744  mov byte ptr [rbp+0x960],0
+//   0xbb6674b  cmp byte ptr [rbp+0x7A0],1
+//   0xbb66752  jne 0xBB65670
+//   0xbb66758  cmp qword ptr [rbp+0x788],0
+//   0xbb66760  je 0xBB65670
+//   0xbb66766  movups [rsi-0x1D0],xmm6
+//   0xbb6676d  mov qword ptr [rsi-0x1C0],0
+//   0xbb66778  jmp 0xBB65670
+if (s.flag7A0() != 1) return JUMP_CHUNK1_0xBB65670;
+if (s.slot788() == 0) return JUMP_CHUNK1_0xBB65670;
+
+// 0xbb6677d..0xbb6678c: sub_9bc830(rdi+0x28) + jump to chunk1 0xBB65B4B
+//   0xbb6677d  lea rcx,[rdi+0x28]
+//   0xbb66781  call 0x9BC830
+//   0xbb66786  nop
+//   0xbb66787  jmp 0xBB65B4B
+boundary::sub_9bc830(rdi + 0x28);  // 0xbb66781  call 0x9BC830
+return JUMP_CHUNK1_0xBB65B4B;
+
+// 0xbb6678c..0xbb6679e: sub_9bc830(rdi+1) + jump to chunk1 0xBB65B77
+//   0xbb6678c  lea rcx,[rdi+1]
+//   0xbb66790  call 0x9BC830
+//   0xbb66795  nop
+//   0xbb66796  xor r15d,r15d
+//   0xbb66799  jmp 0xBB65B77
+boundary::sub_9bc830(rdi + 1);  // 0xbb66790  call 0x9BC830
+return JUMP_CHUNK1_0xBB65B77;
+
+// 0xbb6679e..0xbb667e0: str9D8 SSO check + destroy
+//   0xbb6679e  xchg ax,ax
+//   0xbb667a0  mov rax,[rbp+0x9F0]
+//   0xbb667a7  cmp rax,0x10
+//   0xbb667ab  jb 0xBB65070
+//   0xbb667b1  mov rcx,[rbp+0x9D8]
+//   0xbb667b8  lea rdx,[rax+1]
+//   0xbb667bc  cmp rdx,0x1000
+//   0xbb667c3  jb short 0xBB667E0
+//   0xbb667c5  mov r8,[rcx-8]
+//   0xbb667c9  add rcx,0xFFFFFFFFFFFFFFF8
+//   0xbb667cd  sub rcx,r8
+//   0xbb667d0  cmp rcx,0x20
+//   0xbb667d4  jae short 0xBB66832
+//   0xbb667d6  add rax,0x28
+//   0xbb667da  mov rdx,rax
+//   0xbb667dd  mov rcx,r8
+//   0xbb667e0  call 0xE935700
+if (s.str9D8_extra() < 0x10) return JUMP_CHUNK1_0xBB65070;
+sub_e935700(rcx, rdx);  // 0xbb667e0  call 0xE935700
+
+// 0xbb667e5..0xbb667fe: loop back-edge + callable at [rbp+0x9C8] via CFG thunk
+//   0xbb667e5  add r12,0x290
+//   0xbb667ec  cmp r12,[rbp+0xA88]
+//   0xbb667f3  jne 0xBB65084
+//   0xbb667f9  jmp 0xBB64FAC
+//   0xbb667fe  mov rcx,[rbp+0x9C8]
+//   0xbb66805  test rcx,rcx
+//   0xbb66808  je 0xBB65070
+//   0xbb6680e  mov rax,[rcx]
+//   0xbb66811  lea rdx,[rbp+0x990]
+//   0xbb66818  cmp rcx,rdx
+//   0xbb6681b  setne dl
+//   0xbb6681e  mov rax,[rax+0x20]
+//   0xbb66822  call qword ptr [0xF99FFA0]
+//   0xbb66828  jmp 0xBB65070
+reinterpret_cast<vfunc_fn>(vtable[4])(target);  // 0xbb66822  call qword ptr [0xF99FFA0]
+return JUMP_CHUNK1_0xBB65070;
+
+// 0xbb6682d..0xbb6686e: sub_78ed0 boundary + validation failure + cleanup + jump to chunk1 0xBB64E4B
+//   0xbb6682d  call 0x78ED0
+//   0xbb66832  mov qword ptr [rsp+0x20],0
+//   0xbb6683b  xor ecx,ecx
+//   0xbb6683d  xor edx,edx
+//   0xbb6683f  xor r8d,r8d
+//   0xbb66842  xor r9d,r9d
+//   0xbb66845  call qword ptr [0xF9A8C78]
+//   0xbb6684c  call 0x75720
+//   0xbb66852  call 0x75B60
+//   0xbb66858  mov ecx,0x20
+//   0xbb6685d  call 0x9BC830
+//   0xbb66863  jmp 0xBB64E4B
+boundary::sub_78ed0();  // 0xbb6682d  call 0x78ED0
+validationFailure();  // 0xbb66832..0xbb66845  call qword ptr [0xF9A8C78] (noreturn)
+
+// 0xbb66868..0xbb66874: sub_75b60 x2 + int3 padding
+//   0xbb66868  call 0x75B60
+//   0xbb6686e  call 0x75B60
+//   0xbb66874  int3
+boundary::sub_75b60();  // 0xbb66868  call 0x75B60
+boundary::sub_75b60();  // 0xbb6686e  call 0x75B60
+
+### Callees in this chunk
+- sub_e935700 (lift set, delete thunk `jmp 0x392960`) — called directly, forward-declared in header.
+- sub_655cea0 (boundary, stl) — via native::Boundary<void, void*>("sub_655cea0")(rdi).
+- sub_9bc830 (boundary, alloc) — via native::Boundary<void, void*>("sub_9bc830")(ptr).
+- sub_75720 (boundary, stl) — via native::Boundary<void>("sub_75720")().
+- sub_75b60 (boundary, stl) — via native::Boundary<void>("sub_75b60")().
+- sub_78ed0 (boundary, crt) — via native::Boundary<void>("sub_78ed0")().
+- CFG thunk [0xF99FFA0] (vendor/sub_eea6040) — indirect calls via vtable[4], invoked as vfunc_fn.
+- Failure handler [0xF9A8C78] — noreturn, called via imageBase()+0xF9A8C78.
+- No UNRESOLVED calls.
+
+### Control flow exits
+The chunk exits via one of: CONTINUE_EPILOGUE, JUMP_CHUNK1_0xBB64FAC, JUMP_CHUNK1_0xBB65070, JUMP_CHUNK1_0xBB65084, JUMP_CHUNK1_0xBB65670, JUMP_CHUNK1_0xBB65B4B, JUMP_CHUNK1_0xBB65B77, JUMP_CHUNK1_0xBB64E4B, CALL_BOUNDARY_FAILURE.

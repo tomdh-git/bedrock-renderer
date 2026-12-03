@@ -1,5 +1,4 @@
 ## NEXT
-step 2
 DONE
 ## FILES
 src/client/features/render/native/framebuilder/sub_6722cb0_c202.cpp

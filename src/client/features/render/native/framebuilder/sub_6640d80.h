@@ -1,0 +1,49 @@
+#pragma once
+// LIFT 0x6640d80 size 0x401a 1.26.62.01 Light group visitor, dispatch reversed
+// Chunk c03 of sub_6640d80: default-case cold block, range [0x6644d1c, 0x6644d9a), size 0x7e.
+// Frame facts from the function prologue (0x6640d80..0x6640db9):
+//   push rbp,r15,r14,r13,r12,rsi,rdi,rbx ; sub rsp,0xD98 ; lea rbp,[rsp+0x80]
+//   movaps [rbp+0xD00],xmm9 / [rbp+0xCF0],xmm8 / [rbp+0xCE0],xmm7 / [rbp+0xCD0],xmm6
+//   mov qword ptr [rbp+0xCC8],0xFFFFFFFFFFFFFFFE
+// The chunk itself performs no stack access; the frame constants are recorded so the
+// assembled function keeps byte-identical layout.
+#include <cstddef>
+#include <cstdint>
+#include "client/features/render/native/Lift.h"
+
+namespace native {
+namespace framebuilder {
+
+constexpr uint32_t kFrame_6640d80_size = 0xD98;        // bytes of the local frame (sub rsp,0xD98)
+constexpr uint32_t kFrame_6640d80_rbp_rsp_off = 0x80;  // rbp = rsp + 0x80 after the prologue
+constexpr uint64_t kFrame_6640d80_cookie_off = 0xCC8;  // [rbp+0xCC8] = 0xFFFFFFFFFFFFFFFE
+constexpr uint64_t kFrame_6640d80_xmm_lo = 0xCD0;      // [rbp+0xCD0] first saved xmm (xmm6)
+constexpr uint64_t kFrame_6640d80_xmm_hi = 0xD00;      // [rbp+0xD00] last saved xmm (xmm9)
+constexpr uint64_t kShadow_6640d80_size = 0x20;        // [rsp+0x20..0x40) shadow space of every call
+
+// Chunk state passed to the step function of chunk c03 (range 0x6644d1c..0x6644d9a).
+// Live-in at 0x6644d1c (docs/data/native_chunks/6640d80.tsv line 7): rcx = this (framebuilder
+// context), rdx = light group descriptor; r8-r11 are caller-volatile and never read here.
+// The chunk makes no memory access. Every call in the range is an MSVC STL throw helper that
+// builds its own argument (0x1166e0 sets rcx/rdx at 0x1166f3..0x116713, 0x75b60 sets rcx at
+// 0x75b64, 0x75740 builds its object at 0x75740..0x75780), so rcx/rdx are dead at every call
+// site; the state is carried for the assembled function's dispatch and documented here.
+struct alignas(8) ChunkState_6640d80_c03 {
+    uintptr_t this_ptr;  // +0x00  rcx: framebuilder context
+    uintptr_t desc;      // +0x08  rdx: light group descriptor
+};
+
+static_assert(sizeof(ChunkState_6640d80_c03) == 0x10, "ChunkState_6640d80_c03 size mismatch");
+static_assert(offsetof(ChunkState_6640d80_c03, this_ptr) == 0x00, "ChunkState_6640d80_c03 this_ptr offset mismatch");
+static_assert(offsetof(ChunkState_6640d80_c03, desc) == 0x08, "ChunkState_6640d80_c03 desc offset mismatch");
+
+// Step function for the default-case cold block. It is noreturn: the first call throws
+// (0x6644d1c call 0x1166E0, std::_Xbad_alloc) and the range ends with int3 (0x6644d99).
+[[noreturn]] static inline void sub_6640d80_chunk_c03(ChunkState_6640d80_c03& s);
+
+// Signature of the assembled function sub_6640d80 (x64 Microsoft ABI, docs/functions/6640d80.md):
+// rcx = framebuilder context, rdx = light group descriptor pointer, no return value.
+void sub_6640d80(void* this_ptr, const void* desc);
+
+} // namespace framebuilder
+} // namespace native

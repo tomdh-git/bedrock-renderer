@@ -1,5 +1,5 @@
 ## NEXT
-write .cpp/.h done; run cppsyntax.py then liftcheck --range 0x6722cb0 0x67230b0 0x67230be; extend docs/functions/6722cb0.md; finalize CLOSES?
+DONE
 
 UNIT: X4.6722cb0.c09 LIFT CHUNK RenderChunkFogAlpha draw-builder part 10/207 range 0x67230b0..0x67230be
 Contract: docs/RENDER_NATIVE_SPEC.md, docs/OPENCODE_BRIEF.md. Exe: Minecraft.Windows.exe 1.26.62.01, RVAs relative to image base.
