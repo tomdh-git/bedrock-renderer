@@ -18,8 +18,7 @@ namespace native::framebuilder::sub_66b2de0 {
 0x66b6d0e  call qword ptr [0xF99FFA0]
 0x66b6d3f  call qword ptr [0xF99FFA0]
 0x66b6d7f  call qword ptr [0xF99FFA0]
-0x66b6dbd  call 0xE935700
-0x66b6dc0  call qword ptr [0xF99FFA0]
+0x66b6dc0  call 0xE935700
 0x66b6e2b  call 0x676F120
 0x66b6e38  call 0x676DDF0
 0x66b6ec8  call 0x676FF60
@@ -29,7 +28,6 @@ namespace native::framebuilder::sub_66b2de0 {
 0x66b6f80  call qword ptr [0xF99FFA0]
 0x66b6fb1  call qword ptr [0xF99FFA0]
 0x66b6ff1  call qword ptr [0xF99FFA0]
-0x66b702f  call 0xE935700
 0x66b7032  call 0xE935700
 0x66b7091  call 0x6770AF0
 0x66b709e  call 0x66C17E0
@@ -40,7 +38,6 @@ namespace native::framebuilder::sub_66b2de0 {
 0x66b71e6  call qword ptr [0xF99FFA0]
 0x66b7217  call qword ptr [0xF99FFA0]
 0x66b7257  call qword ptr [0xF99FFA0]
-0x66b7295  call 0xE935700
 0x66b7298  call 0xE935700
 0x66b72f7  call 0x676BAB0
 0x66b7304  call 0x66C17E0

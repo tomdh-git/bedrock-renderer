@@ -228,4 +228,121 @@ The following facts could not be derived by the scaffold and are [open] decision
 
 ## Reversed source (complete)
 
-Signature: void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3). Frame size 0xF88, saved regs rbx/rsi/rdi/r12/r13/r14/r15/rbp + xmm6/xmm7/xmm8. Arguments copied to r12/rdi/r14/rbx. Per-thread TLS checks against gs:[0x58] at entry to each major phase. Two switch tables (4-case at 0xbcd88f5, 7-case at 0xbcd9c4e). Common cold path at 0xBCDA53E calls [0xF9A8C78] then sub_75720/sub_75740. UNRESOLVED CALL to sub_eec5870 at 0xbcd7966.
+Signature: void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3). Frame size 0xF88, saved regs rbx/rsi/rdi/r12/r13/r14/r15/rbp + xmm6/xmm7/xmm8. Arguments copied to r12/rdi/r14/rbx. Per-thread TLS checks against gs:[0x58] at entry to each major phase. Two switch tables (4-case at 0xbcd88f5, 7-case at 0xbcd9c4e). Common cold path at 0xBCDA53E calls [0xF9A8C78] then sub_75720/sub_75740. Open call target: sub_eec5870 at 0xbcd7966 (outside chunk c02).
+
+### Chunk c02 (0xbcda2a5..0xbcdab64) [V]
+
+This chunk is the cold-fragment tail of the function. It contains no fall-through from
+chunk 2; every fragment is entered by a branch from the hot body (or is the fail-fast
+entry). Its range ends at 0xbcdab5f with `jmp 0xBCD7A18`; 0xbcdab64 is padding of the
+next function and is outside the chunk.
+
+Entry fragments and their branch sources (all [V], `jg`/`jb`/`je`/`js` sources in
+the full-function listing):
+
+| entry | source(s) | role |
+|---|---|---|
+| 0xbcda2a5 | no decoded xref | store rdx to 0x12AE29E0, destroy r14 string, unlock 0x12AE29E8, jmp 0xBCD85BC |
+| 0xbcda2c5 | 0xbcd7c01 `je` | alloc 0x20 via 0x9bc830, jmp 0xBCD7C07 |
+| 0xbcda2d5 | 0xbcd7b86 `jg` | "Color0" static guard / hash |
+| 0xbcda404 | 0xbcd7b02 `jb` | destructor chain + epilogue |
+| 0xbcda539 | 0xbcd7ec3, 0xbcd8090 `jbe` | call 0x78ED0 then fail-fast slot |
+| 0xbcda53e | 0xbcd7ca2, 0xbcd8582 `jae` | fail-fast slot, skips 0x78ED0 |
+| 0xbcda558 | 0xbcd9764 `js` (rbx < 0) | throw path 0x75720/0x75740 |
+| 0xbcda586 | 0xbcd781e `jg` | "CubemapTransfer" descriptor init |
+| 0xbcda5f5 | 0xbcd7897 `jg` | "Core/Screen/Blit" descriptor init |
+| 0xbcda664 | 0xbcd79a0 `jg` | "CurrentMip" static guard / hash |
+| 0xbcda6d6 | 0xbcd79c5 `jg` | "CurrentFace" static guard / hash |
+| 0xbcda748 | 0xbcd79ed `jg` | "SrcTextureCube" static guard / hash |
+| 0xbcda7ba | 0xbcd7a12 `jg` | "DummyUniform" static guard / hash |
+
+Static-name initialisation ([V]). Each fragment locks a guard with 0xE938CB0, compares
+the guard dword with 0xFFFFFFFF, and on first use builds a `std::string` in the caller-
+supplied object via 0x79580, hashes the bytes, stores the 64-bit hash, destroys the
+string with 0x73150, unlocks with 0xE938D70, restores r12 from [rbp+0xEC0], installs the
+loop base in r13 or r14, sets r15 to the FNV prime, and jumps home.
+
+| name | guard | string object | hash store | hash algorithm | home |
+|---|---|---|---|---|---|
+| Color0 | 0x12AE29D8 | r14 (== [rbp+0x820] at this point) | 0x12AE29D0 | FNV-1 | 0xBCD7B8C |
+| CurrentMip | 0x12AE2998 | [rbp+0x820] | 0x12AE2990 | FNV-1a | 0xBCD79A6 |
+| CurrentFace | 0x12AE29A8 | [rbp+0x820] | 0x12AE29A0 | FNV-1a | 0xBCD79CB |
+| SrcTextureCube | 0x12AE29B8 | [rbp+0x820] | 0x12AE29B0 | FNV-1a | 0xBCD79F3 |
+| DummyUniform | 0x12AE29C8 | [rbp+0x820] | 0x12AE29C0 | FNV-1a | 0xBCD7A18 |
+
+The two hash algorithms are distinguishable in the disassembly:
+- FNV-1 ("Color0"): 0xbcda34e `imul rdx,r15` then 0xbcda352 `xor rdx,r9`; the tail
+  0xbcda3c0 `imul rdx,r15` then 0xbcda3c4 `xor rdx,r9`. Offset basis
+  0xCBF29CE484222325, prime 0x100000001B3.
+- FNV-1a (the other four): 0xbcda884 `xor r9,rcx` then 0xbcda887 `imul r9,r10`;
+  the tail 0xbcda8cc `xor rcx,r8` then 0xbcda8d9 `imul rcx,r8`. Same constants.
+
+The string body follows the MSVC layout used throughout the function: size at +0x10
+([rbp+0x830]), capacity at +0x18 ([rbp+0x838]); the byte pointer is the object address
+when capacity < 0x10, otherwise the pointer stored at the object address. The
+FNV-1a loops process four bytes per iteration and finish 0..3 bytes one at a time;
+the FNV-1 loop processes eight bytes per iteration and finishes 0..7 bytes.
+
+Descriptor initialisation ([V]):
+- 0xbcda586 "CubemapTransfer": guard 0x12AE2970, object 0x12AE2960, text pointer
+  0xF56E968, length 0xF, zeroed value storage at [rbp+0x5D0], called as
+  sub_5668ac0(rcx=0x12AE2960, rdx=&[rbp+0xC00], r8=&[rbp+0x5D0]).
+- 0xbcda5f5 "Core/Screen/Blit": guard 0x12AE2988, object 0x12AE2978, text pointer
+  0xF539A84, length 0x10, zeroed value storage at [rbp+0x5E0], same call shape with
+  descriptor at [rbp+0xC10].
+
+Destructor chain and epilogue at 0xbcda404 ([V]): destroy [rbp+0x5F8] via 0x56D5810,
+destroy [rbp+0x698] via 0x9BD3C0, walk and unlink the circular list rooted at
+[rbp+0x638] (sentinel [rbp+0x638], tail [rbp+0x640]), optionally destroy the object
+at [rbp+0x630] through vtable slot +0x20 with the `setne dl` flag (object != &[rbp+0x5F8]),
+then release the two refcounted pointers at [rbp+0xCD0] and [rbp+0xCC0]
+(lock dec [p+8], vtable[0] destroy, lock dec [p+0xC], vtable[1] free), restore
+xmm6/xmm7/xmm8, `add rsp,0xF88`, pop rbx/rdi/rsi/r12/r13/r14/r15/rbp, ret.
+
+Fail-fast and throw paths ([V]): 0xbcda539 calls 0x78ED0 (CRT fail-fast), then
+0xbcda53e zeroes [rsp+0x20] and calls the five-argument slot [0xF9A8C78] with
+ecx=edx=r8d=r9d=0. 0xbcda558 stores rdi to [rbp+0xEB8], calls 0x75720 ("string too
+long"), stores rdx to [rbp+0xE98] and r9 to [rbp+0xD58], re-stores rdi, then calls
+0x75740 ("bad array new length") twice.
+
+Indirect calls ([V]): all five `call qword ptr [0xF99FFA0]` sites load the real target
+into rax first (vtable[0], vtable[1] or vtable[4]); the thunk itself is never called
+directly. The `call qword ptr [0xF9A8C78]` site reads the pointer from the image slot.
+
+Calls in this chunk, verbatim (41 call instructions): 0x73150, 0x75720, 0x75740,
+0x78ED0, 0x79580, 0x9BC830, 0x5668AC0, 0x56D5810, 0x9BD3C0, 0xE938CB0, 0xE938D70,
+plus the two indirect slots. Every target is either in native_functions.tsv (lift) or
+docs/data/native_boundary.tsv (boundary); this chunk has no unresolved call target.
+
+## Chunk state
+
+`SubBcd77b0ChunkC02State` (declared in
+`src/client/features/render/native/helpers/sub_bcd77b0_chunk_c02.h`) carries everything
+the cold fragments need from the assembled function:
+
+| field | offset | meaning |
+|---|---|---|
+| rbp | +0x00 | frame base; the whole frame [rbp-0x80..rbp+0xF87] stays live and is read/written through this pointer exactly as in the listing |
+| rax | +0x08 | scratch; on the epilogue path it is the value left for the caller |
+| rcx | +0x10 | arg 0 / scratch (string `this` in the init fragments) |
+| rdx | +0x18 | arg 1 / scratch; stored to 0x12AE29E0 at 0xbcda2a5 |
+| rsi | +0x20 | scratch; &[rbp+0x5F8] in the destructor chain |
+| rdi | +0x28 | arg 1 / byte pointer in the FNV-1a fragments |
+| r8 | +0x30 | arg 2 / scratch |
+| r9 | +0x38 | arg 3 / scratch; stored to [rbp+0xD58] at 0xbcda56c |
+| r12 | +0x40 | arg 0; restored from [rbp+0xEC0] after every static init |
+| r13 | +0x48 | loop base; set to [rbp+0x848] by Color0 and to [rbp+0x820] by CurrentMip/CurrentFace |
+| r14 | +0x50 | arg 2; string object for Color0, set to [rbp+0x820] by SrcTextureCube/DummyUniform |
+| r15 | +0x58 | FNV prime 0x100000001B3 after the static init fragments |
+| entry_point | +0x60 | one of the 13 `ChunkEntryPoint` values; selects the fragment |
+| jump_taken | +0x68 | true when the fragment ends in `jmp` to another chunk |
+| returned | +0x69 | true when the epilogue at 0xbcda50f executed `ret` |
+| jump_target | +0x70 | target RVA of that `jmp` |
+
+Invariants: `rsp == rbp - 0x80` for every instruction in the chunk (only the epilogue
+adjusts rsp); `[rsp+0x20]` is therefore `[rbp-0x60]`. Static asserts pin every field
+offset and `sizeof(SubBcd77b0ChunkC02State) == 0x78`. The step function is
+`sub_bcd77b0_chunk_c02_step(SubBcd77b0ChunkC02State&)`; a fragment either sets
+`jump_taken` + `jump_target` and returns to the dispatcher, sets `returned`, or hands
+control to another entry fragment (`Bcda539` falls into `Bcda53e`; the two throw/fail
+fragments fall into `Bcda586` if their noreturn calls were ever to return).

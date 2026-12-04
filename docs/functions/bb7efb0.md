@@ -214,3 +214,12 @@ Entry state as above. The chunk starts on the "new size > capacity" string-assig
 
 - 187 basic-block starts were derived from the full linear listing; block starts that are fallthrough-only (predecessor = the block falling into them) include 0xbb7f8b8 and 0xbb800d7, which were chosen as the two cuts. Other fallthrough-only starts exist but none is needed: the two cuts already satisfy the 0x1800-byte limit (0x908 / 0x81f / 0x705) and keep every cold block and every jump-table case whole.
 - Nothing in the function reads or writes memory beyond the frame, the argument blocks, the two allocated objects (0x130 and 0x340 bytes) and the vector owned by arg1, apart from the globals listed above.
+
+## Reversed source (complete)
+
+See:
+- src/client/features/render/native/helpers/sub_bb7efb0_chunk_c00.cpp (chunk 1/3, 0xbb7efb0..0xbb7f8b8)
+- src/client/features/render/native/helpers/sub_bb7efb0_chunk_c01.cpp (chunk 2/3, 0xbb7f8b8..0xbb800d7)
+- src/client/features/render/native/helpers/sub_bb7efb0_chunk_c02.cpp (chunk 3/3, 0xbb800d7..0xbb807dc)
+
+Each chunk is a static inline step function with live state in a struct documented in the 'Chunk state' section above. The three step functions are called in sequence by the assembled function (src/client/features/render/native/framebuilder/sub_bb7efb0.cpp) which manages the frame allocation and register-to-state packing.

@@ -1,11 +1,13 @@
-# DIGEST (auto, 2026-12-03 12:07:05) - the only file the orchestrator needs to read
+# DIGEST (auto, 2026-12-03 16:30:23) - the only file the orchestrator needs to read
 
-## VERIFY (47): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
-- X4.66742f0.c10  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66742f0.c10.md
-- X2.e870870.c04  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e870870.c04.md
-- X4.67762e0.c05  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67762e0.c05.md
-- X2.e821120.c11  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e821120.c11.md
-- X4.6722cb0.c116  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c116.md
+## VERIFY (49): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
+- X2.e81e860.c02  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e81e860.c02.md
+- X4.6698e30.c03  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6698e30.c03.md
+- X4.66232b0.c08  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66232b0.c08.md
+- X4.66742f0.c05  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66742f0.c05.md
+- X7.bb7efb0.c01  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb7efb0.c01.md
+- X4.66742f0.c09  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66742f0.c09.md
+- X3.c298320.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c298320.c00.md
 - X4.6722cb0.c111  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c111.md
 - X4.66ea3d0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66ea3d0.c00.md
 - X4.6722cb0.c58  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 3 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c58.md

@@ -9,6 +9,7 @@ struct ChunkState_e821120_c11 {
     uint64_t rax = 0;
     uint64_t rcx = 0;
     uint64_t rdx = 0;
+    uint64_t rdi = 0;
     uint64_t r8 = 0;
     uint64_t r9 = 0;
     uint64_t r10 = 0;

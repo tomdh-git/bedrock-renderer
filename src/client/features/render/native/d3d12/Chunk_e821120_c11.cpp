@@ -625,4 +625,6 @@ static inline void chunk_e821120_c11_step(ChunkState_e821120_c11* state) {
 0xe82a4a6  mov [rbx+0x110],rax
 0xe82a4ad  test rax,rax
 0xe82a4b0  je 0xE82C0A8
+0xe829ec4  call qword ptr [0xF99FFA0]
+0xe82a0ed  call qword ptr [0xF99FFA0]
 #endif

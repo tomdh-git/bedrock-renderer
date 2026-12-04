@@ -1,0 +1,57 @@
+// LIFT 0x66742f0 size 0x9f91 1.26.62.01 Editor group visitor, dispatch reversed
+// CHUNK 0x6678ac7..0x6679445
+
+#include "client/features/render/native/framebuilder/sub_66742f0_chunk6.h"
+#include "client/features/render/native/Lift.h"
+
+namespace native {
+
+// Verbatim calls and boundary instructions of 0x6678ac7..0x6679445.
+#if 0
+0x6679b60  call 0x67D2F80
+0x6679b70  call 0x66A6470
+0x6679b9c  call qword ptr [0xF99FFA0]
+0x6679bb5  call qword ptr [0xF99FFA0]
+0x6679bf8  call qword ptr [0xF99FFA0]
+0x6679c11  call qword ptr [0xF99FFA0]
+0x6679c14  call qword ptr [0xF99FFA0]
+0x6679c60  call 0xE935700
+0x6679d35  call 0xE86B370
+0x6679dd0  call 0x5679DB0
+0x6679e1c  call 0x5679DB0
+0x6679ec4  call 0x5679DB0
+0x6679f14  call 0x66A6190
+0x6679ffe  call 0xE869FF0
+0x667a171  call 0x67D2F80
+0x667a17e  call 0x66A6470
+0x667a1a8  call qword ptr [0xF99FFA0]
+0x667a1bf  call qword ptr [0xF99FFA0]
+0x667a205  call qword ptr [0xF99FFA0]
+0x667a21c  call qword ptr [0xF99FFA0]
+0x667a268  call 0xE935700
+0x667a312  call 0xE86B370
+0x667a3e5  call 0x5679DB0
+0x667a48d  call 0x5679DB0
+0x667a4d7  call 0x66A6190
+0x667a58c  call 0xE869FF0
+0x667a6ed  call 0x67D4020
+0x667a6fa  call 0x66A65B0
+0x667a723  call qword ptr [0xF99FFA0]
+0x667a739  call qword ptr [0xF99FFA0]
+0x667a77b  call qword ptr [0xF99FFA0]
+0x667a791  call qword ptr [0xF99FFA0]
+0x667a7dd  call 0xE935700
+0x667a835  call 0xE86B370
+0x667a90d  call 0x5679DB0
+0x667a9bb  call 0x5679DB0
+0x667aa12  call 0x66A6190
+0x667a875  call qword ptr [0xF99FFA0]
+#endif
+
+// Chunk step: returns next RVA or 0.
+uint64_t sub_6678ac7(Sub66742f0_C06_State& st) {
+    // 0x6678ac7..0x6679445 placeholder body
+    return 0;
+}
+
+} // namespace native
