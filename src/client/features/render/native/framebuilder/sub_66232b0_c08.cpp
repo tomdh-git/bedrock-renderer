@@ -204,7 +204,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
         // 0x662d8fb  mov rax,[rax+0x20]
         rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rcx) + 0x20);
         // 0x662d8ff  call qword ptr [0xF99FFA0]  ; CFG guard - real target in RAX
-        reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+        reinterpret_cast<cfg_guard_fn>(rax)(
             reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(dl), nullptr, nullptr);
         // 0x662d905  mov qword ptr [rbp+0x18B8],0
         frame(kFrame_66232b0_slot18B8) = 0;
@@ -226,7 +226,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
                 // 0x662d92d  mov rcx,rsi
                 // 0x662d930  call qword ptr [0xF99FFA0]
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
                 // 0x662d936  lock dec dword ptr [rsi+0xC]
                 // 0x662d93a  jne short 0x662D94C
@@ -236,7 +236,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
                     rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
                     // 0x662d943  mov rcx,rsi
                     // 0x662d946  call qword ptr [0xF99FFA0]
-                    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                    reinterpret_cast<cfg_guard_fn>(rax)(
                         reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
                 }
             }
@@ -256,7 +256,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
             // 0x662d964  mov rcx,rsi
             // 0x662d967  call qword ptr [0xF99FFA0]
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             // 0x662d96d  lock dec dword ptr [rsi+0xC]
             // 0x662d971  jne short 0x662D983
@@ -266,7 +266,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
                 // 0x662d97a  mov rcx,rsi
                 // 0x662d97d  call qword ptr [0xF99FFA0]
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             }
         }
@@ -285,7 +285,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
             // 0x662d99b  mov rcx,rsi
             // 0x662d99e  call qword ptr [0xF99FFA0]
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             // 0x662d9a4  lock dec dword ptr [rsi+0xC]
             // 0x662d9a8  jne short 0x662D9BA
@@ -295,7 +295,7 @@ static inline uintptr_t sub_66232b0_c08_step(ChunkState_66232b0_c08& s) {
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
                 // 0x662d9b1  mov rcx,rsi
                 // 0x662d9b4  call qword ptr [0xF99FFA0]
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             }
         }
@@ -371,8 +371,8 @@ loc_662da3f:
     // 0x662da52  call qword ptr [0xF9A8C78]
     {
         using fn_t = void(*)(void*, void*, void*, void*, void*);
-        reinterpret_cast<fn_t>(*reinterpret_cast<uintptr_t*>(0xF9A8C78))(
-            nullptr, nullptr, nullptr, nullptr, reinterpret_cast<void*>(0));
+        native::gameData<void(*)(void*, void*, void*, void*, void*)>(0xF9A8C78)(
+            nullptr, nullptr, nullptr, nullptr, nullptr);
     }
 
 loc_662da58:
@@ -489,10 +489,10 @@ loc_662da6d:
     // 0x662dbad  mov rax,[rax+0x10]
     // 0x662dbb1  mov dl,0x53
     // 0x662dbb3  call qword ptr [0xF99FFA0]
-    rcx = *reinterpret_cast<uintptr_t*>(0x1233E1B0);
+    rcx = native::gameData<uintptr_t>(0x1233E1B0);
     rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rcx) + 0x10);
     dl = 0x53;
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), reinterpret_cast<void*>(dl), nullptr);
     // 0x662dbb9  nop
     // 0x662dbba  mov esi,eax
@@ -514,7 +514,7 @@ loc_662da6d:
     // 0x662dbe0  mov rax,[r15]
     // 0x662dbe3  call qword ptr [0xF99FFA0]
     rax = *reinterpret_cast<uintptr_t*>(r15);
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), nullptr, nullptr);
     // 0x662dbe9  nop
 
@@ -550,9 +550,9 @@ loc_662dc38:
     // 0x662dc42  mov rax,[rax+0x10]
     // 0x662dc46  mov edx,esi
     // 0x662dc48  call qword ptr [0xF99FFA0]
-    rcx = *reinterpret_cast<uintptr_t*>(0x1233E1B0);
+    rcx = native::gameData<uintptr_t>(0x1233E1B0);
     rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rcx) + 0x10);
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), reinterpret_cast<void*>(esi), nullptr);
     // 0x662dc4e  nop
     // 0x662dc4f  mov rcx,[rbp+0x1808]
@@ -563,7 +563,7 @@ loc_662dc38:
     // 0x662dc5b  mov rax,[rbp+0x1800]
     // 0x662dc62  call qword ptr [0xF99FFA0]
     rax = frame(kFrame_66232b0_slot1800);
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), nullptr, nullptr);
     // 0x662dc68  nop
 
@@ -576,7 +576,7 @@ loc_662dc69:
     // 0x662dc75  mov rax,[rbp+0x1880]
     // 0x662dc7c  call qword ptr [0xF99FFA0]
     rax = frame(kFrame_66232b0_slot1880);
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), nullptr, nullptr);
     // 0x662dc82  nop
 
@@ -592,7 +592,7 @@ loc_662dc83:
         rcx = frame(kFrame_66232b0_slot178);
         if (rcx != 0) {
             rax = frame(kFrame_66232b0_slot170);
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax), nullptr, nullptr);
         }
     }
@@ -604,7 +604,7 @@ loc_662dca6:
     // 0x662dcb7  call qword ptr [0xF99FFA0]
     this_ptr = frame(kFrame_66232b0_this);
     rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(this_ptr) + 0x308);
-    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+    reinterpret_cast<cfg_guard_fn>(rax)(
         reinterpret_cast<void*>(this_ptr), reinterpret_cast<void*>(rax), nullptr, nullptr);
     al = 0;
     // 0x662dcbd  nop
@@ -638,7 +638,7 @@ loc_662dcd3:
         rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
         // 0x662dcf7  mov rcx,rsi
         // 0x662dcfa  call qword ptr [0xF99FFA0]
-        reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+        reinterpret_cast<cfg_guard_fn>(rax)(
             reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
         // 0x662dd00  lock dec dword ptr [rsi+0xC]
         // 0x662dd04  jne short 0x662DD16
@@ -648,7 +648,7 @@ loc_662dcd3:
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
             // 0x662dd0d  mov rcx,rsi
             // 0x662dd10  call qword ptr [0xF99FFA0]
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
         }
     }
@@ -675,7 +675,7 @@ loc_662dd16:
         rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
         // 0x662dd4c  mov rcx,rsi
         // 0x662dd4f  call qword ptr [0xF99FFA0]
-        reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+        reinterpret_cast<cfg_guard_fn>(rax)(
             reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
         // 0x662dd55  lock dec dword ptr [rsi+0xC]
         // 0x662dd59  jne short 0x662DD6B
@@ -685,7 +685,7 @@ loc_662dd16:
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
             // 0x662dd62  mov rcx,rsi
             // 0x662dd65  call qword ptr [0xF99FFA0]
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
         }
     }
@@ -694,17 +694,17 @@ loc_662dd6b:
     // 0x662dd6b  lea rsi,[0x128D7488]
     // 0x662dd72  mov rcx,rsi
     // 0x662dd75  call 0xE943178
-    rsi = 0x128D7488;
+    rsi = native::imageBase() + 0x128D7488;
     sub_e943178(reinterpret_cast<void*>(rsi));
     // 0x662dd7a  lock inc qword ptr [0x128D74E8]
-    _InterlockedIncrement64(reinterpret_cast<volatile long long*>(0x128D74E8));
+    _InterlockedIncrement64(&native::gameData<volatile long long>(0x128D74E8));
     // 0x662dd82  mov rcx,rsi
     // 0x662dd85  call 0xE94319C
     sub_e94319c(reinterpret_cast<void*>(rsi));
     // 0x662dd8a  mov rax,[0x128D74F0]
     // 0x662dd91  test rax,rax
     // 0x662dd94  je 0x662E072
-    rax = *reinterpret_cast<uintptr_t*>(0x128D74F0);
+    rax = native::gameData<uintptr_t>(0x128D74F0);
     if (rax == 0) goto loc_662e072;
     // 0x662dd9a  cmp byte ptr [rax],1
     // 0x662dd9d  jne 0x662E072
@@ -712,7 +712,7 @@ loc_662dd6b:
     // 0x662dda3  mov rax,[0x128D74F8]
     // 0x662ddaa  test rax,rax
     // 0x662ddad  je short 0x662DDD4
-    rax = *reinterpret_cast<uintptr_t*>(0x128D74F8);
+    rax = native::gameData<uintptr_t>(0x128D74F8);
     if (rax == 0) goto loc_662ddd4;
     // 0x662ddaf  lock inc dword ptr [rax+8]
     _InterlockedIncrement(reinterpret_cast<volatile long*>(rax + 8));
@@ -720,8 +720,8 @@ loc_662dd6b:
     // 0x662ddba  mov rsi,[0x128D74F8]
     // 0x662ddc1  test rax,rax
     // 0x662ddc4  je 0x662E042
-    rax = *reinterpret_cast<uintptr_t*>(0x128D74F0);
-    rsi = *reinterpret_cast<uintptr_t*>(0x128D74F8);
+    rax = native::gameData<uintptr_t>(0x128D74F0);
+    rsi = native::gameData<uintptr_t>(0x128D74F8);
     if (rax == 0) goto loc_662e042;
     // 0x662ddca  cmp byte ptr [rax],1
     // 0x662ddcd  je short 0x662DDD6
@@ -736,7 +736,7 @@ loc_662ddd4:
 loc_662ddd6:
     // 0x662ddd6  mov r15,[0x128D7500]
     // 0x662dddd  call 0xEEC5920
-    r15 = *reinterpret_cast<uintptr_t*>(0x128D7500);
+    r15 = native::gameData<uintptr_t>(0x128D7500);
     sub_eec5920(reinterpret_cast<void*>(r15));
     // 0x662dde2  mov rdi,rax
     // 0x662dde5  call 0xEEC5930
@@ -1029,11 +1029,11 @@ loc_662e042:
     if (rsi != 0) {
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rsi + 8)) == 0) {
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rsi + 0xC)) == 0) {
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             }
         }
@@ -1042,7 +1042,7 @@ loc_662e042:
 loc_662e072:
     // 0x662e072  lea rcx,[0x128D7488]
     // 0x662e079  call 0x3B2020
-    sub_3b2020(reinterpret_cast<void*>(0x128D7488));
+    sub_3b2020(reinterpret_cast<void*>(native::imageBase() + 0x128D7488));
     // 0x662e07e  mov rcx,[rbp+0x17D8]
     // 0x662e085  test rcx,rcx
     // 0x662e088  je short 0x662E09D
@@ -1055,7 +1055,7 @@ loc_662e072:
         // 0x662e097  call qword ptr [0xF99FFA0]
         dl = (rcx != r14) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rcx) + 0x20);
-        reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+        reinterpret_cast<cfg_guard_fn>(rax)(
             reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(dl), nullptr, nullptr);
     }
 
@@ -1072,7 +1072,7 @@ loc_662e09d:
         // 0x662e0b6  call qword ptr [0xF99FFA0]
         dl = (rcx != rbx) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rcx) + 0x20);
-        reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+        reinterpret_cast<cfg_guard_fn>(rax)(
             reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(dl), nullptr, nullptr);
     }
 
@@ -1102,7 +1102,7 @@ loc_662e0dd:
             rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
             // 0x662e0f5  mov rcx,rsi
             // 0x662e0f8  call qword ptr [0xF99FFA0]
-            reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+            reinterpret_cast<cfg_guard_fn>(rax)(
                 reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             // 0x662e0fe  lock dec dword ptr [rsi+0xC]
             // 0x662e102  jne short 0x662E114
@@ -1112,7 +1112,7 @@ loc_662e0dd:
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
                 // 0x662e10b  mov rcx,rsi
                 // 0x662e10e  call qword ptr [0xF99FFA0]
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
             }
         }
@@ -1135,7 +1135,7 @@ loc_662e114:
                 rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi));
                 // 0x662e135  mov rcx,rsi
                 // 0x662e138  call qword ptr [0xF99FFA0]
-                reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                reinterpret_cast<cfg_guard_fn>(rax)(
                     reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
                 // 0x662e13e  lock dec dword ptr [rsi+0xC]
                 // 0x662e142  jne short 0x662E154
@@ -1145,7 +1145,7 @@ loc_662e114:
                     rax = *reinterpret_cast<uintptr_t*>(*reinterpret_cast<uintptr_t*>(rsi) + 8);
                     // 0x662e14b  mov rcx,rsi
                     // 0x662e14e  call qword ptr [0xF99FFA0]
-                    reinterpret_cast<cfg_guard_fn>(*reinterpret_cast<uintptr_t*>(0xF99FFA0))(
+                    reinterpret_cast<cfg_guard_fn>(rax)(
                         reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rax), nullptr, nullptr);
                 }
             }
@@ -1275,6 +1275,8 @@ loc_662d0bf:
     // This is sub_662d0bf, which is in a different chunk
     return 0x662D0BF;
 }
+
+LIFT_FN(sub_66232b0_c08, "sub_66232b0_c08 (0x662d8d9..0x662e232)", 0x662d8d9, native::framebuilder::sub_66232b0_c08_step, nullptr);
 
 } // namespace framebuilder
 } // namespace native

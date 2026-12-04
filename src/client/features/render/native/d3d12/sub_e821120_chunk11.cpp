@@ -1,6 +1,7 @@
 // LIFT 0xe821120 size 0xc3c3 1.26.62.01 D3D12 draw executor (per-job item loop) - chunk 11/16: branchB_entry_header_check (0xe829b50..0xe829cd2)
 
 #include "sub_e821120_chunk11.h"
+#include "sub_e821120_chunk10.h"  // for ChunkState_e821120_c10
 
 namespace native {
 
@@ -297,6 +298,29 @@ loc_e829c90:
         *reinterpret_cast<uint8_t**>(rax) = reinterpret_cast<uint8_t*>(rdi);
         // test sil,sil etc. - dead code, not executed
     }
+}
+
+// Continuation entry point at 0xe829b50 (chunk 11 entry)
+// Called from chunk 10 with full register state (ChunkState_e821120_c10)
+// Converts to Chunk11State and delegates to execute_chunk11_branchB_entry_header_check
+void sub_e829b50(ChunkState_e821120_c10* s) {
+    Chunk11State state11;
+    // Map registers from full state to chunk11 state
+    // At 0xe829b50 entry per TSV: r8=header, rbx=frame, rdx=ctx, rsi=view_rec, rdi=cmd_list
+    // r9 and xmm9 are live-in
+    state11.header = reinterpret_cast<uint8_t*>(s->r8);
+    state11.frame = reinterpret_cast<uint8_t*>(s->rbx);
+    state11.ctx = reinterpret_cast<uint8_t*>(s->rdx);
+    state11.view_rec = reinterpret_cast<uint8_t*>(s->rsi);
+    state11.cmd_list = reinterpret_cast<ID3D12GraphicsCommandList*>(s->rdi);
+    state11.r9 = s->r9;
+    state11.xmm9 = *reinterpret_cast<uint64_t*>(&s->xmm9); // low 64 bits of xmm9
+    
+    execute_chunk11_branchB_entry_header_check(state11);
+    
+    // Write back output state
+    s->rsi = reinterpret_cast<uint64_t>(state11.rsi_out);
+    // next_chunk is handled by orchestrator
 }
 
 // LIFT_FN registry entry

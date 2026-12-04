@@ -1,8 +1,14 @@
 ## NEXT
-step 2
+DONE
 
-## UNIT
-U-EX4.66232b0.c05 — LIFT CHUNK BgfxFrameBuilder::endFrame part 6/10, range 0x662a9f1..0x662b435, fn 0x66232b0 size 0xb3d0, version 1.26.62.01.
+## FILES
+src/client/features/render/native/framebuilder/sub_66232b0_c05.cpp
+src/client/features/render/native/framebuilder/sub_66232b0_c05.h
 
-## STATUS
-In progress: gathering disassembly of the chunk range and existing framebuilder scaffold before writing the chunk source.
+## LIFTCHECK
+GATE OK 0x66232B0.c05
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

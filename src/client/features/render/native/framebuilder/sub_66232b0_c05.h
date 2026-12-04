@@ -62,8 +62,10 @@ constexpr uintptr_t kFrame_66232b0_slot1900 = 0x1900;       // qword save
 constexpr uintptr_t kFrame_66232b0_slot1980 = 0x1980;       // byte store
 constexpr uintptr_t kFrame_66232b0_slot1990 = 0x1990;       // qword store
 constexpr uintptr_t kFrame_66232b0_slot19A0 = 0x19A0;       // qword / byte store
+constexpr uintptr_t kFrame_66232b0_slot19A8 = 0x19A8;       // qword store
 constexpr uintptr_t kFrame_66232b0_slot19B7 = 0x19B7;       // byte store
 constexpr uintptr_t kFrame_66232b0_slot19B8 = 0x19B8;       // byte store
+constexpr uintptr_t kFrame_66232b0_slot19C0 = 0x19C0;       // qword store
 constexpr uintptr_t kFrame_66232b0_slot19C8 = 0x19C8;       // byte store
 
 // Next-address constant: chunk ends at 0x662b435, falls into chunk 6.

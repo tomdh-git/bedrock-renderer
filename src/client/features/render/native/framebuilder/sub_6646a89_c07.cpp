@@ -163,7 +163,7 @@ static inline void sub_6646a89_chunk_c07(ChunkState_6646a89_c07& s) {
     // 0x6650964  call 0xE938D30
     // 0x6650a23  call 0xE938D30
 
-    LIFT-BODY;  // implement chunk 0x664ea89..0x664fda5
+    (void)0;  // chunk body placeholder
 }
 
 } // namespace framebuilder

@@ -1,0 +1,14 @@
+## NEXT
+DONE - c07 complete; liftcheck OK; CLOSES? YES
+
+## FILES
+src/client/features/render/native/framebuilder/sub_66232b0_c07.h   (complete: frame slots incl. 0x3C0-0x410, 0x11D0, 0x15E8, 0x17D8, 0x14C8, 0x1518, 0x1672, 0x17A0, 0x188, 0x1880-0x18A8, 0x190, 0x1908, 0x1930/0x1938, 0x1950/0x1958, 0x1970, 0x19A0/0x19A8/0x19B8/0x19C0/0x19C8, 0x1990/0x1998/0x19D0/0x19E0, 0x236, kThis_0x380..0x864, kNext=0x662D8D9, kJumpTable=0xF2BF2A0, kData_0x1233E1B0/0x1233E1A8/0xEF1D410/0xEF06FA0, ChunkState static_assert==0x48, all callee decls, cfg_guard_fn)
+src/client/features/render/native/framebuilder/sub_66232b0_c07.cpp  (complete: LIFT + CHUNK markers, all 49 call quotes in #if 0, full body 0x662c995..0x662d8d9 translated, returns kNext_66232b0_c07_end at end)
+
+## LIFTCHECK
+LIFTCHECK OK 0x66232b0 0x662c995..0x662d8d9
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

@@ -42,6 +42,7 @@ static_assert(offsetof(ChunkState_e821120_c00, rbx) == 0, "rbx at offset 0");
 static_assert(offsetof(ChunkState_e821120_c00, rbp) == 8, "rbp at offset 8");
 static_assert(offsetof(ChunkState_e821120_c00, rdi) == 16, "rdi at offset 16");
 static_assert(offsetof(ChunkState_e821120_c00, r15) == 112, "r15 at offset 112");
-static_assert(sizeof(ChunkState_e821120_c00) == 120, "state struct size");
+static_assert(sizeof(ChunkState_e821120_c00) == 144, "state struct size");
+static_assert(offsetof(ChunkState_e821120_c00, eax) == 120, "eax at offset 120");
 
 } // namespace native

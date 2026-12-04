@@ -122,12 +122,6 @@ namespace native {
 0xbc94730  call 0x75740
 #endif
 
-// Free function pointer held in game data slot 0xF99FFA0.
-static inline FreeFn get_free_fn(ChunkState_bc8eb90_c03& st) {
-    (void)st;
-    return native::gameData<FreeFn>(0xF99FFA0);
-}
-
 // Abort function pointer held in game data slot 0xF9A8C78.
 using AbortFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
 static inline AbortFn get_abort_fn(ChunkState_bc8eb90_c03& st) {
@@ -260,7 +254,9 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
         // mov rax, [rax+0x20]
         // call qword ptr [0xF99FFA0]
         if (dl) {
-            get_free_fn(*st)(reinterpret_cast<void*>(rcx));
+            rax = *reinterpret_cast<uint64_t*>(rcx);
+            rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
+            reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
         }
         // mov qword ptr [rbp+0x170], 0
         st->slot<uint64_t>(0x170) = 0;
@@ -369,7 +365,9 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
             // mov rax, [rcx]
             // mov rax, [rax+0x20]
             // call qword ptr [0xF99FFA0]
-            get_free_fn(*st)(reinterpret_cast<void*>(rcx));
+            rax = *reinterpret_cast<uint64_t*>(rcx);
+            rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
+            reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
         }
     }
 
@@ -475,7 +473,9 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
     // mov rax, [rax]
     // mov rcx, r14
     // call qword ptr [0xF99FFA0]
-    get_free_fn(*st)(reinterpret_cast<void*>(st->r14));
+    rax = *reinterpret_cast<uint64_t*>(st->r14);
+    rax = *reinterpret_cast<uint64_t*>(rax);
+    reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(st->r14));
     // lock dec dword ptr [rsi]
     refcount2 = reinterpret_cast<uint32_t*>(rsi);
     new_count2 = _InterlockedDecrement(refcount2);
@@ -486,7 +486,9 @@ static inline void chunk_bc8eb90_c03(ChunkState_bc8eb90_c03* st) {
     // mov rax, [rax+8]
     // mov rcx, r14
     // call qword ptr [0xF99FFA0]
-    get_free_fn(*st)(reinterpret_cast<void*>(st->r14));
+    rax = *reinterpret_cast<uint64_t*>(st->r14);
+    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+    reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(st->r14));
 
     loc_bc93706:
     // 0xbc93706..0xbc93727

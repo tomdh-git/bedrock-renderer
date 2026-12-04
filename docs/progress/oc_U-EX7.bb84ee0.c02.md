@@ -1,0 +1,2 @@
+## NEXT
+step 3: extend sub_bb84ee0_chunk3.h (forward decls for lift-set callees), write sub_bb84ee0_chunk3.cpp in parts (header, // CHUNK 0xbb87680..0xbb88a1d marker, verbatim call quotes in #if 0, full translated body citing every instruction 0xbb87680..0xbb88a1d), concatenate parts, verify range contiguity and that all 32 calls are quoted, run cppsyntax, then liftcheck --range until OK; then CLOSES? YES.

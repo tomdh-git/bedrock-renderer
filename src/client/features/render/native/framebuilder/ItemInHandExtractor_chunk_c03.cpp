@@ -16,7 +16,7 @@ static inline void chunk_c03(LiveState& s) {
     // 0x669c2b4  mov byte ptr [rbp+0x1BF0],0
     // 0x669c2bb  cmp byte ptr [rbp+0x18B8],1
     // 0x669c2c2  lea rax,[rbp+0x1BB8]
-    s.rbp_1BB0 = (void*)0xF2BEDD0;
+    s.rbp_1BB0 = (void*)(imageBase() + 0xF2BEDD0);
     s.rbp_1BF0 = 0;
     if (s.rbp_18B8 == 1) {
         // 0x669c2cf..0x669c358
@@ -52,7 +52,6 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1BB8 = nullptr;
         s.rbp_1BC0 = nullptr;
         if (s.rbp_1888) {
-            // lock inc dword ptr [rax+8]  (refcount inc)
             ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rbp_1888) + 8));
             s.rbp_1BC0 = s.rbp_1888;
         } else {
@@ -66,7 +65,7 @@ static inline void chunk_c03(LiveState& s) {
         } else {
             s.rbp_1BC0 = nullptr;
         }
-        s.rbp_1BC8 = s.rbp_1890;
+        s.rbp_1BC8 = Xmm{(uint64_t)s.rbp_1890, 0};
         s.rbp_1BD0 = s.rbp_1888;
         s.rbp_1BD8 = s.rbp_18A0;
         s.rbp_1BE8 = s.rbp_18B0;
@@ -172,7 +171,7 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1C70 = xmm0;
         if (s.rbp_1940) {
             ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rbp_1940) + 8));
-            s.rbp_1C70 = s.rbp_1938;
+            s.rbp_1C70 = Xmm{(uint64_t)s.rbp_1938, 0};
             s.rbp_1C78 = s.rbp_1940;
         } else {
             s.rbp_1C78 = nullptr;
@@ -180,7 +179,7 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1C80 = xmm0;
         if (s.rbp_1950) {
             ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rbp_1950) + 8));
-            s.rbp_1C80 = s.rbp_1948;
+            s.rbp_1C80 = Xmm{(uint64_t)s.rbp_1948, 0};
             s.rbp_1C88 = s.rbp_1950;
         } else {
             s.rbp_1C88 = nullptr;
@@ -188,7 +187,7 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1C90 = xmm0;
         if (s.rbp_1960) {
             ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rbp_1960) + 8));
-            s.rbp_1C90 = s.rbp_1958;
+            s.rbp_1C90 = Xmm{(uint64_t)s.rbp_1958, 0};
             s.rbp_1C98 = s.rbp_1960;
         } else {
             s.rbp_1C98 = nullptr;
@@ -352,7 +351,7 @@ static inline void chunk_c03(LiveState& s) {
             } else { // t == 1
                 s.rbp_1DB8 = s.rbp_1A80;
                 s.rbp_1A80 = 0;
-                s.rbp_1A70 = 0;
+                s.rbp_1A70 = Xmm{};  // xmm cleared
                 s.rbp_1DA8 = s.rbp_1A70;
                 s.rbp_1DB8 = al;
             }
@@ -379,7 +378,7 @@ static inline void chunk_c03(LiveState& s) {
     s.rbp_1E80 = 0;
     if (s.rbp_1B48 == 1) {
         s.rbp_1DF8 = s.rbp_1AC0;
-        sub_e869ff0(s.rbp_1E00, s.rbp_1AC8);
+        sub_e869ff0((void*)s.rbp_1E00, (void*)s.rbp_1AC8);
         s.rbp_1E78 = s.rbp_1B40;
         s.rbp_1B40 = 0;
         s.rbp_1E80 = 1;
@@ -459,10 +458,10 @@ static inline void chunk_c03(LiveState& s) {
             } else { // sel == 3
                 s.rbp_1EB0 = s.rbp_1B78;
                 if (s.rbp_1B80) {
-                    ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(s.rbp_1B80) + 8));
+                    ++(*reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>((void*)s.rbp_1B80) + 8));
                     s.rbp_1EB8 = s.rbp_1B80;
                 } else {
-                    s.rbp_1EB8 = nullptr;
+                    s.rbp_1EB8 = 0;
                 }
             }
         }
@@ -511,7 +510,7 @@ static inline void chunk_c03(LiveState& s) {
     // 0x669c9b3  mov [rsp+0xB8],rax
     // 0x669c9bb  call 0x67D14E0
     void* drawTarget = (void*)((uintptr_t)s.rbx + 0x9d0); // [rbx+0x10]+0x9d0
-    sub_67d14e0(drawTarget, s.rbp_1E88, s.rbp_1DF8, s.rbp_1DA8, s.rbp_1C08, s.rbp_1C48, s.rbp_1CB0, s.rbp_1CB8, s.rbp_1CC0, s.rbp_1CC8, s.rbp_1CD0, s.rbp_1CD8, s.rbp_1CE0, s.rbp_1CE8, s.rbp_1CF0, s.rbp_1CF8, s.rbp_1C00, s.rbp_1BF8, s.rbp_1BB8, s.rbp_1D00, s.rbp_1D38, s.rbp_1D48);
+    sub_67d14e0(drawTarget, (void*)&s.rbp_1E88, (void*)&s.rbp_1DF8, (void*)&s.rbp_1DA8, (void*)&s.rbp_1C08, (void*)&s.rbp_1C48, (void*)&s.rbp_1CB0, (void*)&s.rbp_1CB8, (void*)&s.rbp_1CC0, (void*)&s.rbp_1CC8, (void*)&s.rbp_1CD0, (void*)&s.rbp_1CD8, (void*)&s.rbp_1CE0, (void*)&s.rbp_1CE8, (void*)&s.rbp_1CF0, (void*)&s.rbp_1CF8, (void*)&s.rbp_1C00, (void*)&s.rbp_1BF8, (void*)&s.rbp_1BB8, (void*)&s.rbp_1D00, (void*)&s.rbp_1D38, (void*)&s.rbp_1D48);
     // 0x669c9c0..0x669ca18
     // 0x669c9c0  nop
     // 0x669c9c1  lea rax,[0xF2BEDD0]
@@ -534,7 +533,7 @@ static inline void chunk_c03(LiveState& s) {
     // 0x669ca15  pop r15
     // 0x669ca17  pop rbp
     // 0x669ca18  ret
-    s.rbp_1BB0 = (void*)0xF2BEDD0;
+    s.rbp_1BB0 = (void*)(imageBase() + 0xF2BEDD0);
     sub_675df40(s.rbp_1BB8);
     sub_675df40(s.rbp_1880);
     (void)s.rbp_2090; (void)s.rbp_20A0; (void)s.rbp_20B0; (void)s.rbp_20C0;
@@ -602,12 +601,13 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1FD0 = *(uint64_t*)((uintptr_t)rax + 0x68);
         s.rbp_1FD8 = *(uint32_t*)((uintptr_t)rax + 0x70);
     }
-    sub_66a17c0((void*)(s.rbp_1BB0), (void*)(s.rbp_1BB0 + 0x470), (void*)(s.rbp_1BB0 + 0x480));
+    uintptr_t rbp_1BB0_base = (uintptr_t)s.rbp_1BB0;
+    sub_66a17c0(s.rbp_1BB0, (void*)(rbp_1BB0_base + 0x470), (void*)(rbp_1BB0_base + 0x480));
     {
-        void* r12 = (void*)(s.rbp_1BB0 + 0x1240);
+        void* r12 = (void*)(rbp_1BB0_base + 0x1240);
         void* r13 = s.rbp_2078;
-        sub_66a1820(r12, (void*)(s.rbp_1BB0));
-        sub_66a1420((void*)(s.rbp_1880), (void*)(s.rbp_1FD0), r12, (void*)(s.rbp_1BB0 + 0x470));
+        sub_66a1820(r12, s.rbp_1BB0);
+        sub_66a1420(s.rbp_1880, (void*)s.rbp_1FD0, r12, (void*)(rbp_1BB0_base + 0x470));
     }
     if (s.rbp_1989 != 1) {
         return; // jne 0x669BD5D - leaves chunk
@@ -663,12 +663,12 @@ static inline void chunk_c03(LiveState& s) {
         s.rbp_1FD0 = *(uint64_t*)((uintptr_t)r8 + 0x68);
         s.rbp_1FD8 = *(uint32_t*)((uintptr_t)r8 + 0x70);
     }
-    sub_66a17c0((void*)(s.rbp_1BB0), (void*)(s.rbp_1BB0 + 0x470), (void*)(s.rbp_1BB0 + 0x480));
+    sub_66a17c0(s.rbp_1BB0, (void*)(rbp_1BB0_base + 0x470), (void*)(rbp_1BB0_base + 0x480));
     {
-        void* r13 = (void*)(s.rbp_1BB0 + 0x1250);
-        void* r12 = (void*)(s.rbp_1BB0);
+        void* r13 = (void*)(rbp_1BB0_base + 0x1250);
+        void* r12 = s.rbp_1BB0;
         sub_66a1820(r13, r12);
-        sub_66a1420((void*)(s.rbp_1880), (void*)(s.rbp_1FD0), r13, (void*)(s.rbp_1BB0 + 0x470));
+        sub_66a1420(s.rbp_1880, (void*)s.rbp_1FD0, r13, (void*)(rbp_1BB0_base + 0x470));
     }
     if (s.rbp_1989 != 1) {
         return; // jne 0x669BD5A - leaves chunk
@@ -711,31 +711,32 @@ static inline void chunk_c03(LiveState& s) {
     boundary::sub_9bc830((void*)0x20); return; // 0x669cbd3
     boundary::sub_9bc830((void*)0x20); return; // 0x669cbe8
     boundary::sub_9bc830((void*)0x48); return; // 0x669cbfa
-    s.rbp_1FB8 = s.rbp_12; boundary::sub_9bc830((void*)0x30); return; // 0x669cc11
+    s.rbp_1FB8 = s.r12; boundary::sub_9bc830((void*)0x30); return; // 0x669cc11
     boundary::sub_9bc830((void*)0x30); return; // 0x669cc21
-    boundary::sub_9bc830((void*)s.rbp_1EB0); return; // 0x669cc2f (rcx=r14)
-    boundary::sub_9bc830((void*)s.rbp_12); return; // 0x669cc3d (rcx=r12)
-    // Verbatim call quotes for liftcheck verification (plain lines, two spaces after address).
-    #if 0
-    0x669c3b6  call 0x6764990
-    0x669c774  call 0xE869FF0
-    0x669c9bb  call 0x67D14E0
-    0x669c9d6  call 0x675DF40
-    0x669c9e2  call 0x675DF40
-    0x669ca83  call 0x66A17C0
-    0x669ca9c  call 0x66A1820
-    0x669cab6  call 0x66A1420
-    0x669cb79  call 0x66A17C0
-    0x669cb8b  call 0x66A1820
-    0x669cbac  call 0x66A1420
-    0x669cbd3  call 0x9BC830
-    0x669cbe8  call 0x9BC830
-    0x669cbfa  call 0x9BC830
-    0x669cc11  call 0x9BC830
-    0x669cc21  call 0x9BC830
-    0x669cc2f  call 0x9BC830
-    0x669cc3d  call 0x9BC830
-    #endif
-    // Registry entry for the chunk step function.
-    LIFT_FN(chunk_c03, "sub_6698e30", 0x6698e30, native::framebuilder::chunk_c03, nullptr);
+    boundary::sub_9bc830((void*)s.r14); return; // 0x669cc2f (rcx=r14)
+    boundary::sub_9bc830((void*)s.r12); return; // 0x669cc3d (rcx=r12)
+} // end chunk_c03
+// Verbatim call quotes for liftcheck verification (plain lines, two spaces after address).
+#if 0
+0x669c3b6  call 0x6764990
+0x669c774  call 0xE869FF0
+0x669c9bb  call 0x67D14E0
+0x669c9d6  call 0x675DF40
+0x669c9e2  call 0x675DF40
+0x669ca83  call 0x66A17C0
+0x669ca9c  call 0x66A1820
+0x669cab6  call 0x66A1420
+0x669cb79  call 0x66A17C0
+0x669cb8b  call 0x66A1820
+0x669cbac  call 0x66A1420
+0x669cbd3  call 0x9BC830
+0x669cbe8  call 0x9BC830
+0x669cbfa  call 0x9BC830
+0x669cc11  call 0x9BC830
+0x669cc21  call 0x9BC830
+0x669cc2f  call 0x9BC830
+0x669cc3d  call 0x9BC830
+#endif
+// Registry entry for the chunk step function.
+LIFT_FN(chunk_c03, "sub_6698e30", 0x6698e30, native::framebuilder::chunk_c03, nullptr);
 } // namespace native::framebuilder
