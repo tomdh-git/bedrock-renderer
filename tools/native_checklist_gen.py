@@ -36,6 +36,20 @@ TITLES = {
 DIR = {1: "bgfx", 2: "d3d12", 3: "dragon", 4: "framebuilder", 5: "passes", 7: "helpers"}
 
 
+def dedupe(rows):
+    """drop interior addresses listed in docs/data/native_duplicates.tsv (inside another function per .pdata) and point their callers at that function"""
+    p = D + "native_duplicates.tsv"
+    dup = {}
+    if os.path.exists(p):
+        for l in open(p, encoding="utf-8"):
+            if l.startswith("0x"):
+                a, b = l.split()[:2]; dup[int(a, 16)] = int(b, 16)
+    rows = [r for r in rows if r["rva"] not in dup]
+    for r in rows:
+        r["callees"] = sorted({dup.get(c, c) for c in r["callees"]} - {r["rva"]})
+    return rows
+
+
 def load():
     rows = []
     if not os.path.exists(FUNCS):
@@ -45,7 +59,7 @@ def load():
             continue
         f = l.rstrip("\n").split("\t")
         rows.append(dict(rva=int(f[0], 16), size=int(f[1], 16), depth=int(f[2]), ms=int(f[3]), region=f[4], status=f[5], name=f[6], root=f[7], callees=[int(x, 16) for x in f[8].split(",") if x], outside=[int(x, 16) for x in f[9].split(",") if x]))
-    return rows
+    return dedupe(rows)
 
 
 def save(rows):
@@ -107,7 +121,7 @@ def scan(extra_roots=None):
         ins = sorted(c for c in callees.get(rva, ()) if c in seen and c != rva)
         outs = sorted(c for c in callees.get(rva, ()) if c not in seen)
         rows.append(dict(rva=rva, size=(end - rva) if end else 0, depth=d, ms=7 if (reg == "root" and root.startswith("added")) else MS[reg], region=reg, status=s, name=name or "", root=root, callees=ins, outside=outs))
-    return rows
+    return dedupe(rows)
 
 
 def sccs(nodes, edges):

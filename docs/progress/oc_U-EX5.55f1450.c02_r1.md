@@ -1,0 +1,63 @@
+## NEXT
+DONE
+
+## FILES
+- docs/progress/oc_U-EX5.55f1450.c02.md
+- docs/functions/55f1450.md (appended `Chunk state - chunk 3/54` and `Reversed source (complete) - chunk 3/54`)
+- src/client/features/render/native/passes/sub_55f1450_c02.h (new)
+- src/client/features/render/native/passes/sub_55f1450_c02.cpp (new)
+
+## LIFTCHECK
+CHUNK coverage statement for U-EX5.55f1450.c02, range 0x55f4389..0x55f5a65
+(chunk 3/54 of 0x55f1450, docs/data/native_chunks/55f1450.tsv line 3).
+
+First instruction of the range:
+```
+0x55f4389  lea rdx,[rbp+0x1DD8]
+```
+
+Last instruction of the range:
+```
+0x55f5a5e  movaps [rbp+0x2440],xmm0
+```
+
+Every instruction in the range is covered by one of these cited ranges in
+src/client/features/render/native/passes/sub_55f1450_c02.cpp:
+
+0x55f4389..0x55f43b9, 0x55f43ba..0x55f43e4, 0x55f43f0..0x55f4489,
+0x55f4489..0x55f44c7, 0x55f44cd..0x55f4515, 0x55f4517..0x55f4535,
+0x55f453b..0x55f4579, 0x55f4580..0x55f45d9, 0x55f45c0..0x55f45d9,
+0x55f45db..0x55f46a1, 0x55f46b0..0x55f46c1, 0x55f46c7..0x55f4716,
+0x55f46f0..0x55f4714, 0x55f4716..0x55f4720, 0x55f4722..0x55f4838,
+0x55f47f4..0x55f4838, 0x55f470a..0x55f4714, 0x55f483d..0x55f4909,
+0x55f48f4..0x55f4909, 0x55f4920..0x55f4932, 0x55f4938..0x55f49cd,
+0x55f49a0..0x55f49c4, 0x55f49c4..0x55f49d2, 0x55f49d2..0x55f4a53,
+0x55f4a20..0x55f4a53, 0x55f4a45..0x55f4a53, 0x55f4a59..0x55f4a96,
+0x55f4a9b..0x55f4ab4, 0x55f4ab9..0x55f4ac4, 0x55f4ac4..0x55f4d92,
+0x55f4ac4..0x55f4aeb, 0x55f4af1..0x55f4b42, 0x55f4d93..0x55f4e19,
+0x55f4e20..0x55f4e96, 0x55f4e50..0x55f4ee5, 0x55f4ee5..0x55f4f07,
+0x55f4f07..0x55f4f81, 0x55f4f81..0x55f4fbb, 0x55f4fbb..0x55f50b6,
+0x55f50ba..0x55f51bc, 0x55f51bf..0x55f52cb, 0x55f539b..0x55f54c0,
+0x55f5410..0x55f5434, 0x55f5434..0x55f5490, 0x55f5490..0x55f54b5,
+0x55f54b5..0x55f54c8, 0x55f54c8..0x55f552a, 0x55f5530..0x55f5628,
+0x55f562d..0x55f562f, 0x55f562f..0x55f5684, 0x55f52d0..0x55f538e,
+0x55f538e..0x55f5395, 0x55f5689..0x55f5691, 0x55f5697..0x55f56a2,
+0x55f56a7..0x55f56b7, 0x55f4e3c..0x55f4e48, 0x55f56bc..0x55f5721,
+0x55f5726..0x55f58e9, 0x55f58ef..0x55f5a28, 0x55f5a2e..0x55f5a5e.
+
+All 56 call instructions in the range are quoted verbatim, in order, in the
+`#if 0` call log at the end of sub_55f1450_c02.cpp (checked 56/56 against
+C:/Users/Atomi/AppData/Local/Temp/opencode/c03_listing.txt). Direct targets:
+0xBB682B0, 0xBCE07C0, 0x429250, 0xEEC6DE0, 0xA78940, 0x5689800, 0xE93B480,
+0xE935700, 0x9BC830, 0x567B570, 0x56C2080, 0xEEC6EC0, 0x6753290. Indirect
+calls are the vendor thunk slot 0xF99FFA0 (target read from [rdi]/[rsi] vtable
+slots at call time) and slot 0xF9A8E18 (target read immediately before each of
+the eight calls). No unresolved direct target.
+
+Chunk source syntax: `python tools/cppsyntax.py
+src/client/features/render/native/passes/sub_55f1450_c02.cpp` -> OK (syntax).
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

@@ -71,9 +71,40 @@ None (CFG has only conditional branches and direct/indirect calls; no jump table
 Covers [0xbb60cd0, 0xbb6426d) exactly, no gap/overlap, boundaries are block starts.
 
 ## Reversed source (complete)
-(PENDING - this PLAN item produces the chunk split + facts only; the lift source is written by subsequent chunk units.)
+Chunk 1 (0xbb60cd0..0xbb6247c) complete. Files:
+- src/client/features/render/native/helpers/sub_bb60cd0_chunk1.h
+- src/client/features/render/native/helpers/sub_bb60cd0_chunk1.cpp
+
+Range boundaries quoted verbatim from the exe:
+- first `0xbb60cd0  push rbp`
+- last  `0xbb62471  mov qword ptr [rbp+0x750],0`
+  (0xbb62479..0xbb6247c is padding; control falls into chunk 2 at 0xbb6247c.)
+
+The source carries the marker `// CHUNK 0xbb60cd0..0xbb6247c`; every call is a plain
+`0xRVA  call ...` quote inside `#if 0 ... #endif`; every instruction is inside a cited
+`// 0xA..0xB` range. `python tools/sigs/liftcheck.py --range bb60cd0 0xbb60cd0 0xbb6247c`
+prints `LIFTCHECK OK`. Full instruction-for-instruction translation of 1088
+disassembly lines covering:
+- Entry & prologue (push rbp,r15,r14,r13,r12,rsi,rdi,rbx / sub rsp,0xC38 / lea rbp,[rsp+0x80])
+- xmm6 spill to [rbp+0xBA0]
+- Stack argument loads and frame initializations
+- Global object load via [0x1233E1A8] and allocator via vtable[1] / slot 0xF99FFA0
+- Allocation, initialization, destruction patterns (x4 repeated)
+- List walks with conditional destruction
+- Hash-map-like traversal with allocator calls through 0xF99FFA0
+- String constructions via STL boundaries (sub_9D6D0)
+- Vector-like growth and element construction (sub_A78940, sub_56894C0, sub_5689800, sub_EEC6DE0, sub_EEC6EC0)
+- Control flow falls through to chunk 2 at 0xbb6247c
+
+## Chunk state
+Chunk 1 state struct: `Sub_bb60cd0_Chunk1State` (packed, 0xD40 bytes)
+- Live-in register file: rcx,rdx,r8,r9 (ABI args), rbx,rsi,rdi,r12,r13,r14,r15,rbp,rsp, xmm6[16]
+- Full frame mirror: frame[0xCC8] mapped rbp+off -> frame[off+0x80]
+- Static asserts verify all slot offsets and total size >= 0xD40
+- 13 callee forward declarations for direct-call targets
+- AllocFn typedef for indirect calls through data slot 0xF99FFA0 (resolved at call time as vtable[1] of global at 0x1233E1A8)
 
 ## Open questions
 - Exact argument/return types and struct field meanings (per-chunk DECISIONS).
-- Return value produced at 0xbb61198.
-- UNRESOLVED CALL: `0xbb64225  call qword ptr [0xF9A8C78]` target unknown.
+- Return value produced at 0xbb61198 (early epilogue) and at final ret in chunk 3.
+- UNRESOLVED CALL: `0xbb64225  call qword ptr [0xF9A8C78]` target unknown (in chunk 3).

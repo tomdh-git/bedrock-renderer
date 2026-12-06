@@ -131,6 +131,10 @@ struct ChunkState_e84e210_c04 {
     // Data slot for indirect call guard [V 0xe854274 etc.]
     static constexpr std::uintptr_t DataSlot_CallGuard = 0xF99FFA0;  // holds sub_eea6040
 
+    // Game data RVAs (accessed via external functions in sub_e84e210_chunk_c04_data.cpp)
+    static constexpr uint32_t RVA_BoundsCheckMsg = 0xF7F68E3;        // "FAILED: accessing a guarded paged heap backed array out of b..."
+    static constexpr uint32_t RVA_SubE8542D0_Args = 0xF4EF2E0;        // argument data for sub_e8542d0 call
+
     // Image base for data slot resolution
     static inline std::uintptr_t imageBase() { return 0x0; }  // Filled at runtime by loader
 };

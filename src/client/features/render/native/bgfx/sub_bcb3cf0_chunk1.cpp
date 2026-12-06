@@ -407,14 +407,19 @@ extern "C" void sub_bcb3cf0_chunk1(
         *reinterpret_cast<uint64_t*>(rbp + 0x40) = 0;
         *reinterpret_cast<uint64_t*>(rbp + 0x2C0) = 0;
 
-        // Allocator call: original does call qword ptr [0xF99FFA0] (CFG thunk jmp rax)
-        // rax holds vtable[1] (allocate function) at the call site
-        uint64_t alloc_this = native::gameData<uint64_t>(0x1233E1A8);
-        alloc_this = *reinterpret_cast<uint64_t*>(alloc_this);      // *alloc_this = vtable
-        uint64_t alloc_fn_ptr = *reinterpret_cast<uint64_t*>(alloc_this + 8);  // vtable[1] = allocate fn
-        // Call the allocate function directly (bypass CFG thunk)
-        using alloc_fn = void* (*)(void* this_ptr, void* rdx, uint32_t size);
-        void* rdi_val = reinterpret_cast<alloc_fn>(alloc_fn_ptr)(reinterpret_cast<void*>(alloc_this), nullptr, 0x130);
+        // Allocator call: the game passes the allocator OBJECT in RCX (the value of
+        // 0x1233E1A8), then loads its vtable and calls slot +8 with the object and the
+        // size. call qword ptr [0xF99FFA0] targets the pointer in RAX.
+        // 0xbcb3ecc..0xbcb3edf
+        // 0xbcb3ecc  mov rcx,[0x1233E1A8]
+        // 0xbcb3ed3  mov rax,[rcx]
+        // 0xbcb3ed6  mov rax,[rax+8]
+        // 0xbcb3eda  mov edx,0x130
+        // 0xbcb3edf  call qword ptr [0xF99FFA0]
+        void* alloc_obj = native::gameData<void*>(0x1233E1A8);
+        void** alloc_vt = *reinterpret_cast<void***>(alloc_obj);
+        using alloc_fn = void* (*)(void*, size_t);
+        void* rdi_val = reinterpret_cast<alloc_fn>(alloc_vt[1])(alloc_obj, 0x130);
         *reinterpret_cast<uint64_t*>(rbp + 0x2C0) = reinterpret_cast<uint64_t>(rdi_val);
 
         if (!rdi_val) {
@@ -431,7 +436,10 @@ extern "C" void sub_bcb3cf0_chunk1(
         }
 
         // Initialize allocated object
-        *reinterpret_cast<uint64_t*>(rdi_val) = native::gameData<uint64_t>(0xF44BE30);
+        // 0xbcb3ef2..0xbcb3ef9
+        // 0xbcb3ef2  lea rax,[0xF44BE30]
+        // 0xbcb3ef9  mov [rdi],rax
+        *reinterpret_cast<uint64_t*>(rdi_val) = static_cast<uint64_t>(native::imageBase() + 0xF44BE30);
         *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(rdi_val) + 8) = 0x3F800000;
         xmm0_val = _mm_setzero_ps();
         _mm_storeu_ps(reinterpret_cast<float*>(static_cast<uint8_t*>(rdi_val) + 0xC), xmm0_val);

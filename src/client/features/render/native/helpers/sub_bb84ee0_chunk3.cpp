@@ -3,6 +3,7 @@
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb84ee0_chunk3.h"
+#include "client/features/render/native/d3d12/sub_e869ff0.h"
 #include <atomic>
 #include <cstring>
 #include <emmintrin.h>
@@ -65,6 +66,10 @@ static inline void call_indirect(void* fn, void* rcx, void* rdx, void* r8, void*
 }
 
 // --- Game data RVAs (1.26.62.01) ---------------------------------------------
+static constexpr std::uintptr_t kData_0x12ADEDA8 = 0x12ADEDA8;
+static constexpr std::uintptr_t kData_0x12ADEDA0 = 0x12ADEDA0;
+static constexpr std::uintptr_t kData_0x12ADEDB8 = 0x12ADEDB8;
+static constexpr std::uintptr_t kData_0x12ADEDB0 = 0x12ADEDB0;
 static constexpr std::uintptr_t kData_0x12ADECF8 = 0x12ADECF8;
 static constexpr std::uintptr_t kData_0x128767C8 = 0x128767C8;
 static constexpr std::uintptr_t kData_0xF53ACCC = 0xF53ACCC;   // "EditorHighlight"
@@ -108,6 +113,9 @@ static constexpr std::uintptr_t kData_0xF440BF8 = 0xF440BF8;
 
 // --- Forward declarations for lift-set callees declared in chunk2.h -----------
 // (chunk3.cpp does not include chunk2.h; declare locally)
+void sub_5667e70(void* rcx);                       // 0x5667E70 lift set
+void sub_5667c80(void* rcx, void* rdx);            // 0x5667C80 lift set
+void sub_e86b370(void* rcx, void* rdx, void* r8);  // 0xE86B370 lift set
 void sub_6760450(void* rcx, void* rdx);            // 0x6760450 lift set
 void sub_bcaba00(void* rcx, void* rdx, void* r8, void* r9);  // 0xBCABA00 lift set
 
@@ -138,6 +146,7 @@ static inline void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s) {
     __m128 xmm7 = s.xmm7;
     __m128 xmm8 = s.xmm8;
     __m128 xmm9 = s.xmm9;
+    __m128 xmm0{};
     uint64_t rbp = s.rbp;
     uint8_t*  frame = s.frame;
     uint32_t eax32 = 0, ecx32 = 0, edx32 = 0;
@@ -223,7 +232,7 @@ static inline void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s) {
     // 0xbb8774e  mov rdi,[rbp+0xCD8]
     rdi = frameAt<uint64_t>(s, 0xCD8);
     // 0xbb87755  movupd xmm0,[rax]
-    __m128 xmm0 = *reinterpret_cast<__m128*>(rax);
+    xmm0 = *reinterpret_cast<__m128*>(rax);
     // 0xbb87759  movapd [rbp+0xCD0],xmm0
     *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<__m128d*>(&xmm0);
     // 0xbb87761  test rdi,rdi
@@ -578,9 +587,7 @@ loc_bb87ab2:
         return;
     }
     // 0xbb87ad7  movupd xmm0,[rdi+0x14]
-    xmm0 = *reinterpret_cast<__m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x14);
-    // 0xbb87adc  movapd [rbp+0xCD0],xmm0
-    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<__m128d*>(&xmm0);
+    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<const __m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x14);
     // 0xbb87ae4  mov qword ptr [rbp+0x8E0],1
     frameAt<uint64_t>(s, 0x8E0) = 1;
     // 0xbb87aef  lea rax,[rbp+0xCD0]
@@ -754,9 +761,7 @@ loc_bb87c52:
         return;
     }
     // 0xbb87c77  movupd xmm0,[rdi+0x24]
-    xmm0 = *reinterpret_cast<__m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x24);
-    // 0xbb87c7c  movapd [rbp+0xCD0],xmm0
-    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<__m128d*>(&xmm0);
+    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<const __m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x24);
     // 0xbb87c84  mov qword ptr [rbp+0x8E0],1
     frameAt<uint64_t>(s, 0x8E0) = 1;
     // 0xbb87c8f  lea rax,[rbp+0xCD0]
@@ -1019,9 +1024,7 @@ loc_bb87ec2:
         return;
     }
     // 0xbb87ee7  movupd xmm0,[rdi+0x34]
-    xmm0 = *reinterpret_cast<__m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x34);
-    // 0xbb87eec  movapd [rbp+0xCD0],xmm0
-    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<__m128d*>(&xmm0);
+    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<const __m128d*>(reinterpret_cast<uint8_t*>(rdi) + 0x34);
     // 0xbb87ef4  mov qword ptr [rbp+0x8E0],1
     frameAt<uint64_t>(s, 0x8E0) = 1;
     // 0xbb87eff  lea rax,[rbp+0xCD0]
@@ -1400,15 +1403,14 @@ loc_bb88222:
         return;
     }
     // 0xbb88284  movapd xmm0,[rbp+0x1160]
-    xmm0 = *reinterpret_cast<__m128d*>(frame + 0x1160);
+    // 0xbb882a1  movapd [rbp+0xCD0],xmm0
+    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<const __m128d*>(frame + 0x1160);
     // 0xbb8828c  movaps xmm1,[rbp+0x1170]
     xmm1 = *reinterpret_cast<__m128*>(frame + 0x1170);
     // 0xbb88293  movaps xmm2,[rbp+0x1180]
     __m128 xmm2 = *reinterpret_cast<__m128*>(frame + 0x1180);
     // 0xbb8829a  movaps xmm3,[rbp+0x1190]
     __m128 xmm3 = *reinterpret_cast<__m128*>(frame + 0x1190);
-    // 0xbb882a1  movapd [rbp+0xCD0],xmm0
-    *reinterpret_cast<__m128d*>(frame + 0xCD0) = *reinterpret_cast<__m128d*>(&xmm0);
     // 0xbb882a9  movaps [rbp+0xCE0],xmm1
     *reinterpret_cast<__m128*>(frame + 0xCE0) = xmm1;
     // 0xbb882b0  movaps [rbp+0xCF0],xmm2
@@ -1658,3 +1660,495 @@ loc_bb884c0:
     sub_5679db0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));
     // 0xbb884f1  nop (ignored)
 loc_bb884f2:
+    // 0xbb884f2  cmp dword ptr [rdi+0x10],1
+    // 0xbb884f6  jne short 0xBB88550 ; -> loc_bb88550
+    if (*reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x10) == 1) {
+        // 0xbb884f8  movaps [rbp+0x1470],xmm7
+        *reinterpret_cast<__m128*>(frame + 0x1470) = xmm7;
+        // 0xbb884ff  movaps [rbp+0x1460],xmm7
+        *reinterpret_cast<__m128*>(frame + 0x1460) = xmm7;
+        // 0xbb88506  mov qword ptr [rbp+0x1480],0xF
+        frameAt<uint64_t>(s, 0x1480) = 0xF;
+        // 0xbb88511  mov qword ptr [rbp+0x1488],0
+        frameAt<uint64_t>(s, 0x1488) = 0;
+        // 0xbb8851c  mov edx,0x14
+        edx32 = 0x14;
+        // 0xbb88521  lea rcx,[rbp+0x1468]
+        rcx = reinterpret_cast<uint64_t>(frame + 0x1468);
+        // 0xbb88528  lea r9,[0xF5E130B] ; "HighlightTextureEdge"
+        r9 = imageBase() + kData_0xF5E130B;
+        // 0xbb8852f  call 0x9D6D0   ; -> sub_9d6d0 (boundary, 3 args: dst, len, name)
+        boundary::sub_9d6d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(static_cast<uintptr_t>(edx32)), reinterpret_cast<void*>(r9));
+        // 0xbb88534  nop (ignored)
+        // 0xbb88535  mov rax,0x9283B64CEBA462CB
+        rax = 0x9283B64CEBA462CBull;
+        // 0xbb8853f  jmp short 0xBB8859E ; -> loc_bb8859e
+        goto loc_bb8859e;
+    } else {
+        // loc_bb88550:
+        // 0xbb88550  mov qword ptr [rbp+0x1470],0
+        frameAt<uint64_t>(s, 0x1470) = 0;
+        // 0xbb8855b  mov qword ptr [rbp+0x1480],0xF
+        frameAt<uint64_t>(s, 0x1480) = 0xF;
+        // 0xbb88566  mov qword ptr [rbp+0x1488],0
+        frameAt<uint64_t>(s, 0x1488) = 0;
+        // 0xbb88571  mov qword ptr [rbp+0x1478],9
+        frameAt<uint64_t>(s, 0x1478) = 9;
+        // 0xbb8857c  lea rax,[rbp+0x1468]
+        rax = reinterpret_cast<uint64_t>(frame + 0x1468);
+        // 0xbb88583  mov rcx,0x6867696C68676948
+        rcx = 0x6867696C68676948ull;
+        // 0xbb8858d  mov [rax],rcx
+        *reinterpret_cast<uint64_t*>(rax) = rcx;
+        // 0xbb88590  mov byte ptr [rax+8],0x74
+        *reinterpret_cast<uint8_t*>(rax + 8) = 0x74;
+        // 0xbb88594  mov rax,0x16BA5376CE9DBBCF
+        rax = 0x16BA5376CE9DBBCFull;
+    }
+    loc_bb8859e:
+    // 0xbb8859e  mov [rbp+0x1460],rax
+    frameAt<uint64_t>(s, 0x1460) = rax;
+    // 0xbb885a5  lea rax,[rbp+0x13A3]
+    rax = reinterpret_cast<uint64_t>(frame + 0x13A3);
+    // 0xbb885ac  mov qword ptr [rax+6],0
+    *reinterpret_cast<uint64_t*>(rax + 6) = 0;
+    // 0xbb885b4  mov qword ptr [rax],0
+    *reinterpret_cast<uint64_t*>(rax) = 0;
+    // 0xbb885bb  mov rax,[rbp+0x1588]
+    rax = frameAt<uint64_t>(s, 0x1588);
+    // 0xbb885c2  mov rdi,[rax]
+    rdi = *reinterpret_cast<uint64_t*>(rax);
+    // 0xbb885c5  mov dword ptr [rbp+0x11A0],0x3F800000
+    frameAt<uint32_t>(s, 0x11A0) = 0x3F800000;
+    // 0xbb885cf  lea rax,[rbp+0x11A4]
+    rax = reinterpret_cast<uint64_t>(frame + 0x11A4);
+    // 0xbb885d6  movups [rax],xmm7
+    *reinterpret_cast<__m128*>(rax) = xmm7;
+    // 0xbb885d9  mov dword ptr [rbp+0x11B4],0x3F800000
+    frameAt<uint32_t>(s, 0x11B4) = 0x3F800000;
+    // 0xbb885e3  movups [rax+0x14],xmm7
+    *reinterpret_cast<__m128*>(rax + 0x14) = xmm7;
+    // 0xbb885e7  mov dword ptr [rbp+0x11C8],0x3F800000
+    frameAt<uint32_t>(s, 0x11C8) = 0x3F800000;
+    // 0xbb885f1  movups [rax+0x28],xmm7
+    *reinterpret_cast<__m128*>(rax + 0x28) = xmm7;
+    // 0xbb885f5  mov dword ptr [rbp+0x11DC],0x3F800000
+    frameAt<uint32_t>(s, 0x11DC) = 0x3F800000;
+    // 0xbb885ff  mov byte ptr [rbp+0x11E0],0
+    frameAt<uint8_t>(s, 0x11E0) = 0;
+    // 0xbb88606  mov byte ptr [rbp+0xC98],0xFF
+    frameAt<uint8_t>(s, 0xC98) = 0xFF;
+    // 0xbb8860d  lea rcx,[rbp+0xC58]
+    rcx = reinterpret_cast<uint64_t>(frame + 0xC58);
+    // 0xbb88614  lea rdx,[rbp+0x11A0]
+    rdx = reinterpret_cast<uint64_t>(frame + 0x11A0);
+    // 0xbb8861b  call 0x6760450   ; -> sub_6760450
+    sub_6760450(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0xbb88620  nop (ignored)
+    // 0xbb88621  mov dword ptr [rbp+0x2F0],0x3F800000
+    frameAt<uint32_t>(s, 0x2F0) = 0x3F800000;
+    // 0xbb8862b  movups [r15],xmm7
+    *reinterpret_cast<__m128*>(r15) = xmm7;
+    // 0xbb8862f  mov dword ptr [rbp+0x304],0x3F800000
+    frameAt<uint32_t>(s, 0x304) = 0x3F800000;
+    // 0xbb88639  movups [r15+0x14],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x14) = xmm7;
+    // 0xbb8863e  mov dword ptr [rbp+0x318],0x3F800000
+    frameAt<uint32_t>(s, 0x318) = 0x3F800000;
+    // 0xbb88648  movups [r15+0x28],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x28) = xmm7;
+    // 0xbb8864d  movsd [rbp+0x32C],xmm9
+    *reinterpret_cast<double*>(frame + 0x32C) = _mm_cvtsd_f64(*reinterpret_cast<__m128d*>(&xmm9));
+    // 0xbb88656  movups [r15+0x40],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x40) = xmm7;
+    // 0xbb8865b  mov dword ptr [rbp+0x344],0x3F800000
+    frameAt<uint32_t>(s, 0x344) = 0x3F800000;
+    // 0xbb88665  movups [r15+0x54],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x54) = xmm7;
+    // 0xbb8866a  mov dword ptr [rbp+0x358],0x3F800000
+    frameAt<uint32_t>(s, 0x358) = 0x3F800000;
+    // 0xbb88674  movups [r15+0x68],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x68) = xmm7;
+    // 0xbb88679  mov dword ptr [rbp+0x36C],0x3F800000
+    frameAt<uint32_t>(s, 0x36C) = 0x3F800000;
+    // 0xbb88683  mov [rbp+0x370],rdi
+    frameAt<uint64_t>(s, 0x370) = rdi;
+    // 0xbb8868a  mov [rbp+0x378],rdi
+    frameAt<uint64_t>(s, 0x378) = rdi;
+    // 0xbb88691  mov rax,0x3F80000000000001
+    rax = 0x3F80000000000001ull;
+    // 0xbb8869b  mov [rbp+0x380],rax
+    frameAt<uint64_t>(s, 0x380) = rax;
+    // 0xbb886a2  movups [r15+0x94],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x94) = xmm7;
+    // 0xbb886aa  mov dword ptr [rbp+0x398],0x3F800000
+    frameAt<uint32_t>(s, 0x398) = 0x3F800000;
+    // 0xbb886b4  movups [r15+0xA8],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0xA8) = xmm7;
+    // 0xbb886bc  mov dword ptr [rbp+0x3AC],0x3F800000
+    frameAt<uint32_t>(s, 0x3AC) = 0x3F800000;
+    // 0xbb886c6  lea rax,[rbp+0x2F8]
+    rax = reinterpret_cast<uint64_t>(frame + 0x2F8);
+    // 0xbb886cd  movups [rax+0xB8],xmm7
+    *reinterpret_cast<__m128*>(rax + 0xB8) = xmm7;
+    // 0xbb886d4  movsd [rbp+0x3C0],xmm9
+    *reinterpret_cast<double*>(frame + 0x3C0) = _mm_cvtsd_f64(*reinterpret_cast<__m128d*>(&xmm9));
+    // 0xbb886dd  movups [r15+0xD4],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0xD4) = xmm7;
+    // 0xbb886e5  mov dword ptr [rbp+0x3D8],0x3F800000
+    frameAt<uint32_t>(s, 0x3D8) = 0x3F800000;
+    // 0xbb886ef  movups [r15+0xE8],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0xE8) = xmm7;
+    // 0xbb886f7  mov dword ptr [rbp+0x3EC],0x3F800000
+    frameAt<uint32_t>(s, 0x3EC) = 0x3F800000;
+    // 0xbb88701  movups [r15+0xFC],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0xFC) = xmm7;
+    // 0xbb88709  mov dword ptr [rbp+0x400],0x3F800000
+    frameAt<uint32_t>(s, 0x400) = 0x3F800000;
+    // 0xbb88713  movups [r15+0x110],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x110) = xmm7;
+    // 0xbb8871b  mov dword ptr [rbp+0x414],1
+    frameAt<uint32_t>(s, 0x414) = 1;
+    // 0xbb88725  mov byte ptr [rbp+0x418],0xF
+    frameAt<uint8_t>(s, 0x418) = 0xF;
+    // 0xbb8872c  mov dword ptr [rbp+0x41C],0
+    frameAt<uint32_t>(s, 0x41C) = 0;
+    // 0xbb88736  mov word ptr [rbp+0x420],0
+    frameAt<uint16_t>(s, 0x420) = 0;
+    // 0xbb8873f  mov byte ptr [rbp+0x422],2
+    frameAt<uint8_t>(s, 0x422) = 2;
+    // 0xbb88746  mov dword ptr [rbp+0x424],0
+    frameAt<uint32_t>(s, 0x424) = 0;
+    // 0xbb88750  mov byte ptr [rbp+0x428],0
+    frameAt<uint8_t>(s, 0x428) = 0;
+    // 0xbb88757  movups [r15+0x144],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x144) = xmm7;
+    // 0xbb8875f  movups [r15+0x138],xmm7
+    *reinterpret_cast<__m128*>(r15 + 0x138) = xmm7;
+    // 0xbb88767  mov byte ptr [rbp+0x448],8
+    frameAt<uint8_t>(s, 0x448) = 8;
+    // 0xbb8876e  mov qword ptr [rbp+0x44C],0
+    frameAt<uint64_t>(s, 0x44C) = 0;
+    // 0xbb88779  mov dword ptr [rbp+0x454],0
+    frameAt<uint32_t>(s, 0x454) = 0;
+    // 0xbb88783  mov byte ptr [rbp+0x458],8
+    frameAt<uint8_t>(s, 0x458) = 8;
+    // 0xbb8878a  movzx eax,byte ptr [rbp+0x13B0]
+    eax32 = static_cast<uint32_t>(*reinterpret_cast<uint8_t*>(frame + 0x13B0));
+    // 0xbb88791  mov [r15+0x175],al
+    *reinterpret_cast<uint8_t*>(r15 + 0x175) = static_cast<uint8_t>(eax32);
+    // 0xbb88798  movupd xmm0,[rbp+0x13A0]
+    // 0xbb887a0  movupd [r15+0x165],xmm0
+    *reinterpret_cast<__m128d*>(r15 + 0x165) = *reinterpret_cast<const __m128d*>(frame + 0x13A0);
+    // 0xbb887a9  mov byte ptr [rbp+0x46A],0xFF
+    frameAt<uint8_t>(s, 0x46A) = 0xFF;
+    // 0xbb887b0  mov rdi,[rbp+0x1580]
+    rdi = frameAt<uint64_t>(s, 0x1580);
+    // 0xbb887b7  mov rax,[rdi]
+    rax = *reinterpret_cast<uint64_t*>(rdi);
+    // 0xbb887ba  mov [rbp+0x8E0],rax
+    frameAt<uint64_t>(s, 0x8E0) = rax;
+    // 0xbb887c1  lea rax,[rbp+0x8E8]
+    rax = reinterpret_cast<uint64_t>(frame + 0x8E8);
+    // 0xbb887c8  movups [rax],xmm7
+    *reinterpret_cast<__m128*>(rax) = xmm7;
+    // 0xbb887cb  mov qword ptr [rax+0x10],0
+    *reinterpret_cast<uint64_t*>(rax + 0x10) = 0;
+    // 0xbb887d3  mov rdx,[rdi+0x10]
+    rdx = *reinterpret_cast<uint64_t*>(rdi + 0x10);
+    // 0xbb887d7  sub rdx,[rdi+8]
+    rdx -= *reinterpret_cast<uint64_t*>(rdi + 8);
+    // 0xbb887db  sar rdx,3
+    rdx = static_cast<int64_t>(rdx) >> 3;
+    // 0xbb887df  mov rax,0xCCCCCCCCCCCCCCCD
+    rax = 0xCCCCCCCCCCCCCCCDull;
+    // 0xbb887e9  imul rdx,rax
+    rdx *= rax;
+    // 0xbb887ed  mov byte ptr [rbp+0x14C6],1
+    frameAt<uint8_t>(s, 0x14C6) = 1;
+    // 0xbb887f4  lea rcx,[rbp+0x8E0]
+    rcx = reinterpret_cast<uint64_t>(frame + 0x8E0);
+    // 0xbb887fb  mov r8,[rbp+0x1390]
+    r8 = frameAt<uint64_t>(s, 0x1390);
+    // 0xbb88802  mov r9,[rbp+0xCB8]
+    r9 = frameAt<uint64_t>(s, 0xCB8);
+    // 0xbb88809  call 0x56B8630   ; -> sub_56b8630
+    sub_56b8630(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    // 0xbb8880e  nop (ignored)
+    // 0xbb8880f  mov rax,[rdi+0x20]
+    rax = *reinterpret_cast<uint64_t*>(rdi + 0x20);
+    // 0xbb88813  mov [rbp+0x900],rax
+    frameAt<uint64_t>(s, 0x900) = rax;
+    // 0xbb8881a  mov byte ptr [rbp+0x918],0xFF
+    frameAt<uint8_t>(s, 0x918) = 0xFF;
+    // 0xbb88821  movzx eax,byte ptr [rdi+0x38]
+    eax32 = static_cast<uint32_t>(*reinterpret_cast<uint8_t*>(rdi + 0x38));
+    // 0xbb88825  cmp rax,3
+    // 0xbb88829  ja short 0xBB88897 ; -> loc_bb88897
+    if (rax > 3) {
+        goto loc_bb88897;
+    }
+    // 0xbb8882b  lea rdx,[0xF440BF8] ; [data_f440bf8]
+    rdx = imageBase() + kData_0xF440BF8;
+    // 0xbb88832  movsxd rcx,[rdx+rax*4]
+    rcx = static_cast<int64_t>(*reinterpret_cast<int32_t*>(rdx + rax * 4));
+    // 0xbb88836  add rcx,rdx
+    rcx += rdx;
+    // 0xbb88839  jmp rcx
+    switch (rcx) {
+        case 0xBB8883b: {
+            // loc_bb8883b:
+            // 0xbb8883b  mov rcx,[rbp+0x1398]
+            rcx = frameAt<uint64_t>(s, 0x1398);
+            // 0xbb88842  mov rcx,[rcx]
+            rcx = *reinterpret_cast<uint64_t*>(rcx);
+            // 0xbb88845  mov [rbp+0x908],rcx
+            frameAt<uint64_t>(s, 0x908) = rcx;
+            // 0xbb8884c  jmp short 0xBB88891 ; -> loc_bb88891
+            goto loc_bb88891;
+        }
+        case 0xBB8884e: {
+            // loc_bb8884e:
+            // 0xbb8884e  mov rcx,[rbp+0x1398]
+            rcx = frameAt<uint64_t>(s, 0x1398);
+            // 0xbb88855  movupd xmm0,[rcx]
+            // 0xbb88859  movupd [rbx+8],xmm0
+            *reinterpret_cast<__m128d*>(rbx + 8) = *reinterpret_cast<const __m128d*>(rcx);
+            // 0xbb8885e  jmp short 0xBB88891 ; -> loc_bb88891
+            goto loc_bb88891;
+        }
+        case 0xBB88860: {
+            // loc_bb88860:
+            // 0xbb88860  movups [rbx+8],xmm7
+            *reinterpret_cast<__m128*>(rbx + 8) = xmm7;
+            // 0xbb88864  mov rcx,[rdi+0x30]
+            rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
+            // 0xbb88868  test rcx,rcx
+            // 0xbb8886b  je short 0xBB88877 ; -> loc_bb88877
+            if (rcx == 0) {
+                goto loc_bb88877;
+            }
+            // 0xbb8886d  lock inc dword ptr [rcx+8]
+            {
+                auto* p = reinterpret_cast<std::atomic<uint32_t>*>(reinterpret_cast<uint8_t*>(rcx) + 8);
+                p->fetch_add(1, std::memory_order_seq_cst);
+            }
+            // 0xbb88871  mov rcx,[rdi+0x30]
+            rcx = *reinterpret_cast<uint64_t*>(rdi + 0x30);
+            // 0xbb88875  jmp short 0xBB88879 ; -> loc_bb88879
+            goto loc_bb88879;
+            loc_bb88877:
+            // 0xbb88877  xor ecx,ecx
+            ecx32 = 0;
+        }
+        loc_bb88879:
+        // 0xbb88879  mov rdx,[rbp+0x1398]
+        rdx = frameAt<uint64_t>(s, 0x1398);
+        // 0xbb88880  mov rdx,[rdx]
+        rdx = *reinterpret_cast<uint64_t*>(rdx);
+        // 0xbb88883  mov [rbp+0x908],rdx
+        frameAt<uint64_t>(s, 0x908) = rdx;
+        // 0xbb8888a  mov [rbp+0x910],rcx
+        frameAt<uint64_t>(s, 0x910) = rcx;
+        loc_bb88891:
+        // 0xbb88891  mov [rbp+0x918],al
+        frameAt<uint8_t>(s, 0x918) = static_cast<uint8_t>(eax32 & 0xFF);
+    }
+    loc_bb88897:
+    // 0xbb88897  mov rdx,[rbp+0xCC0]
+    rdx = frameAt<uint64_t>(s, 0xCC0);
+    // 0xbb8889e  mov rax,[rdx+0x10]
+    rax = *reinterpret_cast<uint64_t*>(rdx + 0x10);
+    // 0xbb888a2  lea rcx,[rbp+0x8E8]
+    rcx = reinterpret_cast<uint64_t>(frame + 0x8E8);
+    // 0xbb888a9  mov [rcx+0x48],rax
+    *reinterpret_cast<uint64_t*>(rcx + 0x48) = rax;
+    // 0xbb888ad  movupd xmm0,[rdx]
+    // 0xbb888b1  movupd [rcx+0x38],xmm0
+    *reinterpret_cast<__m128d*>(rcx + 0x38) = *reinterpret_cast<const __m128d*>(rdx);
+    // 0xbb888b6  mov rax,[rbp+0x12D8]
+    rax = frameAt<uint64_t>(s, 0x12D8);
+    // 0xbb888bd  mov [rbp+0xCD0],rax
+    frameAt<uint64_t>(s, 0xCD0) = rax;
+    // 0xbb888c4  mov byte ptr [rbp+0x14C7],1
+    frameAt<uint8_t>(s, 0x14C7) = 1;
+    // 0xbb888cb  lea rcx,[rbp+0xCD8]
+    rcx = reinterpret_cast<uint64_t>(frame + 0xCD8);
+    // 0xbb888d2  mov rdx,r14
+    rdx = r14;
+    // 0xbb888d5  call 0xE869FF0   ; -> sub_e869ff0 (native d3d12 symbol)
+    native::d3d12::sub_e869ff0(reinterpret_cast<::native::d3d12::MoveStruct*>(rcx), reinterpret_cast<const ::native::d3d12::MoveStruct*>(rdx));
+    // 0xbb888da  nop (ignored)
+    // 0xbb888db  mov rax,[rbp+0x1358]
+    rax = frameAt<uint64_t>(s, 0x1358);
+    // 0xbb888e2  mov [rbp+0xD50],rax
+    frameAt<uint64_t>(s, 0xD50) = rax;
+    // 0xbb888e9  mov qword ptr [rbp+0x1358],0
+    frameAt<uint64_t>(s, 0x1358) = 0;
+    // 0xbb888f4  mov byte ptr [rbp+0x14C7],0
+    frameAt<uint8_t>(s, 0x14C7) = 0;
+    // 0xbb888fb  lea rax,[rbp+0xC58]
+    rax = reinterpret_cast<uint64_t>(frame + 0xC58);
+    // 0xbb88902  mov [rsp+0x28],rax
+    // (rsp slot)
+    // 0xbb88907  lea rax,[rbp+0x1468]
+    rax = reinterpret_cast<uint64_t>(frame + 0x1468);
+    // 0xbb8890e  mov [rsp+0x20],rax
+    // (rsp slot)
+    // 0xbb88913  lea rcx,[rbp+0x4B0]
+    rcx = reinterpret_cast<uint64_t>(frame + 0x4B0);
+    // 0xbb8891a  lea rdx,[rbp+0xCD0]
+    rdx = reinterpret_cast<uint64_t>(frame + 0xCD0);
+    // 0xbb88921  lea r8,[rbp+0x8E0]
+    r8 = reinterpret_cast<uint64_t>(frame + 0x8E0);
+    // 0xbb88928  lea r9,[rbp+0x2F0]
+    r9 = reinterpret_cast<uint64_t>(frame + 0x2F0);
+    // 0xbb8892f  call 0xBC039A0   ; -> sub_bc039a0 (lift set)
+    sub_bc039a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    // 0xbb88934  nop (ignored)
+    // 0xbb88935  cmp byte ptr [rbp+0x918],3
+    // 0xbb8893c  jne short 0xBB88980 ; -> loc_bb88980
+    if (frameAt<uint8_t>(s, 0x918) == 3) {
+        // 0xbb8893e  mov rdi,[rbp+0x910]
+        rdi = frameAt<uint64_t>(s, 0x910);
+        // 0xbb88945  test rdi,rdi
+        // 0xbb88948  je short 0xBB88980 ; -> loc_bb88980
+        if (rdi != 0) {
+            // 0xbb8894a  lock dec dword ptr [rdi+8]
+            {
+                auto* p = reinterpret_cast<std::atomic<uint32_t>*>(reinterpret_cast<uint8_t*>(rdi) + 8);
+                if (p->fetch_sub(1, std::memory_order_seq_cst) != 1) {
+                    goto loc_bb88980;
+                }
+            }
+            // 0xbb8894e  jne short 0xBB88980 ; -> loc_bb88980
+            goto loc_bb88980;
+            // 0xbb88950  mov rax,[rdi]
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            // 0xbb88953  mov rax,[rax]
+            rax = *reinterpret_cast<uint64_t*>(rax);
+            // 0xbb88956  mov rcx,rdi
+            rcx = rdi;
+            // 0xbb88959  call qword ptr [0xF99FFA0] ; [data_f99ffa0] = sub_eea6040
+            call_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+            // 0xbb8895f  lock dec dword ptr [rdi+0xC]
+            {
+                auto* p = reinterpret_cast<std::atomic<uint32_t>*>(reinterpret_cast<uint8_t*>(rdi) + 0xC);
+                if (p->fetch_sub(1, std::memory_order_seq_cst) != 1) {
+                    goto loc_bb88980;
+                }
+            }
+            // 0xbb88963  jne short 0xBB88980 ; -> loc_bb88980
+            goto loc_bb88980;
+            // 0xbb88965  mov rax,[rdi]
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            // 0xbb88968  mov rax,[rax+8]
+            rax = *reinterpret_cast<uint64_t*>(rax + 8);
+            // 0xbb8896c  mov rcx,rdi
+            rcx = rdi;
+            // 0xbb8896f  call qword ptr [0xF99FFA0] ; [data_f99ffa0] = sub_eea6040
+            call_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+            // 0xbb88975  nop [rax+rax] (ignored)
+        }
+    }
+    loc_bb88980:
+    // 0xbb88980  mov r14,[rbp+0x8E8]
+    r14 = frameAt<uint64_t>(s, 0x8E8);
+    // 0xbb88987  test r14,r14
+    // 0xbb8898a  je short 0xBB889F0 ; -> loc_bb889f0
+    if (r14 == 0) {
+        goto loc_bb889f0;
+    }
+    // 0xbb8898c  mov rbx,[rbp+0x8F0]
+    rbx = frameAt<uint64_t>(s, 0x8F0);
+    // 0xbb88993  jmp short 0xBB889A4 ; -> loc_bb889a4
+    goto loc_bb889a4;
+loc_bb889a0:
+    // 0xbb889a0  add r14,0x28
+    r14 += 0x28;
+loc_bb889a4:
+    // 0xbb889a4  cmp r14,rbx
+    // 0xbb889a7  je short 0xBB889F0 ; -> loc_bb889f0
+    if (r14 == rbx) {
+        goto loc_bb889f0;
+    }
+    // 0xbb889a9  cmp byte ptr [r14+0x18],2
+    // 0xbb889ae  jne short 0xBB889A0 ; -> loc_bb889a0
+    if (*reinterpret_cast<uint8_t*>(r14 + 0x18) == 2) {
+        // 0xbb889b0  mov rdi,[r14+8]
+        rdi = *reinterpret_cast<uint64_t*>(r14 + 8);
+        // 0xbb889b4  test rdi,rdi
+        // 0xbb889b7  je short 0xBB889A0 ; -> loc_bb889a0
+        if (rdi != 0) {
+            // 0xbb889b9  lock dec dword ptr [rdi+8]
+            {
+                auto* p = reinterpret_cast<std::atomic<uint32_t>*>(reinterpret_cast<uint8_t*>(rdi) + 8);
+                if (p->fetch_sub(1, std::memory_order_seq_cst) != 1) {
+                    goto loc_bb889a0;
+                }
+            }
+            // 0xbb889bd  jne short 0xBB889A0 ; -> loc_bb889a0
+            goto loc_bb889a0;
+            // 0xbb889bf  mov rax,[rdi]
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            // 0xbb889c2  mov rax,[rax]
+            rax = *reinterpret_cast<uint64_t*>(rax);
+            // 0xbb889c5  mov rcx,rdi
+            rcx = rdi;
+            // 0xbb889c8  call qword ptr [0xF99FFA0] ; [data_f99ffa0] = sub_eea6040
+            call_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+            // 0xbb889ce  lock dec dword ptr [rdi+0xC]
+            {
+                auto* p = reinterpret_cast<std::atomic<uint32_t>*>(reinterpret_cast<uint8_t*>(rdi) + 0xC);
+                if (p->fetch_sub(1, std::memory_order_seq_cst) != 1) {
+                    goto loc_bb889a0;
+                }
+            }
+            // 0xbb889d2  jne short 0xBB889A0 ; -> loc_bb889a0
+            goto loc_bb889a0;
+            // 0xbb889d4  mov rax,[rdi]
+            rax = *reinterpret_cast<uint64_t*>(rdi);
+            // 0xbb889d7  mov rax,[rax+8]
+            rax = *reinterpret_cast<uint64_t*>(rax + 8);
+            // 0xbb889db  mov rcx,rdi
+            rcx = rdi;
+            // 0xbb889de  call qword ptr [0xF99FFA0] ; [data_f99ffa0] = sub_eea6040
+            call_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rcx), nullptr, nullptr, nullptr);
+            // 0xbb889e4  jmp short 0xBB889A0 ; -> loc_bb889a0
+            goto loc_bb889a0;
+        }
+    }
+    // 0xbb889e6  nop [rax+rax] (ignored)
+    goto loc_bb889a0;
+loc_bb889f0:
+    // 0xbb889f0  cmp qword ptr [rbp+0x590],0
+    // 0xbb889f8  lea r14,[rbp+0x12E0]
+    r14 = reinterpret_cast<uint64_t>(frame + 0x12E0);
+    // 0xbb889ff  je 0xBB891E9      ; -> loc_bb891e9
+    if (frameAt<uint64_t>(s, 0x590) == 0) {
+        s.next_rva = 0xBB891E9;
+        return;
+    }
+    // 0xbb88a05  cmp qword ptr [rbp+0x1480],0x10
+    // 0xbb88a0d  lea rax,[rbp+0x1468]
+    rax = reinterpret_cast<uint64_t>(frame + 0x1468);
+    // 0xbb88a14  jb short 0xBB88A1D ; -> loc_bb88a1d
+    if (*reinterpret_cast<uint64_t*>(frame + 0x1480) < 0x10) {
+        s.next_rva = 0xBB88A1D;
+        return;
+    }
+    // 0xbb88a16  mov rax,[rbp+0x1468]
+    rax = frameAt<uint64_t>(s, 0x1468);
+    // (chunk exit: fall into chunk 4 at 0xbb88a1d)
+    // -----------------------------------------------------------------------
+    // Write register mirrors back to state
+    s.rax = rax; s.rbx = rbx; s.rcx = rcx; s.rdx = rdx;
+    s.r8 = r8; s.r9 = r9; s.r10 = r10; s.r11 = r11;
+    s.r12 = r12; s.r13 = r13; s.r14 = r14; s.r15 = r15;
+    s.rdi = rdi; s.rsi = rsi; s.rbp = rbp;
+    s.xmm6 = xmm6; s.xmm7 = xmm7; s.xmm8 = xmm8; s.xmm9 = xmm9;
+    return;
+} // chunk_bb84ee0_c03
+
+} // namespace helpers
+} // namespace native

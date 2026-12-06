@@ -3393,3 +3393,132 @@ state.fallthrough_next = 1;
 ```
 
 The range contains exactly thirty instructions; the first is `0xbb5917e  test al,1` and the last is `0xbb5924e  je 0xBB590ED` (6 bytes, exclusive end 0xbb59254). There is exactly one call, `0xbb591fc  call 0x9D6D0`: sub_9d6d0 is classified `stl` (docs/data/native_boundary.tsv row 23) and is invoked through `native::Boundary<void, void*, std::uint64_t, void*, void*>("sub_9d6d0")` with rcx = [rbp+0xBB8] (the std::string), rdx = 0x12, r8 = the live r8 (ignored by the callee) and r9 = 0xF52CF20 ("DepthOnlyAlphaTest"); it returns the string pointer in rax, which 0xbb59202 overwrites. No other call occurs in this range, so there is no unresolved call. The `je 0xBB5DA3D` exit joins the cleanup block at 0xbb5da3d (`lea rcx,[rbp+0x1C0]; call 0x5669AE0; lea rcx,[rbp-0x48]; call 0x5667E70; ...; add rsp,0xDC8; pop...`), the `jmp 0xBB5C22D` exit joins the next loop-header block (`0xbb5c22d  cmp rax,[rbp+0xC78]`), and the entry-1 `je 0xBB590ED` joins the c46 loop head. The 12-byte `nop [rax+rax]` at 0xbb59234 is alignment padding between the body path's `jmp` and the external entry; it executes nothing and is not reachable from 0xbb5917e. The verbatim quotes are plain lines in the .cpp inside an `#if 0 ... #endif` block.
+
+## Chunk state (unit c50, chunk 51/101)
+
+Entry live state for 0xbb5c23a (docs/data/native_chunks/bb4c2e0.tsv row 0xbb5c23a..0xbb5d9b2, role body): the loop head 0xbb5c220 computes `rax = [rbp+0xCB0] + 0x290` (the next 0x290-byte record), compares it with `[rbp+0xC78]` and falls into this chunk with the callee-saved registers live from the previous iteration. The chunk models the parent frame as raw `rbp` + positive offsets and keeps every live register in a single state struct:
+
+```cpp
+struct SubBb4c2e0ChunkC50State {
+    std::uint8_t*  rbp;       // +0x00: parent frame base (locals are [rbp+0x..])
+    std::uintptr_t rax;       // +0x08: live-in rax = [rbp+0xCB0] + 0x290
+    std::uintptr_t rbx;       // +0x10: live-in
+    std::uintptr_t r12;       // +0x18: live-in (0xbb4c2e0 frame + 0x930)
+    std::uintptr_t r13;       // +0x20: live-in
+    std::uintptr_t r14;       // +0x28: live-in
+    std::uintptr_t r15;       // +0x30: live-in
+    std::uintptr_t rsi;       // +0x38: live-in
+    std::uintptr_t rdi;       // +0x40: live-in
+    __m128         xmm0;      // +0x50: live-in
+    __m128         xmm1;      // +0x60: live-in
+    __m128         xmm2;      // +0x70: live-in
+    __m128         xmm3;      // +0x80: live-in
+    __m128         xmm6;      // +0x90: live-in (zero in the parent)
+    std::uintptr_t rax_out;   // +0xA0: write-back
+    std::uintptr_t rbx_out;   // +0xA8: write-back
+    std::uintptr_t r12_out;   // +0xB0: write-back
+    std::uintptr_t r13_out;   // +0xB8: write-back
+    std::uintptr_t r14_out;   // +0xC0: write-back
+    std::uintptr_t r15_out;   // +0xC8: write-back
+    std::uintptr_t rsi_out;   // +0xD0: write-back
+    std::uintptr_t rdi_out;   // +0xD8: write-back
+    std::uint32_t  exit_code; // +0xE0: external branch target (0 = 0xbb5c220)
+    std::uint32_t  pad;       // +0xE4: alignment
+};
+static_assert(sizeof(SubBb4c2e0ChunkC50State) == 0xF0, "c50 sizeof");
+```
+
+At entry `rax = [rbp+0xCB0] + 0x290`, `r12 = rbp + 0x930`, `xmm6 = 0`, and the callee-saved `rbx`, `r13`, `r14`, `r15`, `rsi`, `rdi` carry the values left by the previous chunk. It is passed by reference to the step function so every chunk step shares one calling shape:
+src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c50.cpp.
+
+## Reversed source (complete) — unit c50 chunk 0xbb5c23a..0xbb5d9b2
+
+Unit c50 lifts chunk 51/101, range [0xbb5c23a, 0xbb5d9b2) — the loop body that builds and copies the next record's material/string/functor fields, allocates the string buffer, and tears the temporaries back down — as `void sub_bb4c2e0_chunk_c50_step(SubBb4c2e0ChunkC50State&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c50.cpp:
+
+```cpp
+// 0xbb5c23a..0xbb5c29c  publish the next record pointer, build the local
+// functor at [rbp+0x8F0], and start walking the node list at owner+0xA10.
+rax = s.rax;
+wr<std::uintptr_t>(f, 0xCB0, rax);
+// ... 0xbb5c241..0xbb5c9af  copy the 0x290-byte record, run the node-list
+//     functor calls, and construct the [rbp+0x340]/[rbp+0xC30] strings.
+// 0xbb5cc62..0xbb5ccf1  allocate the copied string buffer (SSO or heap).
+// 0xbb5d073..0xbb5d126  move the [rbp+0xBE0] string into [rbp+0xC80]
+// and build the [rbp+0xC30] string from the [rbp+0x630] source.
+// 0xbb5d12d..0xbb5d17b  move the [rbp+0x640] string to [rbp+0x340] and
+// the [rbp+0x660] block to [rbp+0x360].
+// 0xbb5d193..0xbb5d3b8  copy the optional sub-records guarded by
+// [rbp+0x690] / [rbp+0x874].
+// 0xbb5d41e..0xbb5d507  move or copy the local functor, then call 0x56A01F0.
+// 0xbb5d50c..0xbb5d8ca  release every temporary string buffer and functor.
+// 0xbb5d919..0xbb5d938  allocation-failure paths (boundary 0x9BC830).
+// 0xbb5d940..0xbb5d9ad  release [rbp+0xBA0], destroy [rbp+0x928], and jump
+// back to the loop head 0xbb5c220.
+```
+
+The range contains 1104 instructions; the first is `0xbb5c23a  mov [rbp+0xCB0],rax` and the last is `0xbb5d9ad  jmp 0xBB5C220`. Every call in the range (48) is quoted verbatim in the .cpp inside an `#if 0 ... #endif` block. The calls target:
+
+- Lift set (called by native symbol): `0xA78940` (x4), `0xE93B480`, `0x56894C0`, `0xEEC6DE0` (x4), `0x5689800`, `0xEEC6EC0`, `0xE935700` (x10), `0x56A01F0`.
+- Boundary (resolved through `native::Boundary`): `0x76A8A0` (x2, stl), `0x655CEA0` (x3, stl), `0x9D6D0` (stl), `0x9BC830` (x2, alloc).
+- Indirect: `call qword ptr [0xF99FFA0]` (x17) is the game's `jmp rax` dispatch thunk; the target is the value in `rax` and the arguments stay in `rcx`/`rdx`. The step function calls through the target with local `dispatch` / `dispatch_ptr` helpers instead of naming the thunk, so the emitted unit links.
+
+External exits are returned in `exit_code`: `0` resumes at the loop head 0xbb5c220; `0xBB5C211`, `0xBB5C21B`, `0xBB5D9B2`, `0xBB5DA6D`, `0xBB5DAA7`, `0xBB5DACB`, `0xBB5DB2B`, `0xBB5DB31` are stored literally for the driver. The chunk writes back every callee-saved register it modifies. No other call occurs in this range, so there is no unresolved call.
+
+## Chunk state (unit c19, chunk 20/101)
+
+Entry live state for 0xbb5123c (docs/data/native_chunks/bb4c2e0.tsv row 20, range 0xbb5123c..0xbb529b3, role body): regs rcx, rdx, rsp, rbp, rsi, rdi, r8, r9, r12, r13, r14, rflags, xmm0, xmm1, xmm2, xmm3, xmm6; slots [rbp+0x270] .. [rbp+0xD20]. The chunk is the body of the outer loop started in chunk c18 (0xbb51230). It reads the output container at rdi (base +0x240/+0x248), walks it with stride 0xC8, appends 0x290-byte records to the container at r13, and releases every temporary std::string it creates (MSVC layout: data +0x00, size +0x10, capacity +0x18). Three secondary entries are reachable from other chunks and from the allocation-failure paths inside this chunk: 0xbb52945 (aligned-allocation failure), 0xbb52954 (allocation failure), 0xbb52970 (destroy [rbp+0xB88] then continue at 0xbb511C0).
+
+```cpp
+struct ChunkState_bb4c2e0_c19 {
+    std::uintptr_t rbp;   // +0x00: frame pointer, every slot is [rbp+off]
+    std::uintptr_t rdi;   // +0x08: output container base
+    std::uintptr_t rsi;   // +0x10: saved inner stride / scratch (rbp+0xB48)
+    std::uintptr_t r12;   // +0x18: source record base
+    std::uintptr_t r13;   // +0x20: destination cursor / allocated block
+    std::uintptr_t r14;   // +0x28: destination end / count
+    std::uintptr_t rcx;   // +0x30
+    std::uintptr_t rdx;   // +0x38
+    std::uintptr_t r8;    // +0x40
+    std::uintptr_t r9;    // +0x48
+    __m128        xmm0;   // +0x50
+    __m128        xmm1;   // +0x60
+    __m128        xmm2;   // +0x70
+    __m128        xmm3;   // +0x80
+    __m128        xmm6;   // +0x90
+    std::uintptr_t rax;   // +0xA0
+    std::uintptr_t rbx;   // +0xA8
+    std::uintptr_t r15;   // +0xB0
+    std::uint8_t  entry;  // +0xB8: 0 = 0xbb5123c, 1 = 0xbb52945, 2 = 0xbb52954, 3 = 0xbb52970
+    std::uint8_t  exit_taken; // +0xB9: C19Exit value
+    std::uint8_t  reserved[6]; // +0xBA
+};
+static_assert(sizeof(ChunkState_bb4c2e0_c19) == 0xC0, "bb4c2e0 c19 sizeof");
+```
+
+It is passed by reference to `sub_bb4c2e0_chunk_c19_step` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c19.cpp.
+
+## Reversed source (complete) - unit c19 chunk 0xbb5123c..0xbb529b3
+
+Unit c19 lifts chunk 20/101, range [0xbb5123c, 0xbb529b3), as `static inline void sub_bb4c2e0_chunk_c19_step(ChunkState_bb4c2e0_c19& state)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c19.cpp. The chunk is the body of the outer walk begun by c18; it runs once per output container node and then exits to 0xbb517D0 (loop head inside this chunk) or to the shared tail 0xbb511C0.
+
+Entry dispatch (secondary entries used by the allocation-failure paths and by other chunks):
+
+```cpp
+if (state.entry == 1) goto loc_bb52945;   // 0xbb52945 aligned-allocation failure
+if (state.entry == 2) goto loc_bb52954;   // 0xbb52954 allocation failure
+if (state.entry == 3) goto loc_bb52970;   // 0xbb52970 destroy [rbp+0xB88]
+```
+
+First instruction of the range: `0xbb5123c  mov rbx,[rdi+0x10]`; last: `0xbb529ae  jmp 0xBB5DA6D` (the string-free tail's invalid-header exit).
+
+Main blocks, all translated instruction-for-instruction:
+
+- 0xbb5123c..0xbb512c9 - compare [rdi+0x10] with [rdi+0x18]; early exit to 0xBB51230 when equal; load r15=rdi+0x28, rsi=rbp+0xB48, walk the container at [rdi+0x240].
+- 0xbb512ca..0xbb5151f - outer stride-0xC8 walk and name comparison (calls 0xA78940, 0xE93B480, 0x56894C0).
+- 0xbb51520..0xbb5175f - append one 0x290-byte record to the container at r13, grow the vector (0x5689800), copy with 0xEEC6DE0, and release the old block with 0xE935700.
+- 0xbb51760..0xbb519a2 - build the temporary std::string records at [rbp+0xB80] and [rbp+0xBB8] (0x76A8A0), copy 0x655CEA0, destroy refcounted [rbp+0x8E0] through [0xF99FFA0] and vtable slot +0x20.
+- 0xbb519a3..0xbb523fa - copy the 0x240-byte record, initialise the strings at [rbp+0xC30]/[rbp+0xC60]/[rbp+0xB48], call 0x9D6D0, 0xEEC6DE0, 0x9BC830, 0xE935700, 0xEEC6EC0, 0xE935700, 0x56894C0, and the second 0x76A8A0 copy.
+- 0xbb523fa..0xbb52940 - copy the last xmm pairs, run the three refcount destroys ([rbp+0x8E0], [rbp+0x5E0], [rbp+0x8E0] again) through [0xF99FFA0], call 0x56A01F0, release the strings at [rbp+0x5F0], [rbp+0x580], [rbp+0x340], [rbp+0xC88], [rbp+0xBE8], [rbp+0x880], [rbp+0x640], [rbp+0xC10], [rbp+0xB50], destroy the two remaining containers (0x655CEA0 on r13 and r12), store the xmm6 trailer into [rbp+0x978] when [rbp+0x990] is set, then jump to 0xBB517D0.
+- 0xbb52945..0xbb529ae - the three secondary cleanup entries (see above).
+
+All 47 calls in the range are quoted verbatim in the .cpp inside `#if 0 ... #endif`; they target the lift set (0xA78940, 0xE93B480, 0xE935700, 0x56894C0, 0xEEC6DE0, 0xEEC6EC0, 0x5689800, 0x56A01F0), the boundaries (0x76A8A0, 0x655CEA0, 0x9D6D0, 0x9BC830), and the indirect slot 0xF99FFA0 (the `jmp rax` dispatch thunk; the step function calls the target loaded in rax, never the thunk). No unresolved call.

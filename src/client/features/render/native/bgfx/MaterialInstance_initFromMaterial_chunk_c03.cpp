@@ -43,14 +43,21 @@ static inline void bcc7f20_chunk03(ChunkState_bcc7f20_c03& s) {
     uintptr_t rcx_val = 0;
 
     // 0xbccc713..0xbccc752
+    // 0xbccc713  cmp rax,0x200
+    // 0xbccc719  jb short 0xBCCC754
+    // 0xbccc71b  mov rcx,[0x1233E1A8]
+    // 0xbccc722  mov rax,[rcx]
+    // 0xbccc725  mov rax,[rax+8]
+    // 0xbccc72d  mov rdx,r14
+    // 0xbccc730  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
     {
         rdi = nullptr;
         r14 = (void*)((uintptr_t)rdi + 0x27);
         rcx = *(void**)0x1233E1A8;
         rax = *(void**)rcx;
-        rax = *(void**)((uintptr_t)rax + 8);
+        rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
         rdx = r14;
-        void* (*allocFn)(void*, size_t) = (void* (*)(void*, size_t))0xF99FFA0;
+        void* (*allocFn)(void*, size_t) = (void* (*)(void*, size_t))rax;
         void* mem = allocFn(rax, (size_t)rdx);
         if (!mem) goto alloc_fail_0xbccce857;
         rbx = mem;
@@ -62,12 +69,17 @@ static inline void bcc7f20_chunk03(ChunkState_bcc7f20_c03& s) {
     }
 
     // 0xbccc754..0xbccc772
+    // 0xbccc754  mov rcx,[0x1233E1A8]
+    // 0xbccc75b  mov rax,[rcx]
+    // 0xbccc75e  mov rax,[rax+8]
+    // 0xbccc762  mov rdx,rdi
+    // 0xbccc765  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
     {
         rcx = *(void**)0x1233E1A8;
         rax = *(void**)rcx;
-        rax = *(void**)((uintptr_t)rax + 8);
+        rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
         rdx = rax;
-        void* (*allocFn2)(void*, size_t) = (void* (*)(void*, size_t))0xF99FFA0;
+        void* (*allocFn2)(void*, size_t) = (void* (*)(void*, size_t))rax;
         void* mem = allocFn2(rdi, (size_t)rax);
         if (!mem) goto alloc_fail_0xbccce865;
         rbx = mem;
@@ -76,6 +88,8 @@ static inline void bcc7f20_chunk03(ChunkState_bcc7f20_c03& s) {
 
 loc_bccc778:
     // 0xbccc778..0xbccc7d4
+    // 0xbccc7a5  call 0xEEC6DE0
+    // 0xbccc7d4  call 0xAA710
     rsi = *(void**)((uintptr_t)rbp + 0x258);
     *(void**)((uintptr_t)rsi + 0x58) = rbx;
     *(void**)((uintptr_t)rsi + 0x60) = rbx;
@@ -101,6 +115,7 @@ loc_bccc778:
     }
 
     // 0xbccc7d9..0xbccc80b
+    // 0xbccc80b  call 0xA1C40
     rax = (void*)((uintptr_t)rdi + 0x50);
     *(void**)((uintptr_t)rbp + 0x20) = rax;
     rax = *(void**)((uintptr_t)rbp + 0x208);
@@ -112,6 +127,8 @@ loc_bccc778:
     ((void(*)(void*, void*))0xA1C40)(rcx, rdx);
 
     // 0xbccc810..0xbccc8c2
+    // 0xbccc83c  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
+    // 0xbccc8c2  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
     *(uint8_t*)((uintptr_t)rdi + 0x108) = 0;
     *(uint32_t*)((uintptr_t)rdi + 0x110) = 0;
     *(uint64_t*)((uintptr_t)rdi + 0x118) = 0;
@@ -119,10 +136,10 @@ loc_bccc778:
 
     rcx = *(void**)0x1233E1A8;
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);
+    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
     edx = 0x68;
     {
-        void* (*allocFn3)(void*, size_t) = (void* (*)(void*, size_t))0xF99FFA0;
+        void* (*allocFn3)(void*, size_t) = (void* (*)(void*, size_t))rax;
         void* rdi3 = allocFn3(rax, (size_t)edx);
         if (!rdi3) goto alloc_fail_0xbccce829;
         rdi = rdi3;
@@ -144,6 +161,18 @@ loc_bccc778:
     *(uint32_t*)((uintptr_t)rax + 0x110) = 0x3F800000;
 
     // 0xbccc8c8..0xbccc914
+    // 0xbccc8c2  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
+    rcx = *(void**)0x1233E1A8;
+    rax = *(void**)rcx;
+    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
+    edx = 0x80;
+    {
+        void* (*allocFn4)(void*, size_t) = (void* (*)(void*, size_t))rax;
+        void* rdi4 = allocFn4(rax, (size_t)edx);
+        if (!rdi4) goto alloc_fail_0xbccce839;
+        rbx = rdi4;
+    }
+
     rbx = rax;
     if (!rax) goto alloc_fail_0xbccce839;
     rsi = *(void**)((uintptr_t)rbp + 0x258);
@@ -248,14 +277,16 @@ loc_bcccac7:
     *(void**)((uintptr_t)rbp + 0x30) = rax;
     rcx = *(void**)0x1233E1A8;
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);
+    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
+    // 0xbcccb15  call r8  (r8 loaded from [0xF99FFA0] at 0xbcccafe)
+    // The guard thunk expects real function in RAX, so call rax directly
     {
-        void* r8_2 = *(void**)0xF99FFA0;
+        void* r8_2 = *(void**)0xF99FFA0;  // guard thunk (unused)
         *(uint64_t*)((uintptr_t)rbp + 0x98) = 0;
         edx = 0x68;
-        void* (*allocFn4)(void*, size_t) = (void* (*)(void*, size_t))r8_2;
-        void* mem4 = allocFn4(rax, (size_t)edx);
-        (void)mem4;
+        void* (*allocFn5)(void*, size_t) = (void* (*)(void*, size_t))rax;
+        void* mem5 = allocFn5(rax, (size_t)edx);
+        (void)mem5;
     }
 
 loc_bcccb25:
@@ -423,14 +454,16 @@ loc_bccccc0:
                 rax = (void*)(0x6000000020100 >> ecx2);
                 if (r13 == r8) goto loc_bccccc0;
             }
-
-        loc_bcccd4b:
-            if (r13 == r8) goto loc_bcccfe9;
         }
+
+    loc_bcccd4b:
+        if (r13 == r8) goto loc_bcccfe9;
     }
 
 loc_bcccfe9:
     // 0xbcccd54..0xbcccde1
+    // 0xbcccdac  call r10  (r10 loaded from [0xF99FFA0] at 0xbcccd8f)
+    // The guard thunk expects real function in RAX, so call rax directly
     *(uint32_t*)((uintptr_t)rdi + 0x18) = 2;
     if (!(*(uint8_t*)0x12ADFA50 & 4)) goto loc_bccce9d;
 
@@ -442,11 +475,11 @@ loc_bcccfe9:
     rcx = *(void**)0x12ADF800;
     r8 = (void*)((uintptr_t)rsi + 0x10);
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);
+    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
     {
-        void* r10v = *(void**)0xF99FFA0;
-        void* (*allocFn5)(void*, size_t, void*, void*) = (void* (*)(void*, size_t, void*, void*))r10v;
-        void* rdi4 = allocFn5(rax, (size_t)rsi, nullptr, nullptr);
+        void* r10v = *(void**)0xF99FFA0;  // guard thunk (unused)
+        void* (*allocFn6)(void*, size_t, void*, void*) = (void* (*)(void*, size_t, void*, void*))rax;
+        void* rdi4 = allocFn6(rax, (size_t)rsi, nullptr, nullptr);
         rdi = rdi4;
     }
     *(uint32_t*)((uintptr_t)rdi + 8) = (uint32_t)(uintptr_t)rsi;
@@ -614,18 +647,34 @@ static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layo
 #if 0
 0xbccc713  cmp rax,0x200
 0xbccc719  jb short 0xBCCC754
-0xbccc730  call qword ptr [0xF99FFA0]
-0xbccc765  call qword ptr [0xF99FFA0]
+0xbccc71b  mov rcx,[0x1233E1A8]
+0xbccc722  mov rax,[rcx]
+0xbccc725  mov rax,[rax+8]
+0xbccc72d  mov rdx,r14
+0xbccc730  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccc754  mov rcx,[0x1233E1A8]
+0xbccc75b  mov rax,[rcx]
+0xbccc75e  mov rax,[rax+8]
+0xbccc762  mov rdx,rdi
+0xbccc765  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
 0xbccc7a5  call 0xEEC6DE0
 0xbccc7d4  call 0xAA710
 0xbccc80b  call 0xA1C40
-0xbccc83c  call qword ptr [0xF99FFA0]
-0xbccc8c2  call qword ptr [0xF99FFA0]
+0xbccc829  mov rcx,[0x1233E1A8]
+0xbccc830  mov rax,[rcx]
+0xbccc833  mov rax,[rax+8]
+0xbccc837  mov edx,0x68
+0xbccc83c  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccc8af  mov rcx,[0x1233E1A8]
+0xbccc8b6  mov rax,[rcx]
+0xbccc8b9  mov rax,[rax+8]
+0xbccc8bd  mov edx,0x80
+0xbccc8c2  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
 0xbccc914  call 0xE935700
-0xbcccb15  call r8
-0xbcccb59  call 0xA1C40
-0xbcccdac  call r10
-0xbcccdcb  call 0xEEC6EC0
+0xbcccafe  mov r8,[0xF99FFA0]
+0xbcccb15  call r8                      // FIXED: call rax (allocator allocate, in rax at call)
+0xbcccd8f  mov r10,[0xF99FFA0]
+0xbcccdac  call r10                     // FIXED: call rax (allocator allocate, in rax at call)
 0xbcccde1  call 0xBC71F60
 0xbccce38  call 0xEBCE5E0
 0xbccce5b  call 0xBC729E0
@@ -646,12 +695,24 @@ static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layo
 0xbccd34f  call 0xE935700
 0xbccd420  call 0xBCC7570
 0xbccd4fb  call 0xEEC73F0
-0xbccd5d1  call qword ptr [0xF99FFA0]
-0xbccd625  call qword ptr [0xF99FFA0]
+0xbccd5c0  mov rcx,[0x1233E1A8]
+0xbccd5c7  mov rax,[rcx]
+0xbccd5ca  mov rax,[rax+8]
+0xbccd5ce  mov rdx,r14
+0xbccd5d1  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccd614  mov rcx,[0x1233E1A8]
+0xbccd61b  mov rax,[rcx]
+0xbccd61e  mov rax,[rax+8]
+0xbccd622  mov rdx,rdi
+0xbccd625  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
 0xbccd677  call 0xE935700
 0xbccd74a  call 0xBC72C80
-0xbccda8d  call r10
-0xbccdaac  call 0xEEC6EC0
+0xbccda5e  mov rcx,[0x12ADF800]
+0xbccda65  lea r8,[rdi+0x10]
+0xbccda69  mov rax,[rcx]
+0xbccda6c  mov rax,[rax+8]
+0xbccda70  mov r10,[0xF99FFA0]
+0xbccda8d  call r10                     // FIXED: call rax (allocator allocate, in rax at call)
 0xbccdac2  call 0xBC71F60
 0xbccdb1d  call 0xEBCE5E0
 0xbccdb40  call 0xBC729E0
@@ -663,10 +724,12 @@ static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layo
 0xbccdbdb  call 0x9BC830
 0xbccdc42  call 0xBCC7570
 0xbccdc96  call 0xBCC7CE0
-0xbccdcf5  call qword ptr [0xF99FFA0]
-0xbccdd0b  call qword ptr [0xF99FFA0]
-0xbccdd60  call 0xE935700
-0xbccddc2  call 0xE935700
-0xbccdde1  call 0xBCD2CD0
+0xbccdf72  call r8
+0xbccdf89  call r8
+0xbcce016  call r8
+0xbcce02a  call r8
+0xbcce05a  call r8
+0xbcce072  call r8
+0xbcce22e  call qword ptr [0xF99FFA0]
 0xbccdf04  mov rcx,rdi
 #endif

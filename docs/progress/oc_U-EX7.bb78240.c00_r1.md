@@ -1,0 +1,2 @@
+## NEXT
+DONE: sub_bb78240_chunk1.cpp complete (0xbb78240..0xbb798bd). 2150 lines lifted with all frame slots, call quotes, CFG indirect calls through [0xF99FFA0] lifted as direct calls through RAX, and boundary callees resolved. Syntax verified with cppsyntax.py.
