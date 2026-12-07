@@ -45,7 +45,7 @@ static_assert(offsetof(sub_5695960_rbp, positions)==0xb0);
 static_assert(offsetof(sub_5695960_rdi, end)==0x8);
 static_assert(offsetof(sub_5695960_rsi, strongRefs)==0x8);
 static_assert(offsetof(sub_5695960_rsi, weakRefs)==0xc);
-using Sub5695960Fn = void*(*)(void*, void*, void*, void*);
+using Sub5695960Fn = void*(*)(void*, void*, void*, void*, void*);
 void* sub_5695960(void* output, void* input, void* state, void* positionRange, void* positions);
 }
 

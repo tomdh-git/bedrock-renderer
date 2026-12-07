@@ -114,33 +114,43 @@ Job (0xE0, vtable rva 0xF44BED0): +0x08/+0x10 `weak_ptr<Resource>`, +0x18 option
 ### Reversed source (complete)
 
 ```cpp
-std::shared_ptr<Resource> loadAsync(ResourceLoader* l, const LoadRequest& req) {
-    if (l->disabled /*+0x270*/) {
-        // builds "<" + typeid(T).name() + "> " + "Unnamed Transaction" (0xeec6e70 = __std_type_info_name, 0x11d1f0 = operator+),
-        // then destroys it: the log call is compiled out.
-        return {};
+// Exact ABI from the caller at 0x675e701 (rcx=self, rdx=out, r8=req, rax=out):
+std::shared_ptr<Resource>* loadAsync(ResourceLoader* self,
+                                     std::shared_ptr<Resource>* out,
+                                     const LoadRequest* req)
+{
+    if (self->disabled /*+0x270*/) {                           // 0xbcbf759..0xbcbf800
+        // "<" + __std_type_info_name(&0x127D2228, &0x1287EBE0) + "> " +
+        // "Unnamed Transaction"; built and destroyed, the log is compiled out.
+        *out = {};                                             // 0xbcbfd6c
+        return out;
     }
-    auto res = std::make_shared<Resource>();                  // 0x30 block; res->requested = 0
-    res->extra = new std::vector<...>();                       // 0x18 bytes, +0x18
-    auto job = std::make_unique<Job>(std::weak_ptr(res), std::move(req));   // 0xE0; request moved by 0x567e2b0
-    job->reloaded = req.reloaded;  job->ctx = &l->ctx /*+0x228*/;
-    l->track(res);                                             // 0xbcc0960 (same owner/worker split, weak_ptr vectors +0x00 / +0x1B0)
-    if (std::this_thread::get_id() == sOwnerThread) {          // function static (lazy, 0xe938cb0/0xe938d70) set to _Thrd_id() on first call; TLS cache at TEB+0xBA0..0xBB8
-        l->pending.emplace_back(res, std::move(job));          // 0x17716b0 (realloc 0x1289960)
-    } else if (auto& role = l->threadRole.get() /*0xa784c0*/; role.has_value() /*+0x10*/) {
-        switch (role.index() /*+0x08*/) {
-        case 1: l->pending.emplace_back(res, std::move(job)); break;          // owner-like thread
-        case 0: {                                                              // worker: its own block
-            PerThreadVec& v = l->perThreadPending.get();       // 0x9bd4a0 lookup in +0x178; on miss: new 0x38 node, factory +0x110,
-                                                               // insert 0x9bd6d0, link into +0x118 under the +0x128 mutex
-            v.emplace_back(res, std::move(job));               // grow x1.5 via 0xa78940, 24-byte elements
+
+    // 0xbcbf805..0xbcbf97c
+    auto res = std::make_shared<Resource>();                   // 0x30 control block, vtable 0xF44BEB0
+    res->extra = new std::vector<...>();                       // 0x18 bytes, stored at resource+0x18
+    auto job = std::make_unique<Job>(std::weak_ptr(res), std::move(*req)); // 0xE0, vtable 0xF44BED0; 0x567e2b0 moves the request to job+0x58
+    job->reloaded = req->reloaded /*+0x78*/;                   // job+0xD0
+    job->ctx = &self->ctx /*+0x228*/;                          // job+0xD8
+    self->track(res);                                          // 0xbcc0960
+    if (std::this_thread::get_id() == sOwnerThread) {          // static 0x128CC420/0x128CC3D0, _Thrd_id 0xEEC58F0, TLS cache +0xBA0..+0xBB8
+        self->pending.emplace_back(res, std::move(job));       // 0x17716B0
+    } else if (auto role = self->threadRole.get() /*0xA784C0, self+0x30*/;
+               role->has_value() /*+0x10*/) {
+        switch (role->index() /*+0x08*/) {
+        case 1: self->pending.emplace_back(res, std::move(job)); break;   // 0x17716B0
+        case 0: {                                              // worker thread: per-thread block
+            auto& block = self->perThreadPending.get();        // 0x9BD4A0 on self+0x178; miss: 0x38 node, factory self+0x110,
+                                                               // 0x9BD6D0 insert, link into self+0x118 under self+0x128
+            block.emplace_back(res, std::move(job));           // 24-byte elements, grow x1.5 via 0xA78940
             break; }
-        default: std::_Throw_bad_variant_access();            // 0x1166e0
+        default: std::_Throw_bad_variant_access();             // 0x1166E0
         }
-    }                                                          // no role: the job is dropped (destroyed below)
-    // job (if still owned) destroyed through vtable slot 0 with flag 1
-    res->requested = true;                                     // +0x10
-    return res;
+    }                                                          // no role: job dropped, destroyed below
+    if (job) { /* vtable slot 0 with flag 1 */ }               // 0xbcc0126
+    res->requested = true;                                     // resource+0x10
+    *out = res;
+    return out;                                                // rax = rdx
 }
 ```
 

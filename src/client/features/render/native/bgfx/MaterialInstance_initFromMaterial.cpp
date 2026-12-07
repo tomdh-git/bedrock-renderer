@@ -20,16 +20,9 @@ extern "C" void sub_bcd3f50(void* ptr);                                         
 extern "C" uint32_t sub_eec73f0(float v);                                                        // 0xeec73f0
 extern "C" void sub_77d80(void* map, std::uintptr_t mask);                                       // 0x77d80
 
-// Allocator thunk via data slot 0xF99FFA0 (sub_eea6040). Never call sub_eea6040 by name.
-static inline uint64_t eea6040_tag(std::uint32_t tag) {
-    using TagFn = std::uint64_t (*)(std::uint32_t);
-    return native::gameData<TagFn>(0xF99FFA0)(tag);
-}
-static inline void* eea6040_alloc(std::uint64_t size) {
-    using AllocFn = void* (*)(std::uint64_t);
-    return native::gameData<AllocFn>(0xF99FFA0)(size);
-}
-
+// Function pointer loaded from vtable slot before each guarded indirect call.
+// The slot at 0xF99FFA0 is the compiler's guarded indirect call (jmp rax): never read it.
+// Instead, capture the RAX value (vtable slot) and call it directly.
 // CHUNK 0xbcc7f20..0xbcc9718
 static inline void chunk_c00(State& s) {
     // 0xbcc7f20..0xbcc7f33: prologue - push r12, rsi, rdi, rbx; sub rsp, 0x3A8
@@ -54,7 +47,12 @@ static inline void chunk_c00(State& s) {
     // 0xbcc7fa4  mov rax,[rax+0x10]
     // 0xbcc7fa8  mov dl,0x2F
     // 0xbcc7faa  call qword ptr [0xF99FFA0]  (allocator)
-    s.stack_allocator_tag = eea6040_tag(0x2F);  // 0xbcc7faa  call qword ptr [0xF99FFA0]
+    {
+        void* tag_obj = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1B0));
+        void* tag_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(tag_obj) + 0x10);
+        using TagFn = std::uint64_t (*)(void*, std::uint8_t);
+        s.stack_allocator_tag = reinterpret_cast<TagFn>(tag_fn)(tag_obj, 0x2F);  // 0xbcc7faa  call qword ptr [0xF99FFA0]
+    }
     s.stack_u8_257 = static_cast<uint8_t>(s.stack_allocator_tag);
     // 0xbcc7fb6..0xbcc7fd6: save m to [rbp+0x178], set up this+0x128 (name), save this to [rbp+0x270]
     s.m_ptr = s.m;
@@ -224,7 +222,10 @@ loc_bcc80ed:
         sub_660e670(uniform_block_out, &temp_ptr, 0);  // 0xbcc80fe  call 0x660E670
         s.temp_alloc_ptr = temp_ptr;
         // allocator call for 0x78 bytes
-        void* alloc_ptr = eea6040_alloc(0x78);  // 0xbcc811e  call qword ptr [0xF99FFA0]
+        void* alloc_obj_811e = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
+        void* alloc_fn_811e = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(alloc_obj_811e) + 0x8);
+        using AllocFn_811e = void* (*)(void*, std::uint64_t);
+        void* alloc_ptr = reinterpret_cast<AllocFn_811e>(alloc_fn_811e)(alloc_obj_811e, 0x78);  // 0xbcc811e  call qword ptr [0xF99FFA0]
         s.uniform_block_alloc = alloc_ptr;
         if (!alloc_ptr) {
             goto loc_bccf0bb;  // allocation failed
@@ -639,8 +640,10 @@ loc_bcc86ab:
         goto loc_bcc8804;
     }
     // Allocate first node (0x80 bytes)
-    void* alloc_fn = *reinterpret_cast<void**>(0xF99FFA0);
-    void* new_node = ((void*(*)(uint64_t))alloc_fn)(0x80);  // 0xbcc8703  call r8
+    void* alloc_obj_8703 = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
+    void* alloc_fn_8703 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(alloc_obj_8703) + 0x8);
+    using AllocFn_8703 = void* (*)(void*, std::uint64_t);
+    void* new_node = reinterpret_cast<AllocFn_8703>(alloc_fn_8703)(alloc_obj_8703, 0x80);  // 0xbcc8703  call r8
     if (!new_node) {
         goto loc_bccf1ba;
     }
@@ -660,7 +663,7 @@ loc_bcc8750:
         goto loc_bcc87d7;
     }
     // Allocate next node
-    void* next_node = ((void*(*)(uint64_t))alloc_fn)(0x80);  // 0xbcc8784  call r8
+    void* next_node = reinterpret_cast<AllocFn_8703>(alloc_fn_8703)(alloc_obj_8703, 0x80);  // 0xbcc8784  call r8
     if (!next_node) {
         goto loc_bcc87bf;
     }
@@ -922,8 +925,10 @@ loc_bcc8a30:
     if (s.m_second_map == s.r12) {
         goto loc_bcc8b81;
     }
-    void* alloc_fn_2 = *reinterpret_cast<void**>(0xF99FFA0);
-    void* new_node_2 = ((void*(*)(uint64_t))alloc_fn_2)(0x138);  // 0xbcc8a87  call r8
+    void* alloc_obj_8a87 = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
+    void* alloc_fn_8a87 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(alloc_obj_8a87) + 0x8);
+    using AllocFn_8a87 = void* (*)(void*, std::uint64_t);
+    void* new_node_2 = reinterpret_cast<AllocFn_8a87>(alloc_fn_8a87)(alloc_obj_8a87, 0x138);  // 0xbcc8a87  call r8
     if (!new_node_2) {
         goto loc_bccf1d5;
     }
@@ -942,7 +947,7 @@ loc_bcc8ac0:
     if (s.r12 == s.m_second_map) {
         goto loc_bcc8b49;
     }
-    void* next_node_2 = ((void*(*)(uint64_t))alloc_fn_2)(0x138);  // 0xbcc8aff  call r8
+    void* next_node_2 = reinterpret_cast<AllocFn_8a87>(alloc_fn_8a87)(alloc_obj_8a87, 0x138);  // 0xbcc8aff  call r8
     if (!next_node_2) {
         goto loc_bcc8b31;
     }

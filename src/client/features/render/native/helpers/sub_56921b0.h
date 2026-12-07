@@ -210,6 +210,6 @@ static_assert(sizeof(sub_56921b0_rsp) >= 0x81, "sub_0x56921b0 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x56921b0  push rbp; 0x56921b1  push r15; 0x56921b3  push r14; 0x56921b5  push r13
-void* sub_56921b0(void* self, void* a1, void* a2, void* a3);
+void* sub_56921b0(void* self, void* a1, void* a2, void* a3, void* a4);
 
 } // namespace native::helpers

@@ -1,18 +1,27 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x77d80` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x77d80`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX7.77d80: lift the function at 0x77d80 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_77d80.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_77d80.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/77d80.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+GATE FAIL 0x77D80: liftcheck failed for 0x77D80
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+Callees outside the lift set are NOT unresolved: they are game functions. Call each one at its exact start rva by declaring it as sub_eec6eb0 / sub_eec5850 with the arguments the asm passes (extern "C"), or via native::Boundary<R, Args...>{"sub_<hex rva>"}. Then delete every [?] / UNRESOLVED / stub marker for them in the source, set UNRESOLVED CALL to none, rerun python tools/ctx/gate.py 0x77D80 until GATE OK, and finish with CLOSES? YES.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x77d80`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x77D80.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-RESULT FILE docs/progress/oc_U-EX7.77d80.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x77d80`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x77D80.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
+
+RESULT FILE docs/progress/oc_U-EX7.77d80.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +34,7 @@ X7.76b30		lifted header: src/client/features/render/native\helpers\sub_76b30.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x77d80
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=77d80.md:7ebe1e678a457acaa4c112011af91bd5f5c0f8217c38cc7254d90eea7a424fb7,liftsrc=sub_77d80.cpp:fb25ac5caff2bfabb5ec3ceda4a81e88f2f40a81de9970fad303283cc322343e,liftsrc=sub_77d80.h:865f982d39466a0312c13b4babd19320225c30320cc6905657e485eb26ee685c,data=native_functions.tsv:ac35445ae17dda5bb4dc4cf22afada3d4a402cd1691438334f8feb6533f5c4c7,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x77d80
@@ -1256,154 +1265,135 @@ loc_78346:  ; from 78540
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_77d80.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
 // Typed state layout(s) for sub_77d80, reverse-engineered from the disassembly
-// of [0x77d80, 0x7805d), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// of [0x77d80, 0x7805d), Minecraft Windows 1.26.62.01. Offsets/widths/signedness
+// come straight from the instruction operands; field names and meanings are derived from usage.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rcx (the HashTable object)
 #pragma pack(push, 1)
-struct sub_77d80_rcx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 1  (R/W cited: 0x77f9e:R, 0x77ffc:R)
-    void* f8;   // // +0x08: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x77dc2:R, 0x77de5:R, 0x77f65:R, 0x77fe3:R, 0x77fea:W)
-    std::uint64_t f10;   // // +0x10: std::uint64_t R  (R/W cited: 0x77f16:R, 0x77f30:R, 0x77f70:R, 0x77f80:R)
-    std::uint64_t f18;   // // +0x18: std::uint64_t R  (R/W cited: 0x77dbe:R, 0x77ef3:R)
-    std::uint8_t f20;   // // +0x20: std::uint8_t R  (R/W cited: 0x77f1a:R, 0x77f34:R, 0x77f74:R, 0x77f84:R)
-    std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
-    std::uint64_t f28;   // // +0x28: std::uint64_t R  (R/W cited: 0x77f0f:R, 0x77f69:R)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R/W  (R/W cited: 0x77ddd:W, 0x77eef:R)
-    std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
-    std::uint8_t f38;   // // +0x38: std::uint8_t W  (R/W cited: 0x77de1:W)
+struct HashTable {
+    void* vtable;                    // +0x00: vtable pointer
+    struct HashEntry* sentinel;      // +0x08: sentinel node (circular list anchor)
+    std::uint64_t bucket_count;      // +0x10: bucket count (power of two)
+    struct HashEntry** buckets;      // +0x18: pointer to bucket array (array of HashEntry*[2] per bucket)
+    std::uint64_t field_20;          // +0x20: unused in HashTable context (overlays HashEntry.string_size when rdi reused)
+    std::uint64_t size;              // +0x28: number of elements in table
+    std::uint64_t mask;              // +0x30: bucket_count - 1 (hash mask)
+    std::uint64_t bucket_count2;     // +0x38: bucket count (duplicate/confirmed)
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r9 (the KeyNode/HashEntry being inserted or iterated)
 #pragma pack(push, 1)
-struct sub_77d80_r9 {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 1  (R/W cited: 0x77ee6:R)
-    void* f8;   // // +0x08: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x77fa1:R, 0x77fad:R, 0x77fbf:W, 0x77fc3:W, 0x77fd0:R, 0x77fdc:R, 0x77fee:W, 0x77ff2:W, 0x78009:R, 0x78010:R, 0x78022:W, 0x78026:W)
-    void* f10;   // // +0x10: void* R  (R/W cited: 0x77e33:R, 0x77e40:R)
-    std::uint8_t pad0x18[0x8];   // +0x18..+0x1f padding (no observed access)
-    void* f20;   // // +0x20: void* R  (R/W cited: 0x77e44:R)
-    std::uint64_t f28;   // // +0x28: std::uint64_t R  (R/W cited: 0x77e2c:R)
+struct HashEntry {
+    struct HashEntry* next;          // +0x00: next in hash chain (or vtable when viewed as KeyNode)
+    struct HashEntry* prev;          // +0x08: prev in hash chain / global list
+    union {
+        char inline_data[16];        // +0x10: inline string data (SSO, capacity < 16)
+        const char* ptr;             // +0x10: pointer to heap string data (capacity >= 16)
+    } key_data;
+    std::uint64_t string_size;       // +0x20: string length
+    std::uint64_t string_capacity;   // +0x28: string capacity (SSO discriminator: <16 = inline)
 };
 #pragma pack(pop)
 
-// Struct for base register r14 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r14 (single flag byte in HashEntry)
 #pragma pack(push, 1)
-struct sub_77d80_r14 {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0x77fb1:W, 0x77fb8:W, 0x77fe7:W, 0x78014:W, 0x7801b:W)
+struct HashEntryFlag {
+    std::uint8_t flag;               // +0x00: flag byte (written during list linking)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rax (existing HashEntry in bucket during comparison)
 #pragma pack(push, 1)
-struct sub_77d80_rax {
-    void* f0;   // // +0x00: void* R/RW/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 5  (R/W cited: 0x77de9:R, 0x77e39:RW, 0x77e79:RW, 0x77f7c:RW, 0x77fc9:RW, 0x77fd9:W)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R/W  (R/W cited: 0x77fb4:R, 0x77fbb:W, 0x78017:R, 0x7801e:W)
+struct HashEntryRef {
+    struct HashEntry* next;          // +0x00: next pointer
+    struct HashEntry* prev;          // +0x08: prev pointer
 };
 #pragma pack(pop)
 
-// Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rbx (flag byte in KeyNode)
 #pragma pack(push, 1)
-struct sub_77d80_rbx {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0x77faa:W, 0x77fe0:W, 0x7800d:W)
+struct KeyNodeFlag {
+    std::uint8_t flag;               // +0x00: flag byte (written during list linking)
 };
 #pragma pack(pop)
 
-// (no non-negative-offset fields; base only used for stack/scratch accesses)
-
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rsp (stack frame)
 #pragma pack(push, 1)
-struct sub_77d80_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    void* f20;   // // +0x20: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 5  (R/W cited: 0x77e19:R, 0x77eea:W, 0x77fa5:R, 0x77fd4:R, 0x78002:R)
-    std::uint64_t f28;   // // +0x28: std::uint64_t R/W  (R/W cited: 0x77e04:W, 0x7802f:R)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R/W  (R/W cited: 0x77dec:W, 0x77e1e:R, 0x77eff:R, 0x78034:R)
+struct StackFrame {
+    std::uint8_t pad0[0x20];         // +0x00..0x1F: unused/padding
+    struct HashEntry* saved_bucket_head; // +0x20: first node in bucket (from [r13])
+    HashTable* saved_self;           // +0x28: saved HashTable* (rdi)
+    struct HashEntry* saved_key_ptr; // +0x30: saved key data pointer (rbx)
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+// sizeof lower bounds
+static_assert(offsetof(HashTable, vtable) == 0x0, "HashTable vtable offset");
+static_assert(offsetof(HashTable, sentinel) == 0x8, "HashTable sentinel offset");
+static_assert(offsetof(HashTable, bucket_count) == 0x10, "HashTable bucket_count offset");
+static_assert(offsetof(HashTable, buckets) == 0x18, "HashTable buckets offset");
+static_assert(offsetof(HashTable, field_20) == 0x20, "HashTable field_20 offset");
+static_assert(offsetof(HashTable, size) == 0x28, "HashTable size offset");
+static_assert(offsetof(HashTable, mask) == 0x30, "HashTable mask offset");
+static_assert(offsetof(HashTable, bucket_count2) == 0x38, "HashTable bucket_count2 offset");
+static_assert(sizeof(HashTable) >= 0x40, "HashTable sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_rcx, f0) == 0x0, "sub_0x77d80 rcx+0x0 field");
-static_assert(offsetof(sub_77d80_rcx, f8) == 0x8, "sub_0x77d80 rcx+0x8 field");
-static_assert(offsetof(sub_77d80_rcx, f10) == 0x10, "sub_0x77d80 rcx+0x10 field");
-static_assert(offsetof(sub_77d80_rcx, f18) == 0x18, "sub_0x77d80 rcx+0x18 field");
-static_assert(offsetof(sub_77d80_rcx, f20) == 0x20, "sub_0x77d80 rcx+0x20 field");
-static_assert(offsetof(sub_77d80_rcx, f28) == 0x28, "sub_0x77d80 rcx+0x28 field");
-static_assert(offsetof(sub_77d80_rcx, f30) == 0x30, "sub_0x77d80 rcx+0x30 field");
-static_assert(offsetof(sub_77d80_rcx, f38) == 0x38, "sub_0x77d80 rcx+0x38 field");
-static_assert(sizeof(sub_77d80_rcx) >= 0x39, "sub_0x77d80 rcx sizeof lower bound");
+static_assert(offsetof(HashEntry, next) == 0x0, "HashEntry next offset");
+static_assert(offsetof(HashEntry, prev) == 0x8, "HashEntry prev offset");
+static_assert(offsetof(HashEntry, key_data) == 0x10, "HashEntry key_data offset");
+static_assert(offsetof(HashEntry, string_size) == 0x20, "HashEntry string_size offset");
+static_assert(offsetof(HashEntry, string_capacity) == 0x28, "HashEntry string_capacity offset");
+static_assert(sizeof(HashEntry) >= 0x30, "HashEntry sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_r9, f0) == 0x0, "sub_0x77d80 r9+0x0 field");
-static_assert(offsetof(sub_77d80_r9, f8) == 0x8, "sub_0x77d80 r9+0x8 field");
-static_assert(offsetof(sub_77d80_r9, f10) == 0x10, "sub_0x77d80 r9+0x10 field");
-static_assert(offsetof(sub_77d80_r9, f20) == 0x20, "sub_0x77d80 r9+0x20 field");
-static_assert(offsetof(sub_77d80_r9, f28) == 0x28, "sub_0x77d80 r9+0x28 field");
-static_assert(sizeof(sub_77d80_r9) >= 0x30, "sub_0x77d80 r9 sizeof lower bound");
+static_assert(offsetof(HashEntryFlag, flag) == 0x0, "HashEntryFlag flag offset");
+static_assert(sizeof(HashEntryFlag) >= 0x1, "HashEntryFlag sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_r14, f0) == 0x0, "sub_0x77d80 r14+0x0 field");
-static_assert(sizeof(sub_77d80_r14) >= 0x1, "sub_0x77d80 r14 sizeof lower bound");
+static_assert(offsetof(HashEntryRef, next) == 0x0, "HashEntryRef next offset");
+static_assert(offsetof(HashEntryRef, prev) == 0x8, "HashEntryRef prev offset");
+static_assert(sizeof(HashEntryRef) >= 0x10, "HashEntryRef sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_rax, f0) == 0x0, "sub_0x77d80 rax+0x0 field");
-static_assert(offsetof(sub_77d80_rax, f8) == 0x8, "sub_0x77d80 rax+0x8 field");
-static_assert(sizeof(sub_77d80_rax) >= 0x10, "sub_0x77d80 rax sizeof lower bound");
+static_assert(offsetof(KeyNodeFlag, flag) == 0x0, "KeyNodeFlag flag offset");
+static_assert(sizeof(KeyNodeFlag) >= 0x1, "KeyNodeFlag sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_rbx, f0) == 0x0, "sub_0x77d80 rbx+0x0 field");
-static_assert(sizeof(sub_77d80_rbx) >= 0x1, "sub_0x77d80 rbx sizeof lower bound");
+static_assert(offsetof(StackFrame, saved_bucket_head) == 0x20, "StackFrame saved_bucket_head offset");
+static_assert(offsetof(StackFrame, saved_self) == 0x28, "StackFrame saved_self offset");
+static_assert(offsetof(StackFrame, saved_key_ptr) == 0x30, "StackFrame saved_key_ptr offset");
+static_assert(sizeof(StackFrame) >= 0x38, "StackFrame sizeof lower bound");
 
-static_assert(offsetof(sub_77d80_rsp, f20) == 0x20, "sub_0x77d80 rsp+0x20 field");
-static_assert(offsetof(sub_77d80_rsp, f28) == 0x28, "sub_0x77d80 rsp+0x28 field");
-static_assert(offsetof(sub_77d80_rsp, f30) == 0x30, "sub_0x77d80 rsp+0x30 field");
-static_assert(sizeof(sub_77d80_rsp) >= 0x31, "sub_0x77d80 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x77d80  push r15; 0x77d82  push r14; 0x77d84  push r13; 0x77d86  push r12
-uintptr_t sub_77d80(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature (x64 Microsoft ABI): rcx = HashTable*, rdx = requested_bucket_count
+// Returns 0 on success (no meaningful return value observed in success path)
+uintptr_t sub_77d80(HashTable* self, std::uint64_t requested_bucket_count);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_77d80.cpp (current content on disk) =====
 // LIFT 0x77d80 size 0x2dd 1.26.62.01 sub_77d80
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_77d80.h"
+#include "client/features/render/native/helpers/sub_76b30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
+
+// Forward declarations for external callees (not in lift set or boundary table)
+int sub_eec6eb0(const void* a, const void* b, std::size_t len); // FNV-1a key compare (memcmp-like)
+void sub_eec5850(const char* msg);                              // Error handler ("invalid hash bucket count")
 
 namespace native::helpers {
+
+// Layout assertions for lifted structs (verified against instruction operands)
+static_assert(sizeof(HashTable) >= 0x40, "HashTable layout");
+static_assert(sizeof(HashEntry) >= 0x30, "HashEntry layout");
+static_assert(sizeof(StackFrame) >= 0x38, "StackFrame layout");
 
 LIFT_FN(sub_77d80, "sub_77d80", 0x77d80, sub_77d80, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x77d80, 0x7805d) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
 #if 0
 0x77dd4  call 0x76B30
 0x77f49  call 0xEEC6EB0
@@ -1414,7 +1404,39 @@ LIFT_FN(sub_77d80, "sub_77d80", 0x77d80, sub_77d80, nullptr);
 // Ranges: every instruction of [0x77d80, 0x7805d) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_77d80(void* self) {
+uintptr_t sub_77d80(HashTable* self, std::uint64_t requested_bucket_count) {
+    // Declare all variables at function scope to avoid goto-crossing-initialization errors
+    HashTable* saved_self = nullptr;
+    HashEntry* sentinel = nullptr;
+    HashEntry* first_node = nullptr;
+    HashEntry* saved_key_ptr = nullptr;
+    std::uint64_t FNV_PRIME = 0;
+    std::uint64_t actual_bucket_count = 0;
+    HashEntry* current_node = nullptr;
+    const char* key_ptr = nullptr;
+    std::uint64_t key_len = 0;
+    std::uint64_t hash = 0;
+    std::uint64_t bucket_idx = 0;
+    HashEntry** bucket = nullptr;
+    HashEntry* bkt_head = nullptr;
+    HashEntry* bkt_tail = nullptr;
+    HashEntry* next_global = nullptr;
+    std::uint64_t len_aligned = 0;
+    std::uint64_t idx = 0;
+    std::uint64_t hash_val = 0;
+    const char* remaining_ptr = nullptr;
+    std::uint64_t remaining_hash = 0;
+    std::uint64_t rem_idx = 0;
+    std::uint64_t rem_len = 0;
+    HashEntry* existing = nullptr;
+    const char* existing_ptr = nullptr;
+    int cmp_result = 0;
+    HashEntry* next_global_node = nullptr;
+    HashEntry* current_prev = nullptr;
+    HashEntry* ng_prev = nullptr;
+    HashEntry* en_prev = nullptr;
+    HashEntry* existing_next = nullptr;
+
     // 0x77d80..0x77da3: basic block 0
     // 0x77d80  push r15
     // 0x77d82  push r14
@@ -1428,478 +1450,343 @@ uintptr_t sub_77d80(void* self) {
     // 0x77d90  mov rax,0x800000000000001
     // 0x77d9a  cmp rdx,rax
     // 0x77d9d  jae 0x78050
-    // -> if a1 >=u 0x800000000000001 goto L_0x78050
-    // -> if a1 <u 0x800000000000001 goto L_0x77da3
-    // [open] translate statements for this block
-    L_0x77d80:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    // -> if requested_bucket_count >= 0x800000000000001 goto error
+    if (requested_bucket_count >= 0x800000000000001ULL) {
+        goto L_0x78050;
+    }
 
     // 0x77da3..0x77dfa: basic block 1
-    // 0x77da3  mov rdi,rcx
-    // 0x77da6  dec rdx
-    // 0x77da9  or rdx,1
-    // 0x77dad  bsr rcx,rdx
-    // 0x77db1  xor ecx,0x3F
-    // 0x77db4  neg cl
-    // 0x77db6  mov esi,1
-    // 0x77dbb  shl rsi,cl
-    // 0x77dbe  lea rax,[rdi+0x18]
-    // 0x77dc2  mov rbx,[rdi+8]
-    // 0x77dc6  mov edx,2
-    // 0x77dcb  shl rdx,cl
-    // 0x77dce  mov rcx,rax
-    // 0x77dd1  mov r8,rbx
-    // 0x77dd4  call 0x76B30
-    // 0x77dd9  lea rax,[rsi-1]
-    // 0x77ddd  mov [rdi+0x30],rax
-    // 0x77de1  mov [rdi+0x38],rsi
-    // 0x77de5  mov rax,[rdi+8]
-    // 0x77de9  mov r9,[rax]
-    // 0x77dec  mov [rsp+0x30],rbx
-    // 0x77df1  cmp r9,rbx
-    // 0x77df4  je 0x7803F
-    // -> if *(*(a0+0x8)) == *(a0+0x8) goto L_0x7803f
-    // -> if *(*(a0+0x8)) != *(a0+0x8) goto L_0x77dfa
-    // [open] translate statements for this block
-    L_0x77da3:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    // 0x77da3  mov rdi,rcx            ; rdi = self
+    // 0x77da6  dec rdx                ; rdx = requested_bucket_count - 1
+    // 0x77da9  or rdx,1               ; rdx |= 1 (ensure odd for bsr)
+    // 0x77dad  bsr rcx,rdx            ; rcx = index of highest set bit (floor(log2))
+    // 0x77db1  xor ecx,0x3F           ; ecx = 63 - highest_bit
+    // 0x77db4  neg cl                 ; cl = highest_bit - 63 (mod 256, then masked to 6 bits by shl)
+    // 0x77db6  mov esi,1              ; rsi = 1
+    // 0x77dbb  shl rsi,cl             ; rsi = 1 << (highest_bit) = next power of 2 >= requested_bucket_count
+    // 0x77dbe  lea rax,[rdi+0x18]     ; rax = &self->buckets
+    // 0x77dc2  mov rbx,[rdi+8]        ; rbx = self->sentinel
+    // 0x77dc6  mov edx,2              ; rdx = 2
+    // 0x77dcb  shl rdx,cl             ; rdx = 2 * bucket_count (allocation size hint for sub_76b30)
+    // 0x77dce  mov rcx,rax            ; rcx = &self->buckets
+    // 0x77dd1  mov r8,rbx             ; r8 = self->sentinel
+    // 0x77dd4  call 0x76B30           ; sub_76b30(&self->buckets, 2*bucket_count, self->sentinel)
+    // 0x77dd9  lea rax,[rsi-1]        ; rax = bucket_count - 1 (mask)
+    // 0x77ddd  mov [rdi+0x30],rax     ; self->mask = bucket_count - 1
+    // 0x77de1  mov [rdi+0x38],rsi     ; self->bucket_count2 = bucket_count
+    // 0x77de5  mov rax,[rdi+8]        ; rax = self->sentinel
+    // 0x77de9  mov r9,[rax]           ; r9 = sentinel->next (first node)
+    // 0x77dec  mov [rsp+0x30],rbx     ; stack_frame.saved_key_ptr = sentinel
+    // 0x77df1  cmp r9,rbx             ; if first node == sentinel (empty table)
+    // 0x77df4  je 0x7803F             ; goto return
+    {
+        std::uint64_t bucket_count = requested_bucket_count;
+        --bucket_count;
+        bucket_count |= 1;
+        unsigned long highest_bit;
+        _BitScanReverse64(&highest_bit, bucket_count);
+        int cl = static_cast<int>(highest_bit);
+        actual_bucket_count = 1ULL << (cl + 1);
+
+        // sub_76b30(void* container, uint64_t new_size, uintptr_t fill_value)
+        sub_76b30(&self->buckets, actual_bucket_count * 2, reinterpret_cast<std::uintptr_t>(self->sentinel));
+
+        self->mask = actual_bucket_count - 1;
+        self->bucket_count2 = actual_bucket_count;
+
+        sentinel = self->sentinel;
+        first_node = sentinel->next;
+        saved_key_ptr = sentinel;
+
+        if (first_node == sentinel) {
+            goto L_0x7803f;
+        }
+    }
 
     // 0x77dfa..0x77e0b: basic block 2
-    // 0x77dfa  mov r12,0x100000001B3
-    // 0x77e04  mov [rsp+0x28],rdi
-    // 0x77e09  jmp short 0x77E29
-    // -> if jmp goto L_0x77e29
-    // [open] translate statements for this block
-    L_0x77dfa:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    // 0x77dfa  mov r12,0x100000001B3  ; r12 = FNV-1a 64-bit prime
+    // 0x77e04  mov [rsp+0x28],rdi     ; stack_frame.saved_self = self
+    // 0x77e09  jmp short 0x77E29      ; goto hash_compute_loop
+    FNV_PRIME = 0x100000001B3ULL;
+    saved_self = self;
+    current_node = first_node;
 
-    // 0x77e0b..0x77e10: basic block 3
-    // 0x77e0b  nop [rax+rax]
-    // -> if fallthrough goto L_0x77e10
-    // [open] translate statements for this block
-    L_0x77e0b:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    // Main loop: iterate over all nodes in the global list (via sentinel)
+    while (true) {
+        // 0x77e29..0x77e33: basic block 5
+        // 0x77e29  mov r13,r9             ; r13 = current node (starts as first_node)
+        // 0x77e2c  cmp qword ptr [r9+0x28],0x10 ; if node->string_capacity < 16
+        // 0x77e31  jb short 0x77E40       ; goto short_string_path
+        // 0x77e33  mov rbx,[r13+0x10]     ; rbx = node->key_data.ptr
+        // 0x77e37  jmp short 0x77E44      ; goto hash_compute
+        // 0x77e40  lea rbx,[r13+0x10]     ; rbx = &node->key_data.inline_data
+        // 0x77e44  mov r14,[r13+0x20]     ; r14 = node->string_size (length)
+        // 0x77e48  mov rbp,0xCBF29CE484222325 ; rbp = FNV-1a 64-bit offset basis
+        // 0x77e52  test r14,r14           ; if length == 0
+        // 0x77e55  je 0x77EE6             ; goto bucket_lookup (hash = offset_basis)
+        if (current_node->string_capacity >= 16) {
+            key_ptr = current_node->key_data.ptr;
+        } else {
+            key_ptr = current_node->key_data.inline_data;
+        }
+        key_len = current_node->string_size;
+        hash = 0xCBF29CE484222325ULL; // FNV offset basis
 
-    // 0x77e10..0x77e29: basic block 4
-    // 0x77e10  mov [rsi+rbp],r13
-    // 0x77e14  mov [rsi+rbp+8],r13
-    // 0x77e19  mov r9,[rsp+0x20]
-    // 0x77e1e  cmp r9,[rsp+0x30]
-    // 0x77e23  je 0x7803F
-    // -> if ? == ? goto L_0x7803f
-    // -> if ? != ? goto L_0x77e29
-    // [open] translate statements for this block
-    L_0x77e10:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+        if (key_len == 0) {
+            goto L_0x77ee6;
+        }
 
-    // 0x77e29..0x77e33: basic block 5
-    // 0x77e29  mov r13,r9
-    // 0x77e2c  cmp qword ptr [r9+0x28],0x10
-    // 0x77e31  jb short 0x77E40
-    // -> if ? <u 0x10 goto L_0x77e40
-    // -> if ? >=u 0x10 goto L_0x77e33
-    // [open] translate statements for this block
-    L_0x77e29:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+        // 0x77e5b..0x77e67: basic block 10 (key_len < 4)
+        // 0x77e5b  mov eax,r14d           ; eax = key_len (low 32 bits)
+        // 0x77e5e  and eax,3              ; eax = key_len & 3
+        // 0x77e61  cmp r14,4              ; if key_len >= 4
+        // 0x77e65  jae short 0x77E70      ; goto process_4bytes
+        // 0x77e67  xor ecx,ecx            ; rcx = 0
+        // 0x77e69  jmp short 0x77EC0      ; goto process_remaining_bytes
+        if (key_len < 4) {
+            hash_val = hash;
+            for (std::uint64_t i = 0; i < key_len; ++i) {
+                std::uint8_t byte = key_ptr[i];
+                hash_val ^= byte;
+                hash_val *= FNV_PRIME;
+            }
+            hash = hash_val;
+            goto L_0x77ee6;
+        }
 
-    // 0x77e33..0x77e39: basic block 6
-    // 0x77e33  mov rbx,[r13+0x10]
-    // 0x77e37  jmp short 0x77E44
-    // -> if jmp goto L_0x77e44
-    // [open] translate statements for this block
-    L_0x77e33:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+        // 0x77e70..0x77e80: basic block 13 (setup for 4-byte loop)
+        // 0x77e70  mov rdx,r14            ; rdx = key_len
+        // 0x77e73  and rdx,0xFFFFFFFFFFFFFFFC ; rdx = key_len & ~3 (round down to multiple of 4)
+        // 0x77e77  xor ecx,ecx            ; rcx = 0 (byte index)
+        len_aligned = key_len & ~3ULL;
+        idx = 0;
+        hash_val = hash;
 
-    // 0x77e39..0x77e40: basic block 7
-    // 0x77e39  nop [rax]
-    // -> if fallthrough goto L_0x77e40
-    // [open] translate statements for this block
-    L_0x77e39:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+        // 0x77e80..0x77ebb: basic block 14 (process 4 bytes at a time)
+        // 0x77e80  movzx r8d,byte ptr [rbx+rcx]   ; load byte 0
+        // 0x77e85  xor r8,rbp                   ; xor with hash
+        // 0x77e88  imul r8,r12                  ; multiply by FNV_PRIME
+        // 0x77e8c  movzx r9d,byte ptr [rbx+rcx+1] ; load byte 1
+        // 0x77e92  xor r9,r8                    ; xor with previous
+        // 0x77e95  imul r9,r12                  ; multiply by FNV_PRIME
+        // 0x77e99  movzx r8d,byte ptr [rbx+rcx+2] ; load byte 2
+        // 0x77e9f  xor r8,r9                    ; xor with previous
+        // 0x77ea2  imul r8,r12                  ; multiply by FNV_PRIME
+        // 0x77ea6  movzx ebp,byte ptr [rbx+rcx+3] ; load byte 3
+        // 0x77eab  xor rbp,r8                   ; xor with previous
+        // 0x77eae  imul rbp,r12                 ; multiply by FNV_PRIME
+        // 0x77eb2  add rcx,4                    ; idx += 4
+        // 0x77eb6  cmp rdx,rcx                  ; if idx != len_aligned
+        // 0x77eb9  jne short 0x77E80            ; loop
+        while (idx < len_aligned) {
+            std::uint8_t b0 = key_ptr[idx + 0];
+            hash_val ^= b0;
+            hash_val *= FNV_PRIME;
+            std::uint8_t b1 = key_ptr[idx + 1];
+            hash_val ^= b1;
+            hash_val *= FNV_PRIME;
+            std::uint8_t b2 = key_ptr[idx + 2];
+            hash_val ^= b2;
+            hash_val *= FNV_PRIME;
+            std::uint8_t b3 = key_ptr[idx + 3];
+            hash_val ^= b3;
+            hash_val *= FNV_PRIME;
+            idx += 4;
+        }
+        hash = hash_val;
 
-    // 0x77e40..0x77e44: basic block 8
-    // 0x77e40  lea rbx,[r13+0x10]
-    // -> if fallthrough goto L_0x77e44
-    // [open] translate statements for this block
-    L_0x77e40:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+        // 0x77ebb..0x77ec0: basic block 15 (test rax,rax - dead code in this path, proceed)
+        // 0x77ec0..0x77ed0: basic block 16 (setup remaining bytes)
+        // 0x77ec0  add rcx,rbx            ; rcx = key_ptr + idx
+        // 0x77ec3  mov r8,rbp             ; r8 = current hash
+        // 0x77ec6  xor edx,edx            ; rdx = 0 (remaining index)
+        remaining_ptr = key_ptr + idx;
+        remaining_hash = hash;
+        rem_idx = 0;
+        rem_len = key_len - len_aligned; // 0-3
 
-    // 0x77e44..0x77e5b: basic block 9
-    // 0x77e44  mov r14,[r13+0x20]
-    // 0x77e48  mov rbp,0xCBF29CE484222325
-    // 0x77e52  test r14,r14
-    // 0x77e55  je 0x77EE6
-    // -> if ? == 0 goto L_0x77ee6
-    // -> if ? != 0 goto L_0x77e5b
-    // [open] translate statements for this block
-    L_0x77e44:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+        // 0x77ed0..0x77ee6: basic block 17 (process remaining 1-3 bytes)
+        // 0x77ed0  movzx ebp,byte ptr [rcx+rdx] ; load byte
+        // 0x77ed4  xor rbp,r8                 ; xor with hash
+        // 0x77ed7  imul rbp,r12               ; multiply by FNV_PRIME
+        // 0x77edb  inc rdx                    ; rem_idx++
+        // 0x77ede  mov r8,rbp                 ; r8 = new hash
+        // 0x77ee1  cmp rax,rdx                ; cmp rax (0?) with rem_idx
+        // 0x77ee4  jne short 0x77ED0          ; loop
+        while (rem_idx < rem_len) {
+            std::uint8_t b = remaining_ptr[rem_idx];
+            remaining_hash ^= b;
+            remaining_hash *= FNV_PRIME;
+            ++rem_idx;
+        }
+        hash = remaining_hash;
 
-    // 0x77e5b..0x77e67: basic block 10
-    // 0x77e5b  mov eax,r14d
-    // 0x77e5e  and eax,3
-    // 0x77e61  cmp r14,4
-    // 0x77e65  jae short 0x77E70
-    // -> if ? >=u 0x4 goto L_0x77e70
-    // -> if ? <u 0x4 goto L_0x77e67
-    // [open] translate statements for this block
-    L_0x77e5b:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+        // 0x77ee6..0x77f0a: basic block 18
+        // 0x77ee6  mov rax,[r13]              ; rax = current_node->next
+        // 0x77eea  mov [rsp+0x20],rax         ; stack_frame.saved_bucket_head = current_node->next
+        // 0x77eef  and rbp,[rdi+0x30]         ; hash &= self->mask (rbp = hash, rdi = self)
+        // 0x77ef3  mov rsi,[rdi+0x18]         ; rsi = self->buckets
+        // 0x77ef7  shl rbp,4                  ; hash *= 16 (bucket entry size = 16 bytes = 2 pointers)
+        // 0x77efb  mov r15,[rsi+rbp]          ; r15 = bucket[hash_idx].head
+        // 0x77eff  cmp r15,[rsp+0x30]         ; if bucket_head == saved_key_ptr (sentinel)
+        // 0x77f04  je 0x77E10                 ; goto insert_at_empty_bucket (block 4)
+        L_0x77ee6:;
+        next_global = current_node->next;
+        bucket_idx = hash & self->mask;
+        bucket = self->buckets + bucket_idx * 2; // each bucket = 2 pointers (head, tail)
+        bkt_head = bucket[0];
+        bkt_tail = bucket[1];
 
-    // 0x77e67..0x77e6b: basic block 11
-    // 0x77e67  xor ecx,ecx
-    // 0x77e69  jmp short 0x77EC0
-    // -> if jmp goto L_0x77ec0
-    // [open] translate statements for this block
-    L_0x77e67:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+        if (bkt_head == saved_key_ptr) { // sentinel means empty bucket
+            goto L_0x77e10;
+        }
 
-    // 0x77e6b..0x77e70: basic block 12
-    // 0x77e6b  nop [rax+rax]
-    // -> if fallthrough goto L_0x77e70
-    // [open] translate statements for this block
-    L_0x77e6b:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+        // 0x77f0a..0x77f16: basic block 19
+        // 0x77f0a  mov rdi,[rsi+rbp+8]      ; rdi = bucket[hash_idx].tail
+        // 0x77f0f  cmp qword ptr [rdi+0x28],0x10 ; if tail->string_capacity < 16
+        // 0x77f14  jb short 0x77F30         ; goto short_string_compare_path
+        existing = bkt_tail;
 
-    // 0x77e70..0x77e80: basic block 13
-    // 0x77e70  mov rdx,r14
-    // 0x77e73  and rdx,0xFFFFFFFFFFFFFFFC
-    // 0x77e77  xor ecx,ecx
-    // 0x77e79  nop [rax]
-    // -> if fallthrough goto L_0x77e80
-    // [open] translate statements for this block
-    L_0x77e70:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+        // Bucket chain traversal loop (backwards via prev pointers)
+        while (true) {
+            // 0x77f16..0x77f20: basic block 20 (long string compare setup)
+            // 0x77f16  mov rdx,[rdi+0x10]       ; rdx = existing->key_data.ptr
+            // 0x77f1a  cmp r14,[rdi+0x20]       ; if key_len != existing->string_size
+            // 0x77f1e  jne short 0x77F60        ; goto next_in_chain (length mismatch)
+            // 0x77f20  jmp short 0x77F3A        ; goto compare_content
+            // 0x77f30..0x77f3a: basic block 23 (short string compare setup)
+            // 0x77f30  lea rdx,[rdi+0x10]       ; rdx = &existing->key_data.inline_data
+            // 0x77f34  cmp r14,[rdi+0x20]       ; if key_len != existing->string_size
+            // 0x77f38  jne short 0x77F60        ; goto next_in_chain
+            if (existing->string_capacity >= 16) {
+                existing_ptr = existing->key_data.ptr;
+            } else {
+                existing_ptr = existing->key_data.inline_data;
+            }
+            if (key_len != existing->string_size) {
+                goto L_0x77f60_next;
+            }
 
-    // 0x77e80..0x77ebb: basic block 14
-    // 0x77e80  movzx r8d,byte ptr [rbx+rcx]
-    // 0x77e85  xor r8,rbp
-    // 0x77e88  imul r8,r12
-    // 0x77e8c  movzx r9d,byte ptr [rbx+rcx+1]
-    // 0x77e92  xor r9,r8
-    // 0x77e95  imul r9,r12
-    // 0x77e99  movzx r8d,byte ptr [rbx+rcx+2]
-    // 0x77e9f  xor r8,r9
-    // 0x77ea2  imul r8,r12
-    // 0x77ea6  movzx ebp,byte ptr [rbx+rcx+3]
-    // 0x77eab  xor rbp,r8
-    // 0x77eae  imul rbp,r12
-    // 0x77eb2  add rcx,4
-    // 0x77eb6  cmp rdx,rcx
-    // 0x77eb9  jne short 0x77E80
-    // -> if ? != ? goto L_0x77e80
-    // -> if ? == ? goto L_0x77ebb
-    // [open] translate statements for this block
-    L_0x77e80:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+            // 0x77f3a..0x77f43: basic block 24
+            // 0x77f3a  test r14,r14             ; if key_len == 0
+            // 0x77f3d  je 0x77FFC               ; goto key_match_empty (block 38)
+            if (key_len == 0) {
+                goto L_0x77ffc;
+            }
 
-    // 0x77ebb..0x77ec0: basic block 15
-    // 0x77ebb  test rax,rax
-    // 0x77ebe  je short 0x77EE6
-    // -> if ? == 0 goto L_0x77ee6
-    // -> if ? != 0 goto L_0x77ec0
-    // [open] translate statements for this block
-    L_0x77ebb:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+            // 0x77f43..0x77f56: basic block 25 (compare content via sub_eec6eb0)
+            // 0x77f43  mov rcx,rbx              ; rcx = key_ptr (new key)
+            // 0x77f46  mov r8,r14               ; r8 = key_len
+            // 0x77f49  call 0xEEC6EB0           ; sub_eec6eb0(key_ptr, existing_ptr, key_len)
+            // 0x77f4e  test eax,eax             ; if result == 0 (equal)
+            // 0x77f50  je 0x77FFC               ; goto key_match (block 38)
+            cmp_result = sub_eec6eb0(key_ptr, existing_ptr, key_len);
+            if (cmp_result == 0) {
+                goto L_0x77ffc;
+            }
 
-    // 0x77ec0..0x77ed0: basic block 16
-    // 0x77ec0  add rcx,rbx
-    // 0x77ec3  mov r8,rbp
-    // 0x77ec6  xor edx,edx
-    // 0x77ec8  nop [rax+rax]
-    // -> if fallthrough goto L_0x77ed0
-    // [open] translate statements for this block
-    L_0x77ec0:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+            // 0x77f56..0x77f60: basic block 26 (nop, fallthrough to next_in_chain)
+            L_0x77f60_next:;
 
-    // 0x77ed0..0x77ee6: basic block 17
-    // 0x77ed0  movzx ebp,byte ptr [rcx+rdx]
-    // 0x77ed4  xor rbp,r8
-    // 0x77ed7  imul rbp,r12
-    // 0x77edb  inc rdx
-    // 0x77ede  mov r8,rbp
-    // 0x77ee1  cmp rax,rdx
-    // 0x77ee4  jne short 0x77ED0
-    // -> if ? != ? goto L_0x77ed0
-    // -> if ? == ? goto L_0x77ee6
-    // [open] translate statements for this block
-    L_0x77ed0:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+            // 0x77f60..0x77f65: basic block 27
+            // 0x77f60  cmp r15,rdi              ; if bucket_head == tail (only one element in bucket)
+            // 0x77f63  je short 0x77FD0         ; goto insert_at_head (block 37)
+            if (bkt_head == existing) {
+                goto L_0x77fd0;
+            }
 
-    // 0x77ee6..0x77f0a: basic block 18
-    // 0x77ee6  mov rax,[r13]
-    // 0x77eea  mov [rsp+0x20],rax
-    // 0x77eef  and rbp,[rdi+0x30]
-    // 0x77ef3  mov rsi,[rdi+0x18]
-    // 0x77ef7  shl rbp,4
-    // 0x77efb  mov r15,[rsi+rbp]
-    // 0x77eff  cmp r15,[rsp+0x30]
-    // 0x77f04  je 0x77E10
-    // -> if ? == ? goto L_0x77e10
-    // -> if ? != ? goto L_0x77f0a
-    // [open] translate statements for this block
-    L_0x77ee6:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+            // 0x77f65..0x77f70: basic block 28
+            // 0x77f65  mov rdi,[rdi+8]          ; rdi = existing->prev (move to previous in bucket chain)
+            // 0x77f69  cmp qword ptr [rdi+0x28],0x10 ; if prev->string_capacity < 16
+            // 0x77f6e  jb short 0x77F80         ; goto short_string_compare_path
+            existing = existing->prev;
+            // Loop continues to compare with previous node
+        }
 
-    // 0x77f0a..0x77f16: basic block 19
-    // 0x77f0a  mov rdi,[rsi+rbp+8]
-    // 0x77f0f  cmp qword ptr [rdi+0x28],0x10
-    // 0x77f14  jb short 0x77F30
-    // -> if ? <u 0x10 goto L_0x77f30
-    // -> if ? >=u 0x10 goto L_0x77f16
-    // [open] translate statements for this block
-    L_0x77f0a:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+        // 0x77e10..0x77e29: basic block 4 (insert at empty bucket)
+        L_0x77e10:;
+        {
+            bucket[0] = current_node;
+            bucket[1] = current_node;
 
-    // 0x77f16..0x77f20: basic block 20
-    // 0x77f16  mov rdx,[rdi+0x10]
-    // 0x77f1a  cmp r14,[rdi+0x20]
-    // 0x77f1e  jne short 0x77F60
-    // -> if ? != ? goto L_0x77f60
-    // -> if ? == ? goto L_0x77f20
-    // [open] translate statements for this block
-    L_0x77f16:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+            next_global_node = current_node->next;
+            if (next_global_node == saved_key_ptr) {
+                goto L_0x7803f;
+            }
+            current_node = next_global_node;
+            continue; // back to hash compute
+        }
 
-    // 0x77f20..0x77f22: basic block 21
-    // 0x77f20  jmp short 0x77F3A
-    // -> if jmp goto L_0x77f3a
-    // [open] translate statements for this block
-    L_0x77f20:;
-    __debugbreak(); // [open] NOT LIFTED block 21
+        // 0x77fd0..0x77ffc: basic block 37 (insert at head of bucket / only element)
+        L_0x77fd0:;
+        {
+            current_prev = current_node->prev;
+            next_global_node = current_node->next;
+            HashEntry* existing_node = existing; // bucket_head == existing
 
-    // 0x77f22..0x77f30: basic block 22
-    // 0x77f22  nop [rax+rax]
-    // -> if fallthrough goto L_0x77f30
-    // [open] translate statements for this block
-    L_0x77f22:;
-    __debugbreak(); // [open] NOT LIFTED block 22
+            current_prev->next = next_global_node;
+            ng_prev = next_global_node->prev;
+            ng_prev->prev = existing_node;
+            en_prev = existing_node->prev;
+            en_prev->next = current_node;
+            existing_node->prev = ng_prev;
+            next_global_node->prev = current_prev;
+            current_node->prev = en_prev;
 
-    // 0x77f30..0x77f3a: basic block 23
-    // 0x77f30  lea rdx,[rdi+0x10]
-    // 0x77f34  cmp r14,[rdi+0x20]
-    // 0x77f38  jne short 0x77F60
-    // -> if ? != ? goto L_0x77f60
-    // -> if ? == ? goto L_0x77f3a
-    // [open] translate statements for this block
-    L_0x77f30:;
-    __debugbreak(); // [open] NOT LIFTED block 23
+            bucket[0] = current_node;
+            goto L_0x7802f;
+        }
 
-    // 0x77f3a..0x77f43: basic block 24
-    // 0x77f3a  test r14,r14
-    // 0x77f3d  je 0x77FFC
-    // -> if ? == 0 goto L_0x77ffc
-    // -> if ? != 0 goto L_0x77f43
-    // [open] translate statements for this block
-    L_0x77f3a:;
-    __debugbreak(); // [open] NOT LIFTED block 24
+        // 0x77ffc..0x78009: basic block 38 (key match - move current_node after existing)
+        L_0x77ffc:;
+        {
+            existing_next = existing->next;
+            if (existing_next == current_node) {
+                goto L_0x7802a;
+            }
+            current_prev = current_node->prev;
+            next_global_node = current_node->next;
 
-    // 0x77f43..0x77f56: basic block 25
-    // 0x77f43  mov rcx,rbx
-    // 0x77f46  mov r8,r14
-    // 0x77f49  call 0xEEC6EB0
-    // 0x77f4e  test eax,eax
-    // 0x77f50  je 0x77FFC
-    // -> if u32(ret@77f49) == 0 goto L_0x77ffc
-    // -> if u32(ret@77f49) != 0 goto L_0x77f56
-    // [open] translate statements for this block
-    L_0x77f43:;
-    __debugbreak(); // [open] NOT LIFTED block 25
+            current_prev->next = next_global_node;
+            ng_prev = next_global_node->prev;
+            ng_prev->prev = existing_next;
+            en_prev = existing_next->prev;
+            en_prev->next = current_node;
+            existing_next->prev = ng_prev;
+            next_global_node->prev = current_prev;
+            current_node->prev = en_prev;
+        }
 
-    // 0x77f56..0x77f60: basic block 26
-    // 0x77f56  nop [rax+rax]
-    // -> if fallthrough goto L_0x77f60
-    // [open] translate statements for this block
-    L_0x77f56:;
-    __debugbreak(); // [open] NOT LIFTED block 26
+        // 0x78009..0x7802a: basic block 39 (fallthrough)
+        // 0x7802a  mov [rsi+rbp+8],r13      ; bucket[hash_idx].tail = current_node
+        L_0x7802a:;
+        bucket[1] = current_node;
 
-    // 0x77f60..0x77f65: basic block 27
-    // 0x77f60  cmp r15,rdi
-    // 0x77f63  je short 0x77FD0
-    // -> if ? == ? goto L_0x77fd0
-    // -> if ? != ? goto L_0x77f65
-    // [open] translate statements for this block
-    L_0x77f60:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+        // 0x7802f..0x7803f: basic block 41 (loop continue)
+        // 0x7802f  mov rdi,[rsp+0x28]       ; rdi = saved_self
+        // 0x78034  cmp r9,[rsp+0x30]        ; if r9 (next_global) == saved_key_ptr (sentinel)
+        // 0x78039  jne 0x77E29              ; if not sentinel, process next global node
+        L_0x7802f:;
+        self = saved_self;
+        next_global_node = current_node->next;
+        if (next_global_node != saved_key_ptr) {
+            current_node = next_global_node;
+            continue; // back to hash compute
+        }
 
-    // 0x77f65..0x77f70: basic block 28
-    // 0x77f65  mov rdi,[rdi+8]
-    // 0x77f69  cmp qword ptr [rdi+0x28],0x10
-    // 0x77f6e  jb short 0x77F80
-    // -> if ? <u 0x10 goto L_0x77f80
-    // -> if ? >=u 0x10 goto L_0x77f70
-    // [open] translate statements for this block
-    L_0x77f65:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+        // 0x7803f..0x78050: basic block 42 (return)
+        L_0x7803f:;
+        return 0;
 
-    // 0x77f70..0x77f7a: basic block 29
-    // 0x77f70  mov rdx,[rdi+0x10]
-    // 0x77f74  cmp r14,[rdi+0x20]
-    // 0x77f78  jne short 0x77F60
-    // -> if ? != ? goto L_0x77f60
-    // -> if ? == ? goto L_0x77f7a
-    // [open] translate statements for this block
-    L_0x77f70:;
-    __debugbreak(); // [open] NOT LIFTED block 29
-
-    // 0x77f7a..0x77f7c: basic block 30
-    // 0x77f7a  jmp short 0x77F8A
-    // -> if jmp goto L_0x77f8a
-    // [open] translate statements for this block
-    L_0x77f7a:;
-    __debugbreak(); // [open] NOT LIFTED block 30
-
-    // 0x77f7c..0x77f80: basic block 31
-    // 0x77f7c  nop [rax]
-    // -> if fallthrough goto L_0x77f80
-    // [open] translate statements for this block
-    L_0x77f7c:;
-    __debugbreak(); // [open] NOT LIFTED block 31
-
-    // 0x77f80..0x77f8a: basic block 32
-    // 0x77f80  lea rdx,[rdi+0x10]
-    // 0x77f84  cmp r14,[rdi+0x20]
-    // 0x77f88  jne short 0x77F60
-    // -> if ? != ? goto L_0x77f60
-    // -> if ? == ? goto L_0x77f8a
-    // [open] translate statements for this block
-    L_0x77f80:;
-    __debugbreak(); // [open] NOT LIFTED block 32
-
-    // 0x77f8a..0x77f8f: basic block 33
-    // 0x77f8a  test r14,r14
-    // 0x77f8d  je short 0x77F9E
-    // -> if ? == 0 goto L_0x77f9e
-    // -> if ? != 0 goto L_0x77f8f
-    // [open] translate statements for this block
-    L_0x77f8a:;
-    __debugbreak(); // [open] NOT LIFTED block 33
-
-    // 0x77f8f..0x77f9e: basic block 34
-    // 0x77f8f  mov rcx,rbx
-    // 0x77f92  mov r8,r14
-    // 0x77f95  call 0xEEC6EB0
-    // 0x77f9a  test eax,eax
-    // 0x77f9c  jne short 0x77F60
-    // -> if u32(ret@77f95) != 0 goto L_0x77f60
-    // -> if u32(ret@77f95) == 0 goto L_0x77f9e
-    // [open] translate statements for this block
-    L_0x77f8f:;
-    __debugbreak(); // [open] NOT LIFTED block 34
-
-    // 0x77f9e..0x77fc9: basic block 35
-    // 0x77f9e  mov rax,[rdi]
-    // 0x77fa1  mov rcx,[r13+8]
-    // 0x77fa5  mov r9,[rsp+0x20]
-    // 0x77faa  mov [rcx],r9
-    // 0x77fad  mov rdx,[r9+8]
-    // 0x77fb1  mov [rdx],rax
-    // 0x77fb4  mov r8,[rax+8]
-    // 0x77fb8  mov [r8],r13
-    // 0x77fbb  mov [rax+8],rdx
-    // 0x77fbf  mov [r9+8],rcx
-    // 0x77fc3  mov [r13+8],r8
-    // 0x77fc7  jmp short 0x7802F
-    // -> if jmp goto L_0x7802f
-    // [open] translate statements for this block
-    L_0x77f9e:;
-    __debugbreak(); // [open] NOT LIFTED block 35
-
-    // 0x77fc9..0x77fd0: basic block 36
-    // 0x77fc9  nop [rax]
-    // -> if fallthrough goto L_0x77fd0
-    // [open] translate statements for this block
-    L_0x77fc9:;
-    __debugbreak(); // [open] NOT LIFTED block 36
-
-    // 0x77fd0..0x77ffc: basic block 37
-    // 0x77fd0  mov rax,[r13+8]
-    // 0x77fd4  mov r9,[rsp+0x20]
-    // 0x77fd9  mov [rax],r9
-    // 0x77fdc  mov rcx,[r9+8]
-    // 0x77fe0  mov [rcx],rdi
-    // 0x77fe3  mov rdx,[rdi+8]
-    // 0x77fe7  mov [rdx],r13
-    // 0x77fea  mov [rdi+8],rcx
-    // 0x77fee  mov [r9+8],rax
-    // 0x77ff2  mov [r13+8],rdx
-    // 0x77ff6  mov [rsi+rbp],r13
-    // 0x77ffa  jmp short 0x7802F
-    // -> if jmp goto L_0x7802f
-    // [open] translate statements for this block
-    L_0x77fd0:;
-    __debugbreak(); // [open] NOT LIFTED block 37
-
-    // 0x77ffc..0x78009: basic block 38
-    // 0x77ffc  mov rax,[rdi]
-    // 0x77fff  cmp rax,r13
-    // 0x78002  mov r9,[rsp+0x20]
-    // 0x78007  je short 0x7802A
-    // -> if ? == ? goto L_0x7802a
-    // -> if ? != ? goto L_0x78009
-    // [open] translate statements for this block
-    L_0x77ffc:;
-    __debugbreak(); // [open] NOT LIFTED block 38
-
-    // 0x78009..0x7802a: basic block 39
-    // 0x78009  mov rcx,[r13+8]
-    // 0x7800d  mov [rcx],r9
-    // 0x78010  mov rdx,[r9+8]
-    // 0x78014  mov [rdx],rax
-    // 0x78017  mov r8,[rax+8]
-    // 0x7801b  mov [r8],r13
-    // 0x7801e  mov [rax+8],rdx
-    // 0x78022  mov [r9+8],rcx
-    // 0x78026  mov [r13+8],r8
-    // -> if fallthrough goto L_0x7802a
-    // [open] translate statements for this block
-    L_0x78009:;
-    __debugbreak(); // [open] NOT LIFTED block 39
-
-    // 0x7802a..0x7802f: basic block 40
-    // 0x7802a  mov [rsi+rbp+8],r13
-    // -> if fallthrough goto L_0x7802f
-    // [open] translate statements for this block
-    L_0x7802a:;
-    __debugbreak(); // [open] NOT LIFTED block 40
-
-    // 0x7802f..0x7803f: basic block 41
-    // 0x7802f  mov rdi,[rsp+0x28]
-    // 0x78034  cmp r9,[rsp+0x30]
-    // 0x78039  jne 0x77E29
-    // -> if ? != ? goto L_0x77e29
-    // -> if ? == ? goto L_0x7803f
-    // [open] translate statements for this block
-    L_0x7802f:;
-    __debugbreak(); // [open] NOT LIFTED block 41
-
-    // 0x7803f..0x78050: basic block 42
-    // 0x7803f  add rsp,0x38
-    // 0x78043  pop rbx
-    // 0x78044  pop rbp
-    // 0x78045  pop rdi
-    // 0x78046  pop rsi
-    // 0x78047  pop r12
-    // 0x78049  pop r13
-    // 0x7804b  pop r14
-    // 0x7804d  pop r15
-    // 0x7804f  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0x7803f:;
-    __debugbreak(); // [open] NOT LIFTED block 42
-
-    // 0x78050..0x7805d: basic block 43
-    // 0x78050  lea rcx,[0xF53078E]
-    // 0x78057  call 0xEEC5850
-    // 0x7805c  int3
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0x78050:;
-    __debugbreak(); // [open] NOT LIFTED block 43
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+        // 0x78050..0x7805d: basic block 43 (error: invalid hash bucket count)
+        // 0x78050  lea rcx,[0xF53078E]      ; rcx = "invalid hash bucket count"
+        // 0x78057  call 0xEEC5850           ; sub_eec5850(error_string)
+        // 0x7805c  int3                     ; breakpoint
+        L_0x78050:;
+        sub_eec5850("invalid hash bucket count");
+        __debugbreak();
+        return 0;
+    }
 }
 
 } // namespace native::helpers
-

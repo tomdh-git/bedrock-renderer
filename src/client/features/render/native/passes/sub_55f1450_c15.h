@@ -49,7 +49,7 @@ namespace native {
     void sub_eec6ec0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
     void sub_5689800(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
     void sub_56c4ca0(uintptr_t rcx, uintptr_t rdx);
-    void sub_e93b480(uintptr_t rcx); // UNRESOLVED CALL: not in lift set or boundary
+    void sub_e93b480(uintptr_t rcx);
 }
 
 // Boundary wrappers
@@ -58,12 +58,6 @@ namespace boundary {
     void sub_655cea0(uintptr_t rcx);
     void sub_9bc830(uintptr_t rcx);
     void sub_9d6d0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8, uintptr_t r9);
-}
-
-// Compiler guard slot target (read at call time)
-using eea6040_target_t = void(*)(uintptr_t rcx, uintptr_t rdx);
-inline eea6040_target_t eea6040_target() {
-    return *reinterpret_cast<eea6040_target_t*>(0xF99FFA0);
 }
 
 // Global data references

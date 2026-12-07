@@ -1,4 +1,5 @@
 #pragma once
+
 #include <cstddef>
 #include <cstdint>
 
@@ -7,32 +8,10 @@ namespace native::dragon {
 struct SubC287b30Layout {
     std::uint8_t bytes[0x1578];
 };
+
 static_assert(offsetof(SubC287b30Layout, bytes) == 0);
 static_assert(sizeof(SubC287b30Layout) == 0x1578);
 
-inline constexpr std::size_t kC287b30VectorBegin = 0x1558;
-inline constexpr std::size_t kC287b30VectorSize = 0x1568;
-inline constexpr std::size_t kC287b30VectorCapacity = 0x1570;
-inline constexpr std::size_t kC287b30ListA = 0x14c8;
-inline constexpr std::size_t kC287b30ListB = 0x1420;
-inline constexpr std::size_t kC287b30ListC = 0x1378;
-inline constexpr std::size_t kC287b30ListD = 0x10c0;
-inline constexpr std::size_t kC287b30ListE = 0x958;
-inline constexpr std::size_t kC287b30ListF = 0x4c8;
-inline constexpr std::size_t kC287b30ListG = 0x28;
-static_assert(kC287b30VectorBegin + sizeof(void*) == kC287b30VectorSize);
-static_assert(kC287b30VectorSize + sizeof(void*) == kC287b30VectorCapacity);
-static_assert(kC287b30ListA == 0x14c8);
-static_assert(kC287b30ListB == 0x1420);
-static_assert(kC287b30ListC == 0x1378);
-static_assert(kC287b30ListD == 0x10c0);
-static_assert(kC287b30ListE == 0x958);
-static_assert(kC287b30ListF == 0x4c8);
-static_assert(kC287b30ListG == 0x28);
-
-void sub_c287b30(void* a0);
-
-}
 inline constexpr std::size_t kC287b30F00 = 0x00;
 inline constexpr std::size_t kC287b30F20 = 0x20;
 inline constexpr std::size_t kC287b30F28 = 0x28;
@@ -88,3 +67,17 @@ inline constexpr std::size_t kC287b30F1528 = 0x1528;
 inline constexpr std::size_t kC287b30F1558 = 0x1558;
 inline constexpr std::size_t kC287b30F1568 = 0x1568;
 inline constexpr std::size_t kC287b30F1570 = 0x1570;
+
+static_assert(kC287b30F1558 + 0x10 == kC287b30F1568);
+static_assert(kC287b30F1568 + sizeof(void*) == kC287b30F1570);
+static_assert(kC287b30F14C8 == 0x14c8);
+static_assert(kC287b30F1420 == 0x1420);
+static_assert(kC287b30F1378 == 0x1378);
+static_assert(kC287b30F10C0 == 0x10c0);
+static_assert(kC287b30F958 == 0x958);
+static_assert(kC287b30F4C8 == 0x4c8);
+static_assert(kC287b30F28 == 0x28);
+
+void sub_c287b30(void* a0);
+
+} // namespace native::dragon

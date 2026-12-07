@@ -1,2 +1,14 @@
-﻿## NEXT
-After moving QueryFn declarations to function scope and correcting the void function terminator, the gate still reports cppsyntax failure and 80 unfinished blocks. Identify and fix the remaining syntax issue, then replace all remaining block placeholders with instruction-faithful statements before rerunning the gate.
+## NEXT
+DONE
+
+## FILES
+src/client/features/render/native/helpers/sub_6632fd0.cpp
+docs/functions/6632fd0.md
+
+## LIFTCHECK
+GATE OK 0x6632FD0
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

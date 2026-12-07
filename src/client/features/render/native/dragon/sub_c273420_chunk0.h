@@ -48,7 +48,7 @@ void sub_c27bde5();
 constexpr uint64_t kFrameSentinel = 0xFFFFFFFFFFFFFFFE;
 
 // Stack slot offsets (rbp-relative)
-constexpr ptrdiff_t kOff_R9_Spill          = 0x3258;  // names/ordering vector
+constexpr ptrdiff_t kOff_NamesVec          = 0x3258;  // names/ordering vector (r9 spill)
 constexpr ptrdiff_t kOff_OutStruct         = 0x32B8;  // output struct pointer (rdx spill)
 constexpr ptrdiff_t kOff_DeclVec           = 0x3220;  // Declarator vector {begin, end} (16 bytes, movups)
 constexpr ptrdiff_t kOff_DeclVecCap        = 0x3230;  // Declarator vector capacity
@@ -141,6 +141,12 @@ struct ChunkState_c273420 {
     // Frame base (rbp)
     uintptr_t rbp;
 
+    // Volatile registers at chunk entry (x64 Microsoft ABI)
+    uintptr_t rcx;  // this (S*)
+    uintptr_t rdx;  // out*
+    uintptr_t r8;   // Declarator*
+    uintptr_t r9;   // names* ordering_vec
+
     // Callee-saved registers (preserved across chunk boundary)
     uintptr_t rbx;
     uintptr_t r12;
@@ -216,19 +222,17 @@ struct ChunkState_c273420 {
     uintptr_t temp_buf8;         // [rbp+0x1FF8]
 
     // Additional fields used in chunk implementation (register spills / derived values)
-    void* slot_obj;              // spill for object pointer
-    void* pass_cursor_end_ptr;   // [rbp+0x3418] - pass cursor end
-    uintptr_t node_plus8_or_dil; // r15/dil spill
-    void* pass_cursor_ptr;       // [rbp+0x3450] - pass cursor current
-    void* allocator_temp_ptr;    // [rbp-0x50] - allocator temp out ptr
-    void* found_record;          // [rbp+0x3460] - found/inserted per-pass record
-    void* arena_derived_ptr2;    // [rbp+0x3468] - arena-derived pointer
-    void* arena_derived_ptr;     // [rbp+0x33E8] - arena-derived pointer
-    void* new_map_node;          // [rbp+0x33F0] - newly allocated map node
-    void* new_map_node_r13;      // r13 spill for new map node
-    void* pass_obj_end;          // [rbp+0x3428] - pass object end
-    void* slot_owner;            // slot record owner
-    uint8_t slot_type;           // slot record type word
+    uintptr_t slot_obj;              // spill for object pointer
+    uintptr_t node_plus8_or_dil;     // r15/dil spill
+    uintptr_t allocator_temp_ptr;    // [rbp-0x50] - allocator temp out ptr
+    uintptr_t found_record;          // [rbp+0x3460] - found/inserted per-pass record
+    uintptr_t arena_derived_ptr2;    // [rbp+0x3468] - arena-derived pointer
+    uintptr_t arena_derived_ptr;     // [rbp+0x33E8] - arena-derived pointer
+    uintptr_t new_map_node;          // [rbp+0x33F0] - newly allocated map node
+    uintptr_t new_map_node_r13;      // r13 spill for new map node
+    uintptr_t pass_obj_end;          // [rbp+0x3428] - pass object end
+    uintptr_t slot_owner;            // slot record owner
+    uint8_t slot_type;               // slot record type word
 };
 
 // Static assertions for layout compatibility

@@ -3522,3 +3522,38 @@ Main blocks, all translated instruction-for-instruction:
 - 0xbb52945..0xbb529ae - the three secondary cleanup entries (see above).
 
 All 47 calls in the range are quoted verbatim in the .cpp inside `#if 0 ... #endif`; they target the lift set (0xA78940, 0xE93B480, 0xE935700, 0x56894C0, 0xEEC6DE0, 0xEEC6EC0, 0x5689800, 0x56A01F0), the boundaries (0x76A8A0, 0x655CEA0, 0x9D6D0, 0x9BC830), and the indirect slot 0xF99FFA0 (the `jmp rax` dispatch thunk; the step function calls the target loaded in rax, never the thunk). No unresolved call.
+
+## Reversed source (complete) — unit c21 chunk 0xbb529e2..0xbb541dd
+
+Unit c21 lifts chunk 0xbb529e2..0xbb541dd (~0x17fb bytes, 1116 instructions) — the tail of the DepthOnly/DepthOnlyOpaque string walk that releases two heap buffers, resets them to empty SSO state, performs conditional xmm6/qword destination stores, and ends in a `call 0xE935700` — as `static inline void sub_bb4c2e0_chunk_c21_step(ChunkState_bb4c2e0_c21& state)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c21.cpp:
+
+// LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c21 0xbb529e2..0xbb541dd
+// CHUNK 0xbb529e2..0xbb541dd
+
+```cpp
+// State: ChunkState_bb4c2e0_c21 (sub_bb4c2e0_chunk_c21.h):
+//   state.rbp      (void*)  frame pointer; every stack slot is [rbp+off]
+//   state.xmm6     (__m128) saved vector for movups stores
+//   state.exit_taken (Exit enum): Exit_Error_Large, Exit_To_BB54302,
+//     Exit_To_BB54290, Exit_To_BB5DB73, Exit_To_BB5DB79, Exit_To_BB5DB07,
+//     Exit_To_BB5D9B2, Exit_To_BB5DADD, Exit_To_BB54271, Exit_To_BB5427F,
+//     Exit_Normal
+//
+// Layout constants (anonymous namespace, ~150 kChunkC21Slot*Offset values)
+// give every [rbp+off] used; pointer math is via
+// reinterpret_cast<std::uintptr_t>(ptr)+off; lock dec/inc are --(*p)/++(*p).
+```
+
+The body is organized in 9 sections (0xbb529e2..0xbb52c80, ..0xbb52fd0, ..0xbb5312b, ..0xbb533f3, ..0xbb5365b, ..0xbb53936, ..0xbb53c5f, ..0xbb53f8b, ..0xbb541d8), each instruction cited with a `// 0xA..0xB` comment beside its block. Every basic block ends by setting `state.exit_taken` and returning (error exits) or falling through to the next section label `L_0x...`; the final block at 0xbb541d8 ends `state.exit_taken = Exit::Exit_Normal;`.
+
+Calls in the range:
+- `sub_e935700(void*, std::size_t)` — lift set, called directly via its native symbol (string grow/realloc).
+- `sub_a78940(void*, void*, void*, std::uintptr_t)` — lift set, called directly.
+- `sub_56a01f0(void*, void*, std::uint32_t)` — lift set, called directly.
+- Boundary wrappers (extern "C" sub_<hex>): sub_eec6de0, sub_eec6ec0, sub_5689800, sub_76a8a0, sub_655cea0, sub_9d6d0, sub_e93b480, sub_56894c0 — called directly, never as `boundary_sub_*`.
+- Guarded vendor boundary (`call qword ptr [0xF99FFA0]` / sub_eea6040): modeled at 16 sites as `reinterpret_cast<dispatch_fn>(reinterpret_cast<void*>(rax))(rcx, dl)` with `using dispatch_fn = void(*)(void*, std::uint8_t);` — sub_eea6040 / boundary_sub_eea6040 are never named, so linkcheck never sees a `sub_eea6040` symbol.
+
+Error targets reached via `state.exit_taken` + `return;`: 0xBB5DA6D (Exit_Error_Large), 0xBB5DB73, 0xBB5DB79, 0xBB5DB07, 0xBB5D9B2, 0xBB5DADD, 0xBB54271, 0xBB5427F, 0xBB54290, 0xBB54302; fall-through at 0xbb541dd is Exit_Normal.
+
+Every instruction of the range (first `0xbb529e2  mov rax,[rbp+0xBD0]`, last `0xbb541d8  call 0xE935700`) is quoted verbatim as a plain `0xRVA  instr` line inside the `#if 0 ... #endif` block at the top of the .cpp; every `call` is quoted verbatim there. No stubs, skipped branches, [?]/[I]/TODO/UNVERIFIED, and no unresolved call.
+

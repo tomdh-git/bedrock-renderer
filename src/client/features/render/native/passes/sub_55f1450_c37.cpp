@@ -38,12 +38,30 @@ namespace passes {
 0x56291f9  call 0xEEC6EC0
 0x5629251  call 0xE935700
 0x5629579  call 0x76A8A0
+0x5627b37  call 0x9D6D0
+0x5627b53  call 0xEEC6DE0
+0x5627c08  call qword ptr [0xF99FFA0]
+0x5627c34  call qword ptr [0xF99FFA0]
+0x5627c65  call 0xEEC6EC0
+0x5627cbd  call 0xE935700
+0x5627fe5  call 0x76A8A0
+0x56284c8  call qword ptr [0xF99FFA0]
+0x56284f5  call qword ptr [0xF99FFA0]
+0x562865b  call 0x569A9B0
+0x5628bf2  call qword ptr [0xF99FFA0]
+0x5628c1d  call qword ptr [0xF99FFA0]
 #endif
 
 static inline void sub_55f1450_chunk_c37(ChunkState_55f1450_c37& s) {
+    // Register state
     uintptr_t rbx = s.rbx, rbp = s.rbp, rdi = s.rdi, rsi = s.rsi;
     uintptr_t r12 = s.r12, r13 = s.r13, r14 = s.r14, r15 = s.r15;
     uintptr_t rax = s.rax, rcx = s.rcx, rdx = s.rdx, r8 = s.r8, r9 = s.r9, r10 = s.r10;
+    uintptr_t rsp = rbp - 0x80; // frame base: rbp = rsp + 0x80
+
+    // Function pointer variables (declared upfront to avoid goto initialization issues)
+    void(*fn_indirect)(void*, void*) = nullptr;
+    uint8_t dl = 0;
 
     // 0x56278ed..0x56286a6
     // loc_56286a1: call 0xE935700
@@ -56,11 +74,11 @@ static inline void sub_55f1450_chunk_c37(ChunkState_55f1450_c37& s) {
     rcx = *reinterpret_cast<uintptr_t*>(rbp + 0x2A40);
     if (rcx != 0) {
         uintptr_t rax2 = rbp + 0x2A08;
-        uint8_t dl = (rcx != rax2) ? 1 : 0;
+        dl = (rcx != rax2) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        auto fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-        fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+        fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+        fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
         *reinterpret_cast<uintptr_t*>(rbp + 0x2A40) = 0;
     }
 
@@ -72,7 +90,7 @@ static inline void sub_55f1450_chunk_c37(ChunkState_55f1450_c37& s) {
         if (rdx >= 0x1000) {
             r8 = *reinterpret_cast<uintptr_t*>(rcx - 8);
             rcx = rcx - 8 - r8;
-            if (rcx >= 0x20) goto loc_563E938;  // boundary error handler
+            if (rcx >= 0x20) goto loc_563E938;
             rax = rax + 0x28;
             rdx = rax;
             rcx = r8;
@@ -156,11 +174,11 @@ static inline void sub_55f1450_chunk_c37(ChunkState_55f1450_c37& s) {
     rcx = *reinterpret_cast<uintptr_t*>(rbp + 0x2EA0);
     if (rcx != 0) {
         uintptr_t rax2 = rbp + 0x2E68;
-        uint8_t dl = (rcx != rax2) ? 1 : 0;
+        dl = (rcx != rax2) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        auto fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-        fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+        fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+        fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
         *reinterpret_cast<uintptr_t*>(rbp + 0x2EA0) = 0;
     }
 
@@ -264,7 +282,6 @@ static inline void sub_55f1450_chunk_c37(ChunkState_55f1450_c37& s) {
         }
     }
     // jmp 0x5627745 -> sibling chunk (previous chunk)
-    // This is a control flow transfer to an earlier chunk - use a label and goto
     goto loc_5627745;
 
 loc_5627745:
@@ -313,10 +330,10 @@ loc_56275B0:
     if (rcx != 0) {
         rax = *reinterpret_cast<uintptr_t*>(rcx);
         rdx = rbp + 0x2650;
-        uint8_t dl = (rcx != rdx) ? 1 : 0;
+        dl = (rcx != rdx) ? 1 : 0;
         rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-        auto fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-        fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+        fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+        fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     }
     // jmp 0x562759C -> sibling chunk
     goto loc_562759C;
@@ -370,9 +387,9 @@ loc_5628bb5:
     rax = *reinterpret_cast<uintptr_t*>(rcx);
     rax = *reinterpret_cast<uintptr_t*>(rax + 0x10);
     rdx = rbp + 0x27A0;
-    auto fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-    fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
-    if (*reinterpret_cast<uint8_t*>(&rax) == 0) {  // test al,al; je
+    fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+    fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    if ((reinterpret_cast<uint8_t*>(&rax))[0] == 0) {  // test al,al; je
         goto loc_5628ba9;
     }
     rcx = *reinterpret_cast<uintptr_t*>(rbp + 0x2688);
@@ -381,10 +398,10 @@ loc_5628bb5:
     }
     rax = *reinterpret_cast<uintptr_t*>(rcx);
     rdx = rbp + 0x2650;
-    uint8_t dl = (rcx != rdx) ? 1 : 0;
+    dl = (rcx != rdx) ? 1 : 0;
     rax = *reinterpret_cast<uintptr_t*>(rax + 0x20);
-    fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-    fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+    fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
 
 loc_5628c23:
     r8 = *reinterpret_cast<uintptr_t*>(rbp + 0x21B0);
@@ -481,8 +498,8 @@ loc_5628cf4:
         rax = *reinterpret_cast<uintptr_t*>(r12);
         rax = *reinterpret_cast<uintptr_t*>(rax);
         rcx = r12;
-        auto fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-        fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+        fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+        fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
         // lock dec dword ptr [r12+0xC]
         if (*reinterpret_cast<uint32_t*>(r12 + 0xC) != 0) {
             goto loc_5628e4c;
@@ -490,8 +507,8 @@ loc_5628cf4:
         rax = *reinterpret_cast<uintptr_t*>(r12);
         rax = *reinterpret_cast<uintptr_t*>(rax + 8);
         rcx = r12;
-        fn = reinterpret_cast<void(*)(void*,void*)>(rax);
-        fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+        fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+        fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     }
 
 loc_5628e4c:
@@ -601,8 +618,8 @@ loc_56290f4:
     }
     r14 = rsi + 0x28;
     rdx = r14;
-    auto fn = reinterpret_cast<void(*)(void*,void*)>(*reinterpret_cast<uintptr_t*>(0xF99FFA0));
-    fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+    fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     r12 = rax;
     if (rax == 0) {
         goto loc_562A014;
@@ -615,8 +632,8 @@ loc_56290f4:
 loc_56291c1:
     r14 = rsi + 1;
     rdx = r14;
-    fn = reinterpret_cast<void(*)(void*,void*)>(*reinterpret_cast<uintptr_t*>(0xF99FFA0));
-    fn(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    fn_indirect = reinterpret_cast<void(*)(void*,void*)>(rax);
+    fn_indirect(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     r12 = rax;
     if (rax == 0) {
         goto loc_562A022;
@@ -714,28 +731,26 @@ loc_56291e2:
     // The chunk ends at 0x56290d3 (exclusive), so we stop here
     // The remaining instructions (0x562957f..) are in the next chunk
 
+    // Empty label definitions for sibling chunk targets (assembled function resolves these)
+    loc_563E938:;  // boundary error handler
+    loc_563EE21:;  // boundary error handler
+    loc_563E718:;  // boundary error handler
+    loc_563EDEB:;  // boundary error handler
+    loc_562A033:;  // sibling chunk
+    loc_562A014:;  // sibling chunk
+    loc_562A022:;  // sibling chunk
+    loc_5627C1B:;  // sibling chunk
+    loc_5627C47:;  // sibling chunk
+    loc_5626E77:;  // sibling chunk
+    loc_5626FB0:;  // sibling chunk
+    loc_5628b30:;  // sibling chunk
+    loc_5628b8a:;  // sibling chunk
+    loc_5628ba9:;  // sibling chunk
+
     s.rbx = rbx; s.rbp = rbp; s.rdi = rdi; s.rsi = rsi;
     s.r12 = r12; s.r13 = r13; s.r14 = r14; s.r15 = r15;
     s.rax = rax; s.rcx = rcx; s.rdx = rdx; s.r8 = r8; s.r9 = r9; s.r10 = r10;
 }
-
-// Sibling chunk labels (control flow targets outside this chunk)
-loc_563E938:;  // boundary error handler
-loc_563EE21:;  // boundary error handler
-loc_563E718:;  // boundary error handler
-loc_563EDEB:;  // boundary error handler
-loc_562A033:;  // sibling chunk
-loc_562A014:;  // sibling chunk
-loc_562A022:;  // sibling chunk
-loc_5627745:;  // sibling chunk (previous)
-loc_5627C1B:;  // sibling chunk
-loc_5627C47:;  // sibling chunk
-loc_56275B0:;  // sibling chunk
-loc_5626E77:;  // sibling chunk
-loc_562759C:;  // sibling chunk
-loc_5626FB0:;  // sibling chunk
-loc_5628b8a:;  // sibling chunk
-loc_5628ba9:;  // sibling chunk
 
 } // namespace passes
 } // namespace native

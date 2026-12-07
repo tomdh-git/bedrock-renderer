@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
@@ -15,10 +18,8 @@ struct sub_675c530_rcx {
 
 #pragma pack(push, 1)
 struct sub_675c530_rdx {
-    std::uint8_t f0;
-    std::uint8_t pad0x01[0x7];
-    std::uint8_t f8;
-    std::uint8_t pad0x09[0x7];
+    void* f0;
+    void* f8;
     std::uint8_t f10;
 };
 #pragma pack(pop)
@@ -37,9 +38,15 @@ struct sub_675c530_r9 {
 
 #pragma pack(push, 1)
 struct sub_675c530_rbx {
-    std::uint8_t f0;
-    std::uint8_t pad0x01[0x7];
-    std::uint8_t f8;
+    std::uint64_t f0;
+    std::uint32_t f8;
+};
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+struct sub_675c530_arg4 {
+    std::uint64_t f0;
+    std::uint32_t f8;
 };
 #pragma pack(pop)
 
@@ -77,7 +84,11 @@ static_assert(sizeof(sub_675c530_r9) >= 0x4, "sub_0x675c530 r9 sizeof lower boun
 
 static_assert(offsetof(sub_675c530_rbx, f0) == 0x0, "sub_0x675c530 rbx+0x0 field");
 static_assert(offsetof(sub_675c530_rbx, f8) == 0x8, "sub_0x675c530 rbx+0x8 field");
-static_assert(sizeof(sub_675c530_rbx) >= 0x9, "sub_0x675c530 rbx sizeof lower bound");
+static_assert(sizeof(sub_675c530_rbx) >= 0xc, "sub_0x675c530 rbx sizeof lower bound");
+
+static_assert(offsetof(sub_675c530_arg4, f0) == 0x0, "sub_0x675c530 arg4+0x0 field");
+static_assert(offsetof(sub_675c530_arg4, f8) == 0x8, "sub_0x675c530 arg4+0x8 field");
+static_assert(sizeof(sub_675c530_arg4) >= 0xc, "sub_0x675c530 arg4 sizeof lower bound");
 
 static_assert(offsetof(sub_675c530_rsp, f20) == 0x20, "sub_0x675c530 rsp+0x20 field");
 static_assert(offsetof(sub_675c530_rsp, f28) == 0x28, "sub_0x675c530 rsp+0x28 field");
@@ -87,6 +98,6 @@ static_assert(offsetof(sub_675c530_rsp, f40) == 0x40, "sub_0x675c530 rsp+0x40 fi
 static_assert(offsetof(sub_675c530_rsp, fb0) == 0xb0, "sub_0x675c530 rsp+0xb0 field");
 static_assert(sizeof(sub_675c530_rsp) >= 0xb8, "sub_0x675c530 rsp sizeof lower bound");
 
-void* sub_675c530(void* self, void* out, void* elemPtr, std::uint32_t* value);
+void* sub_675c530(void* self, void* out, void* elemPtr, std::uint32_t* value, const void* value2);
 
 } // namespace native::helpers

@@ -62,12 +62,12 @@ static inline void wr8(Sub_bb96320_c07_State* s, std::ptrdiff_t off, std::uint8_
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(s->frame) + off) = v;
 }
 static inline void wr128(Sub_bb96320_c07_State* s, std::ptrdiff_t off, const std::uint64_t v[2]) {
-    *reinterpret_cast<std::uint64_t(*)[2]>(
-        reinterpret_cast<std::uint8_t*>(s->frame) + off) = *reinterpret_cast<const std::uint64_t(*)[2]>(v);
+    std::uint64_t* p = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(s->frame) + off);
+    p[0] = v[0]; p[1] = v[1];
 }
 static inline void rd128(Sub_bb96320_c07_State* s, std::ptrdiff_t off, std::uint64_t v[2]) {
-    *v = *reinterpret_cast<const std::uint64_t(*)[2]>(
-        reinterpret_cast<std::uint8_t*>(s->frame) + off);
+    const std::uint64_t* p = reinterpret_cast<const std::uint64_t*>(reinterpret_cast<std::uint8_t*>(s->frame) + off);
+    v[0] = p[0]; v[1] = p[1];
 }
 
 inline void sub_bb96320_c07_step(Sub_bb96320_c07_State* state);

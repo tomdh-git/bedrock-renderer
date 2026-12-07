@@ -38,7 +38,7 @@ static_assert(offsetof(sub_5697650_scene, originX)==0x98);
 static_assert(offsetof(sub_5697650_scene, positionArray)==0x688);
 static_assert(offsetof(sub_5697650_scene, indexMap)==0x8b0);
 
-using sub_5697650_fn = void* ( *)(void*, sub_5697650_vector*, sub_5697650_vector*, void*);
-sub_5697650_fn sub_5697650(void* self, sub_5697650_vector* output, sub_5697650_vector* groups, void* filter);
+using sub_5697650_fn = void* (*)(void*, sub_5697650_vector*, sub_5697650_vector*, void*, void**);
+void* sub_5697650(void* self, sub_5697650_vector* a1, sub_5697650_vector* a2, void* a3, void** cameraRef);
 
 } // namespace native::helpers

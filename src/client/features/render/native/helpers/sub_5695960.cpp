@@ -348,10 +348,10 @@ void* sub_5695960(void* self, void* a1, void* a2, void* a3, void* a4) {
     {
             std::uint16_t idx = *reinterpret_cast<std::uint16_t*>(r14_ptr + 0x3E);
             float* table = *reinterpret_cast<float**>(r15 + 0x688);
-            float* origin = *reinterpret_cast<float**>(a4);
-            float dx = table[idx * 3] - origin[0];
-            float dy = table[idx * 3 + 1] - origin[1];
-            float dz = table[idx * 3 + 2] - origin[2];
+            const auto* origin = *reinterpret_cast<const sub_5695960_rdx* const*>(a4);
+            float dx = table[idx * 3] - origin->originX;
+            float dy = table[idx * 3 + 1] - origin->originY;
+            float dz = table[idx * 3 + 2] - origin->originZ;
             double scaled = static_cast<double>(dx * dx + dy * dy + dz * dz) * *reinterpret_cast<double*>(native::imageBase() + 0xF25B278);
             rdi = static_cast<std::uint64_t>(static_cast<std::int64_t>(scaled));
             if (r12_cur == rsi_end) goto L_0x5695bdc;
@@ -743,7 +743,6 @@ void* sub_5695960(void* self, void* a1, void* a2, void* a3, void* a4) {
     // -> (fall-through / ret / end)
     L_0x5695e10:;
     sub_75b60();
-    __debugbreak();
     return nullptr;
 }
 
