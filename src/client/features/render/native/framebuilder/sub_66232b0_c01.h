@@ -47,6 +47,7 @@ constexpr uintptr_t kFrame_66232b0_c01_slot19C8  = 0x19C8;  // loop offset / sav
 constexpr uintptr_t kFrame_66232b0_c01_slot1910  = 0x1910;  // vector begin
 constexpr uintptr_t kFrame_66232b0_c01_slot1918  = 0x1918;  // vector end
 constexpr uintptr_t kFrame_66232b0_c01_slot1920  = 0x1920;  // vector cap
+constexpr uintptr_t kFrame_66232b0_c01_slot1928  = 0x1928;  // saved vector begin
 constexpr uintptr_t kFrame_66232b0_c01_slot1978  = 0x1978;  // allocation size
 constexpr uintptr_t kFrame_66232b0_c01_slot1740  = 0x1740;  // dword copy
 constexpr uintptr_t kFrame_66232b0_c01_slot1744  = 0x1744;  // dword copy
@@ -121,7 +122,8 @@ constexpr uintptr_t kData_0xF25C7D0 = 0xF25C7D0;    // vtable/pointer constant
 
 // Indirect calls through [0xF99FFA0] (CFG guard): real target is the function
 // pointer in RAX; the lifted code calls that pointer directly.
-using cfg_guard_fn = void (*)(void* rcx, void* rdx, void* r8, void* r9);
+using cfg_guard_fn = std::uintptr_t (*)(void* rcx, void* rdx, void* r8, void* r9);
+using cfg_guard_fp_fn = float (*)(void* rcx, void* rdx, void* r8, void* r9);
 using sqrt_fn = float (*)(float value);
 
 // Callees (native symbols; lift set or boundary per docs/data/native_boundary.tsv).

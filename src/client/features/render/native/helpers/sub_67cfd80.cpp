@@ -29,7 +29,6 @@ extern "C" void* sub_9bc830(std::uint32_t size);
 extern "C" void sub_e935740(void* rcx);
 extern "C" void sub_e938cb0(void* rcx);
 extern "C" void sub_e938d70(void* rcx);
-extern "C" void sub_eea6040(void* rcx, std::uint32_t edx);
 
 namespace native::helpers {
 
@@ -80,6 +79,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     sub_67cfd80_rdx* a1 = reinterpret_cast<sub_67cfd80_rdx*>(arg2);
     sub_67cfd80_r8* a2_ptr = reinterpret_cast<sub_67cfd80_r8*>(arg3);
     sub_67cfd80_r9* a4_ptr = reinterpret_cast<sub_67cfd80_r9*>(arg4);
+    sub_67cfd80_rbp rbp_frame = {};
     std::uint8_t saved_r12b = 0;
     sub_67cfd80_r15* node = nullptr;
     sub_67cfd80_r15* current = nullptr;
@@ -148,8 +148,12 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     L_0x67cfd80:;
     // 0x67cfd80..0x67cfde7
     stack_guard = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0x1233E1B0));
-    sub_eea6040(reinterpret_cast<void*>(stack_guard), 0x30);
-    saved_r12b = static_cast<std::uint8_t>(0x30);
+    vtable_ptr = *reinterpret_cast<void**>(stack_guard);
+    {
+        auto fn_ptr = *reinterpret_cast<std::uint32_t (*)(void*, std::uint32_t)>(reinterpret_cast<std::uintptr_t>(vtable_ptr) + 0x10);
+        saved_r12b = static_cast<std::uint8_t>(fn_ptr(reinterpret_cast<void*>(stack_guard), 0x30));
+    }
+    rbp_frame.f198 = 0xFFFFFFFFFFFFFFFEULL;
     node = reinterpret_cast<sub_67cfd80_r15*>(reinterpret_cast<std::uintptr_t>(a0) + 0x98);
     if (sub_eec59f0(reinterpret_cast<_Mtx*>(node)) != 0) {
         goto L_0x67d020c;
@@ -166,6 +170,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     if (a0->fe4 == 0x7FFFFFFF) {
         goto L_0x67d0217;
     }
+    rbp_frame.f197 = saved_r12b;
 
     // 0x67cfdff..0x67cfeaf: basic block 2
     // 0x67cfdff  mov rax,[rbx]
@@ -341,6 +346,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     if (rdx_val == static_cast<std::uint64_t>(a0->f90)) {
         goto L_0x67cff35;
     }
+    rbp_frame.fe0 = hash_table_entry;
 
     // 0x67cff04..0x67cff13: basic block 10
     // 0x67cff04  xorps xmm0,xmm0
@@ -352,12 +358,13 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     // -> if ? != 0 goto L_0x67cff13
     L_0x67cff04:;
     // 0x67cff04..0x67cff13
-    *reinterpret_cast<std::uint64_t*>(&a0->f88) = 0;
+    a0->f88 = 0;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0->f88) + 8) = 0;
 
     if (hash_table_entry) {
         _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uintptr_t>(hash_table_entry) + 0x28 + 8));
     }
+    rbp_frame.fe0 = hash_table_entry;
 
     // 0x67cff13..0x67cff17: basic block 11
     // 0x67cff13  lock inc dword ptr [rax+8]
@@ -380,6 +387,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     a0->f88 = reinterpret_cast<std::uint64_t>(hash_table_entry ? *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(hash_table_entry) + 0x20) : nullptr);
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0->f88) + 8) = reinterpret_cast<std::uint64_t>(hash_table_entry);
     a0->f88 += 0x10;
+    rbp_frame.fe0 = hash_table_entry;
     goto L_0x67cff46;
 
     // 0x67cff30..0x67cff35: basic block 13
@@ -389,6 +397,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     L_0x67cff30:;
     // 0x67cff30..0x67cff35
     saved_r12b = 0;
+    rbp_frame.f197 = saved_r12b;
     goto L_0x67cff62;
 
     // 0x67cff35..0x67cff46: basic block 14
@@ -541,37 +550,37 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     // -> if ? != 0 goto L_0x67d0081
     L_0x67cffc5:;
     // 0x67cffc5..0x67d0081
-    rbp_208 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x208);
-    rbp_200 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x200);
+    rbp_208 = rbp_frame.f208;
+    rbp_200 = rbp_frame.f200;
     xmm0 = *reinterpret_cast<__m128i*>(rbp_200);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x160) = xmm0;
+    *reinterpret_cast<__m128i*>(&rbp_frame.f160) = xmm0;
 
-    sub_aa710(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) - 0x50), &hash_table_entry);
+    sub_aa710(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&rbp_frame) - 0x50), &hash_table_entry);
 
     zero = _mm_setzero_si128();
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20) = zero;
+    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&rbp_frame) + 0x20) = zero;
 
-    sub_67d0420(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x68),
-                reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x160),
-                static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&a0) - 0x50),
+    sub_67d0420(reinterpret_cast<void*>(&rbp_frame.f68),
+                reinterpret_cast<void*>(&rbp_frame.f160),
+                static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&rbp_frame) - 0x50),
                 nullptr);
 
-    sub_567e2b0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) - 0x10));
+    sub_567e2b0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&rbp_frame) - 0x10));
     sub_567e2b0(hash_table_entry);
 
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x158) = saved_r12b;
+    rbp_frame.f158 = saved_r12b;
 
     native::bgfx::sub_bcbf730(reinterpret_cast<native::bgfx::sub_bcbf730_loader*>(a4_ptr),
-                              reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x170),
+                              reinterpret_cast<void*>(&rbp_frame.f170),
                               hash_table_entry);
 
     sub_82be0(hash_table_entry);
-    sub_82be0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) - 0x10));
+    sub_82be0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&rbp_frame) - 0x10));
 
     rax_val = current ? reinterpret_cast<std::uint64_t>(current->f20) : 0;
-    xmm0_val = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x170);
+    xmm0_val = *reinterpret_cast<__m128i*>(&rbp_frame.f170);
     xmm1 = _mm_setzero_si128();
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x170) = xmm1;
+    *reinterpret_cast<__m128i*>(&rbp_frame.f170) = xmm1;
 
     rdi_val = rax_val ? *reinterpret_cast<void**>(rax_val + 8) : nullptr;
     if (rax_val) *reinterpret_cast<__m128i*>(rax_val) = xmm0_val;
@@ -633,7 +642,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     // -> if ? != 0 goto L_0x67d00b8
     L_0x67d00ac:;
     // 0x67d00ac..0x67d00b8
-    rdi_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x178);
+    rdi_val = reinterpret_cast<void*>(rbp_frame.f178);
     if (rdi_val == nullptr) {
         goto L_0x67d00e3;
     }
@@ -689,7 +698,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     // -> if fallthrough goto L_0x67d00ec
     L_0x67d00e3:;
     // 0x67d00e3..0x67d00ec
-    sub_82be0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x68));
+    sub_82be0(reinterpret_cast<void*>(&rbp_frame.f68));
     // fallthrough
 
     // 0x67d00ec..0x67d00ff: basic block 30
@@ -709,6 +718,7 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     if (ref_ptr == nullptr) {
         goto L_0x67d01b1;
     }
+    rbp_frame.f197 = saved_r12b;
     // fallthrough
 
     // 0x67d00ff..0x67d010c: basic block 31
@@ -878,16 +888,20 @@ void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4) {
     // -> (fall-through / ret / end)
     L_0x67d01b3:;
     // 0x67d01b3..0x67d01fc
-    bl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x197);
+    bl = rbp_frame.f197;
     rax_val = current ? reinterpret_cast<std::uint64_t>(current->f20) : 0;
     *reinterpret_cast<void**>(a1) = reinterpret_cast<void*>(rax_val);
     *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(a1) + 8) = ref_ptr;
 
-    guard_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x188);
+    guard_ptr = rbp_frame.f188;
     sub_eec5a10(reinterpret_cast<_Mtx_t>(guard_ptr));
 
     stack_guard = reinterpret_cast<std::uint64_t>(native::gameData<void*>(0x1233E1B0));
-    sub_eea6040(reinterpret_cast<void*>(stack_guard), bl);
+    vtable_ptr = *reinterpret_cast<void**>(reinterpret_cast<void*>(stack_guard));
+    {
+        auto fn_ptr = *reinterpret_cast<void (**)(void*, std::uint32_t)>(reinterpret_cast<std::uintptr_t>(vtable_ptr) + 0x10);
+        fn_ptr(reinterpret_cast<void*>(stack_guard), bl);
+    }
 
     return a1;
 

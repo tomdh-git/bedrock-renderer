@@ -477,3 +477,7 @@ The following facts could not be derived by the scaffold and are [open] decision
 0xbc7f31f  call 0xE938CB0
 0xbc7f338  call 0xE935740
 0xbc7f344  call 0xE938D70
+
+## Reversed source (complete)
+
+The lift is in src/client/features/render/native/helpers/sub_bc7ee00.cpp; its offsetof static_assert layout checks are in the header.

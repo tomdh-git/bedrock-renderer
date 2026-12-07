@@ -272,3 +272,7 @@ The following facts could not be derived by the scaffold and are [open] decision
 0xbc7f664  call 0xE935740
 0xbc7f670  call 0xE938D70
 0xbc7f691  call qword ptr [0xF9A8C78]
+
+## Reversed source (complete)
+
+The lift is in src/client/features/render/native/helpers/sub_bc7f3d0.cpp; its offsetof static_assert layout checks are in the header.

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e86fd80, reverse-engineered from the disassembly
@@ -17,13 +20,14 @@ struct sub_e86fd80_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (= arg1). f0 is the object pointer handed to
-// sub_e32e310 (R: 0xe86fdb3); f32/f34 are read from the 6th stack argument copy.
+// Struct for base register rdx (= arg1), also reused for the 6th stack argument.
+// f0 is the object pointer handed to sub_e32e310 (R: 0xe86fdb3); f32/f34 are read
+// from the 6th stack argument copy ([rbp+0x78]).
 #pragma pack(push, 1)
 struct sub_e86fd80_rdx {
     void* f0;                     // +0x00: object pointer
     std::uint8_t pad0x08[0x2a];   // +0x08..+0x31 (no observed access)
-    std::uint16_t f32;            // +0x32: written to output+6 (R: 0xe86fe29, 0xe86fe63)
+    std::uint16_t f32;            // +0x32: copied into the frame (R: 0xe86fe29, 0xe86fe63)
     std::uint8_t f34;             // +0x34: flag tested before the sub_e86f700 path (R: 0xe86fe1f, 0xe86fe5d)
 };
 #pragma pack(pop)
@@ -43,32 +47,31 @@ struct sub_e86fd80_rax {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (frame record at [rbp+0x00..0x0C], passed to sub_e86f700).
+// Frame record at [rbp+0x00..0x0C], filled twice and passed to sub_e86f700 as r8.
+// Field widths follow the store instructions: byte at +0, word at +2, byte at +4,
+// word at +6, dword at +8, dword at +0xC.
 #pragma pack(push, 1)
 struct sub_e86fd80_rbp {
-    std::uint8_t f0;   // +0x00: sil  (W: 0xe86fe2d, 0xe86fe67)
+    std::uint8_t f0;    // +0x00: sil        (W: 0xe86fe2d, 0xe86fe67)
     std::uint8_t pad0x01[0x1];
-    std::uint8_t f2;   // +0x02: cx   (W: 0xe86fe31, 0xe86fe6b)
-    std::uint8_t pad0x03[0x1];
-    std::uint8_t f4;   // +0x04: 2 or 0 (W: 0xe86fe35, 0xe86fe6f)
+    std::uint16_t f2;   // +0x02: cx         (W: 0xe86fe31, 0xe86fe6b)
+    std::uint8_t f4;    // +0x04: 2 or 0     (W: 0xe86fe35, 0xe86fe6f)
     std::uint8_t pad0x05[0x1];
-    std::uint8_t f6;   // +0x06: dx   (W: 0xe86fe39, 0xe86fe73)
-    std::uint8_t pad0x07[0x1];
-    std::uint8_t f8;   // +0x08: eax  (W: 0xe86fe3d, 0xe86fe77)
-    std::uint8_t pad0x09[0x3];
-    std::uint32_t fc;  // +0x0c: 0    (W: 0xe86fe40, 0xe86fe7a)
-    std::uint64_t f10; // +0x10: -2   (W: 0xe86fd97)
+    std::uint16_t f6;   // +0x06: dx         (W: 0xe86fe39, 0xe86fe73)
+    std::uint32_t f8;   // +0x08: eax        (W: 0xe86fe3d, 0xe86fe77)
+    std::uint32_t fc;   // +0x0c: 0          (W: 0xe86fe40, 0xe86fe7a)
+    std::uint64_t f10;  // +0x10: -2         (W: 0xe86fd97)
     std::uint8_t pad0x18[0x58];
-    std::uint8_t f70;  // +0x70: 5th stack argument, low byte (R: 0xe86fdce)
+    std::uint8_t f70;   // +0x70: 5th stack argument, low byte (R: 0xe86fdce)
     std::uint8_t pad0x71[0x7];
-    void* f78;         // +0x78: 6th stack argument (R: 0xe86fdf9)
+    void* f78;          // +0x78: 6th stack argument (R: 0xe86fdf9)
 };
 #pragma pack(pop)
 
 // Struct for base register rsp (frame base: rbp = rsp + 0x80).
 #pragma pack(push, 1)
 struct sub_e86fd80_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f (written once at 0xe86fdb6, never read)
+    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f
     std::uint8_t f20;             // +0x20: byte written as 1 (W: 0xe86fdb6)
     std::uint8_t pad0x21[0x5f];   // +0x21..+0x7f (no observed access)
     std::uint8_t f80;             // +0x80: rsp read to form rbp (R: 0xe86fd8f)
@@ -79,11 +82,11 @@ struct sub_e86fd80_rsp {
 // to that buffer start ([rbp-0x10] == buffer+0x10, [rbp-8] == buffer+0x18).
 #pragma pack(push, 1)
 struct sub_e86fd80_out {
-    std::uint16_t f0;    // +0x00: [rbp-0x20]  (movzx ecx, word [rbp-0x20])
-    std::uint8_t f1E;    // +0x02: [rbp-0x1E]  (movzx r8d, byte [rbp-0x1E])
+    std::uint16_t f0;     // +0x00: [rbp-0x20]  (movzx ecx, word [rbp-0x20])
+    std::uint8_t f1E;     // +0x02: [rbp-0x1E]  (movzx r8d, byte [rbp-0x1E])
     std::uint8_t pad0x03[0xD];
-    std::uint64_t f10;   // +0x10: [rbp-0x10]  object pointer (sub_e32e310 write)
-    std::uint8_t status; // +0x18: [rbp-8]     status byte (cmp == 1)
+    std::uint64_t f10;    // +0x10: [rbp-0x10]  object pointer (sub_e32e310 write)
+    std::uint8_t status;  // +0x18: [rbp-8]     status byte (cmp == 1)
 };
 #pragma pack(pop)
 

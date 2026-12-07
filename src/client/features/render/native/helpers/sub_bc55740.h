@@ -25,7 +25,7 @@ struct sub_bc55740_rcx {
     std::uint64_t f60[2];   // // +0x60: std::uint64_t[2] W  (R/W cited: 0xbc5578d:W)
     std::uint64_t f70[2];   // // +0x70: std::uint64_t[2] W  (R/W cited: 0xbc55791:W)
     float f80;   // // +0x80: float R/W  (R/W cited: 0xbc557c3:R, 0xbc557e7:W)
-    // // +0x84: float W  (R/W cited: 0xbc557f4:W)   [subsumed by earlier field; overlapping access, no separate field]
+    std::uint8_t pad0x84[0x4];   // +0x84..+0x87 padding (overlapping float access, no separate field)
     float f88;   // // +0x88: float R/W  (R/W cited: 0xbc557d3:R, 0xbc55801:W)
     double f8c;   // // +0x8c: double W  (R/W cited: 0xbc557cb:W)
     float f94;   // // +0x94: float W  (R/W cited: 0xbc557db:W)
@@ -67,7 +67,7 @@ struct sub_bc55740_rdx {
 #pragma pack(push, 1)
 struct sub_bc55740_r9 {
     float f0;   // // +0x00: float R  (R/W cited: 0xbc557e3:R, 0xbc55a84:R, 0xbc55b1c:R, 0xbc55c22:R, 0xbc55c37:R, 0xbc55c56:R, 0xbc55c6b:R)
-    // // +0x04: float R  (R/W cited: 0xbc557ef:R, 0xbc55a7c:R, 0xbc55b21:R)   [subsumed by earlier field; overlapping access, no separate field]
+    std::uint8_t pad0x04[0x4];   // +0x04..+0x07 padding (overlapping float access, no separate field)
     float f8;   // // +0x08: float R/RW  (R/W cited: 0xbc557fc:R, 0xbc55ba4:RW, 0xbc55bfe:RW, 0xbc55c1c:RW, 0xbc55c50:RW)
     std::uint32_t fc;   // // +0x0c: std::uint32_t RW  (R/W cited: 0xbc55c31:RW, 0xbc55c65:RW)
 };
@@ -245,9 +245,6 @@ static_assert(offsetof(sub_bc55740_rsp, f20) == 0x20, "sub_0xbc55740 rsp+0x20 fi
 static_assert(offsetof(sub_bc55740_rsp, f80) == 0x80, "sub_0xbc55740 rsp+0x80 field");
 static_assert(sizeof(sub_bc55740_rsp) >= 0x81, "sub_0xbc55740 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xbc55740  push rbp; 0xbc55741  push r15; 0xbc55743  push r14; 0xbc55745  push r13
-uintptr_t sub_bc55740(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void sub_bc55740(void* self, const void* a1, const void* a2, const void* a3, const void* a4, void* a5);
 
 } // namespace native::helpers

@@ -1,10 +1,19 @@
-# DIGEST (auto, 2026-12-07 00:14:08) - the only file the orchestrator needs to read
+# DIGEST (auto, 2026-12-07 01:30:25) - the only file the orchestrator needs to read
 
-## VERIFY (60): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
-- X4.67da040  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67da040.md
+## VERIFY (155): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
+- X3.c28d9a0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c28d9a0.md
+- X3.e906be0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.e906be0.md
+- X4.5369b30.c01  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.5369b30.c01.md
 - X2.e82e230.c01  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e82e230.c01.md
 - X7.bb96320.c03  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb96320.c03.md
+- X1.bc74120  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc74120.md
+- X7.77a1400  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.77a1400.md
+- X7.aa710  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.aa710.md
+- X4.4c85f30  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.4c85f30.md
+- X4.15a6880  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.15a6880.md
+- X4.4c85d70  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.4c85d70.md
 - X7.bb4c2e0.c17  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb4c2e0.c17.md
+- X4.6792d90.c02  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6792d90.c02.md
 - X7.bb64cd0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb64cd0.c00.md
 - X5.55f1450.c45  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.55f1450.c45.md
 - X7.bb4c2e0.c35  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb4c2e0.c35.md
@@ -16,6 +25,7 @@
 - X5.55f1450.c41  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.55f1450.c41.md
 - X5.55f1450.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.55f1450.c00.md
 - X7.bbd46c0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bbd46c0.c00.md
+- X4.6792d90.c01  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6792d90.c01.md
 - X2.e8102b0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e8102b0.c00.md
 - X5.55f1450.c06  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.55f1450.c06.md
 - X4.670b6e0.c05  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.670b6e0.c05.md
@@ -35,6 +45,7 @@
 - X2.e821120.c04  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e821120.c04.md
 - X7.bb93d80.c01  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb93d80.c01.md
 - X7.bb8eb70.c01  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb8eb70.c01.md
+- X3.c284720.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c284720.c00.md
 - X7.bb81880.c01  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb81880.c01.md
 - X4.66742f0.c07  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66742f0.c07.md
 - X4.6664a00.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6664a00.c00.md
@@ -46,23 +57,107 @@
 - X3.c298320.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c298320.c00.md
 - X4.6722cb0.c111  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c111.md
 - X4.66ea3d0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66ea3d0.c00.md
+- X4.6634db0.c03  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6634db0.c03.md
 - X4.6722cb0.c58  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 3 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c58.md
+- X4.6640d80.c03  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6640d80.c03.md
+- X4.6722cb0.c189  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c189.md
+- X4.6722cb0.c205  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c205.md
+- X4.6722cb0.c49  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c49.md
+- X4.6722cb0.c55  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c55.md
+- X4.6722cb0.c19  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c19.md
+- X4.6722cb0.c183  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c183.md
+- X4.6722cb0.c155  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c155.md
+- X4.6722cb0.c149  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6722cb0.c149.md
 - X7.bb6b350.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb6b350.plan.md
 - X5.56a06a0.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 5 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56a06a0.plan.md
 - X4.661a770.plan  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.661a770.plan.md
+- X5.56815d0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56815d0.md
+- X7.bc02d20  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bc02d20.md
+- X7.bb48140  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb48140.md
+- X4.66cc7a0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66cc7a0.md
+- X1.bcc0960  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bcc0960.md
+- X7.bcd6df0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bcd6df0.md
+- X7.681b6d0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.681b6d0.md
 - X7.e93b480  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.e93b480.md
+- X7.6add4f0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.6add4f0.md
+- X4.67c82f0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67c82f0.md
+- X2.e833210  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e833210.md
+- X2.e836f30  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e836f30.md
+- X4.675f3b0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.675f3b0.md
+- X7.c2adac0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.c2adac0.md
+- X4.675d430  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.675d430.md
+- X4.6691610  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6691610.md
+- X3.c2965e0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c2965e0.md
+- X3.c2968c0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c2968c0.md
 - X1.bc76380  runs=3  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc76380.md
 - X5.568cbe0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.568cbe0.md
+- X4.6684e70  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6684e70.md
+- X7.bcd4d20  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bcd4d20.md
+- X3.c25a540  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c25a540.md
+- X5.56b8630  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56b8630.md
+- X7.bcd4930  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bcd4930.md
+- X4.663bf40  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.663bf40.md
+- X4.67bfa60  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67bfa60.md
+- X3.c28e330  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c28e330.md
+- X2.e819750  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e819750.md
+- X2.e80c180  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e80c180.md
 - X4.67eb810  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67eb810.md
+- X7.bcd3640  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bcd3640.md
+- X2.e87c210  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e87c210.md
+- X2.e86fb90  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e86fb90.md
+- X2.e86f700  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e86f700.md
+- X1.bcc2820  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bcc2820.md
+- X4.6693320  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6693320.md
+- X4.6685920  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6685920.md
+- X3.c266ba0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c266ba0.md
+- X2.e80f290  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e80f290.md
+- X4.6792980  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6792980.md
+- X5.56c9fc0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56c9fc0.md
+- X4.67580d0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67580d0.md
+- X7.ac130  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.ac130.md
+- X1.bc34f70  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc34f70.md
+- X4.66e5dc0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66e5dc0.md
+- X7.bb3ccc0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb3ccc0.md
+- X3.c283720  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.c283720.md
+- X7.bcd2790  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bcd2790.md
+- X7.19932c0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.19932c0.md
+- X4.6754f80  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6754f80.md
+- X7.bc05af0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bc05af0.md
+- X7.4df6a90  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.4df6a90.md
+- X3.e9045b0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.e9045b0.md
+- X4.66ea1e0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.66ea1e0.md
+- X4.6752c10  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.6752c10.md
+- X7.aa6580  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.aa6580.md
+- X4.67559d0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67559d0.md
+- X4.67edd40  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67edd40.md
+- X5.56d5a20  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56d5a20.md
+- X7.14a0c0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.14a0c0.md
+- X2.e83abb0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e83abb0.md
+- X5.56aea80  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56aea80.md
+- X4.67eb640  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67eb640.md
+- X1.bc6ef50  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc6ef50.md
+- X5.56cc4f0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX5.56cc4f0.md
+- X7.773320  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.773320.md
+- X7.3b2020  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.3b2020.md
+- X3.e903360  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX3.e903360.md
+- X7.4e01c30  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.4e01c30.md
 - X1.bcc7f20.c03  runs=3  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bcc7f20.c03.md
 - X1.bc57460.c01  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc57460.c01.md
 - X1.bc98310.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc98310.c00.md
 - X1.bcacd90.c01  runs=3  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bcacd90.c01.md
 - X1.bc8eb90.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc8eb90.c00.md
+- X2.e83b8c0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e83b8c0.md
+- X2.e81a0c0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e81a0c0.md
 - X1.bc8eb90.c02  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc8eb90.c02.md
 - X1.bc7f6e0.c00  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc7f6e0.c00.md
+- X1.bc6abd0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc6abd0.md
+- X1.bcbf3e0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bcbf3e0.md
+- X1.bca8190  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bca8190.md
+- X1.bc7a7c0  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc7a7c0.md
+- X1.bc6e360  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc6e360.md
+- X1.bc5f7b0  runs=2  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc5f7b0.md
 
 ## NEEDS HINT (0): the unit repeats the same blocker; write docs/progress/hints/<ID>.txt or tools/nudge.py U-E<ID> "text" (parked until then)
 - none
 
-(auto-reviewed and retried without the orchestrator: 0 open items)
+(auto-reviewed and retried without the orchestrator: 1 open items)

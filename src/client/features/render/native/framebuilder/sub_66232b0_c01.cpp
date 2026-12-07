@@ -368,10 +368,10 @@ loc_6624cb9:
     // 0x6624cf1  mov edx,0x18
     edx = 0x18;
     // 0x6624cf6  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x6624cfc  nop
     // 0x6624cfd  mov rsi,rax
     rsi = rax;
@@ -466,10 +466,10 @@ loc_6624db1:
     // 0x6624db4  mov rax,[rax+0x2B0]
     rax = *reinterpret_cast<uintptr_t*>(rax + 0x2B0);
     // 0x6624dbb  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    xmm0_ss = reinterpret_cast<cfg_guard_fp_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                                     reinterpret_cast<void*>(rdx),
+                                                     reinterpret_cast<void*>(r8),
+                                                     reinterpret_cast<void*>(r9));
     // 0x6624dc1  movapd xmm6,xmm0
     xmm6_ss = xmm0_ss;
 
@@ -671,10 +671,10 @@ loc_6624f31:
     // 0x6624fa8  lea rdx,[rbp+0x1180]
     rdx = rbp + kFrame_66232b0_c01_slot1180;
     // 0x6624faf  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x6624fb5  nop
     // 0x6624fb6  mov [rbp+0x11B8],rax
     frame(kFrame_66232b0_c01_slot11B8) = rax;
@@ -859,10 +859,10 @@ loc_662516e:
     // 0x6625195  mov rcx,rdi
     rcx = rdi;
     // 0x6625198  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x662519e  nop
     // 0x662519f  mov sil,al
     sil = static_cast<uint8_t>(rax);
@@ -1105,10 +1105,10 @@ loc_6625330:
     // 0x66253cb  mov rdx,rsi
     rdx = rsi;
     // 0x66253ce  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x66253d4  nop
     // 0x66253d5  mov r14,rax
     r14 = rax;
@@ -1134,10 +1134,10 @@ loc_66253f2:
     // 0x66253fc  mov rax,[rax+8]
     rax = *reinterpret_cast<uintptr_t*>(rax + 8);
     // 0x6625400  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x6625406  nop
     // 0x6625407  mov r14,rax
     r14 = rax;
@@ -1500,10 +1500,10 @@ loc_662571c:
     // 0x6625748  mov edx,0x30
     edx = 0x30;
     // 0x662574d  call qword ptr [0xF99FFA0]
-    reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
-                                        reinterpret_cast<void*>(rdx),
-                                        reinterpret_cast<void*>(r8),
-                                        reinterpret_cast<void*>(r9));
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
     // 0x6625753  nop
     // 0x6625754  mov rsi,rax
     rsi = rax;
@@ -1638,7 +1638,994 @@ loc_66258be:
     // 0x66258c7  jmp 0x66253E1
     goto loc_66253e1;
 
-    // APPEND_MARKER
+    // ------------------------------------------------------------------
+    // 0x66258cc..0x66259db  second target loop prologue and key scan
+    // ------------------------------------------------------------------
+    // 0x66258cc  xorpd xmm0,xmm0
+loc_66258cc:
+    xmm0 = _mm_setzero_pd();
+    // 0x66258d0  movapd [rbp+0x1910],xmm0
+    frame_xmm(kFrame_66232b0_c01_slot1910) = xmm0;
+    // 0x66258d8  mov qword ptr [rbp+0x1920],0
+    frame_qword(kFrame_66232b0_c01_slot1920) = 0;
+    // 0x66258e3  mov rax,[rbp+0x1998]
+    rax = frame(kFrame_66232b0_c01_arg2);
+    // 0x66258ea  mov rdi,[rax+0x50]
+    rdi = *reinterpret_cast<uintptr_t*>(rax + 0x50);
+    // 0x66258ee  mov r8,[rax+0x58]
+    r8 = *reinterpret_cast<uintptr_t*>(rax + 0x58);
+    // 0x66258f2  lea rbx,[0xF25C7E0]
+    rbx = 0xF25C7E0ull;
+    // 0x66258f9  lea r12,[0xF25C7D0]
+    r12 = 0xF25C7D0ull;
+    // 0x6625900  mov [rbp+0x19A8],r8
+    frame(kFrame_66232b0_c01_slot19A8) = r8;
+    // 0x6625907  jmp short 0x6625962
+    goto loc_6625962;
+
+    // 0x6625909  add rdx,0x27
+loc_6625909:
+    rdx += 0x27;
+    // 0x662590d  mov rsi,rax
+    rsi = rax;
+    // 0x6625910  mov rcx,rsi
+loc_6625910:
+    rcx = rsi;
+    // 0x6625913  call 0xE935700
+    sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+    // 0x6625918  mov rcx,[rbp+0x19C0]
+loc_6625918:
+    rcx = frame(kFrame_66232b0_c01_slot19C0);
+    // 0x662591f  mov [rbp+0x1910],rcx
+    frame(kFrame_66232b0_c01_slot1910) = rcx;
+    // 0x6625926  imul rax,r15,0x638
+    rax = r15 * 0x638ull;
+    // 0x662592d  add rax,rcx
+    rax += rcx;
+    // 0x6625930  mov [rbp+0x1918],rax
+    frame(kFrame_66232b0_c01_slot1918) = rax;
+    // 0x6625937  mov rax,[rbp+0x19B8]
+    rax = frame(kFrame_66232b0_c01_slot19B8);
+    // 0x662593e  add rax,rcx
+    rax += rcx;
+    // 0x6625941  mov [rbp+0x1920],rax
+    frame(kFrame_66232b0_c01_slot1920) = rax;
+loc_6625948:
+    // 0x6625948  lea rcx,[rbp+0x170]
+    rcx = rbp + kFrame_66232b0_c01_slot170;
+    // 0x662594f  call 0x56B7A80
+    sub_56b7a80(reinterpret_cast<void*>(rcx));
+    // 0x6625954  mov r8,[rbp+0x19A8]
+    r8 = frame(kFrame_66232b0_c01_slot19A8);
+    // 0x662595b  add rdi,0x208
+loc_662595b:
+    rdi += 0x208;
+loc_6625962:
+    // 0x6625962  mov rax,[rbp+0x1970]
+    rax = frame(kFrame_66232b0_c01_slot1970);
+    // 0x6625969  mov rax,[rax]
+    rax = *reinterpret_cast<uintptr_t*>(rax);
+    // 0x662596c  cmp rdi,r8
+    // 0x662596f  je 0x6625FC6
+    if (rdi == r8) goto loc_6625fc6;
+    // 0x6625975  mov r13,[rax+0x68]
+    r13 = *reinterpret_cast<uintptr_t*>(rax + 0x68);
+    // 0x6625979  mov rax,[rax+0x70]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 0x70);
+    // 0x662597d  cmp r13,rax
+    // 0x6625980  je short 0x66259A7
+    if (r13 == rax) goto loc_66259a7;
+    // 0x6625982  movzx ecx,byte ptr [rdi]
+    ecx = *reinterpret_cast<uint8_t*>(rdi);
+    // 0x6625985  add r13,8
+    r13 += 8;
+    // 0x6625989  nop [rax]
+loc_6625990:
+    // 0x6625990  cmp [r13],cx
+    // 0x6625995  je short 0x66259D3
+    if (*reinterpret_cast<uint16_t*>(r13) == static_cast<uint16_t>(ecx))
+        goto loc_66259d3;
+    // 0x6625997  lea rdx,[r13+0x38]
+    rdx = r13 + 0x38;
+    // 0x662599b  add r13,0x30
+    r13 += 0x30;
+    // 0x662599f  cmp r13,rax
+    // 0x66259a2  mov r13,rdx
+    // 0x66259a5  jne short 0x6625990
+    {
+        const uintptr_t cmpv = r13;
+        r13 = rdx;
+        if (cmpv != rax) goto loc_6625990;
+    }
+loc_66259a7:
+    // 0x66259a7  mov eax,[0x12AEBE60]
+    eax = *reinterpret_cast<uint32_t*>(kData_0x12AEBE60);
+    // 0x66259ad  mov ecx,[0x128767C8]
+    ecx = *reinterpret_cast<uint32_t*>(kData_0x128767C8);
+    // 0x66259b3  mov rdx,gs:[0x58]
+    rdx = __readgsqword(0x58);
+    // 0x66259bc  mov rcx,[rdx+rcx*8]
+    rcx = *reinterpret_cast<uintptr_t*>(rdx + static_cast<uintptr_t>(ecx) * 8);
+    // 0x66259c0  lea r13,[0x12AEBE30]
+    r13 = kData_0x12AEBE30;
+    // 0x66259c7  cmp eax,[rcx+4]
+    // 0x66259cd  jg 0x6625F4F
+    if (static_cast<int32_t>(eax) > *reinterpret_cast<int32_t*>(rcx + 4))
+        goto loc_6625f4f;
+loc_66259d3:
+    // 0x66259d3  movzx eax,byte ptr [rdi]
+    eax = *reinterpret_cast<uint8_t*>(rdi);
+    // 0x66259d6  cmp [r13],ax
+    // 0x66259db  jne 0x662595B
+    if (*reinterpret_cast<uint16_t*>(r13) != static_cast<uint16_t>(eax))
+        goto loc_662595b;
+
+    // ------------------------------------------------------------------
+    // 0x66259e1..0x6625b8f  matching target: submit draw record
+    // ------------------------------------------------------------------
+    // 0x66259e1  movaps xmm6,xmm7
+    xmm6_ss = xmm7_ss;
+    // 0x66259e4  divss xmm6,[rdi+0x14]
+    xmm6_ss /= *reinterpret_cast<float*>(rdi + 0x14);
+    // 0x66259e9  movsd xmm9,[rdi+0xC]
+    xmm9 = _mm_load_sd(reinterpret_cast<const double*>(rdi + 0xC));
+    xmm9_ss = *reinterpret_cast<float*>(rdi + 0xC);
+    // 0x66259ef  movups xmm0,[rdi+0x130]
+    xmm0 = _mm_loadu_pd(reinterpret_cast<const double*>(rdi + 0x130));
+    // 0x66259f6  movaps [rbp+0x1420],xmm0
+    frame_xmm(kFrame_66232b0_c01_slot1420) = xmm0;
+    // 0x66259fd  mov eax,[rdi+0x144]
+    eax = *reinterpret_cast<uint32_t*>(rdi + 0x144);
+    // 0x6625a03  mov [rbp+0x1744],eax
+    frame_dword(kFrame_66232b0_c01_slot1744) = eax;
+    // 0x6625a09  movss xmm8,[rdi+0x140]
+    xmm8_ss = *reinterpret_cast<float*>(rdi + 0x140);
+    // 0x6625a12  mov rbx,[rbp+0x19D0]
+    rbx = frame(kFrame_66232b0_c01_this);
+    // 0x6625a19  mov rax,[rbx]
+    rax = *reinterpret_cast<uintptr_t*>(rbx);
+    // 0x6625a1c  mov rax,[rax+0x1C0]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 0x1C0);
+    // 0x6625a23  mov rcx,rbx
+    rcx = rbx;
+    // 0x6625a26  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625a2c  nop
+    // 0x6625a2d  mov sil,al
+    sil = static_cast<uint8_t>(rax);
+    // 0x6625a30  mov rax,[rbx]
+    rax = *reinterpret_cast<uintptr_t*>(rbx);
+    // 0x6625a33  mov rax,[rax+0x270]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 0x270);
+    // 0x6625a3a  mov rcx,rbx
+    rcx = rbx;
+    // 0x6625a3d  lea rdx,[rbp+0x11D0]
+    rdx = rbp + kFrame_66232b0_c01_slot11D0;
+    // 0x6625a44  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625a4a  nop
+    // 0x6625a4b  cvttps2dq xmm0,xmm9
+    {
+        __m128i cvt = _mm_cvttps_epi32(_mm_castpd_ps(xmm9));
+        // 0x6625a50  pshuflw xmm0,xmm0,0xE8
+        cvt = _mm_shufflelo_epi16(cvt, 0xE8);
+        // 0x6625a55  lea r8,[rdi+0x1B0]
+        r8 = rdi + 0x1B0;
+        // 0x6625a5c  lea r9,[rdi+0x160]
+        r9 = rdi + 0x160;
+        // 0x6625a63  lea r10,[rdi+0x148]
+        r10 = rdi + 0x148;
+        // 0x6625a6a  mov r11,[rbp+0x11D0]
+        r11 = frame(kFrame_66232b0_c01_slot11D0);
+        // 0x6625a71  mov eax,0x128
+        eax = 0x128;
+        // 0x6625a76  add r11,rax
+        r11 += static_cast<uintptr_t>(eax);
+        // 0x6625a79  mov r14d,[rdi+0x204]
+        r14d = *reinterpret_cast<uint32_t*>(rdi + 0x204);
+        // 0x6625a80  mov r15d,[rdi+0x1C]
+        r15d = *reinterpret_cast<uint32_t*>(rdi + 0x1C);
+        // 0x6625a84  mov r12b,[rdi+0x18]
+        r12 = (r12 & ~0xFFull) | static_cast<uintptr_t>(*reinterpret_cast<uint8_t*>(rdi + 0x18));
+        // 0x6625a88  lea rbx,[rdi+0xE4]
+        rbx = rdi + 0xE4;
+        // 0x6625a8f  lea rax,[rdi+0xA4]
+        rax = rdi + 0xA4;
+        // 0x6625a96  lea rcx,[rdi+0x24]
+        rcx = rdi + 0x24;
+        // 0x6625a9a  movupd xmm1,[rdi+4]
+        xmm1 = _mm_loadu_pd(reinterpret_cast<const double*>(rdi + 4));
+        // 0x6625a9f  movapd [rbp+0x15B0],xmm1
+        frame_xmm(kFrame_66232b0_c01_slot15B0) = xmm1;
+        // 0x6625aa7  movd [rbp+0x17A0],xmm0
+        *reinterpret_cast<uint32_t*>(rbp + kFrame_66232b0_c01_slot17A0) =
+            static_cast<uint32_t>(_mm_cvtsi128_si32(cvt));
+        // 0x6625aaf  movzx edx,byte ptr [rdi]
+        edx = *reinterpret_cast<uint8_t*>(rdi);
+        // 0x6625ab2  cmp r15d,1
+        // 0x6625ab6  mov [rsp+0x98],r8
+        // 0x6625abe  mov [rsp+0x90],r9
+        // 0x6625ac6  mov [rsp+0x88],r10
+        // 0x6625ace  mov [rsp+0x68],r11
+        // 0x6625ad3  mov [rsp+0x58],r14d
+        // 0x6625ad8  mov [rsp+0x38],rbx
+        // 0x6625add  mov [rsp+0x30],rax
+        // 0x6625ae2  mov [rsp+0x70],sil
+        // 0x6625ae7  mov [rsp+0x48],r12b
+        // 0x6625aec  lea rax,[rbp+0x1744]
+        // 0x6625af3  mov [rsp+0x80],rax
+        // 0x6625afb  movss [rsp+0x78],xmm8
+        // 0x6625b02  sete [rsp+0x50]
+        // 0x6625b07  lea rax,[rbp+0x1420]
+        // 0x6625b0e  mov [rsp+0x60],rax
+        // 0x6625b13  movss [rsp+0x40],xmm6
+        // 0x6625b19  lea rax,[rdi+0x64]
+        // 0x6625b1d  mov [rsp+0x28],rax
+        // 0x6625b22  mov [rsp+0x20],rcx
+        uint8_t cond50 = (r15d == 1) ? 1 : 0;
+        *reinterpret_cast<uint8_t*>(rbp - 0x30) = cond50;
+        *reinterpret_cast<uint8_t*>(rbp - 0x38) = static_cast<uint8_t>(r12);
+        *reinterpret_cast<uint8_t*>(rbp - 0x10) = sil;
+        *reinterpret_cast<float*>(rbp - 0x08) = xmm8_ss;
+        *reinterpret_cast<uint32_t*>(rbp - 0x28) = r14d;
+        *reinterpret_cast<float*>(rbp - 0x40) = xmm6_ss;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x60) = rcx;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x58) = rdi + 0x64;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x50) = rdi + 0xA4;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x48) = rdi + 0xE4;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x20) = rbp + kFrame_66232b0_c01_slot1420;
+        *reinterpret_cast<uintptr_t*>(rbp - 0x18) = r11;
+        *reinterpret_cast<uintptr_t*>(rbp + 0x00) = rbp + kFrame_66232b0_c01_slot1744;
+        *reinterpret_cast<uintptr_t*>(rbp + 0x08) = r10;
+        *reinterpret_cast<uintptr_t*>(rbp + 0x10) = r9;
+        *reinterpret_cast<uintptr_t*>(rbp + 0x18) = r8;
+        // 0x6625b27  lea rcx,[rbp+0x170]
+        rcx = rbp + kFrame_66232b0_c01_slot170;
+        // 0x6625b2e  lea r8,[rbp+0x17A0]
+        r8 = rbp + kFrame_66232b0_c01_slot17A0;
+        // 0x6625b35  lea r9,[rbp+0x15B0]
+        r9 = rbp + kFrame_66232b0_c01_slot15B0;
+        // 0x6625b3c  call 0x6634DB0
+        sub_6634db0(reinterpret_cast<void*>(rcx),
+                    static_cast<uintptr_t>(edx),
+                    reinterpret_cast<void*>(r8),
+                    reinterpret_cast<void*>(r9),
+                    static_cast<uintptr_t>(rdi + 0x24),
+                    static_cast<uintptr_t>(rdi + 0x64),
+                    static_cast<uintptr_t>(rdi + 0xA4),
+                    static_cast<uintptr_t>(rdi + 0xE4),
+                    static_cast<uintptr_t>(f32bits(xmm6_ss)),
+                    static_cast<uintptr_t>(static_cast<uint8_t>(r12)),
+                    static_cast<uintptr_t>(cond50),
+                    static_cast<uintptr_t>(r14d),
+                    rbp + kFrame_66232b0_c01_slot1420,
+                    static_cast<uintptr_t>(r11),
+                    static_cast<uintptr_t>(sil),
+                    static_cast<uintptr_t>(f32bits(xmm8_ss)),
+                    rbp + kFrame_66232b0_c01_slot1744,
+                    static_cast<uintptr_t>(r10),
+                    static_cast<uintptr_t>(r9),
+                    static_cast<uintptr_t>(r8));
+        // 0x6625b41  nop
+    }
+    // 0x6625b42  mov rsi,[rbp+0x11D8]
+    rsi = frame(kFrame_66232b0_c01_slot11D8);
+    // 0x6625b49  test rsi,rsi
+    // 0x6625b4c  lea rbx,[0xF25C7E0]
+    rbx = 0xF25C7E0ull;
+    // 0x6625b53  lea r12,[0xF25C7D0]
+    r12 = 0xF25C7D0ull;
+    // 0x6625b5a  je short 0x6625B90
+    if (rsi == 0) goto loc_6625b90;
+    // 0x6625b5c  lock dec dword ptr [rsi+8]
+    // 0x6625b60  jne short 0x6625B90
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rsi + 8)) != 0)
+        goto loc_6625b90;
+    // 0x6625b62  mov rax,[rsi]
+    rax = *reinterpret_cast<uintptr_t*>(rsi);
+    // 0x6625b65  mov rax,[rax]
+    rax = *reinterpret_cast<uintptr_t*>(rax);
+    // 0x6625b68  mov rcx,rsi
+    rcx = rsi;
+    // 0x6625b6b  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625b71  lock dec dword ptr [rsi+0xC]
+    // 0x6625b75  jne short 0x6625B90
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rsi + 0xC)) != 0)
+        goto loc_6625b90;
+    // 0x6625b77  mov rax,[rsi]
+    rax = *reinterpret_cast<uintptr_t*>(rsi);
+    // 0x6625b7a  mov rax,[rax+8]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 8);
+    // 0x6625b7e  mov rcx,rsi
+    rcx = rsi;
+    // 0x6625b81  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625b87  nop [rax+rax]
+
+    // ------------------------------------------------------------------
+    // 0x6625b90..0x6625bda  append the 0x638-byte record
+    // ------------------------------------------------------------------
+loc_6625b90:
+    // 0x6625b90  mov r14,[rbp+0x1918]
+    r14 = frame(kFrame_66232b0_c01_slot1918);
+    // 0x6625b97  cmp r14,[rbp+0x1920]
+    // 0x6625b9e  je short 0x6625BDB
+    if (r14 == frame(kFrame_66232b0_c01_slot1920)) goto loc_6625bdb;
+    // 0x6625ba0  mov [r14],r12
+    *reinterpret_cast<uintptr_t*>(r14) = r12;
+    // 0x6625ba3  mov eax,[r13+0x20]
+    eax = *reinterpret_cast<uint32_t*>(r13 + 0x20);
+    // 0x6625ba7  mov [r14+8],eax
+    *reinterpret_cast<uint32_t*>(r14 + 8) = eax;
+    // 0x6625bab  mov [r14+0x10],rbx
+    *reinterpret_cast<uintptr_t*>(r14 + 0x10) = rbx;
+    // 0x6625baf  mov eax,[r13+0x10]
+    eax = *reinterpret_cast<uint32_t*>(r13 + 0x10);
+    // 0x6625bb3  mov [r14+0x18],eax
+    *reinterpret_cast<uint32_t*>(r14 + 0x18) = eax;
+    // 0x6625bb7  add r14,0x20
+    r14 += 0x20;
+    // 0x6625bbb  mov rcx,r14
+    rcx = r14;
+    // 0x6625bbe  lea rdx,[rbp+0x170]
+    rdx = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6625bc5  call 0x56B7280
+    sub_56b7280(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6625bca  nop
+    // 0x6625bcb  add qword ptr [rbp+0x1918],0x638
+    frame(kFrame_66232b0_c01_slot1918) += 0x638;
+    // 0x6625bd6  jmp 0x6625948
+    goto loc_6625948;
+
+    // ------------------------------------------------------------------
+    // 0x6625bdb..0x6625f38  grow the 0x638-byte record vector
+    // ------------------------------------------------------------------
+loc_6625bdb:
+    // 0x6625bdb  mov rax,r14
+    rax = r14;
+    // 0x6625bde  sub rax,[rbp+0x1910]
+    rax -= frame(kFrame_66232b0_c01_slot1910);
+    // 0x6625be5  mov [rbp+0x19A0],rax
+    frame(kFrame_66232b0_c01_slot19A0) = rax;
+    // 0x6625bec  sar rax,3
+    rax = static_cast<uintptr_t>(static_cast<intptr_t>(rax) >> 3);
+    // 0x6625bf0  mov rcx,0x2697CC8AEF46C0F7
+    rcx = 0x2697CC8AEF46C0F7ull;
+    // 0x6625bfa  imul rax,rcx
+    rax *= rcx;
+    // 0x6625bfe  lea r8,[rax+1]
+    r8 = rax + 1;
+    // 0x6625c02  mov rsi,rax
+    rsi = rax;
+    // 0x6625c05  shr rsi,1
+    rsi >>= 1;
+    // 0x6625c08  mov rdx,0x292A73C765A0CD
+    rdx = 0x292A73C765A0CDull;
+    // 0x6625c12  mov rcx,rdx
+    rcx = rdx;
+    // 0x6625c15  sub rcx,rsi
+    rcx -= rsi;
+    // 0x6625c18  add rsi,rax
+    rsi += rax;
+    // 0x6625c1b  cmp rsi,r8
+    // 0x6625c1e  cmovbe rsi,r8
+    if (rsi <= r8) rsi = r8;
+    // 0x6625c22  cmp rax,rcx
+    // 0x6625c25  cmova rsi,rdx
+    if (rax > rcx) rsi = rdx;
+    // 0x6625c29  mov rax,0x292A73C765A0CE
+    rax = 0x292A73C765A0CEull;
+    // 0x6625c33  cmp rsi,rax
+    // 0x6625c36  jae 0x662E498
+    if (rsi >= rax) return 0x662E498;
+    // 0x6625c3c  imul rdx,rsi,0x638
+    rdx = rsi * 0x638ull;
+    // 0x6625c43  test rsi,rsi
+    // 0x6625c46  mov [rbp+0x1990],r8
+    frame(kFrame_66232b0_c01_slot1990) = r8;
+    // 0x6625c4d  mov [rbp+0x19B8],rdx
+    frame(kFrame_66232b0_c01_slot19B8) = rdx;
+    // 0x6625c54  je short 0x6625CC3
+    if (rsi == 0) goto loc_6625cc3;
+    // 0x6625c56  cmp rsi,3
+    // 0x6625c5a  jb short 0x6625C99
+    if (rsi < 3) goto loc_6625c99;
+    // 0x6625c5c  add rdx,0x27
+    rdx += 0x27;
+    // 0x6625c60  mov rcx,[0x1233E1A8]
+    rcx = *reinterpret_cast<uintptr_t*>(kData_0x1233E1A8);
+    // 0x6625c67  mov rax,[rcx]
+    rax = *reinterpret_cast<uintptr_t*>(rcx);
+    // 0x6625c6a  mov rax,[rax+8]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 8);
+    // 0x6625c6e  mov [rbp+0x19C8],rdx
+    frame(kFrame_66232b0_c01_slot19C8) = rdx;
+    // 0x6625c75  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625c7b  nop
+    // 0x6625c7c  mov r15,rax
+    r15 = rax;
+    // 0x6625c7f  test rax,rax
+    // 0x6625c82  je 0x6625F3D
+    if (rax == 0) goto loc_6625f3d;
+loc_6625c88:
+    // 0x6625c88  mov rax,r15
+    rax = r15;
+    // 0x6625c8b  add r15,0x27
+    r15 += 0x27;
+    // 0x6625c8f  and r15,0xFFFFFFFFFFFFFFE0
+    r15 &= 0xFFFFFFFFFFFFFFE0ull;
+    // 0x6625c93  mov [r15-8],rax
+    *reinterpret_cast<uintptr_t*>(r15 - 8) = rax;
+    // 0x6625c97  jmp short 0x6625CC6
+    goto loc_6625cc6;
+loc_6625c99:
+    // 0x6625c99  mov rcx,[0x1233E1A8]
+    rcx = *reinterpret_cast<uintptr_t*>(kData_0x1233E1A8);
+    // 0x6625ca0  mov rax,[rcx]
+    rax = *reinterpret_cast<uintptr_t*>(rcx);
+    // 0x6625ca3  mov rax,[rax+8]
+    rax = *reinterpret_cast<uintptr_t*>(rax + 8);
+    // 0x6625ca7  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
+                                              reinterpret_cast<void*>(rdx),
+                                              reinterpret_cast<void*>(r8),
+                                              reinterpret_cast<void*>(r9));
+    // 0x6625cad  nop
+    // 0x6625cae  mov r15,rax
+    r15 = rax;
+    // 0x6625cb1  test rax,rax
+    // 0x6625cb4  jne short 0x6625CC6
+    if (rax != 0) goto loc_6625cc6;
+    // 0x6625cb6  mov rcx,[rbp+0x19B8]
+    rcx = frame(kFrame_66232b0_c01_slot19B8);
+    // 0x6625cbd  call 0x9BC830
+    sub_9bc830(reinterpret_cast<void*>(rcx));
+    // 0x6625cc2  nop
+loc_6625cc3:
+    // 0x6625cc3  xor r15d,r15d
+    r15 = 0;
+loc_6625cc6:
+    // 0x6625cc6  mov rdx,[rbp+0x19A0]
+    rdx = frame(kFrame_66232b0_c01_slot19A0);
+    // 0x6625ccd  lea rax,[r15+rdx]
+    rax = r15 + rdx;
+    // 0x6625cd1  add rax,0x638
+    rax += 0x638;
+    // 0x6625cd7  lea rcx,[rbp+0x1910]
+    rcx = rbp + kFrame_66232b0_c01_slot1910;
+    // 0x6625cde  mov [rbp+0x11D0],rcx
+    frame(kFrame_66232b0_c01_slot11D0) = rcx;
+    // 0x6625ce5  mov [rbp+0x11D8],r15
+    frame(kFrame_66232b0_c01_slot11D8) = r15;
+    // 0x6625cec  mov [rbp+0x11E0],rsi
+    *reinterpret_cast<uintptr_t*>(rbp + 0x11E0) = rsi;
+    // 0x6625cf3  mov rsi,rdx
+    rsi = rdx;
+    // 0x6625cf6  mov [rbp+0x11E8],rax
+    *reinterpret_cast<uintptr_t*>(rbp + 0x11E8) = rax;
+    // 0x6625cfd  mov [rbp+0x11F0],rax
+    *reinterpret_cast<uintptr_t*>(rbp + 0x11F0) = rax;
+    // 0x6625d04  mov [r15+rdx],r12
+    *reinterpret_cast<uintptr_t*>(r15 + rdx) = r12;
+    // 0x6625d08  mov eax,[r13+0x20]
+    eax = *reinterpret_cast<uint32_t*>(r13 + 0x20);
+    // 0x6625d0c  mov [r15+rdx+8],eax
+    *reinterpret_cast<uint32_t*>(r15 + rdx + 8) = eax;
+    // 0x6625d11  mov [r15+rdx+0x10],rbx
+    *reinterpret_cast<uintptr_t*>(r15 + rdx + 0x10) = rbx;
+    // 0x6625d16  mov eax,[r13+0x10]
+    eax = *reinterpret_cast<uint32_t*>(r13 + 0x10);
+    // 0x6625d1a  mov [r15+rdx+0x18],eax
+    *reinterpret_cast<uint32_t*>(r15 + rdx + 0x18) = eax;
+    // 0x6625d1f  lea rcx,[r15+rdx]
+    rcx = r15 + rdx;
+    // 0x6625d23  add rcx,0x20
+    rcx += 0x20;
+    // 0x6625d27  lea rdx,[rbp+0x170]
+    rdx = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6625d2e  call 0x56B7280
+    sub_56b7280(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6625d33  nop
+    // 0x6625d34  mov [rbp+0x19C0],r15
+    frame(kFrame_66232b0_c01_slot19C0) = r15;
+    // 0x6625d3b  lea r13,[r15+rsi]
+    r13 = r15 + rsi;
+    // 0x6625d3f  mov [rbp+0x11E8],r13
+    *reinterpret_cast<uintptr_t*>(rbp + 0x11E8) = r13;
+    // 0x6625d46  mov rsi,[rbp+0x1910]
+    rsi = frame(kFrame_66232b0_c01_slot1910);
+    // 0x6625d4d  mov r15,[rbp+0x1918]
+    r15 = frame(kFrame_66232b0_c01_slot1918);
+    // 0x6625d54  cmp r14,r15
+    // 0x6625d57  je 0x6625E55
+    if (r14 == r15) goto loc_6625e55;
+    // 0x6625d5d  cmp rsi,r14
+    // 0x6625d60  je short 0x6625DC8
+    if (rsi == r14) goto loc_6625dc8;
+    // 0x6625d62  mov qword ptr [rbp+0x19C8],0
+    frame(kFrame_66232b0_c01_slot19C8) = 0;
+    // 0x6625d6d  mov r15,[rbp+0x19C0]
+    r15 = frame(kFrame_66232b0_c01_slot19C0);
+    // 0x6625d74  nop [rax+rax]
+loc_6625d80:
+    // 0x6625d80  mov [r15],r12
+    *reinterpret_cast<uintptr_t*>(r15) = r12;
+    // 0x6625d83  mov eax,[rsi+8]
+    eax = *reinterpret_cast<uint32_t*>(rsi + 8);
+    // 0x6625d86  mov [r15+8],eax
+    *reinterpret_cast<uint32_t*>(r15 + 8) = eax;
+    // 0x6625d8a  mov [r15+0x10],rbx
+    *reinterpret_cast<uintptr_t*>(r15 + 0x10) = rbx;
+    // 0x6625d8e  mov eax,[rsi+0x18]
+    eax = *reinterpret_cast<uint32_t*>(rsi + 0x18);
+    // 0x6625d91  mov [r15+0x18],eax
+    *reinterpret_cast<uint32_t*>(r15 + 0x18) = eax;
+    // 0x6625d95  lea rcx,[r15+0x20]
+    rcx = r15 + 0x20;
+    // 0x6625d99  lea rdx,[rsi+0x20]
+    rdx = rsi + 0x20;
+    // 0x6625d9d  call 0x56B7280
+    sub_56b7280(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6625da2  nop
+    // 0x6625da3  add r15,0x638
+    r15 += 0x638;
+    // 0x6625daa  add rsi,0x638
+    rsi += 0x638;
+    // 0x6625db1  add qword ptr [rbp+0x19C8],0xFFFFFFFFFFFFF9C8
+    frame(kFrame_66232b0_c01_slot19C8) += 0xFFFFFFFFFFFFF9C8ull;
+    // 0x6625dbc  cmp rsi,r14
+    // 0x6625dbf  jne short 0x6625D80
+    if (rsi != r14) goto loc_6625d80;
+    // 0x6625dc1  mov r15,[rbp+0x1918]
+    r15 = frame(kFrame_66232b0_c01_slot1918);
+loc_6625dc8:
+    // 0x6625dc8  mov rax,[rbp+0x19C0]
+    rax = frame(kFrame_66232b0_c01_slot19C0);
+    // 0x6625dcf  mov [rbp+0x11E8],rax
+    *reinterpret_cast<uintptr_t*>(rbp + 0x11E8) = rax;
+    // 0x6625dd6  cmp r14,r15
+    // 0x6625dd9  je 0x6625EBA
+    if (r14 == r15) goto loc_6625eba;
+    // 0x6625ddf  xor edx,edx
+    rdx = 0;
+loc_6625df0:
+    // 0x6625df0  mov [r13+rdx+0x638],r12
+    *reinterpret_cast<uintptr_t*>(r13 + rdx + 0x638) = r12;
+    // 0x6625df8  mov eax,[r14+rdx+8]
+    eax = *reinterpret_cast<uint32_t*>(r14 + rdx + 8);
+    // 0x6625dfd  mov [r13+rdx+0x640],eax
+    *reinterpret_cast<uint32_t*>(r13 + rdx + 0x640) = eax;
+    // 0x6625e05  mov [r13+rdx+0x648],rbx
+    *reinterpret_cast<uintptr_t*>(r13 + rdx + 0x648) = rbx;
+    // 0x6625e0d  mov eax,[r14+rdx+0x18]
+    eax = *reinterpret_cast<uint32_t*>(r14 + rdx + 0x18);
+    // 0x6625e12  mov [r13+rdx+0x650],eax
+    *reinterpret_cast<uint32_t*>(r13 + rdx + 0x650) = eax;
+    // 0x6625e1a  lea rcx,[r13+rdx+0x658]
+    rcx = r13 + rdx + 0x658;
+    // 0x6625e22  mov [rbp+0x19C8],rdx
+    frame(kFrame_66232b0_c01_slot19C8) = rdx;
+    // 0x6625e29  add rdx,r14
+    rdx += r14;
+    // 0x6625e2c  add rdx,0x20
+    rdx += 0x20;
+    // 0x6625e30  call 0x56B7280
+    sub_56b7280(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6625e35  nop
+    // 0x6625e36  mov rdx,[rbp+0x19C8]
+    rdx = frame(kFrame_66232b0_c01_slot19C8);
+    // 0x6625e3d  lea rax,[r14+rdx]
+    rax = r14 + rdx;
+    // 0x6625e41  add rax,0x638
+    rax += 0x638;
+    // 0x6625e47  add rdx,0x638
+    rdx += 0x638;
+    // 0x6625e4e  cmp rax,r15
+    // 0x6625e51  jne short 0x6625DF0
+    if (rax != r15) goto loc_6625df0;
+    // 0x6625e53  jmp short 0x6625EBA
+    goto loc_6625eba;
+loc_6625e55:
+    // 0x6625e55  cmp rsi,r14
+    // 0x6625e58  je short 0x6625EC1
+    if (rsi == r14) goto loc_6625ec1;
+    // 0x6625e5a  xor eax,eax
+    rax = 0;
+    // 0x6625e5c  mov r15,[rbp+0x19C0]
+    r15 = frame(kFrame_66232b0_c01_slot19C0);
+    // 0x6625e63  nop [rax+rax]
+loc_6625e70:
+    // 0x6625e70  mov [rbp+0x19C8],rax
+    frame(kFrame_66232b0_c01_slot19C8) = rax;
+    // 0x6625e77  mov [r15],r12
+    *reinterpret_cast<uintptr_t*>(r15) = r12;
+    // 0x6625e7a  mov eax,[rsi+8]
+    eax = *reinterpret_cast<uint32_t*>(rsi + 8);
+    // 0x6625e7d  mov [r15+8],eax
+    *reinterpret_cast<uint32_t*>(r15 + 8) = eax;
+    // 0x6625e81  mov [r15+0x10],rbx
+    *reinterpret_cast<uintptr_t*>(r15 + 0x10) = rbx;
+    // 0x6625e85  mov eax,[rsi+0x18]
+    eax = *reinterpret_cast<uint32_t*>(rsi + 0x18);
+    // 0x6625e88  mov [r15+0x18],eax
+    *reinterpret_cast<uint32_t*>(r15 + 0x18) = eax;
+    // 0x6625e8c  lea rcx,[r15+0x20]
+    rcx = r15 + 0x20;
+    // 0x6625e90  lea rdx,[rsi+0x20]
+    rdx = rsi + 0x20;
+    // 0x6625e94  call 0x56B7280
+    sub_56b7280(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6625e99  nop
+    // 0x6625e9a  add r15,0x638
+    r15 += 0x638;
+    // 0x6625ea1  add rsi,0x638
+    rsi += 0x638;
+    // 0x6625ea8  mov rax,[rbp+0x19C8]
+    rax = frame(kFrame_66232b0_c01_slot19C8);
+    // 0x6625eaf  add rax,0xFFFFFFFFFFFFF9C8
+    rax += 0xFFFFFFFFFFFFF9C8ull;
+    // 0x6625eb5  cmp rsi,r14
+    // 0x6625eb8  jne short 0x6625E70
+    if (rsi != r14) goto loc_6625e70;
+loc_6625eba:
+    // 0x6625eba  mov rsi,[rbp+0x1910]
+    rsi = frame(kFrame_66232b0_c01_slot1910);
+loc_6625ec1:
+    // 0x6625ec1  mov qword ptr [rbp+0x11D8],0
+    frame(kFrame_66232b0_c01_slot11D8) = 0;
+    // 0x6625ecc  test rsi,rsi
+    // 0x6625ecf  mov r15,[rbp+0x1990]
+    r15 = frame(kFrame_66232b0_c01_slot1990);
+    // 0x6625ed6  je 0x6625918
+    if (rsi == 0) goto loc_6625918;
+    // 0x6625edc  mov r14,[rbp+0x1918]
+    r14 = frame(kFrame_66232b0_c01_slot1918);
+    // 0x6625ee3  cmp rsi,r14
+    // 0x6625ee6  je short 0x6625F0C
+    if (rsi == r14) goto loc_6625f0c;
+    // 0x6625ee8  nop [rax+rax]
+loc_6625ef0:
+    // 0x6625ef0  lea rcx,[rsi+0x20]
+    rcx = rsi + 0x20;
+    // 0x6625ef4  call 0x56B7A80
+    sub_56b7a80(reinterpret_cast<void*>(rcx));
+    // 0x6625ef9  add rsi,0x638
+    rsi += 0x638;
+    // 0x6625f00  cmp rsi,r14
+    // 0x6625f03  jne short 0x6625EF0
+    if (rsi != r14) goto loc_6625ef0;
+    // 0x6625f05  mov rsi,[rbp+0x1910]
+    rsi = frame(kFrame_66232b0_c01_slot1910);
+loc_6625f0c:
+    // 0x6625f0c  mov rdx,[rbp+0x1920]
+    rdx = frame(kFrame_66232b0_c01_slot1920);
+    // 0x6625f13  sub rdx,rsi
+    rdx -= rsi;
+    // 0x6625f16  cmp rdx,0x1000
+    // 0x6625f1d  jb 0x6625910
+    if (rdx < 0x1000) goto loc_6625910;
+    // 0x6625f23  mov rax,[rsi-8]
+    rax = *reinterpret_cast<uintptr_t*>(rsi - 8);
+    // 0x6625f27  add rsi,0xFFFFFFFFFFFFFFF8
+    rsi += 0xFFFFFFFFFFFFFFF8ull;
+    // 0x6625f2b  sub rsi,rax
+    rsi -= rax;
+    // 0x6625f2e  cmp rsi,0x20
+    // 0x6625f32  jb 0x6625909
+    if (rsi < 0x20) goto loc_6625909;
+    // 0x6625f38  jmp 0x662DA3F
+    return 0x662DA3F;
+
+    // 0x6625f3d..0x6625f4a  allocation failure for the grown vector
+loc_6625f3d:
+    // 0x6625f3d  mov rcx,[rbp+0x19C8]
+    rcx = frame(kFrame_66232b0_c01_slot19C8);
+    // 0x6625f44  call 0x9BC830
+    sub_9bc830(reinterpret_cast<void*>(rcx));
+    // 0x6625f49  nop
+    // 0x6625f4a  jmp 0x6625C88
+    goto loc_6625c88;
+
+    // ------------------------------------------------------------------
+    // 0x6625f4f..0x6625fc1  thread-local lookup initialisation
+    // ------------------------------------------------------------------
+loc_6625f4f:
+    // 0x6625f4f  lea rcx,[0x12AEBE60]
+    rcx = kData_0x12AEBE60;
+    // 0x6625f56  mov rsi,r8
+    rsi = r8;
+    // 0x6625f59  call 0xE938CB0
+    sub_e938cb0(reinterpret_cast<void*>(rcx));
+    // 0x6625f5e  mov r8,rsi
+    r8 = rsi;
+    // 0x6625f61  cmp dword ptr [0x12AEBE60],0xFFFFFFFF
+    // 0x6625f68  lea r13,[0x12AEBE30]
+    r13 = kData_0x12AEBE30;
+    // 0x6625f6f  jne 0x66259D3
+    if (*reinterpret_cast<uint32_t*>(kData_0x12AEBE60) != 0xFFFFFFFFu)
+        goto loc_66259d3;
+    // 0x6625f75  mov word ptr [0x12AEBE30],0xFFFF
+    *reinterpret_cast<uint16_t*>(kData_0x12AEBE30) = 0xFFFFu;
+    // 0x6625f7e  mov [0x12AEBE38],rbx
+    *reinterpret_cast<uintptr_t*>(kData_0x12AEBE38) = rbx;
+    // 0x6625f85  mov dword ptr [0x12AEBE40],0
+    *reinterpret_cast<uint32_t*>(kData_0x12AEBE40) = 0;
+    // 0x6625f8f  mov [0x12AEBE48],r12
+    *reinterpret_cast<uintptr_t*>(kData_0x12AEBE48) = r12;
+    // 0x6625f96  mov dword ptr [0x12AEBE50],0
+    *reinterpret_cast<uint32_t*>(kData_0x12AEBE50) = 0;
+    // 0x6625fa0  mov qword ptr [0x12AEBE58],0
+    *reinterpret_cast<uintptr_t*>(kData_0x12AEBE58) = 0;
+    // 0x6625fab  lea rcx,[0x12AEBE60]
+    rcx = kData_0x12AEBE60;
+    // 0x6625fb2  call 0xE938D70
+    sub_e938d70(reinterpret_cast<void*>(rcx));
+    // 0x6625fb7  mov r8,rsi
+    r8 = rsi;
+    // 0x6625fba  lea r13,[0x12AEBE30]
+    r13 = kData_0x12AEBE30;
+    // 0x6625fc1  jmp 0x66259D3
+    goto loc_66259d3;
+
+    // ------------------------------------------------------------------
+    // 0x6625fc6..0x66262b5  drain renderer module queues
+    // ------------------------------------------------------------------
+loc_6625fc6:
+    // 0x6625fc6  mov rcx,[rax+0x10]
+    rcx = *reinterpret_cast<uintptr_t*>(rax + 0x10);
+    // 0x6625fca  mov eax,[0x12ADF818]
+    eax = *reinterpret_cast<uint32_t*>(kData_0x12ADF818);
+    // 0x6625fd0  add eax,0xFFFFFFF9
+    eax += 0xFFFFFFF9u;
+    // 0x6625fd3  cmp eax,2
+    // 0x6625fd6  setb dl
+    dl = (eax < 2) ? 1 : 0;
+    // 0x6625fd9  call 0xC267B90
+    sub_c267b90(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(dl));
+    // 0x6625fde  nop
+    // 0x6625fdf  mov rax,[rbp+0x1970]
+    rax = frame(kFrame_66232b0_c01_slot1970);
+    // 0x6625fe6  mov rbx,[rax]
+    rbx = *reinterpret_cast<uintptr_t*>(rax);
+    // 0x6625fe9  mov rsi,[rbx+0x18]
+    rsi = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+
+    // 0x6625fed..0x6626049  queue pair 0x4C8/0x5A0
+    // 0x6625fed  lea rcx,[rsi+0x4C8]
+    rcx = rsi + 0x4C8;
+    // 0x6625ff4  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x6625ffb  lea rdx,[rsi+0x5A0]
+    rdx = rsi + 0x5A0;
+    // 0x6626002  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6626009  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x662600e  nop
+    // 0x662600f  mov r14,[rsi+0x4F0]
+    r14 = *reinterpret_cast<uintptr_t*>(rsi + 0x4F0);
+    // 0x6626016  mov qword ptr [rsi+0x4F0],0
+    *reinterpret_cast<uintptr_t*>(rsi + 0x4F0) = 0;
+    // 0x6626021  mov r12,[rsi+0x4E0]
+    r12 = *reinterpret_cast<uintptr_t*>(rsi + 0x4E0);
+    // 0x6626028  mov r15,[rsi+0x4E8]
+    r15 = *reinterpret_cast<uintptr_t*>(rsi + 0x4E8);
+    // 0x662602f  xorpd xmm6,xmm6
+    xmm6 = _mm_setzero_pd();
+    // 0x6626033  movupd [rsi+0x4E0],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(rsi + 0x4E0), xmm6);
+    // 0x662603b  mov [rbp+0x1780],r12
+    frame(kFrame_66232b0_c01_slot1780) = r12;
+    // 0x6626042  mov [rbp+0x1788],r15
+    frame(kFrame_66232b0_c01_slot1788) = r15;
+    // 0x6626049  mov [rbp+0x1790],r14
+    frame(kFrame_66232b0_c01_slot1790) = r14;
+
+    // 0x6626050..0x66260b3  queue pair 0x710/0x7E8
+    // 0x6626050  mov rsi,[rbx+0x18]
+    rsi = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x6626054  lea rcx,[rsi+0x710]
+    rcx = rsi + 0x710;
+    // 0x662605b  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x6626062  lea rdx,[rsi+0x7E8]
+    rdx = rsi + 0x7E8;
+    // 0x6626069  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6626070  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x6626075  nop
+    // 0x6626076  mov r13,[rsi+0x738]
+    r13 = *reinterpret_cast<uintptr_t*>(rsi + 0x738);
+    // 0x662607d  mov qword ptr [rsi+0x738],0
+    *reinterpret_cast<uintptr_t*>(rsi + 0x738) = 0;
+    // 0x6626088  mov rax,[rsi+0x728]
+    rax = *reinterpret_cast<uintptr_t*>(rsi + 0x728);
+    // 0x662608f  mov rdi,[rsi+0x730]
+    rdi = *reinterpret_cast<uintptr_t*>(rsi + 0x730);
+    // 0x6626096  movupd [rsi+0x728],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(rsi + 0x728), xmm6);
+    // 0x662609e  mov [rbp+0x19C0],rax
+    frame(kFrame_66232b0_c01_slot19C0) = rax;
+    // 0x66260a5  mov [rbp+0x1930],rax
+    frame(kFrame_66232b0_c01_slot1930) = rax;
+    // 0x66260ac  mov [rbp+0x1938],rdi
+    frame(kFrame_66232b0_c01_slot1938) = rdi;
+    // 0x66260b3  mov [rbp+0x1940],r13
+    frame(kFrame_66232b0_c01_slot1940) = r13;
+
+    // 0x66260ba..0x6626132  queue pair 0x958/0xA30
+    // 0x66260ba  mov rsi,[rbx+0x18]
+    rsi = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x66260be  lea rcx,[rsi+0x958]
+    rcx = rsi + 0x958;
+    // 0x66260c5  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x66260cc  lea rdx,[rsi+0xA30]
+    rdx = rsi + 0xA30;
+    // 0x66260d3  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x66260da  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x66260df  nop
+    // 0x66260e0  mov [rbp+0x19A8],rdi
+    frame(kFrame_66232b0_c01_slot19A8) = rdi;
+    // 0x66260e7  mov rax,[rsi+0x980]
+    rax = *reinterpret_cast<uintptr_t*>(rsi + 0x980);
+    // 0x66260ee  mov qword ptr [rsi+0x980],0
+    *reinterpret_cast<uintptr_t*>(rsi + 0x980) = 0;
+    // 0x66260f9  mov rdx,[rsi+0x970]
+    rdx = *reinterpret_cast<uintptr_t*>(rsi + 0x970);
+    // 0x6626100  mov rcx,[rsi+0x978]
+    rcx = *reinterpret_cast<uintptr_t*>(rsi + 0x978);
+    // 0x6626107  movupd [rsi+0x970],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(rsi + 0x970), xmm6);
+    // 0x662610f  mov [rbp+0x1990],rdx
+    frame(kFrame_66232b0_c01_slot1990) = rdx;
+    // 0x6626116  mov [rbp+0x1760],rdx
+    frame(kFrame_66232b0_c01_slot1760) = rdx;
+    // 0x662611d  mov [rbp+0x19A0],rcx
+    frame(kFrame_66232b0_c01_slot19A0) = rcx;
+    // 0x6626124  mov [rbp+0x1768],rcx
+    frame(kFrame_66232b0_c01_slot1768) = rcx;
+    // 0x662612b  mov [rbp+0x19B8],rax
+    frame(kFrame_66232b0_c01_slot19B8) = rax;
+    // 0x6626132  mov [rbp+0x1770],rax
+    frame(kFrame_66232b0_c01_slot1770) = rax;
+
+    // 0x6626139..0x66261aa  queue pair 0xE60/0xF38
+    // 0x6626139  mov rsi,[rbx+0x18]
+    rsi = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x662613d  lea rcx,[rsi+0xE60]
+    rcx = rsi + 0xE60;
+    // 0x6626144  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x662614b  lea rdx,[rsi+0xF38]
+    rdx = rsi + 0xF38;
+    // 0x6626152  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6626159  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x662615e  nop
+    // 0x662615f  mov rax,[rsi+0xE88]
+    rax = *reinterpret_cast<uintptr_t*>(rsi + 0xE88);
+    // 0x6626166  mov qword ptr [rsi+0xE88],0
+    *reinterpret_cast<uintptr_t*>(rsi + 0xE88) = 0;
+    // 0x6626171  mov rdx,[rsi+0xE78]
+    rdx = *reinterpret_cast<uintptr_t*>(rsi + 0xE78);
+    // 0x6626178  mov rcx,[rsi+0xE80]
+    rcx = *reinterpret_cast<uintptr_t*>(rsi + 0xE80);
+    // 0x662617f  movupd [rsi+0xE78],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(rsi + 0xE78), xmm6);
+    // 0x6626187  mov [rbp+0x1928],rdx
+    frame(kFrame_66232b0_c01_slot1928) = rdx;
+    // 0x662618e  mov [rbp+0x1680],rdx
+    frame(kFrame_66232b0_c01_slot1680) = rdx;
+    // 0x6626195  mov [rbp+0x1978],rcx
+    frame(kFrame_66232b0_c01_slot1978) = rcx;
+    // 0x662619c  mov [rbp+0x1688],rcx
+    frame(kFrame_66232b0_c01_slot1688) = rcx;
+    // 0x66261a3  mov [rbp+0x1980],rax
+    frame(kFrame_66232b0_c01_slot1980) = rax;
+    // 0x66261aa  mov [rbp+0x1690],rax
+    frame(kFrame_66232b0_c01_slot1690) = rax;
+
+    // 0x66261b1..0x6626229  queue pair 0xBE8/0xCC0
+    // 0x66261b1  mov rdi,[rbx+0x18]
+    rdi = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x66261b5  lea rcx,[rdi+0xBE8]
+    rcx = rdi + 0xBE8;
+    // 0x66261bc  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x66261c3  lea rdx,[rdi+0xCC0]
+    rdx = rdi + 0xCC0;
+    // 0x66261ca  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x66261d1  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    // 0x66261d6  nop
+    // 0x66261d7  mov [rbp+0x1748],r13
+    frame(kFrame_66232b0_c01_slot1748) = r13;
+    // 0x66261de  mov [rbp+0x1848],r12
+    frame(kFrame_66232b0_c01_slot1848) = r12;
+    // 0x66261e5  mov [rbp+0x1840],r15
+    frame(kFrame_66232b0_c01_slot1840) = r15;
+    // 0x66261ec  mov [rbp+0x1838],r14
+    frame(kFrame_66232b0_c01_slot1838) = r14;
+    // 0x66261f3  mov rax,[rdi+0xC10]
+    rax = *reinterpret_cast<uintptr_t*>(rdi + 0xC10);
+    // 0x66261fa  mov qword ptr [rdi+0xC10],0
+    *reinterpret_cast<uintptr_t*>(rdi + 0xC10) = 0;
+    // 0x6626205  mov rsi,[rdi+0xC00]
+    rsi = *reinterpret_cast<uintptr_t*>(rdi + 0xC00);
+    // 0x662620c  mov r15,[rdi+0xC08]
+    r15 = *reinterpret_cast<uintptr_t*>(rdi + 0xC08);
+    // 0x6626213  movupd [rdi+0xC00],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(rdi + 0xC00), xmm6);
+    // 0x662621b  mov [rbp+0x16A0],rsi
+    frame(kFrame_66232b0_c01_slot16A0) = rsi;
+    // 0x6626222  mov [rbp+0x16A8],r15
+    frame(kFrame_66232b0_c01_slot16A8) = r15;
+    // 0x6626229  mov [rbp+0x1750],rax
+    frame(kFrame_66232b0_c01_slot1750) = rax;
+    // 0x6626230  mov [rbp+0x16B0],rax
+    frame(kFrame_66232b0_c01_slot16B0) = rax;
+
+    // 0x6626237..0x662629b  queue pair 0x1308/0x13E0
+    // 0x6626237  mov r12,[rbx+0x18]
+    r12 = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x662623b  lea rcx,[r12+0x1308]
+    rcx = r12 + 0x1308;
+    // 0x6626243  mov [rbp+0x170],rcx
+    frame(kFrame_66232b0_c01_slot170) = rcx;
+    // 0x662624a  lea rdx,[r12+0x13E0]
+    rdx = r12 + 0x13E0;
+    // 0x6626252  lea r8,[rbp+0x170]
+    r8 = rbp + kFrame_66232b0_c01_slot170;
+    // 0x6626259  call 0x67591E0
+    sub_67591e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+
+    // 0x662625e  nop
+    // 0x662625f  mov rdi,[r12+0x1330]
+    rdi = *reinterpret_cast<uintptr_t*>(r12 + 0x1330);
+    // 0x6626267  mov qword ptr [r12+0x1330],0
+    *reinterpret_cast<uintptr_t*>(r12 + 0x1330) = 0;
+    // 0x6626273  mov r14,[r12+0x1320]
+    r14 = *reinterpret_cast<uintptr_t*>(r12 + 0x1320);
+    // 0x662627b  mov r13,[r12+0x1328]
+    r13 = *reinterpret_cast<uintptr_t*>(r12 + 0x1328);
+    // 0x6626283  movupd [r12+0x1320],xmm6
+    _mm_storeu_pd(reinterpret_cast<double*>(r12 + 0x1320), xmm6);
+    // 0x662628d  mov [rbp+0x16C0],r14
+    frame(kFrame_66232b0_c01_slot16C0) = r14;
+    // 0x6626294  mov [rbp+0x16C8],r13
+    frame(kFrame_66232b0_c01_slot16C8) = r13;
+    // 0x662629b  mov [rbp+0x16D0],rdi
+    frame(kFrame_66232b0_c01_slot16D0) = rdi;
+    // 0x66262a2  mov [rbp+0x19C8],rbx
+    frame(kFrame_66232b0_c01_slot19C8) = rbx;
+    // 0x66262a9  mov r12,[rbx+0x18]
+    r12 = *reinterpret_cast<uintptr_t*>(rbx + 0x18);
+    // 0x66262ad  lea rcx,[r12+0x10C0]
+    rcx = r12 + 0x10C0;
+
     return kNext_66232b0_c01_end;
 }
 

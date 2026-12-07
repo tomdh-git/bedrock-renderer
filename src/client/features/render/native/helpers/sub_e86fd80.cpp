@@ -32,9 +32,8 @@ extern "C" void sub_1a2800();                                 // 0x1a2800 (noret
 // Ranges: every instruction of [0xe86fd80, 0xe86fecd) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-// CFG-thunk data slot [0xF99FFA0] forwards to the function pointer already in rax; the net effect
-// of `call qword ptr [0xF99FFA0]` is an indirect call through rax, so we invoke that pointer
-// directly and never call sub_eea6040 by name.
+// Data slot [0xF99FFA0] is the compiler's guarded indirect call: the target is already in rax,
+// so the net effect of `call qword ptr [0xF99FFA0]` is an indirect call through that pointer.
 using EeA6040Thunk = uintptr_t (*)(void* obj, std::uint32_t index);
 
 // Layout assertions lifted straight from the observed accesses.
@@ -44,9 +43,14 @@ static_assert(offsetof(sub_e86fd80_rdx, f32) == 0x32, "sub_0xe86fd80 rdx+0x32 fi
 static_assert(offsetof(sub_e86fd80_rdx, f34) == 0x34, "sub_0xe86fd80 rdx+0x34 field");
 static_assert(offsetof(sub_e86fd80_r8, f0) == 0x0, "sub_0xe86fd80 r8+0x0 field");
 static_assert(offsetof(sub_e86fd80_rbp, f0) == 0x0, "sub_0xe86fd80 rbp+0x0 field");
+static_assert(offsetof(sub_e86fd80_rbp, f2) == 0x2, "sub_0xe86fd80 rbp+0x2 field");
+static_assert(offsetof(sub_e86fd80_rbp, f4) == 0x4, "sub_0xe86fd80 rbp+0x4 field");
+static_assert(offsetof(sub_e86fd80_rbp, f6) == 0x6, "sub_0xe86fd80 rbp+0x6 field");
 static_assert(offsetof(sub_e86fd80_rbp, f8) == 0x8, "sub_0xe86fd80 rbp+0x8 field");
 static_assert(offsetof(sub_e86fd80_rbp, fc) == 0xc, "sub_0xe86fd80 rbp+0xc field");
 static_assert(offsetof(sub_e86fd80_out, f0) == 0x00, "sub_0xe86fd80 out+0x00 field");
+static_assert(offsetof(sub_e86fd80_out, f1E) == 0x02, "sub_0xe86fd80 out+0x02 field");
+static_assert(offsetof(sub_e86fd80_out, f10) == 0x10, "sub_0xe86fd80 out+0x10 field");
 static_assert(offsetof(sub_e86fd80_out, status) == 0x18, "sub_0xe86fd80 out+0x18 field");
 
 uintptr_t sub_e86fd80(void* self, void* arg1, void* arg2, void* arg3, void* stack5,
@@ -67,7 +71,7 @@ uintptr_t sub_e86fd80(void* self, void* arg1, void* arg2, void* arg3, void* stac
     std::uint8_t r8d = 0;
     std::uint32_t eax = 0;
 
-    // 0xe86fd80..0xe86fdce: basic block 0 (prologue + sub_e32e310 call)
+    // 0xe86fd80..0xe86fdc8: basic block 0 (prologue + sub_e32e310 call)
     // push rbp/r15/r14/rsi/rdi/rbx; sub rsp,0x98; lea rbp,[rsp+0x80]
     // mov [rbp+0x10], -2 (dead store); mov esi, r9d; mov r14, r8; mov rbx, rdx; mov rdi, rcx
     // mov r8, [r8]; movzx r9d, byte [r14+8]; mov rcx, [rdx]
@@ -78,7 +82,8 @@ uintptr_t sub_e86fd80(void* self, void* arg1, void* arg2, void* arg3, void* stac
         &output,                                    // rdx = &output
         reinterpret_cast<uintptr_t>(a2r8->f0[0]),   // r8 = arg2->f0[0]
         static_cast<uintptr_t>(                     // r9 = byte [arg2+8]
-            *reinterpret_cast<const std::uint8_t*>(&a2r8->f0[1])));
+            *reinterpret_cast<const std::uint8_t*>(&a2r8->f0[1])),
+        static_cast<uintptr_t>(1));                 // [rsp+0x20] = 1: 5th argument
     if (output.status != 1) {
         goto L_0xe86feaa;
     }
@@ -154,7 +159,6 @@ uintptr_t sub_e86fd80(void* self, void* arg1, void* arg2, void* arg3, void* stac
     }
 
     // 0xe86fe63..0xe86fe8f: basic block 9
-    L_0xe86fe5d:
     // movzx edx, word [rdx+0x32]; [rbp]=sil; [rbp+2]=cx; [rbp+4]=0; [rbp+6]=dx
     // [rbp+8]=eax; [rbp+0xC]=0; r8=rbp; rcx=rdi; edx=esi; call sub_e86f700
     {
@@ -192,20 +196,20 @@ uintptr_t sub_e86fd80(void* self, void* arg1, void* arg2, void* arg3, void* stac
     // add rsp, 0x98; pop rbx/rdi/rsi/r14/r15/rbp; ret  (rax == result)
     return result;
 
-    // 0xe86feba..0xe86fec0: basic block 13 (abort path: sub_1166e0 never returns)
+    // 0xe86feba..0xe86fec0: basic block 13 (abort path: sub_1166e0 does not return)
     L_0xe86feba:
     sub_1166e0();
-    __assume(false);
+    return result;
 
-    // 0xe86fec0..0xe86fec6: basic block 14 (sub_1a2800 never returns)
+    // 0xe86fec0..0xe86fec6: basic block 14 (sub_1a2800 does not return)
     L_0xe86fec0:
     sub_1a2800();
-    __assume(false);
+    return result;
 
     // 0xe86fec6..0xe86fecd: basic block 15 (sub_1a2800, then int3 at the function end)
     L_0xe86fec6:
     sub_1a2800();
-    __assume(false);
+    return result;
 }
 
 } // namespace native::helpers

@@ -1,0 +1,446 @@
+=== signature
+uintptr_t sub_bc56c70(void* self, void* arg1, void* arg2)
+=== top
+#include <cstring>
+
+namespace bc56c70_impl {
+
+struct Ctrl { void* vt; std::uint32_t uses; std::uint32_t weaks; };
+struct Obj  { std::uint8_t pad[0x10]; std::uint16_t ref; std::uint8_t flag; };
+struct Pair { void* ptr; void* ctrl; std::uint8_t enabled; std::uint8_t pad[7]; };
+struct Str  { char buf[0x10]; std::size_t size; std::size_t cap; };
+struct Desc { std::uint8_t hdr[0x18]; Str name; std::uint32_t h; std::uint16_t h2; std::uint8_t pad[2]; };
+static_assert(sizeof(Desc) == 0x40, "desc");
+static_assert(offsetof(Desc, name) == 0x18, "name");
+static_assert(offsetof(Desc, h) == 0x38, "handle");
+
+static void ctrl_add(void* p) {
+    if (!p) return;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(p) + 8));
+}
+
+static void ctrl_rel(void* p) {
+    if (!p) return;
+    Ctrl* c = reinterpret_cast<Ctrl*>(p);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&c->uses)) != 0) return;
+    void** vt = *reinterpret_cast<void***>(p);
+    reinterpret_cast<void(*)(void*)>(vt[0])(p);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&c->weaks)) == 0)
+        reinterpret_cast<void(*)(void*)>(vt[1])(p);
+}
+
+static void* game_alloc(std::size_t n) {
+    void* a = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+    void** vt = *reinterpret_cast<void***>(a);
+    return reinterpret_cast<void*(*)(void*, std::size_t)>(vt[1])(a, n);
+}
+
+static void game_free(void* p, std::size_t n) {
+    reinterpret_cast<void(*)(void*, std::size_t, void*, void*)>(native::imageBase() + 0xe935700)(p, n, nullptr, nullptr);
+}
+
+static void free_str(Str* s) {
+    if (s->cap < 0x10) return;
+    std::uint8_t* p = reinterpret_cast<std::uint8_t*>(s->buf);
+    std::uint64_t n = s->cap + 1;
+    if (n >= 0x1000) {
+        std::uint64_t h = *reinterpret_cast<std::uint64_t*>(p - 8);
+        std::uint8_t* q = p - 8;
+        if (static_cast<std::uint64_t>(q - reinterpret_cast<std::uint8_t*>(h)) >= 0x20) {
+            native::gameData<void(*)(void*, void*, void*, void*, void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, nullptr);
+            return;
+        }
+        n = s->cap + 0x28;
+        p = reinterpret_cast<std::uint8_t*>(h);
+    }
+    game_free(p, static_cast<std::size_t>(n));
+}
+
+static void acquire_global() {
+    volatile std::int32_t* g = reinterpret_cast<volatile std::int32_t*>(native::imageBase() + 0x129C13C0);
+    std::uint32_t idx = *reinterpret_cast<std::uint32_t*>(native::imageBase() + 0x128767C8);
+    std::uint64_t tls = __readgsqword(0x58);
+    void* lock = *reinterpret_cast<void**>(tls + static_cast<std::uint64_t>(idx) * 8);
+    if (*g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(lock) + 4)) {
+        reinterpret_cast<void(*)(void*)>(native::imageBase() + 0xe938cb0)(const_cast<std::int32_t*>(g));
+        if (*g == -1) {
+            reinterpret_cast<void(*)(void*)>(native::imageBase() + 0xe935740)(reinterpret_cast<void*>(native::imageBase() + 0x4E05030));
+            reinterpret_cast<void(*)(void*)>(native::imageBase() + 0xe938d70)(const_cast<std::int32_t*>(g));
+        }
+    }
+}
+
+static std::uint8_t obj_touch(void* p) {
+    Obj* o = reinterpret_cast<Obj*>(p);
+    acquire_global();
+    _InterlockedIncrement16(reinterpret_cast<volatile short*>(&o->ref));
+    return o->flag;
+}
+
+static void call9d(Str* s, std::size_t n, void* a2, const char* text) {
+    reinterpret_cast<void(*)(void*, std::size_t, void*, const char*)>(native::imageBase() + 0x9d6d0)(s, n, a2, text);
+}
+
+static void set_name2(Str* s, void* a2, const char* text) {
+    if (s->cap >= 0x19) {
+        std::memcpy(s->buf, text, 16);
+        std::memcpy(s->buf + 9, text + 9, 16);
+        s->buf[0x19] = 0;
+        s->size = 0x19;
+    } else {
+        call9d(s, 0x19, a2, text);
+    }
+}
+
+static std::uintptr_t run(void* self_, void* arg1, void* arg2) {
+    std::uint8_t* self = reinterpret_cast<std::uint8_t*>(self_);
+    Pair* A = reinterpret_cast<Pair*>(self + 8);
+    Pair* B = reinterpret_cast<Pair*>(self + 0x20);
+    std::uint8_t* result = self + 0x38;
+
+    std::uint8_t dil = 0;
+    if (A->enabled == 1 && A->ptr) dil = obj_touch(A->ptr);
+    if (B->enabled == 1 && B->ptr) {
+        dil &= obj_touch(B->ptr);
+        if (dil & 1) {
+            std::uint8_t af = A->enabled;
+            if (af != B->enabled) {
+                Pair* src = af ? A : B;
+                Pair* dst = af ? B : A;
+                dst->ptr = nullptr;
+                dst->ctrl = nullptr;
+                if (src->ctrl) ctrl_add(src->ctrl);
+                dst->ptr = src->ptr;
+                dst->ctrl = src->ctrl;
+                dst->enabled = 1;
+                if (src->enabled == 1) {
+                    ctrl_rel(src->ctrl);
+                    src->enabled = 0;
+                }
+                *result = 1;
+                return 0;
+            }
+            if (af != 0)
+                reinterpret_cast<void(*)(void*, void*)>(native::imageBase() + 0xbc55ea0)(A, B);
+            *result = 1;
+            return 0;
+        }
+    }
+
+    alignas(16) std::uint8_t stack[0x120] = {};
+    std::uint8_t* rbp = stack + 0x80;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x90) = 0xFFFFFFFFFFFFFFFEULL;
+    *reinterpret_cast<void**>(rbp + 0x48) = arg1;
+
+    Desc* d1 = reinterpret_cast<Desc*>(rbp + 8);
+    Desc* d2 = reinterpret_cast<Desc*>(rbp + 0x50);
+    std::memset(d1, 0, sizeof(Desc));
+    *reinterpret_cast<std::uint64_t*>(d1->hdr + 0x00) = 0x100000001ULL;
+    *reinterpret_cast<std::uint32_t*>(d1->hdr + 0x08) = 0x29;
+    d1->hdr[0x0B] = 0;
+    *reinterpret_cast<std::uint64_t*>(d1->hdr + 0x10) = 0x100000001ULL;
+    d1->name.size = 0;
+    d1->name.cap = 0xF;
+    std::memset(d1->name.buf, 0, 16);
+    call9d(&d1->name, 0x19, arg2, reinterpret_cast<const char*>(native::imageBase() + 0xF7E4090));
+    d1->h = 8;
+
+    reinterpret_cast<void(*)(void*, void*)>(native::imageBase() + 0xbc431b0)(rbp + 0x50, d1);
+
+    Pair p1 = {};
+    reinterpret_cast<void(*)(void*, void*, void*)>(native::imageBase() + 0x56bd700)(arg1, &p1, rbp + 0x50);
+    void* np1 = p1.ptr;
+    void* nc1 = p1.ctrl;
+    p1.ptr = nullptr;
+    p1.ctrl = nullptr;
+
+    if (A->enabled == 1) {
+        if (nc1) ctrl_add(nc1);
+        A->ptr = np1;
+        void* old = A->ctrl;
+        A->ctrl = nc1;
+        ctrl_rel(old);
+    } else {
+        A->ptr = nullptr;
+        A->ctrl = nullptr;
+        if (nc1) ctrl_add(nc1);
+        A->ptr = np1;
+        A->ctrl = nc1;
+        A->enabled = 1;
+    }
+    ctrl_rel(nc1);
+    ctrl_rel(p1.ctrl);
+
+    free_str(reinterpret_cast<Str*>(rbp + 0x68));
+
+    std::memcpy(d2->hdr, d1->hdr, 16);
+    *reinterpret_cast<std::uint64_t*>(d2->hdr + 0x10) = *reinterpret_cast<std::uint64_t*>(d1->hdr + 0x10);
+    d2->name.size = 0;
+    d2->name.cap = 0;
+    std::memset(d2->name.buf, 0, 16);
+
+    std::size_t n = d1->name.size;
+    const char* src = d1->name.cap >= 0x10 ? *reinterpret_cast<const char**>(d1->name.buf) : d1->name.buf;
+    if (n <= 0xF) {
+        d2->name.size = n;
+        d2->name.cap = 0xF;
+        std::memcpy(d2->name.buf, src, 16);
+    } else {
+        std::size_t rdx = n | 0xF;
+        std::size_t rdi = rdx >= 0x17 ? rdx : 0x16;
+        void* p = nullptr;
+        if (rdx >= 0xFFF) {
+            p = game_alloc(rdi + 0x28);
+            if (!p) reinterpret_cast<void(*)(std::size_t)>(native::imageBase() + 0x9bc830)(rdi + 0x28);
+            std::uint8_t* raw = reinterpret_cast<std::uint8_t*>(p);
+            std::uint8_t* al = reinterpret_cast<std::uint8_t*>((reinterpret_cast<std::uintptr_t>(raw) + 0x27) & ~static_cast<std::uintptr_t>(0x1F));
+            *reinterpret_cast<void**>(al - 8) = raw;
+            *reinterpret_cast<void**>(d2->name.buf) = al;
+            p = al;
+        } else {
+            p = game_alloc(rdi + 1);
+            if (!p) reinterpret_cast<void(*)(std::size_t)>(native::imageBase() + 0x9bc830)(rdi + 1);
+            *reinterpret_cast<void**>(d2->name.buf) = p;
+        }
+        d2->name.size = n;
+        d2->name.cap = rdi;
+        std::memcpy(p, src, n + 1);
+    }
+    d2->h = d1->h;
+    d2->h2 = d1->h2;
+
+    set_name2(&d2->name, arg2, reinterpret_cast<const char*>(native::imageBase() + 0xF7DDB80));
+
+    reinterpret_cast<void(*)(void*, void*)>(native::imageBase() + 0xbc431b0)(rbp - 0x50, d2);
+
+    Pair p2 = {};
+    reinterpret_cast<void(*)(void*, void*, void*)>(native::imageBase() + 0x56bd700)(arg1, &p2, rbp - 0x50);
+    void* np2 = p2.ptr;
+    void* nc2 = p2.ctrl;
+    p2.ptr = nullptr;
+    p2.ctrl = nullptr;
+
+    if (B->enabled == 1) {
+        if (nc2) ctrl_add(nc2);
+        B->ptr = np2;
+        void* old = B->ctrl;
+        B->ctrl = nc2;
+        ctrl_rel(old);
+    } else {
+        B->ptr = nullptr;
+        B->ctrl = nullptr;
+        if (nc2) ctrl_add(nc2);
+        B->ptr = np2;
+        B->ctrl = nc2;
+        B->enabled = 1;
+    }
+    ctrl_rel(nc2);
+    ctrl_rel(p2.ctrl);
+
+    free_str(reinterpret_cast<Str*>(rbp - 0x38));
+    *result = 0;
+    free_str(&d2->name);
+    free_str(&d1->name);
+    return 0xF;
+}
+
+} // namespace bc56c70_impl
+
+=== locals
+
+=== block 0
+return static_cast<uintptr_t>(bc56c70_impl::run(self, arg1, arg2));
+=== block 1
+;
+=== block 2
+;
+=== block 3
+;
+=== block 4
+;
+=== block 5
+;
+=== block 6
+;
+=== block 7
+;
+=== block 8
+;
+=== block 9
+;
+=== block 10
+;
+=== block 11
+;
+=== block 12
+;
+=== block 13
+;
+=== block 14
+;
+=== block 15
+;
+=== block 16
+;
+=== block 17
+;
+=== block 18
+;
+=== block 19
+;
+=== block 20
+;
+=== block 21
+;
+=== block 22
+;
+=== block 23
+;
+=== block 24
+;
+=== block 25
+;
+=== block 26
+;
+=== block 27
+;
+=== block 28
+;
+=== block 29
+;
+=== block 30
+;
+=== block 31
+;
+=== block 32
+;
+=== block 33
+;
+=== block 34
+;
+=== block 35
+;
+=== block 36
+;
+=== block 37
+;
+=== block 38
+;
+=== block 39
+;
+=== block 40
+;
+=== block 41
+;
+=== block 42
+;
+=== block 43
+;
+=== block 44
+;
+=== block 45
+;
+=== block 46
+;
+=== block 47
+;
+=== block 48
+;
+=== block 49
+;
+=== block 50
+;
+=== block 51
+;
+=== block 52
+;
+=== block 53
+;
+=== block 54
+;
+=== block 55
+;
+=== block 56
+;
+=== block 57
+;
+=== block 58
+;
+=== block 59
+;
+=== block 60
+;
+=== block 61
+;
+=== block 62
+;
+=== block 63
+;
+=== block 64
+;
+=== block 65
+;
+=== block 66
+;
+=== block 67
+;
+=== block 68
+;
+=== block 69
+;
+=== block 70
+;
+=== block 71
+;
+=== block 72
+;
+=== block 73
+;
+=== block 74
+;
+=== block 75
+;
+=== block 76
+;
+=== block 77
+;
+=== block 78
+;
+=== block 79
+;
+=== block 80
+;
+=== block 81
+;
+=== block 82
+;
+=== block 83
+;
+=== block 84
+;
+=== block 85
+;
+=== block 86
+;
+=== block 87
+;
+=== block 88
+;
+=== block 89
+;
+=== block 90
+;
+=== block 91
+;
+=== block 92
+;
+=== block 93
+;
+=== block 94
+;
+=== block 95
+;
+=== block 96
+;
+=== block 97
+;

@@ -2,6 +2,7 @@
 #include "sub_e81b3b0.h"
 
 #include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_eec59e0.h"
 
 
 // Layout constants live in sub_e81b3b0.h; cross-check the target model here [V].
@@ -22,12 +23,6 @@ native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
 // loaded from a vtable slot just before each call (0xe81b3d4 / 0xe81b429 / 0xe81b475).
 // So each is a guarded virtual call; expressing it as the resolved vtable-slot invocation
 // is exactly what the jmp-rax thunk chain does.
-
-// 0xEEC59E0: _Xbad_function_call (class lift, but called as a boundary here). It is
-// reached only from the per-element null check at 0xe81b420 / 0xe81b470 and never returns.
-extern "C" void sub_eec59e0();
-
-// no unresolved calls.
 
 } // namespace
 

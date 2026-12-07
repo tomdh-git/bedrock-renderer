@@ -25,6 +25,8 @@ uintptr_t sub_c25f960(uintptr_t rcx);
 uintptr_t sub_c288880(uintptr_t rcx);
 uintptr_t sub_c288990(uintptr_t rcx);
 uintptr_t sub_c28d3e0(uintptr_t rcx);
+uintptr_t sub_c29f820(uintptr_t rcx, uintptr_t rdx);
+uintptr_t sub_c28d3e0(uintptr_t rcx);
 uintptr_t sub_9e61c0(uintptr_t rcx);
 uintptr_t sub_c26b060(uintptr_t rcx);
 uintptr_t sub_eec6ec0(uintptr_t r8, uintptr_t rcx, uintptr_t rdx);
@@ -91,7 +93,7 @@ struct ChunkState_66232b0_c00 {
     uint8_t frame[0x1AA8];  // full stack frame for simplicity
 };
 
-static_assert(sizeof(ChunkState_66232b0_c00) == 0x48 + 0x1AA8, "ChunkState_66232b0_c00 size");
+static_assert(sizeof(ChunkState_66232b0_c00) == 0x68 + 0x1AA8, "ChunkState_66232b0_c00 size");
 static_assert(offsetof(ChunkState_66232b0_c00, rbp) == 0x00, "rbp offset");
 static_assert(offsetof(ChunkState_66232b0_c00, rbx) == 0x08, "rbx offset");
 static_assert(offsetof(ChunkState_66232b0_c00, rsi) == 0x10, "rsi offset");
