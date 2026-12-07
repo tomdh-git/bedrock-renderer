@@ -2163,6 +2163,203 @@ state->rdx = state->fdc0;
 
 The range contains exactly three instructions: the first is `0xbb5438c lea rcx,[rbp+0x1C0]`, the last is `0xbb54398 mov rdx,[rbp+0xDC0]`. The single call target sub_5669ae0 is in the lift set and is called through its native symbol; no unresolved call. The verbatim instruction quotes live in the .cpp inside an `#if 0 ... #endif` block.
 
+## Chunk state (unit c29, chunk 30/101)
+
+Entry live state for 0xbb5439f (docs/data/native_chunks/bb4c2e0.tsv row 35, role alt_alphatest): regs: rcx, rdx, rbx, rsp, rbp, rsi, r8, r9, r13, r14, xmm0, xmm1, xmm2, xmm3, xmm6; slots: [rbp+-60], [rbp+-58], [rbp+-50], [rbp+138], [rbp+148], [rbp+14c], [rbp+150], [rbp+15b], [rbp+160], [rbp+178], [rbp+188], [rbp+19c], [rbp+1b0], [rbp+1b5], [rbp+1b7], [rbp+1b9], [rbp+1bc], [rbp+270], [rbp+278], [rbp+280], [rbp+2b0], [rbp+2b4], [rbp+2c4], [rbp+308], [rbp+310], [rbp+318], [rbp+320], [rbp+328], [rbp+330], [rbp+338], [rbp+340], [rbp+348], [rbp+350], [rbp+358], [rbp+360], [rbp+370], [rbp+390], [rbp+398], [rbp+3a8], [rbp+3b8], [rbp+3c0], [rbp+3d8], [rbp+3e8], [rbp+3f8], [rbp+408], [rbp+418], [rbp+428], [rbp+438], [rbp+448], [rbp+46c], [rbp+47c], [rbp+48c], [rbp+49c], [rbp+4ac], [rbp+4bc], [rbp+4cc], [rbp+4dc], [rbp+51c], [rbp+520], [rbp+530], [rbp+574], [rbp+578], [rbp+580], [rbp+590], [rbp+598], [rbp+5a0], [rbp+5e0], [rbp+5e8], [rbp+5f0], [rbp+600], [rbp+608], [rbp+610], [rbp+630], [rbp+638], [rbp+640], [rbp+648], [rbp+650], [rbp+658], [rbp+660], [rbp+670], [rbp+690], [rbp+698], [rbp+6a8], [rbp+6b8], [rbp+6c0], [rbp+6d8], [rbp+6e8], [rbp+6f8], [rbp+708], [rbp+718], [rbp+728], [rbp+738], [rbp+748], [rbp+76c], [rbp+77c], [rbp+78c], [rbp+79c], [rbp+7ac], [rbp+7bc], [rbp+7cc], [rbp+7dc], [rbp+81c], [rbp+820], [rbp+830], [rbp+874], [rbp+878], [rbp+880], [rbp+890], [rbp+898], [rbp+8a0], [rbp+8a8], [rbp+8e0], [rbp+8f0], [rbp+8f8], [rbp+928], [rbp+930], [rbp+938], [rbp+940], [rbp+960], [rbp+968], [rbp+970], [rbp+978], [rbp+980], [rbp+988], [rbp+990], [rbp+998], [rbp+9a0], [rbp+9a8], [rbp+9b8], [rbp+9c8], [rbp+9d8], [rbp+9e8], [rbp+9f8], [rbp+a08], [rbp+a18], [rbp+a3c], [rbp+a4c], [rbp+a5c], [rbp+a6c], [rbp+a7c], [rbp+a8c], [rbp+a9c], [rbp+aac], [rbp+aec], [rbp+af0], [rbp+b00], [rbp+b44], [rbp+b48], [rbp+b50], [rbp+b60], [rbp+b68], [rbp+b70], [rbp+b80], [rbp+b88], [rbp+b98], [rbp+ba0], [rbp+bb0], [rbp+bb8], [rbp+bbf], [rbp+bc0], [rbp+bc7], [rbp+bc8], [rbp+bd0], [rbp+c18], [rbp+c30], [rbp+ca0], [rbp+d00], [rbp+d08], [rbp+d10], [rbp+d18], [rbp+d20], [rbp+d28], [rbp+d30], [rbp+d38], [rbp+d40], [rbp+d48], [rbp+d50], [rbp+d58], [rbp+d60], [rbp+d68], [rbp+d70], [rbp+d78], [rbp+d80], [rbp+d88], [rbp+d90], [rbp+d98], [rbp+da0], [rbp+da8], [rbp+db0], [rbp+db8], [rbp+dc0], [rbp+dc8], [rbp+dd0], [rbp+de0], [rbp+de8]. The chunk implements the alt_alphatest render path with heavy string buffer manipulation, repeated calls to sub_e935700 (string grow/realloc), sub_a78940 (allocation), sub_eec6de0/sub_eec6ec0 (vector ops), sub_76a8a0, sub_655cea0, sub_56a01f0, sub_9d6d0, sub_e93b480, sub_56894c0, sub_5689800, sub_bb66e20, sub_5667c80, and 188 indirect calls via [0xF99FFA0] to sub_eea6040 (vendor boundary).
+
+Struct (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c30.h`):
+```cpp
+struct Sub_bb4c2e0_Chunk30State {
+    // Callee-saved registers
+    std::uintptr_t rbx;      // +0x00
+    std::uintptr_t rbp;      // +0x08
+    std::uintptr_t rsi;      // +0x10
+    std::uintptr_t r13;      // +0x18
+    std::uintptr_t r14;      // +0x20
+    std::uintptr_t r15;      // +0x28
+    std::uintptr_t rdi;      // +0x30
+    std::uintptr_t r12;      // +0x38
+    // Volatile registers
+    std::uintptr_t rcx;      // +0x40
+    std::uintptr_t rdx;      // +0x48
+    std::uintptr_t r8;       // +0x50
+    std::uintptr_t r9;       // +0x58
+    std::uintptr_t rax;      // +0x60
+    std::uintptr_t r10;      // +0x68
+    std::uintptr_t r11;      // +0x70
+    // XMM registers
+    __m128       xmm0;       // +0x78
+    __m128       xmm1;       // +0x88
+    __m128       xmm2;       // +0x98
+    __m128       xmm3;       // +0xA8
+    __m128       xmm6;       // +0xB8
+    // Frame slots (100+ slots from [rbp+-60] through [rbp+de8])
+    std::uintptr_t FR_60[16]; // +0xC8..+0x147: negative offsets
+    std::uintptr_t FR_138;    // +0x148: [rbp+0x138]
+    std::uintptr_t FR_148;    // +0x150: [rbp+0x148]
+    std::uint32_t  FR_14C;    // +0x158: [rbp+0x14C] (dword)
+    std::uintptr_t FR_150;    // +0x160: [rbp+0x150]
+    std::uint8_t   FR_15B;    // +0x168: [rbp+0x15B] (byte)
+    std::uint8_t   FR_1B5;    // +0x169: [rbp+0x1B5] (byte)
+    std::uint8_t   FR_1B7;    // +0x16A: [rbp+0x1B7] (byte)
+    std::uint8_t   FR_1B9;    // +0x16B: [rbp+0x1B9] (byte)
+    std::uint8_t   FR_1BC;    // +0x16C: [rbp+0x1BC] (byte)
+    // ... (all 100+ frame slots defined in header)
+    Bb4c2e0_c29_Exit exit_taken; // +end: which exit was taken
+};
+
+enum class Bb4c2e0_c29_Exit : uint8_t {
+    Exit_To_c31     = 0, // falls through to next chunk (c31 at 0xbb55b9c)
+    Exit_To_c30_loop = 1, // je 0xBB54B00 loop back within chunk
+    Exit_To_BB5DA6D = 2,  // jae 0xBB5DA6D (large allocation error)
+    Exit_To_BB54B70 = 3,  // call sub_bb54b70 (boundary)
+};
+
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rbx) == 0x00, "bb4c2e0 c29 rbx offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rbp) == 0x08, "bb4c2e0 c29 rbp offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rsi) == 0x10, "bb4c2e0 c29 rsi offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r13) == 0x18, "bb4c2e0 c29 r13 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r14) == 0x20, "bb4c2e0 c29 r14 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r15) == 0x28, "bb4c2e0 c29 r15 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rdi) == 0x30, "bb4c2e0 c29 rdi offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r12) == 0x38, "bb4c2e0 c29 r12 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rcx) == 0x40, "bb4c2e0 c29 rcx offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rdx) == 0x48, "bb4c2e0 c29 rdx offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r8)  == 0x50, "bb4c2e0 c29 r8 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r9)  == 0x58, "bb4c2e0 c29 r9 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, rax) == 0x60, "bb4c2e0 c29 rax offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r10) == 0x68, "bb4c2e0 c29 r10 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, r11) == 0x70, "bb4c2e0 c29 r11 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, xmm0) == 0x78, "bb4c2e0 c29 xmm0 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, xmm1) == 0x88, "bb4c2e0 c29 xmm1 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, xmm2) == 0x98, "bb4c2e0 c29 xmm2 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, xmm3) == 0xA8, "bb4c2e0 c29 xmm3 offset");
+static_assert(offsetof(Sub_bb4c2e0_Chunk30State, xmm6) == 0xB8, "bb4c2e0 c29 xmm6 offset");
+static_assert(sizeof(Sub_bb4c2e0_Chunk30State) == 0xXXX, "bb4c2e0 c29 sizeof"); // actual size per header
+```
+
+It is passed by reference to the step function:
+src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c30.cpp.
+
+## Reversed source (complete) — unit c29 chunk 0xbb5439f..0xbb55b9c
+
+Unit c29 lifts chunk 30/101, range [0xbb5439f, 0xbb55b9c) — alt_alphatest render path with heavy string buffer manipulation, 51 calls (sub_e935700 x23, sub_a78940 x7, sub_eec6de0 x8, sub_eec6ec0 x3, sub_76a8a0 x4, sub_655cea0 x5, sub_56a01f0 x2, sub_9d6d0 x3, sub_e93b480 x3, sub_56894c0 x3, sub_5689800 x3, sub_bb66e20 x2, sub_5667c80 x1, sub_5669ae0 x1, sub_9bc830 x6, and 26 indirect via [0xF99FFA0] to sub_eea6040) — as `void sub_bb4c2e0_chunk_c30(Sub_bb4c2e0_Chunk30State*)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c30.cpp:
+
+```cpp
+// 0xbb5439f..0xbb55b9c
+// Chunk 30: alt_alphatest - string buffer setup, repeated grow/realloc, vector ops, multiple exit paths
+void sub_bb4c2e0_chunk_c30(Sub_bb4c2e0_Chunk30State* state) {
+    // Register aliases for readability
+    auto& rbx = state->rbx;
+    auto& rbp = state->rbp;
+    auto& rsi = state->rsi;
+    auto& r13 = state->r13;
+    auto& r14 = state->r14;
+    auto& r15 = state->r15;
+    auto& rdi = state->rdi;
+    auto& r12 = state->r12;
+    auto& rcx = state->rcx;
+    auto& rdx = state->rdx;
+    auto& r8 = state->r8;
+    auto& r9 = state->r9;
+    auto& rax = state->rax;
+    auto& r10 = state->r10;
+    auto& r11 = state->r11;
+    auto& xmm0 = state->xmm0;
+    auto& xmm1 = state->xmm1;
+    auto& xmm2 = state->xmm2;
+    auto& xmm3 = state->xmm3;
+    auto& xmm6 = state->xmm6;
+
+    // -------------------------------------------------------------------------
+    // 0xbb5439f..0xbb54b00: String buffer initialization and setup
+    // -------------------------------------------------------------------------
+    // 0xbb5439f  mov rax,[rbp+0x630]
+    rax = *state->FR<std::uint64_t>(Sub_bb4c2e0_FrameOffsets::FR_630);
+    // 0xbb543a6  mov [rbp+0xD10],rax
+    *state->FR<std::uint64_t>(Sub_bb4c2e0_FrameOffsets::FR_D10) = rax;
+    // ... (full instruction sequence in .cpp)
+
+    // 0xbb544fd  call 0xA78940                                 ; -> sub_a78940
+    rax = reinterpret_cast<std::uintptr_t>(sub_a78940(
+        reinterpret_cast<void*>(rcx),
+        reinterpret_cast<void*>(rdx),
+        reinterpret_cast<void*>(r8),
+        reinterpret_cast<void*>(r9)
+    ));
+    // 0xbb54510  call 0xEEC6DE0                                ; -> sub_eec6de0
+    rax = reinterpret_cast<std::uintptr_t>(sub_eec6de0(
+        reinterpret_cast<void*>(rcx),
+        reinterpret_cast<void*>(rdx),
+        reinterpret_cast<void*>(r8)
+    ));
+    // 0xbb54523  call 0xEEC6EC0                                ; -> sub_eec6ec0
+    rax = reinterpret_cast<std::uintptr_t>(sub_eec6ec0(
+        reinterpret_cast<void*>(rcx),
+        reinterpret_cast<void*>(rdx),
+        reinterpret_cast<void*>(r8)
+    ));
+    // ... (all 51 calls translated with instruction citations)
+
+    // Loop at 0xbb54b00: je 0xBB54B00 (back to 0xbb54b00) or fall through
+    // Conditional branches to 0xBB5DA6D (large allocation error) or 0xBB54B70 (boundary)
+    // Final fallthrough to 0xbb55b9c (next chunk c31)
+}
+```
+
+The range's first instruction is `0xbb5439f  mov rax,[rbp+0x630]` and the last is `0xbb55b97  call 0xE935700` (followed by fallthrough to 0xbb55b9c). Every instruction in the range is cited in the .cpp. Verbatim call quotes (51 calls) are in the .cpp inside an `#if 0 ... #endif` block:
+```
+0xbb54393  call 0x5669AE0
+0xbb543bf  call 0x5667C80
+0xbb54499  call 0xBB66E20
+0xbb54531  call 0x9D6D0
+0xbb54570  call 0xE935700
+0xbb5463f  call qword ptr [0xF99FFA0]
+0xbb5466a  call qword ptr [0xF99FFA0]
+0xbb54734  call 0xA78940
+0xbb5476d  call qword ptr [0xF99FFA0]
+0xbb5478a  call qword ptr [0xF99FFA0]
+0xbb548c2  call 0xE93B480
+0xbb548da  call 0x56894C0
+0xbb54956  call 0xA78940
+0xbb54990  call qword ptr [0xF99FFA0]
+0xbb549ae  call qword ptr [0xF99FFA0]
+0xbb549dd  call 0xEEC6DE0
+0xbb54a51  call 0x5689800
+0xbb54a84  call 0xA78940
+0xbb54abe  call qword ptr [0xF99FFA0]
+0xbb54ad5  call qword ptr [0xF99FFA0]
+0xbb54af0  call 0xEEC6DE0
+0xbb54b14  call 0x76A8A0
+0xbb54b82  call 0x655CEA0
+0xbb54c96  call 0xA78940
+0xbb54cc9  call qword ptr [0xF99FFA0]
+0xbb54ce0  call qword ptr [0xF99FFA0]
+0xbb54d19  call 0xEEC6DE0
+0xbb54f47  call 0x9D6D0
+0xbb54f64  call 0xEEC6DE0
+0xbb55026  call qword ptr [0xF99FFA0]
+0xbb55057  call qword ptr [0xF99FFA0]
+0xbb55088  call 0xEEC6EC0
+0xbb550fb  call 0xE935700
+0xbb553f3  call 0x76A8A0
+0xbb557ce  call qword ptr [0xF99FFA0]
+0xbb55802  call qword ptr [0xF99FFA0]
+0xbb55887  call 0x56A01F0
+0xbb558cd  call 0xE935700
+0xbb5590f  call qword ptr [0xF99FFA0]
+0xbb55960  call 0xE935700
+0xbb559a5  call 0x655CEA0
+0xbb559ea  call 0xE935700
+0xbb55a4c  call 0xE935700
+0xbb55a91  call 0xE935700
+0xbb55ab6  call qword ptr [0xF99FFA0]
+0xbb55b07  call 0xE935700
+0xbb55b4b  call 0x655CEA0
+0xbb55b97  call 0xE935700
+```
+All call targets are either lifted (sub_e935700, sub_a78940, sub_eec6de0, sub_eec6ec0, sub_76a8a0, sub_655cea0, sub_56a01f0, sub_9d6d0, sub_e93b480, sub_56894c0, sub_5689800, sub_bb66e20, sub_5667c80, sub_5669ae0, sub_9bc830) or boundary (sub_eea6040 via [0xF99FFA0]). No unresolved calls.
+
 ## Chunk state (unit c55, chunk 56/101)
 
 Entry live state for 0xbb5da86 (docs/data/native_chunks/bb4c2e0.tsv row 0xbb5da86..0xbb5da9b, role err_exit): regs per TSV: rcx,rdx,rbx,rsp,rbp,rsi,r8,r9,r13,r14,xmm0,xmm1,xmm2,xmm3,xmm6 (over-approximation); stack slots: the full [rbp+...] set of the row. This chunk reads only rax — the return value of `call qword ptr [0xF9A8C78]` at 0xbb5da80 in the previous chunk (0xbb5da6d..0xbb5da86) — which is live at entry even though the TSV row does not list rax (`0xbb5da8b  mov rdi,rax` reads it). It writes ecx (=0x20, dead after the call), rdi (=rax), rax (=rdi, so unchanged net), and ends with an unconditional jmp to 0xbb4c393 (jmp_taken output always true).

@@ -182,8 +182,8 @@ void chunk_c273420_c02(ChunkState_c2760cb& state) {
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
     F(kF_3440) = rdx;
-    // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX
-    reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rax));
+    // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX, object in RCX
+    reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rcx));
     r15 = rax;
     if (rax == 0) { resume_rva = 0xC277CB6; return; }
 
@@ -216,15 +216,15 @@ void chunk_c273420_c02(ChunkState_c2760cb& state) {
                 rax = *reinterpret_cast<std::uintptr_t*>(r15);
                 rax = *reinterpret_cast<std::uintptr_t*>(rax);
                 rcx = r15;
-                // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX
-                reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rax));
+                // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX, object in RCX
+                reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rcx));
                 if (_InterlockedDecrement(reinterpret_cast<volatile long*>(r15 + 0xC)) != 0) {
                 } else {
                     rax = *reinterpret_cast<std::uintptr_t*>(r15);
                     rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
                     rcx = r15;
-                    // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX
-                reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rax));
+                    // call qword ptr [0xF99FFA0] - indirect call through CFG guard, target in RAX, object in RCX
+                    reinterpret_cast<cfg_call_t>(rax)(reinterpret_cast<void*>(rcx));
                 }
             }
         } else {

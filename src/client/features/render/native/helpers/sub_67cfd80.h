@@ -217,9 +217,6 @@ static_assert(offsetof(sub_67cfd80_rsp, f20) == 0x20, "sub_0x67cfd80 rsp+0x20 fi
 static_assert(offsetof(sub_67cfd80_rsp, f80) == 0x80, "sub_0x67cfd80 rsp+0x80 field");
 static_assert(sizeof(sub_67cfd80_rsp) >= 0x81, "sub_0x67cfd80 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x67cfd80  push rbp; 0x67cfd81  push r15; 0x67cfd83  push r14; 0x67cfd85  push r12
-uintptr_t sub_67cfd80(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void* sub_67cfd80(void* self, void* arg2, void* arg3, void* arg4);
 
 } // namespace native::helpers

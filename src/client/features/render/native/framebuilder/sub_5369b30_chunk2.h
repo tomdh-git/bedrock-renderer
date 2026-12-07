@@ -34,29 +34,35 @@ namespace boundary {
     void* sub_8da480(void* rcx, void* rdx);     // 0x8DA480 - other-subsystem
 }
 
-// Data slot addresses (read at call time)
-static constexpr uintptr_t DATA_F99FFA0 = 0xF99FFA0;  // sub_eea6040 guard
-static constexpr uintptr_t DATA_128C4FD0 = 0x128C4FD0;
-static constexpr uintptr_t DATA_128C5030 = 0x128C5030;
-static constexpr uintptr_t DATA_128C5038 = 0x128C5038;
-static constexpr uintptr_t DATA_128C5040 = 0x128C5040;
-static constexpr uintptr_t DATA_128C5048 = 0x128C5048;
-static constexpr uintptr_t DATA_EEC8060  = 0xEEC8060;
-static constexpr uintptr_t DATA_F0EB434  = 0xF0EB434;
-static constexpr uintptr_t DATA_F246E00  = 0xF246E00;
-static constexpr uintptr_t DATA_F0FFAA0  = 0xF0FFAA0;
-static constexpr uintptr_t DATA_EFD3400  = 0xEFD3400;
-static constexpr uintptr_t DATA_EFD32F0  = 0xEFD32F0;
-static constexpr uintptr_t DATA_F2050B4  = 0xF2050B4;
-static constexpr uintptr_t DATA_1233E1A8 = 0x1233E1A8;
-static constexpr uintptr_t DATA_F19B550  = 0xF19B550;
-static constexpr uintptr_t DATA_F246E20  = 0xF246E20;
-static constexpr uintptr_t DATA_EFD32AC  = 0xEFD32AC;
-static constexpr uintptr_t DATA_F0FCE34  = 0xF0FCE34;
-static constexpr uintptr_t DATA_129C1210 = 0x129C1210;
-static constexpr uintptr_t DATA_128D8FC8 = 0x128D8FC8;
-static constexpr uintptr_t DATA_128767C8 = 0x128767C8;
-static constexpr uintptr_t DATA_EF40D58  = 0xEF40D58;
+// Data slot RVAs - use native::gameData<T>(rva) to access
+namespace data_rva {
+    constexpr uint32_t f99ffa0  = 0xF99FFA0;  // sub_eea6040 guard
+    constexpr uint32_t data_128c4fd0   = 0x128C4FD0;
+    constexpr uint32_t data_128c5030   = 0x128C5030;
+    constexpr uint32_t data_128c5038   = 0x128C5038;
+    constexpr uint32_t data_128c5040   = 0x128C5040;
+    constexpr uint32_t data_128c5048   = 0x128C5048;
+    constexpr uint32_t data_eec8060    = 0xEEC8060;
+    constexpr uint32_t data_f0eb434    = 0xF0EB434;
+    constexpr uint32_t data_f246e00    = 0xF246E00;
+    constexpr uint32_t data_f0ffaa0    = 0xF0FFAA0;
+    constexpr uint32_t data_efd3400    = 0xEFD3400;
+    constexpr uint32_t data_efd32f0    = 0xEFD32F0;
+    constexpr uint32_t data_f2050b4    = 0xF2050B4;
+    constexpr uint32_t data_1233e1a8   = 0x1233E1A8;
+    constexpr uint32_t data_f19b550    = 0xF19B550;
+    constexpr uint32_t data_f246e20    = 0xF246E20;
+    constexpr uint32_t data_efd32ac    = 0xEFD32AC;
+    constexpr uint32_t data_f0fce34    = 0xF0FCE34;
+    constexpr uint32_t data_129c1210   = 0x129C1210;
+    constexpr uint32_t data_128d8fc8   = 0x128D8FC8;
+    constexpr uint32_t data_128767c8   = 0x128767C8;
+    constexpr uint32_t data_ef40d58    = 0xEF40D58;
+    constexpr uint32_t data_f249c30    = 0xF249C30;
+    constexpr uint32_t data_f249c40    = 0xF249C40;
+    constexpr uint32_t data_f249bf0    = 0xF249BF0;
+    constexpr uint32_t data_f249c00    = 0xF249C00;
+}
 
 // Stack frame layout constants for sub_5369b30 (0x5369b30) - offsets from rbp
 // Frame size 0x418, rbp = rsp + 0x5F at entry, then sub rsp, 0x418
@@ -279,6 +285,7 @@ struct Sub5369b30Frame {
     uint16_t& slot_F4()  { return *reinterpret_cast<uint16_t*>(base + Sub5369b30FrameOffsets::SLOT_F4); }
     uint64_t& slot_F8()  { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_F8); }
     uint64_t& slot_100() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_100); }
+    uint64_t& slot_108() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_108); }
     __m128&   slot_108_xmm() { return *reinterpret_cast<__m128*>(base + Sub5369b30FrameOffsets::SLOT_108); }
     uint8_t&  slot_110() { return *reinterpret_cast<uint8_t*>(base + Sub5369b30FrameOffsets::SLOT_110); }
     uint64_t& slot_238() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_238); }
@@ -293,6 +300,8 @@ struct Sub5369b30Frame {
     uint32_t& slot_28C() { return *reinterpret_cast<uint32_t*>(base + Sub5369b30FrameOffsets::SLOT_28C); }
     __m128&   slot_290_xmm() { return *reinterpret_cast<__m128*>(base + Sub5369b30FrameOffsets::SLOT_290); }
     uint64_t& slot_298() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_298); }
+    uint64_t& slot_290() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_290); }
+    uint64_t& slot_2A0() { return *reinterpret_cast<uint64_t*>(base + Sub5369b30FrameOffsets::SLOT_2A0); }
     __m128&   slot_2A0_xmm() { return *reinterpret_cast<__m128*>(base + Sub5369b30FrameOffsets::SLOT_2A0); }
     uint8_t&  slot_2A8() { return *reinterpret_cast<uint8_t*>(base + Sub5369b30FrameOffsets::SLOT_2A8); }
     __m128&   slot_2B0_xmm() { return *reinterpret_cast<__m128*>(base + Sub5369b30FrameOffsets::SLOT_2B0); }

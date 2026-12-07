@@ -243,18 +243,6 @@ static_assert(offsetof(StackFrame, field_90) == 0x90, "StackFrame field_90 offse
 static_assert(offsetof(StackFrame, cookie_fe8) == 0xe8, "StackFrame cookie_fe8 offset");
 static_assert(sizeof(StackFrame) >= 0xf0, "StackFrame sizeof lower bound");
 
-// Forward declarations for callees in the lift set
-namespace native::bgfx {
-    void sub_bcc1910(void* state);                    // RenderStateDesc setup
-    void sub_bcc24f0(void* render_ctx, void* view, void* state);
-    void sub_bcc3190(void* render_ctx);
-}
-namespace native::helpers {
-    bool sub_bcc2b00(void* render_ctx, void* geometry);   // bindVertexStreams
-    bool sub_bcc2eb0(void* render_ctx, void* geometry);   // bindIndexBuffer
-    void sub_bcc38e0(void* render_ctx, void* view_ptr, void* field_90, uint16_t index_count, bool is_last, void* geometry_vtable, uint32_t zero);
-}
-
 // Boundary function (CRT stack check failure)
 extern "C" void __fastcall sub_e951550(uintptr_t cookie, uintptr_t rsp);
 

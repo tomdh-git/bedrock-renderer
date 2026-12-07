@@ -63,42 +63,42 @@ namespace boundary {
     void sub_4e0f770(void* rcx, __m128 xmm1); // 0x4E0F770 - d3d
 }
 
-// Data slot addresses (RIP-relative in exe, absolute here)
-namespace data {
-    extern uint64_t data_128c4fd0;   // 0x128C4FD0
-    extern uint64_t data_128c5030;   // 0x128C5030
-    extern uint64_t data_128c5038;   // 0x128C5038
-    extern uint64_t data_128c5040;   // 0x128C5040
-    extern uint64_t data_128c5048;   // 0x128C5048
-    extern uint64_t data_128d8fc8;   // 0x128D8FC8
-    extern uint64_t data_128767c8;   // 0x128767C8
-    extern uint64_t data_129c1210;   // 0x129C1210
-    extern uint64_t data_129c65e0;   // 0x129C65E0
-    extern uint64_t data_129c6718;   // 0x129C6718
-    extern uint64_t data_12938bdc;   // 0x12938BDC
-    extern uint64_t data_12938bec;   // 0x12938BEC
-    extern uint64_t data_12938bfc;   // 0x12938BFC
-    extern uint64_t data_12938c0c;   // 0x12938C0C
-    extern uint64_t data_1244fd00;   // 0x1244FD00
-    extern uint64_t data_1233e1a8;   // 0x1233E1A8
-    extern uint64_t data_f246e30;    // 0xF246E30
-    extern uint64_t data_f246de0;    // 0xF246DE0
-    extern uint64_t data_f246df0;    // 0xF246DF0
-    extern uint64_t data_f246e00;    // 0xF246E00
-    extern uint64_t data_f246e20;    // 0xF246E20
-    extern uint64_t data_f19b550;    // 0xF19B550
-    extern uint64_t data_efd3240;    // 0xEFD3240
-    extern uint64_t data_efd32f0;    // 0xEFD32F0
-    extern uint64_t data_efd3400;    // 0xEFD3400
-    extern uint64_t data_f0ffaa0;    // 0xF0FFAA0
-    extern uint64_t data_f0eb434;    // 0xF0EB434
-    extern uint64_t data_eec8060;    // 0xEEC8060
-    extern uint64_t data_f085aa8;    // 0xF085AA8
-    extern uint64_t data_f249be0;    // 0xF249BE0 (jump table)
-    extern uint64_t data_f249c60;    // 0xF249C60 (jump table)
-    extern uint64_t data_f249c70;    // 0xF249C70 (jump table)
-    extern uint64_t data_f99ffa0;    // 0xF99FFA0 (indirect call guard)
-    extern uint64_t data_f9a8c78;    // 0xF9A8C78 (function pointer)
+// Data slot RVAs - use native::gameData<T>(rva) to access
+namespace data_rva {
+    constexpr uint32_t data_128c4fd0   = 0x128C4FD0;
+    constexpr uint32_t data_128c5030   = 0x128C5030;
+    constexpr uint32_t data_128c5038   = 0x128C5038;
+    constexpr uint32_t data_128c5040   = 0x128C5040;
+    constexpr uint32_t data_128c5048   = 0x128C5048;
+    constexpr uint32_t data_128d8fc8   = 0x128D8FC8;
+    constexpr uint32_t data_128767c8   = 0x128767C8;
+    constexpr uint32_t data_129c1210   = 0x129C1210;
+    constexpr uint32_t data_129c65e0   = 0x129C65E0;
+    constexpr uint32_t data_129c6718   = 0x129C6718;
+    constexpr uint32_t data_12938bdc   = 0x12938BDC;
+    constexpr uint32_t data_12938bec   = 0x12938BEC;
+    constexpr uint32_t data_12938bfc   = 0x12938BFC;
+    constexpr uint32_t data_12938c0c   = 0x12938C0C;
+    constexpr uint32_t data_1244fd00   = 0x1244FD00;
+    constexpr uint32_t data_1233e1a8   = 0x1233E1A8;
+    constexpr uint32_t data_f246e30    = 0xF246E30;
+    constexpr uint32_t data_f246de0    = 0xF246DE0;
+    constexpr uint32_t data_f246df0    = 0xF246DF0;
+    constexpr uint32_t data_f246e00    = 0xF246E00;
+    constexpr uint32_t data_f246e20    = 0xF246E20;
+    constexpr uint32_t data_f19b550    = 0xF19B550;
+    constexpr uint32_t data_efd3240    = 0xEFD3240;
+    constexpr uint32_t data_efd32f0    = 0xEFD32F0;
+    constexpr uint32_t data_efd3400    = 0xEFD3400;
+    constexpr uint32_t data_f0ffaa0    = 0xF0FFAA0;
+    constexpr uint32_t data_f0eb434    = 0xF0EB434;
+    constexpr uint32_t data_eec8060    = 0xEEC8060;
+    constexpr uint32_t data_f085aa8    = 0xF085AA8;
+    constexpr uint32_t data_f249be0    = 0xF249BE0; // jump table
+    constexpr uint32_t data_f249c60    = 0xF249C60; // jump table
+    constexpr uint32_t data_f249c70    = 0xF249C70; // jump table
+    constexpr uint32_t data_f99ffa0    = 0xF99FFA0; // indirect call guard
+    constexpr uint32_t data_f9a8c78    = 0xF9A8C78; // function pointer
 }
 
 // Stack frame layout constants for sub_5369b30 (0x5369b30) - offsets from rbp
@@ -367,11 +367,11 @@ struct Sub5369b30Frame {
 
 // Chunk 1 live state - captures all registers and stack slots live across the chunk boundary
 struct Chunk1State {
-    // Function arguments (x64 ABI)
-    void* rcx;  // FrameBuilder* this
-    void* rdx;  // RenderContext* or similar
-    void* r8;   // Additional context
-    void* r9;   // Used at +0x0 offset
+    // Function arguments (x64 ABI) - use uint64_t for intermediate values, cast to void* when calling
+    uint64_t rcx;  // FrameBuilder* this
+    uint64_t rdx;  // RenderContext* or similar
+    uint64_t r8;   // Additional context
+    uint64_t r9;   // Used at +0x0 offset
 
     // Non-volatile integer registers (callee-saved)
     uint64_t rbx;

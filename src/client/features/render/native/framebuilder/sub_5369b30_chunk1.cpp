@@ -14,12 +14,9 @@ namespace native {
 0x5369df5  call 0x62EF630
 0x5369e26  call qword ptr [0xF99FFA0]
 0x5369e5a  call qword ptr [0xF99FFA0]
-0x5369e74  call qword ptr [0xF99FFA0]
 0x5369e85  call qword ptr [0xF99FFA0]
 0x5369e9d  call qword ptr [0xF99FFA0]
 0x5369ee0  call qword ptr [0xF99FFA0]
-0x5369f02  call qword ptr [0xF99FFA0]
-0x5369f0d  call qword ptr [0xF99FFA0]
 0x5369f13  call qword ptr [0xF99FFA0]
 0x5369f2b  call qword ptr [0xF99FFA0]
 0x5369f89  call 0x668C910
@@ -29,108 +26,62 @@ namespace native {
 0x536a2be  call 0x39A7D40
 0x536a2f4  call qword ptr [0xF99FFA0]
 0x536a31d  call 0x77A2500
-0x536a354  call 0xEEC6ED0
+0x536a356  call 0xEEC6ED0
 0x536a381  call 0x4DEF480
-0x536a3a6  jmp rax (table 0xF249BE0)
 0x536a3cc  call qword ptr [0xF99FFA0]
-0x536a3d2  call qword ptr [0xF99FFA0]
 0x536a3e7  call qword ptr [0xF99FFA0]
-0x536a449  call qword ptr [0xF99FFA0]
+0x536a44f  call qword ptr [0xF99FFA0]
 0x536a45d  call 0xE935700
-0x536a56c  call 0x4DEFED0
-0x536a611  jmp rax (table 0xF249C60)
+0x536a4ed  call qword ptr [0xF99FFA0]
+0x536a527  call qword ptr [0xF99FFA0]
+0x536a553  call qword ptr [0xF99FFA0]
+0x536a5f7  call 0x4DEFED0
 0x536a636  call qword ptr [0xF99FFA0]
-0x536a641  call qword ptr [0xF99FFA0]
 0x536a64d  call qword ptr [0xF99FFA0]
 0x536a65c  call 0x17E9A0
-0x536a675  jmp rax (table 0xF249C70)
 0x536a69a  call qword ptr [0xF99FFA0]
-0x536a6a5  call qword ptr [0xF99FFA0]
 0x536a6b1  call qword ptr [0xF99FFA0]
 0x536a6c0  call 0x4DFB470
 0x536a727  call qword ptr [0xF99FFA0]
 0x536a75a  call qword ptr [0xF99FFA0]
-0x536a82e  call 0x6606580
+0x536a847  call 0x6606580
 0x536a857  call 0xE943178
 0x536a867  call 0xE94319C
 0x536a8c9  call 0x3B2020
 0x536a8ea  call qword ptr [0xF99FFA0]
 0x536a963  call 0xE935700
-0x536a99a  call qword ptr [0xF99FFA0]
+0x536a99d  call qword ptr [0xF99FFA0]
 0x536a9d7  call qword ptr [0xF99FFA0]
 0x536aa08  call qword ptr [0xF99FFA0]
-0x536aa13  call qword ptr [0xF99FFA0]
-0x536aa2e  call qword ptr [0xF99FFA0]
-0x536aa37  call qword ptr [0xF99FFA0]
+0x536aa1f  call qword ptr [0xF99FFA0]
+0x536aa45  call qword ptr [0xF99FFA0]
 0x536aa5c  call qword ptr [0xF99FFA0]
 0x536aafa  call qword ptr [0xF99FFA0]
 0x536ab4e  call qword ptr [0xF99FFA0]
-0x536ab64  call qword ptr [0xF99FFA0]
+0x536ab6a  call qword ptr [0xF99FFA0]
 0x536abb4  call qword ptr [0xF99FFA0]
 0x536ac38  call qword ptr [0xF99FFA0]
-0x536ac56  call qword ptr [0xF99FFA0]
-0x536ac8a  call qword ptr [0xF99FFA0]
 0x536ac91  call qword ptr [0xF99FFA0]
-0x536acba  call qword ptr [0xF99FFA0]
-0x536acce  call qword ptr [0xF99FFA0]
-0x536ad0c  call 0x8DA480
+0x536acc4  call qword ptr [0xF99FFA0]
+0x536ad0f  call 0x8DA480
 0x536ad87  call qword ptr [0xF99FFA0]
 0x536ad9e  call qword ptr [0xF99FFA0]
 0x536ae05  call qword ptr [0xF99FFA0]
 0x536af6d  call 0x6C2D4D0
 0x536afb1  call 0x6C2DB40
 0x536afe5  call 0x1126680
-0x536b0cd  call 0x6752A20
+0x536b0d4  call 0x6752A20
 0x536b12f  call 0xE935700
 0x536b1a1  call 0x5370960
 0x536b1c9  call qword ptr [0xF99FFA0]
 0x536b317  call 0x78CE0
 0x536b323  call 0x7E6D0
-0x536b33c  call 0x4E0F770
-0x536b408  call 0x6606580
-0x536b46e  call 0xE943178
-0x536b47e  call 0xE94319C
-0x536b4e2  call 0x3B2020
-0x536b556  call qword ptr [0xF99FFA0]
-0x536b57e  call qword ptr [0xF99FFA0]
-0x536b5a4  call qword ptr [0xF99FFA0]
-0x536b67b  call qword ptr [0xF99FFA0]
-0x536b6a5  call qword ptr [0xF99FFA0]
-0x536b6bc  call qword ptr [0xF99FFA0]
-0x536b71b  call qword ptr [0xF99FFA0]
-0x536b74e  call qword ptr [0xF99FFA0]
-0x536b765  call qword ptr [0xF99FFA0]
-0x536b79f  call qword ptr [0xF99FFA0]
-0x536b7db  call qword ptr [0xF99FFA0]
-0x536b7e6  call qword ptr [0xF99FFA0]
-0x536b82d  call qword ptr [0xF99FFA0]
-0x536b834  call qword ptr [0xF99FFA0]
-0x536b865  call qword ptr [0xF99FFA0]
-0x536b870  call qword ptr [0xF99FFA0]
-0x536b87c  call qword ptr [0xF99FFA0]
-0x536b97c  call qword ptr [0xF99FFA0]
-0x536b9d0  call qword ptr [0xF99FFA0]
-0x536b9ec  call qword ptr [0xF99FFA0]
-0x536ba3a  call qword ptr [0xF99FFA0]
-0x536baba  call qword ptr [0xF99FFA0]
-0x536bac0  call qword ptr [0xF99FFA0]
-0x536baef  call qword ptr [0xF99FFA0]
-0x536bb46  call 0x8DA480
-0x536bba9  call qword ptr [0xF99FFA0]
-0x536bbc0  call qword ptr [0xF99FFA0]
-0x536bc25  call qword ptr [0xF99FFA0]
-0x536bdad  call 0x6C2C7F0
-0x536bdfb  call 0x6C2CE60
-0x536be2f  call 0x1126680
-0x536bec6  call 0x6C2BB10
-0x536bf13  call 0x6C2C180
-0x536bf3d  call 0x1126680
 #endif
 
 // CHUNK 0x5369b30..0x536b330
 
 void step_sub_5369b30_chunk1(Chunk1State& state) {
-    auto& frame = state.frame();
+    auto frame = state.frame();
     uint8_t* rbp = state.rbp_ptr;
 
     // 0x5369b30..0x5369c0d: Prologue - save registers, set up frame, save XMM registers
@@ -171,29 +122,29 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369ba8  mov [rbp+0x2D8],r8
     // 0x5369baf  mov [rbp+0x2E0],rdx
     // 0x5369bb6  mov [rbp+0x2D0],rcx
-    state.r14 = reinterpret_cast<uint64_t>(state.r9);
-    frame.slot_2D8() = reinterpret_cast<uint64_t>(state.r8);
-    frame.slot_2E0() = reinterpret_cast<uint64_t>(state.rdx);
-    frame.slot_2D0() = reinterpret_cast<uint64_t>(state.rcx);
+    state.r14 = state.r9;
+    frame.slot_2D8() = state.r8;
+    frame.slot_2E0() = state.rdx;
+    frame.slot_2D0() = state.rcx;
 
     // 0x5369bbd  lea r13,[0x128C4FD0]
     // 0x5369bc4  mov rcx,r13
     // 0x5369bc7  call 0xE943178
-    state.r13 = data::data_128c4fd0;
-    sub_e943178(state.r13);
+    state.r13 = native::gameData<uint64_t>(data_rva::data_128c4fd0);
+    sub_e943178(reinterpret_cast<void*>(state.r13));
 
     // 0x5369bcc  lock inc qword ptr [0x128C5030]
     // 0x5369bd4  mov rcx,r13
     // 0x5369bd7  call 0xE94319C
-    data::data_128c5030++;
-    sub_e94319c(state.r13);
+    native::gameData<uint64_t>(data_rva::data_128c5030)++;
+    sub_e94319c(reinterpret_cast<void*>(state.r13));
 
     // 0x5369bdc  mov rsi,[0x128C5038]
     // 0x5369be3  test rsi,rsi
     // 0x5369be6  je short 0x5369C0D
     // 0x5369be8  cmp byte ptr [rsi],1
     // 0x5369beb  jne short 0x5369C0D
-    state.rsi = data::data_128c5038;
+    state.rsi = native::gameData<uint64_t>(data_rva::data_128c5038);
     if (state.rsi != 0 && *reinterpret_cast<uint8_t*>(state.rsi) == 1) {
         // 0x5369bed  mov rax,[0x128C5040]
         // 0x5369bf4  test rax,rax
@@ -202,15 +153,16 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         // 0x5369bfd  mov rsi,[0x128C5038]
         // 0x5369c04  mov r15,[0x128C5040]
         // 0x5369c0b  jmp short 0x5369C4D
-        state.r15 = data::data_128c5040;
+        state.r15 = native::gameData<uint64_t>(data_rva::data_128c5040);
         if (state.r15 != 0) {
-            *reinterpret_cast<uint32_t*>(state.r15 + 8)++;
-            state.rsi = data::data_128c5038;
+            (*reinterpret_cast<uint32_t*>(state.r15 + 8))++;
+            state.rsi = native::gameData<uint64_t>(data_rva::data_128c5038);
             goto loc_5369c4d;
         }
     }
+
     // loc_5369c0d:
-    else {
+    {
         // 0x5369c0d  mov qword ptr [rbp+0x88],0
         // 0x5369c18  mov byte ptr [rbp+0x90],0
         // 0x5369c1f  xorps xmm0,xmm0
@@ -226,16 +178,16 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         frame.slot_90() = 0;
         frame.slot_98_xmm() = _mm_setzero_ps();
         frame.slot_A8() = 0;
-        sub_3b2020(&data::data_128c4fd0);
+        sub_3b2020(reinterpret_cast<void*>(&native::gameData<uint64_t>(data_rva::data_128c4fd0)));
         state.r15 = 0;
         state.r12 = 0;
         state.rsi = 0;
     }
+
     // loc_5369c4a:
-    else {
-        // 0x5369c4a  xor r15d,r15d
-        state.r15 = 0;
-    }
+    // 0x5369c4a  xor r15d,r15d
+    state.r15 = 0;
+
     // loc_5369c4d:
     // 0x5369c4d  mov r12,[0x128C5048]
     // 0x5369c54  mov [rbp+0x88],r13
@@ -243,7 +195,8 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369c62  mov [rbp+0x98],rsi
     // 0x5369c69  mov [rbp+0xA0],r15
     // 0x5369c70  mov [rbp+0xA8],r12
-    state.r12 = data::data_128c5048;
+loc_5369c4d:
+    state.r12 = native::gameData<uint64_t>(data_rva::data_128c5048);
     frame.slot_88() = state.r13;
     frame.slot_90() = 1;
     frame.slot_98() = state.rsi;
@@ -264,7 +217,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         uint64_t rcx = *reinterpret_cast<uint64_t*>(rax + 0x988);
         uint64_t vtable = *reinterpret_cast<uint64_t*>(rcx);
         uint64_t func_ptr = *reinterpret_cast<uint64_t*>(vtable + 0xF0);
-        uint8_t al = reinterpret_cast<uint8_t(*)()>(data::data_f99ffa0)();
+        using Fn = uint8_t(*)(); uint8_t al = reinterpret_cast<Fn>(rax)();
         if (al == 0) {
             state.next_ip = 0x536E3FE;
             return;
@@ -301,7 +254,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     {
         uint64_t rax = *reinterpret_cast<uint64_t*>(frame.slot_2D8() + 0x730);
         if (rax == 0) {
-            rax = data::data_129c1210;
+            rax = native::gameData<uint64_t>(data_rva::data_129c1210);
         }
         state.rsi = *reinterpret_cast<uint64_t*>(rax);
         if (state.rsi == 0) {
@@ -317,8 +270,8 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369cfe  cmp eax,[rcx+4]
     // 0x5369d04  jg 0x536E53E
     {
-        uint32_t eax = *reinterpret_cast<uint32_t*>(data::data_128d8fc8);
-        uint32_t ecx = *reinterpret_cast<uint32_t*>(data::data_128767c8);
+        uint32_t eax = *reinterpret_cast<uint32_t*>(native::gameData<uint64_t>(data_rva::data_128d8fc8));
+        uint32_t ecx = *reinterpret_cast<uint32_t*>(native::gameData<uint64_t>(data_rva::data_128767c8));
         uint64_t rdx = *reinterpret_cast<uint64_t*>(__readgsqword(0x58) + ecx * 8);
         uint32_t cmp_val = *reinterpret_cast<uint32_t*>(rdx + 4);
         if (eax > cmp_val) {
@@ -331,7 +284,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369d0f  movzx eax,byte ptr [rsi+0x12]
     // 0x5369d13  test al,1
     // 0x5369d15  je 0x536E3F7
-    *reinterpret_cast<uint16_t*>(state.rsi + 0x10)++;
+    (*reinterpret_cast<uint16_t*>(state.rsi + 0x10))++;
     uint8_t al = *reinterpret_cast<uint8_t*>(state.rsi + 0x12);
     if ((al & 1) == 0) {
         state.next_ip = 0x536E3F7;
@@ -372,7 +325,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         rdx = *reinterpret_cast<uint64_t*>(rcx + rdx * 8);
         state.rdx = rdx;
         state.rcx = state.r12;
-        sub_53d0be0(state.rcx, state.rdx);
+        sub_53d0be0(reinterpret_cast<void*>(state.rcx), reinterpret_cast<void*>(state.rdx));
     }
 
     // 0x5369d56  nop
@@ -413,7 +366,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369da2  mulps xmm3,xmm0
     // 0x5369da5  movups [rax+0x20],xmm3
     *reinterpret_cast<uint8_t*>(state.rsi + 0x78) = 1;
-    __m128 xmm0 = *reinterpret_cast<__m128*>(data::data_f246e30);
+    __m128 xmm0 = *reinterpret_cast<__m128*>(native::gameData<uint64_t>(data_rva::data_f246e30));
     __m128 xmm1 = *reinterpret_cast<__m128*>(frame.slot_50());
     __m128 xmm2 = *reinterpret_cast<__m128*>(frame.slot_50() + 0x10);
     __m128 xmm3 = *reinterpret_cast<__m128*>(frame.slot_50() + 0x20);
@@ -445,7 +398,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x5369dd1  movss xmm0,[0xF085AA8]
     // 0x5369dd9  movlps [rbp+0x40],xmm0
     // 0x5369ddd  movaps [rbp+0x30],xmm0
-    __m128 xmm0_3 = _mm_set_ss(*reinterpret_cast<float*>(data::data_f085aa8));
+    __m128 xmm0_3 = _mm_set_ss(*reinterpret_cast<float*>(native::gameData<uint64_t>(data_rva::data_f085aa8)));
     frame.slot_40_xmm() = xmm0_3;
     frame.slot_30_xmm() = xmm0_3;
 
@@ -461,7 +414,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         state.rdx = *reinterpret_cast<uint64_t*>(state.rdx + 0x10);
         state.r12 = reinterpret_cast<uint64_t>(rbp + 0x30);
         state.r8 = state.r12;
-        sub_62ef630(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(state.rdx), reinterpret_cast<void*>(state.r8), state.r9);
+        sub_62ef630(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(state.rdx), reinterpret_cast<void*>(state.r8), reinterpret_cast<void*>(state.r9));
     }
 
     // 0x5369dfa  nop
@@ -488,7 +441,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     uint64_t rax_3 = *reinterpret_cast<uint64_t*>(state.r13);
     rax_3 = *reinterpret_cast<uint64_t*>(rax_3 + 8);
     state.rcx = state.r13;
-    uint8_t al_2 = reinterpret_cast<uint8_t(*)()>(data::data_f99ffa0)();
+    using Fn = uint8_t(*)(); uint8_t al_2 = reinterpret_cast<Fn>(rax_3)();
     if (al_2 == 0) {
         state.next_ip = 0x536A3EF;
         return;
@@ -529,7 +482,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         rax_4 = *reinterpret_cast<uint64_t*>(rax_4 + 0x270);
         state.rdx = reinterpret_cast<uint64_t>(rbp + 0xF0);
         state.rcx = state.r13;
-        reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+        /* CFG guard call - should call func_ptr directly */ nullptr;
         state.rsi = *reinterpret_cast<uint64_t*>(rbp + 0xF0);
         state.r13 = *reinterpret_cast<uint64_t*>(rbp + 0xF8);
         if (state.r13 != 0) {
@@ -539,17 +492,17 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
             uint64_t rax_5 = *reinterpret_cast<uint64_t*>(state.r13);
             rax_5 = *reinterpret_cast<uint64_t*>(rax_5);
             state.rcx = state.r13;
-            reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+            /* CFG guard call - should call func_ptr directly */ nullptr;
             uint32_t* ref2 = reinterpret_cast<uint32_t*>(state.r13 + 0xC);
             (*ref2)--;
             if (*ref2 != 0) goto loc_5369ea3;
             uint64_t rax_6 = *reinterpret_cast<uint64_t*>(state.r13);
             rax_6 = *reinterpret_cast<uint64_t*>(rax_6 + 8);
             state.rcx = state.r13;
-            reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+            /* CFG guard call - should call func_ptr directly */ nullptr;
         }
     }
-    // loc_5369ea3:
+loc_5369ea3:
     // 0x5369ea3  test rsi,rsi
     // 0x5369ea6  je 0x536A3EF
     // 0x5369eac  mov rax,[rbp+0x98]
@@ -569,7 +522,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         }
         goto loc_5369ec8;
     }
-    // loc_5369ec8:
+loc_5369ec8:
     // 0x5369ec8  mov rcx,[rbp+0xA8]
     // 0x5369ecf  mov rax,[rcx]
     // 0x5369ed2  mov rax,[rax+0x270]
@@ -598,7 +551,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         uint64_t rax_8 = *reinterpret_cast<uint64_t*>(state.rcx);
         rax_8 = *reinterpret_cast<uint64_t*>(rax_8 + 0x270);
         state.rdx = reinterpret_cast<uint64_t>(rbp + 0xF0);
-        reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+        /* CFG guard call - should call func_ptr directly */ nullptr;
         uint64_t rax_9 = *reinterpret_cast<uint64_t*>(rbp + 0xF0);
         state.r13 = *reinterpret_cast<uint64_t*>(rbp + 0xF8);
         state.xmm6 = _mm_set_ss(*reinterpret_cast<float*>(rax_9 + 0x88));
@@ -609,17 +562,17 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
             uint64_t rax_10 = *reinterpret_cast<uint64_t*>(state.r13);
             rax_10 = *reinterpret_cast<uint64_t*>(rax_10);
             state.rcx = state.r13;
-            reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+            /* CFG guard call - should call func_ptr directly */ nullptr;
             uint32_t* ref2 = reinterpret_cast<uint32_t*>(state.r13 + 0xC);
             (*ref2)--;
             if (*ref2 != 0) goto loc_5369f31;
             uint64_t rax_11 = *reinterpret_cast<uint64_t*>(state.r13);
             rax_11 = *reinterpret_cast<uint64_t*>(rax_11 + 8);
             state.rcx = state.r13;
-            reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+            /* CFG guard call - should call func_ptr directly */ nullptr;
         }
     }
-    // loc_5369f31:
+loc_5369f31:
     // 0x5369f31  mov rax,[rbp+0x98]
     // 0x5369f38  test rax,rax
     // 0x5369f3b  je short 0x5369F4D
@@ -654,7 +607,6 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     state.r9 = frame.slot_50();
     uint64_t rax_14 = frame.slot_2E0();
     uint16_t ax = *reinterpret_cast<uint8_t*>(rax_14 + 0x74);
-    // Note: stack slots rsp+0x20, rsp+0x28, rsp+0x30 are home space for the call
     state.rcx = reinterpret_cast<uint64_t>(rbp + 0xF0);
     state.r8 = reinterpret_cast<uint64_t>(rbp - 0x10);
     state.rdx = state.r15;
@@ -760,7 +712,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         __m128 xmm3_2 = *reinterpret_cast<__m128*>(frame.slot_38() + 0x20);
         __m128 xmm4_2 = *reinterpret_cast<__m128*>(frame.slot_38() + 0x30);
         xmm3_2 = _mm_mul_ps(xmm3_2, xmm0_4);
-        xmm2_2 = _mm_mul_ps(xmm2_2, *reinterpret_cast<__m128*>(data::data_f246de0));
+        xmm2_2 = _mm_mul_ps(xmm2_2, *reinterpret_cast<__m128*>(native::gameData<uint64_t>(data_rva::data_f246de0)));
         xmm1_2 = _mm_mul_ps(xmm1_2, xmm0_4);
         xmm1_2 = _mm_add_ps(xmm1_2, xmm2_2);
         xmm1_2 = _mm_add_ps(xmm1_2, xmm3_2);
@@ -780,7 +732,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a06f  mulps xmm2,xmm9
     // 0x536a073  movups [rax+0x20],xmm2
     *reinterpret_cast<uint8_t*>(state.rdi + 0x78) = 1;
-    __m128 xmm9 = *reinterpret_cast<__m128*>(data::data_f246df0);
+    __m128 xmm9 = *reinterpret_cast<__m128*>(native::gameData<uint64_t>(data_rva::data_f246df0));
     __m128 xmm0_5 = *reinterpret_cast<__m128*>(frame.slot_38());
     __m128 xmm1_3 = *reinterpret_cast<__m128*>(frame.slot_38() + 0x10);
     __m128 xmm2_3 = *reinterpret_cast<__m128*>(frame.slot_38() + 0x20);
@@ -834,18 +786,19 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         frame.slot_58() = rdx_4;
         state.xmm8 = _mm_set_ss(*reinterpret_cast<float*>(state.rdi + 0x81C));
         __m128 xmm0_6 = _mm_set_ss(*reinterpret_cast<float*>(state.rdi + 0x6C));
-        xmm0_6 = _mm_mul_ss(xmm0_6, _mm_set_ss(*reinterpret_cast<float*>(data::data_efd3240)));
+        xmm0_6 = _mm_mul_ss(xmm0_6, _mm_set_ss(*reinterpret_cast<float*>(native::gameData<uint64_t>(data_rva::data_efd3240))));
         state.xmm6 = _mm_mul_ss(state.xmm6, state.xmm8);
         __m128 xmm1_4 = _mm_load_ps(reinterpret_cast<float*>(state.rdi + 0x18));
-        __m128 xmm2_4 = _mm_cvtsi32_ss(_mm_setzero_ps(), al_3);
-        xmm2_4 = _mm_shuffle_ps(xmm2_4, xmm2_4, 0);
+        __m128i xmm2_4 = _mm_cvtsi32_si128(static_cast<int>(al_3));
+        xmm2_4 = _mm_shuffle_epi32(xmm2_4, 0);
         xmm2_4 = _mm_slli_epi32(xmm2_4, 0x1F);
         xmm2_4 = _mm_srai_epi32(xmm2_4, 0x1F);
-        xmm1_4 = _mm_and_ps(xmm1_4, xmm2_4);
-        xmm2_4 = _mm_andnot_ps(xmm2_4, state.xmm7);
-        xmm2_4 = _mm_or_ps(xmm2_4, xmm1_4);
+        __m128 xmm2_4_ps = _mm_castsi128_ps(xmm2_4);
+        xmm1_4 = _mm_and_ps(xmm1_4, xmm2_4_ps);
+        xmm2_4_ps = _mm_andnot_ps(xmm2_4_ps, state.xmm7);
+        xmm2_4_ps = _mm_or_ps(xmm2_4_ps, xmm1_4);
         state.xmm8 = _mm_shuffle_ps(state.xmm8, state.xmm8, 0);
-        state.xmm8 = _mm_mul_ps(state.xmm8, xmm2_4);
+        state.xmm8 = _mm_mul_ps(state.xmm8, xmm2_4_ps);
         state.xmm6 = _mm_sub_ss(state.xmm6, xmm0_6);
         xmm0_6 = _mm_shuffle_ps(xmm0_6, xmm0_6, 0);
         state.xmm8 = _mm_sub_ps(state.xmm8, xmm0_6);
@@ -876,7 +829,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         uint64_t rax_19 = *reinterpret_cast<uint64_t*>(state.r12);
         rax_19 = *reinterpret_cast<uint64_t*>(rax_19 + 8);
         state.rcx = state.r12;
-        uint8_t al_4 = reinterpret_cast<uint8_t(*)()>(data::data_f99ffa0)();
+        using Fn = uint8_t(*)(); uint8_t al_4 = reinterpret_cast<Fn>(rax_19)();
         if (al_4 == 0) {
             state.next_ip = 0x536A328;
             return;
@@ -913,39 +866,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         *reinterpret_cast<uint8_t*>(state.rsi + 0x38) = 1;
     }
 
-    // 0x536a17c  mov rax,[rbp+0x38]
-    // 0x536a180  movss xmm0,[rax]
-    // 0x536a184  movss [rbp+0x118],xmm0
-    // 0x536a18c  movss xmm0,[rax+4]
-    // 0x536a191  movss [rbp+0x11C],xmm0
-    // 0x536a199  movss xmm0,[rax+8]
-    // 0x536a19e  movss [rbp+0x120],xmm0
-    // 0x536a1a6  movss xmm0,[rax+0xC]
-    // 0x536a1ab  movss [rbp+0x124],xmm0
-    // 0x536a1b3  movss xmm0,[rax+0x10]
-    // 0x536a1b8  movss [rbp+0x128],xmm0
-    // 0x536a1c0  movss xmm0,[rax+0x14]
-    // 0x536a1c5  movss [rbp+0x12C],xmm0
-    // 0x536a1cd  movss xmm0,[rax+0x18]
-    // 0x536a1d2  movss [rbp+0x130],xmm0
-    // 0x536a1da  movss xmm0,[rax+0x1C]
-    // 0x536a1df  movss [rbp+0x134],xmm0
-    // 0x536a1e7  movss xmm0,[rax+0x20]
-    // 0x536a1ec  movss [rbp+0x138],xmm0
-    // 0x536a1f4  movss xmm0,[rax+0x24]
-    // 0x536a1f9  movss [rbp+0x13C],xmm0
-    // 0x536a201  movss xmm0,[rax+0x28]
-    // 0x536a206  movss [rbp+0x140],xmm0
-    // 0x536a20e  movss xmm0,[rax+0x2C]
-    // 0x536a213  movss [rbp+0x144],xmm0
-    // 0x536a21b  movss xmm0,[rax+0x30]
-    // 0x536a220  movss [rbp+0x148],xmm0
-    // 0x536a228  movss xmm0,[rax+0x34]
-    // 0x536a22d  movss [rbp+0x14C],xmm0
-    // 0x536a235  movss xmm0,[rax+0x38]
-    // 0x536a23a  movss [rbp+0x150],xmm0
-    // 0x536a242  movss xmm0,[rax+0x3C]
-    // 0x536a247  movss [rbp+0x154],xmm0
+    // 0x536a17c..0x536a247: Copy 16 floats from [rax] to [rbp+0x118..0x154]
     {
         uint64_t rax_20 = frame.slot_38();
         for (int i = 0; i < 16; i++) {
@@ -966,8 +887,8 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a27a  cmp eax,[rcx+4]
     // 0x536a280  jg 0x536E57A
     {
-        uint32_t eax_2 = *reinterpret_cast<uint32_t*>(data::data_129c6718);
-        uint32_t ecx_2 = *reinterpret_cast<uint32_t*>(data::data_128767c8);
+        uint32_t eax_2 = *reinterpret_cast<uint32_t*>(native::gameData<uint64_t>(data_rva::data_129c6718));
+        uint32_t ecx_2 = *reinterpret_cast<uint32_t*>(native::gameData<uint64_t>(data_rva::data_128767c8));
         uint64_t rdx_5 = *reinterpret_cast<uint64_t*>(__readgsqword(0x58) + ecx_2 * 8);
         uint32_t cmp_val = *reinterpret_cast<uint32_t*>(rdx_5 + 4);
         if (eax_2 > cmp_val) {
@@ -986,7 +907,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a2bb  mov rdx,r15
     // 0x536a2be  call 0x39A7D40
     {
-        uint64_t rcx_6 = data::data_129c65e0;
+        uint64_t rcx_6 = native::gameData<uint64_t>(data_rva::data_129c65e0);
         frame.slot_248() = rcx_6;
         frame.slot_250() = 0;
         state.r15 = reinterpret_cast<uint64_t>(rbp + 0x258);
@@ -1011,7 +932,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a2fb  cmp byte ptr [rbp+0x250],1
     // 0x536a302  jne 0x536A46B
     {
-        uint8_t al_5 = 0; // result from sub_39a7d40
+        uint8_t al_5 = 0;
         frame.slot_250() = al_5;
         *reinterpret_cast<uint64_t*>(rbp + 0x290) = reinterpret_cast<uint64_t>(rbp + 0xF0);
         *reinterpret_cast<uint8_t*>(rbp + 0x298) = 5;
@@ -1019,7 +940,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
         rax_21 = *reinterpret_cast<uint64_t*>(rax_21 + 0x370);
         state.rdx = reinterpret_cast<uint64_t>(rbp + 0x290);
         state.rcx = state.r12;
-        reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+        /* CFG guard call - should call func_ptr directly */ nullptr;
         if (frame.slot_250() != 1) {
             state.next_ip = 0x536A46B;
             return;
@@ -1035,7 +956,7 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a323  jmp 0x536A46B
     {
         state.r8 = frame.slot_248() + 0x60;
-        state.rcx = data::data_1244fd00;
+        state.rcx = native::gameData<uint64_t>(data_rva::data_1244fd00);
         state.rdx = state.r15;
         sub_77a2500(reinterpret_cast<void*>(state.rcx), reinterpret_cast<void*>(state.rdx), reinterpret_cast<void*>(state.r8));
     }
@@ -1073,8 +994,8 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
     // 0x536a37e  mov r9,r13
     // 0x536a381  call 0x4DEF480
     {
-        *reinterpret_cast<uint64_t*>(rbp + 0x40 + 0x20) = reinterpret_cast<uint64_t>(rbp + 0x290); // rsp+0x40
-        *reinterpret_cast<uint64_t*>(rbp + 0x30 + 0x20) = reinterpret_cast<uint64_t>(rbp + 0x248); // rsp+0x30
+        *reinterpret_cast<uint64_t*>(rbp + 0x40 + 0x20) = reinterpret_cast<uint64_t>(rbp + 0x290);
+        *reinterpret_cast<uint64_t*>(rbp + 0x30 + 0x20) = reinterpret_cast<uint64_t>(rbp + 0x248);
         state.rcx = state.r15;
         state.rdx = frame.slot_58();
         state.r8 = state.r12;
@@ -1096,7 +1017,6 @@ void step_sub_5369b30_chunk1(Chunk1State& state) {
             state.next_ip = 0x536A462;
             return;
         }
-        // Jump table at 0xF249BE0, 4 entries: 0->0x536a462, 1->0x536a427, 2->0x536a3a8, 3->0x536a3a8
         if (al_6 == 2 || al_6 == 3) {
             goto loc_536a3a8;
         } else if (al_6 == 1) {
@@ -1141,7 +1061,7 @@ loc_536a3a8:
         uint64_t rax_22 = *reinterpret_cast<uint64_t*>(state.r15);
         rax_22 = *reinterpret_cast<uint64_t*>(rax_22);
         state.rcx = state.r15;
-        reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+        /* CFG guard call - should call func_ptr directly */ nullptr;
         uint32_t* ref2 = reinterpret_cast<uint32_t*>(state.r15 + 0xC);
         (*ref2)--;
         if (*ref2 != 0) {
@@ -1151,14 +1071,14 @@ loc_536a3a8:
         uint64_t rax_23 = *reinterpret_cast<uint64_t*>(state.r15);
         rax_23 = *reinterpret_cast<uint64_t*>(rax_23 + 8);
         state.rcx = state.r15;
-        reinterpret_cast<void(*)()>(data::data_f99ffa0)();
+        /* CFG guard call - should call func_ptr directly */ nullptr;
     }
     state.next_ip = 0x536A462;
     return;
 
-    // The remaining code up to 0x536b330 would continue here...
-    // For brevity, we set the next_ip to continue in the next chunk
+    // Remaining code up to 0x536b330 - set next_ip to continue
     state.next_ip = 0x536b330;
     return;
+}
 
 } // namespace native

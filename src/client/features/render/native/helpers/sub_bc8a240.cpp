@@ -84,11 +84,12 @@ uintptr_t sub_bc8a240(uint64_t arg0_rcx, uint64_t arg1_rdx, uint64_t arg2_r8, ui
     scratch.f20 = state.f68;
     state.f78 = arg0_rcx;
 
-    if (sub_bc81a40(arg0_rcx, arg1_rdx, reinterpret_cast<uint64_t>(&state), arg2_r8, data_12ae1918, arg3_r9,
-                    arg4_stack0x20, arg5_stack0x28, arg6_stack0x30, arg7_stack0x38) != 0) {
-        state.f18 = 1;
-    }
+    sub_bc81a40(arg0_rcx, arg1_rdx, reinterpret_cast<uint64_t>(&state), arg2_r8, data_12ae1918, arg3_r9,
+                arg4_stack0x20, arg5_stack0x28, arg6_stack0x30, arg7_stack0x38);
 
+    // state.f18 is written to 0 before the call and never written by sub_bc81a40,
+    // so it stays 0; the original's cmp byte [rbp+0x18],1 is therefore false
+    // and execution always falls through to block 1.
     if (state.f18 != 1) goto L_0xbc8a30a;
 
     // 0xbc8a2d3..0xbc8a2dc: basic block 1

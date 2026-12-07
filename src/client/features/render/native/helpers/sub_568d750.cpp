@@ -6,6 +6,23 @@
 #include <cstddef>
 #include <intrin.h>
 
+// Forward declarations for callees (exact signatures from their lifted headers,
+// declared at file scope to avoid header-include linkage conflicts between sibling headers).
+extern "C" void* sub_bcc1910(void* a0, void* a1);
+namespace native {
+    void sub_bcc24f0(void* a0, void* a1, void* a2);
+}
+namespace native::helpers {
+    void sub_bcc3190(void* self);
+    struct sub_bcc2b00_rcx;
+    struct sub_bcc2b00_rdx;
+    std::uintptr_t sub_bcc2b00(sub_bcc2b00_rcx* self, sub_bcc2b00_rdx* a1);
+    struct This_bcc2eb0;
+    struct GeomRef_bcc2eb0;
+    std::uintptr_t sub_bcc2eb0(This_bcc2eb0* self, GeomRef_bcc2eb0* geomRef);
+    std::uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9);
+}
+
 namespace native::helpers {
 
 LIFT_FN(sub_568d750, "sub_568d750", 0x568d750, sub_568d750, nullptr);
@@ -48,9 +65,10 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // -> if *u8(a0+0x80) != 0x1 goto L_0x568d91f
     // -> if *u8(a0+0x80) == 0x1 goto L_0x568d787
     L_0x568d750:;
-    // Stack cookie at [rsp+0xE8]
-    uintptr_t cookie = ::native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(_AddressOfReturnAddress());
-    // The cookie is stored by the prologue; we verify it at exit
+    StackFrame sf;
+    sf.cookie_fe8 = ::native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(&sf);
+
+    void* bcc1910_arg2 = nullptr;
 
     if (view->mode_80 != 1) {
         goto L_0x568d91f;
@@ -164,81 +182,48 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
         uint32_t index = view->index_2c;
         GeometryElement* geom = &geometryArray[index];
 
-        // Stack-local variables corresponding to [rsp+offset]
-        uint32_t stack_38;
-        uint8_t stack_3c;
-        uint32_t stack_40;
-        uint16_t stack_44;
-        uint8_t stack_46;
-        uint32_t stack_48;
-        uint8_t stack_4c;
-        uint64_t stack_50[2];
-        uint64_t stack_60;
-        uint32_t stack_68;
-        uint64_t stack_6c[2];
-        uint64_t stack_7c[2];
-        uint8_t stack_8c;
-        uint8_t stack_8d;
-        uint8_t stack_8e;
-
         auto select_ptr = [&](uint8_t flag, void* geom_field, void* view_field) -> void* {
             return flag ? view_field : geom_field;
         };
 
-        // field_38: from geom+0x00 or view+0x08
-        stack_38 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_0c, &geom->field_00, &view->flags_08));
+        sf.field_38 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_0c, &geom->field_00, &view->flags_08));
+        sf.field_3c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_10, reinterpret_cast<uint8_t*>(geom) + 4, &view->flag_10));
+        sf.field_40 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_14, reinterpret_cast<uint8_t*>(geom) + 8, &view->flag_14));
+        {
+            void* src_44 = select_ptr(view->flag_1c, reinterpret_cast<uint8_t*>(geom) + 0xC, &view->flag_1c);
+            sf.field_44 = *reinterpret_cast<uint16_t*>(src_44);
+            sf.field_46 = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(src_44) + 2);
+        }
+        sf.field_48 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_20, reinterpret_cast<uint8_t*>(geom) + 0x10, &view->flag_20));
+        sf.field_4c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_24, reinterpret_cast<uint8_t*>(geom) + 0x14, &view->flag_24));
+        {
+            void* src_50 = select_ptr(view->flag_28, reinterpret_cast<uint8_t*>(geom) + 0x18, &view->flag_28);
+            sf.field_50[0] = *reinterpret_cast<uint64_t*>(src_50);
+            sf.field_50[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_50) + 8);
+        }
+        {
+            void* src_60 = select_ptr(view->flag_40, reinterpret_cast<uint8_t*>(geom) + 0x28, &view->flag_40);
+            sf.field_60 = *reinterpret_cast<uint64_t*>(src_60);
+            sf.field_68 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(src_60) + 8);
+        }
+        {
+            void* src_6c = select_ptr(view->flag_4c, reinterpret_cast<uint8_t*>(geom) + 0x34, &view->flag_4c);
+            sf.field_6c[0] = *reinterpret_cast<uint64_t*>(src_6c);
+            sf.field_6c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_6c) + 8);
+        }
+        {
+            void* src_7c = select_ptr(view->flag_50, reinterpret_cast<uint8_t*>(geom) + 0x44, &view->flag_50);
+            sf.field_7c[0] = *reinterpret_cast<uint64_t*>(src_7c);
+            sf.field_7c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_7c) + 8);
+        }
+        sf.field_8c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_60, reinterpret_cast<uint8_t*>(geom) + 0x54, &view->flag_60));
+        sf.field_8d = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_64, reinterpret_cast<uint8_t*>(geom) + 0x55, &view->flag_64));
+        {
+            void* src_8e = select_ptr(view->flag_7c, reinterpret_cast<uint8_t*>(geom) + 0x56, &view->flag_7c);
+            sf.field_8e = *reinterpret_cast<uint8_t*>(src_8e);
+        }
 
-        // field_3c: from geom+0x04 or view+0x10
-        stack_3c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_10, reinterpret_cast<uint8_t*>(geom) + 4, &view->flag_10));
-
-        // field_40: from geom+0x08 or view+0x14
-        stack_40 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_14, reinterpret_cast<uint8_t*>(geom) + 8, &view->flag_14));
-
-        // field_44 (word) and field_46 (byte): from geom+0x0C or view+0x1C/view+0x1F
-        void* src_44 = select_ptr(view->flag_1c, reinterpret_cast<uint8_t*>(geom) + 0xC, &view->flag_1c);
-        stack_44 = *reinterpret_cast<uint16_t*>(src_44);
-        stack_46 = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(src_44) + 2);
-
-        // field_48: from geom+0x10 or view+0x20
-        stack_48 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_20, reinterpret_cast<uint8_t*>(geom) + 0x10, &view->flag_20));
-
-        // field_4c: from geom+0x14 or view+0x28
-        stack_4c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_24, reinterpret_cast<uint8_t*>(geom) + 0x14, &view->flag_24));
-
-        // field_50 (16 bytes): from geom+0x18 or view+0x40
-        void* src_50 = select_ptr(view->flag_28, reinterpret_cast<uint8_t*>(geom) + 0x18, &view->flag_28);
-        stack_50[0] = *reinterpret_cast<uint64_t*>(src_50);
-        stack_50[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_50) + 8);
-
-        // field_60 (qword at 0x60) and field_68 (dword at 0x68): from geom+0x28/geom+0x30 or view+0x40/view+0x48
-        void* src_60 = select_ptr(view->flag_40, reinterpret_cast<uint8_t*>(geom) + 0x28, &view->flag_40);
-        stack_60 = *reinterpret_cast<uint64_t*>(src_60);
-        stack_68 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(src_60) + 8);
-
-        // field_6c (16 bytes at 0x6c): from geom+0x34 or view+0x50
-        void* src_6c = select_ptr(view->flag_4c, reinterpret_cast<uint8_t*>(geom) + 0x34, &view->flag_4c);
-        stack_6c[0] = *reinterpret_cast<uint64_t*>(src_6c);
-        stack_6c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_6c) + 8);
-
-        // field_7c (16 bytes at 0x7c): from geom+0x44 or view+0x64
-        void* src_7c = select_ptr(view->flag_50, reinterpret_cast<uint8_t*>(geom) + 0x44, &view->flag_50);
-        stack_7c[0] = *reinterpret_cast<uint64_t*>(src_7c);
-        stack_7c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_7c) + 8);
-
-        // field_8c: from geom+0x54 or view+0x78
-        stack_8c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_60, reinterpret_cast<uint8_t*>(geom) + 0x54, &view->flag_60));
-
-        // field_8d: from geom+0x55 or view+0x7a
-        stack_8d = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_64, reinterpret_cast<uint8_t*>(geom) + 0x55, &view->flag_64));
-
-        // field_8e: from geom+0x56 or view+0x7c
-        void* src_8e = select_ptr(view->flag_7c, reinterpret_cast<uint8_t*>(geom) + 0x56, &view->flag_7c);
-        stack_8e = *reinterpret_cast<uint8_t*>(src_8e);
-
-        // rbx = &stack_38 (address of first stack field, at rsp+0x38), but code uses lea rbx,[rsp+0x90]
-        // rdx = &stack_38 for sub_bcc1910 call
-        // We'll pass &stack_38 to sub_bcc1910
-        (void)&stack_38; // suppress unused
+        bcc1910_arg2 = &sf.field_38;
     }
     goto L_0x568d942;
 
@@ -250,15 +235,13 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568d92f  imul rdx,rcx,0x58
     // 0x568d933  add rdx,[rax+0x738]
     // 0x568d93a  lea rbx,[rsp+0x90]
-    // -> if fallthrough goto L_0x568d942
     L_0x568d91f:;
     {
         RenderVTable* renderVTable = reinterpret_cast<RenderVTable*>(frameContext->render_vtable);
         GeometryElement* geometryArray = reinterpret_cast<GeometryElement*>(renderVTable->geometry_array_738);
         uint32_t index = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(renderVTable->vtable_slot0_08) + 0x2C);
-        // Geometry pointer computed in rdx but not used for stack setup in this path
-        (void)geometryArray;
-        (void)index;
+        GeometryElement* geomPtr = &geometryArray[index];
+        bcc1910_arg2 = geomPtr;
     }
     // fallthrough to L_0x568d942
 
@@ -279,15 +262,10 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // -> if *(a1) == *(a1+0x8) goto L_0x568d974
     L_0x568d942:;
     {
-        // Stack address for rbx (rsp+0x90) - we use a dummy pointer since stack layout is compiler-managed
-        void* stack_rsp_90 = nullptr; // Placeholder; actual address is stack-relative
-        native::bgfx::sub_bcc1910(stack_rsp_90);
+        sub_bcc1910(&sf.field_90, bcc1910_arg2);
+        native::sub_bcc24f0(view->render_vtable, view->vtable, &sf.field_90);
+        sub_bcc3190(view->render_vtable);
 
-        native::bgfx::sub_bcc24f0(view->vtable, view->render_vtable, stack_rsp_90);
-
-        native::bgfx::sub_bcc3190(view->render_vtable);
-
-        // r15 = frameContext->field_00, r14 = frameContext->field_08
         DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
         DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
 
@@ -303,72 +281,45 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568d97f  mov rcx,[0x1230A0C0]
     // 0x568d986  cmp rcx,rax
     // 0x568d989  jne 0x568DA78
-    // -> if *(&data_1230a0c0) != ? goto L_0x568da78
-    // -> if *(&data_1230a0c0) == ? goto L_0x568d98f
     L_0x568d974:;
     {
-        // Stack cookie verification - compiler handles this in epilog
-        // We just fall through to return
+        uintptr_t saved_cookie = sf.cookie_fe8;
+        uintptr_t check = saved_cookie ^ reinterpret_cast<uintptr_t>(&sf);
+        uintptr_t expected = ::native::gameData<uintptr_t>(0x1230A0C0);
+        if (check != expected) {
+            goto L_0x568da78;
+        }
     }
 
     // 0x568d98f..0x568d9a2: basic block 5
-    // 0x568d98f  add rsp,0xF0
-    // 0x568d996  pop rbx
-    // 0x568d997  pop di
-    // 0x568d998  pop si
-    // 0x568d999  pop r12
-    // 0x568d99b  pop r13
-    // 0x568d99d  pop r14
-    // 0x568d99f  pop r15
-    // 0x568d9a1  ret
-    // -> (fall-through / ret / end)
     L_0x568d98f:;
     return 0;
 
     // 0x568d9a2..0x568d9a8: basic block 6
     // 0x568d9a2  add r15,0x18
     // 0x568d9a6  jmp short 0x568D9B9
-    // -> if jmp goto L_0x568d9b9
     L_0x568d9a2:;
-    {
-        // Advance iterator by 0x18 bytes
-        goto L_0x568d9b9;
-    }
+    goto L_0x568d9b9;
 
     // 0x568d9a8..0x568d9b0: basic block 7
     // 0x568d9a8  nop [rax+rax]
-    // -> if fallthrough goto L_0x568d9b0
     L_0x568d9a8:;
-    // nop, fallthrough
+    // fallthrough
 
     // 0x568d9b0..0x568d9b9: basic block 8
     // 0x568d9b0  cmp r15,r14
     // 0x568d9b3  lea r15,[r15+0x18]
     // 0x568d9b7  je short 0x568D974
-    // -> if ? == *(a1+0x8) goto L_0x568d974
-    // -> if ? != *(a1+0x8) goto L_0x568d9b9
     L_0x568d9b0:;
-    {
-        // Loop back-edge: compare current (r15) with end (r14), advance r15 by 0x18
-        // If equal, exit loop to L_0x568d974
-        // This is the loop continuation check from blocks 10,11,12,14,15
-        goto L_0x568d9b9;
-    }
+    goto L_0x568d9b9;
 
     // 0x568d9b9..0x568d9c6: basic block 9
     // 0x568d9b9  mov r13,[r15-0x10]
     // 0x568d9bd  test r13,r13
     // 0x568d9c0  je 0x568DA50
-    // -> if ? == 0 goto L_0x568da50
-    // -> if ? != 0 goto L_0x568d9c6
     L_0x568d9b9:;
     {
-        // current is the loop iterator (DrawItemIterator*)
-        // [current-0x10] loads the DrawItem*
         DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
-        DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
-        // Note: the actual current pointer is maintained in the loop; we simulate with a local
-        // For the lift, we track the loop state conceptually
         DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
         if (!item) {
             goto L_0x568da50;
@@ -385,24 +336,16 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568d9e2  mov rcx,rbx
     // 0x568d9e5  mov rdx,rdi
     // 0x568d9e8  call 0xBCC2B00
-    // 0x568d9ed  test al,al
-    // 0x568d9ef  je short 0x568D9B0
-    // -> if u8(ret@568d9e8) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568d9e8) != 0 goto L_0x568d9f1
     L_0x568d9c6:;
     {
         DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
-        DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
         DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
         GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
-        
         uint32_t vertexCount = item->vertex_count_28;
         uintptr_t geomOffset = vertexCount * 0x58;
         void* geometry = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(geomContainer->vertex_streams_768) + geomOffset);
-        
         void* renderCtx = view->render_vtable;
-        
-        if (!native::helpers::sub_bcc2b00(renderCtx, geometry)) {
+        if (!sub_bcc2b00(reinterpret_cast<sub_bcc2b00_rcx*>(renderCtx), reinterpret_cast<sub_bcc2b00_rdx*>(geometry))) {
             goto L_0x568d9b0;
         }
         goto L_0x568d9f1;
@@ -412,23 +355,16 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568d9f1  mov rcx,rbx
     // 0x568d9f4  mov rdx,rdi
     // 0x568d9f7  call 0xBCC2EB0
-    // 0x568d9fc  test al,al
-    // 0x568d9fe  je short 0x568D9B0
-    // -> if u8(ret@568d9f7) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568d9f7) != 0 goto L_0x568da00
     L_0x568d9f1:;
     {
         DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
         DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
         GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
-        
         uint32_t vertexCount = item->vertex_count_28;
         uintptr_t geomOffset = vertexCount * 0x58;
         void* geometry = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(geomContainer->vertex_streams_768) + geomOffset);
-        
         void* renderCtx = view->render_vtable;
-        
-        if (!native::helpers::sub_bcc2eb0(renderCtx, geometry)) {
+        if (!sub_bcc2eb0(reinterpret_cast<This_bcc2eb0*>(renderCtx), reinterpret_cast<GeomRef_bcc2eb0*>(geometry))) {
             goto L_0x568d9b0;
         }
         goto L_0x568da00;
@@ -449,37 +385,25 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568da38  mov [rsp+0x20],rax
     // 0x568da3d  mov dword ptr [rsp+0x28],0
     // 0x568da45  call 0xBCC38E0
-    // 0x568da4a  jmp 0x568D9B0
-    // -> if jmp goto L_0x568d9b0
     L_0x568da00:;
     {
         DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
         DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
         DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
         GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
-        
         uint16_t indexCount = item->index_count_42;
-        uintptr_t r9 = static_cast<uintptr_t>(indexCount) * 72;
-        r9 += geomContainer->stream_index_630;
-        
+        uintptr_t r9val = static_cast<uintptr_t>(indexCount) * 72 + geomContainer->stream_index_630;
         void* geometryVTablePtr = view->geometry_vtable;
         void* geometryVTable = *reinterpret_cast<void**>(geometryVTablePtr);
-        
         void* renderCtx = view->render_vtable;
         void* field90 = view->field_90;
-        
-        uint16_t r8 = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(field90) + 8);
-        
+        uint16_t r8val = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(field90) + 8);
         bool isLast = (current != end);
-        
-        native::helpers::sub_bcc38e0(renderCtx, geometryVTable, field90, indexCount, isLast, geometryVTable, 0);
-        
+        sub_bcc38e0(renderCtx, field90, reinterpret_cast<void*>(r8val), reinterpret_cast<void*>(r9val));
         goto L_0x568d9b0;
     }
 
     // 0x568da4f..0x568da50: basic block 13
-    // 0x568da4f  nop
-    // -> if fallthrough goto L_0x568da50
     L_0x568da4f:;
     // fallthrough
 
@@ -488,15 +412,10 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568da57  mov rcx,rdi
     // 0x568da5a  xor edx,edx
     // 0x568da5c  call 0xBCC2B00
-    // 0x568da61  test al,al
-    // 0x568da63  je 0x568D9B0
-    // -> if u8(ret@568da5c) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568da5c) != 0 goto L_0x568da69
     L_0x568da50:;
     {
         void* renderCtx = view->render_vtable;
-        
-        if (!native::helpers::sub_bcc2b00(renderCtx, nullptr)) {
+        if (!sub_bcc2b00(reinterpret_cast<sub_bcc2b00_rcx*>(renderCtx), reinterpret_cast<sub_bcc2b00_rdx*>(nullptr))) {
             goto L_0x568d9b0;
         }
         goto L_0x568da69;
@@ -506,14 +425,10 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568da69  mov rcx,rdi
     // 0x568da6c  xor edx,edx
     // 0x568da6e  call 0xBCC2EB0
-    // 0x568da73  jmp 0x568D9B0
-    // -> if jmp goto L_0x568d9b0
     L_0x568da69:;
     {
         void* renderCtx = view->render_vtable;
-        
-        native::helpers::sub_bcc2eb0(renderCtx, nullptr);
-        
+        sub_bcc2eb0(reinterpret_cast<This_bcc2eb0*>(renderCtx), reinterpret_cast<GeomRef_bcc2eb0*>(nullptr));
         goto L_0x568d9b0;
     }
 
@@ -521,14 +436,11 @@ uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568da78  mov rcx,[rsp+0xE8]
     // 0x568da80  xor rcx,rsp
     // 0x568da83  call 0xE951550
-    // 0x568da88  int3
-    // -> (fall-through / ret / end)
     L_0x568da78:;
     {
-        uintptr_t saved_cookie = ::native::gameData<uintptr_t>(0x1230A0C0);
-        uintptr_t check = saved_cookie ^ reinterpret_cast<uintptr_t>(_AddressOfReturnAddress());
-        sub_e951550(check, reinterpret_cast<uintptr_t>(_AddressOfReturnAddress()));
-        // int3 - unreachable
+        uintptr_t saved_cookie = sf.cookie_fe8;
+        uintptr_t check = saved_cookie ^ reinterpret_cast<uintptr_t>(&sf);
+        sub_e951550(check, reinterpret_cast<uintptr_t>(&sf));
         __assume(0);
     }
 

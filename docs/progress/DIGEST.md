@@ -1,7 +1,7 @@
-# DIGEST (auto, 2026-12-06 23:28:37) - the only file the orchestrator needs to read
+# DIGEST (auto, 2026-12-07 00:14:08) - the only file the orchestrator needs to read
 
 ## VERIFY (60): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
-- X1.bc81930  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX1.bc81930.md
+- X4.67da040  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX4.67da040.md
 - X2.e82e230.c01  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX2.e82e230.c01.md
 - X7.bb96320.c03  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb96320.c03.md
 - X7.bb4c2e0.c17  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bb4c2e0.c17.md

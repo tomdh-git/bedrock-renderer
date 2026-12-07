@@ -137,7 +137,9 @@ extern "C" void sub_c278f82(); // key not found (list 2)
 extern "C" void sub_c278fa6(); // key not found (kind 3)
 extern "C" void sub_c278fca(); // key not found (list 3)
 extern "C" void sub_c278fee(); // mode exit
-extern "C" void* sub_eea6040(void* ctrl); // shared_ptr control block destroy (called via [0xF99FFA0])
+// The shared_ptr control-block destroy is called through the data slot 0xF99FFA0:
+// the real target is the function pointer the exe holds in RAX at the call,
+// invoked with rcx = object and rdx/r8/r9 as shown in the chunk source.
 
 // Chunk state passed by the assembled function
 struct ChunkState_c2760cb {

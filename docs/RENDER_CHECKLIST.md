@@ -3,19 +3,19 @@
 
 <!-- STATUS:BEGIN -->
 ## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-12-06)
-**Items: 2245 done / 318 open.** Lifted code (L1, statically complete, liftcheck OK): **1255 of 3252 KB (38%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
-**Last change:** tick X2.e82e230.c02
+**Items: 2253 done / 310 open.** Lifted code (L1, statically complete, liftcheck OK): **1259 of 3252 KB (38%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
+**Last change:** tick X5.568d750
 
 | Section | done | open | lifted bytes |
 |---|---|---|---|
 | X0 | 13 | 1 |  |
-| X1 | 194 | 53 | 101 / 322 KB (31%) |
+| X1 | 196 | 51 | 101 / 322 KB (31%) |
 | X2 | 309 | 20 | 187 / 357 KB (52%) |
-| X3 | 140 | 26 | 115 / 214 KB (54%) |
-| X4 | 838 | 107 | 394 / 1127 KB (34%) |
-| X5 | 275 | 28 | 242 / 580 KB (41%) |
+| X3 | 141 | 25 | 115 / 214 KB (54%) |
+| X4 | 840 | 105 | 395 / 1127 KB (35%) |
+| X5 | 277 | 26 | 244 / 580 KB (42%) |
 | X6 | 0 | 6 |  |
-| X7 | 476 | 71 | 214 / 649 KB (33%) |
+| X7 | 477 | 70 | 214 / 649 KB (33%) |
 | XO | 0 | 6 |  |
 <!-- STATUS:END -->
 
@@ -239,8 +239,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bc5dc40 LIFT sub_bc5dc40 (0xbc5dc40, 0x16b bytes, depth 1, D0, 1 callees in set)
 - [ ] X1.bc5e1f0 LIFT sub_bc5e1f0 (0xbc5e1f0, 0x130 bytes, depth 1, D0, 3 callees in set)
 - [ ] X1.bc660a0 LIFT bgfx::Context::shutdown sequence (writes cmdPre/cmdPost, 5x frame) (0xbc660a0, 0x9ab bytes, depth 0, D2, 4 callees in set)
-- [ ] X1.bc81930 LIFT sub_bc81930 (0xbc81930, 0xd7 bytes, depth 2, D0, 1 callees in set)
-- [ ] X1.bc8a240 LIFT sub_bc8a240 (0xbc8a240, 0xee bytes, depth 2, D0, 1 callees in set)
+- [x] X1.bc81930 LIFT sub_bc81930 (0xbc81930, 0xd7 bytes, depth 2, D0, 1 callees in set) | DONE 2026-12-06 oc_U-EX1.bc81930.md gate OK
+- [x] X1.bc8a240 LIFT sub_bc8a240 (0xbc8a240, 0xee bytes, depth 2, D0, 1 callees in set) | DONE 2026-12-06 oc_U-EX1.bc8a240.md gate OK
 - [x] X1.bcbade0 LIFT sub_bcbade0 (0xbcbade0, 0x272 bytes, depth 2, D0, 1 callees in set)
 - [ ] X1.bc55740 LIFT sub_bc55740 (0xbc55740, 0x651 bytes, depth 1, D0, 4 callees in set)
 - [ ] X1.bc56c70 LIFT sub_bc56c70 (0xbc56c70, 0x6e4 bytes, depth 1, D0, 3 callees in set)
@@ -790,7 +790,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c273420.plan PLAN frame-graph generate/encode: split 0xc273420..0xc27be93 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/c273420.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X3.c273420.c00 LIFT CHUNK frame-graph generate/encode part 1/6 range 0xc273420..0xc274c11 | DONE 2026-12-06 oc_U-EX3.c273420.c00.md gate OK
 - [x] X3.c273420.c01 LIFT CHUNK frame-graph generate/encode part 2/6 range 0xc274c11..0xc2760cb | DONE 2026-12-04 oc_U-EX3.c273420.c01.md gate OK
-- [ ] X3.c273420.c02 LIFT CHUNK frame-graph generate/encode part 3/6 range 0xc2760cb..0xc2778cb
+- [x] X3.c273420.c02 LIFT CHUNK frame-graph generate/encode part 3/6 range 0xc2760cb..0xc2778cb | DONE 2026-12-06 oc_U-EX3.c273420.c02.md gate OK
 - [x] X3.c273420.c03 LIFT CHUNK frame-graph generate/encode part 4/6 range 0xc2778cb..0xc278ff7 | DONE 2026-12-05 oc_U-EX3.c273420.c03.md gate OK
 - [x] X3.c273420.c04 LIFT CHUNK frame-graph generate/encode part 5/6 range 0xc278ff7..0xc27a772 | DONE 2026-12-05 oc_U-EX3.c273420.c04.md gate OK
 - [x] X3.c273420.c05 LIFT CHUNK frame-graph generate/encode part 6/6 range 0xc27a772..0xc27be93 | DONE 2026-12-05 oc_U-EX3.c273420.c05.md gate OK
@@ -1297,11 +1297,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66a0f60 LIFT sub_66a0f60 (0x66a0f60, 0x3ba bytes, depth 1, D0, 5 callees in set)
 - [x] X4.66a6190 LIFT sub_66a6190 (0x66a6190, 0x21f bytes, depth 1, D0, 4 callees in set)
 - [x] X4.66b2730 LIFT sub_66b2730 (0x66b2730, 0x236 bytes, depth 1, D0, 4 callees in set)
-- [ ] X4.675e440 LIFT ResourceCache::get (keyed get-or-load, stale-key reload, retire list), fully reversed (0x675e440, 0x4ec bytes, depth 1, D2, 7 callees in set)
+- [x] X4.675e440 LIFT ResourceCache::get (keyed get-or-load, stale-key reload, retire list), fully reversed (0x675e440, 0x4ec bytes, depth 1, D2, 7 callees in set) | DONE 2026-12-06 oc_U-EX4.675e440.md gate OK
 - [ ] X4.67cfd80 LIFT sub_67cfd80 (0x67cfd80, 0x4f0 bytes, depth 1, D0, 8 callees in set)
 - [ ] X4.67da040 LIFT sub_67da040 (0x67da040, 0x6ad bytes, depth 1, D0, 8 callees in set)
 - [x] X4.5369b30.plan PLAN sub_5369b30: split 0x5369b30..0x536e6cc at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/5369b30.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.5369b30.c00 LIFT CHUNK sub_5369b30 part 1/4 range 0x5369b30..0x536b330
+- [x] X4.5369b30.c00 LIFT CHUNK sub_5369b30 part 1/4 range 0x5369b30..0x536b330 | DONE 2026-12-06 oc_U-EX4.5369b30.c00.md gate OK
 - [ ] X4.5369b30.c01 LIFT CHUNK sub_5369b30 part 2/4 range 0x536b330..0x536cb30
 - [ ] X4.5369b30.c02 LIFT CHUNK sub_5369b30 part 3/4 range 0x536cb30..0x536e330
 - [x] X4.5369b30.c03 LIFT CHUNK sub_5369b30 part 4/4 range 0x536e330..0x536e6cc | DONE 2026-12-03 oc_U-EX4.5369b30.c03.md gate OK
@@ -1985,13 +1985,13 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X5.56ce420 LIFT sub_56ce420 (0x56ce420, 0x6a3 bytes, depth 4, D0, 3 callees in set)
 - [x] X5.56cec80 LIFT sub_56cec80 (0x56cec80, 0x6d0 bytes, depth 4, D0, 3 callees in set)
 - [x] X5.56cf500 LIFT sub_56cf500 (0x56cf500, 0x685 bytes, depth 4, D0, 3 callees in set)
-- [ ] X5.568d750 LIFT sub_568d750 (0x568d750, 0x339 bytes, depth 2, D0, 6 callees in set)
+- [x] X5.568d750 LIFT sub_568d750 (0x568d750, 0x339 bytes, depth 2, D0, 6 callees in set) | DONE 2026-12-06 oc_U-EX5.568d750.md gate OK
 - [x] X5.56be030 LIFT sub_56be030 (0x56be030, 0x224 bytes, depth 2, D0, 1 callees in set) | DONE 2026-12-06 oc_U-EX5.56be030.md gate OK
 - [x] X5.56cccc0 LIFT sub_56cccc0 (0x56cccc0, 0xbd2 bytes, depth 3, D0, 7 callees in set)
 - [ ] X5.567b570 LIFT sub_567b570 (0x567b570, 0x2d6 bytes, depth 1, D0, 3 callees in set)
 - [ ] X5.567c3f0 LIFT sub_567c3f0 (0x567c3f0, 0x2a8 bytes, depth 1, D0, 3 callees in set)
 - [ ] X5.568d480 LIFT sub_568d480 (0x568d480, 0x2c1 bytes, depth 1, D0, 1 callees in set)
-- [ ] X5.56bd700 LIFT sub_56bd700 (0x56bd700, 0x36a bytes, depth 1, D0, 4 callees in set)
+- [x] X5.56bd700 LIFT sub_56bd700 (0x56bd700, 0x36a bytes, depth 1, D0, 4 callees in set) | DONE 2026-12-06 oc_U-EX5.56bd700.md gate OK
 - [x] X5.56cc330 LIFT sub_56cc330 (0x56cc330, 0x1b5 bytes, depth 2, D0, 1 callees in set)
 - [x] X5.566adb0 LIFT sub_566adb0 (0x566adb0, 0x1dc bytes, depth 1, D0, 4 callees in set)
 - [ ] X5.568cd90 LIFT Scene/HUD view-setup task body (0x568cd90, 0x615 bytes, depth 0, D2, 7 callees in set)
@@ -2437,7 +2437,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bb4c2e0.c26 LIFT CHUNK sub_bb4c2e0 part 27/101 range 0xbb542d3..0xbb54302 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c26.md gate OK
 - [x] X7.bb4c2e0.c27 LIFT CHUNK sub_bb4c2e0 part 28/101 range 0xbb54302..0xbb5438c | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c27.md gate OK
 - [x] X7.bb4c2e0.c28 LIFT CHUNK sub_bb4c2e0 part 29/101 range 0xbb5438c..0xbb5439f | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c28.md gate OK
-- [ ] X7.bb4c2e0.c29 LIFT CHUNK sub_bb4c2e0 part 30/101 range 0xbb5439f..0xbb55b9c
+- [x] X7.bb4c2e0.c29 LIFT CHUNK sub_bb4c2e0 part 30/101 range 0xbb5439f..0xbb55b9c | DONE 2026-12-06 oc_U-EX7.bb4c2e0.c29.md gate OK
 - [x] X7.bb4c2e0.c30 LIFT CHUNK sub_bb4c2e0 part 31/101 range 0xbb55b9c..0xbb55c92 | DONE 2026-12-03 oc_U-EX7.bb4c2e0.c30.md gate OK
 - [x] X7.bb4c2e0.c31 LIFT CHUNK sub_bb4c2e0 part 32/101 range 0xbb55c92..0xbb55ca0 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c31.md gate OK
 - [x] X7.bb4c2e0.c32 LIFT CHUNK sub_bb4c2e0 part 33/101 range 0xbb55ca0..0xbb55cc0 | DONE 2026-12-02 oc_U-EX7.bb4c2e0.c32.md gate OK
@@ -2630,4 +2630,5 @@ Method: the lifted tree is the baseline. Each change is a source change to a lif
 - [ ] XO2 Candidate list: for the top 40 functions by cost, the specific waste (redundant work, allocation per frame, std container churn, repeated hashing, sort, unnecessary copies, serial where parallel is possible), with the invariant that must hold for the change to be safe.
 - [ ] XO3 Hot-path rewrites in cost order, one item per function or fusion, each with before/after output equality and a measured gain.
 - [ ] XO4 Allocation and memory layout: per-frame arena for transient data, pooled descriptions, cache-friendly records, only where the game's observable memory contract is kept.
-- [ ] XO5 Threading and pipelining changes the lifted structure now allows (encode parallelism, extractor parallelism), with the t
+- [ ] XO5 Threading and pipelining changes the lifted structure now allows (encode parallelism, extractor parallelism), with the thread-model proof of the original first.
+- [ ] XO6 New renderer pieces behind the lifted interfaces (own terrain submission, own culling, own post), only after XO1-XO3 show where the time goes.

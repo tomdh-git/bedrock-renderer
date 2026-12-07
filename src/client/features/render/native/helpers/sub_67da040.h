@@ -248,9 +248,6 @@ static_assert(sizeof(sub_67da040_rdi) >= 0x29, "sub_0x67da040 rdi sizeof lower b
 static_assert(offsetof(sub_67da040_rsp, f80) == 0x80, "sub_0x67da040 rsp+0x80 field");
 static_assert(sizeof(sub_67da040_rsp) >= 0x81, "sub_0x67da040 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x67da040  push rbp; 0x67da041  push r15; 0x67da043  push r14; 0x67da045  push r13
-uintptr_t sub_67da040(void* self);   // [open] signature placeholder (return type, arg types TBD)
+uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3);
 
 } // namespace native::helpers
