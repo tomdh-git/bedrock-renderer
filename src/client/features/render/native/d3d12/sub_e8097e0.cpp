@@ -7,16 +7,17 @@ namespace native { namespace d3d12 {
 
 namespace {
 
-// sub_4687b0 is a 4-instruction vtable-dispatch thunk:
+// sub_4687b0 is the vtable-dispatch thunk the original calls:
 //   0x4687b0  mov rax,[rcx]        ; rax = *this (vtable)
-//   0x4687b3  mov rax,[rax+0xD0]   ; rax = vtbl[0xD0/8]
-//   0x4687ba  mov r10,[0xF99FFA0]  ; r10 = sub_eea6040 ("jmp rax")
+//   0x4687b3  mov rax,[rax+0xD0]   ; rax = vtbl[0xD0/8]  (the real fetch function)
+//   0x4687ba  mov r10,[0xF99FFA0]  ; r10 = sub_eea6040 (loader indirect-call guard)
 //   0x4687c1  jmp r10              ; tail-call rax(this, rdx, r8, r9)
-// Reproduced inline: a virtual call to vtable slot 0xD0 with (this, &buf, 1, 1).
+// The lift calls sub_4687b0 directly (rcx=this, rdx=&buf, r8=1, r9=1); sub_4687b0 loads
+// vtable[0xD0] and tail-calls it, which fills buf. We never call sub_eea6040 itself.
 
 struct FetchResult {
-    std::uint8_t  bytes[0x10]; // [rsp+0x24..0x34) -> entry+0x00 (16-byte store)
-    std::uint32_t value;       // [rsp+0x34..0x38) -> entry+0x10 (dword store)
+    std::uint8_t  bytes[0x10]; // written by sub_4687b0's target at buf+0x00 (16-byte block)
+    std::uint32_t value;       // written by sub_4687b0's target at buf+0x10 (dword tag)
 };
 static_assert(sizeof(FetchResult) == kFetchSize, "FetchResult size");
 
@@ -41,16 +42,14 @@ extern "C" void sub_e8097e0(void* a0) {
                         reinterpret_cast<const void*>(base + kTemplateRva),
                         static_cast<std::int32_t>(kTableBytes)); // 0xe80980b  call 0xEEC6EC0
 
-    // Fetch one entry's value via this->vtable[0xD0](this,&buf,1,1), then store it.
+    // Fetch one entry's value via sub_4687b0(this,&buf,1,1) (which tail-calls
+    // this->vtable[0xD0]), then store it. Store order matches the original: dword at
+    // +0x10 FIRST, then 16 bytes at +0x00.
     auto fetch = [&](unsigned char* entry) {
         FetchResult buf;
-        void** vtbl = *reinterpret_cast<void***>(rsi);                       // mov rax,[rcx]
-        using FetchFn = void (*)(void*, void*, int, int);
-        reinterpret_cast<FetchFn>(vtbl[kThunkSlotOff / sizeof(void*)])(
-            reinterpret_cast<void*>(rsi), &buf, 1, 1);                      // mov rax,[rax+0xD0]; jmp; 0x4687B0
-        // store order matches the original: dword at +0x10 FIRST, then 16 bytes at +0x00
-        *reinterpret_cast<std::uint32_t*>(entry + kEntryValueOff) = buf.value; // mov [base+0x10],eax
-        std::memcpy(entry + kEntryDataOff, buf.bytes, kEntryDataLen);          // movups xmm0,[rsp+0x24]; movaps [base],xmm0
+        native::sub_4687b0(reinterpret_cast<void*>(rsi), &buf, 1, 1); // 0x4687B0: vtable[0xD0](this,&buf,1,1) fills buf
+        *reinterpret_cast<std::uint32_t*>(entry + kEntryValueOff) = buf.value; // mov [entry+0x10],eax
+        std::memcpy(entry + kEntryDataOff, buf.bytes, kEntryDataLen);          // movups xmm0,[rsp+0x24]; movaps [entry],xmm0
     };
 
     // 0xe809810..0xe80984a  block A: entry 0 (unconditional) + guard for entry 1
@@ -91,7 +90,7 @@ extern "C" void sub_e8097e0(void* a0) {
 // Calls out of lifted code:
 //   0xe80980b  call 0xEEC6EC0   -> sub_eec6ec0 (class lift, forward-declared, called directly)
 //   0xe809824/0xe80985a/0xe809890/0xe8098c6/0xe8098fc/0xe809932  call 0x4687B0
-//                                -> sub_4687b0 (vtable[0xD0] dispatch thunk; reproduced inline as a vtable call)
+//                                -> sub_4687b0, called directly (target game+0x4687b0, matches the original)
 //   0xe80996f  call 0xE951550   -> sub_e951550 (class crt, native::Boundary)
 //   UNRESOLVED CALL = none
 

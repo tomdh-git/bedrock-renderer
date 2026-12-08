@@ -3,13 +3,17 @@
 #include "client/features/render/native/helpers/sub_56c82d0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
+#include <cstring>
 
 namespace native::helpers {
 
 static_assert(offsetof(sub_56c82d0_rcx, f70) == 0x70, "sub_56c82d0 layout rcx+0x70");
 static_assert(offsetof(sub_56c82d0_rcx, f88) == 0x88, "sub_56c82d0 layout rcx+0x88");
+static_assert(offsetof(sub_56c82d0_rcx, fc8) == 0xc8, "sub_56c82d0 layout rcx+0xc8");
 static_assert(offsetof(sub_56c82d0_rcx, fdc) == 0xdc, "sub_56c82d0 layout rcx+0xdc");
 static_assert(offsetof(sub_56c82d0_rcx, ff0) == 0xf0, "sub_56c82d0 layout rcx+0xf0");
+static_assert(offsetof(sub_56c82d0_r9, f40) == 0x40, "sub_56c82d0 layout r9+0x40");
+static_assert(offsetof(sub_56c82d0_r9, f50) == 0x50, "sub_56c82d0 layout r9+0x50");
 static_assert(offsetof(sub_56c82d0_r9, f64) == 0x64, "sub_56c82d0 layout r9+0x64");
 
 // sub_9bc830 (0x9BC830, boundary/alloc): allocator out-of-memory handler. Called with RCX = allocation size.
@@ -57,7 +61,6 @@ void* sub_56c82d0(void* self, void* a1, void* a2, void* a3) {
     void* rcx = a1x->f38;
     void* rdi = nullptr;
     void* block = nullptr;
-    bool do_align = false;
     std::uintptr_t rdx = 0;
     void* allocator = nullptr;
     vtable_fn alloc_fn = nullptr;
@@ -136,6 +139,12 @@ L_0x56c8374:  // 0x56c8374..0x56c840c: basic block 6
     s->fa8[1] = a3x->f30[1];
     s->fb8[0] = a3x->f40[0];
     s->fb8[1] = a3x->f40[1];
+    // 0x56c83d3  movups [r14+0xC1],xmm2   ; self+0xC1..0xD0 = a3+0x49..0x58
+    //   self+0xC1..0xC7 = a3+0x49..0x4F (same bytes as fb8[1] offsets 1..7; already written above)
+    //   self+0xC8..0xCF = a3+0x50..0x57
+    //   self+0xD0       = a3+0x58
+    s->fc8 = a3x->f50;
+    s->fd0 = a3x->f58;
     // 0x56c83db..0x56c83f7  word/byte copies [rsi+0x5A..0x5E] -> [r14+0xD2..0xD6]
     *reinterpret_cast<std::uint16_t*>(&s->fd2) = a3x->f5a;
     *reinterpret_cast<std::uint16_t*>(&s->fd4) = a3x->f5c;
@@ -214,7 +223,6 @@ L_0x56c842c:  // 0x56c842c..0x56c844c: basic block 8
         void* const rax = alloc_fn(allocator, r12 + 0x28);
         if (rax == nullptr) goto L_0x56c8527;
         block = rax;
-        do_align = true;
     } else {
         // 0x56c84be..0x56c84d5: basic block 13
         // 0x56c84be  lea r15,[r12+1]
@@ -239,7 +247,6 @@ L_0x56c8527:
     sub_9bc830(r12 + 0x28);
     // falls through into block 12 with block == nullptr (rax == 0 from the failed alloc)
     block = nullptr;
-    do_align = true;
     goto L_0x56c84d5;
 
 L_0x56c8535:  // 0x56c8535..0x56c8543: basic block 17 (alloc failure, small-heap path)

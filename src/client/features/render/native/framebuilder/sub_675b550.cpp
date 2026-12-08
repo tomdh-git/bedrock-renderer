@@ -79,6 +79,16 @@ static_assert(sizeof(void*) == 8, "sub_675b550: x64 pointers are 8 bytes");
 0x675b617  int3
 #endif
 
+// MSVC std::vector layout inside the vector object: _Myfirst+0, _Mylast+8, _Myend+16.
+// The helpers return the raw pointer as an integer so `+= kEntrySize` is a BYTE add
+// matching `add qword ptr [rsi+0x18], 0x58` (not scaled FrameElement* pointer arithmetic).
+static std::uintptr_t& _Mylast(std::vector<FrameEntry>& vec) { // this+0x18 (R/W)
+    return *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uint8_t*>(&vec) + 8);
+}
+static std::uintptr_t& _Myend(std::vector<FrameEntry>& vec) {   // this+0x20 (R)
+    return *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uint8_t*>(&vec) + 16);
+}
+
 void* sub_675b550(void* a0) {
     // 0x675b550  push rbp
     // 0x675b551  push rsi
@@ -95,29 +105,38 @@ void* sub_675b550(void* a0) {
     // 0x675b577  movups xmm1,[0xF2BE858]
     // 0x675b57e  movaps [rbp-0x50],xmm1
     // Build the default entry in a local buffer:
-    //   entry+0x00 = [0xF2BE858] (16 bytes)
-    //   entry+0x10 = [0xF2BE868] (16 bytes)
+    //   entry+0x00 = [imageBase + 0xF2BE858] (16 bytes)
+    //   entry+0x10 = [imageBase + 0xF2BE868] (16 bytes)
     FrameEntry entry{};
-    std::memcpy(entry.data, reinterpret_cast<const std::uint8_t*>(kDataF2BE858), 16);
-    std::memcpy(entry.data + 0x10, reinterpret_cast<const std::uint8_t*>(kDataF2BE868), 16);
+    std::memcpy(entry.data, &native::gameData<std::uint8_t>(0xF2BE858), 16);
+    std::memcpy(entry.data + 0x10, &native::gameData<std::uint8_t>(0xF2BE868), 16);
     entry.data[0x50] = 0;              // same constant byte written to entry+0x50 in both paths
 
     // 0x675b586  mov rdx,[rcx+0x18]    ; rdx = vector._Mylast
     // 0x675b58a  cmp rdx,[rcx+0x20]    ; compare with vector._Myend
     // 0x675b58e  je short 0x675B5A2    ; if equal (full), go to growth path
     auto& vec = *reinterpret_cast<std::vector<FrameEntry>*>(reinterpret_cast<std::uint8_t*>(thisObj) + kObjOffsetVector);
-    if (vec.size() < vec.capacity()) { // 0x675b58a..0x675b58e  (_Mylast != _Myend -> space available)
-        // 0x675b590  movups [rdx+0x10],xmm0    ; W *(_Mylast+0x10) = [0xF2BE868]
-        // 0x675b594  movups [rdx],xmm1         ; W *(_Mylast+0x00) = [0xF2BE858]
+    // 0x675b58a  cmp rdx,[rcx+0x20]   ; _Mylast vs _Myend
+    // 0x675b58e  je short 0x675B5A2   ; equal -> growth path (push_back); anything else -> fast path
+    if (_Mylast(vec) != _Myend(vec)) { // 0x675b58e  (_Mylast != _Myend -> fast path: write entry at _Mylast)
+        // The original writes only 3 fields at the entry and leaves the other bytes untouched:
+        //   entry+0x00 = [0xF2BE858], entry+0x10 = [0xF2BE868], entry+0x50 = 0
+        // Copying a whole zero-initialized FrameEntry would also zero the gaps, which the
+        // original does not do, so write the three fields individually (same bytes, same order).
+        // 0x675b594  movups [rdx],xmm1        ; W *(_Mylast+0x00) = [0xF2BE858]
+        std::memcpy(reinterpret_cast<void*>(_Mylast(vec)), &native::gameData<std::uint8_t>(kDataRvaF2BE858), 16);
+        // 0x675b590  movups [rdx+0x10],xmm0   ; W *(_Mylast+0x10) = [0xF2BE868]
+        std::memcpy(reinterpret_cast<void*>(_Mylast(vec) + 0x10), &native::gameData<std::uint8_t>(kDataRvaF2BE868), 16);
         // 0x675b597  mov byte ptr [rdx+0x50],0 ; W *(_Mylast+0x50) = 0
-        // 0x675b59b  add qword ptr [rsi+0x18],0x58  ; W _Mylast += 0x58
+        *reinterpret_cast<std::uint8_t*>(_Mylast(vec) + 0x50) = 0;
+        // 0x675b59b  add qword ptr [rsi+0x18],0x58  ; W _Mylast += 0x58  (byte add, not scaled pointer arithmetic)
+        _Mylast(vec) += kEntrySize;                        // 0x675b59b  _Mylast += 0x58
         // 0x675b5a0  jmp short 0x675B5F1       ; -> epilogue
-        vec.push_back(entry);           // constructs entry at _Mylast, advances _Mylast by sizeof(FrameEntry) == 0x58
     } else {
-        // 0x675b5a2  lea rcx,[rsi+0x10]     ; RCX = &vector
+        // 0x675b5a2  lea rcx,[rsi+0x10]     ; RCX = &vector (thisObj+0x10)
         // 0x675b5a6  lea r8,[rbp-0x50]      ; R8 = &entry data
         // 0x675b5aa  call 0xB0AD0           ; sub_b0ad0 (stl boundary: vector growth + push_back)
-        // Replaced by std::vector::push_back which handles growth internally.
+        // Spec section 5: stl boundary -> STL equivalent. std::vector::push_back handles growth internally.
         vec.push_back(entry);           // 0x675b5aa  call 0xB0AD0 (STL equivalent)
         // [rbp] / flag is still false: push_back does not modify our stack flag.
     }

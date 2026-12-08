@@ -21,7 +21,7 @@ LIFT_FN(sub_e83d210, "sub_e83d210", 0xe83d210, sub_e83d210, nullptr);
 // Ranges: every instruction of [0xe83d210, 0xe83d257) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e83d210(void* self, std::uint16_t index) {
+uintptr_t sub_e83d210(void* self, std::uint16_t index, void* r8arg, std::uint32_t r9val) {
     // 0xe83d210..0xe83d232: basic block 0
     // 0xe83d210  push rsi
     // 0xe83d211  push rdi
@@ -38,8 +38,8 @@ uintptr_t sub_e83d210(void* self, std::uint16_t index) {
     // -> if *(a0+0x4165E70)+0x1 == *u32(a0+0x50) goto L_0xe83d232
     auto* s = static_cast<sub_e83d210_self*>(self);
     std::uint32_t prevCounter = 0;
-    // Call sub_e8124c0 with original arguments: rcx=self, rdx=index, r8/r9 from caller
-    sub_e8124c0(self, index, nullptr, 0);
+    // Call sub_e8124c0 with original arguments: rcx=self, rdx=index, r8=r8arg, r9=r9val
+    sub_e8124c0(self, index, r8arg, r9val);
     if (s->slotTable + 1 != s->slotCount)
         goto L_0xe83d250;
 

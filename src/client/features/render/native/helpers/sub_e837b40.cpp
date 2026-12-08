@@ -86,12 +86,9 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
         
         // Call vtable[9] (offset 0x48) on resource
         // rax = resource->vtable, then rax = [rax+0x48]
-        void* vtableSlot9 = resource->vtable ? *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(resource->vtable) + 0x48) : nullptr;
-        if (vtableSlot9) {
-            // Guarded indirect call: call the value in RAX
-            using FnType = void(*)(RenderResource*, std::uint32_t, std::uint64_t*);
-            reinterpret_cast<FnType>(vtableSlot9)(resource, 0, zeroBuf);
-        }
+        void* vtableSlot9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(resource->vtable) + 0x48);
+        using FnType = void(*)(RenderResource*, std::uint32_t, std::uint64_t*);
+        reinterpret_cast<FnType>(vtableSlot9)(resource, 0, zeroBuf);
 
         // Access global at 0x12BB4910
         std::uintptr_t globalPtr = native::gameData<std::uintptr_t>(0x12BB4910);
@@ -250,11 +247,9 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     L_0xe837bfa:;
     {
         // Call vtable[2] (offset 0x10) on resource
-        void* vtableSlot2 = resource->vtable ? *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(resource->vtable) + 0x10) : nullptr;
-        if (vtableSlot2) {
-            using FnType = void(*)(RenderResource*);
-            reinterpret_cast<FnType>(vtableSlot2)(resource);
-        }
+        void* vtableSlot2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(resource->vtable) + 0x10);
+        using FnType = void(*)(RenderResource*);
+        reinterpret_cast<FnType>(vtableSlot2)(resource);
     }
     // Fall through to cleanup
 
@@ -269,7 +264,7 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     {
         // rax = [rbp-8] = self
         // rsi = [rax+8] = self->vtable->f8 (second vtable entry)
-        RenderResource* resource2 = reinterpret_cast<RenderResource*>(vtable->f8);
+        RenderResource* resource2 = reinterpret_cast<RenderResource*>(self->f8);
         if (resource2 == nullptr) {
             goto L_0xe837c44;
         }
@@ -283,7 +278,7 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     // -> if (Dec ?, ?) == 0 goto L_0xe837c1e
     L_0xe837c18:;
     {
-        RenderResource* resource2 = reinterpret_cast<RenderResource*>(vtable->f8);
+        RenderResource* resource2 = reinterpret_cast<RenderResource*>(self->f8);
         std::uint32_t newRef1 = _InterlockedDecrement(reinterpret_cast<volatile long*>(&resource2->refCount1));
         if (newRef1 != 0) {
             goto L_0xe837c44;
@@ -302,7 +297,7 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     // -> if (Dec ?, ?) == 0 goto L_0xe837c33
     L_0xe837c1e:;
     {
-        RenderResource* resource2 = reinterpret_cast<RenderResource*>(vtable->f8);
+        RenderResource* resource2 = reinterpret_cast<RenderResource*>(self->f8);
         // Call vtable[0] (offset 0x0) on resource2
         void* vtableSlot0 = resource2->vtable ? *reinterpret_cast<void**>(resource2->vtable) : nullptr;
         if (vtableSlot0) {
@@ -326,7 +321,7 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     // -> if fallthrough goto L_0xe837c44
     L_0xe837c33:;
     {
-        RenderResource* resource2 = reinterpret_cast<RenderResource*>(vtable->f8);
+        RenderResource* resource2 = reinterpret_cast<RenderResource*>(self->f8);
         // Call vtable[1] (offset 0x8) on resource2
         void* vtableSlot1 = resource2->vtable ? *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(resource2->vtable) + 0x8) : nullptr;
         if (vtableSlot1) {
@@ -345,7 +340,7 @@ uintptr_t sub_e837b40(RendererContextD3D12* self) {
     // 0xe837c4c  ret
     // -> (fall-through / ret / end)
     L_0xe837c44:;
-    return 0;
+    return reinterpret_cast<uintptr_t>(self);
 
     // 0xe837c4d..0xe837c58: basic block 17
     // 0xe837c4d  mov ecx,5

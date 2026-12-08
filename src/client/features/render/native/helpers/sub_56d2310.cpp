@@ -48,6 +48,7 @@ LIFT_FN(sub_56d2310, "sub_56d2310", 0x56d2310, sub_56d2310, nullptr);
 
 // Ranges: every instruction of [0x56d2310, 0x56d25e7) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+// Layout offsets are checked with static_assert in sub_56d2310.h.
 
 void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     auto* a0 = reinterpret_cast<sub_56d2310_rcx*>(builder_arg);
@@ -130,7 +131,7 @@ void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     // -> if *(a1+0x18) <u 0x10 goto L_0x56d23a6
     // -> if *(a1+0x18) >=u 0x10 goto L_0x56d23a3
     L_0x56d2374:;
-    *reinterpret_cast<std::uint64_t*>(&cb->f8) = 0x100000001ULL;
+    cb->f8 = 0x100000001ULL;
     cb->f0 = reinterpret_cast<void*>(native::imageBase() + 0xF084A50ULL);
     saved = cb;
     payload = reinterpret_cast<std::uint8_t*>(cb) + 0x10;
@@ -220,7 +221,7 @@ void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     // -> if *(a1+0x18) <u 0x10 goto L_0x56d2449
     // -> if *(a1+0x18) >=u 0x10 goto L_0x56d2446
     L_0x56d2417:;
-    *reinterpret_cast<std::uint64_t*>(&cb->f8) = 0x100000001ULL;
+    cb->f8 = 0x100000001ULL;
     cb->f0 = reinterpret_cast<void*>(native::imageBase() + 0xEFFEB30ULL);
     saved = cb;
     payload = reinterpret_cast<std::uint8_t*>(cb) + 0x10;
@@ -297,7 +298,7 @@ void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     L_0x56d248d:;
     a0->f60 = 1;
     a0->f58 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a0->f10) - 0x10);
-    sub_568c420(a0, reinterpret_cast<std::uint8_t*>(a1) + 0x100);
+    sub_568c420(a0, reinterpret_cast<std::uint8_t*>(a1) + 0x128);
     sub_5693a80(a0, reinterpret_cast<std::uint8_t*>(a1) + 0x100);
     node = reinterpret_cast<sub_56d2310_r14*>(a0->f58);
     if (reinterpret_cast<std::uint8_t*>(node) + 8 == reinterpret_cast<std::uint8_t*>(a1) + 0xD0) goto L_0x56d253d;
@@ -309,7 +310,7 @@ void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     // -> if *(a1+0xF0) <u 0x10 goto L_0x56d24f8
     // -> if *(a1+0xF0) >=u 0x10 goto L_0x56d24ef
     L_0x56d24de:;
-    src_size = a1->ff0;  // f0 at +0xe8 is size, ff0 at +0xf0 is capacity
+    src_size = a1->fe8;
     if (a1->ff0 < 0x10) goto L_0x56d24f8;
 
     // 0x56d24ef..0x56d24f8: basic block 13
@@ -385,7 +386,7 @@ void* sub_56d2310(void* builder_arg, void* input_arg, std::uint32_t kind) {
     // 0x56d2550  cmp byte ptr [rcx+0x60],0
     // 0x56d2554  je short 0x56D255C
     // -> if ? == 0x0 goto L_0x56d255c
-    // -> if ? != 0x0 goto L_0x56d2556
+    // -> if ? != 0x0 goto L_0x56d255e
     L_0x56d253d:;
     node->f8 = a1->fd0;
     node->f30 = 0;

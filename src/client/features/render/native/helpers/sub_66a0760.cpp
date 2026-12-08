@@ -35,7 +35,6 @@ std::uintptr_t sub_66a0760(void* self) {
     // 0x66a0776  test rsi,rsi
     // 0x66a0779  je short 0x66A07A2
     // -> if *(a0) == 0 goto L_0x66a07a2
-    // -> if *(a0) != 0 goto L_0x66a077b
     auto* self_obj = reinterpret_cast<sub_66a0760_rcx*>(self);
     void* rsi = self_obj->object;
     if (rsi == nullptr) {
@@ -52,13 +51,17 @@ std::uintptr_t sub_66a0760(void* self) {
     // 0x66a0790  mov rcx,[rdx+rcx*8]
     // 0x66a0794  cmp eax,[rcx+4]
     // 0x66a079a  jg short 0x66A07AB
-    // -> if *u32(&data_129ca5e0) >s *u32(*((*(gs(0x0)+0x58) + (*u32(&data_128767c8) * 0x8)))+0x4) goto L_0x66a07ab
-    // -> if *u32(&data_129ca5e0) <=s *u32(*((*(gs(0x0)+0x58) + (*u32(&data_128767c8) * 0x8)))+0x4) goto L_0x66a079c
+    // -> if init_state >s tls_value goto L_0x66a07ab
+    // -> if init_state <=s tls_value goto L_0x66a079c
     std::uint32_t init_state = native::gameData<std::uint32_t>(g_data_129ca5e0);
     std::uint32_t tls_index = native::gameData<std::uint32_t>(g_data_128767c8);
 
-    // Read TLS array base from gs:[0x58] (TEB->ThreadLocalStoragePointer)
-    void* tls_array = *reinterpret_cast<void**>(__readgsqword(0x58));
+    // Read the TLS array from gs:[0x58] (TEB->ThreadLocalStoragePointer) directly,
+    // then the slot at [tls_array + tls_index*8], then the value at [slot + 4].
+    // mov rdx,gs:[0x58]  -> rdx = tls_array
+    // mov rcx,[rdx+rcx*8] -> rcx = tls_slot
+    // cmp eax,[rcx+4]     -> [rcx+4] = tls_value
+    void* tls_array = reinterpret_cast<void*>(__readgsqword(0x58));
     void* tls_slot = *reinterpret_cast<void**>(static_cast<char*>(tls_array) + tls_index * 8);
     std::uint32_t tls_value = *reinterpret_cast<std::uint32_t*>(static_cast<char*>(tls_slot) + 4);
 
@@ -68,8 +71,8 @@ std::uintptr_t sub_66a0760(void* self) {
         // 0x66a07b2  call 0xE938CB0
         // 0x66a07b7  cmp dword ptr [0x129CA5E0],0xFFFFFFFF
         // 0x66a07be  jne short 0x66A079C
-        // -> if *u32(&data_129ca5e0) != -0x1 goto L_0x66a079c
-        // -> if *u32(&data_129ca5e0) == -0x1 goto L_0x66a07c0
+        // -> if state != -1 goto L_0x66a079c
+        // -> if state == -1 goto L_0x66a07c0
         native::Boundary<void, std::uint32_t*> init_check("sub_e938cb0");
         init_check(reinterpret_cast<std::uint32_t*>(native::imageBase() + g_data_129ca5e0));
 
@@ -83,7 +86,7 @@ std::uintptr_t sub_66a0760(void* self) {
             // 0x66a07d9  lea rcx,[0x129CA5E0]
             // 0x66a07e0  call 0xE938D70
             // 0x66a07e5  jmp short 0x66A079C
-            // -> if jmp goto L_0x66a079c
+            // -> jmp goto L_0x66a079c
             sub_567db00(reinterpret_cast<sub_567db00_rcx*>(native::imageBase() + g_data_129ca568));
 
             native::Boundary<void, void*> register_fn("sub_e935740");
@@ -94,7 +97,7 @@ std::uintptr_t sub_66a0760(void* self) {
         }
     }
 
-    // 0x66a079c..0x66a07a2: basic block 2
+    // 0x66a079c..0x66a07a4: basic block 2
     // 0x66a079c  movzx eax,byte ptr [rsi+0x10]
     // 0x66a07a0  jmp short 0x66A07A4
     // 0x66a07a4..0x66a07ab: basic block 4 (epilogue)

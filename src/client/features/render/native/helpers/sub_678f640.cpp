@@ -66,8 +66,8 @@ DrawCommand* sub_678f640(DrawCommand* cmd, ShaderParameterBlock* params, MeshSou
     *reinterpret_cast<__m128i*>(&cmd->transformRow0) = *reinterpret_cast<const __m128i*>(&mesh->transformRow0);
     // Copy 16 bytes from mesh->transformRow1 to cmd->transformRow1
     *reinterpret_cast<__m128i*>(&cmd->transformRow1) = *reinterpret_cast<const __m128i*>(&mesh->transformRow1);
-    // Zero mesh->transformRow1[1] (qword at +0x8) and the whole transformRow1 (16 bytes at +0x10)
-    mesh->transformRow1[1] = 0;
+    // Zero mesh->transformRow0[1] (qword at +0x8) and the whole transformRow1 (16 bytes at +0x10)
+    mesh->transformRow0[1] = 0;
     *reinterpret_cast<__m128i*>(&mesh->transformRow1) = _mm_setzero_si128();
 
     cmd->indexCountOrPtr = mesh->indexCountOrPtr;

@@ -1,5 +1,6 @@
 // LIFT 0xbc6ef50 size 0xf1 1.26.62.01 sub_bc6ef50
 #include "client/features/render/native/bgfx/sub_bc6ef50.h"
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
 #include "client/features/render/native/Lift.h"
 
 
@@ -88,8 +89,10 @@ extern "C" int sub_bc6ef50(void* a0, int a2, void* a3) noexcept {
         FrameBlock& dst = *(dstBlocks + k);
 
         // 0xbc6efc0: mov r8d,0x138; 0xbc6efc6: mov rcx,rdi; 0xbc6efc9: mov rdx,rbx;
-        // 0xbc6efcc: call 0xEEC6EC0  — memcpy 312 bytes from src block to dst block
-        std::memcpy(dst.data, src.data, 0x138);
+        // 0xbc6efcc: call 0xEEC6EC0  — memcpy 312 bytes from src block to dst block.
+        // sub_eec6ec0 is the exe's memcpy thunk (jmp qword ptr [0xF9A8A98]); it is called
+        // through its own native symbol so the call target matches the original exactly.
+        ::native::helpers::sub_eec6ec0(dst.data, src.data, 0x138);
 
         // 0xbc6efd1: mov [rbp-0x20],r12; 0xbc6efd5: mov dword ptr [rbp-0x18],0
         //   default SrcDesc: ptr = &data_f847a07, maxlen = 0

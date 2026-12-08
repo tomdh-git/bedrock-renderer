@@ -1,4 +1,6 @@
 // LIFT 0xe878c80 size 0x16d 1.26.62.01 sub_e878c80
+#include <intrin.h>
+#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e878c80.h"
 #include "client/features/render/native/helpers/sub_42c180.h"
@@ -47,7 +49,7 @@ void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount) {
     // Variables used in block 1 that must be declared before first goto
     std::uint64_t bucketCountMinus1 = 0;
     unsigned long index = 0;
-    std::uint8_t log2BucketCount = 0;
+    std::uint64_t shift = 0;
 
     // 0xe878c80..0xe878c9a: basic block 0
     // 0xe878c80  push rsi
@@ -66,22 +68,22 @@ void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount) {
     // 0xe878c9a..0xe878ce5: basic block 1
     // 0xe878c9a  mov rsi,rcx           ; rsi = self
     // 0xe878c9d  dec rdx               ; newBucketCount - 1
-    // 0xe878ca0  or rdx,1              ; ensure odd (but newBucketCount is power of 2, so this makes it have bit 0 set)
-    // 0xe878ca4  bsr rcx,rdx           ; rcx = index of highest set bit (log2)
-    // 0xe878ca8  xor ecx,0x3F          ; ecx = 63 - log2(bucketCount)
-    // 0xe878cab  neg cl                ; cl = log2(bucketCount) - 63 (two's complement)
+    // 0xe878ca0  or rdx,1              ; rdx |= 1
+    // 0xe878ca4  bsr rcx,rdx           ; rcx = index of highest set bit
+    // 0xe878ca8  xor ecx,0x3F          ; ecx = index ^ 0x3F = 63 - index
+    // 0xe878cab  neg cl                ; cl = (index - 63) mod 256
     // 0xe878cad  mov ebx,1
-    // 0xe878cb2  shl rbx,cl            ; rbx = 1 << log2(bucketCount) = bucketCount
+    // 0xe878cb2  shl rbx,cl            ; rbx = 1 << (cl mod 64) = 1 << ((index+1)&63)
     // 0xe878cb5  lea rax,[rsi+0x18]    ; rax = &self->newBucketsPtr
     // 0xe878cb9  mov rdi,[rsi+8]       ; rdi = self->buckets (old bucket array)
     // 0xe878cbd  mov edx,2
-    // 0xe878cc2  shl rdx,cl            ; rdx = 2 * bucketCount = byte size of new bucket array (2 pointers per bucket * bucketCount)
-    // 0xe878cc5  mov rcx,rax           ; rcx = &self->newBucketsPtr (vector object for sub_42c180)
-    // 0xe878cc8  mov r8,rdi            ; r8 = old buckets (fill value)
-    // 0xe878ccb  call 0x42C180         ; sub_42c180(&self->newBucketsPtr, bucketCount, oldBucketsPtr)
+    // 0xe878cc2  shl rdx,cl            ; rdx = 2 << (cl mod 64)  -> call arg 2
+    // 0xe878cc5  mov rcx,rax           ; rcx = &self->newBucketsPtr
+    // 0xe878cc8  mov r8,rdi            ; r8 = old buckets
+    // 0xe878ccb  call 0x42C180         ; sub_42c180(&self->newBucketsPtr, 2<<shift, oldBuckets)
     // 0xe878cd0  lea rax,[rbx-1]       ; rax = bucketCount - 1 (mask)
-    // 0xe878cd4  mov [rsi+0x30],rax    ; self->bucketMask = bucketCount - 1
-    // 0xe878cd8  mov [rsi+0x38],rbx    ; self->bucketCountLog2 = bucketCount (stored as power-of-2 value)
+    // 0xe878cd4  mov [rsi+0x30],rax    ; self->bucketMask = bucketCount - 1  (qword write)
+    // 0xe878cd8  mov [rsi+0x38],rbx    ; self->bucketCountLog2 = bucketCount  (qword write)
     // 0xe878cdc  mov rax,[rsi+8]       ; rax = self->buckets (old bucket array)
     // 0xe878ce0  mov rax,[rax]         ; rax = first bucket's next pointer (start of first chain)
     // 0xe878ce3  jmp short 0xE878CF9   ; goto main loop
@@ -89,14 +91,14 @@ void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount) {
     bucketCountMinus1 = newBucketCount - 1;
     bucketCountMinus1 |= 1;
     _BitScanReverse64(&index, bucketCountMinus1);
-    log2BucketCount = static_cast<std::uint8_t>(63 - index);
-    bucketCount = 1ULL << log2BucketCount;
+    shift = (index + 1) & 63ULL;
+    bucketCount = 1ULL << shift;
     newBucketsArray = reinterpret_cast<ListHead*>(&table->newBucketsPtr);
     oldBuckets = reinterpret_cast<ListHead*>(table->buckets);
-    newBucketArrayBytes = 2 * bucketCount;
-    sub_42c180(newBucketsArray, 2 * bucketCount, reinterpret_cast<std::uintptr_t>(oldBuckets));
-    table->bucketMask = static_cast<std::uint8_t>(bucketCount - 1);
-    table->bucketCountLog2 = static_cast<std::uint8_t>(bucketCount);
+    newBucketArrayBytes = 2ULL << shift;
+    sub_42c180(newBucketsArray, 2ULL << shift, reinterpret_cast<std::uintptr_t>(oldBuckets));
+    table->bucketMask = bucketCount - 1;
+    table->bucketCountLog2 = bucketCount;
     current = reinterpret_cast<ListNode*>(oldBuckets->next);
     goto L_0xe878cf9;
 
@@ -111,18 +113,6 @@ void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount) {
     // -> fallthrough to L_0xe878cf9
     L_0xe878cf0:;
     newBuckets = reinterpret_cast<ListHead*>(table->newBucketsPtr);
-    // rdx holds hash index * 16 from previous block
-    // But we need to track which hash index we're at. In the asm, rdx is set in block 5.
-    // For block 3 (first entry to empty bucket), hash is 0 from initialization path.
-    // Actually looking at flow: block 3 is reached from block 5 when bucket is empty.
-    // At that point rdx = hash << 4. But block 3 doesn't recompute hash.
-    // This is a label that's only reached from block 5's je, so rdx is already set.
-    // In C++ we need to handle this differently. Let me restructure.
-    // Actually the original uses rdx across blocks. In C++ we'll compute hash in each path.
-    // This label is only reached from block 5 when bucket is empty, so we have hash in a variable.
-    // But we can't easily replicate register state across gotos. Let me use a different approach.
-    // I'll duplicate the initialization logic here since it's only for empty bucket case.
-    // The hash index would be in 'hash' variable from block 5.
     newBuckets[hash >> 4].next = current;
     newBuckets[hash >> 4].prev = current;
     // fallthrough

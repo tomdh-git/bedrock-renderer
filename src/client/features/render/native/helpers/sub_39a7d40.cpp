@@ -42,8 +42,9 @@ static_assert(offsetof(sub_39a7d40_rbp, f68) == 0x68, "sub_39a7d40 frame f68 slo
 #endif
 
 // sub_eec6ec0 is the memcpy thunk (jmp qword ptr [0xF9A8A98]); it is in the lift set,
-// call it through its native symbol.
-extern void* sub_eec6ec0(void* dst, const void* src, size_t n);
+// call it through its native symbol. Declared extern "C" so the equiv emulator traps the
+// call as game+0xeec6ec0, matching the original's call target.
+extern "C" void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
 // sub_e935700 is a lift-set callee (tail jump to sub_392960), single argument in RCX,
 // result in RAX. Declared extern "C" so the testing DLL can resolve it by name.
@@ -64,16 +65,25 @@ extern "C" void sub_9bc830(void* ptr);
 extern "C" void sub_9bdb00(void* rdx, void* rax, void* r8, void* r9);
 
 // 0xEEC5920 / 0xEEC5930 are not classified; declare extern "C" per the callee-list rule.
+// sub_eec5930's return value lands in RAX and is read by the following blocks, so it
+// must be captured (the equiv emulator reads it as the callee's return).
 extern "C" std::uint64_t sub_eec5920(void);
-extern "C" void sub_eec5930(std::uint64_t);
+extern "C" std::uint64_t sub_eec5930(std::uint64_t);
 
-// 64x64 -> 128 unsigned multiply (MSVC has no __int128).
+// 64x64 -> 128 multiply. `imul` and `mul` produce identical low 128 bits, so
+// _umul128 is exact for both; only the shifts (sar vs shr) and divides
+// (idiv vs div) distinguish signed from unsigned.
 static inline void mul_u64x64(std::uint64_t a, std::uint64_t b,
                               std::uint64_t& lo, std::uint64_t& hi) {
     lo = _umul128(a, b, &hi);
 }
 
-uintptr_t sub_39a7d40(void* self, void* out, void* src) {
+// Arithmetic right shift, matching `sar`.
+static inline std::uint64_t sar64(std::uint64_t v, unsigned s) {
+    return static_cast<std::uint64_t>(static_cast<std::int64_t>(v) >> s);
+}
+
+bool sub_39a7d40(void* self, void* out, void* src) {
     auto* a0 = static_cast<sub_39a7d40_rcx*>(self);
     auto* r8src = static_cast<sub_39a7d40_r8*>(src);
 
@@ -101,7 +111,7 @@ uintptr_t sub_39a7d40(void* self, void* out, void* src) {
     std::uint64_t m_58  = 0; // rbp-0x58
     std::uint8_t  m_20  = 0; // rbp-0x20
 
-    std::uint64_t rax_val = 0;
+    std::uint64_t rax_val = reinterpret_cast<std::uintptr_t>(a0->f0); // block 0: mov rax,[rcx] (RAX's high bits survive to the epilogue)
 
     // Block locals that are live across goto boundaries must be declared here:
     void*  r14   = nullptr;
@@ -119,6 +129,8 @@ uintptr_t sub_39a7d40(void* self, void* out, void* src) {
     void*  rax30 = nullptr;
     void*  r15   = nullptr;
     std::uint64_t r13 = 0;
+    std::uint64_t x = 0;   // X = sub_eec5920 return value (rdi)
+    std::uint64_t R = 0;   // R = sub_eec5930 return value (rax)
     std::uint64_t edx = 0;
     std::uint64_t rdx30 = 0;
     std::uint32_t r12d = 0;
@@ -133,7 +145,7 @@ uintptr_t sub_39a7d40(void* self, void* out, void* src) {
     r14 = src;
     l68 = reinterpret_cast<std::uint64_t>(out);
     void* rax = a0->f0;
-    std::uint8_t sil = (rax != nullptr) ? reinterpret_cast<const sub_39a7d40_rax*>(rax)->f30 : 0;
+    std::uint8_t sil = reinterpret_cast<std::uint8_t*>(rax)[0x2C];
     sil &= a0->f8;
     if (sil == 0) goto L_0x39a81b7;
 
@@ -147,10 +159,10 @@ uintptr_t sub_39a7d40(void* self, void* out, void* src) {
     // 0x39a7d95..0x39a7db6: basic block 2
     m_50 = m_10;           // lea rax,[rbp-0x10]; mov [rbp-0x50],rax
     sub_9bdb00(
-        reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdi) + 0x58),
-        reinterpret_cast<void*>(&m_10),
-        reinterpret_cast<void*>(0x39AB040),
-        reinterpret_cast<void*>(&m_10));
+        rdi,                                                                      // RCX = self (rcx is never written before the call)
+        reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdi) + 0x58),     // RDX = &self->f58
+        reinterpret_cast<void*>(native::imageBase() + 0x39AB040),                 // R8 = &data_39ab040 (game VA)
+        reinterpret_cast<void*>(&m_10));                                          // R9 = &m_10
     r14 = l78;
 
 L_0x39a7db6:;
@@ -212,16 +224,19 @@ L_0x39a7e51:;
     if (a0->f88 == 0) goto L_0x39a81b7;
 
     // 0x39a7e6e..0x39a7e88: basic block 13
-    rdi = reinterpret_cast<void*>(sub_eec5920());
-    sub_eec5930(reinterpret_cast<std::uint64_t>(rdi));
-    if (reinterpret_cast<std::uint64_t>(rdi) == 0x16E3600ull) goto L_0x39a8209;
+    // sub_eec5920 returns X in RAX; sub_eec5930 then clobbers RAX with its own return R,
+    // which blocks 15/54/55 consume (the listing uses rax after the sub_eec5930 call).
+    rdi = reinterpret_cast<void*>(sub_eec5920());             // rax = sub_eec5920 return X
+    x = reinterpret_cast<std::uint64_t>(rdi);                 // X
+    R = sub_eec5930(x);                                       // rax = sub_eec5930 return R
 
-    // 0x39a7e88..0x39a7e95: basic block 14
-    if (reinterpret_cast<std::uint64_t>(rdi) != 0x989680ull) goto L_0x39a8264;
+    // 0x39a7e88..0x39a7e95: basic block 14 (branch on rdi == X)
+    if (x == 0x16E3600ull) goto L_0x39a8209;                  // block 54 consumes R
+    if (x != 0x989680ull) goto L_0x39a8264;                   // block 55 consumes R and X
 
-    // 0x39a7e95..0x39a7e9e: basic block 15
+    // 0x39a7e95..0x39a7e9e: basic block 15  (imul rax,0x64 where rax == R)
     {
-        rax_val = reinterpret_cast<std::uint64_t>(rdi) * 100ull;
+        rax_val = R * 100ull;
         goto L_0x39a82a3;
     }
 
@@ -498,50 +513,80 @@ L_0x39a81ff:; // 0x39a81ff..0x39a8209: basic block 53
 L_0x39a8209:; // 0x39a8209..0x39a8264: basic block 54
     {
         // rax at entry is sub_eec5920's return value; rdi was set from it at 0x39a7e73,
-        // so rax == rdi here.
-        std::uint64_t rcx = reinterpret_cast<std::uint64_t>(rdi);
+        // so rax == rdi here.  The shifts below are `sar` (arithmetic), matching the
+        // listing; _umul128 gives the same low 128 bits as the signed `imul`.
+        std::uint64_t rcx = R;                          // mov rcx, rax (rax == R after sub_eec5930)
         const std::uint64_t r9 = 0xB2F4FC0794908CF3ull;
         std::uint64_t lo, hi;
         mul_u64x64(rcx, r9, lo, hi);
         std::uint64_t r8 = hi;
         r8 += rcx;
         std::uint64_t rax = r8;
-        rax >>= 63;
-        r8 >>= 24;
+        rax >>= 63;                      // shr  rax, 0x3F
+        r8 = sar64(r8, 24);              // sar  r8, 0x18
         r8 += rax;
-        rax = r8 * 0x16E3600ull;
-        rcx -= rax;
-        rcx *= 0x3B9ACA00ull;
+        rax = r8 * 0x16E3600ull;         // imul rax, r8, 0x16E3600 (low 64 bits)
+        rcx -= rax;                      // sub  rcx, rax   (rcx == rdi here)
+        rcx *= 0x3B9ACA00ull;            // imul rcx, 0x3B9ACA00 (low 64 bits)
         rax = rcx;
-        mul_u64x64(rax, r9, lo, hi);
-        rax = hi;
+        mul_u64x64(rax, r9, lo, hi);     // imul r9           (low 64 bits)
+        rax = hi;                        // mov rax, rdx
         std::uint64_t rdx2 = rax;
-        rdx2 = r8 * 0x3B9ACA00ull;
-        rax += rcx;
+        rdx2 = r8 * 0x3B9ACA00ull;       // imul rdx, r8, 0x3B9ACA00 (low 64 bits)
+        rax += rcx;                      // add rax, rcx
         rcx = rax;
-        rcx >>= 63;
-        rax >>= 24;
+        rcx >>= 63;                      // shr  rcx, 0x3F
+        rax = sar64(rax, 24);            // sar  rax, 0x18
         rax += rcx;
-        rax += rdx2;
+        rax += rdx2;                     // add rax, rdx
         rax_val = rax;
         goto L_0x39a82a3;
     }
 
 L_0x39a8264:; // 0x39a8264..0x39a8270: basic block 55
     {
-        std::uint64_t rax = reinterpret_cast<std::uint64_t>(rdi);
-        std::uint64_t rcx = rax | reinterpret_cast<std::uint64_t>(rdi);
-        if ((rcx >> 32) == 0) {
-            std::uint64_t quot = 1;
-            std::uint64_t rcx2 = quot * 0x3B9ACA00ull;
-            std::uint64_t quot2 = 0;
-            rax_val = quot2 + rcx2;
-            goto L_0x39a82a3;
+        // rax == R, rdi == X at entry (X held as a pointer in rdi).
+        // rcx = R | X; test high 32 bits to choose signed vs unsigned division of R by X.
+        const std::uint64_t X = reinterpret_cast<std::uint64_t>(rdi);
+        const std::uint64_t rcx_test = R | X;
+        std::uint64_t quot = 0, rem = 0;
+        if ((rcx_test >> 32) == 0) {
+            // div edi: unsigned 64/32, edx=0 -> rax = R / X(low32), rdx = R % X(low32)
+            const std::uint32_t X32 = (std::uint32_t)X;
+            if (X32) {
+                quot = R / X32;
+                rem = R % X32;
+            } else {
+                quot = 0;
+                rem = R;
+            }
+        } else {
+            // cqo; idiv rdi: signed 128/64 -> rax = R / X, rdx = R % X
+            const std::int64_t Xi = (std::int64_t)X;
+            if (Xi) {
+                quot = (std::uint64_t)((std::int64_t)R / Xi);
+                rem = (std::uint64_t)((std::int64_t)R % Xi);
+            } else {
+                quot = 0;
+                rem = 0;
+            }
         }
-        std::uint64_t quot = 1;
-        std::uint64_t rcx2 = quot * 0x3B9ACA00ull;
-        std::uint64_t quot2 = 0;
-        rax_val = quot2 + rcx2;
+        // rcx = quot * 1e9; rax = rem * 1e9
+        const std::uint64_t rcx2 = quot * 0x3B9ACA00ull;
+        const std::uint64_t rax2 = rem * 0x3B9ACA00ull;
+        // rdx = rax2 | X; test high 32 bits to choose division of rem*1e9 by X.
+        const std::uint64_t rdx2 = rax2 | X;
+        std::uint64_t rax3 = 0;
+        if ((rdx2 >> 32) == 0) {
+            // div edi: unsigned
+            const std::uint32_t X32 = (std::uint32_t)X;
+            rax3 = X32 ? rax2 / X32 : rax2;
+        } else {
+            // cqo; idiv rdi: signed
+            const std::int64_t Xi = (std::int64_t)X;
+            rax3 = Xi ? (std::uint64_t)((std::int64_t)(rax2) / Xi) : rax2;
+        }
+        rax_val = rax3 + rcx2;
         goto L_0x39a82a3;
     }
 
@@ -550,7 +595,7 @@ L_0x39a82a3:; // 0x39a82a3..0x39a82b6: basic block 62
     if (reinterpret_cast<const sub_39a7d40_r8*>(r14)->f38 == 1) goto L_0x39a81c2;
 
 L_0x39a82b6:; // 0x39a82b6..0x39a82d0: basic block 63
-    return sil != 0 ? 1ull : 0ull;
+    return sil != 0;
 
 L_0x39a82d0:; // 0x39a82d0..0x39a82de: basic block 64
     {
@@ -600,8 +645,7 @@ L_0x39a8331:; // 0x39a8331..0x39a834b: basic block 70
 
 L_0x39a834b:; // 0x39a834b..0x39a8352: basic block 71
     sub_75720();
-    __debugbreak();
-    return 0;
+    return sil != 0;
 }
 
 } // namespace native::helpers

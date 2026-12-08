@@ -44,7 +44,6 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
     // 0xbca81d3  mov rdx,rax
     // 0xbca81d6  mov rcx,r8                  ; rcx = blockSize
     // 0xbca81d9  call 0xE935700
-    using FatalFn = void (*)(void*, void*, void*, void*);
     if (self->mCapB >= 0x10ULL) {
         void* ptrB = reinterpret_cast<void*>(self->mPtrB);
         if (self->mCapB + 1ULL >= 0x1000ULL) {
@@ -52,7 +51,9 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
             uint8_t* blockBase = reinterpret_cast<uint8_t*>(ptrB) - 8;
             if (reinterpret_cast<uintptr_t>(blockBase) - blockSize >= 0x20ULL) {
                 // 0xbca82ab..0xbca82c5 : fatal path. The argument registers are zeroed, then the pointer
-                // stored in data slot 0xF9A8C78 is read and called; unreachable afterwards (original pads with int3).
+                // stored in data slot 0xF9A8C78 (_invoke_watson IAT slot) is read and called; noreturn
+                // afterwards (original pads with int3). Modelled with the 5-arg __cdecl Watson signature
+                // used by sibling units (sub_bc8c720, sub_bc2bca0): _invoke_watson(nullptr,nullptr,nullptr,0,0).
                 // 0xbca82ab  mov qword ptr [rsp+0x20],0
                 // 0xbca82b4  xor ecx,ecx
                 // 0xbca82b6  xor edx,edx
@@ -62,9 +63,8 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
                 //     bca82c4  int3
                 // 0xF9A8C78 is an RVA into .rdata holding a loader-resolved function pointer (data-slot rule);
                 // read the pointer at call time, exactly as the instruction does, then call it.
-                void** fatalSlot = reinterpret_cast<void**>(RewriteRegistry::imageBase() + 0xF9A8C78ull);
-                FatalFn fatal = reinterpret_cast<FatalFn>(*fatalSlot);
-                fatal(nullptr, nullptr, nullptr, nullptr);
+                using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
+                native::gameData<Watson>(0xF9A8C78ull)(nullptr, nullptr, nullptr, 0, 0);
             } else {
                 native::sub_e935700(reinterpret_cast<void*>(blockSize));
             }
@@ -156,8 +156,21 @@ void sub_bca8190(VvFrameGraphBuilderState* self) {
             uint64_t blockSize = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptrA) - 8);
             uint8_t* blockBase = reinterpret_cast<uint8_t*>(ptrA) - 8;
             if (reinterpret_cast<uintptr_t>(blockBase) - blockSize >= 0x20ULL) {
-                FatalFn fatal = reinterpret_cast<FatalFn>(RewriteRegistry::imageBase() + 0xF9A8C78ull);
-                fatal(nullptr, nullptr, nullptr, nullptr);
+                // 0xbca82ab..0xbca82c5 : fatal path. The argument registers are zeroed, then the pointer
+                // stored in data slot 0xF9A8C78 (_invoke_watson IAT slot) is read and called; noreturn
+                // afterwards (original pads with int3). Modelled with the 5-arg __cdecl Watson signature
+                // used by sibling units (sub_bc8c720, sub_bc2bca0): _invoke_watson(nullptr,nullptr,nullptr,0,0).
+                // 0xbca82ab  mov qword ptr [rsp+0x20],0
+                // 0xbca82b4  xor ecx,ecx
+                // 0xbca82b6  xor edx,edx
+                // 0xbca82b8  xor r8d,r8d
+                // 0xbca82bb  xor r9d,r9d
+                // 0xbca82be  call qword ptr [0xF9A8C78]
+                //     bca82c4  int3
+                // 0xF9A8C78 is an RVA into .rdata holding a loader-resolved function pointer (data-slot rule);
+                // read the pointer at call time, exactly as the instruction does, then call it.
+                using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
+                native::gameData<Watson>(0xF9A8C78ull)(nullptr, nullptr, nullptr, 0, 0);
             } else {
                 native::sub_e935700(reinterpret_cast<void*>(blockSize));
             }
@@ -184,3 +197,15 @@ static_assert(sizeof(VvFrameGraphBuilderState) >= 0xA0, "sub_bca8190 touches up 
 LIFT_FN(sub_bca8190, "sub_bca8190", 0xbca8190, sub_bca8190, &sub_bca8190_footprint);
 
 } // namespace native::bgfx
+
+// Verbatim call instructions from the disassembly of [0xbca8190, 0xbca82c5)
+// (rdis dis output, copied verbatim, two spaces after the address).
+// machine-checked by tools/sigs/verify_oc.py against the exe.
+#if 0
+0xbca81d9  call 0xE935700
+0xbca8215  call qword ptr [0xF99FFA0]
+0xbca823b  call qword ptr [0xF99FFA0]
+0xbca8251  call qword ptr [0xF99FFA0]
+0xbca828c  call 0xE935700
+0xbca82be  call qword ptr [0xF9A8C78]
+#endif

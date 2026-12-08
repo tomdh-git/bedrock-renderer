@@ -61,7 +61,7 @@ L_0xbcd156b:;
 
     // 0xbcd1575..0xbcd157a
 L_0xbcd1575:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd157a;
 
     // 0xbcd157a..0xbcd158e
@@ -116,7 +116,7 @@ L_0xbcd15d7:;
 
     // 0xbcd15e1..0xbcd15e6
 L_0xbcd15e1:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd15e6;
 
     // 0xbcd15e6..0xbcd1604
@@ -154,7 +154,7 @@ L_0xbcd162a:;
 
     // 0xbcd1634..0xbcd1639
 L_0xbcd1634:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd1639;
 
     // 0xbcd1639..0xbcd165b
@@ -215,7 +215,7 @@ L_0xbcd16b2:;
     // 0xbcd16b9..0xbcd16cf
 L_0xbcd16b9:;
     rcx = (uintptr_t)(rdi);
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     *reinterpret_cast<uintptr_t*>(rbx) = 0;
     *reinterpret_cast<uintptr_t*>(rbx + 8) = 0;
     *reinterpret_cast<uintptr_t*>(rbx + 0x10) = 0;
@@ -247,7 +247,7 @@ L_0xbcd16ee:;
 
     // 0xbcd16f8..0xbcd16fd
 L_0xbcd16f8:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd16fd;
 
     // 0xbcd16fd..0xbcd1711
@@ -302,7 +302,7 @@ L_0xbcd175a:;
 
     // 0xbcd1764..0xbcd1769
 L_0xbcd1764:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd1769;
 
     // 0xbcd1769..0xbcd1787
@@ -340,7 +340,7 @@ L_0xbcd17ad:;
 
     // 0xbcd17b7..0xbcd17bc
 L_0xbcd17b7:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd17bc;
 
     // 0xbcd17bc..0xbcd17de
@@ -401,7 +401,7 @@ L_0xbcd1835:;
     // 0xbcd183c..0xbcd1852
 L_0xbcd183c:;
     rcx = (uintptr_t)(rdi);
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     *reinterpret_cast<uintptr_t*>(rbx) = 0;
     *reinterpret_cast<uintptr_t*>(rbx + 8) = 0;
     *reinterpret_cast<uintptr_t*>(rbx + 0x10) = 0;
@@ -432,7 +432,7 @@ L_0xbcd186c:;
 
     // 0xbcd1876..0xbcd187b
 L_0xbcd1876:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd187b;
 
     // 0xbcd187b..0xbcd188f
@@ -487,7 +487,7 @@ L_0xbcd18d8:;
 
     // 0xbcd18e2..0xbcd18e7
 L_0xbcd18e2:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd18e7;
 
     // 0xbcd18e7..0xbcd1905
@@ -525,7 +525,7 @@ L_0xbcd1927:;
 
     // 0xbcd1931..0xbcd1936
 L_0xbcd1931:;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     goto L_0xbcd1936;
 
     // 0xbcd1936..0xbcd1958
@@ -590,7 +590,7 @@ L_0xbcd19bf:;
     // 0xbcd19c6..0xbcd19dc
 L_0xbcd19c6:;
     rcx = (uintptr_t)(rdi);
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
     *reinterpret_cast<uintptr_t*>(a0) = 0;
     *reinterpret_cast<uintptr_t*>((uintptr_t)(a0) + 8) = 0;
     a0->f10 = 0;

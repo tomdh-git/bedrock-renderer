@@ -123,10 +123,9 @@ uintptr_t sub_e904280(void* self, void* out) {
     // -> if fallthrough goto L_0xe9042bc
     L_0xe9042aa:;
     {
-        auto* vtable = *reinterpret_cast<void***>(a0->f18);
-        void* fn = vtable[2];  // slot 2 at offset 0x10
-        using Fn = void(*)(void*, std::uint8_t*, void*);
-        reinterpret_cast<Fn>(fn)(&a0->f18, &a0->f58, vtable[2]);
+        void* fn = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(a0->f18) + 0x10);
+        using Fn = void(*)(void*, void*);
+        reinterpret_cast<Fn>(fn)(&a0->f18, &a0->f58);
     }
 
     // 0xe9042bc..0xe9042c5: basic block 2

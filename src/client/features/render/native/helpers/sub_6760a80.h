@@ -20,7 +20,7 @@ struct sub_6760a80_rcx {
 };
 #pragma pack(pop)
 
-// Base register rdx: loop offset scratch (read/write byte used by the `nop [rax]` filler).
+// Base register rdx: loop index scratch (byte read by the `nop [rax]` filler).
 #pragma pack(push, 1)
 struct sub_6760a80_rdx {
     std::uint8_t f0;   // +0x00 (R/W: 0x6760c09, 0x6760d3c)

@@ -1,0 +1,714 @@
+SLICE for X2.e821120.c04: function 0xe821120, range 0xe82497a..0xe825b0c (chunk 5 of 16)
+
+== PLAN ROWS (the chunk before, this one, the one after) ==
+0xe8232a0	0xe82497a	desc_build_texture_loop	r9=ctx rdx=bind_entry rcx=stage_loop rsi=tex_table rdi=res_state
+0xe82497a	0xe825b0c	desc_build_vertex_index	r9=ctx rdx=bind_entry rsi=vb_ib_table rdi=first_elem
+0xe825b0c	0xe82609e	bind_type_dispatch_cases012	r9=ctx rdx=bind_entry rsi=binding rdi=access_flag
+
+== FUNCTION FACTS (docs/functions/e821120.md, the part that is not about one chunk) ==
+# e821120 — assembled D3D12 draw executor (per-job item loop)
+
+Detailed instruction-level analysis lives in `docs/functions/0xe821120.md`. This
+file keeps the assembled-executor chunk map and the reversed chunk source.
+
+## Chunk map
+
+| # | range | role | entry state |
+|---|---|---|---|
+| 1 | 0xe821120..0xe8221f5 | prologue_setup_loophead | rbx=frame r14=args r15=seed rsi=buf rdi=ctx |
+| 2 | 0xe8221f5..0xe822c68 | item_loop_branchA_state_reset_streams | r15=item_idx rbx=frame r12=draw_rec r8=header rdi=state_flags rsi=stream_mask |
+| 3 | 0xe822c68..0xe8232a0 | layouts_pso_batch_bindcache | r12=draw_rec rbx=frame r15=prog rsi=layouts rdi=bind_hash r9=ctx |
+| 4 | 0xe8232a0..0xe82497a | desc_build_texture_loop | r9=ctx rdx=bind_entry rcx=stage_loop rsi=tex_table rdi=res_state |
+| 5 | 0xe82497a..0xe825b0c | desc_build_vertex_index | r9=ctx rdx=bind_entry rsi=vb_ib_table rdi=first_elem |
+| 6 | 0xe825b0c..0xe82609e | bind_type_dispatch_cases012 | r9=ctx rdx=bind_entry rsi=binding rdi=access_flag |
+| 7 | 0xe82609e..0xe82719f | bind_type_cases56 | r9=ctx rdx=bind_entry rsi=side_table rdi=stage_idx |
+| 8 | 0xe82719f..0xe827f3a | bind_type_cases3479 | r9=ctx rdx=bind_entry rsi=tex_state rdi=bitmap |
+| 9 | 0xe827f3a..0xe828d3b | predef_uniform_dispatch_cases0123451112 | r9=ctx rdx=prog rsi=predef rdi=view_idx |
+| 10 | 0xe828d3b..0xe829b50 | predef_uniform_cases67891013 | r9=ctx rdx=prog rsi=matrix_cache rdi=uniform_type |
+| 11 | 0xe829b50..0xe829cd2 | branchB_entry_header_check | r8=header rbx=frame rdx=ctx rsi=view_rec rdi=cmd_list |
+| 12 | 0xe829cd2..0xe82a49e | branchB_descriptor_bind_uniforms | r8=header rbx=frame rdx=ctx rsi=bind_entry rdi=sampler_idx |
+| 13 | 0xe82a49e..0xe82b341 | predef_uniform_loop_cases012345 | r9=ctx rdx=prog rsi=predef rdi=scratch |
+| 14 | 0xe82b341..0xe82c40f | predef_uniform_cases67891013_indirect | r9=ctx rdx=prog rsi=matrix_cache rdi=indirect_buf |
+| 15 | 0xe82c40f..0xe82d110 | indirect_draws_batch_append | r12=draw_rec rbx=frame rsi=batch rdi=cmd_wrapper r9=ctx |
+| 16 | 0xe82d110..0xe82d4e3 | loop_exit_cleanup_epilog | rbx=frame rsi=ctx rdi=cmd_list rdx=stats |
+
+## Chunk state
+
+Chunk 3/16 covers `0xe8232a0..0xe82497a` (the byte at `0xe82497a` is the next
+chunk's entry). The step function carries the full x64 register file in
+`ChunkState_e821120_c03` (`src/client/features/render/native/d3d12/Chunk_e821120_c03.h`):
+`rax..r15` at 0x00..0x70, `xmm0` at 0x80, `xmm8` at 0x100, `xmm9` at 0x110,
+`xmm15` at 0x170, total 0x180 bytes. `rbx` is the job-local frame; every frame
+field is `rbx+offset`.
+
+Entry state (`docs/data/native_chunks/e821120.tsv` line 4):
+`r9` = texture-heap owner (`[rbx+0xB0]`), `r10d` = bind slot, `r11d` = item
+index, `rcx` = bind-item table base, `rbx` = job frame. Exit is the handoff to
+`sub_e82497a` when `r11 >= [table+8]`; all other paths jump back to
+`0xe8232cc` and continue the loop.
+
+Frame (`rbx`) fields used by this chunk:
+
+| offset | width | use |
+|---|---|---|
+| 0x90 | 8 | index/draw heap owner (`ctx+0x20460`, `ctx+0x22480`, `+0x30`) |
+| 0xB0 | 8 | texture heap owner (`ctx+0xC96178`) |
+| 0xB8 | 8 | upload ring descriptor: +8 base, +0x10 cursor, +0x18 element size |
+| 0xC0 | 0x28 | texture-state descriptor copied from record+0x40 or record+0x68 |
+| 0xC8 | 4/8 | `[texture record]` (texture path) / qword (index path) |
+| 0xD0 | 4 | format/type, then texture format byte |
+| 0xD4 | 4 | aux, then 1 |
+| 0xD8 | 4/8 | 0xAC3 marker, then zero |
+| 0xF0 | 4 | bind slot (outer counter) |
+| 0x110 | 8 | loaded in the loop tail, unused by this chunk |
+| 0x128 | 8 | index-page direct table base |
+| 0x140 | 4 | zero-extended texture handle |
+| 0x180 | 8 | bind-item table pointer |
+| 0x1D0 | 4 | inner item index |
+| 0x1F8 | 8 | texture direct table base (`ctx+0xBDE178`) |
+| 0x200 | 8 | current bind-item record / texture record address |
+| 0x238 | 8 | texture page object (`sub_e83abb0`/`sub_e83ace0` argument) |
+| 0x240 | 8 | page/record temporary, also vtable object for the 0xD0 call |
+| 0x2C0 | 8 | bind array base |
+| 0x5E8 | 8 | draw-record direct table base |
+
+Paged heaps:
+
+- Texture heap (`r9` owner): base `+0xC96178`, count `+0xC96180`, high-water
+  `+0xC96188`, guard byte `+0xC96190`. Page span 0xB8000, allocation 0xB8008,
+  record stride 0xB8, page-index magic `0x1642C8590B21642D` (divide by 16 after
+  the high half), record-address magic `0xB21642C8590B217`.
+- Index heap (`ctx` = `[rbx+0x90]`): base `+0x20460`, count `+0x20468`,
+  high-water `+0x20470`, guard `+0x20478`. Page span 0xC000, allocation
+  0xC008, element stride 0xC, magic `0xAAAAAAAAAAAAAAAB` (divide by 10).
+- Draw-record heap (`ctx`): base `+0x22480`, counter `+0x22488`, high-water
+  `+0x22490`. Page span 0x2000, allocation 0x2008, element stride 2.
+- Allocator owner global `0x12ADF800`, allocator entry at vtable `+8`; the
+  original reaches it through the `0xF99FFA0` control-flow-guard trampoline
+  (`sub_eea6040`, a `jmp rax`). The lift loads the function pointer and calls
+  it directly, with `rcx=owner, rdx=0, r8=size, r9=8`, stack `"NOFILE", 0`.
+
+Boundary classification: `0xeec6ed0` (CRT memset) and `0xebce430` (CRT memset
+tail thunk: `movzx edx,dl; jmp 0xeec6ed0`) are boundary functions and are
+called through `Boundary`. `0xebce390` is the lifted `extern "C"` memcpy
+helper. `0xbc5f110` is the guarded-heap failure logger. `0xe82d960`,
+`0xe835f00`, `0xe83aed0`, `0xe83abb0`, `0xe83ace0` are lift-set callees.
+
+Calls in the chunk (all quoted verbatim in the .cpp `#if 0` block):
+
+| RVA | Target | Kind |
+|---|---|---|
+| 0xe8233de, 0xe823493, 0xe823929, 0xe8239e3, 0xe823e30, 0xe823ee3 | r10 (`sub_eea6040`) | allocator virtual call |
+| 0xe8234a5, 0xe8239f5, 0xe823ef5 | 0xEEC6ED0 | boundary memset |
+| 0xe8235f1, 0xe823606, 0xe824812, 0xe824827 | 0xEBCE430 | boundary memset 0x28 |
+| 0xe823658, 0xe823aea, 0xe823cf5, 0xe82411a, 0xe8242de, 0xe824514, 0xe82486b | 0xBC5F110 | guarded-heap failure |
+| 0xe82378b | 0xE82D960 | lift-set callee |
+| 0xe8237cb, 0xe8248ba | 0xEBCE390 | lifted memcpy |
+| 0xe823833 | r10 (`sub_eea6040`) | vtable +0x98 |
+| 0xe823c93, 0xe8240b9, 0xe8244ae | 0xE835F00 | lift-set page allocator |
+| 0xe824297 | 0xE83AED0 | lift-set element getter |
+| 0xe8242b8 | 0xE83ABB0 | lift-set page guard |
+| 0xe824419, 0xe82491c | qword ptr [0xF99FFA0] | vtable +0xD0 / +0x90 |
+| 0xe824755 | 0xE83ACE0 | lift-set texture page allocator |
+
+Instruction coverage is complete: the body cites every sub-range, the catch-all
+range `0xe8232a0..0xe82497a` covers the whole chunk, and all 32 calls are quoted
+verbatim. `liftcheck --range 0xe821120 0xe8232a0 0xe82497a` reports OK.
+
+## Reversed source (complete)
+
+The compilable transcription is
+`src/client/features/render/native/d3d12/Chunk_e821120_c03.cpp` (header:
+`Chunk_e821120_c03.h`). It is reproduced here in full.
+
+```cpp
+// LIFT 0xe821120 size 0xc3c3 1.26.62.01 D3D12 draw executor (per-job item loop) - chunk 3/16: desc_build_texture_loop
+// CHUNK 0xe8232a0..0xe82497a
+// Unit U-EX2.e821120.c03: chunk 3/16 -- bind-item loop body, texture paged-heap
+// growth/zero-fill, texture-record resolution, index-page record and draw-record
+// emission. Entry state (docs/data/native_chunks/e821120.tsv line 4):
+//   r9 = texture heap owner, r10d = bind slot, r11d = item index,
+//   rbx = job frame, rcx = bind-item table base.
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_ebce390.h"
+#include "client/features/render/native/helpers/sub_e83abb0.h"
+#include "client/features/render/native/helpers/sub_e83aed0.h"
+#include "client/features/render/native/d3d12/Chunk_e821120_c03.h"
+
+#include <cstdint>
+#include <cstring>
+#include <intrin.h>
+
+namespace native {
+
+// Lift-set callees. Declarations follow the observed x64 argument registers at
+// each call site in this chunk; the bodies are lifted elsewhere.
+void sub_e82d960(void* obj, void* arg2, std::uint32_t handle, std::uint32_t mode);
+void sub_e83ace0(void* obj, std::uint64_t page_end);
+void* sub_e835f00(void* ctx, std::uint64_t page_end);
+void sub_bc5f110(std::int32_t level, const char* fmt, std::uintptr_t varg1,
+                 std::uintptr_t varg2);
+
+// Boundary callees (docs/data/native_boundary.tsv): CRT memset and its 2-byte
+// tail thunk at 0xebce430 (movzx edx,dl; jmp 0xeec6ed0).
+static const Boundary<void, void*, std::uint64_t, std::uint64_t> sub_eec6ed0{
+    "sub_eec6ed0"};
+static const Boundary<void, void*, std::uint64_t, std::uint64_t> sub_ebce430{
+    "sub_ebce430"};
+
+LIFT_FN(sub_e821120_chunk_c03, "sub_e821120.c03", 0xE821120, chunk_e821120_c03_step,
+        nullptr);
+
+// Every instruction of 0xe8232a0..0xe82497a is covered by the cited ranges in
+// the body. First/last instruction and every call quoted verbatim:
+#if 0
+0xe8232a0  mov eax,r10d
+0xe8233de  call r10
+0xe823493  call r10
+0xe8234a5  call 0xEEC6ED0
+0xe8235f1  call 0xEBCE430
+0xe823606  call 0xEBCE430
+0xe823658  call 0xBC5F110
+0xe82378b  call 0xE82D960
+0xe8237cb  call 0xEBCE390
+0xe823833  call r10
+0xe823929  call r10
+0xe8239e3  call r10
+0xe8239f5  call 0xEEC6ED0
+0xe823aea  call 0xBC5F110
+0xe823c93  call 0xE835F00
+0xe823cf5  call 0xBC5F110
+0xe823e30  call r10
+0xe823ee3  call r10
+0xe823ef5  call 0xEEC6ED0
+0xe8240b9  call 0xE835F00
+0xe82411a  call 0xBC5F110
+0xe824297  call 0xE83AED0
+0xe8242b8  call 0xE83ABB0
+0xe8242de  call 0xBC5F110
+0xe824419  call qword ptr [0xF99FFA0]
+0xe8244ae  call 0xE835F00
+0xe824514  call 0xBC5F110
+0xe824755  call 0xE83ACE0
+0xe824812  call 0xEBCE430
+0xe824827  call 0xEBCE430
+0xe82486b  call 0xBC5F110
+0xe8248ba  call 0xEBCE390
+0xe82491c  call qword ptr [0xF99FFA0]
+0xe824975  jmp 0xE8246E7
+#endif
+
+namespace {
+
+template <class T>
+inline T ld(std::uint64_t address) {
+    T value;
+    std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(T));
+    return value;
+}
+
+template <class T>
+inline void st(std::uint64_t address, const T& value) {
+    std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(T));
+}
+
+inline void st16(std::uint64_t address, __m128 value) {
+    std::memcpy(reinterpret_cast<void*>(address), &value, 16);
+}
+
+// High 64 bits of the unsigned 64x64 product, used by the paged-heap magic
+// divisors (0x1642C8590B21642D, 0xAAAAAAAAAAAAAAAB, 0xB21642C8590B217).
+inline std::uint64_t mulhi(std::uint64_t a, std::uint64_t b) {
+    std::uint64_t hi = 0;
+    _umul128(a, b, &hi);
+    return hi;
+}
+
+inline std::uint64_t u32(std::uint64_t value) {
+    return static_cast<std::uint64_t>(static_cast<std::uint32_t>(value));
+}
+
+} // namespace
+
+void chunk_e821120_c03_step(ChunkState_e821120_c03* state) {
+    // Full chunk coverage: 0xe8232a0..0xe82497a. The block comments below cite
+    // the individual sub-ranges; this range is the machine-checked catch-all.
+    ChunkState_e821120_c03& s = *state;
+
+    std::uint64_t rax = s.rax, rcx = s.rcx, rdx = s.rdx, rbx = s.rbx, rbp = s.rbp;
+    std::uint64_t rsi = s.rsi, rdi = s.rdi, r8 = s.r8, r9 = s.r9, r10 = s.r10;
+    std::uint64_t r11 = s.r11, r12 = s.r12, r13 = s.r13, r14 = s.r14, r15 = s.r15;
+    __m128 xmm0 = s.xmm0, xmm1 = s.xmm1, xmm2 = s.xmm2, xmm3 = s.xmm3;
+    __m128 xmm4 = s.xmm4, xmm5 = s.xmm5, xmm6 = s.xmm6, xmm7 = s.xmm7;
+    __m128 xmm8 = s.xmm8, xmm9 = s.xmm9, xmm10 = s.xmm10, xmm11 = s.xmm11;
+    __m128 xmm12 = s.xmm12, xmm13 = s.xmm13, xmm14 = s.xmm14, xmm15 = s.xmm15;
+    const std::uint64_t b = rbx;
+
+    std::uint64_t t0 = 0, t1 = 0;
+    std::uint8_t al = 0, cl = 0, dl = 0;
+
+    auto handoff = [&](const char* symbol) {
+        s.rax = rax; s.rcx = rcx; s.rdx = rdx; s.rbx = rbx; s.rbp = rbp;
+        s.rsi = rsi; s.rdi = rdi; s.r8 = r8; s.r9 = r9; s.r10 = r10;
+        s.r11 = r11; s.r12 = r12; s.r13 = r13; s.r14 = r14; s.r15 = r15;
+        s.xmm0 = xmm0; s.xmm1 = xmm1; s.xmm2 = xmm2; s.xmm3 = xmm3;
+        s.xmm4 = xmm4; s.xmm5 = xmm5; s.xmm6 = xmm6; s.xmm7 = xmm7;
+        s.xmm8 = xmm8; s.xmm9 = xmm9; s.xmm10 = xmm10; s.xmm11 = xmm11;
+        s.xmm12 = xmm12; s.xmm13 = xmm13; s.xmm14 = xmm14; s.xmm15 = xmm15;
+        Boundary<void, ChunkState_e821120_c03*>{symbol}(&s);
+    };
+
+    // 0xe8233de / 0xe823493 / 0xe823929 / 0xe8239e3 / 0xe823e30 / 0xe823ee3:
+    // the original loads the allocator entry from the owner vtable and calls it
+    // through the 0xF99FFA0 trampoline. rcx = owner, rdx = 0, r8 = size,
+    // r9 = 8, [rsp+0x20] = "NOFILE", [rsp+0x28] = 0.
+    auto alloc_block = [&](std::uint64_t size) -> std::uint64_t {
+        const std::uint64_t owner = ld<std::uint64_t>(imageBase() + heap_c03::kAllocGlobal);
+        const std::uint64_t vtbl = ld<std::uint64_t>(owner);
+        const std::uint64_t fn = ld<std::uint64_t>(vtbl + 8);
+        using AllocFn = void* (*)(void*, std::uint64_t, std::uint64_t, std::uint64_t,
+                                  const char*, std::uint64_t);
+        void* p = reinterpret_cast<AllocFn>(fn)(
+            reinterpret_cast<void*>(owner), 0, size, 8,
+            reinterpret_cast<const char*>(imageBase() + heap_c03::kNoFile), 0);
+        return reinterpret_cast<std::uint64_t>(p);
+    };
+
+    // 0xe823833: vtable slot 0x98, rcx = object, rdx = [r13], r8 = 0,
+    // fifth argument (first stack slot) = [ring+8].
+    auto vcall98 = [&](std::uint64_t obj, std::uint64_t a1, std::uint64_t stack0) {
+        const std::uint64_t vtbl = ld<std::uint64_t>(obj);
+        const std::uint64_t fn = ld<std::uint64_t>(vtbl + 0x98);
+        using Fn = void (*)(void*, std::uint64_t, std::uint64_t, std::uint64_t,
+                            std::uint64_t);
+        reinterpret_cast<Fn>(fn)(reinterpret_cast<void*>(obj), a1, 0, 0, stack0);
+    };
+
+    // 0xe824419: vtable slot 0xD0, rcx = object, rdx = 1, r8 = &frame+0xC0.
+    auto vcallD0 = [&](std::uint64_t obj, std::uint64_t a1, std::uint64_t a2) {
+        const std::uint64_t vtbl = ld<std::uint64_t>(obj);
+        const std::uint64_t fn = ld<std::uint64_t>(vtbl + 0xD0);
+        using Fn = void (*)(void*, std::uint64_t, std::uint64_t);
+        reinterpret_cast<Fn>(fn)(reinterpret_cast<void*>(obj), a1, a2);
+    };
+
+    // 0xe82491c: vtable slot 0x90, rcx = object, rdx = [r13], r8 = &frame+0xC0,
+    // r9 = [ring+8].
+    auto vcall90 = [&](std::uint64_t obj, std::uint64_t a1, std::uint64_t a2,
+                       std::uint64_t a3) {
+        const std::uint64_t vtbl = ld<std::uint64_t>(obj);
+        const std::uint64_t fn = ld<std::uint64_t>(vtbl + 0x90);
+        using Fn = void (*)(void*, std::uint64_t, std::uint64_t, std::uint64_t);
+        reinterpret_cast<Fn>(fn)(reinterpret_cast<void*>(obj), a1, a2, a3);
+    };
+
+    // -----------------------------------------------------------------------
+    // 0xe8232a0..0xe8232c8: inner bind-array body. Advance the ring cursor by
+    // its element size, store the pre-advance cursor into bind[slot], then move
+    // the cursor past the element.
+    // -----------------------------------------------------------------------
+loc_e8232a0:
+    rax = u32(r10);
+    rcx = ld<std::uint64_t>(b + frame_c03::kBind);
+    r8 = ld<std::uint64_t>(b + frame_c03::kRing);
+    rdx = u32(ld<std::uint32_t>(r8 + 0x18));
+    st<std::uint64_t>(r8 + 8, ld<std::uint64_t>(r8 + 8) + rdx);
+    rdx = ld<std::uint64_t>(r8 + 0x10);
+    st<std::uint64_t>(rcx + rax * 8, rdx);
+    rax = u32(ld<std::uint32_t>(r8 + 0x18));
+    rax += rdx;
+    st<std::uint64_t>(r8 + 0x10, rax);
+
+    // -----------------------------------------------------------------------
+    // 0xe8232cc..0xe8232e0: bump both counters and reload the table pointer.
+    // -----------------------------------------------------------------------
+loc_e8232cc:
+    r10 = u32(r10 + 1);
+    r11 = u32(r11 + 1);
+    rdx = ld<std::uint64_t>(b + frame_c03::kSrc);
+    rcx = ld<std::uint64_t>(b + frame_c03::kTable);
+
+    // -----------------------------------------------------------------------
+    // 0xe8232e0..0xe823323: loop head. A null table entry repeats the bare
+    // bind-array body; otherwise decode the item's u16 handle and the guarded
+    // heap flag before choosing the texture-page path.
+    // -----------------------------------------------------------------------
+loc_e8232e0:
+    rax = u32(r11);
+    if (ld<std::uint64_t>(rcx + 8) <= rax) {
+        handoff("sub_e82497a");
+        return;
+    }
+    r14 = ld<std::uint64_t>(rcx);
+    if (r14 == 0) goto loc_e8232a0;
+    st<std::uint32_t>(b + frame_c03::kSlot, static_cast<std::uint32_t>(r10));
+    r10 = rax + rax * 4;
+    r12 = ld<std::uint16_t>(r14 + r10 * 4 + 0xA);
+    dl = (r12 >= 0x1000) ? 1 : 0;
+    cl = ld<std::uint8_t>(r9 + 0xC96190);
+    al = 1;
+    const bool guarded = (dl & cl) != 0;
+    st<std::uint32_t>(b + frame_c03::kInner, static_cast<std::uint32_t>(r11));
+    if (guarded) goto loc_e82363c;
+
+    // -----------------------------------------------------------------------
+    // 0xe823329..0xe82334c: validate the texture page index against the heap
+    // count. count/8 divided by 2 via the 0x1642C8590B21642D magic.
+    // -----------------------------------------------------------------------
+    rax = ld<std::uint64_t>(r9 + 0xC96180);
+    rax >>= 3;
+    rsi = mulhi(rax, heap_c03::kTexMagic) >> 1;
+    rax = cl;
+    if (rsi > r12) goto loc_e82363c;
+
+    // -----------------------------------------------------------------------
+    // 0xe823352..0xe823395: page-aligned end, high-water test, grow decision.
+    // -----------------------------------------------------------------------
+    st<std::uint64_t>(b + frame_c03::kRec, r10);
+    rax = u32(r12);
+    rax &= 0xF000;
+    r13 = rax + 0x1000;
+    r8 = ld<std::uint64_t>(r9 + 0xC96188);
+    if (rax == 0) goto loc_e82354d;
+    rax = r8;
+    rax >>= 3;
+    rdx = mulhi(rax, heap_c03::kTexMagic) >> 1;
+    rcx = r13;
+    if (r13 <= rdx) goto loc_e823552;
+
+    // -----------------------------------------------------------------------
+    // 0xe82339b..0xe8233f6: heap owner exists? If not allocate its 0x18-byte
+    // header and initialise it from xmm9 (16 zero bytes) plus a zero qword.
+    // -----------------------------------------------------------------------
+    rax = ld<std::uint64_t>(r9 + 0xC96178);
+    if (rax != 0) goto loc_e8233fd;
+    rax = alloc_block(0x18);
+    st16(rax, xmm9);
+    st<std::uint64_t>(rax + 0x10, 0);
+    r9 = ld<std::uint64_t>(b + frame_c03::kCtx2);
+    st<std::uint64_t>(r9 + 0xC96178, rax);
+
+    // -----------------------------------------------------------------------
+    // 0xe8233fd..0xe823438: offset of the requested page end beyond the
+    // current high-water, then pick the next page link (or the header's own
+    // page slot when the list is still empty).
+    // -----------------------------------------------------------------------
+loc_e8233fd:
+    rdi = r13 * heap_c03::kTexPageStride;
+    rdi += 0xFFFFFFFFFFF48000ull; // -0xB8000
+    rcx = ld<std::uint64_t>(rax + 0x10);
+    t0 = rdi;
+    rdi -= rcx;
+    if (t0 <= rcx) goto loc_e82350f;
+    rcx = ld<std::uint64_t>(rax + 8);
+    rax += 8;
+    r15 = rcx + heap_c03::kTexPageSize;
+    if (rcx == 0) r15 = rax;
+    if (ld<std::uint64_t>(r15) != 0) goto loc_e8234f0;
+
+    // -----------------------------------------------------------------------
+    // 0xe82345c..0xe8234de: allocate and zero a 0xB8008-byte texture page,
+    // link it into the chain, bump the high-water by 0xB8000, and publish the
+    // first page in the header when the header slot was empty.
+    // -----------------------------------------------------------------------
+loc_e82345c:
+    rax = alloc_block(heap_c03::kTexPageAlloc);
+    rsi = rax;
+    sub_eec6ed0(reinterpret_cast<void*>(rax), 0, heap_c03::kTexPageAlloc);
+    st<std::uint64_t>(r15, rsi);
+    rcx = ld<std::uint64_t>(b + frame_c03::kCtx2);
+    rax = ld<std::uint64_t>(rcx + 0xC96178);
+    st<std::uint64_t>(rax + 8, rsi);
+    rax = ld<std::uint64_t>(rcx + 0xC96178);
+    st<std::uint64_t>(rax + 0x10, ld<std::uint64_t>(rax + 0x10) + heap_c03::kTexPageSize);
+    rax = ld<std::uint64_t>(rcx + 0xC96178);
+    if (ld<std::uint64_t>(rax) != 0) goto loc_e8234f0;
+    rcx = ld<std::uint64_t>(r15);
+    st<std::uint64_t>(rax, rcx);
+
+    // -----------------------------------------------------------------------
+    // 0xe8234f0..0xe823456: walk the page chain while the remaining offset is
+    // larger than one page, subtracting 0xB8000 per link.
+    // -----------------------------------------------------------------------
+loc_e8234f0:
+    if (rdi >= 0xB8001) goto loc_e823440;
+    r9 = ld<std::uint64_t>(b + frame_c03::kCtx2);
+    rax = ld<std::uint64_t>(r9 + 0xC96178);
+    rcx = ld<std::uint64_t>(rax + 0x10);
+    goto loc_e82350f;
+
+loc_e823440:
+    r15 = ld<std::uint64_t>(r15);
+    r15 += heap_c03::kTexPageSize;
+    rdi -= heap_c03::kTexPageSize;
+    if (ld<std::uint64_t>(r15) != 0) goto loc_e8234f0;
+    goto loc_e82345c;
+
+    // -----------------------------------------------------------------------
+    // 0xe82350f..0xe82354b: next page index from the high-water, plus the
+    // heap count's page index in rsi.
+    // -----------------------------------------------------------------------
+loc_e82350f:
+    rcx >>= 3;
+    rax = rcx;
+    rcx = mulhi(rax, heap_c03::kTexMagic);
+    rcx >>= 1;
+    rcx += 0x1000;
+    rax = ld<std::uint64_t>(r9 + 0xC96180);
+    r8 = ld<std::uint64_t>(r9 + 0xC96188);
+    rax >>= 3;
+    rsi = mulhi(rax, heap_c03::kTexMagic) >> 1;
+    goto loc_e823552;
+
+loc_e82354d:
+    rcx = 0x1000;
+
+    // -----------------------------------------------------------------------
+    // 0xe823552..0xe82361f: publish max(high-water, page*0xB8), then zero the
+    // 0x40/0x68 sub-records of every page from rsi to r13 and update the count.
+    // -----------------------------------------------------------------------
+loc_e823552:
+    rax = rcx * heap_c03::kTexPageStride;
+    if (r8 > rax) rax = r8;
+    st<std::uint64_t>(r9 + 0xC96188, rax);
+    if (rsi >= r13) goto loc_e82361f;
+
+loc_e823570:
+    rdi = rsi * heap_c03::kTexPageStride;
+    if (rsi <= 0xFFF) {
+        rdi += ld<std::uint64_t>(b + frame_c03::kTexTable);
+        goto loc_e8235ca;
+    }
+    rdi += 0xFFFFFFFFFFF48000ull; // -0xB8000
+    rax = ld<std::uint64_t>(r9 + 0xC96178);
+    rax = ld<std::uint64_t>(rax);
+    if (rdi >= heap_c03::kTexPageSize) {
+        do {
+            rdi -= heap_c03::kTexPageSize;
+            rax = ld<std::uint64_t>(rax + heap_c03::kTexPageSize);
+        } while (rdi > 0xB7FFF);
+    }
+    rdi += rax;
+
+loc_e8235ca:
+    st<std::uint64_t>(rdi, 0);
+    st<std::uint64_t>(rdi + 0x90, 0);
+    st<std::uint16_t>(rdi + 0xB1, 0);
+    sub_ebce430(reinterpret_cast<void*>(rdi + 0x40), 0, 0x28);
+    sub_ebce430(reinterpret_cast<void*>(rdi + 0x68), 0, 0x28);
+    ++rsi;
+    r9 = ld<std::uint64_t>(b + frame_c03::kCtx2);
+    if (rsi != r13) goto loc_e823570;
+
+loc_e82361f:
+    rax = r13 * heap_c03::kTexPageStride;
+    st<std::uint64_t>(r9 + 0xC96180, rax);
+    al = ld<std::uint8_t>(r9 + 0xC96190);
+    r10 = ld<std::uint64_t>(b + frame_c03::kRec);
+
+    // -----------------------------------------------------------------------
+    // 0xe82363c..0xe82367f: guarded-heap failure text for an out-of-range
+    // texture handle; the error helper is followed by the record-address path.
+    // -----------------------------------------------------------------------
+loc_e82363c:
+    rcx = r12 & 0xFFFF;
+    if (rcx < 0x1000) goto loc_e823680;
+    if (al == 0) goto loc_e823680;
+    rsi = r10;
+    sub_bc5f110(0, reinterpret_cast<const char*>(imageBase() + heap_c03::kGuardMsg), 0, 0);
+    r8 = r12 * heap_c03::kTexPageStride;
+    r9 = ld<std::uint64_t>(b + frame_c03::kCtx2);
+    r10 = rsi;
+    goto loc_e823693;
+
+    // -----------------------------------------------------------------------
+    // 0xe823680..0xe82374d: texture record address. Handles below 0x1000 use
+    // the direct table at frame+0x1F8; larger handles walk the 0xB8000 pages.
+    // -----------------------------------------------------------------------
+loc_e823680:
+    r8 = r12 * heap_c03::kTexPageStride;
+    if (rcx <= 0xFFF) {
+        r8 += ld<std::uint64_t>(b + frame_c03::kTexTable);
+        r13 = r8;
+        goto loc_e823757;
+    }
+
+loc_e823693:
+    r13 = r8 - heap_c03::kTexPageSize;
+    rax = ld<std::uint64_t>(r9 + 0xC96178);
+    rcx = ld<std::uint64_t>(rax);
+    if (r13 < heap_c03::kTexPageSize) goto loc_e823748;
+    r8 -= 0x170000;
+    rax = r8;
+    rax >>= 0xF;
+    rdx = mulhi(rax, 0xB21642C8590B217ull);
+    rax = u32(rdx);
+    rax = ~rax;
+    if ((rax & 7) != 0) {
+        rdx = u32(rdx + 1) & 7;
+        do {
+            r13 -= heap_c03::kTexPageSize;
+            rcx = ld<std::uint64_t>(rcx + heap_c03::kTexPageSize);
+        } while (--rdx != 0);
+    }
+    if (u32(r8) < 0x508000) goto loc_e823748;
+
+loc_e823700:
+    rax = ld<std::uint64_t>(rcx + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    rax = ld<std::uint64_t>(rax + 0xB8000);
+    r13 -= 0x5C0000;
+    rcx = ld<std::uint64_t>(rax + 0xB8000);
+    if (r13 > 0xB7FFF) goto loc_e823700;
+
+loc_e823748:
+    r13 += rcx;
+
+    // -----------------------------------------------------------------------
+    // 0xe823757..0xe823837: per-texture processing. [record+0x11] chooses the
+    // release/update path; the other branch continues at 0xe823840.
+    // -----------------------------------------------------------------------
+loc_e823757:
+    rax = r14 + r10 * 4;
+    const std::uint8_t rec_flag = ld<std::uint8_t>(rax + 0x11);
+    st<std::uint64_t>(b + frame_c03::kRec, rax);
+    rdi = ld<std::uint16_t>(rax + 0xA);
+    rax = ld<std::uint64_t>(b + frame_c03::kCtx);
+    rdx = ld<std::uint64_t>(rax + 0x30);
+    if (rec_flag == 0) goto loc_e823840;
+
+    rcx = ld<std::uint64_t>(b + frame_c03::kTexObj);
+    r8 = rdi;
+    r9 = 8;
+    sub_e82d960(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
+                static_cast<std::uint32_t>(r8), static_cast<std::uint32_t>(r9));
+
+    rax = ld<std::uint64_t>(b + frame_c03::kRec);
+    r14 = u32(ld<std::uint8_t>(rax + 0x12));
+    r9 = r13 + 0x68;
+    rdi = ld<std::uint64_t>(b + frame_c03::kBind);
+    rax = ld<std::uint64_t>(imageBase() + 0x12BB4910);
+    rsi = ld<std::uint64_t>(rax + 0x400);
+    if (r14 == 0) goto loc_e823808;
+
+    sub_ebce390(reinterpret_cast<void*>(b + frame_c03::kOut),
+                reinterpret_cast<void*>(r9), 0x28);
+    rax = u32(ld<std::uint32_t>(r13 + 0x6C));
+    st<std::uint32_t>(b + frame_c03::kOutSlot, static_cast<std::uint32_t>(r14));
+    r9 = b + frame_c03::kOut;
+    if (rax == 8) goto loc_e823808;
+    rcx = b + 0xCC;
+    if (rax == 5) rcx = b + 0xD4;
+    st<std::uint32_t>(rcx, 0);
+    r9 = b + frame_c03::kOut;
+
+loc_e823808:
+    rax = ld<std::uint64_t>(b + frame_c03::kRing);
+    rcx = ld<std::uint64_t>(rax + 8);
+    rdx = ld<std::uint64_t>(r13);
+    rax = ld<std::uint64_t>(rsi);
+    rax = ld<std::uint64_t>(rax + 0x98);
+    vcall98(rsi, rdx, rcx);
+    goto loc_e824923;
+
+    // -----------------------------------------------------------------------
+    // 0xe823840..0xe82387e: index path. 0xFFFF is branch B; otherwise validate
+    // the index handle against the 0x20460 paged heap.
+    // -----------------------------------------------------------------------
+loc_e823840:
+    st<std::uint64_t>(b + frame_c03::kTemp, rdx);
+    if (static_cast<std::uint16_t>(rdi) == 0xFFFF) goto loc_e824880;
+    r11 = rdi & 0xFFFF;
+    r10 = ld<std::uint64_t>(b + frame_c03::kCtx);
+    cl = ld<std::uint8_t>(r10 + 0x20478);
+    st<std::uint64_t>(b + frame_c03::kHandle, r11);
+    if (u32(r11) < 0x1000) goto loc_e82387e;
+    al = 1;
+    if (cl != 0) goto loc_e823acc;
+
+loc_e82387e:
+    rax = heap_c03::kIdxMagic;
+    rdx = mulhi(ld<std::uint64_t>(r10 + 0x20468), rax) >> 3;
+    rax = cl;
+    if (rdx > r11) goto loc_e823acc;
+    rax = u32(r11);
+    rax &= 0xF000;
+    r12 = rax + 0x1000;
+    rcx = ld<std::uint64_t>(r10 + 0x20470);
+    if (rax == 0) goto loc_e823a94;
+    rax = rcx;
+    r8 = rdx;
+    rdx = heap_c03::kIdxMagic;
+    rax = mulhi(rax, rdx);
+    rdx = r8;
+    rax >>= 3;
+    r8 = r12;
+    if (r12 <= rax) goto loc_e823a9a;
+
+    // 0xe8238e6..0xe823948: allocate the 0x18-byte index-heap header.
+    rax = ld<std::uint64_t>(r10 + 0x20460);
+    if (rax != 0) goto loc_e82394f;
+    rax = alloc_block(0x18);
+    st16(rax, xmm9);
+    st<std::uint64_t>(rax + 0x10, 0);
+    r10 = ld<std::uint64_t>(b + frame_c03::kCtx);
+    st<std::uint64_t>(r10 + 0x20460, rax);
+    r11 = ld<std::uint64_t>(b + frame_c03::kHandle);
+
+    // 0xe82394f..0xe823988: grow the 0xC000-page chain.
+loc_e82394f:
+    rcx = r12 + r12 * 2;
+    r15 = rcx * 4 - 0xC000;
+    rcx = ld<std::uint64_t>(rax + 0x10);
+    t0 = r15;
+    r15 -= rcx;
+    if (t0 <= rcx) goto loc_e823a5f;
+    rcx = ld<std::uint64_t>(rax + 8);
+    rax += 8;
+    rsi = rcx + 0xC000;
+    if (rcx == 0) rsi = rax;
+    if (ld<std::uint64_t>(rsi) != 0) goto loc_e823a40;
+    goto loc_e8239ac;
+
+loc_e823990:
+    rsi = ld<std::uint64_t>(rsi);
+    rsi += 0xC000;
+    r15 -= 0xC000;
+    if (ld<std::uint64_t>(rsi) != 0) goto loc_e823a40;
+
+    // 0xe8239ac..0xe823a2e: allocate and zero a 0xC008-byte index page.
+loc_e8239ac:
+    rax = alloc_block(heap_c03::kIdxPageAlloc);
+    r14 = rax;
+    sub_eec6ed0(reinterpret_cast<void*>(rax), 0, heap_c03::kIdxPageAlloc);
+    st<std::uint64_t>(rsi, r14);
+    r10 = ld<std::uint64_t>(b + frame_c03::kCtx);
+    rax = ld<std::uint64_t>(r10 + 0x20460);
+    st<std::uint64_t>(rax + 8, r14);
+    rax = ld<std::uint64_t>(r10 + 0x20460);
+    st<std::uint64_t>(rax + 0x10, ld<std::uint64_t>(rax + 0x10) + 0xC000);
+    rax = ld<std::uint64_t>(r10 + 0x20460);
+    if (ld<std::uint64_t>(rax) != 0) goto loc_e823a40;
+    rcx = ld<std::uint64_t>(rsi);
+    st<std::uint64_t>(rax, rcx);
+
+loc_e823a40:
+    if (r15 >= 0xC001) goto loc_e823990;
+    rax = ld<std::uint64_t>(r10 + 0x20460);
+    rcx = ld<std::uint64_t>(rax + 0x10);
+    r11 = ld<std::uint64_t>(b + frame_c03::kHandle);
+
+loc_e823a5f:
+    rax = rcx;
+    rcx = heap_c03::kIdxMagic;
+    r8 = mulhi(rax, rcx) >> 3;
+    rax = rcx;
+    rax = mulhi(rax, ld<std::uint64_t>(r10 + 0x20468));
+    r8 += 0x1000;
+    rcx = ld<std::uint64_t>(r10 + 0x20470);
+    rdx = ra
+... [function facts cut here: 23407 more characters]

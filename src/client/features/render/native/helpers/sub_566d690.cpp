@@ -43,10 +43,10 @@ void* sub_566d690(void* self, StringView32_t* a1, StringView32_t* a2, StringView
 
     // 0x566d6bd  mov qword ptr [r9+0x10],0  ; W a3+0x10 (capacity = 0)
     // 0x566d6c5  mov qword ptr [r9+0x18],0xF ; W a3+0x18 (size = 0xF)
-    // 0x566d6cd  mov byte ptr [r9],0        ; W a3+0x0 (ptr = 0 / first byte = 0)
+    // 0x566d6cd  mov byte ptr [r9],0        ; W a3+0x0 (first byte = 0)
     a3->f10 = 0;
     a3->f18 = 0xF;
-    a3->f0 = 0;
+    reinterpret_cast<std::uint8_t*>(&a3->f0)[0] = 0;
 
     // 0x566d6d1  movups xmm0,[r8]           ; R a2+0x0
     // 0x566d6d5  movups xmm1,[r8+0x10]      ; R a2+0x10
@@ -62,7 +62,7 @@ void* sub_566d690(void* self, StringView32_t* a1, StringView32_t* a2, StringView
     // 0x566d6f2  mov byte ptr [r8],0        ; W a2+0x0
     a2->f10 = 0;
     a2->f18 = 0xF;
-    a2->f0 = 0;
+    reinterpret_cast<std::uint8_t*>(&a2->f0)[0] = 0;
 
     // 0x566d6f6  movups xmm0,[rdx]          ; R a1+0x0
     // 0x566d6f9  movups xmm1,[rdx+0x10]     ; R a1+0x10
@@ -78,7 +78,7 @@ void* sub_566d690(void* self, StringView32_t* a1, StringView32_t* a2, StringView
     // 0x566d715  mov byte ptr [rdx],0       ; W a1+0x0
     a1->f10 = 0;
     a1->f18 = 0xF;
-    a1->f0 = 0;
+    reinterpret_cast<std::uint8_t*>(&a1->f0)[0] = 0;
 
     // 0x566d718  movaps xmm0,[rbp]          ; R saved_a3.f0/f8
     // 0x566d71c  movaps xmm1,[rbp+0x10]     ; R saved_a3.f10/f18
@@ -133,16 +133,16 @@ void* sub_566d690(void* self, StringView32_t* a1, StringView32_t* a2, StringView
     // 0x566d78c  nop
     sub_147b10(rbp);
 
-    // 0x566d78d  lea rdx,[rbp-0x60]         ; rdx = &buf_m50 (rbp-0x60 = struct+0x00)
+    // 0x566d78d  lea rdx,[rbp-0x60]         ; rdx = &buf_m60 (rbp-0x60 = struct+0x00)
     // 0x566d791  mov rcx,rsi                ; rcx = self
-    // 0x566d794  call 0x56B87D0             ; sub_56b87d0(self, &buf_m50)
+    // 0x566d794  call 0x56B87D0             ; sub_56b87d0(self, &buf_m60)
     // 0x566d799  nop
-    sub_56b87d0(self, &rbp->buf_m50_0);
+    sub_56b87d0(self, &rbp->buf_m60_0);
 
-    // 0x566d79a  lea rcx,[rbp-0x60]         ; rcx = &buf_m50 (struct+0x00)
-    // 0x566d79e  call 0x147B10              ; sub_147b10(&buf_m50)
+    // 0x566d79a  lea rcx,[rbp-0x60]         ; rcx = &buf_m60 (struct+0x00)
+    // 0x566d79e  call 0x147B10              ; sub_147b10(&buf_m60)
     // 0x566d7a3  mov rax,rsi                ; rax = self
-    sub_147b10(&rbp->buf_m50_0);
+    sub_147b10(&rbp->buf_m60_0);
 
     // 0x566d7a6  add rsp,0xE8
     // 0x566d7ad  pop rsi

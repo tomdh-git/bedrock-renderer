@@ -4,7 +4,7 @@ DONE
 ## FILES
 src/client/features/render/native/helpers/sub_bc04bb0.h
 src/client/features/render/native/helpers/sub_bc04bb0.cpp
-docs/functions/bc04bb0.md (appended ## Reversed source section)
+docs/functions/bc04bb0.md (kept existing ## DECISIONS skeleton; appended ## Reversed source (complete))
 
 ## LIFTCHECK
 GATE OK 0xBC04BB0
@@ -15,6 +15,7 @@ liftcheck: LIFTCHECK OK 0xbc04bb0
 none
 
 ## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_bc04bb0.cpp (header: sub_bc04bb0.h). Offsetof static_assert layout checks for every read/write field are in the header, and matching static_asserts appear in the .cpp.
 
 The function takes (rcx=a0, rdx=a1, r8=a2); rsi = r8 (mov rsi,r8 at 0xbc04bc3).
 Block 0 zeroes [rcx+0x00] and [rcx+0x10], copies [rdx] and [rdx+0x10] into [rcx], zeroes [rdx+0x10], sets [rdx+0x18]=0xF, [rdx+0x00]=0, saves rcx at [rbp-8], advances rcx by 0x20, calls sub_56c9fc0(rcx+0x20, r8). Then rax = saved rcx, [rax+0x328]=0xFF.

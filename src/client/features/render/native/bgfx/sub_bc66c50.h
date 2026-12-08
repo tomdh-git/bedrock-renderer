@@ -32,7 +32,7 @@ static constexpr std::uintptr_t kSelfFootprintSize = 0x1CFD0C8 + 8ull;
 
 // u16 header at [self+0x13D20]
 static constexpr std::uint32_t kHdrOffCount = 0x0000;   // hdr+0: u16 incremented by 1 each call [V]
-static constexpr std::uint32_t kHdrOffLimit = 0x0002;   // hdr+2: u16 limit compared against count [V]
+static constexpr std::uint32_t kHdrOffLimit = 0x0001;   // hdr+2 bytes = hdr[1] u16: limit compared against count [V] (byte offset 2)
 // hdr+4: u16 entries[]; hdr[2+count] read as pick; hdr[2+limit+pick] written with count [V]
 
 // element layout at [self+0x13D18] + pick * kElemStride

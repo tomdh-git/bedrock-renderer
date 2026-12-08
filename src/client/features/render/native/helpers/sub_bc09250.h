@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bc09250, reverse-engineered from the disassembly
@@ -8,7 +11,7 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rcx (the owner/container object) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
@@ -99,7 +102,9 @@ struct sub_bc09250Layout {
 };
 static_assert(sizeof(sub_bc09250Layout) > 0, "sub_bc09250 layout constant block");
 
-// Signature (x64 Microsoft ABI): rcx = self, r8 = a2; returns allocated object in rax
-void* sub_bc09250(void* self, void* a2);
+// Signature (x64 Microsoft ABI): rcx = self/owner, rdx = second argument (ignored by the
+// function), r8 = value pointer; returns the allocated object in rax. The extra rdx
+// parameter is present so the value pointer lands in r8 exactly as the exe passes it.
+void* sub_bc09250(void* self, void* unused_second_argument, void* value);
 
 } // namespace native::helpers

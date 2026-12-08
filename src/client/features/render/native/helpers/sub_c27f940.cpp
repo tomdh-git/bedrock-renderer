@@ -1,11 +1,13 @@
 // LIFT 0xc27f940 size 0x377 1.26.62.01 sub_c27f940
+#include <windows.h>
+#include <tlhelp32.h>
 #include "client/features/render/native/Lift.h"
+#include "sdk/SigManager.h"
 #include "client/features/render/native/helpers/sub_c27f940.h"
-
 
 namespace native::helpers {
 
-// Layout assertions (mirror sub_c27f940.h; every [reg+off] access has an offsetof static_assert).
+// Layout assertions (mirror sub_c27f940.h; every [reg+off] access uses static_assert checks).
 static_assert(offsetof(sub_c27f940_vector, begin) == 0x0, "sub_0xc27f940 vector+0x0 field");
 static_assert(offsetof(sub_c27f940_vector, end) == 0x8, "sub_0xc27f940 vector+0x8 field");
 static_assert(offsetof(sub_c27f940_vector, cap) == 0x10, "sub_0xc27f940 vector+0x10 field");
@@ -58,10 +60,10 @@ static inline bool weakcount_dec_to_zero(void* obj) {
 }
 
 // Copy one 40-byte element from src to dst with refcount handling on src[+0x10].
-// Mirrors blocks 15/16 (before-position copy) and 22/23 (after-position copy).
+// Mirrors blocks before-position copy and after-position copy.
 static inline void copy_element(uint8_t* dst, const uint8_t* src) {
-    // block-16/23 first part: dst[+0x00] = src[+0x00]; zero dst[+0x08..0x18];
-    //                       refcount++ if src[+0x10] != 0
+    // first part: dst[+0x00] = src[+0x00]; zero dst[+0x08..0x18];
+    //             refcount++ if src[+0x10] != 0
     *reinterpret_cast<void**>(dst + 0) = *reinterpret_cast<void** const*>(src + 0);
     *reinterpret_cast<uint64_t*>(dst + 8) = 0;
     *reinterpret_cast<uint64_t*>(dst + 0x10) = 0;
@@ -69,8 +71,8 @@ static inline void copy_element(uint8_t* dst, const uint8_t* src) {
     if (ref_target != nullptr) {
         refcount_inc(ref_target);   // lock inc dword ptr [src+0x10+8]
     }
-    // block-15/22 rest: dst[+0x08]=src[+0x08]; dst[+0x10]=src[+0x10];
-    //                   dst[+0x18]=src[+0x18]; dst[+0x1E]=src[+0x1E]
+    // rest: dst[+0x08]=src[+0x08]; dst[+0x10]=src[+0x10];
+    //       dst[+0x18]=src[+0x18]; dst[+0x1E]=src[+0x1E]
     *reinterpret_cast<void**>(dst + 8) = *reinterpret_cast<void** const*>(src + 8);
     *reinterpret_cast<void**>(dst + 0x10) = *reinterpret_cast<void** const*>(src + 0x10);
     *reinterpret_cast<void**>(dst + 0x18) = *reinterpret_cast<void** const*>(src + 0x18);
@@ -124,8 +126,8 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
     // 0xc27f9a8  mov rcx,0x666666666666667; 0xc27f9b2  cmp r13,rcx; 0xc27f9b5  jae 0xC27FC98
     if (new_cap >= 0x666666666666667ULL) {
         // 0xc27fc98..0xc27fc9d: basic block 48
-        // 0xc27fc98  call 0x75740
-        ::native::sub_75740();
+        // 0xc27fc98  call 0x75740   ; sub_75740 (boundary=stl, noreturn overflow handler)
+        sub_75740();
         // 0xc27fc9d..0xc27fcb7: basic block 49 (fall-through from block 48)
         // 0xc27fc9d  mov qword ptr [rsp+0x20],0
         // 0xc27fca6  xor ecx,ecx; 0xc27fca8  xor edx,edx
@@ -164,7 +166,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
         void* const raw = reinterpret_cast<AllocFn>(alloc_fn)(allocator, alloc_size);
         // 0xc27f9fc  test rax,rax; 0xc27f9ff  je 0xC27FC85   ; alloc failed -> block 47 (sub_9bc830 noreturn)
         if (raw == nullptr) {
-            ::native::sub_9bc830(alloc_size);
+            sub_9bc830(alloc_size);
             __assume(0);
         }
         // 0xc27fa05..0xc27fa16: basic block 5
@@ -425,7 +427,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
             // 0xc27fc4a..0xc27fc52: basic block 45
             // 0xc27fc4a  mov rcx,r14
             // 0xc27fc4d  call 0xE935700   ; sub_e935700(r14)  (free old buffer)
-            ::native::sub_e935700(free_base);
+            sub_e935700(free_base);
             goto L_0xc27fc52;
         }
     }
@@ -451,9 +453,8 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
 
     // 0xc27fc85..0xc27fc98: basic block 47 (alloc failure retry; sub_9bc830 is noreturn)
     L_0xc27fc85:;
-    ::native::sub_9bc830(0);
+    sub_9bc830(0);
     __assume(0);
-
     // 0xc27fc98..0xc27fc9d: basic block 48 (handled inside block 0 overflow)
     // 0xc27fc9d..0xc27fcb7: basic block 49 (handled inside blocks 48/43)
 

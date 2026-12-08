@@ -1,8 +1,15 @@
 // LIFT 0x6792160 size 0x262 1.26.62.01 sub_6792160
-#include "client/features/render/native/d3d12/sub_e869ff0.h"
+#include <cstring>
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6792160.h"
 #include "client/features/render/native/helpers/sub_6764990.h"
+
+// sub_e869ff0 is declared locally (void*) to avoid sub_e869ff0.h's
+// placeholder `#define LIFT_FN(name, rva)` shadowing the real 5-arg LIFT_FN.
+namespace native { namespace d3d12 {
+extern "C" void* sub_e869ff0(void* dst, const void* src);
+}}
 
 
 namespace native::helpers {
@@ -26,32 +33,18 @@ static_assert(offsetof(sub_6792160_rcx, f130) == 0x130, "rcx+0x130");
 static_assert(offsetof(sub_6792160_rcx, f160) == 0x160, "rcx+0x160");
 static_assert(sizeof(sub_6792160_rcx) >= 0x161, "rcx sizeof");
 
-namespace {
-
-// Block 2 / 3 targets of the switch (store def->f28 at self+0xF0).
-void bb_store_f28(sub_6792160_rcx* self, sub_6792160_r8* def) {
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(self) + 0xF0) = def->f28;
-}
-
-// Block 4 target of the switch (store 0 at self+0xF0, refcount def->f30).
-void bb_store_zero_inc(sub_6792160_rcx* self, sub_6792160_r8* def) {
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(self) + 0xF0) = 0;
-    if (def->f30 != 0) {
-        (*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(def->f30)) + 8)) += 1;
-    }
-}
-
-} // namespace
-
-uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160_r8* def, sub_6792160_r9* raw) {
+uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160_r8* def, sub_6792160_r9* raw, sub_6792160_rcx* src) {
     // 0x6792160..0x679221b: basic block 0
     self->f0[0] = reinterpret_cast<std::uint64_t>(reinterpret_cast<std::uint8_t*>(self) + 0x10);
     self->f0[1] = 0x100000000ULL;
-    sub_6764990(self, nullptr);
-    self->f40 = static_cast<std::uint8_t>(raw->f0);
-    native::d3d12::MoveStruct tmpDst;
-    native::d3d12::MoveStruct tmpSrc;
-    native::d3d12::sub_e869ff0(&tmpDst, &tmpSrc);
+    // call 0x6764990: rcx=self, rdx=[rbp+0x50] = 5th stack argument src (a4)
+    sub_6764990(self, src);
+    // `mov [r14+0x40],rax`: 8-byte qword store of raw->f0 to self+0x40 (covers 0x40..0x47 incl. f41)
+    self->f40 = raw->f0;
+    // call 0xE869FF0: rcx=&self->f48, rdx=&raw->f8 (MoveStruct copy; per listing lea rcx,[r14+0x48])
+    native::d3d12::sub_e869ff0(
+        reinterpret_cast<void*>(&self->f48),
+        reinterpret_cast<const void*>(&raw->f8));
     self->fc0 = raw->f80;
     raw->f80 = 0;
     self->fc8[0] = def->f0[0];
@@ -60,8 +53,6 @@ uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160
     self->fd8[1] = def->f10[1];
     self->fe8 = def->f20;
     def->f0[1] = 0;
-    self->ff0 = def->f28;
-    self->ff8 = def->f30;
     def->f10[0] = 0;
     def->f10[1] = 0;
     self->f100 = 0xFF;
@@ -79,23 +70,23 @@ uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160
         default: goto L_0x6792277;
     }
 
-    // 0x6792237..0x679223f: basic block 2
+    // 0x6792237..0x679223f: basic block 2 (idx==1)
     L_0x6792237:;
-    bb_store_f28(self, def);
+    self->ff0 = def->f28;
     goto L_0x6792270;
 
-    // 0x679223f..0x6792247: basic block 3
+    // 0x679223f..0x6792247: basic block 3 (idx==2)
     L_0x679223f:;
-    bb_store_f28(self, def);
+    self->ff0 = def->f28;
+    self->ff8 = def->f30;
     goto L_0x6792270;
 
-    // 0x6792247..0x6792256: basic block 4
+    // 0x6792247..0x6792270: basic block 4 (idx==3)
     L_0x6792247:;
-    bb_store_zero_inc(self, def);
-    goto L_0x679225a;
-
-    // 0x679225a..0x6792270: basic block 6
-    L_0x679225a:;
+    if (def->f30 != 0) {
+        (*reinterpret_cast<std::uint32_t*>(
+            reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(def->f30)) + 8)) += 1;
+    }
     self->ff0 = def->f28;
     self->ff8 = def->f30;
     goto L_0x6792270;
@@ -105,7 +96,7 @@ uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160
     self->f100 = idx;
     goto L_0x6792277;
 
-    // 0x6792277..0x67922a4: basic block 8
+    // 0x6792277..0x67922ac: basic block 8
     L_0x6792277:;
     self->f118 = def->f50;
     self->f108[0] = def->f40[0];
@@ -116,24 +107,26 @@ uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160
     if (tag != 0) goto L_0x679238e;
     goto L_0x67922ac;
 
-    // 0x67922ac..0x679237d: basic block 10 (copy 25 floats)
+    // 0x67922ac..0x679237d: basic block 10 (tag==0, copy 16 floats)
     L_0x67922ac:;
-    std::memcpy(&self->f120, &value->f0, 25 * sizeof(float));
+    std::memcpy(&self->f120, &value->f0, 16 * sizeof(float));
     goto L_0x67923b1;
 
-    // 0x679237d..0x6792382: basic block 11
+    // 0x679237d..0x6792382: basic block 11 (tag==2)
     L_0x679237d:;
     if (tag != 2) goto L_0x67923b7;
-    self->f120[0] = value->f0[0];
+    std::memcpy(&self->f120, &value->f0, 8);  // raw qword store of value->f0[0] (no float conversion)
     goto L_0x67923b1;
 
-    // 0x679238e..0x67923b1: basic block 13
+    // 0x679238e..0x67923b1: basic block 13 (tag==1)
     L_0x679238e:;
     {
         std::uint64_t saved = value->f10;
         value->f10 = 0;
         std::memcpy(&self->f120, &value->f0, 16);
-        self->f130 = saved;
+        value->f0[0] = 0;
+        value->f0[1] = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(self) + 0x130) = saved;  // tag1: raw qword store at +0x130
     }
     goto L_0x67923b1;
 
@@ -144,7 +137,7 @@ uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160
 
     // 0x67923b7..0x67923c2: basic block 15
     L_0x67923b7:;
-    return 0;
+    return reinterpret_cast<uintptr_t>(self);
 }
 
 LIFT_FN(sub_6792160, "sub_6792160", 0x6792160, sub_6792160, nullptr);

@@ -147,8 +147,8 @@ extern "C" void sub_bc7dc90(BuilderState* a0) {
     a0->size2 = 0;
     // 0xbc7dce9  mov qword ptr [rsi+0xE0],0xF
     a0->cap2 = 0xF;
-    // 0xbc7dcf4  mov byte ptr [rsi+0xC8],0  (cleared with the SSO reset below)
-    a0->buf2 = nullptr;
+    // 0xbc7dcf4  mov byte ptr [rsi+0xC8],0  (byte store only; bytes +0xC9..+0xCF are left untouched)
+    *reinterpret_cast<std::uint8_t*>(&a0->buf2) = 0;
 
     // 0xbc7dcfb  mov rcx,[rsi+0xB8] / 0xbc7dd02  test rcx,rcx / 0xbc7dd05  je short 0xBC7DD2C
     if (void* r = a0->weakRef) {
@@ -203,8 +203,8 @@ extern "C" void sub_bc7dc90(BuilderState* a0) {
     a0->size1 = 0;
     // 0xbc7dda2  mov qword ptr [rsi+0x18],0xF
     a0->cap1 = 0xF;
-    // 0xbc7ddaa  mov byte ptr [rsi],0  (cleared with the SSO reset below)
-    a0->buf1 = nullptr;
+    // 0xbc7ddaa  mov byte ptr [rsi],0  (byte store only; bytes +0x01..+0x07 are left untouched)
+    *reinterpret_cast<std::uint8_t*>(&a0->buf1) = 0;
     // 0xbc7ddad  add rsp,0x28 / 0xbc7ddb1  pop rdi / 0xbc7ddb2  pop rsi / 0xbc7ddb3  ret
     return;
 }

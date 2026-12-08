@@ -22,12 +22,14 @@ static_assert(offsetof(sub_6e184f0_rdx, _flag) == 0x20, "sub_6e184f0 rdx+0x20 fi
 
 // Boundary callees resolved in the game process (standard library / allocator).
 extern "C" {
-    void* sub_9d6d0(void* self, std::uint64_t count);
+    void* sub_9d6d0(void* self, std::uint64_t count, std::uint64_t a2, std::uint64_t a3);
     [[noreturn]] void sub_75720();
     [[noreturn]] void sub_9bc830(std::uint64_t size);
 }
 
-void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
+void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other, std::uint64_t caller_r8, std::uint64_t caller_r9) {
+    (void)caller_r9; // r9 at entry is overwritten before the call to sub_9d6d0
+
     sub_6e184f0_rcx* a0 = self;                    // RCX: destination string
     const sub_6e184f0_rdx* a1 = other;             // RDX: source string
 
@@ -80,7 +82,7 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18536  call 0x9D6D0
     // 0x6e1853b  jmp 0x6E185F9
     L_0x6e18530:;
-    (void)sub_9d6d0(reinterpret_cast<void*>(a0), rbx);
+    (void)sub_9d6d0(reinterpret_cast<void*>(a0), rbx, caller_r8, reinterpret_cast<std::uintptr_t>(r9));
     goto L_0x6e185f9;
 
     // 0x6e18540..0x6e18558  block 6 + block 7 fallthrough

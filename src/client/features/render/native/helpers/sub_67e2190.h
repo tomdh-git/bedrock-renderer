@@ -19,7 +19,7 @@ namespace native::helpers {
 struct sub_67e2190_rcx {
     void* f0;            // +0x00 void* R   // 0x67e223d: R *(*(rcx+0)+0)+0
     void* f8;            // +0x08 void* R   // 0x67e21ef: R *(rcx+0x8)+0
-    std::uint64_t f10;   // +0x10 u64 R     // 0x67e21eb: R *(rcx+0x10)
+    void* f10;           // +0x10 ptr R     // 0x67e21eb: R *(rcx+0x10) (passed as sub_678f410 arg 3 / r8)
     void* f18;           // +0x18 void* R   // 0x67e21bb: R *(rcx+0x18)
     std::uint8_t pad0x20[0xc2];
     std::uint8_t fe2;    // +0xe2 u8 R      // 0x67e224d: R *(*(*(*(rcx+0)+0)+0)+0)+0xe2 (loaded as `di`)

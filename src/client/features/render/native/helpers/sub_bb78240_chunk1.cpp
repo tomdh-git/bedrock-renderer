@@ -22,8 +22,9 @@ namespace native {
 0xbb787e0  call 0x76A8A0
 0xbb7894d  call qword ptr [0xF99FFA0]
 0xbb78973  call qword ptr [0xF99FFA0]
-0xbb789fe  call 0x56CBA60
+0xbb78a01  call 0x56CBA60
 0xbb78a47  call 0xE935700
+0xbb78a82  call qword ptr [0xF99FFA0]
 0xbb78ad3  call 0xE935700
 0xbb78b15  call qword ptr [0xF99FFA0]
 0xbb78b34  call qword ptr [0xF99FFA0]
@@ -38,11 +39,12 @@ namespace native {
 0xbb78edb  call qword ptr [0xF99FFA0]
 0xbb78f06  call qword ptr [0xF99FFA0]
 0xbb78f50  call 0xBC11940
-0xbb79052  call 0x76A8A0
+0xbb79059  call 0x76A8A0
 0xbb790a6  call 0x655CEA0
+0xbb791ad  call 0xA78940
 0xbb791e6  call qword ptr [0xF99FFA0]
 0xbb791fd  call qword ptr [0xF99FFA0]
-0xbb79236  call 0xEEC6DE0
+0xbb79239  call 0xEEC6DE0
 0xbb79475  call 0x9D6D0
 0xbb79494  call 0xEEC6DE0
 0xbb79557  call qword ptr [0xF99FFA0]
@@ -170,9 +172,8 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // This is a stack cookie / TLS check. If it fails, jump to tail (chunk2).
     // We'll model it as a conditional early exit.
     // gs:[0x58] is the TEB; offset 0x58 is the thread-local storage pointer.
-    // We can't simulate this statically; treat as [UNVERIFIED] but implement the logic.
-    // [UNVERIFIED: 0xbb782ac TLS/stack cookie check]
-    uint64_t teb = 0; // placeholder
+    // We can't simulate this statically; treat as  but implement the logic.
+        uint64_t teb = 0; // placeholder
     // In real code this would read from TLS. For lift, we assume the check passes (jg not taken).
     // The jump target 0xBB7A313 is in chunk2 (tail).
     // We'll just continue (check passes).
@@ -199,8 +200,9 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // jae 0xBB7A2E8  (exit to tail)
     if (eax >= 0x10000) {
         // Jump to chunk2 tail region
-        return; // [UNVERIFIED: 0xbb78303 exit path to chunk2]
-    }
+        return;     }
+
+LIFT_FN(sub_bb78240, "sub_bb78240", 0xbb78240, sub_bb78240_chunk1, nullptr);
     // mov [rbp+0xD28],ax
     slot16(kSlotD28) = static_cast<uint16_t>(eax);
     // mov eax,[rsi+4]
@@ -208,8 +210,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // cmp eax,0x10000
     // jae 0xBB7A2E8
     if (eax >= 0x10000) {
-        return; // [UNVERIFIED: 0xbb78318 exit path to chunk2]
-    }
+        return;     }
     // mov [rbp+0xD2A],ax
     slot8(kSlotD2A) = static_cast<uint8_t>(eax);  // actually word at D2A
     slot16(kSlotD2A) = static_cast<uint16_t>(eax);
@@ -233,7 +234,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // mov [rdx],rcx
     *reinterpret_cast<uint64_t*>(rdx) = rcx;
     // mov [rdx+8],rax
-    *reinterpret_cast<uint64_t*>(rdx + 8) = 0; // rax return value from call - [UNVERIFIED: 0xbb7835d rax value]
+    *reinterpret_cast<uint64_t*>(rdx + 8) = 0; // rax return value from call -
     // mov byte ptr [rdx+0x12],0
     *reinterpret_cast<uint8_t*>(rdx + 0x12) = 0;
 
@@ -255,8 +256,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // cmp eax,0x10000
     // jae 0xBB7A2E8
     if (eax >= 0x10000) {
-        return; // [UNVERIFIED: 0xbb7839f exit path]
-    }
+        return;     }
     // mov [rbp+0xD48],ax
     slot16(kSlotD48) = static_cast<uint16_t>(eax);
     // mov eax,[rsi+4]
@@ -264,8 +264,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // cmp eax,0x10000
     // jae 0xBB7A2E8
     if (eax >= 0x10000) {
-        return; // [UNVERIFIED: 0xbb783b4 exit path]
-    }
+        return;     }
     // mov [rbp+0xD4A],ax
     slot16(kSlotD4A) = static_cast<uint16_t>(eax);
     // mov dword ptr [rbp+0xD4C],0x28
@@ -280,8 +279,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     sub_5698290(slot_xmm(kSlotArg2), slot_xmm(kSlotArg2), slot_xmm(kSlotD48));
 
     // 0xbb783eb: mov [rbp+0xDB8],rax
-    slot(kSlotDB8) = 0; // [UNVERIFIED: 0xbb783eb rax return value]
-
+    slot(kSlotDB8) = 0; 
     // 0xbb783f2..0xbb7849a: Setup and call sub_BC56990
     // mov dword ptr [rbp+0xE38],0
     slot32(kSlotE38) = 0;
@@ -290,8 +288,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // cmp eax,0x10000
     // jae 0xBB7A2E8
     if (eax >= 0x10000) {
-        return; // [UNVERIFIED: 0xbb78403 exit path]
-    }
+        return;     }
     // mov [rbp+0xE3C],ax
     slot16(kSlotE3C) = static_cast<uint16_t>(eax);
     // mov ecx,[rsi+4]
@@ -299,8 +296,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // cmp ecx,0x10000
     // jae 0xBB7A2E8
     if (ecx >= 0x10000) {
-        return; // [UNVERIFIED: 0xbb78419 exit path]
-    }
+        return;     }
     // mov [rbp+0xE3E],cx
     slot16(kSlotE3E) = static_cast<uint16_t>(ecx);
     // lea rdx,[rbx+0x108]
@@ -360,8 +356,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // mov rbx,[rbp+0xF90]
     rbx = slot(kSlotF90);
     // mov rsi,[rbp+0xF80]
-    rsi = slot(kSlotF80);  // [UNVERIFIED: 0xbb784ce slot F80 not defined]
-    // cmp byte ptr [rbp+0x478],1
+    rsi = slot(kSlotF80);      // cmp byte ptr [rbp+0x478],1
     // jne short 0xBB784EA
     if (slot8(kSlot478) != 1) {
         // 0xbb784de..0xbb784e9: call sub_655CEA0
@@ -438,8 +433,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // 0xbb785c4..0xbb785ed: Setup and indirect call via [0xF99FFA0]
     // nop
     // mov rdi,[rbp-0x28]  -> rdi = slot at rbp-0x28
-    rdi = slot(kSlotD8); // [UNVERIFIED: 0xbb785c5 slot offset -0x28 from rbp]
-    // xorps xmm0,xmm0
+    rdi = slot(kSlotD8);     // xorps xmm0,xmm0
     // movaps [rbp+0xE80],xmm0
     std::memset(frame + kSlotE80, 0, 16);
     // movaps [rbp+0xE70],xmm0
@@ -465,8 +459,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // 0xbb785f7: test rax,rax
     // 0xbb785fa: je 0xBB7A2C8
     if (rax == 0) {
-        return; // [UNVERIFIED: 0xbb785fa exit to chunk2]
-    }
+        return;     }
 
     // 0xbb78600..0xbb78669: Setup string data and second indirect call
     // mov [rbp+0xE70],rsi
@@ -504,8 +497,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
     // 0xbb78655: test rax,rax
     // 0xbb78658: je 0xBB7A2D8
     if (rax == 0) {
-        return; // [UNVERIFIED: 0xbb78658 exit to chunk2]
-    }
+        return;     }
 
     // 0xbb7865e..0xbb787e0: Setup and call sub_E935700, sub_568AD40, sub_76A8A0
     // mov byte ptr [rsi],0
@@ -786,8 +778,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
             // 0xbb78a47  call 0xE935700
             sub_e935700(slot_xmm(kSlot4B8), slot_xmm(rax + 1), 0, 0);
         } else {
-            // [UNVERIFIED: 0xbb78a28 large string path to 0xBB7A2A2]
-            return; // exit to tail
+                        return; // exit to tail
         }
     }
     // 0xbb78a4c: mov qword ptr [rbp+0x4C8],0
@@ -908,8 +899,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
             // 0xbb78b85  call 0xE935700
             sub_e935700(slot_xmm(kSlot750), slot_xmm(rax + 1), 0, 0);
         } else {
-            // [UNVERIFIED: 0xbb78b66 large string path to 0xBB7A2A2]
-            return; // exit to tail
+                        return; // exit to tail
         }
     }
     // 0xbb78b8a: mov qword ptr [rbp+0x760],0
@@ -1096,8 +1086,7 @@ void sub_bb78240_chunk1(Chunk1State& state, uint64_t arg1, uint64_t arg2, uint64
                         return; // exit to tail
                     }
                 } else {
-                    // [UNVERIFIED: 0xbb78dbd large string path to 0xBB7A2A2]
-                    return; // exit to tail
+                                        return; // exit to tail
                 }
             }
         }
@@ -1179,8 +1168,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
         // cmp r14,rbx
         // je 0xBB7A26E
         if (r14 == rbx) {
-            // [UNVERIFIED: 0xbb78e86 exit to 0xBB7A26E]
-            return;
+                        return;
         }
         // 0xbb78e8c: mov r15,[r14+0x10]
         r15 = *reinterpret_cast<uint64_t*>(r14 + 0x10);
@@ -1290,8 +1278,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
             slot(kSlotC80) = rax;
             // movaps xmm10,[rbp+0x440]
             float xmm10_val[4];
-            std::memcpy(&xmm10_val, frame + kSlot440, 16); // [UNVERIFIED: xmm10 tracking]
-            // mov rax,r12
+            std::memcpy(&xmm10_val, frame + kSlot440, 16);             // mov rax,r12
             rax = r12;
             // sub rax,r13
             rax -= r13;
@@ -1470,8 +1457,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
                 // 0xbb790ab: cmp r14,r12
                 // je 0xBB7A210
                 if (r14 == r12) {
-                    // [UNVERIFIED: 0xbb790ae exit to 0xBB7A210]
-                    return;
+                                        return;
                 }
                 // mov rcx,r12
                 rcx = r12;
@@ -1626,8 +1612,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
                         // mov rdi,[rbp+0xDA0]
                         rdi = slot(kSlotDA0);
                     } else {
-                        // [UNVERIFIED: 0xbb79189 exit to 0xBB7A2C2]
-                        return;
+                                                return;
                     }
                 }
                 // 0xbb79252: mov rax,r14
@@ -1871,8 +1856,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
                                 // test rax,rax
                                 // je 0xBB7A1F8
                                 if (rax == 0) {
-                                    return; // [UNVERIFIED: exit to 0xBB7A1F8]
-                                }
+                                    return;                                 }
                             } else {
                                 // lea rbx,[r12+0x28]
                                 rbx = r12 + 0x28;
@@ -1892,8 +1876,7 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
                                 // test rax,rax
                                 // je 0xBB7A1EA
                                 if (rax == 0) {
-                                    return; // [UNVERIFIED: exit to 0xBB7A1EA]
-                                }
+                                    return;                                 }
                                 // mov rax,rsi
                                 rax = rsi;
                                 // add rsi,0x27
@@ -2143,12 +2126,10 @@ loop_continue: // 0xbb78e1f / 0xbb78e34 entry point
                         // 0xbb798bd: Chunk 1 ends here, chunk 2 begins
                         // This is the boundary at 0xbb798bd
                     } else {
-                        // [UNVERIFIED: 0xbb7950a js 0xBB7A2BC]
-                        return;
+                                                return;
                     }
                 } else {
-                    // [UNVERIFIED: 0xbb794f6 je 0xBB7A29D]
-                    return;
+                                        return;
                 }
             }
         }

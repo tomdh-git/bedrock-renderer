@@ -3,10 +3,14 @@
 #include "client/features/render/native/helpers/sub_678dce0.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 
+#include <cstdint>
+#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_678dce0, "sub_678dce0", 0x678dce0, sub_678dce0, nullptr);
+
+// Every field offset has an offsetof static_assert layout check in sub_678dce0.h.
 
 // Verbatim call instructions from the disassembly of [0x678dce0, 0x678dfec) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -15,11 +19,10 @@ LIFT_FN(sub_678dce0, "sub_678dce0", 0x678dce0, sub_678dce0, nullptr);
 0x678dde0  call 0xE869FF0
 #endif
 
-// Ranges: every instruction of [0x678dce0, 0x678dfec) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, DrawBuilderInput2* input2, DrawBuilderInput3* input3) {
-    // 0x678dce0..0x678dd14: basic block 0
+uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1,
+                      DrawBuilderInput2* input2, DrawBuilderInput3* input3,
+                      const float* floatSrc, DrawBuilderAux* aux) {
+    // 0x678dce0..0x678dd14: prologue, zero output[0..0x10), refcount aux.f8
     // 0x678dce0  push rbp
     // 0x678dce1  push rsi
     // 0x678dce2  push rdi
@@ -37,18 +40,15 @@ uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, Draw
     // 0x678dd0b  mov rcx,[rax+8]
     // 0x678dd0f  test rcx,rcx
     // 0x678dd12  je short 0x678DD18
-    // -> if ? == 0 goto L_0x678dd18
-    // -> if ? != 0 goto L_0x678dd14
-    DrawBuilderSource* source = *reinterpret_cast<DrawBuilderSource**>(reinterpret_cast<uintptr_t>(&output) + 0x58); // [rbp+0x58] points to source
+    // 0x678dd14  lock inc dword ptr [rcx+8]
     __m128 zero = _mm_setzero_ps();
-    _mm_storeu_ps(reinterpret_cast<float*>(output), zero); // zero out first 16 bytes (ptr00[0], ptr00[1])
-    
-    std::uint64_t* refCountPtr = reinterpret_cast<std::uint64_t*>(source->ptr8);
-    if (refCountPtr != nullptr) {
-        _InterlockedIncrement(reinterpret_cast<long*>(refCountPtr + 1)); // lock inc dword ptr [rcx+8]
+    _mm_storeu_ps(reinterpret_cast<float*>(output), zero); // W a0+0x0
+    if (aux->f8 != 0) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(aux->f8) + 8));
     }
 
-    // 0x678dd18..0x678dd46: basic block 2
+    // 0x678dd18..0x678dd46: copy aux prefix, zero output+0x28, refcount aux.f30
     // 0x678dd18  mov rcx,[rax]
     // 0x678dd1b  mov [r8],rcx
     // 0x678dd1e  mov rcx,[rax+8]
@@ -61,20 +61,19 @@ uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, Draw
     // 0x678dd3d  mov rcx,[rax+0x30]
     // 0x678dd41  test rcx,rcx
     // 0x678dd44  je short 0x678DD4A
-    // -> if ? == 0 goto L_0x678dd4a
-    // -> if ? != 0 goto L_0x678dd46
-    output->ptr00[0] = source->ptr0;
-    output->ptr00[1] = source->ptr8;
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(output->ptr10), _mm_loadu_si128(reinterpret_cast<const __m128i*>(source->ptr10)));
-    output->flags20 = source->word20;
-    _mm_storeu_ps(reinterpret_cast<float*>(output->ptr28), zero); // zero ptr28, ptr30
-    
-    refCountPtr = reinterpret_cast<std::uint64_t*>(source->ptr30);
-    if (refCountPtr != nullptr) {
-        _InterlockedIncrement(reinterpret_cast<long*>(refCountPtr + 1));
+    // 0x678dd46  lock inc dword ptr [rcx+8]
+    output->f0 = aux->f0;
+    output->f8 = aux->f8;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(output->f10),
+                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(aux->f10)));
+    output->f20 = aux->f20;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f28), _mm_setzero_si128());
+    if (aux->f30 != 0) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(aux->f30) + 8));
     }
 
-    // 0x678dd4a..0x678dd68: basic block 4
+    // 0x678dd4a..0x678dd68: copy aux.f28/f30, zero output+0x38, refcount aux.f40
     // 0x678dd4a  mov rcx,[rax+0x28]
     // 0x678dd4e  mov [r8+0x28],rcx
     // 0x678dd52  mov rcx,[rax+0x30]
@@ -83,18 +82,16 @@ uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, Draw
     // 0x678dd5f  mov rcx,[rax+0x40]
     // 0x678dd63  test rcx,rcx
     // 0x678dd66  je short 0x678DD6C
-    // -> if ? == 0 goto L_0x678dd6c
-    // -> if ? != 0 goto L_0x678dd68
-    output->ptr28[0] = source->ptr28;
-    output->ptr28[1] = source->ptr30;
-    _mm_storeu_ps(reinterpret_cast<float*>(output->ptr38), zero); // zero ptr38[0], ptr38[1]
-    
-    refCountPtr = reinterpret_cast<std::uint64_t*>(source->ptr40);
-    if (refCountPtr != nullptr) {
-        _InterlockedIncrement(reinterpret_cast<long*>(refCountPtr + 1));
+    // 0x678dd68  lock inc dword ptr [rcx+8]
+    output->f28 = aux->f28;
+    output->f30 = aux->f30;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f38), _mm_setzero_si128());
+    if (aux->f40 != 0) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(aux->f40) + 8));
     }
 
-    // 0x678dd6c..0x678dd8e: basic block 6
+    // 0x678dd6c..0x678dd8e: copy aux.f38/f40, zero output+0x48, refcount aux.f50
     // 0x678dd6c  mov rcx,[rbp+0x50]
     // 0x678dd70  mov rdx,[rax+0x38]
     // 0x678dd74  mov [r8+0x38],rdx
@@ -104,23 +101,16 @@ uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, Draw
     // 0x678dd85  mov rdx,[rax+0x50]
     // 0x678dd89  test rdx,rdx
     // 0x678dd8c  je short 0x678DD92
-    // -> if ? == 0 goto L_0x678dd92
-    // -> if ? != 0 goto L_0x678dd8e
-    {
-        // [rbp+0x50] is not used further in this block, but rcx gets loaded from it
-        std::uint64_t rbp50 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&output) + 0x50);
-        (void)rbp50;
-    }
-    output->ptr38[0] = source->ptr38;
-    output->ptr38[1] = source->ptr40;
-    _mm_storeu_ps(reinterpret_cast<float*>(output->ptr48), zero); // zero ptr48, ptr50
-    
-    refCountPtr = reinterpret_cast<std::uint64_t*>(source->ptr50);
-    if (refCountPtr != nullptr) {
-        _InterlockedIncrement(reinterpret_cast<long*>(refCountPtr + 1));
+    // 0x678dd8e  lock inc dword ptr [rdx+8]
+    output->f38 = aux->f38;
+    output->f40 = aux->f40;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f48), _mm_setzero_si128());
+    if (aux->f50 != 0) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(aux->f50) + 8));
     }
 
-    // 0x678dd92..0x678de47: basic block 8
+    // 0x678dd92..0x678de47: aux tail, floatSrc, input3 move, input2 prefix
     // 0x678dd92  mov rdx,[rax+0x48]
     // 0x678dd96  mov [r8+0x48],rdx
     // 0x678dd9a  mov rdx,[rax+0x50]
@@ -158,120 +148,83 @@ uintptr_t sub_678dce0(DrawBuilderOutput* output, DrawBuilderInput1* input1, Draw
     // 0x678de3e  cmp r10,3
     // 0x678de42  mov rax,rcx
     // 0x678de45  ja short 0x678DEA3
-    // -> if *u8(a2+0x38) >u 0x3 goto L_0x678dea3
-    // -> if *u8(a2+0x38) <=u 0x3 goto L_0x678de47
-    output->ptr48[0] = source->ptr48;
-    output->ptr48[1] = source->ptr50;
-    output->ptr58 = source->ptr58;
-    
-    // Load 3 floats from input3 (rbx) at offset 0, 4, 8
-    output->f68 = input3->f0[0];
-    output->f6c = input3->f0[1];
-    output->f70 = input3->f0[2];
-    
-    output->ptr78 = input3->ptr10;
-    
-    // Call sub_e869ff0 with rcx = output+0x80, rdx = input3+0x10
-    sub_e869ff0(reinterpret_cast<d3d12::MoveStruct*>(reinterpret_cast<uintptr_t>(output) + 0x80), 
-                reinterpret_cast<const d3d12::MoveStruct*>(reinterpret_cast<uintptr_t>(input3) + 0x10));
-    
-    output->ptrF8 = input3->ptr80;
-    input3->ptr80 = 0;
-    
-    // Copy from input2 (rdi) to output
-    __m128i xmm0_val = _mm_loadu_si128(reinterpret_cast<const __m128i*>(input2));
-    __m128i xmm1_val = _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(input2) + 0x10));
-    
-    // Zero input2+8 and input2+0x10
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(input2) + 8) = 0;
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(input2) + 0x10), _mm_setzero_si128());
-    
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(output) + 0x100), xmm0_val);
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(output) + 0x110), xmm1_val);
-    output->ptr120 = input2->ptr20;
-    output->byte138 = 0xFF;
-    
-    std::uint8_t typeByte = input2->type38;
-    if (typeByte > 3) {
-        goto L_0x678dea3;
-    }
+    output->f48 = aux->f48;
+    output->f50 = aux->f50;
+    output->f58 = aux->f58;
+    output->f68 = floatSrc[0];
+    output->f6c = floatSrc[1];
+    output->f70 = floatSrc[2];
+    output->f78 = input3->f0;
+    native::d3d12::sub_e869ff0(
+        reinterpret_cast<native::d3d12::MoveStruct*>(output->move80),
+        reinterpret_cast<const native::d3d12::MoveStruct*>(input3->move08));
+    output->fF8 = input3->f80;
+    input3->f80 = 0;
 
-    // 0x678de47..0x678de63: basic block 9 (switch on typeByte)
+    __m128i in2_0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(input2->f0));
+    __m128i in2_10 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(input2->f10));
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(input2) + 8) = 0;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(input2) + 0x10),
+                     _mm_setzero_si128());
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(output->f100), in2_0);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(output->f110), in2_10);
+    output->f120 = input2->f20;
+    output->f138 = 0xFF;
+
+    // 0x678de47..0x678de63: switch dispatch on input2.f38 (jump table at 0xF2BFEBC)
     // 0x678de47  lea rcx,[rax+0x128]
     // 0x678de4e  lea rdx,[rdi+0x28]
     // 0x678de52  lea r8,[0xF2BFEBC]
     // 0x678de59  movsxd r9,[r8+r10*4]
     // 0x678de5d  add r9,r8
     // 0x678de60  jmp r9
-    // -> if switch@678de60 index in [1] goto L_0x678de63
-    // -> if switch@678de60 index in [2] goto L_0x678de6b
-    // -> if switch@678de60 index in [3] goto L_0x678de73
-    // -> if switch@678de60 index in [0] goto L_0x678de9c
-    {
-        // Jump table at 0xF2BFEBC (relative to image base)
-        // We'll implement as a switch statement
-        void* dst = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(output) + 0x128);
-        void* src = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(input2) + 0x28);
-        
-        switch (typeByte) {
-            case 1: {
-                // 0x678de63..0x678de6b: basic block 10
+    std::uint8_t selector = input2->f38;
+    if (selector <= 3u) {
+        switch (selector) {
+            case 0:
+                // 0x678de9c target: only the selector is written below
+                break;
+            case 1:
+                // 0x678de63..0x678de6b
                 // 0x678de63  mov rdx,[rdx]
                 // 0x678de66  mov [rcx],rdx
                 // 0x678de69  jmp short 0x678DE9C
-                *reinterpret_cast<std::uint64_t*>(dst) = *reinterpret_cast<std::uint64_t*>(src);
-                goto L_0x678de9c;
-            }
-            case 2: {
-                // 0x678de6b..0x678de73: basic block 11
+                output->f128 = input2->f28;
+                break;
+            case 2:
+                // 0x678de6b..0x678de73
                 // 0x678de6b  movups xmm0,[rdx]
                 // 0x678de6e  movups [rcx],xmm0
                 // 0x678de71  jmp short 0x678DE9C
-                _mm_storeu_si128(reinterpret_cast<__m128i*>(dst), _mm_loadu_si128(reinterpret_cast<const __m128i*>(src)));
-                goto L_0x678de9c;
-            }
-            case 3: {
-                // 0x678de73..0x678de82: basic block 12
+                _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f128),
+                                 _mm_loadu_si128(reinterpret_cast<const __m128i*>(&input2->f28)));
+                break;
+            case 3:
+                // 0x678de73..0x678de9c
                 // 0x678de73  xorps xmm0,xmm0
                 // 0x678de76  movups [rcx],xmm0
                 // 0x678de79  mov rcx,[rdi+0x30]
                 // 0x678de7d  test rcx,rcx
                 // 0x678de80  je short 0x678DE86
-                // -> if *(a2+0x30) == 0 goto L_0x678de86
-                // -> if *(a2+0x30) != 0 goto L_0x678de82
-                _mm_storeu_si128(reinterpret_cast<__m128i*>(dst), _mm_setzero_si128());
-                
-                std::uint64_t* refPtr = reinterpret_cast<std::uint64_t*>(input2->ptr30);
-                if (refPtr != nullptr) {
-                    // 0x678de82..0x678de86: basic block 13
-                    // 0x678de82  lock inc dword ptr [rcx+8]
-                    _InterlockedIncrement(reinterpret_cast<long*>(refPtr + 1));
-                }
-                
-                // 0x678de86..0x678de9c: basic block 14
+                // 0x678de82  lock inc dword ptr [rcx+8]
                 // 0x678de86  mov rcx,[rdi+0x28]
                 // 0x678de8a  mov [rax+0x128],rcx
                 // 0x678de91  mov rcx,[rdi+0x30]
                 // 0x678de95  mov [rax+0x130],rcx
-                output->ptr128 = input2->ptr28;
-                output->ptr130 = input2->ptr30;
-                goto L_0x678de9c;
-            }
-            case 0:
-            default: {
-                // fall through to L_0x678de9c
+                _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f128), _mm_setzero_si128());
+                if (input2->f30 != 0) {
+                    _InterlockedIncrement(reinterpret_cast<volatile long*>(
+                        reinterpret_cast<std::uint8_t*>(input2->f30) + 8));
+                }
+                output->f128 = input2->f28;
+                output->f130 = input2->f30;
                 break;
-            }
         }
+        // 0x678de9c  mov [rax+0x138],r10b
+        output->f138 = selector;
     }
 
-L_0x678de9c:
-    // 0x678de9c..0x678dea3: basic block 15
-    // 0x678de9c  mov [rax+0x138],r10b
-    output->byte138 = typeByte;
-
-L_0x678dea3:
-    // 0x678dea3..0x678ded0: basic block 16
+    // 0x678dea3..0x678ded0: input2 tail, f198 sentinel, read input1 mode
     // 0x678dea3  mov rcx,[rdi+0x50]
     // 0x678dea7  mov [rax+0x150],rcx
     // 0x678deae  movups xmm0,[rdi+0x40]
@@ -281,122 +234,73 @@ L_0x678dea3:
     // 0x678dec4  movzx ecx,dl
     // 0x678dec7  cmp ecx,1
     // 0x678deca  jg 0x678DFA9
-    // -> if u32(u32(u8(*u8(a1+0x40)))) >s 0x1 goto L_0x678dfa9
-    // -> if u32(u32(u8(*u8(a1+0x40)))) <=s 0x1 goto L_0x678ded0
-    output->ptr150 = input2->ptr50;
-    _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(output) + 0x140), 
-                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(reinterpret_cast<uintptr_t>(input2) + 0x40)));
-    output->byte198 = 0xFF;
-    
-    std::uint8_t input1Type = input1->type40;
-    if (input1Type > 1) {
-        goto L_0x678dfa9;
-    }
+    output->f150 = input2->f50;
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(output->f140),
+                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(input2->f40)));
+    output->f198 = 0xFF;
 
-    // 0x678ded0..0x678ded8: basic block 17
+    std::uint8_t mode = input1->f40;
+
+    // 0x678ded0..0x678dfdd: input1 mode dispatch
     // 0x678ded0  test ecx,ecx
     // 0x678ded2  jne 0x678DFBA
-    // -> if u32(u32(u8(*u8(a1+0x40)))) != 0 goto L_0x678dfba
-    // -> if u32(u32(u8(*u8(a1+0x40)))) == 0 goto L_0x678ded8
-    if (input1Type != 0) {
-        goto L_0x678dfba;
-    }
-
-    // 0x678ded8..0x678dfa9: basic block 18 (input1Type == 0)
-    // 0x678ded8  movss xmm0,[rsi]
-    // 0x678dedc  movss [rax+0x158],xmm0
-    // 0x678dee4  movss xmm0,[rsi+4]
-    // 0x678dee9  movss [rax+0x15C],xmm0
-    // 0x678def1  movss xmm0,[rsi+8]
-    // 0x678def6  movss [rax+0x160],xmm0
-    // 0x678defe  movss xmm0,[rsi+0xC]
-    // 0x678df03  movss [rax+0x164],xmm0
-    // 0x678df0b  movss xmm0,[rsi+0x10]
-    // 0x678df10  movss [rax+0x168],xmm0
-    // 0x678df18  movss xmm0,[rsi+0x14]
-    // 0x678df1d  movss [rax+0x16C],xmm0
-    // 0x678df25  movss xmm0,[rsi+0x18]
-    // 0x678df2a  movss [rax+0x170],xmm0
-    // 0x678df32  movss xmm0,[rsi+0x1C]
-    // 0x678df37  movss [rax+0x174],xmm0
-    // 0x678df3f  movss xmm0,[rsi+0x20]
-    // 0x678df44  movss [rax+0x178],xmm0
-    // 0x678df4c  movss xmm0,[rsi+0x24]
-    // 0x678df51  movss [rax+0x17C],xmm0
-    // 0x678df59  movss xmm0,[rsi+0x28]
-    // 0x678df5e  movss [rax+0x180],xmm0
-    // 0x678df66  movss xmm0,[rsi+0x2C]
-    // 0x678df6b  movss [rax+0x184],xmm0
-    // 0x678df73  movss xmm0,[rsi+0x30]
-    // 0x678df78  movss [rax+0x188],xmm0
-    // 0x678df80  movss xmm0,[rsi+0x34]
-    // 0x678df85  movss [rax+0x18C],xmm0
-    // 0x678df8d  movss xmm0,[rsi+0x38]
-    // 0x678df92  movss [rax+0x190],xmm0
-    // 0x678df9a  movss xmm0,[rsi+0x3C]
-    // 0x678df9f  movss [rax+0x194],xmm0
+    // 0x678ded8..0x678dfa9  mode 0: 16 floats input1+0x00..0x3C -> output+0x158..0x194
     // 0x678dfa7  jmp short 0x678DFDD
-    // -> if jmp goto L_0x678dfdd
-    {
-        float* src = reinterpret_cast<float*>(input1);
-        float* dst = &output->f158;
-        for (int idx = 0; idx < 16; ++idx) {
-            dst[idx] = src[idx];
+    if (mode <= 1u) {
+        if (mode == 0u) {
+            const float* src = reinterpret_cast<const float*>(input1);
+            output->f158 = src[0];
+            output->f15c = src[1];
+            output->f160 = src[2];
+            output->f164 = src[3];
+            output->f168 = src[4];
+            output->f16c = src[5];
+            output->f170 = src[6];
+            output->f174 = src[7];
+            output->f178 = src[8];
+            output->f17c = src[9];
+            output->f180 = src[10];
+            output->f184 = src[11];
+            output->f188 = src[12];
+            output->f18c = src[13];
+            output->f190 = src[14];
+            output->f194 = src[15];
+        } else {
+            // 0x678dfba..0x678dfdd: mode 1, move input1[0..0x10) and saved input1.f10
+            // 0x678dfba  mov rcx,[rsi+0x10]
+            // 0x678dfbe  mov qword ptr [rsi+0x10],0
+            // 0x678dfc6  movups xmm0,[rsi]
+            // 0x678dfc9  xorps xmm1,xmm1
+            // 0x678dfcc  movups [rsi],xmm1
+            // 0x678dfcf  movups [rax+0x158],xmm0
+            // 0x678dfd6  mov [rax+0x168],rcx
+            std::uint64_t saved_f10 = input1->f10;
+            input1->f10 = 0;
+            __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(input1->f0));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(input1->f0), _mm_setzero_si128());
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f158), v);
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(output) + 0x168) = saved_f10;
         }
-        goto L_0x678dfdd;
+        // 0x678dfdd  mov [rax+0x198],dl
+        output->f198 = mode;
+    } else if (mode == 2u) {
+        // 0x678dfa9..0x678dfba: mode 2, copy input1.f0 (8 bytes)
+        // 0x678dfa9  cmp ecx,2
+        // 0x678dfac  jne short 0x678DFE3
+        // 0x678dfae  mov rcx,[rsi]
+        // 0x678dfb1  mov [rax+0x158],rcx
+        // 0x678dfb8  jmp short 0x678DFDD
+        *reinterpret_cast<std::uint64_t*>(&output->f158) = input1->f0[0];
+        output->f198 = mode;
     }
 
-L_0x678dfa9:
-    // 0x678dfa9..0x678dfae: basic block 19 (input1Type == 2)
-    // 0x678dfa9  cmp ecx,2
-    // 0x678dfac  jne short 0x678DFE3
-    // -> if u32(u32(u8(*u8(a1+0x40)))) != 0x2 goto L_0x678dfe3
-    // -> if u32(u32(u8(*u8(a1+0x40)))) == 0x2 goto L_0x678dfae
-    if (input1Type != 2) {
-        goto L_0x678dfe3;
-    }
-
-    // 0x678dfae..0x678dfba: basic block 20
-    // 0x678dfae  mov rcx,[rsi]
-    // 0x678dfb1  mov [rax+0x158],rcx
-    // 0x678dfb8  jmp short 0x678DFDD
-    // -> if jmp goto L_0x678dfdd
-    output->ptr150 = *reinterpret_cast<std::uint64_t*>(input1);
-    goto L_0x678dfdd;
-
-L_0x678dfba:
-    // 0x678dfba..0x678dfdd: basic block 21 (input1Type == 1)
-    // 0x678dfba  mov rcx,[rsi+0x10]
-    // 0x678dfbe  mov qword ptr [rsi+0x10],0
-    // 0x678dfc6  movups xmm0,[rsi]
-    // 0x678dfc9  xorps xmm1,xmm1
-    // 0x678dfcc  movups [rsi],xmm1
-    // 0x678dfcf  movups [rax+0x158],xmm0
-    // 0x678dfd6  mov [rax+0x168],rcx
-    // -> if fallthrough goto L_0x678dfdd
-    {
-        std::uint64_t savedPtr = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(input1) + 0x10);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(input1) + 0x10) = 0;
-        __m128i val = _mm_loadu_si128(reinterpret_cast<const __m128i*>(input1));
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(input1), _mm_setzero_si128());
-        _mm_storeu_si128(reinterpret_cast<__m128i*>(&output->f158), val);
-        *reinterpret_cast<std::uint64_t*>(&output->f168) = savedPtr;
-    }
-
-L_0x678dfdd:
-    // 0x678dfdd..0x678dfe3: basic block 22
-    // 0x678dfdd  mov [rax+0x198],dl
-    output->byte198 = input1Type;
-
-L_0x678dfe3:
-    // 0x678dfe3..0x678dfec: basic block 23
+    // 0x678dfe3..0x678dfec: epilogue, rax holds output
     // 0x678dfe3  add rsp,0x38
     // 0x678dfe7  pop rbx
     // 0x678dfe8  pop rdi
     // 0x678dfe9  pop rsi
     // 0x678dfea  pop rbp
     // 0x678dfeb  ret
-    // -> (fall-through / ret / end)
     return reinterpret_cast<uintptr_t>(output);
 }
 

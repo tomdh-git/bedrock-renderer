@@ -41,8 +41,7 @@ struct sub_e809da0_rax {
     void* f0;   // // +0x00: void* R/W // vtable-call slot(s) slot 1  (R/W cited: 0xe809e31:W, 0xe809e87:R)
     void* f8[2];   // // +0x08: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 9,slot 13  (R/W cited: 0xe809dc7:R, 0xe809deb:W, 0xe809e09:R, 0xe809e25:R, 0xe809e34:W, 0xe809e9c:R)
     // // +0x10: std::uint8_t W  (R/W cited: 0xe809e38:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint16_t f18;   // // +0x18: std::uint16_t W  (R/W cited: 0xe809def:W, 0xe809e3c:W)
-    std::uint8_t pad0x1a[0x6];   // +0x1a..+0x1f padding (no observed access)
+    void* f18;   // // +0x18: void* W  (R/W cited: 0xe809def:W, 0xe809e38:W)  full 8-byte store at +0x18 (mov [rbx+0x18],rdi / mov word [rbx+0x18],0x101)
     std::uint64_t f20[2];   // // +0x20: std::uint64_t[2] W  (R/W cited: 0xe809df3:W)
     std::uint64_t f30[2];   // // +0x30: std::uint64_t[2] W  (R/W cited: 0xe809dfb:W, 0xe809e46:W)
     std::uint16_t f40;   // // +0x40: std::uint16_t W  (R/W cited: 0xe809e4a:W)

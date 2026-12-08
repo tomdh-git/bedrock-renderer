@@ -2,6 +2,7 @@
 // Layout verified by offsetof static_assert in sub_e83d260.h
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e83d260.h"
+#include "client/features/render/native/d3d12/sub_e812be0.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -45,14 +46,17 @@ uintptr_t sub_e83d260(void* self, std::uint32_t view, void* a2, std::uint32_t sl
     // -> if *(a0+0x4165E70)+0x1 != *u32(a0+0x50) goto L_0xe83d2db
     // -> if *(a0+0x4165E70)+0x1 == *u32(a0+0x50) goto L_0xe83d299
     auto* s = static_cast<sub_e83d260_self*>(self);
-    std::uint8_t stackF20{};
-    sub_e83d260_rsp stackFrame{};
-    stackFrame.f70 = static_cast<std::uint8_t>(view);  // placeholder; original reads [rsp+0x70] which is an incoming arg slot
-    std::uint16_t ax = static_cast<std::uint16_t>(0x200u | static_cast<std::uint32_t>(stackFrame.f70));
-    stackFrame.f20 = static_cast<std::uint8_t>(ax);
-    sub_e812be0(self, 0, a2, 0, 0);
-    if (s->slotTable + 1 == s->slotCount) {
-    }
+    auto* a2o = static_cast<sub_e83d260_a2*>(a2);
+
+    // [rsp+0x70] is the incoming stack slot; ax = 0x200 | *u16(rsp+0x70), passed as a5 to sub_e812be0.
+    std::uint16_t stack70 = *reinterpret_cast<std::uint16_t*>(
+        reinterpret_cast<char*>(&slotIndex) + 0x38);
+    std::uint16_t ax = static_cast<std::uint16_t>(0x200u | stack70);
+
+    uintptr_t rv = native::sub_e812be0(self, static_cast<std::uint16_t>(view), a2,
+                                       static_cast<std::uint16_t>(slotIndex), ax);
+    if (s->slotTable + 1 != s->slotCount)
+        return rv;  // early return, rax holds sub_e812be0's result
 
     // 0xe83d299..0xe83d2d1: basic block 1
     // 0xe83d299  mov eax,[r14+8]
@@ -65,28 +69,30 @@ uintptr_t sub_e83d260(void* self, std::uint32_t view, void* a2, std::uint32_t sl
     // 0xe83d2b3  mov edx,esi
     // 0xe83d2b5  mov r8d,eax
     // 0xe83d2b8  call 0xE84B620
+    // -> sub_e84b620(self, view, (a2+8) / denom)
+    std::uint32_t numerator = a2o->f8;
+    std::uint16_t denom = *reinterpret_cast<std::uint16_t*>(
+        reinterpret_cast<char*>(self) + 0xC9619C +
+        static_cast<std::uintptr_t>(slotIndex) * 0x54ULL);
+    std::uint32_t quotient = numerator / denom;
+    sub_e84b620(self, view, quotient);
+
     // 0xe83d2bd  mov eax,1
     // 0xe83d2c2  lock xadd [rdi+0x41618C4],eax
     // 0xe83d2ca  cmp eax,0xFFF
     // 0xe83d2cf  ja short 0xE83D2DB
-    // -> if ? >u 0xFFF goto L_0xe83d2db
-    // -> if ? <=u 0xFFF goto L_0xe83d2d1
-    auto* a2o = static_cast<sub_e83d260_a2*>(a2);
-    std::uint32_t denom = *reinterpret_cast<std::uint16_t*>(
-        reinterpret_cast<char*>(self) + 0xC9619C + static_cast<std::uintptr_t>(slotIndex) * 0x54ULL);
-    std::uint32_t index = view % denom;
-    std::uint8_t* genPtr = reinterpret_cast<std::uint8_t*>(&s->generation);
-    std::uint8_t prev = _InterlockedExchangeAdd8(reinterpret_cast<volatile char*>(genPtr), 1);
+    // -> if prev >u 0xFFF goto L_0xe83d2db
+    // -> if prev <=u 0xFFF goto L_0xe83d2d1
+    std::uint32_t prev = _InterlockedExchangeAdd(
+        reinterpret_cast<volatile std::uint32_t*>(&s->generation), 1);
+    if (prev > 0xFFF)
+        return prev;  // counter overflow path, rax = prev
 
     // 0xe83d2d1..0xe83d2db: basic block 2
     // 0xe83d2d1  mov eax,eax
     // 0xe83d2d3  mov [rdi+rax*2+0x41618C8],si
     // -> if fallthrough goto L_0xe83d2db
-    if (prev <= 0xFFu) {
-        *reinterpret_cast<std::uint16_t*>(
-            reinterpret_cast<char*>(self) + 0x41618C8 + static_cast<std::uintptr_t>(prev) * 2ULL)
-            = static_cast<std::uint16_t>(view);
-    }
+    s->handleTable[prev] = static_cast<std::uint16_t>(view);
 
     // 0xe83d2db..0xe83d2e5: basic block 3
     // 0xe83d2db  add rsp,0x28
@@ -99,6 +105,6 @@ uintptr_t sub_e83d260(void* self, std::uint32_t view, void* a2, std::uint32_t sl
     return 1;
 }
 
-} // namespace native::helpers
+static_assert(offsetof(sub_e83d260_self, slotCount) == 0x50, "sub_0xe83d260 self+0x50 field");
 
-static_assert(offsetof(native::helpers::sub_e83d260_self, slotCount) == 0x50, "sub_0xe83d260 self+0x50 field");
+} // namespace native::helpers

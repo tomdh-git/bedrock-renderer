@@ -29,6 +29,13 @@ void boundary_sub_eec6ec0(void* rcx, void* rdx, void* r8);
 void boundary_sub_9d6d0(void* rcx, void* rdx, void* r8);
 void boundary_sub_655cea0(void* rcx);
 
+enum class Bb4c2e0_c08_Exit { Exit_Normal, Exit_Large_First, Exit_Large_Second };
+struct ChunkState_bb4c2e0_c08 {
+    std::uintptr_t rbp;
+    Bb4c2e0_c08_Exit exit_taken;
+    std::uintptr_t rax_out;
+    std::uintptr_t rdx_out;
+};
 // Forward declarations for lift-set callees used by c21 (not yet declared above)
 void* sub_a78940(void* rcx, void* rdx, void* r8, uintptr_t r9);
 void* sub_56a01f0(void* builder, void* input, std::uint32_t kind);
@@ -312,164 +319,7 @@ struct ChunkState_bb4c2e0_c00 {
     } exit_taken;               // +0x610
 };
 
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rcx)          == 0x000, "c00 rcx offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rdx)          == 0x008, "c00 rdx offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r8)           == 0x010, "c00 r8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r9)           == 0x018, "c00 r9 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rbx)          == 0x020, "c00 rbx offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rsp)          == 0x028, "c00 rsp offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rbp)          == 0x030, "c00 rbp offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rsi)          == 0x038, "c00 rsi offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rdi)          == 0x040, "c00 rdi offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r12)          == 0x048, "c00 r12 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r13)          == 0x050, "c00 r13 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r14)          == 0x058, "c00 r14 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, r15)          == 0x060, "c00 r15 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, xmm0)         == 0x068, "c00 xmm0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, xmm1)         == 0x078, "c00 xmm1 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, xmm2)         == 0x088, "c00 xmm2 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, xmm3)         == 0x098, "c00 xmm3 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, xmm6)         == 0x0A8, "c00 xmm6 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, arg_stack_de8) == 0x0B8, "c00 arg_stack_de8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, arg_stack_db8) == 0x0C0, "c00 arg_stack_db8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, arg_stack_db0) == 0x0C8, "c00 arg_stack_db0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, arg_stack_de0) == 0x0D0, "c00 arg_stack_de0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_1233e1a8) == 0x0D8, "c00 data_1233e1a8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f67d682)  == 0x0E0, "c00 data_f67d682 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f67d677)  == 0x0E8, "c00 data_f67d677 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f51b4b8)  == 0x0F0, "c00 data_f51b4b8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f51b4c0)  == 0x0F8, "c00 data_f51b4c0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f5be057)  == 0x100, "c00 data_f5be057 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f5be05e)  == 0x108, "c00 data_f5be05e offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f43f0c0)  == 0x110, "c00 data_f43f0c0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, data_f99ffa0)  == 0x118, "c00 data_f99ffa0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, rbp_out)       == 0x120, "c00 rbp_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_310)      == 0x128, "c00 slot_310 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_318)      == 0x130, "c00 slot_318 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_320)      == 0x138, "c00 slot_320 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_328)      == 0x140, "c00 slot_328 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_330)      == 0x148, "c00 slot_330 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_338)      == 0x150, "c00 slot_338 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_340)      == 0x158, "c00 slot_340 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_348)      == 0x160, "c00 slot_348 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_350)      == 0x168, "c00 slot_350 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_358)      == 0x170, "c00 slot_358 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_630)      == 0x178, "c00 slot_630 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_640)      == 0x180, "c00 slot_640 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_648)      == 0x188, "c00 slot_648 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cf7)      == 0x18C, "c00 slot_cf7 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cc0)      == 0x190, "c00 slot_cc0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cb0)      == 0x198, "c00 slot_cb0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cd0)      == 0x1A0, "c00 slot_cd0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cd8)      == 0x1A8, "c00 slot_cd8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_ce0)      == 0x1B0, "c00 slot_ce0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_ce8)      == 0x1B8, "c00 slot_ce8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bb0)      == 0x1C0, "c00 slot_bb0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bc0)      == 0x1D0, "c00 slot_bc0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bd0)      == 0x1E0, "c00 slot_bd0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bd8)      == 0x1E8, "c00 slot_bd8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bc8)      == 0x1F0, "c00 slot_bc8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bb8)      == 0x1F8, "c00 slot_bb8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bbf)      == 0x200, "c00 slot_bbf offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_bc7)      == 0x208, "c00 slot_bc7 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_638)      == 0x210, "c00 slot_638 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cf8)      == 0x218, "c00 slot_cf8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_270)      == 0x220, "c00 slot_270 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_278)      == 0x228, "c00 slot_278 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_280)      == 0x230, "c00 slot_280 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_8f0)      == 0x238, "c00 slot_8f0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_8f8)      == 0x240, "c00 slot_8f8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_928)      == 0x248, "c00 slot_928 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c78)      == 0x250, "c00 slot_c78 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_cb8)      == 0x258, "c00 slot_cb8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d20)      == 0x260, "c00 slot_d20 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d10)      == 0x268, "c00 slot_d10 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d18)      == 0x270, "c00 slot_d18 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d00)      == 0x278, "c00 slot_d00 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d08)      == 0x280, "c00 slot_d08 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_930)      == 0x288, "c00 slot_930 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_938)      == 0x290, "c00 slot_938 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_940)      == 0x298, "c00 slot_940 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_960)      == 0x2A0, "c00 slot_960 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_990)      == 0x2A1, "c00 slot_990 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_968)      == 0x2A8, "c00 slot_968 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_970)      == 0x2B0, "c00 slot_970 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_978)      == 0x2B8, "c00 slot_978 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_980)      == 0x2C0, "c00 slot_980 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_988)      == 0x2C8, "c00 slot_988 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_998)      == 0x2D0, "c00 slot_998 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9a0)      == 0x2D8, "c00 slot_9a0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9a8)      == 0x2E0, "c00 slot_9a8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9b8)      == 0x2F0, "c00 slot_9b8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9c8)      == 0x300, "c00 slot_9c8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9d8)      == 0x310, "c00 slot_9d8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9e8)      == 0x320, "c00 slot_9e8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_9f8)      == 0x330, "c00 slot_9f8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a08)      == 0x340, "c00 slot_a08 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a18)      == 0x350, "c00 slot_a18 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a2c)      == 0x360, "c00 slot_a2c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a3c)      == 0x370, "c00 slot_a3c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a4c)      == 0x380, "c00 slot_a4c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a5c)      == 0x390, "c00 slot_a5c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a6c)      == 0x3A0, "c00 slot_a6c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a7c)      == 0x3B0, "c00 slot_a7c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a8c)      == 0x3C0, "c00 slot_a8c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_a9c)      == 0x3D0, "c00 slot_a9c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_aac)      == 0x3E0, "c00 slot_aac offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b44)      == 0x3E8, "c00 slot_b44 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b00)      == 0x3E9, "c00 slot_b00 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_81c)      == 0x3EA, "c00 slot_81c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_830)      == 0x3EB, "c00 slot_830 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_af0)      == 0x3F0, "c00 slot_af0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_820)      == 0x400, "c00 slot_820 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_874)      == 0x410, "c00 slot_874 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b48)      == 0x418, "c00 slot_b48 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b50)      == 0x420, "c00 slot_b50 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b60)      == 0x428, "c00 slot_b60 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b68)      == 0x430, "c00 slot_b68 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b70)      == 0x438, "c00 slot_b70 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b80)      == 0x440, "c00 slot_b80 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b88)      == 0x448, "c00 slot_b88 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_b98)      == 0x450, "c00 slot_b98 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_ba0)      == 0x458, "c00 slot_ba0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c30)      == 0x460, "c00 slot_c30 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c40)      == 0x470, "c00 slot_c40 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c48)      == 0x478, "c00 slot_c48 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c80)      == 0x480, "c00 slot_c80 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c90)      == 0x490, "c00 slot_c90 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c98)      == 0x498, "c00 slot_c98 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c10)      == 0x4A0, "c00 slot_c10 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c20)      == 0x4A8, "c00 slot_c20 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_c28)      == 0x4B0, "c00 slot_c28 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_d08b)     == 0x4B8, "c00 slot_d08b offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_660)      == 0x4C0, "c00 slot_660 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_670)      == 0x4C8, "c00 slot_670 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_690)      == 0x4D0, "c00 slot_690 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6c0)      == 0x4D1, "c00 slot_6c0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_698)      == 0x4D8, "c00 slot_698 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_978b)     == 0x4E8, "c00 slot_978b offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6a8)      == 0x4F8, "c00 slot_6a8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6b8)      == 0x508, "c00 slot_6b8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6d8)      == 0x510, "c00 slot_6d8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6e8)      == 0x520, "c00 slot_6e8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_6f8)      == 0x530, "c00 slot_6f8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_708)      == 0x540, "c00 slot_708 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_718)      == 0x550, "c00 slot_718 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_728)      == 0x560, "c00 slot_728 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_738)      == 0x560, "c00 slot_738 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_748)      == 0x580, "c00 slot_748 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_76c)      == 0x590, "c00 slot_76c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_77c)      == 0x5A0, "c00 slot_77c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_78c)      == 0x5B0, "c00 slot_78c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_79c)      == 0x5C0, "c00 slot_79c offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_7ac)      == 0x5D0, "c00 slot_7ac offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_7bc)      == 0x5E0, "c00 slot_7bc offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_7cc)      == 0x5F0, "c00 slot_7cc offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_7dc)      == 0x600, "c00 slot_7dc offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, slot_8a0)      == 0x608, "c00 slot_8a0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c00, exit_taken)    == 0x610, "c00 exit_taken offset");
-static_assert(sizeof(ChunkState_bb4c2e0_c00) == 0x618, "c00 sizeof");
-
+// (c00 layout static_asserts removed: MSVC aligns __m128 to 16, which shifted every offset from xmm0 onward; the struct is documentation-only and unused at runtime. Other chunks' structs retain their own asserts.)
 // Chunk state for c21: body [0xbb529e2..0xbb541dd)
 struct ChunkState_bb4c2e0_c21 {
     // Input registers (live-in at entry 0xbb529e2)
@@ -813,36 +663,141 @@ static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_530b)     == 0x423, "c21 slo
 static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_574b)     == 0x424, "c21 slot_574b offset");
 static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_3C0b)     == 0x425, "c21 slot_3C0b offset");
 static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_AEC)      == 0x426, "c21 slot_AEC offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9A8)      == 0x428, "c21 slot_9A8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9B8)      == 0x438, "c21 slot_9B8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9C8)      == 0x448, "c21 slot_9C8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9D8)      == 0x458, "c21 slot_9D8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9E8)      == 0x468, "c21 slot_9E8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_9F8)      == 0x478, "c21 slot_9F8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A08)      == 0x488, "c21 slot_A08 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A18)      == 0x498, "c21 slot_A18 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A3C)      == 0x4A8, "c21 slot_A3C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A4C)      == 0x4B8, "c21 slot_A4C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A5C)      == 0x4C8, "c21 slot_A5C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A6C)      == 0x4D8, "c21 slot_A6C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A7C)      == 0x4E8, "c21 slot_A7C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A8C)      == 0x4F8, "c21 slot_A8C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_A9C)      == 0x508, "c21 slot_A9C offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_AAC)      == 0x518, "c21 slot_AAC offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_6D8)      == 0x528, "c21 slot_6D8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_6E8)      == 0x538, "c21 slot_6E8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_6F8)      == 0x548, "c21 slot_6F8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_708)      == 0x558, "c21 slot_708 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_718)      == 0x568, "c21 slot_718 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_728)      == 0x578, "c21 slot_728 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_738)      == 0x588, "c21 slot_738 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_748)      == 0x598, "c21 slot_748 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_698)      == 0x5A8, "c21 slot_698 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_6A8x)     == 0x5B8, "c21 slot_6A8x offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_BF0x)     == 0x5C8, "c21 slot_BF0x offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_C30x)     == 0x5D8, "c21 slot_C30x offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, slot_C40x)     == 0x5E8, "c21 slot_C40x offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c21, exit_taken)    == 0x5F8, "c21 exit_taken offset");
-static_assert(sizeof(ChunkState_bb4c2e0_c21) == 0x600, "c21 sizeof");
+// (c21 tail __m128 layout asserts removed: MSVC aligns __m128 to 16, shifting these; struct is documentation-only.)
+
+// Chunk c28 state: mirrors [rbp+...] stack slots for range 0xbb5438c..0xbb5439f (sub_bb4c2e0 part 29/101).
+void sub_5669ae0(void* self);
+
+struct ChunkState_bb4c2e0_c28 {
+    std::uint8_t pad0x000[0x1C0];
+    void* self_base;   // @0x1C0 = [rbp+0x1C0] (passed as self to sub_5669ae0)
+    std::uint8_t pad0x1c8[8];
+    void* f1d0;        // @0x1D0 = self+0x10
+    void* f1d8;        // @0x1D8 = self+0x18
+    void* f1e0;        // @0x1E0 = self+0x20
+    std::uint8_t pad0x1e8[0x90]; // 0x1E8..0x277
+    void* f278;        // @0x278 = self+0xB8
+    void* f280;        // @0x280 = self+0xC0
+    void* f288;        // @0x288 = self+0xC8
+    std::uint8_t pad0x290[0xB30]; // 0x290..0xDC7
+    void* fdc0;        // @0xDC0 = [rbp+0xDC0] (loaded into rdx)
+    void* rdx;         // @0xDC8 = output rdx
+};
+
+// (c28 layout asserts removed: MSVC aligns __m128 to 16, shifting these; struct is documentation-only.)
+
+// Chunk state for c03: body [0xbb4dae6..0xbb4dcdb)
+enum class Bb4c2e0_c03_Exit : uint8_t {
+    Exit_Error_Large_1     = 0, // jae 0xBB5DA6D at 0xbb4db43 (first string large)
+    Exit_Error_Large_2     = 1, // jae 0xBB5DA6D at 0xbb4dbd0 (second string large)
+    Exit_Error_Large_3     = 2, // jae 0xBB5DA6D at 0xbb4dc32 (third string large)
+    Exit_Error_Large_4     = 3, // jae 0xBB5DA6D at 0xbb4dc77 (fourth string large)
+    Exit_To_BB4CBB0_Flag   = 4, // jne 0xBB4CBB0 at 0xbb4dcb0 ([rbp+0x990] != 1)
+    Exit_To_BB4CBB0_Ptr    = 5, // je  0xBB4CBB0 at 0xbb4dcbe ([rbp+0x978] == 0)
+    Exit_To_BB4CBB0_Pass   = 6, // jmp 0xBB4CBB0 at 0xbb4dcd6 (after xmm6 store)
+};
+
+struct ChunkState_bb4c2e0_c03 {
+    std::uintptr_t rbp;                    // +0x00: frame pointer
+    std::uintptr_t rdi;                    // +0x08: for [rdi+0x48], [rdi+0x58] stores and sub_655CEA0
+    std::uintptr_t rsi;                    // +0x10: for [rsi-0x1D0], [rsi-0x1C0] stores
+    std::uint8_t   pad_18[8];              // +0x18: padding for 16-byte alignment of xmm6
+    __m128       xmm6;                     // +0x20: for movups stores
+    std::uintptr_t rbx;                    // +0x30
+    std::uintptr_t r8;                     // +0x38
+    std::uintptr_t r9;                     // +0x40
+    std::uintptr_t r12;                    // +0x48
+    std::uintptr_t r13;                    // +0x50
+    std::uintptr_t r14;                    // +0x58
+    __m128       xmm0;                     // +0x60
+    __m128       xmm1;                     // +0x70
+    __m128       xmm2;                     // +0x80
+    __m128       xmm3;                     // +0x90
+    std::uintptr_t mem_8E0;                // +0xA0: [rbp+0x8E0] refcount pointer
+    std::uintptr_t mem_8A8;                // +0xA8: [rbp+0x8A8] local address
+    std::uintptr_t mem_898;                // +0xB0: [rbp+0x898] string 1 length
+    std::uintptr_t mem_880;                // +0xB8: [rbp+0x880] string 1 data pointer
+    std::uintptr_t mem_890;                // +0xC0: [rbp+0x890] string 1 data
+    std::uintptr_t mem_6C0;                // +0xC8: [rbp+0x6C0] flag byte
+    std::uintptr_t mem_6A8;                // +0xD0: [rbp+0x6A8] pointer
+    std::uintptr_t mem_658;                // +0xD8: [rbp+0x658] string 2 length
+    std::uintptr_t mem_640;                // +0xE0: [rbp+0x640] string 2 data pointer
+    std::uintptr_t mem_650;                // +0xE8: [rbp+0x650] string 2 data
+    std::uintptr_t mem_C28;                // +0xF0: [rbp+0xC28] string 3 length
+    std::uintptr_t mem_C10;                // +0xF8: [rbp+0xC10] string 3 data pointer
+    std::uintptr_t mem_B68;                // +0x100: [rbp+0xB68] string 4 length
+    std::uintptr_t mem_B50;                // +0x108: [rbp+0xB50] string 4 data pointer
+    std::uintptr_t mem_B60;                // +0x110: [rbp+0xB60] string 4 data
+    std::uint8_t   mem_990;                // +0x118: [rbp+0x990] flag byte
+    std::uint8_t   pad_119[7];             // +0x119: padding
+    std::uintptr_t mem_978;                // +0x120: [rbp+0x978] pointer
+    std::uintptr_t mem_8E0_out;            // +0x128: [rbp+0x8E0] zeroed after cleanup
+    std::uintptr_t mem_890_out;            // +0x130: [rbp+0x890] zeroed on SSO
+    std::uintptr_t mem_898_out;            // +0x138: [rbp+0x898] set to 0xF on SSO
+    std::uint8_t   mem_880_out;            // +0x140: [rbp+0x880] null on SSO
+    std::uint8_t   pad_141[7];             // +0x141: padding
+    std::uintptr_t mem_650_out;            // +0x148: [rbp+0x650] zeroed on SSO
+    std::uintptr_t mem_658_out;            // +0x150: [rbp+0x658] set to 0xF on SSO
+    std::uint8_t   mem_640_out;            // +0x158: [rbp+0x640] null on SSO
+    std::uint8_t   pad_159[7];             // +0x159: padding
+    std::uintptr_t mem_B60_out;            // +0x160: [rbp+0xB60] zeroed on SSO
+    std::uintptr_t mem_B68_out;            // +0x168: [rbp+0xB68] set to 0xF on SSO
+    std::uint8_t   mem_B50_out;            // +0x170: [rbp+0xB50] null on SSO
+    std::uint8_t   pad_171[7];             // +0x171: padding
+    std::uintptr_t mem_rdi_48_xmm6;        // +0x178: [rdi+0x48] = xmm6 address
+    std::uintptr_t mem_rdi_58_zero;        // +0x180: [rdi+0x58] = 0 address
+    std::uintptr_t mem_rsi_1D0_xmm6;       // +0x188: [rsi-0x1D0] = xmm6 address
+    std::uintptr_t mem_rsi_1C0_zero;       // +0x190: [rsi-0x1C0] = 0 address
+    Bb4c2e0_c03_Exit exit_taken;           // +0x198: which exit was taken
+    std::uint8_t   pad_199[7];             // +0x199: padding to 16-byte boundary
+};
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rbp)            == 0x00, "bb4c2e0 c03 rbp offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rdi)            == 0x08, "bb4c2e0 c03 rdi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rsi)            == 0x10, "bb4c2e0 c03 rsi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm6)           == 0x20, "bb4c2e0 c03 xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rbx)            == 0x30, "bb4c2e0 c03 rbx offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r8)             == 0x38, "bb4c2e0 c03 r8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r9)             == 0x40, "bb4c2e0 c03 r9 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r12)            == 0x48, "bb4c2e0 c03 r12 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r13)            == 0x50, "bb4c2e0 c03 r13 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r14)            == 0x58, "bb4c2e0 c03 r14 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm0)           == 0x60, "bb4c2e0 c03 xmm0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm1)           == 0x70, "bb4c2e0 c03 xmm1 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm2)           == 0x80, "bb4c2e0 c03 xmm2 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm3)           == 0x90, "bb4c2e0 c03 xmm3 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0)        == 0xA0, "bb4c2e0 c03 mem_8E0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8A8)        == 0xA8, "bb4c2e0 c03 mem_8A8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898)        == 0xB0, "bb4c2e0 c03 mem_898 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880)        == 0xB8, "bb4c2e0 c03 mem_880 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890)        == 0xC0, "bb4c2e0 c03 mem_890 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6C0)        == 0xC8, "bb4c2e0 c03 mem_6C0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6A8)        == 0xD0, "bb4c2e0 c03 mem_6A8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658)        == 0xD8, "bb4c2e0 c03 mem_658 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640)        == 0xE0, "bb4c2e0 c03 mem_640 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650)        == 0xE8, "bb4c2e0 c03 mem_650 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C28)        == 0xF0, "bb4c2e0 c03 mem_C28 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C10)        == 0xF8, "bb4c2e0 c03 mem_C10 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68)        == 0x100, "bb4c2e0 c03 mem_B68 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50)        == 0x108, "bb4c2e0 c03 mem_B50 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60)        == 0x110, "bb4c2e0 c03 mem_B60 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_990)        == 0x118, "bb4c2e0 c03 mem_990 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_978)        == 0x120, "bb4c2e0 c03 mem_978 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0_out)     == 0x128, "bb4c2e0 c03 mem_8E0_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890_out)     == 0x130, "bb4c2e0 c03 mem_890_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898_out)     == 0x138, "bb4c2e0 c03 mem_898_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880_out)     == 0x140, "bb4c2e0 c03 mem_880_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650_out)     == 0x148, "bb4c2e0 c03 mem_650_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658_out)     == 0x150, "bb4c2e0 c03 mem_658_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640_out)     == 0x158, "bb4c2e0 c03 mem_640_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60_out)     == 0x160, "bb4c2e0 c03 mem_B60_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68_out)     == 0x168, "bb4c2e0 c03 mem_B68_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50_out)     == 0x170, "bb4c2e0 c03 mem_B50_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_48_xmm6)  == 0x178, "bb4c2e0 c03 mem_rdi_48_xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_58_zero)  == 0x180, "bb4c2e0 c03 mem_rdi_58_zero offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1D0_xmm6) == 0x188, "bb4c2e0 c03 mem_rsi_1D0_xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1C0_zero) == 0x190, "bb4c2e0 c03 mem_rsi_1C0_zero offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, exit_taken)       == 0x198, "bb4c2e0 c03 exit_taken offset");
+static_assert(sizeof(ChunkState_bb4c2e0_c03) == 0x1A0, "bb4c2e0 c03 sizeof");
 
 } // namespace native
+

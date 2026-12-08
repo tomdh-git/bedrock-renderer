@@ -1,0 +1,241 @@
+SLICE for X3.c284720.c00: function 0xc284720, range 0xc284720..0xc2856e8 (chunk 1 of 2)
+
+== PLAN ROWS (the chunk before, this one, the one after) ==
+0xc284720	0xc2856e8	prologue+arg-save+member construction+allocations+pool init+temp build	live at 0xc2856e8: rsi (a0 = [rbp+0x240]) rbp rbx (=[rbp+0x1E8] = a0+0x20) r14 (=[rbp+0x1E0] = 0x288-byte object +0x128); stack slots [rbp+0x240] [rbp+0x220] [rbp+0x238] [rbp+0x1F0] [rbp+0x1F8] [rbp+0x1E0] [rbp+0x1E8] [rbp+0x198] [rbp+0x210] [rbp+0x218] [rbp+0x230] [rbp+0x2E0] [rbp+0x2E8] [rbp+0x2F0]; xmm6 dead (re-zeroed 0xc28573c); rax rdx rcx r8 r9 r10 r11 r12 r13 r15 xmm7 (re)defined in chunk 2; frame [rbp-0x58..rbp+0x2B8] owned by this function; re-entry points besides 0xc284720: 0xc2847e7 0xc284950 0xc284b1c 0xc284bb0 0xc284d3e 0xc284dca 0xc284f8a 0xc28511f 0xc2852e9 (targets of the 9 cold allocation-failure stubs in chunk 2, rax = fresh block from 0x9bc830)
+0xc2856e8	0xc286744	component pointer stores+21 sub-object constructions+temp string teardown+epilogue+cold alloc-failure stubs	live in at 0xc2856e8: rsi (a0) rbp rbx (a0+0x20) r14 (0x288-byte object+0x128) and the stack slots listed for the chunk-1 line; this chunk writes a0+0x4A0..0x4C0 and constructs a0+0x4C8..0x1588, so it exits only via ret at 0xc286699 (rax = r15 = a0) or via jmp to 0xc2847e7 0xc284950 0xc284b1c 0xc284bb0 0xc284d3e 0xc284dca 0xc284f8a 0xc28511f 0xc2852e9 (cold stubs 0xc28669a..0xc286725, each mov ecx,size + call 0x9BC830, rax live out) and 0xc28672a..0xc286744 (bad_array_new_length: call qword ptr [0xF9A8C78] then int3)
+
+== FUNCTION FACTS (docs/functions/c284720.md, the part that is not about one chunk) ==
+# 0xc284720 — `BgfxFrameBuilder slot 11` (region dragon, 1.26.62.01)
+
+Status: **PLAN** — this unit produced the chunk split only (`docs/data/native_chunks/c284720.tsv`); no lifted source exists yet. All facts below are from static disassembly of `Minecraft.Windows.exe` 1.26.62.01. Tags: [V] verified against the exe listing, [I] inference.
+
+## Identity
+
+- RVA `0xc284720`, size `0x2024` → range `[0xc284720, 0xc286744)` [V] (data file + checklist).
+- rdis `.pdata` extent is `0x2000` (`0xc284720..0xc286720`); the last block `0xc28672a..0xc286744` (bad_array_new_length stub, `int3` at `0xc286743`) lies outside it. The required size `0x2024` wins. [V]
+- Name in the function table: `BgfxFrameBuilder slot 11`. The body constructs the builder object in `a0` and returns `a0`, i.e. it is a placement constructor. [I]
+- Only caller: `sub_c26caa0` at `0xc26caa0+0x18c8`, call at `0xc26e368` (`rdis xr 0xc284720` → `c26e368  sub_c26caa0+0x18c8  call 0xC284720`). [V]
+
+## x64 ABI signature
+
+```cpp
+void* __fastcall sub_c284720(void* a0, void* a1, void* a2, void* a3,
+                             void* a4, void* a5, void* a6);
+```
+
+7 parameters, 4 register + 3 stack, no floating-point args, no varargs, returns `a0` in `rax`. [V] from the call site:
+
+- `rcx` = `[rbp+0x4E0]` (caller's builder slot) — `a0`.
+- `rdx` = `r15` — `a1`.
+- `r8` = `&[rbp+0x210]` — `a2`; the body reads only `[a2]` and `[a2+8]` as flag words (bit tests `0x20`, `0x100000`).
+- `r9` = `&[rbp+0x3D0]` — `a3`; forwarded to `0xC287400`.
+- `[rsp+0x20]` = `&[rbp+0x220]` — `a4` (callee `[rbp+0x2E0]`).
+- `[rsp+0x28]` = `[rbp+0x1A0]` — `a5` (callee `[rbp+0x2E8]`).
+- `[rsp+0x30]` = `&[rbp+0x480]` — `a6` (callee `[rbp+0x2F0]`).
+
+Non-null contract [I]: `a0` is used immediately without a check, and every allocation failure path is a `call 0x9BC830` + `jmp` back with no register refresh (see cold stubs), so the lift must fail fast and must not add guards.
+
+## Prologue
+
+```
+0xc284720  push rbp
+0xc28472c  sub rsp,0x2F8
+0xc284733  lea rbp,[rsp+0x80]
+```
+
+Full sequence [V]: `push rbp` `push r15` `push r14` `push r13` `push r12` `push rsi` `push rdi` `push rbx` `sub rsp,0x2F8` `lea rbp,[rsp+0x80]` `movaps [rbp+0x260],xmm7` `movaps [rbp+0x250],xmm6` `mov qword ptr [rbp+0x248],0xFFFFFFFFFFFFFFFE`.
+
+## Frame and saved registers
+
+| item | location |
+|---|---|
+| local frame | `0x2F8` bytes allocated, `rbp = rsp_entry - 0x2B8`, locals are `rbp`-relative in `[rbp-0x58, rbp+0x2B8)` [V] |
+| saved `rbx` | `[rbp+0x278]` |
+| saved `rdi` | `[rbp+0x280]` |
+| saved `rsi` | `[rbp+0x288]` |
+| saved `r12` | `[rbp+0x290]` |
+| saved `r13` | `[rbp+0x298]` |
+| saved `r14` | `[rbp+0x2A0]` |
+| saved `r15` | `[rbp+0x2A8]` |
+| saved `rbp` | `[rbp+0x2B0]` |
+| return address | `[rbp+0x2B8]` |
+| shadow space | `[rbp+0x2C0..0x2DF]` — never read or written |
+| stack args | `a4=[rbp+0x2E0]`, `a5=[rbp+0x2E8]`, `a6=[rbp+0x2F0]` |
+| saved `xmm6` | `[rbp+0x250]` (written `0xc284742`) |
+| saved `xmm7` | `[rbp+0x260]` (written `0xc28473b`) |
+
+## Argument map (incoming registers as saved by the body)
+
+```
+0xc284754  mov rdi,r9
+0xc284757  mov rbx,r8
+0xc28475a  mov r12,rdx
+0xc28475d  mov rsi,rcx
+0xc28476d  mov [rbp+0x240],rsi
+```
+
+| arg | register | saved to | uses |
+|---|---|---|---|
+| `a0` | `rcx` | `rsi`, `[rbp+0x240]` | the builder object; every store target `[rsi+X]` |
+| `a1` | `rdx` | `r12` | passed on to `0xE327A10` / `0xE32E200` |
+| `a2` | `r8` | `rbx` | flag words `[rbx]`, `[rbx+8]`; 16 stores `[rbx+0..0x78]=rdi` inside the `0x288` object init |
+| `a3` | `r9` | `rdi` | `0xC287400(&rbp-0x58, a3)` |
+| `a4` | `[rbp+0x2E0]` | — | read `0xc284b46`, `0xc284b71`, `0xc2852fd`, `0xc285f91`, `0xc2861c5` (`a4+0x70` at `0xc285304`) |
+| `a5` | `[rbp+0x2E8]` | — | `mov rax,[rbp+0x2E8]` at `0xc285c9a` (vcall `[rax+0x38]`) |
+| `a6` | `[rbp+0x2F0]` | — | `mov rax,[rbp+0x2F0]` at `0xc284a80` (`[rax+0x38]` dealloc hook) and `0xc286604` |
+
+## Return path
+
+```
+0xc286675  mov rax,r15
+0xc286678  movaps xmm6,[rbp+0x250]
+0xc28667f  movaps xmm7,[rbp+0x260]
+0xc286686  add rsp,0x2F8
+0xc28668d  pop rbx
+0xc286698  pop rbp
+0xc286699  ret
+```
+
+`r15` is last set by `mov r15,[rbp+0x240]` at `0xc2860cb`; the value is `a0`. The function returns `a0` on every path that reaches `ret`. [V]
+
+## Local stack slots (rbp-relative, observed first store)
+
+| slot | written at | content | read back |
+|---|---|---|---|
+| `+0x240` | `0xc28476d` | `a0` | 31 sites, incl. `0xc2856e8` region |
+| `+0x248` | `0xc284749` | `0xFFFFFFFFFFFFFFFE` | never (write-only sentinel) |
+| `+0x1E8` | `0xc28478f` | `a0+0x20` | `0xc285656` (live into chunk 2) |
+| `+0x1F0` | `0xc2847f2` | `a0+0x40` | `0xc28570b` |
+| `+0x210` | `0xc284785` | `a0+0x28` | `0xc28484b` |
+| `+0x218` | `0xc2847aa` | `a0+0x38` | `0xc2849c4` |
+| `+0x1F8` | `0xc28495e` | list head `a0+0x1D0` | `0xc285719` |
+| `+0x198` | `0xc284ad1` | temp from `0xC287400` | `0xc285c73` |
+| `+0x230` | `0xc284bdd` | `0x288`-object `+0x118` | `0xc284bfc` |
+| `+0x238` | `0xc284b31` | pointer to the `0x288`-byte object | `0xc2856e8`-region, `0xc284bea` |
+| `+0x220` | `0xc284bf5` | temp (shared_ptr-ish) | `0xc2856e8` |
+| `+0x1E0` | `0xc284d68` | `0x288`-object `+0x128` | `0xc28565d` (live into chunk 2) |
+| `+0x158` | `0xc2852f6` | `a0+0x4A0` | `0xc2856e8` region |
+| `+0x110` | `0xc285308` | `a4+0x70` | `0xc2865da` |
+| `+0x88` | `0xc284b6a` | zero | `0xc284b3b`, later |
+| `+0x1A0` | `0xc284877` | temp | `0xc28488e` |
+| `+0x160` | (call `0x5A4C7C0` writes) | temp string/vec | `0xc284bd3` |
+| `+0x2E0/+0x2E8/+0x2F0` | caller | args `a4/a5/a6` | see argument map |
+
+Additional rbp-relative scratch used by `0xEEC6ED0`, `0xE935700`, `0x1995BE0`, `0x5A4C7C0` (`+0xD8`, `+0xE0`, `+0xE8`, `+0xF0`, `+0xF8`, `+0x108`, `+0x118`, `+0x120`, `+0x128`, `+0x130..0x158`, `+0x170`, `+0x178`, `+0x180`, `+0x1A4`, `+0x1A8`, `+0x1B8`, `+0x1D8`, `+0x200`, `+0x208`, `+0x228`). [V] (rdis `sum` field list, 493 entries)
+
+## Control flow
+
+- No jump tables: zero `jmp qword ptr [...]` / register-indirect jumps in `[0xc284720,0xc286744)`; every branch is direct. [V]
+- 94 basic blocks (rdis `cfg`); the only indirect transfers are calls through two IAT slots:
+  - `call qword ptr [0xF99FFA0]` — 32 sites; rdis annotates the slot as `[data_f99ffa0] = sub_eea6040` (allocator-like; always preceded by a size in `ecx`/`edx`).
+  - `call qword ptr [0xF9A8C78]` — 1 site, `0xc28673d`, bad_array_new_length.
+- 105 call instructions total, 1394 instructions in the range. [V]
+
+## Callees
+
+| target | sites | class |
+|---|---|---|
+| `0xEEC5870` | 27 | **UNRESOLVED CALL** (IAT thunk `jmp qword ptr [0xF9A75A0]`, absent from `native_boundary.tsv` and from the lift set) |
+| `0x9BD2E0` | 21 | boundary (`os`, `sub_9bd2e0`) |
+| `0x9BC830` | 9 | boundary (`alloc`) |
+| `0xC28A920` | 2 | in-set callee |
+| `0xE935700` | 2 | boundary — **classified `lift` but no lift exists yet**; forward-declare `native::sub_E935700` |
+| `0xC29AE80` | 1 | in-set callee |
+| `0xC287400` | 1 | in-set callee |
+| `0xC28F9C0` | 1 | in-set callee |
+| `0xC2AB950` | 1 | boundary (`stl`) |
+| `0xC2B0AD0` | 1 | boundary (`stl`) |
+| `0xE327A10` | 1 | boundary (`stl`) |
+| `0xE32E200` | 1 | boundary (`stl`) |
+| `0x1995BE0` | 1 | boundary (`stl`) |
+| `0x5A4C7C0` | 1 | boundary (`stl`) |
+| `0xEEC5920` | 1 | **UNRESOLVED CALL** (IAT thunk `jmp qword ptr [0xF9A75C8]`) |
+| `0xEEC5930` | 1 | **UNRESOLVED CALL** (IAT thunk `jmp qword ptr [0xF9A75C0]`) |
+| `0xEEC6ED0` | 1 | boundary (`crt`, import thunk) |
+| `[0xF99FFA0]` | 32 | indirect through function-pointer slot (documented slot RVA) |
+| `[0xF9A8C78]` | 1 | indirect through function-pointer slot (documented slot RVA) |
+
+Entry-point calls quoted verbatim:
+
+```
+0xc284760  call 0xC29AE80
+0xc284774  call 0xC2AB950
+0xc284799  call 0xE327A10
+0xc2847b4  call 0xE32E200
+0xc2847d4  call qword ptr [0xF99FFA0]
+0xc28483c  call 0xEEC5870
+0xc284ab2  call 0xC287400
+0xc284ad8  call 0xC28F9C0
+0xc284be4  call 0xC2B0AD0
+0xc285147  call 0xEEC6ED0
+0xc2852d6  call qword ptr [0xF99FFA0]
+0xc285562  call 0x1995BE0
+0xc285579  call 0x5A4C7C0
+0xc285c9a  mov rax,[rbp+0x2E8]
+0xc285cb7  call qword ptr [0xF99FFA0]
+0xc2865eb  call qword ptr [0xF99FFA0]
+0xc286640  call 0xE935700
+0xc28669f  call 0x9BC830
+0xc28672a  mov qword ptr [rsp+0x20],0
+0xc28673d  call qword ptr [0xF9A8C78]
+```
+
+## Cold allocation-failure stubs
+
+Nine `mov ecx,<size>` / `call 0x9BC830` / `nop` / `jmp <resume>` blocks, plus the bad_array_new_length block. The allocator result is *not* moved into the register the resume block expects, i.e. the original treats the `je` path as fail-fast/throwing. The lift must reproduce that exactly (no extra `if`). [V]/[I]
+
+| stub | size arg | resumes at |
+|---|---|---|
+| `0xc28669a` | `0x50` | `0xc2847e7` |
+| `0xc2866aa` | `0x50` | `0xc284950` |
+| `0xc2866ba` | `0x288` | `0xc284b1c` |
+| `0xc2866ca` | `0x40` | `0xc284bb0` |
+| `0xc2866da` | `0xD8` | `0xc284d3e` |
+| `0xc2866ea` | `0x80` | `0xc284dca` |
+| `0xc2866fa` | `0x10` | `0xc284f8a` |
+| `0xc28670a` | `0x278` | `0xc28511f` |
+| `0xc28671a` | `0x20900` | `0xc2852e9` |
+| `0xc28672a` | — | `call qword ptr [0xF9A8C78]`, `int3` at `0xc286743` |
+
+## What the body does (block summary)
+
+Chunk 1 (`0xc284720..0xc2856e8`): saves args; calls `0xC29AE80`, `0xC2AB950`, `0xE327A10(a0+0x28, a1, a0+0x20)`, `0xE32E200(a0+0x38, a1)`; builds the intrusive lists at `a0+0x40`, `a0+0x1D0`, `a0+0x2D8` (self-pointing `mov [x],x` / `mov [x+8],x` pairs), the flag words at `a0+0xD0` from `[a2]` (`bt 0x20`) and `[a2+8]` (`bt 0x20`, `0x100000`); allocates `0x50`, `0x50`, `0x288`, `0x40`, `0xD8`, `0x80`, `0x10`, `0x278`, `0x20900` through `[0xF99FFA0]`; the `0x288` object gets vtable `0xF478F70` and refcount `0x100000001` (`0xc284b1c` `mov r14,0x100000001` / `0xc284b26` `mov [rsi+8],r14` / `0xc284b2a` `lea rax,[0xF478F70]`); the `0xD8` object gets its list at `+0x118` and the float `0x3F800000` at `+0x110`; the `0x278` object gets vtable `0xF478F90`, `0xEEC6ED0(&obj[0x10],0,0x268)` and 33 dword zero stores at `+0x68..+0x258` stride `0x10`; 8 pool records of `0x4120` bytes are zeroed (`0xc285340` `mov qword ptr [r14+rax-0x30E0],0`, stride `0x4120`, bound `0x24A18`); shared_ptr refcount chains `lock inc/dec`; then `0x1995BE0(&rbp+0x160, a1)` and `0x5A4C7C0(&rbp+0xE0, &rbp+0x160)` and two vcalls on `[0x1233E1B0]` slot `+0x10`.
+
+Chunk 2 (`0xc2856e8..0xc286744`): stores the built pointers into `a0+0x4A0..0x4C0`, then 21 identical sub-object sequences `{vtable store, list self-pointers, four `xmm` zero stores, `0xEEC5870(obj+X,2)`, `0x9BD2E0(obj+X)`}` at `a0+0x4C8, 0x538, 0x5A0, 0x648, 0x6F0, 0x740, 0x7E8, 0x890, 0x938, 0x988, 0xA30, 0xAD8, 0xB80, 0xBE8, 0xC18, 0xCC0, 0xD68, 0xE10, 0xF38, 0xF88, 0xFE0` … up to `a0+0x1530`; a vcall on `[a5+0x38]`; temp `std::string` teardown; epilogue; cold stubs.
+
+## Chunk split (deliverable of this unit)
+
+`docs/data/native_chunks/c284720.tsv`:
+
+| # | start | end | bytes | role |
+|---|---|---|---|---|
+| 1 | `0xc284720` | `0xc2856e8` | `0xFC8` | prologue + arg save + member/list construction + 9 allocations + `0x4120` pool init + temp build/teardown |
+| 2 | `0xc2856e8` | `0xc286744` | `0x105C` | `a0+0x4A0..0x4C0` stores + 21 sub-object constructions + temp string teardown + epilogue + 10 cold stubs |
+
+Coverage: `0xFC8 + 0x105C = 0x2024`, exactly `[0xc284720, 0xc286744)`, no gap and no overlap; both chunks `< 0x1800`. [V]
+
+Boundary `0xc2856e8` is a basic-block start whose only predecessors are `je 0xc2856e8` at `0xc2856cf` and the fallthrough from `call qword ptr [0xF99FFA0]` at `0xc2856e2`; no other edge enters `[0xc2856e8, 0xc286744)`. [V]
+
+Live state at the boundary:
+
+```
+0xc2856e8  mov rax,[rbp+0x220]
+0xc2856ef  mov [rsi+0x4A0],rax
+0xc285704  mov [rsi+0x4B0],rbx
+0xc285719  mov rax,[rbp+0x1F8]
+0xc28573c  xorps xmm6,xmm6
+```
+
+- registers: `rsi` (=`a0`), `rbp`, `rbx` (=`a0+0x20`, loaded at `0xc285656`), `r14` (=`0x288`-object `+0x128`, loaded at `0xc28565d`).
+- stack slots: `[rbp+0x240]`, `[rbp+0x220]`, `[rbp+0x238]`, `[rbp+0x1F0]`, `[rbp+0x1F8]`, `[rbp+0x1E0]`, `[rbp+0x1E8]`, `[rbp+0x198]`, `[rbp+0x210]`, `[rbp+0x218]`, `[rbp+0x230]`, `[rbp+0x2E0]`, `[rbp+0x2E8]`, `[rbp+0x2F0]`.
+- dead: `xmm6` (re-zeroed at `0xc28573c`), `rax`, `rcx`, `rdx`, `r8`-`r13`, `r15`, `xmm7` (all redefined inside chunk 2).
+- chunk-2 also contains the 9 cold stubs, which jump **back into chunk 1**: the chunk-1 unit must therefore expose the 9 labels `0xc2847e7`, `0xc284950`, `0xc284b1c`, `0xc284bb0`, `0xc284d3e`, `0xc284dca`, `0xc284f8a`, `0xc28511f`, `0xc2852e9` as jump targets (or the split must be re-done). This is the only cross-chunk edge.
+
+## Reversed source (complete)
+
+Not written in this unit — this is the PLAN item. The chunk units will write:
+
+- `docs/data/native_chunks/c284720.tsv` chunk 1 `0xc284720..0xc2856e8`.
+- chunk 2 `0xc2856e8..0xc286744`.
+
+Both must keep the `LIFT 0xc284720 size 0x2024 1.26.62.01 BgfxFrameBuilder slot 11` first line, the 7-argument signature above, the `0x2F8` frame constants, and the fail-fast allocation stubs.

@@ -97,7 +97,7 @@ uintptr_t sub_77a1400(void* self, std::uint32_t flags) {
     tlsSlot = *reinterpret_cast<std::uintptr_t*>(tlsBase + tlsIndex * 8);
     tlsValue = *reinterpret_cast<std::uint32_t*>(tlsSlot + 4);
 
-    if (globalCounter > tlsValue) {
+    if (static_cast<std::int32_t>(globalCounter) > static_cast<std::int32_t>(tlsValue)) {
         goto L_0x77a14c4;
     }
 
@@ -122,7 +122,7 @@ uintptr_t sub_77a1400(void* self, std::uint32_t flags) {
     zeroValue = 0;
     extraByte = 0;
 
-    result = sub_39a7d40(buffer, buffer, &extraByte);
+    result = sub_39a7d40(const_cast<void*>(dataPtr), buffer, buffer);
     callResult = static_cast<std::uint8_t>(result);
 
     if ((flags & 1) == 0) {

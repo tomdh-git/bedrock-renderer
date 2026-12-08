@@ -183,7 +183,7 @@ main_path:
     // Here: rcx = r8 = &frame->scratch (rbp-0x50), rdx = rbx = &frame->rbxTarget (rbp+0x30), r8 = &frame->flag (rbp+0x28) - but signature shows 3 args
     // Actually from sub_39a7d40.h: uintptr_t sub_39a7d40(void* self, void* out, void* src)
     // The call at 0x4c961a8 passes r8=rbp-0x50 (scratch), rdx=rbx (rbp+0x30), and the return goes to [rbp+0x28]
-    frame->flag = static_cast<uint8_t>(helpers::sub_39a7d40(&frame->scratch[0], &frame->rbxTarget, frame->data_129c0c58_ptr));
+    frame->flag = static_cast<uint8_t>(helpers::sub_39a7d40(frame->data_129c0c58_ptr, &frame->rbxTarget, &frame->scratch[0]));
 
     // 0x4c961b0  mov [rbp+0x10],rdi
     frame->pairDesc = desc;
@@ -201,7 +201,8 @@ main_path:
     // Its net effect is: call the function pointer in RAX (vtable+0x368) with RCX=self, RDX=&pair
     FrameBuilder* fb = static_cast<FrameBuilder*>(self);
     using VisitorFn = void(*)(void*, void*);
-    VisitorFn visitor = reinterpret_cast<VisitorFn>(fb->uiMeshVisitor);
+    void** vtable = reinterpret_cast<void**>(fb->vtable);
+    VisitorFn visitor = reinterpret_cast<VisitorFn>(vtable[0x368 / 8]);
     visitor(self, &frame->pairDesc);
 
     // 0x4c961cf  nop
@@ -218,7 +219,7 @@ main_path:
         helpers::sub_77a2500(
             reinterpret_cast<void*>(native::imageBase() + DATA_1244FD00 + 0x60),
             &frame->rbxTarget,
-            frame->data_129c0c58_ptr
+            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(frame->data_129c0c58_ptr) + 0x60)
         );
         // 0x4c961ed  nop
     }

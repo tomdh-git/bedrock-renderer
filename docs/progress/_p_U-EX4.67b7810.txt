@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x67b7810` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x67b7810`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.67b7810: lift the function at 0x67b7810 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_67b7810.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads [G 1233e1a8]+8: 0x1233E1A8/B0 hold a pointer to an object; the game loads [object] (its table) before indexing it. Then run python tools/ctx/pathcheck.py X4.67b7810 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 67b7810): call 2 (game+0x76b30) argument 2: original 0xfffffffffffd6ed8, lift 0x1ffffffffffd6ed8 (input 13)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -27,7 +32,7 @@ X7.76b30		lifted header: src/client/features/render/native\helpers\sub_76b30.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x67b7810
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=67b7810.md:81e80ef388a13620e762ca4333161bf87a3c65f6cb2e6bb084e05308c823b0b5,liftsrc=sub_67b7810.cpp:f88ed52367ce3df30a505c0dbc4c850841323309bf47d82b1b7c700436be66c4,liftsrc=sub_67b7810.h:22bea3b87d1e66c2aeb58a64a0314413e1b35b88f1b7f8224d61364fc28be6e6,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=67b7810.md:81e80ef388a13620e762ca4333161bf87a3c65f6cb2e6bb084e05308c823b0b5,liftsrc=sub_67b7810.cpp:edde6dc52efab12820f6a0509c7571e37bd91752db14eb4a63343b40a7e1c348,liftsrc=sub_67b7810.h:a6147f58ecadb55b7e1aeb4df1e435148811cace0014f282eeebf17a3a382053,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x67b7810
@@ -578,7 +583,7 @@ struct sub_67b7810_rcx {
     void* list_head;          // +0x08: sentinel node of the intrusive list (W 0x67b7873, R 0x67b7915, 0x67b7a6d, 0x67b7aea)
     std::uint64_t size;       // +0x10: element count (W 0x67b783e, R 0x67b795e, 0x67b7996, RW 0x67b7ac4)
     void* buckets;            // +0x18: bucket array begin (W 0x67b787b, R 0x67b7919, 0x67b7a71, 0x67b7ada)
-    void* buckets_end;        // +0x20: bucket array end (W 0x67b787b, R 0x67b7a71 family)
+    void* buckets_end;        // +0x20: bucket array end (W 0x67b787b)
     void* buckets_cap;        // +0x28: bucket array capacity end (W 0x67b787f)
     std::uint64_t mask;       // +0x30: bucket mask (W 0x67b788b, R 0x67b790e, 0x67b7a66, 0x67b7ade)
     std::uint64_t bound;      // +0x38: load bound (W 0x67b7893, R 0x67b79c9)
@@ -667,6 +672,7 @@ static_assert(sizeof(sub_67b7810_rsp) >= 0x51, "rsp sizeof");
 void* sub_67b7810(void* a0, void* a1);
 
 } // namespace native::helpers
+
 ===== src/client/features/render/native/helpers/sub_67b7810.cpp (current content on disk) =====
 // LIFT 0x67b7810 size 0x359 1.26.62.01 0x40-byte parameter-table copy (u32 + unordered_map deep copy)
 #include "client/features/render/native/Lift.h"
@@ -694,7 +700,7 @@ LIFT_FN(sub_67b7810, "sub_67b7810", 0x67b7810, sub_67b7810, nullptr);
 0x67b7b62  call 0xEEC5850
 #endif
 
-using allocate_fn = void*(*)(std::uint64_t size);
+using allocate_fn = void*(*)(void* object, std::uint64_t size);
 using fallback_alloc_fn = void*(*)(std::uint64_t size);
 using rehash_fn = void(*)(void* table, std::uint64_t new_count);
 
@@ -739,9 +745,13 @@ void* sub_67b7810(void* a0, void* a1) {
     dst->list_head = nullptr;
     dst->size = 0;
     {
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        rax = reinterpret_cast<std::uint64_t>(alloc(0x18));
+        // 0x1233E1A8 holds a pointer to an object; the game loads [object] (its table)
+        // before indexing it: [object] is the vtable, table slot +8 is the allocator entry,
+        // called through the guarded indirect call site (call value in RAX, never sub_eea6040).
+        void* object = native::gameData<void*>(0x1233E1A8);
+        void* table = *reinterpret_cast<void**>(object);
+        std::uint64_t entry = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(table) + 8);
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<allocate_fn>(entry)(object, 0x18));
     }
     if (rax == 0) {
         goto L_0x67b7b46;
@@ -774,6 +784,7 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b78a7  mov r8,rax
     r8 = rax;
     // 0x67b78aa  call 0x76B30
+    // rcx = &dst->buckets (dst + 0x18), rdx = bucket count, r8 = new node (rax)
     sub_76b30(reinterpret_cast<char*>(dst) + 0x18, rdx, static_cast<std::uintptr_t>(r8));
     // 0x67b78b0  mov rbx,[rdi+8]
     rbx = reinterpret_cast<std::uint64_t>(src->list_head);
@@ -903,9 +914,10 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7976  mov edx,0x18
     // 0x67b797b  call qword ptr [0xF99FFA0]
     {
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        allocate_fn alloc = *reinterpret_cast<allocate_fn**>(allocator)[1];
-        rax = reinterpret_cast<std::uint64_t>(alloc(0x18));
+        void* object = native::gameData<void*>(0x1233E1A8);
+        void* table = *reinterpret_cast<void**>(object);
+        std::uint64_t entry = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(table) + 8);
+        rax = reinterpret_cast<std::uint64_t>(reinterpret_cast<allocate_fn>(entry)(object, 0x18));
     }
     // 0x67b7982  mov rdi,rax
     rdi = rax;
@@ -940,7 +952,7 @@ void* sub_67b7810(void* a0, void* a1) {
 
     // 0x67b79aa..0x67b79b0: basic block 16
     L_0x67b79aa:
-    // 0x67b79aa  nop [rax+rax]
+    // 0x67b79aa nop [rax+rax]
 
     // 0x67b79b0..0x67b79c5: basic block 17
     L_0x67b79b0:
@@ -997,8 +1009,8 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b79fa  divss xmm3,xmm2
     xmm3 = xmm0 / xmm2;
     // 0x67b79fe  ucomiss xmm3,xmm1
-    // 0x67b7a01  jbe 0x67B7AC0
-    if (xmm3 <= xmm1) {
+    // 0x67b7a01  jbe 0x67B7AC0   (jump if xmm3 <= xmm1 or unordered)
+    if (!(xmm3 > xmm1)) {
         goto L_0x67b7ac0;
     }
 
@@ -1006,7 +1018,7 @@ void* sub_67b7810(void* a0, void* a1) {
     L_0x67b7a07:
     // 0x67b7a07  divss xmm0,xmm1
     xmm0 = xmm0 / xmm1;
-    // 0x67b7a0b  call 0xEEC73F0
+    // 0x67b7a0b  call 0xEEC73F0   (ceilf via data slot)
     xmm0 = native::sub_eec73f0(xmm0);
     // 0x67b7a10  cvttss2si rcx,xmm0
     rcx = static_cast<std::uint64_t>(static_cast<std::int64_t>(xmm0));
@@ -1194,7 +1206,7 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b23  call 0x9BC830
     {
         fallback_alloc_fn fallback_alloc = reinterpret_cast<fallback_alloc_fn>(native::imageBase() + 0x9BC830);
-        fallback_alloc(0x18); // operator new(0x18); rdi stays null (throws on failure, no normal return)
+        fallback_alloc(0x18); // operator new(0x18); rdi/rax stay 0 (throws on failure, no normal return)
     }
     // 0x67b7b29  jmp 0x67B798E
     goto L_0x67b798e;
@@ -1208,14 +1220,14 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b46..0x67b7b5b: basic block 41
     L_0x67b7b46:
     // 0x67b7b46  mov ecx,0x18
-    // 0x67b7b4b  mov rbx,rax
+    // 0x67b7b4b  mov rbx,rax   (rax is 0 here)
     // 0x67b7b4e  call 0x9BC830
-    // 0x67b7b53  mov rax,rbx
+    // 0x67b7b53  mov rax,rbx   (rax back to 0)
     {
-        std::uint64_t saved = rax; // rbx = rax (null)
+        std::uint64_t saved = rax; // rbx = rax (0)
         fallback_alloc_fn fallback_alloc = reinterpret_cast<fallback_alloc_fn>(native::imageBase() + 0x9BC830);
         fallback_alloc(0x18); // operator new(0x18); throws on failure
-        rax = saved;          // mov rax,rbx
+        rax = saved;          // mov rax,rbx -> rax = 0
     }
     // 0x67b7b56  jmp 0x67B7864
     goto L_0x67b7864;
@@ -1223,10 +1235,11 @@ void* sub_67b7810(void* a0, void* a1) {
     // 0x67b7b5b..0x67b7b69: basic block 42
     L_0x67b7b5b:
     // 0x67b7b5b  lea rcx,[0xF5B2BCD]
-    // 0x67b7b62  call 0xEEC5850
+    // 0x67b7b62  call 0xEEC5850   ("unordered_map/set too long", never returns)
     native::sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD));
     // 0x67b7b68  int3
     __debugbreak(); // int3
 }
 
 } // namespace native::helpers
+

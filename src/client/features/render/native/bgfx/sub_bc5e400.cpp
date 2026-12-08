@@ -159,12 +159,12 @@ Bc5e400Elem* sub_bc5e400(Bc5e400Array* self, Bc5e400Elem* position, const Bc5e40
             if (newcap < 0x100ui64) {                            // 0xbc5e4e4  mov rcx,rdi / 0xbc5e4e7  call 0x9BC830 (rcx = newcap_bytes)
                 sub_9bc830(newcap_bytes);                        // 0xbc5e4e7  call 0x9BC830   (dead: noreturn)
             } else {                                             // 0xbc5e6bf..0xbc5e6c4: slow-path allocation failure (dead: sub_9bc830 is noreturn)
-                //   0xbc5e6bf  mov rcx,rbx                      ; rbx = 0 (alloc returned null)
+                //   0xbc5e6bf  mov rcx,rbx                      ; rbx = newcap_bytes + 0x27 (allocation size that failed)
                 //   0xbc5e6c2  mov rbx,rax
-                //   0xbc5e6c5  call 0x9BC830                    ; rcx = 0
+                //   0xbc5e6c5  call 0x9BC830                    ; rcx = newcap_bytes + 0x27
                 //   0xbc5e6ca  mov rax,rbx
                 //   0xbc5e6cd  jmp 0xBC5E4B4                    ; into the slow-success block (dead)
-                sub_9bc830(0);                                   // 0xbc5e6c5  call 0x9BC830   (dead: noreturn)
+                sub_9bc830(newcap_bytes + 0x27);                 // 0xbc5e6c5  call 0x9BC830   (dead: noreturn)
             }
             __assume(false);                                     // dead: allocation failure paths never return
         }

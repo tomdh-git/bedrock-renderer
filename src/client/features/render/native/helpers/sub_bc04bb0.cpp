@@ -3,6 +3,7 @@
 #include "client/features/render/native/helpers/sub_bc04bb0.h"
 #include "client/features/render/native/helpers/sub_56c9fc0.h"
 
+#include <cstring>
 
 namespace native::helpers {
 
@@ -61,8 +62,7 @@ uintptr_t sub_bc04bb0(void* a0, void* a1, void* a2) {
     sub_bc04bb0_rdx* rdx_state = reinterpret_cast<sub_bc04bb0_rdx*>(a1);
     sub_bc04bb0_r8* r8_state = reinterpret_cast<sub_bc04bb0_r8*>(a2);
     sub_bc04bb0_rax* rax_state = nullptr;
-    float save_d8 = 0;
-    float save_dc = 0;
+    uintptr_t rax = reinterpret_cast<uintptr_t>(a0);
 
     // zero rcx
     rcx_state->f10[0] = 0;
@@ -77,16 +77,17 @@ uintptr_t sub_bc04bb0(void* a0, void* a1, void* a2) {
     // zero rdx
     rdx_state->f10[0] = 0;
     rdx_state->f10[1] = 0xF;
-    rdx_state->f0[0] = 0;
+    *reinterpret_cast<uint8_t*>(&rdx_state->f0[0]) = 0;
 
-    void* saved_rcx = a0;
     sub_56c9fc0(reinterpret_cast<RenderResource*>(reinterpret_cast<uint8_t*>(a0) + 0x20),
-                reinterpret_cast<RenderResource*>(r8_state));
-    uintptr_t rax = reinterpret_cast<uintptr_t>(saved_rcx);
+                reinterpret_cast<RenderResource*>(a2));
     rax_state = reinterpret_cast<sub_bc04bb0_rax*>(rax);
     rax_state->f328 = 0xFF;
 
     int ecx = (int)(unsigned char)r8_state->f308;
+    std::uint64_t rcx_qword = 0;
+    std::uint64_t xmm0_lo = 0;
+    std::uint64_t xmm0_hi = 0;
     if (ecx > 1) goto L_0xbc04d2a;
     if (ecx != 0) goto L_0xbc04d3f;
 
@@ -164,16 +165,21 @@ uintptr_t sub_bc04bb0(void* a0, void* a1, void* a2) {
     // 0xbc04d62  movups [rax+0x2E8],xmm0
     // 0xbc04d69  mov [rax+0x2F8],rcx
     L_0xbc04d3f:;
-    save_d8 = r8_state->f2d8;
-    save_dc = r8_state->f2dc;
-    r8_state->f2d8 = 0;
-    r8_state->f2dc = 0;
-    rax_state->f2e8 = r8_state->f2c8;
-    rax_state->f2ec = r8_state->f2cc;
-    rax_state->f2f0 = r8_state->f2d0;
-    rax_state->f2f4 = r8_state->f2d4;
-    rax_state->f2f8 = save_d8;
-    rax_state->f2fc = save_dc;
+    // mov rcx,[rsi+0x2D8] : read 8-byte qword (f2d8 + f2dc) BEFORE zeroing
+    rcx_qword = *reinterpret_cast<const std::uint64_t*>(&r8_state->f2d8);
+    // movups xmm0,[rsi+0x2C8] : read 16 bytes (f2c8..f2cf) BEFORE zeroing
+    xmm0_lo = *reinterpret_cast<const std::uint64_t*>(&r8_state->f2c8);
+    xmm0_hi = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const char*>(&r8_state->f2c8) + 8);
+    // mov qword ptr [rsi+0x2D8],0 : zero f2d8+f2dc as 8-byte qword
+    // movups [rsi+0x2C8],xmm1 : zero f2c8..f2cf (16 bytes)
+    *reinterpret_cast<std::uint64_t*>(&r8_state->f2c8) = 0;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(&r8_state->f2c8) + 8) = 0;
+    *reinterpret_cast<std::uint64_t*>(&r8_state->f2d8) = 0;
+    // movups [rax+0x2E8],xmm0 : write 16 bytes (f2e8..f2f7)
+    *reinterpret_cast<std::uint64_t*>(&rax_state->f2e8) = xmm0_lo;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(&rax_state->f2e8) + 8) = xmm0_hi;
+    // mov [rax+0x2F8],rcx : write 8 bytes (f2f8..f2ff)
+    *reinterpret_cast<std::uint64_t*>(&rax_state->f2f8) = rcx_qword;
     goto L_0xbc04d70;
 
     // 0xbc04d70..0xbc04d76: basic block 6

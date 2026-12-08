@@ -45,18 +45,18 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b02d  movaps [rbp-0x10],xmm6
     // 0x9b031  mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
     // 0x9b039  mov rsi,rcx
-    // 0x9b03c  mov eax,[rdx]
-    // 0x9b03e  mov [rcx],eax
+    // 0x9b03c  mov eax,[rdx]                                 ; R a1+0x0
+    // 0x9b03e  mov [rcx],eax                                 ; W a0+0x0
     // 0x9b040  xorps xmm6,xmm6
-    // 0x9b043  movups [rcx+8],xmm6
-    // 0x9b047  mov rcx,[0x1233E1A8]
+    // 0x9b043  movups [rcx+8],xmm6                           ; W a0+0x8
+    // 0x9b047  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
     // 0x9b04e  mov rax,[rcx]
     // 0x9b051  mov rax,[rax+8]
     // 0x9b055  mov edx,0x50
-    // 0x9b05a  call qword ptr [0xF99FFA0]
+    // 0x9b05a  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x9b060  mov rdi,rax
     // 0x9b063  test rax,rax
-    // 0x9b066  je 0x9B168
+    // 0x9b066  je 0x9B168                                    ; -> loc_9b168
     // -> if ret@9b05a == 0 goto L_0x9b168
     // -> if ret@9b05a != 0 goto L_0x9b06c
     L_0x9b020:;
@@ -92,7 +92,7 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b0c2  nop
     // 0x9b0c3  mov rbx,rax
     // 0x9b0c6  test rax,rax
-    // 0x9b0c9  je 0x9B177
+    // 0x9b0c9  je 0x9B177                                    ; -> loc_9b177
     // -> if ret@9b0bc == 0 goto L_0x9b177
     // -> if ret@9b0bc != 0 goto L_0x9b0cf
     L_0x9b06c:;
@@ -160,12 +160,12 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b101  call 0xE935700
     // -> if fallthrough goto L_0x9b106
     L_0x9b101:;
-    sub_e935700(reinterpret_cast<void*>(bufferPtr), diff, reinterpret_cast<void*>(headerValue), allocatorObj);
+    sub_e935700(reinterpret_cast<void*>(headerValue), diff + 0x27);
 
     // 0x9b106..0x9b168: basic block 7 (success path)
     // 0x9b106  mov [rsi+0x18],rbx
     // 0x9b10a  mov rax,rbx
-    // 0x9b10d  sub rax,0xFFFFFFFFFFFFFF80
+    // 0x9b10d  sub rax,0xFFFFFFFFFFFFFF80   ; imm8 0x80 = -128, so rax = rbx + 0x80
     // 0x9b111  mov [rsi+0x20],rax
     // 0x9b115  mov [rsi+0x28],rax
     // 0x9b119  mov [rbx],rdi
@@ -181,8 +181,9 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b140  mov [rbx+0x50],rdi
     // 0x9b144  mov [rbx+0x58],rdi
     // 0x9b148  mov [rbx+0x60],rdi
-    // 0x9b150  mov [rbx+0x68],rdi
-    // 0x9b154  mov [rbx+0x70],rdi
+    // 0x9b14c  mov [rbx+0x68],rdi
+    // 0x9b150  mov [rbx+0x70],rdi
+    // 0x9b154  mov [rbx+0x78],rdi
     // 0x9b158  mov rax,rsi
     // 0x9b15b  movaps xmm6,[rbp-0x10]
     // 0x9b15f  add rsp,0x58
@@ -194,7 +195,7 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // -> (fall-through / ret / end)
     L_0x9b106:;
     self->f18[0] = resourceNode;                 // 0x9b106: bufferPtr = resourceNode
-    bufferEnd = reinterpret_cast<uintptr_t>(resourceNode) - 0x80; // 0x9b10a/0x9b10d: rbx - 0x80
+    bufferEnd = reinterpret_cast<uintptr_t>(resourceNode) + 0x80; // 0x9b10a/0x9b10d: rbx + 0x80 (end of the 0x80-byte allocation)
     self->f18[1] = reinterpret_cast<void*>(bufferEnd); // 0x9b111: bufferEndMinusPtr = bufferEnd
     self->f28 = bufferEnd;                       // 0x9b115: bufferCapacity = bufferEnd
     // Initialize all 14 back-references to the list head (headNode)
@@ -222,7 +223,7 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b172  jmp 0x9B06C
     // -> if jmp goto L_0x9b06c
     L_0x9b168:;
-    sub_9bc830(0x50);                            // fallback allocator
+    headNode = reinterpret_cast<ResourceListNode*>(sub_9bc830(0x50)); // fallback allocator
     goto L_0x9b06c;
 
     // 0x9b177..0x9b187: basic block 9 (second allocation failed, retry)
@@ -232,7 +233,7 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     // 0x9b182  jmp 0x9B0CF
     // -> if jmp goto L_0x9b0cf
     L_0x9b177:;
-    sub_9bc830(0x80);                            // fallback allocator
+    resourceNode = reinterpret_cast<ResourceListNode*>(sub_9bc830(0x80)); // fallback allocator
     goto L_0x9b0cf;
 
     // 0x9b187..0x9b1a1: basic block 10 (error/corruption path)
@@ -247,8 +248,7 @@ uintptr_t sub_9b020(RenderResourceContext* self, const RenderResourceConfig* con
     L_0x9b187:;
     errorHandler = native::gameData<ErrorHandlerFn>(0xF9A8C78);
     errorHandler(0, 0, 0, 0);                    // call with all zero args
-    __debugbreak();                              // int3 - unreachable
-    __assume(0);                                 // tell compiler this path is unreachable
+    __assume(0);                                 // original hits int3 at 0x9b1a0; unreachable (diff == 0)
 }
 
 // Layout assertions for liftcheck (mirror header static_asserts)

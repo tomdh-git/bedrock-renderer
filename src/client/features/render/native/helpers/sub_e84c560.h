@@ -82,7 +82,7 @@ struct sub_e84c560_rbp {
 struct sub_e84c560_rsp {
     std::uint8_t pad0x00[0x20];   // +0x0000..+0x001f padding
     std::uint64_t f20;   // +0x0020: std::uint64_t W  (W cited: 0xe84c716, 0xe84c76f)
-    std::uint8_t pad0x28[0x28];   // +0x0028..+0x004f padding
+    std::uint8_t pad0x28[0x28];   // +0x0028..+0x004f padding (no observed access)
     std::uint8_t f50;   // +0x0050: std::uint8_t R  (R cited: 0xe84c570 lea rbp,[rsp+0x50])
 };
 #pragma pack(pop)

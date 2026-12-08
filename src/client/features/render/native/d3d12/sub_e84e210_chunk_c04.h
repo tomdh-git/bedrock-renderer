@@ -42,6 +42,7 @@ struct ChunkState_e84e210_c04 {
     std::uintptr_t r9 = 0;        // input pointer (uint32_t* arg3), modified in chunk
     std::uintptr_t r10 = 0;       // scratch / holds sub_e8542d0 address / call guard slot value
     std::uintptr_t r11 = 0;       // scratch
+    std::uintptr_t rax = 0;       // page-walk accumulator (live-in from c03, 0xe852f60 mov rax,[r8+0xB8000])
 
     // Context field offsets [V from disassembly]
     static constexpr std::ptrdiff_t Ctx_PageTableRoot = 0xC96178;       // [rsi+0xC96178] -> page table root
@@ -128,10 +129,10 @@ struct ChunkState_e84e210_c04 {
     static constexpr std::uint32_t Bounds_Limit = 0x1000;   // cmp r12, 0x1000
     static constexpr std::uint32_t Bounds_Warn = 0xFFF;     // cmp eax, 0xFFF
 
-    // Data slot for indirect call guard [V 0xe854274 etc.]
-    static constexpr std::uintptr_t DataSlot_CallGuard = 0xF99FFA0;  // holds sub_eea6040
+    // Data slot for indirect call guard is NOT read: calls use the vtable slot value in RAX instead
+    // (see OPENCODE_BRIEF rule 75: never read 0xF99FFA0, call the RAX value).
 
-    // Game data RVAs (accessed via external functions in sub_e84e210_chunk_c04_data.cpp)
+    // Game data RVAs (accessed via imageBase() + RVA in the .cpp)
     static constexpr uint32_t RVA_BoundsCheckMsg = 0xF7F68E3;        // "FAILED: accessing a guarded paged heap backed array out of b..."
     static constexpr uint32_t RVA_SubE8542D0_Args = 0xF4EF2E0;        // argument data for sub_e8542d0 call
 
@@ -151,7 +152,8 @@ static_assert(offsetof(ChunkState_e84e210_c04, r8) == 0x40, "r8 at +0x40");
 static_assert(offsetof(ChunkState_e84e210_c04, r9) == 0x48, "r9 at +0x48");
 static_assert(offsetof(ChunkState_e84e210_c04, r10) == 0x50, "r10 at +0x50");
 static_assert(offsetof(ChunkState_e84e210_c04, r11) == 0x58, "r11 at +0x58");
-static_assert(sizeof(ChunkState_e84e210_c04) == 0x60, "ChunkState_e84e210_c04 size 0x60");
+static_assert(offsetof(ChunkState_e84e210_c04, rax) == 0x60, "rax at +0x60");
+static_assert(sizeof(ChunkState_e84e210_c04) == 0x68, "ChunkState_e84e210_c04 size 0x68");
 
 // Step function for chunk c04: implements 0xe852f63..0xe854210
 // This chunk executes 9 loop iterations (indices 5-13), each doing:

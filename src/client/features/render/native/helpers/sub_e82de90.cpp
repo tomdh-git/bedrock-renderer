@@ -66,12 +66,16 @@ inline std::uint64_t apply_hash_byte(std::uint64_t h, std::uint8_t b) {
 uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // All register-tracking variables declared up front so gotos never skip
     // initializations. Values are assigned before use on every path.
+    //
+    // IMPORTANT: eax and ax are the SAME x64 register (rax). eax is tracked as a
+    // single uint32_t; 16-bit ax reads/writes operate on its low 16 bits. The
+    // original relies on partial-register behaviour (e.g. block 1 writes eax and
+    // later blocks read ax), so they must not be separate variables.
     std::uint8_t* a0 = reinterpret_cast<std::uint8_t*>(self);
     std::uint16_t r9w = 0;
     std::uint16_t r10w = 0;
     std::uint16_t r11w = 0;
-    std::uint16_t ax = 0;
-    std::uint32_t eax = 0;
+    std::uint32_t eax = 0;   // rax low 32; ax = eax & 0xFFFF
     std::uint8_t* rdi = nullptr;
     std::uint8_t* r9 = nullptr;
     std::uint8_t* r10p = nullptr;
@@ -143,16 +147,18 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     if (r10w == 0xFFFF) goto L_0xe82df1c;
 
     // 0xe82df16..0xe82df1c: basic block 4
-    // mov [rcx+r10*4+0x26],ax
-    wr_u16(a0, 0x26 + static_cast<std::size_t>(r10w) * 4, static_cast<std::uint16_t>(eax));
+    // mov [rcx+r10*4+0x26],ax        (ax = low16 of eax = f128[count])
+    wr_u16(a0, 0x26 + static_cast<std::size_t>(r10w) * 4,
+           static_cast<std::uint16_t>(eax));
     // fallthrough to L_0xe82df1c
 
     // 0xe82df1c..0xe82df28: basic block 5
     L_0xe82df1c:
     // mov [rcx+rax*4+0x24],r10w
-    // mov [rcx+r9*4+0x24],ax
+    // mov [rcx+r9*4+0x24],ax         (ax = low16 of eax)
     wr_u16(a0, 0x24 + static_cast<std::size_t>(eax) * 4, r10w);
-    wr_u16(a0, 0x24 + static_cast<std::size_t>(r9w) * 4, static_cast<std::uint16_t>(eax));
+    wr_u16(a0, 0x24 + static_cast<std::size_t>(r9w) * 4,
+           static_cast<std::uint16_t>(eax));
     // fallthrough to L_0xe82df28
 
     // 0xe82df28..0xe82df30: basic block 6
@@ -179,7 +185,8 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // movzx r11d,word ptr [r11+rax*2]
     eax = rd_u16(a0, 0x22);
     rdi = a0 + 0x128;
-    r11w2 = rd_u16(a0, 0x128 + static_cast<std::size_t>(r11w) * 2 + static_cast<std::size_t>(eax) * 2);
+    r11w2 = rd_u16(a0, 0x128 + static_cast<std::size_t>(r11w) * 2 +
+                   static_cast<std::size_t>(eax) * 2);
     // cmp r11w,r9w
     // jae 0xE82E124
     if (r11w2 >= r9w) goto L_0xe82e124;
@@ -191,21 +198,21 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
         static_cast<std::uint16_t>(eax))
         goto L_0xe82e124;
 
-        // 0xe82df6e..0xe82df7d: basic block 11
-        // movzx r9d,word ptr [rcx+rax*4+0x24]
-        // cmp r9,0xFFFF
-        // je short 0xE82DFB5
-        r9w = rd_u16(a0, 0x24 + static_cast<std::size_t>(eax) * 4);
-        if (r9w == 0xFFFF) goto L_0xe82dfb5;
+    // 0xe82df6e..0xe82df7d: basic block 11
+    // movzx r9d,word ptr [rcx+rax*4+0x24]
+    // cmp r9,0xFFFF
+    // je short 0xE82DFB5
+    r9w = rd_u16(a0, 0x24 + static_cast<std::size_t>(eax) * 4);
+    if (r9w == 0xFFFF) goto L_0xe82dfb5;
 
-        // 0xe82df7d..0xe82df90: basic block 12
-        // movzx r10d,word ptr [rcx+rax*4+0x26]
-        // mov [rcx+r9*4+0x26],r10w
-        // cmp r10w,0xFFFF
-        // je short 0xE82DFC7
-        r10w = rd_u16(a0, 0x26 + static_cast<std::size_t>(eax) * 4);
-        wr_u16(a0, 0x26 + static_cast<std::size_t>(r9w) * 4, r10w);
-        if (r10w == 0xFFFF) goto L_0xe82dfc7;
+    // 0xe82df7d..0xe82df90: basic block 12
+    // movzx r10d,word ptr [rcx+rax*4+0x26]
+    // mov [rcx+r9*4+0x26],r10w
+    // cmp r10w,0xFFFF
+    // je short 0xE82DFC7
+    r10w = rd_u16(a0, 0x26 + static_cast<std::size_t>(eax) * 4);
+    wr_u16(a0, 0x26 + static_cast<std::size_t>(r9w) * 4, r10w);
+    if (r10w == 0xFFFF) goto L_0xe82dfc7;
 
     // 0xe82df90..0xe82df9c: basic block 13
     L_0xe82df90:
@@ -265,7 +272,8 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // movzx esi,word ptr [rcx+r11*2+0x128]
     esi = rd_u16(a0, 0x128 + static_cast<std::size_t>(r11w) * 2);
     // mov [rcx+r11*2+0x128],ax
-    wr_u16(a0, 0x128 + static_cast<std::size_t>(r11w) * 2, static_cast<std::uint16_t>(eax));
+    wr_u16(a0, 0x128 + static_cast<std::size_t>(r11w) * 2,
+           static_cast<std::uint16_t>(eax));
     // mov [r9+rsi*2],r10w
     wr_u16(r9, static_cast<std::size_t>(esi) * 2, r10w);
     // mov [rcx+r10*2+0x128],si
@@ -348,7 +356,7 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // mov ax,0xFFFF
     // cmp r9w,r10w
     // jae short 0xE82E1A5
-    ax = 0xFFFF;
+    eax = 0xFFFF;
     if (r9w >= r10w) goto L_0xe82e1a5;
 
     // 0xe82e12e..0xe82e15d: basic block 27
@@ -374,7 +382,8 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // cmp rax,0xFFFF
     // je short 0xE82E190
     eax = rd_u16(a0, 0x20);
-    wr_u16(a0, 0x26 + static_cast<std::size_t>(r11w5) * 4, static_cast<std::uint16_t>(eax));
+    wr_u16(a0, 0x26 + static_cast<std::size_t>(r11w5) * 4,
+           static_cast<std::uint16_t>(eax));
     if (eax == 0xFFFF) goto L_0xe82e190;
 
     // 0xe82e16f..0xe82e17e: basic block 29
@@ -417,7 +426,7 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // 0xe82e1a5..0xe82e1fc: basic block 35
     L_0xe82e1a5:
     // movzx eax,ax
-    eax = static_cast<std::uint32_t>(ax);
+    eax = static_cast<std::uint32_t>(static_cast<std::uint16_t>(eax));
     // mov r9d,eax; shl r9d,5
     handle = eax << 5;
     // mov [rcx+r9+0x228],rdx   (rdx = arg_rdx)
@@ -434,7 +443,8 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
     // mov [rsp+0x30],rdx
     // mov [rsp+0x38],ax
     wr_u64(stack_frame, 0x30, reinterpret_cast<std::uintptr_t>(arg_rdx));
-    wr_u16(stack_frame, 0x38, static_cast<std::uint16_t>(ax));
+    wr_u16(stack_frame, 0x38,
+           static_cast<std::uint16_t>(eax));
     // lea rdx,[rsp+0x20]; lea r8,[rsp+0x30]; call 0xE805E50   (rcx = self)
     static_cast<void>(sub_e805e50(self, stack_frame + 0x20, stack_frame + 0x30));
 
@@ -449,7 +459,8 @@ uintptr_t sub_e82de90(void* self, void* arg_rdx, void* arg_r8) {
         if (cookie_global != cookie_calc) goto L_0xe82e21b;
     }
     // add rsp,0x48; pop rbx; pop rdi; pop rsi; pop r14; ret
-    return static_cast<uintptr_t>(eax);
+    // rax = [rsp+0x40] ^ rsp = cookie_global (gameData 0x1230A0C0), the return value
+    return cookie_global;
 
     // 0xe82e206..0xe82e214: basic block 37
     L_0xe82e206:

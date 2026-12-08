@@ -183,3 +183,7 @@ Logic:
 - Blocks 3-6, 8-10 are dead paths (unreachable conditions / noreturn handlers) but are translated for instruction coverage: block 6 calls `sub_e935700(stored_orig)`; block 10 calls the fail handler at `gameData(0xF9A8C78)(nullptr,nullptr,nullptr,nullptr)` (noreturn).
 
 Calls: `sub_eea6040` via allocator vtable[1] (the `[0xF99FFA0]` thunk target) x2; `sub_9bc830` boundary x2 (noreturn); `sub_e935700` lift callee x1 (dead path); fail handler via data slot `[0xF9A8C78]` x1 (dead path). No unresolved calls.
+# #   R e v e r s e d   s o u r c e   ( c o m p l e t e )  
+ T h e   l i f t   i s   i m p l e m e n t e d   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 5 5 a 0 . c p p .  
+ T h e   o f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   a r e   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 5 5 a 0 . h .  
+ 

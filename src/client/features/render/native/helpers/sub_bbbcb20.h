@@ -247,7 +247,12 @@ static_assert(offsetof(sub_bbbcb20_rsp, f40) == 0x40, "rsp+0x40 field");
 static_assert(offsetof(sub_bbbcb20_rsp, f80) == 0x80, "rsp+0x80 field");
 static_assert(sizeof(sub_bbbcb20_rsp) >= 0x81, "rsp sizeof lower bound");
 
-// Signature: x64 Microsoft ABI. rcx=self, rdx=a1, r8=a2, r9=a3. Returns void (no return value set on exit).
-void sub_bbbcb20(void* self, void* a1, void* a2, void* a3);
+// Signature: x64 Microsoft ABI. rcx=self, rdx=a1, r8=a2, r9=a3; stack args p5..p12.
+// The function reads its 6th, 7th and 8th arguments (p6 at [rbp+0x278], p7 at [rbp+0x280],
+// p8 at [rbp+0x288]); those stack slots are incoming argument data, not frame locals.
+// Returns void (no return value set on exit).
+void sub_bbbcb20(void* self, void* a1, void* a2, void* a3,
+                 void* p5, void* p6, void* p7, void* p8,
+                 void* p9, void* p10, void* p11, void* p12);
 
 } // namespace native::helpers

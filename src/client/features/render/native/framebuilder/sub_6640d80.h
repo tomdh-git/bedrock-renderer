@@ -28,7 +28,7 @@ constexpr uint64_t kShadow_6640d80_size = 0x20;        // [rsp+0x20..0x40) shado
 // rsi (desc*), r12, r13, r14, r15, rbx, xmm6, xmm7; stack slots [rbp+0xAC0], [rbp+0xB38],
 // [rbp+0xBE0], [rbp+0xBF8], [rbp+0xBE8], [rbp+0xB10], [rbp+0xB20], [rbp+0xC00],
 // [rbp+0xC10], [rbp+0xC20], [rbp+0xC28], [rbp+0xC30], [rbp+0xC38], [rbp+0xCC0], [rbp+0xCC8].
-struct alignas(16) ChunkState_6640d80_c01 {
+struct alignas(8) ChunkState_6640d80_c01 {
     uintptr_t rdi;        // +0x00  rdi: framebuilder context (this)
     uintptr_t rsi;        // +0x08  rsi: light group descriptor pointer
     uintptr_t rbx;        // +0x10  rbx
@@ -39,7 +39,7 @@ struct alignas(16) ChunkState_6640d80_c01 {
     __m128 xmm6;          // +0x38  xmm6 (16-byte aligned)
     __m128 xmm7;          // +0x48  xmm7
 };
-static_assert(sizeof(ChunkState_6640d80_c01) == 0x58, "ChunkState_6640d80_c01 size mismatch");
+static_assert(sizeof(ChunkState_6640d80_c01) == 0x60, "ChunkState_6640d80_c01 size mismatch");
 static_assert(offsetof(ChunkState_6640d80_c01, rdi) == 0x00, "ChunkState_6640d80_c01 rdi offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c01, rsi) == 0x08, "ChunkState_6640d80_c01 rsi offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c01, rbx) == 0x10, "ChunkState_6640d80_c01 rbx offset mismatch");
@@ -47,8 +47,8 @@ static_assert(offsetof(ChunkState_6640d80_c01, r12) == 0x18, "ChunkState_6640d80
 static_assert(offsetof(ChunkState_6640d80_c01, r13) == 0x20, "ChunkState_6640d80_c01 r13 offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c01, r14) == 0x28, "ChunkState_6640d80_c01 r14 offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c01, r15) == 0x30, "ChunkState_6640d80_c01 r15 offset mismatch");
-static_assert(offsetof(ChunkState_6640d80_c01, xmm6) == 0x38, "ChunkState_6640d80_c01 xmm6 offset mismatch");
-static_assert(offsetof(ChunkState_6640d80_c01, xmm7) == 0x48, "ChunkState_6640d80_c01 xmm7 offset mismatch");
+static_assert(offsetof(ChunkState_6640d80_c01, xmm6) == 0x40, "ChunkState_6640d80_c01 xmm6 offset mismatch");
+static_assert(offsetof(ChunkState_6640d80_c01, xmm7) == 0x50, "ChunkState_6640d80_c01 xmm7 offset mismatch");
 
 // Chunk state passed to the step function of chunk c02 (range 0x6643ce6..0x6644d1c).
 // Live-in at 0x6643ce6 (docs/data/native_chunks/6640d80.tsv line 6): rbp (frame), rdi (this),
@@ -56,7 +56,7 @@ static_assert(offsetof(ChunkState_6640d80_c01, xmm7) == 0x48, "ChunkState_6640d8
 // [rbp+0xBE8], [rbp+0xB10], [rbp+0xB20], [rbp+0xCC0], [rbp+0xCC8].
 // The step function receives the live GPRs and xmm6; stack slots are accessed via the
 // frame pointer (rbp) which is implicit in the assembled function.
-struct alignas(16) ChunkState_6640d80_c02 {
+struct alignas(8) ChunkState_6640d80_c02 {
     uintptr_t rdi;        // +0x00  rdi: framebuilder context (this)
     uintptr_t rsi;        // +0x08  rsi: light group descriptor pointer
     uintptr_t rbx;        // +0x10  rbx
@@ -67,7 +67,7 @@ struct alignas(16) ChunkState_6640d80_c02 {
     __m128 xmm6;          // +0x38  xmm6 (16-byte aligned)
 };
 
-static_assert(sizeof(ChunkState_6640d80_c02) == 0x48, "ChunkState_6640d80_c02 size mismatch");
+static_assert(sizeof(ChunkState_6640d80_c02) == 0x50, "ChunkState_6640d80_c02 size mismatch");
 static_assert(offsetof(ChunkState_6640d80_c02, rdi) == 0x00, "ChunkState_6640d80_c02 rdi offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c02, rsi) == 0x08, "ChunkState_6640d80_c02 rsi offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c02, rbx) == 0x10, "ChunkState_6640d80_c02 rbx offset mismatch");
@@ -75,7 +75,7 @@ static_assert(offsetof(ChunkState_6640d80_c02, r12) == 0x18, "ChunkState_6640d80
 static_assert(offsetof(ChunkState_6640d80_c02, r13) == 0x20, "ChunkState_6640d80_c02 r13 offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c02, r14) == 0x28, "ChunkState_6640d80_c02 r14 offset mismatch");
 static_assert(offsetof(ChunkState_6640d80_c02, r15) == 0x30, "ChunkState_6640d80_c02 r15 offset mismatch");
-static_assert(offsetof(ChunkState_6640d80_c02, xmm6) == 0x38, "ChunkState_6640d80_c02 xmm6 offset mismatch");
+static_assert(offsetof(ChunkState_6640d80_c02, xmm6) == 0x40, "ChunkState_6640d80_c02 xmm6 offset mismatch");
 
 // Chunk state passed to the step function of chunk c03 (range 0x6644d1c..0x6644d9a).
 // Live-in at 0x6644d1c (docs/data/native_chunks/6640d80.tsv line 7): rcx = this (framebuilder

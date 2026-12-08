@@ -31,7 +31,7 @@ LIFT_FN(sub_bc74120, "sub_bc74120", 0xbc74120, sub_bc74120, nullptr);
 // Forward declaration for the boundary function at 0xEBCD6F0 (CRT/lib function)
 extern "C" float sub_ebcd6f0(float);
 
-using VFunc1 = void*(*)(void* rcx, std::uint32_t r8d, std::uint32_t edx, std::uint32_t r9d, void* stack_arg1, void* stack_arg2, void* stack_arg3);
+using VFunc1 = void*(*)(void* rcx, void* rdx, std::uint32_t r8d, void* r9, void* stack_arg1, void* stack_arg2, void* stack_arg3);
 
 // Layout assertions for liftcheck
 static_assert(offsetof(sub_bc74120_rcx, f0) == 0x0, "sub_0xbc74120 rcx+0x0 field");
@@ -110,7 +110,7 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
     
     std::uint8_t r12b = 1;
     
-    native::bgfx::sub_bc735b0(0, 1, 0, 0, 0, nullptr);
+    native::bgfx::sub_bc735b0(0, 1, ebp, edi, esi, reinterpret_cast<void*>(native::imageBase() + 0xF847A07));
     
     if ((r14d & 0xFF) == 0) {
         goto L_0xbc741c3;
@@ -148,7 +148,7 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
         eax = static_cast<std::uint16_t>(eax);
         float xmm0 = static_cast<float>(eax);
         xmm0 = sub_ebcd6f0(xmm0);
-        xmm0 = xmm0 * *native::gameData<float*>(0xEF3EF9C);
+        xmm0 = xmm0 * native::gameData<float>(0xEF3EF9C);
         std::int32_t r12d = static_cast<std::int32_t>(xmm0);
         r12b = static_cast<std::uint8_t>(r12d + 1);
     }
@@ -162,6 +162,7 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
     // -> if *(&data_12adf800) != 0 goto L_0xbc741d7
     L_0xbc741c3:;
     std::uint64_t r13 = a5;
+    std::uintptr_t r14v = 0;
     void* rcx_global = native::gameData<void*>(0x12ADF800);
     if (rcx_global == nullptr) {
         goto L_0xbc74205;
@@ -186,8 +187,8 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
         void* stack_arg1 = nullptr;
         void* stack_arg2 = nullptr;
         void* stack_arg3 = &r15;
-        void* result = vfunc(vfunc, 0x2C, 0, 0, stack_arg1, stack_arg2, stack_arg3);
-        r13 = reinterpret_cast<std::uintptr_t>(result);
+        void* result = vfunc(rcx_global, 0, 0x2C, 0, stack_arg1, stack_arg2, stack_arg3);
+        r14v = reinterpret_cast<std::uintptr_t>(result);
     }
     goto L_0xbc74208;
 
@@ -195,7 +196,7 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
     // 0xbc74205  xor r14d,r14d
     // -> if fallthrough goto L_0xbc74208
     L_0xbc74205:;
-    r13 = 0;
+    r14v = 0;
 
     // 0xbc74208..0xbc7436e: basic block 6
     // 0xbc74208  mov dword ptr [r14+8],0x1C
@@ -272,7 +273,7 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
         alignas(16) std::uint8_t stack_frame[0x150] = {};
         auto* rsp = stack_frame;
         
-        void* r14_obj = reinterpret_cast<void*>(r13);
+        void* r14_obj = reinterpret_cast<void*>(r14v);
         
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r14_obj) + 8) = 0x1C;
         void* rcx_local = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r14_obj) + 0x10);
@@ -330,11 +331,11 @@ uintptr_t sub_bc74120(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
         void* r9_call = rsp + 0xC0;
         std::uint32_t r8d_call = 0x18;
         
-        VFunc1 vfunc2 = reinterpret_cast<VFunc1>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_after) + 8));
+        void* vfunc2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_after) + 8);
         void* stack_arg1 = nullptr;
         void* stack_arg2 = nullptr;
         void* stack_arg3 = &r15;
-        vfunc2(vfunc2, r8d_call, 0, 0, stack_arg1, stack_arg2, stack_arg3);
+        reinterpret_cast<VFunc1>(vfunc2)(rcx_call, rdx_call, static_cast<std::uint32_t>(r8d_call), r9_call, stack_arg1, stack_arg2, stack_arg3);
         
         void* rcx_final = native::gameData<void*>(0x12AE1748);
         *reinterpret_cast<std::uint8_t*>(rsp + 0x28) = (r13 != 0) ? 1 : 0;

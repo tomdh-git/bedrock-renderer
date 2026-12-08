@@ -26,13 +26,13 @@ namespace native {
 //   0xebd21a5  mov [r11-0x18],r10          ; desc+0x28 = 0   (r10 == 0)
 //   0xebd21a9  mov [r11-0x10],rax          ; desc+0x30 = zero_extend(a3)
 //   0xebd21ad  lea rdx,[r11-0x30]          ; rdx = &desc+0x10
-//   0xebd21b1  call 0xEBD1F80              ; -> sub_ebd1f80   (rcx=r8, rdx=&desc+0x10, r8=r8, r9=0xF449530)
+//   0xebd21b1  call 0xEBD1F80              ; -> sub_ebd1f80   (rcx=a1, rdx=&desc+0x10, r8=out, r9=0xF449530)
 //   0xebd21b6  nop
 //   0xebd21b7  add rsp,0x68
 //   0xebd21bb  ret                          ; return rax
 //
 // The frame is the 0x68 bytes below entry rsp; the descriptor lives at rsp+0x20 (r11-0x48).
-// Arg a1 (rcx) is never read by the original.
+// Arg a1 (rcx) is never modified and is passed as first argument to sub_ebd1f80.
 
 // Verbatim instruction quotes from the exe (checked by tools/sigs/verify_oc.py):
 #if 0
@@ -61,7 +61,7 @@ namespace native {
 0xebd21bb  ret
 #endif
 
-void* sub_ebd2160(void* a1 /*rcx: never read*/, void* a2 /*rdx*/, std::uint32_t a3 /*r8d*/, void* a4 /*r9*/)
+void* sub_ebd2160(void* a1 /*rcx: preserved, passed to sub_ebd1f80*/, void* a2 /*rdx*/, std::uint32_t a3 /*r8d*/, void* a4 /*r9*/)
 {
     // 0xebd2160..0xebd2163
     static_assert(sizeof(void*) == 8, "sub_ebd2160: x64 ABI, pointer-sized address space");
@@ -100,7 +100,8 @@ void* sub_ebd2160(void* a1 /*rcx: never read*/, void* a2 /*rdx*/, std::uint32_t 
     // 0xebd21ad..0xebd21bb
     void* arg_rdx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(desc) + sub_ebd2160Layout::kF10_Addr1);  // 0xebd21ad
     // 0xebd21b1 call 0xEBD1F80   ; 0xebd21b6 nop ; 0xebd21b7 add rsp,0x68 ; 0xebd21bb ret
-    return sub_ebd1f80(out, arg_rdx, out, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm2Rva));   // rcx=out, rdx=&desc+0x10, r8=out, r9=imageBase()+0xF449530
+    // rcx = a1 (preserved from entry), rdx = &desc+0x10, r8 = out, r9 = imageBase()+0xF449530
+    return sub_ebd1f80(a1, arg_rdx, out, reinterpret_cast<void*>(native::imageBase() + sub_ebd2160Layout::kImm2Rva));
 }
 
 LIFT_FN(sub_ebd2160, "sub_ebd2160", 0xEBD2160, sub_ebd2160, nullptr);

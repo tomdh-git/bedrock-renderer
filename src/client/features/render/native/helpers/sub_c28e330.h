@@ -121,13 +121,14 @@ inline constexpr uintptr_t kStr_GBufferEmissive               = 0xF5BD5AE;
 inline constexpr uintptr_t kStr_GBufferAmbient                = 0xF53761C;
 inline constexpr uintptr_t kStr_GBufferRoughness              = 0xF547DA6;
 inline constexpr uintptr_t kStr_GBufferSplitMask              = 0xF5A73C2;
+inline constexpr uintptr_t kEntry0Name                        = 0xF5BAC48;  // code pointer stored as name at entry 0
 
 // Other global data:
 inline constexpr uintptr_t kStackCookiePtr = 0x1230A0C0;  // __security_cookie
 inline constexpr uintptr_t kFloatMultiplier  = 0xF427100;  // float constant for index computation
 
 // Callee declarations (boundary or external)
-extern "C" void sub_e951550(uintptr_t, uintptr_t);  // __security_check_cookie
+extern "C" void sub_e951550(uintptr_t);  // __security_check_cookie
 
 // Signature (x64 Microsoft ABI): rcx = FrameContext*, rdx = OutputEntry*, xmm2 = float indexMultiplier
 // Returns OutputEntry* (rdx) on success, calls __security_check_cookie on failure.

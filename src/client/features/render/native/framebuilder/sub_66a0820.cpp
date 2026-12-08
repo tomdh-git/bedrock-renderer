@@ -50,9 +50,9 @@ slow_path:
     std::uintptr_t* slot_array = *reinterpret_cast<std::uintptr_t**>(teb + tls_index * 8);
     // 0x66a05a  lea rax,[0x129FB158]          ; R data_129FB158 (address)
     void* slow_ret = reinterpret_cast<void*>(native::imageBase() + kGlobalSlowRetPtr);
-    // 0x66a061  cmp ecx,[rdx+4]               ; compare counter vs slot_array[1]
+    // 0x66a061  cmp ecx,[rdx+4]               ; compare counter vs slot_array[1] (signed: jg)
     // 0x66a067  jg short 0x66a06f
-    if (counter > *reinterpret_cast<std::uint32_t*>(slot_array + 1)) {
+    if (static_cast<std::int32_t>(counter) > static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(slot_array + 1))) {
         goto error_path;
     }
 

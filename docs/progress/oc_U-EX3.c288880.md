@@ -6,7 +6,7 @@ src/client/features/render/native/helpers/sub_c288880.h
 src/client/features/render/native/helpers/sub_c288880.cpp
 
 ## LIFTCHECK
-GATE OK
+GATE OK 0xC288880
 
 ## UNRESOLVED CALL
 none

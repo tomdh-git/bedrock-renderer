@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_56b7a80, reverse-engineered from the disassembly
@@ -8,18 +11,18 @@ namespace native::helpers {
 // The struct is packed so every declared field sits exactly at its observed
 // offset and offsetof() matches it. sizeof is a lower bound (the real object
 // may have compiler-inserted alignment padding).
+// The enable bytes at 0x490, 0x350, 0x338, 0x220, 0x108 and the buffer objects
+// at 0x5B8, 0x478, 0x358, 0x320, 0x208, 0xF0 are accessed via direct cast /
+// sub_56b7a80_buf rather than as state struct fields.
 
 #pragma pack(push, 1)
 struct sub_56b7a80_state {
-    std::uint8_t pad0x00[0x5b8];   // +0x00..0x5b7: no observed access (padding)
-    std::uint8_t mEnable5b8;       // +0x5b8: std::uint8_t R (0x56b7a92:R via lea)
-    std::uint8_t pad0x5b9[0xf];    // +0x5b9..0x5c7: no observed access (padding)
+    std::uint8_t pad0x00[0x5c8];   // +0x00..0x5c7: no observed scalar access (padding)
     std::uint64_t mLimit5c8;       // +0x5c8: std::uint64_t R (0x56b7aa1:R)
     std::uint8_t mEnable5d0;       // +0x5d0: std::uint8_t R (0x56b7a89:R)
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_56b7a80_state, mEnable5b8) == 0x5b8, "state+0x5b8");
 static_assert(offsetof(sub_56b7a80_state, mLimit5c8) == 0x5c8, "state+0x5c8");
 static_assert(offsetof(sub_56b7a80_state, mEnable5d0) == 0x5d0, "state+0x5d0");
 static_assert(sizeof(sub_56b7a80_state) >= 0x5d1, "state sizeof lower bound");
@@ -48,7 +51,7 @@ static_assert(sizeof(sub_56b7a80_endframe_arg) == 0x378, "endframe arg pad size"
 
 // x64 Microsoft ABI: rcx = self. Return value: uintptr_t in rax.
 // The original leaves rax undefined on every early-return path; the lift
-// returns 0 there to keep defined behaviour (documented per path below).
+// returns 0 there to keep defined behaviour.
 uintptr_t sub_56b7a80(sub_56b7a80_state* self);
 
 // dealloc function pointer stored in data slot 0xF9A8C78: (void*, size_t, void*, void*) -> void*

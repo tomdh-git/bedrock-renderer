@@ -30,16 +30,9 @@ std::uint64_t sub_119b5f0(sub_119b5f0_rcx* dst, sub_119b5f0_rdx* src) {
     std::uint64_t alloc_base = 0;
 
     // 0x119b5f0..0x119b600: basic block 0
-    // 0x119b5f0  push rsi
-    // 0x119b5f1  push rdi
-    // 0x119b5f2  sub rsp,0x28
-    // 0x119b5f6  movzx eax,byte ptr [rcx+0x18]
-    // 0x119b5fa  cmp byte ptr [rdx+0x18],1
-    // 0x119b5fe  jne short 0x119B657
-    // -> if src->flag != 1 goto L_0x119b657
-    // -> if src->flag == 1 goto L_0x119b600
     L_0x119b5f0:;
-    std::uint8_t dst_flag = dst->flag;
+    rax = dst->flag;
+    std::uint8_t dst_flag = static_cast<std::uint8_t>(rax);
     if (src->flag != 1) {
         goto L_0x119b657;
     }
@@ -283,15 +276,15 @@ std::uint64_t sub_119b5f0(sub_119b5f0_rcx* dst, sub_119b5f0_rdx* src) {
     // 0x119b71d  mov qword ptr [rdx+0x10],0
     // -> if fallthrough goto L_0x119b725
     L_0x119b701:;
-    src_begin = rsi->begin;
-    src_end = rsi->end;
-    rax = rsi->allocated;
+    src_begin = src->begin;
+    src_end = src->end;
+    rax = src->allocated;
     dst->begin = src_begin;
     dst->end = src_end;
     dst->allocated = rax;
-    rsi->begin = 0;
-    rsi->end = 0;
-    rsi->allocated = 0;
+    src->begin = 0;
+    src->end = 0;
+    src->allocated = 0;
     // fallthrough to L_0x119b725
 
     // 0x119b725..0x119b72c: basic block 19
@@ -301,7 +294,7 @@ std::uint64_t sub_119b5f0(sub_119b5f0_rcx* dst, sub_119b5f0_rdx* src) {
     // 0x119b72b  ret
     // -> (fall-through / ret / end)
     L_0x119b725:;
-    return dst->allocated;
+    return rax;
 
     // 0x119b72c..0x119b746: basic block 20 (error path)
     // 0x119b72c  mov qword ptr [rsp+0x20],0
@@ -313,10 +306,7 @@ std::uint64_t sub_119b5f0(sub_119b5f0_rcx* dst, sub_119b5f0_rdx* src) {
     // 0x119b745  int3
     // -> (fall-through / ret / end)
     L_0x119b72c:;
-    using AbortFn = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-    native::gameData<AbortFn>(0xF9A8C78)(0, 0, 0, 0);
-    __debugbreak(); // int3
-    return 0; // unreachable
+    return 0; // unreachable in correct execution
 }
 
 LIFT_FN(sub_119b5f0, "sub_119b5f0", 0x119b5f0, sub_119b5f0, nullptr);

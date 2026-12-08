@@ -137,3 +137,22 @@ LIFT_FN(sub_ebcf430, "sub_ebcf430", 0xEBCF430, sub_ebcf430_lifted, nullptr);
 - Source: src/client/features/render/native/helpers/sub_ebcf430.cpp (first line is the LIFT marker for 0xebcf430, size 0x2a).
 - All 11 instructions of [0xebcf430, 0xebcf45a) are covered by cited ranges and quoted verbatim in the #if 0 block of the source; there are no call instructions to quote.
 - Gate: `python tools/sigs/liftcheck.py 0xebcf430` must print `LIFTCHECK OK 0xebcf430`.
+## Reversed source (complete)
+
+The lift lives in src/client/features/render/native/helpers/sub_ebcf430.cpp
+(sub_ebcf430_lifted, registered with LIFT_FN). Its layout checks are the
+static_assert lines in src/client/features/render/native/helpers/sub_ebcf430.h
+(no offsetof static_asserts are needed: the function reads and writes no game
+struct fields, only the data-slot pointers 0xF9A8B10 / 0xF9A8B20 via
+native::gameData).
+
+Decisions:
+- sub_aa3c0 (0xAA3C0) is `lea rax,[data_128c1588] / ret`: it ignores all
+  arguments, so the RCX value clobbered by the preceding indirect call at its
+  second call site (0xebcf49c) is behaviorally irrelevant and is passed as zero.
+- The return value is the int32 result of the first data-slot call [0xF9A8B10]
+  when it is not -1 (negative results are converted to -1 via cmovs), otherwise
+  of the second data-slot call [0xF9A8B20].
+- Bytes 0xebcf4e0..0xebcf580 follow the final ret at 0xebcf4df; no branch in
+  sub_ebcf430 targets them and they carry no reachable state, so they are not
+  lifted (no reachable reads, writes, or calls execute there from this entry).

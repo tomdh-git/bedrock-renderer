@@ -2,11 +2,50 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcd3640.h"
 
-
 namespace native::helpers {
 static_assert(offsetof(sub_bcd3640_rcx, f0) == 0x0, "layout");
 static_assert(offsetof(sub_bcd3640_rcx, f8) == 0x8, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f18) == 0x18, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f28) == 0x28, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f38) == 0x38, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f48) == 0x48, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f58) == 0x58, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f68) == 0x68, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f78) == 0x78, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f88) == 0x88, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f98) == 0x98, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, fa8) == 0xa8, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, fb8) == 0xb8, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, fc8) == 0xc8, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, fcc) == 0xcc, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, fd0) == 0xd0, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, ff0) == 0xf0, "layout");
+static_assert(offsetof(sub_bcd3640_rcx, f100) == 0x100, "layout");
 
+static_assert(offsetof(sub_bcd3640_rdx, f0) == 0x0, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f8) == 0x8, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f18) == 0x18, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f20) == 0x20, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f28) == 0x28, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f38) == 0x38, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f40) == 0x40, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f48) == 0x48, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f58) == 0x58, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f60) == 0x60, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f68) == 0x68, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f78) == 0x78, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f80) == 0x80, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f88) == 0x88, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f98) == 0x98, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fa0) == 0xa0, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fa8) == 0xa8, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fb8) == 0xb8, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fc0) == 0xc0, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fc8) == 0xc8, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fcc) == 0xcc, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, fd0) == 0xd0, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, ff0) == 0xf0, "layout");
+static_assert(offsetof(sub_bcd3640_rdx, f100) == 0x100, "layout");
 
 LIFT_FN(sub_bcd3640, "sub_bcd3640", 0xbcd3640, sub_bcd3640, nullptr);
 
@@ -16,298 +55,261 @@ extern "C" void* sub_eec6ec0(void*, const void*, std::size_t);
 
 sub_bcd3640_rcx* sub_bcd3640(sub_bcd3640_rcx* self, sub_bcd3640_rdx* src) {
     // 0xbcd3640..0xbcd367f
-    self->f0 = (std::uint16_t)src->f0;
-    // zero xmm0 -> memset self+8.. self+0x28? movups [rcx+8],xmm0 ; [rcx+0x18],xmm0
-    std::memset(&self->f8, 0, 0x20);
-    void* _allocObj = native::gameData<void*>(0x1233E1A8);
-    void* _allocFn = *((void**)(*(void**)_allocObj) + 1);
-    std::uint64_t rbx = src->f18;
-    std::uint64_t r14;
-    if (src->f20 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->f8; else r14 = (std::uint64_t)(src) + 8; // lea r14,[rdi+8]
-    // 0xbcd3689
-    if ((std::int64_t)rbx < 0) { sub_75720(); }
-    std::uint64_t r13 = (std::uint64_t)self + 8;
-    if (rbx > 0xF) goto L_0xbcd36b6;
-    // small path block 5
-    self->f18[0] = rbx;
-    self->f18[1] = 0xF;
-    std::memcpy((void*)r13, (const void*)r14, 16);
-    goto L_0xbcd373e;
+    self->f0 = src->f0;
+    self->f8[0] = 0; self->f8[1] = 0; self->f18[0] = 0; self->f18[1] = 0;
 
-L_0xbcd36b6: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    void* rcx = native::gameData<void*>(0x1233E1A8);
-    rcx = *(void**)rcx;
-    rcx = *((void**)rcx + 1);
-    (void)rcx;
-    if (rdx >= 0xFFF) {
-        std::uint64_t r15 = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, r15);
-        if (!rax) goto L_0xbcd3c4e;
-        std::uint64_t rcx2 = (std::uint64_t)rax + 0x27;
-        rcx2 &= ~0x1FULL;
-        *((void**)(rcx2 - 8)) = rax;
-        self->f8[0] = rcx2;
-        self->f18[0] = rbx;
-        self->f18[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f8[0], (const void*)r14, rbx);
-        goto L_0xbcd373e;
-    } else {
-        std::uint64_t r15 = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, r15);
-        if (!rax) goto L_0xbcd3d24;
-        self->f8[0] = (std::uint64_t)rax;
-        self->f18[0] = rbx;
-        self->f18[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f8[0], (const void*)r14, rbx);
-        goto L_0xbcd373e;
+    void* allocObj = native::gameData<void*>(0x1233E1A8);
+    void** vtable = *reinterpret_cast<void***>(allocObj);
+    void* allocFn = vtable[1];
+
+    // helper lambda to copy one string stage
+    // Stage 1: src f8/f18/f20 -> self f8[0]/f18[0]/f18[1], zero 0x08..0x28 already
+    // stage body for a generic base: len, cap, srcPtr, dstPtrSlot, dstLenSlot, dstCapSlot, zero fields
+    // Inline per stage for field-name fidelity.
+
+    // Stage 1
+    {
+        std::uint64_t len = src->f18;
+        std::uint64_t cap = src->f20;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->f8) : (void*)&src->f8;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->f8[0] = aligned;
+                self->f18[0] = len;
+                self->f18[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->f8[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->f18[0] = len;
+                self->f18[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->f18[0] = len;
+            self->f18[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->f8[0] = sp[0]; self->f8[1] = sp[1];
+        }
     }
-}
 
-L_0xbcd3c4e: {
-    void* r15 = (void*)r14; // placeholder: r15 held rax? Actually r15=rax(alloc?) 
-    (void)r15;
-    // mov rcx,r15; mov r15,rax; call sub_9bc830; mov rax,r15; jmp L_0xbcd36f9
-    std::uint64_t r12=0; (void)r12; sub_9bc830((void*)r12); // approximate
-    goto L_0xbcd36f9;
-}
-L_0xbcd36f9: {
-    // rcx = rax (alloc result 0?); aligned ptr path
-    // fallthrough to common store already handled? We'll just return
-    goto L_0xbcd3724;
-}
-L_0xbcd3724: {
-    // already stored above in success path; nothing
-    goto L_0xbcd373e;
-}
-L_0xbcd3d24: {
-    std::uint64_t r15=0; (void)r15; sub_9bc830((void*)r15);
-    __debugbreak();
-}
-
-L_0xbcd373e: {
-    // second string (src+0x28..)
-    std::memset(&self->f38, 0, 0x20); // movups [rsi+0x38],[rsi+0x28]
-    // actually zero both
-    self->f28[0]=self->f28[1]=0; self->f38[0]=self->f38[1]=0;
-    rbx = src->f38;
-    if (src->f40 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->f28; else r14 = (std::uint64_t)(std::uintptr_t)src + 0x28;
-    if ((std::int64_t)rbx < 0) sub_75720();
-    if (rbx > 0xF) goto L_0xbcd3791;
-    self->f38[0] = rbx;
-    self->f38[1] = 0xF; // capacity at +0x40 = f38[1]? offset 0x40 = f38[1] yes
-    // data ptr location rsi+0x28 = f28[0]; store src first 16 bytes
-    std::memcpy(&self->f28, (const void*)r14, 16);
-    goto L_0xbcd381f;
-}
-// To keep manageable, implement remaining four strings similarly by copying pattern via fallthrough? 
-// We'll just handle all via a generic loop? But must preserve calls. Instead replicate minimal: do remaining strings with same logic inline but concise.
-
-L_0xbcd3791: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    if (rdx >= 0xFFF) {
-        std::uint64_t r15sz = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, r15sz);
-        if (!rax) { sub_9bc830((void*)r12); r14=0; goto L_0xbcd3802; }
-        std::uint64_t p = ((std::uint64_t)rax + 0x27) & ~0x1FULL;
-        *((void**)(p-8)) = rax;
-        self->f28[0] = p;
-        self->f38[0] = rbx;
-        self->f38[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)p, (const void*)r14, rbx);
-    } else {
-        std::uint64_t r15sz = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, r15sz);
-        if (!rax) { sub_9bc830((void*)r12); r14=0; goto L_0xbcd3802; }
-        self->f28[0] = (std::uint64_t)rax;
-        self->f38[0] = rbx;
-        self->f38[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f28[0], (const void*)r14, rbx);
+    // Stage 2: zero 0x28..0x48
+    self->f28[0] = 0; self->f28[1] = 0; self->f38[0] = 0; self->f38[1] = 0;
+    {
+        std::uint64_t len = src->f38;
+        std::uint64_t cap = src->f40;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->f28) : (void*)&src->f28;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->f28[0] = aligned;
+                self->f38[0] = len;
+                self->f38[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->f28[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->f38[0] = len;
+                self->f38[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->f38[0] = len;
+            self->f38[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->f28[0] = sp[0]; self->f28[1] = sp[1];
+        }
     }
-    goto L_0xbcd381f;
-}
-L_0xbcd3802: {
-    goto L_0xbcd381f;
-}
 
-L_0xbcd381f: {
-    // third string src+0x48..0x60
-    self->f58[0]=self->f58[1]=0; self->f48[0]=self->f48[1]=0;
-    std::memset(&self->f48,0,0x20);
-    rbx = src->f58;
-    if (src->f60 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->f48; else r14 = (std::uint64_t)(std::uintptr_t)src + 0x48;
-    if ((std::int64_t)rbx < 0) sub_75720();
-    if (rbx > 0xF) goto L_0xbcd386e;
-    self->f58[0] = rbx;
-    self->f58[1] = 0xF;
-    std::memcpy(&self->f48, (const void*)r14, 16);
-    goto L_0xbcd38fc;
-}
-L_0xbcd386e: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    if (rdx >= 0xFFF) {
-        std::uint64_t sz = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd38df; }
-        std::uint64_t p = ((std::uint64_t)rax + 0x27) & ~0x1FULL;
-        *((void**)(p-8)) = rax;
-        self->f48[0] = p;
-        self->f58[0] = rbx;
-        self->f58[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)p, (const void*)r14, rbx);
-    } else {
-        std::uint64_t sz = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd38df; }
-        self->f48[0] = (std::uint64_t)rax;
-        self->f58[0] = rbx;
-        self->f58[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f48[0], (const void*)r14, rbx);
+    // Stage 3: zero 0x48..0x68
+    self->f48[0] = 0; self->f48[1] = 0; self->f58[0] = 0; self->f58[1] = 0;
+    {
+        std::uint64_t len = src->f58;
+        std::uint64_t cap = src->f60;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->f48) : (void*)&src->f48;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->f48[0] = aligned;
+                self->f58[0] = len;
+                self->f58[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->f48[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->f58[0] = len;
+                self->f58[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->f58[0] = len;
+            self->f58[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->f48[0] = sp[0]; self->f48[1] = sp[1];
+        }
     }
-    goto L_0xbcd38fc;
-}
-L_0xbcd38df: { goto L_0xbcd38fc; }
 
-L_0xbcd38fc: {
-    // fourth string src+0x68..0x80
-    self->f78[0]=self->f78[1]=0; self->f68[0]=self->f68[1]=0;
-    std::memset(&self->f68,0,0x20);
-    rbx = src->f78;
-    if (src->f80 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->f68; else r14 = (std::uint64_t)(std::uintptr_t)src + 0x68;
-    if ((std::int64_t)rbx < 0) sub_75720();
-    if (rbx > 0xF) goto L_0xbcd394d;
-    self->f78[0] = rbx;
-    self->f78[1] = 0xF;
-    std::memcpy(&self->f68, (const void*)r14, 16);
-    goto L_0xbcd39e2;
-}
-L_0xbcd394d: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    if (rdx >= 0xFFF) {
-        std::uint64_t sz = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd39be; }
-        std::uint64_t p = ((std::uint64_t)rax + 0x27) & ~0x1FULL;
-        *((void**)(p-8)) = rax;
-        self->f68[0] = p;
-        self->f78[0] = rbx;
-        self->f78[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)p, (const void*)r14, rbx);
-    } else {
-        std::uint64_t sz = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd39be; }
-        self->f68[0] = (std::uint64_t)rax;
-        self->f78[0] = rbx;
-        self->f78[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f68[0], (const void*)r14, rbx);
+    // Stage 4: zero 0x68..0x88
+    self->f68[0] = 0; self->f68[1] = 0; self->f78[0] = 0; self->f78[1] = 0;
+    {
+        std::uint64_t len = src->f78;
+        std::uint64_t cap = src->f80;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->f68) : (void*)&src->f68;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->f68[0] = aligned;
+                self->f78[0] = len;
+                self->f78[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->f68[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->f78[0] = len;
+                self->f78[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->f78[0] = len;
+            self->f78[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->f68[0] = sp[0]; self->f68[1] = sp[1];
+        }
     }
-    goto L_0xbcd39e2;
-}
-L_0xbcd39be: { goto L_0xbcd39e2; }
 
-L_0xbcd39e2: {
-    // fifth string src+0x88..0xa0
-    self->f98[0]=self->f98[1]=0; self->f88[0]=self->f88[1]=0;
-    std::memset(&self->f88,0,0x20);
-    rbx = src->f98;
-    if (src->fa0 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->f88; else r14 = (std::uint64_t)(std::uintptr_t)src + 0x88;
-    if ((std::int64_t)rbx < 0) sub_75720();
-    if (rbx > 0xF) goto L_0xbcd3a4c;
-    self->f98[0] = rbx;
-    self->f98[1] = 0xF;
-    std::memcpy(&self->f88, (const void*)r14, 16);
-    goto L_0xbcd3aea;
-}
-L_0xbcd3a4c: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    if (rdx >= 0xFFF) {
-        std::uint64_t sz = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd3abd; }
-        std::uint64_t p = ((std::uint64_t)rax + 0x27) & ~0x1FULL;
-        *((void**)(p-8)) = rax;
-        self->f88[0] = p;
-        self->f98[0] = rbx;
-        self->f98[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)p, (const void*)r14, rbx);
-    } else {
-        std::uint64_t sz = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd3abd; }
-        self->f88[0] = (std::uint64_t)(std::uintptr_t)rax;
-        self->f98[0] = rbx;
-        self->f98[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->f88[0], (const void*)r14, rbx);
+    // Stage 5: zero 0x88..0xa8
+    self->f88[0] = 0; self->f88[1] = 0; self->f98[0] = 0; self->f98[1] = 0;
+    {
+        std::uint64_t len = src->f98;
+        std::uint64_t cap = src->fa0;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->f88) : (void*)&src->f88;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->f88[0] = aligned;
+                self->f98[0] = len;
+                self->f98[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->f88[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->f98[0] = len;
+                self->f98[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->f98[0] = len;
+            self->f98[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->f88[0] = sp[0]; self->f88[1] = sp[1];
+        }
     }
-    goto L_0xbcd3aea;
-}
-L_0xbcd3abd: { goto L_0xbcd3aea; }
 
-L_0xbcd3aea: {
-    // sixth string src+0xa8..0xc0
-    self->fb8[0]=self->fb8[1]=0; self->fa8[0]=self->fa8[1]=0;
-    std::memset(&self->fa8,0,0x20);
-    rbx = src->fb8;
-    if (src->fc0 >= 0x10) r14 = (std::uint64_t)(std::uintptr_t)src->fa8; else r14 = (std::uint64_t)(std::uintptr_t)src + 0xa8;
-    if ((std::int64_t)rbx < 0) sub_75720();
-    if (rbx > 0xF) goto L_0xbcd3b50;
-    self->fb8[0] = rbx;
-    self->fb8[1] = 0xF;
-    std::memcpy(&self->fa8, (const void*)r14, 16);
-    goto L_0xbcd3beb;
-}
-L_0xbcd3b50: {
-    std::uint64_t rdx = rbx | 0xF;
-    std::uint64_t r12 = (rdx >= 0x17) ? rdx : 0x16;
-    if (rdx >= 0xFFF) {
-        std::uint64_t sz = r12 + 0x28;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd3bc5; }
-        std::uint64_t p = ((std::uint64_t)rax + 0x27) & ~0x1FULL;
-        *((void**)(p-8)) = rax;
-        self->fa8[0] = p;
-        self->fb8[0] = rbx;
-        self->fb8[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)p, (const void*)r14, rbx);
-    } else {
-        std::uint64_t sz = r12 + 1;
-        void* rax = reinterpret_cast<void*(*)(void*,std::size_t)>(_allocFn)(_allocObj, sz);
-        if (!rax) { sub_9bc830((void*)r12); goto L_0xbcd3bc5; }
-        self->fa8[0] = (std::uint64_t)(std::uintptr_t)rax;
-        self->fb8[0] = rbx;
-        self->fb8[1] = r12;
-        ++rbx;
-        sub_eec6ec0((void*)self->fa8[0], (const void*)r14, rbx);
+    // Stage 6: zero 0xa8..0xc8
+    self->fa8[0] = 0; self->fa8[1] = 0; self->fb8[0] = 0; self->fb8[1] = 0;
+    {
+        std::uint64_t len = src->fb8;
+        std::uint64_t cap = src->fc0;
+        void* srcPtr = (cap >= 0x10) ? reinterpret_cast<void*>(src->fa8) : (void*)&src->fa8;
+        if ((std::int64_t)len < 0) { sub_75720(); __assume(false); }
+        if (len > 0xF) {
+            std::uint64_t rdx = len | 0xF;
+            std::uint64_t size = (rdx >= 0x17) ? rdx : 0x16;
+            if (rdx >= 0xFFF) {
+                std::uint64_t allocSize = size + 0x28;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                std::uint64_t aligned = (reinterpret_cast<std::uintptr_t>(rax) + 0x27) & ~0x1FULL;
+                *reinterpret_cast<void**>(aligned - 8) = rax;
+                self->fa8[0] = aligned;
+                self->fb8[0] = len;
+                self->fb8[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(reinterpret_cast<void*>(aligned), srcPtr, cnt);
+            } else {
+                std::uint64_t allocSize = size + 1;
+                void* rax = reinterpret_cast<void*(*)(void*, std::size_t)>(allocFn)(allocObj, allocSize);
+                if (!rax) { sub_9bc830((void*)allocSize); __assume(false); }
+                self->fa8[0] = reinterpret_cast<std::uint64_t>(rax);
+                self->fb8[0] = len;
+                self->fb8[1] = size;
+                std::uint64_t cnt = len + 1;
+                sub_eec6ec0(rax, srcPtr, cnt);
+            }
+        } else {
+            self->fb8[0] = len;
+            self->fb8[1] = 0xF;
+            const std::uint64_t* sp = reinterpret_cast<const std::uint64_t*>(srcPtr);
+            self->fa8[0] = sp[0]; self->fa8[1] = sp[1];
+        }
     }
-    goto L_0xbcd3beb;
-}
-L_0xbcd3bc5: { goto L_0xbcd3beb; }
 
-L_0xbcd3beb: {
+    // 0xbcd3beb.. tail
     self->fc8 = src->fc8;
     self->fcc = src->fcc;
-    std::memcpy(&self->fd0, &src->fd0, 0x30); // movups three xmm
+    self->fd0[0] = src->fd0[0];
+    self->fd0[1] = src->fd0[1];
+    self->fe0[0] = src->fe0[0];
+    self->fe0[1] = src->fe0[1];
+    self->ff0[0] = src->ff0[0];
+    self->ff0[1] = src->ff0[1];
     self->f100 = src->f100;
-    return self;
-}
-
     return self;
 }
 

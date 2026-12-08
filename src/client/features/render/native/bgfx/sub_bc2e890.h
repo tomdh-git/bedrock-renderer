@@ -17,10 +17,8 @@
 // They are forward-declared here (namespace native) and called from the .cpp; each callee
 // is lifted by its own unit and links at the milestone gate.
 
-namespace native {
-void sub_e869ff0(uint8_t* dest, uint8_t* src);
-void sub_5669770(uint8_t* dest, uint8_t* src);
-} // namespace native
+#include "client/features/render/native/d3d12/sub_e869ff0.h"
+#include "client/features/render/native/passes/sub_5669770.h"
 
 namespace native::bgfx {
 

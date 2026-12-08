@@ -1,20 +1,12 @@
 ## NEXT
 DONE
-
 ## FILES
 src/client/features/render/native/helpers/sub_568ad40.h
 src/client/features/render/native/helpers/sub_568ad40.cpp
-docs/functions/568ad40.md (appended ## Reversed source (complete))
-
 ## LIFTCHECK
 GATE OK 0x568AD40
-cppsyntax: OK (syntax)
-liftcheck: LIFTCHECK OK 0x568ad40
-
 ## UNRESOLVED CALL
 none
-
-## Reversed source (summary)
-StringObj* sub_568ad40(StringObj* self, const SrcStringObj* src): builds a temporary via sub_568cbe0(&tmp, src), copies its 32-byte result block into self (+0x0/+0x10), zeroes the temp, then if capacity+1 >= 0x1000 takes the heap path: import slot 0xF9A8C78 when heap size >= 0x20, else sub_e935700(cap+0x28, heapSize), otherwise sub_e935700(nullptr,nullptr). Returns self.
-
+## DECISIONS
+sub_568ad40 is StringObj::operator=(const SrcStringObj&): it copies the 16-byte source block into a stack temp, calls sub_568cbe0(dest, src) to perform the real copy (which handles destination buffer cleanup via sub_e935700 / [0xF9A8C78] internally), then copies the result object back onto self and resets the temporary result block (data=0, size=0, capacity=0xF). The post-call capacity compare (0xF <u 0x10) is always true, so the sub_e935700 / [0xF9A8C78] paths reachable from this function are unreachable dead code. Offsetof static_assert layout checks are in the header; this file references them via the same structs. No game address is stored as an immediate: all game pointers go through sub_568cbe0 / gameData. Returns self (rax = rsi).
 CLOSES? YES

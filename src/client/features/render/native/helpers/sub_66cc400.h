@@ -234,6 +234,7 @@ static_assert(sizeof(BatchActorExtra) >= 0x10, "BatchActorExtra sizeof lower bou
 
 // Forward declaration of callee
 using sub_e869ff0_t = void(*)(void* dst, void* src);
+extern "C" void sub_e869ff0(void* dst, void* src);
 
 // Signature (x64 Microsoft ABI): rcx = dst (BatchActorDst*), rdx = src (BatchActorSrc*), r8 = extra (BatchActorExtra*)
 // Returns: dst pointer (rcx original value)

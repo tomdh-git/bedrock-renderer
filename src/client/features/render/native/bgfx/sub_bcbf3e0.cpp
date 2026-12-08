@@ -248,9 +248,9 @@ retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
     // 0xbcbf4c6..0xbcbf518: assign new buffer and fill with first_alloc pointer
     // 0xbcbf4c6  mov [rsi+0x18],rbx                            ; W a0+0x18 = second_alloc
     // 0xbcbf4ca  mov rax,rbx                                   
-    // 0xbcbf4cd  sub rax,0xFFFFFFFFFFFFFF80                    ; rax = second_alloc - 0x80
-    // 0xbcbf4d1  mov [rsi+0x20],rax                            ; W a0+0x20 = second_alloc - 0x80
-    // 0xbcbf4d5  mov [rsi+0x28],rax                            ; W a0+0x28 = second_alloc - 0x80
+    // 0xbcbf4cd  sub rax,0xFFFFFFFFFFFFFF80                    ; rax = second_alloc + 0x80
+    // 0xbcbf4d1  mov [rsi+0x20],rax                            ; W a0+0x20 = second_alloc + 0x80
+    // 0xbcbf4d5  mov [rsi+0x28],rax                            ; W a0+0x28 = second_alloc + 0x80
     // 0xbcbf4d9  mov [rbx],rdi                                 ; second_alloc[0] = first_alloc
     // 0xbcbf4dc  mov [rbx+8],rdi                               ; second_alloc[1] = first_alloc
     // 0xbcbf4e0  mov [rbx+0x10],rdi                            ; second_alloc[2] = first_alloc
@@ -267,7 +267,7 @@ retry_second_alloc:  // loc_bcbf48f / loc_bcbf542
     // 0xbcbf510  mov [rbx+0x68],rdi                            ; second_alloc[13] = first_alloc
     // 0xbcbf514  mov [rbx+0x78],rdi                            ; second_alloc[15] = first_alloc
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x18) = second_alloc;
-    void* buffer_base = static_cast<char*>(second_alloc) - 0x80;
+    void* buffer_base = static_cast<char*>(second_alloc) + 0x80;
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x20) = buffer_base;
     *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x28) = buffer_base;
 

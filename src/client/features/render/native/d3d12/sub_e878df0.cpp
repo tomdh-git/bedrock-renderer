@@ -81,7 +81,7 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
         if (used < 0x1000) {
             // 0xe878e9b  cmp rdx,0x1000 / 0xe878ea2  jb short 0xE878EC0
             // 0xe878ec0: call 0xE935700 (rcx=a0+0x18=0, rdx=used)
-            native::Boundary<void, void*, uint64_t>("sub_e935700")(s0->field18, used);  // 0xe878ec0  call 0xE935700
+            native::sub_e935700(reinterpret_cast<std::uint64_t>(s0->field18), used);  // 0xe878ec0  call 0xE935700
         } else {
             // 0xe878ea4..0xe878eb3: complex grow path
             // mov rax,[rcx-8]; add rcx,0xFFFFFFFFFFFFFFF8; sub rcx,rax; cmp rcx,0x20; jae 0xE878FB8
@@ -101,7 +101,7 @@ extern "C" void* sub_e878df0(void* a0, void* a1) {
             // 0xe878eb9  add rdx,0x27; 0xe878ebd  mov rcx,rax;
             // 0xe878ec0: call 0xE935700 (rcx=rax, rdx=used+0x27)
             used += 0x27;
-            native::Boundary<void, void*, uint64_t>("sub_e935700")(reinterpret_cast<void*>(rax_val), used); // 0xe878ec0  call 0xE935700
+            native::sub_e935700(rax_val, used); // 0xe878ec0  call 0xE935700
         }
     }
 

@@ -116,19 +116,19 @@ std::uint32_t sub_bc5b720(std::uintptr_t* ctx) {
             using Fn2 = void(*)(std::uintptr_t);
             const Fn2 func2 = reinterpret_cast<Fn2>(*reinterpret_cast<std::uintptr_t*>(vtable + 0x0));
             func2(ref_obj);
-        }
-        // 0xbc5b7d2  lock dec dword ptr [rdi+0xC]
-        // 0xbc5b7d6  jne short 0xBC5B7E8
-        std::uint32_t* refcount2 = reinterpret_cast<std::uint32_t*>(ref_obj + 0xC);
-        if (--(*refcount2) == 0) {
-            // 0xbc5b7d8  mov rax,[rdi]                 ; rax = *ref_obj (vtable)
-            // 0xbc5b7db  mov rax,[rax+8]               ; rax = vtable[1]
-            // 0xbc5b7df  mov rcx,rdi                   ; rcx = ref_obj
-            // 0xbc5b7e2  call qword ptr [0xF99FFA0]    ; guarded indirect call: call rax(rcx)
-            const std::uintptr_t vtable = *reinterpret_cast<std::uintptr_t*>(ref_obj);
-            using Fn3 = void(*)(std::uintptr_t);
-            const Fn3 func3 = reinterpret_cast<Fn3>(*reinterpret_cast<std::uintptr_t*>(vtable + 0x8));
-            func3(ref_obj);
+            // 0xbc5b7d2  lock dec dword ptr [rdi+0xC]
+            // 0xbc5b7d6  jne short 0xBC5B7E8
+            std::uint32_t* refcount2 = reinterpret_cast<std::uint32_t*>(ref_obj + 0xC);
+            if (--(*refcount2) == 0) {
+                // 0xbc5b7d8  mov rax,[rdi]                 ; rax = *ref_obj (vtable)
+                // 0xbc5b7db  mov rax,[rax+8]               ; rax = vtable[1]
+                // 0xbc5b7df  mov rcx,rdi                   ; rcx = ref_obj
+                // 0xbc5b7e2  call qword ptr [0xF99FFA0]    ; guarded indirect call: call rax(rcx)
+                const std::uintptr_t vtable2 = *reinterpret_cast<std::uintptr_t*>(ref_obj);
+                using Fn3 = void(*)(std::uintptr_t);
+                const Fn3 func3 = reinterpret_cast<Fn3>(*reinterpret_cast<std::uintptr_t*>(vtable2 + 0x8));
+                func3(ref_obj);
+            }
         }
     }
 
@@ -187,7 +187,7 @@ std::uint32_t sub_bc5b720(std::uintptr_t* ctx) {
     // 0xbc5b839  pop rdi
     // 0xbc5b83a  pop rsi
     // 0xbc5b83b  ret
-    return 0;
+    return static_cast<std::uint32_t>(str_size);
 }
 
 // Verbatim log of every call instruction in [0xbc5b720, 0xbc5b856) (rdis dis output, two spaces after the address):

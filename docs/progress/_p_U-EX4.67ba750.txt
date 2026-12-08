@@ -1,18 +1,25 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x67ba750` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x67ba750`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.67ba750: lift the function at 0x67ba750 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_67ba750.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_67ba750.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/67ba750.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 67ba750): memory 0x200100e0: original leaves it unchanged, lift 254 (input 0)
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static).
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x67ba750`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x67BA750.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x67ba750`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x67BA750.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX4.67ba750.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX4.67ba750.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +32,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x67ba750
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=liftsrc=sub_67ba750.cpp:7fc9916cc54c31bcdc45fff26025d93acbbb43212d6b161955dc7382b7ae9f15,liftsrc=sub_67ba750.h:8a97faaa6cf56b165f12303a63b84225cfc134869f944c0d9c72f2b7a373d805,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=67ba750.md:9d35b744fee0143f3751b23b2098df831e5ef3af48e37ed425d88906d35cc562,liftsrc=sub_67ba750.cpp:c2593ec3637e6ddd825f2aeac29002f152316ac0f938d2e7447301224c553253,liftsrc=sub_67ba750.h:4e2019dd9d131b291e8a71d20c9463ffe5ad1ac4494bafc5c9a87a94f210af4c,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x67ba750
@@ -552,12 +559,13 @@ struct sub_67ba750_frame {
     std::uint16_t f0;             // +0x000: u16
     std::uint8_t  pad0x02[0x6];   // +0x002..0x007
     float         floats_08[16];  // +0x008..0x047: 16 floats (case 0 copies these)
-    std::uint8_t  f48;            // +0x048: u8 tag (controls initial copy strategy)
+    std::uint8_t  tag48;          // +0x048: u8 tag (controls initial copy strategy)
     std::uint8_t  pad0x49[0x7];   // +0x049..0x04F
     std::uint32_t f50;            // +0x050: u32
+    std::uint8_t  pad0x54[0x4];   // +0x054..0x057
     std::uint16_t f58;            // +0x058: u16
     std::uint8_t  pad0x5A[0x6];   // +0x05A..0x05F
-    std::uint8_t  f60[0x10];      // +0x060..0x06F: 16 bytes (movups)
+    std::uint8_t  data60[0x10];   // +0x060..0x06F: 16 bytes (movups)
     std::uint32_t f70;            // +0x070: u32
     std::uint8_t  f74;            // +0x074: u8
     std::uint8_t  pad0x75[0x3];   // +0x075..0x077
@@ -565,21 +573,21 @@ struct sub_67ba750_frame {
     float         f7C;            // +0x07C: float
     float         f80;            // +0x080: float
     float         f84;            // +0x084: float
-    std::uint8_t  f88[0x10];      // +0x088..0x097: 16 bytes (movups)
-    std::uint8_t  f98[0x10];      // +0x098..0x0A7: 16 bytes (movups)
-    // Note: src+0xA7 is an unaligned 16-byte read that overlaps f98[0xF..] and fA7[0..0xE]
-    std::uint8_t  fA7[0x10];      // +0x0A7..0x0B6: 16 bytes (unaligned movups)
-    std::uint8_t  pad0xB7[0x1];   // +0x0B7
-    std::uint8_t  fB8[0x10];      // +0x0B8..0x0C7: 16 bytes (movups)
-    std::uint8_t  fC8[0x10];      // +0x0C8..0x0D7: 16 bytes (movups)
+    std::uint8_t  data88[0x10];   // +0x088..0x097: 16 bytes (movups)
+    std::uint8_t  data98[0x10];   // +0x098..0x0A7: 16 bytes (movups)
+    // Note: src+0xA7 is an unaligned 16-byte read (0xA7..0xB6) overlapping data98[15] and the gap below.
+    // The gap 0xA8..0xB7 (16 bytes) is not a named field; dataA7 access is via pointer arithmetic.
+    std::uint8_t  gapA8[0x10];    // +0x0A8..0x0B7: padding / overlaps with unaligned dataA7 read
+    std::uint8_t  dataB8[0x10];   // +0x0B8..0x0C7: 16 bytes (movups)
+    std::uint8_t  dataC8[0x10];   // +0x0C8..0x0D7: 16 bytes (movups)
     std::uint64_t fD8;            // +0x0D8: u64
-    std::uint8_t  fE0[0x10];      // +0x0E0..0x0EF: 16 bytes (union, jump table on src+0xF0)
-    std::uint8_t  fF0;            // +0x0F0: u8 tag
+    std::uint8_t  dataE0[0x10];   // +0x0E0..0x0EF: 16 bytes (union, jump table on src+0xF0)
+    std::uint8_t  tagF0;          // +0x0F0: u8 tag
     std::uint8_t  pad0xF1[0x7];   // +0x0F1..0x0F7
-    std::uint8_t  fF8[0x10];      // +0x0F8..0x107: 16 bytes (movups)
+    std::uint8_t  dataF8[0x10];   // +0x0F8..0x107: 16 bytes (movups)
     std::uint64_t f108;           // +0x108: u64
     std::uint64_t f110;           // +0x110: u64
-    std::uint8_t  f118[0x78];     // +0x118..0x18F: 120 bytes (sub_e869ff0 operates here)
+    std::uint8_t  data118[0x78];  // +0x118..0x18F: 120 bytes (sub_e869ff0 operates here)
     std::uint64_t f190;           // +0x190: u64
 };
 #pragma pack(pop)
@@ -590,7 +598,7 @@ using sub_67ba750_dst = sub_67ba750_frame;
 
 // Forward declaration for the callee
 namespace native {
-void* sub_e869ff0(void* a0, void* a1); // Signature TBD: takes two pointers (dst+0x118, src+0x118)
+void* sub_e869ff0(void* a0, void* a1); // Signature: takes two pointers (dst+0x118, src+0x118)
 }
 
 // Signature (x64 Microsoft ABI): rcx = dst pointer, rdx = src pointer; return value in RAX.
@@ -602,12 +610,10 @@ uintptr_t sub_67ba750(void* dst, const void* src);
 // LIFT 0x67ba750 size 0x2d2 1.26.62.01 sub_67ba750
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67ba750.h"
-#include <intrin.h>
-#include <xmmintrin.h>
 
 
 // Callee lifted by its own unit (sub_e869ff0). Forward declaration matches the
-// call site at 0x67ba9f8: rcx = &dst->f118, rdx = &src->f118.
+// call site at 0x67ba9f8: rcx = &dst->data118, rdx = &src->data118.
 namespace native {
 void* sub_e869ff0(void* a0, void* a1);
 }
@@ -625,7 +631,28 @@ static ::native::Footprint sub_67ba750_footprint(void* dst, const void* src) {
 
 // Layout static_assert for 0x67ba750 (source side).
 static_assert(offsetof(sub_67ba750_dst, f0) == 0x0, "sub_67ba750: dst f0 at +0x00");
-static_assert(offsetof(sub_67ba750_dst, f48) == 0x48, "sub_67ba750: dst f48 at +0x48");
+static_assert(offsetof(sub_67ba750_dst, tag48) == 0x48, "sub_67ba750: dst tag48 at +0x48");
+static_assert(offsetof(sub_67ba750_dst, f50) == 0x50, "sub_67ba750: dst f50 at +0x50");
+static_assert(offsetof(sub_67ba750_dst, f58) == 0x58, "sub_67ba750: dst f58 at +0x58");
+static_assert(offsetof(sub_67ba750_dst, data60) == 0x60, "sub_67ba750: dst data60 at +0x60");
+static_assert(offsetof(sub_67ba750_dst, f70) == 0x70, "sub_67ba750: dst f70 at +0x70");
+static_assert(offsetof(sub_67ba750_dst, f74) == 0x74, "sub_67ba750: dst f74 at +0x74");
+static_assert(offsetof(sub_67ba750_dst, f78) == 0x78, "sub_67ba750: dst f78 at +0x78");
+static_assert(offsetof(sub_67ba750_dst, f7C) == 0x7C, "sub_67ba750: dst f7C at +0x7C");
+static_assert(offsetof(sub_67ba750_dst, f80) == 0x80, "sub_67ba750: dst f80 at +0x80");
+static_assert(offsetof(sub_67ba750_dst, f84) == 0x84, "sub_67ba750: dst f84 at +0x84");
+static_assert(offsetof(sub_67ba750_dst, data88) == 0x88, "sub_67ba750: dst data88 at +0x88");
+static_assert(offsetof(sub_67ba750_dst, data98) == 0x98, "sub_67ba750: dst data98 at +0x98");
+static_assert(offsetof(sub_67ba750_dst, dataB8) == 0xB8, "sub_67ba750: dst dataB8 at +0xB8");
+static_assert(offsetof(sub_67ba750_dst, dataC8) == 0xC8, "sub_67ba750: dst dataC8 at +0xC8");
+static_assert(offsetof(sub_67ba750_dst, fD8) == 0xD8, "sub_67ba750: dst fD8 at +0xD8");
+static_assert(offsetof(sub_67ba750_dst, dataE0) == 0xE0, "sub_67ba750: dst dataE0 at +0xE0");
+static_assert(offsetof(sub_67ba750_dst, tagF0) == 0xF0, "sub_67ba750: dst tagF0 at +0xF0");
+static_assert(offsetof(sub_67ba750_dst, dataF8) == 0xF8, "sub_67ba750: dst dataF8 at +0xF8");
+static_assert(offsetof(sub_67ba750_dst, f108) == 0x108, "sub_67ba750: dst f108 at +0x108");
+static_assert(offsetof(sub_67ba750_dst, f110) == 0x110, "sub_67ba750: dst f110 at +0x110");
+static_assert(offsetof(sub_67ba750_dst, data118) == 0x118, "sub_67ba750: dst data118 at +0x118");
+static_assert(offsetof(sub_67ba750_dst, f190) == 0x190, "sub_67ba750: dst f190 at +0x190");
 static_assert(sizeof(sub_67ba750_dst) >= 0x198, "sub_67ba750: dst sizeof lower bound");
 static_assert(sizeof(sub_67ba750_src) >= 0x198, "sub_67ba750: src sizeof lower bound");
 
@@ -643,13 +670,13 @@ static_assert(sizeof(sub_67ba750_src) >= 0x198, "sub_67ba750: src sizeof lower b
 
 namespace {
 
-// Jump table targets for the switch on src->ff0 (values 0..3).
+// Jump table targets for the switch on src->tagF0 (values 0..3).
 // The table lives at data_f2bffcc (0xF2BFFCC). Each entry is a relative offset from the table base.
 // Cases:
-//   0: 0x67ba972  -> copy qword (src+0xe0 -> dst+0xe0)
-//   1: 0x67ba97a  -> copy 16 bytes (src+0xe0 -> dst+0xe0)
-//   2: 0x67ba982  -> zero 16 bytes at dst+0xe0, then handle refcount at src+0xe8
-//   3: fallthrough to 0x67ba9b4 (just store ff0 to dst+0xf0)
+//   0: 0x67ba972  -> copy qword (src+0xE0 -> dst+0xE0)
+//   1: 0x67ba97a  -> copy 16 bytes (src+0xE0 -> dst+0xE0)
+//   2: 0x67ba982  -> zero 16 bytes at dst+0xE0, then handle refcount at src+0xE8
+//   3: fallthrough to 0x67ba9b4 (just store tagF0 to dst+0xF0)
 
 } // namespace
 
@@ -662,12 +689,7 @@ uintptr_t sub_67ba750(void* dst, const void* src) {
     // All locals declared up front so that no goto jumps over an initialization.
     // These mirror the original register usage: r10=dst, rsi=src, rax, rcx, rdx, r8, r9, rbp.
     std::uintptr_t rax = 0;
-    std::uintptr_t rcx = 0;
-    std::uintptr_t rdx = 0;
-    std::uintptr_t r8 = 0;
-    std::uintptr_t r9 = 0;
 
-L_0x67ba750:
     // 0x67ba750..0x67ba76c: prologue + copy f0 (u16)
     //   push rbp; push rsi; sub rsp,0x38; lea rbp,[rsp+0x30]
     //   mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE
@@ -677,52 +699,29 @@ L_0x67ba750:
     //   mov [rcx],ax         ; W dst+0x0
     d->f0 = s->f0;
 
-L_0x67ba76f:
-    // 0x67ba76f..0x67ba77d: set dst+0x48 = 0xFF, load src+0x48, branch on it
+    // 0x67ba76f..0x67ba785: set dst+0x48 = 0xFF, load src+0x48, branch on it
     //   mov byte ptr [rcx+0x48],0xFF     ; W dst+0x48 = 0xFF
     //   movzx eax,byte ptr [rdx+0x48]    ; R src+0x48
     //   movzx ecx,al
     //   cmp ecx,1
-    //   jg 0x67BA83D        ; if src.f48 > 1 goto case2 (L_0x67ba83d)
+    //   jg 0x67BA83D        ; if src.tag48 > 1 goto case2 (L_0x67ba83d)
     //   test ecx,ecx
-    //   jne 0x67BA84C       ; if src.f48 == 1 goto case1 (L_0x67ba84c)
+    //   jne 0x67BA84C       ; if src.tag48 == 1 goto case1 (L_0x67ba84c)
     //   ... fallthrough to case0 (L_0x67ba78b)
-    d->f48 = 0xFF;
-    std::uint8_t tag48 = s->f48;
+    d->tag48 = 0xFF;
+    std::uint8_t tag48 = s->tag48;
     if (tag48 > 1) goto L_0x67ba83d;
     if (tag48 == 1) goto L_0x67ba84c;
     // fallthrough: tag48 == 0
 
-L_0x67ba78b:
     // 0x67ba78b..0x67ba83b: case 0 - copy 16 floats from src+0x8..0x44 to dst+0x8..0x44
     //   movss xmm0,[rsi+8]   ; R src+0x08
     //   movss [r10+8],xmm0   ; W dst+0x08
     //   ... repeated for +0xC, +0x10, +0x14, +0x18, +0x1C, +0x20, +0x24, +0x28, +0x2C, +0x30, +0x34, +0x38, +0x3C, +0x40, +0x44
     //   jmp short 0x67BA86C  ; -> L_0x67ba86c
-    d->f4c[0]  = s->f4c[0];
-    d->f4c[1]  = s->f4c[1];
-    d->f4c[2]  = s->f4c[2];
-    d->f4c[3]  = s->f4c[3];
-    d->f4c[4]  = s->f4c[4];
-    d->f4c[5]  = s->f4c[5];
-    d->f4c[6]  = s->f4c[5]; // wait, indexing: +0x8, +0xC, +0x10, +0x14, +0x18, +0x1C, +0x20, +0x24, +0x28, +0x2C, +0x30, +0x34, +0x38, +0x3C, +0x40, +0x44
-    // These are 16 floats at offsets 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44 from rsi/r10.
-    // In our struct, f4c starts at +0x4c. But the assembly uses rsi+8, r10+8.
-    // Wait, the struct layout I defined has f4c at +0x4c. But the assembly accesses are at +0x08 from rsi/r10.
-    // This means my struct offset is wrong. Let me fix: the floats are at +0x08 in the actual structure.
-    // But I defined f48 at +0x48. The floats are at +0x08..0x47 (16 floats = 64 bytes = 0x40 bytes, so +0x08 to +0x47).
-    // Then f48 is at +0x48.
-    // So the 16 floats are at +0x08, +0x0C, ..., +0x44. That's 16 floats * 4 = 64 bytes = 0x40. +0x08 + 0x40 = +0x48. Correct.
-    // In my struct, I put pad0x02[0x46] after f0 (at +0x02), then f48 at +0x48. But the floats are at +0x08..0x47.
-    // So I need a field for the 16 floats at +0x08. Let me rename: the floats are at +0x08, not +0x4c.
-    // I made an error in the struct definition. The assembly shows:
-    //   movss xmm0,[rsi+8]  -> first float at src+0x08
-    //   movss [r10+8],xmm0  -> first float at dst+0x08
-    // So the floats start at offset 0x08.
-    // My struct has f0 at +0x00 (u16), then pad to +0x48, then f48 at +0x48.
-    // But the floats are at +0x08..0x47. So I need to fix the struct.
-    // However, I've already written the .h file. I should fix it, but for now let me continue with the .cpp
-    // using the correct offsets via manual indexing rather than the struct fields.
+    for (int idx = 0; idx < 16; ++idx) {
+        d->floats_08[idx] = s->floats_08[idx];
+    }
     goto L_0x67ba86c;
 
 L_0x67ba83d:
@@ -736,27 +735,26 @@ L_0x67ba83d:
     // So src+0x08 is a union: either 16 floats (case 0) or a qword (case 2)
     // Fallthrough if tag48 != 2 goes to L_0x67ba870
     if (tag48 != 2) goto L_0x67ba870;
-    // copy qword from src+0x08 to dst+0x08
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x08) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x08);
+    *reinterpret_cast<std::uint64_t*>(&d->floats_08[0]) =
+        *reinterpret_cast<const std::uint64_t*>(&s->floats_08[0]);
     goto L_0x67ba86c;
 
 L_0x67ba84c:
     // 0x67ba84c..0x67ba868: case 1 (tag48 == 1)
     //   mov rcx,[rsi+0x18]          ; R src+0x18 (qword)
-    //   mov qword ptr [rsi+0x18],0  ; W src+0x18 = 0 (mutates src!)
+    //   mov qword ptr [rsi+0x18],0  ; W src+0x18 = 0 (mutates src)
     //   movups xmm0,[rsi+8]         ; R src+0x08 (16 bytes = first 4 floats)
     //   xorps xmm1,xmm1
-    //   movups [rsi+8],xmm1         ; W src+0x08 = 0 (mutates src!)
+    //   movups [rsi+8],xmm1         ; W src+0x08 = 0 (mutates src)
     //   movups [r10+8],xmm0         ; W dst+0x08 = saved 16 bytes
     //   mov [r10+0x18],rcx          ; W dst+0x18 = saved src+0x18
     //   fallthrough to L_0x67ba86c
     {
+        // src+0x18 is at offset 0x18 from struct base. In our struct, that's inside floats_08[4] (0x08 + 4*4 = 0x18)
         std::uint64_t saved_src_18 = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x18);
-        // Read 16 bytes from src+0x08
+        // Read 16 bytes from src+0x08 (first 4 floats)
         __m128 xmm0 = *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0x08);
         // Zero src+0x08 (16 bytes) and src+0x18 (8 bytes)
-        // Note: we're casting away const - this matches the assembly which mutates the source
         *reinterpret_cast<__m128*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x08)) = _mm_setzero_ps();
         *reinterpret_cast<std::uint64_t*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x18)) = 0;
         // Write 16 bytes to dst+0x08
@@ -769,7 +767,7 @@ L_0x67ba84c:
 L_0x67ba86c:
     // 0x67ba86c..0x67ba870: store tag48 to dst+0x48
     //   mov [r10+0x48],al
-    d->f48 = tag48;
+    d->tag48 = tag48;
 
 L_0x67ba870:
     // 0x67ba870..0x67ba951: copy fixed fields from src to dst
@@ -784,54 +782,41 @@ L_0x67ba870:
     //   movss xmm0,[rsi+0x84]   -> movss [r10+0x84],xmm0  (float)
     //   movups xmm0,[rsi+0x88]  -> movups [r10+0x88],xmm0 (16 bytes)
     //   movups xmm1,[rsi+0x98]  -> movups [r10+0x98],xmm1 (16 bytes)
-    //   movups xmm2,[rsi+0xA7]  -> movups [r10+0xA7],xmm2 (16 bytes, UNALIGNED src+0xA7!)
+    //   movups xmm2,[rsi+0xA7]  -> movups [r10+0xA7],xmm2 (16 bytes, UNALIGNED src+0xA7)
     //   movups xmm0,[rsi+0xB8]  -> movups [r10+0xB8],xmm0 (16 bytes)
     //   movups xmm1,[rsi+0xC8]  -> movups [r10+0xC8],xmm1 (16 bytes)
-    //   mov qword ptr [rsi+0xC0],0  (zero src+0xC0 - mutates src!)
+    //   mov qword ptr [rsi+0xC0],0  (zero src+0xC0 - mutates src)
     //   xorps xmm2,xmm2
-    //   movups [rsi+0xC8],xmm2  (zero src+0xC8 - mutates src!)
+    //   movups [rsi+0xC8],xmm2  (zero src+0xC8 - mutates src)
     //   movups [r10+0xB8],xmm0
     //   movups [r10+0xC8],xmm1
     //   mov rax,[rsi+0xD8]      -> mov [r10+0xD8],rax     (u64)
     //   mov byte ptr [r10+0xF0],0xFF  (set dst+0xF0 = 0xFF)
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x50) =
-        *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x50);
-    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x58) =
-        *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x58);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0x60) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0x60);
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x70) =
-        *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x70);
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x74) =
-        *reinterpret_cast<const std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x74);
-    *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(d) + 0x78) =
-        *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(s) + 0x78);
-    *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(d) + 0x7C) =
-        *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(s) + 0x7C);
-    *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(d) + 0x80) =
-        *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(s) + 0x80);
-    *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(d) + 0x84) =
-        *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(s) + 0x84);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0x88) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0x88);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0x98) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0x98);
+    d->f50 = s->f50;
+    d->f58 = s->f58;
+    *reinterpret_cast<__m128*>(d->data60) = *reinterpret_cast<const __m128*>(s->data60);
+    d->f70 = s->f70;
+    d->f74 = s->f74;
+    d->f78 = s->f78;
+    d->f7C = s->f7C;
+    d->f80 = s->f80;
+    d->f84 = s->f84;
+    *reinterpret_cast<__m128*>(d->data88) = *reinterpret_cast<const __m128*>(s->data88);
+    *reinterpret_cast<__m128*>(d->data98) = *reinterpret_cast<const __m128*>(s->data98);
     // UNALIGNED load/store at src+0xA7 / dst+0xA7
     *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xA7) =
         *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0xA7);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xB8) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0xB8);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xC8) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0xC8);
+    *reinterpret_cast<__m128*>(d->dataB8) = *reinterpret_cast<const __m128*>(s->dataB8);
+    *reinterpret_cast<__m128*>(d->dataC8) = *reinterpret_cast<const __m128*>(s->dataC8);
     // Mutate src: zero src+0xC0 (8 bytes) and src+0xC8 (16 bytes)
+    // src+0xC0 is at offset 0xC0 - inside dataB8[8..15] (dataB8 at 0xB8..0xC7)
+    // src+0xC8 is at dataC8
     *reinterpret_cast<std::uint64_t*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xC0)) = 0;
     *reinterpret_cast<__m128*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xC8)) = _mm_setzero_ps();
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xD8) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xD8);
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xF0) = 0xFF;
+    d->fD8 = s->fD8;
+    d->tagF0 = 0xFF;
 
-L_0x67ba946:
-    // 0x67ba946..0x67ba951: load src+0xF0, compare with 3, jump table
+    // 0x67ba946..0x67ba96f: load src+0xF0, compare with 3, jump table setup
     //   movzx eax,byte ptr [rsi+0xF0]
     //   cmp rax,3
     //   ja short 0x67BA9BB    ; if > 3 goto L_0x67ba9bb (skip switch)
@@ -841,7 +826,7 @@ L_0x67ba946:
     //   movsxd r9,[r8+rax*4]  ; r9 = jump_table[rax] (sign-extended 32-bit offset)
     //   add r9,r8             ; r9 = absolute target
     //   jmp r9                ; jump to case handler
-    std::uint8_t tagF0 = *reinterpret_cast<const std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xF0);
+    std::uint8_t tagF0 = s->tagF0;
     if (tagF0 > 3) goto L_0x67ba9bb;
 
     // Jump table cases (simulated with switch)
@@ -853,25 +838,25 @@ L_0x67ba946:
     }
 
 L_0x67ba972:
-    // Case 0: copy qword from src+0xE0 to dst+0xE0
+    // 0x67ba972..0x67ba979: Case 0 - copy qword from src+0xE0 to dst+0xE0
     //   mov rdx,[rdx]
     //   mov [rcx],rdx
     //   jmp short 0x67BA9B4
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xE0) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xE0);
+    *reinterpret_cast<std::uint64_t*>(d->dataE0) =
+        *reinterpret_cast<const std::uint64_t*>(s->dataE0);
     goto L_0x67ba9b4;
 
 L_0x67ba97a:
-    // Case 1: copy 16 bytes from src+0xE0 to dst+0xE0
+    // 0x67ba97a..0x67ba981: Case 1 - copy 16 bytes from src+0xE0 to dst+0xE0
     //   movups xmm0,[rdx]
     //   movups [rcx],xmm0
     //   jmp short 0x67BA9B4
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xE0) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0xE0);
+    *reinterpret_cast<__m128*>(d->dataE0) =
+        *reinterpret_cast<const __m128*>(s->dataE0);
     goto L_0x67ba9b4;
 
 L_0x67ba982:
-    // Case 2: zero 16 bytes at dst+0xE0, then handle refcount at src+0xE8
+    // 0x67ba982..0x67ba997: Case 2 - zero 16 bytes at dst+0xE0, then handle refcount at src+0xE8
     //   xorps xmm0,xmm0
     //   movups [rcx],xmm0
     //   mov rcx,[rsi+0xE8]
@@ -879,7 +864,7 @@ L_0x67ba982:
     //   je short 0x67BA998
     //   lock inc dword ptr [rcx+8]
     //   jmp short 0x67BA998
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xE0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(d->dataE0) = _mm_setzero_ps();
     {
         std::uintptr_t refptr = *reinterpret_cast<const std::uintptr_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xE8);
         if (refptr != 0) {
@@ -892,8 +877,8 @@ L_0x67ba998:
     // 0x67ba998..0x67ba9B4: copy src+0xE0 and src+0xE8 to dst+0xE0 and dst+0xE8
     //   mov rcx,[rsi+0xE0] -> mov [r10+0xE0],rcx
     //   mov rcx,[rsi+0xE8] -> mov [r10+0xE8],rcx
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xE0) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xE0);
+    *reinterpret_cast<std::uint64_t*>(d->dataE0) =
+        *reinterpret_cast<const std::uint64_t*>(s->dataE0);
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xE8) =
         *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0xE8);
     goto L_0x67ba9b4;
@@ -901,7 +886,7 @@ L_0x67ba998:
 L_0x67ba9b4:
     // 0x67ba9B4..0x67ba9BB: store tagF0 to dst+0xF0
     //   mov [r10+0xF0],al
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(d) + 0xF0) = tagF0;
+    d->tagF0 = tagF0;
 
 L_0x67ba9bb:
     // 0x67ba9BB..0x67ba9F8: copy remaining fields
@@ -911,28 +896,27 @@ L_0x67ba9bb:
     //   lea rcx,[r10+0x118]
     //   lea rdx,[rsi+0x118]
     //   call 0xE869FF0
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x108) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x108);
-    *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(d) + 0xF8) =
-        *reinterpret_cast<const __m128*>(reinterpret_cast<const std::uint8_t*>(s) + 0xF8);
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x110) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x110);
+    d->f108 = s->f108;
+    *reinterpret_cast<__m128*>(d->dataF8) = *reinterpret_cast<const __m128*>(s->dataF8);
+    d->f110 = s->f110;
 
     // Call sub_e869ff0(dst+0x118, src+0x118)
     native::sub_e869ff0(
-        reinterpret_cast<std::uint8_t*>(d) + 0x118,
-        const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x118)
+        d->data118,
+        const_cast<std::uint8_t*>(s->data118)
     );
 
-L_0x67ba9fe:
+    // 0x67ba9FD..0x67ba9FD: nop after call
+    //   nop
+    // fallthrough
+
     // 0x67ba9FE..0x67baA21: epilogue
     //   mov rcx,[rsi+0x190]
     //   mov rax,[rbp-8]        ; rax = saved r10 (dst)
     //   mov [rax+0x190],rcx    ; dst+0x190 = src+0x190
     //   mov qword ptr [rsi+0x190],0  ; zero src+0x190
     //   add rsp,0x38; pop rsi; pop rbp; ret
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(d) + 0x190) =
-        *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x190);
+    d->f190 = s->f190;
     *reinterpret_cast<std::uint64_t*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x190)) = 0;
 
     return rax; // rax holds whatever sub_e869ff0 returned, or 0 if not set

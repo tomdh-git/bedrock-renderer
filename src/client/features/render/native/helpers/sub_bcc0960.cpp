@@ -105,7 +105,7 @@ void sub_bcc0960(void* self, void* arg) {
     ecx = native::gameData<std::uint32_t>(0x128767C8);
     rcx = tls[ecx];
     eax = native::gameData<std::uint32_t>(0x128CC420);
-    if (eax > reinterpret_cast<sub_bcc0960_rcx*>(rcx)->f4) goto L_0xbcc0e30;
+    if ((std::int32_t)eax > (std::int32_t)reinterpret_cast<sub_bcc0960_rcx*>(rcx)->f4) goto L_0xbcc0e30;
     goto L_0xbcc09a8;
 
     // 0xbcc09a8..0xbcc09cd: basic block 1

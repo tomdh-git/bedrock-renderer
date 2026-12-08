@@ -55,6 +55,8 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     std::uintptr_t rax = 0;
     std::uint32_t edx32 = 0;
     ReadbackBuffer* r15 = nullptr;
+    std::uintptr_t child = 0;
+    std::uintptr_t result = 0;
 
     // 0xe8150f0  push r15
     // 0xe8150f2  push r14
@@ -219,7 +221,7 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     {
         void* cmdq = self->command_queue;
         sub_e82d960(reinterpret_cast<char*>(cmdq) + 0x14458, reinterpret_cast<void*>(reinterpret_cast<HeapPageTableNode*>(cmdq)->page_flags), ebp, 0x800);
-        std::uintptr_t child = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(r14)));
+        child = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<void*>(r14)));
         if (child == 0) goto L_0xe815267;
     }
     // fallthrough to block 14
@@ -229,7 +231,7 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     // 0xe815260  call 0x45EB90
     // 0xe815265  jmp short 0xE81528E
     L_0xe815258:;
-    sub_45eb90(reinterpret_cast<void*>(r14), reinterpret_cast<void*>(&stk.stack_canary));
+    sub_45eb90(reinterpret_cast<void*>(child), reinterpret_cast<void*>(&stk.stack_canary));
     goto L_0xe81528e;
 
     // 0xe815267..0xe81528e: basic block 15
@@ -277,18 +279,24 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     L_0xe81528e:;
     {
         void* d3d12_device = self->d3d12_device;
-        void* vslot130 = *reinterpret_cast<void**>(reinterpret_cast<char*>(d3d12_device) + 0x130);
+        void* vtable = *reinterpret_cast<void**>(d3d12_device);
+        void* vslot130 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable) + 0x130);
         stk.saved_rsp_offset = reinterpret_cast<std::uintptr_t>(&stk.vtable_slot_130);
-        stk.saved_r8_ptr = reinterpret_cast<std::uintptr_t>(&stk.texture_offset);
+        stk.saved_r8_ptr = reinterpret_cast<std::uintptr_t>(&stk.saved_f8);
         stk.saved_rdx_ptr = reinterpret_cast<std::uintptr_t>(&stk.saved_10c);
         stk.saved_r9d = reinterpret_cast<std::uintptr_t>(reinterpret_cast<char*>(&stk) + 0x110);
         stk.saved_rcx = 0;
-        auto fn130 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, void*, void*, void*, std::uintptr_t, void*, void*, void*, void*)>(vslot130);
-        fn130(d3d12_device, reinterpret_cast<void*>(&stk.stack_canary), &stk.vtable_slot_130, &stk.texture_offset, 0, reinterpret_cast<void*>(reinterpret_cast<char*>(&stk) + 0x110), reinterpret_cast<void*>(&stk.saved_10c), &stk.texture_offset, &stk.vtable_slot_130);
+        auto fn130 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, void*, std::uint32_t, std::uint32_t, std::uintptr_t, void*, void*, void*, void*)>(vslot130);
+        fn130(d3d12_device, reinterpret_cast<void*>(&stk.stack_canary), static_cast<std::uint32_t>(ebx), 1u, 0,
+              reinterpret_cast<void*>(reinterpret_cast<char*>(&stk) + 0x110),
+              reinterpret_cast<void*>(&stk.saved_10c),
+              reinterpret_cast<void*>(&stk.saved_f8),
+              reinterpret_cast<void*>(&stk.vtable_slot_130));
         stk.saved_rdx_ptr = static_cast<std::uintptr_t>(stk.stack_cookie_xor);
-        stk.saved_rcx = reinterpret_cast<std::uintptr_t>(stk.vtable_slot_130);
+        stk.saved_rcx = 0;
         stk.saved_r9d = 0x400;
-        sub_e815590(self, &stk.readback_request_ptr, reinterpret_cast<const char*>(native::imageBase() + 0xF84849C), 3, stk.vtable_slot_130, 0x400, static_cast<std::uint32_t>(stk.stack_cookie_xor), &stk.texture_offset, &stk.vtable_slot_130);
+        result = sub_e815590(self, &stk.readback_request_ptr, reinterpret_cast<const char*>(native::imageBase() + 0xF84849C), 3, nullptr, 0x400, static_cast<std::uint32_t>(stk.stack_cookie_xor),
+              reinterpret_cast<void*>(&stk.saved_f8), reinterpret_cast<void*>(&stk.vtable_slot_130));
         r15 = reinterpret_cast<ReadbackBuffer*>(stk.readback_request_ptr);
         if (r15 == nullptr) goto L_0xe81554e;
     }
@@ -379,12 +387,17 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
         void* cmdq2 = self->command_queue;
         std::uint64_t pf_val = reinterpret_cast<HeapPageTableNode*>(cmdq2)->page_flags;
         void* pf = reinterpret_cast<void*>(pf_val);
-        void* vslot80 = *reinterpret_cast<void**>(reinterpret_cast<char*>(pf) + 0x80);
+        void* vpf = *reinterpret_cast<void**>(pf);
+        void* vslot80 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vpf) + 0x80);
         stk.saved_rdx_ptr = reinterpret_cast<std::uintptr_t>(&stk.heap_node_ptr);
         stk.saved_r8_ptr = reinterpret_cast<std::uintptr_t>(&stk.readback_result_ptr);
         stk.saved_rcx = 0;
-        auto fn80 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, void*, void*, void*, std::uintptr_t, void*, void*, void*, void*)>(vslot80);
-        fn80(pf, reinterpret_cast<void*>(&stk.readback_request_ptr), nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr);
+        auto fn80 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, void*, std::uint32_t, std::uint32_t, std::uintptr_t, void*, void*, void*, void*)>(vslot80);
+        fn80(pf, reinterpret_cast<void*>(&stk.readback_request_ptr), 0u, 0u, 0,
+              reinterpret_cast<void*>(&stk.readback_result_ptr),
+              reinterpret_cast<void*>(&stk.heap_node_ptr),
+              reinterpret_cast<void*>(&stk.saved_f8),
+              reinterpret_cast<void*>(&stk.vtable_slot_130));
         void* vtable_self = *reinterpret_cast<void**>(self);
         void* vslot1e8 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable_self) + 0x1E8);
         auto fn1e8 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, std::uint32_t)>(vslot1e8);
@@ -397,23 +410,23 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
         std::uint32_t cl = ebx & 0x1F;
         r12d >>= cl;
         std::uint32_t ebp2 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(r14) + 0xA0);
-        r12d = (r12d > 1u) ? 1u : 0u;
+        if (r12d == 0u) r12d = 1u;
         ebp2 >>= cl;
-        ebp2 = (ebp2 > 1u) ? 1u : 0u;
+        if (ebp2 == 0u) ebp2 = 1u;
+        ebp = ebp2;
         std::uint8_t page_level = reinterpret_cast<HeapPageTableNode*>(r14)->page_level;
         std::uint8_t al = sub_ebd1570(page_level);
         std::uint32_t r14d = static_cast<std::uint32_t>(al);
         r14d *= r12d;
         r14d >>= 3;
-        std::uint32_t ebx2 = stk.saved_f8;
+        r14 = (r14 & 0xFFFFFFFF00000000ULL) | static_cast<std::uintptr_t>(r14d);
+        std::uint32_t ebx2 = static_cast<std::uint32_t>(stk.saved_f8);
         if (ebx2 >= r14d) ebx2 = r14d;
+        ebx = ebx2;
         stk.loop_counter = 0;
-        std::uint64_t eax_mul = static_cast<std::uint64_t>(r14d) * ebp2;
-        stk.temp_storage_70 = eax_mul;
-        void* vtable_r15 = *reinterpret_cast<void**>(r15);
-        void* vslot40 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable_r15) + 0x40);
-        auto fn40 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, void*, void*, void*, std::uintptr_t, void*, void*, void*, void*)>(vslot40);
-        fn40(r15, reinterpret_cast<void*>(&stk.loop_counter), &stk.texture_offset, nullptr, 0, nullptr, nullptr, nullptr, nullptr);
+        std::uint32_t eax_mul = r14d * ebp2;
+        stk.temp_storage_70 = static_cast<std::uint64_t>(eax_mul);
+        // ebx now = 0 (stk.saved_f8 is 0); keep for sub_ebce390 count
     }
 
     // 0xe8154e0..0xe815503: basic block 18
@@ -426,10 +439,20 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     // 0xe8154fc  add rdi,r14
     // 0xe8154ff  dec ebp
     // 0xe815501  jne short 0xE8154E0
+    {
+        void* vtable_r15 = *reinterpret_cast<void**>(r15);
+        void* vslot40 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable_r15) + 0x40);
+        auto fn40 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*, std::uint32_t, void*, void*, std::uintptr_t, void*, void*, void*, void*)>(vslot40);
+        fn40(r15, 0u, reinterpret_cast<void*>(&stk.loop_counter), reinterpret_cast<void*>(&stk.texture_offset), 0,
+              reinterpret_cast<void*>(&stk.readback_result_ptr),
+              reinterpret_cast<void*>(&stk.heap_node_ptr),
+              reinterpret_cast<void*>(&stk.saved_f8),
+              reinterpret_cast<void*>(&stk.vtable_slot_130));
+    }
     L_0xe8154e0:;
     {
         sub_ebce390(reinterpret_cast<void*>(rdi), ebx);
-        stk.texture_offset += 0;
+        stk.texture_offset += stk.readback_extra;
         rdi += r14;
         ebp--;
         if (ebp != 0) goto L_0xe8154e0;
@@ -478,7 +501,7 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
         void* vtable_r15c = *reinterpret_cast<void**>(r15);
         void* vslot10 = *reinterpret_cast<void**>(reinterpret_cast<char*>(vtable_r15c) + 0x10);
         auto fn10 = reinterpret_cast<std::uintptr_t(__stdcall*)(void*)>(vslot10);
-        fn10(r15);
+        result = fn10(r15);
     }
 
     // 0xe81554e..0xe815565: basic block 22
@@ -497,7 +520,7 @@ std::uintptr_t sub_e8150f0(RendererContextD3D12* self, std::uint32_t a1, Texture
     // 0xe815565  add rsp,0x170
     // ... pops and ret
     L_0xe815565:;
-    return stk_cookie;
+    return result;
 
     // 0xe815577..0xe815588: basic block 24
     // 0xe815577  mov rcx,[rsp+0x168]

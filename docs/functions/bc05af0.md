@@ -226,3 +226,6 @@ Struct layouts (matching MSVC x64 std::string with SSO):
 - RenderStringSrc (source): _Ptr at +0x00, _BufOrPtr2 at +0x08, _Mysize at +0x18, _Myres at +0x20
 
 Static assertions in header verify all offsets and minimum sizes.
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_bc05af0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bc05af0.h. static_assert verified in .cpp.

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bc752f0, reverse-engineered from the disassembly

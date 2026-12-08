@@ -1,19 +1,22 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
 struct sub_ab49c0_rcx {
-    std::uint64_t f0[2];
-    std::uint64_t f10[2];
-    std::uint64_t f20[2];
-    std::uint64_t f30[2];
+    float f0[4];
+    float f10[4];
+    float f20[4];
+    float f30[4];
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_ab49c0_rdx {
-    std::uint64_t f0[2];
+    float f0[4];
     double f10;
     double f18;
     double f20;

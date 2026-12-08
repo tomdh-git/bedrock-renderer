@@ -92,20 +92,20 @@ inline void ResetBuf(void** pFirst, void** pLast, void** pEnd, uint64_t& g) {
 0xe81a4e6  call qword ptr [0xF99FFA0]
 0xe81a51d  call qword ptr [0xF99FFA0]
 #endif
-// no unresolved calls: every call target is sub_eea6040, a loader-resolved CFG thunk
-// (`jmp rax`, data slot 0xF99FFA0) classified `vendor` in docs/data/native_boundary.tsv; the
-// preloaded rax (this object's allocator vtable entry) is the effective callee.
+// every call target is sub_eea6040, a loader-resolved CFG thunk (`jmp rax`, data slot
+// 0xF99FFA0) classified `vendor` in docs/data/native_boundary.tsv; the preloaded rax (this
+// object's allocator vtable entry) is the effective callee.
 
 extern "C" void sub_e81a0c0(void* rcx) {
     auto* self = reinterpret_cast<native::d3d12::S81a0c0*>(rcx);   // rsi = this
 
     // 0xe81a0c0..0xe81a0f8: push regs; rdx=this->vecA_first; walk list calling obj->vtable[2]
     //   on each node->[8] object; advance via node+0x10.
-    //   0xe81a0cb  mov rdx,[rcx+0x48]
-    //   0xe81a0cf  mov rdi,[rdx]
+    //   0xe81a0cb  mov rdx,[rcx+0x48]   rdx = vecA_first (buffer begin)
+    //   0xe81a0cf  mov rdi,[rdx]        rdi = *(begin) = list head
     //   0xe81a0d5  je 0xE81A16D   (head == 0)
     //   0xe81a0eb  call qword ptr [0xF99FFA0]   (obj->vtable[2], obj = node->[8])
-    void* node = *reinterpret_cast<void**>(reinterpret_cast<char*>(&self->vecA_first));
+    void* node = *reinterpret_cast<void**>(self->vecA_first);
     if (node) {
         do {
             uint64_t obj = *reinterpret_cast<uint64_t*>(reinterpret_cast<char*>(node) + 8);
@@ -118,11 +118,11 @@ extern "C" void sub_e81a0c0(void* rcx) {
 
     // 0xe81a0fa..0xe81a120: g = allocator; free every node of the same list; g reloaded per node.
     //   0xe81a0fa  mov rdx,[rsi+0x48]
-    //   0xe81a0fe  mov r8,[rdx]
+    //   0xe81a0fe  mov r8,[rdx]        r8 = *(begin) = list head
     //   0xe81a101  mov rcx,[0x12ADF800]
     //   0xe81a10b  je 0xE81A174   (head == 0)
     uint64_t g = native::gameData<uint64_t>(0x12ADF800U);
-    FreeList(g, *reinterpret_cast<void**>(reinterpret_cast<char*>(&self->vecA_first)));
+    FreeList(g, *reinterpret_cast<void**>(self->vecA_first));
 
     // 0xe81a174..0xe81a2de: reset vecA buffer (first/last/end at +0x48/+0x50/+0x58).
     //   0xe81a174  mov [rsi+0x50],rdx
@@ -134,9 +134,9 @@ extern "C" void sub_e81a0c0(void* rcx) {
 
     // 0xe81a2d6..0xe81a347: g = allocator; free every node of the vecB list (this+0x68).
     //   0xe81a2d6  mov rdx,[rsi+0x68]
-    //   0xe81a2ea  mov r8,[rdx]
+    //   0xe81a2ea  mov r8,[rdx]        r8 = *(begin) = list head
     //   0xe81a321  call qword ptr [0xF99FFA0]   (free node)
-    FreeList(g, *reinterpret_cast<void**>(reinterpret_cast<char*>(&self->vecB_first)));
+    FreeList(g, *reinterpret_cast<void**>(self->vecB_first));
 
     // 0xe81a34b..0xe81a4ae: reset vecB buffer (first/last/end at +0x68/+0x70/+0x78).
     //   0xe81a34b  mov [rsi+0x70],rdx

@@ -141,8 +141,10 @@ static_assert(offsetof(sub_67bfa60_rsp, f50) == 0x50, "sub_0x67bfa60 rsp+0x50 fi
 static_assert(sizeof(sub_67bfa60_rsp) >= 0x51, "sub_0x67bfa60 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI): rcx = destination object, rdx = source object,
-// r8 = pointer stored at f10, r9 = low 16 bits stored at f58. Returns the
+// r8 = pointer stored at f10, r9 = low 16 bits stored at f58, and the first
+// stack argument ([rbp+0x40] = entry rsp+0x28) stored at f90. Returns the
 // destination pointer ([rbp-0x10], saved from rcx before the call).
-uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3);
+uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3,
+                      std::uint32_t a4);
 
 } // namespace native::helpers

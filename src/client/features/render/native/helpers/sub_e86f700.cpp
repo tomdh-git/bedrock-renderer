@@ -266,8 +266,8 @@ uintptr_t sub_e86f700(void* self, uint8_t key, const void* value) {
     rsp_p20 = &search_key;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(rbx_ptr), rbp_m50);
 
-    sub_e86eef0(rsi, reinterpret_cast<void*>(rbp_m28_u), reinterpret_cast<void*>(rbp_m38_u),
-                reinterpret_cast<void*>(rbp_p8_u), rsp_p20);
+    sub_e86eef0(rsi, reinterpret_cast<void*>(&rbp_m28_u), reinterpret_cast<void*>(&rbp_m38_u),
+                reinterpret_cast<void*>(&rbp_p8_u), rsp_p20);
     rsi = reinterpret_cast<sub_e86f700_rsi*>(rbp_m20);
     if (rsi->f18 == 1) goto L_0xe86f8b8;
     goto L_0xe86f90c;
@@ -335,8 +335,8 @@ uintptr_t sub_e86f700(void* self, uint8_t key, const void* value) {
     rbp_p8_u = rax_u;
     rbp_p10_u = rdx_alloc_u;
     rsp_p20 = &search_key;
-    sub_e86eef0(rsi, reinterpret_cast<void*>(rbp_m28_u), reinterpret_cast<void*>(rbp_p8_u),
-                reinterpret_cast<void*>(rbp_m10), rsp_p20);
+    sub_e86eef0(rsi, reinterpret_cast<void*>(&rbp_m28_u), reinterpret_cast<void*>(&rbp_p8_u),
+                reinterpret_cast<void*>(&rbp_m10), rsp_p20);
     rsi = reinterpret_cast<sub_e86f700_rsi*>(rbp_m20);
     if (rsi->f18 != 1) goto L_0xe86fb3f;
     goto L_0xe86f97d;

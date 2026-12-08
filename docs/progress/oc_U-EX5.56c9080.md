@@ -2,10 +2,8 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_56c9080.cpp
-- src/client/features/render/native/helpers/sub_56c9080.h
-- docs/functions/56c9080.md
-- docs/progress/oc_U-EX5.56c9080.md
+src/client/features/render/native/helpers/sub_56c9080.h
+src/client/features/render/native/helpers/sub_56c9080.cpp
 
 ## LIFTCHECK
 GATE OK 0x56C9080

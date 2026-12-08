@@ -1,7 +1,7 @@
 ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x56cf500` print GATE OK by finishing the three files below, then write the result file. Nothing else.
 Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
 Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
-A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x56cf500`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x56cf500`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
 
 UNIT U-EX5.56cf500: lift the function at 0x56cf500 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
@@ -11,6 +11,9 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * docs/functions/56cf500.md  dossier skeleton with a ## DECISIONS section.
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+FINISHED NEAR-TWIN: sub_56cdb70 has passed the check and its instruction sequence is 82% the same as yours. Read src/client/features/render/native/helpers/sub_56cdb70.h and src/client/features/render/native/helpers/sub_56cdb70.cpp (one turn), reuse their structure, types and statements, and change every address, callee, offset and constant to match YOUR listing; do not translate from nothing.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 56cf500): memory 0x200b2dc5: original leaves 0, lift it unchanged (input 13)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -993,10 +996,15 @@ static_assert(offsetof(sub_56cf500_rsp, f20) == 0x20, "sub_0x56cf500 rsp+0x20 fi
 static_assert(offsetof(sub_56cf500_rsp, f80) == 0x80, "sub_0x56cf500 rsp+0x80 field");
 static_assert(sizeof(sub_56cf500_rsp) >= 0x81, "sub_0x56cf500 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI) reconstructed from the prologue and the argument
+// registers/stack slots the body reads: a1=RCX, a2=RDX, a3=R8, a4=R9; a10 and a11
+// are the two stack arguments at [rbp+0x408]/[rbp+0x410]. The body never reads a2,
+// a5..a9. Result is returned in AL (1). The layout asserts above are the
+// compile-time check for every field read or written.
 // 0x56cf500  push rbp; 0x56cf501  push r14; 0x56cf503  push rsi; 0x56cf504  push rdi
-uintptr_t sub_56cf500(void* self);   // [open] signature placeholder (return type, arg types TBD)
+bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
+                 void* a5, void* a6, void* a7, void* a8,
+                 void* a9, void* a10, void* a11);
 
 } // namespace native::helpers
 
@@ -1007,11 +1015,31 @@ uintptr_t sub_56cf500(void* self);   // [open] signature placeholder (return typ
 
 #include <cstdint>
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
+
+extern "C" {
+void sub_568ad40(void* out, void* src);
+void sub_e935700(std::uint64_t a1, std::uint64_t a2);
+void sub_78ed0();
+void* sub_9bc830(std::uint64_t size);
+void* sub_76a8a0(void* out, const void* src);
+void sub_655cea0(void* ptr);
+std::uintptr_t sub_56d03a0(void* self);
+void* sub_56d27f0(void* builder, void* input, std::uint32_t kind);
+}
 
 namespace native::helpers {
 
+struct Vec16 { std::uint64_t lo, hi; };
+inline Vec16 load16(const void* p) { Vec16 v; std::memcpy(&v, p, sizeof v); return v; }
+inline void store16(void* p, const Vec16& v) { std::memcpy(p, &v, sizeof v); }
+inline void copy16(void* dst, const void* src) { std::memcpy(dst, src, sizeof(Vec16)); }
+inline void zero16(void* p) { const Vec16 z{}; std::memcpy(p, &z, sizeof z); }
+
 LIFT_FN(sub_56cf500, "sub_56cf500", 0x56cf500, sub_56cf500, nullptr);
+
+static_assert(sizeof(sub_56cf500_rbp) >= 0x418, "sub_56cf500 stack frame layout");
 
 // Verbatim call instructions from the disassembly of [0x56cf500, 0x56cfb85) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -1035,7 +1063,39 @@ LIFT_FN(sub_56cf500, "sub_56cf500", 0x56cf500, sub_56cf500, nullptr);
 // Ranges: every instruction of [0x56cf500, 0x56cfb85) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_56cf500(void* self) {
+bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
+                 void* a5, void* a6, void* a7, void* a8,
+                 void* a9, void* a10, void* a11) {
+    (void)a2; (void)a5; (void)a8; (void)a9; (void)a10; (void)a11;
+    alignas(16) std::uint8_t frame[0x430];
+    std::uint8_t* const rbp = frame + 0x80;
+    void* rdi = nullptr;
+    void* rsi = nullptr;
+    void* rbx = nullptr;
+    const sub_56cf500_rbx* rbxs = nullptr;
+    const std::uint8_t* cfg = nullptr;
+    Vec16 xmm6{}, xmm7{}, xmm8{}, xmm9{}, xmm10{}, xmm11{}, xmm12{}, xmm13{}, xmm14{}, xmm15{};
+    std::uint32_t eax90 = 0;
+    std::uint64_t rax = 0;
+    void* rcx = nullptr;
+    void* allocObj = nullptr;
+    void** allocVt = nullptr;
+    void* p8 = nullptr;
+    void* p9 = nullptr;
+    void* pA = nullptr;
+    std::uint8_t* pObj = nullptr;
+    std::uint8_t* pR14 = nullptr;
+    std::uint8_t* p168 = nullptr;
+    void* pDx = nullptr;
+    Vec16 v16{};
+    std::uint64_t u64a = 0;
+    std::uint64_t rax140 = 0;
+    std::uint64_t rax2e8 = 0;
+    void* pDel = nullptr;
+    std::uint64_t nDel = 0;
+    std::uint64_t hDel = 0;
+    std::uintptr_t dDel = 0;
+    void* pRet = nullptr;
     // 0x56cf500..0x56cf645: basic block 0
     // 0x56cf500  push rbp
     // 0x56cf501  push r14
@@ -1092,16 +1152,41 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cf643  jb short 0x56CF648
     // -> if ? <u 0x10 goto L_0x56cf648
     // -> if ? >=u 0x10 goto L_0x56cf645
-    // [open] translate statements for this block
+    rdi = a3;
+    rsi = a1;
+    cfg = (const std::uint8_t*)a4;
+    xmm6 = load16(cfg + 0x00);
+    xmm7 = load16(cfg + 0x10);
+    xmm8 = load16(cfg + 0x20);
+    xmm9 = load16(cfg + 0x30);
+    xmm10 = load16(cfg + 0x40);
+    xmm11 = load16(cfg + 0x50);
+    xmm12 = load16(cfg + 0x60);
+    xmm13 = load16(cfg + 0x70);
+    eax90 = *(const std::uint32_t*)(cfg + 0x90);
+    *(std::uint32_t*)(rbp + 0x2E0) = eax90;
+    copy16(rbp + 0x2D0, cfg + 0x80);
+    xmm14 = load16(cfg + 0x94);
+    xmm15 = load16(cfg + 0xA4);
+    copy16(rbp + 0xE0, cfg + 0xB4);
+    copy16(rbp + 0xF0, cfg + 0xC4);
+    copy16(rbp + 0x100, cfg + 0xD4);
+    copy16(rbp + 0x110, cfg + 0xE4);
+    copy16(rbp + 0x120, cfg + 0xF4);
+    copy16(rbp + 0x130, cfg + 0x104);
+    copy16(rbp + 0xD0, cfg + 0x114);
+    rbx = a6;
+    rbxs = (const sub_56cf500_rbx*)rbx;
+    rax = *(const std::uint64_t*)((const std::uint8_t*)rbx + 0x10);
+    rcx = rbx;
+    if (rbxs->f18 < 0x10) goto L_0x56cf648;
     L_0x56cf500:;
-    __debugbreak(); // [open] NOT LIFTED block 0
 
     // 0x56cf645..0x56cf648: basic block 1
     // 0x56cf645  mov rcx,[rbx]
     // -> if fallthrough goto L_0x56cf648
-    // [open] translate statements for this block
+    rcx = *(void**)((std::uint8_t*)rbx);
     L_0x56cf645:;
-    __debugbreak(); // [open] NOT LIFTED block 1
 
     // 0x56cf648..0x56cf743: basic block 2
     // 0x56cf648  mov [rbp+0x260],rcx
@@ -1148,9 +1233,34 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cf73d  je 0x56CFB5B
     // -> if ret@56cf730 == 0 goto L_0x56cfb5b
     // -> if ret@56cf730 != 0 goto L_0x56cf743
-    // [open] translate statements for this block
     L_0x56cf648:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    *(void**)(rbp + 0x260) = rcx;
+    *(std::uint64_t*)(rbp + 0x268) = rax;
+    sub_568ad40((void*)(rbp + 0x2E8), (void*)(rbp + 0x260));
+    copy16(rbp + 0x140, rbp + 0x2E8);
+    copy16(rbp + 0x150, rbp + 0x2F8);
+    *(std::uint64_t*)(rbp + 0x2F8) = 0;
+    *(std::uint64_t*)(rbp + 0x300) = 0xF;
+    *(std::uint8_t*)(rbp + 0x2E8) = 0;
+    copy16(rbp + 0x160, rdi);
+    *(std::uint64_t*)(rbp + 0x170) = *(const std::uint64_t*)((const std::uint8_t*)rdi + 0x10);
+    zero16((std::uint8_t*)rdi + 8);
+    zero16(rbp + 0x178);
+    *(std::uint64_t*)(rbp + 0x188) = 0;
+    *(std::uint8_t*)(rbp + 0x190) = *(const std::uint8_t*)((const std::uint8_t*)rdi + 0x30);
+    rax = *(const std::uint64_t*)((const std::uint8_t*)rdi + 0x58);
+    *(std::uint64_t*)((std::uint8_t*)rdi + 0x58) = 0;
+    copy16(rbp + 0x198, (const std::uint8_t*)rdi + 0x38);
+    v16 = load16((const std::uint8_t*)rdi + 0x48);
+    zero16((std::uint8_t*)rdi + 0x48);
+    store16(rbp + 0x1A8, v16);
+    *(std::uint64_t*)(rbp + 0x1B8) = rax;
+    copy16(rbp + 0x1C0, (const std::uint8_t*)rdi + 0x60);
+    *(std::uint64_t*)(rbp + 0x208) = 0;
+    allocObj = native::gameData<void*>(0x1233E1A8);
+    allocVt = *(void***)allocObj;
+    rdi = ((void*(*)(void*, std::uintptr_t))allocVt[1])(allocObj, 0x130);
+    if (rdi == nullptr) goto L_0x56cfb5b;
 
     // 0x56cf743..0x56cf80d: basic block 3
     // 0x56cf743  lea rax,[0xF25CB40]
@@ -1187,9 +1297,32 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cf807  jne 0x56CFB55
     // -> if ? != 0x0 goto L_0x56cfb55
     // -> if ? == 0x0 goto L_0x56cf80d
-    // [open] translate statements for this block
     L_0x56cf743:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    pObj = (std::uint8_t*)rdi;
+    {
+        static volatile std::uint32_t kF25CB40 = 0xF25CB40;
+        *(void**)pObj = (void*)(native::imageBase() + kF25CB40);
+    }
+    store16(pObj + 0x08, xmm6);
+    store16(pObj + 0x18, xmm7);
+    store16(pObj + 0x28, xmm8);
+    store16(pObj + 0x38, xmm9);
+    store16(pObj + 0x48, xmm10);
+    store16(pObj + 0x58, xmm11);
+    store16(pObj + 0x68, xmm12);
+    store16(pObj + 0x78, xmm13);
+    copy16(pObj + 0x88, rbp + 0x2D0);
+    *(std::uint32_t*)(pObj + 0x98) = *(const std::uint32_t*)(rbp + 0x2E0);
+    store16(pObj + 0x9C, xmm14);
+    store16(pObj + 0xAC, xmm15);
+    copy16(pObj + 0xBC, rbp + 0xE0);
+    copy16(pObj + 0xCC, rbp + 0xF0);
+    copy16(pObj + 0xDC, rbp + 0x100);
+    copy16(pObj + 0xEC, rbp + 0x110);
+    copy16(pObj + 0xFC, rbp + 0x120);
+    copy16(pObj + 0x10C, rbp + 0x130);
+    copy16(pObj + 0x11C, rbp + 0xD0);
+    if (*(const std::uint64_t*)(rbp + 0x208) != 0) goto L_0x56cfb55;
 
     // 0x56cf80d..0x56cf9ad: basic block 4
     // 0x56cf80d  mov [rbp+0x208],rdi
@@ -1258,17 +1391,63 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cf9ab  je short 0x56CF9B3
     // -> if ret@56cf730 == &stk-0x638 goto L_0x56cf9b3
     // -> if ret@56cf730 != &stk-0x638 goto L_0x56cf9ad
-    // [open] translate statements for this block
     L_0x56cf80d:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    *(void**)(rbp + 0x208) = rdi;
+    sub_76a8a0(rbp + 0x2A0, rbx);
+    pDx = a7;
+    p168 = rbp + 0x168;
+    pA = *(void**)(rbp + 0x2A0);
+    p8 = *(void**)(rbp + 0x2A8);
+    p9 = *(void**)(rbp + 0x2B0);
+    *(std::uint8_t*)(rbp + 0x2A8) = 0;
+    *(std::uint64_t*)(rbp + 0x298) = 0;
+    *(void**)(rbp + 0x278) = p8;
+    *(void**)(rbp + 0x280) = p9;
+    *(void**)(rbp + 0x270) = pA;
+    pR14 = rbp + 0x248;
+    copy16(pR14, pDx);
+    *(std::uint64_t*)(pR14 + 0x10) = *(const std::uint64_t*)((const std::uint8_t*)pDx + 0x10);
+    *(std::uint64_t*)(rbp + 0x288) = 0;
+    *(std::uint64_t*)(rbp + 0x290) = 0xF;
+    *(std::uint8_t*)(rbp + 0x278) = 0;
+    *(std::uint64_t*)(rbp + 0x240) = 0;
+    *(std::uint8_t*)(rbp + 0x220) = (std::uint8_t)(std::uintptr_t)p8;
+    *(std::uint64_t*)(rbp + 0x221) = *(const std::uint64_t*)(rbp + 0x279);
+    *(void**)(rbp + 0x228) = p9;
+    v16 = load16(rbp + 0x2B8);
+    *(std::uint64_t*)(rbp + 0x2B8) = 0;
+    *(std::uint64_t*)(rbp + 0x2C0) = 0xF;
+    store16(rbp + 0x230, v16);
+    *(void**)(rbp + 0x218) = pA;
+    copy16(rbp - 0x50, rbp + 0x140);
+    copy16(rbp - 0x40, rbp + 0x150);
+    *(std::uint64_t*)(rbp + 0x150) = 0;
+    *(std::uint64_t*)(rbp + 0x158) = 0xF;
+    *(std::uint8_t*)(rbp + 0x140) = 0;
+    copy16(rbp - 0x30, rbp + 0x160);
+    *(std::uint64_t*)(rbp - 0x20) = *(const std::uint64_t*)(rbp + 0x170);
+    zero16(p168);
+    zero16(rbp - 0x18);
+    *(std::uint64_t*)(rbp - 8) = 0;
+    *(std::uint8_t*)(rbp) = *(const std::uint8_t*)(rbp + 0x190);
+    u64a = *(const std::uint64_t*)(rbp + 0x1B8);
+    *(std::uint64_t*)(rbp + 0x1B8) = 0;
+    copy16(rbp + 8, rbp + 0x198);
+    v16 = load16(rbp + 0x1A8);
+    zero16(rbp + 0x1A8);
+    store16(rbp + 0x18, v16);
+    *(std::uint64_t*)(rbp + 0x28) = u64a;
+    copy16(rbp + 0x30, p168 + 0x58);
+    *(std::uint64_t*)(rbp + 0x78) = 0;
+    if (rdi == (void*)(rbp + 0x1D0)) goto L_0x56cf9b3;
 
     // 0x56cf9ad..0x56cf9b3: basic block 5
     // 0x56cf9ad  mov [rbp+0x78],rdi
     // 0x56cf9b1  jmp short 0x56CF9DD
     // -> if jmp goto L_0x56cf9dd
-    // [open] translate statements for this block
     L_0x56cf9ad:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    *(void**)(rbp + 0x78) = rdi;
+    goto L_0x56cf9dd;
 
     // 0x56cf9b3..0x56cf9dd: basic block 6
     // 0x56cf9b3  lea rdx,[rbp+0x40]
@@ -1283,9 +1462,13 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cf9d5  xor edx,edx
     // 0x56cf9d7  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0x56cf9dd
-    // [open] translate statements for this block
     L_0x56cf9b3:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    pDx = rbp + 0x40;
+    allocVt = *(void***)rdi;
+    pRet = ((void*(*)(void*, void*))allocVt[1])(rdi, pDx);
+    *(void**)(rbp + 0x78) = pRet;
+    allocVt = *(void***)rdi;
+    ((void(*)(void*, std::uintptr_t))allocVt[4])(rdi, 0);
 
     // 0x56cf9dd..0x56cfa7a: basic block 7
     // 0x56cf9dd  mov qword ptr [rbp+0x208],0
@@ -1317,9 +1500,23 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfa78  jb short 0x56CFAB2
     // -> if ? <u 0x10 goto L_0x56cfab2
     // -> if ? >=u 0x10 goto L_0x56cfa7a
-    // [open] translate statements for this block
     L_0x56cf9dd:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    *(std::uint64_t*)(rbp + 0x208) = 0;
+    *(std::uint64_t*)(rbp + 0xA8) = 0;
+    copy16(rbp + 0x88, pR14 - 0x28);
+    copy16(rbp + 0x98, pR14 - 0x18);
+    *(std::uint64_t*)(rbp + 0x230) = 0;
+    *(std::uint64_t*)(rbp + 0x238) = 0xF;
+    *(std::uint8_t*)(rbp + 0x220) = 0;
+    *(std::uint64_t*)(rbp + 0x80) = (std::uint64_t)(std::uintptr_t)rbx;
+    copy16(rbp + 0xB0, pR14);
+    *(std::uint64_t*)(rbp + 0xC0) = *(const std::uint64_t*)(pR14 + 0x10);
+    sub_56d27f0(rsi, rbp - 0x50, 0);
+    rsi = rbp + 0x160;
+    sub_56d03a0(rbp - 0x50);
+    sub_655cea0(rsi);
+    rax140 = *(const std::uint64_t*)(rbp + 0x158);
+    if (rax140 < 0x10) goto L_0x56cfab2;
 
     // 0x56cfa7a..0x56cfa8e: basic block 8
     // 0x56cfa7a  mov rcx,[rbp+0x140]
@@ -1328,9 +1525,10 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfa8c  jb short 0x56CFAAD
     // -> if ? <u 0x1000 goto L_0x56cfaad
     // -> if ? >=u 0x1000 goto L_0x56cfa8e
-    // [open] translate statements for this block
     L_0x56cfa7a:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    pDel = *(void**)(rbp + 0x140);
+    nDel = rax140 + 1;
+    if (nDel < 0x1000) goto L_0x56cfaad;
 
     // 0x56cfa8e..0x56cfaa3: basic block 9
     // 0x56cfa8e  mov r8,[rcx-8]
@@ -1340,25 +1538,27 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfa9d  jae 0x56CFB6B
     // -> if ? >=u 0x20 goto L_0x56cfb6b
     // -> if ? <u 0x20 goto L_0x56cfaa3
-    // [open] translate statements for this block
     L_0x56cfa8e:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    hDel = *(const std::uint64_t*)((const std::uint8_t*)pDel - 8);
+    pDel = (std::uint8_t*)pDel - 8;
+    dDel = (std::uintptr_t)pDel - hDel;
+    if (dDel >= 0x20) goto L_0x56cfb6b;
 
     // 0x56cfaa3..0x56cfaad: basic block 10
     // 0x56cfaa3  add rax,0x28
     // 0x56cfaa7  mov rdx,rax
     // 0x56cfaaa  mov rcx,r8
     // -> if fallthrough goto L_0x56cfaad
-    // [open] translate statements for this block
     L_0x56cfaa3:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    rax140 += 0x28;
+    nDel = rax140;
+    pDel = (void*)hDel;
 
     // 0x56cfaad..0x56cfab2: basic block 11
     // 0x56cfaad  call 0xE935700
     // -> if fallthrough goto L_0x56cfab2
-    // [open] translate statements for this block
     L_0x56cfaad:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    sub_e935700(reinterpret_cast<std::uint64_t>(pDel), nDel);
 
     // 0x56cfab2..0x56cfabf: basic block 12
     // 0x56cfab2  mov rax,[rbp+0x300]
@@ -1366,9 +1566,9 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfabd  jb short 0x56CFAF7
     // -> if ? <u 0x10 goto L_0x56cfaf7
     // -> if ? >=u 0x10 goto L_0x56cfabf
-    // [open] translate statements for this block
     L_0x56cfab2:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    rax2e8 = *(const std::uint64_t*)(rbp + 0x300);
+    if (rax2e8 < 0x10) goto L_0x56cfaf7;
 
     // 0x56cfabf..0x56cfad3: basic block 13
     // 0x56cfabf  mov rcx,[rbp+0x2E8]
@@ -1377,9 +1577,10 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfad1  jb short 0x56CFAF2
     // -> if ? <u 0x1000 goto L_0x56cfaf2
     // -> if ? >=u 0x1000 goto L_0x56cfad3
-    // [open] translate statements for this block
     L_0x56cfabf:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    pDel = *(void**)(rbp + 0x2E8);
+    nDel = rax2e8 + 1;
+    if (nDel < 0x1000) goto L_0x56cfaf2;
 
     // 0x56cfad3..0x56cfae8: basic block 14
     // 0x56cfad3  mov r8,[rcx-8]
@@ -1389,25 +1590,27 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfae2  jae 0x56CFB6B
     // -> if ? >=u 0x20 goto L_0x56cfb6b
     // -> if ? <u 0x20 goto L_0x56cfae8
-    // [open] translate statements for this block
     L_0x56cfad3:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    hDel = *(const std::uint64_t*)((const std::uint8_t*)pDel - 8);
+    pDel = (std::uint8_t*)pDel - 8;
+    dDel = (std::uintptr_t)pDel - hDel;
+    if (dDel >= 0x20) goto L_0x56cfb6b;
 
     // 0x56cfae8..0x56cfaf2: basic block 15
     // 0x56cfae8  add rax,0x28
     // 0x56cfaec  mov rdx,rax
     // 0x56cfaef  mov rcx,r8
     // -> if fallthrough goto L_0x56cfaf2
-    // [open] translate statements for this block
     L_0x56cfae8:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    rax2e8 += 0x28;
+    nDel = rax2e8;
+    pDel = (void*)hDel;
 
     // 0x56cfaf2..0x56cfaf7: basic block 16
     // 0x56cfaf2  call 0xE935700
     // -> if fallthrough goto L_0x56cfaf7
-    // [open] translate statements for this block
     L_0x56cfaf2:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    sub_e935700(reinterpret_cast<std::uint64_t>(pDel), nDel);
 
     // 0x56cfaf7..0x56cfb55: basic block 17
     // 0x56cfaf7  mov al,1
@@ -1429,17 +1632,15 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfb53  pop rbp
     // 0x56cfb54  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x56cfaf7:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+    return true;
 
     // 0x56cfb55..0x56cfb5b: basic block 18
     // 0x56cfb55  call 0x78ED0
     // 0x56cfb5a  nop
     // -> if fallthrough goto L_0x56cfb5b
-    // [open] translate statements for this block
     L_0x56cfb55:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+    sub_78ed0();
 
     // 0x56cfb5b..0x56cfb6b: basic block 19
     // 0x56cfb5b  mov ecx,0x130
@@ -1447,9 +1648,9 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfb65  nop
     // 0x56cfb66  jmp 0x56CF743
     // -> if jmp goto L_0x56cf743
-    // [open] translate statements for this block
     L_0x56cfb5b:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+    sub_9bc830(0x130);
+    goto L_0x56cf743;
 
     // 0x56cfb6b..0x56cfb85: basic block 20
     // 0x56cfb6b  mov qword ptr [rsp+0x20],0
@@ -1460,11 +1661,12 @@ uintptr_t sub_56cf500(void* self) {
     // 0x56cfb7e  call qword ptr [0xF9A8C78]
     // 0x56cfb84  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x56cfb6b:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+    using InvFn = void(*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+    native::gameData<InvFn>(0xF9A8C78)(0, 0, 0, 0, 0);
+    __assume(0);
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return false;
 }
 
 } // namespace native::helpers

@@ -51,7 +51,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // 0xe9059fd  mov [rsp+0x8E],rax
     // 0xe905a05  cmp word ptr [r8],0xFFFF
     // 0xe905a0a  je 0xE905CB6
-    // -> if inputEntries[0].type == 0xFFFF goto L_0xe905cb6 (zero entries)
+    // -> if inputEntries[0].value & 0xFFFF) == 0xFFFF goto L_0xe905cb6 (zero entries)
     // -> if inputEntries[0].type != 0xFFFF goto L_0xe905a10 (process first entry)
     L_0xe905990:;
 
@@ -71,8 +71,8 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // Write 0xFFFF0000 to frame+0x8E (part of xmm save area, overwrites high bytes of last save)
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&frame) + 0x8E) = 0xFFFF0000;
 
-    // Check first entry terminator
-    if (inputEntries[0].type == 0xFFFF) {
+    // Check first entry terminator: the low word of value (0xe905a05 reads word at [r8])
+    if ((inputEntries[0].value & 0xFFFF) == 0xFFFF) {
         goto L_0xe905cb6;
     }
 
@@ -84,14 +84,14 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // 0xe905a21  mov eax,1
     // 0xe905a26  cmp word ptr [r8+6],0xFFFF
     // 0xe905a2c  je short 0xE905A4C
-    // -> if inputEntries[1].type == 0xFFFF goto L_0xe905a4c (only 1 entry)
+    // -> if inputEntries[1].value & 0xFFFF) == 0xFFFF goto L_0xe905a4c (only 1 entry)
     // -> if inputEntries[1].type != 0xFFFF goto L_0xe905a2e (process more)
     L_0xe905a10:;
     frame.entries[0].value = inputEntries[0].value;
     frame.entries[0].type  = inputEntries[0].type;
     count = 1;
 
-    if (inputEntries[1].type == 0xFFFF) {
+    if ((inputEntries[1].value & 0xFFFF) == 0xFFFF) {
         goto L_0xe905a4c;
     }
 
@@ -116,10 +116,10 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // 0xe905a4c..0xe905a54: basic block 3 - check entry at index 2 (r8+0xC)
     // 0xe905a4c  cmp word ptr [r8+0xC],0xFFFF
     // 0xe905a52  je short 0xE905A71
-    // -> if inputEntries[2].type == 0xFFFF goto L_0xe905a71
+    // -> if inputEntries[2].value & 0xFFFF) == 0xFFFF goto L_0xe905a71
     // -> else fallthrough to L_0xe905a54
     L_0xe905a4c:;
-    if (inputEntries[2].type == 0xFFFF) goto L_0xe905a71;
+    if ((inputEntries[2].value & 0xFFFF) == 0xFFFF) goto L_0xe905a71;
 
     // 0xe905a54..0xe905a71: basic block 4 - process entry at index 2
     // 0xe905a54  lea rcx,[r8+0xC]
@@ -143,7 +143,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // 0xe905a71  cmp word ptr [r8+0x12],0xFFFF
     // 0xe905a77  je short 0xE905A96
     L_0xe905a71:;
-    if (inputEntries[3].type == 0xFFFF) goto L_0xe905a96;
+    if ((inputEntries[3].value & 0xFFFF) == 0xFFFF) goto L_0xe905a96;
 
     // 0xe905a79..0xe905a96: basic block 6 - process entry at index 3
     L_0xe905a79:;
@@ -156,7 +156,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905a96..0xe905a9e: basic block 7 - check entry at index 4 (r8+0x18)
     L_0xe905a96:;
-    if (inputEntries[4].type == 0xFFFF) goto L_0xe905abb;
+    if ((inputEntries[4].value & 0xFFFF) == 0xFFFF) goto L_0xe905abb;
 
     // 0xe905a9e..0xe905abb: basic block 8 - process entry at index 4
     L_0xe905a9e:;
@@ -169,7 +169,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905abb..0xe905ac3: basic block 9 - check entry at index 5 (r8+0x1E)
     L_0xe905abb:;
-    if (inputEntries[5].type == 0xFFFF) goto L_0xe905ae0;
+    if ((inputEntries[5].value & 0xFFFF) == 0xFFFF) goto L_0xe905ae0;
 
     // 0xe905ac3..0xe905ae0: basic block 10 - process entry at index 5
     L_0xe905ac3:;
@@ -182,7 +182,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905ae0..0xe905ae8: basic block 11 - check entry at index 6 (r8+0x24)
     L_0xe905ae0:;
-    if (inputEntries[6].type == 0xFFFF) goto L_0xe905b05;
+    if ((inputEntries[6].value & 0xFFFF) == 0xFFFF) goto L_0xe905b05;
 
     // 0xe905ae8..0xe905b05: basic block 12 - process entry at index 6
     L_0xe905ae8:;
@@ -195,7 +195,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905b05..0xe905b0d: basic block 13 - check entry at index 7 (r8+0x2A)
     L_0xe905b05:;
-    if (inputEntries[7].type == 0xFFFF) goto L_0xe905b2a;
+    if ((inputEntries[7].value & 0xFFFF) == 0xFFFF) goto L_0xe905b2a;
 
     // 0xe905b0d..0xe905b2a: basic block 14 - process entry at index 7
     L_0xe905b0d:;
@@ -208,7 +208,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905b2a..0xe905b32: basic block 15 - check entry at index 8 (r8+0x30)
     L_0xe905b2a:;
-    if (inputEntries[8].type == 0xFFFF) goto L_0xe905b4f;
+    if ((inputEntries[8].value & 0xFFFF) == 0xFFFF) goto L_0xe905b4f;
 
     // 0xe905b32..0xe905b4f: basic block 16 - process entry at index 8
     L_0xe905b32:;
@@ -221,7 +221,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905b4f..0xe905b57: basic block 17 - check entry at index 9 (r8+0x36)
     L_0xe905b4f:;
-    if (inputEntries[9].type == 0xFFFF) goto L_0xe905b74;
+    if ((inputEntries[9].value & 0xFFFF) == 0xFFFF) goto L_0xe905b74;
 
     // 0xe905b57..0xe905b74: basic block 18 - process entry at index 9
     L_0xe905b57:;
@@ -234,7 +234,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905b74..0xe905b7c: basic block 19 - check entry at index 10 (r8+0x3C)
     L_0xe905b74:;
-    if (inputEntries[10].type == 0xFFFF) goto L_0xe905b99;
+    if ((inputEntries[10].value & 0xFFFF) == 0xFFFF) goto L_0xe905b99;
 
     // 0xe905b7c..0xe905b99: basic block 20 - process entry at index 10
     L_0xe905b7c:;
@@ -247,7 +247,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905b99..0xe905ba1: basic block 21 - check entry at index 11 (r8+0x42)
     L_0xe905b99:;
-    if (inputEntries[11].type == 0xFFFF) goto L_0xe905bbe;
+    if ((inputEntries[11].value & 0xFFFF) == 0xFFFF) goto L_0xe905bbe;
 
     // 0xe905ba1..0xe905bbe: basic block 22 - process entry at index 11
     L_0xe905ba1:;
@@ -260,7 +260,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905bbe..0xe905bc6: basic block 23 - check entry at index 12 (r8+0x48)
     L_0xe905bbe:;
-    if (inputEntries[12].type == 0xFFFF) goto L_0xe905be3;
+    if ((inputEntries[12].value & 0xFFFF) == 0xFFFF) goto L_0xe905be3;
 
     // 0xe905bc6..0xe905be3: basic block 24 - process entry at index 12
     L_0xe905bc6:;
@@ -273,7 +273,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905be3..0xe905beb: basic block 25 - check entry at index 13 (r8+0x4E)
     L_0xe905be3:;
-    if (inputEntries[13].type == 0xFFFF) goto L_0xe905c08;
+    if ((inputEntries[13].value & 0xFFFF) == 0xFFFF) goto L_0xe905c08;
 
     // 0xe905beb..0xe905c08: basic block 26 - process entry at index 13
     L_0xe905beb:;
@@ -286,7 +286,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905c08..0xe905c10: basic block 27 - check entry at index 14 (r8+0x54)
     L_0xe905c08:;
-    if (inputEntries[14].type == 0xFFFF) goto L_0xe905c2d;
+    if ((inputEntries[14].value & 0xFFFF) == 0xFFFF) goto L_0xe905c2d;
 
     // 0xe905c10..0xe905c2d: basic block 28 - process entry at index 14
     L_0xe905c10:;
@@ -299,7 +299,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905c2d..0xe905c35: basic block 29 - check entry at index 15 (r8+0x5A)
     L_0xe905c2d:;
-    if (inputEntries[15].type == 0xFFFF) goto L_0xe905c52;
+    if ((inputEntries[15].value & 0xFFFF) == 0xFFFF) goto L_0xe905c52;
 
     // 0xe905c35..0xe905c52: basic block 30 - process entry at index 15
     L_0xe905c35:;
@@ -312,7 +312,7 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
 
     // 0xe905c52..0xe905c5a: basic block 31 - check entry at index 16 (r8+0x60)
     L_0xe905c52:;
-    if (inputEntries[16].type == 0xFFFF) goto L_0xe905c77;
+    if ((inputEntries[16].value & 0xFFFF) == 0xFFFF) goto L_0xe905c77;
 
     // 0xe905c5a..0xe905c77: basic block 32 - process entry at index 16 (final, r8 advanced by 0x60)
     // 0xe905c5a  add r8,0x60
@@ -371,10 +371,10 @@ uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* input
     // 0xe905cb8  cmp word ptr [r8+6],0xFFFF
     // 0xe905cbe  jne 0xE905A2E
     // -> if inputEntries[1].type != 0xFFFF goto L_0xe905a2e (process from index 1 with count=0)
-    // -> if inputEntries[1].type == 0xFFFF goto L_0xe905cc4 (jump to L_0xe905a4c with count=0)
+    // -> if inputEntries[1].value & 0xFFFF) == 0xFFFF goto L_0xe905cc4 (jump to L_0xe905a4c with count=0)
     L_0xe905cb6:;
     count = 0;
-    if (inputEntries[1].type != 0xFFFF) {
+    if ((inputEntries[1].value & 0xFFFF) != 0xFFFF) {
         goto L_0xe905a2e;
     }
 

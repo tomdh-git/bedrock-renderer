@@ -35,7 +35,7 @@
 //   0x773378  test rax,rax
 //   0x77337b  je short 0x773387                                  ; cb==0 -> rax = 0
 //   0x77337d  lock inc dword ptr [rax+8]                         ; cb->strong++
-//   0x773381  mov rax,[rdx+8]                                    ; cb = [a2+8]
+//   0x773381  mov rax,[rdx+8]                                    ; cb = [a2+8] (re-read)
 //   0x773385  jmp short 0x773389
 //   0x773387  xor eax,eax                                        ; rax = 0
 //   0x773389  mov rdx,[rdx]                                      ; rdx = [a2] = obj

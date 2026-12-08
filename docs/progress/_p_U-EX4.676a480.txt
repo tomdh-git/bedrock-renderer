@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x676a480` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x676a480`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.676a480: lift the function at 0x676a480 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_676a480.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads [G 1233e1a8]+10: 0x1233E1A8/B0 hold a pointer to an object; the game loads [object] (its table) before indexing it. Then run python tools/ctx/pathcheck.py X4.676a480 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: python tools/ctx/gate.py 0x676a480 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_676a480.cpp
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -579,174 +584,155 @@ CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_676a480.h (current content on disk) =====
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
-// Forward declarations
 struct RefCountedObject;
 struct RefCountedVTable;
 
-#pragma pack(push, 1)
-struct BatchActorContext {
-    void* f0;                   // +0x00: actor array base
-    std::uint32_t f8;           // +0x08: actor count
-    std::uint8_t pad0x0c[0x16c];
-    std::uint8_t f178;          // +0x178: flag for memory deallocation path
-    std::uint8_t pad0x179[0xf];
-    std::uint64_t f188;         // +0x188: used in memory deallocation size calc
-    std::uint8_t pad0x190[0x28];
-    std::uint8_t f1b8;          // +0x1b8: flag for memory deallocation (==1)
-    std::uint8_t pad0x1b9[0xf];
-    void* f1c8;                 // +0x1c8: batch list head
-    std::uint64_t f1d0;         // +0x1d0: batch list end
-    std::uint8_t pad0x1d8[0x18];
-    void* f1f0;                 // +0x1f0: shared resource with refcount
-    std::uint8_t f1f8;          // +0x1f8: shared resource state (==3 triggers cleanup)
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct BatchListRange {
-    std::uint64_t f0[2];        // +0x00: zeroed on cleanup
-    std::uint64_t f10;          // +0x10: zeroed on cleanup
-};
-#pragma pack(pop)
-
+// Refcounted interface table used by the objects released here.
+//   0x676a4b7  mov rax,[rdi] / mov rax,[rax]     -> slot 0
+//   0x676a4cc  mov rax,[rdi] / mov rax,[rax+8]   -> slot 1
 #pragma pack(push, 1)
 struct RefCountedVTable {
-    void (__fastcall* release)(RefCountedObject*);   // +0x00: vtable slot 0
-    void (__fastcall* destroy)(RefCountedObject*);   // +0x08: vtable slot 1
-    void* f10;                                       // +0x10: vtable slot 2
+    void (*slot0)(RefCountedObject*);   // +0x00
+    void (*slot1)(RefCountedObject*);   // +0x08
+    void* slot2;                        // +0x10
 };
 #pragma pack(pop)
 
+// Intrusive counts: strong at +0x08, weak at +0x0C.
+//   0x676a4b1  lock dec dword ptr [rdi+8]    ; strong
+//   0x676a4c6  lock dec dword ptr [rdi+0xC]  ; weak
 #pragma pack(push, 1)
 struct RefCountedObject {
     RefCountedVTable* vtable;   // +0x00
-    std::uint32_t refCount;     // +0x08: strong reference count (atomic)
-    std::uint32_t weakCount;    // +0x0c: weak reference count (atomic)
+    std::uint32_t strongRefs;   // +0x08
+    std::uint32_t weakRefs;     // +0x0C
 };
 #pragma pack(pop)
 
+// Allocator singleton reached through the data pointer at 0x1233E1A8.
+//   0x676a604  mov rcx,[0x1233E1A8]   ; object
+//   0x676a610  mov rax,[rcx]          ; object table
+//   0x676a613  mov rax,[rax+0x10]     ; slot 2 = deallocate(object, ptr)
+#pragma pack(push, 1)
+struct AllocatorVTable {
+    void* slot0;                              // +0x00
+    void* (*allocate)(void*, std::uintptr_t); // +0x08
+    void (*deallocate)(void*, void*);         // +0x10
+};
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+struct AllocatorObject {
+    AllocatorVTable* vtable;   // +0x00
+};
+#pragma pack(pop)
+
+// 0x20-byte element of the array at BatchActorContext::actorArray.
+//   0x676a5d9  mov rcx,[rdi+r14+8]   ; resource at +0x08
+#pragma pack(push, 1)
+struct ActorSlot {
+    std::uint64_t f0;               // +0x00
+    RefCountedObject* resource;     // +0x08
+    std::uint64_t f10;              // +0x10
+    std::uint64_t f18;              // +0x18
+};
+#pragma pack(pop)
+
+// 0x28-byte element of the list at BatchActorContext::listBegin.
+//   0x676a50f  mov rdi,[rbx+8]       ; resource at +0x08
+//   0x676a509  cmp byte ptr [rbx+0x18],2 ; type at +0x18
 #pragma pack(push, 1)
 struct BatchActorEntry {
-    std::uint8_t pad0x00[0x8];
-    RefCountedObject* f8;       // +0x08: resource pointer
-    std::uint8_t pad0x10[0x8];
-    std::uint8_t f18;           // +0x18: type flag (==2 processes resource)
+    std::uint64_t f0;               // +0x00
+    RefCountedObject* resource;     // +0x08
+    std::uint64_t f10;              // +0x10
+    std::uint8_t type;              // +0x18
+    std::uint8_t pad0x19[0x0f];     // +0x19..+0x27
 };
 #pragma pack(pop)
 
+// Destructor state of one batch actor context (rcx = self at entry).
 #pragma pack(push, 1)
-struct SharedResource {
-    RefCountedVTable* vtable;   // +0x00: first vtable pointer (for release/destroy)
-    RefCountedVTable* f8;       // +0x08: second vtable pointer
-    std::uint32_t refCount;     // +0x10: strong refcount (actually at +0x08 per asm, but overlaps)
-    std::uint32_t weakCount;    // +0x14: weak refcount (actually at +0x0c per asm, but overlaps)
-    std::uint64_t f10;          // +0x18: zeroed on cleanup (actually at +0x10 per asm)
+struct BatchActorContext {
+    ActorSlot* actorArray;              // +0x000: R 0x676a5ae
+    std::uint32_t actorCount;           // +0x008: R 0x676a5b1
+    std::uint8_t pad0x00c[0x16c];       // +0x00C..+0x177
+    void* bufferBegin;                  // +0x178: R 0x676a564
+    void* bufferEnd;                    // +0x180: W 0x676a548 (zeroed with begin)
+    void* bufferCapacity;               // +0x188: R 0x676a56c
+    std::uint8_t pad0x190[0x28];        // +0x190..+0x1B7
+    std::uint8_t bufferOwned;           // +0x1B8: R 0x676a554
+    std::uint8_t pad0x1b9[0x0f];        // +0x1B9..+0x1C7
+    BatchActorEntry* listBegin;         // +0x1C8: R 0x676a4dc, W 0x676a548
+    BatchActorEntry* listEnd;           // +0x1D0: R 0x676a4ef, W 0x676a548
+    void* listCapacity;                 // +0x1D8: W 0x676a54c
+    std::uint8_t pad0x1e0[0x10];        // +0x1E0..+0x1EF
+    RefCountedObject* shared;           // +0x1F0: R 0x676a4a5
+    std::uint8_t sharedState;           // +0x1F8: R 0x676a49c
 };
 #pragma pack(pop)
 
-// Alternative layout matching exact offsets from asm (using union for overlapping fields)
-#pragma pack(push, 1)
-struct SharedResourceExact {
-    union {
-        struct {
-            RefCountedVTable* vtable;   // +0x00
-            RefCountedVTable* f8;       // +0x08
-        };
-        struct {
-            std::uint8_t pad0[8];
-            std::uint32_t refCount;     // +0x08 (overlaps f8)
-            std::uint32_t weakCount;    // +0x0c (overlaps f8+4)
-        };
-    };
-    std::uint64_t f10;                  // +0x10
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct StackFrame {
-    std::uint64_t f0;           // +0x00: set to -2
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct GlobalDispatcher {
-    void* f0;
-    void* f8;
-    void* f10;                  // +0x10: function pointer
-};
-#pragma pack(pop)
-
-static_assert(offsetof(BatchActorContext, f0) == 0x0, "BatchActorContext f0");
-static_assert(offsetof(BatchActorContext, f8) == 0x8, "BatchActorContext f8");
-static_assert(offsetof(BatchActorContext, f178) == 0x178, "BatchActorContext f178");
-static_assert(offsetof(BatchActorContext, f188) == 0x188, "BatchActorContext f188");
-static_assert(offsetof(BatchActorContext, f1b8) == 0x1b8, "BatchActorContext f1b8");
-static_assert(offsetof(BatchActorContext, f1c8) == 0x1c8, "BatchActorContext f1c8");
-static_assert(offsetof(BatchActorContext, f1d0) == 0x1d0, "BatchActorContext f1d0");
-static_assert(offsetof(BatchActorContext, f1f0) == 0x1f0, "BatchActorContext f1f0");
-static_assert(offsetof(BatchActorContext, f1f8) == 0x1f8, "BatchActorContext f1f8");
-static_assert(sizeof(BatchActorContext) >= 0x1f9, "BatchActorContext sizeof");
-
-static_assert(offsetof(BatchListRange, f0) == 0x0, "BatchListRange f0");
-static_assert(offsetof(BatchListRange, f10) == 0x10, "BatchListRange f10");
-static_assert(sizeof(BatchListRange) >= 0x18, "BatchListRange sizeof");
-
-static_assert(offsetof(RefCountedVTable, release) == 0x0, "RefCountedVTable release");
-static_assert(offsetof(RefCountedVTable, destroy) == 0x8, "RefCountedVTable destroy");
-static_assert(offsetof(RefCountedVTable, f10) == 0x10, "RefCountedVTable f10");
-static_assert(sizeof(RefCountedVTable) >= 0x18, "RefCountedVTable sizeof");
+static_assert(offsetof(RefCountedVTable, slot0) == 0x0, "RefCountedVTable slot0");
+static_assert(offsetof(RefCountedVTable, slot1) == 0x8, "RefCountedVTable slot1");
+static_assert(offsetof(RefCountedVTable, slot2) == 0x10, "RefCountedVTable slot2");
+static_assert(sizeof(RefCountedVTable) == 0x18, "RefCountedVTable size");
 
 static_assert(offsetof(RefCountedObject, vtable) == 0x0, "RefCountedObject vtable");
-static_assert(offsetof(RefCountedObject, refCount) == 0x8, "RefCountedObject refCount");
-static_assert(offsetof(RefCountedObject, weakCount) == 0xc, "RefCountedObject weakCount");
-static_assert(sizeof(RefCountedObject) >= 0x10, "RefCountedObject sizeof");
+static_assert(offsetof(RefCountedObject, strongRefs) == 0x8, "RefCountedObject strongRefs");
+static_assert(offsetof(RefCountedObject, weakRefs) == 0xc, "RefCountedObject weakRefs");
+static_assert(sizeof(RefCountedObject) == 0x10, "RefCountedObject size");
 
-static_assert(offsetof(BatchActorEntry, f8) == 0x8, "BatchActorEntry f8");
-static_assert(offsetof(BatchActorEntry, f18) == 0x18, "BatchActorEntry f18");
-static_assert(sizeof(BatchActorEntry) >= 0x19, "BatchActorEntry sizeof");
+static_assert(offsetof(AllocatorVTable, slot0) == 0x0, "AllocatorVTable slot0");
+static_assert(offsetof(AllocatorVTable, allocate) == 0x8, "AllocatorVTable allocate");
+static_assert(offsetof(AllocatorVTable, deallocate) == 0x10, "AllocatorVTable deallocate");
+static_assert(sizeof(AllocatorVTable) == 0x18, "AllocatorVTable size");
 
-// SharedResourceExact matches the exact memory layout with overlapping fields
-static_assert(offsetof(SharedResourceExact, vtable) == 0x0, "SharedResourceExact vtable");
-static_assert(offsetof(SharedResourceExact, f8) == 0x8, "SharedResourceExact f8");
-static_assert(offsetof(SharedResourceExact, refCount) == 0x8, "SharedResourceExact refCount");
-static_assert(offsetof(SharedResourceExact, weakCount) == 0xc, "SharedResourceExact weakCount");
-static_assert(offsetof(SharedResourceExact, f10) == 0x10, "SharedResourceExact f10");
-static_assert(sizeof(SharedResourceExact) >= 0x18, "SharedResourceExact sizeof");
+static_assert(offsetof(AllocatorObject, vtable) == 0x0, "AllocatorObject vtable");
 
-static_assert(offsetof(StackFrame, f0) == 0x0, "StackFrame f0");
-static_assert(sizeof(StackFrame) >= 0x8, "StackFrame sizeof");
+static_assert(offsetof(ActorSlot, resource) == 0x8, "ActorSlot resource");
+static_assert(sizeof(ActorSlot) == 0x20, "ActorSlot size");
 
-static_assert(offsetof(GlobalDispatcher, f10) == 0x10, "GlobalDispatcher f10");
-static_assert(sizeof(GlobalDispatcher) >= 0x18, "GlobalDispatcher sizeof");
+static_assert(offsetof(BatchActorEntry, resource) == 0x8, "BatchActorEntry resource");
+static_assert(offsetof(BatchActorEntry, type) == 0x18, "BatchActorEntry type");
+static_assert(sizeof(BatchActorEntry) == 0x28, "BatchActorEntry size");
 
-// External functions
-extern "C" void sub_e935700(std::uint64_t, std::uint64_t, void*, void*);
+static_assert(offsetof(BatchActorContext, actorArray) == 0x0, "BatchActorContext actorArray");
+static_assert(offsetof(BatchActorContext, actorCount) == 0x8, "BatchActorContext actorCount");
+static_assert(offsetof(BatchActorContext, bufferBegin) == 0x178, "BatchActorContext bufferBegin");
+static_assert(offsetof(BatchActorContext, bufferEnd) == 0x180, "BatchActorContext bufferEnd");
+static_assert(offsetof(BatchActorContext, bufferCapacity) == 0x188, "BatchActorContext bufferCapacity");
+static_assert(offsetof(BatchActorContext, bufferOwned) == 0x1b8, "BatchActorContext bufferOwned");
+static_assert(offsetof(BatchActorContext, listBegin) == 0x1c8, "BatchActorContext listBegin");
+static_assert(offsetof(BatchActorContext, listEnd) == 0x1d0, "BatchActorContext listEnd");
+static_assert(offsetof(BatchActorContext, listCapacity) == 0x1d8, "BatchActorContext listCapacity");
+static_assert(offsetof(BatchActorContext, shared) == 0x1f0, "BatchActorContext shared");
+static_assert(offsetof(BatchActorContext, sharedState) == 0x1f8, "BatchActorContext sharedState");
+static_assert(sizeof(BatchActorContext) == 0x1f9, "BatchActorContext size");
 
-using RefCountedReleaseFn = void(__fastcall*)(RefCountedObject*);
-using RefCountedDestroyFn = void(__fastcall*)(RefCountedObject*);
-using DispatcherCallFn = void(__fastcall*)(void*, RefCountedObject*);
-using ErrorHandlerFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
-
-uintptr_t sub_676a480(BatchActorContext* self);
+// Destructor: the exe never consumes a return value (all callers ignore rax).
+void sub_676a480(BatchActorContext* self);
 
 } // namespace native::helpers
+
 ===== src/client/features/render/native/helpers/sub_676a480.cpp (current content on disk) =====
 // LIFT 0x676a480 size 0x1c8 1.26.62.01 sub_676a480
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_676a480.h"
-
+#include "client/features/render/native/helpers/sub_e935700.h"
 
 namespace native::helpers {
 
-// Layout assertions verified against instruction operands
-static_assert(sizeof(BatchActorContext) >= 0x1f9, "BatchActorContext layout");
-static_assert(sizeof(SharedResourceExact) >= 0x18, "SharedResourceExact layout");
-static_assert(sizeof(RefCountedObject) >= 0x10, "RefCountedObject layout");
-static_assert(sizeof(BatchActorEntry) >= 0x19, "BatchActorEntry layout");
-static_assert(sizeof(BatchListRange) >= 0x18, "BatchListRange layout");
-static_assert(sizeof(GlobalDispatcher) >= 0x18, "GlobalDispatcher layout");
+// Layout assertions verified against instruction operands.
+static_assert(offsetof(BatchActorContext, bufferBegin) == 0x178, "bufferBegin");
+static_assert(offsetof(BatchActorContext, bufferCapacity) == 0x188, "bufferCapacity");
+static_assert(offsetof(BatchActorContext, sharedState) == 0x1f8, "sharedState");
+static_assert(sizeof(ActorSlot) == 0x20, "ActorSlot size");
+static_assert(sizeof(BatchActorEntry) == 0x28, "BatchActorEntry size");
 
 LIFT_FN(sub_676a480, "sub_676a480", 0x676a480, sub_676a480, nullptr);
 
@@ -761,378 +747,314 @@ LIFT_FN(sub_676a480, "sub_676a480", 0x676a480, sub_676a480, nullptr);
 0x676a641  call qword ptr [0xF9A8C78]
 #endif
 
-uintptr_t sub_676a480(BatchActorContext* self) {
-    // Variables declared at function scope to avoid goto initialization issues
-    SharedResourceExact* sharedRes = nullptr;
-    RefCountedVTable* vtable = nullptr;
-    BatchActorEntry* entry = nullptr;
-    BatchListRange* listRange = nullptr;
-    std::uint64_t listEnd = 0;
-    RefCountedObject* resource = nullptr;
-    uintptr_t* memPtr = nullptr;
-    uintptr_t ptr = 0;
-    std::uint64_t size = 0;
-    uintptr_t header = 0;
-    uintptr_t adjustedPtr = 0;
-    RefCountedObject** actorArray = nullptr;
-    std::uint32_t actorCount = 0;
-    uintptr_t totalBytes = 0;
-    uintptr_t offset = 0;
-    RefCountedObject* obj = nullptr;
-    GlobalDispatcher* dispatcher = nullptr;
-    void* fnPtr = nullptr;
+// Loader-patched invalid-parameter handler: called with five zero arguments and
+// followed by int3 in the exe, so it never returns.
+using ErrorHandlerFn = void (*)(void*, void*, void*, void*, std::uintptr_t) [[noreturn]];
 
-    // 0x676a480..0x676a4a5: basic block 0
-    // 0x676a480  push rbp
-    // 0x676a481  push r15
-    // 0x676a483  push r14
-    // 0x676a485  push rsi
-    // 0x676a486  push rdi
-    // 0x676a487  push rbx
-    // 0x676a488  sub rsp,0x38
-    // 0x676a48c  lea rbp,[rsp+0x30]
-    // 0x676a491  mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE
-    // 0x676a499  mov rsi,rcx
+void sub_676a480(BatchActorContext* self) {
+    RefCountedObject* shared;
+    BatchActorEntry* entry;
+    BatchActorEntry* listEnd;
+    RefCountedObject* resource;
+    void* buffer;
+    std::uintptr_t span;
+    std::uintptr_t header;
+    ActorSlot* array;
+    std::uint32_t count;
+    std::uintptr_t bytes;
+    std::uintptr_t index;
+    RefCountedObject* slotResource;
+
+    // 0x676a480..0x676a4a5: release the shared resource when its state is 3.
     // 0x676a49c  cmp byte ptr [rcx+0x1F8],3
     // 0x676a4a3  jne short 0x676A4DC
-    // -> if self->f1f8 != 3 goto L_0x676a4dc
-    L_0x676a480:;
-    if (self->f1f8 != 3) {
+    if (self->sharedState != 3) {
         goto L_0x676a4dc;
     }
 
-    // 0x676a4a5..0x676a4b1: basic block 1
+    // 0x676a4a5..0x676a4b1
     // 0x676a4a5  mov rdi,[rsi+0x1F0]
     // 0x676a4ac  test rdi,rdi
     // 0x676a4af  je short 0x676A4DC
-    // -> if self->f1f0 == nullptr goto L_0x676a4dc
-    L_0x676a4a5:;
-    sharedRes = reinterpret_cast<SharedResourceExact*>(self->f1f0);
-    if (sharedRes == nullptr) {
+    shared = self->shared;
+    if (shared == nullptr) {
         goto L_0x676a4dc;
     }
 
-    // 0x676a4b1..0x676a4b7: basic block 2
+    // 0x676a4b1..0x676a4b7
     // 0x676a4b1  lock dec dword ptr [rdi+8]
     // 0x676a4b5  jne short 0x676A4DC
-    // -> if (atomic_dec(&sharedRes->refCount) != 0) goto L_0x676a4dc
-    L_0x676a4b1:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&sharedRes->refCount)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&shared->strongRefs)) != 0) {
         goto L_0x676a4dc;
     }
 
-    // 0x676a4b7..0x676a4cc: basic block 3
+    // 0x676a4b7..0x676a4cc
     // 0x676a4b7  mov rax,[rdi]
     // 0x676a4ba  mov rax,[rax]
     // 0x676a4bd  mov rcx,rdi
     // 0x676a4c0  call qword ptr [0xF99FFA0]
     // 0x676a4c6  lock dec dword ptr [rdi+0xC]
     // 0x676a4ca  jne short 0x676A4DC
-    // -> if (atomic_dec(&sharedRes->weakCount) != 0) goto L_0x676a4dc
-    L_0x676a4b7:;
-    vtable = sharedRes->vtable;
-    vtable->release(reinterpret_cast<RefCountedObject*>(sharedRes));
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&sharedRes->weakCount)) != 0) {
+    shared->vtable->slot0(shared);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&shared->weakRefs)) != 0) {
         goto L_0x676a4dc;
     }
 
-    // 0x676a4cc..0x676a4dc: basic block 4
+    // 0x676a4cc..0x676a4dc
     // 0x676a4cc  mov rax,[rdi]
     // 0x676a4cf  mov rax,[rax+8]
     // 0x676a4d3  mov rcx,rdi
     // 0x676a4d6  call qword ptr [0xF99FFA0]
-    // -> fallthrough to L_0x676a4dc
-    L_0x676a4cc:;
-    vtable = sharedRes->vtable;
-    vtable->destroy(reinterpret_cast<RefCountedObject*>(sharedRes));
+    shared->vtable->slot1(shared);
 
-    // 0x676a4dc..0x676a4e8: basic block 5
+L_0x676a4dc:
+    // 0x676a4dc..0x676a4e8: destroy the 0x28-byte entry list.
     // 0x676a4dc  mov rbx,[rsi+0x1C8]
     // 0x676a4e3  test rbx,rbx
     // 0x676a4e6  je short 0x676A554
-    // -> if self->f1c8 == nullptr goto L_0x676a554
-    L_0x676a4dc:;
-    entry = reinterpret_cast<BatchActorEntry*>(self->f1c8);
+    entry = self->listBegin;
     if (entry == nullptr) {
         goto L_0x676a554;
     }
 
-    // 0x676a4e8..0x676a4f8: basic block 6
+    // 0x676a4e8..0x676a4f8
     // 0x676a4e8  lea r14,[rsi+0x1C8]
     // 0x676a4ef  mov r15,[rsi+0x1D0]
     // 0x676a4f6  jmp short 0x676A504
-    // -> jmp L_0x676a504
-    L_0x676a4e8:;
-    listRange = reinterpret_cast<BatchListRange*>(&self->f1c8);
-    listEnd = self->f1d0;
+    listEnd = self->listEnd;
     goto L_0x676a504;
 
-    // 0x676a4f8..0x676a500: basic block 7 (nop, fallthrough)
-    L_0x676a4f8:;
+    // 0x676a4f8..0x676a500: nop padding
+    // 0x676a4f8  nop [rax+rax]
 
-    // 0x676a500..0x676a504: basic block 8
+L_0x676a500:
+    // 0x676a500..0x676a504
     // 0x676a500  add rbx,0x28
-    // -> fallthrough to L_0x676a504
-    L_0x676a500:;
-    entry = reinterpret_cast<BatchActorEntry*>(reinterpret_cast<uintptr_t>(entry) + 0x28);
+    entry = reinterpret_cast<BatchActorEntry*>(reinterpret_cast<char*>(entry) + 0x28);
 
-    // 0x676a504..0x676a509: basic block 9
+L_0x676a504:
+    // 0x676a504..0x676a509
     // 0x676a504  cmp rbx,r15
     // 0x676a507  je short 0x676A545
-    // -> if entry == listEnd goto L_0x676a545
-    L_0x676a504:;
-    if (reinterpret_cast<uintptr_t>(entry) == listEnd) {
+    if (entry == listEnd) {
         goto L_0x676a545;
     }
 
-    // 0x676a509..0x676a50f: basic block 10
+    // 0x676a509..0x676a50f
     // 0x676a509  cmp byte ptr [rbx+0x18],2
     // 0x676a50d  jne short 0x676A500
-    // -> if entry->f18 != 2 goto L_0x676a500 (next entry)
-    L_0x676a509:;
-    if (entry->f18 != 2) {
+    if (entry->type != 2) {
         goto L_0x676a500;
     }
 
-    // 0x676a50f..0x676a518: basic block 11
+    // 0x676a50f..0x676a518
     // 0x676a50f  mov rdi,[rbx+8]
     // 0x676a513  test rdi,rdi
     // 0x676a516  je short 0x676A500
-    // -> if entry->f8 == nullptr goto L_0x676a500
-    L_0x676a50f:;
-    resource = entry->f8;
+    resource = entry->resource;
     if (resource == nullptr) {
         goto L_0x676a500;
     }
 
-    // 0x676a518..0x676a51e: basic block 12
+    // 0x676a518..0x676a51e
     // 0x676a518  lock dec dword ptr [rdi+8]
     // 0x676a51c  jne short 0x676A500
-    // -> if (atomic_dec(&resource->refCount) != 0) goto L_0x676a500
-    L_0x676a518:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->refCount)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->strongRefs)) != 0) {
         goto L_0x676a500;
     }
 
-    // 0x676a51e..0x676a533: basic block 13
+    // 0x676a51e..0x676a533
     // 0x676a51e  mov rax,[rdi]
     // 0x676a521  mov rax,[rax]
     // 0x676a524  mov rcx,rdi
     // 0x676a527  call qword ptr [0xF99FFA0]
     // 0x676a52d  lock dec dword ptr [rdi+0xC]
     // 0x676a531  jne short 0x676A500
-    // -> if (atomic_dec(&resource->weakCount) != 0) goto L_0x676a500
-    L_0x676a51e:;
-    resource->vtable->release(resource);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->weakCount)) != 0) {
+    resource->vtable->slot0(resource);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&resource->weakRefs)) != 0) {
         goto L_0x676a500;
     }
 
-    // 0x676a533..0x676a545: basic block 14
+    // 0x676a533..0x676a545
     // 0x676a533  mov rax,[rdi]
     // 0x676a536  mov rax,[rax+8]
     // 0x676a53a  mov rcx,rdi
     // 0x676a53d  call qword ptr [0xF99FFA0]
     // 0x676a543  jmp short 0x676A500
-    // -> jmp L_0x676a500
-    L_0x676a533:;
-    resource->vtable->destroy(resource);
+    resource->vtable->slot1(resource);
     goto L_0x676a500;
 
-    // 0x676a545..0x676a554: basic block 15
+L_0x676a545:
+    // 0x676a545..0x676a554: clear the three list pointers.
     // 0x676a545  xorps xmm0,xmm0
     // 0x676a548  movups [r14],xmm0
     // 0x676a54c  mov qword ptr [r14+0x10],0
-    // -> fallthrough to L_0x676a554
-    L_0x676a545:;
-    listRange->f0[0] = 0;
-    listRange->f0[1] = 0;
-    listRange->f10 = 0;
+    self->listBegin = nullptr;
+    self->listEnd = nullptr;
+    self->listCapacity = nullptr;
 
-    // 0x676a554..0x676a55d: basic block 16
+L_0x676a554:
+    // 0x676a554..0x676a55d: deallocate the owned buffer at +0x178.
     // 0x676a554  cmp byte ptr [rsi+0x1B8],1
     // 0x676a55b  jne short 0x676A5AE
-    // -> if self->f1b8 != 1 goto L_0x676a5ae
-    L_0x676a554:;
-    if (self->f1b8 != 1) {
+    if (self->bufferOwned != 1) {
         goto L_0x676a5ae;
     }
 
-    // 0x676a55d..0x676a56c: basic block 17
+    // 0x676a55d..0x676a56c
     // 0x676a55d  lea rdi,[rsi+0x178]
     // 0x676a564  mov rcx,[rdi]
     // 0x676a567  test rcx,rcx
     // 0x676a56a  je short 0x676A5AE
-    // -> if *reinterpret_cast<uintptr_t*>(&self->f178) == 0 goto L_0x676a5ae
-    L_0x676a55d:;
-    memPtr = reinterpret_cast<uintptr_t*>(&self->f178);
-    ptr = *memPtr;
-    if (ptr == 0) {
+    buffer = self->bufferBegin;
+    if (buffer == nullptr) {
         goto L_0x676a5ae;
     }
 
-    // 0x676a56c..0x676a57f: basic block 18
+    // 0x676a56c..0x676a57f
     // 0x676a56c  mov rdx,[rsi+0x188]
     // 0x676a573  sub rdx,rcx
     // 0x676a576  cmp rdx,0x1000
     // 0x676a57d  jb short 0x676A59B
-    // -> if (self->f188 - ptr) < 0x1000 goto L_0x676a59b
-    L_0x676a56c:;
-    size = self->f188 - ptr;
-    if (size < 0x1000) {
+    span = reinterpret_cast<std::uintptr_t>(self->bufferCapacity) -
+           reinterpret_cast<std::uintptr_t>(buffer);
+    if (span < 0x1000) {
         goto L_0x676a59b;
     }
 
-    // 0x676a57f..0x676a594: basic block 19
+    // 0x676a57f..0x676a594: manually vector-aligned block fixup.
     // 0x676a57f  mov rax,[rcx-8]
     // 0x676a583  add rcx,0xFFFFFFFFFFFFFFF8
     // 0x676a587  sub rcx,rax
     // 0x676a58a  cmp rcx,0x20
     // 0x676a58e  jae 0x676A62E
-    // -> if (ptr - 8 - *reinterpret_cast<uint64_t*>(ptr - 8)) >= 0x20 goto L_0x676a62e (error)
-    L_0x676a57f:;
-    header = *reinterpret_cast<uintptr_t*>(ptr - 8);
-    adjustedPtr = ptr - 8 - header;
-    if (adjustedPtr >= 0x20) {
+    header = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<char*>(buffer) - 8);
+    if ((reinterpret_cast<std::uintptr_t>(buffer) - 8 - header) >= 0x20) {
         goto L_0x676a62e;
     }
 
-    // 0x676a594..0x676a59b: basic block 20
+    // 0x676a594..0x676a59b
     // 0x676a594  or rdx,0x27
     // 0x676a598  mov rcx,rax
-    // -> fallthrough to L_0x676a59b
-    L_0x676a594:;
-    size |= 0x27;
+    buffer = reinterpret_cast<void*>(header);
+    span |= 0x27;
 
-    // 0x676a59b..0x676a5ae: basic block 21
+L_0x676a59b:
+    // 0x676a59b..0x676a5ae: deallocate(buffer).
     // 0x676a59b  call 0xE935700
     // 0x676a5a0  xorps xmm0,xmm0
     // 0x676a5a3  movups [rdi],xmm0
     // 0x676a5a6  mov qword ptr [rdi+0x10],0
-    // -> fallthrough to L_0x676a5ae
-    L_0x676a59b:;
-    sub_e935700(header, size, reinterpret_cast<void*>(ptr - 8), reinterpret_cast<void*>(adjustedPtr));
-    *memPtr = 0;
-    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(&self->f178) + 0x10) = 0;
+    native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), span);
+    self->bufferBegin = nullptr;
+    self->bufferEnd = nullptr;
+    self->bufferCapacity = nullptr;
 
-    // 0x676a5ae..0x676a5b9: basic block 22
+L_0x676a5ae:
+    // 0x676a5ae..0x676a5b9: release the 0x20-byte actor array entries.
     // 0x676a5ae  mov rdi,[rsi]
     // 0x676a5b1  mov ebx,[rsi+8]
     // 0x676a5b4  test rbx,rbx
     // 0x676a5b7  je short 0x676A5FB
-    // -> if self->f8 == 0 goto L_0x676a5fb
-    L_0x676a5ae:;
-    actorArray = reinterpret_cast<RefCountedObject**>(self->f0);
-    actorCount = self->f8;
-    if (actorCount == 0) {
+    array = self->actorArray;
+    count = self->actorCount;
+    if (count == 0) {
         goto L_0x676a5fb;
     }
 
-    // 0x676a5b9..0x676a5c2: basic block 23
+    // 0x676a5b9..0x676a5c2
     // 0x676a5b9  shl rbx,5
     // 0x676a5bd  xor r14d,r14d
     // 0x676a5c0  jmp short 0x676A5D9
-    // -> jmp L_0x676a5d9
-    L_0x676a5b9:;
-    totalBytes = static_cast<uintptr_t>(actorCount) << 5;
-    offset = 0;
+    bytes = static_cast<std::uintptr_t>(count) << 5;
+    index = 0;
     goto L_0x676a5d9;
 
-    // 0x676a5c2..0x676a5d0: basic block 24 (nop, fallthrough)
-    L_0x676a5c2:;
+    // 0x676a5c2..0x676a5d0: nop padding
+    // 0x676a5c2  nop [rax+rax]
 
-    // 0x676a5d0..0x676a5d9: basic block 25
+L_0x676a5d0:
+    // 0x676a5d0..0x676a5d9
     // 0x676a5d0  add r14,0x20
     // 0x676a5d4  cmp rbx,r14
     // 0x676a5d7  je short 0x676A5F8
-    // -> if totalBytes == offset goto L_0x676a5f8
-    L_0x676a5d0:;
-    offset += 0x20;
-    if (totalBytes == offset) {
+    index += 0x20;
+    if (bytes == index) {
         goto L_0x676a5f8;
     }
 
-    // 0x676a5d9..0x676a5e3: basic block 26
+L_0x676a5d9:
+    // 0x676a5d9..0x676a5e3
     // 0x676a5d9  mov rcx,[rdi+r14+8]
     // 0x676a5de  test rcx,rcx
     // 0x676a5e1  je short 0x676A5D0
-    // -> if actorArray[offset/32 + 1] == nullptr goto L_0x676a5d0
-    L_0x676a5d9:;
-    obj = actorArray[offset / 0x20 + 1];
-    if (obj == nullptr) {
+    slotResource = reinterpret_cast<ActorSlot*>(reinterpret_cast<char*>(array) + index)->resource;
+    if (slotResource == nullptr) {
         goto L_0x676a5d0;
     }
 
-    // 0x676a5e3..0x676a5e9: basic block 27
+    // 0x676a5e3..0x676a5e9
     // 0x676a5e3  lock dec dword ptr [rcx+0xC]
     // 0x676a5e7  jne short 0x676A5D0
-    // -> if (atomic_dec(&obj->weakCount) != 0) goto L_0x676a5d0
-    L_0x676a5e3:;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->weakCount)) != 0) {
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&slotResource->weakRefs)) != 0) {
         goto L_0x676a5d0;
     }
 
-    // 0x676a5e9..0x676a5f8: basic block 28
+    // 0x676a5e9..0x676a5f8
     // 0x676a5e9  mov rax,[rcx]
     // 0x676a5ec  mov rax,[rax+8]
     // 0x676a5f0  call qword ptr [0xF99FFA0]
     // 0x676a5f6  jmp short 0x676A5D0
-    // -> jmp L_0x676a5d0
-    L_0x676a5e9:;
-    obj->vtable->destroy(obj);
+    slotResource->vtable->slot1(slotResource);
     goto L_0x676a5d0;
 
-    // 0x676a5f8..0x676a5fb: basic block 29
+L_0x676a5f8:
+    // 0x676a5f8..0x676a5fb
     // 0x676a5f8  mov rdi,[rsi]
-    // -> fallthrough to L_0x676a5fb
-    L_0x676a5f8:;
-    actorArray = reinterpret_cast<RefCountedObject**>(self->f0);
+    array = self->actorArray;
 
-    // 0x676a5fb..0x676a604: basic block 30
+L_0x676a5fb:
+    // 0x676a5fb..0x676a604: free the array unless it is the inline buffer at self+0x10.
     // 0x676a5fb  add rsi,0x10
     // 0x676a5ff  cmp rsi,rdi
     // 0x676a602  je short 0x676A621
-    // -> if (self + 0x10) == actorArray goto L_0x676a621
-    L_0x676a5fb:;
-    if (reinterpret_cast<uintptr_t>(self) + 0x10 == reinterpret_cast<uintptr_t>(actorArray)) {
+    if (reinterpret_cast<void*>(reinterpret_cast<char*>(self) + 0x10) ==
+        reinterpret_cast<void*>(array)) {
         goto L_0x676a621;
     }
 
-    // 0x676a604..0x676a610: basic block 31
+    // 0x676a604..0x676a610
     // 0x676a604  mov rcx,[0x1233E1A8]
     // 0x676a60b  test rdi,rdi
     // 0x676a60e  je short 0x676A621
-    // -> if actorArray == nullptr goto L_0x676a621
-    L_0x676a604:;
-    dispatcher = *reinterpret_cast<GlobalDispatcher**>(native::imageBase() + 0x1233E1A8);
-    if (actorArray == nullptr) {
-        goto L_0x676a621;
+    {
+        AllocatorObject* allocator = native::gameData<AllocatorObject*>(0x1233E1A8);
+        if (array == nullptr) {
+            goto L_0x676a621;
+        }
+
+        // 0x676a610..0x676a621: call allocator table slot 2.
+        // 0x676a610  mov rax,[rcx]
+        // 0x676a613  mov rax,[rax+0x10]
+        // 0x676a617  mov rdx,rdi
+        // 0x676a61a  call qword ptr [0xF99FFA0]
+        allocator->vtable->deallocate(allocator, array);
     }
 
-    // 0x676a610..0x676a621: basic block 32
-    // 0x676a610  mov rax,[rcx]
-    // 0x676a613  mov rax,[rax+0x10]
-    // 0x676a617  mov rdx,rdi
-    // 0x676a61a  call qword ptr [0xF99FFA0]
-    // 0x676a620  nop
-    // -> fallthrough to L_0x676a621
-    L_0x676a610:;
-    fnPtr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(dispatcher) + 0x10);
-    reinterpret_cast<DispatcherCallFn>(fnPtr)(dispatcher, *actorArray);
-
-    // 0x676a621..0x676a62e: basic block 33 (epilog)
+L_0x676a621:
+    // 0x676a621..0x676a62e: epilogue
     // 0x676a621  add rsp,0x38
     // 0x676a625  pop rbx
     // 0x676a626  pop rdi
     // 0x676a627  pop rsi
     // 0x676a628  pop r14
-    // 0x676a629  pop r15
+    // 0x676a62a  pop r15
     // 0x676a62c  pop rbp
     // 0x676a62d  ret
-    L_0x676a621:;
-    return 0;
+    return;
 
-    // 0x676a62e..0x676a648: basic block 34 (error path)
+L_0x676a62e:
+    // 0x676a62e..0x676a648: invalid-parameter failure path.
     // 0x676a62e  mov qword ptr [rsp+0x20],0
     // 0x676a637  xor ecx,ecx
     // 0x676a639  xor edx,edx
@@ -1140,11 +1062,8 @@ uintptr_t sub_676a480(BatchActorContext* self) {
     // 0x676a63e  xor r9d,r9d
     // 0x676a641  call qword ptr [0xF9A8C78]
     // 0x676a647  int3
-    L_0x676a62e:;
-    ErrorHandlerFn errorHandler = *reinterpret_cast<ErrorHandlerFn*>(native::imageBase() + 0xF9A8C78);
-    errorHandler(0, 0, 0, 0);
-    __debugbreak();
-    return 0; // unreachable
+    native::gameData<ErrorHandlerFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, 0);
 }
 
 } // namespace native::helpers
+

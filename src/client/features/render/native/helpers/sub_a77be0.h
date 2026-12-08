@@ -1,57 +1,62 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
+// TLS-array entry reached through RCX at 0xa77c02: [gs:0x58 + ecx*8].
+// Offsets and widths match the instruction operands of [0xa77be0, 0xa77d98).
 struct sub_a77be0_rcx {
-    std::uint8_t pad0x00[0x4];
-    std::uint8_t f4;
-    std::uint8_t pad0x05[0x3];
-    void* f8;
-    std::uint8_t f10;
-    std::uint8_t pad0x11[0x1f];
-    std::uint8_t f30;
-    std::uint8_t pad0x31[0xb6f];
-    void* fba0;
-    void* fba8;
-    std::uint8_t pad0xbb0[0x8];
-    std::uint8_t fbb8;
+    std::uint8_t pad0x00[0x4];    // +0x00..+0x03 not accessed here
+    std::int32_t f4;              // +0x4  R dword, signed compare with EAX at 0xa77c06 (jg)
+    void* f8;                     // +0x8
+    std::uint8_t f10;             // +0x10
+    std::uint8_t pad0x11[0x1f];   // +0x11..+0x2f not accessed here
+    std::uint8_t f30;             // +0x30
+    std::uint8_t pad0x31[0xb6f];  // +0x31..+0xb9f not accessed here
+    void* fba0;                   // +0xba0 R qword
+    void* fba8;                   // +0xba8 R qword
+    std::uint8_t pad0xbb0[0x8];   // +0xbb0..+0xbb7 not accessed here
+    std::uint8_t fbb8;            // +0xbb8 R/W byte
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
+// Object reached through RDX: [rsi+8] (RDX2 below). Fields f0/f8 mirror [rsi+8]/[rsi+0x10].
 struct sub_a77be0_rdx {
-    std::uint64_t f0;
-    std::uint64_t f8;
+    void* f0;   // +0x0 R/W qword ([rsi+8], also written through RDX2)
+    void* f8;   // +0x8 R qword ([rsi+0x10], also written through RDX2+8)
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
+// Temporary R9 = [R8-0x10] in the scan loop at 0xa77c65; only [R9] is compared.
 struct sub_a77be0_r9 {
-    std::uint8_t f0;
+    void* f0;   // +0x0 R qword ([r8-0x10] at 0xa77c69)
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
+// Return value of sub_a784c0 (RAX at 0xa77cb6..0xa77ce0).
 struct sub_a77be0_rax {
     std::uint8_t pad0x00[0x8];
-    std::int8_t f8;
+    std::int8_t f8;     // +0x8 R byte, sign-extended at 0xa77cd0
     std::uint8_t pad0x09[0x3];
-    std::uint32_t fc;
-    std::uint8_t f10;
+    std::uint32_t fc;   // +0xc
+    std::uint8_t f10;   // +0x10 R byte compared with 1 at 0xa77cb6
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
+// Stack slots [rsp+0x20..0x38] stored before the sub_a785d0 call at 0xa77ce0.
 struct sub_a77be0_rsp {
     std::uint8_t pad0x00[0x20];
-    std::uint8_t f20;
-    std::uint8_t pad0x21[0x7];
-    std::uint8_t f28;
-    std::uint8_t pad0x29[0x7];
-    std::uint8_t f30;
-    std::uint8_t pad0x31[0x7];
-    std::uint8_t f38;
+    void* f20;   // +0x20 W RSI at 0xa77cbc
+    void* f28;   // +0x28 W RDI at 0xa77cc1
+    void* f30;   // +0x30 W RSI at 0xa77cc6
+    void* f38;   // +0x38 W RDI at 0xa77ccb
 };
 #pragma pack(pop)
 
@@ -69,7 +74,7 @@ static_assert(offsetof(sub_a77be0_rdx, f8) == 0x8, "sub_0xa77be0 rdx+0x8 field")
 static_assert(sizeof(sub_a77be0_rdx) >= 0x10, "sub_0xa77be0 rdx sizeof lower bound");
 
 static_assert(offsetof(sub_a77be0_r9, f0) == 0x0, "sub_0xa77be0 r9+0x0 field");
-static_assert(sizeof(sub_a77be0_r9) >= 0x1, "sub_0xa77be0 r9 sizeof lower bound");
+static_assert(sizeof(sub_a77be0_r9) >= 0x8, "sub_0xa77be0 r9 sizeof lower bound");
 
 static_assert(offsetof(sub_a77be0_rax, f8) == 0x8, "sub_0xa77be0 rax+0x8 field");
 static_assert(offsetof(sub_a77be0_rax, fc) == 0xc, "sub_0xa77be0 rax+0xc field");

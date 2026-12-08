@@ -10,8 +10,8 @@
 namespace native::helpers {
 
 // Forward declarations of callees (native symbols / boundary / game functions).
-std::uint8_t sub_e3295f0();
-std::uint8_t sub_e32a220();
+std::uint8_t sub_e3295f0(std::uintptr_t rcx, std::uintptr_t rdx);
+std::uint8_t sub_e32a220(std::uintptr_t rcx, std::uintptr_t rdx);
 void sub_e943170();
 void sub_e943194(std::uintptr_t rcx);
 std::uint32_t sub_47e8f0(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8);
@@ -159,7 +159,7 @@ L_0xc2aa2c6:
     std::memcpy(rbp - 0x30, reinterpret_cast<void*>(rsi + 0x18), 16);
     rdx = reinterpret_cast<std::uintptr_t>(rbp - 0x30);
     {
-        std::uint8_t al_ = sub_e3295f0();
+        std::uint8_t al_ = sub_e3295f0(*(std::uintptr_t*)(rsi + 8), reinterpret_cast<std::uintptr_t>(rbp - 0x30));
         if (al_ == 0) goto L_0xc2aa318;
     }
     r12 = rsi + 0x18;
@@ -173,7 +173,7 @@ L_0xc2aa2fb:
     std::memcpy(rbp - 0x20, reinterpret_cast<void*>(r12), 16);
     rdx = reinterpret_cast<std::uintptr_t>(rbp - 0x20);
     {
-        std::uint8_t al_ = sub_e32a220();
+        std::uint8_t al_ = sub_e32a220(*(std::uintptr_t*)(rsi + 8), reinterpret_cast<std::uintptr_t>(rbp - 0x20));
         (void)al_;
     }
     *(std::uint8_t*)(rsi + 0x20) = 0;

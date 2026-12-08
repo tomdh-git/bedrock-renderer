@@ -1,0 +1,106 @@
+## NEXT
+DONE
+
+## FILES
+src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_chunk2.h
+src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_chunk2.cpp
+
+## LIFTCHECK
+Chunk 0x6794526..0x6795ca9 (size 0x1783) lifted as member function RenderChunkFogAlpha_draw_builder_chunk2 with state struct RenderChunkFogAlpha_draw_builder_chunk2_state.
+All instruction ranges cited with `// 0xA..0xB` comments beside each block.
+All calls quoted verbatim as `0xRVA  call target`:
+- 0x6794723  call 0x67A75D0 (sub_67a75d0)
+- 0x6794750  call 0x678E1D0 (sub_678e1d0)
+- 0x67947BC  call 0x67E23F0 (sub_67e23f0)
+- 0x6794807  call 0x6791420 (sub_6791420)
+- 0x679488E  call 0x5ABA5C0 (sub_5aba5c0)
+- 0x67948F5  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679498B  call 0x67A75D0 (sub_67a75d0)
+- 0x67949CD  call 0x6791AF0 (sub_6791af0)
+- 0x6794A4C  call 0x5ABA5C0 (sub_5aba5c0)
+- 0x6794AB3  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794AEB  call 0x1EF6F90 (sub_1ef6f90)
+- 0x6794B14  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794B4F  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794BF6  call 0x1EF6F90 (sub_1ef6f90)
+- 0x6794C09  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794C1F  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794C5A  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794CF7  call 0x1EF6F90 (sub_1ef6f90)
+- 0x6794D0A  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794D20  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794D5B  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794DF8  call 0x1EF6F90 (sub_1ef6f90)
+- 0x6794E0B  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794E20  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794E5C  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794F00  call 0x1EF6F90 (sub_1ef6f90)
+- 0x6794F22  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6794F5D  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679501C  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795034  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795068  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67950E8  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795138  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795173  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67951A8  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795228  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795263  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795298  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795345  call 0x6760A80 (sub_6760a80)
+- 0x6795378  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67953AF  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67953ED  call 0x6760A80 (sub_6760a80)
+- 0x6795421  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795436  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679556A  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679559F  call 0xE869FF0 (sub_e869ff0)
+- 0x67955CE  call 0x6760E60 (sub_6760e60)
+- 0x67955F0  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795629  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795643  call 0x675FB30 (sub_675fb30)
+- 0x679565E  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679568C  call 0x675F3B0 (sub_675f3b0)
+- 0x67956C9  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67956FE  call 0xE869FF0 (sub_e869ff0)
+- 0x6795728  call 0x6760E60 (sub_6760e60)
+- 0x679573F  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679577D  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795797  call 0x675FB30 (sub_675fb30)
+- 0x67957B2  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67957DC  call 0x675F3B0 (sub_675f3b0)
+- 0x6795828  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679585D  call 0xE869FF0 (sub_e869ff0)
+- 0x679588C  call 0x6760E60 (sub_6760e60)
+- 0x67958AE  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67958DC  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67958EF  call 0x675FB30 (sub_675fb30)
+- 0x6795911  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x679593F  call 0x675F3B0 (sub_675f3b0)
+- 0x6795987  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x67959BC  call 0xE869FF0 (sub_e869ff0)
+- 0x67959EB  call 0x6760E60 (sub_6760e60)
+- 0x6795A0D  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795A46  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795A59  call 0x675FB30 (sub_675fb30)
+- 0x6795A7B  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795AA9  call 0x675F3B0 (sub_675f3b0)
+- 0x6795AE6  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795B1B  call 0xE869FF0 (sub_e869ff0)
+- 0x6795B4A  call 0x6760E60 (sub_6760e60)
+- 0x6795B6C  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795B9A  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795BAD  call 0x675FB30 (sub_675fb30)
+- 0x6795BCF  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795BFD  call 0x675F3B0 (sub_675f3b0)
+- 0x6795C45  call qword ptr [0xF99FFA0] (vendor thunk sub_eea6040)
+- 0x6795C7A  call 0xE869FF0 (sub_e869ff0)
+- 0x6795CA9  call 0x6760710 (sub_6760710) -- chunk boundary
+
+All callees are in the lift set (sub_67a75d0, sub_678e1d0, sub_67e23f0, sub_6791420, sub_5aba5c0, sub_6791af0, sub_6760a80, sub_6760e60, sub_675fb30, sub_675f3b0, sub_e869ff0, sub_6760710) or boundary class (sub_1ef6f90, vendor thunk at [0xF99FFA0]).
+No UNRESOLVED CALL.
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

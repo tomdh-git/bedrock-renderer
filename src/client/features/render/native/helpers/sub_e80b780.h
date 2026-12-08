@@ -207,6 +207,7 @@ static_assert(sizeof(sub_e80b780_rsp) >= 0xc1, "sub_0xe80b780 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0xe80b780  push r15; 0xe80b782  push r14; 0xe80b784  push r13; 0xe80b786  push r12
-uintptr_t sub_e80b780(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// 0xe80b79b  mov ebp,edx (second x64 argument); 0xe80b813  test bpl,bpl
+uintptr_t sub_e80b780(void* self, uint32_t flags);
 
 } // namespace native::helpers

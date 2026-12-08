@@ -1,4 +1,8 @@
 // LIFT 0xc25c820 size 0x241 1.26.62.01 sub_c25c820
+#include <cstdint>
+#include <cstddef>
+#include <intrin.h>
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c25c820.h"
 #include "client/features/render/native/helpers/sub_abd50.h"
@@ -87,14 +91,15 @@ bool sub_c25c820(FrameContext* frameCtx, DrawContext* drawCtx) {
     BgfxFrameBuilder* builder = reinterpret_cast<BgfxFrameBuilder*>(
         reinterpret_cast<AllocateFn>(allocateEntry)(allocator, 0xF8));
     if (builder == nullptr) {
-        // 0xc25ca52..0xc25ca61: allocation-failure reporter; it never returns.
-        using Fn9bc830 = void (*)(std::uint64_t) [[noreturn]];
+        // 0xc25ca52..0xc25ca61: allocation failure; control jumps back to the
+        // constructor block with a null builder (same as the listing).
+        using Fn9bc830 = void (*)(std::uint64_t);
         reinterpret_cast<Fn9bc830>(native::imageBase() + 0x9BC830)(0xF8);
     }
 
     // 0xc25c86f..0xc25c8fd: construct the builder object.
     builder->refCount = 1;
-    builder->refCount2 = 1;
+    builder->refCount2 = 0x10000u;   // qword store 0x100000001 at +0x08: refCount=1, refCount2=0x10000
     builder->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF478670);
     builder->flags10 = 0;
     builder->data18[0] = 0;
@@ -127,7 +132,6 @@ bool sub_c25c820(FrameContext* frameCtx, DrawContext* drawCtx) {
     builder->ptrE8 = nullptr;
 
     // 0xc25c8fd..0xc25c92d: optional resource vtable slot 0
-    // (RCX = resource object, RDX = builder+0xB0; result stored at builder+0xE8).
     if (drawCtx->resourcePtr != nullptr) {
         void* resource = drawCtx->resourcePtr;
         void* resourceVtable = *reinterpret_cast<void**>(resource);
@@ -145,12 +149,10 @@ bool sub_c25c820(FrameContext* frameCtx, DrawContext* drawCtx) {
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&builder->refCount)) == 0) {
             void* builderVtable = *reinterpret_cast<void**>(builder);
             void* destructorEntry = *reinterpret_cast<void**>(builderVtable);
-            using VTableFn0 = void (*)(void*);
             reinterpret_cast<VTableFn0>(destructorEntry)(builder);
             if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&builder->refCount2)) == 0) {
                 void* builderVtable2 = *reinterpret_cast<void**>(builder);
                 void* deallocatorEntry = *reinterpret_cast<void**>(reinterpret_cast<char*>(builderVtable2) + 8);
-                using VTableFn1 = void (*)(void*);
                 reinterpret_cast<VTableFn1>(deallocatorEntry)(builder);
             }
         }
@@ -180,15 +182,15 @@ bool sub_c25c820(FrameContext* frameCtx, DrawContext* drawCtx) {
     if (node != nullptr) {
         void* next;
         do {
-            (void)*reinterpret_cast<volatile void**>(reinterpret_cast<char*>(node) + 0x20);
-            (void)*reinterpret_cast<volatile void**>(reinterpret_cast<char*>(node) + 0x28);
+            (void)*reinterpret_cast<void* volatile*>(reinterpret_cast<char*>(node) + 0x20);
+            (void)*reinterpret_cast<void* volatile*>(reinterpret_cast<char*>(node) + 0x28);
             next = *reinterpret_cast<void**>(reinterpret_cast<char*>(node) + 0x8);
             node = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(next) - 8);
         } while (next != nullptr);
     }
 
     // 0xc25c9d5..0xc25c9e4: sub_c266ba0(frameData, counter+1).
-    sub_c266ba0(frameData, reinterpret_cast<void*>(nextCount));
+    sub_c266ba0(frameData, reinterpret_cast<void*>(nextCount), static_cast<std::uintptr_t>(0));
 
     // 0xc25c9e4..0xc25ca04: release the local guard through its vtable slot 4
     // (RCX = guard, RDX = guard.self != &guard).

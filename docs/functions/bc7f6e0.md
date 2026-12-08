@@ -154,3 +154,10 @@ This is modeled in `src/client/features/render/native/bgfx/sub_bc7f6e0_chunk_c01
 
 ## Callees (outside, boundary)
 - 0x73150 (stl), 0x79580 (stl), 0x9b250 (stl), 0x76ad00 (stl), 0x9bc830 (alloc), 0xe935740 (os), 0xe938cb0 (os), 0xe938d70 (os), 0xe935700 (lift)
+## Chunk state (unit c00)
+
+SubBc7f6e0ChunkC00State (src/client/features/render/native/bgfx/sub_bc7f6e0_chunk_c00.h): registers rax..r15, rbp (frame base into frame[0x1000]), xmm6..xmm9, plus stack frame. Passed by pointer to sub_bc7f6e0_chunk_c00_step.
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/bgfx/sub_bc7f6e0_chunk_c00.cpp (CHUNK 0xbc7f6e0..0xbc80ed3). Lifted body translates every instruction in range; call quotes in #if 0 block.

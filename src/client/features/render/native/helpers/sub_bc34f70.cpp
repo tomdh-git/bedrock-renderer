@@ -158,7 +158,7 @@ void sub_bc34f70(void* self) {
         // 0xbc3502d  jb short 0xBC3504A
         // -> if *(a0+0x18)+0x1 <u 0x1000 goto L_0xbc3504a
         // -> if *(a0+0x18)+0x1 >=u 0x1000 goto L_0xbc3502f
-        void* sso_data_ptr = this_->f0;
+        void* sso_data_ptr = this_->f0.heap_ptr;
         uint64_t size_plus1 = sso_size + 1;
         if (size_plus1 >= 0x1000) {
             // 0xbc3502f..0xbc35040: basic block 10
@@ -208,7 +208,7 @@ void sub_bc34f70(void* self) {
     // -> (fall-through / ret / end)
     this_->f10 = 0;
     this_->f18 = reinterpret_cast<void*>(0xF);
-    this_->f0 = nullptr;
+    this_->f0.sso_buffer[0] = 0;  // Only write 1 byte at offset 0x0 (matches `mov byte ptr [rsi],0`)
     return;
 
     // 0xbc35069..0xbc35083: basic block 14

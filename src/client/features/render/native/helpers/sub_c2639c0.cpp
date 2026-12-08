@@ -1,7 +1,10 @@
 // LIFT 0xc2639c0 size 0x266 1.26.62.01 sub_c2639c0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2639c0.h"
+#include "client/features/render/native/helpers/sub_20b330.h"
 
+#include <atomic>
+#include <cstdint>
 
 namespace native::helpers {
 
@@ -12,7 +15,7 @@ LIFT_FN(sub_c2639c0, "sub_c2639c0", 0xc2639c0, sub_c2639c0, nullptr);
 static native::Boundary<void, std::uint64_t> sub_9bc830_boundary("sub_9bc830");
 
 // Forward declaration for sub_20b330 (lift-set callee, defined in sub_20b330.cpp).
-void* sub_20b330(sub_c2639c0_rcx* self);
+void* sub_20b330(sub_20b330_rcx* self);
 
 // Layout assertions (offsets/widths proven from instruction operands; cited in sub_c2639c0.h).
 static_assert(offsetof(sub_c2639c0_rcx, headSlot) == 0x20, "sub_c2639c0 rcx+0x20");
@@ -57,35 +60,30 @@ static constexpr std::uint64_t kSlotSize = 0x248ULL;
 uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // Variables that cross block boundaries (declared upfront to avoid goto init errors)
     std::uint64_t headSlot = 0;
-    std::uint32_t idx = 0;
-    sub_c2639c0_rdx* a1 = elem;
+    std::uint32_t slot = 0;              // headSlot & 0x1F (slot number)
+    std::uint64_t oldIndex = 0;          // rax at block 27 entry (old nextIndex from block 11)
+    sub_c2639c0_rdx* a1 = elem;          // rdx: input element
+    std::uint8_t* blockArr = nullptr;    // rsi: blockArray as a byte base (slot byte offset = slot<<4)
     sub_c2639c0_rax* slotTable = nullptr;
     sub_c2639c0_r10* slotObj = nullptr;
     sub_c2639c0_r14* entry = nullptr;
     sub_c2639c0_r8* block = nullptr;
     std::uint64_t count = 0;
     std::uint64_t mask = 0;
+    std::uint64_t rax = 0;               // return register
     std::uintptr_t itemIndex = 0;
-    std::uint64_t newIndex = 0;
-    void* savedRcx = nullptr;
-    void* savedRdx = nullptr;
     std::uintptr_t freeHead = 0;
     std::uintptr_t freeHeadCopy = 0;
     std::uintptr_t freeHeadNew = 0;
+    void* savedRcx = nullptr;
+    void* savedRdx = nullptr;
     void* heapObject = nullptr;
     void* allocResult = nullptr;
-    std::uint32_t cmpxchgResult = 0;
     std::uint32_t flagsVal = 0;
     std::uint32_t xaddResult = 0;
     bool cmpxchgOk = false;
     bool cmpxchgOk2 = false;
     bool testResult = false;
-    std::uint64_t xorKey = 0;
-    std::uint64_t xorShifted = 0;
-    std::uint64_t negResult = 0;
-    std::uint64_t sarResult = 0;
-    std::uint64_t addResult = 0;
-    std::uint64_t shrResult = 0;
 
     // 0xc2639c0..0xc2639da: basic block 0
     // 0xc2639c0  push r15
@@ -103,8 +101,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // -> if (*(a0+0x20) & 0x1F) != 0 goto L_0xc2639da
     L_0xc2639c0:;
     headSlot = self->headSlot;
-    idx = static_cast<std::uint32_t>(headSlot & 0x1F);
-    if (idx == 0) {
+    slot = static_cast<std::uint32_t>(headSlot & 0x1F);
+    if (slot == 0) {
         goto L_0xc263a07;
     }
 
@@ -112,7 +110,7 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc2639da  mov rsi,[rcx+0x40]
     // -> if fallthrough goto L_0xc2639de
     L_0xc2639da:;
-    a1 = self->blockArray;
+    blockArr = reinterpret_cast<std::uint8_t*>(self->blockArray);
 
     // 0xc2639de..0xc263a07: basic block 2
     // 0xc2639de  inc rdi
@@ -129,17 +127,16 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // -> if jmp goto L_0xc263a8d
     L_0xc2639de:;
     headSlot = headSlot + 1;
-    idx = static_cast<std::uint32_t>(idx << 4);
-    // movups [rsi+rbx],xmm0 : zero 16 bytes at a1[idx]
-    *reinterpret_cast<std::uint64_t*>(&a1[idx]) = 0;
-    *reinterpret_cast<std::uint64_t*>(&a1[idx] + 1) = 0;
-    // mov rax,[rdx] / mov [rsi+rbx],rax ; mov rax,[rdx+8] / mov [rsi+rbx+8],rax
-    a1[idx].count0 = a1->count0;
-    a1[idx].count1 = a1->count1;
-    // movups [rdx],xmm0 : zero 16 bytes at elem
-    a1->count0 = 0;
-    a1->count1 = 0;
-    // mov [rcx+0x20],rdi
+    {
+        std::uintptr_t byteOff = static_cast<std::uintptr_t>(slot) << 4;
+        std::uint64_t* slotPtr = reinterpret_cast<std::uint64_t*>(&blockArr[byteOff]);
+        // blockArray[byteOff..+16] = *elem ; rax = elem->count1 (old) returned via block 8
+        slotPtr[0] = elem->count0;
+        slotPtr[1] = elem->count1;
+        rax = elem->count1;
+        elem->count0 = 0;
+        elem->count1 = 0;
+    }
     self->headSlot = headSlot;
     goto L_0xc263a8d;
 
@@ -155,12 +152,18 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // -> if (*(a0+0x28) - *(a0+0x20))+0x7FFFFFFFFFFFFFDF <u 0x7FFFFFFFFFFFFFFF goto L_0xc263a24
     L_0xc263a07:;
     {
-        std::uint64_t slotTablePtr = reinterpret_cast<std::uint64_t>(self->slotTable);
-        // sub rax,rdi : rax = slotTable - headSlot
-        // mov r8,0x7FFFFFFFFFFFFFDF ; add rax,r8 ; or r8,0x20 ; cmp rax,r8 ; jae
-        // = unsigned compare: (slotTable - headSlot + 0x7FFFFFFFFFFFFFDF) >= 0x7FFFFFFFFFFFFFFF
-        // equivalently: headSlot > slotTable (unsigned wraparound)
-        if (headSlot >= slotTablePtr) {
+        std::uintptr_t slotTablePtr = reinterpret_cast<std::uintptr_t>(self->slotTable);
+        rax = slotTablePtr;
+        // sub rax,rdi ; add rax,0x7FFFFFFFFFFFFFDF ; or r8,0x20 ; cmp rax,r8 ; jae block8
+        // exact listing: rax=(slotTable-headSlot)+0x7FFFFFFFFFFFFFDF; if rax>=u 0x7FFFFFFFFFFFFFFF goto block8
+        // i.e. goto block8 when (slotTable-headSlot)+0x7FFFFFFFFFFFFFDF >=u 0x7FFFFFFFFFFFFFFF
+        // (equivalently slotTable-headSlot >=u 0x20 for non-wraparound T; wraparound near-0 also triggers)
+        // listing: rax=(slotTable-headSlot)+0x7FFFFFFFFFFFFFDF; block8 iff raxVal>=u 0x7FFFFFFFFFFFFFFF
+        // equivalent to: slotTable - headSlot >=u 0x20 (plus wraparound near 0)
+        std::uint64_t T = static_cast<std::uint64_t>(slotTablePtr - headSlot);
+        std::uint64_t raxVal = T + 0x7FFFFFFFFFFFFFDFULL;
+        if (raxVal >= 0x7FFFFFFFFFFFFFFFULL) {
+            rax = raxVal;    // listing: rax = slotTable - headSlot + 0x7FFFFFFFFFFFFFDF, returned via block 8
             goto L_0xc263a8d;
         }
     }
@@ -173,6 +176,7 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // -> if *(a0+0x60) != 0 goto L_0xc263a2d
     L_0xc263a24:;
     heapObject = self->heapObject;
+    rax = reinterpret_cast<std::uint64_t>(heapObject);
     if (heapObject == nullptr) {
         goto L_0xc263a8d;
     }
@@ -188,16 +192,16 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263a45  mov r9,[r14]
     // 0xc263a48  cmp r9,1
     // 0xc263a4c  je short 0xC263A9B
-    // -> if ? == 0x1 goto L_0xc263a9b
-    // -> if ? != 0x1 goto L_0xc263a4e
+    // -> if entry->f0 == 1 goto L_0xc263a9b
+    // -> if entry->f0 != 1 goto L_0xc263a4e
     L_0xc263a2d:;
     slotTable = reinterpret_cast<sub_c2639c0_rax*>(heapObject);
     count = slotTable->count + 1;
     {
         std::uint64_t tableF0 = slotTable->f0;
-        std::uint64_t itemArray = slotTable->itemArray;
+        std::uint64_t* itemArrayPtr = reinterpret_cast<std::uint64_t*>(slotTable->itemArray);  // array of 8-byte entry pointers
         mask = (tableF0 - 1) & count;
-        entry = reinterpret_cast<sub_c2639c0_r14*>(itemArray + mask * 8);
+        entry = reinterpret_cast<sub_c2639c0_r14*>(itemArrayPtr[mask]);
     }
     if (entry->f0 == 1) {
         goto L_0xc263a9b;
@@ -207,8 +211,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263a4e  mov r9,[r14+8]
     // 0xc263a52  test r9,r9
     // 0xc263a55  je short 0xC263A9B
-    // -> if ? == 0 goto L_0xc263a9b
-    // -> if ? != 0 goto L_0xc263a57
+    // -> if entry->f8 == 0 goto L_0xc263a9b
+    // -> if entry->f8 != 0 goto L_0xc263a57
     L_0xc263a4e:;
     if (entry->f8 == 0) {
         goto L_0xc263a9b;
@@ -228,26 +232,26 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263a7a  dec r9
     // 0xc263a7d  and r9,r8
     // 0xc263a80  mov r14,[r10+r9*8]
-    // 0xc263a84  mov [r14],rdi
-    // 0xc263a87  mov [rax+8],r9
+    // 0xc263a84  mov [r14],rdi          ; entry->f0 = headSlot (rdi)
+    // 0xc263a87  mov [rax+8],r9         ; slotTable->count = mask (r9)
     // 0xc263a8b  jmp short 0xC263AA2
     // -> if jmp goto L_0xc263aa2
     L_0xc263a57:;
     savedRcx = self;
     savedRdx = a1;
-    sub_20b330(self);
+    sub_20b330(reinterpret_cast<sub_20b330_rcx*>(self));
     self = static_cast<sub_c2639c0_rcx*>(savedRcx);
     a1 = static_cast<sub_c2639c0_rdx*>(savedRdx);
     slotTable = reinterpret_cast<sub_c2639c0_rax*>(self->heapObject);
     count = slotTable->count + 1;
     {
         std::uint64_t tableF0 = slotTable->f0;
-        std::uint64_t itemArray = slotTable->itemArray;
+        std::uint64_t* itemArrayPtr = reinterpret_cast<std::uint64_t*>(slotTable->itemArray);
         mask = (tableF0 - 1) & count;
-        entry = reinterpret_cast<sub_c2639c0_r14*>(itemArray + mask * 8);
+        entry = reinterpret_cast<sub_c2639c0_r14*>(itemArrayPtr[mask]);
     }
-    entry->f0 = 0;
-    slotTable->count = count;
+    entry->f0 = headSlot;
+    slotTable->count = mask;
     goto L_0xc263aa2;
 
     // 0xc263a8d..0xc263a9b: basic block 8
@@ -261,15 +265,15 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263a9a  ret
     // -> (fall-through / ret / end)
     L_0xc263a8d:;
-    return 0;
+    return static_cast<std::uintptr_t>(rax);
 
     // 0xc263a9b..0xc263aa2: basic block 9
-    // 0xc263a9b  mov [r14],rdi
-    // 0xc263a9e  mov [rax+8],r8
+    // 0xc263a9b  mov [r14],rdi      ; entry->f0 = headSlot (rdi)
+    // 0xc263a9e  mov [rax+8],r8     ; slotTable->count = mask (r8)
     // -> if fallthrough goto L_0xc263aa2
     L_0xc263a9b:;
-    entry->f0 = 0;
-    slotTable->count = static_cast<std::uint64_t>(idx);
+    entry->f0 = headSlot;
+    slotTable->count = mask;
     goto L_0xc263aa2;
 
     // 0xc263aa2..0xc263ab0: basic block 10
@@ -277,8 +281,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263aa6  mov rax,[r10+0x10]
     // 0xc263aaa  cmp rax,[r10+0x20]
     // 0xc263aae  jae short 0xC263ADB
-    // -> if *(*(a0+0x50)+0x10) >=u *(*(a0+0x50)+0x20) goto L_0xc263adb
-    // -> if *(*(a0+0x50)+0x10) <u *(*(a0+0x50)+0x20) goto L_0xc263ab0
+    // -> if slotObj->nextIndex >=u slotObj->capacity goto L_0xc263adb
+    // -> if slotObj->nextIndex <u slotObj->capacity goto L_0xc263ab0
     L_0xc263aa2:;
     slotObj = reinterpret_cast<sub_c2639c0_r10*>(self->slotObj);
     if (slotObj->nextIndex >= slotObj->capacity) {
@@ -288,25 +292,26 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263ab0..0xc263adb: basic block 11
     // 0xc263ab0  mov eax,1
     // 0xc263ab5  lock xadd [r10+0x10],rax
-    // 0xc263abb  cmp rax,[r10+0x20]
-    // 0xc263abf  setae r8b
+    // 0xc263abb  cmp rax,[r10+0x20]            ; rax = old nextIndex
+    // 0xc263abf  setae r8b                    ; oldIndex >= capacity
     // 0xc263ac3  mov rsi,[r10+0x18]
     // 0xc263ac7  test rsi,rsi
-    // 0xc263aca  sete r9b
+    // 0xc263aca  sete r9b                    ; itemArray == 0
     // 0xc263ace  or r9b,r8b
     // 0xc263ad1  cmp r9b,1
     // 0xc263ad5  jne 0xC263BEE
-    // -> if ? != 0x1 goto L_0xc263bee
-    // -> if ? == 0x1 goto L_0xc263adb
+    // -> if testResult != 0 goto L_0xc263bee
+    // -> if testResult == 0 goto L_0xc263adb
     L_0xc263ab0:;
     {
-        std::uint64_t oldIndex = slotObj->nextIndex;
-        slotObj->nextIndex = oldIndex + 1;
-        bool atCapacity = (oldIndex + 1) >= slotObj->capacity;
+        std::uint64_t oldIndexLocal = slotObj->nextIndex;
+        oldIndex = oldIndexLocal;
+        slotObj->nextIndex = oldIndexLocal + 1;
+        bool atCapacity = (oldIndexLocal >= slotObj->capacity);
         bool itemArrayNull = (slotObj->itemArray == 0);
         testResult = atCapacity || itemArrayNull;
     }
-    if (testResult != 0) {
+    if (testResult == 0) {
         goto L_0xc263bee;
     }
 
@@ -314,8 +319,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263adb  mov r8,[r10+0x28]
     // 0xc263adf  test r8,r8
     // 0xc263ae2  je 0xC263B83
-    // -> if *(*(a0+0x50)+0x28) == 0 goto L_0xc263b83
-    // -> if *(*(a0+0x50)+0x28) != 0 goto L_0xc263ae8
+    // -> if slotObj->freeHead == 0 goto L_0xc263b83
+    // -> if slotObj->freeHead != 0 goto L_0xc263ae8
     L_0xc263adb:;
     freeHead = reinterpret_cast<std::uintptr_t>(slotObj->freeHead);
     if (freeHead == 0) {
@@ -345,8 +350,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263af7  mov r9,r8
     // 0xc263afa  test r8,r8
     // 0xc263afd  je 0xC263B83
-    // -> if ? == 0 goto L_0xc263b83
-    // -> if ? != 0 goto L_0xc263b03
+    // -> if block == 0 goto L_0xc263b83
+    // -> if block != 0 goto L_0xc263b03
     L_0xc263af4:;
     if (block == nullptr) {
         goto L_0xc263b83;
@@ -356,8 +361,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b03  mov eax,[rsi+0x230]
     // 0xc263b09  test eax,0x7FFFFFFF
     // 0xc263b0e  je short 0xC263AF0
-    // -> if (? & 0x7FFFFFFF) == 0 goto L_0xc263af0
-    // -> if (? & 0x7FFFFFFF) != 0 goto L_0xc263b10
+    // -> if (flags & 0x7FFFFFFF) == 0 goto L_0xc263af0
+    // -> if (flags & 0x7FFFFFFF) != 0 goto L_0xc263b10
     L_0xc263b03:;
     flagsVal = block->flags;
     if ((flagsVal & 0x7FFFFFFF) == 0) {
@@ -368,8 +373,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b10  lea r8d,[rax+1]
     // 0xc263b14  lock cmpxchg [rsi+0x230],r8d
     // 0xc263b1d  jne short 0xC263AF0
-    // -> if flags(Cmpxchg ..) != goto L_0xc263af0
-    // -> if flags(Cmpxchg ..) == goto L_0xc263b1f
+    // -> if cmpxchg failed goto L_0xc263af0
+    // -> if cmpxchg ok goto L_0xc263b1f
     L_0xc263b10:;
     {
         std::uint32_t expected = flagsVal;
@@ -388,8 +393,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b26  mov rax,r9
     // 0xc263b29  lock cmpxchg [r10+0x28],r8
     // 0xc263b2f  je 0xC263BFA
-    // -> if flags(Cmpxchg ..) == goto L_0xc263bfa
-    // -> if flags(Cmpxchg ..) != goto L_0xc263b35
+    // -> if cmpxchg ok goto L_0xc263bfa
+    // -> if cmpxchg failed goto L_0xc263b35
     L_0xc263b1f:;
     freeHeadCopy = reinterpret_cast<std::uintptr_t>(block->link);
     {
@@ -409,16 +414,15 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b3d  lock xadd [rsi+0x230],eax
     // 0xc263b45  cmp eax,0x80000001
     // 0xc263b4a  jne short 0xC263AF4
-    // -> if ? != 0x80000001 goto L_0xc263af4
-    // -> if ? == 0x80000001 goto L_0xc263b4c
+    // -> if xadd-result != 0x80000001 goto L_0xc263af4
+    // -> if xadd-result == 0x80000001 goto L_0xc263b4c
     L_0xc263b35:;
     {
-        std::int32_t addend = -1;
-        xaddResult = std::atomic_fetch_add(
-            reinterpret_cast<std::atomic<std::int32_t>*>(&block->flags), addend) + addend;
-        flagsVal = static_cast<std::uint32_t>(xaddResult);
-    }
-    if (flagsVal != 0x80000001) {
+        std::int32_t oldFlags = std::atomic_fetch_add(
+            reinterpret_cast<std::atomic<std::int32_t>*>(&block->flags), -1);
+        if (oldFlags == 0x80000001) {
+            goto L_0xc263b4c;
+        }
         goto L_0xc263af4;
     }
 
@@ -433,8 +437,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b57  mov dword ptr [rsi+0x230],1
     // 0xc263b61  lock cmpxchg [r10+0x28],r9
     // 0xc263b67  je short 0xC263AF4
-    // -> if flags(Cmpxchg ..) == goto L_0xc263af4
-    // -> if flags(Cmpxchg ..) != goto L_0xc263b69
+    // -> if cmpxchg ok goto L_0xc263af4
+    // -> if cmpxchg failed goto L_0xc263b69
     L_0xc263b50:;
     block->link = reinterpret_cast<void*>(freeHeadNew);
     block->flags = 1;
@@ -454,17 +458,16 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b6f  lock xadd [rsi+0x230],r11d
     // 0xc263b78  cmp r11d,1
     // 0xc263b7c  je short 0xC263B50
-    // -> if ? == 0x1 goto L_0xc263b50
-    // -> if ? != 0x1 goto L_0xc263b7e
+    // -> if xadd-result == 1 goto L_0xc263b50
+    // -> if xadd-result != 1 goto L_0xc263b7e
     L_0xc263b69:;
     {
-        std::int32_t addend = 0x7FFFFFFF;
-        xaddResult = std::atomic_fetch_add(
-            reinterpret_cast<std::atomic<std::int32_t>*>(&block->flags), addend) + addend;
-        flagsVal = static_cast<std::uint32_t>(xaddResult);
-    }
-    if (flagsVal == 1) {
-        goto L_0xc263b50;
+        std::int32_t oldFlags = std::atomic_fetch_add(
+            reinterpret_cast<std::atomic<std::int32_t>*>(&block->flags), 0x7FFFFFFF);
+        if (oldFlags == 1) {
+            goto L_0xc263b50;
+        }
+        goto L_0xc263b7e;
     }
 
     // 0xc263b7e..0xc263b83: basic block 23
@@ -477,8 +480,8 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b83  mov rsi,r8
     // 0xc263b86  test r8,r8
     // 0xc263b89  jne short 0xC263C02
-    // -> if ? != 0 goto L_0xc263c02
-    // -> if ? == 0 goto L_0xc263b8b
+    // -> if freeHead != 0 goto L_0xc263c02
+    // -> if freeHead == 0 goto L_0xc263b8b
     L_0xc263b83:;
     block = reinterpret_cast<sub_c2639c0_r8*>(freeHead);
     if (block != nullptr) {
@@ -488,16 +491,16 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263b8b..0xc263bb2: basic block 25
     // 0xc263b8b  mov r15,rdx
     // 0xc263b8e  mov r12,rcx
-    // 0xc263b91  mov rcx,[0x1233E1A8]
-    // 0xc263b98  mov rax,[rcx]
-    // 0xc263b9b  mov rax,[rax+8]
+    // 0xc263b91  mov rcx,[0x1233E1A8]          ; gameData(0x1233E1A8) = heap
+    // 0xc263b98  mov rax,[rcx]                ; rax = vtable pointer
+    // 0xc263b9b  mov rax,[rax+8]              ; rax = vtable[1] = alloc function pointer
     // 0xc263b9f  mov edx,0x248
-    // 0xc263ba4  call qword ptr [0xF99FFA0]
+    // 0xc263ba4  call qword ptr [0xF99FFA0]   ; guarded indirect call, target = rax
     // 0xc263baa  mov rsi,rax
     // 0xc263bad  test rax,rax
     // 0xc263bb0  je short 0xC263C1A
-    // -> if ret@c263ba4 == 0 goto L_0xc263c1a
-    // -> if ret@c263ba4 != 0 goto L_0xc263bb2
+    // -> if allocResult == 0 goto L_0xc263c1a
+    // -> if allocResult != 0 goto L_0xc263bb2
     L_0xc263b8b:;
     savedRcx = self;
     savedRdx = a1;
@@ -505,8 +508,7 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
         void* heap = native::gameData<void*>(0x1233E1A8);
         void** vtable = *reinterpret_cast<void***>(heap);
         using AllocFn = void* (*)(void*, std::uint64_t);
-        AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
-        allocResult = allocFn(heap, kSlotSize);
+        allocResult = reinterpret_cast<AllocFn>(vtable[1])(heap, kSlotSize);
     }
     self = static_cast<sub_c2639c0_rcx*>(savedRcx);
     a1 = static_cast<sub_c2639c0_rdx*>(savedRdx);
@@ -543,12 +545,13 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
 
     // 0xc263bee..0xc263bfa: basic block 27
     // 0xc263bee  imul rax,0x248
-    // 0xc263bf5  add rsi,rax
+    // 0xc263bf5  add rsi,rax            ; rsi = itemArray + capacity*kSlotSize
     // 0xc263bf8  jmp short 0xC263C02
     // -> if jmp goto L_0xc263c02
     L_0xc263bee:;
     block = reinterpret_cast<sub_c2639c0_r8*>(
-        reinterpret_cast<std::uint8_t*>(allocResult) + (slotObj->capacity * kSlotSize));
+        reinterpret_cast<std::uint8_t*>(slotObj->itemArray) +
+        (oldIndex * kSlotSize));
     goto L_0xc263c02;
 
     // 0xc263bfa..0xc263c02: basic block 28
@@ -560,13 +563,14 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
 
     // 0xc263c02..0xc263c1a: basic block 29
     // 0xc263c02  mov qword ptr [rsi+0x208],0
-    // 0xc263c0d  mov [r14+8],rsi
-    // 0xc263c11  mov [rcx+0x40],rsi
+    // 0xc263c0d  mov [r14+8],rsi        ; entry->f8 = block
+    // 0xc263c11  mov [rcx+0x40],rsi     ; self->blockArray = block
     // 0xc263c15  jmp 0xC2639DE
     // -> if jmp goto L_0xc2639de
     L_0xc263c02:;
     block->data001 = 0;
     entry->f8 = reinterpret_cast<std::uint64_t>(block);
+    blockArr = reinterpret_cast<std::uint8_t*>(block);
     self->blockArray = reinterpret_cast<sub_c2639c0_rdx*>(block);
     goto L_0xc2639de;
 
@@ -576,8 +580,10 @@ uintptr_t sub_c2639c0(sub_c2639c0_rcx* self, sub_c2639c0_rdx* elem) {
     // 0xc263c24  jmp short 0xC263BB2
     // -> if jmp goto L_0xc263bb2
     L_0xc263c1a:;
+    // sub_9bc830 is the OOM (noreturn) handler; it does not return to the caller.
+    // If the boundary mock returns, do not fall through to block 26 with a null block.
     sub_9bc830_boundary(kSlotSize);
-    goto L_0xc263bb2;
+    __assume(0);
 }
 
 } // namespace native::helpers

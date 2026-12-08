@@ -76,13 +76,16 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
         static_cast<std::uintptr_t>(
             static_cast<std::int64_t>(static_cast<std::int32_t>(kJumpTable[index]))));
 
+    // Field layout: offsets and widths match every access in the listing;
+    // the offsetof static_assert layout checks live in sub_4e00d40.h.
+
     // 0x4e00dce  add rsp,0x20 / pop rsi / ret   (shared epilogue; indexes 0 and 1)
-    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00DCEu)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00DCEu)) {
         return;   // 0x4e00dce..0x4e00dd3: add rsp,0x20; pop rsi; ret
     }
 
     // 0x4e00d55..0x4e00d8f   release path for the object at [a2+0x10] (indexes 3 and 4)
-    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00D55u)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00D55u)) {
         // 0x4e00d55  mov rsi,[r8+0x10]   ; obj = a2+0x10
         void* obj = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(a2) + 0x10);
@@ -99,7 +102,7 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
             return;   // 0x4e00d62: jne -> epilogue, ret
         }
         // 0x4e00d64  mov rax,[rsi]        ; rax = obj->vfptr
-        // 0x4e00d67  mov rax,[rax]        ; rax = obj->vfptr[0]
+        // 0x4e00d67  mov rax,[rax]        ; rax = obj->vfptr[0] (preloaded in RAX)
         // 0x4e00d6a  mov rcx,rsi
         // 0x4e00d6d  call qword ptr [0xF99FFA0]   ; sub_eea6040 is `jmp rax`: obj->vfptr[0](obj)
         void* method0 = *reinterpret_cast<void**>(
@@ -127,7 +130,7 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
 
     // 0x4e00d92..0x4e00dc9   release path for the object at [a2+0x0] (index 2),
     // then tail call sub_e935700 (0x4e00dc9  jmp 0xE935700)
-    if (target == reinterpret_cast<void*>(native::imageBase() + 0xE00D92u)) {
+    if (target == reinterpret_cast<void*>(native::imageBase() + 0x4E00D92u)) {
         // 0x4e00d92  mov rcx,[r8]      ; obj = a2+0x0
         void* obj = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a2));
         // 0x4e00d95  test rcx,rcx   ; 0x4e00d98  je short 0x4E00DCE
@@ -160,7 +163,7 @@ void sub_4e00d40(std::uint32_t index, void* a1, void* a2)
         // 0x4e00dc4  add rsp,0x20
         // 0x4e00dc8  pop rsi
         // 0x4e00dc9  jmp 0xE935700       ; tail call sub_e935700(obj)
-        sub_e935700(obj);   // 0x4e00dc9  jmp 0xE935700  (lift callee, native symbol)
+        sub_e935700(reinterpret_cast<std::uint64_t>(obj), 0x20ui64);   // 0x4e00dc9  jmp 0xE935700  (lift callee, native symbol)
         return;
     }
 

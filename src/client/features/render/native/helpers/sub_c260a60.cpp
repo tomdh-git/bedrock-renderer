@@ -8,6 +8,9 @@ extern "C" void* sub_9bc830(std::uint64_t size);
 namespace native::helpers {
 
 static_assert(offsetof(sub_c260a60_rcx, f0) == 0, "layout");
+static_assert(offsetof(sub_c260a60_rcx, f38) == 0x38, "layout");
+static_assert(offsetof(sub_c260a60_rcx, f48) == 0x48, "layout");
+static_assert(offsetof(sub_c260a60_rcx, f60) == 0x60, "layout");
 
 LIFT_FN(sub_c260a60, "sub_c260a60", 0xc260a60, sub_c260a60, nullptr);
 
@@ -18,8 +21,9 @@ LIFT_FN(sub_c260a60, "sub_c260a60", 0xc260a60, sub_c260a60, nullptr);
 
 void* sub_c260a60(void* self, std::size_t count) {
     auto* a0 = static_cast<sub_c260a60_rcx*>(self);
+    const std::uintptr_t selfAddress = reinterpret_cast<std::uintptr_t>(a0);
 
-    // 0xc260a60..0xc260d6d
+    // 0xc260a60..0xc260d54
     a0->f0 = 0;
     a0->f8 = 0;
     a0->f10 = 0;
@@ -27,22 +31,6 @@ void* sub_c260a60(void* self, std::size_t count) {
     a0->f70 = 0;
     a0->f80 = 0;
     a0->f90 = 0;
-    a0->fa0 = 0;
-    a0->fb0 = 0;
-    a0->fc0 = 0;
-    a0->fd0 = 0;
-    a0->fe0 = 0;
-    a0->ff0 = 0;
-    a0->f100 = 0;
-    a0->f110 = 0;
-    a0->f120 = 0;
-    a0->f130 = 0;
-    a0->f140 = 0;
-    a0->f150 = 0;
-    a0->f160 = 0;
-    a0->f170 = 0;
-    a0->f180 = 0;
-    a0->f190 = 0;
     a0->fa0 = 0;
     a0->fb0 = 0;
     a0->fc0 = 0;
@@ -76,7 +64,7 @@ void* sub_c260a60(void* self, std::size_t count) {
     a0->f260 = 0;
     a0->f38 = 0;
     a0->f40 = 0x20;
-    a0->f48 = reinterpret_cast<std::uintptr_t>(a0) + 0x58;
+    a0->f48 = selfAddress + 0x58;
     a0->f58 = 0;
     a0->f68 = 0;
     a0->f78 = 0;
@@ -110,46 +98,41 @@ void* sub_c260a60(void* self, std::size_t count) {
     a0->f238 = 0;
     a0->f248 = 0;
     a0->f50 = 0;
-    a0->f30 = reinterpret_cast<std::uintptr_t>(a0) + 0x40;
+    a0->f30 = selfAddress + 0x40;
 
-    std::uint64_t rax = count;
-    rax >>= 5;
-    std::uint64_t rbx = 0;
-    if ((count & 0x1f) != 0) rbx = 1;
-    rbx += rax;
+    // 0xc260d54..0xc260d6d
+    const std::uint64_t rbx = (count >> 5) + ((count & 0x1f) != 0 ? 1 : 0);
     a0->f20 = rbx;
 
     if (count == 0) {
         // 0xc260dad..0xc260db5
         a0->f18 = 0;
-        // 0xc260f37..0xc260f41
         return self;
     }
 
     // 0xc260d6f..0xc260d95
-    std::uint64_t rdi = rbx * 0x248;
-    void* allocObject = native::gameData<void*>(0x1233E1A8);
-    void** vtable = *reinterpret_cast<void***>(allocObject);
-    auto allocator = reinterpret_cast<void*(*)(void*, std::size_t)>(vtable[1]);
-    void* mem = allocator(allocObject, rdi);
+    const std::uint64_t byteCount = rbx * 0x248;
+    void* const allocator = native::gameData<void*>(0x1233E1A8);
+    void** const vtable = *reinterpret_cast<void***>(allocator);
+    auto allocFn = reinterpret_cast<void*(*)(void*, std::uint64_t)>(vtable[1]);
+    void* mem = allocFn(allocator, byteCount);
 
-    if (rdi != 0 && mem == nullptr) {
+    if (byteCount != 0 && mem == nullptr) {
         // 0xc260f42..0xc260f50
-        sub_9bc830(rdi);
+        sub_9bc830(byteCount);
         mem = nullptr;
     }
 
     // 0xc260d9b..0xc260da4
-    std::uint64_t rdx = 0;
-    std::uint32_t ecx = static_cast<std::uint32_t>(rbx);
-    ecx &= 3;
+    const std::uint32_t remainder = static_cast<std::uint32_t>(rbx) & 3u;
+    std::uint64_t processed = 0;
+
     if (rbx >= 4) {
         // 0xc260dba..0xc260ea9
-        rbx &= ~3ULL;
+        const std::uint64_t bulk = rbx & ~3ULL;
         auto* r8 = static_cast<std::byte*>(mem) + 0x918;
-        rdx = 0;
         __m128i xmm0 = _mm_setzero_si128();
-        while (rbx != rdx) {
+        while (processed != bulk) {
             *reinterpret_cast<std::uint64_t*>(r8 - 0x6e0) = 0;
             *reinterpret_cast<__m128i*>(r8 - 0x718) = xmm0;
             *reinterpret_cast<__m128i*>(r8 - 0x708) = xmm0;
@@ -174,25 +157,21 @@ void* sub_c260a60(void* self, std::size_t count) {
             *reinterpret_cast<__m128i*>(r8 - 0x40) = xmm0;
             *reinterpret_cast<std::uint32_t*>(r8 - 0x10) = 0;
             *r8 = static_cast<std::byte>(1);
-            rdx += 4;
+            processed += 4;
             r8 += 0x920;
         }
-        if (ecx == 0) {
-            // 0xc260f05
+        if (remainder == 0) {
             goto L_f05;
         }
-    } else {
-        // 0xc260da6..0xc260da8
-        rdx = 0;
     }
 
-    // 0xc260eae..0xc260f05
+    // 0xc260eae..0xc260f03
     {
-        std::byte* rdxp = static_cast<std::byte*>(mem) + 0x240;
-        std::uint64_t rcxBytes = static_cast<std::uint64_t>(ecx) * 0x248;
+        auto* rdxp = static_cast<std::byte*>(mem) + processed * 0x248 + 0x240;
+        const std::uint64_t tailBytes = static_cast<std::uint64_t>(remainder) * 0x248;
         std::uint64_t r8i = 0;
         __m128i xmm0 = _mm_setzero_si128();
-        while (r8i != rcxBytes) {
+        while (r8i != tailBytes) {
             *reinterpret_cast<std::uint64_t*>(rdxp + r8i - 8) = 0;
             *reinterpret_cast<__m128i*>(rdxp + r8i - 0x40) = xmm0;
             *reinterpret_cast<__m128i*>(rdxp + r8i - 0x30) = xmm0;
@@ -207,13 +186,13 @@ L_f05:
     // 0xc260f05..0xc260f35
     a0->f18 = reinterpret_cast<std::uint64_t>(mem);
     if (a0->f20 != 0) {
-        std::uint64_t rax2 = 0x240;
-        std::uint64_t rcx2 = 0;
-        while (rcx2 < a0->f20) {
+        std::uint64_t offset = 0x240;
+        std::uint64_t index = 0;
+        while (index < a0->f20) {
             auto* base = reinterpret_cast<std::byte*>(a0->f18);
-            base[rax2] = static_cast<std::byte>(0);
-            ++rcx2;
-            rax2 += 0x248;
+            base[offset] = static_cast<std::byte>(0);
+            ++index;
+            offset += 0x248;
         }
     }
 

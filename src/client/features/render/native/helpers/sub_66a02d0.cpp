@@ -629,7 +629,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     // 0x66a05f1..0x66a060c: release temporary container block
     L_0x66a05f1:;
     rdi = reinterpret_cast<std::uintptr_t>(frame + 0x48);
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     *reinterpret_cast<std::uint64_t*>(rdi) = 0;
     *reinterpret_cast<std::uint64_t*>(rdi + 8) = 0;
     *reinterpret_cast<std::uint64_t*>(rdi + 0x10) = 0;
@@ -675,7 +675,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     sub_9b250(reinterpret_cast<void*>(rcx));
     rdx = 0x50;
     rcx = rdi;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     rdi = r14;
     if (r14 != 0) goto L_0x66a0620;
 
@@ -694,7 +694,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     L_0x66a0641:;
     rcx = *reinterpret_cast<const std::uint64_t*>(frame + 0x38);
     rdx = 0x50;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     *reinterpret_cast<std::uint64_t*>(rsi + 8) = rbx;
     r14 = *reinterpret_cast<const std::uint64_t*>(frame + 0x70);
     rcx = *reinterpret_cast<const std::uint64_t*>(r14 + 0x18);
@@ -744,7 +744,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     // 0x66a068c..0x66a06a3: release second container block
     L_0x66a068c:;
     rdi = r14 + 0x18;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     *reinterpret_cast<std::uint64_t*>(rdi) = 0;
     *reinterpret_cast<std::uint64_t*>(rdi + 8) = 0;
     *reinterpret_cast<std::uint64_t*>(rdi + 0x10) = 0;
@@ -790,7 +790,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     sub_9b250(reinterpret_cast<void*>(rcx));
     rdx = 0x50;
     rcx = rdi;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     rdi = rbx;
     if (rbx != 0) goto L_0x66a06c0;
 
@@ -814,7 +814,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     L_0x66a06e1:;
     rcx = *reinterpret_cast<const std::uint64_t*>(r14 + 8);
     rdx = 0x50;
-    sub_e935700(reinterpret_cast<void*>(rcx));
+    sub_e935700(rcx, rdx);
     rax = rsi;
     return static_cast<std::uintptr_t>(rsi);
 
@@ -831,7 +831,7 @@ std::uintptr_t sub_66a02d0(void* a0, const void* a1, void* a2) {
     L_0x66a0706:;
     *reinterpret_cast<std::uint64_t*>(frame + 0x20) = 0;
     native::gameData<void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>(0xF9A8C78U)(0ULL, 0ULL, 0ULL, 0ULL, 0ULL);
-    __ud2();
+    __debugbreak();
     return static_cast<std::uintptr_t>(rsi);
 
     // control flow ends in block 56 (return) and block 57 (trap)

@@ -19,7 +19,7 @@ LIFT_FN(sub_4df6a90, "sub_4df6a90", 0x4df6a90, sub_4df6a90, nullptr);
 #endif
 
 // Forward declarations for callees
-extern "C" void sub_da490(const char* format, uint8_t a2, uint32_t a3, uint32_t a4, void* arg5, void* arg6);
+extern "C" void sub_da490(void* controllerLo, uint32_t a2, uint32_t a3, const char* format, void* arg5);
 extern "C" void sub_4df6cb0(void* rcx, void* rdx, void* r8);
 extern "C" void sub_e951550(void* cookie);
 
@@ -151,7 +151,7 @@ L_0x4df6b06:
     // 0x4df6b29  call 0xDA490
     // -> if fallthrough goto L_0x4df6b2e
     spill38 = material;
-    sub_da490(STR_MISSING_DEFAULT_TEXTURE, 1, 3, 0x1A, spill38, &spill38);
+    sub_da490(reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(controller) & ~0xFFULL) | 1), 3, 0x1A, reinterpret_cast<const char*>(native::imageBase() + 0xF5C69C4), &spill38);
 
 L_0x4df6b2e:
     // 0x4df6b2e..0x4df6b30: basic block 12
@@ -333,7 +333,7 @@ L_0x4df6bc1:
     // 0x4df6be9  jmp 0x4DF6B2E
     // -> if jmp goto L_0x4df6b2e
     spill38 = material;
-    sub_da490(STR_MISSING_GLINT_TEXTURE, 1, 3, 0x1A, spill38, &spill38);
+    sub_da490(reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(controller) & ~0xFFULL) | 1), 3, 0x1A, reinterpret_cast<const char*>(native::imageBase() + 0xF5C691A), &spill38);
     goto L_0x4df6b2e;
 
 L_0x4df6bee:
@@ -351,7 +351,7 @@ L_0x4df6bf2:
     // 0x4df6c08  jmp short 0x4DF6C24
     // -> if jmp goto L_0x4df6c24
     spill38 = material;
-    errorString = STR_MISSING_MASKED_MULTITEX;
+    errorString = reinterpret_cast<const char*>(native::imageBase() + 0xF5C6A56);
     goto L_0x4df6c24;
 
 L_0x4df6c0a:
@@ -368,7 +368,7 @@ L_0x4df6c0e:
     // 0x4df6c1d  lea r9,[0xF5C6961]
     // -> if fallthrough goto L_0x4df6c24
     spill38 = material;
-    errorString = STR_MISSING_MULTIPLICATIVE_TINT;
+    errorString = reinterpret_cast<const char*>(native::imageBase() + 0xF5C6961);
     // fallthrough to L_0x4df6c24
 
 L_0x4df6c24:
@@ -379,7 +379,7 @@ L_0x4df6c24:
     // 0x4df6c31  call 0xDA490
     // 0x4df6c36  jmp 0x4DF6B2E
     // -> if jmp goto L_0x4df6b2e
-    sub_da490(errorString, 1, 3, 0x1A, spill38, &spill38);
+    sub_da490(reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(controller) & ~0xFFULL) | 1), 3, 0x1A, errorString, &spill38);
     goto L_0x4df6b2e;
 
 L_0x4df6c3b:
@@ -420,7 +420,7 @@ L_0x4df6c55:
     // 0x4df6c61  jmp short 0x4DF6C89
     // -> if jmp goto L_0x4df6c89
     spill30 = material;
-    errorString = STR_TWO_TEX_GLINT_MASKED;
+    errorString = reinterpret_cast<const char*>(native::imageBase() + 0xF7F51F9);
     goto L_0x4df6c89;
 
 L_0x4df6c63:
@@ -460,7 +460,7 @@ L_0x4df6c7d:
     // 0x4df6c82  lea rcx,[0xF7F5180]
     // -> if fallthrough goto L_0x4df6c89
     spill30 = material;
-    errorString = STR_TWO_TEX_GLINT_MULTIPLICATIVE;
+    errorString = reinterpret_cast<const char*>(native::imageBase() + 0xF7F5180);
     // fallthrough to L_0x4df6c89
 
 L_0x4df6c89:

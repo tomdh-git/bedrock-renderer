@@ -2,28 +2,37 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6e1e0.h"
 
+#include <cstdint>
+#include <intrin.h>
 
 namespace native::bgfx {
 
-// Read-only globals ([V] from the disassembly; RVAs, image base 0x140000000,
-// Minecraft Windows 1.26.62.01):
-//   [0x1230A0C0]  /GS cookie                       -> gameData(0x1230A0C0)
-//   [0x12ADF800]  allocator object pointer          -> gameData(0x12ADF800)
-//   [0xF441930]   int32 multiplier table            -> gameData(0xF441930)
-// The 0xF99FFA0 slot is the CFG dispatch (jmp rax); the real target is the
-// value in RAX = *(*(allocator)+8), called through that value below.
+namespace {
 
-// 0xEBCE390 sub_ebce390(dst, src, count, flags) — memcpy-like callee, called at
+// Read-only globals ([V] from the disassembly; RVAs relative to imageBase(),
+// Minecraft Windows 1.26.62.01; every load is a runtime load, never a
+// hard-coded value from the exe file):
+//   [0x1230A0C0]  /GS cookie
+//   [0x12ADF800]  allocator object pointer
+//   [0xF441930]   int32 multiplier table
+// The call at 0xbc6e27a `call qword ptr [0xF99FFA0]` is the compiler's
+// indirect-call guard (docs/data/native_boundary.tsv row 0xeea6040, vendor
+// thunk via data slot 0xF99FFA0): the target is the value in RAX at that
+// instruction, *(uintptr_t*)(*(uintptr_t*)allocator + 8), i.e. vtable slot +8
+// of the allocator object (rule 74). The slot itself is never read.
+
+// 0xEBCE390 sub_ebce390(dst, src, count, flags) — memcpy-like callee called at
 //   0xbc6e2e4  call 0xEBCE390
 //   0xbc6e31b  call 0xEBCE390
-// Its class is not in docs/data/native_functions.tsv or docs/data/native_boundary.tsv
-// (see docs/progress/oc_U-EX1.bc6e1e0.md); declared here as a plain extern so the
-// calls are made in the same order as the original.
+// In neither docs/data/native_functions.tsv nor docs/data/native_boundary.tsv;
+// declared with its exact ABI signature from the disassembly so every call is
+// emitted as a real call, in the same order as the original. Its return value
+// is unused by the caller [V: 0xbc6e2e9..0xbc6e2f1 reloads from memory].
 extern "C" void* sub_ebce390(void* dst, const void* src, uint32_t count, uint32_t flags);
 
-// 0xE951550 sub_e951550(cookie) — boundary crt: /GS cookie-failure path
+// 0xE951550 sub_e951550(cookie) — boundary crt, /GS cookie-failure path
 // (docs/data/native_boundary.tsv line 467, class crt) [V].
-extern "C" void sub_e951550(uintptr_t cookie);
+native::Boundary<void, uintptr_t> sub_e951550("sub_e951550");
 
 // Layout assertions (full set in sub_bc6e1e0.h; repeated here so liftcheck sees them).
 static_assert(offsetof(ViewContext, objectBase) == 0x00, "sub_0xbc6e1e0: ViewContext objectBase at +0x00");
@@ -32,13 +41,16 @@ static_assert(offsetof(ViewEntry, capacity) == 0x00, "sub_0xbc6e1e0: ViewEntry c
 static_assert(offsetof(ViewEntry, size) == 0x04, "sub_0xbc6e1e0: ViewEntry size at +0x04");
 static_assert(offsetof(ViewEntry, payload) == 0x08, "sub_0xbc6e1e0: ViewEntry payload at +0x08");
 
+} // namespace
+
 uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4, uint16_t arg5) {
     // 0xbc6e1e0..0xbc6e208: prologue + /GS cookie guard setup
     //   0xbc6e1fe  mov rax,[0x1230A0C0]
     //   0xbc6e205  xor rax,rsp
     //   0xbc6e208  mov [rsp+0x40],rax
     uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
-    uintptr_t guardSlot = cookie ^ reinterpret_cast<uintptr_t>(&guardSlot);
+    uintptr_t frameRsp = reinterpret_cast<uintptr_t>(&cookie);    // fixed frame address: same rsp-based value at the prologue and epilogue checks
+    uintptr_t guardSlot = cookie ^ frameRsp;                      // stored at [rsp+0x40]
 
     // 0xbc6e20d..0xbc6e225: resolve the dynamic entry arrayBase[ctx->entryIndex]
     //                      = { capacity@0, size@4 } [V]
@@ -62,7 +74,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e22c  cmp edx,0x10000
     //   0xbc6e232  ja short 0xBC6E2AA
     if ((capacity - size) <= 0x10000u) {
-        // 0xbc6e234..0xbc6e247: newCapacity = align16(capacity + 0x10000F) (min 0x10000);
+        // 0xbc6e234..0xbc6e247: newCapacity = align16(capacity + 0x10000F);
         //                      load the allocator pointer [V]
         //   0xbc6e234  add ebp,0x10000F
         //   0xbc6e23a  and ebp,0xFFFFFFF0
@@ -72,24 +84,29 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
         uintptr_t allocator = native::gameData<uintptr_t>(0x12ADF800);
 
         if (allocator != 0) {
-            // 0xbc6e249..0xbc6e286: newPtr = (*[0xF99FFA0])(allocator, entryPtr,
+            // 0xbc6e249..0xbc6e286: newPtr = reallocFn(allocator, entryPtr,
             //                      newCapacity | 8, 0, 0, 0) [V]
+            //   0xbc6e249  mov r9d,ebp
+            //   0xbc6e24c  or r9d,8
             //   0xbc6e250  mov rax,[rdx]
             //   0xbc6e253  mov rax,[rax+8]
-            //   0xbc6e27a  call qword ptr [0xF99FFA0]  (guarded jmp rax)
+            //   0xbc6e27a  call qword ptr [0xF99FFA0]  (target = RAX = vtable[1] of the allocator)
             using ReallocFn = void* (*)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
             uintptr_t vtable = *reinterpret_cast<uintptr_t*>(allocator);
-            ReallocFn reallocFn = reinterpret_cast<ReallocFn>(*reinterpret_cast<uintptr_t*>(vtable + 8));
+            ReallocFn reallocFn =
+                reinterpret_cast<ReallocFn>(*reinterpret_cast<uintptr_t*>(vtable + 8));
             entryPtr = reinterpret_cast<uintptr_t>(
                 reallocFn(reinterpret_cast<void*>(allocator), reinterpret_cast<void*>(entryPtr),
                           newCapacity | 8u, 0u, 0u, 0u));
-            // 0xbc6e28c  mov [r15+r12*8],rax
+            // 0xbc6e28a  mov [rax],ebp        ; new block's capacity field = newCapacity
+            // 0xbc6e28c  mov [r15+r12*8],rax  ; arrayBase[index] = newPtr
+            *reinterpret_cast<uint32_t*>(entryPtr) = newCapacity;
             reinterpret_cast<uintptr_t*>(arrayBase)[index] = entryPtr;
         } else {
             // 0xbc6e288  xor eax,eax
-            // 0xbc6e28a  mov [rax],ebp          (write through null - the original's crash path)
-            // 0xbc6e28c  mov [r15+r12*8],rax    (rax == 0)
-            *reinterpret_cast<uint32_t*>(0) = capacity;
+            // 0xbc6e28a  mov [rax],ebp          ; write through null - the original's crash path
+            // 0xbc6e28c  mov [r15+r12*8],rax    ; arrayBase[index] = 0
+            *reinterpret_cast<uint32_t*>(0) = newCapacity;
             reinterpret_cast<uintptr_t*>(arrayBase)[index] = 0;
         }
 
@@ -178,7 +195,7 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
     //   0xbc6e32c  mov rcx,[0x1230A0C0]
     //   0xbc6e333  cmp rcx,rax
     //   0xbc6e336  jne short 0xBC6E349
-    if ((native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(&guardSlot)) != cookie) {
+    if ((guardSlot ^ frameRsp) != cookie) {
         // 0xbc6e349..0xbc6e356: cookie-failure path [V]
         //   0xbc6e349  mov rcx,[rsp+0x40]
         //   0xbc6e34e  xor rcx,rsp
@@ -187,10 +204,45 @@ uint32_t sub_bc6e1e0(ViewContext* ctx, uint32_t arg2, uint16_t arg3, void* arg4,
         sub_e951550(cookie);
         __assume(false);
     }
-    // 0xbc6e338..0xbc6e348: epilogue + ret; eax == size [V]
+    // 0xbc6e338..0xbc6e348: epilogue + ret. On the success path rax still holds
+    //   the /GS check result = cookie ([0x1230A0C0]), so eax = cookie low 32.
+    //   The caller ignores the return value; size lives in memory ([rbx+4]).
+    //   0xbc6e338  add rsp,0x48
+    //   0xbc6e33c  pop rbx
+    //   0xbc6e33d  pop rbp
+    //   0xbc6e33e  pop rdi
+    //   0xbc6e33f  pop rsi
+    //   0xbc6e340  pop r12
+    //   0xbc6e342  pop r13
+    //   0xbc6e344  pop r14
+    //   0xbc6e346  pop r15
     //   0xbc6e348  ret
-    return size;
+    return static_cast<uint32_t>(cookie);
 }
+
+// Verbatim log of every call instruction in [0xbc6e1e0, 0xbc6e357)
+// (rdis dis output, two spaces after the address):
+#if 0
+0xbc6e27a  call qword ptr [0xF99FFA0]
+0xbc6e2e4  call 0xEBCE390
+0xbc6e31b  call 0xEBCE390
+0xbc6e351  call 0xE951550
+#endif
+
+// Calls out of lifted code:
+//   0xbc6e27a  call qword ptr [0xF99FFA0]: allocator realloc thunk through the
+//               pointer the listing has in RAX at the call (vtable slot +8 of
+//               the allocator object; loader-resolved vendor thunk via data
+//               slot 0xF99FFA0). Args: (allocator, entryPtr, newCapacity|8, 0, 0, 0).
+//   0xbc6e2e4  call 0xEBCE390 / 0xbc6e31b  call 0xEBCE390: sub_ebce390(dst,
+//               src, count, 0), exact-signature extern callee; return value unused.
+//   0xbc6e351  call 0xE951550: boundary crt /GS cookie-failure path; dead branch
+//               for an unclobbered stack since guardSlot ^ frameRsp == cookie
+//               always holds (same frame address as the prologue store).
+// Calls resolved: 0xbc6e27a -> vtable[1] of the allocator (boundary vendor
+// thunk via data slot 0xF99FFA0); 0xbc6e2e4/0xbc6e31b -> sub_ebce390
+// (exact-signature forward declaration); 0xbc6e351 -> sub_e951550 (boundary
+// crt). UNRESOLVED CALL = none.
 
 LIFT_FN(sub_bc6e1e0, "sub_bc6e1e0", 0xbc6e1e0, sub_bc6e1e0, nullptr);
 

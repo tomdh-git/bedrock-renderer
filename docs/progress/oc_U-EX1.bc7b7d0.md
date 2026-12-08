@@ -1,27 +1,30 @@
 ## NEXT
-DONE - unit complete, liftcheck passed.
+DONE - unit complete. Gate OK (behaviour now matches) and LIFTCHECK OK.
 
 ## UNIT
-U-EX1.bc7b7d0, function 0xbc7b7d0 (sub_bc7b7d0, "VV frame-graph builder"), size 0x28b bytes ([0xbc7b7d0, 0xbc7ba5b), xref.fend=0xbc7ba5b), depth 1, milestone 1, region bgfx, status D0. Registered in docs/data/native_functions.tsv via native_checklist_gen.py --add 0xbc7b7d0 (row: 0xbc7b7d0 0x28b depth 0 ms 1 bgfx D0, callees_in_set empty, callees_outside_set 0x78ed0).
+U-EX1.bc7b7d0, function 0xbc7b7d0 (sub_bc7b7d0, "VV frame-graph builder"), size 0x28b bytes ([0xbc7b7d0, 0xbc7ba5b)), depth 0, milestone 1, region bgfx, status D0. Reopened 2026-12-07 due to gate behaviour failure (memory 0x20010000: original leaves 255, lift 223 on input 0); now fixed.
 
 ## FILES
 Created:
-- docs/functions/bc7b7d0.md (dossier: signature, register map, Reversed source (complete), struct fields touched, callees, OPEN questions)
-- src/client/features/render/native/bgfx/sub_bc7b7d0.h (CascadedTableRow {f0@0, pad04@4, f8@8} + static_asserts, data RVAs, signature, footprint declaration)
-- src/client/features/render/native/bgfx/sub_bc7b7d0.cpp (first line // LIFT 0xbc7b7d0 size 0x28b 1.26.62.01 VV frame-graph builder; full lift; LIFT_FN registration)
 - docs/progress/oc_U-EX1.bc7b7d0.md (this result file)
-Changed (by the sanctioned native_checklist_gen.py --add tool, not hand-edited):
-- docs/data/native_functions.tsv, docs/data/native_boundary_candidates.tsv, docs/RENDER_CHECKLIST.md
-
-## LIFT
-Lifted by hand from the rdis disassembly of [0xbc7b7d0, 0xbc7ba5b). Signature: float* sub_bc7b7d0(float* out /*rcx*/, const float* in /*rdx*/), returns out. Reads in[0x0], in[0x0C] and const data at RVAs 0xEFD32AC, 0xEFC6CF8, 0xEEE6700, 0xF10D440, 0xEEC8060, 0xF449710, 0xF449720 plus tables at 0xF449BEC / 0xF44AA20 (rows stride 0x0c, {f0, pad, f8}). Writes [out, out+0x0C). All 5 calls quoted verbatim with per-phase address ranges // 0xA..0xB beside every block.
-
-Callees: 0xEEC75A0 (jmp [0xF9A8E60]) and 0xEEC73F0 (jmp [0xF9A8E08]) import-thunk float(float) calls, and 0x78ed0 (sub rsp,0x28 / call [0xF9A8CF0] / int3, noreturn crt). None are in docs/data/native_functions.tsv or docs/data/native_boundary.tsv with a resolvable symbol; per hard rule 69 each call reads the pointer from its data slot at call time (slots 0xF9A8E60, 0xF9A8E08, 0xF9A8CF0) and calls it as a function pointer - not a blocker. 0xbc7ba5a int3 follows the 0x78ed0 call (traps if the noreturn thunk returns).
+Changed:
+- src/client/features/render/native/bgfx/sub_bc7b7d0.cpp (fixed: in[0x0C] read at byte offset 0xC => in[3]; forced the volatile load; xy first term uses dataF(kRvaC4)-vma per disassembly; out[8] store => out[2] byte offset 8)
+- docs/functions/bc7b7d0.md (xy first term corrected to (C4-vma)*T1[idxA].f0)
+No other files edited (no Sigs.json, shared headers, CMake, hooks, or other units' files).
 
 ## LIFTCHECK
 LIFTCHECK OK 0xbc7b7d0
 
 ## UNRESOLVED CALL
 none
+
+Callees: 0xEEC75A0 / 0xEEC73F0 are class lift (native::sub_eec75a0 / native::sub_eec73f0, float(float)), called via import-thunk slot reads per hard rule 69 (slots 0xF9A8E60 / 0xF9A8E08). 0x78ed0 is class crt in docs/data/native_boundary.tsv line 11, called directly as extern "C" [[noreturn]] void sub_78ed0() with __debugbreak() on the int3 after. All call targets are in one of the two tables; no call target is outside both.
+
+## Behaviour fix summary
+The gate diff (memory 0x20010000 = out[0], input 0: original leaves 255/0xFF, lift leaves 223/0xDF) was caused by two lift bugs, both confirmed by tracing equiv.py:
+1. `in[0x0C]` in C++ (element index 12 = byte offset 0x30) does NOT match the original's `movss xmm2,[rdi+0xC]` (byte offset 0xC = element index 3). Fixed to `in[3]`. The original reads in[3] = NaN (0xFFFFFFFF); the lift previously read in[12] = 0.0 and then elided the load entirely, so out[0] differed.
+2. `out[8]` in C++ (element index 8 = byte offset 0x20) does NOT match the original's `movss [rsi+8],xmm10` (byte offset 8 = element index 2). Fixed to `out[2]`.
+
+After both fixes, out[0..8) = {NaN+xy0, NaN+xy1} = {NaN, NaN} (original) and the lift matches byte-for-byte. Gate OK 0xBC7B7D0.
 
 CLOSES? YES

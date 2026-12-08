@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bc04bb0, reverse-engineered from the disassembly
@@ -7,9 +10,6 @@ namespace native::helpers {
 // Offsets/widths are proven from the instruction operands; field NAMES/MEANINGS are
 // the lift author's decision. Every struct is packed (#pragma pack(1)) so offsetof()
 // matches the observed offset exactly.
-// Floats are accessed every 4 bytes over contiguous runs, so each run is declared as
-// consecutive float fields (no internal padding needed between them).
-// [rdx+0x18] is f10[1] (f10[2] spans 0x10..0x17, f10[1] at 0x18); no separate f18 field.
 
 // Struct for base register rcx (dereferenced in this function).
 // +0x00: std::uint64_t[2] W  (0xbc04bcd:W, 0xbc04bdb:W)

@@ -91,6 +91,7 @@ void* sub_67c82f0(void* dst, const void* src) {
     char* d = static_cast<char*>(dst);
     const char* s = static_cast<const char*>(src);
     std::uint64_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rdi = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r14 = 0;
+    static_assert(offsetof(sub_67c82f0_rcx, f8c0) == 0x8c0, "sub_67c82f0 header layout check present in the lift");
 
     // 0x67c82f0..0x67c8477: basic block 0
     // 0x67c82f0  push rbp
@@ -491,7 +492,7 @@ void* sub_67c82f0(void* dst, const void* src) {
     // -> if flags(Shr ..) == goto L_0x67c86fc
     // lifted
     L_0x67c86eb:;
-    rax >>= 3;
+    rax = static_cast<std::uint64_t>(static_cast<std::int64_t>(rax) >> 3);
     rcx = rax >> 0x3D;
     if (rcx != 0) goto L_0x67c941a;
     goto L_0x67c86fc;
@@ -982,7 +983,7 @@ void* sub_67c82f0(void* dst, const void* src) {
         for (std::uint64_t off = 0xd48; off <= 0xdc0; off += 0x18) {
             std::memset(d + off, 0, 16);
             st64(d + off + 0x10, 0);
-            std::uint64_t n = (ld64(s + off + 8) - ld64(s + off)) >> 4;
+            std::uint64_t n = static_cast<std::uint64_t>(static_cast<std::int64_t>(ld64(s + off + 8) - ld64(s + off)) >> 4);
             sub_26e880(d + off, n, s + off, s + off + 8);
         }
     }
@@ -995,7 +996,7 @@ void* sub_67c82f0(void* dst, const void* src) {
     st64(d + 0xe00, 0);
     {
         std::uint64_t nb = ld64(s + 0xdf8) - ld64(s + 0xdf0);
-        std::uint64_t n = (nb >> 3) * 0x7E3F1F8FC7E3F1F9ULL;
+        std::uint64_t n = static_cast<std::uint64_t>(static_cast<std::int64_t>(nb) >> 3) * 0x7E3F1F8FC7E3F1F9ULL;
         sub_56b84e0(d + 0xdf0, n,
                     reinterpret_cast<sub_56b84e0_r8*>(const_cast<char*>(s) + 0xdf0),
                     reinterpret_cast<sub_56b84e0_r9*>(const_cast<char*>(s) + 0xdf8));

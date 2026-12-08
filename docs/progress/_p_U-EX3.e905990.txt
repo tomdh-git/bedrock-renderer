@@ -1,18 +1,25 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xe905990` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xe905990`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX3.e905990: lift the function at 0xe905990 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_e905990.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_e905990.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/e905990.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py e905990): call 1 (game+0xbc74a80) argument 3: original 0x10, lift 0xf (input 7)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe905990`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE905990.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe905990`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE905990.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX3.e905990.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX3.e905990.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +32,7 @@ X1.bc74a80	bgfx createDynamicTexture region	lifted header: src/client/features/r
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xe905990
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=e905990.md:c99a1a0d1f94cbb57dfff9417a54d578b4bc8c77f92ed0f7954300935038a196,liftsrc=sub_e905990.cpp:e2a7d8bb0d14f058e28150755d40455243b70550bb5510e1a7520df96534f6eb,liftsrc=sub_e905990.h:4495199241730d509b560ed40f16d557b9772ca6f50e4ae4b9ac9e0c2662fa6f,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xe905990
@@ -525,8 +532,6 @@ loc_e905f20:  ; from e905fc6
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_e905990.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -536,159 +541,83 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Input entry array element (base r8) - array of {uint32_t value; uint16_t type;} terminated by type==0xFFFF
 #pragma pack(push, 1)
-struct sub_e905990_rcx {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0xe905a44:R, 0xe905a69:R, 0xe905a8e:R, 0xe905ab3:R, 0xe905ad8:R, 0xe905afd:R, 0xe905b22:R, 0xe905b47:R, 0xe905b6c:R, 0xe905b91:R, 0xe905bb6:R, 0xe905bdb:R, 0xe905c00:R, 0xe905c25:R, 0xe905c4a:R)
-    std::uint16_t f4;   // // +0x04: std::uint16_t R  (R/W cited: 0xe905a39:R, 0xe905a5e:R, 0xe905a83:R, 0xe905aa8:R, 0xe905acd:R, 0xe905af2:R, 0xe905b17:R, 0xe905b3c:R, 0xe905b61:R, 0xe905b86:R, 0xe905bab:R, 0xe905bd0:R, 0xe905bf5:R, 0xe905c1a:R, 0xe905c3f:R)
+struct TextureRegionEntry {
+    std::uint32_t value;   // +0x00: R (0xe905a05, 0xe905a1a, 0xe905c70)
+    std::uint16_t type;    // +0x04: R (0xe905a10, 0xe905c66)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Stack frame layout (base rsp)
 #pragma pack(push, 1)
-struct sub_e905990_r8 {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0xe905a05:R, 0xe905a1a:R, 0xe905c70:R)
-    std::uint16_t f4;   // // +0x04: std::uint16_t R  (R/W cited: 0xe905a10:R, 0xe905c66:R)
-    std::uint16_t f6;   // // +0x06: std::uint16_t R  (R/W cited: 0xe905a26:R, 0xe905a2e:R, 0xe905cb8:R)
-    std::uint8_t pad0x08[0x4];   // +0x08..+0x0b padding (no observed access)
-    std::uint16_t fc;   // // +0x0c: std::uint16_t R  (R/W cited: 0xe905a4c:R, 0xe905a54:R)
-    std::uint8_t pad0x0e[0x4];   // +0x0e..+0x11 padding (no observed access)
-    std::uint16_t f12;   // // +0x12: std::uint16_t R  (R/W cited: 0xe905a71:R, 0xe905a79:R)
-    std::uint8_t pad0x14[0x4];   // +0x14..+0x17 padding (no observed access)
-    std::uint16_t f18;   // // +0x18: std::uint16_t R  (R/W cited: 0xe905a96:R, 0xe905a9e:R)
-    std::uint8_t pad0x1a[0x4];   // +0x1a..+0x1d padding (no observed access)
-    std::uint16_t f1e;   // // +0x1e: std::uint16_t R  (R/W cited: 0xe905abb:R, 0xe905ac3:R)
-    std::uint8_t pad0x20[0x4];   // +0x20..+0x23 padding (no observed access)
-    std::uint16_t f24;   // // +0x24: std::uint16_t R  (R/W cited: 0xe905ae0:R, 0xe905ae8:R)
-    std::uint8_t pad0x26[0x4];   // +0x26..+0x29 padding (no observed access)
-    std::uint16_t f2a;   // // +0x2a: std::uint16_t R  (R/W cited: 0xe905b05:R, 0xe905b0d:R)
-    std::uint8_t pad0x2c[0x4];   // +0x2c..+0x2f padding (no observed access)
-    std::uint16_t f30;   // // +0x30: std::uint16_t R  (R/W cited: 0xe905b2a:R, 0xe905b32:R)
-    std::uint8_t pad0x32[0x4];   // +0x32..+0x35 padding (no observed access)
-    std::uint16_t f36;   // // +0x36: std::uint16_t R  (R/W cited: 0xe905b4f:R, 0xe905b57:R)
-    std::uint8_t pad0x38[0x4];   // +0x38..+0x3b padding (no observed access)
-    std::uint16_t f3c;   // // +0x3c: std::uint16_t R  (R/W cited: 0xe905b74:R, 0xe905b7c:R)
-    std::uint8_t pad0x3e[0x4];   // +0x3e..+0x41 padding (no observed access)
-    std::uint16_t f42;   // // +0x42: std::uint16_t R  (R/W cited: 0xe905b99:R, 0xe905ba1:R)
-    std::uint8_t pad0x44[0x4];   // +0x44..+0x47 padding (no observed access)
-    std::uint16_t f48;   // // +0x48: std::uint16_t R  (R/W cited: 0xe905bbe:R, 0xe905bc6:R)
-    std::uint8_t pad0x4a[0x4];   // +0x4a..+0x4d padding (no observed access)
-    std::uint16_t f4e;   // // +0x4e: std::uint16_t R  (R/W cited: 0xe905be3:R, 0xe905beb:R)
-    std::uint8_t pad0x50[0x4];   // +0x50..+0x53 padding (no observed access)
-    std::uint16_t f54;   // // +0x54: std::uint16_t R  (R/W cited: 0xe905c08:R, 0xe905c10:R)
-    std::uint8_t pad0x56[0x4];   // +0x56..+0x59 padding (no observed access)
-    std::uint16_t f5a;   // // +0x5a: std::uint16_t R  (R/W cited: 0xe905c2d:R, 0xe905c35:R)
-    std::uint8_t pad0x5c[0x4];   // +0x5c..+0x5f padding (no observed access)
-    std::uint16_t f60;   // // +0x60: std::uint16_t R  (R/W cited: 0xe905c52:R)
+struct sub_e905990_frame {
+    std::uint8_t pad0x00[0x20];                    // +0x00..0x1F
+    std::uint8_t callParam_flag;                   // +0x20: W (0xe905c7e) - passed as byte param to sub_bc74a80
+    std::uint8_t pad0x21[0xF];                     // +0x21..0x2F
+    TextureRegionEntry entries[16];                // +0x30..0x8F: 16 entries of {value, type} (0xe9059f3, 0xe905a1d, 0xe905c83)
+    std::uint8_t pad0x90[0x8];                     // +0x90..0x97
+    std::uint64_t stackCookie;                     // +0x98: R/W (0xe9059a5, 0xe905c93, 0xe905cc9)
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e905990_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint8_t f20;   // // +0x20: std::uint8_t W  (R/W cited: 0xe905c7e:W)
-    std::uint8_t pad0x21[0xf];   // +0x21..+0x2f padding (no observed access)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R/W  (R/W cited: 0xe9059f3:W, 0xe905a1d:W, 0xe905c83:R)
-    std::uint8_t pad0x31[0x3];   // +0x31..+0x33 padding (no observed access)
-    std::uint8_t f34;   // // +0x34: std::uint8_t W  (R/W cited: 0xe905a15:W)
-    std::uint8_t pad0x35[0xb];   // +0x35..+0x3f padding (no observed access)
-    std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0xe9059e7:W)
-    std::uint8_t pad0x41[0xf];   // +0x41..+0x4f padding (no observed access)
-    std::uint8_t f50;   // // +0x50: std::uint8_t W  (R/W cited: 0xe9059db:W)
-    std::uint8_t pad0x51[0xf];   // +0x51..+0x5f padding (no observed access)
-    std::uint8_t f60;   // // +0x60: std::uint8_t W  (R/W cited: 0xe9059cf:W)
-    std::uint8_t pad0x61[0xf];   // +0x61..+0x6f padding (no observed access)
-    std::uint8_t f70;   // // +0x70: std::uint8_t W  (R/W cited: 0xe9059c3:W)
-    std::uint8_t pad0x71[0xf];   // +0x71..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t W  (R/W cited: 0xe9059b4:W)
-    std::uint8_t pad0x81[0xd];   // +0x81..+0x8d padding (no observed access)
-    std::uint8_t f8e;   // // +0x8e: std::uint8_t W  (R/W cited: 0xe9059fd:W)
-    std::uint8_t pad0x8f[0x9];   // +0x8f..+0x97 padding (no observed access)
-    std::uint64_t f98;   // // +0x98: std::uint64_t R/W  (R/W cited: 0xe9059a5:W, 0xe905c93:R, 0xe905cc9:R)
+// Global data pointers (RIP-relative addresses resolved at runtime)
+static constexpr std::uintptr_t kSecurityCookiePtr = 0x1230A0C0;   // [data_1230a0c0]
+static constexpr std::uintptr_t kBgfxContextPtr    = 0x12AE1748;   // [data_12ae1748]
+static constexpr std::uintptr_t kXmmSaveData[6] = {
+    0xF4F2140,  // xmm0 save 0 -> rsp+0x30
+    0xF4F2150,  // xmm0 save 1 -> rsp+0x40
+    0xF4F2160,  // xmm0 save 2 -> rsp+0x50
+    0xF4F2170,  // xmm0 save 3 -> rsp+0x60
+    0xF4F2180,  // xmm0 save 4 -> rsp+0x70
+    0xF4F2190,  // xmm0 save 5 -> rsp+0x80
 };
-#pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(sub_e905990_frame, callParam_flag) == 0x20, "frame+0x20");
+static_assert(offsetof(sub_e905990_frame, entries) == 0x30, "frame+0x30");
+static_assert(offsetof(sub_e905990_frame, stackCookie) == 0x98, "frame+0x98");
+static_assert(sizeof(sub_e905990_frame) >= 0xA0, "frame size");
 
-static_assert(offsetof(sub_e905990_rcx, f0) == 0x0, "sub_0xe905990 rcx+0x0 field");
-static_assert(offsetof(sub_e905990_rcx, f4) == 0x4, "sub_0xe905990 rcx+0x4 field");
-static_assert(sizeof(sub_e905990_rcx) >= 0x6, "sub_0xe905990 rcx sizeof lower bound");
+// Forward declarations for callees
+extern "C" void sub_bc74a80(void* bgfxContext, void* rsi, std::uint32_t count, TextureRegionEntry* entries, std::uint8_t flag);
+extern "C" void sub_e951550(std::uintptr_t cookie);  // __security_check_cookie
 
-static_assert(offsetof(sub_e905990_r8, f0) == 0x0, "sub_0xe905990 r8+0x0 field");
-static_assert(offsetof(sub_e905990_r8, f4) == 0x4, "sub_0xe905990 r8+0x4 field");
-static_assert(offsetof(sub_e905990_r8, f6) == 0x6, "sub_0xe905990 r8+0x6 field");
-static_assert(offsetof(sub_e905990_r8, fc) == 0xc, "sub_0xe905990 r8+0xc field");
-static_assert(offsetof(sub_e905990_r8, f12) == 0x12, "sub_0xe905990 r8+0x12 field");
-static_assert(offsetof(sub_e905990_r8, f18) == 0x18, "sub_0xe905990 r8+0x18 field");
-static_assert(offsetof(sub_e905990_r8, f1e) == 0x1e, "sub_0xe905990 r8+0x1e field");
-static_assert(offsetof(sub_e905990_r8, f24) == 0x24, "sub_0xe905990 r8+0x24 field");
-static_assert(offsetof(sub_e905990_r8, f2a) == 0x2a, "sub_0xe905990 r8+0x2a field");
-static_assert(offsetof(sub_e905990_r8, f30) == 0x30, "sub_0xe905990 r8+0x30 field");
-static_assert(offsetof(sub_e905990_r8, f36) == 0x36, "sub_0xe905990 r8+0x36 field");
-static_assert(offsetof(sub_e905990_r8, f3c) == 0x3c, "sub_0xe905990 r8+0x3c field");
-static_assert(offsetof(sub_e905990_r8, f42) == 0x42, "sub_0xe905990 r8+0x42 field");
-static_assert(offsetof(sub_e905990_r8, f48) == 0x48, "sub_0xe905990 r8+0x48 field");
-static_assert(offsetof(sub_e905990_r8, f4e) == 0x4e, "sub_0xe905990 r8+0x4e field");
-static_assert(offsetof(sub_e905990_r8, f54) == 0x54, "sub_0xe905990 r8+0x54 field");
-static_assert(offsetof(sub_e905990_r8, f5a) == 0x5a, "sub_0xe905990 r8+0x5a field");
-static_assert(offsetof(sub_e905990_r8, f60) == 0x60, "sub_0xe905990 r8+0x60 field");
-static_assert(sizeof(sub_e905990_r8) >= 0x62, "sub_0xe905990 r8 sizeof lower bound");
-
-static_assert(offsetof(sub_e905990_rsp, f20) == 0x20, "sub_0xe905990 rsp+0x20 field");
-static_assert(offsetof(sub_e905990_rsp, f30) == 0x30, "sub_0xe905990 rsp+0x30 field");
-static_assert(offsetof(sub_e905990_rsp, f34) == 0x34, "sub_0xe905990 rsp+0x34 field");
-static_assert(offsetof(sub_e905990_rsp, f40) == 0x40, "sub_0xe905990 rsp+0x40 field");
-static_assert(offsetof(sub_e905990_rsp, f50) == 0x50, "sub_0xe905990 rsp+0x50 field");
-static_assert(offsetof(sub_e905990_rsp, f60) == 0x60, "sub_0xe905990 rsp+0x60 field");
-static_assert(offsetof(sub_e905990_rsp, f70) == 0x70, "sub_0xe905990 rsp+0x70 field");
-static_assert(offsetof(sub_e905990_rsp, f80) == 0x80, "sub_0xe905990 rsp+0x80 field");
-static_assert(offsetof(sub_e905990_rsp, f8e) == 0x8e, "sub_0xe905990 rsp+0x8e field");
-static_assert(offsetof(sub_e905990_rsp, f98) == 0x98, "sub_0xe905990 rsp+0x98 field");
-static_assert(sizeof(sub_e905990_rsp) >= 0xa0, "sub_0xe905990 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xe905990  push rsi; 0xe905991  sub rsp,0xA0; 0xe905998  mov rsi,rdx; 0xe90599b  mov rax,[0x1230A0C0]
-uintptr_t sub_e905990(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature: rcx = this (unused), rdx = rsi (passed through), r8 = input entry array
+uintptr_t sub_e905990(void* self, void* rsi, const TextureRegionEntry* inputEntries);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_e905990.cpp (current content on disk) =====
 // LIFT 0xe905990 size 0x34a 1.26.62.01 sub_e905990
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e905990.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_e905990, "sub_e905990", 0xe905990, sub_e905990, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xe905990, 0xe905cda) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
 #if 0
 0xe905c8e  call 0xBC74A80
 0xe905cd4  call 0xE951550
 #endif
 
-// Ranges: every instruction of [0xe905990, 0xe905cda) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+// Layout assertions for liftcheck
+static_assert(sizeof(sub_e905990_frame) == 0xA0, "frame size must match stack allocation");
+static_assert(offsetof(sub_e905990_frame, callParam_flag) == 0x20, "callParam_flag offset");
+static_assert(offsetof(sub_e905990_frame, entries) == 0x30, "entries offset");
+static_assert(offsetof(sub_e905990_frame, stackCookie) == 0x98, "stackCookie offset");
+static_assert(sizeof(TextureRegionEntry) == 6, "entry size");
 
-uintptr_t sub_e905990(void* self) {
-    // 0xe905990..0xe905a10: basic block 0
+uintptr_t sub_e905990(void* /*self*/, void* rsi, const TextureRegionEntry* inputEntries) {
+    // Stack frame matching the original layout
+    sub_e905990_frame frame{};
+    std::uint32_t count = 0;
+    void* bgfxContext = nullptr;
+    std::uintptr_t currentCookie = 0;
+    std::uintptr_t expectedCookie = 0;
+
+    // 0xe905990..0xe905a10: basic block 0 - prologue, stack cookie, xmm saves, first entry check
     // 0xe905990  push rsi
     // 0xe905991  sub rsp,0xA0
     // 0xe905998  mov rsi,rdx
@@ -711,13 +640,32 @@ uintptr_t sub_e905990(void* self) {
     // 0xe9059fd  mov [rsp+0x8E],rax
     // 0xe905a05  cmp word ptr [r8],0xFFFF
     // 0xe905a0a  je 0xE905CB6
-    // -> if *u16(a2) == -0x1 goto L_0xe905cb6
-    // -> if *u16(a2) != -0x1 goto L_0xe905a10
-    // [open] translate statements for this block
+    // -> if inputEntries[0].type == 0xFFFF goto L_0xe905cb6 (zero entries)
+    // -> if inputEntries[0].type != 0xFFFF goto L_0xe905a10 (process first entry)
     L_0xe905990:;
-    __debugbreak(); // [open] NOT LIFTED block 0
 
-    // 0xe905a10..0xe905a2e: basic block 1
+    // Stack cookie: xor with frame address, save at frame.stackCookie
+    std::uintptr_t cookie = native::gameData<std::uintptr_t>(kSecurityCookiePtr);
+    cookie ^= reinterpret_cast<std::uintptr_t>(&frame);
+    frame.stackCookie = cookie;
+
+    // Save 6 xmm registers from global data to stack (rsp+0x30, 0x40, 0x50, 0x60, 0x70, 0x80)
+    // Each is 16 bytes (movups/movaps xmm0)
+    for (int idx = 0; idx < 6; ++idx) {
+        const std::uint8_t* src = reinterpret_cast<const std::uint8_t*>(native::imageBase() + kXmmSaveData[idx]);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(&frame) + 0x30 + idx * 0x10;
+        std::memcpy(dst, src, 16);
+    }
+
+    // Write 0xFFFF0000 to frame+0x8E (part of xmm save area, overwrites high bytes of last save)
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&frame) + 0x8E) = 0xFFFF0000;
+
+    // Check first entry terminator
+    if (inputEntries[0].type == 0xFFFF) {
+        goto L_0xe905cb6;
+    }
+
+    // 0xe905a10..0xe905a2e: basic block 1 - process first entry (index 0)
     // 0xe905a10  movzx eax,word ptr [r8+4]
     // 0xe905a15  mov [rsp+0x34],ax
     // 0xe905a1a  mov eax,[r8]
@@ -725,36 +673,44 @@ uintptr_t sub_e905990(void* self) {
     // 0xe905a21  mov eax,1
     // 0xe905a26  cmp word ptr [r8+6],0xFFFF
     // 0xe905a2c  je short 0xE905A4C
-    // -> if *u16(a2+0x6) == -0x1 goto L_0xe905a4c
-    // -> if *u16(a2+0x6) != -0x1 goto L_0xe905a2e
-    // [open] translate statements for this block
+    // -> if inputEntries[1].type == 0xFFFF goto L_0xe905a4c (only 1 entry)
+    // -> if inputEntries[1].type != 0xFFFF goto L_0xe905a2e (process more)
     L_0xe905a10:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    frame.entries[0].value = inputEntries[0].value;
+    frame.entries[0].type  = inputEntries[0].type;
+    count = 1;
 
-    // 0xe905a2e..0xe905a4c: basic block 2
+    if (inputEntries[1].type == 0xFFFF) {
+        goto L_0xe905a4c;
+    }
+
+    // 0xe905a2e..0xe905a4c: basic block 2 - process entry at index 1 (r8+6)
     // 0xe905a2e  lea rcx,[r8+6]
     // 0xe905a32  lea edx,[rax+rax]
-    // 0xe905a35  lea rdx,[rdx+rdx*2]
+    // 0xe905a35  lea rdx,[rdx+rdx*2]     // rdx = count * 3 * 2 = count * 6 (byte offset for entries array)
     // 0xe905a39  movzx r9d,word ptr [rcx+4]
     // 0xe905a3e  mov [rsp+rdx+0x34],r9w
     // 0xe905a44  mov ecx,[rcx]
     // 0xe905a46  mov [rsp+rdx+0x30],ecx
     // 0xe905a4a  inc eax
-    // -> if fallthrough goto L_0xe905a4c
-    // [open] translate statements for this block
+    // -> fallthrough to L_0xe905a4c
     L_0xe905a2e:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    {
+        const TextureRegionEntry* src = &inputEntries[1];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905a4c..0xe905a54: basic block 3
+    // 0xe905a4c..0xe905a54: basic block 3 - check entry at index 2 (r8+0xC)
     // 0xe905a4c  cmp word ptr [r8+0xC],0xFFFF
     // 0xe905a52  je short 0xE905A71
-    // -> if *u16(a2+0xC) == -0x1 goto L_0xe905a71
-    // -> if *u16(a2+0xC) != -0x1 goto L_0xe905a54
-    // [open] translate statements for this block
+    // -> if inputEntries[2].type == 0xFFFF goto L_0xe905a71
+    // -> else fallthrough to L_0xe905a54
     L_0xe905a4c:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    if (inputEntries[2].type == 0xFFFF) goto L_0xe905a71;
 
-    // 0xe905a54..0xe905a71: basic block 4
+    // 0xe905a54..0xe905a71: basic block 4 - process entry at index 2
     // 0xe905a54  lea rcx,[r8+0xC]
     // 0xe905a58  mov edx,eax
     // 0xe905a5a  lea rdx,[rdx+rdx*2]
@@ -763,320 +719,191 @@ uintptr_t sub_e905990(void* self) {
     // 0xe905a69  mov ecx,[rcx]
     // 0xe905a6b  mov [rsp+rdx*2+0x30],ecx
     // 0xe905a6f  inc eax
-    // -> if fallthrough goto L_0xe905a71
-    // [open] translate statements for this block
+    // -> fallthrough to L_0xe905a71
     L_0xe905a54:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    {
+        const TextureRegionEntry* src = &inputEntries[2];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905a71..0xe905a79: basic block 5
+    // 0xe905a71..0xe905a79: basic block 5 - check entry at index 3 (r8+0x12)
     // 0xe905a71  cmp word ptr [r8+0x12],0xFFFF
     // 0xe905a77  je short 0xE905A96
-    // -> if *u16(a2+0x12) == -0x1 goto L_0xe905a96
-    // -> if *u16(a2+0x12) != -0x1 goto L_0xe905a79
-    // [open] translate statements for this block
     L_0xe905a71:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    if (inputEntries[3].type == 0xFFFF) goto L_0xe905a96;
 
-    // 0xe905a79..0xe905a96: basic block 6
-    // 0xe905a79  lea rcx,[r8+0x12]
-    // 0xe905a7d  mov edx,eax
-    // 0xe905a7f  lea rdx,[rdx+rdx*2]
-    // 0xe905a83  movzx r9d,word ptr [rcx+4]
-    // 0xe905a88  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905a8e  mov ecx,[rcx]
-    // 0xe905a90  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905a94  inc eax
-    // -> if fallthrough goto L_0xe905a96
-    // [open] translate statements for this block
+    // 0xe905a79..0xe905a96: basic block 6 - process entry at index 3
     L_0xe905a79:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    {
+        const TextureRegionEntry* src = &inputEntries[3];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905a96..0xe905a9e: basic block 7
-    // 0xe905a96  cmp word ptr [r8+0x18],0xFFFF
-    // 0xe905a9c  je short 0xE905ABB
-    // -> if *u16(a2+0x18) == -0x1 goto L_0xe905abb
-    // -> if *u16(a2+0x18) != -0x1 goto L_0xe905a9e
-    // [open] translate statements for this block
+    // 0xe905a96..0xe905a9e: basic block 7 - check entry at index 4 (r8+0x18)
     L_0xe905a96:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    if (inputEntries[4].type == 0xFFFF) goto L_0xe905abb;
 
-    // 0xe905a9e..0xe905abb: basic block 8
-    // 0xe905a9e  lea rcx,[r8+0x18]
-    // 0xe905aa2  mov edx,eax
-    // 0xe905aa4  lea rdx,[rdx+rdx*2]
-    // 0xe905aa8  movzx r9d,word ptr [rcx+4]
-    // 0xe905aad  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905ab3  mov ecx,[rcx]
-    // 0xe905ab5  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905ab9  inc eax
-    // -> if fallthrough goto L_0xe905abb
-    // [open] translate statements for this block
+    // 0xe905a9e..0xe905abb: basic block 8 - process entry at index 4
     L_0xe905a9e:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    {
+        const TextureRegionEntry* src = &inputEntries[4];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905abb..0xe905ac3: basic block 9
-    // 0xe905abb  cmp word ptr [r8+0x1E],0xFFFF
-    // 0xe905ac1  je short 0xE905AE0
-    // -> if *u16(a2+0x1E) == -0x1 goto L_0xe905ae0
-    // -> if *u16(a2+0x1E) != -0x1 goto L_0xe905ac3
-    // [open] translate statements for this block
+    // 0xe905abb..0xe905ac3: basic block 9 - check entry at index 5 (r8+0x1E)
     L_0xe905abb:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    if (inputEntries[5].type == 0xFFFF) goto L_0xe905ae0;
 
-    // 0xe905ac3..0xe905ae0: basic block 10
-    // 0xe905ac3  lea rcx,[r8+0x1E]
-    // 0xe905ac7  mov edx,eax
-    // 0xe905ac9  lea rdx,[rdx+rdx*2]
-    // 0xe905acd  movzx r9d,word ptr [rcx+4]
-    // 0xe905ad2  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905ad8  mov ecx,[rcx]
-    // 0xe905ada  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905ade  inc eax
-    // -> if fallthrough goto L_0xe905ae0
-    // [open] translate statements for this block
+    // 0xe905ac3..0xe905ae0: basic block 10 - process entry at index 5
     L_0xe905ac3:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    {
+        const TextureRegionEntry* src = &inputEntries[5];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905ae0..0xe905ae8: basic block 11
-    // 0xe905ae0  cmp word ptr [r8+0x24],0xFFFF
-    // 0xe905ae6  je short 0xE905B05
-    // -> if *u16(a2+0x24) == -0x1 goto L_0xe905b05
-    // -> if *u16(a2+0x24) != -0x1 goto L_0xe905ae8
-    // [open] translate statements for this block
+    // 0xe905ae0..0xe905ae8: basic block 11 - check entry at index 6 (r8+0x24)
     L_0xe905ae0:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    if (inputEntries[6].type == 0xFFFF) goto L_0xe905b05;
 
-    // 0xe905ae8..0xe905b05: basic block 12
-    // 0xe905ae8  lea rcx,[r8+0x24]
-    // 0xe905aec  mov edx,eax
-    // 0xe905aee  lea rdx,[rdx+rdx*2]
-    // 0xe905af2  movzx r9d,word ptr [rcx+4]
-    // 0xe905af7  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905afd  mov ecx,[rcx]
-    // 0xe905aff  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905b03  inc eax
-    // -> if fallthrough goto L_0xe905b05
-    // [open] translate statements for this block
+    // 0xe905ae8..0xe905b05: basic block 12 - process entry at index 6
     L_0xe905ae8:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    {
+        const TextureRegionEntry* src = &inputEntries[6];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905b05..0xe905b0d: basic block 13
-    // 0xe905b05  cmp word ptr [r8+0x2A],0xFFFF
-    // 0xe905b0b  je short 0xE905B2A
-    // -> if *u16(a2+0x2A) == -0x1 goto L_0xe905b2a
-    // -> if *u16(a2+0x2A) != -0x1 goto L_0xe905b0d
-    // [open] translate statements for this block
+    // 0xe905b05..0xe905b0d: basic block 13 - check entry at index 7 (r8+0x2A)
     L_0xe905b05:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    if (inputEntries[7].type == 0xFFFF) goto L_0xe905b2a;
 
-    // 0xe905b0d..0xe905b2a: basic block 14
-    // 0xe905b0d  lea rcx,[r8+0x2A]
-    // 0xe905b11  mov edx,eax
-    // 0xe905b13  lea rdx,[rdx+rdx*2]
-    // 0xe905b17  movzx r9d,word ptr [rcx+4]
-    // 0xe905b1c  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905b22  mov ecx,[rcx]
-    // 0xe905b24  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905b28  inc eax
-    // -> if fallthrough goto L_0xe905b2a
-    // [open] translate statements for this block
+    // 0xe905b0d..0xe905b2a: basic block 14 - process entry at index 7
     L_0xe905b0d:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    {
+        const TextureRegionEntry* src = &inputEntries[7];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905b2a..0xe905b32: basic block 15
-    // 0xe905b2a  cmp word ptr [r8+0x30],0xFFFF
-    // 0xe905b30  je short 0xE905B4F
-    // -> if *u16(a2+0x30) == -0x1 goto L_0xe905b4f
-    // -> if *u16(a2+0x30) != -0x1 goto L_0xe905b32
-    // [open] translate statements for this block
+    // 0xe905b2a..0xe905b32: basic block 15 - check entry at index 8 (r8+0x30)
     L_0xe905b2a:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    if (inputEntries[8].type == 0xFFFF) goto L_0xe905b4f;
 
-    // 0xe905b32..0xe905b4f: basic block 16
-    // 0xe905b32  lea rcx,[r8+0x30]
-    // 0xe905b36  mov edx,eax
-    // 0xe905b38  lea rdx,[rdx+rdx*2]
-    // 0xe905b3c  movzx r9d,word ptr [rcx+4]
-    // 0xe905b41  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905b47  mov ecx,[rcx]
-    // 0xe905b49  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905b4d  inc eax
-    // -> if fallthrough goto L_0xe905b4f
-    // [open] translate statements for this block
+    // 0xe905b32..0xe905b4f: basic block 16 - process entry at index 8
     L_0xe905b32:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    {
+        const TextureRegionEntry* src = &inputEntries[8];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905b4f..0xe905b57: basic block 17
-    // 0xe905b4f  cmp word ptr [r8+0x36],0xFFFF
-    // 0xe905b55  je short 0xE905B74
-    // -> if *u16(a2+0x36) == -0x1 goto L_0xe905b74
-    // -> if *u16(a2+0x36) != -0x1 goto L_0xe905b57
-    // [open] translate statements for this block
+    // 0xe905b4f..0xe905b57: basic block 17 - check entry at index 9 (r8+0x36)
     L_0xe905b4f:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+    if (inputEntries[9].type == 0xFFFF) goto L_0xe905b74;
 
-    // 0xe905b57..0xe905b74: basic block 18
-    // 0xe905b57  lea rcx,[r8+0x36]
-    // 0xe905b5b  mov edx,eax
-    // 0xe905b5d  lea rdx,[rdx+rdx*2]
-    // 0xe905b61  movzx r9d,word ptr [rcx+4]
-    // 0xe905b66  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905b6c  mov ecx,[rcx]
-    // 0xe905b6e  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905b72  inc eax
-    // -> if fallthrough goto L_0xe905b74
-    // [open] translate statements for this block
+    // 0xe905b57..0xe905b74: basic block 18 - process entry at index 9
     L_0xe905b57:;
-    __debugbreak(); // [open] NOT LIFTED block 18
+    {
+        const TextureRegionEntry* src = &inputEntries[9];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905b74..0xe905b7c: basic block 19
-    // 0xe905b74  cmp word ptr [r8+0x3C],0xFFFF
-    // 0xe905b7a  je short 0xE905B99
-    // -> if *u16(a2+0x3C) == -0x1 goto L_0xe905b99
-    // -> if *u16(a2+0x3C) != -0x1 goto L_0xe905b7c
-    // [open] translate statements for this block
+    // 0xe905b74..0xe905b7c: basic block 19 - check entry at index 10 (r8+0x3C)
     L_0xe905b74:;
-    __debugbreak(); // [open] NOT LIFTED block 19
+    if (inputEntries[10].type == 0xFFFF) goto L_0xe905b99;
 
-    // 0xe905b7c..0xe905b99: basic block 20
-    // 0xe905b7c  lea rcx,[r8+0x3C]
-    // 0xe905b80  mov edx,eax
-    // 0xe905b82  lea rdx,[rdx+rdx*2]
-    // 0xe905b86  movzx r9d,word ptr [rcx+4]
-    // 0xe905b8b  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905b91  mov ecx,[rcx]
-    // 0xe905b93  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905b97  inc eax
-    // -> if fallthrough goto L_0xe905b99
-    // [open] translate statements for this block
+    // 0xe905b7c..0xe905b99: basic block 20 - process entry at index 10
     L_0xe905b7c:;
-    __debugbreak(); // [open] NOT LIFTED block 20
+    {
+        const TextureRegionEntry* src = &inputEntries[10];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905b99..0xe905ba1: basic block 21
-    // 0xe905b99  cmp word ptr [r8+0x42],0xFFFF
-    // 0xe905b9f  je short 0xE905BBE
-    // -> if *u16(a2+0x42) == -0x1 goto L_0xe905bbe
-    // -> if *u16(a2+0x42) != -0x1 goto L_0xe905ba1
-    // [open] translate statements for this block
+    // 0xe905b99..0xe905ba1: basic block 21 - check entry at index 11 (r8+0x42)
     L_0xe905b99:;
-    __debugbreak(); // [open] NOT LIFTED block 21
+    if (inputEntries[11].type == 0xFFFF) goto L_0xe905bbe;
 
-    // 0xe905ba1..0xe905bbe: basic block 22
-    // 0xe905ba1  lea rcx,[r8+0x42]
-    // 0xe905ba5  mov edx,eax
-    // 0xe905ba7  lea rdx,[rdx+rdx*2]
-    // 0xe905bab  movzx r9d,word ptr [rcx+4]
-    // 0xe905bb0  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905bb6  mov ecx,[rcx]
-    // 0xe905bb8  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905bbc  inc eax
-    // -> if fallthrough goto L_0xe905bbe
-    // [open] translate statements for this block
+    // 0xe905ba1..0xe905bbe: basic block 22 - process entry at index 11
     L_0xe905ba1:;
-    __debugbreak(); // [open] NOT LIFTED block 22
+    {
+        const TextureRegionEntry* src = &inputEntries[11];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905bbe..0xe905bc6: basic block 23
-    // 0xe905bbe  cmp word ptr [r8+0x48],0xFFFF
-    // 0xe905bc4  je short 0xE905BE3
-    // -> if *u16(a2+0x48) == -0x1 goto L_0xe905be3
-    // -> if *u16(a2+0x48) != -0x1 goto L_0xe905bc6
-    // [open] translate statements for this block
+    // 0xe905bbe..0xe905bc6: basic block 23 - check entry at index 12 (r8+0x48)
     L_0xe905bbe:;
-    __debugbreak(); // [open] NOT LIFTED block 23
+    if (inputEntries[12].type == 0xFFFF) goto L_0xe905be3;
 
-    // 0xe905bc6..0xe905be3: basic block 24
-    // 0xe905bc6  lea rcx,[r8+0x48]
-    // 0xe905bca  mov edx,eax
-    // 0xe905bcc  lea rdx,[rdx+rdx*2]
-    // 0xe905bd0  movzx r9d,word ptr [rcx+4]
-    // 0xe905bd5  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905bdb  mov ecx,[rcx]
-    // 0xe905bdd  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905be1  inc eax
-    // -> if fallthrough goto L_0xe905be3
-    // [open] translate statements for this block
+    // 0xe905bc6..0xe905be3: basic block 24 - process entry at index 12
     L_0xe905bc6:;
-    __debugbreak(); // [open] NOT LIFTED block 24
+    {
+        const TextureRegionEntry* src = &inputEntries[12];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905be3..0xe905beb: basic block 25
-    // 0xe905be3  cmp word ptr [r8+0x4E],0xFFFF
-    // 0xe905be9  je short 0xE905C08
-    // -> if *u16(a2+0x4E) == -0x1 goto L_0xe905c08
-    // -> if *u16(a2+0x4E) != -0x1 goto L_0xe905beb
-    // [open] translate statements for this block
+    // 0xe905be3..0xe905beb: basic block 25 - check entry at index 13 (r8+0x4E)
     L_0xe905be3:;
-    __debugbreak(); // [open] NOT LIFTED block 25
+    if (inputEntries[13].type == 0xFFFF) goto L_0xe905c08;
 
-    // 0xe905beb..0xe905c08: basic block 26
-    // 0xe905beb  lea rcx,[r8+0x4E]
-    // 0xe905bef  mov edx,eax
-    // 0xe905bf1  lea rdx,[rdx+rdx*2]
-    // 0xe905bf5  movzx r9d,word ptr [rcx+4]
-    // 0xe905bfa  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905c00  mov ecx,[rcx]
-    // 0xe905c02  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905c06  inc eax
-    // -> if fallthrough goto L_0xe905c08
-    // [open] translate statements for this block
+    // 0xe905beb..0xe905c08: basic block 26 - process entry at index 13
     L_0xe905beb:;
-    __debugbreak(); // [open] NOT LIFTED block 26
+    {
+        const TextureRegionEntry* src = &inputEntries[13];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905c08..0xe905c10: basic block 27
-    // 0xe905c08  cmp word ptr [r8+0x54],0xFFFF
-    // 0xe905c0e  je short 0xE905C2D
-    // -> if *u16(a2+0x54) == -0x1 goto L_0xe905c2d
-    // -> if *u16(a2+0x54) != -0x1 goto L_0xe905c10
-    // [open] translate statements for this block
+    // 0xe905c08..0xe905c10: basic block 27 - check entry at index 14 (r8+0x54)
     L_0xe905c08:;
-    __debugbreak(); // [open] NOT LIFTED block 27
+    if (inputEntries[14].type == 0xFFFF) goto L_0xe905c2d;
 
-    // 0xe905c10..0xe905c2d: basic block 28
-    // 0xe905c10  lea rcx,[r8+0x54]
-    // 0xe905c14  mov edx,eax
-    // 0xe905c16  lea rdx,[rdx+rdx*2]
-    // 0xe905c1a  movzx r9d,word ptr [rcx+4]
-    // 0xe905c1f  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905c25  mov ecx,[rcx]
-    // 0xe905c27  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905c2b  inc eax
-    // -> if fallthrough goto L_0xe905c2d
-    // [open] translate statements for this block
+    // 0xe905c10..0xe905c2d: basic block 28 - process entry at index 14
     L_0xe905c10:;
-    __debugbreak(); // [open] NOT LIFTED block 28
+    {
+        const TextureRegionEntry* src = &inputEntries[14];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905c2d..0xe905c35: basic block 29
-    // 0xe905c2d  cmp word ptr [r8+0x5A],0xFFFF
-    // 0xe905c33  je short 0xE905C52
-    // -> if *u16(a2+0x5A) == -0x1 goto L_0xe905c52
-    // -> if *u16(a2+0x5A) != -0x1 goto L_0xe905c35
-    // [open] translate statements for this block
+    // 0xe905c2d..0xe905c35: basic block 29 - check entry at index 15 (r8+0x5A)
     L_0xe905c2d:;
-    __debugbreak(); // [open] NOT LIFTED block 29
+    if (inputEntries[15].type == 0xFFFF) goto L_0xe905c52;
 
-    // 0xe905c35..0xe905c52: basic block 30
-    // 0xe905c35  lea rcx,[r8+0x5A]
-    // 0xe905c39  mov edx,eax
-    // 0xe905c3b  lea rdx,[rdx+rdx*2]
-    // 0xe905c3f  movzx r9d,word ptr [rcx+4]
-    // 0xe905c44  mov [rsp+rdx*2+0x34],r9w
-    // 0xe905c4a  mov ecx,[rcx]
-    // 0xe905c4c  mov [rsp+rdx*2+0x30],ecx
-    // 0xe905c50  inc eax
-    // -> if fallthrough goto L_0xe905c52
-    // [open] translate statements for this block
+    // 0xe905c35..0xe905c52: basic block 30 - process entry at index 15
     L_0xe905c35:;
-    __debugbreak(); // [open] NOT LIFTED block 30
+    {
+        const TextureRegionEntry* src = &inputEntries[15];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905c52..0xe905c5a: basic block 31
-    // 0xe905c52  cmp word ptr [r8+0x60],0xFFFF
-    // 0xe905c58  je short 0xE905C77
-    // -> if *u16(a2+0x60) == -0x1 goto L_0xe905c77
-    // -> if *u16(a2+0x60) != -0x1 goto L_0xe905c5a
-    // [open] translate statements for this block
+    // 0xe905c52..0xe905c5a: basic block 31 - check entry at index 16 (r8+0x60)
     L_0xe905c52:;
-    __debugbreak(); // [open] NOT LIFTED block 31
+    if (inputEntries[16].type == 0xFFFF) goto L_0xe905c77;
 
-    // 0xe905c5a..0xe905c77: basic block 32
+    // 0xe905c5a..0xe905c77: basic block 32 - process entry at index 16 (final, r8 advanced by 0x60)
     // 0xe905c5a  add r8,0x60
     // 0xe905c5e  mov ecx,eax
     // 0xe905c60  inc eax
@@ -1085,12 +912,16 @@ uintptr_t sub_e905990(void* self) {
     // 0xe905c6b  mov [rsp+rcx*2+0x34],dx
     // 0xe905c70  mov edx,[r8]
     // 0xe905c73  mov [rsp+rcx*2+0x30],edx
-    // -> if fallthrough goto L_0xe905c77
-    // [open] translate statements for this block
+    // -> fallthrough to L_0xe905c77
     L_0xe905c5a:;
-    __debugbreak(); // [open] NOT LIFTED block 32
+    {
+        const TextureRegionEntry* src = &inputEntries[16];
+        frame.entries[count].value = src->value;
+        frame.entries[count].type  = src->type;
+        ++count;
+    }
 
-    // 0xe905c77..0xe905caa: basic block 33
+    // 0xe905c77..0xe905caa: basic block 33 - call sub_bc74a80, stack cookie check, return
     // 0xe905c77  mov rcx,[0x12AE1748]
     // 0xe905c7e  mov byte ptr [rsp+0x20],0
     // 0xe905c83  lea r9,[rsp+0x30]
@@ -1102,51 +933,55 @@ uintptr_t sub_e905990(void* self) {
     // 0xe905c9e  mov rcx,[0x1230A0C0]
     // 0xe905ca5  cmp rcx,rax
     // 0xe905ca8  jne short 0xE905CC9
-    // -> if *(&data_1230a0c0) != ? goto L_0xe905cc9
-    // -> if *(&data_1230a0c0) == ? goto L_0xe905caa
-    // [open] translate statements for this block
+    // -> if cookie mismatch goto L_0xe905cc9 (security failure)
+    // -> if cookie match goto L_0xe905caa (return rsi)
     L_0xe905c77:;
-    __debugbreak(); // [open] NOT LIFTED block 33
+    frame.callParam_flag = 0;
+    bgfxContext = native::gameData<void*>(kBgfxContextPtr);
+    sub_bc74a80(bgfxContext, rsi, count, frame.entries, frame.callParam_flag);
 
-    // 0xe905caa..0xe905cb6: basic block 34
+    // Stack cookie verification
+    currentCookie = frame.stackCookie ^ reinterpret_cast<std::uintptr_t>(&frame);
+    expectedCookie = native::gameData<std::uintptr_t>(kSecurityCookiePtr);
+    if (currentCookie != expectedCookie) {
+        goto L_0xe905cc9;
+    }
+
+    // 0xe905caa..0xe905cb6: basic block 34 - normal return
     // 0xe905caa  mov rax,rsi
     // 0xe905cad  add rsp,0xA0
     // 0xe905cb4  pop rsi
     // 0xe905cb5  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xe905caa:;
-    __debugbreak(); // [open] NOT LIFTED block 34
+    return reinterpret_cast<uintptr_t>(rsi);
 
-    // 0xe905cb6..0xe905cc4: basic block 35
+    // 0xe905cb6..0xe905cc4: basic block 35 - zero entries path (first entry was terminator)
     // 0xe905cb6  xor eax,eax
     // 0xe905cb8  cmp word ptr [r8+6],0xFFFF
     // 0xe905cbe  jne 0xE905A2E
-    // -> if *u16(a2+0x6) != -0x1 goto L_0xe905a2e
-    // -> if *u16(a2+0x6) == -0x1 goto L_0xe905cc4
-    // [open] translate statements for this block
+    // -> if inputEntries[1].type != 0xFFFF goto L_0xe905a2e (process from index 1 with count=0)
+    // -> if inputEntries[1].type == 0xFFFF goto L_0xe905cc4 (jump to L_0xe905a4c with count=0)
     L_0xe905cb6:;
-    __debugbreak(); // [open] NOT LIFTED block 35
+    count = 0;
+    if (inputEntries[1].type != 0xFFFF) {
+        goto L_0xe905a2e;
+    }
 
-    // 0xe905cc4..0xe905cc9: basic block 36
+    // 0xe905cc4..0xe905cc9: basic block 36 - jump to check index 2 with count=0
     // 0xe905cc4  jmp 0xE905A4C
-    // -> if jmp goto L_0xe905a4c
-    // [open] translate statements for this block
     L_0xe905cc4:;
-    __debugbreak(); // [open] NOT LIFTED block 36
+    goto L_0xe905a4c;
 
-    // 0xe905cc9..0xe905cda: basic block 37
+    // 0xe905cc9..0xe905cda: basic block 37 - security cookie failure
     // 0xe905cc9  mov rcx,[rsp+0x98]
     // 0xe905cd1  xor rcx,rsp
     // 0xe905cd4  call 0xE951550
     // 0xe905cd9  int3
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xe905cc9:;
-    __debugbreak(); // [open] NOT LIFTED block 37
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    std::uintptr_t cookieVal = frame.stackCookie ^ reinterpret_cast<std::uintptr_t>(&frame);
+    sub_e951550(cookieVal);
+    // int3 - unreachable, security failure handler does not return
+    __assume(0);
 }
 
 } // namespace native::helpers
-

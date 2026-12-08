@@ -116,6 +116,6 @@ static_assert(sizeof(sub_bb682b0_rsp) >= 0x81, "sub_0xbb682b0 rsp sizeof lower b
 // Signature (x64 Microsoft ABI): RCX = self (object written at [rsi+...]), RDX/R8/R9
 // are live-in arguments read before being written (saved to stack at 0xbb6832f/0xbb6834b,
 // byte read at [r9+0x9A8] at 0xbb682ce). Return value is rsi (0xbb6842e: mov rax,rsi).
-uintptr_t sub_bb682b0(void* self, uintptr_t a2, void* a3, void* a4);
+uintptr_t sub_bb682b0(void* self, uintptr_t a2, void* a3, void* a4, uintptr_t a5, uintptr_t a6, uintptr_t a7, uintptr_t a8);
 
 } // namespace native::helpers

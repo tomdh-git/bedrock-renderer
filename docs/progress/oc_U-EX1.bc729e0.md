@@ -2,8 +2,8 @@
 DONE
 
 ## FILES
-src/client/features/render/native/helpers/sub_bc729e0.cpp
 src/client/features/render/native/helpers/sub_bc729e0.h
+src/client/features/render/native/helpers/sub_bc729e0.cpp
 docs/functions/bc729e0.md
 
 ## LIFTCHECK

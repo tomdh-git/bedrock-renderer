@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_66400a0, reverse-engineered from the disassembly
@@ -202,6 +205,6 @@ static_assert(sizeof(RspFrame) >= 0x81, "sub_0x66400a0 rsp sizeof lower bound");
 // 0x66400a0  push rbp; 0x66400a1  push r15; 0x66400a3  push r14; 0x66400a5  push r12
 // rcx = BgfxFrameBuilder* (this), rdx = __m128i* (output), r8 = ?, r9 = ?
 // Returns the output pointer (rsi)
-__m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3, void* arg4);
+__m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3, void* arg4, void* arg5);
 
 } // namespace native::helpers

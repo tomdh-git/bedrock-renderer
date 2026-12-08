@@ -1,6 +1,7 @@
 // LIFT 0xa79330 size 0x251 1.26.62.01 sub_a79330
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_a79330.h"
+#include "client/features/render/native/helpers/sub_a79e10.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -50,7 +51,7 @@ uintptr_t sub_a79330(void* self, void* a1, void* a2) {
     void* rax_ret = nullptr;
     std::uint16_t field_80 = 0;
 
-    // rbp-relative stack frame (rbp = rsp + 0x80), offsets -0x80..+0x7f
+    // rbp-relative stack frame
     std::uint8_t frame_storage[0x200] = {};
     char* fp = reinterpret_cast<char*>(frame_storage + 0x100);  // fp[0] == [rbp+0x0]
 
@@ -115,7 +116,7 @@ L_0xa79408:
     *reinterpret_cast<void**>(fp + 0x10) = rdi;
     *reinterpret_cast<std::uint64_t*>(fp + 0x18) = 0;
     *reinterpret_cast<std::uint64_t*>(fp + 0x20) = 0;   // movups [rbp+0x18] zeroes 0x18..0x27
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(rcx_ref + 8));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<char*>(r14) + 8));
     rax_val = *reinterpret_cast<void**>(fp + 0x10);
     *reinterpret_cast<void**>(fp - 8) = rax_val;
     rax_lea = fp;
@@ -135,9 +136,12 @@ L_0xa79408:
     *reinterpret_cast<void**>(fp - 0x20) = r8_val2;
     *reinterpret_cast<void**>(fp - 0x58) = rax_lea;   // [rsp+0x28] = [rbp-0x58]
     *reinterpret_cast<void**>(fp - 0x60) = rbx;        // [rsp+0x20] = [rbp-0x60]
-    sub_a79ba0(fp - 0x50, fp - 0x28, fp - 0x38,
-               *reinterpret_cast<void**>(fp - 0x60),
-               *reinterpret_cast<void**>(fp - 0x58));
+    sub_a79ba0(reinterpret_cast<void*>(reinterpret_cast<char*>(rsi) + 0x28), // rcx = rsi+0x28
+               fp - 0x50,                                                    // rdx
+               fp - 0x28,                                                    // r8
+               fp - 0x38,                                                    // r9
+               *reinterpret_cast<void**>(fp - 0x60),                         // [rsp+0x20]
+               *reinterpret_cast<void**>(fp - 0x58));                        // [rsp+0x28]
     rbx2 = *reinterpret_cast<void**>(fp + 8);
     if (rbx2 == nullptr) goto L_0xa794eb;
 
@@ -182,8 +186,7 @@ L_0xa79523:
     *reinterpret_cast<volatile std::uint64_t*>(reinterpret_cast<char*>(rsi) + 0x20) += reinterpret_cast<std::uint64_t>(rdi);
     rdi = *reinterpret_cast<void**>(r14b);
     rsi = *reinterpret_cast<void**>(reinterpret_cast<char*>(rsi) + 0x60);
-    field_80 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(rdi) + 0x80);
-    sub_a79e10(rdi, field_80);
+    native::helpers::sub_a79e10(static_cast<void*>(rdi));
     *reinterpret_cast<void**>(reinterpret_cast<char*>(rdi) + 0x88) = rsi;
     rax_ret = *reinterpret_cast<void**>(fp + 0x28);
     // [rbp+0x40] xmm6 restore - callee-saved, no net effect

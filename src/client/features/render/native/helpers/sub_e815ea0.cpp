@@ -9,57 +9,58 @@ namespace native::helpers {
 
 LIFT_FN(sub_e815ea0, "sub_e815ea0", 0xe815ea0, sub_e815ea0, nullptr);
 
-// High 64 bits of a * b (the exe's `mul rdx` produces rdx:rax). No __int128:
-// the cppsyntax gate targets an architecture without the __int128 keyword.
-namespace {
-uint64_t mulhi_u64(uint64_t a, uint64_t b) noexcept {
-    const uint64_t a_lo = static_cast<uint64_t>(static_cast<uint32_t>(a));
-    const uint64_t a_hi = a >> 32;
-    const uint64_t b_lo = static_cast<uint64_t>(static_cast<uint32_t>(b));
-    const uint64_t b_hi = b >> 32;
-    const uint64_t p0 = a_lo * b_lo;
-    const uint64_t p1 = a_lo * b_hi;
-    const uint64_t p2 = a_hi * b_lo;
-    const uint64_t p3 = a_hi * b_hi;
-    const uint64_t p12 = p1 + p2;
-    const uint64_t carry_p12 = (p12 < p1) ? 1ULL : 0ULL;
-    const uint64_t sum_lo = p0 + (p12 << 32);
-    const uint64_t carry_lo = (sum_lo < p0) ? 1ULL : 0ULL;
-    return p3 + (p12 >> 32) + carry_p12 + carry_lo;
+// High half (bits 64..127) of a 64x64->128 unsigned multiply, used to reproduce
+// the `mul rdx; mov eax,edx` magic-division sequence exactly.
+static inline std::uint64_t mulhi_u64(std::uint64_t a, std::uint64_t b) {
+    std::uint64_t a_lo = a & 0xFFFFFFFFull, a_hi = a >> 32;
+    std::uint64_t b_lo = b & 0xFFFFFFFFull, b_hi = b >> 32;
+    std::uint64_t p0 = a_lo * b_lo;
+    std::uint64_t p1 = a_lo * b_hi;
+    std::uint64_t p2 = a_hi * b_lo;
+    std::uint64_t p3 = a_hi * b_hi;
+    std::uint64_t mid = p1 + p2;
+    std::uint64_t carry = (mid < p1) ? 1ull : 0ull;
+    std::uint64_t low = p0 + (mid << 32);
+    if (low < p0) carry += 1ull;
+    std::uint64_t high = p3 + (mid >> 32) + carry;
+    return high;
 }
-} // namespace
 
-static_assert(offsetof(sub_e815ea0_rcx, fbde178) == 0xbde178, "sub_0xe815ea0 rcx+0xbde178 field");
-static_assert(offsetof(sub_e815ea0_rcx, fc96178) == 0xc96178, "sub_0xe815ea0 rcx+0xc96178 field");
-static_assert(offsetof(sub_e815ea0_rcx, fc96190) == 0xc96190, "sub_0xe815ea0 rcx+0xc96190 field");
-static_assert(sizeof(sub_e815ea0_rcx) >= 0xc96191, "sub_0xe815ea0 rcx sizeof lower bound");
+// Layout assertions for every struct field read or written by the lift.
+static_assert(offsetof(sub_e815ea0_ctx, fBDE178) == 0xBDE178, "sub_e815ea0 ctx fBDE178 offset");
+static_assert(offsetof(sub_e815ea0_ctx, fC96178) == 0xC96178, "sub_e815ea0 ctx fC96178 offset");
+static_assert(offsetof(sub_e815ea0_ctx, fC96190) == 0xC96190, "sub_e815ea0 ctx fC96190 offset");
+static_assert(sizeof(sub_e815ea0_ctx) >= 0xC96191, "sub_e815ea0 ctx sizeof lower bound");
+static_assert(offsetof(sub_e815ea0_heap, f0) == 0x00, "sub_e815ea0 heap f0 offset");
+static_assert(sizeof(sub_e815ea0_heap) >= 0x08, "sub_e815ea0 heap sizeof lower bound");
+static_assert(offsetof(sub_e815ea0_page, fB8000) == 0xB8000, "sub_e815ea0 page fB8000 offset");
+static_assert(sizeof(sub_e815ea0_page) >= 0xB8008, "sub_e815ea0 page sizeof lower bound");
 
-static_assert(offsetof(sub_e815ea0_r8, f0) == 0x0, "sub_0xe815ea0 r8+0x0 field");
-static_assert(offsetof(sub_e815ea0_r8, fb8000) == 0xb8000, "sub_0xe815ea0 r8+0xb8000 field");
-static_assert(sizeof(sub_e815ea0_r8) >= 0xb8008, "sub_0xe815ea0 r8 sizeof lower bound");
-
-static_assert(offsetof(sub_e815ea0_rax, f0) == 0x0, "sub_0xe815ea0 rax+0x0 field");
-static_assert(sizeof(sub_e815ea0_rax) >= 0x8, "sub_0xe815ea0 rax sizeof lower bound");
-
-static_assert(offsetof(sub_e815ea0_rsi, fb8000) == 0xb8000, "sub_0xe815ea0 rsi+0xb8000 field");
-static_assert(sizeof(sub_e815ea0_rsi) >= 0xb8008, "sub_0xe815ea0 rsi sizeof lower bound");
-
-uintptr_t sub_e80f290(void* pointer);
-
-// Verbatim call instructions from the disassembly of [0xe815ea0, 0xe815fbf) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
+// Verbatim call instructions from the disassembly of [0xe815ea0, 0xe815fbf)
+// (rdis `fn` output). Plain lines, two spaces after the address: parseable by
+// tools/sigs/verify_oc.py. Preprocessor-excluded below so the skeleton stays valid C++.
 #if 0
 0xe815eba  call 0xE83ABB0
 0xe815ed9  call 0xBC5F110
 #endif
 
 // Tail-call target of the final `jmp 0xE80F290` at 0xe815fba: a native symbol
-// of the exe outside this lift set. RCX receives the pointer computed by this
-// lift; the return value of sub_e80f290 is forwarded to this function's caller.
-uintptr_t sub_e80f290(void* pointer);
+// of the exe outside this lift set. Takes the computed pointer in RCX and
+// forwards the original index (RDX), scaled index*0xB8 (R8), and the 4th arg (R9).
+extern "C" uintptr_t sub_e80f290(void* ptr, std::uintptr_t index, std::uintptr_t scaled_index, std::uintptr_t r9_in);
 
 uintptr_t sub_e815ea0(void* self, std::uint16_t index, std::uintptr_t r8_in, std::uintptr_t r9_in) {
+    std::uintptr_t rdi = 0;
+    std::uintptr_t rsi = 0;
+    std::uintptr_t rbx = 0;
+    std::uintptr_t r8 = 0;
+    std::uintptr_t rax = 0;
+    std::uintptr_t rcx = 0;
+    std::uintptr_t rdx2 = 0;
+    std::uintptr_t rax2 = 0;
+    std::uintptr_t high64 = 0;
+    std::uint32_t eax = 0;
+
     // 0xe815ea0..0xe815ec7: basic block 0
     // 0xe815ea0  push rsi
     // 0xe815ea1  push rdi
@@ -75,23 +76,21 @@ uintptr_t sub_e815ea0(void* self, std::uint16_t index, std::uintptr_t r8_in, std
     // 0xe815ec5  jb short 0xE815EE7                            ; -> loc_e815ee7
     // -> if u32(u32(u16(a1))) <u 0x1000 goto L_0xe815ee7
     // -> if u32(u32(u16(a1))) >=u 0x1000 goto L_0xe815ec7
-    uintptr_t rdi = reinterpret_cast<uintptr_t>(self);
-    uint8_t* rsi = reinterpret_cast<uint8_t*>(self) + 0xBDE178;
-    uint64_t rbx = static_cast<uint64_t>(index);
-    uint64_t r8 = 0;
-    uintptr_t rax = 0;
-    uintptr_t rcx = 0;
-    uintptr_t rdx = 0;
-    uint32_t eax = 0;
-    sub_e83abb0(reinterpret_cast<void*>(rsi), rbx);
-    if (rbx < 0x1000ULL) goto L_0xe815ee7;
+    rdi = reinterpret_cast<std::uintptr_t>(self);
+    rsi = rdi + 0xBDE178;
+    rbx = static_cast<std::uintptr_t>(index);
+    (void)sub_e83abb0(reinterpret_cast<void*>(rsi), rbx);
+    if (rbx < 0x1000ull) goto L_0xe815ee7;
+    goto L_0xe815ec7;
 
     // 0xe815ec7..0xe815ed0: basic block 1
     // 0xe815ec7  cmp byte ptr [rdi+0xC96190],0                 ; R a0+0xC96190
     // 0xe815ece  je short 0xE815EE7                            ; -> loc_e815ee7
     // -> if *u8(a0+0xC96190) == 0x0 goto L_0xe815ee7
     // -> if *u8(a0+0xC96190) != 0x0 goto L_0xe815ed0
-    if (reinterpret_cast<uint8_t*>(rdi)[0xC96190] == 0) goto L_0xe815ee7;
+L_0xe815ec7:
+    if (*reinterpret_cast<std::uint8_t*>(rdi + 0xC96190) == 0u) goto L_0xe815ee7;
+    goto L_0xe815ed0;
 
     // 0xe815ed0..0xe815ee7: basic block 2
     // 0xe815ed0  lea rdx,[0xF7F68E3]                           ; [data_f7f68e3] "FAILED: accessing a guarded paged heap backed array out of bounds."
@@ -100,8 +99,9 @@ uintptr_t sub_e815ea0(void* self, std::uint16_t index, std::uintptr_t r8_in, std
     // 0xe815ede  imul r8,rbx,0xB8
     // 0xe815ee5  jmp short 0xE815EFA                           ; -> loc_e815efa
     // -> if jmp goto L_0xe815efa
-    native::bgfx::sub_bc5f110(0, "FAILED: accessing a guarded paged heap backed array out of bounds.", r8_in, r9_in);
-    r8 = rbx * 0xB8ULL;
+L_0xe815ed0:
+    native::bgfx::sub_bc5f110(0, reinterpret_cast<const char*>(native::imageBase() + 0xF7F68E3), r8_in, r9_in);
+    r8 = rbx * 0xB8ull;
     goto L_0xe815efa;
 
 L_0xe815ee7:
@@ -111,8 +111,8 @@ L_0xe815ee7:
     // 0xe815ef4  jbe 0xE815FAD                                 ; -> loc_e815fad
     // -> if u32(u32(u16(a1))) <=u 0xFFF goto L_0xe815fad
     // -> if u32(u32(u16(a1))) >u 0xFFF goto L_0xe815efa
-    r8 = rbx * 0xB8ULL;
-    if (rbx <= 0xFFFULL) goto L_0xe815fad;
+    r8 = rbx * 0xB8ull;
+    if (rbx <= 0xFFFull) goto L_0xe815fad;
     goto L_0xe815efa;
 
 L_0xe815efa:
@@ -124,10 +124,10 @@ L_0xe815efa:
     // 0xe815f12  jb 0xE815FA8                                  ; -> loc_e815fa8
     // -> if (u32(u16(a1)) * 0xB8)-0xB8000 <u 0xB8000 goto L_0xe815fa8
     // -> if (u32(u16(a1)) * 0xB8)-0xB8000 >=u 0xB8000 goto L_0xe815f18
-    rsi = reinterpret_cast<uint8_t*>(r8 - 0xB8000ULL);
-    rax = *reinterpret_cast<uintptr_t*>(rdi + 0xC96178);
-    rcx = *reinterpret_cast<uintptr_t*>(rax);
-    if (reinterpret_cast<uintptr_t>(rsi) < 0xB8000ULL) goto L_0xe815fa8;
+    rsi = r8 - 0xB8000ull;
+    rax = reinterpret_cast<std::uintptr_t>(reinterpret_cast<sub_e815ea0_ctx*>(rdi)->fC96178);
+    rcx = *reinterpret_cast<std::uintptr_t*>(rax);
+    if (rsi < 0xB8000ull) goto L_0xe815fa8;
     goto L_0xe815f18;
 
 L_0xe815f18:
@@ -143,12 +143,13 @@ L_0xe815f18:
     // 0xe815f39  je short 0xE815F53                            ; -> loc_e815f53
     // -> if (? & 0x7) == 0 goto L_0xe815f53
     // -> if (? & 0x7) != 0 goto L_0xe815f3b
-    r8 += 0xFFFFFFFFFFE90000ULL;
-    rax = r8;
-    rax >>= 0xF;
-    rdx = 0xB21642C8590B217ULL;
-    rdx = mulhi_u64(rax, rdx);
-    eax = static_cast<uint32_t>(rdx) ^ 0xFFFFFFFFu;
+    r8 += 0xFFFFFFFFFFE90000ull;
+    rax2 = r8;
+    rax2 >>= 0xF;
+    high64 = mulhi_u64(rax2, 0xB21642C8590B217ull);
+    rdx2 = high64 & 0xFFFFFFFFull;
+    eax = static_cast<std::uint32_t>(high64);
+    eax = ~eax;
     if ((eax & 7u) == 0u) goto L_0xe815f53;
     goto L_0xe815f3b;
 
@@ -158,7 +159,7 @@ L_0xe815f3b:
     // 0xe815f3d  and edx,7
     // -> if fallthrough goto L_0xe815f40
     // 32-bit inc/and on the low half of rdx; the upper 32 bits of rdx are preserved.
-    rdx = (rdx & ~0xFFFFFFFFULL) | static_cast<uint64_t>((static_cast<uint32_t>(rdx) + 1u) & 7u);
+    rdx2 = (rdx2 + 1ull) & 7ull;
     goto L_0xe815f40;
 
 L_0xe815f40:
@@ -169,9 +170,10 @@ L_0xe815f40:
     // 0xe815f51  jne short 0xE815F40                           ; -> loc_e815f40
     // -> if (Dec rdx) != 0 goto L_0xe815f40
     // -> if (Dec rdx) == 0 goto L_0xe815f53
-    rsi = reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) - 0xB8000ULL);
-    rcx = *reinterpret_cast<uintptr_t*>(rcx + 0xB8000);
-    if (--rdx != 0ULL) goto L_0xe815f40;
+    rsi += 0xFFFFFFFFFFF48000ull;
+    rcx = *reinterpret_cast<std::uintptr_t*>(rcx + 0xB8000ull);
+    rdx2 -= 1ull;
+    if (rdx2 != 0ull) goto L_0xe815f40;
     goto L_0xe815f53;
 
 L_0xe815f53:
@@ -180,12 +182,14 @@ L_0xe815f53:
     // 0xe815f5a  jb short 0xE815FA8                            ; -> loc_e815fa8
     // -> if u32((u32(u16(a1)) * 0xB8)-0x170000) <u 0x508000 goto L_0xe815fa8
     // -> if u32((u32(u16(a1)) * 0xB8)-0x170000) >=u 0x508000 goto L_0xe815f5c
-    if (static_cast<uint32_t>(r8) < 0x508000ULL) goto L_0xe815fa8;
+    if (static_cast<std::uint32_t>(r8) < 0x508000ull) goto L_0xe815fa8;
     goto L_0xe815f60;
 
     // 0xe815f5c..0xe815f60: basic block 9
     // 0xe815f5c  nop [rax]
     // -> if fallthrough goto L_0xe815f60
+L_0xe815f5c:
+    goto L_0xe815f60;
 
 L_0xe815f60:
     // 0xe815f60..0xe815fa8: basic block 10
@@ -202,16 +206,16 @@ L_0xe815f60:
     // 0xe815fa6  ja short 0xE815F60                            ; -> loc_e815f60
     // -> if ? >u 0xB7FFF goto L_0xe815f60
     // -> if ? <=u 0xB7FFF goto L_0xe815fa8
-    rax = *reinterpret_cast<uintptr_t*>(rcx + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rax = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    rsi = reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) - 0x5C0000ULL);
-    rcx = *reinterpret_cast<uintptr_t*>(rax + 0xB8000);
-    if (reinterpret_cast<uintptr_t>(rsi) > 0xB7FFFULL) goto L_0xe815f60;
+    rax = *reinterpret_cast<std::uintptr_t*>(rcx + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rax = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    rsi += 0xFFFFFFFFFFA40000ull;
+    rcx = *reinterpret_cast<std::uintptr_t*>(rax + 0xB8000ull);
+    if (rsi > 0xB7FFFull) goto L_0xe815f60;
     goto L_0xe815fa8;
 
 L_0xe815fa8:
@@ -219,14 +223,14 @@ L_0xe815fa8:
     // 0xe815fa8  add rsi,rcx
     // 0xe815fab  jmp short 0xE815FB0                           ; -> loc_e815fb0
     // -> if jmp goto L_0xe815fb0
-    rsi = reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + rcx);
+    rsi += rcx;
     goto L_0xe815fb0;
 
 L_0xe815fad:
     // 0xe815fad..0xe815fb0: basic block 12
     // 0xe815fad  add rsi,r8
     // -> if fallthrough goto L_0xe815fb0
-    rsi = reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + r8);
+    rsi += r8;
     goto L_0xe815fb0;
 
 L_0xe815fb0:
@@ -238,7 +242,7 @@ L_0xe815fb0:
     // 0xe815fb9  pop rsi
     // 0xe815fba  jmp 0xE80F290                                 ; -> sub_e80f290
     // -> (fall-through / ret / end)
-    return sub_e80f290(reinterpret_cast<void*>(rsi));
+    return sub_e80f290(reinterpret_cast<void*>(rsi), rbx, r8, r9_in);
 }
 
 } // namespace native::helpers

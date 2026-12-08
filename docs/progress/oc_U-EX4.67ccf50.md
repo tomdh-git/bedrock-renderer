@@ -4,12 +4,14 @@ DONE
 ## FILES
 src/client/features/render/native/helpers/sub_67ccf50.h
 src/client/features/render/native/helpers/sub_67ccf50.cpp
-docs/functions/67ccf50.md
 
 ## LIFTCHECK
 GATE OK 0x67CCF50
 
 ## UNRESOLVED CALL
-0xeec59e0 at 0x67cd04e (call 0xEEC59E0; not in boundary or lift set; noreturn trap tail followed by int3)
+none
+
+## Reversed source (complete)
+The lift for 0x67ccf50 is in src/client/features/render/native/helpers/sub_67ccf50.cpp with its typed state structs in src/client/features/render/native/helpers/sub_67ccf50.h. The header contains offsetof static_assert layout checks for all accessed fields (ArrayObject::context at 0x50, ContextVTable::slot4 at 0x20, etc.) as required by liftcheck.
 
 CLOSES? YES

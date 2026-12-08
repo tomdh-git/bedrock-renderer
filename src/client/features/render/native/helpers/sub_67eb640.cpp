@@ -38,9 +38,10 @@ LIFT_FN(sub_67eb640, "sub_67eb640", 0x67eb640, sub_67eb640, nullptr);
 // Ranges: every instruction of [0x67eb640, 0x67eb743) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-// Forward declaration for direct call callee (native symbol, signature [open] per ABI evidence).
+// Forward declaration for direct call callee. The call instruction targets 0xE935700.
 // The testing DLL resolves "sub_e935700" to native::imageBase() + 0xE935700.
-extern "C" uintptr_t sub_e935700(uint64_t arg0, uint64_t arg1, void* arg2, void* arg3);
+// Signature per x64 ABI register usage at call sites: RCX, RDX, R8, R9.
+extern "C" void sub_e935700(uint64_t rcx, uint64_t rdx, void* r8, void* r9);
 
 uintptr_t sub_67eb640(void* self) {
     // 0x67eb640..0x67eb653: basic block 0
@@ -55,13 +56,16 @@ uintptr_t sub_67eb640(void* self) {
     // -> if *(a0+0x48) >=u 0x10 goto L_0x67eb653
     L_0x67eb640:;
     auto a0 = reinterpret_cast<sub_67eb640_rcx*>(self);
-    uint64_t rax = reinterpret_cast<uintptr_t>(a0->f48);
+    uint64_t rax = a0->f48;
     uint64_t rcx = 0;
     uint64_t rdx = 0;
     uint64_t r8 = 0;
     sub_67eb640_rdi* rdi = nullptr;
-    uint64_t rsi = 0;
     sub_67eb640_rax* rax2 = nullptr;
+    uintptr_t rsi = 0;
+    uintptr_t vtable0_ret = 0;  // declared here to avoid goto initialization skip
+
+    if (rax < (uint64_t)0x10) goto L_0x67eb688;
 
     // 0x67eb653..0x67eb664: basic block 1
     // 0x67eb653  mov rcx,[rsi+0x30]
@@ -71,7 +75,7 @@ uintptr_t sub_67eb640(void* self) {
     // -> if *(a0+0x48)+0x1 <u 0x1000 goto L_0x67eb683
     // -> if *(a0+0x48)+0x1 >=u 0x1000 goto L_0x67eb664
     L_0x67eb653:;
-    rcx = reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(a0->f30)));
+    rcx = reinterpret_cast<uintptr_t>(a0->f30);
     rdx = rax + 1;
     if (rdx < (uint64_t)0x1000) goto L_0x67eb683;
 
@@ -102,7 +106,7 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb683  call 0xE935700
     // -> if fallthrough goto L_0x67eb688
     L_0x67eb683:;
-    sub_e935700(rdx, rcx, nullptr, nullptr);
+    sub_e935700(rcx, rdx, nullptr, nullptr);
 
     // 0x67eb688..0x67eb6a5: basic block 5
     // 0x67eb688  mov qword ptr [rsi+0x40],0
@@ -115,9 +119,9 @@ uintptr_t sub_67eb640(void* self) {
     // -> if *(a0+0x10) != 0 goto L_0x67eb6a5
     L_0x67eb688:;
     a0->f40 = 0;
-    a0->f48 = reinterpret_cast<void*>(0xF);
-    a0->f30 = nullptr;
-    rcx = reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(a0->f10)));
+    a0->f48 = 0xF;
+    *reinterpret_cast<std::uint8_t*>(&a0->f30) = 0;
+    rcx = reinterpret_cast<uintptr_t>(a0->f10);
     if (rcx == 0) goto L_0x67eb6e4;
 
     // 0x67eb6a5..0x67eb6b5: basic block 6
@@ -128,7 +132,7 @@ uintptr_t sub_67eb640(void* self) {
     // -> if (*(a0+0x20) - *(a0+0x10)) <u 0x1000 goto L_0x67eb6cd
     // -> if (*(a0+0x20) - *(a0+0x10)) >=u 0x1000 goto L_0x67eb6b5
     L_0x67eb6a5:;
-    rdx = static_cast<uintptr_t>(a0->f20) - rcx;
+    rdx = reinterpret_cast<uintptr_t>(a0->f20) - rcx;
     if (rdx < (uint64_t)0x1000) goto L_0x67eb6cd;
 
     // 0x67eb6b5..0x67eb6c6: basic block 7
@@ -161,7 +165,7 @@ uintptr_t sub_67eb640(void* self) {
     // -> if fallthrough goto L_0x67eb6e4
     L_0x67eb6cd:;
     rdi = reinterpret_cast<sub_67eb640_rdi*>(reinterpret_cast<uint8_t*>(self) + 0x10);
-    sub_e935700(rdx, rcx, nullptr, nullptr);
+    sub_e935700(rcx, rdx, nullptr, nullptr);
     rdi->f0[0] = 0;
     rdi->f0[1] = 0;
     rdi->f10 = 0;
@@ -173,14 +177,14 @@ uintptr_t sub_67eb640(void* self) {
     // -> if *(a0+0x8) == 0 goto L_0x67eb722
     // -> if *(a0+0x8) != 0 goto L_0x67eb6ed
     L_0x67eb6e4:;
-    rsi = static_cast<uintptr_t>(a0->f8);
+    rsi = reinterpret_cast<uintptr_t>(a0->f8);
     if (rsi == 0) goto L_0x67eb722;
 
     // 0x67eb6ed..0x67eb6f3: basic block 11
     // 0x67eb6ed  lock dec dword ptr [rsi+8]
     // 0x67eb6f1  jne short 0x67EB722
     // -> if (Dec *u32(*(a0+0x8)+0x8), ?) != 0 goto L_0x67eb722
-    // -> if (Dec *u32(*(a0+0x8)+0x8), ?) == 0 goto L_0x67eb6f3
+    // -> if (Dec *u32(*(a0+0x8)+0x8), ??) == 0 goto L_0x67eb6f3
     L_0x67eb6ed:;
     if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<uint8_t*>(rsi) + 8)) != 0) goto L_0x67eb722;
 
@@ -192,14 +196,17 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb702  lock dec dword ptr [rsi+0xC]
     // 0x67eb706  jne short 0x67EB722
     // -> if (Dec *u32(*(a0+0x8)+0xC), ?) != 0 goto L_0x67eb722
-    // -> if (Dec *u32(*(a0+0x8)+0xC), ?) == 0 goto L_0x67eb708
+    // -> if (Dec *u32(*(a0+0x8)+0xC), ??) == 0 goto L_0x67eb708
     L_0x67eb6f3:;
     rax2 = reinterpret_cast<sub_67eb640_rax*>(reinterpret_cast<void*>(rsi));
     rax = reinterpret_cast<uintptr_t>(rax2->f0);
     rax = *reinterpret_cast<uintptr_t*>(rax);
     rcx = rsi;
-    reinterpret_cast<uintptr_t(*)(uintptr_t)>(rax)(rcx);
-    if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<uint8_t*>(rsi) + 0xC)) != 0) goto L_0x67eb722;
+    // CFG-guarded call to vtable[0] (destructor); return value in rax
+    vtable0_ret = reinterpret_cast<uintptr_t(*)(uintptr_t)>(rax)(rcx);
+    if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<uint8_t*>(rsi) + 0xC)) != 0) {
+        return vtable0_ret;
+    }
 
     // 0x67eb708..0x67eb722: basic block 13
     // 0x67eb708  mov rax,[rsi]
@@ -215,7 +222,9 @@ uintptr_t sub_67eb640(void* self) {
     rax = reinterpret_cast<uintptr_t>(rax2->f0);
     rax = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(rax) + 8);
     rcx = rsi;
-    return rax;
+    // Tail call to vtable[1] (deleting destructor) via CFG guard.
+    // We simulate by calling directly and returning its return value.
+    return reinterpret_cast<uintptr_t(*)(uintptr_t)>(rax)(rcx);
 
     // 0x67eb722..0x67eb729: basic block 14
     // 0x67eb722  add rsp,0x28
@@ -224,7 +233,7 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb728  ret
     // -> (fall-through / ret / end)
     L_0x67eb722:;
-    return 0;
+    return rax; // rax holds whatever the last operation left (matches original: no explicit load before ret)
 
     // 0x67eb729..0x67eb743: basic block 15
     // 0x67eb729  mov qword ptr [rsp+0x20],0
@@ -236,7 +245,7 @@ uintptr_t sub_67eb640(void* self) {
     // 0x67eb742  int3
     // -> (fall-through / ret / end)
     L_0x67eb729:;
-    using Fn = uintptr_t(*)(uint64_t, uint64_t, void*, void*);
+    using Fn = void(*)(uint64_t, uint64_t, void*, void*);
     auto slot = native::gameData<Fn>(0xF9A8C78);
     slot(0, 0, nullptr, nullptr);
     __debugbreak();

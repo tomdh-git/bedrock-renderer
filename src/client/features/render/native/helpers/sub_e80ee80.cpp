@@ -34,10 +34,13 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
     auto* const s = static_cast<sub_e80ee80_rcx*>(self);
 
     // 0xe80ee80..0xe80eece:
-    //   mov rax,[rcx]; mov rax,[rax+0x1E8] -> vtable[0xE8]
-    //   xor edx,edx; call qword ptr [0xF99FFA0] -> vtable[0xE8](self, 0)
-    auto* const vt = s->f0;
-    reinterpret_cast<void(*)(void*, std::uintptr_t)>(vt[0x1E8 / 8])(self, 0);
+    //   mov rax,[rcx]; mov rax,[rax+0x1E8] -> vtable[0x1E8]
+    //   xor edx,edx; call qword ptr [0xF99FFA0] -> vtable[0x1E8](self, 0)
+    {
+        void* const vt = *reinterpret_cast<void***>(self);
+        void* const target = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt) + 0x1E8);
+        reinterpret_cast<void(*)(void*, std::uintptr_t)>(target)(self, 0);
+    }
 
     // lea rdi,[rsi+0xCC9268] -> manager = self + 0xCC9268 (sub-object pointer, byte offset)
     void* const manager = reinterpret_cast<void*>(
@@ -49,7 +52,7 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
     // mov qword ptr [rsi+0x19F58],0 -> s->f19f58 = 0
     s->f19f58 = 0;
 
-    // mov rcx,rdi; mov edx,0xFFFFFFFF; call 0xE80ECB0 -> sub_e80ECB0(manager, 0xFFFFFFFF)
+    // mov rcx,rdi; mov edx,0xFFFFFFFF; call 0xE80ECB0 -> sub_e80ecb0(manager, 0xFFFFFFFF)
     native::sub_e80ecb0(manager, 0xFFFFFFFFu);
 
     // 0xe80eece..0xe80ef0a:
@@ -65,8 +68,9 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
             for (std::uint32_t idx = 0; idx != count; ++idx) {
                 void* obj = s->f18[idx];
                 if (obj != nullptr) {
-                    auto* objVt = *reinterpret_cast<void***>(obj);
-                    reinterpret_cast<void(*)(void*)>(objVt[2])(obj);
+                    void* const objVt = *reinterpret_cast<void***>(obj);
+                    void* const objTarget = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(objVt) + 0x10);
+                    reinterpret_cast<void(*)(void*)>(objTarget)(obj);
                     s->f18[idx] = nullptr;
                 }
             }
@@ -79,8 +83,9 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
     //   mov qword ptr [rsi+0x48],0 -> s->f48 = 0
     void* deferred = s->f48;
     if (deferred != nullptr) {
-        auto* defVt = *reinterpret_cast<void***>(deferred);
-        reinterpret_cast<void(*)(void*)>(defVt[2])(deferred);
+        void* const defVt = *reinterpret_cast<void***>(deferred);
+        void* const defTarget = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(defVt) + 0x10);
+        reinterpret_cast<void(*)(void*)>(defTarget)(deferred);
         s->f48 = nullptr;
     }
 
@@ -88,7 +93,6 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
     //   mov rdi,[rsi+0x19F60]; mov rsi,[rsi+0x19F68] -> cur = s->f19f60; end = s->f19f68
     //   cmp rdi,rsi; je -> if cur == end goto ret
     //   loop: mov rcx,[rdi]; call 0xE81A0C0 -> sub_e81a0c0(*cur); rdi += 8; cmp rdi,rsi; jne loop
-    //   pop rbx; pop rdi; pop rsi; ret -> epilogue
     void* cur = s->f19f60;
     void* const end = s->f19f68;
     while (cur != end) {

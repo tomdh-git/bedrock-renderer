@@ -2,6 +2,12 @@
 
 #include "sub_e819b50.h"
 #include "../Lift.h"
+#include "../helpers/sub_45eb70.h"
+#include "../helpers/sub_e83abb0.h"
+#include "../bgfx/sub_bc5f110.h"
+
+#include <cstdint>
+#include <intrin.h>
 
 namespace native::d3d12 {
 
@@ -255,7 +261,6 @@ namespace native::d3d12 {
 0xe81a005  jmp 0xE819C54
 0xe81a00a  mov dword ptr [rsp+0x44],5
 0xe81a012  jmp short 0xE81A025
-0xe819fad  cmp ecx,2
 0xe81a014  mov dword ptr [rsp+0x44],3
 0xe81a01c  movzx eax,word ptr [r15+2]
 0xe81a021  mov [rsp+0x4C],eax
@@ -299,19 +304,13 @@ namespace native::d3d12 {
 0xe81a0bf  int3
 #endif
 
-// Boundary thunk note:
-//   call qword ptr [0xF99FFA0]  ->  sub_eea6040, a "jmp rax" thunk.
-// The caller first loads the real target into rax (from vtable slots);
-// the thunk transfers control to it with the current registers.
-// We therefore call the loaded target directly with the same register arguments.
-// sub_eea6040 is classified vendor/boundary in docs/data/native_boundary.tsv.
-
+// Vendor thunk function pointer types (target loaded from vtable slots into rax)
 using VendorThunk1 = std::uint32_t(*)(void* rcx, std::uint32_t edx);
-using VendorThunk2 = void(*)(void* rcx, void* rdx, void* rax, void* r8);
-using VendorThunk3 = void(*)(void* rcx, void* rdx, void* rax, void* r8, void* r9);
+using VendorThunk2 = void(*)(void* rcx, void* rdx, void* r8, void* r9);
+using VendorThunk3 = void(*)(void* rcx, void* rdx, void* r8, void* r9);
 
 extern "C" void sub_e819b50(void* self, void* a2, void* a3, void* a4) {
-    // ALL local variables declared at function start to avoid C2362 (init skipped by goto)
+    // ALL local variables declared at function start to avoid C2362
     std::uintptr_t stack_cookie = 0;
     std::uint32_t stack_24 = 0;
     std::uint64_t stack_28 = 0;
@@ -325,7 +324,7 @@ extern "C" void sub_e819b50(void* self, void* a2, void* a3, void* a4) {
     void* rcx_vtable = nullptr;
     std::uint64_t rbx = 0;
     std::uint64_t rdx = 0;
-    std::uint64_t r9 = 0;
+    std::uint64_t r9 = reinterpret_cast<std::uint64_t>(a4);
     std::uint64_t r14 = 0;
     std::uint16_t* r15 = nullptr;
     std::uint64_t rbp = 0;
@@ -342,54 +341,47 @@ extern "C" void sub_e819b50(void* self, void* a2, void* a3, void* a4) {
     std::uint64_t r13_new = 0;
     std::uint32_t eax_vendor = 0;
     std::uint8_t al = 0;
-    std::uint32_t cl = 0;
-    std::uint32_t cl2 = 0;
+    std::uint8_t cl = 0;
+    std::uint8_t cl2 = 0;
     std::uint8_t fae = 0;
+    std::uint8_t f33 = 0;
     std::uint32_t eax_ae = 0;
     std::uint32_t eax_table = 0;
     std::uint32_t eax_tbl = 0;
     std::uint32_t ebx_cmp = 0;
+    void* rcx_new = nullptr;
+    void* rdi_new = nullptr;
+    void* rdx_new = nullptr;
+    void* rcx_saved2 = nullptr;
+    void* rax_vtable = nullptr;
+    std::uint32_t* table_f4ed700 = nullptr;
+    std::uint32_t* table_1285dc90 = nullptr;
+    std::uint32_t eax_r15_4_3 = 0;
+    std::uint32_t eax_r15_4_4 = 0;
+    void* rdx_val2 = nullptr;
+    void* rcx_val2 = nullptr;
+    void* rax_val2 = nullptr;
+    std::uint32_t eax_r15_2_2 = 0;
     std::uint32_t ecx_a8 = 0;
     std::uint32_t eax_a8 = 0;
     std::uint32_t eax_r15_4 = 0;
-    std::uint32_t eax_f32 = 0;
-    std::uint32_t r9d_f32 = 0;
     std::uint32_t eax_f40 = 0;
     std::uint32_t eax_ae2 = 0;
     std::uint32_t eax_ae3 = 0;
     std::uint32_t eax_r15_2 = 0;
     std::uint32_t ecx_val = 0;
     std::uint32_t eax_val = 0;
-    std::uint32_t ecx_val2 = 0;
-    std::uint32_t eax_val2 = 0;
-    std::uint32_t eax_r15_4_2 = 0;
-    std::uint32_t eax_r15_4_3 = 0;
-    std::uint32_t eax_r15_4_4 = 0;
-    std::uint32_t eax_r15_2_2 = 0;
-    std::uint32_t f33 = 0;
-    std::uintptr_t rax = 0;
+    std::uint64_t rax = 0;
     std::uint64_t rcx_mul = 0;
     std::uintptr_t rax_div = 0;
     std::uint64_t rdx_mul = 0;
     std::uint64_t rdx_high = 0;
-    std::uintptr_t sub_e83abb0_result = 0;
-    void* rcx_new = nullptr;
-    void* rdi_new = nullptr;
-    void* rdx_new = nullptr;
-    void* rax_vtable = nullptr;
-    std::uint32_t* table_f4ed700 = nullptr;
-    std::uint32_t* table_1285dc90 = nullptr;
-    void* rdx_val2 = nullptr;
-    void* rcx_val2 = nullptr;
-    void* rax_val2 = nullptr;
-    void* rcx_saved2 = nullptr;
-    std::uintptr_t cookie_check = 0;
-    std::uintptr_t cookie = 0;
-    // Vendor thunk function pointers - declared here to avoid C2362
     void* vtable_rdi = nullptr;
     VendorThunk1 target1 = nullptr;
     VendorThunk1 target3 = nullptr;
     VendorThunk3 target4 = nullptr;
+    std::uintptr_t cookie_check = 0;
+    std::uintptr_t cookie = 0;
 
     // Prologue: stack cookie setup (0xe819b6c..0xe819b76)
     stack_cookie = native::gameData<std::uintptr_t>(kSecurityCookieRVA) ^ reinterpret_cast<std::uintptr_t>(&stack_cookie);
@@ -404,13 +396,13 @@ extern "C" void sub_e819b50(void* self, void* a2, void* a3, void* a4) {
     rbx_global = native::gameData<void*>(kRendererContextRVA);
     rdi = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rbx_global) + kOff_global_f400);
     rcx_vtable = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rbx_global) + kOff_global_f8);
+    stack_28 = reinterpret_cast<std::uint64_t>(rdi);
 
-    // 0xe819b9f: call 0x45EB70
-    sub_45eb70(rcx_vtable, params_ptr);
+    // 0xe819b9f: call 0x45EB70 (1 arg per lifted helper; rdx=&params forwarded through tail chain)
+    native::sub_45eb70(rcx_vtable);
     rbx = params[0];
 
     // 0xe819ba9..0xe819bc3: vendor thunk call via [0xF99FFA0] with edx=2
-    // Original: mov rax,[rdi]; mov rax,[rax+0x78]; mov rcx,rdi; mov edx,2; call qword ptr [0xF99FFA0]
     vtable_rdi = *reinterpret_cast<void**>(rdi);
     target1 = reinterpret_cast<VendorThunk1>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable_rdi) + 0x78));
     eax = target1(rdi, 2);
@@ -439,23 +431,19 @@ loc_e819c34:
     params[1] = 8;
     params[4] = 1;
     params[2] = r15[1];
-    params[3] = 0;
+    params[3] = r15[2];
 
 loc_e819c54:
     r15 = reinterpret_cast<std::uint16_t*>(rsi + kOff_attachments);
-    r9 = static_cast<std::uint64_t>(stack_24) * stack_30;
-    r9 += stack_30;
-    (void)r9;
+    r9 = (std::uint64_t)(std::uint32_t)((std::uint32_t)r9 * stack_24) + stack_30;
 
-loc_e819c7b_call:
     {
-        // Original: mov rdx,[r12]; mov rcx,[rsp+0x28]; mov rax,[rcx]; mov rax,[rax+0xA0]; lea r8,[rsp+0x40]; call qword ptr [0xF99FFA0]
         void* rdx_val = *reinterpret_cast<void**>(r12);
         void* rcx_val = reinterpret_cast<void*>(stack_28);
         void* vtable_rcx = *reinterpret_cast<void**>(rcx_val);
         void* rax_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable_rcx) + 0xA0);
         VendorThunk2 target2 = reinterpret_cast<VendorThunk2>(rax_val);
-        target2(rcx_val, rdx_val, rax_val, params_ptr);
+        target2(rcx_val, rdx_val, params_ptr, reinterpret_cast<void*>(r9));
     }
     (*reinterpret_cast<std::uint8_t*>(rsi + kOff_f32))++;
 
@@ -474,16 +462,15 @@ loc_e819c94:
     }
 
     rbx_global = native::gameData<void*>(kRendererContextRVA);
-    r12 = reinterpret_cast<std::uint8_t*>(rbx_global) + kOff_global_fbde578;
-    sub_e83abb0_result = helpers::sub_e83abb0(r12, r13d);
-    (void)sub_e83abb0_result;
+    r12 = reinterpret_cast<std::uint8_t*>(rbx_global) + kOff_global_fbde178;
+    helpers::sub_e83abb0(r12, r13d);
     eax = r13d;
 
     if (eax >= 0x1000) {
         if (*reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rbx_global) + kOff_global_fc96190) != 0) {
             ecx = 0;
             const char* rdx_guard = reinterpret_cast<const char*>(native::imageBase() + kGuardStringRVA);
-            bgfx::sub_bc5f110(ecx, rdx_guard, 0, 0);
+            bgfx::sub_bc5f110(ecx, rdx_guard, (std::uintptr_t)r8, (std::uintptr_t)r9);
         }
         r8 = static_cast<std::uint64_t>(r13d) * 0xB8;
         goto loc_e819d02;
@@ -561,19 +548,19 @@ loc_e819dcc:
     goto loc_e819ded;
 
 loc_e819de9:
-    ecx_val2 = 0;
-    eax_val2 = 0;
+    ecx_val = 0;
+    eax_val = 0;
 
 loc_e819ded:
-    *reinterpret_cast<std::uint32_t*>(rsi + kOff_f28) = ecx_val2;
-    *reinterpret_cast<std::uint32_t*>(rsi + kOff_f2c) = eax_val2;
+    *reinterpret_cast<std::uint32_t*>(rsi + kOff_f28) = ecx_val;
+    *reinterpret_cast<std::uint32_t*>(rsi + kOff_f2c) = eax_val;
 
 loc_e819df3:
     r15 = reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(r15) + rbp * 2);
     ebx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_f98);
     ebx >>= 0xC;
     ebx &= 7;
-    ebx_cmp = (ebx == 1) ? 0 : 0xFFFFFFFF;
+    ebx_cmp = ebx ? (ebx - 1) : 0;
     cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fb0);
     al = sub_ebd1560(static_cast<std::uint8_t>(cl));
     if (al == 0) {
@@ -584,44 +571,43 @@ loc_e819df3:
     rcx_new = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rbx_global) + kOff_global_f10);
     rdi_new = params_ptr;
     rdx_new = rdi_new;
-    sub_45eb70(rcx_new, rdx_new);
+    native::sub_45eb70(rcx_new);
     r13_new = params[0];
     rcx_saved2 = reinterpret_cast<void*>(stack_28);
     rax_vtable = *reinterpret_cast<void**>(rcx_saved2);
     rax_vtable = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_vtable) + 0x78);
     edx = 3;
-    // Original: mov rcx,[rsp+0x28]; mov rax,[rcx]; mov rax,[rax+0x78]; mov edx,3; call qword ptr [0xF99FFA0]
     target3 = reinterpret_cast<VendorThunk1>(rax_vtable);
     eax_vendor = target3(rcx_saved2, 3);
     ebp = eax_vendor;
     cl2 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fb0);
     sub_ebd1590(static_cast<std::uint8_t>(cl2));
-    sub_ebce430(rdi_new, 0, nullptr, nullptr);
+    sub_ebce430(params_ptr, nullptr, reinterpret_cast<void*>(0x18), reinterpret_cast<void*>(r9));
     eax_ae = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fae);
     eax_ae <<= 4;
     table_f4ed700 = reinterpret_cast<std::uint32_t*>(native::imageBase() + kTableF4ED700RVA);
-    eax_table = table_f4ed700[eax_ae + 2];
+    eax_table = table_f4ed700[eax_ae + 2];   // [fae*4+2] since eax_ae = fae<<4 -> index fae*4+2
     params[0] = eax_table;
-    params[1] = 0;
+    params[2] = 0;
     fae = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fae);
-    if (fae == 2) {
+    if (fae != 2) {
         goto loc_e819f3d;
     }
     table_1285dc90 = reinterpret_cast<std::uint32_t*>(native::imageBase() + kTable1285DC90RVA);
     eax_tbl = table_1285dc90[ebx_cmp * 2];
-    if (eax_tbl != 2) {
+    if (eax_tbl < 2) {
         goto loc_e819fb2;
     }
     params[1] = 6;
     params[4] = 1;
     eax_r15_4 = r15[2];
+    params[3] = eax_r15_4;
     goto loc_e81a021;
 
 loc_e819ee0:
-    eax_f32 = *reinterpret_cast<std::uint8_t*>(rsi + kOff_f32);
-    r15[eax_f32] = static_cast<std::uint16_t>(r13d);
-    r9d_f32 = *reinterpret_cast<std::uint8_t*>(rsi + kOff_f32);
-    (void)r9d_f32;
+    eax_f40 = *reinterpret_cast<std::uint8_t*>(rsi + kOff_f32);
+    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(self) + 2 * eax_f40) = static_cast<std::uint16_t>(r13d);
+    r9 = eax_f40;
     eax_f40 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_f40);
     params[0] = eax_f40;
     eax_ae2 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fae);
@@ -631,14 +617,15 @@ loc_e819ee0:
     if (eax_ae2 != 2) {
         goto loc_e819f71;
     }
+    table_1285dc90 = reinterpret_cast<std::uint32_t*>(native::imageBase() + kTable1285DC90RVA);
     eax_tbl = table_1285dc90[ebx_cmp * 2];
     if (eax_tbl < 2) {
         goto loc_e819fdd;
     }
     params[1] = 7;
     params[3] = 1;
-    eax_r15_4_2 = r15[2];
-    params[2] = eax_r15_4_2;
+    eax_r15_2 = r15[2];
+    params[2] = eax_r15_2;
     goto loc_e819c54;
 
 loc_e819f3d:
@@ -657,6 +644,7 @@ loc_e819f3d:
     goto loc_e81a025;
 
 loc_e819f71:
+    table_1285dc90 = reinterpret_cast<std::uint32_t*>(native::imageBase() + kTable1285DC90RVA);
     eax_tbl = table_1285dc90[ebx_cmp * 2];
     eax_a8 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r12) + kOff_attach_fa8);
     if (eax_tbl < 2) {
@@ -682,7 +670,7 @@ loc_e819fb2:
     {
         std::uint16_t v = r15[1];
         params[3] = v;
-        params[4] = 0;
+        params[4] = r15[2];
     }
     goto loc_e81a025;
 
@@ -697,7 +685,7 @@ loc_e819fdd:
     {
         std::uint16_t v = r15[1];
         params[2] = v;
-        params[3] = 0;
+        params[3] = r15[2];
     }
     params[5] = 0;
     goto loc_e819c54;
@@ -721,9 +709,8 @@ loc_e81a025:
     rcx_val2 = reinterpret_cast<void*>(stack_28);
     rax_val2 = *reinterpret_cast<void**>(rcx_val2);
     rax_val2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_val2) + 0xA8);
-    // Original: mov rdx,[r12]; mov rcx,[rsp+0x28]; mov rax,[rcx]; mov rax,[rax+0xA8]; lea r8,[rsp+0x40]; mov r9,r13; call qword ptr [0xF99FFA0]
     target4 = reinterpret_cast<VendorThunk3>(rax_val2);
-    target4(rcx_val2, rdx_val2, rax_val2, params_ptr, reinterpret_cast<void*>(r13_new));
+    target4(rcx_val2, rdx_val2, params_ptr, reinterpret_cast<void*>(r13_new));
     goto loc_e819c84;
 
 loc_e81a057:
@@ -750,16 +737,17 @@ loc_e81a0b2:
     return;
 }
 
-// Layout assertions (struct offsets must match disassembly)
+// Layout assertions
 static_assert(kOff_f10 == 0x10, "f10 offset");
 static_assert(kOff_f28 == 0x28, "f28 offset");
+static_assert(kOff_f2c == 0x2C, "f2c offset");
 static_assert(kOff_f32 == 0x32, "f32 offset");
 static_assert(kOff_f33 == 0x33, "f33 offset");
 static_assert(kOff_attachments == 0x34, "attachments offset");
 static_assert(kOff_global_f8 == 0x8, "global f8 offset");
 static_assert(kOff_global_f10 == 0x10, "global f10 offset");
 static_assert(kOff_global_f400 == 0x400, "global f400 offset");
-static_assert(kOff_global_fbde578 == 0xBDE578, "global fbde578 offset");
+static_assert(kOff_global_fbde178 == 0xBDE178, "global fbde178 offset");
 static_assert(kOff_global_fc96190 == 0xC96190, "global fc96190 offset");
 static_assert(kOff_global_fc96178 == 0xC96178, "global fc96178 offset");
 static_assert(kOff_attach_f40 == 0x40, "attach f40 offset");
@@ -776,7 +764,7 @@ static_assert(kOff_params_f14 == 0x14, "params f14 offset");
 static_assert(kOff_params_f18 == 0x18, "params f18 offset");
 static_assert(kOff_params_f1C == 0x1C, "params f1c offset");
 
-// Registry entry: NAME is the registry key / Sigs.json symbol (sig anchors are appended at the milestone gate).
+// Registry entry
 LIFT_FN(sub_e819b50, "sub_e819b50", 0xe819b50, native::d3d12::sub_e819b50, nullptr);
 
 } // namespace native::d3d12

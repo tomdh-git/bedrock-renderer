@@ -98,8 +98,10 @@ static_assert(offsetof(sub_56d5a20_rsp, stack_slot_20) == 0x20, "sub_0x56d5a20 r
 static_assert(sizeof(sub_56d5a20_rsp) >= 0x28, "sub_0x56d5a20 rsp sizeof lower bound");
 
 // Forward declarations for callees
-extern "C" void sub_e935700(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_e935700(void* alloc_ptr, std::uint64_t new_size, void* data_ptr, void* capacity_ptr);
 extern "C" void sub_655cea0(void* rcx);
+// Invalid parameter handler at [0xF9A8C78]; read via native::gameData<invalid_param_handler_t>(0xF9A8C78)
+using invalid_param_handler_t = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
 
 // Signature (x64 Microsoft ABI)
 uintptr_t sub_56d5a20(void* self);

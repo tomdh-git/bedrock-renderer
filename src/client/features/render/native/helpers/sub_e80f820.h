@@ -176,9 +176,11 @@ static_assert(offsetof(sub_e80f820_rsp, f20) == 0x20, "sub_0xe80f820 rsp+0x20 fi
 static_assert(offsetof(sub_e80f820_rsp, f80) == 0x80, "sub_0xe80f820 rsp+0x80 field");
 static_assert(sizeof(sub_e80f820_rsp) >= 0x81, "sub_0xe80f820 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI), from the prologue and use of rcx/rdx:
+//   rcx = first node of the linked list (a0), rdx = destination vector (a1).
 // 0xe80f820  push rbp; 0xe80f821  push r15; 0xe80f823  push r14; 0xe80f825  push r13
-uintptr_t sub_e80f820(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// 0xe80f84d  mov rdi,rcx; 0xe80f859  mov [rbp+0x48],rdx
+// Returns nothing: 0xe810075  ret (no value set on the exit path).
+void sub_e80f820(void* a0, void* a1);
 
 } // namespace native::helpers

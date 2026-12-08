@@ -30,6 +30,8 @@ namespace {
 
 // Guarded indirect call: RAX holds the target function pointer (CFG dispatch).
 // The original emits `call qword ptr [0xF99FFA0]` with the target already in RAX.
+// Vtable entries hold absolute image addresses, so the value read from memory is
+// called directly (no imageBase() adjustment).
 using Fn2 = void (*)(void*, void*);
 using Fn1 = void (*)(void*);
 
@@ -53,7 +55,7 @@ inline void releaseRsi(void* rsi) {
     // lock dec [rsi+8]; if nonzero -> done; if zero -> dtor(vfptr[0]); lock dec [rsi+0xC]; if zero -> dealloc(vfptr[1])
     auto* const rsiTyped = reinterpret_cast<sub_aa7fe0_rsi*>(rsi);
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&rsiTyped->refcount8)) != 0) return;
-    void* const dtor = rsiTyped->vfptr;                       // [rsi]  vfptr[0]
+    void* const dtor = reinterpret_cast<void**>(rsiTyped->vfptr)[0];  // [rsi->vfptr+0]  vfptr[0] = dtor
     guardCall1(dtor, rsi);
     if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&rsiTyped->refcount0xC)) != 0) return;
     void* const dealloc = reinterpret_cast<void**>(rsiTyped->vfptr)[1];  // [rsi->vfptr+8]  vfptr[1]
@@ -89,7 +91,8 @@ uintptr_t sub_aa7fe0(void* self) {
     // 0xaa8010  je 0xAA8216
     {
         auto* const selfTyped = reinterpret_cast<sub_aa7fe0_rax*>(self);
-        void* const target = selfTyped->f520;           // 0xaa7ff8  mov rax,[rax+0x520]  vtable slot 0xA4
+        void** const vt = reinterpret_cast<void**>(selfTyped->f0);   // 0xaa7ff5  mov rax,[rcx]  vfptr
+        void* const target = vt[0xA4];                               // 0xaa7ff8  mov rax,[rax+0x520]  vtable slot 0xA4
         guardCall2(target, self, out1);                 // 0xaa8003  call [0xF99FFA0]  vfptr[0xA4](self, &out1)
         // out1->data=str, out1->next=objRsi, out1->handle=objRcx written at [rbp-0x20/18/10]
     }
@@ -120,7 +123,8 @@ L_0xaa8026:                                             // 0xaa8026..0xaa804c: b
     {
         void* const objRcx = stk.objRcx;                // 0xaa8026  mov rcx,[rbp-0x10] (8-byte pointer)
         auto* const objRcxTyped = reinterpret_cast<sub_aa7fe0_rax*>(objRcx);
-        void* const target = objRcxTyped->f8;           // 0xaa802d  mov rax,[rax+8]  vfptr[1]
+        void** const vt = reinterpret_cast<void**>(objRcxTyped->f0);  // 0xaa802a  mov rax,[rcx]  vfptr
+        void* const target = vt[1];                     // 0xaa802d  mov rax,[rax+8]  vfptr[1]
         guardCall2(target, objRcx, out2);               // 0xaa8035  call [0xF99FFA0]  vfptr[1](objRcx, &out2)
         // 0xaa803c xorps; 0xaa8043 movups [rbp-0x20],xmm0 -> clear out1 (data,next,handle)
         out1->data = nullptr;

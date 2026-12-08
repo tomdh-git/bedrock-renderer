@@ -1,9 +1,10 @@
 // LIFT 0x6758660 size 0x1fb 1.26.62.01 sub_6758660
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6758660.h"
-#include "client/features/render/native/framebuilder/sub_6755b50.h"
 #include "client/features/render/native/helpers/sub_6758860.h"
+#include <cstring>
 
+namespace native { void sub_6755b50(std::uintptr_t, void*, void*); }
 
 namespace native::helpers {
 
@@ -45,16 +46,18 @@ LIFT_FN(sub_6758660, "sub_6758660", 0x6758660, sub_6758660, nullptr);
 
 namespace { native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550"); }
 
-uintptr_t sub_6758660(int index, void* ctx) {
-    std::uint64_t cookieSlot = native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
-    // prologue cookie store approximated; value used for check
-    std::uint64_t storedCookie = native::gameData<std::uintptr_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
-    (void)storedCookie;
+using Eea6040Fn = void(*)(void*);
+
+uintptr_t sub_6758660(int index, void* ctx, void* r8in) {
+    std::uint8_t stackBuf[0x48]{};
+    std::uintptr_t rsp = reinterpret_cast<std::uintptr_t>(stackBuf);
+    std::uint64_t global = native::gameData<std::uint64_t>(0x1230A0C0);
+    *reinterpret_cast<std::uint64_t*>(stackBuf + 0x38) = global ^ rsp;
 
     void* rsi = nullptr;
     void* rdi = nullptr;
     void* rbx = nullptr;
-    void* r8 = nullptr;
+    void* r8 = r8in;
     void** rdx = reinterpret_cast<void**>(ctx);
 
     switch (index) {
@@ -72,9 +75,8 @@ L_0x6758686: { // 0x6758686..0x67586a7
     auto* s = reinterpret_cast<sub_6758660_rsi*>(rsi);
     std::int64_t rcxv = static_cast<std::int8_t>(s->f40);
     ++rcxv;
-    void* tmpRdx = &cookieSlot;
     r8 = rsi;
-    sub_6755b50(static_cast<std::uintptr_t>(rcxv), rsi);
+    sub_6755b50(static_cast<std::uintptr_t>(rcxv), stackBuf + 0x37, rsi);
     s->f40 = static_cast<std::int8_t>(0xFF);
     goto L_0x6758831;
 }
@@ -92,7 +94,7 @@ L_0x67586b9: { // 0x67586b9..0x67586df
     std::int64_t rcxv = static_cast<std::int8_t>(reinterpret_cast<sub_6758660_rsi*>(rsi)->f40);
     ++rcxv;
     r8 = rsi;
-    sub_6755b50(static_cast<std::uintptr_t>(rcxv), rsi);
+    sub_6755b50(static_cast<std::uintptr_t>(rcxv), stackBuf + 0x37, rsi);
     reinterpret_cast<sub_6758660_rsi*>(rsi)->f40 = static_cast<std::int8_t>(0xFF);
     void* rax = *reinterpret_cast<void**>(rdi);
     reinterpret_cast<sub_6758660_rax*>(rax)->f40 = 3;
@@ -109,10 +111,13 @@ L_0x67586df: { // 0x67586df..0x67586f1
 
 L_0x67586f1: { // 0x67586f1..0x6758708
     std::uint64_t* r8p = reinterpret_cast<std::uint64_t*>(r8);
-    std::uint64_t xmm0[2] = { r8p[0], r8p[1] };
-    r8p[0] = 0; r8p[1] = 0;
+    std::uint64_t xmm0_0 = r8p[0];
+    std::uint64_t xmm0_1 = r8p[1];
+    r8p[0] = 0;
+    r8p[1] = 0;
     rdi = reinterpret_cast<sub_6758660_rsi*>(rsi)->f10;
-    std::memcpy(rsi, xmm0, 16);
+    reinterpret_cast<std::uint64_t*>(rsi)[0] = xmm0_0;
+    reinterpret_cast<std::uint64_t*>(rsi)[1] = xmm0_1;
     if (rdi == nullptr) goto L_0x675873c;
     goto L_0x6758708;
 }
@@ -151,8 +156,8 @@ L_0x675873c: { // 0x675873c..0x6758750
 }
 
 L_0x6758750: { // 0x6758750..0x675876a
-    void* tmp = &cookieSlot;
-    sub_6758860(reinterpret_cast<FrameBuilder*>(ctx), reinterpret_cast<Container*>(tmp));
+    *reinterpret_cast<void**>(stackBuf + 0x28) = r8;
+    sub_6758860(reinterpret_cast<FrameBuilder*>(ctx), reinterpret_cast<Container*>(stackBuf + 0x28));
     goto L_0x6758831;
 }
 
@@ -169,7 +174,7 @@ L_0x675877b: { // 0x675877b..0x67587a1
     std::int64_t rcxv = static_cast<std::int8_t>(reinterpret_cast<sub_6758660_rsi*>(rsi)->f40);
     ++rcxv;
     r8 = rsi;
-    sub_6755b50(static_cast<std::uintptr_t>(rcxv), rsi);
+    sub_6755b50(static_cast<std::uintptr_t>(rcxv), stackBuf + 0x37, rsi);
     reinterpret_cast<sub_6758660_rsi*>(rsi)->f40 = static_cast<std::int8_t>(0xFF);
     void* rax = *reinterpret_cast<void**>(rdi);
     reinterpret_cast<sub_6758660_rax*>(rax)->f40 = 0;
@@ -196,16 +201,19 @@ L_0x67587b7: { // 0x67587b7..0x6758805
     std::int64_t rcxv = static_cast<std::int8_t>(reinterpret_cast<sub_6758660_rsi*>(rsi)->f40);
     ++rcxv;
     r8 = rsi;
-    sub_6755b50(static_cast<std::uintptr_t>(rcxv), rsi);
+    sub_6755b50(static_cast<std::uintptr_t>(rcxv), stackBuf + 0x37, rsi);
     reinterpret_cast<sub_6758660_rsi*>(rsi)->f40 = static_cast<std::int8_t>(0xFF);
     void* rax = *reinterpret_cast<void**>(rdi);
     auto* ra = reinterpret_cast<sub_6758660_rax*>(rax);
-    std::uint64_t zero[2] = {0,0};
-    std::memcpy(rax, zero, 16);
+    std::uint64_t zero0 = 0;
+    std::uint64_t zero1 = 0;
+    reinterpret_cast<std::uint64_t*>(rax)[0] = zero0;
+    reinterpret_cast<std::uint64_t*>(rax)[1] = zero1;
     auto* rb = reinterpret_cast<sub_6758660_rsi*>(rbx);
     ra->f0[0] = reinterpret_cast<void*>(rb->f0[0]);
     reinterpret_cast<std::uint64_t*>(rax)[1] = rb->f0[1];
-    std::memcpy(rbx, zero, 16);
+    reinterpret_cast<std::uint64_t*>(rbx)[0] = zero0;
+    reinterpret_cast<std::uint64_t*>(rbx)[1] = zero1;
     ra->f18 = static_cast<std::uint8_t>(rb->f18);
     ra->f10 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rb->f10));
     rb->f10 = nullptr;
@@ -220,7 +228,7 @@ L_0x6758805: { // 0x6758805..0x6758831
     std::int64_t rcxv = static_cast<std::int8_t>(reinterpret_cast<sub_6758660_rsi*>(rsi)->f40);
     ++rcxv;
     r8 = rsi;
-    sub_6755b50(static_cast<std::uintptr_t>(rcxv), rsi);
+    sub_6755b50(static_cast<std::uintptr_t>(rcxv), stackBuf + 0x37, rsi);
     reinterpret_cast<sub_6758660_rsi*>(rsi)->f40 = static_cast<std::int8_t>(0xFF);
     void* rax = *reinterpret_cast<void**>(rdi);
     unsigned char cl = *reinterpret_cast<unsigned char*>(rbx);
@@ -231,15 +239,12 @@ L_0x6758805: { // 0x6758805..0x6758831
 }
 
 L_0x6758831: { // epilogue
-    if (native::gameData<std::uintptr_t>(0x1230A0C0) != cookieSlot) {
-        goto L_0x675884d;
+    std::uint64_t rax = *reinterpret_cast<std::uint64_t*>(stackBuf + 0x38) ^ rsp;
+    if (native::gameData<std::uint64_t>(0x1230A0C0) != rax) {
+        sub_e951550(rax);
+        return rax;
     }
-    return 0;
-}
-
-L_0x675884d: {
-    sub_e951550(cookieSlot);
-    return 0;
+    return rax;
 }
 
 }

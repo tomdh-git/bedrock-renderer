@@ -9,7 +9,7 @@
 namespace native {
 namespace passes {
 
-// Forward declarations for lift-set callees in this chunk
+// Forward declarations for lift-set callees called in this chunk
 void sub_a78940(uintptr_t, uintptr_t, uintptr_t, uint32_t);
 void sub_eec6de0(uintptr_t, uintptr_t, uintptr_t);
 void sub_5689800(uintptr_t, uintptr_t, uintptr_t);
@@ -26,21 +26,55 @@ void sub_56bbc80(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 void sub_56bc0e0(uintptr_t, uintptr_t);
 void sub_6751170(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 void sub_5667860(uintptr_t);
-void sub_56bd2a0(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 
 // Boundary functions (from native_boundary.tsv)
 namespace boundary {
 void sub_e9e7970(uint32_t, uintptr_t*); // stack allocator
 }
 
-// Compiler guard slot - indirect call through [0xF99FFA0]
-// The target is the pointer loaded into RAX at call time (sub_eea6040 vendor thunk)
-// We model this as a function pointer call with the same arguments.
-inline void eea6040_target(uintptr_t rcx, uintptr_t rdx) {
-    using Fn = void(*)(uintptr_t, uintptr_t);
-    Fn fn = *reinterpret_cast<Fn*>(0xF99FFA0);
-    fn(rcx, rdx);
-}
+// Frame offsets (rbp-relative, frame base at rbp = rsp + 0x80, dynamic frame 0x3398 bytes)
+constexpr std::ptrdiff_t kFrameBaseOffset = 0x80;
+constexpr std::ptrdiff_t kFrameSize = 0x3398;
+
+// Key stack slots used in this chunk [rbp+offset]
+constexpr std::ptrdiff_t kSlot_1F78 = 0x1F78;
+constexpr std::ptrdiff_t kSlot_27A0 = 0x27A0;
+constexpr std::ptrdiff_t kSlot_27A8 = 0x27A8;
+constexpr std::ptrdiff_t kSlot_27B0 = 0x27B0;
+constexpr std::ptrdiff_t kSlot_2EB0 = 0x2EB0;
+constexpr std::ptrdiff_t kSlot_22F0 = 0x22F0;
+constexpr std::ptrdiff_t kSlot_3140 = 0x3140;
+constexpr std::ptrdiff_t kSlot_31F0 = 0x31F0;
+constexpr std::ptrdiff_t kSlot_3200 = 0x3200;
+constexpr std::ptrdiff_t kSlot_3210 = 0x3210;
+constexpr std::ptrdiff_t kSlot_3220 = 0x3220;
+constexpr std::ptrdiff_t kSlot_3238 = 0x3238;
+constexpr std::ptrdiff_t kSlot_3240 = 0x3240;
+constexpr std::ptrdiff_t kSlot_3258 = 0x3258;
+constexpr std::ptrdiff_t kSlot_3260 = 0x3260;
+constexpr std::ptrdiff_t kSlot_3268 = 0x3268;
+
+// Object field offsets (on the r8/this object passed as arg2)
+constexpr std::ptrdiff_t kObj_0x9D0 = 0x9D0;
+constexpr std::ptrdiff_t kObj_0xA10 = 0xA10;
+constexpr std::ptrdiff_t kObj_0xA78 = 0xA78;
+
+// List node field offsets
+constexpr std::ptrdiff_t kNode_0x00 = 0x00;   // next pointer
+constexpr std::ptrdiff_t kNode_0x10 = 0x10;   // start
+constexpr std::ptrdiff_t kNode_0x18 = 0x18;   // end
+constexpr std::ptrdiff_t kNode_0x28 = 0x28;   // data pointer
+
+// Output entry layout (0x18 bytes per entry)
+//   [+0x00] = some pointer
+//   [+0x08] = start value
+//   [+0x10] = data pointer
+
+// Global data addresses
+constexpr uintptr_t kData_1233E1A8 = 0x1233E1A8; // vcall object
+constexpr uintptr_t kData_129C13C0 = 0x129C13C0; // security cookie
+constexpr uintptr_t kData_128767C8 = 0x128767C8; // TLS index
+constexpr uintptr_t kData_EEC8060 = 0xEEC8060;   // float constant
 
 // Chunk state for chunk 0 (range 0x55f1450..0x55f2be2)
 struct ChunkState_55f1450_c00 {
@@ -67,7 +101,7 @@ static_assert(offsetof(ChunkState_55f1450_c00, r10) == 0x68, "r10 offset");
 
 // Step function for chunk 0
 // Entry: live GPRs in s, rbp = rsp + 0x80 (dynamic frame 0x3398 bytes from prologue)
-// Exit: updated GPRs in s, control transfers to next chunk via labels at end
+// Exit: updated GPRs in s, control transfers to next chunk at 0x55f2be2
 static inline void sub_55f1450_chunk_c00(ChunkState_55f1450_c00& s);
 
 } // namespace passes

@@ -122,9 +122,9 @@ static_assert(sizeof(SpSlots) >= 0x81, "sub_bce07c0 rsp sizeof lower bound");
 
 // Forward declarations for callees (native symbols, exact x64 Microsoft ABI)
 // Signatures deduced from register usage at call sites.
-extern "C" void sub_bcdf4d0(Vec3Ptr* out_vec, std::uint64_t a2, VTableHolder* a3);
+extern "C" void sub_bcdf4d0(Vec3Ptr* out_vec, std::uint64_t a1, VTableHolder* a2, std::uint64_t elem_f0);
 extern "C" void sub_bcdef90(Element* elem, VTableHolder* a2, void* callback_struct);
-extern "C" void sub_bce1040(void* a1, void* a2, StackFrame* frame_ptr); // called with r8=rbp or rbp+0x20
+extern "C" void sub_bce1040(Vec3Ptr* self, void* a2, void* a3); // r8 = rbp or rbp+0x20
 extern "C" void sub_bf4d680(Element* elem);
 extern "C" void sub_bce0d80(void* a1);
 extern "C" void sub_e935700(void* a1, void* a2, void* a3, void* a4); // best-effort signature from register usage

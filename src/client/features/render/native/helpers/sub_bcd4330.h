@@ -14,7 +14,8 @@ namespace native::helpers {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bcd4330_rcx {
-    void* vtable;                    // +0x00: void* R/W // vtable pointer  (R/W cited: 0xbcd434e:W, 0xbcd435e:R, 0xbcd43b3:W, 0xbcd43c0:R)
+    std::uint32_t vtable;            // +0x00: std::uint32_t R/W // dword field  (R/W cited: 0xbcd434e:W, 0xbcd435e:R, 0xbcd43b3:W, 0xbcd43c0:R)
+    std::uint8_t pad0x04[4];         // +0x04: padding so list_head lands at +0x08
     std::uint64_t list_head[2];      // +0x08: std::uint64_t[2] R/W  (R/W cited: 0xbcd4353:W, 0xbcd437c:R, 0xbcd438b:W)
     void* buffer_ptr[2];             // +0x18: void*[2] R/W // buffer pointers  (R/W cited: 0xbcd438f:R, 0xbcd4397:W, 0xbcd43df:R, 0xbcd4416:W)
     std::uint64_t buffer_size;       // +0x28: std::uint64_t R/W  (R/W cited: 0xbcd439b:W, 0xbcd43e3:R, 0xbcd4425:W)
@@ -74,6 +75,7 @@ struct sub_bcd4330_rsp {
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
 static_assert(offsetof(sub_bcd4330_rcx, vtable) == 0x0, "sub_0xbcd4330 rcx+0x0 field");
+static_assert(offsetof(sub_bcd4330_rcx, pad0x04) == 0x4, "sub_0xbcd4330 rcx+0x4 field");
 static_assert(offsetof(sub_bcd4330_rcx, list_head) == 0x8, "sub_0xbcd4330 rcx+0x8 field");
 static_assert(offsetof(sub_bcd4330_rcx, buffer_ptr) == 0x18, "sub_0xbcd4330 rcx+0x18 field");
 static_assert(offsetof(sub_bcd4330_rcx, buffer_size) == 0x28, "sub_0xbcd4330 rcx+0x28 field");

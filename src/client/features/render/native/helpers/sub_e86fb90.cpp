@@ -1,4 +1,6 @@
 // LIFT 0xe86fb90 size 0x19f 1.26.62.01 sub_e86fb90
+#include <cstring>
+#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e86fb90.h"
 #include "client/features/render/native/helpers/sub_e327b30.h"
@@ -26,6 +28,12 @@ LIFT_FN(sub_e86fb90, "sub_e86fb90", 0xe86fb90, sub_e86fb90, nullptr);
 // Ranges: every instruction of [0xe86fb90, 0xe86fd2f) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
+static_assert(offsetof(sub_e86fb90_rbp, f68) == 0x68, "rbp f68 offset");
+static_assert(offsetof(sub_e86fb90_rbp, fD8) == 0xd8, "rbp fD8 offset");
+static_assert(offsetof(sub_e86fb90_rbp, fE0) == 0xe0, "rbp fE0 offset");
+static_assert(offsetof(sub_e86fb90_rbp, fF2) == 0xf2, "rbp fF2 offset");
+static_assert(offsetof(sub_e86fb90_rbp, f168) == 0x168, "rbp f168 offset");
+
 uintptr_t sub_e86fb90(void* self, void* a1, void* a2, uint8_t a3) {
     // ---- function-scope locals (all declared here to avoid goto skipping init) ----
     sub_e86fb90_rbp frame{};
@@ -36,14 +44,8 @@ uintptr_t sub_e86fb90(void* self, void* a1, void* a2, uint8_t a3) {
     uint16_t cx = 0;
     std::uint8_t r8d = 0;
     void* a1_f0 = nullptr;
-    void* r8_reg = nullptr;
+    uint64_t a2_f0 = 0;
     std::uint8_t a2_f8 = 0;
-
-    static_assert(offsetof(sub_e86fb90_rbp, f68) == 0x68, "rbp f68 offset");
-    static_assert(offsetof(sub_e86fb90_rbp, fD8) == 0xd8, "rbp fD8 offset");
-    static_assert(offsetof(sub_e86fb90_rbp, fE0) == 0xe0, "rbp fE0 offset");
-    static_assert(offsetof(sub_e86fb90_rbp, fF2) == 0xf2, "rbp fF2 offset");
-    static_assert(offsetof(sub_e86fb90_rbp, f168) == 0x168, "rbp f168 offset");
 
     // 0xe86fb90..0xe86fbe4: basic block 0
     // 0xe86fb90  push rbp
@@ -64,15 +66,15 @@ uintptr_t sub_e86fb90(void* self, void* a1, void* a2, uint8_t a3) {
     // 0xe86fbc6  mov rcx,[rdx]                  -> rcx = [a1]
     // 0xe86fbc9  mov byte ptr [rsp+0x20],1     (dead store, unread)
     // 0xe86fbce  lea rdx,[rbp+0x68]
-    // 0xe86fbd2  call 0xE327B30                 -> sub_e327b30([a1], &frame.f68, [a2], [a2+8])
+    // 0xe86fbd2  call 0xE327B30                 -> sub_e327b30([a1], &frame.f68, [a2], [a2+8], 1)
     // 0xe86fbd7  cmp byte ptr [rbp+0xD8],1
     // 0xe86fbde  jne 0xE86FD0C                  -> if frame.fD8 != 1 goto L_0xe86fd0c
     // 0xe86fbe4                                -> else fall through
     frame.f100 = 0xFFFFFFFFFFFFFFFFui64;
-    r8_reg = reinterpret_cast<sub_e86fb90_r8*>(a2)->f0;      // [a2]
+    a2_f0 = *reinterpret_cast<uint64_t*>(a2);      // [a2]
     a2_f8 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(a2) + 8);  // [a2+8]
     a1_f0 = *reinterpret_cast<void**>(a1);                    // [a1]
-    sub_e327b30(reinterpret_cast<RenderContext*>(a1_f0), reinterpret_cast<ResourceResult*>(&frame.f68), reinterpret_cast<std::uintptr_t>(r8_reg), a2_f8);
+    sub_e327b30(reinterpret_cast<RenderContext*>(a1_f0), reinterpret_cast<ResourceResult*>(&frame.f68), a2_f0, a2_f8, 1u);
     if (frame.fD8 != 1) {
         goto L_0xe86fd0c;
     }

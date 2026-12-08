@@ -145,9 +145,7 @@ static_assert(sizeof(sub_a79330_rsp) >= 0x81, "sub_0xa79330 rsp sizeof lower bou
 extern "C" void* sub_47e8f0(void* rcx, void* rdx, void* r8);           // 0x47E8F0 [boundary=stl]
 extern "C" void* sub_9bc830(std::uint32_t size);                          // 0x9BC830 [boundary=alloc]
 extern "C" void sub_a79900(void* rcx, void* rdx);                         // 0xA79900 [unresolved]
-extern "C" void sub_a79ba0(void* rdx, void* r8, void* r9, void* rsp20, void* rsp28); // 0xA79BA0 [unresolved] -- stack args at [rsp+0x20], [rsp+0x28]
-extern "C" void sub_a79e10(void* rcx, std::uint16_t field_80);            // 0xA79E10 [lifted]
-
+extern "C" void sub_a79ba0(void* rcx, void* rdx, void* r8, void* r9, void* rsp20, void* rsp28); // 0xA79BA0 [unresolved] -- stack args at [rsp+0x20], [rsp+0x28]
 // Global allocator object pointer at 0x1233E1A8 (the game loads [object], then its table)
 inline void** get_global_allocator_object_ptr() {
     return reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);

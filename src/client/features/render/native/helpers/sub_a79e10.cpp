@@ -6,9 +6,12 @@
 #include <cstddef>
 #include <intrin.h>
 #include <emmintrin.h>
+#include <windows.h>
 
 // Boundary function declarations (called via direct calls in the lifted code)
-extern "C" void sub_a7aaf0(void*, int);
+// sub_a7aaf0 reads rcx, rdx and r8 (r8 holds a caller-saved leftover value that
+// this function forwards), so the declaration must cover every register up to r8.
+extern "C" void sub_a7aaf0(void*, int, uintptr_t);
 extern "C" void sub_9bc830(uintptr_t);
 
 namespace native::helpers {
@@ -117,7 +120,9 @@ void sub_a79e10(void* self) {
     uintptr_t rax = 0;
     uintptr_t rcx = 0;
     uintptr_t rdx = 0;
-    uintptr_t r8 = 0;
+    CONTEXT __ctx = {};
+    RtlCaptureContext(&__ctx);
+    uintptr_t r8 = __ctx.R8;
     uintptr_t r9 = 0;
     uintptr_t r10 = 0;
     uintptr_t r11 = 0;
@@ -420,7 +425,7 @@ void sub_a79e10(void* self) {
     rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
     // call sub_a7aaf0(rcx, 1)
     // sub_a7aaf0 is a boundary function (STL-like)
-    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1, r8);
     r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -693,7 +698,7 @@ void sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a103
     L_0xa7a0ed:;
     // call sub_a7aaf0(rdi, 1)
-    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1, r8);
     r14 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -942,7 +947,7 @@ void sub_a79e10(void* self) {
     // 0xa7a243  mov rax,[rsi+0x38]
     // -> if fallthrough goto L_0xa7a247
     L_0xa7a231:;
-    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rdi), 1, r8);
     r12 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -1191,7 +1196,7 @@ void sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a394
     L_0xa7a37d:;
     rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
-    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1, r8);
     r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -1451,7 +1456,7 @@ void sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a4e4
     L_0xa7a4cd:;
     rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
-    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1, r8);
     r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -1734,7 +1739,7 @@ void sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a655
     L_0xa7a63e:;
     rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
-    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1, r8);
     r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 
@@ -1878,7 +1883,7 @@ void sub_a79e10(void* self) {
     // -> if fallthrough goto L_0xa7a725
     L_0xa7a70e:;
     rcx = reinterpret_cast<uintptr_t>(rsi_ptr) + 0x18;
-    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1);
+    sub_a7aaf0(reinterpret_cast<void*>(rcx), 1, r8);
     r15 = reinterpret_cast<uintptr_t>(rsi_ptr->f28);
     rax = reinterpret_cast<uintptr_t>(rsi_ptr->f38);
 

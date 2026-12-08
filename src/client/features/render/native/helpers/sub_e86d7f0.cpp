@@ -30,6 +30,17 @@ namespace native {
 #include <cstddef>
 #include <intrin.h>
 
+#include <cstdio>
+static volatile unsigned g_lift_sink;
+__declspec(noinline) static void trace_lift(const char* tag) {
+    g_lift_sink = static_cast<unsigned>(reinterpret_cast<std::uintptr_t>(tag));
+    std::FILE* f = std::fopen("C:/Users/Atomi/AppData/Local/Temp/opencode/lift_trace.txt", "a");
+    if (f != nullptr) {
+        std::fprintf(f, "%s\n", tag);
+        std::fclose(f);
+    }
+}
+
 namespace native::helpers {
 
 // Boundary callees (not in lift set; declared with ABI matching register setup)
@@ -101,8 +112,10 @@ LIFT_FN(sub_e86d7f0, "sub_e86d7f0", 0xe86d7f0, sub_e86d7f0, nullptr);
 // Ranges: every instruction of [0xe86d7f0, 0xe86e7c6) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, void* arg5) {
-    // Stack frame layout (after prologue, rsp-relative):
+uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6) {
+    // Stack frame layout (after prologue, rsp-relative). The local aligned byte
+    // array st emulates the callee's rsp-relative frame; the two incoming stack
+    // arguments are copied into st+0x130 (arg5) and st+0x138 (arg6).
     // [rsp+0x20] = byte (call param)
     // [rsp+0x28] = byte (call param)
     // [rsp+0x34] = uint32_t (result accumulator)
@@ -119,8 +132,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // [rsp+0xa0] = void*
     // [rsp+0xb0] = uint8_t
     // [rsp+0xc0] = void* (stack cookie)
-    // [rsp+0x130] = void* (arg5 / rsi)
-    // [rsp+0x138] = void* (arg5 / rsi - original stack position)
+    // [rsp+0x130] = void* (arg5)
+    // [rsp+0x138] = void* (arg6 / rsi)
 
     // 0xe86d7f0..0xe86d83b: basic block 0
     // 0xe86d7f0  push r15
@@ -143,22 +156,29 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86d82d  test rsi,rsi
     // 0xe86d830  mov [rsp+0x38],r9
     // 0xe86d835  je 0xE86DA7B
-    // -> if arg5 == 0 goto L_0xe86da7b
-    // -> if arg5 != 0 goto L_0xe86d83b
+    // -> if arg6 == 0 goto L_0xe86da7b
+    // -> if arg6 != 0 goto L_0xe86d83b
     L_0xe86d7f0:;
+    trace_lift("L_0xe86d7f0");
+    alignas(16) std::uint8_t st[0x400] = {};
     void* rbp = arg4;
     // Shared variables for L_0xe86e787 epilogue
     std::uint16_t shared_ax = 0;
     std::uint32_t shared_ecx = 0;
     std::uint32_t shared_edx = 0;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x50) = arg3; // [rsp+0x50] = arg3
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x48) = arg2; // [rsp+0x48] = arg2
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x50) = arg3; // [rsp+0x50] = arg3
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x48) = arg2; // [rsp+0x48] = arg2
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130) = arg5; // [rsp+0x130] = arg5
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138) = arg6; // [rsp+0x138] = arg6
     std::uint32_t r15d = arg1;
-    void* rsi = arg5;
+    void* rsi = arg6;
+    // ESI mirrors the low 32 bits of RSI (mov rsi,[rsp+0x138]).
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210) =
+        static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(rsi));
     void* stack_cookie = native::gameData<void*>(0x1230A0C0);
-    stack_cookie = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(stack_cookie) ^ reinterpret_cast<uintptr_t>(&rbp));
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0xC0) = stack_cookie;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38) = arg4;
+    stack_cookie = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(stack_cookie) ^ reinterpret_cast<uintptr_t>(st));
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0xC0) = stack_cookie;
+    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38) = arg4;
     if (rsi == nullptr) {
         goto L_0xe86da7b;
     }
@@ -182,8 +202,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86da7b;
         }
         // rbx and r14 are live across blocks - save to stack frame
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x140) = rbx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x148) = r14;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x140) = rbx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x148) = r14;
     }
 
     // 0xe86d850..0xe86d88f: basic block 2
@@ -205,11 +225,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     L_0xe86d850:;
     {
         void** rbp_plus_8 = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbp) + 0x8);
-        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x40) = rbp_plus_8;
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x40) = rbp_plus_8;
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint32_t edi = rax_struct->f42;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = edi;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = edi;
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp);
         std::uint64_t rcx = reinterpret_cast<uintptr_t>(rbp_struct->f18) - static_cast<uintptr_t>(rbp_struct->f0[1]);
         rcx = rcx >> 3;
@@ -230,12 +250,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86d8b0
     L_0xe86d88f:;
     {
-        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x40);
-        std::uint32_t* rdx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x40);
+        std::uint32_t* rdx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         auto* out_ptr = reinterpret_cast<sub_13622e0Out*>(rcx);
         auto* request_ptr = reinterpret_cast<void*>(rdx);
         sub_13622e0(out_ptr, request_ptr);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint32_t edi = rax_struct->f42;
         // edi is live, fallthrough to L_0xe86d8b0
@@ -250,7 +270,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ax != 0 goto L_0xe86d8b9
     L_0xe86d8b0:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f42;
         if (ax == 0) {
@@ -274,27 +294,27 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86d90d
     L_0xe86d8b9:;
     {
-        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x140);
-        void* r14_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x148);
+        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x140);
+        void* r14_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x148);
         std::uint64_t r14_diff = reinterpret_cast<uintptr_t>(r14_val) - reinterpret_cast<uintptr_t>(rbx_val);
         r14_diff = r14_diff >> 3;
         std::uint64_t rbx_mul = r14_diff * 0x8E38E38E38E38E39;
-        void* rax_ptr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax_ptr = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct2 = reinterpret_cast<sub_e86d7f0_rax*>(rax_ptr);
         void* r14_new = rax_struct2->f38;
         std::uint32_t edi = rax_struct2->f42;
         edi = edi << 4;
         std::uintptr_t rdi_val = reinterpret_cast<uintptr_t>(r14_new) + edi;
-        std::uint32_t* r13 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
-        void** rbp_loop = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70);
+        std::uint32_t* r13 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        void** rbp_loop = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70);
         // r14, rbx, rdi, r13, rbp are live for loop
         // Store loop variables in stack frame for persistence
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x140) = reinterpret_cast<uintptr_t>(rbx_val); // save rbx
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x148) = rbx_mul; // save rbx_mul (loop counter)
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x150) = rdi_val; // save rdi (end pointer)
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x158) = r13; // save r13
-        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x160) = rbp_loop; // save rbp_loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168) = r14_new; // save r14 (current element)
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x140) = reinterpret_cast<uintptr_t>(rbx_val); // save rbx
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x148) = rbx_mul; // save rbx_mul (loop counter)
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x150) = rdi_val; // save rdi (end pointer)
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x158) = r13; // save r13
+        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x160) = rbp_loop; // save rbp_loop
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168) = r14_new; // save r14 (current element)
         goto L_0xe86d90d;
     }
 
@@ -306,8 +326,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86d900
     L_0xe86d8ef:;
     {
-        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x40);
-        std::uint32_t* r8 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x158);
+        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x40);
+        std::uint32_t* r8 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x158);
         sub_1195a0(rcx, r8);
         goto L_0xe86d900;
     }
@@ -320,9 +340,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r14 != rdi goto L_0xe86d90d
     L_0xe86d900:;
     {
-        void** r14_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168);
+        void** r14_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168);
         *r14_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*r14_ptr) + 0x10);
-        std::uintptr_t rdi_val = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x150);
+        std::uintptr_t rdi_val = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x150);
         if (reinterpret_cast<uintptr_t>(*r14_ptr) == rdi_val) {
             goto L_0xe86dc06;
         }
@@ -337,7 +357,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rax+0x34] == 1 goto L_0xe86d916
     L_0xe86d90d:;
     {
-        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168);
+        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168);
         auto* r14_struct = reinterpret_cast<sub_e86d7f0_rax*>(r14_current);
         void* rax = r14_struct->f0;
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
@@ -345,7 +365,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86d900;
         }
         // rax is live for next blocks - save it
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x170) = rax;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x170) = rax;
         goto L_0xe86d916;
     }
 
@@ -356,7 +376,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rbx != 0 goto L_0xe86d91f
     L_0xe86d916:;
     {
-        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x140);
+        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x140);
         if (rbx_val == nullptr) {
             goto L_0xe86d9f0;
         }
@@ -379,10 +399,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rax goto L_0xe86d954
     L_0xe86d91f:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x170);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x170);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         void* r12 = rax_struct->f28;
-        void* rax2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax2_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax2);
         void* rcx = rax2_struct->f0;
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rcx*>(rcx);
@@ -397,11 +417,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86d9a0;
         }
         // Save live values: r12, rax3, r8, rdx, rcx2
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x178) = r12;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x180) = rax3;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x188) = r8;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x190) = rdx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198) = rcx2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x178) = r12;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x180) = rax3;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x188) = r8;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x190) = rdx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198) = rcx2;
         goto L_0xe86d954;
     }
 
@@ -412,8 +432,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r12 != [rcx+0x10] goto L_0xe86d95a
     L_0xe86d954:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x178);
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x178);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rcx*>(rcx);
         if (r12 == rcx_struct->f18) {
             goto L_0xe86d96f;
@@ -427,11 +447,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86d960
     L_0xe86d95a:;
     {
-        std::uint64_t r8 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x188);
-        std::uint64_t rdx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x190);
+        std::uint64_t r8 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x188);
+        std::uint64_t rdx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x190);
         void** r8_rdx_ptr = reinterpret_cast<void**>(r8 + rdx);
         void* rdx_new = *r8_rdx_ptr;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A0) = rdx_new; // save new rdx
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1A0) = rdx_new; // save new rdx
         goto L_0xe86d960;
     }
 
@@ -442,8 +462,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86d965
     L_0xe86d960:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A0);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1A0);
         if (rcx == rdx) {
             goto L_0xe86d9a0;
         }
@@ -458,11 +478,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r12 == [rcx+0x10] goto L_0xe86d96f
     L_0xe86d965:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rcx*>(rcx);
         void* rcx_next = rcx_struct->f8;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198) = rcx_next; // update rcx
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x178);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198) = rcx_next; // update rcx
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x178);
         auto* rcx_next_struct = reinterpret_cast<sub_e86d7f0_rcx*>(rcx_next);
         if (r12 != rcx_next_struct->f18) {
             goto L_0xe86d960;
@@ -477,8 +497,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rax goto L_0xe86d974
     L_0xe86d96f:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x180);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x180);
         if (rcx == rax) {
             goto L_0xe86d9a0;
         }
@@ -499,18 +519,18 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ([rsp+0xA0] & 1) == 0 goto L_0xe86d99a
     L_0xe86d974:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x198);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x198);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rcx*>(rcx);
         void* rax = rcx_struct->f18;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70) = rax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x78) = 1;
-        void* rsi_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
-        std::uint32_t* r13 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x158);
-        void** rbp_loop = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x160);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70) = rax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x78) = 1;
+        void* rsi_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
+        std::uint32_t* r13 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x158);
+        void** rbp_loop = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x160);
         native::bgfx::sub_bc5e120(reinterpret_cast<const native::bgfx::View*>(rsi_val),
                                            reinterpret_cast<native::bgfx::LookupResult*>(r13),
                                            reinterpret_cast<const native::bgfx::LookupKey*>(rbp_loop));
-        std::uint8_t a0_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
+        std::uint8_t a0_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
         if ((a0_val & 1) != 0) {
             goto L_0xe86d9c2;
         }
@@ -538,16 +558,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rsp+0xA0] == 1 goto L_0xe86d9c2
     L_0xe86d9a0:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x178);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70) = r12;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x78) = 0;
-        void* rsi_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
-        std::uint32_t* r13 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x158);
-        void** rbp_loop = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x160);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x178);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70) = r12;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x78) = 0;
+        void* rsi_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
+        std::uint32_t* r13 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x158);
+        void** rbp_loop = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x160);
         native::bgfx::sub_bc5e120(reinterpret_cast<const native::bgfx::View*>(rsi_val),
                                            reinterpret_cast<native::bgfx::LookupResult*>(r13),
                                            reinterpret_cast<const native::bgfx::LookupKey*>(rbp_loop));
-        std::uint8_t a0_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
+        std::uint8_t a0_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
         if (a0_val != 1) {
             goto L_0xe86d9f0;
         }
@@ -566,18 +586,18 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86da3f
     L_0xe86d9c2:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
-        std::uint64_t* rbx_ptr = reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x140);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98);
+        std::uint64_t* rbx_ptr = reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(st) + 0x140);
         (*rbx_ptr)--;
-        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168);
+        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168);
         auto* r14_struct = reinterpret_cast<sub_e86d7f0_rax*>(r14_current);
         void* rcx = r14_struct->f0;
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rax*>(rcx);
         std::uint16_t dx = rcx_struct->f32;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = rax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98) = rax;
         std::uint16_t ax = rcx_struct->f30;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0) = ax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0) = ax;
         goto L_0xe86da3f;
     }
 
@@ -596,7 +616,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [r14+0xC] == 0 goto L_0xe86d9f7
     L_0xe86d9f0:;
     {
-        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168);
+        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168);
         // r14+0xC is a byte access within the f0[2] array (void*[2] at offset 0)
         std::uint8_t* byte_ptr = reinterpret_cast<std::uint8_t*>(r14_current) + 0xC;
         if (*byte_ptr != 0) {
@@ -643,23 +663,23 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rdx+0x28] >u rcx goto L_0xe86da2f
     L_0xe86da09:;
     {
-        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x168);
+        void* r14_current = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x168);
         auto* r14_struct = reinterpret_cast<sub_e86d7f0_rax*>(r14_current);
         void* rax = r14_struct->f0;
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t cx = rax_struct->f32;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = cx;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = cx;
         // r14+8 is within r14_struct->f0[2] - at offset 8 from r14 base
         std::uint16_t* r14_plus_8 = reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(r14_current) + 8);
         std::uint16_t cx2 = *r14_plus_8;
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rdx_struct = reinterpret_cast<sub_e86d7f0_rax*>(rdx);
         void* rdx_28 = rdx_struct->f28;
         if (reinterpret_cast<uintptr_t>(rdx_28) <= static_cast<uintptr_t>(cx2)) {
             goto L_0xe86e7ab;
         }
         // Save cx2 for next block
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A2) = cx2;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x1A2) = cx2;
         goto L_0xe86da2f;
     }
 
@@ -670,15 +690,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86da3f
     L_0xe86da2f:;
     {
-        std::uint16_t cx2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A2);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        std::uint16_t cx2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x1A2);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rdx_struct = reinterpret_cast<sub_e86d7f0_rax*>(rdx);
         std::uintptr_t rdx_30 = static_cast<std::uintptr_t>(rdx_struct->f30);
         std::uintptr_t rcx_new = static_cast<std::uintptr_t>(cx2) + rdx_30;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = reinterpret_cast<void*>(rcx_new);
-        auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x170)); // rax from block 24
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98) = reinterpret_cast<void*>(rcx_new);
+        auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x170)); // rax from block 24
         std::uint16_t ax = rax_struct->f30;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0) = ax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0) = ax;
         goto L_0xe86da3f;
     }
 
@@ -692,9 +712,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x10] != [rcx+0x18] goto L_0xe86da5a
     L_0xe86da3f:;
     {
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0) = ax; // redundant but matches asm
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0) = ax; // redundant but matches asm
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_r9*>(rcx);
         void* rdx = reinterpret_cast<void*>(rcx_struct->f10);
         void* rcx_18 = rcx_struct->f18;
@@ -702,8 +722,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86d8ef;
         }
         // Save rdx, rcx for next block
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A8) = rdx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1B0) = rcx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1A8) = rdx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1B0) = rcx;
         goto L_0xe86da5a;
     }
 
@@ -717,12 +737,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86d900
     L_0xe86da5a:;
     {
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A8);
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1B0);
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1A8);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1B0);
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(rdx) + 0x10) = ax;
         // movups xmm0,[rsp+0x90] / movups [rdx],xmm0 - copy 16 bytes from rsp+0x90 to rdx
-        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(rdx);
         for (int idx = 0; idx < 16; idx++) {
             dst[idx] = src[idx];
@@ -749,12 +769,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if (count * 0xAAAAAAAAAAAAAAAB) >=u r14 goto L_0xe86dace
     // -> if (count * 0xAAAAAAAAAAAAAAAB) <u r14 goto L_0xe86dab6
     L_0xe86da7b:;
+    trace_lift("L_0xe86da7b");
     {
         void** rdi = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbp) + 0x8);
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
+        // mov rsi,[rsp+0x130]: ESI mirrors the low 32 bits of RSI.
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210) =
+            static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(rsi));
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rax*>(rsi);
         std::uint32_t r14d = rsi_struct->f42;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r14d;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r14d;
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp);
         std::uint64_t rcx = reinterpret_cast<uintptr_t>(rbp_struct->f18) - static_cast<uintptr_t>(rbp_struct->f0[1]);
         rcx = rcx >> 3;
@@ -764,9 +788,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86dace;
         }
         // Save rdi, rsi, r14d for next block
-        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x1B8) = rdi;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0) = rsi;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8) = r14d;
+        *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x1B8) = rdi;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0) = rsi;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8) = r14d;
         goto L_0xe86dab6;
     }
 
@@ -779,15 +803,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86dace
     L_0xe86dab6:;
     {
-        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x1B8);
-        std::uint32_t* rdx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        void** rcx = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x1B8);
+        std::uint32_t* rdx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         auto* out_ptr = reinterpret_cast<sub_13622e0Out*>(rcx);
         auto* request_ptr = reinterpret_cast<void*>(rdx);
         sub_13622e0(out_ptr, request_ptr);
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rax*>(rsi);
         std::uint32_t r14d = rsi_struct->f42;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8) = r14d;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8) = r14d;
         goto L_0xe86dace;
     }
 
@@ -798,7 +822,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ax != 0 goto L_0xe86dad7
     L_0xe86dace:;
     {
-        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8);
+        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8);
         if (static_cast<std::uint16_t>(r14d) == 0) {
             goto L_0xe86db98;
         }
@@ -814,18 +838,18 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86db0d
     L_0xe86dad7:;
     {
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rax*>(rsi);
         void* r12 = rsi_struct->f38;
-        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8);
+        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8);
         r14d = r14d << 4;
         std::uint32_t r13d = 0;
-        std::uint32_t* rbx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint32_t* rbx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         // Save r12, r14d, r13d, rbx for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D0) = r12;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D8) = r14d;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1DC) = r13d;
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1E0) = rbx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1D0) = r12;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1D8) = r14d;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1DC) = r13d;
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x1E0) = rbx;
         goto L_0xe86db0d;
     }
 
@@ -837,8 +861,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86db00
     L_0xe86daec:;
     {
-        void** rdi = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(&rbp) + 0x1B8);
-        std::uint32_t* rbx = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1E0);
+        void** rdi = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(st) + 0x1B8);
+        std::uint32_t* rbx = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x1E0);
         sub_1195a0(rdi, rbx);
         goto L_0xe86db00;
     }
@@ -851,9 +875,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r14 != r13 goto L_0xe86db0d
     L_0xe86db00:;
     {
-        std::uint32_t* r13d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1DC);
+        std::uint32_t* r13d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1DC);
         *r13d_ptr += 0x10;
-        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D8);
+        std::uint32_t r14d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1D8);
         std::uint32_t r13d = *r13d_ptr;
         if (r14d == r13d) {
             goto L_0xe86db98;
@@ -869,8 +893,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rax+0x34] == 1 goto L_0xe86db17
     L_0xe86db0d:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D0);
-        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1DC);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1D0);
+        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1DC);
         std::uint8_t* r12_r13 = reinterpret_cast<std::uint8_t*>(r12) + r13d;
         void* rax = *reinterpret_cast<void**>(r12_r13);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
@@ -878,7 +902,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86db00;
         }
         // Save rax, r12, r13d for next blocks
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1E8) = rax;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1E8) = rax;
         goto L_0xe86db17;
     }
 
@@ -889,8 +913,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [r12+r13+0xC] == 0 goto L_0xe86db1f
     L_0xe86db17:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D0);
-        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1DC);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1D0);
+        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1DC);
         std::uint8_t* byte_ptr = reinterpret_cast<std::uint8_t*>(r12) + r13d + 0xC;
         if (*byte_ptr != 0) {
             goto L_0xe86db31;
@@ -935,25 +959,25 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rsi+0x28] >u rcx goto L_0xe86db51
     L_0xe86db31:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1D0);
-        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1DC);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1D0);
+        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1DC);
         std::uint8_t* r12_r13 = reinterpret_cast<std::uint8_t*>(r12) + r13d;
         void* rax = *reinterpret_cast<void**>(r12_r13);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t cx = rax_struct->f32;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = cx;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = cx;
         // r12+r13+8
         std::uint16_t* r12_r13_8 = reinterpret_cast<std::uint16_t*>(r12_r13 + 8);
         std::uint16_t cx2 = *r12_r13_8;
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rax*>(rsi);
         void* rsi_28 = rsi_struct->f28;
         if (reinterpret_cast<uintptr_t>(rsi_28) <= static_cast<uintptr_t>(cx2)) {
             goto L_0xe86e7ab;
         }
         // Save cx2, rax for next block
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A2) = cx2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1F0) = rax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x1A2) = cx2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1F0) = rax;
         goto L_0xe86db51;
     }
 
@@ -969,23 +993,23 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rbp+0x10] != [rbp+0x18] goto L_0xe86db77
     L_0xe86db51:;
     {
-        std::uint16_t cx2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1A2);
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        std::uint16_t cx2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x1A2);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rax*>(rsi);
         std::uintptr_t rsi_30 = static_cast<std::uintptr_t>(rsi_struct->f30);
         std::uintptr_t rcx_new = static_cast<std::uintptr_t>(cx2) + rsi_30;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = reinterpret_cast<void*>(rcx_new);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1F0);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98) = reinterpret_cast<void*>(rcx_new);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1F0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f30;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0) = ax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0) = ax;
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp);
         void* rdx = reinterpret_cast<void*>(rbp_struct->f10);
         void* rbp_18 = rbp_struct->f18;
         if (rdx == rbp_18) {
             goto L_0xe86daec;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1F8) = rdx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1F8) = rdx;
         goto L_0xe86db77;
     }
 
@@ -999,11 +1023,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86db00
     L_0xe86db77:;
     {
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1F8);
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1F8);
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(rdx) + 0x10) = ax;
         // movups xmm0,[rsp+0x90] / movups [rdx],xmm0 - copy 16 bytes
-        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(rdx);
         for (int idx = 0; idx < 16; idx++) {
             dst[idx] = src[idx];
@@ -1022,14 +1046,14 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rsi+0x52] != 0 goto L_0xe86dba5
     L_0xe86db98:;
     {
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rsi);
         std::uint16_t ax = rsi_struct->f52;
         if (ax == 0) {
             goto L_0xe86dd86;
         }
         // Save rax (which is ax extended), rsi for next block
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1FC) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1FC) = ax;
         goto L_0xe86dba5;
     }
 
@@ -1042,17 +1066,18 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86dbf1
     L_0xe86dba5:;
     {
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C0);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x1C0);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rsi);
         void* rdi = rsi_struct->f48;
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1FC);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1FC);
         eax = eax << 4;
         std::uintptr_t rbx = eax + eax * 2; // rax + rax*2 = rax*3
-        std::uint8_t sil = 1;
-        // Save rdi, rbx, sil for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x200) = rdi;
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x208) = rbx;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x210) = sil;
+        // mov sil,1: only the low byte of ESI changes; keep its upper 24 bits
+        std::uint32_t* esi_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210);
+        *esi_ptr = (*esi_ptr & 0xFFFFFF00u) | 1u;
+        // Save rdi, rbx, esi for loop
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x200) = rdi;
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x208) = rbx;
         goto L_0xe86dbf1;
     }
 
@@ -1077,13 +1102,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86dbe3
     L_0xe86dbc0:;
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x200);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x200);
         auto* rdi_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rdi);
         void* r9 = rdi_struct->f8;
         void* rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x20);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x28) = 0;
-        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8); // r15d
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x28) = 0;
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8); // r15d
         void* rdx = rbp;
         void* r8 = rdi;
         std::uint8_t al = native::helpers::sub_e86e7d0(
@@ -1094,8 +1119,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             rax, // a5 = rdi+0x20/r12+0x20
             0    // a6 = byte [rsp+0x28] = 0
         );
-        std::uint8_t* sil_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x210);
-        *sil_ptr &= al;
+        // and sil,al: only the low byte of ESI changes; keep its upper 24 bits
+        std::uint32_t* esi_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210);
+        std::uint32_t esi = *esi_ptr;
+        esi = (esi & 0xFFFFFF00u) | ((esi & 0xFFu) & al);
+        *esi_ptr = esi;
         goto L_0xe86dbe3;
     }
 
@@ -1107,9 +1135,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if (rbx - 0x30) != 0 goto L_0xe86dbf1
     L_0xe86dbe3:;
     {
-        void** rdi_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x200);
+        void** rdi_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x200);
         *rdi_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*rdi_ptr) + 0x30);
-        std::uintptr_t* rbx_ptr = reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x208);
+        std::uintptr_t* rbx_ptr = reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x208);
         *rbx_ptr += 0xFFFFFFFFFFFFFFD0; // -0x30
         if (*rbx_ptr == 0) {
             goto L_0xe86dd89;
@@ -1125,7 +1153,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rdi+0x10] != 1 goto L_0xe86dbfa
     L_0xe86dbf1:;
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x200);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x200);
         auto* rdi_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rdi);
         std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x10);
         if (al == 1) {
@@ -1141,7 +1169,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if al == 0xFF goto L_0xe86dc01
     L_0xe86dbfa:;
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x200);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x200);
         std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x10);
         if (al != 0xFF) {
             goto L_0xe86dbc0;
@@ -1165,14 +1193,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x52] == 0 goto L_0xe86e14b
     // -> if [rcx+0x52] != 0 goto L_0xe86dc1b
     L_0xe86dc06:;
+    trace_lift("L_0xe86dc06");
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rcx);
         std::uint16_t ax = rcx_struct->f52;
         if (ax == 0) {
             goto L_0xe86e14b;
         }
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1FC) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1FC) = ax;
         goto L_0xe86dc1b;
     }
 
@@ -1189,20 +1218,20 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86dc79
     L_0xe86dc1b:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rcx);
         void* r12 = rcx_struct->f48;
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1FC);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1FC);
         std::uintptr_t rdi = (eax + eax * 2) << 4; // (rax + rax*2) * 16
         rdi += reinterpret_cast<uintptr_t>(r12);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34) = 1;
-        std::uint32_t* rbx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
-        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x34) = 1;
+        std::uint32_t* rbx = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x98);
+        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         // Save r12, rdi, rbx, rbp for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218) = r12;
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x220) = rdi;
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x228) = rbx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x230) = rbp_val;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218) = r12;
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x220) = rdi;
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x228) = rbx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x230) = rbp_val;
         goto L_0xe86dc79;
     }
 
@@ -1228,15 +1257,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86dc68  mov [rsp+0x34],ecx
     // -> if fallthrough goto L_0xe86dc6c
     L_0xe86dc40:;
+    trace_lift("L_0xe86dc40");
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         auto* r12_struct = reinterpret_cast<sub_e86d7f0_rdi*>(r12);
         void* r9 = r12_struct->f8;
         void* rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + 0x20);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x28) = 0;
-        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8); // r15d
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x230);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x28) = 0;
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8); // r15d
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x230);
         void* r8 = r12;
         std::uint8_t al = native::helpers::sub_e86e7d0(
             reinterpret_cast<void*>(static_cast<uintptr_t>(ecx)), // self = r15d
@@ -1246,9 +1276,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             rax, // a5 = rdi+0x20/r12+0x20
             0    // a6 = byte [rsp+0x28] = 0
         );
-        std::uint32_t ecx_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34);
+        std::uint32_t ecx_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34);
         ecx_val = (ecx_val & 0xFFFFFF00) | (al & 0xFF);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34) = ecx_val;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34) = ecx_val;
         goto L_0xe86dc6c;
     }
 
@@ -1259,10 +1289,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r12 == rdi goto L_0xe86e160
     // -> if r12 != rdi goto L_0xe86dc79
     L_0xe86dc6c:;
+    trace_lift("L_0xe86dc6c");
     {
-        void** r12_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void** r12_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         *r12_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*r12_ptr) + 0x30);
-        std::uintptr_t rdi = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x220);
+        std::uintptr_t rdi = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x220);
         if (reinterpret_cast<uintptr_t>(*r12_ptr) == rdi) {
             goto L_0xe86e160;
         }
@@ -1277,8 +1308,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [r12+0x10] != 0 goto L_0xe86dc83
     L_0xe86dc79:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r12) + 0x10);
+        // eax holds this type through the linked-list walk; L_0xe86dd70 tests it.
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C8) = al;
         if (al == 0) {
             goto L_0xe86dca0;
         }
@@ -1292,7 +1325,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if al == 1 goto L_0xe86dc8c
     L_0xe86dc83:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r12) + 0x10);
         if (al != 1) {
             goto L_0xe86dd81;
@@ -1306,9 +1339,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86dca8
     L_0xe86dc8c:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         void* r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + 8);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x238) = r8;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x238) = r8;
         goto L_0xe86dca8;
     }
 
@@ -1326,10 +1359,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86dca8
     L_0xe86dca0:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         void* r8 = *reinterpret_cast<void**>(r12); // [r12] - first qword
         r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r8) + 0x28);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x238) = r8;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x238) = r8;
         goto L_0xe86dca8;
     }
 
@@ -1343,7 +1376,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86dcb9
     L_0xe86dca8:;
     {
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rsi);
         void* rdx = rsi_struct->f8;
         auto* rdx_struct = reinterpret_cast<sub_e86d7f0_r9*>(rdx);
@@ -1353,10 +1386,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86dd02;
         }
         // Save rcx, rdx2, r8 for next blocks
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240) = rcx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x248) = rdx2;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x238);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x250) = r8;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240) = rcx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x248) = rdx2;
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x238);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x250) = r8;
         goto L_0xe86dcb9;
     }
 
@@ -1367,13 +1400,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86dce7
     L_0xe86dcb9:;
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x250);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x250);
         void* r8_deref = *reinterpret_cast<void**>(r8); // [r8] - vtable pointer
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         auto* r12_struct = reinterpret_cast<sub_e86d7f0_r12*>(r12);
-        std::uint8_t r9b = r12_struct->f15;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x250) = r8_deref;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x258) = r9b;
+        std::uint8_t r9b = static_cast<std::uint8_t>(r12_struct->f18);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x250) = r8_deref;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x258) = r9b;
         goto L_0xe86dce7;
     }
 
@@ -1392,7 +1425,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r10d == 1 goto L_0xe86dcda
     L_0xe86dcd0:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 8);
         if (r10b != 1) {
             goto L_0xe86e7b0;
@@ -1408,9 +1441,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86dce7
     L_0xe86dcda:;
     {
-        void** rcx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void** rcx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         *rcx_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*rcx_ptr) + 0x48);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x248);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x248);
         if (*rcx_ptr == rdx) {
             goto L_0xe86dd70;
         }
@@ -1425,7 +1458,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+8] == 0 goto L_0xe86dcf1
     L_0xe86dce7:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 8);
         if (r10b != 0) {
             goto L_0xe86dcd0;
@@ -1440,8 +1473,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx] == r8 goto L_0xe86dcf6
     L_0xe86dcf1:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x250);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x250);
         if (*reinterpret_cast<void**>(rcx) != r8) {
             goto L_0xe86dcda;
         }
@@ -1455,8 +1488,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x40] == r9b goto L_0xe86dcfc
     L_0xe86dcf6:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
-        std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x258);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
+        std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x258);
         std::uint8_t rcx_40 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 0x40);
         if (rcx_40 != r9b) {
             goto L_0xe86dcda;
@@ -1471,7 +1504,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x30] == 3 goto L_0xe86dd02
     L_0xe86dcfc:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         std::uint8_t rcx_30 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 0x30);
         if (rcx_30 != 3) {
             goto L_0xe86dcda;
@@ -1486,8 +1519,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86dd07
     L_0xe86dd02:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x248);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x248);
         if (rcx == rdx) {
             goto L_0xe86dd70;
         }
@@ -1501,7 +1534,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x30] == 3 goto L_0xe86dd0d
     L_0xe86dd07:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         std::uint8_t rcx_30 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 0x30);
         if (rcx_30 != 3) {
             goto L_0xe86dd81;
@@ -1528,25 +1561,26 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if u8(ret@e86dd4f) != 0 goto L_0xe86dc6c
     // -> if u8(ret@e86dd4f) == 0 goto L_0xe86dd5c
     L_0xe86dd0d:;
+    trace_lift("L_0xe86dd0d");
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x240);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x240);
         // movups xmm0,[rcx+0x10] / movups xmm1,[rcx+0x20]
         // movaps [rsp+0xA0],xmm1 / movaps [rsp+0x90],xmm0 - copy 32 bytes
         std::uint8_t* src = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 0x10);
-        std::uint8_t* dst90 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
-        std::uint8_t* dstA0 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA0);
+        std::uint8_t* dst90 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        std::uint8_t* dstA0 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0xA0);
         for (int idx = 0; idx < 16; idx++) {
             dst90[idx] = src[idx];
             dstA0[idx] = src[idx + 16];
         }
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xB0) = 1;
-        std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0xA4);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x28) = al;
-        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x140); // saved rbx from earlier
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rbx_val;
-        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8); // r15d
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0xB0) = 1;
+        std::uint8_t al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0xA4);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x28) = al;
+        void* rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x140); // saved rbx from earlier
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rbx_val;
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8); // r15d
         void* rdx = rbp;
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x218);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x218);
         std::uint8_t ret_al = native::helpers::sub_e86e7d0(
             reinterpret_cast<void*>(static_cast<uintptr_t>(ecx)), // self = r15d
             rdx, // a2 = rbp
@@ -1584,14 +1618,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if eax != 0 goto L_0xe86dd78
     L_0xe86dd70:;
     {
-        // eax here is from the last comparison in block 67/68 path
-        // The test eax,eax comes from the cmp in block 67 which sets flags
-        // We need to track this - but it's complex. Let's check the context.
-        // Actually, looking at the flow, this block is reached from block 67/68 path
-        // where eax was set by cmp. We'll use a saved flag.
-        // For now, we'll check if the last comparison resulted in equality
-        // This is a simplification - in reality we'd need to track flags
-        goto L_0xe86dd78; // Assume not equal for now
+        // eax still holds the entry type byte loaded at L_0xe86dc79.
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C8);
+        if (eax == 0) {
+            goto L_0xe86dc40;
+        }
+        goto L_0xe86dd78;
     }
 
     // 0xe86dd78..0xe86dd81: basic block 74
@@ -1601,6 +1633,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if eax != 1 goto L_0xe86dd81
     L_0xe86dd78:;
     {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C8);
+        if (eax == 1) {
+            goto L_0xe86dc6c;
+        }
         goto L_0xe86dd81;
     }
 
@@ -1618,7 +1654,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86dd89
     L_0xe86dd86:;
     {
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x210) = 1; // sil
+        // mov sil,1: only the low byte of ESI changes; keep its upper 24 bits
+        std::uint32_t* esi_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210);
+        *esi_ptr = (*esi_ptr & 0xFFFFFF00u) | 1u;
         goto L_0xe86dd89;
     }
 
@@ -1632,15 +1670,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rax+0x72] != 0 goto L_0xe86dda1
     L_0xe86dd89:;
     {
-        std::uint8_t sil = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x210);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34) = sil;
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        std::uint32_t esi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x210);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34) = esi;
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t di = rax_struct->f72;
         if (di == 0) {
             goto L_0xe86de97;
         }
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x260) = di; // edi
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x260) = di; // edi
         goto L_0xe86dda1;
     }
 
@@ -1655,20 +1693,20 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86dddd
     L_0xe86dda1:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         void* rbx = rax_struct->f68;
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x260);
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x260);
         edi = edi << 5;
         void* rax2 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbp) + 0x20);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x40) = rax2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x40) = rax2;
         std::uint32_t r15d = 0;
-        std::uint32_t* r14 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint32_t* r14 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         // Save rbx, edi, r15d, r14 for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x268) = rbx;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x270) = edi;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x274) = r15d;
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x278) = r14;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x268) = rbx;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x270) = edi;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x274) = r15d;
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x278) = r14;
         goto L_0xe86dddd;
     }
 
@@ -1692,16 +1730,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rdi != r15 goto L_0xe86dddd
     L_0xe86ddc0:;
     {
-        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x280); // saved from block 81
-        std::uint8_t r12b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x284); // saved from block 81
-        std::uint32_t esi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x288); // saved from block 81
+        std::uint32_t r13d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x280); // saved from block 81
+        std::uint8_t r12b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x284); // saved from block 81
+        std::uint32_t esi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x288); // saved from block 81
         *reinterpret_cast<std::uint32_t*>(rbp) = r13d;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rbp) + 4) = r12b;
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rbp) + 8) = esi;
-        std::uint32_t* r15d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x274);
+        std::uint32_t* r15d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x274);
         *r15d_ptr += 0x20;
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x270);
-        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x270);
+        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         if (edi == *r15d_ptr) {
             goto L_0xe86de97;
         }
@@ -1744,48 +1782,48 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rbp+0x18] != 3 goto L_0xe86de80
     L_0xe86dddd:;
     {
-        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x268);
-        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x274);
+        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x268);
+        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x274);
         std::uint8_t* rbx_r15 = reinterpret_cast<std::uint8_t*>(rbx) + r15d;
         std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(rbx_r15 + 8);
         std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(rbx_r15 + 0xC);
         std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(rbx_r15 + 0x10);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84) = ax;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x88) = ecx;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x8C) = dl;
-        void* rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x84) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x88) = ecx;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x8C) = dl;
+        void* rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x84);
         std::uint32_t eax = native::helpers::sub_c985870(rcx);
         std::uint32_t r13d = eax;
         std::uint8_t r12b = *reinterpret_cast<std::uint8_t*>(rbx_r15 + 0x15);
         std::uint32_t esi = *reinterpret_cast<std::uint32_t*>(rbx_r15 + 0x18);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x5F) = r12b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x5F) = r12b;
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp);
         void* rax1 = rbp_struct->f28;
         void* rcx1 = reinterpret_cast<void*>(rbp_struct->f40);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70) = rax1;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x78) = rcx1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70) = rax1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x78) = rcx1;
         void* rax2 = rbp_struct->f20;
         void* rcx2 = reinterpret_cast<void*>(rbp_struct->f38);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x60) = rax2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x68) = rcx2;
-        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x5F);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rax3;
-        void* rcx3 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x40);
-        std::uint32_t* rdx = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x278);
-        void* r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x60);
-        void* r9 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x70);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x60) = rax2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x68) = rcx2;
+        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x5F);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rax3;
+        void* rcx3 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x40);
+        std::uint32_t* rdx = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x278);
+        void* r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x60);
+        void* r9 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x70);
         native::helpers::sub_e86eef0(rcx3, rdx, r8, r9, rax3);
-        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
+        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98);
         std::int8_t rcx_val = *reinterpret_cast<std::int8_t*>(reinterpret_cast<uintptr_t>(rbp2) + 0x18);
         if (rcx_val == 3) {
-            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x280) = r13d;
-            *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x284) = r12b;
-            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x288) = esi;
+            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x280) = r13d;
+            *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x284) = r12b;
+            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x288) = esi;
             goto L_0xe86ddc0;
         }
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x280) = r13d;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x284) = r12b;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x288) = esi;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x280) = r13d;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x284) = r12b;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x288) = esi;
         goto L_0xe86de80;
     }
 
@@ -1799,15 +1837,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86ddc0
     L_0xe86de80:;
     {
-        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
+        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98);
         std::int8_t rcx_val = *reinterpret_cast<std::int8_t*>(reinterpret_cast<uintptr_t>(rbp2) + 0x18);
         rcx_val++;
-        void* r14 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x278);
+        void* r14 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x278);
         native::helpers::sub_568db90(static_cast<std::uint8_t>(rcx_val), r14, rbp2);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rbp2) + 0x18) = 3;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x280) = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x280);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x284) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x284);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x288) = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x288);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x280) = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x280);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x284) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x284);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x288) = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x288);
         goto L_0xe86ddc0;
     }
 
@@ -1820,13 +1858,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x62] != 0 goto L_0xe86deac
     L_0xe86de97:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rcx);
         std::uint16_t ax = rcx_struct->f62;
         if (ax == 0) {
             goto L_0xe86e311;
         }
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x290) = ax; // eax
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x290) = ax; // eax
         goto L_0xe86deac;
     }
 
@@ -1841,23 +1879,24 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86decd  jmp short 0xE86DF0D
     // -> if jmp goto L_0xe86df0d
     L_0xe86deac:;
+    trace_lift("L_0xe86deac");
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rcx);
         void* rdi = reinterpret_cast<void*>(rcx_struct->f58);
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x290);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x290);
         eax = eax << 3;
         std::uintptr_t rbx = eax + eax * 4; // rax + rax*4 = rax*5
         rdi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x25);
         std::uint32_t r15d = 0;
-        void* r12 = native::gameData<void*>(0xF4F01EC);
-        std::uint32_t* r14 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        void* r12 = reinterpret_cast<void*>(native::imageBase() + 0xF4F01EC);
+        std::uint32_t* r14 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         // Save rdi, rbx, r15d, r12, r14 for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x298) = rdi;
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A0) = rbx;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A8) = r15d;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2B0) = r12;
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2B8) = r14;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x298) = rdi;
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A0) = rbx;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A8) = r15d;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2B0) = r12;
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x2B8) = r14;
         goto L_0xe86df0d;
     }
 
@@ -1873,10 +1912,31 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86def4  nop [rax+rax]
     // -> if fallthrough goto L_0xe86df00
     L_0xe86decf:;
+    trace_lift("L_0xe86decf");
     {
-        // This block is a switch case target (case 4)
-        // r8 comes from the jump table
-        // We need to handle this as a case in the switch
+        // 0xe86decf  movups xmm0,[r8]
+        // 0xe86ded3  movaps [rsp+0x90],xmm0
+        // 0xe86dedb  mov [rsp+0x28],rax
+        // 0xe86dee0  mov [rsp+0x20],cl
+        // 0xe86dee4  mov rcx,rbp
+        // 0xe86dee7  mov rdx,[rsp+0x50]
+        // 0xe86deec  mov r8,r14
+        // 0xe86deef  call 0xE86FD80
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(r8);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        for (int idx = 0; idx < 16; idx++) {
+            dst[idx] = src[idx];
+        }
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x28) = rax;
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x20) = cl;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x50);
+        native::helpers::sub_e86fd80(rbp, rdx, dst,
+                                     reinterpret_cast<void*>(static_cast<uintptr_t>(dl)),
+                                     reinterpret_cast<void*>(static_cast<uintptr_t>(cl)), rax);
         goto L_0xe86df00;
     }
 
@@ -1888,9 +1948,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rbx != r15 goto L_0xe86df0d
     L_0xe86df00:;
     {
-        std::uint32_t* r15d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A8);
+        std::uint32_t* r15d_ptr = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A8);
         *r15d_ptr += 0x28;
-        std::uintptr_t rbx = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A0);
+        std::uintptr_t rbx = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A0);
         if (rbx == *r15d_ptr) {
             goto L_0xe86e311;
         }
@@ -1905,15 +1965,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rax+0x34] == 1 goto L_0xe86df18
     L_0xe86df0d:;
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x298);
-        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A8);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x298);
+        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A8);
         std::uint8_t* rdi_r15 = reinterpret_cast<std::uint8_t*>(rdi) + r15d - 0x25;
         void* rax = *reinterpret_cast<void**>(rdi_r15);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         if (rax_struct->f34 != 1) {
             goto L_0xe86df00;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0) = rax;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0) = rax;
         goto L_0xe86df18;
     }
 
@@ -1925,13 +1985,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r10 <=u 4 goto L_0xe86df28
     L_0xe86df18:;
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x298);
-        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A8);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x298);
+        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A8);
         std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + r15d - 0xD);
         if (r10b > 4) {
             goto L_0xe86dd81;
         }
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C8) = r10b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2C8) = r10b;
         goto L_0xe86df28;
     }
 
@@ -1946,24 +2006,25 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86df46  jmp r10
     // -> switch on r10b (0-4): case 4->L_0xe86decf, case 0->L_0xe86df49, case 2->L_0xe86df78, case 3->L_0xe86dfe7, case 1->L_0xe86e011
     L_0xe86df28:;
+    trace_lift("L_0xe86df28");
     {
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x298);
-        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2A8);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x298);
+        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x2A8);
         std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + r15d - 1);
         std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + r15d);
         std::uint8_t r9b = dl;
         void* r8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + r15d - 0x1D); // rdi+r15-0x1D = rdi+r15+0xFFFFFFFFFFFFFFE3
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2B0);
-        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C8);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2B0);
+        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2C8);
         std::int32_t* jump_table = reinterpret_cast<std::int32_t*>(r12);
         std::int32_t offset = jump_table[r10b];
         void* target = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r12) + offset);
         // Save cl, dl, r9b, r8, r10b for cases
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC) = cl;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD) = dl;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CE) = r9b;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0) = r8;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D8) = r10b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD) = dl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CE) = r9b;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0) = r8;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2D8) = r10b;
         // Jump to target - we'll use a switch statement
         switch (r10b) {
             case 4: goto L_0xe86decf;
@@ -1982,8 +2043,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if (r8d & 0x10000) != 0 goto L_0xe86e084
     // -> if (r8d & 0x10000) == 0 goto L_0xe86df59
     L_0xe86df49:;
+    trace_lift("L_0xe86df49");
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(r8);
         if ((r8d & 0x10000) != 0) {
             goto L_0xe86e084;
@@ -2001,15 +2063,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e0a8
     L_0xe86df59:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
         cl--;
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = 0xFFFF;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC) = cl;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = 0xFFFF;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC) = cl;
         goto L_0xe86e0a8;
     }
 
@@ -2020,13 +2082,14 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r8 == 0 goto L_0xe86df00
     // -> if r8 != 0 goto L_0xe86df80
     L_0xe86df78:;
+    trace_lift("L_0xe86df78");
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         void* r8_deref = *reinterpret_cast<void**>(r8);
         if (r8_deref == nullptr) {
             goto L_0xe86df00;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0) = r8_deref;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0) = r8_deref;
         goto L_0xe86df80;
     }
 
@@ -2038,12 +2101,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r8 != 0 goto L_0xe86df8d
     L_0xe86df80:;
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         void* r8_18 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r8) + 0x18);
         if (r8_18 == nullptr) {
             goto L_0xe86df00;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0) = r8_18;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0) = r8_18;
         goto L_0xe86df8d;
     }
 
@@ -2055,9 +2118,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if cl <=u 2 goto L_0xe86df98
     L_0xe86df8d:;
     {
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
         cl--;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC) = cl;
         if (cl > 2) {
             goto L_0xe86df00;
         }
@@ -2074,16 +2137,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r10d != 0 goto L_0xe86dfad
     L_0xe86df98:;
     {
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(r8);
         std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r8) + 2);
         if (r10b == 0) {
             goto L_0xe86e0cc;
         }
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC) = cl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E2) = r10b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC) = cl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E2) = r10b;
         goto L_0xe86dfad;
     }
 
@@ -2094,7 +2157,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r10d == 1 goto L_0xe86dfb7
     L_0xe86dfad:;
     {
-        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E2);
+        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E2);
         if (r10b != 1) {
             goto L_0xe86dd81;
         }
@@ -2108,7 +2171,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r9w != 0xFFFF goto L_0xe86dfc2
     L_0xe86dfb7:;
     {
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
         if (r9w == 0xFFFF) {
             goto L_0xe86df00;
         }
@@ -2125,20 +2188,20 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e124
     L_0xe86dfc2:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(r8) + 4);
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 2;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC); // load cl from where it was saved
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = cl;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = r8d;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 2;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC); // load cl from where it was saved
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = cl;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = r8d;
         goto L_0xe86e124;
     }
 
@@ -2154,22 +2217,24 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e00c  jmp 0xE86DF00
     // -> if jmp goto L_0xe86df00
     L_0xe86dfe7:;
+    trace_lift("L_0xe86dfe7");
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         // movups xmm0,[r8] / movaps [rsp+0x90],xmm0 - copy 16 bytes
         std::uint8_t* src = reinterpret_cast<std::uint8_t*>(r8);
-        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         for (int idx = 0; idx < 16; idx++) {
             dst[idx] = src[idx];
         }
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x28) = rax;
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = cl;
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x28) = rax;
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x20) = cl;
         void* rcx = rbp;
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x48);
-        std::uint32_t* r8_reg = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x278);
-        native::helpers::sub_e86fb90(rcx, rdx, r8_reg, cl);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x48);
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        native::helpers::sub_e86fb90(rcx, rdx,
+                                     reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x90), dl);
         goto L_0xe86df00;
     }
 
@@ -2180,8 +2245,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? == 0 goto L_0xe86df00
     // -> if ? != 0 goto L_0xe86e01d
     L_0xe86e011:;
+    trace_lift("L_0xe86e011");
     {
-        void** r8_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void** r8_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         *r8_ptr = *reinterpret_cast<void**>(*r8_ptr);
         if (*r8_ptr == nullptr) {
             goto L_0xe86df00;
@@ -2197,12 +2263,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != 0 goto L_0xe86e02a
     L_0xe86e01d:;
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         void* r8_18 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r8) + 0x18);
         if (r8_18 == nullptr) {
             goto L_0xe86df00;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0) = r8_18;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0) = r8_18;
         goto L_0xe86e02a;
     }
 
@@ -2214,7 +2280,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? <=u 0x2 goto L_0xe86e035
     L_0xe86e02a:;
     {
-        std::uint8_t* cl_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
+        std::uint8_t* cl_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
         (*cl_ptr)--;
         if (*cl_ptr > 2) {
             goto L_0xe86df00;
@@ -2232,13 +2298,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != 0 goto L_0xe86e04a
     L_0xe86e035:;
     {
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(r8);
         std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r8) + 2);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC) = cl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E2) = r10b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC) = cl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E2) = r10b;
         if (r10b == 0) {
             goto L_0xe86e0f9;
         }
@@ -2252,7 +2318,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? == 0x1 goto L_0xe86e054
     L_0xe86e04a:;
     {
-        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E2);
+        std::uint8_t r10b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E2);
         if (r10b != 1) {
             goto L_0xe86dd81;
         }
@@ -2266,7 +2332,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != -0x1 goto L_0xe86e05f
     L_0xe86e054:;
     {
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
         if (r9w == 0xFFFF) {
             goto L_0xe86df00;
         }
@@ -2283,19 +2349,19 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e124
     L_0xe86e05f:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(r8) + 4);
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 3;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC); // cl
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = r8d;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 3;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC); // cl
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = r8d;
         goto L_0xe86e124;
     }
 
@@ -2306,7 +2372,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != -0x1 goto L_0xe86e08f
     L_0xe86e084:;
     {
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(r8);
         if (r8w == 0xFFFF) {
             goto L_0xe86df00;
@@ -2323,19 +2389,19 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86e0a8
     L_0xe86e08f:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        std::uint8_t* cl_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC);
+        std::uint8_t* cl_ptr = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC);
         (*cl_ptr)--;
         std::uint8_t cl = *cl_ptr;
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(r8);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r8w;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r8w;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = cl;
         goto L_0xe86e0a8;
     }
 
@@ -2348,12 +2414,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e13b
     L_0xe86e0a8:;
     {
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 5;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = cl;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = 0;
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 5;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = cl;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = 0;
         goto L_0xe86e13b;
     }
 
@@ -2364,7 +2430,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != -0x1 goto L_0xe86e0d7
     L_0xe86e0cc:;
     {
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
         if (r9w == 0xFFFF) {
             goto L_0xe86df00;
         }
@@ -2381,19 +2447,19 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e124
     L_0xe86e0d7:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(r8) + 4);
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 0;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC); // cl
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = r8d;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 0;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC); // cl
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = r8d;
         goto L_0xe86e124;
     }
 
@@ -2404,7 +2470,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != -0x1 goto L_0xe86e104
     L_0xe86e0f9:;
     {
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
         if (r9w == 0xFFFF) {
             goto L_0xe86df00;
         }
@@ -2420,19 +2486,19 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86e124
     L_0xe86e104:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2C0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2C0);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2D0);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2D0);
         std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(r8) + 4);
-        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CD);
-        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E0);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = dl;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 1;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2CC); // cl
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = r8d;
+        std::uint8_t dl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CD);
+        std::uint16_t r9w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E0);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = dl;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 1;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x2CC); // cl
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = r8d;
         goto L_0xe86e124;
     }
 
@@ -2443,12 +2509,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86e13b
     L_0xe86e124:;
     {
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
-        std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = cl;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = r8d;
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98);
+        std::uint32_t r8d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = cl;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = r8d;
         goto L_0xe86e13b;
     }
 
@@ -2461,8 +2527,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     L_0xe86e13b:;
     {
         void* rcx = rbp;
-        std::uint8_t key = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
-        std::uint32_t* r8 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x278);
+        std::uint8_t key = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        std::uint32_t* r8 = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x278);
         native::helpers::sub_e86f700(rcx, key, r8);
         goto L_0xe86df00;
     }
@@ -2475,8 +2541,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e160
     L_0xe86e14b:;
     {
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34) = 1;
-        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34) = 1;
+        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         goto L_0xe86e160;
     }
 
@@ -2485,7 +2551,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if fallthrough goto L_0xe86e160
     L_0xe86e158:;
     {
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34) = 0;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34) = 0;
         goto L_0xe86e160;
     }
 
@@ -2498,10 +2564,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ? != 0 goto L_0xe86e176
     L_0xe86e160:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint32_t r15d = rax_struct->f72;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8) = r15d;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8) = r15d;
         if (r15d == 0) {
             goto L_0xe86e2e3;
         }
@@ -2520,20 +2586,20 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e1c5
     L_0xe86e176:;
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         void* r12 = rax_struct->f68;
-        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x1C8);
+        std::uint32_t r15d = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x1C8);
         r15d = r15d << 5;
         std::uintptr_t r15 = reinterpret_cast<uintptr_t>(r12) + r15d;
         void* rax2 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbp) + 0x20);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x40) = rax2;
-        std::uint32_t* r13 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
-        void* rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x70);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x40) = rax2;
+        std::uint32_t* r13 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        void* rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x70);
         // Save r15, r13, rbx for loop
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E8) = r15;
-        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2F0) = r13;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2F8) = rbx;
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E8) = r15;
+        *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x2F0) = r13;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2F8) = rbx;
         goto L_0xe86e1c5;
     }
 
@@ -2548,19 +2614,19 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86e1dc
     L_0xe86e1c5:;
     {
-        std::uintptr_t r15 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x2E8);
+        std::uintptr_t r15 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x2E8);
         void* r12 = reinterpret_cast<void*>(r15);
         std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(r12) + 8); // [r12+8] word
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rsi);
         void* rdx = rsi_struct->f8; // [rsi+8]
         auto* rdx_struct = reinterpret_cast<sub_e86d7f0_r9*>(rdx);
         void* rcx = reinterpret_cast<void*>(rdx_struct->f0[1]);
         void* rdx2 = reinterpret_cast<void*>(rdx_struct->f10);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x300) = ax; // save ax
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x308) = rcx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x310) = rdx2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x318) = r12;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x300) = ax; // save ax
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x308) = rcx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x310) = rdx2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x318) = r12;
         if (rcx == rdx2) {
             goto L_0xe86e21e;
         }
@@ -2574,11 +2640,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e203
     L_0xe86e1dc:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x318);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x318);
         void* r8 = *reinterpret_cast<void**>(r12); // [r12] - first qword
         auto* r8_struct = reinterpret_cast<sub_e86d7f0_rax*>(r8); // r8 points to rax-type object (has f28 at +0x28)
         void* r8_28 = r8_struct->f28;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x320) = r8_28;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x320) = r8_28;
         goto L_0xe86e203;
     }
 
@@ -2597,7 +2663,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r9d == 1 goto L_0xe86e1fa
     L_0xe86e1f0:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x308);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x308);
         std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 8);
         if (r9b != 1) {
             goto L_0xe86e7b0;
@@ -2613,9 +2679,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rcx != rdx goto L_0xe86e203
     L_0xe86e1fa:;
     {
-        void** rcx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x308);
+        void** rcx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x308);
         *rcx_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*rcx_ptr) + 0x48);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x310);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x310);
         if (*rcx_ptr == rdx) {
             goto L_0xe86e231;
         }
@@ -2642,9 +2708,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x30] == 4 goto L_0xe86e21e
     L_0xe86e203:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x308);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x320);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x310);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x308);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x320);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x310);
         std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rcx) + 8);
         if (r9b != 0) {
             goto L_0xe86e1f0;
@@ -2673,8 +2739,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e22d  movzx eax,word ptr [rcx+0x10]
     L_0xe86e21e:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x308);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x310);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x308);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x310);
         if (rcx == rdx) {
             goto L_0xe86e231;
         }
@@ -2682,7 +2748,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86dd81;
         }
         std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(rcx) + 0x10);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x300) = ax;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x300) = ax;
         goto L_0xe86e231;
     }
 
@@ -2728,37 +2794,37 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e1a0
     L_0xe86e231:;
     {
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x318);
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x318);
         auto* r12_struct = reinterpret_cast<sub_e86d7f0_r12*>(r12);
         std::uint32_t ecx = r12_struct->f18;
         std::uint8_t dl = r12_struct->f10;
-        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x300);
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84) = ax;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x88) = ecx;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x8C) = dl;
-        void* rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84);
+        std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x300);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x84) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x88) = ecx;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x8C) = dl;
+        void* rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x84);
         std::uint32_t eax = native::helpers::sub_c985870(rcx);
         std::uint32_t r14d = eax;
         std::uint8_t sil = r12_struct->f15;
         std::uint32_t edi = r12_struct->f18;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x5F) = sil;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x5F) = sil;
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp);
         void* rax1 = rbp_struct->f28;
         void* rcx1 = reinterpret_cast<void*>(rbp_struct->f40);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70) = rax1;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x78) = rcx1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70) = rax1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x78) = rcx1;
         void* rax2 = rbp_struct->f20;
         void* rcx2 = reinterpret_cast<void*>(rbp_struct->f38);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x60) = rax2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x68) = rcx2;
-        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x5F);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rax3;
-        void* rcx3 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x40);
-        std::uint32_t* rdx_reg = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2F0);
-        void* r8_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x60);
-        void* r9_reg = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x2F8);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x60) = rax2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x68) = rcx2;
+        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x5F);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rax3;
+        void* rcx3 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x40);
+        std::uint32_t* rdx_reg = *reinterpret_cast<std::uint32_t**>(reinterpret_cast<uintptr_t>(st) + 0x2F0);
+        void* r8_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x60);
+        void* r9_reg = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x2F8);
         native::helpers::sub_e86eef0(rcx3, rdx_reg, r8_reg, r9_reg, rax3);
-        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
+        void* rbp2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98);
         std::int8_t rcx_val = *reinterpret_cast<std::int8_t*>(reinterpret_cast<uintptr_t>(rbp2) + 0x18);
         if (rcx_val == 3) {
             goto L_0xe86e1a0;
@@ -2784,13 +2850,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rcx+0x62] != 0 goto L_0xe86e2f4
     L_0xe86e2e3:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rcx);
         std::uint16_t ax = rcx_struct->f62;
         if (ax == 0) {
             goto L_0xe86e311;
         }
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x330) = ax; // save eax
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x330) = ax; // save eax
         goto L_0xe86e2f4;
     }
 
@@ -2804,22 +2870,23 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e30f  jmp short 0xE86E387
     // -> if jmp goto L_0xe86e387
     L_0xe86e2f4:;
+    trace_lift("L_0xe86e2f4");
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x130);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x130);
         auto* rcx_struct = reinterpret_cast<sub_e86d7f0_rdi*>(rcx);
         void* rbx = reinterpret_cast<void*>(rcx_struct->f58);
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x330);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x330);
         std::uintptr_t rax = eax + eax * 4; // rax*5
         std::uintptr_t r14 = reinterpret_cast<uintptr_t>(rbx) + rax * 8;
         void* r12 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbp) + 0x20);
-        void* rbp_val = native::gameData<void*>(0xF4F01D8);
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34);
+        void* rbp_val = reinterpret_cast<void*>(native::imageBase() + 0xF4F01D8);
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34);
         // Save rbx, r14, r12, rbp_val, edi for loop
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x338) = rbx;
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x340) = r14;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x348) = r12;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x350) = rbp_val;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x358) = edi;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x338) = rbx;
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x340) = r14;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x348) = r12;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x350) = rbp_val;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x358) = edi;
         goto L_0xe86e387;
     }
 
@@ -2834,15 +2901,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if match goto L_0xe86e330
     L_0xe86e311:;
     {
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34);
-        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0xC0);
-        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(&rbp);
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34);
+        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0xC0);
+        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(st);
         void* stack_cookie_real = native::gameData<void*>(0x1230A0C0);
         if (reinterpret_cast<uintptr_t>(stack_cookie_real) != cookie_xor) {
             goto L_0xe86e7b5;
         }
         // and dil,1
-        edi = edi & 1;
+        edi = (edi & 0xFFFFFF00u) | (edi & 1u);
         // return value in eax
         std::uintptr_t ret_val = edi;
         // epilogue
@@ -2853,8 +2920,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     L_0xe86e7b5:; // stack cookie check failure
     {
         // Stack cookie mismatch: call __report_gsfailure (sub_e951550)
-        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0xC0);
-        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(&rbp);
+        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0xC0);
+        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(st);
         native::helpers::sub_e951550(cookie_xor);
         // sub_e951550 should not return; unreachable
         __assume(0);
@@ -2868,13 +2935,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rax+0x34] == 1 goto L_0xe86e390
     L_0xe86e387:;
     {
-        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x338);
+        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x338);
         void* rax = *reinterpret_cast<void**>(rbx);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         if (rax_struct->f34 != 1) {
             goto L_0xe86e37e;
         }
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360) = rax;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360) = rax;
         goto L_0xe86e390;
     }
 
@@ -2892,13 +2959,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rdx != r8 goto L_0xe86e3b1
     L_0xe86e390:;
     {
-        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x338);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
+        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x338);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
         std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x24);
         std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x25);
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         void* r10 = rax_struct->f28;
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
         auto* rsi_struct = reinterpret_cast<sub_e86d7f0_rsi*>(rsi);
         void* r8 = rsi_struct->f8;
         auto* r8_struct = reinterpret_cast<sub_e86d7f0_r9*>(r8);
@@ -2906,14 +2973,14 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         void* r8_2 = reinterpret_cast<void*>(r8_struct->f10);
         std::uint8_t r9b = 0; // will be set to rdx
         // Save cl, r13b, r10, rsi, r8, rdx, r8_2, r9b
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368) = cl;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369) = r13b;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x370) = r10;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x378) = rsi;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x380) = r8;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388) = rdx;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390) = r8_2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x398) = rdx; // r9 = rdx
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369) = r13b;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x370) = r10;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x378) = rsi;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x380) = r8;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388) = rdx;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390) = r8_2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x398) = rdx; // r9 = rdx
         if (rdx == r8_2) {
             goto L_0xe86e3f4;
         }
@@ -2926,8 +2993,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e3d7
     L_0xe86e3b1:;
     {
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x398) = rdx;
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x398) = rdx;
         goto L_0xe86e3d7;
     }
 
@@ -2951,9 +3018,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [r9+0x30] == 5 goto L_0xe86e3f4
     L_0xe86e3d7:;
     {
-        void* r9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x398);
-        void* r10 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x370);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
+        void* r9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x398);
+        void* r10 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x370);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
         std::uint8_t r11b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r9) + 8);
         if (r11b != 0) {
             goto L_0xe86e3c0;
@@ -2978,9 +3045,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if r9 != r8 goto L_0xe86e3ca (loop)
     L_0xe86e3ca:;
     {
-        void** r9_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x398);
+        void** r9_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x398);
         *r9_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*r9_ptr) + 0x48);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
         if (*r9_ptr == r8) {
             goto L_0xe86e470;
         }
@@ -3030,11 +3097,11 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e37e
     L_0xe86e3f4:;
     {
-        void* r9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x398);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
+        void* r9 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x398);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
         if (r9 == r8) {
             goto L_0xe86e470;
         }
@@ -3052,23 +3119,23 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         if (cl < 3) {
             r15d = cl;
         }
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = dx;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 5;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = r15d;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = 0;
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = dx;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 5;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = r15d;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = 0;
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         std::uint8_t key = r13b;
-        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         native::helpers::sub_e86f700(rcx, key, r8_reg);
         goto L_0xe86e37e;
     }
 
     L_0xe86e37e:; // loop continue
     {
-        void** rbx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x338);
-        std::uintptr_t r14 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x340);
+        void** rbx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x338);
+        std::uintptr_t r14 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<uintptr_t>(st) + 0x340);
         *rbx_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*rbx_ptr) + 0x28);
         if (reinterpret_cast<uintptr_t>(*rbx_ptr) == r14) {
             goto L_0xe86e315;
@@ -3078,14 +3145,14 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
 
     L_0xe86e315:; // loop end, return
     {
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x358);
-        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0xC0);
-        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(&rbp);
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x358);
+        void* stack_cookie_saved = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0xC0);
+        std::uintptr_t cookie_xor = reinterpret_cast<uintptr_t>(stack_cookie_saved) ^ reinterpret_cast<uintptr_t>(st);
         void* stack_cookie_real = native::gameData<void*>(0x1230A0C0);
         if (reinterpret_cast<uintptr_t>(stack_cookie_real) != cookie_xor) {
             goto L_0xe86e7b5;
         }
-        edi = edi & 1;
+        edi = (edi & 0xFFFFFF00u) | (edi & 1u);
         std::uintptr_t ret_val = edi;
         return ret_val;
     }
@@ -3101,28 +3168,29 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e486  movsxd rsi,[rbp+rsi*4]
     // 0xe86e48b  add rsi,rbp
     // 0xe86e48e  jmp rsi
-    // -> switch on rsi (0-4): case 0->L_0xe86e490, case 1->L_0xe86e4c6, case 2->L_0xe86e4df, case 3->L_0xe86e5a7, case 4->L_0xe86e653
+    // -> switch on rsi (0-4): case 0->L_0xe86e490, case 1->L_0xe86e653, case 2->L_0xe86e5a7, case 3->L_0xe86e622, case 4->L_0xe86e34a
     L_0xe86e470:;
+    trace_lift("L_0xe86e470");
     {
-        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x338);
+        void* rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x338);
         std::uint8_t sil = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x18);
         if (sil > 4) {
             goto L_0xe86dd81;
         }
-        std::uint32_t r9d = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369); // r13b
+        std::uint32_t r9d = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369); // r13b
         void* r11 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + 8);
         // Jump table at rbp + sil*4
         std::int32_t* jump_table = reinterpret_cast<std::int32_t*>(rbp);
         std::int32_t offset = jump_table[sil];
         void* target = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbp) + offset);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A0) = r11;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A8) = r9d;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0) = r11;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3A8) = r9d;
         switch (sil) {
             case 0: goto L_0xe86e490;
-            case 1: goto L_0xe86e4c6;
-            case 2: goto L_0xe86e4df;
-            case 3: goto L_0xe86e5a7;
-            case 4: goto L_0xe86e653;
+            case 1: goto L_0xe86e653;
+            case 2: goto L_0xe86e5a7;
+            case 3: goto L_0xe86e622;
+            case 4: goto L_0xe86e34a;
             default: goto L_0xe86dd81;
         }
     }
@@ -3141,15 +3209,16 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e4ad  jmp short 0xE86E4DF
     // -> if jmp goto L_0xe86e4df
     L_0xe86e490:;
+    trace_lift("L_0xe86e490");
     {
-        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A0);
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
         std::uint32_t r9d = *reinterpret_cast<std::uint32_t*>(r11);
         if ((r9d & 0x10000) != 0) {
             goto L_0xe86e6ce;
         }
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
         if (rdx != r8) {
             goto L_0xe86e4c6;
         }
@@ -3176,9 +3245,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if [rdx+0x30] == 6 goto L_0xe86e4df
     L_0xe86e4c6:;
     {
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388);
-        void* r10 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x370);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388);
+        void* r10 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x370);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
         std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdx) + 8);
         if (cl != 0) {
             goto L_0xe86e4b0;
@@ -3202,7 +3271,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if ecx == 1 goto L_0xe86e4b9
     L_0xe86e4b0:;
     {
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x3AC); // saved cl
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x3AC); // saved cl
         if (cl != 1) {
             goto L_0xe86e7b0;
         }
@@ -3217,9 +3286,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if rdx != r8 goto L_0xe86e4b9 (loop)
     L_0xe86e4b9:;
     {
-        void** rdx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388);
+        void** rdx_ptr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388);
         *rdx_ptr = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*rdx_ptr) + 0x48);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
         if (*rdx_ptr == r8) {
             goto L_0xe86e37e;
         }
@@ -3280,10 +3349,10 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e376
     L_0xe86e4df:;
     {
-        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x388);
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x390);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x388);
+        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x390);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
         if (rdx == r8) {
             goto L_0xe86e37e;
         }
@@ -3297,28 +3366,28 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         }
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
         std::uint16_t ax = rax_struct->f32;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x40) = ax;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84) = r13b;
-        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x40) = ax;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x84) = r13b;
+        void* rbp_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         auto* rbp_struct = reinterpret_cast<sub_e86d7f0_r9*>(rbp_val);
         void* rax1 = rbp_struct->f28;
         void* rcx1 = reinterpret_cast<void*>(rbp_struct->f40);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x70) = rax1;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x78) = rcx1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x70) = rax1;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x78) = rcx1;
         void* rax2 = rbp_struct->f20;
         void* rcx2 = reinterpret_cast<void*>(rbp_struct->f38);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x60) = rax2;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x68) = rcx2;
-        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x84);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x20) = rax3;
-        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x348);
-        std::uint32_t* rdx_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
-        void* r8_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x60);
-        void* r9_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp) + 0x70);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x60) = rax2;
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x68) = rcx2;
+        void* rax3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x84);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x20) = rax3;
+        void* r12 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x348);
+        std::uint32_t* rdx_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        void* r8_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x60);
+        void* r9_reg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(st) + 0x70);
         native::helpers::sub_e86eef0(r12, rdx_reg, r8_reg, r9_reg, rax3);
-        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x98);
+        void* rdi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x98);
         std::int8_t rcx_val = *reinterpret_cast<std::int8_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x18);
-        std::uint32_t* rdx_reg2 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint32_t* rdx_reg2 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         if (rcx_val == 2) {
             goto L_0xe86e58e;
         }
@@ -3327,17 +3396,17 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x18) = 2;
         L_0xe86e58e:;
         *reinterpret_cast<std::uint8_t*>(rdi) = r13b;
-        std::uint16_t ax2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x40);
+        std::uint16_t ax2 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x40);
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(rdi) + 2) = ax2;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(rdi) + 4) = si;
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x358) = edi;
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x358) = edi;
         goto L_0xe86e376;
     }
 
     L_0xe86e376:; // from case 2
     {
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
         goto L_0xe86e37e;
     }
 
@@ -3347,8 +3416,8 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // -> if jmp goto L_0xe86e376
     L_0xe86e7a2:;
     {
-        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x34);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x358) = edi;
+        std::uint32_t edi = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x34);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x358) = edi;
         goto L_0xe86e376;
     }
 
@@ -3392,28 +3461,33 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e61d  jmp 0xE86E787
     // -> if jmp goto L_0xe86e787
     L_0xe86e5a7:;
+    trace_lift("L_0xe86e5a7");
     {
-        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A0);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
         void* rdx = *reinterpret_cast<void**>(r11);
         if (rdx == nullptr) {
             goto L_0xe86e376;
         }
         void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx) + 0x18);
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
         if (rdx2 == nullptr) {
             goto L_0xe86e37e;
         }
         cl--;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368) = cl;
         if (cl > 2) {
             goto L_0xe86e37e;
         }
         std::uint32_t ecx = cl;
         std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(rdx2);
         std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdx2) + 2);
+        // Carried into L_0xe86e72f (case 3, r9d == 0).
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3B0) = rdx2;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x3B8) = r8w;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C0) = ecx;
         if (r9b == 0) {
             goto L_0xe86e72f;
         }
@@ -3424,11 +3498,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
             goto L_0xe86e37e;
         }
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
-        std::uint16_t ax = rax_struct->f32;
-        std::uint32_t edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r8w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 2;
+        shared_ax = rax_struct->f32;
+        shared_edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
+        shared_ecx = ecx;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r8w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 2;
         goto L_0xe86e787;
     }
 
@@ -3472,28 +3547,33 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e6c9  jmp 0xE86E787
     // -> if jmp goto L_0xe86e787
     L_0xe86e653:;
+    trace_lift("L_0xe86e653");
     {
-        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A0);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
         void* rdx = *reinterpret_cast<void**>(r11);
         if (rdx == nullptr) {
             goto L_0xe86e376;
         }
         void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdx) + 0x18);
-        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x138);
+        void* rsi = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x138);
         if (rdx2 == nullptr) {
             goto L_0xe86e37e;
         }
         cl--;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368) = cl;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368) = cl;
         if (cl > 2) {
             goto L_0xe86e37e;
         }
         std::uint32_t ecx = cl;
         std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(rdx2);
         std::uint8_t r9b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rdx2) + 2);
+        // Carried into L_0xe86e75c (case 4, r9d == 0).
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3B0) = rdx2;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x3B8) = r8w;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C0) = ecx;
         if (r9b == 0) {
             goto L_0xe86e75c;
         }
@@ -3507,9 +3587,9 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         shared_ax = rax_struct->f32;
         shared_edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
         shared_ecx = cl; // ecx = cl from line 3487
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r8w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 3;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r8w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 3;
         goto L_0xe86e787;
     }
 
@@ -3534,11 +3614,12 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e72a  jmp 0xE86E376
     // -> if jmp goto L_0xe86e376
     L_0xe86e6ce:;
+    trace_lift("L_0xe86e6ce");
     {
-        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3A0);
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x368);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
         std::uint32_t r9d = *reinterpret_cast<std::uint32_t*>(r11);
         std::uint16_t r9w = static_cast<std::uint16_t>(r9d);
         if (r9w == 0xFFFF) {
@@ -3548,15 +3629,15 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         std::uint16_t ax = rax_struct->f32;
         cl--;
         std::uint32_t ecx = cl;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r9w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 5;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = ax;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = ecx;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = 0;
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r9w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 5;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = ecx;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = 0;
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
         std::uint8_t key = r13b;
-        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         native::helpers::sub_e86f700(rcx, key, r8_reg);
         goto L_0xe86e376;
     }
@@ -3574,20 +3655,22 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e75a  jmp short 0xE86E787
     // -> if jmp goto L_0xe86e787
     L_0xe86e72f:;
+    trace_lift("L_0xe86e72f");
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
-        void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3B0); // saved rdx from case 3
-        std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x3B8); // saved r8w from case 3
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
+        void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3B0); // saved rdx from case 3
+        std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x3B8); // saved r8w from case 3
         if (r8w == 0xFFFF) {
             goto L_0xe86e37e;
         }
         auto* rax_struct = reinterpret_cast<sub_e86d7f0_rax*>(rax);
-        std::uint16_t ax = rax_struct->f32;
-        std::uint32_t edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r8w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 0;
+        shared_ax = rax_struct->f32;
+        shared_edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
+        shared_ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C0);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r8w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 0;
         goto L_0xe86e787;
     }
 
@@ -3607,12 +3690,13 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e79d  jmp 0xE86E456
     // -> if jmp goto L_0xe86e456
     L_0xe86e75c:;
+    trace_lift("L_0xe86e75c");
     {
-        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x360);
-        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
-        void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x3B0); // saved rdx from case 4
-        std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x3B8); // saved r8w from case 4
-        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x3C0); // saved ecx from case 4
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
+        void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3B0); // saved rdx from case 4
+        std::uint16_t r8w = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x3B8); // saved r8w from case 4
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x3C0); // saved ecx from case 4
         if (r8w == 0xFFFF) {
             goto L_0xe86e37e;
         }
@@ -3620,25 +3704,26 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
         shared_ax = rax_struct->f32;
         shared_edx = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rdx2) + 4);
         shared_ecx = ecx;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90) = r13b;
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x92) = r8w;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x94) = 1;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90) = r13b;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x92) = r8w;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x94) = 1;
         goto L_0xe86e787;
     }
 
     L_0xe86e787:;
+    trace_lift("L_0xe86e787");
     {
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x96) = shared_ax;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x98) = shared_ecx;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x9C) = shared_edx;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(st) + 0x96) = shared_ax;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x98) = shared_ecx;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x9C) = shared_edx;
         goto L_0xe86e456;
     }
 
     L_0xe86e456:; // from case 3/4 epilogue
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp) + 0x38);
-        std::uint8_t key = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x369);
-        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(&rbp) + 0x90);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
+        std::uint8_t key = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
+        std::uint32_t* r8_reg = reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
         native::helpers::sub_e86f700(rcx, key, r8_reg);
         goto L_0xe86e37e;
     }
@@ -3653,9 +3738,24 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e369  lea r8,[rsp+0x90]
     // 0xe86e371  call 0xE86FD80
     L_0xe86e34a:;
+    trace_lift("L_0xe86e34a");
     {
-        // This block is called from somewhere - need to trace back
-        // For now, mark as not reachable from main flow
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(r11);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        for (int idx = 0; idx < 16; idx++) {
+            dst[idx] = src[idx];
+        }
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x28) = rax;
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x20) = cl;
+        void* self = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x50);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
+        native::helpers::sub_e86fd80(self, rdx, dst,
+                                     reinterpret_cast<void*>(static_cast<uintptr_t>(r13b)),
+                                     reinterpret_cast<void*>(static_cast<uintptr_t>(cl)), rax);
         goto L_0xe86e376;
     }
 
@@ -3669,7 +3769,22 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     // 0xe86e641  lea r8,[rsp+0x90]
     // 0xe86e649  call 0xE86FB90
     L_0xe86e622:;
+    trace_lift("L_0xe86e622");
     {
+        void* r11 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x3A0);
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(r11);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x90);
+        for (int idx = 0; idx < 16; idx++) {
+            dst[idx] = src[idx];
+        }
+        void* rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x360);
+        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x28) = rax;
+        std::uint8_t cl = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x368);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x20) = cl;
+        void* self = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x38);
+        void* rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(st) + 0x48);
+        std::uint8_t r13b = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(st) + 0x369);
+        native::helpers::sub_e86fb90(self, rdx, dst, r13b);
         goto L_0xe86e376;
     }
 
@@ -3678,7 +3793,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     L_0xe86e7ab:;
     {
         native::helpers::sub_78ed0();
-        goto L_0xe86e37e;
+        goto L_0xe86e7b0;
     }
 
     // 0xe86e7b0: basic block 153 (boundary call)
@@ -3686,7 +3801,7 @@ uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, vo
     L_0xe86e7b0:;
     {
         native::helpers::sub_b432e0();
-        goto L_0xe86e37e;
+        goto L_0xe86e7b5;
     }
 
     } // function sub_e86d7f0

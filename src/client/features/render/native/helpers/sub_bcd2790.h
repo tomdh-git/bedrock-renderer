@@ -11,8 +11,8 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct RenderResourceState {
     std::uint8_t pad0x00[0x40];   // +0x00..+0x3F
-    void* bufferPtr;              // +0x40: read once at 0xbcd27b9
-    std::uint8_t pad0x48[0x8];    // +0x48..+0x4F
+    void* bufferPtr;              // +0x40: written 0 by the 16-byte store at 0xbcd27c5 (covers +0x40..+0x4F), never read
+    std::uint64_t pad0x48;        // +0x48: zeroed by the same 16-byte store at 0xbcd27c5
     std::uint64_t bufferSize;     // +0x50: written 0 at 0xbcd27c9
     std::uint64_t bufferEnd;      // +0x58: written 0xF at 0xbcd27d1
     std::uint8_t pad0x60[0x20];   // +0x60..+0x7F
@@ -27,6 +27,7 @@ struct RenderResourceState {
 #pragma pack(pop)
 
 static_assert(offsetof(RenderResourceState, bufferPtr) == 0x40, "state+0x40 field");
+static_assert(offsetof(RenderResourceState, pad0x48) == 0x48, "state+0x48 field");
 static_assert(offsetof(RenderResourceState, bufferSize) == 0x50, "state+0x50 field");
 static_assert(offsetof(RenderResourceState, bufferEnd) == 0x58, "state+0x58 field");
 static_assert(offsetof(RenderResourceState, emptyFlag) == 0x80, "state+0x80 field");

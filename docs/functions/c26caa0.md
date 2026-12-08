@@ -214,3 +214,16 @@ Not established by this function alone; the state byte, the one-shot flags and t
 - Prologue/epilogue quoted above are verbatim from the exe (`tools/rdis ... dis` / `tools/sigs/dumplist.py`).
 - All seven jump tables were decoded with `python tools/sigs/jt.py` and every target agrees with the rdis cfg block list.
 - Frame-slot list is the complete set of `[rbp+off]` / `[rsp+off]` references in the 1966-line listing (`C:/Users/Atomi/AppData/Local/Temp/opencode/c26caa0.lst`).
+
+## Chunk state (unit c01)
+
+- Chunk range: 0xc26dfb5..0xc26f21a (chunk 2 of 0xc26caa0)
+- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk2.cpp
+- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk2.h
+- All call qword ptr [0xF99FFA0] guard-dispatch reads replaced with direct vtable slot calls.
+- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26e4ab, 0xc26e52a, 0xc26e5a9, 0xc26ec28, 0xc26ecac, 0xc26ed30
+- LIFTCHECK OK 0xc26caa0 0xc26dfb5..0xc26f21a
+
+## Reversed source (complete) - unit c01
+
+See src/client/features/render/native/dragon/material_bin_async_loader_chunk2.cpp

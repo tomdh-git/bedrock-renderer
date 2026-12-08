@@ -100,9 +100,10 @@ static_assert(offsetof(RefCountedObject, weak_refcount) == 0xc, "RefCountedObjec
 static_assert(offsetof(RefCountedObject, field_10) == 0x10, "RefCountedObject+0x10 field");
 static_assert(sizeof(RefCountedObject) >= 0x18, "RefCountedObject sizeof lower bound");
 
-// Signature: takes ItemInHandState* in rcx, never returns (tail-calls or aborts)
+// Signature: takes ItemInHandState* in rcx; tail-calls sub_675e140 at game+0x675e140
+// (net effect: return to sub_675df40's caller) or aborts via the block-25 int3.
 // 0x675df40  push r15; 0x675df42  push r14; 0x675df44  push rsi; 0x675df45  push rdi
 // 0x675df46  push rbx; 0x675df47  sub rsp,0x30; 0x675df4b  mov rsi,rcx
-[[noreturn]] void sub_675df40(ItemInHandState* self);
+void sub_675df40(ItemInHandState* self);
 
 } // namespace native::helpers

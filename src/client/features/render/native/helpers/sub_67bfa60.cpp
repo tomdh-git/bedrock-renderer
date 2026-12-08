@@ -30,7 +30,8 @@ static_assert(offsetof(sub_67bfa60_rcx, f78) == 0x78, "sub_67bfa60 cpp layout ch
 // calls the pointer it loaded into RAX (a vtable slot) with rcx = the rsi
 // object; calls here go through that RAX value, never through sub_eea6040 by name.
 
-uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
+uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3,
+                      std::uint32_t a4) {
     // 0x67bfa60..0x67bfaae: basic block 0
     // 0x67bfa60  push rbp
     // 0x67bfa61  push rsi
@@ -58,8 +59,8 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     sub_67bfa60_rcx* dst = reinterpret_cast<sub_67bfa60_rcx*>(self);
     sub_67bfa60_rdx* src = reinterpret_cast<sub_67bfa60_rdx*>(source);
 
-    [[maybe_unused]] std::uint64_t frame_marker = 0xFFFFFFFFFFFFFFFFui64;   // [rbp+0x0] = -2
-    std::uint32_t eax_src;                                        // [rbp+0x40]: frame slot read, never written here
+    // [rbp+0x40] in the original = entry_rsp+0x28, the first stack argument a4.
+    // It is written into f90 (not left unchanged).
 
     dst->f0[0] = 0;
     dst->f0[1] = 0;
@@ -77,8 +78,7 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     dst->f70 = 0;
     dst->f78[0] = 0;
     dst->f78[1] = 0;
-    dst->f90 = eax_src;
-
+    dst->f90 = a4;                                          // [rbp+0x40] = stack arg a4
     sub_67bfa60_r9* r9obj = reinterpret_cast<sub_67bfa60_r9*>(src->f8);
     if (r9obj == nullptr) {
         goto L_0x67bfab3;
@@ -119,12 +119,11 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     void* src_f8 = reinterpret_cast<void*>(src->f8);
     dst->f78[1] = reinterpret_cast<std::uint64_t>(src_f8);
     dst->f88 = 0;
-    dst->f90 = eax_src;
-    void* local_out0 = nullptr;
-    void* local_out1 = nullptr;
+    dst->f90 = a4;                                          // [rbp+0x40] = stack arg a4
+    void* out[2] = { nullptr, nullptr };                    // [rbp-0x28]: out[0], [rbp-0x20]: out[1]
     uintptr_t ret_slot = reinterpret_cast<uintptr_t>(self); // [rbp-0x10] = rcx
-    sub_a79330(self, &local_out0, a2);
-    sub_67bfa60_rsi* rsi = reinterpret_cast<sub_67bfa60_rsi*>(local_out1);
+    sub_a79330(self, out, a2);
+    sub_67bfa60_rsi* rsi = reinterpret_cast<sub_67bfa60_rsi*>(out[1]);
     if (rsi == nullptr) {
         goto L_0x67bfb24;
     }
@@ -152,7 +151,6 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     // -> if (Dec rsi->fc) == 0 goto L_0x67bfb14
     L_0x67bfaff:; {
         sub_67bfa60_rax* vt = reinterpret_cast<sub_67bfa60_rax*>(rsi->f0);
-        (void)vt->f0;         // vtable slot 0 read
         reinterpret_cast<uintptr_t (*)(void*)>(vt->f0)(rsi);   // call qword ptr [0xF99FFA0] via RAX
         if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&rsi->fc)) != 0) {
             goto L_0x67bfb24;
@@ -168,7 +166,6 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     // -> if fallthrough goto L_0x67bfb24
     L_0x67bfb14:; {
         sub_67bfa60_rax* vt = reinterpret_cast<sub_67bfa60_rax*>(rsi->f0);
-        (void)vt->f8;         // vtable slot 8 read
         reinterpret_cast<uintptr_t (*)(void*)>(vt->f8)(rsi);   // call qword ptr [0xF99FFA0] via RAX
     }
     goto L_0x67bfb24;
@@ -209,7 +206,6 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     // -> if (Dec rsi2->fc) == 0 goto L_0x67bfb4c
     L_0x67bfb37:; {
         sub_67bfa60_rax* vt = reinterpret_cast<sub_67bfa60_rax*>(rsi2->f0);
-        (void)vt->f0;         // vtable slot 0 read
         reinterpret_cast<uintptr_t (*)(void*)>(vt->f0)(rsi2);   // call qword ptr [0xF99FFA0] via RAX
         if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(&rsi2->fc)) != 0) {
             goto L_0x67bfb5c;
@@ -225,7 +221,6 @@ uintptr_t sub_67bfa60(void* self, void* source, void* a2, std::uint16_t a3) {
     // -> if fallthrough goto L_0x67bfb5c
     L_0x67bfb4c:; {
         sub_67bfa60_rax* vt = reinterpret_cast<sub_67bfa60_rax*>(rsi2->f0);
-        (void)vt->f8;         // vtable slot 8 read
         reinterpret_cast<uintptr_t (*)(void*)>(vt->f8)(rsi2);   // call qword ptr [0xF99FFA0] via RAX
     }
     goto L_0x67bfb5c;

@@ -6,13 +6,14 @@
 #include <cstddef>
 #include <cstring>
 #include <intrin.h>
+#include <xmmintrin.h>
 
 // Forward declarations of callees (signatures [open], matched to call setup in the listing).
 namespace native::helpers {
 
-uintptr_t sub_6760450(void*, void*);
-uintptr_t sub_56b8630(void*);
-uintptr_t sub_e869ff0(void*, void*);
+uintptr_t sub_6760450(void*, void*, void*, void*);
+uintptr_t sub_56b8630(void*, void*, void*, void*);
+uintptr_t sub_e869ff0(void*, void*, void*, void*);
 uintptr_t sub_bc039a0(void*, void*, void*, void*);
 uintptr_t sub_568ad40(void*, void*);
 uintptr_t sub_bc04bb0(void*, void*, void*);
@@ -161,12 +162,17 @@ uintptr_t sub_bc37320(void* a1, void* a2, void* a3, void* a4) {
     std::uintptr_t rbx = reinterpret_cast<std::uintptr_t>(a4);
     std::uintptr_t r14 = reinterpret_cast<std::uintptr_t>(a2);
     std::uintptr_t rsi = reinterpret_cast<std::uintptr_t>(a1);
-    std::uintptr_t rdi = 0, rax = 0, rdx = 0, rcx = 0, r8 = 0, r9 = 0;
+    std::uintptr_t rdi = 0, rax = 0, rdx = 0, rcx = 0;
+    std::uintptr_t r8 = reinterpret_cast<std::uintptr_t>(a3);
+    std::uintptr_t r9 = reinterpret_cast<std::uintptr_t>(a4);
+    __m128 xmm0 = _mm_setzero_ps();
     struct u128 { std::uint64_t v[2]; };
     *reinterpret_cast<std::uintptr_t*>(rbp + 0xD28) = 0xFFFFFFFFFFFFFFFEui64;
+    *reinterpret_cast<std::uintptr_t*>(rbp + 0xD80) = 0x20050000ULL;
     rbp[0xA58] = 0xFF;
     rdi = reinterpret_cast<std::uintptr_t>(rbp + 0xA18);
-    sub_6760450(reinterpret_cast<void*>(rdi), reinterpret_cast<void*>(a3));
+    sub_6760450(reinterpret_cast<void*>(rdi), reinterpret_cast<void*>(a3),
+                reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     for (int i = 0; i < 9; ++i)
         *reinterpret_cast<u128*>(rbp + 0xA60 + i * 16) =
             *reinterpret_cast<const u128*>(r14 + i * 16);
@@ -187,11 +193,18 @@ uintptr_t sub_bc37320(void* a1, void* a2, void* a3, void* a4) {
         *reinterpret_cast<u128*>(rbp + 0x6B0) = z;
     }
     *reinterpret_cast<std::uintptr_t*>(rbp + 0x6C0) = 0;
-    rax = *reinterpret_cast<std::uintptr_t*>(rbx + 0x10) -
-          *reinterpret_cast<std::uintptr_t*>(rbx + 8);
-    rax >>= 3;
+    rax = static_cast<std::uintptr_t>(
+        static_cast<std::int64_t>(
+            *reinterpret_cast<std::uintptr_t*>(rbx + 0x10) -
+            *reinterpret_cast<std::uintptr_t*>(rbx + 8)) >> 3);
+    rdx = static_cast<std::uint64_t>(0xCCCCCCCCCCCCCCCDULL) * rax;
+    r8 = rbx + 8;
+    r9 = rbx + 0x10;
     rbp[0xD26] = 1;
-    sub_56b8630(reinterpret_cast<void*>(rbp + 0x6A8));
+    sub_56b8630(reinterpret_cast<void*>(rbp + 0x6A8),
+                reinterpret_cast<void*>(rdx),
+                reinterpret_cast<void*>(r8),
+                reinterpret_cast<void*>(r9));
     r14 = *reinterpret_cast<std::uintptr_t*>(rbp + 0xD80);
     *reinterpret_cast<void**>(rbp + 0x6C8) = *reinterpret_cast<void**>(rbx + 0x20);
     rbp[0x6E0] = 0xFF;
@@ -341,7 +354,8 @@ uintptr_t sub_bc37320(void* a1, void* a2, void* a3, void* a4) {
     rcx = reinterpret_cast<std::uintptr_t>(rbp + 0x2D0);
     rdx = r14 + 8;
     rbp[0xD27] = 1;
-    sub_e869ff0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    sub_e869ff0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
+                reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
     rax = *reinterpret_cast<std::uintptr_t*>(rbp + 0xD88) + 8;
     rcx = *reinterpret_cast<std::uintptr_t*>(r14 + 0x80);
     *reinterpret_cast<std::uintptr_t*>(rbp + 0x348) = rcx;

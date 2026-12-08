@@ -6,26 +6,25 @@
 namespace native::helpers {
 
 // Layout assertions (mirror of sub_6752c10.h) for liftcheck source-side verification
-static_assert(offsetof(sub_6752c10_rdx, f0) == 0x0, "sub_0x6752c10 rdx+0x0 field");
-static_assert(offsetof(sub_6752c10_rdx, f18) == 0x18, "sub_0x6752c10 rdx+0x18 field");
-static_assert(offsetof(sub_6752c10_rdx, f19) == 0x19, "sub_0x6752c10 rdx+0x19 field");
-static_assert(offsetof(sub_6752c10_rdx, f1a) == 0x1a, "sub_0x6752c10 rdx+0x1a field");
-static_assert(offsetof(sub_6752c10_rdx, f1b) == 0x1b, "sub_0x6752c10 rdx+0x1b field");
-static_assert(offsetof(sub_6752c10_rdx, f1c) == 0x1c, "sub_0x6752c10 rdx+0x1c field");
-static_assert(offsetof(sub_6752c10_rdx, f1d) == 0x1d, "sub_0x6752c10 rdx+0x1d field");
-static_assert(offsetof(sub_6752c10_rdx, f1e) == 0x1e, "sub_0x6752c10 rdx+0x1e field");
-static_assert(offsetof(sub_6752c10_rdx, f1f) == 0x1f, "sub_0x6752c10 rdx+0x1f field");
-static_assert(offsetof(sub_6752c10_rdx, weight) == 0x20, "sub_0x6752c10 rdx+0x20 field");
-static_assert(offsetof(sub_6752c10_rdx, f40) == 0x40, "sub_0x6752c10 rdx+0x40 field");
-static_assert(sizeof(sub_6752c10_rdx) >= 0x41, "sub_0x6752c10 rdx sizeof lower bound");
-static_assert(offsetof(sub_6752c10_r8, fa48) == 0xa48, "sub_0x6752c10 r8+0xa48 field");
-static_assert(offsetof(sub_6752c10_r8, fa58) == 0xa58, "sub_0x6752c10 r8+0xa58 field");
-static_assert(offsetof(sub_6752c10_r8, fa70) == 0xa70, "sub_0x6752c10 r8+0xa70 field");
-static_assert(sizeof(sub_6752c10_r8) >= 0xa78, "sub_0x6752c10 r8 sizeof lower bound");
-static_assert(offsetof(sub_6752c10_rbx, f8) == 0x8, "sub_0x6752c10 rbx+0x8 field");
-static_assert(offsetof(sub_6752c10_rbx, f10) == 0x10, "sub_0x6752c10 rbx+0x10 field");
-static_assert(offsetof(sub_6752c10_rbx, f14) == 0x14, "sub_0x6752c10 rbx+0x14 field");
-static_assert(sizeof(sub_6752c10_rbx) >= 0x18, "sub_0x6752c10 rbx sizeof lower bound");
+static_assert(offsetof(sub_6752c10_rdx, f0) == 0x0, "sub_0x6752c10 rdx f0");
+static_assert(offsetof(sub_6752c10_rdx, f18) == 0x18, "sub_0x6752c10 rdx f18");
+static_assert(offsetof(sub_6752c10_rdx, f1a) == 0x1a, "sub_0x6752c10 rdx f1a");
+static_assert(offsetof(sub_6752c10_rdx, f1b) == 0x1b, "sub_0x6752c10 rdx f1b");
+static_assert(offsetof(sub_6752c10_rdx, f1c) == 0x1c, "sub_0x6752c10 rdx f1c");
+static_assert(offsetof(sub_6752c10_rdx, f1d) == 0x1d, "sub_0x6752c10 rdx f1d");
+static_assert(offsetof(sub_6752c10_rdx, f1e) == 0x1e, "sub_0x6752c10 rdx f1e");
+static_assert(offsetof(sub_6752c10_rdx, f1f) == 0x1f, "sub_0x6752c10 rdx f1f");
+static_assert(offsetof(sub_6752c10_rdx, weight) == 0x20, "sub_0x6752c10 rdx weight");
+static_assert(offsetof(sub_6752c10_rdx, f40) == 0x40, "sub_0x6752c10 rdx f40");
+static_assert(sizeof(sub_6752c10_rdx) >= 0x41, "sub_0x6752c10 rdx sizeof");
+static_assert(offsetof(sub_6752c10_r8, fa48) == 0xa48, "sub_0x6752c10 r8 fa48");
+static_assert(offsetof(sub_6752c10_r8, fa58) == 0xa58, "sub_0x6752c10 r8 fa58");
+static_assert(offsetof(sub_6752c10_r8, fa70) == 0xa70, "sub_0x6752c10 r8 fa70");
+static_assert(sizeof(sub_6752c10_r8) >= 0xa78, "sub_0x6752c10 r8 sizeof");
+static_assert(offsetof(sub_6752c10_rbx, f8) == 0x8, "sub_0x6752c10 rbx f8");
+static_assert(offsetof(sub_6752c10_rbx, f10) == 0x10, "sub_0x6752c10 rbx f10");
+static_assert(offsetof(sub_6752c10_rbx, f14) == 0x14, "sub_0x6752c10 rbx f14");
+static_assert(sizeof(sub_6752c10_rbx) >= 0x18, "sub_0x6752c10 rbx sizeof");
 
 LIFT_FN(sub_6752c10, "sub_6752c10", 0x6752c10, sub_6752c10, nullptr);
 
@@ -39,7 +38,9 @@ LIFT_FN(sub_6752c10, "sub_6752c10", 0x6752c10, sub_6752c10, nullptr);
 // Ranges: every instruction of [0x6752c10, 0x6752de5) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
+float sub_6752c10(void* pad, sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
+    (void)pad;  // first param arrives in RCX, unused; a1 arrives in RDX, a2 in R8 per the game ABI
+
     // 0x6752c10..0x6752c1f: basic block 0
     // 0x6752c10  push r14
     // 0x6752c12  push rsi
@@ -49,7 +50,7 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
     // 0x6752c19  jne 0x6752DDF
     // -> if a1->f40 != 1 goto L_0x6752ddf
     if (a1->f40 != 1) {
-        // 0x6752ddf..0x6752de5: basic block 13 (early return path)
+        // 0x6752ddf..0x6752de4: basic block 13 (early return path)
         // 0x6752ddf  pop rbx
         // 0x6752de0  pop rdi
         // 0x6752de1  pop rsi
@@ -73,17 +74,17 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
         // 0x6752d09  movss xmm0,[rax+r8+0x44]
         // 0x6752d10  movss xmm1,[rax+rcx+0x44]
         // ... (SSE weighted sum, result in xmm0)
-        uint8_t* table_bytes = (uint8_t*)table;
-        float v18 = *(float*)(table_bytes + (uintptr_t)a1->f18 * 0x248 + 0x44);
-        float v19 = *(float*)(table_bytes + (uintptr_t)a1->f19 * 0x248 + 0x44);
-        float v1a = *(float*)(table_bytes + (uintptr_t)a1->f1a * 0x248 + 0x44);
-        float v1b = *(float*)(table_bytes + (uintptr_t)a1->f1b * 0x248 + 0x44);
-        float v1c = *(float*)(table_bytes + (uintptr_t)a1->f1c * 0x248 + 0x44);
-        float v1d = *(float*)(table_bytes + (uintptr_t)a1->f1d * 0x248 + 0x44);
-        float v1e = *(float*)(table_bytes + (uintptr_t)a1->f1e * 0x248 + 0x44);
-        float v1f = *(float*)(table_bytes + (uintptr_t)a1->f1f * 0x248 + 0x44);
+        float v18 = *(float*)((uint8_t*)table + (uintptr_t)a1->f18 * 0x248 + 0x44);
+        float v19 = *(float*)((uint8_t*)table + (uintptr_t)a1->f19 * 0x248 + 0x44);
+        float v1a = *(float*)((uint8_t*)table + (uintptr_t)a1->f1a * 0x248 + 0x44);
+        float v1b = *(float*)((uint8_t*)table + (uintptr_t)a1->f1b * 0x248 + 0x44);
+        float v1c = *(float*)((uint8_t*)table + (uintptr_t)a1->f1c * 0x248 + 0x44);
+        float v1d = *(float*)((uint8_t*)table + (uintptr_t)a1->f1d * 0x248 + 0x44);
+        float v1e = *(float*)((uint8_t*)table + (uintptr_t)a1->f1e * 0x248 + 0x44);
+        float v1f = *(float*)((uint8_t*)table + (uintptr_t)a1->f1f * 0x248 + 0x44);
 
-        float xmm0 = (a1->weight[0] * v18) + (a1->weight[1] * v19);
+        float xmm0 = a1->weight[0] * v18;
+        xmm0 += a1->weight[1] * v19;
         xmm0 += a1->weight[2] * v1a;
         xmm0 += a1->weight[3] * v1b;
         xmm0 += a1->weight[4] * v1c;
@@ -104,7 +105,7 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
     // 0x6752c5a  jmp short 0x6752C78
     uint64_t rcx = a2->fa70;
     uint64_t r9 = a2->fa48;
-    uint64_t* r8_table = (uint64_t*)a2->fa58;
+    uint64_t* bucket = (uint64_t*)a2->fa58;
     const uint64_t r11 = 0xBF29CE484222325ULL;
     const uint64_t rsi = 0x100000001B3ULL;
     float xmm0 = 0.0f;
@@ -142,9 +143,8 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
         r14 &= rcx;
         r14 <<= 4;
 
-        size_t bucket_idx = (size_t)(r14 >> 4);
-        uint64_t rbx_entry = r8_table[bucket_idx * 2 + 1];  // [r8 + r14 + 8] = bucket[hash].first
-
+        size_t bi = (size_t)(r14 >> 4);
+        uint64_t rbx_entry = bucket[bi * 2 + 1];
         if (rbx_entry != r9) {
             // 0x6752cb7..0x6752cbd: basic block 6
             // 0x6752cb7  cmp di,[rbx+0x10]
@@ -155,32 +155,31 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
                 // 0x6752ce2  je 0x6752C60
                 // 0x6752ce8  movss xmm1,[rbx+0x14]
                 // 0x6752ced  jmp 0x6752C60
-                if (rbx_entry != r9) {
-                    xmm1 = *(float*)((uint8_t*)rbx_entry + 0x14);
-                }
+                xmm1 = *(float*)((uint8_t*)rbx_entry + 0x14);
             } else {
                 // 0x6752cbd..0x6752cd0: basic block 7
                 // 0x6752cbd  mov r14,[r8+r14]
                 // 0x6752cc1  nop [rax+rax]
-                uint64_t head = r8_table[bucket_idx * 2];  // [r8 + r14] = bucket[hash].head
-                // 0x6752cd0..0x6752cd5: basic block 8
-                // 0x6752cd0  cmp rbx,r14
-                // 0x6752cd3  je short 0x6752C60
-                // 0x6752cd5  mov rbx,[rbx+8]
-                // 0x6752cd9  cmp di,[rbx+0x10]
-                // 0x6752cdd  jne short 0x6752CD0
+                uint64_t head = bucket[bi * 2];
+                uint64_t cur = rbx_entry;
                 while (true) {
-                    if (rbx_entry == head) break;  // full circle -> no match
-                    rbx_entry = *(uint64_t*)((uint8_t*)rbx_entry + 8);  // entry->next
-                    if (*(uint16_t*)((uint8_t*)rbx_entry + 0x10) == edi) break;  // match
+                    // 0x6752cd0..0x6752cd5: basic block 8
+                    // 0x6752cd0  cmp rbx,r14
+                    // 0x6752cd3  je short 0x6752C60
+                    if (cur == head) break;
+                    // 0x6752cd5  mov rbx,[rbx+8]
+                    // 0x6752cd9  cmp di,[rbx+0x10]
+                    // 0x6752cdd  jne short 0x6752CD0
+                    cur = *(uint64_t*)((uint8_t*)cur + 8);
+                    if (*(uint16_t*)((uint8_t*)cur + 0x10) == edi) break;
                 }
                 // 0x6752cdf..0x6752ce8: basic block 10
                 // 0x6752cdf  cmp rbx,r9
                 // 0x6752ce2  je 0x6752C60
                 // 0x6752ce8  movss xmm1,[rbx+0x14]
                 // 0x6752ced  jmp 0x6752C60
-                if (rbx_entry != head && rbx_entry != r9) {
-                    xmm1 = *(float*)((uint8_t*)rbx_entry + 0x14);
+                if (cur != head && cur != r9) {
+                    xmm1 = *(float*)((uint8_t*)cur + 0x14);
                 }
             }
         }
@@ -195,7 +194,7 @@ float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2) {
         xmm0 += xmm1 * a1->weight[r10];
     }
 
-    // 0x6752ddf..0x6752de5: basic block 13
+    // 0x6752ddf..0x6752de4: basic block 13
     // 0x6752ddf  pop rbx
     // 0x6752de0  pop rdi
     // 0x6752de1  pop rsi

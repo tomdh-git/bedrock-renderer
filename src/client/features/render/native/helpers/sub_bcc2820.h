@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for resolve vertex stream reference (3-way variant, layout override map), reverse-engineered from the disassembly
@@ -8,10 +11,6 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bcc2820_rcx {
     std::uint16_t f0;   // +0x00: std::uint16_t W
@@ -24,17 +23,16 @@ struct sub_bcc2820_rcx {
     std::uint8_t pad0x26[0x2];   // +0x26..+0x27 padding
     std::uint32_t f28;   // +0x28: std::uint32_t W
     std::uint16_t f2c;   // +0x2c: std::uint16_t W
-    // +0x2e: 16 bytes written via movups (4 xmm registers at 0x2e, 0x3e, 0x4e, 0x5e, plus one at 0x6e)
-    std::uint64_t f2e_lo;   // +0x2e: low 64 bits of first __m128i
-    std::uint64_t f2e_hi;   // +0x36: high 64 bits of first __m128i
-    std::uint64_t f3e_lo;   // +0x3e: low 64 bits of second __m128i
-    std::uint64_t f3e_hi;   // +0x46: high 64 bits of second __m128i
-    std::uint64_t f4e_lo;   // +0x4e: low 64 bits of third __m128i
-    std::uint64_t f4e_hi;   // +0x56: high 64 bits of third __m128i
-    std::uint64_t f5e_lo;   // +0x5e: low 64 bits of fourth __m128i
-    std::uint64_t f5e_hi;   // +0x66: high 64 bits of fourth __m128i
-    std::uint64_t f6e_lo;   // +0x6e: low 64 bits of fifth __m128i
-    std::uint64_t f6e_hi;   // +0x76: high 64 bits of fifth __m128i
+    std::uint64_t f2e_lo;   // +0x2e
+    std::uint64_t f2e_hi;   // +0x36
+    std::uint64_t f3e_lo;   // +0x3e
+    std::uint64_t f3e_hi;   // +0x46
+    std::uint64_t f4e_lo;   // +0x4e
+    std::uint64_t f4e_hi;   // +0x56
+    std::uint64_t f5e_lo;   // +0x5e
+    std::uint64_t f5e_hi;   // +0x66
+    std::uint64_t f6e_lo;   // +0x6e
+    std::uint64_t f6e_hi;   // +0x76
     std::uint8_t pad0x7e[0x2];   // +0x7e..+0x7f padding
     void* f80;   // +0x80: void* W
     std::uint8_t f88;   // +0x88: std::uint8_t W
@@ -43,7 +41,6 @@ struct sub_bcc2820_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_rdx {
     void* f0;   // +0x00: void* R
@@ -53,7 +50,6 @@ struct sub_bcc2820_rdx {
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_r8 {
     void* f0;   // +0x00: void* R
@@ -65,23 +61,21 @@ struct sub_bcc2820_r8 {
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_r9 {
-    std::uint64_t f0_lo;   // +0x00: low 64 bits of first __m128i
-    std::uint64_t f0_hi;   // +0x08: high 64 bits of first __m128i
-    std::uint64_t f10_lo;   // +0x10: low 64 bits of second __m128i
-    std::uint64_t f10_hi;   // +0x18: high 64 bits of second __m128i
-    std::uint64_t f20_lo;   // +0x20: low 64 bits of third __m128i
-    std::uint64_t f20_hi;   // +0x28: high 64 bits of third __m128i
-    std::uint64_t f30_lo;   // +0x30: low 64 bits of fourth __m128i
-    std::uint64_t f30_hi;   // +0x38: high 64 bits of fourth __m128i
-    std::uint64_t f40_lo;   // +0x40: low 64 bits of fifth __m128i
-    std::uint64_t f40_hi;   // +0x48: high 64 bits of fifth __m128i
+    std::uint64_t f0_lo;
+    std::uint64_t f0_hi;
+    std::uint64_t f10_lo;
+    std::uint64_t f10_hi;
+    std::uint64_t f20_lo;
+    std::uint64_t f20_hi;
+    std::uint64_t f30_lo;
+    std::uint64_t f30_hi;
+    std::uint64_t f40_lo;
+    std::uint64_t f40_hi;
 };
 #pragma pack(pop)
 
-// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_r15 {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding
@@ -94,13 +88,12 @@ struct sub_bcc2820_r15 {
     std::uint8_t pad0x58[0x8];   // +0x58..+0x5f padding
     void* f60;   // +0x60: void* R
     std::uint8_t pad0x68[0x10];   // +0x68..+0x77 padding
-    std::uint8_t f78;   // +0x78: std::uint8_t R
-    std::uint8_t pad0x79[0xf];   // +0x79..+0x87 padding
+    std::uint64_t f78;   // +0x78: 64-bit hash mask read by `and r12,[r15+0x78]`
+    std::uint8_t pad0x80[0x8];   // +0x80..+0x87 padding
     std::uint8_t f88;   // +0x88: std::uint8_t R
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_rax {
     void* f0;   // +0x00: void* R
@@ -113,7 +106,6 @@ struct sub_bcc2820_rax {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bcc2820_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding
@@ -134,7 +126,6 @@ struct sub_bcc2820_rsp {
 };
 #pragma pack(pop)
 
-// sizeof lower bounds
 static_assert(offsetof(sub_bcc2820_rcx, f0) == 0x0, "sub_0xbcc2820 rcx+0x0 field");
 static_assert(offsetof(sub_bcc2820_rcx, f8) == 0x8, "sub_0xbcc2820 rcx+0x8 field");
 static_assert(offsetof(sub_bcc2820_rcx, f10) == 0x10, "sub_0xbcc2820 rcx+0x10 field");
@@ -197,14 +188,12 @@ static_assert(offsetof(sub_bcc2820_rsp, f90) == 0x90, "sub_0xbcc2820 rsp+0x90 fi
 static_assert(offsetof(sub_bcc2820_rsp, f98) == 0x98, "sub_0xbcc2820 rsp+0x98 field");
 static_assert(sizeof(sub_bcc2820_rsp) >= 0x99, "sub_0xbcc2820 rsp sizeof lower bound");
 
-// External callees (forward declarations for functions not in the lift set)
-extern "C" void sub_78ed0();
-extern "C" void sub_1166e0();
+extern "C" void sub_78ed0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_1166e0(void* rcx, void* rdx, void* r8, void* r9);
 extern "C" void sub_e943178(void* rcx);
 extern "C" void sub_e94319c(void* rcx);
-extern "C" void sub_eec6040(void* rcx, std::uint32_t edx);  // Called via [0xF99FFA0]
+extern "C" void sub_eec6040(void* rcx, std::uint32_t edx);
 
-// Signature (x64 Microsoft ABI): rcx=a0, rdx=a1, r8=a2, r9=a3
 std::uintptr_t sub_bcc2820(sub_bcc2820_rcx* a0, sub_bcc2820_rdx* a1, sub_bcc2820_r8* a2, sub_bcc2820_r9* a3);
 
 } // namespace native::helpers

@@ -378,3 +378,7 @@ The function uses `sub_e943178`/`sub_e94319c` for frame setup/teardown on `a1+0x
 All callees in lift set: sub_abd50 (0xabd50), sub_5f6920 (0x5f6920).
 Boundary callees: sub_e943178, sub_e94319c, sub_eec59f0, sub_eec5a00, sub_eec5a10, sub_c2a2d30.
 Indirect calls via 0xF99FFA0 resolve to MSVCP140 destructors/deallocators.
+## Reversed source (complete)
+- Lift source: src/client/features/render/native/helpers/sub_c29cbd0.cpp
+- Layout checks: offsetof static_asserts for every touched field are in src/client/features/render/native/helpers/sub_c29cbd0.h
+

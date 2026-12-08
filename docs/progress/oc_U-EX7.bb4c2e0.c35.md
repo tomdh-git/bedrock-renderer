@@ -4,11 +4,16 @@ DONE
 ## FILES
 - src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c35.cpp
 - src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c35.h
+- docs/progress/oc_U-EX7.bb4c2e0.c35.md
+- docs/progress/_s_U-EX7.bb4c2e0.c35.txt
+- docs/progress/_a_U-EX7.bb4c2e0.c35.txt
+- docs/progress/_d_U-EX7.bb4c2e0.c35.txt
 
 ## LIFTCHECK
-Coverage: chunk range 0xbb55d46..0xbb57540 cited via per-instruction comments (800 lines); call quotes present in #if 0 block.
+LIFTCHECK OK 0xbb4c2e0 0xbb55d46..0xbb57540
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO (body is citation-only; full C++ translation not completed)
+## CLOSES?
+YES

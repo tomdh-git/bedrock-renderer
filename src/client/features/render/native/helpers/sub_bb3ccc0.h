@@ -1,82 +1,67 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bb3ccc0, reverse-engineered from the disassembly
-// of [0xbb3ccc0, 0xbb3cd92), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0xbb3ccc0, 0xbb3cd92), Minecraft Windows 1.26.62.01. Offsets, widths and
+// signedness come straight from the instruction operands.
+// One struct per base register that is dereferenced (rcx/rdx/r8 and the result
+// pointer in rax). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rcx (the caller's "self" object).
 #pragma pack(push, 1)
 struct sub_bb3ccc0_rcx {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    void* f8;                    // +0x08: void* R  (R cited: 0xbb3ccdb:lea rdx,[rcx+8])
-    std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    void* f18;                   // +0x18: void* R  (R cited: 0xbb3cd24:cmp rcx,[rdi+0x10] -- rdi is rcx)
-    std::uint8_t pad0x20[0x8];   // +0x20..+0x27 padding (no observed access)
-    void* f28;                   // +0x28: void* R  (R cited: 0xbb3cd18:mov rdx,[rdi+0x28])
+    void* f8;                    // +0x08: array header address (0xbb3ccdb: lea rdx,[rcx+8])
+    void* f10;                   // +0x10: compared with result.f0 (0xbb3cd24: cmp rcx,[rdi+0x10])
+    std::uint8_t pad0x18[0x10];  // +0x18..+0x27 padding
+    void* f28;                   // +0x28: fallback pointer (0xbb3cd18: mov rdx,[rdi+0x28])
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rdx (the function's a1 output slot).
 #pragma pack(push, 1)
 struct sub_bb3ccc0_rdx {
-    std::uint64_t f0[2];         // +0x00: std::uint64_t[2] W  (W cited: 0xbb3cd3f:movups, 0xbb3cd5a:W)
-    std::uint8_t f10;            // +0x10: std::uint8_t W  (W cited: 0xbb3cd63:W)
+    std::uint64_t f0[2];         // +0x00..+0x0f: zeroed (0xbb3cd3f) then result pointer/ref (0xbb3cd5a)
+    std::uint8_t f10;            // +0x10: success flag (0xbb3cd63)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r8 (the function's a2 input).
 #pragma pack(push, 1)
 struct sub_bb3ccc0_r8 {
-    void* f0;                    // +0x00: void* R  (R cited: 0xbb3ccdf:mov rax,[r8])
+    void* f0;                    // +0x00: read at 0xbb3ccdf (mov rax,[r8])
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function, result of sub_bc090b0) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for the pointer returned by sub_bc090b0 (base register rax).
 #pragma pack(push, 1)
 struct sub_bb3ccc0_rax {
-    void* f0;                    // +0x00: void* R  (R cited: 0xbb3cd57:mov rax,[rax])
-    void* f8;                    // +0x08: void* R  (R cited: 0xbb3cd42:mov rcx,[rax+8], 0xbb3cd4f:mov rcx,[rax+8])
+    void* f0;                    // +0x00: read at 0xbb3cd57 (mov rax,[rax])
+    void* f8;                    // +0x08: read at 0xbb3cd42 / 0xbb3cd4f
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for the stack frame of this function.
 #pragma pack(push, 1)
 struct sub_bb3ccc0_rsp {
-    std::uint8_t pad0x00[0x20];  // +0x00..+0x1f padding (no observed access)
-    void* f20;                   // +0x20: void* R/W  (W cited: 0xbb3cce2, R cited: 0xbb3ccf1)
-    std::uint8_t f28;            // +0x28: std::uint8_t W  (W cited: 0xbb3cce7)
+    std::uint8_t pad0x00[0x20];  // +0x00..+0x1f padding
+    void* f20;                   // +0x20: key payload (0xbb3cce2 W, 0xbb3ccf1 R)
+    std::uint8_t f28;            // +0x28: key flag (0xbb3cce7 W)
     std::uint8_t pad0x29[0x7];   // +0x29..+0x2f padding
-    void* f30;                   // +0x30: void* R  (R cited: 0xbb3ccfb) -- sub_bc090b0 output.f0
-    void* f38;                   // +0x38: void* R  (R cited: 0xbb3cd00) -- sub_bc090b0 output.f8
-    void* f40;                   // +0x40: void* R  (R cited: 0xbb3cd05) -- sub_bc090b0 output.f10
-    void* f48;                   // +0x48: void* R  (R cited: 0xbb3cd0d) -- sub_bc090b0 output.f18
-    std::uintptr_t f50;          // +0x50: std::uintptr_t R/W  (W cited: 0xbb3ccd6, R cited: 0xbb3cd66, 0xbb3cd84)
+    void* f30;                   // +0x30: sub_bc090b0 output.f0 (0xbb3ccfb R)
+    void* f38;                   // +0x38: sub_bc090b0 output.f8 (0xbb3cd00 R)
+    void* f40;                   // +0x40: sub_bc090b0 output.f10 (0xbb3cd05 R)
+    void* f48;                   // +0x48: sub_bc090b0 output.f18 (0xbb3cd0d R)
+    std::uintptr_t f50;          // +0x50: saved stack cookie (0xbb3ccd6 W, 0xbb3cd66 R)
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
-
 static_assert(offsetof(sub_bb3ccc0_rcx, f8) == 0x8, "sub_0xbb3ccc0 rcx+0x8 field");
-static_assert(offsetof(sub_bb3ccc0_rcx, f18) == 0x18, "sub_0xbb3ccc0 rcx+0x18 field");
+static_assert(offsetof(sub_bb3ccc0_rcx, f10) == 0x10, "sub_0xbb3ccc0 rcx+0x10 field");
 static_assert(offsetof(sub_bb3ccc0_rcx, f28) == 0x28, "sub_0xbb3ccc0 rcx+0x28 field");
 static_assert(sizeof(sub_bb3ccc0_rcx) >= 0x30, "sub_0xbb3ccc0 rcx sizeof lower bound");
 

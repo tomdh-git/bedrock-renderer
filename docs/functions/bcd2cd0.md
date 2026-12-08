@@ -576,3 +576,10 @@ The following facts could not be derived by the scaffold and are [open] decision
 ## Reversed source (complete)
 
 Lift completed; see sub_bcd2cd0.cpp.
+
+## Reversed source (complete)
+src/client/features/render/native/helpers/sub_bcd2cd0.cpp holds the lift; its offsetof static_assert layout checks are in sub_bcd2cd0.h.
+
+## Reversed source (complete)
+- src/client/features/render/native/helpers/sub_bcd2cd0.cpp holds the lift for 0xbcd2cd0.
+- offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcd2cd0.h.

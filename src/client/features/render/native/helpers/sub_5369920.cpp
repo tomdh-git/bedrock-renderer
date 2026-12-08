@@ -94,10 +94,10 @@ void sub_5369920(void* self, void* itemData) {
     // mov rcx, [rdx+rcx*8]
     // cmp eax, [rcx+4]
     // jg short 0x53699DA
-    std::uint32_t globalCounter = gdata<std::uint32_t>(data_129c5d18_rva);
+    std::int32_t globalCounter = gdata<std::int32_t>(data_129c5d18_rva);
     std::uint32_t tlsIndex = gdata<std::uint32_t>(data_128767c8_rva);
     void* tlsArray = *reinterpret_cast<void**>(__readgsqword(0x58) + tlsIndex * 8);
-    std::uint32_t threadValue = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(tlsArray) + 4);
+    std::int32_t threadValue = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uintptr_t>(tlsArray) + 4);
 
     if (globalCounter > threadValue) {
         goto L_0x53699da;

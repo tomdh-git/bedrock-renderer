@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_67ccf50, reverse-engineered from the disassembly
@@ -8,101 +10,54 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, reversed name/meaning]
+// Struct for base register rdx (a1, the input array object) [proven base, reversed name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
 #pragma pack(push, 1)
-struct sub_67ccf50_rcx {
-    void* f0;   // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 2,slot 4  (R/W cited: 0x67ccf87:R, 0x67ccfe3:R, 0x67cd02a:R, 0x67cd037:W)
+struct ArrayObject {
+    std::uint64_t dataBegin;   // +0x00: std::uint64_t R  (cited: 0x67ccf9c)
+    std::uint64_t dataEnd;     // +0x08: std::uint64_t R  (cited: 0x67ccf9f)
+    std::uint8_t pad0x10[0x40]; // +0x10..+0x4f padding (no observed access)
+    void* context;             // +0x50: void* R // context object for vtable calls (cited: 0x67ccf7e)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, reversed name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
+// Struct for base register r8 (a2, float comparison value) [proven base, reversed name/meaning]
 #pragma pack(push, 1)
-struct sub_67ccf50_rdx {
-    std::uint64_t f0;   // +0x00: std::uint64_t R  (R/W cited: 0x67ccf9c:R)
-    std::uint64_t f8;   // +0x08: std::uint64_t R  (R/W cited: 0x67ccf9f:R)
-    std::uint8_t pad0x10[0x40];   // +0x10..+0x4f padding (no observed access)
-    void* f50;   // +0x50: void* R // vtable-call slot(s) slot 0  (R/W cited: 0x67ccf7e:R)
+struct FloatArg {
+    float value;               // +0x00: float R  (cited: 0x67ccfcc)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, reversed name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
+// Struct for the context object's vtable (pointed to by ArrayObject::context) [proven base, reversed name/meaning]
+// The context object's first member is a vtable pointer. The vtable is an array of function pointers.
 #pragma pack(push, 1)
-struct sub_67ccf50_r8 {
-    float f0;   // +0x00: float R  (R/W cited: 0x67ccfcc:R)
-};
-#pragma pack(pop)
-
-// Struct for base register rax (dereferenced in this function) [proven base, reversed name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
-#pragma pack(push, 1)
-struct sub_67ccf50_rax {
-    void* f0;   // +0x00: void* R // vtable-call slot(s) slot 2,slot 4  (R/W cited: 0x67ccf8a:R)
-    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
-    void* f10;   // +0x10: void* R // vtable-call slot(s) slot 4  (R/W cited: 0x67ccfe6:R)
-    std::uint8_t pad0x18[0x8];   // +0x18..+0x1f padding (no observed access)
-    std::uint64_t f20;   // +0x20: std::uint64_t R  (R/W cited: 0x67cd02d:R)
-};
-#pragma pack(pop)
-
-// Struct for base register rbp (dereferenced in this function) [proven base, reversed name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
-#pragma pack(push, 1)
-struct sub_67ccf50_rbp {
-    std::uint64_t f0;   // +0x00: std::uint64_t W  (R/W cited: 0x67ccf65:W)
-};
-#pragma pack(pop)
-
-// Struct for base register rsp (dereferenced in this function) [proven base, reversed name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reversed field meanings.
-#pragma pack(push, 1)
-struct sub_67ccf50_rsp {
-    std::uint8_t pad0x00[0x70];   // +0x00..+0x6f padding (no observed access)
-    std::uint8_t f70;   // +0x70: std::uint8_t R  (R/W cited: 0x67ccf60:R)
+struct ContextVTable {
+    void* slot0;               // +0x00: void* R // vtable[0] - initializes local context (cited: 0x67ccf8a)
+    void* slot1;               // +0x08: void* R // unused
+    void* slot2;               // +0x10: void* R // vtable[2] - loop comparison (cited: 0x67ccfe6)
+    void* slot3;               // +0x18: void* R // unused
+    void* slot4;               // +0x20: void* R // vtable[4] - release (cited: 0x67cd02d)
 };
 #pragma pack(pop)
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(ArrayObject, dataBegin) == 0x0, "sub_67ccf50 a1+0x0 field");
+static_assert(offsetof(ArrayObject, dataEnd) == 0x8, "sub_67ccf50 a1+0x8 field");
+static_assert(offsetof(ArrayObject, context) == 0x50, "sub_67ccf50 a1+0x50 field");
+static_assert(sizeof(ArrayObject) >= 0x58, "sub_67ccf50 a1 sizeof lower bound");
 
-static_assert(offsetof(sub_67ccf50_rcx, f0) == 0x0, "sub_0x67ccf50 rcx+0x0 field");
-static_assert(sizeof(sub_67ccf50_rcx) >= 0x8, "sub_0x67ccf50 rcx sizeof lower bound");
+static_assert(offsetof(FloatArg, value) == 0x0, "sub_67ccf50 a2+0x0 field");
+static_assert(sizeof(FloatArg) >= 0x4, "sub_67ccf50 a2 sizeof lower bound");
 
-static_assert(offsetof(sub_67ccf50_rdx, f0) == 0x0, "sub_0x67ccf50 rdx+0x0 field");
-static_assert(offsetof(sub_67ccf50_rdx, f8) == 0x8, "sub_0x67ccf50 rdx+0x8 field");
-static_assert(offsetof(sub_67ccf50_rdx, f50) == 0x50, "sub_0x67ccf50 rdx+0x50 field");
-static_assert(sizeof(sub_67ccf50_rdx) >= 0x58, "sub_0x67ccf50 rdx sizeof lower bound");
+static_assert(offsetof(ContextVTable, slot0) == 0x0, "sub_67ccf50 vtable+0x0 field");
+static_assert(offsetof(ContextVTable, slot2) == 0x10, "sub_67ccf50 vtable+0x10 field");
+static_assert(offsetof(ContextVTable, slot4) == 0x20, "sub_67ccf50 vtable+0x20 field");
+static_assert(sizeof(ContextVTable) >= 0x28, "sub_67ccf50 vtable sizeof lower bound");
 
-static_assert(offsetof(sub_67ccf50_r8, f0) == 0x0, "sub_0x67ccf50 r8+0x0 field");
-static_assert(sizeof(sub_67ccf50_r8) >= 0x4, "sub_0x67ccf50 r8 sizeof lower bound");
-
-static_assert(offsetof(sub_67ccf50_rax, f0) == 0x0, "sub_0x67ccf50 rax+0x0 field");
-static_assert(offsetof(sub_67ccf50_rax, f10) == 0x10, "sub_0x67ccf50 rax+0x10 field");
-static_assert(offsetof(sub_67ccf50_rax, f20) == 0x20, "sub_0x67ccf50 rax+0x20 field");
-static_assert(sizeof(sub_67ccf50_rax) >= 0x28, "sub_0x67ccf50 rax sizeof lower bound");
-
-static_assert(offsetof(sub_67ccf50_rbp, f0) == 0x0, "sub_0x67ccf50 rbp+0x0 field");
-static_assert(sizeof(sub_67ccf50_rbp) >= 0x8, "sub_0x67ccf50 rbp sizeof lower bound");
-
-static_assert(offsetof(sub_67ccf50_rsp, f70) == 0x70, "sub_0x67ccf50 rsp+0x70 field");
-static_assert(sizeof(sub_67ccf50_rsp) >= 0x71, "sub_0x67ccf50 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI): exact argument and return types are reversed from
-// the prologue and the observed reads/writes/calls.
-// 0x67ccf50  push rbp; 0x67ccf51  push r15; 0x67ccf53  push r14; 0x67ccf55  push r13
-uintptr_t sub_67ccf50(void* self);   // reversed signature; return and arg types per listing evidence
+// Signature (x64 Microsoft ABI): exact argument and return types from the prologue.
+// rcx = a0 (output pointer), rdx = a1 (ArrayObject*), r8 = a2 (FloatArg*)
+uintptr_t sub_67ccf50(void* a0, ArrayObject* a1, FloatArg* a2);
 
 } // namespace native::helpers

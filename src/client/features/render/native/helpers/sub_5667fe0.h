@@ -1,14 +1,16 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_5667fe0, reverse-engineered from the disassembly
 // of [0x5667fe0, 0x56684f5), Minecraft Windows 1.26.62.01. Offsets and widths
 // come straight from the instruction operands; field NAMES are descriptive, not
-// proven identifiers. One struct per base register that is dereferenced. The
-// structs are packed (#pragma pack(1)) so every declared field sits exactly at
-// its observed offset and offsetof() matches it. sizeof is a lower bound, not an
-// exact size, because the real object may have unobserved trailing padding.
+// proven identifiers. One struct per dereferenced base register. The structs are
+// packed (#pragma pack(1)) so every declared field sits exactly at its observed
+// offset and offsetof() matches it. sizeof is a lower bound, not an exact size.
 
 // Layout for base register rsi: output object written at [rsi+0x0] .. [rsi+0x42]
 #pragma pack(push, 1)
@@ -45,16 +47,32 @@ struct sub_5667fe0_r15 {
 #pragma pack(pop)
 
 // Stack object built by sub_79580 at [rbp-0x18]: [obj+0x0] pointer/SSO buffer,
-// [obj+0x10] size, [obj+0x18] capacity. Matches the [rbp-8] (size) and [rbp]
-// (capacity) reads of the listing.
+// [obj+0x10] size, [obj+0x18] capacity.
 #pragma pack(push, 1)
 struct sub_5667fe0_string {
     union {
         char* ptr;
         char buf[16];
-    } bx;               // +0x00: pointer or inline SSO buffer
+    } bx;                   // +0x00: pointer or inline SSO buffer
     std::uint64_t size;     // +0x10: u64 R  (read as [rbp-8])
-    std::uint64_t capacity; // +0x18: u64 R  (read as [rbp], compared against 0x10)
+    std::uint64_t capacity; // +0x18: u64 R  (read as [rbp], compared with 0x10)
+};
+#pragma pack(pop)
+
+// Stack value object passed by pointer (r8) to sub_5698290, 0x1C bytes.
+// The three calls differ only in the dword at +0x04 (0x1C, 0xA, 0xC).
+#pragma pack(push, 1)
+struct sub_5667fe0_key {
+    std::uint16_t param0;    // +0x00: u16 W = a3      (0x566809b: [rbp-0x18] = r14w)
+    std::uint16_t param1;    // +0x02: u16 W = a4      (0x56680a0: [rbp-0x16] = bx)
+    std::uint32_t kind;      // +0x04: u32 W = 0x1C/0xA/0xC (0x56680a4 / 0x56680d4 / 0x5668104)
+    std::uint16_t zero08;    // +0x08: u16 W = 0       (0x5668087: word [rbp-0x10] = 0)
+    std::uint8_t pad0a[2];   // +0x0A..0x0B: not written by the original
+    std::uint32_t zero0c;    // +0x0C: u32 W = 0       (0x566807c: dword [rbp-0xC] = 0)
+    std::uint8_t zero10;     // +0x10: u8 W = 0        (0x5668083: byte [rbp-8] = 0)
+    std::uint8_t pad11[3];   // +0x11..0x13: not written by the original
+    std::uint32_t one14;     // +0x14: u32 W = 1       (0x566808d/0x5668097: qword [rbp-4] = 0x300000001)
+    std::uint32_t three18;   // +0x18: u32 W = 3       (high half of that qword)
 };
 #pragma pack(pop)
 
@@ -83,8 +101,18 @@ static_assert(offsetof(sub_5667fe0_string, size) == 0x10, "sub_0x5667fe0 string+
 static_assert(offsetof(sub_5667fe0_string, capacity) == 0x18, "sub_0x5667fe0 string+0x18 field");
 static_assert(sizeof(sub_5667fe0_string) >= 0x20, "sub_0x5667fe0 string sizeof lower bound");
 
+static_assert(offsetof(sub_5667fe0_key, param0) == 0x0, "sub_0x5667fe0 key+0x0 field");
+static_assert(offsetof(sub_5667fe0_key, param1) == 0x2, "sub_0x5667fe0 key+0x2 field");
+static_assert(offsetof(sub_5667fe0_key, kind) == 0x4, "sub_0x5667fe0 key+0x4 field");
+static_assert(offsetof(sub_5667fe0_key, zero08) == 0x8, "sub_0x5667fe0 key+0x8 field");
+static_assert(offsetof(sub_5667fe0_key, zero0c) == 0xc, "sub_0x5667fe0 key+0xc field");
+static_assert(offsetof(sub_5667fe0_key, zero10) == 0x10, "sub_0x5667fe0 key+0x10 field");
+static_assert(offsetof(sub_5667fe0_key, one14) == 0x14, "sub_0x5667fe0 key+0x14 field");
+static_assert(offsetof(sub_5667fe0_key, three18) == 0x18, "sub_0x5667fe0 key+0x18 field");
+static_assert(sizeof(sub_5667fe0_key) >= 0x1c, "sub_0x5667fe0 key sizeof lower bound");
+
 // Signature (x64 Microsoft ABI): RCX = output object, RDX = render context,
 // R8D = key low u16, R9D = key second u16. Returns sub_5698290 call #3 result.
-uintptr_t sub_5667fe0(sub_5667fe0_rsi* output, void* renderCtx, std::uint32_t a3, std::uint32_t a4);
+std::uintptr_t sub_5667fe0(sub_5667fe0_rsi* output, void* renderCtx, std::uint32_t a3, std::uint32_t a4);
 
 } // namespace native::helpers

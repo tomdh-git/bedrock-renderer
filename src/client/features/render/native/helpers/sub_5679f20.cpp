@@ -4,6 +4,8 @@
 #include "client/features/render/native/helpers/sub_567a0e0.h"
 #include "client/features/render/native/helpers/sub_567a7b0.h"
 
+#include <cstdint>
+#include <cstddef>
 
 namespace native::helpers {
 
@@ -12,8 +14,11 @@ static_assert(offsetof(sub_5679f20_rcx, f40) == 0x40, "sub_0x5679f20 rcx+0x40 fi
 static_assert(sizeof(sub_5679f20_rcx) >= 0x58, "sub_0x5679f20 rcx sizeof lower bound");
 
 // Boundary callees (proven boundary: sub_42a4c0 stl, sub_9bc830 alloc).
-extern "C" void sub_42a4c0(std::uint8_t* a1, void** a2);
-extern "C" void sub_9bc830(std::uint64_t allocSize);
+// sub_42a4c0 takes rcx=&a0->f20, rdx=a0->f28 (leftover register value, read by
+// the callee), r8=&saved. Every register up to the last one read must have a
+// parameter, otherwise later arguments land in the wrong register.
+void sub_42a4c0(std::uint8_t* a1, void* a2, void** a3);
+void sub_9bc830(std::uintptr_t allocSize);
 
 LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
 
@@ -38,10 +43,20 @@ uintptr_t sub_5679f20(void* self) {
     void* node = nullptr;
     void* saved = nullptr;
     void** savedp = &saved;
-    void* rbx = nullptr;
     void* r14v = nullptr;
-    void* a0next = nullptr;
+    void* rbx = nullptr;
+    void* self_next = nullptr;
     std::uint32_t count = 0;
+
+    // Stack pair mirroring the original layout at [rbp-0x28]: {node (qword),
+    // count (dword)}. Declared here so its initialization is not skipped by any
+    // goto; filled in block 8 before the sub_567a7b0 call.
+    struct Pair {
+        void* node;
+        std::uint32_t count;
+    };
+    Pair pair_storage{};
+    Pair const* pair = &pair_storage;
 
     // 0x5679f20..0x5679f5f: basic block 0
     // 0x5679f20  push rbp
@@ -63,12 +78,14 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f59  je 0x567A028                                  ; -> if node == 0 goto L_0x567a028
     // -> if node != 0 goto L_0x5679f5f
     L_0x5679f20:;
-    void* const allocator = native::gameData<void*>(0x1233E1A8);
-    void* const vtable = *reinterpret_cast<void**>(allocator);
-    using AllocateFn = void* (*)(void*, std::size_t);
-    AllocateFn const allocate = *reinterpret_cast<AllocateFn*>(
-        reinterpret_cast<std::uint8_t*>(vtable) + 8);          // 0x5679f44  vtable+8
-    node = allocate(allocator, 0x10);                          // 0x5679f4d  size 0x10 in edx
+    {
+        void* const allocator = native::gameData<void*>(0x1233E1A8);
+        void* const vtable = *reinterpret_cast<void**>(allocator);
+        using AllocateFn = void* (*)(void*, std::size_t);
+        AllocateFn const allocate = *reinterpret_cast<AllocateFn*>(
+            reinterpret_cast<std::uint8_t*>(vtable) + 8);       // 0x5679f44  vtable+8
+        node = allocate(allocator, 0x10);                       // 0x5679f4d  size 0x10 in edx
+    }
     if (node == nullptr) goto L_0x567a028;
 
     // 0x5679f5f..0x5679f7d: basic block 1
@@ -94,7 +111,8 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f85  jmp short 0x5679FAF                            ; -> goto L_0x5679faf
     L_0x5679f7d:;
     *reinterpret_cast<void**>(a0->f28) = saved;
-    a0->f28 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(a0->f28) + 8);
+    a0->f28 = reinterpret_cast<void*>(
+        reinterpret_cast<std::uint8_t*>(a0->f28) + 8);
     goto L_0x5679faf;
 
     // 0x5679f87..0x5679f9e: basic block 3
@@ -107,7 +125,7 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f9c  je short 0x5679FAF                             ; -> if saved == 0 goto L_0x5679faf
     // -> if saved != 0 goto L_0x5679f9e
     L_0x5679f87:;
-    sub_42a4c0(&a0->f20, savedp);
+    sub_42a4c0(&a0->f20, a0->f28, savedp);
     saved = *savedp;
     if (saved != nullptr) {
         // 0x5679f9e..0x5679faf: basic block 4
@@ -154,7 +172,8 @@ uintptr_t sub_5679f20(void* self) {
     *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 8) = saved;
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x40) = 0;
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x48) = 0xFFFFFFFFu;
-    a0->f40 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x50);
+    a0->f40 = reinterpret_cast<void*>(
+        reinterpret_cast<std::uint8_t*>(rbx) + 0x50);
 
     // 0x5679ff2..0x567a028: basic block 8
     // 0x5679ff2  sub rbx,r14                                    ; rbx -= r14
@@ -170,12 +189,16 @@ uintptr_t sub_5679f20(void* self) {
     // 0x567a01a  mov rax,rdi                                    ; return node
     L_0x5679ff2:;
     {
-        const uintptr_t diff = reinterpret_cast<uintptr_t>(rbx) - reinterpret_cast<uintptr_t>(r14v);
-        count = static_cast<std::uint32_t>(diff >> 4) * 0xCCCCCCCDu;
+        const uintptr_t diff = reinterpret_cast<uintptr_t>(rbx) -
+                               reinterpret_cast<uintptr_t>(r14v);
+        count = static_cast<std::uint32_t>(diff >> 4) *
+                0xCCCCCCCDu;
     }
-    a0next = reinterpret_cast<void*>(
+    self_next = reinterpret_cast<void*>(
         reinterpret_cast<std::uint8_t*>(a0) + 0x68);
-    sub_567a7b0(a0next, saved, reinterpret_cast<const void*>(&count));
+    pair_storage.node = node;
+    pair_storage.count = count;
+    sub_567a7b0(self_next, savedp, &pair_storage);
     return reinterpret_cast<uintptr_t>(node);
     // 0x567a028..0x567a037: basic block 9
     // 0x567a028  mov ecx,0x10

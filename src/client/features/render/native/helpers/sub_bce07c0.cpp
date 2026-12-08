@@ -50,7 +50,7 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
     // Variables that cross goto boundaries - declared at function scope
     Element* r14 = nullptr;
     Element* r13 = nullptr;
-    void* r15 = nullptr;
+    Vec3Ptr* r15 = nullptr;
     void* rsi = nullptr;
     void* r12 = nullptr;
     void* rax = nullptr;
@@ -82,7 +82,8 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
 
     r14 = element_begin;            // r14 = element_begin
     r13 = element_end;              // r13 = element_end
-    r15 = &frame.output_vec_begin;  // r15 = &stack_temp_vec (rbp-0x50 ≈ &frame.output_vec_begin)
+    Vec3Ptr temp_vec{};
+    r15 = &temp_vec;  // r15 = &rbp-0x50 temp vec
 
     // Block 0 done, jump to L_0xbce0841
     goto L_0xbce0841;
@@ -104,10 +105,9 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
     sub_bce0d80(r15);
     goto L_0xbce083d;
 
-    // 0xbce083d..0xbce0841: basic block 4 - decrement r14 by 0x80
-    // 0xbce083d  sub r14,0xFFFFFFFFFFFFFF80
+    // 0xbce083d  sub r14,0xFFFFFFFFFFFFFF80  (= r14 += 0x80)
     L_0xbce083d:;
-    r14 = reinterpret_cast<Element*>(reinterpret_cast<char*>(r14) - 0x80);
+    r14 = reinterpret_cast<Element*>(reinterpret_cast<char*>(r14) + 0x80);
     goto L_0xbce0841;
 
     // 0xbce0841..0xbce084a: basic block 5 - loop condition r14 == r13
@@ -151,15 +151,7 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
         frame.output_vec_capacity = 0;
     }
     // Stack slot at rsp+0x20 = r15 (simulated)
-    // sub_bcdf4d0 takes Vec3Ptr* - the output is at rbp+0x20 which is frame.output_vec_begin
-    Vec3Ptr temp_output;
-    temp_output.begin = nullptr;
-    temp_output.end = nullptr;
-    temp_output.capacity = nullptr;
-    sub_bcdf4d0(&temp_output, rbx, rdi);
-    frame.output_vec_begin = temp_output.begin;
-    frame.output_vec_end = temp_output.end;
-    frame.output_vec_capacity = reinterpret_cast<std::uint64_t>(temp_output.capacity);
+    sub_bcdf4d0(reinterpret_cast<Vec3Ptr*>(&frame.output_vec_begin), rbx, rdi, r14->f0);
     rsi = frame.output_vec_begin;
     r12 = frame.output_vec_end;
     rax = rsi;
@@ -299,7 +291,7 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
     // 0xbce094c  test rcx,rcx
     // 0xbce094f  je short 0xBCE0990
     L_0xbce093f:;
-    sub_bce1040(nullptr, nullptr, &frame); // r8=rbp
+    sub_bce1040(self_ptr, nullptr, &frame); // r8=rbp
     rcx = reinterpret_cast<void*>(frame.saved_rbx);
     if (rcx == nullptr) {
         goto L_0xbce0990;
@@ -362,7 +354,7 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
     // 0xbce098d  nop
     // 0xbce098e  xchg ax,ax
     L_0xbce0984:;
-    sub_bce1040(nullptr, nullptr, &frame); // r8=rbp+0x20 (same frame pointer)
+    sub_bce1040(self_ptr, nullptr, reinterpret_cast<void*>(&frame.output_vec_begin)); // r8=rbp+0x20
     goto L_0xbce0990;
 
     // 0xbce0990..0xbce099d: basic block 23 - check output_vec.begin
@@ -446,16 +438,13 @@ Vec3Ptr* sub_bce07c0(Vec3Ptr* self, std::uint64_t a1, VTableHolder* a2, std::uin
     L_0xbce09e4:;
     goto L_0xbce09f0;
 
-    // 0xbce09f0..0xbce0a01: basic block 30 - cleanup loop body
-    // 0xbce09f0  mov rcx,rsi
-    // 0xbce09f3  call 0xBF4D680
-    // 0xbce09f8  sub rsi,0xFFFFFFFFFFFFFF80
+    // 0xbce09f8  sub rsi,0xFFFFFFFFFFFFFF80  (= rsi += 0x80)
     // 0xbce09fc  cmp rsi,rdi
     // 0xbce09ff  jne short 0xBCE09F0
     L_0xbce09f0:;
     do {
         sub_bf4d680(reinterpret_cast<Element*>(rsi));
-        rsi = reinterpret_cast<void*>(reinterpret_cast<char*>(rsi) - 0x80);
+        rsi = reinterpret_cast<void*>(reinterpret_cast<char*>(rsi) + 0x80);
     } while (rsi != rdi_cleanup);
     goto L_0xbce0a01;
 

@@ -44,7 +44,7 @@ float sub_6639b70(void* thisPtr) {
     // 0x6639b70..0x6639b82
     // prologue: push rsi; sub rsp,0x20; mov rsi,rcx
     void** vfptr = *reinterpret_cast<void***>(thisPtr);           // 0x6639b78  mov rax,[rcx]           ; [R this+0x0]
-    void* vfunc = vfptr[0x54];                                     // 0x6639b7b  mov rax,[rax+0x298]     ; [R *(this+0x0)+0x298]
+    void* vfunc = vfptr[0x53];                                     // 0x6639b7b  mov rax,[rax+0x298]     ; [R *(this+0x0)+0x298] (slot 83 = 0x53)
 
     // 0x6639b82  call qword ptr [0xF99FFA0]
     // Vendor boundary thunk: `jmp rax` with RAX = vfunc loaded above. Call the RAX value directly.

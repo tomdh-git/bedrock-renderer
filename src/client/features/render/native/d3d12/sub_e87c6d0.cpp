@@ -78,7 +78,7 @@ void sub_e87c6d0(void* a0)
     // 0xe87c752  ret
     a->field18 = 0;
     a->field20 = 0xFULL;
-    a->field08 = nullptr;
+    reinterpret_cast<std::uint8_t*>(a)[0x08] = 0;
 }
 
 #if 0

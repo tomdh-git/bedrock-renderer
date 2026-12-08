@@ -94,7 +94,7 @@ uintptr_t sub_6759ea0(void* first, void* last) {
     // 0x6759ea6  push rdi
     // 0x6759ea7  push rbx
     // 0x6759ea8  mov eax,0x1068
-    // 0x6759ead  call 0xE9E7970
+    // 0x6759ead  call 0xE9E7970   -> __chkstk at game+0xE9E7970 (size in RAX = 0x1068)
     // 0x6759eb2  sub rsp,rax
     // 0x6759eb5  lea rbp,[rsp+0x80]
     // 0x6759ebd  mov qword ptr [rbp+0xFE0],0xFFFFFFFFFFFFFFFE
@@ -103,9 +103,8 @@ uintptr_t sub_6759ea0(void* first, void* last) {
     // 0x6759ece  je 0x675A0A4
     // -> if first == last goto L_0x675a0a4
     // -> if first != last goto L_0x6759ed4
-    L_0x6759ea0:;
-    auto& chkstk = native::gameData<sub_e9e7970_t>(0xE9E7970);
-    chkstk(0x1068); // Stack probe, allocation implicit
+    // 0x6759ead  call 0xE9E7970   -> __chkstk at game+0xE9E7970 (size 0x1068 in RAX)
+    reinterpret_cast<void(*)(std::uint64_t)>(native::imageBase() + 0xE9E7970)(0x1068);
     // Stack cookie at rbp+0xFE0 = -2 (0xFFFFFFFFFFFFFFFE)
     if (rsi == rdi) {
         goto L_0x675a0a4;

@@ -78,7 +78,8 @@ uintptr_t sub_4c860f0(void* self, void* context) {
         auto thread_local_ptr = tls_base[thread_index];
         auto thread_local_value = *reinterpret_cast<std::uint32_t*>(thread_local_ptr + 4);
 
-        if (global_counter > thread_local_value) {
+        if (static_cast<std::int32_t>(global_counter) >
+            static_cast<std::int32_t>(thread_local_value)) {
             goto L_0x4c861aa;
         }
         // else fall through to L_0x4c86132
@@ -174,9 +175,8 @@ uintptr_t sub_4c860f0(void* self, void* context) {
     // -> if *u32(&data_129c0920) == -0x1 goto L_0x4c861c3
     L_0x4c861aa:;
     {
-        auto counter_ptr = ::native::gameData<std::uint32_t*>(0x129C0920);
-        sub_e938cb0(counter_ptr);
-        if (*counter_ptr != 0xFFFFFFFF) {
+        sub_e938cb0(reinterpret_cast<void*>(::native::imageBase() + 0x129C0920));
+        if (::native::gameData<std::uint32_t>(0x129C0920) != 0xFFFFFFFFu) {
             goto L_0x4c86132;
         }
         // else fall through to L_0x4c861c3
@@ -237,8 +237,7 @@ uintptr_t sub_4c860f0(void* self, void* context) {
         auto func_ptr = reinterpret_cast<void*>(::native::imageBase() + 0x4CA3960);
         sub_e935740(func_ptr);
 
-        auto counter_ptr2 = ::native::gameData<void*>(0x129C0920);
-        sub_e938d70(counter_ptr2);
+        sub_e938d70(reinterpret_cast<void*>(::native::imageBase() + 0x129C0920));
 
         goto L_0x4c86132;
     }

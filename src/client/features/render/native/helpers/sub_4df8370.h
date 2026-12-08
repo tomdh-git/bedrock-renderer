@@ -223,9 +223,8 @@ static_assert(offsetof(sub_4df8370_rsp, f20) == 0x20, "sub_0x4df8370 rsp+0x20 fi
 static_assert(offsetof(sub_4df8370_rsp, f80) == 0x80, "sub_0x4df8370 rsp+0x80 field");
 static_assert(sizeof(sub_4df8370_rsp) >= 0x81, "sub_0x4df8370 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI) - rcx=self, rdx=a1 (output), r8=a3, r9=a4 flags.
 // 0x4df8370  push rbp; 0x4df8371  push r15; 0x4df8373  push r14; 0x4df8375  push r13
-uintptr_t sub_4df8370(void* self);   // [open] signature placeholder (return type, arg types TBD)
+uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4);
 
 } // namespace native::helpers

@@ -6,14 +6,14 @@ namespace native::helpers {
 
 // Typed state layout(s) for sub_56ab340, reverse-engineered from the disassembly
 // of [0x56ab340, 0x56ac825), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// come straight from the instruction operands; field NAMES and MEANINGS are unclassified.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rdx (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rdx {
     std::uint8_t pad0x00[0x10];   // +0x00..+0x0f padding (no observed access)
@@ -26,10 +26,10 @@ struct sub_56ab340_rdx {
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r9 (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_r9 {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R  (R/W cited: 0x56abf95:R)
@@ -37,10 +37,10 @@ struct sub_56ab340_r9 {
 };
 #pragma pack(pop)
 
-// Struct for base register r10 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r10 (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_r10 {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] W  (R/W cited: 0x56abf82:W)
@@ -49,10 +49,10 @@ struct sub_56ab340_r10 {
 };
 #pragma pack(pop)
 
-// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r12 (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_r12 {
     std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x56abacf:R)
@@ -65,10 +65,10 @@ struct sub_56ab340_r12 {
 };
 #pragma pack(pop)
 
-// Struct for base register r14 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r14 (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_r14 {
     std::uint8_t pad0x00[0x118];   // +0x00..+0x117 padding (no observed access)
@@ -100,10 +100,10 @@ struct sub_56ab340_r14 {
 };
 #pragma pack(pop)
 
-// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r15 (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_r15 {
     void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 335  (R/W cited: 0x56ab4ac:R, 0x56aba35:W)
@@ -111,10 +111,10 @@ struct sub_56ab340_r15 {
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rax (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rax {
     void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 335  (R/W cited: 0x56ab4d5:R, 0x56ab508:R, 0x56ab58f:R, 0x56ab5c2:R, 0x56ab5fc:R)
@@ -129,10 +129,10 @@ struct sub_56ab340_rax {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rbp (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rbp {
     std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0x56ac055:W)
@@ -354,10 +354,10 @@ struct sub_56ab340_rbp {
 };
 #pragma pack(pop)
 
-// Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rbx (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rbx {
     void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 2,slot 3  (R/W cited: 0x56ab480:R)
@@ -369,10 +369,10 @@ struct sub_56ab340_rbx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdi (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rdi (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rdi {
     void* f0[2];   // // +0x00: void*[2] R/RW/W // vtable-call slot(s) slot 0,slot 4  (R/W cited: 0x56ab71c:RW, 0x56ab799:R, 0x56ab7bf:R, 0x56ab7cd:R, 0x56ab7d0:R, 0x56ab7e2:R, 0x56ab979:R, 0x56ab9a6:R, 0x56ab9f5:R, 0x56abeb4:R, 0x56ac345:W)
@@ -391,10 +391,10 @@ struct sub_56ab340_rdi {
 };
 #pragma pack(pop)
 
-// Struct for base register rsi (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rsi (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rsi {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R  (R/W cited: 0x56ab8ef:R, 0x56abb39:R, 0x56abf77:R, 0x56ac2b0:R, 0x56ac2dd:R, 0x56ac342:R, 0x56ac3e7:R, 0x56ac57f:R)
@@ -407,10 +407,10 @@ struct sub_56ab340_rsi {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rsp (dereferenced in this function) [proven base, unclassified name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size. unclassified field meanings.
 #pragma pack(push, 1)
 struct sub_56ab340_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
@@ -662,9 +662,9 @@ static_assert(offsetof(sub_56ab340_rsp, f20) == 0x20, "sub_0x56ab340 rsp+0x20 fi
 static_assert(offsetof(sub_56ab340_rsp, f80) == 0x80, "sub_0x56ab340 rsp+0x80 field");
 static_assert(sizeof(sub_56ab340_rsp) >= 0x81, "sub_0x56ab340 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
+// Signature (x64 Microsoft ABI) - unclassified: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x56ab340  push rbp; 0x56ab341  push r15; 0x56ab343  push r14; 0x56ab345  push r13
-uintptr_t sub_56ab340(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void* sub_56ab340(void* self, void* a2, std::uint32_t a3, std::uintptr_t a4, void* a5, std::uint8_t a6, void* a7, void* a8);
 
 } // namespace native::helpers

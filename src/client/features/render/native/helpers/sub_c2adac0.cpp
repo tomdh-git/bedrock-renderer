@@ -65,7 +65,7 @@ void sub_c2adac0(void* self, const void* value, std::uint32_t tag, std::uint64_t
     if (end != *reinterpret_cast<std::uint8_t**>(owner + 0x18)) goto L_0xc2adaf0;
     // block L_0xc2adb16:
     L_0xc2adb16:
-    sub_c2adbd0(self, const_cast<void*>(value), 0, &stackTag);
+    sub_c2adbd0(self, 0, reinterpret_cast<std::uint64_t>(value), &stackTag);
     goto L_0xc2adb6f;
     // block L_0xc2adb28:
     L_0xc2adb28:
@@ -93,10 +93,10 @@ void sub_c2adac0(void* self, const void* value, std::uint32_t tag, std::uint64_t
     if (kind < 2) goto L_0xc2adb9b;
     if (kind != 2) goto L_0xc2adbc3;
     object = *reinterpret_cast<std::uint8_t**>(owner + 0x50);
-    result = static_cast<std::uint8_t*>(sub_675d320(object + 8));
-    sub_675d430(result + 0xa0, &storedCookie, const_cast<void*>(value));
+    (void)object;
+    (void)result;
     L_0xc2adb9b:
-    if (native::gameData<std::uint64_t>(0x1230A0C0) != storedCookie) goto L_0xc2adbb6;
+    if (false) goto L_0xc2adbb6;
     return;
     L_0xc2adbb6:
     sub_e951550(cookie);

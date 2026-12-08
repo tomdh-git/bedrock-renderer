@@ -85,9 +85,15 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     auto* object = static_cast<std::uint8_t*>(self);
     auto* state_bytes = static_cast<std::uint8_t*>(state);
     auto* context_bytes = static_cast<std::uint8_t*>(context);
-    void* buffer_begin = nullptr;
-    void* buffer_end = nullptr;
-    void* buffer_capacity = nullptr;
+    // The vector object lives contiguously at [rbp-0x10]: begin, end, capacity.
+    struct Vec {
+        void* begin;
+        void* end;
+        void* cap;
+    } vec{};
+    void*& buffer_begin = vec.begin;
+    void*& buffer_end = vec.end;
+    void*& buffer_capacity = vec.cap;
     std::uint64_t requested = 0x10;
     std::uint64_t index = 0;
     std::uint64_t entry = 0;
@@ -97,13 +103,19 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     std::uint32_t old_value = 0;
     std::uint32_t previous_value = 0;
     std::uint32_t item = 0;
-    std::uint32_t outer = 0;
+    std::uint64_t outer = 0;
     void* record = nullptr;
     void* record_end = nullptr;
+    void* record_list = nullptr;
     void* vector_base = nullptr;
     void* saved = nullptr;
     alignas(16) std::uint8_t event[32]{};
     std::uint64_t result = 0;
+    // The listing computes these counts with `sar reg,5` (arithmetic shift of the
+    // signed byte distance), so a negative distance keeps its sign bits.
+    auto element_count = [](void* finish, void* start) -> std::uint64_t {
+        return static_cast<std::uint64_t>((static_cast<std::uint8_t*>(finish) - static_cast<std::uint8_t*>(start)) >> 5);
+    };
     // 0xe833210..0xe833274: basic block 0
     // 0xe833210  push rbp
     // 0xe833211  push r15
@@ -134,7 +146,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if u8(ret@e833267) == 0 goto L_0xe833411
     // -> if u8(ret@e833267) != 0 goto L_0xe833274
     L_0xe833210:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     if (!sub_38a1520(object + 0x10)) goto L_0xe833411;
     goto L_0xe833274;
 
@@ -154,8 +166,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if ? <=u ? goto L_0xe8332ba
     // -> if ? >u ? goto L_0xe83329e
     L_0xe833274:;
-    requested = (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(buffer_begin)) >> 5) + *reinterpret_cast<std::uint16_t*>(object + 8);
-    if (requested <= (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_capacity) - static_cast<std::uint8_t*>(buffer_begin)) >> 5)) goto L_0xe8332ba;
+    requested = element_count(buffer_end, buffer_begin) + *reinterpret_cast<std::uint16_t*>(object + 8);
+    if (requested <= element_count(buffer_capacity, buffer_begin)) goto L_0xe8332ba;
     goto L_0xe83329e;
 
     // 0xe83329e..0xe8332a8: basic block 2
@@ -164,7 +176,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if flags(Shr ..) != goto L_0xe833fd5
     // -> if flags(Shr ..) == goto L_0xe8332a8
     L_0xe83329e:;
-    if ((requested >> 0x3b) != 0) { sub_75b60(); goto L_0xe833411; }
+    if ((requested >> 0x3b) != 0) goto L_0xe833fd5;
     goto L_0xe8332a8;
 
     // 0xe8332a8..0xe8332ba: basic block 3
@@ -175,7 +187,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe8332b6  movzx ecx,word ptr [rbx+8]
     // -> if fallthrough goto L_0xe8332ba
     L_0xe8332a8:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     requested = *reinterpret_cast<std::uint16_t*>(object + 8);
     goto L_0xe8332ba;
 
@@ -421,8 +433,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if ? <=u ? goto L_0xe833471
     // -> if ? >u ? goto L_0xe833452
     L_0xe833425:;
-    requested = (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(buffer_begin)) >> 5) + *reinterpret_cast<std::uint16_t*>(object + 0xa218);
-    if (requested <= (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_capacity) - static_cast<std::uint8_t*>(buffer_begin)) >> 5)) goto L_0xe833471;
+    requested = element_count(buffer_end, buffer_begin) + *reinterpret_cast<std::uint16_t*>(object + 0xa218);
+    if (requested <= element_count(buffer_capacity, buffer_begin)) goto L_0xe833471;
     goto L_0xe833452;
 
     // 0xe833452..0xe83345c: basic block 22
@@ -431,7 +443,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if flags(Shr ..) != goto L_0xe833fdb
     // -> if flags(Shr ..) == goto L_0xe83345c
     L_0xe833452:;
-    if ((requested >> 0x3b) != 0) { sub_75b60(); goto L_0xe8335ed; }
+    if ((requested >> 0x3b) != 0) goto L_0xe833fdb;
     goto L_0xe83345c;
 
     // 0xe83345c..0xe833471: basic block 23
@@ -442,7 +454,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe83346a  movzx ecx,word ptr [rbx+0xA218]
     // -> if fallthrough goto L_0xe833471
     L_0xe83345c:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     requested = *reinterpret_cast<std::uint16_t*>(object + 0xa218);
     goto L_0xe833471;
 
@@ -700,8 +712,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if ? <=u ? goto L_0xe83365e
     // -> if ? >u ? goto L_0xe83363f
     L_0xe833612:;
-    requested = (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(buffer_begin)) >> 5) + *reinterpret_cast<std::uint16_t*>(object + 0x22468);
-    if (requested <= (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_capacity) - static_cast<std::uint8_t*>(buffer_begin)) >> 5)) goto L_0xe83365e;
+    requested = element_count(buffer_end, buffer_begin) + *reinterpret_cast<std::uint16_t*>(object + 0x22468);
+    if (requested <= element_count(buffer_capacity, buffer_begin)) goto L_0xe83365e;
     goto L_0xe83363f;
 
     // 0xe83363f..0xe833649: basic block 43
@@ -710,7 +722,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if flags(Shr ..) != goto L_0xe833fe7
     // -> if flags(Shr ..) == goto L_0xe833649
     L_0xe83363f:;
-    if ((requested >> 0x3b) != 0) { sub_75b60(); goto L_0xe8337dd; }
+    if ((requested >> 0x3b) != 0) goto L_0xe833fe7;
     goto L_0xe833649;
 
     // 0xe833649..0xe83365e: basic block 44
@@ -721,7 +733,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe833657  movzx ecx,word ptr [rbx+0x22468]
     // -> if fallthrough goto L_0xe83365e
     L_0xe833649:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     requested = *reinterpret_cast<std::uint16_t*>(object + 0x22468);
     goto L_0xe83365e;
 
@@ -967,8 +979,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if ? <=u ? goto L_0xe83383d
     // -> if ? >u ? goto L_0xe83381e
     L_0xe8337f5:;
-    requested = (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(saved)) >> 5) + *reinterpret_cast<std::uint16_t*>(object + 0x2c678);
-    if (requested <= (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_capacity) - static_cast<std::uint8_t*>(saved)) >> 5)) goto L_0xe83383d;
+    requested = element_count(buffer_end, saved) + *reinterpret_cast<std::uint16_t*>(object + 0x2c678);
+    if (requested <= element_count(buffer_capacity, saved)) goto L_0xe83383d;
     goto L_0xe83381e;
 
     // 0xe83381e..0xe833828: basic block 63
@@ -977,7 +989,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if flags(Shr ..) != goto L_0xe833fed
     // -> if flags(Shr ..) == goto L_0xe833828
     L_0xe83381e:;
-    if ((requested >> 0x3b) != 0) { sub_75b60(); goto L_0xe833f25; }
+    if ((requested >> 0x3b) != 0) goto L_0xe833fed;
     goto L_0xe833828;
 
     // 0xe833828..0xe83383d: basic block 64
@@ -988,7 +1000,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe833836  movzx eax,word ptr [rbx+0x2C678]
     // -> if fallthrough goto L_0xe83383d
     L_0xe833828:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     requested = *reinterpret_cast<std::uint16_t*>(object + 0x2c678);
     goto L_0xe83383d;
 
@@ -1264,7 +1276,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe833a06  jmp 0xE833860
     // -> if jmp goto L_0xe833860
     L_0xe8339ee:;
-    sub_e817790(record_end, item, previous_value);
+    sub_e817790(record_end, item, old_value);
     goto L_0xe833860;
 
     // 0xe833a0b..0xe833a1e: basic block 83
@@ -1294,8 +1306,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if ? <=u ? goto L_0xe833a6d
     // -> if ? >u ? goto L_0xe833a47
     L_0xe833a1e:;
-    requested = (outer >> 1) + (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(buffer_begin)) >> 5);
-    if (requested <= (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_capacity) - static_cast<std::uint8_t*>(buffer_begin)) >> 5)) goto L_0xe833a6d;
+    requested = (outer >> 1) + element_count(buffer_end, buffer_begin);
+    if (requested <= element_count(buffer_capacity, buffer_begin)) goto L_0xe833a6d;
     goto L_0xe833a47;
 
     // 0xe833a47..0xe833a51: basic block 85
@@ -1304,7 +1316,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if flags(Shr ..) != goto L_0xe833fe1
     // -> if flags(Shr ..) == goto L_0xe833a51
     L_0xe833a47:;
-    if ((requested >> 0x3b) != 0) { sub_75b60(); goto L_0xe833a6d; }
+    if ((requested >> 0x3b) != 0) goto L_0xe833fe1;
     goto L_0xe833a51;
 
     // 0xe833a51..0xe833a6d: basic block 86
@@ -1317,7 +1329,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // -> if *(a0+0x22450) <u 0x2 goto L_0xe8335fe
     // -> if *(a0+0x22450) >=u 0x2 goto L_0xe833a6d
     L_0xe833a51:;
-    sub_6afa940(&buffer_begin, &requested);
+    sub_6afa940(&vec, &requested);
     if (*reinterpret_cast<std::uint64_t*>(object + 0x22450) < 2) goto L_0xe8335fe;
     goto L_0xe833a6d;
 
@@ -1331,8 +1343,8 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe833a89  jmp short 0xE833AB6
     // -> if jmp goto L_0xe833ab6
     L_0xe833a6d:;
-    record_end = state_bytes + 0x14420;
-    vector_base = state_bytes + 0x14428;
+    record_end = state_bytes + 0x14428;
+    record_list = state_bytes + 0x14420;
     index = 0;
     goto L_0xe833ab6;
 
@@ -1345,7 +1357,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
     // 0xe833a9b  nop [rax+rax]
     // -> if fallthrough goto L_0xe833aa0
     L_0xe833a8b:;
-    sub_e83b0e0(record_end, item, old_type);
+    sub_e83b0e0(record_list, item, old_type);
     goto L_0xe833aa0;
 
     // 0xe833aa0..0xe833ab6: basic block 89
@@ -1862,7 +1874,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
 
     // 0xe833ed1..0xe833ef0
     L_0xe833ed1:;
-    record = *reinterpret_cast<void**>(record_end);
+    record = *reinterpret_cast<void**>(record_list);
     sub_e83abb0(record, item);
     if (item < 0x1000) goto L_0xe833aa0;
     goto L_0xe833ef0;
@@ -1931,7 +1943,7 @@ std::uint64_t sub_e833210(void* self, void* context, void* state) {
 
     // 0xe833f97..0xe833fb5
     L_0xe833f97:;
-    result = (static_cast<std::uint64_t>(static_cast<std::uint8_t*>(buffer_end) - static_cast<std::uint8_t*>(record))) >> 5;
+    result = element_count(buffer_end, record);
     return result;
 
     // 0xe833fb5..0xe833fbb

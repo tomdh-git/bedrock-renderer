@@ -5,33 +5,28 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_681b6d0, reverse-engineered from the disassembly
-// of [0x681b6d0, 0x681c89d), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0x681b6d0, 0x681c89d). [proven] offsets/widths/signedness come straight
+// from the instruction operands; field NAMES and MEANINGS are [open].
+// One struct per base register that is dereferenced. Packed so offsetof matches
+// every observed offset exactly.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rcx (RenderContext, the 'this' pointer in rcx)
 #pragma pack(push, 1)
 struct RenderContext {
-    void* vtable;                    // +0x00: void* R/W // vtable-call slot(s) slot 0,1,2,4,13,33,72,90
-    std::uint8_t pad0x08[0x70];      // +0x08..+0x77 padding
+    void* vtable;                    // +0x00: void* R
+    std::uint8_t pad0x08[0x70];      // +0x08..+0x77
     std::uint8_t renderFlags;        // +0x78: std::uint8_t R
-    std::uint8_t pad0x79[0x7];       // +0x79..+0x7f padding
+    std::uint8_t pad0x79[0x7];       // +0x79..+0x7f
     std::uint32_t width;             // +0x80: std::uint32_t R
     std::uint8_t isActive;           // +0x84: std::uint8_t R
-    std::uint8_t pad0x85[0x5b];      // +0x85..+0xdf padding
-    std::uint64_t resourcePtr;       // +0xe0: std::uint64_t R
-    std::uint8_t pad0xe8[0x4];       // +0xe8..+0xeb padding
+    std::uint8_t pad0x85[0x67];      // +0x85..+0xeb
     std::uint32_t frameCount;        // +0xec: std::uint32_t R
-    std::uint8_t pad0xf0[0x1];       // +0xf0..+0xf0 padding
+    std::uint8_t pad0xf0[0x1];       // +0xf0..+0xf0
     std::uint8_t layerIndex;         // +0xf1: std::uint8_t W
-    std::uint8_t pad0xf2[0x8a];      // +0xf2..+0x17b padding
+    std::uint8_t pad0xf2[0x8a];      // +0xf2..+0x17b
     std::uint32_t clearColor;        // +0x17c: std::uint32_t W
     std::uint16_t viewportWidth;     // +0x180: std::uint16_t W
-    std::uint8_t pad0x182[0x2];      // +0x182..+0x183 padding
+    std::uint8_t pad0x182[0x2];      // +0x182..+0x183
     std::uint16_t viewportHeight;    // +0x184: std::uint16_t W
     std::uint64_t scissorRect[2];    // +0x186: std::uint64_t[2] W
     std::uint32_t stencilRef;        // +0x196: std::uint32_t W
@@ -45,154 +40,145 @@ struct RenderContext {
     std::uint32_t rtClearColor1;     // +0x1e6: std::uint32_t W
     std::uint64_t rtState1[2];       // +0x1ea: std::uint64_t[2] W
     std::uint16_t primitiveTopology; // +0x1fa: std::uint16_t W
-    std::uint8_t pad0x1fc[0x3fc];    // +0x1fc..+0x5f7 padding
+    std::uint8_t pad0x1fc[0x3fc];    // +0x1fc..+0x5f7
     std::uint64_t constantBufferPtrs[2]; // +0x5f8: std::uint64_t[2] W
     std::uint8_t vertexBufferCount;  // +0x608: std::uint8_t W
-    std::uint8_t pad0x609[0x7];      // +0x609..+0x60f padding
+    std::uint8_t pad0x609[0x7];      // +0x609..+0x60f
     std::uint8_t indexBufferBound;   // +0x610: std::uint8_t W
-    std::uint8_t pad0x611[0x7];      // +0x611..+0x617 padding
+    std::uint8_t pad0x611[0x7];      // +0x611..+0x617
     std::uint8_t shaderResourceBound; // +0x618: std::uint8_t W
-    std::uint8_t pad0x619[0x7];      // +0x619..+0x61f padding
+    std::uint8_t pad0x619[0x7];      // +0x619..+0x61f
     std::uint8_t samplerStateBound;  // +0x620: std::uint8_t W
-    std::uint8_t pad0x621[0x7];      // +0x621..+0x627 padding
+    std::uint8_t pad0x621[0x7];      // +0x621..+0x627
     std::uint8_t textureBound;       // +0x628: std::uint8_t W
-    std::uint8_t pad0x629[0x87];     // +0x629..+0x6af padding
+    std::uint8_t pad0x629[0x87];     // +0x629..+0x6af
     std::uint8_t pipelineStateDirty; // +0x6b0: std::uint8_t R
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rdx (DrawParams)
 #pragma pack(push, 1)
 struct DrawParams {
-    std::uint8_t isVisible;          // +0x00: std::uint8_t R
-    std::uint8_t pad0x01[0x15c];     // +0x01..+0x15c padding
+    std::uint8_t isVisible;          // +0x00: std::uint8_t R/W
+    std::uint8_t pad0x01[0x15c];     // +0x01..+0x15c
     std::uint8_t needsRebuild;       // +0x15d: std::uint8_t W
     std::uint8_t dirtyFlag;          // +0x15e: std::uint8_t W
-    std::uint8_t pad0x15f[0x39];     // +0x15f..+0x197 padding
+    std::uint8_t pad0x15f[0x39];     // +0x15f..+0x197
     float minDepth;                  // +0x198: float W
     float maxDepth;                  // +0x19c: float W
     std::uint8_t depthTestEnabled;   // +0x1a0: std::uint8_t R/W
-    std::uint8_t pad0x1a1[0x3];      // +0x1a1..+0x1a3 padding
+    std::uint8_t pad0x1a1[0x3];      // +0x1a1..+0x1a3
     std::uint32_t instanceCount;     // +0x1a4: std::uint32_t W
     std::uint32_t vertexCount;       // +0x1a8: std::uint32_t W
     std::uint8_t useIndices;         // +0x1ac: std::uint8_t R/W
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r8 (DeviceContext)
 #pragma pack(push, 1)
 struct DeviceContext {
-    std::uint8_t pad0x00[0x68];      // +0x00..+0x67 padding
-    void* swapChain;                 // +0x68: void* R // vtable-call slot(s) slot 0,1,28
+    std::uint8_t pad0x00[0x68];      // +0x00..+0x67
+    void* swapChain;                 // +0x68: void* R
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r9 (CommandBuffer)
 #pragma pack(push, 1)
 struct CommandBuffer {
-    void* gpuResource;               // +0x00: void* R // vtable-call slot(s) slot 0,1,2,4,13,33,72,90
+    void* gpuResource;               // +0x00: void* R
     std::uint32_t fenceValue;        // +0x08: std::uint32_t R
 };
 #pragma pack(pop)
 
-// Struct for base register r10 (dereferenced in this function) [proven base, [open] name/meaning]
-#pragma pack(push, 1)
-struct HashEntry {
-    std::uint8_t occupied;           // +0x00: std::uint8_t R
-};
-#pragma pack(pop)
-
-// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
-#pragma pack(push, 1)
-struct HashBucket {
-    std::uint8_t pad0x00[0x8];       // +0x00..+0x07 padding
-    std::uint64_t nextBucket;        // +0x08: std::uint64_t R
-    std::uint8_t key;                // +0x10: std::uint8_t R
-};
-#pragma pack(pop)
-
-// Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
-#pragma pack(push, 1)
-struct PipelineState {
-    std::uint8_t pad0x00[0x114];     // +0x00..+0x113 padding
-    std::uint32_t hash;              // +0x114: std::uint32_t R
-};
-#pragma pack(pop)
-
-// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
-#pragma pack(push, 1)
-struct ResourceHeap {
-    std::uint8_t pad0x00[0xe0];      // +0x00..+0xdf padding
-    std::uint64_t resourceTable;     // +0xe0: std::uint64_t R
-};
-#pragma pack(pop)
-
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rax (SwapChain, from sub_67edd40 return)
 #pragma pack(push, 1)
 struct SwapChain {
-    void* presentFunc;               // +0x00: void* R/RW // vtable-call slot(s) slot 13
-    void* getBufferFunc;             // +0x08: void* R // vtable-call slot(s) slot 0,13
+    void* presentFunc;               // +0x00: void* R
+    void* getBufferFunc;             // +0x08: void* R
     std::uint64_t backBufferPtr;     // +0x10: std::uint64_t R
-    std::uint8_t pad0x18[0x8];       // +0x18..+0x1f padding
-    void* resizeFunc;                // +0x20: void* R // vtable-call slot(s) slot 0,1,2,13,33,72
-    std::uint8_t pad0x28[0x3c];      // +0x28..+0x63 padding
+    std::uint8_t pad0x18[0x8];       // +0x18..+0x1f
+    void* resizeFunc;                // +0x20: void* R
+    std::uint8_t pad0x28[0x3c];      // +0x28..+0x63
     std::uint8_t bufferCount;        // +0x64: std::uint8_t R
-    std::uint8_t pad0x65[0x3];       // +0x65..+0x67 padding
-    void* acquireNextImageFunc;      // +0x68: void* R // vtable-call slot(s) slot 0,28
-    std::uint8_t pad0x70[0x98];      // +0x70..+0x107 padding
-    void* frameContext;              // +0x108: void* R // vtable-call slot(s) slot 0
-    std::uint8_t pad0x110[0x52];     // +0x110..+0x161 padding
+    std::uint8_t pad0x65[0x3];       // +0x65..+0x67
+    void* acquireNextImageFunc;      // +0x68: void* R
+    std::uint8_t pad0x70[0x98];      // +0x70..+0x107
+    void* frameContext;              // +0x108: void* R
+    std::uint8_t pad0x108[0x52];     // +0x110..+0x161
     std::uint8_t currentFrameIndex;  // +0x162: std::uint8_t R
-    std::uint8_t pad0x163[0xdd];     // +0x163..+0x23f padding
-    void* renderPassPtr;             // +0x240: void* R // vtable-call slot(s) slot 0,1,2,13,33,72
-    std::uint8_t pad0x248[0x88];     // +0x248..+0x2cf padding
-    void* devicePtr;                 // +0x2d0: void* R // vtable-call slot(s) slot 0,1,2,4,13,33,72
+    std::uint8_t pad0x163[0xdd];     // +0x163..+0x23f
+    void* renderPassPtr;             // +0x240: void* R
+    std::uint8_t pad0x248[0x88];     // +0x248..+0x2cf
+    void* devicePtr;                 // +0x2d0: void* R
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rsp (stack frame locals)
 #pragma pack(push, 1)
 struct StackFrame {
-    std::uint8_t pad0x00[0x20];      // +0x00..+0x1f padding
+    std::uint8_t pad0x00[0x20];      // +0x00..+0x1f
     std::uint32_t callIndex;         // +0x20: std::uint32_t W
-    std::uint8_t pad0x24[0x4];       // +0x24..+0x27 padding
+    std::uint8_t pad0x24[0x4];       // +0x24..+0x27
     std::uint64_t tempPtr;           // +0x28: std::uint64_t W
     std::uint32_t switchCase;        // +0x30: std::uint32_t W
-    std::uint8_t pad0x34[0x4];       // +0x34..+0x37 padding
+    std::uint8_t pad0x34[0x4];       // +0x34..+0x37
     std::uint8_t flag1;              // +0x38: std::uint8_t W
-    std::uint8_t pad0x39[0x7];       // +0x39..+0x3f padding
+    std::uint8_t pad0x39[0x7];       // +0x39..+0x3f
     std::uint8_t flag2;              // +0x40: std::uint8_t W
-    std::uint8_t pad0x41[0x7];       // +0x41..+0x47 padding
-    void* argBuffer;                 // +0x48: void* R/W // vtable-call slot(s) slot 0,1,2,4,13,33,72,90
-    void* argBuffer2;                // +0x50: void* R/W // vtable-call slot(s) slot 0,1
-    std::uint8_t pad0x58[0x4];       // +0x58..+0x5b padding
+    std::uint8_t pad0x41[0x7];       // +0x41..+0x47
+    void* argBuffer;                 // +0x48: void* R/W
+    void* argBuffer2;                // +0x50: void* R/W
+    std::uint8_t pad0x58[0x4];       // +0x58..+0x5b
     std::uint8_t returnCode;         // +0x5c: std::uint8_t R/W
-    std::uint8_t pad0x5d[0x3];       // +0x5d..+0x5f padding
+    std::uint8_t pad0x5d[0x3];       // +0x5d..+0x5f
     std::uint8_t tempByte;           // +0x60: std::uint8_t R/W
-    std::uint8_t pad0x61[0x7];       // +0x61..+0x67 padding
+    std::uint8_t pad0x61[0x7];       // +0x61..+0x67
     std::uint8_t tempByte2;          // +0x68: std::uint8_t W
-    std::uint8_t pad0x69[0x7];       // +0x69..+0x6f padding
+    std::uint8_t pad0x69[0x7];       // +0x69..+0x6f
     std::uint64_t tempQword;         // +0x70: std::uint64_t R/W
     std::uint32_t tempDword;         // +0x78: std::uint32_t W
-    std::uint8_t pad0x7c[0x4];       // +0x7c..+0x7f padding
+    std::uint8_t pad0x7c[0x4];       // +0x7c..+0x7f
     std::uint64_t hashTablePtr;      // +0x80: std::uint64_t R/W
     std::uint32_t hashTableSize;     // +0x88: std::uint32_t W
-    std::uint8_t pad0x8c[0x4];       // +0x8c..+0x8f padding
+    std::uint8_t pad0x8c[0x4];       // +0x8c..+0x8f
     std::uint64_t heapPtr;           // +0x90: std::uint64_t R
-    void* heapEntry;                 // +0x98: void* R // vtable-call slot(s) slot 0
-    std::uint8_t savedXmm6_lo;       // +0xa0: std::uint8_t R/W
-    std::uint8_t pad0xa1[0x7f];      // +0xa1..+0x11f padding
+    void* heapEntry;                 // +0x98: void* R
+    std::uint8_t savedXmm6_lo;       // +0xa0: std::uint8_t R/W (xmm6 save slot)
+    std::uint8_t pad0xa1[0x7f];      // +0xa1..+0x11f
     std::uint8_t stackCookie;        // +0x120: std::uint8_t R
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+// Struct for base register r10 (hash bucket chain node)
+#pragma pack(push, 1)
+struct HashNode {
+    std::uint8_t pad0x00[0x8];       // +0x00..+0x07
+    std::uint64_t next;              // +0x08: std::uint64_t R
+    std::uint8_t key;                // +0x10: std::uint8_t R
+};
+#pragma pack(pop)
 
+// Struct for base register r13 (pipeline state with hash)
+#pragma pack(push, 1)
+struct PipelineState {
+    std::uint8_t pad0x00[0x114];     // +0x00..+0x113
+    std::uint32_t hash;              // +0x114: std::uint32_t R
+};
+#pragma pack(pop)
+
+// Struct for base register r15 (resource heap)
+#pragma pack(push, 1)
+struct ResourceHeap {
+    std::uint8_t pad0x00[0xe0];      // +0x00..+0xdf
+    std::uint64_t resourceTable;     // +0xe0: std::uint64_t R
+};
+#pragma pack(pop)
+
+// offsetof static_asserts
 static_assert(offsetof(RenderContext, vtable) == 0x0, "sub_0x681b6d0 rcx+0x0 field");
 static_assert(offsetof(RenderContext, renderFlags) == 0x78, "sub_0x681b6d0 rcx+0x78 field");
 static_assert(offsetof(RenderContext, width) == 0x80, "sub_0x681b6d0 rcx+0x80 field");
 static_assert(offsetof(RenderContext, isActive) == 0x84, "sub_0x681b6d0 rcx+0x84 field");
-static_assert(offsetof(RenderContext, resourcePtr) == 0xe0, "sub_0x681b6d0 rcx+0xe0 field");
 static_assert(offsetof(RenderContext, frameCount) == 0xec, "sub_0x681b6d0 rcx+0xec field");
 static_assert(offsetof(RenderContext, layerIndex) == 0xf1, "sub_0x681b6d0 rcx+0xf1 field");
 static_assert(offsetof(RenderContext, clearColor) == 0x17c, "sub_0x681b6d0 rcx+0x17c field");
@@ -237,19 +223,6 @@ static_assert(offsetof(CommandBuffer, gpuResource) == 0x0, "sub_0x681b6d0 r9+0x0
 static_assert(offsetof(CommandBuffer, fenceValue) == 0x8, "sub_0x681b6d0 r9+0x8 field");
 static_assert(sizeof(CommandBuffer) >= 0xc, "sub_0x681b6d0 r9 sizeof lower bound");
 
-static_assert(offsetof(HashEntry, occupied) == 0x0, "sub_0x681b6d0 r10+0x0 field");
-static_assert(sizeof(HashEntry) >= 0x1, "sub_0x681b6d0 r10 sizeof lower bound");
-
-static_assert(offsetof(HashBucket, nextBucket) == 0x8, "sub_0x681b6d0 r12+0x8 field");
-static_assert(offsetof(HashBucket, key) == 0x10, "sub_0x681b6d0 r12+0x10 field");
-static_assert(sizeof(HashBucket) >= 0x11, "sub_0x681b6d0 r12 sizeof lower bound");
-
-static_assert(offsetof(PipelineState, hash) == 0x114, "sub_0x681b6d0 r13+0x114 field");
-static_assert(sizeof(PipelineState) >= 0x118, "sub_0x681b6d0 r13 sizeof lower bound");
-
-static_assert(offsetof(ResourceHeap, resourceTable) == 0xe0, "sub_0x681b6d0 r15+0xe0 field");
-static_assert(sizeof(ResourceHeap) >= 0xe8, "sub_0x681b6d0 r15 sizeof lower bound");
-
 static_assert(offsetof(SwapChain, presentFunc) == 0x0, "sub_0x681b6d0 rax+0x0 field");
 static_assert(offsetof(SwapChain, getBufferFunc) == 0x8, "sub_0x681b6d0 rax+0x8 field");
 static_assert(offsetof(SwapChain, backBufferPtr) == 0x10, "sub_0x681b6d0 rax+0x10 field");
@@ -281,6 +254,16 @@ static_assert(offsetof(StackFrame, heapEntry) == 0x98, "sub_0x681b6d0 rsp+0x98 f
 static_assert(offsetof(StackFrame, savedXmm6_lo) == 0xa0, "sub_0x681b6d0 rsp+0xa0 field");
 static_assert(offsetof(StackFrame, stackCookie) == 0x120, "sub_0x681b6d0 rsp+0x120 field");
 static_assert(sizeof(StackFrame) >= 0x121, "sub_0x681b6d0 rsp sizeof lower bound");
+
+static_assert(offsetof(HashNode, next) == 0x8, "sub_0x681b6d0 r10+0x8 field");
+static_assert(offsetof(HashNode, key) == 0x10, "sub_0x681b6d0 r10+0x10 field");
+static_assert(sizeof(HashNode) >= 0x11, "sub_0x681b6d0 r10 sizeof lower bound");
+
+static_assert(offsetof(PipelineState, hash) == 0x114, "sub_0x681b6d0 r13+0x114 field");
+static_assert(sizeof(PipelineState) >= 0x118, "sub_0x681b6d0 r13 sizeof lower bound");
+
+static_assert(offsetof(ResourceHeap, resourceTable) == 0xe0, "sub_0x681b6d0 r15+0xe0 field");
+static_assert(sizeof(ResourceHeap) >= 0xe8, "sub_0x681b6d0 r15 sizeof lower bound");
 
 // Signature (x64 Microsoft ABI)
 uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* device, CommandBuffer* cmd);

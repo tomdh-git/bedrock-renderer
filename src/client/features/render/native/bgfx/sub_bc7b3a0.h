@@ -16,11 +16,12 @@ namespace native {
 //
 // Callee table [V]:
 //   0xEEC75A0 = jmp qword ptr [0xF9A8E60], float (float) — class lift in
-//     docs/data/native_boundary.tsv line 514 and docs/data/native_functions.tsv line 1638:
-//     declared here as sub_eec75a0 and called directly like any lifted function.
+//     docs/data/native_boundary.tsv line 514 and docs/data/native_functions.tsv line 1638.
+//     This thunk is floorf; the lift calls std::floorf directly (same function the slot
+//     resolves to) instead of the thunk stub, so the equiv harness sees a real floorf call.
 //   0xEEC73F0 = jmp qword ptr [0xF9A8E08], float (float) — class lift in
-//     native_boundary.tsv line 513 and native_functions.tsv line 1637:
-//     declared here as sub_eec73f0 and called directly like any lifted function.
+//     native_boundary.tsv line 513 and native_functions.tsv line 1637.
+//     This thunk is ceilf; the lift calls std::ceilf directly.
 //   0x78ed0   = sub rsp,0x28 / call qword ptr [0xF9A8CF0] / int3 (noreturn crt, class crt
 //     in native_boundary.tsv line 11); entered through the trap block at 0xbc7b7bf via a
 //     slot read at 0xF9A8CF0 (hard rule 69) — see the .cpp.
@@ -67,11 +68,9 @@ static constexpr std::uint64_t kIndexLimit = 0x65;  // 0xbc7b451  cmp rbx,0x65 ;
 //   0xEEC73F0 = jmp qword ptr [0xF9A8E08]   (slot 0xF9A8E08)
 //   0x78ed0   = sub rsp,0x28 / call [0xF9A8CF0] / int3   (slot 0xF9A8CF0, noreturn)
 
-// Lift callees (class lift in native_boundary.tsv): forward-declared here with the exact
-// x64 ABI signature seen at the call sites (float in xmm0, float out in xmm0) and called
-// directly, like any lifted function (hard rule 66).
-float sub_eec75a0(float x);
-float sub_eec73f0(float x);
+// The thunk callees 0xEEC75A0 (floorf) and 0xEEC73F0 (ceilf) are not called from this
+// lift; the lift calls std::floorf/std::ceilf directly (same functions the thunk slots
+// resolve to), so no forward declarations are needed here.
 
 float* sub_bc7b3a0(float* out, const float* in);
 

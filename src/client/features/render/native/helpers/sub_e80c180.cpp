@@ -84,6 +84,7 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     void* src_tail = nullptr;
     void* dest_tail = nullptr;
     std::uint64_t j = 0;
+    uintptr_t return_value = 0;
 
     // 0xe80c180..0xe80c19d: basic block 0
     // 0xe80c180  push r15
@@ -120,6 +121,7 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     value->value = 0;
     *reinterpret_cast<std::uint64_t*>(end) = val;
     container->end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(end) + 8);
+    return_value = val;
     goto L_0xe80c497;
 
     // 0xe80c1b4..0xe80c1fc: basic block 2
@@ -711,6 +713,7 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     saved_new_count_min = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&container) + 0x30);
     container->end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(new_begin) + saved_new_count_min * 8);
     container->capacity = reinterpret_cast<std::uintptr_t>(new_begin) + new_count * 8;
+    return_value = reinterpret_cast<std::uintptr_t>(new_begin) + new_count * 8;
 
     // 0xe80c497..0xe80c4a8: basic block 47
     // 0xe80c497  add rsp,0x38
@@ -725,7 +728,7 @@ uintptr_t sub_e80c180(void* self, std::uint64_t* value_ptr) {
     // 0xe80c4a7  ret
     // -> (fall-through / ret / end)
     L_0xe80c497:;
-    return reinterpret_cast<std::uintptr_t>(new_begin);
+    return return_value;
 
     // 0xe80c4a8..0xe80c4d0: basic block 48
     // 0xe80c4a8  shr rdx,3

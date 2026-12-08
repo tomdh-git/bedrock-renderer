@@ -23,15 +23,15 @@ using DeallocFn = void (*)(void*);
 using ReleaseFn = void (*)(void*, bool);
 
 static DestroyFn vtableDestroy(void* obj) {   // 0xbc97112  mov rax,[rdi]; 0xbc97115  mov rax,[rax]   (vtable[0] at +0x00)
-    void** vt = reinterpret_cast<void**>(obj);
+    void** vt = *reinterpret_cast<void***>(obj);
     return reinterpret_cast<DestroyFn>(vt[0]);
 }
 static DeallocFn vtableDealloc(void* obj) {   // 0xbc97127  mov rax,[rdi]; 0xbc9712a  mov rax,[rax+8] (vtable[1] at +0x08; vptr re-read after destroy)
-    void** vt = reinterpret_cast<void**>(obj);
+    void** vt = *reinterpret_cast<void***>(obj);
     return reinterpret_cast<DeallocFn>(vt[1]);
 }
 static ReleaseFn vtableRelease(void* iface) { // 0xbc970ee  mov rax,[rcx]; 0xbc970f1  mov rax,[rax+0x20] (vtable[4] at +0x20)
-    void** vt = reinterpret_cast<void**>(iface);
+    void** vt = *reinterpret_cast<void***>(iface);
     return reinterpret_cast<ReleaseFn>(vt[4]);
 }
 

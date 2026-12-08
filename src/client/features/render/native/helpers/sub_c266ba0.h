@@ -48,12 +48,12 @@ struct sub_c266ba0_r14 {
 #pragma pack(push, 1)
 struct sub_c266ba0_r15 {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint64_t f20;   // +0x20: std::uint64_t R  (string pointer, cited: 0xc266ee9:R)
+    std::uint64_t field_20;   // +0x20: std::uint64_t R  (string pointer, cited: 0xc266ee9:R)
     std::uint8_t pad0x28[0x8];   // +0x28..+0x2f padding (no observed access)
-    void* f30;       // +0x30: void* R  (called via sub_774210, cited: 0xc266d04:R)
+    void* field_30;       // +0x30: void* R  (called via sub_774210, cited: 0xc266d04:R)
     std::uint8_t pad0x38[0x118];   // +0x38..+0x14f padding (no observed access)
-    std::uint64_t f150;   // +0x150: std::uint64_t R  (array begin, cited: 0xc266d4e:R, 0xc266d98:R)
-    void* f158;       // +0x158: void* R  (array end, cited: 0xc266d55:R, 0xc266d9f:R)
+    std::uint64_t array150_begin;   // +0x150: std::uint64_t R  (array begin, cited: 0xc266d4e:R, 0xc266d98:R)
+    void* array150_end;       // +0x158: void* R  (array end, cited: 0xc266d55:R, 0xc266d9f:R)
 };
 #pragma pack(pop)
 
@@ -118,10 +118,10 @@ static_assert(sizeof(sub_c266ba0_r12) >= 0x10, "sub_0xc266ba0 r12 sizeof lower b
 static_assert(offsetof(sub_c266ba0_r14, f0) == 0x0, "sub_0xc266ba0 r14+0x0 field");
 static_assert(sizeof(sub_c266ba0_r14) >= 0x1, "sub_0xc266ba0 r14 sizeof lower bound");
 
-static_assert(offsetof(sub_c266ba0_r15, f20) == 0x20, "sub_0xc266ba0 r15+0x20 field");
-static_assert(offsetof(sub_c266ba0_r15, f30) == 0x30, "sub_0xc266ba0 r15+0x30 field");
-static_assert(offsetof(sub_c266ba0_r15, f150) == 0x150, "sub_0xc266ba0 r15+0x150 field");
-static_assert(offsetof(sub_c266ba0_r15, f158) == 0x158, "sub_0xc266ba0 r15+0x158 field");
+static_assert(offsetof(sub_c266ba0_r15, field_20) == 0x20, "sub_0xc266ba0 r15+0x20 field");
+static_assert(offsetof(sub_c266ba0_r15, field_30) == 0x30, "sub_0xc266ba0 r15+0x30 field");
+static_assert(offsetof(sub_c266ba0_r15, array150_begin) == 0x150, "sub_0xc266ba0 r15+0x150 field");
+static_assert(offsetof(sub_c266ba0_r15, array150_end) == 0x158, "sub_0xc266ba0 r15+0x158 field");
 static_assert(sizeof(sub_c266ba0_r15) >= 0x160, "sub_0xc266ba0 r15 sizeof lower bound");
 
 static_assert(offsetof(sub_c266ba0_rax, f398) == 0x398, "sub_0xc266ba0 rax+0x398 field");
@@ -149,12 +149,19 @@ static_assert(sizeof(sub_c266ba0_rsp) >= 0x81, "sub_0xc266ba0 rsp sizeof lower b
 extern "C" void sub_eec5cc0();
 extern "C" void sub_eec5cd0();
 
+// sub_62f1e90 (boundary=stl): called with RCX=&frame_vec, RDX=count, R8=leftover (3rd
+// argument from the caller of sub_c266ba0). The listing's `mov rsi,rcx; mov rdi,rdx`
+// before the call are for post-call use (RSI=self read after, RDI=arg2 modified after),
+// not for the callee itself.
+extern "C" void sub_62f1e90(void* out, uintptr_t count, uintptr_t r8_leftover);
+
 // VTable function pointer types for call qword ptr [0xF99FFA0] (CFG thunk = jmp rax).
 // All vtable methods take the object pointer as 'this' (RCX).
 using VTableFn0 = void (*)(void* self);          // vtable[0]: destructor
 using VTableFn1 = void (*)(void* self);          // vtable[1]: deallocator
 
-// Signature (x64 Microsoft ABI): RCX = self, RDX = arg2, return in RAX.
-uintptr_t sub_c266ba0(void* self, void* arg2);
+// Signature (x64 Microsoft ABI): RCX = self, RDX = arg2, R8 = arg3 (leftover forwarded
+// to sub_62f1e90), return in RAX.
+uintptr_t sub_c266ba0(void* self, void* arg2, uintptr_t arg3);
 
 } // namespace native::helpers

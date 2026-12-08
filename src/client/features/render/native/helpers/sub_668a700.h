@@ -62,7 +62,7 @@ struct sub_668a700_rbp {
     // // +0x01: std::uint8_t R  (R/W cited: 0x668a80e:R)   [subsumed by earlier field; overlapping access, no separate field]
     void* f8;   // // +0x08: void* R/RW // vtable-call slot(s) slot 7  (R/W cited: 0x668a86a:RW, 0x668a8d9:R, 0x668a908:R, 0x668a942:R)
     std::uint64_t f10;   // // +0x10: std::uint64_t R/W  (R/W cited: 0x668a73e:W, 0x668a770:W, 0x668a85d:R)
-    void* f18;   // // +0x18: void* R/W // vtable-call slot(s) slot 7  (R/W cited: 0x668a778:W, 0x668a800:R)
+    std::uint64_t f18;   // // +0x18: std::uint64_t R/W  (R/W cited: 0x668a778:W, 0x668a800:R)
     std::uint64_t f20;   // // +0x20: std::uint64_t R  (R/W cited: 0x668a961:R)
     void* f28;   // // +0x28: void* R // vtable-call slot(s) slot 7  (R/W cited: 0x668a7ec:R, 0x668a854:R, 0x668a86e:R, 0x668a893:R)
     void* f30;   // // +0x30: void* R // vtable-call slot(s) slot 0,slot 7  (R/W cited: 0x668a861:R, 0x668a872:R, 0x668a91b:R)

@@ -19,7 +19,10 @@ static_assert(offsetof(sub_bc090b0_r8, f8) == 0x8, "layout r8+0x8");
 
 // Ranges: every instruction of [0xbc090b0, 0xbc09243) is covered by a block range comment.
 // Structured state-machine translation of the control-flow graph (no function calls in this
-// function). State values mirror the original basic-block entry RVAs.
+// function). State values mirror the original basic-block entry RVAs. Register semantics are
+// preserved exactly: r10 is int64 (arithmetic shift / signed test), rdi/rbx/r14/r11/rsi/rax/rcx
+// are uint64 pointer/count values, r8b/bpl/ebp/r15b/r12b are 8-bit booleans. cmode (cmove) is
+// keyed on the compared values being equal, not on boolean equality.
 
 std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub_bc090b0_r8* a2) {
     std::uintptr_t rax = reinterpret_cast<std::uintptr_t>(self);
@@ -57,7 +60,7 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
             {
                 std::uint8_t r15b = (bpl < r8b) ? 1 : 0;
                 std::uint8_t r12b = (rsi2 < r9) ? 1 : 0;
-                if (r12b == r15b) r12b = r15b;
+                if (rsi2 == r9) r12b = r15b; // cmove: midKey == targetKey
                 if (r12b == 1) { state = 0xf0; break; }
             }
             state = 0x142;
@@ -72,32 +75,25 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
             break;
         }
         case 0xfd: { // block 4: 0xbc090fd..0xbc0910c
+            r10 = static_cast<std::int64_t>(rdi);
             rsi = r14;
             if (static_cast<std::int64_t>(rdi) <= 0) goto done;
-            rdi = rdi >> 1;
-            rbx = rdi << 4;
-            rsi2 = *reinterpret_cast<const std::uint64_t*>(r14 + rbx);
-            bpl = *reinterpret_cast<const std::uint8_t*>(r14 + rbx + 8);
             state = 0x10c;
             break;
         }
         case 0x142: { // block 6: 0xbc09142..0xbc09162
             {
-                std::uint8_t r15b2 = (r9 < rsi2) ? 1 : 0;
-                std::uint8_t r12b2 = (r8b < bpl) ? 1 : 0;
-                if (rsi2 < r9) r15b2 = r12b2;
-                if (r15b2 != 0) { state = 0xfd; break; }
+                std::uint8_t r15b = (r9 < rsi2) ? 1 : 0;
+                std::uint8_t r12b = (r8b < bpl) ? 1 : 0;
+                if (rsi2 == r9) r15b = r12b; // cmove: midKey == targetKey
+                if (r15b != 0) { state = 0xfd; break; }
             }
             state = 0x162;
             break;
         }
         case 0x162: { // block 7: 0xbc09162..0xbc0916a
             rsi = r14;
-            if (static_cast<std::int64_t>(rdi) == 0) goto done;
-            state = 0x16a;
-            break;
-        }
-        case 0x16a: { // block 8: 0xbc0916a..0xbc0916f
+            if (rdi == 0) { state = 0x1b0; break; } // je 0xBC091B0
             r14 = rdi;
             state = 0x178;
             break;
@@ -108,7 +104,7 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
         }
         case 0x170: { // block 10: 0xbc09170..0xbc09178
             rdi = r14;
-            if (static_cast<std::int64_t>(r14) <= 0) goto done;
+            if (static_cast<std::int64_t>(r14) <= 0) { state = 0x1b0; break; } // jle 0xBC091B0
             state = 0x178;
             break;
         }
@@ -117,13 +113,13 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
             {
                 std::uint64_t r15 = r14 << 4;
                 ebp = 0;
-                if (*reinterpret_cast<const std::uint8_t*>(rsi + r15 + 8) < r8b) ebp = 1;
-                std::uint8_t r12b3 = 0;
-                if (*reinterpret_cast<const std::uint64_t*>(rsi + r15) < r9) r12b3 = 1;
-                if (r12b3 == ebp) r12b3 = ebp;
-                if (r12b3 == 0) { state = 0x170; break; }
-                rsi += r15;
-                rsi += 0x10;
+                bpl = (*reinterpret_cast<const std::uint8_t*>(rsi + r15 + 8) < r8b) ? 1 : 0;
+                std::uint64_t elemKey = *reinterpret_cast<const std::uint64_t*>(rsi + r15);
+                std::uint8_t r12b = 0;
+                if (elemKey < r9) r12b = 1;
+                if (elemKey == r9) r12b = ebp; // cmove: elemKey == targetKey (ebp == 0)
+                if (r12b == 0) { state = 0x170; break; }
+                rsi = rsi + r15 + 0x10;
                 r14 = ~r14;
                 r14 += rdi;
                 state = 0x170;
@@ -131,13 +127,14 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
             }
         }
         case 0x1b0: { // block 13/19 merge: 0xbc091b0..0xbc091c8
-            r10 = r10 << 4;
             r11 += 0x10;
-            r10 = r10 - rbx;
-            r10 += 0xFFFFFFFFFFFFFFF0LL;
-            r10 = r10 >> 4;
+            {
+                std::uint64_t tmp = (static_cast<std::uint64_t>(r10) << 4) - rbx - 0x10ULL;
+                r10 = static_cast<std::int64_t>(tmp) >> 4;
+            }
             if (r10 <= 0) { state = 0x210; break; }
-            state = 0x1c8;
+            rdi = static_cast<std::uint64_t>(r10);
+            state = 0x1d8;
             break;
         }
         case 0x1c8: { // block 14
@@ -156,14 +153,15 @@ std::uintptr_t sub_bc090b0(sub_bc090b0_rcx* self, sub_bc090b0_rdx* a1, const sub
             break;
         }
         case 0x1d8: { // block 17: 0xbc091d8..0xbc09201
-            rdi = static_cast<std::uint64_t>(r10) >> 1;
+            rdi = rdi >> 1;
             rbx = rdi << 4;
             ebp = 0;
-            if (r8b < *reinterpret_cast<const std::uint8_t*>(r11 + rbx + 8)) ebp = 1;
             {
+                bpl = (r8b < *reinterpret_cast<const std::uint8_t*>(r11 + rbx + 8)) ? 1 : 0;
+                std::uint64_t elemKey = *reinterpret_cast<const std::uint64_t*>(r11 + rbx);
                 std::uint8_t r14d = 0;
-                if (r9 < *reinterpret_cast<const std::uint64_t*>(r11 + rbx)) r14d = 1;
-                if (r14d == ebp) r14d = ebp;
+                if (r9 < elemKey) r14d = 1;
+                if (elemKey == r9) r14d = ebp; // cmove: elemKey == targetKey (ebp == 0)
                 if (r14d != 0) { state = 0x1d0; break; }
             }
             state = 0x201;

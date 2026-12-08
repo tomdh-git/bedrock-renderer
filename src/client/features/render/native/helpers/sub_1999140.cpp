@@ -2,12 +2,12 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_1999140.h"
 
+#include <cstdint>
 
 namespace native::helpers {
 
 LIFT_FN(sub_1999140, "sub_1999140", 0x1999140, sub_1999140, nullptr);
 
-// Layout assertions for every accessed field offset.
 static_assert(offsetof(sub_1999140_rcx, f0) == 0x0, "rcx+0x0");
 static_assert(offsetof(sub_1999140_rcx, f4) == 0x4, "rcx+0x4");
 static_assert(offsetof(sub_1999140_rcx, f8) == 0x8, "rcx+0x8");
@@ -39,18 +39,12 @@ static_assert(offsetof(sub_1999140_r8, f0) == 0x0, "r8+0x0");
 static_assert(offsetof(sub_1999140_r8, f4) == 0x4, "r8+0x4");
 static_assert(offsetof(sub_1999140_r8, f8) == 0x8, "r8+0x8");
 
-// Evaluates one row's term and returns 1 when term >= 0, else 0 (the block
-// falls through to the fail-exit returning 0 when term < 0).
-// sel   = (a < 0) ? xmm0 : xmm1       ; xmm0 = a1->f0, xmm1 = a2->f0
-// rax   = (b < 0) ? a1 : a2           ; cmova after ucomiss(0, b)
-// r9/r8 = (c < 0) ? a1 : a2
-// term  = sel*a + b*rax->f4 + c*ptr->f8 + d
 static int check_term(float xmm0, float xmm1,
                       sub_1999140_rdx* a1, sub_1999140_r8* a2,
                       float a, float b, float c, float d) {
     float sel = (a < 0.0f) ? xmm0 : xmm1;
     sub_1999140_rdx* rax = (b < 0.0f) ? a1 : reinterpret_cast<sub_1999140_rdx*>(a2);
-    sub_1999140_r8*  ptr = (c < 0.0f) ? reinterpret_cast<sub_1999140_r8*>(a1) : a2;
+    sub_1999140_r8* ptr = (c < 0.0f) ? reinterpret_cast<sub_1999140_r8*>(a1) : a2;
     float term = sel * a + b * rax->f4 + c * ptr->f8 + d;
     return (term >= 0.0f) ? 1 : 0;
 }
@@ -59,27 +53,29 @@ int sub_1999140(sub_1999140_rcx* self, sub_1999140_rdx* a1, sub_1999140_r8* a2) 
     float xmm0 = a1->f0;  // 0x199914d movss xmm0,[rdx]
     float xmm1 = a2->f0;  // 0x1999151 movss xmm1,[r8]
 
-    // Block 0: row 0x50
+    // 0x1999156..0x19991af row 0x50
     if (check_term(xmm0, xmm1, a1, a2, self->f50, self->f54, self->f58, self->f5c) == 0) return 0;
-    // Block 1: row 0x00
-    if (check_term(xmm0, xmm1, a1, a2, self->f0,  self->f4,  self->f8,  self->fc)  == 0) return 0;
-    // Block 2: row 0x10
+    // 0x19991b5..0x199920a row 0x00
+    if (check_term(xmm0, xmm1, a1, a2, self->f0, self->f4, self->f8, self->fc) == 0) return 0;
+    // 0x1999210..0x1999266 row 0x10
     if (check_term(xmm0, xmm1, a1, a2, self->f10, self->f14, self->f18, self->f1c) == 0) return 0;
-    // Block 3: row 0x20
+    // 0x199926c..0x19992c2 row 0x20
     if (check_term(xmm0, xmm1, a1, a2, self->f20, self->f24, self->f28, self->f2c) == 0) return 0;
-    // Block 4: row 0x30
+    // 0x19992c4..0x199931a row 0x30
     if (check_term(xmm0, xmm1, a1, a2, self->f30, self->f34, self->f38, self->f3c) == 0) return 0;
 
-    // Block 7: row 0x40 -> setae al (bool return)
+    // 0x199932c..0x199937f row 0x40, final setae al preserves high bits of rax
     float a7 = self->f40;
     float b7 = self->f44;
     float c7 = self->f48;
     float d7 = self->f4c;
-    float sel7 = (a7 < 0.0f) ? xmm0 : xmm1;                      // 0x199933e/0x199934e
-    sub_1999140_rdx* rax7 = (b7 < 0.0f) ? a1 : reinterpret_cast<sub_1999140_rdx*>(a2); // 0x1999347
-    sub_1999140_r8*  r8p7 = (c7 < 0.0f) ? reinterpret_cast<sub_1999140_r8*>(a1) : a2;   // 0x1999359
-    float term7 = sel7 * a7 + b7 * rax7->f4 + c7 * r8p7->f8 + d7; // 0x199935d..0x1999374
-    return (term7 >= 0.0f) ? 1 : 0;                              // 0x1999379 setae al
+    float sel7 = (a7 < 0.0f) ? xmm0 : xmm1;
+    sub_1999140_rdx* rax7 = (b7 < 0.0f) ? a1 : reinterpret_cast<sub_1999140_rdx*>(a2);
+    sub_1999140_r8* r8p7 = (c7 < 0.0f) ? reinterpret_cast<sub_1999140_r8*>(a1) : a2;
+    float term7 = sel7 * a7 + b7 * rax7->f4 + c7 * r8p7->f8 + d7;
+    std::uintptr_t result = reinterpret_cast<std::uintptr_t>(rax7);
+    if (term7 >= 0.0f) result |= 1u;
+    return static_cast<int>(result);
 }
 
 } // namespace native::helpers

@@ -6,6 +6,12 @@ namespace native {
 // lifted by its own unit; ABI as used by sub_e8097e0: (rcx=dst, rdx=src, r8d=byteCount).
 extern "C" void sub_eec6ec0(void* rcx, const void* rdx, std::int32_t r8d);
 
+// Callee sub_4687b0 (vtable-dispatch thunk: mov rax,[rcx]; mov rax,[rax+0xD0]; then
+// tail-calls the vtable[0xD0] function via the loader guard). Called directly so its
+// target is game+0x4687b0, matching the original's `call 0x4687B0`. ABI: (rcx=this,
+// rdx=&buf, r8=1, r9=1); it fills buf (16-byte block at buf+0, dword tag at buf+0x10).
+extern "C" void sub_4687b0(void* a0, void* a1, std::int32_t a2, std::int32_t a3);
+
 namespace d3d12 {
 
 // Layout constants for 0xe8097e0 (RendererContextD3D12 base slot 58).

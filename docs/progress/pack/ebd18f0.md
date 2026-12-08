@@ -1,6 +1,6 @@
 # ctxpack build 0xebd18f0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:4aa79c0fe0403206218642539e682a39a0af5f62d67d032bda989fd61bce04cd,data=native_deps.tsv:1fe4952061656732bfc6db3f2d9fd9cab2b08869dc95b7037670b5bec4910ae4,data=native_boundary.tsv:6e7ad029f069c6b1fb5e2798ef91f760a7586073ba5e6351050cf30070171607,data=native_boundary_candidates.tsv:8bb54e181419c9c42374be3142e4291934993a869d499a2b80e595610c86b8d9
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=ebd18f0.md:5c31363c4e6e446d7d7bfc8d46f0c50c73e56e9140be7e1b78c1e49a5f9f01f3,liftsrc=sub_ebd18f0.cpp:b80fc5523ff398a6299e68dd3fd7cdfb9afad8282a70f92c1380040c57714e59,liftsrc=sub_ebd18f0.h:9d1f2228ea1f4c1100b994bf1efc879116be0231502fb91754c9c16849f0927e,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xebd18f0
@@ -475,8 +475,14 @@ loc_ebd1d5f:  ; from ebd1d55
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  56c85c0.md  size 0x95  callees~60  trust [derived]
-  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\56c85c0.md
+  c28bc30.md  size 0xbb  callees~22  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\c28bc30.md
+
+## KNOWN FACTS [derived]
+  (none in ctx_facts.tsv for target or its direct callees/callers)
+
+## DEAD ENDS [open]
+  (none in ctx_deadends.md for target or its direct callees/callers)
 
 ## DECISIONS
   - D-rank not derivable from static data; needs a model/orchestrator decision [open]

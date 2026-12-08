@@ -2,8 +2,8 @@
 DONE
 
 ## FILES
-src/client/features/render/native/dragon/sub_c293af0.h
 src/client/features/render/native/dragon/sub_c293af0.cpp
+src/client/features/render/native/dragon/sub_c293af0.h
 docs/functions/c293af0.md
 docs/progress/oc_U-EX3.c293af0.md
 

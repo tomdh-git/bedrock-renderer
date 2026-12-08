@@ -156,9 +156,9 @@ if (old_size != 0) {
 // 0xbcbf4c6..0xbcbf518: assign new buffer and fill with first_alloc pointer
 // 0xbcbf4c6  mov [rsi+0x18],rbx                            ; W a0+0x18 = second_alloc
 // 0xbcbf4ca  mov rax,rbx
-// 0xbcbf4cd  sub rax,0xFFFFFFFFFFFFFF80                    ; rax = second_alloc - 0x80
-// 0xbcbf4d1  mov [rsi+0x20],rax                            ; W a0+0x20 = second_alloc - 0x80
-// 0xbcbf4d5  mov [rsi+0x28],rax                            ; W a0+0x28 = second_alloc - 0x80
+// 0xbcbf4cd  sub rax,0xFFFFFFFFFFFFFF80                    ; rax = second_alloc + 0x80
+// 0xbcbf4d1  mov [rsi+0x20],rax                            ; W a0+0x20 = second_alloc + 0x80
+// 0xbcbf4d5  mov [rsi+0x28],rax                            ; W a0+0x28 = second_alloc + 0x80
 // 0xbcbf4d9  mov [rbx],rdi                                 ; second_alloc[0] = first_alloc
 // 0xbcbf4dc  mov [rbx+8],rdi                               ; second_alloc[1] = first_alloc
 // 0xbcbf4e0  mov [rbx+0x10],rdi                            ; second_alloc[2] = first_alloc
@@ -176,7 +176,7 @@ if (old_size != 0) {
 // 0xbcbf510  mov [rbx+0x70],rdi                            ; second_alloc[14] = first_alloc
 // 0xbcbf514  mov [rbx+0x78],rdi                            ; second_alloc[15] = first_alloc
 *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x18) = second_alloc;
-void* buffer_base = static_cast<char*>(second_alloc) - 0x80;
+void* buffer_base = static_cast<char*>(second_alloc) + 0x80;
 *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x20) = buffer_base;
 *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x28) = buffer_base;
 
@@ -203,7 +203,7 @@ return a0;
 | 0x00 | 4 | R/W | First dword copied from a1, then set to 1.0f (0x3F800000) | [V] |
 | 0x08 | 8 | W | Pointer to first allocation (circular list head) | [V] |
 | 0x18 | 8 | R/W | Buffer pointer (read old, write new) | [V] |
-| 0x20 | 8 | W | Buffer base (second_alloc - 0x80) | [V] |
+| 0x20 | 8 | W | Buffer base (second_alloc + 0x80) | [V] |
 | 0x28 | 8 | R/W | Buffer end (read old, write new = buffer base) | [V] |
 | 0x30 | 8 | W | Constant 7 | [V] |
 | 0x38 | 8 | W | Constant 8 | [V] |

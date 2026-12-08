@@ -143,7 +143,8 @@ void* sub_56a9b00(void* self, const void* a1, std::uint32_t mode, std::uint64_t 
     r9v = a3 + 8;
     Q(0x8E8) = r9v;
     Q(0x958) = reinterpret_cast<std::uint64_t>(a1);
-    Q(0x8D8) = reinterpret_cast<std::uint64_t>(a1) + 0x60;
+    a = reinterpret_cast<std::uint64_t>(a1) + 0x60;
+    Q(0x8D8) = a;
     D(0x964) = mode;
     goto L_0x56a9ba2;
 

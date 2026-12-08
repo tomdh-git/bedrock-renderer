@@ -95,32 +95,24 @@ uintptr_t sub_56c9d50(void* a0, void* a1, void* a2, void* a3) {
 
             // 0x56c9dd0  mov rcx,[rdi+0x38]   ; reload obj = a1->refObjPtr
             obj = a1obj->refObjPtr;
-            // 0x56c9dd4  test rcx,rcx / 0x56c9dd7  je short 0x56C9DF4
+            // 0x56c9dd4  test rcx,rcx / je block5 if null; else block 4 (vtable[4])
             if (obj != nullptr) {
-                // 0x56c9dd9  cmp rcx,rdi / 0x56c9ddc  setne dl   ; dl = (obj != a1)
-                // obj != a1 is false here (we're in obj == a1 branch), so fall through to block 5
-                // 0x56c9dec  mov [rdi+0x38],0   ; W a1+0x38 = 0 (handled below after block 4)
+                // 0x56c9dd9  cmp rcx,rdi / setne dl   ; dl = (obj != a1)
+                // 0x56c9ddf  mov rax,[rcx]            ; rax = obj->vtable
+                // 0x56c9de2  mov rax,[rax+0x20]       ; rax = obj->vtable[4]
+                // 0x56c9de6  call qword ptr [0xF99FFA0]  ; vtable[4](obj, dl-modified rdx)
+                void** vt2 = *reinterpret_cast<void***>(obj);
+                uintptr_t rdx = reinterpret_cast<uintptr_t>(refObjAddr);
+                rdx = (rdx & ~0xFFull) | (obj != a1 ? 1u : 0u);  // setne dl
+                using VCall4 = void(__fastcall*)(void*, uintptr_t);
+                reinterpret_cast<VCall4>(vt2[4])(obj, rdx);  // 0x56c9ddf..0x56c9de6
+                // result discarded; fallthrough to block 5
             }
         } else {
-            // Block 2: obj != a1 — self->refObjResult = obj, jump to block 5
+            // Block 2: obj != a1 — self->refObjResult = obj, jump to block 5 (skip block 4)
             // 0x56c9db6  mov [r14+0x70],rcx   ; W self+0x70 = obj
             self->refObjResult = reinterpret_cast<std::uint64_t>(obj);  // 0x56c9db6
             // 0x56c9dba  jmp short 0x56C9DEC  ; -> block 5 (a1+0x38 = 0)
-        }
-
-        // 0x56c9dd9..0x56c9dec: block 4 (obj != a1, reloaded) — virtual call vtable[4]
-        if (obj != nullptr && obj != a1) {
-            // 0x56c9dd9  cmp rcx,rdi          ; rcx = obj, rdi = a1
-            // 0x56c9ddc  setne dl             ; dl = 1 (obj != a1)
-            // 0x56c9ddf  mov rax,[rcx]        ; rax = obj->vtable
-            // 0x56c9de2  mov rax,[rax+0x20]   ; rax = obj->vtable[4]
-            // 0x56c9de6  call qword ptr [0xF99FFA0]   ; vtable[4](obj, modified rdx)
-            void** vt = *reinterpret_cast<void***>(obj);
-            uintptr_t rdx = reinterpret_cast<uintptr_t>(refObjAddr);
-            rdx = (rdx & ~0xFFull) | 1u;       // setne dl: obj != a1 -> dl = 1
-            using VCall4 = void(__fastcall*)(void*, uintptr_t);
-            reinterpret_cast<VCall4>(vt[4])(obj, rdx);  // 0x56c9ddf..0x56c9de6
-            // result discarded; fallthrough to block 5
         }
 
         // Block 5: 0x56c9dec  mov qword ptr [rdi+0x38],0   ; W a1+0x38 = 0
@@ -134,8 +126,9 @@ uintptr_t sub_56c9d50(void* a0, void* a1, void* a2, void* a3) {
     // 0x56c9dff  mov rdx,rsi                ; rdx = a3 (R9, 4th arg)
     // 0x56c9e02  mov [rbp-0x10],r14         ; save self to stack
     // 0x56c9e06  call 0x56C9FC0             ; sub_56c9fc0(&self->resourceAddr, a3)
+    // 0x56c9e06  call 0x56C9FC0  ; sub_56c9fc0(&self->resourceAddr, a3)
     sub_56c9fc0(reinterpret_cast<RenderResource*>(&self->resourceAddr),
-                reinterpret_cast<RenderResource*>(a3));  // 0x56c9e06
+                reinterpret_cast<RenderResource*>(a3));
 
     // 0x56c9e0f  mov r14,[rbp-0x10]         ; r14 = self (restored)
     // 0x56c9e13  movups [r14+0x350],xmm0    ; W self+0x350 = 0
@@ -188,15 +181,15 @@ uintptr_t sub_56c9d50(void* a0, void* a1, void* a2, void* a3) {
         void* allocator = native::gameData<void*>(0x1233E1A8);  // 0x56c9e5f
 
         std::uint64_t allocSize;
-        if (rdx < 0x1000ULL) {                 // 0x56c9e6d..0x56c9e74
-            // 0x56c9e76..0x56c9e8d: block 9 — small alloc: allocSize = r12 + 0x28
+        if (rdx >= 0xFFFULL) {                 // 0x56c9e6d..0x56c9e74: rdx >= 0xFFF → block 9 (alloc +0x28, align)
+            // block 9 — allocSize = r12 + 0x28, with 32-byte alignment
             // 0x56c9e76  lea r15,[r12+0x28]
             // 0x56c9e7b  mov rdx,r15
             // 0x56c9e7e  call qword ptr [0xF99FFA0]  ; allocator->vtable[1](allocator, allocSize)
             // [0xF99FFA0] = sub_eea6040 = jmp rax; spec section 5: std::malloc(allocSize)
             allocSize = r12 + 0x28ULL;         // 0x56c9e76
         } else {
-            // 0x56c9e9e..0x56c9eb5: block 11 — large alloc: allocSize = r12 + 1
+            // block 11 — allocSize = r12 + 1, no alignment
             // 0x56c9e9e  lea r15,[r12+1]
             // 0x56c9ea3  mov rdx,r15
             // 0x56c9ea6  call qword ptr [0xF99FFA0]  ; allocator->vtable[1](allocator, allocSize)
@@ -214,13 +207,8 @@ uintptr_t sub_56c9d50(void* a0, void* a1, void* a2, void* a3) {
             __assume(false);
         }
 
-        if (rdx < 0x1000ULL) {
-            // Block 11 path (large alloc, rdx >= 0xFFF): no alignment
-            // 0x56c9eb5  mov [rdi],r14      ; *&self->bufferPtr = result
-            // 0x56c9eb8  mov rdi,r14        ; rdi = result
-            rdi = result;                    // 0x56c9eb5..0x56c9eb8
-        } else {
-            // Block 10 path (small alloc, rdx < 0xFFF): align to 32 bytes
+        if (rdx >= 0xFFFULL) {
+            // block 9 path (rdx >= 0xFFF): align to 32 bytes
             // 0x56c9e8d  mov rax,r14
             // 0x56c9e90  add r14,0x27
             // 0x56c9e94  and r14,0xFFFFFFFFFFFFFFE0
@@ -228,18 +216,24 @@ uintptr_t sub_56c9d50(void* a0, void* a1, void* a2, void* a3) {
             uintptr_t ptr = reinterpret_cast<uintptr_t>(result);  // 0x56c9e8d
             uintptr_t aligned = (ptr + 0x27ULL) & ~0x1FULL;       // 0x56c9e90..0x56c9e94
             *reinterpret_cast<void**>(aligned - 8) = result;      // 0x56c9e98
-            rdi = reinterpret_cast<void*>(aligned);               // 0x56c9e8d..0x56c9e9c -> rdi = aligned
+            rdi = reinterpret_cast<void*>(aligned);               // rdi = aligned
+            // block 12 (heap only): *&self->bufferPtr = aligned
+            *reinterpret_cast<std::uint64_t*>(&self->bufferPtr) = reinterpret_cast<std::uint64_t>(rdi);
+        } else {
+            // block 11 path (rdx < 0xFFF): no alignment
+            // 0x56c9eb5  mov [rdi],r14      ; *&self->bufferPtr = result
+            // 0x56c9eb8  mov rdi,r14        ; rdi = result
+            rdi = result;
+            // block 12 (heap only): *&self->bufferPtr = result
+            *reinterpret_cast<std::uint64_t*>(&self->bufferPtr) = reinterpret_cast<std::uint64_t>(rdi);
         }
         // 0x56c9ebb  mov r14,[rbp-0x10]    ; r14 = self (restored) — handled below
     }
 
-    // 0x56c9eb5..0x56c9ebf: basic block 12 — store buffer pointer, restore self
-    // 0x56c9eb5  mov [rdi],r14              ; *&self->bufferPtr = rdi (buffer pointer)
-    // 0x56c9eb8  mov rdi,r14                ; rdi = buffer pointer
-    // 0x56c9ebb  mov r14,[rbp-0x10]         ; r14 = self
-    *reinterpret_cast<std::uint64_t*>(&self->bufferPtr) = reinterpret_cast<std::uint64_t>(rdi);  // 0x56c9eb5
-
     // 0x56c9ebf..0x56c9f07: basic block 13 — set size/cap, memcpy, null-terminate, zero, return
+    // NOTE: block 12 (bufferPtr store) is reached ONLY from the HEAP path. The SSO path
+    // (0x56c9e44 jb 0x56C9EBF) jumps directly to block 13 and does NOT store bufferPtr,
+    // so bufferPtr[0] stays at its earlier zeroed value (0x56c9e1b) for SSO.
     // 0x56c9ebf  mov [r14+0x350],rsi        ; W self+0x350 = size
     // 0x56c9ec6  mov [r14+0x358],r12        ; W self+0x358 = r12 (capacity)
     // 0x56c9ecd  mov rcx,rdi                ; rcx = buffer pointer (dst)

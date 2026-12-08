@@ -167,3 +167,95 @@ Honest limitation [I]: a strict single-entry contiguous partition is impossible 
 ## Reversed source (complete)
 
 Not written at PLAN stage. Chunk lift order: C1 (`0xbb8eb70..0xbb8ffa7`), then C2 (`0xbb8ffa7..0xbb90a47`), then C3 (`0xbb90a47..0xbb918d8`). The three chunks must preserve the cross-chunk register/stack state listed above and must share the single frame layout from this dossier. [I plan]
+
+## Chunk state (unit c00)
+
+Chunk range 0xbb8eb70..0xbb8ffa7. Live state at boundary 0xbb8ffa7: rax=0xF43FDB0, rbp frame, rbx,rsi,rdi,r12-r15, xmm6-15 in frame, full 0x1488 frame, [rbp+0x348] string_view, [rbp+0x880] string, [rbp+0x1310] string.
+
+## Reversed source (complete) - unit c00
+
+Chunk 1 of 3; see source file sub_bb8eb70_chunk1.cpp. Range 0xbb8eb70..0xbb8ffa7. First instr 0xbb8eb70 push rbp. Last instr 0xbb8ffa1 jne 0xBB90A47.
+
+## Chunk state (unit c01)
+
+Chunk range 0xbb8ffa7..0xbb90a47. Live state at chunk entry: rax=0xF43FDB0 (stored at [rbp+0x6B0]), full frame, [rbp+0x348] string_view, [rbp+0x880] string1, [rbp+0x1310] string2. Preserved GPRs rbx,rsi,rdi,r12-r15 in Chunk2State. Calls sub_76a8a0 (string move), sub_bc367f0 (lift), sub_9bc830 (alloc boundary replacing indirect dispatch [0xF99FFA0]), sub_bc35890 (lift), sub_568c420 (lift), six sub_5693a80 calls (lift), sub_7a7870 (lift), sub_9d6d0 (boundary stl), sub_eec6de0 (lift), sub_e935700 (lift, MSVC free), sub_bc34f70 (lift, string dtor), boundary sub_655cea0, sub_56c9740 (lift). Multiple MSVC std::string destructor blocks. Epilogue handled by caller (chunk returns; C3 handles frame restore). Alloc failure path at 0xbb90A6D (C3 interior entry).
+
+## Reversed source (complete) - unit c01
+
+Chunk 2 of 3; see source file sub_bb8eb70_chunk2.cpp. Range 0xbb8ffa7..0xbb90a47. First instr 0xbb8ffa7 lea rcx,[rbp+0x6B0]. Last instr 0xbb90a46 ret (epilogue shared with C3; chunk just returns).
+
+
+## Chunk state (unit c01)
+
+Chunk range: 0xbb8ffa7..0xbb90a47 (size 0xaa0), chunk 2 of 3.
+
+State struct: `Chunk2State` (defined in sub_bb8eb70_chunk2.h). Live state at entry 0xbb8ffa7:
+- rbp = frame base (R-0x1448); rax_entry = 0xF43FDB0; rbx, rsi, rdi, r12-r15 as preserved GPRs.
+- frame slots accessed by offset from rbp: string_view@0x348, string1@0x880, string2@0x1310, moved string@0x11E0,
+  guard ptr@0x6B0, guard val@0x6E8, ptr@0x1108, out buf@0x12D8, ptr1300@0x1300, pair@0x12C8/0x12D0, refcount@0x12E0.
+- Stack args: a1@0x1348, a3@0x1210, a12@0x14A8, a13@0x14B0, a14@0x14B8 (others live in rbx/rsi/rdi/r12).
+- String layout (MSVC, this chunk): ptr@0, unk8@0x8, size@0x10, cap@0x18, SSO[32]@0x20, sizeof==0x40.
+- Entry to object-init block at 0xbb9047f also reachable from chunk 3 alloc thunk at 0xbb90a6d.
+
+## Reversed source (complete) - unit c01
+
+Chunk 2 (0xbb8ffa7..0xbb90a47) of sub_bb8eb70. Translated in src/client/features/render/native/helpers/sub_bb8eb70_chunk2.cpp.
+Every instruction in the range is quoted verbatim in the #if 0 block (0xbb8ffa7..0xbb90a46).
+
+Key blocks and calls:
+- 0xbb8ffa7..0xbb8ffda: guard slots init; move string [rbp+0x1310]->[rbp+0x11E0] via sub_76a8a0 (boundary stl).
+- 0xbb90038..0xbb900b0: copy xmm from stack args a14/a13/a12 into frame.
+- 0xbb900b1..0xbb9020a: init local slots from rsi/r12/r13/r15 and frame locals.
+- 0xbb9026e..0xbb90284: sub_bc367f0(frame[0x880], frame[0x348]) (lift).
+- 0xbb90285..0xbb90452: large data copy block from [rbp+0xF18].
+- 0xbb90452..0xbb90479: alloc via indirect guard RAX (vtable[1] of global 0x1233E1A8, size 0x3F0); on null goto 0xbb90a6d.
+- 0xbb9047f..0xbb904e6: object init (vtable ptr = imageBase()+0xF43FD40, flags 0x100000001); sub_bc35890 (lift).
+- 0xbb904e6..0xbb90503: push (rdi, rax) into vector at rbx; if full goto 0xbb9063d.
+- 0xbb90515..0xbb9061d: process loop: sub_568c420, 6..9x sub_5693a80, conditional sub_5693a80 (flags at 0xCE0/0xCB0/0xC80); end check.
+- 0xbb90623..0xbb9063b: string handling for next iteration.
+- 0xbb9063d..0xbb90691: vector full path: sub_7a7870; refcount release (two decs, indirect guard calls at 0xbb90671/0xbb9068b); goto 0xbb90515.
+- 0xbb90696..0xbb906d8: string copy path: sub_9d6d0 (boundary stl) or sub_eec6de0 (lift) + null terminator.
+- 0xbb906fa..0xbb909e5: string destructor/free calls: sub_e935700 (boundary os, large/small block free) for strings at 0xC48/0xC30, 0xF08/0xEF0, 0x11D0/0x11B8, 0x1200/0x11E8, 0xEE0/0xEC8, 0x2C8/0x2D8, 0x1280/0x1290, 0x1328/0x1310; sub_bc34f70 (lift) for strings at 0x880 and 0x348; sub_655cea0 (boundary stl) at 0x310; sub_56c9740 (lift) with rbp.
+- 0xbb90837..0xbb9085d: indirect guard call through [rbp+0x1108] vtable slot +0x20 (if non-null and != [rbp+0x10D0]).
+- 0xbb909ae..0xbb909e5: refcount cleanup for [rbp+0x12E0] (two decs, indirect guard calls at 0xbb909c9/0xbb909df).
+- 0xbb909e5..0xbb90a46: epilogue (restore xmm6-15, add rsp, pop regs, ret).
+
+Unresolved calls: none for this chunk.
+
+
+## Chunk state (unit c01)
+
+Chunk range: 0xbb8ffa7..0xbb90a47 (size 0xaa0), chunk 2 of 3.
+
+State struct: `Chunk2State` (defined in sub_bb8eb70_chunk2.h). Live state at entry 0xbb8ffa7:
+- rbp = frame base (R-0x1448); rax_entry = 0xF43FDB0; rbx, rsi, rdi, r12-r15 as preserved GPRs.
+- frame slots accessed by offset from rbp: string_view@0x348, string1@0x880, string2@0x1310, moved string@0x11E0,
+  guard ptr@0x6B0, guard val@0x6E8, ptr@0x1108, out buf@0x12D8, ptr1300@0x1300, pair@0x12C8/0x12D0, refcount@0x12E0.
+- Stack args: a1@0x1348, a3@0x1210, a12@0x14A8, a13@0x14B0, a14@0x14B8 (others live in rbx/rsi/rdi/r12).
+- String layout (MSVC, this chunk): ptr@0, unk8@0x8, size@0x10, cap@0x18, SSO[32]@0x20, sizeof==0x40.
+- Entry to object-init block at 0xbb9047f also reachable from chunk 3 alloc thunk at 0xbb90a6d.
+
+## Reversed source (complete) - unit c01
+
+Chunk 2 (0xbb8ffa7..0xbb90a47) of sub_bb8eb70. Translated in src/client/features/render/native/helpers/sub_bb8eb70_chunk2.cpp.
+Every instruction in the range is quoted verbatim in the #if 0 block (0xbb8ffa7..0xbb90a46).
+
+Key blocks and calls:
+- 0xbb8ffa7..0xbb8ffda: guard slots init; move string [rbp+0x1310]->[rbp+0x11E0] via sub_76a8a0 (boundary stl).
+- 0xbb90038..0xbb900b0: copy xmm from stack args a14/a13/a12 into frame.
+- 0xbb900b1..0xbb9020a: init local slots from rsi/r12/r13/r15 and frame locals.
+- 0xbb9026e..0xbb90284: sub_bc367f0(frame[0x880], frame[0x348]) (lift).
+- 0xbb90285..0xbb90452: large data copy block from [rbp+0xF18].
+- 0xbb90452..0xbb90479: alloc via indirect guard RAX (vtable[1] of global 0x1233E1A8, size 0x3F0); on null goto 0xbb90a6d.
+- 0xbb9047f..0xbb904e6: object init (vtable ptr = imageBase()+0xF43FD40, flags 0x100000001); sub_bc35890 (lift).
+- 0xbb904e6..0xbb90503: push (rdi, rax) into vector at rbx; if full goto 0xbb9063d.
+- 0xbb90515..0xbb9061d: process loop: sub_568c420, 6..9x sub_5693a80, conditional sub_5693a80 (flags at 0xCE0/0xCB0/0xC80); end check.
+- 0xbb90623..0xbb9063b: string handling for next iteration.
+- 0xbb9063d..0xbb90691: vector full path: sub_7a7870; refcount release (two decs, indirect guard calls at 0xbb90671/0xbb9068b); goto 0xbb90515.
+- 0xbb90696..0xbb906d8: string copy path: sub_9d6d0 (boundary stl) or sub_eec6de0 (lift) + null terminator.
+- 0xbb906fa..0xbb909e5: string destructor/free calls: sub_e935700 (boundary os, large/small block free) for strings at 0xC48/0xC30, 0xF08/0xEF0, 0x11D0/0x11B8, 0x1200/0x11E8, 0xEE0/0xEC8, 0x2C8/0x2D8, 0x1280/0x1290, 0x1328/0x1310; sub_bc34f70 (lift) for strings at 0x880 and 0x348; sub_655cea0 (boundary stl) at 0x310; sub_56c9740 (lift) with rbp.
+- 0xbb90837..0xbb9085d: indirect guard call through [rbp+0x1108] vtable slot +0x20 (if non-null and != [rbp+0x10D0]).
+- 0xbb909ae..0xbb909e5: refcount cleanup for [rbp+0x12E0] (two decs, indirect guard calls at 0xbb909c9/0xbb909df).
+- 0xbb909e5..0xbb90a46: epilogue (restore xmm6-15, add rsp, pop regs, ret).
+
+Unresolved calls: none for this chunk.

@@ -34,7 +34,7 @@ native::Boundary<void, uint64_t> sub_9bc830("sub_9bc830");     // 0x9bc830: heap
 
 namespace native::bgfx {
 
-FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint8_t tag, const FbSlot41Src* src, void* extra) {
+FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint32_t tag, const FbSlot41Src* src, void* extra) {
     // 0xbc44b40..0xbc44b4b — prologue: push r15, r14, r13, r12, rsi, rdi, rbx; sub rsp, 0x20      // 0xbc44b40..0xbc44b4b
     // 0xbc44b4f..0xbc44b55 — argument copies: rsi = r9, rbx = r8, rdi = rcx                        // 0xbc44b4f..0xbc44b55
     dst->mTag = tag;                                                                  // 0xbc44b58  mov [rcx],dl

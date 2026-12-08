@@ -7,398 +7,239 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-
-// Layout assertions for the lifted function's stack frame and struct accesses
-static_assert(sizeof(native::helpers::sub_c29cbd0_r8) >= 0x2b1, "sub_c29cbd0_r8 layout");
-static_assert(sizeof(native::helpers::sub_c29cbd0_rax) >= 0x60, "sub_c29cbd0_rax layout");
-static_assert(sizeof(native::helpers::sub_c29cbd0_rbp) >= 0x48, "sub_c29cbd0_rbp layout");
-static_assert(sizeof(native::helpers::sub_c29cbd0_rdi) >= 0x89, "sub_c29cbd0_rdi layout");
-static_assert(sizeof(native::helpers::sub_c29cbd0_rsp) >= 0x81, "sub_c29cbd0_rsp layout");
+#include <cstdint>
+#include <cstring>
+#include <intrin.h>
+#include <emmintrin.h>
 
 namespace native::helpers {
 
+extern "C" void sub_e943178(void* mutex);
+extern "C" void sub_e94319c(void* mutex);
+
 LIFT_FN(sub_c29cbd0, "sub_c29cbd0", 0xc29cbd0, sub_c29cbd0, nullptr);
 
-// Verbatim call instructions from the disassembly of [0xc29cbd0, 0xc29cfa8) (rdis `fn` output).
-#if 0
-0xc29cc31  call 0xE943178
-0xc29cd3b  call 0xE94319C
-0xc29cd5e  call qword ptr [0xF99FFA0]
-0xc29cd74  call qword ptr [0xF99FFA0]
-0xc29cd99  call 0xE94319C
-0xc29cdf4  call 0xEEC59F0
-0xc29ce75  call 0xABD50
-0xc29ce87  call 0x5F6920
-0xc29cea7  call qword ptr [0xF99FFA0]
-0xc29ceb8  call 0xEEC5A10
-0xc29cf0f  call 0xEEC5A10
-0xc29cf34  call 0xC2A2D30
-0xc29cf8b  call 0xEEC5A00
-0xc29cfa1  call 0xEEC5A00
-#endif
+static_assert(sizeof(sub_c29cbd0_map) >= 0x2b8, "sub_c29cbd0 map layout");
+static_assert(sizeof(sub_c29cbd0_node) >= 0x28, "sub_c29cbd0 node layout");
+static_assert(sizeof(sub_c29cbd0_control) >= 0x10, "sub_c29cbd0 control layout");
+static_assert(sizeof(sub_c29cbd0_entity) >= 0xa8, "sub_c29cbd0 entity layout");
+static_assert(sizeof(sub_c29cbd0_result) >= 0x29, "sub_c29cbd0 result layout");
+static_assert(sizeof(sub_c29cbd0_frame) >= 0xc8, "sub_c29cbd0 frame layout");
 
-// FNV-1a 64-bit constants
-constexpr std::uint64_t FNV_OFFSET_BASIS = 0xCBF29CE484222325ull;
-constexpr std::uint64_t FNV_PRIME = 0x100000001B3ull;
+void sub_c29cbd0(void* a1, void* a2, std::uint64_t a3) {
+    alignas(16) std::uint8_t frame_bytes[0xC8];
+    auto& fr = *reinterpret_cast<sub_c29cbd0_frame*>(frame_bytes);
+    auto* map = static_cast<sub_c29cbd0_map*>(a1);
+    auto* out = static_cast<sub_c29cbd0_result*>(a2);
+    void* map_mutex = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(a1) + 0x278);
 
-// Boundary function for sub_c2a2d30 (STL boundary)
-using sub_c2a2d30_boundary = native::Boundary<void, void*>;
+    // 0xc29cbd0..0xc29cc31: save the arguments and take the map lock
+    fr.fC0 = 0xFFFFFFFFFFFFFFFEull;
+    fr.fA8 = a2;
+    fr.fB0 = a1;
+    fr.fB8 = map_mutex;
+    sub_e943178(map_mutex);
 
-// Function pointers for external callees
-using sub_e943178_t = void(*)(void*);
-using sub_e94319c_t = void(*)(void*);
-
-uintptr_t sub_c29cbd0(void* a1, void* a2, std::uint64_t a3) {
-    // Declare all variables at function scope to avoid "initialization skipped by goto" errors
-    std::uint64_t hash = FNV_OFFSET_BASIS;
-    sub_c29cbd0_r8* a1_obj = reinterpret_cast<sub_c29cbd0_r8*>(a1);
-    void* saved_a2 = a2;
-    void* saved_a1 = a1;
-    void* a1_plus_278 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(a1) + 0x278);
-    sub_c29cbd0_rax* a2_obj = reinterpret_cast<sub_c29cbd0_rax*>(saved_a2);
-    std::uint8_t bucket_mask = 0;
-    std::uint64_t bucket_array_ptr = 0;
-    std::uint64_t entries_ptr = 0;
-    std::uint64_t bucket_index = 0;
-    std::uint64_t entry_offset = 0;
-    std::uint64_t r8 = 0;
-    std::uint64_t entry_key = 0;
-    std::uint64_t rcx_val = 0;
-    std::uint64_t rax_val = 0;
-    void* rsi = nullptr;
-    void* rdi = nullptr;
-    sub_c29cbd0_rdi* rdi_obj = nullptr;
-    int eec59f0_result = 0;
-    std::uint32_t eax = 0;
-    void* rbx = nullptr;
-    std::uint64_t r12_vtable_ptr = 0;
-    void* a1_vtable = nullptr;
-    void* rcx_arg = nullptr;
-    const char* str_P5L = nullptr;
-    void* stack_arg1 = nullptr;
-    void* stack_arg2 = nullptr;
-    void* stack_arg3 = nullptr;
-    void* stack_arg4 = nullptr;
-    std::uintptr_t abd50_result = 0;
-    void* rcx_cleanup = nullptr;
-    void* local_str_addr = nullptr;
-    void* vtable = nullptr;
-    void* destructor = nullptr;
-    void* deallocator = nullptr;
-    long ref_count = 0;
-    sub_c29cbd0_rax* rsi_obj = nullptr;
-    std::uint16_t ax_val = 0;
-    std::uint16_t word_at_rbp_8 = 0;
-    void* saved_rdi = nullptr;
-    void* saved_rsi = nullptr;
-    alignas(16) std::uint8_t buffer[0x60];
-    sub_e943178_t sub_e943178_fn = reinterpret_cast<sub_e943178_t>(native::imageBase() + 0xE943178);
-    sub_e94319c_t sub_e94319c_fn = reinterpret_cast<sub_e94319c_t>(native::imageBase() + 0xE94319C);
-    sub_c2a2d30_boundary sub_c2a2d30_fn{"sub_c2a2d30"};
-
-    // 0xc29cbd0..0xc29ccc8: basic block 0
-    // Compute FNV-1a hash of the 64-bit key (a3)
-    const std::uint8_t* key_bytes = reinterpret_cast<const std::uint8_t*>(&a3);
-    for (int idx = 0; idx < 8; ++idx) {
-        hash ^= key_bytes[idx];
-        hash *= FNV_PRIME;
+    // 0xc29cc36..0xc29cc9e: FNV-1a over the eight key bytes
+    std::uint64_t hash = 0xCBF29CE484222325ull;
+    constexpr std::uint64_t prime = 0x100000001B3ull;
+    for (int i = 0; i < 8; ++i) {
+        hash ^= static_cast<std::uint64_t>(static_cast<std::uint8_t>(a3 >> (8 * i)));
+        hash *= prime;
     }
 
-    // Call sub_e943178(a1 + 0x278)
-    sub_e943178_fn(a1_plus_278);
+    // 0xc29cca2..0xc29ccc6: bucket head
+    std::uint64_t entry_offset = (hash & map->bucket_mask) << 4;
+    auto* end_node = reinterpret_cast<sub_c29cbd0_node*>(map->end_node);
+    auto* node = *reinterpret_cast<sub_c29cbd0_node**>(
+        reinterpret_cast<std::uint8_t*>(map->buckets) + entry_offset + 8);
+    void* control = nullptr;
+    sub_c29cbd0_entity* entity = nullptr;
 
-    // Hash table lookup
-    bucket_mask = a1_obj->f2b0;
-    bucket_array_ptr = a1_obj->f288;
-    entries_ptr = a1_obj->f298;
-    
-    bucket_index = hash & bucket_mask;
-    entry_offset = bucket_index * 16;
-    
-    // Entry structure: [0] = key, [8] = next pointer
-    std::uint64_t* entry = reinterpret_cast<std::uint64_t*>(entries_ptr + entry_offset);
-    r8 = entry[1]; // next pointer at offset 8
-    
-    if (r8 == bucket_array_ptr) {
-        goto L_0xc29cd37;
-    }
-
-    // 0xc29ccc8..0xc29cd0c: basic block 1
-    // Compare key with entry key at offset 0x10
-    entry_key = *reinterpret_cast<std::uint64_t*>(r8 + 0x10);
-    
-    if (a3 == entry_key) {
-        goto L_0xc29cd1f;
-    }
-
-    // 0xc29cd0c..0xc29cd10: basic block 2
-    rcx_val = *reinterpret_cast<std::uint64_t*>(entries_ptr + entry_offset);
-
-    // 0xc29cd10..0xc29cd15: basic block 3
-    if (r8 == rcx_val) {
-        goto L_0xc29cd37;
-    }
-
-    // 0xc29cd15..0xc29cd1f: basic block 4
-    while (true) {
-        r8 = *reinterpret_cast<std::uint64_t*>(r8 + 8); // next pointer
-        entry_key = *reinterpret_cast<std::uint64_t*>(r8 + 0x10);
-        if (a3 == entry_key) {
-            break;
-        }
-        if (r8 == rcx_val) {
-            goto L_0xc29cd37;
+    if (node == end_node) goto L_cd37;
+    if (a3 != node->key) {
+        // 0xc29ccd8..0xc29cd1d: walk the bucket chain
+        auto* first = *reinterpret_cast<sub_c29cbd0_node**>(
+            reinterpret_cast<std::uint8_t*>(map->buckets) + entry_offset);
+        for (;;) {
+            if (node == first) goto L_cd37;
+            node = node->next;
+            if (a3 == node->key) break;
         }
     }
 
-L_0xc29cd1f:
-    // 0xc29cd1f..0xc29cd24: basic block 5
-    if (r8 == bucket_array_ptr) {
-        goto L_0xc29cd37;
+    // 0xc29cd1f..0xc29cd35: take a reference on the control block
+    if (node == end_node) goto L_cd37;
+    control = node->control;
+    if (control == nullptr) {
+        control = nullptr;
+        goto L_cd91;
+    }
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(
+        reinterpret_cast<std::uint8_t*>(control) + 8));
+    control = node->control;
+    goto L_cd91;
+
+L_cd37:
+    // 0xc29cd37..0xc29cd40: unlock, no value found
+    sub_e94319c(map_mutex);
+    control = nullptr;
+    goto L_cd42;
+
+L_cd42:
+    // 0xc29cd42..0xc29cd4d
+    out->f28 = 0;
+    if (control == nullptr) return;
+
+L_cd4f:
+    // 0xc29cd4f..0xc29cd7a: release the referenced control block
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(control) + 8)) != 0) return;
+    {
+        void* vt = *reinterpret_cast<void**>(control);
+        reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(vt))(control);
+    }
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(
+            reinterpret_cast<std::uint8_t*>(control) + 0xC)) != 0) return;
+    {
+        void* vt = *reinterpret_cast<void**>(control);
+        reinterpret_cast<void(*)(void*)>(
+            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt) + 8))(control);
+    }
+    return;
+
+L_cd91:
+    // 0xc29cd91..0xc29cda1: value pointer and unlock
+    entity = reinterpret_cast<sub_c29cbd0_entity*>(node->value);
+    sub_e94319c(map_mutex);
+    if (entity == nullptr) goto L_cd42;
+
+    // 0xc29cda3..0xc29cdf4: build the local range object
+    {
+        __m128i x = _mm_shuffle_epi32(_mm_cvtsi64_si128(
+            static_cast<long long>(reinterpret_cast<std::uintptr_t>(entity))), 0x44);
+        __m128i v0 = _mm_add_epi64(native::gameData<__m128i>(0xF479D00), x);
+        __m128i v1 = _mm_add_epi64(native::gameData<__m128i>(0xF479D10), x);
+        __m128i v2 = _mm_add_epi64(native::gameData<__m128i>(0xF479D20), x);
+        __m128i v3 = _mm_add_epi64(native::gameData<__m128i>(0xF479D30), x);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(fr.sse0), v0);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(fr.sse1), v1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(fr.sse2), v2);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(fr.sse3), v3);
+        fr.f60 = entity;
     }
 
-    // 0xc29cd24..0xc29cd2d: basic block 6
-    rax_val = *reinterpret_cast<std::uint64_t*>(r8 + 0x20);
-    
-    if (rax_val == 0) {
-        goto L_0xc29cd8f;
+    // 0xc29cdf4..0xc29ce08
+    if (reinterpret_cast<int(*)(void*)>(&sub_eec59f0)(entity) != 0) goto L_cf82;
+    if (entity->f4c == 0x7FFFFFFF) goto L_cf91;
+
+    // 0xc29ce0e..0xc29ce30: state dispatch
+    entity->f6d = 1;
+    if (entity->f68 == 2) goto L_cec2;
+    if (entity->f68 == 1) goto L_ceb5;
+    if (entity->f68 != 0) goto L_cec8;
+
+    // 0xc29ce36..0xc29cea7: default state, publish through the map vtable
+    entity->f68 = 1;
+    {
+        void* vt = *reinterpret_cast<void**>(a1);
+        if (control != nullptr) {
+            _InterlockedIncrement(reinterpret_cast<volatile long*>(
+                reinterpret_cast<std::uint8_t*>(control) + 8));
+        }
+        fr.f68 = reinterpret_cast<void*>(native::imageBase() + 0xF479EF0);
+        fr.f70 = a1;
+        fr.fB0 = entity;
+        fr.f78 = entity;
+        fr.fB8 = control;
+        fr.f80 = control;
+        fr.fA0 = &fr.f68;
+        void* arg = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt) + 0x58);
+        void* res = reinterpret_cast<void*(*)(void*)>(&sub_abd50)(arg);
+        if (res != nullptr) {
+            reinterpret_cast<void(*)(void*, void*)>(&sub_5f6920)(res, &fr.f68);
+        }
+    }
+    // 0xc29ce8d..0xc29cead: destroy the temporary
+    if (fr.fA0 != nullptr) {
+        void* obj = fr.fA0;
+        void* vt = *reinterpret_cast<void**>(obj);
+        reinterpret_cast<void(*)(void*, bool)>(
+            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt) + 0x20))(
+                obj, obj != &fr.f68);
+    }
+    control = fr.fB8;
+    entity = reinterpret_cast<sub_c29cbd0_entity*>(fr.fB0);
+
+L_ceb5:
+    // 0xc29ceb5..0xc29cebd: finish the probe
+    reinterpret_cast<void(*)(void*)>(&sub_eec5a10)(entity);
+    goto L_cd42;
+
+L_cec2:
+    // 0xc29cec2..0xc29cec6
+    goto L_ced2;
+
+L_cec8:
+    // 0xc29cec8..0xc29ced0
+    if (entity->f6e == 0xFFFF) goto L_cf22;
+
+L_ced2:
+    // 0xc29ced2..0xc29cf08: write the result
+    {
+        __m128i e0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(entity->f88));
+        __m128i e1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(entity->f88 + 0x10));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(frame_bytes + 0x7A), e1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(frame_bytes + 0x6A), e0);
+        out->f0 = entity->f6e;
+        std::memcpy(out->f2, &fr.f68, 0x10);
+        std::memcpy(out->f12, &fr.f78, 0x10);
+        out->f22 = fr.f88;
+        out->f24 = 0;
+        out->f28 = 1;
     }
 
-    // 0xc29cd2d..0xc29cd37: basic block 7
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(rax_val + 8));
-    rsi = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(r8 + 0x20));
-    goto L_0xc29cd91;
+L_cf0c:
+    // 0xc29cf0c..0xc29cf14
+    reinterpret_cast<void(*)(void*)>(&sub_eec5a10)(entity);
+    if (control != nullptr) goto L_cd4f;
+    return;
 
-L_0xc29cd37:
-    // 0xc29cd37..0xc29cd42: basic block 8
-    sub_e94319c_fn(a1_plus_278);
-    rsi = nullptr;
-
-L_0xc29cd42:
-    // 0xc29cd42..0xc29cd4f: basic block 9
-    a2_obj->f28 = 0;
-    
-    if (rsi == nullptr) {
-        goto L_0xc29cd7b;
+L_cf22:
+    // 0xc29cf22..0xc29cf80
+    if (entity->f6c != 0) goto L_ceb5;
+    fr.fB0 = entity;
+    fr.fB8 = control;
+    {
+        native::Boundary<void, void*> boundary{"sub_c2a2d30"};
+        boundary(reinterpret_cast<void*>(frame_bytes + 0x20));
     }
-
-L_0xc29cd4f:
-    // 0xc29cd4f..0xc29cd55: basic block 10
-    ref_count = _InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(rsi) + 8));
-    if (ref_count != 0) {
-        goto L_0xc29cd7b;
+    entity = reinterpret_cast<sub_c29cbd0_entity*>(fr.fB0);
+    {
+        __m128i e0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(entity->f88));
+        __m128i e1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(entity->f88 + 0x10));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(frame_bytes + 0x7A), e1);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(frame_bytes + 0x6A), e0);
+        out->f0 = entity->f6e;
+        std::memcpy(out->f2, &fr.f68, 0x10);
+        std::memcpy(out->f12, &fr.f78, 0x10);
+        out->f22 = fr.f88;
+        out->f24 = 0;
+        out->f28 = 1;
     }
+    control = fr.fB8;
+    goto L_cf0c;
 
-    // 0xc29cd55..0xc29cd6a: basic block 11
-    rsi_obj = reinterpret_cast<sub_c29cbd0_rax*>(rsi);
-    vtable = rsi_obj->f0;
-    destructor = *reinterpret_cast<void**>(vtable); // vtable[0]
-    reinterpret_cast<void(*)(void*)>(destructor)(rsi);
-    
-    ref_count = _InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(rsi) + 0xC));
-    if (ref_count != 0) {
-        goto L_0xc29cd7b;
-    }
+L_cf82:
+    // 0xc29cf82..0xc29cf90
+    fr.fB8 = control;
+    reinterpret_cast<void(*)(void*)>(&sub_eec5a00)(reinterpret_cast<void*>(5));
 
-    // 0xc29cd6a..0xc29cd7b: basic block 12
-    vtable = rsi_obj->f0;
-    deallocator = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 8); // vtable[1]
-    reinterpret_cast<void(*)(void*)>(deallocator)(rsi);
-
-L_0xc29cd7b:
-    // 0xc29cd7b..0xc29cd8f: basic block 13 (epilog/return)
-    return 0;
-
-L_0xc29cd8f:
-    // 0xc29cd8f..0xc29cd91: basic block 14
-    rsi = nullptr;
-
-L_0xc29cd91:
-    // 0xc29cd91..0xc29cda3: basic block 15
-    rdi_obj = reinterpret_cast<sub_c29cbd0_rdi*>(*reinterpret_cast<std::uint64_t*>(r8 + 0x18));
-    sub_e94319c_fn(a1_plus_278);
-    
-    if (rdi_obj == nullptr) {
-        goto L_0xc29cd42;
-    }
-
-L_0xc29cda3:
-    // 0xc29cda3..0xc29ce01: basic block 16
-    // rdi appears to be a mutex (passed to _Mtx_lock/_Mtx_unlock)
-    eec59f0_result = sub_eec59f0(reinterpret_cast<_Mtx*>(rdi_obj));
-    
-    if (eec59f0_result != 0) {
-        goto L_0xc29cf82;
-    }
-
-L_0xc29ce01:
-    // 0xc29ce01..0xc29ce0e: basic block 17
-    if (rdi_obj->f4c == 0x7FFFFFFF) {
-        goto L_0xc29cf91;
-    }
-
-L_0xc29ce0e:
-    // 0xc29ce0e..0xc29ce25: basic block 18
-    rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi_obj) + 0x88);
-    rdi_obj->f6d = 1;
-    eax = rdi_obj->f68;
-    
-    if (eax == 2) {
-        goto L_0xc29cec2;
-    }
-
-L_0xc29ce25:
-    // 0xc29ce25..0xc29ce2e: basic block 19
-    if (eax == 1) {
-        goto L_0xc29ceb5;
-    }
-
-L_0xc29ce2e:
-    // 0xc29ce2e..0xc29ce36: basic block 20
-    if (eax != 0) {
-        goto L_0xc29cec8;
-    }
-
-L_0xc29ce36:
-    // 0xc29ce36..0xc29ce46: basic block 21
-    rdi_obj->f68 = 1;
-    r12_vtable_ptr = *reinterpret_cast<std::uint64_t*>(a1_obj);
-    
-    if (rsi == nullptr) {
-        goto L_0xc29ce4a;
-    }
-
-L_0xc29ce46:
-    // 0xc29ce46..0xc29ce4a: basic block 22
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(rsi) + 8));
-
-L_0xc29ce4a:
-    // 0xc29ce4a..0xc29ce80: basic block 23
-    a1_vtable = *reinterpret_cast<void**>(a1_obj);
-    rcx_arg = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(a1_vtable) + 0x58);
-    str_P5L = &native::gameData<const char>(0xF479EF0);
-    stack_arg1 = const_cast<char*>(str_P5L);
-    stack_arg2 = a1;
-    stack_arg3 = rdi_obj;
-    stack_arg4 = rsi;
-    
-    abd50_result = sub_abd50(rcx_arg);
-    
-    if (abd50_result == 0) {
-        goto L_0xc29ce8d;
-    }
-
-L_0xc29ce80:
-    // 0xc29ce80..0xc29ce8d: basic block 24
-    local_str_addr = &stack_arg1;
-    sub_5f6920(reinterpret_cast<void*>(abd50_result), &stack_arg1);
-
-L_0xc29ce8d:
-    // 0xc29ce8d..0xc29ce96: basic block 25
-    rcx_cleanup = &stack_arg1; // [rbp+0x20] = &[rbp-0x18]
-    
-    if (rcx_cleanup == nullptr) {
-        goto L_0xc29cead;
-    }
-
-L_0xc29ce96:
-    // 0xc29ce96..0xc29cead: basic block 26
-    if (rcx_cleanup != local_str_addr) {
-        auto* cleanup_obj = reinterpret_cast<sub_c29cbd0_rax*>(rcx_cleanup);
-        vtable = cleanup_obj->f0;
-        void* cleanup_fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 0x20);
-        reinterpret_cast<void(*)(void*)>(cleanup_fn)(rcx_cleanup);
-    }
-
-L_0xc29cead:
-    // 0xc29cead..0xc29ceb5: basic block 27
-    // rsi and rdi are local variables, already have current values
-
-L_0xc29ceb5:
-    // 0xc29ceb5..0xc29cec2: basic block 28
-    sub_eec5a10(reinterpret_cast<_Mtx_t>(rdi_obj));
-    goto L_0xc29cd42;
-
-L_0xc29cec2:
-    // 0xc29cec2..0xc29cec8: basic block 29
-    eax = rdi_obj->f6e;
-    goto L_0xc29ced2;
-
-L_0xc29cec8:
-    // 0xc29cec8..0xc29ced2: basic block 30
-    eax = rdi_obj->f6e;
-    if (eax == 0xFFFF) {
-        goto L_0xc29cf22;
-    }
-
-L_0xc29ced2:
-    // 0xc29ced2..0xc29cf0c: basic block 31
-    ax_val = static_cast<std::uint16_t>(eax);
-    *reinterpret_cast<std::uint16_t*>(a2_obj) = ax_val;
-    
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(a2_obj) + 2) = *reinterpret_cast<__m128i*>(&stack_arg1);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x12) = *reinterpret_cast<__m128i*>(&rdi_obj);
-    
-    // [rbp+8] - approximate from stack frame
-    word_at_rbp_8 = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(&a1) + 0x88);
-    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x22) = word_at_rbp_8;
-    
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x24) = 0;
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x28) = 1;
-
-L_0xc29cf0c:
-    // 0xc29cf0c..0xc29cf1d: basic block 32
-    sub_eec5a10(reinterpret_cast<_Mtx_t>(rdi_obj));
-    
-    if (rsi != nullptr) {
-        goto L_0xc29cd4f;
-    }
-
-L_0xc29cf1d:
-    // 0xc29cf1d..0xc29cf22: basic block 33
-    goto L_0xc29cd7b;
-
-L_0xc29cf22:
-    // 0xc29cf22..0xc29cf28: basic block 34
-    if (rdi_obj->f6c != 0) {
-        goto L_0xc29ceb5;
-    }
-
-L_0xc29cf28:
-    // 0xc29cf28..0xc29cf82: basic block 35
-    saved_rdi = rdi_obj;
-    saved_rsi = rsi;
-    
-    sub_c2a2d30_fn(buffer);
-    
-    rdi_obj = reinterpret_cast<sub_c29cbd0_rdi*>(saved_rdi);
-    eax = rdi_obj->f6e;
-    
-    ax_val = static_cast<std::uint16_t>(eax);
-    *reinterpret_cast<std::uint16_t*>(a2_obj) = ax_val;
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(a2_obj) + 2) = *reinterpret_cast<__m128i*>(&stack_arg1);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x12) = *reinterpret_cast<__m128i*>(&rdi_obj);
-    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x22) = word_at_rbp_8;
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x24) = 0;
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(a2_obj) + 0x28) = 1;
-    
-    rsi = saved_rsi;
-    goto L_0xc29cf0c;
-
-L_0xc29cf82:
-    // 0xc29cf82..0xc29cf91: basic block 36
-    saved_rsi = rsi;
-    sub_eec5a00(5);
-    rsi = saved_rsi;
-
-L_0xc29cf91:
-    // 0xc29cf91..0xc29cfa8: basic block 37
-    saved_rsi = rsi;
-    rdi_obj->f4c = 0x7FFFFFFE;
-    sub_eec5a00(6);
-    rsi = saved_rsi;
-    
-    goto L_0xc29cd7b;
+L_cf91:
+    // 0xc29cf91..0xc29cfa7
+    fr.fB8 = control;
+    entity->f4c = 0x7FFFFFFE;
+    reinterpret_cast<void(*)(void*)>(&sub_eec5a00)(reinterpret_cast<void*>(6));
 }
 
 } // namespace native::helpers

@@ -3,10 +3,18 @@
 #include "client/features/render/native/helpers/sub_4e69370.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+
+// Direct callees that are not part of this unit, named by the RVA of their
+// first byte. 0x9bc830 raises the allocation-failure exception (boundary:
+// alloc) and 0x75740 the capacity-overflow exception (boundary: stl); both are
+// called with the value the listing leaves in RCX and both do not return.
+extern "C" [[noreturn]] void sub_9bc830(std::uint64_t bytes);
+extern "C" [[noreturn]] void sub_75740(std::uint64_t value);
 
 namespace native::helpers {
-
-LIFT_FN(sub_4e69370, "sub_4e69370", 0x4e69370, sub_4e69370, nullptr);
 
 // Layout assertions mirroring the struct layout in sub_4e69370.h
 static_assert(offsetof(sub_4e69370_vec, data) == 0x0, "sub_0x4e69370 vec+0x0 field");
@@ -27,270 +35,148 @@ static_assert(sizeof(sub_4e69370_vec) >= 0x18, "sub_0x4e69370 vec sizeof lower b
 0x4e698be  call qword ptr [0xF9A8C78]
 #endif
 
-uintptr_t sub_4e69370(void* self, void* pos_arg, void* copy_src, uint64_t /*a3*/) {
-    // Vector object (rcx/rsi base): +0x00 data, +0x08 end, +0x10 cap_end.
+std::uintptr_t sub_4e69370(void* self, void* pos_arg, void* copy_src, std::uint64_t /*a3*/) {
     sub_4e69370_vec* vec = reinterpret_cast<sub_4e69370_vec*>(self);
-    uintptr_t data = reinterpret_cast<uintptr_t>(vec->data);
-    uintptr_t end_ptr = reinterpret_cast<uintptr_t>(vec->end);
-    uintptr_t cap_end = reinterpret_cast<uintptr_t>(vec->cap_end);
-    uintptr_t pos = reinterpret_cast<uintptr_t>(pos_arg);
-    uintptr_t new_buf = 0;
-    uintptr_t alloc_size = 0;
-    uintptr_t count1 = 0;
-    uintptr_t count2 = 0;
-    uintptr_t new_cap = 0;
-    uintptr_t dest_off = 0;
-    uintptr_t off = 0;
-    uintptr_t adj = 0;
-    uintptr_t within = 0;
-    void* global_mgr = nullptr;
-    void** gvtable = nullptr;
-    void* alloc_entry = nullptr;
-    void* alloc_result = nullptr;
-    void* orig_ptr = nullptr;
+    const std::uintptr_t pos = reinterpret_cast<std::uintptr_t>(pos_arg);
 
-    // ------------------------------------------------------------------
-    // Block 0: 0x4e69370..0x4e693d5
-    // ------------------------------------------------------------------
-    L_0x4e69370:;
-    count1 = ((end_ptr - data) >> 6) + 1;
-    count2 = (cap_end - data) >> 6;
-    new_cap = count2 >> 1;
+    // 0x4e69370..0x4e693cb  growth computation: (size + 1) vs 1.5 * capacity
+    std::uintptr_t data = reinterpret_cast<std::uintptr_t>(vec->data);
+    // The two byte deltas are shifted arithmetically (sar) in the listing, so
+    // they are formed as signed 64-bit values before the shift.
+    const std::int64_t end_delta =
+        static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(vec->end)) -
+        static_cast<std::int64_t>(data);
+    const std::int64_t cap_delta =
+        static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(vec->cap_end)) -
+        static_cast<std::int64_t>(data);
+    const std::uint64_t new_size =
+        static_cast<std::uint64_t>((end_delta >> 6) + 1);
+    const std::uint64_t capacity =
+        static_cast<std::uint64_t>(cap_delta >> 6);
+
+    std::uint64_t new_capacity;
     {
-        uint64_t rax = 0x3FFFFFFFFFFFFFFULL;
-        uint64_t r11 = rax - static_cast<uint64_t>(new_cap);
-        new_cap += count2;
-        if (new_cap <= count1) new_cap = count1;      // cmovbe
-        if (static_cast<uint64_t>(count2) > r11) new_cap = rax; // cmova
+        const std::uint64_t max_capacity = 0x3FFFFFFFFFFFFFFULL;
+        const std::uint64_t half = capacity >> 1;
+        const std::uint64_t room = max_capacity - half;
+        const std::uint64_t grown = half + capacity;
+        new_capacity = grown > new_size ? grown : new_size;
+        if (capacity > room) new_capacity = max_capacity;
     }
-    if (new_cap >= 0x4000000000000000ULL) goto L_0x4e698a6; // shr rdx,0x3A; jne
 
-    // ------------------------------------------------------------------
-    // Block 1: 0x4e693d5..0x4e693ea
-    // ------------------------------------------------------------------
-    L_0x4e693d5:;
-    dest_off = pos - data;
-    alloc_size = new_cap << 6;
-    if (new_cap == 0) goto L_0x4e6944f;
-
-    // ------------------------------------------------------------------
-    // Block 2: 0x4e693ea..0x4e693f0
-    // ------------------------------------------------------------------
-    L_0x4e693ea:;
-    if (new_cap < 0x40) goto L_0x4e69428;
-
-    // ------------------------------------------------------------------
-    // Block 3: 0x4e693f0..0x4e69417 (large allocation path)
-    // ------------------------------------------------------------------
-    L_0x4e693f0:;
-    {
-        uintptr_t alloc_arg = alloc_size | 0x27;
-        global_mgr = native::gameData<void*>(0x1233E1A8);
-        gvtable = *reinterpret_cast<void***>(global_mgr);
-        alloc_entry = gvtable[1];
-        auto alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>(alloc_entry);
-        alloc_result = alloc_fn(global_mgr, static_cast<uint64_t>(alloc_arg)); // call qword ptr [0xF99FFA0], RAX preloaded
+    // 0x4e693cb..0x4e693d5  capacity overflow: shr rdx,0x3A
+    if ((new_capacity >> 0x3A) != 0) {
+        sub_75740(new_capacity);
     }
-    if (alloc_result == nullptr) goto L_0x4e69893;
 
-    // ------------------------------------------------------------------
-    // Block 4: 0x4e69417..0x4e69428
-    // ------------------------------------------------------------------
-    L_0x4e69417:;
-    {
-        uintptr_t aligned = (reinterpret_cast<uintptr_t>(alloc_result) + 0x27) & ~0x1full;
-        *reinterpret_cast<void**>(aligned - 8) = alloc_result;
-        new_buf = aligned;
+    // 0x4e693d5..0x4e693ea
+    const std::uintptr_t dest_offset = pos - data;        // rdi: byte offset of pos
+    const std::uintptr_t alloc_bytes = new_capacity << 6; // rbx: 64 bytes per element
+
+    std::uintptr_t new_buffer;
+    if (new_capacity == 0) {
+        // 0x4e6944f..0x4e69452
+        new_buffer = 0;
+    } else if (new_capacity < 0x40) {
+        // 0x4e69428..0x4e6944a  small block: plain allocator request
+        void* manager = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(manager);
+        auto allocate =
+            reinterpret_cast<void* (*)(void*, std::uint64_t)>(vtable[1]);
+        void* block = allocate(manager, alloc_bytes);
+        if (block == nullptr) {
+            sub_9bc830(alloc_bytes);
+        }
+        new_buffer = reinterpret_cast<std::uintptr_t>(block);
+    } else {
+        // 0x4e693f0..0x4e69426  big block: allocate size|0x27, align to 0x20,
+        // keep the raw pointer 8 bytes below the aligned result
+        const std::uint64_t request = alloc_bytes | 0x27;
+        void* manager = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(manager);
+        auto allocate =
+            reinterpret_cast<void* (*)(void*, std::uint64_t)>(vtable[1]);
+        void* block = allocate(manager, request);
+        if (block == nullptr) {
+            sub_9bc830(request);
+        }
+        const std::uintptr_t aligned =
+            (reinterpret_cast<std::uintptr_t>(block) + 0x27) &
+            ~static_cast<std::uintptr_t>(0x1F);
+        *reinterpret_cast<void**>(aligned - 8) = block;
+        new_buffer = aligned;
     }
-    goto L_0x4e69452;
 
-    // ------------------------------------------------------------------
-    // Block 5: 0x4e69428..0x4e69447 (small allocation path)
-    // ------------------------------------------------------------------
-    L_0x4e69428:;
-    {
-        global_mgr = native::gameData<void*>(0x1233E1A8);
-        gvtable = *reinterpret_cast<void***>(global_mgr);
-        alloc_entry = gvtable[1];
-        auto alloc_fn = reinterpret_cast<void* (*)(void*, uint64_t)>(alloc_entry);
-        alloc_result = alloc_fn(global_mgr, static_cast<uint64_t>(alloc_size)); // call qword ptr [0xF99FFA0]
-        if (alloc_result != nullptr) {
-            new_buf = reinterpret_cast<uintptr_t>(alloc_result);
-            goto L_0x4e69452;
+    // 0x4e69452..0x4e69530  store the 16-float value at the insert offset
+    *reinterpret_cast<sub_4e69370_r8*>(new_buffer + dest_offset) =
+        *reinterpret_cast<const sub_4e69370_r8*>(copy_src);
+
+    // 0x4e69530..0x4e69543  reload data/end, pick the copy shape
+    data = reinterpret_cast<std::uintptr_t>(vec->data);
+    const std::uintptr_t end = reinterpret_cast<std::uintptr_t>(vec->end);
+    if (pos == end) {
+        // 0x4e69738..0x4e6982d  pos is at the end: copy [data, pos)
+        if (data != pos) {
+            for (std::uintptr_t off = 0; data + off != pos; off += 0x40) {
+                *reinterpret_cast<sub_4e69370_r8*>(new_buffer + off) =
+                    *reinterpret_cast<const sub_4e69370_r8*>(data + off);
+            }
+        }
+    } else if (data == pos) {
+        // 0x4e69637..0x4e6972d  pos is at the front: copy [pos, end) one slot up
+        for (std::uintptr_t off = 0; pos + off != end; off += 0x40) {
+            *reinterpret_cast<sub_4e69370_r8*>(
+                new_buffer + dest_offset + 0x40 + off) =
+                *reinterpret_cast<const sub_4e69370_r8*>(pos + off);
+        }
+    } else {
+        // 0x4e69550..0x4e69633  copy [data, pos) to the front
+        for (std::uintptr_t off = 0; data + off != pos; off += 0x40) {
+            *reinterpret_cast<sub_4e69370_r8*>(new_buffer + off) =
+                *reinterpret_cast<const sub_4e69370_r8*>(data + off);
+        }
+        // 0x4e69650..0x4e6972d  copy [pos, end) one slot up
+        for (std::uintptr_t off = 0; pos + off != end; off += 0x40) {
+            *reinterpret_cast<sub_4e69370_r8*>(
+                new_buffer + dest_offset + 0x40 + off) =
+                *reinterpret_cast<const sub_4e69370_r8*>(pos + off);
         }
     }
-    // Block 6: 0x4e69447..0x4e6944f -- out of memory handler (noreturn)
-    L_0x4e69447:;
-    native::Boundary<void, uint64_t>("sub_9bc830")(static_cast<uint64_t>(alloc_size));
-    __assume(false);
 
-    // ------------------------------------------------------------------
-    // Block 7: 0x4e6944f..0x4e69452
-    // ------------------------------------------------------------------
-    L_0x4e6944f:;
-    new_buf = 0;
-
-    // ------------------------------------------------------------------
-    // Block 8: 0x4e69452..0x4e69540
-    // ------------------------------------------------------------------
-    L_0x4e69452:;
-    *reinterpret_cast<sub_4e69370_r8*>(new_buf + dest_off) =
-        *reinterpret_cast<const sub_4e69370_r8*>(copy_src);
-    data = reinterpret_cast<uintptr_t>(vec->data);
-    end_ptr = reinterpret_cast<uintptr_t>(vec->end);
-    if (pos == end_ptr) goto L_0x4e69738;
-    if (data == pos) goto L_0x4e69637;
-    goto L_0x4e69549;
-
-    // ------------------------------------------------------------------
-    // Block 9: 0x4e69540..0x4e69549
-    // ------------------------------------------------------------------
-    L_0x4e69540:;
-    goto L_0x4e69549;
-
-    // ------------------------------------------------------------------
-    // Block 10: 0x4e69549..0x4e69550
-    // ------------------------------------------------------------------
-    L_0x4e69549:;
-    off = 0;
-    goto L_0x4e69550;
-
-    // ------------------------------------------------------------------
-    // Block 11: 0x4e69550..0x4e69633  copy [data, pos) in 0x40-byte chunks
-    // ------------------------------------------------------------------
-    L_0x4e69550:;
-    {
-        *reinterpret_cast<sub_4e69370_r8*>(new_buf + off) =
-            *reinterpret_cast<const sub_4e69370_r8*>(data + off);
-        off += 0x40;
-    }
-    if (data + off != pos) goto L_0x4e69550;
-
-    // ------------------------------------------------------------------
-    // Block 12: 0x4e69633..0x4e69637
-    // ------------------------------------------------------------------
-    L_0x4e69633:;
-    end_ptr = reinterpret_cast<uintptr_t>(vec->end);
-    goto L_0x4e69637;
-
-    // ------------------------------------------------------------------
-    // Block 13: 0x4e69637..0x4e69640
-    // ------------------------------------------------------------------
-    L_0x4e69637:;
-    if (pos == end_ptr) goto L_0x4e69833;
-
-    // ------------------------------------------------------------------
-    // Block 14: 0x4e69640..0x4e69650
-    // ------------------------------------------------------------------
-    L_0x4e69640:;
-    off = 0;
-    goto L_0x4e69650;
-
-    // ------------------------------------------------------------------
-    // Block 15: 0x4e69650..0x4e69733  copy [pos, end) shifted by dest_off+0x40
-    // ------------------------------------------------------------------
-    L_0x4e69650:;
-    {
-        *reinterpret_cast<sub_4e69370_r8*>(new_buf + dest_off + 0x40 + off) =
-            *reinterpret_cast<const sub_4e69370_r8*>(pos + off);
-        off += 0x40;
-    }
-    if (pos + off != end_ptr) goto L_0x4e69650;
-    goto L_0x4e69833;
-
-    // ------------------------------------------------------------------
-    // Block 16: 0x4e69733..0x4e69738
-    // ------------------------------------------------------------------
-    L_0x4e69733:;
-    goto L_0x4e69833;
-
-    // ------------------------------------------------------------------
-    // Block 17: 0x4e69738..0x4e69741
-    // ------------------------------------------------------------------
-    L_0x4e69738:;
-    data = reinterpret_cast<uintptr_t>(vec->data);
-    if (data == pos) goto L_0x4e69833;
-    goto L_0x4e69741;
-
-    // ------------------------------------------------------------------
-    // Block 18: 0x4e69741..0x4e69750
-    // ------------------------------------------------------------------
-    L_0x4e69741:;
-    off = 0;
-    goto L_0x4e69750;
-
-    // ------------------------------------------------------------------
-    // Block 19: 0x4e69750..0x4e69833  copy [data, end) in 0x40-byte chunks
-    // ------------------------------------------------------------------
-    L_0x4e69750:;
-    {
-        *reinterpret_cast<sub_4e69370_r8*>(new_buf + off) =
-            *reinterpret_cast<const sub_4e69370_r8*>(data + off);
-        off += 0x40;
-    }
-    if (data + off != pos) goto L_0x4e69750;
-
-    // ------------------------------------------------------------------
-    // Block 20: 0x4e69833..0x4e69836
-    // ------------------------------------------------------------------
-    L_0x4e69833:;
-    data = reinterpret_cast<uintptr_t>(vec->data);
-    if (data == 0) goto L_0x4e69868;
-
-    // ------------------------------------------------------------------
-    // Block 21/22: 0x4e69836..0x4e6984b
-    // ------------------------------------------------------------------
-    L_0x4e69836:;
-    L_0x4e6983b:;
-    {
-        uintptr_t cap = reinterpret_cast<uintptr_t>(vec->cap_end);
-        if (cap - data < 0x1000) goto L_0x4e69863;
-        orig_ptr = *reinterpret_cast<void**>(data - 8);
-        if (cap - data < 0x1000) goto L_0x4e69863;
-        adj = data - 8;
-        within = adj - reinterpret_cast<uintptr_t>(orig_ptr);
-        if (within >= 0x30) goto L_0x4e698ab;
-    L_0x4e69863:;
-        // Block 25: 0x4e69863..0x4e69868  call sub_e935700(orig_ptr); rdx is ignored by the lifted callee
-        native::sub_e935700(orig_ptr);
-    }
-    goto L_0x4e69868;
-
-    // ------------------------------------------------------------------
-    // Block 26: 0x4e69868..0x4e69893
-    // ------------------------------------------------------------------
-    L_0x4e69868:;
-    {
-        uintptr_t dest = dest_off + new_buf;
-        vec->data = reinterpret_cast<void*>(new_buf);
-        vec->end = reinterpret_cast<void*>(static_cast<uintptr_t>(count1 << 6) + new_buf);
-        vec->cap_end = reinterpret_cast<void*>(alloc_size + new_buf);
-        return dest;
+    // 0x4e69833..0x4e69863  release the old block
+    const std::uintptr_t old_data = reinterpret_cast<std::uintptr_t>(vec->data);
+    if (old_data != 0) {
+        const std::uintptr_t old_bytes =
+            reinterpret_cast<std::uintptr_t>(vec->cap_end) - old_data;
+        if (old_bytes < 0x1000) {
+            // 0x4e69863  small block: free(data, size)
+            native::sub_e935700(old_data, old_bytes);
+        } else {
+            // 0x4e6984b..0x4e69860  big block: recover the raw pointer and free it
+            void* original = *reinterpret_cast<void**>(old_data - 8);
+            const std::uintptr_t adjustment =
+                (old_data - 8) - reinterpret_cast<std::uintptr_t>(original);
+            if (adjustment >= 0x20) {
+                // 0x4e698ab..0x4e698c4  invalid big-block header: the slot
+                // handler is invoked with zero registers and a zero stack slot,
+                // then the exe traps with int3.
+                native::gameData<void (*)(std::uint64_t, std::uint64_t,
+                                          std::uint64_t, std::uint64_t,
+                                          std::uint64_t)>(0xF9A8C78)(0, 0, 0, 0, 0);
+                std::abort();
+            }
+            native::sub_e935700(reinterpret_cast<std::uintptr_t>(original),
+                                old_bytes | 0x27);
+        }
     }
 
-    // ------------------------------------------------------------------
-    // Block 27: 0x4e69893..0x4e698a6  -- allocation failure (noreturn)
-    // ------------------------------------------------------------------
-    L_0x4e69893:;
-    native::Boundary<void, uint64_t>("sub_9bc830")(static_cast<uint64_t>(alloc_size | 0x27));
-    __assume(false);
-
-    // ------------------------------------------------------------------
-    // Block 28: 0x4e698a6..0x4e698ab  -- capacity overflow (noreturn handler)
-    // ------------------------------------------------------------------
-    L_0x4e698a6:;
-    native::Boundary<void>("sub_75740")();
-
-    // ------------------------------------------------------------------
-    // Block 29: 0x4e698ab..0x4e698c5
-    // ------------------------------------------------------------------
-    L_0x4e698ab:;
-    {
-        auto term_fn = native::gameData<void (*)(uint64_t, uint64_t, uint64_t, uint64_t)>(0xF9A8C78);
-        term_fn(0, 0, 0, 0); // call qword ptr [0xF9A8C78]
-    }
-    __debugbreak();
-    __assume(false);
+    // 0x4e69868..0x4e69892  publish the new storage, return the inserted slot
+    vec->data = reinterpret_cast<void*>(new_buffer);
+    vec->end = reinterpret_cast<void*>(new_buffer + (new_size << 6));
+    vec->cap_end = reinterpret_cast<void*>(new_buffer + alloc_bytes);
+    return new_buffer + dest_offset;
 }
+
+LIFT_FN(sub_4e69370, "sub_4e69370", 0x4e69370, sub_4e69370, nullptr);
 
 } // namespace native::helpers

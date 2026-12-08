@@ -21,6 +21,8 @@ namespace native::helpers {
 
 LIFT_FN(sub_568b0d0, "sub_568b0d0", 0x568b0d0, sub_568b0d0, nullptr);
 
+static_assert(offsetof(sub_568b0d0_ctrl, f8) == 0x08, "sub_568b0d0 ctrl layout present in cpp");
+
 // Verbatim call instructions from the disassembly of [0x568b0d0, 0x568b3a7) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
@@ -66,15 +68,16 @@ void* sub_568b0d0(void* a0_, void* a1_, std::uint32_t a2) {
     // 0x568b106  jne 0x568B1AF
     // -> if u32(a2) != 0x1 goto L_0x568b1af
     // -> if u32(a2) == 0x1 goto L_0x568b10c
+    L_0x568b0d0:;
     using u8 = std::uint8_t;
     using u64 = std::uint64_t;
 
     sub_568b0d0_a0* const a0 = static_cast<sub_568b0d0_a0*>(a0_);
     sub_568b0d0_a1* const a1 = static_cast<sub_568b0d0_a1*>(a1_);
 
-    void* const p8   = reinterpret_cast<u8*>(a0_) + 0x08;    // rdi = rcx+8
-    void* const p20  = reinterpret_cast<u8*>(a1_) + 0x20;    // rbx = rdx+0x20
-    void* const p268 = reinterpret_cast<u8*>(a1_) + 0x268;   // r14 = rdx+0x268
+    void* const p8   = reinterpret_cast<u8*>(a0_) + 0x08;   // rdi = rcx+8
+    void* const p20  = reinterpret_cast<u8*>(a1_) + 0x20;   // rbx = rdx+0x20
+    void* const p268 = reinterpret_cast<u8*>(a1_) + 0x268;  // r14 = rdx+0x268
     void* const p2a8 = reinterpret_cast<u8*>(a1_) + 0x2A8;
     void* const p2d8 = reinterpret_cast<u8*>(a1_) + 0x2D8;
     void* const p2e8 = reinterpret_cast<u8*>(a1_) + 0x2E8;
@@ -176,7 +179,7 @@ L_0x568b166:;
     ins[0] = r15;
     ins[1] = ctrl;
     rdx = a0->f10;
-    if (rdx != a0->f18) goto L_0x568b240;
+    if ((uintptr_t)rdx != (uintptr_t)a0->f18) goto L_0x568b240;
 
     // 0x568b19d..0x568b1af: basic block 5
     // 0x568b19d  lea r8,[rbp-0x18]
@@ -265,7 +268,7 @@ L_0x568b209:;
     ins[0] = r15;
     ins[1] = ctrl;
     rdx = a0->f10;
-    if (rdx == a0->f18) goto L_0x568b337;
+    if ((uintptr_t)rdx == (uintptr_t)a0->f18) goto L_0x568b337;
 
     // 0x568b240..0x568b24d: basic block 10
     // 0x568b240  mov [rdx],r15
@@ -314,7 +317,7 @@ L_0x568b24d:;
     r15 = p2a8;
     rax = ctrl;
     str = a0->f58;
-    if (reinterpret_cast<u8*>(str) + 0x08 == r15) goto L_0x568b2fd;
+    if ((uintptr_t)(reinterpret_cast<u8*>(str) + 0x08) == (uintptr_t)r15) goto L_0x568b2fd;
 
     // 0x568b29e..0x568b2af: basic block 12
     // 0x568b29e  mov rdi,[rsi+0x2C0]
@@ -514,7 +517,6 @@ L_0x568b389:;
 L_0x568b398:;
     sub_9bc830(0x2F0);
     goto L_0x568b1d7;
-
 }
 
 } // namespace native::helpers

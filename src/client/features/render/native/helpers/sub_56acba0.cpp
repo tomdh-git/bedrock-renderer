@@ -15,6 +15,7 @@ namespace native::helpers {
 LIFT_FN(sub_56acba0, "sub_56acba0", 0x56acba0, sub_56acba0, nullptr);
 
 static_assert(offsetof(sub_56acba0_rcx, f10) == 0x10, "sub_0x56acba0 rcx layout");
+static_assert(offsetof(sub_56acba0_rcx, f18) == 0x18, "sub_0x56acba0 rcx capacity layout");
 static_assert(offsetof(sub_56acba0_rdx, f78) == 0x78, "sub_0x56acba0 rdx layout");
 
 // Verbatim call instructions from the disassembly of [0x56acba0, 0x56ace5a) (rdis `fn` output).
@@ -40,6 +41,30 @@ static_assert(offsetof(sub_56acba0_rdx, f78) == 0x78, "sub_0x56acba0 rdx layout"
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
+    struct StringView {
+        void* data;
+        std::uint64_t size;
+    };
+    struct Element {
+        void* first;
+        void* second;
+    };
+
+    StringView view{};      // [rbp-0x28], [rbp-0x20]
+    Element elem{};         // [rbp-0x18], [rbp-0x10]
+    void* local_8 = nullptr;
+    uintptr_t rax_local = 0;
+    void* rsi_reg = a1;
+
+    auto* s = reinterpret_cast<sub_56acba0_rcx*>(self);
+    auto* a = reinterpret_cast<sub_56acba0_rdx*>(a1);
+
+    void* r13 = nullptr;
+    void* r15 = nullptr;
+    void* rdi = reinterpret_cast<uint8_t*>(self) + 8;   // &self->f8
+    void* rbx = reinterpret_cast<uint8_t*>(a1) + 0x20;  // &a1->f20
+    void* r14 = reinterpret_cast<uint8_t*>(a1) + 0x30;  // &a1->f30
+
     // 0x56acba0..0x56acbd9: basic block 0
     // 0x56acba0  push rbp
     // 0x56acba1  push r15
@@ -62,24 +87,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // -> if u32(a2) != 0x1 goto L_0x56acc7c
     // -> if u32(a2) == 0x1 goto L_0x56acbd9
     L_0x56acba0:;
-    void* local_8 = nullptr;
-    void* local_10 = nullptr;
-    void* local_18 = nullptr;
-    uintptr_t local_20 = 0;
-    void* local_28 = nullptr;
-    uintptr_t rax_local = 0;
-    void* rdx_local = nullptr;
-    void* rsi_reg = a1;
-
-    auto* s = reinterpret_cast<sub_56acba0_rcx*>(self);
-    auto* a = reinterpret_cast<sub_56acba0_rdx*>(a1);
-
-    void* r13 = nullptr;
-    void* r15 = nullptr;
-    void* rdi = reinterpret_cast<uint8_t*>(self) + 8;   // &self->f8
-    void* rbx = reinterpret_cast<uint8_t*>(a1) + 0x20;  // &a1->f20
-    void* r14 = reinterpret_cast<uint8_t*>(a1) + 0x30;  // &a1->f30
-
     if (a2 != 1u) goto L_0x56acc7c;
     goto L_0x56acbd9;
 
@@ -95,7 +102,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acbfb  je 0x56ACE3C
     // -> if ret@56acbec == 0 goto L_0x56ace3c
     // -> if ret@56acbec != 0 goto L_0x56acc01
-    // [open] translate statements for this block
     L_0x56acbd9:;
     {
         void* global = native::gameData<void*>(0x1233E1A8);
@@ -121,22 +127,21 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acc2e  jb short 0x56ACC33
     // -> if *(a1+0x18) <u 0x10 goto L_0x56acc33
     // -> if *(a1+0x18) >=u 0x10 goto L_0x56acc30
-    // [open] translate statements for this block
     L_0x56acc01:;
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r13) + 8) = 0x100000001ull;
     local_8 = r13;
     *reinterpret_cast<void**>(r13) = reinterpret_cast<void*>(native::imageBase() + 0xF0981A0);
     r15 = reinterpret_cast<uint8_t*>(r13) + 0x10;
-    local_20 = a->f18;
+    view.size = reinterpret_cast<std::uint64_t>(a->f10);
+    view.data = a1;
     if (a->f18 < 0x10ull) goto L_0x56acc33;
     goto L_0x56acc30;
 
     // 0x56acc30..0x56acc33: basic block 3
     // 0x56acc30  mov rcx,[rsi]
     // -> if fallthrough goto L_0x56acc33
-    // [open] translate statements for this block
     L_0x56acc30:;
-    local_28 = a->f0;
+    view.data = a->f0;
     goto L_0x56acc33;
 
     // 0x56acc33..0x56acc6a: basic block 4
@@ -156,14 +161,11 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acc64  jne 0x56ACD0D
     // -> if *(a0+0x10) != *(a0+0x18) goto L_0x56acd0d
     // -> if *(a0+0x10) == *(a0+0x18) goto L_0x56acc6a
-    // [open] translate statements for this block
     L_0x56acc33:;
-    local_28 = local_28;
-    local_20 = local_20;
-    sub_5699980(r15, r14, &local_28, rbx);
-    local_18 = r15;
-    local_10 = local_8;
-    if (s->f10 != *reinterpret_cast<uint8_t**>(&s->f18)) goto L_0x56acd0d;
+    sub_5699980(r15, r14, &view, rbx);
+    elem.first = r15;
+    elem.second = local_8;
+    if (s->f10 != reinterpret_cast<uint8_t*>(s->f18)) goto L_0x56acd0d;
     goto L_0x56acc6a;
 
     // 0x56acc6a..0x56acc7c: basic block 5
@@ -173,11 +175,10 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acc76  nop
     // 0x56acc77  jmp 0x56ACDF7
     // -> if jmp goto L_0x56acdf7
-    // [open] translate statements for this block
     L_0x56acc6a:;
     {
-        native::Boundary<void, void*, void*> b("sub_2679a0");
-        b(rdi, &local_18);
+        native::Boundary<void, void*, void*, void*> b("sub_2679a0");
+        b(rdi, s->f10, &elem);
     }
     goto L_0x56acdf7;
 
@@ -193,7 +194,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acc9e  je 0x56ACE4B
     // -> if ret@56acc8f == 0 goto L_0x56ace4b
     // -> if ret@56acc8f != 0 goto L_0x56acca4
-    // [open] translate statements for this block
     L_0x56acc7c:;
     {
         void* global = native::gameData<void*>(0x1233E1A8);
@@ -219,22 +219,21 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56accd1  jb short 0x56ACCD6
     // -> if *(a1+0x18) <u 0x10 goto L_0x56accd6
     // -> if *(a1+0x18) >=u 0x10 goto L_0x56accd3
-    // [open] translate statements for this block
     L_0x56acca4:;
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r13) + 8) = 0x100000001ull;
     local_8 = r13;
     *reinterpret_cast<void**>(r13) = reinterpret_cast<void*>(native::imageBase() + 0xEFD1930);
     r15 = reinterpret_cast<uint8_t*>(r13) + 0x10;
-    local_20 = a->f18;
+    view.size = reinterpret_cast<std::uint64_t>(a->f10);
+    view.data = a1;
     if (a->f18 < 0x10ull) goto L_0x56accd6;
     goto L_0x56accd3;
 
     // 0x56accd3..0x56accd6: basic block 8
     // 0x56accd3  mov rcx,[rsi]
     // -> if fallthrough goto L_0x56accd6
-    // [open] translate statements for this block
     L_0x56accd3:;
-    local_28 = a->f0;
+    view.data = a->f0;
     goto L_0x56accd6;
 
     // 0x56accd6..0x56acd0d: basic block 9
@@ -254,14 +253,11 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd07  je 0x56ACDEA
     // -> if *(a0+0x10) == *(a0+0x18) goto L_0x56acdea
     // -> if *(a0+0x10) != *(a0+0x18) goto L_0x56acd0d
-    // [open] translate statements for this block
     L_0x56accd6:;
-    local_28 = local_28;
-    local_20 = local_20;
-    sub_5699f20(r15, r14, &local_28, rbx);
-    local_18 = r15;
-    local_10 = local_8;
-    if (s->f10 == *reinterpret_cast<uint8_t**>(&s->f18)) goto L_0x56acdea;
+    sub_5699f20(r15, r14, &view, rbx);
+    elem.first = r15;
+    elem.second = local_8;
+    if (s->f10 == reinterpret_cast<uint8_t*>(s->f18)) goto L_0x56acdea;
     goto L_0x56acd0d;
 
     // 0x56acd0d..0x56acd1a: basic block 10
@@ -269,10 +265,9 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd10  mov [rdx+8],rax
     // 0x56acd14  add qword ptr [r12+0x10],0x10
     // -> if fallthrough goto L_0x56acd1a
-    // [open] translate statements for this block
     L_0x56acd0d:;
-    *reinterpret_cast<void**>(s->f10) = r15;
-    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(s->f10) + 8) = local_20;
+    *reinterpret_cast<void**>(s->f10) = elem.first;
+    *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(s->f10) + 8) = elem.second;
     s->f10 += 0x10;
     goto L_0x56acd1a;
 
@@ -294,19 +289,14 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd55  je short 0x56ACDB0
     // -> if ? == a1+0x70 goto L_0x56acdb0
     // -> if ? != a1+0x70 goto L_0x56acd57
-    // [open] translate statements for this block
     L_0x56acd1a:;
     s->f60 = 1;
-    {
-        uint8_t* cur = s->f10;
-        rax_local = *reinterpret_cast<uintptr_t*>(cur - 0x10);
-    }
-    *reinterpret_cast<uintptr_t*>(&s->f58) = rax_local;
-    rdx_local = reinterpret_cast<uint8_t*>(a) + 0xA0;
-    sub_568c420(self, rdx_local);
-    r15 = reinterpret_cast<uint8_t*>(a) + 0x70;
+    rax_local = *reinterpret_cast<uintptr_t*>(s->f10 - 0x10);
+    s->f58 = reinterpret_cast<void*>(rax_local);
     local_8 = self;
-    r14 = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(&s->f58));
+    sub_568c420(self, reinterpret_cast<uint8_t*>(a) + 0xA0);
+    r15 = reinterpret_cast<uint8_t*>(a) + 0x70;
+    r14 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(self) + 0x58);
     rax_local = reinterpret_cast<uintptr_t>(r14) + 8;
     if (rax_local == reinterpret_cast<uintptr_t>(r15)) goto L_0x56acdb0;
     goto L_0x56acd57;
@@ -317,7 +307,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd66  jb short 0x56ACD6E
     // -> if *(a1+0x90) <u 0x10 goto L_0x56acd6e
     // -> if *(a1+0x90) >=u 0x10 goto L_0x56acd68
-    // [open] translate statements for this block
     L_0x56acd57:;
     rdi = a->f88;
     if (a->f90 < 0x10ull) goto L_0x56acd6e;
@@ -327,15 +316,13 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd68  mov rsi,[rsi+0x78]
     // 0x56acd6c  jmp short 0x56ACD72
     // -> if jmp goto L_0x56acd72
-    // [open] translate statements for this block
     L_0x56acd68:;
-    rsi_reg = reinterpret_cast<void*>(a->f78);
+    rsi_reg = a->f78;
     goto L_0x56acd72;
 
     // 0x56acd6e..0x56acd72: basic block 14
     // 0x56acd6e  add rsi,0x78
     // -> if fallthrough goto L_0x56acd72
-    // [open] translate statements for this block
     L_0x56acd6e:;
     rsi_reg = reinterpret_cast<uint8_t*>(rsi_reg) + 0x78;
     goto L_0x56acd72;
@@ -347,7 +334,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd7d  jbe short 0x56ACD90
     // -> if *(a1+0x88) <=u ? goto L_0x56acd90
     // -> if *(a1+0x88) >u ? goto L_0x56acd7f
-    // [open] translate statements for this block
     L_0x56acd72:;
     rbx = reinterpret_cast<uint8_t*>(r14) + 0x10;
     rax_local = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r14) + 0x28);
@@ -362,11 +348,10 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd8d  nop
     // 0x56acd8e  jmp short 0x56ACDB0
     // -> if jmp goto L_0x56acdb0
-    // [open] translate statements for this block
     L_0x56acd7f:;
     {
-        native::Boundary<void, void*, uintptr_t, void*> b("sub_9d6d0");
-        b(rbx, reinterpret_cast<uintptr_t>(rdi), rsi_reg);
+        native::Boundary<void, void*, uintptr_t, uintptr_t, void*> b("sub_9d6d0");
+        b(rbx, reinterpret_cast<uintptr_t>(rdi), 0u, rsi_reg);
     }
     goto L_0x56acdb0;
 
@@ -375,7 +360,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd94  jb short 0x56ACD9A
     // -> if ? <u 0x10 goto L_0x56acd9a
     // -> if ? >=u 0x10 goto L_0x56acd96
-    // [open] translate statements for this block
     L_0x56acd90:;
     if (rax_local < 0x10ull) goto L_0x56acd9a;
     goto L_0x56acd96;
@@ -383,7 +367,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acd96..0x56acd9a: basic block 18
     // 0x56acd96  mov rbx,[r14+0x10]
     // -> if fallthrough goto L_0x56acd9a
-    // [open] translate statements for this block
     L_0x56acd96:;
     rbx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) + 0x10);
     goto L_0x56acd9a;
@@ -396,7 +379,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acda7  call 0xEEC6DE0
     // 0x56acdac  mov byte ptr [rbx+rdi],0
     // -> if fallthrough goto L_0x56acdb0
-    // [open] translate statements for this block
     L_0x56acd9a:;
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r14) + 0x20) = reinterpret_cast<uintptr_t>(rdi);
     {
@@ -415,12 +397,10 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acdc7  je short 0x56ACDCF
     // -> if ? == 0x0 goto L_0x56acdcf
     // -> if ? != 0x0 goto L_0x56acdc9
-    // [open] translate statements for this block
     L_0x56acdb0:;
-    rax_local = reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(r15));
+    rax_local = *reinterpret_cast<uintptr_t*>(r15);
     *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r14) + 8) = reinterpret_cast<void*>(rax_local);
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r14) + 0x30) = 0;
-    local_8 = self;
     if (s->f60 == 0) goto L_0x56acdcf;
     goto L_0x56acdc9;
 
@@ -428,15 +408,13 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acdc9  mov rax,[rcx+0x58]
     // 0x56acdcd  jmp short 0x56ACDD1
     // -> if jmp goto L_0x56acdd1
-    // [open] translate statements for this block
     L_0x56acdc9:;
-    rax_local = *reinterpret_cast<uintptr_t*>(&s->f58);
+    rax_local = reinterpret_cast<uintptr_t>(s->f58);
     goto L_0x56acdd1;
 
     // 0x56acdcf..0x56acdd1: basic block 22
     // 0x56acdcf  xor eax,eax
     // -> if fallthrough goto L_0x56acdd1
-    // [open] translate statements for this block
     L_0x56acdcf:;
     rax_local = 0;
     goto L_0x56acdd1;
@@ -454,9 +432,8 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acde8  pop rbp
     // 0x56acde9  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x56acdd1:;
-    *reinterpret_cast<uintptr_t*>(&s->f58) = 0;
+    s->f58 = nullptr;
     return rax_local;
 
     // 0x56acdea..0x56acdf7: basic block 24
@@ -465,11 +442,10 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acdf1  call 0x2679A0
     // 0x56acdf6  nop
     // -> if fallthrough goto L_0x56acdf7
-    // [open] translate statements for this block
     L_0x56acdea:;
     {
-        native::Boundary<void, void*, void*> b("sub_2679a0");
-        b(rdi, &local_18);
+        native::Boundary<void, void*, void*, void*> b("sub_2679a0");
+        b(rdi, s->f10, &elem);
     }
     goto L_0x56acdf7;
 
@@ -479,9 +455,8 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56acdfe  je 0x56ACD1A
     // -> if ? == 0 goto L_0x56acd1a
     // -> if ? != 0 goto L_0x56ace04
-    // [open] translate statements for this block
     L_0x56acdf7:;
-    rdi = local_10;
+    rdi = elem.second;
     if (rdi == nullptr) goto L_0x56acd1a;
     goto L_0x56ace04;
 
@@ -490,7 +465,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56ace08  jne 0x56ACD1A
     // -> if (Dec ?) != 0 goto L_0x56acd1a
     // -> if (Dec ?) == 0 goto L_0x56ace0e
-    // [open] translate statements for this block
     L_0x56ace04:;
     {
         auto* obj = reinterpret_cast<sub_56acba0_rdi*>(rdi);
@@ -507,7 +481,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56ace21  jne 0x56ACD1A
     // -> if (Dec ?) != 0 goto L_0x56acd1a
     // -> if (Dec ?) == 0 goto L_0x56ace27
-    // [open] translate statements for this block
     L_0x56ace0e:;
     {
         void* vt = *reinterpret_cast<void**>(rdi);
@@ -526,7 +499,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56ace31  call qword ptr [0xF99FFA0]
     // 0x56ace37  jmp 0x56ACD1A
     // -> if jmp goto L_0x56acd1a
-    // [open] translate statements for this block
     L_0x56ace27:;
     {
         void* vt = *reinterpret_cast<void**>(rdi);
@@ -541,7 +513,6 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56ace41  call 0x9BC830
     // 0x56ace46  jmp 0x56ACC01
     // -> if jmp goto L_0x56acc01
-    // [open] translate statements for this block
     L_0x56ace3c:;
     {
         native::Boundary<void, uint32_t> b("sub_9bc830");
@@ -554,14 +525,12 @@ uintptr_t sub_56acba0(void* self, void* a1, uint32_t a2) {
     // 0x56ace50  call 0x9BC830
     // 0x56ace55  jmp 0x56ACCA4
     // -> if jmp goto L_0x56acca4
-    // [open] translate statements for this block
     L_0x56ace4b:;
     {
         native::Boundary<void, uint32_t> b("sub_9bc830");
         b(0xB8u);
     }
     goto L_0x56acca4;
-    return 0;
 }
 
 } // namespace native::helpers

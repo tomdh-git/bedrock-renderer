@@ -2,11 +2,16 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_772520.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
+#include <intrin.h>
+#pragma intrinsic(_InterlockedIncrement)
 
 
 // sub_eec5870 (0xeec5870): direct callee of this function, not part of the lift set.
-// Declared with the ABI the two call sites use: RCX = object pointer, EDX = 2; result unused.
-extern "C" void sub_eec5870(void* a0, std::uint32_t a1);
+// It is a guarded-indirect-call thunk (jmp [0xF9A75A0]). The listing sets only RCX
+// and RDX explicitly before each call; R8/R9 hold a2/a3 from function entry and are
+// live implicitly at the call site. Declare all 4 argument registers so the compiler
+// sets R8=a2 and R9=a3 at each call site, matching the original's live registers.
+extern "C" void sub_eec5870(void* a0, std::uint32_t a1, void* a2, void* a3);
 
 namespace native::helpers {
 
@@ -69,8 +74,8 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     std::uintptr_t rax = 0;
     std::uintptr_t rcx = 0;
     std::uintptr_t rdx = 0;
-    std::uintptr_t r8 = 0;
-    std::uintptr_t r9 = 0;
+    std::uintptr_t r8 = reinterpret_cast<std::uintptr_t>(a2);
+    std::uintptr_t r9 = reinterpret_cast<std::uintptr_t>(a3);
     sub_772520_r14* r14 = nullptr;
     sub_772520_r14* obj = nullptr;
     std::uintptr_t rsp_f20 = 0;
@@ -87,10 +92,11 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     // 0x772561..0x77257b: basic block 1
     L_0x772561:;
     obj = reinterpret_cast<sub_772520_r14*>(rax);
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(&obj->strong));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uintptr_t>(obj) + 8));
     r14 = reinterpret_cast<sub_772520_r14*>(self->f10);
     self->f8 = src2->f8;
     self->f10 = src2->f10;
+    rax = reinterpret_cast<std::uintptr_t>(src2->f8);
     if (r14 == nullptr) goto L_0x7725b8;
 
     // 0x77257b..0x772586: basic block 2
@@ -135,8 +141,9 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     // 0x7725dd..0x7725f6: basic block 9
     L_0x7725dd:;
     obj = reinterpret_cast<sub_772520_r14*>(rax);
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(&obj->strong));
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uintptr_t>(obj) + 8));
     r14 = reinterpret_cast<sub_772520_r14*>(self->f28);
+    rax = reinterpret_cast<std::uintptr_t>(src1->f8);
     self->f20 = src1->f8;
     self->f28 = src1->f10;
     if (r14 == nullptr) goto L_0x77262a;
@@ -187,7 +194,6 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     reinterpret_cast<std::uint8_t*>(src3->f0)[0] = 0;
     self->f58 = 1;
     self->f60 = 0;
-    sub_eec5870(reinterpret_cast<void*>(&self->f60), 2);
     self->f68[0] = 0;
     self->f68[1] = 0;
     self->f78[0] = 0;
@@ -197,6 +203,7 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     self->f98[0] = 0;
     self->f98[1] = 0;
     self->fa8 = nullptr;
+    sub_eec5870(reinterpret_cast<void*>(&self->f60), 2, a2, a3);
     self->fb0 = 0;
     self->f108[0] = 0;
     self->f108[1] = 0;
@@ -217,7 +224,7 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     self->fe8[1] = 0;
     self->ff8 = 0;
     self->f100 = 0;
-    sub_eec5870(reinterpret_cast<void*>(&self->f100), 2);
+    sub_eec5870(reinterpret_cast<void*>(&self->f100), 2, a2, a3);
     rax = src3->f18;
     if (rax < 0x10) goto L_0x772739;
 
@@ -242,7 +249,7 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
 
     // 0x772734..0x772739: basic block 20
     L_0x772734:;
-    native::sub_e935700(reinterpret_cast<void*>(rcx));
+    native::sub_e935700(rcx, rdx);
 
     // 0x772739..0x77274f: basic block 21
     L_0x772739:;
@@ -278,8 +285,9 @@ uintptr_t sub_772520(void* a0, void* a1, void* a2, void* a3) {
     rdx = 0;
     r8 = 0;
     r9 = 0;
-    native::gameData<void (*)(std::uintptr_t, std::uintptr_t, void*, void*)>(0xF9A8C78)(rcx, rdx, reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
-    // 0x7727a4  int3 padding: unreachable
+    native::gameData<void (*)(std::uintptr_t, std::uintptr_t, void*, void*, std::uintptr_t)>(0xF9A8C78)(rcx, rdx, reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), rsp_f20);
+    return reinterpret_cast<std::uintptr_t>(a0);
+    // 0x7727a4  int3 padding: unreachable in the original
 }
 
 } // namespace native::helpers

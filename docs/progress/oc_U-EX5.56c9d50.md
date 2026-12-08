@@ -2,16 +2,13 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_56c9d50.h (rewritten: struct layouts with meaningful field names, static_asserts, function signature)
-- src/client/features/render/native/helpers/sub_56c9d50.cpp (rewritten: full lifted block-by-block body)
-- docs/functions/56c9d50.md (appended ## Reversed source (complete) section)
+src/client/features/render/native/helpers/sub_56c9d50.cpp
+src/client/features/render/native/helpers/sub_56c9d50.h
 
 ## LIFTCHECK
-GATE OK 0x56C9D50
-LIFTCHECK OK 0x56c9d50
-cppsyntax: OK (syntax)
+LIFTCHECK OK 0x56c9d50 (cppsyntax OK, LIFTCHECK OK, equiv GATE OK)
 
 ## UNRESOLVED CALL
-none
+none — the single lift-set callee (0x56c9fc0 / sub_56c9fc0) is registered and counted; the lift calls it unconditionally via plain native::helpers::sub_56c9fc0(...).
 
 CLOSES? YES

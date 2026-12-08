@@ -1,23 +1,29 @@
 // LIFT 0xbc5fce0 size 0x41d 1.26.62.01 sub_bc5fce0
 #include "client/features/render/native/bgfx/sub_bc5fce0.h"
 
+#include <cstdint>
+#include <cstring>
+
 #include "client/features/render/native/Lift.h"
 
+#if 0
+// Verbatim call instructions from the exe, range [0xbc5fce0, 0xbc600fd), checked by verify_oc/liftcheck.
+0xbc5fdaf  call qword ptr [0xF99FFA0]   ; cell 0xF99FFA0 holds sub_eea6040 (`jmp rax`); rax = vfptr[0x198] loaded just before => vfptr[0x198](a1, a2)
+0xbc5fe0f  call qword ptr [0xF99FFA0]   ; cell 0xF99FFA0 holds sub_eea6040 (`jmp rax`); rax = vfptr[0x1A0] loaded just before => vfptr[0x1A0](a1, a2, ebp)
+0xbc5fffc  call 0xEBCE390               ; rcx = r15, rdx = &block, r8d = 0x70  (0x70-byte block copy; lift-set callee sub_ebce390)
+0xbc600f7  call 0xE951550               ; boundary crt, stack-cookie failure, noreturn
+#endif
 
 namespace native {
 
 namespace {
 
+static_assert(sizeof(Bc5fce0Block) == 0x70u, "bc5fce0: block must be 0x70 bytes");
+
 // 0xE951550: stack-cookie failure (__report_gsfailure style), noreturn;
 // crt row in docs/data/native_boundary.tsv [V].
 // Called at 0xbc600f7 with rcx = cookieStored ^ rsp when the cookie check fails.
 native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
-
-// 0xEBCE390: called at 0xbc5fffc as (rcx=r15, rdx=&block, r8d=0x70) => a 0x70-byte block copy.
-// 0xEBCE390 -> jmp 0xEEC6EC0 -> jmp qword ptr [0xF9A8A98]; the real target is the
-// pointer held in data slot 0xF9A8A98, read through gameData and invoked exactly
-// as the jmp-rax chain does. Nothing defines sub_ebce390, so the call goes
-// through the slot and never through an extern declaration.
 
 native::Footprint sub_bc5fce0_footprint(void* /*a1*/, void* /*a2*/, void* /*a3*/) {
     // Writes go through runtime-derived pointers (*(a2+0x10) -> vertex base,
@@ -29,16 +35,15 @@ native::Footprint sub_bc5fce0_footprint(void* /*a1*/, void* /*a2*/, void* /*a3*/
 } // namespace
 
 extern "C" void sub_bc5fce0(void* a1, void* a2, void* a3) {
-    // 0xbc5fce0..0xbc5fd61
+    // 0xbc5fce0..0xbc5fd9b
     // Prologue: push r15,r14,r13,r12,rsi,rdi,rbp,rbx; sub rsp,0x158; save xmm14..xmm7;
     // spill args (rsi = r8 = a3, [rsp+0x28] = rdx = a2, [rsp+0x38] = rcx = a1);
     // stack cookie: [rsp+0xB8] = [0x1230A0C0] ^ rsp.
     std::uintptr_t cookieSlot = 0;
-    std::uintptr_t cookieStored =
+    const std::uintptr_t cookieStored =
         native::gameData<std::uintptr_t>(0x1230A0C0u) ^ reinterpret_cast<std::uintptr_t>(&cookieSlot);
-    (void)cookieStored;
 
-    // 0xbc5fd62..0xbc5fd9a
+    // 0xbc5fd62..0xbc5fd9b
     // cmp byte ptr [a3+0x10], 0 ; flag selects the xmm6/xmm7/xmm8 constant set.
     const std::uint8_t flag =
         *reinterpret_cast<const std::uint8_t*>(reinterpret_cast<const char*>(a3) + 0x10u);
@@ -57,55 +62,85 @@ extern "C" void sub_bc5fce0(void* a1, void* a2, void* a3) {
 
     // 0xbc5fd9b..0xbc5fdaf
     // mov rcx = a1; rax = [a1] (vfptr); rax = vfptr[0x198] (dead read, same reads); rdx = a2.
-    void** vf1 = *reinterpret_cast<void***>(a1);
-    const std::uintptr_t slot198 = reinterpret_cast<std::uintptr_t>(vf1[kVslotCall1 / 8]);
-    (void)slot198;
-    // 0xbc5fdaf  call qword ptr [0xF99FFA0]   ; cell -> sub_eea6040 (`jmp rax`) => vfptr[0x198](a1, a2)
-    // `0xbc5fdaf  call qword ptr [0xF99FFA0]`
-    ((void (*)(void*, void*))slot198)(a1, a2);
-
-    // 0xbc5fdb5..0xbc5fdbc
-    // rc = u16[a3+0xE]; if rc == 0 -> epilogue.
-    std::uint16_t rc =
-        *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const char*>(a3) + 0x0Eu);
+    // 0xbc5fdaf  call qword ptr [0xF99FFA0] ; cell -> sub_eea6040 (`jmp rax`) => vfptr[0x198](a1, a2).
+    // The callee is the vtable slot value loaded into rax at call entry; call it directly.
+    void** const vf1 = *reinterpret_cast<void***>(a1);
+    using Fn1 = void (*)(void*, void*);
+    const Fn1 fn1 = reinterpret_cast<Fn1>(vf1[kVslotCall1 / 8]);
+    fn1(a1, a2);
 
     // 0xbc5fdc2..0xbc5fde9
-    const float xmm9 = native::gameData<const float>(0xEFC13A4u);
-    const float xmm10 = native::gameData<const float>(0xF2CC750u);
-    const float xmm11 = native::gameData<const float>(0xF441400u);
-    std::uint16_t k12[4];                                                    // movq xmm12 from 0xF441410
+    float xmm9;
+    float xmm10;
+    float xmm11;
+    std::uint16_t k12[4];  // movq xmm12 from 0xF441410
+    const std::uint32_t* T;  // u32 table at 0xF441880
+
+    std::uint16_t rc;           // row count, u16[a3+0xE]
+    // All loop locals declared here without initializers so `goto` never skips an init.
+    std::uint32_t ebx;          // row
+    std::uint32_t edi;          // col
+    std::uint32_t ebp;          // element counter (+6 per element)
+    std::uint32_t r14d;         // vertex counter (+4 per element)
+    std::uint32_t slot34;       // [rsp+0x34] = ebx + 1 (written per processed element)
+    std::uint32_t cc;           // column count, reloaded per row
+    std::uint32_t r8d_at_entry; // r8d value on entry to the final call
+    std::uint32_t index;        // cc * ebx + edi
+    std::uint16_t v;            // element value (hi<<8 | lo)
+    std::uint8_t lo;            // v & 0xFF
+    std::uint8_t hi;            // v >> 8
+    std::uint8_t* r12;
+    std::uint8_t* r15;
+    Bc5fce0Block block;
+    std::uint16_t lanes[4];
+    std::uint16_t v14;
+
+    void** vf2;
+    using Fn2 = void (*)(void*, void*, std::uint32_t);
+    Fn2 fn2 = nullptr;
+
+    // data/vtxBase/sinkBase are only dereferenced inside the row loop (L_setup_row / L_body),
+    // which the original reaches only when rc != 0; for rc == 0 it returns via the epilogue
+    // without touching a2 at all (0xbc5fdbc je 0xBC60072).
+    const std::uint16_t* data = nullptr;
+    const std::uint8_t* vtxBase = nullptr;
+    const std::uint8_t* sinkBase = nullptr;
+
+    xmm9 = native::gameData<const float>(0xEFC13A4u);
+    xmm10 = native::gameData<const float>(0xF2CC750u);
+    xmm11 = native::gameData<const float>(0xF441400u);
     std::memcpy(k12, &native::gameData<const std::uint16_t>(0xF441410u), sizeof(k12));
-    const std::uint32_t* const T = &native::gameData<const std::uint32_t>(0xF441880u);
+    T = &native::gameData<const std::uint32_t>(0xF441880u);
 
-    std::uint32_t ebx = 0;   // row
-    std::uint32_t edi = 0;   // col
-    std::uint32_t ebp = 0;   // element counter (+6 per element)
-    std::uint32_t r14d = 0;  // vertex counter (+4 per element)
-    std::uint32_t slot34 = 0;  // [rsp+0x34] = ebx + 1 (written per processed element)
-    std::uint32_t cc = 0;    // column count, reloaded per row
-    std::uint32_t r8d_at_entry = 0;  // r8d value on entry to the final call
-    const std::uint16_t* const data = reinterpret_cast<const std::uint16_t*>(a3);
-    const std::uint8_t* vtxBase =
-        reinterpret_cast<const std::uint8_t*>(*reinterpret_cast<const std::uintptr_t*>(
-            reinterpret_cast<const char*>(a2) + 0x10u));          // *(a2+0x10)
-    const std::uint8_t* sinkBase =
-        reinterpret_cast<const std::uint8_t*>(*reinterpret_cast<const std::uintptr_t*>(
-            *reinterpret_cast<const std::uintptr_t*>(reinterpret_cast<const char*>(a2) + 0x8u))); // *(*(a2+8))
-    std::uint8_t* r12 = const_cast<std::uint8_t*>(vtxBase);
-    std::uint8_t* r15 = const_cast<std::uint8_t*>(sinkBase);
+    // 0xbc5fdb5..0xbc5fdf5
+    // rc = u16[a3+0xE]; if rc == 0 -> epilogue (0xbc5fdbc je 0xBC60072).
+    rc = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const char*>(a3) + 0x0Eu);
+    if (rc == 0) goto L_epilogue;
 
-    std::uint16_t v = 0;
-    std::uint8_t lo = 0;
-    std::uint8_t hi = 0;
-    void** vf2 = nullptr;
-    std::uintptr_t slot1A0 = 0;
+    ebx = 0;
+    edi = 0;
+    ebp = 0;
+    r14d = 0;
+    r12 = const_cast<std::uint8_t*>(vtxBase);
+    r15 = const_cast<std::uint8_t*>(sinkBase);
+    vf2 = nullptr;
 
-    if (rc == 0) goto L_epilogue;                // 0xbc5fdbc  je -> 0xBC60072
-    goto L_check_row;
+    goto L_check_row;   // 0xbc5fded jmp short 0xBC5FE25
 
-L_setup_row:   // 0xbc5fe2c..0xbc5fe47
+    // 0xbc5fe2c..0xbc5fe5c (row setup, entered from L_check_row)
+L_setup_row:
     // mov rdx = a2; rax = [a2+8]; rdx = [a2+0x10]; r12 = [rdx] = vtxBase;
     // r15 = [rax] = sinkBase; eax = cc = u16[a3+0xC]; ebp = 0; r14d = 0.
+    // Listing [V]: rax = [a2+8]; r15 = [rax] = [[a2+8]] (sink base, double deref at offset 8);
+    //            rdx = [a2+0x10]; r12 = [rdx] = [[a2+0x10]] (vertex base).
+    vtxBase = reinterpret_cast<const std::uint8_t*>(
+        *reinterpret_cast<const std::uintptr_t*>(
+            *reinterpret_cast<const std::uintptr_t*>(reinterpret_cast<const char*>(a2) + 0x10u)));
+    sinkBase = reinterpret_cast<const std::uint8_t*>(
+        *reinterpret_cast<const std::uintptr_t*>(
+            *reinterpret_cast<const std::uintptr_t*>(reinterpret_cast<const char*>(a2) + 0x08u)));
+    data = reinterpret_cast<const std::uint16_t*>(
+        *reinterpret_cast<const std::uintptr_t*>(reinterpret_cast<const char*>(a3) + 0x00u));
     r12 = const_cast<std::uint8_t*>(vtxBase);
     r15 = const_cast<std::uint8_t*>(sinkBase);
     cc = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const char*>(a3) + 0x0Cu);
@@ -113,31 +148,42 @@ L_setup_row:   // 0xbc5fe2c..0xbc5fe47
     r14d = 0;
     goto L_check_col;
 
-L_check_row:   // 0xbc5fe25..0xbc5fe2b
-    // movzx eax = rc; cmp ebx, eax; jae -> L_final_call with ebp = 0.
+    // 0xbc5fe25..0xbc5fe2b
+L_check_row:
+    // movzx eax = rc; cmp ebx, eax; jae -> L_final_call with ebp = 0, r8d = ebx.
     if (ebx >= rc) {
-        ebp = 0;                                          // 0xbc5fdf3  xor ebp, ebp
+        ebp = 0;                                          // 0xbc5fdf3  xor ebp,ebp
         r8d_at_entry = ebx;                               // 0xbc5fdf0  mov r8d, ebx
         goto L_final_call;
     }
     goto L_setup_row;
 
-L_check_col:   // 0xbc5fe5e..0xbc5fe6a
-    // movzx edx = cc; cmp edi, edx; cmovae edi, r13d (r13d == 0 here); cmp; jae -> row transition.
+    // 0xbc5fe5e..0xbc5fe69
+L_check_col:
+    // movzx edx = cc; cmovae edi, r13d (r13d == 0); cmp edi, edx; jae -> L_bc5fe50.
     if (edi >= cc) edi = 0;                               // 0xbc5fe63  cmovae edi, r13d
-    if (edi >= cc) goto L_row_transition;
+    if (edi >= cc) goto L_bc5fe50;                        // 0xbc5fe69  jae 0xBC5FE50
     goto L_body;
 
-L_body:   // 0xbc5fe6b..0xbc5ffc3 (element body up to the block-copy call)
-    // lea r8d = [rbx+1]; [rsp+0x34] = r8d; rcx = data; ... r13 = data + 2*(cc*ebx + edi) + 1.
-    slot34 = ebx + 1;                                     // 0xbc5fe80  mov [rsp+0x34], r8d
-    v = data[cc * ebx + edi];                             // [r13] = hi, [r13-1] = lo, little-endian u16
+    // 0xbc5fe50..0xbc5fe5c
+L_bc5fe50:
+    // lea r8d, [rbx + 1]; inc ebx; cmp r8d, edx(cc); jae -> L_final_call; else fall to L_check_col.
+    r8d_at_entry = ebx + 1u;                              // 0xbc5fe50  lea r8d, [rbx + 1]
+    ++ebx;                                                // 0xbc5fe57  inc ebx
+    if (r8d_at_entry >= cc) goto L_final_call;            // 0xbc5fe59..0xbc5fe5c  jae 0xBC5FDF5
+    goto L_check_col;                                     // fall through -> 0xbc5fe5e
+
+    // 0xbc5fe6b..0xbc5fffc (element body up to and including the block-copy call)
+L_body:
+    // lea r8d = [rbx + 1]; [rsp + 0x34] = r8d; r13 = data + 2*(cc*ebx + edi) + 1.
+    slot34 = ebx + 1u;                                    // 0xbc5fe80  mov [rsp + 0x34], r8d
+    index = cc * ebx + edi;                               // 0xbc5fe93..0xbc5fe96  imul/add
+    v = data[index];                                      // 0xbc5fea0/0xbc5fea5: [r13] hi, [r13-1] lo
     lo = static_cast<std::uint8_t>(v);
     hi = static_cast<std::uint8_t>(v >> 8);
     if (v == 0) goto L_next_col;                          // 0xbc5feb0  je 0xBC60035
     if (hi == 0x20 && lo < 0x10) goto L_next_col;         // 0xbc5feb9..0xbc5fec7
 
-    Bc5fce0Block block;
     block.f[0] = static_cast<float>(edi) * xmm9;          // 0xbc5feeb  movss [rsp+0x40], xmm0
     block.f[1] = static_cast<float>(ebx) * xmm8;          // 0xbc5fef6  movss [rsp+0x44], xmm13
     block.w[2] = 0;                                       // 0xbc5fefd
@@ -167,88 +213,85 @@ L_body:   // 0xbc5fe6b..0xbc5ffc3 (element body up to the block-copy call)
     block.f[26] = static_cast<float>(hi) * xmm9 * xmm10 + xmm11;  // 0xbc5ffdc
     block.f[27] = xmm7;                                   // 0xbc5ffe5
 
-    // 0xbc5ffee..0xbc5fffc: r8d = 0x70; rcx = r15; rdx = &block; call.
-    // 0xbc5fffc  call 0xEBCE390   ; -> jmp qword ptr [0xF9A8A98] (target held in data slot)
-    native::gameData<void (*)(void*, const void*, std::uint32_t)>(0xF9A8A98u)(r15, &block, kBlockSize);
+    // 0xbc5ffee..0xbc5fffc: r8d = 0x70; rcx = r15; rdx = &block; call 0xEBCE390.
+    // 0xbc5fffc  call 0xEBCE390   ; -> jmp qword ptr [0xF9A8A98] (sub_ebce390, lift-set callee)
+    sub_ebce390(r15, &block, kBlockSize);
 
-    // 0xbc60001..0xbc6002e
-    r15 += 0x70u;                                          // 0xbc60001
+    // 0xbc60001..0xbc6003e
+    r15 += 0x70u;                                         // 0xbc60001  add r15, 0x70
     *reinterpret_cast<std::uint16_t*>(r12) =
-        static_cast<std::uint16_t>(r14d);                  // 0xbc60005  mov [r12], r14w
+        static_cast<std::uint16_t>(r14d);                 // 0xbc60005  mov [r12], r14w
     {
         // 0xbc6000a..0xbc60014: movd xmm0, r14d; pshuflw xmm0, xmm0, 0; paddw xmm0, xmm12.
-        std::uint16_t lanes[4];
-        const std::uint16_t v14 = static_cast<std::uint16_t>(r14d);
+        v14 = static_cast<std::uint16_t>(r14d);
         for (int idx = 0; idx < 4; ++idx)
             lanes[idx] = static_cast<std::uint16_t>(static_cast<std::uint32_t>(v14) + k12[idx]);  // paddw wrap
         // 0xbc60019  movq [r12+2], xmm0  (8 bytes)
         std::memcpy(r12 + 2, lanes, 8);
     }
     *reinterpret_cast<std::uint16_t*>(r12 + 0xAu) =
-        static_cast<std::uint16_t>(r14d);                  // 0xbc60020  mov [r12+0xA], r14w
-    r14d += 4u;                                            // 0xbc60026
-    r12 += kVtxStride;                                     // 0xbc6002a
-    ebp += 6u;                                             // 0xbc6002e
+        static_cast<std::uint16_t>(r14d);                 // 0xbc60020  mov [r12+0xA], r14w
+    r14d += 4u;                                           // 0xbc60026  add r14d, 4
+    r12 += kVtxStride;                                    // 0xbc6002a  add r12, 0xC
+    ebp += 6u;                                            // 0xbc6002e  add ebp, 6
 
-L_next_col:   // 0xbc60031..0xbc6003e
-    // movzx eax = cc (reloaded); inc edi; cmp edi, cc; jae -> row transition.
-    ++edi;                                                // 0xbc60035
-    if (edi >= cc) goto L_row_transition;                 // 0xbc6003a  jae 0xBC6004E
+    // 0xbc60031..0xbc6003e
+L_next_col:
+    // movzx eax = cc (reloaded); inc edi; cmp edi, ecx(cc); jae -> L_row_transition.
+    cc = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const char*>(a3) + 0x0Cu);  // 0xbc60031
+    ++edi;                                                // 0xbc60035  inc edi
+    if (edi >= cc) goto L_row_transition;                 // 0xbc6003a..0xbc6003c  jae 0xBC6004E
     if (ebp < kElemCap) goto L_body;                      // 0xbc60042  jb 0xBC5FEA0
-    goto L_row_transition;                                // fall through
+    goto L_row_transition;                                // fall through -> 0xbc6004e
 
-L_row_transition:   // 0xbc6004e..0xbc60055
+    // 0xbc6004e..0xbc60055
+    // 0xbc6004e..0xbc6006d
+L_row_transition:
     // cmp ebp, 0x17FF; ja -> cap path.
     if (ebp > kRowDone) goto L_all_done;                  // 0xbc60054  ja 0xBC60067
     rc = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const char*>(a3) + 0x0Eu);  // 0xbc60056
-    // 0xbc6005a  xor r13d, r13d (edi reset at L_check_col via cmovae) [V]
-    // 0xbc6005d  mov r8d, [rsp+0x34] (slot34) [V]
-    goto L_row_advance;
+    // 0xbc6005a  xor r13d, r13d (edi reset helper, applied at L_check_col) [V]
+    // 0xbc6005d  mov r8d, [rsp+0x34] (slot34 = ebx + 1) [V]
+    r8d_at_entry = ebx + 1u;                              // slot34 = ebx + 1
+    ++ebx;                                                // 0xbc60057  inc ebx
+    if (r8d_at_entry >= rc) goto L_final_call;            // 0xbc60059..0xbc6005c  jae 0xBC5FDF5
+    goto L_check_col;                                     // fall through -> 0xBC5FE54 -> 0xBC5FE5E
 
-L_row_advance:   // 0xbc60062 -> 0xBC5FE54
-    // movzx edx = cc; inc ebx; cmp r8d(=slot34), edx; jae -> final call.
-    ++ebx;                                                // 0xbc60057
-    if (slot34 >= rc) {                                   // 0xbc60059..0xbc6005c  jae 0xBC5FDF5
-        r8d_at_entry = slot34;
-        goto L_final_call;
-    }
-    goto L_check_col;                                     // fall through: edi >= cc -> 0 at L_check_col
+    // 0xbc60067..0xbc6006c
+L_all_done:
+    // mov r8d, ebx; xor r13d, r13d; jmp 0xBC5FDF5.
+    r8d_at_entry = ebx;                                   // 0xbc60067  mov r8d, ebx
+    goto L_final_call;
 
-L_final_call:   // 0xbc5fdf5..0xbc5fe1f
+    // 0xbc5fdf5..0xbc5fe1f
+L_final_call:
+    // 0xbc5fdf0: mov r8d,ebx; xor ebp,ebp   (element counter reset before every final call)
+    ebp = 0;
     // mov rcx = a1; rax = [a1] (vfptr); rax = vfptr[0x1A0] (dead read, same reads);
-    // rdx = a2; r8d = ebp.
+    // rdx = a2; r8d = ebp (= 0).
     vf2 = *reinterpret_cast<void***>(a1);
-    slot1A0 = reinterpret_cast<std::uintptr_t>(vf2[kVslotCall2 / 8]);
-    (void)slot1A0;
-    // 0xbc5fe0f  call qword ptr [0xF99FFA0]   ; cell -> sub_eea6040 (`jmp rax`) => vfptr[0x1A0](a1, a2, ebp)
-    // `0xbc5fe0f  call qword ptr [0xF99FFA0]`
-    ((void (*)(void*, void*, std::uint32_t))slot1A0)(a1, a2, ebp);
+    fn2 = reinterpret_cast<Fn2>(vf2[kVslotCall2 / 8]);
+    // 0xbc5fe0f  call qword ptr [0xF99FFA0] ; cell -> sub_eea6040 (`jmp rax`) => vfptr[0x1A0](a1, a2, ebp)
+    fn2(a1, a2, ebp);
     ebx = r8d_at_entry;                                   // 0xbc5fe19  mov ebx, r14d
     if (ebx >= rc) goto L_epilogue;                       // 0xbc5fe1c..0xbc5fe1f  jae 0xBC60072
     goto L_check_row;                                     // 0xbc5fe25..0xbc5fe2a
 
-L_all_done:   // 0xbc60067..0xbc6006c
-    // mov r8d, ebx; xor r13d, r13d; jmp final call.
-    r8d_at_entry = ebx;                                   // 0xbc60067  mov r8d, ebx
-    goto L_final_call;
-
-L_epilogue:   // 0xbc60072..0xbc600eb
+    // 0xbc60072..0xbc600eb
+L_epilogue:
     // mov rax = [rsp+0xB8] (cookieStored); xor rax, rsp; rcx = [0x1230A0C0]; cmp; jne -> failure.
     if (native::gameData<std::uintptr_t>(0x1230A0C0u) !=
         (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) {
-        // failure path 0xbc600ec..0xbc600fc:
-        //   `0xbc600ec  mov rcx,[rsp+0xB8]`
-        //   `0xbc600f4  xor rcx,rsp`
+        // 0xbc600ec..0xbc600fc
+        //   0xbc600ec  mov rcx,[rsp+0xB8]
+        //   0xbc600f4  xor rcx,rsp
         //   0xbc600f7  call 0xE951550   ; boundary crt, noreturn [V]
-        //   `0xbc600f7  call 0xE951550`
-        //   `0xbc600fc  int3`
+        //   0xbc600fc  int3
         sub_e951550(cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
         __assume(false);                                  // `0xbc600fc  int3` (unreachable)
     }
     // 0xbc60089..0xbc600eb: restore xmm6..xmm14, add rsp,0x158, pop rbx..r15, ret.
 }
-
-// 0xbc600ec..0xbc600fc: failure path (cookie mismatch); not taken on the cookie-match path.
 
 LIFT_FN(bc5fce0, "sub_bc5fce0", 0xBC5FCE0, sub_bc5fce0, sub_bc5fce0_footprint);
 

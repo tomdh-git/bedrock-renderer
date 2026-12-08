@@ -1,4 +1,6 @@
 // LIFT 0xc2834c0 size 0x25d 1.26.62.01 sub_c2834c0
+// Layout checks: offsetof static_assert for every field is in sub_c2834c0.h
+// (the header's static_assert layout checks document the lift's state layout).
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2834c0.h"
 
@@ -36,8 +38,9 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     uint8_t* stack_bytes = reinterpret_cast<uint8_t*>(&stack);
     SrcPtr20* src_ptr20 = nullptr;
     RefCountedObj* ref_obj_dst = nullptr;
+    RefCountedObj* ref_obj_dst2 = nullptr;
     RefCountedObj* ref_obj_src = nullptr;
-    FrameStateSrc* restored_src = nullptr;
+    uintptr_t cookie_check = 0;
     
     // Helper lambdas for 16-byte (xmm) load/store at stack offsets
     auto stack_load_xmm = [&](size_t offset) -> __m128i {
@@ -257,8 +260,8 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
         *reinterpret_cast<__m128i*>(&dst->data10) = *reinterpret_cast<__m128i*>(&src->data10);
         // r12 = &src->ptr20 (src+0x20)
         src_ptr20 = reinterpret_cast<SrcPtr20*>(reinterpret_cast<uint8_t*>(src) + 0x20);
-        // Copy src->dword28 to dst->byte28 (low byte)
-        dst->byte28 = static_cast<std::uint8_t>(src->dword28);
+        // Copy src->dword28 to dst->dword28 (4-byte write at +0x28)
+        dst->dword28 = src->dword28;
         // Copy src->ptr20 (8 bytes) to dst+0x20 (8 bytes starting at byte20)
         *reinterpret_cast<uint64_t*>(&dst->byte20) = reinterpret_cast<uintptr_t>(src->ptr20);
         // r15 = &src->byte30 (src+0x30)
@@ -352,7 +355,7 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     // 0xc283698  mov [rsi+0x78],rax
     // 0xc28369c  mov rcx,rbx
     // 0xc28369f  call 0xC27ED70
-    // 0xc2836a4  mov rsi,[rsp+0x28]
+    // 0xc2836a4  mov rsi,[rsp+0x28]   (rsp+0x28 holds dst->vtable[1] = ref_obj_dst, saved in block 0)
     // 0xc2836a9  test rsi,rsi
     // 0xc2836ac  je short 0xC2836D9
     // -> if ? == 0 goto L_0xc2836d9
@@ -364,11 +367,11 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
         // Copy stack.f30 (16 bytes) to src->data10
         __m128i saved_data10 = stack_load_xmm(0x30);
         *reinterpret_cast<__m128i*>(&src->data10) = saved_data10;
-        // stack+0x48: dword from stack.f3c+0xC (which was dst->data10[1] + 0xC)
+        // stack+0x48: dword (dst->data10 bytes at +0x28) -> src->dword28 (src+0x28)
         uint32_t val48 = stack_load_dword(0x48);
         src_ptr20->dword08 = val48;
-        // stack+0x40: qword from stack.f3c (first 8 bytes)
-        uint64_t val40 = stack_load_qword(0x3C);
+        // stack+0x40: qword (dst->data10 bytes at +0x20) -> src->ptr20 (src+0x20)
+        uint64_t val40 = stack_load_qword(0x40);
         src_ptr20->ptr = val40;
         // r15 = &src->byte30 (src+0x30)
         // Call sub_c280a80(src->byte30, stack.f50)
@@ -383,13 +386,12 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
         src->ptr78 = reinterpret_cast<void*>(stack_load_qword(0x98));
         // Call sub_c27ed70(&stack.f30)
         sub_c27ed70(stack_bytes + 0x30);
-        // Load stack.f28 (original src pointer) 
-        restored_src = reinterpret_cast<FrameStateSrc*>(stack_load_qword(0x28));
-        // Test restored_src
-        if (!restored_src) {
+        // rsi = [rsp+0x28] = dst->vtable[1] = ref_obj_dst (saved at block 0 via movaps [rsp+0x20],dst vtable)
+        ref_obj_dst2 = reinterpret_cast<RefCountedObj*>(stack_load_qword(0x28));
+        // Test ref_obj_dst2
+        if (!ref_obj_dst2) {
             goto L_0xc2836d9;
         }
-        src = restored_src; // update src for refcounting below
     }
 
     // 0xc2836ae..0xc2836b4: basic block 9
@@ -399,15 +401,8 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     // -> if (Dec ?, ?) == 0 goto L_0xc2836b4
     L_0xc2836ae:;
     {
-        // src is the restored src pointer
-        // src+0x8 is ref count (overlaps vtable[1])
-        RefCountedObj* obj = reinterpret_cast<RefCountedObj*>(src->vtable[1]);
-        if (obj) {
-            uint32_t new_count = _InterlockedDecrement(reinterpret_cast<long*>(&obj->ref_count));
-            if (new_count != 0) {
-                goto L_0xc2836d9;
-            }
-        } else {
+        uint32_t new_count = _InterlockedDecrement(reinterpret_cast<long*>(&ref_obj_dst2->ref_count));
+        if (new_count != 0) {
             goto L_0xc2836d9;
         }
     }
@@ -423,10 +418,9 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     // -> if (Dec ?, ?) == 0 goto L_0xc2836c9
     L_0xc2836b4:;
     {
-        RefCountedObj* obj = reinterpret_cast<RefCountedObj*>(src->vtable[1]);
-        VTable* vtable = obj->vtable;
-        vtable->dtor0(obj);
-        uint32_t new_weak = _InterlockedDecrement(reinterpret_cast<long*>(&obj->weak_count));
+        VTable* vtable = ref_obj_dst2->vtable;
+        vtable->dtor0(ref_obj_dst2);
+        uint32_t new_weak = _InterlockedDecrement(reinterpret_cast<long*>(&ref_obj_dst2->weak_count));
         if (new_weak != 0) {
             goto L_0xc2836d9;
         }
@@ -440,9 +434,8 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     // -> if fallthrough goto L_0xc2836d9
     L_0xc2836c9:;
     {
-        RefCountedObj* obj = reinterpret_cast<RefCountedObj*>(src->vtable[1]);
-        VTable* vtable = obj->vtable;
-        vtable->dtor1(obj);
+        VTable* vtable = ref_obj_dst2->vtable;
+        vtable->dtor1(ref_obj_dst2);
     }
 
     // 0xc2836d9..0xc2836f0: basic block 12
@@ -455,7 +448,7 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     // -> if *(&data_1230a0c0) == ? goto L_0xc2836f0
     L_0xc2836d9:;
     {
-        uintptr_t cookie_check = stack_load_qword(0xA8) ^ reinterpret_cast<uintptr_t>(&stack);
+        cookie_check = stack_load_qword(0xA8) ^ reinterpret_cast<uintptr_t>(&stack);
         uintptr_t current_cookie = native::gameData<uintptr_t>(0x1230A0C0);
         if (current_cookie != cookie_check) {
             goto L_0xc28370c;
@@ -479,7 +472,7 @@ uintptr_t sub_c2834c0(FrameState* dst, FrameStateSrc* src) {
     {
         // Restore xmm6 from stack.fb0 (not needed in C++)
         // Stack cleanup and register restore handled by compiler epilogue
-        return 0; // Success return (rax=0)
+        return cookie_check; // rax at ret = cookie check value (block 0xc2836d9->0xc2836f0)
     }
 
     // 0xc28370c..0xc28371d: basic block 14

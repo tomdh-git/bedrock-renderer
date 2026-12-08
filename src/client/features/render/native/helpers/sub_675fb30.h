@@ -1,26 +1,28 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
-// Layout of the DrawItem pool object (rcx = this), reverse-engineered from the
-// disassembly of [0x675fb30, 0x6760258), Minecraft Windows 1.26.62.01.
-// Every [reg+off] access listed below is a [V] fact (cited by instruction).
+// Layout of the DrawItem pool object (rcx = this), from the disassembly of
+// [0x675fb30, 0x6760258), Minecraft Windows 1.26.62.01.
 //
 // Pool structure (this = rcx = a0):
-//   +0x00 (R, 8): begin pointer (start of item array)              0x675fc4c:R, 0x675fcdc:R, 0x675fd4c:R, 0x675fe87:R, 0x676014a:R, 0x67601cc:R
-//   +0x08 (R/RW, 8): current end pointer (next free item)          0x675fb5a:R, 0x675fb5e:R, 0x675fd3b:RW, 0x675fe8a:R, 0x675ffb5:R, 0x6760156:R, 0x676020e:W
+//   +0x00 (R, 8): begin pointer (start of item array)              0x675fc4c:R, 0x675fe87:R, 0x676014a:R, 0x67601cc:R
+//   +0x08 (R/RW, 8): current end pointer (next free item)          0x675fb5a:R, 0x675fb5e:R, 0x675fd3b:RW, 0x675fe8a:R, 0x6760156:R, 0x676020e:W
 //   +0x10 (R/W, 8): capacity pointer (end of allocated array)      0x675fb5e:R, 0x67601cf:R, 0x676021a:W
 //
 // Each DrawItem is 0x48 bytes (r12/rbx/rax walk items in steps of 0x48):
-//   +0x00..0x3C (R/W, 16 floats): transform matrix (4x4 row-major)  0x675fb86-0x675fc3d:R/W, 0x675fdb5-0x675fe4e:R/W, 0x675fef8-0x675ff91:R/W, 0x6760020-0x67600d9:R/W
-//   +0x40 (R/W, 1): type/tag byte                                  0x675fb68:W, 0x675fb6e:R, 0x675fd36:W, 0x675fd93:W, 0x675fd99:R, 0x675fe7f:W, 0x675fee1:R, 0x6760003:W, 0x6760007:R, 0x6760120:W
+//   +0x00..0x3C (R/W, 16 floats): payload/transform matrix          0x675fb86-0x675fc3d:R/W, 0x675fdb5-0x675fe4e:R/W
+//   +0x40 (R/W, 1): kind/tag byte                                  0x675fb68:W, 0x675fb6e:R, 0x675fd36:W, 0x675fd93:W
 //
-// Source item (rdx = a1) has identical layout to a DrawItem.
-// The flag byte at +0x40 encodes the item variant:
-//   0 = full 16-float transform copy (movss x16)
-//   1 = special handling (calls sub_6760450)
-//   2 = single qword copy (mov [dst], [src])
-//   other = zero + qword move (movups 16 bytes + qword at +0x10)
+// The tag byte at +0x40 selects how the payload is moved:
+//   0        = copy 16 floats (0x00..0x3C)
+//   1        = move owning pointer pair (0x00..0x0F copied, 0x10 pointer transferred, source cleared)
+//   2        = copy one qword (0x00..0x07)
+//   3..127   = leave destination tag at 0xFF, copy nothing
+//   128..255 = same transfer path as tag 1
 
 #pragma pack(push, 1)
 struct DrawItem {
@@ -73,29 +75,30 @@ static_assert(offsetof(DrawItemPool, end) == 0x08, "DrawItemPool end at +0x08");
 static_assert(offsetof(DrawItemPool, capacity) == 0x10, "DrawItemPool capacity at +0x10");
 static_assert(sizeof(DrawItemPool) == 0x18, "DrawItemPool size 0x18");
 
-// Data slot RVA for the allocator vtable thunk (call qword ptr [0xF99FFA0]).
-// This is sub_eea6040, called via the vtable slot; we call the value loaded in RAX.
-static constexpr std::uintptr_t kRvaAllocThunkSlot = 0xF99FFA0;
-static_assert(kRvaAllocThunkSlot == 0xF99FFA0, "alloc thunk slot RVA 0xF99FFA0");
+// Stack state object passed to sub_67602c0 at 0x6760222 (rcx = rbp-0x40).
+// Only +0x08 is inspected by the callee on the path reached here; it is the
+// owning block pointer and is cleared to null at 0x6760142 before the call.
+struct PoolGrowState {
+    void* self;                        // +0x00  (set at 0x675fd83)
+    void* block;                       // +0x08  (cleared at 0x6760142)
+    std::uint64_t capacityCount;       // +0x10  (r14, set at 0x675fd8b)
+    DrawItem* first;                   // +0x18  (dest, set at 0x675fe83)
+    DrawItem* last;                    // +0x20  (dest+0x48, set at 0x675fd8f)
+};
+static_assert(offsetof(PoolGrowState, self) == 0x00, "PoolGrowState self at +0x00");
+static_assert(offsetof(PoolGrowState, block) == 0x08, "PoolGrowState block at +0x08");
+static_assert(offsetof(PoolGrowState, capacityCount) == 0x10, "PoolGrowState capacityCount at +0x10");
+static_assert(offsetof(PoolGrowState, first) == 0x18, "PoolGrowState first at +0x18");
+static_assert(offsetof(PoolGrowState, last) == 0x20, "PoolGrowState last at +0x20");
 
-// Data slot RVA for the fail handler (call qword ptr [0xF9A8C78]).
-static constexpr std::uintptr_t kRvaFailSlot = 0xF9A8C78;
-static_assert(kRvaFailSlot == 0xF9A8C78, "fail handler slot RVA 0xF9A8C78");
+// Callees (lift-set or boundary), matching the linked native symbols.
+void* sub_67602c0(void* state);                 // lift-set: pool drain/destroy guard
+void sub_6760450(void* dest, void* src);        // lift-set: item transfer
+void* sub_e935700(void* ptr);                   // lift-set: block release
+extern "C" void sub_9bc830(void* size);         // boundary: allocation failure
+extern "C" void sub_75740();                    // boundary: capacity overflow
 
-// Forward declarations of callees (lift-set or boundary).
-// sub_67602c0: pool cleanup/drain (lift-set)
-void* sub_67602c0(void* poolState);
-// sub_6760450: item copy/transform (lift-set)
-void sub_6760450(void* dest, void* src);
-// sub_e935700: allocation forwarder (lift-set, tail-jumps to sub_392960)
-void* sub_e935700(void* a0);
-// sub_9bc830: allocation failure handler (boundary, noreturn)
-extern "C" void sub_9bc830(void* size);
-// sub_75740: capacity overflow handler (boundary, noreturn)
-extern "C" void sub_75740();
-
-// Signature (x64 Microsoft ABI): RCX = DrawItemPool* (self), RDX = DrawItem* (source item).
-// Returns the new end pointer (next free item) in RAX.
+// RCX = DrawItemPool* (self), RDX = DrawItem* (source item).
 DrawItem* sub_675fb30(DrawItemPool* self, DrawItem* src);
 
 } // namespace native::helpers

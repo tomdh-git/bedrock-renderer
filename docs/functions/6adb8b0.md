@@ -615,3 +615,6 @@ The function takes `rcx = this` (a refcounted-handle container object) and `rdx 
 
 ## Reversed source (complete)
 The lift lives in src/client/features/render/native/helpers/sub_6adb8b0.cpp, with the offsetof static_assert layout checks in src/client/features/render/native/helpers/sub_6adb8b0.h.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_6adb8b0.cpp, with the offsetof static_assert layout checks in src/client/features/render/native/helpers/sub_6adb8b0.h.

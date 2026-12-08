@@ -8,7 +8,7 @@
 
 namespace native::helpers {
 
-extern "C" void sub_e815590(void* rcx, void** out, void* r8, std::uint32_t r9);
+extern "C" uintptr_t sub_e815590(void* self, void* a1, void* a2, int idx, void* a4, int a5, int a6);
 extern "C" void sub_e8360f0(void* rcx, void* rdx, void* r8, std::uint32_t r9);
 extern "C" void sub_eec6ec0(void* rcx, void* rdx, void* r8);
 
@@ -33,8 +33,8 @@ LIFT_FN(sub_e812740, "sub_e812740", 0xe812740, sub_e812740, nullptr);
 // Ranges: every instruction of [0xe812740, 0xe812b86) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
-                      void* s78, void* s80, void* sF0, std::uint16_t sF8,
+extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
+                      void* s78, void* s80, void* sF0, void* sF8,
                       std::uint32_t s100, std::uint32_t s108, void* s110) {
     // Registers live across blocks (x64: rcx=self, rdx=a2, r8=a3, r9=a4,
     // then stack-passed s78=[rsp+0x78], s80=[rsp+0x80], sF0=[rsp+0xF0],
@@ -49,7 +49,7 @@ uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     void* rsp_70 = nullptr; std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)s78; void* rsp_80 = s80;
     void* rsp_38 = nullptr; void* rsp_40 = nullptr; std::uint64_t rsp_48 = 0;
     std::uint8_t rsp_4c = 0; std::uint32_t rsp_50 = 0; std::uint64_t rsp_68 = 0;
-    void* rsp_f0 = sF0; std::uint16_t rsp_f8 = sF8; std::uint32_t rsp_100 = s100;
+    void* rsp_f0 = sF0; std::uint16_t rsp_f8 = (std::uint16_t)(uintptr_t)sF8; std::uint32_t rsp_100 = s100;
     std::uint32_t rsp_108 = s108; void* rsp_110 = s110;
     // Data-table / global RVAs (these values lie in the protected range, so they
     // are kept in a function-local static rather than emitted as immediates).
@@ -100,8 +100,10 @@ uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     // 0xe81274b  push rbx / 0xe81274c  sub rsp,0x88  (locals model the frame)
     rbx = a3;
     r8 = a2;
+    r8d = (std::uint32_t)(uintptr_t)a2;
     rsi = self;
-    r13d = sF8;
+    r9d = (std::uint32_t)(uintptr_t)a4;
+    r13d = (std::uint16_t)(uintptr_t)sF8;
     ecx = s108;
     ebp = s100;
     r12 = sF0;
@@ -110,14 +112,10 @@ uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     r10d = 0;
     r10d = (r12 == nullptr) ? 1u : 0u;          // sete r10b
     ((sub_e812740_rcx*)self)->isNull = (std::uint8_t)((r12 == nullptr) ? 1u : 0u);  // sete [rsi+0x66]
-    {
-        std::int32_t tmp = (std::int32_t)r13d;
-        tmp = (tmp << 18) >> 31;                // shl 0x12, sar 0x1F
-        eax = (std::uint32_t)tmp & 6u;          // and 6
-    }
+    eax = (r13d & 0x2000u) ? 6u : 0u;           // shl 0x12, sar 0x1F, and 6
     r10d = (r12 == nullptr) ? 4u : 0u;          // shl r10d,2
     edx = 4u;
-    if ((r13d & 0x600u) != 0) edx = r10d;       // cmove edx,r10d
+    if ((r13d & 0x600u) == 0) edx = r10d;       // cmove edx,r10d
     edi = 0;
     r15d = 3;
     r10d = 0x10u;
@@ -194,18 +192,21 @@ uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     if (ecx != 0) r10d = ecx;                          // cmovne r10d,ecx
     ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70]
     rcx = native::gameData<void*>(kData12bb4910);      // mov rcx,[0x12BB4910]
+    ecx = (std::uint32_t)(uintptr_t)rcx;              // rcx/ecx are the same register
     r10d = eax;
     r10 = (void*)((uintptr_t)(uint32_t)r10d * 3u);  // lea r10,[r10+r10*2]
     r11 = (void*)(native::imageBase() + kData1285dbe0);  // lea r11,[0x1285DBE0]
     r10d = *(std::uint32_t*)((uintptr_t)r11 + (uintptr_t)r10 * 8u + 0x14u);  // mov r10d,[r11+r10*8+0x14]
-    r14 = (void*)((uintptr_t)r14 & ~0xFFFFFFFFULL | (uintptr_t)r9d);
+    r14 = (void*)(uintptr_t)r9d;
+    r14d = r9d;
     rsp_30 = edx;
     rsp_28 = (void*)(uintptr_t)r10d;
     rsp_20 = r14;
     rdx = &rsp_70;
     r9d = eax;
     r9 = (void*)(uintptr_t)eax;
-    sub_e815590(rcx, &rsp_70, r8, r9d);              // call 0xE815590
+    r9d = eax;
+    sub_e815590(rcx, &rsp_70, r8, r9d, r14, (int)(std::uint32_t)rsp_28, (int)rsp_30);
     rcx = rsp_70;                                      // mov rcx,[rsp+0x70]
     if (rcx == nullptr) goto L_0xe81291a;
     goto L_0xe812851;
@@ -279,6 +280,7 @@ uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     ((sub_e812740_rcx*)self)->format = eax;                              // mov [rsi+0xC],eax
     ((sub_e812740_rcx*)self)->mappedPtr = r9;                            // mov [rsi+0x18],r9
     rax = native::gameData<void*>(kData12bb4910);    // mov rax,[0x12BB4910]
+    eax = (std::uint32_t)(uintptr_t)rax;             // rax/eax same register
     rdi = *(void**)((uintptr_t)rax + 0x19F58u);      // mov rdi,[rax+0x19F58]
     if (rdi == nullptr) goto L_0xe812923;
     goto L_0xe8128d9;

@@ -74,12 +74,9 @@ void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void
     L_0xe8176a0:;
     {
         // Initialize framebuffer slot at ctx + slotOffset + 0xC97698
-        FramebufferSlot_e8176a0* slot = reinterpret_cast<FramebufferSlot_e8176a0*>(
-            reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC97698);
-        slot->attachmentIndex = 0xFFFF;
-
-        // Store numAttachments at slot + 0xC976CB (relative to ctx + slotOffset)
-        *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC976CB) = numAttachments;
+        uint8_t* slotBase = reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC97698;
+        *reinterpret_cast<uint16_t*>(slotBase + 0x30) = 0xFFFF; // [rcx+r14+0xC976C8]
+        *reinterpret_cast<uint8_t*>(slotBase + 0x33) = numAttachments; // [rcx+r14+0xC976CB]
 
         // memcpy dest = ctx + slotOffset + 0xC976CC, src = attachments, size = numAttachments * 3
         uint8_t* memcpyDest = reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC976CC;
@@ -87,10 +84,10 @@ void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void
         helpers::sub_ebce390(memcpyDest, attachments, memcpySize);
 
         // Call framebuffer post-create on the slot
-        d3d12::sub_e819b50(slot);
+        d3d12::sub_e819b50(reinterpret_cast<void*>(slotBase));
 
-        // Call sub_e817790 with handle = 0x2C670 + ctx->framebufferCounter, num = handle, flags = 0
-        uint32_t ecx_val = 0x2C670 + ctx->framebufferCounter;
+        // Call sub_e817790 with ctx = 0x2C670 + (uint64_t)ctx->framebufferBase, num = handle, flags = 0
+        std::uintptr_t ecx_val = 0x2C670 + reinterpret_cast<std::uintptr_t>(ctx->framebufferBase);
         d3d12::sub_e817790(reinterpret_cast<void*>(ecx_val), handle32, 0, nullptr);
 
         // Get framebuffer manager
@@ -101,15 +98,10 @@ void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void
         void* device = *reinterpret_cast<void**>(fbMgr + 0x30);
         d3d12::sub_e834040(fbMgrCtx, device, handle32, 0);
 
-        // Get attachment array base
-        FramebufferAttachmentEntry_e8176a0* attachmentArray = 
-            reinterpret_cast<FramebufferAttachmentEntry_e8176a0*>(ctx->pAttachmentArray);
-        FramebufferAttachmentEntry_e8176a0* entry = &attachmentArray[handle32]; // rbx = [rdi+0x2C6A8] + r14 (since r14 = handle*0x68, but attachmentArray entries are 0x68? Wait)
-
-        // Actually: rbx = [rdi+0x2C6A8] (pAttachmentArray), then al = [rbx + r14 + 0x33]
-        // So attachmentArray is an array of FramebufferAttachmentEntry_e8176a0 with stride 0x68
-        entry = reinterpret_cast<FramebufferAttachmentEntry_e8176a0*>(
-            reinterpret_cast<uint8_t*>(ctx->pAttachmentArray) + slotOffset);
+        // rbx = *(uint64*)(fbMgr+0x2C6A8) = pAttachmentArray pointer, then al = [rbx + r14 + 0x33]
+        uint8_t* attachmentArrayBase = reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(fbMgr + 0x2C6A8));
+        FramebufferAttachmentEntry_e8176a0* entry = reinterpret_cast<FramebufferAttachmentEntry_e8176a0*>(
+            attachmentArrayBase + slotOffset);
         uint8_t attachmentCount = entry->attachmentCount;
 
         if (attachmentCount == 0) {
@@ -125,65 +117,63 @@ void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void
         // -> if jmp goto L_0xe81775f
         L_0xe81773b:;
         {
-            // rbx already points to entry (after the if above conceptually)
             // r14 = entry + 0x34 (attachment index array)
             uint16_t* attachmentIndices = reinterpret_cast<uint16_t*>(
                 reinterpret_cast<uint8_t*>(entry) + 0x34);
             // rsi = fbMgr + 0x14458 (framebufferAttachmentBase)
             uint8_t* fbAttachmentBase = fbMgr + 0x14458;
             uint32_t loopIdx = 0; // r15
+            uint8_t countLocal = attachmentCount; // al at loop entry
 
             // 0xe81774e..0xe817750: basic block 2 (NOP/alignment)
             // 0xe81774e  xchg ax,ax
-            // -> if fallthrough goto L_0xe817750
+            // -> if fallthrough goto L_0xe81775f
             L_0xe81774e:;
 
-            // 0xe817750..0xe81775f: basic block 3
-            // 0xe817750  inc r15
-            // 0xe817753  movzx ecx,al
-            // 0xe817756  add r14,6
-            // 0xe81775a  cmp r15,rcx
-            // 0xe81775d  jae short 0xE81777F
-            // -> if loopIdx >= attachmentCount goto L_0xe81777f
-            // -> if loopIdx < attachmentCount goto L_0xe81775f
-            L_0xe817750:;
-            while (true) {
-                loopIdx++;
-                uint32_t count = attachmentCount; // al reloaded each iteration at 0xe817779
-                attachmentIndices = reinterpret_cast<uint16_t*>(
-                    reinterpret_cast<uint8_t*>(attachmentIndices) + 6); // r14 += 6
-                if (loopIdx >= count) {
-                    goto L_0xe81777f;
-                }
-
-                // 0xe81775f..0xe81776a: basic block 4
-                // 0xe81775f  movzx r8d,word ptr [r14]
-                // 0xe817763  cmp r8w,0xFFFF
-                // 0xe817768  je short 0xe817750
-                // -> if attachmentIndex == 0xFFFF goto L_0xe817750 (continue)
-                // -> if attachmentIndex != 0xFFFF goto L_0xe81776a
-                L_0xe81775f:;
+            // 0xe81775f..0xe81776a: basic block 4
+            // 0xe81775f  movzx r8d,word ptr [r14]
+            // 0xe817763  cmp r8w,0xFFFF
+            // 0xe817768  je short 0xe817750
+            // -> if attachmentIndex == 0xFFFF goto L_0xe817750
+            // -> if attachmentIndex != 0xFFFF goto L_0xe81776a
+            L_0xe81775f:;
+            for (;;) {
                 uint16_t attachmentIndex = *attachmentIndices;
-                if (attachmentIndex == 0xFFFF) {
-                    continue; // goto L_0xe817750
-                }
 
-                // 0xe81776a..0xe81777f: basic block 5
+                // 0xe81776a..0xe81777d: basic block 5
                 // 0xe81776a  mov rdx,[rdi+0x30]
                 // 0xe81776e  mov rcx,rsi
                 // 0xe817771  xor r9d,r9d
                 // 0xe817774  call 0xE82D960
                 // 0xe817779  movzx eax,byte ptr [rbx+0x33]
                 // 0xe81777d  jmp short 0xE817750
-                // -> if jmp goto L_0xe817750
-                L_0xe81776a:;
-                {
-                    void* devicePtr = *reinterpret_cast<void**>(fbMgr + 0x30);
-                    d3d12::sub_e82d960(fbAttachmentBase, devicePtr, 0);
-                    // Reload attachmentCount from entry->attachmentCount (rbx+0x33)
-                    attachmentCount = entry->attachmentCount;
-                    // Loop continues at L_0xe817750
+                if (attachmentIndex != 0xFFFF) {
+                    L_0xe81776a:;
+                    {
+                        void* devicePtr = *reinterpret_cast<void**>(fbMgr + 0x30);
+                        d3d12::sub_e82d960(fbAttachmentBase, devicePtr, attachmentIndex, 0);
+                        // Reload attachmentCount from entry->attachmentCount (rbx+0x33)
+                        countLocal = entry->attachmentCount;
+                    }
                 }
+
+                // 0xe817750..0xe81775f: basic block 3
+                // 0xe817750  inc r15
+                // 0xe817753  movzx ecx,al
+                // 0xe817756  add r14,6
+                // 0xe81775a  cmp r15,rcx
+                // 0xe81775d  jae short 0xE81777F
+                // -> if loopIdx >= count goto L_0xe81777f
+                // -> if loopIdx < count goto L_0xe81775f
+                L_0xe817750:;
+                loopIdx++;
+                uint32_t count = countLocal;
+                attachmentIndices = reinterpret_cast<uint16_t*>(
+                    reinterpret_cast<uint8_t*>(attachmentIndices) + 6); // r14 += 6
+                if (loopIdx >= count) {
+                    goto L_0xe81777f;
+                }
+                // fall through to L_0xe81775f
             }
         }
 

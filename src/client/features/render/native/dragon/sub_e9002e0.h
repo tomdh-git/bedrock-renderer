@@ -34,15 +34,16 @@ struct TaskList {
 
 // Args (base rdx): configuration passed from BgfxContext::endFrame
 //  0xe90032a: mov r15, rdx                  ; save Args*
-//  0xe900330: mov r13, [rdx+8]              ; +0x08
+//  0xe900330: mov r13, [rdx+8]              ; +0x08 f8
 //  0xe900334: movups xmm6, [rdx+0x10]       ; +0x10 (16 bytes)
-//  0xe900483: mov rdi, [r15+0x20]           ; +0x20 -> DragonFrameResources*
+//  0xe9004d8: mov rdi, [r15]                ; +0x00 f0 (pointer, dereferenced at 0xe900652)
+//  0xe900483 / 0xe9004db: mov rdi/rsi, [r15+0x20] ; +0x20 -> DragonFrameResources*
 #pragma pack(push, 1)
 struct Args {
-    std::uint8_t pad0x00[0x8];   // +0x00..0x07
-    void* f8;                    // +0x08
-    std::uint64_t f10[2];        // +0x10 (16 bytes, loaded as xmm6)
-    void* dfr;                   // +0x20 DragonFrameResources*
+    void* f0;                   // +0x00 pointer (R at 0xe9004d8, deref at 0xe900652)
+    void* f8;                   // +0x08
+    std::uint64_t f10[2];       // +0x10 (16 bytes, loaded as xmm6)
+    void* dfr;                  // +0x20 DragonFrameResources*
 };
 #pragma pack(pop)
 
@@ -154,6 +155,7 @@ static_assert(offsetof(TaskList, end) == 0x8, "TaskList+0x8");
 static_assert(offsetof(TaskList, state) == 0x18, "TaskList+0x18");
 static_assert(sizeof(TaskList) >= 0x19, "TaskList sizeof");
 
+static_assert(offsetof(Args, f0) == 0x0, "Args+0x0");
 static_assert(offsetof(Args, f8) == 0x8, "Args+0x8");
 static_assert(offsetof(Args, f10) == 0x10, "Args+0x10");
 static_assert(offsetof(Args, dfr) == 0x20, "Args+0x20");

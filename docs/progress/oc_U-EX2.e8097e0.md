@@ -1,12 +1,10 @@
 ## NEXT
-DONE. U-EX2.e8097e0 lifted; liftcheck printed LIFTCHECK OK 0xe8097e0. Files: docs/functions/e8097e0.md, src/client/features/render/native/d3d12/sub_e8097e0.cpp, src/client/features/render/native/d3d12/sub_e8097e0.h.
-
-X2.e8097e0 LIFT sub_e8097e0 (0xe8097e0, 0x195 bytes, depth 1, D0, 0 callees in set)
+DONE. U-EX2.e8097e0 lifted and verified: liftcheck LIFTCHECK OK 0xe8097e0, equiv EQUIV SAME 0xe8097e0 cov 87% inputs 100/100, gate GATE OK 0xE8097E0.
 
 ## FILES
-- docs/functions/e8097e0.md (created — dossier with "Reversed source (complete)")
-- src/client/features/render/native/d3d12/sub_e8097e0.cpp (created — LIFT marker, body, #if 0 call quotes, LIFT_FN)
-- src/client/features/render/native/d3d12/sub_e8097e0.h (created — layout constants + static_asserts + signatures)
+- src/client/features/render/native/d3d12/sub_e8097e0.cpp (modified: fetch() now calls sub_4687b0 directly instead of inlining the vtable[0xD0] load)
+- src/client/features/render/native/d3d12/sub_e8097e0.h (modified: added forward declaration of native::sub_4687b0)
+- docs/functions/e8097e0.md (modified: reversed source + sub_4687b0 callee note)
 - docs/progress/oc_U-EX2.e8097e0.md (this result file)
 
 ## LIFTCHECK
@@ -14,17 +12,18 @@ X2.e8097e0 LIFT sub_e8097e0 (0xe8097e0, 0x195 bytes, depth 1, D0, 0 callees in s
 $ python tools/sigs/liftcheck.py 0xe8097e0
 LIFTCHECK OK 0xe8097e0
 ```
-verify_oc on the dossier alone: `claimed=8 match=8 mismatch=0 no-such-instr=0` (all 8 call lines match the exe).
 
 ## UNRESOLVED CALL
 none.
 
-Notes on the three call targets (all resolved, no invented wrapper):
-- 0xe80980b  call 0xEEC6EC0 — sub_eec6ec0, class `lift` (docs/data/native_boundary.tsv). Forward-declared `extern "C" void sub_eec6ec0(void*, const void*, std::int32_t)` in the header and called directly (rcx=table, rdx=template, r8d=0xA8).
-- 0xe809824, 0xe80985a, 0xe809890, 0xe8098c6, 0xe8098fc, 0xe809932  call 0x4687B0 — sub_4687b0 is a 4-instruction vtable-dispatch thunk (`mov rax,[rcx]; mov rax,[rax+0xD0]; mov r10,[0xF99FFA0](=sub_eea6040 "jmp rax"); jmp r10`), i.e. a virtual call to vtable slot 0xD0 with (this, &buf, 1, 1). Reproduced inline as that vtable[0xD0] call, per the OPENCODE_BRIEF indirect-call / tiny-forwarder rule and the sub_e806560/sub_e809f40 precedent. Not a blocker.
-- 0xe80996f  call 0xE951550 — sub_e951550 (__report_gsfailure), class `crt` (native_boundary.tsv). Called through native::Boundary<void, std::uintptr_t>("sub_e951550").
+Fix summary: the original `call 0x4687b0` (vtable-dispatch thunk: mov rax,[rcx]; mov rax,[rax+0xD0]; ... jmp via sub_eea6040 guard) was previously inlined as `vtbl[0xD0](this,&buf,1,1)`, which equiv recorded as target 0x0 instead of game+0x4687b0. The lift now calls native::sub_4687b0(this,&buf,1,1) directly, so equiv records game+0x4687b0 matching the original. sub_eea6040 is never called (hard rule satisfied). sub_eec6ec0 (class lift, memcpy thunk) and sub_e951550 (class crt, native::Boundary) unchanged. Entry 4 (0x1285DC40) still NOT touched; /GS cookie check and noreturn failure path unchanged.
 
-## Summary
-sub_e8097e0 template-initialises the 7-entry (stride 0x18, 0xA8 bytes) table at RVA 0x1285DBE0 from the template at RVA 0xF4EDE20 via sub_eec6ec0, then for entries 0,1,2,3,5,6 (entry 4 at 0x1285DC40 is NOT touched) fetches a value through this->vtable[0xD0] and stores it (dword at +0x10 first, then 16-byte block at +0x00) when the entry's first dword != 4; then the /GS cookie check (fail -> sub_e951550) and return.
+## LIFTCHECK detail (equivalence)
+```
+$ python tools/ctx/equiv.py 0xe8097e0 --trials 100
+EQUIV SAME 0xe8097e0 cov 87% inputs 100/100
+$ python tools/ctx/gate.py 0xe8097e0
+GATE OK 0xE8097E0
+```
 
 CLOSES? YES

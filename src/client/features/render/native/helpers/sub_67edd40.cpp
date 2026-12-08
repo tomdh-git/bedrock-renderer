@@ -44,10 +44,12 @@ uintptr_t sub_67edd40(void* self) {
     sub_67edd40_rcx* a0 = reinterpret_cast<sub_67edd40_rcx*>(self);
     const std::uintptr_t cookieGlobal = native::gameData<std::uintptr_t>(0x1230A0C0);
     std::uintptr_t cookieXor = cookieGlobal ^ reinterpret_cast<std::uintptr_t>(&cookieXor);  // [rsp+0x58]
-    std::uintptr_t resultSlot = 0;                                                          // [rsp+0x38]
-    void* outSlot = reinterpret_cast<void*>(0x6A465E0);                                     // [rsp+0x48]
-    (void)&resultSlot;
-    (void)&outSlot;
+    std::uintptr_t resultSlot = 0;              // [rsp+0x38] result (uint64)
+    std::uint8_t tmpSlot = 0;                   // [rsp+0x47] tmp (uint8)
+    struct cap_t { std::uintptr_t* r; std::uint8_t* t; };
+    cap_t cap = { &resultSlot, &tmpSlot };      // [rsp+0x28] cap.r=&resultSlot, cap.t=&tmpSlot
+    struct ref_t { void* code; void* cap; };
+    ref_t ref = { reinterpret_cast<void*>(0x6A465E0), &cap };   // [rsp+0x48] ref
     void* obj = a0->f118;                                                                   // [rcx+0x118]
 
     // Block 3/4/5/6/7 locals (declared here so no goto skips an initialization).
@@ -70,19 +72,22 @@ uintptr_t sub_67edd40(void* self) {
     // 0x67edd87  mov [rsp+0x48],rax
     // 0x67edd8c  lea rax,[rsp+0x28]
     // 0x67edd91  mov [rsp+0x50],rax
-    // 0x67edd96  mov rax,[rcx]
-    // 0x67edd99  mov rax,[rax+8]
-    // 0x67edd9d  lea rdx,[rsp+0x48]
-    // 0x67edda2  call qword ptr [0xF99FFA0]         ; sub_eea6040: jmp rax -> vtable[1](obj, &outSlot)
+    // 0x67edd96  mov rax,[rcx]          ; [rcx]   -> obj->f0 (vptr)
+    // 0x67edd99  mov rax,[rax+8]        ; [rax+8] -> vtable[1] call target fn
+    // 0x67edd9d  lea rdx,[rsp+0x48]     ; rdx = &ref
+    // 0x67edda2  call qword ptr [0xF99FFA0]  ; fn(obj, &ref) where fn = vtbl[1]
     // 0x67edda8  mov rax,[rsp+0x38]
     // 0x67eddad  test rax,rax
     // 0x67eddb0  jne 0x67EDE71
     // -> if ? != 0 goto L_0x67ede71
     // -> if ? == 0 goto L_0x67eddb6
     {
-        void** vtbl = reinterpret_cast<void**>(obj);     // [rcx]   -> vptr
-        void* target = vtbl[1];                          // [rax+8] -> vtable[1] call target
-        resultSlot = reinterpret_cast<uintptr_t (*)(void*, void**)>(target)(obj, &outSlot);  // call [0xF99FFA0]
+        void** vtbl = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));  // [rcx] -> obj->f0 = vptr
+        void* fn = vtbl[1];                           // [rax+8] -> vtable[1] call target
+        // The original reads [rsp+0x38] (resultSlot) AFTER the call: the callee
+        // writes the result through ref.cap->r == &resultSlot, and the call's own
+        // rax return is discarded (overwritten by `mov rax,[rsp+0x38]`).
+        reinterpret_cast<uintptr_t (*)(void*, void*)>(fn)(obj, &ref);  // call [0xF99FFA0], writes *resultSlot
     }
     if (resultSlot != 0) goto L_0x67ede71;
 

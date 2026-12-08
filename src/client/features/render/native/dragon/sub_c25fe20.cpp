@@ -27,7 +27,7 @@ void sub_c25fe20(void* queue) {
     // 0xc25fe59  jmp short 0xC25FE6D
     for (;;) {
         // 0xc25fe6d  mov rcx,rsi ; lea rdx,[rbp-0x50] ; call 0xAE500
-        bool got = native::helpers::sub_ae500(reinterpret_cast<native::helpers::sub_ae500_head*>(queue), nullptr);
+        bool got = native::helpers::sub_ae500(reinterpret_cast<native::helpers::sub_ae500_head*>(queue), tmpBuf);
         (void)got;
         // 0xc25fe7a  cmp qword ptr [rbp-0x18],0
         if (tmpImpl == nullptr) break;

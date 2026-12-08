@@ -100,3 +100,13 @@ Unresolved (in neither table): `0xe93bf00`, `0xe943178`, `0xe94319c`, `0xeec7570
 ## Reversed source (complete)
 
 Written by the two chunk units. The instruction-complete translation goes here when both chunks exist; this PLAN item contributes only the facts above.
+
+## Chunk state (unit c00)
+
+Defined in src/client/features/render/native/helpers/sub_bbd46c0_chunk_c00.h as ChunkState_c00.
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/helpers/sub_bbd46c0_chunk_c00.cpp (LIFT 0xbbd46c0 size 0x2e89 1.26.62.01 sub_bbd46c0).
+Chunk covers 0xbbd46c0..0xbbd5e57.
+Note: Source has compilation errors preventing full verification.

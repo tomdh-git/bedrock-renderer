@@ -31,7 +31,7 @@ void sub_e84e210_chunk_c04_step(ChunkState_e84e210_c04* state) {
     ChunkState_e84e210_c04& s = *state;
 
     // Register working copies (the original keeps these in real registers).
-    std::uintptr_t rax = 0, rcx = 0, rdx = 0, r8 = s.r8, r9 = s.r9;
+    std::uintptr_t rax = s.rax, rcx = 0, rdx = 0, r8 = s.r8, r9 = s.r9;
     std::uintptr_t r10 = s.r10, r11 = s.r11;
     std::uintptr_t rbx = s.rbx, rsi = s.rsi, rdi = s.rdi;
     std::uintptr_t r12 = s.r12, r13 = s.r13, r14 = s.r14, r15 = s.r15;
@@ -394,6 +394,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(ctx(0x418E9B8));
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -415,6 +416,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(ctx(0x4165A98));
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -436,6 +438,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(ctx(0x4165B50));
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -459,6 +462,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(rbx);
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -486,6 +490,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(ctx(0x4165D78));
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -509,6 +514,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(rbx);
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
@@ -539,6 +545,7 @@ store1:
     rdx = *reinterpret_cast<std::uintptr_t*>(rdi);
     rax = *reinterpret_cast<std::uintptr_t*>(rcx);
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x98);
+    *reinterpret_cast<std::uintptr_t*>(frame(-0x60)) = r8; // mov [rsp+0x20],r8 (5th stack arg)
     r8 = 0;
     reinterpret_cast<void(*)(void*, void*, void*, void*)>(rax)(
         reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),

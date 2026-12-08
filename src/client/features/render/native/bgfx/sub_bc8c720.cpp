@@ -144,10 +144,10 @@ uintptr_t sub_bc8c720(sub_bc8c720_state* self) {
             }
             entry += 0x28;                              // 0xbc8c7c0  add rbx,0x28
         }
+        self->field_0x28 = 0;                           // 0xbc8c805  xorps xmm0,xmm0; 0xbc8c808  movups [r14],xmm0
+        self->field_0x30 = 0;
+        self->field_0x38 = 0;                           // 0xbc8c80c  mov qword ptr [r14+0x10],0
     }
-    self->field_0x28 = 0;                               // 0xbc8c805  xorps xmm0,xmm0; 0xbc8c808  movups [r14],xmm0
-    self->field_0x30 = 0;
-    self->field_0x38 = 0;                               // 0xbc8c80c  mov qword ptr [r14+0x10],0
 
     // 0xbc8c814..0xbc8c849
     uintptr_t ret;

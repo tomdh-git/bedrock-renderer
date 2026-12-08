@@ -75,7 +75,7 @@ struct FrameBuilderStackFrame {
     void* savedXmmOrPtr50;             // +0x50: low 8 bytes of saved element (primaryObject)
     void* savedPtr58;                  // +0x58: high 8 bytes of saved element (refcountedData)
     std::uint8_t pad0x60[0x8];         // +0x60..0x67
-    std::int64_t int64_68;             // +0x68: initialized to -1
+    std::int64_t int64_68;             // +0x68: initialized to -2 (0xFFFFFFFFFFFFFFFE)
     std::uint8_t xmm6Save70;           // +0x70: xmm6 save (low byte)
 };
 #pragma pack(pop)

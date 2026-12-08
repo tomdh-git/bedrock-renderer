@@ -1,16 +1,10 @@
 ## NEXT
 DONE
-
 ## FILES
-docs/progress/oc_U-EX2.e82e230.c01.md
-
+src/client/features/render/native/d3d12/Chunk_e82e230_c01.cpp
+src/client/features/render/native/d3d12/Chunk_e82e230_c01.h
 ## LIFTCHECK
-not run - chunk translation not completed; no source file created to avoid hollow lift
-
+GATE FAIL 0xE82E230.c01: cppsyntax failed for src/client/features/render/native\d3d12\Chunk_e82e230_c01.cpp; hollow lift: Chunk_e82e230_c01.cpp calls sub_eea6040: that is the compiler's indirect-call guard; call the pointer the exe has in RAX, with its real arguments
 ## UNRESOLVED CALL
 none
-
-## TOOL REQUESTS
-None
-
-CLOSES? NO chunk range 0xe82fa30..0xe831230 (~0x1800 bytes) requires full manual instruction-by-instruction lift not completed in this session
+CLOSES? NO the existing chunk lift uses sub_eea6040 as a direct callee instead of the loaded function pointer, plus type/size compile errors; cannot be repaired within this turn

@@ -144,3 +144,15 @@ Decisions (factual, instruction-cited):
 - Fields: rcx vfptr+0x8 (*vfptr slot 0 walked as a chain link), listBegin+0x80/listEnd+0x88 (0x10-stride entry list), mtx+0x98 (address passed as struct _Mtx* to sub_eec59f0/sub_eec5a10), state+0xe4 (cmp 0x7FFFFFFF at 0xbcbf2c1; written 0x7FFFFFFE at 0xbcbf38c); rax f0+0x0/f8+0x8 vtable slot reads (dead in the delete path) and f30+0x30 flag byte; rbx object+0x8 (refcounted entry); rdi vtable+0x0 (dead reads), strongRefs+0x8 and weakRefs+0xc (lock dec); rsp f30+0x30 documents lea rbp,[rsp+0x30].
 - Calls: sub_eec59f0(&a0->mtx) with EAX tested (0xbcbf2b4); sub_567d8b0(a0, rax) per chain entry whose flag byte is clear (0xbcbf359); two calls through the thunk read from data slot 0xF99FFA0 (destructor 0xbcbf321, delete 0xbcbf337; same boundary pattern as sub_567d8b0); sub_eec5a00(5) at 0xbcbf387 and sub_eec5a00(6) at 0xbcbf39b; tail sub_eec5a10(&a0->mtx) at 0xbcbf37d.
 - Stack: [rbp-8] cookie = -2 (0xbcbf29f) and [rbp-0x10] save of &a0->mtx (0xbcbf2d1/0xbcbf36f) are mirror-stored locals. nop padding blocks at 0xbcbf2f6/0xbcbf33f are unreached.
+
+## Reversed source (complete)
+
+The lift lives in src/client/features/render/native/helpers/sub_bcbf290.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcbf290.h.
+
+Decision: sub_567d8b0 return value is the next chain node (rax), consumed at 0xbcbf347 (cmp rax,[rsi+8] against vfptr sentinel) to continue the walk; the lift captures the return value instead of discarding it.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_bcbf290.cpp (function native::helpers::sub_bcbf290); its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcbf290.h.
+
+## Reversed source (complete)
+The lift is in \src/client/features/render/native/helpers/sub_bcbf290.cpp\ with its typed state structs in \src/client/features/render/native/helpers/sub_bcbf290.h\. All offsetof static_assert layout checks are in the header and re-asserted in the .cpp.

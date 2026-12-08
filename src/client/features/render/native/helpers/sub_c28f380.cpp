@@ -83,7 +83,7 @@ void* sub_c28f380(void* self, void* arg2, std::uint32_t arg3) {
     // 0xc28f3eb  lea r9,[0xF7CE003]                            ; "Missing Texture 2D"
     // 0xc28f3f2  mov edx,0x12
     // 0xc28f3f7  call 0x9D6D0                                  ; -> sub_9d6d0
-    sub_9d6d0(str.buffer, 0x12, reinterpret_cast<const char*>(native::imageBase() + 0xF7CE003));
+    sub_9d6d0(str.buffer, 0x12, ebx, reinterpret_cast<const char*>(native::imageBase() + 0xF7CE003));
     // 0xc28f3fc  nop
     // 0xc28f3fd  mov [rbp-8],ebx
     frame.arg3_save = ebx;

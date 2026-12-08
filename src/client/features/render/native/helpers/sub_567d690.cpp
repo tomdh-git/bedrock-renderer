@@ -36,6 +36,7 @@ uintptr_t sub_567d690(void* self, std::uint64_t bucket_count) {
     std::uint64_t rdi = 0;
     sub_567d690_rcx* rsi = nullptr;
     std::uint8_t cl = 0;
+    unsigned shift = 0;
 
     // 0x567d690..0x567d6b0: basic block 0
     // 0x567d69d  mov rax,0x800000000000001
@@ -78,14 +79,17 @@ uintptr_t sub_567d690(void* self, std::uint64_t bucket_count) {
         rcx = static_cast<std::uint64_t>(idx);
     }
     rcx ^= 0x3Full;
-    cl = static_cast<std::uint8_t>(rcx);
-    rbx = 1ull << cl;
+    cl = static_cast<std::uint8_t>(0 - static_cast<std::uint8_t>(rcx));  // neg cl
+    shift = static_cast<unsigned>(cl) & 63u;                             // x86 shl uses cl mod 64
+    rbx = 1ull << shift;
     rax = reinterpret_cast<std::uint64_t>(&rsi->entries);
     rdi = reinterpret_cast<std::uint64_t>(rsi->begin);
-    rdx = 2ull << cl;
+    rdx = 2ull << shift;
     rcx = rax;
     r8 = rdi;
-    (void)sub_76b30(reinterpret_cast<void*>(rcx), rdx, r8);
+    // call 0x76B30: return value in RAX is discarded (next instruction is `lea rax,[rbx-1]`);
+    // rdi is callee-saved, so it keeps [rsi+8] (the end sentinel) across the call.
+    sub_76b30(reinterpret_cast<void*>(rcx), rdx, r8);
     rax = rbx - 1;
     rsi->bucket_mask = rax;
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&rsi->bucket_mask) + 8) =

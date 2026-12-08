@@ -61,20 +61,20 @@ L_0x6757d70:
 
     // 0x6757d87..0x6757d97: block 1
     // 0x6757d87  lea rdx,[0xF2BFCF4]
-    // 0x6757d8e  movsxd rax,[rdx+rax*4]
-    // 0x6757d92  add rax,rdx
-    // 0x6757d95  jmp rax
+    // 0x6757d8e  movsxd rax,[rdx+rax*4]      ; rax = jump-table offset
+    // 0x6757d92  add rax,rdx                  ; rax = absolute target address
+    // 0x6757d95  jmp rax                      ; rax holds the target address at the destination
 L_0x6757d87: {
+        uintptr_t index = rax;               // switchIndex (rax is overwritten by the table read below)
         std::uint8_t* tableBase =
             reinterpret_cast<std::uint8_t*>(native::imageBase()) + 0xF2BFCF4;
-        std::int32_t off = *reinterpret_cast<std::int32_t*>(tableBase + rax * 4);
-        uintptr_t target = reinterpret_cast<uintptr_t>(tableBase) + static_cast<uintptr_t>(off);
-        (void)target;
-        switch (rax) {
-        case 0: goto L_0x6757d97;
-        case 1: goto L_0x6757e56;
-        case 2: goto L_0x6757e61;
-        default: goto L_0x6757eff;
+        std::int32_t off = *reinterpret_cast<std::int32_t*>(tableBase + index * 4);
+        rax = reinterpret_cast<uintptr_t>(tableBase) + static_cast<uintptr_t>(off);
+        switch (index) {
+        case 0: goto L_0x6757d97;            // rax (target address) is dead at the destination
+        case 1: goto L_0x6757e56;            // rax is dead at the destination
+        case 2: goto L_0x6757e61;            // rax is dead at the destination
+        case 3: goto L_0x6757eff;            // rax = imageBase()+0x6757eff, returned by the epilogue
         }
     }
 

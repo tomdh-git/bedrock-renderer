@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e9055a0, reverse-engineered from the disassembly
@@ -94,14 +97,14 @@ static_assert(offsetof(FrameLocals, val50) == 0x50, "rbp+0x50 field");
 static_assert(sizeof(FrameLocals) >= 0x60, "rbp sizeof lower bound");
 
 // Forward declarations for callees (signatures from their lifted headers or boundary spec)
-extern "C" void sub_bc71da0(void* lock, std::uint16_t* out, std::uint32_t a2, std::uint32_t a3);
+extern "C" void sub_bc71da0(void* lock, std::uint16_t* out, std::uint32_t a2, std::uint32_t a3, std::uint64_t a4);
 extern "C" void sub_1b9a30(void* dst, void* src);  // STL-like construct/assign
-extern "C" void sub_e935700(std::uint64_t a1, std::uint64_t a2, void* a3, void* a4);
+extern "C" void sub_e935700(void* ptr, std::uint64_t size);
 extern "C" void* sub_9bc830(std::uint32_t size);    // allocator
 // vtable calls go through [0xF99FFA0] thunk: call the pointer in RAX (vtable slot), never sub_eea6040 directly
 
 // Signature: x64 Microsoft ABI, rcx=this, rdx=output
 // Returns the output pointer (rax = rsi at exit)
-uintptr_t sub_e9055a0(void* self, void* output);
+std::uintptr_t sub_e9055a0(void* self, void* output);
 
 } // namespace native::helpers

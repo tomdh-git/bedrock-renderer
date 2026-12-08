@@ -11,11 +11,11 @@
 // `this` (rcx) field offsets touched [V: 0xe81a0c0..0xe81a609]:
 //   +0x08  void* p08        old index buffer; ((uint16_t*)p08)[1] is the count (0xe81a4a2/0xe81a4ba); replaced at end (0xe81a5fd)
 //   +0x40  void* state40     zeroed (0xe81a2e2)
-//   +0x48  void* vecA_first  (0xe81a0cb read, 0xe81a2a7 write)
+//   +0x48  void* vecA_first  buffer begin; *(begin) is the intrusive list head (0xe81a0cb/0xe81a0cf read, 0xe81a2a7 write)
 //   +0x50  void* vecA_last   (0xe81a174 write, 0xe81a2de write)
 //   +0x58  void* vecA_end    (0xe81a17c read, 0xe81a2af write)
 //   +0x60  void* state60     zeroed (0xe81a4b2)
-//   +0x68  void* vecB_first  (0xe81a2d6 read, 0xe81a477 write)
+//   +0x68  void* vecB_first  buffer begin; *(begin) is the intrusive list head (0xe81a2d6/0xe81a2ea read, 0xe81a477 write)
 //   +0x70  void* vecB_last   (0xe81a34b write, 0xe81a4ae write)
 //   +0x78  void* vecB_end    (0xe81a353 read, 0xe81a47f write)
 

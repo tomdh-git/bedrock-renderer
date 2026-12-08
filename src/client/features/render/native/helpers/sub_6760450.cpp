@@ -118,7 +118,7 @@ L_0x676052e:
     // lea r9,[r8+8]
     // mov rdx,[r8+8]             ; qword R at +0x8
     // sub rdx,[r8]               ; qword R at +0x0
-    // sar rdx,6
+    // sar rdx,6                  ; arithmetic (signed) shift right by 6
     // mov rsi,rcx
     // call 0x6760560             ; sub_6760560(dest, count, src, src+8)
     // mov rcx,rsi
@@ -132,7 +132,10 @@ L_0x676052e:
         const std::uint64_t q0 = *reinterpret_cast<const std::uint64_t*>(s);
         const std::uint64_t q8 = *reinterpret_cast<const std::uint64_t*>(
             reinterpret_cast<const std::uint8_t*>(s) + 8);
-        const std::uint64_t count = (q8 - q0) >> 6;
+        // `sar` is an arithmetic (sign-preserving) shift; use signed int64 so a
+        // negative (q8 - q0) stays negative instead of becoming a huge logical value.
+        const std::uint64_t count = static_cast<std::uint64_t>(
+            static_cast<std::int64_t>(q8 - q0) >> 6);
         void* const src_end = reinterpret_cast<void*>(
             reinterpret_cast<std::uint8_t*>(src) + 8);
         sub_6760560(dest, count, src, src_end);

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_67d5ff0. packed(1) so every declared field sits
@@ -84,6 +87,6 @@ static_assert(sizeof(sub_67d5ff0_rsi) >= 0x18);
 
 // Signature (x64 Microsoft ABI). rcx = framebuilder state, rdx = 0x40-byte block.
 // Return value unused by callers.
-uintptr_t sub_67d5ff0(sub_67d5ff0_rsi* state, sub_67d5ff0_rdx* block);
+std::uintptr_t sub_67d5ff0(sub_67d5ff0_rsi* state, sub_67d5ff0_rdx* block);
 
 } // namespace native::helpers

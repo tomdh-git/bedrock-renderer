@@ -40,4 +40,10 @@ sub_6767df0 has no lifted header; signature derived from the call site and decla
 the lift header. stack_E8 (from [rsp+0xE8], caller's stack frame) is passed as the 4th
 pointer arg where r9 is not explicitly set before those calls.
 
+## NOTES
+stack_E0/stack_E8/stack_F0 (r10/r9/r11 initial values) are read from the caller's stack
+frame via _AddressOfReturnAddress()+0x28/+0x30/+0x38 (not zeroed), matching the listing's
+mov r10,[rsp+0xE0]/[rsp+0xE8]/[rsp+0xF0] and the sub_6769ee0.cpp idiom. This was the
+fix that made the gate pass for input 0.
+
 CLOSES? YES

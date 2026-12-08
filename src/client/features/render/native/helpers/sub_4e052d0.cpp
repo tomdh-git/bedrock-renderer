@@ -30,7 +30,7 @@ void sub_4e052d0(void* self) {
     void** vec2_begin_addr = nullptr;
     std::uintptr_t vec2_end = 0;
     std::uintptr_t vec2_capacity = 0;
-    std::uintptr_t string_capacity = 0;
+    std::uint64_t string_capacity = 0;
 
     // 0x4e052d0..0x4e052f3: basic block 0
     // 0x4e052d0  push rbp
@@ -62,52 +62,33 @@ void sub_4e052d0(void* self) {
     L_0x4e052f3:;
     vec1_size = this_ptr->vec1_end - reinterpret_cast<std::uintptr_t>(this_ptr->vec1_begin);
     if (vec1_size < 0x1000) {
-        goto L_0x4e0531f;
+        // small path (block 1 -> block 4): free(begin, size), NO +0x27
+        sub_e935700(this_ptr->vec1_begin, vec1_size, nullptr, nullptr);
+        *reinterpret_cast<__m128i*>(&this_ptr->vec1_begin) = _mm_setzero_si128();
+        this_ptr->vec1_end = 0;
+        goto L_0x4e05336;
     }
 
-    // 0x4e05303..0x4e05318: basic block 2
-    // 0x4e05303  mov rax,[rcx-8]
+    // 0x4e05303..0x4e05318: basic block 2 (large path)
+    // 0x4e05303  mov rax,[rcx-8]          h = *(begin-8)  (a VALUE, not dereferenced)
     // 0x4e05307  add rcx,0xFFFFFFFFFFFFFFF8
     // 0x4e0530b  sub rcx,rax
     // 0x4e0530e  cmp rcx,0x20
     // 0x4e05312  jae 0x4E05409
-    // -> if (*(a0+0x58)-0x8 - *(*(a0+0x58)-0x8)) >=u 0x20 goto L_0x4e05409
-    // -> if (*(a0+0x58)-0x8 - *(*(a0+0x58)-0x8)) <u 0x20 goto L_0x4e05318
+    // -> if (begin-8) - h >=u 0x20 goto L_0x4e05409
+    // -> if (begin-8) - h <u 0x20 goto L_0x4e05318
     L_0x4e05303:;
     {
-        const std::uintptr_t* alloc_header = *reinterpret_cast<const std::uintptr_t* const*>(
+        const std::uintptr_t h = *reinterpret_cast<const std::uintptr_t*>(
             reinterpret_cast<const std::uint8_t*>(this_ptr->vec1_begin) - 8);
-        const std::uintptr_t adjusted_ptr = reinterpret_cast<std::uintptr_t>(this_ptr->vec1_begin) - 8;
-        const std::uintptr_t diff = adjusted_ptr - *alloc_header;
-        if (diff >= 0x20) {
+        const std::uintptr_t begin_minus_8 = reinterpret_cast<std::uintptr_t>(this_ptr->vec1_begin) - 8;
+        if (begin_minus_8 - h >= 0x20) {
             goto L_0x4e05409;
         }
-        // fallthrough to L_0x4e05318
-    }
-
-    // 0x4e05318..0x4e0531f: basic block 3
-    // 0x4e05318  add rdx,0x27
-    // 0x4e0531c  mov rcx,rax
-    // -> if fallthrough goto L_0x4e0531f
-    L_0x4e05318:;
-    // vec1_size += 0x27 (in rdx), rcx = alloc_header
-    // fallthrough
-
-    // 0x4e0531f..0x4e05336: basic block 4
-    // 0x4e0531f  lea rdi,[rsi+0x58]
-    // 0x4e05323  call 0xE935700
-    // 0x4e05328  xorps xmm0,xmm0
-    // 0x4e0532b  movups [rdi],xmm0
-    // 0x4e0532e  mov qword ptr [rdi+0x10],0
-    // -> if fallthrough goto L_0x4e05336
-    L_0x4e0531f:;
-    {
-        void* const vec1_begin_addr = &this_ptr->vec1_begin;
-        // sub_e935700(ptr, size, unk1, unk2) - deallocate vec1 buffer
-        sub_e935700(this_ptr->vec1_begin, vec1_size + 0x27, nullptr, nullptr);
-        // Zero out vec1_begin (16 bytes) and vec1_end (8 bytes at +0x10)
-        *reinterpret_cast<__m128i*>(vec1_begin_addr) = _mm_setzero_si128();
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uint8_t*>(vec1_begin_addr) + 0x10) = 0;
+        // block 3+4: free(h, size+0x27); zero vec1_begin (16 bytes) and vec1_end (8 bytes)
+        sub_e935700(reinterpret_cast<void*>(h), vec1_size + 0x27, nullptr, nullptr);
+        *reinterpret_cast<__m128i*>(&this_ptr->vec1_begin) = _mm_setzero_si128();
+        this_ptr->vec1_end = 0;
     }
 
     // 0x4e05336..0x4e0533f: basic block 5
@@ -135,11 +116,6 @@ void sub_4e052d0(void* self) {
     if (reinterpret_cast<std::uintptr_t>(vec2_current) != vec2_end) {
         goto L_0x4e05359;
     }
-
-    // 0x4e0534c..0x4e0534e: basic block 7
-    // 0x4e0534c  jmp short 0x4E05371
-    // -> if jmp goto L_0x4e05371
-    L_0x4e0534c:;
     goto L_0x4e05371;
 
     // 0x4e0534e..0x4e05350: basic block 8
@@ -161,38 +137,26 @@ void sub_4e052d0(void* self) {
     }
 
     // 0x4e05359..0x4e05362: basic block 10
-    // 0x4e05359  mov rcx,[rdi+8]
+    // 0x4e05359  mov rcx,[rdi+8]          arg = element[8]
     // 0x4e0535d  test rcx,rcx
     // 0x4e05360  je short 0x4E05350
-    // -> if ? == 0 goto L_0x4e05350
-    // -> if ? != 0 goto L_0x4e05362
+    // -> if arg == 0 goto L_0x4e05350
+    // -> if arg != 0 goto L_0x4e05362
     L_0x4e05359:;
     {
         auto* const element = reinterpret_cast<sub_4e052d0_rdi*>(vec2_current);
-        void* const element_field8 = reinterpret_cast<void*>(element->element_field8);
-        if (element_field8 == nullptr) {
+        void* const arg = reinterpret_cast<void*>(element->element_field8);
+        if (arg == nullptr) {
             goto L_0x4e05350;
         }
-        // fallthrough to L_0x4e05362
-    }
-
-    // 0x4e05362..0x4e0536e: basic block 11
-    // 0x4e05362  mov rax,[rdi]
-    // 0x4e05365  call qword ptr [0xF99FFA0]
-    // 0x4e0536b  nop
-    // 0x4e0536c  jmp short 0x4E05350
-    // -> if jmp goto L_0x4e05350
-    L_0x4e05362:;
-    {
-        auto* const element = reinterpret_cast<sub_4e052d0_rdi*>(vec2_current);
-        void* const vtable = element->element_vtable;
-        // Call vtable slot 0 via thunk at [0xF99FFA0] (sub_eea6040)
-        // The thunk expects: rcx = element_field8 (this), rax = vtable[0]
-        // Code does: mov rax, [rdi] (vtable[0]); call [0xF99FFA0] -> jmp rax
-        // So effectively: call vtable[0](element_field8)
+        // 0x4e05362..0x4e0536e: basic block 11
+        // 0x4e05362  mov rax,[rdi]        fn = element[0] (the function itself)
+        // 0x4e05365  call qword ptr [0xF99FFA0]  -> jmp rax  => call fn(arg)
+        // 0x4e0536b  nop
+        // 0x4e0536c  jmp short 0x4E05350
+        // -> if jmp goto L_0x4e05350
         using vfunc_t = void(*)(void*);
-        const vfunc_t vfunc = reinterpret_cast<vfunc_t*>(vtable)[0];
-        vfunc(reinterpret_cast<void*>(element->element_field8));
+        reinterpret_cast<vfunc_t>(element->element_vtable)(arg);
         goto L_0x4e05350;
     }
 
@@ -214,58 +178,37 @@ void sub_4e052d0(void* self) {
     {
         const std::uintptr_t vec2_alloc_size = vec2_capacity - reinterpret_cast<std::uintptr_t>(vec2_current);
         if (vec2_alloc_size < 0x1000) {
-            goto L_0x4e05399;
+            // small path (block 13 -> block 16): free(begin, size), NO +0x27
+            sub_e935700(vec2_current, vec2_alloc_size, nullptr, nullptr);
+            *reinterpret_cast<__m128i*>(&this_ptr->vec2_begin) = _mm_setzero_si128();
+            this_ptr->vec2_capacity = 0;
+            goto L_0x4e053af;
         }
-        // fallthrough to L_0x4e05381
-    }
 
-    // 0x4e05381..0x4e05392: basic block 14
-    // 0x4e05381  mov rax,[rdi-8]
-    // 0x4e05385  add rdi,0xFFFFFFFFFFFFFFF8
-    // 0x4e05389  sub rdi,rax
-    // 0x4e0538c  cmp rdi,0x20
-    // 0x4e05390  jae short 0x4E05409
-    // -> if (*(a0+0x40)-0x8 - *(*(a0+0x40)-0x8)) >=u 0x20 goto L_0x4e05409
-    // -> if (*(a0+0x40)-0x8 - *(*(a0+0x40)-0x8)) <u 0x20 goto L_0x4e05392
-    L_0x4e05381:;
-    {
-        const std::uintptr_t* alloc_header = *reinterpret_cast<const std::uintptr_t* const*>(
-            reinterpret_cast<const std::uint8_t*>(vec2_current) - 8);
-        const std::uintptr_t adjusted_ptr = reinterpret_cast<std::uintptr_t>(vec2_current) - 8;
-        const std::uintptr_t diff = adjusted_ptr - *alloc_header;
-        if (diff >= 0x20) {
-            goto L_0x4e05409;
+        // 0x4e05381..0x4e05392: basic block 14 (large path)
+        // 0x4e05381  mov rax,[rdi-8]      h = *(rdi-8)  (a VALUE)
+        // 0x4e05385  add rdi,0xFFFFFFFFFFFFFFF8
+        // 0x4e05389  sub rdi,rax
+        // 0x4e0538c  cmp rdi,0x20
+        // 0x4e05390  jae short 0x4E05409
+        // -> if (rdi-8) - h >=u 0x20 goto L_0x4e05409
+        // -> if (rdi-8) - h <u 0x20 goto L_0x4e05392
+        {
+            const std::uintptr_t h = *reinterpret_cast<const std::uintptr_t*>(
+                reinterpret_cast<const std::uint8_t*>(vec2_current) - 8);
+            const std::uintptr_t cur_minus_8 = reinterpret_cast<std::uintptr_t>(vec2_current) - 8;
+            if (cur_minus_8 - h >= 0x20) {
+                goto L_0x4e05409;
+            }
+            // block 15+16: free(h, alloc_size+0x27); zero vec2_begin (16 bytes) and vec2_capacity (8 bytes at +0x10 from &vec2_begin)
+            sub_e935700(reinterpret_cast<void*>(h), vec2_alloc_size + 0x27, nullptr, nullptr);
+            *reinterpret_cast<__m128i*>(&this_ptr->vec2_begin) = _mm_setzero_si128();
+            this_ptr->vec2_capacity = 0;
         }
-        // fallthrough to L_0x4e05392
-    }
-
-    // 0x4e05392..0x4e05399: basic block 15
-    // 0x4e05392  add rdx,0x27
-    // 0x4e05396  mov rdi,rax
-    // -> if fallthrough goto L_0x4e05399
-    L_0x4e05392:;
-    // vec2_alloc_size += 0x27, rdi = alloc_header
-    // fallthrough
-
-    // 0x4e05399..0x4e053af: basic block 16
-    // 0x4e05399  mov rcx,rdi
-    // 0x4e0539c  call 0xE935700
-    // 0x4e053a1  xorps xmm0,xmm0
-    // 0x4e053a4  movups [rbx],xmm0
-    // 0x4e053a7  mov qword ptr [rbx+0x10],0
-    // -> if fallthrough goto L_0x4e053af
-    L_0x4e05399:;
-    {
-        const std::uintptr_t vec2_alloc_size = vec2_capacity - reinterpret_cast<std::uintptr_t>(*vec2_begin_addr);
-        sub_e935700(*reinterpret_cast<void* const*>(reinterpret_cast<std::uint8_t*>(*vec2_begin_addr) - 8),
-                    vec2_alloc_size + 0x27, nullptr, nullptr);
-        // Zero out vec2_begin (16 bytes at rbx = &vec2_begin) and vec2_end (8 bytes at rbx+0x10)
-        *reinterpret_cast<__m128i*>(vec2_begin_addr) = _mm_setzero_si128();
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uint8_t*>(vec2_begin_addr) + 0x10) = 0;
     }
 
     // 0x4e053af..0x4e053b9: basic block 17
-    // 0x4e053af  mov rax,[rsi+0x30]
+    // 0x4e053af  mov rax,[rsi+0x30]       string_capacity
     // 0x4e053b3  cmp rax,0x10
     // 0x4e053b7  jb short 0x4E053EA
     // -> if *(a0+0x30) <u 0x10 goto L_0x4e053ea
@@ -277,7 +220,7 @@ void sub_4e052d0(void* self) {
     }
 
     // 0x4e053b9..0x4e053ca: basic block 18
-    // 0x4e053b9  mov rcx,[rsi+0x18]
+    // 0x4e053b9  mov rcx,[rsi+0x18]       string_data
     // 0x4e053bd  lea rdx,[rax+1]
     // 0x4e053c1  cmp rdx,0x1000
     // 0x4e053c8  jb short 0x4E053E5
@@ -286,54 +229,39 @@ void sub_4e052d0(void* self) {
     L_0x4e053b9:;
     {
         void* const string_data = this_ptr->string_data;
-        const std::uintptr_t string_size_plus1 = string_capacity + 1;
-        if (string_size_plus1 < 0x1000) {
-            goto L_0x4e053e5;
+        const std::uintptr_t capacity_plus1 = string_capacity + 1;
+        if (capacity_plus1 < 0x1000) {
+            // small path (block 18 -> block 21): free(string_data, capacity+1), NO +0x28
+            sub_e935700(string_data, capacity_plus1, nullptr, nullptr);
+            goto L_0x4e053ea;
         }
-        // fallthrough to L_0x4e053ca
-    }
 
-    // 0x4e053ca..0x4e053db: basic block 19
-    // 0x4e053ca  mov r8,[rcx-8]
-    // 0x4e053ce  add rcx,0xFFFFFFFFFFFFFFF8
-    // 0x4e053d2  sub rcx,r8
-    // 0x4e053d5  cmp rcx,0x20
-    // 0x4e053d9  jae short 0x4E05409
-    // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) >=u 0x20 goto L_0x4e05409
-    // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) <u 0x20 goto L_0x4e053db
-    L_0x4e053ca:;
-    {
-        void* const string_data = this_ptr->string_data;
-        const std::uintptr_t* alloc_header = *reinterpret_cast<const std::uintptr_t* const*>(
-            reinterpret_cast<const std::uint8_t*>(string_data) - 8);
-        const std::uintptr_t adjusted_ptr = reinterpret_cast<std::uintptr_t>(string_data) - 8;
-        const std::uintptr_t diff = adjusted_ptr - *alloc_header;
-        if (diff >= 0x20) {
-            goto L_0x4e05409;
+        // 0x4e053ca..0x4e053db: basic block 19 (large path)
+        // 0x4e053ca  mov r8,[rcx-8]       h = *(string_data-8)  (a VALUE)
+        // 0x4e053ce  add rcx,0xFFFFFFFFFFFFFFF8
+        // 0x4e053d2  sub rcx,r8
+        // 0x4e053d5  cmp rcx,0x20
+        // 0x4e053d9  jae short 0x4E05409
+        // -> if (string_data-8) - h >=u 0x20 goto L_0x4e05409
+        // -> if (string_data-8) - h <u 0x20 goto L_0x4e053db
+        L_0x4e053ca:;
+        {
+            const std::uintptr_t h = *reinterpret_cast<const std::uintptr_t*>(
+                reinterpret_cast<const std::uint8_t*>(string_data) - 8);
+            const std::uintptr_t data_minus_8 = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const std::uint8_t*>(string_data)) - 8;
+            if (data_minus_8 - h >= 0x20) {
+                goto L_0x4e05409;
+            }
+            // block 20+21: free(h, capacity+0x28)
+            // 0x4e053db  add rax,0x28
+            // 0x4e053df  mov rdx,rax
+            // 0x4e053e2  mov rcx,r8
+            // 0x4e053e5  call 0xE935700
+            sub_e935700(reinterpret_cast<void*>(h), string_capacity + 0x28, nullptr, nullptr);
         }
-        // fallthrough to L_0x4e053db
     }
 
-    // 0x4e053db..0x4e053e5: basic block 20
-    // 0x4e053db  add rax,0x28
-    // 0x4e053df  mov rdx,rax
-    // 0x4e053e2  mov rcx,r8
-    // -> if fallthrough goto L_0x4e053e5
-    L_0x4e053db:;
-    // string_capacity += 0x28, rdx = string_capacity, rcx = alloc_header
-    // fallthrough
-
-    // 0x4e053e5..0x4e053ea: basic block 21
-    // 0x4e053e5  call 0xE935700
-    // -> if fallthrough goto L_0x4e053ea
-    L_0x4e053e5:;
-    {
-        void* const string_data = this_ptr->string_data;
-        sub_e935700(*reinterpret_cast<void* const*>(reinterpret_cast<std::uint8_t*>(string_data) - 8),
-                    string_capacity + 0x28, nullptr, nullptr);
-    }
-
-    // 0x4e053ea..0x4e05409: basic block 22
+    // 0x4e053ea..0x4e05408: basic block 22
     // 0x4e053ea  mov qword ptr [rsi+0x28],0
     // 0x4e053f2  mov qword ptr [rsi+0x30],0xF
     // 0x4e053fa  mov byte ptr [rsi+0x18],0
@@ -348,7 +276,7 @@ void sub_4e052d0(void* self) {
     L_0x4e053ea:;
     this_ptr->string_size = 0;
     this_ptr->string_capacity = 0xF;
-    *reinterpret_cast<std::uint8_t*>(&this_ptr->vtable_ptr) = 0; // byte at +0x18
+    *reinterpret_cast<std::uint8_t*>(&this_ptr->string_data) = 0; // byte at +0x18
     return;
 
     // 0x4e05409..0x4e05423: basic block 23
@@ -357,17 +285,13 @@ void sub_4e052d0(void* self) {
     // 0x4e05414  xor edx,edx
     // 0x4e05416  xor r8d,r8d
     // 0x4e05419  xor r9d,r9d
-    // 0x4e0541c  call qword ptr [0xF9A8C78]
+    // 0x4e0541c  call qword ptr [0xF9A8C78]   data-slot function-pointer call
     // 0x4e05422  int3
     // -> (fall-through / ret / end)
     L_0x4e05409:;
-    // Invalid parameter handler / debug break path
-    // call qword ptr [0xF9A8C78] with 4 zero args
     using invalid_param_t = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-    const invalid_param_t handler = *reinterpret_cast<invalid_param_t*>(native::imageBase() + 0xF9A8C78);
-    handler(0, 0, 0, 0);
-    __debugbreak(); // int3
-    // Unreachable
+    native::gameData<invalid_param_t>(0xF9A8C78)(0, 0, 0, 0);
+    __debugbreak();
 }
 
 } // namespace native::helpers

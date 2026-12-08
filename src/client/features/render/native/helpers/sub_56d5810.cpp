@@ -46,7 +46,7 @@ uintptr_t sub_56d5810(void* self) {
 
     // 0x56d582a..0x56d5836: basic block 1
     L_0x56d582a:;
-    if (rsi->f9c == 0x7FFFFFFF) goto L_0x56d5893;
+    if (rsi->f9c == 0x7FFFFFFFu) goto L_0x56d5893;
 
     // 0x56d5836..0x56d5840: basic block 2
     L_0x56d5836:;
@@ -56,7 +56,7 @@ uintptr_t sub_56d5810(void* self) {
 
     // 0x56d5840..0x56d5850: basic block 3
     L_0x56d5840:;
-    native::sub_e935700(rbx);
+    native::sub_e935700(reinterpret_cast<uint64_t>(rbx), 0x100ULL);
     rbx = *reinterpret_cast<void**>(rsi);
 
     // 0x56d5850..0x56d5855: basic block 4
@@ -72,28 +72,27 @@ uintptr_t sub_56d5810(void* self) {
     // 0x56d5866..0x56d587a: basic block 6
     L_0x56d5866:;
     {
-        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<char*>(rbx) + 0x8);
+        void* rcx = *reinterpret_cast<void**>(reinterpret_cast<char*>(rbx) + 8);
         *reinterpret_cast<void**>(rcx) = rax;
-        *reinterpret_cast<void**>(reinterpret_cast<char*>(rax) + 0x8) = rcx;
+        *reinterpret_cast<void**>(reinterpret_cast<char*>(rax) + 8) = rcx;
         *reinterpret_cast<void**>(rbx) = rbx;
-        *reinterpret_cast<void**>(reinterpret_cast<char*>(rbx) + 0x8) = rbx;
+        *reinterpret_cast<void**>(reinterpret_cast<char*>(rbx) + 8) = rbx;
     }
     goto L_0x56d5840;
 
     // 0x56d587a..0x56d5889: basic block 7
     L_0x56d587a:;
-    native::sub_eec5a10(reinterpret_cast<_Mtx_t>(rdi));
+    native::sub_eec5a10(*reinterpret_cast<_Mtx_t*>(&rdi));
     return 0;
 
     // 0x56d5889..0x56d5893: basic block 8
     L_0x56d5889:;
     native::sub_eec5a00(5);
 
-    // 0x56d5893..0x56d58a8: basic block 9
+    // 0x56d5893..0x56d58b0: basic block 9
     L_0x56d5893:;
-    reinterpret_cast<sub_56d5810_rcx*>(self)->f9c = 0x7FFFFFFE;
+    rsi->f9c = 0x7FFFFFFEu;
     native::sub_eec5a00(6);
-    __debugbreak();
     return 0;
 }
 

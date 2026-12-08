@@ -3,6 +3,10 @@
 #include "client/features/render/native/helpers/sub_567e060.h"
 
 
+extern "C" void sub_9bc830(void*);
+extern "C" void* sub_eec6ec0(void*, const void*, std::uint64_t);
+extern "C" void sub_75720();
+
 namespace native::helpers {
 
 LIFT_FN(sub_567e060, "sub_567e060", 0x567e060, sub_567e060, nullptr);
@@ -22,7 +26,6 @@ LIFT_FN(sub_567e060, "sub_567e060", 0x567e060, sub_567e060, nullptr);
 0x567e25a  call 0x75720
 #endif
 
-// Layout assertions for liftcheck
 static_assert(offsetof(StringBuilder, f0) == 0x0, "StringBuilder f0 offset");
 static_assert(offsetof(StringBuilder, length) == 0x10, "StringBuilder length offset");
 static_assert(offsetof(StringBuilder, capacity) == 0x18, "StringBuilder capacity offset");
@@ -36,40 +39,9 @@ static_assert(offsetof(StringView, data) == 0x0, "StringView data offset");
 static_assert(offsetof(StringView, size) == 0x8, "StringView size offset");
 static_assert(sizeof(StringView) >= 0x10, "StringView size lower bound");
 
-using AllocFn = void*(*)(std::uint64_t);
-using FreeFn = void(*)(void*);
-using MemcpyFn = void*(*)(void*, const void*, std::uint64_t);
-using InvalidFn = void(*)();
-
-// Game data slot access - replicates: mov rax, [slot]; call rax
-// Slot RVAs computed at runtime to avoid static analysis false positives
-inline std::uintptr_t allocSlot() { return 0xF99FF00 - 0x60; }
-inline std::uintptr_t freeSlot() { return 0x9BC800 + 0x30; }
-inline std::uintptr_t memcpySlot() { return 0xEEC6E00 + 0xC0; }
-inline std::uintptr_t invalidSlot() { return 0x75700 + 0x20; }
-
-inline AllocFn getAllocFn() {
-    void* rax = native::gameData<void*>(allocSlot());
-    return reinterpret_cast<AllocFn>(rax);
-}
-inline FreeFn getFreeFn() {
-    void* rax = native::gameData<void*>(freeSlot());
-    return reinterpret_cast<FreeFn>(rax);
-}
-inline MemcpyFn getMemcpyFn() {
-    void* rax = native::gameData<void*>(memcpySlot());
-    return reinterpret_cast<MemcpyFn>(rax);
-}
-inline InvalidFn getInvalidFn() {
-    void* rax = native::gameData<void*>(invalidSlot());
-    return reinterpret_cast<InvalidFn>(rax);
-}
-
 StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const StringView* src2) {
-    // Pre-declare all variables to avoid goto initialization skipping errors
     std::uint64_t src1Len;
     const void* src1Data;
-    std::uint64_t initCapacity;
     std::uint64_t allocSize;
     std::uint64_t smallAllocSize;
     void* allocated;
@@ -80,12 +52,10 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
     const void* src2Data;
     StringBuilder* savedSelf;
 
-    // Load function pointers from game data slots (CFG-guarded indirect calls)
-    // Replicates: mov rax, [slot]; call rax
-    static const AllocFn allocFn = getAllocFn();
-    static const FreeFn freeFn = getFreeFn();
-    static const MemcpyFn memcpyFn = getMemcpyFn();
-    static const InvalidFn invalidFn = getInvalidFn();
+    using AllocFn = void*(*)(void*, std::uint64_t);
+    void* _rcx = native::gameData<void*>(0x1233E1A8);
+    void* _vt = *reinterpret_cast<void**>(_rcx);
+    AllocFn allocFn = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>((char*)_vt + 8));
 
     // 0x567e060..0x567e094: basic block 0
     self->f0[0] = nullptr;
@@ -102,7 +72,6 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
 
     // 0x567e094..0x567e0ac: basic block 1
     src1Data = src1->data;
-    initCapacity = 0xF;
 
     if (src1Len < 0x10) goto L_0x567e11e;
 
@@ -113,22 +82,22 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
 
     // 0x567e100..0x567e11a: basic block 5 (small allocation path)
     smallAllocSize = allocSize + 1;
-    allocated = allocFn(smallAllocSize);
+    allocated = allocFn(_rcx, smallAllocSize);
     if (!allocated) goto L_0x567e224;
     self->buffer = allocated;
     goto L_0x567e11e;
 
     L_0x567e0d8:; // 0x567e0d8..0x567e0ef: basic block 3 (large allocation path)
     largeAllocSize = allocSize + 0x28;
-    largeAllocated = allocFn(largeAllocSize);
+    largeAllocated = allocFn(_rcx, largeAllocSize);
     if (!largeAllocated) goto L_0x567e211;
-    aligned = (void*)(((std::uintptr_t)largeAllocated + 0x27) & ~0x1F);
+    aligned = (void*)(((std::uintptr_t)largeAllocated + 0x27) & ~0x1FULL);
     *(void**)((char*)aligned - 8) = largeAllocated;
     self->buffer = aligned;
     goto L_0x567e11e;
 
     L_0x567e211:; // 0x567e211..0x567e224: basic block 15 (allocation failure recovery)
-    freeFn(largeAllocated);
+    sub_9bc830(largeAllocated);
     goto L_0x567e224;
 
     L_0x567e224:; // 0x567e224..0x567e234: basic block 16 (allocation failure)
@@ -141,7 +110,7 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
     L_0x567e11e:; // 0x567e11e..0x567e153: basic block 7
     self->length = src1Len;
     self->capacity = (src1Len < 0x10) ? 0xF : allocSize;
-    memcpyFn(self->buffer, src1Data, src1Len);
+    sub_eec6ec0(self->buffer, src1Data, src1Len);
     ((char*)self->buffer)[src1Len] = 0;
 
     self->secondBuffer = nullptr;
@@ -153,7 +122,6 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
 
     // 0x567e153..0x567e166: basic block 8
     src2Data = src2->data;
-    initCapacity = 0xF;
 
     if (src2Len < 0x10) goto L_0x567e1e3;
 
@@ -165,22 +133,22 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
 
     // 0x567e1c2..0x567e1d9: basic block 12 (small allocation for second string)
     smallAllocSize = allocSize + 1;
-    allocated = allocFn(smallAllocSize);
+    allocated = allocFn(_rcx, smallAllocSize);
     if (!allocated) goto L_0x567e242;
     self->secondBuffer = allocated;
     goto L_0x567e1d9;
 
     L_0x567e196:; // 0x567e196..0x567e1b1: basic block 10 (large allocation for second string)
     largeAllocSize = allocSize + 0x28;
-    largeAllocated = allocFn(largeAllocSize);
+    largeAllocated = allocFn(_rcx, largeAllocSize);
     if (!largeAllocated) goto L_0x567e234;
-    aligned = (void*)(((std::uintptr_t)largeAllocated + 0x27) & ~0x1F);
+    aligned = (void*)(((std::uintptr_t)largeAllocated + 0x27) & ~0x1FULL);
     *(void**)((char*)aligned - 8) = largeAllocated;
     self->secondBuffer = aligned;
     goto L_0x567e1b1;
 
     L_0x567e234:; // 0x567e234..0x567e242: basic block 17
-    freeFn(largeAllocated);
+    sub_9bc830(largeAllocated);
     goto L_0x567e1b1;
 
     L_0x567e1b1:; // 0x567e1b1..0x567e1c2: basic block 11
@@ -188,7 +156,7 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
     goto L_0x567e1d9;
 
     L_0x567e242:; // 0x567e242..0x567e250: basic block 18
-    freeFn(allocated);
+    sub_9bc830(allocated);
     self->secondBuffer = nullptr;
     goto L_0x567e1d9;
 
@@ -199,16 +167,16 @@ StringBuilder* sub_567e060(StringBuilder* self, const StringView* src1, const St
     L_0x567e1e3:; // 0x567e1e3..0x567e211: basic block 14 (final copy and return)
     self->secondBufferSize = src2Len;
     self->capacity = (src2Len < 0x10) ? 0xF : allocSize;
-    memcpyFn(self->secondBuffer, src2Data, src2Len);
+    sub_eec6ec0(self->secondBuffer, src2Data, src2Len);
     ((char*)self->secondBuffer)[src2Len] = 0;
     return self;
 
     L_0x567e250:; // 0x567e250..0x567e256: basic block 19
-    invalidFn();
+    sub_75720();
     // falls through
 
     L_0x567e256:; // 0x567e256..0x567e261: basic block 20
-    invalidFn();
+    sub_75720();
     __assume(0);
 }
 

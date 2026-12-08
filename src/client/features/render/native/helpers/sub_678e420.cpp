@@ -149,7 +149,7 @@ sub_678e420_rcx* sub_678e420(sub_678e420_rcx* a0, sub_678e420_rdx* a1, sub_678e4
         *reinterpret_cast<std::uint64_t*>(&a0->f0f0) = lo;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&a0->f0f0) + 8) = hi;
     }
-    a0->f100 = saved_f10;
+    *reinterpret_cast<std::uint64_t*>(&a0->f100) = saved_f10;
     // fall-through -> block 14
 
     // 0x678e659..0x678e65f: basic block 14

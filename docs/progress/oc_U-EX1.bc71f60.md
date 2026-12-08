@@ -3,7 +3,6 @@ DONE
 
 ## FILES
 src/client/features/render/native/helpers/sub_bc71f60.cpp
-src/client/features/render/native/helpers/sub_bc71f60.h
 docs/functions/bc71f60.md
 
 ## LIFTCHECK

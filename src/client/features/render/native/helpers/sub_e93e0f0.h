@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+#include <immintrin.h>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e93e0f0, reverse-engineered from the disassembly
@@ -133,10 +137,14 @@ static_assert(offsetof(StackRestore, restored_rbx) == 0x20, "StackRestore+0x20 f
 static_assert(offsetof(StackRestore, restored_rdi) == 0x28, "StackRestore+0x28 field");
 static_assert(sizeof(StackRestore) >= 0x30, "StackRestore sizeof lower bound");
 
-// Forward declarations for callees not in the lift set
-extern "C" void sub_e93ec30(void* rcx, void* rdx, void* r8, void* r9);
-extern "C" void sub_e93f430(void* rcx, void* rdx, void* r8, void* r9);
-extern "C" void sub_e934ef0(void* rcx, void* rdx, void* r8, void* r9);
+// Forward declarations for callees not in the lift set (signatures match disassembly calling convention)
+extern "C" void sub_e93ec30(const __m128i* xmm_data, void** buffer_ptr_ptr, const InputParams2* a2, void* r9);
+extern "C" void sub_e93f430(const InputParams1* a1_aligned, const InputParams1* a1_unaligned, const InputParams2* a2, void* r9);
+extern "C" void sub_e934ef0(RenderState* self, void* buffer_ptr, std::uint64_t zero, void* r9);
+extern "C" void sub_392960(void* ptr);
+
+// Boundary: __security_check_cookie
+extern "C" void sub_e951550(std::uintptr_t cookie);
 
 // Signature (x64 Microsoft ABI): rcx=this, rdx=a1, r8=a2, returns this
 RenderState* sub_e93e0f0(RenderState* self, const InputParams1* a1, const InputParams2* a2);

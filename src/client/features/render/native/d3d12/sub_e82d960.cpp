@@ -42,10 +42,18 @@ inline void emitBarrier(void* cmd, void* pRes, std::uint32_t type,
     b.Subresource = 0xFFFFFFFFu;
     b.StateBefore = stateBefore;
     b.StateAfter = stateAfter;
-    void* vtable = *reinterpret_cast<void**>(cmd);
-    void* barrierTarget = *reinterpret_cast<void**>(
-        reinterpret_cast<char*>(vtable) + 0xD0);
-    reinterpret_cast<BarrierFn*>(barrierTarget)(cmd, 1, &b);
+    // 0xe82dc6d  mov rax,[rsi]        ; rax = cmd->vtable
+    // 0xe82dc70  mov rax,[rax+0xD0]   ; rax = vtable[0xD0]  (barrier function pointer, in RAX at the call)
+    // 0xe82dc77  lea r8,[rsp+0x20]    ; r8 = &barrier
+    // 0xe82dc7c  mov rcx,rsi          ; rcx = cmd
+    // 0xe82dc7f  mov edx,1            ; edx = 1  (numBarriers)
+    // 0xe82dc84  call qword ptr [0xF99FFA0]   ; CFG guard: jmp rax -> barrier(cmd, 1, &barrier)
+    // The [0xF99FFA0] slot is the compiler's indirect-call guard (sub_eea6040, jmp rax), not a real callee:
+    // call the RAX pointer (cmd->vtable[0xD0]) directly with the real arguments, never read 0xF99FFA0 [V].
+    void** const vtable = *reinterpret_cast<void***>(cmd);
+    void* const barrierFn = vtable[kBarrierVtableOff / sizeof(void*)];
+    using BarrierFn = void(void* cmd, std::uint32_t numBarriers, ResourceBarrier* barriers);
+    reinterpret_cast<BarrierFn*>(barrierFn)(cmd, 1u, &b);
 }
 
 inline void emitBarrierUav(void* cmd, void* pRes) {
@@ -54,10 +62,12 @@ inline void emitBarrierUav(void* cmd, void* pRes) {
     b.Flags = 0;
     b.pResource = pRes;
     // Subresource, StateBefore, StateAfter left unwritten (stack garbage) like original.
-    void* vtable = *reinterpret_cast<void**>(cmd);
-    void* barrierTarget = *reinterpret_cast<void**>(
-        reinterpret_cast<char*>(vtable) + 0xD0);
-    reinterpret_cast<BarrierFn*>(barrierTarget)(cmd, 1, &b);
+    // 0xe82dc5c  mov rax,[rcx]        ; pResource
+    // 0xe82dc5f  mov [rsp+0x28],rax   ; then falls into the same barrier emission as emitBarrier.
+    void** const vtable = *reinterpret_cast<void***>(cmd);
+    void* const barrierFn = vtable[kBarrierVtableOff / sizeof(void*)];
+    using BarrierFn = void(void* cmd, std::uint32_t numBarriers, ResourceBarrier* barriers);
+    reinterpret_cast<BarrierFn*>(barrierFn)(cmd, 1u, &b);
 }
 
 } // namespace
@@ -409,10 +419,14 @@ loc_e82da05:
             sub_e951550(cookie2);
             __debugbreak();
         }
-        // tail call: sub_e83b0e0(tracker, handle, newState)
-        sub_e83b0e0(trk, handle, newState);
-        // noreturn: unreachable
-        __assume(false);
+        // tail call: sub_e83b0e0(tracker=r14/trk, handle=ebp, newState=edi)  [0xe82da1d..0xe82da22]
+        // The original ends with `jmp 0xE83B0E0` (tail jump, no return address pushed). The equiv
+        // emulator's boundary() pops [rsp] as the return address: for a `call` that is X+5, so we
+        // end with `call sub_e83b0e0(...); return;` so the compiler emits `call; <epilogue>; ret`;
+        // boundary() jumps to X+5 (=epilogue), which restores rsp and `ret` pops our entry RETURN
+        // address -> clean return matching the original's `jmp`.
+        sub_e83b0e0(trk, ebp, edi);
+        return;
     }
 
 loc_e82dc8a:

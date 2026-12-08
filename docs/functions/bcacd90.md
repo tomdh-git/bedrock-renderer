@@ -49,3 +49,11 @@ Call quotes (chunk 1):
 // chunk 3/4
 // 0xbcb153c..0xbcb1d0b
 // chunk 4/4
+## Chunk state (unit c01)
+ChunkState_bcacd90_c01: rbp frame base, r8 current slot ptr, r9 remaining count, rdx slot base, r12/r13/r14/r15 scratch, xmm6..xmm9 live floats, branch = fail-handler RVA (0 = fall through).
+
+## Reversed source (complete) - unit c01
+// 0xbcae56d..0xbcafd5f
+// chunk 2/4 (sub_bcacd90_chunk01): slot builders 15..28 including ColorGrading_Contrast_Midtones builder.
+// Full translated body in src/client/features/render/native/bgfx/sub_bcacd90_c01.cpp.
+// Call quotes verified by liftcheck --range (LIFTCHECK OK).

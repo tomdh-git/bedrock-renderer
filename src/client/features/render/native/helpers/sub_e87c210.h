@@ -1,18 +1,21 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
 struct sub_e87c210_rcx {
-    void* f0;
-    void* f8[2];
-    std::uint64_t f18[2];
-    std::uint8_t f28;
-    std::uint8_t pad0x29[0x7];
-    std::uint8_t f30;
-    std::uint8_t pad0x31[0x1];
-    std::uint8_t f32;
-    std::uint8_t pad0x33[0x1];
+    std::uint8_t f0;
+    std::uint8_t pad0x1[0x7];
+    void* f8;
+    std::uint64_t f10;
+    std::uint64_t f18;
+    std::uint64_t f20;
+    std::uint64_t f28;
+    std::uint16_t f30;
+    std::uint16_t f32;
     std::uint8_t f34;
 };
 #pragma pack(pop)
@@ -21,7 +24,7 @@ struct sub_e87c210_rcx {
 struct sub_e87c210_rdx {
     void* f0[2];
     void* f10;
-    void* f18;
+    std::uint64_t f18;
 };
 #pragma pack(pop)
 
@@ -35,7 +38,9 @@ void* sub_e87c210(void* self, void* a1, std::uint32_t a2, std::uint32_t a3);
 
 static_assert(offsetof(sub_e87c210_rcx, f0) == 0x0, "x");
 static_assert(offsetof(sub_e87c210_rcx, f8) == 0x8, "x");
+static_assert(offsetof(sub_e87c210_rcx, f10) == 0x10, "x");
 static_assert(offsetof(sub_e87c210_rcx, f18) == 0x18, "x");
+static_assert(offsetof(sub_e87c210_rcx, f20) == 0x20, "x");
 static_assert(offsetof(sub_e87c210_rcx, f28) == 0x28, "x");
 static_assert(offsetof(sub_e87c210_rcx, f30) == 0x30, "x");
 static_assert(offsetof(sub_e87c210_rcx, f32) == 0x32, "x");

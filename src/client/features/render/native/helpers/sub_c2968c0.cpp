@@ -21,6 +21,9 @@ LIFT_FN(sub_c2968c0, "sub_c2968c0", 0xc2968c0, sub_c2968c0, nullptr);
 0xc296af5  call qword ptr [0xF9A8C78]
 #endif
 
+// Layout note: the offsetof static_assert layout checks for BgfxFrameBuilder and
+// BgfxFrameBuilderSrc live in sub_c2968c0.h (static_assert).
+
 BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) {
     // Pre-declare all variables to avoid goto initialization skipping
     uint64_t* r14 = nullptr;
@@ -33,79 +36,74 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     uint64_t newSize = 0;
     uint64_t srcHeapBufferPtr = 0;
     uint64_t srcCapPlus1 = 0;
+    uintptr_t abd50Result = 0;
+    uint64_t argRcx = 0;
+    uint64_t argRdx = 0;
+    void* argR8 = nullptr;
+    uint64_t rdx = reinterpret_cast<uint64_t>(src); // entry rdx = src argument
+    void* tempVtable = nullptr;
+    void* stackVtableSlot = nullptr;
+    void* defaultVtable = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
 
     // 0xc2968c0..0xc2968ed: basic block 0
-    // prologue, save registers, set up stack frame
-    // 0xc2968c0  push rbp
-    // 0xc2968c1  push r14
-    // 0xc2968c3  push rsi
-    // 0xc2968c4  push rdi
-    // 0xc2968c5  push rbx
-    // 0xc2968c6  sub rsp,0x80
-    // 0xc2968cd  lea rbp,[rsp+0x80]
-    // 0xc2968d5  movaps [rbp-0x10],xmm6
-    // 0xc2968d9  mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
-    // 0xc2968e1  mov rsi,rcx        ; dest
-    // 0xc2968e4  cmp rdx,rcx
-    // 0xc2968e7  je 0xC296ACD       ; if dest == src goto epilogue
+    // push rbp/r14/rsi/rdi/rbx; sub rsp,0x80; lea rbp,[rsp+0x80]; save xmm6
+    // mov rsi,rcx  ; dest
+    // mov rdi,rdx  ; src
+    // cmp rdx,rcx; je 0xC296ACD
     // -> if src == dest goto L_0xc296acd
-    // -> if src != dest goto L_0xc2968ed
     if (reinterpret_cast<void*>(src) == reinterpret_cast<void*>(dest)) {
         goto L_0xc296acd;
     }
 
     // 0xc2968ed..0xc2968fd: basic block 1
-    // 0xc2968ed  mov rdi,rdx        ; src
-    // 0xc2968f0  movzx eax,word ptr [rsi]  ; load dest->flags
-    // 0xc2968f3  cmp ax,0xFFFF
-    // 0xc2968f7  je 0xC296986       ; if dest->flags == 0xFFFF goto copy_from_src
+    // mov rdi,rdx        ; src
+    // movzx eax,word ptr [rsi]  ; R a0+0x0 (dest->flags)
+    // cmp ax,0xFFFF
+    // je 0xC296986
     // -> if dest->flags == 0xFFFF goto L_0xc296986
-    // -> if dest->flags != 0xFFFF goto L_0xc2968fd
     if (dest->flags == 0xFFFF) {
         goto L_0xc296986;
     }
 
     // 0xc2968fd..0xc296908: basic block 2
-    // 0xc2968fd  mov ecx,[rsi+0xA0] ; load dest->refCount
-    // 0xc296903  cmp ecx,0xFFFFFFFF
-    // 0xc296906  je short 0xC296924 ; if dest->refCount == -1 goto cleanup_vtable
-    // -> if dest->refCount == -1 goto L_0xc296924
-    // -> if dest->refCount != -1 goto L_0xc296908
+    // mov ecx,[rsi+0xA0] ; R a0+0xA0 (dest->refCount)
+    // cmp ecx,0xFFFFFFFF
+    // je short 0xC296924 ; if refCount == -1 skip the neg/lock-add below
+    // -> if dest->refCount == 0xFFFFFFFF goto L_0xc296924
     if (dest->refCount == 0xFFFFFFFF) {
         goto L_0xc296924;
     }
 
     // 0xc296908..0xc296924: basic block 3
-    L_0xc296924:;
-    // 0xc296908  neg ecx            ; -refCount
-    // 0xc29690a  lock add [0x1280884C],ecx  ; atomic add to global refcount tracker
-    // 0xc296911  mov dword ptr [rsi+0xA0],0xFFFFFFFF  ; dest->refCount = -1
-    // 0xc29691b  movzx eax,word ptr [rsi]  ; reload dest->flags
-    // 0xc29691e  cmp ax,0xFFFF
-    // 0xc296922  je short 0xC296986 ; if dest->flags == 0xFFFF goto copy_from_src
-    // -> if dest->flags == 0xFFFF goto L_0xc296986
-    // -> if dest->flags != 0xFFFF goto L_0xc296924
+    // neg ecx
+    // lock add [0x1280884C],ecx   ; [data_1280884c] += -refCount
+    // mov dword ptr [rsi+0xA0],0xFFFFFFFF ; W a0+0xA0 (dest->refCount = -1)
+    // movzx eax,word ptr [rsi]    ; R a0+0x0 (flags unchanged)
+    // cmp ax,0xFFFF
+    // je short 0xC296924          ; provably not taken here, kept for fidelity
+    // -> if dest->flags == 0xFFFF goto L_0xc296924
     {
         int32_t rc = dest->refCount;
         native::gameData<int32_t>(0x1280884C) -= rc; // lock add [global], -rc
         dest->refCount = 0xFFFFFFFF;
         if (dest->flags == 0xFFFF) {
-            goto L_0xc296986;
+            goto L_0xc296924;
         }
     }
 
     // 0xc296924..0xc29694a: basic block 4
-    // 0xc296924  lea r8,[0xF479C80]  ; vtable address
-    // 0xc29692b  mov [rbp-0x58],r8
-    // 0xc29692f  mov [rbp-0x50],ax   ; save flags
-    // 0xc296933  lea rbx,[rbp-0x58]  ; temp vtable pointer on stack
-    // 0xc296937  mov [rbp-0x20],rbx
-    // 0xc29693b  mov rax,[rsi+0x90]  ; load dest->vtablePtr
-    // 0xc296942  mov rcx,rbx
-    // 0xc296945  test rax,rax
-    // 0xc296948  je short 0xC296971  ; if dest->vtablePtr == null goto set_flags_ffff
-    // -> if dest->vtablePtr == 0 goto L_0xc296971
-    // -> if dest->vtablePtr != 0 goto L_0xc29694a
+    L_0xc296924:;
+    // lea r8,[0xF479C80]  ; [data_f479c80] default vtable address
+    // mov [rbp-0x58],r8   ; stack slot holding the vtable pointer
+    // mov [rbp-0x50],ax
+    // lea rbx,[rbp-0x58]
+    // mov [rbp-0x20],rbx
+    // mov rax,[rsi+0x90]  ; R a0+0x90 (dest->vtablePtr)
+    // mov rcx,rbx
+    // test rax,rax
+    // je short 0xC296971  ; if dest->vtablePtr == 0 goto L_0xc296971
+    tempVtable = defaultVtable;
+    stackVtableSlot = tempVtable;
     if (dest->vtablePtr != nullptr) {
         goto L_0xc29694a;
     } else {
@@ -113,101 +111,95 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     }
 
     // 0xc29694a..0xc296958: basic block 5
-    // 0xc29694a  mov rcx,rax         ; rcx = dest->vtablePtr
-    // 0xc29694d  call 0xABD50        ; sub_abd50(dest->vtablePtr)
-    // 0xc296952  nop
-    // 0xc296953  test rax,rax
-    // 0xc296956  je short 0xC296965  ; if sub_abd50 returned 0 goto check_vtable_slot
-    // -> if sub_abd50(dest->vtablePtr) == 0 goto L_0xc296965
-    // -> if sub_abd50(dest->vtablePtr) != 0 goto L_0xc296958
+    // mov rcx,rax         ; rcx = dest->vtablePtr
+    // call 0xABD50        ; -> sub_abd50
+    // nop
+    // test rax,rax
+    // je short 0xC296965  ; if sub_abd50 returned 0 goto L_0xc296965
     L_0xc29694a:;
-    {
-        uintptr_t abd50Result = sub_abd50(dest->vtablePtr);
-        if (abd50Result == 0) {
-            goto L_0xc296965;
-        }
-        // else fall through to L_0xc296958
+    abd50Result = sub_abd50(dest->vtablePtr);
+    if (abd50Result == 0) {
+        goto L_0xc296965;
     }
+    // else fall through to L_0xc296958
 
     // 0xc296958..0xc296965: basic block 6
-    // 0xc296958  lea rdx,[rbp-0x58]  ; rdx = &tempVtable
-    // 0xc29695c  mov rcx,rax         ; rcx = sub_abd50 result
-    // 0xc29695f  call 0xAC130        ; sub_ac130(sub_abd50_result, &tempVtable)
-    // 0xc296964  nop
+    // lea rdx,[rbp-0x58]  ; rdx = &stackVtableSlot
+    // mov rcx,rax         ; rcx = sub_abd50 result
+    // call 0xAC130        ; -> sub_ac130
+    // nop
     // -> fallthrough to L_0xc296965
     {
-        void* tempVtable = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
-        uintptr_t abd50Result = sub_abd50(dest->vtablePtr);
-        sub_ac130(reinterpret_cast<void*>(abd50Result), &tempVtable);
+        rdx = reinterpret_cast<uint64_t>(&stackVtableSlot); // 0xc296958 lea rdx,[rbp-0x58]
+        sub_ac130(reinterpret_cast<void*>(abd50Result), &stackVtableSlot);
         goto L_0xc296965;
     }
 
     // 0xc296965..0xc29696e: basic block 7
-    // 0xc296965  mov rcx,[rbp-0x20]  ; rcx = rbx (pointer to tempVtable)
-    // 0xc296969  test rcx,rcx
-    // 0xc29696c  je short 0xC296981  ; if rcx == 0 goto set_flags_ffff
-    // -> if rbx == 0 goto L_0xc296981
-    // -> if rbx != 0 goto L_0xc29696e
+    // mov rcx,[rbp-0x20]  ; rcx = &stackVtableSlot
+    // test rcx,rcx
+    // je short 0xC296981  ; if rcx == 0 goto L_0xc296981 (never: &stackVtableSlot != 0)
     L_0xc296965:;
-    {
-        void* tempVtable = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
-        if (tempVtable == nullptr) {
-            goto L_0xc296981;
-        } else {
-            goto L_0xc29696e;
-        }
+    if (&stackVtableSlot == nullptr) {
+        goto L_0xc296981;
+    } else {
+        goto L_0xc29696e;
     }
 
     // 0xc29696e..0xc296971: basic block 8
-    // 0xc29696e  mov r8,[rcx]        ; r8 = *rbx (vtable pointer)
+    // mov r8,[rcx]        ; r8 = stackVtableSlot (possibly updated by sub_ac130)
     // -> fallthrough to L_0xc296971
     L_0xc29696e:;
-    {
-        goto L_0xc296971;
-    }
 
     // 0xc296971..0xc296981: basic block 9
-    // 0xc296971  cmp rcx,rbx
-    // 0xc296974  setne dl           ; dl = (rcx != rbx)
-    // 0xc296977  mov rax,[r8+0x20]  ; rax = vtable[4] (slot 4)
-    // 0xc29697b  call qword ptr [0xF99FFA0]  ; call vtable slot 4 thunk (sub_eea6040)
-    // -> fallthrough to L_0xc296981
+    // cmp rcx,rbx
+    // setne dl            ; dl == 0 (rcx == rbx == &stackVtableSlot)
+    // mov rax,[r8+0x20]   ; R vtable slot 4
+    // call qword ptr [0xF99FFA0]  ; guarded indirect call [data_f99ffa0] = sub_eea6040
+    // Lift rule: call the value in RAX directly via reinterpret_cast<Fn>(rax)(args).
+    // Args at the call: rcx = &stackVtableSlot, rdx = dl == 0, r8 = vtablePtr,
+    // r9 = undefined in this function (passed 0).
     L_0xc296971:;
     {
-        void* vtablePtr = reinterpret_cast<void*>(native::imageBase() + 0xF479C80);
-        using Fn = void(*)(void*, uint8_t);
-        Fn slot4 = *reinterpret_cast<Fn*>(reinterpret_cast<uintptr_t>(vtablePtr) + 0x20);
-        slot4(vtablePtr, 1);
+        // 0xc296971  cmp rcx,rbx   ; rcx = [rbp-0x20] == &stackVtableSlot, rbx = &stackVtableSlot
+        // 0xc296974  setne dl      ; dl = 0 (setne writes only the low byte of rdx)
+        // 0xc296977  mov rax,[r8+0x20]  ; rax = vtable slot 4 function pointer
+        // 0xc29697b  call qword ptr [0xF99FFA0]  ; guard thunk -> call rax
+        // Args: rcx = &stackVtableSlot, rdx = carried rdx with low byte from setne,
+        //       r8 = vtablePtr (= stackVtableSlot, possibly updated by sub_ac130),
+        //       r9 = undefined leftover from function entry.
+        void* vtablePtr = stackVtableSlot;
+        uintptr_t rax = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(vtablePtr) + 0x20);
+        rdx &= 0xFFFFFFFFFFFFFF00ULL; // dl == 0: rcx == rbx here
+        using Slot4Fn = void(*)(void*, uint64_t, void*, uint64_t);
+        reinterpret_cast<Slot4Fn>(rax)(&stackVtableSlot, rdx, vtablePtr, 0ULL);
         goto L_0xc296981;
     }
 
     // 0xc296981..0xc296986: basic block 10
-    // 0xc296981  mov word ptr [rsi],0xFFFF  ; dest->flags = 0xFFFF
-    // -> fallthrough to L_0xc296986
+    // mov word ptr [rsi],0xFFFF  ; W a0+0x0 (dest->flags = 0xFFFF)
     L_0xc296981:;
     dest->flags = 0xFFFF;
     goto L_0xc296986;
 
     // 0xc296986..0xc2969aa: basic block 11
-    // 0xc296986  movzx eax,word ptr [rdi]   ; eax = src->flags
-    // 0xc296989  mov [rsi],ax               ; dest->flags = src->flags
-    // 0xc29698c  movups xmm0,[rdi+8]        ; load src->ssoBuffer (16 bytes)
-    // 0xc296990  movups [rsi+8],xmm0        ; store to dest->ssoBuffer
-    // 0xc296994  mov rax,[rdi+0x18]         ; rax = src->heapPtr
-    // 0xc296998  mov [rsi+0x18],rax         ; dest->heapPtr = src->heapPtr
-    // 0xc29699c  lea r14,[rsi+0x20]         ; r14 = &dest->bufferHi (dest+0x20)
-    // 0xc2969a0  mov rax,[rsi+0x38]         ; rax = dest->capacity (from bufferHi2)
-    // 0xc2969a4  cmp rax,0x10
-    // 0xc2969a8  jb short 0xC2969DE         ; if dest->capacity < 0x10 goto copy_small
-    // -> if dest->capacity < 0x10 goto L_0xc2969de
-    // -> if dest->capacity >= 0x10 goto L_0xc2969aa
+    // movzx eax,word ptr [rdi]   ; R a1+0x0 (src->flags)
+    // mov [rsi],ax               ; W a0+0x0
+    // movups xmm0,[rdi+8]        ; R a1+0x8
+    // movups [rsi+8],xmm0        ; W a0+0x8
+    // mov rax,[rdi+0x18]         ; R a1+0x18
+    // mov [rsi+0x18],rax         ; W a0+0x18
+    // lea r14,[rsi+0x20]         ; R a0+0x20 (&dest->bufferHi)
+    // mov rax,[rsi+0x38]         ; R a0+0x38 (dest->capacity)
+    // cmp rax,0x10
+    // jb short 0xC2969DE         ; if dest->capacity < 0x10 goto L_0xc2969de
     L_0xc296986:;
     dest->flags = src->flags;
     dest->ssoBuffer[0] = src->ssoBuffer[0];
     dest->ssoBuffer[1] = src->ssoBuffer[1];
     dest->heapPtr = src->heapPtr;
     r14 = dest->bufferHi;
-    capacity = dest->bufferHi2[1]; // capacity at offset 0x38 (second qword of bufferHi2)
+    capacity = dest->bufferHi2[1];
     if (capacity < 0x10) {
         goto L_0xc2969de;
     } else {
@@ -215,89 +207,81 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     }
 
     // 0xc2969aa..0xc2969ba: basic block 12
-    // 0xc2969aa  mov rcx,[r14]           ; rcx = dest->heapBufferPtr (dest+0x20)
-    // 0xc2969ad  lea rdx,[rax+1]         ; rdx = capacity + 1
-    // 0xc2969b1  cmp rdx,0x1000
-    // 0xc2969b8  jb short 0xC2969D9      ; if < 0x1000 goto L_0xc2969d9
-    // -> if capacity+1 < 0x1000 goto L_0xc2969d9
-    // -> if capacity+1 >= 0x1000 goto L_0xc2969ba
+    // mov rcx,[r14]           ; R *(a0+0x20+0x0) dest->heapBufferPtr
+    // lea rdx,[rax+1]         ; R *(a0+0x38)+0x1 capacity + 1
+    // cmp rdx,0x1000
+    // jb short 0xC2969D9      ; if capacity + 1 < 0x1000 goto L_0xc2969d9
     L_0xc2969aa:;
     heapBufferPtr = *r14;
     if (capacity + 1 < 0x1000) {
+        argRcx = (uint64_t)heapBufferPtr;
+        argRdx = capacity + 1;
+        argR8 = defaultVtable;  // r8 = defaultVtable (set at 0xc296924, unclobbered here)
         goto L_0xc2969d9;
     } else {
         goto L_0xc2969ba;
     }
 
     // 0xc2969ba..0xc2969cf: basic block 13
-    // 0xc2969ba  mov r8,[rcx-8]        ; r8 = *(heapBufferPtr - 8) (alloc header)
-    // 0xc2969be  add rcx,0xFFFFFFFFFFFFFFF8  ; rcx = heapBufferPtr - 8
-    // 0xc2969c2  sub rcx,r8            ; rcx = (heapBufferPtr - 8) - allocHeader
-    // 0xc2969c5  cmp rcx,0x20
-    // 0xc2969c9  jae 0xC296AE2         ; if >= 0x20 goto abort
-    // -> if ((heapBufferPtr-8) - *(heapBufferPtr-8)) >= 0x20 goto L_0xc296ae2
-    // -> if < 0x20 goto L_0xc2969cf
+    // mov r8,[rcx-8]          ; R *(a0+0x20+0x0)-0x8 alloc header
+    // add rcx,0xFFFFFFFFFFFFFFF8
+    // sub rcx,r8
+    // cmp rcx,0x20
+    // jae 0xC296AE2           ; if diff >= 0x20 goto L_0xc296ae2
     L_0xc2969ba:;
     allocHeader = *reinterpret_cast<uint64_t*>(heapBufferPtr - 8);
     diff = (heapBufferPtr - 8) - allocHeader;
     if (diff >= 0x20) {
         goto L_0xc296ae2;
-    } else {
-        goto L_0xc2969cf;
     }
-
-    // 0xc2969cf..0xc2969d9: basic block 14
-    // 0xc2969cf  add rax,0x28          ; rax = capacity + 0x28
-    // 0xc2969d3  mov rdx,rax           ; rdx = capacity + 0x28
-    // 0xc2969d6  mov rcx,r8            ; rcx = allocHeader
-    // -> fallthrough to L_0xc2969d9
-    L_0xc2969cf:;
-    newSize = capacity + 0x28;
+    argRcx = allocHeader;
+    argRdx = capacity + 0x28;
+    argR8 = reinterpret_cast<void*>(allocHeader);
     goto L_0xc2969d9;
 
     // 0xc2969d9..0xc2969de: basic block 15
-    // 0xc2969d9  call 0xE935700        ; sub_e935700(rcx, rdx, r8, r9)
-    // -> fallthrough to L_0xc2969de
+    // call 0xE935700          ; -> sub_e935700(rcx, rdx, r8, r9)
+    // args set per path above:
+    //   small path:  (heapBufferPtr, capacity + 1, defaultVtable, 0)
+    //   large path:  (allocHeader, capacity + 0x28, allocHeader, 0)
     L_0xc2969d9:;
-    sub_e935700(allocHeader, newSize, nullptr, nullptr);
+    sub_e935700(argRcx, argRdx, argR8, 0);
     goto L_0xc2969de;
 
     // 0xc2969de..0xc296a65: basic block 16 (copy_small / reset_src)
-    // 0xc2969de  lea rax,[rdi+8]       ; rax = &src->ssoBuffer
-    // 0xc2969e2  lea rbx,[rdi+0x20]    ; rbx = &src->bufferHi (src+0x20)
-    // 0xc2969e6  mov qword ptr [rsi+0x30],0  ; dest->length = 0 (bufferHi2[0])
-    // 0xc2969ee  mov qword ptr [rsi+0x38],0xF ; dest->capacity = 0xF (bufferHi2[1])
-    // 0xc2969f6  mov byte ptr [rsi+0x20],0  ; dest->bufferHi[0] first byte = 0
-    // 0xc2969fa  movups xmm0,[rbx]     ; load src+0x20 (16 bytes)
-    // 0xc2969fd  movups xmm1,[rbx+0x10] ; load src+0x30 (16 bytes)
-    // 0xc296a01  movups [r14+0x10],xmm1 ; store to dest+0x30
-    // 0xc296a06  movups [r14],xmm0     ; store to dest+0x20
-    // 0xc296a0a  mov qword ptr [rdi+0x30],0  ; src->length = 0
-    // 0xc296a12  mov qword ptr [rdi+0x38],0xF ; src->capacity = 0xF
-    // 0xc296a1a  mov byte ptr [rdi+0x20],0  ; src->bufferHi[0] first byte = 0
-    // 0xc296a1e  movzx ecx,word ptr [rdi+0x44] ; ecx = src->field44
-    // 0xc296a22  mov [rsi+0x44],cx     ; dest->field44 = src->field44
-    // 0xc296a26  mov ecx,[rdi+0x40]    ; ecx = src->field40
-    // 0xc296a29  mov [rsi+0x40],ecx    ; dest->field40 = src->field40
-    // 0xc296a2c  mov ecx,[rdi+0x68]    ; ecx = src->field68
-    // 0xc296a2f  mov [rsi+0x68],ecx    ; dest->field68 = src->field68
-    // 0xc296a32  movups xmm0,[rdi+0x48] ; load src->field48 (16 bytes)
-    // 0xc296a36  movups xmm1,[rdi+0x58] ; load src->field58 (16 bytes)
-    // 0xc296a3a  movups [rsi+0x58],xmm1 ; dest->field58 = src->field58
-    // 0xc296a3e  movups [rsi+0x48],xmm0 ; dest->field48 = src->field48
-    // 0xc296a42  mov word ptr [rdi],0xFFFF ; src->flags = 0xFFFF
-    // 0xc296a47  xorps xmm6,xmm6       ; xmm6 = 0
-    // 0xc296a4a  movups [rax],xmm6     ; zero src->ssoBuffer (rax = &src->ssoBuffer)
-    // 0xc296a4d  mov rax,0x100000001   ; rax = 0x100000001
-    // 0xc296a57  mov [rdi+0x18],rax    ; src->heapPtr = 0x100000001
-    // 0xc296a5b  mov rax,[rdi+0x38]    ; rax = src->capacity (now 0xF)
-    // 0xc296a5f  cmp rax,0x10
-    // 0xc296a63  jb short 0xC296A95    ; if src->capacity < 0x10 goto reset_src_done
-    // -> if src->capacity < 0x10 goto L_0xc296a95
-    // -> if src->capacity >= 0x10 goto L_0xc296a65
+    // lea rax,[rdi+8]        ; R a1+0x8 (&src->ssoBuffer)
+    // lea rbx,[rdi+0x20]     ; R a1+0x20 (&src->bufferHi)
+    // mov qword ptr [rsi+0x30],0   ; W a0+0x30 dest->length = 0
+    // mov qword ptr [rsi+0x38],0xF ; W a0+0x38 dest->capacity = 0xF
+    // mov byte ptr [rsi+0x20],0    ; W a0+0x20
+    // movups xmm0,[rbx]            ; R a1+0x20+0x0
+    // movups xmm1,[rbx+0x10]       ; R a1+0x20+0x10
+    // movups [r14+0x10],xmm1       ; W a0+0x20+0x10
+    // movups [r14],xmm0            ; W a0+0x20+0x0
+    // mov qword ptr [rdi+0x30],0   ; W a1+0x30 src->length = 0
+    // mov qword ptr [rdi+0x38],0xF ; W a1+0x38 src->capacity = 0xF
+    // mov byte ptr [rdi+0x20],0    ; W a1+0x20
+    // movzx ecx,word ptr [rdi+0x44]; R a1+0x44
+    // mov [rsi+0x44],cx            ; W a0+0x44
+    // mov ecx,[rdi+0x40]           ; R a1+0x40
+    // mov [rsi+0x40],ecx           ; W a0+0x40
+    // mov ecx,[rdi+0x68]           ; R a1+0x68
+    // mov [rsi+0x68],ecx           ; W a0+0x68
+    // movups xmm0,[rdi+0x48]       ; R a1+0x48
+    // movups xmm1,[rdi+0x58]       ; R a1+0x58
+    // movups [rsi+0x58],xmm1       ; W a0+0x58
+    // movups [rsi+0x48],xmm0       ; W a0+0x48
+    // mov word ptr [rdi],0xFFFF    ; W a1+0x0 src->flags = 0xFFFF
+    // xorps xmm6,xmm6
+    // movups [rax],xmm6            ; W a1+0x8+0x0 zero src->ssoBuffer
+    // mov rax,0x100000001
+    // mov [rdi+0x18],rax           ; W a1+0x18 src->heapPtr = 0x100000001
+    // mov rax,[rdi+0x38]           ; R a1+0x38 src->capacity (= 0xF)
+    // cmp rax,0x10
+    // jb short 0xC296A95           ; if src->capacity < 0x10 goto L_0xc296a95 (always)
     L_0xc2969de:;
-    dest->bufferHi2[0] = 0; // length
-    dest->bufferHi2[1] = 0xF; // capacity
+    dest->bufferHi2[0] = 0;
+    dest->bufferHi2[1] = 0xF;
     *reinterpret_cast<uint8_t*>(r14) = 0;
 
     srcBuf = src->bufferHi;
@@ -323,72 +307,64 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     src->ssoBuffer[1] = 0;
     src->heapPtr = 0x100000001;
 
-    if (src->bufferHi2[1] < 0x10) { // src->capacity
+    if (src->bufferHi2[1] < 0x10) {
         goto L_0xc296a95;
     } else {
         goto L_0xc296a65;
     }
 
-    // 0xc296a65..0xc296a75: basic block 17
-    // 0xc296a65  mov rcx,[rbx]           ; rcx = src->heapBufferPtr (src+0x20)
-    // 0xc296a68  lea rdx,[rax+1]         ; rdx = src->capacity + 1
-    // 0xc296a6c  cmp rdx,0x1000
-    // 0xc296a73  jb short 0xC296A90      ; if < 0x1000 goto L_0xc296a90
-    // -> if src->capacity+1 < 0x1000 goto L_0xc296a90
-    // -> if >= 0x1000 goto L_0xc296a75
+    // 0xc296a65..0xc296a75: basic block 17 (unreachable: src->capacity == 0xF here)
+    // mov rcx,[rbx]           ; R a1+0x20+0x0 src->heapBufferPtr
+    // lea rdx,[rax+1]         ; src->capacity + 1
+    // cmp rdx,0x1000
+    // jb short 0xC296A90
     L_0xc296a65:;
     srcHeapBufferPtr = *src->bufferHi;
     srcCapPlus1 = src->bufferHi2[1] + 1;
     if (srcCapPlus1 < 0x1000) {
-        goto L_0xc296a90;
-    } else {
-        goto L_0xc296a75;
+        // small path: rcx = srcHeapBufferPtr, rdx = capacity + 1,
+        //   r8 = defaultVtable (unclobbered on this path)
+        sub_e935700(srcHeapBufferPtr, srcCapPlus1, defaultVtable, 0);
+        goto L_0xc296a95;
     }
 
     // 0xc296a75..0xc296a86: basic block 18
-    // 0xc296a75  mov r8,[rcx-8]          ; r8 = *(srcHeapBufferPtr - 8)
-    // 0xc296a79  add rcx,0xFFFFFFFFFFFFFFF8 ; rcx = srcHeapBufferPtr - 8
-    // 0xc296a7d  sub rcx,r8              ; rcx = (srcHeapBufferPtr-8) - allocHeader
-    // 0xc296a80  cmp rcx,0x20
-    // 0xc296a84  jae short 0xC296AE2     ; if >= 0x20 goto abort
-    // -> if >= 0x20 goto L_0xc296ae2
-    // -> if < 0x20 goto L_0xc296a86
+    // mov r8,[rcx-8]
+    // add rcx,0xFFFFFFFFFFFFFFF8
+    // sub rcx,r8
+    // cmp rcx,0x20
+    // jae short 0xC296AE2
     L_0xc296a75:;
     allocHeader = *reinterpret_cast<uint64_t*>(srcHeapBufferPtr - 8);
     diff = (srcHeapBufferPtr - 8) - allocHeader;
     if (diff >= 0x20) {
         goto L_0xc296ae2;
-    } else {
-        goto L_0xc296a86;
     }
 
     // 0xc296a86..0xc296a90: basic block 19
-    // 0xc296a86  add rax,0x28          ; rax = src->capacity + 0x28
-    // 0xc296a8a  mov rdx,rax           ; rdx = src->capacity + 0x28
-    // 0xc296a8d  mov rcx,r8            ; rcx = allocHeader
+    // add rax,0x28          ; src->capacity + 0x28
+    // mov rdx,rax
+    // mov rcx,r8            ; allocHeader
     // -> fallthrough to L_0xc296a90
     L_0xc296a86:;
     newSize = src->bufferHi2[1] + 0x28;
-    goto L_0xc296a90;
 
     // 0xc296a90..0xc296a95: basic block 20
-    // 0xc296a90  call 0xE935700        ; sub_e935700(allocHeader, newSize, ?, ?)
-    // -> fallthrough to L_0xc296a95
+    // call 0xE935700        ; sub_e935700(allocHeader, newSize, allocHeader, r9=0)
     L_0xc296a90:;
-    sub_e935700(allocHeader, newSize, nullptr, nullptr);
+    sub_e935700(allocHeader, newSize, reinterpret_cast<void*>(allocHeader), 0);
     goto L_0xc296a95;
 
     // 0xc296a95..0xc296acd: basic block 21
-    // 0xc296a95  movups [rbx],xmm6     ; zero src+0x20 (32 bytes)
-    // 0xc296a98  mov qword ptr [rbx+0x10],0 ; zero src+0x30
-    // 0xc296aa0  mov qword ptr [rdi+0x38],0xF ; src->capacity = 0xF
-    // 0xc296aa8  mov dword ptr [rdi+0x40],0 ; src->field40 = 0
-    // 0xc296aaf  mov byte ptr [rdi+0x45],0 ; src->field45 = 0 (overlaps field44)
-    // 0xc296ab3  mov byte ptr [rdi+0x68],0 ; src->field68 low byte = 0
-    // 0xc296ab7  mov eax,[rdi+0xA0]    ; eax = src->refCount
-    // 0xc296abd  mov [rsi+0xA0],eax    ; dest->refCount = src->refCount
-    // 0xc296ac3  mov dword ptr [rdi+0xA0],0xFFFFFFFF ; src->refCount = -1
-    // -> fallthrough to L_0xc296acd
+    // movups [rbx],xmm6     ; zero src+0x20 (32 bytes)
+    // mov qword ptr [rbx+0x10],0
+    // mov qword ptr [rdi+0x38],0xF ; src->capacity = 0xF
+    // mov dword ptr [rdi+0x40],0 ; src->field40 = 0
+    // mov byte ptr [rdi+0x45],0  ; src+0x45 = 0 (overlaps field44 high byte)
+    // mov byte ptr [rdi+0x68],0  ; src->field68 low byte = 0
+    // mov eax,[rdi+0xA0]    ; R a1+0xA0 src->refCount
+    // mov [rsi+0xA0],eax    ; W a0+0xA0 dest->refCount = src->refCount
+    // mov dword ptr [rdi+0xA0],0xFFFFFFFF ; W a1+0xA0 src->refCount = -1
     L_0xc296a95:;
     srcBuf2 = src->bufferHi;
     srcBuf2[0] = 0;
@@ -397,7 +373,6 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     srcBuf2[3] = 0;
     src->bufferHi2[1] = 0xF;
     src->field40 = 0;
-    // Write to byte at offset 0x45 (overlaps field44's high byte)
     *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(src) + 0x45) = 0;
     *reinterpret_cast<uint8_t*>(&src->field68) = 0;
     dest->refCount = src->refCount;
@@ -405,26 +380,16 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
     goto L_0xc296acd;
 
     // 0xc296acd..0xc296ae2: basic block 22 (epilogue)
-    // 0xc296acd  mov rax,rsi           ; return dest
-    // 0xc296ad0  movaps xmm6,[rbp-0x10] ; restore xmm6
-    // 0xc296ad4  add rsp,0x80
-    // 0xc296adb  pop rbx
-    // 0xc296adc  pop rdi
-    // 0xc296add  pop rsi
-    // 0xc296ade  pop r14
-    // 0xc296ae0  pop rbp
-    // 0xc296ae1  ret
+    // mov rax,rsi           ; return dest
+    // restore xmm6, epilogue, ret
     L_0xc296acd:;
     return dest;
 
     // 0xc296ae2..0xc296afc: basic block 23 (abort path)
-    // 0xc296ae2  mov qword ptr [rsp+0x20],0
-    // 0xc296aeb  xor ecx,ecx
-    // 0xc296aed  xor edx,edx
-    // 0xc296aef  xor r8d,r8d
-    // 0xc296af2  xor r9d,r9d
-    // 0xc296af5  call qword ptr [0xF9A8C78]  ; call function pointer at data slot
-    // 0xc296afb  int3
+    // mov qword ptr [rsp+0x20],0
+    // xor ecx,ecx; xor edx,edx; xor r8d,r8d; xor r9d,r9d
+    // call qword ptr [0xF9A8C78]  ; data-slot function-pointer call
+    // int3
     L_0xc296ae2:;
     {
         using AbortFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
@@ -432,7 +397,7 @@ BgfxFrameBuilder* sub_c2968c0(BgfxFrameBuilder* dest, BgfxFrameBuilderSrc* src) 
         abortFunc(0, 0, 0, 0);
         __debugbreak(); // int3
     }
-    __assume(0); // unreachable
+    __assume(0); // unreachable after int3
     return nullptr;
 }
 

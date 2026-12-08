@@ -1,13 +1,14 @@
 ## NEXT
-DONE
+DONE - chunk 0x67c1790..0x67c2c9c lifted and liftcheck OK
 
 ## FILES
-- docs/progress/oc_U-EX4.67c1790.c00.md (created)
+- src/client/features/render/native/framebuilder/sub_67c1790_c00.cpp (modified #if 0 block)
+- src/client/features/render/native/framebuilder/sub_67c1790_c00.h
 
 ## LIFTCHECK
-step 1 only: progress file created; chunk source not yet written.
+LIFTCHECK OK 0x67c1790 0x67c1790..0x67c2c9c
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO chunk body not lifted (range 0x67c1790..0x67c2c9c still pending)
+CLOSES? YES

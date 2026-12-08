@@ -1,7 +1,6 @@
 // LIFT 0xe878bc0 size 0xba 1.26.62.01 sub_e878bc0
 #include "sub_e878bc0.h"
 
-
 #include "client/features/render/native/Lift.h"
 
 namespace native {
@@ -46,11 +45,15 @@ void sub_e878bc0(void* a0)
     }
 
     // 0xe878bd3..0xe878be5: container = [sub + 0x38];
-    //   boundary::sub_1f5ef50(container, container, [container + 0x8])  (rcx, rdx, r8)
+    //   0xe878bd6  lea rcx,[rdi+0x38]   ; rcx = &sub[0x38] (address of the container field)
+    //   0xe878be2  mov rdx,rcx          ; rdx = &sub[0x38]
+    //   0xe878bde  mov r8,[rax+8]       ; r8 = container->field8   (rax = [sub+0x38] = container value)
+    //   0xe878be5  call 0x1F5EF50       ; boundary::sub_1f5ef50(&sub[0x38], &sub[0x38], container->field8)
     container = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(sub) + kOffSubContainer);
-    boundary::sub_1f5ef50(container, container,
-                          *reinterpret_cast<void**>(static_cast<std::uint8_t*>(container) +
-                                                    kOffContainer8));
+    boundary::sub_1f5ef50(
+        static_cast<std::uint8_t*>(sub) + kOffSubContainer,
+        static_cast<std::uint8_t*>(sub) + kOffSubContainer,
+        *reinterpret_cast<void**>(static_cast<std::uint8_t*>(container) + kOffContainer8));
 
     // 0xe878bea..0xe878bf3: sub_e935700(container, 0x50)
     native::sub_e935700(container, 0x50ULL);
@@ -73,7 +76,7 @@ void sub_e878bc0(void* a0)
                 // (_invoke_watson via IAT slot 0xF9A8C78, VA = imageBase() + 0xF9A8C78;
                 // all five arguments zeroed; noreturn - int3 padding follows at 0xe878c79..0xe878c7f)
                 native::gameData<boundary::WatsonFn>(0xF9A8C78)(nullptr, nullptr, nullptr, 0, 0);
-                // noreturn: control never continues past this call
+                __debugbreak(); // models the int3 padding at 0xe878c79..0xe878c7f; watson is noreturn
             }
             buf = blockHdr;
             remaining += 0x27ULL;
@@ -95,7 +98,7 @@ void sub_e878bc0(void* a0)
     return native::sub_e935700(sub, 0x48ULL); // 0xe878c54 jmp 0xE935700 (tail call)
 }
 
-LIFT_FN(sub_e878bc0, "sub_e878bc0", 0xe878bc0, sub_e878bc0, sub_e878bc0_footprint);
+LIFT_FN(sub_e878bc0, "sub_e878bc0", 0xe878bc0, native::d3d12::sub_e878bc0, sub_e878bc0_footprint);
 
 } // namespace d3d12
 } // namespace native

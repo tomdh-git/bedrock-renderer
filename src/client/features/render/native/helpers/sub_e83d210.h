@@ -33,8 +33,8 @@ static_assert(sizeof(sub_e83d210_self) >= 0x4165e78, "sub_0xe83d210 self sizeof 
 // Forward declaration of lift-set callee 0xe8124c0 (createIndexBuffer base).
 extern "C" std::uintptr_t sub_e8124c0(void* context, std::uint16_t index, void* r8arg, std::uint32_t r9val);
 
-// Exact x64 ABI signature of 0xe83d210 (rcx=self, rdx=index).
+// Exact x64 ABI signature of 0xe83d210 (rcx=self, rdx=index, r8=createInfo, r9=value).
 // 0xe83d210  push rsi; 0xe83d211  push rdi; 0xe83d212  sub rsp,0x28; 0xe83d216  mov esi,edx
-uintptr_t sub_e83d210(void* self, std::uint16_t index);
+uintptr_t sub_e83d210(void* self, std::uint16_t index, void* r8arg, std::uint32_t r9val);
 
 } // namespace native::helpers

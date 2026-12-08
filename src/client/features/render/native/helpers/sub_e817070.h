@@ -19,7 +19,7 @@ struct RendererContextD3D12 {
     std::uint64_t allocator_vtable_ptr;   // +0x00: std::uint64_t R  (R/W cited: 0xe8170ea:R, 0xe81712e:R)
     std::uint8_t pad0x08[0x19fd8];        // +0x08..+0x19fdf padding (no observed access)
     std::uint64_t arena_base;             // +0x19fe0: std::uint64_t R/W  (R/W cited: 0xe8171c4:R, 0xe8172cb:R, 0xe8173e1:R, 0xe817478:R, 0xe8174b2:W)
-    std::uint64_t arena_current;          // +0x19fe8: std::uint64_t R/RW/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 3,slot 6,slot 26,slot 13291  (R/W cited: 0xe817185:R, 0xe8171b4:RW, 0xe8172d2:R, 0xe817331:R, 0xe8173f1:R, 0xe8174c4:W)
+    std::uint64_t arena_current;          // +0x19fe8: std::uint64_t R/RW/W  (R/W cited: 0xe817185:R, 0xe8171b4:RW, 0xe8172d2:R, 0xe817331:R, 0xe8173f1:R, 0xe8174c4:W)
     std::uint64_t arena_limit;            // +0x19ff0: std::uint64_t R/W  (R/W cited: 0xe81718c:R, 0xe81747f:R, 0xe8174d2:W)
 };
 #pragma pack(pop)
@@ -42,11 +42,9 @@ struct ArenaTempState {
 #pragma pack(push, 1)
 struct ArenaBlock {
     std::uint64_t prev_next[2];           // +0x00: std::uint64_t[2] R/RW/W  (R/W cited: 0xe817195:W, 0xe8172b1:W, 0xe8172e9:RW, 0xe817420:W, 0xe8175f8:R)
-    // +0x01: std::uint8_t R  (R/W cited: 0xe8171d2:R)   [subsumed by earlier field; overlapping access, no separate field]
-    // +0x08: std::uint64_t R/W  (R/W cited: 0xe8171a8:W, 0xe817246:R, 0xe81727d:R)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t user_ptr;               // +0x10: std::uint64_t W  (R/W cited: 0xe8171ac:W, 0xe8172b4:W, 0xe817424:W, 0xe8174f9:W)
-    std::uint8_t block_flags;             // +0x18: std::uint8_t W  (R/W cited: 0xe8171b0:W)
-    std::uint8_t pad0x19[0xe];            // +0x19..+0x26 padding (no observed access)
+    std::uint64_t user_ptr;               // +0x10: std::uint64_t W  (R/W cited: 0xe8171a8:W, 0xe8172b4:W, 0xe817424:W, 0xe8174f9:W)
+    std::uint64_t block_flags;            // +0x18: std::uint64_t W  (R/W cited: 0xe8171b0:W)
+    std::uint8_t pad0x20[0x7];            // +0x20..+0x26 padding (no observed access)
     std::uint8_t alloc_size_class;        // +0x27: std::uint8_t R  (R/W cited: 0xe8170df:R, 0xe817238:R)
     std::uint8_t pad0x28[0x8];            // +0x28..+0x2f padding (no observed access)
     std::uint64_t block_size;             // +0x30: std::uint64_t R  (R/W cited: 0xe8175f4:R)
@@ -66,10 +64,9 @@ struct StackFrame {
     std::uint8_t input_param_low;         // +0x00: std::uint8_t W  (R/W cited: 0xe8170b4:W)
     std::uint8_t pad0x01[0x7];            // +0x01..+0x07 padding (no observed access)
     std::uint64_t alloc_ptr[2];           // +0x08: std::uint64_t[2] R/W  (R/W cited: 0xe8170bb:W, 0xe817158:W, 0xe817172:R, 0xe8172ad:R)
-    // +0x10: std::uint8_t W  (R/W cited: 0xe817167:W)   [subsumed by earlier field; overlapping access, no separate field]
     std::uint64_t alloc_end;              // +0x18: std::uint64_t W  (R/W cited: 0xe8170bf:W, 0xe81716b:W)
     std::uint64_t a3_ptr;                 // +0x20: std::uint64_t R/W  (R/W cited: 0xe817097:W, 0xe817179:R, 0xe8174f5:R)
-    std::uint64_t new_block_ptr;          // +0x28: std::uint64_t R/W // vtable-call slot(s) slot 13308,slot 13309,slot 13310  (R/W cited: 0xe817215:W, 0xe817234:R, 0xe817281:R, 0xe817294:R, 0xe8174cb:R)
+    std::uint64_t new_block_ptr;          // +0x28: std::uint64_t R/W  (R/W cited: 0xe817215:W, 0xe817234:R, 0xe817281:R, 0xe817294:R, 0xe8174cb:R)
     std::uint8_t pad0x30[0x6];            // +0x30..+0x35 padding (no observed access)
     std::uint16_t word_param;             // +0x36: std::uint16_t R/W  (R/W cited: 0xe81721c:W, 0xe8172a1:R, 0xe8174d9:R)
     std::uint64_t saved_xmm6;             // +0x38: std::uint64_t W  (R/W cited: 0xe81708f:W)
@@ -84,13 +81,13 @@ struct StackFrame {
 #pragma pack(push, 1)
 struct ResourceHandle {
     std::uint64_t resource_ptr;           // +0x00: std::uint64_t R/W  (R/W cited: 0xe817243:R, 0xe81727a:R, 0xe817581:W)
-    std::uint64_t vtable_ptr;             // +0x08: std::uint64_t R/W // vtable-call slot(s) slot 13308,slot 13310  (R/W cited: 0xe8170ed:R, 0xe817131:R, 0xe817417:R, 0xe817435:R, 0xe817599:W)
+    std::uint64_t vtable_ptr;             // +0x08: std::uint64_t R/W  (R/W cited: 0xe8170ed:R, 0xe817131:R, 0xe817417:R, 0xe817435:R, 0xe817599:W)
     std::uint32_t ref_count;              // +0x10: std::uint32_t W  (R/W cited: 0xe81759d:W)
     std::uint8_t pad0x14[0x4];            // +0x14..+0x17 padding (no observed access)
     std::uint64_t parent_ptr;             // +0x18: std::uint64_t R/W  (R/W cited: 0xe81743e:R, 0xe8175a4:W)
     std::uint8_t pad0x20[0x38];           // +0x20..+0x57 padding (no observed access)
-    std::uint8_t resource_type;           // +0x58: std::uint8_t W  (R/W cited: 0xe817588:W)
-    std::uint8_t pad0x59[0x7];            // +0x59..+0x5f padding (no observed access)
+    std::uint64_t resource_type;          // +0x58: std::uint64_t W  (R/W cited: 0xe817588:W)
+    // +0x60: resource_flags follows directly
     std::uint32_t resource_flags;         // +0x60: std::uint32_t W  (R/W cited: 0xe817523:W)
     std::uint16_t resource_subtype;       // +0x64: std::uint16_t W  (R/W cited: 0xe81752a:W)
     std::uint8_t resource_state;          // +0x66: std::uint8_t W  (R/W cited: 0xe817530:W)
@@ -164,6 +161,7 @@ static_assert(offsetof(CallStackArgs, rbp_anchor) == 0x80, "sub_0xe817070 rsp+0x
 static_assert(sizeof(CallStackArgs) >= 0x81, "sub_0xe817070 rsp sizeof lower bound");
 
 // Forward declarations for callees
+using AllocFn = void*(*)(void*, std::uint64_t);
 extern "C" void sub_eec6ed0(void* dest, std::uint64_t value, std::uint64_t size); // CRT memset
 extern "C" void sub_eec6ec0(void* dest, const void* src, std::uint64_t size); // CRT memcpy
 extern "C" void sub_9bc830(void* ptr); // boundary=alloc

@@ -121,7 +121,8 @@ uintptr_t sub_56876f0(void* self, void* a2, std::uint64_t a3, std::uint64_t a4) 
     __m128i xmm2 = _mm_setzero_si128(), xmm3 = _mm_setzero_si128();
     __m128i xmm6 = _mm_setzero_si128(), xmm7 = _mm_setzero_si128();
 
-    void* rbp = self;
+    std::uint8_t frame_buf[0xA80];
+    std::uint8_t* rbp = frame_buf + 0x60;
     std::uint64_t* const s50 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) - 0x50);
     std::uint64_t* const s48 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) - 0x48);
     std::uint64_t* const s40 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbp) - 0x40);

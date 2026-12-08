@@ -2,11 +2,10 @@
 
 // sub_e935700 (0xe935700) is a lift-set callee (tail jump to sub_392960);
 // forward-declared here instead of including sub_e935700.h.
-// ABI recovered from sub_392960: the single input argument arrives in RCX,
-// the result is returned in RAX; no other input register and no stack argument
-// is read by the callee.
+// ABI recovered from sub_392960: two arguments (pointer in RCX, size in RDX),
+// result returned in RAX.
 namespace native {
-void* sub_e935700(void* a0);
+void* sub_e935700(void* ptr, std::uint64_t size);
 } // namespace native
 
 namespace native::helpers {
@@ -38,7 +37,8 @@ static_assert(offsetof(sub_bcd4c30_state, buffer1_cap) == 0x38, "sub_bcd4c30_sta
 static_assert(sizeof(void*) == 8, "sub_bcd4c30: pointer-sized fields (x64 Microsoft ABI)");
 
 // x64 Microsoft ABI: count arrives in RCX, state in R8; RDX is passed but unread
-// by the original function. RAX is dead at ret; the lift returns 0.
+// by the original function. Returns the value left in RAX by the buffer release logic:
+// for inline buffers the capacity value; for heap buffers the sub_e935700 return value.
 uintptr_t sub_bcd4c30(uint64_t count, uint64_t, sub_bcd4c30_state* state);
 
 } // namespace native::helpers

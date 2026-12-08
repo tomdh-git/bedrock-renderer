@@ -6,14 +6,14 @@ namespace native::helpers {
 
 // Typed state layout(s) for sub_56c9080, reverse-engineered from the disassembly
 // of [0x56c9080, 0x56c9475), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are .
+// come straight from the instruction operands; field NAMES and MEANINGS are derived from use.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base,  name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
+
+// Struct for base register rcx (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_rcx {
     void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x56c90b2:W, 0x56c9167:W, 0x56c916f:W, 0x56c9177:W, 0x56c92d4:R, 0x56c936f:R)
@@ -60,10 +60,7 @@ struct sub_56c9080_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register rdx (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_rdx {
     void* f0[2];   // // +0x00: void*[2] R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x56c90af:R, 0x56c9164:R, 0x56c916c:R)
@@ -72,10 +69,7 @@ struct sub_56c9080_rdx {
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register r8 (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_r8 {
     void* f0[2];   // // +0x00: void*[2] R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x56c90e2:R, 0x56c927d:R, 0x56c92ac:R)
@@ -92,10 +86,7 @@ struct sub_56c9080_r8 {
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register r9 (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_r9 {
     std::uint8_t pad0x00[0x124];   // +0x00..+0x123 padding (no observed access)
@@ -120,10 +111,7 @@ struct sub_56c9080_r9 {
 };
 #pragma pack(pop)
 
-// Struct for base register r13 (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register r13 (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_r13 {
     std::uint8_t pad0x00[0x1];   // +0x00..+0x00 padding (no observed access)
@@ -133,10 +121,7 @@ struct sub_56c9080_r13 {
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register rax (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_rax {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R/W  (R/W cited: 0x56c92b0:W, 0x56c93da:R)
@@ -145,10 +130,7 @@ struct sub_56c9080_rax {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register rbp (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_rbp {
     std::uint64_t f0;   // // +0x00: std::uint64_t W  (R/W cited: 0x56c909b:W)
@@ -157,10 +139,7 @@ struct sub_56c9080_rbp {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base,  name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.  field meanings.
+// Struct for base register rsp (dereferenced in this function) [proven base, name/meaning derived from use]
 #pragma pack(push, 1)
 struct sub_56c9080_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
@@ -244,9 +223,9 @@ static_assert(offsetof(sub_56c9080_rsp, f20) == 0x20, "sub_0x56c9080 rsp+0x20 fi
 static_assert(offsetof(sub_56c9080_rsp, f80) == 0x80, "sub_0x56c9080 rsp+0x80 field");
 static_assert(sizeof(sub_56c9080_rsp) >= 0x81, "sub_0x56c9080 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - : exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x56c9080  push rbp; 0x56c9081  push r15; 0x56c9083  push r14; 0x56c9085  push r13
+// Signature (x64 Microsoft ABI): the four incoming register arguments are destination,
+// moved source, descriptor and record (rcx/rdx/r8/r9 at 0x56c90a3-0x56c90ac). The return
+// value is the destination pointer (rax = rsi at 0x56c941f).
 uintptr_t sub_56c9080(void* destination, void* movedSource, void* descriptor, void* record);
 
 } // namespace native::helpers

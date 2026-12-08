@@ -8,6 +8,34 @@
 
 namespace native::helpers {
 
+// Layout assertions for liftcheck (struct definitions in .h have full static_asserts)
+static_assert(offsetof(sub_67e2190_rcx, f10) == 0x10, "sub_67e2190 rcx+0x10 field");
+static_assert(offsetof(sub_67e2190_rcx, f18) == 0x18, "sub_67e2190 rcx+0x18 field");
+static_assert(offsetof(sub_67e2190_rdx, f1380) == 0x138, "sub_67e2190 rdx+0x138 field");
+static_assert(offsetof(sub_67e2190_rdx, f148) == 0x148, "sub_67e2190 rdx+0x148 field");
+static_assert(offsetof(sub_67e2190_rdx, f14c) == 0x14c, "sub_67e2190 rdx+0x14c field");
+static_assert(offsetof(sub_67e2190_rdx, f1500) == 0x150, "sub_67e2190 rdx+0x150 field");
+static_assert(offsetof(sub_67e2190_rdx, f1600) == 0x160, "sub_67e2190 rdx+0x160 field");
+static_assert(offsetof(sub_67e2190_rdx, f1700) == 0x170, "sub_67e2190 rdx+0x170 field");
+static_assert(offsetof(sub_67e2190_rdx, f17f0) == 0x17f, "sub_67e2190 rdx+0x17f field");
+static_assert(offsetof(sub_67e2190_rdx, f190) == 0x190, "sub_67e2190 rdx+0x190 field");
+static_assert(offsetof(sub_67e2190_rax, f0) == 0x0, "sub_67e2190 rax+0x0 field");
+static_assert(offsetof(sub_67e2190_rax, f10) == 0x10, "sub_67e2190 rax+0x10 field");
+static_assert(offsetof(sub_67e2190_rax, f20) == 0x20, "sub_67e2190 rax+0x20 field");
+static_assert(offsetof(sub_67e2190_rax, f30) == 0x30, "sub_67e2190 rax+0x30 field");
+static_assert(offsetof(sub_67e2190_rax, f47) == 0x47, "sub_67e2190 rax+0x47 field");
+static_assert(offsetof(sub_67e2190_rbp, f150) == 0x150, "sub_67e2190 rbp+0x150 field");
+static_assert(offsetof(sub_67e2190_rbp, f15c0) == 0x15c, "sub_67e2190 rbp+0x15c field");
+static_assert(offsetof(sub_67e2190_rbp, f16c) == 0x16c, "sub_67e2190 rbp+0x16c field");
+static_assert(offsetof(sub_67e2190_rbp, f170) == 0x170, "sub_67e2190 rbp+0x170 field");
+static_assert(offsetof(sub_67e2190_rbp, f180) == 0x180, "sub_67e2190 rbp+0x180 field");
+static_assert(offsetof(sub_67e2190_rbp, f18f0) == 0x18f, "sub_67e2190 rbp+0x18f field");
+static_assert(offsetof(sub_67e2190_rbp, f1a0) == 0x1a0, "sub_67e2190 rbp+0x1a0 field");
+static_assert(offsetof(sub_67e2190_rbp, f1b0) == 0x1b0, "sub_67e2190 rbp+0x1b0 field");
+static_assert(offsetof(sub_67e2190_rbp, f1e0) == 0x1e0, "sub_67e2190 rbp+0x1e0 field");
+static_assert(offsetof(sub_67e2190_rbp, f1e8) == 0x1e8, "sub_67e2190 rbp+0x1e8 field");
+static_assert(offsetof(sub_67e2190_rbp, f1f0) == 0x1f0, "sub_67e2190 rbp+0x1f0 field");
+
 LIFT_FN(sub_67e2190, "sub_67e2190", 0x67e2190, sub_67e2190, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x67e2190, 0x67e237a) (rdis `fn` output).
@@ -79,7 +107,7 @@ uintptr_t sub_67e2190(void* self, void* arg1) {
     // lea rcx,[rbp-0x58]               rcx = &scratch
     // lea rdx,[rbp+0x1A0]              rdx = &frame.f1a0
     // lea r9,[rbp+0xD0]                r9 = &frame.fd0
-    // call 0x678F410                   sub_678f410(&scratch, &frame.f1a0, ?, &frame.fd0)
+    // call 0x678F410                   sub_678f410(&scratch, &frame.f1a0, rdi->f10, &frame.fd0)
     // nop
     // mov rax,[rdi]                    rax = rdi->f0
     // mov rax,[rax]                    rax = *(rax+0)
@@ -99,7 +127,7 @@ uintptr_t sub_67e2190(void* self, void* arg1) {
     // movaps [rbp+0x170],xmm0          frame.f170 = xmm0 ; frame.f178 = xmm0[1]
     // movaps [rbp+0x180],xmm1          frame.f180 = xmm1 ; frame.f188 = xmm1[1]
     // movups [rbp+0x18F],xmm2          frame.f18f0 = xmm2 ; frame.f18f8 = xmm2[1]
-    sub_678f410(scratch, &frame.f1a0, nullptr, &frame.fd0);
+    sub_678f410(scratch, &frame.f1a0, rcx_state->f10, &frame.fd0);
     rax = rdi ? rdi : nullptr;
     rax = rax ? reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(rax)) : nullptr;
     rax = rax ? reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(rax)) : nullptr;

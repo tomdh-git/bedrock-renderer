@@ -43,6 +43,6 @@ static_assert(offsetof(FbSlot0Node, mInit) == 0x1040, "sub_bc45c40 writes node+0
 // either slab slot `mCount` (mBase + mCount * 0x1048, mBase may be null) or a recycled node
 // popped from the lock-free free list (mFree), allocating a fresh 0x1048-byte node via the
 // imported allocator when the list is empty.
-extern "C" void* sub_bc45c40(FbSlot0* that);
+extern "C" void* sub_bc45c40(FbSlot0* that, std::uint64_t rdx, std::uint64_t r8, std::uint64_t r9);
 
 } // namespace native::bgfx

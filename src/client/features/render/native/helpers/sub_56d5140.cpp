@@ -8,6 +8,7 @@
 #include <immintrin.h>
 #include <atomic>
 #include "client/features/render/native/helpers/sub_bce15d0.h"
+#include "client/features/render/native/helpers/sub_a78940.h"
 
 extern "C" void sub_b432e0();
 
@@ -35,7 +36,8 @@ void sub_56d5140(sub_56d5140_state* self, std::uint64_t bucket_count) {
     std::uint64_t shift_input{}, new_count{}, new_capacity{}, bytes{}, allocation_bytes{}, count{}, rounded{}, index{}, fill_value{}, bucket_index{};
     unsigned long bit{}; unsigned shift{};
     std::uint64_t* begin{}; std::uint64_t* end{}; std::uint64_t* out_end{}; std::uint64_t* new_begin{}; std::uint64_t* cursor{}; std::uint64_t* fill{};
-    void* sentinel{}; void** alloc_vtable{}; sub_56d5140_control* control{}; std::uint64_t first_value{};
+    void* sentinel{}; void** alloc_vtable{}; sub_56d5140_control* control{}; std::uint64_t first_value{}; std::uintptr_t r14{};
+    sub_a78940_rdx out_storage{};
     __m128i* p{};
     sub_56d5140_node* head{}; sub_56d5140_node* node{}; sub_56d5140_node* candidate{}; sub_56d5140_node* candidate_prev{}; sub_56d5140_node* previous_link{}; sub_56d5140_node* next_link{}; sub_56d5140_node* candidate_next{};
     void* key{}; void* metadata{}; std::uint32_t bucket{}; std::uint8_t* buckets{}; std::uint8_t* predecessor{}; bool matched{};
@@ -113,11 +115,13 @@ void sub_56d5140(sub_56d5140_state* self, std::uint64_t bucket_count) {
     // -> if ? != 0 goto L_0x56d51ef
     L_0x56d51b9:;
     allocation_bytes = 0x10ULL << shift;
-    alloc_vtable = *reinterpret_cast<void***>(self->allocator);
-    using Allocate = void(*)(void*, void**, std::uint64_t, std::uint64_t);
-    reinterpret_cast<Allocate>(alloc_vtable[0])(self->allocator, reinterpret_cast<void**>(&out_end), allocation_bytes, 8);
-    new_begin = *reinterpret_cast<std::uint64_t**>(reinterpret_cast<std::uint8_t*>(&out_end) - 0x10);
-    control = *reinterpret_cast<sub_56d5140_control**>(reinterpret_cast<std::uint8_t*>(&out_end) - 8);
+    // sub_a78940(self = *self->allocator, out = &out_storage, a2 = allocation_bytes, a3 = 8)
+    // returns out (discarded); writes out.f0[0]=new_begin, out.f0[1]=control, out.f10[0]=r14
+    sub_a78940(*reinterpret_cast<void**>(self->allocator), reinterpret_cast<void*>(&out_storage),
+               reinterpret_cast<void*>(allocation_bytes), reinterpret_cast<void*>(8));
+    new_begin = reinterpret_cast<std::uint64_t*>(out_storage.f0[0]);
+    control = reinterpret_cast<sub_56d5140_control*>(out_storage.f0[1]);
+    r14 = out_storage.f10[0];
     first_value = *new_begin;
     if (control) goto L_0x56d51ef;
     goto L_0x56d521a;
@@ -165,7 +169,7 @@ void sub_56d5140(sub_56d5140_state* self, std::uint64_t bucket_count) {
     // -> if ? >=u 0x18 goto L_0x56d5259
     // -> if ? <u 0x18 goto L_0x56d5238
     L_0x56d521a:;
-    self->bucket_begin = reinterpret_cast<void*>(first_value + reinterpret_cast<std::uintptr_t>(new_begin));
+    self->bucket_begin = reinterpret_cast<void*>(first_value + r14);
     end = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(self->bucket_begin) + allocation_bytes);
     self->bucket_end = end; self->bucket_capacity = end;
     allocation_bytes -= 8;

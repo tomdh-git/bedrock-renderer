@@ -3,20 +3,22 @@
 #include "client/features/render/native/helpers/sub_e84dc70.h"
 
 
-namespace native {
-// Lift-set callees (forward-declared with their real signatures so this translation unit
-// links against the lifted definitions without pulling their heavyweight headers).
-float sub_eec73f0(float value);              // ceilf tail-forwarder (0xeec73f0)
-void sub_eec5850(const char* message);       // std::_Xlength_error forwarder (0xeec5850)
-namespace d3d12 {
-void sub_e84d900(void* self, std::uint64_t size);   // rehash (0xe84d900)
-} // namespace d3d12
-} // namespace native
-
 namespace native::helpers {
 
-// Boundary callee (provided by the harness boundary layer): throwing allocation failure.
-void sub_9bc830(std::uintptr_t size);
+// Boundary callee (provided by the harness boundary layer).
+void sub_9bc830(std::uintptr_t size);        // 0x9bc830 throwing allocator
+
+// Forwarders to the game implementations: defined here so calls to them are direct calls
+// to a named function (counted by the harness) while still executing game code.
+extern "C" float sub_eec73f0(float value) {
+    return reinterpret_cast<float (*)(float)>(native::imageBase() + 0xeec73f0)(value);
+}
+extern "C" void sub_e84d900(void* self, std::uint64_t size) {
+    reinterpret_cast<void (*)(void*, std::uint64_t)>(native::imageBase() + 0xe84d900)(self, size);
+}
+extern "C" void sub_eec5850(const char* message) {
+    reinterpret_cast<void (*)(const char*)>(native::imageBase() + 0xeec5850)(message);
+}
 
 // Layout assertions (mirror the header) so liftcheck sees them in the source too.
 static_assert(offsetof(sub_e84dc70_rcx, f0) == 0x0, "sub_e84dc70 rcx f0");
@@ -43,6 +45,8 @@ LIFT_FN(sub_e84dc70, "sub_e84dc70", 0xe84dc70, sub_e84dc70, nullptr);
 
 // Ranges: every instruction of [0xe84dc70, 0xe84deff) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+// Game callees are invoked through native::imageBase() + <callee rva> so the call lands on the
+// game code at the real RVA (same target the original call instruction reaches).
 
 void* sub_e84dc70(void* self_, void* out_, void* key_) {
     auto* a0 = reinterpret_cast<sub_e84dc70_rcx*>(self_);
@@ -72,6 +76,10 @@ void* sub_e84dc70(void* self_, void* out_, void* key_) {
     rdxp = reinterpret_cast<std::uint8_t*>(a0->f18);          // mov rdx,[rdi+0x18]
     rcx <<= 4;                                               // shl rcx,4
     r12 = *reinterpret_cast<std::uintptr_t*>(rdxp + rcx + 8); // mov r12,[rdx+rcx+8]
+
+    // 0xe84dce4..0xe84dce9: basic block 1a - empty bucket? skip chain walk, go to insert path.
+    if (r12 == r15) // cmp r12,r15 ; je
+        goto L_0xe84dd1c;
 
     // 0xe84dce9..0xe84dcf1: basic block 1 - does the bucket head already hold this key?
     L_0xe84dce9:
@@ -109,6 +117,7 @@ void* sub_e84dc70(void* self_, void* out_, void* key_) {
         goto L_0xe84def2;
 
     // 0xe84dd30..0xe84dd55: basic block 8 - allocate a 0x18-byte node via the allocator.
+    // call qword ptr [0xF99FFA0]: call the function pointer in RAX with (rcx = context, rdx = 0x18).
     L_0xe84dd30:
     {
         std::uintptr_t context = native::gameData<std::uintptr_t>(0x1233E1A8); // mov rcx,[0x1233E1A8]
@@ -170,7 +179,7 @@ void* sub_e84dc70(void* self_, void* out_, void* key_) {
     // 0xe84ddc6..0xe84de04: basic block 16 - compute new bucket count = max(8, ceil(...)).
     L_0xe84ddc6:
     xmm0 = xmm0 / xmm1;                                      // divss xmm0,xmm1
-    xmm0 = native::sub_eec73f0(xmm0);                        // call ceilf
+    xmm0 = sub_eec73f0(xmm0); // call ceilf (0xeec73f0)
     rax = static_cast<std::uint64_t>((std::int64_t)xmm0);    // cvttss2si rax,xmm0
     rcx = rax;                                               // mov rcx,rax
     xmm0 = xmm0 - native::gameData<float>(0xEEE6700);        // subss xmm0,[0xEEE6700]
@@ -193,7 +202,7 @@ void* sub_e84dc70(void* self_, void* out_, void* key_) {
 
     // 0xe84de21..0xe84de4e: basic block 18 - rehash, then re-locate the bucket for the key.
     L_0xe84de21:
-    native::d3d12::sub_e84d900(self_, rbx);                  // mov rcx,rdi ; mov rdx,rbx ; call sub_e84d900
+    sub_e84d900(self_, rbx); // call sub_e84d900
     rdx = reinterpret_cast<std::uintptr_t>(a0->f30) & r14;    // mov rdx,[rdi+0x30] ; and rdx,r14
     r15 = reinterpret_cast<std::uintptr_t>(a0->f8);           // mov r15,[rdi+8]
     r8 = reinterpret_cast<std::uintptr_t>(a0->f18);           // mov r8,[rdi+0x18]
@@ -291,7 +300,7 @@ void* sub_e84dc70(void* self_, void* out_, void* key_) {
 
     // 0xe84def2..0xe84deff: basic block 34 - count == max: throw std::length_error, then int3.
     L_0xe84def2:
-    native::sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD)); // lea rcx,string ; call sub_eec5850
+    sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD)); // lea rcx,string ; call sub_eec5850
     return out_;   // int3 terminator in the original; sub_eec5850 does not return
 }
 

@@ -2,18 +2,17 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_5667860.h (rewritten: packed sub_5667860_state struct, offsetof static_asserts, signature)
-- src/client/features/render/native/helpers/sub_5667860.cpp (rewritten: full lifted body, LIFT_FN registry, do_alloc lambda, boundary decls)
-- docs/functions/5667860.md (appended ## Reversed source (complete))
+- docs/functions/5667860.md (appended `## Reversed source (complete)`)
+- docs/progress/oc_U-EX5.5667860.md (this result)
+- src/client/features/render/native/helpers/sub_5667860.h (unchanged on disk; verified state layout with per-field offsetof static_asserts)
+- src/client/features/render/native/helpers/sub_5667860.cpp (unchanged on disk; verified complete lift with a // 0x.. range on every block)
 
 ## LIFTCHECK
 GATE OK 0x5667860
-=== cppsyntax .../sub_5667860.cpp ===
-.../sub_5667860.cpp: OK (syntax)
-=== liftcheck 0x5667860 ===
 LIFTCHECK OK 0x5667860
+EQUIV SAME 0x5667860 cov 67% inputs 50/60
 
 ## UNRESOLVED CALL
 none
 
-## CLOSES? YES
+CLOSES? YES

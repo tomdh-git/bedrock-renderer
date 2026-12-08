@@ -9,11 +9,11 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+
+// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_bc353b0_rcx {
     void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xbc353e2:W, 0xbc35497:W, 0xbc3549f:W, 0xbc354a7:W, 0xbc35604:R, 0xbc35698:R)
@@ -61,9 +61,6 @@ struct sub_bc353b0_rcx {
 #pragma pack(pop)
 
 // Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_rdx {
     void* f0[2];   // // +0x00: void*[2] R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xbc353df:R, 0xbc35494:R, 0xbc3549c:R)
@@ -73,9 +70,6 @@ struct sub_bc353b0_rdx {
 #pragma pack(pop)
 
 // Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_r8 {
     void* f0[2];   // // +0x00: void*[2] R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xbc35412:R, 0xbc355ad:R, 0xbc355dc:R)
@@ -93,9 +87,6 @@ struct sub_bc353b0_r8 {
 #pragma pack(pop)
 
 // Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_r9 {
     std::uint8_t pad0x00[0x124];   // +0x00..+0x123 padding (no observed access)
@@ -121,9 +112,6 @@ struct sub_bc353b0_r9 {
 #pragma pack(pop)
 
 // Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_r13 {
     std::uint8_t pad0x00[0x1];   // +0x00..+0x00 padding (no observed access)
@@ -134,9 +122,6 @@ struct sub_bc353b0_r13 {
 #pragma pack(pop)
 
 // Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_rax {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R/W  (R/W cited: 0xbc355e0:W, 0xbc35703:R)
@@ -146,9 +131,6 @@ struct sub_bc353b0_rax {
 #pragma pack(pop)
 
 // Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_rbp {
     std::uint64_t f0;   // // +0x00: std::uint64_t W  (R/W cited: 0xbc353cb:W)
@@ -159,9 +141,6 @@ struct sub_bc353b0_rbp {
 #pragma pack(pop)
 
 // Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc353b0_rsp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)

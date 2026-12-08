@@ -68,8 +68,8 @@ FrameGraphNode* sub_56cca60(FrameGraphNode* node, const FrameGraphInitParams* pa
     L_0x56cca60:;
     // Save xmm6 (callee-saved) - movaps [rbp-0x10],xmm6
     // Exception frame marker - mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
-    // Copy flags from params to node vtable slot (low 32 bits)
-    rsi->vtable = reinterpret_cast<void*>(static_cast<uintptr_t>(params->flags));
+    // Copy flags from params to node+0 (low 32 bits only; high dword preserved)
+    *reinterpret_cast<std::uint32_t*>(rsi) = params->flags;
     // Zero out list_next and list_prev (16 bytes at +0x8)
     rsi->list_next = nullptr;
     rsi->list_prev = nullptr;
@@ -125,8 +125,8 @@ FrameGraphNode* sub_56cca60(FrameGraphNode* node, const FrameGraphInitParams* pa
     rsi->pool_limit = 7;
     // Pool chunk size = 8
     rsi->pool_chunk_size = 8;
-    // Node vtable = 0x3F800000 (1.0f as uint32_t)
-    rsi->vtable = reinterpret_cast<void*>(0x3F800000);
+    // Node+0 = 0x3F800000 (1.0f as uint32_t, low dword only)
+    *reinterpret_cast<std::uint32_t*>(rsi) = 0x3F800000;
     // Allocate second block: 0x80 bytes
     allocator_obj = native::gameData<void*>(0x1233E1A8);
     global_allocator_vtable = *reinterpret_cast<void***>(allocator_obj);
@@ -236,8 +236,8 @@ FrameGraphNode* sub_56cca60(FrameGraphNode* node, const FrameGraphInitParams* pa
     L_0x56ccb46:;
     // Set node's pool_next to the new block (rbx)
     rsi->pool_next = rbx;
-    // pool_prev = rbx - 0x80 (start of allocated chunk)
-    pool_base = reinterpret_cast<std::uint64_t>(rbx) - 0x80;
+    // pool_prev/cursor = rbx + 0x80 (rax after sub rax, -0x80)
+    pool_base = reinterpret_cast<std::uint64_t>(rbx) + 0x80;
     rsi->pool_prev = reinterpret_cast<void*>(pool_base);
     rsi->pool_cursor = pool_base;
     // Initialize the new block's 16 qwords (0x0 to 0x78) to rdi (sentinel)

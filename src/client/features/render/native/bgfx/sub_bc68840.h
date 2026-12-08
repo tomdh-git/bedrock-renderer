@@ -58,8 +58,8 @@ static_assert(offsetof(HandleEntry, cleared0x18) == 0x18, "sub_bc68840: handle c
 static_assert(offsetof(HandleEntry, flag0x20) == 0x20, "sub_bc68840: handle flag byte at +0x20");
 static_assert(sizeof(HandleEntry) == 0x28, "sub_bc68840: handle entry size 0x28");
 
-// bool sub_bc68840(std::uintptr_t* ctx /*rcx*/, std::uint8_t mode /*dl*/, std::uint8_t* outSignaled /*r8*/) returns al
-bool sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
+// unsigned char sub_bc68840(std::uintptr_t* ctx /*rcx*/, std::uint8_t mode /*dl*/, std::uint8_t* outSignaled /*r8*/) returns al
+unsigned char sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
 Footprint sub_bc68840_footprint(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
 
 } // namespace native

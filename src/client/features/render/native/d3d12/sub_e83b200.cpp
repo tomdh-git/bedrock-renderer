@@ -152,15 +152,15 @@ extern "C" std::uint64_t sub_e83b200(void* a0, std::uint64_t count) {
                     void* allocator = native::gameData<void*>(0x12ADF800);
                     const void* strPtr = reinterpret_cast<const void*>(native::imageBase() + 0xF7CC762);
                     void* allocated = allocFn(allocator, 0, 0x18, 8, strPtr, 0);
-                    std::memset(allocated, 0, 0x18);
-                    *reinterpret_cast<std::uint64_t*>(static_cast<unsigned char*>(allocated) + 0x10) = 0u;
+                    auto* ap = static_cast<unsigned char*>(allocated);
+                    for (std::size_t zi = 0; zi < 0x18; ++zi) ap[zi] = 0;
                     hdr = reinterpret_cast<std::uint64_t>(allocated);
                     *hdrSlot = hdr;
                 }
                 // 0xe83b29a..0xe83b2a1
                 std::uint64_t used = *reinterpret_cast<std::uint64_t*>(hdr + 0x10);
-                rbx -= used;
-                if (rbx > 0u) {
+                if (rbx > used) {
+                    rbx -= used;
                     // 0xe83b2a7..0xe83b2bd
                     std::uint64_t cur = *reinterpret_cast<std::uint64_t*>(hdr + 0x08);
                     std::uint64_t* r14p = reinterpret_cast<std::uint64_t*>(cur ? cur + 0x2000u : hdr + 0x08);

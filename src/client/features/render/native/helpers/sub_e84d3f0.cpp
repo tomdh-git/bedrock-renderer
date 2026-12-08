@@ -164,7 +164,7 @@ void sub_e84d3f0(void* start, void* end, void* output, void* unused) noexcept {
                 // slot and never name the dispatch routine.
                 int r14d = ebx + 1;
                 long long r8_arg = (long long)(int)r14d;
-                void* target = reinterpret_cast<void**>(g_12adf800)[1];
+                void* target = reinterpret_cast<void**>(*reinterpret_cast<void**>(g_12adf800))[1];
                 using EeaCall = void* (*)(void*, void*, long long, int, long long, int);
                 void* r15 = reinterpret_cast<EeaCall>(target)(g_12adf800, rdx, r8_arg, 0, 0, 0);
 

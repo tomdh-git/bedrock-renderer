@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x6be16b0` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x6be16b0`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX7.6be16b0: lift the function at 0x6be16b0 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The earlier lift passes the gate but is wrong; fix src/client/features/render/native/helpers/sub_6be16b0.cpp. (1) data_slot_ptr returns the ADDRESS of a data slot. 'mov rcx,[0x1233E1A8]' loads the VALUE: obj = native::gameData<void*>(0x1233E1A8); vtable = *(void***)obj; fn = vtable[1]. The code skips one dereference. (2) Those guarded calls pass rcx=obj and rdx=the listed register: fn(obj, rbx_val), not fn(rbx_val); check every such call's arguments against the listing. (3) Stack writes like [rsp+0x20] are locals or the 5th argument: never write them to self-0x60 or any address derived from self. (4) [rbp+0x90/0x98/0xa0] must be traced to where they come from (arguments or earlier stores), not left as placeholder locals. Keep replies small.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: checked by hand against the listing: at 0x6be20d3 the argument of sub_9bc830 is rbx = size+0x27 (set at 0x6be1782); the lift sets rbx_val there but passes the unrelated variable rbx.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -27,7 +32,7 @@ X4.6760560		lifted header: src/client/features/render/native\helpers\sub_6760560
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x6be16b0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6be16b0.md:c137aa51519aeb460e522303984ba44b05525e1124d4329750203cd20a4ba98e,liftsrc=sub_6be16b0.cpp:e261705c3f0dc1fb0e57a26f32c78f32487dba73b1e1b871d46cffc5e5a3bf79,liftsrc=sub_6be16b0.h:b841d24c2428ca76cd70b03e7c27c7fa1bcdd3d09b768ac52b472f5c57f76d93,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6be16b0.md:e49fe480fc43737595baa4c0783d442a17d9f6046814e9c018003d1dab8f2575,liftsrc=sub_6be16b0.cpp:cdffd7ec54bfdfec1c256028b8e4dea3ec8da1d4890114ab7c0923f936ab0ebe,liftsrc=sub_6be16b0.h:aa6590cb1400b745f8970d9e19f96f33da21a090cee36c37fc96470c88b669c9,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x6be16b0
@@ -834,7 +839,7 @@ loc_6be2319:  ; from 6be2301
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  bc60100.md  size 0x631  callees~100  trust [derived]
+  bc60100.md  size 0x631  callees~99  trust [derived]
   dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\bc60100.md
 
 ## KNOWN FACTS [derived]
@@ -1186,7 +1191,7 @@ static_assert(offsetof(sub_6be16b0_rsp, f80) == 0x80, "sub_0x6be16b0 rsp+0x80 fi
 static_assert(sizeof(sub_6be16b0_rsp) >= 0x81, "sub_0x6be16b0 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI) - exact argument and return types [open].
-uintptr_t sub_6be16b0(void* self);
+uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);
 
 } // namespace native::helpers
 
@@ -1232,14 +1237,14 @@ LIFT_FN(sub_6be16b0, "sub_6be16b0", 0x6be16b0, sub_6be16b0, nullptr);
 extern "C" void sub_6b87e00(void*, void*);
 extern "C" void sub_6be2190(void*);
 extern "C" void sub_6be2340(void*, void*);
-extern "C" void sub_e935700(uint64_t, uint64_t, void*, void*);
+extern "C" void sub_e935700(void*, uint64_t);
 extern "C" void sub_75740(void*);
 
 // Allocator boundary (native_boundary.tsv).
 extern "C" void* sub_9bc830(uint64_t size);
 
-// Lift-set callee (already lifted).
-extern "C" void sub_6760560(void*, void*, uint64_t);
+// Lift-set callee (already lifted). x64 ABI: rcx=self, rdx=size(uint64), r8=src start, r9=src end.
+extern "C" uintptr_t sub_6760560(void* self, uint64_t size, void* src_start, void* src_end);
 
 // Offsetof static_assert layout checks (fail check if missing).
 static_assert(offsetof(sub_6be16b0_rcx, f0) == 0x0, "sub_0x6be16b0 rcx+0x0 field");
@@ -1358,12 +1363,7 @@ static_assert(offsetof(sub_6be16b0_rbp, fa0) == 0xa0, "sub_0x6be16b0 rbp+0xa0 fi
 static_assert(offsetof(sub_6be16b0_rsp, f20) == 0x20, "sub_0x6be16b0 rsp+0x20 field");
 static_assert(offsetof(sub_6be16b0_rsp, f80) == 0x80, "sub_0x6be16b0 rsp+0x80 field");
 
-// Helpers for guarded indirect-call data slots (image-relative, never fixed addresses).
-static inline void* data_slot_ptr(uintptr_t rva) {
-    return reinterpret_cast<void*>(native::imageBase() + rva);
-}
-
-uintptr_t sub_6be16b0(void* self) {
+uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6) {
     // All function locals (declared once to avoid goto-initialization conflicts).
     sub_6be16b0_rcx* a0 = (sub_6be16b0_rcx*)self;
     uint64_t rax = 0, r13 = 0, r9 = 0, r15 = 0, r10 = 0, r10b = 0, rdx = 0, rcx = 0, r8 = 0;
@@ -1380,31 +1380,38 @@ uintptr_t sub_6be16b0(void* self) {
     void* rcx7 = nullptr, *rcx8 = nullptr, *rcx9p = nullptr, *rcx10 = nullptr, *rcx11 = nullptr;
     void* rcx12 = nullptr, *r8a = nullptr, *r9b = nullptr, *r8c = nullptr;
     void* rsi2 = nullptr, *r12c = nullptr, *r12d = nullptr, *alloc = nullptr, *alloc2 = nullptr;
-    void* ret = nullptr, *data_1233e1a8 = nullptr, *slot2 = nullptr, *r9c = nullptr;
-    void** vt0 = nullptr, **vt0b = nullptr;
-    void* fn8 = nullptr, *fn8b = nullptr;
+    void* ret = nullptr, *r9c = nullptr;
     uint8_t cl = 0;
     uint32_t ecx11 = 0, edx11 = 0, r8d11 = 0, r9d11 = 0;
     __m128 xmm6 = _mm_setzero_ps();
     __m128 xmm0, xmm1, mx0, mx1, mx2, mx3, mx4, my0, my1, my2, my3, my4;
     uint8_t* dst = nullptr;
-    using FnThunk = void* (*)(uint64_t);
+    uint64_t rsp_0x20 = 0;   // local stack slot [rsp+0x20] == [rbp-0x60]
+    using FnThunk = void* (*)(void*, uint64_t);
     using FnSlot = void (*)(uint64_t, uint64_t, uint64_t, uint64_t);
     FnThunk thunk = nullptr, thunkb = nullptr;
     FnSlot fslot = nullptr;
+
+    // Entry register map: rcx=self, rdx=a1, r8=a2, r9=a3; [rbp+0x90]=a4, [rbp+0x98]=a5, [rbp+0xa0]=a6.
+    rsi = a1;          // mov rsi,rdx
+    r12 = a2;          // mov r12,r8
+    rdi = a3;          // mov rdi,r9
+    rcx = (uint64_t)(uintptr_t)a4;   // [rbp+0x90] arg
+    r8  = (uint64_t)(uintptr_t)a5;   // [rbp+0x98] arg
+    r8a = a6;          // [rbp+0xa0] arg
 
     // 0x6be16b0..0x6be1746: basic block 0
     L_0x6be16b0:;
     rax = (uint64_t)(uintptr_t)a0->f0;                                    // mov rax,[rcx]
     r13 = (uint64_t)(uintptr_t)a0->f8;                                    // mov r13,[rcx+8]
     r13 -= rax;                                      // sub r13,rax
-    r13 >>= 3;                                       // sar r13,3
+    r13 = (uint64_t)((int64_t)r13 >> 3);             // sar r13,3
     r13 *= 0x21CFB2B78C13521DULL;                    // imul r13,r10
     r13 += 1;                                        // inc r13
     st18 = (uint64_t)self;                           // mov [rbp-0x18],rcx
     r9 = (uint64_t)(uintptr_t)a0->f10;                                    // mov r9,[rcx+0x10]
     r9 -= rax;                                       // sub r9,rax
-    r9 >>= 3;                                        // sar r9,3
+    r9 = (uint64_t)((int64_t)r9 >> 3);               // sar r9,3
     r9 *= 0x21CFB2B78C13521DULL;                     // imul r9,r10
     r15 = r9;                                        // mov r15,r9
     r15 >>= 1;                                       // shr r15,1
@@ -1413,16 +1420,16 @@ uintptr_t sub_6be16b0(void* self) {
     r10b -= r15;                                     // sub r10,r15
     r15 += r9;                                       // add r15,r9
     if (r15 <= r13) r15 = r13;                       // cmovbe r15,r13
-    if (r9 > r10b) r15 = 0x9A90E7D95BC60AULL;        // cmova r15,rcx
+    if (r9 > r10b) r15 = 0x9A90E7D95BC609ULL;        // cmova r15,rcx (rcx=0x9A90E7D95BC609)
     if (r15 >= 0x9A90E7D95BC60AULL) goto L_0x6be20f9;// jae 0x6BE20F9
     goto L_0x6be1746;
 
     // 0x6be1746..0x6be1778: basic block 1
     L_0x6be1746:;
-    r12 = nullptr;                                   // mov r12,r8 (r8 = arg a2 at entry)
-    r14 = nullptr;                                   // mov r14,rdx (rdx = arg a1 at entry)
-    rcx = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);      // [rbp+0x90] placeholder
-    r8 = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);       // [rbp+0x98] placeholder
+    r12 = a2;                                        // mov r12,r8
+    r14 = a1;                                        // mov r14,rdx
+    rcx = (uint64_t)(uintptr_t)a4;                   // [rbp+0x90] arg
+    r8 = (uint64_t)(uintptr_t)a5;                    // [rbp+0x98] arg
     rsi = r14;                                       // mov rsi,rdx
     rsi_sub = (uint64_t)rsi - rax;                   // sub rsi,rax
     rdx = r15 * 0x1A8ULL;                            // imul rdx,r15,0x1A8
@@ -1440,42 +1447,44 @@ uintptr_t sub_6be16b0(void* self) {
     L_0x6be177e:;
     st0 = (uint64_t)rdi;                             // mov [rbp],rdi  (rdi = arg a3 at entry)
     rbx_val = rdx + 0x27;                            // lea rbx,[rdx+0x27]
-    data_1233e1a8 = data_slot_ptr(0x1233E1A8);       // mov rcx,[0x1233E1A8]
-    vt0 = *(void***)data_1233e1a8;                   // mov rax,[rcx]
-    fn8 = *(void**)((uint8_t*)vt0 + 8);              // mov rax,[rax+8]
-    thunk = reinterpret_cast<FnThunk>(fn8);          // call qword ptr [0xF99FFA0] (slot=sub_eea6040)
-    ret = thunk(rbx_val);                            // mov rdx,rbx ; call
+    {
+        void* obj = native::gameData<void*>(0x1233E1A8);   // mov rcx,[0x1233E1A8]
+        void** vt = *(void***)obj;                         // mov rax,[rcx]
+        void* fn = vt[1];                                  // mov rax,[rax+8]
+        thunk = reinterpret_cast<FnThunk>(fn);             // call qword ptr [0xF99FFA0] (slot=sub_eea6040)
+        ret = thunk(obj, rbx_val);                         // mov rdx,rbx ; call fn(obj, rdx)
+    }
     rdi = ret;                                       // mov rdi,rax
     if (ret == nullptr) goto L_0x6be20d3;            // je 0x6BE20D3
     goto L_0x6be17a9;
 
     // 0x6be17a9..0x6be17cc: basic block 4
     L_0x6be17a9:;
-    rbxp = (uint64_t)rdi;                            // mov rbx,rdi
-    rbxp += 0x27;                                    // add rbx,0x27
-    rbxp &= 0xFFFFFFFFFFFFFFE0ULL;                   // and rbx,0xFFFFFFFFFFFFFFE0
-    *(void**)(uintptr_t)(rbxp - 8) = rdi;          // mov [rbx-8],rdi  (store pointer value)
+    rbx = (uint64_t)rdi;                             // mov rbx,rdi
+    rbx += 0x27;                                     // add rbx,0x27
+    rbx &= 0xFFFFFFFFFFFFFFE0ULL;                    // and rbx,0xFFFFFFFFFFFFFFE0
+    *(void**)(uintptr_t)(rbx - 8) = rdi;           // mov [rbx-8],rdi  (store pointer value)
     rdi = (void*)st0;                                // mov rdi,[rbp]
-    rcx = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);      // [rbp+0x90]
-    r8 = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);       // [rbp+0x98]
     goto L_0x6be180f;
 
     // 0x6be17cc..0x6be17f6: basic block 5
     L_0x6be17cc:;
-    data_1233e1a8 = data_slot_ptr(0x1233E1A8);       // mov rcx,[0x1233E1A8]
-    vt0b = *(void***)data_1233e1a8;                  // mov rax,[rcx]
-    fn8b = *(void**)((uint8_t*)vt0b + 8);            // mov rax,[rax+8]
-    thunkb = reinterpret_cast<FnThunk>(fn8b);        // call qword ptr [0xF99FFA0]
-    rbx2 = (uint64_t)thunkb(0);                      // mov rbx,rax
-    if (rbx2 != 0) goto L_0x6be180f;                 // jne short 0x6BE180F
+    {
+        void* obj = native::gameData<void*>(0x1233E1A8);   // mov rcx,[0x1233E1A8]
+        void** vt = *(void***)obj;                         // mov rax,[rcx]
+        void* fn = vt[1];                                  // mov rax,[rax+8]
+        thunkb = reinterpret_cast<FnThunk>(fn);            // call qword ptr [0xF99FFA0]
+        rbx = (uint64_t)thunkb(obj, st8);                  // mov rbx,rax  call fn(obj, size)
+    }
+    if (rbx != 0) goto L_0x6be180f;                  // jne short 0x6BE180F
     goto L_0x6be17f6;
 
     // 0x6be17f6..0x6be180d: basic block 6
     L_0x6be17f6:;
-    rcx = st8 - 8;                                   // mov rcx,[rbp-8]
+    rcx = st8;                                       // mov rcx,[rbp-8]
     alloc = sub_9bc830(rcx);                         // call 0x9BC830
-    r8 = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);       // [rbp+0x98]
-    rcx = (uint64_t)(uintptr_t)reinterpret_cast<void*>(0);      // [rbp+0x90]
+    r8 = (uint64_t)(uintptr_t)a5;                    // [rbp+0x98]
+    rcx = (uint64_t)(uintptr_t)a4;                   // [rbp+0x90]
     goto L_0x6be180d;
 
     // 0x6be180d..0x6be180f: basic block 7
@@ -1494,8 +1503,7 @@ uintptr_t sub_6be16b0(void* self) {
     st28 = rax2;                                     // mov [rbp-0x28],rax
     st20 = rax2;                                     // mov [rbp-0x20],rax
     {
-        sub_6be16b0_r8* r8s = (sub_6be16b0_r8*)(uintptr_t)r8;
-        rax3 = (int64_t)r8s->f0;                     // movsxd rax,[r8]
+        rax3 = (uint64_t)(int64_t)*(int32_t*)(uintptr_t)r8; // movsxd rax,[r8]
     }
     {
         sub_6be16b0_rcx* rcxs = (sub_6be16b0_rcx*)(uintptr_t)rcx;
@@ -1531,18 +1539,17 @@ uintptr_t sub_6be16b0(void* self) {
     }
     _mm_storeu_ps((float*)(uintptr_t)(dst + 0x2C), xmm1); // movups [rbx+rsi+0x2C],xmm0
     rcx3 = (void*)(rbx + rsi_sub + 0x40);            // lea rcx,[rbx+rsi] ; add rcx,0x40
-    sub_6b87e00(rcx3, self);                         // call 0x6B87E00
+    sub_6b87e00(rcx3, r12);                          // call 0x6B87E00 (rdx=r12=a2)
     rcx4 = (void*)(rbx + rsi_sub + 0x190);           // lea rcx,[rbx+rsi] ; add rcx,0x190
     _mm_storeu_ps((float*)rcx4, xmm6);               // movups [rbx+rsi+0x190],xmm0
     *(uint64_t*)(uintptr_t)((uint8_t*)rcx4 + 0x10) = 0; // mov qword ptr [rbx+rsi+0x1A0],0
-    r8a = reinterpret_cast<void*>(0);                // [rbp+0xA0]
-    r9b = (void*)((uint8_t*)(uintptr_t)r8a + 8);                // lea r9,[r8+8]
     {
-        sub_6be16b0_r8* r8p = (sub_6be16b0_r8*)(uintptr_t)r8a;
+        sub_6be16b0_r8* r8p = (sub_6be16b0_r8*)(uintptr_t)a6;  // [rbp+0xA0]
+        r9b = (void*)((uint8_t*)r8p + 8);            // lea r9,[r8+8]
         rdxb = (uint64_t)(uintptr_t)r8p->f8 - (uint64_t)(uintptr_t)r8p->f0; // mov rdx,[r8+8] ; sub rdx,[r8]
     }
     rdxb >>= 6;                                      // sar rdx,6
-    sub_6760560(r8a, r9b, rdxb);                    // call 0x6760560
+    sub_6760560((void*)(uintptr_t)rcx4, rdxb, a6, r9b); // call 0x6760560: rcx=&elem[0x190], rdx=count, r8=a6, r9=a6+8
     rax6 = (uint64_t)(rbx + rsi_sub);                // lea rax,[rbx+rsi]
     st28 = rax6;                                     // mov [rbp-0x28],rax
     {
@@ -1578,7 +1585,7 @@ uintptr_t sub_6be16b0(void* self) {
     rcx5 = r12c;
     rdx5v = (uint64_t)r15b;
     sub_6be2340(rcx5, (void*)rdx5v);                         // call 0x6BE2340
-    rax7 = (uint64_t)((uint8_t*)r15b + 0x160);
+    rax7 = *(uint64_t*)(uintptr_t)((uint8_t*)r15b + 0x160);
     *(uint64_t*)(uintptr_t)((uint8_t*)r15b + 0x160) = 0; // mov qword ptr [r15+0x160],0
     mx4 = _mm_loadu_ps((float*)((uint8_t*)r15b + 0x150));
     _mm_storeu_ps((float*)((uint8_t*)r15b + 0x150), xmm6);
@@ -1623,7 +1630,7 @@ uintptr_t sub_6be16b0(void* self) {
     rcx6 = r15c;
     rdx6v = (uint64_t)r14c;
     sub_6be2340(rcx6, (void*)rdx6v);                         // call 0x6BE2340
-    rax9 = (uint64_t)((uint8_t*)r14c + 0x160);
+    rax9 = *(uint64_t*)(uintptr_t)((uint8_t*)r14c + 0x160);
     *(uint64_t*)(uintptr_t)((uint8_t*)r14c + 0x160) = 0; // mov qword ptr [r14+0x160],0
     my4 = _mm_loadu_ps((float*)((uint8_t*)r14c + 0x150));
     _mm_storeu_ps((float*)((uint8_t*)r14c + 0x150), xmm6);
@@ -1659,10 +1666,14 @@ uintptr_t sub_6be16b0(void* self) {
     {
         sub_6be16b0_rax* s = (sub_6be16b0_rax*)(uintptr_t)r15c;
         float* w = (float*)rcx7;
-        w[-0x160 / 4] = s->f30[1];
-        w[-0x170 / 4] = s->f20[1];
-        w[-0x180 / 4] = s->f10[1];
-        w[-0x190 / 4] = *(float*)&s->f0[1];
+        __m128 q0 = _mm_loadu_ps((float*)&s->f0);
+        __m128 q1 = _mm_loadu_ps((float*)&s->f10);
+        __m128 q2 = _mm_loadu_ps((float*)&s->f20);
+        __m128 q3 = _mm_loadu_ps((float*)&s->f30);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x190), q0);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x180), q1);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x170), q2);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x160), q3);
         w[-0x150 / 4] = s->f40;
         w[-0x14C / 4] = s->f44;
         w[-0x148 / 4] = s->f48;
@@ -1733,33 +1744,27 @@ uintptr_t sub_6be16b0(void* self) {
         w[-0x44 / 4]  = s->f14c;
         w[-0x40 / 4]  = s->f150[0];
         w[-0x3C / 4]  = s->f150[1];
-        w[-0x38 / 4]  = s->f160;
-        w[-0x34 / 4]  = s->f164;
-        w[-0x30 / 4]  = s->f168;
-        w[-0x2C / 4]  = s->f16c;
-        w[-0x28 / 4]  = s->f170;
-        w[-0x24 / 4]  = s->f174;
-        w[-0x20 / 4]  = s->f178;
-        w[-0x1C / 4]  = s->f17c;
-        w[-0x18 / 4]  = s->f180;
-        w[-0x14 / 4]  = s->f184;
-        w[-0x10 / 4]  = s->f188;
-        w[-0xC / 4]   = s->f18c;
-        float f190f, f198f;
-        memcpy(&f190f, &s->f190, 4);
-        memcpy(&f198f, &s->f198, 4);
-        w[-8 / 4] = f190f;
-        w[-4 / 4] = f198f;
-        *(float*)((uint8_t*)rcx7 + 0) = 0.0f;                  // movups [rcx],xmm6
+        w[-0x30 / 4] = s->f160;
+        w[-0x2C / 4] = s->f164;
+        w[-0x28 / 4] = s->f168;
+        w[-0x24 / 4] = s->f16c;
+        w[-0x20 / 4] = s->f170;
+        w[-0x1C / 4] = s->f174;
+        w[-0x18 / 4] = s->f178;
+        w[-0x14 / 4] = s->f17c;
+        w[-0x10 / 4] = s->f180;
+        w[-0xC / 4]  = s->f184;
+        w[-0x8 / 4]  = s->f188;
+        w[-0x4 / 4]  = s->f18c;
+        _mm_storeu_ps((float*)rcx7, xmm6);                     // movups [rcx],xmm6
         *(uint64_t*)(uintptr_t)((uint8_t*)rcx7 + 0x10) = 0;   // mov qword ptr [rcx+0x10],0
         r12d = (void*)((uint8_t*)r15c + 0x198);    // lea r12,[r15+0x198]
         rdx7 = s->f198 - s->f190;                   // mov rdx,[r15+0x198] ; sub rdx,[r15+0x190]
         rdx7 >>= 6;                                 // sar rdx,6
         st0 = (uint64_t)rcx7;                       // mov [rbp],rcx
         r9c = r12d;
-        sub_6760560(rcx7, r9c, rdx7);               // call 0x6760560
-        rcx8 = (void*)st0;
-        rcx8 = (void*)((uint8_t*)rcx8 + 0x1A8);     // add rcx,0x1A8
+        sub_6760560(rcx7, rdx7, (void*)((uint8_t*)r15c + 0x190), r12d); // call 0x6760560: rcx=dest, rdx=count, r8=r15+0x190, r9=r15+0x198
+        rcx7 = (void*)((uint8_t*)(uintptr_t)st0 + 0x1A8); // add rcx,0x1A8
         r12d = (void*)((uint8_t*)r12d + 0x10);      // add r12,0x10
         r15c = r12d;                                // mov r15,r12
         if ((uint64_t)r12d != (uint64_t)r14c) goto L_0x6be1a50; // cmp r12,r14 ; jne 0x6BE1A50
@@ -1797,7 +1802,7 @@ uintptr_t sub_6be16b0(void* self) {
     // 0x6be2000..0x6be2017: basic block 24
     L_0x6be2000:;
     rdi4 = (void*)((uint8_t*)r14d + 0x190);          // lea rdi,[r14+0x190]
-    sub_e935700((uint64_t)rdi4, 0, nullptr, nullptr);// call 0xE935700
+    sub_e935700((void*)rcx9p, rdx8);                 // call 0xE935700 (rcx=allocation base, rdx=size)
     _mm_storeu_ps((float*)rdi4, xmm6);               // movups [rdi],xmm6
     *(uint64_t*)(uintptr_t)((uint8_t*)rdi4 + 0x10) = 0; // mov qword ptr [rdi+0x10],0
     goto L_0x6be2017;
@@ -1870,7 +1875,7 @@ uintptr_t sub_6be16b0(void* self) {
     // 0x6be208c..0x6be2094: basic block 34
     L_0x6be208c:;
     rcx10 = (void*)r14d;                             // mov rcx,r14
-    sub_e935700((uint64_t)rcx10, 0, nullptr, nullptr);// call 0xE935700
+    sub_e935700((void*)rcx10, rdx9);                 // call 0xE935700 (rcx=allocation base, rdx=size)
     goto L_0x6be2094;
 
     // 0x6be2094..0x6be20d3: basic block 35
@@ -1890,29 +1895,29 @@ uintptr_t sub_6be16b0(void* self) {
         sub_6be16b0_r13* r13f = (sub_6be16b0_r13*)r13loc;
         r13f->f10 = rax14;                           // mov [r13+0x10],rax
     }
-    rcx11 = (void*)((uint8_t*)self + 0x40);          // lea rcx,[rbp-0x40] (rbp=self+0x80 -> rbp-0x40=self+0x40)
-    sub_6be2190(rcx11);                              // call 0x6BE2190
-    return (uintptr_t)0;                             // movaps xmm6,[rbp+0x10] ; add rsp,0xA8 ; pop... ; ret
+    {
+        uint64_t fnGuard[5] = { st40, st38, st30, st28, st20 };
+        sub_6be2190(fnGuard);                        // call 0x6BE2190(&guard at rbp-0x40)
+    }
+    return (uintptr_t)(st8 + rbx);                   // rax at the call/ret = st8 + rbx
 
     // 0x6be20d3..0x6be20e0: basic block 36
     L_0x6be20d3:;
     rcx12 = (void*)rbx;                              // mov rcx,rbx
-    sub_9bc830(0);                                   // call 0x9BC830
+    sub_9bc830(rbx);                                 // call 0x9BC830 (size+0x27)
     goto L_0x6be17a9;
 
     // 0x6be20e0..0x6be20f9: basic block 37
     L_0x6be20e0:;
-    *(uint64_t*)(uintptr_t)((uint8_t*)self - 0x60) = 0; // mov qword ptr [rsp+0x20],0 (rsp=self-0x80)
+    rsp_0x20 = 0;                                    // mov qword ptr [rsp+0x20],0  -> local stack slot [rbp-0x60]
     ecx11 = 0; edx11 = 0; r8d11 = 0; r9d11 = 0;
-    slot2 = data_slot_ptr(0xF9A8C78);                // call qword ptr [0xF9A8C78]
-    fslot = reinterpret_cast<FnSlot>(*(void**)slot2);
+    fslot = reinterpret_cast<FnSlot>(native::gameData<void*>(0xF9A8C78));  // call qword ptr [0xF9A8C78] reads value
     fslot(0, 0, 0, 0);
     goto L_0x6be20f9;
 
     // 0x6be20f9..0x6be20ff: basic block 38
     L_0x6be20f9:;
-    sub_75740(nullptr);                              // call 0x75740
-    __debugbreak();                                  // int3
+    sub_75740((void*)(uintptr_t)0x9A90E7D95BC60AULL); // call 0x75740 (rcx=max_size+1)
     return 0;
 }
 

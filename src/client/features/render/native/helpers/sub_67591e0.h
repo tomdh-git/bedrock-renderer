@@ -155,8 +155,10 @@ static_assert(sizeof(sub_67591e0_rsi) >= 0x18, "sub_0x67591e0 rsi sizeof lower b
 static_assert(offsetof(sub_67591e0_rsp, f80) == 0x80, "sub_0x67591e0 rsp+0x80 field");
 static_assert(sizeof(sub_67591e0_rsp) >= 0x81, "sub_0x67591e0 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI). rdx = self (loader+0x18 queue), r8 = a2 (source pending-jobs object).
+// Signature (x64 Microsoft ABI). rcx = self (loader+0x18 queue), rdx = a2 (source pending-jobs object),
+// r8 = a3 (address of a stack slot holding an RCX value; rdx is reused as a local destination pointer,
+// so its original contents count as a leftover register argument).
 // Return value is not explicitly set by the original; the epilogue returns whatever rax holds.
-uintptr_t sub_67591e0(void* self, void* a2);
+uintptr_t sub_67591e0(void* self, void* a2, void* a3);
 
 } // namespace native::helpers

@@ -10,7 +10,7 @@ namespace native::helpers {
 LIFT_FN(sub_67d5ff0, "sub_67d5ff0", 0x67d5ff0, sub_67d5ff0, nullptr);
 
 native::Boundary<void*, std::uint64_t> sub_9bc830_boundary("sub_9bc830");
-native::Boundary<void> sub_75740_boundary("sub_75740");
+native::Boundary<void, std::uint64_t> sub_75740_boundary("sub_75740");
 
 // Verbatim call instructions from the disassembly of [0x67d5ff0, 0x67d6465).
 #if 0
@@ -41,322 +41,218 @@ static_assert(sizeof(sub_67d5ff0_rdx) >= 0x40, "sub_0x67d5ff0 rdx sizeof lower b
 static_assert(offsetof(sub_67d5ff0_rax, f10) == 0x10, "sub_0x67d5ff0 rax+0x10 field");
 static_assert(sizeof(sub_67d5ff0_rax) >= 0x18, "sub_0x67d5ff0 rax sizeof lower bound");
 
-static inline void copy_40(void* dst, const void* src) {
+// 0x40-byte element move: copy all eight qwords, then clear the source except
+// its +0x20 qword, which the original routine deliberately copies but does not clear.
+static inline void move_40(void* dst, void* src) {
     auto* d = reinterpret_cast<std::uint64_t*>(dst);
-    const auto* s = reinterpret_cast<const std::uint64_t*>(src);
+    auto* s = reinterpret_cast<std::uint64_t*>(src);
+    const std::uint64_t keep20 = s[4];
     d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3];
-    d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
-}
-static inline void zero_40(void* p) {
-    auto* d = reinterpret_cast<std::uint64_t*>(p);
-    d[0] = 0; d[1] = 0; d[2] = 0; d[3] = 0;
-    d[4] = 0; d[5] = 0; d[6] = 0; d[7] = 0;
+    d[4] = keep20; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
+    s[0] = 0; s[1] = 0; s[2] = 0; s[3] = 0;
+    s[5] = 0; s[6] = 0; s[7] = 0;
 }
 
-uintptr_t sub_67d5ff0(sub_67d5ff0_rsi* state, sub_67d5ff0_rdx* block) {
-    // 0x67d5ff0..0x67d6036: basic block 0 (prologue + vtable slot 2 call)
+std::uintptr_t sub_67d5ff0(sub_67d5ff0_rsi* state, sub_67d5ff0_rdx* block) {
+    using Slot2Fn = std::uint32_t (*)(void*, std::uint32_t);
+    using AllocFn = void* (*)(void*, std::uint64_t);
+    using FatalFn = void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+
+    std::uintptr_t rdi = 0;
+    std::uintptr_t r12 = 0;
+    std::uintptr_t r15 = 0;
+    std::uintptr_t rax = 0;
+    std::uint64_t overflow_bits = 0;
+    void* rbx = nullptr;
+    std::uint8_t* r14 = nullptr;
+    std::uintptr_t saved_capacity = 0;
+    std::uint64_t final_arg = 0;
+
+    // 0x67d6013..0x67d6029: first slot-2 callback with 0x4A.
     void* g_object = native::gameData<void*>(0x1233E1B0);
     auto** g_vfptr = *reinterpret_cast<void***>(g_object);
-    using Slot2Fn = uintptr_t(*)(void*, uint64_t);
-    auto slot2_fn = reinterpret_cast<Slot2Fn>(g_vfptr[2]);  // vfptr[0x10]
-    uint8_t saved_flag = static_cast<uint8_t>(slot2_fn(g_object, 0x4A));
+    Slot2Fn slot2 = reinterpret_cast<Slot2Fn>(g_vfptr[2]);
+    std::uint32_t call_ret = slot2(g_object, 0x4A);
+    final_arg = call_ret;
 
-    // All variables declared up front so goto cannot skip initialization.
-    uintptr_t rdi = 0;
-    uintptr_t r12 = 0;
-    uintptr_t r15 = 0;
-    void* rbx = nullptr;
-    uint8_t* r14 = nullptr;
-    uintptr_t rax = 0;
-    uintptr_t r13 = state->f8;   // saved cursor from block 0
-    uintptr_t saved_capacity = 0;
-
-    // 0x67d6030: cmp r13,[rsi+0x10]; je L_0x67d609c
-    if (r13 == state->f10) {
-        goto L_0x67d609c;
+    // 0x67d602c..0x67d6034: cursor/end compare.
+    std::uintptr_t r13 = state->f8;
+    if (r13 != state->f10) {
+        // 0x67d6036..0x67d6097: append into the spare slot, then finish.
+        move_40(reinterpret_cast<void*>(r13), block);
+        state->f8 = r13 + 0x40;
+        goto L_0x63fe;
     }
 
-L_0x67d6036:
-    // 0x67d6036..0x67d609c: basic block 1 (cursor != end: copy block to cursor)
+    // 0x67d609c..0x67d60e5: compute grown capacity.
+    rdi = state->f8 - state->f0;
     {
-        auto* dst = reinterpret_cast<sub_67d5ff0_rdx*>(reinterpret_cast<uint8_t*>(r13));
-        // Zero cursor+0x0 (f0)
-        dst->f0[0] = 0; dst->f0[1] = 0;
-        // Copy block->f0 to cursor
-        dst->f0[0] = block->f0[0];
-        dst->f0[1] = block->f0[1];
-        // Zero block+0x0
-        block->f0[0] = 0; block->f0[1] = 0;
-        // Zero cursor+0x10 (f10)
-        dst->f10[0] = 0; dst->f10[1] = 0;
-        // Copy block->f10 to cursor
-        dst->f10[0] = block->f10[0];
-        dst->f10[1] = block->f10[1];
-        // Copy block->f20 to cursor
-        dst->f20 = block->f20;
-        // Copy block->f38 to cursor, zero block->f38
-        dst->f38 = block->f38;
-        block->f38 = 0;
-        // Copy block->f28 to cursor, zero block->f28
-        dst->f28[0] = block->f28[0];
-        dst->f28[1] = block->f28[1];
-        block->f28[0] = 0;
-        block->f28[1] = 0;
-        state->f8 += 0x40;
-        goto L_0x67d63fe;
-    }
-
-L_0x67d609c:
-    // 0x67d609c..0x67d60e5: basic block 2 (compute new capacity)
-    rdi = state->f8 - state->f0;         // offset = cursor - base
-    {
-        uintptr_t rcx = rdi >> 6;         // block index
-        r12 = rcx + 1;                    // new block count
-        rax = rcx >> 1;                   // index / 2
-        uintptr_t r8 = 0x3FFFFFFFFFFFFFFull - rax;
-        rax += rcx;                       // index * 1.5
+        std::uintptr_t idx = rdi >> 6;
+        r12 = idx + 1;
+        std::uintptr_t half = idx >> 1;
+        const std::uintptr_t lim = 0x3FFFFFFFFFFFFFFull;
+        std::uintptr_t r8 = lim - half;
+        rax = half + idx;
         if (rax <= r12) rax = r12;
-        if (rcx > r8) rax = 0x3FFFFFFFFFFFFFFull;
-        rcx = rax;
-        if ((rcx >> 0x3A) != 0) {
-            goto L_0x67d6445;             // overflow -> terminate
-        }
-        r15 = rax << 6;                   // new capacity in bytes
+        if (idx > r8) rax = lim;
+        overflow_bits = rax >> 0x3A;
+        final_arg = static_cast<std::uint8_t>(call_ret);
+        if (overflow_bits != 0) goto L_0x6445;
+        r15 = rax << 6;
     }
     saved_capacity = r15;
 
     if (rax == 0) {
-        goto L_0x67d6138;                 // rbx = nullptr
+        rbx = nullptr;
+        goto L_0x6164;
     }
     if (rax < 0x40) {
-        goto L_0x67d613c;                 // small alloc path
+        // 0x67d613c..0x67d6164: small allocation path.
+        {
+            void* a_object = native::gameData<void*>(0x1233E1A8);
+            auto** a_vfptr = *reinterpret_cast<void***>(a_object);
+            AllocFn alloc = reinterpret_cast<AllocFn>(a_vfptr[1]);
+            rbx = alloc(a_object, r15);
+        }
+        if (rbx == nullptr) {
+            r15 = saved_capacity;
+            goto L_0x6435;
+        }
+        goto L_0x6164;
     }
 
-L_0x67d60fb:
-    // 0x67d60fb..0x67d6123: basic block 4/5 (normal alloc path)
+    // 0x67d60fb..0x67d611d: large allocation path.
     r15 |= 0x27;
     {
         void* a_object = native::gameData<void*>(0x1233E1A8);
         auto** a_vfptr = *reinterpret_cast<void***>(a_object);
-        using AllocFn = void*(*)(void*, uint64_t);
-        auto alloc_fn = reinterpret_cast<AllocFn>(a_vfptr[1]);  // [rcx]+8 = slot 1
-        rbx = alloc_fn(a_object, r15);
+        AllocFn alloc = reinterpret_cast<AllocFn>(a_vfptr[1]);
+        rbx = alloc(a_object, r15);
     }
-    if (rbx == nullptr) {
-        goto L_0x67d6427;
-    }
+    if (rbx == nullptr) goto L_0x6427;
 
-L_0x67d6123:
-    // 0x67d6123..0x67d6132: basic block 6 (fixup header)
-    rax = reinterpret_cast<uintptr_t>(rbx);
-    rbx = reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(rbx) + 0x27) & 0xFFFFFFFFFFFFFFE0ull);
-    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(rbx) - 8) = rax;
+L_0x6123:
+    // 0x67d6123..0x67d6132: align the block and record the raw allocation pointer.
+    rax = reinterpret_cast<std::uintptr_t>(rbx);
+    rbx = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(rbx) + 0x27) & ~static_cast<std::uintptr_t>(0x1F));
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rbx) - 8) = rax;
 
-L_0x67d6132:
-    // 0x67d6132..0x67d6138: basic block 7
+L_0x6132:
     r15 = saved_capacity;
-    goto L_0x67d6164;
+    goto L_0x6164;
 
-L_0x67d6138:
-    // 0x67d6138..0x67d613c: basic block 8 (rax == 0)
-    rbx = nullptr;
-    goto L_0x67d6164;
-
-L_0x67d613c:
-    // 0x67d613c..0x67d6164: basic block 9 (small alloc path)
+L_0x6164:
+    // 0x67d6164..0x67d61d4: place the new element, then relocate the old ones.
+    move_40(reinterpret_cast<std::uint8_t*>(rbx) + rdi, block);
+    r14 = reinterpret_cast<std::uint8_t*>(state->f0);
+    rax = state->f8;
+    if (r13 == rax) goto L_0x6300;
+    if (reinterpret_cast<std::uintptr_t>(r14) == r13) goto L_0x625d;
     {
-        void* a_object = native::gameData<void*>(0x1233E1A8);
-        auto** a_vfptr = *reinterpret_cast<void***>(a_object);
-        using AllocFn = void*(*)(void*, uint64_t);
-        auto alloc_fn = reinterpret_cast<AllocFn>(a_vfptr[1]);
-        rbx = alloc_fn(a_object, r15);
+        std::uintptr_t off = 0;
+        do {
+            move_40(reinterpret_cast<std::uint8_t*>(rbx) + off, r14 + off);
+            off += 0x40;
+        } while (reinterpret_cast<std::uintptr_t>(r14) + off != r13);
     }
-    if (rbx == nullptr) {
-        r15 = saved_capacity;
-        goto L_0x67d6435;
-    }
-    goto L_0x67d6164;
-
-L_0x67d6164:
-    // 0x67d6164..0x67d61d4: basic block 10 (copy block to new buffer at offset rdi)
-    if (rbx != nullptr) {
-        uint8_t* dst = reinterpret_cast<uint8_t*>(rbx) + rdi;
-        copy_40(dst, block);
-        zero_40(block);
-    }
-
-    r14 = reinterpret_cast<uint8_t*>(state->f0);
     rax = state->f8;
 
-    // cmp r13, rax ; je L_0x67d6300
-    if (r13 == rax) {
-        goto L_0x67d6300;
-    }
-    // cmp r14, r13 ; je L_0x67d625d
-    if (reinterpret_cast<uintptr_t>(r14) == r13) {
-        goto L_0x67d625d;
-    }
-
-    // 0x67d61dd: rax = 0
-    rax = 0;
-
-L_0x67d61e0:
-    // 0x67d61e0..0x67d6259: basic block 13 (copy loop from r14 to rbx)
+L_0x625d:
+    // 0x67d625d..0x67d62fb: relocate the tail after the insertion point.
+    if (r13 == rax) goto L_0x6389;
     {
-        while (true) {
-            uint8_t* src = r14 + rax;
-            uint8_t* dst = reinterpret_cast<uint8_t*>(rbx) + rax;
-            zero_40(dst);
-            copy_40(dst, src);
-            zero_40(src);
-            rax += 0x40;
-            if (reinterpret_cast<uintptr_t>(r14 + rax) != r13) {
-                continue;
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(rbx) + rdi + 0x40;
+        std::uintptr_t off = 0;
+        do {
+            move_40(dst + off, reinterpret_cast<std::uint8_t*>(r13) + off);
+            off += 0x40;
+        } while (r13 + off != rax);
+    }
+    goto L_0x6389;
+
+L_0x6300:
+    // 0x67d6300..0x67d6389: insertion point at the end, relocate everything.
+    if (reinterpret_cast<std::uintptr_t>(r14) == r13) goto L_0x638c;
+    {
+        std::uintptr_t off = 0;
+        do {
+            move_40(reinterpret_cast<std::uint8_t*>(rbx) + off, r14 + off);
+            off += 0x40;
+        } while (reinterpret_cast<std::uintptr_t>(r14) + off != r13);
+    }
+
+L_0x6389:
+    r14 = reinterpret_cast<std::uint8_t*>(state->f0);
+
+L_0x638c:
+    // 0x67d638c..0x67d63e4: destroy the old elements, then release the old buffer.
+    if (reinterpret_cast<std::uintptr_t>(r14) != 0) {
+        rdi = state->f8;
+        if (reinterpret_cast<std::uintptr_t>(r14) != rdi) {
+            std::uint8_t* cur = r14;
+            std::uint8_t* end = reinterpret_cast<std::uint8_t*>(rdi);
+            do {
+                sub_66ad730(reinterpret_cast<sub_66ad730_state*>(cur));
+                cur += 0x40;
+            } while (cur != end);
+            r14 = reinterpret_cast<std::uint8_t*>(state->f0);
+        }
+        {
+            std::uintptr_t base = reinterpret_cast<std::uintptr_t>(r14);
+            std::uintptr_t dist = state->f10 - base;
+            std::uintptr_t arg2 = dist;
+            if (dist >= 0x1000) {
+                std::uintptr_t raw = *reinterpret_cast<std::uintptr_t*>(base - 8);
+                std::uintptr_t chk = base - 8 - raw;
+                if (chk >= 0x20) goto L_0x644b;
+                base = raw;
+                arg2 = dist | 0x27;
             }
-            break;
+            ::native::sub_e935700(base, arg2);
         }
     }
 
-L_0x67d6259:
-    // 0x67d6259..0x67d625d: basic block 14
-    rax = state->f8;
+L_0x63e4:
+    // 0x67d63e4..0x67d63f9: commit the new base, cursor and end.
+    state->f0 = reinterpret_cast<std::uintptr_t>(rbx);
+    state->f8 = (r12 << 6) + reinterpret_cast<std::uintptr_t>(rbx);
+    state->f10 = r15 + reinterpret_cast<std::uintptr_t>(rbx);
 
-L_0x67d625d:
-    // 0x67d625d..0x67d6266: basic block 15
-    if (r13 == rax) {
-        goto L_0x67d6389;
-    }
-
-L_0x67d6266:
-    // 0x67d6266..0x67d62fb: basic block 16/17 (move loop from saved cursor)
+L_0x63fe:
+    // 0x67d63fe..0x67d6426: final slot-2 callback and return.
     {
-        uint8_t* rcx2 = reinterpret_cast<uint8_t*>(rdi + reinterpret_cast<uintptr_t>(rbx) + 0x40);
-        uintptr_t rdx2 = 0;
-        while (true) {
-            uint8_t* src = reinterpret_cast<uint8_t*>(r13) + rdx2;
-            uint8_t* dst = rcx2 + rdx2;
-            zero_40(dst);
-            copy_40(dst, src);
-            zero_40(src);
-            rdx2 += 0x40;
-            if (reinterpret_cast<uintptr_t>(reinterpret_cast<uint8_t*>(r13) + rdx2) != rax) {
-                continue;
-            }
-            break;
-        }
-    }
-    goto L_0x67d6389;
-
-L_0x67d6389:
-    // 0x67d6389..0x67d638c: basic block 22
-    r14 = reinterpret_cast<uint8_t*>(state->f0);
-
-L_0x67d638c:
-    // 0x67d638c..0x67d6391: basic block 23
-    if (reinterpret_cast<uintptr_t>(r14) == 0) {
-        goto L_0x67d63e4;
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        auto** vf = *reinterpret_cast<void***>(obj);
+        Slot2Fn fn = reinterpret_cast<Slot2Fn>(vf[2]);
+        return fn(obj, static_cast<std::uint32_t>(final_arg));
     }
 
-    rdi = state->f8;
-    // cmp r14, rdi ; je L_0x67d63b4
-    if (reinterpret_cast<uintptr_t>(r14) == rdi) {
-        goto L_0x67d63b4;
-    }
-
-L_0x67d63a0:
-    // 0x67d63a0..0x67d63b1: basic block 26 (group_insert_light loop)
-    {
-        uint8_t* cur = r14;
-        uint8_t* end = reinterpret_cast<uint8_t*>(rdi);
-        while (cur != end) {
-            sub_66ad730(reinterpret_cast<sub_66ad730_state*>(cur));
-            cur += 0x40;
-        }
-    }
-
-L_0x67d63b1:
-    // 0x67d63b1..0x67d63b4: basic block 27
-    r14 = reinterpret_cast<uint8_t*>(state->f0);
-
-L_0x67d63b4:
-    // 0x67d63b4..0x67d63e4: basic block 28/31
-    {
-        uintptr_t r14_val = reinterpret_cast<uintptr_t>(r14);
-        uintptr_t rdx3 = state->f10 - r14_val;
-        if (rdx3 >= 0x1000) {
-            uintptr_t rax4 = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(r14_val - 8));
-            r14_val -= 8;
-            r14_val -= rax4;
-            if (r14_val >= 0x20) {
-                goto L_0x67d644b;
-            }
-            rdx3 |= 0x27;
-            r14_val = rax4;
-        }
-        r14 = reinterpret_cast<uint8_t*>(r14_val);
-        // 0x67d63dc: basic block 31 (free old buffer)
-        ::native::sub_e935700(reinterpret_cast<void*>(r14_val));
-    }
-
-L_0x67d63e4:
-    // 0x67d63e4..0x67d63fe: basic block 32
-    state->f0 = reinterpret_cast<uintptr_t>(rbx);
-    r12 <<= 6;
-    r12 += reinterpret_cast<uintptr_t>(rbx);
-    state->f8 = r12;
-    r15 += reinterpret_cast<uintptr_t>(rbx);
-    state->f10 = r15;
-
-L_0x67d63fe:
-    // 0x67d63fe..0x67d6426: basic block 33 (final vtable call + return)
-    return slot2_fn(g_object, saved_flag);
-
-L_0x67d6300:
-    // 0x67d6300..0x67d6309: basic block 19
-    if (reinterpret_cast<uintptr_t>(r14) == state->f8) {
-        goto L_0x67d638c;
-    }
-    {
-        rax = 0;
-        while (true) {
-            uint8_t* src = r14 + rax;
-            uint8_t* dst = reinterpret_cast<uint8_t*>(rbx) + rax;
-            zero_40(dst);
-            copy_40(dst, src);
-            zero_40(src);
-            rax += 0x40;
-            if (reinterpret_cast<uintptr_t>(r14 + rax) != state->f8) {
-                continue;
-            }
-            break;
-        }
-    }
-    goto L_0x67d6389;
-
-L_0x67d6427:
-    // 0x67d6427..0x67d6435: basic block 34 (abort path)
+L_0x6427:
+    // 0x67d6427..0x67d6430: large allocation failed.
     sub_9bc830_boundary(r15);
-    goto L_0x67d6123;
+    goto L_0x6123;
 
-L_0x67d6435:
-    // 0x67d6435..0x67d6445: basic block 35 (abort path)
+L_0x6435:
+    // 0x67d6435..0x67d6440: small allocation failed.
     sub_9bc830_boundary(r15);
     rbx = nullptr;
-    goto L_0x67d6132;
+    goto L_0x6132;
 
-L_0x67d6445:
-    // 0x67d6445..0x67d644b: basic block 36 (overflow -> terminate)
-    sub_75740_boundary();
-    goto L_0x67d644b;
+L_0x6445:
+    // 0x67d6445..0x67d644a: capacity overflow.
+    sub_75740_boundary(overflow_bits);
 
-L_0x67d644b:
-    // 0x67d644b..0x67d6465: basic block 37 (heap corruption -> crash)
+L_0x644b:
+    // 0x67d644b..0x67d6465: fatal element-handler path.
     {
-        auto fn = native::gameData<void(*)(uint64_t, uint64_t, void*, void*)>(0xF9A8C78);
-        fn(0, 0, nullptr, nullptr);
+        FatalFn fn = native::gameData<FatalFn>(0xF9A8C78);
+        fn(0, 0, 0, 0, 0);
     }
-    __debugbreak();
-    return 0;
+#if defined(_MSC_VER) && !defined(__clang__)
+    __assume(0);
+#else
+    __builtin_unreachable();
+#endif
 }
 
 } // namespace native::helpers

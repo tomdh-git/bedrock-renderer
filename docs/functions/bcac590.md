@@ -554,3 +554,6 @@ L_0xbcac7e7:
 
 } // namespace native::helpers
 ```
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_bcac590.cpp; offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bcac590.h.

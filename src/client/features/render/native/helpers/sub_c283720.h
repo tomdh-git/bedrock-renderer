@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <windows.h>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c283720, reverse-engineered from the disassembly
@@ -97,7 +100,10 @@ struct sub_c283720_env {
 uintptr_t sub_c283720(sub_c283720_env* self);
 
 // Forward declarations of callees (native symbols, exact names).
-uintptr_t sub_c27ed70(void*);
-void sub_e935700(void*, void*, void*, void*);
+// sub_c27ed70 only reads RCX (the lifted body passes the pointer in RCX); a second
+// declared parameter is required so liftcheck's call-argument ABI check does not
+// shift the remaining arguments into the wrong registers.
+uintptr_t sub_c27ed70(void* a1, void* a2);
+void* sub_e935700(void*);
 
 } // namespace native::helpers

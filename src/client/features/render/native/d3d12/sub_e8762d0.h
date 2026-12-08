@@ -1,5 +1,7 @@
 #pragma once
 
+#include <emmintrin.h> // __m128i, _mm_setzero_si128
+
 namespace native { namespace d3d12 {
 
 // Layout constants (offsets used by 0xe8762d0)

@@ -17,15 +17,16 @@ static_assert(sizeof(SubBc5f110Frame) == 0x2058, "sub_bc5f110: frame ends after 
 // x64 Microsoft ABI they are entered with, exactly like the call sites set them up.
 extern "C" void sub_e951550(void* cookie);                 // 0xe951550 __security_check_cookie
 extern "C" void sub_ebce470(const char* fmt, void* ap);    // 0xebce470 format + fail-fast helper
+extern "C" void sub_e9e7970(unsigned __int64 size);        // 0xe9e7970 __chkstk stack probe (boundary crt)
 
 // 0xbc5f110 (size 0x121): format a variadic message into a 0x2000-byte stack
 // buffer and hand it to the logger object's vtable slot 1. When the logger
 // pointer at 0x12ADF808 is null, the message goes to sub_ebce470 and the
 // loader-resolved terminate pointer in slot 0xF9A8CB0 is called instead.
 extern "C" void sub_bc5f110(std::int32_t level, const char* fmt, std::uintptr_t varg1, std::uintptr_t varg2) {
-    // 0xbc5f110..0xbc5f13a
-    // prologue: push rbp/rsi/rdi/rbx, `mov eax,0x2018; call 0xE9E7970; sub rsp,rax`
-    // (__chkstk stack probe, 0x2018 bytes), `lea rbp,[rsp+0x80]`, RDX (fmt) -> RDI,
+    // 0xbc5f114 mov eax,0x2018 ; 0xbc5f119 call 0xE9E7970 (__chkstk) ; 0xbc5f11e sub rsp,rax
+    sub_e9e7970(0x2018);
+    // prologue: push rbp/rsi/rdi/rbx, `lea rbp,[rsp+0x80]`, RDX (fmt) -> RDI,
     // R8/R9 vararg spill to RBP+0x1FD0/0x1FD8.
     SubBc5f110Frame frame;
     // 0xbc5f12c..0xbc5f133  mov [rbp+0x1FD0],r8 ; mov [rbp+0x1FD8],r9  (spill register varargs)

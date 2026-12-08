@@ -22,17 +22,18 @@ struct sub_5698290_rcx {
     std::uint8_t pad0x21[0x7];         // +0x21..0x27 padding (no observed access)
     void* f28;                         // +0x28  slot-array current pointer (R: 0x56982ef, 0x5698337; RW: 0x56982fc)
     void* f30;                         // +0x30  slot-array end pointer (R: 0x56982f3, 0x569833b; compared 64-bit)
-    std::uint64_t f38;                 // +0x38  slot-array base pointer (R: 0x569832b, 0x5698356)
-    std::uint64_t f40;                 // +0x40  slot-array current pointer (R: 0x569832f, 0x5698337; RW: 0x569834f)
-    std::uint64_t f48;                 // +0x48  slot-array end value (R: 0x5698337; compared 64-bit)
-    void* f50;                         // +0x50  per-slot value pointer (R: 0x5698333)
+    std::uint64_t f38;                 // +0x38  record-array base pointer (R: 0x569832b, 0x5698356)
+    std::uint64_t f40;                 // +0x40  record-array current pointer (R: 0x569832f, 0x5698337; RW: 0x569834f)
+    std::uint64_t f48;                 // +0x48  record-array end value (R: 0x5698337; compared 64-bit)
+    void* f50;                         // +0x50  per-record value stored into each record (R: 0x5698333)
 };
 #pragma pack(pop)
 
-// Layout for base register r8 (the value object a1, also reused for slot entries).
+// Layout for base register r8 (the value object, a2) and for the 0x50-byte records
+// appended to the second vector.
 #pragma pack(push, 1)
 struct sub_5698290_r8 {
-    std::uint64_t f0[2];               // +0x00  two qwords (R: 0x56982dc, 0x56982df; W: 0x569833d)
+    std::uint64_t f0[2];               // +0x00  two qwords (R: 0x56982dc, 0x56982df; W: 0x569833d, 0x5698340)
     std::uint8_t pad0x10[0x30];        // +0x10..0x3f padding (no observed access)
     std::uint8_t f40;                  // +0x40  byte written 0 (W: 0x5698344)
     std::uint8_t pad0x41[0x7];         // +0x41..0x47 padding (no observed access)
@@ -55,8 +56,8 @@ static_assert(offsetof(sub_5698290_r8, f40) == 0x40, "sub_0x5698290 r8+0x40 fiel
 static_assert(offsetof(sub_5698290_r8, f48) == 0x48, "sub_0x5698290 r8+0x48 field");
 static_assert(sizeof(sub_5698290_r8) >= 0x4c, "sub_0x5698290 r8 sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): RCX = state object (a0), R8 = value object (a1);
-// the function returns the allocated buffer (RDI) in RAX.
-uintptr_t sub_5698290(void* a0, void* a1);
+// Signature (x64 Microsoft ABI): RCX = state object (a0), RDX = a1 (not read here),
+// R8 = value object (a2); the function returns the allocated node (RDI) in RAX.
+uintptr_t sub_5698290(void* a0, void* a1, void* a2);
 
 } // namespace native::helpers

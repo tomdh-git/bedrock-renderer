@@ -44,6 +44,7 @@ void sub_6755820(void* a0) {
     std::uint64_t v_hdr = 0;
     std::uint64_t v_diff = 0;
     void* v_delptr = nullptr;
+    std::uint64_t v_rdx = 0;
 
     // 0x6755820..0x6755834: basic block 0
     // 0x6755820  push rsi
@@ -51,7 +52,7 @@ void sub_6755820(void* a0) {
     // 0x6755825  mov rsi,rcx
     // 0x6755828  mov rcx,[rcx+0x1C0]
     // 0x675582f  test rcx,rcx
-    // 0x6755832  je short 0x6755859
+    // 0x6755832  je short 0x6755859    ; -> loc_6755859
     // -> if *(a0+0x1C0) == 0 goto L_0x6755859
     // -> if *(a0+0x1C0) != 0 goto L_0x6755834
     L_0x6755820:;
@@ -68,7 +69,7 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x6755859
     L_0x6755834:;
     v_obj = self->f1c0;
-    v_del = (v_obj != &self->f188) ? 1u : 0u;
+    v_del = (v_obj != static_cast<void*>(&self->f188)) ? 1u : 0u;
     v_fn = *reinterpret_cast<void**>(v_obj);
     v_fn = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(v_fn) + 0x20);
     reinterpret_cast<release_fn>(v_fn)(v_obj, v_del);
@@ -77,7 +78,7 @@ void sub_6755820(void* a0) {
     // 0x6755859..0x6755866: basic block 2
     // 0x6755859  mov rax,[rsi+0x148]
     // 0x6755860  cmp rax,0x10
-    // 0x6755864  jb short 0x675589E
+    // 0x6755864  jb short 0x675589E    ; -> loc_675589e
     // -> if *(a0+0x148) <u 0x10 goto L_0x675589e
     // -> if *(a0+0x148) >=u 0x10 goto L_0x6755866
     L_0x6755859:;
@@ -88,7 +89,7 @@ void sub_6755820(void* a0) {
     // 0x6755866  mov rcx,[rsi+0x130]
     // 0x675586d  lea rdx,[rax+1]
     // 0x6755871  cmp rdx,0x1000
-    // 0x6755878  jb short 0x6755899
+    // 0x6755878  jb short 0x6755899    ; -> loc_6755899
     // -> if *(a0+0x148)+0x1 <u 0x1000 goto L_0x6755899
     // -> if *(a0+0x148)+0x1 >=u 0x1000 goto L_0x675587a
     L_0x6755866:;
@@ -96,6 +97,7 @@ void sub_6755820(void* a0) {
     v_sz = v_cap + 1;
     if (v_sz < 0x1000) {
         v_delptr = v_data;
+        v_rdx = v_sz;
         goto L_0x6755899;
     }
 
@@ -104,7 +106,7 @@ void sub_6755820(void* a0) {
     // 0x675587e  add rcx,0xFFFFFFFFFFFFFFF8
     // 0x6755882  sub rcx,r8
     // 0x6755885  cmp rcx,0x20
-    // 0x6755889  jae 0x67559AF
+    // 0x6755889  jae 0x67559AF         ; -> loc_67559af
     // -> if (*(a0+0x130)-0x8 - *(*(a0+0x130)-0x8)) >=u 0x20 goto L_0x67559af
     // -> if (*(a0+0x130)-0x8 - *(*(a0+0x130)-0x8)) <u 0x20 goto L_0x675588f
     L_0x675587a:;
@@ -119,12 +121,13 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x6755899
     L_0x675588f:;
     v_delptr = reinterpret_cast<void*>(v_hdr);
+    v_rdx = v_cap + 0x28;
 
     // 0x6755899..0x675589e: basic block 6
     // 0x6755899  call 0xE935700
     // -> if fallthrough goto L_0x675589e
     L_0x6755899:;
-    sub_e935700(v_delptr);
+    sub_e935700(reinterpret_cast<std::uint64_t>(v_delptr), v_rdx);
 
     // 0x675589e..0x67558c7: basic block 7
     // 0x675589e  mov qword ptr [rsi+0x140],0
@@ -132,7 +135,7 @@ void sub_6755820(void* a0) {
     // 0x67558b4  mov byte ptr [rsi+0x130],0
     // 0x67558bb  mov rcx,[rsi+0x110]
     // 0x67558c2  test rcx,rcx
-    // 0x67558c5  je short 0x67558EC
+    // 0x67558c5  je short 0x67558EC    ; -> loc_67558ec
     // -> if *(a0+0x110) == 0 goto L_0x67558ec
     // -> if *(a0+0x110) != 0 goto L_0x67558c7
     L_0x675589e:;
@@ -152,7 +155,7 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x67558ec
     L_0x67558c7:;
     v_obj = self->f110;
-    v_del = (v_obj != &self->fd8) ? 1u : 0u;
+    v_del = (v_obj != static_cast<void*>(&self->fd8)) ? 1u : 0u;
     v_fn = *reinterpret_cast<void**>(v_obj);
     v_fn = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(v_fn) + 0x20);
     reinterpret_cast<release_fn>(v_fn)(v_obj, v_del);
@@ -161,7 +164,7 @@ void sub_6755820(void* a0) {
     // 0x67558ec..0x67558f8: basic block 9
     // 0x67558ec  mov rcx,[rsi+0xD0]
     // 0x67558f3  test rcx,rcx
-    // 0x67558f6  je short 0x675591D
+    // 0x67558f6  je short 0x675591D    ; -> loc_675591d
     // -> if *(a0+0xD0) == 0 goto L_0x675591d
     // -> if *(a0+0xD0) != 0 goto L_0x67558f8
     L_0x67558ec:;
@@ -178,7 +181,7 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x675591d
     L_0x67558f8:;
     v_obj = self->fd0;
-    v_del = (v_obj != &self->f98) ? 1u : 0u;
+    v_del = (v_obj != static_cast<void*>(&self->f98)) ? 1u : 0u;
     v_fn = *reinterpret_cast<void**>(v_obj);
     v_fn = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(v_fn) + 0x20);
     reinterpret_cast<release_fn>(v_fn)(v_obj, v_del);
@@ -186,7 +189,7 @@ void sub_6755820(void* a0) {
 
     // 0x675591d..0x6755926: basic block 11
     // 0x675591d  cmp byte ptr [rsi+0x90],1
-    // 0x6755924  jne short 0x675597B
+    // 0x6755924  jne short 0x675597B   ; -> loc_675597b
     // -> if *u8(a0+0x90) != 0x1 goto L_0x675597b
     // -> if *u8(a0+0x90) == 0x1 goto L_0x6755926
     L_0x675591d:;
@@ -195,7 +198,7 @@ void sub_6755820(void* a0) {
     // 0x6755926..0x6755933: basic block 12
     // 0x6755926  mov rax,[rsi+0x80]
     // 0x675592d  cmp rax,0x10
-    // 0x6755931  jb short 0x6755964
+    // 0x6755931  jb short 0x6755964    ; -> loc_6755964
     // -> if *(a0+0x80) <u 0x10 goto L_0x6755964
     // -> if *(a0+0x80) >=u 0x10 goto L_0x6755933
     L_0x6755926:;
@@ -206,7 +209,7 @@ void sub_6755820(void* a0) {
     // 0x6755933  mov rcx,[rsi+0x68]
     // 0x6755937  lea rdx,[rax+1]
     // 0x675593b  cmp rdx,0x1000
-    // 0x6755942  jb short 0x675595F
+    // 0x6755942  jb short 0x675595F    ; -> loc_675595f
     // -> if *(a0+0x80)+0x1 <u 0x1000 goto L_0x675595f
     // -> if *(a0+0x80)+0x1 >=u 0x1000 goto L_0x6755944
     L_0x6755933:;
@@ -214,6 +217,7 @@ void sub_6755820(void* a0) {
     v_sz = v_cap + 1;
     if (v_sz < 0x1000) {
         v_delptr = v_data;
+        v_rdx = v_sz;
         goto L_0x675595f;
     }
 
@@ -222,7 +226,7 @@ void sub_6755820(void* a0) {
     // 0x6755948  add rcx,0xFFFFFFFFFFFFFFF8
     // 0x675594c  sub rcx,r8
     // 0x675594f  cmp rcx,0x20
-    // 0x6755953  jae short 0x67559AF
+    // 0x6755953  jae short 0x67559AF   ; -> loc_67559af
     // -> if (*(a0+0x68)-0x8 - *(*(a0+0x68)-0x8)) >=u 0x20 goto L_0x67559af
     // -> if (*(a0+0x68)-0x8 - *(*(a0+0x68)-0x8)) <u 0x20 goto L_0x6755955
     L_0x6755944:;
@@ -237,12 +241,13 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x675595f
     L_0x6755955:;
     v_delptr = reinterpret_cast<void*>(v_hdr);
+    v_rdx = v_cap + 0x28;
 
     // 0x675595f..0x6755964: basic block 16
     // 0x675595f  call 0xE935700
     // -> if fallthrough goto L_0x6755964
     L_0x675595f:;
-    sub_e935700(v_delptr);
+    sub_e935700(reinterpret_cast<std::uint64_t>(v_delptr), v_rdx);
 
     // 0x6755964..0x675597b: basic block 17
     // 0x6755964  mov qword ptr [rsi+0x78],0
@@ -256,7 +261,7 @@ void sub_6755820(void* a0) {
 
     // 0x675597b..0x6755981: basic block 18
     // 0x675597b  cmp byte ptr [rsi+0x60],1
-    // 0x675597f  jne short 0x67559A9
+    // 0x675597f  jne short 0x67559A9   ; -> loc_67559a9
     // -> if *u8(a0+0x60) != 0x1 goto L_0x67559a9
     // -> if *u8(a0+0x60) == 0x1 goto L_0x6755981
     L_0x675597b:;
@@ -265,7 +270,7 @@ void sub_6755820(void* a0) {
     // 0x6755981..0x675598a: basic block 19
     // 0x6755981  mov rcx,[rsi+0x58]
     // 0x6755985  test rcx,rcx
-    // 0x6755988  je short 0x67559A9
+    // 0x6755988  je short 0x67559A9    ; -> loc_67559a9
     // -> if *(a0+0x58) == 0 goto L_0x67559a9
     // -> if *(a0+0x58) != 0 goto L_0x675598a
     L_0x6755981:;
@@ -282,7 +287,7 @@ void sub_6755820(void* a0) {
     // -> if fallthrough goto L_0x67559a9
     L_0x675598a:;
     v_obj = self->f58;
-    v_del = (v_obj != &self->f20) ? 1u : 0u;
+    v_del = (v_obj != static_cast<void*>(&self->f20)) ? 1u : 0u;
     v_fn = *reinterpret_cast<void**>(v_obj);
     v_fn = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(v_fn) + 0x20);
     reinterpret_cast<release_fn>(v_fn)(v_obj, v_del);
@@ -306,7 +311,8 @@ void sub_6755820(void* a0) {
     // 0x67559c8  int3
     // -> (noreturn error handler)
     L_0x67559af:;
-    native::gameData<bad_term_fn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, nullptr);
+    static volatile std::uint32_t s_err_slot = 0xF9A8C78u;
+    native::gameData<bad_term_fn>(s_err_slot)(nullptr, nullptr, nullptr, nullptr, nullptr);
     return;
 }
 

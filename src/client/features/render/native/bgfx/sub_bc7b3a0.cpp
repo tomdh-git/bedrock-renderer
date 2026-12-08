@@ -3,6 +3,8 @@
 
 #include "client/features/render/native/Lift.h"
 
+#include <cmath>
+
 
 namespace native {
 
@@ -59,14 +61,14 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b405  movss xmm6,[rdx]               R in+0x0
     // 0xbc7b409  divss xmm6,[0xEFD32AC]
     // 0xbc7b411  mulss xmm6,[0xEFC6CF8]
-    const float v0 = in[0x00] / dataF(kRvaDivC1) * dataF(kRvaMulC2);
+    const float v0 = in[0] / dataF(kRvaDivC1) * dataF(kRvaMulC2);          // 0xbc7b405  movss xmm6,[rdx]  R in+0x00
 
     // 0xbc7b419  movaps xmm0,xmm6
-    // 0xbc7b41c  call 0xEEC75A0                  a0 = sub_eec75a0(v0)
-    const float a0 = sub_eec75a0(v0);           // 0xbc7b41c  call 0xEEC75A0
+    // 0xbc7b41c  call 0xEEC75A0                  a0 = sub_eec75a0(v0) == floorf(v0) via thunk [0xF9A8E60]
+    const float a0 = std::floorf(v0);           // 0xbc7b41c  call 0xEEC75A0
     // 0xbc7b449  movaps xmm0,xmm6
-    // 0xbc7b44c  call 0xEEC73F0                  b0 = sub_eec73f0(v0)
-    const float b0 = sub_eec73f0(v0);           // 0xbc7b44c  call 0xEEC73F0
+    // 0xbc7b44c  call 0xEEC73F0                  b0 = sub_eec73f0(v0) == ceilf(v0) via thunk [0xF9A8E08]
+    const float b0 = std::ceilf(v0);            // 0xbc7b44c  call 0xEEC73F0
 
     const std::int64_t idxA0 = rnd(a0);         // 0xbc7b42d..0xbc7b446
     // 0xbc7b451  cmp rbx,0x65
@@ -100,20 +102,20 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b4c3  divss xmm1,[0xF1527C8]
     // 0xbc7b4cb  movss xmm11,[0xEFC6CF8]
     // 0xbc7b4d4  mulss xmm1,xmm11
-    const float t1 = (std::max(dataF(kRvaC3), in[0x04]) + dataF(kRvaC4)) /
+    const float t1 = (std::max(dataF(kRvaC3), in[1]) + dataF(kRvaC4)) /     // 0xbc7b4aa  movss xmm0,[rdi+4]  R in+0x04
                      dataF(kRvaC5) * dataF(kRvaMulC2);   // 0xbc7b4aa..0xbc7b4d4
 
     // 0xbc7b4d9  movss xmm8,[0xEF40D44]
     // 0xbc7b4e2  cmpltss xmm8,xmm0               xmm0 still = in[4]: mask = [0xEF40D44] < in[4]
     // 0xbc7b4e8..0xbc7b4f3                      blended1 = mask ? [0xEFC6CF8] : t1
-    const float blended1 = dataF(kRvaC6) < in[0x04] ? dataF(kRvaMulC2) : t1;  // 0xbc7b4d9..0xbc7b4f3
+    const float blended1 = dataF(kRvaC6) < in[1] ? dataF(kRvaMulC2) : t1;  // 0xbc7b4d9..0xbc7b4f3  (in+0x04)
 
     // 0xbc7b4f7  movaps xmm0,xmm8
-    // 0xbc7b4fb  call 0xEEC75A0                 d1 = sub_eec75a0(blended1)
-    const float d1 = sub_eec75a0(blended1);     // 0xbc7b4fb  call 0xEEC75A0
+    // 0xbc7b4fb  call 0xEEC75A0                 d1 = sub_eec75a0(blended1) == floorf(blended1)
+    const float d1 = std::floorf(blended1);     // 0xbc7b4fb  call 0xEEC75A0
     // 0xbc7b520  movaps xmm0,xmm8
-    // 0xbc7b524  call 0xEEC73F0                 e1 = sub_eec73f0(blended1)
-    const float e1 = sub_eec73f0(blended1);     // 0xbc7b524  call 0xEEC73F0
+    // 0xbc7b524  call 0xEEC73F0                 e1 = sub_eec73f0(blended1) == ceilf(blended1)
+    const float e1 = std::ceilf(blended1);      // 0xbc7b524  call 0xEEC73F0
 
     const std::int64_t idxD1 = rnd(d1);         // 0xbc7b504..0xbc7b51d
     // 0xbc7b529  cmp rbx,0x65
@@ -145,18 +147,18 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b5ab  movss xmm9,[0xF10D440]
     // 0xbc7b5b4  divss xmm1,xmm9
     // 0xbc7b5b9  mulss xmm1,xmm11
-    const float t2 = std::max(0.0f, in[0x08]) / dataF(kRvaC7) * dataF(kRvaMulC2);  // 0xbc7b59f..0xbc7b5b9
+    const float t2 = std::max(0.0f, in[2]) / dataF(kRvaC7) * dataF(kRvaMulC2);  // 0xbc7b59f..0xbc7b5b9  (in+0x08)
 
     // 0xbc7b5be  cmpltss xmm9,xmm0               xmm0 still = in[8]: mask = [0xF10D440] < in[8]
     // 0xbc7b5c4..0xbc7b5cf                      blended2 = mask ? [0xEFC6CF8] : t2
-    const float blended2 = dataF(kRvaC7) < in[0x08] ? dataF(kRvaMulC2) : t2;  // 0xbc7b5be..0xbc7b5cf
+    const float blended2 = dataF(kRvaC7) < in[2] ? dataF(kRvaMulC2) : t2;  // 0xbc7b5be..0xbc7b5cf (in+0x08)
 
     // 0xbc7b5d3  movaps xmm0,xmm9
-    // 0xbc7b5d7  call 0xEEC75A0                 d2 = sub_eec75a0(blended2)
-    const float d2 = sub_eec75a0(blended2);     // 0xbc7b5d7  call 0xEEC75A0
+    // 0xbc7b5d7  call 0xEEC75A0                 d2 = sub_eec75a0(blended2) == floorf(blended2)
+    const float d2 = std::floorf(blended2);     // 0xbc7b5d7  call 0xEEC75A0
     // 0xbc7b5fb  movaps xmm0,xmm9
-    // 0xbc7b5ff  call 0xEEC73F0                 e2 = sub_eec73f0(blended2)
-    const float e2 = sub_eec73f0(blended2);     // 0xbc7b5ff  call 0xEEC73F0
+    // 0xbc7b5ff  call 0xEEC73F0                 e2 = sub_eec73f0(blended2) == ceilf(blended2)
+    const float e2 = std::ceilf(blended2);      // 0xbc7b5ff  call 0xEEC73F0
 
     const std::int64_t idxD2 = rnd(d2);         // 0xbc7b5e0..0xbc7b5f8
     // 0xbc7b604  cmp rbx,0x65
@@ -211,7 +213,7 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b6b6  maxss xmm5,[rdi+0x18]           R in+0x18
     // 0xbc7b6be  divss xmm7,xmm5
     // 0xbc7b6cb  subss xmm7,xmm3
-    const float inCpart = in[0x0C] / std::max(dataF(kRvaC9), in[0x18]) - in[0x0C];  // 0xbc7b6ae..0xbc7b6cb
+    const float inCpart = in[3] / std::max(dataF(kRvaC9), in[6]) - in[3];  // 0xbc7b6ae..0xbc7b6cb  (in+0x0C, in+0x18)
 
     // 0xbc7b6cf  addss xmm12,xmm14   ; 0xbc7b6d4  addss xmm12,xmm4   ; 0xbc7b6d9  addss xmm12,xmm7
     float z = z0;                               // 0xbc7b672
@@ -254,8 +256,8 @@ float* sub_bc7b3a0(float* out /*rcx, kept in rsi*/, const float* in /*rdx, kept 
     // 0xbc7b73d  divps xmm4,xmm5
     // 0xbc7b740  subps xmm4,xmm3
     const __m128 c11 = _mm_loadu_ps(reinterpret_cast<const float*>(imageBase() + kRvaC11));
-    const __m128 in10v = _mm_set_ps(0.f, 0.f, in[0x14], in[0x10]);   // {in[0x10], in[0x14], 0, 0}
-    const __m128 in0c = _mm_set1_ps(in[0x0C]);                      // splat
+    const __m128 in10v = _mm_set_ps(0.f, 0.f, in[5], in[4]);   // {in[0x10], in[0x14], 0, 0}  (byte offsets 0x10, 0x14)
+    const __m128 in0c = _mm_set1_ps(in[3]);                      // splat  (in+0x0C)
     const __m128 inPartVec =
         _mm_sub_ps(_mm_div_ps(in0c, _mm_max_ps(c11, in10v)), in0c);  // 0xbc7b733..0xbc7b740
     // 0xbc7b750  addps xmm2,xmm4

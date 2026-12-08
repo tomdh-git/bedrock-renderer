@@ -116,9 +116,7 @@ static_assert(sizeof(sub_c25f700_rsp) >= 0x81, "sub_0xc25f700 rsp sizeof lower b
 
 // Signature (x64 Microsoft ABI): rcx = this (sub_c25f700_rcx*, the release-list head),
 // rdx = a1 (sub_c25f700_rdx*, the same head pointer passed a second time).
-// The walk releases every node in the release list, then runs end-of-frame
-// boundary notification. Return value is not produced (rax don't-care).
-// 0xc25f700  push rbp; 0xc25f701  push r15; 0xc25f703  push r14; 0xc25f705  push r13
+// Return value is not produced (rax is don't-care).
 uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1);
 
 } // namespace native::helpers

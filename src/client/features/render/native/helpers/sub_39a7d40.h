@@ -103,8 +103,9 @@ struct sub_39a7d40_rsp {
 
 // Signature (x64 Microsoft ABI): argument rcx = this object (has vfptr[0] at +0x00, u8 at +0x8,
 // u32 id at +0x58, flag byte at +0x88), argument rdx = out pointer, argument r8 = source buffer.
-// Returns uintptr_t (the low byte sil&1 at the epilogue, 0x39a82b6..0x39a82cf).
-uintptr_t sub_39a7d40(void* self, void* out, void* src);
+// Returns bool: the epilogue does `test sil,sil ; setne al`, so only AL (the low byte sil&1) is
+// a defined result; RAX's high bits are leftover register garbage.
+bool sub_39a7d40(void* self, void* out, void* src);
 
 static_assert(offsetof(sub_39a7d40_rcx, f0) == 0x0, "sub_39a7d40 rcx+0x0 field");
 static_assert(offsetof(sub_39a7d40_rcx, f8) == 0x8, "sub_39a7d40 rcx+0x8 field");

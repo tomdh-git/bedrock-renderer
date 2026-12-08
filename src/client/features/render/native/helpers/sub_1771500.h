@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_1771500, reverse-engineered from the disassembly
@@ -11,26 +14,28 @@ namespace native::helpers {
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size.
 
-// Struct for base register rcx (TlsArray slot; dereferenced in this function)
-// +0xba0: next pointer  (R cited: 0x1771575)
-// +0xba8: vtable pointer (R cited: 0x177156e)
-// +0xbb8: flag byte     (R/W cited: 0x177154e:R, 0x1771627:W)
+// Struct for base register rcx (TLS array slot; dereferenced in this function)
+// +0x04: dword limit/count compared against gameData(0x128CC420) (R cited: 0x177152a:R, 32-bit)
+// +0x30: byte                                                      (R cited: 0x17715c7:R)
+// +0xba0: next pointer                                             (R cited: 0x1771575:R)
+// +0xba8: vtable pointer                                           (R cited: 0x177156e:R)
+// +0xbb8: flag byte                                                (R/W cited: 0x177154e:R, 0x1771627:W)
 #pragma pack(push, 1)
 struct sub_1771500_rcx {
     std::uint8_t pad0x00[0x4];
-    std::uint8_t f4;   // +0x04: uint8_t R (cited: 0x177152a:R)
-    std::uint8_t pad0x05[0x2b];
-    std::uint8_t f30;   // +0x30: uint8_t R (cited: 0x17715c7:R)
+    std::uint32_t f4;     // +0x04: uint32_t R (cited: 0x177152a:R, dword compare)
+    std::uint8_t pad0x08[0x28];
+    std::uint8_t f30;     // +0x30: uint8_t R (cited: 0x17715c7:R)
     std::uint8_t pad0x31[0xb6f];
     std::uint64_t fba0;   // +0xba0: uint64_t R (cited: 0x1771575:R)
-    void* fba8;   // +0xba8: void* R // vtable-call slot(s) slot 0 (cited: 0x177156e:R)
+    void* fba8;           // +0xba8: void* R // vtable-call slot(s) slot 0 (cited: 0x177156e:R)
     std::uint8_t pad0xbb0[0x8];
-    std::uint8_t fbb8;   // +0xbb8: uint8_t R/W (cited: 0x177154e:R, 0x1771627:W)
+    std::uint8_t fbb8;    // +0xbb8: uint8_t R/W (cited: 0x177154e:R, 0x1771627:W)
 };
 #pragma pack(pop)
 
 // Struct for base register r8 (slot entry; dereferenced in this function)
-// +0x00: next pointer  (R cited: 0x17715e8, W cited: 0x17715eb)
+// +0x00: next pointer  (R cited: 0x17715e8:R, W cited: 0x17715eb:W)
 #pragma pack(push, 1)
 struct sub_1771500_r8 {
     void* f0;   // +0x00: void* R/W (cited: 0x17715e8:R, 0x17715eb:W)
@@ -38,7 +43,7 @@ struct sub_1771500_r8 {
 #pragma pack(pop)
 
 // Struct for base register r9 (list head at &data_128cc3d0; dereferenced in this function)
-// +0x00: current pointer (R cited: 0x17715a9)
+// +0x00: current pointer (R cited: 0x17715a9:R)
 #pragma pack(push, 1)
 struct sub_1771500_r9 {
     void* f0;   // +0x00: void* R (cited: 0x17715a9:R)
@@ -46,8 +51,8 @@ struct sub_1771500_r9 {
 #pragma pack(pop)
 
 // Struct for base register rax (return of sub_a784c0; dereferenced in this function)
-// +0x08: byte  (R cited: 0x17715d6)
-// +0x10: byte  (R cited: 0x17715d0)
+// +0x08: byte  (R cited: 0x17715d6:R)
+// +0x10: byte  (R cited: 0x17715d0:R)
 #pragma pack(push, 1)
 struct sub_1771500_rax {
     std::uint8_t pad0x00[0x8];
@@ -88,7 +93,7 @@ static_assert(sizeof(sub_1771500_rax) >= 0x11, "sub_0x1771500 rax sizeof lower b
 static_assert(offsetof(sub_1771500_rsp, f20) == 0x20, "sub_0x1771500 rsp+0x20 field");
 static_assert(sizeof(sub_1771500_rsp) >= 0x21, "sub_0x1771500 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): rcx=self, rdx=slot-entry, r8=unknown, returns pointer.
+// Signature (x64 Microsoft ABI): rcx=self, rdx=slot_entry, r8=unknown, returns pointer.
 // 0x1771500  push rsi; 0x1771501  push rdi; 0x1771502  push rbp; 0x1771503  push rbx
 void* sub_1771500(void* self, void* slot_entry, void* arg3);
 

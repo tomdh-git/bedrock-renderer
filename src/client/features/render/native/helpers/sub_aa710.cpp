@@ -1,6 +1,10 @@
 // LIFT 0xaa710 size 0xef 1.26.62.01 sub_aa710
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_aa710.h"
+#include "client/features/render/native/helpers/sub_76b30.h"
+#include "client/features/render/native/helpers/sub_aa840.h"
+
+extern "C" std::uintptr_t sub_9bc830(std::uint64_t ecx);
 
 #include <cstdint>
 #include <cstddef>
@@ -22,9 +26,6 @@ LIFT_FN(sub_aa710, "sub_aa710", 0xaa710, sub_aa710, nullptr);
 0xaa7f2  call 0x9BC830
 #endif
 
-extern "C" void* sub_76b30(void* r8, void* rcx, std::int64_t rdx);
-extern "C" void* sub_aa840(void* r8, void* rcx, void* rdx);
-extern "C" void* sub_9bc830(std::uint64_t ecx);
 
 // Ranges: every instruction of [0xaa710, 0xaa7ff) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
@@ -39,6 +40,7 @@ void* sub_aa710(void* a0_dest, void* a1_src) {
     void* stack_tmp = nullptr;
     sub_aa710_rcx* head_slot = nullptr;
     void** head_ptr = nullptr;
+    sub_aa840_insert_result insert_result{};
 
     // 0xaa710..0xaa75e: basic block 0
     // 0xaa710  push rbp
@@ -122,11 +124,11 @@ void* sub_aa710(void* a0_dest, void* a1_src) {
     count = (reinterpret_cast<std::int64_t>(src->f20) -
              reinterpret_cast<std::int64_t>(src->f18)) >> 3;     // 0xaa791..0xaa799
     stack_tmp = reinterpret_cast<char*>(dst) + 0x18;              // [rbp-0x20] = rcx = rsi+0x18
-    sub_76b30(heap, stack_tmp, count);    // 0xaa7a4: r8=heap, rcx=rsi+0x18, rdx=count
-    list_head = src->f8;                  // 0xaa7aa rbx=[rdi+8]
-    node = reinterpret_cast<sub_aa710_r14*>(list_head);
-    if (static_cast<std::uintptr_t>(node->f0) ==
-        reinterpret_cast<std::uintptr_t>(list_head)) {  // 0xaa7ae/0xaa7b1 cmp r14,rbx; je -> L_0xaa7d8
+    sub_76b30(stack_tmp, static_cast<std::uint64_t>(count),
+        reinterpret_cast<std::uintptr_t>(heap));    // 0xaa7a4: rcx=rsi+0x18, rdx=count, r8=heap
+    list_head = src->f8;                    // 0xaa7aa rbx=[rdi+8] = list head sentinel
+    node = reinterpret_cast<sub_aa710_r14*>(*reinterpret_cast<void**>(list_head));  // 0xaa7ae r14=[rbx] = first node
+    if (node == list_head) {                // 0xaa7b1/0xaa7b4 cmp r14,rbx; je -> L_0xaa7d8
         goto L_0xaa7d8;
     }
     goto L_0xaa7b6;
@@ -150,7 +152,9 @@ void* sub_aa710(void* a0_dest, void* a1_src) {
     // -> if ? != *(a1+0x8) goto L_0xaa7c0
     // -> if ? == *(a1+0x8) goto L_0xaa7d8
     L_0xaa7c0:;
-    sub_aa840(stack_tmp, dst, &stack_tmp);  // rcx=rsi, rdx=rdi(local), r8=r14+0x10
+    sub_aa840(reinterpret_cast<sub_aa840_table*>(dst),
+        &insert_result,
+        reinterpret_cast<const sub_aa840_string*>(reinterpret_cast<char*>(node) + 0x10));  // rcx=rsi(=dst), rdx=rdi(local), r8=r14+0x10
     node = reinterpret_cast<sub_aa710_r14*>(static_cast<std::uintptr_t>(node->f0));  // 0xaa7d0 r14=[r14]
     if (static_cast<std::uintptr_t>(node->f0) !=
         reinterpret_cast<std::uintptr_t>(list_head)) {  // 0xaa7d3/0xaa7d6 jne -> L_0xaa7c0
@@ -180,7 +184,7 @@ void* sub_aa710(void* a0_dest, void* a1_src) {
     // 0xaa7fa  jmp 0xAA75E
     // -> if jmp goto L_0xaa75e
     L_0xaa7ea:;
-    heap = sub_9bc830(0x50);              // 0xaa7ea/0xaa7ef/0xaa7f2: ecx=0x50, rax=result in rbx
+    heap = reinterpret_cast<void*>(sub_9bc830(0x50));              // 0xaa7ea/0xaa7ef/0xaa7f2: ecx=0x50, rax=result in rbx
     goto L_0xaa75e;
 
     __debugbreak(); // unreachable

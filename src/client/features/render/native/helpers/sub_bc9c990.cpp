@@ -7,18 +7,19 @@
 #include <cstring>
 #include <intrin.h>
 
-extern "C" void sub_6760450(void*, const void*);
-extern "C" void sub_56b8630(void*, std::uint64_t, void*, void*);
-extern "C" void sub_e869ff0(void*, void*);
-extern "C" void sub_bc039a0(void*, void*, void*, void*, void*, void*);
-extern "C" void sub_568ad40(void*, void*);
-extern "C" void sub_bc04bb0(void*, void*, void*);
-extern "C" void sub_76a8a0(void*, void*);
-extern "C" void sub_bc054a0(void*, void*);
-extern "C" void sub_bc9d350(void*, void*, void*);
-extern "C" void sub_e935700(void*, std::uint64_t);
-extern "C" void sub_bc03cd0(void*);
-extern "C" void sub_56c9740(void*);
+// Forward declarations of callees (signatures matched to call setup in the listing).
+extern "C" std::uintptr_t sub_6760450(void*, void*);
+extern "C" std::uintptr_t sub_56b8630(void*, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_e869ff0(void*, void*);
+extern "C" std::uintptr_t sub_bc039a0(void*, void*, void*, void*, void*, void*);
+extern "C" std::uintptr_t sub_568ad40(void*, void*);
+extern "C" std::uintptr_t sub_bc04bb0(void*, void*, void*);
+extern "C" std::uintptr_t sub_76a8a0(void*, void*);
+extern "C" std::uintptr_t sub_bc054a0(void*, void*);
+extern "C" std::uintptr_t sub_bc9d350(void*, void*, std::uintptr_t);
+extern "C" void sub_e935700(std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_bc03cd0(void*);
+extern "C" std::uintptr_t sub_56c9740(void*);
 extern "C" void sub_78ed0();
 
 static_assert(offsetof(native::helpers::sub_bc9c990_rbp, f6c8) == 0x6c8, "sub_bc9c990 frame layout");
@@ -183,9 +184,11 @@ std::uintptr_t sub_bc9c990(void* a0, const void* a1, void* a2, void* a3,
         *reinterpret_cast<std::uint64_t*>(rbp + 0x6C8) = a3u[0];
         std::memset(rbp + 0x6D0, 0, 0x10);
         *reinterpret_cast<std::uint64_t*>(rbp + 0x6E0) = 0;
-        const std::uint64_t n = static_cast<std::uint64_t>((a3u[2] - a3u[1]) / 0x28);
+        const std::uint64_t rax = static_cast<std::uint64_t>(
+            static_cast<std::int64_t>(a3u[2] - a3u[1]) >> 3);
+        const std::uint64_t rdx = 0xCCCCCCCCCCCCCCCDull * rax;
         *reinterpret_cast<std::uint8_t*>(rbp + 0xD76) = 1;
-        sub_56b8630(rbp + 0x6C8, n, a3u + 1, a3u + 2);
+        sub_56b8630(rbp + 0x6C8, rdx, reinterpret_cast<std::uintptr_t>(a3u + 1), reinterpret_cast<std::uintptr_t>(a3u + 2));
         *reinterpret_cast<std::uint64_t*>(rbp + 0x6E8) = a3u[4];
         *reinterpret_cast<std::uint8_t*>(rbp + 0x700) = 0xFF;
         idx = *reinterpret_cast<std::uint8_t*>(a3b + 0x38);
@@ -700,7 +703,7 @@ std::uintptr_t sub_bc9c990(void* a0, const void* a1, void* a2, void* a3,
         *reinterpret_cast<std::uint64_t*>(rbp + 0x6C0) =
             *reinterpret_cast<std::uint64_t*>(pC38 + 0x60);
 
-        sub_bc9d350(a0, rbp + 0x2C0, nullptr);
+        sub_bc9d350(a0, rbp + 0x2C0, 0);
     }
     if (*reinterpret_cast<std::uint64_t*>(rbp + 0x650) < 0x10) goto L_0xbc9d01f;
 
@@ -747,7 +750,7 @@ std::uintptr_t sub_bc9c990(void* a0, const void* a1, void* a2, void* a3,
     // 0xbc9d01a  call 0xE935700
     // -> if fallthrough goto L_0xbc9d01f
     L_0xbc9d01a:;
-    sub_e935700(freep, freesz);
+    sub_e935700(reinterpret_cast<std::uintptr_t>(freep), freesz);
 
     // 0xbc9d01f..0xbc9d054: basic block 33
     // 0xbc9d01f  mov qword ptr [rbp+0x648],0
@@ -838,7 +841,7 @@ std::uintptr_t sub_bc9c990(void* a0, const void* a1, void* a2, void* a3,
     // 0xbc9d0ba  call 0xE935700
     // -> if fallthrough goto L_0xbc9d0bf
     L_0xbc9d0ba:;
-    sub_e935700(freep, freesz);
+    sub_e935700(reinterpret_cast<std::uintptr_t>(freep), freesz);
 
     // 0xbc9d0bf..0xbc9d0c8: basic block 40
     // 0xbc9d0bf  cmp byte ptr [rbp+0x2B8],1
@@ -901,7 +904,7 @@ std::uintptr_t sub_bc9c990(void* a0, const void* a1, void* a2, void* a3,
     // 0xbc9d111  mov qword ptr [rsi+0x10],0
     // -> if fallthrough goto L_0xbc9d119
     L_0xbc9d0ff:;
-    sub_e935700(freep, freesz);
+    sub_e935700(reinterpret_cast<std::uintptr_t>(freep), freesz);
     std::memset(rbp + 0x278, 0, 0x10);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x288) = 0;
 

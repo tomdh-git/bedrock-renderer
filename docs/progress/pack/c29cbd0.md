@@ -1,6 +1,6 @@
 # ctxpack build 0xc29cbd0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c29cbd0.md:445641f13ed84e7c7ff30187ca0eec5bf5db903d7181034f2540f8cec0a3097b,liftsrc=sub_c29cbd0.cpp:b72233f84607405f5e3117c5689be490836be307cb766606e68bee0feab25f58,liftsrc=sub_c29cbd0.h:adf8fac0600280eed2c791bdf13ccd22b0e28f7ccb4a5b29d429d1ca4861fbb2,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xc29cbd0
@@ -488,8 +488,8 @@ loc_c29d177:  ; from c29d0c5, c29d0d0, c29d0da, c29d0e5, c29d0f1, c29d11b
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  668c910.md  size 0x21a  callees~78  trust [derived]
-  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\668c910.md
+  e8698f0.md  size 0x39a  callees~58  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\e8698f0.md
 
 ## KNOWN FACTS [derived]
   (none in ctx_facts.tsv for target or its direct callees/callers)

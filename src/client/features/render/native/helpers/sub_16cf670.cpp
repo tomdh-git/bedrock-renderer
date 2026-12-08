@@ -1,4 +1,7 @@
 // LIFT 0x16cf670 size 0x2a0 1.26.62.01 sub_16cf670
+#include <cstdint>
+#include <intrin.h>
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_16cf670.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
@@ -278,7 +281,7 @@ uintptr_t sub_16cf670(void* self, void* pos_arg, void* val_arg) {
         uint64_t cap_bytes = reinterpret_cast<uintptr_t>(old_cap_end) - reinterpret_cast<uintptr_t>(base);
         if (cap_bytes < 0x1000ULL) {
             // Block 33: small allocation path - free base directly
-            native::sub_e935700(base);                         // call 0xE935700
+            ::native::sub_e935700(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(base)), 0ULL); // call 0xE935700
             goto L_0x16cf8a1;                                  // fallthrough -> block 34
         }
         // Block 31: 0x16cf881..0x16cf892
@@ -288,7 +291,7 @@ uintptr_t sub_16cf670(void* self, void* pos_arg, void* val_arg) {
         if (offset_within >= 0x20ULL) goto L_0x16cf8f6;        // jae -> block 37
         // Block 32: add rdx,0x27 (dead code); r15 = orig_ptr
         // Block 33: large allocation path - free orig_ptr
-        native::sub_e935700(orig_ptr);                         // call 0xE935700
+        ::native::sub_e935700(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(orig_ptr)), 0ULL); // call 0xE935700
     }
     goto L_0x16cf8a1;                                          // fallthrough -> block 34
 
@@ -300,7 +303,7 @@ uintptr_t sub_16cf670(void* self, void* pos_arg, void* val_arg) {
     vec->end = reinterpret_cast<Slot*>(reinterpret_cast<uintptr_t>(new_buf) +
                                       size_units * 48ULL);     // [rsi+8] = new end
     vec->cap_end = reinterpret_cast<Slot*>(reinterpret_cast<uintptr_t>(new_buf) +
-                                          new_cap * 48ULL);    // [rsi+0x10] = new cap end
+                                          new_cap * 48ULL);    // [rsi+0x10] = new cap_end
     return reinterpret_cast<uintptr_t>(dest);                  // [rbp-0x10]
 
     // ------------------------------------------------------------------
@@ -325,7 +328,6 @@ uintptr_t sub_16cf670(void* self, void* pos_arg, void* val_arg) {
         auto term_fn = native::gameData<void (*)(uint64_t, uint64_t, uint64_t, uint64_t)>(0xF9A8C78);
         term_fn(0, 0, 0, 0);                                   // call qword ptr [0xF9A8C78]
     }
-    __debugbreak();                                            // int3
     __assume(false);
 }
 

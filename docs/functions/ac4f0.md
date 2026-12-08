@@ -575,3 +575,6 @@ static_assert(sizeof(sub_ac4f0_rdi) >= 0x61, "sub_0xac4f0 rdi sizeof lower bound
 static_assert(offsetof(sub_ac4f0_rsp, f20) == 0x20, "sub_0xac4f0 rsp+0x20 field");
 static_assert(sizeof(sub_ac4f0_rsp) >= 0x28, "sub_0xac4f0 rsp sizeof lower bound");
 ```
+
+## Reversed source (complete)
+The lift of sub_ac4f0 lives in src/client/features/render/native/helpers/sub_ac4f0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_ac4f0.h.

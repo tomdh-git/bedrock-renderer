@@ -8,6 +8,7 @@
 // or via cold-path goto labels that jump back into chunk c00 / out-of-chunk targets.
 
 #include "client/features/render/native/Lift.h"
+#include "client/features/render/native/dragon/sub_c29ae80.h"
 #include "client/features/render/native/dragon/sub_c29ae80_c01.h"
 
 #include <cstdint>

@@ -1,13 +1,7 @@
 // LIFT 0x67ba750 size 0x2d2 1.26.62.01 sub_67ba750
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67ba750.h"
-
-
-// Callee lifted by its own unit (sub_e869ff0). Forward declaration matches the
-// call site at 0x67ba9f8: rcx = &dst->data118, rdx = &src->data118.
-namespace native {
-void* sub_e869ff0(void* a0, void* a1);
-}
+#include "client/features/render/native/d3d12/sub_e869ff0.h"
 
 namespace native::helpers {
 
@@ -220,16 +214,21 @@ L_0x67ba870:
     std::uint8_t tagF0 = s->tagF0;
     if (tagF0 > 3) goto L_0x67ba9bb;
 
-    // Jump table cases (simulated with switch)
+    // Jump table cases (simulated with switch).
+    // Jump table at 0xF2BFFCC (per rdis jt):
+    //   tag 0 -> 0x67ba9b4  (store tagF0 to dst+0xF0 only)
+    //   tag 1 -> 0x67ba972  (copy qword src+0xE0 -> dst+0xE0)
+    //   tag 2 -> 0x67ba97a  (copy 16 bytes src+0xE0 -> dst+0xE0)
+    //   tag 3 -> 0x67ba982  (zero 16 bytes dst+0xE0, handle refcount at src+0xE8, fall to 0x67ba998)
     switch (tagF0) {
-        case 0: goto L_0x67ba972;
-        case 1: goto L_0x67ba97a;
-        case 2: goto L_0x67ba982;
-        case 3: goto L_0x67ba9b4; // fallthrough to L_0x67ba9b4
+        case 0: goto L_0x67ba9b4;
+        case 1: goto L_0x67ba972;
+        case 2: goto L_0x67ba97a;
+        case 3: goto L_0x67ba982;
     }
 
 L_0x67ba972:
-    // 0x67ba972..0x67ba979: Case 0 - copy qword from src+0xE0 to dst+0xE0
+    // 0x67ba972..0x67ba979: tagF0==1 - copy qword from src+0xE0 to dst+0xE0
     //   mov rdx,[rdx]
     //   mov [rcx],rdx
     //   jmp short 0x67BA9B4
@@ -238,7 +237,7 @@ L_0x67ba972:
     goto L_0x67ba9b4;
 
 L_0x67ba97a:
-    // 0x67ba97a..0x67ba981: Case 1 - copy 16 bytes from src+0xE0 to dst+0xE0
+    // 0x67ba97a..0x67ba981: tagF0==2 - copy 16 bytes from src+0xE0 to dst+0xE0
     //   movups xmm0,[rdx]
     //   movups [rcx],xmm0
     //   jmp short 0x67BA9B4
@@ -247,7 +246,7 @@ L_0x67ba97a:
     goto L_0x67ba9b4;
 
 L_0x67ba982:
-    // 0x67ba982..0x67ba997: Case 2 - zero 16 bytes at dst+0xE0, then handle refcount at src+0xE8
+    // 0x67ba982..0x67ba997: tagF0==3 - zero 16 bytes at dst+0xE0, then handle refcount at src+0xE8
     //   xorps xmm0,xmm0
     //   movups [rcx],xmm0
     //   mov rcx,[rsi+0xE8]
@@ -292,9 +291,9 @@ L_0x67ba9bb:
     d->f110 = s->f110;
 
     // Call sub_e869ff0(dst+0x118, src+0x118)
-    native::sub_e869ff0(
-        d->data118,
-        const_cast<std::uint8_t*>(s->data118)
+    ::native::d3d12::sub_e869ff0(
+        reinterpret_cast<::native::d3d12::MoveStruct*>(d->data118),
+        reinterpret_cast<const ::native::d3d12::MoveStruct*>(s->data118)
     );
 
     // 0x67ba9FD..0x67ba9FD: nop after call
@@ -310,7 +309,7 @@ L_0x67ba9bb:
     d->f190 = s->f190;
     *reinterpret_cast<std::uint64_t*>(const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(s) + 0x190)) = 0;
 
-    return rax; // rax holds whatever sub_e869ff0 returned, or 0 if not set
+    return reinterpret_cast<std::uintptr_t>(dst); // rax = r10 = dst at epilogue
 }
 
 LIFT_FN(sub_67ba750, "sub_67ba750", 0x67ba750, sub_67ba750, &sub_67ba750_footprint);

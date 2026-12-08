@@ -465,7 +465,7 @@ std::uint64_t sub_1eac280(void* vector, std::uint64_t new_count) {
     // 0x1eac589  jmp 0x1EAC329
     // -> if jmp goto L_0x1eac329
     L_0x1eac57b:;
-    sub_9bc830(reinterpret_cast<void*>(new_begin));
+    sub_9bc830(reinterpret_cast<void*>(alloc_size));
     new_begin = reinterpret_cast<std::uint64_t>(new_memory);
     goto L_0x1eac329;
 

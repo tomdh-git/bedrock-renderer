@@ -1,18 +1,25 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xc4bba0` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xc4bba0`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX7.c4bba0: lift the function at 0xc4bba0 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_c4bba0.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_c4bba0.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/c4bba0.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py c4bba0): the original returns, the lift crashes (input 9)
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static).
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xc4bba0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xC4BBA0.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xc4bba0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xC4BBA0.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX7.c4bba0.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX7.c4bba0.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +32,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xc4bba0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c4bba0.md:2f5e0177d2a743acb0c77a9ee20a9d1630ecbc889476a5d4257c0c5b94d05cb4,liftsrc=sub_c4bba0.cpp:6bd340433cbbf140f85d43a4eb1c30f8a4b2191313a705cc30da67124d9d3161,liftsrc=sub_c4bba0.h:f46a21ea4622982d7c541b53275fec7d3cfb744f90bef233463aa444884a5c34,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c4bba0.md:2f5e0177d2a743acb0c77a9ee20a9d1630ecbc889476a5d4257c0c5b94d05cb4,liftsrc=sub_c4bba0.cpp:cd119a9bb6ad77fbeb08f7d17a0053e55f872dc1a0c945d0bec647df2c83bfcb,liftsrc=sub_c4bba0.h:610e7b7ce679c91f1a4b3f6e10225c44ff24919ae6c2bf9c9736256e469b4132,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xc4bba0
@@ -592,8 +599,6 @@ loc_c4c101:  ; from c4c0d7
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_c4bba0.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -611,7 +616,7 @@ struct sub_c4bba0_out {
 };
 #pragma pack(pop)
 
-// Key/search object (argument a3, base r9): {key, buf, pad, len, cap}, 0x30 stride.
+// Key/search object (argument a3, base r9): {key, buf, pad, len, cap}.
 // buf holds a heap pointer when cap >= 0x10, otherwise inline bytes at &buf.
 #pragma pack(push, 1)
 struct sub_c4bba0_keyobj {
@@ -668,9 +673,9 @@ static_assert(offsetof(sub_c4bba0_rsp, slot38) == 0x38, "sub_c4bba0 rsp+0x38 fie
 static_assert(offsetof(sub_c4bba0_rsp, slot40) == 0x40, "sub_c4bba0 rsp+0x40 field");
 static_assert(sizeof(sub_c4bba0_rsp) >= 0x48, "sub_c4bba0 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): RCX=self/out pointer, RDX=array base, R8=array end,
+// Signature (x64 Microsoft ABI): RCX=out pointer, RDX=array base, R8=array end,
 // R9=key object. Returns the out pointer. The out pair {first,second} is written
-// through self before returning.
+// through out before returning.
 // sub_eec6eb0 is an IAT tail-forwarder (0xeec6eb0 jmp qword ptr [0xF9A8A90]); it is
 // neither in the lift set nor in native_boundary.tsv. Call it directly as
 // native::sub_eec6eb0(ptr1, ptr2, num) returning int (memcmp-compatible).
@@ -682,9 +687,8 @@ uintptr_t sub_c4bba0(void* self, void* a1, void* a2, void* a3);
 // LIFT 0xc4bba0 size 0x2ca 1.26.62.01 sub_c4bba0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c4bba0.h"
+#include "client/features/render/native/helpers/sub_eec6eb0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -693,17 +697,23 @@ static_assert(offsetof(sub_c4bba0_rec, key) == 0x0, "sub_0xc4bba0 rec+0x0 field"
 
 LIFT_FN(sub_c4bba0, "sub_c4bba0", 0xc4bba0, sub_c4bba0, nullptr);
 
+// Returns the active buffer pointer of a keyobj/rec: heap pointer when
+// cap >= 0x10, otherwise the address of the inline buf field.
+static uintptr_t active_buf(const void* obj, std::uint64_t cap, std::uint64_t buf) {
+    return cap >= 0x10ULL ? buf : (uintptr_t)&((const sub_c4bba0_keyobj*)obj)->buf;
+}
+
 uintptr_t sub_c4bba0(void* out, uintptr_t a1, uintptr_t a2, uintptr_t a3) {
     // Register mirrors (x64: rcx=out, rdx=a1, r8=a2, r9=a3).
     uint64_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, rbp = 0;
-    uint32_t ecx = 0;
+    uint64_t ecx = 0, edx = 0;
     uint64_t r8 = 0, r9 = (uint64_t)a3, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
     // Stack slots [rsp+0x28]..[rsp+0x40].
     uint64_t stk28 = 0, stk30 = 0, stk38 = 0, stk40 = 0;
 
+    const sub_c4bba0_keyobj* keyobj = (const sub_c4bba0_keyobj*)a3;
+
     // 0xc4bba0..0xc4bbcb: basic block 0
-    // 0xc4bba0  push r15   ... (prologue, no C++ equivalent)
-    // 0xc4bbac  sub rsp,0x48
     // 0xc4bbb0  mov rdi,r8
     // 0xc4bbb3  mov r14,rdx
     // 0xc4bbb6  mov [rsp+0x40],rcx
@@ -725,9 +735,295 @@ uintptr_t sub_c4bba0(void* out, uintptr_t a1, uintptr_t a2, uintptr_t a3) {
     // 0xc4bbde  jb short 0xC4BBE6
     rdi = rdi >> 4;
     rcx = 0xAAAAAAAAAAAAAAABULL;
-    if (((const sub_c4bba0_keyobj*)a3)->cap < 0x10ULL) goto L_0xc4bbe6;
+    if (keyobj->cap < 0x10ULL) goto L_0xc4bbe6;
     goto L_0xc4bbe0;
 
-    // 0xc4bbe0..0xc4bbe6
+    // 0xc4bbe0: mov rax,[r9+8]  (keyobj->buf, cap >= 0x10 path)
+L_0xc4bbe0:
+    rax = keyobj->buf;
+    goto L_0xc4bbea;
+
+    // 0xc4bbe6: lea rax,[r9+8]  (cap < 0x10 path, inline buffer)
+L_0xc4bbe6:
+    rax = (uintptr_t)&keyobj->buf;
+
+    // 0xc4bbea..0xc4bbef
+L_0xc4bbea:
+    stk28 = rax;                               // search buffer pointer
+    rdi = rdi * rcx;                           // imul rdi,rcx  (low 64) -> element count
+    rax = keyobj->key;                         // 0xc4bbf3  mov rax,[r9]
+    stk38 = rax;                               // 0xc4bbf6  mov [rsp+0x38],rax  (search key)
+    r9 = keyobj->len;                          // 0xc4bbfb  mov r9,[r9+0x18]
+    rbx = rdi;                                 // 0xc4bbff  mov rbx,rdi
+    stk30 = r9;                                // 0xc4bc02  mov [rsp+0x30],r9  (saved len)
+    goto L_0xc4bc2c;
+
+    // 0xc4bc2c..0xc4bc42: loop top (phase 1, lower-bound search on key)
+L_0xc4bc2c:
+    rbx = rbx >> 1;                            // 0xc4bc2c  shr rbx,1
+    rax = rbx;                                 // 0xc4bc2f  mov rax,rbx
+    rax = rax << 4;                            // 0xc4bc32  shl rax,4
+    r13 = rax + rax * 2;                       // 0xc4bc36  lea r13,[rax+rax*2]  (= rbx*0x30)
+    rsi = r14 + r13;                           // 0xc4bc3a  lea rsi,[r14+r13]
+    rax = ((const sub_c4bba0_rec*)(r14 + r13))->key;  // 0xc4bc3e  mov rax,[r14+r13]  (rec->key)
+    if (rax != stk38) goto L_0xc4bc60;         // 0xc4bc42  cmp rax,[rsp+0x38] ; 0xc4bc47  jne
+
+    // equal-key path: 0xc4bc49..0xc4bc74
+    {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14 + r13);
+        if (rec->cap < 0x10ULL) goto L_0xc4bc70;   // 0xc4bc49  cmp [rsi+0x20],0x10 ; jb
+        r15 = rec->buf;                            // 0xc4bc50  mov r15,[rsi+8]
+        goto L_0xc4bc74;
+    }
+
+    // 0xc4bc70: lea r15,[rsi+8]  (inline buffer)
+L_0xc4bc70:
+    r15 = (uintptr_t)&((const sub_c4bba0_rec*)(rsi))->buf;
+
+    // 0xc4bc74..0xc4bc83
+L_0xc4bc74: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(rsi);
+        r12 = rec->len;                            // 0xc4bc74  mov r12,[rsi+0x18]
+        rbp = r9;                                  // 0xc4bc78  mov rbp,r9
+        if (r9 < r12) goto L_0xc4bc83;             // 0xc4bc7b  cmp r9,r12 ; jb
+        rbp = r12;                                 // 0xc4bc80  mov rbp,r12
+    }
+    goto L_0xc4bc83;
+
+L_0xc4bc83: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(rsi);
+        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        // 0xc4bc83  mov rcx,r15 ; 0xc4bc86  mov rdx,[rsp+0x28] ; 0xc4bc8b  mov r8,rbp
+        // 0xc4bc8e  call 0xEEC6EB0   -> memcmp(recbuf, stk28, rbp)
+        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)rbp);
+
+        // 0xc4bc93  xor ecx,ecx
+        // 0xc4bc95  mov r9,[rsp+0x30]
+        // 0xc4bc9a  cmp r12,r9 ; 0xc4bc9d  setb cl   -> cl = (r12 < stk30)
+        // 0xc4bca0  xor edx,edx ; 0xc4bca2  test eax,eax ; 0xc4bca4  sets dl   -> dl = (rax < 0)
+        // 0xc4bca7  cmovne ecx,edx   -> if (rax != 0) ecx = edx
+        ecx = 0;
+        r9 = stk30;
+        uint64_t cl = (r12 < stk30) ? 1ULL : 0ULL;
+        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
+        if (rax != 0) ecx = dl; else ecx = cl;
+        // 0xc4bcaa  test cl,cl ; 0xc4bcac  jne 0xC4BC10
+        if (ecx != 0) goto L_0xc4bc10;
+
+        // 0xc4bcb2..0xc4bcbd: second memcmp (searchbuf vs recbuf)
+        // 0xc4bcb2  mov rcx,[rsp+0x28] ; 0xc4bcb7  mov rdx,r15 ; 0xc4bcba  mov r8,rbp
+        // 0xc4bcbd  call 0xEEC6EB0   -> memcmp(stk28, recbuf, rbp)
+        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)rbp);
+
+        // 0xc4bcc2  mov r9,[rsp+0x30]
+        // 0xc4bcc7  xor ecx,ecx ; 0xc4bcc9  cmp r9,r12 ; 0xc4bccc  setb cl   -> cl = (stk30 < r12)
+        // 0xc4bccf  xor edx,edx ; 0xc4bcd1  test eax,eax ; 0xc4bcd3  sets dl   -> dl = (rax < 0)
+        // 0xc4bcd6  cmovne ecx,edx   -> if (rax != 0) ecx = edx
+        ecx = 0;
+        r9 = stk30;
+        cl = (stk30 < r12) ? 1ULL : 0ULL;
+        dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
+        if (rax != 0) ecx = dl;
+        // 0xc4bcd9  test cl,cl ; 0xc4bcdb  jne 0xC4BC1D
+        if (ecx != 0) goto L_0xc4bc1d;
+        // equal: fall through to L_0xc4bce1
+        goto L_0xc4bce1;
+    }
+
+    // 0xc4bc60: key != stk38, flags from cmp rax,stk38 (rec->key vs search key)
+L_0xc4bc60:
+    {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14 + r13);
+        uint64_t rec_key = rec->key;
+        if (rec_key < stk38) goto L_0xc4bc10;      // 0xc4bc60  jb  (rec->key < key)
+        else goto L_0xc4bc1d;                      // 0xc4bc62  ja  (rec->key > key)
+    }
+
+    // 0xc4bc10: move right (lo = mid + 1)
+L_0xc4bc10:
+    rsi = rsi + 0x30;                              // 0xc4bc10  add rsi,0x30
+    rbx = ~rbx;                                    // 0xc4bc14  not rbx
+    rbx = rbx + rdi;                               // 0xc4bc17  add rbx,rdi  (= rdi - step - 1)
+    r14 = rsi;                                     // 0xc4bc1a  mov r14,rsi
+    goto L_0xc4bc1d;
+
+    // 0xc4bc1d: loop continuation
+L_0xc4bc1d:
+    rdi = rbx;                                     // 0xc4bc1d  mov rdi,rbx
+    r15 = r14;                                     // 0xc4bc20  mov r15,r14
+    if ((int64_t)rbx <= 0) goto L_0xc4be4d;        // 0xc4bc23  test rbx,rbx ; jle
+    goto L_0xc4bc2c;
+
+    // 0xc4bce1: equal pair found; phase 1 done, r15 = lower bound candidate
+L_0xc4bce1:
+    r15 = r14;                                     // 0xc4bce1  mov r15,r14
+    if (rbx == 0) goto L_0xc4bd8c;                 // 0xc4bce4  test rbx,rbx ; je
+    r14 = rbx;                                     // 0xc4bced  mov r14,rbx
+    goto L_0xc4bd0c;
+
+    // 0xc4bd00: phase 2 loop entry
+L_0xc4bd00:
+    rbx = r14;                                     // 0xc4bd00  mov rbx,r14
+    if ((int64_t)r14 <= 0) goto L_0xc4bd8c;        // 0xc4bd03  test r14,r14 ; jle
+    goto L_0xc4bd0c;
+
+    // 0xc4bd0c: phase 2 loop top (upper-bound search on key)
+L_0xc4bd0c:
+    r14 = r14 >> 1;                                // 0xc4bd0c  shr r14,1
+    rax = r14 + r14 * 2;                           // 0xc4bd0f  lea rax,[r14+r14*2]
+    rax = rax << 4;                                // 0xc4bd13  shl rax,4
+    r12 = r15 + rax;                               // 0xc4bd17  lea r12,[r15+rax]
+    {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r15 + rax);
+        uint64_t rec_key = rec->key;               // 0xc4bd1b  mov rcx,[rsp+0x38] ; 0xc4bd20  cmp [r15+rax],rcx
+        // 0xc4bd24  setb cl   -> cl = (rec->key < stk38)
+        // 0xc4bd27  jne 0xC4BD76
+        if (rec_key != stk38) goto L_0xc4bd76;
+        // equal-key path (phase 2)
+        if (rec->cap < 0x10ULL) goto L_0xc4bd40;   // 0xc4bd29  cmp [r12+0x20],0x10 ; jb
+        rcx = rec->buf;                            // 0xc4bd31  mov rcx,[r12+8]
+        goto L_0xc4bd45;
+    }
+    goto L_0xc4bd76;   // unreachable (keeps label reachable)
+
+    // 0xc4bd40: lea rcx,[r12+8]  (inline buffer)
+L_0xc4bd40:
+    rcx = (uintptr_t)&((const sub_c4bba0_rec*)(r12))->buf;
+
+    // 0xc4bd45..0xc4bd55
+L_0xc4bd45: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r12);
+        rbp = rec->len;                            // 0xc4bd45  mov rbp,[r12+0x18]
+        r8 = r9;                                   // 0xc4bd4a  mov r8,r9   (r9 == stk30)
+        if (r9 < rbp) goto L_0xc4bd55;             // 0xc4bd4d  cmp r9,rbp ; jb
+        r8 = rbp;                                  // 0xc4bd52  mov r8,rbp
+    }
+    goto L_0xc4bd55;
+
+L_0xc4bd55: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r12);
+        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        // 0xc4bd55  mov rdx,[rsp+0x28] ; 0xc4bd5a  call 0xEEC6EB0   -> memcmp(recbuf, stk28, r8)
+        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)r8);
+
+        // 0xc4bd5f  xor ecx,ecx
+        // 0xc4bd61  mov r9,[rsp+0x30]
+        // 0xc4bd66  cmp rbp,r9 ; 0xc4bd69  setb cl   -> cl = (rbp < stk30)
+        // 0xc4bd6c  xor edx,edx ; 0xc4bd6e  test eax,eax ; 0xc4bd70  sets dl   -> dl = (rax < 0)
+        // 0xc4bd73  cmovne ecx,edx   -> if (rax != 0) ecx = edx
+        ecx = 0;
+        r9 = stk30;
+        uint64_t cl = (rbp < stk30) ? 1ULL : 0ULL;
+        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
+        if (rax != 0) ecx = dl; else ecx = cl;
+        // 0xc4bd76  test cl,cl ; 0xc4bd78  je 0xC4BD00
+        if (ecx == 0) goto L_0xc4bd00;
+        // fall to L_0xc4bd76
+        goto L_0xc4bd76;
+    }
+
+    // 0xc4bd76: move r15 right in phase 2
+L_0xc4bd76:
+    r12 = r12 + 0x30;                              // 0xc4bd7a  add r12,0x30
+    r14 = ~r14;                                    // 0xc4bd7e  not r14
+    r14 = r14 + rbx;                               // 0xc4bd81  add r14,rbx  (= rbx - step - 1)
+    r15 = r12;                                     // 0xc4bd84  mov r15,r12
+    goto L_0xc4bd00;
+
+    // 0xc4bd8c: phase 2 count setup
+L_0xc4bd8c:
+    rdi = rdi << 4;                                // 0xc4bd8c  shl rdi,4
+    rdi = rdi + rdi * 2;                           // 0xc4bd90  lea rdi,[rdi+rdi*2]  (= rdi*48)
+    rsi = rsi + 0x30;                              // 0xc4bd94  add rsi,0x30
+    rdi = rdi - r13;                               // 0xc4bd98  sub rdi,r13
+    rdi = rdi + 0xFFFFFFFFFFFFFFD0ULL;             // 0xc4bd9b  add rdi,0xFFFFFFFFFFFFFFD0  (= rdi - 0x30)
+    if ((int64_t)rdi <= 0) goto L_0xc4be4a;        // 0xc4bd9f  test rdi,rdi ; jle
+    rdi = rdi >> 4;                                // 0xc4bda8  shr rdi,4
+    rax = 0xAAAAAAAAAAAAAAABULL;                   // 0xc4bdac  mov rax,0xAAAAAAAAAAAAAAAB
+    rdi = rdi * rax;                               // 0xc4bdb6  imul rdi,rax
+    rbx = rdi;                                     // 0xc4bdba  mov rbx,rdi
+    goto L_0xc4bdcc;
+
+    // 0xc4bdc0: phase 2 loop re-entry
+L_0xc4bdc0:
+    rdi = rbx;                                     // 0xc4bdc0  mov rdi,rbx
+    if ((int64_t)rbx <= 0) goto L_0xc4be4a;        // 0xc4bdbf  test rbx,rbx ; jle (actually 0xc4bdc3)
+    goto L_0xc4bdcc;
+
+    // 0xc4bdcc: phase 2 compare key
+L_0xc4bdcc:
+    rbx = rbx >> 1;                                // 0xc4bdcc  shr rbx,1
+    rax = rbx + rbx * 2;                           // 0xc4bdcf  lea rax,[rbx+rbx*2]
+    rax = rax << 4;                                // 0xc4bdd3  shl rax,4
+    r14 = rsi + rax;                               // 0xc4bdd7  lea r14,[rsi+rax]
+    {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(rsi + rax);
+        uint64_t rec_key = rec->key;               // 0xc4bddb  mov rcx,[rsp+0x38] ; 0xc4bde0  cmp rcx,[rsi+rax]
+        // 0xc4bde4  setb cl   -> cl = (stk38 < rec->key)
+        // 0xc4bde7  jne 0xC4BE34
+        if (stk38 != rec_key) goto L_0xc4be34;
+        // equal-key path (phase 2)
+        if (rec->cap < 0x10ULL) goto L_0xc4be00;   // 0xc4bde9  cmp [r14+0x20],0x10 ; jb
+        rdx = rec->buf;                            // 0xc4bdf0  mov rdx,[r14+8]
+        goto L_0xc4be04;
+    }
+    goto L_0xc4be34;   // unreachable
+
+    // 0xc4be00: lea rdx,[r14+8]  (inline buffer)
+L_0xc4be00:
+    rdx = (uintptr_t)&((const sub_c4bba0_rec*)(r14))->buf;
+
+    // 0xc4be04..0xc4be13
+L_0xc4be04: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14);
+        r12 = rec->len;                            // 0xc4be04  mov r12,[r14+0x18]
+        r8 = r12;                                  // 0xc4be08  mov r8,r12
+        if (r12 < r9) goto L_0xc4be13;             // 0xc4be0b  cmp r12,r9 ; jb  (r9==stk30)
+        r8 = r9;                                   // 0xc4be10  mov r8,r9
+    }
+    goto L_0xc4be13;
+
+L_0xc4be13: {
+        const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14);
+        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        // 0xc4be13  mov rcx,[rsp+0x28] ; 0xc4be18  call 0xEEC6EB0   -> memcmp(stk28, recbuf, r8)
+        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)r8);
+
+        // 0xc4be1d  mov r9,[rsp+0x30]
+        // 0xc4be22  xor ecx,ecx ; 0xc4be24  cmp r9,r12 ; 0xc4be27  setb cl   -> cl = (stk30 < r12)
+        // 0xc4be2a  xor edx,edx ; 0xc4be2c  test eax,eax ; 0xc4be2e  sets dl   -> dl = (rax < 0)
+        // 0xc4be31  cmovne ecx,edx   -> if (rax != 0) ecx = edx
+        ecx = 0;
+        r9 = stk30;
+        uint64_t cl = (stk30 < r12) ? 1ULL : 0ULL;
+        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
+        if (rax != 0) ecx = dl;
+        // 0xc4be34  test cl,cl ; 0xc4be36  jne 0xC4BDC0
+        if (ecx != 0) goto L_0xc4bdc0;
+        // fall to L_0xc4be34
+        goto L_0xc4be34;
+    }
+
+    // 0xc4be34: move r14 right in phase 2
+L_0xc4be34:
+    r14 = r14 + 0x30;                              // 0xc4be38  add r14,0x30
+    rbx = ~rbx;                                    // 0xc4be3c  not rbx
+    rbx = rbx + rdi;                               // 0xc4be3f  add rbx,rdi
+    rsi = r14;                                     // 0xc4be42  mov rsi,r14
+    goto L_0xc4bdc0;
+
+    // 0xc4be4a: phase 2 done
+L_0xc4be4a:
+    r14 = rsi;                                     // 0xc4be4a  mov r14,rsi
+    goto L_0xc4be4d;
+
+    // 0xc4be4d: write output pair and return
+L_0xc4be4d:
+    rax = stk40;                                   // 0xc4be4d  mov rax,[rsp+0x40]
+    ((sub_c4bba0_out*)rax)->first = r15;           // 0xc4be52  mov [rax],r15
+    ((sub_c4bba0_out*)rax)->second = r14;          // 0xc4be55  mov [rax+8],r14
+    return (uintptr_t)rax;                         // 0xc4be59..ret  (returns out pointer)
+}
+
 } // namespace native::helpers
 

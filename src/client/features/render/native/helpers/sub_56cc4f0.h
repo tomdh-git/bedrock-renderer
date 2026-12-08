@@ -31,6 +31,9 @@
 //   0x56cc550  mov qword ptr [rcx],0             ; *head->f8 = 0
 //   0x56cc557  mov r14,[rax]                     ; r14 = head->f0 (first node)
 //   0x56cc55a  jmp short 0x56CC56D
+//   0x56cc560  mov edx,0x28                      ; dead in sub_e935700
+//   0x56cc565  mov rcx,rdi
+//   0x56cc568  call 0xE935700                    ; sub_e935700(node)
 //   0x56cc56d  test r14,r14                      ; node loop
 //   0x56cc570  je short 0x56CC5AE                ; no more nodes -> tail call
 //   0x56cc572  mov rdi,r14                       ; rdi = node
@@ -51,12 +54,8 @@
 //   0x56cc5a3  mov rcx,rbx
 //   0x56cc5a6  call qword ptr [0xF99FFA0]        ; sub_eea6040(RefObj, vfptr[1])
 //   0x56cc5ac  jmp short 0x56CC560
-//   0x56cc560  mov edx,0x28                      ; dead in sub_e935700
-//   0x56cc565  mov rcx,rdi
-//   0x56cc568  call 0xE935700                    ; sub_e935700(node)
 //   0x56cc5ae  mov rcx,[rsi+8]                   ; rcx = self->f8 (list head)
 //   0x56cc5b2  mov edx,0x28                      ; dead in sub_e935700
-//   0x56cc5b7  add rsp,0x28                      ; epilogue
 //   0x56cc5c0  jmp 0xE935700                     ; return sub_e935700(head) (tail call)
 //
 // Corrupt-heap path (0x56cc5c5..0x56cc5df):

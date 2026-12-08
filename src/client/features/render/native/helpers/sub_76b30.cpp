@@ -422,7 +422,7 @@ uintptr_t sub_76b30(void* container, std::uint64_t new_size, std::uintptr_t fill
     // 0x76d05  ret
     // -> (fall-through / ret / end)
     L_0x76cfc:
-    return reinterpret_cast<std::uintptr_t>(vec->begin);
+    return static_cast<std::uintptr_t>(vec->end);
 
     // 0x76d06..0x76d16: basic block 29
     // 0x76d06  mov rcx,rdi

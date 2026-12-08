@@ -7,7 +7,9 @@
 namespace native::helpers {
 
 // Forward declaration of callee outside the lift set (game function at RVA 0xacc50).
-void* sub_acc50(void* arg);
+// x64 ABI: rcx = allocator, rdx = value carried in from the caller (preserved across
+// the preceding basic blocks; see the listing, no rdx setup before the call).
+void* sub_acc50(void* arg0, void* arg1, void* arg2);
 
 LIFT_FN(sub_5f6920, "sub_5f6920", 0x5f6920, sub_5f6920, nullptr);
 
@@ -262,7 +264,7 @@ uintptr_t sub_5f6920(void* self, void* a1) {
     // -> if ret@5f6a31 != 0 goto L_0x5f6a3b
     L_0x5f6a2d:;
     rcx = reinterpret_cast<uintptr_t>(self_obj->allocator);
-    rax = reinterpret_cast<uintptr_t>(sub_acc50(reinterpret_cast<void*>(rcx)));
+    rax = reinterpret_cast<uintptr_t>(sub_acc50(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8)));
     if (rax == 0ULL) goto L_0x5f6a90;
     // fallthrough -> L_0x5f6a3b
 

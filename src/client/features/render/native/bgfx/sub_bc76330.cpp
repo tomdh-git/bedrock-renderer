@@ -69,7 +69,7 @@ int sub_bc76330(Bc76330State* state, std::uint32_t seed, const Bc76330Arg* arg) 
                                                             // 0xbc76354  mov [rcx],rax
     state->nameLen = 0;                                  // 0xbc76357  mov dword ptr [rcx+8],0
     if (s == 0) {
-        return 0;   // 0xbc76361 je taken -> 0xbc7633c epilogue; eax undefined
+        return static_cast<int>(reinterpret_cast<std::uintptr_t>(state->name));   // 0xbc76361 je taken -> 0xbc7633c epilogue; eax == lea value (0xF847A07)
     }
     const int r = static_cast<int>(sub_ebce5e0(s, maxLen));   // 0xbc76369  call 0xEBCE5E0
     if (r == 0) {

@@ -1,13 +1,15 @@
-## NEXT
-DONE (incomplete - not closed)
+## NEXT DONE
 
 ## FILES
-(none created beyond progress)
+- src/client/features/render/native/framebuilder/sub_6694660_c01.cpp
+- src/client/features/render/native/framebuilder/sub_6694660_c01.h
+- docs/functions/6694660.md
 
 ## LIFTCHECK
-not run - chunk body not written
+LIFTCHECK OK 0x6694660 0x6695e31..0x6697616
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO The chunk range 0x6695e31..0x6697616 (0x17e5 bytes) requires full manual translation of ~thousands of instructions; not completed in this session.
+## CLOSES?
+YES

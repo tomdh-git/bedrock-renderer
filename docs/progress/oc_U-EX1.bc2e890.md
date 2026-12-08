@@ -1,16 +1,21 @@
 ## NEXT
-DONE: sub_bc2e890 lifted (0xbc2e890, size 0x1de). Disassembly verified verbatim with rdis; both callees (0xE869FF0, 0x5669770) are class `lift` (docs/data/native_boundary.tsv lines 501-502) and are called via forward declarations native::sub_e869ff0 / native::sub_5669770 in the unit header. liftcheck prints `LIFTCHECK OK 0xbc2e890`.
+DONE
+
+## UNIT
+U-EX1.bc2e890 | sub_bc2e890 at 0xbc2e890, size 0x1de (0xbc2e890..0xbc2ea6e), depth 1, milestone D0, region bgfx, root added 0xbb7efb0, callees_in_set: none.
 
 ## FILES
-- docs/progress/oc_U-EX1.bc2e890.md (this file)
-- docs/functions/bc2e890.md (analysis kept; 'Direct callees' and 'Calls not resolved' sections updated; 'Reversed source (complete)' replaced with the complete lifted source)
-- src/client/features/render/native/bgfx/sub_bc2e890.h (rewritten: forward declarations of native::sub_e869ff0 / native::sub_5669770, layout constants, static_asserts, footprint)
-- src/client/features/render/native/bgfx/sub_bc2e890.cpp (rewritten: complete lift, first line `// LIFT 0xbc2e890 size 0x1de 1.26.62.01 sub_bc2e890`, verbatim call quotes, LIFT_FN registry entry)
+- src/client/features/render/native/bgfx/sub_bc2e890.h
+- src/client/features/render/native/bgfx/sub_bc2e890.cpp
+- docs/functions/bc2e890.md
 
 ## LIFTCHECK
 LIFTCHECK OK 0xbc2e890
 
 ## UNRESOLVED CALL
 none
+
+## SUMMARY
+Lift fixed: function returns dest (first argument, rcx). The original overwrites rax with dest at 0xbc2e9d8 (`mov rax,[rbp-8]`) and never redefines it before ret; earlier `_ret`/`src->f110` is consumed for the dest->f110 write only. GATE OK 0xbc2e890 (equiv SAME, cov 85%, 8/10 inputs).
 
 CLOSES? YES

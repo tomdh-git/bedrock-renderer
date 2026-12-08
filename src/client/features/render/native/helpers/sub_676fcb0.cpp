@@ -97,11 +97,11 @@ ItemGroupVisitorState* sub_676fcb0(
     outState->posY = src7[1];
     outState->posZ = src7[2];
     
-    // Read word from src6 (rdx from stack) to outState+0x14
-    outState->flags1 = static_cast<std::uint8_t>(*src6);
+    // Read word from src6 (rdx from stack) to outState+0x14 (2 bytes: 0x14-0x15)
+    outState->flags1 = *src6;
     
-    // Read word from src5 (rcx from stack) to outState+0x20
-    outState->flags2 = static_cast<std::uint8_t>(*src5);
+    // Read word from src5 (rcx from stack) to outState+0x20 (2 bytes: 0x20-0x21)
+    outState->flags2 = *src5;
     
     // Copy 16 bytes from src4 (rax from stack) to outState+0x24
     *reinterpret_cast<std::uint64_t*>(&outState->data24[0]) = src4->f0[0];
@@ -135,9 +135,6 @@ ItemGroupVisitorState* sub_676fcb0(
     outState->ptr80 = src3->ptr0;
     
     // Call sub_e869ff0(&outState->field88, &src3->field8)
-    // The function expects MoveStruct* but we're passing byte pointers
-    // The disassembly shows lea rcx,[rsi+0x88] and lea rdx,[r9+8]
-    // This is a byte-level copy of 0x78 bytes (sizeof MoveStruct)
     native::d3d12::sub_e869ff0(
         reinterpret_cast<native::d3d12::MoveStruct*>(&outState->field88),
         reinterpret_cast<const native::d3d12::MoveStruct*>(&src3->field8)
@@ -266,17 +263,18 @@ ItemGroupVisitorState* sub_676fcb0(
     outState->field138[1] = src1->f0[1];
     outState->field140 = src1->f0[2];
     outState->field144 = src1->f0[3];
-    outState->field148 = src1->f18;
-    outState->field14C = src1->f1C;
-    outState->field150 = src1->f20;
-    outState->field154 = src1->f24;
-    outState->field158 = src1->f28;
-    outState->field15C = src1->f2C;
-    outState->field160 = src1->f30;
-    outState->field164 = src1->f34;
-    outState->field168 = src1->f38;
-    outState->field170 = src1->f3C;
-    outState->field174 = *reinterpret_cast<float*>(&src1->ptr10); // type pun at +0x14
+    outState->field148 = *reinterpret_cast<float*>(&src1->ptr10);
+    outState->field14C = *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(&src1->ptr10) + 4);
+    outState->field150 = src1->f18;
+    outState->field154 = src1->f1C;
+    outState->field158 = src1->f20;
+    outState->field15C = src1->f24;
+    outState->field160 = src1->f28;
+    outState->field164 = src1->f2C;
+    outState->field168 = src1->f30;
+    outState->field16C = src1->f34;
+    outState->field170 = src1->f38;
+    outState->field174 = src1->f3C;
     goto L_0x676ff4d;
 
     // 0x676ff19..0x676ff1e: basic block 5 (mode > 1)
@@ -295,8 +293,8 @@ ItemGroupVisitorState* sub_676fcb0(
     // 0x676ff28  jmp short 0x676FF4D
     // -> if jmp goto L_0x676ff4d
     L_0x676ff1e:;
-    // Copy ptr from src1 (rdi) to outState+0x138 (field138 as ptr)
-    *reinterpret_cast<void**>(&outState->field138[0]) = src1->ptr10;
+    // Copy 8 bytes from src1 (rdi) to outState+0x138 (field138 as ptr)
+    *reinterpret_cast<std::uint64_t*>(&outState->field138[0]) = *reinterpret_cast<const std::uint64_t*>(&src1->f0[0]);
     goto L_0x676ff4d;
 
     // 0x676ff2a..0x676ff4d: basic block 7 (mode == 1)
@@ -313,12 +311,12 @@ ItemGroupVisitorState* sub_676fcb0(
     savedPtr = src1->ptr10;
     // Zero src1+0x10
     src1->ptr10 = nullptr;
-    // Copy 16 bytes from src1 (f0[0], f0[1]) to outState+0x138
-    *reinterpret_cast<std::uint64_t*>(&outState->field138[0]) = *reinterpret_cast<std::uint64_t*>(&src1->f0[0]);
-    *reinterpret_cast<std::uint64_t*>(&outState->field138[1]) = *reinterpret_cast<std::uint64_t*>(&src1->f0[1]);
-    // Zero src1's first 16 bytes (f0[0], f0[1])
+    // Copy 16 bytes from src1 (f0[0]..f0[3]) to outState+0x138..0x147
+    *reinterpret_cast<std::uint64_t*>(&outState->field138[0]) = *reinterpret_cast<const std::uint64_t*>(&src1->f0[0]);
+    *reinterpret_cast<std::uint64_t*>(&outState->field140) = *reinterpret_cast<const std::uint64_t*>(&src1->f0[2]);
+    // Zero src1's first 16 bytes (f0[0]..f0[3])
     *reinterpret_cast<std::uint64_t*>(&src1->f0[0]) = 0;
-    *reinterpret_cast<std::uint64_t*>(&src1->f0[1]) = 0;
+    *reinterpret_cast<std::uint64_t*>(&src1->f0[2]) = 0;
     // Save the ptr to outState+0x148 (field148 as ptr)
     *reinterpret_cast<void**>(&outState->field148) = savedPtr;
 

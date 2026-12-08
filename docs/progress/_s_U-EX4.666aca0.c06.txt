@@ -1,0 +1,123 @@
+SLICE for X4.666aca0.c06: function 0x666aca0, range 0x666f327..0x6670032 (chunk 7 of 9)
+
+== PLAN ROWS (the chunk before, this one, the one after) ==
+0x666e5ac	0x666f327	shared-tail-shader	frame live; r12=frame_ctx rbx=builder r15=desc; r13,r14,rsi,rdi=shader_params; rbp frame; xmm6-8 preserved; stack args for 0x67eab80
+0x666f327	0x6670032	shared-tail-epilogue	frame live; r12=frame_ctx rbx=builder r15=desc; rsi=pass_obj; rdi=vector_iter; r8,r9=render_state; xmm6-8 preserved; prep for 0x6774ed0/0x67db7a0
+0x6670032	0x6670c35	epilogue+early-errors	frame live; restoring xmm6-8 from rbp+0x680/690/6A0; add rsp,0x738; pop rbx,rdi,rsi,r12,r13,r14,r15,rbp; ret; error path 0x6670c35 calls 0x1166e0/0x75740
+
+== FUNCTION FACTS (docs/functions/666aca0.md, the part that is not about one chunk) ==
+# sub_666aca0 - Effect group visitor / dispatch (tags 0-8)
+
+- **RVA**: `0x666aca0` (`sub_666aca0`) [V rdis fn]
+- **Range**: `0x666aca0..0x667191c`, size `0x6c7c`, 1 xref in [V rdis fn]
+- **Role**: FrameBuilder Effect-group visitor; dispatches on description variant tag to per-effect handlers (inline cases and tails). [V/I from prologue + jump table + case bodies]
+
+## Mechanical facts [V rdis dis/fn]
+- Prologue: saves rbp,r15-r12,rsi,rdi,rbx; stack frame `sub rsp,0x738`; frame base `lea rbp,[rsp+0x80]`.
+- Inputs/register convention at entry:
+  - `rcx` = builder/visitor context (moved to `rbx`) [V]
+  - `rdx` = frame context (moved to `r12`) [V]
+  - `r8` = variant `{description*, tag}`: `r15 = [r8]` (description), `al = byte [r8+8]` (tag) [V]
+- Dispatch: `cmp rax,8; ja 0x6670C35; lea rcx,[0xF2BF49C]; movsxd rax,[rcx+rax*4]; add rax,rcx; jmp rax` [V 0x666acdc-0x666ad02]
+- Jump table (RVA 0xF2BF49C, 9 s32 offsets, read from exe): [V PE/RVA read]
+  - tag 0 -> `0x666ad04`
+  - tag 1 -> `0x666aec2` (BlitFlipbook)
+  - tag 2 -> `0x666ad88`
+  - tag 3 -> `0x666adbf`
+  - tag 4 -> `0x666ad3b`
+  - tag 5 -> `0x666afde` (FadeToBlack-related path per 6ih mapping; see audit note)
+  - tag 6 -> `0x666b143` (AimAssistHighlight)
+  - tag 7 -> `0x666ae72` (FullscreenEffect)
+  - tag 8 -> `0x666b316` (EditorHighlight)
+
+## Targeted case observations (this task)
+
+### Tag 5 case @ 0x666afde (FadeToBlack-related path) [V disasm prefix]
+- Sets up locals and profiler/guard state, then resolves material key/name `"UI/Base"` and calls `0x67d6d70` at `0x666b09c`.
+- Observed call args/setup: `rcx=[r12+0x68]`, `rdx=lea rbp+0x630` (out/local), `r8=lea [0x129FA108]` (static key object), `r9=[r12+0x40]`, stack args include string record at `rbp+0x3F0` ("UI/Base", len 7) and aux pointers. [V]
+- After call, loads result from `[rbp+0x630]`, checks material/shared-ptr validity and proceeds through shared handling/tails (not fully reversed). [V prefix]
+- **Audit/contradiction vs prior 6ih note**: prior note stated 0x67d6d70 receives description as r8 and hashes description+0x08..+0x0F in FadeToBlack path. In this observed tag 5 callsite, r8 is static `0x129FA108`, not description `r15`. [V] Therefore description-keyed hashing by 0x67d6d70 is **not evidenced in this specific case**; either 6ih conflated callsites or description use is elsewhere/unresolved. [?]
+
+### Tag 6 case @ 0x666b143 (AimAssistHighlight) [V]
+- Reads description fields: `movsd xmm2,[r15+0xC]` (vec2 at +0x0C), `movss xmm2,[r15+0x14]` (float at +0x14). [V]
+- Uses `lea r8,[r15+0x28]` as matrix argument to `0xaa6580(rcx=rbp+0x2A0, rdx=rbp+0x3F0, r8=desc+0x28)` to multiply local transform by description matrix. [V]
+- Resolves material `"CameraAimAssistHighlight"` via `0x675E440` using frame context resources (`r9=[r12+0x40]`, `rcx=[r12+0x68]`). [V]
+- Continues into shared success/tail paths (including branch to `0x666c8f0` observed); tail behavior not fully traced here. [I/?]
+
+### Tag 7 case @ 0x666ae72 (FullscreenEffect) [V]
+- Guard: `rax=[r15+0x78]` must be non-null and `[rax+0x40]` non-null. [V]
+- Computes flag `r8b = byte [[r15]+0x39]`; calls `0x66b2b30(rcx=rbp+0x2A0, rdx=&r15+0x78, r8b)` to build render-state record. [V]
+- Reloads config object and sets `rdi=[[r15+0x78]+0x40]` for downstream path (`0x666b5cf`). [V]
+
+### Tag 8 case @ 0x666b316 (EditorHighlight) [V]
+- Acquires pass object: `0x5aba5c0(rcx=[r12+0x10]+0x9D0)`. [V]
+- Performs key vcall (`mov rcx,[0x1233E1B0] ... call qword [0xF99FFA0]` with `dl=0x4A`) yielding `r9d/eax`. [V]
+- Targets pass vector at `rsi+0x80/+0x88`; on fast path copies/inserts element and increments shared control block refcount: `mov rax,[rbx+8]; test rax,rax; je ...; lock inc dword ptr [rax+8]` (rbx=r15 description). [V]
+- Queue vector target/stride and verbatim-copy behavior align with existing `RenderEditorHighlightDescription` (0x58) typing and 6ih note [I corroborated; full copy body not exhaustively traced].
+
+## Analyst notes [I/?]
+- This function is large and shared-tail heavy; per-tag full semantic closure requires tracing tail consumers and per-case helpers. This dossier records task-relevant, directly observed facts for tags 5-8. [I]
+- "FadeToBlack" naming for tag 5 is retained from 6ih mapping but the specific keying claim in 6ih is contradicted at callsite 0x666b09c and must be treated as unresolved pending producer/other-reader evidence. [?]
+
+
+== CHUNK BEFORE: its chunk state ==
+## Chunk state (unit c05, chunk 6/9, range 0x666e5ac..0x666f327)
+
+Chunk 6 is the shared shader/material tail. It is translated in
+`src/client/features/render/native/framebuilder/sub_666aca0_chunk_c05.cpp` as the static
+inline step function `sub_666aca0_chunk_c05_step(ChunkState_666aca0_c05*)`; the state struct is
+declared in `sub_666aca0_chunk_c05.h` (sizeof 0x810, every offset static_asserted).
+
+**Entry live state** (Microsoft x64 ABI inherited from the earlier chunks): RAX, RBX (builder),
+R12 (frame context), R15 (description), RSI, RDI, R13, R14 (shader parameters / key), R8, R9,
+RDX, R10, R11, RCX, XMM0, XMM6, XMM7, XMM8 and AL are live; the full frame
+`[rsp+0x000..rsp+0x738)` is live (`rbp = rsp + 0x80`). Valid chunk entry labels (all [V] rdis dis):
+0x666e5ac (from 0x666d82a and 0x666d840), 0x666eed3 (from 0x666e13b), 0x666f03f (from
+0x666e0db), 0x666f04e (from 0x666e0eb).
+
+**Struct** `ChunkState_666aca0_c05`: rax+0x000, rbx+0x008, r12+0x010, r15+0x018, rsi+0x020,
+rdi+0x028, r13+0x030, r14+0x038, r8+0x040, r9+0x048, rdx+0x050, r10+0x058, r11+0x060,
+rcx+0x068, xmm0[2]+0x070, xmm6[2]+0x080, xmm7[2]+0x090, xmm8[2]+0x0A0, al+0x0B0,
+nextRva+0x0B8, transfer+0x0C0, `alignas(16) frame[0x738]`+0x0D0. frame[0] == [rsp], so
+[rbp+off] == frame+0x80+off and [rsp+0x20/0x28/0x30] == frame+0x20/0x28/0x30.
+
+**Exits** (reported through `state->nextRva` with `transfer=true`; no path returns normally):
+0x666f327 (fall-through to the next chunk), 0x6670A7A, 0x666FB88, 0x6670032, 0x66708EE,
+0x6671603, 0x666FC88, 0x66711EC, 0x666FC25, 0x666FC1B, 0x666FC1E, 0x6671675.
+
+
+== CHUNK AFTER: its chunk state ==
+## Chunk state (unit c07, chunk 8/9, range 0x6670032..0x6670c35)
+
+Chunk 8 is the epilogue plus the early-error/alloc-continuation block of sub_666aca0. It is
+translated in `src/client/features/render/native/framebuilder/sub_666aca0_chunk_c07.cpp` as the
+static inline step function `sub_666aca0_chunk_c07_step(ChunkState_666aca0_c07* s)`; the state
+struct is declared in `sub_666aca0_chunk_c07.h` (sizeof 0x800, every offset static_asserted).
+
+Live state (whole machine registers plus the 0x738-byte stack frame, because this chunk is entered
+from every earlier chunk and returns into every case body):
+- 0x000 rax, 0x008 rbx, 0x010 r12, 0x018 r15, 0x020 rsi, 0x028 rdi, 0x030 r13, 0x038 r14,
+  0x040 r8, 0x048 r9, 0x050 rdx, 0x058 r10, 0x060 r11, 0x068 xmm0[2], 0x078 xmm6[2],
+  0x088 xmm7[2], 0x098 xmm8[2],
+- 0x0A8 nextRva (u64): the address of the label to resume at; 0 means "ret from the assembled
+  function" (the epilogue at 0x6670032 is the only place that returns),
+- 0x0B0 transfer (bool): set by every exit; the assembled dispatcher loops on it,
+- 0x0B1 cl, 0x0B8 rcx,
+- 0x0C0 frame[0x738]: the original stack image, rbp = state->frame + 0x80 (the chunk uses
+  frame+0x.. for [rbp+0x..] and frame+0x80+0x.. for stack spills). Cookie is at frame+0x6F8
+  ([rbp+0x678]); xmm6/7/8 saves are frame+0x700/0x710/0x720 ([rbp+0x680/0x690/0x6A0]).
+
+Entry labels of the chunk (all reachable from earlier chunks or from its own continuations):
+0x6670032 (epilogue), 0x667005c, 0x66700de, 0x6670103, 0x667017d, 0x667020f, 0x66702b8,
+0x66706a8, 0x667072d, 0x6670771, 0x6670781, 0x667079f, 0x66707a2, 0x66707b7, 0x6670847,
+0x6670894, 0x66708a9, 0x66708ad, 0x66708ee, 0x6670925, 0x6670973, 0x6670991, the eleven
+alloc continations 0x66709b7, 0x66709c7, 0x66709d7, 0x66709e5, 0x66709f3, 0x6670a03,
+0x6670a1e, 0x6670a2e, 0x6670a41, 0x6670a5c, 0x6670a6c, the bad_alloc block 0x6670a7a and the
+four profiler unwind handlers 0x6670a9a, 0x6670b02, 0x6670b6a, 0x6670bcd.
+
+Transfers out of the chunk (state->nextRva): 0 = ret (function return);
+0x6670021 (epilogue of the c03 path), 0x667110F (profiler gate taken: late-error chunk 9),
+0x666AEE7 / 0x666B02E / 0x666B058 / 0x666B228 (handler tail jumps into tag case bodies),
+0x666E261 (list teardown tail), and the alloc continuations 0x666DC05, 0x666FD0A, 0x666B4A8,
+0x666B56D, 0x666DE0A, 0x666DEF1, 0x666DF68, 0x666DAE3, 0x666E01B, 0x666E092, 0x666F8EF.
+

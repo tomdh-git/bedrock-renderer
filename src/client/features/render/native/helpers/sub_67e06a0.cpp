@@ -22,7 +22,7 @@ LIFT_FN(sub_67e06a0, "sub_67e06a0", 0x67e06a0, sub_67e06a0, nullptr);
 // Ranges: every instruction of [0x67e06a0, 0x67e079e) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-ItemGroup* sub_67e06a0(ItemGroup* self) {
+ItemGroup* sub_67e06a0(ItemGroup* self, uint64_t initArg) {
     // Pre-declare all variables to avoid C2362 (goto skipping initialization)
     sub_6764990_rcx localVector;
     void* vectorData = nullptr;
@@ -64,12 +64,12 @@ ItemGroup* sub_67e06a0(ItemGroup* self) {
     L_0x67e06a0:;
     // Stack frame setup: rbp = rsp+0x50, sentinel at [rbp] = -1
     // rbx = &localInlineStorage (rbp-0x20), localVector at rbp-0x30 = { &localInlineStorage, 0, 0x100000000, 0 }
-    // Call sub_6764990(&localVector) to initialize local small vector
+    // Call sub_6764990(&localVector, initArg) to initialize local small vector
     localVector.f0 = &localVector.f10;  // inline storage address (rbp-0x20 = &f10)
     localVector.f8 = 0;                  // count
     localVector.fc = 0x100000000;        // capacity
     localVector.f10 = 0;                 // byte
-    sub_6764990(&localVector, nullptr);
+    sub_6764990(&localVector, reinterpret_cast<void*>(initArg));
 
     // Check self->initialized
     if (self->initialized != 1) {

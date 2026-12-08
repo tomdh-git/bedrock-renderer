@@ -13,10 +13,10 @@ namespace native::helpers {
 // rcx (a0): frame-graph builder owned by the caller.
 struct sub_56c7eb0_a0 {
     void*         f0;    // +0x00 vtable (not read here)
-    std::uint8_t  f8;    // +0x08 container object base (0x56c7ed3 lea rdi,[rcx+8])
+    std::uint8_t  f8;    // +0x08 container object base (0x56c7ed3 lea rdi,[rcx+8], passed as vec to sub_2679a0)
     std::uint8_t  pad0x09[0x7];
-    std::uint8_t* f10;   // +0x10 container cursor (R 0x56c7f6d,0x56c8010,0x56c8033; W 0x56c8027)
-    std::uint8_t* f18;   // +0x18 container end   (R 0x56c7f72,0x56c8015)
+    void*         f10;   // +0x10 container cursor (R 0x56c7f6d,0x56c8010,0x56c8033; W 0x56c8027)
+    void*         f18;   // +0x18 container end   (R 0x56c7f72,0x56c8015)
     std::uint8_t  pad0x20[0x38];
     void*         f58;   // +0x58 last element payload (W 0x56c803c; R 0x56c8071,0x56c80f6; W 0x56c80fe)
     std::uint8_t  f60;   // +0x60 present flag      (W 0x56c802d; R 0x56c80f0)

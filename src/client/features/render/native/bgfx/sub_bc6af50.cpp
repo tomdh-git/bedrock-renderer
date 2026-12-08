@@ -73,7 +73,7 @@ loop_body:
 
     // 0xbc6afca..0xbc6afd5: call 0xEBCE430  (memset(buffer, 0, 0x9C))
     //   mov r8d,0x9C; mov rcx,r14; xor edx,edx; call 0xEBCE430
-    std::memset(buffer, 0, kMemsetSize);
+    native::Boundary<void*, void*, int, std::size_t>("sub_ebce430")(buffer, 0, kMemsetSize);
 
     // 0xbc6afda..0xbc6afe9: buffer[0] = 0x50000009C; buffer[11] = 2
     //   mov rax,0x50000009C; mov [rsp+0x24],rax
@@ -127,7 +127,7 @@ second_path:
     // 0xbc6b053..0xbc6b077: second path setup (a1==0 or a2==nullptr)
     //   lea rdi,[rsp+0x24]; memset(buffer,0,0x9C); buffer[0]=0x50000009C;
     //   buffer[11]=2; mov rbx,[0xF9A8770] (fn1)
-    std::memset(buffer, 0, kMemsetSize);
+    native::Boundary<void*, void*, int, std::size_t>("sub_ebce430")(buffer, 0, kMemsetSize);
     *reinterpret_cast<std::uint64_t*>(buffer) = kBufInitVal;
     *reinterpret_cast<std::uint32_t*>(buffer + kStackBufDwordOff) = kBufDwordVal;
 
@@ -157,7 +157,7 @@ second_path:
 // 0xbc6b0c5  call 0xEBCE430
 // 0xbc6b0ca  mov [rsp+0x24],r14
 // 0xbc6b0cf  mov dword ptr [rsp+0x2C],2
-    std::memset(buffer, 0, kMemsetSize);
+    native::Boundary<void*, void*, int, std::size_t>("sub_ebce430")(buffer, 0, kMemsetSize);
     *reinterpret_cast<std::uint64_t*>(buffer) = kBufInitVal;
     *reinterpret_cast<std::uint32_t*>(buffer + kStackBufDwordOff) = kBufDwordVal;
 

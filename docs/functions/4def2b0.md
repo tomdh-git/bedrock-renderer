@@ -178,3 +178,11 @@ sub_4def2b0(void* self) reads rcx->f10 into esi and rcx->f1b0 into rdi. If rdi !
 If rcx->f244 == 1, rdi = rcx->f1c0; null jumps to return 0, otherwise the guard sequence repeats followed by another lock-inc on rdi->f10 and bit0 test of rdi->f12 (bit0 == 0 returns 0).
 If esi != 0, rsi = rcx->f0; null skips to the final compare, otherwise the guard sequence repeats followed by lock-inc on rsi->f10 and bit0 test of rsi->f12 (bit0 != 0 returns 1).
 Return 1 if (esi != 0 && rcx->f0 != 0 && ((rcx->f0)->f12 & 1) == 0 && rcx->fa8 != rcx->fa0) or via the rdi paths that reach block 8 with bit0 set; otherwise return 0. All three callees are os boundary functions called through native::Boundary wrappers; the game-address constant 0x4e04790 is applied as native::imageBase() + 0x4e04790 and the global 0x129C13BC as native::gameData<uint32_t>(0x129C13BC).
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_4def2b0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_4def2b0.h.
+
+Decisions:
+- Return value is full EAX, not just 0/1: mov al,1 at 0x4def3ab preserves the upper 24 bits of EAX, so a path reaching it via mov rax,[rcx+0xA8] (0x4def39b) returns (uint32_t)fa8 | 1-style values. Tracked eax through every write instruction.
+- The call sequence at 0x4def3c6/0x4def3e2/0x4def3ee is gated by the cookie check at each guard site (mov eax,[0x129C13BC]; mov edx,[0x128767c8]; mov r8,gs:[0x58]; mov rdx,[r8+rdx*8]; cmp eax,[rdx+4]; jg); when jg is not taken no call is made and execution falls to the lock-inc block. Implemented as guard_retry() returning early when (int32_t)data_129c13bc <=s (int32_t)cookie.
+- Calls to sub_e938cb0/sub_e935740/sub_e938d70 are os boundary functions via native::Boundary wrappers; 0x4e04790 applied as native::imageBase() + 0x4e04790; global 0x129C13BC via native::gameData<uint32_t>(0x129C13BC).

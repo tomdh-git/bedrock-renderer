@@ -34,10 +34,10 @@ void sub_567e430(void* a0)
     // 0x567e436             mov rsi,rcx   (a0)
     std::uint8_t* const thisObj = reinterpret_cast<std::uint8_t*>(a0);  // 0x567e436  mov rsi,rcx
 
-    // 0x567e439  add rcx,0x258          ; rcx = &a0->0x250 (end-pointer field)
-    // 0x567e440  call 0x655CEA0         ; boundary/stl; argument &a0->0x250; return ignored
+    // 0x567e439  add rcx,0x258          ; rcx = a0 + 0x258
+    // 0x567e440  call 0x655CEA0         ; boundary/stl; argument a0+0x258; return ignored
     native::Boundary<std::uint64_t, void*> sub_655cea0("sub_655cea0");  // 0x567e440  call 0x655CEA0 (boundary stl; return ignored)
-    sub_655cea0(reinterpret_cast<void*>(thisObj + Sub567e430Layout::kOffEnd1Ptr));  // 0x567e439..0x567e440
+    sub_655cea0(reinterpret_cast<void*>(thisObj + Sub567e430Layout::kOffEnd1PtrPlus8));  // 0x567e439..0x567e440
 
     // 0x567e445  mov rcx,[rsi+0x240]    ; begin1
     // 0x567e44c  test rcx,rcx

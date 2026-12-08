@@ -1614,3 +1614,6 @@ The following facts could not be derived by the scaffold and are [open] decision
   - Signature: `sub_6add4f0_rcx* sub_6add4f0(sub_6add4f0_rcx* self, sub_6add4f0_rdx* desc)` returning `self` (`rax` = `r14` = `[rbp+0x330]` = `rcx`).
   - Callees outside lift set declared `extern "C"` with exact x64 ABI arguments from call sites (`sub_75740`, `sub_9bc830`, `sub_1c9ff30`, `sub_68bde60`, `sub_6adc170`, `sub_6adc550`, `sub_6adc930`, `sub_6adcd10`, `sub_6add0f0`, `sub_6adf050`, `sub_6b049c0`, `sub_6b04d70`, `sub_6b05060`).
   - `sub_130ee0` called via its lifted header `sub_130ee0.h`.
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_6add4f0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_6add4f0.h.

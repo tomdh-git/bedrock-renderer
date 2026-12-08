@@ -21,8 +21,8 @@ struct FrameState {
     // +0x1c: overlaps data10[1] (R cited: 0xc283509:R)
     std::uint8_t byte20;       // +0x20: single byte (W cited: 0xc2835d2:W)
     std::uint8_t pad0x21[0x7]; // +0x21..+0x27 padding
-    std::uint8_t byte28;       // +0x28: single byte (W cited: 0xc2835cb:W)
-    std::uint8_t pad0x29[0x7]; // +0x29..+0x2f padding
+    std::uint32_t dword28;     // +0x28: dword (W cited: 0xc2835cb:W) (4-byte write via mov [rdi+0x28],eax)
+    std::uint8_t pad0x2c[0x4]; // +0x2c..+0x2f padding
     std::uint64_t data30[2];   // +0x30: 128-bit data block (R/W cited: 0xc283517:R, 0xc28351b:R, 0xc28352c:W)
     std::uint64_t data40[2];   // +0x40: 128-bit data block (R/W cited: 0xc283528:R, 0xc283530:W)
     // +0x48: overlaps data40[1] (R cited: 0xc283524:R)
@@ -128,7 +128,7 @@ struct StackFrame {
 static_assert(offsetof(FrameState, vtable) == 0x0, "FrameState vtable offset");
 static_assert(offsetof(FrameState, data10) == 0x10, "FrameState data10 offset");
 static_assert(offsetof(FrameState, byte20) == 0x20, "FrameState byte20 offset");
-static_assert(offsetof(FrameState, byte28) == 0x28, "FrameState byte28 offset");
+static_assert(offsetof(FrameState, dword28) == 0x28, "FrameState dword28 offset");
 static_assert(offsetof(FrameState, data30) == 0x30, "FrameState data30 offset");
 static_assert(offsetof(FrameState, data40) == 0x40, "FrameState data40 offset");
 static_assert(offsetof(FrameState, data50) == 0x50, "FrameState data50 offset");

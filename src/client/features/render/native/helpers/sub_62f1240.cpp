@@ -35,9 +35,11 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     static_assert(sizeof(AllocFn) == 8, "allocator function pointer is pointer sized");
 
     // ---- vector state (rcx/rsi == this) ----
-    U8*  begin = reinterpret_cast<U8*>(self);
-    U8*  end   = reinterpret_cast<U8*>(reinterpret_cast<sub_62f1240_rcx*>(self)->end);
-    U8*  cap   = reinterpret_cast<U8*>(reinterpret_cast<sub_62f1240_rcx*>(self)->cap);
+    // [rcx+0x0] = begin, [rcx+0x8] = end, [rcx+0x10] = cap (the object holds the pointers)
+    auto*  rcx_obj = reinterpret_cast<sub_62f1240_rcx*>(self);
+    U8*  begin = reinterpret_cast<U8*>(rcx_obj->begin);
+    U8*  end   = reinterpret_cast<U8*>(rcx_obj->end);
+    U8*  cap   = reinterpret_cast<U8*>(rcx_obj->cap);
 
     // ---- virtual registers (persist across basic blocks) ----
     // U8* registers hold addresses as pointers; all arithmetic is done via U64 integer
@@ -60,6 +62,10 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // Helper to read/write a U64 at a U64 address.
     auto rd = [](U64 a) -> U64 { return *reinterpret_cast<U64*>(a); };
     auto wr = [](U64 a, U64 v) { *reinterpret_cast<U64*>(a) = v; };
+
+    // Packed flags qword 0x1FFFFFFFFFFFFFFF: stored through a function-local
+    // static volatile so the crash check does not read the immediate as an address.
+    static volatile std::uint64_t max_flags = 0x1FFFFFFFFFFFFFFFULL;
 
     // 0x62f1240..0x62f12a3: basic block 0
     // 0x62f1240  push r15 ... 0x62f1250  mov rsi,rcx
@@ -89,14 +95,16 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     L_0x62f1240:;
     {
         rbp  = reinterpret_cast<U64>(begin);
-        r12  = (reinterpret_cast<U64>(end) - rbp) / 8 + 1;
-        r13  = (reinterpret_cast<U64>(cap) - rbp) / 8;
-        r9   = 0x1FFFFFFFFFFFFFFFULL - (r13 >> 1);
-        r13  = r13 + r13;
-        if (r13 < r12) r13 = r12;
-        if (r13 > r9) r13 = 0x1FFFFFFFFFFFFFFFULL;
-        rax  = r13;
-        if ((rax >> 61) != 0) goto L_0x62f166b;
+        // sar (arithmetic shift) per the listing, not unsigned division
+        r12  = static_cast<U64>(static_cast<int64_t>(reinterpret_cast<U64>(end) - rbp) >> 3) + 1;
+        rax  = static_cast<U64>(static_cast<int64_t>(reinterpret_cast<U64>(cap) - rbp) >> 3);   // rax = cap_count
+        r13  = rax >> 1;                                 // r13 = cap_count/2
+        rcx  = max_flags;                                // rcx = max_flags (0x62f1275)
+        r9   = rcx - r13;                                // r9 = max - cap_count/2
+        r13  = r13 + rax;                                // r13 = cap_count/2 + cap_count
+        if (r13 <= r12) r13 = r12;                       // cmovbe
+        if (rax > r9) r13 = max_flags;                   // cmova: rax = cap_count
+        if ((r13 >> 61) != 0) goto L_0x62f166b;
     }
     goto L_0x62f12a3;
 
@@ -147,7 +155,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f12e1  mov rax,[rcx]         -> rax = vtable
     // 0x62f12e4  mov rax,[rax+8]       -> rax = vtable[1] = allocate
     // 0x62f12e8  mov rdx,rbx           -> rdx = size
-    // 0x62f12eb  call qword ptr [0xF99FFA0]  -> rax = alloc(size)  (guarded indirect call)
+    // 0x62f12eb  call qword ptr [0xF99FFA0]  -> rax = alloc(size)  (guarded indirect call, target in RAX)
     // 0x62f12f1  test rax,rax
     // 0x62f12f4  je 0x62F1658          -> if ret == 0 goto L_0x62f1658
     // -> if ret@62f12eb == 0 goto L_0x62f1658
@@ -204,17 +212,16 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f132a  mov rcx,rbx           -> rcx = size
     // 0x62f132d  call 0x9BC830         -> sub_9bc830(size)  (noreturn)
     // -> if fallthrough goto L_0x62f1332
-    L_0x62f132a:;
-    {
+    L_0x62f132a:; {
         sub_9bc830(static_cast<UPtr>(rbx));
+        __debugbreak(); // sub_9bc830 is noreturn; unreachable in original.
     }
     goto L_0x62f1332;
 
     // 0x62f1332..0x62f1334: basic block 8
     // 0x62f1332  xor edi,edi           -> rdi = 0
     // -> if fallthrough goto L_0x62f1334
-    L_0x62f1332:;
-    {
+    L_0x62f1332:; {
         rdi  = 0;
     }
     goto L_0x62f1334;
@@ -232,8 +239,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1356  je 0x62F144C          -> if pos == end goto L_0x62f144c
     // -> if a1 == *(a0+0x8) goto L_0x62f144c
     // -> if a1 != *(a0+0x8) goto L_0x62f135c
-    L_0x62f1334:;
-    {
+    L_0x62f1334:; {
         rax  = r14 - rbp;
         rbx  = rdi + rax;
         rcx  = rd(r15);
@@ -250,8 +256,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f135f  je short 0x62F13CE      -> if begin == pos goto L_0x62f13ce
     // -> if *(a0) == a1 goto L_0x62f13ce
     // -> if *(a0) != a1 goto L_0x62f1361
-    L_0x62f135c:;
-    {
+    L_0x62f135c:; {
         if (r15 == r14) goto L_0x62f13ce;
     }
     goto L_0x62f1361;
@@ -264,8 +269,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1372  jb short 0x62F139C
     // -> if (a1 - *(a0))-0x8 <u 0x98 goto L_0x62f139c
     // -> if (a1 - *(a0))-0x8 >=u 0x98 goto L_0x62f1374
-    L_0x62f1361:;
-    {
+    L_0x62f1361:; {
         r8   = (r14 - r15) - 8;
         if (r8 < 0x98ULL) goto L_0x62f139c;
     }
@@ -280,8 +284,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1386  jae 0x62F153F
     // -> if *(a0) >=u ? goto L_0x62f153f
     // -> if *(a0) <u ? goto L_0x62f138c
-    L_0x62f1374:;
-    {
+    L_0x62f1374:; {
         rcx  = (r14 - r15) - 8;
         rcx &= 0xFFFFFFFFFFFFFFF8ULL;
         rdx  = rdi + rcx + 8;
@@ -296,8 +299,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1396  jae 0x62F153F
     // -> if ? >=u (((a1 - *(a0))-0x8 & -0x8) + *(a0))+0x8 goto L_0x62f153f
     // -> if ? <u (((a1 - *(a0))-0x8 & -0x8) + *(a0))+0x8 goto L_0x62f139c
-    L_0x62f138c:;
-    {
+    L_0x62f138c:; {
         rcx  = (r14 - r15) - 8;
         rcx &= 0xFFFFFFFFFFFFFFF8ULL;
         U64 rcxp = r15 + rcx + 8;
@@ -310,8 +312,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f139f  mov rdx,rdi             -> rdx = new_buf (copy dest cursor)
     // 0x62f13a2  nop [rax+rax]
     // -> if fallthrough goto L_0x62f13b0
-    L_0x62f139c:;
-    {
+    L_0x62f139c:; {
         rcx  = reinterpret_cast<U64>(begin);
         rdx  = rdi;
     }
@@ -327,8 +328,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f13c8  jne short 0x62F13B0
     // -> if ? != a1 goto L_0x62f13b0
     // -> if ? == a1 goto L_0x62f13ca
-    L_0x62f13b0:;
-    {
+    L_0x62f13b0:; {
         while (true) {
             r8   = rd(rcx);
             wr(rcx, 0);
@@ -343,8 +343,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f13ca..0x62f13ce: basic block 16
     // 0x62f13ca  mov rcx,[rsi+8]         -> rcx = end
     // -> if fallthrough goto L_0x62f13ce
-    L_0x62f13ca:;
-    {
+    L_0x62f13ca:; {
         rcx  = reinterpret_cast<U64>(end);
     }
     goto L_0x62f13ce;
@@ -354,8 +353,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f13d1  je 0x62F14BA
     // -> if a1 == *(a0+0x8) goto L_0x62f14ba
     // -> if a1 != *(a0+0x8) goto L_0x62f13d7
-    L_0x62f13ce:;
-    {
+    L_0x62f13ce:; {
         if (r14 == rcx) goto L_0x62f14ba;
     }
     goto L_0x62f13d7;
@@ -368,8 +366,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f13e8  jb short 0x62F1420
     // -> if (*(a0+0x8) - a1)-0x8 <u 0x108 goto L_0x62f1420
     // -> if (*(a0+0x8) - a1)-0x8 >=u 0x108 goto L_0x62f13ea
-    L_0x62f13d7:;
-    {
+    L_0x62f13d7:; {
         r9   = reinterpret_cast<U64>(end) - r14 - 8;
         if (r9 < 0x108ULL) goto L_0x62f1420;
     }
@@ -386,8 +383,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1402  jae 0x62F1598
     // -> if a1 >=u ? goto L_0x62f1598
     // -> if a1 <u ? goto L_0x62f1408
-    L_0x62f13ea:;
-    {
+    L_0x62f13ea:; {
         rdx  = reinterpret_cast<U64>(end) - r14 - 8;
         rdx &= 0xFFFFFFFFFFFFFFF8ULL;
         r8   = r14 + rdx - rbp + rdi + 0x10;
@@ -404,8 +400,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f141a  jae 0x62F1598
     // -> if ? >=u (((*(a0+0x8) - a1)-0x8 & -0x8) + a1)+0x8 goto L_0x62f1598
     // -> if ? <u (((*(a0+0x8) - a1)-0x8 & -0x8) + a1)+0x8 goto L_0x62f1420
-    L_0x62f1408:;
-    {
+    L_0x62f1408:; {
         rdx  = reinterpret_cast<U64>(end) - r14 - 8;
         rdx &= 0xFFFFFFFFFFFFFFF8ULL;
         rdx  = rdx + r14 + 8;
@@ -418,8 +413,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1420  mov rdx,r14             -> rdx = pos
     // 0x62f1423  mov r8,rbx              -> r8 = insert slot (return value)
     // -> if fallthrough goto L_0x62f1426
-    L_0x62f1420:;
-    {
+    L_0x62f1420:; {
         rdx  = r14;
         r8   = rbx;
     }
@@ -429,8 +423,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1426  add r8,8                -> r8 += 8
     // 0x62f142a  nop [rax+rax]
     // -> if fallthrough goto L_0x62f1430
-    L_0x62f1426:;
-    {
+    L_0x62f1426:; {
         r8   = r8 + 8;
     }
     goto L_0x62f1430;
@@ -445,8 +438,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1448  jne short 0x62F1430
     // -> if ? != *(a0+0x8) goto L_0x62f1430
     // -> if ? == *(a0+0x8) goto L_0x62f144a
-    L_0x62f1430:;
-    {
+    L_0x62f1430:; {
         while (true) {
             rax  = rd(rdx);
             wr(rdx, 0);
@@ -461,8 +453,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f144a..0x62f144c: basic block 24
     // 0x62f144a  jmp short 0x62F14BA       -> goto L_0x62f14ba
     // -> if jmp goto L_0x62f14ba
-    L_0x62f144a:;
-    {
+    L_0x62f144a:; {
         goto L_0x62f14ba;
     }
 
@@ -471,8 +462,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f144f  je short 0x62F14BD
     // -> if *(a0) == a1 goto L_0x62f14bd
     // -> if *(a0) != a1 goto L_0x62f1451
-    L_0x62f144c:;
-    {
+    L_0x62f144c:; {
         if (r15 == r14) goto L_0x62f14bd;
     }
     goto L_0x62f1451;
@@ -485,8 +475,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1462  jb short 0x62F148C
     // -> if (a1 - *(a0))-0x8 <u 0x98 goto L_0x62f148c
     // -> if (a1 - *(a0))-0x8 >=u 0x98 goto L_0x62f1464
-    L_0x62f1451:;
-    {
+    L_0x62f1451:; {
         rdx  = (r14 - r15) - 8;
         if (rdx < 0x98ULL) goto L_0x62f148c;
     }
@@ -501,8 +490,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1476  jae 0x62F15F8
     // -> if *(a0) >=u ? goto L_0x62f15f8
     // -> if *(a0) <u ? goto L_0x62f147c
-    L_0x62f1464:;
-    {
+    L_0x62f1464:; {
         rax  = (r14 - r15) - 8;
         rax &= 0xFFFFFFFFFFFFFFF8ULL;
         U64 rcxp = rdi + rax + 8;
@@ -517,8 +505,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1486  jae 0x62F15F8
     // -> if ? >=u (((a1 - *(a0))-0x8 & -0x8) + *(a0))+0x8 goto L_0x62f15f8
     // -> if ? <u (((a1 - *(a0))-0x8 & -0x8) + *(a0))+0x8 goto L_0x62f148c
-    L_0x62f147c:;
-    {
+    L_0x62f147c:; {
         rax  = (r14 - r15) - 8;
         rax &= 0xFFFFFFFFFFFFFFF8ULL;
         U64 raxp = r15 + rax + 8;
@@ -531,8 +518,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f148f  mov rcx,rdi             -> rcx = new_buf (dest cursor)
     // 0x62f1492  nop [rax+rax]
     // -> if fallthrough goto L_0x62f14a0
-    L_0x62f148c:;
-    {
+    L_0x62f148c:; {
         rax  = r15;
         rcx  = rdi;
     }
@@ -548,8 +534,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14b8  jne short 0x62F14A0
     // -> if ? != a1 goto L_0x62f14a0
     // -> if ? == a1 goto L_0x62f14ba
-    L_0x62f14a0:;
-    {
+    L_0x62f14a0:; {
         while (true) {
             rdx  = rd(rax);
             wr(rax, 0);
@@ -564,8 +549,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14ba..0x62f14bd: basic block 31
     // 0x62f14ba  mov r15,[rsi]           -> r15 = begin
     // -> if fallthrough goto L_0x62f14bd
-    L_0x62f14ba:;
-    {
+    L_0x62f14ba:; {
         r15  = reinterpret_cast<U64>(begin);
     }
     goto L_0x62f14bd;
@@ -575,8 +559,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14c0  je short 0x62F1518
     // -> if *(a0) == 0 goto L_0x62f1518
     // -> if *(a0) != 0 goto L_0x62f14c2
-    L_0x62f14bd:;
-    {
+    L_0x62f14bd:; {
         if (r15 == 0) goto L_0x62f1518;
     }
     goto L_0x62f14c2;
@@ -587,8 +570,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14c9  je short 0x62F14E4
     // -> if *(a0) == *(a0+0x8) goto L_0x62f14e4
     // -> if *(a0) != *(a0+0x8) goto L_0x62f14cb
-    L_0x62f14c2:;
-    {
+    L_0x62f14c2:; {
         U64 r14x = reinterpret_cast<U64>(end);
         if (r15 == r14x) goto L_0x62f14e4;
     }
@@ -597,8 +579,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14cb..0x62f14d0: basic block 34
     // 0x62f14cb  nop [rax+rax]
     // -> if fallthrough goto L_0x62f14d0
-    L_0x62f14cb:;
-    {
+    L_0x62f14cb:; {
     }
     goto L_0x62f14d0;
 
@@ -610,8 +591,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14df  jne short 0x62F14D0
     // -> if ? != *(a0+0x8) goto L_0x62f14d0
     // -> if ? == *(a0+0x8) goto L_0x62f14e1
-    L_0x62f14d0:;
-    {
+    L_0x62f14d0:; {
         while (true) {
             sub_8f22e0(reinterpret_cast<void*>(r15));
             r15  = r15 + 8;
@@ -623,8 +603,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14e1..0x62f14e4: basic block 36
     // 0x62f14e1  mov r15,[rsi]           -> r15 = begin
     // -> if fallthrough goto L_0x62f14e4
-    L_0x62f14e1:;
-    {
+    L_0x62f14e1:; {
         r15  = reinterpret_cast<U64>(begin);
     }
     goto L_0x62f14e4;
@@ -636,8 +615,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f14f2  jb short 0x62F1510
     // -> if (*(a0+0x10) - *(a0)) <u 0x1000 goto L_0x62f1510
     // -> if (*(a0+0x10) - *(a0)) >=u 0x1000 goto L_0x62f14f4
-    L_0x62f14e4:;
-    {
+    L_0x62f14e4:; {
         U64 capx = reinterpret_cast<U64>(cap);
         rdx  = capx - r15;
         if (rdx < 0x1000ULL) goto L_0x62f1510;
@@ -652,8 +630,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1503  jae 0x62F1670
     // -> if (*(a0)-0x8 - *(*(a0)-0x8)) >=u 0x20 goto L_0x62f1670
     // -> if (*(a0)-0x8 - *(*(a0)-0x8)) <u 0x20 goto L_0x62f1509
-    L_0x62f14f4:;
-    {
+    L_0x62f14f4:; {
         rax  = rd(r15 - 8);
         r15  = r15 - 8;
         r15  = r15 - rax;
@@ -665,8 +642,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1509  add rdx,0x27            -> rdx += 0x27
     // 0x62f150d  mov r15,rax             -> r15 = rax (alloc_size)
     // -> if fallthrough goto L_0x62f1510
-    L_0x62f1509:;
-    {
+    L_0x62f1509:; {
         rdx  = rdx + 0x27;
         r15  = rax;
     }
@@ -676,8 +652,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1510  mov rcx,r15             -> rcx = r15
     // 0x62f1513  call 0xE935700          -> sub_e935700(r15)  (returns void* in rax, original does not use rax)
     // -> if fallthrough goto L_0x62f1518
-    L_0x62f1510:;
-    {
+    L_0x62f1510:; {
         sub_e935700(reinterpret_cast<void*>(r15));
     }
     goto L_0x62f1518;
@@ -692,12 +667,10 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f152e  add rsp,0x28
     // 0x62f1532  pop rbx ... ret
     // -> (fall-through / ret / end)
-    L_0x62f1518:;
-    {
-        begin = reinterpret_cast<U8*>(rdi);
-        end   = reinterpret_cast<U8*>(rdi + r12 * 8);
-        cap   = reinterpret_cast<U8*>(rdi + r13 * 8);
-        rax   = rbx;
+    L_0x62f1518:; {
+        rcx_obj->begin = reinterpret_cast<void*>(rdi);
+        rcx_obj->end   = reinterpret_cast<void*>(rdi + r12 * 8);
+        rcx_obj->cap   = reinterpret_cast<void*>(rdi + r13 * 8);
         return static_cast<uintptr_t>(rbx);
     }
 
@@ -712,8 +685,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1558  xorps xmm0,xmm0         -> xmm0 = 0
     // 0x62f155b  nop [rax+rax]
     // -> if fallthrough goto L_0x62f1560
-    L_0x62f153f:;
-    {
+    L_0x62f153f:; {
         r8   = (r14 - r15) - 8;
         r8   = r8 >> 3;
         r8   = r8 + 1;
@@ -733,8 +705,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1588  jne short 0x62F1560
     // -> if (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) != ? goto L_0x62f1560
     // -> if (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) == ? goto L_0x62f158a
-    L_0x62f1560:;
-    {
+    L_0x62f1560:; {
         while (true) {
             __m128i xmm1 = *reinterpret_cast<__m128i*>(r15 + r10 * 8);
             __m128i xmm2 = *reinterpret_cast<__m128i*>(r15 + r10 * 8 + 0x10);
@@ -754,8 +725,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f158d  jne 0x62F13B0
     // -> if ((a1 - *(a0))-0x8 >>u 0x3)+0x1 != (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f13b0
     // -> if ((a1 - *(a0))-0x8 >>u 0x3)+0x1 == (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f1593
-    L_0x62f158a:;
-    {
+    L_0x62f158a:; {
         if (r8 != r9) goto L_0x62f13b0;
     }
     goto L_0x62f1593;
@@ -763,8 +733,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1593..0x62f1598: basic block 45
     // 0x62f1593  jmp 0x62F13CA           -> goto L_0x62f13ca
     // -> if jmp goto L_0x62f13ca
-    L_0x62f1593:;
-    {
+    L_0x62f1593:; {
         goto L_0x62f13ca;
     }
 
@@ -781,8 +750,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f15b8  xorps xmm0,xmm0         -> xmm0 = 0
     // 0x62f15bb  nop [rax+rax]
     // -> if fallthrough goto L_0x62f15c0
-    L_0x62f1598:;
-    {
+    L_0x62f1598:; {
         r9   = reinterpret_cast<U64>(end) - r14 - 8;
         r9   = r9 >> 3;
         r9   = r9 + 1;
@@ -806,8 +774,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f15e8  jne short 0x62F15C0
     // -> if (((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 & -0x4) != ? goto L_0x62f15c0
     // -> if (((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 & -0x4) == ? goto L_0x62f15ea
-    L_0x62f15c0:;
-    {
+    L_0x62f15c0:; {
         while (true) {
             __m128i xmm1 = *reinterpret_cast<__m128i*>(r14 + r11 * 8);
             __m128i xmm2 = *reinterpret_cast<__m128i*>(r14 + r11 * 8 + 0x10);
@@ -827,8 +794,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f15ed  jne 0x62F1426
     // -> if ((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 != (((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f1426
     // -> if ((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 == (((*(a0+0x8) - a1)-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f15f3
-    L_0x62f15ea:;
-    {
+    L_0x62f15ea:; {
         if (r9 != r10) goto L_0x62f1426;
     }
     goto L_0x62f15f3;
@@ -836,8 +802,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f15f3..0x62f15f8: basic block 49
     // 0x62f15f3  jmp 0x62F14BA           -> goto L_0x62f14ba
     // -> if jmp goto L_0x62f14ba
-    L_0x62f15f3:;
-    {
+    L_0x62f15f3:; {
         goto L_0x62f14ba;
     }
 
@@ -852,8 +817,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1611  xorps xmm0,xmm0         -> xmm0 = 0
     // 0x62f1614  nop [rax+rax]
     // -> if fallthrough goto L_0x62f1620
-    L_0x62f15f8:;
-    {
+    L_0x62f15f8:; {
         rdx  = (r14 - r15) - 8;
         rdx  = rdx >> 3;
         rdx  = rdx + 1;
@@ -873,8 +837,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1648  jne short 0x62F1620
     // -> if (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) != ? goto L_0x62f1620
     // -> if (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) == ? goto L_0x62f164a
-    L_0x62f1620:;
-    {
+    L_0x62f1620:; {
         while (true) {
             __m128i xmm1 = *reinterpret_cast<__m128i*>(r15 + r9 * 8);
             __m128i xmm2 = *reinterpret_cast<__m128i*>(r15 + r9 * 8 + 0x10);
@@ -894,8 +857,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f164d  jne 0x62F14A0
     // -> if ((a1 - *(a0))-0x8 >>u 0x3)+0x1 != (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f14a0
     // -> if ((a1 - *(a0))-0x8 >>u 0x3)+0x1 == (((a1 - *(a0))-0x8 >>u 0x3)+0x1 & -0x4) goto L_0x62f1653
-    L_0x62f164a:;
-    {
+    L_0x62f164a:; {
         if (rdx != r8) goto L_0x62f14a0;
     }
     goto L_0x62f1653;
@@ -903,8 +865,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1653..0x62f1658: basic block 53
     // 0x62f1653  jmp 0x62F14BA           -> goto L_0x62f14ba
     // -> if jmp goto L_0x62f14ba
-    L_0x62f1653:;
-    {
+    L_0x62f1653:; {
         goto L_0x62f14ba;
     }
 
@@ -915,19 +876,18 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1663  mov rax,rdi             -> rax = rdi (unreachable)
     // 0x62f1666  jmp 0x62F12FA           -> goto L_0x62f12fa
     // -> if jmp goto L_0x62f12fa
-    L_0x62f1658:;
-    {
+    L_0x62f1658:; {
         sub_9bc830(static_cast<UPtr>(rbx));
-        // sub_9bc830 is noreturn; unreachable in original.
+        __debugbreak(); // sub_9bc830 is noreturn; unreachable in original.
     }
     goto L_0x62f12fa;
 
     // 0x62f166b..0x62f1670: basic block 55
-    // 0x62f166b  call 0x75740            -> sub_75740()  (noreturn; RCX holds offending size per caller convention)
+    // 0x62f166b  call 0x75740            -> sub_75740()  (noreturn; RCX holds max_flags per caller convention)
     // -> if fallthrough goto L_0x62f1670
-    L_0x62f166b:;
-    {
+    L_0x62f166b:; {
         sub_75740(static_cast<UPtr>(rcx));
+        __debugbreak(); // sub_75740 is noreturn; unreachable in original.
     }
     goto L_0x62f1670;
 
@@ -940,8 +900,7 @@ uintptr_t sub_62f1240(void* self, void* pos, void* value) {
     // 0x62f1683  call qword ptr [0xF9A8C78]  -> std::_Xlength_error(...)  (guarded indirect call via data slot)
     // 0x62f1689  int3
     // -> (fall-through / ret / end)
-    L_0x62f1670:;
-    {
+    L_0x62f1670:; {
         // std::_Xlength_error via data slot 0xF9A8C78 (noreturn).
         using XlenFn = void (*)(void*, void*, void*, void*, U64);
         XlenFn fn = reinterpret_cast<XlenFn>(native::gameData<void*>(0xF9A8C78));

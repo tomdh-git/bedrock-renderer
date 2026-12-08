@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_67bd4b0, reverse-engineered from the disassembly
@@ -12,15 +15,13 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_67bd4b0_Context {
     std::uint8_t pad0x00[0x50];
-    std::uint8_t field_50;   // +0x50: std::uint8_t R
-    std::uint8_t pad0x51[0x7];
-    std::uint8_t field_58;   // +0x58: std::uint8_t R
-    std::uint8_t pad0x59[0x7];
-    std::uint8_t field_60;   // +0x60: std::uint8_t R
-    std::uint8_t pad0x61[0x57];
-    std::uint8_t field_b8;   // +0xb8: std::uint8_t R
-    std::uint8_t pad0xb9[0x57];
-    std::uint8_t field_110;  // +0x110: std::uint8_t R
+    void* field_50;   // +0x50: R
+    void* field_58;   // +0x58: R
+    void* field_60;   // +0x60: R
+    std::uint8_t pad0x68[0x50];
+    void* field_b8;   // +0xb8: R
+    std::uint8_t pad0xc0[0x50];
+    void* field_110;  // +0x110: R
 };
 #pragma pack(pop)
 
@@ -33,7 +34,7 @@ struct sub_67bd4b0_Destination {
     std::uint64_t data_198[2]; // +0x198: std::uint64_t[2] W
     std::uint64_t data_1a8[2]; // +0x1a8: std::uint64_t[2] W
     std::uint64_t data_1b8[2]; // +0x1b8: std::uint64_t[2] W
-    std::uint8_t field_1c8;    // +0x1c8: std::uint8_t W
+    std::uint64_t field_1c8;   // +0x1c8: std::uint64_t W
 };
 #pragma pack(pop)
 
@@ -72,18 +73,17 @@ struct sub_67bd4b0_StackFrame {
     void* slot_198;            // +0x198: void* R/W
     void* slot_1a0;            // +0x1a0: void* R/W
     void* slot_1a8;            // +0x1a8: void* R/W
-    std::uint8_t slot_1b0;     // +0x1b0: std::uint8_t R/W (16-byte movaps access)
+    std::uint8_t slot_1b0;     // +0x1b0: std::uint8_t R/W
     std::uint8_t pad0x1b1[0xf];
-    std::uint8_t slot_1c0;     // +0x1c0: std::uint8_t W (8-byte mov access)
+    std::uint8_t slot_1c0;     // +0x1c0: std::uint8_t W
     std::uint8_t pad0x1c1[0xf];
     std::uint64_t slot_1d0;    // +0x1d0: std::uint64_t R/W
     void* slot_1d8;            // +0x1d8: void* R/W
     void* slot_1e0;            // +0x1e0: void* R/W
     void* slot_1e8;            // +0x1e8: void* R/W
-    std::uint8_t slot_1f0;     // +0x1f0: std::uint8_t R/W (16-byte movaps access)
+    std::uint8_t slot_1f0;     // +0x1f0: std::uint8_t R/W
     std::uint8_t pad0x1f1[0xf];
-    std::uint8_t slot_200;     // +0x200: std::uint8_t W
-    std::uint8_t pad0x201[0x7];
+    std::uint64_t slot_200;    // +0x200: std::uint64_t W
     std::uint64_t slot_208;    // +0x208: std::uint64_t W
 };
 #pragma pack(pop)
@@ -94,7 +94,7 @@ static_assert(offsetof(sub_67bd4b0_Context, field_58) == 0x58, "Context+0x58");
 static_assert(offsetof(sub_67bd4b0_Context, field_60) == 0x60, "Context+0x60");
 static_assert(offsetof(sub_67bd4b0_Context, field_b8) == 0xb8, "Context+0xb8");
 static_assert(offsetof(sub_67bd4b0_Context, field_110) == 0x110, "Context+0x110");
-static_assert(sizeof(sub_67bd4b0_Context) >= 0x111, "Context sizeof");
+static_assert(sizeof(sub_67bd4b0_Context) >= 0x118, "Context sizeof");
 
 static_assert(offsetof(sub_67bd4b0_Destination, data_0) == 0x0, "Destination+0x0");
 static_assert(offsetof(sub_67bd4b0_Destination, vtable) == 0x10, "Destination+0x10");
@@ -102,7 +102,7 @@ static_assert(offsetof(sub_67bd4b0_Destination, data_198) == 0x198, "Destination
 static_assert(offsetof(sub_67bd4b0_Destination, data_1a8) == 0x1a8, "Destination+0x1a8");
 static_assert(offsetof(sub_67bd4b0_Destination, data_1b8) == 0x1b8, "Destination+0x1b8");
 static_assert(offsetof(sub_67bd4b0_Destination, field_1c8) == 0x1c8, "Destination+0x1c8");
-static_assert(sizeof(sub_67bd4b0_Destination) >= 0x1c9, "Destination sizeof");
+static_assert(sizeof(sub_67bd4b0_Destination) >= 0x1d0, "Destination sizeof");
 
 static_assert(offsetof(sub_67bd4b0_Source, vtable) == 0x0, "Source+0x0");
 static_assert(offsetof(sub_67bd4b0_Source, refcounted_ptr1) == 0x8, "Source+0x8");

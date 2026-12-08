@@ -4,6 +4,10 @@
 #include "client/features/render/native/helpers/sub_76850.h"
 #include "client/features/render/native/helpers/sub_eec6d80.h"
 
+#include <cstdint>
+#include <cstddef>
+#include <emmintrin.h>
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -45,7 +49,6 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
         std::int64_t rdxv = (std::int64_t)xmm0;
         if ((std::uint32_t)r12d > (std::uint32_t)rdxv) rdxv = r12d;
         rcxv = rcxv + eax;
-        (void)rcxv; (void)xmm2;
         rdx = (std::uint64_t)rdxv;
     }
 
@@ -55,11 +58,13 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
     std::uint32_t r15d = (std::uint32_t)rdx;
     std::uint64_t r15 = (std::uint64_t)r15d << 5;
 
-    void* g = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
+    // 0x6766590..0x67665a1: vtable slot-1 call on the game-data object.
+    // gameData<T>(0xN) yields the value stored at imageBase+0xN, so dereference once for the vtable.
+    void* g = native::gameData<void*>(0x1233E1A8);
     void* vtable = *reinterpret_cast<void**>(g);
-    using Fn = void*(*)(void*, std::uint64_t);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable) + 8));
-    void* rdi = fn(g, r15);
+    using Fn1 = void*(*)(void*, std::uint64_t);
+    Fn1 fn1 = reinterpret_cast<Fn1>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable) + 8));
+    void* rdi = fn1(g, r15);
 
     if (rdi == nullptr) {
         sub_9bc830(r15);
@@ -67,16 +72,16 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
 
     std::uint64_t raxv = (std::uint64_t)(std::uint32_t)r13 << 5;
     void* rcxptr = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdi) + raxv);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi)+raxv) = _mm_setzero_si128();
+    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi) + raxv) = _mm_setzero_si128();
     auto* r8s = reinterpret_cast<sub_6766510_r8*>(r14);
     void* rdx2 = reinterpret_cast<void*>(r8s->f8);
     if (rdx2 != nullptr) {
         void* r8v = reinterpret_cast<void*>(r8s->f0);
         *reinterpret_cast<void**>(rcxptr) = r8v;
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcxptr)+8) = rdx2;
-        _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(rdx2)+0xC));
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcxptr) + 8) = rdx2;
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(rdx2) + 0xC));
     }
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rcxptr)+0x10) = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14)+0x10);
+    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rcxptr) + 0x10) = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14) + 0x10);
 
     void* r14base = s->f0;
     std::uint32_t r15d2 = s->f8;
@@ -85,16 +90,16 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
         std::size_t idx = 0;
         __m128i zero = _mm_setzero_si128();
         for (;;) {
-            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base)+idx);
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi)+idx) = v0;
-            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base)+idx+8);
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi)+idx+8) = v1;
-            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base)+idx) = zero;
-            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base)+idx+0x10);
-            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi)+idx+0x10) = xm1;
-            void* ptr = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r14base)+idx);
+            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base) + idx);
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + idx) = v0;
+            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base) + idx + 8);
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + idx + 8) = v1;
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base) + idx) = zero;
+            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base) + idx + 0x10);
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi) + idx + 0x10) = xm1;
+            void* ptr = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r14base) + idx);
             idx += 0x20;
-            if (reinterpret_cast<std::uint8_t*>(ptr)+0x20 == reinterpret_cast<std::uint8_t*>(rbx)) break;
+            if (reinterpret_cast<std::uint8_t*>(ptr) + 0x20 == reinterpret_cast<std::uint8_t*>(rbx)) break;
         }
         r14base = s->f0;
         r15d2 = s->f8;
@@ -102,37 +107,37 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
 
     void* rcxend2 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r14base) + ((std::uint64_t)r15d2 << 5));
     if (rbx != rcxend2) {
-        std::uint8_t* raxp = reinterpret_cast<std::uint8_t*>(rdi) + (std::uint64_t)(std::uint32_t)r13*32 + 0x30;
+        std::uint8_t* raxp = reinterpret_cast<std::uint8_t*>(rdi) + (std::uint64_t)(std::uint32_t)r13 * 32 + 0x30;
         std::size_t rdxidx = 0;
         __m128i zero = _mm_setzero_si128();
         for (;;) {
-            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbx)+rdxidx);
-            *reinterpret_cast<std::uint64_t*>(raxp+rdxidx-0x10) = v0;
-            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbx)+rdxidx+8);
-            *reinterpret_cast<std::uint64_t*>(raxp+rdxidx-8) = v1;
-            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx)+rdxidx) = zero;
-            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx)+rdxidx+0x10);
-            *reinterpret_cast<__m128i*>(raxp+rdxidx) = xm1;
-            void* r8ptr = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx)+rdxidx);
+            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbx) + rdxidx);
+            *reinterpret_cast<std::uint64_t*>(raxp + rdxidx - 0x10) = v0;
+            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rbx) + rdxidx + 8);
+            *reinterpret_cast<std::uint64_t*>(raxp + rdxidx - 8) = v1;
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + rdxidx) = zero;
+            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rbx) + rdxidx + 0x10);
+            *reinterpret_cast<__m128i*>(raxp + rdxidx) = xm1;
+            void* r8ptr = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + rdxidx);
             rdxidx += 0x20;
-            if (reinterpret_cast<std::uint8_t*>(r8ptr)+0x20 == reinterpret_cast<std::uint8_t*>(rcxend2)) break;
+            if (reinterpret_cast<std::uint8_t*>(r8ptr) + 0x20 == reinterpret_cast<std::uint8_t*>(rcxend2)) break;
         }
     }
 
-    if (rbx == rcxend && r15d2 != 0) { // 67666a3 path combined
+    if (rbx == rcxend && r15d2 != 0) {
         std::size_t aidx = 0;
         __m128i zero = _mm_setzero_si128();
         for (;;) {
-            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base)+aidx);
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi)+aidx) = v0;
-            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base)+aidx+8);
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi)+aidx+8) = v1;
-            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base)+aidx) = zero;
-            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base)+aidx+0x10);
-            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi)+aidx+0x10) = xm1;
-            void* rcxptr2 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r14base)+aidx);
+            std::uint64_t v0 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base) + aidx);
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + aidx) = v0;
+            std::uint64_t v1 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(r14base) + aidx + 8);
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + aidx + 8) = v1;
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base) + aidx) = zero;
+            __m128i xm1 = *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(r14base) + aidx + 0x10);
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(rdi) + aidx + 0x10) = xm1;
+            void* rcxptr2 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r14base) + aidx);
             aidx += 0x20;
-            if (reinterpret_cast<std::uint8_t*>(rcxptr2)+0x20 == reinterpret_cast<std::uint8_t*>(rbx)) break;
+            if (reinterpret_cast<std::uint8_t*>(rcxptr2) + 0x20 == reinterpret_cast<std::uint8_t*>(rbx)) break;
         }
     }
 
@@ -143,15 +148,14 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
         std::uint64_t r15b = (std::uint64_t)r15d2 << 5;
         std::uint64_t rbxidx = 0;
         for (;;) {
-            void* rcxv = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(r14base)+rbxidx+8);
+            void* rcxv = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(r14base) + rbxidx + 8);
             if (rcxv != nullptr) {
-                long old = _InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(rcxv)+0xC));
+                long old = _InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(rcxv) + 0xC));
                 if (old == 0) {
                     void* vtbl = *reinterpret_cast<void**>(rcxv);
-                    using Fn2 = void(*)(void*, void*);
-                    Fn2 f2 = reinterpret_cast<Fn2>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtbl)+8));
-                    void* g2 = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
-                    f2(g2, rcxv);
+                    using Fn2 = void(*)(void*);
+                    Fn2 f2 = reinterpret_cast<Fn2>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtbl) + 8));
+                    f2(rcxv);
                 }
             }
             rbxidx += 0x20;
@@ -160,12 +164,12 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
     }
     r14base = s->f0;
 
-    void* raxlea = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi)+0x10);
+    void* raxlea = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x10);
     if (raxlea != r14base && r14base != nullptr) {
-        void* g3 = *reinterpret_cast<void**>(native::gameData<void*>(0x1233E1A8));
+        void* g3 = native::gameData<void*>(0x1233E1A8);
         void* vtbl3 = *reinterpret_cast<void**>(g3);
         using Fn3 = void(*)(void*, void*);
-        Fn3 f3 = reinterpret_cast<Fn3>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtbl3)+0x10));
+        Fn3 f3 = reinterpret_cast<Fn3>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtbl3) + 0x10));
         f3(g3, r14base);
     }
 
@@ -177,4 +181,4 @@ uintptr_t sub_6766510(void* self, void* a1, void* a2) {
 
 } // namespace native::helpers
 
-static_assert(sizeof(void*) == 8, "x64");
+static_assert(sizeof(void*) == 8, "sub_6766510: x64");

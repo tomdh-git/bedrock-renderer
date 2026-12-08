@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_66b2b30, reverse-engineered from the disassembly
@@ -19,8 +22,7 @@ struct sub_66b2b30_rcx {
     std::uint32_t f0;   // +0x00: u32  (W 0x66b2c11, dword store)
     std::uint8_t f4;   // +0x04: u8  (W 0x66b2d84)
     std::uint8_t pad0x05[0x3];   // +0x05..+0x07 padding (no observed access)
-    std::uint8_t f8;   // +0x08: u8  (W 0x66b2c34, low byte of dword store)
-    std::uint8_t pad0x09[0x3];   // +0x09..+0x0b padding (no observed access)
+    std::uint32_t f8;   // +0x08: u32  (W 0x66b2c34, dword store; bytes 0x08-0x0b)
     std::uint8_t fc;   // +0x0c: u8  (W 0x66b2d8e)
     std::uint8_t fd;   // +0x0d: u8  (W 0x66b2d9f)
     std::uint8_t fe;   // +0x0e: u8  (W 0x66b2b3b = 2, W 0x66b2dbb)
@@ -28,9 +30,9 @@ struct sub_66b2b30_rcx {
     std::uint32_t f10;   // +0x10: u32  (W 0x66b2b3f = 0, W 0x66b2c5d)
     std::uint8_t f14;   // +0x14: u8  (W 0x66b2b46 = 0)
     std::uint8_t pad0x15[0x3];   // +0x15..+0x17 padding (no observed access)
-    std::uint64_t f18[2];   // +0x18: u64[2]  (W 0x66b2b4d = 0; +0x24 write subsumed)
-    std::uint8_t pad0x28[0xc];   // +0x28..+0x33 padding (no observed access)
-    std::uint32_t f34;   // +0x34: u32  (W 0x66b2cf5, dword store, low byte = cl)
+    std::uint8_t f18[28];   // +0x18: u8[28]  (W 0x66b2b4d = 0 via movups at 0x18; W 0x66b2b51 via movups at 0x24; union covers 0x18-0x33)
+    std::uint8_t f34;   // +0x34: u8  (W 0x66b2cf5, byte store)
+    std::uint8_t pad0x35[0x3];   // +0x35..+0x37 padding (no observed access)
     std::uint32_t f38;   // +0x38: u32  (W 0x66b2cf8, dword store = esi)
     std::uint32_t f3c;   // +0x3c: u32  (W 0x66b2cfb, dword store = edi)
     std::uint32_t f40;   // +0x40: u32  (W 0x66b2cfe, dword store = r11d); +0x40 also R (0x66b2b5e)

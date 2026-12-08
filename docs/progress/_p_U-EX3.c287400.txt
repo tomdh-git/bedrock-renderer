@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xc287400` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xc287400`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX3.c287400: lift the function at 0xc287400 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -8,7 +13,7 @@ These files already exist and their FULL CURRENT CONTENT is at the end of this m
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 FINISHED NEAR-TWIN: sub_bcd5080 has passed the check and its instruction sequence is 83% the same as yours. Read src/client/features/render/native/helpers/sub_bcd5080.h and src/client/features/render/native/helpers/sub_bcd5080.cpp (one turn), reuse their structure, types and statements, and change every address, callee, offset and constant to match YOUR listing; do not translate from nothing.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_c287400.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads [G 1233e1a8]+8: 0x1233E1A8/B0 hold a pointer to an object; the game loads [object] (its table) before indexing it. Then run python tools/ctx/pathcheck.py X3.c287400 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py c287400): call 2 (game+0x9bc830) argument 1: original 0x20251bb7, lift 0x0 (input 10)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -28,7 +33,7 @@ X7.58f1b0		lifted header: src/client/features/render/native\helpers\sub_58f1b0.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xc287400
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c287400.md:50255078ffa17d423ce6fbfffb376163874a351ac485a2c49e9c14f3884d4e34,liftsrc=sub_c287400.cpp:ac3c9b0e303384f9252efb639ce33b3e08a9e8faf52946130f320285f9ce21c9,liftsrc=sub_c287400.h:febb2909c5b228c6f1ffa171f4d35209dea18718ebffa13c0a6f2afefc8c6163,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c287400.md:f4bca9bd1cc28ff13b94382d41967c76d6b784d7dcfaae5bd7b6e2f643080220,liftsrc=sub_c287400.cpp:1ce847c3fb5d5ca309c795e9c4143aa77f2b27aae4dc8fac203b4529de567bd0,liftsrc=sub_c287400.h:d38c89645bfd6c117cd7318b77339244acd8dbe591be743d726efe159895ea65,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xc287400
@@ -552,64 +557,63 @@ CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_c287400.h (current content on disk) =====
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c287400, reverse-engineered from the disassembly
-// of [0xc287400, 0xc28775d), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// of [0xc287400, 0xc28775d), Minecraft Windows 1.26.62.01. Offsets and widths
+// come straight from the instruction operands. The struct is packed so every
+// declared field sits exactly at its observed offset and offsetof() matches it.
+// The real object may have compiler-inserted alignment padding, so sizeof is a
+// lower bound, not an exact size.
 
-// Struct for base register rcx (destination object, first argument) [proven base, [open] name/meaning]
+// Struct for base register rcx (destination object, first argument).
 // Each 0x20-byte block is a small-string-like {buffer, size, capacity}:
 //   block0 at +0x00/+0x10/+0x18, block1 at +0x20/+0x30/+0x38,
 //   block2 at +0x48/+0x58/+0x60, plus a u32 field at +0x40.
 #pragma pack(push, 1)
 struct sub_c287400_rcx {
-    void*      buffer0;   // +0x00: void*   R/W block0 buffer (inline SSO or heap pointer)  (R/W cited: 0xc28742a:W, 0xc28745c:W, 0xc287482:R, 0xc2874d2:W)
-    std::uint8_t pad0x08[8]; // +0x08: padding (part of 16-byte writes at +0x00, no separate access)
-    std::uint64_t size0;   // +0x10: u64   W  block0 size                                    (R/W cited: 0xc287426:W, 0xc28744d:W, 0xc2874d6:W)
-    std::uint64_t cap0;    // +0x18: u64   W  block0 capacity                                 (R/W cited: 0xc287451:W, 0xc2874da:W)
-    void*      buffer1;   // +0x20: void*   R/W block1 buffer (inline SSO or heap pointer)  (R/W cited: 0xc2874f4:W, 0xc28751b:R, 0xc2875b7:W)
-    std::uint8_t pad0x28[8]; // +0x28: padding (part of 16-byte writes at +0x20, no separate access)
-    std::uint64_t size1;   // +0x30: u64   W  block1 size                                    (R/W cited: 0xc2874ef:W, 0xc287529:W, 0xc2875bb:W)
-    std::uint64_t cap1;    // +0x38: u64   W  block1 capacity                                 (R/W cited: 0xc28752d:W, 0xc2875bf:W)
-    std::uint32_t field40; // +0x40: u32   R/W block3 field (code proves u32 via mov eax)    (R/W cited: 0xc2875d7:W, 0xc2876bb:R via lea)
+    void*      buffer0;   // +0x00: block0 buffer pointer (inline SSO or heap)
+    std::uint8_t pad0x08[8]; // +0x08: padding (part of 16-byte writes at +0x00)
+    std::uint64_t size0;   // +0x10: block0 size
+    std::uint64_t cap0;    // +0x18: block0 capacity
+    void*      buffer1;   // +0x20: block1 buffer pointer
+    std::uint8_t pad0x28[8]; // +0x28: padding (part of 16-byte writes at +0x20)
+    std::uint64_t size1;   // +0x30: block1 size
+    std::uint64_t cap1;    // +0x38: block1 capacity
+    std::uint32_t field40; // +0x40: block3 u32 field (proven u32 via mov eax)
     std::uint8_t pad0x44[4]; // +0x44: padding
-    void*      buffer2;   // +0x48: void*   R/W block2 buffer (inline SSO or heap pointer)  (R/W cited: 0xc2875de:W, 0xc28760c:R, 0xc28769e:W)
+    void*      buffer2;   // +0x48: block2 buffer pointer
     std::uint8_t pad0x50[8]; // +0x50: padding (between buffer2 and size2)
-    std::uint64_t size2;   // +0x58: u64   W  block2 size                                    (R/W cited: 0xc2875e3:W, 0xc287610:W, 0xc2876a2:W)
-    std::uint64_t cap2;    // +0x60: u64   W  block2 capacity                                 (R/W cited: 0xc287614:W, 0xc2876a6:W)
-    std::uint64_t f68[2];  // +0x68: u64[2] W  16-byte block copied via movups               (R/W cited: 0xc2876c7:W)
-    std::uint8_t f78;      // +0x78: u8    R  block3 out object (address taken via lea)      (R/W cited: 0xc2876cc:R via lea)
+    std::uint64_t size2;   // +0x58: block2 size
+    std::uint64_t cap2;    // +0x60: block2 capacity
+    std::uint64_t f68[2];  // +0x68: 16-byte block copied via movups
+    std::uint8_t f78;      // +0x78: byte at trailing sub-object (address taken via lea)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (source object, second argument) [proven base, [open] name/meaning]
+// Struct for base register rdx (source object, second argument).
 #pragma pack(push, 1)
 struct sub_c287400_rdx {
-    void*      buffer0;   // +0x00: void*   R  block0 buffer pointer                         (R/W cited: 0xc28743b:R, 0xc287459:R, 0xc287535:R, 0xc28761c:R)
-    std::uint8_t pad0x08[8]; // +0x08: padding (part of 16-byte reads at +0x00, no separate access)
-    std::uint64_t size0;   // +0x10: u64   R  block0 size                                    (R/W cited: 0xc28742d:R)
-    std::uint64_t cap0;    // +0x18: u64   R  block0 capacity                                (R/W cited: 0xc287431:R)
-    void*      buffer1;   // +0x20: void*   R  block1 buffer pointer                          (R/W cited: 0xc287504:R, 0xc28750a:R)
-    std::uint8_t pad0x28[8]; // +0x28: padding (part of 16-byte reads at +0x20, no separate access)
-    std::uint64_t size1;   // +0x30: u64   R  block1 size                                    (R/W cited: 0xc2874f9:R)
-    std::uint64_t cap1;    // +0x38: u64   R  block1 capacity                                (R/W cited: 0xc2874fd:R)
-    std::uint32_t field40; // +0x40: u32   R  block3 field                                   (R/W cited: 0xc2875d4:R)
+    void*      buffer0;   // +0x00: block0 buffer pointer
+    std::uint8_t pad0x08[8]; // +0x08: padding (part of 16-byte reads at +0x00)
+    std::uint64_t size0;   // +0x10: block0 size
+    std::uint64_t cap0;    // +0x18: block0 capacity
+    void*      buffer1;   // +0x20: block1 buffer pointer
+    std::uint8_t pad0x28[8]; // +0x28: padding (part of 16-byte reads at +0x20)
+    std::uint64_t size1;   // +0x30: block1 size
+    std::uint64_t cap1;    // +0x38: block1 capacity
+    std::uint32_t field40; // +0x40: block3 u32 field
     std::uint8_t pad0x44[4]; // +0x44: padding
-    void*      buffer2;   // +0x48: void*   R  block2 buffer pointer                          (R/W cited: 0xc2875f3:R, 0xc2875f9:R)
+    void*      buffer2;   // +0x48: block2 buffer pointer
     std::uint8_t pad0x50[8]; // +0x50: padding (between buffer2 and size2)
-    std::uint64_t size2;   // +0x58: u64   R  block2 size                                    (R/W cited: 0xc2875e8:R)
-    std::uint64_t cap2;    // +0x60: u64   R  block2 capacity                                (R/W cited: 0xc2875ec:R)
-    std::uint64_t f68[2];  // +0x68: u64[2] R  16-byte block                                 (R/W cited: 0xc2876c3:R)
+    std::uint64_t size2;   // +0x58: block2 size
+    std::uint64_t cap2;    // +0x60: block2 capacity
+    std::uint64_t f68[2];  // +0x68: 16-byte block
 };
 #pragma pack(pop)
-
-// sizeof lower bounds
 
 static_assert(offsetof(sub_c287400_rcx, buffer0) == 0x0, "sub_0xc287400 rcx+0x0 field");
 static_assert(offsetof(sub_c287400_rcx, size0) == 0x10, "sub_0xc287400 rcx+0x10 field");
@@ -639,8 +643,8 @@ static_assert(offsetof(sub_c287400_rdx, f68) == 0x68, "sub_0xc287400 rdx+0x68 fi
 static_assert(sizeof(sub_c287400_rdx) >= 0x78, "sub_0xc287400 rdx sizeof lower bound");
 
 // x64 Microsoft ABI: RCX = destination object (returned in RAX), RDX = source object.
-// The function deep-cops three small-buffer blocks (SSO or heap) plus a u32 field,
-// then delegates the trailing sub-object at +0x78 to sub_58f1b0. Returns the destination.
+// Deep-copies three small-buffer blocks (SSO or heap) plus a u32 field, then
+// delegates the trailing sub-object at +0x78 to sub_58f1b0. Returns the destination.
 uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source);
 
 } // namespace native::helpers
@@ -657,15 +661,13 @@ namespace native::helpers {
 
 static_assert(offsetof(sub_c287400_rcx, f78) == 0x78, "sub_c287400 rcx layout assertion");
 
-LIFT_FN(sub_c287400, "sub_c287400", 0xc287400, sub_c287400, nullptr);
+// The guarded indirect call `call qword ptr [0xF99FFA0]` is emitted as a call
+// through the function pointer loaded from the allocator object's vtable[1]
+// (RAX = vtable[1] = allocate), with RCX = allocator object and RDX = size.
+extern "C" void sub_75720(void* self);
+extern "C" void sub_9bc830(void* arg);
 
-// Boundary callees (docs/data/native_boundary.tsv):
-//   sub_eea6040 via data slot 0xF99FFA0: the guarded indirect call loads RAX with the
-//   allocator's vtable[1] target and calls that pointer (never sub_eea6040 by name).
-//   sub_9bc830  : RCX = object / size argument
-//   sub_75720   : RCX = self (error handler, noreturn)
-native::Boundary<void*, void*> sub_9bc830("sub_9bc830");
-native::Boundary<void*, void*> sub_75720("sub_75720");
+LIFT_FN(sub_c287400, "sub_c287400", 0xc287400, sub_c287400, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xc287400, 0xc28775d) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -693,43 +695,26 @@ native::Boundary<void*, void*> sub_75720("sub_75720");
 #endif
 
 uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
-    // Register aliases matching the disassembly:
-    //   r13 = self (dest), rsi = source, rdi = size, rbx = source buffer,
-    //   r14 = alloc result, r15/r12 = capacity, rax = allocator vtable[1] target,
-    //   rbp stack slots for saved dest.
-    void* r13 = self;
-    void* rsi = source;
-    void* rbx = nullptr;
+    std::uintptr_t rax = 0;
     std::uint64_t rdi = 0;
     std::uint64_t r12 = 0;
     std::uint64_t r15 = 0;
     void* r14 = nullptr;
-    std::uintptr_t rax = 0;
-    void* saved_r13 = nullptr;   // [rbp-8]
+    void* rbx = nullptr;
+    void* saved_r13 = nullptr;
+    std::uintptr_t allocator = 0;
 
-    // ------------------------------------------------------------------
     // 0xc287400..0xc28743b: basic block 0 (prologue + block0 setup)
-    // 0xc287400  push rbp / push r15 / push r14 / push r13 / push r12
-    // 0xc287409  push rsi / push rdi / push rbx / sub rsp,0x48
-    // 0xc287410  lea rbp,[rsp+0x40]
-    // 0xc287415  mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE
-    // 0xc28741d  mov rsi,rdx
-    // 0xc287420  mov r13,rcx
-    // 0xc287423  xorps xmm0,xmm0
-    // 0xc287426  movups [rcx+0x10],xmm0   ; W self->size0, self->cap0
-    // 0xc28742a  movups [rcx],xmm0        ; W self->buffer0 (+pad)
-    // 0xc28742d  mov rdi,[rdx+0x10]       ; R source->size0
-    // 0xc287431  cmp qword ptr [rdx+0x18],0x10  ; R source->cap0
-    // 0xc287436  mov rbx,rdx              ; rbx = source (SSO inline default)
-    // 0xc287439  jb short 0xC28743E       ; if source->cap0 <u 0x10 goto L_0xc28743e
-    // 0xc28743b  mov rbx,[rsi]            ; R source->buffer0 (heap pointer)
-    // ------------------------------------------------------------------
-    L_0xc287400:;
+    // 0xc287400  push rbp ... 0xc28740c  sub rsp,0x48 ; frame setup (no observable effect)
+    // 0xc287410  lea rbp,[rsp+0x40] ; 0xc287415  mov qword ptr [rbp],0xFFFFFFFFFFFFFFFE ; frame cookie
+    // 0xc28741d  mov rsi,rdx ; 0xc287420  mov r13,rcx
+    // 0xc287423  xorps xmm0,xmm0 ; 0xc287426  movups [rcx+0x10],xmm0 ; 0xc28742a  movups [rcx],xmm0
     self->size0 = 0u;
     self->cap0 = 0u;
     self->buffer0 = nullptr;
-    self->size0 = 0u;   // second 8 bytes of the 16-byte movups at +0x10
+    // 0xc28742d  mov rdi,[rdx+0x10] ; R source->size0
     rdi = source->size0;
+    // 0xc287431  cmp qword ptr [rdx+0x18],0x10 ; 0xc287439  jb short 0xC28743E
     if (source->cap0 < 0x10u) {
         rbx = source;   // SSO: inline buffer at &source object
     } else {
@@ -737,21 +722,15 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     }
 
     // 0xc28743e..0xc287447: basic block 2
-    // 0xc28743e  test rdi,rdi
-    // 0xc287441  js 0xC287742             ; if (i64)rdi < 0 goto L_0xc287742
-    // 0xc287447  cmp rdi,0xF
-    // 0xc28744b  ja short 0xC287466       ; if rdi >u 0xF goto L_0xc287466
-    L_0xc28743e:;
+    // 0xc28743e  test rdi,rdi ; 0xc287441  js 0xC287742
+    // 0xc287447  cmp rdi,0xF ; 0xc28744b  ja short 0xC287466
     if ((std::int64_t)rdi < 0) goto L_0xc287742;
     if (rdi > 0xFu) goto L_0xc287466;
 
     // 0xc28744d..0xc287466: basic block 4 (block0 SSO inline copy)
-    // 0xc28744d  mov [r13+0x10],rdi       ; W self->size0
-    // 0xc287451  mov qword ptr [r13+0x18],0xF  ; W self->cap0
-    // 0xc287459  movups xmm0,[rbx]        ; R 16 bytes at rbx
-    // 0xc28745c  movups [r13],xmm0        ; W self->buffer0 (+pad)
-    // 0xc287461  jmp 0xC2874EC            ; goto L_0xc2874ec
-    L_0xc28744d:;
+    // 0xc28744d  mov [r13+0x10],rdi ; 0xc287451  mov qword ptr [r13+0x18],0xF
+    // 0xc287459  movups xmm0,[rbx] ; 0xc28745c  movups [r13],xmm0
+    // 0xc287461  jmp 0xC2874EC
     self->size0 = rdi;
     self->cap0 = 0xFu;
     {
@@ -762,46 +741,30 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2874ec;
 
     // 0xc287466..0xc287492: basic block 5 (block0 large alloc setup)
-    // 0xc287466  mov rdx,rdi
-    // 0xc287469  or rdx,0xF
-    // 0xc28746d  cmp rdx,0x17
-    // 0xc287471  mov r15d,0x16
-    // 0xc287477  cmovae r15,rdx           ; r15 = max(0x16, rdi | 0xF)
-    // 0xc28747b  mov rcx,[0x1233E1A8]     ; R allocator pointer
-    // 0xc287482  mov rax,[rcx]            ; R allocator vfptr
-    // 0xc287485  mov rax,[rax+8]          ; R vfptr[1] = allocate (target in RAX)
-    // 0xc287489  cmp rdx,0xFFF
-    // 0xc287490  jb short 0xC2874B9       ; if (rdi|0xF) <u 0xFFF goto L_0xc2874b9
+    // 0xc287466  mov rdx,rdi ; 0xc287469  or rdx,0xF ; 0xc28746d  cmp rdx,0x17
+    // 0xc287471  mov r15d,0x16 ; 0xc287477  cmovae r15,rdx ; r15 = max(0x16, rdi | 0xF)
+    // 0xc28747b  mov rcx,[0x1233E1A8] ; 0xc287482  mov rax,[rcx] ; 0xc287485  mov rax,[rax+8]
+    // 0xc287489  cmp rdx,0xFFF ; 0xc287490  jb short 0xC2874B9
     L_0xc287466:;
     {
-        std::uint64_t rdx = rdi;
-        rdx |= 0xFu;
+        std::uint64_t rdx = rdi | 0xFu;
         r15 = 0x16u;
-        void* allocator = native::gameData<void*>(0x1233E1A8);   // 0xc28747b
-        void** vtable = reinterpret_cast<void**>(allocator);
-        (void)vtable[0];                                          // 0xc287482  mov rax,[rcx]
-        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);        // 0xc287485  mov rax,[rax+8]
+        if (rdx >= 0x17u) r15 = rdx;
+        allocator = native::gameData<std::uintptr_t>(0x1233E1A8);
+        rax = *reinterpret_cast<std::uintptr_t*>(allocator);
+        rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
         if (rdx < 0xFFFu) goto L_0xc2874b9;
 
         // 0xc287492..0xc2874a8: basic block 6 (large alloc)
-        // 0xc287492  lea r14,[r15+0x28]
-        // 0xc287496  mov rdx,r14
-        // 0xc287499  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r15+0x28)
-        // 0xc28749f  test rax,rax
-        // 0xc2874a2  je 0xC2876F1              ; if result == 0 goto L_0xc2876f1
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r15 + 0x28u);
-        }
+        // 0xc287492  lea r14,[r15+0x28] ; 0xc287496  mov rdx,r14
+        // 0xc287499  call qword ptr [0xF99FFA0]  ; RAX = vtable[1](allocator, r15+0x28)
+        // 0xc28749f  test rax,rax ; 0xc2874a2  je 0xC2876F1
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r15 + 0x28u);
         if (r14 == nullptr) goto L_0xc2876f1;
 
         // 0xc2874a8..0xc2874b9: basic block 7 (align large alloc)
-        // 0xc2874a8  mov rcx,rax
-        // 0xc2874ab  add rcx,0x27
-        // 0xc2874af  and rcx,0xFFFFFFFFFFFFFFE0
-        // 0xc2874b3  mov [rcx-8],rax           ; store original ptr 8 bytes before aligned
-        // 0xc2874b7  jmp short 0xC2874D2
-    L_0xc2874a8:;
+        // 0xc2874a8  mov rcx,rax ; 0xc2874ab  add rcx,0x27 ; 0xc2874af  and rcx,~0x1F
+        // 0xc2874b3  mov [rcx-8],rax ; 0xc2874b7  jmp short 0xC2874D2
         {
             void* const rax_save = r14;
             r14 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14) + 0x27u) & ~0x1FuLL);
@@ -810,85 +773,56 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         goto L_0xc2874d2;
 
         // 0xc2874b9..0xc2874d2: basic block 8 (small alloc)
-        // 0xc2874b9  lea r14,[r15+1]
-        // 0xc2874bd  mov rdx,r14
-        // 0xc2874c0  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r15+1)
-        // 0xc2874c6  mov rcx,rax
-        // 0xc2874c9  test rax,rax
-        // 0xc2874cc  je 0xC287754              ; if result == 0 goto L_0xc287754
+        // 0xc2874b9  lea r14,[r15+1] ; 0xc2874bd  mov rdx,r14
+        // 0xc2874c0  call qword ptr [0xF99FFA0]  ; RAX = vtable[1](allocator, r15+1)
+        // 0xc2874c6  mov rcx,rax ; 0xc2874c9  test rax,rax ; 0xc2874cc  je 0xC287754
     L_0xc2874b9:;
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r15 + 1u);
-        }
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r15 + 1u);
         if (r14 == nullptr) goto L_0xc287754;
-        // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc2874d2
+        // no alignment, falls to L_0xc2874d2
     }
 
     // 0xc2874d2..0xc2874ec: basic block 9 (block0 store + memcpy)
-    // 0xc2874d2  mov [r13],rcx                ; W self->buffer0 = alloc result
-    // 0xc2874d6  mov [r13+0x10],rdi           ; W self->size0 = rdi
-    // 0xc2874da  mov [r13+0x18],r15           ; W self->cap0 = r15
-    // 0xc2874de  inc rdi                      ; rdi = size0 + 1 (memcpy count)
-    // 0xc2874e1  mov rdx,rbx                  ; RDX = source buffer
-    // 0xc2874e4  mov r8,rdi                   ; R8 = size0 + 1
-    // 0xc2874e7  call 0xEEC6EC0               ; memcpy(r14, rbx, size0 + 1)
+    // 0xc2874d2  mov [r13],rcx ; 0xc2874d6  mov [r13+0x10],rdi ; 0xc2874da  mov [r13+0x18],r15
+    // 0xc2874de  inc rdi ; 0xc2874e1  mov rdx,rbx ; 0xc2874e4  mov r8,rdi ; 0xc2874e7  call 0xEEC6EC0
     L_0xc2874d2:;
-    r13 = self;
     self->buffer0 = r14;
     self->size0 = rdi;
     self->cap0 = r15;
     rdi = rdi + 1u;
-    (void)sub_eec6ec0(r14, rbx, rdi);
+    sub_eec6ec0(r14, rbx, rdi);
     goto L_0xc2874ec;
 
     // 0xc2874ec..0xc287504: basic block 10 (block1 setup)
-    // 0xc2874ec  xorps xmm0,xmm0
-    // 0xc2874ef  movups [r13+0x30],xmm0     ; W self->size1, self->cap1
-    // 0xc2874f4  movups [r13+0x20],xmm0     ; W self->buffer1 (+pad)
-    // 0xc2874f9  mov rdi,[rsi+0x30]         ; R source->size1
-    // 0xc2874fd  cmp qword ptr [rsi+0x38],0x10  ; R source->cap1
-    // 0xc287502  jb short 0xC28750A         ; if source->cap1 <u 0x10 goto L_0xc28750a
-    // 0xc287504  mov rbx,[rsi+0x20]         ; R source->buffer1 (heap pointer)
-    // 0xc287508  jmp short 0xC28750E
+    // 0xc2874ec  xorps xmm0,xmm0 ; 0xc2874ef  movups [r13+0x30],xmm0 ; 0xc2874f4  movups [r13+0x20],xmm0
+    // 0xc2874f9  mov rdi,[rsi+0x30] ; 0xc2874fd  cmp qword ptr [rsi+0x38],0x10 ; 0xc287502  jb short 0xC28750A
     L_0xc2874ec:;
     self->size1 = 0u;
     self->cap1 = 0u;
     self->buffer1 = nullptr;
-    self->size1 = 0u;
     rdi = source->size1;
     if (source->cap1 < 0x10u) goto L_0xc28750a;
     rbx = source->buffer1;
     goto L_0xc28750e;
 
     // 0xc28750a..0xc28750e: basic block 12 (block1 SSO inline addr)
-    // 0xc28750a  lea rbx,[rsi+0x20]         ; rbx = &source+0x20 (inline buffer)
+    // 0xc28750a  lea rbx,[rsi+0x20] ; rbx = &source+0x20
     L_0xc28750a:;
     rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(source) + 0x20);
 
     // 0xc28750e..0xc28751b: basic block 13
-    // 0xc28750e  test rdi,rdi
-    // 0xc287511  mov [rbp-8],r13            ; save dest to stack
-    // 0xc287515  js 0xC287748               ; if (i64)rdi < 0 goto L_0xc287748
-    // 0xc28751b  lea rax,[r13+0x20]         ; rax = &self->buffer1
-    // 0xc28751f  cmp rdi,0xF
-    // 0xc287523  mov [rbp-0x18],rax         ; save &self->buffer1 to stack
-    // 0xc287527  ja short 0xC287540         ; if rdi >u 0xF goto L_0xc287540
+    // 0xc28750e  test rdi,rdi ; 0xc287511  mov [rbp-8],r13 ; 0xc287515  js 0xC287748
+    // 0xc28751b  lea rax,[r13+0x20] ; 0xc28751f  cmp rdi,0xF ; 0xc287523  mov [rbp-0x18],rax
+    // 0xc287527  ja short 0xC287540
     L_0xc28750e:;
-    saved_r13 = r13;
+    saved_r13 = self;
     if ((std::int64_t)rdi < 0) goto L_0xc287748;
-    {
-        void* const rax_local = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(self) + 0x20);
-        (void)rax_local;   // &self->buffer1, saved at [rbp-0x18]
-        if (rdi > 0xFu) goto L_0xc287540;
-    }
+    if (rdi > 0xFu) goto L_0xc287540;
 
     // 0xc287529..0xc287540: basic block 15 (block1 SSO inline copy)
-    // 0xc287529  mov [r13+0x30],rdi         ; W self->size1
-    // 0xc28752d  mov qword ptr [r13+0x38],0xF  ; W self->cap1
-    // 0xc287535  movups xmm0,[rbx]          ; R 16 bytes at rbx
-    // 0xc287538  movups [rax],xmm0          ; W self->buffer1 (+pad)  [rax = &self+0x20]
-    // 0xc28753b  jmp 0xC2875D4              ; goto L_0xc2875d4
+    // 0xc287529  mov [r13+0x30],rdi ; 0xc28752d  mov qword ptr [r13+0x38],0xF
+    // 0xc287535  movups xmm0,[rbx] ; 0xc287538  movups [rax],xmm0  [rax = &self+0x20]
+    // 0xc28753b  jmp 0xC2875D4
     L_0xc287529:;
     self->size1 = rdi;
     self->cap1 = 0xFu;
@@ -902,48 +836,27 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875d4;
 
     // 0xc287540..0xc28756c: basic block 16 (block1 large alloc setup)
-    // 0xc287540  mov rdx,rdi
-    // 0xc287543  or rdx,0xF
-    // 0xc287547  cmp rdx,0x17
-    // 0xc28754b  mov r12d,0x16
-    // 0xc287551  cmovae r12,rdx           ; r12 = max(0x16, rdi | 0xF)
-    // 0xc287555  mov rcx,[0x1233E1A8]     ; R allocator pointer
-    // 0xc28755c  mov rax,[rcx]            ; R allocator vfptr
-    // 0xc28755f  mov rax,[rax+8]          ; R vfptr[1] = allocate
-    // 0xc287563  cmp rdx,0xFFF
-    // 0xc28756a  jb short 0xC287598       ; if (rdi|0xF) <u 0xFFF goto L_0xc287598
+    // Same pattern as block 5 but with r12 instead of r15
     L_0xc287540:;
     {
-        std::uint64_t rdx = rdi;
-        rdx |= 0xFu;
+        std::uint64_t rdx = rdi | 0xFu;
         r12 = 0x16u;
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        void** vtable = reinterpret_cast<void**>(allocator);
-        (void)vtable[0];
-        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);
+        if (rdx >= 0x17u) r12 = rdx;
+        allocator = native::gameData<std::uintptr_t>(0x1233E1A8);
+        rax = *reinterpret_cast<std::uintptr_t*>(allocator);
+        rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
         if (rdx < 0xFFFu) goto L_0xc287598;
 
         // 0xc28756c..0xc287587: basic block 17 (large alloc)
-        // 0xc28756c  lea r15,[r12+0x28]
-        // 0xc287571  mov rdx,r15
-        // 0xc287574  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+0x28)
-        // 0xc28757a  nop
-        // 0xc28757b  mov r14,rax
-        // 0xc28757e  test rax,rax
-        // 0xc287581  je 0xC287704              ; if result == 0 goto L_0xc287704
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 0x28u);
-        }
+        // 0xc28756c  lea r15,[r12+0x28] ; 0xc287571  mov rdx,r15
+        // 0xc287574  call qword ptr [0xF99FFA0]
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 0x28u);
+        // 0xc28757a  nop ; 0xc28757b  mov r14,rax ; 0xc28757e  test rax,rax ; 0xc287581  je 0xC287704
         if (r14 == nullptr) goto L_0xc287704;
 
         // 0xc287587..0xc287598: basic block 18 (align large alloc)
-        // 0xc287587  mov rax,r14
-        // 0xc28758a  add r14,0x27
-        // 0xc28758e  and r14,0xFFFFFFFFFFFFFFE0
-        // 0xc287592  mov [r14-8],rax
-        // 0xc287596  jmp short 0xC2875B3
-    L_0xc287587:;
+        // 0xc287587  mov rax,r14 ; 0xc28758a  add r14,0x27 ; 0xc28758e  and r14,~0x1F
+        // 0xc287592  mov [r14-8],rax ; 0xc287596  jmp short 0xC2875B3
         {
             void* const rax_save = r14;
             r14 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14) + 0x27u) & ~0x1FuLL);
@@ -952,58 +865,34 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         goto L_0xc2875b3;
 
         // 0xc287598..0xc2875b3: basic block 19 (small alloc)
-        // 0xc287598  lea r15,[r12+1]
-        // 0xc28759d  mov rdx,r15
-        // 0xc2875a0  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+1)
-        // 0xc2875a6  nop
-        // 0xc2875a7  mov r14,rax
-        // 0xc2875aa  test rax,rax
-        // 0xc2875ad  je 0xC287712              ; if result == 0 goto L_0xc287712
+        // 0xc287598  lea r15,[r12+1] ; 0xc28759d  mov rdx,r15
+        // 0xc2875a0  call qword ptr [0xF99FFA0]
+        // 0xc2875a6  nop ; 0xc2875a7  mov r14,rax ; 0xc2875aa  test rax,rax ; 0xc2875ad  je 0xC287712
     L_0xc287598:;
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 1u);
-        }
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 1u);
         if (r14 == nullptr) goto L_0xc287712;
-        // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc2875b3
     }
 
     // 0xc2875b3..0xc2875d4: basic block 20 (block1 store + memcpy)
-    // 0xc2875b3  mov r13,[rbp-8]              ; r13 = dest (restored)
-    // 0xc2875b7  mov [r13+0x20],r14           ; W self->buffer1
-    // 0xc2875bb  mov [r13+0x30],rdi           ; W self->size1
-    // 0xc2875bf  mov [r13+0x38],r12           ; W self->cap1
-    // 0xc2875c3  inc rdi                      ; rdi = size1 + 1
-    // 0xc2875c6  mov rcx,r14                  ; RCX = alloc buffer
-    // 0xc2875c9  mov rdx,rbx                  ; RDX = source buffer
-    // 0xc2875cc  mov r8,rdi                   ; R8 = size1 + 1
-    // 0xc2875cf  call 0xEEC6EC0               ; memcpy(r14, rbx, size1 + 1)
+    // 0xc2875b3  mov r13,[rbp-8] ; 0xc2875b7  mov [r13+0x20],r14 ; 0xc2875bb  mov [r13+0x30],rdi
+    // 0xc2875bf  mov [r13+0x38],r12 ; 0xc2875c3  inc rdi ; 0xc2875c6  mov rcx,r14
+    // 0xc2875c9  mov rdx,rbx ; 0xc2875cc  mov r8,rdi ; 0xc2875cf  call 0xEEC6EC0
     L_0xc2875b3:;
-    r13 = saved_r13;
-    self = reinterpret_cast<sub_c287400_rcx*>(r13);
+    self = reinterpret_cast<sub_c287400_rcx*>(saved_r13);
     self->buffer1 = r14;
     self->size1 = rdi;
     self->cap1 = r12;
     rdi = rdi + 1u;
-    (void)sub_eec6ec0(r14, rbx, rdi);
+    sub_eec6ec0(r14, rbx, rdi);
     goto L_0xc2875d4;
 
     // 0xc2875d4..0xc2875f3: basic block 21 (block2 setup)
-    // 0xc2875d4  mov eax,[rsi+0x40]           ; R source->field40 (u32)
-    // 0xc2875d7  mov [r13+0x40],eax           ; W self->field40
-    // 0xc2875db  xorps xmm0,xmm0
-    // 0xc2875de  movups [r13+0x48],xmm0     ; W self->buffer2 (+size2 low)
-    // 0xc2875e3  movups [r13+0x58],xmm0     ; W self->size2, self->cap2
-    // 0xc2875e8  mov rdi,[rsi+0x58]         ; R source->size2
-    // 0xc2875ec  cmp qword ptr [rsi+0x60],0x10  ; R source->cap2
-    // 0xc2875f1  jb short 0xC2875F9         ; if source->cap2 <u 0x10 goto L_0xc2875f9
-    // 0xc2875f3  mov rbx,[rsi+0x48]         ; R source->buffer2 (heap pointer)
-    // 0xc2875f7  jmp short 0xC2875FD
+    // 0xc2875d4  mov eax,[rsi+0x40] ; 0xc2875d7  mov [r13+0x40],eax
+    // 0xc2875db  xorps xmm0,xmm0 ; 0xc2875de  movups [r13+0x48],xmm0 ; 0xc2875e3  movups [r13+0x58],xmm0
+    // 0xc2875e8  mov rdi,[rsi+0x58] ; 0xc2875ec  cmp qword ptr [rsi+0x60],0x10 ; 0xc2875f1  jb short 0xC2875F9
     L_0xc2875d4:;
     self->field40 = source->field40;
     self->buffer2 = nullptr;
-    reinterpret_cast<std::uint64_t*>(&self->size2)[0] = 0u;
-    reinterpret_cast<std::uint64_t*>(&self->cap2)[0] = 0u;
     self->size2 = 0u;
     self->cap2 = 0u;
     rdi = source->size2;
@@ -1012,26 +901,20 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875fd;
 
     // 0xc2875f9..0xc2875fd: basic block 23 (block2 SSO inline addr)
-    // 0xc2875f9  lea rbx,[rsi+0x48]         ; rbx = &source+0x48 (inline buffer)
+    // 0xc2875f9  lea rbx,[rsi+0x48] ; rbx = &source+0x48
     L_0xc2875f9:;
     rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(source) + 0x48);
 
     // 0xc2875fd..0xc287606: basic block 24
-    // 0xc2875fd  test rdi,rdi
-    // 0xc287600  js 0xC28774E             ; if (i64)rdi < 0 goto L_0xc28774e
-    // 0xc287606  cmp rdi,0xF
-    // 0xc28760a  ja short 0xC287627       ; if rdi >u 0xF goto L_0xc287627
+    // 0xc2875fd  test rdi,rdi ; 0xc287600  js 0xC28774E
+    // 0xc287606  cmp rdi,0xF ; 0xc28760a  ja short 0xC287627
     L_0xc2875fd:;
     if ((std::int64_t)rdi < 0) goto L_0xc28774e;
     if (rdi > 0xFu) goto L_0xc287627;
 
     // 0xc28760c..0xc287627: basic block 26 (block2 SSO inline copy)
-    // 0xc28760c  lea rax,[r13+0x48]         ; rax = &self->buffer2
-    // 0xc287610  mov [r13+0x58],rdi       ; W self->size2
-    // 0xc287614  mov qword ptr [r13+0x60],0xF  ; W self->cap2
-    // 0xc28761c  movups xmm0,[rbx]        ; R 16 bytes at rbx
-    // 0xc28761f  movups [rax],xmm0       ; W self->buffer2 (+size2 low)
-    // 0xc287622  jmp 0xC2876BB            ; goto L_0xc2876bb
+    // 0xc28760c  lea rax,[r13+0x48] ; 0xc287610  mov [r13+0x58],rdi ; 0xc287614  mov qword ptr [r13+0x60],0xF
+    // 0xc28761c  movups xmm0,[rbx] ; 0xc28761f  movups [rax],xmm0 ; 0xc287622  jmp 0xC2876BB
     L_0xc28760c:;
     {
         std::uint64_t* const dst = reinterpret_cast<std::uint64_t*>(
@@ -1045,48 +928,26 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2876bb;
 
     // 0xc287627..0xc287653: basic block 27 (block2 large alloc setup)
-    // 0xc287627  mov rdx,rdi
-    // 0xc28762a  or rdx,0xF
-    // 0xc28762e  cmp rdx,0x17
-    // 0xc287632  mov r12d,0x16
-    // 0xc287638  cmovae r12,rdx           ; r12 = max(0x16, rdi | 0xF)
-    // 0xc28763c  mov rcx,[0x1233E1A8]     ; R allocator pointer
-    // 0xc287643  mov rax,[rcx]            ; R allocator vfptr
-    // 0xc287646  mov rax,[rax+8]          ; R vfptr[1] = allocate
-    // 0xc28764a  cmp rdx,0xFFF
-    // 0xc287651  jb short 0xC28767F       ; if (rdi|0xF) <u 0xFFF goto L_0xc28767f
     L_0xc287627:;
     {
-        std::uint64_t rdx = rdi;
-        rdx |= 0xFu;
+        std::uint64_t rdx = rdi | 0xFu;
         r12 = 0x16u;
-        void* allocator = native::gameData<void*>(0x1233E1A8);
-        void** vtable = reinterpret_cast<void**>(allocator);
-        (void)vtable[0];
-        rax = reinterpret_cast<std::uintptr_t>(vtable[1]);
+        if (rdx >= 0x17u) r12 = rdx;
+        allocator = native::gameData<std::uintptr_t>(0x1233E1A8);
+        rax = *reinterpret_cast<std::uintptr_t*>(allocator);
+        rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
         if (rdx < 0xFFFu) goto L_0xc28767f;
 
         // 0xc287653..0xc28766e: basic block 28 (large alloc)
-        // 0xc287653  lea r15,[r12+0x28]
-        // 0xc287658  mov rdx,r15
-        // 0xc28765b  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+0x28)
-        // 0xc287661  nop
-        // 0xc287662  mov r14,rax
-        // 0xc287665  test rax,rax
-        // 0xc287668  je 0xC287723              ; if result == 0 goto L_0xc287723
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 0x28u);
-        }
+        // 0xc287653  lea r15,[r12+0x28] ; 0xc287658  mov rdx,r15
+        // 0xc28765b  call qword ptr [0xF99FFA0]
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 0x28u);
+        // 0xc287661  nop ; 0xc287662  mov r14,rax ; 0xc287665  test rax,rax ; 0xc287668  je 0xC287723
         if (r14 == nullptr) goto L_0xc287723;
 
         // 0xc28766e..0xc28767f: basic block 29 (align large alloc)
-        // 0xc28766e  mov rax,r14
-        // 0xc287671  add r14,0x27
-        // 0xc287675  and r14,0xFFFFFFFFFFFFFFE0
-        // 0xc287679  mov [r14-8],rax
-        // 0xc28767d  jmp short 0xC28769A
-    L_0xc28766e:;
+        // 0xc28766e  mov rax,r14 ; 0xc287671  add r14,0x27 ; 0xc287675  and r14,~0x1F
+        // 0xc287679  mov [r14-8],rax ; 0xc28767d  jmp short 0xC28769A
         {
             void* const rax_save = r14;
             r14 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14) + 0x27u) & ~0x1FuLL);
@@ -1095,143 +956,101 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         goto L_0xc28769a;
 
         // 0xc28767f..0xc28769a: basic block 30 (small alloc)
-        // 0xc28767f  lea r15,[r12+1]
-        // 0xc287684  mov rdx,r15
-        // 0xc287687  call qword ptr [0xF99FFA0]  ; call vtable[1](allocator, r12+1)
-        // 0xc28768d  nop
-        // 0xc28768e  mov r14,rax
-        // 0xc287691  test rax,rax
-        // 0xc287694  je 0xC287731              ; if result == 0 goto L_0xc287731
+        // 0xc28767f  lea r15,[r12+1] ; 0xc287684  mov rdx,r15
+        // 0xc287687  call qword ptr [0xF99FFA0]
+        // 0xc28768d  nop ; 0xc28768e  mov r14,rax ; 0xc287691  test rax,rax ; 0xc287694  je 0xC287731
     L_0xc28767f:;
-        {
-            using alloc_fn = void* (__cdecl*)(void*, std::uintptr_t);
-            r14 = reinterpret_cast<alloc_fn>(rax)(allocator, r12 + 1u);
-        }
+        r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 1u);
         if (r14 == nullptr) goto L_0xc287731;
-        // rcx = r14 (no alignment for small alloc path) -> falls to L_0xc28769a
     }
 
     // 0xc28769a..0xc2876bb: basic block 31 (block2 store + memcpy)
-    // 0xc28769a  mov r13,[rbp-8]              ; r13 = dest (restored)
-    // 0xc28769e  mov [r13+0x48],r14           ; W self->buffer2
-    // 0xc2876a2  mov [r13+0x58],rdi           ; W self->size2
-    // 0xc2876a6  mov [r13+0x60],r12           ; W self->cap2
-    // 0xc2876aa  inc rdi                      ; rdi = size2 + 1
-    // 0xc2876ad  mov rcx,r14                  ; RCX = alloc buffer
-    // 0xc2876b0  mov rdx,rbx                  ; RDX = source buffer
-    // 0xc2876b3  mov r8,rdi                   ; R8 = size2 + 1
-    // 0xc2876b6  call 0xEEC6EC0               ; memcpy(r14, rbx, size2 + 1)
+    // 0xc28769a  mov r13,[rbp-8] ; 0xc28769e  mov [r13+0x48],r14 ; 0xc2876a2  mov [r13+0x58],rdi
+    // 0xc2876a6  mov [r13+0x60],r12 ; 0xc2876aa  inc rdi ; 0xc2876ad  mov rcx,r14
+    // 0xc2876b0  mov rdx,rbx ; 0xc2876b3  mov r8,rdi ; 0xc2876b6  call 0xEEC6EC0
     L_0xc28769a:;
-    r13 = saved_r13;
-    self = reinterpret_cast<sub_c287400_rcx*>(r13);
+    self = reinterpret_cast<sub_c287400_rcx*>(saved_r13);
     self->buffer2 = r14;
     self->size2 = rdi;
     self->cap2 = r12;
     rdi = rdi + 1u;
-    (void)sub_eec6ec0(r14, rbx, rdi);
+    sub_eec6ec0(r14, rbx, rdi);
     goto L_0xc2876bb;
 
     // 0xc2876bb..0xc2876f1: basic block 32 (trailing sub-object + return)
-    // 0xc2876bb  lea rax,[r13+0x40]           ; rax = &self->field40
-    // 0xc2876bf  mov [rbp-0x10],rax         ; save &self->field40 to stack (dead store)
-    // 0xc2876c3  movups xmm0,[rsi+0x68]     ; R 16 bytes at source+0x68
-    // 0xc2876c7  movups [r13+0x68],xmm0     ; W self->f68[0..1]
-    // 0xc2876cc  lea rcx,[r13+0x78]         ; RCX = &self+0x78
-    // 0xc2876d0  add rsi,0x78               ; RSI = source+0x78
-    // 0xc2876d4  mov rdx,rsi                ; RDX = source+0x78
-    // 0xc2876d7  call 0x58F1B0              ; sub_58f1b0(&self+0x78, source+0x78)
-    // 0xc2876dc  nop
-    // 0xc2876dd  mov rax,r13                ; RAX = dest (return value)
+    // 0xc2876bb  lea rax,[r13+0x40] ; 0xc2876c3  movups xmm0,[rsi+0x68]
+    // 0xc2876c7  movups [r13+0x68],xmm0 ; 0xc2876cc  lea rcx,[r13+0x78]
+    // 0xc2876d0  add rsi,0x78 ; 0xc2876d4  mov rdx,rsi ; 0xc2876d7  call 0x58F1B0
+    // 0xc2876dc  nop ; 0xc2876dd  mov rax,r13
     L_0xc2876bb:;
     self->f68[0] = source->f68[0];
     self->f68[1] = source->f68[1];
-    (void)sub_58f1b0(
+    sub_58f1b0(
         reinterpret_cast<sub_58f1b0_rcx*>(reinterpret_cast<std::uint8_t*>(self) + 0x78),
         reinterpret_cast<sub_58f1b0_rdx*>(reinterpret_cast<std::uint8_t*>(source) + 0x78));
     return reinterpret_cast<uintptr_t>(self);
 
     // ------------------------------------------------------------------
-    // Error paths (noreturn, crash on the original)
+    // Error paths (noreturn on the original)
     // ------------------------------------------------------------------
 
     // 0xc2876f1..0xc287704: basic block 33 (block0 large alloc fail)
-    // 0xc2876f1  mov rcx,r14                ; RCX = r14 (nullptr, alloc failed)
-    // 0xc2876f4  mov r14,rax                ; r14 = rax = 0
-    // 0xc2876f7  call 0x9BC830              ; sub_9bc830(nullptr)
-    // 0xc2876fc  mov rax,r14                ; rax = 0
-    // 0xc2876ff  jmp 0xC2874A8              ; goto L_0xc2874a8 (null-deref crash)
+    // 0xc2876f1  mov rcx,r14 ; 0xc2876f4  mov r14,rax ; 0xc2876f7  call 0x9BC830
+    // 0xc2876fc  mov rax,r14 ; 0xc2876ff  jmp 0xC2874A8 (null-deref crash)
     L_0xc2876f1:;
     sub_9bc830(nullptr);
     __assume(false);
 
     // 0xc287704..0xc287712: basic block 34 (block1 large alloc fail)
-    // 0xc287704  mov rcx,r15                ; RCX = r15 (r12+0x28)
-    // 0xc287707  call 0x9BC830              ; sub_9bc830(r12+0x28)
-    // 0xc28770c  nop
-    // 0xc28770d  jmp 0xC287587              ; goto L_0xc287587 (null-deref crash)
+    // 0xc287704  mov rcx,r15 ; 0xc287707  call 0x9BC830
     L_0xc287704:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287712..0xc287723: basic block 35 (block1 small alloc fail)
-    // 0xc287712  mov rcx,r15                ; RCX = r15 (r12+1)
-    // 0xc287715  call 0x9BC830              ; sub_9bc830(r12+1)
-    // 0xc28771a  nop
-    // 0xc28771b  xor r14d,r14d              ; r14 = 0
-    // 0xc28771e  jmp 0xC2875B3              ; goto L_0xc2875b3 (crash path)
+    // 0xc287712  mov rcx,r15 ; 0xc287715  call 0x9BC830
+    // 0xc28771a  nop ; 0xc28771b  xor r14d,r14d ; 0xc28771e  jmp 0xC2875B3
     L_0xc287712:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 1u));
     r14 = nullptr;
     goto L_0xc2875b3;
 
     // 0xc287723..0xc287731: basic block 36 (block2 large alloc fail)
-    // 0xc287723  mov rcx,r15                ; RCX = r15 (r12+0x28)
-    // 0xc287726  call 0x9BC830              ; sub_9bc830(r12+0x28)
-    // 0xc28772b  nop
-    // 0xc28772c  jmp 0xC28766E              ; goto L_0xc28766E (null-deref crash)
+    // 0xc287723  mov rcx,r15 ; 0xc287726  call 0x9BC830
     L_0xc287723:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287731..0xc287742: basic block 37 (block2 small alloc fail)
-    // 0xc287731  mov rcx,r15                ; RCX = r15 (r12+1)
-    // 0xc287734  call 0x9BC830              ; sub_9bc830(r12+1)
-    // 0xc287739  nop
-    // 0xc28773a  xor r14d,r14d              ; r14 = 0
-    // 0xc28773d  jmp 0xC28769A              ; goto L_0xc28769A (crash path)
+    // 0xc287731  mov rcx,r15 ; 0xc287734  call 0x9BC830
+    // 0xc287739  nop ; 0xc28773a  xor r14d,r14d ; 0xc28773d  jmp 0xC28769A
     L_0xc287731:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 1u));
     r14 = nullptr;
     goto L_0xc28769a;
 
     // 0xc287742..0xc287748: basic block 38 (size0 < 0)
-    // 0xc287742  call 0x75720               ; sub_75720(self) noreturn
-    // 0xc287747  nop                        ; dead
+    // 0xc287742  call 0x75720 ; sub_75720(self) noreturn
     L_0xc287742:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287748..0xc28774e: basic block 39 (size1 < 0)
-    // 0xc287748  call 0x75720               ; sub_75720(self) noreturn
-    // 0xc28774d  nop                        ; dead
+    // 0xc287748  call 0x75720 ; sub_75720(self) noreturn
     L_0xc287748:;
     sub_75720(self);
     __assume(false);
 
     // 0xc28774e..0xc287754: basic block 40 (size2 < 0)
-    // 0xc28774e  call 0x75720               ; sub_75720(self) noreturn
-    // 0xc287753  nop                        ; dead
+    // 0xc28774e  call 0x75720 ; sub_75720(self) noreturn
     L_0xc28774e:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287754..0xc28775d: basic block 41 (block0 small alloc fail)
-    // 0xc287754  mov rcx,r14                ; RCX = r14 (nullptr, alloc failed)
-    // 0xc287757  call 0x9BC830              ; sub_9bc830(nullptr)
-    // 0xc28775c  int3                       ; crash
+    // 0xc287754  mov rcx,r14 ; 0xc287757  call 0x9BC830 ; 0xc28775c  int3 (crash)
     L_0xc287754:;
     sub_9bc830(nullptr);
-    __debugbreak();
     __assume(false);
 }
 

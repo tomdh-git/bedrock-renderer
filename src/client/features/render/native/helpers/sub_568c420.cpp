@@ -1,10 +1,11 @@
 // LIFT 0x568c420 size 0x99 1.26.62.01 sub_568c420
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_568c420.h"
+#include "client/features/render/native/helpers/sub_568c4e0.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
 
 #include <cstdint>
 #include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -14,11 +15,6 @@ static_assert(offsetof(sub_568c420_rdx, f10) == 0x10, "sub_568c420 rdx+0x10 fiel
 static_assert(offsetof(sub_568c420_rax, f1) == 0x1, "sub_568c420 rax+0x1 field");
 static_assert(offsetof(sub_568c420_rsp, f20) == 0x20, "sub_568c420 rsp+0x20 field");
 static_assert(offsetof(sub_568c420_rsp, f70) == 0x70, "sub_568c420 rsp+0x70 field");
-
-extern "C" std::uintptr_t sub_e935700(std::uint64_t, std::uint64_t, void*, void*);
-std::uintptr_t sub_568c4e0(void* self, std::uint64_t value, std::uint64_t key, void* variant);
-
-LIFT_FN(sub_568c420, "sub_568c420", 0x568c420, sub_568c420, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x568c420, 0x568c4b9) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -35,6 +31,12 @@ LIFT_FN(sub_568c420, "sub_568c420", 0x568c420, sub_568c420, nullptr);
 uintptr_t sub_568c420(void* self, void* a1) {
     auto* const a0 = static_cast<sub_568c420_rcx*>(self);
     auto* const a1s = static_cast<sub_568c420_rdx*>(a1);
+    sub_568c4e0_variant variant{};
+    std::uintptr_t result = 0;
+    std::uint64_t rax = 0;
+    std::uint64_t rcx = 0;
+    std::uint64_t rdx = 0;
+    std::uint64_t r8 = 0;
 
     // 0x568c420..0x568c45d: basic block 0
     // 0x568c420  push rbp
@@ -53,19 +55,19 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c456  nop
     // 0x568c457  cmp byte ptr [rbp-0x10],6
     // 0x568c45b  jne short 0x568C499
-    // -> if ? != 0x6 goto L_0x568c499
-    // -> if ? == 0x6 goto L_0x568c45d
+    // -> if variant.kind != 0x6 goto L_0x568c499
+    // -> if variant.kind == 0x6 goto L_0x568c45d
     L_0x568c420:; {
-        std::uint64_t key = a1s->f0[1];
-        std::uint64_t value = a1s->f0[0];
-        std::uint64_t key2 = a1s->f10;
-        std::uint8_t flag = 1;
-        auto* rdx_in = reinterpret_cast<std::uint64_t*>(a0->f58);
-        std::uint8_t local_stack_0x10 = flag;
-        std::uintptr_t result = sub_568c4e0(
-            reinterpret_cast<void*>(a0), value, key, reinterpret_cast<void*>(rdx_in));
-        (void)result;
-        if (local_stack_0x10 != 6) goto L_0x568c499;
+        variant.q0 = a1s->f0[0];
+        variant.q8 = a1s->f0[1];
+        variant.q10 = a1s->f10;
+        variant.kind = 1;
+        result = sub_568c4e0(
+            reinterpret_cast<void*>(a0),
+            a0->f58,          // rdx = value = a0+0x58
+            a1s->f0[1],       // r8  = key   = a1+0x8
+            reinterpret_cast<void*>(&variant));
+        if (variant.kind != 6) goto L_0x568c499;
         goto L_0x568c45d;
     }
 
@@ -73,11 +75,11 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c45d  mov rax,[rbp-0x20]
     // 0x568c461  cmp rax,0x10
     // 0x568c465  jb short 0x568C499
-    // -> if ? <u 0x10 goto L_0x568c499
-    // -> if ? >=u 0x10 goto L_0x568c467
+    // -> if rax <u 0x10 goto L_0x568c499
+    // -> if rax >=u 0x10 goto L_0x568c467
     L_0x568c45d:; {
-        std::uint64_t rax_local = 0;
-        if (rax_local < 0x10u) goto L_0x568c499;
+        rax = variant.q20;
+        if (rax < 0x10u) goto L_0x568c499;
         goto L_0x568c467;
     }
 
@@ -86,12 +88,12 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c46b  lea rdx,[rax+1]
     // 0x568c46f  cmp rdx,0x1000
     // 0x568c476  jb short 0x568C493
-    // -> if ? <u 0x1000 goto L_0x568c493
-    // -> if ? >=u 0x1000 goto L_0x568c478
+    // -> if rdx <u 0x1000 goto L_0x568c493
+    // -> if rdx >=u 0x1000 goto L_0x568c478
     L_0x568c467:; {
-        std::uint64_t rax_local = 0;
-        std::uint64_t rdx_local = rax_local + 1;
-        if (rdx_local < 0x1000u) goto L_0x568c493;
+        rcx = variant.q8;
+        rdx = rax + 1;
+        if (rdx < 0x1000u) goto L_0x568c493;
         goto L_0x568c478;
     }
 
@@ -101,13 +103,12 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c480  sub rcx,r8
     // 0x568c483  cmp rcx,0x20
     // 0x568c487  jae short 0x568C49F
-    // -> if ? >=u 0x20 goto L_0x568c49f
-    // -> if ? <u 0x20 goto L_0x568c489
+    // -> if rcx >=u 0x20 goto L_0x568c49f
+    // -> if rcx <u 0x20 goto L_0x568c489
     L_0x568c478:; {
-        std::uint64_t rcx_local = 0;
-        std::uint64_t r8_local = rcx_local - 8;
-        rcx_local = (rcx_local - 8) - r8_local;
-        if (rcx_local >= 0x20u) goto L_0x568c49f;
+        r8 = *reinterpret_cast<const std::uint64_t*>(rcx - 8);
+        rcx = (rcx - 8) - r8;
+        if (rcx >= 0x20u) goto L_0x568c49f;
         goto L_0x568c489;
     }
 
@@ -117,10 +118,9 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c490  mov rcx,r8
     // -> if fallthrough goto L_0x568c493
     L_0x568c489:; {
-        std::uint64_t rax_local = 0;
-        rax_local += 0x28;
-        std::uint64_t rdx_local = rax_local;
-        std::uint64_t rcx_local = 0;
+        rax = rax + 0x28;
+        rdx = rax;
+        rcx = r8;
         goto L_0x568c493;
     }
 
@@ -129,7 +129,7 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c498  nop
     // -> if fallthrough goto L_0x568c499
     L_0x568c493:; {
-        sub_e935700(0, 0, nullptr, nullptr);
+        native::sub_e935700(rcx, rdx);
         goto L_0x568c499;
     }
 
@@ -139,7 +139,7 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c49e  ret
     // -> (fall-through / ret / end)
     L_0x568c499:;
-    return 0;
+    return result;
 
     // 0x568c49f..0x568c4b9: basic block 7
     // 0x568c49f  mov qword ptr [rsp+0x20],0
@@ -149,18 +149,14 @@ uintptr_t sub_568c420(void* self, void* a1) {
     // 0x568c4af  xor r9d,r9d
     // 0x568c4b2  call qword ptr [0xF9A8C78]
     // 0x568c4b8  int3
-    // -> (fall-through / ret / end)
+    // -> (unreachable trap; no fall-through return)
     L_0x568c49f:; {
         using Fn = std::uintptr_t (*)(std::uint64_t, std::uint64_t, void*, void*);
-        std::uint64_t stack_0x20 = 0;
-        std::uint32_t ecx = 0;
-        std::uint32_t edx = 0;
-        std::uint32_t r8d = 0;
-        std::uint32_t r9d = 0;
         native::gameData<Fn>(0xF9A8C78)(0, 0, nullptr, nullptr);
-        stack_0x20 = 0;
         return 0;
     }
 }
+
+LIFT_FN(sub_568c420, "sub_568c420", 0x568c420, sub_568c420, nullptr);
 
 } // namespace native::helpers

@@ -58,7 +58,7 @@ struct sub_6757d70_rax {
 struct sub_6757d70_rsi {
     void* vtable;     // +0x00: vtable pointer; slots 0/1 called (R: 0x6757da9, 0x6757dc4)
     std::uint32_t refCount;   // +0x08: decremented, zero tested (RW: 0x6757da3)
-    std::uint32_t refCount2;  // +0x0c: decremented, zero tested (RW: 0x6757dbe)
+    std::uint32_t refCount2;  // +0x0c: second refcount, decremented, zero tested (RW: 0x6757dbe)
 };
 #pragma pack(pop)
 
@@ -102,7 +102,8 @@ static_assert(offsetof(sub_6757d70_rsp, slot20) == 0x20, "sub_0x6757d70 rsp+0x20
 static_assert(sizeof(sub_6757d70_rsp) >= 0x28, "sub_0x6757d70 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). rcx = `this` (the sub_6757d70_rcx object), return value
-// is whatever RAX holds at ret (the sub_e935700 result on the small-buffer path).
+// is whatever RAX holds at ret (the sub_e935700 result on the small-buffer path, or the
+// jump-table target address when the table targets the epilogue block).
 uintptr_t sub_6757d70(void* self);
 
 } // namespace native::helpers

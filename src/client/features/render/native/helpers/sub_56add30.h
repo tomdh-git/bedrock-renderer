@@ -50,16 +50,14 @@ struct sub_56add30_src {
 #pragma pack(push, 1)
 struct sub_56add30_dst {
     std::uint64_t f0[2];      // +0x00 W
-    std::uint8_t  f10;        // +0x10 W
-    std::uint8_t  pad0x11[0x7];   // +0x11..0x17
+    std::uint64_t f10;        // +0x10 W (8 bytes at 0x56add63: mov [rcx+0x10],rax)
     std::uint64_t f18[2];     // +0x18 W (16 bytes)
     std::uint64_t f28;        // +0x28 W
     std::uint8_t  f30;        // +0x30 W
     std::uint8_t  pad0x31[0x7];   // +0x31..0x37
     std::uint64_t f38[2];     // +0x38 R/W (16 bytes; address taken at 0x56addfd)
     std::uint64_t f48[2];     // +0x48 W (16 bytes)
-    std::uint8_t  f58;        // +0x58 W
-    std::uint8_t  pad0x59[0x7];   // +0x59..0x5f
+    std::uint64_t f58;        // +0x58 W (8 bytes at 0x56add9e: mov [rcx+0x58],rax)
     std::uint64_t f60;        // +0x60 W (8 bytes; 16-byte movups covers f60+f68)
     void*         f68;        // +0x68 W
     std::uint8_t  f70;        // +0x70 W

@@ -7,7 +7,7 @@ namespace native::helpers {
 // Typed state layouts for sub_56d2310, reverse-engineered from the disassembly
 // of [0x56d2310, 0x56d25e7), Minecraft Windows 1.26.62.01. Offsets/widths/signedness
 // come straight from the instruction operands. Field NAMES are inferred from the
-// access pattern (builder / input / shared control block / shared node).
+// access pattern (builder / input descriptor / shared control block / shared node).
 // One struct per base register that is dereferenced (rcx a0, rdx a1, r13 control
 // block, r14 node payload, rdi control block). Field f<hex> is at offset 0x<hex>.
 // The structures are packed so every declared field sits exactly at its observed
@@ -28,7 +28,7 @@ struct sub_56d2310_rcx {
 #pragma pack(pop)
 
 // rdx / rsi: input descriptor. A std::string at +0x00 (buffer/size/capacity),
-// two sub-objects whose addresses are forwarded (+0x20, +0x90, +0x100) and a
+// sub-objects whose addresses are forwarded (+0x20, +0x90, +0x100, +0x128) and a
 // second std::string at +0xD8 (buffer/size/capacity) plus a value at +0xD0.
 #pragma pack(push, 1)
 struct sub_56d2310_rdx {
@@ -36,19 +36,19 @@ struct sub_56d2310_rdx {
     std::uint8_t pad0x08[0x8];   // +0x08..+0x0f
     std::uint64_t f10;           // +0x10: string size (R 0x56d2395, 0x56d2438)
     std::uint64_t f18;           // +0x18: string capacity (R 0x56d2399, 0x56d243c)
-    std::uint8_t f20;            // +0x20: address forwarded (R as address 0x56d2337)
+    std::uint8_t f20;            // +0x20: address forwarded (R as address 0x56d2337, width unproven)
     std::uint8_t pad0x21[0x6f];  // +0x21..+0x8f
-    std::uint8_t f90;            // +0x90: address forwarded (R as address 0x56d233b)
+    std::uint8_t f90;            // +0x90: address forwarded (R as address 0x56d233b, width unproven)
     std::uint8_t pad0x91[0x3f];  // +0x91..+0xcf
     std::uint64_t fd0;           // +0xd0: value copied to node+0x08 (R 0x56d24d1 via r14->f8)
     void* fd8;                   // +0xd8: second string buffer (R 0x56d24ef)
     std::uint8_t pad0xe0[0x8];   // +0xe0..+0xe7
-    void* fe8;                   // +0xe8: second string size (R 0x56d24de)
+    std::uint64_t fe8;           // +0xe8: second string size (R 0x56d24de)
     std::uint64_t ff0;           // +0xf0: second string capacity (R 0x56d24e5)
     std::uint8_t pad0xf8[0x8];   // +0xf8..+0xff
-    std::uint8_t f100;           // +0x100: address forwarded (R as address 0x56d24b5)
+    std::uint8_t f100;           // +0x100: address forwarded (R as address 0x56d24b5, width unproven)
     std::uint8_t pad0x101[0x27]; // +0x101..+0x127
-    std::uint8_t f128;           // +0x128: address forwarded (R as address 0x56d24a1)
+    std::uint8_t f128;           // +0x128: address forwarded (R as address 0x56d24a1, width unproven)
 };
 #pragma pack(pop)
 
@@ -81,7 +81,7 @@ struct sub_56d2310_r14 {
 // rdi: control block seen from the release path (same object as sub_56d2310_rax).
 #pragma pack(push, 1)
 struct sub_56d2310_rdi {
-    void* f0;                    // +0x00: vtable (R 0x56d23f6, 0x56d259b, 0x56d25b4)
+    void* f0;                    // +0x00: vtable (R 0x56d259b, 0x56d25b4)
     std::uint32_t f8;            // +0x08: strong count (RW 0x56d2591)
     std::uint32_t fc;            // +0x0c: weak count (RW 0x56d25aa)
 };

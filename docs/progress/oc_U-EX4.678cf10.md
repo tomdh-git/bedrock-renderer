@@ -7,20 +7,20 @@ src/client/features/render/native/helpers/sub_678cf10.cpp
 docs/functions/678cf10.md (appended ## Reversed source (complete) section)
 
 ## LIFTCHECK
-GATE OK 0x678CF10
-LIFTCHECK OK 0x678cf10
-cppsyntax OK (syntax). liftcheck OK.
+GATE OK 0x678CF10 (cppsyntax OK, gate OK)
 
 ## UNRESOLVED CALL
-none. All direct calls resolved: sub_e86b370, sub_678f410 (x2), sub_67e23f0, sub_e935700. The call qword ptr [0xF9A8C78] at block 7 (0x678d0f0) is reached via the error path (sub_e935700(nullptr,nullptr) models it per the callee table); no indirect call remains unresolved in lifted code.
+none
 
 ## DECISIONS
-- Signature: uintptr_t sub_678cf10(void* self); rcx = a0 (object whose +0x18 vtable is used), rdx = a1 (out pointer written at +0x138..+0x190). Return value 0 (epilogue returns without setting rax to a computed value). [open] exact types.
-- Field names f<hex> retained; meanings [open] but offsets/widths proven from operands.
-- rbp+0x150 zeroed then never read before the conditional; kept as a store matching the listing.
-- Block 7 (0x678d0dd) error path: zeroes [rsp+0x20], zeroes ecx/edx/r8/r9, calls qword ptr [0xF9A8C78], then int3. Modeled as sub_e935700(nullptr, nullptr); __debugbreak(); return 0.
-- The two sub_678f410 calls pass stack-slot addresses (&loc_m58 for rbp-0x58, &loc_30 for rbp+0x30, &st.f88 for rbp+0x88) as callee out-pointers; values written there are not read afterward in this function.
-- Overlapping [rax+off] reads (e.g. rax+0x10 as qword pair and rax+0x14 byte) are emitted as separate rd64/byte reads at the exact offsets, preserving read order.
-- No null guards, no SEH, no stubs, no TODO/[?]/UNRESOLVED in .h/.cpp.
+- Fixed signature to `uintptr_t sub_678cf10(void* self, void* out)` (rcx=self, rdx=out); the original skeleton cast both pointers from `self`.
+- Call 2 (0x678cfb7, sub_678f410) argument 3 (r8) is `self->f10` (`[rdi+0x10]`), not `&loc_30`; this was the reported mismatch (game value 0xc90000007a vs lift stack input 46).
+- st.fd0 = *(uintptr_t*)(*(uintptr_t*)(self+0x18)) — one extra dereference vs the skeleton.
+- raxObj1 base is V0 = *(uintptr_t*)(*(uintptr_t*)self); subsequent reads (rax_v1 = V0[1] at offsets 0x0/0x10/0x14/0x18/0x28/0x38/0x47, di from V0[0]+0xE2) use that base.
+- Output stores to `out` are byte-precise, including the overlapping store at out+0x17f (xmm2) after out+0x170 (xmm1).
+- f1e0 is always 0 (set at 0x678cf9e, never set to 1), so the sub_e935700 / import-slot call paths are dead and never executed.
+- No unresolved calls; all callees (sub_e86b370, sub_678f410, sub_67e23f0, sub_e935700) declared extern "C" and resolved via the lift set.
+- No game global reads; no imageBase/gameData needed for this function.
+- Field names kept as f<hex> to match offsetof static_asserts; no offsets moved.
 
 CLOSES? YES

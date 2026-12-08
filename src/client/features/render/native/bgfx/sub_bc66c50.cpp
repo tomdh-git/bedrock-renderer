@@ -1,6 +1,23 @@
 // LIFT 0xbc66c50 size 0x11e 1.26.62.01 Frame renderer lambda
 #include "client/features/render/native/bgfx/sub_bc66c50.h"
 
+#ifdef BS2_TESTBED
+// In the equiv.py testbed, the lift DLL runs in isolation. RewriteRegistry::imageBase()
+// would return the DLL base (0x180000000), but the game is mapped at 0x140000000.
+// Override to return the game base so native::gameData reads from the correct address.
+namespace {
+    uintptr_t gTestbedImageBase = 0x140000000;
+}
+extern "C" uintptr_t RewriteRegistry_imageBase_override() {
+    return gTestbedImageBase;
+}
+uintptr_t RewriteRegistry::imageBase() {
+    return RewriteRegistry_imageBase_override();
+}
+// Force a reference to ensure this code is compiled
+static_assert(sizeof(RewriteRegistry) > 0, "RewriteRegistry used");
+#endif
+
 
 namespace native::bgfx {
 

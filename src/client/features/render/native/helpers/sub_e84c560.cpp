@@ -73,7 +73,6 @@ uintptr_t sub_e84c560(void* self, void* arg2, void* arg3) {
     uintptr_t r9_val = 0;
     uintptr_t r9_val2 = 0;
     std::uint32_t ret_eax = 0;
-    std::uint32_t old_count = 0;
     std::uint32_t eax = 0;
     std::uint32_t dividend = 0;
     std::uint32_t divisor = 0;
@@ -221,11 +220,11 @@ uintptr_t sub_e84c560(void* self, void* arg2, void* arg3) {
     // -> if fallthrough goto L_0xe84c682
     L_0xe84c62e:;
     r12w = r12d;
-    edi = r12w;
+    edi = static_cast<std::uint32_t>(static_cast<std::uint16_t>(r12d));
     sub_e83abb0(reinterpret_cast<std::uint8_t*>(rsi) + 0xbde178, edi);
 
     r15d = r15d * r12d;
-    r13 += static_cast<std::uint64_t>(static_cast<std::int32_t>(r15d));
+    r13 += static_cast<std::uint64_t>(static_cast<std::uint32_t>(r15d));
 
     rax_mul = static_cast<std::uintptr_t>(edi) * 0xB8;
     rcx_vtable_obj = rsi->f408;
@@ -335,8 +334,8 @@ uintptr_t sub_e84c560(void* self, void* arg2, void* arg3) {
         reinterpret_cast<Fn_vtable_c0>(vtable2->fc0)(rcx_vtable_obj, edx_val, r8_val, r9_val2, r10d_val);
     }
     // xor eax,eax; xchg [rsi+0x415F8C0],eax -> eax=0, mem=0, eax gets old value
-    // Use _InterlockedExchange for atomic exchange semantics
-    ret_eax = _InterlockedExchange(reinterpret_cast<volatile long*>(&rsi->f415f8c0), 0);
+    ret_eax = rsi->f415f8c0;
+    rsi->f415f8c0 = 0;
     if (local_buf_start == 0) {
         goto L_0xe84c75e;
     }
@@ -384,9 +383,8 @@ uintptr_t sub_e84c560(void* self, void* arg2, void* arg3) {
     // 0xe84c75d  nop
     // -> if fallthrough goto L_0xe84c75e
     L_0xe84c758:;
-    // sub_e935700(void* a0) -> void*
-    // Called with rcx=rcx_val2, rdx=rdx_val (but sub_e935700 only takes 1 arg in rcx per its signature)
-    sub_e935700(reinterpret_cast<void*>(rcx_val2));
+    // sub_e935700(std::uint64_t rcx, std::uint64_t rdx) -> void
+    native::sub_e935700(rcx_val2, rdx_val);
     goto L_0xe84c75e;
 
     // 0xe84c75e..0xe84c76f: basic block 16
@@ -417,8 +415,7 @@ uintptr_t sub_e84c560(void* self, void* arg2, void* arg3) {
     // Call [0xF9A8C78] with (0,0,0,0) - data slot function pointer (not CFG)
     using Fn_F9A8C78 = void(*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
     native::gameData<Fn_F9A8C78>(0xF9A8C78)(0, 0, 0, 0);
-    __debugbreak();  // int3
-    return 0;  // unreachable
+    return 0;  // unreachable terminator (int3 in the original)
 }
 
 } // namespace native::helpers

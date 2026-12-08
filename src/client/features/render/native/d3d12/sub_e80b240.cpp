@@ -1,6 +1,17 @@
 // LIFT 0xe80b240 size 0xc5 1.26.62.01 sub_e80b240
 #include "sub_e80b240.h"
-static_assert(sizeof(void*) == 8, "ptr");
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/d3d12/sub_e8041a0.h"
+
+#include <cstdint>
+
+namespace native::d3d12 {
+
+static_assert(offsetof(E80b240Ctx, p0) == 0x0, "sub_e80b240: p0 @ +0x0");
+static_assert(offsetof(E80b240Ctx, count) == 0x8, "sub_e80b240: count @ +0x8");
+static_assert(offsetof(E80b240Ctx, a) == 0xC, "sub_e80b240: a @ +0xC");
+static_assert(offsetof(E80b240Ctx, b) == 0xE, "sub_e80b240: b @ +0xE");
+static_assert(offsetof(E80b240Ctx, flag) == 0x10, "sub_e80b240: flag @ +0x10");
 
 #if 0
 0xe80b240  push rsi
@@ -65,53 +76,67 @@ static_assert(sizeof(void*) == 8, "ptr");
 0xe80b304  ret
 #endif
 
-extern "C" void sub_e80b240(native::d3d12::E80b240Ctx* a0, uint32_t edx, uint32_t r8d) {
-    // 0xe80b246..0xe80b25b
-    uint32_t eax = edx >> 3;
-    if (eax < 1) eax = 1; // adc
-    uint32_t r8 = r8d >> 4;
-    if (r8 < 1) r8 = 1;
-    // 0xe80b25d..0xe80b27d
-    void*& p0 = a0->p0;
-    if (p0 && a0->a == (uint16_t)eax && a0->b == (uint16_t)r8 && a0->flag == 0) {
-        return;
+// 0xe80b246..0xe80b25b
+extern "C" void* sub_e80b240(E80b240Ctx* a0, std::uint32_t edx, std::uint32_t r8d) {
+    std::uint32_t eax = edx >> 3;
+    if (eax < 1u) eax = 1u;                  // 0xe80b24b cmp eax,1; 0xe80b24e adc eax,0  -> width = max(1,edx>>3)
+    std::uint32_t r8 = r8d >> 4;
+    if (r8 < 1u) r8 = 1u;                    // 0xe80b255 cmp r8d,1; 0xe80b259 adc r8d,0  -> height = max(1,r8d>>4)
+
+    // 0xe80b25d..0xe80b27d  fast path: same dims and flag clear -> return width in rax
+    if (a0->p0 != nullptr
+        && a0->a == static_cast<std::uint16_t>(eax)
+        && a0->b == static_cast<std::uint16_t>(r8)
+        && a0->flag == 0) {
+        return reinterpret_cast<void*>(eax);  // 0xe80b2fe: ret, rax = width
     }
+
     // 0xe80b27f..0xe80b29a
-    a0->flag = 0;
-    a0->a = (uint16_t)eax;
-    a0->b = (uint16_t)r8;
-    uint32_t esi = a0->count;
-    uint32_t eax2 = (uint16_t)eax;
-    uint32_t r8u = (uint16_t)r8;
-    r8u *= eax2;
-    a0->count = r8u;
-    // 0xe80b29e..0xe80b2dd
-    void* r9 = native::gameData<void*>(0x12ADF800);
+    a0->flag = 0;                            // 0xe80b27f mov byte ptr [rcx+0x10],0
+    a0->a = static_cast<std::uint16_t>(eax); // 0xe80b283 mov [rcx+0xC],ax
+    a0->b = static_cast<std::uint16_t>(r8);  // 0xe80b287 mov [rcx+0xE],r8w
+    std::uint32_t esi = a0->count;           // 0xe80b28c mov esi,[rcx+8]  (old count)
+    const std::uint32_t newcount =
+        static_cast<std::uint16_t>(eax) * static_cast<std::uint16_t>(r8); // 0xe80b28f..0xe80b296
+    a0->count = newcount;                    // 0xe80b29a mov [rcx+8],r8d
+
+    // 0xe80b29e..0xe80b2dd  allocator realloc via vtable[1] (the call at 0xe80b2ce
+    // goes through CFG thunk slot 0xF99FFA0 which jumps to RAX = vtable[1]);
+    // lifted code calls the loaded vtable pointer directly, never the slot.
+    void* allocator = native::gameData<void*>(kAllocatorGlobalRva); // 0xe80b29e mov r9,[0x12ADF800]
     void* rax = nullptr;
-    if (r9) {
-        r8u += r8u;
-        void** vtbl = *(void***)r9;
-        auto fn = (void(*)(void*,void*,void*,void*,void*,uint32_t,void*))vtbl[1];
-        uint32_t dword_rsp28 = 0;
-        void* qword_rsp20 = nullptr;
-        void* rdi = a0;
-        void* rcx = r9;
-        uint32_t r9d = 0;
-        fn(rcx, nullptr, nullptr, nullptr, nullptr, r9d, nullptr);
-        rax = *(void**)rdi; // placeholder not used
-        (void)dword_rsp28; (void)qword_rsp20; (void)rdi;
-        r8u = a0->count;
+    if (allocator != nullptr) {
+        // 0xe80b2aa  r8d = newcount*2 (bytes, 32-bit wrap, zero-extended at the call)
+        const std::uint64_t bytes =
+            static_cast<std::uint64_t>(static_cast<std::uint32_t>(newcount * 2u));
+        AllocatorVtable1Fn fn =
+            reinterpret_cast<AllocatorVtable1Fn>(
+                reinterpret_cast<void**>(*reinterpret_cast<void* volatile*>(allocator))[1]);
+        // 0xe80b2ce  call vtable[1](allocator=rcx, a0->p0=rdx, bytes=r8, 0=r9, nullptr,0)
+        rax = fn(allocator, a0->p0, bytes, 0, nullptr, 0);
     } else {
-        rax = nullptr;
+        rax = nullptr;                       // 0xe80b2dd: xor eax,eax
     }
+
     // 0xe80b2df
-    a0->p0 = rax;
-    // 0xe80b2e2..0xe80b304
-    if (r8u <= esi) return;
-    uint32_t diff = r8u - esi;
-    size_t bytes = (size_t)diff * 2;
-    void* dst = (char*)rax + (size_t)esi * 2;
-    std::memset(dst, 0, bytes);
+    a0->p0 = rax;                            // 0xe80b2df mov [rcx],rax
+    const std::uint32_t r8u = a0->count;     // 0xe80b2d7 mov r8d,[rdi+8]  (reload count)
+
+    // 0xe80b2e2..0xe80b2fe  no growth -> return the allocation result in rax
+    if (r8u <= esi) {
+        return rax;                          // 0xe80b2fe: ret, rax = result
+    }
+
+    // 0xe80b2e7..0xe80b2f9  zero the grown tail, tail-call memset via sub_ebce430
+    const std::uint32_t diff = r8u - esi;    // 0xe80b2e7 sub r8d,esi
+    const std::uint64_t zeroBytes = static_cast<std::uint64_t>(diff) * 2u; // 0xe80b2ea add r8,r8
+    void* const dst =
+        reinterpret_cast<void*>(reinterpret_cast<char*>(rax) +
+                                static_cast<std::uint64_t>(esi) * 2u); // 0xe80b2ed lea rcx,[rax+rsi*2]
+    // 0xe80b2f9 jmp 0xEBCE430 (memset forwarder) -> returns dst
+    return sub_ebce430(dst, 0, static_cast<std::uint32_t>(zeroBytes)); // 0xe80b2f1 xor edx,edx (value 0)
 }
 
-LIFT_FN(sub_e80b240, "sub_e80b240", 0xe80b240, sub_e80b240, nullptr);
+LIFT_FN(sub_e80b240, "sub_e80b240", 0xe80b240, native::d3d12::sub_e80b240, nullptr);
+
+} // namespace native::d3d12

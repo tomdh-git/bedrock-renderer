@@ -5,7 +5,6 @@ struct LocalPlayer;
 struct LoopbackPacketSender;
 struct GuiData;
 struct LevelRenderer;
-struct MinecraftSim;
 struct Options;
 class KeyboardRemappingLayout;
 namespace Social { struct User; }
@@ -28,7 +27,6 @@ struct ClientInstance {
     Options* getOptions(); // vtable 174
     Social::User* getUser(); // vtable 179: the signed-in account; null while the game has none
     LoopbackPacketSender* getPacketSender(); // vtable 293
-    MinecraftSim* getMinecraftSim(); // CI member: the game and render clocks
     void setDisableInput(bool disable); // vtable 309: the game ignores keyboard/mouse/gamepad input while true
     void grabMouse();      // vtable 310: game takes the cursor
     void releaseMouse();   // vtable 311: game gives the cursor up

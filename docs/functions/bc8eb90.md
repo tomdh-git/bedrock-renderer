@@ -149,3 +149,37 @@ Call target classes: 0x130EE0, 0x568AD40, 0x56939C0, 0x5693A80, 0xBC97070 are
 lift-set (`lift`); 0x9D6D0 and 0x76A8A0 are boundary `stl`; 0xE935700,
 0xEEC6DE0, 0xEEC6EC0 are `lift` (forwarded at the milestone gate). No target is
 missing from both tables.
+## Chunk state (unit c00)
+
+Chunk 1 (0xbc8eb90..0xbc9037e) is the function entry/prologue plus the first setup through the jb at 0xbc9037c. It establishes the frame (sub rsp,0x4B8; lea rbp,[rsp+0x80]) and leaves the register file for chunk 2 (ChunkState_bc8eb90_c01 in sub_bc8eb90_chunk2.h): rax=pending alloc fn, rcx=allocator object, rdx=size, rbx/rsi/rdi/r12..r15/xmm6/xmm7/rbp live, stack_base=rbp.
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/bgfx/sub_bc8eb90.cpp (// CHUNK 0xbc8eb90..0xbc9037e). Every instruction in 0xbc8eb90..0xbc9037e is covered by the cited range 0xbc8eb90..0xbc9037c; all calls quoted verbatim in the #if 0 block. Calls: 0x567c8b0, 0xe86b370, 0xe869ff0, 0xbc09250, 0x5679db0 (x8), 0x9d6d0 (stl boundary), 0x568ad40 (x2), 0x56939c0, 0x5693a80, 0xbc964d0, 0x7a7870, 0xbc962c0, 0xe935700 (x6), 0x76a8a0 (stl boundary), guard thunk via slot 0xF99FFA0. No unresolved calls.
+
+## Chunk state (unit c00)
+
+Chunk 1 (0xbc8eb90..0xbc9037e) is the function entry/prologue plus the first setup through the jb at 0xbc9037c. It establishes the frame (sub rsp,0x4B8; lea rbp,[rsp+0x80]) and leaves the register file for chunk 2 (ChunkState_bc8eb90_c01 in sub_bc8eb90_chunk2.h): rax=pending alloc fn, rcx=allocator object, rdx=size, rbx/rsi/rdi/r12..r15/xmm6/xmm7/rbp live, stack_base=rbp.
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/bgfx/sub_bc8eb90.cpp (// CHUNK 0xbc8eb90..0xbc9037e). Every instruction in 0xbc8eb90..0xbc9037e is covered by the cited range 0xbc8eb90..0xbc9037c; all calls quoted verbatim in the #if 0 block. Calls: 0x567c8b0, 0xe86b370, 0xe869ff0, 0xbc09250, 0x5679db0 (x8), 0x9d6d0 (stl boundary), 0x568ad40 (x2), 0x56939c0, 0x5693a80, 0xbc964d0, 0x7a7870, 0xbc962c0, 0xe935700 (x6), 0x76a8a0 (stl boundary), guard thunk via slot 0xF99FFA0. No unresolved calls.
+
+
+## Chunk state (unit c02)
+Chunk 3 (0xbc91b7c..0xbc93379) is a slice; inherits live register file from chunk 2. ChunkState_bc8eb90_c02 carries rbx,rbp,rsi,rdi,r12..r15,rcx,rdx,r8,r9,xmm6,xmm7,stack_base.
+
+## Reversed source (complete) - unit c02
+Range 0xbc91b7c..0xbc93379. Source: src/client/features/render/native/bgfx/sub_bc8eb90_chunk3.cpp. Coverage: all instruction ranges cited in cpp; calls quoted verbatim. Chunk compiles in head against declared chunk state.
+
+## Chunk state (unit c02)
+
+ChunkState_bc8eb90_c02 (sizeof 0x90): rbx@0x00, rbp@0x08, rsi@0x10, rdi@0x18, r12@0x20, r13@0x28, r14@0x30, r15@0x38, rcx@0x40, rdx@0x48, r8@0x50, r9@0x58, xmm6@0x60, xmm7@0x70, stack_base@0x80. stack_base == rbp of original frame. slot<T>(off) reads [rbp+off].
+
+Callee set: sub_130ee0, sub_9d6d0, sub_568ad40, sub_56939c0, sub_5693a80, sub_76a8a0, sub_bc962c0, sub_bc964d0, sub_7a7870, sub_9bc830, sub_e935700, sub_eec6de0, sub_eec6ec0.
+
+Indirect dispatches via FnAlloc/FnClone/FnDestroy/FnDelete using native::gameData<uint64_t>(0xF99FFA0).
+
+## Reversed source (complete) - unit c02
+
+See src/client/features/render/native/bgfx/sub_bc8eb90_chunk3.cpp for the complete lifted implementation covering 0xbc91b7c..0xbc93379.

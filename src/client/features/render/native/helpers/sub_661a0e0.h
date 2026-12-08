@@ -40,7 +40,7 @@ struct sub_661a0e0_this {
     std::uint8_t pad0x00[0x28];   // +0x00..+0x27 padding (no observed access)
     sub_661a0e0_renderContext* renderContext; // +0x28: R  (R cited: 0x661a103)
     std::uint8_t pad0x30[0x6b8];  // +0x30..+0x6e7 padding (no observed access)
-    std::uint8_t dirtyFlag;       // +0x6e8: std::uint8_t W (W cited: 0x661a0fc)
+    volatile std::uint8_t dirtyFlag;       // +0x6e8: std::uint8_t W (W cited: 0x661a0fc)
 };
 #pragma pack(pop)
 

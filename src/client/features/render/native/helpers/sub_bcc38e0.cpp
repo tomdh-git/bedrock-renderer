@@ -24,7 +24,7 @@ static_assert(offsetof(sub_bcc38e0_r9, buffer_start) == 0x0, "sub_0xbcc38e0 r9+0
 // Ranges: every instruction of [0xbcc38e0, 0xbcc39ae) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
+uintptr_t sub_bcc38e0(void* self, std::uintptr_t flag, std::uintptr_t viewId, const void* t, void* pass, std::uint32_t depth) {
     // 0xbcc38e0..0xbcc3900: basic block 0
     // 0xbcc38e0  push rsi
     // 0xbcc38e1  push rdi
@@ -36,12 +36,15 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // 0xbcc38fe  jg short 0xBCC3910
     // -> if *u8(a3+0x40) >s 0x1 goto L_0xbcc3910
     // -> if *u8(a3+0x40) <=s 0x1 goto L_0xbcc3900
-    auto r10 = reinterpret_cast<void*>(0);
-    auto r10s = reinterpret_cast<const sub_bcc38e0_r10*>(r10);
-    auto r9s = reinterpret_cast<const sub_bcc38e0_r9*>(r9);
-    std::uint32_t entry_eax = 0;
+    auto r9s = reinterpret_cast<const sub_bcc38e0_r9*>(t);
+    auto r10s = reinterpret_cast<const sub_bcc38e0_r10*>(pass);
+    std::uint32_t entry_eax = depth;
     auto mode = r9s->mode;
-    if (static_cast<std::int8_t>(mode) > static_cast<std::int8_t>(1)) goto L_0xbcc3910;
+    alignas(16) std::uint64_t local30[2];
+    void* local20 = local30;
+    void* buf_start = nullptr;
+    void* buf_end = nullptr;
+    if (static_cast<std::uint32_t>(mode) > static_cast<std::uint32_t>(1)) goto L_0xbcc3910;
     goto L_0xbcc3900;
 
     L_0xbcc3900:;
@@ -59,8 +62,8 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // 0xbcc3909  pop rdi
     // 0xbcc390a  pop rsi
     // 0xbcc390b  jmp 0xBCC3B90
-    // -> (fall-through / ret / end)
-    return 0;
+    // -> tail-call sub_bcc3b90(self, flag, viewId, t, pass, depth)
+    return sub_bcc3b90(self, flag, viewId, t, pass, depth);
 
     L_0xbcc3910:;
     // 0xbcc3910..0xbcc391a: basic block 3
@@ -93,12 +96,10 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // 0xbcc394c  jmp short 0xBCC3998
     // -> if jmp goto L_0xbcc3998
     {
-        alignas(16) std::uint64_t local30[2];
-        std::uint8_t local40b = 1;
         local30[0] = r10s->data_e8[0];
         local30[1] = r10s->data_e8[1];
-        void* arg2 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(entry_eax));
-        sub_bcc3fa0(r9s->buffer_start, local30, arg2, &local30);
+        native::bgfx::sub_bcc3fa0(self, static_cast<uint32_t>(flag), static_cast<uint32_t>(viewId),
+            reinterpret_cast<uint64_t>(r9s->buffer_start), local30, depth);
         goto L_0xbcc3998;
     }
 
@@ -116,12 +117,11 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // -> if (*(a3+0x8) - *(a3)) == -0x40 goto L_0xbcc39a3
     // -> if (*(a3+0x8) - *(a3)) != -0x40 goto L_0xbcc396d
     {
-        void* r11 = r9s->buffer_start;
-        void* r9b_end = r9s->buffer_end;
-        std::ptrdiff_t rsi = reinterpret_cast<std::uintptr_t>(r9b_end) - reinterpret_cast<std::uintptr_t>(r11);
-        std::int64_t rdi = rsi >> 6;
-        // rsp+0x30 = rdi (int64)
-        if (rsi == -0x40) goto L_0xbcc39a3;
+        buf_start = r9s->buffer_start;
+        buf_end = r9s->buffer_end;
+        std::uint64_t rsi = reinterpret_cast<std::uintptr_t>(buf_end) - reinterpret_cast<std::uintptr_t>(buf_start);
+        local30[0] = static_cast<std::uint64_t>(rsi) >> 6;
+        if (rsi == 0xFFFFFFFFFFFFFFC0ULL) goto L_0xbcc39a3;
         goto L_0xbcc396d;
     }
 
@@ -137,9 +137,11 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // -> if (Or ?) == 0 goto L_0xbcc39a3
     // -> if (Or ?) != 0 goto L_0xbcc3985
     {
-        bool combined = (reinterpret_cast<std::uintptr_t>(r9s->buffer_start) != 0) ||
-                        (reinterpret_cast<std::uintptr_t>(r9s->buffer_end) != 0);
-        if (!combined) goto L_0xbcc39a3;
+        local30[1] = reinterpret_cast<std::uint64_t>(buf_start);
+        // test r11,r11/setne r11b  -> (buffer_start != 0)
+        // test r9,r9 /sete r9b     -> (buffer_end == 0)   (r9 was overwritten to buffer_end in block 6)
+        // or r9b,r11b / je         -> sub_78ed0 iff (buffer_end != 0) && (buffer_start == 0)
+        if (buf_start == nullptr && buf_end != nullptr) goto L_0xbcc39a3;
         goto L_0xbcc3985;
     }
 
@@ -151,8 +153,7 @@ uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9) {
     // 0xbcc3993  call 0xBCC4150
     // -> if fallthrough goto L_0xbcc3998
     {
-        void* arg2 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(entry_eax));
-        sub_bcc4150(nullptr, arg2, r10);
+        sub_bcc4150(self, flag, viewId, local30, pass, depth);
         goto L_0xbcc3998;
     }
 

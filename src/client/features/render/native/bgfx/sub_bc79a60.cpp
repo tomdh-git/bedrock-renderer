@@ -37,7 +37,6 @@ extern "C" std::uint64_t sub_bc79a60(Slab* slab) {
     std::uint64_t count = 0;          // r14d/ebx: a0+0x4018 (count)
     std::uint64_t cursor = 0;         // rcx: a0+0x4008 (cursor)
     std::uint64_t index = 0;          // r15: cursor >> 2
-    std::uint64_t rdx = 0;            // rdx scratch (index + 1, later candidate limit)
     std::uint64_t r12 = 0;            // r12 scratch (bytes still needed)
     void* header = nullptr;           // rax: a0+0x4000 (header block pointer)
     std::uint64_t totalBytes = 0;     // rdx: [header+0x10]
@@ -72,8 +71,8 @@ extern "C" std::uint64_t sub_bc79a60(Slab* slab) {
     // 0xbc79a97  cmp r15,r14
     // 0xbc79a9a  ja 0xBC79D28
     if (index > count) goto loc_bc79d28;
-    // 0xbc79aa0  lea rdx,[r15+1]
-    rdx = index + 1;
+    // 0xbc79aa0  lea rdx,[r15+1]   (rdx carries index+1 into loc_bc79c20; totalBytes is the same register)
+    totalBytes = index + 1;
     // 0xbc79aa4  cmp rcx,0x4000
     // 0xbc79aab  jb 0xBC79C20
     if (cursor < 0x4000ull) goto loc_bc79c20;
@@ -83,8 +82,8 @@ extern "C" std::uint64_t sub_bc79a60(Slab* slab) {
     // 0xbc79abf  jb 0xBC79C20
     if (index < (slab->limit >> 2)) goto loc_bc79c20;
 
-    // 0xbc79ac5  lea r12,[rdx*4-0x4000]
-    r12 = rdx * 4 - 0x4000ull;
+    // 0xbc79ac5  lea r12,[rdx*4-0x4000]   (rdx == totalBytes == index + 1 here)
+    r12 = totalBytes * 4 - 0x4000ull;
     // 0xbc79acd  mov rax,[rsi+0x4000]              R a0+0x4000   (slab->blockHead)
     header = slab->blockHead;
     // 0xbc79ad4  test rax,rax
@@ -304,7 +303,7 @@ loc_bc79d09:
     // 0xbc79d21  mov [rsi+0x4008],rax
     nextCursor = (cursor & 0xFFFFFFFFFFFFFFFCull) + 4;
     slab->cursor = nextCursor;
-    return nextCursor;
+    // 0xbc79d21  mov [rsi+0x4008],rax   falls through into loc_bc79d28 (no return here!)
 
 loc_bc79d28:
     // 0xbc79d28  movzx eax,bx                     next = count (return candidate)

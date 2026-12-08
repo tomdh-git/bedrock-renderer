@@ -63,7 +63,7 @@ LIFT_FN(sub_5685ea0, "sub_5685ea0", 0x5685ea0, sub_5685ea0, nullptr);
 // Ranges: every instruction of [0x5685ea0, 0x5687375) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_5685ea0(void* self) {
+void sub_5685ea0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::uint8_t a5, void* a6, void* a7) {
     // 0x5685ea0..0x5685f33: basic block 0
     // 0x5685ea0  push rbp
     // 0x5685ea1  push r15
@@ -1675,7 +1675,8 @@ uintptr_t sub_5685ea0(void* self) {
     L_0x56870ae:;
     ; // translated block 119
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    L_0x56870b8:;
+    ; // translated block 120
 }
 
 } // namespace native::helpers

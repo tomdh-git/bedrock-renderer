@@ -327,7 +327,7 @@ void sub_e819750(void* a0, void* a1, uint32_t a2) {
     rbx = (uintptr_t)cx * 0x78;
     r12 = *(uintptr_t*)rax;
     stk_80 = r15;
-    r15 <<= 1;
+    r15 = (uintptr_t)((uint32_t)r15 * 2u);
     stk_38 = r13;
     rcx = *(uintptr_t*)((uint8_t*)r13 + 0x238);
     rcx += 8;

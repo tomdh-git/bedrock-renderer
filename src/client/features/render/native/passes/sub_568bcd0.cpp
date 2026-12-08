@@ -110,7 +110,7 @@ void sub_568bcd0(void* task, void* ctx)
                                                                      // 0x568bd36  mov rax,[rax+0x10]
     using DoCallFn = void (__cdecl*)(void* body, void* args, void* taskArgs);
     DoCallFn const doCall =
-        reinterpret_cast<DoCallFn>(bodyVfptr[4]);                    // vfptr[0x10] = _Do_call
+        reinterpret_cast<DoCallFn>(bodyVfptr[2]);                    // vfptr[0x10] = _Do_call
     doCall(body, &args,                                              // 0x568bd3a  lea rdx,[rbp-0x18]
            reinterpret_cast<std::uint8_t*>(a0) + kTaskOffsetFunctor); // 0x568bd2f  add r8,0x78
                                                                      // 0x568bd3e  call qword ptr [0xF99FFA0]

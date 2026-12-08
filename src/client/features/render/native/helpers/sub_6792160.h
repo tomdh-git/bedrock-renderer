@@ -13,9 +13,8 @@ struct sub_6792160_rcx {
     std::uint64_t f0[2];   // +0x00
     std::uint8_t f10;      // +0x10
     std::uint8_t pad0x11[0x2f];
-    std::uint8_t f40;      // +0x40
-    std::uint8_t pad0x41[0x7];
-    std::uint8_t f48;      // +0x48
+    std::uint64_t f40;      // +0x40  (8-byte qword; the listing stores raw->f0 here with `mov [rcx+0x40],rax`, covering 0x40..0x47)
+    std::uint8_t f48;       // +0x48
     std::uint8_t pad0x49[0x77];
     std::uint64_t fc0;     // +0xc0
     std::uint64_t fc8[2];  // +0xc8
@@ -29,7 +28,7 @@ struct sub_6792160_rcx {
     std::uint64_t f118;    // +0x118
     float f120[2];         // +0x120
     std::uint8_t pad0x128[8];   // +0x128..+0x12f gap (subsumed f124/f128/f12c)
-    float f130;            // +0x130
+    float f130;            // +0x130 (tag0: float via movss; tag1: raw qword stored via pointer cast at +0x130, overlaps f134)
     float f134;            // +0x134
     float f138;            // +0x138
     float f13c;            // +0x13c
@@ -148,6 +147,6 @@ static_assert(offsetof(sub_6792160_r9, f8) == 0x8, "r9+0x8");
 static_assert(offsetof(sub_6792160_r9, f80) == 0x80, "r9+0x80");
 static_assert(sizeof(sub_6792160_r9) >= 0x88, "r9 sizeof");
 
-uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160_r8* def, sub_6792160_r9* raw);
+uintptr_t sub_6792160(sub_6792160_rcx* self, sub_6792160_rdx* value, sub_6792160_r8* def, sub_6792160_r9* raw, sub_6792160_rcx* src);
 
 } // namespace native::helpers

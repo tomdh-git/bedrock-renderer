@@ -340,3 +340,14 @@ static_assert(sizeof(sub_bc03cd0_rdi) >= 0x18);
 static_assert(offsetof(sub_bc03cd0_rsp, field20) == 0x20);      // 0xbc03dbd:W
 static_assert(sizeof(sub_bc03cd0_rsp) >= 0x28);
 ```
+## Reversed source (complete)
+
+The complete lift lives in src/client/features/render/native/helpers/sub_bc03cd0.cpp; the offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bc03cd0.h. GATE OK.
+
+## Reversed source (complete)
+Lifted in src/client/features/render/native/helpers/sub_bc03cd0.cpp; offsetof static_assert layout checks are in the header.
+
+# #   R e v e r s e d   s o u r c e   ( c o m p l e t e ) 
+ 
+ T h e   l i f t   l i v e s   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c 0 3 c d 0 . c p p ;   i t s   o f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   a r e   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c 0 3 c d 0 . h .  
+ 

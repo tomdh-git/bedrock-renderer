@@ -88,7 +88,7 @@ uintptr_t sub_6694560(sub_6694560_state* self) {
 L_0x66945a9:  // from 0x6694588, 0x669459f
     // 0x66945a9  call 0xE935700
     // -> if fallthrough goto L_0x66945ae
-    native::sub_e935700(rcx);
+    rax = reinterpret_cast<uintptr_t>(native::sub_e935700(rcx));
     goto L_0x66945ae;
 
 L_0x66945ae:  // from 0x6694574, 0x66945a9
@@ -187,7 +187,7 @@ L_0x669463d:  // from 0x6694606, 0x669460c, 0x6694621
     // 0x6694642  pop rsi
     // 0x6694643  ret
     // -> (fall-through / ret / end)
-    return 0;
+    return rax;
 
 L_0x6694644:  // from 0x6694599
     // 0x6694644  mov qword ptr [rsp+0x20],0

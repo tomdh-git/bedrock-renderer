@@ -78,6 +78,10 @@ LIFT_FN(sub_6755280, "sub_6755280", 0x6755280, sub_6755280, nullptr);
 
 // Ranges: every instruction of [0x6755280, 0x67555d6) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+//
+// Stores that clear the SOURCE (a1) must actually reach memory: MSVC /O2 dead-store-eliminates
+// plain stores to fields never read back afterward. Volatile stores cannot be removed, matching
+// the fact that the game really executes these writes.
 
 uintptr_t sub_6755280(void* container, void* src) {
     auto* a0 = static_cast<rcx_t*>(container);  // rcx: destination, returned in rax
@@ -117,13 +121,11 @@ uintptr_t sub_6755280(void* container, void* src) {
     // 0x67552c8  mov byte ptr [rsi+0x28],1
     L_0x6755297:
     {
-        std::uint64_t zero[2] = {0, 0};
-        a0->f10[0] = zero[0]; a0->f10[1] = zero[1];
-        a0->f0[0] = nullptr; a0->f0[1] = nullptr;
         a0->f0[0] = reinterpret_cast<void*>(a1->f0[0]); a0->f0[1] = reinterpret_cast<void*>(a1->f0[1]);
         a0->f10[0] = a1->f10[0]; a0->f10[1] = a1->f10[1];
-        a1->f10[0] = 0; a1->f10[1] = 0;
-        *reinterpret_cast<std::uint8_t*>(&a1->f0) = 0;
+        *reinterpret_cast<volatile std::uint64_t*>(&a1->f10[0]) = 0;                        // 0x67552af mov qword [rdi+0x10],0
+        *reinterpret_cast<volatile std::uint64_t*>(&a1->f10[1]) = 0xFULL;                 // 0x67552b7 mov qword [rdi+0x18],0xF
+        *reinterpret_cast<volatile std::uint8_t*>(&a1->f0) = 0;                           // 0x67552bf mov byte [rdi],0
         *reinterpret_cast<std::uint32_t*>(&a0->f20) = *reinterpret_cast<std::uint32_t*>(&a1->f20);
         a0->f28 = 1;
     }
@@ -282,9 +284,9 @@ uintptr_t sub_6755280(void* container, void* src) {
     }
     a0->fd8[0] = a1->fd8[0]; a0->fd8[1] = a1->fd8[1];
     a0->fc8[0] = a1->fc8[0]; a0->fc8[1] = a1->fc8[1];
-    a1->fd8[0] = 0;
-    *reinterpret_cast<std::uint64_t*>(&a1->fd8[1]) = 0xFULL;   // 0x67553e4 mov qword [rdi+0xE0],0xF
-    *reinterpret_cast<std::uint8_t*>(&a1->fc8) = 0;             // 0x67553ef mov byte [rdi+0xC8],0
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->fd8[0]) = 0;                          // 0x67553d9 mov qword [rdi+0xD8],0
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->fd8[1]) = 0xFULL;                   // 0x67553e4 mov qword [rdi+0xE0],0xF
+    *reinterpret_cast<volatile std::uint8_t*>(&a1->fc8) = 0;                            // 0x67553ef mov byte [rdi+0xC8],0
     *reinterpret_cast<std::uint64_t*>(&a0->fe8) = *reinterpret_cast<std::uint64_t*>(&a1->fe8);
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(a0) + 0xee) = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(a1) + 0xee);
     a0->f118 = a1->f118;
@@ -381,7 +383,7 @@ uintptr_t sub_6755280(void* container, void* src) {
     // 0x67554e7  movups [rdx],xmm0   ; [rsi+0x160]=0
     // 0x67554ea  mov rdx,[rdi+0x160]   0x67554f1  mov [rsi+0x160],rdx
     // 0x67554f8  mov rdx,[rdi+0x168]   0x67554ff  mov [rsi+0x168],rdx
-    // 0x6755506  movups [rcx],xmm0   ; [rsi+0x170]=0
+    // 0x6755506  movups [rcx],xmm0   ; [rsi+0x170]=0  (rcx=&a1->f160: clears SRC f160+f168)
     // 0x6755509  mov ecx,[rdi+0x178]   0x675550f  mov [rsi+0x178],ecx
     // 0x6755515  mov rcx,[rdi+0x170]   0x675551c  mov [rsi+0x170],rcx
     // 0x6755523  jmp 0x67555C5
@@ -389,6 +391,8 @@ uintptr_t sub_6755280(void* container, void* src) {
     a0->f160 = nullptr;
     a0->f160 = a1->f160;
     a0->f168 = a1->f168;
+    *reinterpret_cast<void* volatile*>(&a1->f160) = nullptr;   // 0x6755506 movups [rcx],xmm0 clears src f160+f168
+    *reinterpret_cast<void* volatile*>(&a1->f168) = nullptr;
     a0->f170 = 0;
     a0->f178 = a1->f178;
     a0->f170 = a1->f170;
@@ -406,30 +410,35 @@ uintptr_t sub_6755280(void* container, void* src) {
     // 0x6755532  xorps xmm0,xmm0
     // 0x6755535  movups [rdx],xmm0   0x6755538  mov rdx,[rdi+0x160]
     // 0x675553f  mov [rsi+0x160],rdx   0x6755546  mov rdx,[rdi+0x168]
-    // 0x675554d  mov [rsi+0x168],rdx   0x6755554  movups [rcx],xmm0
+    // 0x675554d  mov [rsi+0x168],rdx   0x6755554  movups [rcx],xmm0   ; clears SRC f160+f168
     // 0x6755557  mov ecx,[rdi+0x178]   0x675555d  mov [rsi+0x178],ecx
     // 0x6755563  mov rcx,[rdi+0x170]   0x675556a  mov [rsi+0x170],rcx
     // 0x6755571  movups [rsi+0x180],xmm0
     // 0x6755578  mov rcx,[rdi+0x180]   0x675557f  mov [rsi+0x180],rcx
     // 0x6755586  mov rcx,[rdi+0x188]   0x675558d  mov [rsi+0x188],rcx   ; f180[1]
-    // 0x6755594  movups [rdi+0x180],xmm0
+    // 0x6755594  movups [rdi+0x180],xmm0   ; clears SRC f180+f188
     // 0x675559b  movups [rsi+0x190],xmm0
     // 0x67555a2  mov rcx,[rdi+0x190]   0x67555a9  mov [rsi+0x190],rcx
     // 0x67555b0  mov rcx,[rdi+0x198]   0x67555b7  mov [rsi+0x198],rcx   ; f190[1]
-    // 0x67555be  movups [rdi+0x190],xmm0
+    // 0x67555be  movups [rdi+0x190],xmm0   ; clears SRC f190+f198
     L_0x6755532:
     a0->f160 = nullptr;
     a0->f160 = a1->f160;
     a0->f168 = a1->f168;
-    a0->f170 = 0;
+    *reinterpret_cast<void* volatile*>(&a1->f160) = nullptr;   // 0x6755554 movups [rcx],xmm0 clears src f160+f168
+    *reinterpret_cast<void* volatile*>(&a1->f168) = nullptr;
     a0->f178 = a1->f178;
     a0->f170 = a1->f170;
-    a0->f180[0] = 0; a0->f180[1] = 0;
+    *reinterpret_cast<volatile std::uint64_t*>(&a0->f180[0]) = 0;   // 0x6755571 movups [rsi+0x180],xmm0 clears dst f180+f188
+    *reinterpret_cast<volatile std::uint64_t*>(&a0->f180[1]) = 0;
     a0->f180[0] = a1->f180[0]; a0->f180[1] = a1->f180[1];
-    a1->f180[0] = 0; a1->f180[1] = 0;
-    a0->f190[0] = 0; a0->f190[1] = 0;
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->f180[0]) = 0;   // 0x6755594 movups [rdi+0x180],xmm0 clears src f180+f188
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->f180[1]) = 0;
+    *reinterpret_cast<volatile std::uint64_t*>(&a0->f190[0]) = 0;   // 0x675559b movups [rsi+0x190],xmm0 clears dst f190+f198
+    *reinterpret_cast<volatile std::uint64_t*>(&a0->f190[1]) = 0;
     a0->f190[0] = a1->f190[0]; a0->f190[1] = a1->f190[1];
-    a1->f190[0] = 0; a1->f190[1] = 0;
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->f190[0]) = 0;   // 0x67555be movups [rdi+0x190],xmm0 clears src f190+f198
+    *reinterpret_cast<volatile std::uint64_t*>(&a1->f190[1]) = 0;
     goto L_0x67555c5;
 
     // 0x67555c5..0x67555cb: block 25

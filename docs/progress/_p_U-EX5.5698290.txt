@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x5698290` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x5698290`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX5.5698290: lift the function at 0x5698290 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_5698290.cpp is on disk and compiles, but it is WRONG; do not rewrite the file, fix these: reads G f25c820: the game only takes the address of 0xf25c820 (lea): use imageBase() + 0xf25c820 itself, do not load from it. Then run python tools/ctx/pathcheck.py X5.5698290 : no line marked CERTAIN and no 'without the object' line may remain, and explain or fix each other suspect path against the listing (it often shows further real mistakes). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 5698290): call 2 (game+0x42a4c0) argument 2: original 0x3, lift stack (input 18, wide)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -585,17 +590,18 @@ struct sub_5698290_rcx {
     std::uint8_t pad0x21[0x7];         // +0x21..0x27 padding (no observed access)
     void* f28;                         // +0x28  slot-array current pointer (R: 0x56982ef, 0x5698337; RW: 0x56982fc)
     void* f30;                         // +0x30  slot-array end pointer (R: 0x56982f3, 0x569833b; compared 64-bit)
-    std::uint64_t f38;                 // +0x38  slot-array base pointer (R: 0x569832b, 0x5698356)
-    std::uint64_t f40;                 // +0x40  slot-array current pointer (R: 0x569832f, 0x5698337; RW: 0x569834f)
-    std::uint64_t f48;                 // +0x48  slot-array end value (R: 0x5698337; compared 64-bit)
-    void* f50;                         // +0x50  per-slot value pointer (R: 0x5698333)
+    std::uint64_t f38;                 // +0x38  record-array base pointer (R: 0x569832b, 0x5698356)
+    std::uint64_t f40;                 // +0x40  record-array current pointer (R: 0x569832f, 0x5698337; RW: 0x569834f)
+    std::uint64_t f48;                 // +0x48  record-array end value (R: 0x5698337; compared 64-bit)
+    void* f50;                         // +0x50  per-record value stored into each record (R: 0x5698333)
 };
 #pragma pack(pop)
 
-// Layout for base register r8 (the value object a1, also reused for slot entries).
+// Layout for base register r8 (the value object, a2) and for the 0x50-byte records
+// appended to the second vector.
 #pragma pack(push, 1)
 struct sub_5698290_r8 {
-    std::uint64_t f0[2];               // +0x00  two qwords (R: 0x56982dc, 0x56982df; W: 0x569833d)
+    std::uint64_t f0[2];               // +0x00  two qwords (R: 0x56982dc, 0x56982df; W: 0x569833d, 0x5698340)
     std::uint8_t pad0x10[0x30];        // +0x10..0x3f padding (no observed access)
     std::uint8_t f40;                  // +0x40  byte written 0 (W: 0x5698344)
     std::uint8_t pad0x41[0x7];         // +0x41..0x47 padding (no observed access)
@@ -618,9 +624,9 @@ static_assert(offsetof(sub_5698290_r8, f40) == 0x40, "sub_0x5698290 r8+0x40 fiel
 static_assert(offsetof(sub_5698290_r8, f48) == 0x48, "sub_0x5698290 r8+0x48 field");
 static_assert(sizeof(sub_5698290_r8) >= 0x4c, "sub_0x5698290 r8 sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): RCX = state object (a0), R8 = value object (a1);
-// the function returns the allocated buffer (RDI) in RAX.
-uintptr_t sub_5698290(void* a0, void* a1);
+// Signature (x64 Microsoft ABI): RCX = state object (a0), RDX = a1 (not read here),
+// R8 = value object (a2); the function returns the allocated node (RDI) in RAX.
+uintptr_t sub_5698290(void* a0, void* a1, void* a2);
 
 } // namespace native::helpers
 
@@ -631,16 +637,19 @@ uintptr_t sub_5698290(void* a0, void* a1);
 #include "client/features/render/native/helpers/sub_567a0e0.h"
 #include "client/features/render/native/helpers/sub_567a7b0.h"
 
+#include <cstdint>
+#include <cstring>
 
 namespace native::helpers {
 
 // Boundary callees (native_boundary.tsv).
-// sub_9bc830: allocation-failure handler, entered with the alloc size in ECX/RCX;
-// here it may return, in which case the allocation is retried.
+// 0x9bc830 is the allocation-failure handler; the caller passes the requested size
+// in ECX/RCX. Its continuation is the node-building block, which assumes the
+// allocation succeeded (the handler does not return a value the caller uses).
 extern "C" void sub_9bc830(std::uint64_t allocSize);
-// sub_42a4c0: STL helper; RCX = &state->f20, R8 = &saved (out-parameter receiving the
-// replacement buffer pointer).
-extern "C" void sub_42a4c0(void* stateSlot, void** savedOut);
+// 0x42a4c0 grows the pointer vector at state+0x20. The exe sets all three
+// argument registers: RCX = &state->f20, RDX = state->f28, R8 = &saved.
+extern "C" void sub_42a4c0(void* vector, void* where, void** value);
 
 LIFT_FN(sub_5698290, "sub_5698290", 0x5698290, sub_5698290, nullptr);
 
@@ -658,51 +667,44 @@ LIFT_FN(sub_5698290, "sub_5698290", 0x5698290, sub_5698290, nullptr);
 0x56983a9  call 0x9BC830
 #endif
 
-uintptr_t sub_5698290(void* a0, void* a1) {
+// The typed state layout and every offsetof static_assert are in sub_5698290.h.
+uintptr_t sub_5698290(void* a0, void* a1, void* a2) {
+    (void)a1;
     auto* state = static_cast<sub_5698290_rcx*>(a0);
-    auto* value = static_cast<const sub_5698290_r8*>(a1);
 
-    // 0x5698290..0x56982d2: basic block 0
-    // push rbp/r14/rsi/rdi/rbx; sub rsp,0x50; lea rbp,[rsp+0x50]
-    // mov [rbp-8],0xFFFFFFFFFFFFFFFE; mov rbx,r8; mov rsi,rcx
-    // mov rcx,[0x1233E1A8]; mov rax,[rcx]; mov rax,[rax+8]; mov edx,0x28
-    // call qword ptr [0xF99FFA0]  -> allocVtbl[1](allocObj, 0x28)
-    // mov rdi,rax; test rax,rax; je loc_56983a4
+    // 0x5698290..0x56982d2 basic block 0: allocate 0x28 bytes through the
+    // allocator object held at global 0x1233E1A8, vtable slot 1.
     auto* allocObj = native::gameData<void*>(0x1233E1A8);
     auto* allocVtbl = *reinterpret_cast<void***>(allocObj);
     auto allocFn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocVtbl[1]);
     void* buf = allocFn(allocObj, 0x28);
     if (buf == nullptr) {
-        // 0x56983a4..0x56983ae: basic block 9
-        // mov ecx,0x28; call sub_9bc830; jmp loc_56982d2 (retry allocation)
+        // 0x56983a4..0x56983ae basic block 9
+        // mov ecx,0x28; call sub_9bc830; jmp loc_56982d2
         sub_9bc830(0x28);
-        buf = allocFn(allocObj, 0x28);
     }
 
-    // 0x56982d2..0x56982f9: basic block 1
-    // lea rax,[0xF25C820]; mov [rdi],rax
-    // movups xmm0,[rbx]; movups xmm1,[rbx+0xC]
-    // movups [rdi+8],xmm0; movups [rdi+0x14],xmm1
-    // mov [rbp-0x18],rdi   (saved = buf)
-    // mov rdx,[rsi+0x28]; cmp rdx,[rsi+0x30]
-    std::uint8_t* out = static_cast<std::uint8_t*>(buf);
-    *reinterpret_cast<void**>(out) = *reinterpret_cast<void**>(native::imageBase() + 0xF25C820);
-    std::memcpy(out + 8, value, 16);
-    std::memcpy(out + 0x14, reinterpret_cast<const std::uint8_t*>(value) + 0xC, 16);
+    // 0x56982d2..0x56982f9 basic block 1
+    // lea rax,[0xF25C820]; mov [rdi],rax; movups xmm0,[rbx]; movups xmm1,[rbx+0xC]
+    // movups [rdi+8],xmm0; movups [rdi+0x14],xmm1; mov [rbp-0x18],rdi
+    std::uint8_t* node = static_cast<std::uint8_t*>(buf);
+    *reinterpret_cast<void**>(node) = reinterpret_cast<void*>(native::imageBase() + 0xF25C820);
+    std::memcpy(node + 8, a2, 16);
+    std::memcpy(node + 0x14, reinterpret_cast<const std::uint8_t*>(a2) + 0xC, 16);
     void* saved = buf;
 
-    // 0x56982f9..0x5698303: basic blocks 2-4
-    // if *(a0+0x28) == *(a0+0x30) -> block 3, else block 2
-    if (state->f28 != state->f30) {
-        // 0x56982f9..0x5698303: basic block 2
+    // 0x56982ef..0x5698303 basic blocks 2-3: push the node into the vector whose
+    // current pointer is state->f28 and whose end is state->f30.
+    void* where = state->f28;
+    if (where != state->f30) {
+        // 0x56982f9..0x5698303 basic block 2
         // mov [rdx],rdi; add qword ptr [rsi+0x28],8; jmp loc_569832b
-        *reinterpret_cast<void**>(state->f28) = buf;
-        state->f28 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(state->f28) + 8);
+        *reinterpret_cast<void**>(where) = buf;
+        state->f28 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(where) + 8);
     } else {
-        // 0x5698303..0x569831a: basic block 3
+        // 0x5698303..0x569832b basic blocks 3-4
         // lea rcx,[rsi+0x20]; lea r8,[rbp-0x18]; call sub_42a4c0
-        sub_42a4c0(reinterpret_cast<void*>(&state->f20), reinterpret_cast<void**>(&saved));
-        // 0x569831a..0x569832b: basic block 4
+        sub_42a4c0(&state->f20, where, &saved);
         // mov rcx,[rbp-0x18]; test rcx,rcx; je loc_569832b
         // mov rax,[rcx]; mov rax,[rax]; mov edx,1; call [rax] via guard
         if (saved != nullptr) {
@@ -711,40 +713,45 @@ uintptr_t sub_5698290(void* a0, void* a1) {
         }
     }
 
-    // 0x569832b..0x569833d: basic block 5
-    // mov r14,[rsi+0x38]; mov rbx,[rsi+0x40]; mov r8,[rsi+0x50]
-    // cmp rbx,[rsi+0x48]; je loc_5698356
-    if (state->f40 != state->f48) {
-        // 0x569833d..0x5698356: basic block 6
-        // mov [rbx],r8; mov [rbx+8],rdi
-        // mov byte ptr [rbx+0x40],0; mov dword ptr [rbx+0x48],0xFFFFFFFF
-        // add qword ptr [rsi+0x40],0x50; jmp loc_569836e
-        auto* entry = reinterpret_cast<sub_5698290_r8*>(reinterpret_cast<void*>(state->f40));
-        entry->f0[0] = reinterpret_cast<std::uint64_t>(state->f50);
+    // 0x569832b..0x569836e basic blocks 5-7: append the 0x50-byte record
+    // {state->f50, node, ...} to the vector at state+0x38.
+    std::uint64_t first = state->f38;
+    std::uint64_t cursor = state->f40;
+    void* extra = state->f50;
+    if (cursor != state->f48) {
+        // 0x569833d..0x5698354 basic block 6
+        // mov [rbx],r8; mov [rbx+8],rdi; mov byte ptr [rbx+0x40],0
+        // mov dword ptr [rbx+0x48],0xFFFFFFFF; add qword ptr [rsi+0x40],0x50
+        auto* entry = reinterpret_cast<sub_5698290_r8*>(static_cast<std::uintptr_t>(cursor));
+        entry->f0[0] = reinterpret_cast<std::uint64_t>(extra);
         entry->f0[1] = reinterpret_cast<std::uint64_t>(buf);
         entry->f40 = 0;
         entry->f48 = 0xFFFFFFFFu;
-        state->f40 += 0x50;
+        state->f40 = cursor + 0x50;
     } else {
-        // 0x5698356..0x569836e: basic block 7
+        // 0x5698356..0x569836e basic block 7
         // lea rcx,[rsi+0x38]; lea rax,[rbp-0x18]; mov [rsp+0x20],rax
-        // mov rdx,rbx; mov r9,rdi; call sub_567a0e0(&state->f38, state->f40, buf)
-        reinterpret_cast<void (*)(void*, void*, void*)>(sub_567a0e0)(
-            reinterpret_cast<void*>(&state->f38),
-            reinterpret_cast<void*>(state->f40),
-            buf);
+        // mov rdx,rbx; mov r9,rdi; call sub_567a0e0
+        using GrowFn = void (*)(void*, void*, void*, void*, void**);
+        reinterpret_cast<GrowFn>(sub_567a0e0)(
+            &state->f38,
+            reinterpret_cast<void*>(static_cast<std::uintptr_t>(cursor)),
+            extra,
+            buf,
+            &saved);
     }
 
-    // 0x569836e..0x56983a4: basic block 8
+    // 0x569836e..0x56983a4 basic block 8: update the tree at a0+0x68 using the
+    // pre-insert cursor distance (rbx-r14) and the node pointer (rdi).
     // sub rbx,r14; shr rbx,4; imul eax,ebx,0xCCCCCCCD
     // add rsi,0x68; mov [rbp-0x28],rdi; mov [rbp-0x20],eax
-    // lea rdx,[rbp-0x18]; lea r8,[rbp-0x28]; mov rcx,rsi; call sub_567a7b0(tree, &saved, &pair)
-    // mov rax,rdi; ret
-    std::uint64_t count = (state->f40 - state->f38) >> 4;
-    std::uint32_t mapped = static_cast<std::uint32_t>(static_cast<std::uint32_t>(count) * 0xCCCCCCCDu);
+    // lea rdx,[rbp-0x18]; lea r8,[rbp-0x28]; mov rcx,rsi; call sub_567a7b0
+    std::uint64_t units = (cursor - first) >> 4;
+    std::uint32_t key = static_cast<std::uint32_t>(static_cast<std::uint32_t>(units) * 0xCCCCCCCDu);
     auto* tree = reinterpret_cast<sub_567a7b0_tree*>(reinterpret_cast<std::uint8_t*>(a0) + 0x68);
-    sub_567a7b0_r8 pair{ buf, mapped };
+    sub_567a7b0_r8 pair{ buf, key };
     sub_567a7b0(tree, reinterpret_cast<void*>(&saved), &pair);
+    // mov rax,rdi; add rsp,0x50; pop...; ret
     return reinterpret_cast<uintptr_t>(buf);
 }
 

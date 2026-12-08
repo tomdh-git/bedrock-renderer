@@ -80,4 +80,10 @@ static constexpr std::uint32_t kCookieSlotOff = 0xB8u;  // [rsp+0xB8] cookie slo
 // Return: void (eax is never set before ret; the original returns garbage) [V].
 extern "C" void sub_bc5fce0(void* a1, void* a2, void* a3);
 
+// Lift-set callee (0xebce390, lifted at helpers/sub_ebce390, status lift in
+// docs/data/native_boundary.tsv). Forward-declared here per the lift rules and
+// called directly; it links through its own LIFT_FN registration at the gate.
+// Called at 0xbc5fffc with (rcx = r15, rdx = &block, r8d = 0x70) [V].
+extern "C" void sub_ebce390(void* dst, void* src, std::uint32_t count);
+
 } // namespace native

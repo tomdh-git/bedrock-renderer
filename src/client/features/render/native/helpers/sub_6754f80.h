@@ -1,122 +1,97 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6754f80, reverse-engineered from the disassembly
-// of [0x6754f80, 0x6755274), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// 6-byte type for overlapping field at 0x150 (code reads 8 bytes at 0x150 covering this + 2 bytes of next field)
+// of [0x6754f80, 0x6755274), Minecraft Windows 1.26.62.01. Packed (#pragma pack(1))
+// so every declared field sits exactly at its observed offset.
 struct alignas(1) f150_t { std::uint8_t data[6]; };
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_6754f80_rcx {
-    void* f0[2];   // +0x00: void*[2] R/W // vtable-call slot(s) slot 1,slot 4
+    void* f0[2];   // +0x00: void*[2] R/W
     std::uint16_t f10;   // +0x10: std::uint16_t W
-    std::uint8_t pad0x12[0x2];   // +0x12..+0x13 padding
+    std::uint8_t pad0x12[0x2];   // +0x12..+0x13
     std::uint32_t f14;   // +0x14: std::uint32_t W
     std::uint32_t f18;   // +0x18: std::uint32_t W
     std::uint8_t f1c;   // +0x1c: std::uint8_t W
-    std::uint8_t pad0x1d[0x3];   // +0x1d..+0x1f padding
+    std::uint8_t pad0x1d[0x3];   // +0x1d..+0x1f
     std::uint8_t f20;   // +0x20: std::uint8_t R
-    std::uint8_t pad0x21[0x37];   // +0x21..+0x57 padding
-    std::uint64_t f58;   // +0x58: std::uint64_t W
+    std::uint8_t pad0x21[0x37];   // +0x21..+0x57
+    void* f58;   // +0x58: void* W (8 bytes, ends at 0x60)
     std::uint8_t f60;   // +0x60: std::uint8_t W
-    std::uint8_t pad0x61[0x7];   // +0x61..+0x67 padding
+    std::uint8_t pad0x61[0x7];   // +0x61..+0x67
     std::uint64_t f68[2];   // +0x68: std::uint64_t[2] W
     std::uint64_t f78[2];   // +0x78: std::uint64_t[2] W
     std::uint32_t f88;   // +0x88: std::uint32_t W
-    std::uint8_t pad0x8c[0x4];   // +0x8c..+0x8f padding
+    std::uint8_t pad0x8c[0x4];   // +0x8c..+0x8f
     std::uint8_t f90;   // +0x90: std::uint8_t W
-    std::uint8_t pad0x91[0x7];   // +0x91..+0x97 padding
+    std::uint8_t pad0x91[0x7];   // +0x91..+0x97
     std::uint8_t f98;   // +0x98: std::uint8_t R
-    std::uint8_t pad0x99[0x37];   // +0x99..+0xcf padding
-    std::uint64_t fd0;   // +0xd0: std::uint64_t W
+    std::uint8_t pad0x99[0x37];   // +0x99..+0xcf
+    void* fd0;   // +0xd0: void* W
     std::uint8_t fd8;   // +0xd8: std::uint8_t R
-    std::uint8_t pad0xd9[0x37];   // +0xd9..+0x10f padding
-    std::uint64_t f110;   // +0x110: std::uint64_t W
+    std::uint8_t pad0xd9[0x37];   // +0xd9..+0x10f
+    void* f110;   // +0x110: void* W
     std::uint64_t f118[2];   // +0x118: std::uint64_t[2] W
-    void* f128;   // +0x128: void* W (8 bytes, ends at 0x130)
-    std::uint64_t f130[2];   // +0x130: std::uint64_t[2] W (16 bytes, ends at 0x140)
-    std::uint64_t f140[2];   // +0x140: std::uint64_t[2] W (16 bytes, ends at 0x150)
-    f150_t f150;   // +0x150: 6-byte field (code reads 8 bytes at 0x150)
-    std::uint64_t f156;   // +0x156: std::uint64_t W (8 bytes, ends at 0x15e)
-    std::uint8_t pad0x15e[0x2];   // +0x15e..+0x15f padding
-    std::uint64_t f160[2];   // +0x160: std::uint64_t[2] W (16 bytes, ends at 0x170)
-    std::uint64_t f170[2];   // +0x170: std::uint64_t[2] W (16 bytes, ends at 0x180)
-    std::uint64_t f180;   // +0x180: std::uint64_t W (8 bytes, ends at 0x188)
+    void* f128;   // +0x128: void* W
+    std::uint64_t f130[2];   // +0x130: std::uint64_t[2] W
+    std::uint64_t f140[2];   // +0x140: std::uint64_t[2] W
+    f150_t f150;   // +0x150: 6-byte field
+    std::uint64_t f156;   // +0x156: std::uint64_t W
+    std::uint8_t pad0x15e[0x2];   // +0x15e..+0x15f
+    std::uint64_t f160[2];   // +0x160: std::uint64_t[2] W
+    std::uint64_t f170[2];   // +0x170: std::uint64_t[2] W
+    std::uint64_t f180;   // +0x180: std::uint64_t W
     std::uint8_t f188;   // +0x188: std::uint8_t R
-    std::uint8_t pad0x189[0x37];   // +0x189..+0x1bf padding
-    std::uint64_t f1c0;   // +0x1c0: std::uint64_t W
+    std::uint8_t pad0x189[0x37];   // +0x189..+0x1bf
+    void* f1c0;   // +0x1c0: void* W
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_6754f80_rdx {
-    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] R
+    void* f0[2];   // +0x00: void*[2] R
     std::uint16_t f10;   // +0x10: std::uint16_t R
-    std::uint8_t pad0x12[0x2];   // +0x12..+0x13 padding
+    std::uint8_t pad0x12[0x2];   // +0x12..+0x13
     std::uint32_t f14;   // +0x14: std::uint32_t R
     std::uint32_t f18;   // +0x18: std::uint32_t R
     std::uint8_t f1c;   // +0x1c: std::uint8_t R
-    std::uint8_t pad0x1d[0x3];   // +0x1d..+0x1f padding
+    std::uint8_t pad0x1d[0x3];   // +0x1d..+0x1f
     std::uint8_t f20;   // +0x20: std::uint8_t R
-    std::uint8_t pad0x21[0x37];   // +0x21..+0x57 padding
+    std::uint8_t pad0x21[0x37];   // +0x21..+0x57
     void* f58;   // +0x58: void* R/W
     std::uint8_t f60;   // +0x60: std::uint8_t R
-    std::uint8_t pad0x61[0x7];   // +0x61..+0x67 padding
-    std::uint64_t f68[2];   // +0x68: std::uint64_t[2] R/W
-    std::uint64_t f78[2];   // +0x78: std::uint64_t[2] R/W
+    std::uint8_t pad0x61[0x7];   // +0x61..+0x67
+    std::uint64_t f68[2];   // +0x68: std::uint64_t[2] R
+    std::uint64_t f78[2];   // +0x78: std::uint64_t[2] R
     std::uint32_t f88;   // +0x88: std::uint32_t R
-    std::uint8_t pad0x8c[0x4];   // +0x8c..+0x8f padding
+    std::uint8_t pad0x8c[0x4];   // +0x8c..+0x8f
     std::uint8_t f90;   // +0x90: std::uint8_t R
-    std::uint8_t pad0x91[0x7];   // +0x91..+0x97 padding
+    std::uint8_t pad0x91[0x7];   // +0x91..+0x97
     std::uint8_t f98;   // +0x98: std::uint8_t R
-    std::uint8_t pad0x99[0x37];   // +0x99..+0xcf padding
+    std::uint8_t pad0x99[0x37];   // +0x99..+0xcf
     void* fd0;   // +0xd0: void* R/W
     std::uint8_t fd8;   // +0xd8: std::uint8_t R
-    std::uint8_t pad0xd9[0x37];   // +0xd9..+0x10f padding
+    std::uint8_t pad0xd9[0x37];   // +0xd9..+0x10f
     void* f110;   // +0x110: void* R/W
     std::uint64_t f118[2];   // +0x118: std::uint64_t[2] R
-    void* f128;   // +0x128: void* R (8 bytes, ends at 0x130)
-    std::uint64_t f130[2];   // +0x130: std::uint64_t[2] R/W (16 bytes, ends at 0x140)
-    std::uint64_t f140[2];   // +0x140: std::uint64_t[2] R/W (16 bytes, ends at 0x150)
-    f150_t f150;   // +0x150: 6-byte field (code reads 8 bytes at 0x150)
-    void* f156;   // +0x156: void* R (8 bytes, ends at 0x15e)
-    std::uint8_t pad0x15e[0x2];   // +0x15e..+0x15f padding
-    std::uint64_t f160[2];   // +0x160: std::uint64_t[2] R (16 bytes, ends at 0x170)
-    std::uint64_t f170[2];   // +0x170: std::uint64_t[2] R (16 bytes, ends at 0x180)
-    void* f180;   // +0x180: void* R (8 bytes, ends at 0x188)
+    void* f128;   // +0x128: void* R
+    std::uint64_t f130[2];   // +0x130: std::uint64_t[2] R
+    std::uint64_t f140[2];   // +0x140: std::uint64_t[2] R
+    f150_t f150;   // +0x150: 6-byte field
+    void* f156;   // +0x156: void* R
+    std::uint8_t pad0x15e[0x2];   // +0x15e..+0x15f
+    std::uint64_t f160[2];   // +0x160: std::uint64_t[2] R
+    std::uint64_t f170[2];   // +0x170: std::uint64_t[2] R
+    void* f180;   // +0x180: void* R
     std::uint8_t f188;   // +0x188: std::uint8_t R
-    std::uint8_t pad0x189[0x37];   // +0x189..+0x1bf padding
+    std::uint8_t pad0x189[0x37];   // +0x189..+0x1bf
     void* f1c0;   // +0x1c0: void* R/W
 };
 #pragma pack(pop)
-
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_6754f80_rax {
-    std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding
-    void* f8;   // +0x08: void* R // vtable slot 1 (AddRef)
-    std::uint8_t pad0x10[0x10];   // +0x10..+0x1f padding
-    void* f20;   // +0x20: void* R // vtable slot 4 (Release)
-};
-#pragma pack(pop)
-
-// sizeof lower bound: the largest observed offset plus its width across all structs.
 
 static_assert(offsetof(sub_6754f80_rcx, f0) == 0x0, "sub_0x6754f80 rcx+0x0 field");
 static_assert(offsetof(sub_6754f80_rcx, f10) == 0x10, "sub_0x6754f80 rcx+0x10 field");
@@ -176,12 +151,6 @@ static_assert(offsetof(sub_6754f80_rdx, f188) == 0x188, "sub_0x6754f80 rdx+0x188
 static_assert(offsetof(sub_6754f80_rdx, f1c0) == 0x1c0, "sub_0x6754f80 rdx+0x1c0 field");
 static_assert(sizeof(sub_6754f80_rdx) >= 0x1c8, "sub_0x6754f80 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_6754f80_rax, f8) == 0x8, "sub_0x6754f80 rax+0x8 field");
-static_assert(offsetof(sub_6754f80_rax, f20) == 0x20, "sub_0x6754f80 rax+0x20 field");
-static_assert(sizeof(sub_6754f80_rax) >= 0x28, "sub_0x6754f80 rax sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - first argument rcx (destination), second rdx (source)
-// Returns the destination pointer (rax = rcx)
 sub_6754f80_rcx* sub_6754f80(sub_6754f80_rcx* dst, const sub_6754f80_rdx* src);
 
 } // namespace native::helpers

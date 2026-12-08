@@ -63,8 +63,8 @@ std::uintptr_t sub_6765870(void* a0, void* a1, void* a2) {
     r10 = V->end;
     // 0x6765894  sub r10,r14
     r10 = r10 - r14;
-    // 0x6765897  sar r10,4
-    r10 = r10 >> 4;
+    // 0x6765897  sar r10,4  (arithmetic shift on the wrapped byte difference)
+    r10 = static_cast<std::uintptr_t>(static_cast<std::int64_t>(r10) >> 4);
     // 0x676589b  mov rax,0xAAAAAAAAAAAAAAAB
     rax = 0xAAAAAAAAAAAAAAABULL;
     // 0x67658a5  imul r10,rax  (low 64)
@@ -76,8 +76,8 @@ std::uintptr_t sub_6765870(void* a0, void* a1, void* a2) {
     rcx = reinterpret_cast<std::uintptr_t>(V->cap_end);
     // 0x67658b4  sub rcx,r14
     rcx = rcx - r14;
-    // 0x67658b7  sar rcx,4
-    rcx = rcx >> 4;
+    // 0x67658b7  sar rcx,4  (arithmetic shift on the wrapped byte difference)
+    rcx = static_cast<std::uintptr_t>(static_cast<std::int64_t>(rcx) >> 4);
     // 0x67658bb  imul rcx,rax
     rcx = rcx * 0xAAAAAAAAAAAAAAABULL;
     // 0x67658bf  mov r13,rcx  ; r13 = old capacity

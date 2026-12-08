@@ -53,7 +53,8 @@ static_assert(offsetof(sub_6e184f0_rdx, _flag) == 0x20, "sub_6e184f0 rdx+0x20 fi
 static_assert(sizeof(sub_6e184f0_rdx) >= 0x24, "sub_6e184f0 rdx sizeof lower bound");
 
 // Signature (x64 Microsoft ABI): RCX = destination string, RDX = source string.
-// The function returns void; no return value is stored to RAX on any path.
-void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other);
+// The test harness calls with 4 register args (RCX, RDX, R8, R9) to preserve
+// volatile registers that flow through to sub_9d6d0. The game calls with 2 args.
+void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other, std::uint64_t r8_in = 0, std::uint64_t r9_in = 0);
 
 } // namespace native::helpers

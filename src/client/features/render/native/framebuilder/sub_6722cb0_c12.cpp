@@ -153,7 +153,7 @@ static inline void sub_6722cb0_chunk_c12(ChunkState_6722cb0_c12& s) {
     rdx = rdi;
     // 0x67248ca  call 0x67A75D0
     // 0x67248cf  nop
-    // (call sub_67a75d0; return values not tracked as live-out per TSV)
+    sub_67a75d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
 
     // 0x67248d0..0x67248ef
     // 0x67248d0  lea rax,[rbp+0x2A0]
@@ -180,7 +180,8 @@ static inline void sub_6722cb0_chunk_c12(ChunkState_6722cb0_c12& s) {
     // (r9 not tracked in ChunkState; used only as call arg)
     // 0x672490c  call 0x6791AF0
     // 0x6724911  nop
-    // (call sub_6791af0)
+    sub_6791af0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx),
+                reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdi));
 
     // 0x6724912..0x6724923
     // 0x6724912  mov eax,[rbx+0x60]
@@ -237,7 +238,7 @@ static inline void sub_6722cb0_chunk_c12(ChunkState_6722cb0_c12& s) {
     rcx += rax;
     // 0x6724990  call 0x5ABA5C0
     // 0x6724995  nop
-    // (call sub_5aba5c0; return value in rax)
+    rax = reinterpret_cast<uintptr_t>(sub_5aba5c0(reinterpret_cast<void*>(rcx)));
 
     // 0x6724996..0x67249df
     // 0x6724996  mov r15,rax

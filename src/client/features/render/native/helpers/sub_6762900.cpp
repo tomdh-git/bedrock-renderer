@@ -77,7 +77,7 @@ MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src);
 // Ranges: every instruction of [0x6762900, 0x6764020) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-void sub_6762900(void* self, void* a2) {
+void sub_6762900(void* self, void* a2, void* a3, void* a4) {
     // Frame (rbp = rsp+0x80) and scratch area below rbp ([rbp-0x40..0))
     sub_6762900_rbp st{};
     uint8_t local_neg40[0x40]{};

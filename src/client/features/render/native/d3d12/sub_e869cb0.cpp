@@ -12,12 +12,12 @@ template <typename T>
 inline T* at(uintptr_t rva) { return reinterpret_cast<T*>(native::imageBase() + rva); }
 }
 
-extern "C" void sub_e869cb0(void* a1, void* a2, void* a3) {
+extern "C" void sub_e869cb0(void* a1, void* a2, void* a3, void* a4) {
     // 0xe869cb0..0xe869cdb
     // push rbp/r15/r14/r13/r12/rsi/rdi/rbx ; sub rsp,0x58 ; lea rbp,[rsp+0x50]
     // mov qword ptr [r8],0 ; mov qword ptr [r9],0 ; movzx eax,byte ptr [rdx+0x4C]
-    *reinterpret_cast<uint64_t*>(a2) = 0;
-    *reinterpret_cast<uint64_t*>(a3) = 0;
+    *reinterpret_cast<uint64_t*>(a3) = 0;  // r8 = a3
+    *reinterpret_cast<uint64_t*>(a4) = 0;  // r9 = a4
     const uint8_t sel = *reinterpret_cast<uint8_t*>(reinterpret_cast<unsigned char*>(a1) + 0x4C);
 
     // 0xe869cdf..0xe869d33
@@ -32,8 +32,8 @@ extern "C" void sub_e869cb0(void* a1, void* a2, void* a3) {
             default: rcx = 0; break; // unreachable (sel-1<=3 but sel>=1)
         }
         // 0xe869d1d..0xe869d20
-        *reinterpret_cast<uint64_t*>(a2) = rcx;
-        *reinterpret_cast<uint64_t*>(a3) = static_cast<uint64_t>(idx);
+        *reinterpret_cast<uint64_t*>(a3) = rcx;  // r8 = a3
+        *reinterpret_cast<uint64_t*>(a4) = static_cast<uint64_t>(idx);  // r9 = a4
         // 0xe869d23..0xe869d33
         return;
     }
@@ -143,8 +143,9 @@ extern "C" void sub_e869cb0(void* a1, void* a2, void* a3) {
     if (r8 - rcx2 < 0x3A) {
         // 0xe869e60..0xe869e79
         // mov qword ptr [rsp+0x20],0x3A ; lea r9,[0xF5CA20F] ; lea rcx,[rbp-0x20] ; mov edx,0x3A ; call 0xA0850
-        using FnA0850 = void (*)(void*, uint32_t, const void*, uint64_t);
-        reinterpret_cast<FnA0850>(native::imageBase() + 0xA0850)(sso, 0x3A, at<char>(0xF5CA20F), 0x3A);
+        // RCX=sso, RDX=0x3A, R8=r13(capacity), R9=string_ptr, [rsp+0x20]=0x3A (5th arg)
+        using FnA0850 = void (*)(void*, uint32_t, uint64_t, const void*, uint64_t);
+        reinterpret_cast<FnA0850>(native::imageBase() + 0xA0850)(sso, 0x3A, r13, at<char>(0xF5CA20F), 0x3A);
     } else {
         // 0xe869e81..0xe869ec9
         // lea rax,[rcx+0x3A] ; mov [rbp-0x10],rax ; lea rax,[rbp-0x20] ; mov rdx,rax

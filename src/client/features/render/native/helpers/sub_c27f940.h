@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c27f940, reverse-engineered from the disassembly
@@ -100,12 +103,11 @@ static_assert(sizeof(sub_c27f940_frame) >= 0x28, "sub_0xc27f940 frame sizeof low
 
 } // namespace native::helpers
 
-// Boundary callees (game functions, invoked via native::imageBase() + 0xRVA):
+// Boundary callees. Game functions called directly are declared extern "C" as sub_<rva>
+// (the testing DLL resolves each to game+0xRVA); stored pointers use imageBase()+0xRVA.
 //   sub_75740  — overflow handler (boundary=stl)
 //   sub_9bc830 — alloc-failure handler (boundary=alloc, noreturn)
 //   sub_e935700 — lift-set free helper (forward-declared, called through its native symbol).
-namespace native {
-void* sub_e935700(void* a0);
-void sub_9bc830(uint64_t a0);
-void sub_75740();
-} // namespace native
+extern "C" void sub_75740();
+extern "C" void sub_9bc830(uint64_t a0);
+extern "C" void* sub_e935700(void* a0);

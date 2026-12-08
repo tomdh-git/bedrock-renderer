@@ -185,7 +185,7 @@ DrawItem* sub_6792570(DrawItem* rcx, Source1* rdx, Source2* r8, Source3* r9, voi
     // 0x679264d  jmp short 0x6792680
     // -> if jmp goto L_0x6792680
     L_0x6792647:;
-    rcx->switch_data[0] = *reinterpret_cast<std::uint64_t*>(r8->field_28);
+    rcx->switch_data[0] = r8->field_28;
     goto L_0x6792680;
 
     // 0x679264f..0x6792657: basic block 3 (case 2)
@@ -194,7 +194,7 @@ DrawItem* sub_6792570(DrawItem* rcx, Source1* rdx, Source2* r8, Source3* r9, voi
     // 0x6792655  jmp short 0x6792680
     // -> if jmp goto L_0x6792680
     L_0x679264f:;
-    std::memcpy(&rcx->switch_data[0], reinterpret_cast<void*>(r8->field_28), 16);
+    std::memcpy(&rcx->switch_data[0], reinterpret_cast<void*>(&r8->field_28), 16);
     goto L_0x6792680;
 
     // 0x6792657..0x6792666: basic block 4 (case 3)

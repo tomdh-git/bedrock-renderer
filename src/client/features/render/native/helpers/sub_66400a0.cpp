@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <emmintrin.h>
 #include <intrin.h>
 
 // Layout assertions (source-side, in addition to header static_asserts)
@@ -24,8 +25,9 @@ extern "C" native::helpers::TransactionObject* sub_eec6e70(void*, void*);
 extern "C" std::intptr_t sub_eec7570(native::helpers::TransactionObject*);
 extern "C" void sub_9bc830(std::size_t);
 extern "C" void sub_75720();
-extern "C" char* sub_a0850(std::uintptr_t, std::size_t, char*);
-extern "C" void sub_11d1f0(std::uintptr_t, std::uint64_t*, std::uint64_t*);
+extern "C" char* sub_a0850(std::uintptr_t self, std::uint64_t count, std::uintptr_t r8_dead,
+                           const char* data, std::uint64_t n);
+extern "C" void sub_11d1f0(std::uintptr_t, std::uintptr_t, std::uint64_t*, std::uint64_t*);
 
 namespace native::helpers {
 
@@ -76,7 +78,7 @@ LIFT_FN(sub_66400a0, "sub_66400a0", 0x66400a0, sub_66400a0, nullptr);
 // Ranges: every instruction of [0x66400a0, 0x66408a1) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-__m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3, void* arg4) {
+__m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3, void* arg4, void* arg5) {
     // Stack frame layout matching the assembly
     alignas(16) std::uint8_t stack_frame[0x170];
     StackFrame* frame = reinterpret_cast<StackFrame*>(stack_frame + 0x80);
@@ -95,7 +97,6 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     std::uint64_t* r14 = nullptr;
     std::uint32_t r12d = 0;
     std::uint32_t r12d_val = 0;
-    std::uintptr_t rdi_plus_618 = 0;
     TransactionObject* rcx_val = nullptr;
     std::uintptr_t rdx_val = 0;
     std::uintptr_t r15_val = 0;
@@ -177,7 +178,6 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     std::uintptr_t rdx_b0 = 0;
     TransactionObject* rcx_90_ptr = nullptr;
     void* vtable_rcx90 = nullptr;
-    void (*destructor_rcx90)(void*) = nullptr;
     using DeleterFn = void(*)(void*, std::int32_t);
     DeleterFn deleter_fn_local = nullptr;
     std::uintptr_t rax_b0 = 0;
@@ -198,8 +198,6 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     void (*deleter_rdi)(void*) = nullptr;
     __m128i* ret_val = nullptr;
     __m128i saved_xmm6_restore = _mm_setzero_si128();
-    using UnhandledExceptionFilterFn = long(*)(void*);
-    UnhandledExceptionFilterFn uef = nullptr;
 
     // Save xmm6
     __m128i saved_xmm6 = _mm_setzero_si128();
@@ -208,12 +206,15 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     frame->saved_xmm6_d8 = 0xFFFFFFFFFFFFFFFE;
 
     // 0x66400a0..0x66400f7: basic block 0
-    frame->arg_stack_150 = r9_arg;
+    // [rbp+0x150] is sub_66400a0's 5th stack argument (entry_rsp + 0x28 = arg5),
+    // not a callee local: stack_frame[0x1D0] (frame->arg_stack_150) sits 0x60 bytes
+    // past the end of the 0x170-byte frame array (out of bounds). Pass arg5 directly
+    // as sub_bc44b40's 4th argument (`extra`), exactly as the listing sets up r9.
     native::bgfx::sub_bc44b40(
         reinterpret_cast<native::bgfx::FbSlot41Dst*>(rbp_minus_30),
-        static_cast<uint8_t>(r8d),
+        static_cast<std::uint32_t>(r8d),
         reinterpret_cast<const native::bgfx::FbSlot41Src*>(r9_arg),
-        frame->arg_stack_150
+        arg5
     );
     if (rdi->flags_648 == 0) {
         goto L_0x66401a6;
@@ -259,7 +260,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x664018a..0x6640197: basic block 3
     L_0x664018a:;
-    rbx = txn;
+    rbx = reinterpret_cast<TransactionObject*>(strlen_result);
     if (static_cast<std::uintptr_t>(strlen_result) >= 0x10) {
         goto L_0x6640364;
     }
@@ -289,7 +290,6 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     L_0x66401d6:;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 8) = 0x100000001;
     rbx->vtable_ptr_0[0] = native::imageBase() + 0xF215850;
-    temp = rbx;
     frame->local_88 = reinterpret_cast<std::uintptr_t>(rbx) + 0x10;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x10), zero);
     frame->local_80 = reinterpret_cast<std::uintptr_t>(rbx);
@@ -372,7 +372,6 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x6640327..0x664033e: basic block 12
     L_0x6640327:;
-    rdi_plus_618 = reinterpret_cast<std::uintptr_t>(self) + 0x618;
     rcx_val = reinterpret_cast<TransactionObject*>(frame->local_b8);
     if (rcx_val == nullptr) {
         goto L_0x664067d;
@@ -404,6 +403,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
             goto L_0x6640390;
         }
     }
+    goto L_0x66403bc;
 
     // 0x6640390..0x66403ab: basic block 15
     L_0x6640390:;
@@ -451,7 +451,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     L_0x66403db:;
     frame->local_50 = reinterpret_cast<std::uintptr_t>(rbx);
     frame->local_58 = r12d_val;
-    sub_eec6ec0(r14, self, reinterpret_cast<size_t>(rbx));
+    sub_eec6ec0(r14, rdi, reinterpret_cast<size_t>(rbx));
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14) + reinterpret_cast<std::uintptr_t>(rbx)) = 0;
     _mm_store_si128(reinterpret_cast<__m128i*>(&frame->local_20), zero);
     frame->local_30 = 1;
@@ -460,7 +460,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     rdi_local = reinterpret_cast<std::uintptr_t>(&frame->local_60);
     r8_local = &frame->local_20;
     r9_local = &frame->local_40;
-    sub_11d1f0(rdi_local, r8_local, r9_local);
+    sub_11d1f0(rdi_local, 0, r8_local, r9_local);
     rax_70 = frame->local_70;
     rcx_78 = frame->local_78;
     rdx_diff = rcx_78 - rax_70;
@@ -469,9 +469,9 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     }
 
     // 0x664043a..0x664045e: basic block 20
-    L_0x664043a:;
-    *reinterpret_cast<std::uint64_t*>(stack_frame + 0x20) = 2;
-    str_ptr = sub_a0850(rdi_local, 2, reinterpret_cast<char*>(native::imageBase() + 0xF8407B6));
+    // 0x664043a: mov qword ptr [rsp+0x20], 2 -- 5th stack argument (n, bytes to append) of sub_a0850.
+    // sub_a0850 reads rcx/rdx/r9 and n from the stack; its r8 input is dead.
+    str_ptr = sub_a0850(rdi_local, 2, 0, reinterpret_cast<const char*>(native::imageBase() + 0xF8407B6), 2);
     rdi = reinterpret_cast<BgfxFrameBuilder*>(str_ptr);
     goto L_0x664047e;
 
@@ -505,7 +505,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     rcx_minus_50 = reinterpret_cast<std::uintptr_t>(&frame->local_0);
     r8_a0 = &frame->local_90;
     r9_b0 = reinterpret_cast<std::uint64_t*>(&frame->local_b0);
-    sub_11d1f0(rcx_minus_50, r8_a0, r9_b0);
+    sub_11d1f0(rcx_minus_50, 0, r8_a0, r9_b0);
     rax_a8 = frame->local_a8;
     if (rax_a8 < 0x10) {
         goto L_0x6640503;
@@ -536,7 +536,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x66404fe..0x6640503: basic block 28
     L_0x66404fe:;
-    sub_e935700(reinterpret_cast<void*>(rcx_90));
+    sub_e935700(static_cast<std::uint64_t>(rcx_90), rdx_a8_plus1);
 
     // 0x6640503..0x664052a: basic block 29
     L_0x6640503:;
@@ -573,7 +573,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x664055a..0x664055f: basic block 33
     L_0x664055a:;
-    sub_e935700(reinterpret_cast<void*>(rcx_60));
+    sub_e935700(static_cast<std::uint64_t>(rcx_60), rdx_78_plus1);
 
     // 0x664055f..0x664057d: basic block 34
     L_0x664055f:;
@@ -610,7 +610,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x66405ad..0x66405b2: basic block 38
     L_0x66405ad:;
-    sub_e935700(reinterpret_cast<void*>(rcx_20));
+    sub_e935700(static_cast<std::uint64_t>(rcx_20), rdx_38_plus1);
 
     // 0x66405b2..0x66405bc: basic block 39
     L_0x66405b2:;
@@ -644,7 +644,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x66405ec..0x66405f1: basic block 43
     L_0x66405ec:;
-    sub_e935700(reinterpret_cast<void*>(rcx_40));
+    sub_e935700(static_cast<std::uint64_t>(rcx_40), rdx_58_plus1);
 
     // 0x66405f1..0x66405fe: basic block 44
     L_0x66405f1:;
@@ -678,7 +678,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x6640631..0x6640636: basic block 48
     L_0x6640631:;
-    sub_e935700(reinterpret_cast<void*>(rcx_b0));
+    sub_e935700(static_cast<std::uint64_t>(rcx_b0), rdx_c8_plus1);
 
     // 0x6640636..0x6640640: basic block 49
     L_0x6640636:;
@@ -712,7 +712,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x6640670..0x6640675: basic block 53
     L_0x6640670:;
-    sub_e935700(reinterpret_cast<void*>(rcx_minus50));
+    sub_e935700(static_cast<std::uint64_t>(rcx_minus50), rdx_minus38_plus1);
 
     // 0x6640675..0x664067d: basic block 54
     L_0x6640675:;
@@ -747,7 +747,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x9C) = dx_14;
     rdx_18 = reinterpret_cast<std::uintptr_t>(frame->local_18);
     *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0xA0) = rdx_18;
-    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0xA8) = rax_minus38;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rbx) + 0xA8) = reinterpret_cast<std::uintptr_t>(self) + 0x618;
     rcx_test = reinterpret_cast<TransactionObject*>(frame->local_0[0]);
     if (rcx_test == nullptr) {
         goto L_0x6640718;
@@ -769,8 +769,8 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     L_0x6640718:;
     frame->local_90 = reinterpret_cast<std::uintptr_t>(rbx);
     rdx_b0 = reinterpret_cast<std::uintptr_t>(frame->local_b0);
-    sub_a77be0(rdi, reinterpret_cast<void*>(rdx_b0));
-    sub_1771500(rdi, reinterpret_cast<void*>(rdx_b0), reinterpret_cast<void*>(frame->local_90));
+    sub_a77be0(rdi, &frame->local_b0);
+    sub_1771500(rdi, &frame->local_b0, &frame->local_90);
     rcx_90_ptr = reinterpret_cast<TransactionObject*>(frame->local_90);
     if (rcx_90_ptr == nullptr) {
         goto L_0x6640763;
@@ -779,8 +779,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
     // 0x6640752..0x6640763: basic block 60
     L_0x6640752:;
     vtable_rcx90 = *reinterpret_cast<void**>(rcx_90_ptr);
-    destructor_rcx90 = *reinterpret_cast<void (**)(void*)>(vtable_rcx90);
-    deleter_fn_local = *reinterpret_cast<DeleterFn*>(reinterpret_cast<std::uintptr_t>(vtable_rcx90) + 8);
+    deleter_fn_local = *reinterpret_cast<DeleterFn*>(vtable_rcx90);
     deleter_fn_local(rcx_90_ptr, 1);
 
     // 0x6640763..0x664076f: basic block 61
@@ -831,7 +830,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x66407bd..0x66407c2: basic block 67
     L_0x66407bd:;
-    sub_e935700(reinterpret_cast<void*>(rcx_minus10));
+    sub_e935700(static_cast<std::uint64_t>(rcx_minus10), rdx_8_plus1);
 
     // 0x66407c2..0x66407de: basic block 68
     L_0x66407c2:;
@@ -903,14 +902,15 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     // 0x6640880..0x664089a: basic block 79
     L_0x6640880:;
-    *reinterpret_cast<std::uint64_t*>(stack_frame + 0x20) = 0;
-    uef = *reinterpret_cast<UnhandledExceptionFilterFn*>(native::imageBase() + 0xF9A8C78);
-    uef(nullptr);
+    // 0x6640880: mov qword ptr [rsp+0x20], 0 -- 5th stack argument of the call through data slot 0xF9A8C78;
+    // rcx/rdx/r8/r9 are zeroed explicitly before the indirect call.
+    gameData<void (__fastcall*)(std::uint64_t, std::uint64_t, std::uint64_t,
+                                std::uint64_t, std::uint64_t)>(0xF9A8C78)(0, 0, 0, 0, 0);
 
     // 0x664089a..0x66408a1: basic block 80
     L_0x664089a:;
     sub_75720();
-    __debugbreak(); // int3 - unreachable
+    return output; // int3 - unreachable
 }
 
 } // namespace native::helpers

@@ -25,6 +25,8 @@ struct sub_e84ba30_rcx {
     std::uint8_t fb62178;   // // +0xb62178: std::uint8_t R  (R/W cited: 0xe84c415:R)
     std::uint8_t pad0xb62179[0x35fc577];   // +0xb62179..+0x415e6ef padding (no observed access)
     void* f415e6f0;   // // +0x415e6f0: void* R/W // vtable-call slot(s) slot 129  (R/W cited: 0xe84c40e:W, 0xe84c499:R)
+    std::uint8_t pad0x415e6f8[0x8];   // +0x415e6f8..+0x415e6ff padding (no observed access)
+    void* f415e700[0x32];   // // +0x415e700: void*[50] W  (R/W cited: 0xe84c458:W)
 };
 #pragma pack(pop)
 
@@ -485,7 +487,8 @@ static_assert(offsetof(sub_e84ba30_rcx, f80) == 0x80, "sub_0xe84ba30 rcx+0x80 fi
 static_assert(offsetof(sub_e84ba30_rcx, f408) == 0x408, "sub_0xe84ba30 rcx+0x408 field");
 static_assert(offsetof(sub_e84ba30_rcx, fb62178) == 0xb62178, "sub_0xe84ba30 rcx+0xb62178 field");
 static_assert(offsetof(sub_e84ba30_rcx, f415e6f0) == 0x415e6f0, "sub_0xe84ba30 rcx+0x415e6f0 field");
-static_assert(sizeof(sub_e84ba30_rcx) >= 0x415e6f8, "sub_0xe84ba30 rcx sizeof lower bound");
+static_assert(offsetof(sub_e84ba30_rcx, f415e700) == 0x415e700, "sub_0xe84ba30 rcx+0x415e700 field");
+static_assert(sizeof(sub_e84ba30_rcx) >= 0x415e890, "sub_0xe84ba30 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_e84ba30_rdx, f5c) == 0x5c, "sub_0xe84ba30 rdx+0x5c field");
 static_assert(offsetof(sub_e84ba30_rdx, f5e) == 0x5e, "sub_0xe84ba30 rdx+0x5e field");
@@ -728,8 +731,8 @@ static_assert(offsetof(sub_e84ba30_rsp, f658) == 0x658, "sub_0xe84ba30 rsp+0x658
 static_assert(offsetof(sub_e84ba30_rsp, f660) == 0x660, "sub_0xe84ba30 rsp+0x660 field");
 static_assert(sizeof(sub_e84ba30_rsp) >= 0x661, "sub_0xe84ba30 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): two args rcx (this), rdx (config struct), returns uintptr_t
+// Signature (x64 Microsoft ABI): two args rcx (this), rdx (config struct).
 // 0xe84ba30  push r15; 0xe84ba32  push r14; 0xe84ba34  push r13; 0xe84ba36  push r12
-uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config);
+void sub_e84ba30(void* self, const sub_e84ba30_rdx* config);
 
 } // namespace native::helpers

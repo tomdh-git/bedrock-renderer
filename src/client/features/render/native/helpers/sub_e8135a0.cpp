@@ -23,13 +23,27 @@ static_assert(offsetof(sub_e8135a0_rsp, f48) == 0x48, "sub_e8135a0 rsp+0x48 layo
 
 uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     sub_e8135a0_rsp stack{};          // rsp-relative scratch slots (0x20..0xE0)
+    // The listing's prologue is `push`x8 + `sub rsp,0x78`, so callee rsp =
+    // entry_rsp - 0xB8. Its stack reads therefore live at:
+    //   [rsp+0xE0] = entry_rsp + 0x68  (rsi input, read at 0xe8135cf)
+    //   [rsp+0x50] = entry_rsp - 0x68  (r13, read at 0xe8136fb)
+    //   [rsp+0x58] = entry_rsp - 0x60  (esi, read at 0xe8136f2)
+    // The last two are read (never written) on the bit-clear path, so they
+    // come from the caller's stack, not from zero-initialisation.
+    void* rsi_obj;
+    {
+        void** entry_rsp = reinterpret_cast<void**>(_AddressOfReturnAddress());
+        rsi_obj = entry_rsp[13];                          // callee [rsp+0xE0]
+        stack.f50 = entry_rsp[-13];                       // callee [rsp+0x50]
+        stack.f58 = *reinterpret_cast<std::uint32_t*>(    // callee [rsp+0x58]
+            &entry_rsp[-12]);
+    }
     auto* s = reinterpret_cast<sub_e8135a0_self*>(self);
     std::uint32_t i = static_cast<std::uint32_t>(idx);
     std::uint32_t off = i << 7;       // index * 0x80
     void** slot = reinterpret_cast<void**>(
         reinterpret_cast<char*>(self) + 0x9B2178 + off);
     std::uintptr_t ebx = reinterpret_cast<uintptr_t>(a4);  // r9d preserved across guarded calls
-    void* rsi_obj = stack.fe0;        // [rsp+0xE0] input
     sub_e8135a0_objA* objA = nullptr;
     sub_e8135a0_objB* objB = nullptr;
     sub_e8135a0_objC* objC = nullptr;
@@ -59,7 +73,6 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     L_0xe8135ca:;
     // 0xe8135ca..0xe8135e3  block 1
     stack.f3c = static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(a3));
-    rsi_obj = stack.fe0;
     if (i > 0xFFF) goto L_0xe8136bb;
     goto L_0xe8135e3;
 
@@ -106,7 +119,7 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     ebx = reinterpret_cast<uintptr_t>(a4);            // 0xe81367d  mov r9d,ebx
     goto L_0xe8136bb;
 
-    L_0xe813682:;
+    L_0xe813682:;;
     // 0xe813682..0xe8136bb  block 5
     {
         std::uint64_t* bf = reinterpret_cast<std::uint64_t*>(
@@ -120,7 +133,7 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
             reinterpret_cast<char*>(objA) + 0xa250);
         std::uint16_t counter = *ctr;
         *reinterpret_cast<std::uint16_t*>(
-            reinterpret_cast<char*>(objA) + 0x12458 + counter * 2) = static_cast<std::uint16_t>(1); // dx = 1
+            reinterpret_cast<char*>(objA) + 0x12458 + counter * 2) = static_cast<std::uint16_t>(idx); // dx = idx
         counter = static_cast<std::uint16_t>(counter + 1);
         *ctr = counter;
     }
@@ -132,8 +145,8 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     // 0xe8136bb..0xe81371a  block 6
     {
         auto* rs = reinterpret_cast<sub_e8135a0_rsi*>(rsi_obj);
-        std::uint32_t rsi_f8 = rs->f8;
-        if (reinterpret_cast<uintptr_t>(a4) < static_cast<uintptr_t>(rsi_f8))
+        ebx = static_cast<std::uintptr_t>(rs->f8);    // mov ebx,[rsi+8]
+        if (reinterpret_cast<uintptr_t>(a4) < ebx)
             ebx = reinterpret_cast<uintptr_t>(a4);    // cmovb ebx,r9d
     }
     r14 = reinterpret_cast<sub_e8135a0_rsi*>(rsi_obj)->f0;

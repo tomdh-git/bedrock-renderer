@@ -152,3 +152,9 @@ Control flow translated block-by-block matching the disassembly [0xbb3ccc0, 0xbb
 - 0xbb3cd84..0xbb3cd8c: cookie mismatch -> call __stack_chk_fail (boundary::sub_e951550)
 
 All instruction ranges covered; no __debugbreak or stubs remain.
+## Reversed source (complete)
+
+- Lift source: `src/client/features/render/native/helpers/sub_bb3ccc0.cpp` holds the complete body; `src/client/features/render/native/helpers/sub_bb3ccc0.h` holds the typed layouts with their offsetof static_assert checks (mirrored in the .cpp).
+- Argument 2 of sub_bc090b0 is the array header at `self + 8` (`0xbb3ccdb lea rdx,[rcx+8]`), not a stack copy.
+- Field at +0x10 is named f10 (the cited access is `0xbb3cd24 cmp rcx,[rdi+0x10]`).
+- The branch at `0xbb3cd36` falls through to the false-flag path when `cl && dl` is set, and takes the copy path otherwise.

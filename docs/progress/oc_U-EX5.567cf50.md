@@ -2,14 +2,16 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_567cf50.h (rewritten: named fields, real types, offsetof static_asserts, real signature)
-- src/client/features/render/native/helpers/sub_567cf50.cpp (lifted body, block-by-block, no __debugbreak, no return-0 placeholder)
-- docs/functions/567cf50.md (appended ## Reversed source (complete) section)
+src/client/features/render/native/helpers/sub_567cf50.h
+src/client/features/render/native/helpers/sub_567cf50.cpp
 
 ## LIFTCHECK
-GATE OK 0x567CF50 (cppsyntax OK, liftcheck OK)
+GATE OK 0x567CF50
 
 ## UNRESOLVED CALL
 none
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_567cf50.cpp. Its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_567cf50.h.
 
 CLOSES? YES

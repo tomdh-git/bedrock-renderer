@@ -11,7 +11,7 @@ namespace native::helpers {
 
 // Forward declarations of callees (signatures matched to call setup in the listing).
 uintptr_t sub_6760450(void*, void*);
-uintptr_t sub_56b8630(void*);
+uintptr_t sub_56b8630(void*, std::uintptr_t, std::uintptr_t, std::uintptr_t);
 uintptr_t sub_e869ff0(void*, void*);
 uintptr_t sub_bc35130(void*, void*, void*, void*);
 uintptr_t sub_568ad40(void*, void*);
@@ -156,7 +156,7 @@ uintptr_t sub_bc81a40(void* a1, void* a2, void* a3, void* a4) {
     // -> if *u8(a3+0x38) <=u 0x3 goto L_0xbc81c63
     // [open] translate statements for this block
     L_0xbc81a40:;
-    std::uint8_t frame[0x1000]{};
+    std::uint8_t* frame = reinterpret_cast<std::uint8_t*>(_AddressOfReturnAddress()) - 0xDD8;
     std::uint8_t* rbp = frame + 0x80;
     std::uintptr_t rbx = reinterpret_cast<std::uintptr_t>(a4);
     std::uintptr_t r14 = reinterpret_cast<std::uintptr_t>(a2);
@@ -187,11 +187,15 @@ uintptr_t sub_bc81a40(void* a1, void* a2, void* a3, void* a4) {
         *reinterpret_cast<u128*>(rbp + 0x6B0) = z;
     }
     *reinterpret_cast<std::uintptr_t*>(rbp + 0x6C0) = 0;
-    rax = *reinterpret_cast<std::uintptr_t*>(rbx + 0x10) -
-          *reinterpret_cast<std::uintptr_t*>(rbx + 8);
-    rax >>= 3;
+    rax = static_cast<std::uintptr_t>(
+        static_cast<std::int64_t>(
+            *reinterpret_cast<std::uintptr_t*>(rbx + 0x10) -
+            *reinterpret_cast<std::uintptr_t*>(rbx + 8)) >> 3);
+    rdx = 0xCCCCCCCCCCCCCCCDui64 * rax;
+    r8 = rbx + 8;
+    r9 = rbx + 0x10;
     rbp[0xD26] = 1;
-    sub_56b8630(reinterpret_cast<void*>(rbp + 0x6A8));
+    sub_56b8630(reinterpret_cast<void*>(rbp + 0x6A8), rdx, r8, r9);
     r14 = *reinterpret_cast<std::uintptr_t*>(rbp + 0xD80);
     *reinterpret_cast<void**>(rbp + 0x6C8) = *reinterpret_cast<void**>(rbx + 0x20);
     rbp[0x6E0] = 0xFF;

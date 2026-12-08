@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e878c80, reverse-engineered from the disassembly
@@ -9,16 +12,19 @@ namespace native::helpers {
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
 // Hash table structure (rcx = this)
+//   [rsi+0x18]  new bucket array pointer (8 bytes)
+//   [rsi+8]     old bucket array pointer (8 bytes)
+//   [rsi+0x30]  bucketMask (8 bytes, written as qword)
+//   [rsi+0x38]  bucket count / log2 indicator (8 bytes, written as qword)
 #pragma pack(push, 1)
 struct HashTable {
-    std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    void* buckets;               // +0x08: pointer to bucket array (array of ListHead, 16 bytes each)
-    std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    std::uint64_t newBucketsPtr; // +0x18: pointer to new bucket array (set by sub_42c180)
-    std::uint8_t pad0x20[0x10];  // +0x20..+0x2f padding (no observed access)
-    std::uint8_t bucketMask;     // +0x30: bucket count - 1 (mask for hash index)
-    std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
-    std::uint8_t bucketCountLog2; // +0x38: log2(bucket_count) (stored as power-of-2 indicator)
+    std::uint8_t pad0x00[0x8];     // +0x00..+0x07 padding (no observed access)
+    void* buckets;                 // +0x08: pointer to bucket array (array of ListHead, 16 bytes each)
+    std::uint8_t pad0x10[0x8];     // +0x10..+0x17 padding (no observed access)
+    void* newBucketsPtr;           // +0x18: pointer to new bucket array (set by sub_42c180)
+    std::uint8_t pad0x20[0x10];    // +0x20..+0x2f padding (no observed access)
+    std::uint64_t bucketMask;      // +0x30: bucket count - 1 (mask for hash index), written as qword
+    std::uint64_t bucketCountLog2; // +0x38: bucket count (power of 2), written as qword
 };
 #pragma pack(pop)
 
@@ -47,7 +53,7 @@ static_assert(offsetof(HashTable, buckets) == 0x8, "HashTable buckets field");
 static_assert(offsetof(HashTable, newBucketsPtr) == 0x18, "HashTable newBucketsPtr field");
 static_assert(offsetof(HashTable, bucketMask) == 0x30, "HashTable bucketMask field");
 static_assert(offsetof(HashTable, bucketCountLog2) == 0x38, "HashTable bucketCountLog2 field");
-static_assert(sizeof(HashTable) >= 0x39, "HashTable sizeof lower bound");
+static_assert(sizeof(HashTable) == 0x40, "HashTable sizeof");
 
 static_assert(offsetof(ListNode, next) == 0x0, "ListNode next field");
 static_assert(offsetof(ListNode, prev) == 0x8, "ListNode prev field");

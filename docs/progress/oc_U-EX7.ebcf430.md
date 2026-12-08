@@ -1,14 +1,13 @@
 ## NEXT
-done - sub_ebcf430 (0xebcf430, size 0x2a) lifted; liftcheck OK; unit complete.
+DONE
 
 ## FILES
-- docs/progress/oc_U-EX7.ebcf430.md (this result file)
-- docs/functions/ebcf430.md (dossier: identity, signature, register/argument map, phases, C-like statements, stack-slot table, callees, open questions, Reversed source (complete))
-- src/client/features/render/native/helpers/sub_ebcf430.h (SubEbcf430Frame layout constants + static_asserts, extern "C" signature)
-- src/client/features/render/native/helpers/sub_ebcf430.cpp (// LIFT 0xebcf430 size 0x2a 1.26.62.01 sub_ebcf430, verbatim quote block, lifted body with per-block range citations, LIFT_FN registration)
+src/client/features/render/native/helpers/sub_ebcf430.h
+src/client/features/render/native/helpers/sub_ebcf430.cpp
+docs/functions/ebcf430.md
 
 ## LIFTCHECK
-LIFTCHECK OK 0xebcf430
+GATE OK 0xEBCF430 (cppsyntax OK; liftcheck: all 8 call instructions quoted verbatim in the #if 0 listing)
 
 ## UNRESOLVED CALL
 none

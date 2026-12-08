@@ -4,7 +4,7 @@ namespace native::helpers {
 
 // Typed state layout(s) for sub_1999140, reverse-engineered from the disassembly
 // of [0x1999140, 0x1999381). Field f<hex> is at offset 0x<hex>. Offsets/widths come
-// straight from the instruction operands; field names/meanings are [open].
+// straight from the instruction operands.
 #pragma pack(push, 1)
 struct sub_1999140_rcx {
     float f0;
@@ -34,9 +34,6 @@ struct sub_1999140_rcx {
 };
 #pragma pack(pop)
 
-// rdx holds a1; r8 holds a2. cmova can make a computed pointer select a1 (rdx)
-// when the compared value is negative, so both structs declare the offsets that
-// may be read through the computed pointer (+4, +8).
 #pragma pack(push, 1)
 struct sub_1999140_rdx {
     float f0;

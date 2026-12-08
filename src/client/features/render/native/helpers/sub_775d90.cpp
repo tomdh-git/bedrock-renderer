@@ -20,6 +20,12 @@ LIFT_FN(sub_775d90, "sub_775d90", 0x775d90, sub_775d90, nullptr);
 // Ranges: every instruction of [0x775d90, 0x775e45) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
+// sub_12b4a0 is a game function not in the lift set. Per the listing, at the call site:
+//   rcx = out   (sub_775d90_rdx*, set at 0x775da8 and never clobbered)
+//   rdx = &count (std::intptr_t*, lea rdx,[rbp-0x18] at 0x775dde)
+//   return value unused.
+extern "C" void sub_12b4a0(sub_775d90_rdx* out, std::intptr_t* count);
+
 sub_775d90_rdx* sub_775d90(sub_775d90_rcx* self, sub_775d90_rdx* out) {
     // 0x775d90..0x775dd8: basic block 0
     // 0x775d90  push rbp
@@ -71,17 +77,14 @@ sub_775d90_rdx* sub_775d90(sub_775d90_rcx* self, sub_775d90_rdx* out) {
     // fallthrough to block 2
     // 0x775dde..0x775df4: basic block 2
     // 0x775dde  lea rdx,[rbp-0x18]             ; rdx = &local_0x18
-    // 0x775de2  call 0x12B4A0                  ; sub_12b4a0(&local_0x18)
+    // 0x775de2  call 0x12B4A0                  ; sub_12b4a0(out=rcx, &local_0x18=rdx)
     // 0x775de7  nop
     // 0x775de8  mov rdi,[rsi+0x20]             ; rdi = self+0x20
     // 0x775dec  mov rbx,[rsi+0x28]             ; rbx = self+0x28
     // 0x775df0  mov rcx,[rbp-8]                ; rcx = out
     // -> if fallthrough goto L_0x775df4
     L_0x775dde:;
-    {
-        static const ::native::Boundary<void, std::intptr_t*> sub_12b4a0{"sub_12b4a0"};
-        sub_12b4a0(&local_0x18);
-    }
+    sub_12b4a0(a1, &local_0x18);               // 0x775de2  call 0x12B4A0  (rcx=a1=out, rdx=&local_0x18)
     rdi = a0->f20;                             // 0x775de8  mov rdi,[rsi+0x20]
     rbx = a0->f28;                             // 0x775dec  mov rbx,[rsi+0x28]
     a1 = out;                                  // 0x775df0  mov rcx,[rbp-8]  (= out)
@@ -158,17 +161,16 @@ sub_775d90_rdx* sub_775d90(sub_775d90_rcx* self, sub_775d90_rdx* out) {
     L_0x775e32:;
     return a1;                                 // 0x775e32  mov rax,rcx ; ret
     // 0x775e3e..0x775e45: basic block 11
-    // 0x775e3e  call 0x75B60                   ; sub_75b60()
+    // 0x775e3e  call 0x75B60                   ; sub_75b60()  (overflow/terminate path)
     // 0x775e43  nop
-    // 0x775e44  int3                           ; debugger trap
+    // 0x775e44  int3                           ; debugger trap; sub_75b60 does not return
     // -> unreachable
     L_0x775e3e:;
     {
         static const ::native::Boundary<void> sub_75b60{"sub_75b60"};
         sub_75b60();                           // 0x775e3e  call 0x75B60
     }
-    __debugbreak();                            // 0x775e44  int3
-    return a1;                                 // unreachable
+    return a1;                                 // unreachable: sub_75b60 is the overflow terminator
 }
 
 } // namespace native::helpers

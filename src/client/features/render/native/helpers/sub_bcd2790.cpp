@@ -6,6 +6,7 @@
 namespace native::helpers {
 
 static_assert(offsetof(RenderResourceState, bufferPtr) == 0x40, "state+0x40 field");
+static_assert(offsetof(RenderResourceState, pad0x48) == 0x48, "state+0x48 field");
 static_assert(offsetof(RenderResourceState, bufferSize) == 0x50, "state+0x50 field");
 static_assert(offsetof(RenderResourceState, bufferEnd) == 0x58, "state+0x58 field");
 static_assert(offsetof(RenderResourceState, emptyFlag) == 0x80, "state+0x80 field");
@@ -48,12 +49,13 @@ uintptr_t sub_bcd2790(void* self) {
     // 0xbcd27ba  lea rax,[rsi+0x40]
     // 0xbcd27be  mov [rbp-0x30],rax
     // 0xbcd27c2  xorps xmm0,xmm0
-    // 0xbcd27c5  movups [rsi+0x40],xmm0
+    // 0xbcd27c5  movups [rsi+0x40],xmm0       ; zeroes +0x40..+0x4F (bufferPtr + pad0x48)
     // 0xbcd27c9  mov qword ptr [rsi+0x50],0
     // 0xbcd27d1  mov qword ptr [rsi+0x58],0xF
     // 0xbcd27d9  mov byte ptr [rsi+0x80],0
     // 0xbcd27e0  mov qword ptr [rsi+0x88],0
     state->bufferPtr = nullptr;
+    state->pad0x48 = 0;
     state->bufferSize = 0;
     state->bufferEnd = 0xF;
     state->emptyFlag = 0;

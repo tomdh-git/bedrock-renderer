@@ -145,8 +145,10 @@ namespace native {
 // sub_bc61560 (0xbc61560, lift set, "custom item submit (key bit 53)") - lifted by its own
 // unit (D2 dossier). Forward-declared here with the exact ABI seen at the tail call of
 // sub_bc04270: RCX = *(void**)(TaskNode*)(a1+0x8) + 0x10, RDX = u16 at (a1+0x8)+8
-// (zero-extended), R8 = 0xBC04530 (sub_bc04530), R9 = a0. Returns void: all its exit
-// paths end in ret/jmp without a computed value [V].
+// (zero-extended), R8 = native::imageBase() + 0xBC04530 (the address of sub_bc04530, an
+// address in the game - never the bare RVA), R9 = a0. One parameter per register the
+// callee reads (rcx, rdx, r8, r9) - four parameters, no leftover/skipped register [V].
+// Returns void: all its exit paths end in ret/jmp without a computed value [V].
 void sub_bc61560(void* a0, std::uint16_t a1, void* a2, void* a3);
 
 // Exact x64 Microsoft ABI mirror of the original: RCX = a0 (PassDst*), RDX = a1 (PassSrc*),

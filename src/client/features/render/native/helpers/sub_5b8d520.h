@@ -99,7 +99,7 @@ extern "C" void sub_e935740(void* func_ptr);
 extern "C" void sub_e938d70(std::uint32_t* counter);
 
 // Callee declarations (already lifted)
-void sub_39a7d40(void* dest, void* src, std::uint8_t* out_flag);
+std::uint8_t sub_39a7d40(void* a, void* src, void* dest);
 void sub_77a2500(void* data_ptr, void* buffer);
 std::uint64_t sub_2fe330(void* data_ptr, void* buffer, void* rbp_frame, std::uint8_t flag);
 

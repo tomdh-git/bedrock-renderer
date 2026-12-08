@@ -75,6 +75,7 @@ uintptr_t sub_bb47d30(void* self) {
     L_0xbb47d5c:;
     rdx = *(uint8_t**)(rcx + 0x10);
     r9 = *(uint8_t**)(rcx + 0x18);
+    cur_r9 = r9;
     if (rdx == r9) goto L_0xbb47d50;
     goto L_0xbb47d70;
 
@@ -132,16 +133,14 @@ uintptr_t sub_bb47d30(void* self) {
     {
         uint8_t* rax_b = *(uint8_t**)((uint8_t*)r8 + 0xA78);
         r8 = (uint8_t*)((uint8_t*)r8 + 0x9D0);
-        uint8_t* rdx_b = rax_b;
+        uint8_t* rdx_b = *(uint8_t**)rax_b;
         rdx_b += 0x40;
 
-        uint8_t local_2e = 0;
-        uintptr_t local_30 = 0;
-        uintptr_t local_38 = 0;
-        sub_bc0e8f0(&local_30, (void*)rdx_b, (void*)r8, (void*)&local_2e);
+        std::uint8_t frame[0x58] = {};
+        sub_bc0e8f0(frame + 0x30, (void*)rdx_b, (void*)r8, (void*)(frame + 0x2e));
 
-        rax = (uint8_t*)(uintptr_t)local_30;
-        rcx = (uint8_t*)(uintptr_t)local_38;
+        rax = (uint8_t*)(uintptr_t)*(std::uint64_t*)(frame + 0x40);
+        rcx = (uint8_t*)(uintptr_t)*(std::uint64_t*)(frame + 0x48);
     }
     if (rax == rcx) goto L_0xbb47e37;
 

@@ -182,8 +182,8 @@ static_assert(offsetof(sub_e812740_rsp, f110) == 0x110, "sub_0xe812740 rsp+0x110
 static_assert(sizeof(sub_e812740_rsp) >= 0x118, "sub_0xe812740 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). Argument/return types inferred from the listing.
-uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
-                      void* s78, void* s80, void* sF0, std::uint16_t sF8,
+extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
+                      void* s78, void* s80, void* sF0, void* sF8,
                       std::uint32_t s100, std::uint32_t s108, void* s110);
 
 } // namespace native::helpers

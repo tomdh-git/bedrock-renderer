@@ -1,14 +1,16 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
-// Typed state layout(s) for sub_5679f20, reverse-engineered from the disassembly
-// of [0x5679f20, 0x567a037), Minecraft Windows 1.26.62.01. Offsets and widths
-// come straight from the instruction operands; field names state the role the
-// instructions prove for each slot. One struct per base register that is
-// dereferenced. The struct is packed (#pragma pack(1)) so every declared field
-// sits exactly at its observed offset and offsetof() matches it. The real object
-// may have compiler-inserted alignment padding, so sizeof is a lower bound.
+// Typed state layout(s) for sub_5679f20, read from the instruction operands of
+// [0x5679f20, 0x567a037). Field names state the role the code proves. One struct
+// per base register that is dereferenced. The struct is packed (#pragma pack(1))
+// so every declared field sits exactly at its observed offset and offsetof()
+// matches it. The real object may have compiler-inserted alignment padding, so
+// sizeof is a lower bound.
 
 // Struct for base register rcx (the 'self' object, dereferenced in this function).
 #pragma pack(push, 1)
@@ -25,24 +27,9 @@ struct sub_5679f20_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (the value of rcx->f28 used as a memory base).
-#pragma pack(push, 1)
-struct sub_5679f20_rdx {
-    void* f0;                 // +0x00: void* W (R/W cited: 0x5679f7d:W, 8-byte store)
-};
-#pragma pack(pop)
-
-// Struct for base register rax (scratch base: node object and allocator vtable).
-#pragma pack(push, 1)
-struct sub_5679f20_rax {
-    std::uint64_t f0;         // +0x00: std::uint64_t R/W  (node+0: zeroed, then vtable pointer)
-    void* f8;                 // +0x08: void* R            (allocator vtable slot 8)
-};
-#pragma pack(pop)
-
 // Struct for base register rbx (node being filled in at rcx->f40).
 #pragma pack(push, 1)
-struct sub_5679f20_rbx {
+struct sub_5679f20_node {
     std::uint64_t f0;         // +0x00: std::uint64_t W    (rcx->f50)
     void* f8;                 // +0x08: void* W            (saved node pointer)
     std::uint8_t pad0x10[0x30]; // +0x10..+0x3f padding (no observed access)
@@ -52,11 +39,22 @@ struct sub_5679f20_rbx {
 };
 #pragma pack(pop)
 
+// Struct for base register rax (allocator vtable slot 8).
+#pragma pack(push, 1)
+struct sub_5679f20_rax {
+    void* f0;                 // +0x00: void* R            (allocator vtable pointer)
+    void* f8;                 // +0x08: void* R            (allocator vtable slot 8)
+};
+#pragma pack(pop)
+
 // Struct for base register rsp (stack frame slots).
 #pragma pack(push, 1)
 struct sub_5679f20_rsp {
     std::uint8_t pad0x00[0x20]; // +0x00..+0x1f padding (no observed access)
     void* f20;                // +0x20: void* W (saved node pointer, 8-byte store)
+    std::uint8_t pad0x28[0x18]; // +0x28..+0x3f padding (no observed access)
+    void* f40;                // +0x40: void* W (sub_567a7b0 arg slot 2: &count)
+    void* f48;                // +0x48: void* W (sub_567a7b0 arg slot 1: &saved)
 };
 #pragma pack(pop)
 
@@ -69,21 +67,20 @@ static_assert(offsetof(sub_5679f20_rcx, f48) == 0x48, "sub_0x5679f20 rcx+0x48 fi
 static_assert(offsetof(sub_5679f20_rcx, f50) == 0x50, "sub_0x5679f20 rcx+0x50 field");
 static_assert(sizeof(sub_5679f20_rcx) >= 0x58, "sub_0x5679f20 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_5679f20_rdx, f0) == 0x0, "sub_0x5679f20 rdx+0x0 field");
-static_assert(sizeof(sub_5679f20_rdx) >= 0x8, "sub_0x5679f20 rdx sizeof lower bound");
+static_assert(offsetof(sub_5679f20_node, f0) == 0x0, "sub_0x5679f20 node+0x0 field");
+static_assert(offsetof(sub_5679f20_node, f8) == 0x8, "sub_0x5679f20 node+0x8 field");
+static_assert(offsetof(sub_5679f20_node, f40) == 0x40, "sub_0x5679f20 node+0x40 field");
+static_assert(offsetof(sub_5679f20_node, f48) == 0x48, "sub_0x5679f20 node+0x48 field");
+static_assert(sizeof(sub_5679f20_node) >= 0x4c, "sub_0x5679f20 node sizeof lower bound");
 
 static_assert(offsetof(sub_5679f20_rax, f0) == 0x0, "sub_0x5679f20 rax+0x0 field");
 static_assert(offsetof(sub_5679f20_rax, f8) == 0x8, "sub_0x5679f20 rax+0x8 field");
 static_assert(sizeof(sub_5679f20_rax) >= 0x10, "sub_0x5679f20 rax sizeof lower bound");
 
-static_assert(offsetof(sub_5679f20_rbx, f0) == 0x0, "sub_0x5679f20 rbx+0x0 field");
-static_assert(offsetof(sub_5679f20_rbx, f8) == 0x8, "sub_0x5679f20 rbx+0x8 field");
-static_assert(offsetof(sub_5679f20_rbx, f40) == 0x40, "sub_0x5679f20 rbx+0x40 field");
-static_assert(offsetof(sub_5679f20_rbx, f48) == 0x48, "sub_0x5679f20 rbx+0x48 field");
-static_assert(sizeof(sub_5679f20_rbx) >= 0x4c, "sub_0x5679f20 rbx sizeof lower bound");
-
 static_assert(offsetof(sub_5679f20_rsp, f20) == 0x20, "sub_0x5679f20 rsp+0x20 field");
-static_assert(sizeof(sub_5679f20_rsp) >= 0x28, "sub_0x5679f20 rsp sizeof lower bound");
+static_assert(offsetof(sub_5679f20_rsp, f40) == 0x40, "sub_0x5679f20 rsp+0x40 field");
+static_assert(offsetof(sub_5679f20_rsp, f48) == 0x48, "sub_0x5679f20 rsp+0x48 field");
+static_assert(sizeof(sub_5679f20_rsp) >= 0x50, "sub_0x5679f20 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). rcx = self object; return value is the allocated
 // node (rdi at 0x567a01a).

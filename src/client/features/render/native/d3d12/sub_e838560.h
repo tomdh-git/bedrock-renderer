@@ -1,80 +1,112 @@
 #pragma once
 
+#include <cstdint>
 
-namespace native {
+namespace native { namespace d3d12 {
 
 // Layout recovered from the disassembly of 0xe838560 (size 0x8fb, 1.26.62.01).
-// This function manages a ring-buffer / queue structure with multiple head/tail pointers,
-// a capacity mask, and per-element storage. It takes a context pointer in rcx.
-// Every offset below is an instruction [reg+off] seen in the listing [V].
+// This function is a method on RendererContextD3D12 (this pointer in RCX).
+// Only fields actually accessed by the function are listed; unknown gaps are padding.
 
-// One element of the array at context+0x20. Stride implied by [rax+r12*8] indexing.
-struct E838560Element {
-    void*        field00;      // +0x00  written: mov [rax],r15/r14
-    void*        field08;      // +0x08  written: mov [rax+8],r14/rbx
-    __m128       field10;      // +0x10  written: movups [rax+0x10],xmm0
-    __m128       field20;      // +0x20  written: movups [rax+0x20],xmm1
+// Global data slot used for the indirect allocator call [V]:
+//   mov rcx,[0x1233E1A8] ; mov rax,[rcx] ; mov rax,[rax+8] ; call qword ptr [0xF99FFA0]
+static constexpr std::uintptr_t kGblAllocatorObj = 0x1233E1A8u; // object whose vtable[1] is called
+
+// Ctx fields accessed [V]:
+static constexpr std::size_t kCtx_f00  = 0x00; // R: mov r15,[rsi]
+static constexpr std::size_t kCtx_f08  = 0x08; // R/W: lock inc dword ptr [rcx+8] (shared_ptr control block)
+static constexpr std::size_t kCtx_f18  = 0x18; // R: lea rcx,[rsi+0x18] (passed to sub_6b35400)
+static constexpr std::size_t kCtx_f20  = 0x20; // R: Entry** array base
+static constexpr std::size_t kCtx_f28  = 0x28; // R: capacity (u64)
+static constexpr std::size_t kCtx_f30  = 0x30; // R/W: mask (u64)
+static constexpr std::size_t kCtx_f38  = 0x38; // R/W: counter (u64)
+static constexpr std::size_t kCtx_f40  = 0x40; // R/W: tested null, xchg'd at exit
+static constexpr std::size_t kCtx_f48  = 0x48; // R/W
+static constexpr std::size_t kCtx_f50  = 0x50; // R/W
+static constexpr std::size_t kCtx_f58  = 0x58; // R/W: xchg'd
+static constexpr std::size_t kCtx_f60  = 0x60; // R/W
+static constexpr std::size_t kCtx_f68  = 0x68; // R/W: set to 0
+static constexpr std::size_t kCtx_f70  = 0x70; // R/W: xchg'd
+static constexpr std::size_t kCtx_f78  = 0x78; // R/W: lock add (atomic u64)
+static constexpr std::size_t kCtx_f88  = 0x88; // R
+
+static_assert(kCtx_f08 - kCtx_f00 == 0x08, "e838560: f08 follows f00");
+static_assert(kCtx_f18 - kCtx_f08 == 0x10, "e838560: f18 follows f08");
+static_assert(kCtx_f20 - kCtx_f18 == 0x08, "e838560: f20 follows f18");
+static_assert(kCtx_f28 - kCtx_f20 == 0x08, "e838560: f28 follows f20");
+static_assert(kCtx_f30 - kCtx_f28 == 0x08, "e838560: f30 follows f28");
+static_assert(kCtx_f38 - kCtx_f30 == 0x08, "e838560: f38 follows f30");
+static_assert(kCtx_f40 - kCtx_f38 == 0x08, "e838560: f40 follows f38");
+static_assert(kCtx_f48 - kCtx_f40 == 0x08, "e838560: f48 follows f40");
+static_assert(kCtx_f50 - kCtx_f48 == 0x08, "e838560: f50 follows f48");
+static_assert(kCtx_f58 - kCtx_f50 == 0x08, "e838560: f58 follows f50");
+static_assert(kCtx_f60 - kCtx_f58 == 0x08, "e838560: f60 follows f58");
+static_assert(kCtx_f68 - kCtx_f60 == 0x08, "e838560: f68 follows f60");
+static_assert(kCtx_f70 - kCtx_f68 == 0x08, "e838560: f70 follows f68");
+static_assert(kCtx_f78 - kCtx_f70 == 0x08, "e838560: f78 follows f70");
+static_assert(kCtx_f88 - kCtx_f78 == 0x10, "e838560: f88 follows f78");
+
+// Forward-declare Entry before Ctx so Ctx can reference Entry*.
+struct Entry;
+
+// Ctx layout (minimum, fields we touch at asserted offsets)
+struct Ctx {
+    void*               f00;   // +0x00
+    void*               f08;   // +0x08 shared_ptr control block
+    std::uint8_t        pad10[8];    // +0x10
+    void*               f18;   // +0x18 STL container object
+    Entry**             f20;   // +0x20 array of Entry*
+    std::uint64_t       f28;   // +0x28 capacity
+    std::uint64_t       f30;   // +0x30 mask
+    std::uint64_t       f38;   // +0x38 counter
+    void*               f40;   // +0x40
+    void*               f48;   // +0x48
+    void*               f50;   // +0x50
+    void*               f58;   // +0x58
+    void*               f60;   // +0x60
+    void*               f68;   // +0x68
+    void*               f70;   // +0x70
+    std::uint64_t       f78;   // +0x78 atomic add (lock add qword)
+    std::uint8_t        pad80[8]; // +0x80
+    void*               f88;   // +0x88
 };
-static_assert(sizeof(E838560Element) == 0x30, "e838560: element size is 0x30 (two __m128 at +0x10/+0x20)");
-static_assert(offsetof(E838560Element, field00) == 0x00, "e838560: field00 at +0x00");
-static_assert(offsetof(E838560Element, field08) == 0x08, "e838560: field08 at +0x08");
-static_assert(offsetof(E838560Element, field10) == 0x10, "e838560: field10 at +0x10");
-static_assert(offsetof(E838560Element, field20) == 0x20, "e838560: field20 at +0x20");
+// sizeof(Ctx) is exactly 0x90 for the fields up to 0x88 (the game's struct may be larger).
+static_assert(sizeof(Ctx) == 0x90, "e838560: Ctx size");
 
-// The context object (self / rcx). Only the fields 0xe838560 touches are named:
-// Using #pragma pack(1) to guarantee exact layout matching the binary.
-#pragma pack(push, 1)
-struct E838560Context {
-    void*              begin;           // +0x00
-    void*              refObj;          // +0x08
-    std::uint8_t       pad0[8];         // +0x10..0x18 (8 bytes padding)
-    void*              vtableObj;       // +0x18
-    void*              arrayPtr;        // +0x20
-    std::uint64_t      capacityMask;    // +0x28
-    std::uint64_t      indexMask;       // +0x30
-    std::uint64_t      counter;         // +0x38
-    void*              ptr40;           // +0x40
-    std::uint64_t      val48;           // +0x48
-    std::uint64_t      val50;           // +0x50
-    std::uint64_t      val58;           // +0x58
-    std::uint64_t      val60;           // +0x60
-    std::uint64_t      val68;           // +0x68
-    std::uint64_t      val70;           // +0x70
-    std::uint64_t      val78;           // +0x78
-    std::uint8_t       pad1[8];         // +0x80..0x88 (8 bytes padding)
-    std::uint64_t      val88;           // +0x88
+// Entry layout (0x30 bytes, matches mov edx,0x30 allocation size) [V]:
+struct alignas(16) Entry {
+    void* f00;   // +0x00
+    void* f08;   // +0x08
+    void* f10;   // +0x10
+    void* f18;   // +0x18
+    void* f20;   // +0x20
+    void* f28;   // +0x28
 };
-#pragma pack(pop)
-static_assert(offsetof(E838560Context, begin)        == 0x00, "e838560: begin at +0x00");
-static_assert(offsetof(E838560Context, refObj)       == 0x08, "e838560: refObj at +0x08");
-static_assert(offsetof(E838560Context, vtableObj)    == 0x18, "e838560: vtableObj at +0x18");
-static_assert(offsetof(E838560Context, arrayPtr)     == 0x20, "e838560: arrayPtr at +0x20");
-static_assert(offsetof(E838560Context, capacityMask) == 0x28, "e838560: capacityMask at +0x28");
-static_assert(offsetof(E838560Context, indexMask)    == 0x30, "e838560: indexMask at +0x30");
-static_assert(offsetof(E838560Context, counter)      == 0x38, "e838560: counter at +0x38");
-static_assert(offsetof(E838560Context, ptr40)        == 0x40, "e838560: ptr40 at +0x40");
-static_assert(offsetof(E838560Context, val48)        == 0x48, "e838560: val48 at +0x48");
-static_assert(offsetof(E838560Context, val50)        == 0x50, "e838560: val50 at +0x50");
-static_assert(offsetof(E838560Context, val58)        == 0x58, "e838560: val58 at +0x58");
-static_assert(offsetof(E838560Context, val60)        == 0x60, "e838560: val60 at +0x60");
-static_assert(offsetof(E838560Context, val68)        == 0x68, "e838560: val68 at +0x68");
-static_assert(offsetof(E838560Context, val70)        == 0x70, "e838560: val70 at +0x70");
-static_assert(offsetof(E838560Context, val78)        == 0x78, "e838560: val78 at +0x78");
-static_assert(offsetof(E838560Context, val88)        == 0x88, "e838560: val88 at +0x88");
-static_assert(sizeof(E838560Context) == 0x90, "e838560: context footprint touched up to +0x90");
+static_assert(sizeof(Entry) == 0x30, "e838560: Entry size");
+static_assert(offsetof(Entry, f00) == 0x00, "e838560: Entry f00");
+static_assert(offsetof(Entry, f08) == 0x08, "e838560: Entry f08");
+static_assert(offsetof(Entry, f10) == 0x10, "e838560: Entry f10");
+static_assert(offsetof(Entry, f18) == 0x18, "e838560: Entry f18");
+static_assert(offsetof(Entry, f20) == 0x20, "e838560: Entry f20");
+static_assert(offsetof(Entry, f28) == 0x28, "e838560: Entry f28");
 
-// Read-only data / globals referenced by the function [V]: game globals are read with
-// native::gameData<T>(rva) in the lift; raw addresses are never used as pointers.
-static constexpr std::uintptr_t kSub6B35400   = 0x6B35400u;  // call 0x6B35400 (boundary: sub_6b35400)
-static constexpr std::uintptr_t kSub9BC830    = 0x9BC830u;   // call 0x9BC830 (boundary: sub_9bc830)
+// 0x6b35400: STL boundary (native_boundary.tsv row 0x6b35400, class=stl).
+// Called with rcx = &Ctx::f18, rdx = a leftover value and r8 = a leftover value
+// (the STL callee reads all three). Return value unused.
+extern "C" void sub_6b35400(void* container, std::uintptr_t rdxLeftover, std::uintptr_t r8Leftover);
 
-// vtable byte offsets read before each guarded call (slot index = offset / 8) [V].
-static constexpr std::uintptr_t kVslot6B35400 = 0x00u; // 0xe8386df/7f3/8e7/aeb/c11/d2c lea rcx,[rsi+0x18] -> call 0x6B35400 via [rcx] (slot 0)
-static constexpr std::uintptr_t kVslotAlloc   = 0x30u; // 0xe838725/838/92c/a2c/b31/c57/d72 mov rax,[rax+8] -> call qword ptr [rax+0x30] (slot 6)
-static_assert(kVslot6B35400 / 8 == 0x00u, "e838560: vtable slot 0x00 = index 0");
-static_assert(kVslotAlloc   / 8 == 0x06u, "e838560: vtable slot 0x30 = index 6");
+// 0x9bc830: alloc boundary (native_boundary.tsv row 0x9bc830, class=alloc).
+// Called with ecx = size (0x30). Returns pointer in rax.
+extern "C" void* sub_9bc830(std::uint32_t size);
 
-// x64 Microsoft ABI: rcx = context. Return: void. [V]
-extern "C" void sub_e838560(E838560Context* ctx);
+// Indirect call through data slot 0xF99FFA0 (compiler indirect-call guard,
+// vendor thunk sub_eea6040). Per the indirect-call hard rule we call the
+// function pointer loaded from the vtable at call time, not the thunk.
+// Vtable slot 1 of the object at kGblAllocatorObj, called as (this, size).
+using AllocFn = void* (*)(void* allocThis, std::uint32_t size);
 
-} // namespace native
+// Forward declaration of the lifted function. The second parameter holds the
+// entry value of RDX, which survives as a leftover into some sub_6b35400 calls.
+extern "C" void sub_e838560(void* thisPtr, std::uintptr_t rdxEntry, std::uintptr_t r8Entry);
+
+} } // namespace native::d3d12

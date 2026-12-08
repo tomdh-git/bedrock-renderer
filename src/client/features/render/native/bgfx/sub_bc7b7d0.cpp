@@ -9,12 +9,13 @@ namespace native::bgfx {
 namespace {
 
 
-// The three external callees are import thunks (jmp qword ptr [data slot]):
+// The two import-thunk callees (jmp qword ptr [data slot]):
 //   0xEEC75A0 = jmp qword ptr [0xF9A8E60]   (float (float))   called 0xbc7b839, 0xbc7b8fd
 //   0xEEC73F0 = jmp qword ptr [0xF9A8E08]   (float (float))   called 0xbc7b86a, 0xbc7b925
-//   0x78ed0   = sub rsp,0x28 / call [0xF9A8CF0] / int3        (noreturn crt) called 0xbc7ba55
 // Per hard rule 69 (call [0xRVA] through a forwarder is not a blocker) the pointer is
 // read from the slot at every call, exactly what the CPU does through the thunk.
+// 0x78ed0 is not read here: it is a boundary crt callee (docs/data/native_boundary.tsv
+// line 11) called directly, see sub_78ed0() below and the header.
 inline float (*thunkEec75a0())(float) {
     return reinterpret_cast<float (*)(float)>(
         *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaSlotEec75a0));
@@ -22,11 +23,6 @@ inline float (*thunkEec75a0())(float) {
 inline float (*thunkEec73f0())(float) {
     return reinterpret_cast<float (*)(float)>(
         *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaSlotEec73f0));
-}
-[[noreturn]] inline void noreturn78ed0() {  // 0x78ed0 callee (noreturn crt thunk)
-    reinterpret_cast<void (*)()>(
-        *reinterpret_cast<std::uintptr_t*>(imageBase() + kRvaSlot78ed0))();
-    __debugbreak();  // 0xbc7ba5a  int3  - traps only if the noreturn thunk returns
 }
 
 // Const game data, read at each use (same address as the original's rip-relative read).
@@ -54,6 +50,7 @@ inline __m128 rowVec(const CascadedTableRow* t, std::int64_t idx) {
 
 float* sub_bc7b7d0(float* out, const float* in) {
     const float inX = in[0];          // 0xbc7b81d  movss xmm9,[rdx]           R in+0x0
+    const float inZ = in[3];          // 0xbc7b9ad  movss xmm2,[rdi+0xC]        R in+0xC (3 floats = 12 bytes)
 
     // 0xbc7b7d0..0xbc7b864: v = inX/C1*C2, then a = thunk75a0(v), idxA = rnd(a)
     float v = inX / dataF(kRvaDivC1) * dataF(kRvaMulC2);  // 0xbc7b826 divss xmm6,[0xEFD32AC]
@@ -65,12 +62,14 @@ float* sub_bc7b7d0(float* out, const float* in) {
     // 0xbc7b867..0xbc7b899: check idxA, then idxB = rnd(b), check idxB
     if (idxA >= kIndexLimit) {                            // 0xbc7b86f  cmp rbx,0x65
                                                             // 0xbc7b873  jae  0xBC7BA55
-        noreturn78ed0();                                  // 0xbc7ba55  call 0x78ED0 ; 0xbc7ba5a  int3
+        sub_78ed0();
+        __debugbreak();                                  // 0xbc7ba55  call 0x78ED0 ; 0xbc7ba5a  int3
     }
     const std::int64_t idxB = rnd(b);                     // 0xbc7b879..0xbc7b892       rax = rnd(b)
     if (idxB >= kIndexLimit) {                            // 0xbc7b895  cmp rax,0x65
                                                             // 0xbc7b899  jae  0xBC7BA55
-        noreturn78ed0();
+        sub_78ed0();
+        __debugbreak();
     }
 
     // 0xbc7b89f..0xbc7b8c1: table row selection (rcx = idxA*3, rax = idxB*3)
@@ -96,14 +95,16 @@ float* sub_bc7b7d0(float* out, const float* in) {
     const std::int64_t idxD = rnd(d);                     // 0xbc7b906..0xbc7b91f        rbx = rnd(d)
     if (idxD >= kIndexLimit) {                            // 0xbc7b92a  cmp rbx,0x65
                                                             // 0xbc7b92e  jae  0xBC7BA55
-        noreturn78ed0();
+        sub_78ed0();
+        __debugbreak();
     }
     // 0xbc7b922..0xbc7b954: e = thunk73f0(blended), idxE = rnd(e), check idxE
     const float e = thunkEec73f0()(blended);              // 0xbc7b925  call 0xEEC73F0
     const std::int64_t idxE = rnd(e);                     // 0xbc7b934..0xbc7b94d        rdx = rnd(e)
     if (idxE >= kIndexLimit) {                            // 0xbc7b950  cmp rdx,0x65
                                                             // 0xbc7b954  jae  0xBC7BA55
-        noreturn78ed0();
+        sub_78ed0();
+        __debugbreak();
     }
 
     // 0xbc7b95a..0xbc7b9c0: z term
@@ -117,13 +118,12 @@ float* sub_bc7b7d0(float* out, const float* in) {
         t2[idxD].f8 * c4blendD + t2[idxE].f8 * blendMinusD;  // 0xbc7b99f..0xbc7b9a9 T2 rows
     z += dataF(kRvaC5);                                     // 0xbc7b9b2 addss xmm10,[0xF449710]
     z += w;                                                 // 0xbc7b9bb addss xmm10,xmm3
-    const float inZ = in[0x0C];                             // 0xbc7b9ad movss xmm2,[rdi+0xC]  R in+0xC
     z += inZ;                                               // 0xbc7b9c0 addss xmm10,xmm2
 
     // 0xbc7b9c5..0xbc7ba04: xy term, then stores out[0..8), out[8..0xC)
     const __m128 c6 = _mm_loadu_ps(
         reinterpret_cast<const float*>(imageBase() + kRvaC6)); // 0xbc7b9f1 addps xmm0,[0xF449720]
-    __m128 xy = _mm_mul_ps(_mm_set1_ps(e), rowVec(t1, idxA));  // 0xbc7b9cd shufps xmm0,xmm0,0
+    __m128 xy = _mm_mul_ps(_mm_set1_ps(dataF(kRvaC4) - vma), rowVec(t1, idxA));  // 0xbc7b9cd shufps xmm0,xmm0,0 (xmm0 = C4 - vma at this point, NOT e)
                                                             // 0xbc7b9d1 mulps xmm0,xmm11
     xy = _mm_add_ps(xy,                                     // 0xbc7b9c5 shufps xmm6,xmm6,0
                     _mm_mul_ps(_mm_set1_ps(vma), rowVec(t1, idxB)));  // 0xbc7b9c9 mulps xmm6,xmm12
@@ -136,15 +136,16 @@ float* sub_bc7b7d0(float* out, const float* in) {
     xy = _mm_add_ps(xy, _mm_set_ps(0.f, 0.f, inZ, inZ));    // 0xbc7b9fb unpcklps xmm2,xmm2
                                                             // 0xbc7b9fe addps xmm2,xmm0
     std::memcpy(out, &xy, 8);                               // 0xbc7ba01 movlps [rsi],xmm2   W out+0x0..8
-    out[8] = z;                                             // 0xbc7ba04 movss [rsi+8],xmm10 W out+8..0xC
+    out[2] = z;                                             // 0xbc7ba04 movss [rsi+8],xmm10 W out+8..0xC (byte offset 8 = element 2)
 
     // 0xbc7ba0a..0xbc7ba54: return out, epilogue
     return out;                                             // 0xbc7ba0a mov rax,rsi ; 0xbc7ba54 ret
 }
 
-// 0xbc7ba55..0xbc7ba5a: error path (unreachable unless the noreturn thunk returns):
+// 0xbc7ba55..0xbc7ba5a: error path (taken when an index check fails):
 //   0xbc7ba55  call 0x78ED0   0xbc7ba5a  int3
-// Invoked through noreturn78ed0() above; __debugbreak() there is the int3.
+// Each index check above calls sub_78ed0() (boundary crt, docs/data/native_boundary.tsv
+// line 11) and traps with __debugbreak() if that noreturn callee ever returns.
 
 native::Footprint sub_bc7b7d0_footprint(float* out, const float* /*in*/) {
     // Bytes written directly by this function: [out, out+0x0C) (movlps + movss).
@@ -166,11 +167,11 @@ static_assert(sizeof(CascadedTableRow) == 0x0c, "sub_bc7b7d0: table row stride 0
 0xbc7b925  call 0xEEC73F0
 0xbc7ba55  call 0x78ED0
 #endif
-// Calls out of lifted code - all three are data-slot import thunks (hard rule 69:
-// read the pointer from the slot at call time; slot RVA documented above):
-//   0xbc7b839 / 0xbc7b8fd  call 0xEEC75A0  -> slot 0xF9A8E60, float (float)
-//   0xbc7b86a / 0xbc7b925  call 0xEEC73F0  -> slot 0xF9A8E08, float (float)
-//   0xbc7ba55  call 0x78ED0  -> slot 0xF9A8CF0, noreturn; 0xbc7ba5a  int3 follows
+// Calls out of lifted code:
+//   0xbc7b839 / 0xbc7b8fd  call 0xEEC75A0  -> import thunk float(float), slot 0xF9A8E60 (hard rule 69)
+//   0xbc7b86a / 0xbc7b925  call 0xEEC73F0  -> import thunk float(float), slot 0xF9A8E08 (hard rule 69)
+//   0xbc7ba55  call 0x78ED0  -> boundary crt sub_78ed0 (docs/data/native_boundary.tsv line 11),
+//                               called directly; 0xbc7ba5a  int3 follows if it ever returns
 // UNRESOLVED CALL = none
 
 LIFT_FN(sub_bc7b7d0, "sub_bc7b7d0", 0xbc7b7d0, sub_bc7b7d0, sub_bc7b7d0_footprint);

@@ -1,7 +1,7 @@
 ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xbcc0960` print GATE OK by finishing the three files below, then write the result file. Nothing else.
 Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
 Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
-A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xbcc0960`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xbcc0960`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
 
 UNIT U-EX1.bcc0960: lift the function at 0xbcc0960 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-GATE FAIL 0xBCC0960: cppsyntax failed for src/client/features/render/native\helpers\sub_bcc0960.cpp
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py bcc0960): call 1: original calls import:_Thrd_id, lift calls game+0xe938cb0 (input 32)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -33,7 +33,7 @@ X7.a78940		lifted header: src/client/features/render/native\helpers\sub_a78940.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xbcc0960
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=bcc0960.md:fcd57aa6ad9380d5d64df1c37aa3c159e69667c3d9f6dd5b2937bd975cdfaf64,liftsrc=sub_bcc0960.cpp:7ec83719de941c6d1c84a213ede3b3bd88fb0d5ba4db763534df3b892ffad737,liftsrc=sub_bcc0960.h:65de3548621d40f0fbc7f7b2a9e0c98a204861bcbbdd8253ca0e9ee9eee0e2ee,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:5586e826272ec200d3bfbe3e1333cfd83dbe6d4043793753ee752591ea4f9a13,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=bcc0960.md:15bfc2acc8a9589f5e2b275d64a7cb4e5434db35315ff32f4980c5dbcb818811,liftsrc=sub_bcc0960.cpp:ad9ef7d9339ca8a6133aeb28d4a559ac278c2a8524521ceee392ea35cc8c1cb8,liftsrc=sub_bcc0960.h:05da1e21e22e3052ef899d6767bc98dc310229704a698ad0cb84c0b16407ac72,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xbcc0960
@@ -587,120 +587,23 @@ CURRENT FILES (written by the scaffold program):
 #pragma once
 #include <cstddef>
 #include <cstdint>
-
 namespace native::helpers {
-
 #pragma pack(push, 1)
 struct sub_bcc0960_rcx {
-    std::uint8_t pad0x00[0x4];
-    std::uint8_t f4;
-    std::uint8_t pad0x05[0x3];
-    void* f8;
-    std::uint8_t f10;
-    std::uint8_t pad0x11[0x1f];
-    std::uint8_t f30;
-    std::uint8_t pad0x31[0x187];
-    void* f1b8;
-    std::uint8_t f1c0;
-    std::uint8_t pad0x1c1[0x7];
-    std::uint64_t f1c8;
-    std::uint8_t f1d0;
-    std::uint8_t pad0x1d1[0x4b];
-    std::uint32_t f21c;
-    std::uint8_t f220;
-    std::uint8_t pad0x221[0x97f];
-    void* fba0;
-    void* fba8;
-    std::uint8_t pad0xbb0[0x8];
-    std::uint8_t fbb8;
+    std::uint8_t pad0[4]; std::uint32_t f4;
+    std::uint8_t pad8[0xBA0-8]; void* fba0; void* fba8;
+    std::uint8_t pad0xbb0[8]; std::uint8_t fbb8;
 };
+struct sub_bcc0960_rdx { void* f0; void* f8; };
 #pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_rdx {
-    void* f0[2];
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_r9 {
-    std::uint8_t f0;
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_r15 {
-    void* f0;
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_rax {
-    void* f0[2];
-    void* f10;
-    std::uint64_t f18;
-    std::uint8_t f20;
-    std::uint8_t pad0x21[0x1fb];
-    std::uint32_t f21c;
-    std::uint8_t pad0x220[0x998];
-    std::uint8_t fbb8;
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_rbp {
-    std::uint64_t f0;
-};
-#pragma pack(pop)
-
-#pragma pack(push, 1)
-struct sub_bcc0960_rsp {
-    std::uint8_t pad0x00[0x70];
-    std::uint8_t f70;
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_bcc0960_rcx, f4) == 0x4, "sub_0xbcc0960 rcx+0x4 field");
-static_assert(offsetof(sub_bcc0960_rcx, f8) == 0x8, "sub_0xbcc0960 rcx+0x8 field");
-static_assert(offsetof(sub_bcc0960_rcx, f10) == 0x10, "sub_0xbcc0960 rcx+0x10 field");
-static_assert(offsetof(sub_bcc0960_rcx, f30) == 0x30, "sub_0xbcc0960 rcx+0x30 field");
-static_assert(offsetof(sub_bcc0960_rcx, f1b8) == 0x1b8, "sub_0xbcc0960 rcx+0x1b8 field");
-static_assert(offsetof(sub_bcc0960_rcx, f1c0) == 0x1c0, "sub_0xbcc0960 rcx+0x1c0 field");
-static_assert(offsetof(sub_bcc0960_rcx, f1c8) == 0x1c8, "sub_0xbcc0960 rcx+0x1c8 field");
-static_assert(offsetof(sub_bcc0960_rcx, f1d0) == 0x1d0, "sub_0xbcc0960 rcx+0x1d0 field");
-static_assert(offsetof(sub_bcc0960_rcx, f21c) == 0x21c, "sub_0xbcc0960 rcx+0x21c field");
-static_assert(offsetof(sub_bcc0960_rcx, f220) == 0x220, "sub_0xbcc0960 rcx+0x220 field");
-static_assert(offsetof(sub_bcc0960_rcx, fba0) == 0xba0, "sub_0xbcc0960 rcx+0xba0 field");
-static_assert(offsetof(sub_bcc0960_rcx, fba8) == 0xba8, "sub_0xbcc0960 rcx+0xba8 field");
-static_assert(offsetof(sub_bcc0960_rcx, fbb8) == 0xbb8, "sub_0xbcc0960 rcx+0xbb8 field");
-static_assert(sizeof(sub_bcc0960_rcx) >= 0xbb9, "sub_0xbcc0960 rcx sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_rdx, f0) == 0x0, "sub_0xbcc0960 rdx+0x0 field");
-static_assert(sizeof(sub_bcc0960_rdx) >= 0x10, "sub_0xbcc0960 rdx sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_r9, f0) == 0x0, "sub_0xbcc0960 r9+0x0 field");
-static_assert(sizeof(sub_bcc0960_r9) >= 0x1, "sub_0xbcc0960 r9 sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_r15, f0) == 0x0, "sub_0xbcc0960 r15+0x0 field");
-static_assert(sizeof(sub_bcc0960_r15) >= 0x8, "sub_0xbcc0960 r15 sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_rax, f0) == 0x0, "sub_0xbcc0960 rax+0x0 field");
-static_assert(offsetof(sub_bcc0960_rax, f10) == 0x10, "sub_0xbcc0960 rax+0x10 field");
-static_assert(offsetof(sub_bcc0960_rax, f18) == 0x18, "sub_0xbcc0960 rax+0x18 field");
-static_assert(offsetof(sub_bcc0960_rax, f20) == 0x20, "sub_0xbcc0960 rax+0x20 field");
-static_assert(offsetof(sub_bcc0960_rax, f21c) == 0x21c, "sub_0xbcc0960 rax+0x21c field");
-static_assert(offsetof(sub_bcc0960_rax, fbb8) == 0xbb8, "sub_0xbcc0960 rax+0xbb8 field");
-static_assert(sizeof(sub_bcc0960_rax) >= 0xbb9, "sub_0xbcc0960 rax sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_rbp, f0) == 0x0, "sub_0xbcc0960 rbp+0x0 field");
-static_assert(sizeof(sub_bcc0960_rbp) >= 0x8, "sub_0xbcc0960 rbp sizeof lower bound");
-
-static_assert(offsetof(sub_bcc0960_rsp, f70) == 0x70, "sub_0xbcc0960 rsp+0x70 field");
-static_assert(sizeof(sub_bcc0960_rsp) >= 0x71, "sub_0xbcc0960 rsp sizeof lower bound");
-
+static_assert(offsetof(sub_bcc0960_rcx, f4)==4);
+static_assert(offsetof(sub_bcc0960_rcx, fba0)==0xBA0);
+static_assert(offsetof(sub_bcc0960_rcx, fba8)==0xBA8);
+static_assert(offsetof(sub_bcc0960_rcx, fbb8)==0xBB8);
+static_assert(offsetof(sub_bcc0960_rdx, f8)==8);
 void sub_bcc0960(void* self, void* arg);
+}
 
-} // namespace native::helpers
 ===== src/client/features/render/native/helpers/sub_bcc0960.cpp (current content on disk) =====
 // LIFT 0xbcc0960 size 0x55d 1.26.62.01 ResourceLoader::track (weak_ptr owner/per-thread)
 #include "client/features/render/native/Lift.h"
@@ -762,7 +665,9 @@ LIFT_FN(sub_bcc0960, "sub_bcc0960", 0xbcc0960, sub_bcc0960, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void sub_bcc0960(void* self, void* arg) {
-    std::uintptr_t rbp = 0;
+    alignas(16) std::uint8_t frame[0x78]{};
+    std::uintptr_t rbp = reinterpret_cast<std::uintptr_t>(frame) + 0x70;
+    *reinterpret_cast<std::uintptr_t*>(rbp) = ~std::uintptr_t(1);
     void** tls = nullptr;
     void* rax = nullptr;
     void* rbx = reinterpret_cast<void*>(self);
@@ -1053,9 +958,10 @@ void sub_bcc0960(void* self, void* arg) {
 
     L_0xbcc0af3:;
     {
-      void* heap = *reinterpret_cast<void**>(native::gameData<std::uintptr_t>(0x1233E1A8));
-      rax = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(heap) + 8);
-      rdi = sub_9bc830(0x38);
+      using AllocateFn = void* (__fastcall*)(void*, std::uint32_t);
+      void* obj = native::gameData<void*>(0x1233E1A8);
+      auto fn = reinterpret_cast<AllocateFn>((*reinterpret_cast<void***>(obj))[1]);
+      rdi = fn(obj, 0x38);
       r14 = rdi;
     }
     if (rdi == nullptr) goto L_0xbcc0e21;
@@ -1153,14 +1059,14 @@ void sub_bcc0960(void* self, void* arg) {
       void* r9v = reinterpret_cast<void*>(rcxv + 1);
       void* rbxv = reinterpret_cast<void*>(rcxv);
       rbxv = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbxv) >> 1);
-      void* rdxv = reinterpret_cast<void*>(0xFFFFFFFFFFFFFFF);
-      void* r8v = rdxv;
-      r8v = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8v) - reinterpret_cast<std::uintptr_t>(rbxv));
+      std::uintptr_t rdxv = ~std::uintptr_t(0) >> 4;
+      std::uintptr_t r8v = rdxv;
+      r8v -= reinterpret_cast<std::uintptr_t>(rbxv);
       rbxv = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbxv) + rcxv);
       // cmovbe rbx, r9 : if rbx <= r9 (unsigned) rbx = r9
       if (reinterpret_cast<std::uintptr_t>(rbxv) <= reinterpret_cast<std::uintptr_t>(r9v)) rbxv = r9v;
       // cmova rbx, rdx : if rcx > r8 (unsigned) rbx = rdx
-      if (rcxv > reinterpret_cast<std::uintptr_t>(r8v)) rbxv = rdxv;
+      if (rcxv > r8v) rbxv = reinterpret_cast<void*>(rdxv);
       rbxv = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbxv) << 4);
       void* rcx2 = *reinterpret_cast<void**>(rax);
       void* rdx2 = reinterpret_cast<void*>(rbp - 0x48);
@@ -1699,4 +1605,7 @@ void sub_bcc0960(void* self, void* arg) {
 }
 
 } // namespace native::helpers
+
+
+// static_assert layout checks for accessed state fields are in sub_bcc0960.h.
 

@@ -4,6 +4,7 @@
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 #include "client/features/render/native/bgfx/sub_bc7a3d0.h"
 
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -88,8 +89,9 @@ L_0xbc6e7dd:
     // 0xbc6e7e3  inc r12
     // 0xbc6e7e6  cmp r12,rbp
     // 0xbc6e7e9  je 0xBC6E975
+    // -> if r12 == rbp goto L_0xbc6e975 ; else goto L_0xbc6e7ef
     *(uint32_t*)(r15 + r14) = (uint32_t)rax;                // 0xbc6e7dd  mov [r15+r14],eax
-    rbx = (rbx & 0xFFFFFFFFull) | (uint64_t)((uint32_t)rbx + 1u);  // 0xbc6e7e1  inc ebx
+    rbx = (rbx & ~0xFFFFFFFFull) | (uint64_t)(uint32_t)((uint32_t)rbx + 1u);  // 0xbc6e7e1  inc ebx
     r12 += 1;                                               // 0xbc6e7e3  inc r12
     if (r12 == rbp) goto L_0xbc6e975;                       // 0xbc6e7e6  cmp r12,rbp ; 0xbc6e7e9  je L_0xbc6e975
     goto L_0xbc6e7ef;
@@ -104,8 +106,7 @@ L_0xbc6e7ef:
     // 0xbc6e7ff  jne short 0xBC6E7DD
     // -> if (uint32_t)rax != 0x5D goto L_0xbc6e7dd ; else goto L_0xbc6e801
     rbx = rbx & 0xFFFFFFFFull;                              // 0xbc6e7ef  mov ebx,ebx
-    r14 = r8;                                               // 0xbc6e7f1  mov r14,r8
-    r14 = r14 * rbx;                                        // 0xbc6e7f4  imul r14,rbx
+    r14 = r8 * rbx;                                         // 0xbc6e7f1  mov r14,r8 ; 0xbc6e7f4  imul r14,rbx
     rax = (uint64_t)(uint32_t)*(uint32_t*)(r15 + r14);      // 0xbc6e7f8  mov eax,[r15+r14]
     if ((uint32_t)rax != 0x5Du) goto L_0xbc6e7dd;           // 0xbc6e7fc  cmp eax,0x5D ; 0xbc6e7ff  jne L_0xbc6e7dd
     goto L_0xbc6e801;
@@ -129,10 +130,10 @@ L_0xbc6e801:
     rax = rax * rbx;                                        // 0xbc6e806  imul rax,rbx
     rcx = (uintptr_t)rowTable;                              // 0xbc6e80a  mov rcx,[rsp+0x30]
     rsi = (uint16_t)*(uint16_t*)(rcx + rax);                // 0xbc6e80f  movzx esi,word ptr [rcx+rax]
-    rdx = (rdx & ~0xFFull) | (uint64_t)(rsi >= 0x1000ull ? 1u : 0u);  // 0xbc6e813  cmp rsi,0x1000 ; 0xbc6e81a  setae dl
+    rdx = (rdx & ~0xFFull) | (uint64_t)((uint32_t)rsi >= 0x1000u ? 1u : 0u);  // 0xbc6e813  cmp rsi,0x1000 ; 0xbc6e81a  setae dl
     rdi = reinterpret_cast<uintptr_t>(::native::gameData<void*>(0x12AE1748));  // 0xbc6e81d  mov rdi,[0x12AE1748]
     r13 = rdi + 0x1E55AB8;                                  // 0xbc6e824  lea r13,[rdi+0x1E55AB8]
-    rcx = (uint8_t)*(uint8_t*)(rdi + 0x1E7DAD0);            // 0xbc6e82b  movzx ecx,byte ptr [rdi+0x1E7DAD0]
+    rcx = (uint64_t)(uint8_t)*(uint8_t*)(rdi + 0x1E7DAD0);  // 0xbc6e82b  movzx ecx,byte ptr [rdi+0x1E7DAD0]
     rax = (rax & ~0xFFull) | 1u;                            // 0xbc6e832  mov al,1
     if (((uint8_t)rdx & (uint8_t)rcx) != 0) goto L_0xbc6e877;  // 0xbc6e834  test dl,cl ; 0xbc6e836  jne L_0xbc6e877
     goto L_0xbc6e838;
@@ -146,10 +147,11 @@ L_0xbc6e838:
     // 0xbc6e84f  cmp rdx,rsi
     // 0xbc6e852  ja short 0xBC6E877
     // -> if rdx > rsi goto L_0xbc6e877 ; else goto L_0xbc6e854
-    rax = 0xCCCCCCCCCCCCCCCDull;                            // 0xbc6e838  mov rax,0xCCCCCCCCCCCCCCCD
-    rax = _umul128(rax, *(uintptr_t*)(rdi + 0x1E7DAC0), &rdx);  // 0xbc6e842  mul qword ptr [rdi+0x1E7DAC0]
-    rdx >>= 5;                                              // 0xbc6e849  shr rdx,5
-    rax = (rax & ~0xFFFFFFFFull) | (uint64_t)(uint32_t)rcx; // 0xbc6e84d  mov eax,ecx
+    {
+        rax = *(uintptr_t*)(rdi + 0x1E7DAC0);               // 0xbc6e842  mul qword ptr [rdi+0x1E7DAC0] (usedBytes)
+        rdx = rax / 0x28ull;                                // 0xbc6e838..0xbc6e849  magic mul + shr rdx,5  == usedBytes / 40 (element count)
+    }
+    rax = (rax & ~0xFFFFFFFFull) | (uint64_t)(uint32_t)rcx;  // 0xbc6e84d  mov eax,ecx
     if (rdx > rsi) goto L_0xbc6e877;                        // 0xbc6e84f  cmp rdx,rsi ; 0xbc6e852  ja L_0xbc6e877
     goto L_0xbc6e854;
 
@@ -169,7 +171,7 @@ L_0xbc6e854:
     rcx = r13;                                              // 0xbc6e863  mov rcx,r13
     (void)sub_bc7a3d0(reinterpret_cast<::native::bgfx::sub_bc7a3d0_state*>(r13), rdx);  // 0xbc6e866  call 0xBC7A3D0
     r8 = stride;                                            // 0xbc6e86b  mov r8,[rsp+0x28]
-    rax = (uint8_t)*(uint8_t*)(rdi + 0x1E7DAD0);            // 0xbc6e870  movzx eax,byte ptr [rdi+0x1E7DAD0]
+    rax = (uint64_t)(uint8_t)*(uint8_t*)(rdi + 0x1E7DAD0);  // 0xbc6e870  movzx eax,byte ptr [rdi+0x1E7DAD0]
     goto L_0xbc6e877;
 
     // 0xbc6e877..0xbc6e87f: basic block 10
@@ -177,7 +179,7 @@ L_0xbc6e877:
     // 0xbc6e877  cmp esi,0x1000
     // 0xbc6e87d  jb short 0xBC6E8A0
     // -> if rsi <u 0x1000 goto L_0xbc6e8a0 ; else goto L_0xbc6e87f
-    if (rsi < 0x1000ull) goto L_0xbc6e8a0;                  // 0xbc6e877  cmp esi,0x1000 ; 0xbc6e87d  jb L_0xbc6e8a0
+    if ((uint64_t)rsi < 0x1000ull) goto L_0xbc6e8a0;        // 0xbc6e877  cmp esi,0x1000 ; 0xbc6e87d  jb L_0xbc6e8a0
     goto L_0xbc6e87f;
 
     // 0xbc6e87f..0xbc6e883: basic block 11
@@ -201,7 +203,7 @@ L_0xbc6e883:
         const char* const msg = reinterpret_cast<const char*>(native::imageBase() + 0xF7F68E3);
         ::native::bgfx::sub_bc5f110(0, msg, r8, r9);        // 0xbc6e885  lea rdx,[0xF7F68E3] ; 0xbc6e88c  call 0xBC5F110
     }
-    rsi = (rsi & 0xFFFFFFFFull) | (uint64_t)((uint32_t)rsi << 3u);  // 0xbc6e891  shl esi,3
+    rsi = (rsi & ~0xFFFFFFFFull) | (uint64_t)((uint32_t)rsi << 3u);  // 0xbc6e891  shl esi,3
     rcx = rsi + rsi * 4;                                    // 0xbc6e894  lea rcx,[rsi+rsi*4]
     goto L_0xbc6e8b7;
 
@@ -249,8 +251,11 @@ L_0xbc6e8d5:
     // -> if ((uint8_t)eax & 7) == 0 goto L_0xbc6e913 ; else goto L_0xbc6e8f8
     rcx += 0xFFFFFFFFFFFB0000ull;                           // 0xbc6e8d5  add rcx,0xFFFFFFFFFFFB0000
     rax = rcx;
-    rax = _umul128(rax, *(uintptr_t*)(rdi + 0x1E7DAC0), &rdx);  // 0xbc6e8df  mul rdx (rdx=magic)
-    rdx >>= 17;                                             // 0xbc6e8ec  shr rdx,0x11
+    {
+        uintptr_t mul_hi = 0;
+        (void)_umul128(rax, 0xCCCCCCCCCCCCCCCDull, &mul_hi);  // 0xbc6e8df  mov rdx,magic ; 0xbc6e8e9  mul rdx
+        rdx = mul_hi >> 17;                                 // 0xbc6e8ec  shr rdx,0x11
+    }
     rax = (rax & ~0xFFFFFFFFull) | (uint64_t)(uint32_t)rdx; // 0xbc6e8f0  mov eax,edx
     rax = (rax & ~0xFFFFFFFFull) | (uint64_t)(uint32_t)~(uint32_t)rax;  // 0xbc6e8f2  not eax
     if (((uint8_t)rax & 7u) == 0) goto L_0xbc6e913;         // 0xbc6e8f4  test al,7 ; 0xbc6e8f6  je L_0xbc6e913
@@ -291,7 +296,13 @@ L_0xbc6e91f:
 
     // 0xbc6e920..0xbc6e968: basic block 21
 L_0xbc6e920:
-    // 0xbc6e920  mov rax,[r8+0x28000]   x8
+    // 0xbc6e920  mov rax,[r8+0x28000]
+    // 0xbc6e927  mov rax,[rax+0x28000]
+    // 0xbc6e92e  mov rax,[rax+0x28000]
+    // 0xbc6e935  mov rax,[rax+0x28000]
+    // 0xbc6e93c  mov rax,[rax+0x28000]
+    // 0xbc6e943  mov rax,[rax+0x28000]
+    // 0xbc6e94a  mov rax,[rax+0x28000]
     // 0xbc6e951  add r13,0xFFFFFFFFFFEC0000
     // 0xbc6e958  mov r8,[rax+0x28000]
     // 0xbc6e95f  cmp r13,0x27FFF
@@ -304,7 +315,6 @@ L_0xbc6e920:
     rax = *(uintptr_t*)(rax + 0x28000ull);                  // 0xbc6e93c  mov rax,[rax+0x28000]
     rax = *(uintptr_t*)(rax + 0x28000ull);                  // 0xbc6e943  mov rax,[rax+0x28000]
     rax = *(uintptr_t*)(rax + 0x28000ull);                  // 0xbc6e94a  mov rax,[rax+0x28000]
-    rax = *(uintptr_t*)(rax + 0x28000ull);                  // 0xbc6e951 region cont.  mov rax,[rax+0x28000]
     r13 += 0xFFFFFFFFFFEC0000ull;                           // 0xbc6e951  add r13,0xFFFFFFFFFFEC0000
     r8 = *(uintptr_t*)(rax + 0x28000ull);                   // 0xbc6e958  mov r8,[rax+0x28000]
     if (r13 > 0x27FFFull) goto L_0xbc6e920;                 // 0xbc6e95f  cmp r13,0x27FFF ; 0xbc6e966  ja L_0xbc6e920
@@ -328,10 +338,8 @@ L_0xbc6e975:
     // 0xbc6e97a  movzx edx,byte ptr [rsp+0x27]  -> arg_dl
     // 0xbc6e97f  mov r8,[rsp+0x30]    -> rowTable
     // 0xbc6e984  mov r9,[rsp+0x38]    -> indexBase
-    // 0xbc6e999  jmp 0xBC6E9A0       -> tail call sub_bc6e9a0
+    // 0xbc6e999  jmp 0xBC6E9A0       -> tail call sub_bc6e9a0 (real game code at imageBase()+0xbc6e9a0)
     return sub_bc6e9a0(self, arg_dl, reinterpret_cast<void*>(rowTable), reinterpret_cast<void*>(indexBase));
-
-    return 0;   // unreachable; sub_bc6e770 always tail-calls sub_bc6e9a0
 }
 
 } // namespace native::helpers

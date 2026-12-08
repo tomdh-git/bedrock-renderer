@@ -7,17 +7,6 @@ namespace native::helpers {
 
 LIFT_FN(sub_e80f290, "sub_e80f290", 0xe80f290, sub_e80f290, nullptr);
 
-// Verbatim call instructions from the disassembly of [0xe80f290, 0xe80f5ee) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
-#if 0
-0xe80f2de  call qword ptr [0xF99FFA0]
-0xe80f31e  call 0xE92A800
-0xe80f3d1  call qword ptr [0xF99FFA0]
-0xe80f4cc  call qword ptr [0xF99FFA0]
-0xe80f5e8  call 0xE951550
-#endif
-
 static_assert(offsetof(sub_e80f290_rcx, f0) == 0x0, "sub_e80f290 rcx+0x0");
 static_assert(offsetof(sub_e80f290_rcx, f90) == 0x90, "sub_e80f290 rcx+0x90");
 static_assert(offsetof(sub_e80f290_rbx, f2cbe0) == 0x2cbe0, "sub_e80f290 rbx+0x2cbe0");
@@ -26,10 +15,7 @@ uintptr_t sub_e80f290(void* self) {
     // All locals declared in one scope so gotos never cross an initialization.
     sub_e80f290_rcx* a0 = reinterpret_cast<sub_e80f290_rcx*>(self);
     sub_e80f290_rsp stack;
-    stack.f50 = reinterpret_cast<uintptr_t>(&stack);
-
-    // Forward-declared lifted callee (native symbol sub_e92a800, ABI: int(void*, void*)).
-    int sub_e92a800(void* a0, void* arg2);
+    stack.f50 = native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(&stack);
 
     sub_e80f290_rax* g = nullptr;
     sub_e80f290_rbx* rbx = nullptr;
@@ -58,11 +44,12 @@ uintptr_t sub_e80f290(void* self) {
 
     // 0xe80f2c8..0xe80f2ef: basic block 2
     {
-        sub_e80f290_rax* vt = reinterpret_cast<sub_e80f290_rax*>(a0->f0[0]);
+        // rax = *(*(a0->f0[0]) + 0x48): double indirection through the vtable
+        sub_e80f290_rax* vt = reinterpret_cast<sub_e80f290_rax*>(*reinterpret_cast<void**>(a0->f0[0]));
         void* fn = reinterpret_cast<void*>(vt->f48);
         stack.f40 = 0;
-        using Fn2 = uintptr_t(__fastcall*)(std::uint64_t, void*);
-        reinterpret_cast<Fn2>(fn)(0, &stack.f40);
+        using Fn = uintptr_t(__fastcall*)(void*, std::uint64_t, void*);
+        reinterpret_cast<Fn>(fn)(a0->f0[0], 0, &stack.f40);
         a0->f90 = 0;
     }
 
@@ -76,7 +63,8 @@ L_0xe80f2ef:
         uint8_t r8b = (g->f19f10 != nullptr ? 1u : 0u) & g->f55;
         if (r8b == 1u) {
             // 0xe80f31e..0xe80f32d: basic block 5
-            sub_e92a800(a0, a0->f0[0]);
+            using Fn92 = int(__fastcall*)(void*, void*);
+            reinterpret_cast<Fn92>(native::imageBase() + 0xe92a800)(g->f19f10, a0->f0[0]);
             g = reinterpret_cast<sub_e80f290_rax*>(native::gameData<uintptr_t>(0x12BB4910));
         }
     }
@@ -115,8 +103,9 @@ L_0xe80f35e:
 
     // 0xe80f3ac..0xe80f3ea: basic block 11
     {
-        sub_e80f290_rax* alloc = reinterpret_cast<sub_e80f290_rax*>(heapBase);
-        void* allocFn = reinterpret_cast<void*>(alloc->f8);
+        // rax = *(*heapBase + 8): double indirection through the heap base
+        sub_e80f290_rax* p = reinterpret_cast<sub_e80f290_rax*>(*reinterpret_cast<void**>(heapBase));
+        void* allocFn = reinterpret_cast<void*>(p->f8);
         stack.f28 = 0;
         stack.f20 = 0;
         using FnAlloc = uintptr_t(__fastcall*)(uintptr_t, std::uint64_t, std::uint64_t, std::uint64_t);
@@ -205,8 +194,9 @@ L_0xe80f49a_after_rdx:
 
     // 0xe80f4ab..0xe80f4d7: basic block 27
     {
-        sub_e80f290_rax* alloc = reinterpret_cast<sub_e80f290_rax*>(heapBase);
-        void* allocFn = reinterpret_cast<void*>(alloc->f8);
+        // rax = *(*heapBase + 8): double indirection through the heap base
+        sub_e80f290_rax* p = reinterpret_cast<sub_e80f290_rax*>(*reinterpret_cast<void**>(heapBase));
+        void* allocFn = reinterpret_cast<void*>(p->f8);
         stack.f28 = 0;
         stack.f20 = 0;
         using FnFree = uintptr_t(__fastcall*)(uintptr_t, void*, std::uint64_t, std::uint64_t);
@@ -319,9 +309,7 @@ L_0xe80f5e0:
     // 0xe80f5e0..0xe80f5ee: basic block 42
     {
         uintptr_t rcx = stack.f50 ^ reinterpret_cast<uintptr_t>(&stack);
-        using FnSec = uintptr_t(__fastcall*)(uintptr_t);
-        reinterpret_cast<FnSec>(native::gameData<uintptr_t>(0xE951550))(rcx);
-        __debugbreak();
+        sub_e951550(rcx);
     }
     return 0;
 }

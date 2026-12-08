@@ -10,14 +10,6 @@ inline void* platformMemory() {  // 0xbc7a858  mov rax,[0x12322E58]
     return native::gameData<void*>(0x12322E58);
 }
 
-// CFG-thunk data slot: [0xF99FFA0] = sub_eea6040, a `jmp rax` forwarder.
-// The caller preloads rax with [g_iface + 0x28] (query) or [g_iface + 0x8] (commit), so the
-// net effect of each `call qword ptr [0xF99FFA0]` is an indirect interface call through that
-// preloaded entry; the slot itself only validates the indirect target.
-inline uintptr_t& cfgThunkSlot() {
-    return native::gameData<uintptr_t>(0xF99FFA0);
-}
-
 // Fail-fast import via data slot [0xF9A8CB0] (`call qword ptr [0xF9A8CB0]` at 0xbc7a97a).
 inline uintptr_t& failFastSlot() {
     return native::gameData<uintptr_t>(0xF9A8CB0);
@@ -168,13 +160,13 @@ void GuardedPagedArray_ensure(GuardedPagedArray* self, uint32_t idx) {
         newCommit = self->reservedBytes;
     }
 
-    // 0xbc7a84e..0xbc7a867: query(g_iface, &oldProtect) via [g_iface + 0x28] and CFG thunk [0xF99FFA0]
+    // 0xbc7a84e..0xbc7a867: query(g_iface, &oldProtect) via [g_iface + 0x28] (indirect through preloaded rax)
     //   0xbc7a84e  mov rdi,[rsi]
     //   0xbc7a851  lea rcx,[0x12322E58]
     //   0xbc7a858  mov rax,[0x12322E58]
     //   0xbc7a85f  mov rax,[rax+0x28]
     //   0xbc7a863  lea rdx,[rbp+0x3C]
-    //   0xbc7a867  call qword ptr [0xF99FFA0]   ; sub_eea6040 = `jmp rax`
+    //   0xbc7a867  call rax   ; indirect via preloaded entry [g_iface+0x28]
     //   0xbc7a86d  nop
     void* g_iface = platformMemory();
     using QueryFn = uint32_t (__fastcall*)(void*, uint32_t*);
@@ -192,7 +184,7 @@ void GuardedPagedArray_ensure(GuardedPagedArray* self, uint32_t idx) {
     //   0xbc7a87b  lea rcx,[0x12322E58]
     //   0xbc7a882  mov rax,[0x12322E58]
     //   0xbc7a889  mov rax,[rax+8]
-    //   0xbc7a88d  mov r10,[0xF99FFA0]
+    //   0xbc7a88d  mov r10,rax   ; indirect entry [g_iface+0x8] (slot value, not dereferenced)
     //   0xbc7a894  mov [rsp+0x20],rdx
     //   0xbc7a899  mov dword ptr [rsp+0x30],2
     //   0xbc7a8a1  mov qword ptr [rsp+0x28],0

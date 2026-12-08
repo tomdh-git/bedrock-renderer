@@ -70,12 +70,13 @@ L_0xe809de5:;  // 0xe809de5..0xe809e25
         sub_e809da0_rax* b2 = reinterpret_cast<sub_e809da0_rax*>(rbx);
         b2->f8[0] = 0;
         b2->f8[1] = 0;
-        b2->f18 = static_cast<std::uint16_t>(reinterpret_cast<uintptr_t>(vtableObj));
+        b2->f18 = vtableObj;            // mov [rbx+0x18],rdi  (full 8-byte vtable pointer)
         b2->f20[0] = 0;
         b2->f20[1] = 0;
         stack_0x10 = rbx;
-        // movups [rbx+0x30],xmm0  (in-bounds part of the 16-byte zero store)
+        // movups [rbx+0x30],xmm0  (16-byte zero store: f30[0] and f30[1])
         b2->f30[0] = 0;
+        b2->f30[1] = 0;
 
         // mov rcx,[global]; ... mov edx,0x38; call -> second allocation
         AllocFn alloc = reinterpret_cast<AllocFn>(gvtable[1]);
@@ -97,7 +98,7 @@ L_0xe809e25:;  // 0xe809e25..0xe809e7e
         rax->f0 = rbx;
         rax->f8[0] = rbx;
         rax->f8[1] = rbx;
-        rax->f18 = 0x101;
+        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(rax) + 0x18) = 0x101;   // mov word ptr [rbx+0x18],0x101 (2-byte store only)
 
         // rax = [rbp-0x10]  (first allocation)
         sub_e809da0_rax* first = reinterpret_cast<sub_e809da0_rax*>(stack_0x10);
@@ -109,11 +110,12 @@ L_0xe809e25:;  // 0xe809e25..0xe809e7e
         first->f68 = 0;               // mov qword ptr [rax+0x68],0
 
         // lea rdx,[rbp-0x28];  mov r8,rdi;  call sub_e836970
-        //   rcx = self, rdx = &stack_0x28 (OutputResource*), r8 = vtableObj (truncated to uint32)
-        sub_e836970(
-            reinterpret_cast<RendererContextD3D12*>(self),
-            reinterpret_cast<OutputResource*>(&stack_0x28),
-            static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(vtableObj)));
+        //   rcx = self, rdx = &stack_0x28 (OutputResource*), r8 = vtableObj (full 64-bit vtable pointer, not truncated)
+        using FnE836970 = uintptr_t (*)(void*, void*, uintptr_t);
+        reinterpret_cast<FnE836970>(sub_e836970)(
+            reinterpret_cast<void*>(self),
+            reinterpret_cast<void*>(&stack_0x28),
+            reinterpret_cast<uintptr_t>(vtableObj));
 
         // mov rdi,[rbp-0x20]
         rdi = stack_0x20;

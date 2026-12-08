@@ -91,10 +91,11 @@ sub_bc2be20_state* sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src) {
     // 0xbc2be66  movzx eax,byte ptr [rdx+0x30]; 0xbc2be6a  mov [rcx+0x30],al
     wr8(d, kOff0x30, rd8(s, kOff0x30));
 
-    // 0xbc2be6d..0xbc2be8d: field_0x38 and field_0x48 copied src->dst; src+0x40 and src+0x48 zeroed;
-    // field_0x58 copied src->dst.
+    // 0xbc2be6d..0xbc2be8d: field_0x38 and field_0x48 copied src->dst (both read before src is zeroed);
+    // src+0x40 and src+0x48 zeroed; field_0x58 copied src->dst.
     // 0xbc2be6d  movups xmm1,[rdx+0x38]; 0xbc2be71  movups xmm2,[rdx+0x48]; 0xbc2be81  movups [rcx+0x38],xmm1; 0xbc2be85  movups [rcx+0x48],xmm2
     wr128(d, kOff0x38, rd128(s, kOff0x38));
+    wr128(d, kOff0x48, rd128(s, kOff0x48));
     // 0xbc2be75  mov qword ptr [rdx+0x40],0
     wr64(s, kOff0x40, 0);
     // 0xbc2be7d  movups [rdx+0x48],xmm0
@@ -118,7 +119,7 @@ sub_bc2be20_state* sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src) {
         case 0:                                              // 0xbc2bee8  mov [r10+0x70],al (nothing else written for tag 0)
             break;
         case 1:                                              // 0xbc2beb8  mov rdx,[rdx]; 0xbc2bebb  mov [rcx],rdx; 0xbc2bebe  jmp short 0xBC2BEE8
-            wr64(d, kOff0x60, rd64(s, rd64(s, kOff0x60)));   // *(dst+0x60) = *(*(u64*)(src+0x60))
+            wr64(d, kOff0x60, rd64(s, kOff0x60));            // *(dst+0x60) = *(src+0x60)  (plain qword copy, NOT a double deref)
             break;
         case 2:                                              // 0xbc2bec0  movups xmm0,[rdx]; 0xbc2bec3  movups [rcx],xmm0; 0xbc2bec6  jmp short 0xBC2BEE8
             wr128(d, kOff0x60, rd128(s, kOff0x60));

@@ -4,14 +4,12 @@ DONE
 ## FILES
 - src/client/features/render/native/helpers/sub_6767380.h
 - src/client/features/render/native/helpers/sub_6767380.cpp
+- docs/functions/6767380.md
 
 ## LIFTCHECK
-LIFTCHECK OK 0x6767380
+GATE OK 0x6767380
 
 ## UNRESOLVED CALL
 none
-
-## GATE
-GATE OK 0x6767380
 
 CLOSES? YES

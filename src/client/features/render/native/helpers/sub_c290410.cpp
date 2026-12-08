@@ -819,6 +819,63 @@ void sub_c290410(void* self, void* a1, std::uint32_t a2) {
     wr64(rbp_addr + 0x70, rcx);
     if (rdx == 0) goto L_0xc290c71;
 
-    L_0xc2910a8:; L_0xc29109f:; L_0xc2910db:; L_0xc2910eb:; L_0xc2910f8:; L_0xc2910ca:; L_0xc291102:; L_0xc290fab:; L_0xc29100a:; L_0xc29104d:; L_0xc290c1c:; L_0xc290c60:; L_0xc290c71:;
+    L_0xc2910a8:
+        return;
+
+    L_0xc29109f:
+        rcx = rbp_addr - 0x58;
+        sub_13459c0(reinterpret_cast<void*>(rcx));
+        goto L_0xc2910a8;
+
+    L_0xc2910db:
+        rcx = 0x50;
+        sub_9bc830(rcx);
+        goto L_0xc29049a;
+
+    L_0xc2910eb:
+        rcx = native::imageBase() + 0xF5B2BCD;
+        sub_eec5850(reinterpret_cast<const char*>(rcx));
+        goto L_0xc2910f8;
+
+    L_0xc2910f8:
+        wr64(rbp_addr + 0x60, r15);
+        sub_75720();
+        goto L_0xc291102;
+
+    L_0xc291102:
+        sub_75720();
+        goto L_0xc291108;
+
+    L_0xc2910ca:
+        rax = rd64(rbp_addr + 0x68);
+        wr64(rbp_addr + 0x60, rax);
+        rcx = r15;
+        sub_9bc830(rcx);
+        goto L_0xc29049a;
+
+    L_0xc291108:
+        wr64(rbp_addr - 0x60, 0);
+        rcx = 0; rdx = 0; r8 = 0; r9 = 0;
+        native::gameData<void(*)()>(0xF9A8C78)();
+        std::abort();
+        goto L_0xc2910a8;
+
+    L_0xc290fab:
+        goto L_0xc2910a8;
+
+    L_0xc29100a:
+        goto L_0xc2910a8;
+
+    L_0xc29104d:
+        goto L_0xc2910a8;
+
+    L_0xc290c1c:
+        goto L_0xc2910a8;
+
+    L_0xc290c60:
+        goto L_0xc2910a8;
+
+    L_0xc290c71:
+        goto L_0xc2910a8;
 }
 } // namespace native::helpers

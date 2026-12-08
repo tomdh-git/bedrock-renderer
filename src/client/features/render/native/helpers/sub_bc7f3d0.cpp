@@ -54,7 +54,8 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     sub_bc7f3d0_rdx* rdi_val;
     sub_bc7f3d0_rbx* rbx_obj;
     __m128 xmm0_zero;
-    uint32_t stack_slot_70;
+    uint32_t global_129c13c0;
+    uint32_t caller_stack_val;
     void* stack_slot_10;
     void* stack_slot_8;
     void* stack_slot_50;
@@ -111,7 +112,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     a2 = arg2;
     a3 = arg3;
     xmm0_zero = _mm_setzero_ps();
-    stack_slot_70 = *reinterpret_cast<uint32_t*>(native::imageBase() + 0x129C13C0);
+    global_129c13c0 = *reinterpret_cast<uint32_t*>(native::imageBase() + 0x129C13C0);
     r8_arr = reinterpret_cast<sub_bc7f3d0_r8*>(&a0->f70);
     ssr_buffer_1_str = reinterpret_cast<const char*>(native::imageBase() + 0xF7E402A);
     sub_9d6d0_ptr = reinterpret_cast<sub_9d6d0_fn>(native::imageBase() + 0x9D6D0);
@@ -148,7 +149,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     tls_idx = *reinterpret_cast<uint32_t*>(native::imageBase() + 0x128767C8);
     tls_array = *reinterpret_cast<uint32_t**>(__readgsqword(0x58) + tls_idx * 8);
     cmp_val = tls_array[1];
-    if (stack_slot_70 > cmp_val) goto L_0xbc7f640;
+    if (global_129c13c0 > cmp_val) goto L_0xbc7f640;
 
     // 0xbc7f448..0xbc7f457: basic block 3
     // 0xbc7f448  lock inc word ptr [r15+0x10]
@@ -205,12 +206,11 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if *(a0+0xB8) <u 0xC goto L_0xbc7f49d
     L_0xbc7f468:;
     // 0xbc7f468..0xbc7f49d
-    stack_slot_70 = *reinterpret_cast<uint32_t*>(&a0->f70);
     rbx_obj = reinterpret_cast<sub_bc7f3d0_rbx*>(&a0->f88);
-    a0->f88 = a2;
-    a0->f8c = a3;
-    a0->f90 = static_cast<uint8_t>(stack_slot_70);
-    r15_ptr = r8_arr->f0[0] ? reinterpret_cast<sub_bc7f3d0_r15*>(r8_arr->f0[0]) : nullptr;
+    *reinterpret_cast<uint32_t*>(&a0->f88) = a2;
+    *reinterpret_cast<uint32_t*>(&a0->f8c) = a3;
+    caller_stack_val = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) + 0x28);
+    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(a0) + 0x90) = caller_stack_val;
     capacity = reinterpret_cast<uintptr_t>(a0->fb8);
     if (capacity >= 0xC) goto L_0xbc7f4b0;
 
@@ -251,9 +251,12 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     L_0xbc7f4bd:;
     // 0xbc7f4bd..0xbc7f4e0
     a0->fb0 = 0xC;
-    *reinterpret_cast<uint64_t*>(rbx_obj) = 0x6666754220525353ULL;
-    *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(rbx_obj) + 8) = 0x31207265;
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(rbx_obj) + 0xC) = 0;
+    {
+        void* buf = (capacity >= 0x10) ? heap_ptr : reinterpret_cast<void*>(&a0->fa0);
+        *reinterpret_cast<uint64_t*>(buf) = 0x6666754220525353ULL;
+        *reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(buf) + 8) = 0x31207265;
+        static_cast<uint8_t*>(buf)[0xC] = 0;
+    }
     goto L_0xbc7f4e0;
 
     // 0xbc7f4e0..0xbc7f522: basic block 12
@@ -314,7 +317,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if *(a0+0x78) != 0 goto L_0xbc7f53c
     L_0xbc7f52b:;
     // 0xbc7f52b..0xbc7f53c
-    a0->f70 = reinterpret_cast<uintptr_t>(rax_result);
+    r8_arr->f0[0] = rax_result;
     saved_f78 = a0->f78;
     a0->f78 = rdi_val;
     rbx_obj = reinterpret_cast<sub_bc7f3d0_rbx*>(saved_f78);
@@ -382,7 +385,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if fallthrough goto L_0xbc7f585
     L_0xbc7f576:;
     // 0xbc7f576..0xbc7f585
-    a0->f70 = reinterpret_cast<uintptr_t>(rax_result);
+    r8_arr->f0[0] = rax_result;
     a0->f78 = rdi_val;
     a0->f80 = 1;
     goto L_0xbc7f585;
@@ -394,7 +397,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if ? != 0 goto L_0xbc7f58a
     L_0xbc7f585:;
     // 0xbc7f585..0xbc7f58a
-    if (rdi_val == nullptr) goto L_0xbc7f5b5;
+    if (rdi_val == nullptr) goto L_0xbc7f5e9;
 
     // 0xbc7f58a..0xbc7f590: basic block 23
     // 0xbc7f58a  lock dec dword ptr [rdi+8]
@@ -403,7 +406,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if (Dec ?) == 0 goto L_0xbc7f590
     L_0xbc7f58a:;
     // 0xbc7f58a..0xbc7f590
-    if (_InterlockedDecrement(&rdi_val->f8) != 0) goto L_0xbc7f5b5;
+    if (_InterlockedDecrement(&rdi_val->f8) != 0) goto L_0xbc7f5e9;
 
     // 0xbc7f590..0xbc7f5a5: basic block 24
     // 0xbc7f590  mov rax,[rdi]
@@ -418,7 +421,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // 0xbc7f590..0xbc7f5a5
     vtable = rdi_val->f0;
     reinterpret_cast<vfn_rdx_0_t>(*reinterpret_cast<void**>(vtable))(rdi_val);
-    if (_InterlockedDecrement(&rdi_val->fc) != 0) goto L_0xbc7f5b5;
+    if (_InterlockedDecrement(&rdi_val->fc) != 0) goto L_0xbc7f5e9;
 
     // 0xbc7f5a5..0xbc7f5b5: basic block 25
     // 0xbc7f5a5  mov rax,[rdi]
@@ -430,7 +433,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // 0xbc7f5a5..0xbc7f5b5
     vtable = rdi_val->f0;
     reinterpret_cast<vfn_rdx_1_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable) + 8))(rdi_val);
-    goto L_0xbc7f5b5;
+    goto L_0xbc7f5e9;
 
     // 0xbc7f5b5..0xbc7f5be: basic block 26
     // 0xbc7f5b5  mov rdi,[rbp-8]
@@ -438,47 +441,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // 0xbc7f5bc  je short 0xBC7F5E9
     // -> if ? == 0 goto L_0xbc7f5e9
     // -> if ? != 0 goto L_0xbc7f5be
-    L_0xbc7f5b5:;
-    // 0xbc7f5b5..0xbc7f5be
-    stack_slot_8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 8);
-    rdi_val = *reinterpret_cast<sub_bc7f3d0_rdx**>(&stack_slot_8);
-    if (rdi_val == nullptr) goto L_0xbc7f5e9;
-
-    // 0xbc7f5be..0xbc7f5c4: basic block 27
-    // 0xbc7f5be  lock dec dword ptr [rdi+8]
-    // 0xbc7f5c2  jne short 0xBC7F5E9
-    // -> if (Dec ?) != 0 goto L_0xbc7f5e9
-    // -> if (Dec ?) == 0 goto L_0xbc7f5c4
-    L_0xbc7f5be:;
-    // 0xbc7f5be..0xbc7f5c4
-    if (_InterlockedDecrement(&rdi_val->f8) != 0) goto L_0xbc7f5e9;
-
-    // 0xbc7f5c4..0xbc7f5d9: basic block 28
-    // 0xbc7f5c4  mov rax,[rdi]
-    // 0xbc7f5c7  mov rax,[rax]
-    // 0xbc7f5ca  mov rcx,rdi
-    // 0xbc7f5cd  call qword ptr [0xF99FFA0]
-    // 0xbc7f5d3  lock dec dword ptr [rdi+0xC]
-    // 0xbc7f5d7  jne short 0xBC7F5E9
-    // -> if (Dec ?) != 0 goto L_0xbc7f5e9
-    // -> if (Dec ?) == 0 goto L_0xbc7f5d9
-    L_0xbc7f5c4:;
-    // 0xbc7f5c4..0xbc7f5d9
-    vtable = rdi_val->f0;
-    reinterpret_cast<vfn_rdx_0_t>(*reinterpret_cast<void**>(vtable))(rdi_val);
-    if (_InterlockedDecrement(&rdi_val->fc) != 0) goto L_0xbc7f5e9;
-
-    // 0xbc7f5d9..0xbc7f5e9: basic block 29
-    // 0xbc7f5d9  mov rax,[rdi]
-    // 0xbc7f5dc  mov rax,[rax+8]
-    // 0xbc7f5e0  mov rcx,rdi
-    // 0xbc7f5e3  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xbc7f5e9
-    L_0xbc7f5d9:;
-    // 0xbc7f5d9..0xbc7f5e9
-    vtable = rdi_val->f0;
-    reinterpret_cast<vfn_rdx_1_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable) + 8))(rdi_val);
-    goto L_0xbc7f5e9;
+    // 0xbc7f5b5..0xbc7f5e9: basic blocks 26-29 (dead: rdi is 0 after the movaps zeroing, so all skipped)
 
     // 0xbc7f5e9..0xbc7f5f3: basic block 30
     // 0xbc7f5e9  mov rax,[rbp-0x20]
@@ -488,8 +451,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if ? >=u 0x10 goto L_0xbc7f5f3
     L_0xbc7f5e9:;
     // 0xbc7f5e9..0xbc7f5f3
-    stack_slot_20 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 0x20);
-    buf_ptr = reinterpret_cast<uintptr_t>(stack_slot_20);
+    buf_ptr = *reinterpret_cast<uintptr_t*>(static_cast<uint8_t*>(stack_slot_50) + 0x30);
     if (buf_ptr < 0x10) goto L_0xbc7f624;
 
     // 0xbc7f5f3..0xbc7f604: basic block 31
@@ -501,8 +463,7 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> if ? >=u 0x1000 goto L_0xbc7f604
     L_0xbc7f5f3:;
     // 0xbc7f5f3..0xbc7f604
-    stack_slot_38 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 0x38);
-    free_ptr = stack_slot_38;
+    free_ptr = *reinterpret_cast<void**>(static_cast<uint8_t*>(stack_slot_50) + 0x18);
     size_plus1 = buf_ptr + 1;
     if (size_plus1 < 0x1000) goto L_0xbc7f61f;
 
@@ -605,9 +566,9 @@ uintptr_t sub_bc7f3d0(sub_bc7f3d0_rcx* self, sub_bc7f3d0_rdx* arg1, uint16_t arg
     // -> (fall-through / ret / end)
     L_0xbc7f67e:;
     // 0xbc7f67e..0xbc7f698
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) + 0x20) = 0;
-    native::gameData<void(*)(void*, uint32_t, uint32_t, uint32_t, uint32_t)>(0xF9A8C78)(nullptr, 0, 0, 0, 0);
-    __debugbreak();
+    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 0xA8) = 0;
+    native::gameData<void(*)(void*, uint32_t, uint32_t, uint32_t)>(0xF9A8C78)(nullptr, 0, 0, 0);
+    return 0;
 
 }
 

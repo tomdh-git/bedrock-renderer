@@ -22,14 +22,14 @@ LIFT_FN(sub_c25f700, "sub_c25f700", 0xc25f700, sub_c25f700, nullptr);
 // Callees that live outside this file: lifted ones come through their headers,
 // boundary/os ones are declared here as extern "C" sub_<rva> (the testing DLL
 // sends them to the game by name).
-extern "C" uintptr_t sub_76efb0(sub_c25f700_rcx*);
+extern "C" uintptr_t sub_76efb0(void*, sub_c25f700_rcx*);
 extern "C" void* sub_c260a60(sub_c25f700_rcx*, std::size_t);
 extern "C" void sub_c25a260(sub_c25f700_rcx*, void*);
 extern "C" void sub_c25a8d0(sub_c25f700_rcx*);
 extern "C" uintptr_t sub_67577c0(sub_c25f700_rcx*);
-extern "C" void sub_e938cb0();
+extern "C" void sub_e938cb0(void*);
 extern "C" void sub_e935740(void*);
-extern "C" void sub_e938d70();
+extern "C" void sub_e938d70(void*);
 
 // Verbatim call instructions from the disassembly of [0xc25f700, 0xc25f898) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -53,7 +53,6 @@ extern "C" void sub_e938d70();
 
 uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     sub_c25f700_rbp frame{};
-    sub_c25f700_rsp rsp{};   // rsp+0x80 is the frame base (lea rbp,[rsp+0x80])
     sub_c25f700_node* rsi = nullptr;
     uintptr_t ret2 = 0;
 
@@ -65,8 +64,8 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     head.f0 = a1->f0;                    // mov rcx,[rdx]
     sub_c25f700_rcx local{};             // [rbp-0x60]
     local.f0 = nullptr;
-    auto ret0 = sub_76efb0(&local);      // call 0x76EFB0 (boundary=stl), returns u8 in al
-    if (ret0 == 0) goto L_0xc25f799;
+    auto ret0 = sub_76efb0(head.f0, &local);      // call 0x76EFB0 (boundary=stl); test al,al
+    if ((ret0 & 0xFF) == 0) goto L_0xc25f799;
     goto L_0xc25f749;
 
     L_0xc25f749:;
@@ -104,10 +103,8 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
 
     L_0xc25f785:;
     // 0xc25f785..0xc25f799: basic block 5
-    // epilogue / ret — never reached from the lifted path because the loop
-    // below always exits through the os boundary calls; kept as a label for
-    // the fall-through path that the disassembly shows is unreachable here.
-    return 0;
+    // epilogue / ret: rax = [rbp+0x218] = a1 (the head pointer).
+    return reinterpret_cast<uintptr_t>(a1);
 
     L_0xc25f799:;
     // 0xc25f799..0xc25f7c0: basic block 6
@@ -115,12 +112,12 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     // lea rbx,[0xC25F920]; lea r14,[rbp-0x60]
     sub_c25f700_rcx* walk = reinterpret_cast<sub_c25f700_rcx*>(
         reinterpret_cast<std::uint8_t*>(frame.f218) + 0x128);
-    std::uint32_t& g_count = native::gameData<std::uint32_t>(0x12AEB2E8);
     std::uintptr_t g_const = native::imageBase() + 0xF478720;
     std::uintptr_t g_extra = native::imageBase() + 0x12AEB2A8;
     void* g_cb = reinterpret_cast<void*>(native::imageBase() + 0xC25F920);
-    sub_c25f700_rcx local2{};   // [rbp-0x60]
-    local2.f0 = nullptr;
+    // [rbp-0x60] is a single stack slot reused across the loop: block0 zeroes
+    // its low qword (f0), and f8 persists from call1 through sub_c260a60 to
+    // call7 (block11), exactly as the game reuses [rbp-0x60].
     std::size_t idx = 0;
 
     L_0xc25f7c0:;
@@ -130,8 +127,9 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     {
         std::uint32_t tlsIndex = native::gameData<std::uint32_t>(0x128767C8);
         std::uintptr_t tlsBase = static_cast<std::uintptr_t>(__readgsqword(0x58));
-        auto* tlsSlot = reinterpret_cast<std::uint32_t*>(tlsBase + tlsIndex * 8);
-        if (g_count > *tlsSlot) goto L_0xc25f860;
+        uintptr_t tlsSlotPtr = *reinterpret_cast<uintptr_t*>(tlsBase + tlsIndex * 8);
+        if ((std::int32_t)native::gameData<std::uint32_t>(0x12AEB2E8) >
+            (std::int32_t)*reinterpret_cast<std::uint32_t*>(tlsSlotPtr + 4)) goto L_0xc25f860;
     }
     goto L_0xc25f7e1;
 
@@ -140,9 +138,10 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     // mov edx,0x400; mov rcx,r14; call 0xC260A60; nop
     // mov byte ptr [rbp+0x208],0; mov [rbp+0x210],rsi; xor r13d,r13d;
     // cmp r13,0x40; je L_0xc25f827
-    sub_c260a60(&local2, 0x400);
+    sub_c260a60(&local, 0x400);
     frame.f208 = 0;
     frame.f210 = static_cast<std::uint8_t>(reinterpret_cast<std::uintptr_t>(walk) & 0xFF);
+    idx = 0;                       // xor r13d,r13d : reset the loop counter each block8 entry
     if (idx == 0x40) goto L_0xc25f827;
     goto L_0xc25f810;
 
@@ -150,7 +149,7 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     // 0xc25f810..0xc25f827: basic block 10 (falls through from 0xc25f806)
     // lea rdx,[r12+r13]; mov rcx,r14; call 0xC25A260; nop
     // add r13,0x40; cmp r13,0x40; jne L_0xc25f810
-    sub_c25a260(&local2, reinterpret_cast<void*>(
+    sub_c25a260(&local, reinterpret_cast<void*>(
         reinterpret_cast<std::uint8_t*>(g_extra) + idx));
     idx += 0x40;
     if (idx != 0x40) goto L_0xc25f810;
@@ -163,14 +162,14 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     // mov rax,[rbp+0x218]; mov rcx,[rax]
     // mov qword ptr [rbp-0x60],0xA; mov rdx,r14; call 0x76EFB0
     // nop; test al,al; je L_0xc25f7c0; jmp L_0xc25f749
-    sub_c25a8d0(&local2);
-    sub_67577c0(&local2);
+    sub_c25a8d0(&local);
+    sub_67577c0(&local);
     head.f0 = reinterpret_cast<sub_c25f700_rcx*>(frame.f218)->f0;
-    local2.f0 = reinterpret_cast<void*>(0xA);
-    ret2 = sub_76efb0(&local2);
-    if (ret2 == 0) goto L_0xc25f7c0;
+    local.f0 = reinterpret_cast<void*>(0xA);
+    local.f8 = head.f0;  // link the stack node into the head's list (f8 = head pointer)
+    ret2 = sub_76efb0(head.f0, &local);
+    if ((ret2 & 0xFF) == 0) goto L_0xc25f7c0;
     goto L_0xc25f749;
-
 
     L_0xc25f85b:;
     // 0xc25f85b..0xc25f860: basic block 12
@@ -181,8 +180,8 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     // 0xc25f860..0xc25f875: basic block 13
     // mov rcx,rdi; call 0xE938CB0
     // cmp dword ptr [0x12AEB2E8],0xFFFFFFFF; jne L_0xc25f7e1
-    sub_e938cb0();
-    if (g_count != 0xFFFFFFFFu) goto L_0xc25f7e1;
+    sub_e938cb0((void*)(native::imageBase() + 0x12AEB2E8));
+    if (native::gameData<std::uint32_t>(0x12AEB2E8) != 0xFFFFFFFFu) goto L_0xc25f7e1;
     goto L_0xc25f875;
 
     L_0xc25f875:;
@@ -192,7 +191,7 @@ uintptr_t sub_c25f700(sub_c25f700_rcx* self, sub_c25f700_rdx* a1) {
     native::gameData<std::uintptr_t>(0x12AEB2A8) = g_const;
     native::gameData<std::uintptr_t>(0x12AEB2E0) = g_extra;
     sub_e935740(g_cb);
-    sub_e938d70();
+    sub_e938d70((void*)(native::imageBase() + 0x12AEB2E8));
     goto L_0xc25f7e1;
 
     // unreachable; no return value is produced on any exit path (rax is

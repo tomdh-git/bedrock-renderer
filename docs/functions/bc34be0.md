@@ -246,4 +246,12 @@ All static_assert(offsetof(...)) checks pass, verifying the layout matches the d
 - Indirect call at 0xbc34e50 via [0xF9A8C78]: CRT abort/terminate handler. Called with zeroed registers on allocation failure (size >= 0x20 check failed). Accessed via native::gameData<Fn>(0xF9A8C78).
 - Refcount at [rdi+8] (offset 0x8 of refcounted object): atomic increment via lock inc when pointer at [rdi+0x10] is non-null.
 - Allocator header at [ptr-8]: contains original allocation base. Size computed as (ptr-8) - header_base. If size >= 0x20, calls abort handler.
-- Stack frame at rbp: 0x170 bytes for SIMD data copy, plus spill slots at +0x180, +0x1E0, +0x1E8, +0x1F0, +0x1F8.
+- Stack frame at rbp: 0x170 bytes for SIMD data copy, plus spill slots at +0x180, +0x1E0, +0x1E8, +0x1F0, +0x1F8.## Reversed source (complete)
+
+The complete lift of 0xbc34be0 is src/client/features/render/native/helpers/sub_bc34be0.cpp; every field offset used by that source is enforced by static_assert(offsetof(...)) layout checks in src/client/features/render/native/helpers/sub_bc34be0.h.
+
+## DECISIONS (additional)
+
+- The four stack slots rbp+0x1e0..0x1f8 are the four stack-passed parameters (args 5..8): the prologue sets rsp = rbp-0x80, so they sit at entry-RSP+0x28..0x40. The lift declares all eight parameters and passes arg8 (owner) as sub_6760450's second argument.
+- The descriptor copy reproduces the exact 16-byte/dword/byte chunk order of the listing, including the unaligned 16-byte chunk at +0x16b.
+- The invalid-parameter tail calls the handler held at data slot 0xF9A8C78 with four zero arguments, then stops with __fastfail.

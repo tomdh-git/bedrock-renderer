@@ -2,9 +2,8 @@
 DONE
 
 ## FILES
-src/client/features/render/native/helpers/sub_e80b310.cpp
 src/client/features/render/native/helpers/sub_e80b310.h
-docs/functions/e80b310.md
+src/client/features/render/native/helpers/sub_e80b310.cpp
 
 ## LIFTCHECK
 GATE OK 0xE80B310

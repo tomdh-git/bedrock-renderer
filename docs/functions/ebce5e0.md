@@ -5,9 +5,9 @@ Minecraft Bedrock 1.26.62.01 (`C:\Users\Atomi\AppData\Local\LeviLauncher\Instanc
 
 ## Function row (docs/data/native_functions.tsv)
 ```
-0xebce5e0	0x8	0	7	root	D0		added 0xebce5e0
+0xebce5e0	0x21	0	7	root	D0		added 0xebce5e0
 ```
-Size: 0x8 bytes, depth 0, milestone 7, region root, status D0. 0 callees in set, 0 callees outside set.
+Size: 0x21 bytes (extent [0xebce5e0, 0xebce601)), depth 0, milestone 7, region root, status D0. 0 callees in set, 0 callees outside set.
 
 ## Signature (x64 Microsoft ABI)
 ```

@@ -1,15 +1,14 @@
 ## NEXT
-DONE
+step 2
 
 ## FILES
-- src/client/features/render/native/helpers/sub_bb96320_c03.h
-- src/client/features/render/native/helpers/sub_bb96320_c03.cpp
-- docs/progress/oc_U-EX7.bb96320.c03.md
+src/client/features/render/native/helpers/sub_bb96320_c03.cpp
+src/client/features/render/native/helpers/sub_bb96320_c03.h
 
 ## LIFTCHECK
-Chunk c03 range 0xbb9a8ca..0xbb9c0c7 not fully translated; only marker and partial call quote present.
+GATE FAIL 0xBB96320.c03: cppsyntax failed for src/client/features/render/native\helpers\sub_bb96320_c03.cpp; no layout static_assert for 0xBB96320.c03; hollow lift: sub_bb96320_c03.cpp reads the pointer at 0xF99FFA0 and calls it.
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO chunk body not fully lifted/translated
+CLOSES? NO gate still fails (cppsyntax type errors remain)

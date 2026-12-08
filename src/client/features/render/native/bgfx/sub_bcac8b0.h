@@ -1,5 +1,9 @@
 #pragma once
 
+#include "client/features/render/native/Lift.h"
+
+#include <cstdint>
+
 namespace native {
 
 // Layout of the item object reached through the slot pointer (*slot) in sub 0xbcac8b0
@@ -19,8 +23,8 @@ static_assert(offsetof(Item, state) == 0x10, "sub_bcac8b0: Item::state is at +0x
 static_assert(sizeof(Item) == 0x18, "sub_bcac8b0: Item is 0x18 bytes");
 
 // Layout of the refcounted control block reached through Item::control:
-//   +0x08 strong refcount (lock inc/dec; when it hits 0 -> sub_eea6040)
-//   +0x0C weak  refcount (lock inc/dec; when it hits 0 -> sub_eea6040)
+//   +0x08 strong refcount (lock inc/dec; when it hits 0 -> call qword ptr [0xF99FFA0])
+//   +0x0C weak  refcount (lock inc/dec; when it hits 0 -> call qword ptr [0xF99FFA0])
 struct ControlBlock {
     std::uintptr_t vtable;   // +0x00 (only dead loads in the disassembly)
     std::int32_t strong;     // +0x08
@@ -37,6 +41,12 @@ static_assert(sizeof(ControlBlock) == 0x10, "sub_bcac8b0: ControlBlock is 0x10 b
 //   r8  = src   (std::uintptr_t const[2]; payload fields src[0] and src[1])
 // return: void (eax holds the last state-byte load; the sole caller ignores it) [V 0xbcac5f7]
 void sub_bcac8b0(std::uint32_t idx, void** slot, std::uintptr_t const* src);
+
+// Tail-call targets of sub_bcac8b0: functions starting at 0xbcacb00 and 0xbcacc20, i.e.
+// outside [0xbcac8b0, 0xbcacaf8). They are separate lift units; sub_bcac8b0 tail-calls
+// them with the same arguments it received (rcx=slot, rdx=src).
+void sub_bcacb00(void** slot, std::uintptr_t const* src);
+void sub_bcacc20(void** slot, std::uintptr_t const* src);
 
 // Footprint of sub 0xbcac8b0: the item object reached through *slot, payload plus state
 // byte (+0x00..+0x10). Control-block refcount writes go through a dynamically loaded

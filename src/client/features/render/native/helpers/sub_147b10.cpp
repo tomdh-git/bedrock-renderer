@@ -72,7 +72,7 @@ uintptr_t sub_147b10(void* self) {
     // -> if *(a0+0x58)+0x1 <u 0x1000 goto L_0x147b52
     // -> if *(a0+0x58)+0x1 >=u 0x1000 goto L_0x147b33
     L_0x147b22:;
-    rcx = a0->f40;
+    rcx = *reinterpret_cast<void**>(a0->f40);  // read first 8 bytes of buffer as pointer when long
     rdx = reinterpret_cast<void*>(rax + 1);
     if ((rax + 1) < 0x1000ull) goto L_0x147b52;
     goto L_0x147b33;
@@ -122,9 +122,9 @@ uintptr_t sub_147b10(void* self) {
     // -> if *(a0+0x38) <u 0x10 goto L_0x147ba6
     // -> if *(a0+0x38) >=u 0x10 goto L_0x147b75
     L_0x147b57:;
-    a0->f50 = 0;
+    a0->f50 = nullptr;
     a0->f58 = 0xF;
-    a0->f40 = nullptr;
+    a0->f40[0] = 0;  // byte write to inline buffer
     rax = a0->f38;
     if (rax < 0x10ull) goto L_0x147ba6;
     goto L_0x147b75;
@@ -137,7 +137,7 @@ uintptr_t sub_147b10(void* self) {
     // -> if *(a0+0x38)+0x1 <u 0x1000 goto L_0x147ba1
     // -> if *(a0+0x38)+0x1 >=u 0x1000 goto L_0x147b86
     L_0x147b75:;
-    rcx = a0->f20;
+    rcx = *reinterpret_cast<void**>(a0->f20);  // read first 8 bytes of buffer as pointer when long
     rdx = reinterpret_cast<void*>(rax + 1);
     if ((rax + 1) < 0x1000ull) goto L_0x147ba1;
     goto L_0x147b86;
@@ -187,10 +187,10 @@ uintptr_t sub_147b10(void* self) {
     // -> if *(a0+0x18) <u 0x10 goto L_0x147bf4
     // -> if *(a0+0x18) >=u 0x10 goto L_0x147bc4
     L_0x147ba6:;
-    a0->f30 = 0;
+    a0->f30 = nullptr;
     a0->f38 = 0xF;
-    a0->f20 = nullptr;
-    rax = a0->f18;
+    a0->f20[0] = 0;  // byte write to inline buffer
+    rax = a0->f18;   // save original third string size for return
     if (rax < 0x10ull) goto L_0x147bf4;
     goto L_0x147bc4;
 
@@ -202,7 +202,7 @@ uintptr_t sub_147b10(void* self) {
     // -> if *(a0+0x18)+0x1 <u 0x1000 goto L_0x147bef
     // -> if *(a0+0x18)+0x1 >=u 0x1000 goto L_0x147bd4
     L_0x147bc4:;
-    rcx = a0->f0;
+    rcx = *reinterpret_cast<void**>(a0->f0);  // read first 8 bytes of buffer as pointer when long
     rdx = reinterpret_cast<void*>(rax + 1);
     if ((rax + 1) < 0x1000ull) goto L_0x147bef;
     goto L_0x147bd4;
@@ -251,12 +251,12 @@ uintptr_t sub_147b10(void* self) {
     // 0x147c0c  ret
     // -> (fall-through / ret / end)
     L_0x147bf4:;
-    a0->f10 = 0;
+    a0->f10 = nullptr;
     a0->f18 = 0xF;
-    a0->f0 = nullptr;
-    return 0;
+    a0->f0[0] = 0;  // byte write to inline buffer
+    return rax;     // return original third string size
 
-    // 0x147c0d..0x147c27: basic block 16
+    // 0x147c0d..0x147c27: basic block 16 (error path)
     // 0x147c0d  mov qword ptr [rsp+0x20],0
     // 0x147c16  xor ecx,ecx
     // 0x147c18  xor edx,edx
@@ -269,7 +269,6 @@ uintptr_t sub_147b10(void* self) {
     rsp_state.f20 = 0;
     native::gameData<sub_F9A8C78_fn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);
     __debugbreak();
-
     __assume(0);
 }
 

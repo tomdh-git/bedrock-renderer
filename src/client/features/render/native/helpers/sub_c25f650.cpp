@@ -3,7 +3,7 @@
 #include "client/features/render/native/helpers/sub_c25f650.h"
 #include "client/features/render/native/helpers/sub_abd50.h"
 
-static_assert(offsetof(native::helpers::sub_c25f650_rcx, f58) == 0x58, "layout");
+static_assert(offsetof(native::helpers::sub_c25f650_rcx, field_0x58) == 0x58, "layout");
 
 
 namespace native::helpers {
@@ -17,11 +17,9 @@ LIFT_FN(sub_c25f650, "sub_c25f650", 0xc25f650, sub_c25f650, nullptr);
 0xc25f65c  call 0xABD50
 #endif
 
-// Ranges: every instruction of [0xc25f650, 0xc25f67c) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-uintptr_t sub_c25f650(void* self) {
+uintptr_t sub_c25f650(void* self, void* arg_rdx) {
     auto rcx = static_cast<sub_c25f650_rcx*>(self);
+    void* rsi = arg_rdx; // 0xc25f655  mov rsi,rdx
 
     // 0xc25f650..0xc25f666: basic block 0
     // 0xc25f650  push rsi
@@ -33,8 +31,7 @@ uintptr_t sub_c25f650(void* self) {
     // 0xc25f664  je short 0xC25F676
     // -> if ret@c25f65c == 0 goto L_0xc25f676
     // -> if ret@c25f65c != 0 goto L_0xc25f666
-    void* rsi = nullptr; // rdx incoming argument
-    uintptr_t ret = sub_abd50(reinterpret_cast<void*>(rcx->f58));
+    uintptr_t ret = sub_abd50(reinterpret_cast<void*>(rcx->field_0x58));
     if (ret == 0) {
         goto L_0xc25f676;
     }
@@ -45,8 +42,7 @@ uintptr_t sub_c25f650(void* self) {
     // 0xc25f66c  add rsp,0x20
     // 0xc25f670  pop rsi
     // 0xc25f671  jmp 0x5F6920
-    // -> (fall-through / ret / end)
-    L_0xc25f666:;
+    // -> (tail call end)
     return reinterpret_cast<uintptr_t (*)(void*, void*)>(native::imageBase() + 0x5F6920)(reinterpret_cast<void*>(ret), reinterpret_cast<void*>(rsi));
 
 L_0xc25f676:
@@ -54,7 +50,7 @@ L_0xc25f676:
     // 0xc25f676  add rsp,0x20
     // 0xc25f67a  pop rsi
     // 0xc25f67b  ret
-    // -> (fall-through / ret / end)
+    // -> (end)
     return 0;
 }
 

@@ -29,6 +29,16 @@ static Fn call_target(std::uintptr_t target) {
     return reinterpret_cast<Fn>(reinterpret_cast<void*>(target));
 }
 
+// MSVC std::string layout used by the two locals and by the caller's output:
+//   +0x00 union { char buf[16]; void* ptr; }
+//   +0x10 size
+//   +0x18 capacity
+struct LiftString {
+    alignas(8) std::uint8_t buf[16]{};
+    std::uint64_t size = 0;
+    std::uint64_t cap = 0xF;
+};
+
 static_assert(offsetof(sub_e835490_rcx, f0) == 0x0, "layout rcx+0x0");
 static_assert(offsetof(sub_e835490_rcx, f10) == 0x10, "layout rcx+0x10");
 static_assert(offsetof(sub_e835490_rcx, f20) == 0x20, "layout rcx+0x20");
@@ -80,14 +90,10 @@ LIFT_FN(sub_e835490, "sub_e835490", 0xe835490, sub_e835490, nullptr);
 uintptr_t sub_e835490(void* self, void* output, const wchar_t* src_begin, const wchar_t* src_end) {
     // ---- frame locals mirroring rbp-relative stack slots ----
     std::uint64_t loc_40 = 0xFFFFFFFFFFFFFFFEULL;  // [rbp+0x40]
-    std::uint64_t loc_m8 = 8;                       // [rbp-8]
-    void* loc_m18 = nullptr;                        // [rbp-0x18]
     sub_e835490_rcx* self_save = reinterpret_cast<sub_e835490_rcx*>(self);  // [rbp-0x20]
-    std::uint64_t loc_m10 = 0;                      // [rbp-0x10]
-    void* buf_ptr = nullptr;                        // [rbp+0x10]
-    std::uint64_t buf_size = 0xF;                   // [rbp]
-    std::uint64_t buf_write = 0;                    // [rbp+0x20]
-    std::uint64_t buf_cap = 0xF;                    // [rbp+0x28]
+    LiftString s1;                                  // [rbp-0x18]: scratch conversion string
+    s1.size = 8;                                    // [rbp-8]
+    LiftString s2;                                  // [rbp+0x10]: accumulated result string
     std::uintptr_t cursor = reinterpret_cast<std::uintptr_t>(src_begin);  // [rbp+8]
     const wchar_t* src_begin_saved = src_begin;     // [rbp-0x30]
     void* loc_40b = nullptr;                        // [rbp-0x40]
@@ -112,8 +118,7 @@ L_0xe835490:
 
 L_0xe8354f8:
     // block 2: 0xe8354f8..0xe83551c
-    loc_m8 = 8;
-    loc_m18 = nullptr;
+    s1.size = 8;
     // [rbp-0x20] = rcx = self_save (already)
     rax = reinterpret_cast<std::uintptr_t>(self_save) + 0x60;  // lea rax,[rcx+0x60]
     // [rbp-0x38] = rax  (= &self_save->f60, kept in f60_ptr)
@@ -148,13 +153,14 @@ L_0xe83553e:
 L_0xe835550:
     // block 6: 0xe835550  mov rax,rcx ; cmp [rbp],0x10 ; lea rsi,[rbp-0x18] ; jb L_0xe835562 ; mov rsi,[rbp-0x18]
     rax = rcx;
-    if (buf_size < 0x10) goto L_0xe835562;
-    rsi = reinterpret_cast<std::uintptr_t>(loc_m18);
+    rsi = reinterpret_cast<std::uintptr_t>(s1.buf);           // lea rsi,[rbp-0x18]
+    if (s1.cap < 0x10) goto L_0xe835562;
+    rsi = *reinterpret_cast<std::uintptr_t*>(s1.buf);         // mov rsi,[rbp-0x18]
     goto L_0xe835562;
 
 L_0xe83555e:
     // block 7: 0xe83555e  mov rsi,[rbp-0x18]
-    rsi = reinterpret_cast<std::uintptr_t>(loc_m18);
+    rsi = *reinterpret_cast<std::uintptr_t*>(s1.buf);
     goto L_0xe835562;
 
 L_0xe835562:
@@ -168,8 +174,8 @@ L_0xe835562:
     // args: RCX=obj, RDX=&self->f60, R8=cursor, R9=src_end,
     //       stack: &cursor, rsi, 8+rsi, &loc_40b
     rcx = self_save->f0[1];            // obj pointer
-    rdx = loc_m8;                      // 8
-    rdx += rsi;                        // 8 + rsi
+    rdx = s1.size;                     // [rbp-8] (starts at 8)
+    rdx += rsi;                        // to_end = data + size
     rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(rcx));   // vtable[0]
     rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(rax + 0x38));  // vtable[7]
     r9 = reinterpret_cast<std::uintptr_t>(src_end);
@@ -197,8 +203,8 @@ L_0xe8355a8:
 L_0xe8355b5:
     // block 10: 0xe8355b5  sub r8,rsi ; rcx=[rbp+0x20] ; rax=[rbp+0x28] ; rdx=rax ; rdx-=rcx ; cmp r8,rdx ; jbe L_0xe83580D
     r8 -= rsi;
-    rcx = reinterpret_cast<std::uintptr_t>(buf_ptr);
-    rax = buf_cap;
+    rcx = s2.size;                     // [rbp+0x20]
+    rax = s2.cap;                      // [rbp+0x28]
     rdx = rax;
     rdx -= rcx;
     if (r8 <= rdx) goto L_0xe83580d;
@@ -207,7 +213,7 @@ L_0xe8355b5:
 L_0xe8355cf:
     // block 11: 0xe8355cf  mov [rsp+0x20],r8 ; lea rcx,[rbp+0x10] ; rdx=r8 ; r9=rsi ; call 0xA0850 ; jmp L_0xe835530
     // [rsp+0x20] = r8 (scratch)
-    rcx = reinterpret_cast<std::uintptr_t>(&buf_ptr);
+    rcx = reinterpret_cast<std::uintptr_t>(&s2);
     rdx = r8;
     r9 = rsi;
     sub_a0850(reinterpret_cast<void**>(rcx), rdx, r9);
@@ -254,23 +260,23 @@ L_0xe835615:
 L_0xe83561f:
     // block 19: 0xe83561f  movzx r13d,byte [rax] ; rsi=[rbp+0x20] ; rdi=[rbp+0x28] ; cmp rsi,rdi ; jae L_0xe835650
     r13b = *reinterpret_cast<const std::uint8_t*>(rax);
-    rsi = buf_write;
-    rdi = buf_cap;
+    rsi = s2.size;
+    rdi = s2.cap;
     if (rsi >= rdi) goto L_0xe835650;
     goto L_0xe835630;
 
 L_0xe835630:
     // block 20: 0xe835630  lea rax,[rsi+1] ; [rbp+0x20]=rax ; lea rax,[rbp+0x10] ; cmp rdi,0x10 ; jb L_0xe835600 ; mov rax,[rbp+0x10] ; jmp L_0xe835600
     rax = rsi + 1;
-    buf_write = rax;
-    rax = reinterpret_cast<std::uintptr_t>(&buf_ptr);
+    s2.size = rax;
+    rax = reinterpret_cast<std::uintptr_t>(s2.buf);
     if (rdi < 0x10) goto L_0xe835600;
-    rax = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    rax = *reinterpret_cast<std::uintptr_t*>(s2.buf);
     goto L_0xe835600;
 
 L_0xe835642:
     // block 21: 0xe835642  mov rax,[rbp+0x10] ; jmp L_0xe835600
-    rax = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    rax = *reinterpret_cast<std::uintptr_t*>(s2.buf);
     goto L_0xe835600;
 
 L_0xe835648:
@@ -332,15 +338,15 @@ L_0xe8356b2:
 
 L_0xe8356c1:
     // block 28: 0xe8356c1  [rbp+0x20]=r14 ; [rbp+0x28]=rbx ; cmp rdi,0x10 ; jb L_0xe835730
-    buf_write = r14;
-    buf_cap = rbx;
+    s2.size = r14;
+    s2.cap = rbx;
     if (rdi < 0x10) goto L_0xe835730;
     goto L_0xe8356cf;
 
 L_0xe8356cf:
     // block 29: 0xe8356cf  r12=[rbp+0x10] ; rcx=r15 ; rdx=r12 ; r8=rsi ; call 0xEEC6EC0 ; [r15+rsi]=r13b ; [r15+rsi+1]=0
     //             lea rdx,[rdi+1] ; cmp rdx,0x1000 ; jb L_0xe835718
-    r12 = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    r12 = *reinterpret_cast<std::uintptr_t*>(s2.buf);
     rcx = r15;
     rdx = r12;
     r8 = rsi;
@@ -379,7 +385,7 @@ L_0xe835722:
 L_0xe835730:
     // block 34: 0xe835730  rcx=r15 ; rdx=&[rbp+0x10] ; r8=rsi ; call 0xEEC6EC0 ; [r15+rsi]=r13b ; [r15+rsi+1]=0
     rcx = r15;
-    rdx = reinterpret_cast<std::uintptr_t>(&buf_ptr);
+    rdx = reinterpret_cast<std::uintptr_t>(s2.buf);
     r8 = rsi;
     sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<const void*>(rdx), r8);
     *reinterpret_cast<std::uint8_t*>(r15 + rsi) = r13b;
@@ -388,7 +394,7 @@ L_0xe835730:
 
 L_0xe835749:
     // block 35: 0xe835749  [rbp+0x10]=r15 ; jmp L_0xe835609
-    buf_ptr = reinterpret_cast<void*>(r15);
+    *reinterpret_cast<void**>(s2.buf) = reinterpret_cast<void*>(r15);
     goto L_0xe835609;
 
 L_0xe835752:
@@ -450,13 +456,13 @@ L_0xe8357cf:
 
 L_0xe8357d0:
     // block 46: 0xe8357d0  rax=[rbp-8] ; cmp rax,0xF ; ja L_0xe83589A
-    rax = loc_m8;
+    rax = s1.size;
     if (rax > 0xF) goto L_0xe83589a;
     goto L_0xe8357de;
 
 L_0xe8357de:
     // block 47: 0xe8357de  rcx=[rbp] ; rdx=rcx ; rdx-=rax ; cmp rdx,8 ; jae L_0xe83582C
-    rcx = buf_size;
+    rcx = s1.cap;
     rdx = rcx;
     rdx -= rax;
     if (rdx >= 8) goto L_0xe83582c;
@@ -464,39 +470,47 @@ L_0xe8357de:
 
 L_0xe8357ee:
     // block 48: 0xe8357ee  mov byte [rsp+0x20],0 ; edx=8 ; r9d=8 ; rcx=&[rbp-0x18] ; call 0x2014B0 ; jmp L_0xe835530
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(&loc_40b) + 0) = 0;  // [rsp+0x20]
+    // R8 is the value the codecvt call left in [rbp-0x40] (modelled by loc_40b);
+    // R9 is the leftover 8 the listing sets at 0xe8357f8, so it must be passed too.
     rdx = 8;
     r9 = 8;
-    rcx = reinterpret_cast<std::uintptr_t>(&loc_m18);
-    sub_2014b0(reinterpret_cast<void*>(rcx), static_cast<std::uintptr_t>(rdx), reinterpret_cast<std::uint8_t*>(r9));
+    rcx = reinterpret_cast<std::uintptr_t>(&s1);
+    {
+        using Fn = std::uintptr_t (*)(void*, std::uintptr_t, std::uint8_t*, std::uintptr_t);
+        reinterpret_cast<Fn>(&sub_2014b0)(
+            reinterpret_cast<void*>(rcx),
+            static_cast<std::uintptr_t>(rdx),
+            reinterpret_cast<std::uint8_t*>(loc_40b),
+            static_cast<std::uintptr_t>(r9));
+    }
     goto L_0xe835530;
 
 L_0xe83580d:
     // block 49: 0xe83580d  rdi=[rcx+r8] ; [rbp+0x20]=rdi ; rbx=&[rbp+0x10] ; cmp rax,0x10 ; jb L_0xe83551C ; mov rbx,[rbp+0x10] ; jmp L_0xe83551C
     rdi = rcx + r8;
-    buf_write = rdi;
-    // rbx = &buf_ptr (local)
+    s2.size = rdi;
+    rbx = reinterpret_cast<std::uintptr_t>(s2.buf);          // lea rbx,[rbp+0x10]
     if (rax < 0x10) goto L_0xe83551c;
-    rbx = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    rbx = *reinterpret_cast<std::uintptr_t*>(s2.buf);        // mov rbx,[rbp+0x10]
     goto L_0xe83551c;
 
 L_0xe835823:
     // block 50: 0xe835823  rbx=[rbp+0x10] ; jmp L_0xe83551C
-    rbx = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    rbx = *reinterpret_cast<std::uintptr_t*>(s2.buf);
     goto L_0xe83551c;
 
 L_0xe83582c:
     // block 51: 0xe83582c  rdx=[rax+8] ; [rbp-8]=rdx ; rdx=&[rbp-0x18] ; cmp rcx,0x10 ; jb L_0xe835842 ; rdx=[rbp-0x18]
     rdx = rax + 8;
-    loc_m8 = rdx;
-    rdx = reinterpret_cast<std::uintptr_t>(&loc_m18);
+    s1.size = rdx;
+    rdx = reinterpret_cast<std::uintptr_t>(s1.buf);          // lea rdx,[rbp-0x18]
     if (rcx < 0x10) goto L_0xe835842;
-    rdx = reinterpret_cast<std::uintptr_t>(loc_m18);
+    rdx = *reinterpret_cast<std::uintptr_t*>(s1.buf);        // mov rdx,[rbp-0x18]
     goto L_0xe835842;
 
 L_0xe83583e:
     // block 52: 0xe83583e  rdx=[rbp-0x18] ; fallthrough L_0xe835842
-    rdx = reinterpret_cast<std::uintptr_t>(loc_m18);
+    rdx = *reinterpret_cast<std::uintptr_t*>(s1.buf);
     goto L_0xe835842;
 
 L_0xe835842:
@@ -508,13 +522,8 @@ L_0xe835842:
 L_0xe835854:
     // block 54: 0xe835854  xmm0=[rbp+0x10] ; xmm1=[rbp+0x20] ; rax=[rbp+0x38] ; [rax+0x10]=xmm1 ; [rax]=xmm0 ; jmp L_0xe835a49
     {
-        // movups copies of 16 bytes each from buf_ptr and buf_write into output object
-        std::uint64_t out0 = 0, out1 = 0;
-        std::memcpy(&out0, &buf_ptr, 8);
-        std::memcpy(&out1, &buf_write, 8);
-        void* out = output;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out), &out0, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &out1, 8);
+        // xmm0 = S2 union (16 bytes), xmm1 = { size, capacity }; both stored to output.
+        std::memcpy(output, &s2, sizeof(LiftString));
     }
     goto L_0xe835a49;
 
@@ -526,12 +535,7 @@ L_0xe83586c:
 
 L_0xe83587b:
     // block 56: 0xe83587b  xorps xmm0 ; rax=[rbp+0x38] ; [rax+0x10]=0 ; [rax]=0 ; rsi=[r15+0x30] ; cmp [r15+0x38],0x10 ; jb L_0xe8358C8
-    {
-        std::uint64_t zero = 0;
-        void* out = output;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out), &zero, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &zero, 8);
-    }
+    std::memset(output, 0, sizeof(LiftString));   // xorps + two movups: 32 zero bytes
     rsi = reinterpret_cast<std::uintptr_t>(self_save->f30);
     if (self_save->f38 < 0x10) goto L_0xe8358c8;
     goto L_0xe835894;
@@ -549,12 +553,7 @@ L_0xe83589a:
 
 L_0xe8358a9:
     // block 59: zero output ; rsi=[r15+0x30] ; cmp [r15+0x38],0x10 ; jb L_0xe83592B
-    {
-        std::uint64_t zero = 0;
-        void* out = output;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out), &zero, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &zero, 8);
-    }
+    std::memset(output, 0, sizeof(LiftString));   // xorps + two movups: 32 zero bytes
     rsi = reinterpret_cast<std::uintptr_t>(self_save->f30);
     if (self_save->f38 < 0x10) goto L_0xe83592b;
     goto L_0xe8358c2;
@@ -620,15 +619,10 @@ L_0xe83592f:
 L_0xe83593e:
     // block 70: 0xe83593e  rax=[rbp+0x38] ; [rax+0x10]=rsi ; [rax+0x18]=0xF ; movups [rax]=[r15] ; jmp L_0xe835a0E
     {
-        void* out = output;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &rsi, 8);
-        std::uint64_t cap = 0xF;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 0x10, &cap, 8);
-        std::uint64_t v0 = 0, v1 = 0;
-        std::memcpy(&v0, reinterpret_cast<const std::uint8_t*>(r15), 8);
-        std::memcpy(&v1, reinterpret_cast<const std::uint8_t*>(r15) + 8, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out), &v0, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &v1, 8);
+        LiftString* out = reinterpret_cast<LiftString*>(output);
+        out->size = rsi;                 // mov [rax+0x10],rsi
+        out->cap = 0xF;                  // mov [rax+0x18],0xF
+        std::memcpy(out->buf, reinterpret_cast<const void*>(r15), 16);  // movups [rax],[r15]
     }
     goto L_0xe835a0e;
 
@@ -698,10 +692,10 @@ L_0xe8359d4:
 L_0xe8359ee:
     // block 77: 0xe8359ee  rax=[rbp+0x38] ; [rax]=rbx ; [rax+0x10]=rsi ; [rax+0x18]=rdi ; rsi++ ; rcx=rbx ; rdx=r15 ; r8=rsi ; call 0xEEC6EC0
     {
-        void* out = output;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out), &rbx, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 8, &rsi, 8);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(out) + 0x10, &rdi, 8);
+        LiftString* out = reinterpret_cast<LiftString*>(output);
+        std::memcpy(out->buf, &rbx, 8);  // mov [rax],rbx (union low qword only)
+        out->size = rsi;                 // mov [rax+0x10],rsi
+        out->cap = rdi;                  // mov [rax+0x18],rdi
     }
     rsi += 1;
     rcx = rbx;
@@ -712,13 +706,13 @@ L_0xe8359ee:
 
 L_0xe835a0e:
     // block 78: 0xe835a0e  rax=[rbp+0x28] ; cmp rax,0x10 ; jb L_0xe835a49
-    rax = buf_cap;
+    rax = s2.cap;
     if (rax < 0x10) goto L_0xe835a49;
     goto L_0xe835a18;
 
 L_0xe835a18:
     // block 79: 0xe835a18  rcx=[rbp+0x10] ; rdx=[rax+1] ; cmp rdx,0x1000 ; jb L_0xe835a44
-    rcx = reinterpret_cast<std::uintptr_t>(buf_ptr);
+    rcx = *reinterpret_cast<std::uintptr_t*>(s2.buf);
     rdx = rax + 1;
     if (rdx < 0x1000) goto L_0xe835a44;
     goto L_0xe835a29;
@@ -745,13 +739,13 @@ L_0xe835a44:
 
 L_0xe835a49:
     // block 83: 0xe835a49  rax=[rbp] ; cmp rax,0x10 ; jb L_0xe835a84
-    rax = buf_size;
+    rax = s1.cap;
     if (rax < 0x10) goto L_0xe835a84;
     goto L_0xe835a53;
 
 L_0xe835a53:
     // block 84: 0xe835a53  rcx=[rbp-0x18] ; rdx=[rax+1] ; cmp rdx,0x1000 ; jb L_0xe835a7f
-    rcx = reinterpret_cast<std::uintptr_t>(loc_m18);
+    rcx = *reinterpret_cast<std::uintptr_t*>(s1.buf);
     rdx = rax + 1;
     if (rdx < 0x1000) goto L_0xe835a7f;
     goto L_0xe835a64;
@@ -839,8 +833,7 @@ L_0xe835af3:
 L_0xe835b00:
     // block 98: 0xe835b00  call 0x75720 ; nop ; int3
     sub_75720();
-    __debugbreak();
-    // unreachable
+    // the game traps with int3 here after the noreturn stl call; model that as the end of the path.
     return reinterpret_cast<std::uintptr_t>(output);
 }
 

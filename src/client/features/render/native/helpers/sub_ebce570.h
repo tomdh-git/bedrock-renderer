@@ -1,76 +1,44 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native {
 
-// sub_ebce570 (0xebce570, size 0x5c, 1.26.62.01): bounded strncmp-like compare over two
-//   { char* ptr @+0x0; int32_t size @+0x8 } objects with an int32 count bound.
-//   Disassembly (every instruction [0xebce570, 0xebce5cc)):
-//     0xebce570  cmp [rdx+8],r8d           ; a1->size vs count
-//     0xebce574  mov r11d,r8d
-//     0xebce577  mov r9,[rdx]              ; a1->ptr
-//     0xebce57a  mov r10d,r8d
-//     0xebce57d  cmovl r11d,[rdx+8]        ; r11d = min(count, a1->size)  [signed]
-//     0xebce582  cmp [rcx+8],r8d           ; a0->size vs count
-//     0xebce586  mov rdx,[rcx]             ; a0->ptr (overwrites a1->ptr)
-//     0xebce589  cmovl r10d,[rcx+8]        ; r10d = min(count, a0->size)  [signed]
-//     0xebce58e  cmp r10d,r11d
-//     0xebce591  mov eax,r10d
-//     0xebce594  cmovge eax,r11d           ; eax = min(r10d,r11d) = min(a0->size,a1->size,count)
-//     0xebce598  test eax,eax
-//     0xebce59a  jle short 0xEBCE5C2       ; bound <= 0 -> epilogue
-//     0xebce59c  nop [rax]
-//   loop (0xebce5a0..0xebce5c0):
-//     0xebce5a0  movzx ecx,byte ptr [r9]   ; *a1_ptr (zero-extended)
-//     0xebce5a4  movzx r8d,byte ptr [rdx]  ; *a0_ptr (zero-extended)
-//     0xebce5a8  cmp r8b,cl                ; compare *a0_ptr vs *a1_ptr
-//     0xebce5ab  jne short 0xEBCE5CC       ; differ -> difference
-//     0xebce5ad  test r8b,r8b              ; *a0_ptr == 0 ?
-//     0xebce5b0  je short 0xEBCE5CC        ; null -> difference
-//     0xebce5b2  test cl,cl                ; *a1_ptr == 0 ?
-//     0xebce5b4  je short 0xEBCE5CC        ; null -> difference
-//     0xebce5b6  inc rdx                   ; a0_ptr++
-//     0xebce5b9  inc r9                    ; a1_ptr++
-//     0xebce5bc  dec eax                   ; count--
-//     0xebce5be  test eax,eax
-//     0xebce5c0  jg short 0xEBCE5A0        ; count > 0 -> loop
-//   epilogue (0xebce5c2..0xebce5cb):
-//     0xebce5c2  jne short 0xEBCE5CC       ; bound was negative -> difference
-//     0xebce5c4  cmp r10d,r11d             ; a0-size-min vs a1-size-min
-//     0xebce5c7  jne short 0xEBCE5CC       ; sizes differed -> difference
-//     0xebce5c9  xor eax,eax               ; return 0 (equal)
-//     0xebce5cb  ret
-//   difference (0xebce5cc..0xebce5d5):
-//     0xebce5cc  movsx eax,byte ptr [rdx]  ; (signed char)*a0_ptr
-//     0xebce5cf  movsx ecx,byte ptr [r9]   ; (signed char)*a1_ptr
-//     0xebce5d3  sub eax,ecx               ; *a0 - *a1
-//     0xebce5d5  ret
-// No calls; no struct writes; reads only ptr(+0x0) and size(+0x8) of both args.
-// x64 Microsoft ABI: rcx = a0, rdx = a1, r8d = count (32-bit), return eax (int32_t).
+// sub_ebce570 (0xebce570, size 0x66, 1.26.62.01): bounded strncmp-like compare over two
+//   { char* ptr @+0x0; int32_t size @+0x8 } objects (a0 = rcx, a1 = rdx at entry) with an
+//   int32_t count bound (r8d at entry). Returns int32_t in eax:
+//     bound = min(a0->size, a1->size, count)     [signed compares]
+//     byte loop over the two payloads for up to `bound` bytes:
+//       on the first differing byte, or when either byte is 0:
+//           return (signed char)*a0_ptr - (signed char)*a1_ptr  (current pointers)
+//     if the bound is exhausted with all bytes compared equal:
+//       return 0 iff min(a0->size,count) == min(a1->size,count), else the difference
+//     if bound <= 0 at entry: same size-min test, else difference
+//   Reads only: a0->size (+0x8), a0->ptr (+0x0), a1->size (+0x8), a1->ptr (+0x0) and the
+//   compared bytes. No writes, no calls, no null guards (fail fast). Leaf function, no
+//   prologue, no frame.
+//   Disassembly [0xebce570, 0xebce5d6) (verified with rdis `dis 0xebce570 0x66`):
+//     0xebce570..0xebce5a0: bound computation (two cmovl mins, then a cmovge min)
+//     0xebce5a0..0xebce5c2: compare loop (inc pointers, dec count, jg while count > 0)
+//     0xebce5c2..0xebce5cc: epilogue (bound < 0 or size-mins differ -> difference, else 0)
+//     0xebce5cc..0xebce5d6: difference = (signed char)*a0_ptr - (signed char)*a1_ptr
 
-// Layout of the { ptr, size } argument object read by sub_ebce570:
-//   +0x00 char*  ptr   (8 bytes, pointer)
-//   +0x08 int32_t size (4 bytes)
-//   +0x0C padding      (4 bytes, implicit)
+// Layout of the argument object: { char* ptr @+0x0; int32_t size @+0x8 }, sizeof 0x10.
+// Offsets and widths come straight from the instruction operands ([rdx+8], [rcx], [rdx], [r9]).
 struct Ebce570Str {
-    const char* ptr;   // +0x00
-    std::int32_t size; // +0x08
-};
-struct Ebce570Layout {
-    static_assert(offsetof(Ebce570Str, ptr) == 0x0, "sub_ebce570: ptr field at +0x0");
-    static_assert(offsetof(Ebce570Str, size) == 0x8, "sub_ebce570: size field at +0x8");
-    static_assert(sizeof(Ebce570Str) == 0x10, "sub_ebce570: object size 0x10 (ptr 8 + size 4 + pad 4)");
-    static_assert(sizeof(std::int32_t) == 4, "sub_ebce570: count/size fields are 32-bit");
-    static_assert(sizeof(void*) == 8, "sub_ebce570: x64 ABI, pointer-sized register arguments");
+    const char* ptr;   // +0x00: char* pointer (read at 0xebce577 for a1, at 0xebce586 for a0)
+    std::int32_t size; // +0x08: int32_t size  (read at 0xebce570 for a1, at 0xebce582 for a0)
 };
 
-// Zero callees (docs/data/native_functions.tsv: 0 callees in set, 0 outside). No forward
-// declarations needed; the function makes no calls.
+static_assert(offsetof(Ebce570Str, ptr) == 0x0, "sub_ebce570: ptr field at +0x0");
+static_assert(offsetof(Ebce570Str, size) == 0x8, "sub_ebce570: size field at +0x8");
+static_assert(sizeof(Ebce570Str) == 0x10, "sub_ebce570: object size is 0x10");
+static_assert(sizeof(std::int32_t) == 4, "sub_ebce570: size/count fields are 32-bit");
+static_assert(sizeof(void*) == 8, "sub_ebce570: x64 ABI, pointer-sized register arguments");
 
-// Signature of sub_ebce570 itself (x64 Microsoft ABI, sampled at 0xbc601a2, 0xbc6021d, ...):
-//   rcx = pointer to { char* ptr @0; int32_t size @8 } object a0
-//   rdx = pointer to { char* ptr @0; int32_t size @8 } object a1
-//   r8d = int32_t count bound
-//   rax = int32_t result (0 if equal within bound, else (signed char)*a0 - (signed char)*a1)
-extern "C" std::int32_t sub_ebce570(const Ebce570Str* a0, const Ebce570Str* a1, std::int32_t count);
+// x64 Microsoft ABI: rcx = a0, rdx = a1, r8d = count (32-bit), return eax (int32_t).
+// No stack arguments; the function is a leaf (no calls, no writes).
+std::int32_t sub_ebce570(const Ebce570Str* a0, const Ebce570Str* a1, std::int32_t count);
 
 } // namespace native

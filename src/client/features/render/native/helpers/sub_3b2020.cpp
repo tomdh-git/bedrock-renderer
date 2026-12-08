@@ -41,7 +41,7 @@ void sub_3b2020(sub_3b2020_state* self) {
     // 0x3b2053..0x3b205b: call 0xE943170 (external)
     // 0x3b2053  mov rcx,rsi
     // 0x3b2056  call 0xE943170
-    reinterpret_cast<ExternalCallee1_t>(0xE943170)(self);
+    reinterpret_cast<ExternalCallee1_t>(native::imageBase() + 0xE943170)(self);
 
     // 0x3b205b..0x3b206d: atomic AND to clear destroying bit
     // 0x3b205b  mov rax,0x7FFFFFFFFFFFFFFF
@@ -51,7 +51,7 @@ void sub_3b2020(sub_3b2020_state* self) {
     // 0x3b206d..0x3b2072: call 0xE943194 (external)
     // 0x3b206d  mov rcx,rsi
     // 0x3b2072  call 0xE943194
-    reinterpret_cast<ExternalCallee2_t>(0xE943194)(self);
+    reinterpret_cast<ExternalCallee2_t>(native::imageBase() + 0xE943194)(self);
 
     // 0x3b2072..0x3b207e: lock mutex
     // 0x3b2072  mov rdi,[rsi+8]
@@ -71,7 +71,7 @@ void sub_3b2020(sub_3b2020_state* self) {
         // 0x3b20cb  int3
         sub_eec5a00(5);
         // dead code in practice (sub_eec5a00 never returns), but lifted for completeness:
-        mtx->field_0x4C = 0x7FFFFFFFu; // actually self->field_0x4C via rdi
+        mtx->field_0x4C = 0x7FFFFFFFu;
         sub_eec5a00(6);
         __debugbreak();
     }
@@ -79,7 +79,7 @@ void sub_3b2020(sub_3b2020_state* self) {
     // 0x3b2082..0x3b208b: check sentinel state
     // 0x3b2082  cmp dword ptr [rdi+0x4C],0x7FFFFFFF
     // 0x3b2089  je short 0x3B20B9
-    if (mtx->field_0x4C == 0x7FFFFFFFu) { // actually self->field_0x4C
+    if (mtx->field_0x4C == 0x7FFFFFFFu) {
         // 0x3b20b9  mov dword ptr [rdi+0x4C],0x7FFFFFFE
         // 0x3b20c0  mov ecx,6
         // 0x3b20c5  call 0xEEC5A00
@@ -95,7 +95,7 @@ void sub_3b2020(sub_3b2020_state* self) {
     // 0x3b208f  mov rcx,rsi
     // 0x3b2092  call 0xEEC5B90
     // 0x3b2097  mov rcx,rdi
-    reinterpret_cast<ExternalCallee3_t>(0xEEC5B90)(self->field_0x18);
+    reinterpret_cast<ExternalCallee3_t>(native::imageBase() + 0xEEC5B90)(self->field_0x18);
 
     // 0x3b2097..0x3b20a1: tail call to unlock mutex
     // 0x3b2097  mov rcx,rdi

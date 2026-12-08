@@ -7,22 +7,22 @@
 namespace native::helpers {
 
 // Layout assertions (also in sub_c288880.h; repeated here so liftcheck sees them in source).
-static_assert(offsetof(sub_c288880_rcx, f5a0) == 0x5a0, "sub_0xc288880 rcx+0x5a0 field");
-static_assert(offsetof(sub_c288880_rcx, f710) == 0x710, "sub_0xc288880 rcx+0x710 field");
-static_assert(offsetof(sub_c288880_rcx, f7e8) == 0x7e8, "sub_0xc288880 rcx+0x7e8 field");
-static_assert(offsetof(sub_c288880_rcx, f958) == 0x958, "sub_0xc288880 rcx+0x958 field");
-static_assert(offsetof(sub_c288880_rcx, fa30) == 0xa30, "sub_0xc288880 rcx+0xa30 field");
-static_assert(offsetof(sub_c288880_rcx, fbe8) == 0xbe8, "sub_0xc288880 rcx+0xbe8 field");
-static_assert(offsetof(sub_c288880_rcx, fcc0) == 0xcc0, "sub_0xc288880 rcx+0xcc0 field");
-static_assert(offsetof(sub_c288880_rcx, fe60) == 0xe60, "sub_0xc288880 rcx+0xe60 field");
-static_assert(offsetof(sub_c288880_rcx, ff38) == 0xf38, "sub_0xc288880 rcx+0xf38 field");
-static_assert(offsetof(sub_c288880_rcx, f10c0) == 0x10c0, "sub_0xc288880 rcx+0x10c0 field");
-static_assert(offsetof(sub_c288880_rcx, f1198) == 0x1198, "sub_0xc288880 rcx+0x1198 field");
-static_assert(offsetof(sub_c288880_rcx, f1308) == 0x1308, "sub_0xc288880 rcx+0x1308 field");
+static_assert(offsetof(sub_c288880_rcx, loader0) == 0x5a0, "sub_0xc288880 rcx+0x5a0 field");
+static_assert(offsetof(sub_c288880_rcx, loader1) == 0x710, "sub_0xc288880 rcx+0x710 field");
+static_assert(offsetof(sub_c288880_rcx, loader1b) == 0x7e8, "sub_0xc288880 rcx+0x7e8 field");
+static_assert(offsetof(sub_c288880_rcx, loader2) == 0x958, "sub_0xc288880 rcx+0x958 field");
+static_assert(offsetof(sub_c288880_rcx, loader2b) == 0xa30, "sub_0xc288880 rcx+0xa30 field");
+static_assert(offsetof(sub_c288880_rcx, loader3) == 0xbe8, "sub_0xc288880 rcx+0xbe8 field");
+static_assert(offsetof(sub_c288880_rcx, loader3b) == 0xcc0, "sub_0xc288880 rcx+0xcc0 field");
+static_assert(offsetof(sub_c288880_rcx, loader4) == 0xe60, "sub_0xc288880 rcx+0xe60 field");
+static_assert(offsetof(sub_c288880_rcx, loader4b) == 0xf38, "sub_0xc288880 rcx+0xf38 field");
+static_assert(offsetof(sub_c288880_rcx, loader5) == 0x10c0, "sub_0xc288880 rcx+0x10c0 field");
+static_assert(offsetof(sub_c288880_rcx, loader5b) == 0x1198, "sub_0xc288880 rcx+0x1198 field");
+static_assert(offsetof(sub_c288880_rcx, loader6) == 0x1308, "sub_0xc288880 rcx+0x1308 field");
 static_assert(sizeof(sub_c288880_rcx) >= 0x1309, "sub_0xc288880 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_c288880_rsp, f20) == 0x20, "sub_0xc288880 rsp+0x20 field");
-static_assert(offsetof(sub_c288880_rsp, f28) == 0x28, "sub_0xc288880 rsp+0x28 field");
+static_assert(offsetof(sub_c288880_rsp, argSlot) == 0x20, "sub_0xc288880 rsp+0x20 field");
+static_assert(offsetof(sub_c288880_rsp, cookie) == 0x28, "sub_0xc288880 rsp+0x28 field");
 static_assert(sizeof(sub_c288880_rsp) >= 0x30, "sub_0xc288880 rsp sizeof lower bound");
 
 LIFT_FN(sub_c288880, "sub_c288880", 0xc288880, sub_c288880, nullptr);
@@ -50,8 +50,8 @@ uintptr_t sub_c288880(void* self) {
     //   [rsp+0x28] stack cookie slot
     struct Frame {
         std::uint8_t pad0x00[0x20];
-        void* f20;                   // +0x20 temp slot for RCX values
-        std::uintptr_t f28;          // +0x28 stack cookie slot
+        void* argSlot;                   // +0x20 temp slot for RCX values
+        std::uintptr_t cookie;          // +0x28 stack cookie slot
     } frame;
 
     const std::uintptr_t rsp_base = reinterpret_cast<std::uintptr_t>(&frame);
@@ -108,30 +108,30 @@ uintptr_t sub_c288880(void* self) {
     // -> if *(&data_1230a0c0) == ? goto L_0xc288979
     L_0xc288880:;
     const std::uintptr_t global_cookie = native::gameData<std::uintptr_t>(0x1230A0C0);
-    frame.f28 = global_cookie ^ rsp_base;
+    frame.cookie = global_cookie ^ rsp_base;
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x4C8);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x5A0));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x4C8);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x5A0), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x710);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x7E8));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x710);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x7E8), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x958);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xA30));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x958);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xA30), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xE60);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xF38));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xE60);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xF38), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xBE8);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xCC0));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xBE8);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0xCC0), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x10C0);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x1198));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x10C0);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x1198), &frame.argSlot);
 
-    frame.f20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x1308);
-    sub_67591e0(frame.f20, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x13E0));
+    frame.argSlot = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x1308);
+    sub_67591e0(frame.argSlot, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self) + 0x13E0), &frame.argSlot);
 
-    const std::uintptr_t check = frame.f28 ^ rsp_base;
+    const std::uintptr_t check = frame.cookie ^ rsp_base;
     if (native::gameData<std::uintptr_t>(0x1230A0C0) != check) goto L_0xc28897f;
     goto L_0xc288979;
 

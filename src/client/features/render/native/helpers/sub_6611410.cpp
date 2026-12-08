@@ -1,27 +1,17 @@
 // LIFT 0x6611410 size 0x1a5 1.26.62.01 sub_6611410
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6611410.h"
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
 
+#include <emmintrin.h>
+
+#include <cstdint>
+#include <cstring>
 
 namespace native::helpers {
 
-LIFT_FN(sub_6611410, "sub_6611410", 0x6611410, sub_6611410, nullptr);
-
-// Verbatim call instructions from the disassembly of [0x6611410, 0x66115b5) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
-// 0x66114a1  mov rcx,[0x1233E1A8]                          ; load allocator object pointer
-// 0x66114a8  mov rax,[rcx]                                 ; rax = vtable
-// 0x66114ab  mov rax,[rax+8]                               ; rax = vtable[1] (alloc)
-// 0x66114bf  call qword ptr [0xF99FFA0]                    ; CFG guard -> calls rax(rcx, rdx)
-// 0x66114e6  call qword ptr [0xF99FFA0]                    ; CFG guard -> calls rax(rcx, rdx)
-// 0x6611510  call 0xEEC6EC0                                ; std::memcpy
-// 0x6611561  mov rax,[rcx]                                 ; rax = vtable of src->fa8
-// 0x6611564  mov rax,[rax]                                 ; rax = vtable[0] (add-ref)
-// 0x661156f  call qword ptr [0xF99FFA0]                    ; CFG guard -> calls rax(rcx, rdx)
-// 0x661159a  call 0x9BC830                                 ; alloc boundary
-// 0x66115a7  call 0x75720                                  ; stl boundary
-// 0x66115af  call 0x9BC830                                 ; alloc boundary
+// Verbatim call instructions from the disassembly of [0x6611410, 0x66115b5).
+// Two spaces after the address; parseable by tools/sigs/verify_oc.py.
 #if 0
 0x66114bf  call qword ptr [0xF99FFA0]
 0x66114e6  call qword ptr [0xF99FFA0]
@@ -32,11 +22,8 @@ LIFT_FN(sub_6611410, "sub_6611410", 0x6611410, sub_6611410, nullptr);
 0x66115af  call 0x9BC830
 #endif
 
-// Ranges: every instruction of [0x6611410, 0x66115b5) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-// Layout assertions mirrored in the lift source (liftcheck requires a static_assert in the
-// source or the dossier). Field offsets/widths match sub_6611410.h exactly.
+// Layout assertions mirrored in the lift source (liftcheck requires a static_assert
+// in the source or the dossier). Field offsets/widths match sub_6611410.h exactly.
 static_assert(offsetof(sub_6611410_rcx, f0) == 0x0, "rcx+0x0");
 static_assert(offsetof(sub_6611410_rcx, f10) == 0x10, "rcx+0x10");
 static_assert(offsetof(sub_6611410_rcx, f18) == 0x18, "rcx+0x18");
@@ -54,164 +41,147 @@ static_assert(offsetof(sub_6611410_rdx, f18) == 0x18, "rdx+0x18");
 static_assert(offsetof(sub_6611410_rdx, f28) == 0x28, "rdx+0x28");
 static_assert(offsetof(sub_6611410_rdx, f30) == 0x30, "rdx+0x30");
 static_assert(offsetof(sub_6611410_rdx, f38) == 0x38, "rdx+0x38");
+static_assert(offsetof(sub_6611410_rdx, f3e) == 0x3e, "rdx+0x3e");
 static_assert(offsetof(sub_6611410_rdx, f48) == 0x48, "rdx+0x48");
 static_assert(offsetof(sub_6611410_rdx, f58) == 0x58, "rdx+0x58");
 static_assert(offsetof(sub_6611410_rdx, f68) == 0x68, "rdx+0x68");
 static_assert(offsetof(sub_6611410_rdx, fa8) == 0xa8, "rdx+0xa8");
 
-// Field types per the skeleton header (do not move offsets):
-//   rcx (dst): f0[2] void*, f10 u8, f18[2] u64, f28[2] u64, f38 u8, f3e u8,
-//             f48[2] u64, f58[2] u64, f68 u8, f70 u8, fa8 u64.
-//   rdx (src): f0[2] u64, f10 void*, f18 void*, f28 u64, f30 u64, f38 void*,
-//             f48[2] u64, f58[2] u64, f68 void*, fa8 void*.
+// The function clones a small-string/buffer object from src (rdx) to dst (rcx).
+// rcx and rdx are distinct objects at entry: rcx -> r12 (dst), rdx -> rsi (src).
+uintptr_t sub_6611410(void* dst, void* src) {
+    auto* d = reinterpret_cast<sub_6611410_rcx*>(dst);
+    auto* s = reinterpret_cast<sub_6611410_rdx*>(src);
 
-uintptr_t sub_6611410(void* self) {
-    // rcx == rdx == self at entry; declared separately to match the two base registers.
-    auto* src = reinterpret_cast<sub_6611410_rdx*>(self);
-    auto* dst = reinterpret_cast<sub_6611410_rcx*>(self);
+    // 0x6611410..0x6611455: block 0 (prologue + header copies)
+L_0x6611410:
+    // 0x6611439  movups xmm0,[rdx]   ; 0x661143c  movups [rcx],xmm0   (16-byte store at +0x0)
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f0[0]),
+                     _mm_loadu_si128(reinterpret_cast<const __m128i*>(&s->f0[0])));
+    // 0x6611431  mov rax,[rdx+0x10]  ; 0x6611435  mov [rcx+0x10],rax  (8-byte store at +0x10)
+    *reinterpret_cast<std::uint64_t*>(&d->f10) =
+        *reinterpret_cast<const std::uint64_t*>(&s->f10);
+    // 0x6611442  movups [rcx+0x18],xmm0 ; 0x6611446  movups [rcx+0x28],xmm0   (zero +0x18..+0x37)
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f18[0]), _mm_setzero_si128());
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f28[0]), _mm_setzero_si128());
+    // 0x661144a  mov rdi,[rdx+0x28]   ; size
+    // 0x661144e  cmp qword ptr [rdx+0x30],0x10  ; cap
+    uintptr_t size = s->f28;
+    uintptr_t cap = s->f30;
 
-    // 0x6611410..0x6611455: basic block 0 (prologue + header copies)
-    // 0x6611431  mov rax,[rdx+0x10]   ; W dst+0x10
-    // 0x6611439  movups xmm0,[rdx]    ; W dst+0x0
-    // 0x6611442  movups [rcx+0x18],xmm0   ; W dst+0x18 (zero)
-    // 0x6611446  movups [rcx+0x28],xmm0   ; W dst+0x28 (zero)
-    // 0x661144a  mov rdi,[rdx+0x28]   ; size = src->f28
-    // 0x661144e  cmp qword ptr [rdx+0x30],0x10   ; cap = src->f30
-    dst->f10 = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(src->f10));
-    dst->f0[0] = reinterpret_cast<void*>(src->f0[0]);
-    dst->f0[1] = reinterpret_cast<void*>(src->f0[1]);
-    dst->f18[0] = 0;
-    dst->f18[1] = 0;
-    dst->f28[0] = 0;
-    dst->f28[1] = 0;
-    uintptr_t size = src->f28;       // rdi
-    uintptr_t cap = src->f30;        // compared against 0x10
-
-    // 0x6611455..0x661145f: block 1+2 (rbx = src->f18 buffer pointer)
-    void* rbx = src->f18;
+    // 0x6611455..0x661145f: block 1+2 (rbx = source buffer pointer)
+L_0x6611455:
+    // 0x6611455  mov rbx,[rsi+0x18]    (cap >= 0x10)
+    // 0x661145b  lea rbx,[rsi+0x18]    (cap < 0x10)
+    void* rbx = (cap < 0x10) ? reinterpret_cast<void*>(reinterpret_cast<char*>(s) + 0x18)
+                             : s->f18;
 
     // 0x661145f..0x6611468: block 3 (negative size -> stl boundary sub_75720)
+L_0x661145f:
+    // 0x661145f  test rdi,rdi ; 0x6611462  js 0x66115A7
     if ((int64_t)size < 0) {
-        // 0x66115a7: block 15
-        // 0x66115a7  call 0x75720 ; stl boundary, returns void, fallthrough continues
-        reinterpret_cast<void (*)()>(native::boundaryAddress("sub_75720"))();
-        // 0x66115ac: block 16 (OOM path)
-        // 0x66115ac  mov rcx,r14
-        // 0x66115af  call 0x9BC830
-        // 0x66115b4  int3
+        // 0x66115a7  call 0x75720  (rcx = r12 = dst at this point in the original)
+        reinterpret_cast<void (*)(void*)>(native::boundaryAddress("sub_75720"))(dst);
+        // 0x66115ac  mov rcx,r14 ; 0x66115af  call 0x9BC830
+        // r14 is not initialized on this path in the original; sub_75720 is an STL
+        // boundary that does not return in practice, so the code after it is dead.
         reinterpret_cast<void (*)(uintptr_t)>(native::boundaryAddress("sub_9bc830"))(0);
+        // 0x66115b4  int3  (no return follows in the original)
         __debugbreak();
         return reinterpret_cast<uintptr_t>(dst);
     }
 
-    void* dstBuf = nullptr;
-    if (cap >= 0x10) {
-        // 0x661148c..0x66114b8: block 6 (compute alloc size r15)
+    if (size > 0xF) {
+L_0x661148c:
+        // 0x661148f  or rdx,0xF ; 0x6611497  mov r15d,0x16 ; 0x661149d  cmovae r15,rdx
         uintptr_t rdx = size | 0xF;
-        uintptr_t r15 = 0x16;
-        if (rdx >= 0x17) r15 = rdx;   // cmovae
+        uintptr_t r15 = (rdx >= 0x17) ? rdx : 0x16;
+        // 0x66114b8  lea r14,[r15+0x28]  /  0x66114df  lea r14,[r15+1]
+        uintptr_t r14 = (rdx < 0xFFF) ? (r15 + 1) : (r15 + 0x28);
 
-        void* alloc = nullptr;
-        if (rdx < 0xFFF) {
-            // 0x66114df..0x66114f8: block 9 (r14 = r15+1)
-            uintptr_t r14 = r15 + 1;
-            // 0x66114a1  mov rcx,[0x1233E1A8]  ; load allocator object pointer
-            // 0x66114a8  mov rax,[rcx]         ; rax = vtable
-            // 0x66114ab  mov rax,[rax+8]       ; rax = vtable[1] (alloc function)
-            // 0x66114e3  mov rdx,r14           ; size argument
-            // 0x66114e6  call qword ptr [0xF99FFA0]  ; CFG guard -> calls rax(rcx, rdx)
-            void* allocatorObj = native::gameData<void*>(0x1233E1A8);
-            void** vtable = *reinterpret_cast<void***>(allocatorObj);
-            using AllocFn = void* (*)(void*, size_t);
-            AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
-            alloc = allocFn(allocatorObj, static_cast<size_t>(r14));
-            if (alloc == nullptr) {
-                // 0x66115ac: block 16
-                reinterpret_cast<void (*)(uintptr_t)>(native::boundaryAddress("sub_9bc830"))(r14);
-                __debugbreak();
-                return reinterpret_cast<uintptr_t>(dst);
-            }
+        // 0x66114a1  mov rcx,[0x1233E1A8] ; 0x66114a8  mov rax,[rcx] ; 0x66114ab  mov rax,[rax+8]
+        void* allocatorObj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(allocatorObj);
+        using AllocFn = void* (*)(void*, size_t);
+        AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
+        void* alloc = allocFn(allocatorObj, static_cast<size_t>(r14));
+
+        if (alloc != nullptr) {
+L_0x66114f8:
+            // 0x66114d1  add rcx,0x27 ; 0x66114d5  and rcx,0xFFFFFFFFFFFFFFE0 ; 0x66114d9  mov [rcx-8],rax
+            uintptr_t aligned = (reinterpret_cast<uintptr_t>(alloc) + 0x27) &
+                                0xFFFFFFFFFFFFFFE0ull;
+            *reinterpret_cast<void**>(aligned - 8) = alloc;
+            // 0x66114f8..0x6611510: block 10 (store ptr, size, cap; memcpy)
+            // 0x66114f8  mov [r12+0x18],rcx ; 0x66114fd  mov [r12+0x28],rdi ; 0x6611502  mov [r12+0x30],r15
+            // 0x6611507  inc rdi ; 0x661150a  mov rdx,rbx ; 0x661150d  mov r8,rdi ; 0x6611510  call 0xEEC6EC0
+            d->f18[0] = aligned;
+            d->f28[0] = size;
+            d->f28[1] = r15;
+            sub_eec6ec0(reinterpret_cast<void*>(aligned), rbx, size + 1);
         } else {
-            // 0x66114b8..0x66114ce: block 7 (r14 = r15+0x28)
-            uintptr_t r14 = r15 + 0x28;
-            // 0x66114bc  mov rdx,r14
-            // 0x66114bf  call qword ptr [0xF99FFA0]  ; CFG guard -> calls rax(rcx, rdx)
-            // rax still holds vtable[1] from 0x66114ab
-            void* allocatorObj = native::gameData<void*>(0x1233E1A8);
-            void** vtable = *reinterpret_cast<void***>(allocatorObj);
-            using AllocFn = void* (*)(void*, size_t);
-            AllocFn allocFn = reinterpret_cast<AllocFn>(vtable[1]);
-            alloc = allocFn(allocatorObj, static_cast<size_t>(r14));
-            if (alloc == nullptr) {
-                // 0x6611594..0x66114ce: block 14 -> block 8
-                reinterpret_cast<void (*)(uintptr_t)>(native::boundaryAddress("sub_9bc830"))(r14);
-                // block 8 aligns rax(=0)+0x27 -> 0x20; stores bookkeeping ptr at 0x18.
-                dstBuf = reinterpret_cast<void*>(0x20u);
-                dst->f18[0] = reinterpret_cast<uintptr_t>(dstBuf);
-                dst->f28[0] = size;
-                dst->f28[1] = 0;
-                uintptr_t copyLen = size + 1;
-                std::memcpy(dstBuf, rbx, copyLen);
-                goto done_tail;
-            }
+            // 0x6611594..0x66114ce: allocation failure path (rax == 0)
+            // 0x661159a  call 0x9BC830
+            reinterpret_cast<void (*)(uintptr_t)>(native::boundaryAddress("sub_9bc830"))(r14);
+            // 0x66114ce..0x66114dd: block 8 (rax == 0 -> aligned == 0x20; store rax at aligned-8)
+            uintptr_t aligned = 0x20u;
+            *reinterpret_cast<void**>(aligned - 8) = nullptr;
+            d->f18[0] = aligned;
+            d->f28[0] = size;
+            d->f28[1] = r15;
+            // 0x6611510  call 0xEEC6EC0   (memcpy to 0x20)
+            sub_eec6ec0(reinterpret_cast<void*>(aligned), rbx, size + 1);
+            // fall through to tail (the original continues to 0x6611515 after the memcpy)
         }
-        // 0x66114ce..0x66114f8: block 8 (align, store bookkeeping ptr)
-        // 0x66114f8..0x6611515: block 10 (store ptr, size, cap; memcpy)
-        uintptr_t aligned = (reinterpret_cast<uintptr_t>(alloc) + 0x27) &
-                            0xFFFFFFFFFFFFFFE0ull;
-        *reinterpret_cast<void**>(aligned - 8) = alloc;
-        dstBuf = reinterpret_cast<void*>(aligned);
-        dst->f18[0] = reinterpret_cast<uintptr_t>(dstBuf);
-        dst->f28[0] = size;
-        dst->f28[1] = 0;
-        uintptr_t copyLen = size + 1;
-        std::memcpy(dstBuf, rbx, copyLen);
     } else {
-        // 0x661146e..0x661148c: block 5 (inline buffer, cap < 0x10)
-        // 0x6611473  mov [r12+0x28],rdi
-        // 0x6611478  mov [r12+0x30],0xF
-        // 0x6611481  movups xmm0,[rbx]   ; rbx = &src->f18
-        // 0x6611484  movups [rax],xmm0   ; dst->f18 = src->f18 (16 bytes)
-        dst->f28[0] = size;
-        dst->f28[1] = 0;
-        dst->f18[0] = reinterpret_cast<uintptr_t>(src->f18);
-        dst->f18[1] = 0;
+L_0x661146e:
+        // 0x6611473  mov [r12+0x28],rdi ; 0x6611478  mov [r12+0x30],0xF
+        d->f28[0] = size;
+        d->f28[1] = 0xF;
+        // 0x6611481  movups xmm0,[rbx] ; 0x6611484  movups [rax],xmm0   (16-byte copy to &dst->f18)
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f18[0]),
+                         _mm_loadu_si128(reinterpret_cast<const __m128i*>(rbx)));
     }
 
-done_tail:;
-    // 0x6611515..0x661155c: block 11 (copy tail fields 0x38..0xA8)
-    // 0x6611544  mov qword ptr [r12+0xA8],0
-    dst->f38 = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(src->f38));
-    // src has no f3e field (0x3e is subsumed by src->f38 at 0x38); byte 0x3e of a
-    // little-endian u64 pointer is bits 48-55.
-    dst->f3e = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(src->f38) >> 48);
-    dst->f48[0] = src->f48[0];
-    dst->f48[1] = src->f48[1];
-    dst->f58[0] = src->f58[0];
-    dst->f58[1] = src->f58[1];
-    dst->f68 = static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(src->f68));
-    dst->fa8 = 0;
+L_0x6611515:
+    // 0x6611515  mov rax,[rsi+0x38] ; 0x6611519  mov rcx,[rsi+0x3E]
+    // 0x661151d  mov [r12+0x3E],rcx   (8-byte store at +0x3e, first)
+    // 0x6611522  mov [r12+0x38],rax   (8-byte store at +0x38, overwrites +0x3e..+0x3f low)
+    *reinterpret_cast<std::uint64_t*>(&d->f3e) =
+        *reinterpret_cast<const std::uint64_t*>(&s->f3e);
+    *reinterpret_cast<std::uint64_t*>(&d->f38) =
+        *reinterpret_cast<const std::uint64_t*>(&s->f38);
+    // 0x6611527/0x661152f  +0x48 ;  0x661152b/0x6611535  +0x58   (movups 16-byte stores)
+    __m128i v48 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&s->f48));
+    __m128i v58 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(&s->f58));
+    // Load f48 into xmm0 then f58 into xmm1, store f58 first (xmm1 at +0x58) then f48
+    // (xmm0 at +0x48). Descending stores keep the two movups separate so a store starts
+    // exactly at +0x58, mirroring 'movups xmm1,[rsi+0x58] / movups [r12+0x58],xmm1'.
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f58), v58);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(&d->f48), v48);
+    // 0x661153b  mov rax,[rsi+0x68] ; 0x661153f  mov [r12+0x68],rax   (8-byte store at +0x68)
+    *reinterpret_cast<std::uint64_t*>(&d->f68) =
+        *reinterpret_cast<const std::uint64_t*>(&s->f68);
+    // 0x6611544  mov qword ptr [r12+0xa8],0
+    d->fa8 = 0;
 
-    // 0x6611550  mov rcx,[rsi+0xA8]
-    // 0x6611557  test rcx,rcx
-    void* a8 = src->fa8;
+    // 0x6611550..0x6611582: block 12 (add-ref via src->fa8 vtable[0])
+L_0x6611550:
+    // 0x661155c  lea rdx,[r12+0x70]   ; 0x6611561  mov rax,[rcx] ; 0x6611564  mov rax,[rax]
+    // 0x661156f  call qword ptr [0xF99FFA0]  ; 0x661157a  mov [r12+0xa8],rax
+    void* a8 = s->fa8;
     if (a8 != nullptr) {
-        // 0x661155c..0x6611582: block 12 (add-ref via vtable[0] thunk)
-        // 0x661155c  lea rdx,[r12+0x70]   ; &dst->f70 scratch
-        // 0x6611561  mov rax,[rcx]        ; rax = vtable of a8
-        // 0x6611564  mov rax,[rax]        ; rax = vtable[0] (add-ref)
-        // 0x6611567  mov [rbp-0x18],rdx   ; &dst->f70 scratch
-        // 0x661156f  call qword ptr [0xF99FFA0]  ; CFG guard -> calls rax(rcx, rdx)
-        void* scratch = &dst->f70;
-        void** vtable = *reinterpret_cast<void***>(a8);
+        void* scratch = reinterpret_cast<void*>(&d->f70);
+        void** vt = *reinterpret_cast<void***>(a8);
         using AddRefFn = void* (*)(void*, void*);
-        AddRefFn addRefFn = reinterpret_cast<AddRefFn>(vtable[0]);
-        void* result = addRefFn(a8, scratch);
-        dst->fa8 = reinterpret_cast<uintptr_t>(result);
+        void* result = reinterpret_cast<AddRefFn>(vt[0])(a8, scratch);
+        d->fa8 = reinterpret_cast<std::uint64_t>(result);
     }
 
-    // 0x6611582..0x6611594: block 13 (epilog, ret rax = dst)
+    // 0x6611582..0x6611593: block 13 (epilog, rax = dst)
     return reinterpret_cast<uintptr_t>(dst);
 }
+
+LIFT_FN(sub_6611410, "sub_6611410", 0x6611410, sub_6611410, nullptr);
 
 } // namespace native::helpers

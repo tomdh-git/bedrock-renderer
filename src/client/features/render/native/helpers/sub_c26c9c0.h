@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c26c9c0, reverse-engineered from the disassembly
@@ -7,65 +9,58 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are decisions.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size.
 
 // Struct for base register rcx (the `self` object) [proven base, names are decisions]
-// +0x00 ptrToF28    R    0xc26c9fb:R  (after add rcx,0x28: [rcx] reads original +0x28)
-// +0x08 field30     R    0xc26c9f5:R  (after add rcx,0x28: [rcx+8] reads original +0x30)
-// +0x20 somePtr     R    0xc26c9ed:R
-// +0x30 flags       R/W  0xc26c9db:R, 0xc26c9e6:W
+// +0x20 f20   R   0xc26c9ed:R   (-> rax object)
+// +0x28 f28   R   0xc26c9fb:R   (after add rcx,0x28: [rcx] reads original +0x28)
+// +0x30 f30   R/W 0xc26c9db:R, 0xc26c9e6:W, 0xc26c9f5:R (after add rcx,0x28: [rcx+8] reads original +0x30)
 #pragma pack(push, 1)
 struct sub_c26c9c0_rcx {
-    void* f0;            // +0x00
-    std::uint32_t f8;    // +0x08
-    std::uint8_t pad0x0c[0x14];   // +0x0c..+0x1f
-    void* f20;           // +0x20
-    std::uint8_t pad0x28[0x8];    // +0x28..+0x2f
-    std::uint32_t f30;   // +0x30
+    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
+    void* f20;                    // +0x20: void* R 0xc26c9ed:R
+    void* f28;                    // +0x28: void* R 0xc26c9fb:R
+    std::uint32_t f30;            // +0x30: std::uint32_t R/W 0xc26c9db:R, 0xc26c9e6:W, 0xc26c9f5:R
 };
 #pragma pack(pop)
 
-// Struct for base register rax (value from rcx->f20) [proven base, names are decisions]
-// +0x00 vptr        R    0xc26ca44:R
-// +0x20 vtableSlot8 R    0xc26ca47:R  (slot 8 = offset 0x20)
-// +0x48 argForAbD50 R    0xc26ca15:R
+// Struct for base register rax (value of rcx->f20) [proven base, names are decisions]
+// +0x48 f48   R   0xc26ca15:R  (argument passed to sub_abd50)
 #pragma pack(push, 1)
 struct sub_c26c9c0_rax {
-    void* f0;            // +0x00
-    std::uint8_t pad0x08[0x18];   // +0x08..+0x1f
-    std::uint64_t f20;   // +0x20
-    std::uint8_t pad0x28[0x20];   // +0x28..+0x47
-    std::uint64_t f48;   // +0x48
+    std::uint8_t pad0x00[0x48];   // +0x00..+0x47 padding (no observed access)
+    void* f48;                    // +0x48: void* R 0xc26ca15:R
 };
 #pragma pack(pop)
 
-// Stack frame layout (rbp-relative) [proven base, names are decisions]
-// rbp-0x48: pointer to data_f478950 (stored at [rbp-0x48])
-// rbp-0x40: rcx->f0 (original +0x28)
-// rbp-0x38: rcx->f8 (original +0x30)
-// rbp-0x10: address of [rbp-0x48]
+// Struct for base register rax of the guarded indirect call (game data pointer
+// [rbp-0x48] = imageBase()+0xF478950) [proven base, names are decisions]
+// +0x00 f0    R   0xc26ca44:R  (loaded as the indirect-call object base)
+// +0x20 f20   R   0xc26ca47:R  (function pointer called via [0xF99FFA0] veneer)
 #pragma pack(push, 1)
-struct sub_c26c9c0_rsp {
-    std::uint8_t pad0x00[0x70];   // +0x00..+0x6f
-    std::uint8_t f70;             // +0x70: rbp marker
+struct sub_c26c9c0_gd {
+    void* f0;                     // +0x00: void* R 0xc26ca44:R
+    std::uint8_t pad0x08[0x18];   // +0x08..+0x1f padding (no observed access)
+    void* f20;                    // +0x20: void* R 0xc26ca47:R
 };
 #pragma pack(pop)
 
 // Layout assertions for liftcheck
-static_assert(offsetof(sub_c26c9c0_rcx, f0) == 0x0, "sub_0xc26c9c0 rcx+0x0 field");
-static_assert(offsetof(sub_c26c9c0_rcx, f8) == 0x8, "sub_0xc26c9c0 rcx+0x8 field");
 static_assert(offsetof(sub_c26c9c0_rcx, f20) == 0x20, "sub_0xc26c9c0 rcx+0x20 field");
+static_assert(offsetof(sub_c26c9c0_rcx, f28) == 0x28, "sub_0xc26c9c0 rcx+0x28 field");
 static_assert(offsetof(sub_c26c9c0_rcx, f30) == 0x30, "sub_0xc26c9c0 rcx+0x30 field");
 static_assert(sizeof(sub_c26c9c0_rcx) >= 0x34, "sub_0xc26c9c0 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_c26c9c0_rax, f0) == 0x0, "sub_0xc26c9c0 rax+0x0 field");
-static_assert(offsetof(sub_c26c9c0_rax, f20) == 0x20, "sub_0xc26c9c0 rax+0x20 field");
 static_assert(offsetof(sub_c26c9c0_rax, f48) == 0x48, "sub_0xc26c9c0 rax+0x48 field");
 static_assert(sizeof(sub_c26c9c0_rax) >= 0x50, "sub_0xc26c9c0 rax sizeof lower bound");
 
-static_assert(offsetof(sub_c26c9c0_rsp, f70) == 0x70, "sub_0xc26c9c0 rsp+0x70 field");
-static_assert(sizeof(sub_c26c9c0_rsp) >= 0x71, "sub_0xc26c9c0 rsp sizeof lower bound");
+static_assert(offsetof(sub_c26c9c0_gd, f0) == 0x0, "sub_0xc26c9c0 gd+0x0 field");
+static_assert(offsetof(sub_c26c9c0_gd, f20) == 0x20, "sub_0xc26c9c0 gd+0x20 field");
+static_assert(sizeof(sub_c26c9c0_gd) >= 0x28, "sub_0xc26c9c0 gd sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): rcx = self, return in rax (uintptr_t).
-uintptr_t sub_c26c9c0(void* self);
+// Signature (x64 Microsoft ABI): rcx = self, return void (caller ignores rax).
+void sub_c26c9c0(void* self);
 
 } // namespace native::helpers

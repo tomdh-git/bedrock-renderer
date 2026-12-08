@@ -17,19 +17,14 @@ static_assert(kMaxResults * sizeof(std::uint32_t) == 0x2C,
               "sub_e903360: result buffer at rsp+0x2C is 11 u32 (rsp+0x2C..rsp+0x58)");
 
 bool sub_e903360(std::uint8_t a1, std::uint32_t* /*a2*/) {
-    // 0xe903360..0xe903376: prologue + stack cookie store
-    //   push rbx; sub rsp,0x60; mov ebx,ecx           (bl = a1)
-    //   mov rax,[0x1230A0C0]; xor rax,rsp; mov [rsp+0x58],rax
-    const std::uintptr_t cookie_global =
-        *reinterpret_cast<const std::uintptr_t*>(
-            RewriteRegistry::imageBase() + kDataCookie);
-    std::uintptr_t cookie_slot =
-        cookie_global ^ reinterpret_cast<std::uintptr_t>(&cookie_slot);
-
     // 0xe903376..0xe90337d: call argument setup
     //   lea rdx,[rsp+0x2C]    (callee a2 = local buffer rsp+0x2C..rsp+0x58)
     //   mov cl,0xB            (callee a1 = 11, NOT the incoming a1)
     // The incoming a2 is overwritten by lea and never read. [V]
+    // The argument register RCX must still hold the entry a1 here (the original
+    // only writes CL, 0xe90337b, so the upper bits are the caller's a1); the
+    // stack-cookie computation below is therefore kept after this call - it is
+    // a stack-slot-only effect, unobservable outside this frame.
     std::uint32_t buffer[kMaxResults];   // rsp+0x2C; sub_bc6af50 writes buffer[0..sil], sil <= kMaxResults
 
     // 0xe90337d  call 0xBC6AF50
@@ -59,6 +54,15 @@ bool sub_e903360(std::uint8_t a1, std::uint32_t* /*a2*/) {
     for (std::size_t idx = 0; idx < kMaxResults; ++idx) {
         found = found | (buffer[idx] == edx);
     }
+
+    // 0xe903360..0xe903376: prologue + stack cookie store (stack-only effect)
+    //   push rbx; sub rsp,0x60; mov ebx,ecx           (bl = a1)
+    //   mov rax,[0x1230A0C0]; xor rax,rsp; mov [rsp+0x58],rax
+    const std::uintptr_t cookie_global =
+        *reinterpret_cast<const std::uintptr_t*>(
+            RewriteRegistry::imageBase() + kDataCookie);
+    std::uintptr_t cookie_slot =
+        cookie_global ^ reinterpret_cast<std::uintptr_t>(&cookie_slot);
 
     // 0xe9033da..0xe9033ee: stack cookie verify
     //   mov r9,[rsp+0x58]; xor r9,rsp; mov r10,[0x1230A0C0]; cmp r10,r9;

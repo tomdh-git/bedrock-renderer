@@ -1,0 +1,9 @@
+## NEXT
+DONE
+## FILES
+docs/functions/e86c820.md
+## LIFTCHECK
+GATE OK 0xE86C820
+## UNRESOLVED CALL
+none
+CLOSES? YES

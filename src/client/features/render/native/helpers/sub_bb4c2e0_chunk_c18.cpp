@@ -1,11 +1,22 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c18 (0xbb51230..0xbb5123c)
-#include "sub_bb4c2e0.h"
+#include <cstddef>
+#include <cstdint>
+
+struct ChunkState_bb4c2e0_c18 {
+    std::uintptr_t rdi;
+    std::uintptr_t rsi;
+    bool           je_taken;
+};
+static_assert(offsetof(ChunkState_bb4c2e0_c18, rdi)      == 0x00, "bb4c2e0 c18 rdi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c18, rsi)      == 0x08, "bb4c2e0 c18 rsi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c18, je_taken) == 0x10, "bb4c2e0 c18 je_taken offset");
+static_assert(sizeof(ChunkState_bb4c2e0_c18) == 0x18, "bb4c2e0 c18 sizeof");
 
 #if 0
 // Verbatim instruction quotes for liftcheck --range 0xbb4c2e0 0xbb51230 0xbb5123c
-bb51230  mov rdi,[rdi]
-bb51233  cmp rdi,rsi
-bb51236  je 0xBB529B3
+0xbb51230  mov rdi,[rdi]
+0xbb51233  cmp rdi,rsi
+0xbb51236  je 0xBB529B3
 #endif
 
 namespace native::helpers {

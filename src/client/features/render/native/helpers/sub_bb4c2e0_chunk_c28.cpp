@@ -2,7 +2,8 @@
 // CHUNK 0xbb5438c..0xbb5439f
 // Unit U-EX7.bb4c2e0.c28 -- sub_bb4c2e0 part 29/101 range 0xbb5438c..0xbb5439f
 
-#include "sub_bb4c2e0.h"
+#include "sub_bb4c2e0_chunk_c28.h"
+#include "client/features/render/native/helpers/sub_5669ae0.h"
 
 namespace native::helpers {
 
@@ -20,7 +21,7 @@ static inline void sub_bb4c2e0_chunk_c28_step(ChunkState_bb4c2e0_c28& state)
 {
     // 0xbb5438c..0xbb54393 : lea rcx,[rbp+0x1C0]  (rcx = &[rbp+0x1C0]; address computation only)
     // 0xbb54393..0xbb54398 : call sub_5669ae0(rcx)
-    sub_5669ae0(&state.f1c0);   // 0xbb54393  call 0x5669AE0
+    sub_5669ae0(&state.self_base);   // 0xbb54393  call 0x5669AE0
     // 0xbb54398..0xbb5439f : mov rdx,[rbp+0xDC0]
     state.rdx = state.fdc0;     // 0xbb54398  mov rdx,[rbp+0xDC0]
 }

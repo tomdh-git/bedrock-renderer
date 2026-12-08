@@ -90,6 +90,9 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     auto& a0 = *reinterpret_cast<sub_67da040_rcx*>(self);
     auto& a1 = *reinterpret_cast<sub_67da040_rdx*>(arg1);
     auto& a2 = *reinterpret_cast<sub_67da040_r8*>(arg2);
+    // Stack frame buffer (rbp-relative locals)
+    alignas(16) std::uint8_t frame[0x2B0] = {};
+    auto FP = [&](std::uintptr_t off) -> void* { return frame + off; };
     sub_67da040_r13* r13_obj = nullptr;
     sub_67da040_r15* r15_node = nullptr;
     sub_67da040_rax* rax_obj = nullptr;
@@ -242,7 +245,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     L_0x67da040:;
     // 0x67da040..0x67da0ac
     data_1233e1b0 = native::gameData<std::uint64_t*>(0x1233E1B0);
-    obj_ptr_1233e1b0 = reinterpret_cast<void*>(*data_1233e1b0);
+    obj_ptr_1233e1b0 = reinterpret_cast<void*>(data_1233e1b0);
     vtable_ptr = *reinterpret_cast<void**>(obj_ptr_1233e1b0);
     vt_entries = reinterpret_cast<void**>(vtable_ptr);
     fn0 = reinterpret_cast<std::uint32_t(*)(void*, std::uint8_t)>(vt_entries[2]);
@@ -557,8 +560,8 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // 0x67da266..0x67da28b
     data_129ca5e0 = native::gameData<std::uint32_t*>(0x129CA5E0);
     data_128767c8 = native::gameData<std::uint32_t*>(0x128767C8);
-    eax_val = *data_129ca5e0;
-    ecx_val = *data_128767c8;
+    eax_val = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(data_129ca5e0));
+    ecx_val = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(data_128767c8));
     gs_base = reinterpret_cast<void*>(__readgsqword(0x58));
     rcx_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(gs_base) + ecx_val * 8);
     if (eax_val > *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rcx_ptr) + 4)) goto L_0x67da6aa;
@@ -588,15 +591,15 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if &stk-0x510 != ? goto L_0x67da2c9
     L_0x67da295:;
     // 0x67da295..0x67da2c9
-    rax_stack = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x2A8);
-    rcx_stack = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x2A0);
+    rax_stack = *reinterpret_cast<void**>(FP(0x2A8));
+    rcx_stack = *reinterpret_cast<void**>(FP(0x2A0));
     r14_val = *reinterpret_cast<void**>(rcx_stack);
     rbx = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx_stack) + 8);
-    stack_30 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x30);
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20) = stack_30;
+    stack_30 = FP(0x30);
+    *reinterpret_cast<void**>(FP(0x20)) = stack_30;
     val_700000000 = 0x700000000;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x28) = val_700000000;
-    stack_20 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20);
+    *reinterpret_cast<std::uint64_t*>(FP(0x28)) = val_700000000;
+    stack_20 = FP(0x20);
     if (stack_20 == rax_stack) goto L_0x67da2ea;
 
     // 0x67da2c9..0x67da2ea: basic block 22
@@ -613,10 +616,10 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // 0x67da2c9..0x67da2ea
     rcx_from_rax = *reinterpret_cast<void**>(rax_stack);
     edx_from_rax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rax_stack) + 8);
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110) = rcx_from_rax;
-    stack_20_2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20);
-    stack_110_ptr = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110);
-    sub_4e019a0(stack_20_2, stack_110_ptr, stack_110_ptr, stack_110_ptr);
+    *reinterpret_cast<void**>(FP(0x110)) = rcx_from_rax;
+    stack_20_2 = FP(0x20);
+    stack_110_ptr = FP(0x110);
+    sub_4e019a0(stack_20_2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(edx_from_rax)), stack_110_ptr, stack_110_ptr);
 
     // 0x67da2ea..0x67da304: basic block 23
     // 0x67da2ea  xorps xmm0,xmm0
@@ -628,10 +631,10 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if ? >=0 0 goto L_0x67da304
     L_0x67da2ea:;
     // 0x67da2ea..0x67da304
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1A0) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1A8) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x190) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x198) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x1A0)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x1A8)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x190)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x198)) = 0;
     if (reinterpret_cast<std::intptr_t>(rbx) < 0) goto L_0x67da6a4;
 
     // 0x67da304..0x67da30e: basic block 24
@@ -650,7 +653,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if jmp goto L_0x67da435
     L_0x67da30e:;
     // 0x67da30e..0x67da31f
-    stack_190 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x190);
+    stack_190 = FP(0x190);
     edi_val = 0xF;
     goto L_0x67da435;
 
@@ -845,7 +848,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if fallthrough goto L_0x67da435
     L_0x67da42e:;
     // 0x67da42e..0x67da435
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x190) = r15_node;
+    *reinterpret_cast<void**>(FP(0x190)) = r15_node;
 
     // 0x67da435..0x67da49c: basic block 38
     // 0x67da435  mov [rbp+0x1A0],rbx
@@ -872,20 +875,20 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if ? != 0 goto L_0x67da49c
     L_0x67da435:;
     // 0x67da435..0x67da49c
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1A0) = rbx;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1A8) = rdi_ref;
+    *reinterpret_cast<void**>(FP(0x1A0)) = rbx;
+    *reinterpret_cast<void**>(FP(0x1A8)) = rdi_ref;
     sub_eec6ec0(r15_node, r14_val, reinterpret_cast<size_t>(rbx));
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r15_node) + reinterpret_cast<std::uintptr_t>(rbx)) = 0;
-    stack_1B0 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1B0);
-    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110) = 0;
-    stack_110_ptr = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110);
-    stack_210 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x210);
+    stack_1B0 = FP(0x1B0);
+    *reinterpret_cast<std::uint32_t*>(FP(0x110)) = 0;
+    stack_110_ptr = FP(0x110);
+    stack_210 = FP(0x210);
     sub_9b020(reinterpret_cast<native::helpers::RenderResourceContext*>(stack_1B0), reinterpret_cast<const native::helpers::RenderResourceConfig*>(stack_110_ptr));
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1F0) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1F8) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x200) = 0;
-    rbx = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20);
-    edi_val = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x28);
+    *reinterpret_cast<std::uint64_t*>(FP(0x1F0)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x1F8)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x200)) = 0;
+    rbx = *reinterpret_cast<void**>(FP(0x20));
+    edi_val = *reinterpret_cast<std::uint32_t*>(FP(0x28));
     if (edi_val == 0) goto L_0x67da4de;
 
     // 0x67da49c..0x67da4ad: basic block 39
@@ -898,7 +901,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // 0x67da49c..0x67da4ad
     rdi_shifted = static_cast<std::uintptr_t>(edi_val) << 5;
     rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x10);
-    stack_110_3 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110);
+    stack_110_3 = FP(0x110);
     goto L_0x67da4ba;
 
     // 0x67da4ad..0x67da4b0: basic block 40
@@ -941,7 +944,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     L_0x67da4c1:;
     // 0x67da4c1..0x67da4da
     r8_val2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) - 0x10);
-    stack_1B0_2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x1B0);
+    stack_1B0_2 = FP(0x1B0);
     r9_val = rbx;
     sub_567dbb0(reinterpret_cast<native::helpers::MapState*>(stack_1B0_2), reinterpret_cast<native::helpers::InsertResult*>(stack_110_3), reinterpret_cast<const native::helpers::StringView*>(r8_val2), reinterpret_cast<const native::helpers::StringView*>(r9_val));
     goto L_0x67da4b0;
@@ -951,7 +954,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if fallthrough goto L_0x67da4de
     L_0x67da4da:;
     // 0x67da4da..0x67da4de
-    rbx = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x20);
+    rbx = *reinterpret_cast<void**>(FP(0x20));
 
     // 0x67da4de..0x67da4e7: basic block 45
     // 0x67da4de  lea rax,[rbp+0x30]
@@ -961,7 +964,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if &stk-0x500 != ? goto L_0x67da4e7
     L_0x67da4de:;
     // 0x67da4de..0x67da4e7
-    stack_30_2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x30);
+    stack_30_2 = FP(0x30);
     if (stack_30_2 == rbx) goto L_0x67da504;
 
     // 0x67da4e7..0x67da4f3: basic block 46
@@ -1022,23 +1025,23 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if ? != 0 goto L_0x67da57e
     L_0x67da504:;
     // 0x67da504..0x67da57e
-    stack_m58 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) - 0x58);
-    stack_190_2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x190);
-    sub_567e2b0(stack_m58);
-    stack_110_4 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110);
-    sub_567e2b0(stack_110_4);
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x188) = saved_r12_flag;
-    stack_210_2 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x210);
-    stack_110_5 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x110);
-    arg3_saved = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x208);
+    stack_m58 = frame - 0x58;
+    stack_190_2 = FP(0x190);
+    sub_567e2b0(stack_m58, stack_190_2);
+    stack_110_4 = FP(0x110);
+    sub_567e2b0(stack_110_4, stack_m58);
+    *reinterpret_cast<std::uint8_t*>(FP(0x188)) = saved_r12_flag;
+    stack_210_2 = FP(0x210);
+    stack_110_5 = FP(0x110);
+    arg3_saved = *reinterpret_cast<void**>(FP(0x208));
     native::bgfx::sub_bcbf730(reinterpret_cast<native::bgfx::sub_bcbf730_loader*>(arg3_saved), stack_210_2, stack_110_5);
     sub_82be0(stack_110_5);
     sub_82be0(stack_m58);
     rax_obj = reinterpret_cast<sub_67da040_rax*>(r13_obj->f20);
-    xmm0_low = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x210);
-    xmm0_high = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x218);
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x210) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x218) = 0;
+    xmm0_low = *reinterpret_cast<std::uint64_t*>(FP(0x210));
+    xmm0_high = *reinterpret_cast<std::uint64_t*>(FP(0x218));
+    *reinterpret_cast<std::uint64_t*>(FP(0x210)) = 0;
+    *reinterpret_cast<std::uint64_t*>(FP(0x218)) = 0;
     *reinterpret_cast<std::uint64_t*>(rax_obj) = xmm0_low;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rax_obj) + 8) = xmm0_high;
     rdi_ref = reinterpret_cast<sub_67da040_rdi*>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_obj) + 8));
@@ -1093,7 +1096,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if ? != 0 goto L_0x67da5b5
     L_0x67da5a9:;
     // 0x67da5a9..0x67da5b5
-    rdi_ref = reinterpret_cast<sub_67da040_rdi*>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x218));
+    rdi_ref = reinterpret_cast<sub_67da040_rdi*>(*reinterpret_cast<void**>(FP(0x218)));
     if (rdi_ref == nullptr) goto L_0x67da5e0;
 
     // 0x67da5b5..0x67da5bb: basic block 53
@@ -1143,7 +1146,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if fallthrough goto L_0x67da5ec
     L_0x67da5e0:;
     // 0x67da5e0..0x67da5ec
-    sub_82be0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x190));
+    sub_82be0(FP(0x190));
 
     // 0x67da5ec..0x67da5fb: basic block 57
     // 0x67da5ec  xorps xmm0,xmm0
@@ -1205,15 +1208,15 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> (fall-through / ret / end)
     L_0x67da607:;
     // 0x67da607..0x67da652
-    bl_val = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(&a0) + 0x22F);
+    bl_val = *reinterpret_cast<std::uint8_t*>(FP(0x22F));
     rcx_final = r13_obj->f20;
     *reinterpret_cast<void**>(arg1) = rcx_final;
     *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(arg1) + 8) = rax_obj;
-    saved_r12_final = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&a0) + 0x220);
+    saved_r12_final = *reinterpret_cast<void**>(FP(0x220));
     fn11 = reinterpret_cast<void(*)(void*)>(native::imageBase() + 0xEEC5A10);
     fn11(saved_r12_final);
     data_1233e1b0 = native::gameData<std::uint64_t*>(0x1233E1B0);
-    obj_ptr_1233e1b0_2 = reinterpret_cast<void*>(*data_1233e1b0);
+    obj_ptr_1233e1b0_2 = reinterpret_cast<void*>(data_1233e1b0);
     vtable_ptr = *reinterpret_cast<void**>(obj_ptr_1233e1b0_2);
     vt_entries = reinterpret_cast<void**>(vtable_ptr);
     fn12 = reinterpret_cast<void(*)(void*, std::uint32_t)>(vt_entries[2]);
@@ -1294,8 +1297,8 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if *u32(&data_129ca5e0) == -0x1 goto L_0x67da6c3
     L_0x67da6aa:;
     // 0x67da6aa..0x67da6c3
-    sub_e938cb0(native::gameData<void*>(0x129CA5E0));
-    if (*native::gameData<std::uint32_t*>(0x129CA5E0) != 0xFFFFFFFF) goto L_0x67da28b;
+    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x129CA5E0));
+    if (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(native::gameData<std::uint32_t*>(0x129CA5E0))) != 0xFFFFFFFF) goto L_0x67da28b;
 
     // 0x67da6c3..0x67da6ed: basic block 68
     // 0x67da6c3  lea rcx,[0x129CA568]
@@ -1311,7 +1314,7 @@ uintptr_t sub_67da040(void* self, void* arg1, void* arg2, void* arg3) {
     // 0x67da6c3..0x67da6ed
     sub_567db00(reinterpret_cast<void*>(native::imageBase() + 0x129CA568));
     sub_e935740(reinterpret_cast<void*>(native::imageBase() + 0x567DBA0));
-    sub_e938d70(native::gameData<void*>(0x129CA5E0));
+    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x129CA5E0));
     goto L_0x67da28b;
 
 }

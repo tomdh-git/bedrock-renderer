@@ -149,10 +149,14 @@ L_0x67b7c64:
         m->f30 = a->f30;
         m->f38 = reinterpret_cast<std::uintptr_t>(a->f38);
 
+        // listing: lea rcx,[rsi+0x18]   -- 1st arg to sub_76b30 is &map->f18 (map+0x18), not map itself
+        // listing: mov rdx,[rdi+0x20]; sub rdx,[rdi+0x18]; sar rdx,3   -- count = (a->f20 - a->f18) >> 3
+        // f18 and f20 are both 8-byte pointer fields at rdx+0x18 / rdx+0x20.
         std::int64_t count =
             (static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a->f20)) -
-             static_cast<std::int64_t>(static_cast<std::uintptr_t>(a->f18))) >> 3;
-        sub_76b30(rsi, static_cast<std::uint64_t>(count),
+             static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a->f18))) >> 3;
+        sub_76b30(reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rsi) + 0x18),
+                  static_cast<std::uint64_t>(count),
                   reinterpret_cast<std::uintptr_t>(r8_base));
 
         rbx = a->f8;

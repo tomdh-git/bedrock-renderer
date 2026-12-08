@@ -152,7 +152,7 @@ void* sub_66c11b0(void* a0, void* a1) {
     W<std::uint64_t>(dst, 0x4C) = R<std::uint64_t>(src, 0x48);
     W<std::uint64_t>(dst, 0x53) = R<std::uint64_t>(src, 0x4F);
     W<std::uint64_t>(dst, 0x5B) = R<std::uint64_t>(src, 0x57);
-    W<std::uint8_t>(dst, 0x68) = R<std::uint8_t>(src, 0x60);
+    W<std::uint64_t>(dst, 0x68) = R<std::uint64_t>(src, 0x60);
     native::d3d12::sub_e869ff0(
         reinterpret_cast<native::d3d12::MoveStruct*>(bytep(dst) + 0x70),
         reinterpret_cast<const native::d3d12::MoveStruct*>(bytep(src) + 0x68));
@@ -254,7 +254,6 @@ void* sub_66c11b0(void* a0, void* a1) {
     // -> if jmp goto L_0x66c130c
     L_0x66c12cb:;
     W<std::uint64_t>(dst, 0x120) = R<std::uint64_t>(src, 0x118);
-    W<std::uint64_t>(dst, 0x128) = R<std::uint64_t>(src, 0x120);
     goto L_0x66c130c;
 
     // 0x66c12db..0x66c130c: basic block 7
@@ -276,7 +275,6 @@ void* sub_66c11b0(void* a0, void* a1) {
     W<std::uint64_t>(dst, 0x120) = f118_0;
     W<std::uint64_t>(dst, 0x128) = f118_1;
     W<std::uint64_t>(dst, 0x130) = rcx_local;
-    W<std::uint64_t>(dst, 0x138) = 0;
     goto L_0x66c130c;
 
     // 0x66c130c..0x66c1312: basic block 8
@@ -306,12 +304,11 @@ void* sub_66c11b0(void* a0, void* a1) {
     W<std::uint64_t>(dst, 0x168) = R<std::uint64_t>(src, 0x160);
     W<std::uint64_t>(dst, 0x170) = R<std::uint64_t>(src, 0x168);
     W<std::uint64_t>(const_cast<void*>(src), 0x168) = 0;
-    W<std::uint64_t>(const_cast<void*>(src), 0x170) = 0;
     W<std::uint64_t>(dst, 0x178) = R<std::uint64_t>(src, 0x170);
     W<std::uint64_t>(dst, 0x180) = R<std::uint64_t>(src, 0x178);
     W<std::uint64_t>(const_cast<void*>(src), 0x170) = 0;
     W<std::uint64_t>(const_cast<void*>(src), 0x178) = 0;
-    W<std::uint8_t>(dst, 0x188) = static_cast<std::uint8_t>(R<std::uint64_t>(src, 0x180));
+    W<std::uint64_t>(dst, 0x188) = R<std::uint64_t>(src, 0x180);
     W<std::uint8_t>(dst, 0x1A0) = 0xFF;
     v2 = R<std::uint8_t>(src, 0x198);
     if (static_cast<std::uint32_t>(v2) > 3) {
@@ -402,6 +399,7 @@ void* sub_66c11b0(void* a0, void* a1) {
         std::atomic_uint* refcount = reinterpret_cast<std::atomic_uint*>(bytep(ref) + 8);
         std::atomic_fetch_add_explicit(refcount, 1, std::memory_order_seq_cst);
         ref = R<void*>(src, 0x190);
+        rdx_local = reinterpret_cast<std::uintptr_t>(ref);  // exe: mov rdx,[rdi+0x190] (reload ref ptr) then mov [rsi+0x198],rdx
         goto L_0x66c13b5;
     }
 
@@ -423,7 +421,6 @@ void* sub_66c11b0(void* a0, void* a1) {
         const void** rcx_ptr = reinterpret_cast<const void**>(rcx_addr);
         *reinterpret_cast<void**>(bytep(dst) + 0x190) = const_cast<void*>(*rcx_ptr);
         W<std::uint64_t>(dst, 0x198) = static_cast<std::uint64_t>(rdx_local);
-        W<std::uint64_t>(dst, 0x1A0) = 0;
     }
     goto L_0x66c13c6;
 

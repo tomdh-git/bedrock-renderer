@@ -684,7 +684,6 @@ void* sub_c296b50(void* arg_self, void* arg_out, void* arg_a2, void* arg_a3,
     // 0xc296ef0  jmp short 0xC296F49
     // -> if jmp goto L_0xc296f49
     L_0xc296ee8:;
-    out->f0 = 0;
     t_al = 1;
     goto L_0xc296f49;
 
@@ -775,7 +774,7 @@ void* sub_c296b50(void* arg_self, void* arg_out, void* arg_a2, void* arg_a3,
     sub_eec6d80(bufobj, reinterpret_cast<void*>(native::imageBase() + 0xFB3B080));
     std::abort();
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return 0;   // unreachable
 }
 
 } // namespace native::helpers

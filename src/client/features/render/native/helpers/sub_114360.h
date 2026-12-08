@@ -50,8 +50,8 @@ void sub_114910(std::uint8_t** pivot_pair, std::uint8_t* first, std::uint8_t* la
 void sub_1152e0(std::uint8_t* first, std::uint8_t* last);                             // 0x1152e0: one heap-pop step
 
 // x64 Microsoft ABI: rcx = first record, rdx = one past the last record,
-// r8 = remaining depth budget (signed, 64-bit). rax on both exits holds the
-// stack cookie value (cookie ^ rsp), which is what the epilogue leaves behind.
-std::uintptr_t sub_114360(std::uint8_t* first, std::uint8_t* last, std::intptr_t ideal);
+// r8 = remaining depth budget (signed, 64-bit). The function returns nothing;
+// rax at the end is only the leftover of the security-cookie epilogue.
+void sub_114360(std::uint8_t* first, std::uint8_t* last, std::intptr_t ideal);
 
 } // namespace native::helpers

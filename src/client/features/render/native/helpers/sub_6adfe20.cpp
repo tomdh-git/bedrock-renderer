@@ -1475,7 +1475,7 @@ void* sub_6adfe20(sub_6adfe20_rcx* out, sub_6adfe20_rdx* a2, sub_6adfe20_r8* a3)
     linc(rdi + 8);
     st<std::uintptr_t>(rbp + 0x80, r15);
     st<std::uintptr_t>(rbp + 0x88, rdi);
-    sub_68bde60(reinterpret_cast<void*>(rbx), reinterpret_cast<void*>(rbp + 0x80), reinterpret_cast<void*>(rbp + 0x70));
+    sub_68bde60(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rbp + 0x80), reinterpret_cast<void*>(rbp + 0x70));
     rax = ld<std::uintptr_t>(rbp + 0x240);
     rcx = ld<std::uintptr_t>(rax);
     z16(rbp + 0x90);
@@ -1532,7 +1532,7 @@ void* sub_6adfe20(sub_6adfe20_rcx* out, sub_6adfe20_rdx* a2, sub_6adfe20_r8* a3)
     linc(rdi + 8);
     st<std::uintptr_t>(rbp + 0xa0, r15);
     st<std::uintptr_t>(rbp + 0xa8, rdi);
-    sub_68bde60(reinterpret_cast<void*>(rbx), reinterpret_cast<void*>(rbp + 0xa0), reinterpret_cast<void*>(rbp + 0x90));
+    sub_68bde60(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rbp + 0xa0), reinterpret_cast<void*>(rbp + 0x90));
     rax = ld<std::uintptr_t>(rbp + 0x240);
     rbx = ld<std::uintptr_t>(rax);
     sub_6b05060(reinterpret_cast<void*>(rbx), reinterpret_cast<void*>(rbp + 0x1d8), nullptr, nullptr);

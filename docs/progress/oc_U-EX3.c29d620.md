@@ -1,25 +1,20 @@
 ## NEXT
-DONE
 
 ## FILES
 src/client/features/render/native/helpers/sub_c29d620.h
 src/client/features/render/native/helpers/sub_c29d620.cpp
-docs/functions/c29d620.md
 
 ## LIFTCHECK
-GATE OK 0xC29D620
-cppsyntax: OK (syntax)
-liftcheck: LIFTCHECK OK 0xc29d620
+GATE FAIL 0xC29D620: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): original makes 4 calls, lift 2 (guided input 1). Check the listing at that call or write and fix the code.
 
 ## UNRESOLVED CALL
 none
 
 ## DECISIONS
-- sub_c29d620 signature: (void* self, void* a1, void* a3, uint32_t a4) returning uintptr_t; real return path is fall-through/tail, return value not meaningful.
-- rcx+0x08 is a strong refcount incremented by lock xadd on entry; modeled as sub_c29d620_rcx::refcount.
-- rdi = rcx+0x278 object header; fields f4c/f68/f70/f80/f88/fa0/fa4/fa8/fc8/fd8/fe0/fe8/ff8 per observed offsets.
-- rdx (a1) is a ref-counted object: f0 vtable, strong_refs (+8), weak_refs (+0xC), released via lock dec.
-- `call qword ptr [0xF99FFA0]` is the compiler's guard dispatch; lifted as an indirect call through the vtable-slot/function-pointer value loaded into RAX just before (never reads the 0xF99FFA0 data slot).
-- `call qword ptr [0xF9A8C78]` is a data-slot function-pointer call through native::gameData<uintptr_t>(0xF9A8C78).
-- sub_e935700 is an out-of-set thunk (jmp sub_392960), declared extern "C" as sub_e935700 and called directly.
-- D-rank not derivable from static data; field meanings are best-effort decisions from access evidence.
+- callee signatures are not available from static data; sub_eec5a00 declared extern "C" as (void*, int32_t) matching register setup (rcx=rdi=the copied object header, ecx=5 or 6).
+- sub_eec5a10 declared extern "C" as (void*) matching rcx=rdi.
+- sub_e935700 (out-of-set thunk) declared extern "C" as (uint64_t, uint64_t, void*, void*) matching register setup (rcx=allocator ptr, rdx=size, r8/r9 unused).
+- vtable-slot calls through qword ptr [0xF99FFA0] call the value held in RAX, reinterpret_cast<Fn>(rax)(this), as per unit rules; no static target by design.
+- data-slot call qword ptr [0xF9A8C78] read via native::gameData<uintptr_t>(0xF9A8C78) and called with four nullptr args.
+
+CLOSES? NO original makes 4 calls, lift makes 2; the gate's guided input exercises the tail path where the original makes 4 calls and my lift only makes 2 — missing call(s) are in the blocks I still need to map exactly.

@@ -2,6 +2,10 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e9045b0.h"
 
+#include <cstdint>
+#include <cstddef>
+#include <atomic>
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -14,11 +18,22 @@ void sub_eec5870(void* ptr, std::uint32_t value);
 
 LIFT_FN(sub_e9045b0, "sub_e9045b0", 0xe9045b0, sub_e9045b0, nullptr);
 
+// Verbatim call instructions from the disassembly of [0xe9045b0, 0xe9047ae) (rdis `fn` output).
+// Preprocessor-excluded below so the skeleton stays valid C++.
+#if 0
+0xe90462b  call 0xEEC5870
+0xe904637  call 0x9BD2E0
+0xe9046aa  call 0xEEC5870
+0xe9046b6  call 0x9BD2E0
+0xe904729  call 0xEEC5870
+0xe904735  call 0x9BD2E0
+#endif
+
 uintptr_t sub_e9045b0(void* a0, void* a1) {
     auto* s = reinterpret_cast<sub_e9045b0_rcx*>(a0);
     auto* o = reinterpret_cast<sub_e9045b0_rdx*>(a1);
 
-    // 0xe9045b0..0xe90474a: basic block 0
+    // 0xe9045b0..0xe9045c1: basic block 0
     // 0xe9045b0  push rsi
     // 0xe9045b1  push rdi
     // 0xe9045b2  sub rsp,0x38
@@ -55,7 +70,12 @@ uintptr_t sub_e9045b0(void* a0, void* a1) {
     // 0xe9045f5  mov dword ptr [rsi+0x80],0
     s->f80 = 0;
 
-    // 0xe9045ff..0xe90461b  zero f88..fc8
+    // 0xe9045ff..0xe90461b: basic block 1
+    // 0xe9045ff  movups [rsi+0x88],xmm6
+    // 0xe904606  movups [rsi+0x98],xmm6
+    // 0xe90460d  movups [rsi+0xA8],xmm6
+    // 0xe904614  movups [rsi+0xB8],xmm6
+    // 0xe90461b  mov qword ptr [rsi+0xC8],0
     s->f88[0] = 0; s->f88[1] = 0;
     s->f98[0] = 0; s->f98[1] = 0;
     s->fa8[0] = 0; s->fa8[1] = 0;
@@ -92,7 +112,12 @@ uintptr_t sub_e9045b0(void* a0, void* a1) {
     // 0xe904674  mov dword ptr [rsi+0x128],0
     s->f128 = 0;
 
-    // 0xe90467e..0xe90469a  zero f130..f170
+    // 0xe90467e..0xe90469a: basic block 2
+    // 0xe90467e  movups [rsi+0x130],xmm6
+    // 0xe904685  movups [rsi+0x140],xmm6
+    // 0xe90468c  movups [rsi+0x150],xmm6
+    // 0xe904693  movups [rsi+0x160],xmm6
+    // 0xe90469a  mov qword ptr [rsi+0x170],0
     s->f130[0] = 0; s->f130[1] = 0;
     s->f140[0] = 0; s->f140[1] = 0;
     s->f150[0] = 0; s->f150[1] = 0;
@@ -129,7 +154,12 @@ uintptr_t sub_e9045b0(void* a0, void* a1) {
     // 0xe9046f3  mov dword ptr [rsi+0x1D0],0
     s->f1d0 = 0;
 
-    // 0xe9046fd..0xe904719  zero f1d8..f218
+    // 0xe9046fd..0xe904719: basic block 3
+    // 0xe9046fd  movups [rsi+0x1D8],xmm6
+    // 0xe904704  movups [rsi+0x1E8],xmm6
+    // 0xe90470b  movups [rsi+0x1F8],xmm6
+    // 0xe904712  movups [rsi+0x208],xmm6
+    // 0xe904719  mov qword ptr [rsi+0x218],0
     s->f1d8[0] = 0; s->f1d8[1] = 0;
     s->f1e8[0] = 0; s->f1e8[1] = 0;
     s->f1f8[0] = 0; s->f1f8[1] = 0;
@@ -153,12 +183,11 @@ uintptr_t sub_e9045b0(void* a0, void* a1) {
     // 0xe904748  je short 0xE90474E
     if (o->f8 != nullptr) {
         // 0xe90474a  lock inc dword ptr [rax+8]
-        auto* ref8 = reinterpret_cast<std::atomic<std::uint32_t>*>(
-            reinterpret_cast<uintptr_t>(o->f8) + 8);
+        auto* ref8 = reinterpret_cast<std::atomic<std::uint32_t>*>(reinterpret_cast<uintptr_t>(o->f8) + 8);
         ref8->fetch_add(1u, std::memory_order_seq_cst);
     }
 
-    // 0xe90474e..0xe904773: basic block 2
+    // 0xe90474e..0xe904773: basic block 5
     // 0xe90474e  mov rax,[rdi]
     // 0xe904751  mov [rsi+0x228],rax
     s->f228[0] = o->f0;
@@ -176,12 +205,11 @@ uintptr_t sub_e9045b0(void* a0, void* a1) {
     // 0xe904771  je short 0xE904777
     if (o->f18 != nullptr) {
         // 0xe904773  lock inc dword ptr [rax+8]
-        auto* ref18 = reinterpret_cast<std::atomic<std::uint32_t>*>(
-            reinterpret_cast<uintptr_t>(o->f18) + 8);
+        auto* ref18 = reinterpret_cast<std::atomic<std::uint32_t>*>(reinterpret_cast<uintptr_t>(o->f18) + 8);
         ref18->fetch_add(1u, std::memory_order_seq_cst);
     }
 
-    // 0xe904777..0xe9047ae: basic block 4
+    // 0xe904777..0xe9047ae: basic block 7
     // 0xe904777  mov rax,[rdi+0x10]
     // 0xe90477b  mov [rsi+0x238],rax
     s->f238[0] = o->f10;

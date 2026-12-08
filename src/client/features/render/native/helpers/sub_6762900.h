@@ -638,6 +638,6 @@ static_assert(sizeof(sub_6762900_rsp) >= 0x81, "sub_0x6762900 rsp sizeof lower b
 
 // Signature (x64 Microsoft ABI): rcx = self, rdx = a2. No return value is stored;
 // the epilogue just restores registers and returns.
-void sub_6762900(void* self, void* a2);
+void sub_6762900(void* self, void* a2, void* a3, void* a4);
 
 } // namespace native::helpers

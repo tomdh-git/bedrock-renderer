@@ -201,9 +201,9 @@ static_assert(offsetof(sub_e815840_rsp, f30) == 0x30, "sub_0xe815840 rsp+0x30 fi
 static_assert(offsetof(sub_e815840_rsp, f80) == 0x80, "sub_0xe815840 rsp+0x80 field");
 static_assert(sizeof(sub_e815840_rsp) >= 0x81, "sub_0xe815840 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xe815840  push rbp; 0xe815841  push r15; 0xe815843  push r14; 0xe815845  push r13
-uintptr_t sub_e815840(void* self, void* rbp_arg, void* rcx_arg, void* r8_arg, void* r15_arg, unsigned int r9d_arg);
+// Signature (x64 Microsoft ABI): register args rcx=self, rdx=16-bit index,
+// r8d=a3, r9d=a4; stack args a5 (byte at [rbp+0x100]) and a6 (word at
+// [rbp+0x108]). Return value unused by all call sites.
+void sub_e815840(void* self, std::uint16_t index, std::uint32_t a3, std::uint32_t a4, std::uint8_t a5, std::uint16_t a6);
 
 } // namespace native::helpers

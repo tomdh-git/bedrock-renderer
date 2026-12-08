@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout for sub_e905d00, reverse-engineered from the disassembly
@@ -70,6 +73,8 @@ static_assert(sizeof(sub_e905d00_rdx) >= 0x1c, "sub_0xe905d00 rdx sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0xe905d00  push rsi; 0xe905d01  push rdi; 0xe905d02  movzx r9d,byte ptr [rdx]; 0xe905d06  movzx ecx,byte ptr [rdx+1]
-uintptr_t sub_e905d00(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// The buffer pointer arrives in rdx (2nd argument); `self` (rcx, 1st argument) is
+// not dereferenced as a pointer by the function body.
+uintptr_t sub_e905d00(void* self, void* buffer);   // [open] signature placeholder (return type, arg types TBD)
 
 } // namespace native::helpers

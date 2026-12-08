@@ -17,13 +17,12 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_56acba0_rcx {
     void* f0;                          // +0x00: void* R // vtable pointer
-    std::uint8_t f8;                   // +0x08: std::uint8_t  (address taken: &self->f8 passed as 'this' to callees)
+    std::uint8_t f8;                   // +0x08: std::uint8_t (address taken: &self->f8 passed as 'this' to callees)
     std::uint8_t pad0x09[0x7];         // +0x09..+0x0f padding
-    std::uint8_t* f10;                 // +0x10: std::uint8_t* R/RW // write cursor into a 16-byte-record buffer (same size as void*)
-    std::uint8_t f18;                  // +0x18: std::uint8_t R // end pointer (read as pointer via cast)
-    std::uint8_t pad0x19[0x3f];        // +0x19..+0x57 padding
-    std::uint8_t f58;                  // +0x58: std::uint8_t RW (read/written as qword via cast)
-    std::uint8_t pad0x59[0x7];         // +0x59..+0x5f padding
+    std::uint8_t* f10;                 // +0x10: std::uint8_t* R/RW // write cursor into a 16-byte-record buffer
+    std::uint64_t f18;                 // +0x18: std::uint64_t R // record buffer capacity
+    std::uint8_t pad0x20[0x38];        // +0x20..+0x57 padding
+    void* f58;                         // +0x58: void* RW (read/written as qword via cast)
     std::uint8_t f60;                  // +0x60: std::uint8_t RW (R/W cited: 0x56acd1a:W, 0x56acdc3:R)
 };
 #pragma pack(pop)
@@ -39,9 +38,8 @@ struct sub_56acba0_rdx {
     std::uint8_t pad0x21[0xf];         // +0x21..+0x2f padding
     std::uint8_t f30;                  // +0x30: std::uint8_t R // address taken only (&a1->f30) (R/W cited: 0x56acbcb:R)
     std::uint8_t pad0x31[0x3f];        // +0x31..+0x6f padding
-    std::uint8_t f70;                  // +0x70: std::uint8_t R (read as qword via cast)
-    std::uint8_t pad0x71[0x7];         // +0x71..+0x77 padding
-    std::uint64_t f78;                 // +0x78: std::uint64_t R // heap data pointer (R/W cited: 0x56acd68:R)
+    void* f70;                         // +0x70: void* R (read as qword via cast)
+    void* f78;                         // +0x78: void* R // heap data pointer (R/W cited: 0x56acd68:R)
     std::uint8_t pad0x80[0x8];         // +0x80..+0x87 padding
     void* f88;                         // +0x88: void* R // source size (R/W cited: 0x56acd57:R)
     std::uint64_t f90;                 // +0x90: std::uint64_t R // source size SSO threshold (R/W cited: 0x56acd5e:R)
@@ -56,12 +54,10 @@ struct sub_56acba0_rdx {
 struct sub_56acba0_r14 {
     std::uint8_t f0;                   // +0x00: std::uint8_t (declared for layout, offset cited by analysis)
     std::uint8_t pad0x01[0x7];         // +0x01..+0x07 padding
-    std::uint8_t f8;                   // +0x08: std::uint8_t R/W (read/written as qword via cast)
-    std::uint8_t pad0x09[0x7];         // +0x09..+0x0f padding
-    std::uint8_t* f10;                 // +0x10: std::uint8_t* R // string buffer pointer (same size as void*)
+    void* f8;                          // +0x08: void* R/W (read/written as qword via cast)
+    void* f10;                         // +0x10: void* R // string buffer pointer
     std::uint8_t pad0x18[0x8];         // +0x18..+0x1f padding
-    std::uint8_t f20;                  // +0x20: std::uint8_t W (written as qword via cast)
-    std::uint8_t pad0x21[0x7];         // +0x21..+0x27 padding
+    std::uint64_t f20;                 // +0x20: std::uint64_t W (written as qword via cast)
     void* f28;                         // +0x28: void* R // string capacity (read as qword via cast)
     std::uint64_t f30;                 // +0x30: std::uint64_t W
 };

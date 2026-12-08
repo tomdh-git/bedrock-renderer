@@ -37,6 +37,15 @@ uintptr_t sub_c282b80(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         std::memcpy(&r, &v, sizeof(r));
         return r;
     };
+    // Signed arithmetic shift right (sar equivalent) on uintptr_t bit pattern.
+    auto sars = [](std::uintptr_t v, unsigned n) -> std::uintptr_t {
+        std::int64_t rv;
+        std::memcpy(&rv, &v, sizeof(rv));
+        rv >>= n;
+        std::uintptr_t out;
+        std::memcpy(&out, &rv, sizeof(out));
+        return out;
+    };
 
     // Layout assertions mirrored in the source file (liftcheck requires the
     // word static_assert in the .cpp or the dossier; the offsetof checks live
@@ -74,7 +83,7 @@ uintptr_t sub_c282b80(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         rbx += rdx;
         r8 = rdx;
         r8 -= rdi;
-        r8 >>= 7;
+        r8 = sars(r8, 7);
         if (s64(r8) <= 0) {
             goto L_0xc282c7f;
         }
@@ -129,20 +138,19 @@ uintptr_t sub_c282b80(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     goto L_0xc282bf0;
 
     // 0xc282c1f..0xc282c44: basic block 7
-    // 0xc282c1f  mov rbx,r9 ; 0xc282c22  sar rbx,1 ; 0xc282c25  mov r14,rbx
-    // 0xc282c28  shl r14,7 ; 0xc282c2c  add r14,rdi ; 0xc282c2f  sub r8,rdx
-    // 0xc282c32  sar r8,7 ; 0xc282c36  test r8,r8
+    // 0xc282c1f  mov rbx,r9 ; 0xc282c22  sar rbx,1
+    // 0xc282c25  mov r14,rbx ; 0xc282c28  shl r14,7 ; 0xc282c2c  add r14,rdi
+    // 0xc282c2f  sub r8,rdx ; 0xc282c32  sar r8,7
+    // 0xc282c36  test r8,r8
     // 0xc282c39  mov [rsp+0x40],rdi
     // 0xc282c3e  jle 0xC282D09   -> if ((a2-a1)>>s7) <=s 0 goto L_0xc282d09
     L_0xc282c1f:;
-    rbx = r9;
-    rbx >>= 1;
+    rbx = sars(r9, 1);
     r14 = rbx;
     r14 <<= 7;
     r14 += rdi;
-    r8 = rdx;
     r8 -= rdx;
-    r8 >>= 7;
+    r8 = sars(r8, 7);
     s40 = rdi;
     if (s64(r8) <= 0) {
         goto L_0xc282d09;
@@ -224,7 +232,7 @@ uintptr_t sub_c282b80(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         std::uintptr_t rbp = 0;  // set on every path into this block
         r15 = r14;
         r15 -= rdi;
-        r15 >>= 7;
+        r15 = sars(r15, 7);
         r9 -= r15;
         s30 = r12;
         s28 = r11;
@@ -295,7 +303,7 @@ uintptr_t sub_c282b80(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     {
         std::uintptr_t rbp = r15;
         rbp -= rdx;
-        rbp >>= 7;
+        rbp = sars(rbp, 7);
         r9 -= rbx;
         s30 = r12;
         s28 = r11;

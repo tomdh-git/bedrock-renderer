@@ -44,7 +44,7 @@ static_assert(bc73000_ctx::kLogBuf == 0xDC5820);
 extern "C" void sub_ebdbf10(void* cs);   // EnterCriticalSection
 extern "C" void sub_ebdbf20(void* cs);   // LeaveCriticalSection
 extern "C" void sub_ebce390(void* dst, const void* src, std::size_t n); // memcpy
-extern "C" void sub_bc79790(void* ctx, std::uint16_t handle, std::uint16_t destroy); // destroy/unbind shader
+extern "C" void sub_bc79790(void* ctx, std::uint16_t shader); // destroy/unbind shader
 
 // sub_bc73000: bgfx::createProgram(ShaderHandle, destroy)
 // ABI: rcx=this, rdx=out handle*, r8=ShaderHandle, r9=destroy(bool)

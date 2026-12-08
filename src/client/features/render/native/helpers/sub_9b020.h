@@ -7,7 +7,7 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are derived from use.
 #pragma pack(push, 1)
 struct RenderResourceContext {
-    void* f0;                        // +0x00: vtable/config/scale (R/W cited: 0x9b03e:W, 0x9b04e:R, 0x9b0a3:W, 0x9b0b0:R)
+    void* f0;                        // +0x00: config flags, then scale 1.0f (R/W cited: 0x9b03e:W, 0x9b04e:R, 0x9b0a3:W, 0x9b0b0:R)
     void* f8[2];                     // +0x08: listHead + reserved (R/W cited: 0x9b043:W, 0x9b06c:R, 0x9b07b:W)
     void* f18[2];                    // +0x18: bufferPtr, bufferEndMinusPtr (R/W cited: 0x9b07f:R, 0x9b087:W, 0x9b0cf:R, 0x9b106:W, 0x9b111:W)
     uintptr_t f28;                   // +0x28: bufferCapacity (R/W cited: 0x9b08b:W, 0x9b0d3:R, 0x9b115:W)
@@ -87,7 +87,7 @@ static_assert(sizeof(StackFrame_9b020) >= 0x51, "rsp sizeof lower bound");
 
 // Forward declarations for callees
 extern "C" void* sub_9bc830(size_t size);                    // boundary: alloc fallback
-extern "C" void sub_e935700(void* ptr, uintptr_t newSize, void* oldPtr, void* allocator); // buffer grow
+extern "C" void sub_e935700(void* oldPtr, uintptr_t newSize); // buffer grow (rcx=oldPtr, rdx=newSize per listing)
 
 // Type for the virtual allocator function (vtable slot 1): void*(void* this, size_t size)
 using AllocatorFn = void*(*)(void*, size_t);

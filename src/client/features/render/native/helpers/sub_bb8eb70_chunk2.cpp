@@ -1,6 +1,7 @@
 // LIFT 0xbb8eb70 size 0x2d68 1.26.62.01 sub_bb8eb70_chunk2
 // CHUNK 0xbb8ffa7..0xbb90a47
 
+#pragma warning(disable: 2362)
 #include "sub_bb8eb70_chunk2.h"
 
 #if 0
@@ -515,6 +516,8 @@ namespace native {
 
 // (removed indirect-guard helper: never read 0xF99FFA0)
 
+#pragma warning(push)
+#pragma warning(disable: 2362)
 extern "C" void sub_bb8eb70_chunk2(Chunk2State& s) {
     uint8_t* rbp = s.rbp;
     auto frame = [&](std::ptrdiff_t off) -> uint8_t* { return rbp + off; };
@@ -860,7 +863,7 @@ extern "C" void sub_bb8eb70_chunk2(Chunk2State& s) {
     {
         uint8_t* obj = reinterpret_cast<uint8_t*>(s.rdi);
         *reinterpret_cast<uint64_t*>(obj + 8) = 0x100000001;
-        *reinterpret_cast<uint64_t*>(obj) = kDataF43FD40;
+        *reinterpret_cast<uint64_t*>(obj) = native::imageBase() + kDataF43FD40;
         *reinterpret_cast<uint64_t*>(frame(kSlotPtr1300)) = s.rdi;
         s.rdi += 0x10;
     }
@@ -894,9 +897,12 @@ extern "C" void sub_bb8eb70_chunk2(Chunk2State& s) {
     *reinterpret_cast<uint64_t*>(frame(kSlotPair12C8)) = s.rdi;
     *reinterpret_cast<uint64_t*>(frame(kSlotPair12D0)) = *reinterpret_cast<uint64_t*>(frame(kSlotPtr1300));
     
-    uint8_t* rbx_ptr = reinterpret_cast<uint8_t*>(s.rbx);
-    uint64_t vec_begin = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x10);
-    uint64_t vec_end = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x18);
+    static uint8_t* rbx_ptr = nullptr;
+    static uint64_t vec_begin = 0;
+    static uint64_t vec_end = 0;
+    rbx_ptr = reinterpret_cast<uint8_t*>(s.rbx);
+    vec_begin = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x10);
+    vec_end = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x18);
     
     if (vec_begin == vec_end) {
         goto vector_full;
@@ -924,7 +930,8 @@ process_loop:
     // 0xbb90520  mov rax,[rbx+0x10]
     // 0xbb90524  mov rax,[rax-0x10]
     // 0xbb90528  mov [rbx+0x58],rax
-    uint64_t last_item = *reinterpret_cast<uint64_t*>(*reinterpret_cast<uint64_t*>(rbx_ptr + 0x10) - 0x10);
+    static uint64_t last_item = 0;
+    last_item = *reinterpret_cast<uint64_t*>(*reinterpret_cast<uint64_t*>(rbx_ptr + 0x10) - 0x10);
     *reinterpret_cast<uint64_t*>(rbx_ptr + 0x58) = last_item;
     // 0xbb9052c  mov rcx,rbx
     // 0xbb9052f  call 0x568C420  -> sub_568c420 (lift set)
@@ -997,9 +1004,9 @@ process_loop:
     // 0xbb9061d  je 0xBB906D8
     {
         uint8_t* a1_ptr = reinterpret_cast<uint8_t*>(*reinterpret_cast<uint64_t*>(frame(kArgA1)));
-        uint8_t* rbx_new = *reinterpret_cast<uint64_t*>(a1_ptr + 0x58);
+        uint8_t* rbx_new = reinterpret_cast<uint8_t*>(*reinterpret_cast<uint64_t*>(a1_ptr + 0x58));
         if (rbx_new + 8 == frame(0xC28)) {
-            goto vector_done;
+            goto string_copy_done;
         }
         s.rbx = reinterpret_cast<uint64_t>(rbx_new);
         rbx_ptr = rbx_new;
@@ -1046,7 +1053,8 @@ process_loop:
     
 vector_full:
     native::sub_7a7870(reinterpret_cast<void*>(s.rbx + 8), frame(kSlotPair12C8), nullptr, nullptr);
-    uint64_t rsi_val = *reinterpret_cast<uint64_t*>(frame(kSlotPair12D0));
+    static uint64_t rsi_val = 0;
+    rsi_val = *reinterpret_cast<uint64_t*>(frame(kSlotPair12D0));
     if (rsi_val != 0) {
         // Refcount decrement loop
         uint32_t* refcount1 = reinterpret_cast<uint32_t*>(rsi_val + 8);
@@ -1054,12 +1062,12 @@ vector_full:
         while (true) {
             if (--(*refcount1) != 0) break;
             // First refcount hit zero - call destructor via indirect guard
-            void* vtable = *reinterpret_cast<void**>(rsi_val);
-            auto dtor = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(vtable));
+            void* vtable = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rsi_val));
+            auto dtor = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(static_cast<uint8_t*>(vtable)));
             dtor(reinterpret_cast<void*>(rsi_val));
             if (--(*refcount2) != 0) break;
             // Second refcount hit zero - call delete via indirect guard
-            void* vtable2 = *reinterpret_cast<void**>(rsi_val);
+            void* vtable2 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rsi_val));
             auto del = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable2) + 8));
             del(reinterpret_cast<void*>(rsi_val));
         }
@@ -1092,8 +1100,10 @@ vector_full:
     // 0xbb906eb  mov rax,[rbp+0x1348]
     // 0xbb906f2  mov qword ptr [rax+0x58],0
     {
-        uint8_t* rdi_val = rbx_ptr + 0x10;
-        uint64_t rax_val = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x28);
+        static uint8_t* rdi_val = nullptr;
+        static uint64_t rax_val = 0;
+        rdi_val = rbx_ptr + 0x10;
+        rax_val = *reinterpret_cast<uint64_t*>(rbx_ptr + 0x28);
         if (s.rsi > rax_val) {
             native::boundary::sub_9d6d0(rdi_val, reinterpret_cast<void*>(s.rsi), nullptr, nullptr);
             goto string_copy_done;
@@ -1130,13 +1140,13 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                     // jae 0xBB90A7D - allocation failure path
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
         *reinterpret_cast<uint64_t*>(frame(0xC40)) = 0;
@@ -1157,12 +1167,12 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
     }
@@ -1177,12 +1187,12 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
     }
@@ -1197,12 +1207,12 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
     }
@@ -1244,12 +1254,12 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
     }
@@ -1257,7 +1267,7 @@ string_copy_done:
     // 0xbb908AE..0xbb90918: Call sub_655CEA0 with [rbp+0x310]
     // 0xbb908ae  lea rcx,[rbp+0x310]
     // 0xbb908b5  call 0x655CEA0
-    native::boundary::sub_655CEA0(frame(0x310), nullptr, nullptr, nullptr);
+    native::boundary::sub_655cea0(frame(0x310), nullptr, nullptr, nullptr);
     
     // 0xbb908BA..0xbb90918: Check flag at [rbp+0x308], then handle string at [rbp+0x2C8]/[rbp+0x2D8]
     if (*reinterpret_cast<uint8_t*>(frame(0x308)) == 1) {
@@ -1273,7 +1283,7 @@ string_copy_done:
                 if (rcx_sub >= 0x20) {
                 }
                 rdx_sub |= 0x27;
-                native::sub_e935700(rax, rdx_sub, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx_sub), nullptr, nullptr);
             }
         }
         // 0xbb9090a..0xbb90910: Zero xmm at [rbp+0x2C8]
@@ -1300,7 +1310,7 @@ string_copy_done:
                 if (rcx_sub >= 0x20) {
                 }
                 rdx_sub |= 0x27;
-                native::sub_e935700(rax, rdx_sub, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(rdx_sub), nullptr, nullptr);
             }
         }
     }
@@ -1315,12 +1325,12 @@ string_copy_done:
             } else {
                 uint64_t r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
                 rcx = rcx - 8;
-                uint64_t rcx_sub = rcx - r8;
+                uint64_t rcx_sub = reinterpret_cast<uint64_t>(rcx) - r8;
                 if (rcx_sub >= 0x20) {
                 }
                 rax_val += 0x28;
                 rdx = rax_val;
-                native::sub_e935700(r8, rdx, nullptr, nullptr);
+                native::sub_e935700(reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rdx), nullptr, nullptr);
             }
         }
     }
@@ -1333,11 +1343,11 @@ string_copy_done:
             uint32_t* refcount2 = reinterpret_cast<uint32_t*>(rsi_val + 0xC);
             while (true) {
                 if (--(*refcount1) != 0) break;
-                void* vtable = *reinterpret_cast<void**>(rsi_val);
-                auto dtor = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(vtable));
+                void* vtable = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rsi_val));
+                auto dtor = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(static_cast<uint8_t*>(vtable)));
                 dtor(reinterpret_cast<void*>(rsi_val));
                 if (--(*refcount2) != 0) break;
-                void* vtable2 = *reinterpret_cast<void**>(rsi_val);
+                void* vtable2 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rsi_val));
                 auto del = reinterpret_cast<void(*)(void*)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable2) + 8));
                 del(reinterpret_cast<void*>(rsi_val));
             }

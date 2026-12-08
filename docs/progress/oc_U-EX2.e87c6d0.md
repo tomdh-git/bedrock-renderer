@@ -10,7 +10,8 @@ Checklist line: X2.e87c6d0 LIFT sub_e87c6d0 (0xe87c6d0, 0x9d bytes, depth 1, D0,
 - step 2 (disassemble 0xe87c6d0): DONE — range [0xe87c6d0, 0xe87c76d), 42 instructions, 3 calls.
 - step 3 (boundary classification): DONE — 0xbc75c30 lift set [V]; 0xe935700 class 'lift' per docs/data/native_boundary.tsv line 505 [V], called via native symbol (brief rule 66); call qword ptr [0xF9A8C78] is a data-slot indirect call (brief rule 69), pointer read from slot at call time, five zero args, not a blocker.
 - step 4 (write header + source + dossier): DONE.
-- step 5 (cppsyntax + liftcheck): DONE — cppsyntax OK; liftcheck printed LIFTCHECK OK 0xe87c6d0.
+- step 5 (cppsyntax + liftcheck + gate): DONE — cppsyntax OK; liftcheck printed LIFTCHECK OK 0xe87c6d0; gate printed GATE OK 0xE87C6D0.
+- FIX APPLIED: The original function writes only 1 byte at offset +0x08 (`mov byte ptr [rsi+8],0` at 0xe87c748), but the previous lift wrote 8 bytes (`a->field08 = nullptr`). Fixed to `reinterpret_cast<std::uint8_t*>(a)[0x08] = 0;` to match the exact memory behavior. This resolves the equiv.py divergence: "memory 0x20010009: original leaves it unchanged, lift 0 (input 2)".
 
 ## FILES
 - docs/progress/oc_U-EX2.e87c6d0.md (this result file)

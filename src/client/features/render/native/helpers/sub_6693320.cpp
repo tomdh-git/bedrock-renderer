@@ -40,7 +40,7 @@ LIFT_FN(sub_6693320, "sub_6693320", 0x6693320, sub_6693320, nullptr);
 
 // Boundary function declarations (os/crt boundaries from native_boundary.tsv)
 static native::Boundary<void, void*> sub_e938cb0_boundary{"sub_e938cb0"};
-static native::Boundary<void> sub_e935740_boundary{"sub_e935740"};
+static native::Boundary<void, void*> sub_e935740_boundary{"sub_e935740"};
 static native::Boundary<void, void*> sub_e938d70_boundary{"sub_e938d70"};
 static native::Boundary<void> sub_1166e0_boundary{"sub_1166e0"};
 
@@ -71,10 +71,9 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     std::uint8_t al = 0;
 
     // Stack frame locals
-    alignas(16) char local_30[16] = {};      // rbp-0x30
+    alignas(16) char local_30[32] = {};      // rbp-0x30 (32 bytes; rbp-0x28 aliases local_30+8, rbp-0x20 = saved_a4, rbp-0x1c = 0, rbp-0x18 = 1)
     alignas(16) char local_40[16] = {};      // rbp-0x40 (output buffer for sub_67ce200)
     void* saved_rsi_38 = nullptr;             // rbp-0x38
-    void* saved_rdi_28 = nullptr;             // rbp-0x28
 
     // 0x6693320..0x669334b: basic block 0
     // 0x6693320  push rbp
@@ -113,10 +112,11 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     {
         eax = native::gameData<std::uint32_t>(0x129C13BC);
         std::uint32_t r10d = native::gameData<std::uint32_t>(0x128767C8);
-        // TLS guard check - cannot fully replicate in lifted code
-        // The condition checks if a per-thread counter exceeds a global threshold.
-        // For the lift, we assume the fast path (fall through).
-        (void)eax; (void)r10d;
+        void* r11 = reinterpret_cast<void*>(__readgsqword(0x58));
+        void* r10p = *reinterpret_cast<void**>(reinterpret_cast<char*>(r11) + r10d * 8);
+        std::uint32_t thr = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(r10p) + 4);
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(thr))
+            goto L_0x669370b;
     }
 
     // 0x6693372..0x6693383: basic block 2
@@ -355,7 +355,11 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     {
         eax = native::gameData<std::uint32_t>(0x129C13BC);
         std::uint32_t r10d = native::gameData<std::uint32_t>(0x128767C8);
-        (void)eax; (void)r10d;
+        void* r11 = reinterpret_cast<void*>(__readgsqword(0x58));
+        void* r10p = *reinterpret_cast<void**>(reinterpret_cast<char*>(r11) + r10d * 8);
+        std::uint32_t thr = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(r10p) + 4);
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(thr))
+            goto L_0x6693768;
     }
 
     // 0x6693453..0x6693460: basic block 18
@@ -457,7 +461,11 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     {
         eax = native::gameData<std::uint32_t>(0x129441AC);
         std::uint32_t r8d = native::gameData<std::uint32_t>(0x128767C8);
-        (void)eax; (void)r8d;
+        void* r10 = reinterpret_cast<void*>(__readgsqword(0x58));
+        void* r8p = *reinterpret_cast<void**>(reinterpret_cast<char*>(r10) + r8d * 8);
+        std::uint32_t thr = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(r8p) + 4);
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(thr))
+            goto L_0x66937c5;
     }
 
     // 0x66934c3..0x66934cd: basic block 25
@@ -468,7 +476,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     L_0x66934c3:;
     {
         auto* rsi_obj = reinterpret_cast<sub_6693320_rsi*>(rsi);
-        if (rsi_obj->f10 != 1)
+        if (*reinterpret_cast<std::uint8_t*>(&rsi_obj->f10) != 1)
             goto L_0x66936fc;
     }
 
@@ -518,7 +526,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
         auto* rdi_obj = reinterpret_cast<sub_6693320_rdi*>(rdi);
         rax = rdi_obj->f0[1];
 
-        rdi = saved_rdi_28; // was zeroed at 0x66934d4
+        rdi = *reinterpret_cast<void**>(local_30 + 8); // rbp-0x28 aliases local_30+8
 
         auto* rbx_obj = reinterpret_cast<sub_6693320_rbx*>(rbx);
         rcx = rbx_obj->f0;
@@ -740,8 +748,9 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
         std::int32_t offset = jump_table[index];
         uintptr_t target = native::imageBase() + 0xF2BF6E0 + offset;
 
-        // All switch cases converge to the same release pattern at 0x66935c7
-        // We fall through to L_0x66935c7 which handles the common case
+        if (target == native::imageBase() + 0x6693819)
+            goto L_0x6693819;
+        goto L_0x66935c7;
     }
 
     // 0x66935c7..0x66935da: basic block 41 (case entry)
@@ -854,7 +863,9 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     // 0x6693666  je short 0x6693693
     L_0x669362e:;
     {
-        std::uint32_t saved_a4 = r9d;
+        *reinterpret_cast<std::uint32_t*>(local_30 + 0x10) = r9d;
+        *reinterpret_cast<std::uint32_t*>(local_30 + 0x14) = 0;
+        *reinterpret_cast<std::uint16_t*>(local_30 + 0x18) = 1;
 
         uintptr_t result = sub_67ce200(rsi, local_40, local_30);
         (void)result;
@@ -864,10 +875,10 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
         __m128 xmm1 = _mm_setzero_ps();
         _mm_store_ps(reinterpret_cast<float*>(local_40), xmm1);
 
-        auto* r14_obj = reinterpret_cast<sub_6693320_r8*>(a3);
+        auto* r14_obj = reinterpret_cast<sub_6693320_r8*>(r14);
         rsi = r14_obj->f8;
 
-        _mm_storeu_ps(reinterpret_cast<float*>(a3), xmm0);
+        _mm_storeu_ps(reinterpret_cast<float*>(r14), xmm0);
 
         if (rsi == nullptr)
             goto L_0x6693693;
@@ -926,7 +937,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     // 0x669369a  je short 0x66936C7
     L_0x6693693:;
     {
-        rsi = saved_rsi_38;
+        rsi = *reinterpret_cast<void**>(local_40 + 8);
         if (rsi == nullptr)
             goto L_0x66936c7;
     }
@@ -1100,7 +1111,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     L_0x669373f:;
     {
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x4E04790);
-        sub_e935740_boundary();
+        sub_e935740_boundary(rcx);
 
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x129C13BC);
         sub_e938d70_boundary(rcx);
@@ -1160,7 +1171,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     L_0x669379c:;
     {
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x4E04790);
-        sub_e935740_boundary();
+        sub_e935740_boundary(rcx);
 
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x129C13BC);
         sub_e938d70_boundary(rcx);
@@ -1215,7 +1226,7 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
     L_0x66937f3:;
     {
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x1F59570);
-        sub_e935740_boundary();
+        sub_e935740_boundary(rcx);
 
         rcx = reinterpret_cast<void*>(native::imageBase() + 0x129441AC);
         sub_e938d70_boundary(rcx);
@@ -1226,13 +1237,12 @@ void sub_6693320(void* a1, void* a2, void* a3, std::uint32_t a4) {
         goto L_0x66934c3;
     }
 
-    // 0x6693819..0x669381f: basic block 65
+    // 0x6693819..0x669381f: basic block 65 (unreachable: falls through from unconditional jmp at 0x6693814)
     // 0x6693819  call 0x1166E0
     // 0x669381e  int3
     L_0x6693819:;
     {
         sub_1166e0_boundary();
-        __debugbreak();
     }
 }
 

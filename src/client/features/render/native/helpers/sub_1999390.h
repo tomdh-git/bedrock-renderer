@@ -6,38 +6,38 @@ namespace native::helpers {
 
 #pragma pack(push, 1)
 struct sub_1999390_rcx {
-    float f0[2]; std::uint8_t p0[8];
-    float f10[2]; std::uint8_t p1[8];
-    float f20[2]; std::uint8_t p2[8];
-    float f30[2]; std::uint8_t p3[8];
-    float f40[2]; std::uint8_t p4[8];
-    float f50[2]; std::uint8_t p5[8];
-    std::uint64_t f60[2];
-    std::uint64_t f70[2];
-    std::uint64_t f80[2];
-    std::uint64_t f90[2];
-    std::uint64_t fa0[2];
-    std::uint64_t fb0[2];
+    float f0[4];
+    float f10[4];
+    float f20[4];
+    float f30[4];
+    float f40[4];
+    float f50[4];
+    float f60[4];
+    float f70[4];
+    float f80[4];
+    float f90[4];
+    float fa0[4];
+    float fb0[4];
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_1999390_rdx {
-    std::uint8_t f0; std::uint8_t pad0x01[0x3];
-    std::uint8_t f4; std::uint8_t pad0x05[0x3];
-    std::uint8_t f8; std::uint8_t pad0x09[0x3];
+    float f0;
+    float f4;
+    float f8;
     float fc;
-    std::uint8_t f10; std::uint8_t pad0x11[0x3];
-    std::uint8_t f14; std::uint8_t pad0x15[0x3];
-    std::uint8_t f18; std::uint8_t pad0x19[0x3];
+    float f10;
+    float f14;
+    float f18;
     float f1c;
-    std::uint8_t f20; std::uint8_t pad0x21[0x3];
-    std::uint8_t f24; std::uint8_t pad0x25[0x3];
-    std::uint8_t f28; std::uint8_t pad0x29[0x3];
+    float f20;
+    float f24;
+    float f28;
     float f2c;
-    std::uint8_t f30; std::uint8_t pad0x31[0x3];
-    std::uint8_t f34; std::uint8_t pad0x35[0x3];
-    std::uint8_t f38; std::uint8_t pad0x39[0x3];
+    float f30;
+    float f34;
+    float f38;
     float f3c;
 };
 #pragma pack(pop)

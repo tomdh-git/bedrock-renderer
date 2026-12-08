@@ -122,6 +122,9 @@ static_assert(offsetof(BgfxFrameBuilder, resource3) == 0x98, "sub_c2965e0 self+0
 static_assert(offsetof(BgfxFrameBuilder, refCount) == 0xA0, "sub_c2965e0 self+0xA0 refCount");
 static_assert(sizeof(BgfxFrameBuilder) >= 0xA4, "sub_c2965e0 self size");
 
-void sub_c2965e0(BgfxFrameBuilder* self);
+// context is the caller-provided second integer argument (RDX at entry).
+// The exe forwards it through the state destructor call after replacing DL
+// with the delete-flag bit at 0xc296674.
+void sub_c2965e0(BgfxFrameBuilder* self, std::uint64_t context);
 
 } // namespace native::helpers

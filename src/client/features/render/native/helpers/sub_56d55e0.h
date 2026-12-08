@@ -12,9 +12,12 @@ namespace native::helpers {
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Fields at +0x20 and +0x28 are accessed by callee sub_56d56a0 when the same pointer is passed.
 #pragma pack(push, 1)
 struct ItemInHandContext {
-    std::uint8_t pad0x00[0x30];   // +0x00..+0x2f padding (no observed access)
+    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access in this function)
+    std::uint64_t capacity;       // +0x20: std::uint64_t R - capacity/limit (accessed by sub_56d56a0)
+    void* dataBase;               // +0x28: void* R - base pointer for item data (accessed by sub_56d56a0)
     void** itemsArray;            // +0x30: void** R - pointer to array of item entry pointers (R/W cited: 0x56d5622:R)
     std::uint8_t pad0x38[0x2];    // +0x38..+0x39 padding (no observed access)
     std::uint16_t itemsCount;     // +0x3a: std::uint16_t R - number of entries in itemsArray (R/W cited: 0x56d5626:R)
@@ -25,11 +28,11 @@ struct ItemInHandContext {
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Original writes found at [rdx+2] (0x56d5678, 0x56d5691), so no padding at +0x02.
 #pragma pack(push, 1)
 struct ItemInHandResult {
     std::uint16_t foundIndex;     // +0x00: std::uint16_t R/W - index of found item (R/W cited: 0x56d5674:W)
-    std::uint8_t pad0x02;         // +0x02: padding (no observed access)
-    std::uint8_t found;           // +0x03: std::uint8_t R/W - 1 if found, 0 if not (R/W cited: 0x56d5678:W, 0x56d5691:W)
+    std::uint8_t found;           // +0x02: std::uint8_t R/W - 1 if found, 0 if not (R/W cited: 0x56d5678:W, 0x56d5691:W)
 };
 #pragma pack(pop)
 
@@ -82,13 +85,15 @@ struct StackFrame {
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
+static_assert(offsetof(ItemInHandContext, capacity) == 0x20, "sub_0x56d55e0 rcx+0x20 field");
+static_assert(offsetof(ItemInHandContext, dataBase) == 0x28, "sub_0x56d55e0 rcx+0x28 field");
 static_assert(offsetof(ItemInHandContext, itemsArray) == 0x30, "sub_0x56d55e0 rcx+0x30 field");
 static_assert(offsetof(ItemInHandContext, itemsCount) == 0x3a, "sub_0x56d55e0 rcx+0x3a field");
 static_assert(sizeof(ItemInHandContext) >= 0x3c, "sub_0x56d55e0 rcx sizeof lower bound");
 
 static_assert(offsetof(ItemInHandResult, foundIndex) == 0x0, "sub_0x56d55e0 rdx+0x0 field");
-static_assert(offsetof(ItemInHandResult, found) == 0x3, "sub_0x56d55e0 rdx+0x3 field");
-static_assert(sizeof(ItemInHandResult) >= 0x4, "sub_0x56d55e0 rdx sizeof lower bound");
+static_assert(offsetof(ItemInHandResult, found) == 0x2, "sub_0x56d55e0 rdx+0x2 field");
+static_assert(sizeof(ItemInHandResult) >= 0x3, "sub_0x56d55e0 rdx sizeof lower bound");
 
 static_assert(offsetof(ItemInHandSearchKey, key) == 0x0, "sub_0x56d55e0 r8+0x0 field");
 static_assert(sizeof(ItemInHandSearchKey) >= 0x8, "sub_0x56d55e0 r8 sizeof lower bound");

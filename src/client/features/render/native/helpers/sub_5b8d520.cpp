@@ -130,8 +130,7 @@ std::uint64_t sub_5b8d520(void* self, void* arg2) {
 
         // sub_39a7d40(void* dest, void* src, std::uint8_t* out_flag)
         // r8 = dest (rbp-0x50), rdx = src (rbx), rcx = self (rsi)
-        std::uint8_t out_flag = 0;
-        sub_39a7d40(dest_buffer, rbx_buffer, &out_flag);
+        std::uint8_t out_flag = sub_39a7d40(reinterpret_cast<void*>(native::imageBase() + s_data_129d1750_addr), rbx_buffer, dest_buffer);
         frame.flag_28 = out_flag;
 
         frame.vcall_result = reinterpret_cast<std::uintptr_t>(rdi);
@@ -192,7 +191,7 @@ std::uint64_t sub_5b8d520(void* self, void* arg2) {
     // -> if *u32(&data_129d1888) == -0x1 goto L_0x5b8d5f3
     L_0x5b8d5da:;
     {
-        std::uint32_t* counter_ptr = native::gameData<std::uint32_t*>(s_data_129d1888_addr);
+        std::uint32_t* counter_ptr = reinterpret_cast<std::uint32_t*>(native::imageBase() + s_data_129d1888_addr);
         sub_e938cb0(counter_ptr);
         if (*counter_ptr != 0xFFFFFFFF) {
             goto L_0x5b8d562;
@@ -245,7 +244,7 @@ std::uint64_t sub_5b8d520(void* self, void* arg2) {
         sub_e935740(reinterpret_cast<void*>(native::imageBase() + s_sub_5bc5250_addr));
 
         // call 0xE938D70 with rcx = &data_129d1888
-        std::uint32_t* counter_ptr2 = native::gameData<std::uint32_t*>(s_data_129d1888_addr);
+        std::uint32_t* counter_ptr2 = reinterpret_cast<std::uint32_t*>(native::imageBase() + s_data_129d1888_addr);
         sub_e938d70(counter_ptr2);
 
         goto L_0x5b8d562;

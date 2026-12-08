@@ -26,7 +26,7 @@ struct sub_c287400_rcx {
     std::uint8_t pad0x28[8]; // +0x28: padding (part of 16-byte writes at +0x20)
     std::uint64_t size1;   // +0x30: block1 size
     std::uint64_t cap1;    // +0x38: block1 capacity
-    std::uint32_t field40; // +0x40: block3 u32 field (proven u32 via mov eax)
+    std::uint32_t field40; // +0x40: u32 field (proven u32 via mov eax)
     std::uint8_t pad0x44[4]; // +0x44: padding
     void*      buffer2;   // +0x48: block2 buffer pointer
     std::uint8_t pad0x50[8]; // +0x50: padding (between buffer2 and size2)

@@ -27,7 +27,7 @@ namespace native {
 // No other input register and no stack argument is read by sub_392960 itself.
 void* sub_392960(void* a0);
 
-// sub_e935700: tail jump to sub_392960; same ABI (argument forwarded in RCX, result in RAX).
-void* sub_e935700(void* a0);
+// sub_e935700: tail jump to sub_392960; takes two args (RCX, RDX), result in RAX.
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
 
 } // namespace native

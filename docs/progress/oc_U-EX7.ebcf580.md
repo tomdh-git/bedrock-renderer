@@ -8,8 +8,6 @@ docs/functions/ebcf580.md
 
 ## LIFTCHECK
 GATE OK 0xEBCF580
-cppsyntax sub_ebcf580.cpp: OK (syntax)
-liftcheck 0xebcf580: LIFTCHECK OK 0xebcf580
 
 ## UNRESOLVED CALL
 none

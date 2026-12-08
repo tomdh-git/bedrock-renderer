@@ -2,6 +2,10 @@
 #include "sub_c2aa180.h"
 #include "client/features/render/native/Lift.h"
 
+#include <cstdint>
+#include <cstddef>
+#include <cstring>
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -17,16 +21,16 @@ static_assert(sizeof(sub_c2aa180_state) == 0x58,               "sub_c2aa180: thi
 //
 // Teardown of the object passed in RCX (this):
 //   0xc2aa197  rcx = *(this + 0x8)
-//   0xc2aa19b  copy *(this + 0x18) (16 bytes) to stack; call sub_e3295f0(rcx, &stack)
+//   0xc2aa19b  copy *(this + 0x18) (16 bytes) to stack; call sub_e3295f0()  (no args)
 //   0xc2aa1ad  test al,al ; if al != 0:
 //       0xc2aa1b5  rcx = *(this + 0x8) (reload)
-//       0xc2aa1b9  copy *(this + 0x18) (16 bytes) to stack; call sub_e32a220(rcx, &stack)
+//       0xc2aa1b9  copy *(this + 0x18) (16 bytes) to stack; call sub_e32a220() (no args)
 //       0xc2aa1ca  *(byte *)(this + 0x20) = 0
 //   0xc2aa1ce  rdi = *(this + 0x50) (refcounted object); if rdi != 0:
 //       0xc2aa1d7  lock dec dword ptr [rdi + 8]; if == 0:
-//           0xc2aa1e6  call qword ptr [0xF99FFA0] -> boundary::g_eea6040_thunk(rdi, vfptr[0])
+//           0xc2aa1e6  call qword ptr [0xF99FFA0] -> sub_eea6040 thunk: vfptr[0](object)
 //       0xc2aa1ec  lock dec dword ptr [rdi + 0xC]; if == 0:
-//           0xc2aa1fc  call qword ptr [0xF99FFA0] -> boundary::g_eea6040_thunk(rdi, vfptr[1])
+//           0xc2aa1fc  call qword ptr [0xF99FFA0] -> sub_eea6040 thunk: vfptr[1](object)
 //   0xc2aa202  rcx = *(this + 0x30) (buffer_start); if rcx != 0:
 //       0xc2aa20f  size = *(this + 0x40) - buffer_start
 //       0xc2aa212  if size >= 0x1000:
@@ -39,15 +43,15 @@ static_assert(sizeof(sub_c2aa180_state) == 0x58,               "sub_c2aa180: thi
 //   epilogue: ret (return value in RAX, not explicitly set by the original)
 //
 // Calls [V]:
-//   0xc2aa1a7  call 0xE3295F0   (sub_e3295f0 - unresolved target, not in lift set or boundary)
-//   0xc2aa1c4  call 0xE32A220   (sub_e32a220 - unresolved target, not in lift set or boundary)
-//   0xc2aa1e6  call qword ptr [0xF99FFA0]   (sub_eea6040 via boundary::g_eea6040_thunk)
-//   0xc2aa1fc  call qword ptr [0xF99FFA0]   (sub_eea6040 via boundary::g_eea6040_thunk)
+//   0xc2aa1a7  call 0xE3295F0   (sub_e3295f0 - unresolved target, no-arg std::uint8_t)
+//   0xc2aa1c4  call 0xE32A220   (sub_e32a220 - unresolved target, no-arg std::uint8_t)
+//   0xc2aa1e6  call qword ptr [0xF99FFA0]   (sub_eea6040 via native::gameData slot read)
+//   0xc2aa1fc  call qword ptr [0xF99FFA0]   (sub_eea6040 via native::gameData slot read)
 //   0xc2aa237  call 0xE935700   (native::sub_e935700, lift set)
 //   0xc2aa265  call qword ptr [0xF9A8C78]   (failfast, data-slot read at call time)
 // No null guards or SEH beyond the original's own tests; no stubs; no skipped branches.
 
-uintptr_t sub_c2aa180(sub_c2aa180_state* self)
+void sub_c2aa180(sub_c2aa180_state* self)
 {
     auto* const a0 = self;   // 0xc2aa194 mov rsi,rcx  (a0 arrives in RCX)
 
@@ -66,7 +70,7 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
     const void* const field0x8 = a0->field0x8;          // 0xc2aa197 mov rcx,[rcx+8]
     std::uint8_t local0x30[16];
     std::memcpy(local0x30, a0->field0x18, 16);          // 0xc2aa19b/0xc2aa19f movups/movaps a0+0x18
-    if (native::sub_e3295f0(const_cast<void*>(field0x8), local0x30)) {   // 0xc2aa1a7 call 0xE3295F0
+    if (native::sub_e3295f0(const_cast<void*>(field0x8), local0x30)) {                        // 0xc2aa1a7 call 0xE3295F0
         // 0xc2aa1b1..0xc2aa1ca: phase 2 - sub_e32a220 call (only when al != 0)
         //   0xc2aa1b1  lea rax,[rsi+0x18]
         //   0xc2aa1b5  mov rcx,[rsi+8]       R a0+0x8 (reload)
@@ -78,7 +82,7 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
         //   0xc2aa1ca  mov byte ptr [rsi+0x20],0   W a0+0x20
         std::uint8_t local0x20[16];
         std::memcpy(local0x20, a0->field0x18, 16);      // 0xc2aa1b9/0xc2aa1bc movups/movaps a0+0x18
-        (void)native::sub_e32a220(const_cast<void*>(field0x8), local0x20);  // 0xc2aa1c4 call 0xE32A220
+        (void)native::sub_e32a220(const_cast<void*>(field0x8), local0x20);                    // 0xc2aa1c4 call 0xE32A220
         a0->field0x18[8] = 0;   // 0xc2aa1ca mov byte ptr [rsi+0x20],0  (byte at +0x20 = field0x18[8])
     }
 
@@ -91,7 +95,7 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
         auto* const obj = reinterpret_cast<RefcountedObj*>(object);
 
         // 0xc2aa1d7  lock dec dword ptr [rdi+8]   W *(object+0x8)
-        // 0xc2aa1db  jne short 0xC2AA202          skip destructor when result != 0
+        // 0xc2aa1db  jne short 0xC2AA202          skip destructor AND second dec when result != 0
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->refcount1)) == 0) {
             // refcount1 reached 0 -> virtual destructor vfptr[0](object)
             //   0xc2aa1dd  mov rax,[rdi]      R object+0x00 (vfptr)
@@ -100,18 +104,18 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
             //   0xc2aa1e6  call qword ptr [0xF99FFA0]   -> CFG call: target is RAX (vfptr[0])
             void** const vfptr = *reinterpret_cast<void***>(object);   // 0xc2aa1dd/0xc2aa1e0
             reinterpret_cast<void(*)(void*)>(vfptr[0])(object);   // 0xc2aa1e6 call qword ptr [0xF99FFA0] (CFG: RAX=vfptr[0])
-        }
 
-        // 0xc2aa1ec  lock dec dword ptr [rdi+0xC]   W *(object+0xC)
-        // 0xc2aa1f0  jne short 0xC2AA202          skip operator delete when result != 0
-        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->refcount2)) == 0) {
-            // refcount2 reached 0 -> virtual delete vfptr[1](object)
-            //   0xc2aa1f2  mov rax,[rdi]      R object+0x00 (vfptr)
-            //   0xc2aa1f5  mov rax,[rax+8]    R vfptr[1] -> RAX
-            //   0xc2aa1f9  mov rcx,rdi         RCX = object
-            //   0xc2aa1fc  call qword ptr [0xF99FFA0]   -> CFG call: target is RAX (vfptr[1])
-            void** const vfptr = *reinterpret_cast<void***>(object);   // 0xc2aa1f2/0xc2aa1f5
-            reinterpret_cast<void(*)(void*)>(vfptr[1])(object);   // 0xc2aa1fc call qword ptr [0xF99FFA0] (CFG: RAX=vfptr[1])
+            // 0xc2aa1ec  lock dec dword ptr [rdi+0xC]   W *(object+0xC)
+            // 0xc2aa1f0  jne short 0xC2AA202          skip operator delete when result != 0
+            if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->refcount2)) == 0) {
+                // refcount2 reached 0 -> virtual delete vfptr[1](object)
+                //   0xc2aa1f2  mov rax,[rdi]      R object+0x00 (vfptr)
+                //   0xc2aa1f5  mov rax,[rax+8]    R vfptr[1] -> RAX
+                //   0xc2aa1f9  mov rcx,rdi         RCX = object
+                //   0xc2aa1fc  call qword ptr [0xF99FFA0]   -> CFG call: target is RAX (vfptr[1])
+                void** const vfptr = *reinterpret_cast<void***>(object);   // 0xc2aa1f2/0xc2aa1f5
+                reinterpret_cast<void(*)(void*)>(vfptr[1])(object);   // 0xc2aa1fc call qword ptr [0xF99FFA0] (CFG: RAX=vfptr[1])
+            }
         }
     }
 
@@ -131,8 +135,8 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
             reinterpret_cast<uintptr_t>(buffer);   // 0xc2aa20f sub rdx,rcx
         if (size < 0x1000) {               // 0xc2aa212 cmp rdx,0x1000 ; 0xc2aa219 jb short 0xC2AA233
             // 0xc2aa233  add rsi,0x30
-            // 0xc2aa237  call 0xE935700     -> native::sub_e935700(buffer)
-            native::sub_e935700(buffer);   // 0xc2aa237 call 0xE935700
+            // 0xc2aa237  call 0xE935700     -> native::sub_e935700(buffer, size)
+            native::sub_e935700(buffer, size);   // 0xc2aa237 call 0xE935700
         } else {
             // 0xc2aa21b  mov rax,[rcx-8]       R *(buffer - 8) (heap metadata)
             // 0xc2aa21f  add rcx,0xFFFFFFFFFFFFFFF8   rcx = buffer - 8
@@ -153,15 +157,16 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
                 //   0xc2aa262  xor r9d,r9d
                 //   0xc2aa265  call qword ptr [0xF9A8C78]   ; [data_f9a8c78]
                 //   0xc2aa26b  int3
-                native::gameData<void(__cdecl*)(void*, void*, void*, void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);   // 0xc2aa265 call qword ptr [0xF9A8C78]
+                auto failfast = native::gameData<void(__cdecl*)(void*, void*, void*, void*)>(0xF9A8C78);
+                failfast(nullptr, nullptr, nullptr, nullptr);   // 0xc2aa265 call qword ptr [0xF9A8C78]
                 __debugbreak();                                 // 0xc2aa26b int3
                 __assume(false);
             }
-            // 0xc2aa22c  add rdx,0x27           size + 0x27 (dead inside callee)
+            // 0xc2aa22c  add rdx,0x27           size + 0x27
             // 0xc2aa230  mov rcx,rax            heapMeta
             // 0xc2aa233  add rsi,0x30
-            // 0xc2aa237  call 0xE935700        -> native::sub_e935700(*(buffer - 8))
-            native::sub_e935700(reinterpret_cast<void*>(heapMeta));   // 0xc2aa237 call 0xE935700
+            // 0xc2aa237  call 0xE935700        -> native::sub_e935700(heapMeta, size+0x27)
+            native::sub_e935700(reinterpret_cast<void*>(heapMeta), size + 0x27);   // 0xc2aa237 call 0xE935700
         }
 
         // 0xc2aa23f  movups [rsi],xmm0       zero 16 bytes at a0+0x30 (+0x30..+0x3F)
@@ -174,8 +179,7 @@ uintptr_t sub_c2aa180(sub_c2aa180_state* self)
     //   0xc2aa24e  pop rdi
     //   0xc2aa24f  pop rsi
     //   0xc2aa250  pop rbp
-    //   0xc2aa251  ret
-    return 0;   // return value in RAX: original does not explicitly set RAX before ret
+    //   0xc2aa251  ret  (return value in RAX: original does not explicitly set RAX)
 }
 
 } // namespace native::helpers

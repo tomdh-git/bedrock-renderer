@@ -68,7 +68,7 @@ const float inZ = in[0x0C];                              // 0xbc7b9ad movss xmm2
 z += inZ;                                                // 0xbc7b9c0 addss xmm10,xmm2
 
 // 0xbc7b9c5..0xbc7ba04 - xy term and stores
-xy = E*T1[idxA].f0 + (v-a)*T1[idxB].f0 + [0xF449720]_lane + C4blendD*T2[idxD].f0 + (blended-d)*T2[idxE].f0 + inZ
+xy = (C4-vma)*T1[idxA].f0 + (v-a)*T1[idxB].f0 + [0xF449720]_lane + C4blendD*T2[idxD].f0 + (blended-d)*T2[idxE].f0 + inZ
 // implemented as __m128 with lane1 = same with bitcast(pad04) instead of f0:
 __m128 xy = _mm_mul_ps(_mm_set1_ps(e), rowVec(t1, idxA));     // 0xbc7b9cd shufps ; 0xbc7b9d1 mulps xmm0,xmm11
 xy += _mm_mul_ps(_mm_set1_ps(vma), rowVec(t1, idxB));         // 0xbc7b9c5 shufps xmm6 ; 0xbc7b9c9 mulps xmm6,xmm12 ; 0xbc7b9d5 addps
@@ -81,9 +81,9 @@ out[8] = z;                                                   // 0xbc7ba04 movss
 // 0xbc7ba0a..0xbc7ba54 - return + epilogue
 return out;                                                 // 0xbc7ba0a mov rax,rsi ; ... ; 0xbc7ba54 ret
 
-// 0xbc7ba55..0xbc7ba5a - error path (unreachable unless the noreturn thunk returns)
-errorPath():                                                // 0xbc7ba55  call 0x78ED0 ; 0xbc7ba5a  int3
-    noreturn78ed0(); // reads slot 0xF9A8CF0, calls the noreturn crt thunk; __debugbreak() is the int3
+// 0xbc7ba55..0xbc7ba5a - error path (taken when an index check fails)
+sub_78ed0();                                                // 0xbc7ba55  call 0x78ED0
+    __debugbreak(); // 0xbc7ba5a  int3  - only if the noreturn callee returns
 
 where `rnd(x) = trunc(x) >= 0 ? trunc(x) : trunc(x - [0xEEE6700])` (cvttss2si pair + sar 0x3F sign adjust,
 0xbc7b85a..0xbc7b864 / 0xbc7b906..0xbc7b91f / 0xbc7b934..0xbc7b94d), and `rowVec(t,i) = {t[i].f0,
@@ -111,11 +111,13 @@ None (no game structs). Writes: [out, out+0x0C) - offset 0x00 size 8 (movlps, W)
 - 0xEEC73F0 (called 0xbc7b86a, 0xbc7b925): import thunk `jmp qword ptr [0xF9A8E08]` [V] - signature
   `float (float)`, slot 0xF9A8E08 read at call time (hard rule 69). Not in any table; not a blocker.
 - 0x78ed0 (called 0xbc7ba55): `sub rsp,0x28 / call qword ptr [0xF9A8CF0] / int3` [V] - noreturn crt
-  thunk, slot 0xF9A8CF0 read at call time (hard rule 69); 0xbc7ba5a int3 traps if it ever returns.
-  Classified crt in docs/data/native_boundary.tsv but has no resolvable Sigs.json symbol, so the
-  rule-69 slot read is used instead of a Boundary wrapper.
+  thunk, class crt in docs/data/native_boundary.tsv line 11. The lift calls it directly as
+  `extern "C" [[noreturn]] void sub_78ed0();` (matching the original's direct call; the slot
+  0xF9A8CF0 is read inside sub_78ed0 itself). 0xbc7ba5a int3 traps if it ever returns. Not a blocker.
 
 ## OPEN questions
-- The load-time contents of data slots 0xF9A8E60 / 0xF9A8E08 / 0xF9A8CF0 (which CRT math functions
-  they resolve to) are not statically visible; irrelevant to the lift because the pointer is read
-  from the slot at every call, exactly as the original's thunks do (hard rule 69). Not a blocker.
+- The load-time contents of data slots 0xF9A8E60 / 0xF9A8E08 (which CRT math functions they
+  resolve to) are not statically visible; irrelevant to the lift because each pointer is read from
+  its slot at every call, exactly as the original's thunks do (hard rule 69). Not a blocker.
+- 0x78ed0's own slot 0xF9A8CF0 is read inside sub_78ed0, not by this lift; the lift calls
+  sub_78ed0 directly (class crt boundary). Not a blocker.

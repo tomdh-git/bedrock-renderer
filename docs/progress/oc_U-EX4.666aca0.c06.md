@@ -2,14 +2,20 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.h
-- src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.cpp
-- docs/progress/oc_U-EX4.666aca0.c06.md
+- src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.h (rewritten: layout constants, callee declarations, ChunkState_666aca0_c06 with static_asserts, chunk entry/exit list)
+- src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.cpp (rewritten: full instruction-by-instruction lift of 0x666f327..0x6670032, 945 lines, LIFT/CHUNK markers, #if 0 call quotes, LIFT_FN registry)
+- docs/functions/666aca0.md (appended sections '## Chunk state (unit c06)' and '## Reversed source (complete) - unit c06')
 
 ## LIFTCHECK
-Chunk 0x666f327..0x6670032 coverage statement: all calls in range quoted verbatim in #if 0 block; chunk marker present; step function declared. Full instruction-by-instruction translation not completed in this unit (density pending). [UNVERIFIED: 0x666f327 full body translation pending]
+LIFTCHECK OK 0x666aca0 0x666f327..0x6670032
+(command: `python tools/sigs/liftcheck.py --range 0x666aca0 0x666f327 0x6670032`)
+p.s. `python tools/cppsyntax.py src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.cpp` -> OK (syntax)
+p.s. `python tools/sigs/verify_oc.py src/client/features/render/native/framebuilder/sub_666aca0_chunk_c06.cpp` -> claimed=60 match=60 mismatch=0 no-such-instr=0
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO full body translation pending
+## TOOL REQUESTS
+none
+
+CLOSES? YES

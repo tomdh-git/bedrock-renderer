@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_4e69370, reverse-engineered from the disassembly
@@ -109,6 +112,6 @@ static_assert(sizeof(sub_4e69370_rsp) >= 0x28, "sub_0x4e69370 rsp sizeof lower b
 // rcx = self (vector object), rdx = insert position, r8 = 16-float copy source.
 // r9 is clobbered before use and is not read. Returns the insert position in
 // the new buffer (rax).
-uintptr_t sub_4e69370(void* self, void* pos_arg, void* copy_src, uint64_t a3);
+std::uintptr_t sub_4e69370(void* self, void* pos_arg, void* copy_src, std::uint64_t a3);
 
 } // namespace native::helpers

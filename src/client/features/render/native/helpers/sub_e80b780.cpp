@@ -61,7 +61,7 @@ static_assert(offsetof(sub_e80b780_rcx, fc97698) == 0xc97698, "sub_0xe80b780 rcx
 static_assert(offsetof(sub_e80b780_rcx, fcc9268) == 0xcc9268, "sub_0xe80b780 rcx+0xcc9268 field");
 static_assert(sizeof(sub_e80b780_rcx) >= 0xcc9269, "sub_0xe80b780 rcx sizeof lower bound");
 
-uintptr_t sub_e80b780(void* self) {
+uintptr_t sub_e80b780(void* self, uint32_t flags) {
     // 0xe80b780..0xe80b7fd: basic block 0
     // 0xe80b780  push r15
     // 0xe80b782  push r14
@@ -94,18 +94,19 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b7f7  je 0xE80BBB8
     // -> if *(a0+0x2D8) == 0x0 goto L_0xe80bbb8
     // -> if *(a0+0x2D8) != 0x0 goto L_0xe80b7fd
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b780:;
     auto a0 = static_cast<sub_e80b780_rcx*>(self);
     uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
     uintptr_t stk_b8 = cookie ^ reinterpret_cast<uintptr_t>(&stk_b8);
     uint32_t eax = 0;
     uintptr_t rax = 0;
-    uint32_t ebp = 0;
+    uint32_t ebp = flags;
     uint32_t edi = 0;
     uint32_t stk48 = 0, stk4c = 0;
     uintptr_t stk50 = 0, stk58 = 0, stk60 = 0, stk6c = 0, stk74 = 0, stka4 = 0;
-    uint8_t stk64 = 0, stkac = 0;
+    uint64_t stk64 = 0;
+    uint8_t stkac = 0;
     void* stk80 = nullptr;
     void* stk38 = nullptr, *stk30 = nullptr, *stk28 = nullptr;
     uint32_t stk20 = 0;
@@ -149,7 +150,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b807  je 0xE80B996
     // -> if *u32(a0+0x19FAC) == 0 goto L_0xe80b996
     // -> if *u32(a0+0x19FAC) != 0 goto L_0xe80b80d
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b7fd:;
     r13 = a0->f19fac;
     // 0xe80b804  test r13,r13; je L_0xe80b996 else L_0xe80b80d
@@ -163,12 +164,12 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b816  je 0xE80B8F5
     // -> if u8(u32(u32(a1))) == 0 goto L_0xe80b8f5
     // -> if u8(u32(u32(a1))) != 0 goto L_0xe80b81c
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b80d:;
     edi = eax;
     rbx = reinterpret_cast<void*>(&a0->f18);
     // 0xe80b813  test bpl,bpl; je L_0xe80b8f5 else L_0xe80b81c
-    if (ebp == 0) goto L_0xe80b8f5;
+    if (static_cast<uint8_t>(ebp) == 0) goto L_0xe80b8f5;
     goto L_0xe80b81c;
 
     // 0xe80b81c..0xe80b835: basic block 3
@@ -179,7 +180,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b82d  xor r15d,r15d
     // 0xe80b830  jmp 0xE80B8B4
     // -> if jmp goto L_0xe80b8b4
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b81c:;
     ebp = 0;
     r14 = &stk48;
@@ -190,7 +191,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b835..0xe80b840: basic block 4
     // 0xe80b835  nop [rax+rax]
     // -> if fallthrough goto L_0xe80b840
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b835:; // nop [rax+rax] (pad, no-op)
 
     // 0xe80b840..0xe80b87d: basic block 5
@@ -210,7 +211,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b87b  je short 0xE80B8F0
     // -> if *(a0+0x2E0) == 0 goto L_0xe80b8f0
     // -> if *(a0+0x2E0) != 0 goto L_0xe80b87d
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b840:;
     stk48 = eax;
     {
@@ -238,7 +239,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b8ae  je 0xE80B996
     // -> if (Dec ?) == 0 goto L_0xe80b996
     // -> if (Dec ?) != 0 goto L_0xe80b8b4
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b87d:;
     {
         uintptr_t rdx_val = (a0->f2e0 != 0) ? reinterpret_cast<uintptr_t>(a0->f2e0) : reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rbx));
@@ -269,7 +270,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b8dd  js 0xE80B840
     // -> if u16(*u32(a0+0x19F80)) <0 0 goto L_0xe80b840
     // -> if u16(*u32(a0+0x19F80)) >=0 0 goto L_0xe80b8e3
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b8b4:;
     stk50 = 0;
     {
@@ -286,7 +287,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b8e3  mov eax,[rsi+0x19F98]
     // 0xe80b8e9  jmp 0xE80B840
     // -> if jmp goto L_0xe80b840
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b8e3:;
     eax = a0->f19f98;
     // 0xe80b8e9  jmp L_0xe80b840
@@ -295,14 +296,14 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b8ee..0xe80b8f0: basic block 9
     // 0xe80b8ee  xchg ax,ax
     // -> if fallthrough goto L_0xe80b8f0
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b8ee:; // xchg ax,ax (pad, no-op)
 
     // 0xe80b8f0..0xe80b8f5: basic block 10
     // 0xe80b8f0  mov rdx,[rbx]
     // 0xe80b8f3  jmp short 0xE80B87D
     // -> if jmp goto L_0xe80b87d
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b8f0:;
     // 0xe80b8f0  mov rdx,[rbx] (read used as call arg via block 6) ; jmp L_0xe80b87d
     goto L_0xe80b87d;
@@ -315,7 +316,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b907  xor r12d,r12d
     // 0xe80b90a  jmp short 0xE80B95C
     // -> if jmp goto L_0xe80b95c
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b8f5:;
     ebp = 0;
     r14 = &stk80;
@@ -327,7 +328,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b90c..0xe80b910: basic block 12
     // 0xe80b90c  nop [rax]
     // -> if fallthrough goto L_0xe80b910
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b90c:; // nop [rax] (pad, no-op)
 
     // 0xe80b910..0xe80b92c: basic block 13
@@ -340,7 +341,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b92a  je short 0xE80B990
     // -> if *(a0+0x2E0) == 0 goto L_0xe80b990
     // -> if *(a0+0x2E0) != 0 goto L_0xe80b92c
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b910:;
     stk48 = eax;
     sub_45eb70(a0->f8, &stk80);
@@ -362,7 +363,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b95a  je short 0xE80B996
     // -> if *u32(a0+0x19FAC) == ? goto L_0xe80b996
     // -> if *u32(a0+0x19FAC) != ? goto L_0xe80b95c
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b92c:;
     {
         uintptr_t rdx_val = (a0->f2e0 != 0) ? reinterpret_cast<uintptr_t>(a0->f2e0) : reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rbx) + ebp * 8u));
@@ -391,7 +392,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b985  js short 0xE80B910
     // -> if u16(*u32(a0+0x19F80)) <0 0 goto L_0xe80b910
     // -> if u16(*u32(a0+0x19F80)) >=0 0 goto L_0xe80b987
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b95c:;
     stk50 = 0;
     {
@@ -408,7 +409,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b987  mov eax,[rsi+0x19F98]
     // 0xe80b98d  jmp short 0xE80B910
     // -> if jmp goto L_0xe80b910
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b987:;
     eax = a0->f19f98;
     // 0xe80b98d  jmp short L_0xe80b910
@@ -417,14 +418,14 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80b98f..0xe80b990: basic block 17
     // 0xe80b98f  nop
     // -> if fallthrough goto L_0xe80b990
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b98f:; // nop (pad, no-op)
 
     // 0xe80b990..0xe80b996: basic block 18
     // 0xe80b990  mov rdx,[rbx+rbp*8]
     // 0xe80b994  jmp short 0xE80B92C
     // -> if jmp goto L_0xe80b92c
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b990:;
     // 0xe80b990  mov rdx,[rbx+rbp*8] (read used as call arg via block 14) ; jmp L_0xe80b92c
     goto L_0xe80b92c;
@@ -473,7 +474,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80ba7d  js short 0xE80BAA8
     // -> if u32(ret@e80ba75) <0 0 goto L_0xe80baa8
     // -> if u32(ret@e80ba75) >=0 0 goto L_0xe80ba7f
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80b996:;
     stk48 = 3u;
     eax = 0u;
@@ -515,7 +516,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80ba8c  jne 0xE80BB14
     // -> if ? != 0x1 goto L_0xe80bb14
     // -> if ? == 0x1 goto L_0xe80ba92
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80ba7f:;
     rdi = stk80;
     // 0xe80ba87  cmp dword ptr [rsp+0x48],1; jne L_0xe80bb14 else L_0xe80ba92
@@ -530,7 +531,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80baa2  mov [rsi+0x48],rdi
     // 0xe80baa6  jmp short 0xE80BB21
     // -> if jmp goto L_0xe80bb21
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80ba92:;
     {
         void** vtrdi = *reinterpret_cast<void***>(rdi);
@@ -546,7 +547,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bab6  jl short 0xE80BB07
     // -> if *u32(*(&data_12bb4910)+0x19F88) <s 0x5 goto L_0xe80bb07
     // -> if *u32(*(&data_12bb4910)+0x19F88) >=s 0x5 goto L_0xe80bab8
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80baa8:;
     g = static_cast<sub_e80b780_rdi*>(native::gameData<void*>(0x12BB4910));
     // 0xe80baaf  cmp dword ptr [rcx+0x19F88],5; jl L_0xe80bb07 else L_0xe80bab8
@@ -560,7 +561,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bac8  ja short 0xE80BAD6
     // -> if u32(u32(ret@e80ba75+0x7785FFFB)) >u 0x1D goto L_0xe80bad6
     // -> if u32(u32(ret@e80ba75+0x7785FFFB)) <=u 0x1D goto L_0xe80baca
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bab8:;
     edx = 4u;
     r8d = eax + 0x7785FFFBul;
@@ -574,7 +575,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bad4  jb short 0xE80BAFB
     // -> if bit(0x28000007, u32(u32(ret@e80ba75+0x7785FFFB))) set goto L_0xe80bafb
     // -> if bit(0x28000007, u32(u32(ret@e80ba75+0x7785FFFB))) clear goto L_0xe80bad6
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80baca:;
     // 0xe80bad0  bt r9d,r8d; jb L_0xe80bafb else L_0xe80bad6
     if ((0x28000007u >> (r8d & 31u)) & 1u) goto L_0xe80bafb;
@@ -586,7 +587,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bae1  ja short 0xE80BAEF
     // -> if u32(u32(ret@e80ba75+0x7789F798)) >u 0xC goto L_0xe80baef
     // -> if u32(u32(ret@e80ba75+0x7789F798)) <=u 0xC goto L_0xe80bae3
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bad6:;
     r8d = eax + 0x7789F798ul;
     // 0xe80badd  cmp r8d,0xC; ja L_0xe80baef else L_0xe80bae3
@@ -599,7 +600,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80baed  jb short 0xE80BAFB
     // -> if bit(0x1101, u32(u32(ret@e80ba75+0x7789F798))) set goto L_0xe80bafb
     // -> if bit(0x1101, u32(u32(ret@e80ba75+0x7789F798))) clear goto L_0xe80baef
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bae3:;
     // 0xe80bae9  bt r9d,r8d; jb L_0xe80bafb else L_0xe80baef
     if ((0x1101u >> (r8d & 31u)) & 1u) goto L_0xe80bafb;
@@ -610,7 +611,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80baf4  je short 0xE80BAFB
     // -> if u32(ret@e80ba75) == 0x88760826 goto L_0xe80bafb
     // -> if u32(ret@e80ba75) != 0x88760826 goto L_0xe80baf6
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80baef:;
     if (eax == 0x88760826u) goto L_0xe80bafb;
     goto L_0xe80baf6;
@@ -618,7 +619,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80baf6..0xe80bafb: basic block 28
     // 0xe80baf6  mov edx,3
     // -> if fallthrough goto L_0xe80bafb
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80baf6:;
     edx = 3u;
     // fallthrough to L_0xe80bafb
@@ -628,7 +629,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bafb  mov [rcx+0x19F88],edx
     // 0xe80bb01  mov [rcx+0x19F8C],eax
     // -> if fallthrough goto L_0xe80bb07
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bafb:;
     g->f19f88 = edx;
     g->f19f8c = static_cast<uint8_t>(eax);
@@ -639,7 +640,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bb07  mov qword ptr [rsi+0x48],0
     // 0xe80bb0f  jmp 0xE80BBB8
     // -> if jmp goto L_0xe80bbb8
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bb07:;
     a0->f48 = nullptr;
     // 0xe80bb0f  jmp L_0xe80bbb8
@@ -651,7 +652,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bb1b  je 0xE80BBB8
     // -> if ? == 0 goto L_0xe80bbb8
     // -> if ? != 0 goto L_0xe80bb21
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bb14:;
     a0->f48 = rdi;
     // 0xe80bb18  test rdi,rdi; je L_0xe80bbb8 else L_0xe80bb21
@@ -675,7 +676,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bb62  je short 0xE80BBB8
     // -> if *(a0+0x48) == 0 goto L_0xe80bbb8
     // -> if *(a0+0x48) != 0 goto L_0xe80bb64
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bb21:;
     rdi = a0->f400;
     sub_45eb70(a0->f10, &stk80);
@@ -704,7 +705,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bbad  mov edx,1
     // 0xe80bbb2  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xe80bbb8
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bb64:;
     obj19f58 = a0->f19f58;
     obj30 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(obj19f58) + 0x30);
@@ -723,7 +724,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bbbf  xor ebx,ebx
     // 0xe80bbc1  nop [rax+rax]
     // -> if fallthrough goto L_0xe80bbd0
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bbb8:;
     arrbase = reinterpret_cast<uint8_t*>(a0) + 0xC97698;
     idx = 0;
@@ -737,7 +738,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bbe4  jne short 0xE80BBD0
     // -> if ? != 0x3400 goto L_0xe80bbd0
     // -> if ? == 0x3400 goto L_0xe80bbe6
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bbd0:;
     sub_e819b50(arrbase + idx);
     idx += 0x68ull;
@@ -750,7 +751,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bbee  je short 0xE80BC41
     // -> if *(a0+0x2D8) == 0x0 goto L_0xe80bc41
     // -> if *(a0+0x2D8) != 0x0 goto L_0xe80bbf0
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bbe6:;
     // 0xe80bbe6  cmp qword ptr [rsi+0x2D8],0; je L_0xe80bc41 else L_0xe80bbf0
     if (a0->f2d8 == 0) goto L_0xe80bc41;
@@ -762,7 +763,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bbfa  je short 0xE80BC41
     // -> if *(a0+0x2E0) == 0 goto L_0xe80bc41
     // -> if *(a0+0x2E0) != 0 goto L_0xe80bbfc
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bbf0:;
     rax = reinterpret_cast<uintptr_t>(a0->f2e0);
     // 0xe80bbf7  test rax,rax; je L_0xe80bc41 else L_0xe80bbfc
@@ -783,7 +784,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bc36  mov edx,1
     // 0xe80bc3b  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xe80bc41
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bbfc:;
     stk48 = 0;
     stk50 = rax;
@@ -807,7 +808,7 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bc56  jne short 0xE80BC74
     // -> if *(&data_1230a0c0) != ? goto L_0xe80bc74
     // -> if *(&data_1230a0c0) == ? goto L_0xe80bc58
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bc41:;
     // 0xe80bc49  xor rax,rsp ; cmp cookie,(stk_b8 ^ &stk_b8) ; jne L_0xe80bc74 else L_0xe80bc58
     if (native::gameData<uintptr_t>(0x1230A0C0) != (stk_b8 ^ reinterpret_cast<uintptr_t>(&stk_b8))) goto L_0xe80bc74;
@@ -826,10 +827,11 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bc71  pop r15
     // 0xe80bc73  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bc58:;
-    // 0xe80bc58..0xe80bc73  epilogue: restore xmm6, rsp, pops, ret
-    return 0u;
+    // 0xe80bc58..0xe80bc73  epilogue: restore xmm6, rsp, pops, ret.
+    // The original keeps rax = stk_b8 ^ rsp (the stack cookie) through the epilogue.
+    return cookie;
 
     // 0xe80bc74..0xe80bc85: basic block 41
     // 0xe80bc74  mov rcx,[rsp+0xB8]
@@ -837,13 +839,11 @@ uintptr_t sub_e80b780(void* self) {
     // 0xe80bc7f  call 0xE951550
     // 0xe80bc84  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
+    // statements are lifted from the quoted instructions above
     L_0xe80bc74:;
     sub_e951550(reinterpret_cast<void*>(stk_b8 ^ reinterpret_cast<uintptr_t>(&stk_b8)));
-    // __report_gsfailure is noreturn; unreachable
-    return 0u;
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    // 0xE951550 is the stack-cookie failure handler and does not return.
+    return cookie;
 }
 
 } // namespace native::helpers

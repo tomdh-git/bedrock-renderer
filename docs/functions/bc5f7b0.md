@@ -5,7 +5,7 @@
 - size 0x11e bytes, span [0xbc5f7b0, 0xbc5f8ce), 82 instructions, 6 direct call sites, 1 xref in [V: rdis dis listing saved at %TEMP%/opencode/bc5f7b0_listing.txt]
 - name "D3D12 submit RTX override", region bgfx, depth 4, milestone 1, status L1 [V: src/client/features/render/native/bgfx/sub_bc5f7b0.cpp (+.h); liftcheck printed LIFTCHECK OK 0xbc5f7b0]
 - root/callee in the lift set: 0xbc76380 (X1.bc76380, lifted; native symbol Bc76380_lifted) [V: same data file; sub_bc76380.cpp]
-- callees outside the lift set: 0xEBCE5E0, 0xEBCE570, 0xE951550 — all reached through native::Boundary<R,A...> wrappers in sub_bc5f7b0.cpp (symbols sub_ebce5e0/sub_ebce570/sub_e951550; sig anchors added at the milestone gate, units do not edit Sigs.json); 0xE951550 is crt row line 467 in docs/data/native_boundary.tsv (X0b5) [V: checked both files]
+- callees 0xEBCE5E0 and 0xEBCE570 are class lift (docs/data/native_boundary.tsv lines 503-504) and are called directly as native::sub_ebce5e0 (helpers/sub_ebce5e0.h) and native::sub_ebce570 (helpers/sub_ebce570.h); 0xE951550 is crt (row line 467) and goes through native::Boundary<void> sub_e951550 [V: checked both files]
 - x64 Microsoft ABI: rcx = a0 (uintptr_t*, [rcx+0x0] read and written), edx = arg (uint32_t carried in ebx), return eax = ebx (uint32_t) [V]
 
 ## Argument use
@@ -16,9 +16,9 @@
 ## Direct callees (verbatim quotes from the disassembly)
 
 | caller address | quote | target | class |
-| 0xbc5f80b | `0xbc5f80b  call 0xEBCE5E0` | 0xEBCE5E0 | boundary wrapper native::Boundary<uint32_t,const char*,uint32_t>(symbol "sub_ebce5e0"); callee class verified as bounded strlen [V: rdis dis 0xebce5e0..0xebce600] |
-| 0xbc5f832 | `0xbc5f832  call 0xEBCE5E0` | 0xEBCE5E0 | same wrapper, second call site [V] |
-| 0xbc5f854 | `0xbc5f854  call 0xEBCE570` | 0xEBCE570 | boundary wrapper native::Boundary<int32_t,const Pair*,const Pair*,uint32_t>(symbol "sub_ebce570"); callee class verified as bounded {ptr,len} compare [V: rdis dis 0xebce570..0xebce5d5] |
+| 0xbc5f80b | `0xbc5f80b  call 0xEBCE5E0` | 0xEBCE5E0 | lifted helper native::sub_ebce5e0 (helpers/sub_ebce5e0.h), bounded strlen [V: docs/data/native_boundary.tsv line 504 class lift] |
+| 0xbc5f832 | `0xbc5f832  call 0xEBCE5E0` | 0xEBCE5E0 | same lifted helper, second call site [V] |
+| 0xbc5f854 | `0xbc5f854  call 0xEBCE570` | 0xEBCE570 | lifted helper native::sub_ebce570 (helpers/sub_ebce570.h), bounded {ptr,len} compare [V: docs/data/native_boundary.tsv line 503 class lift] |
 | 0xbc5f86e | `0xbc5f86e  call 0xBC76380` | 0xBC76380 | lifted, native symbol Bc76380_lifted (CALLEES list) |
 | 0xbc5f880 | `0xbc5f880  call 0xBC76380` | 0xBC76380 | lifted, native symbol Bc76380_lifted (CALLEES list) |
 | 0xbc5f8c8 | `0xbc5f8c8  call 0xE951550` | 0xE951550 | boundary wrapper native::Boundary<void>(symbol "sub_e951550"); crt row line 467 in docs/data/native_boundary.tsv, noreturn cookie failure [V: X0b5] |
@@ -177,15 +177,15 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f803  mov rcx,r14`
         // `0xbc5f806  mov edx,0x7FFFFFFF`
         // `0xbc5f80b  call 0xEBCE5E0`
-        const std::uint32_t lenA =
-            sub_ebce5e0(reinterpret_cast<const char*>(0xF59FECD), 0x7FFFFFFFu);
+        const std::int32_t lenA =
+            native::sub_ebce5e0(reinterpret_cast<const char*>(0xF59FECD), 0x7FFFFFFF);
         // `0xbc5f810  test eax,eax`
         // `0xbc5f812  je short 0xBC5F81D`
         if (lenA != 0) {                                   // 0xbc5f810..0xbc5f812
             // `0xbc5f814  mov [rsp+0x38],eax`
             // `0xbc5f818  mov [rsp+0x30],r14`
             pairA.ptr = 0xF59FECD;                         // 0xbc5f818
-            pairA.len = lenA;                              // 0xbc5f814
+            pairA.len = static_cast<std::uint32_t>(lenA);  // 0xbc5f814
         }
 
         // 0xbc5f81d  mov [rsp+0x20],r12
@@ -195,15 +195,15 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f82a  mov rcx,rdi`
         // `0xbc5f82d  mov edx,0x7FFFFFFF`
         // `0xbc5f832  call 0xEBCE5E0`
-        const std::uint32_t lenB =
-            sub_ebce5e0(reinterpret_cast<const char*>(savedPtr), 0x7FFFFFFFu);
+        const std::int32_t lenB =
+            native::sub_ebce5e0(reinterpret_cast<const char*>(savedPtr), 0x7FFFFFFF);
         // `0xbc5f837  test eax,eax`
         // `0xbc5f839  je short 0xBC5F844`
         if (lenB != 0) {                                   // 0xbc5f837..0xbc5f839
             // `0xbc5f83b  mov [rsp+0x28],eax`
             // `0xbc5f83f  mov [rsp+0x20],rdi`
             pairB.ptr = savedPtr;                          // 0xbc5f83f
-            pairB.len = lenB;                              // 0xbc5f83b
+            pairB.len = static_cast<std::uint32_t>(lenB);  // 0xbc5f83b
         }
 
         // `0xbc5f844  lea rcx,[rsp+0x20]`
@@ -211,7 +211,8 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f84e  mov r8d,2`
         // `0xbc5f854  call 0xEBCE570`
         const std::int32_t cmp =
-            sub_ebce570(&pairB, &pairA, 2u);
+            native::sub_ebce570(reinterpret_cast<const Ebce570Str*>(&pairB),
+                                reinterpret_cast<const Ebce570Str*>(&pairA), 2);
         // `0xbc5f859  test eax,eax`
         // `0xbc5f85b  je short 0xBC5F894`
         if (cmp == 0) {                                    // 0xbc5f859..0xbc5f85b
@@ -252,11 +253,9 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
             // `0xbc5f898  mov [rsi],r15`
             *a0 = *slot;                                   // 0xbc5f88d..0xbc5f898
         }
-    } else {
-        // 0xbc5f894  add r15,3
-        // 0xbc5f898  mov [rsi],r15
-        *a0 = r15 + 3;                                     // 0xbc5f894..0xbc5f898
     }
+    // not '[': `0xbc5f7df  jne 0xBC5F89B` skips the whole body to the cookie
+    // check and the return, so *a0 stays unchanged on that path.
 
     // 0xbc5f89b..0xbc5f8ad
     // 0xbc5f89b  mov rax,[rsp+0x48]

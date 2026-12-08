@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
@@ -26,7 +29,9 @@ static_assert(offsetof(sub_e800c10_rsp, f70) == 0x70, "sub_0xe800c10 rsp+0x70 fi
 static_assert(offsetof(sub_e800c10_rsp, f78) == 0x78, "sub_0xe800c10 rsp+0x78 field");
 static_assert(sizeof(sub_e800c10_rsp) >= 0x79, "sub_0xe800c10 rsp sizeof lower bound");
 
-uintptr_t sub_e800c10(void* self, uint16_t a1, uint16_t a2, uint32_t a3,
+using sub_bc5f630_fn = uint32_t(*)(void*, uint64_t, uint64_t, uint64_t, void*, void*);
+
+uintptr_t sub_e800c10(void* self, uint64_t a1, uint64_t a2, uint64_t a3,
                       void* a4, void* a5);
 
 } // namespace native::helpers

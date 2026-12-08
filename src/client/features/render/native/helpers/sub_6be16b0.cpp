@@ -39,7 +39,7 @@ LIFT_FN(sub_6be16b0, "sub_6be16b0", 0x6be16b0, sub_6be16b0, nullptr);
 extern "C" void sub_6b87e00(void*, void*);
 extern "C" void sub_6be2190(void*);
 extern "C" void sub_6be2340(void*, void*);
-extern "C" void* sub_e935700(void*);
+extern "C" void sub_e935700(void*, uint64_t);
 extern "C" void sub_75740(void*);
 
 // Allocator boundary (native_boundary.tsv).
@@ -207,13 +207,13 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     rax = (uint64_t)(uintptr_t)a0->f0;                                    // mov rax,[rcx]
     r13 = (uint64_t)(uintptr_t)a0->f8;                                    // mov r13,[rcx+8]
     r13 -= rax;                                      // sub r13,rax
-    r13 >>= 3;                                       // sar r13,3
+    r13 = (uint64_t)((int64_t)r13 >> 3);             // sar r13,3
     r13 *= 0x21CFB2B78C13521DULL;                    // imul r13,r10
     r13 += 1;                                        // inc r13
     st18 = (uint64_t)self;                           // mov [rbp-0x18],rcx
     r9 = (uint64_t)(uintptr_t)a0->f10;                                    // mov r9,[rcx+0x10]
     r9 -= rax;                                       // sub r9,rax
-    r9 >>= 3;                                        // sar r9,3
+    r9 = (uint64_t)((int64_t)r9 >> 3);               // sar r9,3
     r9 *= 0x21CFB2B78C13521DULL;                     // imul r9,r10
     r15 = r9;                                        // mov r15,r9
     r15 >>= 1;                                       // shr r15,1
@@ -222,14 +222,14 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     r10b -= r15;                                     // sub r10,r15
     r15 += r9;                                       // add r15,r9
     if (r15 <= r13) r15 = r13;                       // cmovbe r15,r13
-    if (r9 > r10b) r15 = 0x9A90E7D95BC60AULL;        // cmova r15,rcx
+    if (r9 > r10b) r15 = 0x9A90E7D95BC609ULL;        // cmova r15,rcx (rcx=0x9A90E7D95BC609)
     if (r15 >= 0x9A90E7D95BC60AULL) goto L_0x6be20f9;// jae 0x6BE20F9
     goto L_0x6be1746;
 
     // 0x6be1746..0x6be1778: basic block 1
     L_0x6be1746:;
-    r12 = nullptr;                                   // mov r12,r8 (r8 = arg a2 at entry)
-    r14 = nullptr;                                   // mov r14,rdx (rdx = arg a1 at entry)
+    r12 = a2;                                        // mov r12,r8
+    r14 = a1;                                        // mov r14,rdx
     rcx = (uint64_t)(uintptr_t)a4;                   // [rbp+0x90] arg
     r8 = (uint64_t)(uintptr_t)a5;                    // [rbp+0x98] arg
     rsi = r14;                                       // mov rsi,rdx
@@ -262,10 +262,10 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
 
     // 0x6be17a9..0x6be17cc: basic block 4
     L_0x6be17a9:;
-    rbxp = (uint64_t)rdi;                            // mov rbx,rdi
-    rbxp += 0x27;                                    // add rbx,0x27
-    rbxp &= 0xFFFFFFFFFFFFFFE0ULL;                   // and rbx,0xFFFFFFFFFFFFFFE0
-    *(void**)(uintptr_t)(rbxp - 8) = rdi;          // mov [rbx-8],rdi  (store pointer value)
+    rbx = (uint64_t)rdi;                             // mov rbx,rdi
+    rbx += 0x27;                                     // add rbx,0x27
+    rbx &= 0xFFFFFFFFFFFFFFE0ULL;                    // and rbx,0xFFFFFFFFFFFFFFE0
+    *(void**)(uintptr_t)(rbx - 8) = rdi;           // mov [rbx-8],rdi  (store pointer value)
     rdi = (void*)st0;                                // mov rdi,[rbp]
     goto L_0x6be180f;
 
@@ -276,14 +276,14 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         void** vt = *(void***)obj;                         // mov rax,[rcx]
         void* fn = vt[1];                                  // mov rax,[rax+8]
         thunkb = reinterpret_cast<FnThunk>(fn);            // call qword ptr [0xF99FFA0]
-        rbx2 = (uint64_t)thunkb(obj, 0);                   // mov rbx,rax  call fn(obj, 0)
+        rbx = (uint64_t)thunkb(obj, st8);                  // mov rbx,rax  call fn(obj, size)
     }
-    if (rbx2 != 0) goto L_0x6be180f;                 // jne short 0x6BE180F
+    if (rbx != 0) goto L_0x6be180f;                  // jne short 0x6BE180F
     goto L_0x6be17f6;
 
     // 0x6be17f6..0x6be180d: basic block 6
     L_0x6be17f6:;
-    rcx = st8 - 8;                                   // mov rcx,[rbp-8]
+    rcx = st8;                                       // mov rcx,[rbp-8]
     alloc = sub_9bc830(rcx);                         // call 0x9BC830
     r8 = (uint64_t)(uintptr_t)a5;                    // [rbp+0x98]
     rcx = (uint64_t)(uintptr_t)a4;                   // [rbp+0x90]
@@ -305,8 +305,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     st28 = rax2;                                     // mov [rbp-0x28],rax
     st20 = rax2;                                     // mov [rbp-0x20],rax
     {
-        sub_6be16b0_r8* r8s = (sub_6be16b0_r8*)(uintptr_t)r8;
-        rax3 = (int64_t)r8s->f0;                     // movsxd rax,[r8]
+        rax3 = (uint64_t)(int64_t)*(int32_t*)(uintptr_t)r8; // movsxd rax,[r8]
     }
     {
         sub_6be16b0_rcx* rcxs = (sub_6be16b0_rcx*)(uintptr_t)rcx;
@@ -352,7 +351,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         rdxb = (uint64_t)(uintptr_t)r8p->f8 - (uint64_t)(uintptr_t)r8p->f0; // mov rdx,[r8+8] ; sub rdx,[r8]
     }
     rdxb >>= 6;                                      // sar rdx,6
-    sub_6760560((void*)(uintptr_t)rcx, rdxb, a6, r9b); // call 0x6760560: rcx=[rbp+0x90], rdx=count, r8=a6, r9=a6+8
+    sub_6760560((void*)(uintptr_t)rcx4, rdxb, a6, r9b); // call 0x6760560: rcx=&elem[0x190], rdx=count, r8=a6, r9=a6+8
     rax6 = (uint64_t)(rbx + rsi_sub);                // lea rax,[rbx+rsi]
     st28 = rax6;                                     // mov [rbp-0x28],rax
     {
@@ -388,7 +387,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     rcx5 = r12c;
     rdx5v = (uint64_t)r15b;
     sub_6be2340(rcx5, (void*)rdx5v);                         // call 0x6BE2340
-    rax7 = (uint64_t)((uint8_t*)r15b + 0x160);
+    rax7 = *(uint64_t*)(uintptr_t)((uint8_t*)r15b + 0x160);
     *(uint64_t*)(uintptr_t)((uint8_t*)r15b + 0x160) = 0; // mov qword ptr [r15+0x160],0
     mx4 = _mm_loadu_ps((float*)((uint8_t*)r15b + 0x150));
     _mm_storeu_ps((float*)((uint8_t*)r15b + 0x150), xmm6);
@@ -433,7 +432,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     rcx6 = r15c;
     rdx6v = (uint64_t)r14c;
     sub_6be2340(rcx6, (void*)rdx6v);                         // call 0x6BE2340
-    rax9 = (uint64_t)((uint8_t*)r14c + 0x160);
+    rax9 = *(uint64_t*)(uintptr_t)((uint8_t*)r14c + 0x160);
     *(uint64_t*)(uintptr_t)((uint8_t*)r14c + 0x160) = 0; // mov qword ptr [r14+0x160],0
     my4 = _mm_loadu_ps((float*)((uint8_t*)r14c + 0x150));
     _mm_storeu_ps((float*)((uint8_t*)r14c + 0x150), xmm6);
@@ -469,10 +468,14 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     {
         sub_6be16b0_rax* s = (sub_6be16b0_rax*)(uintptr_t)r15c;
         float* w = (float*)rcx7;
-        w[-0x160 / 4] = s->f30[1];
-        w[-0x170 / 4] = s->f20[1];
-        w[-0x180 / 4] = s->f10[1];
-        w[-0x190 / 4] = *(float*)&s->f0[1];
+        __m128 q0 = _mm_loadu_ps((float*)&s->f0);
+        __m128 q1 = _mm_loadu_ps((float*)&s->f10);
+        __m128 q2 = _mm_loadu_ps((float*)&s->f20);
+        __m128 q3 = _mm_loadu_ps((float*)&s->f30);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x190), q0);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x180), q1);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x170), q2);
+        _mm_storeu_ps((float*)((uint8_t*)rcx7 - 0x160), q3);
         w[-0x150 / 4] = s->f40;
         w[-0x14C / 4] = s->f44;
         w[-0x148 / 4] = s->f48;
@@ -543,33 +546,27 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         w[-0x44 / 4]  = s->f14c;
         w[-0x40 / 4]  = s->f150[0];
         w[-0x3C / 4]  = s->f150[1];
-        w[-0x38 / 4]  = s->f160;
-        w[-0x34 / 4]  = s->f164;
-        w[-0x30 / 4]  = s->f168;
-        w[-0x2C / 4]  = s->f16c;
-        w[-0x28 / 4]  = s->f170;
-        w[-0x24 / 4]  = s->f174;
-        w[-0x20 / 4]  = s->f178;
-        w[-0x1C / 4]  = s->f17c;
-        w[-0x18 / 4]  = s->f180;
-        w[-0x14 / 4]  = s->f184;
-        w[-0x10 / 4]  = s->f188;
-        w[-0xC / 4]   = s->f18c;
-        float f190f, f198f;
-        memcpy(&f190f, &s->f190, 4);
-        memcpy(&f198f, &s->f198, 4);
-        w[-8 / 4] = f190f;
-        w[-4 / 4] = f198f;
-        *(float*)((uint8_t*)rcx7 + 0) = 0.0f;                  // movups [rcx],xmm6
+        w[-0x30 / 4] = s->f160;
+        w[-0x2C / 4] = s->f164;
+        w[-0x28 / 4] = s->f168;
+        w[-0x24 / 4] = s->f16c;
+        w[-0x20 / 4] = s->f170;
+        w[-0x1C / 4] = s->f174;
+        w[-0x18 / 4] = s->f178;
+        w[-0x14 / 4] = s->f17c;
+        w[-0x10 / 4] = s->f180;
+        w[-0xC / 4]  = s->f184;
+        w[-0x8 / 4]  = s->f188;
+        w[-0x4 / 4]  = s->f18c;
+        _mm_storeu_ps((float*)rcx7, xmm6);                     // movups [rcx],xmm6
         *(uint64_t*)(uintptr_t)((uint8_t*)rcx7 + 0x10) = 0;   // mov qword ptr [rcx+0x10],0
         r12d = (void*)((uint8_t*)r15c + 0x198);    // lea r12,[r15+0x198]
         rdx7 = s->f198 - s->f190;                   // mov rdx,[r15+0x198] ; sub rdx,[r15+0x190]
         rdx7 >>= 6;                                 // sar rdx,6
         st0 = (uint64_t)rcx7;                       // mov [rbp],rcx
         r9c = r12d;
-        sub_6760560(rcx7, rdx7, a6, r12d);          // call 0x6760560: rcx=rcx7(self), rdx=count, r8=a6(src_start), r9=r15+0x198(src_end)
-        rcx8 = (void*)st0;
-        rcx8 = (void*)((uint8_t*)rcx8 + 0x1A8);     // add rcx,0x1A8
+        sub_6760560(rcx7, rdx7, (void*)((uint8_t*)r15c + 0x190), r12d); // call 0x6760560: rcx=dest, rdx=count, r8=r15+0x190, r9=r15+0x198
+        rcx7 = (void*)((uint8_t*)(uintptr_t)st0 + 0x1A8); // add rcx,0x1A8
         r12d = (void*)((uint8_t*)r12d + 0x10);      // add r12,0x10
         r15c = r12d;                                // mov r15,r12
         if ((uint64_t)r12d != (uint64_t)r14c) goto L_0x6be1a50; // cmp r12,r14 ; jne 0x6BE1A50
@@ -607,7 +604,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     // 0x6be2000..0x6be2017: basic block 24
     L_0x6be2000:;
     rdi4 = (void*)((uint8_t*)r14d + 0x190);          // lea rdi,[r14+0x190]
-    rdi4 = sub_e935700((void*)rdi4);                 // call 0xE935700 (single arg, returns void*)
+    sub_e935700((void*)rcx9p, rdx8);                 // call 0xE935700 (rcx=allocation base, rdx=size)
     _mm_storeu_ps((float*)rdi4, xmm6);               // movups [rdi],xmm6
     *(uint64_t*)(uintptr_t)((uint8_t*)rdi4 + 0x10) = 0; // mov qword ptr [rdi+0x10],0
     goto L_0x6be2017;
@@ -680,7 +677,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
     // 0x6be208c..0x6be2094: basic block 34
     L_0x6be208c:;
     rcx10 = (void*)r14d;                             // mov rcx,r14
-    rcx10 = sub_e935700((void*)rcx10);               // call 0xE935700 (single arg, returns void*)
+    sub_e935700((void*)rcx10, rdx9);                 // call 0xE935700 (rcx=allocation base, rdx=size)
     goto L_0x6be2094;
 
     // 0x6be2094..0x6be20d3: basic block 35
@@ -700,14 +697,15 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         sub_6be16b0_r13* r13f = (sub_6be16b0_r13*)r13loc;
         r13f->f10 = rax14;                           // mov [r13+0x10],rax
     }
-    rcx11 = (void*)((uint8_t*)self + 0x40);          // lea rcx,[rbp-0x40] (rbp=self+0x80 -> rbp-0x40=self+0x40)
-    sub_6be2190(rcx11);                              // call 0x6BE2190
-    return (uintptr_t)0;                             // movaps xmm6,[rbp+0x10] ; add rsp,0xA8 ; pop... ; ret
+    {
+        uint64_t fnGuard[5] = { st40, st38, st30, st28, st20 };
+        sub_6be2190(fnGuard);                        // call 0x6BE2190(&guard at rbp-0x40)
+    }
+    return (uintptr_t)(st8 + rbx);                   // rax at the call/ret = st8 + rbx
 
     // 0x6be20d3..0x6be20e0: basic block 36
     L_0x6be20d3:;
-    rcx12 = (void*)rbx;                              // mov rcx,rbx
-    sub_9bc830(0);                                   // call 0x9BC830
+    sub_9bc830(rbx_val);                           // call 0x9BC830 (size+0x27)
     goto L_0x6be17a9;
 
     // 0x6be20e0..0x6be20f9: basic block 37
@@ -720,7 +718,7 @@ uintptr_t sub_6be16b0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
 
     // 0x6be20f9..0x6be20ff: basic block 38
     L_0x6be20f9:;
-    sub_75740(nullptr);                              // call 0x75740
+    sub_75740((void*)(uintptr_t)0x9A90E7D95BC60AULL); // call 0x75740 (rcx=max_size+1)
     return 0;
 }
 

@@ -46,4 +46,9 @@ static_assert(offsetof(Slot16State, field38) == 0x38, "e878df0: field38 offset")
 extern "C" void* sub_e878df0(void* a0, void* a1);
 
 } // namespace d3d12
+
+// sub_e935700 (0xe935700): lift-set callee (tail jump to sub_392960); reached here only on the dead grow path.
+// Called through its native symbol per brief rule 66 (never a boundary wrapper for a lift callee).
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
+
 } // namespace native

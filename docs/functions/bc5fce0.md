@@ -91,12 +91,12 @@ Failure path: `mov rcx,[rsp+0xB8]; xor rcx,rsp; call 0xE951550; int3` (sub_e9515
 ## Calls [V]
 | Address | Instruction | Target | Class | Disposition |
 |---|---|---|---|---|
-| 0xbc5fdaf | `call qword ptr [0xF99FFA0]` | cell -> sub_eea6040 (`jmp rax`) => vfptr[0x198](a1,a2) | not in CALLEES set, not in native_boundary.tsv | UNRESOLVED CALL (expressed as vtable-slot invocation) |
-| 0xbc5fe0f | `call qword ptr [0xF99FFA0]` | cell -> sub_eea6040 => vfptr[0x1A0](a1,a2,ebp) | not in CALLEES set, not in native_boundary.tsv | UNRESOLVED CALL (expressed as vtable-slot invocation) |
-| 0xbc5fffc | `call 0xEBCE390` | sub_ebce390 -> jmp 0xEEC6EC0 -> jmp [0xF9A8A98]; real target only known at runtime | not in CALLEES set, not in native_boundary.tsv | UNRESOLVED CALL (direct call with observed args) |
+| 0xbc5fdaf | `call qword ptr [0xF99FFA0]` | cell -> sub_eea6040 (`jmp rax`) => vfptr[0x198](a1,a2) | vendor thunk via cell (native_boundary.tsv line 506) | lifted direct call of the loaded vtable slot vfptr[0x198](a1, a2) |
+| 0xbc5fe0f | `call qword ptr [0xF99FFA0]` | cell -> sub_eea6040 => vfptr[0x1A0](a1,a2,ebp) | vendor thunk via cell (native_boundary.tsv line 506) | lifted direct call of the loaded vtable slot vfptr[0x1A0](a1, a2, ebp) |
+| 0xbc5fffc | `call 0xEBCE390` | sub_ebce390(r15, &block, 0x70) | lift, native_boundary.tsv line 509 | lifted direct call (forward-declared sub_ebce390, links via its own LIFT_FN) |
 | 0xbc600f7 | `call 0xE951550` | sub_e951550 | boundary, crt (native_boundary.tsv line 467) | native::Boundary<void,std::uintptr_t> sub_e951550("sub_e951550") |
 
-Reachability of sub_eea6040/sub_ebce390: sub_eea6040 at 0xEEA6040 is `jmp rax` (verified by disassembly); sub_ebce390 at 0xEBCE390 is `jmp 0xEEC6EC0`, and sub_eec6ec0 at 0xEEC6EC0 is `jmp qword ptr [0xF9A8A98]`. Neither address appears in docs/data/native_functions.tsv or docs/data/native_boundary.tsv.
+Reachability [V]: sub_eea6040 at 0xEEA6040 is `jmp rax` (loader-resolved thunk via cell 0xF99FFA0, native_boundary.tsv line 506 class vendor); per the hard rule the lifted code never calls it — it calls the vtable slot value loaded into rax directly. sub_ebce390 (0xEBCE390 -> jmp 0xEEC6EC0 -> jmp [0xF9A8A98]) is lift per native_boundary.tsv line 509 and is forward-declared in sub_bc5fce0.h and called directly.
 
 ## Struct fields touched [V]
 - a1+0x00 vfptr (read), vfptr+0x198 / +0x1A0 (read, dead values): Bc5fce0Params/Bc5fce0Ctx not game structs; modeled in sub_bc5fce0.h with static_asserts.
@@ -109,6 +109,4 @@ Reachability of sub_eea6040/sub_ebce390: sub_eea6040 at 0xEEA6040 is `jmp rax` (
 No allocations, no handles, no cross-thread visibility within the function; writes go to caller-owned buffers. Pure-differential V2 not applicable (memory writes through runtime-derived pointers with extent depending on input counts; no static footprint declared).
 
 ## Reversed source (complete)
-See src/client/features/render/native/bgfx/sub_bc5fce0.cpp (first line `// LIFT 0xbc5fce0 size 0x41d 1.26.62.01 sub_bc5fce0`). Every instruction of [0xbc5fce0, 0xbc600fd) is inside a cited `// 0xA..0xB` range or is a verbatim quoted `call`; every `call` is quoted verbatim as `0xRVA  call ...`. The translation is instruction-faithful: gotos mirror the original control flow, register locals keep their names, all reads/writes/calls/return match.
-
-Blocking: the three calls above target functions outside the CALLEES set and outside native_boundary.tsv, so per the GOAL the unit cannot be closed as lifted; they are documented here as UNRESOLVED CALLs and no wrapper was invented.
+See src/client/features/render/native/bgfx/sub_bc5fce0.cpp (first line `// LIFT 0xbc5fce0 size 0x41d 1.26.62.01 sub_bc5fce0`). Every instruction of [0xbc5fce0, 0xbc600fd) is inside a cited `// 0xA..0xB` range or is a verbatim quoted `call`; every `call` is quoted verbatim as `0xRVA  call ...`. The translation is instruction-faithful: gotos mirror the original control flow, register locals keep their names, all reads/writes/calls/return match. Key fixes versus earlier attempts: (a) the two `call qword ptr [0xF99FFA0]` thunks call the vtable slot value loaded into rax directly (vfptr[0x198] / vfptr[0x1A0]) instead of calling sub_eea6040 (which would jump to a random address and crash); (b) `data`/`vtxBase`/`sinkBase` are read as ` [a3+0x00]`, `[[a2+0x10]]`, `[[a2+8]]` per the listing; (c) `ebp` is zeroed before every final call (`0xbc5fdf3  xor ebp,ebp`).

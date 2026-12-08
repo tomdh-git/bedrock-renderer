@@ -12,6 +12,7 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct RendererContextD3D12 {
     void* vtable;   // +0x00: void* R // vtable pointer
+    void* f8;       // +0x08: void* R // second field (resource ptr)
 };
 #pragma pack(pop)
 
@@ -64,7 +65,8 @@ struct StackOffsets {
 
 // sizeof lower bounds
 static_assert(offsetof(RendererContextD3D12, vtable) == 0x0, "RendererContextD3D12+0x0 field");
-static_assert(sizeof(RendererContextD3D12) >= 0x8, "RendererContextD3D12 sizeof lower bound");
+static_assert(offsetof(RendererContextD3D12, f8) == 0x8, "RendererContextD3D12+0x8 field");
+static_assert(sizeof(RendererContextD3D12) >= 0x10, "RendererContextD3D12 sizeof lower bound");
 
 static_assert(offsetof(RendererContextD3D12_VTable, f0) == 0x0, "VTable+0x0 field");
 static_assert(offsetof(RendererContextD3D12_VTable, f8) == 0x8, "VTable+0x8 field");

@@ -1,4 +1,6 @@
 // LIFT 0x56add30 size 0x1de 1.26.62.01 sub_56add30
+#include <cstring>
+
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56add30.h"
@@ -43,18 +45,48 @@ sub_56add30_dst* sub_56add30(sub_56add30_dst* dst, const sub_56add30_src* src) {
     // 0x56adda6  movzx eax,byte ptr [rdx+0x70]  ; R src+0x70
     // 0x56addaa  cmp rax,3
     // 0x56addae  ja short 0x56ADDFD      ; if src+0x70 >u 3 goto block 8
+    // Block 0 follows the asm instruction order exactly (0x56add4a..0x56adda2).
+    // The original reads each src field, then later writes back to src (side effects),
+    // and writes dst from register temps loaded before the src zeroing. This ordering
+    // matters when src and dst alias.
+    // 0x56add4a  mov rax,[rdx]          ; R src+0x0   -> W dst+0x0
+    // 0x56add57  mov rax,[rdx+8]        ; R src+0x8   -> W dst+0x8
+    // 0x56add5f  mov rax,[rdx+0x10]     ; R src+0x10  -> W dst+0x10
     dst->f0[0] = src->f0[0];
     dst->f0[1] = src->f0[1];
     dst->f10 = src->f10;
+    // 0x56add6b  movups [rcx+0x18],xmm0 ; W dst+0x18 = 0 (16 bytes)
+    // 0x56add6f  mov qword ptr [rcx+0x28],0   ; W dst+0x28 = 0
     dst->f18[0] = 0;
     dst->f18[1] = 0;
     dst->f28 = 0;
+    // 0x56add67  movups [rdx+8],xmm0    ; W src+0x8 = 0 (16 bytes: f0[1]+f10)
+    // (done after f0[1] and f10 were read above for the dst copies)
+    auto* srcw = const_cast<sub_56add30_src*>(src);
+    srcw->f0[1] = 0;
+    srcw->f10 = 0;
+    // 0x56add77  movzx eax,byte ptr [rdx+0x30] ; R src+0x30 -> W dst+0x30
     dst->f30 = src->f30;
-    dst->f38[0] = src->f38[0];
-    dst->f38[1] = src->f38[1];
-    dst->f48[0] = src->f48[0];
-    dst->f48[1] = src->f48[1];
+    // 0x56add7e  movups xmm1,[rdx+0x38]  ; R src+0x38 (temp f38)
+    // 0x56add82  movups xmm2,[rdx+0x48]  ; R src+0x48 (temp f48)
+    std::uint64_t f38_0 = src->f38[0];
+    std::uint64_t f38_1 = src->f38[1];
+    std::uint64_t f48_0 = src->f48[0];
+    std::uint64_t f48_1 = src->f48[1];
+    // 0x56add86  mov qword ptr [rdx+0x40],0   ; W src+0x40 = 0  (f38[1])
+    // 0x56add8e  movups [rdx+0x48],xmm0       ; W src+0x48 = 0  (f48[0]+f48[1])
+    srcw->f38[1] = 0;
+    srcw->f48[0] = 0;
+    srcw->f48[1] = 0;
+    // 0x56add92  movups [rcx+0x38],xmm1 ; W dst+0x38 = temp f38
+    // 0x56add96  movups [rcx+0x48],xmm2 ; W dst+0x48 = temp f48
+    dst->f38[0] = f38_0;
+    dst->f38[1] = f38_1;
+    dst->f48[0] = f48_0;
+    dst->f48[1] = f48_1;
+    // 0x56add9a  mov rax,[rdx+0x58]     ; R src+0x58 -> W dst+0x58
     dst->f58 = src->f58;
+    // 0x56adda2  mov byte ptr [rcx+0x70],0xFF   ; W dst+0x70 = 0xFF
     dst->f70 = 0xFF;
 
     std::uint8_t sel = src->f70;
@@ -187,6 +219,14 @@ sub_56add30_dst* sub_56add30(sub_56add30_dst* dst, const sub_56add30_src* src) {
     dst->f264[1] = src->f264[1];
     dst->f274[0] = src->f274[0];
     dst->f274[1] = src->f274[1];
+    // 0x56adee7 movups xmm2,[rsi+0x283]   ; R src+0x283..0x292 (16 bytes)
+    // 0x56adeee movups [rdi+0x283],xmm2   ; W dst+0x283..0x292 (16 bytes)
+    // dst->f274[1] already covers dst+0x27c..0x283 (=src+0x27c..0x283); the tail
+    // dst+0x284..0x292 (pad0x284, sizeof 15) is written by the movups at 0x283 but
+    // not by the f274[2] store, so copy it explicitly.
+    std::memcpy(reinterpret_cast<std::uint8_t*>(dst) + 0x284,
+                reinterpret_cast<const std::uint8_t*>(src) + 0x284,
+                sizeof(dst->pad0x284));
     // 0x56adf03  mov rax,rdi
     return dst;
     // 0x56adf06  add rsp,0x40

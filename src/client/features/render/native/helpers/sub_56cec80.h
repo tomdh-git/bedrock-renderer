@@ -424,6 +424,7 @@ static_assert(sizeof(sub_56cec80_rsp) >= 0x81, "sub_0x56cec80 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x56cec80  push rbp; 0x56cec81  push r14; 0x56cec83  push rsi; 0x56cec84  push rdi
-uintptr_t sub_56cec80(void* self);   // [open] signature placeholder (return type, arg types TBD)
+std::uintptr_t sub_56cec80(void* self, void* arg1, sub_56cec80_r8* a2, const sub_56cec80_r9* a3,
+                 std::uint64_t arg4, const void* arg5, const void* arg6, const void* arg7);
 
 } // namespace native::helpers

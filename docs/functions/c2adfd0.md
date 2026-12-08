@@ -257,3 +257,5 @@ All vtable calls (slot 0 at +0x0, slot 1 at +0x8) are direct calls to the functi
 Struct layouts with static_asserts are defined in sub_c2adfd0.h for RefCountedObject, SourceData, TempObject, SmartPointer, and SmartPointerContainer.
 
 Function signature: uintptr_t sub_c2adfd0(void*, SmartPointerContainer*, SourceData*, void*) per Microsoft x64 ABI (rcx, rdx, r8, r9).
+## Reversed source (complete)
+The lift is held in src/client/features/render/native/helpers/sub_c2adfd0.cpp and its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_c2adfd0.h.

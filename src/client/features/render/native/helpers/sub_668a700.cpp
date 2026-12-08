@@ -43,6 +43,7 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
     auto* frame = reinterpret_cast<sub_668a700_rbp*>(frame_mem + 0x48);
     std::uint8_t* const local_m40 = frame_mem + 0x08;
     void** const local_m8 = reinterpret_cast<void**>(frame_mem + 0x40);
+    std::memset(frame_mem, 0, sizeof(frame_mem));
     std::uint32_t esi = a3;
     void* rbx = a2;
     void* rdi_reg = self;
@@ -125,7 +126,7 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
     L_0x668a76c:;
     frame->f0 = r14;
     frame->f10 = 0x13;
-    frame->f18 = reinterpret_cast<void*>(0x1F);
+    frame->f18 = 0x1F;
     std::memcpy(r14, reinterpret_cast<const void*>(native::imageBase() + 0xF5C6FC2), 16);
     *reinterpret_cast<std::uint32_t*>(static_cast<std::uint8_t*>(r14) + 0xF) = 0x65727574u;
     *reinterpret_cast<std::uint8_t*>(static_cast<std::uint8_t*>(r14) + 0x13) = 0;
@@ -178,7 +179,7 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
             rdi_reg, static_cast<void*>(&frame->f28), rbx, local_m40,
             static_cast<void*>(frame), a4, a5, a6);
     }
-    if (frame->f10 < 0x10) goto L_668a83f;
+    if (frame->f18 < 0x10) goto L_668a83f;
 
     // 0x668a80a..0x668a81b: basic block 5
     // 0x668a80a  mov rcx,[rbp]
@@ -189,7 +190,7 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
     // -> if ? >=u 0x1000 goto L_0x668a81b
     L_0x668a80a:;
     free_ptr = frame->f0;
-    free_size = frame->f10 + 1;
+    free_size = frame->f18 + 1;
     if (free_size < 0x1000) goto L_668a83a;
 
     // 0x668a81b..0x668a830: basic block 6
@@ -214,7 +215,7 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
     // 0x668a837  mov rcx,r8
     // -> if fallthrough goto L_0x668a83a
     L_0x668a830:;
-    free_size = frame->f10 + 0x28;
+    free_size = frame->f18 + 0x28;
     free_ptr = base_ptr;
 
     // 0x668a83a..0x668a83f: basic block 8
@@ -233,8 +234,8 @@ void sub_668a700(sub_668a700_rcx* self, void* a1, void* a2, std::uint32_t a3,
     // -> if ? != 0x1 goto L_0x668a94f
     // -> if ? == 0x1 goto L_0x668a84d
     L_668a83f:;
-    if (frame->f38 != 1) goto L_668a94f;
     r14 = frame->f40;
+    if (frame->f38 != 1) goto L_668a94f;
 
     // 0x668a84d..0x668a85d: basic block 10
     // 0x668a84d  mov rcx,[rdi+0x288]

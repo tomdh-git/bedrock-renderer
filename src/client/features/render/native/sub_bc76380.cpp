@@ -1,4 +1,4 @@
-// LIFT 0xbc76380 size 0x107 1.26.62.01 D3D12 submit RTX override
+// SCAFFOLD-OLD 0xbc76380 size 0x107 1.26.62.01 D3D12 submit RTX override (superseded by native/bgfx/sub_bc76380.cpp)
 #include "sub_bc76380.h"
 
 namespace native {

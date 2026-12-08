@@ -6,9 +6,12 @@
 
 // sub_e935700 is lift set; forward-declared here rather than including sub_e935700.h
 // (that unit's header has a static_assert on its own incomplete layout type that MSVC
-// rejects). Signature matches sub_e935700.h exactly: void* sub_e935700(void* a0).
+// rejects). Signature matches sub_e935700.h exactly: void* sub_e935700(void* a0, uint64_t a1).
+// sub_e935700 = jmp sub_392960; it forwards RCX (a0) and ignores RDX (a1). sub_392960
+// itself does `mov rdx,rcx` so the second argument is not read by the callee; it is
+// set up per the listing anyway (size + 1, size + 0x28, or 0x48).
 namespace native {
-void* sub_e935700(void* a0);
+void* sub_e935700(void* a0, std::uint64_t a1);
 } // namespace native
 
 // sub_1a459d0 (0x1a459d0, size 0xb9 bytes, 1.26.62.01).
@@ -32,6 +35,10 @@ void* sub_e935700(void* a0);
 //                                          (brief rule 68: indirect call through a data slot)
 // x64 Microsoft ABI: argument (this) in RCX; result in RAX (result of the tail call to
 // sub_e935700; sub_e935700 returns void* [V: sub_e935700.h]).
+// sub_e935700 takes a second argument in RDX:
+//   path A (0x1a45a43): sub_e935700(buffer, size + 1)        (RDX = size + 1, set at 0x1a45a1b)
+//   path B (0x1a45a43): sub_e935700(*(buffer - 8), size + 0x28)  (RDX overwritten at 0x1a45a3d)
+//   tail   (0x1a45a6a): sub_e935700(this, 0x48)              (RDX = 0x48, set at 0x1a45a5c)
 
 struct sub_1a459d0_refcounted {
     void* vfptr;                    // + 0x00 [R] vfptr
@@ -77,7 +84,7 @@ using eea6040_fn = void(*)(void* rcx, void* rdx);
 
 // sub_1a459d0(void* a0) -> void*
 //   a0 (this) arrives in RCX. Every returning path ends with the tail call
-//   native::sub_e935700(a0) (0x1a45a6a jmp 0xE935700); the return value is that call's result [V].
+//   native::sub_e935700(a0, 0x48) (0x1a45a6a jmp 0xE935700); the return value is that call's result [V].
 void* sub_1a459d0(void* a0);
 
 } // namespace native

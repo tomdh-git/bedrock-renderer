@@ -8,6 +8,7 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
+#include <intrin.h>
 
 extern "C" void sub_75720();
 
@@ -53,529 +54,244 @@ LIFT_FN(sub_c265b20, "sub_c265b20", 0xc265b20, sub_c265b20, nullptr);
 0xc2661ef  call qword ptr [0xF9A8C78]
 #endif
 
-uintptr_t sub_c265b20(void* self, void* a2, void* arg3, void* a3, std::uint32_t a5, void* a6, void** a7) {
-    auto* rcxObj = (sub_c265b20_rcx*)self;
-    auto* rdxObj = (sub_c265b20_rdx*)a2;
-    auto* r9Obj  = (sub_c265b20_r9*)a3;
+// 0xc2661dc: heap-corruption path: call the data-slot function with null arguments.
+[[noreturn]] static void sub_c265b20_unreachable() {
+    auto fn = reinterpret_cast<void (*)(void*, void*, void*, void*, void*)>(
+        ::native::gameData<void*>(0xF9A8C78));
+    fn(nullptr, nullptr, nullptr, nullptr, nullptr);
+    for (;;) {
+    }
+}
 
-    // stack frame locals (rbp-relative)
-    void* s_f0 = nullptr;          // [rbp+0x0]
-    void* s_f8 = nullptr;          // [rbp+0x8]
-    void* s_f10 = nullptr;         // [rbp+0x10]
-    void* s_f18 = nullptr;         // [rbp+0x18]
-    void* s_f20 = self;            // [rbp+0x20]
-    std::int64_t s_f28 = -2;      // [rbp+0x28]
-    // xmm6 save at [rbp+0x30] (not tracked as typed)
-    std::uint32_t s_b0 = a5;      // [rbp+0xB0]
-    void* s_b8 = a6;              // [rbp+0xB8]
-    void** s_c0 = a7;             // [rbp+0xC0]
+// 0xc265c58 / 0xc265f71: allocate through the allocator object's vtable slot 1.
+static void* sub_c265b20_allocate(std::uint64_t size) {
+    void* allocator = ::native::gameData<void*>(0x1233e1a8);
+    void* vtable = *reinterpret_cast<void**>(allocator);
+    void* fn = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(vtable) + 8);
+    return reinterpret_cast<void* (*)(void*, std::uint64_t)>(fn)(allocator, size);
+}
 
-    // negative offsets
-    std::uint64_t s_m50[2];       // [rbp-0x50]
-    std::uint64_t s_m40[2];       // [rbp-0x40]
-    void* s_m28 = a3;             // [rbp-0x28]
-    sub_775d90_rdx s_m20{};      // [rbp-0x20]
-    void* s_m8 = nullptr;         // [rbp-0x8]
-
-    // registers
-    void* r14 = self;
-    void* rsi = a2;
-    void* r8 = arg3;
-    void* r9 = a3;
-    void* rdi = nullptr;
-    void* r12 = nullptr;
-    std::int64_t r13 = 0;
-    void* r15 = nullptr;
-    void* rbx = nullptr;
-    void* rax = nullptr;
-    void* rcx = nullptr;
-    void* rdx = nullptr;
-
-    // block 0: 0xc265b20..0xc265bbb
-    // save xmm0/xmm1 from a3
-    s_m50[0] = r9Obj->f0[0];
-    s_m50[1] = r9Obj->f0[1];
-    s_m40[0] = r9Obj->f10[0];
-    s_m40[1] = r9Obj->f10[1];
-    r9Obj->f10[0] = 0;
-    r9Obj->f10[1] = 0xF;
-    s_m28 = r9;
-    r9Obj->f0[0] = 0;   // mov byte [r9],0 (only low byte; treat as zeroing f0[0] low byte)
-    // call sub_772520(self, a2, arg3, &stackSlot)
-    sub_772520_r9 src3{};
-    src3.f0[0] = s_m50[0];
-    src3.f0[1] = s_m50[1];
-    src3.f10 = s_m40[0];   // approximate
-    src3.f18 = s_m40[1];
-    sub_772520(r14, rsi, r8, &src3);
-    rdi = s_b8;
-    s_f0 = (void*)((std::uintptr_t)r14 + 0x150);
-    // zero self->f150 (16 bytes) + f160
-    rcxObj->f150[0] = 0;
-    rcxObj->f150[1] = 0;
-    rcxObj->f160 = 0;
-    rcxObj->f58 = 0;
-    s_f20 = r14;
-    if (*(std::uint64_t*)rdi == 0) goto L_0xc265f19;
-
-    // block 1: 0xc265bbb..0xc265be5
-    sub_775d90((sub_775d90_rcx*)rsi, &s_m20);
-    rax = *(void**)rdi;
-    r12 = *((void**)rdi + 1);
-    rdi = (void*)((std::uintptr_t)r12 + (std::uintptr_t)rax * 4);
-    r14 = s_f20;
-    s_m8 = (void*)((std::uintptr_t)r14 + 0x38);
-    s_f18 = rdi;
-    goto L_0xc265c14;
-
-L_0xc265be5: // block 2
-    rax = (void*)((std::uintptr_t)rax + 0x28);
-    rdx = rax;
-    rcx = r8;
-    // fallthrough to call
-L_0xc265bef: // block 3
-    rax = ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265bf4: // block 4
-    rdx = (void*)0x88;
-    rcx = rdi;
-    ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265c01: // block 5
-    r14 = s_f20;
-    rdi = s_f18;
-    // fallthrough
-L_0xc265c10: // block 6
-    r12 = (void*)((std::uintptr_t)r12 + 4);
-    // fallthrough
-L_0xc265c14: // block 7
-    if (r12 == rdi) goto L_0xc265e82;
-    // block 8
-    rax = s_m20.f0;
-    rcx = s_m20.f8;
-    if (rax == rcx) goto L_0xc265c10;
-    // block 9
-    {
-        std::uint32_t edx = *(std::uint32_t*)r12;
-        // block 10/11: linear search
-        while (true) {
-            if (*(std::uint32_t*)rax == edx) break;
-            rax = (void*)((std::uintptr_t)rax + 4);
-            if (rax == rcx) goto L_0xc265c10;
+// 0xc265daf..0xc265e49 / 0xc2660ee..0xc266191: dispose of a node that was not stored.
+static void sub_c265b20_cleanup(void* owned) {
+    using u8 = std::uint8_t;
+    using u64 = std::uint64_t;
+    auto* n = static_cast<sub_c265b20_node*>(owned);
+    if (n->f78 != nullptr) {
+        void* inner = reinterpret_cast<u8*>(owned) + 0x40;
+        std::uint8_t nonlocal = (n->f78 != inner) ? 1 : 0;
+        void* vtable = *reinterpret_cast<void**>(n->f78);
+        void* fn = *reinterpret_cast<void**>(static_cast<u8*>(vtable) + 0x20);
+        reinterpret_cast<void (*)(void*, std::uint8_t)>(fn)(n->f78, nonlocal);
+        n->f78 = nullptr;
+    }
+    if (n->f30 != nullptr) {
+        auto* ref = static_cast<sub_c265b20_ref*>(n->f30);
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref->f8)) == 0) {
+            void* vtable = *reinterpret_cast<void**>(ref);
+            void* fn = *reinterpret_cast<void**>(vtable);
+            reinterpret_cast<void (*)(void*)>(fn)(ref);
+            if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref->fc)) == 0) {
+                void* vtable2 = *reinterpret_cast<void**>(ref);
+                void* fn2 = *reinterpret_cast<void**>(static_cast<u8*>(vtable2) + 8);
+                reinterpret_cast<void (*)(void*)>(fn2)(ref);
+            }
         }
     }
-    // block 14
-    if (rax == rcx) goto L_0xc265c10;
-    // block 15
-    if (rcxObj->f50 >= 0x10) {
-        // block 16
-        rsi = (void*)rcxObj->f38;
+    if (n->f18 >= 0x10) {
+        auto* buffer = static_cast<u8*>(n->f0[0]);
+        u64 bytes = n->f18 + 1;
+        if (bytes < 0x1000) {
+            ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), bytes);
+        } else {
+            u64 stored = *reinterpret_cast<u64*>(buffer - 8);
+            u64 diff = reinterpret_cast<u64>(buffer - 8) - stored;
+            if (diff >= 0x20) {
+                sub_c265b20_unreachable();
+            }
+            ::native::sub_e935700(stored, bytes + 0x27);
+        }
+    }
+    ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(owned), 0x88);
+}
+
+std::uintptr_t sub_c265b20(void* self, void* a2, void* arg3, void* a3,
+                           std::uint32_t a5, void* a6, void** a7) {
+    using u8 = std::uint8_t;
+    using u32 = std::uint32_t;
+    using u64 = std::uint64_t;
+
+    auto* out = static_cast<sub_c265b20_rcx*>(self);
+    auto* moved = static_cast<sub_c265b20_r9*>(a3);
+    auto* list = static_cast<sub_c265b20_a6*>(a6);
+
+    // 0xc265b4d..0xc265b76: stash the a3 string payload, then reset a3 in place.
+    alignas(16) u64 copy[4];
+    copy[0] = moved->f0[0];
+    copy[1] = moved->f0[1];
+    copy[2] = moved->f10;
+    copy[3] = moved->f18;
+    moved->f10 = 0;
+    moved->f18 = 0xF;
+    void* saved = a3;
+    *reinterpret_cast<u8*>(saved) = 0;
+    sub_772520(self, a2, arg3, copy);
+
+    // 0xc265b80..0xc265ba8: initialise the output vector and byte flag.
+    void* vector = reinterpret_cast<u8*>(self) + 0x150;
+    out->f150 = nullptr;
+    out->f158 = nullptr;
+    out->f160 = nullptr;
+    out->f58 = 0;
+
+    const void* source = (out->f50 < 0x10)
+                             ? static_cast<const void*>(reinterpret_cast<u8*>(self) + 0x38)
+                             : static_cast<const void*>(out->f38);
+    const u64 sourceLen = reinterpret_cast<u64>(out->f48);
+
+    auto addNode = [&](void* raw, u32 element) {
+        auto* n = static_cast<sub_c265b20_node*>(raw);
+        n->f0[0] = nullptr;
+        n->f0[1] = nullptr;
+        n->f10 = 0;
+        n->f18 = 0;
+        if (static_cast<std::int64_t>(sourceLen) < 0) {
+            sub_75720();
+        }
+        u64 cap = 0xF;
+        u8* dst = static_cast<u8*>(raw);
+        if (sourceLen >= 0x10) {
+            u64 need = sourceLen | 0xF;
+            cap = (need < 0x17) ? 0x16 : need;
+            if (need < 0xFFF) {
+                void* p = sub_c265b20_allocate(cap + 1);
+                if (p == nullptr) {
+                    sub_9bc830(cap + 1);
+                }
+                dst = static_cast<u8*>(p);
+            } else {
+                void* p = sub_c265b20_allocate(cap + 0x28);
+                if (p == nullptr) {
+                    sub_9bc830(cap + 0x28);
+                }
+                dst = reinterpret_cast<u8*>((reinterpret_cast<u64>(p) + 0x27) & ~u64(0x1F));
+                *reinterpret_cast<void**>(dst - 8) = p;
+            }
+            n->f0[0] = dst;
+        }
+        n->f10 = sourceLen;
+        n->f18 = cap;
+        sub_eec6ec0(dst, source, static_cast<std::size_t>(sourceLen));
+        dst[sourceLen] = 0;
+        n->f20 = a5;
+        n->f24 = element;
+        n->f28 = 0;
+        n->f30 = nullptr;
+        n->f38 = self;
+        n->f40 = (void*) (::native::imageBase() + 0xF478610);
+        n->f48 = *reinterpret_cast<void**>(a7);
+        n->f78 = reinterpret_cast<u8*>(raw) + 0x40;
+        void* slot = raw;
+        void* endptr = out->f158;
+        if (endptr == out->f160) {
+            sub_62f1240(vector, endptr, &slot);
+        } else {
+            slot = nullptr;
+            *reinterpret_cast<void**>(endptr) = raw;
+            out->f158 = static_cast<u8*>(endptr) + 8;
+        }
+        if (slot != nullptr) {
+            sub_c265b20_cleanup(slot);
+        }
+    };
+
+    if (list->f0 == 0) {
+        // 0xc265f19..0xc266197: one node per element of the a2 vector.
+        u64 index = 0;
+        for (;;) {
+            auto* src = static_cast<u8*>(static_cast<sub_775d90_rcx*>(a2)->f20);
+            auto* srcEnd = static_cast<u8*>(static_cast<sub_775d90_rcx*>(a2)->f28);
+            u64 count = static_cast<u64>(srcEnd - src) >> 3;
+            if (index >= count) {
+                break;
+            }
+            void* raw = sub_c265b20_allocate(0x88);
+            if (raw == nullptr) {
+                sub_9bc830(0x88);
+            }
+            addNode(raw, 0);
+            ++index;
+        }
     } else {
-        rsi = s_m8;
+        // 0xc265bbb..0xc265e82: one node per matching element of the a6 array.
+        sub_775d90_rdx selected;
+        sub_775d90(static_cast<sub_775d90_rcx*>(a2), &selected);
+        u8* cursor = static_cast<u8*>(list->f8);
+        u8* stop = cursor + list->f0 * 4;
+        for (;;) {
+            if (cursor == stop) {
+                break;
+            }
+            bool found = false;
+            u8* p = selected.f0;
+            u8* q = selected.f8;
+            if (p != q) {
+                u32 value = *reinterpret_cast<u32*>(cursor);
+                while (true) {
+                    if (*reinterpret_cast<u32*>(p) == value) {
+                        found = true;
+                        break;
+                    }
+                    p += 4;
+                    if (p == q) {
+                        break;
+                    }
+                }
+            }
+            if (!found) {
+                cursor += 4;
+                continue;
+            }
+            void* raw = sub_c265b20_allocate(0x88);
+            if (raw == nullptr) {
+                sub_9bc830(0x88);
+            }
+            addNode(raw, *reinterpret_cast<u32*>(cursor));
+            cursor += 4;
+        }
+        // 0xc265e82..0xc265ebc: release the temporary vector.
+        if (selected.f0 != nullptr) {
+            u8* buffer = selected.f0;
+            u64 bytes = static_cast<u64>(selected.f10 - selected.f0);
+            if (bytes < 0x1000) {
+                ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), bytes);
+            } else {
+                u64 stored = *reinterpret_cast<u64*>(buffer - 8);
+                u64 diff = reinterpret_cast<u64>(buffer - 8) - stored;
+                if (diff >= 0x20) {
+                    sub_c265b20_unreachable();
+                }
+                ::native::sub_e935700(stored, bytes + 0x27);
+            }
+        }
     }
-    // block 17
-    rbx = rcxObj->f48;
-    rcx = ::native::gameData<void*>(0x1233e1a8);
-    rax = *(void**)rcx;
-    rax = *((void**)rax + 1);
-    rdx = (void*)0x88;
-    rax = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    r14 = rax;
-    if (rax == nullptr) goto L_0xc265e54;
-    // block 18
-L_0xc265c7e:
-    r13 = *(std::int32_t*)r12;
-    ((sub_c265b20_rax*)r14)->f10[0] = 0;
-    ((sub_c265b20_rax*)r14)->f10[1] = 0;
-    ((sub_c265b20_rax*)r14)->f0[0] = nullptr;
-    ((sub_c265b20_rax*)r14)->f0[1] = nullptr;
-    if ((std::int64_t)rbx < 0) goto L_0xc2661d2;
-    r15 = (void*)0xF;
-    rdi = r14;
-    if ((std::uintptr_t)rbx < 0x10) goto L_0xc265d1f;
-    // block 20
-    s_f8 = r14;
-    rdx = (void*)((std::uintptr_t)rbx | 0xF);
-    if ((std::uintptr_t)rdx < 0x17) r15 = (void*)0x16;
-    else r15 = rdx;
-    rcx = ::native::gameData<void*>(0x1233e1a8);
-    rax = *(void**)rcx;
-    rax = *((void**)rax + 1);
-    if ((std::uintptr_t)rdx >= 0xFFF) goto L_0xc265cd3;
-    // block 23 (c265cfe)
-    r14 = (void*)((std::uintptr_t)r15 + 1);
-    rdx = r14;
-    rax = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    rdi = rax;
-    if (rax == nullptr) goto L_0xc265e72;
-    goto L_0xc265d18;
-L_0xc265cd3: // block 21
-    r14 = (void*)((std::uintptr_t)r15 + 0x28);
-    rdx = r14;
-    rax = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    rdi = rax;
-    if (rax == nullptr) goto L_0xc265e64;
-    // block 22
-L_0xc265ced:
-    rax = rdi;
-    rdi = (void*)((std::uintptr_t)rdi + 0x27);
-    rdi = (void*)((std::uintptr_t)rdi & ~0x1FULL);
-    *((void**)((std::uintptr_t)rdi - 8)) = rax;
-    // fallthrough
-L_0xc265d18: // block 24
-    r14 = s_f8;
-    *((void**)r14) = rdi;
-    // fallthrough
-L_0xc265d1f: // block 25
-    ((sub_c265b20_rax*)r14)->f10[0] = (std::uint64_t)rbx;
-    ((sub_c265b20_rax*)r14)->f10[1] = (std::uint64_t)r15;
-    sub_eec6ec0(rdi, rsi, (std::size_t)rbx);
-    *((std::uint8_t*)rdi + (std::uintptr_t)rbx) = 0;
-    ((sub_c265b20_rax*)r14)->f20 = (void*)(std::uintptr_t)s_b0;
-    ((sub_c265b20_rax*)r14)->f28[0] = 0;
-    ((sub_c265b20_rax*)r14)->f28[1] = 0;
-    r8 = s_f20;
-    ((sub_c265b20_rax*)r14)->f38 = r8;
-    rax = r14;
-    rax = (void*)((std::uintptr_t)rax + 0x40);
-    rcx = (void*)(::native::imageBase() + 0xF478610);
-    ((sub_c265b20_rax*)r14)->f40 = rcx;
-    rcx = s_c0 ? *s_c0 : nullptr;   // [rbp+0xC0] -> [rcx]
-    ((sub_c265b20_rax*)r14)->f48 = rcx;
-    ((sub_c265b20_rax*)r14)->f78 = rax;
-    s_f10 = r14;
-    rdx = *((void**)((std::uintptr_t)r8 + 0x158));
-    if (rdx == *((void**)((std::uintptr_t)r8 + 0x160))) goto L_0xc265da1;
-    // block 26
-    s_f10 = nullptr;
-    *(void**)rdx = r14;
-    *((void**)((std::uintptr_t)r8 + 0x158)) = (void*)((std::uintptr_t)rdx + 8);
-    goto L_0xc265daf;
-L_0xc265da1: // block 27
-    rcx = s_f0;
-    r8 = &s_f10;
-    sub_62f1240(rcx, r8, r14);
-    // fallthrough
-L_0xc265daf: // block 28
-    rdi = s_f10;
-    if (rdi == nullptr) goto L_0xc265c01;
-    // block 29
-    rcx = ((sub_c265b20_rax*)rdi)->f78;
-    if (rcx == nullptr) goto L_0xc265de4;
-    // block 30
-    {
-        void* rax2 = (void*)((std::uintptr_t)rdi + 0x40);
-        std::uint8_t dl = (rcx != rax2) ? 1 : 0;
-        void* vt = *(void**)rcx;
-        void* fn = *((void**)vt + 4); // vtable[4] (offset 0x20)
-        reinterpret_cast<void(*)(void*, std::uint8_t)>(fn)(rcx, dl);
+
+    // 0xc265ebc: destroy the moved-from a3 string (it was reset to SSO above).
+    auto* tail = static_cast<sub_c265b20_r9*>(saved);
+    if (tail->f18 >= 0x10) {
+        u8* buffer = reinterpret_cast<u8*>(tail->f0[0]);
+        u64 bytes = tail->f18 + 1;
+        if (bytes < 0x1000) {
+            ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), bytes);
+        } else {
+            u64 stored = *reinterpret_cast<u64*>(buffer - 8);
+            u64 diff = reinterpret_cast<u64>(buffer - 8) - stored;
+            if (diff >= 0x20) {
+                sub_c265b20_unreachable();
+            }
+            ::native::sub_e935700(stored, bytes + 0x27);
+        }
     }
-    ((sub_c265b20_rax*)rdi)->f78 = nullptr;
-    // fallthrough
-L_0xc265de4: // block 31
-    rbx = (void*)((sub_c265b20_rax*)rdi)->f28[1]; // f30? actually f30 at 0x30; rax struct has f28[2] at 0x28. rdi->f30 (0x30) = f28[1]? f28[0]=0x28, f28[1]=0x30. yes rbx = f28[1]? Wait listing: mov rbx,[rdi+0x30]. rax struct f28[2] at 0x28 covers 0x28,0x30. So [rdi+0x30] = f28[1]. 
-    if (rbx == nullptr) goto L_0xc265e18;
-    // block 32
-    if (_InterlockedDecrement((volatile long*)((std::uintptr_t)rbx + 8)) != 0) goto L_0xc265e18;
-    // block 33
-    {
-        void* vt = *(void**)rbx;
-        void* fn = *(void**)vt; // vtable[0]
-        reinterpret_cast<void(*)(void*)>(fn)(rbx);
-    }
-    if (_InterlockedDecrement((volatile long*)((std::uintptr_t)rbx + 0xC)) != 0) goto L_0xc265e18;
-    // block 34
-    {
-        void* vt = *(void**)rbx;
-        void* fn = *((void**)vt + 1); // vtable[1]
-        reinterpret_cast<void(*)(void*)>(fn)(rbx);
-    }
-    // fallthrough
-L_0xc265e18: // block 35
-    rax = (void*)((sub_c265b20_rax*)rdi)->f10[1]; // [rdi+0x18]
-    if ((std::uintptr_t)rax < 0x10) goto L_0xc265bf4;
-    // block 36
-    rcx = *(void**)rdi;
-    rdx = (void*)((std::uintptr_t)rax + 1);
-    if ((std::uintptr_t)rdx < 0x1000) goto L_0xc265bef;
-    // block 37
-    r8 = *((void**)((std::uintptr_t)rcx - 8));
-    rcx = (void*)((std::uintptr_t)rcx - 8);
-    rcx = (void*)((std::uintptr_t)rcx - (std::uintptr_t)r8);
-    if ((std::uintptr_t)rcx < 0x20) goto L_0xc265be5;
-    // block 38
-    goto L_0xc2661dc;
-
-L_0xc265e54: // block 39
-    sub_9bc830(0x88);
-    goto L_0xc265c7e;
-
-L_0xc265e64: // block 40
-    sub_9bc830((std::uintptr_t)r14);
-    goto L_0xc265ced;
-
-L_0xc265e72: // block 41
-    sub_9bc830((std::uintptr_t)r14);
-    rdi = nullptr;
-    goto L_0xc265d18;
-
-L_0xc265e82: // block 42
-    rcx = s_m20.f0;
-    if (rcx == nullptr) goto L_0xc265ebc;
-    // block 43
-    rdx = s_m20.f8; // [rbp-0x10]? s_m20.f8 = end. yes rdx = s_m20.f8
-    rdx = (void*)((std::uintptr_t)rdx - (std::uintptr_t)rcx);
-    if ((std::uintptr_t)rdx < 0x1000) goto L_0xc265eb7;
-    // block 44
-    rax = *((void**)((std::uintptr_t)rcx - 8));
-    rcx = (void*)((std::uintptr_t)rcx - 8);
-    rcx = (void*)((std::uintptr_t)rcx - (std::uintptr_t)rax);
-    if ((std::uintptr_t)rcx >= 0x20) goto L_0xc2661dc;
-    // block 45
-    rdx = (void*)((std::uintptr_t)rdx + 0x27);
-    rcx = rax;
-    // fallthrough
-L_0xc265eb7: // block 46
-    ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265ebc: // block 47
-    rcx = s_m28;
-    rax = (void*)((sub_c265b20_r9*)rcx)->f10[1]; // [rcx+0x18]
-    if ((std::uintptr_t)rax < 0x10) goto L_0xc265efe;
-    // block 48
-    rcx = *(void**)rcx;
-    rdx = (void*)((std::uintptr_t)rax + 1);
-    if ((std::uintptr_t)rdx < 0x1000) goto L_0xc265ef9;
-    // block 49
-    r8 = *((void**)((std::uintptr_t)rcx - 8));
-    rcx = (void*)((std::uintptr_t)rcx - 8);
-    rcx = (void*)((std::uintptr_t)rcx - (std::uintptr_t)r8);
-    if ((std::uintptr_t)rcx >= 0x20) goto L_0xc2661dc;
-    // block 50
-    rax = (void*)((std::uintptr_t)rax + 0x28);
-    rdx = rax;
-    rcx = r8;
-    // fallthrough
-L_0xc265ef9: // block 51
-    ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265efe: // block 52
-    rax = r14;
-    // restore xmm6 etc. (not needed in C++)
-    return (std::uintptr_t)rax;
-
-L_0xc265f19: // block 53
-    s_m8 = (void*)((std::uintptr_t)r14 + 0x38);
-    r13 = 0;
-    goto L_0xc265f49;
-
-L_0xc265f26: // block 54
-    rax = (void*)((std::uintptr_t)rax + 0x28);
-    rdx = rax;
-    rcx = r8;
-    // fallthrough
-L_0xc265f30: // block 55
-    ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265f35: // block 56
-    rdx = (void*)0x88;
-    rcx = rbx;
-    ::native::sub_e935700(rcx);
-    // fallthrough
-L_0xc265f42: // block 57
-    r13 = r13 + 1;
-    r14 = s_f20;
-    // fallthrough
-L_0xc265f49: // block 58
-    {
-        std::uintptr_t a = (std::uintptr_t)(*((void**)((std::uintptr_t)rsi + 0x28)));
-        std::uintptr_t b = (std::uintptr_t)(*((void**)((std::uintptr_t)rsi + 0x20)));
-        std::uintptr_t cnt = (a - b) >> 3;
-        if (r13 >= cnt) goto L_0xc265ebc;
-    }
-    // block 59
-    if (rcxObj->f50 >= 0x10) {
-        rbx = s_m8; // [rbp-8] already? rbp-8 = s_m8
-        // actually block 59: mov rbx,[rbp-8]
-        rbx = s_m8;
-    } else {
-        rbx = s_m8;
-    }
-    // block 59 always: mov rbx,[rbp-8]
-    rbx = s_m8;
-    // block 60
-    if (rcxObj->f50 < 0x10) {
-        // jb: rbx already = [rbp-8] (s_m8). block 60: mov rbx,[r14+0x38]
-        // Wait block 60 only if >= 0x10 path? Let me re-read.
-    }
-    // Re-evaluate block 59/60 carefully:
-    // c265f5e cmp qword [r14+0x50],0x10
-    // c265f63 mov rbx,[rbp-8]
-    // c265f67 jb short 0xC265F6D   (if < 0x10 skip the next mov)
-    // c265f69 mov rbx,[r14+0x38]   (if >= 0x10)
-    // So:
-    if (rcxObj->f50 >= 0x10) rbx = (void*)rcxObj->f38;
-    else rbx = s_m8;
-    // block 61
-    r14 = rcxObj->f48;
-    rcx = ::native::gameData<void*>(0x1233e1a8);
-    rax = *(void**)rcx;
-    rax = *((void**)rax + 1);
-    rdx = (void*)0x88;
-    r12 = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    if (r12 == nullptr) goto L_0xc266199;
-    // block 62
-L_0xc265f97:
-    ((sub_c265b20_rax*)r12)->f10[0] = 0;
-    ((sub_c265b20_rax*)r12)->f10[1] = 0;
-    ((sub_c265b20_rax*)r12)->f0[0] = nullptr;
-    ((sub_c265b20_rax*)r12)->f0[1] = nullptr;
-    if ((std::int64_t)r14 < 0) goto L_0xc2661c8;
-    // block 63
-    rdi = (void*)0xF;
-    r15 = r12;
-    if ((std::uintptr_t)r14 < 0x10) goto L_0xc266042;
-    // block 64
-    s_f18 = r12;
-    rdx = (void*)((std::uintptr_t)r14 | 0xF);
-    if ((std::uintptr_t)rdx < 0x17) rdi = (void*)0x16;
-    else rdi = rdx;
-    rcx = ::native::gameData<void*>(0x1233e1a8);
-    rax = *(void**)rcx;
-    rax = *((void**)rax + 1);
-    if ((std::uintptr_t)rdx < 0xFFF) goto L_0xc266020;
-    // block 65
-    r12 = (void*)((std::uintptr_t)rdi + 0x28);
-    rdx = r12;
-    r15 = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    if (r15 == nullptr) goto L_0xc2661a9;
-    // block 66
-L_0xc266006:
-    rax = r15;
-    r15 = (void*)((std::uintptr_t)r15 + 0x27);
-    r15 = (void*)((std::uintptr_t)r15 & ~0x1FULL);
-    *((void**)((std::uintptr_t)r15 - 8)) = rax;
-    goto L_0xc26603a;
-L_0xc266020: // block 68
-    r12 = (void*)((std::uintptr_t)rdi + 1);
-    rdx = r12;
-    r15 = reinterpret_cast<void*(*)(void*, void*)>(rax)(rcx, rdx);
-    if (r15 == nullptr) goto L_0xc2661b7;
-    // fallthrough
-L_0xc26603a: // block 69
-    r12 = s_f18;
-    *(void**)r12 = r15;
-    // fallthrough
-L_0xc266042: // block 70
-    ((sub_c265b20_rax*)r12)->f10[0] = (std::uint64_t)r14;
-    ((sub_c265b20_rax*)r12)->f10[1] = (std::uint64_t)rdi;
-    sub_eec6ec0(r15, rbx, (std::size_t)r14);
-    *((std::uint8_t*)r15 + (std::uintptr_t)r14) = 0;
-    ((sub_c265b20_rax*)r12)->f20 = (void*)(std::uintptr_t)s_b0;
-    ((sub_c265b20_rax*)r12)->f28[0] = 0;
-    ((sub_c265b20_rax*)r12)->f28[1] = 0;
-    r8 = s_f20;
-    ((sub_c265b20_rax*)r12)->f38 = r8;
-    rax = r12;
-    rax = (void*)((std::uintptr_t)rax + 0x40);
-    rcx = (void*)(::native::imageBase() + 0xF478610);
-    ((sub_c265b20_rax*)r12)->f40 = rcx;
-    rcx = s_c0 ? *s_c0 : nullptr;
-    ((sub_c265b20_rax*)r12)->f48 = rcx;
-    ((sub_c265b20_rax*)r12)->f78 = rax;
-    s_m20.f0 = (std::uint8_t*)r12; // [rbp-0x20] = r12 (mov [rbp-0x20],r12)
-    rdx = *((void**)((std::uintptr_t)r8 + 0x158));
-    if (rdx == *((void**)((std::uintptr_t)r8 + 0x160))) goto L_0xc2660e0;
-    // block 71
-    s_m20.f0 = nullptr; // mov qword [rbp-0x20],0
-    *(void**)rdx = r12;
-    *((void**)((std::uintptr_t)r8 + 0x158)) = (void*)((std::uintptr_t)rdx + 8);
-    goto L_0xc2660ee;
-L_0xc2660e0: // block 73
-    rcx = s_f0;
-    r8 = &s_m20.f0;
-    sub_62f1240(rcx, r8, r12);
-    // fallthrough
-L_0xc2660ee: // block 74
-    rbx = s_m20.f0;
-    if (rbx == nullptr) goto L_0xc265f42;
-    // block 75
-    rcx = ((sub_c265b20_rax*)rbx)->f78;
-    if (rcx == nullptr) goto L_0xc266123;
-    // block 76
-    {
-        void* rax2 = (void*)((std::uintptr_t)rbx + 0x40);
-        std::uint8_t dl = (rcx != rax2) ? 1 : 0;
-        void* vt = *(void**)rcx;
-        void* fn = *((void**)vt + 4);
-        reinterpret_cast<void(*)(void*, std::uint8_t)>(fn)(rcx, dl);
-    }
-    ((sub_c265b20_rax*)rbx)->f78 = nullptr;
-    // fallthrough
-L_0xc266123: // block 77
-    r14 = ((sub_c265b20_rax*)rbx)->f28[1] == 0 ? nullptr : (void*)(((sub_c265b20_rax*)rbx)->f28[1]); 
-    // mov r14,[rbx+0x30]
-    r14 = (void*)(((sub_c265b20_rax*)rbx)->f28[1]);
-    if (r14 == nullptr) goto L_0xc266160;
-    // block 78
-    if (_InterlockedDecrement((volatile long*)((std::uintptr_t)r14 + 8)) != 0) goto L_0xc266160;
-    // block 79
-    {
-        void* vt = *(void**)r14;
-        void* fn = *(void**)vt;
-        reinterpret_cast<void(*)(void*)>(fn)(r14);
-    }
-    if (_InterlockedDecrement((volatile long*)((std::uintptr_t)r14 + 0xC)) != 0) goto L_0xc266160;
-    // block 80
-    {
-        void* vt = *(void**)r14;
-        void* fn = *((void**)vt + 1);
-        reinterpret_cast<void(*)(void*)>(fn)(r14);
-    }
-    // fallthrough
-L_0xc266160: // block 81
-    rax = (void*)((sub_c265b20_rax*)rbx)->f10[1];
-    if ((std::uintptr_t)rax < 0x10) goto L_0xc265f35;
-    // block 82
-    rcx = *(void**)rbx;
-    rdx = (void*)((std::uintptr_t)rax + 1);
-    if ((std::uintptr_t)rdx < 0x1000) goto L_0xc265f30;
-    // block 83
-    r8 = *((void**)((std::uintptr_t)rcx - 8));
-    rcx = (void*)((std::uintptr_t)rcx - 8);
-    rcx = (void*)((std::uintptr_t)rcx - (std::uintptr_t)r8);
-    if ((std::uintptr_t)rcx < 0x20) goto L_0xc265f26;
-    // block 84
-    goto L_0xc2661dc;
-
-L_0xc266199: // block 85
-    sub_9bc830(0x88);
-    goto L_0xc265f97;
-
-L_0xc2661a9: // block 86
-    sub_9bc830((std::uintptr_t)r12);
-    goto L_0xc266006;
-
-L_0xc2661b7: // block 87
-    sub_9bc830((std::uintptr_t)r12);
-    r15 = nullptr;
-    goto L_0xc26603a;
-
-L_0xc2661c8: // block 88
-    s_f18 = r12;
-    sub_75720();
-    // fallthrough
-L_0xc2661d2: // block 89
-    s_f8 = r14;
-    sub_75720();
-    // fallthrough
-L_0xc2661dc: // block 90
-    rcx = nullptr;
-    rdx = nullptr;
-    r8 = nullptr;
-    r9 = nullptr;
-    reinterpret_cast<void(*)(void*,void*,void*,void*,void*)>(::native::gameData<void*>(0xF9A8C78))(rcx, rdx, r8, r9, nullptr);
-    return 0;
+    return reinterpret_cast<std::uintptr_t>(self);
 }
 
 } // namespace native::helpers

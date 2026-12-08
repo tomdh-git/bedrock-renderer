@@ -213,7 +213,7 @@ uintptr_t sub_e815c30(void* self, std::uint16_t index, void* value) {
     // -> (fall-through / ret / end)
     L_0xe815d50:;
     rcx = rdi;
-    std::uint64_t ret = sub_e80f290(reinterpret_cast<void*>(rcx));
+    std::uint64_t ret = reinterpret_cast<std::uint64_t(*)(void*, std::uint64_t, std::uint64_t, std::uint32_t)>(native::imageBase() + 0xe80f290)(reinterpret_cast<void*>(rcx), rdx, r8, 0u);
     *reinterpret_cast<std::uint8_t*>(rdi + 0x9B) |= 0x40u;
     *reinterpret_cast<void**>(rdi) = reinterpret_cast<void*>(rsi);
     return ret;

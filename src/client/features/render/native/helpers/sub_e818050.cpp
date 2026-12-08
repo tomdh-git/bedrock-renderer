@@ -76,7 +76,8 @@ L_0xe818050:;  // 0xe818050..0xe8180a9 block 0
     rdi = rdi;                                    // mov rdi,r8 (r8 is the caller's 4th arg)
     r14 = reinterpret_cast<void*>(
         reinterpret_cast<std::uint8_t*>(a0) + 0xCC9268);  // lea r14,[rcx+0xCC9268]
-    void* rdx0 = a0->f30[ebx];                    // mov rdx,[rcx+rbx*8+0x30]
+    void* rdx0 = *reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(a0) + 0x30 + static_cast<std::size_t>(ebx) * 8);  // [rcx+rbx*8+0x30] inline array
     // call 0xE818490(r14, rdx0, 0xFFFFFFFF)
     if (sub_e818490(r14, reinterpret_cast<std::uint64_t>(rdx0), 0xFFFFFFFFu) != 0) {
         goto L_0xe8180bb;
@@ -91,7 +92,8 @@ L_0xe8180a9:;  // 0xe8180a9..0xe8180bb block 1
     // fallthrough -> block 2
 L_0xe8180bb:;  // 0xe8180bb..0xe8180c5 block 2
     // mov r12,[rsi+rbx*8+0x18]; test r12,r12; je -> block 4
-    r12 = a0->f18[ebx];
+    r12 = *reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(a0) + 0x18 + static_cast<std::size_t>(ebx) * 8);  // [rcx+rbx*8+0x18] inline array
     if (r12 == nullptr) {
         goto L_0xe8180e5;
     }

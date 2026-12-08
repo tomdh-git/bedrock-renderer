@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6685920, reverse-engineered from the disassembly
@@ -17,8 +20,8 @@ struct sub_6685920_rcx {
     std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] W  (R/W cited: 0x6685dcc:W)
     std::uint64_t f10;     // // +0x10: std::uint64_t W  (R/W cited: 0x6685dcf:W)
     std::uint8_t pad0x18[0x890];   // +0x18..+0x8a7 padding (no observed access)
-    std::uint64_t writePtr;   // // +0x8a8: std::uint64_t R/RW  (R/W cited: 0x6685a3f:R, 0x6685d5c:RW)
-    std::uint8_t endPtr;      // // +0x8b0: std::uint8_t R  (R/W cited: 0x6685a46:R)
+    std::uint64_t writePtr;   // // +0x8a8: std::uint64_t R/RW  (R/W cited: 0x6685a3f:R, 0x6685d5c:RW) - vector end cursor
+    std::uint64_t endPtr;     // // +0x8b0: std::uint64_t R  (R/W cited: 0x6685a46:R) - vector capacity end
 };
 #pragma pack(pop)
 
@@ -99,8 +102,7 @@ struct sub_6685920_r8 {
     float scaleX;             // // +0x04: float R  (R/W cited: 0x6685960:R)
     float scaleY;             // // +0x08: float R  (R/W cited: 0x6685975:R)
     float scaleZ;             // // +0x0c: float R  (R/W cited: 0x668598b:R)
-    std::uint8_t componentW;  // // +0x10: std::uint8_t R  (R/W cited: 0x668599a:R)
-    std::uint8_t pad0x11[0x3];   // +0x11..+0x13 padding (no observed access)
+    float componentW;         // // +0x10: float R (mulss at 0x668599a)
     float scaleW;             // // +0x14: float R  (R/W cited: 0x66859b5:R)
     std::uint8_t flags;       // // +0x18: std::uint8_t R  (R/W cited: 0x66859c3:R)
 };
@@ -224,7 +226,7 @@ static_assert(offsetof(sub_6685920_rcx, f0) == 0x0, "sub_0x6685920 rcx+0x0 field
 static_assert(offsetof(sub_6685920_rcx, f10) == 0x10, "sub_0x6685920 rcx+0x10 field");
 static_assert(offsetof(sub_6685920_rcx, writePtr) == 0x8a8, "sub_0x6685920 rcx+0x8a8 field");
 static_assert(offsetof(sub_6685920_rcx, endPtr) == 0x8b0, "sub_0x6685920 rcx+0x8b0 field");
-static_assert(sizeof(sub_6685920_rcx) >= 0x8b1, "sub_0x6685920 rcx sizeof lower bound");
+static_assert(sizeof(sub_6685920_rcx) >= 0x8b8, "sub_0x6685920 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_6685920_rdx, f0) == 0x0, "sub_0x6685920 rdx+0x0 field");
 static_assert(offsetof(sub_6685920_rdx, f10) == 0x10, "sub_0x6685920 rdx+0x10 field");

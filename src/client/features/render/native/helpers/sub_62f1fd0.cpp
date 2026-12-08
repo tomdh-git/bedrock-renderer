@@ -32,10 +32,19 @@ extern "C" void sub_eec5cd0();
 using VTableFn0 = void (*)(void* self);  // vtable[0]: destructor/release
 using VTableFn1 = void (*)(void* self);  // vtable[1]: deallocator/finalizer
 
+// Stack structure for sub_62f20f0 calls (matches [rbp-0x20] and [rbp-0x30] layout)
+// First call uses 32 bytes at [rbp-0x20]: {uint64_t=0, void*=rbx, __m128=0}
+// Second call uses 16+ bytes at [rbp-0x30]: {__m128=0, ...}
+struct Sub62f20f0Arg {
+    std::uint64_t field0;
+    void* field1;
+    alignas(16) std::uint8_t field2[16];
+};
+
 uintptr_t sub_62f1fd0(void* self) {
     void* rbx_val = nullptr;
-    void* ptr1 = nullptr;
-    void* ptr2 = nullptr;
+    void* flag_obj = nullptr;
+    void* refcounted_obj = nullptr;
 
     // 0x62f1fd0..0x62f1ffd: basic block 0
     // 0x62f1fd0  push rbp
@@ -52,11 +61,11 @@ uintptr_t sub_62f1fd0(void* self) {
     // 0x62f1ff4  mov rax,[rsi+0x30]
     // 0x62f1ff8  test rax,rax
     // 0x62f1ffb  je short 0x62F2007
-    // -> if *(a0+0x30) == 0 goto L_0x62f2007
-    // -> if *(a0+0x30) != 0 goto L_0x62f1ffd
+    // -> if *(self+0x30) == 0 goto L_0x62f2007
+    // -> if *(self+0x30) != 0 goto L_0x62f1ffd
     sub_eec5cc0();
-    ptr2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(self) + 0x30);
-    if (ptr2 == nullptr) {
+    refcounted_obj = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(self) + 0x30);
+    if (refcounted_obj == nullptr) {
         goto L_0x62f2007;
     }
 
@@ -66,7 +75,7 @@ uintptr_t sub_62f1fd0(void* self) {
     // 0x62f2005  jmp short 0x62F2009
     // -> if jmp goto L_0x62f2009
     {
-        _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(ptr2) + 0x8));
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(refcounted_obj) + 0x8));
     }
     rbx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(self) + 0x30);
     goto L_0x62f2009;
@@ -84,12 +93,12 @@ uintptr_t sub_62f1fd0(void* self) {
     // 0x62f2015  call 0xEEC5CD0
     // 0x62f201a  test rdi,rdi
     // 0x62f201d  je short 0x62F2066
-    // -> if *(a0+0x28) == 0 goto L_0x62f2066
-    // -> if *(a0+0x28) != 0 goto L_0x62f201f
+    // -> if *(self+0x28) == 0 goto L_0x62f2066
+    // -> if *(self+0x28) != 0 goto L_0x62f201f
     L_0x62f2009:;
-    ptr1 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(self) + 0x28);
+    flag_obj = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(self) + 0x28);
     sub_eec5cd0();
-    if (ptr1 == nullptr) {
+    if (flag_obj == nullptr) {
         goto L_0x62f2066;
     }
 
@@ -101,7 +110,7 @@ uintptr_t sub_62f1fd0(void* self) {
     // -> if old value == 0 goto L_0x62f2088
     // -> if old value != 0 goto L_0x62f202e
     {
-        std::uint32_t old_flag = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(ptr1), 1);
+        std::uint32_t old_flag = _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(flag_obj), 1);
         if (old_flag == 0) {
             goto L_0x62f2088;
         }
@@ -179,10 +188,11 @@ uintptr_t sub_62f1fd0(void* self) {
     // -> if jmp goto L_0x62f20a9
     L_0x62f2066:;
     {
-        uint64_t stack_arg1 = 0;
-        void* stack_arg2 = rbx_val;
-        (void)stack_arg2; // stored to [rbp-0x18] but not used in this path
-        return sub_62f20f0(self, &stack_arg1);
+        Sub62f20f0Arg arg{};
+        arg.field0 = 0;
+        arg.field1 = rbx_val;
+        // arg.field2 is zero-initialized
+        return sub_62f20f0(self, &arg);
     }
 
     // 0x62f2088..0x62f20a9: basic block 11
@@ -199,9 +209,11 @@ uintptr_t sub_62f1fd0(void* self) {
     // -> if fallthrough goto L_0x62f20a9
     L_0x62f2088:;
     {
-        std::uint32_t old_val = _InterlockedExchange(reinterpret_cast<volatile long*>(ptr1), 0);
+        std::uint32_t old_val = _InterlockedExchange(reinterpret_cast<volatile long*>(flag_obj), 0);
         (void)old_val; // value in eax, not used afterwards
-        return sub_62f20f0(self, ptr1);
+        Sub62f20f0Arg arg{};
+        // arg.field0, field1, field2 all zero-initialized (matches movaps [rbp-0x30],xmm0 where xmm0=0)
+        return sub_62f20f0(self, &arg);
     }
 
     // 0x62f20a9..0x62f20b2: basic block 12 (epilog)

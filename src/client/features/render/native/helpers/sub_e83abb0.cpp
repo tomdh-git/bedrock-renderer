@@ -2,32 +2,20 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e83abb0.h"
 
+#include <cstdint>
+#include <intrin.h>
+
 
 namespace native::helpers {
 
-// sub_ebce430 (0xEBCE430) is not in the lift set and not a boundary function.
-// Both call sites pass (dest, fill = 0, count = 0x28), i.e. a 0x28-byte zero
-// fill, so it is reproduced here as plain stores. No call to a function outside
-// the lift set is introduced.
-static inline void ebce430_zero_fill(void* dest, std::uint64_t count) {
-    std::uint8_t* p = static_cast<std::uint8_t*>(dest);
-    for (std::uint64_t i = 0; i < count; ++i) {
-        *p++ = 0;
-    }
-}
+// sub_ebce430 (0xEBCE430) is a game function outside the lift set. Both call
+// sites pass (dest, fill = 0, count = 0x28), i.e. a 0x28-byte zero fill.
+// Declared here with C linkage; the testing DLL sends the call to the game.
+extern "C" std::uint64_t sub_ebce430(void* dest, std::uint64_t fill, std::uint64_t count);
 
 // sub_e83ace0(self, size) grows the paged backing store. Its return value is not
 // consumed by this function; self->fb8008 is reloaded after the call.
 uintptr_t sub_e83ace0(void* self, std::uint64_t size);
-
-// Reproduces: rax = n; mul 0x1642C8590B21642D; result = high64(rax*magic) >> 1.
-static inline std::uint64_t magic_div(std::uint64_t n) {
-    std::uint64_t high = 0;
-    (void)_umul128(n, 0x1642C8590B21642DULL, &high);
-    return high >> 1;
-}
-
-LIFT_FN(sub_e83abb0, "sub_e83abb0", 0xe83abb0, sub_e83abb0, nullptr);
 
 uintptr_t sub_e83abb0(void* self, std::uint64_t size) {
     std::uint64_t rax = 0, rbx = 0, rsi = 0, rdi = 0, r14 = 0;
@@ -43,7 +31,7 @@ uintptr_t sub_e83abb0(void* self, std::uint64_t size) {
     // 0xe83abbc  mov rdi,rcx
     // 0xe83abbf  cmp rdx,0x1000
     // 0xe83abc6  jb short 0xE83ABD1   ; -> if size <u 0x1000 goto L_0xe83abd1
-    // 0xe83abc8                   ; -> if size >=u 0x1000 goto L_0xe83abc8
+    //                           ; -> if size >=u 0x1000 goto L_0xe83abc8
     rdi = reinterpret_cast<std::uint64_t>(self);
     rsi = size;
     if (rsi < 0x1000ULL) goto L_0xe83abd1;
@@ -58,18 +46,22 @@ L_0xe83abc8:
     goto L_0xe83abd1;
 
     // 0xe83abd1..0xe83abf1: basic block 2
-    // 0xe83abd1  mov rax,[rdi+0xB8008]
+    // 0xe83abd1  mov rax,[rdi+0xB8008]        rax = a0->fb8008
     // 0xe83abd8  shr rax,3
     // 0xe83abdc  mov rbx,0x1642C8590B21642D
-    // 0xe83abe6  mul rbx
-    // 0xe83abe9  shr rdx,1
+    // 0xe83abe6  mul rbx                      rdx:rax = rax * rbx (rax = low product, returned on the size < threshold path)
+    // 0xe83abe9  shr rdx,1                    rbx = threshold = high >> 1
     // 0xe83abec  cmp rsi,rdx
-    // 0xe83abef  jb short 0xE83AC31   ; -> if size <u threshold goto L_0xe83ac31
-    //                          ; -> if size >=u threshold goto L_0xe83abf1
+    // 0xe83abef  jb short 0xE83AC31          ; -> if size <u threshold goto L_0xe83ac31
+    //                           ; -> if size >=u threshold goto L_0xe83abf1
 L_0xe83abd1:
-    rax = reinterpret_cast<std::uint64_t>(a0->fb8008);
-    rax >>= 3;
-    rbx = magic_div(rax);
+    rax = reinterpret_cast<std::uint64_t>(a0->fb8008) >> 3;
+    rbx = 0x1642C8590B21642DULL;
+    {
+        std::uint64_t high = 0;
+        rax = _umul128(rax, rbx, &high);
+        rbx = high >> 1;
+    }
     if (rsi < rbx) goto L_0xe83ac31;
     goto L_0xe83abf1;
 
@@ -78,7 +70,7 @@ L_0xe83abd1:
     // 0xe83abf8  add rsi,0x1000
     // 0xe83abff  mov rcx,rdi
     // 0xe83ac02  mov rdx,rsi
-    // 0xe83ac05  call 0xE83ACE0   ; sub_e83ace0(self, size)
+    // 0xe83ac05  call 0xE83ACE0   ; sub_e83ace0(self, aligned_size)
     // 0xe83ac0a  mov rax,[rdi+0xB8008]
     // 0xe83ac11  shr rax,3
     // 0xe83ac15  mul rbx          ; rbx still holds the magic constant (callee-saved)
@@ -91,9 +83,13 @@ L_0xe83abf1:
     rsi &= 0xFFFFFFFFFFFFF000ULL;
     rsi += 0x1000ULL;
     sub_e83ace0(self, rsi);
-    rax = reinterpret_cast<std::uint64_t>(a0->fb8008);
-    rax >>= 3;
-    rbx = magic_div(rax);
+    rax = reinterpret_cast<std::uint64_t>(a0->fb8008) >> 3;
+    rbx = 0x1642C8590B21642DULL;
+    {
+        std::uint64_t high = 0;
+        rax = _umul128(rax, rbx, &high);
+        rbx = high >> 1;
+    }
     if (rbx < rsi) goto L_0xe83ac8c;
     goto L_0xe83ac23;
 
@@ -122,12 +118,12 @@ L_0xe83ac40:
     // 0xe83ac5f  lea rcx,[r14+0x40]
     // 0xe83ac63  mov r8d,0x28
     // 0xe83ac69  xor edx,edx
-    // 0xe83ac6b  call 0xEBCE430   ; zero-fill [r14+0x40, 0x28)
+    // 0xe83ac6b  call 0xEBCE430   ; sub_ebce430(r14+0x40, 0, 0x28)
     // 0xe83ac70  add r14,0x68
     // 0xe83ac74  mov r8d,0x28
     // 0xe83ac7a  mov rcx,r14
     // 0xe83ac7d  xor edx,edx
-    // 0xe83ac7f  call 0xEBCE430   ; zero-fill [r14, 0x28)
+    // 0xe83ac7f  call 0xEBCE430   ; sub_ebce430(r14, 0, 0x28)
     // 0xe83ac84  inc rbx
     // 0xe83ac87  cmp rbx,rsi
     // 0xe83ac8a  je short 0xE83AC23 ; -> if rbx == aligned_size goto L_0xe83ac23
@@ -136,9 +132,9 @@ L_0xe83ac43:
     *reinterpret_cast<std::uint64_t*>(r14) = 0;
     *reinterpret_cast<std::uint64_t*>(r14 + 0x90) = 0;
     *reinterpret_cast<std::uint16_t*>(r14 + 0xB1) = 0;
-    ebce430_zero_fill(reinterpret_cast<void*>(r14 + 0x40), 0x28ULL);
+    sub_ebce430(reinterpret_cast<void*>(r14 + 0x40), 0, 0x28ULL);
     r14 += 0x68ULL;
-    ebce430_zero_fill(reinterpret_cast<void*>(r14), 0x28ULL);
+    sub_ebce430(reinterpret_cast<void*>(r14), 0, 0x28ULL);
     rbx += 1ULL;
     if (rbx == rsi) goto L_0xe83ac23;
     goto L_0xe83ac8c;
@@ -186,6 +182,8 @@ L_0xe83acd7:
     r14 += rax;
     goto L_0xe83ac43;
 }
+
+LIFT_FN(sub_e83abb0, "sub_e83abb0", 0xe83abb0, sub_e83abb0, nullptr);
 
 // Layout assertions for every field read or written by the lift.
 static_assert(offsetof(sub_e83abb0_rcx, fb8000) == 0xb8000,

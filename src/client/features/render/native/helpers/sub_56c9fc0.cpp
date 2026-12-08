@@ -77,6 +77,7 @@ RenderResource* sub_56c9fc0(RenderResource* dst, RenderResource* src) {
     dst->transform0[1] = src->transform0[1];
     dst->transform1[0] = src->transform1[0];
     dst->transform1[1] = src->transform1[1];
+    src->transform0[1] = 0;
     src->transform1[0] = 0;
     src->transform1[1] = 0;
     dst->pShaderResource = src->pShaderResource;

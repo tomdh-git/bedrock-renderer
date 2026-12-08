@@ -1,6 +1,8 @@
 // LIFT 0x56cec80 size 0x6d0 1.26.62.01 sub_56cec80
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56cec80.h"
+#include "client/features/render/native/helpers/sub_568ad40.h"
+#include "client/features/render/native/helpers/sub_56d2310.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -12,16 +14,14 @@ namespace native::helpers {
 LIFT_FN(sub_56cec80, "sub_56cec80", 0x56cec80, sub_56cec80, nullptr);
 static_assert(offsetof(sub_56cec80_rbp, f348) == 0x348, "sub_0x56cec80 rbp+0x348 field");
 
+std::uintptr_t sub_56d03a0(void* self);
+
 // Verbatim call instructions from the disassembly of [0x56cec80, 0x56cf350) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
-extern "C" uintptr_t sub_568ad40(void*, void*);
-extern "C" void* sub_9bc830(unsigned int);
-extern "C" void sub_76a8a0(void*, void*);
-extern "C" uintptr_t sub_56d2310(void*, void*, unsigned int);
-extern "C" void sub_56d03a0(void*, void*);
-extern "C" void sub_655cea0(void*);
-extern "C" void sub_e935700(unsigned long long, unsigned long long, void*, void*);
+extern "C" void* sub_9bc830(std::uint64_t);
+extern "C" void sub_76a8a0(void** slot, void* obj);
+extern "C" void sub_655cea0(void* ptr);
 extern "C" void sub_78ed0(void);
 
 #if 0
@@ -43,9 +43,14 @@ extern "C" void sub_78ed0(void);
 // Ranges: every instruction of [0x56cec80, 0x56cf350) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
-    std::uint8_t frame[0x470] = {};
+std::uintptr_t sub_56cec80(void* self, void* arg1, sub_56cec80_r8* a2, const sub_56cec80_r9* a3,
+                 std::uint64_t arg4, const void* arg5, const void* arg6, const void* arg7) {
+    (void)arg1; (void)arg4;
+    std::uint8_t frame[0x500];
     auto* st = reinterpret_cast<sub_56cec80_rbp*>(frame + 0x80);
+    st->f448 = const_cast<void*>(arg5);
+    st->f450 = const_cast<void*>(arg6);
+    st->f458 = reinterpret_cast<std::uint64_t>(arg7);
     std::uint64_t v6[2] = { 0, 0 };
     std::uint64_t v7[2] = { 0, 0 };
     std::uint64_t v8[2] = { 0, 0 };
@@ -158,17 +163,17 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     v13[0] = a3->f70[0]; v13[1] = a3->f70[1];
     eax = a3->f90;
     st->f320 = eax;
-    v0[0] = a3->f80[0]; v0[1] = a3->f80[1];
-    std::memcpy(&st->f310, v0, 16);
     v14[0] = a3->f94[0]; v14[1] = a3->f94[1];
     v15[0] = a3->fa4[0]; v15[1] = a3->fa4[1];
-    std::memcpy(&st->f100, v0, 16);
-    std::memcpy(&st->f110, a3->fb4, 16);
-    std::memcpy(&st->f120, a3->fc4, 16);
-    std::memcpy(&st->f130, a3->fd4, 16);
-    std::memcpy(&st->f140, a3->fe4, 16);
-    std::memcpy(&st->f150, a3->f104, 16);
-    std::memcpy(&st->ff0, a3->f114, 16);
+    v0[0] = a3->f80[0]; v0[1] = a3->f80[1];
+    std::memcpy(&st->f310, v0, 16);
+    std::memcpy(&st->f100, &a3->fb4, 16);
+    std::memcpy(&st->f110, &a3->fc4, 16);
+    std::memcpy(&st->f120, &a3->fd4, 16);
+    std::memcpy(&st->f130, &a3->fe4, 16);
+    std::memcpy(&st->f140, &a3->ff4, 16);
+    std::memcpy(&st->f150, &a3->f104, 16);
+    std::memcpy(&st->ff0, &a3->f114, 16);
     auto* rbxv = reinterpret_cast<sub_56cec80_rbx*>(st->f448);
     rax_val2 = reinterpret_cast<std::uint64_t>(rbxv->f10[0]);
     cc = reinterpret_cast<std::uint64_t>(rbxv->f10[1]) < 0x10ui64;
@@ -230,7 +235,9 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     // -> if ret@56ceeb0 != 0 goto L_0x56ceec3
     // [open] translate statements for this block
     L_0x56cedc8:;
-    sub_568ad40(reinterpret_cast<void*>(&st->f328), reinterpret_cast<void*>(&st->f2a0));
+    sub_568ad40(reinterpret_cast<StringObj*>(&st->f328),
+                reinterpret_cast<const SrcStringObj*>(&st->f2a0),
+                a2);
     {
         auto* p328 = reinterpret_cast<std::uint64_t(*)[2]>(&st->f328);
         auto* p338 = reinterpret_cast<std::uint64_t(*)[2]>(&st->f338);
@@ -243,7 +250,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     }
     auto* p338b = reinterpret_cast<std::uint64_t(*)[2]>(&st->f338);
     (*p338b)[1] = 0xFui64;
-    st->f328[0] = 0;
+    *reinterpret_cast<std::uint8_t*>(&st->f328) = 0;
     {
         auto* p = reinterpret_cast<std::uint64_t(*)[2]>(&a2->f0);
         std::uint64_t v0_[2] = { (*p)[0], (*p)[1] };
@@ -253,6 +260,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     st->f200 = rax_val2;
     zero[0] = 0; zero[1] = 0;
     a2->f0[1] = 0;
+    a2->f10 = nullptr;
     std::memcpy(&st->f208, zero, 16);
     st->f218 = 0;
     al = static_cast<std::uint8_t>(a2->f30);
@@ -268,7 +276,8 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     {
         auto* p = reinterpret_cast<std::uint64_t(*)[2]>(&a2->f48);
         std::uint64_t v1_[2] = { (*p)[0], (*p)[1] };
-        a2->f0[1] = 0;
+        a2->f48[0] = 0;
+        a2->f48[1] = 0;
         std::memcpy(&st->f238, v1_, 16);
     }
     {
@@ -279,9 +288,12 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     st->f298 = 0;
     gdata = native::gameData<void*>(0x1233E1A8);
     vtable_ptr = *reinterpret_cast<void**>(gdata);
-    slot_fn_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable_ptr) + 8);
-    alloc_fn = reinterpret_cast<void*(*)(void*, unsigned int)>(slot_fn_ptr);
-    rdi = alloc_fn(gdata, 0x130u);
+    rax_val2 = reinterpret_cast<std::uint64_t>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable_ptr) + 8));
+    slot_fn_ptr = reinterpret_cast<void*>(rax_val2);
+    {
+        auto alloc_fn2 = reinterpret_cast<void*(*)(void*, unsigned int, void*)>(slot_fn_ptr);
+        rdi = alloc_fn2(reinterpret_cast<void*>(gdata), 0x130u, reinterpret_cast<void*>(slot_fn_ptr));
+    }
     if (rdi == nullptr) goto L_0x56cf326;
     goto L_0x56ceec3;
 
@@ -337,7 +349,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
         std::uint64_t x0[2] = { (*p)[0], (*p)[1] };
         std::memcpy(&rax_obj->f88, x0, 16);
     }
-    rax_obj->f98 = static_cast<std::uint8_t>(st->f320);
+    *reinterpret_cast<std::uint32_t*>(&rax_obj->f98) = static_cast<std::uint32_t>(st->f320);
     std::memcpy(&rax_obj->f9c, v14, 16);
     std::memcpy(&rax_obj->fac, v15, 16);
     {
@@ -455,7 +467,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     // [open] translate statements for this block
     L_0x56cef8d:;
     st->f298 = reinterpret_cast<std::uint64_t>(rdi);
-    sub_76a8a0(reinterpret_cast<void*>(&st->f2e0), rbxv);
+    sub_76a8a0(reinterpret_cast<void**>(&st->f2e0), rbxv);
     rdx_val = reinterpret_cast<void*>(st->f458);
     r8_val = reinterpret_cast<void*>(st->f450);
     rcx_local = reinterpret_cast<void*>(&st->f1f8);
@@ -463,7 +475,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     rbxv = reinterpret_cast<sub_56cec80_rbx*>(st->f2e0);
     r9_val = st->f2e8;
     r10_val = st->f2f0;
-    st->f2e8 = 0;
+    *reinterpret_cast<std::uint8_t*>(&st->f2e8) = 0;
     st->f2d8 = 0;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(st) + 0x2b8) = r9_val;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(st) + 0x2c0) = r10_val;
@@ -626,7 +638,6 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     // 0x56cf243  jb short 0x56CF27D
     // -> if ? <u 0x10 goto L_0x56cf27d
     // -> if ? >=u 0x10 goto L_0x56cf245
-    // [open] translate statements for this block
     L_0x56cf185:;
     st->f298 = 0;
     st->fa8 = 0;
@@ -650,13 +661,14 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
         std::memcpy(&st->fc0, a1, 16);
         st->fd0 = r14_struct->f20;
         std::memcpy(&st->fd8, r14_struct->f28, 16);
-        st->fe8 = r14_struct->f38;
+        *reinterpret_cast<std::uint64_t*>(&st->fe8) = r14_struct->f38;
     }
     frame30 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(st) - 0x50);
     sub_56d2310(self, frame30, 0u);
     rsi_local = reinterpret_cast<void*>(&st->f1f0);
+    sub_56d03a0(frame30);
     sub_655cea0(rsi_local);
-    if (rax_val3 < 0x10ui64) goto L_0x56cf27d;
+    if (st->f1e8 < 0x10ui64) goto L_0x56cf27d;
     goto L_0x56cf245;
 
     // 0x56cf245..0x56cf259: basic block 8
@@ -710,7 +722,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     // -> if fallthrough goto L_0x56cf27d
     // [open] translate statements for this block
     L_0x56cf278:;
-    sub_e935700(reinterpret_cast<unsigned long long>(rcx_val2), rdx_val2, reinterpret_cast<void*>(r8_val), reinterpret_cast<void*>(static_cast<std::uint64_t>(r9_val)));
+    sub_e935700(reinterpret_cast<void*>(rcx_val2), rdx_val2);
     goto L_0x56cf27d;
 
     // 0x56cf27d..0x56cf28a: basic block 12
@@ -777,7 +789,7 @@ uintptr_t sub_56cec80(void* self, sub_56cec80_r8* a2, sub_56cec80_r9* a3) {
     // -> if fallthrough goto L_0x56cf2c2
     // [open] translate statements for this block
     L_0x56cf2bd:;
-    sub_e935700(reinterpret_cast<unsigned long long>(rcx_val3), rdx_val3, reinterpret_cast<void*>(r8_val), reinterpret_cast<void*>(static_cast<std::uint64_t>(r9_val)));
+    sub_e935700(reinterpret_cast<void*>(rcx_val3), rdx_val3);
     goto L_0x56cf2c2;
 
     // 0x56cf2c2..0x56cf320: basic block 17

@@ -5,7 +5,6 @@
 
 #include <cstdint>
 #include <cstddef>
-#include <intrin.h>
 
 #include "client/features/render/native/helpers/sub_6761590.h"
 #include "client/features/render/native/helpers/sub_67627d0.h"
@@ -28,8 +27,7 @@ LIFT_FN(sub_67612a0, "sub_67612a0", 0x67612a0, sub_67612a0, nullptr);
 0x6761442  call 0x67627D0
 #endif
 
-uintptr_t sub_67612a0(void* self) {
-    // 0x67612a0..0x6761453 basic block 0
+uintptr_t sub_67612a0(void* self, void* a2, void* a3, void* a4) {
     using Rbp = sub_67612a0_rbp;
     using Rdx = sub_67612a0_rdx;
     using Rsp = sub_67612a0_rsp;
@@ -40,16 +38,16 @@ uintptr_t sub_67612a0(void* self) {
     Rsp* rsp = reinterpret_cast<Rsp*>(rspbuf);
 
     void* rdi = nullptr;
-    void* rsi = self;
+    void* rsi = a2;
 
     // 0x67612b2 mov qword ptr [rbp+0x528],-2
     rbp->f528 = 0xFFFFFFFFFFFFFFFEULL;
 
     // 0x67612c0 lea rdi,[rbp-0x48]
-    rdi = &rbp->f10 - 0x58;
+    rdi = reinterpret_cast<void*>(reinterpret_cast<unsigned char*>(&rbp->f10) - 0x58);
     // 0x67612c4 mov rdx,rdi
     // 0x67612c7 call 0x6762900
-    sub_6762900(rdi, rdi);
+    sub_6762900(self, rdi, a3, a4);
 
     // 0x67612cc lea rdx,[rbp+0x110]
     // 0x67612d3 lea r8,[rbp+0x88]
@@ -61,17 +59,17 @@ uintptr_t sub_67612a0(void* self) {
     // 0x67612f3 call 0x6764400
     rsp->f20 = reinterpret_cast<unsigned char>(&rbp->f10);
     rsp->f28 = reinterpret_cast<unsigned char>(rdi);
-    sub_6764400(&rbp->f350, &rbp->f110, &rbp->f88, &rbp->f58);
+    sub_6764400(&rbp->f350, &rbp->f110, &rbp->f88, &rbp->f58, &rbp->f10, rdi);
 
     // 0x67612f9 mov eax,[rbp+0x168]
     // 0x67612ff mov [rbp+0x500],eax
-    rbp->f500 = *reinterpret_cast<std::uint32_t*>(&rbp->f168);
+    rbp->f500 = rbp->f168;
     // 0x6761305 movzx eax,word ptr [rbp+0x170]
     // 0x676130c mov [rbp+0x508],ax
-    rbp->f508 = *reinterpret_cast<std::uint16_t*>(&rbp->f170);
+    rbp->f508 = rbp->f170;
     // 0x6761313 movzx eax,word ptr [rbp+0x178]
     // 0x676131a mov [rbp+0x510],ax
-    rbp->f510 = *reinterpret_cast<std::uint16_t*>(&rbp->f178);
+    rbp->f510 = rbp->f178;
 
     // 0x6761321 lea rdi,[rbp+0x180]
     rdi = &rbp->f180;
@@ -107,7 +105,7 @@ uintptr_t sub_67612a0(void* self) {
     // 0x67613a6 call 0x6764400
     rsp->f20 = reinterpret_cast<unsigned char>(&rbp->f1d8);
     rsp->f28 = reinterpret_cast<unsigned char>(rdi);
-    sub_6764400(&rbp->f350, &rbp->f2d8, &rbp->f250, &rbp->f220);
+    sub_6764400(&rbp->f350, &rbp->f2d8, &rbp->f250, &rbp->f220, &rbp->f1d8, rdi);
 
     // 0x67613ac mov eax,[rbp+0x330]
     // 0x67613b2 mov [rbp+0x500],eax
@@ -122,17 +120,17 @@ uintptr_t sub_67612a0(void* self) {
     // 0x67613d4 lea rdx,[rbp+0x350]
     // 0x67613db mov rcx,rsi
     // 0x67613de call 0x6761590
-    sub_6761590(reinterpret_cast<void*>(rsi), &rbp->f350);
+    sub_6761590(rsi, &rbp->f350);
 
     // 0x67613e4 mov eax,[rbp+0x500]
     // 0x67613ea mov [rsi+0x1B0],eax
-    reinterpret_cast<Rdx*>(rsi)->f1b0 = static_cast<std::uint8_t>(rbp->f500);
+    reinterpret_cast<Rdx*>(rsi)->f1b0 = rbp->f500;
     // 0x67613f0 movzx eax,word ptr [rbp+0x508]
     // 0x67613f7 mov [rsi+0x1B8],ax
-    reinterpret_cast<Rdx*>(rsi)->f1b8 = static_cast<std::uint8_t>(rbp->f508);
+    reinterpret_cast<Rdx*>(rsi)->f1b8 = rbp->f508;
     // 0x67613fe movzx eax,word ptr [rbp+0x510]
     // 0x6761405 mov [rsi+0x1C0],ax
-    reinterpret_cast<Rdx*>(rsi)->f1c0 = static_cast<std::uint8_t>(rbp->f510);
+    reinterpret_cast<Rdx*>(rsi)->f1c0 = rbp->f510;
     // 0x676140c movzx eax,byte ptr [rbp+0x518]
     // 0x6761413 mov [rsi+0x1C8],al
     reinterpret_cast<Rdx*>(rsi)->f1c8 = rbp->f518;
@@ -148,7 +146,7 @@ uintptr_t sub_67612a0(void* self) {
     sub_67627d0(&rbp->f180);
     // 0x676143e lea rcx,[rbp-0x48]
     // 0x6761442 call 0x67627D0
-    sub_67627d0(reinterpret_cast<void*>(&rbp->f10 - 0x58));
+    sub_67627d0(reinterpret_cast<void*>(reinterpret_cast<unsigned char*>(&rbp->f10) - 0x58));
 
     // 0x6761448 add rsp,0x5B0
     // 0x676144f pop rdi

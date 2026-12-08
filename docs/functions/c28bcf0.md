@@ -193,3 +193,23 @@ For each entry:
 - Decrement refcounted->strongRefs (+0x8). If zero, call vtable[0] (dtor).
 - Decrement refcounted->weakRefs (+0xc). If zero, call vtable[1] (deleter).
 After loop: call sub_6ae330(tracker+0x18); zero tracker->data18 (16 bytes) and tracker->data28.
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_c28bcf0.cpp.
+The offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_c28bcf0.h.
+
+## Reversed source (complete)
+- Lift source: src/client/features/render/native/helpers/sub_c28bcf0.cpp
+- Layout offsetof static_assert checks: src/client/features/render/native/helpers/sub_c28bcf0.h
+- The 0x90-byte CleanupCtx models the stack object at rbp-0x58 filled by sub_e325430; sub_e325430 is declared extern "C" with its two pointer arguments.
+
+
+
+## Reversed source (complete)
+The lift is implemented in src/client/features/render/native/helpers/sub_c28bcf0.cpp;
+its offsetof static_assert layout checks are in
+src/client/features/render/native/helpers/sub_c28bcf0.h.
+Decision: sub_e325430 is a game/STL function outside the lift set, so it is invoked
+through reinterpret_cast<void (*)(void*, void*)>(native::imageBase() + 0xe325430);
+a plain extern call resolved to a different address and failed equiv on call 2.
+

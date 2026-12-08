@@ -31,7 +31,7 @@ struct sub_c282b80_rsp {
     std::uintptr_t f28;   // +0x28: uintptr_t R/W  (R/W cited: 0xc282c94:W, 0xc282cc4:W, 0xc282cf7:W, 0xc282d1e:W, 0xc282d49:W, 0xc282d76:W)
     std::uintptr_t f30;   // +0x30: uintptr_t R/W  (R/W cited: 0xc282c8f:W, 0xc282cb7:W, 0xc282cea:W, 0xc282d19:W, 0xc282d44:W, 0xc282d71:W)
     std::uintptr_t f38;   // +0x38: uintptr_t R/W  (R/W cited: 0xc282bae:W, 0xc282d86:R)
-    std::uintptr_t f40;   // +0x40: uintptr_t R/W  (R/W cited: 0xc282c39:W, 0xc282d53:R)
+    std::uintptr_t f40;   // +0x40: uintptr_t R/W  (R/W cited: 0xc282c39:W, 0xc282d53:R)  incoming 4th argument (rsp+0xA0 home slot)
     std::uint8_t pad0x48[0x68];   // +0x48..+0xaf padding (no observed access)
     void* fb0;   // +0xb0: void* R  (R/W cited: 0xc282ba3:R)  incoming 5th argument
     void* fb8;   // +0xb8: void* R  (R/W cited: 0xc282b9b:R, 0xc282cbc:R, 0xc282cef:R)  incoming 6th argument

@@ -66,7 +66,8 @@ uintptr_t sub_4c85d70(void* self, void* arg) {
                                   + static_cast<std::size_t>(gs_index) * 8);
 
     // 0x4c85daa  cmp eax,[rcx+4] ; 0x4c85db0  jg short 0x4C85E2A
-    if (eax > *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(tls_entry) + 4)) {
+    if (static_cast<std::int32_t>(eax) >
+        static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(tls_entry) + 4))) {
         goto L_0x4c85e2a;
     }
     goto L_0x4c85db2;

@@ -1,0 +1,2 @@
+## NEXT
+step 2: Fixed loop at 0x562d7ac..0x562d7db (16-byte copy loop). Still need to fix: loops at 0x562d7ed/0x562d82f (placeholder breaks), timing calc (0x562dc2e..0x562dd15 has issues with rdx usage), double-precision math sections (0x562de64..0x562df4a uses placeholder calls), section 0x562e1ca..0x562e477 marked incomplete, final alloc (0x562eef2..0x562ef12) doesn't complete string init. Then syntax-check, append chunk state + reversed source to docs/functions/55f1450.md.

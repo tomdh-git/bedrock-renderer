@@ -36,7 +36,7 @@ extern "C" void sub_bca92f0(Builder* self) {
     //   0xbca9300  cmp rax,0x10
     //   0xbca9304  jb short 0xBCA933E
     if (this_->cap_b < 0x10ull) {                     // 0xbca9300  cmp rax,0x10 / 0xbca9304  jb short 0xBCA933E
-        goto done_a;                                  // cap_b < 0x10: buffer B is small, nothing to release
+        goto reset_b;                                 // cap_b < 0x10: buffer B is small, nothing to release
     }
 
     // 0xbca9306..0xbca9339  (buffer B release)
@@ -67,6 +67,7 @@ extern "C" void sub_bca92f0(Builder* self) {
         sub_e935700(reinterpret_cast<void*>(r8));     // 0xbca9339  call 0xE935700
     }
 
+reset_b:
     // 0xbca933e..0xbca935b  (reset buffer B fields)
     //   0xbca933e  mov qword ptr [rsi+0xA8],0
     //   0xbca9349  mov qword ptr [rsi+0xB0],0xF

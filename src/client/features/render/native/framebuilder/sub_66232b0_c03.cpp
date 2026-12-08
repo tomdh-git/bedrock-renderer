@@ -20,9 +20,10 @@ static inline uintptr_t sub_66232b0_c03_step(ChunkState_66232b0_c03& s) {
 #if 0
 // Verbatim call and boundary quotes of the chunk (copied from rdis).
 // First and last instruction of the chunk range:
-0x6627ab0  mov rax,[rbx]
-0x66292aa  jmp 0x66293AF
+0x6627ab0  add r14,0x10
+0x662929e  jae 0x66293AF
 // Call sites in this chunk:
+0x6627acf  call qword ptr [0xF99FFA0]
 0x6627b39  call qword ptr [0xF99FFA0]
 0x6627b4f  call qword ptr [0xF99FFA0]
 0x6627bcb  call qword ptr [0xF99FFA0]
@@ -42,13 +43,18 @@ static inline uintptr_t sub_66232b0_c03_step(ChunkState_66232b0_c03& s) {
 0x6627f0d  call qword ptr [0xF99FFA0]
 0x6627f29  call qword ptr [0xF99FFA0]
 0x6627f6a  call 0xE935700
+0x6627fad  call qword ptr [0xF99FFA0]
+0x6627fc9  call qword ptr [0xF99FFA0]
 0x662800a  call 0xE935700
 0x662804d  call qword ptr [0xF99FFA0]
 0x6628069  call qword ptr [0xF99FFA0]
+0x66280aa  call 0xE935700
 0x66280ed  call qword ptr [0xF99FFA0]
+0x6628109  call qword ptr [0xF99FFA0]
 0x662814a  call 0xE935700
 0x662818d  call qword ptr [0xF99FFA0]
 0x66281a9  call qword ptr [0xF99FFA0]
+0x66281ea  call 0xE935700
 0x6628275  call 0x5AB9970
 0x66282fa  call qword ptr [0xF99FFA0]
 0x6628310  call qword ptr [0xF99FFA0]
@@ -58,12 +64,14 @@ static inline uintptr_t sub_66232b0_c03_step(ChunkState_66232b0_c03& s) {
 0x66283f0  call 0x6622610
 0x662841b  call qword ptr [0xF99FFA0]
 0x662846b  call 0x6637830
-0x6628563  call qword ptr [0xF99FFA0] (via r8)
+0x6628563  call r8
 0x662860e  call 0xBBD3A90
 0x6628638  call qword ptr [0xF99FFA0]
 0x662864e  call qword ptr [0xF99FFA0]
 0x6628697  call qword ptr [0xF99FFA0]
 0x66286ad  call qword ptr [0xF99FFA0]
+0x6628707  call 0x6622840
+0x6628728  call 0x566CB20
 0x6628768  call qword ptr [0xF99FFA0]
 0x66287cd  call 0x6637A70
 0x66287e0  call 0xA45C0
@@ -73,6 +81,7 @@ static inline uintptr_t sub_66232b0_c03_step(ChunkState_66232b0_c03& s) {
 0x662891e  call 0x5ABA5C0
 0x66289a6  call qword ptr [0xF99FFA0]
 0x66289cb  call 0x566CB20
+0x66289e6  call 0x159EB70
 0x6628a16  call 0x159EB70
 0x6628a2c  call 0x6637EA0
 0x6628a3f  call 0xA45C0
@@ -81,72 +90,13 @@ static inline uintptr_t sub_66232b0_c03_step(ChunkState_66232b0_c03& s) {
 0x6628acb  call 0x66385E0
 0x6628af3  call 0xEEC7470
 0x6628b55  call 0x6619E90
-0x6628b8c  call qword ptr [0xF99FFA0]
-0x6628b8f  call qword ptr [0xF99FFA0]
-0x6628baf  call qword ptr [0xF99FFA0]
-0x6628bd2  call qword ptr [0xF99FFA0]
-0x6628be8  call qword ptr [0xF99FFA0]
-0x6628c08  call qword ptr [0xF99FFA0]
-0x6628c3e  call qword ptr [0xF99FFA0]
-0x6628c60  call qword ptr [0xF99FFA0]
-0x6628c7c  call qword ptr [0xF99FFA0]
-0x6628c94  call qword ptr [0xF99FFA0]
-0x6628ca0  call qword ptr [0xF99FFA0]
-0x6628cac  call qword ptr [0xF99FFA0]
-0x6628cd4  call qword ptr [0xF99FFA0]
-0x6628d0c  call qword ptr [0xF99FFA0]
-0x6628d24  call qword ptr [0xF99FFA0]
-0x6628d40  call qword ptr [0xF99FFA0]
-0x6628d5c  call qword ptr [0xF99FFA0]
-0x6628d78  call qword ptr [0xF99FFA0]
-0x6628d94  call qword ptr [0xF99FFA0]
-0x6628db0  call qword ptr [0xF99FFA0]
-0x6628ddc  call qword ptr [0xF99FFA0]
-0x6628df8  call qword ptr [0xF99FFA0]
-0x6628e14  call qword ptr [0xF99FFA0]
-0x6628e30  call qword ptr [0xF99FFA0]
-0x6628e4c  call qword ptr [0xF99FFA0]
-0x6628e68  call qword ptr [0xF99FFA0]
-0x6628e84  call qword ptr [0xF99FFA0]
-0x6628ea0  call qword ptr [0xF99FFA0]
-0x6628ebc  call qword ptr [0xF99FFA0]
-0x6628ed8  call qword ptr [0xF99FFA0]
-0x6628ef4  call qword ptr [0xF99FFA0]
-0x6628f10  call qword ptr [0xF99FFA0]
-0x6628f2c  call qword ptr [0xF99FFA0]
-0x6628f48  call qword ptr [0xF99FFA0]
-0x6628f64  call qword ptr [0xF99FFA0]
-0x6628f80  call qword ptr [0xF99FFA0]
-0x6628f9c  call qword ptr [0xF99FFA0]
-0x6628fb8  call qword ptr [0xF99FFA0]
-0x6628fd4  call qword ptr [0xF99FFA0]
-0x6628ff0  call qword ptr [0xF99FFA0]
-0x662900c  call qword ptr [0xF99FFA0]
-0x6629028  call qword ptr [0xF99FFA0]
-0x6629044  call qword ptr [0xF99FFA0]
-0x6629060  call qword ptr [0xF99FFA0]
-0x662907c  call qword ptr [0xF99FFA0]
-0x6629098  call qword ptr [0xF99FFA0]
-0x66290b4  call qword ptr [0xF99FFA0]
-0x66290d0  call qword ptr [0xF99FFA0]
-0x66290ec  call qword ptr [0xF99FFA0]
-0x6629108  call qword ptr [0xF99FFA0]
-0x6629124  call qword ptr [0xF99FFA0]
-0x6629140  call qword ptr [0xF99FFA0]
-0x662915c  call qword ptr [0xF99FFA0]
-0x6629178  call qword ptr [0xF99FFA0]
-0x6629194  call qword ptr [0xF99FFA0]
-0x66291b0  call qword ptr [0xF99FFA0]
-0x66291cc  call qword ptr [0xF99FFA0]
-0x66291e8  call qword ptr [0xF99FFA0]
-0x6629204  call qword ptr [0xF99FFA0]
-0x6629220  call qword ptr [0xF99FFA0]
-0x662923c  call qword ptr [0xF99FFA0]
-0x6629258  call qword ptr [0xF99FFA0]
-0x6629274  call qword ptr [0xF99FFA0]
-0x6629290  call qword ptr [0xF99FFA0]
-0x66292ac  call qword ptr [0xF99FFA0]
-0x66292c8  call qword ptr [0xF99FFA0]
+0x6628cc5  call qword ptr [0xF99FFA0]
+0x6628dd0  call qword ptr [0xF99FFA0]
+0x6628e76  call qword ptr [0xF99FFA0]
+0x6628eb1  call 0xEEC6ED0
+0x66290b5  call qword ptr [0xF99FFA0]
+0x6629181  call qword ptr [0xF99FFA0]
+0x6629216  call qword ptr [0xF99FFA0]
 #endif
     uintptr_t rbp = s.rbp;
     uintptr_t rbx = s.rbx;
@@ -837,7 +787,7 @@ loc_6628508:
     r15 = mem(r12 + 0x888);            // 0x6628535 mov r15,[r12+0x888]
     rax = mem(r12);                    // 0x662853D mov rax,[r12]
     rax = mem(rax + 0x1B0);            // 0x6628541 mov rax,[rax+0x1B0]
-    r8 = mem(kData_66232b0_c03_F99FFA0); // 0x6628548 mov r8,[0xF99FFA0]
+    r8 = rax;                              // 0x6628548 mov r8,[0xF99FFA0] (RAX holds vtable slot from 0x6628541)
     frame_byte(0x19B6) = 1;            // 0x662854F mov byte ptr [rbp+0x19B6],1
     r13 = rbp + 0x15B0;                // 0x6628556 lea r13,[rbp+0x15B0]
     rcx = r12;                         // 0x662855D mov rcx,r12

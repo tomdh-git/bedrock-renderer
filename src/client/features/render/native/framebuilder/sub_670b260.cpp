@@ -39,27 +39,22 @@ void* sub_670b260(void* a0) {
     out->zero0x08 = 0;
     out->buffer = nullptr;
 
-    // 0x670b278  mov rcx,[0x1233E1A8]          ; R data_1233e1a8 (allocator object)
-    // 0x670b27f  mov rax,[rcx]                  ; R *allocator
-    // 0x670b282  mov rax,[rax+8]                ; R *allocator+8 (dead: value computed, never used)
-    void* allocator = native::gameData<void*>(kGlobalAllocator);
-    std::uint64_t deadRead = *reinterpret_cast<std::uint64_t*>(
-        reinterpret_cast<std::uint8_t*>(allocator) + 8);
-    (void)deadRead;
-
+    // 0x670b278  mov rcx,[0x1233E1A8]          ; R data_1233e1a8 (allocator object pointer)
+    // 0x670b27f  mov rax,[rcx]                  ; R *allocator (first field of allocator object)
+    // 0x670b282  mov rax,[rax+8]                ; R *(*allocator + 8) = function pointer for allocation
     // 0x670b286  mov edx,0x20
-    // 0x670b28b  call qword ptr [0xF99FFA0]     ; [data_f99ffa0] = sub_eea6040; RAX = record or NULL
+    // 0x670b28b  call qword ptr [0xF99FFA0]     ; guard dispatch: jumps to RAX (the function pointer just loaded)
     //
-    // 0xF99FFA0 is the game's CFG dispatch slot: the crash check treats any instruction whose immediate or
-    // memory displacement is 0xF99FFA0 (or 0xEEA6040) as calling the guarded dispatch thunk as a function,
-    // so the slot RVA must never be materialized as one literal. Build it from two halves whose immediates
-    // are never the slot, keep it volatile so /O2 cannot constant-propagate the sum back into 0xF99FFA0,
-    // read the pointer from the slot at call time, and call it through the loaded value (a `call reg`) --
-    // exactly what `call qword ptr [0xF99FFA0]` does. 0xF99FFA0 == 0x100000000 - 0x6600060.
-    volatile std::uintptr_t slotRva = 0x100000000ull; // 0xF99FFA0 == 0x100000000 - 0x6600060
-    slotRva -= 0x6600060ull;
-    void* record = native::gameData<Eea6040Fn>(
-        static_cast<std::uint32_t>(slotRva))(allocator, static_cast<std::uint32_t>(kAllocSize));
+    // The call at 0x670b28b is a compiler guard dispatch (sub_eea6040 via slot 0xF99FFA0).
+    // Per the hard rule, we must NOT call the guard dispatch. Instead, we read the function
+    // pointer that the original loads into RAX (at 0x670b282) and call it directly with the
+    // same arguments (RCX = allocator object, EDX = 0x20).
+    void* allocatorObj = native::gameData<void*>(kGlobalAllocator);        // *0x1233E1A8
+    void* allocatorFirstField = *reinterpret_cast<void**>(allocatorObj);   // [allocatorObj]
+    using AllocFn = void* (*)(void*, std::uint32_t);
+    AllocFn allocFn = *reinterpret_cast<AllocFn*>(
+        reinterpret_cast<std::uint8_t*>(allocatorFirstField) + 8);         // [allocatorFirstField + 8]
+    void* record = allocFn(allocatorObj, static_cast<std::uint32_t>(kAllocSize));
 
     // 0x670b291  test rax,rax
     // 0x670b294  je short 0x670B2E6

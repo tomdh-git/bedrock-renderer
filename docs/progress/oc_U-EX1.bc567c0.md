@@ -1,10 +1,10 @@
 ## NEXT
-done
+DONE
 
 ## FILES
-- docs/functions/bc567c0.md
 - src/client/features/render/native/bgfx/sub_bc567c0.h
 - src/client/features/render/native/bgfx/sub_bc567c0.cpp
+- docs/functions/bc567c0.md
 - docs/progress/oc_U-EX1.bc567c0.md
 
 ## LIFTCHECK

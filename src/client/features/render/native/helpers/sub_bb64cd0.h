@@ -159,4 +159,34 @@ enum class Sub_bb64cd0_Chunk2_Exit {
 
 Sub_bb64cd0_Chunk2_Exit sub_bb64cd0_chunk2(sub_bb64cd0_chunk2_state& s);
 
+// ============================================================
+// Chunk 1/2 state and forward declarations (range 0xbb64cd0..0xbb664cb)
+// ============================================================
+namespace native {
+// Forward declarations for lift-set callees used in chunk 1.
+// All classified `lift` in docs/data/native_boundary.tsv.
+extern "C" void sub_bb66e20(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_5697cc0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_5669ae0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_a78940(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_e93b480(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_5689800(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_eec6ec0(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_56a01f0(void* rcx, void* rdx, void* r8, void* r9);
+} // namespace native
+
+// Chunk 1 state: captures live values across the chunk boundary (0xbb664cb).
+struct sub_bb64cd0_chunk1_state {
+    std::uintptr_t rbp;             // frame base
+    std::uintptr_t rax, rcx, rdx, r8, rsi, rdi, rbx, r12, r13, r14, r15;
+    double xmm6, xmm7;              // SSE state (xmm6 zeroed at 0xbb64f3e, xmm7 loaded at 0xbb64f97)
+};
+
+// Layout assertion for chunk 1 state.
+static_assert(sizeof(sub_bb64cd0_chunk1_state) == 0x70, "sub_bb64cd0_chunk1_state size");
+
+// Chunk 1 entry point. Implements 0xbb64cd0..0xbb664cb.
+void sub_bb64cd0_chunk1(sub_bb64cd0_chunk1_state& s);
+
 } // namespace native::helpers

@@ -130,13 +130,16 @@ std::uintptr_t sub_56d03a0(void* self) {
     // 0x56d041d  cmp rcx,rax            (dead)
     // 0x56d0420  setne dl               (dead)
     // 0x56d0423  mov rax,[rcx]
-    // 0x56d0426  mov rax,[rax+0x20]     (dead loads, results unused)
-    // 0x56d042a  call qword ptr [0xF99FFA0]  sub_eea6040(a0->fc8)
+    // 0x56d0426  mov rax,[rax+0x20]     RAX = vtable slot 4 (indirect-call target)
+    // 0x56d042a  call qword ptr [0xF99FFA0]  CFG guarded indirect call: call the value in RAX with arg rcx
     // 0x56d0430  mov qword ptr [rsi+0xC8],0
     //            -> fallthrough goto L_0x56d043b
     L_0x56d0416:;
-    // 0x56d042a  call qword ptr [import slot]  -- CFG guarded indirect call: target is the value in RAX
-    reinterpret_cast<void(*)(void*)>(rax)(reinterpret_cast<void*>(rcx));
+    {
+        std::uint64_t vt = *reinterpret_cast<const std::uint64_t*>(rcx);
+        std::uint64_t fn = *reinterpret_cast<const std::uint64_t*>(vt + 0x20);
+        reinterpret_cast<void(*)(void*)>(fn)(reinterpret_cast<void*>(rcx));
+    }
     a0->fc8 = nullptr;
     goto L_0x56d043b;
 

@@ -43,13 +43,9 @@ namespace boundary {
     extern "C" void sub_e938cb0(void* a1);
     extern "C" void sub_e938d70(void* a1);
     extern "C" void sub_e9e7970(void* a1);
-    extern "C" void sub_f9a8c78();
-    extern "C" void sub_eea6040(void* a1);
 }
 
 // Data slot addresses (from disassembly)
-constexpr std::uintptr_t F99FFA0 = 0xF99FFA0; // allocator thunk -> sub_eea6040
-constexpr std::uintptr_t F9A8C78 = 0xF9A8C78; // fatal-log thunk
 constexpr std::uintptr_t F5C5E67 = 0xF5C5E67; // "ColorPostProcessPhase"
 constexpr std::uintptr_t F547EEF = 0xF547EEF; // "ColorPostProcess"
 constexpr std::uintptr_t F221610 = 0xF221610; // vtable
@@ -191,8 +187,7 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
             alloc_ecx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(alloc_ecx) + 8);
             // 0xbcae67b  mov rdx,r12
             // 0xbcae67e  call qword ptr [0xF99FFA0]
-            auto alloc_fn = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
-            void* alloc_result = alloc_fn(r12);
+            void* alloc_result = reinterpret_cast<void*(*)(void*)>(alloc_ecx)(r12);
             // 0xbcae684  mov r13,rax
             r13 = alloc_result;
             // 0xbcae687  test rax,rax
@@ -212,8 +207,7 @@ static inline void sub_bcacd90_chunk01(ChunkState_bcacd90_c01& s) {
             alloc_ecx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(alloc_ecx) + 8);
             // 0xbcae647  mov rdx,r13
             // 0xbcae64a  call qword ptr [0xF99FFA0]
-            auto alloc_fn = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
-            void* alloc_result = alloc_fn(r13);
+            void* alloc_result = reinterpret_cast<void*(*)(void*)>(alloc_ecx)(r13);
             // 0xbcae650  mov rbx,rax
             rbx = alloc_result;
             // 0xbcae653  test rax,rax
@@ -407,8 +401,7 @@ L_BCAE880:
     rax3 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax3) + 8);
     // 0xbcae8fa  mov edx,0x20
     // 0xbcae8ff  call qword ptr [0xF99FFA0]
-    auto alloc_fn2 = *reinterpret_cast<void* (**)(void*)>(base + F99FFA0);
-    void* alloc_result2 = alloc_fn2(reinterpret_cast<void*>(0x20));
+    void* alloc_result2 = reinterpret_cast<void*(*)(void*)>(rax3)(reinterpret_cast<void*>(0x20));
     // 0xbcae905  test rax,rax
     // 0xbcae908  je 0xBCAF63D
     if (alloc_result2 == nullptr) {
@@ -800,7 +793,6 @@ L_BCAE880:
 0xbcaf1cd  call 0x568C420                                ; -> sub_568c420
 0xbcaf1e1  call 0x5693A80                                ; -> sub_5693a80
 0xbcaf1f5  call 0x5693A80                                ; -> sub_5693a80
-0xbcaf1fa  call 0x5693A80                                ; -> sub_5693a80
 0xbcaf209  call 0x5693A80                                ; -> sub_5693a80
 0xbcaf21d  call 0x5693A80                                ; -> sub_5693a80
 0xbcaf267  call 0x2679A0                                 ; -> sub_2679a0
@@ -816,7 +808,6 @@ L_BCAE880:
 0xbcaf476  call qword ptr [0xF99FFA0]                    ; -> sub_eea6040
 0xbcaf483  call 0xBC03CD0                                ; -> sub_bc03cd0
 0xbcaf4c8  call 0xE935700                                ; -> sub_e935700
-0xbcaf511  call 0xE935700                                ; -> sub_e935700
 0xbcaf518  call 0xE935700                                ; -> sub_e935700
 0xbcaf52e  call 0x56C9740                                ; -> sub_56c9740
 0xbcaf577  call 0xE935700                                ; -> sub_e935700

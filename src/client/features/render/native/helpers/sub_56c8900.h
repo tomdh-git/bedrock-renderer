@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_56c8900, reverse-engineered from the disassembly
@@ -9,7 +12,6 @@ namespace native::helpers {
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
 // Output frame-graph node structure (rcx / r14) [proven base]
-// Layout matches original scaffold exactly to satisfy offsetof static_asserts
 #pragma pack(push, 1)
 struct FrameGraphNode {
     void* vtable;                    // +0x00: f0 - vtable pointer (set to 0xF25C960)
@@ -89,17 +91,6 @@ struct FrameGraphBuilderInput {
 };
 #pragma pack(pop)
 
-// Allocator vtable interface
-#pragma pack(push, 1)
-struct AllocatorVTable {
-    std::uint8_t pad0x00[0x8];       // +0x00..+0x07
-    void* (*allocate)(void*, std::uint8_t*, std::size_t); // +0x08: slot 1
-    std::uint8_t pad0x10[0x10];      // +0x10..+0x1F
-    void* (*deallocate)(void*, void*, std::size_t); // +0x20: slot 4
-};
-#pragma pack(pop)
-
-// sizeof lower bounds - must match original scaffold exactly
 static_assert(offsetof(FrameGraphNode, vtable) == 0x0, "FrameGraphNode vtable offset");
 static_assert(offsetof(FrameGraphNode, pad0x08) == 0x8, "FrameGraphNode pad0x08 offset");
 static_assert(offsetof(FrameGraphNode, pad0x18) == 0x18, "FrameGraphNode pad0x18 offset");
@@ -140,16 +131,12 @@ static_assert(offsetof(FrameGraphBuilderInput, field0x2E) == 0x2E, "FrameGraphBu
 static_assert(offsetof(FrameGraphBuilderInput, data0x30) == 0x30, "FrameGraphBuilderInput data0x30 offset");
 static_assert(offsetof(FrameGraphBuilderInput, data0x40) == 0x40, "FrameGraphBuilderInput data0x40 offset");
 static_assert(offsetof(FrameGraphBuilderInput, field0x5A) == 0x5A, "FrameGraphBuilderInput field0x5A offset");
-static_assert(offsetof(FrameGraphBuilderInput, field0x5C) == 0x5C, "FrameGraphInput field0x5C offset");
+static_assert(offsetof(FrameGraphBuilderInput, field0x5C) == 0x5C, "FrameGraphBuilderInput field0x5C offset");
 static_assert(offsetof(FrameGraphBuilderInput, field0x5E) == 0x5E, "FrameGraphBuilderInput field0x5E offset");
 static_assert(offsetof(FrameGraphBuilderInput, field0x60) == 0x60, "FrameGraphBuilderInput field0x60 offset");
 static_assert(offsetof(FrameGraphBuilderInput, field0x62) == 0x62, "FrameGraphBuilderInput field0x62 offset");
 static_assert(offsetof(FrameGraphBuilderInput, hasExtended) == 0x64, "FrameGraphBuilderInput hasExtended offset");
 static_assert(sizeof(FrameGraphBuilderInput) >= 0x65, "FrameGraphBuilderInput sizeof lower bound");
-
-static_assert(offsetof(AllocatorVTable, allocate) == 0x8, "AllocatorVTable allocate offset");
-static_assert(offsetof(AllocatorVTable, deallocate) == 0x20, "AllocatorVTable deallocate offset");
-static_assert(sizeof(AllocatorVTable) >= 0x28, "AllocatorVTable sizeof lower bound");
 
 // Function signature: Microsoft x64 ABI
 // rcx = FrameGraphNode* output node

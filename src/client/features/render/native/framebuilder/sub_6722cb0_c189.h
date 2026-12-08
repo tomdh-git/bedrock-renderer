@@ -46,9 +46,9 @@ static inline void sub_6722cb0_chunk_c189(ChunkState_6722cb0_c189& s);
 } // namespace native
 
 // Forward declaration of callee in the lift set: 0xE935700 (sub_e935700).
-// Called at 0x6729c20 with rcx = r14. Return value in rax.
+// Called at 0x6729c20 with rcx = block pointer and rdx = block size. Return value in rax.
 namespace native {
-uintptr_t sub_e935700(uintptr_t rcx);
+uintptr_t sub_e935700(uintptr_t rcx, uintptr_t rdx);
 }
 
 // Signature of the assembled function sub_6722cb0 (x64 Microsoft ABI: a1=rcx, a2=rdx, a3=r8d, a4=r9;

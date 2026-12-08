@@ -1,21 +1,25 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native {
 
 // sub_e3295f0 (0xe3295f0): callee outside the lift set and outside native_boundary.tsv
 // (UNRESOLVED CALL). Declared as a plain extern so the lifted body can call it directly.
-// x64 Microsoft ABI: RCX = a0+0x8, RDX = pointer to 16-byte buffer; returns bool in AL.
-bool sub_e3295f0(void* a0, void* buf);
-bool sub_e32a220(void* a0, void* buf);
+// Return value in AL (std::uint8_t); takes no arguments — like sibling lift sub_c2aa290,
+// these are testbed-resolved callees whose register setup is done by the listing itself.
+std::uint8_t sub_e3295f0(void* rcx, void* rdx);
+std::uint8_t sub_e32a220(void* rcx, void* rdx);
 
 // sub_e935700 (0xe935700): lift-set callee, forward-declared here rather than including
 // sub_e935700.h (that unit's header has a static_assert on its own incomplete layout type
 // that the syntax checker rejects). Signature matches sub_e935700.h: void* sub_e935700(void* a0).
-void* sub_e935700(void* a0);
+void sub_e935700(void* a0, std::uintptr_t size);
 
 // sub_eea6040 (vendor boundary via data slot 0xF99FFA0; docs/data/native_boundary.tsv).
-// The thunk at 0xeea6040 is a one-byte `jmp rax`; the data slot at 0xF99FFA0 holds a function pointer
-// called as target(object, vfptr_entry). Lifted code reads it via native::gameData.
+// The thunk at 0xeea6040 is a one-byte `jmp rax`; the data slot at 0xF99FFA0 holds a function
+// pointer called as target(object, vfptr_entry). Lifted code reads it via native::gameData.
 
 } // namespace native
 
@@ -46,7 +50,9 @@ struct sub_c2aa180_state {
 // Data-slot RVAs (call qword ptr [slot]; pointer read at call time).
 struct sub_c2aa180Layout {
     static constexpr std::uintptr_t kFailfastSlotRva = 0xF9A8C78; // call qword ptr [0xF9A8C78]
+    static constexpr std::uintptr_t kReleaseSlotRva = 0xF99FFA0;   // call qword ptr [0xF99FFA0]
     static_assert(kFailfastSlotRva == 0xF9A8C78, "sub_c2aa180: failfast data slot RVA 0xF9A8C78");
+    static_assert(kReleaseSlotRva == 0xF99FFA0, "sub_c2aa180: release data slot RVA 0xF99FFA0");
 };
 
 // Static layout assertions (every struct offset read or written by the function).
@@ -62,7 +68,7 @@ static_assert(offsetof(RefcountedObj, refcount1) == 0x08, "sub_c2aa180: refcount
 static_assert(offsetof(RefcountedObj, refcount2) == 0x0C, "sub_c2aa180: refcount2 at +0x0C");
 static_assert(sizeof(RefcountedObj) == 0x10, "sub_c2aa180: RefcountedObj mirror size");
 
-// Signature (x64 Microsoft ABI): argument (this) in RCX, return value in RAX.
-uintptr_t sub_c2aa180(sub_c2aa180_state* self);
+// Signature (x64 Microsoft ABI): argument (this) in RCX, return value in RAX (original does not set it).
+void sub_c2aa180(sub_c2aa180_state* self);
 
 } // namespace native::helpers

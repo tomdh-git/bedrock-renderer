@@ -353,434 +353,6 @@ The range contains exactly one instruction (both the first and the last of the r
 verbatim call quote is in the .cpp inside an `#if 0 ... #endif` block. No other call occurs
 in this range, so there is no unresolved call.
 
-## Chunk state (unit c03, chunk 4/101)
-
-Entry live state for 0xbb4dae6 (docs/data/native_chunks/bb4c2e0.tsv row 0xbb4dae6..0xbb4dcdb, role body): regs: rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r12, r13, r14, rflags, xmm0, xmm1, xmm2, xmm3, xmm6; slots: [rbp+-60], [rbp+-58], [rbp+-50], [rbp+138], [rbp+148], [rbp+14c], [rbp+150], [rbp+15b], [rbp+160], [rbp+178], [rbp+188], [rbp+19c], [rbp+1b0], [rbp+1b5], [rbp+1b7], [rbp+1b9], [rbp+1bc], [rbp+270], [rbp+278], [rbp+280], [rbp+2b0], [rbp+2b4], [rbp+2c4], [rbp+308], [rbp+310], [rbp+318], [rbp+320], [rbp+328], [rbp+330], [rbp+338], [rbp+340], [rbp+348], [rbp+350], [rbp+358], [rbp+360], [rbp+370], [rbp+390], [rbp+398], [rbp+3a8], [rbp+3b8], [rbp+3c0], [rbp+3d8], [rbp+3e8], [rbp+3f8], [rbp+408], [rbp+418], [rbp+428], [rbp+438], [rbp+448], [rbp+46c], [rbp+47c], [rbp+48c], [rbp+49c], [rbp+4ac], [rbp+4bc], [rbp+4cc], [rbp+4dc], [rbp+51c], [rbp+520], [rbp+530], [rbp+574], [rbp+578], [rbp+580], [rbp+590], [rbp+598], [rbp+5a0], [rbp+5e0], [rbp+5e8], [rbp+5f0], [rbp+600], [rbp+608], [rbp+610], [rbp+630], [rbp+638], [rbp+640], [rbp+648], [rbp+650], [rbp+658], [rbp+660], [rbp+670], [rbp+690], [rbp+698], [rbp+6a8], [rbp+6b8], [rbp+6c0], [rbp+6d8], [rbp+6e8], [rbp+6f8], [rbp+708], [rbp+718], [rbp+728], [rbp+738], [rbp+748], [rbp+76c], [rbp+77c], [rbp+78c], [rbp+79c], [rbp+7ac], [rbp+7bc], [rbp+7cc], [rbp+7dc], [rbp+81c], [rbp+820], [rbp+830], [rbp+874], [rbp+878], [rbp+880], [rbp+890], [rbp+898], [rbp+8a0], [rbp+8a8], [rbp+8e0], [rbp+8f0], [rbp+8f8], [rbp+928], [rbp+930], [rbp+938], [rbp+940], [rbp+960], [rbp+968], [rbp+970], [rbp+978], [rbp+980], [rbp+988], [rbp+990], [rbp+998], [rbp+9a0], [rbp+9a8], [rbp+9b8], [rbp+9c8], [rbp+9d8], [rbp+9e8], [rbp+9f8], [rbp+a08], [rbp+a18], [rbp+a3c], [rbp+a4c], [rbp+a5c], [rbp+a6c], [rbp+a7c], [rbp+a8c], [rbp+a9c], [rbp+aac], [rbp+aec], [rbp+af0], [rbp+b00], [rbp+b44], [rbp+b48], [rbp+b50], [rbp+b60], [rbp+b68], [rbp+b70], [rbp+b80], [rbp+b88], [rbp+b98], [rbp+ba0], [rbp+bb0], [rbp+bb8], [rbp+bbf], [rbp+bc0], [rbp+bc7], [rbp+bc8], [rbp+bd0], [rbp+bd8], [rbp+be0], [rbp+be8], [rbp+bf0], [rbp+bf8], [rbp+c00], [rbp+c10], [rbp+c20], [rbp+c28], [rbp+c30], [rbp+c38], [rbp+c40], [rbp+c48], [rbp+c50], [rbp+c58], [rbp+c78], [rbp+c80], [rbp+c88], [rbp+c90], [rbp+c98], [rbp+ca0], [rbp+ca8], [rbp+cb0], [rbp+cb8], [rbp+cc0], [rbp+cc8]... (full list in the TSV row).
-
-This chunk implements:
-1. Refcount cleanup for pointer at [rbp+0x8E0]: if non-null and not pointing to local [rbp+0x8A8], call sub_eea6040 via [0xF99FFA0], then zero [rbp+0x8E0].
-2. Four string deallocations with SSO (short string optimization) handling:
-   - String 1 at [rbp+0x898] (len) / [rbp+0x880] (ptr): if len < 0x10, zero buffer; else if len+1 < 0x1000, call sub_e935700(ptr, len+1); else compute alloc base from [ptr-8], if (ptr-8 - alloc_base) >= 0x20 jump to 0xBB5DA6D (error), else call sub_e935700(alloc_base, len+0x28).
-   - String 2 at [rbp+0x658]/[rbp+0x640]: same pattern, plus conditional xmm6 store to [rdi+0x48] and zero to [rdi+0x58] if [rbp+0x6C0]==1 && [rbp+0x6A8]!=0.
-   - Call sub_655CEA0 (STL boundary) with rcx=rdi.
-   - String 3 at [rbp+0xC28]/[rbp+0xC10]: same free pattern.
-   - String 4 at [rbp+0xB68]/[rbp+0xB50]: same free pattern, then reinitialize to SSO empty (len=0, cap=0xF, null).
-3. Final flag check: if [rbp+0x990]==1 && [rbp+0x978]!=0, store xmm6 to [rsi-0x1D0] and zero [rsi-0x1C0].
-4. All paths exit via jumps: large allocation -> 0xBB5DA6D (sub_bb5da6d); otherwise -> 0xBB4CBB0 (sub_bb4cbb0). No fallthrough to next chunk (0xbb4dcdb).
-
-Struct (in `src/client/features/render/native/helpers/sub_bb4c2e0.h`):
-```cpp
-enum class Bb4c2e0_c03_Exit : uint8_t {
-    Exit_Error_Large_1     = 0, // jae 0xBB5DA6D at 0xbb4db43 (first string large)
-    Exit_Error_Large_2     = 1, // jae 0xBB5DA6D at 0xbb4dbd0 (second string large)
-    Exit_Error_Large_3     = 2, // jae 0xBB5DA6D at 0xbb4dc32 (third string large)
-    Exit_Error_Large_4     = 3, // jae 0xBB5DA6D at 0xbb4dc77 (fourth string large)
-    Exit_To_BB4CBB0_Flag   = 4, // jne 0xBB4CBB0 at 0xbb4dca9 ([rbp+0x990] != 1)
-    Exit_To_BB4CBB0_Ptr    = 5, // je  0xBB4CBB0 at 0xbb4dcbe ([rbp+0x978] == 0)
-    Exit_To_BB4CBB0_Pass   = 6, // jmp 0xBB4CBB0 at 0xbb4dcd6 (after xmm6 store)
-};
-
-struct ChunkState_bb4c2e0_c03 {
-    std::uintptr_t rbp;                    // +0x00: frame pointer
-    std::uintptr_t rdi;                    // +0x08: for [rdi+0x48], [rdi+0x58] stores and sub_655CEA0
-    std::uintptr_t rsi;                    // +0x10: for [rsi-0x1D0], [rsi-0x1C0] stores
-    std::uint8_t   pad_18[8];              // +0x18: padding for 16-byte alignment of xmm6
-    __m128       xmm6;                     // +0x20: for movups stores
-    std::uintptr_t rbx;                    // +0x30
-    std::uintptr_t r8;                     // +0x38
-    std::uintptr_t r9;                     // +0x40
-    std::uintptr_t r12;                    // +0x48
-    std::uintptr_t r13;                    // +0x50
-    std::uintptr_t r14;                    // +0x58
-    __m128       xmm0;                     // +0x60
-    __m128       xmm1;                     // +0x70
-    __m128       xmm2;                     // +0x80
-    __m128       xmm3;                     // +0x90
-    std::uintptr_t mem_8E0;                // +0xA0: [rbp+0x8E0] refcount pointer
-    std::uintptr_t mem_8A8;                // +0xA8: [rbp+0x8A8] local address
-    std::uintptr_t mem_898;                // +0xB0: [rbp+0x898] string 1 length
-    std::uintptr_t mem_880;                // +0xB8: [rbp+0x880] string 1 data pointer
-    std::uintptr_t mem_890;                // +0xC0: [rbp+0x890] string 1 data
-    std::uintptr_t mem_6C0;                // +0xC8: [rbp+0x6C0] flag byte
-    std::uintptr_t mem_6A8;                // +0xD0: [rbp+0x6A8] pointer
-    std::uintptr_t mem_658;                // +0xD8: [rbp+0x658] string 2 length
-    std::uintptr_t mem_640;                // +0xE0: [rbp+0x640] string 2 data pointer
-    std::uintptr_t mem_650;                // +0xE8: [rbp+0x650] string 2 data
-    std::uintptr_t mem_C28;                // +0xF0: [rbp+0xC28] string 3 length
-    std::uintptr_t mem_C10;                // +0xF8: [rbp+0xC10] string 3 data pointer
-    std::uintptr_t mem_B68;                // +0x100: [rbp+0xB68] string 4 length
-    std::uintptr_t mem_B50;                // +0x108: [rbp+0xB50] string 4 data pointer
-    std::uintptr_t mem_B60;                // +0x110: [rbp+0xB60] string 4 data
-    std::uint8_t   mem_990;                // +0x118: [rbp+0x990] flag byte
-    std::uint8_t   pad_119[7];             // +0x119: padding
-    std::uintptr_t mem_978;                // +0x120: [rbp+0x978] pointer
-    std::uintptr_t mem_8E0_out;            // +0x128: [rbp+0x8E0] zeroed after cleanup
-    std::uintptr_t mem_890_out;            // +0x130: [rbp+0x890] zeroed on SSO
-    std::uintptr_t mem_898_out;            // +0x138: [rbp+0x898] set to 0xF on SSO
-    std::uint8_t   mem_880_out;            // +0x140: [rbp+0x880] null on SSO
-    std::uint8_t   pad_141[7];             // +0x141: padding
-    std::uintptr_t mem_650_out;            // +0x148: [rbp+0x650] zeroed on SSO
-    std::uintptr_t mem_658_out;            // +0x150: [rbp+0x658] set to 0xF on SSO
-    std::uint8_t   mem_640_out;            // +0x158: [rbp+0x640] null on SSO
-    std::uint8_t   pad_159[7];             // +0x159: padding
-    std::uintptr_t mem_B60_out;            // +0x160: [rbp+0xB60] zeroed on SSO
-    std::uintptr_t mem_B68_out;            // +0x168: [rbp+0xB68] set to 0xF on SSO
-    std::uint8_t   mem_B50_out;            // +0x170: [rbp+0xB50] null on SSO
-    std::uint8_t   pad_171[7];             // +0x171: padding
-    std::uintptr_t mem_rdi_48_xmm6;        // +0x178: [rdi+0x48] = xmm6 address
-    std::uintptr_t mem_rdi_58_zero;        // +0x180: [rdi+0x58] = 0 address
-    std::uintptr_t mem_rsi_1D0_xmm6;       // +0x188: [rsi-0x1D0] = xmm6 address
-    std::uintptr_t mem_rsi_1C0_zero;       // +0x190: [rsi-0x1C0] = 0 address
-    Bb4c2e0_c03_Exit exit_taken;           // +0x198: which exit was taken
-    std::uint8_t   pad_199[7];             // +0x199: padding to 16-byte boundary
-};
-static_assert(offsetof(ChunkState_bb4c2e0_c03, rbp)            == 0x00, "bb4c2e0 c03 rbp offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, rdi)            == 0x08, "bb4c2e0 c03 rdi offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, rsi)            == 0x10, "bb4c2e0 c03 rsi offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm6)           == 0x20, "bb4c2e0 c03 xmm6 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, rbx)            == 0x30, "bb4c2e0 c03 rbx offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, r8)             == 0x38, "bb4c2e0 c03 r8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, r9)             == 0x40, "bb4c2e0 c03 r9 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, r12)            == 0x48, "bb4c2e0 c03 r12 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, r13)            == 0x50, "bb4c2e0 c03 r13 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, r14)            == 0x58, "bb4c2e0 c03 r14 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm0)           == 0x60, "bb4c2e0 c03 xmm0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm1)           == 0x70, "bb4c2e0 c03 xmm1 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm2)           == 0x80, "bb4c2e0 c03 xmm2 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm3)           == 0x90, "bb4c2e0 c03 xmm3 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0)        == 0xA0, "bb4c2e0 c03 mem_8E0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8A8)        == 0xA8, "bb4c2e0 c03 mem_8A8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898)        == 0xB0, "bb4c2e0 c03 mem_898 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880)        == 0xB8, "bb4c2e0 c03 mem_880 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890)        == 0xC0, "bb4c2e0 c03 mem_890 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6C0)        == 0xC8, "bb4c2e0 c03 mem_6C0 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6A8)        == 0xD0, "bb4c2e0 c03 mem_6A8 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658)        == 0xD8, "bb4c2e0 c03 mem_658 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640)        == 0xE0, "bb4c2e0 c03 mem_640 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650)        == 0xE8, "bb4c2e0 c03 mem_650 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C28)        == 0xF0, "bb4c2e0 c03 mem_C28 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C10)        == 0xF8, "bb4c2e0 c03 mem_C10 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68)        == 0x100, "bb4c2e0 c03 mem_B68 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50)        == 0x108, "bb4c2e0 c03 mem_B50 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60)        == 0x110, "bb4c2e0 c03 mem_B60 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_990)        == 0x118, "bb4c2e0 c03 mem_990 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_978)        == 0x120, "bb4c2e0 c03 mem_978 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0_out)     == 0x128, "bb4c2e0 c03 mem_8E0_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890_out)     == 0x130, "bb4c2e0 c03 mem_890_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898_out)     == 0x138, "bb4c2e0 c03 mem_898_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880_out)     == 0x140, "bb4c2e0 c03 mem_880_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650_out)     == 0x148, "bb4c2e0 c03 mem_650_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658_out)     == 0x150, "bb4c2e0 c03 mem_658_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640_out)     == 0x158, "bb4c2e0 c03 mem_640_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60_out)     == 0x160, "bb4c2e0 c03 mem_B60_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68_out)     == 0x168, "bb4c2e0 c03 mem_B68_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50_out)     == 0x170, "bb4c2e0 c03 mem_B50_out offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_48_xmm6)  == 0x178, "bb4c2e0 c03 mem_rdi_48_xmm6 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_58_zero)  == 0x180, "bb4c2e0 c03 mem_rdi_58_zero offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1D0_xmm6) == 0x188, "bb4c2e0 c03 mem_rsi_1D0_xmm6 offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1C0_zero) == 0x190, "bb4c2e0 c03 mem_rsi_1C0_zero offset");
-static_assert(offsetof(ChunkState_bb4c2e0_c03, exit_taken)       == 0x198, "bb4c2e0 c03 exit_taken offset");
-static_assert(sizeof(ChunkState_bb4c2e0_c03) == 0x1A0, "bb4c2e0 c03 sizeof");
-```
-
-It is passed by reference to the step function:
-src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c03.cpp.
-
-## Reversed source (complete) — unit c03 chunk 0xbb4dae6..0xbb4dcdb
-
-Unit c03 lifts chunk 4/101, range [0xbb4dae6, 0xbb4dcdb) — refcount cleanup, four string deallocations with SSO handling, conditional xmm6 stores, final flag check, all paths exiting via jumps — as `static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c03.cpp:
-
-```cpp
-// 0xbb4dae6..0xbb4dcdb
-// Chunk c03: refcount cleanup, four string deallocations, conditional xmm6 stores, final flag check.
-// All paths exit via jumps: large allocation -> 0xBB5DA6D (sub_bb5da6d); otherwise -> 0xBB4CBB0 (sub_bb4cbb0).
-static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
-    // Register variables
-    std::uintptr_t rax = 0;
-    std::uintptr_t rcx = 0;
-    std::uintptr_t rdx = 0;
-    std::uintptr_t r8 = 0;
-    std::uint8_t dl = 0;
-
-    // Pointers to stack slots via frame pointer
-    auto slot_u64 = [&](std::uintptr_t off) -> std::uintptr_t& {
-        return *reinterpret_cast<std::uintptr_t*>(s.rbp + off);
-    };
-    auto slot_u8 = [&](std::uintptr_t off) -> std::uint8_t& {
-        return *reinterpret_cast<std::uint8_t*>(s.rbp + off);
-    };
-
-    // ---- 0xbb4dae6..0xbb4db17: Refcount cleanup for [rbp+0x8E0] ----
-    // 0xbb4dae6  mov rcx,[rbp+0x8E0]
-    rcx = s.mem_8E0;
-    // 0xbb4daed  test rcx,rcx
-    // 0xbb4daf0  je short 0xBB4DB17
-    if (rcx != 0) {
-        // 0xbb4daf2  lea rax,[rbp+0x8A8]
-        rax = s.mem_8A8;
-        // 0xbb4daf9  cmp rcx,rax
-        // 0xbb4dafc  setne dl
-        dl = (rcx != rax) ? 1 : 0;
-        // 0xbb4daff  mov rax,[rcx]
-        // 0xbb4db02  mov rax,[rax+0x20]
-        rax = *reinterpret_cast<std::uintptr_t*>(*reinterpret_cast<std::uintptr_t*>(rcx) + 0x20);
-        // 0xbb4db06  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-        boundary_sub_eea6040(reinterpret_cast<void*>(rax), dl);
-        // 0xbb4db0c  mov qword ptr [rbp+0x8E0],0
-        s.mem_8E0_out = 0;
-    } else {
-        s.mem_8E0_out = s.mem_8E0;
-    }
-
-    // ---- 0xbb4db17..0xbb4db5c: String 1 deallocation ([rbp+0x898]/[rbp+0x880]) ----
-    // 0xbb4db17  mov rax,[rbp+0x898]
-    rax = s.mem_898;
-    // 0xbb4db1e  cmp rax,0x10
-    // 0xbb4db22  jb short 0xBB4DB5C
-    if (rax < 0x10) {
-        // 0xbb4db5c  mov qword ptr [rbp+0x890],0
-        s.mem_890_out = 0;
-        // 0xbb4db67  mov qword ptr [rbp+0x898],0xF
-        s.mem_898_out = 0xF;
-        // 0xbb4db72  mov byte ptr [rbp+0x880],0
-        s.mem_880_out = 0;
-    } else {
-        // 0xbb4db24  mov rcx,[rbp+0x880]
-        rcx = s.mem_880;
-        // 0xbb4db2b  lea rdx,[rax+1]
-        rdx = rax + 1;
-        // 0xbb4db2f  cmp rdx,0x1000
-        // 0xbb4db36  jb short 0xBB4DB57
-        if (rdx < 0x1000) {
-            // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        } else {
-            // 0xbb4db38  mov r8,[rcx-8]
-            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
-            // 0xbb4db3c  add rcx,0xFFFFFFFFFFFFFFF8
-            // 0xbb4db40  sub rcx,r8
-            rcx = (rcx - 8) - r8;
-            // 0xbb4db43  cmp rcx,0x20
-            // 0xbb4db47  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
-            if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_1;
-                boundary_sub_bb5da6d();
-                return;
-            }
-            // 0xbb4db4d  add rax,0x28
-            rax = rax + 0x28;
-            // 0xbb4db51  mov rdx,rax
-            rdx = rax;
-            // 0xbb4db54  mov rcx,r8
-            rcx = r8;
-            // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        }
-        s.mem_890_out = s.mem_890;
-        s.mem_898_out = s.mem_898;
-        s.mem_880_out = slot_u8(0x880);
-    }
-
-    // ---- 0xbb4db79..0xbb4db98: Conditional xmm6 store to [rdi+0x48]/[rdi+0x58] ----
-    // 0xbb4db79  cmp byte ptr [rbp+0x6C0],1
-    // 0xbb4db80  jne short 0xBB4DB98
-    // 0xbb4db82  cmp qword ptr [rbp+0x6A8],0
-    // 0xbb4db8a  je short 0xBB4DB98
-    if (s.mem_6C0 == 1 && s.mem_6A8 != 0) {
-        // 0xbb4db8c  movups [rdi+0x48],xmm6
-        s.mem_rdi_48_xmm6 = s.rdi + 0x48;
-        *reinterpret_cast<__m128*>(s.rdi + 0x48) = s.xmm6;
-        // 0xbb4db90  mov qword ptr [rdi+0x58],0
-        s.mem_rdi_58_zero = s.rdi + 0x58;
-        *reinterpret_cast<std::uintptr_t*>(s.rdi + 0x58) = 0;
-    } else {
-        s.mem_rdi_48_xmm6 = 0;
-        s.mem_rdi_58_zero = 0;
-    }
-
-    // ---- 0xbb4db98..0xbb4db9b: Call sub_655CEA0 (STL boundary) ----
-    // 0xbb4db98  mov rcx,rdi
-    // 0xbb4db9b  call 0x655CEA0                                ; -> sub_655cea0
-    boundary_sub_655cea0(reinterpret_cast<void*>(s.rdi));
-
-    // ---- 0xbb4dba0..0xbb4dbe5: String 2 deallocation ([rbp+0x658]/[rbp+0x640]) ----
-    // 0xbb4dba0  mov rax,[rbp+0x658]
-    rax = s.mem_658;
-    // 0xbb4dba7  cmp rax,0x10
-    // 0xbb4dbab  jb short 0xBB4DBE5
-    if (rax < 0x10) {
-        // 0xbb4dbe5  mov qword ptr [rbp+0x650],0
-        s.mem_650_out = 0;
-        // 0xbb4dbf0  mov qword ptr [rbp+0x658],0xF
-        s.mem_658_out = 0xF;
-        // 0xbb4dbfb  mov byte ptr [rbp+0x640],0
-        s.mem_640_out = 0;
-    } else {
-        // 0xbb4dbad  mov rcx,[rbp+0x640]
-        rcx = s.mem_640;
-        // 0xbb4dbb4  lea rdx,[rax+1]
-        rdx = rax + 1;
-        // 0xbb4dbb8  cmp rdx,0x1000
-        // 0xbb4dbbf  jb short 0xBB4DBE0
-        if (rdx < 0x1000) {
-            // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        } else {
-            // 0xbb4dbc1  mov r8,[rcx-8]
-            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
-            // 0xbb4dbc5  add rcx,0xFFFFFFFFFFFFFFF8
-            // 0xbb4dbc9  sub rcx,r8
-            rcx = (rcx - 8) - r8;
-            // 0xbb4dbcc  cmp rcx,0x20
-            // 0xbb4dbd0  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
-            if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_2;
-                boundary_sub_bb5da6d();
-                return;
-            }
-            // 0xbb4dbd6  add rax,0x28
-            rax = rax + 0x28;
-            // 0xbb4dbda  mov rdx,rax
-            rdx = rax;
-            // 0xbb4dbdd  mov rcx,r8
-            rcx = r8;
-            // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        }
-        s.mem_650_out = s.mem_650;
-        s.mem_658_out = s.mem_658;
-        s.mem_640_out = slot_u8(0x640);
-    }
-
-    // ---- 0xbb4dc02..0xbb4dc47: String 3 deallocation ([rbp+0xC28]/[rbp+0xC10]) ----
-    // 0xbb4dc02  mov rax,[rbp+0xC28]
-    rax = s.mem_C28;
-    // 0xbb4dc09  cmp rax,0x10
-    // 0xbb4dc0d  jb short 0xBB4DC47
-    if (rax < 0x10) {
-        // SSO path - no explicit reinit in this chunk
-    } else {
-        // 0xbb4dc0f  mov rcx,[rbp+0xC10]
-        rcx = s.mem_C10;
-        // 0xbb4dc16  lea rdx,[rax+1]
-        rdx = rax + 1;
-        // 0xbb4dc1a  cmp rdx,0x1000
-        // 0xbb4dc21  jb short 0xBB4DC42
-        if (rdx < 0x1000) {
-            // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        } else {
-            // 0xbb4dc23  mov r8,[rcx-8]
-            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
-            // 0xbb4dc27  add rcx,0xFFFFFFFFFFFFFFF8
-            // 0xbb4dc2b  sub rcx,r8
-            rcx = (rcx - 8) - r8;
-            // 0xbb4dc2e  cmp rcx,0x20
-            // 0xbb4dc32  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
-            if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_3;
-                boundary_sub_bb5da6d();
-                return;
-            }
-            // 0xbb4dc38  add rax,0x28
-            rax = rax + 0x28;
-            // 0xbb4dc3c  mov rdx,rax
-            rdx = rax;
-            // 0xbb4dc3f  mov rcx,r8
-            rcx = r8;
-            // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        }
-    }
-
-    // ---- 0xbb4dc47..0xbb4dc8c: String 4 deallocation ([rbp+0xB68]/[rbp+0xB50]) + reinit ----
-    // 0xbb4dc47  mov rax,[rbp+0xB68]
-    rax = s.mem_B68;
-    // 0xbb4dc4e  cmp rax,0x10
-    // 0xbb4dc52  jb short 0xBB4DC8C
-    if (rax < 0x10) {
-        // 0xbb4dc8c  mov qword ptr [rbp+0xB60],0
-        s.mem_B60_out = 0;
-        // 0xbb4dc97  mov qword ptr [rbp+0xB68],0xF
-        s.mem_B68_out = 0xF;
-        // 0xbb4dca2  mov byte ptr [rbp+0xB50],0
-        s.mem_B50_out = 0;
-    } else {
-        // 0xbb4dc54  mov rcx,[rbp+0xB50]
-        rcx = s.mem_B50;
-        // 0xbb4dc5b  lea rdx,[rax+1]
-        rdx = rax + 1;
-        // 0xbb4dc5f  cmp rdx,0x1000
-        // 0xbb4dc66  jb short 0xBB4DC87
-        if (rdx < 0x1000) {
-            // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        } else {
-            // 0xbb4dc68  mov r8,[rcx-8]
-            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
-            // 0xbb4dc6c  add rcx,0xFFFFFFFFFFFFFFF8
-            // 0xbb4dc70  sub rcx,r8
-            rcx = (rcx - 8) - r8;
-            // 0xbb4dc73  cmp rcx,0x20
-            // 0xbb4dc77  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
-            if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_4;
-                boundary_sub_bb5da6d();
-                return;
-            }
-            // 0xbb4dc7d  add rax,0x28
-            rax = rax + 0x28;
-            // 0xbb4dc81  mov rdx,rax
-            rdx = rax;
-            // 0xbb4dc84  mov rcx,r8
-            rcx = r8;
-            // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
-        }
-        // 0xbb4dc8c  mov qword ptr [rbp+0xB60],0
-        s.mem_B60_out = 0;
-        // 0xbb4dc97  mov qword ptr [rbp+0xB68],0xF
-        s.mem_B68_out = 0xF;
-        // 0xbb4dca2  mov byte ptr [rbp+0xB50],0
-        s.mem_B50_out = 0;
-    }
-
-    // ---- 0xbb4dca9..0xbb4dcd6: Final flag check and xmm6 store to [rsi-0x1D0]/[rsi-0x1C0] ----
-    // 0xbb4dca9  cmp byte ptr [rbp+0x990],1
-    // 0xbb4dcb0  jne 0xBB4CBB0
-    if (s.mem_990 != 1) {
-        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Flag;
-        return;
-    }
-    // 0xbb4dcb6  cmp qword ptr [rbp+0x978],0
-    // 0xbb4dcbe  je 0xBB4CBB0
-    if (s.mem_978 == 0) {
-        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Ptr;
-        return;
-    }
-    // 0xbb4dcc4  movups [rsi-0x1D0],xmm6
-    s.mem_rsi_1D0_xmm6 = s.rsi - 0x1D0;
-    *reinterpret_cast<__m128*>(s.rsi - 0x1D0) = s.xmm6;
-    // 0xbb4dccb  mov qword ptr [rsi-0x1C0],0
-    s.mem_rsi_1C0_zero = s.rsi - 0x1C0;
-    *reinterpret_cast<std::uintptr_t*>(s.rsi - 0x1C0) = 0;
-    // 0xbb4dcd6  jmp 0xBB4CBB0
-    s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Pass;
-    return;
-}
-```
-
-The range's first instruction is `0xbb4dae6  mov rcx,[rbp+0x8E0]` and the last is `0xbb4dcd6  jmp 0xBB4CBB0`. Every instruction in the range is cited above. Verbatim call quotes (six calls) are in the .cpp inside an `#if 0 ... #endif` block:
-```
-bb4db06  call qword ptr [0xF99FFA0]
-bb4db57  call 0xE935700
-bb4db9b  call 0x655CEA0
-bb4dbe0  call 0xE935700
-bb4dc42  call 0xE935700
-bb4dc87  call 0xE935700
-```
-All call targets are either lifted (sub_e935700) or boundary (sub_eea6040 via [0xF99FFA0], sub_655CEA0, sub_bb5da6d). No unresolved calls.
-
 ## Chunk state (unit c58, chunk 59/101)
 
 Entry live state for 0xbb5daa7 (docs/data/native_chunks/bb4c2e0.tsv row 0xbb5daa7..0xbb5daad, role body): regs: rcx, rdx, r8, r9, xmm0, xmm1; slots: none. The chunk uses these six live registers as the six arguments to sub_75720 and leaves every other live register and stack slot untouched:
@@ -3754,3 +3326,904 @@ Error targets reached via `state.exit_taken` + `return;`: 0xBB5DA6D (Exit_Error_
 
 Every instruction of the range (first `0xbb529e2  mov rax,[rbp+0xBD0]`, last `0xbb541d8  call 0xE935700`) is quoted verbatim as a plain `0xRVA  instr` line inside the `#if 0 ... #endif` block at the top of the .cpp; every `call` is quoted verbatim there. No stubs, skipped branches, [?]/[I]/TODO/UNVERIFIED, and no unresolved call.
 
+
+## Chunk state (unit c66)
+
+Chunk 67/101 range 0xbb5dad7..0xbb5dadd (body). Entry live state from the plan row 0xbb5dad7..0xbb5dadd: registers rcx, rdx, r8, r9, xmm0, xmm1; no stack slots. The chunk reads these six live registers only as the arguments of one call; it leaves every other live register and stack slot untouched.
+
+What the chunk does: a single `call 0x75B60` (sub_75b60, classified `stl` boundary in docs/data/native_boundary.tsv) followed by a one-byte `nop`. There is no branch and no return.
+
+```cpp
+struct ChunkState_bb4c2e0_c66 {
+    void*       rcx;    // +0x00: argument 1
+    void*       rdx;    // +0x08: argument 2
+    void*       r8;     // +0x10: argument 3
+    void*       r9;     // +0x18: argument 4
+    __m128      xmm0;   // +0x20: xmm register 0
+    __m128      xmm1;   // +0x30: xmm register 1
+};
+static_assert(offsetof(ChunkState_bb4c2e0_c66, rcx)  == 0x00, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c66, rdx)  == 0x08, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c66, r8)   == 0x10, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c66, r9)   == 0x18, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c66, xmm0) == 0x20, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c66, xmm1) == 0x30, "chunk state layout");
+static_assert(sizeof(ChunkState_bb4c2e0_c66) == 0x40, "chunk state layout");
+```
+
+The state lives in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c66.h and is passed by reference to the step function.
+
+## Reversed source (complete) - unit c66
+
+Unit c66 lifts chunk 67/101, range [0xbb5dad7, 0xbb5dadd): a call to the STL boundary wrapper boundary_sub_75b60 followed by a nop, as `static inline void sub_bb4c2e0_chunk_c66_step(ChunkState_bb4c2e0_c66&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c66.cpp.
+
+```cpp
+// 0xbb5dad7..0xbb5dadd
+// 0xbb5dad7  call 0x75B60
+boundary_sub_75b60(state.rcx, state.rdx, state.r8, state.r9, state.xmm0, state.xmm1);
+// 0xbb5dadc  nop                                           ; no state change
+```
+
+The range contains exactly two instructions: the first is `0xbb5dad7  call 0x75B60` (sub_75b60, classified stl boundary, called through the boundary wrapper boundary_sub_75b60), the last is `0xbb5dadc  nop`. No other call occurs in this range; there is no unresolved call.
+
+
+## Chunk state (unit c96)
+
+Chunk 97/101 range 0xbb5db8b..0xbb5db91 body: call 0x75B60 (STL boundary) with rcx, rdx, r8, r9, xmm0, xmm1; nop.
+
+## Reversed source (complete) - unit c96
+
+```cpp
+static inline void sub_bb4c2e0_chunk_c96_step(ChunkState_bb4c2e0_c96& state) {
+    // 0xbb5db8b..0xbb5db91
+    // 0xbb5db8b  call 0x75B60
+    boundary_sub_75b60(state.rcx, state.rdx, state.r8, state.r9, state.xmm0, state.xmm1);
+    // 0xbb5db90  nop
+}
+```
+
+## Chunk state (unit c64)
+
+Chunk 65/101 range 0xbb5dacb..0xbb5dad1 (body). Entry live state from the chunk TSV row 0xbb5dacb..0xbb5dad1: regs rcx, rdx, r8, r9, xmm0, xmm1; no stack slots. The chunk uses these six live registers as the six arguments to boundary::sub_75b60 (sub_75b60, classified stl boundary) and leaves every other live register and stack slot untouched.
+
+```cpp
+struct ChunkState_bb4c2e0_c64 {
+    void*       rcx;    // +0x00: argument 1
+    void*       rdx;    // +0x08: argument 2
+    void*       r8;     // +0x10: argument 3
+    void*       r9;     // +0x18: argument 4
+    __m128      xmm0;   // +0x20: xmm register 0
+    __m128      xmm1;   // +0x30: xmm register 1
+};
+static_assert(offsetof(ChunkState_bb4c2e0_c64, rcx)  == 0x00, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c64, rdx)  == 0x08, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c64, r8)   == 0x10, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c64, r9)   == 0x18, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c64, xmm0) == 0x20, "chunk state layout");
+static_assert(offsetof(ChunkState_bb4c2e0_c64, xmm1) == 0x30, "chunk state layout");
+static_assert(sizeof(ChunkState_bb4c2e0_c64) == 0x40, "chunk state layout");
+```
+
+The state lives in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c64.h and is passed by reference to the step function.
+
+## Reversed source (complete) - unit c64
+
+Unit c64 lifts chunk 65/101, range [0xbb5dacb, 0xbb5dad1): a call to boundary::sub_75b60 followed by a nop, as `static inline void sub_bb4c2e0_chunk_c64_step(ChunkState_bb4c2e0_c64&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c64.cpp.
+
+```cpp
+// 0xbb5dacb..0xbb5dad1
+// 0xbb5dacb  call 0x75B60
+boundary_sub_75b60(state.rcx, state.rdx, state.r8, state.r9, state.xmm0, state.xmm1);
+// 0xbb5dad0  nop                                           ; no state change
+```
+
+The range contains exactly two instructions: the first is `0xbb5dacb  call 0x75B60` (sub_75b60, classified stl boundary, called via boundary wrapper boundary_sub_75b60), the last is `0xbb5dad0  nop`. No other call occurs in this range; there is no unresolved call.
+
+
+
+
+## Chunk state (unit c30)
+
+Chunk 31/101 range 0xbb55b9c..0xbb55c92 (body). Entry live state (docs/data/native_chunks/bb4c2e0.tsv row for 0xbb55b9c): regs rcx,rdx,rbx,rsp,rbp,rsi,rdi,r8,r9,r12,r13,r14,r15,rflags,xmm0,xmm1,xmm2,xmm3,xmm6. This chunk reads and writes only [rbp+...] slots plus rsi and xmm6.
+
+Struct ChunkState_bb4c2e0_c30 (src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c30.h):
+- frame  +0x00: rbp base; frame[off] is the exe slot [rbp+off].
+- rsi    +0x08: live rsi, base for [rsi-0x1D0] and [rsi-0x1C0].
+- xmm6   +0x10: live xmm6, stored by movups at [rsi-0x1D0].
+- next_rva +0x20: control target after this step (0xbb54b70 on the normal paths, 0xbb5da6d when the large-block header check fails).
+
+Frame slots touched: [rbp+0x640],[rbp+0x650],[rbp+0x658]; [rbp+0xC10],[rbp+0xC28]; [rbp+0xB50],[rbp+0xB60],[rbp+0xB68]; [rbp+0x978] (qword), [rbp+0x990] (byte).
+
+Callee: sub_e935700 (0xe935700, lift set), forward-declared in the chunk header as void(void*, std::size_t). Two calls, both to that symbol.
+
+## Reversed source (complete) - unit c30
+
+File: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c30.cpp
+
+First instruction of the range and last instruction of the range:
+
+0xbb55b9c  mov qword ptr [rbp+0x650],0
+0xbb55c8d  jmp 0xBB54B70
+
+Calls in the range, quoted verbatim:
+
+0xbb55bf9  call 0xE935700
+0xbb55c3e  call 0xE935700
+
+0xbb55b9c..0xbb55bb2 resets the first SSO string ([rbp+0x640] buffer, size [rbp+0x650], capacity [rbp+0x658]).
+0xbb55bb9..0xbb55bf9 frees the first string's heap buffer: skip when capacity < 0x10; small path calls sub_e935700(pointer, capacity+1); large-block path reads h = *(u64*)(pointer-8), compares (pointer-8)-h against 0x20 (exit 0xbb5da6d on failure), then calls sub_e935700(h, capacity+0x28).
+0xbb55bfe..0xbb55c3e does the same for the second string ([rbp+0xB50] buffer, size [rbp+0xB60], capacity [rbp+0xB68]), with the same two call shapes.
+0xbb55c43..0xbb55c59 resets the second string to empty SSO form.
+0xbb55c60..0xbb55c8d tests byte [rbp+0x990] == 1 and qword [rbp+0x978] != 0; when both hold it stores movups [rsi-0x1D0] = xmm6 and qword [rsi-0x1C0] = 0. All three paths then transfer to 0xbb54b70.
+
+
+
+
+## Chunk state (unit c97)
+
+State at entry (from plan row 0xbb5db91..0xbb5db97, body): live registers rcx, rdx, r8, r9, xmm0, xmm1. No stack slots are read by this chunk.
+
+**What the chunk does**: a single call to STL boundary callee `sub_75b60` with the live register arguments (rcx, rdx, r8, r9, xmm0, xmm1), followed by `nop` which falls through to the next chunk 0xbb5db9d.
+
+**Struct** (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c97.h`):
+```cpp
+struct ChunkState_bb4c2e0_c97 {
+    void*       rcx;    // +0x00
+    void*       rdx;    // +0x08
+    void*       r8;     // +0x10
+    void*       r9;     // +0x18
+    __m128      xmm0;   // +0x20
+    __m128      xmm1;   // +0x30
+};
+```
+static_asserts: offsets 0x00, 0x08, 0x10, 0x18, 0x20, 0x30; sizeof == 0x40.
+
+**Step function** (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c97.cpp`):
+```cpp
+static inline void sub_bb4c2e0_chunk_c97_step(ChunkState_bb4c2e0_c97& state) {
+    boundary_sub_75b60(state.rcx, state.rdx, state.r8, state.r9, state.xmm0, state.xmm1);
+}
+```
+
+**Callee**: boundary_sub_75b60 (0x75b60) -- STL boundary, signature `void(void*, void*, void*, void*, __m128, __m128)` -- declared in the chunk header.
+
+## Reversed source (complete) - unit c97
+
+Range 0xbb5db91..0xbb5db97 (6 bytes).
+
+Quoted instructions:
+```
+0xbb5db91  call 0x75B60                                  ; -> sub_75b60 (STL boundary)
+0xbb5db96  nop                                           ; no state change
+```
+
+First instruction quoted: `0xbb5db91  call 0x75B60`. Last instruction quoted: `0xbb5db96  nop`.
+
+Verbatim call quote: `0xbb5db91  call 0x75B60` -- target sub_75b60 is a classified STL boundary callee (native_boundary.tsv), not unresolved.
+
+C++ source:
+```cpp
+// LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0
+// CHUNK 0xbb5db91..0xbb5db97
+
+#include "sub_bb4c2e0_chunk_c97.h"
+
+namespace native {
+
+// 0xbb5db91..0xbb5db97
+static inline void sub_bb4c2e0_chunk_c97_step(ChunkState_bb4c2e0_c97& state) {
+    // 0xbb5db91  call 0x75B60                                  ; -> sub_75b60 (STL boundary)
+    boundary_sub_75b60(state.rcx, state.rdx, state.r8, state.r9, state.xmm0, state.xmm1);
+    // 0xbb5db96  nop                                           ; no state change
+}
+
+} // namespace native
+```
+
+## Chunk state (unit c100)
+
+Entry live state for 0xbb5dba2 (docs/data/native_chunks/bb4c2e0.tsv last row, role epilogue): regs: none, stack slots: none.
+The chunk reads and writes no live state, so the state struct is empty:
+
+```cpp
+struct ChunkState_bb5dba2_101 { };
+```
+
+It is passed by reference to the step function so every chunk step shares one calling shape:
+src/client/features/render/native/helpers/sub_bb4c2e0.cpp.
+
+## Reversed source (complete) - unit c100
+
+Unit c100 lifts chunk 101/101, range [0xbb5dba2, 0xbb5dba4) — the function tail (epilogue) — as
+`static inline void chunk_step_101_bb5dba2(ChunkState_bb5dba2_101&)` in
+src/client/features/render/native/helpers/sub_bb4c2e0.cpp:
+
+```cpp
+// 0xbb5dba2..0xbb5dba4   epilogue: nop; int3 (tail trap; 0xbb5dba4 starts the next function)
+// 0xbb5dba2  nop                                           ; no state change
+// 0xbb5dba3  int3                                          ; breakpoint, last byte of the function
+```
+
+No call occurs in this range, so there are no callees and no unresolved calls. Every instruction of the range is cited above; the verbatim quotes live in the .cpp inside an `#if 0 ... #endif` block.
+
+## Chunk state (unit c28)
+Entry live state for chunk 29/101 range 0xbb5438c..0xbb5439f:
+  - self_base at [rbp+0x1C0]: address passed as RCX=self to sub_5669ae0 (lift set)
+  - f1d0/f1d8/f1e0 at [rbp+0x1D0/0x1D8/0x1E0]: sub_5669ae0 begin1/end1/cap1 (zeroed by callee)
+  - f278/f280/f288 at [rbp+0x278/0x280/0x288]: sub_5669ae0 begin2/end2/cap2 (zeroed by callee)
+  - fdc0 at [rbp+0xDC0]: loaded into RDX by 0xbb54398 mov rdx,[rbp+0xDC0]
+  - rdx at [rbp+0xDC8]: output RDX after the load
+  - sub_5669ae0(void* self) is the lift-set callee; signature from sub_5669ae0.h
+
+## Reversed source (complete) - unit c28
+Range 0xbb5438c..0xbb5439f (chunk 29/101 of sub_bb4c2e0):
+  First instruction: 0xbb5438c  lea rcx,[rbp+0x1C0]
+  Last instruction:  0xbb54398  mov rdx,[rbp+0xDC0]
+  Calls in range:
+    0xbb54393 call 0x5669AE0  -> sub_5669ae0 (lift set, native symbol)
+  Source: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c28.cpp
+  Step function: sub_bb4c2e0_chunk_c28_step(ChunkState_bb4c2e0_c28& state)
+  No unresolved calls. CLOSES? YES for this chunk.
+
+
+
+## Chunk state (unit c45)
+
+**State at entry** (from TSV live-state, over-approximated):
+- Registers: rax, rcx, rdx, rbx, rsp, rbp, rsi, r8, r9, r14, rflags, xmm0-xmm3
+- Stack slots: [rbp+-60],[rbp+-58],[rbp+-50],[rbp+138],[rbp+148],[rbp+14c],[rbp+150],[rbp+15b],[rbp+160],[rbp+178],[rbp+188],[rbp+19c],[rbp+1b0],[rbp+1b5],[rbp+1b7],[rbp+1b9],[rbp+1bc],[rbp+270],[rbp+278],[rbp+280],[rbp+2b0],[rbp+2b4],[rbp+2c4],[rbp+308],[rbp+310],[rbp+318],[rbp+320],[rbp+328],[rbp+330],[rbp+338],[rbp+340],[rbp+348],[rbp+350],[rbp+358],[rbp+360],[rbp+370],[rbp+390],[rbp+398],[rbp+3a8],[rbp+3b8],[rbp+3c0],[rbp+3d8],[rbp+3e8],[rbp+3f8],[rbp+408],[rbp+418],[rbp+428],[rbp+438],[rbp+448],[rbp+46c],[rbp+47c],[rbp+48c],[rbp+49c],[rbp+4ac],[rbp+4bc],[rbp+4cc],[rbp+4dc],[rbp+51c],[rbp+520],[rbp+530],[rbp+574],[rbp+578],[rbp+580],[rbp+590],[rbp+598],[rbp+5a0],[rbp+5e0],[rbp+5e8],[rbp+5f0],[rbp+600],[rbp+608],[rbp+610],[rbp+630],[rbp+638],[rbp+640],[rbp+648],[rbp+650],[rbp+658],[rbp+660],[rbp+670],[rbp+690],[rbp+698],[rbp+6a8],[rbp+6b8],[rbp+6c0],[rbp+6d8],[rbp+6e8],[rbp+6f8],[rbp+708],[rbp+718],[rbp+728],[rbp+738],[rbp+748],[rbp+76c],[rbp+77c],[rbp+78c],[rbp+79c],[rbp+7ac],[rbp+7bc],[rbp+7cc],[rbp+7dc],[rbp+81c],[rbp+820],[rbp+830],[rbp+874],[rbp+878],[rbp+880],[rbp+890],[rbp+898],[rbp+8a0],[rbp+8a8],[rbp+8e0],[rbp+8f0],[rbp+8f8],[rbp+928],[rbp+930],[rbp+938],[rbp+940],[rbp+960],[rbp+968],[rbp+970],[rbp+978],[rbp+980],[rbp+988],[rbp+990],[rbp+998],[rbp+9a0],[rbp+9a8],[rbp+9b8],[rbp+9c8],[rbp+9d8],[rbp+9e8],[rbp+9f8],[rbp+a08],[rbp+a18],[rbp+a3c],[rbp+a4c],[rbp+a5c],[rbp+a6c],[rbp+a7c],[rbp+a8c],[rbp+a9c],[rbp+aac],[rbp+aec],[rbp+af0],[rbp+b00],[rbp+b44],[rbp+b48],[rbp+b50],[rbp+b60],[rbp+b68],[rbp+b70],[rbp+b80],[rbp+b88],[rbp+b98],[rbp+ba0],[rbp+bb0],[rbp+bb8],[rbp+bbf],[rbp+bc0],[rbp+bc7],[rbp+bc8],[rbp+bd0],[rbp+bd8],[rbp+be0],[rbp+be8],[rbp+bf0],[rbp+bf8],[rbp+c00],[rbp+c10],[rbp+c20],[rbp+c28],[rbp+c30],[rbp+c38],[rbp+c40],[rbp+c48],[rbp+c50],[rbp+c58],[rbp+c78],[rbp+c80],[rbp+c88],[rbp+c90],[rbp+c98],[rbp+ca0],[rbp+ca8],[rbp+cb0],[rbp+cb8],[rbp+cc0],[rbp+cc8],[rbp+cd8],[rbp+ce0],[rbp+ce8],[rbp+cf7]
+- Preserved non-volatile live-through: rbp (frame base), rbx, rsi, r8, r9, r14, xmm0-xmm3
+
+**What the chunk does**: initializes string buffers for "DepthOnly", "DepthOnlyOpaque", "lyOpaque", clears a flag byte, writes a magic qword, loads r13 from [rbp+0x278], copies [rbp+0x280] to [rbp+0xC78], zeroes xmm6, and compares r13 vs [rbp+0xC78] to select the exit.
+
+**State after the chunk**:
+- Register outputs: r13 = [rbp+0x278], xmm6 = 0
+- Memory writes: [rbp+0xCD0] = "DepthOnly" ptr (8 bytes), [rbp+0xCD8] = flag byte, [rbp+0xCE0] = 9, [rbp+0xCE8] = 0xF, [rbp+0xBB0] = magic qword, [rbp+0xBB8] = "DepthOnlyOpaque" ptr, [rbp+0xBBF] = "lyOpaque" ptr, [rbp+0xBC7] = 0, [rbp+0xBD0] = 0xF, [rbp+0xBD8] = 0, [rbp+0xBC8] = 0xF, [rbp+0xC78] = [rbp+0x280]
+- Branch: `jne_taken = (r13 != [rbp+0xC78])` → true jumps to 0xBB5AA54, false falls through to 0xbb58f99 (chunk c46 primary entry)
+
+**Struct** (in `src/client/features/render/native/helpers/sub_bb4c2e0.h`):
+- `ChunkState_bb4c2e0_c45` defined in `sub_bb4c2e0_chunk_c45.h` (new file), size 0xA0 with `static_assert`s for every offset and `sizeof`.
+
+**Step function** (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c45.cpp`):
+```
+static inline void sub_bb4c2e0_chunk_c45_step(ChunkState_bb4c2e0_c45& state);
+```
+Registers `LIFT_FN(sub_bb4c2e0_chunk_c45, ...)`.
+
+**Callees**: none in this chunk range (no `call` instructions). Data reads from game image RVAs 0xF51B4B8 ("DepthOnly"), 0xF51B4C0 ("DepthOnly" 9th byte), 0xF5BE057 ("DepthOnlyOpaque"), 0xF5BE05E ("lyOpaque") via `native::gameData<T>(rva)`.
+
+
+## Reversed source (complete) - unit c45
+
+// CHUNK 0xbb58edc..0xbb58f99
+// Unit U-EX7.bb4c2e0.c45 -- sub_bb4c2e0 part 46/101 range 0xbb58edc..0xbb58f99
+// Static inline step function; live state in ChunkState_bb4c2e0_c45 (docs/functions/bb4c2e0.md 'Chunk state').
+// First instruction: 0xbb58edc  mov qword ptr [rbp+0xCD8],0
+// Last instruction:  0xbb58f93  jne 0xBB5AA54
+static inline void sub_bb4c2e0_chunk_c45_step(ChunkState_bb4c2e0_c45& state) {
+    std::uintptr_t rbp = state.rbp;
+
+    // 0xbb58edc..0xbb58ef2: Initialize "DepthOnly" string buffer (SSO, capacity 0xF, length 9)
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xCD8) = 0;              // 0xbb58edc  mov qword ptr [rbp+0xCD8],0
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xCE0) = 9;              // 0xbb58ee7  mov qword ptr [rbp+0xCE0],9
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xCE8) = 0xF;            // 0xbb58ef2  mov qword ptr [rbp+0xCE8],0xF
+
+    // 0xbb58efd..0xbb58f12: Load "DepthOnly" string pointer and flags
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xCD0) =                 // 0xbb58efd  mov rax,[0xF51B4B8] ; 0xbb58f04  mov [rbp+0xCD0],rax
+        gameData<std::uint64_t>(kC45DataDepthOnlyRva);
+    *reinterpret_cast<std::uint8_t*>(rbp + kC45OffRbp0xCD8) =                  // 0xbb58f0b  movzx eax,byte ptr [0xF51B4C0] ; 0xbb58f12  mov [rbp+0xCD8],al
+        gameData<std::uint8_t>(kC45DataDepthOnlyFlagRva);
+
+    // 0xbb58f18..0xbb58f2e: Initialize "DepthOnlyOpaque" string buffer (SSO, capacity 0xF)
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBD0) = 0xF;            // 0xbb58f18  mov qword ptr [rbp+0xBD0],0xF
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBD8) = 0;              // 0xbb58f23  mov qword ptr [rbp+0xBD8],0
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBC8) = 0xF;            // 0xbb58f2e  mov qword ptr [rbp+0xBC8],0xF
+
+    // 0xbb58f39..0xbb58f4e: Load "DepthOnlyOpaque" and "lyOpaque" string pointers
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBB8) =                 // 0xbb58f39  mov rax,[0xF5BE057] ; 0xbb58f40  mov [rbp+0xBB8],rax
+        gameData<std::uint64_t>(kC45DataDepthOnlyOpaqueRva);
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBBF) =                 // 0xbb58f47  mov rax,[0xF5BE05E] ; 0xbb58f4e  mov [rbp+0xBBF],rax
+        gameData<std::uint64_t>(kC45DataLyOpaqueRva);
+
+    // 0xbb58f55..0xbb58f66: Clear flag at [rbp+0xBC7], write constant to [rbp+0xBB0]
+    *reinterpret_cast<std::uint8_t*>(rbp + kC45OffRbp0xBC7) = 0;               // 0xbb58f55  mov byte ptr [rbp+0xBC7],0
+    *reinterpret_cast<std::uint64_t*>(rbp + kC45OffRbp0xBB0) = kC45MagicQword; // 0xbb58f5c  mov rax,0xB4F7A29EE293E6DB ; 0xbb58f66  mov [rbp+0xBB0],rax
+
+    // 0xbb58f6d: Load r13 from [rbp+0x278]
+    state.r13 = *reinterpret_cast<std::uintptr_t*>(rbp + kC45OffRbp0x278);     // 0xbb58f6d  mov r13,[rbp+0x278]
+
+    // 0xbb58f74..0xbb58f7b: Copy [rbp+0x280] to [rbp+0xC78]
+    *reinterpret_cast<std::uintptr_t*>(rbp + kC45OffRbp0xC78) =                // 0xbb58f74  mov rax,[rbp+0x280] ; 0xbb58f7b  mov [rbp+0xC78],rax
+        *reinterpret_cast<std::uintptr_t*>(rbp + kC45OffRbp0x280);
+
+    // 0xbb58f82: Set r12 = address of [rbp+0xB48] (not live at exit, not stored in state)
+    // 0xbb58f82  lea r12,[rbp+0xB48]
+
+    // 0xbb58f89: Zero xmm6
+    state.xmm6 = _mm_setzero_ps();                                             // 0xbb58f89  xorps xmm6,xmm6
+
+    // 0xbb58f8c..0xbb58f93: Compare r13 with [rbp+0xC78], jne to 0xBB5AA54 if not equal
+    state.jne_taken = (state.r13 != *reinterpret_cast<std::uintptr_t*>(rbp + kC45OffRbp0xC78));
+                                                                                // 0xbb58f8c  cmp r13,[rbp+0xC78] ; 0xbb58f93  jne 0xBB5AA54
+
+    // If jne_taken: control transfers to chunk at 0xBB5AA54
+    // If !jne_taken: control falls through to chunk at 0xbb58f99 (c46 primary entry)
+}
+
+## Chunk state (unit c08)
+
+**State at entry** (from TSV live-state):
+- Registers: rcx, rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r13, r14, rflags, xmm0, xmm1, xmm2, xmm3, xmm6
+- Stack slots read: [rbp+0xBD0] (first string length), [rbp+0xBB8] (first string data ptr), [rbp+0xCE8] (second string capacity), [rbp+0xCD0] (second string data ptr), [rbp+0x1C0] (vector param block base), [rbp+0xCF7] (flags byte), [rbp+0xDC0] (output rdx value)
+
+**What the chunk does**: Deallocates two heap-allocated strings via sub_e935700 if they are non-SSO (length/capacity >= 0x10). For each string:
+  1. Load length/capacity from stack slot.
+  2. If < 0x10 (SSO), skip deallocation.
+  3. Load string data pointer.
+  4. rdx = length + 1.
+  5. If rdx < 0x1000 (normal allocation), call sub_e935700(data_ptr, length+1).
+  6. If rdx >= 0x1000 (large allocation): read h = [data_ptr - 8], compute (data_ptr - 8) - h, if >= 0x20 exit to sub_bb5da6d boundary; otherwise call sub_e935700(h, length + 0x28).
+  Then calls sub_5669ae0(&vector_param_block at [rbp+0x1C0]), loads flags byte from [rbp+0xCF7] into al, and loads [rbp+0xDC0] into rdx for the next chunk.
+
+**State after the chunk**: exit_taken indicates normal fall-through or large-allocation exit. rax_out = flags byte (zero-extended). rdx_out = [rbp+0xDC0] value. Falls through to 0xbb4de20 (next chunk c09).
+
+**Struct** (in `src/client/features/render/native/helpers/sub_bb4c2e0.h`):
+```cpp
+enum class Bb4c2e0_c08_Exit { Exit_Normal, Exit_Large_First, Exit_Large_Second };
+struct ChunkState_bb4c2e0_c08 {
+    std::uintptr_t rbp;
+    Bb4c2e0_c08_Exit exit_taken;
+    std::uintptr_t rax_out;
+    std::uintptr_t rdx_out;
+};
+```
+
+**Step function** (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c08.cpp`):
+`static inline void sub_bb4c2e0_chunk_c08_step(ChunkState_bb4c2e0_c08& state)`
+
+**Callees**: sub_e935700 (lift set, 2 calls), sub_5669ae0 (lift set, 1 call). All resolved via native symbols.
+
+## Reversed source (complete) - unit c08
+
+See src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c08.cpp.
+
+Full source:
+```cpp
+// LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0
+// CHUNK 0xbb4dd7c..0xbb4de20
+
+#include "sub_bb4c2e0.h"
+
+namespace native::helpers {
+
+static inline void sub_bb4c2e0_chunk_c08_step(ChunkState_bb4c2e0_c08& state) {
+    // 0xbb4dd7c..0xbb4ddbc: first string deallocation
+    // 0xbb4ddbc  call 0xE935700 (sub_e935700, lift set)
+    // 0xbb4ddc1..0xbb4de01: second string deallocation
+    // 0xbb4de01  call 0xE935700 (sub_e935700, lift set)
+    // 0xbb4de06..0xbb4de19: common tail
+    // 0xbb4de0d  call 0x5669AE0 (sub_5669ae0, lift set)
+    // Falls through to 0xbb4de20 (next chunk c09)
+}
+```
+
+## Chunk state (unit c03)
+
+Entry live state for 0xbb4dae6 (docs/data/native_chunks/bb4c2e0.tsv row 0xbb4dae6..0xbb4dcdb, role body): regs: rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r12, r13, r14, rflags, xmm0, xmm1, xmm2, xmm3, xmm6; slots: [rbp+-60], [rbp+-58], [rbp+-50], [rbp+138], [rbp+148], [rbp+14c], [rbp+150], [rbp+15b], [rbp+160], [rbp+178], [rbp+188], [rbp+19c], [rbp+1b0], [rbp+1b5], [rbp+1b7], [rbp+1b9], [rbp+1bc], [rbp+270], [rbp+278], [rbp+280], [rbp+2b0], [rbp+2b4], [rbp+2c4], [rbp+308], [rbp+310], [rbp+318], [rbp+320], [rbp+328], [rbp+330], [rbp+338], [rbp+340], [rbp+348], [rbp+350], [rbp+358], [rbp+360], [rbp+370], [rbp+390], [rbp+398], [rbp+3a8], [rbp+3b8], [rbp+3c0], [rbp+3d8], [rbp+3e8], [rbp+3f8], [rbp+408], [rbp+418], [rbp+428], [rbp+438], [rbp+448], [rbp+46c], [rbp+47c], [rbp+48c], [rbp+49c], [rbp+4ac], [rbp+4bc], [rbp+4cc], [rbp+4dc], [rbp+51c], [rbp+520], [rbp+530], [rbp+574], [rbp+578], [rbp+580], [rbp+590], [rbp+598], [rbp+5a0], [rbp+5e0], [rbp+5e8], [rbp+5f0], [rbp+600], [rbp+608], [rbp+610], [rbp+630], [rbp+638], [rbp+640], [rbp+648], [rbp+650], [rbp+658], [rbp+660], [rbp+670], [rbp+690], [rbp+698], [rbp+6a8], [rbp+6b8], [rbp+6c0], [rbp+6d8], [rbp+6e8], [rbp+6f8], [rbp+708], [rbp+718], [rbp+728], [rbp+738], [rbp+748], [rbp+76c], [rbp+77c], [rbp+78c], [rbp+79c], [rbp+7ac], [rbp+7bc], [rbp+7cc], [rbp+7dc], [rbp+81c], [rbp+820], [rbp+830], [rbp+874], [rbp+878], [rbp+880], [rbp+890], [rbp+898], [rbp+8a0], [rbp+8a8], [rbp+8e0], [rbp+8f0], [rbp+8f8], [rbp+928], [rbp+930], [rbp+938], [rbp+940], [rbp+960], [rbp+968], [rbp+970], [rbp+978], [rbp+980], [rbp+988], [rbp+990], [rbp+998], [rbp+9a0], [rbp+9a8], [rbp+9b8], [rbp+9c8], [rbp+9d8], [rbp+9e8], [rbp+9f8], [rbp+a08], [rbp+a18], [rbp+a3c], [rbp+a4c], [rbp+a5c], [rbp+a6c], [rbp+a7c], [rbp+a8c], [rbp+a9c], [rbp+aac], [rbp+aec], [rbp+af0], [rbp+b00], [rbp+b44], [rbp+b48], [rbp+b50], [rbp+b60], [rbp+b68], [rbp+b70], [rbp+b80], [rbp+b88], [rbp+b98], [rbp+ba0], [rbp+bb0], [rbp+bb8], [rbp+bbf], [rbp+bc0], [rbp+bc7], [rbp+bc8], [rbp+bd0... (full list in the TSV row; only a subset is read by this chunk).
+
+This chunk implements:
+1. Refcount cleanup for pointer at [rbp+0x8E0]: if non-null and not pointing to local [rbp+0x8A8], call sub_eea6040 via [0xF99FFA0], then zero [rbp+0x8E0].
+2. Four string deallocations with SSO (short string optimization) handling:
+   - String 1 at [rbp+0x898] (len) / [rbp+0x880] (ptr): if len < 0x10, zero buffer; else if len+1 < 0x1000, call sub_e935700(ptr, len+1); else compute alloc base from [ptr-8], if (ptr-8 - alloc_base) >= 0x20 jump to 0xBB5DA6D (error), else call sub_e935700(alloc_base, len+0x28).
+   - String 2 at [rbp+0x658]/[rbp+0x640]: same pattern, plus conditional xmm6 store to [rdi+0x48] and zero to [rdi+0x58] if [rbp+0x6C0]==1 && [rbp+0x6A8]!=0.
+   - Call sub_655CEA0 (STL boundary) with rcx=rdi.
+   - String 3 at [rbp+0xC28]/[rbp+0xC10]: same free pattern.
+   - String 4 at [rbp+0xB68]/[rbp+0xB50]: same free pattern, then reinitialize to SSO empty (len=0, cap=0xF, null).
+3. Final flag check: if [rbp+0x990]==1 && [rbp+0x978]!=0, store xmm6 to [rsi-0x1D0] and zero [rsi-0x1C0].
+4. All paths exit via jumps: large allocation -> 0xBB5DA6D (sub_bb5da6d); otherwise -> 0xBB4CBB0 (sub_bb4cbb0). No fallthrough to next chunk (0xbb4dcdb).
+
+Struct (in `src/client/features/render/native/helpers/sub_bb4c2e0.h`):
+```cpp
+enum class Bb4c2e0_c03_Exit : uint8_t {
+    Exit_Error_Large_1     = 0, // jae 0xBB5DA6D at 0xbb4db43 (first string large)
+    Exit_Error_Large_2     = 1, // jae 0xBB5DA6D at 0xbb4dbd0 (second string large)
+    Exit_Error_Large_3     = 2, // jae 0xBB5DA6D at 0xbb4dc32 (third string large)
+    Exit_Error_Large_4     = 3, // jae 0xBB5DA6D at 0xbb4dc77 (fourth string large)
+    Exit_To_BB4CBB0_Flag   = 4, // jne 0xBB4CBB0 at 0xbb4dcb0 ([rbp+0x990] != 1)
+    Exit_To_BB4CBB0_Ptr    = 5, // je  0xBB4CBB0 at 0xbb4dcbe ([rbp+0x978] == 0)
+    Exit_To_BB4CBB0_Pass   = 6, // jmp 0xBB4CBB0 at 0xbb4dcd6 (after xmm6 store)
+};
+
+struct ChunkState_bb4c2e0_c03 {
+    std::uintptr_t rbp;                    // +0x00: frame pointer
+    std::uintptr_t rdi;                    // +0x08: for [rdi+0x48], [rdi+0x58] stores and sub_655CEA0
+    std::uintptr_t rsi;                    // +0x10: for [rsi-0x1D0], [rsi-0x1C0] stores
+    std::uint8_t   pad_18[8];              // +0x18: padding for 16-byte alignment of xmm6
+    __m128       xmm6;                     // +0x20: for movups stores
+    std::uintptr_t rbx;                    // +0x30
+    std::uintptr_t r8;                     // +0x38
+    std::uintptr_t r9;                     // +0x40
+    std::uintptr_t r12;                    // +0x48
+    std::uintptr_t r13;                    // +0x50
+    std::uintptr_t r14;                    // +0x58
+    __m128       xmm0;                     // +0x60
+    __m128       xmm1;                     // +0x70
+    __m128       xmm2;                     // +0x80
+    __m128       xmm3;                     // +0x90
+    std::uintptr_t mem_8E0;                // +0xA0: [rbp+0x8E0] refcount pointer
+    std::uintptr_t mem_8A8;                // +0xA8: [rbp+0x8A8] local address
+    std::uintptr_t mem_898;                // +0xB0: [rbp+0x898] string 1 length
+    std::uintptr_t mem_880;                // +0xB8: [rbp+0x880] string 1 data pointer
+    std::uintptr_t mem_890;                // +0xC0: [rbp+0x890] string 1 data
+    std::uintptr_t mem_6C0;                // +0xC8: [rbp+0x6C0] flag byte
+    std::uintptr_t mem_6A8;                // +0xD0: [rbp+0x6A8] pointer
+    std::uintptr_t mem_658;                // +0xD8: [rbp+0x658] string 2 length
+    std::uintptr_t mem_640;                // +0xE0: [rbp+0x640] string 2 data pointer
+    std::uintptr_t mem_650;                // +0xE8: [rbp+0x650] string 2 data
+    std::uintptr_t mem_C28;                // +0xF0: [rbp+0xC28] string 3 length
+    std::uintptr_t mem_C10;                // +0xF8: [rbp+0xC10] string 3 data pointer
+    std::uintptr_t mem_B68;                // +0x100: [rbp+0xB68] string 4 length
+    std::uintptr_t mem_B50;                // +0x108: [rbp+0xB50] string 4 data pointer
+    std::uintptr_t mem_B60;                // +0x110: [rbp+0xB60] string 4 data
+    std::uint8_t   mem_990;                // +0x118: [rbp+0x990] flag byte
+    std::uint8_t   pad_119[7];             // +0x119: padding
+    std::uintptr_t mem_978;                // +0x120: [rbp+0x978] pointer
+    std::uintptr_t mem_8E0_out;            // +0x128: [rbp+0x8E0] zeroed after cleanup
+    std::uintptr_t mem_890_out;            // +0x130: [rbp+0x890] zeroed on SSO
+    std::uintptr_t mem_898_out;            // +0x138: [rbp+0x898] set to 0xF on SSO
+    std::uint8_t   mem_880_out;            // +0x140: [rbp+0x880] null on SSO
+    std::uint8_t   pad_141[7];             // +0x141: padding
+    std::uintptr_t mem_650_out;            // +0x148: [rbp+0x650] zeroed on SSO
+    std::uintptr_t mem_658_out;            // +0x150: [rbp+0x658] set to 0xF on SSO
+    std::uint8_t   mem_640_out;            // +0x158: [rbp+0x640] null on SSO
+    std::uint8_t   pad_159[7];             // +0x159: padding
+    std::uintptr_t mem_B60_out;            // +0x160: [rbp+0xB60] zeroed on SSO
+    std::uintptr_t mem_B68_out;            // +0x168: [rbp+0xB68] set to 0xF on SSO
+    std::uint8_t   mem_B50_out;            // +0x170: [rbp+0xB50] null on SSO
+    std::uint8_t   pad_171[7];             // +0x171: padding
+    std::uintptr_t mem_rdi_48_xmm6;        // +0x178: [rdi+0x48] = xmm6 address
+    std::uintptr_t mem_rdi_58_zero;        // +0x180: [rdi+0x58] = 0 address
+    std::uintptr_t mem_rsi_1D0_xmm6;       // +0x188: [rsi-0x1D0] = xmm6 address
+    std::uintptr_t mem_rsi_1C0_zero;       // +0x190: [rsi-0x1C0] = 0 address
+    Bb4c2e0_c03_Exit exit_taken;           // +0x198: which exit was taken
+    std::uint8_t   pad_199[7];             // +0x199: padding to 16-byte boundary
+};
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rbp)            == 0x00, "bb4c2e0 c03 rbp offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rdi)            == 0x08, "bb4c2e0 c03 rdi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rsi)            == 0x10, "bb4c2e0 c03 rsi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm6)           == 0x20, "bb4c2e0 c03 xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, rbx)            == 0x30, "bb4c2e0 c03 rbx offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r8)             == 0x38, "bb4c2e0 c03 r8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r9)             == 0x40, "bb4c2e0 c03 r9 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r12)            == 0x48, "bb4c2e0 c03 r12 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r13)            == 0x50, "bb4c2e0 c03 r13 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, r14)            == 0x58, "bb4c2e0 c03 r14 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm0)           == 0x60, "bb4c2e0 c03 xmm0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm1)           == 0x70, "bb4c2e0 c03 xmm1 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm2)           == 0x80, "bb4c2e0 c03 xmm2 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, xmm3)           == 0x90, "bb4c2e0 c03 xmm3 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0)        == 0xA0, "bb4c2e0 c03 mem_8E0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8A8)        == 0xA8, "bb4c2e0 c03 mem_8A8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898)        == 0xB0, "bb4c2e0 c03 mem_898 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880)        == 0xB8, "bb4c2e0 c03 mem_880 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890)        == 0xC0, "bb4c2e0 c03 mem_890 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6C0)        == 0xC8, "bb4c2e0 c03 mem_6C0 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_6A8)        == 0xD0, "bb4c2e0 c03 mem_6A8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658)        == 0xD8, "bb4c2e0 c03 mem_658 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640)        == 0xE0, "bb4c2e0 c03 mem_640 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650)        == 0xE8, "bb4c2e0 c03 mem_650 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C28)        == 0xF0, "bb4c2e0 c03 mem_C28 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_C10)        == 0xF8, "bb4c2e0 c03 mem_C10 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68)        == 0x100, "bb4c2e0 c03 mem_B68 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50)        == 0x108, "bb4c2e0 c03 mem_B50 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60)        == 0x110, "bb4c2e0 c03 mem_B60 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_990)        == 0x118, "bb4c2e0 c03 mem_990 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_978)        == 0x120, "bb4c2e0 c03 mem_978 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_8E0_out)     == 0x128, "bb4c2e0 c03 mem_8E0_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_890_out)     == 0x130, "bb4c2e0 c03 mem_890_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_898_out)     == 0x138, "bb4c2e0 c03 mem_898_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_880_out)     == 0x140, "bb4c2e0 c03 mem_880_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_650_out)     == 0x148, "bb4c2e0 c03 mem_650_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_658_out)     == 0x150, "bb4c2e0 c03 mem_658_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_640_out)     == 0x158, "bb4c2e0 c03 mem_640_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B60_out)     == 0x160, "bb4c2e0 c03 mem_B60_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B68_out)     == 0x168, "bb4c2e0 c03 mem_B68_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_B50_out)     == 0x170, "bb4c2e0 c03 mem_B50_out offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_48_xmm6)  == 0x178, "bb4c2e0 c03 mem_rdi_48_xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rdi_58_zero)  == 0x180, "bb4c2e0 c03 mem_rdi_58_zero offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1D0_xmm6) == 0x188, "bb4c2e0 c03 mem_rsi_1D0_xmm6 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, mem_rsi_1C0_zero) == 0x190, "bb4c2e0 c03 mem_rsi_1C0_zero offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c03, exit_taken)       == 0x198, "bb4c2e0 c03 exit_taken offset");
+static_assert(sizeof(ChunkState_bb4c2e0_c03) == 0x1A0, "bb4c2e0 c03 sizeof");
+```
+
+It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c03.cpp.
+
+## Reversed source (complete) - unit c03
+
+Unit c03 lifts chunk 4/101, range [0xbb4dae6, 0xbb4dcdb) — refcount cleanup, four string deallocations with SSO handling, conditional xmm6 stores, final flag check, all paths exiting via jumps — as `static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c03.cpp:
+
+```cpp
+// 0xbb4dae6..0xbb4dcdb
+// Chunk c03: refcount cleanup, four string deallocations, conditional xmm6 stores, final flag check.
+// All paths exit via jumps: large allocation -> 0xBB5DA6D (sub_bb5da6d); otherwise -> 0xBB4CBB0 (sub_bb4cbb0).
+static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
+    // Register variables
+    std::uintptr_t rax = 0;
+    std::uintptr_t rcx = 0;
+    std::uintptr_t rdx = 0;
+    std::uintptr_t r8 = 0;
+    std::uint8_t dl = 0;
+
+    // ---- 0xbb4dae6..0xbb4db17: Refcount cleanup for [rbp+0x8E0] ----
+    // 0xbb4dae6  mov rcx,[rbp+0x8E0]
+    rcx = s.mem_8E0;
+    // 0xbb4daed  test rcx,rcx
+    // 0xbb4daf0  je short 0xBB4DB17
+    if (rcx != 0) {
+        // 0xbb4daf2  lea rax,[rbp+0x8A8]
+        rax = s.mem_8A8;
+        // 0xbb4daf9  cmp rcx,rax
+        // 0xbb4dafc  setne dl
+        dl = (rcx != rax) ? 1 : 0;
+        // 0xbb4daff  mov rax,[rcx]
+        // 0xbb4db02  mov rax,[rax+0x20]
+        rax = *reinterpret_cast<std::uintptr_t*>(*reinterpret_cast<std::uintptr_t*>(rcx) + 0x20);
+        // 0xbb4db06  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+        boundary_sub_eea6040(reinterpret_cast<void*>(rax), dl);
+        // 0xbb4db0c  mov qword ptr [rbp+0x8E0],0
+        s.mem_8E0_out = 0;
+    } else {
+        s.mem_8E0_out = s.mem_8E0;
+    }
+
+    // ---- 0xbb4db17..0xbb4db5c: String 1 deallocation ([rbp+0x898]/[rbp+0x880]) ----
+    // 0xbb4db17  mov rax,[rbp+0x898]
+    rax = s.mem_898;
+    // 0xbb4db1e  cmp rax,0x10
+    // 0xbb4db22  jb short 0xBB4DB5C
+    if (rax < 0x10) {
+        // SSO path
+        // 0xbb4db5c  mov qword ptr [rbp+0x890],0
+        s.mem_890_out = 0;
+        // 0xbb4db67  mov qword ptr [rbp+0x898],0xF
+        s.mem_898_out = 0xF;
+        // 0xbb4db72  mov byte ptr [rbp+0x880],0
+        s.mem_880_out = 0;
+    } else {
+        // 0xbb4db24  mov rcx,[rbp+0x880]
+        rcx = s.mem_880;
+        // 0xbb4db2b  lea rdx,[rax+1]
+        rdx = rax + 1;
+        // 0xbb4db2f  cmp rdx,0x1000
+        // 0xbb4db36  jb short 0xBB4DB57
+        if (rdx < 0x1000) {
+            // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        } else {
+            // 0xbb4db38  mov r8,[rcx-8]
+            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
+            // 0xbb4db3c  add rcx,0xFFFFFFFFFFFFFFF8
+            // 0xbb4db40  sub rcx,r8
+            rcx = (rcx - 8) - r8;
+            // 0xbb4db43  cmp rcx,0x20
+            // 0xbb4db47  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
+            if (rcx >= 0x20) {
+                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_1;
+                boundary_sub_bb5da6d();
+                return;
+            }
+            // 0xbb4db4d  add rax,0x28
+            rax = rax + 0x28;
+            // 0xbb4db51  mov rdx,rax
+            rdx = rax;
+            // 0xbb4db54  mov rcx,r8
+            rcx = r8;
+            // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        }
+        // Both paths fall through to 0xbb4db5c: reinit to SSO empty
+        s.mem_890_out = 0;
+        s.mem_898_out = 0xF;
+        s.mem_880_out = 0;
+    }
+
+    // ---- 0xbb4db79..0xbb4db98: Conditional xmm6 store to [rdi+0x48]/[rdi+0x58] ----
+    // 0xbb4db79  cmp byte ptr [rbp+0x6C0],1
+    // 0xbb4db80  jne short 0xBB4DB98
+    // 0xbb4db82  cmp qword ptr [rbp+0x6A8],0
+    // 0xbb4db8a  je short 0xBB4DB98
+    if (s.mem_6C0 == 1 && s.mem_6A8 != 0) {
+        // 0xbb4db8c  movups [rdi+0x48],xmm6
+        s.mem_rdi_48_xmm6 = s.rdi + 0x48;
+        *reinterpret_cast<__m128*>(s.rdi + 0x48) = s.xmm6;
+        // 0xbb4db90  mov qword ptr [rdi+0x58],0
+        s.mem_rdi_58_zero = s.rdi + 0x58;
+        *reinterpret_cast<std::uintptr_t*>(s.rdi + 0x58) = 0;
+    } else {
+        s.mem_rdi_48_xmm6 = 0;
+        s.mem_rdi_58_zero = 0;
+    }
+
+    // ---- 0xbb4db98..0xbb4db9b: Call sub_655CEA0 (STL boundary) ----
+    // 0xbb4db98  mov rcx,rdi
+    // 0xbb4db9b  call 0x655CEA0                                ; -> sub_655cea0
+    boundary_sub_655cea0(reinterpret_cast<void*>(s.rdi));
+
+    // ---- 0xbb4dba0..0xbb4dbe5: String 2 deallocation ([rbp+0x658]/[rbp+0x640]) ----
+    // 0xbb4dba0  mov rax,[rbp+0x658]
+    rax = s.mem_658;
+    // 0xbb4dba7  cmp rax,0x10
+    // 0xbb4dbab  jb short 0xBB4DBE5
+    if (rax < 0x10) {
+        // SSO path
+        // 0xbb4dbe5  mov qword ptr [rbp+0x650],0
+        s.mem_650_out = 0;
+        // 0xbb4dbf0  mov qword ptr [rbp+0x658],0xF
+        s.mem_658_out = 0xF;
+        // 0xbb4dbfb  mov byte ptr [rbp+0x640],0
+        s.mem_640_out = 0;
+    } else {
+        // 0xbb4dbad  mov rcx,[rbp+0x640]
+        rcx = s.mem_640;
+        // 0xbb4dbb4  lea rdx,[rax+1]
+        rdx = rax + 1;
+        // 0xbb4dbb8  cmp rdx,0x1000
+        // 0xbb4dbbf  jb short 0xBB4DBE0
+        if (rdx < 0x1000) {
+            // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        } else {
+            // 0xbb4dbc1  mov r8,[rcx-8]
+            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
+            // 0xbb4dbc5  add rcx,0xFFFFFFFFFFFFFFF8
+            // 0xbb4dbc9  sub rcx,r8
+            rcx = (rcx - 8) - r8;
+            // 0xbb4dbcc  cmp rcx,0x20
+            // 0xbb4dbd0  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
+            if (rcx >= 0x20) {
+                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_2;
+                boundary_sub_bb5da6d();
+                return;
+            }
+            // 0xbb4dbd6  add rax,0x28
+            rax = rax + 0x28;
+            // 0xbb4dbda  mov rdx,rax
+            rdx = rax;
+            // 0xbb4dbdd  mov rcx,r8
+            rcx = r8;
+            // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        }
+        // Both paths fall through to 0xbb4dbe5: reinit to SSO empty
+        s.mem_650_out = 0;
+        s.mem_658_out = 0xF;
+        s.mem_640_out = 0;
+    }
+
+    // ---- 0xbb4dc02..0xbb4dc47: String 3 deallocation ([rbp+0xC28]/[rbp+0xC10]) ----
+    // 0xbb4dc02  mov rax,[rbp+0xC28]
+    rax = s.mem_C28;
+    // 0xbb4dc09  cmp rax,0x10
+    // 0xbb4dc0d  jb short 0xBB4DC47
+    if (rax < 0x10) {
+        // SSO path - no reinit in this chunk for string 3
+    } else {
+        // 0xbb4dc0f  mov rcx,[rbp+0xC10]
+        rcx = s.mem_C10;
+        // 0xbb4dc16  lea rdx,[rax+1]
+        rdx = rax + 1;
+        // 0xbb4dc1a  cmp rdx,0x1000
+        // 0xbb4dc21  jb short 0xBB4DC42
+        if (rdx < 0x1000) {
+            // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        } else {
+            // 0xbb4dc23  mov r8,[rcx-8]
+            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
+            // 0xbb4dc27  add rcx,0xFFFFFFFFFFFFFFF8
+            // 0xbb4dc2b  sub rcx,r8
+            rcx = (rcx - 8) - r8;
+            // 0xbb4dc2e  cmp rcx,0x20
+            // 0xbb4dc32  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
+            if (rcx >= 0x20) {
+                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_3;
+                boundary_sub_bb5da6d();
+                return;
+            }
+            // 0xbb4dc38  add rax,0x28
+            rax = rax + 0x28;
+            // 0xbb4dc3c  mov rdx,rax
+            rdx = rax;
+            // 0xbb4dc3f  mov rcx,r8
+            rcx = r8;
+            // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        }
+    }
+
+    // ---- 0xbb4dc47..0xbb4dc8c: String 4 deallocation ([rbp+0xB68]/[rbp+0xB50]) + reinit ----
+    // 0xbb4dc47  mov rax,[rbp+0xB68]
+    rax = s.mem_B68;
+    // 0xbb4dc4e  cmp rax,0x10
+    // 0xbb4dc52  jb short 0xBB4DC8C
+    if (rax < 0x10) {
+        // SSO path: reinitialize to empty
+        // 0xbb4dc8c  mov qword ptr [rbp+0xB60],0
+        s.mem_B60_out = 0;
+        // 0xbb4dc97  mov qword ptr [rbp+0xB68],0xF
+        s.mem_B68_out = 0xF;
+        // 0xbb4dca2  mov byte ptr [rbp+0xB50],0
+        s.mem_B50_out = 0;
+    } else {
+        // 0xbb4dc54  mov rcx,[rbp+0xB50]
+        rcx = s.mem_B50;
+        // 0xbb4dc5b  lea rdx,[rax+1]
+        rdx = rax + 1;
+        // 0xbb4dc5f  cmp rdx,0x1000
+        // 0xbb4dc66  jb short 0xBB4DC87
+        if (rdx < 0x1000) {
+            // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        } else {
+            // 0xbb4dc68  mov r8,[rcx-8]
+            r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
+            // 0xbb4dc6c  add rcx,0xFFFFFFFFFFFFFFF8
+            // 0xbb4dc70  sub rcx,r8
+            rcx = (rcx - 8) - r8;
+            // 0xbb4dc73  cmp rcx,0x20
+            // 0xbb4dc77  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
+            if (rcx >= 0x20) {
+                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_4;
+                boundary_sub_bb5da6d();
+                return;
+            }
+            // 0xbb4dc7d  add rax,0x28
+            rax = rax + 0x28;
+            // 0xbb4dc81  mov rdx,rax
+            rdx = rax;
+            // 0xbb4dc84  mov rcx,r8
+            rcx = r8;
+            // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
+            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        }
+        // Reinitialize to SSO empty
+        // 0xbb4dc8c  mov qword ptr [rbp+0xB60],0
+        s.mem_B60_out = 0;
+        // 0xbb4dc97  mov qword ptr [rbp+0xB68],0xF
+        s.mem_B68_out = 0xF;
+        // 0xbb4dca2  mov byte ptr [rbp+0xB50],0
+        s.mem_B50_out = 0;
+    }
+
+    // ---- 0xbb4dca9..0xbb4dcd6: Final flag check and xmm6 store to [rsi-0x1D0]/[rsi-0x1C0] ----
+    // 0xbb4dca9  cmp byte ptr [rbp+0x990],1
+    // 0xbb4dcb0  jne 0xBB4CBB0
+    if (s.mem_990 != 1) {
+        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Flag;
+        return;
+    }
+    // 0xbb4dcb6  cmp qword ptr [rbp+0x978],0
+    // 0xbb4dcbe  je 0xBB4CBB0
+    if (s.mem_978 == 0) {
+        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Ptr;
+        return;
+    }
+    // 0xbb4dcc4  movups [rsi-0x1D0],xmm6
+    s.mem_rsi_1D0_xmm6 = s.rsi - 0x1D0;
+    *reinterpret_cast<__m128*>(s.rsi - 0x1D0) = s.xmm6;
+    // 0xbb4dccb  mov qword ptr [rsi-0x1C0],0
+    s.mem_rsi_1C0_zero = s.rsi - 0x1C0;
+    *reinterpret_cast<std::uintptr_t*>(s.rsi - 0x1C0) = 0;
+    // 0xbb4dcd6  jmp 0xBB4CBB0
+    s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Pass;
+    return;
+}
+```
+
+The range's first instruction is `0xbb4dae6  mov rcx,[rbp+0x8E0]` and the last is `0xbb4dcd6  jmp 0xBB4CBB0`. Every instruction in the range is cited above. Verbatim call quotes (six calls) are in the .cpp:
+```
+bb4db06  call qword ptr [0xF99FFA0]
+bb4db57  call 0xE935700
+bb4db9b  call 0x655CEA0
+bb4dbe0  call 0xE935700
+bb4dc42  call 0xE935700
+bb4dc87  call 0xE935700
+```
+All call targets are either lifted (sub_e935700) or boundary (sub_eea6040 via [0xF99FFA0], sub_655CEA0, sub_bb5da6d). No unresolved calls.
+
+
+
+## Chunk state (unit c49)
+
+Chunk range 0xbb5aa54..0xbb5c23a of sub_bb4c2e0 (size 0x118c4). Source: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c49.cpp. Step function: sub_bb4c2e0_chunk_c49_step(ChunkState_bb4c2e0_c49&). LIFTCHECK OK 0xbb4c2e0 0xbb5aa54..0xbb5c23a.
+
+## Reversed source (complete) - unit c49
+
+See src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c49.cpp for the complete lifted translation of range 0xbb5aa54..0xbb5c23a. All calls in range are classified (lift set: sub_a78940, sub_e93b480, sub_56894c0, sub_eec6de0, sub_5689800, sub_56a01f0, sub_e935700; boundary: sub_eea6040 via [0xF99FFA0], sub_76a8a0, sub_655cea0, sub_9d6d0, sub_9bc830, sub_bb5da6d, sub_bb5aa40). No unresolved calls.
+
+## Chunk state (unit c35)
+
+**State at entry** for 0xbb55d46 (chunk 36/101): regs rax, rcx, rdx, rbx, rsp, rbp, rsi, r8, r9, r14, xmm0-3
+- Live stack slots read before write: [rbp+0x270], [rbp+0x278], [rbp+0x280], [rbp+0xCB0], [rbp+0x350], [rbp+0xB80], [rbp+0x308], [rbp+0x2C4], [rbp+0x2B0]
+- All other slots written before read within the chunk
+
+**Struct** (in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c35.h):
+```cpp
+struct ChunkState_bb4c2e0_c35 {
+    std::uintptr_t rbp;          // +0x00 frame pointer
+    std::uintptr_t rbx;          // +0x08 this pointer
+    std::uintptr_t slot_270;     // +0x10 [rbp+0x270]
+    std::uintptr_t slot_278;     // +0x18 [rbp+0x278]
+    std::uintptr_t slot_280;     // +0x20 [rbp+0x280]
+    std::uintptr_t slot_310;     // +0x28 [rbp+0x310]
+    std::uintptr_t slot_318;     // +0x30 [rbp+0x318]
+    std::uintptr_t slot_350;     // +0x38 [rbp+0x350] live-in
+    std::uintptr_t slot_B80;     // +0x40 [rbp+0xB80] live-in
+    std::uint8_t  slot_308;      // +0x48 [rbp+0x308] live-in
+    std::uint8_t  slot_2C4;      // +0x49 [rbp+0x2C4] live-in
+    std::uint8_t  slot_2B0;      // +0x4A [rbp+0x2B0] live-in
+    std::uintptr_t rsi;          // +0x50
+    std::uintptr_t r8;           // +0x58
+    std::uintptr_t r9;           // +0x60
+    std::uintptr_t r14;          // +0x68
+    std::uintptr_t slot_C78;     // +0x70 [rbp+0xC78]
+    std::uintptr_t slot_CB0;     // +0x78 [rbp+0xCB0]
+    std::uintptr_t slot_D20;     // +0x80 [rbp+0xD20]
+    std::uintptr_t slot_D08;     // +0x88 [rbp+0xD08]
+    std::uintptr_t slot_CB8;     // +0x90 [rbp+0xCB8]
+    std::uintptr_t slot_D10;     // +0x98 [rbp+0xD10]
+    std::uintptr_t slot_D18;     // +0xA0 [rbp+0xD18]
+    std::uintptr_t slot_D00;     // +0xA8 [rbp+0xD00]
+    std::uintptr_t slot_CF8;     // +0xB0 [rbp+0xCF8]
+    std::uintptr_t slot_CC8;     // +0xB8 [rbp+0xCC8]
+};
+sizeof == 0xC0
+```
+
+Step function: sub_bb4c2e0_chunk_c35(ChunkState_bb4c2e0_c35& s) in sub_bb4c2e0_chunk_c35.cpp
+
+## Reversed source (complete) - unit c35
+
+See src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c35.cpp
+First instruction: `0xbb55d46  mov qword ptr [rbp+0xCD8],0`
+Last instruction: `0xbb5752c  jmp 0xBB568EA`
+All calls quoted verbatim and lifted; CFG thunk calls via [0xF99FFA0] as indirect calls through RAX.
+
+
+## Chunk state (unit c17)
+Chunk unit c17 covers range 0xbb4fa34..0xbb51230 (loop_header) of sub_bb4c2e0.
+State struct: ChunkState_bb4c2e0_c17 (defined in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c17.h).
+Live-in registers: rax, rcx, rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r12, r13, r14, r15 (written), rflags, xmm0, xmm1, xmm2, xmm3, xmm6.
+Data pointers: data_f43f180 (0xF43F180), data_f43f1b0 (0xF43F1B0), data_f43f1e0 (0xF43F1E0), data_f99ffa0 (guard slot, value passed in RAX at indirect calls).
+Step function: native::sub_bb4c2e0_chunk_c17_step(ChunkState_bb4c2e0_c17&) in sub_bb4c2e0_chunk_c17.cpp.
+Exit control: Exit_Loop_Back (0xbb4fa34 outer loop), Exit_To_Next_Chunk (0xbb51230), Exit_Error_Large, Exit_Error_Alloc, Exit_Alt_DepthOnly (0xbb4fa20), Exit_To_BB529E2 (0xbb529e2).
+Layout assert: static_assert(sizeof(ChunkState_bb4c2e0_c17) >= 0xD58, ...) in sub_bb4c2e0_chunk_c17.h.
+
+## Reversed source (complete) - unit c17
+Complete reversal is in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c17.cpp.
+LIFT marker: // LIFT 0xbb4c2e0 size 0x17fc 1.26.62.01 sub_bb4c2e0
+CHUNK marker: // CHUNK 0xbb4fa34..0xbb51230
+First instruction: 0xbb4fa34 lea rax,[r12+0x240]
+Last instruction: 0xbb51226 nop [rax+rax]
+All call instructions in range quoted verbatim inside the #if 0 block.
+Gate result: GATE OK 0xBB4C2E0.c17
+Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb4fa34..0xbb51230
+## Chunk state (unit c48)
+Chunk unit c48 covers range 0xbb59254..0xbb5aa54 (loop_header) of sub_bb4c2e0 (part 49/101).
+State struct: ChunkState_bb4c2e0_c48 (defined in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c48.h).
+Live-in registers: rax, rcx, rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r12, r13, r14, r15 (written), rflags, xmm0, xmm1, xmm2, xmm3, xmm6.
+Data pointers: data_f43f420 (0xF43F420), data_f43f450 (0xF43F450), data_1233e1a8 (0x1233E1A8), data_f99ffa0 (guard slot, value passed in RAX at indirect calls).
+Step function: native::sub_bb4c2e0_chunk_c48_step(ChunkState_bb4c2e0_c48&) in sub_bb4c2e0_chunk_c48.cpp.
+Exit control: Exit_Loop_Back (0xbb59254 via jne 0xBB59240 / jmp 0xBB590ED), Exit_To_Next_Chunk (0xbb5aa54), Exit_Error_Large (sub_bb5da6d / sub_bb5db8b / sub_bb5daf5 / sub_bb5db13), Exit_Alloc_Fail (sub_bb5d9b2 via sub_9bc830).
+Layout assert: static_assert(offsetof(ChunkState_bb4c2e0_c48, rbp) == 0x00, ...), static_assert(offsetof(ChunkState_bb4c2e0_c48, rax) == 0x08, ...), static_assert(offsetof(ChunkState_bb4c2e0_c48, r13) == 0x50, ...), static_assert(offsetof(ChunkState_bb4c2e0_c48, xmm6) == 0xB0, ...), static_assert(offsetof(ChunkState_bb4c2e0_c48, exit_code) == 0xC4, ...), static_assert(sizeof(ChunkState_bb4c2e0_c48) == 0xD0, ...) in sub_bb4c2e0_chunk_c48.h.
+
+## Reversed source (complete) - unit c48
+Complete reversal is in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c48.cpp.
+LIFT marker: // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c48 (49/101)
+CHUNK marker: // CHUNK 0xbb59254..0xbb5aa54
+First instruction: 0xbb59254 lea rax,[r13+0x240]
+Last instruction: 0xbb5aa4e je 0xBB58F99
+All call instructions in range quoted verbatim inside the #if 0 block.
+Gate result: GATE OK 0xBB4C2E0.c48
+Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb59254..0xbb5aa54

@@ -3,6 +3,9 @@
 #include "client/features/render/native/helpers/sub_1a2440.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
+#include <cstdint>
+#include <cstddef>
+
 
 namespace native::helpers {
 
@@ -43,17 +46,11 @@ static_assert(offsetof(sub_1a2440_rcx, str5_count) == 0xc0, "str5_count");
 
 // Shared terminal fail path (0x1a265c..0x1a2676): zero ecx/edx/r8d/r9d, then call the
 // imported fail handler through its data slot; the int3 that follows never returns.
-// 0x1a265c  mov qword ptr [rsp+0x20],0
-// 0x1a2665  xor ecx,ecx
-// 0x1a2667  xor edx,edx
-// 0x1a2669  xor r8d,r8d
-// 0x1a266c  xor r9d,r9d
-// 0x1a266f  call qword ptr [0xF9A8C78]
-// 0x1a2675  int3
-static void fail_1a265c() {
+[[noreturn]] static void fail_1a265c() {
     using FailFn = void (__cdecl*)(void*, void*, void*, void*);
     native::gameData<FailFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);
-    __assume(false); // 0x1a2675 int3: the fail handler does not return
+    for (;;) { // 0x1a2675 int3: the imported fail handler does not return
+    }
 }
 
 // Ranges: every instruction of [0x1a2440, 0x1a2676) is covered by a block range comment,
@@ -74,17 +71,20 @@ void sub_1a2440(void* self) {
     // 0x1a2488..0x1a248d: basic block 4 (call sub_e935700)
     {
         void* buf = s->str5_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str5:
@@ -103,17 +103,20 @@ reset_str5:
     // 0x1a24ea..0x1a24ef: basic block 9
     {
         void* buf = s->str4_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str4:
@@ -132,17 +135,20 @@ reset_str4:
     // 0x1a2549..0x1a254e: basic block 14
     {
         void* buf = s->str3_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str3:
@@ -161,17 +167,20 @@ reset_str3:
     // 0x1a259f..0x1a25a4: basic block 19
     {
         void* buf = s->str2_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str2:
@@ -190,17 +199,20 @@ reset_str2:
     // 0x1a25ee..0x1a25f3: basic block 24
     {
         void* buf = s->str1_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str1:
@@ -219,17 +231,20 @@ reset_str1:
     // 0x1a263d..0x1a2642: basic block 29
     {
         void* buf = s->str0_ptr;
-        void* arg;
+        std::uint64_t ptr;
+        std::uint64_t size;
         if (cnt + 1 < 0x1000) {
-            arg = buf;
+            ptr = reinterpret_cast<std::uint64_t>(buf);
+            size = cnt + 1;
         } else {
             std::uint64_t hdr = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(buf) - 8);
             if (reinterpret_cast<std::uintptr_t>(buf) - 8 - hdr >= 0x20) {
                 fail_1a265c();
             }
-            arg = reinterpret_cast<void*>(hdr);
+            ptr = hdr;
+            size = cnt + 0x28;
         }
-        ::native::sub_e935700(arg);
+        native::sub_e935700(ptr, size);
     }
 
 reset_str0:

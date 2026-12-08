@@ -1,217 +1,233 @@
-// LIFT 0xe82dcc0 size 0x1cf 1.26.62.01
-// CHUNK 0xe82dcc0..0xe82de8f
+// LIFT 0xe82dcc0 size 0x1cf 1.26.62.01 D3D12 draw executor wrapper
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e82dcc0.h"
 
-namespace native::d3d12 {
+#include <cstdint>
+#include <intrin.h>
+
+namespace native {
 
 namespace {
 
-// Boundary callees (not in lift set) - net effect via native::Boundary wrappers
-//   0xe82de61: call qword ptr [0xF99FFA0]   ; slot 0xF99FFA0 holds sub_eea6040 (`jmp rax`), so the call goes to RAX = [field30 + 0xD0]
-//   0xe82de89: call 0xE951550               ; -> sub_e951550 (__report_gsfailure style, noreturn)
+// 0xe951550: __security_check_cookie (crt boundary, noreturn on failure) [V].
+// Called at 0xe82de89 with rcx = the cookie value that failed the /GS check.
+native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
 
 } // namespace
 
-// Exact x64 Microsoft ABI signature matching the original
-extern "C" void sub_e82dcc0(void* a0, void* a1, std::uint32_t a2, void* a3) {
-    // Stack frame: 0x50 bytes, with cookie at [rsp+0x48]
-    std::uint64_t cookie = native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uint64_t>(&cookie);
+namespace d3d12 {
 
+extern "C" void sub_e82dcc0(void* a0, void* a1, std::uint32_t a2)
+{
+    // 0xe82dcc0..0xe82dce4: prologue (push rsi; sub rsp,0x50; /GS cookie cookie^rsp at [rsp+0x48]);
+    // a0=rcx, a1=rdx, a2=r8d; r9 is clobbered at 0xe82dcdf before any use, so it is not a parameter.
     const Arg0Layout* arg0 = static_cast<const Arg0Layout*>(a0);
     Arg1Layout* arg1 = static_cast<Arg1Layout*>(a1);
-    std::uint32_t value = a2;
-    (void)a3; // initially [a1+0x30] in R9, but R9 is overwritten before use
+    const std::uint32_t value = a2;
 
-    std::uint16_t idx = arg0->index;
-    std::uint8_t flag = arg0->flag;
+    std::uint16_t idx = 0;
+    std::uint8_t flag = 0;
+    std::uint32_t bitmapIdx = 0;
+    std::uint64_t bitmap = 0;
+    std::uint64_t bit = 0;
+    std::uint32_t oldValue = 0;
+    void* base = nullptr;
+    void* ptr = nullptr;
+    CallArgs args{};
+    std::uintptr_t cookieSlot = 0;
+    const std::uintptr_t cookieStored =
+        native::gameData<std::uintptr_t>(0x1230A0C0u) ^
+        reinterpret_cast<std::uintptr_t>(&cookieSlot);
 
-    // Helper lambdas for array access via pointer arithmetic
-    auto get_status248 = [arg1](std::uint16_t i) -> std::uint32_t& {
-        return *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(arg1) + 0x248 + i * 4);
-    };
-    auto get_value24C = [arg1](std::uint16_t i) -> std::uint32_t& {
-        return *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(arg1) + 0x24C + i * 4);
-    };
-    auto get_array8248 = [arg1](std::uint16_t i) -> std::uint16_t& {
-        return *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(arg1) + 0x8248 + i * 2);
-    };
-    auto get_statusA458 = [arg1](std::uint16_t i) -> std::uint32_t& {
-        return *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(arg1) + 0xA458 + i * 4);
-    };
-    auto get_valueA45C = [arg1](std::uint16_t i) -> std::uint32_t& {
-        return *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(arg1) + 0xA45C + i * 4);
-    };
-    auto get_array12458 = [arg1](std::uint16_t i) -> std::uint16_t& {
-        return *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(arg1) + 0x12458 + i * 2);
-    };
-
-    // CallArgs declared at function scope to avoid goto initialization issues
-    CallArgs args;
-
-    if (flag == 1) {
-        // 0xe82dce5..0xe82dd31: set 0 (flag == 1): bitmap48/0x24C/0x248/0x8248, field38, idx*0x78
-        if (idx > 0xFFF) {
-            goto loc_e82de67;
-        }
-        std::uint32_t bitmapIdx = idx >> 6;
-        std::uint64_t bitmap = arg1->bitmap48[bitmapIdx];
-        std::uint64_t bit = std::uint64_t(1) << (idx & 63);
-        if ((bitmap & bit) != 0) {
-            goto loc_e82dd97;
-        }
-        std::uint32_t prevValue;
-        prevValue = get_value24C(idx);
-        if (prevValue != value) {
-            // 0xe82de03 path
-            {
-                get_value24C(idx) = value;
-                void* base0 = arg1->field38;
-                std::uint64_t offset0 = static_cast<std::uint64_t>(idx) * 0x78;
-                void* ptr0 = *reinterpret_cast<void**>(reinterpret_cast<char*>(base0) + offset0);
-
-                args.mode = 0;
-                args.ptr = ptr0;
-                args.unk38 = 0xFFFFFFFF;
-                args.prevValue = prevValue;
-                args.newValue = value;
-                goto loc_e82de4a_call;
-            }
-        }
-        if (value != 8) {
-            goto loc_e82de67;
-        }
-        {
-            void* base = arg1->field38;
-            std::uint64_t offset = static_cast<std::uint64_t>(idx) * 0x78;
-            void* ptr = *reinterpret_cast<void**>(reinterpret_cast<char*>(base) + offset);
-
-            // mode = 2; unk38/prevValue/newValue stay whatever the stack holds (as in the listing)
-            args.mode = 2;
-            args.ptr = ptr;
-            goto loc_e82de4a_call;
-        }
-
-    loc_e82dd97:
-        // 0xe82dd97..0xe82ddc5: bitmap was set, add to array
-        {
-            arg1->bitmap48[bitmapIdx] |= bit;
-            std::uint16_t counter = arg1->field40;
-            get_array8248(counter) = idx;
-            counter++;
-            arg1->field40 = counter;
-            get_status248(idx) = value;
-            get_value24C(idx) = value;
-            goto loc_e82de67;
-        }
-
-    } else {
-        // 0xe82dd33..: set 1 (flag != 1): bitmapA258/0xA45C/0xA458/0x12458, fieldA248, idx<<7
-        if (idx > 0xFFF) {
-            goto loc_e82de67;
-        }
-        std::uint32_t bitmapIdx = idx >> 6;
-        std::uint64_t bitmap = arg1->bitmapA258[bitmapIdx];
-        std::uint64_t bit = std::uint64_t(1) << (idx & 63);
-        if ((bitmap & bit) != 0) {
-            goto loc_e82ddca;
-        }
-        std::uint32_t prevValue;
-        prevValue = get_valueA45C(idx);
-        if (prevValue != value) {
-            // 0xe82de15 path
-            {
-                get_valueA45C(idx) = value;
-                void* base1 = arg1->fieldA248;
-                std::uint64_t offset1 = static_cast<std::uint64_t>(idx) << 7;
-                void* ptr1 = *reinterpret_cast<void**>(reinterpret_cast<char*>(base1) + offset1);
-
-                args.mode = 0;
-                args.ptr = ptr1;
-                args.unk38 = 0xFFFFFFFF;
-                args.prevValue = prevValue;
-                args.newValue = value;
-                goto loc_e82de4a_call;
-            }
-        }
-        if (value != 8) {
-            goto loc_e82de67;
-        }
-        {
-            void* base = arg1->fieldA248;
-            std::uint64_t offset = static_cast<std::uint64_t>(idx) << 7;
-            void* ptr = *reinterpret_cast<void**>(reinterpret_cast<char*>(base) + offset);
-
-            // mode = 2; unk38/prevValue/newValue stay whatever the stack holds (as in the listing)
-            args.mode = 2;
-            args.ptr = ptr;
-            goto loc_e82de4a_call;
-        }
-
-    loc_e82ddca:
-        // 0xe82ddca..0xe82de01: bitmap was set, add to array
-        {
-            arg1->bitmapA258[bitmapIdx] |= bit;
-            std::uint16_t counter1 = arg1->fieldA250;
-            get_array12458(counter1) = idx;
-            counter1++;
-            arg1->fieldA250 = counter1;
-            get_statusA458(idx) = value;
-            get_valueA45C(idx) = value;
-            goto loc_e82de67;
-        }
+    // 0xe82dcd4..0xe82dce4: flag = byte [a0+0x13] compared to 1; idx = u16 [a0+0xA]; r9 = [a1+0x30] (dead)
+    flag = arg0->flag;                              // 0xe82dcd4  cmp byte ptr [rcx+0x13],1
+    idx = arg0->index;                              // 0xe82dcd8  movzx eax,word ptr [rcx+0xA]
+                                                    // 0xe82dcdc  movzx ecx,ax
+                                                    // 0xe82dcdf  mov r9,[rdx+0x30]
+    if (flag != 1) {                                // 0xe82dce3  jne short 0xE82DD33
+        goto loc_e82dd33;
     }
+
+    // 0xe82dce5..0xe82dd32: set 0 (flag == 1), bitmap base +0x48, values +0x248/+0x24C, ptr array +0x38 stride 0x78
+    if (idx > 0xFFF) {                              // 0xe82dce5  cmp ecx,0xFFF
+                                                    // 0xe82dceb  ja 0xE82DE67
+        goto loc_e82de67;
+    }
+    bitmapIdx = static_cast<std::uint32_t>(idx) >> 6; // 0xe82dcf1  mov r10d,ecx
+                                                    // 0xe82dcf4  shr r10d,6
+    bitmap = arg1->bitmap48[bitmapIdx];             // 0xe82dcf8  mov r11,[rdx+r10*8+0x48]
+    bit = std::uint64_t(1) << (idx & 63);           // 0xe82dcfd  mov esi,1
+                                                    // 0xe82dd02  shl rsi,cl
+    if ((bitmap & bit) == 0) {                      // 0xe82dd05  bt r11,rcx
+                                                    // 0xe82dd09  jae 0xE82DD97   (CF=0 => bit clear)
+        goto loc_e82dd97;
+    }
+    oldValue = *reinterpret_cast<std::uint32_t*>(   // 0xe82dd0f  mov eax,[rdx+rcx*8+0x24C]
+        reinterpret_cast<char*>(arg1) + 0x24C +
+        static_cast<std::uint64_t>(idx) * 8);
+    if (oldValue != value) {                        // 0xe82dd16  cmp eax,r8d
+                                                    // 0xe82dd19  jne 0xE82DE03
+        *reinterpret_cast<std::uint32_t*>(          // 0xe82de03  mov [rdx+rcx*8+0x24C],r8d
+            reinterpret_cast<char*>(arg1) + 0x24C +
+            static_cast<std::uint64_t>(idx) * 8) = value;
+        base = arg1->field38;                       // 0xe82de0b  mov rdx,[rdx+0x38]
+        ptr = *reinterpret_cast<void**>(            // 0xe82de0f  imul rcx,0x78
+            reinterpret_cast<char*>(base) +
+            static_cast<std::uint64_t>(idx) * 0x78); // 0xe82de13  jmp short 0xE82DE27
+        args.mode = 0;                              // 0xe82de2b  mov qword ptr [rsp+0x28],0
+        args.ptr = ptr;                             // 0xe82de34  mov [rsp+0x30],rcx
+        args.unk38 = 0xFFFFFFFFu;                   // 0xe82de39  mov dword ptr [rsp+0x38],0xFFFFFFFF
+        args.prevValue = oldValue;                  // 0xe82de41  mov [rsp+0x3C],eax
+        args.newValue = value;                      // 0xe82de45  mov [rsp+0x40],r8d
+        goto loc_e82de4a_call;
+    }
+    if (value != 8) {                               // 0xe82dd1f  cmp r8d,8
+                                                    // 0xe82dd23  jne 0xE82DE67
+        goto loc_e82de67;
+    }
+    base = arg1->field38;                           // 0xe82dd29  mov rax,[rdx+0x38]
+    ptr = *reinterpret_cast<void**>(                // 0xe82dd2d  imul rcx,0x78 ... 0xe82dd80  mov rax,[rax+rcx]
+        reinterpret_cast<char*>(base) +
+        static_cast<std::uint64_t>(idx) * 0x78);
+    args.mode = 2;                                  // 0xe82dd84  mov qword ptr [rsp+0x28],2
+    args.ptr = ptr;                                 // 0xe82dd8d  mov [rsp+0x30],rax
+    goto loc_e82de4a_call;                          // 0xe82dd92  jmp 0xE82DE4A
+
+loc_e82dd97:
+    // 0xe82dd97..0xe82ddc6: bit was clear -> set it, log the id, store the value twice, return
+    arg1->bitmap48[bitmapIdx] = bitmap | bit;       // 0xe82dd97  or r11,rsi
+                                                    // 0xe82dd9a  mov [rdx+r10*8+0x48],r11
+    {
+        std::uint16_t count = arg1->field40;        // 0xe82dd9f  movzx r9d,word ptr [rdx+0x40]
+        *reinterpret_cast<std::uint16_t*>(          // 0xe82dda4  mov [rdx+r9*2+0x8248],ax
+            reinterpret_cast<char*>(arg1) + 0x8248 +
+            static_cast<std::uint64_t>(count) * 2) = static_cast<std::uint16_t>(idx);
+        arg1->field40 = static_cast<std::uint16_t>(count + 1); // 0xe82ddad  inc r9d
+                                                              // 0xe82ddb0  mov [rdx+0x40],r9w
+    }
+    *reinterpret_cast<std::uint32_t*>(              // 0xe82ddb5  mov [rdx+rcx*8+0x248],r8d
+        reinterpret_cast<char*>(arg1) + 0x248 +
+        static_cast<std::uint64_t>(idx) * 8) = value;
+    *reinterpret_cast<std::uint32_t*>(              // 0xe82ddbd  mov [rdx+rcx*8+0x24C],r8d
+        reinterpret_cast<char*>(arg1) + 0x24C +
+        static_cast<std::uint64_t>(idx) * 8) = value;
+    goto loc_e82de67;                               // 0xe82ddc5  jmp 0xE82DE67
+
+    // 0xe82dd33..0xe82dd7e: set 1 (flag != 1), bitmap base +0xA258, values +0xA458/+0xA45C,
+    // ptr array +0xA248 stride 0x80 (idx<<7)
+loc_e82dd33:
+    if (idx > 0xFFF) {                              // 0xe82dd33  cmp ecx,0xFFF
+                                                    // 0xe82dd39  ja 0xE82DE67
+        goto loc_e82de67;
+    }
+    bitmapIdx = static_cast<std::uint32_t>(idx) >> 6; // 0xe82dd3f  mov r10d,ecx
+                                                    // 0xe82dd42  shr r10d,6
+    bitmap = arg1->bitmapA258[bitmapIdx];           // 0xe82dd46  mov r11,[rdx+r10*8+0xA258]
+    bit = std::uint64_t(1) << (idx & 63);           // 0xe82dd4e  mov esi,1
+                                                    // 0xe82dd53  shl rsi,cl
+    if ((bitmap & bit) == 0) {                      // 0xe82dd56  bt r11,rcx
+                                                    // 0xe82dd5a  jae short 0xE82DDCA
+        goto loc_e82ddca;
+    }
+    oldValue = *reinterpret_cast<std::uint32_t*>(   // 0xe82dd5c  mov eax,[rdx+rcx*8+0xA45C]
+        reinterpret_cast<char*>(arg1) + 0xA45C +
+        static_cast<std::uint64_t>(idx) * 8);
+    if (oldValue != value) {                        // 0xe82dd63  cmp eax,r8d
+                                                    // 0xe82dd66  jne 0xE82DE15
+        *reinterpret_cast<std::uint32_t*>(          // 0xe82de15  mov [rdx+rcx*8+0xA45C],r8d
+            reinterpret_cast<char*>(arg1) + 0xA45C +
+            static_cast<std::uint64_t>(idx) * 8) = value;
+        base = arg1->fieldA248;                     // 0xe82de1d  mov rdx,[rdx+0xA248]
+        ptr = *reinterpret_cast<void**>(            // 0xe82de24  shl ecx,7
+            reinterpret_cast<char*>(base) +
+            (static_cast<std::uint64_t>(idx) << 7));// 0xe82de27  mov rcx,[rdx+rcx]
+        args.mode = 0;                              // 0xe82de2b  mov qword ptr [rsp+0x28],0
+        args.ptr = ptr;                             // 0xe82de34  mov [rsp+0x30],rcx
+        args.unk38 = 0xFFFFFFFFu;                   // 0xe82de39  mov dword ptr [rsp+0x38],0xFFFFFFFF
+        args.prevValue = oldValue;                  // 0xe82de41  mov [rsp+0x3C],eax
+        args.newValue = value;                      // 0xe82de45  mov [rsp+0x40],r8d
+        goto loc_e82de4a_call;
+    }
+    if (value != 8) {                               // 0xe82dd6c  cmp r8d,8
+                                                    // 0xe82dd70  jne 0xE82DE67
+        goto loc_e82de67;
+    }
+    base = arg1->fieldA248;                         // 0xe82dd76  mov rax,[rdx+0xA248]
+    ptr = *reinterpret_cast<void**>(                // 0xe82dd7d  shl ecx,7 ... 0xe82dd80  mov rax,[rax+rcx]
+        reinterpret_cast<char*>(base) +
+        (static_cast<std::uint64_t>(idx) << 7));
+    args.mode = 2;                                  // 0xe82dd84  mov qword ptr [rsp+0x28],2
+    args.ptr = ptr;                                 // 0xe82dd8d  mov [rsp+0x30],rax
+    goto loc_e82de4a_call;                          // 0xe82dd92  jmp 0xE82DE4A
+
+loc_e82ddca:
+    // 0xe82ddca..0xe82de02: bit was clear -> set it, log the id, store the value twice, return
+    arg1->bitmapA258[bitmapIdx] = bitmap | bit;     // 0xe82ddca  or r11,rsi
+                                                    // 0xe82ddcd  mov [rdx+r10*8+0xA258],r11
+    {
+        std::uint16_t count = arg1->fieldA250;      // 0xe82ddd5  movzx r9d,word ptr [rdx+0xA250]
+        *reinterpret_cast<std::uint16_t*>(          // 0xe82dddd  mov [rdx+r9*2+0x12458],ax
+            reinterpret_cast<char*>(arg1) + 0x12458 +
+            static_cast<std::uint64_t>(count) * 2) = static_cast<std::uint16_t>(idx);
+        arg1->fieldA250 = static_cast<std::uint16_t>(count + 1); // 0xe82dde6  inc r9d
+                                                                 // 0xe82dde9  mov [rdx+0xA250],r9w
+    }
+    *reinterpret_cast<std::uint32_t*>(              // 0xe82ddf1  mov [rdx+rcx*8+0xA458],r8d
+        reinterpret_cast<char*>(arg1) + 0xA458 +
+        static_cast<std::uint64_t>(idx) * 8) = value;
+    *reinterpret_cast<std::uint32_t*>(              // 0xe82ddf9  mov [rdx+rcx*8+0xA45C],r8d
+        reinterpret_cast<char*>(arg1) + 0xA45C +
+        static_cast<std::uint64_t>(idx) * 8) = value;
+    goto loc_e82de67;                               // 0xe82de01  jmp short 0xE82DE67
 
 loc_e82de4a_call:
-    // 0xe82de4a..0xe82de61: indirect call; RAX = [field30 + 0xD0], `call qword ptr [0xF99FFA0]` jumps to RAX
+    // 0xe82de4a..0xe82de62: virtual call through vtable slot +0xD0 of the field30 object.
+    // The exe issues `call qword ptr [0xF99FFA0]`; that is the compiler's indirect-call guard and
+    // its target is RAX = (*(void**)field30)[0xD0], called with rcx=field30, rdx=1, r8=&args.
     {
-        void* obj = arg1->field30;
-        using CallFn = void(*)(void*, std::uint32_t, CallArgs*);
-        CallFn fn = reinterpret_cast<CallFn>(*reinterpret_cast<void**>(reinterpret_cast<char*>(obj) + 0xD0));
-        fn(obj, 1, &args);
+        void* obj = arg1->field30;                  // 0xe82de4a  mov rax,[r9]     (r9 == arg1->field30, loaded at entry)
+        void** vtable = *reinterpret_cast<void***>(obj);
+        using Vcall = void (*)(void* obj, std::uint32_t a1, CallArgs* args);
+        Vcall fn = reinterpret_cast<Vcall>(vtable[0xD0 / sizeof(void*)]); // 0xe82de4d  mov rax,[rax+0xD0]
+        fn(obj, 1u, &args);                         // 0xe82de54  lea r8,[rsp+0x28]
+                                                    // 0xe82de59  mov rcx,r9
+                                                    // 0xe82de5c  mov edx,1
+                                                    // 0xe82de61  call qword ptr [0xF99FFA0]
     }
+    goto loc_e82de67;
 
 loc_e82de67:
-    // 0xe82de67..0xe82de80: epilog with stack cookie check
-    {
-        std::uint64_t cookie2 = native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uint64_t>(&cookie);
-        if (cookie2 == cookie) {
-            return;
-        }
-        // 0xe82de81..0xe82de8e: stack cookie mismatch -> call sub_e951550 (noreturn), then int3
-        native::Boundary<void, std::uintptr_t> sub_e951550("sub_e951550");
-        sub_e951550(cookie2);
-        __debugbreak(); // int3 after noreturn call
+    // 0xe82de67..0xe82de8f: /GS cookie check; mismatch -> sub_e951550 (noreturn) then int3;
+    // match -> add rsp,0x50; pop rsi; ret.
+    if (native::gameData<std::uintptr_t>(0x1230A0C0u) !=
+        (cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot))) { // 0xe82de67  mov rax,[rsp+0x48]
+                                                    // 0xe82de6c  xor rax,rsp
+                                                    // 0xe82de6f  mov rcx,[0x1230A0C0]
+                                                    // 0xe82de76  cmp rcx,rax
+                                                    // 0xe82de79  jne short 0xE82DE81
+        sub_e951550(                                // 0xe82de81  mov rcx,[rsp+0x48]
+                                                    // 0xe82de86  xor rcx,rsp
+                                                    // 0xe82de89  call 0xE951550
+            cookieStored ^ reinterpret_cast<std::uintptr_t>(&cookieSlot));
+        __assume(false);                            // 0xe82de8e  int3
     }
+    return;                                         // 0xe82de7b  add rsp,0x50
+                                                    // 0xe82de7f  pop rsi
+                                                    // 0xe82de80  ret
 }
 
-// Verbatim log of every call instruction in [0xe82dcc0, 0xe82de8f) (rdis dis output, two spaces after address):
 #if 0
+// Verbatim call instructions in [0xe82dcc0, 0xe82de8f) (rdis dis output, two spaces after address):
 0xe82de61  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
 0xe82de89  call 0xE951550                                ; -> sub_e951550
 #endif
 
-// Calls out of lifted code:
-//   call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect, called through the RAX value)
-//   sub_e951550 (0xe951550, boundary crt) - call 0xE951550                                ; -> sub_e951550
+// Layout assertion: the virtual-call argument block at [rsp+0x28] is 0x20 bytes, ending at the cookie slot [rsp+0x48].
+static_assert(offsetof(CallArgs, mode) == 0x00 && sizeof(CallArgs) == 0x20,
+              "sub_e82dcc0: CallArgs layout matches [rsp+0x28..0x48)");
 
 LIFT_FN(sub_e82dcc0, "sub_e82dcc0", 0xe82dcc0, sub_e82dcc0, nullptr);
 
-// Layout assertions for every struct read/written
-static_assert(offsetof(Arg0Layout, index) == 0x0A, "sub_e82dcc0: Arg0Layout index at +0x0A");
-static_assert(offsetof(Arg0Layout, flag) == 0x13, "sub_e82dcc0: Arg0Layout flag at +0x13");
-static_assert(offsetof(Arg1Layout, field30) == 0x30, "sub_e82dcc0: Arg1Layout field30 at +0x30");
-static_assert(offsetof(Arg1Layout, field38) == 0x38, "sub_e82dcc0: Arg1Layout field38 at +0x38");
-static_assert(offsetof(Arg1Layout, field40) == 0x40, "sub_e82dcc0: Arg1Layout field40 at +0x40");
-static_assert(offsetof(Arg1Layout, bitmap48) == 0x48, "sub_e82dcc0: Arg1Layout bitmap48 at +0x48");
-static_assert(offsetof(Arg1Layout, fieldA248) == 0xA248, "sub_e82dcc0: Arg1Layout fieldA248 at +0xA248");
-static_assert(offsetof(Arg1Layout, fieldA250) == 0xA250, "sub_e82dcc0: Arg1Layout fieldA250 at +0xA250");
-static_assert(offsetof(Arg1Layout, bitmapA258) == 0xA258, "sub_e82dcc0: Arg1Layout bitmapA258 at +0xA258");
-static_assert(offsetof(CallArgs, mode) == 0, "sub_e82dcc0: CallArgs mode at +0");
-static_assert(offsetof(CallArgs, ptr) == 8, "sub_e82dcc0: CallArgs ptr at +8");
-static_assert(offsetof(CallArgs, unk38) == 16, "sub_e82dcc0: CallArgs unk38 at +16");
-static_assert(offsetof(CallArgs, prevValue) == 20, "sub_e82dcc0: CallArgs prevValue at +20");
-static_assert(offsetof(CallArgs, newValue) == 24, "sub_e82dcc0: CallArgs newValue at +24");
-static_assert(sizeof(CallArgs) == 32, "sub_e82dcc0: CallArgs size");
-
 } // namespace native::d3d12
+
+} // namespace native

@@ -212,8 +212,8 @@ bool sub_bcdd3c0(void* self, void* a1, void* a2, void* a3,
     wrg<std::uint64_t>(rp + 0x688, 0);
     wrg<std::uint64_t>(rp + 0x690, 0);
     {
-        std::uint64_t span = static_cast<std::uint64_t>(rdg<std::int64_t>(A3 + 0x10) - rdg<std::int64_t>(A3 + 0x8));
-        std::uint64_t count = 0xCCCCCCCCCCCCCCCDULL * (span >> 3);
+        std::int64_t span = rdg<std::int64_t>(A3 + 0x10) - rdg<std::int64_t>(A3 + 0x8);
+        std::uint64_t count = 0xCCCCCCCCCCCCCCCDULL * static_cast<std::uint64_t>(span >> 3);
         wrg<std::uint8_t>(rp + 0xcd6, 1);
         sub_56b8630(rp + 0x678, count, A3 + 0x8, A3 + 0x10);
     }

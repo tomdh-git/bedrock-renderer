@@ -320,10 +320,11 @@ LIFT_FN(sub_675df40, "sub_675df40", 0x675df40, sub_675df40, nullptr);
     // 0x675e081  jmp 0x675E140
     // -> tail call to sub_675e140(self)
     L_0x675e073:;
-    // Tail call to sub_675e140 - not in lift set, invoke via gameData
+    // Tail call to sub_675e140 at game+0x675e140 (`mov rcx,rsi / jmp 0x675E140`);
+    // net effect: return to sub_675df40's caller after sub_675e140 finishes.
     using Fn140 = void(*)(ItemInHandState*);
-    native::gameData<Fn140>(0x675e140)(self);
-    __assume(0);
+    reinterpret_cast<Fn140>(native::imageBase() + 0x675e140)(self);
+    return;
 
     // 0x675e086..0x675e0a0: basic block 25
     // 0x675e086  mov qword ptr [rsp+0x20],0

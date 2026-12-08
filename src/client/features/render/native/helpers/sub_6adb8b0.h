@@ -29,8 +29,8 @@ struct sub_6adb8b0_frame {
     void* f_f8;   // +0xf8: void* R  (0x6adba86:R, 0x6adbb5a:R, 0x6adbb13:R, 0x6adbef3:R) refcounted handle
     void* f_100;  // +0x100: void* R/W (0x6adbccb:W via out-param, 0x6adbd42:R, 0x6adbdc4:R) refcounted handle
     void* f_108;  // +0x108: void* R/W (0x6adbd20:R, 0x6adbd30:R, 0x6adbd49:R, 0x6adbdcd:R) refcounted handle
-    void* f_110;  // +0x110: void* R/W (0x6adb937:W via out-param, 0x6adb998:R, 0x6adb9e3:R, 0x6adbbdf:R, 0x6adbd9d:R) refcounted handle
-    void* f_118;  // +0x118: void* R  (0x6adb97c:R, 0x6adbbc4:R, 0x6adbbd4:R, 0x6adbd7b:R, 0x6adbf61:R) refcounted handle
+    void* f_110;  // +0x110: void* R/W (0x6adb937:W via out-param, 0x6adb998:R, 0x6adb9e3:R, 0x6adbbd4:R, 0x6adbd9d:R) refcounted handle
+    void* f_118;  // +0x118: void* R  (0x6adb97c:R, 0x6adbbc4:R, 0x6adbbd0:RW-inc, 0x6adbd7b:R, 0x6adbf61:R) refcounted handle
     void* f_120;  // +0x120: void* R  (0x6adb9c2:R, 0x6adba68:R, 0x6adbc63:R, 0x6adbd04:R) refcounted handle
     void* f_128;  // +0x128: void* R  (0x6adba01:R, 0x6adba6f:R, 0x6adbce9:R, 0x6adbf2a:R) refcounted handle
     void* f_130;  // +0x130: void* R/W (0x6adbacf:W via out-param, 0x6adbb20:R, 0x6adbb34:R, 0x6adbb93:R, 0x6adbc8a:R, 0x6adbe55:R) refcounted handle
@@ -63,7 +63,7 @@ struct sub_6adb8b0_arg2 {
     std::uint8_t f_a;   // +0xa:  std::uint8_t R  (0x6adb922:R)  passed as r8b to sub_6adc170
     std::uint8_t pad0x0b[0x1]; // +0x0b padding (no observed access)
     std::uint64_t f_c[2];    // +0xc:  std::uint64_t[2] R  (0x6adbcc3:R)  16 bytes copied into the new object
-    void* f_1c;    // +0x1c: void* R  (0x6adbcbb:R)  stored to stack, passed to sub_6add0f0
+    void* f_1c;    // +0x1c: void* R  (0x6adbcbb:R)  stored to stack slot, not otherwise read
 };
 #pragma pack(pop)
 
@@ -80,8 +80,6 @@ static_assert(offsetof(sub_6adb8b0_frame, f_e0) == 0xe0, "sub_6adb8b0_frame+0xe0
 static_assert(offsetof(sub_6adb8b0_frame, f_e8) == 0xe8, "sub_6adb8b0_frame+0xe8 field");
 static_assert(offsetof(sub_6adb8b0_frame, f_f0) == 0xf0, "sub_6adb8b0_frame+0xf0 field");
 static_assert(offsetof(sub_6adb8b0_frame, f_f8) == 0xf8, "sub_6adb8b0_frame+0xf8 field");
-static_assert(offsetof(sub_6adb8b0_frame, f_100) == 0x100, "sub_6adb8b0_frame+0x100 field");
-static_assert(offsetof(sub_6adb8b0_frame, f_108) == 0x108, "sub_6adb8b0_frame+0x108 field");
 static_assert(offsetof(sub_6adb8b0_frame, f_100) == 0x100, "sub_6adb8b0_frame+0x100 field");
 static_assert(offsetof(sub_6adb8b0_frame, f_108) == 0x108, "sub_6adb8b0_frame+0x108 field");
 static_assert(offsetof(sub_6adb8b0_frame, f_110) == 0x110, "sub_6adb8b0_frame+0x110 field");

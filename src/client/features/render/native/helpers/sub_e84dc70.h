@@ -2,11 +2,11 @@
 
 namespace native::helpers {
 
-// Typed state layout(s) for sub_e84dc70 (rva 0xe84dc70, size 0x28f),
-// Minecraft Windows 1.26.62.01. The function is an MSVC std::unordered_map insert:
-// it hashes a 16-bit key (FNV-1a), walks the bucket chain looking for an equal key,
-// allocates a 0x18-byte node when absent, splices the node into the doubly-linked list
-// and the bucket, then writes {node, inserted} through the out pointer.
+// Typed state layout(s) for sub_e84dc70 (rva 0xe84dc70, size 0x28f), 1.26.62.01.
+// The function is an MSVC std::unordered_map insert: it hashes a 16-bit key (FNV-1a),
+// walks the bucket chain looking for an equal key, allocates a 0x18-byte node when
+// absent, splices the node into the doubly-linked list and the bucket, then writes
+// {node, inserted} through the out pointer.
 // Offsets/widths/signedness are [proven] from the instruction operands; field names
 // reflect the observed role. The structs are packed so offsetof matches the observed
 // byte offsets exactly; sizeof is a lower bound (the real object may add tail padding).

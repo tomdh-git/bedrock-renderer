@@ -108,9 +108,9 @@ void sub_56c8810(void* task, void* ctx)
     void** const bodyVfptr =
         *reinterpret_cast<void***>(body);                            // 0x56c8873  mov rax,[rcx]
                                                                        // 0x56c8876  mov rax,[rax+0x10]
-    using DoCallFn = void (__cdecl*)(void* body, void* args, void* taskArgs);
+    using DoCallFn = void (*)(void* body, void* args, void* taskArgs);
     DoCallFn const doCall =
-        reinterpret_cast<DoCallFn>(bodyVfptr[4]);                    // vfptr[0x10] = _Do_call
+        reinterpret_cast<DoCallFn>(bodyVfptr[2]);                    // vfptr[0x10] = _Do_call  (0x10 / 8 = slot 2)
     doCall(body, &args,                                              // 0x56c887a  lea rdx,[rbp-0x18]
            reinterpret_cast<std::uint8_t*>(a0) + kTaskOffsetFunctor); // 0x56c886f  add r8,0x78
                                                                        // 0x56c887e  call qword ptr [0xF99FFA0]

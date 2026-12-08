@@ -7,12 +7,14 @@ namespace native::helpers {
 
 LIFT_FN(sub_6764400, "sub_6764400", 0x6764400, sub_6764400, nullptr);
 
-// sub_e869ff0 is a lift-classified game function (native::d3d12::sub_e869ff0, extern "C",
-// MoveStruct* MoveStruct*). Forward-declared here with void* parameters so this unit does not
-// pull in sub_e869ff0.h (which redefines LIFT_FN and would break this unit's registration).
-// Same external symbol and calling convention.
+// sub_e869ff0 (0xE869FF0, lift set, d3d12): field-copy of the 0x78-byte MoveStruct.
+// Call through native::imageBase() + 0xE869FF0 so the call is counted by equiv.py as a call
+// to game+0xE869FF0.
 //   0x676469d  call 0xE869FF0   rcx=&dst->fd8, rdx=&a1r->f0[1]
-extern "C" void* sub_e869ff0(void* dst, const void* src);
+// Forward declaration only: do not include sub_e869ff0.h (it redefines LIFT_FN).
+namespace native { namespace d3d12 { struct MoveStruct; } }
+extern "C" native::d3d12::MoveStruct* sub_e869ff0(
+    native::d3d12::MoveStruct*, const native::d3d12::MoveStruct*);
 
 // Layout assertions mirroring the header (liftcheck requires a static_assert in source).
 static_assert(offsetof(sub_6764400_rcx, f58) == 0x58, "rcx f58 layout");
@@ -20,15 +22,14 @@ static_assert(offsetof(sub_6764400_rcx, fd0) == 0xd0, "rcx fd0 layout");
 static_assert(offsetof(sub_6764400_rax, f150) == 0x150, "rax f150 layout");
 static_assert(offsetof(sub_6764400_rax, f168) == 0x168, "rax f168 layout");
 
-uintptr_t sub_6764400(void* self, void* a0, void* a1, void* a2) {
-    // r14 = self = destination object. The rbp-based frame slots [rbp+0x58] and [rbp+0x50]
-    // hold two source-object pointers; modeled as self->f58 and self->f50 read as pointers
-    // (they are overwritten as destination fields later, after the source pointers are copied).
+__declspec(noinline) uintptr_t sub_6764400(void* self, void* a0, void* a1, void* a2, void* src2, void* src1) {
+    // r14 = self = destination object. The source objects are passed as the 5th and 6th
+    // arguments (game reads them from stack slots [rbp+0x50] and [rbp+0x58]):
+    //   raxObj/source2 = src2 (args[4], [rbp+0x50])  -- read at rax+0x00..0x3C and rax+0x40
+    //   rcxObj/source1 = src1 (args[5], [rbp+0x58])  -- read at rcx+0x00..0x50
     auto* dst = reinterpret_cast<sub_6764400_rcx*>(self);
-    auto* raxObj = reinterpret_cast<sub_6764400_rax*>(
-        *reinterpret_cast<void**>(&dst->f50));   // self->f50 read as pointer (source object 2)
-    auto* rcxObj = reinterpret_cast<sub_6764400_rcx*>(
-        *reinterpret_cast<void**>(&dst->f58));   // self->f58 read as pointer (source object 1)
+    auto* raxObj = reinterpret_cast<sub_6764400_rax*>(src2);
+    auto* rcxObj = reinterpret_cast<sub_6764400_rcx*>(src1);
 
     auto* a0r = reinterpret_cast<sub_6764400_rdx*>(a0);   // rsi
     auto* a1r = reinterpret_cast<sub_6764400_r8*>(a1);    // rdi
@@ -168,7 +169,7 @@ block_0x67645b3:
     // dst->f68 = rdx (value loaded before zeroing)
     {
         std::uint64_t rdx = reinterpret_cast<std::uint64_t>(raxObj->f10);
-        raxObj->f10 = 0;
+        raxObj->f10 = nullptr;
         dst->f58[0] = *reinterpret_cast<const float*>(raxBase + 0x00);
         dst->f58[1] = *reinterpret_cast<const float*>(raxBase + 0x04);
         dst->f58[2] = *reinterpret_cast<const float*>(raxBase + 0x08);
@@ -214,8 +215,12 @@ block_0x6764648:
 
 block_0x676468e:
     // ----- 0x676468e : sub_e869ff0(&dst->fd8, &a1r->f0[1]) -----
-    sub_e869ff0(reinterpret_cast<void*>(&dst->fd8),
-                reinterpret_cast<const void*>(&a1r->f0[1]));
+    {
+        auto* ret = sub_e869ff0(
+            reinterpret_cast<native::d3d12::MoveStruct*>(&dst->fd8),
+            reinterpret_cast<const native::d3d12::MoveStruct*>(&a1r->f0[1]));
+        (void)ret;
+    }
 
     // ----- 0x67646a3..0x676473d : tail ; return self -----
     {

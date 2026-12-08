@@ -34,6 +34,24 @@ static_assert(offsetof(DeferredTransactions, bufferEnd) == 0x20, "sub_6632bf0 bu
 static_assert(offsetof(DeferredTransactions, bufferCap) == 0x28, "sub_6632bf0 bufferCap +0x28");
 static_assert(sizeof(DeferredTransactions) == 0x30, "sub_6632bf0 DeferredTransactions size 0x30");
 
+// The 0x18-byte labelled job vector the function moves to its own stack frame:
+//   texture {begin+0x00, end+0x08, cap+0x10} at [rbp-0x50]
+//   buffer  {begin+0x18, end+0x20, cap+0x28} at [rbp-0x30]
+// Each vector is then passed by address to runJobs (RCX), and the same stack
+// storage is read again by the direct stride-0x18 walk that follows both calls
+// (0x6632de5 mov rsi,[rbp-0x30]; 0x6632e79 mov rsi,[rbp-0x50]) and by the raw
+// storage frees (0x6632e45 rdx=[rbp-0x20]; 0x6632ee5 rdx=[rbp-0x40]).
+struct JobVector {
+    void* begin;   // +0x00
+    void* end;     // +0x08
+    void* cap;     // +0x10
+}; // size 0x18
+
+static_assert(sizeof(JobVector) == 0x18, "sub_6632bf0 JobVector size 0x18");
+static_assert(offsetof(JobVector, begin) == 0x00, "sub_6632bf0 JobVector begin +0x00");
+static_assert(offsetof(JobVector, end) == 0x08, "sub_6632bf0 JobVector end +0x08");
+static_assert(offsetof(JobVector, cap) == 0x10, "sub_6632bf0 JobVector cap +0x10");
+
 // One 0x18-byte element of the raw job array walked by the direct (stride-0x18) path:
 //   +0x08 jobObj  pointer to a refcounted job (strong at +0xC)
 //   +0x10 refObj  pointer to an object destroyed via vtable[0](refObj, 1)

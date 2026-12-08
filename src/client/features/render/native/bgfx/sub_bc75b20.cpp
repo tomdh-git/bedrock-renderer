@@ -21,6 +21,13 @@ static_assert(CtxLayout::kGroupItemsOffset == 0x1E1DAA8,   "sub_bc75b20: ctx gro
 // All four targets are lift-set callees (class lift in docs/data/native_boundary.tsv),
 // called directly through their native symbols. UNRESOLVED CALL = none.
 
+#if 0
+0xbc75b4a  call 0xEBDBF10
+0xbc75b7d  call 0xEBCE5E0
+0xbc75ba0  call 0xEBCE650
+0xbc75bc8  call 0xEBDBF20
+#endif
+
 void sub_bc75b20(void* ctx, std::uint32_t idx, char* out) noexcept {
     std::uint8_t* ctxBytes = reinterpret_cast<std::uint8_t*>(ctx);
 
@@ -58,7 +65,10 @@ void sub_bc75b20(void* ctx, std::uint32_t idx, char* out) noexcept {
     //   0xbc75b85  je short 0xBC75B8E        ; if len == 0, skip to copy
     //   0xbc75b87  mov [rbp-0x18],eax        ; localDesc.maxlen = len
     //   0xbc75b8a  mov [rbp-0x20],rbx        ; localDesc.ptr = entry
-    GroupItem& item = reinterpret_cast<GroupItem*>(ctxBytes + CtxLayout::kGroupItemsOffset)[idx];
+    // 0xbc75b4f  movzx eax,bx              ; idx zero-extended from 16 bits
+    // 0xbc75b52  lea r14,[rax+rax*2]       ; r14 = (idx & 0xFFFF) * 3
+    std::uint16_t idx16 = static_cast<std::uint16_t>(idx);   // 0xbc75b4f movzx eax,bx
+    GroupItem& item = reinterpret_cast<GroupItem*>(ctxBytes + CtxLayout::kGroupItemsOffset)[idx16];
     char* entry = item.name;                // 0xbc75b56  mov rbx,[rdi+r14*8+0x1E1DAA8]
 
     char* srcPtr = reinterpret_cast<char*>(RewriteRegistry::imageBase() + kEmptyStringRva);  // 0xbc75b5e/0xbc75b65

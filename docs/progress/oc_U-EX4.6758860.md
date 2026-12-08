@@ -4,7 +4,6 @@ DONE
 ## FILES
 src/client/features/render/native/helpers/sub_6758860.h
 src/client/features/render/native/helpers/sub_6758860.cpp
-docs/functions/6758860.md
 
 ## LIFTCHECK
 GATE OK 0x6758860
@@ -13,3 +12,5 @@ GATE OK 0x6758860
 none
 
 CLOSES? YES
+## Reversed source (complete)
+Lift lives in src/client/features/render/native/helpers/sub_6758860.cpp; layout checks via static_assert in header.

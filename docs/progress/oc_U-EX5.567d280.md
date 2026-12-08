@@ -1,17 +1,12 @@
 ## NEXT
 DONE
-
 ## FILES
-src/client/features/render/native/helpers/sub_567d280.cpp
 src/client/features/render/native/helpers/sub_567d280.h
-docs/functions/567d280.md
-docs/progress/oc_U-EX5.567d280.md
-
+src/client/features/render/native/helpers/sub_567d280.cpp
 ## LIFTCHECK
 GATE OK 0x567D280
-pathcheck: X5.567d280: 0 suspect paths (lift 36, game 37) src/client/features/render/native/helpers/sub_567d280.cpp
-
 ## UNRESOLVED CALL
 none
-
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_567d280.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_567d280.h.
 CLOSES? YES

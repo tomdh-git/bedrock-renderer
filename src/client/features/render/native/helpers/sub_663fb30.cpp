@@ -211,7 +211,7 @@ uintptr_t sub_663fb30(void* a1, void* a2, void* a3, void* a4) {
         L_0x663fbbe:;
         {
             void* rdx_val = *reinterpret_cast<void**>(r14); // [r14]
-            xmm_90 = _mm_cvtsi64_si128(reinterpret_cast<__int64>(rdx_val));
+            xmm_90 = _mm_set_epi64x(reinterpret_cast<__int64>(rdi), reinterpret_cast<__int64>(rdx_val));
             ptr_98 = rdi;
 
             void* rdx2 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x28); // [rsi+0x28]
@@ -851,8 +851,8 @@ uintptr_t sub_663fb30(void* a1, void* a2, void* a3, void* a4) {
                 // -> if ? != 0 goto L_0x663fe82
                 L_0x663fe72:;
                 {
-                    void* rax_val = saved_a4; // [rbp+0x88]
-                    void* rcx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_val) + 0x38);
+                    rax = saved_a4; // [rbp+0x88]
+                    void* rcx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x38);
                     if (rcx_val == nullptr) {
                         goto L_0x663fe96;
                     }
@@ -873,9 +873,9 @@ uintptr_t sub_663fb30(void* a1, void* a2, void* a3, void* a4) {
                     void* rcx_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax_val) + 0x38);
                     uint8_t dl = (rcx_val != rax_val) ? 1 : 0;
                     void* vtable = *reinterpret_cast<void**>(rcx_val);
-                    using Fn = void(*)(void* rcx, uint8_t dl);
+                    using Fn = void*(*)(void* rcx, uint8_t dl);
                     Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 0x20));
-                    fn(rcx_val, dl);
+                    rax = fn(rcx_val, dl);
                     // fallthrough
                 }
 
@@ -890,7 +890,7 @@ uintptr_t sub_663fb30(void* a1, void* a2, void* a3, void* a4) {
                 // -> (fall-through / ret / end)
                 L_0x663fe96:;
                 {
-                    return 0;
+                    return reinterpret_cast<uintptr_t>(rax);
                 }
             }
         }

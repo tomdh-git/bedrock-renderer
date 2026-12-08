@@ -39,10 +39,6 @@ LoopbackPacketSender* ClientInstance::getPacketSender() {
     return callVirtual<LoopbackPacketSender*>(OffsetProvider::ClientInstance_getPacketSender, this);
 }
 
-MinecraftSim* ClientInstance::getMinecraftSim() {
-    return *reinterpret_cast<MinecraftSim**>(reinterpret_cast<uintptr_t>(this) + OffsetProvider::ClientInstance_mMinecraftSim);
-}
-
 Social::User* ClientInstance::getUser() {
     void** wrapper = callVirtual<void**>(OffsetProvider::ClientInstance_getUser, this);
     return wrapper ? static_cast<Social::User*>(*wrapper) : nullptr;

@@ -26,12 +26,7 @@ extern "C" void sub_eec6de0(void* dst, const void* src, std::uint64_t count);
 extern "C" void sub_9bc830(void* allocator, void* ptr);
 extern "C" void sub_75b60();
 
-__forceinline void* allocate_memory(std::uint64_t size) {
-    auto* allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    auto* vtable = *reinterpret_cast<void***>(allocator_obj);
-    auto allocate_fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vtable[1]);
-    return allocate_fn(allocator_obj, size);
-}
+// (allocation inlined at call sites; no helper function)
 
 std::uintptr_t sub_56b8280(sub_56b8280_rcx* dest, const sub_56b8280_rdx* src) {
     __m128i xmm6 = _mm_setzero_si128();
@@ -63,7 +58,7 @@ std::uintptr_t sub_56b8280(sub_56b8280_rcx* dest, const sub_56b8280_rdx* src) {
     }
 
     // 0x56b82c5..0x56b82d6: basic block 1
-    element_count1 = src_size1 >> 2;
+    element_count1 = (std::uint64_t)((std::int64_t)src_size1 >> 2);
     if ((element_count1 >> 0x3E) != 0) {
         goto L_0x56b848e;
     }
@@ -76,7 +71,7 @@ std::uintptr_t sub_56b8280(sub_56b8280_rcx* dest, const sub_56b8280_rdx* src) {
     // 0x56b82de..0x56b8302: basic block 3
     {
         auto alloc_size = src_size1 + 0x27;
-        allocated1 = allocate_memory(alloc_size);
+        { auto* ao = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8); auto* vt = *reinterpret_cast<void***>(ao); auto fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vt[1]); allocated1 = fn(ao, alloc_size); }
         if (allocated1 == nullptr) {
             goto L_0x56b8451;
         }
@@ -90,7 +85,7 @@ std::uintptr_t sub_56b8280(sub_56b8280_rcx* dest, const sub_56b8280_rdx* src) {
 
 L_0x56b8313:; // 0x56b8313..0x56b8336: basic block 5
     {
-        allocated1 = allocate_memory(src_size1);
+        { auto* ao = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8); auto* vt = *reinterpret_cast<void***>(ao); auto fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vt[1]); allocated1 = fn(ao, src_size1); }
         if (allocated1 == nullptr) {
             goto L_0x56b8464;
         }
@@ -121,7 +116,7 @@ L_0x56b8360:; // 0x56b8360..0x56b8384: basic block 7
     }
 
     // 0x56b8384..0x56b83ad: basic block 8
-    element_count2 = src_size2 >> 2;
+    element_count2 = (std::uint64_t)((std::int64_t)src_size2 >> 2);
     // Multiply by 0xAAAAAAAAAAAAAAAB (magic constant for division by 6)
     // Use _umul128 for 128-bit multiplication
     std::uint64_t high;
@@ -139,7 +134,7 @@ L_0x56b8360:; // 0x56b8360..0x56b8384: basic block 7
     // 0x56b83b6..0x56b83de: basic block 10
     {
         auto alloc_size = src_size2 + 0x27;
-        allocated2 = allocate_memory(alloc_size);
+        { auto* ao = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8); auto* vt = *reinterpret_cast<void***>(ao); auto fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vt[1]); allocated2 = fn(ao, alloc_size); }
         if (allocated2 == nullptr) {
             goto L_0x56b8473;
         }
@@ -153,7 +148,7 @@ L_0x56b8360:; // 0x56b8360..0x56b8384: basic block 7
 
 L_0x56b83ef:; // 0x56b83ef..0x56b840f: basic block 12
     {
-        allocated2 = allocate_memory(src_size2);
+        { auto* ao = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8); auto* vt = *reinterpret_cast<void***>(ao); auto fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vt[1]); allocated2 = fn(ao, src_size2); }
         if (allocated2 == nullptr) {
             goto L_0x56b8481;
         }

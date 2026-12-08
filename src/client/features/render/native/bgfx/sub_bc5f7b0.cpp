@@ -2,6 +2,7 @@
 #include "client/features/render/native/bgfx/sub_bc5f7b0.h"
 
 #include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_ebce570.h"
 
 
 namespace native {
@@ -13,24 +14,17 @@ static_assert(offsetof(Pair, ptr) == 0x00, "bc5f7b0: Pair::ptr layout");
 static_assert(offsetof(Pair, len) == 0x08, "bc5f7b0: Pair::len layout");
 static_assert(sizeof(Pair) == 0x10, "bc5f7b0: Pair size");
 
-// Calls out of lifted code go through native::Boundary wrappers (spec section 6):
-// the original code runs and its calls are recorded/compared in Shadow/Verify
-// mode. Symbols resolve through Sigs.json (SigManager::get); sig anchors for
-// these boundary targets are added at the milestone gate (units do not edit
-// src/sdk/Sigs.json).
+// Calls out of lifted code go to other lifted functions directly (spec
+// section 6); only 0xE951550 stays original and goes through native::Boundary.
 //
-// 0xEBCE5E0: bounded strlen (disassembly [0xebce5e0,0xebce600]): ptr == 0 -> 0;
-// otherwise scan [ptr, ptr+maxlen) for NUL and return the bytes scanned.
-// Called as (0xF59FECD, 0x7FFFFFFF) at 0xbc5f80b and (savedPtr, 0x7FFFFFFF)
-// at 0xbc5f832.
-// 0xEBCE570: bounded comparison of two {ptr,len} pairs (rcx=&pairB, rdx=&pairA,
-// r8d=2): returns 0 when equal over min(lenB,lenA,2) bytes, nonzero byte
-// difference otherwise. Called at 0xbc5f854.
-// 0xE951550: stack-cookie failure, noreturn; crt row in
-// docs/data/native_boundary.tsv (line 467, X0b5) [V]. Called at 0xbc5f8c8,
+// 0xEBCE5E0 (lift, helpers/sub_ebce5e0.h): bounded strlen, called as
+// (0xF59FECD, 0x7FFFFFFF) at 0xbc5f80b and (savedPtr, 0x7FFFFFFF) at
+// 0xbc5f832.
+// 0xEBCE570 (lift, helpers/sub_ebce570.h): bounded comparison of two {ptr,len}
+// pairs (rcx=&pairB, rdx=&pairA, r8d=2). Called at 0xbc5f854.
+// 0xE951550: stack-cookie failure, noreturn; crt row line 467 in
+// docs/data/native_boundary.tsv (X0b5) [V]. Called at 0xbc5f8c8,
 // followed by int3 (unreachable).
-native::Boundary<std::uint32_t, const char*, std::uint32_t> sub_ebce5e0("sub_ebce5e0");
-native::Boundary<std::int32_t, const Pair*, const Pair*, std::uint32_t> sub_ebce570("sub_ebce570");
 native::Boundary<void> sub_e951550("sub_e951550");
 
 Footprint sub_bc5f7b0_footprint(std::uintptr_t* a0, std::uint32_t /*arg*/) {
@@ -83,15 +77,15 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f806  mov edx,0x7FFFFFFF`
         // `0xbc5f80b  call 0xEBCE5E0`
         const std::uintptr_t str2 = native::imageBase() + 0xF59FECD;
-        const std::uint32_t lenA =
-            sub_ebce5e0(reinterpret_cast<const char*>(str2), 0x7FFFFFFFu);
+        const std::int32_t lenA =
+            native::sub_ebce5e0(reinterpret_cast<const char*>(str2), 0x7FFFFFFF);
         // `0xbc5f810  test eax,eax`
         // `0xbc5f812  je short 0xBC5F81D`
         if (lenA != 0) {                                   // 0xbc5f810..0xbc5f812
             // `0xbc5f814  mov [rsp+0x38],eax`
             // `0xbc5f818  mov [rsp+0x30],r14`
-            pairA.ptr = str2;                         // 0xbc5f818
-            pairA.len = lenA;                              // 0xbc5f814
+            pairA.ptr = str2;                              // 0xbc5f818
+            pairA.len = static_cast<std::uint32_t>(lenA);  // 0xbc5f814
         }
 
         // 0xbc5f81d  mov [rsp+0x20],r12
@@ -101,15 +95,15 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f82a  mov rcx,rdi`
         // `0xbc5f82d  mov edx,0x7FFFFFFF`
         // `0xbc5f832  call 0xEBCE5E0`
-        const std::uint32_t lenB =
-            sub_ebce5e0(reinterpret_cast<const char*>(savedPtr), 0x7FFFFFFFu);
+        const std::int32_t lenB =
+            native::sub_ebce5e0(reinterpret_cast<const char*>(savedPtr), 0x7FFFFFFF);
         // `0xbc5f837  test eax,eax`
         // `0xbc5f839  je short 0xBC5F844`
         if (lenB != 0) {                                   // 0xbc5f837..0xbc5f839
             // `0xbc5f83b  mov [rsp+0x28],eax`
             // `0xbc5f83f  mov [rsp+0x20],rdi`
             pairB.ptr = savedPtr;                          // 0xbc5f83f
-            pairB.len = lenB;                              // 0xbc5f83b
+            pairB.len = static_cast<std::uint32_t>(lenB);  // 0xbc5f83b
         }
 
         // `0xbc5f844  lea rcx,[rsp+0x20]`
@@ -117,7 +111,8 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
         // `0xbc5f84e  mov r8d,2`
         // `0xbc5f854  call 0xEBCE570`
         const std::int32_t cmp =
-            sub_ebce570(&pairB, &pairA, 2u);
+            native::sub_ebce570(reinterpret_cast<const Ebce570Str*>(&pairB),
+                                reinterpret_cast<const Ebce570Str*>(&pairA), 2);
         // `0xbc5f859  test eax,eax`
         // `0xbc5f85b  je short 0xBC5F894`
         if (cmp == 0) {                                    // 0xbc5f859..0xbc5f85b
@@ -158,11 +153,9 @@ std::uint32_t sub_bc5f7b0(std::uintptr_t* a0, std::uint32_t arg) {
             // `0xbc5f898  mov [rsi],r15`
             *a0 = *slot;                                   // 0xbc5f88d..0xbc5f898
         }
-    } else {
-        // 0xbc5f894  add r15,3
-        // 0xbc5f898  mov [rsi],r15
-        *a0 = r15 + 3;                                     // 0xbc5f894..0xbc5f898
     }
+    // not '[': `0xbc5f7df  jne 0xBC5F89B` skips the whole body to the cookie
+    // check and the return, so *a0 stays unchanged on that path.
 
     // 0xbc5f89b..0xbc5f8ad
     // 0xbc5f89b  mov rax,[rsp+0x48]

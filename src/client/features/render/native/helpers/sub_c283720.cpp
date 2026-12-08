@@ -93,12 +93,13 @@ uintptr_t sub_c283720(sub_c283720_env* self) {
     // 0xc28375b  cmp rdi,r14
     // 0xc28375e  mov rdi,rax
     // 0xc283761  je short 0xC2837A1
-    // -> if ? == *(a0+0x8) goto L_0xc2837a1
-    // -> if ? != *(a0+0x8) goto L_0xc283763
+    // -> if (rdi + 0x70) == r14 goto L_0xc2837a1
+    // -> else rdi = rdi + 0x80, goto L_0xc283763
     L_0xc283750:;
     rax = rdi + 0x80;
-    rdi += 0x70;
-    if (reinterpret_cast<Rdi*>(rdi) == reinterpret_cast<Rdi*>(r14)) goto L_0xc2837a1;
+    rdi_tmp = rdi + 0x70;
+    if (reinterpret_cast<Rdi*>(rdi_tmp) == reinterpret_cast<Rdi*>(r14)) goto L_0xc2837a1;
+    rdi = rax;
     goto L_0xc283763;
 
     // 0xc283763..0xc283774: basic block 5
@@ -110,7 +111,7 @@ uintptr_t sub_c283720(sub_c283720_env* self) {
     // -> if ? == 0 goto L_0xc283750
     // -> if ? != 0 goto L_0xc283774
     L_0xc283763:;
-    sub_c27ed70((void*)rdi);
+    sub_c27ed70((void*)rdi, nullptr);
     rbx = *reinterpret_cast<void**>((uintptr_t)rdi - 8);
     if (rbx == nullptr) goto L_0xc283750;
     goto L_0xc283774;
@@ -133,9 +134,9 @@ uintptr_t sub_c283720(sub_c283720_env* self) {
     // 0xc28378d  jne short 0xC283750
     // -> if (Dec ?, ?) != 0 goto L_0xc283750
     // -> if (Dec ?, ?) == 0 goto L_0xc28378f
-    L_0xc28377a:;
+    L_0xc28377a:;;
     {
-        using Fn = void(__fastcall*)(void*);
+        using Fn = void(__cdecl*)(void*);
         Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<void**>(rbx));
         fn(rbx);
     }
@@ -149,9 +150,9 @@ uintptr_t sub_c283720(sub_c283720_env* self) {
     // 0xc283799  call qword ptr [0xF99FFA0]
     // 0xc28379f  jmp short 0xC283750
     // -> if jmp goto L_0xc283750
-    L_0xc28378f:;
+    L_0xc28378f:;;
     {
-        using Fn = void(__fastcall*)(void*);
+        using Fn = void(__cdecl*)(void*);
         Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbx) + 8));
         fn(rbx);
     }
@@ -207,7 +208,7 @@ uintptr_t sub_c283720(sub_c283720_env* self) {
     // 0xc2837da  mov qword ptr [rsi+0x10],0
     // -> if fallthrough goto L_0xc2837e2
     L_0xc2837cc:;
-    sub_e935700(reinterpret_cast<void*>(rdi_obj), nullptr, nullptr, nullptr);
+    sub_e935700(reinterpret_cast<void*>(rdi_obj));
     reinterpret_cast<Rcx*>(rsi)->f0[0] = 0;
     reinterpret_cast<Rcx*>(rsi)->f0[1] = 0;
     reinterpret_cast<Rcx*>(rsi)->f10 = 0;

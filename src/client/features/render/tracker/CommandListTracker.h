@@ -108,8 +108,6 @@ struct ListFacts {
 struct CommandListTracker {
     static void init();                   // dummy D3D12 objects -> vtable detours (HookManager time)
     static void shutdown();               // remove the detours (D3DHook::shutdown)
-    // Submits lists that are no part of the game's frame without UnderUI looking at them. Only between init and shutdown.
-    static void executeUntracked(ID3D12CommandQueue* queue, unsigned count, ID3D12CommandList* const* lists);
     static bool facts(ID3D12CommandList* list, ListFacts& out);
     static void forgetOwnDepth();         // the swapchain was resized: the depth view learned and our depth buffer are the old one's
     static bool isSwapchain(const ListFacts& f);

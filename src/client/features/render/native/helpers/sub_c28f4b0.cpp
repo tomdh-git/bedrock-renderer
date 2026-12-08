@@ -21,7 +21,10 @@ LIFT_FN(sub_c28f4b0, "sub_c28f4b0", 0xc28f4b0, sub_c28f4b0, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 // Forward declarations for callees not in the lift set (boundary functions)
-extern "C" void sub_9d6d0(void* stringObj, size_t length, const char* str);
+// sub_9d6d0: initializes string object (rcx) from C string (r9) with length (rdx),
+//            fourth argument (r8) passed through from caller (arg3 of sub_c28f4b0)
+extern "C" void sub_9d6d0(void* stringObj, size_t length, uint32_t arg3, const char* str);
+// sub_e935700: deallocates heap string (ptr, size)
 extern "C" void sub_e935700(void* ptr, size_t size);
 // sub_c28f220 is declared in sub_c28f220.h (in lift set)
 
@@ -31,14 +34,13 @@ static_assert(offsetof(StringHeader, headerValue) == 0x0, "StringHeader headerVa
 static_assert(sizeof(StringHeader) >= 0x8, "StringHeader size");
 static_assert(offsetof(TextureCreateParams, flags) == 0x0, "TextureCreateParams flags offset");
 static_assert(offsetof(TextureCreateParams, textureType) == 0x8, "TextureCreateParams textureType offset");
-static_assert(offsetof(TextureCreateParams, createFlags) == 0x10, "TextureCreateParams createFlags offset");
 static_assert(sizeof(TextureCreateParams) >= 0x18, "TextureCreateParams size");
 static_assert(offsetof(StringObject, dataPtr) == 0x0, "StringObject dataPtr offset");
 static_assert(offsetof(StringObject, size) == 0x8, "StringObject size offset");
 static_assert(offsetof(StringObject, capacity) == 0x10, "StringObject capacity offset");
 static_assert(offsetof(StringObject, extra) == 0x18, "StringObject extra offset");
 static_assert(offsetof(StringObject, ssoTerminator) == 0x1C, "StringObject ssoTerminator offset");
-static_assert(sizeof(StringObject) >= 0x1D, "StringObject size");
+static_assert(sizeof(StringObject) >= 0x20, "StringObject size");
 
 uintptr_t sub_c28f4b0(void* self, void* arg2, uint32_t arg3) {
     // 0xc28f4b0..0xc28f555: basic block 0 (prologue, string init, sub_9d6d0, sub_c28f220 call, capacity check)
@@ -88,7 +90,7 @@ uintptr_t sub_c28f4b0(void* self, void* arg2, uint32_t arg3) {
     // [rbp]           = frameCookie (uint64_t)
     // [rbp-0x40]      = params.flags (uint64_t)
     // [rbp-0x38]      = params.textureType (uint32_t)
-    // [rbp-0x34]      = (implicit padding/zeros)
+    // [rbp-0x34..-0x31] = padding (4 bytes)
     // [rbp-0x30]      = params.createFlags (uint32_t)
     // [rbp-0x28]      = string.dataPtr (uint64_t)
     // [rbp-0x20]      = string.size (uint64_t)
@@ -97,72 +99,58 @@ uintptr_t sub_c28f4b0(void* self, void* arg2, uint32_t arg3) {
     // [rbp-8]         = string.extra (uint32_t)
     // [rbp-3]         = string.ssoTerminator (uint8_t)
 
-    uint64_t frameCookie = 0xFFFFFFFFFFFFFFFEULL;
-    uint64_t paramFlags = 0x100000001ULL;
-    uint32_t textureType = 0;
-    uint32_t createFlags = 0;
-    uint64_t stringDataPtr = 0;
-    uint64_t stringSize = 0;
-    uint64_t stringCapacity = 0xF;
-    uint32_t stringExtra = 0;
-    uint8_t stringSsoTerminator = 0;
-
-    // Initialize string object (zeroed via xmm0 movups 16 bytes at [rbp-0x28])
-    stringDataPtr = 0;
-    stringSize = 0;
-    // [rbp-0x18] zeroed (redundant)
-    stringCapacity = 0xF;
-    stringExtra = 0;
-    stringSsoTerminator = 0;
+    // Initialize string object (zeroed via xmm0 movups 16 bytes at [rbp-0x28], then explicit stores)
+    StringObject strObj{};
+    strObj.dataPtr = 0;
+    strObj.size = 0;
+    strObj.capacity = 0xF;
+    strObj.extra = 0;
+    strObj.ssoTerminator = 0;
 
     // params.flags = 0x100000001
     // params.textureType = 0x1C (28 decimal = "2D Array" enum)
-    textureType = 0x1C;
+    TextureCreateParams params{};
+    params.flags = 0x100000001ULL;
+    params.textureType = 0x1C;
 
-    // Call sub_9d6d0(stringObj, length=0x18, "Missing Texture 2D Array")
+    // Call sub_9d6d0(stringObj, length=0x18, arg3, "Missing Texture 2D Array")
+    // Original register setup: rcx=&stringObj, rdx=0x18, r8=arg3 (ebx), r9=string literal
     const char* missingTexture2DArrayStr = reinterpret_cast<const char*>(native::imageBase() + 0xF51DCD4);
-    sub_9d6d0(&stringDataPtr, 0x18, missingTexture2DArrayStr);
+    sub_9d6d0(&strObj, 0x18, arg3, missingTexture2DArrayStr);
 
-    // string.extra = arg3 (ebx)
-    stringExtra = arg3;
+    // string.extra = arg3 (ebx) - done by sub_9d6d0 per original? Original does mov [rbp-8],ebx after call.
+    // The original writes ebx to [rbp-8] AFTER the call, so sub_9d6d0 doesn't set it.
+    strObj.extra = arg3;
 
-    // byte at [rbp-0x33] = 0 (part of padding near createFlags)
+    // byte at [rbp-0x33] = 0 (padding byte near createFlags)
     // params.createFlags = 2
-    createFlags = 2;
+    params.createFlags = 2;
 
     // Call sub_c28f220(self, arg2, &params)
-    // params block at [rbp-0x40] = { flags=0x100000001, textureType=0x1C, createFlags=2, stringObj... }
-    TextureCreateParams params;
-    params.flags = paramFlags;
-    params.textureType = textureType;
-    params.createFlags = createFlags;
-    // Note: string object is at separate location [rbp-0x28], not embedded in params struct.
-    // The original code passes &params (rbp-0x40) and the string is adjacent at rbp-0x28.
-    // sub_c28f220 likely expects the string at a fixed offset from params.
-    // We replicate by passing address of a local struct that mirrors the stack layout.
-    // Since we cannot easily replicate the exact stack adjacency, we call with the params pointer
-    // and rely on sub_c28f220's lifted implementation to handle the string via the same convention.
+    // params block at [rbp-0x40] = { flags=0x100000001, textureType=0x1C, createFlags=2 }
+    // string object at [rbp-0x28] is adjacent (params is 0x18 bytes, string at +0x18)
+    // We replicate by passing &params; sub_c28f220 lifted implementation expects this layout.
     sub_c28f220(self, arg2, &params);
 
     // Check string capacity for SSO vs heap allocation
     // mov rax, [rbp-0x10] (capacity)
     // cmp rax, 0x10
     // jb -> return self (SSO, no cleanup needed)
-    if (stringCapacity < 0x10) {
+    if (strObj.capacity < 0x10) {
         // L_0xc28f586: return self
         return reinterpret_cast<uintptr_t>(self);
     }
 
     // 0xc28f555..0xc28f566: basic block 1 (heap path: load string data pointer, compute size+1, check < 0x1000)
     // 0xc28f555  mov rcx,[rbp-0x28]        ; rcx = string.dataPtr
-    // 0xc28f559  lea rdx,[rax+1]           ; rdx = capacity + 1 (or size+1? rax=capacity here)
+    // 0xc28f559  lea rdx,[rax+1]           ; rdx = capacity + 1 (rax=capacity from previous cmp)
     // 0xc28f55d  cmp rdx,0x1000
     // 0xc28f564  jb short 0xC28F581
     // -> if size+1 <u 0x1000 goto L_0xc28f581 (call sub_e935700 directly)
     // -> if size+1 >=u 0x1000 goto L_0xc28f566 (large allocation, extra checks)
     L_0xc28f555:;
-    uint64_t dataPtr = stringDataPtr;
-    uint64_t sizePlus1 = stringCapacity + 1; // rax holds capacity from previous cmp
+    uint64_t dataPtr = strObj.dataPtr;
+    uint64_t sizePlus1 = strObj.capacity + 1; // rax holds capacity from previous cmp
 
     if (sizePlus1 < 0x1000) {
         // 0xc28f581..0xc28f586: basic block 4 (call sub_e935700 for normal heap string)
@@ -197,7 +185,6 @@ uintptr_t sub_c28f4b0(void* self, void* arg2, uint32_t arg3) {
             // 0xc28f5ab  int3
             L_0xc28f592:;
             using ErrorHandlerFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
-            uint64_t stackArg = 0;
             ErrorHandlerFn handler = *reinterpret_cast<ErrorHandlerFn*>(native::imageBase() + 0xF9A8C78);
             handler(0, 0, 0, 0); // rcx, rdx, r8, r9 all zero; [rsp+0x20] = 0
             __debugbreak(); // int3
@@ -212,9 +199,9 @@ uintptr_t sub_c28f4b0(void* self, void* arg2, uint32_t arg3) {
         L_0xc28f577:;
         // rax = capacity + 0x28
         // rdx = rax (size for dealloc)
-        // rcx = r8 = headerValue (base address for dealloc?)
+        // rcx = r8 = headerValue (base address for dealloc)
         // The original passes headerValue as ptr and capacity+0x28 as size to sub_e935700
-        uint64_t adjustedSize = stringCapacity + 0x28;
+        uint64_t adjustedSize = strObj.capacity + 0x28;
         sub_e935700(reinterpret_cast<void*>(headerValue), adjustedSize);
     }
 

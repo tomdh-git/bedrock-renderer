@@ -3,7 +3,6 @@
 #include "client/features/render/native/helpers/sub_c4bba0.h"
 #include "client/features/render/native/helpers/sub_eec6eb0.h"
 
-
 namespace native::helpers {
 
 static_assert(offsetof(sub_c4bba0_keyobj, key) == 0x0, "sub_0xc4bba0 keyobj+0x0 field");
@@ -13,19 +12,23 @@ LIFT_FN(sub_c4bba0, "sub_c4bba0", 0xc4bba0, sub_c4bba0, nullptr);
 
 // Returns the active buffer pointer of a keyobj/rec: heap pointer when
 // cap >= 0x10, otherwise the address of the inline buf field.
-static uintptr_t active_buf(const void* obj, std::uint64_t cap, std::uint64_t buf) {
-    return cap >= 0x10ULL ? buf : (uintptr_t)&((const sub_c4bba0_keyobj*)obj)->buf;
+static inline uintptr_t active_buf_rec(const sub_c4bba0_rec* rec) {
+    return (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+}
+static inline uintptr_t active_buf_keyobj(const sub_c4bba0_keyobj* keyobj) {
+    return (keyobj->cap >= 0x10ULL) ? keyobj->buf : (uintptr_t)&keyobj->buf;
 }
 
-uintptr_t sub_c4bba0(void* out, uintptr_t a1, uintptr_t a2, uintptr_t a3) {
-    // Register mirrors (x64: rcx=out, rdx=a1, r8=a2, r9=a3).
+uintptr_t sub_c4bba0(void* out, void* array_base, void* array_end, void* keyobj_ptr) {
+    // Register mirrors (x64: rcx=out, rdx=array_base, r8=array_end, r9=keyobj).
+    const sub_c4bba0_keyobj* keyobj = (const sub_c4bba0_keyobj*)keyobj_ptr;
+    const sub_c4bba0_rec* array = (const sub_c4bba0_rec*)array_base;
+    const sub_c4bba0_rec* array_end_rec = (const sub_c4bba0_rec*)array_end;
+
     uint64_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, rbp = 0;
-    uint64_t ecx = 0, edx = 0;
-    uint64_t r8 = 0, r9 = (uint64_t)a3, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
+    uint64_t r8 = 0, r9 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
     // Stack slots [rsp+0x28]..[rsp+0x40].
     uint64_t stk28 = 0, stk30 = 0, stk38 = 0, stk40 = 0;
-
-    const sub_c4bba0_keyobj* keyobj = (const sub_c4bba0_keyobj*)a3;
 
     // 0xc4bba0..0xc4bbcb: basic block 0
     // 0xc4bbb0  mov rdi,r8
@@ -35,11 +38,11 @@ uintptr_t sub_c4bba0(void* out, uintptr_t a1, uintptr_t a2, uintptr_t a3) {
     // 0xc4bbbe  mov r15,rdx
     // 0xc4bbc1  cmp rdi,0x30
     // 0xc4bbc5  jl 0xC4BE4D
-    rdi = r8;                // a2
-    r14 = rdx;               // a1 = array base
-    stk40 = rcx;             // out pointer
-    rdi = rdi - r14;         // count = a2 - a1
-    r15 = r14;               // = a1
+    rdi = (uintptr_t)array_end_rec;
+    r14 = (uintptr_t)array;
+    stk40 = (uintptr_t)out;
+    rdi = rdi - r14;         // count = array_end - array_base (bytes)
+    r15 = r14;               // = array_base
     if ((int64_t)rdi < 0x30) goto L_0xc4be4d;
 
     // 0xc4bbcb..0xc4bbe0: basic block 1
@@ -47,7 +50,7 @@ uintptr_t sub_c4bba0(void* out, uintptr_t a1, uintptr_t a2, uintptr_t a3) {
     // 0xc4bbcf  mov rcx,0xAAAAAAAAAAAAAAAB
     // 0xc4bbd9  cmp qword ptr [r9+0x20],0x10
     // 0xc4bbde  jb short 0xC4BBE6
-    rdi = rdi >> 4;
+    rdi = rdi >> 4;          // element count (each element 0x30 bytes, /16*10 via magic)
     rcx = 0xAAAAAAAAAAAAAAABULL;
     if (keyobj->cap < 0x10ULL) goto L_0xc4bbe6;
     goto L_0xc4bbe0;
@@ -63,8 +66,8 @@ L_0xc4bbe6:
 
     // 0xc4bbea..0xc4bbef
 L_0xc4bbea:
-    stk28 = rax;                               // search buffer pointer
-    rdi = rdi * rcx;                           // imul rdi,rcx  (low 64) -> element count
+    stk28 = rax;                               // search buffer pointer (keyobj active buf)
+    rdi = rdi * rcx;                           // imul rdi,rcx  (low 64) -> element count * magic / 2^64 approx
     rax = keyobj->key;                         // 0xc4bbf3  mov rax,[r9]
     stk38 = rax;                               // 0xc4bbf6  mov [rsp+0x38],rax  (search key)
     r9 = keyobj->len;                          // 0xc4bbfb  mov r9,[r9+0x18]
@@ -106,38 +109,36 @@ L_0xc4bc74: {
 
 L_0xc4bc83: {
         const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(rsi);
-        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        uintptr_t recbuf = active_buf_rec(rec);
         // 0xc4bc83  mov rcx,r15 ; 0xc4bc86  mov rdx,[rsp+0x28] ; 0xc4bc8b  mov r8,rbp
         // 0xc4bc8e  call 0xEEC6EB0   -> memcmp(recbuf, stk28, rbp)
-        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)rbp);
+        rax = (uint64_t)(int)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)rbp);
 
         // 0xc4bc93  xor ecx,ecx
         // 0xc4bc95  mov r9,[rsp+0x30]
         // 0xc4bc9a  cmp r12,r9 ; 0xc4bc9d  setb cl   -> cl = (r12 < stk30)
-        // 0xc4bca0  xor edx,edx ; 0xc4bca2  test eax,eax ; 0xc4bca4  sets dl   -> dl = (rax < 0)
-        // 0xc4bca7  cmovne ecx,edx   -> if (rax != 0) ecx = edx
-        ecx = 0;
-        r9 = stk30;
+        // 0xc4bca0  xor edx,edx ; 0xc4bca2  test eax,eax ; 0xc4bca4  sets dl   -> dl = (eax < 0)
+        // 0xc4bca7  cmovne ecx,edx   -> if (eax != 0) ecx = edx
         uint64_t cl = (r12 < stk30) ? 1ULL : 0ULL;
-        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
-        if (rax != 0) ecx = dl; else ecx = cl;
+        uint64_t dl = ((int)rax < 0) ? 1ULL : 0ULL;
+        uint64_t ecx = (rax != 0) ? dl : cl;
+        r9 = stk30;  // 0xc4bc95  mov r9,[rsp+0x30]
         // 0xc4bcaa  test cl,cl ; 0xc4bcac  jne 0xC4BC10
         if (ecx != 0) goto L_0xc4bc10;
 
         // 0xc4bcb2..0xc4bcbd: second memcmp (searchbuf vs recbuf)
         // 0xc4bcb2  mov rcx,[rsp+0x28] ; 0xc4bcb7  mov rdx,r15 ; 0xc4bcba  mov r8,rbp
         // 0xc4bcbd  call 0xEEC6EB0   -> memcmp(stk28, recbuf, rbp)
-        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)rbp);
+        rax = (uint64_t)(int)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)rbp);
 
         // 0xc4bcc2  mov r9,[rsp+0x30]
         // 0xc4bcc7  xor ecx,ecx ; 0xc4bcc9  cmp r9,r12 ; 0xc4bccc  setb cl   -> cl = (stk30 < r12)
-        // 0xc4bccf  xor edx,edx ; 0xc4bcd1  test eax,eax ; 0xc4bcd3  sets dl   -> dl = (rax < 0)
-        // 0xc4bcd6  cmovne ecx,edx   -> if (rax != 0) ecx = edx
-        ecx = 0;
-        r9 = stk30;
+        // 0xc4bccf  xor edx,edx ; 0xc4bcd1  test eax,eax ; 0xc4bcd3  sets dl   -> dl = (eax < 0)
+        // 0xc4bcd6  cmovne ecx,edx   -> if (eax != 0) ecx = edx
         cl = (stk30 < r12) ? 1ULL : 0ULL;
-        dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
-        if (rax != 0) ecx = dl;
+        dl = ((int)rax < 0) ? 1ULL : 0ULL;
+        ecx = (rax != 0) ? dl : cl;
+        r9 = stk30;  // 0xc4bcc2  mov r9,[rsp+0x30]
         // 0xc4bcd9  test cl,cl ; 0xc4bcdb  jne 0xC4BC1D
         if (ecx != 0) goto L_0xc4bc1d;
         // equal: fall through to L_0xc4bce1
@@ -145,8 +146,7 @@ L_0xc4bc83: {
     }
 
     // 0xc4bc60: key != stk38, flags from cmp rax,stk38 (rec->key vs search key)
-L_0xc4bc60:
-    {
+L_0xc4bc60: {
         const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14 + r13);
         uint64_t rec_key = rec->key;
         if (rec_key < stk38) goto L_0xc4bc10;      // 0xc4bc60  jb  (rec->key < key)
@@ -216,20 +216,19 @@ L_0xc4bd45: {
 
 L_0xc4bd55: {
         const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r12);
-        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        uintptr_t recbuf = active_buf_rec(rec);
         // 0xc4bd55  mov rdx,[rsp+0x28] ; 0xc4bd5a  call 0xEEC6EB0   -> memcmp(recbuf, stk28, r8)
-        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)r8);
+        rax = (uint64_t)(int)native::sub_eec6eb0((const void*)recbuf, (const void*)stk28, (size_t)r8);
 
         // 0xc4bd5f  xor ecx,ecx
         // 0xc4bd61  mov r9,[rsp+0x30]
         // 0xc4bd66  cmp rbp,r9 ; 0xc4bd69  setb cl   -> cl = (rbp < stk30)
-        // 0xc4bd6c  xor edx,edx ; 0xc4bd6e  test eax,eax ; 0xc4bd70  sets dl   -> dl = (rax < 0)
-        // 0xc4bd73  cmovne ecx,edx   -> if (rax != 0) ecx = edx
-        ecx = 0;
-        r9 = stk30;
+        // 0xc4bd6c  xor edx,edx ; 0xc4bd6e  test eax,eax ; 0xc4bd70  sets dl   -> dl = (eax < 0)
+        // 0xc4bd73  cmovne ecx,edx   -> if (eax != 0) ecx = edx
         uint64_t cl = (rbp < stk30) ? 1ULL : 0ULL;
-        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
-        if (rax != 0) ecx = dl; else ecx = cl;
+        uint64_t dl = ((int)rax < 0) ? 1ULL : 0ULL;
+        uint64_t ecx = (rax != 0) ? dl : cl;
+        r9 = stk30;  // 0xc4bd61  mov r9,[rsp+0x30]
         // 0xc4bd76  test cl,cl ; 0xc4bd78  je 0xC4BD00
         if (ecx == 0) goto L_0xc4bd00;
         // fall to L_0xc4bd76
@@ -247,7 +246,7 @@ L_0xc4bd76:
     // 0xc4bd8c: phase 2 count setup
 L_0xc4bd8c:
     rdi = rdi << 4;                                // 0xc4bd8c  shl rdi,4
-    rdi = rdi + rdi * 2;                           // 0xc4bd90  lea rdi,[rdi+rdi*2]  (= rdi*48)
+    rdi = rdi + rdi * 2;                           // 0xc4bd90  lea rdi,[rdi+rdi*2]  (= rdi*3)
     rsi = rsi + 0x30;                              // 0xc4bd94  add rsi,0x30
     rdi = rdi - r13;                               // 0xc4bd98  sub rdi,r13
     rdi = rdi + 0xFFFFFFFFFFFFFFD0ULL;             // 0xc4bd9b  add rdi,0xFFFFFFFFFFFFFFD0  (= rdi - 0x30)
@@ -261,7 +260,7 @@ L_0xc4bd8c:
     // 0xc4bdc0: phase 2 loop re-entry
 L_0xc4bdc0:
     rdi = rbx;                                     // 0xc4bdc0  mov rdi,rbx
-    if ((int64_t)rbx <= 0) goto L_0xc4be4a;        // 0xc4bdbf  test rbx,rbx ; jle (actually 0xc4bdc3)
+    if ((int64_t)rbx <= 0) goto L_0xc4be4a;        // 0xc4bdc3  test rbx,rbx ; jle
     goto L_0xc4bdcc;
 
     // 0xc4bdcc: phase 2 compare key
@@ -299,19 +298,18 @@ L_0xc4be04: {
 
 L_0xc4be13: {
         const sub_c4bba0_rec* rec = (const sub_c4bba0_rec*)(r14);
-        uintptr_t recbuf = (rec->cap >= 0x10ULL) ? rec->buf : (uintptr_t)&rec->buf;
+        uintptr_t recbuf = active_buf_rec(rec);
         // 0xc4be13  mov rcx,[rsp+0x28] ; 0xc4be18  call 0xEEC6EB0   -> memcmp(stk28, recbuf, r8)
-        rax = (uint64_t)(int64_t)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)r8);
+        rax = (uint64_t)(int)native::sub_eec6eb0((const void*)stk28, (const void*)recbuf, (size_t)r8);
 
         // 0xc4be1d  mov r9,[rsp+0x30]
         // 0xc4be22  xor ecx,ecx ; 0xc4be24  cmp r9,r12 ; 0xc4be27  setb cl   -> cl = (stk30 < r12)
-        // 0xc4be2a  xor edx,edx ; 0xc4be2c  test eax,eax ; 0xc4be2e  sets dl   -> dl = (rax < 0)
-        // 0xc4be31  cmovne ecx,edx   -> if (rax != 0) ecx = edx
-        ecx = 0;
-        r9 = stk30;
+        // 0xc4be2a  xor edx,edx ; 0xc4be2c  test eax,eax ; 0xc4be2e  sets dl   -> dl = (eax < 0)
+        // 0xc4be31  cmovne ecx,edx   -> if (eax != 0) ecx = edx
         uint64_t cl = (stk30 < r12) ? 1ULL : 0ULL;
-        uint64_t dl = ((int64_t)(int32_t)rax < 0) ? 1ULL : 0ULL;
-        if (rax != 0) ecx = dl;
+        uint64_t dl = ((int)rax < 0) ? 1ULL : 0ULL;
+        uint64_t ecx = (rax != 0) ? dl : cl;
+        r9 = stk30;  // 0xc4be1d  mov r9,[rsp+0x30]
         // 0xc4be34  test cl,cl ; 0xc4be36  jne 0xC4BDC0
         if (ecx != 0) goto L_0xc4bdc0;
         // fall to L_0xc4be34

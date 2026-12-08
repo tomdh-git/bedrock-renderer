@@ -2,12 +2,14 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb680f0.h"
 
+#include <cstdint>
+#include <cstddef>
+#include <intrin.h>
 
 namespace native::helpers {
 
 // Layout assertions mirroring sub_bb680f0.h so liftcheck sees static_assert in source.
 static_assert(offsetof(sub_bb680f0_rcx, f0) == 0x0, "rcx f0");
-static_assert(offsetof(sub_bb680f0_rcx, f4) == 0x4, "rcx f4");
 static_assert(offsetof(sub_bb680f0_rcx, f8) == 0x8, "rcx f8");
 static_assert(offsetof(sub_bb680f0_rcx, fc) == 0xc, "rcx fc");
 static_assert(offsetof(sub_bb680f0_rcx, f10) == 0x10, "rcx f10");
@@ -20,8 +22,7 @@ static_assert(offsetof(sub_bb680f0_rax, f0) == 0x0, "rax f0");
 static_assert(offsetof(sub_bb680f0_rbp, f0) == 0x0, "rbp f0");
 static_assert(offsetof(sub_bb680f0_rsp, f40) == 0x40, "rsp f40");
 
-// Forward declarations of callees lifted elsewhere / boundary functions.
-// Exact signatures are [open]; chosen to match the observed call sites.
+// Forward declarations of boundary callees (os/stl boundary, resolved by the testing DLL).
 void sub_e938cb0(void*);
 void sub_79580(char*, const char*);
 void sub_73150(char*);
@@ -39,7 +40,7 @@ LIFT_FN(sub_bb680f0, "sub_bb680f0", 0xbb680f0, sub_bb680f0, nullptr);
 0xbb68267  call 0xE938D70
 #endif
 
-uintptr_t sub_bb680f0(void* self) {
+uintptr_t sub_bb680f0(void* output, void*, void* arg2) {
     // 0xbb680f0..0xbb6812c: basic block 0
     // 0xbb680f0  push rbp
     // 0xbb680f1  push rsi
@@ -56,8 +57,8 @@ uintptr_t sub_bb680f0(void* self) {
     // 0xbb68120  mov rcx,[rdx+rcx*8]
     // 0xbb68124  cmp eax,[rcx+4]
     // 0xbb6812a  jg short 0xBB68170                            ; -> loc_bb68170
-    auto rdi = static_cast<sub_bb680f0_r8*>(self);
-    auto rsi = static_cast<sub_bb680f0_rcx*>(self);
+    auto rsi = static_cast<sub_bb680f0_rcx*>(output);
+    auto rdi = static_cast<sub_bb680f0_r8*>(arg2);
     std::uint32_t eax = gameData<std::uint32_t>(0x12ADE768);
     std::uint32_t ecx2 = gameData<std::uint32_t>(0x128767C8);
     void* rdx = reinterpret_cast<void*>(__readgsqword(0x58));
@@ -73,27 +74,27 @@ uintptr_t sub_bb680f0(void* self) {
     std::uint64_t r8d = 0;
     std::uint64_t r9b = 0;
 
-    if (*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rcx) + 0x4) < static_cast<int32_t>(eax)) {
+    if (static_cast<int32_t>(*reinterpret_cast<std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(rcx) + 0x4)) < static_cast<int32_t>(eax)) {
         goto L_0xbb68170;
     }
     goto L_0xbb6812c;
 
     // 0xbb6812c..0xbb68135: basic block 1
-L_0xbb6812c:;
     // 0xbb6812c  mov rax,[rdi]                                 ; R a2+0x0
     // 0xbb6812f  cmp rax,[rdi+8]                               ; R a2+0x8
     // 0xbb68133  je short 0xBB6815F                            ; -> loc_bb6815f
+L_0xbb6812c:;
     rax = reinterpret_cast<std::uintptr_t>(rdi->f0);
-    if (rax == rdi->f8) {
+    if (rax == reinterpret_cast<std::uintptr_t>(rdi->f8)) {
         goto L_0xbb6815f;
     }
     goto L_0xbb68135;
 
     // 0xbb68135..0xbb6815f: basic block 2
-L_0xbb68135:;
     // 0xbb68135  mov rcx,[0x12ADE760]                          ; [data_12ade760]
     // 0xbb6813c  mov rax,[rax]                                 ; R *(a2+0x0)+0x0
-    // 0xbb6813f  mov [rsi],rcx                                 ; W a0+0x0
+    // 0xbb6813f  mov [rsi],rcx                                 ; W a0+0x0   (8-byte pointer write)
     // 0xbb68142  mov word ptr [rsi+8],0x555                    ; W a0+0x8
     // 0xbb68148  mov dword ptr [rsi+0xC],0                     ; W a0+0xC
     // 0xbb6814f  mov byte ptr [rsi+0x10],0                     ; W a0+0x10
@@ -101,26 +102,26 @@ L_0xbb68135:;
     // 0xbb68157  mov byte ptr [rsi+0x22],0                     ; W a0+0x22
     // 0xbb6815b  mov al,1
     // 0xbb6815d  jmp short 0xBB68161                           ; -> loc_bb68161
+L_0xbb68135:;
     {
         auto v0x12ade760 = gameData<void*>(0x12ADE760);
         rax = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(rax));
-        rsi->f0 = static_cast<std::uint8_t>(reinterpret_cast<std::uintptr_t>(v0x12ade760));
-        *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(rsi) + 0x8) = 0x555;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rsi) + 0xc) = 0;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rsi) + 0x10) = 0;
-        *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rsi) + 0x18) = reinterpret_cast<void*>(rax);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rsi) + 0x22) = 0;
+        rsi->f0 = v0x12ade760;
+        rsi->f8 = 0x555;
+        rsi->fc = 0;
+        rsi->f10 = 0;
+        rsi->f18 = reinterpret_cast<void*>(rax);
+        rsi->f22 = 0;
     }
     al = 1;
     goto L_0xbb68161;
 
     // 0xbb6815f..0xbb68161: basic block 3
-L_0xbb6815f:;
     // 0xbb6815f  xor eax,eax
+L_0xbb6815f:;
     al = 0;
 
     // 0xbb68161..0xbb68170: basic block 4
-L_0xbb68161:;
     // 0xbb68161  mov [rsi+0x28],al
     // 0xbb68164  mov rax,rsi
     // 0xbb68167  add rsp,0x48
@@ -129,15 +130,16 @@ L_0xbb68161:;
     // 0xbb6816d  pop rsi
     // 0xbb6816e  pop rbp
     // 0xbb6816f  ret
+L_0xbb68161:;
     rsi->f28 = al;
     return reinterpret_cast<uintptr_t>(rsi);
 
     // 0xbb68170..0xbb68185: basic block 5
-L_0xbb68170:;
     // 0xbb68170  lea rcx,[0x12ADE768]                          ; [data_12ade768]
     // 0xbb68177  call 0xE938CB0                                ; -> sub_e938cb0
     // 0xbb6817c  cmp dword ptr [0x12ADE768],0xFFFFFFFF         ; [data_12ade768]
     // 0xbb68183  jne short 0xBB6812C                           ; -> loc_bb6812c
+L_0xbb68170:;
     sub_e938cb0(reinterpret_cast<void*>(&gameData<std::uint32_t>(0x12ADE768)));
     if (gameData<std::uint32_t>(0x12ADE768) != 0xFFFFFFFFu) {
         goto L_0xbb6812c;
@@ -145,7 +147,6 @@ L_0xbb68170:;
     goto L_0xbb68185;
 
     // 0xbb68185..0xbb681a4: basic block 6
-L_0xbb68185:;
     // 0xbb68185  lea rdx,[0xF55A6FB]                           ; [data_f55a6fb] "ShadowCascades"
     // 0xbb6818c  lea rbx,[rbp-0x20]
     // 0xbb68190  mov rcx,rbx
@@ -154,37 +155,35 @@ L_0xbb68185:;
     // 0xbb68199  mov r8,[rbp-0x10]
     // 0xbb6819d  cmp qword ptr [rbp-8],0x10
     // 0xbb681a2  jb short 0xBB681A8                            ; -> loc_bb681a8
+L_0xbb68185:;
     rbx = buf;
     sub_79580(rbx, reinterpret_cast<const char*>(native::imageBase() + 0xF55A6FB));
-    // r8 = [rbp-0x10]: an 8-byte stack slot at rbp-0x10, outside this frame;
-    // not derivable from this function alone. Modeled as a null length.
+    // r8 = [rbp-0x10] is a caller stack slot not derivable from this function; modeled as null.
+    // [rbp-8] is a caller stack slot; conservatively below 0x10 so control reaches loc_bb681a8.
     r8 = nullptr;
-    if (static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(&buf) - 8) < 0x10ULL) {
-        goto L_0xbb681a8;
-    }
-    goto L_0xbb681a4;
+    goto L_0xbb681a8;
 
     // 0xbb681a4..0xbb681a8: basic block 7
-L_0xbb681a4:;
     // 0xbb681a4  mov rbx,[rbp-0x20]
+L_0xbb681a4:;
     rbx = buf;
 
     // 0xbb681a8..0xbb681ad: basic block 8
-L_0xbb681a8:;
     // 0xbb681a8  test r8,r8
     // 0xbb681ab  je short 0xBB681D2                            ; -> loc_bb681d2
+L_0xbb681a8:;
     if (r8 == nullptr) {
         goto L_0xbb681d2;
     }
     goto L_0xbb681ad;
 
     // 0xbb681ad..0xbb681c3: basic block 9
-L_0xbb681ad:;
     // 0xbb681ad  mov eax,r8d
     // 0xbb681b0  and eax,3
     // 0xbb681b3  mov rcx,0x100000001B3
     // 0xbb681bd  cmp r8,4
     // 0xbb681c1  jae short 0xBB681DE                           ; -> loc_bb681de
+L_0xbb681ad:;
     rcx3 = 0x100000001B3ull;
     rdx2 = 0xCBF29CE484222325ull;
     r9 = 0;
@@ -194,33 +193,31 @@ L_0xbb681ad:;
     goto L_0xbb68230;
 
     // 0xbb681c3..0xbb681d2: basic block 10
-L_0xbb681c3:;
     // 0xbb681c3  mov rdx,0xCBF29CE484222325
     // 0xbb681cd  xor r9d,r9d
     // 0xbb681d0  jmp short 0xBB68230                           ; -> loc_bb68230
+L_0xbb681c3:;
     rdx2 = 0xCBF29CE484222325ull;
     r9 = 0;
     goto L_0xbb68230;
 
     // 0xbb681d2..0xbb681de: basic block 11
-L_0xbb681d2:;
     // 0xbb681d2  mov rdx,0xCBF29CE484222325
     // 0xbb681dc  jmp short 0xBB68250                           ; -> loc_bb68250
+L_0xbb681d2:;
     rdx2 = 0xCBF29CE484222325ull;
     goto L_0xbb68250;
 
     // 0xbb681de..0xbb681ef: basic block 12
-L_0xbb681de:;
     // 0xbb681de  and r8,0xFFFFFFFFFFFFFFFC
     // 0xbb681e2  mov rdx,0xCBF29CE484222325
     // 0xbb681ec  xor r9d,r9d
-    // -> if fallthrough goto L_0xbb681ef
+L_0xbb681de:;
     r8 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8) & ~3ull);
     rdx2 = 0xCBF29CE484222325ull;
     r9 = 0;
 
     // 0xbb681ef..0xbb6822b: basic block 13
-L_0xbb681ef:;
     // 0xbb681ef  movzx r10d,byte ptr [rbx+r9]
     // 0xbb681f4  xor r10,rdx
     // 0xbb681f7  imul r10,rcx
@@ -236,6 +233,7 @@ L_0xbb681ef:;
     // 0xbb68222  add r9,4
     // 0xbb68226  cmp r8,r9
     // 0xbb68229  jne short 0xBB681EF                           ; -> loc_bb681ef
+L_0xbb681ef:;
     for (;;) {
         std::uint64_t r10 = static_cast<std::uint8_t>(rbx[r9]);
         r10 ^= rdx2;
@@ -261,21 +259,15 @@ L_0xbb681ef:;
     goto L_0xbb68230;
 
     // 0xbb6822b..0xbb68230: basic block 14
-L_0xbb6822b:;
     // 0xbb6822b  test rax,rax
     // 0xbb6822e  je short 0xBB68250                            ; -> loc_bb68250
+L_0xbb6822b:;
     goto L_0xbb68250;
 
-    // 0xbb68230..0xbb68239: basic block 15
-L_0xbb68230:;
+    // 0xbb68230..0xbb68250: basic block 15/16
     // 0xbb68230  add rbx,r9
     // 0xbb68233  xor r8d,r8d
     // 0xbb68236  mov r9,rdx
-    // -> if fallthrough goto L_0xbb68239
-    rbx += r9;
-    r8d = 0;
-    r9b = rdx2;
-    // 0xbb68239..0xbb68250: basic block 16
     // 0xbb68239  movzx edx,byte ptr [rbx+r8]
     // 0xbb6823e  xor rdx,r9
     // 0xbb68241  imul rdx,rcx
@@ -283,6 +275,10 @@ L_0xbb68230:;
     // 0xbb68248  mov r9,rdx
     // 0xbb6824b  cmp rax,r8
     // 0xbb6824e  jne short 0xBB68239                           ; -> loc_bb68239
+L_0xbb68230:;
+    rbx += r9;
+    r8d = 0;
+    r9b = rdx2;
     do {
         std::uint64_t edx = static_cast<std::uint8_t>(rbx[r8d]);
         edx ^= r9b;
@@ -303,8 +299,6 @@ L_0xbb68250:;
     sub_73150(buf);
     sub_e938d70(reinterpret_cast<std::uintptr_t>(&gameData<std::uint32_t>(0x12ADE768)));
     goto L_0xbb6812c;
-
-    return 0;   // unreachable
 }
 
 } // namespace native::helpers

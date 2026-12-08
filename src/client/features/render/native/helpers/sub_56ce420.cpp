@@ -11,10 +11,12 @@
 
 // Layout checks (offsetof static_assert) for every touched field live in sub_56ce420.h.
 
-extern "C" void sub_78ed0();
-extern "C" void sub_76a8a0(void*, void*);
-extern "C" void* sub_9bc830(std::uintptr_t);
-extern "C" void sub_655cea0(void*);
+extern "C" {
+void sub_78ed0();
+void* sub_9bc830(std::uint64_t a1);
+void sub_76a8a0(void** slot, void* obj);
+void sub_655cea0(void* ptr);
+}
 
 namespace native::helpers {
 
@@ -56,6 +58,7 @@ LIFT_FN(sub_56ce420, "sub_56ce420", 0x56ce420, sub_56ce420, nullptr);
 bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
                  std::uint64_t arg4, const void* arg5, const void* arg6, const void* arg7) {
     (void)arg1; (void)arg4;
+    static_assert(offsetof(sub_56ce420_rbp, f0) == 0x0, "sub_56ce420 rbp layout");
     alignas(16) std::uint8_t frame[0x460];
     std::uint8_t* const rbp = frame + 0x80;
     alignas(16) std::uint8_t r9copy[0x130];
@@ -189,7 +192,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     std::memcpy(rbp + 0x1B0, rbp + 0x308, 16);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x318) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x320) = 0xF;
-    *(rbp + 0x308) = 0;
+    rbp[0x308] = 0;
     std::memcpy(rbp + 0x1D0, rdi_p, 16);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0) = *reinterpret_cast<std::uint64_t*>(rdi_p + 0x10);
     *reinterpret_cast<std::uint64_t*>(rdi_p + 8) = 0;
@@ -252,8 +255,11 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     // -> if ? != 0x0 goto L_0x56cea93
     // -> if ? == 0x0 goto L_0x56ce72d
     L_0x56ce663:;
-    *reinterpret_cast<std::uintptr_t*>(obj) =
-        native::imageBase() + 0xF25CAE0;
+    {
+        static volatile std::uint32_t kF25CAE0 = 0xF25CAE0;
+        *reinterpret_cast<std::uintptr_t*>(obj) =
+            native::imageBase() + kF25CAE0;
+    }
     std::memcpy(obj + 8, r9copy + 0x00, 16);
     std::memcpy(obj + 0x18, r9copy + 0x10, 16);
     std::memcpy(obj + 0x28, r9copy + 0x20, 16);
@@ -347,7 +353,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     // -> if ret@56ce650 != &stk-0x608 goto L_0x56ce8df
     L_0x56ce72d:;
     *reinterpret_cast<std::uintptr_t*>(rbp + 0x278) = reinterpret_cast<std::uintptr_t>(obj);
-    sub_76a8a0(rbp + 0x2C0, reinterpret_cast<void*>(rbx_v));
+    sub_76a8a0(reinterpret_cast<void**>(rbp + 0x2C0), reinterpret_cast<void*>(rbx_v));
     rdx_v = reinterpret_cast<std::uintptr_t>(arg7);
     r8_v = reinterpret_cast<std::uintptr_t>(arg6);
     rcx_v = reinterpret_cast<std::uintptr_t>(rbp + 0x1D8);
@@ -355,14 +361,14 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     rbx_v = *reinterpret_cast<std::uint64_t*>(rbp + 0x2C0);
     r9_v = *reinterpret_cast<std::uint64_t*>(rbp + 0x2C8);
     r10_v = *reinterpret_cast<std::uint64_t*>(rbp + 0x2D0);
-    *(rbp + 0x2C8) = 0;
+    rbp[0x2C8] = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x2B8) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x298) = r9_v;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x2A0) = r10_v;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x290) = rbx_v;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x2A8) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x2B0) = 0xF;
-    *(rbp + 0x298) = 0;
+    rbp[0x298] = 0;
     std::memcpy(rbp + 0x188, reinterpret_cast<void*>(rdx_v), 16);
     std::memcpy(rbp + 0x198, reinterpret_cast<void*>(r8_v), 16);
     rdx_v = *reinterpret_cast<std::uint64_t*>(r8_v + 0x10);
@@ -380,7 +386,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     std::memcpy(rbp - 0x50, rbp + 0x1B0, 16);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x1C0) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x1C8) = 0xF;
-    *(rbp + 0x1B0) = 0;
+    rbp[0x1B0] = 0;
     std::memcpy(rbp - 0x30, rbp + 0x1D0, 16);
     *reinterpret_cast<std::uint64_t*>(rbp - 0x20) = *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x1D8) = 0;
@@ -475,7 +481,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     std::memcpy(rbp + 0x98, rbp + 0x170, 16);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x170) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x178) = 0xF;
-    *(rbp + 0x160) = 0;
+    rbp[0x160] = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x80) = rbx_v;
     std::memcpy(rbp + 0xB0, rbp + 0x188, 16);
     std::memcpy(rbp + 0xC0, rbp + 0x198, 16);
@@ -528,7 +534,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     // 0x56ce9eb  call 0xE935700
     // -> if fallthrough goto L_0x56ce9f0
     L_0x56ce9eb:;
-    sub_e935700(reinterpret_cast<void*>(rcx_v), reinterpret_cast<void*>(rdx_v));
+    sub_e935700(reinterpret_cast<void*>(rcx_v), rdx_v);
 
     // 0x56ce9f0..0x56ce9fd: basic block 12
     // 0x56ce9f0  mov rax,[rbp+0x320]
@@ -580,7 +586,7 @@ bool sub_56ce420(void* self, void* arg1, void* arg2, const void* arg3,
     // 0x56cea30  call 0xE935700
     // -> if fallthrough goto L_0x56cea35
     L_0x56cea30:;
-    sub_e935700(reinterpret_cast<void*>(rcx_v), reinterpret_cast<void*>(rdx_v));
+    sub_e935700(reinterpret_cast<void*>(rcx_v), rdx_v);
 
     // 0x56cea35..0x56cea93: basic block 17
     // 0x56cea35  mov al,1

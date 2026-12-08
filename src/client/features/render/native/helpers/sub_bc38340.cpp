@@ -35,14 +35,7 @@ LIFT_FN(sub_bc38340, "sub_bc38340", 0xbc38340, sub_bc38340, nullptr);
 0xbc3852a  call 0x9BC830
 #endif
 
-// Ranges: every instruction of [0xbc38340, 0xbc38534) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-struct bc38340_pair { void* a; void* b; };
-struct bc38340_view { const void* data; std::uint64_t size; };
-
 static_assert(sizeof(sub_bc38340_alloc) >= 0x2c0, "alloc layout");
-static_assert(offsetof(sub_bc38340_source, sub2b8) == 0x2b8, "source+0x2b8");
 
 std::uintptr_t sub_bc38340(void* a0_, void* a1_) {
     // 0xbc38340..0xbc38387: basic block 0
@@ -75,8 +68,8 @@ std::uintptr_t sub_bc38340(void* a0_, void* a1_) {
     std::uint8_t* r15 = nullptr;
     std::uint8_t* base = nullptr;
     std::uint64_t rdi = 0, rax = 0, rcx = 0, rdx = 0;
-    bc38340_pair holder{nullptr, nullptr};
-    bc38340_view view{nullptr, 0};
+    void* holder = nullptr;
+    struct bc38340_view { const void* data; std::uint64_t size; } view{nullptr, 0};
     {
         void* owner = native::gameData<void*>(0x1233E1A8);
         void** vtbl = *reinterpret_cast<void***>(owner);
@@ -139,14 +132,12 @@ std::uintptr_t sub_bc38340(void* a0_, void* a1_) {
     // -> if *(a0+0x10) == *(a0+0x18) goto L_0xbc38465
     // -> if *(a0+0x10) != *(a0+0x18) goto L_0xbc383ee
     L_0xbc383c3:;
-    view.data = reinterpret_cast<const void*>(rcx);
-    view.size = rax;
-    native::bgfx::sub_bc385e0(reinterpret_cast<void*>(rdi),
-                              reinterpret_cast<void*>(rsi + 0x238),
-                              static_cast<void*>(&view),
-                              reinterpret_cast<void*>(rsi + 0x20));
-    holder.a = reinterpret_cast<void*>(rdi);
-    holder.b = base;
+    holder = reinterpret_cast<void*>(rdi);
+    native::bgfx::sub_bc385e0(reinterpret_cast<native::bgfx::Bc385e0State*>(rdi),
+                              reinterpret_cast<native::bgfx::Bc385e0State*>(rsi + 0x238),
+                              reinterpret_cast<native::bgfx::Bc385e0SmallString*>(&view),
+                              reinterpret_cast<native::bgfx::Bc385e0State*>(rsi + 0x20));
+    holder = reinterpret_cast<void*>(rdi);
     rdx = *reinterpret_cast<std::uint64_t*>(rbx + 0x10);
     if (rdx == *reinterpret_cast<std::uint64_t*>(rbx + 0x18)) goto L_0xbc38465;
 
@@ -228,7 +219,7 @@ std::uintptr_t sub_bc38340(void* a0_, void* a1_) {
     sub_7a7870(static_cast<void*>(rbx + 8),
                reinterpret_cast<void*>(rdx),
                static_cast<void*>(&holder));
-    rdi = reinterpret_cast<std::uint64_t>(holder.b);
+    rdi = reinterpret_cast<std::uint64_t>(holder);
     if (rdi == 0) goto L_0xbc383fa;
 
     // 0xbc38480..0xbc3848a: basic block 9

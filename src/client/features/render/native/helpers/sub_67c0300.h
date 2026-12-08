@@ -78,6 +78,6 @@ static_assert(offsetof(sub_67c0300_rbx, f8) == 0x8, "rbx+0x8");
 static_assert(offsetof(sub_67c0300_rbx, fc) == 0xc, "rbx+0xc");
 static_assert(sizeof(sub_67c0300_rbx) >= 0x10, "rbx sizeof");
 
-void* sub_67c0300(void* self, void* arg);
+void sub_67c0300(void* self, void* arg);
 
 } // namespace native::helpers

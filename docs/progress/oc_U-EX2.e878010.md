@@ -1,19 +1,25 @@
 ## NEXT
-DONE - LIFTCHECK OK 0xe878010
+DONE - LIFTCHECK OK 0xe878010, GATE OK 0xE878010, EQUIV SAME 0xe878010
 
-Steps completed:
-1. Created docs/functions/e878010.md (dossier with complete Reversed source section, range citations for every instruction, verbatim call quotes, struct fields, callees)
-2. Created src/client/features/render/native/d3d12/sub_e878010.h (HashMapNode struct 0x50 bytes, layout constants, boundary decls, lift-set callee forward decls)
-3. Created src/client/features/render/native/d3d12/sub_e878010.cpp (LIFT marker size 0x4f2, source body, LIFT_FN entry, static_assert, #if 0 call quotes block)
-4. Added static_assert to .cpp (liftcheck requires it in source or dossier)
-5. Fixed call quote address 0xe8781eb → 0xe8781ef (was quoting wrong address)
-6. cppsyntax.py: no errors from my code (111 pre-existing Lift.h transitive include errors)
-7. liftcheck.py 0xe878010: LIFTCHECK OK
+## FILES
+- src/client/features/render/native/d3d12/sub_e878010.cpp (rewritten as a literal register-machine translation of the whole function, including the red-black rebalance and every error path)
+- src/client/features/render/native/d3d12/sub_e878010.h (layout constants + static_asserts for HashMapNode/HashMapContainer/KeyString, signature)
+- docs/functions/e878010.md (analysis kept; "Reversed source (complete)" replaced with the full cited reversal and verbatim call quotes)
+- docs/progress/oc_U-EX2.e878010.md (this file)
 
-Artifacts:
-- docs/functions/e878010.md: dossier with Reversed source section (no [?]/[I]/TODO/UNVERIFIED), complete range citations, verbatim call quotes
-- src/client/features/render/native/d3d12/sub_e878010.h: header with HashMapNode struct (0x50 bytes), kDataSlotAllocator=0x1233E1A8, kDataSlotF99FFA0=0xF99FFA0, boundary decls (sub_75720, sub_a4ea0, sub_9bc830, thunk_f99ffa0), forward decls (sub_eec6eb0, sub_eec6ec0)
-- src/client/features/render/native/d3d12/sub_e878010.cpp: lifted source with LIFT marker, LIFT_FN(entry), static_assert, #if 0 call quotes for all 11 call instructions
+## LIFTCHECK
+LIFTCHECK OK 0xe878010
 
-Callees outside lift set (boundary): 0x75720=stl, 0xa4ea0=stl, 0x9bc830=alloc, 0xeea6040=vendor via data slot 0xF99FFA0
-Callees in lift set: 0xeec6eb0, 0xeec6ec0
+## UNRESOLVED CALL
+none
+
+## NOTES
+- Root cause of the reopening: the previous source sent a non-nil child of the search descent straight to the insert path, so on the same input the original made the second memcmp call and re-entered the descent loop while the lift inserted after one comparison. The new source follows the original CFG exactly (descent loop -> candidate test -> SSO/heap key copy -> list link -> red-black fixup).
+- Allocator call target is read as [[0x1233E1A8]]+8 and called as a function pointer (never the guard thunk itself); boundary calls go through native::Boundary to 0x9bc830 / 0xa4ea0 / 0x75720.
+- Differential check: `python tools/ctx/equiv.py 0xe878010 --trials 60` -> `EQUIV SAME 0xe878010 cov 31% inputs 5/60` (the original only returns on 5 of 60 made-up inputs; all compared calls/memory/return agree on those and on the prefix for the rest).
+- Gate: `python tools/ctx/gate.py 0xe878010` -> `GATE OK 0xE878010`.
+
+## TOOL REQUESTS
+none
+
+CLOSES? YES

@@ -40,16 +40,13 @@ constexpr uint64_t kStack_6722cb0_c12_slot_4F8 = 0x4F8;   // word source
 constexpr uint64_t kStack_6722cb0_c12_slot_370 = 0x370;   // rdi/rdx for call
 constexpr uint64_t kStack_6722cb0_c12_slot_510 = 0x510;   // rcx for call
 constexpr uint64_t kStack_6722cb0_c12_slot_560 = 0x560;   // rcx for call
-constexpr uint64_t kStack_6722cb0_c12_slot_560 = 0x560;   // rcx for call
 constexpr uint64_t kStack_6722cb0_c12_slot_564 = 0x564;   // xmm dest base
 constexpr uint64_t kStack_6722cb0_c12_slot_6D8 = 0x6D8;   // dest for movups
 constexpr uint64_t kStack_6722cb0_c12_slot_730 = 0x730;   // word dest
-constexpr uint64_t kStack_6722cb0_c12_slot_730_copy = 0x730; // same
 constexpr uint64_t kStack_6722cb0_c12_slot_79C = 0x79C;   // ecx source
 constexpr uint64_t kStack_6722cb0_c12_slot_7B0 = 0x7B0;   // rcx source / lea base
 constexpr uint64_t kStack_6722cb0_c12_slot_808 = 0x808;   // pointer source for call
 constexpr uint64_t kStack_6722cb0_c12_slot_818 = 0x818;   // CFG guard byte result
-constexpr uint64_t kStack_6722cb0_c12_slot_818_copy = 0x818;
 
 // rsp-relative slots touched by this chunk.
 constexpr uint64_t kStack_6722cb0_c12_rsp_20 = 0x20;   // [rsp+0x20] saved rax
@@ -103,7 +100,7 @@ static inline void sub_6722cb0_chunk_c12(ChunkState_6722cb0_c12& s);
 // pinned by caller analysis, not by this chunk.
 namespace native {
 void sub_6722cb0(void* rcx, void* rdx, void* r8, uintptr_t r9);
-} // namespace native
+}
 
 // Registry entry for the assembled function (LIFT_FN, docs/RENDER_NATIVE_SPEC.md section 1 item 4).
 // Full body = chunks 0..206; this unit provides chunk 13 (0x6724872..0x6724a2f). Footprint = nullptr
@@ -112,3 +109,12 @@ LIFT_FN(sub_6722cb0, "sub_6722cb0", 0x6722cb0, native::sub_6722cb0, nullptr);
 
 } // namespace framebuilder
 } // namespace native
+
+// Forward declarations for callees in the lift set used by this chunk.
+namespace native {
+namespace framebuilder {
+void sub_67a75d0(void* rcx, void* rdx);                              // 0x67A75D0
+void sub_6791af0(void* rcx, void* rdx, void* r8, void* r9);          // 0x6791AF0
+void* sub_5aba5c0(void* rcx);                                        // 0x5ABA5C0
+}
+}

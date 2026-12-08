@@ -1,35 +1,43 @@
 #pragma once
 
-// sub_e93b480 (0xe93b480, size 0x6, 1.26.62.01): the whole function is one
-// instruction, followed by one padding byte inside the 6-byte span:
+// sub_e93b480 (0xe93b480, size 0x6, 1.26.62.01): tail jump into a wide-character range search.
+//
+// The 6-byte row is one unconditional jump into its own routine's body:
 //
 //   0xe93b480  jmp 0xE93B490   ; -> loc_e93b490      (0xe93b480..0xe93b485)
-//   0xe93b485  int3             (0xe93b485..0xe93b486)
+//   0xe93b485  int3             (padding, 0xe93b485..0xe93b490)
+//   0xe93b490..0xe93b581       the search body (rdis dataflow range 0xe93b480..0xe93b582)
 //
-// It forwards its three register arguments unchanged to sub_e93b490 and returns
-// sub_e93b490's result in RAX. It reads no struct fields and writes no memory,
-// so there are no struct layout constants beyond the x64 ABI itself:
-struct SubE93b480Layout {
-    static_assert(sizeof(void*) == 8, "sub_e93b480: x64 ABI, pointer-sized register arguments and return");
-    static_assert(sizeof(wchar_t) == 2, "sub_e93b480: searched character is a 16-bit wchar_t passed in R8");
+// The jump moves no argument, so the lift calls the body's native symbol with the same
+// three register arguments.  That body reads the CPU-feature dword at 0x1230A11C once,
+// scans [first,last) with 32-byte AVX2 blocks (plus a masked tail), else 16-byte SSE2
+// blocks, else words, and returns the address of the first word equal to ch, or `last`.
+// It reads no struct fields and writes no memory; the layout constants below are the
+// x64 ABI, the argument/return types and the two global addresses it touches.
+
+#include <cstddef>
+#include <cstdint>
+
+struct SubE93b480CpuFeatures {
+    std::uint32_t features;   // +0x00, dword read at 0x1230A11C (bit 0x20 AVX2, bit 0x04 SSE2)
 };
-static_assert(sizeof(SubE93b480Layout) > 0, "sub_e93b480: layout constant block");
+static_assert(sizeof(SubE93b480CpuFeatures) == 4, "sub_e93b480: CPU-feature global is a dword");
+static_assert(offsetof(SubE93b480CpuFeatures, features) == 0, "sub_e93b480: CPU-feature dword at +0x00");
+static_assert(sizeof(void*) == 8, "sub_e93b480: x64 ABI, pointer-sized register arguments and return");
+static_assert(sizeof(wchar_t) == 2, "sub_e93b480: searched and compared character is a 16-bit word");
 
 namespace native {
 
-// sub_e93b490 (0xe93b490): tail-jump target of sub_e93b480. It is not classified
-// in docs/data/native_functions.tsv nor in docs/data/native_boundary.tsv, so the
-// call from the lifted body of sub_e93b480 is tracked in the unit progress file
-// (docs/progress/oc_U-EX7.e93b480.md).
-// ABI recovered from its disassembly (identical to sub_e93b480, no register shuffling):
-//   0xe93b490  mov eax,[0x1230A11C]   ; CPU feature global
-//   0xe93b496  mov r9,rdx   /  sub r9,rcx     ; r9 = last - first (byte count)
-//   0xe93b49c  mov r10,rdx                         ; r10 = last (end pointer)
-//   ... searches [first, last) for (wchar_t)ch, returns pointer to first match or last (RAX)
-extern "C" wchar_t* sub_e93b490(wchar_t* first, wchar_t* last, wchar_t ch);
+// sub_e93b490 (0xe93b490): the body that continues sub_e93b480 (jump target of
+// 0xe93b480 jmp 0xE93B490; rdis dataflow range 0xe93b480..0xe93b582).
+//   rcx = first (wchar_t*, start of the searched range)
+//   rdx = last  (wchar_t*, one-past-the-end of the searched range)
+//   r8  = ch    (wchar_t; callers zero-extend a 16-bit value into R8D)
+//   rax = result (wchar_t*, first match or `last`)
+wchar_t* sub_e93b490(wchar_t* first, wchar_t* last, wchar_t ch);
 
-// sub_e93b480 (0xe93b480): identical ABI to sub_e93b490 (tail forwarder, no register shuffling).
-//   rcx = first (wchar_t*), rdx = last (wchar_t*), r8 = ch (wchar_t); rax = result pointer
+// sub_e93b480 (0xe93b480): exact x64 Microsoft ABI of the original thunk.
+//   rcx = first, rdx = last, r8 = ch, rax = result (first match or `last`)
 wchar_t* sub_e93b480(wchar_t* first, wchar_t* last, wchar_t ch);
 
 } // namespace native

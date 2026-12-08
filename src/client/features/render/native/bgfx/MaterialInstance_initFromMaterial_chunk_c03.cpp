@@ -32,31 +32,31 @@ static inline void bcc7f20_chunk03(ChunkState_bcc7f20_c03& s) {
     uint8_t r11b = 0;
     uint8_t r14b = 0;
     uint32_t eax = 0;
-    uint32_t edx = 0;
+    uint32_t edx32 = 0;
     uint32_t ecx32 = 0;
     uint16_t di = 0;
+    void* r11 = nullptr;
     uintptr_t rdi_val = 0;
     uintptr_t hash = 0;
     uintptr_t val = 0;
     uintptr_t diff = 0;
     uintptr_t diff2 = 0;
     uintptr_t rcx_val = 0;
+    float xmm0 = 0.0f, xmm1 = 0.0f, xmm2 = 0.0f, xmm3 = 0.0f, xmm6 = 0.0f;
+    uint64_t xmm0_bcast = 0;
+    uint32_t r11d_counter = 0;
+    uint32_t r8d_counter = 0;
+    uint32_t r8d = 0;
+    uint32_t r9d = 0;
 
     // 0xbccc713..0xbccc752
-    // 0xbccc713  cmp rax,0x200
-    // 0xbccc719  jb short 0xBCCC754
-    // 0xbccc71b  mov rcx,[0x1233E1A8]
-    // 0xbccc722  mov rax,[rcx]
-    // 0xbccc725  mov rax,[rax+8]
-    // 0xbccc72d  mov rdx,r14
-    // 0xbccc730  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
+    rdi = nullptr;
+    r14 = (void*)((uintptr_t)rdi + 0x27);
+    rcx = *(void**)0x1233E1A8;
+    rax = *(void**)rcx;
+    rax = *(void**)((uintptr_t)rax + 8);
+    rdx = r14;
     {
-        rdi = nullptr;
-        r14 = (void*)((uintptr_t)rdi + 0x27);
-        rcx = *(void**)0x1233E1A8;
-        rax = *(void**)rcx;
-        rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
-        rdx = r14;
         void* (*allocFn)(void*, size_t) = (void* (*)(void*, size_t))rax;
         void* mem = allocFn(rax, (size_t)rdx);
         if (!mem) goto alloc_fail_0xbccce857;
@@ -65,31 +65,24 @@ static inline void bcc7f20_chunk03(ChunkState_bcc7f20_c03& s) {
         rax = rbx;
         rbx = (void*)(((uintptr_t)rbx + 0x27) & ~0x1F);
         *(void**)((uintptr_t)rbx - 8) = rax;
-        goto loc_bccc778;
     }
+    goto loc_bccc778;
 
     // 0xbccc754..0xbccc772
-    // 0xbccc754  mov rcx,[0x1233E1A8]
-    // 0xbccc75b  mov rax,[rcx]
-    // 0xbccc75e  mov rax,[rax+8]
-    // 0xbccc762  mov rdx,rdi
-    // 0xbccc765  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
+    rcx = *(void**)0x1233E1A8;
+    rax = *(void**)rcx;
+    rax = *(void**)((uintptr_t)rax + 8);
+    rdx = rax;
     {
-        rcx = *(void**)0x1233E1A8;
-        rax = *(void**)rcx;
-        rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
-        rdx = rax;
         void* (*allocFn2)(void*, size_t) = (void* (*)(void*, size_t))rax;
         void* mem = allocFn2(rdi, (size_t)rax);
         if (!mem) goto alloc_fail_0xbccce865;
         rbx = mem;
-        goto loc_bccc778;
     }
+    goto loc_bccc778;
 
 loc_bccc778:
     // 0xbccc778..0xbccc7d4
-    // 0xbccc7a5  call 0xEEC6DE0
-    // 0xbccc7d4  call 0xAA710
     rsi = *(void**)((uintptr_t)rbp + 0x258);
     *(void**)((uintptr_t)rsi + 0x58) = rbx;
     *(void**)((uintptr_t)rsi + 0x60) = rbx;
@@ -115,7 +108,6 @@ loc_bccc778:
     }
 
     // 0xbccc7d9..0xbccc80b
-    // 0xbccc80b  call 0xA1C40
     rax = (void*)((uintptr_t)rdi + 0x50);
     *(void**)((uintptr_t)rbp + 0x20) = rax;
     rax = *(void**)((uintptr_t)rbp + 0x208);
@@ -127,8 +119,6 @@ loc_bccc778:
     ((void(*)(void*, void*))0xA1C40)(rcx, rdx);
 
     // 0xbccc810..0xbccc8c2
-    // 0xbccc83c  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
-    // 0xbccc8c2  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
     *(uint8_t*)((uintptr_t)rdi + 0x108) = 0;
     *(uint32_t*)((uintptr_t)rdi + 0x110) = 0;
     *(uint64_t*)((uintptr_t)rdi + 0x118) = 0;
@@ -136,11 +126,11 @@ loc_bccc778:
 
     rcx = *(void**)0x1233E1A8;
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
-    edx = 0x68;
+    rax = *(void**)((uintptr_t)rax + 8);
+    edx32 = 0x68;
     {
         void* (*allocFn3)(void*, size_t) = (void* (*)(void*, size_t))rax;
-        void* rdi3 = allocFn3(rax, (size_t)edx);
+        void* rdi3 = allocFn3(rax, (size_t)edx32);
         if (!rdi3) goto alloc_fail_0xbccce829;
         rdi = rdi3;
     }
@@ -161,18 +151,16 @@ loc_bccc778:
     *(uint32_t*)((uintptr_t)rax + 0x110) = 0x3F800000;
 
     // 0xbccc8c8..0xbccc914
-    // 0xbccc8c2  call qword ptr [0xF99FFA0]  -> call rax (allocator allocate)
     rcx = *(void**)0x1233E1A8;
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
-    edx = 0x80;
+    rax = *(void**)((uintptr_t)rax + 8);
+    edx32 = 0x80;
     {
         void* (*allocFn4)(void*, size_t) = (void* (*)(void*, size_t))rax;
-        void* rdi4 = allocFn4(rax, (size_t)edx);
+        void* rdi4 = allocFn4(rax, (size_t)edx32);
         if (!rdi4) goto alloc_fail_0xbccce839;
         rbx = rdi4;
     }
-
     rbx = rax;
     if (!rax) goto alloc_fail_0xbccce839;
     rsi = *(void**)((uintptr_t)rbp + 0x258);
@@ -187,10 +175,8 @@ loc_bccc778:
     if (rcx_val >= 0x20) goto loc_bcceccc;
     diff += 0x27;
     rcx = rax;
-    goto loc_bccc914;
 
 loc_bccc914:
-    // 0xbccc914  call 0xE935700
     ((void(*)())0xE935700)();
 
 loc_bccc919:
@@ -243,10 +229,14 @@ loc_bccc9e0:
     rdi = (void*)0xCBF29CE484222325;
     hash = (uintptr_t)rdi;
     val = (uintptr_t)rbx;
-    for (int i = 0; i < 8; i++) {
-        hash ^= (val >> (i * 8)) & 0xFF;
-        hash *= 0x100000001B3;
-    }
+    hash ^= (val & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 8) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 16) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 24) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 32) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 40) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 48) & 0xFF); hash *= 0x100000001B3;
+    hash ^= ((val >> 56) & 0xFF); hash *= 0x100000001B3;
     r15 = (void*)hash;
 
     rcx = *(void**)((uintptr_t)rsi + 0x140);
@@ -277,15 +267,12 @@ loc_bcccac7:
     *(void**)((uintptr_t)rbp + 0x30) = rax;
     rcx = *(void**)0x1233E1A8;
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
-    // 0xbcccb15  call r8  (r8 loaded from [0xF99FFA0] at 0xbcccafe)
-    // The guard thunk expects real function in RAX, so call rax directly
+    rax = *(void**)((uintptr_t)rax + 8);
     {
-        void* r8_2 = *(void**)0xF99FFA0;  // guard thunk (unused)
         *(uint64_t*)((uintptr_t)rbp + 0x98) = 0;
-        edx = 0x68;
+        edx32 = 0x68;
         void* (*allocFn5)(void*, size_t) = (void* (*)(void*, size_t))rax;
-        void* mem5 = allocFn5(rax, (size_t)edx);
+        void* mem5 = allocFn5(rax, (size_t)edx32);
         (void)mem5;
     }
 
@@ -353,117 +340,108 @@ loc_bcccb25:
     }
 
 loc_bcccb80:
-    // 0xbcccc10..0xbccccb1 (hash lookup loop 2)
-    {
-        rdi = nullptr;
-        rbx = nullptr;
-        r10 = *(void**)((uintptr_t)rbx + 0x60);
-        r9 = *(void**)((uintptr_t)rbx + 0x78);
-        r8 = *(void**)((uintptr_t)rbx + 0x50);
-        eax = 0;
-        al = (uint8_t)eax;
+    rdi = nullptr;
+    rbx = nullptr;
+    r10 = *(void**)((uintptr_t)rbx + 0x60);
+    r9 = *(void**)((uintptr_t)rbx + 0x78);
+    r8 = *(void**)((uintptr_t)rbx + 0x50);
+    eax = 0;
+    al = (uint8_t)eax;
 
-        while (true) {
-            {
-                uint32_t ecx2 = (al ^ 1) & (uint32_t)(uintptr_t)r8;
-                ecx2 <<= 4;
-                rsi = *(void**)((uintptr_t)r10 + ecx2 + 8);
-                if (rsi == r9) goto loc_bcccc60;
-                rcx2 = *(void**)((uintptr_t)r10 + ecx2);
-                if (al != *(uint8_t*)((uintptr_t)rsi + 0x10)) goto loc_bcccc46;
-                if (*(uint8_t*)((uintptr_t)rsi + 0x11) == 1) goto loc_bcccc62;
+    while (true) {
+        {
+            uint32_t ecx2 = (al ^ 1) & (uint32_t)(uintptr_t)r8;
+            ecx2 <<= 4;
+            rsi = *(void**)((uintptr_t)r10 + ecx2 + 8);
+            if (rsi == r9) goto loc_bcccc60;
+            rcx2 = *(void**)((uintptr_t)r10 + ecx2);
+            if (al != *(uint8_t*)((uintptr_t)rsi + 0x10)) goto loc_bcccc46;
+            if (*(uint8_t*)((uintptr_t)rsi + 0x11) == 1) goto loc_bcccc62;
 
-            loc_bcccc46:
-                if (rsi == rcx2) goto loc_bcccc60;
-                rsi = *(void**)((uintptr_t)rsi + 8);
-                if (al == *(uint8_t*)((uintptr_t)rsi + 0x10)) goto loc_bcccc40;
-                goto loc_bcccc46;
+        loc_bcccc46:
+            if (rsi == rcx2) goto loc_bcccc60;
+            rsi = *(void**)((uintptr_t)rsi + 8);
+            if (al == *(uint8_t*)((uintptr_t)rsi + 0x10)) goto loc_bcccc40;
+            goto loc_bcccc46;
 
-            loc_bcccc40:
-                ;
+        loc_bcccc40:
+            ;
 
-            loc_bcccc60:
-                rsi = nullptr;
+        loc_bcccc60:
+            rsi = nullptr;
 
-            loc_bcccc62:
-                if (!rsi) rsi = r9;
-                r14b = (rsi != r9) ? 1 : 0;
-                al--;
-                r11b = 0x47;
-                r11b >>= al;
-                if (al > 6) goto loc_bcccca2;
-                if ((r11b & 1) == 0) goto loc_bcccca2;
-                al <<= 3;
-                ecx2 = al;
-                rax = (void*)(0x6000000020100 >> ecx2);
-                if (rsi == r9) goto loc_bcccc10;
-                r14b = 1;
+        loc_bcccc62:
+            if (!rsi) rsi = r9;
+            r14b = (rsi != r9) ? 1 : 0;
+            al--;
+            r11b = 0x47;
+            r11b >>= al;
+            if (al > 6) goto loc_bcccca2;
+            if ((r11b & 1) == 0) goto loc_bcccca2;
+            al <<= 3;
+            ecx2 = al;
+            rax = (void*)(0x6000000020100 >> ecx2);
+            if (rsi == r9) goto loc_bcccc10;
+            r14b = 1;
 
-            loc_bcccca2:
-                *(uint8_t*)((uintptr_t)rdi + 0x60) = 0;
-                r9 = *(void**)((uintptr_t)rbx + 0x78);
-                r8 = *(void**)((uintptr_t)rbx + 0x50);
-                r10 = *(void**)((uintptr_t)rbx + 0x60);
-                eax = 0;
-                *(void**)((uintptr_t)rbp + 0x260) = rdi;
-            }
+        loc_bcccca2:
+            *(uint8_t*)((uintptr_t)rdi + 0x60) = 0;
+            r9 = *(void**)((uintptr_t)rbx + 0x78);
+            r8 = *(void**)((uintptr_t)rbx + 0x50);
+            r10 = *(void**)((uintptr_t)rbx + 0x60);
+            eax = 0;
+            *(void**)((uintptr_t)rbp + 0x260) = rdi;
         }
     }
 
 loc_bcccc10:
-    // 0xbccccc0..0xbcccd43 (hash lookup loop 3)
+    r10 = *(void**)((uintptr_t)rbx + 0x60);
+    r8 = *(void**)((uintptr_t)rbx + 0x78);
+    r9 = *(void**)((uintptr_t)rbx + 0x50);
+    eax = 0;
+    al = (uint8_t)eax;
+
 loc_bccccc0:
-    {
-        r10 = *(void**)((uintptr_t)rbx + 0x60);
-        r8 = *(void**)((uintptr_t)rbx + 0x78);
-        r9 = *(void**)((uintptr_t)rbx + 0x50);
-        eax = 0;
-        al = (uint8_t)eax;
+    while (true) {
+        {
+            uint32_t ecx2 = (al ^ 2) & (uint32_t)(uintptr_t)r9;
+            ecx2 <<= 4;
+            r13 = *(void**)((uintptr_t)r10 + ecx2 + 8);
+            if (r13 == r8) goto loc_bcccd10;
+            rcx2 = *(void**)((uintptr_t)r10 + ecx2);
+            if (al != *(uint8_t*)((uintptr_t)r13 + 0x10)) goto loc_bccccf7;
+            if (*(uint8_t*)((uintptr_t)r13 + 0x11) == 2) goto loc_bcccd13;
 
-        while (true) {
-            {
-                uint32_t ecx2 = (al ^ 2) & (uint32_t)(uintptr_t)r9;
-                ecx2 <<= 4;
-                r13 = *(void**)((uintptr_t)r10 + ecx2 + 8);
-                if (r13 == r8) goto loc_bcccd10;
-                rcx2 = *(void**)((uintptr_t)r10 + ecx2);
-                if (al != *(uint8_t*)((uintptr_t)r13 + 0x10)) goto loc_bccccf7;
-                if (*(uint8_t*)((uintptr_t)r13 + 0x11) == 2) goto loc_bcccd13;
+        loc_bccccf7:
+            if (r13 == rcx2) goto loc_bcccd10;
+            r13 = *(void**)((uintptr_t)r13 + 8);
+            if (al == *(uint8_t*)((uintptr_t)r13 + 0x10)) goto loc_bccccf0;
+            goto loc_bccccf7;
 
-            loc_bccccf7:
-                if (r13 == rcx2) goto loc_bcccd10;
-                r13 = *(void**)((uintptr_t)r13 + 8);
-                if (al == *(uint8_t*)((uintptr_t)r13 + 0x10)) goto loc_bccccf0;
-                goto loc_bccccf7;
+        loc_bccccf0:
+            ;
 
-            loc_bccccf0:
-                ;
+        loc_bcccd10:
+            r13 = nullptr;
 
-            loc_bcccd10:
-                r13 = nullptr;
-
-            loc_bcccd13:
-                if (!r13) r13 = r8;
-                al--;
-                r11b = 0x47;
-                r11b >>= al;
-                if (al > 6) goto loc_bcccd4b;
-                if ((r11b & 1) == 0) goto loc_bcccd4b;
-                al <<= 3;
-                ecx2 = al;
-                rax = (void*)(0x6000000020100 >> ecx2);
-                if (r13 == r8) goto loc_bccccc0;
-            }
+        loc_bcccd13:
+            if (!r13) r13 = r8;
+            al--;
+            r11b = 0x47;
+            r11b >>= al;
+            if (al > 6) goto loc_bcccd4b;
+            if ((r11b & 1) == 0) goto loc_bcccd4b;
+            al <<= 3;
+            ecx2 = al;
+            rax = (void*)(0x6000000020100 >> ecx2);
+            if (r13 == r8) goto loc_bccccc0;
         }
-
-    loc_bcccd4b:
-        if (r13 == r8) goto loc_bcccfe9;
     }
 
+loc_bcccd4b:
+    if (r13 == r8) goto loc_bcccfe9;
+
 loc_bcccfe9:
-    // 0xbcccd54..0xbcccde1
-    // 0xbcccdac  call r10  (r10 loaded from [0xF99FFA0] at 0xbcccd8f)
-    // The guard thunk expects real function in RAX, so call rax directly
     *(uint32_t*)((uintptr_t)rdi + 0x18) = 2;
     if (!(*(uint8_t*)0x12ADFA50 & 4)) goto loc_bccce9d;
 
@@ -475,9 +453,8 @@ loc_bcccfe9:
     rcx = *(void**)0x12ADF800;
     r8 = (void*)((uintptr_t)rsi + 0x10);
     rax = *(void**)rcx;
-    rax = *(void**)((uintptr_t)rax + 8);  // rax = allocator->vtable->allocate
+    rax = *(void**)((uintptr_t)rax + 8);
     {
-        void* r10v = *(void**)0xF99FFA0;  // guard thunk (unused)
         void* (*allocFn6)(void*, size_t, void*, void*) = (void* (*)(void*, size_t, void*, void*))rax;
         void* rdi4 = allocFn6(rax, (size_t)rsi, nullptr, nullptr);
         rdi = rdi4;
@@ -495,7 +472,6 @@ loc_bcccfe9:
     r8 = rdi;
     ((void(*)(void*, void*, void*))0xBC71F60)(rcx, rdx, r8);
 
-    // 0xbcccde6..0xbccce9d
     di = *(uint16_t*)((uintptr_t)rbp + 0x238);
     if (di == 0xFFFF) goto loc_bccce61;
     if (*(uint64_t*)((uintptr_t)rbp + 0x198) < 0x10) {
@@ -509,19 +485,19 @@ loc_bcccfe9:
     *(uint32_t*)((uintptr_t)rbp + 0x240) = 0;
     if (rbx) {
         rcx = rbx;
-        edx = 0x7FFFFFFF;
+        edx32 = 0x7FFFFFFF;
         {
-            int eax_val = ((int(*)(void*, uint32_t))0xEBCE5E0)(rcx, (uint32_t)edx);
+            int eax_val = ((int(*)(void*, uint32_t))0xEBCE5E0)(rcx, (uint32_t)edx32);
             if (eax_val) {
-                *(uint32_t*)((uintptr_t)rbp + 0x240) = eax_val;
+                *(uint32_t*)((uintptr_t)rbp + 0x240) = (uint32_t)eax_val;
                 *(void**)((uintptr_t)rbp + 0x238) = rbx;
             }
         }
     }
     rcx = r14;
-    edx = (uint32_t)di;
+    edx32 = (uint32_t)di;
     r8 = (void*)((uintptr_t)rbp + 0x238);
-    ((void(*)(void*, uint32_t, void*))0xBC729E0)(rcx, edx, r8);
+    ((void(*)(void*, uint32_t, void*))0xBC729E0)(rcx, edx32, r8);
 
 loc_bccce61:
     rcx = *(void**)0x12AE1748;
@@ -544,8 +520,6 @@ loc_bccce61:
     }
 
     rax = *(void**)((uintptr_t)rdi + 0x30);
-
-    // 0xbccce9d..0xbcccf0f (list cleanup loop 1)
     if (!rax) goto loc_bccd3f0;
     rsi = *(void**)((uintptr_t)rdi + 0x28);
     rcx = *(void**)((uintptr_t)rdi + 0x58);
@@ -566,7 +540,7 @@ loc_bccce61:
     while (true) {
         void* rdi2 = r13;
         r13 = *(void**)r13;
-        edx = 0x18;
+        edx32 = 0x18;
         rcx2 = rdi2;
         ((void(*)())0xE935700)();
         rax = *(void**)((uintptr_t)rbp + 0x260);
@@ -578,8 +552,8 @@ loc_bccce61:
 loc_bcccf40:
     rdi = r13;
     r13 = *(void**)r13;
-    edx = 0x18;
-    rcx = rdi;
+    edx32 = 0x18;
+    rcx2 = rdi;
     ((void(*)())0xE935700)();
     rax = *(void**)((uintptr_t)rbp + 0x260);
     (*(uint64_t*)((uintptr_t)rax + 0x30))--;
@@ -598,7 +572,7 @@ loc_bcccf7c:
 
     while (true) {
         rsi = *(void**)rcx;
-        edx = 0x18;
+        edx32 = 0x18;
         ((void(*)())0xE935700)();
         rcx = rsi;
         if (!rsi) break;
@@ -620,9 +594,402 @@ loc_bcccfa5:
     r8 = rdx;
     goto loc_bccd3e0;
 
+loc_bccd39b:
+    r9 = (void*)((uintptr_t)r9 >> 3);
+    r9 = (void*)((uintptr_t)r9 + 1);
+    r10 = r9;
+    r10 = (void*)((uintptr_t)r10 & 0xFFFFFFFFFFFFFFFCull);
+    r8 = (void*)((uintptr_t)rdx + (uintptr_t)r10 * 8);
+    xmm0_bcast = (uint64_t)(uintptr_t)rcx;
+    r11d_counter = 0;
+loc_bccd3c0:
+    *(void**)((uintptr_t)rdx + (uintptr_t)r11d_counter * 8) = rcx;
+    *(void**)((uintptr_t)rdx + (uintptr_t)r11d_counter * 8 + 0x10) = rcx;
+    r11d_counter += 4;
+    if (r10 != (void*)(uintptr_t)r11d_counter) goto loc_bccd3c0;
+    if (r9 == r10) goto loc_bccd3f0;
+    goto loc_bccd3e0;
+
+loc_bccd3e0:
+    *(void**)r8 = rcx;
+    r8 = (void*)((uintptr_t)r8 + 8);
+    if (r8 != rax) goto loc_bccd3e0;
+
+loc_bccd3f0:
+    if (*(uint8_t*)((uintptr_t)rdi + 0x60) != 1) goto loc_bccd460;
+    rsi = *(void**)((uintptr_t)r12 + 0x38);
+    rax = *(void**)rsi;
+loc_bccd400:
+    if (rax == rsi) goto loc_bccd460;
+    rdi = rax;
+    if (*(uint8_t*)((uintptr_t)rax + 0x44) == 0) goto loc_bccd40e;
+    goto loc_bccd426;
+loc_bccd40e:
+    r8 = (void*)((uintptr_t)rdi + 0x45);
+    rcx = *(void**)((uintptr_t)rbp + 0x228);
+    rdx = (void*)((uintptr_t)rbp + 0x238);
+    ((void(*)(void*, void*, void*))0xBCC7570)(rcx, rdx, r8);
+loc_bccd426:
+    rcx = *(void**)((uintptr_t)rdi + 0x10);
+    if (*(uint8_t*)((uintptr_t)rcx + 0x19) == 0) goto loc_bccd450;
+loc_bccd430:
+    rax = *(void**)((uintptr_t)rdi + 8);
+    if (*(uint8_t*)((uintptr_t)rax + 0x19) != 0) goto loc_bccd400;
+    rcx = rdi;
+    rdi = rax;
+    if (rcx == *(void**)((uintptr_t)rax + 0x10)) goto loc_bccd430;
+    rax = rdi;
+    goto loc_bccd400;
+loc_bccd450:
+    rax = rcx;
+    rcx = *(void**)rcx;
+    if (*(uint8_t*)((uintptr_t)rcx + 0x19) == 0) goto loc_bccd450;
+    goto loc_bccd400;
+
+loc_bccd460:
+    rsi = *(void**)((uintptr_t)rbp + 0x258);
+    rax = *(void**)((uintptr_t)rsi + 0x120);
+    rax = (void*)((uintptr_t)rax + 1);
+    if ((int64_t)(uintptr_t)rax < 0) goto loc_bccd47d;
+    xmm0 = (float)(int64_t)(uintptr_t)rax;
+    goto loc_bccd495;
+loc_bccd47d:
+    rcx = rax;
+    rcx = (void*)((uintptr_t)rcx >> 1);
+    eax = (uint32_t)((uintptr_t)rcx & 1u);
+    rax = (void*)((uintptr_t)rax | (uintptr_t)rcx);
+    xmm0 = (float)(int64_t)(uintptr_t)rax;
+    xmm0 = xmm0 + xmm0;
+    goto loc_bccd495;
+
+loc_bccd495:
+    rdi = (void*)0xCBF29CE484222325;
+    r13 = (void*)(uintptr_t)*(uint8_t*)((uintptr_t)rbp + 0xE0);
+    r14 = *(void**)((uintptr_t)rbp + 0x120);
+    r9 = *(void**)((uintptr_t)rbp + 0x128);
+    rbx = *(void**)((uintptr_t)rsi + 0x148);
+    if ((int64_t)(uintptr_t)rbx < 0) goto loc_bccd4c8;
+    xmm1 = (float)(int64_t)(uintptr_t)rbx;
+    goto loc_bccd4df;
+loc_bccd4c8:
+    rax = rbx;
+    rax = (void*)((uintptr_t)rax >> 1);
+    ecx32 = (uint32_t)((uintptr_t)rbx & 1u);
+    rcx = (void*)((uintptr_t)rax | (uintptr_t)ecx32);
+    xmm1 = (float)(int64_t)(uintptr_t)rcx;
+    xmm1 = xmm1 + xmm1;
+loc_bccd4df:
+    xmm2 = *(float*)((uintptr_t)rsi + 0x110);
+    xmm3 = xmm0;
+    xmm3 = xmm3 / xmm1;
+    if (!(xmm3 > xmm2)) goto loc_bccd9a0;
+    xmm0 = xmm0 / xmm2;
+    xmm0 = ((float(*)(float))0xEEC73F0)(xmm0);
+    rcx = (void*)(int64_t)(int32_t)xmm0;
+    rdx = rcx;
+    rdx = (void*)((int64_t)(uintptr_t)rdx >> 0x3F);
+    xmm0 = xmm0 - xmm6;
+    rax = (void*)(int64_t)(int32_t)xmm0;
+    rax = (void*)((uintptr_t)rax & (uintptr_t)rdx);
+    rax = (void*)((uintptr_t)rax | (uintptr_t)rcx);
+    if ((uintptr_t)rax >= 9) goto loc_bccd528_done;
+    rax = (void*)8;
+loc_bccd528_done:
+    if ((uintptr_t)rbx >= (uintptr_t)rax) goto loc_bccd54a;
+    rcx = (void*)((uintptr_t)rbx * 8);
+    if ((uintptr_t)rcx <= (uintptr_t)rax) rcx = rax;
+    if ((uintptr_t)rbx >= 0x200) rcx = rax;
+    rbx = rcx;
+loc_bccd54a:
+    rax = (void*)0x800000000000001ull;
+    if ((uintptr_t)rbx >= (uintptr_t)rax) goto loc_bccf1f6;
+    rax = (void*)((uintptr_t)rbx - 1);
+    rax = (void*)((uintptr_t)rax | 1ull);
+    {
+        uint64_t v = (uint64_t)(uintptr_t)rax;
+        int idx = 63;
+        while (idx > 0 && ((v >> idx) & 1ull) == 0) idx--;
+        rcx = (void*)(uintptr_t)(idx + 1);
+    }
+    rsi = (void*)1;
+    rsi = (void*)((uintptr_t)rsi << (uintptr_t)rcx);
+    r9 = (void*)2;
+    r9 = (void*)((uintptr_t)r9 << (uintptr_t)rcx);
+    rax = *(void**)((uintptr_t)rbp + 0x258);
+    r12 = *(void**)((uintptr_t)rax + 0x118);
+    rdx = *(void**)((uintptr_t)rax + 0x128);
+    rax = *(void**)((uintptr_t)rax + 0x130);
+    r8 = rax;
+    r8 = (void*)((uintptr_t)r8 - (uintptr_t)rdx);
+    r10 = r8;
+    r10 = (void*)((int64_t)(uintptr_t)r10 >> 3);
+    if ((uintptr_t)r10 >= (uintptr_t)r9) goto loc_bccd5f5;
+    rdi = (void*)0x10;
+    rdi = (void*)((uintptr_t)rdi << (uintptr_t)rcx);
+    if ((uintptr_t)rbx < 0x81) goto loc_bccd614;
+    r14 = (void*)((uintptr_t)rdi + 0x27);
+    rcx = *(void**)0x1233E1A8;
+    rax = *(void**)rcx;
+    rax = *(void**)((uintptr_t)rax + 8);
+    rdx = r14;
+    {
+        void* (*allocFn)(void*, size_t) = (void* (*)(void*, size_t))rax;
+        rbx = allocFn(rax, (size_t)rdx);
+    }
+    if (!rbx) goto loc_bccdbca;
+loc_bccd5e4:
+    rax = rbx;
+    rbx = (void*)((uintptr_t)rbx + 0x27);
+    rbx = (void*)((uintptr_t)rbx & ~0x1Full);
+    *(void**)((uintptr_t)rbx - 8) = rax;
+    goto loc_bccd638;
+
+loc_bccd5f5:
+    if (rdx == rax) goto loc_bccd7ac;
+    r8 = (void*)((uintptr_t)r8 - 8);
+    if ((uintptr_t)r8 >= 0x18) goto loc_bccd755;
+    rcx = rdx;
+    goto loc_bccd7a0;
+
+loc_bccd614:
+    rcx = *(void**)0x1233E1A8;
+    rax = *(void**)rcx;
+    rax = *(void**)((uintptr_t)rax + 8);
+    rdx = rdi;
+    {
+        void* (*allocFn)(void*, size_t) = (void* (*)(void*, size_t))rax;
+        rbx = allocFn(rax, (size_t)rdx);
+    }
+    if (!rbx) goto loc_bccdbd8;
+loc_bccd638:
+    rax = *(void**)((uintptr_t)rbp + 0x258);
+    rcx = *(void**)((uintptr_t)rax + 0x128);
+    rdx = *(void**)((uintptr_t)rax + 0x138);
+    rdx = (void*)((uintptr_t)rdx - (uintptr_t)rcx);
+    if (rdx == nullptr) goto loc_bccd67c;
+    if ((uintptr_t)rdx < 0x1000) goto loc_bccd677;
+    rax = *(void**)((uintptr_t)rcx - 8);
+    rcx = (void*)((uintptr_t)rcx - 8);
+    rcx_val = (uintptr_t)rcx - (uintptr_t)rax;
+    if (rcx_val >= 0x20) goto loc_bcceccc;
+    rdx = (void*)((uintptr_t)rdx + 0x27);
+    rcx = rax;
+loc_bccd677:
+    ((void(*)())0xE935700)();
+
+loc_bccd67c:
+    rax = *(void**)((uintptr_t)rbp + 0x258);
+    *(void**)((uintptr_t)rax + 0x128) = rbx;
+    {
+        void* rax2 = (void*)((uintptr_t)rbx + (uintptr_t)rdi);
+        *(void**)((uintptr_t)rax + 0x130) = rax2;
+        *(void**)((uintptr_t)rax + 0x138) = rax2;
+    }
+    rdi = (void*)((uintptr_t)rdi - 8);
+    if ((uintptr_t)rdi >= 0x18) goto loc_bccd6b5;
+    rcx = rbx;
+    rdi = (void*)0xCBF29CE484222325;
+    goto loc_bccd710;
+
+loc_bccd6b5:
+    rdi = (void*)((uintptr_t)rdi >> 3);
+    rdi = (void*)((uintptr_t)rdi + 1);
+    rdx = rdi;
+    rdx = (void*)((uintptr_t)rdx & 0xFFFFFFFFFFFFFFFCull);
+    rcx = (void*)((uintptr_t)rbx + (uintptr_t)rdx * 8);
+    xmm0_bcast = (uint64_t)(uintptr_t)r12;
+    r8d_counter = 0;
+loc_bccd6e0:
+    *(void**)((uintptr_t)rbx + (uintptr_t)r8d_counter * 8) = r12;
+    *(void**)((uintptr_t)rbx + (uintptr_t)r8d_counter * 8 + 0x10) = r12;
+    r8d_counter += 4;
+    if (rdx != (void*)(uintptr_t)r8d_counter) goto loc_bccd6e0;
+    if (rdi == rdx) goto loc_bccd7ac;
+    rdi = (void*)0xCBF29CE484222325;
+    goto loc_bccd710;
+
+loc_bccd710:
+    *(void**)rcx = r12;
+    rcx = (void*)((uintptr_t)rcx + 8);
+    if (rcx != rax) goto loc_bccd710;
+    goto loc_bccd7ac;
+
+loc_bccd7ac:
+    // 0xbccd7ac..0xbccdf04
+    rax = *(void**)((uintptr_t)rbp + 0x258);
+    rcx = (void*)((uintptr_t)rax + 0x140);
+    rcx = (void*)((uintptr_t)rcx - 1);
+    *(void**)((uintptr_t)rax + 0x140) = rcx;
+    rax = *(void**)((uintptr_t)rbp + 0x258);
+    *(void**)((uintptr_t)rax + 0x148) = rsi;
+    rsi = rax;
+    r9 = *(void**)((uintptr_t)rax + 0x118);
+    rax = *(void**)r9;
+    if (rax != r12) goto loc_bccd7f2;
+    goto loc_bccd948;
+
+loc_bccd7e0:
+    *(void**)((uintptr_t)r8 + (uintptr_t)rdx) = rcx;
+loc_bccd7e4:
+    *(void**)((uintptr_t)r8 + (uintptr_t)rdx + 8) = rcx;
+loc_bccd7e9:
+    if (rax == r12) goto loc_bccd93a;
+loc_bccd7f2:
+    rcx = rax;
+    rax = *(void**)rax;
+    dl = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x10);
+    dl ^= (uint8_t)(uintptr_t)rdi;
+    r10 = (void*)0x100000001B3;
+    rdx = (void*)((uintptr_t)dl * (uintptr_t)r10);
+    r8d = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x11);
+    r8 = (void*)((uintptr_t)r8d ^ (uintptr_t)rdx);
+    r8 = (void*)((uintptr_t)r8 * (uintptr_t)r10);
+    dl = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x12);
+    rdx = (void*)((uintptr_t)dl ^ (uintptr_t)r8);
+    rdx = (void*)((uintptr_t)rdx * (uintptr_t)r10);
+    r8d = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x13);
+    r8 = (void*)((uintptr_t)r8d ^ (uintptr_t)rdx);
+    r8 = (void*)((uintptr_t)r8 * (uintptr_t)r10);
+    dl = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x14);
+    rdx = (void*)((uintptr_t)dl ^ (uintptr_t)r8);
+    rdx = (void*)((uintptr_t)rdx * (uintptr_t)r10);
+    r8d = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x15);
+    r8 = (void*)((uintptr_t)r8d ^ (uintptr_t)rdx);
+    r8 = (void*)((uintptr_t)r8 * (uintptr_t)r10);
+    r9d = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x16);
+    r9 = (void*)((uintptr_t)r9d ^ (uintptr_t)r8);
+    r9 = (void*)((uintptr_t)r9 * (uintptr_t)r10);
+    dl = (uint8_t)*(uint8_t*)((uintptr_t)rcx + 0x17);
+    rdx = (void*)((uintptr_t)dl ^ (uintptr_t)r9);
+    rdx = (void*)((uintptr_t)rdx * (uintptr_t)r10);
+    rdx = (void*)((uintptr_t)rdx & (uintptr_t)*(void**)((uintptr_t)rsi + 0x140));
+    rdx = (void*)((uintptr_t)rdx << 4);
+    r8 = *(void**)((uintptr_t)rsi + 0x128);
+    r10 = *(void**)((uintptr_t)r8 + (uintptr_t)rdx);
+    if (r10 == r12) goto loc_bccd7e0;
+    r9 = *(void**)((uintptr_t)r8 + (uintptr_t)rdx + 8);
+    r11 = *(void**)((uintptr_t)rcx + 0x10);
+    if (r11 == *(void**)((uintptr_t)r9 + 0x10)) goto loc_bccd8d0;
+loc_bccd890:
+    if (r10 == r9) goto loc_bccd909;
+    r9 = *(void**)((uintptr_t)r9 + 8);
+    if (r11 == *(void**)((uintptr_t)r9 + 0x10)) goto loc_bccd890;
+    rdx = *(void**)r9;
+    r8 = *(void**)((uintptr_t)rcx + 8);
+    *(void**)r8 = rax;
+    r9 = *(void**)((uintptr_t)rax + 8);
+    *(void**)r9 = rdx;
+    r10 = *(void**)((uintptr_t)rdx + 8);
+    *(void**)r10 = rcx;
+    *(void**)((uintptr_t)rdx + 8) = r9;
+    *(void**)((uintptr_t)rax + 8) = r8;
+    *(void**)((uintptr_t)rcx + 8) = r10;
+    goto loc_bccd7e9;
+loc_bccd8d0:
+    r9 = *(void**)r9;
+    if (r9 == rcx) goto loc_bccd7e4;
+    r10 = *(void**)((uintptr_t)rcx + 8);
+    *(void**)r10 = rax;
+    r11 = *(void**)((uintptr_t)rax + 8);
+    *(void**)r11 = r9;
+    rsi = *(void**)((uintptr_t)r9 + 8);
+    *(void**)rsi = rcx;
+    *(void**)((uintptr_t)r9 + 8) = r11;
+    *(void**)((uintptr_t)rax + 8) = r10;
+    *(void**)((uintptr_t)rcx + 8) = rsi;
+    rsi = *(void**)((uintptr_t)rbp + 0x258);
+    goto loc_bccd7e4;
+loc_bccd909:
+    r10 = *(void**)((uintptr_t)rcx + 8);
+    *(void**)r10 = rax;
+    r11 = *(void**)((uintptr_t)rax + 8);
+    *(void**)r11 = r9;
+    rsi = *(void**)((uintptr_t)r9 + 8);
+    *(void**)rsi = rcx;
+    *(void**)((uintptr_t)r9 + 8) = r11;
+    *(void**)((uintptr_t)rax + 8) = r10;
+    *(void**)((uintptr_t)rcx + 8) = rsi;
+    rsi = *(void**)((uintptr_t)rbp + 0x258);
+    *(void**)((uintptr_t)r8 + (uintptr_t)rdx) = rcx;
+    goto loc_bccd7e9;
+loc_bccd93a:
+    r9 = *(void**)((uintptr_t)rsi + 0x118);
+    rcx = *(void**)((uintptr_t)rsi + 0x140);
+loc_bccd948:
+    rcx = (void*)((uintptr_t)rcx & (uintptr_t)r15);
+    rax = *(void**)((uintptr_t)rbp + 0x50);
+    r8 = *(void**)rax;
+    rcx = (void*)((uintptr_t)rcx << 4);
+    rax = *(void**)((uintptr_t)r8 + (uintptr_t)rcx + 8);
+    if (rax == r9) goto loc_bccd9a0;
+    r14 = *(void**)((uintptr_t)rbp + 0x120);
+    rdx = *(void**)((uintptr_t)rbp + 0x260);
+    rdx = *(void**)((uintptr_t)rdx + 0x10);
+    if (rdx == *(void**)((uintptr_t)rax + 0x10)) goto loc_bccd98f;
+    rcx = *(void**)((uintptr_t)r8 + (uintptr_t)rcx);
+loc_bccd980:
+    if (rax == rcx) goto loc_bccd994;
+    rax = *(void**)((uintptr_t)rax + 8);
+    if (rdx == *(void**)((uintptr_t)rax + 0x10)) goto loc_bccd98f;
+    goto loc_bccd980;
+loc_bccd98f:
+    r9 = *(void**)rax;
+    goto loc_bccd9a0;
+loc_bccd994:
+    r9 = rax;
+loc_bccd9a0:
+    *(uint64_t*)((uintptr_t)rbp + 0x38) = 0;
+    rcx = *(void**)((uintptr_t)r9 + 8);
+    *(uint64_t*)((uintptr_t)rsi + 0x120) += 1;
+    r8 = *(void**)((uintptr_t)rbp + 0x260);
+    *(void**)r8 = r9;
+    *(void**)((uintptr_t)r8 + 8) = rcx;
+    *(void**)rcx = r8;
+    *(void**)((uintptr_t)r9 + 8) = r8;
+    rax = *(void**)((uintptr_t)rsi + 0x128);
+    r15 = (void*)((uintptr_t)r15 & (uintptr_t)*(void**)((uintptr_t)rsi + 0x140));
+    r15 = (void*)((uintptr_t)r15 << 4);
+    rdx = *(void**)((uintptr_t)rax + (uintptr_t)r15);
+    if (rdx == *(void**)((uintptr_t)rsi + 0x118)) goto loc_bccda13;
+    if (rdx == r9) goto loc_bccda2c;
+    if (*(void**)((uintptr_t)rax + (uintptr_t)r15 + 8) != rcx) goto loc_bccc9e0;
+    rcx = *(void**)((uintptr_t)rbp + 0x260);
+    *(void**)((uintptr_t)rax + (uintptr_t)r15 + 8) = rcx;
+    r8 = *(void**)((uintptr_t)rbp + 0x230);
+    r8 = (void*)((uintptr_t)r8 + 8);
+    goto loc_bccc9e4;
+loc_bccda13:
+    *(void**)((uintptr_t)rax + (uintptr_t)r15) = r8;
+    *(void**)((uintptr_t)rax + (uintptr_t)r15 + 8) = r8;
+    r8 = *(void**)((uintptr_t)rbp + 0x230);
+    r8 = (void*)((uintptr_t)r8 + 8);
+    goto loc_bccc9e4;
+loc_bccda2c:
+    rcx = *(void**)((uintptr_t)rbp + 0x260);
+    *(void**)((uintptr_t)rax + (uintptr_t)r15) = rcx;
+    r8 = *(void**)((uintptr_t)rbp + 0x230);
+    r8 = (void*)((uintptr_t)r8 + 8);
+    goto loc_bccc9e4;
+
     (void)s;
+    (void)hash;
+    (void)val;
+    (void)diff;
+    (void)diff2;
+    (void)rcx_val;
+    (void)xmm0_bcast;
+    (void)r11d_counter;
+    (void)r8d_counter;
     return;
 
+loc_bccce9d: (void)0;
+loc_bccd9a0_dup: (void)0;
+loc_bccc9e4: (void)0;
+loc_bccf1f6: (void)0;
+loc_bccdbca: (void)0;
+loc_bccd755: (void)0;
+loc_bccd7a0: (void)0;
+loc_bccdbd8: (void)0;
 alloc_fail_0xbccce857: (void)0;
 alloc_fail_0xbccce865: (void)0;
 alloc_fail_0xbccce829: (void)0;
@@ -634,47 +1001,24 @@ loc_bcceccc: (void)0;
 loc_bccdbf0: (void)0;
 loc_bccd305: (void)0;
 loc_bccd384: (void)0;
-loc_bccd3f0: (void)0;
-loc_bccd3e0: (void)0;
-loc_bccd39b: (void)0;
-loc_bccce9d: (void)0;
+}
 
 // Layout static_assert for liftcheck
 static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layout");
 
-}
-
 #if 0
-0xbccc713  cmp rax,0x200
-0xbccc719  jb short 0xBCCC754
-0xbccc71b  mov rcx,[0x1233E1A8]
-0xbccc722  mov rax,[rcx]
-0xbccc725  mov rax,[rax+8]
-0xbccc72d  mov rdx,r14
-0xbccc730  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
-0xbccc754  mov rcx,[0x1233E1A8]
-0xbccc75b  mov rax,[rcx]
-0xbccc75e  mov rax,[rax+8]
-0xbccc762  mov rdx,rdi
-0xbccc765  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccc730  call qword ptr [0xF99FFA0]
+0xbccc765  call qword ptr [0xF99FFA0]
 0xbccc7a5  call 0xEEC6DE0
 0xbccc7d4  call 0xAA710
 0xbccc80b  call 0xA1C40
-0xbccc829  mov rcx,[0x1233E1A8]
-0xbccc830  mov rax,[rcx]
-0xbccc833  mov rax,[rax+8]
-0xbccc837  mov edx,0x68
-0xbccc83c  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
-0xbccc8af  mov rcx,[0x1233E1A8]
-0xbccc8b6  mov rax,[rcx]
-0xbccc8b9  mov rax,[rax+8]
-0xbccc8bd  mov edx,0x80
-0xbccc8c2  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccc83c  call qword ptr [0xF99FFA0]
+0xbccc8c2  call qword ptr [0xF99FFA0]
 0xbccc914  call 0xE935700
-0xbcccafe  mov r8,[0xF99FFA0]
-0xbcccb15  call r8                      // FIXED: call rax (allocator allocate, in rax at call)
-0xbcccd8f  mov r10,[0xF99FFA0]
-0xbcccdac  call r10                     // FIXED: call rax (allocator allocate, in rax at call)
+0xbcccb15  call r8
+0xbcccb59  call 0xA1C40
+0xbcccdac  call r10
+0xbcccdcb  call 0xEEC6EC0
 0xbcccde1  call 0xBC71F60
 0xbccce38  call 0xEBCE5E0
 0xbccce5b  call 0xBC729E0
@@ -695,24 +1039,12 @@ static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layo
 0xbccd34f  call 0xE935700
 0xbccd420  call 0xBCC7570
 0xbccd4fb  call 0xEEC73F0
-0xbccd5c0  mov rcx,[0x1233E1A8]
-0xbccd5c7  mov rax,[rcx]
-0xbccd5ca  mov rax,[rax+8]
-0xbccd5ce  mov rdx,r14
-0xbccd5d1  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
-0xbccd614  mov rcx,[0x1233E1A8]
-0xbccd61b  mov rax,[rcx]
-0xbccd61e  mov rax,[rax+8]
-0xbccd622  mov rdx,rdi
-0xbccd625  call qword ptr [0xF99FFA0]  // FIXED: call rax (allocator allocate)
+0xbccd5d1  call qword ptr [0xF99FFA0]
+0xbccd625  call qword ptr [0xF99FFA0]
 0xbccd677  call 0xE935700
 0xbccd74a  call 0xBC72C80
-0xbccda5e  mov rcx,[0x12ADF800]
-0xbccda65  lea r8,[rdi+0x10]
-0xbccda69  mov rax,[rcx]
-0xbccda6c  mov rax,[rax+8]
-0xbccda70  mov r10,[0xF99FFA0]
-0xbccda8d  call r10                     // FIXED: call rax (allocator allocate, in rax at call)
+0xbccda8d  call r10
+0xbccdaac  call 0xEEC6EC0
 0xbccdac2  call 0xBC71F60
 0xbccdb1d  call 0xEBCE5E0
 0xbccdb40  call 0xBC729E0
@@ -724,12 +1056,9 @@ static_assert(sizeof(ChunkState_bcc7f20_c03) == 24, "ChunkState_bcc7f20_c03 layo
 0xbccdbdb  call 0x9BC830
 0xbccdc42  call 0xBCC7570
 0xbccdc96  call 0xBCC7CE0
-0xbccdf72  call r8
-0xbccdf89  call r8
-0xbcce016  call r8
-0xbcce02a  call r8
-0xbcce05a  call r8
-0xbcce072  call r8
-0xbcce22e  call qword ptr [0xF99FFA0]
-0xbccdf04  mov rcx,rdi
+0xbccdcf5  call qword ptr [0xF99FFA0]
+0xbccdd0b  call qword ptr [0xF99FFA0]
+0xbccdd60  call 0xE935700
+0xbccddc2  call 0xE935700
+0xbccdde1  call 0xBCD2CD0
 #endif

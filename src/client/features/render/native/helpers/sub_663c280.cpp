@@ -27,7 +27,7 @@ extern "C" uintptr_t sub_9bc830(uintptr_t size);
 extern "C" uintptr_t sub_75720(void);
 extern "C" void* sub_eec6e70(void* a0, void* a1);
 extern "C" int64_t sub_eec7570(void* a0);
-extern "C" void* sub_11d1f0(void* a0, void* a1, void* a2);
+extern "C" void* sub_11d1f0(void* a0, void* a1, void* a2, void* a3);
 extern "C" void* sub_a0850(void* a0, uint32_t a1, void* a2, void* a3, uint64_t a4);
 
 LIFT_FN(sub_663c280, "sub_663c280", 0x663c280, sub_663c280, nullptr);
@@ -748,10 +748,11 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         s.f150 = 1;
         s.f158 = 0xF;
         *reinterpret_cast<uint8_t*>(&s.f140) = 0x3C;
+        void* rdx_save = rdi;
         rdi = &s.f1c8;
         r8 = &s.f140;
         r9 = &s.f160;
-        sub_11d1f0(rdi, r8, r9);
+        sub_11d1f0(rdi, rdx_save, r8, r9);
         rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f1d8));
         rcx = s.f1e0;
         rdx = rcx;
@@ -821,9 +822,10 @@ uintptr_t sub_663c280(void* self, void* a1, void* a2, void* a3, void* a4, void* 
             *reinterpret_cast<uint8_t*>(rdiv) = 0;
         }
         rcx = &s.f38;
+        rdx = s.f1c8;
         r8 = &s.f1f0;
         r9 = &s.f188;
-        sub_11d1f0(rcx, r8, r9);
+        sub_11d1f0(rcx, rdx, r8, r9);
         rax = reinterpret_cast<void*>(static_cast<uintptr_t>(s.f208));
         if (reinterpret_cast<uintptr_t>(rax) < 0x10) goto L_0x663c94f;
         goto L_0x663c917;

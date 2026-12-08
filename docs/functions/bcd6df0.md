@@ -236,3 +236,13 @@ The following facts could not be derived by the scaffold and are [open] decision
 ## Reversed source (complete)
 
 The lift is in `src/client/features/render/native/helpers/sub_bcd6df0.cpp`. Its `offsetof` static_assert layout checks are in `src/client/features/render/native/helpers/sub_bcd6df0.h`.
+ 
+ # #   R e v e r s e d   s o u r c e   ( c o m p l e t e )  
+ L i f t   i m p l e m e n t e d   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . c p p  
+ O f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   a r e   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . h  
+ # #   R e v e r s e d   s o u r c e   ( c o m p l e t e )  
+ T h e   l i f t   i s   i m p l e m e n t e d   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . c p p .   I t s   o f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   a r e   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . h .  
+  
+ # #   R e v e r s e d   s o u r c e   ( c o m p l e t e )  
+ T h e   l i f t   l i v e s   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . c p p ;   i t s   o f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   a r e   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b c d 6 d f 0 . h .  
+ 

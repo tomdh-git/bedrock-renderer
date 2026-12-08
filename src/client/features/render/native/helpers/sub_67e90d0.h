@@ -18,9 +18,15 @@ struct LightRecord {
     std::uint8_t pad0x08[0x38];   // +0x08..+0x3f padding
     std::uint8_t f40;   // +0x40: std::uint8_t R
     std::uint8_t pad0x41[0x3ff];   // +0x41..+0x43f padding
-    std::uint8_t f440;   // +0x440: std::uint8_t W
-    std::uint8_t pad0x441[0x7];   // +0x441..+0x447 padding
-    std::uint64_t f448[2];   // +0x448: std::uint64_t[2] W
+    std::uint32_t f440;   // +0x440: std::uint32_t W
+    std::uint8_t pad0x444[0x4];   // +0x444..+0x447 padding
+    std::uint64_t f448;   // +0x448: std::uint64_t W
+    std::uint64_t f450;   // +0x450: std::uint64_t W
+    std::uint64_t f458;   // +0x458: std::uint64_t W
+    std::uint64_t f460;   // +0x460: std::uint64_t W
+    std::uint64_t f468;   // +0x468: std::uint64_t W
+    std::uint64_t f470;   // +0x470: std::uint64_t W
+    std::uint64_t f478;   // +0x478: std::uint64_t W
 };
 #pragma pack(pop)
 

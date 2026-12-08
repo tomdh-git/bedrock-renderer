@@ -56,6 +56,8 @@ uintptr_t sub_67594c0(FrameBuilderContext* self, FrameElement* end) {
     // -> if self == end goto L_0x67596c1
     // -> if self != end goto L_0x67594f4
     L_0x67594c0:;
+    // Stack probe (__chkstk) at game+0xE9E7970 with size 0x1058
+    reinterpret_cast<void(*)(std::uint64_t)>(native::imageBase() + 0xE9E7970)(0x1058);
     start = self->elements;
     if (start == end) {
         goto L_0x67596c1;

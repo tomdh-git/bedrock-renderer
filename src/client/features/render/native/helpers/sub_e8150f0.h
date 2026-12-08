@@ -136,7 +136,9 @@ struct sub_e8150f0_stack {
     std::uint8_t saved_10c;                      // +0x10c: R (0xe8152bd:R)
     std::uint8_t pad0x10d[0x3];                  // +0x10d..+0x10f padding
     std::uint8_t pad0x110[0x10];                 // +0x110..+0x11f padding (was xmm_save_110[2])
-    std::uint8_t pad0x120[0x10];                 // +0x120..+0x12f padding (was xmm_save_120[2])
+    std::uint8_t pad0x120[0x8];                  // +0x120..+0x127 padding (was xmm_save_120[2])
+    std::uint32_t readback_extra;               // +0x128: R (0xe8154eb:R)
+    std::uint8_t pad0x12c[0x4];                  // +0x12c..+0x12f padding
     std::uint8_t stack_canary;                   // +0x130: R/W (0xe815258:R, 0xe81527a:W, 0xe8152e0:R)
     std::uint8_t pad0x131[0xf];                  // +0x131..+0x13f padding
     std::uint8_t zero_140;                       // +0x140: W (0xe815272:W)
@@ -205,6 +207,7 @@ static_assert(offsetof(sub_e8150f0_stack, one_f4) == 0xf4, "stack+0xf4 field");
 static_assert(offsetof(sub_e8150f0_stack, saved_f8) == 0xf8, "stack+0xf8 field");
 static_assert(offsetof(sub_e8150f0_stack, vtable_slot_130) == 0x100, "stack+0x100 field");
 static_assert(offsetof(sub_e8150f0_stack, saved_10c) == 0x10c, "stack+0x10c field");
+static_assert(offsetof(sub_e8150f0_stack, readback_extra) == 0x128, "stack+0x128 field");
 static_assert(offsetof(sub_e8150f0_stack, stack_canary) == 0x130, "stack+0x130 field");
 static_assert(offsetof(sub_e8150f0_stack, zero_140) == 0x140, "stack+0x140 field");
 static_assert(offsetof(sub_e8150f0_stack, zero_150) == 0x150, "stack+0x150 field");
@@ -217,7 +220,7 @@ extern "C" void sub_e83abb0(std::uint8_t* ptr, std::uint32_t index);
 extern "C" void sub_bc5f110(int level, const char* message);
 extern "C" void sub_e82d960(void* command_queue, void* heap, std::uint32_t flags, std::uint32_t count);
 extern "C" void sub_45eb90(void* ptr, void* dst);
-extern "C" void sub_e815590(void* self, void** request, const char* name, std::uint32_t type, void* a5, std::uint32_t a6, std::uint32_t a7, void* a8, void* a9);
+extern "C" std::uintptr_t sub_e815590(void* self, void** request, const char* name, std::uint32_t type, void* a5, std::uint32_t a6, std::uint32_t a7, void* a8, void* a9);
 extern "C" void sub_e80ecb0(void* ptr, std::uint32_t value);
 extern "C" void* sub_e81ac80(void* ptr);
 extern "C" std::uint8_t sub_ebd1570(std::uint8_t index);

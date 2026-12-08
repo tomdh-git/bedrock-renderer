@@ -66,8 +66,11 @@ static_assert(sizeof(GlobalObj) >= 0x8, "GlobalObj sizeof lower bound");
 static_assert(offsetof(Vtable, slot1) == 0x8, "Vtable::slot1 at +0x08");
 static_assert(sizeof(Vtable) >= 0x10, "Vtable sizeof lower bound");
 
+// Source descriptor is native::SrcDesc, declared in sub_ebce650.h (included by the .cpp).
+// Its fields: ptr @ +0x00 (char*), maxlen @ +0x08 (int32).
+
 // x64 Microsoft ABI signature, recovered from the prologue and the final tail call:
-//   rcx = self (a0), edx = index (a1), r8 = a2 (SrcDesc*).
+//   rcx = self (a0), edx = index (a1), r8 = a2 (native::SrcDesc*).
 // The function returns rax = sub_ebdbf20(self + 0x1C0) (0xbc7135e call; 0xbc71374 ret).
 std::uintptr_t sub_bc71140(void* self, std::uint32_t index, void* a2);
 

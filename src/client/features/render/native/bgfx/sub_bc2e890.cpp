@@ -159,8 +159,8 @@ uint64_t sub_bc2e890(Bc2e890Object* dest, Bc2e890Object* src) {
     //   0xbc2e997  mov [rbp-8],r10
     //   `0xbc2e99b  call 0xE869FF0`
     //   0xbc2e9a0  nop
-    native::sub_e869ff0(reinterpret_cast<uint8_t*>(&dest->f98[0]),
-                        reinterpret_cast<uint8_t*>(&src->f98[0]));
+    native::d3d12::sub_e869ff0(reinterpret_cast<native::d3d12::MoveStruct*>(&dest->f98[0]),
+                               reinterpret_cast<const native::d3d12::MoveStruct*>(&src->f98[0]));
 
     // 0xbc2e9a1..0xbc2e9b3: return value = src+0x110 read before it is zeroed; rax
     // survives to ret. dest+0x110 is written through the [rbp-8] copy of dest.
@@ -224,12 +224,14 @@ uint64_t sub_bc2e890(Bc2e890Object* dest, Bc2e890Object* src) {
         std::memcpy(&dest->f283, v283, 16);               // 0xbc2ea60  movups [rax+0x283],xmm2
     }
 
-    // 0xbc2ea67..0xbc2ea6d: epilogue; rax == _ret at ret
+    // 0xbc2ea67..0xbc2ea6d: epilogue; rax == sub_5669770's return value at ret (0x5669770
+    // begins `mov rax,rcx`, so it returns rcx = dest + 0x118; nothing between the call and
+    // ret overwrites rax). _ret (src->f110) is read/written above but is NOT the returned value.
     //   0xbc2ea67  add rsp,0x38
     //   0xbc2ea6b  pop rsi
     //   0xbc2ea6c  pop rbp
     //   0xbc2ea6d  ret
-    return _ret;
+    return reinterpret_cast<uint64_t>(dest);
 }
 
 LIFT_FN(sub_bc2e890, "sub_bc2e890", 0xbc2e890, sub_bc2e890, sub_bc2e890_footprint);

@@ -1,75 +1,84 @@
 #pragma once
 
+namespace native {
+
+// sub_e935700 (lift set): void* sub_e935700(void* a0); forward-declared here
+// so this header does not need to pull in helpers/sub_e935700.h.
+void* sub_e935700(void* a0);
+
+} // namespace native
+
 namespace native::helpers {
 
-// Typed state layout(s) for sub_567a5b0, reverse-engineered from the disassembly
-// of [0x567a5b0, 0x567a6be), Minecraft Windows 1.26.62.01.
-// One struct per base register that is dereferenced.
-// Field f<hex> is at offset 0x<hex>. Packed (#pragma pack(1)) so offsetof() matches
-// the observed offsets exactly; sizeof is a lower bound.
+// sub_567a5b0 (0x567a5b0, size 0x10e, 1.26.62.01): walks a region of 0x50-byte elements,
+// initializes or releases each element via sub_e935700, then sets up self fields from
+// the original arguments. Reverse-engineered from the disassembly of [0x567a5b0, 0x567a6be).
 
-// Struct for base register rcx (= self argument, dereferenced in this function)
-#pragma pack(push, 1)
-struct sub_567a5b0_rcx {
-    void* f0;   // +0x00: void* R/W  (R/W cited: 0x567a5c9:R, 0x567a642:R, 0x567a675:W)
-    std::uint64_t f8;   // +0x08: std::uint64_t R/W  (R/W cited: 0x567a5d5:R, 0x567a683:W)
-    std::uint64_t f10;   // +0x10: std::uint64_t R/W  (R/W cited: 0x567a645:R, 0x567a692:W)
+// Offset constants for the self object (a0 = rcx at entry, copied to rsi).
+// Observed accesses: [a0+0x0] R/W, [a0+0x8] R/W, [a0+0x10] R/W.
+struct Sub567a5b0ThisLayout {
+    static constexpr std::size_t kOffPtr0x0 = 0x0;   // [R/W] base pointer ([a0+0x0])
+    static constexpr std::size_t kOffPtr0x8 = 0x8;   // [R/W] limit pointer ([a0+0x8])
+    static constexpr std::size_t kOffPtr0x10 = 0x10; // [R/W] capacity pointer ([a0+0x10])
+    static_assert(sizeof(void*) == 8, "sub_567a5b0: x64 pointers are 8 bytes");
 };
-#pragma pack(pop)
+static_assert(sizeof(Sub567a5b0ThisLayout) > 0, "sub_567a5b0: this layout constant block");
 
-// Struct for base register r15 (dereferenced in this function)
-#pragma pack(push, 1)
-struct sub_567a5b0_r15 {
-    std::uint8_t pad0x00[0x18];   // +0x00..+0x17 padding
-    void* f18;   // +0x18: void* R/W  (R/W cited: 0x567a5f5:W, 0x567a614:R)
-    std::uint8_t pad0x20[0x8];   // +0x20..+0x27 padding
-    std::uint64_t f28;   // +0x28: std::uint64_t W  (R/W cited: 0x567a5e5:W)
-    std::uint64_t f30;   // +0x30: std::uint64_t R/W  (R/W cited: 0x567a5ed:W, 0x567a60a:R)
-    std::uint8_t pad0x38[0x8];   // +0x38..+0x3f padding
-    std::uint8_t f40;   // +0x40: std::uint8_t R  (R/W cited: 0x567a603:R)
+// Offset constants for each 0x50-byte element in the region (r15 walks the region).
+// Observed accesses: [r15+0x18] R/W, [r15+0x28] W, [r15+0x30] R/W, [r15+0x40] R.
+struct Sub567a5b0ElemLayout {
+    static constexpr std::size_t kOffSubBuf0x18 = 0x18; // [R/W] sub-buffer pointer ([r15+0x18])
+    static constexpr std::size_t kOffField0x28 = 0x28;  // [W] zeroed field ([r15+0x28])
+    static constexpr std::size_t kOffCount0x30 = 0x30;  // [R/W] element count ([r15+0x30])
+    static constexpr std::size_t kOffFlag0x40 = 0x40;   // [R] flag byte, compared to 6 ([r15+0x40])
 };
-#pragma pack(pop)
+static_assert(sizeof(Sub567a5b0ElemLayout) > 0, "sub_567a5b0: elem layout constant block");
 
-// Struct for base register rax (dereferenced in this function)
-#pragma pack(push, 1)
-struct sub_567a5b0_rax {
-    std::uint8_t pad0x00[0x1];   // +0x00..+0x00 padding
-    std::uint8_t f1;   // +0x01: std::uint8_t R  (R/W cited: 0x567a618:R)
+// Mirror of the self object at the accessed offsets (byte-exact; no semantics assumed
+// beyond the observed accesses).
+struct Sub567a5b0This {
+    void* ptr0x0;         // +0x00 [R/W] base pointer
+    void* ptr0x8;         // +0x08 [R/W] limit pointer
+    void* ptr0x10;        // +0x10 [R/W] capacity pointer
 };
-#pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function)
-#pragma pack(push, 1)
-struct sub_567a5b0_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding
-    std::uint64_t f20;   // +0x20: std::uint64_t W  (R/W cited: 0x567a6a4:W)
+// Mirror of one 0x50-byte element at the accessed offsets.
+struct Sub567a5b0Elem {
+    std::uint8_t pad0x00[0x18];   // +0x00..0x17
+    void* sub_buf;                // +0x18 [R/W] sub-buffer pointer
+    std::uint8_t pad0x20[0x8];    // +0x20..0x27
+    std::uint64_t field0x28;      // +0x28 [W]
+    std::uint64_t count;          // +0x30 [R/W] element count
+    std::uint8_t pad0x38[0x8];    // +0x38..0x3f
+    std::uint8_t flag0x40;        // +0x40 [R] flag byte
 };
-#pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+// Heap block metadata is read at [ptr - 8] for both the sub-buffer (0x567a625)
+// and the backing heap block (0x567a655). No struct models this; it is raw heap
+// metadata accessed through a computed pointer.
 
-static_assert(offsetof(sub_567a5b0_rcx, f0) == 0x0, "sub_0x567a5b0 rcx+0x0 field");
-static_assert(offsetof(sub_567a5b0_rcx, f8) == 0x8, "sub_0x567a5b0 rcx+0x8 field");
-static_assert(offsetof(sub_567a5b0_rcx, f10) == 0x10, "sub_0x567a5b0 rcx+0x10 field");
-static_assert(sizeof(sub_567a5b0_rcx) >= 0x18, "sub_0x567a5b0 rcx sizeof lower bound");
+static_assert(offsetof(Sub567a5b0This, ptr0x0) == Sub567a5b0ThisLayout::kOffPtr0x0,
+              "sub_567a5b0: ptr0x0 at +0x0");
+static_assert(offsetof(Sub567a5b0This, ptr0x8) == Sub567a5b0ThisLayout::kOffPtr0x8,
+              "sub_567a5b0: ptr0x8 at +0x8");
+static_assert(offsetof(Sub567a5b0This, ptr0x10) == Sub567a5b0ThisLayout::kOffPtr0x10,
+              "sub_567a5b0: ptr0x10 at +0x10");
+static_assert(sizeof(Sub567a5b0This) == 0x18, "sub_567a5b0: this mirror size");
 
-static_assert(offsetof(sub_567a5b0_r15, f18) == 0x18, "sub_0x567a5b0 r15+0x18 field");
-static_assert(offsetof(sub_567a5b0_r15, f28) == 0x28, "sub_0x567a5b0 r15+0x28 field");
-static_assert(offsetof(sub_567a5b0_r15, f30) == 0x30, "sub_0x567a5b0 r15+0x30 field");
-static_assert(offsetof(sub_567a5b0_r15, f40) == 0x40, "sub_0x567a5b0 r15+0x40 field");
-static_assert(sizeof(sub_567a5b0_r15) >= 0x41, "sub_0x567a5b0 r15 sizeof lower bound");
+static_assert(offsetof(Sub567a5b0Elem, sub_buf) == Sub567a5b0ElemLayout::kOffSubBuf0x18,
+              "sub_567a5b0: sub_buf at +0x18");
+static_assert(offsetof(Sub567a5b0Elem, field0x28) == Sub567a5b0ElemLayout::kOffField0x28,
+              "sub_567a5b0: field0x28 at +0x28");
+static_assert(offsetof(Sub567a5b0Elem, count) == Sub567a5b0ElemLayout::kOffCount0x30,
+              "sub_567a5b0: count at +0x30");
+static_assert(offsetof(Sub567a5b0Elem, flag0x40) == Sub567a5b0ElemLayout::kOffFlag0x40,
+              "sub_567a5b0: flag0x40 at +0x40");
+static_assert(sizeof(Sub567a5b0Elem) >= 0x41, "sub_567a5b0: elem sizeof lower bound (+0x40 + 1 byte)");
 
-static_assert(offsetof(sub_567a5b0_rax, f1) == 0x1, "sub_0x567a5b0 rax+0x1 field");
-static_assert(sizeof(sub_567a5b0_rax) >= 0x2, "sub_0x567a5b0 rax sizeof lower bound");
-
-static_assert(offsetof(sub_567a5b0_rsp, f20) == 0x20, "sub_0x567a5b0 rsp+0x20 field");
-static_assert(sizeof(sub_567a5b0_rsp) >= 0x28, "sub_0x567a5b0 rsp sizeof lower bound");
-
-// Signature (x64 Microsoft ABI): argument rcx = self. Return type is uintptr_t;
-// callers consume the return value as a pointer-sized value. The function performs
-// no calls that return to it except sub_e935700 (returns void) and the indirect
-// slot call via [0xF9A8C78] (returns void); the returned rax/rdx-derived pointer
-// comes from self fields.
-uintptr_t sub_567a5b0(void* self);
+// Signature (x64 Microsoft ABI).
+//   0x567a5b0  push r15 r14 r12 rsi rdi rbx; sub rsp,0x28; mov rsi,rcx (self in RCX)
+//   Arguments: rcx=self, rdx=arg2, r8=arg3, r9=arg4 (all used at 0x567a675..0x567a692)
+//   Returns uintptr_t in RAX: the arg2 value (rdi) stored into self->ptr0x0.
+uintptr_t sub_567a5b0(void* self, void* arg2, void* arg3, void* arg4);
 
 } // namespace native::helpers

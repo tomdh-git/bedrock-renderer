@@ -3,16 +3,17 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c25c820, reverse-engineered from the disassembly
-// of [0xc25c820, 0xc25ca61), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are to be determined.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0xc25c820, 0xc25ca61), Minecraft Windows 1.26.62.01. Offsets and widths come
+// straight from the instruction operands; field NAMES and MEANINGS are determined
+// here from the observed accesses. One struct per base register that is
+// dereferenced (rcx/rdx/r8/r9 this/a1/a2 and any other register used as a memory
+// base). The structs are packed (#pragma pack(1)) so every declared field sits
+// exactly at its observed offset and offsetof() matches it.
 
 // The first argument (rcx) supplies the object reached through rcx+0x138. The accessed
 // offsets of the two objects are disjoint, so one packed layout describes both: only
 // +0x138 is read on the argument object, while +0x90/+0x98/+0x350 are read on the
-// object loaded from that field. The struct is packed (#pragma pack(1)) so every
-// declared field sits exactly at its observed offset and offsetof() matches it.
+// object loaded from that field.
 #pragma pack(push, 1)
 struct FrameContext {
     void* vtable;                    // +0x00: void* R
@@ -27,7 +28,8 @@ struct FrameContext {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (a1) [proven base, name/meaning to be determined]
+// Struct for base register rdx (a1)
+// Struct for the allocated builder object (r14/rdi)
 #pragma pack(push, 1)
 struct DrawContext {
     std::uint8_t pad0x00[0x38];      // +0x00..+0x37 padding (no observed access)
@@ -35,7 +37,7 @@ struct DrawContext {
 };
 #pragma pack(pop)
 
-// Struct for the allocated builder object (r14/rdi) [proven base, name/meaning to be determined]
+// Struct for the allocated builder object (r14/rdi)
 #pragma pack(push, 1)
 struct BgfxFrameBuilder {
     void* vtable;                    // +0x00: void* W
@@ -55,14 +57,14 @@ struct BgfxFrameBuilder {
     std::uint64_t data88[2];         // +0x88: std::uint64_t[2] W
     std::uint64_t data98[2];         // +0x98: std::uint64_t[2] W
     std::uint64_t dataA8;            // +0xa8: std::uint64_t W
-    std::uint8_t byteB0;             // +0xb0: std::uint8_t R (address passed to the resource slot)
+    std::uint8_t byteB0;             // +0xb0: std::uint8_t (address passed to the resource vtable call)
     std::uint8_t pad0xb1[0x37];      // +0xb1..+0xe7 padding
     void* ptrE8;                     // +0xe8: void* W
     std::uint8_t byteF0;             // +0xf0: std::uint8_t W
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (stack frame, rbp = rsp + 0x80) [proven base, name/meaning to be determined]
+// Struct for base register rbp (stack frame, rbp = rsp + 0x80)
 #pragma pack(push, 1)
 struct StackFrame {
     BgfxFrameBuilder* savedBuilder;  // +0x00: std::uint64_t R/W

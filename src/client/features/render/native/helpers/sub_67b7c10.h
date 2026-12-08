@@ -29,8 +29,7 @@ struct sub_67b7c10_rdx {
     std::uint8_t pad0x04[0x4];   // +0x04..+0x07 padding (no observed access)
     void* f8;            // +0x08: allocator vtable (R)
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    std::uint8_t f18;    // +0x18: allocator count scratch u8 (R)
-    std::uint8_t pad0x19[0x7];   // +0x19..+0x1f padding (no observed access)
+    void* f18;           // +0x18: allocator count scratch pointer (R) -- 8 bytes read at rdi+0x18
     void* f20;           // +0x20: allocator scratch pointer 1 (R)
     std::uint8_t pad0x28[0x8];   // +0x28..+0x2f padding (no observed access)
     void* f30;           // +0x30: allocator scratch pointer 2 (R)

@@ -495,7 +495,7 @@ L_0xe83dc68:
     // ---- block 46: 0xe83dc6f..0xe83dc77 ----
 L_0xe83dc6f:
     rcx = rdi;
-    rax = (uintptr_t)native::sub_e935700((void*)rcx);
+    native::sub_e935700((uintptr_t)rcx, rdx);
     goto L_0xe83dc77;
 
     // ---- block 47: 0xe83dc77..0xe83dcb9 ----

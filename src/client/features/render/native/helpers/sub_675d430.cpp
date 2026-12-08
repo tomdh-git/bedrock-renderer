@@ -137,7 +137,7 @@ uintptr_t sub_675d430(void* self, void* iter_out, void* key_obj) {
     r12 = reinterpret_cast<sub_675d430_rcx*>(rdi)->f10;
     rcx = reinterpret_cast<sub_675d430_rcx*>(rdi)->f28;
     eax <<= 4;
-    r14 = reinterpret_cast<sub_675d430_r14*>(reinterpret_cast<uint8_t*>(rcx) + static_cast<size_t>(eax) + 8);
+    r14 = reinterpret_cast<sub_675d430_r14*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) + static_cast<size_t>(eax) + 8));
     if (r14 == r12) goto L_0x675d4cf;
 
     // 0x675d495..0x675d4a0: basic block 6
@@ -488,7 +488,7 @@ uintptr_t sub_675d430(void* self, void* iter_out, void* key_obj) {
     r12 = reinterpret_cast<sub_675d430_rcx*>(rdi)->f10;
     rcx = reinterpret_cast<sub_675d430_rcx*>(rdi)->f28;
     eax <<= 4;
-    r13_reg = reinterpret_cast<sub_675d430_r14*>(reinterpret_cast<uint8_t*>(rcx) + static_cast<size_t>(eax) + 8);
+    r13_reg = reinterpret_cast<sub_675d430_r14*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx) + static_cast<size_t>(eax) + 8));
     if (r13_reg == r12) goto L_0x675d6ae;
 
     // 0x675d66e..0x675d680: basic block 29

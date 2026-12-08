@@ -141,3 +141,6 @@ The following facts could not be derived by the scaffold and are [open] decision
 - rem = (uint64_t)a3 & 0x7FF. If a4==0: decimal loop divides r8 by 1000 via magic 0x624DD2F1A9FBE77 and multiplies val by 0.001 per iteration until r8<2048 or cl==9; suffix "BkMGTPEZY"[cl], infix cl?'B':0, end 0.
 - If a4!=0: binary loop divides r8 by 1024 (shr 10) and multiplies val by 2^-10 per iteration until r8<2048 or counter==9; suffix uppercased when lowercase, infix counter?'i':0, end 'B'.
 - Call: sub_ebcf4e0(self, a2, "%0.2f %c%c%c", double_bits_in_r9, unit, unit_infix, (char)unit_end); returns rax.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_ebcf580.cpp and its layout checks (offsetof static_assert) are in src/client/features/render/native/helpers/sub_ebcf580.h.

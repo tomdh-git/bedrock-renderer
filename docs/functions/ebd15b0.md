@@ -260,3 +260,12 @@ Key decisions made during the lift:
 - Loop at 0xebd1770..0xebd17de performs tile-based computation with division/modulo operations
 - All control flow paths preserved with goto labels matching original basic block addresses
 - Return value in eax (r11d) at 0xebd1845
+
+
+## Reversed source (complete)
+Lift implemented in src/client/features/render/native/helpers/sub_ebd15b0.cpp
+with typed state layouts in src/client/features/render/native/helpers/sub_ebd15b0.h;
+offsetof static_assert layout checks are defined in the header.
+## Reversed source (complete)
+- sub_ebd15b0.cpp holds the lift; its offsetof static_assert layout checks are in sub_ebd15b0.h.
+static_assert

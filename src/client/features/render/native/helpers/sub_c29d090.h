@@ -257,7 +257,7 @@ extern "C" void* sub_9bc830(std::uint32_t size);  // allocator, boundary=alloc
 extern "C" void* sub_abd50(void* rcx);             // from lift set - returns void* in rax
 extern "C" void sub_5f6920(void* rcx, void* rdx); // from lift set
 extern "C" void sub_c29cbd0(void* rcx, void* rdx, void* r8); // from lift set
-extern "C" void sub_c29d620(void* rcx, void* rdx, void* r9, void* stack_arg3, std::uint8_t stack_arg4); // from lift set
+extern "C" void sub_c29d620(void* rcx, void* rdx, void* r8, void* r9, void* stack_arg3, std::uint8_t stack_arg4); // from lift set
 extern "C" void sub_c29d8b0(void* rcx, void* rdx, void* r8); // from lift set
 
 // Virtual call thunk at 0xF99FFA0 -> sub_eea6040 (CRT guarded indirect call)

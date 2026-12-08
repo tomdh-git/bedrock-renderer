@@ -6,9 +6,8 @@ namespace native::helpers {
 
 // Typed state layout(s) for sub_c29a1d0, reverse-engineered from the disassembly
 // of [0xc29a1d0, 0xc29a9fa), Minecraft Windows 1.26.62.01.
-// Field names and meanings are [open]; offsets/widths come from the listing.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// Field names and meanings are reverse-engineered; offsets/widths come from the listing.
+// One struct per base register that is dereferenced.
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size.
@@ -227,7 +226,7 @@ static_assert(offsetof(sub_c29a1d0_rbp, f8) == 0x8, "sub_0xc29a1d0 rbp+0x08 fiel
 static_assert(offsetof(sub_c29a1d0_rbp, f10) == 0x10, "sub_0xc29a1d0 rbp+0x10 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f18) == 0x18, "sub_0xc29a1d0 rbp+0x18 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f20) == 0x20, "sub_0xc29a1d0 rbp+0x20 field");
-static_assert(offsetof(sub_c29a1d0_rbp, f28) == 0x28, "sub_0xc29a1d0 rbp+0x28 field");
+static_assert(offsetof(sub_c29a1d0_rbp, f28) == 0x28, "sub_29a1d0 rbp+0x28 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f30) == 0x30, "sub_0xc29a1d0 rbp+0x30 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f38) == 0x38, "sub_0xc29a1d0 rbp+0x38 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f40) == 0x40, "sub_0xc29a1d0 rbp+0x40 field");
@@ -255,11 +254,10 @@ static_assert(offsetof(sub_c29a1d0_rsp, f28) == 0x28, "sub_0xc29a1d0 rsp+0x28 fi
 static_assert(offsetof(sub_c29a1d0_rsp, f80) == 0x80, "sub_0xc29a1d0 rsp+0x80 field");
 static_assert(sizeof(sub_c29a1d0_rsp) >= 0x81, "sub_0xc29a1d0 rsp sizeof lower bound");
 
-// Forward declarations of callees lifted elsewhere (native symbols).
+// Forward declarations of callees without a lifted header in this unit.
+// Lifted callees (sub_c2981f0, sub_c2adac0) are declared in their own headers;
+// sub_e935700 is declared in native:: (sub_e935700.h) with a two-argument ABI.
 extern "C" uintptr_t sub_76a8a0(void*, void*, void*);
-extern "C" uintptr_t sub_c2981f0(void*, void*, void*);
-extern "C" uintptr_t sub_c2adac0(void*, void*, int, void*);
-extern "C" void* sub_e935700(void* a0);
 extern "C" void sub_e938cb0(void*);
 extern "C" void sub_e935740(void*);
 extern "C" void sub_e938d70(void*);
@@ -270,6 +268,7 @@ extern "C" uintptr_t sub_7e6d0(void*);
 
 // Signature (x64 Microsoft ABI).  Return type/args inferred from register usage.
 // 0xc29a1d0  push rbp; push r15; push r14; push r13; push r12; push rsi; push rdi; push rbx
-uintptr_t sub_c29a1d0(void* self);   // return value unused by caller (uintptr_t placeholder)
+// Arguments: rcx=self, rdx=a2 (stored at [rbp]), r8=a3 (stored at [rbp-0x10]), r9=a4 (stored at [rbp-0x18])
+uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4);   // return value unused by caller (uintptr_t placeholder)
 
 } // namespace native::helpers

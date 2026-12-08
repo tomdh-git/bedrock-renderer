@@ -1,0 +1,515 @@
+SLICE for X4.67c1790.c00: function 0x67c1790, range 0x67c1790..0x67c2c9c (chunk 1 of 2)
+
+== PLAN ROWS (the chunk before, this one, the one after) ==
+0x67c1790	0x67c2c9c	body-a: prologue + teardown of fields 0x738..0x240 (plain vector frees, shared_ptr release loops, 0x240 element loop with dtor 0x67b8030), cold terminate path at 0x67c306f	in: rcx=this (copied to rsi at 0x67c17b1); out: rsi=this, rbp=frame base (rsp+0x40), rsp, xmm6 saved at [rbp-0x10]; rax/rbx/rcx/rdx/rdi dead at 0x67c2c9c
+0x67c2c9c	0x67c388e	body-b: teardown of fields 0x228..0x0 (plain vector frees + element loops for 0x120/0x30/0x18/0x0) + epilogue	in: rsi=this, rbp=frame base, rsp; xmm6 dead (written at 0x67c301a before first read at 0x67c3030); rax/rbx/rcx/rdx/rdi/r14/r15 written before first read; r12/r13 only popped
+
+== FUNCTION FACTS (docs/functions/67c1790.md, the part that is not about one chunk) ==
+# Function 0x67c1790: BgfxFrameBuilder teardown (slot 17)
+
+Plan item: `X4.67c1790.plan`. This dossier is the mechanical contract for the two chunk
+items and the assembly item. It contains no lifted C++ yet.
+
+- **RVA**: 0x67c1790
+- **End**: 0x67c388e
+- **Size**: 0x20fe bytes (8446 decimal)
+- **Name**: `sub_67c1790` (data file name is blank; root label `BgfxFrameBuilder slot 17`)
+- **Region**: framebuilder
+- **Milestone**: 4, **Depth**: 2, **Status**: D0
+- **Direct callers**: `sub_67c0c50` at 0x67c1336 (the only caller reported by `rdis callers`)
+- **Data-file callees**: 0x566d350, 0x6638a50, 0x6694560, 0x66ad730, 0x673cef0, 0x67b8030
+  (all in the lift set) and 0xa10cc0 (STL boundary)
+
+## Signature
+
+```cpp
+// Microsoft x64 ABI
+// rcx = this (BgfxFrameBuilder*)
+void __fastcall sub_67c1790(BgfxFrameBuilder* this);
+```
+
+Evidence: the call site sets only `rcx`:
+
+```
+0x67c132e  lea rsi,[rbx+0x10]
+0x67c1332  lea rcx,[rbx+0x28]
+0x67c1336  call 0x67C1790
+```
+
+`rdx`, `r8`, `r9` are never read before being written by the callee, and the caller resumes at
+0x67c133b with `mov rcx,[rsi]`, so the return value is unused: `void`.
+
+The caller passes `rcx = rbx+0x28`: this function destroys a `BgfxFrameBuilder` embedded at
+offset 0x28 of the caller's object.
+
+## Frame Layout
+
+Prologue (0x67c1790..0x67c17b4): 8 pushes then a 0x48-byte local area.
+
+```
+0x67c1790  push rbp
+0x67c179c  sub rsp,0x48
+0x67c17a0  lea rbp,[rsp+0x40]
+0x67c17a5  movaps [rbp-0x10],xmm6
+0x67c17a9  mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
+0x67c17b1  mov rsi,rcx
+```
+
+Let R = rsp on entry (points at the return address). Pushes in order rbp, r15, r14, r13, r12,
+rsi, rdi, rbx put the saved registers at R-8 .. R-0x40; `sub rsp,0x48` gives rsp = R-0x88, and
+`lea rbp,[rsp+0x40]` gives rbp = R-0x48.
+
+| Address | Contents |
+|---|---|
+| `[rbp+0x48]` | return address |
+| `[rbp+0x40]` | saved rbp (pushed first) |
+| `[rbp+0x38]` | saved r15 |
+| `[rbp+0x30]` | saved r14 |
+| `[rbp+0x28]` | saved r13 |
+| `[rbp+0x20]` | saved r12 |
+| `[rbp+0x18]` | saved rsi |
+| `[rbp+0x10]` | saved rdi |
+| `[rbp+0x08]` | saved rbx (pushed last) |
+| `[rbp-0x10]` | xmm6 spill, 16 bytes (0x67c17a5 / restored 0x67c3879) |
+| `[rbp-0x18]` | qword constant 0xFFFFFFFFFFFFFFFE, write-only |
+| `[rbp-0x20]` | 5th-argument home (equals `[rsp+0x20]`), zeroed on the cold path |
+| `[rsp+0x00..0x1f]` | 32-byte home space |
+
+Alignment: entry rsp % 16 = 8, 8 pushes keep it at 8, `sub rsp,0x48` (72 = 8 mod 16) makes rsp
+16-aligned, so rbp is 16-aligned and the `movaps` spill is legal.
+
+Epilogue (0x67c3879..0x67c388e):
+
+```
+0x67c3879  movaps xmm6,[rbp-0x10]
+0x67c387d  add rsp,0x48
+0x67c3881  pop rbx
+0x67c388d  ret
+```
+
+## Register Usage
+
+| Register | Role |
+|---|---|
+| `rcx` | input `this`, copied to `rsi` at 0x67c17b1 and then dead |
+| `rsi` | `this` for the whole body; every field access is `[rsi+0x...]` |
+| `rbp` | frame base, live from 0x67c17a0 to the epilogue |
+| `rdi` | current vector begin pointer / element cursor |
+| `rbx` | current vector head address / element sub-cursor |
+| `r14` | current vector end pointer (and inner loop end) |
+| `r15` | current vector end pointer in some loops |
+| `rax` | scratch: index (`[begin-8]` header), vtable slot, function target |
+| `rcx`, `rdx` | scratch: call arguments |
+| `xmm0` | zero constant for head clearing (`xorps xmm0,xmm0`) |
+| `xmm6` | zero constant inside element loops; also saved at `[rbp-0x10]` |
+| `r8`-`r13` | not used except `r12`/`r13` as inner loop counters (saved, no role across chunk boundary) |
+
+`rsi`, `rdi`, `rbx`, `r12`-`r15` are callee-saved and are restored by the epilogue pops.
+
+## Argument Map
+
+| Slot | Meaning |
+|---|---|
+| `rcx` | `this` = `BgfxFrameBuilder*`; the object whose prefix `[0x0,0x750)` is destroyed |
+| `rdx`, `r8`, `r9` | not inputs; overwritten before any read |
+| `rax` (return) | not used by the caller; function returns `void` |
+
+## Local Slots
+
+The complete set of frame references in the function is `[rbp-0x10]`, `[rbp-0x18]`,
+`[rsp+0x20]`, `[rsp+0x40]`:
+
+- `[rbp-0x10]`: 16-byte `xmm6` spill, written 0x67c17a5, read 0x67c3879.
+- `[rbp-0x18]`: 8-byte constant `0xFFFFFFFFFFFFFFFE`, written 0x67c17a9 and never read.
+- `[rbp-0x20]` = `[rsp+0x20]`: 5th-argument home slot, zeroed 0x67c306f before the cold call.
+- `[rsp+0x40]`: operand of `lea rbp,[rsp+0x40]` only.
+
+There are no other spill slots: the 0x48-byte local area is home space plus these three slots.
+
+## Container Layout of `this`
+
+The whole destroyed region is 78 consecutive 24-byte (0x18) vector heads:
+
+- head for field `F` sits at `this + F`, `F = 0x738 - 0x18*k` for `k = 0..77`,
+  i.e. `0x738, 0x720, 0x708, ..., 0x030, 0x018, 0x000` (78 heads, ending at 0x750).
+- head layout: `+0x00` begin, `+0x08` end, `+0x10` capacity end.
+- No access in the function touches `[rsi+off]` above 0x748, so the destroyed prefix is exactly
+  `[0x0,0x750)`. The fields are torn down strictly in descending address order, so the body is a
+  straight chain of 78 independent teardowns.
+
+Per-field free recipe (used 78 times, e.g. field 0x738 at 0x67c17b4..0x67c1809):
+
+```
+0x67c17b4  mov rcx,[rcx+0x738]
+0x67c17c0  mov rdx,[rsi+0x748]
+0x67c17de  cmp rcx,0x20
+0x67c17e2  jae 0x67C306F
+0x67c17ef  lea rdi,[rsi+0x738]
+0x67c17f6  call 0xE935700
+0x67c17fb  xorps xmm0,xmm0
+0x67c17fe  movups [rdi],xmm0
+0x67c1801  mov qword ptr [rdi+0x10],0
+```
+
+Shape: `begin = [this+F]`; if `begin == 0` skip the whole field (the `je` after `test`);
+`size = [this+F+0x10] - begin`; if `size >= 0x1000` the allocator header is validated with
+`mov rax,[begin-8]; begin-8; sub begin,rax; cmp begin,0x20; jae 0x67c306f` (the 81 cold edges),
+otherwise `size += 0x27` and `begin = rax`; then `operator delete(begin)`; then the head is
+zeroed (`movups [head],xmm0` clears begin+end, `movq [head+0x10],0` clears capacity).
+
+## Element Loops (19 fields)
+
+59 of the 78 fields are plain frees as above. The other 19 run an element loop before the free.
+The begin/end pair is always `[this+F]`/`[this+F+8]`.
+
+Out-of-line element destructor (7 fields):
+
+| Field | Stride | Call | Element dtor |
+|---|---|---|---|
+| 0x720 | 0x248 | `0x67c1833  call 0x6694560` | sub_6694560 |
+| 0x5B8 | 0x60 | `0x67c1e63  call 0x673CEF0` | sub_673cef0 |
+| 0x240 | 0xB00 | `0x67c2c43  call 0x67B8030` | sub_67b8030 |
+| 0x120 | 0x40 | `0x67c3143  call 0x66AD730` | sub_66ad730 |
+| 0x030 | 0x2B0 | `0x67c3730  lea rcx,[rdi+0x250]` then `0x67c3737  call 0xA10CC0`, `0x67c373f  call 0x566D350` | sub-object at +0x250 first, then sub_566d350 |
+| 0x018 | 0xF18 | `0x67c37b3  call 0x6638A50` | sub_6638a50 |
+| 0x000 | 0x250 | `0x67c3823  call 0x566D350` | sub_566d350 |
+
+Inlined inner-vector destructor (3 fields; the inner buffer is freed with `operator delete`,
+which is why the function has 81 delete calls for 78 field buffers):
+
+| Field | Stride | Inner buffer | Inner free | Field free |
+|---|---|---|---|---|
+| 0x150 | 0x20 | `[elem+8]`, cap `[elem+0x18]` | `0x67c302b  call 0xE935700` | `0x67c30b9  call 0xE935700` |
+| 0x498 | 0x18 | `[elem]`, cap `[elem+0x10]` | `0x67c2390  call 0xE935700` | `0x67c2414  call 0xE935700` |
+| 0x630 | 0x48 | `[elem]`, cap `[elem+0x10]`, only if `byte [elem+0x40] == 1` | `0x67c1c56  call 0xE935700` | `0x67c1cd8  call 0xE935700` |
+
+Inlined refcount / heap-buffer release (9 fields: 0x708, 0x570, 0x528, 0x1B0, 0xF0, 0xD8, 0xC0,
+0x90, 0x60). These loops never call `operator delete`; they release through the CFG-dispatch
+thunk at slot 0xF99FFA0. Two shapes:
+
+- refcount release: `lock dec dword ptr [obj+0x8]` then, if it reached zero, load the vtable slot
+  (`mov rax,[obj]; mov rax,[rax]` or `[rax+8]`) and `0x67c18e1  call qword ptr [0xF99FFA0]`
+  with `rcx = obj`; a second pair uses `[obj+0xC]`.
+- heap-buffer release: `mov rcx,[0x1233E1A8]` (game heap), `mov rax,[rcx]; mov rax,[rax+0x10]`,
+  `mov rdx,ptr`, then `0x67c1fd0  call qword ptr [0xF99FFA0]` frees the buffer.
+
+Strides: 0x708 = 0x40, 0x570 = 0x30, 0x528 = 0x130, 0x1B0 = 0x50, 0xF0 = 0x38, 0xD8 = 0x38,
+0xC0 = 0x40, 0x90 = 0x10, 0x60 = 0x58. The 26 `[0xF99FFA0]` call sites are partitioned
+16 refcount + 10 heap-buffer releases.
+
+## Cold Terminate Path
+
+```
+0x67c306f  mov qword ptr [rsp+0x20],0
+0x67c3078  xor ecx,ecx
+0x67c3082  call qword ptr [0xF9A8C78]
+0x67c3088  mov rdi,[rbx]
+```
+
+`[0xF9A8C78]` is the imported/noreturn error terminator used elsewhere with the same shape
+(zeroed `rcx`/`rdx`/`r8`/`r9` plus zeroed 5th-argument home; see `docs/functions/0xc261680.md`).
+The block is reached by 81 forward edges: 55 `jae 0x67C306F` from the `size >= 0x1000` header
+checks, one `jmp 0x67C306F` at 0x67c1c9e (field 0x630 inner-loop bail-out), and 25 from chunk 2.
+All inbound edges are forward, none is a fallthrough, and no register is live into the block:
+every argument is zeroed at 0x67c306f..0x67c307f. Execution never returns from 0x67c3082, but
+0x67c3088 is also a normal branch target (`0x67c3043  je short 0x67C3088` from the field 0x150
+element loop), so 0x67c3088 must remain a normal instruction.
+
+## Calls (116 total)
+
+| Target | Count | Classification | Use |
+|---|---|---|---|
+| 0xE935700 | 81 | lift set (size 0x5: `jmp 0x392960`), native_boundary.tsv line 505 | buffer free; forward-declare `native::sub_e935700(void*)`, real free at 0x392960 |
+| `[0xF99FFA0]` | 26 | vendor thunk `sub_eea6040`, native_boundary.tsv line 506, loader-resolved | CFG dispatch: target in `rax`, args in `rcx`/`rdx` |
+| 0x566D350 | 2 | lift set | element dtor for fields 0x030 and 0x000 |
+| 0xA10CC0 | 1 | boundary STL (`native_boundary.tsv` line 156, `sub_a10cc0`) | sub-object dtor at element+0x250 |
+| 0x67B8030 | 1 | lift set | dtor for field 0x240 elements |
+| 0x673CEF0 | 1 | lift set | dtor for field 0x5B8 elements |
+| 0x66AD730 | 1 | lift set | dtor for field 0x120 elements |
+| 0x6694560 | 1 | lift set | dtor for field 0x720 elements |
+| 0x6638A50 | 1 | lift set | dtor for field 0x018 elements |
+| `[0xF9A8C78]` | 1 | imported terminator (data slot) | noreturn error path |
+
+81+26+2+1+1+1+1+1+1+1 = 116, matching `rdis sum`. Every direct target is in the lift set or in
+`native_boundary.tsv`; there is no unclassified call target. The two rip-relative slots are
+called as function pointers; their stored target is documented above, so they do not need a C++
+wrapper.
+
+## Jump Tables
+
+None. `rdis sum` reports no `switches`; the function contains no `jmp qword ptr [...]` and no
+indirect `jmp` at all. All control flow is direct conditional/unconditional jumps, and the only
+indirect transfers are the 27 rip-slot calls listed above.
+
+## Control Flow Summary
+
+```
+0x67c17b4..0x67c2c9c   fields 0x738 .. 0x240   (54 fields, 0x150c bytes)
+0x67c2c9c..0x67c388e   fields 0x228 .. 0x000   (24 fields, 0xbf2 bytes) + terminate block + epilogue
+```
+
+The function is one descending sweep with no shared joining code except the cold block: each
+field block is self-contained (test, optional element loop, optional size check, free, head
+zero) and the only cross-field edges are the 81 edges into 0x67c306f. There are no backward
+edges from the second half into the first half (checked over all 555 CFG blocks).
+
+## Chunk Boundaries (plan for c00/c01)
+
+`docs/data/native_chunks/67c1790.tsv`:
+
+```
+0x67c1790  0x67c2c9c  body-a
+0x67c2c9c  0x67c388e  body-b
+```
+
+Sizes: 0x150c and 0xbf2, both <= 0x1800; sum is exactly 0x20fe with no gap and no overlap.
+
+Boundary justification for 0x67c2c9c:
+
+- 0x67c2c9c is a basic-block start: block 0x67c2c9c..0x67c2ca8, terminator
+  `0x67c2ca6  je short 0x67C2CF1`.
+- Its only inbound edges are two forward edges from inside chunk 1:
+  - `0x67c2c29  je short 0x67C2C9C` (taken when field 0x240 is empty),
+  - fallthrough from block 0x67c2c86..0x67c2c9c (after the field 0x240 buffer free).
+- Both edges carry the same live state (below): `rbx`/`rdi`/`rax`/`rcx` differ by edge and are
+  dead at 0x67c2c9c (each is written before its first read in chunk 2).
+- There are zero edges from `>= 0x67c2c9c` back to `< 0x67c2c9c`, so chunk 2 cannot re-enter
+  chunk 1.
+- The only other cross-boundary edges are the 56 forward edges from chunk 1 into the cold block
+  0x67c306f (55 `jae`, 1 `jmp`), which is inside chunk 2 and is handled by the shared terminate
+  helper described below.
+
+## Chunk State (contract for the chunk items)
+
+`Ctx` carries exactly one value across the boundary:
+
+| Field | Register at 0x67c2c9c | Meaning |
+|---|---|---|
+| `Ctx::self` | `rsi` | `BgfxFrameBuilder* this` |
+
+Stack state across the boundary: the frame established by chunk 1 is live for chunk 2; `rbp`
+(frame base), `rsp` and the saved registers/`xmm6` at `[rbp-0x10]`/`[rbp-0x18]` persist. The
+boundary block reads `[rsi+0x228]` and nothing else, and every other GPR is written before its
+first read in chunk 2 (`rax` at 0x67c2cbb, `rbx` at 0x67c2e79, `rdi` at 0x67c2cd7, `r14` at
+0x67c2e55, `r15` at 0x67c2e5c, `xmm6` at 0x67c301a before its first use at 0x67c3030).
+
+Chunk 1 (`0x67c1790..0x67c2c9c`): entry state `rcx = this`, nothing else live; contains the real
+prologue. Exits by falling into the chunk 2 entry with `rsi = this`, or by calling the shared
+terminate helper for its 56 cold edges.
+
+Chunk 2 (`0x67c2c9c..0x67c388e`): entry state `{ self }` with the chunk-1 frame already
+established; contains the real epilogue. Its cold edges (25 `jae` inside chunk 2) and chunk 1's
+56 cold edges all target 0x67c306f, so the terminate block must be emitted once, as a shared
+`[[noreturn]]` helper in the same .cpp, with no `Ctx` (all five arguments are zeroed there);
+the helper does not return, so it can be called from either step function.
+
+### Chunk state for the c01 step
+
+```cpp
+struct ChunkState_67c1790_c01 {
+    void* self;  // rsi = BgfxFrameBuilder* this
+};
+```
+
+Entry at 0x67c2c9c: only `rsi` (this) is live; `rax`/`rbx`/`rcx`/`rdx`/`rdi`/`r14`/`r15` are
+written before their first read in the chunk, and `xmm6` is written at 0x67c301a before its first
+read at 0x67c3030. The chunk-1 frame (`rbp = rsp+0x40`, `rsp`, the saved registers, the xmm6 spill
+at `[rbp-0x10]`) remains live and the c01 step ends with the real epilogue. The cold path is
+`native::framebuilder::terminate_67c1790()`, `[[noreturn]]`, shared by both steps, taking no state.
+
+## Struct Layout Constants (for the chunk .h)
+
+```cpp
+namespace bgfx_fb_67c1790 {
+constexpr uint32_t kFieldStride = 0x18;  // begin, end, capacity
+constexpr uint32_t kFieldFirst  = 0x738; // first destroyed head
+constexpr uint32_t kFieldLast   = 0x000; // last destroyed head
+constexpr uint32_t kFieldCount  = 78;    // (0x738 - 0x0) / 0x18 + 1
+constexpr uint32_t kPrefixEnd   = 0x750; // 78 * 0x18
+constexpr uint32_t kLargeAlloc  = 0x1000;
+constexpr uint32_t kHomeSlot20  = 0x20;  // [rsp+0x20] 5th-argument home
+}
+static_assert(bgfx_fb_67c1790::kFieldFirst + bgfx_fb_67c1790::kFieldStride ==
+              bgfx_fb_67c1790::kPrefixEnd, "field table must end at 0x750");
+```
+
+Per-field strides/dtors are in the element-loop tables above; the .h should carry the 19
+stride/entry pairs only if the assembled source needs them as constants, otherwise the values
+stay as literal offsets in the body (as in the original).
+
+## Version Anchors
+
+- Prologue shape: 8 pushes + `sub rsp,0x48` + `lea rbp,[rsp+0x40]`.
+- 78 vector heads at 0x738..0x0, 81 deletes, 26 slot calls, 27 rip-slot calls total.
+- `mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE` in the prologue.
+- 1993 instructions in `[0x67c1790,0x67c388e)` per `rdis dis`; extent and size confirmed by
+  `rdis fn` (`size 0x20fe`) and `rdis callers` (one caller, `sub_67c0c50`).
+
+## Verification Notes
+
+- All quoted instructions above come from `rdis dis` (aligned decode), not from the intermediate
+  dump list.
+- Plan coverage: chunk 1 `0x67c1790..0x67c2c9c` (0x150c) plus chunk 2 `0x67c2c9c..0x67c388e`
+  (0xbf2) equals the full extent `0x20fe`; starts/ends chain exactly; both chunks <= 0x1800.
+- The plan item writes no source, so whole-function `liftcheck` for 0x67c1790 stays pending
+  until the two chunk items and the assembly item land.
+
+## Reversed source (complete)
+
+Chunk item `X4.67c1790.c01` lifts `0x67c2c9c..0x67c388e` (fields 0x228..0x000, the shared cold
+terminate path and the epilogue). Source: `src/client/features/render/native/framebuilder/sub_67c1790_c01.cpp`
+and `.h` (layout constants + static_asserts). Chunk item `X4.67c1790.c00` lifts the first half
+`0x67c1790..0x67c2c9c`; the assembly item `X4.67c1790.asm` chains both steps into the function.
+
+### Chunk c01 field sweep (0x67c2c9c..0x67c388e)
+
+Every entry is a 24-byte head at `this+F`; `capacity` used by the free is `[this+F+0x10]`.
+
+| Field | Range | Element stride | Element destructor / release | Free call |
+|---|---|---|---|---|
+| 0x228 | 0x67c2c9c..0x67c2cf0 | - | - | 0x67c2cde `call 0xE935700` |
+| 0x210 | 0x67c2cf1..0x67c2d45 | - | - | 0x67c2d33 `call 0xE935700` |
+| 0x1F8 | 0x67c2d46..0x67c2d9a | - | - | 0x67c2d88 `call 0xE935700` |
+| 0x1E0 | 0x67c2d9b..0x67c2def | - | - | 0x67c2ddd `call 0xE935700` |
+| 0x1C8 | 0x67c2df0..0x67c2e44 | - | - | 0x67c2e32 `call 0xE935700` |
+| 0x1B0 | 0x67c2e45..0x67c2ef5 | 0x50 | shared_ptr at +0x48 (two refcounts) | 0x67c2ee4 `call 0xE935700` |
+| 0x198 | 0x67c2ef8..0x67c2f4c | - | - | 0x67c2f3a `call 0xE935700` |
+| 0x180 | 0x67c2f4d..0x67c2fa1 | - | - | 0x67c2f8f `call 0xE935700` |
+| 0x168 | 0x67c2fa2..0x67c2ff6 | - | - | 0x67c2fe4 `call 0xE935700` |
+| 0x150 | 0x67c2ff7..0x67c30cb | 0x20 | inner vector [elem+8], cap [elem+0x18] | 0x67c302b per element, 0x67c30b9 head |
+| 0x138 | 0x67c30cc..0x67c3120 | - | - | 0x67c310e `call 0xE935700` |
+| 0x120 | 0x67c3121..0x67c3198 | 0x40 | 0x67c3143 `call 0x66AD730` | 0x67c3186 `call 0xE935700` |
+| 0x108 | 0x67c3199..0x67c31ed | - | - | 0x67c31db `call 0xE935700` |
+| 0x0F0 | 0x67c31ee..0x67c32de | 0x38 | shared_ptr +0x18 then +0x08 | 0x67c32cb `call 0xE935700` |
+| 0x0D8 | 0x67c32df..0x67c33ce | 0x38 | shared_ptr +0x18 then +0x08 | 0x67c33bb `call 0xE935700` |
+| 0x0C0 | 0x67c33cf..0x67c34be | 0x40 | shared_ptr +0x18 then +0x08 | 0x67c34ab `call 0xE935700` |
+| 0x0A8 | 0x67c34bf..0x67c3513 | - | - | 0x67c3501 `call 0xE935700` |
+| 0x090 | 0x67c3514..0x67c35c7 | 0x10 | shared_ptr at +0x08 | 0x67c35b4 `call 0xE935700` |
+| 0x078 | 0x67c35c8..0x67c3616 | - | - | 0x67c3604 `call 0xE935700` |
+| 0x060 | 0x67c3617..0x67c36c4 | 0x58 | shared_ptr at +0x08 | 0x67c36b1 `call 0xE935700` |
+| 0x048 | 0x67c36c5..0x67c3710 | - | - | 0x67c36fe `call 0xE935700` |
+| 0x030 | 0x67c3711..0x67c3794 | 0x2B0 | 0x67c3737 `call 0xA10CC0` at elem+0x250, then 0x67c373f `call 0x566D350` | 0x67c3782 `call 0xE935700` |
+| 0x018 | 0x67c3795..0x67c3808 | 0xF18 | 0x67c37b3 `call 0x6638A50` | 0x67c37f6 `call 0xE935700` |
+| 0x000 | 0x67c3809..0x67c3878 | 0x250 | 0x67c3823 `call 0x566D350` | 0x67c3866 `call 0xE935700` |
+
+The shared cold terminate path sits at 0x67c306f..0x67c3087 inside this range: it zeroes the
+four argument registers and the `[rsp+0x20]` home slot, then calls the data slot
+`[0xF9A8C78]` (0x67c3082). It is emitted once as `terminate_67c1790()`, `[[noreturn]]`, and is
+reached from 56 forward edges in chunk 1 and 25 `jae` edges in chunk 2. All edges are forward and
+no register is live into it.
+
+The 0x150 element loop keeps its reload point at 0x67c3088 (`mov rdi,[rbx]`), which is also the
+`je` target from 0x67c3043; 0x67c3088 is therefore a normal instruction, not part of the
+terminate path, although it follows the terminate call in address order.
+
+The epilogue 0x67c3879..0x67c388d restores xmm6 from `[rbp-0x10]`, releases the 0x48-byte local
+area, pops rbx, rdi, rsi, r12, r13, r14, r15, rbp and returns.
+
+### Chunk c01 call classification
+
+| Target | Count in range | Class |
+|---|---|---|
+| 0xE935700 | 30 | lift set (`native::sub_e935700(void*)`, real free at 0x392960) |
+| `[0xF99FFA0]` | 16 | CFG dispatch data slot; call the pointer in rax (vtable slot 0 / slot 1) |
+| 0x66AD730 | 1 | lift set |
+| 0xA10CC0 | 1 | boundary stl |
+| 0x566D350 | 2 | lift set |
+| 0x6638A50 | 1 | lift set |
+| `[0xF9A8C78]` | 1 | imported terminator data slot, called with five zero arguments |
+
+First and last instruction of the lifted range:
+
+```
+0x67c2c9c  mov rcx,[rsi+0x228]
+0x67c388d  ret
+```
+
+### Chunk c00 field sweep (0x67c1790..0x67c2c9c)
+
+Every entry is a 24-byte head at `this+F`; `capacity` used by the free is `[this+F+0x10]`.
+
+| Field | Range | Element stride | Element destructor / release | Free call |
+|---|---|---|---|---|
+| 0x738 | 0x67c17b4..0x67c1809 | - | - | 0x67c17f6 `call 0xE935700` |
+| 0x720 | 0x67c1809..0x67c188c | 0x248 | 0x67c1833 `call 0x6694560` | 0x67c1879 `call 0xE935700` |
+| 0x708 | 0x67c188c..0x67c197f | 0x40 | shared_ptr +0x18, +0x08 (two refcounts each) | 0x67c1956 `call 0xE935700` |
+| 0x6F0 | 0x67c197f..0x67c19d4 | - | - | 0x67c19c1 `call 0xE935700` |
+| 0x6D8 | 0x67c19d4..0x67c1a29 | - | - | 0x67c1a16 `call 0xE935700` |
+| 0x6C0 | 0x67c1a29..0x67c1a7e | - | - | 0x67c1a6b `call 0xE935700` |
+| 0x6A8 | 0x67c1a7e..0x67c1ad3 | - | - | 0x67c1ac0 `call 0xE935700` |
+| 0x690 | 0x67c1ad3..0x67c1b28 | - | - | 0x67c1b0e `call 0xE935700` |
+| 0x678 | 0x67c1b28..0x67c1b7d | - | - | 0x67c1b63 `call 0xE935700` |
+| 0x660 | 0x67c1b7d..0x67c1bd2 | - | - | 0x67c1bbf `call 0xE935700` |
+| 0x648 | 0x67c1bd2..0x67c1c27 | - | - | 0x67c1c14 `call 0xE935700` |
+| 0x630 | 0x67c1c27..0x67c1ceb | 0x48 | inner vector [elem], cap [elem+0x10], only if byte [elem+0x40]==1 | 0x67c1c56 per element, 0x67c1cd8 head |
+| 0x618 | 0x67c1ceb..0x67c1d40 | - | - | 0x67c1d2d `call 0xE935700` |
+| 0x600 | 0x67c1d40..0x67c1d95 | - | - | 0x67c1d82 `call 0xE935700` |
+| 0x5E8 | 0x67c1d95..0x67c1dea | - | - | 0x67c1dd7 `call 0xE935700` |
+| 0x5D0 | 0x67c1dea..0x67c1e3f | - | - | 0x67c1e2c `call 0xE935700` |
+| 0x5B8 | 0x67c1e3f..0x67c1eb9 | 0x60 | 0x67c1e63 `call 0x673CEF0` | 0x67c1ea6 `call 0xE935700` |
+| 0x5A0 | 0x67c1eb9..0x67c1f0e | - | - | 0x67c1efb `call 0xE935700` |
+| 0x588 | 0x67c1f0e..0x67c1f63 | - | - | 0x67c1f50 `call 0xE935700` |
+| 0x570 | 0x67c1f63..0x67c2054 | 0x30 | heap-buffer release (game heap [0x1233E1A8], refcount at +0xC) | 0x67c2040 `call 0xE935700` |
+| 0x558 | 0x67c2054..0x67c20a9 | - | - | 0x67c2096 `call 0xE935700` |
+| 0x540 | 0x67c20a9..0x67c20fe | - | - | 0x67c20eb `call 0xE935700` |
+| 0x528 | 0x67c20fe..0x67c21bb | 0x130 | shared_ptr at +0x38 (two refcounts) | 0x67c21a7 `call 0xE935700` |
+| 0x510 | 0x67c21bb..0x67c2210 | - | - | 0x67c21fd `call 0xE935700` |
+| 0x4F8 | 0x67c2210..0x67c2265 | - | - | 0x67c2252 `call 0xE935700` |
+| 0x4E0 | 0x67c2265..0x67c22ba | - | - | 0x67c22a7 `call 0xE935700` |
+| 0x4C8 | 0x67c22ba..0x67c230f | - | - | 0x67c22fc `call 0xE935700` |
+| 0x4B0 | 0x67c230f..0x67c2364 | - | - | 0x67c2351 `call 0xE935700` |
+| 0x498 | 0x67c2364..0x67c2427 | 0x18 | inner vector [elem], cap [elem+0x10] | 0x67c2390 per element, 0x67c2414 head |
+| 0x480 | 0x67c2427..0x67c247c | - | - | 0x67c2469 `call 0xE935700` |
+| 0x468 | 0x67c247c..0x67c24d1 | - | - | 0x67c24be `call 0xE935700` |
+| 0x450 | 0x67c24d1..0x67c2526 | - | - | 0x67c2513 `call 0xE935700` |
+| 0x438 | 0x67c2526..0x67c257b | - | - | 0x67c2568 `call 0xE935700` |
+| 0x420 | 0x67c257b..0x67c25d0 | - | - | 0x67c25bd `call 0xE935700` |
+| 0x408 | 0x67c25d0..0x67c2625 | - | - | 0x67c2612 `call 0xE935700` |
+| 0x3F0 | 0x67c2625..0x67c267a | - | - | 0x67c2667 `call 0xE935700` |
+| 0x3D8 | 0x67c267a..0x67c26cf | - | - | 0x67c26bc `call 0xE935700` |
+| 0x3C0 | 0x67c26cf..0x67c2724 | - | - | 0x67c2711 `call 0xE935700` |
+| 0x3A8 | 0x67c2724..0x67c2779 | - | - | 0x67c2766 `call 0xE935700` |
+| 0x390 | 0x67c2779..0x67c27ce | - | - | 0x67c27bb `call 0xE935700` |
+| 0x378 | 0x67c27ce..0x67c2823 | - | - | 0x67c2810 `call 0xE935700` |
+| 0x360 | 0x67c2823..0x67c2878 | - | - | 0x67c2865 `call 0xE935700` |
+| 0x348 | 0x67c2878..0x67c28cd | - | - | 0x67c28ba `call 0xE935700` |
+| 0x330 | 0x67c28cd..0x67c2922 | - | - | 0x67c290f `call 0xE935700` |
+| 0x318 | 0x67c2922..0x67c2977 | - | - | 0x67c2964 `call 0xE935700` |
+| 0x300 | 0x67c2977..0x67c29cc | - | - | 0x67c29b9 `call 0xE935700` |
+| 0x2E8 | 0x67c29cc..0x67c2a21 | - | - | 0x67c2a0e `call 0xE935700` |
+| 0x2D0 | 0x67c2a21..0x67c2a76 | - | - | 0x67c2a63 `call 0xE935700` |
+| 0x2B8 | 0x67c2a76..0x67c2acb | - | - | 0x67c2ab8 `call 0xE935700` |
+| 0x2A0 | 0x67c2acb..0x67c2b20 | - | - | 0x67c2b0d `call 0xE935700` |
+| 0x288 | 0x67c2b20..0x67c2b75 | - | - | 0x67c2b62 `call 0xE935700` |
+| 0x270 | 0x67c2b75..0x67c2bca | - | - | 0x67c2bbb `call 0xE935700` |
+| 0x258 | 0x67c2bca..0x67c2c1f | - | - | 0x67c2c0c `call 0xE935700` |
+| 0x240 | 0x67c2c1f..0x67c2c9c | 0xB00 | 0x67c2c43 `call 0x67B8030` | 0x67c2c89 `call 0xE935700` |
+
+### Chunk c00 call classification
+
+| Target | Count in range | Class |
+|---|---|---|
+| 0xE935700 | 54 | lift set (`native::sub_e935700(void*)`, real free at 0x392960) |
+| [0xF99FFA0] | 26 | CFG dispatch data slot; lifted as direct vtable calls (vtable[0] or vtable[1]) |
+| 0x6694560 | 1 | lift set (`native::sub_6694560(void*)`) |
+| 0x673CEF0 | 1 | lift set (`native::sub_673cef0(void*)`) |
+| 0x67B8030 | 1 | lift set (`native::sub_67b8030(void*)`) |
+
+First and last instruction of the lifted range:
+
+```
+0x67c1790  push rbp
+0x67c2c9c  mov rcx,[rsi+0x228]
+```
+
+### Reversed source (complete)
+
+Chunk item `X4.67c1790.c00` lifts `0x67c1790..0x67c2c9c` (fields 0x738..0x240, prologue, 54 vector heads).
+Source: `src/client/features/render/native/framebuilder/sub_67c1790_c00.cpp` and `.h` (layout constants + static_asserts + boundary wrappers).
+
+The lifted C++ exactly mirrors the assembly:
+- Prologue establishes frame, saves xmm6, writes sentinel, moves `this` to `rsi`.
+- 54 field blocks in descending order: each loads begin/end, tests, optionally runs element loop, validates large alloc header (calls shared `terminate_67c1790_cold()` on failure), frees buffer via `native::sub_e935700()`, zeros head (begin+end via `movups` + capacity via `mov`).
+- Element loops: 3 out-of-line dtors (sub_6694560, sub_673cef0, sub_67b8030), 2 inlined inner-vector frees (0x630, 0x498), 3 inlined shared_ptr/heap-buffer releases (0x708, 0x570, 0x528) using direct vtable calls for CFG guard slots.
+- Chunk boundary at 0x67c2c9c: only `rsi` (this) passes to chunk 1 via `ChunkState_67c1790_c00`; frame remains live.
+- Verbatim instruction quotes for every instruction in the range are in `#if 0` block at end of .cpp.

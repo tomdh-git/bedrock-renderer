@@ -2,17 +2,19 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56a8550.h"
 
+#include "client/features/render/native/helpers/sub_568ad40.h"
+#include "client/features/render/native/helpers/sub_56acba0.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
+
 #include <cstdint>
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
 
-namespace native::helpers {
-
-extern "C" void sub_e935700(void*, uint64_t, void*, void*);
-extern "C" void sub_568ad40(void*, void*);
 extern "C" void sub_76a8a0(void*, void*);
-extern "C" void sub_56acba0(void*, void*, uint64_t);
-extern "C" uintptr_t sub_9bc830(uint64_t);
+extern "C" void sub_9bc830(std::uint64_t);
+
+namespace native::helpers {
 
 LIFT_FN(sub_56a8550, "sub_56a8550", 0x56a8550, sub_56a8550, nullptr);
 
@@ -37,6 +39,14 @@ LIFT_FN(sub_56a8550, "sub_56a8550", 0x56a8550, sub_56a8550, nullptr);
 0x56a8aab  call 0x9BC830
 0x56a8acb  call qword ptr [0xF9A8C78]
 #endif
+
+static_assert(offsetof(sub_56a8550_rbp, f1f8) == 0x1f8, "sub_56a8550 frame marker");
+static_assert(offsetof(sub_56a8550_rdx, f18) == 0x18, "sub_56a8550 string size");
+
+#define LQ(off) (*reinterpret_cast<std::uint64_t*>((rbp) + (off)))
+#define LD(off) (*reinterpret_cast<std::uint32_t*>((rbp) + (off)))
+#define LW(off) (*reinterpret_cast<std::uint16_t*>((rbp) + (off)))
+#define LB(off) (*reinterpret_cast<std::uint8_t*>((rbp) + (off)))
 
 // Ranges: every instruction of [0x56a8550, 0x56a8ad2) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
@@ -78,7 +88,13 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     void* rax = nullptr;
     void* rcx = nullptr;
     void* rdx = nullptr;
-    sub_56a8550_rbp f{};
+    alignas(16) std::uint8_t frame[0x380] = {};
+    sub_56a8550_rbp& f = *reinterpret_cast<sub_56a8550_rbp*>(frame + 0x80);
+    std::uint8_t* const rbp = frame + 0x80;
+    void* r8p = nullptr;
+    void* r8next = nullptr;
+    std::uint8_t* r15p = nullptr;
+    std::uint8_t xmm0b[16] = {};
     f.f1f8 = 0xFFFFFFFFFFFFFFFEull;
     using Fn_vt = uintptr_t(__fastcall*)(void*, uint64_t);
     {
@@ -105,8 +121,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // -> if *(a1+0x18) >=u 0x10 goto L_0x56a85c4
     {
         *reinterpret_cast<char*>(rax) = 0;
-        sub_e935700(rax, 1ull, r14, rdi);
+        reinterpret_cast<void(*)(void*, std::uint64_t)>(&sub_e935700)(rax, 1);
         rax = reinterpret_cast<sub_56a8550_rdx*>(rbx)->f10;
+        rcx = rbx;
         if (reinterpret_cast<sub_56a8550_rdx*>(rbx)->f18 < 0x10ull) goto L_0x56a85c7;
         goto L_0x56a85c4;
     }
@@ -117,7 +134,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a85c4  mov rcx,[rbx]
     // -> if fallthrough goto L_0x56a85c7
     {
-        rcx = rbx;
+        rcx = reinterpret_cast<sub_56a8550_rdx*>(rbx)->f0;
         goto L_0x56a85c7;
     }
 
@@ -213,79 +230,77 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // -> if ? == 0 goto L_0x56a887b
     // -> if ? != 0 goto L_0x56a8832
     {
-        r15 = &f.f98;
-        f.fb0 = (std::uint64_t)rcx;
-        f.fb8 = (std::uint64_t)rax;
-        sub_568ad40(&f.f160, &f.fb0);
-        f.f190 = f.f170[0];
-        f.f198 = f.f170[1];
-        f.f180 = f.f160[0];
-        f.f170[0] = 0;
-        f.f170[1] = 0;
-        f.f170[1] = 0xF;
-        f.f160[0] = 0;
-        f.f160[1] = 0;
-        f.f1a0 = (std::uint64_t)r14;
-        f.f1a8 = 1;
-        f.f1e8 = 0;
-        {
-            static volatile std::uintptr_t game_ptr = 0;
-            game_ptr = std::uintptr_t(native::imageBase()) + 0xF25C900ull;
-            f.f120 = game_ptr;
-        }
-        f.f128 = 0x3F800000u;
-        f.f12c = 0;
-        f.f130 = 0;
-        f.f138 = 1;
-        f.f140 = r15d;
-        f.f148 = 1;
-        f.f158 = (std::uint64_t)&f.f120;
-        f.f1b0 = f.f120;
-        f.f1b8 = 0x3F800000u;
-        f.f1bc = 0;
-        f.f1c8 = 0;
-        f.f1c0 = 0;
-        f.f1c8 = 1;
-        f.f1d0 = r15d;
-        f.f1d8 = 1;
-        f.f1e8 = (std::uint64_t)&f.f1b0;
-        f.f148 = 0;
-        f.f138 = 0;
-        f.f158 = 0;
-        sub_76a8a0(&f.ff0, rbx);
-        rbx = reinterpret_cast<void*>(f.ff0);
-        rcx = reinterpret_cast<void*>(f.ff8);
-        rdx = f.f100;
-        f.ff8 = 0;
-        f.fe8 = 0;
-        f.fc8 = reinterpret_cast<std::uint64_t>(rcx);
-        f.fd0 = reinterpret_cast<std::uint64_t>(rdx);
-        f.fc0 = reinterpret_cast<std::uint64_t>(rbx);
-        r8 = reinterpret_cast<sub_56a8550_r9*>(rdi)->f0;
-        f.f98[0] = (std::uint64_t)&f.f108;
-        f.f108[0] = 0;
-        f.f108[1] = 0xF;
-        f.f98[0] = (std::uint64_t)r8;
-        f.fa8 = (std::uint64_t)(std::uintptr_t)r8;
-        r8 = reinterpret_cast<sub_56a8550_r8*>(r8)->f10;
-        f.fa8 = (std::uint64_t)(std::uintptr_t)r8;
-        f.fd8 = 0;
-        f.fe0 = 0xF;
-        f.fc8 = 0;
-        f.f90 = 0;
-        f.f70 = (std::uint8_t)(std::uintptr_t)rcx;
-        f.f78 = reinterpret_cast<std::uint64_t>(rdx);
-        rcx = reinterpret_cast<void*>(f.fc9);
-        f.f71 = reinterpret_cast<std::uint64_t>(rcx);
-        f.f80[0] = f.f108[0];
-        f.f80[1] = f.f108[1];
-        f.f68 = reinterpret_cast<std::uint64_t>(rbx);
-        f.f190 = 0;
-        f.f198 = 0xF;
-        f.f180 = 0;
-        rax = *reinterpret_cast<void**>(rax);
-        f.f18 = 0;
-        rcx = reinterpret_cast<void*>(f.f1e8);
+        LQ(0xB0) = reinterpret_cast<std::uint64_t>(rcx);
+        LQ(0xB8) = reinterpret_cast<std::uint64_t>(rax);
+        reinterpret_cast<void(*)(void*, const void*)>(&sub_568ad40)(rbp + 0x160, rbp + 0xB0);
+        std::memcpy(rbp + 0x190, rbp + 0x170, 16);
+        std::memcpy(rbp + 0x180, rbp + 0x160, 16);
+        LQ(0x170) = 0;
+        LQ(0x178) = 0xF;
+        LB(0x160) = 0;
+        LQ(0x1A0) = reinterpret_cast<std::uint64_t>(r14);
+        LW(0x1A8) = 1;
+        LQ(0x1E8) = 0;
+        rax = reinterpret_cast<void*>(native::imageBase() + 0xF25C900ull);
+        LQ(0x120) = reinterpret_cast<std::uint64_t>(rax);
+        LD(0x128) = 0x3F800000u;
+        LB(0x12C) = 0;
+        LB(0x130) = 0;
+        LQ(0x138) = 1;
+        LD(0x140) = r15d;
+        LQ(0x148) = 1;
+        LQ(0x158) = reinterpret_cast<std::uint64_t>(rbp + 0x120);
+        r14 = rbp + 0x1B0;
+        LQ(0x1B0) = reinterpret_cast<std::uint64_t>(rax);
+        LD(0x1B8) = 0x3F800000u;
+        LB(0x1BC) = 0;
+        LQ(0x1C8) = 0;
+        LB(0x1C0) = 0;
+        LQ(0x1C8) = 1;
+        LD(0x1D0) = r15d;
+        LQ(0x1D8) = 1;
+        LQ(0x1E8) = reinterpret_cast<std::uint64_t>(r14);
+        LQ(0x148) = 0;
+        LQ(0x138) = 0;
+        LQ(0x158) = 0;
+        sub_76a8a0(rbp + 0xF0, rbx);
+        rax = rbp + 0x1A0;
+        rbx = reinterpret_cast<void*>(LQ(0xF0));
+        rcx = reinterpret_cast<void*>(LQ(0xF8));
+        rdx = reinterpret_cast<void*>(LQ(0x100));
+        LB(0xF8) = 0;
+        LQ(0xE8) = 0;
+        LQ(0xC8) = reinterpret_cast<std::uint64_t>(rcx);
+        LQ(0xD0) = reinterpret_cast<std::uint64_t>(rdx);
+        LQ(0xC0) = reinterpret_cast<std::uint64_t>(rbx);
+        r8p = *reinterpret_cast<void**>(rdi);
+        r15p = rbp + 0x98;
+        std::memcpy(xmm0b, rbp + 0x108, 16);
+        LQ(0x108) = 0;
+        LQ(0x110) = 0xF;
+        std::memcpy(rbp + 0x98, r8p, 16);
+        r8next = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(r8p) + 0x10);
+        LQ(0xA8) = reinterpret_cast<std::uint64_t>(r8next);
+        LQ(0xD8) = 0;
+        LQ(0xE0) = 0xF;
+        LB(0xC8) = 0;
+        LQ(0x90) = 0;
+        LB(0x70) = static_cast<std::uint8_t>(reinterpret_cast<std::uintptr_t>(rcx));
+        LQ(0x78) = reinterpret_cast<std::uint64_t>(rdx);
+        rcx = reinterpret_cast<void*>(LQ(0xC9));
+        LQ(0x71) = reinterpret_cast<std::uint64_t>(rcx);
+        std::memcpy(rbp + 0x80, xmm0b, 16);
+        LQ(0x68) = reinterpret_cast<std::uint64_t>(rbx);
+        std::memcpy(rbp - 0x50, rbp + 0x180, 16);
+        std::memcpy(rbp - 0x40, rbp + 0x190, 16);
+        LQ(0x190) = 0;
+        LQ(0x198) = 0xF;
+        LB(0x180) = 0;
+        LW(-0x28) = LW(0x1A8);
+        LQ(-0x30) = LQ(0x1A0);
+        rdi = rbp - 0x20;
+        LQ(0x18) = 0;
+        rcx = reinterpret_cast<void*>(LQ(0x1E8));
     }
     if (rcx == 0) goto L_0x56a887b;
     goto L_0x56a8832;
@@ -324,8 +339,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // -> if ? != 0 goto L_0x56a885d
     {
         void* vt = *reinterpret_cast<void**>(rcx);
-        rax = *reinterpret_cast<void**>(reinterpret_cast<char*>(vt) + 8);
-        f.f18 = (std::uint64_t)rax;
+        void* fn = *reinterpret_cast<void**>(reinterpret_cast<char*>(vt) + 8);
+        rax = reinterpret_cast<void*(*)(void*, void*)>(fn)(rcx, rdi);
+        f.f18 = reinterpret_cast<std::uint64_t>(rax);
         rcx = reinterpret_cast<void*>(f.f1e8);
     }
     if (rcx == 0) goto L_0x56a887b;
@@ -345,7 +361,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
         void* vt = *reinterpret_cast<void**>(rcx);
         rax = *reinterpret_cast<void**>(reinterpret_cast<char*>(vt) + 0x20);
         rax = reinterpret_cast<void*>(reinterpret_cast<Fn_vt>(rax)(rcx, (uint64_t)dl));
-        f.f18 = (std::uint64_t)rax;
+        (void)rax;
     }
     goto L_0x56a8870;
 
@@ -384,14 +400,17 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // -> if ? <u 0x10 goto L_0x56a8912
     // -> if ? >=u 0x10 goto L_0x56a88dd
     {
-        f.f48 = 0;
-        f.f90 = 0;
-        f.f80[1] = 0xF;
-        f.f70 = 0;
-        f.f20 = reinterpret_cast<std::uint64_t>(rbx);
-        f.f60 = (std::uint64_t)(reinterpret_cast<sub_56a8550_r15*>(r15)->f10);
-        sub_56acba0(rsi, &f.f50, 0);
-        rax = reinterpret_cast<void*>(f.f38[1]);
+        LQ(0x48) = 0;
+        std::memcpy(rbp + 0x28, r15p - 0x28, 16);
+        std::memcpy(rbp + 0x38, r15p - 0x18, 16);
+        LQ(0x80) = 0;
+        LQ(0x88) = 0xF;
+        LB(0x70) = 0;
+        LQ(0x20) = reinterpret_cast<std::uint64_t>(rbx);
+        std::memcpy(rbp + 0x50, r15p, 16);
+        LQ(0x60) = LQ(0xA8);
+        reinterpret_cast<void(*)(void*, const void*, std::uint64_t)>(&sub_56acba0)(rsi, rbp - 0x50, 0);
+        rax = reinterpret_cast<void*>(LQ(0x40));
     }
     if ((std::uintptr_t)rax < 0x10ull) goto L_0x56a8912;
     goto L_0x56a88dd;
@@ -432,7 +451,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a890d  call 0xE935700
     // -> fallthrough goto L_0x56a8912
     {
-        sub_e935700(rcx, (std::uint64_t)(std::uintptr_t)rdx, r8, a3);
+        reinterpret_cast<void(*)(void*, std::uint64_t)>(&sub_e935700)(rcx, reinterpret_cast<std::uint64_t>(rdx));
     }
     goto L_0x56a8912;
 
@@ -455,7 +474,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     {
         f.f38[0] = 0;
         f.f38[1] = 0xF;
-        f.f28[0] = 0;
+        LB(0x28) = 0;
         rcx = reinterpret_cast<void*>(f.f18);
         if (rcx == 0) goto L_0x56a894a;
         {
@@ -489,9 +508,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8981  mov rcx,r8
     // -> fallthrough goto L_0x56a8984
     {
-        rax = reinterpret_cast<void*>(f.f198);
+        rax = reinterpret_cast<void*>(LQ(-0x38));
         if ((std::uintptr_t)rax < 0x10ull) goto L_0x56a8989;
-        rcx = reinterpret_cast<void*>(f.f28[1]);
+        rcx = reinterpret_cast<void*>(LQ(-0x50));
         rdx = reinterpret_cast<void*>((std::uintptr_t)rax + 1);
         if ((std::uintptr_t)rdx < 0x1000ull) goto L_0x56a8984;
         r8 = *reinterpret_cast<void**>(reinterpret_cast<char*>(rcx) - 8);
@@ -510,7 +529,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8984  call 0xE935700
     // -> fallthrough goto L_0x56a8989
     {
-        sub_e935700(rcx, (std::uint64_t)(std::uintptr_t)rdx, r8, a3);
+        reinterpret_cast<void(*)(void*, std::uint64_t)>(&sub_e935700)(rcx, reinterpret_cast<std::uint64_t>(rdx));
     }
     goto L_0x56a8989;
 
@@ -531,9 +550,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a89bd  call qword ptr [0xF99FFA0]
     // -> fallthrough goto L_0x56a89c3
     {
-        f.f28[1] = 0;
-        f.f198 = 0xF;
-        f.f28[1] = 0;
+        LQ(-0x40) = 0;
+        LQ(-0x38) = 0xF;
+        LB(-0x50) = 0;
         rcx = reinterpret_cast<void*>(f.f158);
         if (rcx == 0) goto L_0x56a89c3;
         {
@@ -615,7 +634,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8a2d  call 0xE935700
     // -> fallthrough goto L_0x56a8a32
     {
-        sub_e935700(rcx, (std::uint64_t)(std::uintptr_t)rdx, r8, a3);
+        reinterpret_cast<void(*)(void*, std::uint64_t)>(&sub_e935700)(rcx, reinterpret_cast<std::uint64_t>(rdx));
     }
     goto L_0x56a8a32;
 
@@ -667,7 +686,7 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8a90  nop
     // -> fallthrough goto L_0x56a8a91
     {
-        sub_e935700(rcx, (std::uint64_t)(std::uintptr_t)rdx, r8, a3);
+        reinterpret_cast<void(*)(void*, std::uint64_t)>(&sub_e935700)(rcx, reinterpret_cast<std::uint64_t>(rdx));
     }
     goto L_0x56a8a91;
 
@@ -694,7 +713,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8ab0  mov rax,r12
     // 0x56a8ab3  jmp 0x56A85A6
     {
-        rax = reinterpret_cast<void*>(sub_9bc830(1));
+        void* saved = rax;
+        sub_9bc830(1);
+        rax = saved;
         goto L_0x56a85a6;
     }
 
@@ -709,11 +730,9 @@ uintptr_t sub_56a8550(void* self, void* a1, void* a2, void* a3) {
     // 0x56a8acb  call qword ptr [0xF9A8C78]
     // 0x56a8ad1  int3
     {
-        using Fn_import = uintptr_t(__fastcall*)(void*, void*, void*, void*);
-        static volatile std::uintptr_t import_slot = 0;
-        import_slot = std::uintptr_t(native::imageBase()) + 0xF9A8C78ull;
-        reinterpret_cast<Fn_import>(import_slot)(nullptr, nullptr, nullptr, nullptr);
-        __debugbreak();
+        LQ(-0x60) = 0;
+        native::gameData<void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>(0xF9A8C78)(0, 0, 0, 0, 0);
+        __assume(0);
     }
 }
 } // namespace native::helpers

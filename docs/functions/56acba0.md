@@ -269,3 +269,13 @@ The following facts could not be derived by the scaffold and are [open] decision
 
 ## Reversed source (complete)
 The lift lives in src/client/features/render/native/helpers/sub_56acba0.cpp; its offsetof static_assert layout checks are declared in src/client/features/render/native/helpers/sub_56acba0.h.
+
+## Reversed source (complete)
+
+The complete reversed source for sub_56acba0 is src/client/features/render/native/helpers/sub_56acba0.cpp; the offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_56acba0.h.
+
+## Decisions
+
+- The stack pair at [rbp-0x28]/[rbp-0x20] is modelled as StringView {data,size} and the pair at [rbp-0x18]/[rbp-0x10] as Element {first,second}, so the exact 16-byte layout passed to sub_5699980/sub_5699f20/sub_2679a0 is preserved.
+- sub_2679a0 is called with rcx=vector (&self->f8), rdx=end position and r8=&Element, matching the call setup in the listing.
+- sub_9d6d0 is called with rcx=destination, rdx=count and r9=source (r8 is not read by that callee), matching the listing.

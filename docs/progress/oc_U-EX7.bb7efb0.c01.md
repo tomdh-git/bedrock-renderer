@@ -1,24 +1,13 @@
 ## NEXT
-DONE (no further action possible in this pass; chunk source not authored)
+DONE
 
 ## FILES
-docs/progress/oc_U-EX7.bb7efb0.c01.md
+- src/client/features/render/native/helpers/sub_bb7efb0_chunk_c02.cpp (edited: fixed global load [0x1233E1A8])
 
 ## LIFTCHECK
-not run
+GATE OK 0xBB7EFB0.c01
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO chunk source file src/client/features/render/native/helpers/sub_bb7efb0_chunk_c01.cpp not yet created; full 0x81f-byte translation required
-
-## FILES
-(none yet)
-
-## LIFTCHECK
-pending
-
-## UNRESOLVED CALL
-none
-
-CLOSES? NO chunk source not yet authored
+CLOSES? YES

@@ -180,7 +180,8 @@ struct Chunk2State {
     StringView& string_view() { return at<StringView>(kSlotStringView); }
     
     // MSVC std::string at [rbp+0x880]
-    struct String { void* ptr; std::size_t size; std::size_t cap; char sso[0x20]; };
+    // Layout from disassembly: ptr@0x0, gap@0x8, size@0x10, cap@0x18, SSO data@0x20
+    struct String { void* ptr; std::size_t unk8; std::size_t size; std::size_t cap; char sso[0x20]; };
     String& string1() { return at<String>(kSlotString1); }
     
     // MSVC std::string at [rbp+0x1310]
@@ -194,8 +195,8 @@ struct Chunk2State {
 extern "C" void sub_bb8eb70_chunk2(Chunk2State& state);
 
 static_assert(sizeof(Chunk2State::StringView) == 0x10, "StringView layout");
-static_assert(sizeof(Chunk2State::String) == 0x38, "MSVC std::string layout (ptr, size, cap, SSO[32])");
+static_assert(sizeof(Chunk2State::String) == 0x40, "MSVC std::string layout (ptr, unk8, size, cap, SSO[32])");
 static_assert(offsetof(Chunk2State::String, ptr) == 0, "String.ptr offset");
-static_assert(offsetof(Chunk2State::String, size) == 8, "String.size offset");
-static_assert(offsetof(Chunk2State::String, cap) == 0x10, "String.cap offset");
-static_assert(offsetof(Chunk2State::String, sso) == 0x18, "String.sso offset");
+static_assert(offsetof(Chunk2State::String, size) == 0x10, "String.size offset");
+static_assert(offsetof(Chunk2State::String, cap) == 0x18, "String.cap offset");
+static_assert(offsetof(Chunk2State::String, sso) == 0x20, "String.sso offset");

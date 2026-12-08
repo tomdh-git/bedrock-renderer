@@ -92,10 +92,10 @@ sub_6755db0_rcx* sub_6755db0(sub_6755db0_rcx* dst, sub_6755db0_rdx* src) {
     dst->f0[1] = src->f0[1];
     dst->f10[0] = src->f10[0];
     dst->f10[1] = src->f10[1];
-    // Zero src f10[0] (offset 0x10), set src f10[1] (offset 0x18) to 0xF, zero src f0[0] (offset 0x0)
+    // Zero src f10[0] (offset 0x10), set src f10[1] (offset 0x18) to 0xF, zero only low byte of src f0[0] (offset 0x0)
     src->f10[0] = 0;
     src->f10[1] = 0xF;
-    src->f0[0] = 0;
+    *reinterpret_cast<std::uint8_t*>(&src->f0[0]) = 0;
     // Copy src f20 to dst f20, set dst f28 = 1
     dst->f20 = src->f20;
     dst->f28 = 1;

@@ -7,6 +7,7 @@
 // Exits the chunk at 0xc29b70e (fallthrough into chunk c01 at loc_c29b70e).
 
 #include "client/features/render/native/Lift.h"
+#include "client/features/render/native/dragon/sub_c29ae80.h"
 #include "client/features/render/native/dragon/sub_c29ae80_c00.h"
 
 #include <cstdint>

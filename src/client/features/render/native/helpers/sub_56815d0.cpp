@@ -159,8 +159,7 @@ uintptr_t sub_56815d0(void* self, void* a1, std::uint32_t mode, std::uintptr_t r
     *(std::uintptr_t*)(rbp + 0x958) = (std::uintptr_t)a1;
     std::uint8_t* rax3 = (std::uint8_t*)a1 + 0x60;
     *(std::uintptr_t*)(rbp + 0x8D8) = (std::uintptr_t)rax3;
-    std::uint8_t* rax4 = rbp + 0x550;
-    *(std::uint32_t*)(rbp + 0x964) = mode;
+    rax = (std::uintptr_t)(rbp + 0x560);
     *(std::uint32_t*)(rbp + 0x964) = mode;
     goto L_0x5681687;
 
@@ -193,7 +192,7 @@ uintptr_t sub_56815d0(void* self, void* a1, std::uint32_t mode, std::uintptr_t r
     L_0x5681672:;
     r14 = (void*)((char*)r14 + 0x290);
     mode = *(std::uint32_t*)(rbp + 0x964);
-    rax4 = rbp + 0x550;
+    rax = (std::uintptr_t)(rbp + 0x560);
     goto L_0x5681687;
 
     // 0x5681687..0x5681694: basic block 4
@@ -237,8 +236,8 @@ uintptr_t sub_56815d0(void* self, void* a1, std::uint32_t mode, std::uintptr_t r
     rcx = rax;
     rax = *(std::uintptr_t*)(rbp + 0x958);
     rdi = *(void**)(rax + 8);
-    rax = *(std::uintptr_t*)(rbp + 0x550);
-    *(std::uintptr_t*)(rbp + 0x550) = rax;
+    rax = (std::uintptr_t)(native::imageBase() + 0xF25B5B0);
+    *(std::uintptr_t*)(rbp + 0x560) = rax;
     *(std::uintptr_t*)(rbp + 0x568) = (std::uintptr_t)rsi;
     *(std::uintptr_t*)(rbp + 0x598) = rcx;
     rbx = *(std::uintptr_t*)((char*)rdi + 0xA10);
@@ -259,7 +258,7 @@ uintptr_t sub_56815d0(void* self, void* a1, std::uint32_t mode, std::uintptr_t r
     L_0x56816e5:;
     dil = 0;
     rax = (std::uintptr_t)((char*)native::imageBase() + 0xF25B5B0);
-    rdx = (std::uintptr_t)(rbp + 0x550);
+    rdx = (std::uintptr_t)(rbp + 0x560);
     rcx = rdx;
     r15 = rbp + 0x7B8;
     r12 = *(void**)(rbp + 0xA00);
@@ -404,7 +403,7 @@ uintptr_t sub_56815d0(void* self, void* a1, std::uint32_t mode, std::uintptr_t r
     // [open] translate statements for this block
     L_0x568178f:;
     rax = *(std::uintptr_t*)(rcx);
-    rdx = (std::uintptr_t)(rbp + 0x550);
+    rdx = (std::uintptr_t)(rbp + 0x560);
     goto L_0x5681799;
 
     // 0x5681799..0x56817ab: basic block 20

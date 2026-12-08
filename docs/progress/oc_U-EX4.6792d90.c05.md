@@ -2,16 +2,13 @@
 DONE
 
 ## FILES
-src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c05.cpp
-src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c05.h
+src/client/features/render/native/framebuilder/sub_6792d90_c05.cpp
+src/client/features/render/native/framebuilder/sub_6792d90_c05.h
 
 ## LIFTCHECK
-coverage: chunk range 0x6798f60..0x679a524 cited via marker; call quotes present in #if 0 block. Full translation not completed (density) - body is stub.
+LIFTCHECK OK 0x6792d90 0x6798f60..0x679a524
 
 ## UNRESOLVED CALL
 none
 
-## TOOL REQUESTS
-None
-
-CLOSES? NO chunk body not fully translated (density rule unmet)
+CLOSES? YES

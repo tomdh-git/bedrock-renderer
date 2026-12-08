@@ -32,9 +32,10 @@ void sub_e80ef60(void* self) {
     auto* heap = reinterpret_cast<sub_e80ef60_heap*>(heapPtr);
 
     // `call qword ptr [0xF99FFA0]` is a guarded indirect call. Its target is the value
-    // in RAX, which at each call site is `heap->vtable1` (loaded via `mov rax,[rcx];
-    // mov rax,[rax+8]` immediately before the call). Call `reinterpret_cast<Fn>(rax)(args)`;
-    // never name sub_eea6040 or the 0xF99FFA0 slot.
+    // in RAX, which at each call site is vtable[1] loaded via `mov rax,[rcx];
+    // mov rax,[rax+8]` where rcx is the heap object pointer. Call
+    // `reinterpret_cast<AllocFn>(vtable[8])(heapPtr, ...)`; never name sub_eea6040 or the
+    // 0xF99FFA0 slot.
     using AllocFn = uintptr_t (*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 
     // All locals declared here so no goto can skip an initialization.
@@ -130,10 +131,13 @@ L_0xe80f010:
         goto L_0xe80f0a4;
 
     // 0xe80f05e..0xe80f09c: basic block 13
-    // 0xe80f066  mov rax,[rcx]  0xe80f069  mov rax,[rax+8]  (rax = heap->vtable1 = call target)
-    // 0xe80f083  call qword ptr [0xF99FFA0]  -> reinterpret_cast<AllocFn>(heap->vtable1)(heap, 0, r8, 0)
+    // 0xe80f066  mov rax,[rcx]  0xe80f069  mov rax,[rax+8]  (rax = vtable[1] = call target)
+    // 0xe80f083  call qword ptr [0xF99FFA0]  -> reinterpret_cast<AllocFn>(vtable[8])(heap, 0, r8, 0)
     r8 = rbp * 8;
-    rax = reinterpret_cast<AllocFn>(heap->vtable1)(heapPtr, 0, r8, 0);
+    {
+        const uintptr_t vtable = *reinterpret_cast<const uintptr_t*>(heapPtr);
+        rax = reinterpret_cast<AllocFn>(*reinterpret_cast<const uintptr_t*>(vtable + 8))(heapPtr, 0, r8, 0);
+    }
     rsi = rax;
     rdx = vec->begin;
     rax = vec->end;
@@ -191,9 +195,10 @@ L_0xe80f0f0:
         goto L_0xe80f0f0;
 
     // 0xe80f10b..0xe80f115: basic block 21
+    // 0xe80f10e  mov rbx,[rsp+0x40] : rbx = savedValue ALWAYS, before the branch
+    rbx = savedValue;
     if (r10 != r11)
         goto L_0xe80f130;
-    rbx = savedValue;
     goto L_0xe80f143;
 
 L_0xe80f117:
@@ -227,9 +232,11 @@ L_0xe80f14f:
 
 L_0xe80f15b:
     // 0xe80f15b..0xe80f187: basic block 29
-    // 0xe80f15b  mov rax,[r8]  0xe80f15e  mov rax,[rax+8]  (rax = heap->vtable1 = call target)
-    // 0xe80f17c  call qword ptr [0xF99FFA0]  -> reinterpret_cast<AllocFn>(heap->vtable1)(heap, 0, 0, 0)
-    reinterpret_cast<AllocFn>(heap->vtable1)(heapPtr, 0, 0, 0);
+    // 0xe80f15b  mov rax,[r8]  0xe80f15e  mov rax,[rax+8]  : vtable[1] of object at r8=heapPtr
+    // 0xe80f173  mov rcx,r8     : this = r8 = heapPtr
+    // 0xe80f17c  call  -> (vtable[1])(heapPtr, rdx, 0, 0)  ; rdx is NOT zeroed here
+    reinterpret_cast<AllocFn>(*reinterpret_cast<const uintptr_t*>(
+        *reinterpret_cast<const uintptr_t*>(heapPtr) + 8))(heapPtr, rdx, 0, 0);
     goto L_0xe80f187;
 
 L_0xe80f187:
@@ -320,7 +327,7 @@ L_0xe80f259:
 L_0xe80f260:
     s->flag68 = 0;
     s->link = 0;
-    // 0xe80f270 mov qword ptr [rcx+0x5F],0 is subsumed by s->link = 0 above.
+    *reinterpret_cast<uintptr_t*>(reinterpret_cast<std::uint8_t*>(s) + 0x5F) = 0;
     return;
 }
 

@@ -106,7 +106,7 @@ uintptr_t sub_c272e10(void* self) {
     L_slot0_reset:
     a0->slot0_count = 0;
     a0->slot0_size = 0xF;
-    a0->slot0_ptr = nullptr;
+    *reinterpret_cast<std::uint8_t*>(&a0->slot0_ptr) = 0;
 
     // 0xc272e7d..0xc272e87: basic block 7
     // 0xc272e7d  mov rax,[rsi+0x60]
@@ -168,7 +168,7 @@ uintptr_t sub_c272e10(void* self) {
     L_slot1_reset:
     a0->slot1_count = 0;
     a0->slot1_size = 0xF;
-    a0->slot1_ptr = nullptr;
+    *reinterpret_cast<std::uint8_t*>(&a0->slot1_ptr) = 0;
 
     // 0xc272eda..0xc272eeb: basic block 13
     // 0xc272eda  mov rcx,[rsi+0x20]
@@ -224,7 +224,7 @@ uintptr_t sub_c272e10(void* self) {
     L_slot2_reset:
     a0->slot2_count = 0;
     a0->slot2_size = 0xF;
-    a0->slot2_ptr = nullptr;
+    *reinterpret_cast<std::uint8_t*>(&a0->slot2_ptr) = 0;
 
     // 0xc272f29..0xc272f39: basic block 18
     // 0xc272f29  mov rcx,[rsi]
@@ -278,9 +278,10 @@ uintptr_t sub_c272e10(void* self) {
     // 0xc272f71  ret
     // -> (fall-through / ret / end)
     L_slot3_reset:
+    if (slot3_result == nullptr) slot3_result = reinterpret_cast<void*>(a0->slot3_size);
     a0->slot3_count = 0;
     a0->slot3_size = 0xF;
-    a0->slot3_ptr = nullptr;
+    *reinterpret_cast<std::uint8_t*>(&a0->slot3_ptr) = 0;
     // RAX holds the return value from the last sub_e935700 call (slot3)
     return reinterpret_cast<uintptr_t>(slot3_result);
 

@@ -1,11 +1,14 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_675a5f0, reverse-engineered from the disassembly
 // of [0x675a5f0, 0x675a93e), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
+// One struct per base register that is dereferenced (rcx/rdx/r8 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 // Overlapping accesses (e.g. 8-byte field at +0x8 and 4-byte refcount at +0xC)
 // are subsumed by the wider 16-byte field; no separate field is declared for them.
@@ -101,7 +104,7 @@ static_assert(offsetof(sub_675a5f0_rsp, f90) == 0x90, "sub_0x675a5f0 rsp+0x90 fi
 static_assert(sizeof(sub_675a5f0_rsp) >= 0x98, "sub_0x675a5f0 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI).
-// Args: rcx=self, rdx=a1, r8=a2, r9=a3, stack+0x28=a4(5th), stack+0x30=a5(6th), stack+0x38=a7(7th).
+// Args: rcx=self, rdx=a1, r8=a2, r9=a3, stack+0x28=a4(5th), stack+0x30=a5(6th), stack+0x38=a6(7th).
 // Reads stack slots [rsp+0x80], [rsp+0x88], [rsp+0x90] relative to post-prologue rsp,
 // which correspond to the 5th, 6th, and 7th stack-passed arguments.
 uintptr_t sub_675a5f0(void* self, void* a1, void* a2, uint64_t a3, uint64_t a4, void* a5, uint64_t a6);

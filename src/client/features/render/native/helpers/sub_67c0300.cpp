@@ -2,6 +2,7 @@
 // CHUNK 0x67c0300..0x67c043f
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67c0300.h"
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -12,7 +13,7 @@ LIFT_FN(sub_67c0300, "sub_67c0300", 0x67c0300, sub_67c0300, nullptr);
 0x67c039a  call qword ptr [0xF99FFA0]
 #endif
 
-void* sub_67c0300(void* self, void* arg) {
+void sub_67c0300(void* self, void* arg) {
     auto s = reinterpret_cast<sub_67c0300_rcx*>(self);
     void* rdi = arg;
     std::uint64_t r14 = 0;
@@ -27,13 +28,10 @@ void* sub_67c0300(void* self, void* arg) {
 
     // 0x67c0319..0x67c0321: basic block 1
     L_0x67c0319:;
-    // rdi = arg (already)
-    // r14 = 0 (already)
     goto L_0x67c034f;
 
     // 0x67c0321..0x67c0330: basic block 2
     L_0x67c0321:;
-    // nop
     goto L_0x67c0330;
 
     // 0x67c0330..0x67c0340: basic block 3
@@ -42,9 +40,7 @@ void* sub_67c0300(void* self, void* arg) {
         void* rcx = r15o->f10;
         rax = reinterpret_cast<std::uint64_t>(r15o->f18);
         s->f60 = reinterpret_cast<std::uint64_t>(rcx);
-        std::uint64_t old = s->f70;
-        s->f70 = reinterpret_cast<std::uint64_t>(rcx);
-        (void)old;
+        _InterlockedExchange64(reinterpret_cast<volatile LONG64*>(&s->f70), reinterpret_cast<LONG64>(rcx));
         goto L_0x67c0340;
     }
 
@@ -86,7 +82,7 @@ void* sub_67c0300(void* self, void* arg) {
         auto rbxo = reinterpret_cast<sub_67c0300_rbx*>(rbx);
         void* raxp = rbxo->f0;
         auto raxo = reinterpret_cast<sub_67c0300_rax*>(raxp);
-        reinterpret_cast<Fn>(raxo->f0)(rbx);   // 0x67c037e mov rax,[rax] ; 0x67c0381 mov rcx,rbx ; 0x67c0384 call qword ptr [0xF99FFA0]
+        reinterpret_cast<Fn>(raxo->f0)(rbx);
         auto rbxo2 = reinterpret_cast<sub_67c0300_rbx*>(rbx);
         if (--rbxo2->fc != 0) goto L_0x67c03a0;
         goto L_0x67c0390;
@@ -97,7 +93,7 @@ void* sub_67c0300(void* self, void* arg) {
         auto rbxo = reinterpret_cast<sub_67c0300_rbx*>(rbx);
         void* raxp = rbxo->f0;
         auto raxo = reinterpret_cast<sub_67c0300_rax*>(raxp);
-        reinterpret_cast<Fn>(raxo->f8)(rbx);   // 0x67c0393 mov rax,[rax+8] ; 0x67c0397 mov rcx,rbx ; 0x67c039a call qword ptr [0xF99FFA0]
+        reinterpret_cast<Fn>(raxo->f8)(rbx);
         goto L_0x67c03a0;
     }
 
@@ -134,9 +130,7 @@ void* sub_67c0300(void* self, void* arg) {
         s->f50 = rcx;
         rcx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx) + s->f48);
         s->f60 = reinterpret_cast<std::uint64_t>(rcx);
-        std::uint64_t old = s->f70;
-        s->f70 = reinterpret_cast<std::uint64_t>(rcx);
-        (void)old;
+        _InterlockedExchange64(reinterpret_cast<volatile LONG64*>(&s->f70), reinterpret_cast<LONG64>(rcx));
         rax = 0;
         goto L_0x67c0340;
     }
@@ -154,22 +148,17 @@ void* sub_67c0300(void* self, void* arg) {
     L_0x67c0409: {
         rax = s->f10;
         s->f48 = 0;
-        std::uint64_t old = s->f58;
-        s->f58 = 0;
-        (void)old;
+        _InterlockedExchange64(reinterpret_cast<volatile LONG64*>(&s->f58), 0);
         s->f50 = reinterpret_cast<void*>(rax);
         rax = s->f10;
         s->f60 = rax;
-        std::uint64_t old2 = s->f70;
-        s->f70 = rax;
-        (void)old2;
+        _InterlockedExchange64(reinterpret_cast<volatile LONG64*>(&s->f70), static_cast<LONG64>(rax));
         s->f68 = 0;
         goto L_0x67c0433;
     }
 
     // 0x67c0433..0x67c043f: basic block 16
     L_0x67c0433:;
-    return reinterpret_cast<void*>(rax);
 }
 
 } // namespace native::helpers

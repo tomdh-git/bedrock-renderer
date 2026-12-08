@@ -274,6 +274,8 @@ static_assert(sizeof(sub_c29e5e0_rsp) >= 0x81, "sub_0xc29e5e0 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0xc29e5e0  push rbp; 0xc29e5e1  push r15; 0xc29e5e3  push r14; 0xc29e5e5  push r13
-uintptr_t sub_c29e5e0(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// x64 Microsoft ABI: rcx = this (BgfxFrameBuilder-like), rdx = out pointer (returned in rax),
+// r8 = pointer to a 24-byte description block, r9d = 32-bit value. Return value is the out pointer.
+void* sub_c29e5e0(void* self, void* out, const void* desc, std::uint32_t value);
 
 } // namespace native::helpers

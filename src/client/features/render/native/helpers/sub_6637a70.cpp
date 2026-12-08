@@ -32,17 +32,15 @@ uintptr_t sub_6637a70(void* self) {
 
     // 0x6637a79  mov rcx,[0x1233E1A8]
     // 0x6637a80  mov rax,[rcx]
-    // 0x6637a83  mov rax,[rax+8]
+    // 0x6637a83  mov rax,[rax+8]  // rax = alloc function pointer (dead after call, but used by guard thunk)
     void* global = native::gameData<void*>(0x1233E1A8);
     void* a0 = *reinterpret_cast<void**>(global);
-    void* a1 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a0) + 8);
-    (void)a0;
-    (void)a1;
+    void* allocFnPtr = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(a0) + 8);
 
     // 0x6637a87  mov edx,0xB0
-    // 0x6637a8c  call qword ptr [0xF99FFA0]  ; vendor alloc thunk (global, 0xB0)
-    void* allocFnPtr = a1;
-    auto allocFn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocFnPtr);
+    // 0x6637a8c  call qword ptr [0xF99FFA0]  ; compiler guard thunk -> calls allocFnPtr(global, 0xB0)
+    using AllocFn = void* (*)(void*, std::uint64_t);
+    auto allocFn = reinterpret_cast<AllocFn>(allocFnPtr);
     void* alloc = allocFn(global, 0xB0);
 
     // 0x6637a92  test rax,rax
@@ -73,9 +71,8 @@ uintptr_t sub_6637a70(void* self) {
     auto* obj = reinterpret_cast<AllocObject*>(reinterpret_cast<std::uint8_t*>(alloc) + 0x10);
 
     // 0x6637aba  xorps xmm0,xmm0
-    // 0x6637abd..0x6637ae3  movups clears of [rax+0x20..0xaf]
-    // (memset below covers all object fields that the original clears to zero)
-    std::memset(obj, 0, sizeof(AllocObject));
+    // 0x6637abd..0x6637ae3  movups clears of [rax+0x20..0xA0] -> obj+0x10..0x90 (144 bytes)
+    std::memset(reinterpret_cast<std::uint8_t*>(obj) + 0x10, 0, 0x90);
 
     // 0x6637aea  movaps xmm1,[0xF2BDD80]
     // 0x6637af1  movups [rax+0x10],xmm1
@@ -119,8 +116,8 @@ uintptr_t sub_6637a70(void* self) {
         std::memcpy(&obj->f0x78, &imm88, sizeof(obj->f0x78));
     }
 
-    // 0x6637b32  movups [rax+0x99],xmm0     (already zeroed by memset)
-    // 0x6637b39  movups [rax+0x90],xmm0     (already zeroed by memset)
+    // 0x6637b32  movups [rax+0x99],xmm0     (covered by memset)
+    // 0x6637b39  movups [rax+0x90],xmm0     (covered by memset)
 
     // 0x6637b40  mov [rsi],rcx              ; self[0] = object_ptr
     out->object_ptr = obj;

@@ -151,6 +151,8 @@ The following facts could not be derived by the scaffold and are [open] decision
 
 ## Reversed source (complete)
 
+Lifted to src/client/features/render/native/helpers/sub_c2ae5b0.cpp; its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_c2ae5b0.h.
+
 Signature: `uintptr_t sub_c2ae5b0(sub_c2ae5b0_rcx* out_state, sub_c2ae5b0_rdx* in_obj)`
 Behavior: for each of in_obj offsets +0x10,+0x20,+0x30,+0x40 (plus an initial call with no offset), calls sub_c2635e0(out_state); if non-zero, calls sub_c2ae800(ret, in_obj+offset). Then reads in_obj->base0_vtable (+0x0); if non-zero reads [+0x18] into rax else rax=0. Reads base16_ptr/base32_ptr/base48_ptr/base64_ptr (+0x10/+0x20/+0x30/+0x40); each if non-zero reads its [+0x18], else 0. Writes rax/rcx/rdx/r8/r9 to out_state+0x268/+0x270/+0x278/+0x280/+0x288 and returns rax.
 struct sub_c2ae5b0_rcx: base0_vt18@0x268, base16_vt18@0x270, base32_vt18@0x278, base48_vt18@0x280, base64_vt18@0x288 (all uintptr_t W).

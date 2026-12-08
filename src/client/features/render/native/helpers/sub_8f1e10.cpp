@@ -5,16 +5,14 @@
 
 #include "client/features/render/native/helpers/sub_ae500.h"
 #include "client/features/render/native/helpers/sub_eec59e0.h"
+#include "client/features/render/native/helpers/sub_eec59f0.h"
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5b90.h"
 
-// sub_eec59f0 and sub_eec5a10 are the MSVCP140 _Mtx_lock/_Mtx_unlock forwarders. Their
-// accepted headers declare the CRT entry points themselves, and the CRT headers pulled in
-// by Lift.h already declare those entry points, so the forwarders are declared here with
-// the same tag and signature their own translation units use.
+// sub_eec5a10 is the MSVCP140 _Mtx_unlock forwarder. No accepted header exists for it;
+// it returns void and takes one _Mtx* pointer argument (RCX).
 struct _Mtx;
 namespace native {
-void sub_eec59f0(struct _Mtx* mtx);
 void sub_eec5a10(struct _Mtx* mtx);
 } // namespace native
 
@@ -110,8 +108,12 @@ sub_8f1e10_rdx* sub_8f1e10(sub_8f1e10_rcx* self, sub_8f1e10_rdx* out) {
     // 0x8f1e75  movups [rsi],xmm0
     // -> if fallthrough goto L_0x8f1e78
 L_0x8f1e6e:
-    out->f0[0] = 0;   // 0x8f1e6e: 0x128D4558 is a zero-filled .data slot
-    out->f0[1] = 0;   // 0x8f1e75
+    {
+        const std::uint64_t* src =
+            reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0x128D4558ull);
+        out->f0[0] = src[0];   // 0x8f1e6e: movups xmm0,[0x128D4558]
+        out->f0[1] = src[1];   // 0x8f1e75: movups [rsi],xmm0
+    }
 
     // 0x8f1e78..0x8f1e81: basic block 4
     // 0x8f1e78  mov rcx,[rbp-8]
@@ -159,7 +161,7 @@ L_0x8f1e78:
     // -> if u32(ret@8f1eb0) != 0 goto L_0x8f1f09
     // -> if u32(ret@8f1eb0) == 0 goto L_0x8f1eb9
     // sub_eec59f0 tail-jumps to MSVCP140!_Mtx_lock, whose result arrives in EAX.
-    lockResult = reinterpret_cast<int (*)(void*)>(&::native::sub_eec59f0)(&self->f300);   // 0x8f1eb0
+    lockResult = ::native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(&self->f300));   // 0x8f1eb0
     if (lockResult != 0) goto L_0x8f1f09;   // 0x8f1eb7
 
     // 0x8f1eb9..0x8f1ec5: basic block 9
@@ -177,8 +179,8 @@ L_0x8f1e78:
     // 0x8f1ed7  call 0xEEC5A10
     // 0x8f1edc  jmp short 0x8F1EED
     // -> if jmp goto L_0x8f1eed
-    reinterpret_cast<int (*)(void*)>(&::native::sub_eec5b90)(&self->f350);   // 0x8f1ecf
-    reinterpret_cast<void (*)(void*)>(&::native::sub_eec5a10)(&self->f300);  // 0x8f1ed7
+    ::native::sub_eec5b90(reinterpret_cast<_Cnd_t>(&self->f350));   // 0x8f1ecf
+    ::native::sub_eec5a10(reinterpret_cast<struct _Mtx*>(&self->f300));      // 0x8f1ed7
     goto L_0x8f1eed;                                                        // 0x8f1edc
 
     // 0x8f1ede..0x8f1eed: basic block 11
@@ -187,15 +189,19 @@ L_0x8f1e78:
     // 0x8f1ee8  call 0xEEC5B90
     // -> if fallthrough goto L_0x8f1eed
 L_0x8f1ede:
-    reinterpret_cast<int (*)(void*)>(&::native::sub_eec5b90)(&self->f350);   // 0x8f1ee8
+    ::native::sub_eec5b90(reinterpret_cast<_Cnd_t>(&self->f350));   // 0x8f1ee8
 
     // 0x8f1eed..0x8f1ef7: basic block 12
     // 0x8f1eed  movups xmm0,[0x128D4248]
     // 0x8f1ef4  movups [rsi],xmm0
     // -> if fallthrough goto L_0x8f1ef7
 L_0x8f1eed:
-    out->f0[0] = 0;   // 0x8f1eed: 0x128D4248 is a zero-filled .data slot
-    out->f0[1] = 0;   // 0x8f1ef4
+    {
+        const std::uint64_t* src =
+            reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0x128D4248ull);
+        out->f0[0] = src[0];   // 0x8f1eed: movups xmm0,[0x128D4248]
+        out->f0[1] = src[1];   // 0x8f1ef4: movups [rsi],xmm0
+    }
 
     // 0x8f1ef7..0x8f1f03: basic block 13
     // 0x8f1ef7  mov rax,rsi

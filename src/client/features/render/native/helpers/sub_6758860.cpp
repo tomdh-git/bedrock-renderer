@@ -210,7 +210,8 @@ uintptr_t sub_6758860(FrameBuilder* self, Container* other) {
     L_0x675899b:;
     incrementedState = state + 1;
     stackByte = reinterpret_cast<uint8_t*>(&xmm6_save) - 9;  // [rsp+0x27] relative to &xmm6_save at [rsp+0x30]
-    native::sub_6755b50(static_cast<std::uintptr_t>(incrementedState), primary);
+    reinterpret_cast<void(*)(std::uintptr_t, void*, void*)>(native::sub_6755b50)(
+        static_cast<std::uintptr_t>(incrementedState), stackByte, primary);
     primary->f40 = -1;
     otherPrimary2 = reinterpret_cast<PrimaryObject*>(otherContainer->f0[0]);
     selfPrimary = reinterpret_cast<PrimaryObject*>(fb->f0[0]);

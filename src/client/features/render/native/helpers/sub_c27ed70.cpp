@@ -64,49 +64,55 @@ uintptr_t sub_c27ed70(void* self) {
 
     using fatal_fn = void(__cdecl*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
 
-    // 0xc27eda9/0xc27ee59/0xc27ef09: release one embedded object.
-    // [p+0x10] is a refcounted object: f0 = vtable pointer, f8 = refcount 1, f0c = refcount 2.
-    // The guarded indirect call `call qword ptr [0xF99FFA0]` invokes the function pointer
-    // previously loaded into RAX (the vtable slot) with RCX = the object; the value of RAX
-    // is re-loaded before the second call because the first call may have modified it.
-    auto release_element = [](std::uint64_t* p) {
-        auto* rbx = reinterpret_cast<sub_c27ed70_rbx*>(p[2]);
-        if (rbx == nullptr) {
+    // 0xc27eda9/0xc27ee59/0xc27ef09: release one refcounted object referenced at element+0x10.
+    // [p+0x10] is the object pointer (rbx): f0 = vtable pointer, f8 = refcount 1, f0c = refcount 2.
+    // `lock dec [rbx+8]`; if it reaches zero, call the function previously loaded into RAX
+    // (vtable slot 0: [rbx], then [[rax]]) with RCX = rbx; repeat for [rbx+0xC] and vtable slot 1 [[rax+8]].
+    // The guarded indirect call `call qword ptr [0xF99FFA0]` invokes the RAX value, so the pointer
+    // value is re-loaded before the second call because the first call may have modified it.
+    auto release_element = [](std::uint64_t* element) -> void {
+        std::uintptr_t rbx = element[2];   // 0xc27eda9: mov rbx,[rdi+0x10]
+        if (rbx == 0) {
             return;
         }
-        if (--rbx->f8 != 0) {
+        auto* obj = reinterpret_cast<sub_c27ed70_rbx*>(rbx);
+        if (--obj->f8 != 0) {              // 0xc27edb2: lock dec dword ptr [rbx+8]
             return;
         }
-        auto* vt = reinterpret_cast<sub_c27ed70_rax*>(rbx->f0);
-        reinterpret_cast<void(__cdecl*)(sub_c27ed70_rax*)>(vt->f0)(reinterpret_cast<sub_c27ed70_rax*>(rbx));
-        if (--rbx->fc != 0) {
+        void* rax = obj->f0;               // 0xc27edb8: mov rax,[rbx]
+        rax = *reinterpret_cast<void**>(rax);  // 0xc27edbb: mov rax,[rax] (vtable slot 0)
+        reinterpret_cast<void(__cdecl*)(sub_c27ed70_rbx*)>(rax)(obj);  // 0xc27edc1: call qword ptr [0xF99FFA0] via RAX
+        if (--obj->fc != 0) {              // 0xc27edc7: lock dec dword ptr [rbx+0xC]
             return;
         }
-        vt = reinterpret_cast<sub_c27ed70_rax*>(rbx->f0);
-        reinterpret_cast<void(__cdecl*)(sub_c27ed70_rax*)>(vt->f8)(reinterpret_cast<sub_c27ed70_rax*>(rbx));
+        rax = obj->f0;                     // 0xc27edcd: mov rax,[rbx]
+        rax = *reinterpret_cast<void**>(reinterpret_cast<char*>(rax) + 8);  // 0xc27edd0: mov rax,[rax+8]
+        reinterpret_cast<void(__cdecl*)(sub_c27ed70_rbx*)>(rax)(obj);  // 0xc27edd7: call qword ptr [0xF99FFA0] via RAX
     };
 
     // 0xc27eda0/0xc27ee50/0xc27ef00 .. 0xc27ef6a: destroy every element of one embedded
-    // range ([begin, end) at fixed stride, 0x20 or 0x28), then release the range's buffer
-    // through sub_e935700 (argument in RCX, result in RAX) and clear the {begin, end,
-    // buffer-end} fields. Returns true when the heap-metadata check fails (-> 0xc27ef8d).
+    // range ([begin, end) at fixed stride, 0x20 or 0x28), then validate the heap metadata
+    // preceding begin, release the buffer through sub_e935700 (RCX = buffer pointer, RDX = live size value),
+    // and clear {begin, end, bufferEnd}. Returns true when the metadata check fails (-> 0xc27ef8d).
     auto process_range = [&](std::uint64_t& begin, std::uint64_t& end,
-                             std::uint64_t& buffer_end, std::uint64_t stride) -> bool {
-        // 0xc27ed8b/0xc27ee32/0xc27eee2:  r14 = &begin;  r15 = end
-        // 0xc27eda9/0xc27ee59/0xc27ef09:  element loop
+                             std::uint64_t& bufferEnd, std::uint64_t stride) -> bool {
+        // 0xc27ed7e/0xc27ee25/0xc27eed5:  rdi = begin;  null begin skips the whole range
         std::uint64_t rdi = begin;
         if (rdi == 0) {
             return false;
         }
+        // 0xc27ed8f/0xc27ee36/0xc27eee6:  r15 = end
         std::uint64_t r15 = end;
+        // 0xc27eda9/0xc27ee59/0xc27ef09:  element loop (exits when rdi == r15)
         while (rdi != r15) {
             release_element(reinterpret_cast<std::uint64_t*>(rdi));
+            // 0xc27eda0/0xc27ee50/0xc27ef00:  rdi += stride
             rdi += stride;
         }
         // 0xc27eddf/0xc27ee8f/0xc27ef3f:  mov rdi,[r14]  (reload begin)
         rdi = begin;
-        // 0xc27ede2/0xc27ee92/0xc27ef42:  rdx = buffer_end - rdi;  if (rdx <u 0x1000) skip metadata check
-        std::uint64_t rdx = buffer_end - rdi;
+        // 0xc27ede2/0xc27ee92/0xc27ef42:  rdx = bufferEnd - rdi;  if (rdx <u 0x1000) skip metadata check
+        std::uint64_t rdx = bufferEnd - rdi;
         if (rdx >= 0x1000) {
             // 0xc27edf2/0xc27eea2/0xc27ef52:  rax = [rdi-8];  rdi = rdi - 8 - rax;
             //                            if (rdi >=u 0x20) -> 0xc27ef8d
@@ -118,14 +124,13 @@ uintptr_t sub_c27ed70(void* self) {
             rdx += 0x27;
             rdi = rax;
         }
-        // 0xc27ee0e/0xc27eebe/0xc27ef6a:  rcx = rdi;  call sub_e935700  (result in RAX)
-        ret = reinterpret_cast<std::uintptr_t>(
-            native::sub_e935700(reinterpret_cast<void*>(rdi)));
+        // 0xc27ee0e/0xc27eebe/0xc27ef6a:  rcx = rdi;  call sub_e935700 (RDX holds the live size value)
+        native::sub_e935700(rdi, rdx);
         // 0xc27ee19/0xc27eec9/0xc27ef75:  movups [r14], xmm0  -> begin = 0, end = 0
-        // 0xc27ee1d/0xc27eecd/0xc27ef79:  [r14+0x10] = 0    -> buffer_end = 0
+        // 0xc27ee1d/0xc27eecd/0xc27ef79:  [r14+0x10] = 0    -> bufferEnd = 0
         begin = 0;
         end = 0;
-        buffer_end = 0;
+        bufferEnd = 0;
         return false;
     };
 

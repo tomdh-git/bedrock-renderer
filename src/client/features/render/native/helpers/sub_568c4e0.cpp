@@ -210,6 +210,7 @@ uintptr_t sub_568c4e0(void* self, std::uint64_t value, std::uint64_t key, void* 
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(end) + 0x48) =
         0xFFFFFFFFu;
     a0->vec_end = end + 1;
+    result = kind;
     goto L_0x568c5c3;
 
     // 0x568c5af..0x568c5c3: basic block 14

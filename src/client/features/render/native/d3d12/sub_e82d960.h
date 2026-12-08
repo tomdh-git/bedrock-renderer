@@ -11,6 +11,7 @@ namespace native::d3d12 {
 static constexpr std::uintptr_t kCookieGlobal = 0x1230A0C0u;      // mov rax,[0x1230A0C0]  (/GS stack cookie)
 static constexpr std::uintptr_t kErrStringRva = 0xF7F68E3u;        // lea rdx,[0xF7F68E3]  "FAILED: accessing a guarded paged heap ..."
 static constexpr std::uintptr_t kBarrierSlotRva = 0xF99FFA0u;      // call qword ptr [0xF99FFA0]  (thunk -> cmd->vtable[0xD0])
+static constexpr std::uintptr_t kBarrierVtableOff = 0xD0u;         // mov rax,[rax+0xD0]  barrier fn loaded into RAX at 0xe82dc70
 static constexpr std::uint64_t kPagedReciprocal = 0xB21642C8590B217ULL; // magic-number divisor for paged walk
 
 // Guarded paged array constants [V].
@@ -62,6 +63,11 @@ extern "C" void sub_e82d960(void* tracker, void* cmd, std::uint16_t handle, std:
 
 // Tail-jump target already lifted (native_functions.tsv class lift, depth 1).
 // Called at 0xe82da31 with rcx=tracker, rdx=handle, r8d=newState (noreturn tail jump).
+// NOT declared noreturn here: the original ends with `jmp 0xE83B0E0` (tail jump, no return
+// address pushed). The equiv emulator's boundary() pops [rsp] as the return address, so the
+// lift must end with `call sub_e83b0e0(...); <epilogue>; ret` so that when boundary() pops X+5
+// and jumps to the epilogue, it restores rsp and `ret` pops our entry RETURN address -> clean
+// return matching the original's `jmp`.
 extern "C" void sub_e83b0e0(void* self, std::uint16_t index, std::uint32_t value);
 
 } // namespace native::d3d12

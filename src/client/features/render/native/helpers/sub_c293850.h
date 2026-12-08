@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c293850, reverse-engineered from the disassembly
@@ -68,8 +70,6 @@ struct sub_c293850_rax {
 };
 #pragma pack(pop)
 
-// (no non-negative-offset fields; base only used for stack/scratch accesses)
-
 // Struct for base register rdi (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
@@ -79,17 +79,6 @@ struct sub_c293850_rdi {
     void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 5,slot 6  (R/W cited: 0xc2938c4:R)
     std::uint8_t pad0x08[0x38];   // +0x08..+0x3f padding (no observed access)
     std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0xc2938c0:W)
-};
-#pragma pack(pop)
-
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_c293850_rsp {
-    std::uint8_t pad0x00[0x30];   // +0x00..+0x2f padding (no observed access)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R  (R/W cited: 0xc29385e:R)
 };
 #pragma pack(pop)
 
@@ -123,9 +112,6 @@ static_assert(sizeof(sub_c293850_rax) >= 0x10, "sub_0xc293850 rax sizeof lower b
 static_assert(offsetof(sub_c293850_rdi, f0) == 0x0, "sub_0xc293850 rdi+0x0 field");
 static_assert(offsetof(sub_c293850_rdi, f40) == 0x40, "sub_0xc293850 rdi+0x40 field");
 static_assert(sizeof(sub_c293850_rdi) >= 0x41, "sub_0xc293850 rdi sizeof lower bound");
-
-static_assert(offsetof(sub_c293850_rsp, f30) == 0x30, "sub_0xc293850 rsp+0x30 field");
-static_assert(sizeof(sub_c293850_rsp) >= 0x31, "sub_0xc293850 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.

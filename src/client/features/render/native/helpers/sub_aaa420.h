@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <windows.h>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_aaa420, reverse-engineered from the disassembly
@@ -104,6 +107,8 @@ using slot_F9A8C78_fn = void (*)();
 
 // Signature (x64 Microsoft ABI) reconstructed from the prologue/epilogue:
 // 0xaaa420 pushes r15,r14,rsi,rdi,rbx and takes its this pointer in rcx.
+// Returns 0 on every exit path (rax is never written with a meaningful value
+// before ret; the epilogue just restores registers and returns).
 uintptr_t sub_aaa420(void* self);
 
 } // namespace native::helpers

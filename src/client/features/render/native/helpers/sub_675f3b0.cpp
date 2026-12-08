@@ -144,9 +144,8 @@ L_0x675f3fa:
     arg1->f0[1] = nullptr;
     {
         auto* a1ptr = reinterpret_cast<sub_675f3b0_rdx*>(r14);
-        auto* dst = reinterpret_cast<sub_675f3b0_rdx*>(r13);
-        dst->f10[0] = 0;
-        dst->f10[1] = 0;
+        a1ptr->f10[0] = 0;
+        a1ptr->f10[1] = 0;
     }
     {
         auto* dst = reinterpret_cast<sub_675f3b0_rdx*>(r13);
@@ -429,9 +428,9 @@ L_0x675f58b:
     }
     arg1->f0[1] = nullptr;
     {
-        auto* dst = reinterpret_cast<sub_675f3b0_rdx*>(rbx + r15);
-        dst->f10[0] = 0;
-        dst->f10[1] = 0;
+        auto* src = reinterpret_cast<sub_675f3b0_rdx*>(r14);
+        src->f10[0] = 0;
+        src->f10[1] = 0;
     }
     {
         auto* dst = reinterpret_cast<sub_675f3b0_rdx*>(rbx + r15);

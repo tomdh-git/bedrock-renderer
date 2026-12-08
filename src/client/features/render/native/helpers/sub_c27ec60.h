@@ -14,9 +14,9 @@ namespace native::helpers {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_c27ec60_rcx {
-    std::uint64_t begin;   // // +0x00: std::uint64_t R/W  (R/W cited: 0xc27ec7b:R, 0xc27ecf7:R, 0xc27ed2a:W)
-    std::uint64_t end;     // // +0x08: std::uint64_t R/W  (R/W cited: 0xc27ec87:R, 0xc27ed34:W)
-    std::uint64_t capacity; // // +0x10: std::uint64_t R/W  (R/W cited: 0xc27ecfa:R, 0xc27ed3f:W)
+    std::uint64_t begin;    // +0x00: std::uint64_t R/W  (R/W cited: 0xc27ec7b:R, 0xc27ecf7:R, 0xc27ed2a:W)
+    std::uint64_t end;      // +0x08: std::uint64_t R/W  (R/W cited: 0xc27ec87:R, 0xc27ed34:W)
+    std::uint64_t capacity; // +0x10: std::uint64_t R/W  (R/W cited: 0xc27ecfa:R, 0xc27ed3f:W)
 };
 #pragma pack(pop)
 
@@ -26,9 +26,9 @@ struct sub_c27ec60_rcx {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_c27ec60_r12 {
-    void* vtable;          // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc27eccc:R, 0xc27ece4:R)
-    std::uint32_t refcount1; // // +0x08: std::uint32_t RW  (R/W cited: 0xc27ecc4:RW)
-    std::uint32_t refcount2; // // +0x0c: std::uint32_t RW  (R/W cited: 0xc27ecdc:RW)
+    void* vtable;           // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc27eccc:R, 0xc27ece4:R)
+    std::uint32_t refcount1; // +0x08: std::uint32_t RW  (R/W cited: 0xc27ecc4:RW)
+    std::uint32_t refcount2; // +0x0c: std::uint32_t RW  (R/W cited: 0xc27ecdc:RW)
 };
 #pragma pack(pop)
 
@@ -38,8 +38,8 @@ struct sub_c27ec60_r12 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_c27ec60_r15 {
-    std::uint8_t pad0x00[0x80];   // +0x00..+0x7f padding (no observed access)
-    std::uint8_t f80;             // // +0x80: std::uint8_t R  (R/W cited: 0xc27eca0:R)
+    std::uint8_t pad0x00[0x80]; // +0x00..+0x7f padding (no observed access)
+    std::uint8_t f80;           // +0x80: std::uint8_t R  (R/W cited: 0xc27eca0:R)
 };
 #pragma pack(pop)
 
@@ -49,8 +49,8 @@ struct sub_c27ec60_r15 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_c27ec60_rax {
-    void* vtable_slot0;    // // +0x00: void* R // vtable-call slot(s) slot 0  (R/W cited: 0xc27ecd0:R)
-    std::uint64_t vtable_slot1; // // +0x08: std::uint64_t R  (R/W cited: 0xc27ece8:R)
+    void* vtable_slot0;     // +0x00: void* R // vtable-call slot(s) slot 0  (R/W cited: 0xc27ecd0:R)
+    std::uint64_t vtable_slot1; // +0x08: std::uint64_t R  (R/W cited: 0xc27ece8:R)
 };
 #pragma pack(pop)
 
@@ -60,8 +60,8 @@ struct sub_c27ec60_rax {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_c27ec60_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint64_t f20;            // // +0x20: std::uint64_t W  (R/W cited: 0xc27ed53:W)
+    std::uint8_t pad0x00[0x20]; // +0x00..+0x1f padding (no observed access)
+    std::uint64_t f20;          // +0x20: std::uint64_t W  (R/W cited: 0xc27ed53:W)
 };
 #pragma pack(pop)
 
@@ -89,11 +89,11 @@ static_assert(sizeof(sub_c27ec60_rsp) >= 0x28, "sub_0xc27ec60 rsp sizeof lower b
 
 // Forward declarations for callees in the lift set
 uintptr_t sub_c27ed70(void* arg);
-void sub_e935700(std::uint64_t arg);
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
 
 // Signature (x64 Microsoft ABI) - deduced from prologue and register usage:
 // rcx = self (render context), rdx = base_ptr, r8 = end_shifted, r9 = capacity_shifted
-// Returns uintptr_t (likely the base pointer or status)
-uintptr_t sub_c27ec60(void* self, std::uint64_t base_ptr, std::uint64_t end_shifted, std::uint64_t capacity_shifted);
+// No meaningful return value (rax is leftover at exit)
+void sub_c27ec60(void* self, std::uint64_t base_ptr, std::uint64_t end_shifted, std::uint64_t capacity_shifted);
 
 } // namespace native::helpers

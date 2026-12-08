@@ -214,9 +214,9 @@ uintptr_t sub_663bf40(void* self, void* a1, void* a2, void* a3) {
     rax = *(uintptr_t*)(rbx);
     rax = *(uintptr_t*)((uint8_t*)rax + 0x230);
     rcx = (uintptr_t)rbx;
-    // 0x663c090  guarded vtable call [0xF99FFA0]: RAX = vtable at [rbx+0x230], RCX = rbx
+    // 0x663c090  guarded vtable call [0xF99FFA0]: RAX = vtable[70] at [vtable+0x230] where vtable=[rbx], RCX = rbx
     {
-        auto vt_fn = reinterpret_cast<uintptr_t(*)(void*)>(*(void**)((uint8_t*)rbx + 0x230));
+        auto vt_fn = reinterpret_cast<uintptr_t(*)(void*)>(*(uintptr_t*)((uint8_t*)*(void**)rbx + 0x230));
         rax = vt_fn((void*)rcx);
     }
     al = (uint8_t)rax;
@@ -270,7 +270,7 @@ uintptr_t sub_663bf40(void* self, void* a1, void* a2, void* a3) {
     f2d = *(uint8_t*)((uint8_t*)rbx + 0x370);
     // 0x663c0bf-0x663c0d9  set up call args for sub_663c280(&f68, &f_48, &f30, rdi)
     // stack args [rsp+0x28]=&f48, [rsp+0x20]=fe0 are not read by lifted sub_663c280 (4-arg ABI)
-    sub_663c280((void*)&f68, (void*)&f_48, (void*)&f30, rdi);
+    sub_663c280((void*)&f68, (void*)&f_48, (void*)&f30, rdi, (void*)fe0, (void*)&f48);
     if (*(uint8_t*)((uint8_t*)rsi + 0x88) != 1u) goto L_0x663c0fe;
     goto L_0x663c0eb;
 

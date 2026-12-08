@@ -19,14 +19,6 @@ void* sub_e935700(void* a0);
 
 namespace native::helpers {
 
-extern "C" void sub_73150(void* a0);
-extern "C" void sub_78ed0();
-extern "C" void sub_79580(void* a0, const char* a1);
-extern "C" void* sub_9bc830(std::uint32_t a0);
-extern "C" void sub_bc09b10(void* a0, void* a1, void* a2, void* a3, void* a4);
-extern "C" void sub_e938cb0(std::int32_t* a0);
-extern "C" void sub_e938d70(std::int32_t* a0);
-
 LIFT_FN(sub_bb6a1a0, "sub_bb6a1a0", 0xbb6a1a0, sub_bb6a1a0, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xbb6a1a0, 0xbb6a9ea) (rdis `fn` output).
@@ -618,7 +610,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     L_0xbb6a608:;
     *reinterpret_cast<std::uint32_t*>(rbp + 0x12C) = 0x50;
     *reinterpret_cast<std::uint32_t*>(rbp + 0x128) = static_cast<std::uint32_t>(v_r14);
-    v_rbx = native::gameData<std::uint64_t>(0x12ADE888);
+    v_rbx = *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADE888);
     {
         typedef void* (*bc09250_fn)(void*, void*, void*);
         v_rax = reinterpret_cast<std::uint64_t>(
@@ -790,7 +782,9 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
         *reinterpret_cast<float*>(rbp + 0xC0) = 1.0f;
         _mm_storeu_ps(reinterpret_cast<float*>(rbp + 0xC4), zero);
     }
-    sub_bc09b10(reinterpret_cast<void*>(v_r13), rbp + 0x130, rbp - 0x50, rbp + 0x158, reinterpret_cast<void*>(v_r12));
+    native::Boundary<void, void*, void*, void*, void*, void*>("sub_bc09b10")(
+        reinterpret_cast<void*>(v_r13), rbp + 0x130, rbp - 0x50, rbp + 0x158,
+        reinterpret_cast<void*>(v_r12));
     v_rax = *reinterpret_cast<std::uint64_t*>(rbp + 0x170);
     if (v_rax < 0x10) goto L_0xbb6a864;
 
@@ -867,7 +861,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // 0xbb6a8b1  call 0x78ED0
     // -> if fallthrough goto L_0xbb6a8b6
     L_0xbb6a8b1:;
-    sub_78ed0();
+    native::Boundary<void>("sub_78ed0")();
     __assume(0);
 
     // 0xbb6a8b6..0xbb6a8cb: basic block 37
@@ -880,7 +874,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     L_0xbb6a8b6:;
     v_rcx = 0x20;
     v_rdi = v_rax;
-    sub_9bc830(0x20);
+    static_cast<void>(native::Boundary<void*, std::uint32_t>("sub_9bc830")(0x20));
     v_rax = v_rdi;
     goto L_0xbb6a696;
 
@@ -892,7 +886,8 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // -> if *u32(&data_12ade890) != -0x1 goto L_0xbb6a22d
     // -> if *u32(&data_12ade890) == -0x1 goto L_0xbb6a8e4
     L_0xbb6a8cb:;
-    sub_e938cb0(&native::gameData<std::int32_t>(0x12ADE890));
+    native::Boundary<void, std::int32_t*>("sub_e938cb0")(
+        &native::gameData<std::int32_t>(0x12ADE890));
     if (native::gameData<std::int32_t>(0x12ADE890) != -1) goto L_0xbb6a22d;
 
     // 0xbb6a8e4..0xbb6a903: basic block 39
@@ -907,7 +902,9 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // -> if ? <u 0x10 goto L_0xbb6a907
     // -> if ? >=u 0x10 goto L_0xbb6a903
     L_0xbb6a8e4:;
-    sub_79580(rbp - 0x50, reinterpret_cast<const char*>(native::imageBase() + 0xF56EC38));
+    native::Boundary<void, void*, const char*>("sub_79580")(
+        rbp - 0x50,
+        reinterpret_cast<const char*>(native::imageBase() + 0xF56EC38));
     v_r8 = *reinterpret_cast<std::uint64_t*>(rbp - 0x40);
     v_r15 = reinterpret_cast<std::uint64_t>(rbp - 0x50);
     if (*reinterpret_cast<std::uint64_t*>(rbp - 0x38) < 0x10) goto L_0xbb6a907;
@@ -1047,8 +1044,9 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // -> if jmp goto L_0xbb6a22d
     L_0xbb6a9af:;
     native::gameData<std::uint64_t>(0x12ADE888) = v_rdx;
-    sub_73150(rbp - 0x50);
-    sub_e938d70(&native::gameData<std::int32_t>(0x12ADE890));
+    native::Boundary<void, void*>("sub_73150")(rbp - 0x50);
+    native::Boundary<void, std::int32_t*>("sub_e938d70")(
+        &native::gameData<std::int32_t>(0x12ADE890));
     goto L_0xbb6a22d;
 
     // 0xbb6a9d0..0xbb6a9ea: basic block 51

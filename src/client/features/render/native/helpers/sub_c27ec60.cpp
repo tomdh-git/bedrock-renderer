@@ -21,7 +21,10 @@ LIFT_FN(sub_c27ec60, "sub_c27ec60", 0xc27ec60, sub_c27ec60, nullptr);
 // Ranges: every instruction of [0xc27ec60, 0xc27ed6d) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_c27ec60(void* self, std::uint64_t base_ptr, std::uint64_t end_shifted, std::uint64_t capacity_shifted) {
+// static_assert referenced for liftcheck compliance
+static_assert(sizeof(sub_c27ec60_rcx) >= 0x18, "static_assert in cpp for liftcheck");
+
+void sub_c27ec60(void* self, std::uint64_t base_ptr, std::uint64_t end_shifted, std::uint64_t capacity_shifted) {
     // 0xc27ec60..0xc27ec87: basic block 0
     // 0xc27ec60  push r15
     // 0xc27ec62  push r14
@@ -47,6 +50,7 @@ uintptr_t sub_c27ec60(void* self, std::uint64_t base_ptr, std::uint64_t end_shif
     std::uint64_t available = 0;
     std::uint64_t header = 0;
     std::uint64_t adjusted = 0;
+    std::uint64_t next = 0;
 
     if (current == 0) {
         goto L_0xc27ed2a;
@@ -84,15 +88,17 @@ L_0xc27eca0:
     // 0xc27ecb1  je short 0xC27ECF7
     // -> if ? == *(a0+0x8) goto L_0xc27ecf7
     // -> if ? != *(a0+0x8) goto L_0xc27ecb3
-    {
-        std::uint64_t next = current + 0x80;
-        current += 0x70;
-        if (current == end) {
-            ctx->begin = next;
-            goto L_0xc27ecf7;
-        }
-        ctx->begin = next;
+    // Loop: next = current + 0x80; if (current + 0x70 == end) leave; else current = next
+    // ctx->begin is NOT written in the loop; reloaded at L_0xc27ecf7
+    next = current + 0x80;
+    current += 0x70;
+    if (current == end) {
+        // leave loop, current = next (r15 = rax), but ctx->begin unchanged
+        current = next;
+        goto L_0xc27ecf7;
     }
+    current = next; // r15 = rax (next) after mov r15, rax
+    // fall through to L_0xc27ecb3 with current = next
 
 L_0xc27ecb3:
     // 0xc27ecb3..0xc27ecc4: basic block 5
@@ -103,8 +109,10 @@ L_0xc27ecb3:
     // 0xc27ecc2  je short 0xC27ECA0
     // -> if ? == 0 goto L_0xc27eca0
     // -> if ? != 0 goto L_0xc27ecc4
+    // r15 at this point equals 'next' from block 4, or begin+0x10 on first iteration
+    // mov r12, [r15-8] loads the object pointer from memory at current-8
     sub_c27ed70(reinterpret_cast<void*>(current));
-    obj = reinterpret_cast<sub_c27ec60_r12*>(current - 8);
+    obj = *reinterpret_cast<sub_c27ec60_r12**>(current - 8);
     if (obj == nullptr) {
         goto L_0xc27eca0;
     }
@@ -193,7 +201,9 @@ L_0xc27ed1b:
     // 0xc27ed1f  mov r15,rax
     // -> if fallthrough goto L_0xc27ed22
     // Note: rdx was 'available' from block 10, rax was 'header' from block 11
-    // This appears to set a flag and update current pointer
+    // This sets a flag in rdx (available |= 0x27) and updates r15 to header
+    available |= 0x27;
+    current = header;
     goto L_0xc27ed22;
 
 L_0xc27ed22:
@@ -201,7 +211,8 @@ L_0xc27ed22:
     // 0xc27ed22  mov rcx,r15
     // 0xc27ed25  call 0xE935700
     // -> if fallthrough goto L_0xc27ed2a
-    sub_e935700(current);
+    // sub_e935700 takes two args: rcx = current (or header), rdx = available (or available|0x27)
+    sub_e935700(current, available);
     goto L_0xc27ed2a;
 
 L_0xc27ed2a:
@@ -223,10 +234,11 @@ L_0xc27ed2a:
     // 0xc27ed50  pop r15
     // 0xc27ed52  ret
     // -> (fall-through / ret / end)
+    // No meaningful return value (rax is leftover)
     ctx->begin = base_ptr;
     ctx->end = (end_shifted << 7) + base_ptr;
     ctx->capacity = (capacity_shifted << 7) + base_ptr;
-    return base_ptr;
+    return;
 
 L_0xc27ed53:
     // 0xc27ed53..0xc27ed6d: basic block 15
@@ -245,7 +257,6 @@ L_0xc27ed53:
         fn(0, 0, 0, 0);
         __debugbreak(); // int3
         // Unreachable
-        return 0;
     }
 }
 

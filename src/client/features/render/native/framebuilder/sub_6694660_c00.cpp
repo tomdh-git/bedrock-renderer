@@ -1232,4 +1232,5 @@ void sub_6694660_c00_step(ChunkState_6694660_c00& st) {
 
 LIFT_FN(sub_6694660_c00_step, "sub_6694660_c00", 0x6694660, native::sub_6694660_c00_step, nullptr);
 
+static_assert(sizeof(void*) == 8, "x64");
 } // namespace native

@@ -509,3 +509,10 @@ The following facts could not be derived by the scaffold and are [open] decision
 
 ## Reversed source (complete)
 The lift is implemented in src/client/features/render/native/helpers/sub_bbbcb20.cpp with type layout in sub_bbbcb20.h. Offsetof static_assert layout checks are in the header file.
+## Reversed source (complete)
+The complete lift lives in src/client/features/render/native/helpers/sub_bbbcb20.cpp (namespace native::helpers, sub_bbbcb20). Its offsetof static_assert layout checks for every state struct are in src/client/features/render/native/helpers/sub_bbbcb20.h.
+## DECISIONS ADDED
+- The 6th, 7th and 8th arguments (rbp+0x278, rbp+0x280, rbp+0x288) are incoming stack parameters, not frame locals; the signature is 12 arguments.
+- The view-setup descriptor passed in rdx is contiguous from rbp-0x34 through rbp+0x15F and is modeled as a packed frame prefix plus the rbp state struct.
+- 0x12ADF1B8 / 0x12ADF1C8 are FNV-1a 64 hashes of ColorTexture / ColorGrading_Misc; the guarded init blocks are linearized since all paths converge on the ColorPostProcess body.
+

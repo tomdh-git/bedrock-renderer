@@ -155,7 +155,8 @@ void sub_53d0be0(RingBuffer* ringBuffer, const ElementData* data) {
         if (elementPtr == nullptr) {
             // 0x53d0d22..0x53d0d32: fallback allocation path
             // 0x53d0d2a  call 0x9BC830
-            elementPtr = sub_9bc830(0x40);
+            sub_9bc830(0x40);
+            elementPtr = nullptr;
             // jmp back to store element pointer (0x53d0c5a)
         }
     }

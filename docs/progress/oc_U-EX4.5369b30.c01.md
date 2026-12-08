@@ -1,13 +1,15 @@
 ## NEXT
-step 2
+DONE
 
 ## FILES
-(none yet)
+src/client/features/render/native/framebuilder/sub_5369b30_chunk2.cpp
+src/client/features/render/native/framebuilder/sub_5369b30_chunk2.h
+docs/progress/oc_U-EX4.5369b30.c01.md
 
 ## LIFTCHECK
-(pending)
+LIFTCHECK OK 0x5369b30 0x536b330..0x536cb30
 
 ## UNRESOLVED CALL
-(pending)
+none
 
-CLOSES? NO <in progress: chunk 0x536b330..0x536cb30 not yet written>
+CLOSES? YES

@@ -82,7 +82,7 @@ uintptr_t sub_aaa420(void* self) {
     // -> if *(a0+0x30) == *(a0+0x38) goto L_0xaaa464
     // -> if *(a0+0x30) != *(a0+0x38) goto L_0xaaa444
     L_0xaaa437:;
-    rbx = reinterpret_cast<sub_aaa420_rbx*>(&a0->f0);
+    rbx = reinterpret_cast<sub_aaa420_rbx*>(&a0->f30);
     r14 = reinterpret_cast<uintptr_t>(a0->f38);
     if (rdi == r14) goto L_0xaaa464;
     goto L_0xaaa444;
@@ -103,7 +103,7 @@ uintptr_t sub_aaa420(void* self) {
     // -> if ? == *(a0+0x38) goto L_0xaaa461
     L_0xaaa450:;
     sub_aaa620(rdi);
-    rdi = reinterpret_cast<uintptr_t>(&rbx->f0) + 0x38;
+    rdi = rdi + 0x38;
     if (rdi != r14) goto L_0xaaa450;
     goto L_0xaaa461;
 
@@ -495,7 +495,7 @@ uintptr_t sub_aaa420(void* self) {
     L_0xaaa5fc:;
     auto stack = reinterpret_cast<sub_aaa420_rsp*>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 0x30);
     stack->f20 = 0;
-    target2 = reinterpret_cast<slot_F9A8C78_fn>(*reinterpret_cast<void**>(native::imageBase() + 0xF9A8C78));
+    target2 = reinterpret_cast<slot_F9A8C78_fn>(native::gameData<void*>(0xF9A8C78));
     target2();
     __debugbreak();
     return 0;

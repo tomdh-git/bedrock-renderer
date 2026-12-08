@@ -200,6 +200,6 @@ static_assert(offsetof(StackFrame, f20) == 0x20, "StackFrame+0x20 field");
 static_assert(sizeof(StackFrame) >= 0x28, "StackFrame sizeof lower bound");
 
 // Signature (x64 Microsoft ABI) - returns destination pointer (rax = rsi)
-FrameGraphNode* sub_675b8a0(FrameGraphNode* dest, const FrameGraphNodeConst* src);
+FrameGraphNode* sub_675b8a0(FrameGraphNode* dest, FrameGraphNodeConst* src);
 
 } // namespace native::helpers

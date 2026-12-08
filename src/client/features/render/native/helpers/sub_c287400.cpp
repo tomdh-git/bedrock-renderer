@@ -9,9 +9,9 @@ namespace native::helpers {
 
 static_assert(offsetof(sub_c287400_rcx, f78) == 0x78, "sub_c287400 rcx layout assertion");
 
-// The guarded indirect call `call qword ptr [0xF99FFA0]` is emitted as a call
-// through the function pointer loaded from the allocator object's vtable[1]
-// (RAX = vtable[1] = allocate), with RCX = allocator object and RDX = size.
+// Boundary callees:
+//   0x75720  sub_75720  boundary=stl  : _Xlength_error, noreturn (size < 0 path)
+//   0x9bc830 sub_9bc830 boundary=alloc: allocation-failure handler, noreturn
 extern "C" void sub_75720(void* self);
 extern "C" void sub_9bc830(void* arg);
 
@@ -43,13 +43,14 @@ LIFT_FN(sub_c287400, "sub_c287400", 0xc287400, sub_c287400, nullptr);
 #endif
 
 uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
+    using AllocFn = std::uintptr_t (*)(void*, std::size_t);
     std::uintptr_t rax = 0;
     std::uint64_t rdi = 0;
     std::uint64_t r12 = 0;
     std::uint64_t r15 = 0;
     void* r14 = nullptr;
     void* rbx = nullptr;
-    void* saved_r13 = nullptr;
+    sub_c287400_rcx* saved_r13 = self;
     std::uintptr_t allocator = 0;
 
     // 0xc287400..0xc28743b: basic block 0 (prologue + block0 setup)
@@ -91,8 +92,6 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     // 0xc287466..0xc287492: basic block 5 (block0 large alloc setup)
     // 0xc287466  mov rdx,rdi ; 0xc287469  or rdx,0xF ; 0xc28746d  cmp rdx,0x17
     // 0xc287471  mov r15d,0x16 ; 0xc287477  cmovae r15,rdx ; r15 = max(0x16, rdi | 0xF)
-    // 0xc28747b  mov rcx,[0x1233E1A8] ; 0xc287482  mov rax,[rcx] ; 0xc287485  mov rax,[rax+8]
-    // 0xc287489  cmp rdx,0xFFF ; 0xc287490  jb short 0xC2874B9
     L_0xc287466:;
     {
         std::uint64_t rdx = rdi | 0xFu;
@@ -184,7 +183,6 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875d4;
 
     // 0xc287540..0xc28756c: basic block 16 (block1 large alloc setup)
-    // Same pattern as block 5 but with r12 instead of r15
     L_0xc287540:;
     {
         std::uint64_t rdx = rdi | 0xFu;
@@ -196,15 +194,10 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         if (rdx < 0xFFFu) goto L_0xc287598;
 
         // 0xc28756c..0xc287587: basic block 17 (large alloc)
-        // 0xc28756c  lea r15,[r12+0x28] ; 0xc287571  mov rdx,r15
-        // 0xc287574  call qword ptr [0xF99FFA0]
         r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 0x28u);
-        // 0xc28757a  nop ; 0xc28757b  mov r14,rax ; 0xc28757e  test rax,rax ; 0xc287581  je 0xC287704
         if (r14 == nullptr) goto L_0xc287704;
 
         // 0xc287587..0xc287598: basic block 18 (align large alloc)
-        // 0xc287587  mov rax,r14 ; 0xc28758a  add r14,0x27 ; 0xc28758e  and r14,~0x1F
-        // 0xc287592  mov [r14-8],rax ; 0xc287596  jmp short 0xC2875B3
         {
             void* const rax_save = r14;
             r14 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14) + 0x27u) & ~0x1FuLL);
@@ -213,20 +206,14 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         goto L_0xc2875b3;
 
         // 0xc287598..0xc2875b3: basic block 19 (small alloc)
-        // 0xc287598  lea r15,[r12+1] ; 0xc28759d  mov rdx,r15
-        // 0xc2875a0  call qword ptr [0xF99FFA0]
-        // 0xc2875a6  nop ; 0xc2875a7  mov r14,rax ; 0xc2875aa  test rax,rax ; 0xc2875ad  je 0xC287712
     L_0xc287598:;
         r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 1u);
         if (r14 == nullptr) goto L_0xc287712;
     }
 
     // 0xc2875b3..0xc2875d4: basic block 20 (block1 store + memcpy)
-    // 0xc2875b3  mov r13,[rbp-8] ; 0xc2875b7  mov [r13+0x20],r14 ; 0xc2875bb  mov [r13+0x30],rdi
-    // 0xc2875bf  mov [r13+0x38],r12 ; 0xc2875c3  inc rdi ; 0xc2875c6  mov rcx,r14
-    // 0xc2875c9  mov rdx,rbx ; 0xc2875cc  mov r8,rdi ; 0xc2875cf  call 0xEEC6EC0
     L_0xc2875b3:;
-    self = reinterpret_cast<sub_c287400_rcx*>(saved_r13);
+    self = saved_r13;
     self->buffer1 = r14;
     self->size1 = rdi;
     self->cap1 = r12;
@@ -235,9 +222,6 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875d4;
 
     // 0xc2875d4..0xc2875f3: basic block 21 (block2 setup)
-    // 0xc2875d4  mov eax,[rsi+0x40] ; 0xc2875d7  mov [r13+0x40],eax
-    // 0xc2875db  xorps xmm0,xmm0 ; 0xc2875de  movups [r13+0x48],xmm0 ; 0xc2875e3  movups [r13+0x58],xmm0
-    // 0xc2875e8  mov rdi,[rsi+0x58] ; 0xc2875ec  cmp qword ptr [rsi+0x60],0x10 ; 0xc2875f1  jb short 0xC2875F9
     L_0xc2875d4:;
     self->field40 = source->field40;
     self->buffer2 = nullptr;
@@ -249,20 +233,15 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2875fd;
 
     // 0xc2875f9..0xc2875fd: basic block 23 (block2 SSO inline addr)
-    // 0xc2875f9  lea rbx,[rsi+0x48] ; rbx = &source+0x48
     L_0xc2875f9:;
     rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(source) + 0x48);
 
     // 0xc2875fd..0xc287606: basic block 24
-    // 0xc2875fd  test rdi,rdi ; 0xc287600  js 0xC28774E
-    // 0xc287606  cmp rdi,0xF ; 0xc28760a  ja short 0xC287627
     L_0xc2875fd:;
     if ((std::int64_t)rdi < 0) goto L_0xc28774e;
     if (rdi > 0xFu) goto L_0xc287627;
 
     // 0xc28760c..0xc287627: basic block 26 (block2 SSO inline copy)
-    // 0xc28760c  lea rax,[r13+0x48] ; 0xc287610  mov [r13+0x58],rdi ; 0xc287614  mov qword ptr [r13+0x60],0xF
-    // 0xc28761c  movups xmm0,[rbx] ; 0xc28761f  movups [rax],xmm0 ; 0xc287622  jmp 0xC2876BB
     L_0xc28760c:;
     {
         std::uint64_t* const dst = reinterpret_cast<std::uint64_t*>(
@@ -287,15 +266,10 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         if (rdx < 0xFFFu) goto L_0xc28767f;
 
         // 0xc287653..0xc28766e: basic block 28 (large alloc)
-        // 0xc287653  lea r15,[r12+0x28] ; 0xc287658  mov rdx,r15
-        // 0xc28765b  call qword ptr [0xF99FFA0]
         r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 0x28u);
-        // 0xc287661  nop ; 0xc287662  mov r14,rax ; 0xc287665  test rax,rax ; 0xc287668  je 0xC287723
         if (r14 == nullptr) goto L_0xc287723;
 
         // 0xc28766e..0xc28767f: basic block 29 (align large alloc)
-        // 0xc28766e  mov rax,r14 ; 0xc287671  add r14,0x27 ; 0xc287675  and r14,~0x1F
-        // 0xc287679  mov [r14-8],rax ; 0xc28767d  jmp short 0xC28769A
         {
             void* const rax_save = r14;
             r14 = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14) + 0x27u) & ~0x1FuLL);
@@ -304,20 +278,14 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
         goto L_0xc28769a;
 
         // 0xc28767f..0xc28769a: basic block 30 (small alloc)
-        // 0xc28767f  lea r15,[r12+1] ; 0xc287684  mov rdx,r15
-        // 0xc287687  call qword ptr [0xF99FFA0]
-        // 0xc28768d  nop ; 0xc28768e  mov r14,rax ; 0xc287691  test rax,rax ; 0xc287694  je 0xC287731
     L_0xc28767f:;
         r14 = reinterpret_cast<void* (*)(void*, std::uintptr_t)>(rax)(reinterpret_cast<void*>(allocator), r12 + 1u);
         if (r14 == nullptr) goto L_0xc287731;
     }
 
     // 0xc28769a..0xc2876bb: basic block 31 (block2 store + memcpy)
-    // 0xc28769a  mov r13,[rbp-8] ; 0xc28769e  mov [r13+0x48],r14 ; 0xc2876a2  mov [r13+0x58],rdi
-    // 0xc2876a6  mov [r13+0x60],r12 ; 0xc2876aa  inc rdi ; 0xc2876ad  mov rcx,r14
-    // 0xc2876b0  mov rdx,rbx ; 0xc2876b3  mov r8,rdi ; 0xc2876b6  call 0xEEC6EC0
     L_0xc28769a:;
-    self = reinterpret_cast<sub_c287400_rcx*>(saved_r13);
+    self = saved_r13;
     self->buffer2 = r14;
     self->size2 = rdi;
     self->cap2 = r12;
@@ -326,10 +294,6 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     goto L_0xc2876bb;
 
     // 0xc2876bb..0xc2876f1: basic block 32 (trailing sub-object + return)
-    // 0xc2876bb  lea rax,[r13+0x40] ; 0xc2876c3  movups xmm0,[rsi+0x68]
-    // 0xc2876c7  movups [r13+0x68],xmm0 ; 0xc2876cc  lea rcx,[r13+0x78]
-    // 0xc2876d0  add rsi,0x78 ; 0xc2876d4  mov rdx,rsi ; 0xc2876d7  call 0x58F1B0
-    // 0xc2876dc  nop ; 0xc2876dd  mov rax,r13
     L_0xc2876bb:;
     self->f68[0] = source->f68[0];
     self->f68[1] = source->f68[1];
@@ -343,60 +307,49 @@ uintptr_t sub_c287400(sub_c287400_rcx* self, sub_c287400_rdx* source) {
     // ------------------------------------------------------------------
 
     // 0xc2876f1..0xc287704: basic block 33 (block0 large alloc fail)
-    // 0xc2876f1  mov rcx,r14 ; 0xc2876f4  mov r14,rax ; 0xc2876f7  call 0x9BC830
-    // 0xc2876fc  mov rax,r14 ; 0xc2876ff  jmp 0xC2874A8 (null-deref crash)
+    // 0xc2876f1  mov rcx,r14 ; rcx = r15+0x28 = allocation size
     L_0xc2876f1:;
-    sub_9bc830(nullptr);
+    sub_9bc830(reinterpret_cast<void*>(r15 + 0x28u));
     __assume(false);
 
     // 0xc287704..0xc287712: basic block 34 (block1 large alloc fail)
-    // 0xc287704  mov rcx,r15 ; 0xc287707  call 0x9BC830
     L_0xc287704:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287712..0xc287723: basic block 35 (block1 small alloc fail)
-    // 0xc287712  mov rcx,r15 ; 0xc287715  call 0x9BC830
-    // 0xc28771a  nop ; 0xc28771b  xor r14d,r14d ; 0xc28771e  jmp 0xC2875B3
     L_0xc287712:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 1u));
     r14 = nullptr;
     goto L_0xc2875b3;
 
     // 0xc287723..0xc287731: basic block 36 (block2 large alloc fail)
-    // 0xc287723  mov rcx,r15 ; 0xc287726  call 0x9BC830
     L_0xc287723:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 0x28u));
     __assume(false);
 
     // 0xc287731..0xc287742: basic block 37 (block2 small alloc fail)
-    // 0xc287731  mov rcx,r15 ; 0xc287734  call 0x9BC830
-    // 0xc287739  nop ; 0xc28773a  xor r14d,r14d ; 0xc28773d  jmp 0xC28769A
     L_0xc287731:;
     sub_9bc830(reinterpret_cast<void*>(r12 + 1u));
     r14 = nullptr;
     goto L_0xc28769a;
 
     // 0xc287742..0xc287748: basic block 38 (size0 < 0)
-    // 0xc287742  call 0x75720 ; sub_75720(self) noreturn
     L_0xc287742:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287748..0xc28774e: basic block 39 (size1 < 0)
-    // 0xc287748  call 0x75720 ; sub_75720(self) noreturn
     L_0xc287748:;
     sub_75720(self);
     __assume(false);
 
     // 0xc28774e..0xc287754: basic block 40 (size2 < 0)
-    // 0xc28774e  call 0x75720 ; sub_75720(self) noreturn
     L_0xc28774e:;
     sub_75720(self);
     __assume(false);
 
     // 0xc287754..0xc28775d: basic block 41 (block0 small alloc fail)
-    // 0xc287754  mov rcx,r14 ; 0xc287757  call 0x9BC830 ; 0xc28775c  int3 (crash)
     L_0xc287754:;
     sub_9bc830(nullptr);
     __assume(false);

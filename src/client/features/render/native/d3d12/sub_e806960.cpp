@@ -41,10 +41,11 @@ extern "C" void* sub_e806960(void* out, const void* src) {
     std::size_t size = tmp.size;                                                 // 0xe80698b mov rax,[rbp-0x10]
     std::size_t cap = tmp.cap;                                                   // 0xe80698f mov rcx,[rbp-8]
     if (cap - size < 5u) {                                                       // 0xe806999 cmp rdx,5 ; 0xe80699d jae loc_e8069c0
-        // 0xe80699f lea r8,[0xF848D0E] ("LIbo: ");
+        // 0xe80699f lea r8,[0xF848D0E] ("LIbo: ") -> RIP-relative, resolves to imageBase() + 0xF848D0E
         // 0xe8069a6 lea rcx,[rbp-0x20]; 0xe8069aa mov edx,5; 0xe8069af mov r9d,5
-        // 0xe8069b5 call 0xE834330 -> sub_e834330(&tmp, 5, (void*)0xF848D0E, (void*)5) ; updates tmp in place
-        native::d3d12::sub_e834330(&tmp, 5, reinterpret_cast<void*>(0xF848D0Eui64), reinterpret_cast<void*>(5)); // 0xe8069b5 call 0xE834330
+        // 0xe8069b5 call 0xE834330 -> sub_e834330(&tmp, 5, &gameData<char>(0xF848D0E), 5)
+        const void* libo_str = &native::gameData<char>(0xF848D0E);               // 0xe80699f lea r8,[0xF848D0E]
+        native::d3d12::sub_e834330(&tmp, 5, const_cast<void*>(libo_str), static_cast<std::size_t>(5)); // 0xe8069b5 call 0xE834330
         // 0xe8069ba nop ; 0xe8069bb jmp loc_e806a5d -> falls into the store below
     } else {
         // 0xe8069c0..0xe806a58
@@ -57,13 +58,15 @@ extern "C" void* sub_e806960(void* out, const void* src) {
         // lea r8,[0xF848D18]; cmp rbx,r8; setae r8b
         // lea r14,[0xF848D0E] ("LIbo: "); lea r9,[rbx+rax*2]; cmp r9,r14; setb r9b
         // or r9b,r8b; mov r15d,5; jne loc_e806a12
-        if (((std::uintptr_t)base >= 0xF848D18ui64) ||                           // 0xe8069de cmp rbx,[0xF848D18] ; 0xe8069e1 setae r8b
-            ((std::uintptr_t)base + size * 2 < 0xF848D0Eui64)) {                 // 0xe8069f0 cmp r9,r14 ; 0xe8069f3 setb r9b ; 0xe8069f7 or
+        const std::uintptr_t kDataF848D18 = native::imageBase() + 0xF848D18;     // 0xe8069d7 lea r8,[0xF848D18]
+        const std::uintptr_t kDataF848D0E = native::imageBase() + 0xF848D0E;     // 0xe8069e5 lea r14,[0xF848D0E]
+        if (((std::uintptr_t)base >= kDataF848D18) ||                            // 0xe8069de cmp rbx,r8 ; 0xe8069e1 setae r8b
+            ((std::uintptr_t)base + size * 2 < kDataF848D0E)) {                  // 0xe8069f0 cmp r9,r14 ; 0xe8069f3 setb r9b ; 0xe8069f7 or
             r15 = 5;                                                             // 0xe8069fa mov r15d,5 ; 0xe806a00 jne loc_e806a12
         } else {
             // mov r15,rbx; sub r15,r14; jbe loc_e806a0f; sar r15,1
-            std::uintptr_t t = (std::uintptr_t)base - 0xF848D0Eui64;             // 0xe806a02 mov r15,rbx ; 0xe806a05 sub r15,r14
-            r15 = ((std::uintptr_t)base <= 0xF848D0Eui64) ? 0ui64 : (t >> 1);    // 0xe806a08 jbe loc_e806a0f ; 0xe806a0a sar r15,1
+            std::uintptr_t t = (std::uintptr_t)base - kDataF848D0E;              // 0xe806a02 mov r15,rbx ; 0xe806a05 sub r15,r14
+            r15 = ((std::uintptr_t)base <= kDataF848D0E) ? 0ui64 : (t >> 1);     // 0xe806a08 jbe loc_e806a0f ; 0xe806a0a sar r15,1
         }
         // cmp rcx,8; cmovae rdi,rdx; add rdi,0xA  -> p = base + 0xA
         char* p = base + 0xA;                                                    // 0xe806a1a add rdi,0xA
@@ -72,12 +75,12 @@ extern "C" void* sub_e806960(void* out, const void* src) {
         native::d3d12::sub_eec6de0(p, base, static_cast<std::uint64_t>(size * 2 + 2)); // 0xe806a2c call 0xEEC6DE0
         // lea rdi,[r15+r15]; mov rcx,rbx; mov rdx,r14; mov r8,rdi
         // 0xe806a3e call 0xEEC6EC0 -> sub_eec6ec0(base, 0xF848D0E, r15*2)
-        native::d3d12::sub_eec6ec0(base, reinterpret_cast<const void*>(0xF848D0Eui64), r15 * 2); // 0xe806a3e call 0xEEC6EC0
+        native::d3d12::sub_eec6ec0(base, reinterpret_cast<const void*>(kDataF848D0E), r15 * 2); // 0xe806a3e call 0xEEC6EC0
         // lea rdx,[r14+r15*2]; add rdx,0xA; lea rcx,[rbx+r15*2]; mov r8d,0xA; sub r8,rdi
         // 0xe806a58 call 0xEEC6EC0 -> sub_eec6ec0(base + r15*2, 0xF848D0E + r15*2 + 0xA, 0xA - r15*2)
         native::d3d12::sub_eec6ec0(base + r15 * 2,
-                                   reinterpret_cast<const void*>(0xF848D0Eui64 + r15 * 2 + 0xAui64),
-                                   0xAui64 - r15 * 2);                           // 0xe806a58 call 0xEEC6EC0
+                                   reinterpret_cast<const void*>(kDataF848D0E + r15 * 2 + 0xA),
+                                   0xA - r15 * 2);                               // 0xe806a58 call 0xEEC6EC0
     }
 
     // 0xe806a5d..0xe806a7b

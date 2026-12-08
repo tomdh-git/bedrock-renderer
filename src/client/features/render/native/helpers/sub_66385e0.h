@@ -45,7 +45,7 @@ struct sub_66385e0_rcx {
 
     // Accessor for the float at offset 0x4 (overlaps with upper half of f0)
     float get_f4() const {
-        return *reinterpret_cast<const float*>(reinterpret_cast<const uint8_t*>(this) + 0x4);
+        return *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(this) + 0x4);
     }
 };
 #pragma pack(pop)
@@ -137,7 +137,7 @@ static_assert(sizeof(sub_66385e0_rsp) >= 0x81, "sub_0x66385e0 rsp sizeof lower b
 
 // Forward declarations for callees (in native namespace per Lift.h)
 namespace native {
-    uintptr_t sub_67ccf50(void** out_ptr, float* array_begin, float* value);
+    uintptr_t sub_67ccf50(void* out_ptr, void* array_begin, void* value);
     [[noreturn]] void sub_eec59e0(void);
 }
 

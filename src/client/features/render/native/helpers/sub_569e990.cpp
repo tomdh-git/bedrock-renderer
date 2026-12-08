@@ -5,8 +5,11 @@
 #include <cstdint>
 #include <cstddef>
 #include <intrin.h>
+#include <emmintrin.h>
 
 namespace native::helpers {
+
+static_assert(offsetof(native::helpers::sub_569e990_rdx, f60) == 0x60, "sub_569e990 rdx+0x60 field");
 
 extern "C" void sub_E935700();
 extern "C" void* sub_EEC6DE0(void* dst, const void* src, std::uintptr_t size);
@@ -20,7 +23,6 @@ extern "C" void* sub_9BC830(void* a1, void* a2);
 extern "C" void* sub_76A8A0(void* a1, void* a2);
 extern "C" void* sub_655CEA0(void* a1);
 extern "C" void* sub_9D6D0(void* a1, std::uintptr_t a2);
-extern "C" void* sub_9BC830(void* a1, void* a2);
 extern "C" void* sub_75720();
 extern "C" void* sub_75B60();
 extern "C" void* sub_78ED0();
@@ -30,9 +32,9 @@ inline void* vtable_call(void* func_ptr, void* obj) {
 
 uintptr_t sub_569e990(void* self, void* arg2, std::uint32_t arg3, std::uintptr_t arg4, void* arg6) {
     void* self_local = self;
-    rdx_t* arg2_local = static_cast<rdx_t*>(arg2);
+    sub_569e990_rdx* arg2_local = static_cast<sub_569e990_rdx*>(arg2);
     void* f18_saved = arg2_local->f18;
-    uint8_t* f28_ptr = &arg2_local->f28;
+    std::uint8_t* f28_ptr = &arg2_local->f28;
     __m128i xmm6 = _mm_setzero_si128();
     void* f60_ptr = &arg2_local->f60;
     uint8_t* g_550 = reinterpret_cast<uint8_t*>(imageBase() + 0xF25BDF0);
@@ -56,21 +58,21 @@ uintptr_t sub_569e990(void* self, void* arg2, std::uint32_t arg3, std::uintptr_t
     void* local_7d0 = nullptr;
     void* local_7b0 = nullptr;
     void* local_200 = nullptr;
-    void* local_208 = 0;
-    void* local_210 = 0;
+    void* local_208 = nullptr;
+    void* local_210 = nullptr;
     void* local_4f0 = nullptr;
-    void* local_4f8 = 0;
+    void* local_4f8 = nullptr;
     void* local_810 = nullptr;
-    void* local_818 = 0;
-    void* local_830 = 0;
+    void* local_818 = nullptr;
+    void* local_830 = nullptr;
     void* local_8d0 = nullptr;
-    void* local_8e8 = 0;
-    void* local_8c8 = 0;
+    void* local_8e8 = nullptr;
+    void* local_8c8 = nullptr;
     void* local_8a8 = nullptr;
     void* local_820 = nullptr;
-    void* local_828 = 0;
-    void* local_2b0 = 0;
-    void* local_2b8 = 0;
+    void* local_828 = nullptr;
+    void* local_2b0 = nullptr;
+    void* local_2b8 = nullptr;
     void* local_2c0 = nullptr;
     void* local_2d0 = nullptr;
     uint8_t local_2f0 = 0;
@@ -215,6 +217,7 @@ uintptr_t sub_569e990(void* self, void* arg2, std::uint32_t arg3, std::uintptr_t
     void* local_258 = nullptr;
 
     // Additional locals used in later blocks
+    void* local_550 = nullptr;
     void* local_5c8 = nullptr;
     void* local_5d8 = nullptr;
     void* local_5e0 = nullptr;
@@ -225,6 +228,7 @@ uintptr_t sub_569e990(void* self, void* arg2, std::uint32_t arg3, std::uintptr_t
     void* local_7c0 = nullptr;
     void* local_848 = self;
     void* local_218 = nullptr;
+    rax_reg = &local_550;
     goto L_0x569ea47;
 
 L_0x569ea23:
@@ -239,6 +243,8 @@ L_0x569ea2d:
 
 L_0x569ea32:
     r14_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r14_reg) + 0x290);
+    r8_reg = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(arg3)));
+    rax_reg = &local_550;
     goto L_0x569ea47;
 
 L_0x569ea47:
@@ -247,7 +253,7 @@ L_0x569ea47:
 
 L_0x569ea54:
     rsi_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r14_reg) + 0x240);
-    if (*(uint8_t*)(reinterpret_cast<std::uintptr_t>(self_local) + 0x9D8) == 0) goto L_0x569eb80;
+    if (*reinterpret_cast<uint8_t*>(reinterpret_cast<std::uintptr_t>(self_local) + 0x9D8) == 0) goto L_0x569eb80;
     goto L_0x569ea68;
 
 L_0x569ea68:
@@ -265,7 +271,7 @@ L_0x569ea68:
 L_0x569eaa5:
     dil_reg = 0;
     g_550 = reinterpret_cast<uint8_t*>(imageBase() + 0xF25BDF0);
-    rcx_reg = &g_550;
+    rcx_reg = reinterpret_cast<void*>(g_550);
     r12_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(self_local) + 0x9D0);
     goto L_0x569eb62;
 
@@ -453,12 +459,12 @@ L_0x569ed72:
     local_598 = rcx_reg;
     local_5a0 = rax_reg;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x200), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1F0) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1F0) = 0;
     local_5c0 = 1;
     local_5f0 = 0;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&local_5c8)), xmm7_reg);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1D0), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1C0) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1C0) = 0;
     if (rdi_reg == rsi_reg) goto L_0x569ee8c;
     goto L_0x569edcb;
 
@@ -609,7 +615,7 @@ L_0x569f0d6:
 L_0x569f0e0:
     local_7c0 = rsi_reg;
     sub_EEC6DE0(nullptr, local_7e8, static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(rsi_reg)));
-    *(uint8_t*)(reinterpret_cast<std::uintptr_t>(&local_7b0) + reinterpret_cast<std::uintptr_t>(rsi_reg)) = 0;
+    *reinterpret_cast<uint8_t*>(reinterpret_cast<std::uintptr_t>(&local_7b0) + reinterpret_cast<std::uintptr_t>(rsi_reg)) = 0;
     goto L_0x569f101;
 
 L_0x569f101:
@@ -650,7 +656,7 @@ L_0x569f16d:
     goto L_0x569f1d0;
 
 L_0x569f199:
-    rbx_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(reinterpret_cast<void*>(cl_reg)) + 0x28);
+    rbx_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(static_cast<void*>(nullptr)) + 0x28);
     rdx_reg = rbx_reg;
     {
         void* ret = vtable_call(nullptr, 0);
@@ -670,7 +676,7 @@ L_0x569f1c5:
     goto L_0x569f1d0;
 
 L_0x569f1d0:
-    rbx_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(reinterpret_cast<void*>(cl_reg)) + 1);
+    rbx_reg = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(static_cast<void*>(nullptr)) + 1);
     rdx_reg = rbx_reg;
     {
         void* ret = vtable_call(nullptr, 0);
@@ -685,12 +691,12 @@ L_0x569f1eb:
 
 L_0x569f1f2:
     local_8b0 = rsi_reg;
-    local_8b8 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(reinterpret_cast<void*>(cl_reg)));
+    local_8b8 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(cl_reg));
     rcx_reg = rdi_reg;
     rdx_reg = r15_reg;
     r8_reg = rsi_reg;
     sub_EEC6EC0(rdi_reg, r15_reg, static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(rsi_reg)));
-    *(uint8_t*)(reinterpret_cast<std::uintptr_t>(rdi_reg) + reinterpret_cast<std::uintptr_t>(rsi_reg)) = 0;
+    *reinterpret_cast<uint8_t*>(reinterpret_cast<std::uintptr_t>(rdi_reg) + reinterpret_cast<std::uintptr_t>(rsi_reg)) = 0;
     rax_reg = reinterpret_cast<void*>(local_8f8);
     if (rax_reg < reinterpret_cast<void*>(0x10)) goto L_0x569f273;
     goto L_0x569f23b;
@@ -730,7 +736,7 @@ L_0x569f273:
     local_2d0 = local_5a0;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x210), xmm6);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x230), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x220) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x220) = 0;
     local_2f0 = local_5c0;
     cl_reg = local_5f0;
     local_2f0 = local_5c0;
@@ -842,10 +848,10 @@ L_0x569f4f2:
     local_20_2 = rax_reg;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x240), xmm6);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x2A0), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x290) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x290) = 0;
     local_2f0 = local_2f0;
     cl_reg = local_320;
-    *(uint8_t*)(reinterpret_cast<std::uintptr_t>(&local_0_2)) = local_2f0;
+    *reinterpret_cast<uint8_t*>(reinterpret_cast<std::uintptr_t>(&local_0_2)) = local_2f0;
     local_28_2 = nullptr;
     if (cl_reg != 1) goto L_0x569f6d0;
     goto L_0x569f699;
@@ -1059,7 +1065,7 @@ L_0x569fa87:
 
 L_0x569fa8e:
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x270), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x260) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rdi_reg) - 0x260) = 0;
     goto L_0x569faa0;
 
 L_0x569faa0:
@@ -1207,7 +1213,7 @@ L_0x569fc22:
 
 L_0x569fc2c:
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x200), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x1F0) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rsi_reg) - 0x1F0) = 0;
     goto L_0x569fc3e;
 
 L_0x569fc3e:
@@ -1309,7 +1315,7 @@ L_0x569fd3d:
 L_0x569fd67:
     if (local_5d8 == nullptr) goto L_0x569ece0;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1D0), xmm6);
-    *(std::uintptr_t*)(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1C0) = 0;
+    *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(r15_reg) - 0x1C0) = 0;
     goto L_0x569ece0;
 
 L_0x569fd8d:
@@ -1341,24 +1347,28 @@ L_0x569fdf0:
 L_0x569fdf7:
     xmm6 = _mm_load_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&local_940)));
     xmm7_reg = _mm_load_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(&local_950)));
-    return 0;
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 
 L_0x569fe19:
-    sub_78ED0();
-    return 0;
+    rax_reg = sub_78ED0();
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 
 L_0x569fe1e:
-    return 0;
+    {
+        auto fn = native::gameData<std::uintptr_t(*)(std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t)>(0xF9A8C78ULL);
+        rax_reg = reinterpret_cast<void*>(fn(0, 0, 0, 0));
+    }
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 
 L_0x569fe38:
-    sub_75720();
-    return 0;
+    rax_reg = sub_75720();
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 
 L_0x569fe3e:
-    sub_75B60();
-    return 0;
+    rax_reg = sub_75B60();
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 
-    return 0;
+    return reinterpret_cast<std::uintptr_t>(rax_reg);
 }
 
 LIFT_FN(sub_569e990, "sub_569e990", 0x569e990, sub_569e990, nullptr);

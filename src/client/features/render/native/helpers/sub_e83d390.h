@@ -31,7 +31,8 @@ static_assert(offsetof(sub_e83d390_self, slotBuffer) == 0x41618c8, "sub_0xe83d39
 static_assert(offsetof(sub_e83d390_self, slotTable) == 0x4165e70, "sub_0xe83d390 self+0x4165e70 field");
 static_assert(sizeof(sub_e83d390_self) >= 0x4165e78, "sub_0xe83d390 self sizeof lower bound");
 
-// Exact x64 ABI signature of 0xe83d390 (rcx=self, edx=a1, r8d=a2, r9d=a3 forwarded to sub_e813310 with r9d|0x200).
-uintptr_t sub_e83d390(void* self, std::uint32_t a1, std::uint32_t a2, std::uint32_t a3);
+// Exact x64 ABI signature of 0xe83d390 (rcx=self, edx=a1, r8d=a2, r9=a3 forwarded to sub_e813310 with r9d|0x200).
+// The 4th argument is a full 64-bit register (r9); only the low 32 bits are modified (or'd with 0x200).
+uintptr_t sub_e83d390(void* self, std::uint32_t a1, std::uint32_t a2, uintptr_t a3);
 
 } // namespace native::helpers

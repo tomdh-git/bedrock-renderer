@@ -116,7 +116,7 @@ uintptr_t sub_bcc4150(void* self, std::uint16_t argR8w, std::uint8_t argDL, void
     // -> if *u32(&data_12ae28c8) <=s *u32(*((*(gs(0x0)+0x58) + (*u32(&data_128767c8) * 0x8)))+0x4) goto L_0xbcc41a7
     // [open] translate statements for this block
     L_0xbcc4150:;
-    frame = reinterpret_cast<StackFrame*>(reinterpret_cast<char*>(_AddressOfReturnAddress()) - 0x80); // rbp = rsp + 0x80
+    frame = reinterpret_cast<StackFrame*>(reinterpret_cast<char*>(_AddressOfReturnAddress()) - 0x78); // rbp = rsp + 0x80
     frame->savedRBP = 0xFFFFFFFFFFFFFFFE;
     r15 = reinterpret_cast<DrawArgs*>(a3);
     frame->argR8w = argR8w;
@@ -355,8 +355,8 @@ uintptr_t sub_bcc4150(void* self, std::uint16_t argR8w, std::uint8_t argDL, void
     // -> if ? == 0x1 goto L_0xbcc4308
     // [open] translate statements for this block
     L_0xbcc42ec:;
-    reinterpret_cast<void(*)(void*, StackFrame*, MaterialState*)>(native::imageBase() + 0xBCC7CE0)(
-        reinterpret_cast<void*>(native::imageBase() + 0x12AE2888), frame, r12);
+    reinterpret_cast<void(*)(MaterialState*, StackFrame*, void*)>(native::imageBase() + 0xBCC7CE0)(
+        r12, frame, reinterpret_cast<void*>(native::imageBase() + 0x12AE2888));
     if (frame->resultFlags != 1) {
         goto L_0xbcc41bb;
     }
@@ -1126,7 +1126,6 @@ uintptr_t sub_bcc4150(void* self, std::uint16_t argR8w, std::uint8_t argDL, void
     rdx_ptr = reinterpret_cast<void*>(native::imageBase() + 0xFB3B080);
     rcx_ptr3 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(frame) - 0x40);
     reinterpret_cast<void(*)(void*, void*)>(native::imageBase() + 0xEEC6D80)(rcx_ptr3, rdx_ptr);
-    __debugbreak();
     return 0;
 }
 

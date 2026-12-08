@@ -62,24 +62,36 @@ struct CustomItem {
 
 // InnerObj (reached via CustomItem->inner):
 //   +0x000000 vptr
-//   +0x0014700 u64*  array (written at [inner + 0x14700 + counter*8])
-//   +0x0094700 u16*  array (written at [inner + 0x94700 + counter*2])
-//   +0x00B4700 data area                 (__m128i stored at [inner + 0xB4700 + counter*128]; no struct field)
-//   +0x008B4700 void* sideTables         (base for sub_bc7a7c0 + memcpy)
+//   +0x0014700 inline u64 array (written at [inner + 0x14700 + counter*8] - an array in
+//              the object, NOT a pointer field: the code indexes rax = inner directly)
+//   +0x0094700 inline u16 array (written at [inner + 0x94700 + counter*2])
+//   +0x00B4700 data area, 0x80-byte record per counter (__m128i at [inner + 0xB4700 + counter*0x80]);
+//              lies inside the 0x94700..0x8B4700 block, not a field of its own
+//   +0x008B4700 void* sideTables         (paged storage: ensure() at sub_bc7a7c0, 0x540-byte slot)
 //   +0x00DC57E0 void** entryArray        (entry[index] has u32 at +4)
 //   +0x00DC57E8 u32  atomic counter
 struct InnerObj {
     void*                    vptr;       // +0x000000
     std::uint8_t             pad0x0008[0x14700 - 0x0008];
-    std::uint64_t*           u64Array;   // +0x0014700
-    std::uint8_t             pad0x14708[0x94700 - 0x14708];
-    std::uint16_t*           u16Array;   // +0x0094700
-    std::uint8_t             pad0x94708[0x8B4700 - 0x94708];  // includes data area at +0xB4700
+    std::uint8_t             hashBits0x14700[0x94700 - 0x14700]; // +0x0014700 inline u64 array
+    std::uint8_t             index0x94700[0x8B4700 - 0x94700];   // +0x0094700 inline u16 array;
+                                                                 //            data area at +0xB4700 (+0x2000)
     void*                    sideTables; // +0x008B4700
     std::uint8_t             pad0x8B4708[0xDC57E0 - 0x8B4708];
     void**                   entryArray; // +0x00DC57E0
     std::uint32_t            atomicCounter; // +0x00DC57E8
 };                                       // sizeof == 0xDC57EC
+
+static constexpr std::size_t kInnerHashBitsOffset = 0x0014700; // u64 per counter
+static constexpr std::size_t kInnerIndexOffset    = 0x0094700; // u16 per counter
+static constexpr std::size_t kInnerDataOffset     = 0x00B4700; // 0x80 bytes per counter
+static constexpr std::size_t kInnerSideTablesOffset = 0x008B4700;
+static constexpr std::size_t kInnerEntryArrayOffset = 0x00DC57E0;
+static constexpr std::size_t kInnerAtomicOffset     = 0x00DC57E8;
+static constexpr std::size_t kItemVecOffset       = 0x100;
+static constexpr std::size_t kItemBufOffset       = 0x140;
+static constexpr std::size_t kItemBufSize         = 0x514;
+static constexpr std::size_t kItemSideTableStride = 0x540;
 
 // Callee declarations (lift set - called directly as C++ functions)
 extern "C" void sub_bc60d10(void* encoder);                              // 0xbc60d10
@@ -108,10 +120,12 @@ static_assert(offsetof(CustomItem, index) == 0x6AC, "sub_bc61560: CustomItem::in
 static_assert(offsetof(CustomItem, flag6AD) == 0x6AD, "sub_bc61560: CustomItem::flag6AD must be at +0x6AD");
 
 static_assert(offsetof(InnerObj, vptr) == 0x000000, "sub_bc61560: InnerObj::vptr must be at +0x000000");
-static_assert(offsetof(InnerObj, u64Array) == 0x0014700, "sub_bc61560: InnerObj::u64Array must be at +0x0014700");
-static_assert(offsetof(InnerObj, sideTables) == 0x008B4700, "sub_bc61560: InnerObj::sideTables must be at +0x008B4700");
-static_assert(offsetof(InnerObj, u16Array) == 0x0094700, "sub_bc61560: InnerObj::u16Array must be at +0x0094700");
-static_assert(offsetof(InnerObj, entryArray) == 0x00DC57E0, "sub_bc61560: InnerObj::entryArray must be at +0x00DC57E0");
-static_assert(offsetof(InnerObj, atomicCounter) == 0x00DC57E8, "sub_bc61560: InnerObj::atomicCounter must be at +0x00DC57E8");
+static_assert(offsetof(InnerObj, hashBits0x14700) == kInnerHashBitsOffset, "sub_bc61560: InnerObj hash bits at +0x14700");
+static_assert(offsetof(InnerObj, index0x94700) == kInnerIndexOffset, "sub_bc61560: InnerObj index array at +0x94700");
+static_assert(offsetof(InnerObj, sideTables) == kInnerSideTablesOffset, "sub_bc61560: InnerObj::sideTables must be at +0x008B4700");
+static_assert(offsetof(InnerObj, entryArray) == kInnerEntryArrayOffset, "sub_bc61560: InnerObj::entryArray must be at +0x00DC57E0");
+static_assert(offsetof(InnerObj, atomicCounter) == kInnerAtomicOffset, "sub_bc61560: InnerObj::atomicCounter must be at +0x00DC57E8");
+static_assert(sizeof(InnerObj) >= 0xDC57EC, "sub_bc61560: InnerObj must cover 0xDC57EC bytes");
+static_assert(kInnerDataOffset - kInnerIndexOffset == 0x20000, "sub_bc61560: data area sits 0x20000 into the index block");
 
 } // namespace native::bgfx

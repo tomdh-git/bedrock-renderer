@@ -14,8 +14,10 @@ namespace native::helpers {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_bc34f70_rcx {
-    void* f0;   // +0x00: void* R/W // vtable-call slot(s) slot 2,slot 3,slot 4  (R/W cited: 0xbc34f92:R, 0xbc3501f:R, 0xbc3505f:W)
-    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
+    union {
+        void* heap_ptr;
+        std::uint8_t sso_buffer[0x10];
+    } f0;   // +0x00: union { void* heap_ptr; uint8_t sso_buffer[0x10]; } R/W // vtable-call slot(s) slot 2,slot 3,slot 4  (R/W cited: 0xbc34f92:R, 0xbc3501f:R, 0xbc3505f:W)
     std::uint64_t f10;   // +0x10: std::uint64_t W  (R/W cited: 0xbc3504f:W)
     void* f18;   // +0x18: void* R/W  (R/W cited: 0xbc35015:R, 0xbc35057:W)
     std::uint8_t f20;   // +0x20: std::uint8_t R  (R/W cited: 0xbc3500c:R)

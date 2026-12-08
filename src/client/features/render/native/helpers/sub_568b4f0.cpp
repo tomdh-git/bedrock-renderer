@@ -120,12 +120,12 @@ sub_568b4f0_rcx* sub_568b4f0(sub_568b4f0_rcx* self, sub_568b4f0_rdx* listHead,
 
     // 0x568b64b..0x568b725 : optional transform block
     if (src->f214 == 1) {
+        // 0x568b658..0x568b6e1
         self->f224[0] = src->f1ac[0];
         self->f224[1] = src->f1ac[1];
         self->f214[0] = src->f19c[0];
         self->f214[1] = src->f19c[1];
         self->f248 = 0;
-        // 0x568b67e..0x568b6e1
         if (src->f1d0 == 1) {
             self->f234 = src->f1bc;
             self->f238 = src->f1c0;

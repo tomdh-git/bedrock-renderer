@@ -103,6 +103,27 @@ void* sub_c264090(void* self, void* second, const void* text, const void* range)
     auto* last = reinterpret_cast<const std::uint8_t*>(bounds[1]);
     std::uint64_t count = 0, n = 0, chosen = 0;
     auto* vec = reinterpret_cast<std::uint64_t*>(self);
+
+    // Register mirrors (x64 ABI), function-scoped so values survive basic-block boundaries.
+    std::uintptr_t rax = 0, rcx = 0, rdx = 0, r8 = 0, r9 = 0;
+    void* rsi = nullptr;
+    void* rdi = nullptr;
+    std::uint8_t* r15 = first;
+    std::uint8_t* r12 = last;
+    std::uintptr_t r14 = chosen;
+    void* rbx = nullptr;
+    void* r13 = nullptr;
+
+    // Stack-slot mirrors [rbp+off], zero-initialized.
+    std::uintptr_t s00 = 0, s08 = 0, s10 = 0, s18 = 0, s20 = 0, s28 = 0, s30 = 0, s40 = 0, s48 = 0;
+    std::uintptr_t s50 = 0, s58 = 0, s60 = 0, s68 = 0, s70 = 0, s80 = 0, s88 = 0, s90 = 0;
+    std::uintptr_t s98 = 0, sa0 = 0, sa8 = 0, sb0 = 0, sd8 = 0, se0 = 0, se8 = 0;
+    std::uintptr_t sf0 = 0, sf8 = 0, s100 = 0, s108 = 0, s110 = 0, s118 = 0;
+    std::uintptr_t s120 = 0, s128 = 0, s130 = 0, s138 = 0, s140 = 0, s150 = 0, s158 = 0;
+    std::uintptr_t s160 = 0, s168 = 0, s170 = 0, s178 = 0, s180 = 0, s188 = 0, s198 = 0;
+    std::uintptr_t s1a0 = 0, s1a8 = 0, s1b0 = 0, s1b8 = 0;
+
+    L_0xc264090:;
     // 0xc264090..0xc26410f: basic block 0
     // 0xc264090  push rbp
     // 0xc264091  push r15
@@ -135,22 +156,33 @@ void* sub_c264090(void* self, void* second, const void* text, const void* range)
     // 0xc26410d  je short 0xC264134
     // -> if *(a3+0x8) == *(a3) goto L_0xc264134
     // -> if *(a3+0x8) != *(a3) goto L_0xc26410f
+    s1b8 = (std::uintptr_t)(-2);
+    rsi = str;
     out[0] = 0;
+    s180 = reinterpret_cast<std::uintptr_t>(out);
     out[1] = reinterpret_cast<std::uintptr_t>(second);
-    count = ((reinterpret_cast<std::uintptr_t>(last) - reinterpret_cast<std::uintptr_t>(first)) >> 3) * 0xaaaaaaaaaaaaaaabULL;
-    if (first == last) goto L_0xc264134;
-    goto L_0xc26410f;
-    L_0xc264090:;
+    s130 = 0;
+    s140 = 0;
+    r15 = first;
+    r12 = last;
+    rcx = reinterpret_cast<std::uintptr_t>(r12) - reinterpret_cast<std::uintptr_t>(r15);
+    rcx >>= 3;
+    rax = 0xAAAAAAAAAAAAAAABULL;
+    rax *= rcx;
+    s70 = rax;
+    count = rax;
+    if (r12 == r15) goto L_0xc264134;
 
+    L_0xc26410f:;
     // 0xc26410f..0xc264119: basic block 1
     // 0xc26410f  shr rax,0x3D
     // 0xc264113  jne 0xC2656C7
     // -> if flags(Shr ..) != goto L_0xc2656c7
     // -> if flags(Shr ..) == goto L_0xc264119
-    if ((count >> 61) != 0) sub_75b60();
-    goto L_0xc264119;
-    L_0xc26410f:;
+    rax = count;
+    if ((rax >> 61) != 0) { sub_75b60(); return self; }
 
+    L_0xc264119:;
     // 0xc264119..0xc264134: basic block 2
     // 0xc264119  mov rdi,r9
     // 0xc26411c  lea rcx,[rbp+0x130]
@@ -160,11 +192,13 @@ void* sub_c264090(void* self, void* second, const void* text, const void* range)
     // 0xc26412d  mov r15,[rdi]
     // 0xc264130  mov r12,[rdi+8]
     // -> if fallthrough goto L_0xc264134
-    sub_2fb1c0(nullptr, &count);
-    first = reinterpret_cast<const std::uint8_t*>(bounds[0]);
-    last = reinterpret_cast<const std::uint8_t*>(bounds[1]);
-    goto L_0xc264134;
-    L_0xc264119:;
+    rdi = r9;
+    rcx = reinterpret_cast<std::uintptr_t>(&s130);
+    rdx = reinterpret_cast<std::uintptr_t>(&count);
+    sub_2fb1c0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    rdi = r9;
+    r15 = reinterpret_cast<const std::uint8_t*>(bounds[0]);
+    r12 = reinterpret_cast<const std::uint8_t*>(bounds[1]);
 
     // 0xc264134..0xc264150: basic block 3
     // 0xc264134  mov r13,[rbp+0x240]

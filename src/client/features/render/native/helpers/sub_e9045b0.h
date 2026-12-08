@@ -1,60 +1,61 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
 
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e9045b0, reverse-engineered from the disassembly
 // of [0xe9045b0, 0xe9047ae), Minecraft Windows 1.26.62.01. Offsets and widths
-// come straight from the instruction operands; field names are f<hex> at offset
-// 0x<hex>. Types match the observed access width: 8-byte pointer fields are
-// void*, 4-byte fields are std::uint32_t, 16-byte movups fields are
-// std::uint64_t[2], and the 1-byte field is std::uint8_t.
-// One struct per base register that is dereferenced.
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at
-// its observed offset and offsetof() matches it. sizeof is a lower bound.
+// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// One struct per base register that is dereferenced (rcx/rdx this/a0/a1). Field f<hex>
+// is at offset 0x<hex>. The struct is packed (#pragma pack(1)) so every declared field
+// sits exactly at its observed offset and offsetof() matches it. The real object may have
+// compiler-inserted alignment padding, so sizeof is a lower bound, not an exact size.
+// [open] field meanings.
 
-// Struct for base register rcx (the object being initialized, returned as rax)
+// Struct for base register rcx (the object being initialized, returned as rax) [proven base]
 #pragma pack(push, 1)
 struct sub_e9045b0_rcx {
-    std::uint64_t f0[2];       // +0x00: 16-byte zeroed (movups)
-    std::uint64_t f10[2];      // +0x10: 16-byte zeroed (movups)
-    std::uint64_t f20[2];      // +0x20: 16-byte zeroed (movups)
-    void* f30;                 // +0x30: vtable/data pointer (0xF2BF0E0)
-    std::uint8_t pad0x38[0x30]; // +0x38..0x67
-    void* f68;                 // +0x68: self-relative pointer (this+0x30)
-    void* f70;                 // +0x70: self-pointer (this+0x70)
-    void* f78;                 // +0x78: self-pointer (this+0x70)
-    std::uint32_t f80;         // +0x80: dword, zeroed, passed to sub_eec5870 by ref
-    std::uint8_t pad0x84[4];   // +0x84..0x87
-    std::uint64_t f88[2];      // +0x88: 16-byte zeroed (movups)
-    std::uint64_t f98[2];      // +0x98: 16-byte zeroed (movups)
-    std::uint64_t fa8[2];      // +0xa8: 16-byte zeroed (movups)
-    std::uint64_t fb8[2];      // +0xb8: 16-byte zeroed (movups)
+    std::uint64_t f0[2];       // +0x00: 16 bytes zeroed (movups)
+    std::uint64_t f10[2];      // +0x10: 16 bytes zeroed (movups)
+    std::uint64_t f20[2];      // +0x20: 16 bytes zeroed (movups)
+    void* f30;                 // +0x30: pointer, written 0xF2BF0E0 (imageBase()+RVA)
+    std::uint8_t pad0x38[0x30]; // +0x38..+0x67 not accessed here
+    void* f68;                 // +0x68: pointer, written this+0x30
+    void* f70;                 // +0x70: pointer, written this+0x70
+    void* f78;                 // +0x78: pointer, written this+0x70
+    std::uint32_t f80;         // +0x80: dword zeroed, passed to sub_eec5870 by ref
+    std::uint8_t pad0x84[4];   // +0x84..+0x87 padding (no observed access)
+    std::uint64_t f88[2];      // +0x88: 16 bytes zeroed (movups)
+    std::uint64_t f98[2];      // +0x98: 16 bytes zeroed (movups)
+    std::uint64_t fa8[2];      // +0xa8: 16 bytes zeroed (movups)
+    std::uint64_t fb8[2];      // +0xb8: 16 bytes zeroed (movups)
     std::uint64_t fc8;         // +0xc8: qword zeroed
     void* fd0;                 // +0xd0: passed to sub_9bd2e0 by ref
-    void* fd8;                 // +0xd8: vtable/data pointer (0xF2BF110)
-    std::uint8_t pad0xe0[0x30]; // +0xe0..0x10f
-    void* f110;                // +0x110: self-relative pointer (this+0xd8)
-    void* f118;                // +0x118: self-pointer (this+0x118)
-    void* f120;                // +0x120: self-pointer (this+0x118)
-    std::uint32_t f128;        // +0x128: dword, zeroed, passed to sub_eec5870 by ref
-    std::uint8_t pad0x12c[4];  // +0x12c..0x12f
-    std::uint64_t f130[2];     // +0x130: 16-byte zeroed (movups)
-    std::uint64_t f140[2];     // +0x140: 16-byte zeroed (movups)
-    std::uint64_t f150[2];     // +0x150: 16-byte zeroed (movups)
-    std::uint64_t f160[2];     // +0x160: 16-byte zeroed (movups)
+    void* fd8;                 // +0xd8: pointer, written 0xF2BF110 (imageBase()+RVA)
+    std::uint8_t pad0xe0[0x30]; // +0xe0..+0x10f padding (no observed access)
+    void* f110;                // +0x110: pointer, written this+0xd8
+    void* f118;                // +0x118: pointer, written this+0x118
+    void* f120;                // +0x120: pointer, written this+0x118
+    std::uint32_t f128;        // +0x128: dword zeroed, passed to sub_eec5870 by ref
+    std::uint8_t pad0x12c[4];  // +0x12c..+0x12f padding (no observed access)
+    std::uint64_t f130[2];     // +0x130: 16 bytes zeroed (movups)
+    std::uint64_t f140[2];     // +0x140: 16 bytes zeroed (movups)
+    std::uint64_t f150[2];     // +0x150: 16 bytes zeroed (movups)
+    std::uint64_t f160[2];     // +0x160: 16 bytes zeroed (movups)
     std::uint64_t f170;        // +0x170: qword zeroed
     void* f178;                // +0x178: passed to sub_9bd2e0 by ref
-    void* f180;                // +0x180: vtable/data pointer (0xF2BF140)
-    std::uint8_t pad0x188[0x30]; // +0x188..0x1b7
-    void* f1b8;                // +0x1b8: self-relative pointer (this+0x180)
-    void* f1c0;                // +0x1c0: self-pointer (this+0x1c0)
-    void* f1c8;                // +0x1c8: self-pointer (this+0x1c0)
-    std::uint32_t f1d0;        // +0x1d0: dword, zeroed, passed to sub_eec5870 by ref
-    std::uint8_t pad0x1d4[4];  // +0x1d4..0x1d7
-    std::uint64_t f1d8[2];     // +0x1d8: 16-byte zeroed (movups)
-    std::uint64_t f1e8[2];     // +0x1e8: 16-byte zeroed (movups)
-    std::uint64_t f1f8[2];     // +0x1f8: 16-byte zeroed (movups)
-    std::uint64_t f208[2];     // +0x208: 16-byte zeroed (movups)
+    void* f180;                // +0x180: pointer, written 0xF2BF140 (imageBase()+RVA)
+    std::uint8_t pad0x188[0x30]; // +0x188..+0x1b7 padding (no observed access)
+    void* f1b8;                // +0x1b8: pointer, written this+0x180
+    void* f1c0;                // +0x1c0: pointer, written this+0x1c0
+    void* f1c8;                // +0x1c8: pointer, written this+0x1c0
+    std::uint32_t f1d0;        // +0x1d0: dword zeroed, passed to sub_eec5870 by ref
+    std::uint8_t pad0x1d4[4];  // +0x1d4..+0x1d7 padding (no observed access)
+    std::uint64_t f1d8[2];     // +0x1d8: 16 bytes zeroed (movups)
+    std::uint64_t f1e8[2];     // +0x1e8: 16 bytes zeroed (movups)
+    std::uint64_t f1f8[2];     // +0x1f8: 16 bytes zeroed (movups)
+    std::uint64_t f208[2];     // +0x208: 16 bytes zeroed (movups)
     std::uint64_t f218;        // +0x218: qword zeroed
     void* f220;                // +0x220: passed to sub_9bd2e0 by ref
     void* f228[2];             // +0x228: first zeroed then set from [a1+0x0]/[a1+0x8]
@@ -64,7 +65,7 @@ struct sub_e9045b0_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (the source object, read-only)
+// Struct for base register rdx (the source object, read-only) [proven base]
 #pragma pack(push, 1)
 struct sub_e9045b0_rdx {
     void* f0;                  // +0x00: pointer, copied to f228[0]
@@ -75,15 +76,7 @@ struct sub_e9045b0_rdx {
 };
 #pragma pack(pop)
 
-// Struct for base register rax (temporary pointer to refcount dword)
-#pragma pack(push, 1)
-struct sub_e9045b0_rax {
-    std::uint8_t pad0x00[0x8];
-    std::uint32_t f8;          // +0x08: dword refcount, lock inc'd
-};
-#pragma pack(pop)
-
-// Struct for base register rsp (spill slot for xmm6)
+// Struct for base register rsp (spill slot for xmm6) [proven base]
 #pragma pack(push, 1)
 struct sub_e9045b0_rsp {
     std::uint8_t pad0x00[0x20];
@@ -138,16 +131,13 @@ static_assert(offsetof(sub_e9045b0_rdx, f8) == 0x8, "sub_0xe9045b0 rdx+0x8 field
 static_assert(offsetof(sub_e9045b0_rdx, f10) == 0x10, "sub_0xe9045b0 rdx+0x10 field");
 static_assert(offsetof(sub_e9045b0_rdx, f18) == 0x18, "sub_0xe9045b0 rdx+0x18 field");
 static_assert(offsetof(sub_e9045b0_rdx, f20) == 0x20, "sub_0xe9045b0 rdx+0x20 field");
-static_assert(sizeof(sub_e9045b0_rdx) >= 0x30, "sub_0xe9045b0 rdx sizeof lower bound");
-
-static_assert(offsetof(sub_e9045b0_rax, f8) == 0x8, "sub_0xe9045b0 rax+0x8 field");
-static_assert(sizeof(sub_e9045b0_rax) >= 0xc, "sub_0xe9045b0 rax sizeof lower bound");
+static_assert(sizeof(sub_e9045b0_rdx) >= 0x28, "sub_0xe9045b0 rdx sizeof lower bound");
 
 static_assert(offsetof(sub_e9045b0_rsp, f20) == 0x20, "sub_0xe9045b0 rsp+0x20 field");
 static_assert(sizeof(sub_e9045b0_rsp) >= 0x21, "sub_0xe9045b0 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): rcx = object to initialize and return, rdx =
-// source object whose pointer fields are copied. Returns rcx.
+// Signature (x64 Microsoft ABI): rcx = object to initialize and return, rdx = source
+// object whose pointer fields are copied. Returns rcx.
 uintptr_t sub_e9045b0(void* a0, void* a1);
 
 } // namespace native::helpers

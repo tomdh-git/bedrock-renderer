@@ -148,6 +148,6 @@ static_assert(sizeof(sub_66861e0_rsp) >= 0xa8, "sub_0x66861e0 rsp sizeof lower b
 // RDX = a1 (second argument, only *(a1+0x38) is dereferenced). Returns the value produced
 // by the second virtual call (RAX at 0x6686336 ret).
 // 0x66861e0  push rsi; 0x66861e1  push rdi; 0x66861e2  sub rsp,0xA8; 0x66861e9  mov rsi,rcx
-uintptr_t sub_66861e0(void* self, void* a1);
+void sub_66861e0(void* self, void* a1);
 
 } // namespace native::helpers

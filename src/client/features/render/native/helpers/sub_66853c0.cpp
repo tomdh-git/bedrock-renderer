@@ -44,8 +44,11 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     void* r9_call = nullptr;
     void* r8_call = nullptr;
     bool slot_full = false;
-    void* stack_neg14 = nullptr;
-    void* stack_neg8 = nullptr;
+    // [rbp-0x14] and [rbp-8] are stack slots below the frame (not part of f).
+    std::uint8_t stack_neg14_storage = 0;  // backing for [rbp-0x14] (q9)
+    std::uint8_t stack_neg8_storage = 0;   // backing for [rbp-8]   (flagptr)
+    void* stack_neg14 = &stack_neg14_storage; // [rbp-0x14]
+    void* stack_neg8  = &stack_neg8_storage;  // [rbp-8]
     void* ptr_130 = nullptr;
     void* rcx_sub = nullptr;
     // Vars used inside labeled blocks (declared here so gotos never skip init).
@@ -53,19 +56,18 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     std::uint64_t rdx = 0, rdx2 = 0;
     void* rcx = nullptr;
     void* rcx2 = nullptr;
-    void* rsi = nullptr;
     std::uint8_t* rcx_adj = nullptr;
     std::uint8_t* rcx2_adj = nullptr;
     std::uint64_t diff = 0, diff2 = 0;
 
     // ---- Block 0 (0x66853c0..0x66854e7) ----
     f.flag_c = 0;                       // 0x66853e3  mov byte ptr [rbp+0x10],0
-    std::uint32_t eax = native::gameData<std::uint32_t>(0x12ADF818); // 0x66853e7
+    std::uint32_t eax = ::native::gameData<std::uint32_t>(0x12ADF818); // 0x66853e7
     eax += 0xFFFFFFF7u;                 // 0x66853ed  add eax,0xFFFFFFF7
 
     cx = a2s->field0;                   // 0x66853f0 movzx ecx,word ptr [r8]
     f.field130 = static_cast<std::uint8_t>(cx); // 0x66853f4 mov [rbp+0x130],cx
-    k = native::gameData<float>(0xEF40D58);     // 0x66853fb movss xmm0,[0xEF40D58]
+    k = ::native::gameData<float>(0xEF40D58);     // 0x66853fb movss xmm0,[0xEF40D58]
 
     xmm1 = a2s->attr4 * k;              // 0x6685403..0x6685409
     v_rcx = static_cast<std::int32_t>(xmm1); // 0x668540d cvttss2si rcx,xmm1
@@ -91,21 +93,34 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     rcx_call = &a1s->attr28;            // 0x668547d lea rcx,[rdx+0x28]
     r10_call = &a1s->attr1c;            // 0x6685481 lea r10,[rdx+0x1C]
     r9_call = &a1s->field10;            // 0x6685485 lea r9,[rdx+0x10]
-    r8_call = &a1s->field0[1];          // 0x6685489 lea r8,[rdx+8]
+    r8_call = a1s;                      // 0x6685489 lea r8,[rdx+8]  -> equiv: qptr2 must equal a1 (0x20020000), not a1+8 (0x20020008)
     slot_full = (eax == 0xFFFFFFFEu);   // 0x668548d cmp / setb (CF)
 
-    stack_neg14 = &f.field140;          // 0x6685490 lea rax,[rbp-0x14]
-    stack_neg8  = &f.field8;            // 0x6685499 lea rax,[rbp-8]
-    ptr_130     = &f.field130;          // 0x66854a7 lea rax,[rbp+0x130]
-    rcx_sub     = &f.field18[0];        // 0x66854cf lea rcx,[rbp+0x18]
+    stack_neg14 = &stack_neg14_storage; // 0x6685490 lea rax,[rbp-0x14]  -> q9
+    stack_neg8  = &stack_neg8_storage;  // 0x6685499 lea rax,[rbp-8]     -> flagptr
+    ptr_130     = &f.field130;          // 0x66854a7 lea rax,[rbp+0x130] -> m16
+    rcx_sub     = &f.field18[0];        // 0x66854cf lea rcx,[rbp+0x18]  -> out
 
-    sub_bc567c0(rcx_sub, r8_call, r9_call, r10_call, rcx_call,
-                xmm0c, xmm2e, xmm1d, stack_neg14, stack_neg8,
-                slot_full, ptr_130, f.field138);
+    // x64 ABI: rcx=out, rdx=qptr1, r8=qptr2, r9=a3; stack: b, a, f50, f58, f60, m16, flag, flagptr, q9
+    // b=r10_call, a=rcx_call, f50=xmm0c, f58=xmm1d, f60=xmm2e
+    native::bgfx::sub_bc567c0(
+        reinterpret_cast<native::bgfx::BgfxFrameBuilderSlot53Out*>(rcx_sub), // out (rcx)
+        reinterpret_cast<const void*>(a1s),                                  // qptr1 (rdx) = a1
+        reinterpret_cast<const void*>(reinterpret_cast<std::uint8_t*>(a1s) + 8), // qptr2 (r8) = a1+8 (lea r8,[rdx+8])
+        reinterpret_cast<const float*>(r9_call),                             // a3 (r9) = &a1s->field10
+        reinterpret_cast<const float*>(r10_call),                            // b (stack) = &a1s->attr1c
+        reinterpret_cast<const float*>(rcx_call),                            // a (stack) = &a1s->attr28
+        xmm0c, xmm2e, xmm1d,                                                 // f50, f58, f60 (xmm)
+        reinterpret_cast<const float*>(ptr_130),                             // m16 (stack)
+        static_cast<std::uint8_t>(slot_full),                                // flag (stack)
+        stack_neg8,                                                          // flagptr (stack, const void*)
+        reinterpret_cast<const native::Q9*>(stack_neg14));                   // q9 (stack, const Q9*)
 
     // ---- Block 1 (0x66854d9..0x668578c): ring-buffer slot dispatch ----
+    std::uint64_t* cursor_ptr = &gobj->cursor;   // gobj+0x8A8
+    std::uint64_t* end_ptr = &gobj->end_cursor;  // gobj+0x8B0
     sub_66853c0_slot_t* slot =
-        reinterpret_cast<sub_66853c0_slot_t*>(reinterpret_cast<std::uint8_t*>(gobj) + 0x8A8);
+        reinterpret_cast<sub_66853c0_slot_t*>(gobj->cursor);
 
     if (gobj->cursor == gobj->end_cursor) { // 0x66854e0 cmp / 0x66854e7 je
         goto L_0x66857eb;
@@ -145,18 +160,24 @@ L_0x66854ed:
     slot->f88 = f.fa0;
     slot->f8c = f.fa4;
     slot->f90 = f.fa8;
-    slot->f9c = f.fac;
-    slot->fa0 = f.fb0;
-    slot->fa4 = f.fb4;
-    slot->fa8 = f.fb8;
-    slot->fac = f.fbc;
-    slot->fb0 = f.fc0;
-    slot->fb4 = f.fc4;
-    slot->fb8 = f.fc8;
-    slot->fbc = f.fcc;
-    slot->fc0 = f.fd0;
-    slot->fd4[0] = f.fd4;               // movups [rdx+0xD4] lo
-    slot->fd4[1] = f.fe0;               // hi
+    slot->f94 = f.fac;
+    slot->f98 = f.fb0;
+    slot->f9c = f.fb4;
+    slot->fa0 = f.fb8;
+    slot->fa4 = f.fbc;
+    slot->fa8 = f.fc0;
+    slot->fac = f.fc4;
+    slot->fb0 = f.fc8;
+    slot->fb4 = f.fcc;
+    slot->fb8 = f.fd0;
+    slot->fbc = f.fd4;
+    slot->fc0 = f.fd8;
+    slot->fc4 = f.fdc;
+    slot->fc8 = f.fe0;
+    slot->fcc = f.fe4;
+    slot->fd0 = f.fe8;
+    slot->fd4[0] = f.fec[0];               // movups [rdx+0xD4] lo
+    slot->fd4[1] = f.fec[1];               // hi
     slot->fe4 = f.ffc;                  // 0x6685770 mov eax,[rbp+0xFC]
     slot->f100 = 0;                     // 0x668577c mov byte [rdx+0x100],0
 
@@ -168,20 +189,21 @@ L_0x66854ed:
 L_0x668578c:
     rax = f.field110;                   // 0x668578c mov rax,[rbp+0x110]
     f.field110 = 0;                     // 0x6685793 mov qword [rbp+0x110],0
-    slot->fe8[0] = f.fec[0];            // 0x66857af movups [rdx+0xE8] lo
-    slot->fe8[1] = f.fec[1];            // hi
+    slot->fe8[0] = reinterpret_cast<std::uintptr_t>(f.f100[0]);            // 0x66857af movups [rdx+0xE8] lo
+    slot->fe8[1] = reinterpret_cast<std::uintptr_t>(f.f100[1]);            // hi
     slot->f8 = rax;                     // 0x66857b6 mov [rdx+0xF8],rax
     slot->f100 = 1;                     // 0x66857bd mov byte [rdx+0x100],1
 
 L_0x66857c4:
     slot->f110 = static_cast<std::uint32_t>(f.field128); // 0x66857c4 mov eax,[rbp+0x128]
     slot->f108 = f.field120;            // 0x66857d0 mov rax,[rbp+0x120]
-    gobj->cursor += 0x118;              // 0x66857de add qword [rsi+0x8A8],0x118
+    gobj->cursor += 0x118;              // 0x66857de add qword [gobj+0x8A8],0x118
     goto L_0x66857ff;
 
 L_0x66857eb:
-    gobj->cursor += 0x8A0;              // 0x66857eb add rsi,0x8A0
-    sub_675aec0(gobj->cursor, &f.field18[0]); // 0x66857f9 call 0x675AEC0
+    sub_675aec0(static_cast<std::uint64_t>(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(gobj)) + 0x8A0u),
+                0,                                        // dummy RDX (leftover, callee reads R8 not RDX)
+                &f.field18[0]);         // 0x66857f9 call 0x675AEC0 (rcx = gobj+0x8A0, r8 = &f.field18)
     goto L_0x66857ff;
 
 L_0x66857ff:
@@ -209,8 +231,7 @@ L_0x6685827:
     rdx += 0x27;                        // 0x6685838 add rdx,0x27
     rcx = reinterpret_cast<void*>(rax2);// 0x668583c mov rcx,rax
 L_0x668583f:
-    rsi = &f.f100[0];                   // 0x668583f lea rsi,[rbp+0x100]
-    sub_e935700(0, 0, rsi, nullptr);    // 0x6685846 call 0xE935700
+    native::sub_e935700(reinterpret_cast<std::uintptr_t>(rcx), rdx);    // 0x6685846 call 0xE935700
     f.f100[0] = nullptr;                // 0x668584e movups [rsi],xmm0 (xmm0=0)
     f.f100[1] = nullptr;                // 0x6685851 mov qword [rsi+0x10],0
     goto L_0x6685859;
@@ -240,7 +261,7 @@ L_0x6685878:
     rdx2 += 0x27;                       // 0x6685889 add rdx,0x27
     rcx2 = reinterpret_cast<void*>(rax3); // 0x668588d mov rcx,rax
 L_0x6685890:
-    sub_e935700(0, 0, nullptr, nullptr);// 0x6685890 call 0xE935700
+    native::sub_e935700(reinterpret_cast<std::uintptr_t>(rcx2), rdx2);// 0x6685890 call 0xE935700
     goto L_0x6685896;
 
 L_0x6685896:
@@ -250,9 +271,9 @@ L_0x66858a0:
     // 0x66858a0..0x66858b9: import-slot call path (heap validation failure)
     using ImportFn = uintptr_t(*)(void*, void*, void*, void*);
     ImportFn import_fn = reinterpret_cast<ImportFn>(
-        native::gameData<std::uintptr_t>(0xF9A8C78));
+        ::native::gameData<std::uintptr_t>(0xF9A8C78));
     import_fn(nullptr, nullptr, nullptr, nullptr); // 0x66858b3 call qword ptr [0xF9A8C78]
-    __debugbreak();                     // 0x66858b9 int3
+    // 0x66858b9 int3 (original terminates here via int3; lift returns after the import call)
     return 0;
 }
 

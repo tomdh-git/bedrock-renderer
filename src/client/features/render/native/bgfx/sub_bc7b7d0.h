@@ -42,6 +42,13 @@ static constexpr std::uintptr_t kRvaSlot78ed0   = 0xF9A8CF0;  // 0x78ed0  = sub 
 
 static constexpr std::uint64_t kIndexLimit = 0x65;  // 101: cmp reg,0x65 ; jae -> error path
 
+// Boundary callee (docs/data/native_boundary.tsv line 11, class crt, noreturn).
+// The original reaches it by a direct call, 0xbc7ba55  call 0x78ED0, followed by
+// 0xbc7ba5a  int3 if it ever returns (it does not: it calls qword ptr [0xF9A8CF0]
+// internally). The lift calls sub_78ed0 directly, matching that call; it does not
+// read the slot itself.
+extern "C" [[noreturn]] void sub_78ed0();
+
 float* sub_bc7b7d0(float* out, const float* in);
 native::Footprint sub_bc7b7d0_footprint(float* out, const float* in);
 

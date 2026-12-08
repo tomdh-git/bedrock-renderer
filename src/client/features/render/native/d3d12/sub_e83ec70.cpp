@@ -41,6 +41,13 @@ native::Boundary<void, void*, const char*, void*> gGetFloat("sub_ed36a70");
 // r8 = settings, r9 = &self->f3C56460. Returns an HRESULT-like code.
 native::Boundary<std::int32_t, void*, std::uint32_t, void*, void**> gCreateFeature("sub_ed36000");
 
+// A string that lives in the game image at the given RVA. The original loads each
+// of these with a RIP-relative LEA (imageBase() + rva), so the lift passes the same
+// game pointer rather than a local C string literal.
+inline const char* gStr(std::uint32_t rva) {
+    return reinterpret_cast<const char*>(native::imageBase() + rva);
+}
+
 } // namespace
 
 // Reversed source for 0xe83ec70. 0xe83ec70..0xe83f1cd is the whole function; each
@@ -156,14 +163,14 @@ loc_d96:
     sharpnessOut = 1.0f;
     callback = nullptr;
 
-    gGetCallback(self->f3C56410, "DLSSOptimalSettingsCallback", &callback);
+    gGetCallback(self->f3C56410, gStr(0xf5abf1eu), &callback);   // "DLSSOptimalSettingsCallback"
     if (callback == nullptr)
         goto loc_ee99;
 
-    native::sub_ed36950(self->f3C56410, const_cast<char*>("Width"), widthL);
-    native::sub_ed36950(self->f3C56410, const_cast<char*>("Height"), heightL);
-    native::sub_ed369b0(self->f3C56410, const_cast<char*>("PerfQualityValue"), r12d);
-    native::sub_ed369b0(self->f3C56410, const_cast<char*>("RTXValue"), 0);
+    native::sub_ed36950(self->f3C56410, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5aeed2u))), widthL);          // "Width"
+    native::sub_ed36950(self->f3C56410, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf53b446u))), heightL);        // "Height"
+    native::sub_ed369b0(self->f3C56410, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5bf37au))), r12d);           // "PerfQualityValue"
+    native::sub_ed369b0(self->f3C56410, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5bf6b2u))), 0);              // "RTXValue"
 
     {
         using OptimalSettingsFn = std::int32_t (*)(void*);
@@ -186,18 +193,18 @@ loc_eeb7:
 
 loc_efa4:
     // 0xe83efa4..0xe83f1cd: settings read-back, feature create, and outcome log.
-    gGetInt(self->f3C56410, "OutWidth", &outWidth);
-    gGetInt(self->f3C56410, "OutHeight", &outHeight);
+    gGetInt(self->f3C56410, gStr(0xf5aed1au), &outWidth);        // "OutWidth"
+    gGetInt(self->f3C56410, gStr(0xf53b227u), &outHeight);       // "OutHeight"
     {
         std::uint32_t maxWidth = outWidth;
         std::uint32_t maxHeight = outHeight;
         std::uint32_t minWidth = outWidth;
         std::uint32_t minHeight = outHeight;
-        gGetInt(self->f3C56410, "DLSS.Get.Dynamic.Max.Render.Width", &maxWidth);
-        gGetInt(self->f3C56410, "DLSS.Get.Dynamic.Max.Render.Height", &maxHeight);
-        gGetInt(self->f3C56410, "DLSS.Get.Dynamic.Min.Render.Width", &minWidth);
-        gGetInt(self->f3C56410, "DLSS.Get.Dynamic.Min.Render.Height", &minHeight);
-        gGetFloat(self->f3C56410, "Sharpness", &sharpnessOut);
+        gGetInt(self->f3C56410, gStr(0xf5aee80u), &maxWidth);    // "DLSS.Get.Dynamic.Max.Render.Width"
+        gGetInt(self->f3C56410, gStr(0xf53b3fau), &maxHeight);   // "DLSS.Get.Dynamic.Max.Render.Height"
+        gGetInt(self->f3C56410, gStr(0xf5aeea2u), &minWidth);    // "DLSS.Get.Dynamic.Min.Render.Width"
+        gGetInt(self->f3C56410, gStr(0xf53b41du), &minHeight);   // "DLSS.Get.Dynamic.Min.Render.Height"
+        gGetFloat(self->f3C56410, gStr(0xf547a61u), &sharpnessOut); // "Sharpness"
     }
 
     r13d = outWidth;
@@ -225,15 +232,15 @@ loc_efa4:
         void* createObject = *reinterpret_cast<void**>(
             static_cast<char*>(owner) + native::d3d12::kE83FeatureCreateArg);
 
-        native::sub_ed36950(settings, const_cast<char*>("CreationNodeMask"), 1);
-        native::sub_ed36950(settings, const_cast<char*>("VisibilityNodeMask"), 1);
-        native::sub_ed36950(settings, const_cast<char*>("Width"), r13d);
-        native::sub_ed36950(settings, const_cast<char*>("Height"), r12d);
-        native::sub_ed36950(settings, const_cast<char*>("OutWidth"), outWidthNode);
-        native::sub_ed36950(settings, const_cast<char*>("OutHeight"), outHeightNode);
-        native::sub_ed369b0(settings, const_cast<char*>("PerfQualityValue"), quality);
-        native::sub_ed369b0(settings, const_cast<char*>("DLSS.Feature.Create.Flags"), 3);
-        native::sub_ed369b0(settings, const_cast<char*>("DLSS.Enable.Output.Subrects"), 0);
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5a737eu))), 1);  // "CreationNodeMask"
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5a736bu))), 1);  // "VisibilityNodeMask"
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5aeed2u))), r13d); // "Width"
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf53b446u))), r12d); // "Height"
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5aed1au))), outWidthNode); // "OutWidth"
+        native::sub_ed36950(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf53b227u))), outHeightNode); // "OutHeight"
+        native::sub_ed369b0(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf5bf37au))), quality); // "PerfQualityValue"
+        native::sub_ed369b0(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf555238u))), 3);   // "DLSS.Feature.Create.Flags"
+        native::sub_ed369b0(settings, reinterpret_cast<void*>(const_cast<char*>(gStr(0xf546a4du))), 0);   // "DLSS.Enable.Output.Subrects"
 
         hr = gCreateFeature(createObject, 1, settings, &self->f3C56460);
     }
@@ -248,7 +255,7 @@ loc_efa4:
 loc_eed0:
     // 0xe83eed0..0xe83ef91: mode string selection and log emission.
     gLog(reinterpret_cast<void*>(native::imageBase() + native::d3d12::kE83LogBuffer),
-         native::d3d12::kE83LogCapacity, "Upscaling Mode: DLSS");
+         native::d3d12::kE83LogCapacity, gStr(0xf7c9076u));      // "Upscaling Mode: DLSS"
     goto loc_ef68;
 
 loc_eedc:
@@ -260,10 +267,10 @@ loc_eedc:
         self->f3C5643C = static_cast<std::uint32_t>(scale * static_cast<float>(self->f19F78));
         self->f3C56440 = static_cast<std::uint32_t>(scale * static_cast<float>(self->f19F7C));
         gLog(reinterpret_cast<void*>(native::imageBase() + native::d3d12::kE83LogBuffer),
-             native::d3d12::kE83LogCapacity, "Upscaling Mode: Fallback");
+             native::d3d12::kE83LogCapacity, gStr(0xf5abf05u));  // "Upscaling Mode: Fallback"
     } else {
         gLog(reinterpret_cast<void*>(native::imageBase() + native::d3d12::kE83LogBuffer),
-             native::d3d12::kE83LogCapacity, "Upscaling Mode: Off");
+             native::d3d12::kE83LogCapacity, gStr(0xf5bac38u));  // "Upscaling Mode: Off"
     }
 
 loc_ef68:

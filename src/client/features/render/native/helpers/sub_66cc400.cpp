@@ -1,6 +1,8 @@
 // LIFT 0x66cc400 size 0x25b 1.26.62.01 sub_66cc400
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66cc400.h"
+#include <intrin.h>
+#include <xmmintrin.h>
 
 
 // Layout assertions for liftcheck (match header static_asserts)
@@ -135,8 +137,7 @@ BatchActorDst* sub_66cc400(BatchActorDst* dst, BatchActorSrc* src, BatchActorExt
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(dst) + 0x78) = src->meshPtr;
 
     // call sub_e869ff0(dst+0x80, src+0x68)
-    using sub_e869ff0_t = void(*)(void*, void*);
-    native::gameData<sub_e869ff0_t>(0xE869FF0)(reinterpret_cast<std::uint8_t*>(dst) + 0x80, reinterpret_cast<std::uint8_t*>(src) + 0x68);
+    sub_e869ff0(reinterpret_cast<std::uint8_t*>(dst) + 0x80, reinterpret_cast<std::uint8_t*>(src) + 0x68);
 
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(dst) + 0xF8) = src->ptrAtE0;
     src->ptrAtE0 = 0;

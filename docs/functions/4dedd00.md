@@ -225,3 +225,6 @@ Unresolved calls (boundary functions not in lift set):
 - sub_4decc10 (0x4DECC10)
 - sub_4de88b0 (0x4DE88B0)
 - Indirect calls via data slot 0xF99FFA0 (sub_eea6040) - vtable destructor/deallocator
+
+## Reversed source (complete)
+The lift is in src/client/features/render/native/helpers/sub_4dedd00.cpp; offsetof static_assert layout checks are in the header src/client/features/render/native/helpers/sub_4dedd00.h.

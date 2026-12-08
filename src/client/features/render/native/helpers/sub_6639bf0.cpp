@@ -10,6 +10,8 @@ extern "C" void sub_9bc830(std::uint32_t size);
 
 namespace native::helpers {
 
+static_assert(offsetof(sub_6639bf0_rcx, f158) == 0x158, "sub_6639bf0 rcx+0x158 field");
+
 LIFT_FN(sub_6639bf0, "sub_6639bf0", 0x6639bf0, sub_6639bf0, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x6639bf0, 0x6639d64) (rdis `fn` output).
@@ -218,7 +220,7 @@ sub_6639bf0_rax* sub_6639bf0(sub_6639bf0_rcx* self, sub_6639bf0_rdx* input) {
     // -> if ret@6639cd1 != 0 goto L_0x6639cdc
     L_0x6639cc6:;
     // [rbp-0x18] = rdi (saved allocated object)
-    rcx_abd50 = reinterpret_cast<char*>(rsi) + 0x158; // 0x6639cca
+    rcx_abd50 = rsi->f158;                          // 0x6639cca mov rcx,[rsi+0x158] (load, not lea)
     abd50_result = sub_abd50(rcx_abd50);            // 0x6639cd1 (returns uintptr_t)
     if (abd50_result == 0) {                        // 0x6639cd7-0x6639cda
         goto L_0x6639cf2;

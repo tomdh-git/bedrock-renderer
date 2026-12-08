@@ -1,6 +1,7 @@
 // LIFT 0x4df8370 size 0xaf6 1.26.62.01 sub_4df8370
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_4df8370.h"
+#include "client/features/render/native/helpers/sub_4df6e80.h"
 
 #include <cstdint>
 #include <cstddef>
@@ -51,11 +52,12 @@ LIFT_FN(sub_4df8370, "sub_4df8370", 0x4df8370, sub_4df8370, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 // Callee declarations (ABI set up by the listing; exact signatures are [open]).
-extern "C" void sub_da490(uintptr_t a, int b, int c, int d, const char* msg);
-extern "C" uint8_t sub_4df6e80(void* self, uint8_t* out);
-extern "C" void sub_bb68930(void* a, void* b);
-extern "C" void* sub_eec7570(void* a, void* b);
-extern "C" void sub_eec6de0(void* dst, const void* src, size_t len);
+// Lift-set callees are C++ functions in namespace native::helpers (declared in their headers).
+void sub_bb68930(void* a, void* b);
+void* sub_eec6de0(void* dst, const void* src, size_t len);
+// Boundary / unknown callees (extern "C" as declared by the scaffold).
+extern "C" void sub_da490(uintptr_t rcx, uint32_t edx, uint32_t r8, const char* r9);
+extern "C" std::size_t sub_eec7570(const char* str);
 extern "C" void sub_4e019a0(void* rcx, uint32_t rdx, void* r8, void* r9);
 extern "C" void sub_4e048b0(void* rcx, void* rdx, void* r8);
 extern "C" void sub_4e04a80(void* rcx, void* rdx, void* r8);
@@ -77,17 +79,19 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     uintptr_t rsi = reinterpret_cast<uintptr_t>(a1);
     r8 = reinterpret_cast<uintptr_t>(a3);
     r15 = static_cast<uint32_t>(a4);
+    rbx = rdi + 0x268;   // 0x4df839f lea rbx,[rcx+0x268]
 
     auto* A0 = reinterpret_cast<sub_4df8370_rcx*>(rdi);
     auto* A1 = reinterpret_cast<sub_4df8370_rdx*>(rsi);
 
     // Stack slots (rbp-relative frame).
-    uint8_t scratch[32] alignas(16);   // [rbp-0x50]
+    uint8_t scratch[0x100] alignas(16);   // [rbp-0x50] (scratch 16B + entry array from +0x20, cap 7 x 32B)
     uintptr_t arr = 0;          // [rbp-0x40] array pointer
     uint32_t count = 0;         // [rbp-0x38]
     uint32_t cap = 0;           // [rbp-0x34]
     uintptr_t savedB0 = 0;      // [rbp+0xB0]
     uintptr_t savedC0 = 0;      // [rbp+0xC0]
+    uintptr_t origRdi = 0;      // original rdi before block 6/9 modification
     void* savedC8 = nullptr;    // [rbp+0xC8]
     uint8_t bbe = 0;            // [rbp+0xBE]
     uint8_t bbf = 0;            // [rbp+0xBF]
@@ -157,14 +161,17 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     savedB0 = r8;
     *reinterpret_cast<uint64_t*>(scratch + 0) = 0;
     *reinterpret_cast<uint64_t*>(scratch + 8) = 0;
-    rax = reinterpret_cast<uintptr_t>(scratch) + 0x20 - 0x20; // lea rax,[rbp-0x30] (array base)
+    rax = reinterpret_cast<uintptr_t>(scratch) + 0x20; // lea rax,[rbp-0x30] (= rbp-0x30 = scratch+0x20)
     arr = rax;
-    *reinterpret_cast<uint64_t*>(scratch + 0x8) = r12;   // count+cap qword store: count=0, cap=7
+    *reinterpret_cast<uint64_t*>(scratch + 0x18) = r12;   // count+cap qword store: count=0, cap=7
     count = 0;
     cap = 7;
     rdx = reinterpret_cast<uintptr_t>(&bbe);
     rcx = rdi;
-    sub_4df6e80(reinterpret_cast<void*>(rcx), reinterpret_cast<uint8_t*>(rdx));
+    OutputLength ol;
+    sub_4df6e80(reinterpret_cast<StringObject*>(rcx), &ol);
+    bbe = static_cast<uint8_t>(ol.length);       // movzx r9d, byte ptr [rbp+0xBE]  (low byte of uint16_t)
+    bbf = static_cast<uint8_t>(ol.length >> 8);   // [rbp+0xBF] high byte of the uint16_t out->length
     r9 = bbe;
     if (r9 != 3) goto L_0x4df845d;
     goto L_0x4df844a;
@@ -216,7 +223,9 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     d0 = reinterpret_cast<void*>(rdi);
     rax = reinterpret_cast<uintptr_t>(&d0);
     // mov [rsp+0x20],rax (spill, not modeled)
-    sub_da490((rdi & ~0xffULL) | 1ULL, 1, 3, 0x1A, gstr(0xF515B67));
+    // mov cl,1 (low byte of rcx = 1, upper bytes preserved from rdi)
+    rcx = (rdi & ~0xFFULL) | 1ULL;
+    sub_da490(rcx, 3, 0x1A, gstr(0xF515B67));
     rax = reinterpret_cast<uintptr_t>(gstr(0xF5602EE));
     *reinterpret_cast<uint64_t*>(scratch + 0) = rax;
     *reinterpret_cast<uint64_t*>(scratch + 8) = 5;
@@ -313,15 +322,15 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     rcx <<= 6;
     rdx = imgBase() + 0xF215460;
     rax = rax * 3;
-    eax <<= 4;
+    rax = (rax & 0xFFFFFFFFu) << 4;  // shl eax,4 zeroes upper 32 of rax
     rax += rdx;
     rax += rcx;
     r8 = savedB0;
     ecx = static_cast<uint8_t>(r8);
-    edx = ecx;
-    edx <<= 4;
-    *reinterpret_cast<uint64_t*>(scratch + 0) = *reinterpret_cast<const uint64_t*>(rdx + edx);
-    *reinterpret_cast<uint64_t*>(scratch + 8) = *reinterpret_cast<const uint64_t*>(rdx + edx + 8);
+    rdx = ecx;                         // mov edx,ecx: zero-extends ecx into rdx (upper 32 bits zeroed)
+    rdx <<= 4;
+    *reinterpret_cast<uint64_t*>(scratch + 0) = *reinterpret_cast<const uint64_t*>(rdx + rax);
+    *reinterpret_cast<uint64_t*>(scratch + 8) = *reinterpret_cast<const uint64_t*>(rdx + rax + 8);
     al = (r9 != 2) ? 1u : 0u;
     cl = static_cast<uint8_t>(ecx + 0xFD);
     cl = (cl >= 0xFE) ? 1u : 0u;
@@ -471,7 +480,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     storeQ(reinterpret_cast<char*>(r12), 8, 5);
     rcx = reinterpret_cast<uintptr_t>(savedC8);
     storeQ(reinterpret_cast<char*>(r12), 0x10, rcx);
-    rax = reinterpret_cast<uintptr_t>(sub_eec7570(nullptr, reinterpret_cast<void*>(rcx)));
+    rax = static_cast<uintptr_t>(sub_eec7570(reinterpret_cast<const char*>(rcx)));
     storeQ(reinterpret_cast<char*>(r12), 0x18, rax);
     count++;
     r12 = rbx;
@@ -483,6 +492,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8713  and r15b,r14b ; 0x4df8716  cmp r15b,1
     // 0x4df871a  mov r14,[rbp+0xC0] ; 0x4df8721  jne short 0x4DF8761
     L_0x4df8713:;
+    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     {
         uint8_t t15 = static_cast<uint8_t>(r15);
         uint8_t t14 = static_cast<uint8_t>(r14);
@@ -554,7 +564,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     storeQ(reinterpret_cast<char*>(r15), 8, 0xC);
     rcx = reinterpret_cast<uintptr_t>(savedC8);
     storeQ(reinterpret_cast<char*>(r15), 0x10, rcx);
-    rax = reinterpret_cast<uintptr_t>(sub_eec7570(nullptr, reinterpret_cast<void*>(rcx)));
+    rax = static_cast<uintptr_t>(sub_eec7570(reinterpret_cast<const char*>(rcx)));
     storeQ(reinterpret_cast<char*>(r15), 0x18, rax);
     goto L_0x4df8940;
 
@@ -795,7 +805,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     storeQ(reinterpret_cast<char*>(r15), 8, 8);
     rcx = reinterpret_cast<uintptr_t>(savedC8);
     storeQ(reinterpret_cast<char*>(r15), 0x10, rcx);
-    rax = reinterpret_cast<uintptr_t>(sub_eec7570(nullptr, reinterpret_cast<void*>(rcx)));
+    rax = static_cast<uintptr_t>(sub_eec7570(reinterpret_cast<const char*>(rcx)));
     storeQ(reinterpret_cast<char*>(r15), 0x18, rax);
     goto L_0x4df89ea;
 
@@ -837,7 +847,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     storeQ(reinterpret_cast<char*>(r15), 8, 0x12);
     rcx = reinterpret_cast<uintptr_t>(savedC8);
     storeQ(reinterpret_cast<char*>(r15), 0x10, rcx);
-    rax = reinterpret_cast<uintptr_t>(sub_eec7570(nullptr, reinterpret_cast<void*>(rcx)));
+    rax = static_cast<uintptr_t>(sub_eec7570(reinterpret_cast<const char*>(rcx)));
     storeQ(reinterpret_cast<char*>(r15), 0x18, rax);
     count++;
     goto L_0x4df8a45;
@@ -879,7 +889,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     storeQ(reinterpret_cast<char*>(r15), 8, 0x12);
     rcx = reinterpret_cast<uintptr_t>(savedC8);
     storeQ(reinterpret_cast<char*>(r15), 0x10, rcx);
-    rax = reinterpret_cast<uintptr_t>(sub_eec7570(nullptr, reinterpret_cast<void*>(rcx)));
+    rax = static_cast<uintptr_t>(sub_eec7570(reinterpret_cast<const char*>(rcx)));
     storeQ(reinterpret_cast<char*>(r15), 0x18, rax);
     count++;
     goto L_0x4df8aac;

@@ -100,7 +100,7 @@ static_assert(offsetof(sub_c28f380_crash_slot, slot20) == 0x20, "crash_slot slot
 static_assert(sizeof(sub_c28f380_crash_slot) >= 0x28, "crash_slot sizeof lower bound");
 
 // Forward declarations for callees (signatures derived from call sites)
-extern "C" void sub_9d6d0(void* rcx, std::uint32_t edx, const char* r9);   // 0xc28f3f7
+extern "C" void sub_9d6d0(void* rcx, std::uint32_t edx, std::uint32_t r8d, const char* r9);   // 0xc28f3f7
 extern "C" void sub_c28f220(void* rcx, void* rdx, void* r8);                // 0xc28f40e
 extern "C" void sub_e935700(void* rcx, std::uint64_t rdx);                  // 0xc28f44a/0xc28f440
 

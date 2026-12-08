@@ -2,6 +2,8 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_12b5f0.h"
 
+// Layout checks: offsetof static_asserts for sub_12b5f0_rcx are in sub_12b5f0.h.
+
 namespace native::helpers {
 
 // Verbatim call instructions from the disassembly of [0x12b5f0, 0x12b7bd).
@@ -18,72 +20,83 @@ namespace native::helpers {
 #endif
 
 std::uint32_t* sub_12b5f0(sub_12b5f0_rcx* self, std::uint32_t* position, const std::uint32_t* value) {
-    auto* begin = static_cast<std::uint32_t*>(self->begin);
-    auto* end = static_cast<std::uint32_t*>(self->end);
-    auto* capacityEnd = static_cast<std::uint32_t*>(self->capacityEnd);
-    const std::uint64_t oldSize = (reinterpret_cast<std::uintptr_t>(end) - reinterpret_cast<std::uintptr_t>(begin)) / 4;
-    const std::uint64_t oldCapacity = (reinterpret_cast<std::uintptr_t>(capacityEnd) - reinterpret_cast<std::uintptr_t>(begin)) / 4;
+    auto* begin = self->begin;
+    auto* end = self->end;
+    auto* capacityEnd = self->capacityEnd;
+
+    const std::uintptr_t beginAddr = reinterpret_cast<std::uintptr_t>(begin);
+    const std::uint64_t oldSize = (reinterpret_cast<std::uintptr_t>(end) - beginAddr) / 4;
+    const std::uint64_t oldCapacity = (reinterpret_cast<std::uintptr_t>(capacityEnd) - beginAddr) / 4;
     const std::uint64_t required = oldSize + 1;
     const std::uint64_t half = oldCapacity >> 1;
     constexpr std::uint64_t max = 0x3FFFFFFFFFFFFFFFULL;
     std::uint64_t newCapacity = half + oldCapacity;
     if (newCapacity <= required) newCapacity = required;
     if (oldCapacity > max - half) newCapacity = max;
-    if ((newCapacity >> 62) != 0) sub_75740();
+    auto fatal = []() {
+        using FailFn = void(__fastcall*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+        reinterpret_cast<FailFn>(native::gameData<void*>(0xF9A8C78))(0, 0, 0, 0);
+        __debugbreak();
+    };
+    if ((newCapacity >> 62) != 0) {
+        sub_75740();
+        fatal();
+    }
 
     const std::uint64_t byteCount = newCapacity * 4;
     void* newStorage = nullptr;
+    void* allocatorObject = native::gameData<void*>(0x1233E1A8);
+    void* vtable = *reinterpret_cast<void**>(allocatorObject);
+    using AllocFn = void*(__fastcall*)(void*, std::uint64_t);
+    AllocFn allocatorAlloc = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable) + 8));
+
     if (newCapacity != 0) {
-        if (newCapacity >= 0x3FFFFFFFFFFFFFF7ULL) sub_75740();
-        void* allocatorObject = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-        void* allocatorTable = *reinterpret_cast<void**>(allocatorObject);
-        using AllocFn = void*(__fastcall*)(void*, std::uint64_t);
-        auto allocator = *reinterpret_cast<AllocFn*>(reinterpret_cast<std::uintptr_t>(allocatorTable) + 8);
         if (newCapacity >= 0x400) {
-            const std::uint64_t request = byteCount + 0x27;
-            newStorage = allocator(allocatorObject, request);
-            if (newStorage == nullptr) {
-                newStorage = sub_9bc830(request);
-                const auto aligned = (reinterpret_cast<std::uintptr_t>(newStorage) + 0x27) & ~std::uintptr_t(0x1f);
-                *reinterpret_cast<void**>(aligned - 8) = newStorage;
-                newStorage = reinterpret_cast<void*>(aligned);
-            } else {
-                const auto aligned = (reinterpret_cast<std::uintptr_t>(newStorage) + 0x27) & ~std::uintptr_t(0x1f);
-                *reinterpret_cast<void**>(aligned - 8) = newStorage;
-                newStorage = reinterpret_cast<void*>(aligned);
+            if (newCapacity >= 0x3FFFFFFFFFFFFFF7ULL) {
+                sub_75740();
+                fatal();
             }
+            const std::uint64_t request = byteCount + 0x27;
+            void* raw = allocatorAlloc(allocatorObject, request);
+            if (raw == nullptr) raw = sub_9bc830(request);
+            const std::uintptr_t aligned = (reinterpret_cast<std::uintptr_t>(raw) + 0x27) & ~std::uintptr_t(0x1f);
+            *reinterpret_cast<void**>(aligned - 8) = raw;
+            newStorage = reinterpret_cast<void*>(aligned);
         } else {
-            newStorage = allocator(allocatorObject, byteCount);
+            newStorage = allocatorAlloc(allocatorObject, byteCount);
             if (newStorage == nullptr) newStorage = sub_9bc830(byteCount);
         }
     }
 
-    auto* inserted = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(newStorage) +
-        (reinterpret_cast<std::uintptr_t>(position) - reinterpret_cast<std::uintptr_t>(begin)));
+    const std::uintptr_t positionDelta = reinterpret_cast<std::uint8_t*>(position) - reinterpret_cast<std::uint8_t*>(begin);
+    auto* inserted = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(newStorage) + positionDelta);
     *inserted = *value;
+
     if (position != end) {
-        sub_eec6de0(newStorage, begin, reinterpret_cast<std::uintptr_t>(position) - reinterpret_cast<std::uintptr_t>(begin));
-        sub_eec6de0(inserted + 1, position, reinterpret_cast<std::uintptr_t>(end) - reinterpret_cast<std::uintptr_t>(position));
+        sub_eec6de0(newStorage, begin, positionDelta);
+        const std::uintptr_t tailBytes = reinterpret_cast<std::uint8_t*>(end) - reinterpret_cast<std::uint8_t*>(position);
+        sub_eec6de0(inserted + 1, position, tailBytes);
     } else {
-        sub_eec6de0(newStorage, begin, reinterpret_cast<std::uintptr_t>(position) - reinterpret_cast<std::uintptr_t>(begin));
+        const std::uintptr_t totalBytes = reinterpret_cast<std::uint8_t*>(end) - reinterpret_cast<std::uint8_t*>(begin);
+        sub_eec6de0(newStorage, begin, totalBytes);
     }
 
     if (begin != nullptr) {
-        std::uint64_t oldBytes = reinterpret_cast<std::uintptr_t>(capacityEnd) - reinterpret_cast<std::uintptr_t>(begin);
+        const std::uint64_t oldBytes = reinterpret_cast<std::uintptr_t>(capacityEnd) - beginAddr;
         void* allocation = begin;
+        std::uint64_t freeSize = oldBytes;
         if (oldBytes >= 0x1000) {
-            allocation = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(begin) - 8);
-            const auto overhead = reinterpret_cast<std::uintptr_t>(begin) - 8 - reinterpret_cast<std::uintptr_t>(allocation);
+            void* originalAlloc = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(begin) - 8);
+            const std::uintptr_t overhead = reinterpret_cast<std::uintptr_t>(reinterpret_cast<std::uint8_t*>(begin) - 8) - reinterpret_cast<std::uintptr_t>(originalAlloc);
             if (overhead >= 0x20) {
-                using FailFn = void(__fastcall*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-                auto fail = *reinterpret_cast<FailFn*>(native::imageBase() + 0xF9A8C78);
-                fail(0, 0, 0, 0);
-                __debugbreak();
+                fatal();
             }
-            oldBytes += 0x27;
+            freeSize = oldBytes + 0x27;
+            allocation = originalAlloc;
         }
-        sub_e935700(allocation, oldBytes, nullptr, nullptr);
+        sub_e935700(allocation, freeSize, nullptr, nullptr);
     }
+
     self->begin = reinterpret_cast<std::uint32_t*>(newStorage);
     self->end = reinterpret_cast<std::uint32_t*>(newStorage) + oldSize + 1;
     self->capacityEnd = reinterpret_cast<std::uint32_t*>(newStorage) + newCapacity;

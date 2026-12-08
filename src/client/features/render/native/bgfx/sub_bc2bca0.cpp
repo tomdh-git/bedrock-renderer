@@ -69,18 +69,13 @@ static void releaseRefObj(void* obj) {
     }
 }
 
-// sub_e935700 = jmp 0x392960 -> sub_392960:
-//   mov rdx,rcx; mov rcx,[VA 0x15233E1A8]; test rdx,rdx; je return(0);
-//   rax = (*(void**)rcx)[0x10] via jmp-rax thunk; call rax(rcx); return rax.
-// VA 0x15233E1A8 = image base 0x140000000 + RVA 0x1233E1A8 (the exe loads at its fixed base).
-static uintptr_t notifyGlobal(uint64_t x) {
-    if (x == 0) {
-        return 0;                                       // rax still holds x == 0
-    }
-    void* global = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    void** vt = *reinterpret_cast<void***>(global);
-    return reinterpret_cast<uintptr_t (*)(void*)>(vt[2])(global);  // slot 2 at +0x10
-}
+// sub_e935700 (RVA 0xE935700) is classified `lift` (docs/data/native_boundary.tsv line 505) and is
+// called directly through its native symbol (rule 66): it is a tail jump to sub_392960, which reads
+// the global at VA 0x15233E1A8 (image base + RVA 0x1233E1A8) and invokes its vtable slot 2 when its
+// argument is non-zero, returning that result (or the entry rax when the argument is 0).
+// Declared here (not via the helpers header) with a uintptr_t return so the call's result in RAX is
+// captured by the lifted function, matching the original's `ret = call 0xE935700`.
+extern "C" uintptr_t sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
 
 // sub_0xbc2bca0(sub_bc2bca0_state* self = rcx) -> uintptr_t (rax).
 // Every block carries the instruction range it implements; every call is quoted verbatim above.
@@ -107,8 +102,8 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
     void* container = &self->field_0x20;                // 0xbc2bd21  lea rdi,[rsi+0x20]
     uint8_t* entry = reinterpret_cast<uint8_t*>(self->field_0x60);  // 0xbc2bd25  mov r14,[rsi+0x60]
     uint8_t* end = reinterpret_cast<uint8_t*>(self->field_0x68);    // 0xbc2bd32  mov r12,[rsi+0x68]
-    if (entry != 0) {                                   // 0xbc2bd29  test r14,r14; 0xbc2bd2c  je
-        while (entry != end) {                          // 0xbc2bd36  jmp 0xBC2BD44; 0xbc2bd44  cmp r14,r12; 0xbc2bd47  je
+    if (entry != 0) {                                   // 0xbc2bd29  test r14,r14; 0xbc2bd2c  je 0xBC2BD95 (skips the movups when entry==0)
+        while (entry != end) {                          // 0xbc2bd36  jmp 0xBC2BD44; 0xbc2bd44  cmp r14,r12; 0xbc2bd47  je 0xBC2BD86
             // 0xbc2bd40  add r14,0x28 (loop back-edge target)
             if (reinterpret_cast<sub_bc2bca0_entry*>(entry)->field_0x18 == 2) {  // 0xbc2bd49  cmp byte ptr [r14+0x18],2; 0xbc2bd4e  jne
                 void* objx = reinterpret_cast<sub_bc2bca0_entry*>(entry)->field_0x08;  // 0xbc2bd50  mov rbx,[r14+8]
@@ -118,10 +113,11 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
             }
             entry += 0x28;                              // 0xbc2bd40  add r14,0x28
         }
+        // 0xbc2bd86  xorps xmm0,xmm0; 0xbc2bd89  movups [r15],xmm0  (zeroes [0x60,0x70)); 0xbc2bd8d  mov qword ptr [r15+0x10],0
+        self->field_0x60 = 0;
+        self->field_0x68 = 0;
+        self->field_0x70 = 0;
     }
-    self->field_0x60 = 0;                               // 0xbc2bd86  xorps xmm0,xmm0; 0xbc2bd89  movups [r15],xmm0  (zeroes [0x60,0x70))
-    self->field_0x68 = 0;
-    self->field_0x70 = 0;                               // 0xbc2bd8d  mov qword ptr [r15+0x10],0
 
     // 0xbc2bd95..0xbc2bd9d
     sub_655cea0(container);                             // 0xbc2bd95  mov rcx,rdi; 0xbc2bd98  call 0x655CEA0  (boundary stl; return ignored)
@@ -133,12 +129,12 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
         ret = (uintptr_t)cap;                           // rax still holds cap
         self->field_0x10 = 0;                           // 0xbc2bdd7..0xbc2bde7: reset
         self->field_0x18 = 0xF;
-        self->field_0x00 = 0;
+        *reinterpret_cast<uint8_t*>(self) = 0;
         return ret;                                     // 0xbc2bdea..0xbc2bdf7: epilogue, rax = ret
     }
     void* ptr = reinterpret_cast<void*>(self->field_0x00);  // 0xbc2bda7  mov rcx,[rsi]
     if (cap + 1 < 0x1000) {                             // 0xbc2bdaa  lea rdx,[rax+1]; 0xbc2bdae  cmp rdx,0x1000; 0xbc2bdb5  jb
-        ret = notifyGlobal((uint64_t)ptr);              // 0xbc2bdd2  call 0xE935700  (rcx = ptr)
+        ret = sub_e935700((uint64_t)ptr, cap + 1);     // 0xbc2bdd2  call 0xE935700  (rcx = ptr, rdx = cap + 1)
     } else {
         uint64_t hdr = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptr) - 8);  // 0xbc2bdb7  mov r8,[rcx-8]
         uint64_t delta = (reinterpret_cast<uintptr_t>(ptr) - 8) - hdr;                  // 0xbc2bdbb  add rcx,0xFFFFFFFFFFFFFFF8; 0xbc2bdbf  sub rcx,r8
@@ -150,11 +146,11 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
             using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
             return reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(native::imageBase() + 0xF9A8C78))(nullptr, nullptr, nullptr, 0, 0);
         }
-        ret = notifyGlobal(hdr);                        // 0xbc2bdd2  call 0xE935700  (rcx = hdr; rdx = cap + 0x28, unused by sub_392960)
+        ret = sub_e935700((uint64_t)hdr, cap + 0x28); // 0xbc2bdd2  call 0xE935700  (rcx = hdr, rdx = cap + 0x28)
     }
     self->field_0x10 = 0;                               // 0xbc2bdd7  mov qword ptr [rsi+0x10],0
     self->field_0x18 = 0xF;                             // 0xbc2bddf  mov qword ptr [rsi+0x18],0xF
-    self->field_0x00 = 0;                               // 0xbc2bde7  mov byte ptr [rsi],0
+    *reinterpret_cast<uint8_t*>(self) = 0;              // 0xbc2bde7  mov byte ptr [rsi],0
     return ret;                                         // 0xbc2bdea..0xbc2bdf7: add rsp,0x28; pop rbx/rdi/rsi/r12/r14/r15; ret  (rax = ret)
 }
 

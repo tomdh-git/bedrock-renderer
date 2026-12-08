@@ -108,10 +108,10 @@ void sub_c293af0(void* a0) {
 
     // 0xc293b76  mov qword ptr [rbx+0x20],0     ; W *(a0+0x8)+0x20  (cap = 0)
     // 0xc293b7e  mov qword ptr [rbx+0x28],0xF   ; W *(a0+0x8)+0x28  (size = 0xF)
-    // 0xc293b86  mov byte ptr [rbx+0x10],0      ; W *(a0+0x8)+0x10  (data = nullptr)
+    // 0xc293b86  mov byte ptr [rbx+0x10],0      ; W *(a0+0x8)+0x10  (single byte of data = 0)
     sub->cap = 0;
     sub->size = 0xF;
-    sub->data = nullptr;
+    *reinterpret_cast<std::uint8_t*>(&sub->data) = 0;   // 0xc293b86  mov byte ptr [rbx+0x10],0
 
     // 0xc293b8a  mov rcx,[rsi+8]      ; R a0+0x8   (reload rbx)
     // 0xc293b8e  test rcx,rcx

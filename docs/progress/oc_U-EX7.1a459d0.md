@@ -1,31 +1,25 @@
 ## NEXT
-DONE — all artifacts on disk; liftcheck printed LIFTCHECK OK 0x1a459d0 (see below).
-
-Unit U-EX7.1a459d0: lift sub_1a459d0 (0x1a459d0, 0xb9 bytes, depth 0, D0, 0 callees in set).
-Goal: produce docs/progress/oc_U-EX7.1a459d0.md, docs/functions/1a459d0.md,
-src/client/features/render/native/helpers/sub_1a459d0.cpp + .h, then
-`python tools/sigs/liftcheck.py 0x1a459d0` must print LIFTCHECK OK.
-
-Completed steps:
-1. Read disassembly of [0x1a459d0, 0x1a45a89) via rdis; sum confirms range [0x1a459d0, 0x1a45a89) size 0xb9.
-2. Wrote helpers/sub_1a459d0.h (layout constants, static_asserts, signature, boundary::g_eea6040_thunk decl, sub_e935700 forward-decl).
-3. Wrote helpers/sub_1a459d0.cpp (LIFT marker, body with per-block citations, #if 0 verbatim quotes, LIFT_FN).
-4. Syntax check passed (python tools/cppsyntax.py).
-5. Wrote docs/functions/1a459d0.md dossier (Reversed source complete, no [?]/[I]/TODO/UNVERIFIED).
-6. liftcheck.py 0x1a459d0 → LIFTCHECK OK 0x1a459d0.
-
-Callees seen: sub_e935700 (lift, native_boundary.tsv row 505), sub_eea6040 via data slot 0xF99FFA0 (boundary/vendor, row 506; thunk = `jmp rax` at 0xeea6040, called through boundary::g_eea6040_thunk), [0xF9A8C78] data slot on failfast path (target unknown; brief rule 68: call via function pointer read from the slot). Pattern templates: helpers/sub_8e56b0 (same two-stage refcount release via g_eea6040_thunk) and helpers/sub_bcd41c0 ([0xF9A8C78] read via imageBase+0xF9A8C78, then int3).
+DONE
 
 ## FILES
-docs/progress/oc_U-EX7.1a459d0.md
-docs/functions/1a459d0.md
-src/client/features/render/native/helpers/sub_1a459d0.h
-src/client/features/render/native/helpers/sub_1a459d0.cpp
+- src/client/features/render/native/helpers/sub_1a459d0.cpp
+- src/client/features/render/native/helpers/sub_1a459d0.h
+- src/client/features/render/native/helpers/sub_e935700.cpp
+- docs/functions/1a459d0.md
 
 ## LIFTCHECK
-LIFTCHECK OK 0x1a459d0
+GATE OK 0x1A459D0 (liftcheck OK, cppsyntax OK, equiv OK).
 
 ## UNRESOLVED CALL
 none
+
+## Summary
+Lifted sub_1a459d0 (object teardown). Fixes applied:
+- Nested the second lock-dec (object + 0x0C) inside the first lock-dec (object + 0x08) == 0 branch, because 0x1a459e6 jne 0x1A45A0D skips both the destructor and the second decrement when the first count is non-zero. This was the root cause of the equiv failure: memory 0x200144cc was written (121) by the object's delete running when it should not have.
+- sub_e935700 declared with a second RDX argument (size + 1 / size + 0x28 / 0x48 per call site) matching the listing's register setup.
+- sub_e935700 implemented as __declspec(naked) `jmp sub_392960` to match the real tail-jump thunk.
+- Failfast path calls data-slot function pointer imageBase() + 0xF9A8C78 with four zero args then __debugbreak.
+- Dossier appended with `## Reversed source (complete)` section and decisions.
+- LIFT_FN registry line present in .cpp; static_assert layout checks in header.
 
 CLOSES? YES

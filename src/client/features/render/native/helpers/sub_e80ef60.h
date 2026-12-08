@@ -21,7 +21,7 @@ struct sub_e80ef60_self {
     uintptr_t link;   // +0x58: R/W - passed to sub_e92a8f0 / sub_e92a800, zeroed at the end
     std::uint8_t pad0x60[0x8];   // +0x60..+0x67 padding
     uintptr_t flag68;   // +0x68: W - zeroed at the end
-    // +0x5f: W (covered by `link` at +0x58; write of byte 0x5F subsumed)
+    // +0x5F: W - 8-byte zero write at offset 0x5F (covers 0x5F-0x66), separate from link at 0x58
 };
 #pragma pack(pop)
 

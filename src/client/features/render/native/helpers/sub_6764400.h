@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6764400, reverse-engineered from the disassembly
-// of [0x6764400, 0x676473d), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
+// of [0x6764400, 0x676473d), Minecraft Windows 1.26.62.01.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 // The structs are packed (#pragma pack(1)) so every declared field sits exactly at its
@@ -14,10 +16,11 @@ namespace native::helpers {
 // skeleton placeholder (f50/f150/f168/fd0 are written as multi-byte values), the type
 // below reflects the proven access width.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rcx (source object 1 / destination base register)
 // f50/f58 are read as source-object pointers at block 0 and later overwritten as destination
 // fields (f50 as u64, f58..f94 as float). f58 covers 0x58..0x67 as four floats; f68..f94
-// follow contiguously, so 0x58..0x94 is a 16-float block.
+// follow contiguously, so 0x58..0x94 is a 16-float block. fd8 is a 0x78-byte region that
+// sub_e869ff0 writes (call at 0x676469d passes &dst->fd8).
 #pragma pack(push, 1)
 struct sub_6764400_rcx {
     std::uint64_t f0[2];   // +0x00: u64[2] R/W  (R/W cited: 0x6764428:R, 0x676443e:W)
@@ -58,11 +61,12 @@ struct sub_6764400_rcx {
     float fc8;             // +0xc8: float W  (0x676467b)
     std::uint8_t pad0xcc[0x4];   // +0xcc..+0xcf padding (no observed access)
     std::uint64_t fd0;     // +0xd0: u64 W  (0x6764687 writes 8 bytes via mov [r14+0xD0],rax)
-    std::uint8_t fd8;      // +0xd8: u8 R  (0x676468e, address taken as &dst->fd8 for sub_e869ff0)
+    std::uint8_t fd8[0x78]; // +0xd8: 0x78-byte MoveStruct copied by sub_e869ff0 (W 0x676468e)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rdx (a0)
+// +0x47: read via movups [rsi+0x47], overlaps tail of f38[2]; no separate field
 #pragma pack(push, 1)
 struct sub_6764400_rdx {
     std::uint64_t f0[2];   // +0x00: u64[2] R  (R/W cited: 0x67646c9:R)
@@ -75,12 +79,11 @@ struct sub_6764400_rdx {
     float f24;             // +0x24: float R  (0x6764704)
     std::uint64_t f28[2];  // +0x28: u64[2] R  (0x6764711)
     std::uint64_t f38[2];  // +0x38: u64[2] R  (0x6764715)
-    // +0x47: read via movups [rsi+0x47], overlaps tail of f38[2]; no separate field
     std::uint8_t pad0x48[0xf];   // +0x48..+0x56 padding to sizeof lower bound
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r8 (a1)
 #pragma pack(push, 1)
 struct sub_6764400_r8 {
     std::uint64_t f0[2];   // +0x00: u64[2] R/W  (0x6764479,0x6764482,0x676448b,0x6764684)
@@ -89,7 +92,7 @@ struct sub_6764400_r8 {
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r9 (a2)
 #pragma pack(push, 1)
 struct sub_6764400_r9 {
     float f0;              // +0x00: float R  (0x67645e7)
@@ -107,16 +110,17 @@ struct sub_6764400_r9 {
 };
 #pragma pack(pop)
 
-// Struct for base register r10 (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register r10
 #pragma pack(push, 1)
 struct sub_6764400_r10 {
     void* f0[2];   // +0x00: void*[2] R  (0x6764476:R, 0x676447e:R)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rax
 // f150/f168 are written as multi-byte values (u64/u32), not bytes as the skeleton placeholder
 // had; types below reflect the proven access width.
+// +0x19f: written via movups [rax+0x19F], overlaps f190[1] by one byte; no separate field
 #pragma pack(push, 1)
 struct sub_6764400_rax {
     void* f0[2];   // +0x00: void*[2] R/W  (0x67644e2:R, 0x67645aa:R, 0x67645bf:R, 0x67645c5:W)
@@ -144,12 +148,11 @@ struct sub_6764400_rax {
     float f17c;   // +0x17c: float W  (0x6764709)
     std::uint64_t f180[2]; // +0x180: u64[2] W  (0x676471d:W)
     std::uint64_t f190[2]; // +0x190: u64[2] W  (0x6764724:W)
-    // +0x19f: written via movups [rax+0x19F], overlaps f190[1] by one byte; no separate field
     std::uint8_t pad0x1a0[0xf];   // +0x1a0..+0x1ae padding to sizeof lower bound
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rbp (frame slots)
 #pragma pack(push, 1)
 struct sub_6764400_rbp {
     std::uint8_t pad0x00[0x50];   // +0x00..+0x4f padding (no observed access)
@@ -158,7 +161,7 @@ struct sub_6764400_rbp {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
+// Struct for base register rsp (frame base)
 #pragma pack(push, 1)
 struct sub_6764400_rsp {
     std::uint8_t pad0x00[0x30];   // +0x00..+0x2f padding (no observed access)
@@ -203,7 +206,7 @@ static_assert(offsetof(sub_6764400_rcx, fc4) == 0xc4, "sub_0x6764400 rcx+0xc4 fi
 static_assert(offsetof(sub_6764400_rcx, fc8) == 0xc8, "sub_0x6764400 rcx+0xc8 field");
 static_assert(offsetof(sub_6764400_rcx, fd0) == 0xd0, "sub_0x6764400 rcx+0xd0 field");
 static_assert(offsetof(sub_6764400_rcx, fd8) == 0xd8, "sub_0x6764400 rcx+0xd8 field");
-static_assert(sizeof(sub_6764400_rcx) >= 0xd9, "sub_0x6764400 rcx sizeof lower bound");
+static_assert(sizeof(sub_6764400_rcx) >= 0x150, "sub_0x6764400 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_6764400_rdx, f0) == 0x0, "sub_0x6764400 rdx+0x0 field");
 static_assert(offsetof(sub_6764400_rdx, f10) == 0x10, "sub_0x6764400 rdx+0x10 field");
@@ -269,7 +272,9 @@ static_assert(offsetof(sub_6764400_rsp, f30) == 0x30, "sub_0x6764400 rsp+0x30 fi
 static_assert(sizeof(sub_6764400_rsp) >= 0x31, "sub_0x6764400 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). rcx=self (destination), rdx=a0, r8=a1, r9=a2.
-// The function returns self in rax (`mov rax,[rbp-0x10]` where [rbp-0x10] = r14 = self).
-uintptr_t sub_6764400(void* self, void* a0, void* a1, void* a2);
+// The game also reads two source-object pointers from stack slots [rbp+0x50] and [rbp+0x58],
+// which correspond to the 5th and 6th arguments (args[4]=raxObj/source 2, args[5]=rcxObj/source 1).
+// The function returns self in rax.
+uintptr_t sub_6764400(void* self, void* a0, void* a1, void* a2, void* src2, void* src1);
 
 } // namespace native::helpers

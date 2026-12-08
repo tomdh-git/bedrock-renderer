@@ -1,11 +1,19 @@
 ## NEXT
-DONE - Lift complete for 0xbc74a80 (sub_bc74a80)
+step 2
 
-### Completed
-- Header with struct layouts, constants, static_asserts: src/client/features/render/native/bgfx/sub_bc74a80.h
-- Lifted source with instruction citations, verbatim call quotes, LIFT_FN: src/client/features/render/native/bgfx/sub_bc74a80.cpp
-- Reversed source dossier: docs/functions/bc74a80.md
-- LIFTCHECK OK 0xbc74a80
-- GATE OK 0xBC74A80
+## UNIT
+U-EX1.bc74a80 — lift bgfx createDynamicTexture region (0xbc74a80, size 0x5c5, depth 4, D1, 3 callees in set per pack)
 
-CLOSES? YES
+## STATUS
+In progress. Result file created. Next: read earlier attempts (if any), check callee boundary/lift status in native_boundary.tsv / native_functions.tsv, read existing lifted callee headers for exact ABI signatures.
+
+## FILES
+(none yet)
+
+## LIFTCHECK
+(not run yet)
+
+## UNRESOLVED CALL
+(tbd)
+
+CLOSES? NO (in progress)

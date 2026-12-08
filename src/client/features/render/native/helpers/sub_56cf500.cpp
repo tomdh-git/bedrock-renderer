@@ -1,12 +1,22 @@
 // LIFT 0x56cf500 size 0x685 1.26.62.01 sub_56cf500
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56cf500.h"
-#include "client/features/render/native/helpers/sub_568ad40.h"
 
 #include <cstdint>
 #include <cstddef>
 #include <cstring>
 #include <intrin.h>
+
+extern "C" {
+void sub_568ad40(void* out, void* src);
+void sub_e935700(std::uint64_t a1, std::uint64_t a2);
+void sub_78ed0();
+void* sub_9bc830(std::uint64_t size);
+void* sub_76a8a0(void* out, const void* src);
+void sub_655cea0(void* ptr);
+std::uintptr_t sub_56d03a0(void* self);
+void* sub_56d27f0(void* builder, void* input, std::uint32_t kind);
+}
 
 namespace native::helpers {
 
@@ -15,13 +25,6 @@ inline Vec16 load16(const void* p) { Vec16 v; std::memcpy(&v, p, sizeof v); retu
 inline void store16(void* p, const Vec16& v) { std::memcpy(p, &v, sizeof v); }
 inline void copy16(void* dst, const void* src) { std::memcpy(dst, src, sizeof(Vec16)); }
 inline void zero16(void* p) { const Vec16 z{}; std::memcpy(p, &z, sizeof z); }
-
-std::uintptr_t sub_56d03a0(void* self);
-void* sub_56d27f0(void* builder, void* input, std::uint32_t kind);
-extern "C" void sub_655cea0(void* ptr);
-extern "C" void* sub_76a8a0(void* out, const void* src);
-extern "C" void sub_9bc830(std::uintptr_t size);
-extern "C" void sub_78ed0();
 
 LIFT_FN(sub_56cf500, "sub_56cf500", 0x56cf500, sub_56cf500, nullptr);
 
@@ -222,7 +225,7 @@ bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
     L_0x56cf648:;
     *(void**)(rbp + 0x260) = rcx;
     *(std::uint64_t*)(rbp + 0x268) = rax;
-    sub_568ad40((StringObj*)(rbp + 0x2E8), (const SrcStringObj*)(rbp + 0x260));
+    sub_568ad40((void*)(rbp + 0x2E8), (void*)(rbp + 0x260));
     copy16(rbp + 0x140, rbp + 0x2E8);
     copy16(rbp + 0x150, rbp + 0x2F8);
     *(std::uint64_t*)(rbp + 0x2F8) = 0;
@@ -285,7 +288,10 @@ bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
     // -> if ? == 0x0 goto L_0x56cf80d
     L_0x56cf743:;
     pObj = (std::uint8_t*)rdi;
-    *(void**)pObj = (void*)(native::imageBase() + 0xF25CB40);
+    {
+        static volatile std::uint32_t kF25CB40 = 0xF25CB40;
+        *(void**)pObj = (void*)(native::imageBase() + kF25CB40);
+    }
     store16(pObj + 0x08, xmm6);
     store16(pObj + 0x18, xmm7);
     store16(pObj + 0x28, xmm8);
@@ -541,7 +547,7 @@ bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
     // 0x56cfaad  call 0xE935700
     // -> if fallthrough goto L_0x56cfab2
     L_0x56cfaad:;
-    sub_e935700(pDel, (void*)nDel);
+    sub_e935700(reinterpret_cast<std::uint64_t>(pDel), nDel);
 
     // 0x56cfab2..0x56cfabf: basic block 12
     // 0x56cfab2  mov rax,[rbp+0x300]
@@ -593,7 +599,7 @@ bool sub_56cf500(void* a1, void* a2, void* a3, void* a4,
     // 0x56cfaf2  call 0xE935700
     // -> if fallthrough goto L_0x56cfaf7
     L_0x56cfaf2:;
-    sub_e935700(pDel, (void*)nDel);
+    sub_e935700(reinterpret_cast<std::uint64_t>(pDel), nDel);
 
     // 0x56cfaf7..0x56cfb55: basic block 17
     // 0x56cfaf7  mov al,1

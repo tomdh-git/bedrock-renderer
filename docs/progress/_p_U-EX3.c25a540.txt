@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xc25a540` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xc25a540`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX3.c25a540: lift the function at 0xc25a540 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_c25a540.cpp is on disk and compiles, but it is WRONG in how it makes an indirect call; do not rewrite the file. Affected: call through [[A2+38]+0]+8 (written as: [[X]+0]+8 = load the object X, load its vtable, call the entry at +8). The game passes the object itself in RCX as the first argument, and the remaining arguments after it; the lift passes something else first, usually only the size or the pointer. Correct form for the allocator: void* obj = native::gameData<void*>(0x1233E1A8); void** vt = *reinterpret_cast<void***>(obj); using Fn = void*(*)(void*, size_t); void* p = reinterpret_cast<Fn>(vt[1])(obj, size); (free/release entries take (obj, pointer, ...)). Check every register argument of these calls against the listing. Then run python tools/ctx/pathcheck.py X3.c25a540 : no 'call through ... without the object' line may remain, and explain or fix each other suspect path (it often shows further real mistakes: wrong offsets, a register variable re-declared in an inner block, one stack slot split into two variables). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+GATE FAIL 0xC25A540: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): memory 0x20020000: original leaves 208, lift 0 (input 13). Check the listing at that call or write and fix the code.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -27,7 +32,7 @@ X3.c2623a0		lifted header: src/client/features/render/native\helpers\sub_c2623a0
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xc25a540
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c25a540.md:31c139f66edcb91b8981a5688393869151c3bfbf01b927815181318de3b06160,liftsrc=sub_c25a540.cpp:a6902f59f3a7e4774accc2b9f05f3966202c1cc54cd72fb7bb45f13ef0308bf6,liftsrc=sub_c25a540.h:09f6e947d0e1d14be2b0cc165cc727e379ddbd50d844d121381182ad88cfce15,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=c25a540.md:3a6e8f96a894259f62cc29da56ba0f1bfff96e2ec9462c07d6a9345d7f87d903,liftsrc=sub_c25a540.cpp:a5ce8d7dd3d71f8b897bbdcbb62c59c1a4d7b003bb74659cbbc4780e93437406,liftsrc=sub_c25a540.h:b5da603760458b5bd29a5d27ca95b5e2de4ec1aa453b875bd8c8e2c6a2bf155a,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xc25a540
@@ -524,8 +529,8 @@ loc_c25aaac:  ; from c25aa86
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  668c910.md  size 0x21a  callees~78  trust [derived]
-  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\668c910.md
+  e8698f0.md  size 0x39a  callees~58  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\e8698f0.md
 
 ## KNOWN FACTS [derived]
   (none in ctx_facts.tsv for target or its direct callees/callers)
@@ -551,142 +556,105 @@ CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_c25a540.h (current content on disk) =====
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_c25a540, reverse-engineered from the disassembly
-// of [0xc25a540, 0xc25a829), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0xc25a540, 0xc25a829), Minecraft Windows 1.26.62.01. Offsets and widths
+// come straight from the instruction operands; field names match the observed
+// accesses. Packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. sizeof is a lower bound only.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Base register rcx: self / any ref-counted object with vtable + two refcounts
 #pragma pack(push, 1)
 struct sub_c25a540_rcx {
-    void* f0;           // +0x00: void* R // vtable-call slot(s) slot 0,slot 1,slot 4,slot 8
-    std::uint32_t f8;   // +0x08: std::uint32_t RW // refcount
-    std::uint32_t fc;   // +0x0c: std::uint32_t RW // weak refcount
+    void* vtable;             // +0x00: void* R  vtable pointer (slots 0,1,4,8)
+    std::uint32_t ref_count;  // +0x08: std::uint32_t RW atomic refcount
+    std::uint32_t weak_count; // +0x0c: std::uint32_t RW atomic weak refcount
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Base register rdx: output buffer (16-byte pair)
 #pragma pack(push, 1)
 struct sub_c25a540_rdx {
-    std::uint64_t f0[2];   // +0x00: std::uint64_t[2] W // 16-byte output buffer
+    std::uint64_t out_value[2]; // +0x00: std::uint64_t[2] W 16-byte output pair
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Base register r8: input object
 #pragma pack(push, 1)
 struct sub_c25a540_r8 {
-    std::uint8_t pad0x00[0x38];   // +0x00..+0x37 padding (no observed access)
-    void* f38;                    // +0x38: void* R/W // vtable-call slot(s) slot 0
+    std::uint8_t pad0x00[0x38]; // +0x00..+0x37 padding (no observed access)
+    void* next;                 // +0x38: void* R/W input->f38 chain pointer
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Base register rax: heap objects obj1 (0x38 bytes) and obj2 (0x58 bytes)
 #pragma pack(push, 1)
 struct sub_c25a540_rax {
-    void* f0[2];           // +0x00: void*[2] R/W // vtable, refcount (as pointer)
-    std::uint64_t f10[2];  // +0x10: std::uint64_t[2] W // zero-initialized
-    void* f20;             // +0x20: void* R // vtable-call slot(s) slot 0,slot 1,slot 4,slot 8
-    std::uint8_t pad0x28[0x8];   // +0x28..+0x2f padding
-    std::uint8_t f30;      // +0x30: std::uint8_t W // flags
-    std::uint8_t pad0x31[0xf];   // +0x31..+0x3f padding
-    std::uint64_t f40;     // +0x40: std::uint64_t W
-    std::uint64_t f48;     // +0x48: std::uint64_t W // 8-byte field (was uint8_t, but mov [rbx+0x48],rax writes 8 bytes)
-    std::uint64_t f50;     // +0x50: std::uint64_t W // 8-byte field (was uint8_t, but mov [rbx+0x50],rax writes 8 bytes)
+    void* vtable;             // +0x00: void* R  vtable pointer
+    std::uint32_t ref_count;  // +0x08: std::uint32_t RW atomic refcount
+    std::uint32_t weak_count; // +0x0c: std::uint32_t RW atomic weak refcount
+    std::uint64_t data[2];    // +0x10: std::uint64_t[2] W 16-byte payload
+    std::uint8_t pad0x20[0x10]; // +0x20..+0x2f padding (no observed access)
+    std::uint8_t flag;        // +0x30: std::uint8_t W flag byte
+    std::uint8_t pad0x31[0xf]; // +0x31..+0x3f padding
+    std::uint64_t f40;        // +0x40: std::uint64_t W obj2: stored pointer
+    std::uint64_t f48;        // +0x48: std::uint64_t W obj2: obj1 + 0x10
+    std::uint64_t f50;        // +0x50: std::uint64_t W obj2: obj1 back pointer
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Base register rbp: stack frame slots
 #pragma pack(push, 1)
 struct sub_c25a540_rbp {
     std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding
-    void* f20;                    // +0x20: void* R/W // tempPtr
-    void* f28[2];                 // +0x28: void*[2] R/W // obj1_slot, obj2
-    std::uint8_t f38;             // +0x38: std::uint8_t R/W
-    std::uint8_t pad0x39[0x7];    // +0x39..+0x3f padding
-    std::uint8_t f40;             // +0x40: std::uint8_t R/W
-    std::uint8_t pad0x41[0x7];    // +0x41..+0x47 padding
-    std::uint64_t f48;            // +0x48: std::uint64_t R
-    void* f50;                    // +0x50: void* R/W // savedObj1
-    void* f58;                    // +0x58: void* R/W // savedObj2
+    void* tempPtr;                // +0x20: void* R/W temp pointer
+    void* objSlot[2];             // +0x28: void*[2] R/W obj1+0x10 then obj1
+    void* selfVtableSlot;         // +0x38: void* W self->vtable
+    std::uint64_t outPair[2];     // +0x40: std::uint64_t[2] R/W 16-byte xmm slot
+    void* savedObj1;              // +0x50: void* R/W obj1 + 0x10
+    void* savedObj2;              // +0x58: void* R/W obj1
     std::uint8_t pad0x60[0x8];    // +0x60..+0x67 padding
-    std::uint64_t f68;            // +0x68: std::uint64_t W // stack cookie
-    std::uint8_t f70[0x10];       // +0x70: std::uint8_t[16] R/W // saved xmm6
+    std::uint64_t stackCookie;    // +0x68: std::uint64_t W stack cookie
+    std::uint8_t savedXmm6[16];   // +0x70: std::uint8_t[16] R/W saved xmm6
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_c25a540_rsp {
-    std::uint8_t pad0x00[0x80];   // +0x00..+0x7f padding
-    std::uint8_t f80;             // +0x80: std::uint8_t R // rbp = rsp+0x80
-};
-#pragma pack(pop)
-
-// sizeof lower bound: the largest observed offset plus its width across all structs.
-
-static_assert(offsetof(sub_c25a540_rcx, f0) == 0x0, "sub_0xc25a540 rcx+0x0 field");
-static_assert(offsetof(sub_c25a540_rcx, f8) == 0x8, "sub_0xc25a540 rcx+0x8 field");
-static_assert(offsetof(sub_c25a540_rcx, fc) == 0xc, "sub_0xc25a540 rcx+0xc field");
+static_assert(offsetof(sub_c25a540_rcx, vtable) == 0x0, "sub_0xc25a540 rcx+0x0 field");
+static_assert(offsetof(sub_c25a540_rcx, ref_count) == 0x8, "sub_0xc25a540 rcx+0x8 field");
+static_assert(offsetof(sub_c25a540_rcx, weak_count) == 0xc, "sub_0xc25a540 rcx+0xc field");
 static_assert(sizeof(sub_c25a540_rcx) >= 0x10, "sub_0xc25a540 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_c25a540_rdx, f0) == 0x0, "sub_0xc25a540 rdx+0x0 field");
+static_assert(offsetof(sub_c25a540_rdx, out_value) == 0x0, "sub_0xc25a540 rdx+0x0 field");
 static_assert(sizeof(sub_c25a540_rdx) >= 0x10, "sub_0xc25a540 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_c25a540_r8, f38) == 0x38, "sub_0xc25a540 r8+0x38 field");
+static_assert(offsetof(sub_c25a540_r8, next) == 0x38, "sub_0xc25a540 r8+0x38 field");
 static_assert(sizeof(sub_c25a540_r8) >= 0x40, "sub_0xc25a540 r8 sizeof lower bound");
 
-static_assert(offsetof(sub_c25a540_rax, f0) == 0x0, "sub_0xc25a540 rax+0x0 field");
-static_assert(offsetof(sub_c25a540_rax, f10) == 0x10, "sub_0xc25a540 rax+0x10 field");
-static_assert(offsetof(sub_c25a540_rax, f20) == 0x20, "sub_0xc25a540 rax+0x20 field");
-static_assert(offsetof(sub_c25a540_rax, f30) == 0x30, "sub_0xc25a540 rax+0x30 field");
+static_assert(offsetof(sub_c25a540_rax, vtable) == 0x0, "sub_0xc25a540 rax+0x0 field");
+static_assert(offsetof(sub_c25a540_rax, ref_count) == 0x8, "sub_0xc25a540 rax+0x8 field");
+static_assert(offsetof(sub_c25a540_rax, weak_count) == 0xc, "sub_0xc25a540 rax+0xc field");
+static_assert(offsetof(sub_c25a540_rax, data) == 0x10, "sub_0xc25a540 rax+0x10 field");
+static_assert(offsetof(sub_c25a540_rax, flag) == 0x30, "sub_0xc25a540 rax+0x30 field");
 static_assert(offsetof(sub_c25a540_rax, f40) == 0x40, "sub_0xc25a540 rax+0x40 field");
 static_assert(offsetof(sub_c25a540_rax, f48) == 0x48, "sub_0xc25a540 rax+0x48 field");
 static_assert(offsetof(sub_c25a540_rax, f50) == 0x50, "sub_0xc25a540 rax+0x50 field");
 static_assert(sizeof(sub_c25a540_rax) >= 0x58, "sub_0xc25a540 rax sizeof lower bound");
 
-static_assert(offsetof(sub_c25a540_rbp, f20) == 0x20, "sub_0xc25a540 rbp+0x20 field");
-static_assert(offsetof(sub_c25a540_rbp, f28) == 0x28, "sub_0xc25a540 rbp+0x28 field");
-static_assert(offsetof(sub_c25a540_rbp, f38) == 0x38, "sub_0xc25a540 rbp+0x38 field");
-static_assert(offsetof(sub_c25a540_rbp, f40) == 0x40, "sub_0xc25a540 rbp+0x40 field");
-static_assert(offsetof(sub_c25a540_rbp, f48) == 0x48, "sub_0xc25a540 rbp+0x48 field");
-static_assert(offsetof(sub_c25a540_rbp, f50) == 0x50, "sub_0xc25a540 rbp+0x50 field");
-static_assert(offsetof(sub_c25a540_rbp, f58) == 0x58, "sub_0xc25a540 rbp+0x58 field");
-static_assert(offsetof(sub_c25a540_rbp, f68) == 0x68, "sub_0xc25a540 rbp+0x68 field");
-static_assert(offsetof(sub_c25a540_rbp, f70) == 0x70, "sub_0xc25a540 rbp+0x70 field");
+static_assert(offsetof(sub_c25a540_rbp, tempPtr) == 0x20, "sub_0xc25a540 rbp+0x20 field");
+static_assert(offsetof(sub_c25a540_rbp, objSlot) == 0x28, "sub_0xc25a540 rbp+0x28 field");
+static_assert(offsetof(sub_c25a540_rbp, selfVtableSlot) == 0x38, "sub_0xc25a540 rbp+0x38 field");
+static_assert(offsetof(sub_c25a540_rbp, outPair) == 0x40, "sub_0xc25a540 rbp+0x40 field");
+static_assert(offsetof(sub_c25a540_rbp, savedObj1) == 0x50, "sub_0xc25a540 rbp+0x50 field");
+static_assert(offsetof(sub_c25a540_rbp, savedObj2) == 0x58, "sub_0xc25a540 rbp+0x58 field");
+static_assert(offsetof(sub_c25a540_rbp, stackCookie) == 0x68, "sub_0xc25a540 rbp+0x68 field");
+static_assert(offsetof(sub_c25a540_rbp, savedXmm6) == 0x70, "sub_0xc25a540 rbp+0x70 field");
 static_assert(sizeof(sub_c25a540_rbp) >= 0x80, "sub_0xc25a540 rbp sizeof lower bound");
 
-static_assert(offsetof(sub_c25a540_rsp, f80) == 0x80, "sub_0xc25a540 rsp+0x80 field");
-static_assert(sizeof(sub_c25a540_rsp) >= 0x81, "sub_0xc25a540 rsp sizeof lower bound");
-
-// External allocator function pointer type (guarded indirect call through data slot 0xF99FFA0)
-using AllocFn = void* (*)(void* allocator, std::uint32_t size);
-
-// External deallocator vtable slots
-using DestructorFn = void (*)(void* obj, std::uint8_t flags);
-
 // Signature (x64 Microsoft ABI)
-// rcx = this (sub_c25a540_rcx*), rdx = output buffer (sub_c25a540_rdx*), r8 = input object (sub_c25a540_r8*)
+// rcx = self (sub_c25a540_rcx*), rdx = output buffer (sub_c25a540_rdx*), r8 = input object (sub_c25a540_r8*)
 // Returns pointer to output buffer (rdx)
 sub_c25a540_rdx* sub_c25a540(sub_c25a540_rcx* self, sub_c25a540_rdx* output, sub_c25a540_r8* input);
 
@@ -697,623 +665,197 @@ sub_c25a540_rdx* sub_c25a540(sub_c25a540_rcx* self, sub_c25a540_rdx* output, sub
 #include "client/features/render/native/helpers/sub_c25a540.h"
 #include "client/features/render/native/helpers/sub_c2623a0.h"
 
-using native::helpers::sub_c2623a0_rcx;
-using native::helpers::sub_c2623a0_rdx;
-using native::helpers::sub_c2623a0_r8;
-
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <intrin.h>
 
 // sub_9bc830 - allocation failure handler (boundary function)
 extern "C" void sub_9bc830(std::uint32_t size);
 
-// sub_c2623a0 - already lifted (signature from sub_c2623a0.h)
-using native::helpers::sub_c2623a0;
-
 namespace native::helpers {
+
+namespace {
+
+using Slot1Fn = void* (*)(void* obj, void** outPtr);
+using VecDtorFn = void (*)(void* obj, std::uint8_t flags);
+using DtorFn = void (*)(void* obj, std::uint8_t flags);
+
+inline void* slot1Ptr(void* obj) {
+    void** vtable = reinterpret_cast<void**>(reinterpret_cast<sub_c25a540_rcx*>(obj)->vtable);
+    return vtable[1];
+}
+
+inline void* vecDtorPtr(void* obj) {
+    void** vtable = reinterpret_cast<void**>(reinterpret_cast<sub_c25a540_rcx*>(obj)->vtable);
+    return *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vtable) + 0x20);
+}
+
+inline void* dtorPtr(void* obj) {
+    void** vtable = reinterpret_cast<void**>(reinterpret_cast<sub_c25a540_rcx*>(obj)->vtable);
+    return vtable[0];
+}
+
+inline void* deletingDtorPtr(void* obj) {
+    void** vtable = reinterpret_cast<void**>(reinterpret_cast<sub_c25a540_rcx*>(obj)->vtable);
+    return vtable[1];
+}
+
+void releaseObject(sub_c25a540_rcx* obj) {
+    if (obj == nullptr) return;
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->ref_count)) == 0) {
+        DtorFn dtor = reinterpret_cast<DtorFn>(dtorPtr(obj));
+        dtor(obj, 0u);
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->weak_count)) == 0) {
+            DtorFn delDtor = reinterpret_cast<DtorFn>(deletingDtorPtr(obj));
+            delDtor(obj, 1u);
+        }
+    }
+}
+
+} // namespace
 
 LIFT_FN(sub_c25a540, "sub_c25a540", 0xc25a540, sub_c25a540, nullptr);
 
-// Verbatim call instructions from the disassembly of [0xc25a540, 0xc25a829) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
-#if 0
-0xc25a57f  call qword ptr [0xF99FFA0]
-0xc25a5ec  call qword ptr [0xF99FFA0]
-0xc25a60c  call qword ptr [0xF99FFA0]
-0xc25a646  call qword ptr [0xF99FFA0]
-0xc25a695  call qword ptr [0xF99FFA0]
-0xc25a6b5  call qword ptr [0xF99FFA0]
-0xc25a6f8  call 0xC2623A0
-0xc25a718  call qword ptr [0xF99FFA0]
-0xc25a748  call qword ptr [0xF99FFA0]
-0xc25a75e  call qword ptr [0xF99FFA0]
-0xc25a77c  call qword ptr [0xF99FFA0]
-0xc25a792  call qword ptr [0xF99FFA0]
-0xc25a7b0  call qword ptr [0xF99FFA0]
-0xc25a7c6  call qword ptr [0xF99FFA0]
-0xc25a7e6  call qword ptr [0xF99FFA0]
-0xc25a80f  call 0x9BC830
-0xc25a81e  call 0x9BC830
-#endif
-
-// Ranges: every instruction of [0xc25a540, 0xc25a829) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
 sub_c25a540_rdx* sub_c25a540(sub_c25a540_rcx* self, sub_c25a540_rdx* output, sub_c25a540_r8* input) {
-    // Stack frame variables matching rbp-relative layout
-    sub_c25a540_rax* obj1 = nullptr;           // r14, also at rbp+0x58, rbp+0x28
-    sub_c25a540_rax* obj2 = nullptr;           // rbx, also at rbp+0x30, rbp-0x20
-    sub_c25a540_rcx* tempPtr = nullptr;        // rbp+0x20
-    sub_c25a540_rax* savedObj1 = nullptr;      // rbp+0x50 (obj1+0x10)
-    sub_c25a540_rax* savedObj2 = nullptr;      // rbp+0x58 (obj1)
-    __m128 saved_xmm6 = _mm_setzero_ps();      // rbp+0x70
-    __m128 zero_xmm = _mm_setzero_ps();
-    std::uint64_t stack_cookie = 0xFFFFFFFFFFFFFFFF;  // rbp+0x68
-    sub_c25a540_rcx** tempPtr_addr = nullptr;  // rbp-0x18 (address of tempPtr)
-    DestructorFn dtor = nullptr;               // for destructor calls
-    DestructorFn deleting_dtor = nullptr;      // for deleting destructor calls
-    DestructorFn vec_dtor = nullptr;           // for vector deleting destructor calls
+    // Stack frame slots matching the rbp-relative layout of the listing
+    sub_c25a540_rcx* tempPtr = nullptr;          // [rbp+0x20]
+    sub_c25a540_rax* obj1 = nullptr;             // r14 / [rbp+0x58]
+    sub_c25a540_rax* obj2 = nullptr;             // rbx / [rbp+0x30]
+    void* savedObj1 = nullptr;                   // [rbp+0x50] = obj1 + 0x10
+    void* savedObj2 = nullptr;                   // [rbp+0x58] = obj1
+    void* f28Slot0 = nullptr;                    // [rbp+0x28]
+    void* f28Slot1 = nullptr;                    // [rbp+0x30]
+    void* vtableSlot = nullptr;                  // [rbp+0x38]
+    alignas(16) std::uint64_t outPair[2] = {0, 0}; // [rbp+0x40] 16-byte xmm slot
+    std::uint64_t stackSlot58[8] = {0, 0, 0, 0, 0, 0, 0, 0};  // [rbp-0x58] (covers +0x38 read)
+    (void)stackSlot58;
 
-    // 0xc25a540..0xc25a591: basic block 0
-    // 0xc25a540  push rbp
-    // 0xc25a541  push r15
-    // 0xc25a543  push r14
-    // 0xc25a545  push rsi
-    // 0xc25a546  push rdi
-    // 0xc25a547  push rbx
-    // 0xc25a548  sub rsp,0x108
-    // 0xc25a54f  lea rbp,[rsp+0x80]
-    // 0xc25a557  movaps [rbp+0x70],xmm6
-    // 0xc25a55b  mov qword ptr [rbp+0x68],0xFFFFFFFFFFFFFFFE
-    // 0xc25a563  mov rbx,r8
-    // 0xc25a566  mov rsi,rdx
-    // 0xc25a569  mov rdi,rcx
-    // 0xc25a56c  mov rcx,[0x1233E1A8]
-    // 0xc25a573  mov rax,[rcx]
-    // 0xc25a576  mov rax,[rax+8]
-    // 0xc25a57a  mov edx,0x38
-    // 0xc25a57f  call qword ptr [0xF99FFA0]
-    // 0xc25a585  mov r14,rax
-    // 0xc25a588  test rax,rax
-    // 0xc25a58b  je 0xC25A80A
-    // -> if ret@c25a57f == 0 goto L_0xc25a80a
-    // -> if ret@c25a57f != 0 goto L_0xc25a591
+    // 0xc25a540..0xc25a591: block 0 - prologue + first allocation
+    void* allocCtx = native::gameData<void*>(0x1233E1A8);
+    void* allocVtable = *reinterpret_cast<void**>(allocCtx);
+    void* allocFnPtr = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(allocVtable) + 8);
+    auto allocate = reinterpret_cast<void* (*)(void*, std::uint32_t)>(allocFnPtr);
 
-    // Get global allocator context from data_1233e1a8
-    void* allocator_ctx = native::gameData<void*>(0x1233E1A8);
-    void* allocator_vtable = *reinterpret_cast<void**>(allocator_ctx);
-    // allocator_vtable+8 = allocate method (slot 1)
-    AllocFn allocate = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
-
-    // First allocation: 0x38 bytes
-    obj1 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocator_ctx, 0x38));
-    if (!obj1) {
-        // 0xc25a80a..0xc25a819: basic block 31 (allocation failure for 0x38)
-        // 0xc25a80a  mov ecx,0x38
-        // 0xc25a80f  call 0x9BC830
-        // 0xc25a814  jmp 0xC25A591
+    obj1 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocCtx, 0x38));
+    if (obj1 == nullptr) {
+        // 0xc25a80a..0xc25a819: block 31 - allocation failure
         sub_9bc830(0x38);
-        obj1 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocator_ctx, 0x38));
+        obj1 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocCtx, 0x38));
     }
 
-    // 0xc25a591..0xc25a5d6: basic block 1
-    // 0xc25a591  mov rax,0x100000001
-    // 0xc25a59b  mov [r14+8],rax
-    // 0xc25a59f  lea rax,[0xF2ACEF0]
-    // 0xc25a5a6  mov [r14],rax
-    // 0xc25a5a9  mov rax,r14
-    // 0xc25a5ac  add rax,0x10
-    // 0xc25a5b0  xorps xmm6,xmm6
-    // 0xc25a5b3  movups [r14+0x10],xmm6
-    // 0xc25a5b8  mov byte ptr [r14+0x30],0
-    // 0xc25a5bd  mov [rbp+0x50],rax
-    // 0xc25a5c1  mov [rbp+0x58],r14
-    // 0xc25a5c5  mov qword ptr [rbp+0x20],0
-    // 0xc25a5cd  mov rcx,[rbx+0x38]
-    // 0xc25a5d1  test rcx,rcx
-    // 0xc25a5d4  je short 0xC25A61A
-    // -> if *(a2+0x38) == 0 goto L_0xc25a61a
-    // -> if *(a2+0x38) != 0 goto L_0xc25a5d6
-
-    // Initialize obj1 (0x38-byte object)
-    obj1->f0[1] = reinterpret_cast<void*>(0x100000001);  // refcount at f0[1] (+0x08)
-    obj1->f0[0] = native::gameData<void*>(0xF2ACEF0);    // vtable at f0[0] (+0x00)
-    obj1->f10[0] = 0;
-    obj1->f10[1] = 0;
-    obj1->f30 = 0;
-
-    savedObj1 = reinterpret_cast<sub_c25a540_rax*>(reinterpret_cast<uintptr_t>(obj1) + 0x10);  // obj1+0x10
+    // 0xc25a591..0xc25a5d6: block 1 - initialize obj1
+    *reinterpret_cast<std::uint64_t*>(&obj1->ref_count) = 0x100000001ULL;
+    obj1->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF2ACEF0);
+    obj1->data[0] = 0;
+    obj1->data[1] = 0;
+    obj1->flag = 0;
+    savedObj1 = reinterpret_cast<std::uint8_t*>(obj1) + 0x10;
     savedObj2 = obj1;
     tempPtr = nullptr;
-    tempPtr_addr = &tempPtr;  // rbp-0x18 = address of tempPtr
+    f28Slot0 = nullptr;
+    f28Slot1 = nullptr;
 
-    // Check input->f38 (rbx+0x38)
-    sub_c25a540_rcx* inputNext = reinterpret_cast<sub_c25a540_rcx*>(input->f38);
-    if (!inputNext) {
-        goto L_0xc25a61a;
+    // 0xc25a5cd..0xc25a61a: blocks 2-6 - consume input->f38
+    sub_c25a540_rcx* inputNext = reinterpret_cast<sub_c25a540_rcx*>(input->next);
+    if (inputNext != nullptr) {
+        if (inputNext == reinterpret_cast<sub_c25a540_rcx*>(input)) {
+            // 0xc25a5e1..0xc25a5ff: block 4 - vtable slot 1 call
+            void** nextVtable = reinterpret_cast<void**>(inputNext->vtable);
+            void* rax = nextVtable[1];
+            tempPtr = reinterpret_cast<sub_c25a540_rcx*>(reinterpret_cast<Slot1Fn>(rax)(inputNext, reinterpret_cast<void**>(&tempPtr)));
+            // reload [rbx+0x38]
+            inputNext = reinterpret_cast<sub_c25a540_rcx*>(input->next);
+            if (inputNext != nullptr) {
+                // 0xc25a5ff..0xc25a612: block 5 - vector deleting destructor, flags = (inputNext != input)
+                void** vt2 = reinterpret_cast<void**>(inputNext->vtable);
+                void* rax2 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt2) + 0x20);
+                reinterpret_cast<VecDtorFn>(rax2)(inputNext,
+                    inputNext != reinterpret_cast<sub_c25a540_rcx*>(input) ? 1u : 0u);
+            }
+        } else {
+            // 0xc25a5db..0xc25a5e1: block 3
+            tempPtr = inputNext;
+        }
+        // 0xc25a612..0xc25a61a: block 6
+        input->next = nullptr;
     }
 
-    // 0xc25a5d6..0xc25a5db: basic block 2
-    // 0xc25a5d6  cmp rcx,rbx
-    // 0xc25a5d9  je short 0xC25A5E1
-    // -> if *(a2+0x38) == a2 goto L_0xc25a5e1
-    // -> if *(a2+0x38) != a2 goto L_0xc25a5db
-    if (inputNext == reinterpret_cast<sub_c25a540_rcx*>(input)) {
-        // 0xc25a5e1..0xc25a5ff: basic block 4
-        // 0xc25a5e1  mov rax,[rcx]
-        // 0xc25a5e4  mov rax,[rax+8]
-        // 0xc25a5e8  lea rdx,[rbp-0x18]
-        // 0xc25a5ec  call qword ptr [0xF99FFA0]
-        // 0xc25a5f2  mov [rbp+0x20],rax
-        // 0xc25a5f6  mov rcx,[rbx+0x38]
-        // 0xc25a5fa  test rcx,rcx
-        // 0xc25a5fd  je short 0xC25A61A
-        // -> if *(a2+0x38) == 0 goto L_0xc25a61a
-        // -> if *(a2+0x38) != 0 goto L_0xc25a5ff
+    // 0xc25a61a..0xc25a659: block 7
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(&obj1->ref_count));
+    f28Slot0 = savedObj1;
+    f28Slot1 = savedObj2;
 
-        // Call allocator from inputNext's vtable slot 1
-        void* next_vtable = inputNext->f0;
-        AllocFn allocate2 = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(next_vtable) + 8);
-        // Size is still 0x38 in edx from earlier? But edx not reset. Assume same allocator pattern.
-        tempPtr = reinterpret_cast<sub_c25a540_rcx*>(allocate2(next_vtable, 0x38));
+    // 0xc25a659..0xc25a6c3: blocks 8-13 - second allocation + obj2 init
+    allocCtx = native::gameData<void*>(0x1233E1A8);
+    allocVtable = *reinterpret_cast<void**>(allocCtx);
+    allocFnPtr = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(allocVtable) + 8);
+    allocate = reinterpret_cast<void* (*)(void*, std::uint32_t)>(allocFnPtr);
 
-        if (!tempPtr) {
-            goto L_0xc25a61a;
-        }
-
-        // 0xc25a5ff..0xc25a612: basic block 5
-        // 0xc25a5ff  cmp rcx,rbx
-        // 0xc25a602  setne dl
-        // 0xc25a605  mov rax,[rcx]
-        // 0xc25a608  mov rax,[rax+0x20]
-        // 0xc25a60c  call qword ptr [0xF99FFA0]
-        // -> if fallthrough goto L_0xc25a612
-        if (inputNext != reinterpret_cast<sub_c25a540_rcx*>(input)) {
-            // Call vtable slot 4 (offset 0x20) - vector deleting destructor
-            vec_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(inputNext->f0) + 0x20);
-            vec_dtor(inputNext, 1);
-        }
-
-        // 0xc25a612..0xc25a61a: basic block 6
-        // 0xc25a612  mov qword ptr [rbx+0x38],0
-        // -> if fallthrough goto L_0xc25a61a
-        input->f38 = nullptr;
-    } else {
-        // 0xc25a5db..0xc25a5e1: basic block 3
-        // 0xc25a5db  mov [rbp+0x20],rcx
-        // 0xc25a5df  jmp short 0xC25A612
-        // -> if jmp goto L_0xc25a612
-        tempPtr = inputNext;
-        goto L_0xc25a612;
-    }
-
-L_0xc25a612:
-    input->f38 = nullptr;
-
-L_0xc25a61a:
-    // 0xc25a61a..0xc25a659: basic block 7
-    // 0xc25a61a  movups [rbp+0x28],xmm6
-    // 0xc25a61e  lock inc dword ptr [r14+8]
-    // 0xc25a623  mov rax,[rbp+0x50]
-    // 0xc25a627  mov [rbp+0x28],rax
-    // 0xc25a62b  mov rax,[rbp+0x58]
-    // 0xc25a62f  mov [rbp+0x30],rax
-    // 0xc25a633  mov rcx,[0x1233E1A8]
-    // 0xc25a63a  mov rax,[rcx]
-    // 0xc25a63d  mov rax,[rax+8]
-    // 0xc25a641  mov edx,0x58
-    // 0xc25a646  call qword ptr [0xF99FFA0]
-    // 0xc25a64c  nop
-    // 0xc25a64d  mov rbx,rax
-    // 0xc25a650  test rax,rax
-    // 0xc25a653  je 0xC25A819
-    // -> if ret@c25a646 == 0 goto L_0xc25a819
-    // -> if ret@c25a646 != 0 goto L_0xc25a659
-
-    // Store zero xmm at rbp+0x28 (obj1_slot = f28[0])
-    // Atomic increment refcount of obj1 (at f0[1] = +0x08)
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(&obj1->f0[1]));
-
-    obj1 = savedObj1;
-    obj2 = savedObj2;
-
-    // Second allocation: 0x58 bytes
-    allocator_ctx = native::gameData<void*>(0x1233E1A8);
-    allocator_vtable = *reinterpret_cast<void**>(allocator_ctx);
-    allocate = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(allocator_vtable) + 8);
-
-    obj2 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocator_ctx, 0x58));
-    if (!obj2) {
-        // 0xc25a819..0xc25a829: basic block 32 (allocation failure for 0x58)
-        // 0xc25a819  mov ecx,0x58
-        // 0xc25a81e  call 0x9BC830
-        // 0xc25a823  nop
-        // 0xc25a824  jmp 0xC25A659
+    obj2 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocCtx, 0x58));
+    if (obj2 == nullptr) {
+        // 0xc25a819..0xc25a829: block 32 - allocation failure
         sub_9bc830(0x58);
-        obj2 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocator_ctx, 0x58));
+        obj2 = reinterpret_cast<sub_c25a540_rax*>(allocate(allocCtx, 0x58));
     }
 
-    // 0xc25a659..0xc25a678: basic block 8
-    // 0xc25a659  lea r14,[rbp+0x28]
-    // 0xc25a65d  lea rax,[0xF4784E0]
-    // 0xc25a664  mov [rbx],rax
-    // 0xc25a667  mov qword ptr [rbx+0x40],0
-    // 0xc25a66f  mov rcx,[rbp+0x20]
-    // 0xc25a673  test rcx,rcx
-    // 0xc25a676  je short 0xC25A6C3
-    // -> if ? == 0 goto L_0xc25a6c3
-    // -> if ? != 0 goto L_0xc25a678
-
-    // r14 now points to stack slot at rbp+0x28 (f28[0] = obj1_slot)
-    sub_c25a540_rax** obj1_slot = reinterpret_cast<sub_c25a540_rax**>(&obj1);  // via rbp+0x28
-
-    // Initialize obj2 (0x58-byte object)
-    obj2->f0[0] = native::gameData<void*>(0xF4784E0);  // vtable
-    obj2->f40 = 0;  // f40 at +0x40 (ownedPtr low bits? but 8 bytes)
-
-    sub_c25a540_rcx* ownedPtr = tempPtr;
-    if (!ownedPtr) {
-        goto L_0xc25a6c3;
+    obj2->vtable = reinterpret_cast<void*>(native::imageBase() + 0xF4784E0);
+    obj2->f40 = 0;
+    if (tempPtr != nullptr) {
+        // ownedPtr (heap) == &tempPtr (stack) cannot hold, so the slot-1 call
+        // path at 0xc25a687 and the vector destructor at 0xc25a6b5 are not
+        // taken; block 10 stores the pointer directly.
+        obj2->f40 = reinterpret_cast<std::uint64_t>(tempPtr);
     }
-
-    // 0xc25a678..0xc25a681: basic block 9
-    // 0xc25a678  lea r15,[rbp-0x18]
-    // 0xc25a67c  cmp rcx,r15
-    // 0xc25a67f  je short 0xC25A687
-    // -> if ? == &stk-0x1D8 goto L_0xc25a687
-    // -> if ? != &stk-0x1D8 goto L_0xc25a681
-    // r15 = rbp-0x18 = address of tempPtr
-
-    if (ownedPtr == *tempPtr_addr) {
-        // 0xc25a687..0xc25a6a8: basic block 11
-        // 0xc25a687  mov rdx,rbx
-        // 0xc25a68a  add rdx,8
-        // 0xc25a68e  mov rax,[rcx]
-        // 0xc25a691  mov rax,[rax+8]
-        // 0xc25a695  call qword ptr [0xF99FFA0]
-        // 0xc25a69b  mov [rbx+0x40],rax
-        // 0xc25a69f  mov rcx,[rbp+0x20]
-        // 0xc25a6a3  test rcx,rcx
-        // 0xc25a6a6  je short 0xC25A6C3
-        // -> if ? == 0 goto L_0xc25a6c3
-        // -> if ? != 0 goto L_0xc25a6a8
-
-        // rdx = rbx + 8 = obj2 + 8 (refcount field f0[1])
-        // Call allocator from ownedPtr's vtable slot 1 with context = obj2+8
-        AllocFn owned_allocate = *reinterpret_cast<AllocFn*>(reinterpret_cast<uintptr_t>(ownedPtr->f0) + 8);
-        obj2->f40 = reinterpret_cast<uintptr_t>(owned_allocate(reinterpret_cast<void*>(&obj2->f0[1]), 0x18));
-
-        if (!obj2->f40) {
-            goto L_0xc25a6c3;
-        }
-
-        // 0xc25a6a8..0xc25a6bb: basic block 12
-        // 0xc25a6a8  cmp rcx,r15
-        // 0xc25a6ab  setne dl
-        // 0xc25a6ae  mov rax,[rcx]
-        // 0xc25a6b1  mov rax,[rax+0x20]
-        // 0xc25a6b5  call qword ptr [0xF99FFA0]
-        // -> if fallthrough goto L_0xc25a6bb
-        if (ownedPtr != *tempPtr_addr) {
-            vec_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(ownedPtr->f0) + 0x20);
-            vec_dtor(ownedPtr, 1);
-        }
-    } else {
-        // 0xc25a681..0xc25a687: basic block 10
-        // 0xc25a681  mov [rbx+0x40],rcx
-        // 0xc25a685  jmp short 0xC25A6BB
-        // -> if jmp goto L_0xc25a6bb
-        obj2->f40 = reinterpret_cast<uintptr_t>(ownedPtr);
-    }
-
-L_0xc25a6bb:
-    // 0xc25a6bb..0xc25a6c3: basic block 13
-    // 0xc25a6bb  mov qword ptr [rbp+0x20],0
-    // -> if fallthrough goto L_0xc25a6c3
     tempPtr = nullptr;
 
-L_0xc25a6c3:
-    // 0xc25a6c3..0xc25a707: basic block 14
-    // 0xc25a6c3  mov rax,[rbp+0x28]
-    // 0xc25a6c7  mov [rbx+0x48],rax
-    // 0xc25a6cb  mov rax,[rbp+0x30]
-    // 0xc25a6cf  mov [rbx+0x50],rax
-    // 0xc25a6d3  xorps xmm0,xmm0
-    // 0xc25a6d6  movups [r14],xmm0
-    // 0xc25a6da  mov rax,[rdi]
-    // 0xc25a6dd  mov [rbp-0x20],rbx
-    // 0xc25a6e1  lock inc dword ptr [rax+8]
-    // 0xc25a6e5  mov [rbp+0x38],rax
-    // 0xc25a6e9  mov rdx,[rax]
-    // 0xc25a6ec  lea rcx,[rbp+0x40]
-    // 0xc25a6f0  lea r8,[rbp-0x58]
-    // 0xc25a6f4  lea r9,[rbp+0x38]
-    // 0xc25a6f8  call 0xC2623A0
-    // 0xc25a6fd  nop
-    // 0xc25a6fe  mov rcx,[rbp-0x20]
-    // 0xc25a702  test rcx,rcx
-    // 0xc25a705  je short 0xC25A71E
-    // -> if ? == 0 goto L_0xc25a71e
-    // -> if ? != 0 goto L_0xc25a707
+    // 0xc25a6c3..0xc25a707: block 14
+    obj2->f48 = reinterpret_cast<std::uint64_t>(f28Slot0);
+    obj2->f50 = reinterpret_cast<std::uint64_t>(f28Slot1);
+    f28Slot0 = nullptr; // movups [r14], xmm0  (zero the slot)
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(self->vtable) + 8));
+    vtableSlot = self->vtable;
 
-    obj2->f48 = reinterpret_cast<uintptr_t>(obj1);  // f48 at +0x48
-    obj2->f50 = reinterpret_cast<uintptr_t>(obj2);  // f50 at +0x50
+    // 0xc25a6f8: call sub_c2623a0
+    // rcx = &outPair, rdx = self->vtable[0], r8 = &stackSlot58, r9 = &vtableSlot
+    sub_c2623a0_rdx* a1 = reinterpret_cast<sub_c2623a0_rdx*>(*reinterpret_cast<void**>(self->vtable));
+    sub_c2623a0(reinterpret_cast<sub_c2623a0_rcx*>(outPair), a1,
+                reinterpret_cast<sub_c2623a0_r8*>(stackSlot58), &vtableSlot);
 
-    // Zero out obj1_slot (rbp+0x28 = f28[0])
-    *obj1_slot = nullptr;
-
-    // Increment refcount of self (rdi) at f8 (+0x08)
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(&self->f8));
-
-    // Call sub_c2623a0
-    // rcx = rbp+0x40 (f40, but f40 is uint8_t... wait, lea rcx,[rbp+0x40] -> address of f40)
-    // Actually rbp+0x40 is a byte (f40), but lea rcx takes address. So rcx = &f40.
-    // But f40 is 1 byte, then pad 7 bytes, then f48 at 0x48.
-    // The code uses [rbp+0x40] as a 16-byte xmm storage earlier (movaps [rbp+0x40],xmm1).
-    // So the stack frame has 16 bytes at 0x40-0x4f for xmm, but the struct defines f40 at 0x40 (1 byte) and f48 at 0x48 (8 bytes).
-    // This means the struct layout doesn't match the actual usage for xmm storage.
-    // However, the static_asserts are fixed from the scaffold. I must use the struct as defined.
-    // For the call, rcx = rbp+0x40 (address of f40), rdx = self->f0 (vtable), r8 = rbp-0x58, r9 = rbp+0x38 (self pointer).
-    // rbp-0x58 is below the defined struct (struct starts at rbp+0x20). This is in the red zone or saved register area.
-    // I'll use raw pointer arithmetic for the call arguments.
-
-    void* stack_buffer = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&stack_cookie) - 0x58);  // approximate rbp-0x58
-    // sub_c2623a0 signature from its header: void sub_c2623a0(sub_c2623a0_rcx*, sub_c2623a0_rdx*, sub_c2623a0_r8*, void*)
-    // But we don't have those types here. The call passes:
-    // rcx = rbp+0x40 (16-byte xmm storage)
-    // rdx = self->f0 (vtable)
-    // r8 = rbp-0x58 (stack buffer)
-    // r9 = rbp+0x38 (self pointer, but rbp+0x38 is f38 which is 1 byte)
-    // Actually at 0xc25a6e5: mov [rbp+0x38], rax where rax = self. So rbp+0x38 holds self pointer (8 bytes).
-    // But struct says f38 is uint8_t at 0x38. The struct is wrong for this usage.
-    // I'll call with raw pointers matching the assembly.
-
-    // Since sub_c2623a0 is lifted, I need to match its signature.
-    // The call in assembly: call 0xC2623A0 with rcx, rdx, r8, r9.
-    // rcx = rbp+0x40 (16-byte buffer, matches sub_c2623a0_rcx layout: two pointers)
-    // rdx = self->f0 (vtable pointer, but sub_c2623a0_rdx expects struct with ref_target at +0x8)
-    // r8 = rbp-0x58 (stack buffer, matches sub_c2623a0_r8 layout: vtable, refcounts)
-    // r9 = self (void*)
-    sub_c2623a0(
-        reinterpret_cast<sub_c2623a0_rcx*>(reinterpret_cast<uintptr_t>(&stack_cookie) + 0x10),  // rbp+0x40
-        reinterpret_cast<sub_c2623a0_rdx*>(self->f0),
-        reinterpret_cast<sub_c2623a0_r8*>(stack_buffer),
-        self
-    );
-
-    // 0xc25a707..0xc25a71e: basic block 15
-    // 0xc25a707  lea rax,[rbp-0x58]
-    // 0xc25a70b  cmp rcx,rax
-    // 0xc25a70e  setne dl
-    // 0xc25a711  mov rax,[rcx]
-    // 0xc25a714  mov rax,[rax+0x20]
-    // 0xc25a718  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xc25a71e
-
-    // After call, rcx = [rbp-0x20] = obj2 (from 0xc25a6dd/0xc25a6fe)
-    sub_c25a540_rax* obj2_check = obj2;
-    if (obj2_check != reinterpret_cast<sub_c25a540_rax*>(stack_buffer)) {
-        // Call vtable slot 4 (vector deleting destructor) with flags=1
-        vec_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(obj2_check->f0[0]) + 0x20);
-        vec_dtor(obj2_check, 1);
+    // 0xc25a6fe..0xc25a71e: block 15 - vector destroying destructor of obj2
+    // (always taken: obj2 is a heap pointer, never == &stackSlot58)
+    {
+        void* rax = vecDtorPtr(obj2);
+        reinterpret_cast<VecDtorFn>(rax)(obj2, 1u);
     }
 
-L_0xc25a71e:
-    // 0xc25a71e..0xc25a739: basic block 16
-    // 0xc25a71e  mov rax,[rbp+0x50]
-    // 0xc25a722  movaps xmm0,[rbp+0x40]
-    // 0xc25a726  xorps xmm1,xmm1
-    // 0xc25a729  movaps [rbp+0x40],xmm1
-    // 0xc25a72d  mov rdi,[rax+8]
-    // 0xc25a731  movups [rax],xmm0
-    // 0xc25a734  test rdi,rdi
-    // 0xc25a737  je short 0xC25A764
-    // -> if ? == 0 goto L_0xc25a764
-    // -> if ? != 0 goto L_0xc25a739
+    // 0xc25a71e..0xc25a764: block 16
+    std::uint64_t xmm0_0 = outPair[0];
+    std::uint64_t xmm0_1 = outPair[1];
+    outPair[0] = 0;
+    outPair[1] = 0;
+    reinterpret_cast<sub_c25a540_rax*>(savedObj1)->data[0] = xmm0_0; // movups [rax], xmm0
+    reinterpret_cast<sub_c25a540_rax*>(savedObj1)->data[1] = xmm0_1;
+    sub_c25a540_rcx* rdi = reinterpret_cast<sub_c25a540_rcx*>(
+        reinterpret_cast<sub_c25a540_rax*>(savedObj1)->data[1]);
+    releaseObject(rdi);
 
-    // rax = savedObj1 = obj1+0x10
-    sub_c25a540_rax* obj1_plus10 = savedObj1;
-    __m128 xmm0 = *reinterpret_cast<__m128*>(reinterpret_cast<uintptr_t>(&stack_cookie) + 0x10);  // rbp+0x40
-    *reinterpret_cast<__m128*>(reinterpret_cast<uintptr_t>(&stack_cookie) + 0x10) = zero_xmm;  // zero rbp+0x40
+    // 0xc25a764..0xc25a798: blocks 20-23 - [rbp+0x48] is outPair[1], zeroed above:
+    // provably 0, so these cleanup blocks are not taken.
 
-    // [rax+8] = obj1+0x18 -> this is in f10[1] area (f10 at 0x10, two uint64_t = 0x10-0x1f)
-    // So obj1+0x18 = f10[1] which is a uint64_t, treated as RefCountedBase*
-    sub_c25a540_rcx* ref_from_obj1 = *reinterpret_cast<sub_c25a540_rcx**>(reinterpret_cast<uintptr_t>(obj1_plus10) + 8);
+    // 0xc25a798..0xc25a7cc: blocks 24-27 - release obj1
+    rdi = reinterpret_cast<sub_c25a540_rcx*>(obj1);
+    releaseObject(rdi);
 
-    // Store xmm0 at [rax] = obj1+0x10 (f10[0] and f10[1])
-    *reinterpret_cast<__m128*>(obj1_plus10) = xmm0;
+    // 0xc25a7cc..0xc25a7ec: blocks 28-29 - tempPtr is null: not taken.
 
-    if (!ref_from_obj1) {
-        goto L_0xc25a764;
-    }
-
-    // 0xc25a739..0xc25a73f: basic block 17
-    // 0xc25a739  lock dec dword ptr [rdi+8]
-    // 0xc25a73d  jne short 0xC25A764
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a764
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a73f
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_from_obj1->f8)) != 0) {
-        goto L_0xc25a764;
-    }
-
-    // 0xc25a73f..0xc25a754: basic block 18
-    // 0xc25a73f  mov rax,[rdi]
-    // 0xc25a742  mov rax,[rax]
-    // 0xc25a745  mov rcx,rdi
-    // 0xc25a748  call qword ptr [0xF99FFA0]
-    // 0xc25a74e  lock dec dword ptr [rdi+0xC]
-    // 0xc25a752  jne short 0xC25A764
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a764
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a754
-
-    // Call vtable slot 0 (destructor) on ref_from_obj1
-    dtor = *reinterpret_cast<DestructorFn*>(ref_from_obj1->f0);
-    dtor(ref_from_obj1, 0);
-
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_from_obj1->fc)) != 0) {
-        goto L_0xc25a764;
-    }
-
-    // 0xc25a754..0xc25a764: basic block 19
-    // 0xc25a754  mov rax,[rdi]
-    // 0xc25a757  mov rax,[rax+8]
-    // 0xc25a75b  mov rcx,rdi
-    // 0xc25a75e  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xc25a764
-
-    // Call vtable slot 1 (deleting destructor) on ref_from_obj1
-    deleting_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(ref_from_obj1->f0) + 8);
-    deleting_dtor(ref_from_obj1, 1);
-
-L_0xc25a764:
-    // 0xc25a764..0xc25a76d: basic block 20
-    // 0xc25a764  mov rdi,[rbp+0x48]
-    // 0xc25a768  test rdi,rdi
-    // 0xc25a76b  je short 0xC25A798
-    // -> if ? == 0 goto L_0xc25a798
-    // -> if ? != 0 goto L_0xc25a76d
-
-    // [rbp+0x48] = f48 (uint64_t) - upper 8 bytes of xmm storage at rbp+0x40
-    // But we zeroed rbp+0x40 at 0xc25a729, so f48 = 0
-    sub_c25a540_rcx* ref_from_xmm = *reinterpret_cast<sub_c25a540_rcx**>(reinterpret_cast<uintptr_t>(&stack_cookie) + 0x18);  // rbp+0x48
-    if (!ref_from_xmm) {
-        goto L_0xc25a798;
-    }
-
-    // 0xc25a76d..0xc25a773: basic block 21
-    // 0xc25a76d  lock dec dword ptr [rdi+8]
-    // 0xc25a771  jne short 0xC25A798
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a798
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a773
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_from_xmm->f8)) != 0) {
-        goto L_0xc25a798;
-    }
-
-    // 0xc25a773..0xc25a788: basic block 22
-    // 0xc25a773  mov rax,[rdi]
-    // 0xc25a776  mov rax,[rax]
-    // 0xc25a779  mov rcx,rdi
-    // 0xc25a77c  call qword ptr [0xF99FFA0]
-    // 0xc25a782  lock dec dword ptr [rdi+0xC]
-    // 0xc25a786  jne short 0xC25A798
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a798
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a788
-    dtor = *reinterpret_cast<DestructorFn*>(ref_from_xmm->f0);
-    dtor(ref_from_xmm, 0);
-
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_from_xmm->fc)) != 0) {
-        goto L_0xc25a798;
-    }
-
-    // 0xc25a788..0xc25a798: basic block 23
-    // 0xc25a788  mov rax,[rdi]
-    // 0xc25a78b  mov rax,[rax+8]
-    // 0xc25a78f  mov rcx,rdi
-    // 0xc25a792  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xc25a798
-    deleting_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(ref_from_xmm->f0) + 8);
-    deleting_dtor(ref_from_xmm, 1);
-
-L_0xc25a798:
-    // 0xc25a798..0xc25a7a1: basic block 24
-    // 0xc25a798  mov rdi,[rbp+0x30]
-    // 0xc25a79c  test rdi,rdi
-    // 0xc25a79f  je short 0xC25A7CC
-    // -> if ? == 0 goto L_0xc25a7cc
-    // -> if ? != 0 goto L_0xc25a7a1
-
-    // [rbp+0x30] = f28[1] = obj2
-    sub_c25a540_rcx* ref_obj2 = reinterpret_cast<sub_c25a540_rcx*>(obj2);
-    if (!ref_obj2) {
-        goto L_0xc25a7cc;
-    }
-
-    // 0xc25a7a1..0xc25a7a7: basic block 25
-    // 0xc25a7a1  lock dec dword ptr [rdi+8]
-    // 0xc25a7a5  jne short 0xC25A7CC
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a7cc
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a7a7
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_obj2->f8)) != 0) {
-        goto L_0xc25a7cc;
-    }
-
-    // 0xc25a7a7..0xc25a7bc: basic block 26
-    // 0xc25a7a7  mov rax,[rdi]
-    // 0xc25a7aa  mov rax,[rax]
-    // 0xc25a7ad  mov rcx,rdi
-    // 0xc25a7b0  call qword ptr [0xF99FFA0]
-    // 0xc25a7b6  lock dec dword ptr [rdi+0xC]
-    // 0xc25a7ba  jne short 0xC25A7CC
-    // -> if (Dec ?, ?) != 0 goto L_0xc25a7cc
-    // -> if (Dec ?, ?) == 0 goto L_0xc25a7bc
-    dtor = *reinterpret_cast<DestructorFn*>(ref_obj2->f0);
-    dtor(ref_obj2, 0);
-
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&ref_obj2->fc)) != 0) {
-        goto L_0xc25a7cc;
-    }
-
-    // 0xc25a7bc..0xc25a7cc: basic block 27
-    // 0xc25a7bc  mov rax,[rdi]
-    // 0xc25a7bf  mov rax,[rax+8]
-    // 0xc25a7c3  mov rcx,rdi
-    // 0xc25a7c6  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xc25a7cc
-    deleting_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(ref_obj2->f0) + 8);
-    deleting_dtor(ref_obj2, 1);
-
-L_0xc25a7cc:
-    // 0xc25a7cc..0xc25a7d5: basic block 28
-    // 0xc25a7cc  mov rcx,[rbp+0x20]
-    // 0xc25a7d0  test rcx,rcx
-    // 0xc25a7d3  je short 0xC25A7EC
-    // -> if ? == 0 goto L_0xc25a7ec
-    // -> if ? != 0 goto L_0xc25a7d5
-
-    // [rbp+0x20] = tempPtr (set to nullptr at L_0xc25a6bb)
-    sub_c25a540_rcx* final_temp = tempPtr;
-    if (!final_temp) {
-        goto L_0xc25a7ec;
-    }
-
-    // 0xc25a7d5..0xc25a7ec: basic block 29
-    // 0xc25a7d5  lea rax,[rbp-0x18]
-    // 0xc25a7d9  cmp rcx,rax
-    // 0xc25a7dc  setne dl
-    // 0xc25a7df  mov rax,[rcx]
-    // 0xc25a7e2  mov rax,[rax+0x20]
-    // 0xc25a7e6  call qword ptr [0xF99FFA0]
-    // -> if fallthrough goto L_0xc25a7ec
-
-    // Compare tempPtr with &tempPtr (tempPtr_addr)
-    if (final_temp != *tempPtr_addr) {  // always true since tempPtr_addr = &tempPtr
-        vec_dtor = *reinterpret_cast<DestructorFn*>(reinterpret_cast<uintptr_t>(final_temp->f0) + 0x20);
-        vec_dtor(final_temp, 1);
-    }
-
-L_0xc25a7ec:
-    // 0xc25a7ec..0xc25a80a: basic block 30
-    // 0xc25a7ec  movaps xmm0,[rbp+0x50]
-    // 0xc25a7f0  movups [rsi],xmm0
-    // 0xc25a7f3  mov rax,rsi
-    // 0xc25a7f6  movaps xmm6,[rbp+0x70]
-    // 0xc25a7fa  add rsp,0x108
-    // 0xc25a801  pop rbx
-    // 0xc25a802  pop rdi
-    // 0xc25a803  pop rsi
-    // 0xc25a804  pop r14
-    // 0xc25a805  pop r15
-    // 0xc25a808  pop rbp
-    // 0xc25a809  ret
-    // -> (fall-through / ret / end)
-
-    // [rbp+0x50] = savedObj1 = obj1+0x10 (f10 area)
-    // Copy 16 bytes from obj1+0x10 to output (rsi)
-    *reinterpret_cast<__m128*>(output) = *reinterpret_cast<__m128*>(savedObj1);
-
-    // Restore xmm6 from rbp+0x70 (saved_xmm6)
-    // (In C++ we don't need to restore xmm6 explicitly as it's callee-saved and we didn't modify it in a way the compiler doesn't know)
+    // 0xc25a7ec..0xc25a80a: block 30 - return
+    output->out_value[0] = reinterpret_cast<sub_c25a540_rax*>(savedObj1)->data[0];
+    output->out_value[1] = reinterpret_cast<sub_c25a540_rax*>(savedObj1)->data[1];
 
     return output;
 }
 
 } // namespace native::helpers
+
+// offsetof static_assert layout checks live in sub_c25a540.h (static_assert).

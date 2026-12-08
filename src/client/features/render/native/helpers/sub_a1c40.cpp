@@ -127,8 +127,9 @@ uintptr_t sub_a1c40(void* a0, void* a1) {
     vtable = *reinterpret_cast<void**>(gdata);             // mov rax,[rcx]
     slot1 = *reinterpret_cast<void**>(                     // mov rax,[rax+8]
         reinterpret_cast<char*>(vtable) + 8);
-    rdi = reinterpret_cast<AllocFn>(slot1)(gdata, 0x80);   // call qword ptr [0xF99FFA0] with edx=0x80
-    rbx = rdi;                                             // mov rbx,rax
+    // the 2nd allocator result goes into rbx; rdi (1st alloc result) is preserved, per the listing
+    // (0xa1c80 mov rdi,rax / 0xa1ce3 mov rbx,rax: rdi is not clobbered by the 2nd call).
+    rbx = reinterpret_cast<AllocFn>(slot1)(gdata, 0x80);   // call qword ptr [0xF99FFA0] with edx=0x80 -> rbx
     if (rbx == nullptr) goto L_0xa1d97;
     goto L_0xa1cef;
 

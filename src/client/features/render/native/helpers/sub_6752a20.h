@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // State layouts for sub_6752a20 ([0x6752a20, 0x6752c0b)), Minecraft 1.26.62.01.
@@ -91,7 +93,7 @@ static_assert(sizeof(sub_6752a20_entry) >= 0x41, "sub_0x6752a20 entry sizeof low
 
 // x64 Microsoft ABI: rcx = out matrix (returned in rax), rdx = src matrix
 // (early-exit path only), r8 = input state. Reads game constants at
-// 0xF0FF280 (k1[1]), 0xF0922E0 (k2[3]), 0xEEC8060 (c), 0xF092AF0 (k4[2]).
+// 0xF0FF280 (k1), 0xF0922E0 (k2), 0xEEC8060 (c), 0xF092AF0 (k4).
 float* sub_6752a20(float* out, const float* src, const sub_6752a20_a2* a2);
 
 } // namespace native::helpers

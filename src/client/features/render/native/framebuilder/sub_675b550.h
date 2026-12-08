@@ -12,11 +12,15 @@
 //   this+0x18 : vector._Mylast  (R, current end pointer)
 //   this+0x20 : vector._Myend   (R, capacity end)
 // FrameEntry is 0x58 bytes; the appended entry is:
-//   +0x00..0x0F: 16 bytes from data section RVA 0xF2BE858 (VA 0x152BE858)
-//   +0x10..0x1F: 16 bytes from data section RVA 0xF2BE868 (VA 0x152BE868)
+//   +0x00..0x0F: 16 bytes from data section RVA 0xF2BE858 (VA = imageBase + 0xF2BE858)
+//   +0x10..0x1F: 16 bytes from data section RVA 0xF2BE868 (VA = imageBase + 0xF2BE868)
 //   +0x50:       byte 0
 // When the buffer is full the original calls sub_b0ad0 (STL vector growth /
-// push_back, class stl boundary) which is replaced by std::vector::push_back.
+// push_back, class stl boundary, docs/data/native_boundary.tsv line 41).
+// The lift calls sub_b0ad0 through a native::boundary wrapper with
+// (RCX=&vector, RDX=_Mylast, R8=&entry) so it behaves identically to the
+// original (sub_b0ad0 allocates via sub_eea6040, copies elements, frees the
+// old buffer via sub_9bc830, and updates _Myfirst/_Mylast/_Myend).
 // Returns 'this' (RAX).
 //
 // The function also contains unreachable dead code: a post-growth block that
@@ -41,9 +45,10 @@ struct FrameEntry {
 };
 static_assert(sizeof(FrameEntry) == kEntrySize, "sub_675b550: FrameEntry size is 0x58");
 
-// Data-section constants (16 bytes each, image base 0x140000000 -> VA = RVA + 0x140000000) [V]
-static constexpr std::uintptr_t kDataF2BE858 = 0x152BE858ULL; // [data_f2be858], copied to entry+0x00
-static constexpr std::uintptr_t kDataF2BE868 = 0x152BE868ULL; // [data_f2be868], copied to entry+0x10
+// Data-section RVAs used to build the default entry [V: 0x675b56c/0x675b577 movups from [0xF2BE868]/[0xF2BE858]]
+// Actual VA = native::imageBase() + RVA (read via native::gameData<std::uint8_t>(rva) in the .cpp).
+static constexpr std::uint32_t kDataRvaF2BE858 = 0xF2BE858; // copied to entry+0x00
+static constexpr std::uint32_t kDataRvaF2BE868 = 0xF2BE868; // copied to entry+0x10
 
 // Failure-handler data slot for the unreachable stack-cookie path [V: 0x675b611 call qword ptr [0xF9A8C78]]
 static constexpr std::uintptr_t kFailureHandlerSlot = 0x159A8C78ULL;

@@ -372,8 +372,7 @@ L_0xbb7faf8:
     cp16_ptr(s, kSlot_0x6F8, rbx + 0x10);
 
     // 0xbb7fbd4  mov rcx,[0x1233E1A8]        ; [data_1233e1a8]
-    rcx = imageBase() + kData_1233E1A8;
-    // 0xbb7fbdb  mov rax,[rcx]
+    rcx = rd64_addr(imageBase(), kData_1233E1A8);    // 0xbb7fbdb  mov rax,[rcx]
     rax = rd64_addr(rcx, 0);
     // 0xbb7fbde  mov rax,[rax+8]
     rax = rd64_addr(rax, 8);
@@ -526,8 +525,7 @@ L_0xbb7fcb7:
     // 0xbb7fd2d  cmovae rsi,rdx
     if (rdx >= 0x17) esi32 = static_cast<std::uint32_t>(rdx);
     // 0xbb7fd31  mov rcx,[0x1233E1A8]        ; [data_1233e1a8]
-    rcx = imageBase() + kData_1233E1A8;
-    // 0xbb7fd38  mov rax,[rcx]
+    rcx = rd64_addr(imageBase(), kData_1233E1A8);    // 0xbb7fd38  mov rax,[rcx]
     rax = rd64_addr(rcx, 0);
     // 0xbb7fd3b  mov rax,[rax+8]
     rax = rd64_addr(rax, 8);
@@ -696,8 +694,7 @@ L_0xbb7fdfb:
     // 0xbb7fe8c  add r15,0x27
     r15 += 0x27;
     // 0xbb7fe90  mov rcx,[0x1233E1A8]        ; [data_1233e1a8]
-    rcx = imageBase() + kData_1233E1A8;
-    // 0xbb7fe97  mov rax,[rcx]
+    rcx = rd64_addr(imageBase(), kData_1233E1A8);    // 0xbb7fe97  mov rax,[rcx]
     rax = rd64_addr(rcx, 0);
     // 0xbb7fe9a  mov rax,[rax+8]
     rax = rd64_addr(rax, 8);
@@ -729,8 +726,7 @@ L_0xbb7feb4:                               // cold-entry from bb804e6 (not in ch
 
 L_0xbb7fec5:
     // 0xbb7fec5  mov rcx,[0x1233E1A8]        ; [data_1233e1a8]
-    rcx = imageBase() + kData_1233E1A8;
-    // 0xbb7fecc  mov rax,[rcx]
+    rcx = rd64_addr(imageBase(), kData_1233E1A8);    // 0xbb7fecc  mov rax,[rcx]
     rax = rd64_addr(rcx, 0);
     // 0xbb7fecf  mov rax,[rax+8]
     rax = rd64_addr(rax, 8);

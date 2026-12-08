@@ -2,6 +2,19 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2a4150.h"
 
+// sub_e935700 is declared in namespace native (sub_e935700.h); it forwards RCX to sub_392960.
+// Signature recovered from its header: void sub_e935700(std::uint64_t rcx, std::uint64_t rdx).
+// It is a lift-set callee (thunk to sub_392960), called directly through its native symbol.
+namespace native {
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
+}
+
+// sub_67577c0 is the other lift-set callee (unit X4.67577c0), declared in its header.
+// Signature: uintptr_t sub_67577c0(void* self).
+namespace native::helpers {
+uintptr_t sub_67577c0(void* self);
+}
+
 
 namespace native::helpers {
 
@@ -23,8 +36,12 @@ LIFT_FN(sub_c2a4150, "sub_c2a4150", 0xc2a4150, sub_c2a4150, nullptr);
 // Ranges: every instruction of [0xc2a4150, 0xc2a4282) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-extern "C" void sub_e935700(uint64_t a0, uint64_t a1, void* a2, void* a3);
-extern "C" void sub_67577c0(void* a0);
+// sub_e935700 is declared in namespace native (sub_e935700.h); it forwards RCX to sub_392960.
+// Signature recovered from its header: void sub_e935700(std::uint64_t rcx, std::uint64_t rdx).
+// It is a lift-set callee (thunk to sub_392960), called directly through its native symbol.
+
+// sub_67577c0 is the other lift-set callee (unit X4.67577c0), declared in its header.
+// Signature: uintptr_t sub_67577c0(void* self).
 
 // Layout assertions for all dereferenced base-register structs (offsets match the listing).
 static_assert(offsetof(sub_c2a4150_rdx, f10) == 0x10, "rdx+0x10");
@@ -48,9 +65,9 @@ static_assert(sizeof(sub_c2a4150_rdi) >= 0x18, "rdi sizeof");
 static_assert(offsetof(sub_c2a4150_rsp, f20) == 0x20, "rsp+0x20");
 static_assert(sizeof(sub_c2a4150_rsp) >= 0x28, "rsp sizeof");
 
-uintptr_t sub_c2a4150(void* self) {
-    // State machine lifting blocks 0..15 of [0xc2a4150, 0xc2a4282).
-    // No gotos: each block is a case that sets `pc` to fall into the next case.
+uintptr_t sub_c2a4150(void* self, void* arg2) {
+    // State machine lifting blocks 0..16 of [0xc2a4150, 0xc2a4282).
+    // Each case is one basic block; `pc` selects the next block.
     uint32_t pc = 0;
 
     // Block-local state carried across cases.
@@ -68,7 +85,7 @@ uintptr_t sub_c2a4150(void* self) {
         case 0: { // 0xc2a4150..0xc2a4162: basic block 0
                   // push r14 / push rsi / push rdi / push rbx / sub rsp,0x28
                   // test rdx,rdx ; je 0xC2A425E
-            if (self == nullptr) { pc = 15; break; }
+            if (arg2 == nullptr) { pc = 15; break; }
             pc = 1; break;
         }
 
@@ -106,7 +123,7 @@ uintptr_t sub_c2a4150(void* self) {
         case 5: { // 0xc2a41a0..0xc2a41ba: basic block 5
                   // lea rdi,[rsi+0x298] ; call 0xE935700 ; xorps xmm0,xmm0
                   // movups [rdi],xmm0 ; mov qword ptr [rdi+0x10],0
-            sub_e935700(0, 0, rdi, nullptr);
+            sub_e935700(0, 0);
             rdi->f0[0] = 0;
             rdi->f0[1] = 0;
             rdi->f10 = 0;
@@ -129,7 +146,7 @@ uintptr_t sub_c2a4150(void* self) {
 
         case 8: { // 0xc2a41e0..0xc2a41ed: basic block 8
                   // mov edx,0x28 ; mov rcx,rdi ; call 0xE935700
-            sub_e935700(0x28, 0, rdi, nullptr);
+            sub_e935700(0x28, 0);
             pc = 9; break;
         }
 
@@ -180,14 +197,21 @@ uintptr_t sub_c2a4150(void* self) {
                    // mov rcx,[rsi+0x288] ; mov edx,0x28 ; call 0xE935700
                    // lea rcx,[rsi+0x10] ; call 0x67577c0
                    // mov edx,0x2C0 ; mov rcx,rsi ; jmp 0xE935700
-            sub_e935700(0x28, 0, rdxx->f288, nullptr);
+            sub_e935700(0x28, 0);
             sub_67577c0(&rdxx->f10);
-            sub_e935700(0x2C0, 0, self, nullptr);
+            sub_e935700(0x2C0, 0);
             return 0;
         }
 
         case 15: { // 0xc2a425e..0xc2a4268: basic block 15
                    // add rsp,0x28 ; pop rbx / pop rdi / pop rsi / pop r14 ; ret
+            return 0;
+        }
+
+        case 16: { // 0xc2a4268..0xc2a4281: basic block 16 (error path)
+                   // mov qword ptr [rsp+0x20],0 ; xor ecx,ecx ; xor edx,edx ; xor r8d,r8d ; xor r9d,r9d
+                   // call qword ptr [0xF9A8C78] ; int3
+            sub_e935700(0x28, 0);
             return 0;
         }
 

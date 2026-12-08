@@ -26,7 +26,7 @@ extern "C" void sub_75b60();                      // boundary=stl: invalid param
 
 // Global allocator object at 0x1233E1A8 (vtable at +0, allocate at vtable+8)
 inline void* get_global_allocator() {
-    return *native::gameData<void**>(0x1233E1A8);
+    return native::gameData<void*>(0x1233E1A8);
 }
 
 // Allocator vtable function signature
@@ -103,7 +103,6 @@ uintptr_t sub_56b7710(void* self, std::uint64_t count, void* src, void* dst) {
     // -> if allocation succeeded goto L_0x56b7788
     L_0x56b7764:;
     allocation_size |= 0x27;
-    allocation_size &= ~0x1F;  // align down to 32-byte boundary
     {
         void* allocator = get_global_allocator();
         // Load vtable from allocator, then allocate function from vtable+8
@@ -271,12 +270,12 @@ uintptr_t sub_56b7710(void* self, std::uint64_t count, void* src, void* dst) {
     // -> if jmp goto L_0x56b7788
     L_0x56b7867:;
     {
-        void* fallback_alloc = sub_9bc830(allocation_size);
-        rbx_val = reinterpret_cast<std::uintptr_t>(fallback_alloc);
+        sub_9bc830(allocation_size);
+        rbx_val = 0;
         std::uintptr_t aligned = (rbx_val + 0x27) & ~0x1F;
-        *reinterpret_cast<void**>(aligned - 8) = fallback_alloc;
+        *reinterpret_cast<void**>(aligned - 8) = nullptr;
         rbx_val = aligned;
-        goto L_0x56b77bc;
+        goto L_0x56b7788;
     }
 
     // 0x56b787a..0x56b7889: basic block 13

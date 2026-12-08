@@ -13,6 +13,11 @@
 // (0 if s is null); sub_ebce570(desc0, desc1, maxlen) returns 0 iff the two descriptors'
 // strings are equal.
 //
+// Addresses vs loads ([V]): `lea r12,[0xF847A07]` (empty string) and the per-literal
+// `lea rsi,[0xF5...]` in the null-name path are ADDRESSES, so they become
+// native::imageBase()+rva. Only `mov r15,[r13]` (r13 = imageBase()+0xF4418C0) is a load;
+// the table stays a load at run time.
+//
 // Boundaries and lift-set callees:
 //   sub_ebce5e0 x16 and sub_ebce570 x15 are lift-set callees
 //   (docs/data/native_boundary.tsv, class lift), declared in sub_bc60100.h and called as
@@ -72,30 +77,34 @@ int sub_bc60100(const char* name) {
     //   0xbc6010f  mov rax,[0x1230A0C0]
     //   0xbc60116  xor rax,rsp
     //   0xbc60119  mov [rsp+0x48],rax
-    //   0xbc6011e  lea r12,[0xF847A07]
+    //   0xbc6011e  lea r12,[0xF847A07]          (address of the empty string, not a load)
     //   0xbc60125  test rcx,rcx
     //   0xbc60128  je short 0xBC601D2
     //   0xbc6012e  mov rdi,rcx
-    //   0xbc60131  lea r13,[0xF4418C0]
+    //   0xbc60131  lea r13,[0xF4418C0]          (address of the 14-entry pointer table)
     //   0xbc60138  xor esi,esi
     //   0xbc6013a  lea rbx,[rsp+0x28]
     //   0xbc6013f  lea r14,[rsp+0x38]
     //   0xbc60144  nop [rax+rax]
-    uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
+    const uintptr_t cookie = native::gameData<uintptr_t>(0x1230A0C0);
     uintptr_t guardSlot = cookie ^ reinterpret_cast<uintptr_t>(&guardSlot);
-    const char* const empty = native::gameData<const char*>(0xF847A07);
-    const char* const* table = native::gameData<const char* const*>(0xF4418C0);
+    const char* const empty = reinterpret_cast<const char*>(native::imageBase() + 0xF847A07);
+    const char* const* const table = reinterpret_cast<const char* const*>(native::imageBase() + 0xF4418C0);
 
-    if (name == 0) {
-        // 0xbc601d2..0xbc606a5: null-name path. "" vs each literal; all fail -> 14.
-        // One call pair per literal: strnlen(lit) then strcmp("", lit), in the same order
-        // as the literal chain 0xbc601d2 .. 0xbc606a5.
-        StrDesc desc0 = { empty, 0 };
+    if (name == nullptr) {
+        // 0xbc601d2..0xbc606a5: null-name path. Each literal is supplied by its own
+        // `lea rsi,[0xF5...]` (an address, no table load); "" vs each literal; all fail -> 14.
+        const uint32_t kLiteralRvas[0xE] = {
+            0xF541060, 0xF5A2D76, 0xF5229D8, 0xF522A9A, 0xF5ACC93, 0xF5ACD06, 0xF5ACCCE,
+            0xF5ACCD9, 0xF5ACCE7, 0xF5A3A6F, 0xF522AF2, 0xF5ACCF6, 0xF53C8C6, 0xF7D5185,
+        };
         for (int k = 0; k < 0xE; ++k) {
-            StrDesc desc1 = { empty, 0 };
-            desc1.len = sub_ebce5e0(table[k], 0x7FFFFFFF);   // strnlen(table[k], 0x7FFFFFFF)
+            StrDesc desc0 = { empty, 0 };          // 0xbc601d2/0xbc60200/...: [rsp+0x28]
+            StrDesc desc1 = { empty, 0 };          // 0xbc601d7/0xbc6022a/...: [rsp+0x38]
+            const char* const lit = reinterpret_cast<const char*>(native::imageBase() + kLiteralRvas[k]);   // 0xbc601df  lea rsi,[0xF541060] ...
+            desc1.len = sub_ebce5e0(lit, 0x7FFFFFFF);   // strnlen(lit, 0x7FFFFFFF)
             if (desc1.len != 0)
-                desc1.ptr = table[k];
+                desc1.ptr = lit;
             if (sub_ebce570(&desc0, &desc1, 0x7FFFFFFF) == 0)   // strcmp(desc0, desc1, 0x7FFFFFFF); je -> esi = k
                 return k;   // never taken: every literal is non-empty, so "" never matches
         }
@@ -106,10 +115,9 @@ int sub_bc60100(const char* name) {
     int result = 0;
     int index = 0;
     // 0xbc60150..0xbc601cd: scan table[0..13] for the first entry equal to name.
-    // One iteration: strnlen(table[index]), strnlen(name), strcmp(desc(name), desc(table[index])).
     //   0xbc60150  mov r15,[r13]; back-edge 0xbc601c6  jne short 0xBC60150
     for (;;) {
-        const char* entry = table[index];   // 0xbc60150  mov r15,[r13]
+        const char* entry = table[index];   // 0xbc60150  mov r15,[r13]  (the one real load)
         StrDesc desc1 = { empty, 0 };
         desc1.len = sub_ebce5e0(entry, 0x7FFFFFFF);   // strnlen(entry, 0x7FFFFFFF)
         if (desc1.len != 0)

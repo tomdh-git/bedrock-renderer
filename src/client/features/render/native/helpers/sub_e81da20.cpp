@@ -236,9 +236,8 @@ L_0xe81dd5e:                                            // 0xe81dd5e  mov rcx,[r
 
 L_0xe81dd99:                                            // 0xe81dd99  lea rdi,[rsi+0x2250]
     rdi = reinterpret_cast<uint8_t*>(self) + 0x2250;
-    // 0xe81dda0  call 0xE935700   (rcx = [f2250-8] via block 21/22, or f2250 via block-20 jb path)
-    rax = reinterpret_cast<uintptr_t>(
-        native::sub_e935700(reinterpret_cast<void*>(rcx))); // 0xe81dda0
+    // 0xe81dda0  call 0xE935700   (rcx = [f2250-8] via block 21/22, or f2250 via block-20 jb path; rdx = size or size+0x27)
+    native::sub_e935700(static_cast<std::uint64_t>(rcx), rdx); // 0xe81dda0; sub_e935700 returns void (tail jump to sub_392960)
     // 0xe81dda5  xorps xmm0,xmm0 ; movups [rdi],xmm0 ; mov qword ptr [rdi+0x10],0
     *reinterpret_cast<uintptr_t*>(rdi + 0x00) = 0;      // f2250 = 0
     *reinterpret_cast<uintptr_t*>(rdi + 0x08) = 0;      // f2258 = 0
@@ -270,8 +269,7 @@ L_0xe81ddf6:
     // 0xe81ddf6  add rsi,0x28   (rsi -> &s->f28) ; call sub_e935700(rcx)
     {
         uint8_t* const rsi = reinterpret_cast<uint8_t*>(self) + 0x28;
-        rax = reinterpret_cast<uintptr_t>(
-            native::sub_e935700(reinterpret_cast<void*>(rcx))); // 0xe81ddfa
+        native::sub_e935700(static_cast<std::uint64_t>(rcx), rdx); // 0xe81ddfa; sub_e935700 returns void (tail jump to sub_392960)
         // 0xe81ddff  xorps xmm0,xmm0 ; movups [rsi],xmm0 ; mov qword ptr [rsi+0x10],0
         *reinterpret_cast<uintptr_t*>(rsi + 0x00) = 0;  // f28 = 0
         *reinterpret_cast<uintptr_t*>(rsi + 0x08) = 0;  // f30 = 0

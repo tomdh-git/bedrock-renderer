@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // State layout for sub_c4bba0 ([0xc4bba0, 0xc4be6a)).
@@ -7,7 +9,7 @@ namespace native::helpers {
 // the observed usage. Each struct is packed so offsetof() matches the observed
 // offset exactly; sizeof is a lower bound (the real object may be larger).
 
-// Output pair written through self/out ([rsp+0x40]): {first, second}.
+// Output pair written through out ([rsp+0x40]): {first, second}.
 // 0xc4be52 writes 8 bytes at +0x00, 0xc4be55 writes 8 bytes at +0x08.
 #pragma pack(push, 1)
 struct sub_c4bba0_out {
@@ -20,11 +22,11 @@ struct sub_c4bba0_out {
 // buf holds a heap pointer when cap >= 0x10, otherwise inline bytes at &buf.
 #pragma pack(push, 1)
 struct sub_c4bba0_keyobj {
-    std::uint64_t key;     // +0x00: 8-byte R  (0xc4bbf3:R)
-    std::uint64_t buf;     // +0x08: 8-byte R  (0xc4bbe0:R, 0xc4bbe6:R)
+    std::uint64_t key;      // +0x00: 8-byte R  (0xc4bbf3:R)
+    std::uint64_t buf;      // +0x08: 8-byte R  (0xc4bbe0:R, 0xc4bbe6:R)
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 no observed access
-    std::uint64_t len;     // +0x18: 8-byte R  (0xc4bbfb:R)
-    std::uint64_t cap;     // +0x20: 8-byte R  (0xc4bbd9:R)
+    std::uint64_t len;      // +0x18: 8-byte R  (0xc4bbfb:R)
+    std::uint64_t cap;      // +0x20: 8-byte R  (0xc4bbd9:R)
 };
 #pragma pack(pop)
 
@@ -32,11 +34,11 @@ struct sub_c4bba0_keyobj {
 // buf holds a heap pointer when cap >= 0x10, otherwise inline bytes at &buf.
 #pragma pack(push, 1)
 struct sub_c4bba0_rec {
-    std::uint64_t key;     // +0x00: 8-byte R  (0xc4bc3e:R, 0xc4bd20:R)
-    std::uint64_t buf;     // +0x08: 8-byte R  (0xc4bc50:R, 0xc4bc70:R, 0xc4bd31:R, 0xc4bd40:R)
+    std::uint64_t key;      // +0x00: 8-byte R  (0xc4bc3e:R, 0xc4bd20:R)
+    std::uint64_t buf;      // +0x08: 8-byte R  (0xc4bc50:R, 0xc4bc70:R, 0xc4bd31:R, 0xc4bd40:R)
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 no observed access
-    std::uint64_t len;     // +0x18: 8-byte R  (0xc4bc74:R, 0xc4bd45:R)
-    std::uint64_t cap;     // +0x20: 8-byte R  (0xc4bc49:R, 0xc4bd29:R)
+    std::uint64_t len;      // +0x18: 8-byte R  (0xc4bc74:R, 0xc4bd45:R)
+    std::uint64_t cap;      // +0x20: 8-byte R  (0xc4bc49:R, 0xc4bd29:R)
 };
 #pragma pack(pop)
 
@@ -79,6 +81,6 @@ static_assert(sizeof(sub_c4bba0_rsp) >= 0x48, "sub_c4bba0 rsp sizeof lower bound
 // sub_eec6eb0 is an IAT tail-forwarder (0xeec6eb0 jmp qword ptr [0xF9A8A90]); it is
 // neither in the lift set nor in native_boundary.tsv. Call it directly as
 // native::sub_eec6eb0(ptr1, ptr2, num) returning int (memcmp-compatible).
-uintptr_t sub_c4bba0(void* self, void* a1, void* a2, void* a3);
+uintptr_t sub_c4bba0(void* out, void* array_base, void* array_end, void* keyobj);
 
 } // namespace native::helpers

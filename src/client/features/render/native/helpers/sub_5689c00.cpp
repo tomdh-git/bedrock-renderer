@@ -87,10 +87,10 @@ FrameGraphNode** sub_5689c00(FrameGraphNode** output_result, FrameGraphNode* inp
     u_rbx = reinterpret_cast<uintptr_t>(input_begin);
     u_rsi = reinterpret_cast<uintptr_t>(output_result);
     u_rax = u_rdi - u_rbx;            // bytes
-    u_rax >>= 3;                      // slots (8-byte units)
+    u_rax = static_cast<uintptr_t>(static_cast<std::int64_t>(u_rax) >> 3);  // sar rax,3
     u_rcx = 0xAAAAAAAAAAAAAAABULL;
     u_rcx = u_rcx * u_rax;            // magic multiply
-    u_rcx >>= 1;                      // divide by 3 (slots)
+    u_rcx = static_cast<uintptr_t>(static_cast<std::int64_t>(u_rcx) >> 1);  // sar rcx,1
     u_r15 = u_rcx * 3;                // partition size in slots (rounded to mult of 3)
     u_r14 = u_rbx + u_r15 * 8;        // begin + partition bytes
     u_r8 = u_rdi - 24;                // end - one element

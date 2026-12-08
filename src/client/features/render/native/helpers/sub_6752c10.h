@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6752c10, reverse-engineered from the disassembly
@@ -80,8 +83,9 @@ static_assert(offsetof(sub_6752c10_rbx, f10) == 0x10, "sub_0x6752c10 rbx+0x10 fi
 static_assert(offsetof(sub_6752c10_rbx, f14) == 0x14, "sub_0x6752c10 rbx+0x14 field");
 static_assert(sizeof(sub_6752c10_rbx) >= 0x18, "sub_0x6752c10 rbx sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - return in XMM0 (float), args: rdx=a1, r8=a2
-// 0x6752c10  push r14; 0x6752c12  push rsi; 0x6752c13  push rdi; 0x6752c14  push rbx
-float sub_6752c10(sub_6752c10_rdx* a1, sub_6752c10_r8* a2);
+// Signature (x64 Microsoft ABI). The game's function reads a1 from RDX and a2 from R8
+// (see listing: cmp [rdx+0x40], [r8+0xA70], ...), so the first parameter is a pad
+// received in RCX, a1 arrives in RDX and a2 arrives in R8.
+float sub_6752c10(void* pad, sub_6752c10_rdx* a1, sub_6752c10_r8* a2);
 
 } // namespace native::helpers

@@ -43,14 +43,25 @@ static_assert(offsetof(sub_bcc38e0_r10, data_e8) == 0xe8, "sub_0xbcc38e0 r10+0xe
 static_assert(offsetof(sub_bcc38e0_r10, f0f8) == 0xf8, "sub_0xbcc38e0 r10+0xf8 field");
 static_assert(sizeof(sub_bcc38e0_r10) >= 0xf9, "sub_0xbcc38e0 r10 sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): first arg rcx (self/this pointer), second rdx, third r8, fourth r9.
-// sub_bcc3fa0(rcx, &local[0x30], [rsp+0x28], [rsp+0x20]); sub_bcc4150(&local[0x30], [rsp+0x28], [rsp+0x20]).
-// return type uintptr_t; return value set only on failure paths (sub_78ed0 / sub_b432e0 results), success path returns via ret with eax already 0.
-extern "C" uintptr_t sub_bcc3fa0(void*, void*, void*, void*);
-extern "C" uintptr_t sub_bcc4150(void*, void*, void*);
+// Signature (x64 Microsoft ABI): rcx=self, rdx=flag (full 64-bit), r8=viewId (full 64-bit),
+// r9=t(TransformVariant*), stack[5]=pass(MaterialPass*), stack[6]=depth(u32).
+// flag and viewId must stay full-width because they are passed through to callees where
+// edx/r8d are read as 32-bit (not zero-extended from u8/u16).
+extern "C" uintptr_t sub_bcc3b90(void* self, std::uintptr_t flag, std::uintptr_t viewId, const void* t, void* pass, std::uint32_t depth);
+
+// sub_bcc3fa0 lives in namespace native::bgfx (lifted, 0xbcc3fa0).
+// Signature from sub_bcc3fa0.cpp: void sub_bcc3fa0(void* rcx, uint32_t edx, uint32_t r8d_in, uint64_t r9, void* stack_arg5, uint32_t stack_arg6)
+namespace native::bgfx {
+extern "C" void sub_bcc3fa0(void* rcx, uint32_t edx, uint32_t r8d_in, uint64_t r9, void* stack_arg5, uint32_t stack_arg6);
+}
+
+// sub_bcc4150 (lifted, 0xbcc4150). 6-arg setup at the call site: rcx=self, rdx=flag (full 64-bit), r8=viewId(u16),
+// r9=&local30, stack+0x20=pass, stack+0x28=depth. sub_bcc4150 reads dl (8-bit) from rdx, so full width is fine.
+extern "C" uintptr_t sub_bcc4150(void* self, std::uintptr_t flag, std::uintptr_t viewId, void* a3, void* pass, std::uint32_t depth);
+
 extern "C" uintptr_t sub_78ed0(void);
 extern "C" uintptr_t sub_b432e0(void);
 
-uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9);
+uintptr_t sub_bcc38e0(void* self, std::uintptr_t flag, std::uintptr_t viewId, const void* t, void* pass, std::uint32_t depth);
 
 } // namespace native::helpers

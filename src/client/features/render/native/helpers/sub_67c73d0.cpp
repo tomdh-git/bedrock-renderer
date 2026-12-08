@@ -92,8 +92,12 @@ void* sub_67c73d0(void* dest, void* src) {
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(d) + 8) = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 8); // mov rax,[rdx+8]; mov [rdi+8],rax
     *reinterpret_cast<__m128i*>(reinterpret_cast<uint8_t*>(d) + 0x10) = xmm6; // movups [rdi+0x10],xmm6
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(d) + 0x20) = 0;   // mov qword ptr [rdi+0x20],0
-    rax = (*reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x18) -
-           *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x10)) >> 3; // sub rax,[rdx+0x10]; sar rax,3
+    {
+        std::int64_t diff = static_cast<std::int64_t>(
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x18) -
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x10));
+        rax = static_cast<std::uint64_t>(diff >> 3); // sub rax,[rdx+0x10]; sar rax,3
+    }
     rdx_val = 0xCCCCCCCCCCCCCCCDULL * rax;                         // mov rdx,0xCCCCCCCCCCCCCCCD; imul rdx,rax
     sub_56b8630(reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(d) + 8), reinterpret_cast<void*>(rdx_val),
         reinterpret_cast<void*>(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(s)) + 0x10),
@@ -263,9 +267,12 @@ void* sub_67c73d0(void* dest, void* src) {
     rdx_ptr = reinterpret_cast<uint8_t*>(d) + 0x68;            // lea rcx,[rdi+0x68]
     *reinterpret_cast<__m128i*>(rdx_ptr) = xmm6;               // movups [rdi+0x68],xmm6 (xmm6=0)
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(d) + 0x78) = 0; // mov qword ptr [rdi+0x78],0
-    rax = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x70); // mov rax,[rsi+0x70]
-    rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x68); // sub rax,[rsi+0x68]
-    rax >>= 3;                                                 // sar rax,3
+    {
+        std::int64_t diff = static_cast<std::int64_t>(
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x70) -
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x68));
+        rax = static_cast<std::uint64_t>(diff >> 3);           // sub rax,[rsi+0x68]; sar rax,3
+    }
     rdx_val = 0xAFEAFEAFEAFEAFEBULL * rax;                     // mov rdx,0xAFEAFEAFEAFEAFEB; imul rdx,rax
     sub_56b7030(reinterpret_cast<FrameBuilderDest*>(rdx_ptr), rdx_val,
         reinterpret_cast<SourceRangeStart*>(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(s) + 0x68)),
@@ -274,9 +281,12 @@ void* sub_67c73d0(void* dest, void* src) {
     rdi_ptr = reinterpret_cast<uint8_t*>(rax) + 0x80;          // lea rcx,[rax+0x80]
     *reinterpret_cast<__m128i*>(rdi_ptr) = xmm6;               // movups [rax+0x80],xmm6
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rax) + 0x90) = 0; // mov qword ptr [rax+0x90],0
-    rax = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x88); // mov rax,[rsi+0x88]
-    rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x80); // sub rax,[rsi+0x80]
-    rax >>= 3;                                                 // sar rax,3
+    {
+        std::int64_t diff = static_cast<std::int64_t>(
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x88) -
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x80));
+        rax = static_cast<std::uint64_t>(diff >> 3);           // sub rax,[rsi+0x80]; sar rax,3
+    }
     rdx_val = 0x2697CC8AEF46C0F7ULL * rax;                     // mov rdx,0x2697CC8AEF46C0F7; imul rdx,rax
     sub_56b7cd0(rdi_ptr, rdx_val,
         reinterpret_cast<void*>(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(s) + 0x80)),
@@ -285,9 +295,12 @@ void* sub_67c73d0(void* dest, void* src) {
     rdi_ptr = reinterpret_cast<uint8_t*>(rax) + 0x98;          // lea rdi,[rax+0x98]
     *reinterpret_cast<__m128i*>(rdi_ptr) = xmm6;               // movups [rax+0x98],xmm6
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rax) + 0xA8) = 0; // mov qword ptr [rax+0xA8],0
-    rax = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0xA0); // mov rax,[rsi+0xA0]
-    rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x98); // sub rax,[rsi+0x98]
-    rax >>= 3;                                                 // sar rax,3
+    {
+        std::int64_t diff = static_cast<std::int64_t>(
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0xA0) -
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x98));
+        rax = static_cast<std::uint64_t>(diff >> 3);           // sub rax,[rsi+0x98]; sar rax,3
+    }
     rdx_val = 0xAF8AF8AF8AF8AF8BULL * rax;                     // mov rdx,0xAF8AF8AF8AF8AF8B; imul rdx,rax
     sub_56b7f40(rdi_ptr, static_cast<std::uintptr_t>(rdx_val),
         reinterpret_cast<void*>(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(s) + 0x98)),

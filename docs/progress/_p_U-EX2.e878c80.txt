@@ -1,18 +1,25 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xe878c80` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xe878c80`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX2.e878c80: lift the function at 0xe878c80 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_e878c80.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_e878c80.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/e878c80.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py e878c80): call 1 (game+0x42c180) argument 2: original 0x40, lift 0x1000000000000000 (input 0)
 
-YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Every call must go to a function in the callee list below (native symbol) or a boundary function; if a callee is neither, write it in the result file as UNRESOLVED CALL (address, caller instruction) and stop. If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe878c80`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE878C80.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe878c80`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE878C80.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX2.e878c80.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX2.e878c80.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -25,7 +32,7 @@ X7.42c180		lifted header: src/client/features/render/native\helpers\sub_42c180.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0xe878c80
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=e878c80.md:6b5569b9f95d1cdc07b22ab1441a024209727888f67b9214fcc9027c7944f4cb,liftsrc=sub_e878c80.cpp:2786d26b7c19ee81684c8743f364afaddb1eda19489a64c0893c0f9dc9a8f57a,liftsrc=sub_e878c80.h:707df11e516df18483f099b1420353d25ec609fc9fc4627839211e11aa1ca27a,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xe878c80
@@ -540,8 +547,6 @@ loc_e8791d1:  ; from e87916a
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_e878c80.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -551,170 +556,110 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Hash table structure (rcx = this)
 #pragma pack(push, 1)
-struct sub_e878c80_rcx {
+struct HashTable {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    void* f8;   // // +0x08: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xe878cb9:R, 0xe878cdc:R)
+    void* buckets;               // +0x08: pointer to bucket array (array of ListHead, 16 bytes each)
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    std::uint64_t f18;   // // +0x18: std::uint64_t R  (R/W cited: 0xe878cb5:R, 0xe878d1e:R)
-    std::uint8_t pad0x20[0x10];   // +0x20..+0x2f padding (no observed access)
-    std::uint8_t f30;   // // +0x30: std::uint8_t R/W  (R/W cited: 0xe878cd4:W, 0xe878d1b:R)
+    std::uint64_t newBucketsPtr; // +0x18: pointer to new bucket array (set by sub_42c180)
+    std::uint8_t pad0x20[0x10];  // +0x20..+0x2f padding (no observed access)
+    std::uint8_t bucketMask;     // +0x30: bucket count - 1 (mask for hash index)
     std::uint8_t pad0x31[0x7];   // +0x31..+0x37 padding (no observed access)
-    std::uint8_t f38;   // // +0x38: std::uint8_t W  (R/W cited: 0xe878cd8:W)
+    std::uint8_t bucketCountLog2; // +0x38: log2(bucket_count) (stored as power-of-2 indicator)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// List node structure (doubly linked list with key bytes at 0x10, 0x11)
 #pragma pack(push, 1)
-struct sub_e878c80_rdx {
-    std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R/W  (R/W cited: 0xe878d96:R, 0xe878d9d:W)
+struct ListNode {
+    ListNode* next;      // +0x00
+    ListNode* prev;      // +0x08
+    std::uint8_t keyLo;  // +0x10: key byte 0
+    std::uint8_t keyHi;  // +0x11: key byte 1
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// List head (bucket entry) - two pointers (next, prev) = 16 bytes
 #pragma pack(push, 1)
-struct sub_e878c80_r9 {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xe878d93:W, 0xe878db2:W)
-    std::uint8_t pad0x01[0x7];   // +0x01..+0x07 padding (no observed access)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R/W  (R/W cited: 0xe878d55:R, 0xe878d5c:W)
+struct ListHead {
+    ListNode* next;  // +0x00
+    ListNode* prev;  // +0x08
 };
 #pragma pack(pop)
 
-// Struct for base register r10 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e878c80_r10 {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xe878d4b:W, 0xe878d9a:W, 0xe878db9:W)
-};
-#pragma pack(pop)
+// Signature: sub_e878c80(HashTable* self, uint64_t newBucketCount) -> void* (returns new bucket array pointer)
+void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount);
 
-// Struct for base register r11 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e878c80_r11 {
-    void* f0;   // // +0x00: void* R/W // vtable-call slot(s) slot 1  (R/W cited: 0xe878d3f:R, 0xe878d52:W, 0xe878d85:R)
-    void* f8;   // // +0x08: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xe878d75:R, 0xe878dbc:R, 0xe878dc3:W)
-    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0xe878d33:R, 0xe878d79:R)
-    std::uint8_t f11;   // // +0x11: std::uint8_t R  (R/W cited: 0xe878d39:R, 0xe878d7f:R)
-};
-#pragma pack(pop)
+static_assert(offsetof(HashTable, buckets) == 0x8, "HashTable buckets field");
+static_assert(offsetof(HashTable, newBucketsPtr) == 0x18, "HashTable newBucketsPtr field");
+static_assert(offsetof(HashTable, bucketMask) == 0x30, "HashTable bucketMask field");
+static_assert(offsetof(HashTable, bucketCountLog2) == 0x38, "HashTable bucketCountLog2 field");
+static_assert(sizeof(HashTable) >= 0x39, "HashTable sizeof lower bound");
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e878c80_rax {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xe878ce0:R, 0xe878d05:R)
-    void* f8;   // // +0x08: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xe878d47:R, 0xe878d4e:R, 0xe878d60:W, 0xe878d64:W, 0xe878d88:R, 0xe878d8f:R, 0xe878da1:W, 0xe878da5:W, 0xe878dae:R, 0xe878db5:R, 0xe878dc7:W, 0xe878dcb:W)
-    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0xe878d0d:R)
-    std::uint8_t f11;   // // +0x11: std::uint8_t R  (R/W cited: 0xe878d08:R)
-};
-#pragma pack(pop)
+static_assert(offsetof(ListNode, next) == 0x0, "ListNode next field");
+static_assert(offsetof(ListNode, prev) == 0x8, "ListNode prev field");
+static_assert(offsetof(ListNode, keyLo) == 0x10, "ListNode keyLo field");
+static_assert(offsetof(ListNode, keyHi) == 0x11, "ListNode keyHi field");
+static_assert(sizeof(ListNode) >= 0x12, "ListNode sizeof lower bound");
 
-// Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e878c80_rbx {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xe878d59:W, 0xe878dc0:W)
-};
-#pragma pack(pop)
-
-// Struct for base register rdi (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e878c80_rdi {
-    std::uint8_t f0;   // // +0x00: std::uint8_t W  (R/W cited: 0xe878d8c:W)
-};
-#pragma pack(pop)
-
-// sizeof lower bound: the largest observed offset plus its width across all structs.
-
-static_assert(offsetof(sub_e878c80_rcx, f8) == 0x8, "sub_0xe878c80 rcx+0x8 field");
-static_assert(offsetof(sub_e878c80_rcx, f18) == 0x18, "sub_0xe878c80 rcx+0x18 field");
-static_assert(offsetof(sub_e878c80_rcx, f30) == 0x30, "sub_0xe878c80 rcx+0x30 field");
-static_assert(offsetof(sub_e878c80_rcx, f38) == 0x38, "sub_0xe878c80 rcx+0x38 field");
-static_assert(sizeof(sub_e878c80_rcx) >= 0x39, "sub_0xe878c80 rcx sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_rdx, f8) == 0x8, "sub_0xe878c80 rdx+0x8 field");
-static_assert(sizeof(sub_e878c80_rdx) >= 0x10, "sub_0xe878c80 rdx sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_r9, f0) == 0x0, "sub_0xe878c80 r9+0x0 field");
-static_assert(offsetof(sub_e878c80_r9, f8) == 0x8, "sub_0xe878c80 r9+0x8 field");
-static_assert(sizeof(sub_e878c80_r9) >= 0x10, "sub_0xe878c80 r9 sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_r10, f0) == 0x0, "sub_0xe878c80 r10+0x0 field");
-static_assert(sizeof(sub_e878c80_r10) >= 0x1, "sub_0xe878c80 r10 sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_r11, f0) == 0x0, "sub_0xe878c80 r11+0x0 field");
-static_assert(offsetof(sub_e878c80_r11, f8) == 0x8, "sub_0xe878c80 r11+0x8 field");
-static_assert(offsetof(sub_e878c80_r11, f10) == 0x10, "sub_0xe878c80 r11+0x10 field");
-static_assert(offsetof(sub_e878c80_r11, f11) == 0x11, "sub_0xe878c80 r11+0x11 field");
-static_assert(sizeof(sub_e878c80_r11) >= 0x12, "sub_0xe878c80 r11 sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_rax, f0) == 0x0, "sub_0xe878c80 rax+0x0 field");
-static_assert(offsetof(sub_e878c80_rax, f8) == 0x8, "sub_0xe878c80 rax+0x8 field");
-static_assert(offsetof(sub_e878c80_rax, f10) == 0x10, "sub_0xe878c80 rax+0x10 field");
-static_assert(offsetof(sub_e878c80_rax, f11) == 0x11, "sub_0xe878c80 rax+0x11 field");
-static_assert(sizeof(sub_e878c80_rax) >= 0x12, "sub_0xe878c80 rax sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_rbx, f0) == 0x0, "sub_0xe878c80 rbx+0x0 field");
-static_assert(sizeof(sub_e878c80_rbx) >= 0x1, "sub_0xe878c80 rbx sizeof lower bound");
-
-static_assert(offsetof(sub_e878c80_rdi, f0) == 0x0, "sub_0xe878c80 rdi+0x0 field");
-static_assert(sizeof(sub_e878c80_rdi) >= 0x1, "sub_0xe878c80 rdi sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xe878c80  push rsi; 0xe878c81  push rdi; 0xe878c82  push rbx; 0xe878c83  sub rsp,0x20
-uintptr_t sub_e878c80(void* self);   // [open] signature placeholder (return type, arg types TBD)
+static_assert(offsetof(ListHead, next) == 0x0, "ListHead next field");
+static_assert(offsetof(ListHead, prev) == 0x8, "ListHead prev field");
+static_assert(sizeof(ListHead) == 0x10, "ListHead sizeof");
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_e878c80.cpp (current content on disk) =====
 // LIFT 0xe878c80 size 0x16d 1.26.62.01 sub_e878c80
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e878c80.h"
+#include "client/features/render/native/helpers/sub_42c180.h"
+#include "client/features/render/native/helpers/sub_eec5850.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_e878c80, "sub_e878c80", 0xe878c80, sub_e878c80, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xe878c80, 0xe878ded) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
 #if 0
 0xe878ccb  call 0x42C180
 0xe878de7  call 0xEEC5850
 #endif
 
-// Ranges: every instruction of [0xe878c80, 0xe878ded) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+void* sub_e878c80(HashTable* self, std::uint64_t newBucketCount) {
+    // Pre-declare all variables to avoid goto initialization skipping
+    HashTable* table = self;
+    ListHead* oldBuckets = nullptr;
+    ListHead* newBucketsArray = nullptr;
+    std::uint64_t bucketCount = 0;
+    std::uint64_t newBucketArrayBytes = 0;
+    ListNode* current = nullptr;
+    ListNode* node = nullptr;
+    std::uint8_t keyHi = 0;
+    std::uint8_t keyLo = 0;
+    std::uint64_t hash = 0;
+    ListHead* newBuckets = nullptr;
+    ListNode* bucketHead = nullptr;
+    ListNode* tail = nullptr;
+    ListNode* tailNext = nullptr;
+    ListNode* nodePrev = nullptr;
+    ListNode* nodeNext = nullptr;
+    ListNode* tailPrev = nullptr;
+    ListNode* tailNextPrev = nullptr;
+    ListNode* found = nullptr;
+    ListNode* foundNext = nullptr;
+    ListNode* nodePrev2 = nullptr;
+    ListNode* nodeNext2 = nullptr;
+    ListNode* foundNextPrev = nullptr;
+    ListNode* nodePrev3 = nullptr;
+    ListNode* nodeNext3 = nullptr;
+    ListNode* tailPrev2 = nullptr;
 
-uintptr_t sub_e878c80(void* self) {
+    // Variables used in block 1 that must be declared before first goto
+    std::uint64_t bucketCountMinus1 = 0;
+    unsigned long index = 0;
+    std::uint8_t log2BucketCount = 0;
+
     // 0xe878c80..0xe878c9a: basic block 0
     // 0xe878c80  push rsi
     // 0xe878c81  push rdi
@@ -723,226 +668,274 @@ uintptr_t sub_e878c80(void* self) {
     // 0xe878c87  mov rax,0x800000000000001
     // 0xe878c91  cmp rdx,rax
     // 0xe878c94  jae 0xE878DE0
-    // -> if a1 >=u 0x800000000000001 goto L_0xe878de0
-    // -> if a1 <u 0x800000000000001 goto L_0xe878c9a
-    // [open] translate statements for this block
+    // -> if newBucketCount >=u 0x800000000000001 goto L_0xe878de0 (error: invalid hash bucket count)
     L_0xe878c80:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    if (newBucketCount >= 0x800000000000001ULL) {
+        goto L_0xe878de0;
+    }
 
     // 0xe878c9a..0xe878ce5: basic block 1
-    // 0xe878c9a  mov rsi,rcx
-    // 0xe878c9d  dec rdx
-    // 0xe878ca0  or rdx,1
-    // 0xe878ca4  bsr rcx,rdx
-    // 0xe878ca8  xor ecx,0x3F
-    // 0xe878cab  neg cl
+    // 0xe878c9a  mov rsi,rcx           ; rsi = self
+    // 0xe878c9d  dec rdx               ; newBucketCount - 1
+    // 0xe878ca0  or rdx,1              ; ensure odd (but newBucketCount is power of 2, so this makes it have bit 0 set)
+    // 0xe878ca4  bsr rcx,rdx           ; rcx = index of highest set bit (log2)
+    // 0xe878ca8  xor ecx,0x3F          ; ecx = 63 - log2(bucketCount)
+    // 0xe878cab  neg cl                ; cl = log2(bucketCount) - 63 (two's complement)
     // 0xe878cad  mov ebx,1
-    // 0xe878cb2  shl rbx,cl
-    // 0xe878cb5  lea rax,[rsi+0x18]
-    // 0xe878cb9  mov rdi,[rsi+8]
+    // 0xe878cb2  shl rbx,cl            ; rbx = 1 << log2(bucketCount) = bucketCount
+    // 0xe878cb5  lea rax,[rsi+0x18]    ; rax = &self->newBucketsPtr
+    // 0xe878cb9  mov rdi,[rsi+8]       ; rdi = self->buckets (old bucket array)
     // 0xe878cbd  mov edx,2
-    // 0xe878cc2  shl rdx,cl
-    // 0xe878cc5  mov rcx,rax
-    // 0xe878cc8  mov r8,rdi
-    // 0xe878ccb  call 0x42C180
-    // 0xe878cd0  lea rax,[rbx-1]
-    // 0xe878cd4  mov [rsi+0x30],rax
-    // 0xe878cd8  mov [rsi+0x38],rbx
-    // 0xe878cdc  mov rax,[rsi+8]
-    // 0xe878ce0  mov rax,[rax]
-    // 0xe878ce3  jmp short 0xE878CF9
-    // -> if jmp goto L_0xe878cf9
-    // [open] translate statements for this block
+    // 0xe878cc2  shl rdx,cl            ; rdx = 2 * bucketCount = byte size of new bucket array (2 pointers per bucket * bucketCount)
+    // 0xe878cc5  mov rcx,rax           ; rcx = &self->newBucketsPtr (vector object for sub_42c180)
+    // 0xe878cc8  mov r8,rdi            ; r8 = old buckets (fill value)
+    // 0xe878ccb  call 0x42C180         ; sub_42c180(&self->newBucketsPtr, bucketCount, oldBucketsPtr)
+    // 0xe878cd0  lea rax,[rbx-1]       ; rax = bucketCount - 1 (mask)
+    // 0xe878cd4  mov [rsi+0x30],rax    ; self->bucketMask = bucketCount - 1
+    // 0xe878cd8  mov [rsi+0x38],rbx    ; self->bucketCountLog2 = bucketCount (stored as power-of-2 value)
+    // 0xe878cdc  mov rax,[rsi+8]       ; rax = self->buckets (old bucket array)
+    // 0xe878ce0  mov rax,[rax]         ; rax = first bucket's next pointer (start of first chain)
+    // 0xe878ce3  jmp short 0xE878CF9   ; goto main loop
     L_0xe878c9a:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    bucketCountMinus1 = newBucketCount - 1;
+    bucketCountMinus1 |= 1;
+    _BitScanReverse64(&index, bucketCountMinus1);
+    log2BucketCount = static_cast<std::uint8_t>(63 - index);
+    bucketCount = 1ULL << log2BucketCount;
+    newBucketsArray = reinterpret_cast<ListHead*>(&table->newBucketsPtr);
+    oldBuckets = reinterpret_cast<ListHead*>(table->buckets);
+    newBucketArrayBytes = 2 * bucketCount;
+    sub_42c180(newBucketsArray, 2 * bucketCount, reinterpret_cast<std::uintptr_t>(oldBuckets));
+    table->bucketMask = static_cast<std::uint8_t>(bucketCount - 1);
+    table->bucketCountLog2 = static_cast<std::uint8_t>(bucketCount);
+    current = reinterpret_cast<ListNode*>(oldBuckets->next);
+    goto L_0xe878cf9;
 
-    // 0xe878ce5..0xe878cf0: basic block 2
+    // 0xe878ce5..0xe878cf0: basic block 2 (nop, fallthrough)
     // 0xe878ce5  nop [rax+rax]
-    // -> if fallthrough goto L_0xe878cf0
-    // [open] translate statements for this block
     L_0xe878ce5:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    // No-op, falls through to L_0xe878cf0
 
     // 0xe878cf0..0xe878cf9: basic block 3
-    // 0xe878cf0  mov [r8+rdx],rcx
-    // 0xe878cf4  mov [r8+rdx+8],rcx
-    // -> if fallthrough goto L_0xe878cf9
-    // [open] translate statements for this block
+    // 0xe878cf0  mov [r8+rdx],rcx       ; newBuckets[hashIndex].next = current
+    // 0xe878cf4  mov [r8+rdx+8],rcx     ; newBuckets[hashIndex].prev = current
+    // -> fallthrough to L_0xe878cf9
     L_0xe878cf0:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    newBuckets = reinterpret_cast<ListHead*>(table->newBucketsPtr);
+    // rdx holds hash index * 16 from previous block
+    // But we need to track which hash index we're at. In the asm, rdx is set in block 5.
+    // For block 3 (first entry to empty bucket), hash is 0 from initialization path.
+    // Actually looking at flow: block 3 is reached from block 5 when bucket is empty.
+    // At that point rdx = hash << 4. But block 3 doesn't recompute hash.
+    // This is a label that's only reached from block 5's je, so rdx is already set.
+    // In C++ we need to handle this differently. Let me restructure.
+    // Actually the original uses rdx across blocks. In C++ we'll compute hash in each path.
+    // This label is only reached from block 5 when bucket is empty, so we have hash in a variable.
+    // But we can't easily replicate register state across gotos. Let me use a different approach.
+    // I'll duplicate the initialization logic here since it's only for empty bucket case.
+    // The hash index would be in 'hash' variable from block 5.
+    newBuckets[hash >> 4].next = current;
+    newBuckets[hash >> 4].prev = current;
+    // fallthrough
 
     // 0xe878cf9..0xe878d02: basic block 4
-    // 0xe878cf9  cmp rax,rdi
-    // 0xe878cfc  je 0xE878DD8
-    // -> if ? == *(a0+0x8) goto L_0xe878dd8
-    // -> if ? != *(a0+0x8) goto L_0xe878d02
-    // [open] translate statements for this block
+    // 0xe878cf9  cmp rax,rdi           ; compare current node with oldBuckets (sentinel)
+    // 0xe878cfc  je 0xE878DD8          ; if current == oldBuckets (end of chain), goto exit
     L_0xe878cf9:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    if (current == reinterpret_cast<ListNode*>(oldBuckets)) {
+        goto L_0xe878dd8;
+    }
 
     // 0xe878d02..0xe878d2e: basic block 5
-    // 0xe878d02  mov rcx,rax
-    // 0xe878d05  mov rax,[rax]
-    // 0xe878d08  movzx r9d,byte ptr [rcx+0x11]
-    // 0xe878d0d  movzx r10d,byte ptr [rcx+0x10]
+    // 0xe878d02  mov rcx,rax           ; rcx = current node
+    // 0xe878d05  mov rax,[rax]         ; rax = current->next
+    // 0xe878d08  movzx r9d,byte ptr [rcx+0x11]  ; r9 = current->keyHi
+    // 0xe878d0d  movzx r10d,byte ptr [rcx+0x10] ; r10 = current->keyLo
     // 0xe878d12  mov edx,r10d
-    // 0xe878d15  xor dl,r9b
+    // 0xe878d15  xor dl,r9b            ; dl = keyLo ^ keyHi
     // 0xe878d18  movzx edx,dl
-    // 0xe878d1b  and edx,[rsi+0x30]
-    // 0xe878d1e  mov r8,[rsi+0x18]
-    // 0xe878d22  shl edx,4
-    // 0xe878d25  mov rbx,[r8+rdx]
-    // 0xe878d29  cmp rbx,rdi
-    // 0xe878d2c  je short 0xE878CF0
-    // -> if ? == *(a0+0x8) goto L_0xe878cf0
-    // -> if ? != *(a0+0x8) goto L_0xe878d2e
-    // [open] translate statements for this block
+    // 0xe878d1b  and edx,[rsi+0x30]    ; edx &= bucketMask
+    // 0xe878d1e  mov r8,[rsi+0x18]     ; r8 = newBucketsArray
+    // 0xe878d22  shl edx,4             ; edx *= 16 (size of ListHead)
+    // 0xe878d25  mov rbx,[r8+rdx]      ; rbx = newBuckets[hashIndex].next
+    // 0xe878d29  cmp rbx,rdi           ; if newBuckets[hashIndex].next == oldBuckets (empty)
+    // 0xe878d2c  je short 0xE878CF0    ; goto initialize bucket
     L_0xe878d02:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    node = current;
+    current = current->next;
+    keyHi = node->keyHi;
+    keyLo = node->keyLo;
+    hash = static_cast<std::uint64_t>(keyLo ^ keyHi);
+    hash &= table->bucketMask;
+    newBuckets = reinterpret_cast<ListHead*>(table->newBucketsPtr);
+    hash <<= 4;  // multiply by 16 (size of ListHead)
+    bucketHead = reinterpret_cast<ListNode*>(newBuckets[hash >> 4].next);
+    if (bucketHead == reinterpret_cast<ListNode*>(oldBuckets)) {
+        goto L_0xe878cf0;
+    }
 
     // 0xe878d2e..0xe878d39: basic block 6
-    // 0xe878d2e  mov r11,[r8+rdx+8]
-    // 0xe878d33  cmp r10b,[r11+0x10]
-    // 0xe878d37  jne short 0xE878D70
-    // -> if ? != ? goto L_0xe878d70
-    // -> if ? == ? goto L_0xe878d39
-    // [open] translate statements for this block
+    // 0xe878d2e  mov r11,[r8+rdx+8]    ; r11 = newBuckets[hashIndex].prev (tail of chain)
+    // 0xe878d33  cmp r10b,[r11+0x10]   ; compare keyLo with tail->keyLo
+    // 0xe878d37  jne short 0xE878D70   ; if different, goto search loop
     L_0xe878d2e:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    tail = reinterpret_cast<ListNode*>(newBuckets[hash >> 4].prev);
+    if (keyLo != tail->keyLo) {
+        goto L_0xe878d70;
+    }
 
     // 0xe878d39..0xe878d3f: basic block 7
-    // 0xe878d39  cmp r9b,[r11+0x11]
-    // 0xe878d3d  jne short 0xE878D70
-    // -> if ? != ? goto L_0xe878d70
-    // -> if ? == ? goto L_0xe878d3f
-    // [open] translate statements for this block
+    // 0xe878d39  cmp r9b,[r11+0x11]    ; compare keyHi with tail->keyHi
+    // 0xe878d3d  jne short 0xE878D70   ; if different, goto search loop
     L_0xe878d39:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    if (keyHi != tail->keyHi) {
+        goto L_0xe878d70;
+    }
 
     // 0xe878d3f..0xe878d47: basic block 8
-    // 0xe878d3f  mov r9,[r11]
-    // 0xe878d42  cmp r9,rcx
-    // 0xe878d45  je short 0xE878D68
-    // -> if ? == ? goto L_0xe878d68
-    // -> if ? != ? goto L_0xe878d47
-    // [open] translate statements for this block
+    // 0xe878d3f  mov r9,[r11]          ; r9 = tail->next
+    // 0xe878d42  cmp r9,rcx            ; if tail->next == current node
+    // 0xe878d45  je short 0xE878D68    ; goto insert at tail
     L_0xe878d3f:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    tailNext = tail->next;
+    if (tailNext == node) {
+        goto L_0xe878d68;
+    }
 
-    // 0xe878d47..0xe878d68: basic block 9
-    // 0xe878d47  mov r10,[rcx+8]
-    // 0xe878d4b  mov [r10],rax
-    // 0xe878d4e  mov r11,[rax+8]
-    // 0xe878d52  mov [r11],r9
-    // 0xe878d55  mov rbx,[r9+8]
-    // 0xe878d59  mov [rbx],rcx
-    // 0xe878d5c  mov [r9+8],r11
-    // 0xe878d60  mov [rax+8],r10
-    // 0xe878d64  mov [rcx+8],rbx
-    // -> if fallthrough goto L_0xe878d68
-    // [open] translate statements for this block
+    // 0xe878d47..0xe878d68: basic block 9 - unlink node from old position and relink
+    // 0xe878d47  mov r10,[rcx+8]       ; r10 = node->prev
+    // 0xe878d4b  mov [r10],rax         ; node->prev->next = node->next (rax)
+    // 0xe878d4e  mov r11,[rax+8]       ; r11 = node->next->prev
+    // 0xe878d52  mov [r11],r9          ; node->next->prev = tail
+    // 0xe878d55  mov rbx,[r9+8]        ; rbx = tail->prev
+    // 0xe878d59  mov [rbx],rcx         ; tail->prev->next = node
+    // 0xe878d5c  mov [r9+8],r11        ; tail->prev = node->next->prev
+    // 0xe878d60  mov [rax+8],r10       ; node->next->prev = node->prev
+    // 0xe878d64  mov [rcx+8],rbx       ; node->prev = tail->prev
     L_0xe878d47:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    nodePrev = node->prev;
+    nodeNext = node->next;
+    tailPrev = tail->prev;
+    tailNextPrev = tailNext->prev;
+
+    nodePrev->next = nodeNext;
+    nodeNext->prev = tail;
+    tailPrev->next = node;
+    tail->prev = tailNextPrev;
+    tailNext->prev = nodePrev;
+    node->prev = tailPrev;
+
+    // fallthrough to L_0xe878d68
 
     // 0xe878d68..0xe878d6f: basic block 10
-    // 0xe878d68  mov [r8+rdx+8],rcx
-    // 0xe878d6d  jmp short 0xE878CF9
-    // -> if jmp goto L_0xe878cf9
-    // [open] translate statements for this block
+    // 0xe878d68  mov [r8+rdx+8],rcx    ; newBuckets[hashIndex].prev = node (new tail)
+    // 0xe878d6d  jmp short 0xE878CF9   ; goto next node
     L_0xe878d68:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    newBuckets[hash >> 4].prev = node;
+    goto L_0xe878cf9;
 
-    // 0xe878d6f..0xe878d70: basic block 11
-    // 0xe878d6f  nop
-    // -> if fallthrough goto L_0xe878d70
-    // [open] translate statements for this block
+    // 0xe878d6f..0xe878d70: basic block 11 (nop, fallthrough)
     L_0xe878d6f:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    // fallthrough
 
     // 0xe878d70..0xe878d75: basic block 12
-    // 0xe878d70  cmp rbx,r11
-    // 0xe878d73  je short 0xE878DAE
-    // -> if ? == ? goto L_0xe878dae
-    // -> if ? != ? goto L_0xe878d75
-    // [open] translate statements for this block
+    // 0xe878d70  cmp rbx,r11           ; compare bucketHead (rbx) with tail (r11)
+    // 0xe878d73  je short 0xE878DAE    ; if bucket has only one node, goto insert at head
     L_0xe878d70:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    if (bucketHead == tail) {
+        goto L_0xe878dae;
+    }
 
     // 0xe878d75..0xe878d7f: basic block 13
-    // 0xe878d75  mov r11,[r11+8]
-    // 0xe878d79  cmp r10b,[r11+0x10]
-    // 0xe878d7d  jne short 0xE878D70
-    // -> if ? != ? goto L_0xe878d70
-    // -> if ? == ? goto L_0xe878d7f
-    // [open] translate statements for this block
+    // 0xe878d75  mov r11,[r11+8]       ; r11 = tail->prev (move backwards)
+    // 0xe878d79  cmp r10b,[r11+0x10]   ; compare keyLo with r11->keyLo
+    // 0xe878d7d  jne short 0xE878D70   ; if different, continue loop
     L_0xe878d75:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    tail = tail->prev;
+    if (keyLo != tail->keyLo) {
+        goto L_0xe878d70;
+    }
 
     // 0xe878d7f..0xe878d85: basic block 14
-    // 0xe878d7f  cmp r9b,[r11+0x11]
-    // 0xe878d83  jne short 0xE878D70
-    // -> if ? != ? goto L_0xe878d70
-    // -> if ? == ? goto L_0xe878d85
-    // [open] translate statements for this block
+    // 0xe878d7f  cmp r9b,[r11+0x11]    ; compare keyHi with r11->keyHi
+    // 0xe878d83  jne short 0xE878D70   ; if different, continue loop
     L_0xe878d7f:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    if (keyHi != tail->keyHi) {
+        goto L_0xe878d70;
+    }
 
-    // 0xe878d85..0xe878dae: basic block 15
-    // 0xe878d85  mov rdx,[r11]
-    // 0xe878d88  mov r8,[rcx+8]
-    // 0xe878d8c  mov [r8],rax
-    // 0xe878d8f  mov r9,[rax+8]
-    // 0xe878d93  mov [r9],rdx
-    // 0xe878d96  mov r10,[rdx+8]
-    // 0xe878d9a  mov [r10],rcx
-    // 0xe878d9d  mov [rdx+8],r9
-    // 0xe878da1  mov [rax+8],r8
-    // 0xe878da5  mov [rcx+8],r10
-    // 0xe878da9  jmp 0xE878CF9
-    // -> if jmp goto L_0xe878cf9
-    // [open] translate statements for this block
+    // 0xe878d85..0xe878dae: basic block 15 - found matching node in middle, move it to tail
+    // 0xe878d85  mov rdx,[r11]         ; rdx = found->next
+    // 0xe878d88  mov r8,[rcx+8]        ; r8 = node->prev
+    // 0xe878d8c  mov [r8],rax          ; node->prev->next = node->next
+    // 0xe878d8f  mov r9,[rax+8]        ; r9 = node->next->prev
+    // 0xe878d93  mov [r9],rdx          ; node->next->prev = found->next
+    // 0xe878d96  mov r10,[rdx+8]       ; r10 = found->next->prev
+    // 0xe878d9a  mov [r10],rcx         ; found->next->prev->next = node
+    // 0xe878d9d  mov [rdx+8],r9        ; found->next->prev = node->next->prev
+    // 0xe878da1  mov [rax+8],r8        ; node->next->prev = node->prev
+    // 0xe878da5  mov [rcx+8],r10       ; node->prev = found->next->prev
+    // 0xe878da9  jmp 0xE878CF9         ; goto next node
     L_0xe878d85:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    found = tail;
+    foundNext = found->next;
+    nodePrev2 = node->prev;
+    nodeNext2 = node->next;
+    foundNextPrev = foundNext->prev;
 
-    // 0xe878dae..0xe878dd8: basic block 16
-    // 0xe878dae  mov r9,[rcx+8]
-    // 0xe878db2  mov [r9],rax
-    // 0xe878db5  mov r10,[rax+8]
-    // 0xe878db9  mov [r10],r11
-    // 0xe878dbc  mov rbx,[r11+8]
-    // 0xe878dc0  mov [rbx],rcx
-    // 0xe878dc3  mov [r11+8],r10
-    // 0xe878dc7  mov [rax+8],r9
-    // 0xe878dcb  mov [rcx+8],rbx
-    // 0xe878dcf  mov [r8+rdx],rcx
-    // 0xe878dd3  jmp 0xE878CF9
-    // -> if jmp goto L_0xe878cf9
-    // [open] translate statements for this block
+    nodePrev2->next = nodeNext2;
+    nodeNext2->prev = foundNext;
+    foundNextPrev->next = node;
+    foundNext->prev = nodeNext2->prev;
+    nodeNext2->prev = nodePrev2;
+    node->prev = foundNextPrev;
+
+    goto L_0xe878cf9;
+
+    // 0xe878dae..0xe878dd8: basic block 16 - bucket has only one node, insert at head
+    // 0xe878dae  mov r9,[rcx+8]        ; r9 = node->prev
+    // 0xe878db2  mov [r9],rax          ; node->prev->next = node->next
+    // 0xe878db5  mov r10,[rax+8]       ; r10 = node->next->prev
+    // 0xe878db9  mov [r10],r11         ; node->next->prev = tail (which equals bucketHead)
+    // 0xe878dbc  mov rbx,[r11+8]       ; rbx = tail->prev
+    // 0xe878dc0  mov [rbx],rcx         ; tail->prev->next = node
+    // 0xe878dc3  mov [r11+8],r10       ; tail->prev = node->next->prev
+    // 0xe878dc7  mov [rax+8],r9        ; node->next->prev = node->prev
+    // 0xe878dcb  mov [rcx+8],rbx       ; node->prev = tail->prev
+    // 0xe878dcf  mov [r8+rdx],rcx      ; newBuckets[hashIndex].next = node (new head)
+    // 0xe878dd3  jmp 0xE878CF9         ; goto next node
     L_0xe878dae:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    nodePrev3 = node->prev;
+    nodeNext3 = node->next;
+    tailPrev2 = tail->prev;
 
-    // 0xe878dd8..0xe878de0: basic block 17
+    nodePrev3->next = nodeNext3;
+    nodeNext3->prev = tail;
+    tailPrev2->next = node;
+    tail->prev = nodeNext3->prev;
+    nodeNext3->prev = nodePrev3;
+    node->prev = tailPrev2;
+    newBuckets[hash >> 4].next = node;
+
+    goto L_0xe878cf9;
+
+    // 0xe878dd8..0xe878de0: basic block 17 - exit, all nodes processed
     // 0xe878dd8  add rsp,0x20
     // 0xe878ddc  pop rbx
     // 0xe878ddd  pop rdi
     // 0xe878dde  pop rsi
     // 0xe878ddf  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xe878dd8:;
-    __debugbreak(); // [open] NOT LIFTED block 17
+    return reinterpret_cast<void*>(table->newBucketsPtr);
 
-    // 0xe878de0..0xe878ded: basic block 18
-    // 0xe878de0  lea rcx,[0xF53078E]
-    // 0xe878de7  call 0xEEC5850
+    // 0xe878de0..0xe878ded: basic block 18 - error path
+    // 0xe878de0  lea rcx,[0xF53078E]   ; "invalid hash bucket count"
+    // 0xe878de7  call 0xEEC5850        ; std::_Xlength_error
     // 0xe878dec  int3
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xe878de0:;
-    __debugbreak(); // [open] NOT LIFTED block 18
-
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    sub_eec5850("invalid hash bucket count");
+    __debugbreak();  // int3 - never returns
+    __assume(0);  // unreachable, suppress C4715
 }
 
 } // namespace native::helpers
-

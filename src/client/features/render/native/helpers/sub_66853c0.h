@@ -29,8 +29,7 @@ struct sub_66853c0_rcx {
 struct sub_66853c0_rdx {
     std::uint64_t field0[2];      // +0x00
     // +0x08 read as part of field0 (overlapping; no separate field)
-    std::uint8_t field10;         // +0x10  (byte, lea r9,[rdx+0x10])
-    std::uint8_t pad0x11[0x7];    // +0x11..+0x17
+    std::uint64_t field10;        // +0x10  (lea r9,[rdx+0x10]; written as 8-byte qword)
     float attr18;                 // +0x18
     float attr1c;                 // +0x1c
     float attr20;                 // +0x20
@@ -219,8 +218,7 @@ struct sub_66853c0_rsp {
 #pragma pack(push, 1)
 struct sub_66853c0_slot {
     std::uint64_t field0[2];      // +0x00
-    std::uint8_t field10;         // +0x10
-    std::uint8_t pad0x11[0x7];    // +0x11..+0x17
+    std::uint64_t field10;        // +0x10  (written as 8-byte qword)
     float f18;                    // +0x18
     float f1c;                    // +0x1c
     float f20;                    // +0x20
@@ -491,6 +489,9 @@ static_assert(offsetof(sub_66853c0_slot, f108) == 0x108, "sub_66853c0 slot+0x108
 static_assert(offsetof(sub_66853c0_slot, f110) == 0x110, "sub_66853c0 slot+0x110");
 static_assert(sizeof(sub_66853c0_slot) >= 0x114, "sub_66853c0 slot sizeof lower bound");
 
+// The real callee header (sub_bc567c0 is already lifted in native::bgfx).
+#include "client/features/render/native/bgfx/sub_bc567c0.h"
+
 // Convenience aliases used by the lifted implementation.
 using sub_66853c0_state_t = sub_66853c0_rcx;
 using sub_66853c0_arg1_t  = sub_66853c0_rdx;
@@ -498,10 +499,9 @@ using sub_66853c0_arg2_t  = sub_66853c0_r8;
 using sub_66853c0_slot_t  = sub_66853c0_slot;
 
 // Forward declarations of callees (native symbols, already lifted).
-uintptr_t sub_bc567c0(void*, void*, void*, void*, void*, float, float, float,
-                      void*, void*, bool, void*, float);
-uintptr_t sub_675aec0(std::uint64_t, void*);
-void sub_e935700(std::uint64_t, std::uint64_t, void*, void*);
+// sub_e935700 is declared in client/features/render/native/bgfx/sub_bc56190.h
+// (included via sub_bc567c0.h) as native::sub_e935700(std::uintptr_t, std::uintptr_t).
+uintptr_t sub_675aec0(std::uint64_t, std::uint64_t, void*);
 
 // x64 Microsoft ABI signature for the lifted function.
 // rcx = this/a0, rdx = a1, r8 = a2. Return value unused by callers (0 callers).

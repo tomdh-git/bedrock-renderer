@@ -6,10 +6,12 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_c2ad210_state {
     std::uint8_t pad00[8];
-    void* list70; std::uint64_t count70; void* buckets70; void* end70; void* capacity70; std::uint8_t mask70; std::uint8_t pad31[7];
-    void* sentinel70; std::uint8_t pad40[0x10];
-    void* list20; std::uint64_t count20; void* buckets20; void* end20; void* capacity20; std::uint8_t mask20; std::uint8_t pad79[7];
-    void* sentinel20; std::uint8_t pad88[0x40]; void* pending; void* listHead; void* listTail; std::uint8_t padE0[0x4c]; std::uint32_t status; void* auxiliary;
+    void* list70; std::uint64_t count70; void* buckets70; void* end70; void* capacity70;
+    std::uint64_t mask70; void* sentinel70; std::uint8_t pad40[0x10];
+    void* list20; std::uint64_t count20; void* buckets20; void* end20; void* capacity20;
+    std::uint64_t mask20; void* sentinel20; std::uint8_t pad88[0x40];
+    void* pending; void* listHead; void* listTail; std::uint8_t padE0[0x4c];
+    std::uint32_t status; void* auxiliary;
 };
 #pragma pack(pop)
 static_assert(offsetof(sub_c2ad210_state, list70)==8);

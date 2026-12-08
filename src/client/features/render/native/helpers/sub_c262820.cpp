@@ -177,8 +177,7 @@ uintptr_t sub_c262820(void* a1, void* a2, void* a3, void* a4) {
     L_0xc26288e:;
     sub_c262820_rcx* selfDeref = *reinterpret_cast<sub_c262820_rcx**>(&rsi_val);
     rsi_val = reinterpret_cast<std::uint64_t>(selfDeref);
-    void** global_1233E1A8 = native::gameData<void**>(0x1233E1A8);
-    void* globalObj = *global_1233E1A8;
+    void* globalObj = native::gameData<void*>(0x1233E1A8);
     vtable = *reinterpret_cast<void**>(globalObj);
     vtable_slot1 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
     {

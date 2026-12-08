@@ -1,86 +1,96 @@
 #pragma once
-
 #include <cstddef>
 #include <cstdint>
+#include "client/features/render/native/Lift.h"
+
+// Chunk state for UI group visitor, dispatch reversed (0x6664A00),
+// range 0x6664A00..0x666581E (part 1/5). See docs/functions/6664a00.md,
+// section "Chunk state (unit c00)".
 
 namespace native {
 namespace framebuilder {
 
-// Assembled function signature (Microsoft x64): RCX=this, RDX=arg1, R8=arg2.
-using Sub_6664a00_Fn = void (*)(void* self, void* arg1, void* arg2);
+struct ChunkOffsets_6664a00_c00 {
+    static constexpr uint32_t FRAME_SIZE = 0x5F8; // rsp..rsp+0x5F8
+    static constexpr uint32_t RBP_BIAS   = 0x80;  // rbp = rsp + 0x80
 
-// Live state for chunk c00 (entry + dispatch) of sub_6664a00.
-// The eight GPRs are the callee-saved registers live at 0x6664a00; the four
-// XMM fields are the incoming callee-saved XMM registers which the prologue
-// spills to [rbp+0x530..0x560].
-struct ChunkState_6664a00_c00 {
-    void* rbp;
-    void* r12;
-    void* r13;
-    void* r14;
-    void* r15;
-    void* rsi;
-    void* rdi;
-    void* rbx;
-    alignas(16) float xmm6[4];
-    alignas(16) float xmm7[4];
-    alignas(16) float xmm8[4];
-    alignas(16) float xmm9[4];
-    void* rcx;   // incoming arg0 (this)
-    void* rdx;   // incoming arg1
-    void* r8;    // incoming arg2 (descriptor)
+    // ---- xmm save slots ----
+    static constexpr uint32_t XMM6_SLOT  = 0x530;
+    static constexpr uint32_t XMM7_SLOT  = 0x540;
+    static constexpr uint32_t XMM8_SLOT  = 0x550;
+    static constexpr uint32_t XMM9_SLOT  = 0x560;
+
+    // ---- cookie ----
+    static constexpr uint32_t COOKIE     = 0x528;
+
+    // ---- saved r9 / arg2 pointer ----
+    static constexpr uint32_t SAVED_R9   = 0x520;
 };
 
-static_assert(sizeof(ChunkState_6664a00_c00) == 160,
-              "ChunkState_6664a00_c00 size mismatch");
-static_assert(offsetof(ChunkState_6664a00_c00, rcx) == 8 * 8 + 4 * 16,
-              "ChunkState_6664a00_c00 rcx offset");
-static_assert(offsetof(ChunkState_6664a00_c00, rdx) == 8 * 8 + 4 * 16 + 8,
-              "ChunkState_6664a00_c00 rdx offset");
-static_assert(offsetof(ChunkState_6664a00_c00, r8) == 8 * 8 + 4 * 16 + 16,
-              "ChunkState_6664a00_c00 r8 offset");
-static_assert(offsetof(ChunkState_6664a00_c00, rbp) == 0,
-              "ChunkState_6664a00_c00 rbp offset");
-static_assert(offsetof(ChunkState_6664a00_c00, rbx) == 7 * 8,
-              "ChunkState_6664a00_c00 rbx offset");
-static_assert(offsetof(ChunkState_6664a00_c00, xmm6) == 8 * 8,
-              "ChunkState_6664a00_c00 xmm6 offset");
-static_assert(offsetof(ChunkState_6664a00_c00, xmm9) == 8 * 8 + 3 * 16,
-              "ChunkState_6664a00_c00 xmm9 offset");
+static_assert(ChunkOffsets_6664a00_c00::FRAME_SIZE == 0x5F8, "frame size");
+static_assert(ChunkOffsets_6664a00_c00::RBP_BIAS == 0x80, "rbp = rsp + 0x80");
+static_assert(ChunkOffsets_6664a00_c00::XMM6_SLOT == 0x530, "xmm6 spill");
+static_assert(ChunkOffsets_6664a00_c00::XMM7_SLOT == 0x540, "xmm7 spill");
+static_assert(ChunkOffsets_6664a00_c00::XMM8_SLOT == 0x550, "xmm8 spill");
+static_assert(ChunkOffsets_6664a00_c00::XMM9_SLOT == 0x560, "xmm9 spill");
+static_assert(ChunkOffsets_6664a00_c00::COOKIE == 0x528, "stack cookie");
+static_assert(ChunkOffsets_6664a00_c00::SAVED_R9 == 0x520, "dispatch slot");
 
-// Frame layout of sub_6664a00: prologue does sub rsp,0x5F8; rbp = rsp + 0x80.
-inline constexpr std::uintptr_t kFrameAlloc   = 0x5F8;
-inline constexpr std::uintptr_t kRbpBias      = 0x80;
-inline constexpr std::uintptr_t kXmm6Save     = 0x530;
-inline constexpr std::uintptr_t kXmm7Save     = 0x540;
-inline constexpr std::uintptr_t kXmm8Save     = 0x550;
-inline constexpr std::uintptr_t kXmm9Save     = 0x560;
-inline constexpr std::uintptr_t kCookie       = 0x528;
-inline constexpr std::uintptr_t kDispatchDesc = 0x520;
-inline constexpr std::uintptr_t kCase1Out     = 0x4D0;
-inline constexpr std::uintptr_t kCase2Out     = 0x390;
-inline constexpr std::uintptr_t kTmp0         = 0x1E0;
-inline constexpr std::uintptr_t kStr          = 0x400;
-inline constexpr std::uintptr_t kCount        = 0x258;
-inline constexpr std::uintptr_t kConv         = 0x3A0;
-inline constexpr std::uintptr_t kFlag         = 0x3E0;
+// Live state of this chunk. Entry: rcx=this, rdx=arg1, r8=arg2.
+// Live-out at 0x666581E: r13=this, r14=arg1, various loop vars.
+struct alignas(16) ChunkState_6664a00_c00 {
+    alignas(16) uint8_t frame[ChunkOffsets_6664a00_c00::FRAME_SIZE];
 
-static_assert(kXmm6Save + 16 <= kFrameAlloc - kRbpBias,
-              "xmm6 slot inside frame");
-static_assert(kXmm9Save + 16 <= kFrameAlloc - kRbpBias,
-              "xmm9 slot inside frame");
-static_assert(kCookie + 8 <= kFrameAlloc - kRbpBias,
-              "cookie slot inside frame");
-static_assert(kDispatchDesc + 8 <= kFrameAlloc - kRbpBias,
-              "dispatch slot inside frame");
-static_assert(kStr + 0x10 <= kFrameAlloc - kRbpBias,
-              "string temp inside frame");
-static_assert(kTmp0 + 0x20 <= kFrameAlloc - kRbpBias,
-              "temp inside frame");
-static_assert(kCase1Out + 0x10 <= kFrameAlloc - kRbpBias,
-              "case1 out inside frame");
-static_assert(kCase2Out + 0x10 <= kFrameAlloc - kRbpBias,
-              "case2 out inside frame");
+    uintptr_t rcx;   // 0x5F8  this
+    uintptr_t rdx;   // 0x600  arg1
+    uintptr_t r8;    // 0x608  arg2
+
+    uintptr_t rbx;   // 0x610
+    uintptr_t rsi;   // 0x618
+    uintptr_t rdi;   // 0x620
+    uintptr_t r12;   // 0x628
+    uintptr_t r13;   // 0x630
+    uintptr_t r14;   // 0x638
+    uintptr_t r15;   // 0x640
+
+    // XMM6-9 saved by prologue
+    __m128i xmm6;    // 0x648
+    __m128i xmm7;    // 0x658
+    __m128i xmm8;    // 0x668
+    __m128i xmm9;    // 0x678
+
+    template <typename T>
+    T& at(int32_t off) {
+        return *reinterpret_cast<T*>(frame + off + ChunkOffsets_6664a00_c00::RBP_BIAS);
+    }
+    uint8_t* addr(int32_t off) {
+        return frame + off + ChunkOffsets_6664a00_c00::RBP_BIAS;
+    }
+};
+
+static_assert(sizeof(ChunkState_6664a00_c00::frame) == 0x5F8, "frame byte count");
+
+// Lifted callees used by this chunk.
+void sub_675e440(void* a0, void* a1, void* a2, void* a3);
+void sub_674a3a0(void* a0, void* a1, int a2, void* a3);
+void sub_e86b370(void* a0, void* a1, void* a2);
+void sub_bcaba00(void* a0, void* a1, void* a2);
+void sub_5679db0(void* a0, void* a1, void* a2);
+void sub_bbd7c70(void* a0, void* a1, void* a2);
+void sub_4dedd00(void* a0, void* a1);
+void sub_4e69050(void* a0, void* a1);
+void sub_aa6580(void* a0, void* a1, void* a2);
+void sub_4e69370(void* a0, void* a1, void* a2);
+void sub_66a0f60(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);
+void sub_e869ff0(void* a0, void* a1);
+
+// Step function for this chunk.
+static inline uintptr_t sub_6664a00_chunk_c00(ChunkState_6664a00_c00& s);
 
 } // namespace framebuilder
 } // namespace native
+
+// Signature of the assembled function sub_6664A00 (x64 Microsoft ABI).
+namespace native {
+void sub_6664a00(void* this_, void* arg1, void* arg2);
+}

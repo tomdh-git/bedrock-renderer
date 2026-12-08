@@ -10,7 +10,7 @@ namespace native::helpers {
 // The function is a vector-style operation on a growable buffer object: it inserts one
 // 0x40-byte element at a position, growing/reallocating the buffer with the same growth
 // policy as the near-twin sub_56b68c0 but with a 0x40-byte element type.
-// One struct per base register that is dereferenced. Field f<hex> is at offset 0x<hex>.
+// One struct per base register that is dereferenced. Field f<hex> is at offset 0x<hex>;
 
 // Struct for base register rcx (the growable buffer object) [proven base]
 // begin = first element, end = one past last element, capacity_end = one past allocated storage.

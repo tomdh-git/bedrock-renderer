@@ -17,7 +17,7 @@ namespace framebuilder {
 //   0x6729bf8  cmp rdx,0x1000
 //   0x6729bff  jb short 0x6729C1D
 //   0x6729c01  mov rax,[r14-8]
-//   0x6729c05  add r14,-8
+//   0x6729c05  add r14,0xFFFFFFFFFFFFFFF8
 //   0x6729c09  sub r14,rax
 //   0x6729c0c  cmp r14,0x20
 //   0x6729c10  jae 0x672A337
@@ -68,8 +68,8 @@ static inline void sub_6722cb0_chunk_c189(ChunkState_6722cb0_c189& s) {
     // 0x6729c01  mov rax,[r14-8]
     rax = *reinterpret_cast<uintptr_t*>(r14 - 8);       // 0x6729c01  mov rax,[r14-8]
 
-    // 0x6729c05  add r14,-8
-    r14 -= 8;                                           // 0x6729c05  add r14,-8
+    // 0x6729c05  add r14,0xFFFFFFFFFFFFFFF8
+    r14 -= 8;                                           // 0x6729c05  add r14,0xFFFFFFFFFFFFFFF8
 
     // 0x6729c09  sub r14,rax
     r14 -= rax;                                         // 0x6729c09  sub r14,rax
@@ -100,7 +100,7 @@ label_6729c1d:
     rcx = r14;                                          // 0x6729c1d  mov rcx,r14
 
     // 0x6729c20  call 0xE935700
-    rax = sub_e935700(rcx);                             // 0x6729c20  call 0xE935700
+    rax = sub_e935700(rcx, rdx);                        // 0x6729c20  call 0xE935700
 
     // End of chunk at 0x6729c25 (next instruction: 0x6729c25  mov rax,[rbp+0x558])
     s.r12 = r12; s.r13 = r13; s.r14 = r14; s.r15 = r15;
@@ -118,7 +118,7 @@ label_6729c1d:
 0x6729bf8  cmp rdx,0x1000
 0x6729bff  jb short 0x6729C1D
 0x6729c01  mov rax,[r14-8]
-0x6729c05  add r14,-8
+0x6729c05  add r14,0xFFFFFFFFFFFFFFF8
 0x6729c09  sub r14,rax
 0x6729c0c  cmp r14,0x20
 0x6729c10  jae 0x672A337

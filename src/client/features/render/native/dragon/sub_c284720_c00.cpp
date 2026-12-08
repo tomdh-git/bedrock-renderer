@@ -47,9 +47,11 @@ std::uint64_t mul128(std::int64_t a, std::int64_t b, std::uint64_t& lo_out) {
 0xc2847d4  call qword ptr [0xF99FFA0]
 0xc28483c  call 0xEEC5870
 0xc2848ef  call 0xEEC5870
+0xc2848f7  call 0xC28A920
 0xc28493d  call qword ptr [0xF99FFA0]
 0xc2849b4  call 0xEEC5870
 0xc284a68  call 0xEEC5870
+0xc284a70  call 0xC28A920
 0xc284ab2  call 0xC287400
 0xc284ad8  call 0xC28F9C0
 0xc284b09  call qword ptr [0xF99FFA0]
@@ -67,6 +69,7 @@ std::uint64_t mul128(std::int64_t a, std::int64_t b, std::uint64_t& lo_out) {
 0xc284f77  call qword ptr [0xF99FFA0]
 0xc284fdd  call 0xEEC5920
 0xc284fe5  call 0xEEC5930
+0xc28510c  call qword ptr [0xF99FFA0]
 0xc285147  call 0xEEC6ED0
 0xc2852d6  call qword ptr [0xF99FFA0]
 0xc285496  call qword ptr [0xF99FFA0]
@@ -178,7 +181,7 @@ void chunk_c284720_c00(ChunkState_c284720_c00& s) {
     *reinterpret_cast<std::uint64_t*>(s.rsi + 0x48) = 0;
 
     // 0xc2847c1  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8 (global)
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc2847c8  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc2847cb  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -323,7 +326,7 @@ loc_c2847e7:  // 0xc2847e7  (cold-resume resume target; rax = fresh block)
     *reinterpret_cast<std::uint64_t*>(s.rsi + 0x1D0) = 0;
     *reinterpret_cast<std::uint64_t*>(s.rsi + 0x1D8) = 0;
     // 0xc28492a  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284931  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284934  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -509,7 +512,7 @@ loc_c284aab:  // 0xc284aab  (join point)
     *reinterpret_cast<std::uint64_t*>(s.rsi + 0x498) = 0;
 
     // 0xc284af6  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284afd  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284b00  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -570,7 +573,7 @@ loc_c284b78:  // 0xc284b78  (join point)
     s.xmm6[0] = *reinterpret_cast<std::uint64_t*>(s.rax + 0x48);
     s.xmm6[1] = *reinterpret_cast<std::uint64_t*>(s.rax + 0x50);
     // 0xc284b8a  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284b91  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284b94  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -745,7 +748,7 @@ loc_c284d00b: // 0xc284d00  (second join point)
     // 0xc284d0e  mov dword ptr [rsi+0x110],0 ; W [obj+0x110] = 0
     *reinterpret_cast<std::uint32_t*>(s.rsi + 0x110) = 0;
     // 0xc284d18  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284d1f  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284d22  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -789,12 +792,12 @@ loc_c284d3e:  // 0xc284d3e  (cold-resume resume target; rax = fresh block)
     *reinterpret_cast<std::uintptr_t*>(s.rax + 0x138) = 0;
     // 0xc284d84  mov qword ptr [rax+0x140],7 ; W [obj+0x140] = 7
     *reinterpret_cast<std::uintptr_t*>(s.rax + 0x140) = 7;
-    // 0xc284d8f  mov dword ptr [rax+0x148],8 ; W [obj+0x148] = 8
-    *reinterpret_cast<std::uint32_t*>(s.rax + 0x148) = 8;
+    // 0xc284d8f  mov qword ptr [rax+0x148],8 ; W [obj+0x148] = 8
+    *reinterpret_cast<std::uintptr_t*>(s.rax + 0x148) = 8;
     // 0xc284d9a  mov dword ptr [rax+0x110],0x3F800000  ; W [obj+0x110] = 1.0f
     *reinterpret_cast<std::uint32_t*>(s.rax + 0x110) = 0x3F800000;
     // 0xc284da4  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284dab  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284dae  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -980,7 +983,7 @@ loc_c284e0e:  // 0xc284e0e  (join point)
     // 0xc284f59  mov qword ptr [rsi+0x228],0 ; W [obj+0x228] = 0
     *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x228) = 0;
     // 0xc284f64  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc284f6b  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc284f6e  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -1051,8 +1054,8 @@ loc_c284f8a:  // 0xc284f8a  (cold-resume resume target; rax = fresh block)
     // 0xc284ff3  cmp rdi,0x989680            ; compare rdi with 0x989680
     // 0xc284ffa  jne short 0xC285060         ; if not equal
     if (s.rdi != 0x989680) goto loc_c285060;
-    // 0xc284ffc  imul rax,0x64               ; rax = rdi * 100
-    s.rax = s.rdi * 100;
+    // 0xc284ffc  imul rax,0x64               ; rax = [EEC5930 result] * 100
+    s.rax = s.rax * 100;
     // 0xc285000  jmp 0xC28509F               ; goto loc_c28509f
     goto loc_c28509f;
 loc_c285005:  // 0xc285005  (jump target)
@@ -1211,7 +1214,7 @@ loc_c28509f:  // 0xc28509f  (join point)
     // 0xc2850f2  mov [rsi+0x280],rcx         ; W [obj+0x280] = rcx
     *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x280) = s.rcx;
     // 0xc2850f9  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc285100  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc285103  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -1305,7 +1308,7 @@ loc_c28511f:  // 0xc28511f  (cold-resume resume target; rax = fresh block)
     // 0xc2852bb  mov qword ptr [rbx+0x30],0x20  ; W [rbx+0x30] = 0x20
     *reinterpret_cast<std::uintptr_t*>(s.rbx + 0x30) = 0x20;
     // 0xc2852c3  mov rcx,[0x1233E1A8]        ; rcx = &data_1233e1a8
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1A8;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1A8);
     // 0xc2852ca  mov rax,[rcx]               ; rax = *global
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc2852cd  mov rax,[rax+8]             ; rax = vtable[1] = allocator fn ptr
@@ -1328,8 +1331,7 @@ loc_c2852e9:  // 0xc2852e9  (cold-resume resume target; rax = fresh block)
     // 0xc2852e9  mov rax,[rbp+0x240]         ; rax = a0
     s.rax = *reinterpret_cast<std::uintptr_t*>(slot(kSlot_c284720_c00_a0save));
     // 0xc2852f0  add rax,0x4A0               ; rax = a0+0x4A0
-    s.rax = s.rsi + 0x4A0;
-    //     (bug-original uses a0 from [rbp+0x240]; rsi == a0 here, equivalent)
+    s.rax = s.rax + 0x4A0;
     // 0xc2852f6  mov [rbp+0x158],rax         ; W [rbp+0x158] = a0+0x4A0
     *reinterpret_cast<std::uintptr_t*>(slot(kSlot_c284720_c00_a0p4a0)) = s.rax;
     // 0xc2852fd  mov rax,[rbp+0x2E0]         ; rax = a4
@@ -1429,6 +1431,10 @@ loc_c285340:  // 0xc285340  (loop head)
     // 0xc28543a  cmp qword ptr [r8+0x30],0         ; if [0x278block+0x30] != 0
     // 0xc28543f  je short 0xC285467                ;   skip
     if (*reinterpret_cast<std::uintptr_t*>(s.r8 + 0x30) != 0) goto loc_c285467b;
+    // 0xc285441  mov eax,0x1040              ; rax = 0x1040 (first slot)
+    s.rax = 0x1040;
+    // 0xc285446  xor ecx,ecx                 ; rcx = 0 (index)
+    s.rcx = 0;
 loc_c285450:  // 0xc285450  (loop)
     // 0xc285450  mov rdx,[r8+0x28]                 ; rdx = [0x278block+0x28] (pool)
     s.rdx = *reinterpret_cast<std::uintptr_t*>(s.r8 + 0x28);
@@ -1596,7 +1602,7 @@ loc_c285530:  // 0xc285530  (join point)
     //   rcx = &[rbp+0xE0], rdx = &[rbp+0x160]
     sub_5a4c7c0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx));
     // 0xc28557f  mov rcx,[0x1233E1B0]        ; rcx = &data_1233e1b0
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1B0;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1B0);
     // 0xc285586  mov rax,[rcx]               ; rax = object (*global)
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc285589  mov rax,[rax+0x10]          ; rax = object->vtable[2] fn ptr
@@ -1604,7 +1610,7 @@ loc_c285530:  // 0xc285530  (join point)
     // 0xc28558d  mov dl,0x53                 ; dl = 0x53
     // 0xc28558f  call qword ptr [0xF99FFA0]  ; obj->vtable[2](obj, dl=0x53) -> eax
     {
-        void* const obj = reinterpret_cast<void*>(*reinterpret_cast<std::uintptr_t*>(s.rcx));
+        void* const obj = reinterpret_cast<void*>(s.rcx);
         std::uint32_t const ret = call_vcall2(obj, 0x53);
         s.rax = ret;                        // eax = return
         s.rbx = ret;                        // 0xc285596 mov ebx,eax
@@ -1665,7 +1671,7 @@ loc_c2855dd:  // 0xc2855dd  (join point)
     *reinterpret_cast<std::uint32_t*>(slot(0x108)) = 1;
 loc_c285635:  // 0xc285635  (je target)
     // 0xc285635  mov rcx,[0x1233E1B0]        ; rcx = &data_1233e1b0
-    s.rcx = RewriteRegistry::imageBase() + 0x1233E1B0;
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(RewriteRegistry::imageBase() + 0x1233E1B0);
     // 0xc28563c  mov rax,[rcx]               ; rax = object
     s.rax = *reinterpret_cast<std::uintptr_t*>(s.rcx);
     // 0xc28563f  mov rax,[rax+0x10]          ; rax = object->vtable[2] fn ptr
@@ -1674,7 +1680,7 @@ loc_c285635:  // 0xc285635  (je target)
     s.rdx = static_cast<std::uintptr_t>(static_cast<std::uint32_t>(s.rbx));
     // 0xc285645  call qword ptr [0xF99FFA0]  ; obj->vtable[2](obj, dl=ebx)
     {
-        void* const obj = reinterpret_cast<void*>(*reinterpret_cast<std::uintptr_t*>(s.rcx));
+        void* const obj = reinterpret_cast<void*>(s.rcx);
         call_vcall2(obj, static_cast<std::uint8_t>(s.rdx));
     }
     // 0xc28564c  mov rcx,[rbp+0xE8]          ; rcx = [rbp+0xE8]

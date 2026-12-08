@@ -2,10 +2,8 @@
 DONE
 
 ## FILES
-- `src/client/features/render/native/helpers/sub_56d5140.h`
-- `src/client/features/render/native/helpers/sub_56d5140.cpp`
-- `docs/functions/56d5140.md`
-- `docs/progress/oc_U-EX5.56d5140.md`
+src/client/features/render/native/helpers/sub_56d5140.cpp
+src/client/features/render/native/helpers/sub_56d5140.h
 
 ## LIFTCHECK
 GATE OK 0x56D5140

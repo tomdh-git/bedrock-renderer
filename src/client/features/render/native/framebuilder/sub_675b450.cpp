@@ -87,24 +87,9 @@ void* sub_675b450(void* self) {
         // 0x675b490  movups [rdx+0x10],xmm0   ; W cur->+0x10
         // 0x675b494  movups [rdx],xmm1        ; W cur->+0x00
         // 0x675b497  mov byte ptr [rdx+0x50],0 ; W cur->+0x50
-        std::uint8_t* const p = reinterpret_cast<std::uint8_t*>(cur);
-        p[0x10] = static_cast<std::uint8_t>(xmm0_lo); p[0x11] = static_cast<std::uint8_t>(xmm0_lo >> 8);
-        p[0x12] = static_cast<std::uint8_t>(xmm0_lo >> 16); p[0x13] = static_cast<std::uint8_t>(xmm0_lo >> 24);
-        p[0x14] = static_cast<std::uint8_t>(xmm0_lo >> 32); p[0x15] = static_cast<std::uint8_t>(xmm0_lo >> 40);
-        p[0x16] = static_cast<std::uint8_t>(xmm0_lo >> 48); p[0x17] = static_cast<std::uint8_t>(xmm0_lo >> 56);
-        p[0x18] = static_cast<std::uint8_t>(xmm0_hi); p[0x19] = static_cast<std::uint8_t>(xmm0_hi >> 8);
-        p[0x1a] = static_cast<std::uint8_t>(xmm0_hi >> 16); p[0x1b] = static_cast<std::uint8_t>(xmm0_hi >> 24);
-        p[0x1c] = static_cast<std::uint8_t>(xmm0_hi >> 32); p[0x1d] = static_cast<std::uint8_t>(xmm0_hi >> 40);
-        p[0x1e] = static_cast<std::uint8_t>(xmm0_hi >> 48); p[0x1f] = static_cast<std::uint8_t>(xmm0_hi >> 56);
-        p[0x00] = static_cast<std::uint8_t>(xmm1_lo); p[0x01] = static_cast<std::uint8_t>(xmm1_lo >> 8);
-        p[0x02] = static_cast<std::uint8_t>(xmm1_lo >> 16); p[0x03] = static_cast<std::uint8_t>(xmm1_lo >> 24);
-        p[0x04] = static_cast<std::uint8_t>(xmm1_lo >> 32); p[0x05] = static_cast<std::uint8_t>(xmm1_lo >> 40);
-        p[0x06] = static_cast<std::uint8_t>(xmm1_lo >> 48); p[0x07] = static_cast<std::uint8_t>(xmm1_lo >> 56);
-        p[0x08] = static_cast<std::uint8_t>(xmm1_hi); p[0x09] = static_cast<std::uint8_t>(xmm1_hi >> 8);
-        p[0x0a] = static_cast<std::uint8_t>(xmm1_hi >> 16); p[0x0b] = static_cast<std::uint8_t>(xmm1_hi >> 24);
-        p[0x0c] = static_cast<std::uint8_t>(xmm1_hi >> 32); p[0x0d] = static_cast<std::uint8_t>(xmm1_hi >> 40);
-        p[0x0e] = static_cast<std::uint8_t>(xmm1_hi >> 48); p[0x0f] = static_cast<std::uint8_t>(xmm1_hi >> 56);
-        p[0x50] = 0;                         // 0x675b497  W cur->+0x50
+        std::memcpy(reinterpret_cast<std::uint8_t*>(cur) + 0x10, data_f2be848(), 16);
+        std::memcpy(reinterpret_cast<std::uint8_t*>(cur), data_f2be838(), 16);
+        reinterpret_cast<std::uint8_t*>(cur)[0x50] = 0;
         // 0x675b49b  add qword ptr [rsi+0x18],0x58   ; W self+0x18 += 0x58
         *reinterpret_cast<void**>(s + 0x18) = reinterpret_cast<std::uint8_t*>(cur) + 0x58;
         // 0x675b4a0  jmp short 0x675B4F1        ; goto end

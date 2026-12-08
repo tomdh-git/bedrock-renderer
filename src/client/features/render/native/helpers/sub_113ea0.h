@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_113ea0, reverse-engineered from the disassembly
@@ -26,15 +28,12 @@ struct sub_113ea0_rcx {
 
 // Struct for base register r8 (the element value being inserted, a2) [proven base, [open] name/meaning]
 // Element layout (32-byte string-like): +0x00 data pointer, +0x10 size, +0x18 flag byte.
-// +0x00: data pointer  (R/W: 0x113fc6:R, 0x113fea:W)
-// +0x10: size          (R/W: 0x113fca:R, 0x113fda:W)
-// +0x18: flag byte     (W: 0x113fe2:W)
 #pragma pack(push, 1)
 struct sub_113ea0_r8 {
-    void* data;         // +0x00: void* R/W  element data pointer
-    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
-    std::uint64_t size;  // +0x10: std::uint64_t R/W  element size
-    std::uint8_t flag;   // +0x18: std::uint8_t W  element flag (0xF = small)
+    void* data;                 // +0x00: void* R/W  element data pointer
+    std::uint8_t pad0x08[0x8];  // +0x08..+0x0f padding (no observed access)
+    std::uint64_t size;         // +0x10: std::uint64_t R/W  element size
+    std::uint8_t flag;          // +0x18: std::uint8_t W  element flag (0xF = small)
 };
 #pragma pack(pop)
 
@@ -66,7 +65,6 @@ struct sub_113ea0_rsp {
 static_assert(offsetof(sub_113ea0_rcx, begin) == 0x0, "sub_0x113ea0 rcx+0x0 field");
 static_assert(offsetof(sub_113ea0_rcx, end) == 0x8, "sub_0x113ea0 rcx+0x8 field");
 static_assert(offsetof(sub_113ea0_rcx, cap) == 0x10, "sub_0x113ea0 rcx+0x10 field");
-static_assert(sizeof(sub_113ea0_rcx) >= 0x18, "sub_0x113ea0 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_113ea0_r8, data) == 0x0, "sub_0x113ea0 r8+0x0 field");
 static_assert(offsetof(sub_113ea0_r8, size) == 0x10, "sub_0x113ea0 r8+0x10 field");

@@ -8,7 +8,7 @@
 
 namespace native::helpers {
 
-extern "C" void sub_6769ee0(void* out_vector);
+extern "C" uintptr_t sub_6769ee0(void* outBuffer, std::uint64_t itemCount, void* items, void* query);
 extern "C" void sub_676a670(void** iter_begin, void* sv2_ref, void* element);
 extern "C" void sub_6764990(void* vec_ref, void* other);
 extern "C" void sub_e935700(void* ptr);
@@ -61,7 +61,7 @@ struct FrameLocals {
     uint64_t cookie_placeholder; // +0x48  -> [rbp+0x30]
 };
 
-void sub_66a1420(void* self, void* a1, void* a2) {
+void sub_66a1420(void* self, void* a1, void* a2, void* a3) {
     FrameLocals fl{};
     fl.cookie_placeholder = 0xFFFFFFFFFFFFFFFEull;  // [rbp+0x30]
     fl.iter_ptr = &fl.local_buf;                    // [rbp-0x50] = r15 = &local_buf
@@ -116,11 +116,11 @@ void sub_66a1420(void* self, void* a1, void* a2) {
     // -> if sv1_begin != sv1_end goto L_0x66a1485
     {
         void* rsi = self;
-        void* r8 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(a1) + 8);
+        void* rdx_val = *reinterpret_cast<void**>(a1);          // [a1+0x0]
+        void* r8_val = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(a1) + 8);  // [a1+0x8]
         (void)rsi;
-        (void)r8;
-        fl.stack_0x20 = 0x41800000u;                // [rsp+0x20] = 0x41800000 (float 3.5)
-        sub_6769ee0(&fl.sv1_begin);                 // lea rcx,[rbp+0x10]; call sub_6769ee0
+        fl.stack_0x20 = 0x41800000u;                // [rsp+0x20] = 0x41800000
+        sub_6769ee0(&fl.sv1_begin, reinterpret_cast<std::uint64_t>(rdx_val), r8_val, a3);  // rcx,rdx,r8,r9 forwarded from entry
         if (fl.sv1_begin == fl.sv1_end) goto L_0x66a1632;
     }
     goto L_0x66a1485;
@@ -163,7 +163,7 @@ void sub_66a1420(void* self, void* a1, void* a2) {
     // 0x66a14c0  je 0x66A16C0
     // -> if (sv1_begin != 0) || (sv1_end == 0) goto L_0x66a16c0
     // -> if (sv1_begin == 0) && (sv1_end != 0) goto L_0x66a14c6
-    if ((fl.sv1_begin != nullptr) || (fl.sv1_end == nullptr)) goto L_0x66a16c0;
+    if ((fl.sv1_begin == nullptr) && (fl.sv1_end != nullptr)) goto L_0x66a16c0;
     goto L_0x66a14c6;
 
     L_0x66a14c6:

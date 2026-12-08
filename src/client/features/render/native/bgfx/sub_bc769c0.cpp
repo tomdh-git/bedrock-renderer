@@ -62,10 +62,11 @@ void sub_bc769c0(Bc769c0State* self) {
     volatile uint64_t stackSentinel = 0xFFFFFFFFFFFFFFFEui64;
     (void)stackSentinel;
     uint64_t f8 = self->ptr;
-    Bc769c0Node* node = reinterpret_cast<Bc769c0Node*>(f8);   // *f8 is dereferenced at 0xbc769db even when f8 == 0 (fail fast, no guard)
-    uint64_t nodeField00 = *reinterpret_cast<uint64_t*>(node);
+    // 0xbc769db  mov r8,[rdx]  ; r8 = *f8 = *self->ptr (the first node); fail fast if f8 == 0
+    Bc769c0Node* node = reinterpret_cast<Bc769c0Node*>(
+        *reinterpret_cast<uint64_t*>(f8));   // node = *self->ptr (guard tested at 0xbc769e5)
     uint64_t* g = rendererObject();
-    if (nodeField00 != 0 && g != nullptr) {
+    if (node != nullptr && g != nullptr) {
         // 0xbc769ef..0xbc76a4a: walk the +0x8-linked list at *f8, calling g->vtable[1](g, 0, 0, 0)
         //   0xbc769ef  mov rax,r8
         //   0xbc769f2  mov r8,rcx
@@ -114,6 +115,7 @@ void sub_bc769c0(Bc769c0State* self) {
         // 0xbc76b06  mov rdi,rdx        ; reuse the existing block
         // 0xbc76b09  jmp short 0xBC76B7D
         rdi = reinterpret_cast<uint64_t*>(self->ptr);
+        // reuse path: self->ptr / self->limit are NOT written (0xbc76b71/0xbc76b79 are skipped by the jmp)
     } else {
         // 0xbc76b0b  xor edi,edi        ; rdi = 0 when g == 0 (taken at 0xbc76a65)
         if (g == nullptr) {
@@ -134,6 +136,9 @@ void sub_bc769c0(Bc769c0State* self) {
             (void)reinterpret_cast<uint64_t*>(*g)[1];  // 0xbc76a6e  mov rax,[rax+8]
             rdi = reinterpret_cast<uint64_t*>(vtable1(g)(g, 0ui64, kBc769c0BlockSize, 0ui64));
         }
+        // alloc path writes (0xbc76b71, 0xbc76b79):
+        self->ptr = reinterpret_cast<uint64_t>(rdi);
+        self->limit = reinterpret_cast<uint64_t>(reinterpret_cast<uint8_t*>(rdi) + kBc769c0BlockSize);
     }
 
     // 0xbc76a9c..0xbc76aa7: cur = self->ptr (reloaded); if cur == self->end skip the copy
@@ -253,8 +258,7 @@ void sub_bc769c0(Bc769c0State* self) {
     //   0xbc76b9b  lea rax,[rdx+0x48]
     //   0xbc76b9f  mov [rsi+0x10],rax       ; self->end = self->ptr + 0x48
     //   0xbc76ba3  mov qword ptr [rsi],0    ; self->count = 0
-    self->ptr = reinterpret_cast<uint64_t>(rdi);
-    self->limit = reinterpret_cast<uint64_t>(reinterpret_cast<uint8_t*>(rdi) + kBc769c0BlockSize);  // writes through rdi == 0 fail fast, like the original
+    // reuse path: self->ptr/self->limit stay as input (0xbc76b71/0xbc76b79 skipped); alloc path already wrote them above
     zero16(rdi);
     zero16(reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x10ui64));
     zero16(reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(rdi) + 0x20ui64));

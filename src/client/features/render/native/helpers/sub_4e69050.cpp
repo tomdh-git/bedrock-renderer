@@ -23,37 +23,38 @@ LIFT_FN(sub_4e69050, "sub_4e69050", 0x4e69050, sub_4e69050, nullptr);
 
 // Forward declarations for direct boundary calls.
 extern "C" void sub_75740();
-extern "C" void* sub_9bc830(std::uint64_t size);
+extern "C" void sub_9bc830(std::uint64_t size);
+
+// Layout checks for every accessed field live in sub_4e69050.h; mirrored by one here.
+static_assert(offsetof(sub_4e69050_buffer, capacity) == 0x10);
 
 // Ranges: every instruction of [0x4e69050, 0x4e69263) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-std::uintptr_t sub_4e69050(void* self, void* input) {
+void sub_4e69050(void* self, void* input) {
     auto* buffer = static_cast<sub_4e69050_buffer*>(self);
     auto* request = static_cast<sub_4e69050_input*>(input);
+
     std::uint64_t count = request->element_count;
     void* old_begin = nullptr;
-    std::uint64_t old_end = 0;
+    void* old_end = nullptr;
     std::uint64_t allocation_size = 0;
-    std::uintptr_t new_begin = 0;
+    void* new_begin = nullptr;
     std::uint64_t copy_offset = 0;
-    std::uint64_t old_capacity = 0;
-    std::uint64_t free_size = 0;
     void* allocation_base = nullptr;
-    std::uintptr_t header_distance = 0;
-    std::uint64_t old_size = 0;
+    std::uint64_t header_distance = 0;
+    void* free_ptr = nullptr;
+    std::uint64_t free_size = 0;
     std::uint64_t new_capacity_count = 0;
     void* allocator_object = nullptr;
     void** allocator_table = nullptr;
     using AllocateFn = void* (*)(void*, std::uint64_t);
-    AllocateFn allocate = nullptr;
     using ErrorFn = void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-    ErrorFn error_handler = nullptr;
 
     // 0x4e69050..0x4e69070
     if ((count >> 0x3A) != 0) goto L_0x4e69244;
 
-    // 0x4e69070..0x4e6907f
+    // 0x4e69070..0x4e6907d
     old_begin = buffer->begin;
     old_end = buffer->end;
     if (count == 0) goto L_0x4e690e8;
@@ -64,105 +65,98 @@ std::uintptr_t sub_4e69050(void* self, void* input) {
 
     // 0x4e6908c..0x4e690b0
     allocation_size |= 0x27;
-    allocator_object = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    allocator_table = *reinterpret_cast<void***>(allocator_object);
-    allocate = reinterpret_cast<AllocateFn>(allocator_table[1]);
-    allocation_base = allocate(allocator_object, allocation_size);
+    allocator_object = native::gameData<void*>(0x1233E1A8);
+    allocator_table = *static_cast<void***>(allocator_object);
+    allocation_base = reinterpret_cast<AllocateFn>(allocator_table[1])(allocator_object, allocation_size);
     if (allocation_base == nullptr) goto L_0x4e69231;
-    goto L_0x4e690b0;
 
     // 0x4e690b0..0x4e690c1
     L_0x4e690b0:
-    new_begin = (reinterpret_cast<std::uintptr_t>(allocation_base) + 0x27) & ~std::uintptr_t(0x1f);
-    *reinterpret_cast<void**>(new_begin - 8) = allocation_base;
+    new_begin = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(allocation_base) + 0x27) & ~static_cast<std::uintptr_t>(0x1F));
+    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(new_begin) - 8) = allocation_base;
     goto L_0x4e690ea;
 
     // 0x4e690c1..0x4e690e0
     L_0x4e690c1:
-    allocator_object = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    allocator_table = *reinterpret_cast<void***>(allocator_object);
-    allocate = reinterpret_cast<AllocateFn>(allocator_table[1]);
-    allocation_base = allocate(allocator_object, allocation_size);
-    new_begin = reinterpret_cast<std::uintptr_t>(allocation_base);
+    allocator_object = native::gameData<void*>(0x1233E1A8);
+    allocator_table = *static_cast<void***>(allocator_object);
+    allocation_base = reinterpret_cast<AllocateFn>(allocator_table[1])(allocator_object, allocation_size);
+    new_begin = allocation_base;
     if (allocation_base != nullptr) goto L_0x4e690ea;
-    goto L_0x4e690e0;
 
     // 0x4e690e0..0x4e690e8
     L_0x4e690e0:
-    allocation_base = sub_9bc830(allocation_size);
+    sub_9bc830(allocation_size);
     goto L_0x4e690e8;
 
     // 0x4e690e8..0x4e690ea
     L_0x4e690e8:
-    new_begin = 0;
-    goto L_0x4e690ea;
+    new_begin = nullptr;
 
-    // 0x4e690ea..0x4e690fa
+    // 0x4e690ea..0x4e69100
     L_0x4e690ea:
     old_begin = buffer->begin;
     old_end = buffer->end;
-    if (reinterpret_cast<std::uintptr_t>(old_begin) == old_end) goto L_0x4e691d6;
+    if (old_begin == old_end) goto L_0x4e691d6;
     copy_offset = 0;
 
-    // 0x4e690fa..0x4e69100
-    L_0x4e69100:
     // 0x4e69100..0x4e691d3: 16 scalar float loads/stores per 0x40-byte record.
     do {
         for (unsigned i = 0; i != 16; ++i) {
-            const auto displacement = copy_offset + i * 4;
-            *reinterpret_cast<float*>(new_begin + displacement) =
-                *reinterpret_cast<const float*>(reinterpret_cast<std::uintptr_t>(old_begin) + displacement);
+            const auto displacement = copy_offset + i * 4u;
+            *reinterpret_cast<float*>(reinterpret_cast<std::uintptr_t>(new_begin) + displacement) =
+                *reinterpret_cast<float*>(reinterpret_cast<std::uintptr_t>(old_begin) + displacement);
         }
         copy_offset += 0x40;
-    } while (reinterpret_cast<std::uintptr_t>(old_begin) + copy_offset != old_end);
+    } while (reinterpret_cast<std::uintptr_t>(old_begin) + copy_offset != reinterpret_cast<std::uintptr_t>(old_end));
 
     // 0x4e691d3..0x4e691d6
-    L_0x4e691d6:
     old_begin = buffer->begin;
 
     // 0x4e691d6..0x4e691de
-    new_capacity_count = *static_cast<std::uint64_t*>(input);
+    L_0x4e691d6:
+    new_capacity_count = request->element_count;
     if (old_begin == nullptr) goto L_0x4e6920b;
 
     // 0x4e691de..0x4e691ee
-    old_capacity = buffer->capacity;
-    free_size = old_capacity - reinterpret_cast<std::uintptr_t>(old_begin);
+    free_ptr = old_begin;
+    free_size = reinterpret_cast<std::uintptr_t>(buffer->capacity) - reinterpret_cast<std::uintptr_t>(old_begin);
     if (free_size < 0x1000) goto L_0x4e69206;
 
     // 0x4e691ee..0x4e691ff
     allocation_base = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(old_begin) - 8);
     header_distance = reinterpret_cast<std::uintptr_t>(old_begin) - 8 - reinterpret_cast<std::uintptr_t>(allocation_base);
     if (header_distance >= 0x20) goto L_0x4e69249;
+    free_size |= 0x27;
+    free_ptr = allocation_base;
 
     // 0x4e691ff..0x4e69206
-    free_size |= 0x27;
-
-    // 0x4e69206..0x4e6920b
     L_0x4e69206:
-    native::sub_e935700(allocation_base);
+    sub_e935700(reinterpret_cast<std::uint64_t>(free_ptr), free_size);
 
     // 0x4e6920b..0x4e69231
     L_0x4e6920b:
-    buffer->begin = reinterpret_cast<void*>(new_begin);
-    old_size = old_end - reinterpret_cast<std::uintptr_t>(old_begin);
-    buffer->end = new_begin + old_size;
-    buffer->capacity = new_begin + (new_capacity_count << 6);
-    return new_begin;
+    buffer->begin = new_begin;
+    buffer->end = reinterpret_cast<void*>(
+        reinterpret_cast<std::uintptr_t>(new_begin) +
+        (reinterpret_cast<std::uintptr_t>(old_end) - reinterpret_cast<std::uintptr_t>(old_begin)));
+    buffer->capacity = reinterpret_cast<void*>(
+        reinterpret_cast<std::uintptr_t>(new_begin) + (new_capacity_count << 6));
+    return;
 
     // 0x4e69231..0x4e69244
     L_0x4e69231:
-    allocation_base = sub_9bc830(allocation_size);
+    sub_9bc830(allocation_size);
     goto L_0x4e690b0;
 
     // 0x4e69244..0x4e69249
     L_0x4e69244:
     sub_75740();
+    return;
 
     // 0x4e69249..0x4e69263
     L_0x4e69249:
-    error_handler = *reinterpret_cast<ErrorFn*>(native::imageBase() + 0xF9A8C78);
-    error_handler(0, 0, 0, 0, 0);
-    __int2c();
+    native::gameData<ErrorFn>(0xF9A8C78)(0, 0, 0, 0, 0);
 }
 
 } // namespace native::helpers

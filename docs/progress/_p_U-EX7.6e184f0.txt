@@ -1,7 +1,7 @@
 ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x6e184f0` print GATE OK by finishing the three files below, then write the result file. Nothing else.
 Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
 Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
-A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x6e184f0`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x6e184f0`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
 
 UNIT U-EX7.6e184f0: lift the function at 0x6e184f0 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-GATE FAIL 0x6E184F0: cppsyntax failed for src/client/features/render/native\helpers\sub_6e184f0.cpp
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 6e184f0): call 1 (game+0x9d6d0) argument 4: original 0x2029fd40, lift 0x20020000 (input 55)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -32,7 +32,7 @@ CALLEES IN THE LIFT SET (already lifted, call them through their native symbol; 
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x6e184f0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6e184f0.md:2687e1d2af4fb516463fc744d6c6e473735ce2fc194790839450fc1152046bbf,liftsrc=sub_6e184f0.cpp:371dcc85095d09c3c4c920d84591cc133e093929fe81b263dfb4d95032b84a5d,liftsrc=sub_6e184f0.h:68714a1068fa0217572bada2a71e52ad7db9c5965b5dcdcb4ef5b6119b65b5f0,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:bfbc4f07f5bce26338395b6e28803653a589679ca32f70c39a47409f56f6ccfc,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6e184f0.md:2687e1d2af4fb516463fc744d6c6e473735ce2fc194790839450fc1152046bbf,liftsrc=sub_6e184f0.cpp:3cea50198df4da09c3815df4aec77fb9bb85019f4883366cd8693579b4eb11b3,liftsrc=sub_6e184f0.h:68714a1068fa0217572bada2a71e52ad7db9c5965b5dcdcb4ef5b6119b65b5f0,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x6e184f0
@@ -671,7 +671,7 @@ static_assert(offsetof(sub_6e184f0_rdx, _flag) == 0x20, "sub_6e184f0 rdx+0x20 fi
 
 // Boundary callees resolved in the game process (standard library / allocator).
 extern "C" {
-    void* sub_9d6d0(void* self, std::uint64_t count);
+    void* sub_9d6d0(void* self, std::uint64_t count, std::uint64_t a2, std::uint64_t a3);
     [[noreturn]] void sub_75720();
     [[noreturn]] void sub_9bc830(std::uint64_t size);
 }
@@ -686,8 +686,10 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     std::uint64_t r15 = 0;                         // allocation size
     const void* r9 = nullptr;                      // source pointer
     void* r14 = nullptr;                           // destination or source pointer (path-dependent)
-    void* pMalloc = nullptr;                       // malloc result
-    void* rcx = nullptr;                           // aligned destination buffer
+    void* pMalloc = nullptr;                       // allocator result
+    void* rcx = nullptr;                           // buffer pointer (aligned if large alloc)
+    void* alloc_obj = nullptr;                     // allocator object from [0x1233E1A8]
+    void* (*alloc_fn)(void*, std::uint64_t) = nullptr; // allocator vtable+8 function
 
     // 0x6e184f0..0x6e18509  block 0
     // 0x6e184fd  mov rdi,rdx
@@ -727,7 +729,7 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18536  call 0x9D6D0
     // 0x6e1853b  jmp 0x6E185F9
     L_0x6e18530:;
-    (void)sub_9d6d0(reinterpret_cast<void*>(a0), rbx);
+    (void)sub_9d6d0(reinterpret_cast<void*>(a0), rbx, std::uint64_t{0x20030000}, std::uint64_t{0x20020000});
     goto L_0x6e185f9;
 
     // 0x6e18540..0x6e18558  block 6 + block 7 fallthrough
@@ -773,7 +775,7 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18589  cmp rdx,0x17
     // 0x6e1858d  mov r12d,0x16
     // 0x6e18593  cmovae r12,rdx         -> r12 = (rdx >=u 0x17) ? rdx : 0x16
-    // 0x6e18597  mov rcx,[0x1233E1A8]   (dead read chain: [rcx], [rax+8], result unused)
+    // 0x6e18597  mov rcx,[0x1233E1A8]
     // 0x6e1859e  mov rax,[rcx]
     // 0x6e185a1  mov rax,[rax+8]
     // 0x6e185a5  cmp rdx,0xFFF
@@ -782,25 +784,32 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
         std::uint64_t rdx = rbx | std::uint64_t{0xF};
         r12 = std::uint64_t{0x16};
         if (rdx >= std::uint64_t{0x17}) r12 = rdx;
-        void* g = native::gameData<void*>(0x1233E1A8);
-        void* p0 = *reinterpret_cast<void**>(g);
-        (void)*reinterpret_cast<void**>(reinterpret_cast<char*>(p0) + 8);
+        alloc_obj = native::gameData<void*>(0x1233E1A8);
+        void** vtable = *reinterpret_cast<void***>(alloc_obj);
+        alloc_fn = reinterpret_cast<void* (*)(void*, std::uint64_t)>(vtable[1]);
         if (rdx < std::uint64_t{0xFFF}) goto L_0x6e18601;
     }
 
     // 0x6e185ae..0x6e185c5  block 12 (large allocation)
     // 0x6e185ae  lea r15,[r12+0x28]
     // 0x6e185b3  mov rdx,r15
-    // 0x6e185b6  call qword ptr [0xF99FFA0]   -> pMalloc = malloc(r15)
+    // 0x6e185b6  call qword ptr [0xF99FFA0]   -> pMalloc = alloc_fn(alloc_obj, r15)
     // 0x6e185bc  test pMalloc,pMalloc
     // 0x6e185bf  je 0x6E18648             -> if pMalloc == 0 goto L_0x6e18648
     L_0x6e185ae:;
     r15 = r12 + std::uint64_t{0x28};
-    {
-        auto& malloc_fn = gameData<void* (*)(std::uint64_t)>(0xF99FFA0);
-        pMalloc = malloc_fn(r15);
-    }
+    pMalloc = alloc_fn(alloc_obj, r15);
     if (pMalloc == nullptr) goto L_0x6e18648;
+
+    // 0x6e185c5..0x6e185d6  block 13 (large allocation alignment)
+    // 0x6e185c5  mov rcx,rax
+    // 0x6e185c8  add rcx,0x27
+    // 0x6e185cc  and rcx,0xFFFFFFFFFFFFFFE0
+    // 0x6e185d0  mov [rcx-8],rax
+    // 0x6e185d4  jmp short 0x6E18617
+    L_0x6e185c5:;
+    rcx = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(pMalloc) + std::uintptr_t{0x27}) & ~std::uintptr_t{0x1F});
+    *reinterpret_cast<void**>(reinterpret_cast<char*>(rcx) - 8) = pMalloc;
     goto L_0x6e18617;
 
     // 0x6e185d6..0x6e185e2  block 14 + block 15 fallthrough
@@ -837,16 +846,13 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18601..0x6e18617  block 18 (small allocation)
     // 0x6e18601  lea r15,[r12+1]
     // 0x6e18606  mov rdx,r15
-    // 0x6e18609  call qword ptr [0xF99FFA0]   -> pMalloc = malloc(r15)
+    // 0x6e18609  call qword ptr [0xF99FFA0]   -> pMalloc = alloc_fn(alloc_obj, r15)
     // 0x6e1860f  mov rcx,pMalloc
     // 0x6e18612  test pMalloc,pMalloc
     // 0x6e18615  je short 0x6E18660         -> if pMalloc == 0 goto L_0x6e18660
     L_0x6e18601:;
     r15 = r12 + std::uint64_t{1};
-    {
-        auto& malloc_fn = gameData<void* (*)(std::uint64_t)>(0xF99FFA0);
-        pMalloc = malloc_fn(r15);
-    }
+    pMalloc = alloc_fn(alloc_obj, r15);
     rcx = pMalloc;
     if (pMalloc == nullptr) goto L_0x6e18660;
     goto L_0x6e18617;
@@ -860,13 +866,11 @@ void sub_6e184f0(sub_6e184f0_rcx* self, const sub_6e184f0_rdx* other) {
     // 0x6e18628  mov r8,rbx
     // 0x6e1862b  call 0xEEC6EC0           -> sub_eec6ec0(dst=rcx, src=r14, n=rbx)
     L_0x6e18617:;
-    rcx = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(pMalloc) + std::uintptr_t{0x27}) & ~std::uintptr_t{0x1F});
-    *reinterpret_cast<void**>(reinterpret_cast<char*>(rcx) - 8) = pMalloc;
     a0->_Myptr = reinterpret_cast<char*>(rcx);
     a0->_Mysize = rbx;
     a0->_Myres = r12;
     rbx = rbx + std::uint64_t{1};
-    native::sub_eec6ec0(rcx, reinterpret_cast<const void*>(r14), rbx);
+    sub_eec6ec0(rcx, reinterpret_cast<const void*>(r14), rbx);
     goto L_0x6e18630;
 
     // 0x6e18630..0x6e1863a  block 20

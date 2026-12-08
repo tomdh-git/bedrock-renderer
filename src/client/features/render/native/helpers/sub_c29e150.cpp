@@ -33,90 +33,147 @@ LIFT_FN(sub_c29e150, "sub_c29e150", 0xc29e150, sub_c29e150, nullptr);
 0xc29e4ed  call 0x9BC830
 #endif
 
-// static_assert layout checks are also present in the header.
-static_assert(offsetof(sub_c29e150_rbp, saved_resource) == 0x58);
-using SlotCall = void (*)(void*);
-static void invoke_loaded_target(void* target, void* arg) {
-    reinterpret_cast<SlotCall>(target)(arg);
-}
-static void release_object(void* object) {
-    if (!object) return;
-    auto* count = reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(object) + 8));
-    if (--(*count) != 0) return;
-    void* vt = *reinterpret_cast<void**>(object);
-    void* target = *reinterpret_cast<void**>(vt);
-    invoke_loaded_target(target, object);
-    auto* weak = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(object) + 0xC);
-    if (--(*weak) != 0) return;
-    target = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vt) + 8);
-    invoke_loaded_target(target, object);
-}
+using SubAllocate = void* (*)(void*, std::uintptr_t);
+using SubVirtual = void (*)(void*, bool);
+using SubDestroy = void (*)(void*);
 
-uintptr_t sub_c29e150(void* self, void* a1, void* a3) {
-    auto* src = static_cast<sub_c29e150_rdx*>(a1);
-    void* resource = static_cast<sub_c29e150_rcx*>(self)->render_context;
-    void* object = src->managed_object;
-    void* saved_vtable = src->vtable;
-    void* saved_object = nullptr;
-    void* saved_resource = nullptr;
-    if (object) {
-        ++*reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(object) + 8);
-        saved_object = object;
-        ++*reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(object) + 8);
-        saved_resource = object;
+void sub_c29e150(void* self, void* a1, void* a3) {
+    std::uintptr_t base = native::imageBase();
+
+    auto release_control = [](void* control) {
+        if (!control) return;
+        if (--*reinterpret_cast<volatile std::uint32_t*>(
+                reinterpret_cast<std::uintptr_t>(control) + 8) != 0) {
+            return;
+        }
+        void** vtable = *reinterpret_cast<void***>(control);
+        reinterpret_cast<SubDestroy>(vtable[0])(control);
+        if (--*reinterpret_cast<volatile std::uint32_t*>(
+                reinterpret_cast<std::uintptr_t>(control) + 0xC) != 0) {
+            return;
+        }
+        reinterpret_cast<SubDestroy>(vtable[1])(control);
+    };
+
+    // 0xc29e150..0xc29e1b3 : first and second copy of the a1 shared_ptr
+    auto* a1_state = static_cast<sub_c29e150_rdx*>(a1);
+    void* a1_control = a1_state->control;
+    if (a1_control) {
+        ++*reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(a1_control) + 8);
+    }
+    void* a1_object = a1_state->object;
+    a1_control = a1_state->control;
+    void* render_context =
+        static_cast<sub_c29e150_rcx*>(self)->render_context;
+    void* a1_control_second_copy = nullptr;
+    if (a1_control) {
+        ++*reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(a1_control) + 8);
+        a1_control_second_copy = a1_control;
     }
 
-    void* allocator = native::gameData<void*>(0x1233E1A8);
-    auto** allocator_vtable = *reinterpret_cast<void***>(allocator);
-    using Allocate = void* (*)(void*, std::uint32_t);
-    void* allocation_target = allocator_vtable[1];
-    void* block = reinterpret_cast<Allocate>(allocation_target)(allocator, 0x18);
-    if (!block) { sub_9bc830(0x18); block = reinterpret_cast<Allocate>(allocation_target)(allocator, 0x18); }
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(block) + 8) = 0x100000001ULL;
-    *reinterpret_cast<void**>(block) = reinterpret_cast<void*>(native::imageBase() + 0xEFCC490);
-    void* data = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(block) + 0x10);
-    *reinterpret_cast<std::uint32_t*>(data) = 0;
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(data) + 4) = 0;
-    ++*reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(block) + 8);
-    auto* count = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(block) + 8);
-    if (--(*count) == 0) {
-        void* vt = *reinterpret_cast<void**>(block);
-        invoke_loaded_target(*reinterpret_cast<void**>(vt), block);
-        auto* weak = reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(block) + 0xC);
-        if (--(*weak) == 0) invoke_loaded_target(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vt) + 8), block);
+    auto allocate = [&](std::uintptr_t size) -> void* {
+        void* allocator = *reinterpret_cast<void**>(base + 0x1233E1A8);
+        void** allocator_vtable = *reinterpret_cast<void***>(allocator);
+        return reinterpret_cast<SubAllocate>(allocator_vtable[1])(allocator, size);
+    };
+
+    // 0xc29e1ce..0xc29e283 : 0x18 control block for the shared payload
+    void* block = allocate(0x18);
+    if (!block) {
+        block = sub_9bc830(0x18);
+    }
+    *reinterpret_cast<std::uint64_t*>(
+        reinterpret_cast<std::uintptr_t>(block) + 8) = 0x100000001ULL;
+    *reinterpret_cast<void**>(block) =
+        reinterpret_cast<void*>(base + 0xEFCC490);
+    void* block_data = reinterpret_cast<void*>(
+        reinterpret_cast<std::uintptr_t>(block) + 0x10);
+    *reinterpret_cast<std::uint32_t*>(block_data) = 0;
+    *reinterpret_cast<std::uint8_t*>(
+        reinterpret_cast<std::uintptr_t>(block_data) + 4) = 0;
+    ++*reinterpret_cast<volatile std::uint32_t*>(
+        reinterpret_cast<std::uintptr_t>(block) + 8);
+    void* temporary_control = block;
+    ++*reinterpret_cast<volatile std::uint32_t*>(
+        reinterpret_cast<std::uintptr_t>(temporary_control) + 8);
+    release_control(temporary_control);
+
+    // 0xc29e283..0xc29e2d0 : local shared_ptr pair, a1 copy and self/a3
+    void* local_data = block_data;
+    void* local_control = nullptr;
+    if (block) {
+        ++*reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(block) + 8);
+        local_control = block;
+    }
+    void* struct_a1_object = a1_object;
+    void* struct_a1_control = a1_control_second_copy;
+    if (struct_a1_control) {
+        ++*reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(struct_a1_control) + 8);
     }
 
-    void* second_owner = block;
-    ++*reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(second_owner) + 8);
-    void* first_owner_copy = second_owner;
-    void* managed_copy = saved_resource;
-    if (managed_copy) ++*reinterpret_cast<volatile std::uint32_t*>(reinterpret_cast<std::uintptr_t>(managed_copy) + 8);
-    void* allocator_vtable_ptr = *reinterpret_cast<void**>(allocator);
-    void* allocation_target2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(allocator_vtable_ptr) + 8);
-    void* outer = reinterpret_cast<Allocate>(allocation_target2)(allocator, 0x40);
-    if (!outer) { sub_9bc830(0x40); outer = reinterpret_cast<Allocate>(allocation_target2)(allocator, 0x40); }
-    *reinterpret_cast<void**>(outer) = reinterpret_cast<void*>(native::imageBase() + 0xF47A080);
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 8) = resource;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x10) = data;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x18) = nullptr;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x20) = saved_vtable;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x28) = managed_copy;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x30) = self;
-    *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(outer) + 0x38) = a3;
-    void* resource_owner = static_cast<sub_c29e150_r14*>(resource)->resource_owner;
-    auto result = sub_abd50(resource_owner);
+    // 0xc29e2d8..0xc29e34b : 0x40 task object
+    void* outer = allocate(0x40);
+    if (!outer) {
+        outer = sub_9bc830(0x40);
+    }
+    *reinterpret_cast<void**>(outer) =
+        reinterpret_cast<void*>(base + 0xF47A080);
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 8) = render_context;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x10) = local_data;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x18) = local_control;
+    local_data = nullptr;
+    local_control = nullptr;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x20) = nullptr;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x28) = nullptr;
+    void* used_a1_object = struct_a1_object;
+    void* used_a1_control = nullptr;
+    if (struct_a1_control) {
+        ++*reinterpret_cast<volatile std::uint32_t*>(
+            reinterpret_cast<std::uintptr_t>(struct_a1_control) + 8);
+        used_a1_control = struct_a1_control;
+    }
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x20) = used_a1_object;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x28) = used_a1_control;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x30) = self;
+    *reinterpret_cast<void**>(
+        reinterpret_cast<std::uintptr_t>(outer) + 0x38) = a3;
+
+    sub_c29e150_ctx ctx;
+    ctx.outer = outer;
+
+    // 0xc29e34f..0xc29e38b : look up the owner and hand the task to it
+    void* owner =
+        static_cast<sub_c29e150_r14*>(render_context)->resource_owner;
+    std::uintptr_t result = sub_abd50(owner);
     if (result) {
-        std::uint8_t buffer[0x40]{};
-        *reinterpret_cast<void**>(buffer + 0x38) = outer;
-        sub_5f6920(reinterpret_cast<void*>(result), buffer);
+        sub_5f6920(reinterpret_cast<void*>(result),
+                   reinterpret_cast<std::uint8_t*>(&ctx));
     }
-    void* target = *reinterpret_cast<void**>(*reinterpret_cast<void***>(outer) + 0x20);
-    reinterpret_cast<void (*)(void*, bool)>(target)(outer, outer != reinterpret_cast<void*>(0));
-    release_object(second_owner); // [rbp-8]
-    release_object(second_owner); // [rbp+0x38]
-    release_object(saved_resource); // [rbp+0x58]
-    release_object(saved_object); // [rbp+0x48]
-    release_object(first_owner_copy); // [rbp+0x28]
-    return 0;
+    if (ctx.outer) {
+        bool flag = ctx.outer != static_cast<void*>(&ctx);
+        void** outer_vtable = *reinterpret_cast<void***>(ctx.outer);
+        reinterpret_cast<SubVirtual>(outer_vtable[4])(ctx.outer, flag);
+        ctx.outer = nullptr;
+    }
+
+    // 0xc29e393..0xc29e4c8 : release the temporary references in order
+    release_control(struct_a1_control);
+    release_control(local_control);
+    release_control(block);
+    release_control(a1_control_second_copy);
+    release_control(a1_control);
+    release_control(temporary_control);
 }
 } // namespace native::helpers

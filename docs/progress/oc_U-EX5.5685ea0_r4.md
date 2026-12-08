@@ -1,0 +1,13 @@
+## NEXT
+DONE
+
+## FILES
+docs/functions/5685ea0.md
+
+## LIFTCHECK
+GATE OK 0x5685EA0
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES

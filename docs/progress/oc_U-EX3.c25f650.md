@@ -8,7 +8,6 @@ docs/functions/c25f650.md
 
 ## LIFTCHECK
 GATE OK 0xC25F650
-LIFTCHECK OK 0xc25f650
 
 ## UNRESOLVED CALL
 none

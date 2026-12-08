@@ -81,7 +81,7 @@ uintptr_t sub_5370960(void* self, void* arg) {
 
     // 0x537099a  cmp eax,[rcx+4]
     // 0x53709a0  jg short 0x5370A1A
-    if (eax > *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(tls_entry) + 4)) {
+    if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(*reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(tls_entry) + 4))) {
         goto L_0x5370a1a;
     }
     goto L_0x53709a2;

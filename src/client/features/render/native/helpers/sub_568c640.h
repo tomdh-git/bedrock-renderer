@@ -3,7 +3,7 @@
 #include <cstdint>
 namespace native::helpers {
 #pragma pack(push, 1)
-struct sub_568c640_rcx { void** begin; void** end; void** capacity; };
+struct sub_568c640_rcx { std::byte* begin; std::byte* end; std::byte* capacity; };
 #pragma pack(pop)
 static_assert(offsetof(sub_568c640_rcx, begin) == 0);
 static_assert(offsetof(sub_568c640_rcx, end) == 8);

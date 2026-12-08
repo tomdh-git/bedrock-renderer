@@ -67,7 +67,7 @@ void* sub_bcd4330(void* self, const std::uint32_t* init_params) {
     // -> if ret@bcd436a != 0 goto L_0xbcd437c
     L_0xbcd4330:;
     self_obj = static_cast<sub_bcd4330_rcx*>(self);
-    self_obj->vtable = reinterpret_cast<void*>(*init_params);
+    self_obj->vtable = *init_params;
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&self_obj->list_head[0]), _mm_setzero_si128());
     
     // Global allocator object at 0x1233E1A8
@@ -106,7 +106,6 @@ void* sub_bcd4330(void* self, const std::uint32_t* init_params) {
     // -> if ret@bcd43cc != 0 goto L_0xbcd43df
     L_0xbcd437c:;
     self_obj->list_head[0] = reinterpret_cast<std::uint64_t>(list_head);
-    self_obj->list_head[1] = reinterpret_cast<std::uint64_t>(list_head);
     node = static_cast<sub_bcd4330_rax*>(list_head);
     node->back_ptr = list_head;           // [rdi] = rdi
     node->vtable = list_head;             // [rdi+8] = rdi
@@ -115,7 +114,7 @@ void* sub_bcd4330(void* self, const std::uint32_t* init_params) {
     self_obj->buffer_size = 0;
     self_obj->field_30 = 7;
     self_obj->field_38 = 8;
-    self_obj->vtable = reinterpret_cast<void*>(0x3F800000); // float 1.0
+    self_obj->vtable = 0x3F800000u; // float 1.0 (32-bit store, self+4..7 preserved)
     
     allocator_obj = native::gameData<void*>(0x1233E1A8);
     allocator_vtable = *static_cast<void**>(allocator_obj);
@@ -214,7 +213,7 @@ void* sub_bcd4330(void* self, const std::uint32_t* init_params) {
     // -> (fall-through / ret / end)
     L_0xbcd4416:;
     self_obj->buffer_ptr[0] = buffer_alloc;
-    buffer_base = reinterpret_cast<std::uintptr_t>(buffer_alloc) - 0x80;
+    buffer_base = reinterpret_cast<std::uintptr_t>(buffer_alloc) + 0x80; // sub rax,rbx; sub rax,0xFFFFFFFFFFFFFF80 -> rax = rbx + 0x80
     self_obj->buffer_ptr[1] = reinterpret_cast<void*>(buffer_base);
     self_obj->buffer_size = buffer_base;
     

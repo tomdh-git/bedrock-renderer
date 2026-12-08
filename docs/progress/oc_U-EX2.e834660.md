@@ -1,5 +1,5 @@
 ## NEXT
-done
+DONE
 
 ## FILES
 - docs/functions/e834660.md
@@ -13,4 +13,3 @@ LIFTCHECK OK 0xe834660
 none
 
 CLOSES? YES
-```

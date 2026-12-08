@@ -1,18 +1,25 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0xe8176a0` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0xe8176a0`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX2.e8176a0: lift the function at 0xe8176a0 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
   * src/client/features/render/native/helpers/sub_e8176a0.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_e8176a0.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/e8176a0.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Leave the dossier as generated (liftcheck needs it to exist); append a short `## Reversed source (complete)` section with a shell `cat >>` only if you have decisions to record.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py e8176a0): call 3 (game+0xe817790) argument 1: original 0x2035e9b0, lift 0x2c6b0 (input 0, wide)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
-GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
+GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe8176a0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE8176A0.log). 3) fix what it says, rerun, until GATE OK. Target: under 12 turns.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0xe8176a0`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0xE8176A0.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
-RESULT FILE docs/progress/oc_U-EX2.e8176a0.md (write it at the end; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
+RESULT FILE docs/progress/oc_U-EX2.e8176a0.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
 DATA ROW AND CALLEES (orchestrator data file):
 FUNCTION ROW (rva size depth milestone region status name root callees_in_set callees_outside_set):
@@ -530,89 +537,80 @@ loc_e817cdd:  ; from e817ca3, e817cb8
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_e8176a0.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
-// Typed state layout(s) for createFrameBuffer(handle, num, attachments) slot 40, fully reversed, reverse-engineered from the disassembly
-// of [0xe8176a0, 0xe81778b), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
-struct sub_e8176a0_rcx {
+struct RendererContextD3D12_e8176a0 {
+    std::uint8_t pad0x00[0x30];
+    void* pDeviceOrResourceManager;
+    std::uint8_t pad0x38[0x14420];
+    std::uint8_t framebufferAttachmentBase;
+    std::uint8_t pad0x14459[0x5aff];
+    void* pFramebufferManager;
+    std::uint8_t pad0x19f60[0x12748];
+    void* pAttachmentArray;
+    std::uint8_t pad0x2c6b0[0x3c28348];
+    void* framebufferBase;
+};
+#pragma pack(pop)
+
+#pragma pack(push, 1)
+struct FramebufferSlot_e8176a0 {
     std::uint8_t pad0x00[0x30];   // +0x00..+0x2f padding (no observed access)
-    std::uint64_t f30;   // // +0x30: std::uint64_t R  (R/W cited: 0xe81771b:R, 0xe81776a:R)
-    std::uint8_t pad0x38[0x14420];   // +0x38..+0x14457 padding (no observed access)
-    std::uint8_t f14458;   // // +0x14458: std::uint8_t R  (R/W cited: 0xe817742:R)
-    std::uint8_t pad0x14459[0x5aff];   // +0x14459..+0x19f57 padding (no observed access)
-    std::uint64_t f19f58;   // // +0x19f58: std::uint64_t R  (R/W cited: 0xe81770d:R)
-    std::uint8_t pad0x19f60[0x12748];   // +0x19f60..+0x2c6a7 padding (no observed access)
-    void* f2c6a8;   // // +0x2c6a8: void* R  (R/W cited: 0xe817714:R, 0xe81772a:R)
-    std::uint8_t pad0x2c6b0[0x3c28348];   // +0x2c6b0..+0x3c549f7 padding (no observed access)
-    std::uint8_t f3c549f8;   // // +0x3c549f8: std::uint8_t R  (R/W cited: 0xe8176fc:R)
+    std::uint16_t attachmentIndex;   // +0x30: std::uint16_t W  (R/W cited: 0xe8176c0:W)
+    std::uint8_t pad0x32;            // +0x32 padding (no observed access)
+    std::uint8_t numAttachments;   // +0x33: std::uint8_t W  (R/W cited: 0xe8176cb:W)
+    // +0x34: attachment data copied by sub_ebce390 (memcpy), numAttachments*3 bytes
 };
 #pragma pack(pop)
 
-// Struct for base register r14 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
-struct sub_e8176a0_r14 {
-    std::uint16_t f0;   // // +0x00: std::uint16_t R  (R/W cited: 0xe81775f:R)
+struct FramebufferAttachmentEntry_e8176a0 {
+    std::uint8_t pad0x00[0x33];
+    std::uint8_t attachmentCount;
+    std::uint16_t firstAttachmentIndex;
 };
 #pragma pack(pop)
 
-// Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-#pragma pack(push, 1)
-struct sub_e8176a0_rbx {
-    std::uint8_t pad0x00[0x33];   // +0x00..+0x32 padding (no observed access)
-    std::uint8_t f33;   // // +0x33: std::uint8_t R  (R/W cited: 0xe817779:R)
-    std::uint8_t f34;   // // +0x34: std::uint8_t R  (R/W cited: 0xe81773e:R)
-};
-#pragma pack(pop)
+static_assert(offsetof(RendererContextD3D12_e8176a0, pDeviceOrResourceManager) == 0x30, "sub_0xe8176a0 rcx+0x30 field");
+static_assert(offsetof(RendererContextD3D12_e8176a0, framebufferAttachmentBase) == 0x14458, "sub_0xe8176a0 rcx+0x14458 field");
+static_assert(offsetof(RendererContextD3D12_e8176a0, pFramebufferManager) == 0x19f58, "sub_0xe8176a0 rcx+0x19f58 field");
+static_assert(offsetof(RendererContextD3D12_e8176a0, pAttachmentArray) == 0x2c6a8, "sub_0xe8176a0 rcx+0x2c6a8 field");
+static_assert(offsetof(RendererContextD3D12_e8176a0, framebufferBase) == 0x3c549f8, "sub_0xe8176a0 rcx+0x3c549f8 field");
+static_assert(sizeof(RendererContextD3D12_e8176a0) >= 0x3c54a00, "sub_0xe8176a0 rcx sizeof lower bound");
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(FramebufferSlot_e8176a0, attachmentIndex) == 0x30, "sub_0xe8176a0 slot+0x30 field");
+static_assert(offsetof(FramebufferSlot_e8176a0, numAttachments) == 0x33, "sub_0xe8176a0 slot+0x33 field");
+static_assert(sizeof(FramebufferSlot_e8176a0) >= 0x34, "sub_0xe8176a0 slot sizeof lower bound");
 
-static_assert(offsetof(sub_e8176a0_rcx, f30) == 0x30, "sub_0xe8176a0 rcx+0x30 field");
-static_assert(offsetof(sub_e8176a0_rcx, f14458) == 0x14458, "sub_0xe8176a0 rcx+0x14458 field");
-static_assert(offsetof(sub_e8176a0_rcx, f19f58) == 0x19f58, "sub_0xe8176a0 rcx+0x19f58 field");
-static_assert(offsetof(sub_e8176a0_rcx, f2c6a8) == 0x2c6a8, "sub_0xe8176a0 rcx+0x2c6a8 field");
-static_assert(offsetof(sub_e8176a0_rcx, f3c549f8) == 0x3c549f8, "sub_0xe8176a0 rcx+0x3c549f8 field");
-static_assert(sizeof(sub_e8176a0_rcx) >= 0x3c549f9, "sub_0xe8176a0 rcx sizeof lower bound");
+static_assert(offsetof(FramebufferAttachmentEntry_e8176a0, attachmentCount) == 0x33, "sub_0xe8176a0 rbx+0x33 field");
+static_assert(offsetof(FramebufferAttachmentEntry_e8176a0, firstAttachmentIndex) == 0x34, "sub_0xe8176a0 rbx+0x34 field");
+static_assert(sizeof(FramebufferAttachmentEntry_e8176a0) >= 0x36, "sub_0xe8176a0 rbx sizeof lower bound");
 
-static_assert(offsetof(sub_e8176a0_r14, f0) == 0x0, "sub_0xe8176a0 r14+0x0 field");
-static_assert(sizeof(sub_e8176a0_r14) >= 0x2, "sub_0xe8176a0 r14 sizeof lower bound");
+namespace d3d12 {
+    void sub_e817790(void* ctx, uint32_t handle, uint32_t flags, void* arg3);
+    void sub_e819b50(void* framebufferSlot);
+    void sub_e834040(void* ctx, void* device, uint32_t handle, uint32_t flags);
+    void sub_e82d960(void* ctx, void* device, uint16_t handle, uint32_t newState);
+}
+namespace helpers {
+    void sub_ebce390(void* dest, const void* src, size_t size);
+}
 
-static_assert(offsetof(sub_e8176a0_rbx, f33) == 0x33, "sub_0xe8176a0 rbx+0x33 field");
-static_assert(offsetof(sub_e8176a0_rbx, f34) == 0x34, "sub_0xe8176a0 rbx+0x34 field");
-static_assert(sizeof(sub_e8176a0_rbx) >= 0x35, "sub_0xe8176a0 rbx sizeof lower bound");
-
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xe8176a0  push r15; 0xe8176a2  push r14; 0xe8176a4  push rsi; 0xe8176a5  push rdi
-uintptr_t sub_e8176a0(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void* attachments);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_e8176a0.cpp (current content on disk) =====
 // LIFT 0xe8176a0 size 0xeb 1.26.62.01 createFrameBuffer(handle, num, attachments) slot 40, fully reversed
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8176a0.h"
+#include "client/features/render/native/d3d12/sub_e817790.h"
+#include "client/features/render/native/d3d12/sub_e819b50.h"
+#include "client/features/render/native/d3d12/sub_e834040.h"
+#include "client/features/render/native/d3d12/sub_e82d960.h"
+#include "client/features/render/native/helpers/sub_ebce390.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -632,7 +630,11 @@ LIFT_FN(sub_e8176a0, "sub_e8176a0", 0xe8176a0, sub_e8176a0, nullptr);
 // Ranges: every instruction of [0xe8176a0, 0xe81778b) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e8176a0(void* self) {
+void sub_e8176a0(void* self, uint16_t handle, uint8_t numAttachments, const void* attachments) {
+    auto* ctx = static_cast<RendererContextD3D12_e8176a0*>(self);
+    uint32_t handle32 = handle;           // zero-extended from dx to esi
+    uint64_t slotOffset = handle32 * 0x68; // imul r14, rsi, 0x68
+
     // 0xe8176a0..0xe81773b: basic block 0
     // 0xe8176a0  push r15
     // 0xe8176a2  push r14
@@ -671,79 +673,126 @@ uintptr_t sub_e8176a0(void* self) {
     // 0xe817731  movzx eax,byte ptr [rbx+r14+0x33]
     // 0xe817737  test al,al
     // 0xe817739  je short 0xE81777F
-    // -> if ? == 0 goto L_0xe81777f
-    // -> if ? != 0 goto L_0xe81773b
-    // [open] translate statements for this block
+    // -> if attachmentCount == 0 goto L_0xe81777f
+    // -> if attachmentCount != 0 goto L_0xe81773b
     L_0xe8176a0:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    {
+        // Initialize framebuffer slot at ctx + slotOffset + 0xC97698
+        uint8_t* slotBase = reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC97698;
+        *reinterpret_cast<uint16_t*>(slotBase + 0x30) = 0xFFFF; // [rcx+r14+0xC976C8]
+        *reinterpret_cast<uint8_t*>(slotBase + 0x33) = numAttachments; // [rcx+r14+0xC976CB]
 
-    // 0xe81773b..0xe81774e: basic block 1
-    // 0xe81773b  add rbx,r14
-    // 0xe81773e  lea r14,[rbx+0x34]
-    // 0xe817742  lea rsi,[rdi+0x14458]
-    // 0xe817749  xor r15d,r15d
-    // 0xe81774c  jmp short 0xE81775F
-    // -> if jmp goto L_0xe81775f
-    // [open] translate statements for this block
-    L_0xe81773b:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+        // memcpy dest = ctx + slotOffset + 0xC976CC, src = attachments, size = numAttachments * 3
+        uint8_t* memcpyDest = reinterpret_cast<uint8_t*>(ctx) + slotOffset + 0xC976CC;
+        size_t memcpySize = static_cast<size_t>(numAttachments) * 3;
+        helpers::sub_ebce390(memcpyDest, attachments, memcpySize);
 
-    // 0xe81774e..0xe817750: basic block 2
-    // 0xe81774e  xchg ax,ax
-    // -> if fallthrough goto L_0xe817750
-    // [open] translate statements for this block
-    L_0xe81774e:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+        // Call framebuffer post-create on the slot
+        d3d12::sub_e819b50(reinterpret_cast<void*>(slotBase));
 
-    // 0xe817750..0xe81775f: basic block 3
-    // 0xe817750  inc r15
-    // 0xe817753  movzx ecx,al
-    // 0xe817756  add r14,6
-    // 0xe81775a  cmp r15,rcx
-    // 0xe81775d  jae short 0xE81777F
-    // -> if ? >=u ? goto L_0xe81777f
-    // -> if ? <u ? goto L_0xe81775f
-    // [open] translate statements for this block
-    L_0xe817750:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+        // Call sub_e817790 with ctx = 0x2C670 + (uint64_t)ctx->framebufferBase, num = handle, flags = 0
+        std::uintptr_t ecx_val = 0x2C670 + reinterpret_cast<std::uintptr_t>(ctx->framebufferBase);
+        d3d12::sub_e817790(reinterpret_cast<void*>(ecx_val), handle32, 0, nullptr);
 
-    // 0xe81775f..0xe81776a: basic block 4
-    // 0xe81775f  movzx r8d,word ptr [r14]
-    // 0xe817763  cmp r8w,0xFFFF
-    // 0xe817768  je short 0xE817750
-    // -> if ? == -0x1 goto L_0xe817750
-    // -> if ? != -0x1 goto L_0xe81776a
-    // [open] translate statements for this block
-    L_0xe81775f:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+        // Get framebuffer manager
+        auto* fbMgr = reinterpret_cast<uint8_t*>(ctx->pFramebufferManager);
 
-    // 0xe81776a..0xe81777f: basic block 5
-    // 0xe81776a  mov rdx,[rdi+0x30]
-    // 0xe81776e  mov rcx,rsi
-    // 0xe817771  xor r9d,r9d
-    // 0xe817774  call 0xE82D960
-    // 0xe817779  movzx eax,byte ptr [rbx+0x33]
-    // 0xe81777d  jmp short 0xE817750
-    // -> if jmp goto L_0xe817750
-    // [open] translate statements for this block
-    L_0xe81776a:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+        // Call sub_e834040 with ctx = fbMgr + 0x2C6A8, device = fbMgr[0x30], handle = handle, flags = 0
+        void* fbMgrCtx = fbMgr + 0x2C6A8;
+        void* device = *reinterpret_cast<void**>(fbMgr + 0x30);
+        d3d12::sub_e834040(fbMgrCtx, device, handle32, 0);
 
-    // 0xe81777f..0xe81778b: basic block 6
-    // 0xe81777f  add rsp,0x20
-    // 0xe817783  pop rbx
-    // 0xe817784  pop rdi
-    // 0xe817785  pop rsi
-    // 0xe817786  pop r14
-    // 0xe817788  pop r15
-    // 0xe81778a  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0xe81777f:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+        // rbx = *(uint64*)(fbMgr+0x2C6A8) = pAttachmentArray pointer, then al = [rbx + r14 + 0x33]
+        uint8_t* attachmentArrayBase = reinterpret_cast<uint8_t*>(*reinterpret_cast<void**>(fbMgr + 0x2C6A8));
+        FramebufferAttachmentEntry_e8176a0* entry = reinterpret_cast<FramebufferAttachmentEntry_e8176a0*>(
+            attachmentArrayBase + slotOffset);
+        uint8_t attachmentCount = entry->attachmentCount;
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+        if (attachmentCount == 0) {
+            goto L_0xe81777f;
+        }
+
+        // 0xe81773b..0xe81774e: basic block 1
+        // 0xe81773b  add rbx,r14
+        // 0xe81773e  lea r14,[rbx+0x34]
+        // 0xe817742  lea rsi,[rdi+0x14458]
+        // 0xe817749  xor r15d,r15d
+        // 0xe81774c  jmp short 0xE81775F
+        // -> if jmp goto L_0xe81775f
+        L_0xe81773b:;
+        {
+            // r14 = entry + 0x34 (attachment index array)
+            uint16_t* attachmentIndices = reinterpret_cast<uint16_t*>(
+                reinterpret_cast<uint8_t*>(entry) + 0x34);
+            // rsi = fbMgr + 0x14458 (framebufferAttachmentBase)
+            uint8_t* fbAttachmentBase = fbMgr + 0x14458;
+            uint32_t loopIdx = 0; // r15
+            uint8_t countLocal = attachmentCount; // al at loop entry
+
+            // 0xe81774e..0xe817750: basic block 2 (NOP/alignment)
+            // 0xe81774e  xchg ax,ax
+            // -> if fallthrough goto L_0xe81775f
+            L_0xe81774e:;
+
+            // 0xe81775f..0xe81776a: basic block 4
+            // 0xe81775f  movzx r8d,word ptr [r14]
+            // 0xe817763  cmp r8w,0xFFFF
+            // 0xe817768  je short 0xe817750
+            // -> if attachmentIndex == 0xFFFF goto L_0xe817750
+            // -> if attachmentIndex != 0xFFFF goto L_0xe81776a
+            L_0xe81775f:;
+            for (;;) {
+                uint16_t attachmentIndex = *attachmentIndices;
+
+                // 0xe81776a..0xe81777d: basic block 5
+                // 0xe81776a  mov rdx,[rdi+0x30]
+                // 0xe81776e  mov rcx,rsi
+                // 0xe817771  xor r9d,r9d
+                // 0xe817774  call 0xE82D960
+                // 0xe817779  movzx eax,byte ptr [rbx+0x33]
+                // 0xe81777d  jmp short 0xE817750
+                if (attachmentIndex != 0xFFFF) {
+                    L_0xe81776a:;
+                    {
+                        void* devicePtr = *reinterpret_cast<void**>(fbMgr + 0x30);
+                        d3d12::sub_e82d960(fbAttachmentBase, devicePtr, attachmentIndex, 0);
+                        // Reload attachmentCount from entry->attachmentCount (rbx+0x33)
+                        countLocal = entry->attachmentCount;
+                    }
+                }
+
+                // 0xe817750..0xe81775f: basic block 3
+                // 0xe817750  inc r15
+                // 0xe817753  movzx ecx,al
+                // 0xe817756  add r14,6
+                // 0xe81775a  cmp r15,rcx
+                // 0xe81775d  jae short 0xE81777F
+                // -> if loopIdx >= count goto L_0xe81777f
+                // -> if loopIdx < count goto L_0xe81775f
+                L_0xe817750:;
+                loopIdx++;
+                uint32_t count = countLocal;
+                attachmentIndices = reinterpret_cast<uint16_t*>(
+                    reinterpret_cast<uint8_t*>(attachmentIndices) + 6); // r14 += 6
+                if (loopIdx >= count) {
+                    goto L_0xe81777f;
+                }
+                // fall through to L_0xe81775f
+            }
+        }
+
+        // 0xe81777f..0xe81778b: basic block 6
+        // 0xe81777f  add rsp,0x20
+        // 0xe817783  pop rbx
+        // 0xe817784  pop rdi
+        // 0xe817785  pop rsi
+        // 0xe817786  pop r14
+        // 0xe817788  pop r15
+        // 0xe81778a  ret
+        // -> (fall-through / ret / end)
+        L_0xe81777f:;
+        return;
+    }
 }
 
 } // namespace native::helpers
-

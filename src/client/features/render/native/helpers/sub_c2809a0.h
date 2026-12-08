@@ -31,14 +31,15 @@ static_assert(offsetof(sub_c2809a0_rsp, f30) == 0x30, "sub_0xc2809a0 rsp+0x30 fi
 static_assert(offsetof(sub_c2809a0_rsp, fa0) == 0xa0, "sub_0xc2809a0 rsp+0xa0 field");
 static_assert(sizeof(sub_c2809a0_rsp) >= 0xa8, "sub_0xc2809a0 rsp sizeof lower bound");
 
-// Forward declarations for callees
+// Forward declarations for callees (native symbols, provided by the testing DLL).
+// Signatures match the register/stack argument setup observed in the listing.
 extern "C" uintptr_t sub_c280010(void* first, void* last);
 extern "C" void sub_c280ca0(void* first, void* last, uintptr_t count, void* temp_buffer);
 extern "C" uintptr_t sub_c281240(void* a0, void* a1, void* a2, uintptr_t a3, void* a4, void* a5, void* a6);
 
 // Signature (x64 Microsoft ABI) - matches the prologue: push r15/r14/r13/r12/rsi/rdi/rbx, sub rsp,0x40
-// rcx = base (array), rdx = end (or temp), r8 = count, r9 = temp buffer
+// rcx = base (array), rdx = end, r8 = count, r9 = temp buffer, [rsp+0xA0] = capacity
 // Returns: tail-call result of sub_c280010 or sub_c281240
-uintptr_t sub_c2809a0(void* base, void* end, uintptr_t count, void* temp_buffer);
+uintptr_t sub_c2809a0(void* base, void* end, uintptr_t count, void* temp_buffer, uintptr_t capacity);
 
 } // namespace native::helpers

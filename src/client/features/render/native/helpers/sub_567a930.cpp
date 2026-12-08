@@ -28,13 +28,15 @@ using AllocFn = void* (*)(void* allocator, std::uint32_t size);
 using DtorFn = void (*)(void* object, std::uint32_t flag);
 
 // Boundary functions (not in lift set)
-extern "C" void* sub_42a4c0(void* vector, void** out_ptr);
+extern "C" void* sub_42a4c0(void* vector, void* cursor, void** out_ptr);
 extern "C" void* sub_9bc830(std::uint32_t size);
 
-// sub_567a0e0 signature from call site: rcx=&vector, rdx=current, r8=value, r9=element, [rsp+0x20]=&temp_ptr
-extern "C" void sub_567a0e0(void** vector, void** temp_ptr, void* current, void* element, std::uint64_t value);
+// sub_567a0e0 signature from call site:
+// rcx = &ctx->f38, rdx = ctx->f40 (current), r8 = ctx->f50 (value), r9 = allocated (element),
+// [rsp+0x20] = &temp_ptr  (5th stack argument)
+extern "C" void sub_567a0e0(void** vector, void* current, std::uint64_t value, void* element, void** out_temp_ptr);
 
-// sub_567a7b0 signature from call site: rcx=self+0x68, rdx=&temp_ptr, r8=&saved_ptr
+// sub_567a7b0 signature from call site: rcx = self+0x68, rdx = &temp_ptr, r8 = &saved_ptr
 extern "C" void* sub_567a7b0(void* tree, void** temp_ptr, void** saved_ptr);
 
 void* sub_567a930(void* self) {
@@ -52,18 +54,16 @@ void* sub_567a930(void* self) {
     // 0x567a93a  lea rbp,[rsp+0x50]
     // 0x567a93f  mov qword ptr [rbp-8],0xFFFFFFFFFFFFFFFE
     // 0x567a947  mov rsi,rcx
-    // 0x567a94a  mov rcx,[0x1233E1A8]
+    // 0x567a94a  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
     // 0x567a951  mov rax,[rcx]
     // 0x567a954  mov rax,[rax+8]
     // 0x567a958  mov edx,0x10
-    // 0x567a95d  call qword ptr [0xF99FFA0]
+    // 0x567a95d  call qword ptr [0xF99FFA0]                    ; guarded indirect call: call value in RAX
     // 0x567a963  mov rdi,rax
     // 0x567a966  test rax,rax
-    // 0x567a969  je 0x567AA38
-    // -> if ret@567a95d == 0 goto L_0x567aa38
+    // 0x567a969  je 0x567AA38                                  ; -> if ret@567a95d == 0 goto L_0x567aa38
     // -> if ret@567a95d != 0 goto L_0x567a96f
-    L_0x567a930:;
-    {
+    L_0x567a930:; {
         void* allocator = native::gameData<void*>(0x1233E1A8);
         void* vtable = *reinterpret_cast<void**>(allocator);
         AllocFn allocate = reinterpret_cast<AllocFn>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 8));
@@ -76,16 +76,15 @@ void* sub_567a930(void* self) {
     // 0x567a96f..0x567a98d: basic block 1
     // 0x567a96f  xorps xmm0,xmm0
     // 0x567a972  movaps [rdi],xmm0
-    // 0x567a975  lea rax,[0xF25C7E0]
+    // 0x567a975  lea rax,[0xF25C7E0]                           ; [data_f25c7e0]
     // 0x567a97c  mov [rdi],rax
     // 0x567a97f  mov [rbp-0x18],rdi
-    // 0x567a983  mov rdx,[rsi+0x28]
-    // 0x567a987  cmp rdx,[rsi+0x30]
-    // 0x567a98b  je short 0x567A997
+    // 0x567a983  mov rdx,[rsi+0x28]                            ; R a0+0x28
+    // 0x567a987  cmp rdx,[rsi+0x30]                            ; R a0+0x30
+    // 0x567a98b  je short 0x567A997                            ; -> loc_567a997
     // -> if *(a0+0x28) == *(a0+0x30) goto L_0x567a997
     // -> if *(a0+0x28) != *(a0+0x30) goto L_0x567a98d
-    L_0x567a96f:;
-    {
+    L_0x567a96f:; {
         auto* obj = reinterpret_cast<sub_567a930_rax*>(allocated);
         // Zero first 16 bytes (movaps [rdi], xmm0)
         obj->f0 = nullptr;
@@ -102,12 +101,11 @@ void* sub_567a930(void* self) {
     }
 
     // 0x567a98d..0x567a997: basic block 2
-    // 0x567a98d  mov [rdx],rdi
-    // 0x567a990  add qword ptr [rsi+0x28],8
-    // 0x567a995  jmp short 0x567A9BF
+    // 0x567a98d  mov [rdx],rdi                                 ; W *(a0+0x28)+0x0
+    // 0x567a990  add qword ptr [rsi+0x28],8                    ; W a0+0x28
+    // 0x567a995  jmp short 0x567A9BF                           ; -> loc_567a9bf
     // -> if jmp goto L_0x567a9bf
-    L_0x567a98d:;
-    {
+    L_0x567a98d:; {
         auto* slot = reinterpret_cast<sub_567a930_rdx*>(ctx->f28);
         slot->f0 = allocated;
         ctx->f28 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(ctx->f28) + 8);
@@ -117,17 +115,17 @@ void* sub_567a930(void* self) {
     // 0x567a997..0x567a9ae: basic block 3
     // 0x567a997  lea rcx,[rsi+0x20]
     // 0x567a99b  lea r8,[rbp-0x18]
-    // 0x567a99f  call 0x42A4C0
+    // 0x567a99f  call 0x42A4C0                                 ; -> sub_42a4c0
     // 0x567a9a4  nop
     // 0x567a9a5  mov rcx,[rbp-0x18]
     // 0x567a9a9  test rcx,rcx
-    // 0x567a9ac  je short 0x567A9BF
-    // -> if ? == 0 goto L_0x567a9bf
-    // -> if ? != 0 goto L_0x567a9ae
-    L_0x567a997:;
-    {
-        // sub_42a4c0(vector*, void** out_ptr) - STL vector push_back
-        sub_42a4c0(&ctx->f20, &temp_ptr);
+    // 0x567a9ac  je short 0x567A9BF                            ; -> loc_567a9bf
+    // -> if temp_ptr == 0 goto L_0x567a9bf
+    // -> if temp_ptr != 0 goto L_0x567a9ae
+    L_0x567a997:; {
+        // sub_42a4c0(vector*, cursor, void** out_ptr) - STL vector growth path
+        // rdx holds ctx->f28 (== ctx->f30 on this path) at the call
+        sub_42a4c0(&ctx->f20, ctx->f28, &temp_ptr);
         if (temp_ptr == nullptr) {
             goto L_0x567a9bf;
         }
@@ -137,10 +135,9 @@ void* sub_567a930(void* self) {
     // 0x567a9ae  mov rax,[rcx]
     // 0x567a9b1  mov rax,[rax]
     // 0x567a9b4  mov edx,1
-    // 0x567a9b9  call qword ptr [0xF99FFA0]
+    // 0x567a9b9  call qword ptr [0xF99FFA0]                    ; guarded indirect call: dtor via vtable slot 0
     // -> if fallthrough goto L_0x567a9bf
-    L_0x567a9ae:;
-    {
+    L_0x567a9ae:; {
         auto* obj = reinterpret_cast<sub_567a930_rax*>(temp_ptr);
         void* vtable = obj->f0;
         DtorFn dtor = reinterpret_cast<DtorFn>(*reinterpret_cast<void**>(vtable));
@@ -152,11 +149,10 @@ void* sub_567a930(void* self) {
     // 0x567a9c3  mov rbx,[rsi+0x40]
     // 0x567a9c7  mov r8,[rsi+0x50]
     // 0x567a9cb  cmp rbx,[rsi+0x48]
-    // 0x567a9cf  je short 0x567A9EA
+    // 0x567a9cf  je short 0x567A9EA                            ; -> loc_567a9ea
     // -> if *(a0+0x40) == *(a0+0x48) goto L_0x567a9ea
     // -> if *(a0+0x40) != *(a0+0x48) goto L_0x567a9d1
-    L_0x567a9bf:;
-    {
+    L_0x567a9bf:; {
         void* begin = ctx->f38;
         void* current = ctx->f40;
         std::uint64_t value = ctx->f50;
@@ -171,10 +167,9 @@ void* sub_567a930(void* self) {
         // 0x567a9d8  mov byte ptr [rbx+0x40],0
         // 0x567a9dc  mov dword ptr [rbx+0x48],0xFFFFFFFF
         // 0x567a9e3  add qword ptr [rsi+0x40],0x50
-        // 0x567a9e8  jmp short 0x567AA02
+        // 0x567a9e8  jmp short 0x567AA02                       ; -> loc_567aa02
         // -> if jmp goto L_0x567aa02
-        L_0x567a9d1:;
-        {
+        L_0x567a9d1:; {
             auto* elem = reinterpret_cast<sub_567a930_rbx*>(current);
             elem->f0 = reinterpret_cast<void*>(value);
             elem->f8 = allocated;
@@ -191,12 +186,12 @@ void* sub_567a930(void* self) {
     // 0x567a9f2  mov [rsp+0x20],rax
     // 0x567a9f7  mov rdx,rbx
     // 0x567a9fa  mov r9,rdi
-    // 0x567a9fd  call 0x567A0E0
+    // 0x567a9fd  call 0x567A0E0                                ; -> sub_567a0e0
     // -> if fallthrough goto L_0x567aa02
-    L_0x567a9ea:;
-    {
-        // sub_567a0e0(vector*, void** temp_ptr, void* current, void* element, std::uint64_t value)
-        sub_567a0e0(&ctx->f38, &temp_ptr, ctx->f40, allocated, ctx->f50);
+    L_0x567a9ea:; {
+        // sub_567a0e0(vector*, current, value, element, void** out_temp_ptr)
+        // r8 = ctx->f50 (value), r9 = rdi (allocated), stack [rsp+0x20] = &temp_ptr
+        sub_567a0e0(&ctx->f38, ctx->f40, ctx->f50, allocated, &temp_ptr);
     }
 
     // 0x567aa02..0x567aa38: basic block 8
@@ -209,7 +204,7 @@ void* sub_567a930(void* self) {
     // 0x567aa1a  lea rdx,[rbp-0x18]
     // 0x567aa1e  lea r8,[rbp-0x28]
     // 0x567aa22  mov rcx,rsi
-    // 0x567aa25  call 0x567A7B0
+    // 0x567aa25  call 0x567A7B0                                ; -> sub_567a7b0
     // 0x567aa2a  mov rax,rdi
     // 0x567aa2d  add rsp,0x50
     // 0x567aa31  pop rbx
@@ -219,11 +214,13 @@ void* sub_567a930(void* self) {
     // 0x567aa36  pop rbp
     // 0x567aa37  ret
     // -> (fall-through / ret / end)
-    L_0x567aa02:;
-    {
+    L_0x567aa02:; {
         uintptr_t begin = reinterpret_cast<uintptr_t>(ctx->f38);
         uintptr_t current = reinterpret_cast<uintptr_t>(ctx->f40);
-        std::uint32_t index = static_cast<std::uint32_t>((current - begin) / 0x50); // shr 4 * 0xCCCCCCCD == divide by 0x50
+        // (current - begin) / 16, then imul eax,ebx,0xCCCCCCCD (32-bit truncation)
+        std::uint32_t index = static_cast<std::uint32_t>(
+            (static_cast<uintptr_t>(current - begin) >> 4) * 0xCCCCCCCDu);
+        (void)index;  // stored at [rbp-0x28+8] in the original, never read again in this function
 
         void* saved_ptr = allocated;
         void* self_plus_68 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(self) + 0x68);
@@ -236,11 +233,10 @@ void* sub_567a930(void* self) {
 
     // 0x567aa38..0x567aa47: basic block 9
     // 0x567aa38  mov ecx,0x10
-    // 0x567aa3d  call 0x9BC830
-    // 0x567aa42  jmp 0x567A96F
+    // 0x567aa3d  call 0x9BC830                                 ; -> sub_9bc830
+    // 0x567aa42  jmp 0x567A96F                                 ; -> loc_567a96f
     // -> if jmp goto L_0x567a96f
-    L_0x567aa38:;
-    {
+    L_0x567aa38:; {
         // Fallback allocation via sub_9bc830(size)
         allocated = sub_9bc830(0x10);
         goto L_0x567a96f;

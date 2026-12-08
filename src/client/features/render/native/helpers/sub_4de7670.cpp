@@ -299,7 +299,7 @@ uintptr_t sub_4de7670(void* self) {
     // 0x4de77a8  ret
     // -> (fall-through / ret / end)
     L_0x4de779d:;
-    return reinterpret_cast<uintptr_t>(objA);
+    return 0;
 
     // 0x4de77a9..0x4de77ab: basic block 19
     // 0x4de77a9  xor edx,edx

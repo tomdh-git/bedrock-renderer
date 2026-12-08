@@ -3,6 +3,8 @@
 #include "client/features/render/native/Lift.h"
 namespace native { namespace bgfx {
 
+static_assert(sizeof(void*) == 8, "MaterialInstance::initFromMaterial requires the x64 ABI");
+
 // Forward declarations for game functions called directly from this chunk
 extern "C" void* sub_9d6d0(void* dst, std::uint64_t size);                                       // 0x9d6d0
 extern "C" void sub_eec6de0(void* dst, const void* src, std::uint64_t count);                      // 0xeec6de0

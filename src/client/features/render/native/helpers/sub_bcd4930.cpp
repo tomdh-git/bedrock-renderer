@@ -220,7 +220,7 @@ RenderResourceHeader* sub_bcd4930(RenderResourceHeader* self, const RenderResour
     // -> (fall-through / ret / end)
     L_0xbcd4a16:;
     self->buffer_ptrs[0] = reinterpret_cast<std::uint64_t>(buffer);        // 0xbcd4a16: buffer_ptrs[0] at +0x18
-    buffer_base = reinterpret_cast<std::uint64_t>(buffer) - 0x80;  // 0xbcd4a1a/0xbcd4a1d
+    buffer_base = reinterpret_cast<std::uint64_t>(buffer) + 0x80;          // 0xbcd4a1a/0xbcd4a1d: sub rax,0xFFFFFFFFFFFFFF80 == add 0x80
     self->buffer_ptrs[1] = buffer_base;                                    // 0xbcd4a21: buffer_ptrs[1] at +0x20
     self->field_28 = buffer_base;                                          // 0xbcd4a25
     

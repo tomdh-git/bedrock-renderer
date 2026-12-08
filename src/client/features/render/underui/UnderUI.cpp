@@ -192,17 +192,34 @@ struct UnderUI::Frame {
         }
     }
 
-    // The sun, the moon, the stars and a texture pack's sky box are left out of the frame by the frame builder hook (SkyPass tells it which): they are not in the frame at all.
-    // There is no fallback that guesses lists by their shape; a hook that does not work is reported, once, so it gets fixed.
+    // The sun and the moon: the single textured quads the game draws after the terrain (regular) or into the lit scene (Vibrant). A list that
+    // changes no resource states can simply not be submitted. A texture pack's sky box (six quads, drawn after the terrain where nothing is in front)
+    // would cover the shader sky wherever the sky shows, so it is left out whenever our sky is drawn. It is told by what it draws, not by where it is in
     void findSkipped() {
-        bool skyWanted = false;
+        bool skyWanted = false; // our sky pass, not just any pass: the box stays in the game's frame while the shader sky is off
         for (size_t i = 0; i < sPasses.size(); ++i)
             skyWanted |= on[i] && sPasses[i]->layer() == UnderPass::Layer::Sky;
-        static bool sReported = false;
-        if ((hide || skyWanted) && n >= 4 && UnderGpu::inWorld.load() && !FrameFilterHook::active() && !sReported) {
-            sReported = true;
-            Logger::error("[underui] the frame builder hook is not active: the sky bodies are not being removed from the frame");
+        const bool skyReplaced = skyWanted && plan.sky >= 0;
+        if (!(hide || skyReplaced) || n < 4 || FrameFilterHook::active())
+            return; // with the frame builder hooked those passes are not in the frame at all (SkyPass tells it which): no list is picked out by its shape
+        const UINT limit = plan.scene >= 0 ? static_cast<UINT>(plan.scene) : n;
+        for (UINT i = 0; i < limit; ++i) {
+            // The sun, the moon, the stars and a sky box are drawn after the sky dome: the lists up to the sky's own cut are never them (a dome made of one lone quad of a
+            // state we never saw created looks like the sun to a rule that goes by shape, and the game's dome must stay as the frame begins).
+            if (plan.sky >= 0 && static_cast<int>(i) <= plan.sky)
+                continue;
+            // A sky box is only ever a list of the swapchain pass: in Vibrant Visuals the post passes (bloom, tonemap, ...) are single quads of the same shape in HDR targets.
+            if (!known[i] || !((hide && f[i].skyBodies()) || (skyReplaced && f[i].skyCube() && CommandListTracker::isSwapchain(f[i]))))
+                continue;
+            skip[i] = skippable(f[i]) ? 1 : 0;
         }
+    }
+
+    // A list that draws into the frame's target (or the lit scene) and clears nothing can simply not be submitted: the resource barriers it holds (which come and
+    // go with what the game has to bring into view) are replayed in its place, so the state of everything stays what the lists after it expect.
+    static bool skippable(const ListFacts& l) {
+        const bool target = CommandListTracker::isSwapchain(l) || FramePlan::formatOf(l.rtRes) == DXGI_FORMAT_R11G11B10_FLOAT;
+        return !l.colorClear && !l.depthClear && target;
     }
 
     void replayBarriers(const ListFacts& l) {

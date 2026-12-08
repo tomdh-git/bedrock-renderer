@@ -114,7 +114,8 @@ static void release_refobj(RefObj* obj) {
     }
 }
 
-void* sub_67681d0(void* self, void* a1, void* a2, void* a3) {
+void* sub_67681d0(void* self, void* a1, void* a2, void* a3,
+                  void* a4, void* a5, void* a6, void* a7) {
     // Stack-local temporaries mirroring [rsp+0x20]/[rsp+0x28] (saved *a1),
     // [rsp+0x30] (swap temp), [rsp+0x40] (saved *a3).
     U128 saved_a1 = {0, 0};   // [rsp+0x20..0x2F]
@@ -138,8 +139,8 @@ void* sub_67681d0(void* self, void* a1, void* a2, void* a3) {
 // ---------------------------------------------------------------------------
 L_0x67681d0:;
     // mov rsi,rcx            -> rsi = self   (already set above)
-    // mov rcx,[rsp+0xE0]     -> rcx = self   (home-slot copy)
-    rcx = reinterpret_cast<uintptr_t>(self);
+    // mov rcx,[rsp+0xE0]     -> rcx = a4     (home-slot copy = stack-passed arg 4)
+    rcx = reinterpret_cast<uintptr_t>(a4);
     // test rcx,rcx; je 0x6768320
     if (rcx == 0)
         goto L_0x6768320;
@@ -149,10 +150,10 @@ L_0x67681d0:;
 // Block 1: 0x67681fe..0x6768212
 // ---------------------------------------------------------------------------
 L_0x67681fe:;
-    // mov rdi,rdx            -> rdi = a1
+    // mov rdi,rdx            -> rdi = a1   (register arg)
     rdi = reinterpret_cast<uintptr_t>(a1);
-    // mov rax,[rsp+0xE8]     -> rax = a1   (home-slot copy)
-    rax = reinterpret_cast<uintptr_t>(a1);
+    // mov rax,[rsp+0xE8]     -> rax = a5     (home-slot copy = stack-passed arg 5)
+    rax = reinterpret_cast<uintptr_t>(a5);
     // test rax,rax; je 0x67685ef
     if (rax == 0)
         goto L_0x67685ef;
@@ -162,10 +163,10 @@ L_0x67681fe:;
 // Block 2: 0x6768212..0x6768238
 // ---------------------------------------------------------------------------
 L_0x6768212:;
-    // mov rdx,[rsp+0xF8]     -> rdx = a3   (home-slot copy)
-    rdx = reinterpret_cast<uintptr_t>(a3);
-    // mov rbx,[rsp+0xF0]     -> rbx = a2   (home-slot copy)
-    rbx = reinterpret_cast<uintptr_t>(a2);
+    // mov rdx,[rsp+0xF8]     -> rdx = a7     (home-slot copy = stack-passed arg 7)
+    rdx = reinterpret_cast<uintptr_t>(a7);
+    // mov rbx,[rsp+0xF0]     -> rbx = a6     (home-slot copy = stack-passed arg 6)
+    rbx = reinterpret_cast<uintptr_t>(a6);
     // cmp rcx,rax; setg r10b; cmp rcx,rdx; setg cl; or cl,r10b
     // je 0x6768329 if !(rcx > rax || rcx > rdx)
     if (!(rcx > rax || rcx > rdx))

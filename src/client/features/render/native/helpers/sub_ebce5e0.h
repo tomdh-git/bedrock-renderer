@@ -2,7 +2,7 @@
 
 namespace native {
 
-// sub_ebce5e0 (0xebce5e0, size 0x8 per docs/data/native_functions.tsv; logical extent
+// sub_ebce5e0 (0xebce5e0, size 0x21 per docs/data/native_functions.tsv, extent
 // [0xebce5e0, 0xebce601)). Bounded C-string length (strnlen-like): returns 0 for a null
 // string, otherwise the number of non-null bytes up to maxlen.
 //

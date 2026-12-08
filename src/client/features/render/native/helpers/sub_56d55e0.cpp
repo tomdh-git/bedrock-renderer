@@ -19,10 +19,12 @@ LIFT_FN(sub_56d55e0, "sub_56d55e0", 0x56d55e0, sub_56d55e0, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 // Layout assertions (also present in the header; repeated here for liftcheck source-side check).
+static_assert(offsetof(ItemInHandContext, capacity) == 0x20, "sub_0x56d55e0 rcx+0x20 field");
+static_assert(offsetof(ItemInHandContext, dataBase) == 0x28, "sub_0x56d55e0 rcx+0x28 field");
 static_assert(offsetof(ItemInHandContext, itemsArray) == 0x30, "sub_0x56d55e0 rcx+0x30 field");
 static_assert(offsetof(ItemInHandContext, itemsCount) == 0x3a, "sub_0x56d55e0 rcx+0x3a field");
 static_assert(offsetof(ItemInHandResult, foundIndex) == 0x0, "sub_0x56d55e0 rdx+0x0 field");
-static_assert(offsetof(ItemInHandResult, found) == 0x3, "sub_0x56d55e0 rdx+0x3 field");
+static_assert(offsetof(ItemInHandResult, found) == 0x2, "sub_0x56d55e0 rdx+0x2 field");
 static_assert(offsetof(ItemInHandSearchKey, key) == 0x0, "sub_0x56d55e0 r8+0x0 field");
 static_assert(offsetof(ItemEntry, typeId) == 0x28, "sub_0x56d55e0 rsi+0x28 field");
 static_assert(offsetof(StackFrame, flag) == 0x20, "sub_0x56d55e0 rsp+0x20 field");
@@ -77,6 +79,7 @@ ItemInHandResult* sub_56d55e0(ItemInHandContext* context, ItemInHandResult* resu
     itemsArray = context->itemsArray;
     itemsCount = context->itemsCount;
     arrayByteSize = static_cast<std::uint32_t>(itemsCount) * 16;
+    current = itemsArray;  // r9 = itemsArray before the zero-check (matches 0x56d5632)
 
     if (itemsCount == 0) {
         goto L_0x56d5665;
@@ -90,7 +93,7 @@ ItemInHandResult* sub_56d55e0(ItemInHandContext* context, ItemInHandResult* resu
     // -> if fallthrough goto L_0x56d5650
     searchKey = searchKeyPtr->key;
     remaining = arrayByteSize;
-    current = itemsArray;
+    // current already = itemsArray
 
     // 0x56d5650..0x56d5659: basic block 2 (loop body)
     // 0x56d5650  mov rsi,[r9]               ; rsi = *current (ItemEntry*)
@@ -142,7 +145,7 @@ ItemInHandResult* sub_56d55e0(ItemInHandContext* context, ItemInHandResult* resu
         // 0x56d567c  lea r8,[rsp+0x20]      ; r8 = &frame.flag (= rsp+0x20)
         // 0x56d5681  mov rsi,rax            ; rsi = result
         // 0x56d5684  mov rdx,rax            ; rdx = result
-        // 0x56d5687  call 0x56D56A0         ; sub_56d56a0(result, result, &frame.flag)
+        // 0x56d5687  call 0x56D56A0         ; sub_56d56a0(context, result, &frame.flag)
         // 0x56d568c  mov rax,rsi            ; rax = result
         // 0x56d568f  jmp short 0x56D5695    ; -> goto L_0x56d5695 (return)
         // -> if jmp goto L_0x56d5695
@@ -152,7 +155,7 @@ ItemInHandResult* sub_56d55e0(ItemInHandContext* context, ItemInHandResult* resu
         result->found = 1;
 
         sub_56d56a0(
-            reinterpret_cast<sub_56d56a0_rcx*>(result),
+            reinterpret_cast<sub_56d56a0_rcx*>(context),
             reinterpret_cast<sub_56d56a0_rdx*>(result),
             reinterpret_cast<sub_56d56a0_r8*>(&frame.flag)
         );

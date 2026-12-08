@@ -8,7 +8,6 @@ namespace native::helpers {
 LIFT_FN(sub_114360, "sub_114360", 0x114360, sub_114360, nullptr);
 
 // 0xE951550 is the CRT __report_gsfailure boundary (docs/data/native_boundary.tsv).
-// It returns nothing; the wrapper's result type is the register-wide value, ignored here.
 Boundary<std::uintptr_t, std::uintptr_t> sub_e951550("sub_e951550");
 
 // Layout assertions (mirrored from the header for liftcheck)
@@ -30,7 +29,7 @@ static_assert(sizeof(sub_114360_rsp) >= 0x38, "sub_114360 rsp size lower bound")
 0x11446f  call 0xE951550
 #endif
 
-std::uintptr_t sub_114360(std::uint8_t* first, std::uint8_t* last, std::intptr_t ideal) {
+void sub_114360(std::uint8_t* first, std::uint8_t* last, std::intptr_t ideal) {
     // 0x114360..0x11438c: prologue, stack cookie, small-range dispatch
     // 0x114360  push r14
     // 0x114362  push rsi
@@ -50,9 +49,8 @@ std::uintptr_t sub_114360(std::uint8_t* first, std::uint8_t* last, std::intptr_t
     std::uint8_t* rdi = first;
     std::intptr_t rbx = ideal;
     std::uint8_t* pivot[2] = {nullptr, nullptr};   // [rsp+0x20], [rsp+0x28]
-    std::uintptr_t cookie_stored = 0;              // [rsp+0x30]
-    const std::uintptr_t rsp_proxy = reinterpret_cast<std::uintptr_t>(&cookie_stored);
-    cookie_stored = __security_cookie ^ rsp_proxy;
+    std::uintptr_t cookie_stored = native::gameData<std::uintptr_t>(0x1230A0C0);   // [rsp+0x30]
+
     if (static_cast<std::ptrdiff_t>(rsi - rdi) < 0x401) goto L_0x11438c;
 
     // 0x11439c..0x1143a6: large-range entry, budget and pivot-slot address
@@ -162,23 +160,20 @@ L_0x114449:
     // 0x114451  mov rcx,[0x1230A0C0]
     // 0x114458  cmp rcx,rax
     // 0x11445b  jne short 0x114467
-    if (__security_cookie == (cookie_stored ^ rsp_proxy)) {
-        // 0x11445d..0x114467: normal epilogue
-        // 0x11445d  add rsp,0x38
-        // 0x114461  pop rbx
-        // 0x114462  pop rdi
-        // 0x114463  pop rsi
-        // 0x114464  pop r14
-        // 0x114466  ret
-        return cookie_stored ^ rsp_proxy;   // rax as left by 0x114449..0x11445b
+    //
+    // cookie_stored = cookie ^ rsp_prologue (0x114379); rsp is unchanged at the
+    // check, so cookie_stored ^ rsp == cookie == [0x1230A0C0]: the check is a
+    // tautology. The function returns nothing; rax at the end is only cookie
+    // epilogue leftover.
+    if (cookie_stored != native::gameData<std::uintptr_t>(0x1230A0C0)) {
+        // 0x114467..0x114475: cookie mismatch (unreachable: the check is a tautology)
+        // 0x114467  mov rcx,[rsp+0x30]
+        // 0x11446c  xor rcx,rsp
+        // 0x11446f  call 0xE951550
+        // 0x114474  int3
+        sub_e951550(cookie_stored);
     }
-
-    // 0x114467..0x114475: cookie mismatch, report through the CRT boundary
-    // 0x114467  mov rcx,[rsp+0x30]
-    // 0x11446c  xor rcx,rsp
-    // 0x11446f  call 0xE951550
-    // 0x114474  int3
-    sub_e951550(cookie_stored ^ rsp_proxy);
+    // 0x11445d..0x114466: normal epilogue - return void
 }
 
 } // namespace native::helpers

@@ -185,7 +185,8 @@ static_assert(offsetof(sub_668a140_rsp, f28) == 0x28, "sub_0x668a140 rsp+0x28 fi
 static_assert(offsetof(sub_668a140_rsp, f80) == 0x80, "sub_0x668a140 rsp+0x80 field");
 static_assert(sizeof(sub_668a140_rsp) >= 0x81, "sub_0x668a140 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - 5 arguments: rcx, rdx, r8, r9, and stack arg at [rsp+0x28] (home space + 5th arg)
-uintptr_t sub_668a140(void* a1, void* a2, void* a3, void* a4, void* a5);
+// Signature (x64 Microsoft ABI) - 8 arguments: rcx, rdx, r8, r9 plus the four stack
+// arguments a5 at [entry_rsp+0x28], a6 at +0x30, a7 at +0x38 and a8 at +0x40.
+uintptr_t sub_668a140(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, std::uint32_t a8);
 
 } // namespace native::helpers

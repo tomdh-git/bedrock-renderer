@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_e80f290, reverse-engineered from the disassembly
@@ -133,5 +136,7 @@ static_assert(sizeof(sub_e80f290_rsp) >= 0x58, "sub_0xe80f290 rsp sizeof lower b
 // value is the stack cookie at +0x50 after the security check, matching the
 // prologue/epilogue of the function.
 uintptr_t sub_e80f290(void* self);
+
+extern "C" uintptr_t sub_e951550(uintptr_t);
 
 } // namespace native::helpers

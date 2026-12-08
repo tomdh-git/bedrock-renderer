@@ -38,17 +38,15 @@ struct sub_bc56990_rcx {
     float facf;            // +0xac: f32 W (0xbc56c1f addss result)
     float fb0;             // +0xb0: f32 W (0xbc56ba1)
     std::uint64_t fb4[2];  // +0xb4: u64[2] W (0xbc56bbe)  spans 0xb4..0xc3
-    std::uint8_t pad0xc4[0x4]; // +0xc4..+0xc7 gap (fbc region 0xbc..0xcb written via cast at 0xbc56a5a)
+    std::uint8_t pad0xc4[0x4]; // +0xc4..+0xc7 gap
     float fc8;             // +0xc8: f32 W (0xbc56bdc)
-    float fcc;             // +0xcc: f32 W (0xbc56be4); 0xbc56a69 writes u64[2] (data_f0ec830) via cast
+    float fcc;             // +0xcc: f32 W (0xbc56be4); 0xbc56a69 writes f64 via cast
     float fd0;             // +0xd0: f32 W (0xbc56bec)
-    // +0xbc..+0xc7 written as u64[2] at 0xbc56a5a (data_efd32f0) via cast; no member (overlaps pad)
     float fd4;             // +0xd4: f32 W (0xbc56a71 = 1.0f; overwritten 0xbc56b92)
     std::uint64_t fd8[2];  // +0xd8: u64[2] W (0xbc56a91)
     std::uint64_t fe8[2];  // +0xe8: u64[2] W (0xbc569cc)
     std::uint64_t ff8[2];  // +0xf8: u64[2] W (0xbc569c5)
     std::uint64_t f108[2]; // +0x108: u64[2] W (0xbc569be)
-    // Float/write aliases (share offsets with above; accessed via casts, no offsetof).
 };
 #pragma pack(pop)
 
@@ -86,55 +84,57 @@ static_assert(offsetof(sub_bc56990_rcx, f108) == 0x108, "sub_0xbc56990 rcx+0x108
 static_assert(sizeof(sub_bc56990_rcx) >= 0x118, "sub_0xbc56990 rcx sizeof lower bound");
 
 // ---- base register rdx: frame parameter object (read only) -------------------
+// Actual layout from disassembly: rax = rdx+0x10, then [rax+0],[rax+8],[rax+0x10],[rax+0x18],[rax+0x20],[rax+0x28]
+// So rdx+0x10 = u64[2], rdx+0x20 = u64[2], rdx+0x30 = double, rdx+0x38 = double
+// [rdx+0x18] is checked as a byte flag (0xbc56a98: cmp byte ptr [rdx+0x18],1)
 #pragma pack(push, 1)
 struct sub_bc56990_rdx {
-    // +0x00: vtable / function-table slots; [rdx] read at 0xbc56aca, [rax] (rax=[r8+0]) at 0xbc56a7b
-    void* f0[2];   // +0x00: void*[2] R (0xbc56aca)
-    // +0x08: u32 R (0xbc56abb)  overlapping f0 region; accessed via cast, no separate member
-    // +0x18: u8  R (0xbc56a98)  byte flag; overlapping f0 region; accessed via cast
-    std::uint64_t f10[2];  // +0x10: u64[2] R (0xbc56b0d, 0xbc56b5c)
-    std::uint64_t f20[2];  // +0x20: u64[2] R (0xbc56b11, 0xbc56b60)
-    double f30;      // +0x30: f64 R (0xbc56b75)  low part -> [out+0x48] via movlhps
-    double f38;      // +0x38: f64 R (0xbc56b15, 0xbc56b64)
-    std::uint64_t f40;   // +0x40: u64 R (0xbc56ab7)   stack slot [rbp+0x40] source
+    std::uint64_t f0[2];       // +0x00: u64[2] R (0xbc56aca, 0xbc56a7b)
+    std::uint64_t f10_0;       // +0x10: u64 R (0xbc56b0d) - via rax = rdx+0x10, [rax+0]
+    std::uint8_t flag_at_18;   // +0x18: u8  R (0xbc56a98) - byte flag checked == 1
+    std::uint8_t pad0x19[0x7]; // +0x19..+0x1f gap
+    std::uint64_t f20[2];      // +0x20: u64[2] R (0xbc56b11, 0xbc56b60) - via rax+0x10
+    double f30;                // +0x30: f64 R (0xbc56b75) - via rax+0x20
+    double f38;                // +0x38: f64 R (0xbc56b15, 0xbc56b64) - via rax+0x28
+    std::uint64_t f40;         // +0x40: u64 R (0xbc56ab7) stack slot source
     std::uint8_t pad0x48[0x10]; // +0x48..+0x57 gap
-    std::uint64_t f58;   // +0x58: u64 R (0xbc56ab3)   stack slot [rbp+0x58] source
+    std::uint64_t f58;         // +0x58: u64 R (0xbc56ab3) stack slot source
     std::uint8_t pad0x60[0x38]; // +0x60..+0x97 gap
-    double f98;      // +0x98: f64 W (0xbc56bfe) output slot
-    float fa0f;      // +0xa0: f32 W (0xbc56c06) output slot
-    std::uint8_t fa4f;   // +0xa4: u8  W (0xbc56c18) output slot
+    double f98;                // +0x98: f64 W (0xbc56bfe) output slot
+    float fa0f;                // +0xa0: f32 W (0xbc56c06) output slot
+    std::uint8_t fa4f;         // +0xa4: u8  W (0xbc56c18) output slot
     std::uint8_t pad0xa5[0x7]; // +0xa5..+0xab gap
-    float fac;       // +0xac: f32 W (0xbc56c1f) output slot
-    float fb0;       // +0xb0: f32 W (0xbc56ba1) output slot
-    std::uint64_t fb4[2]; // +0xb4: u64[2] W (0xbc56bbe) output slot
-    float fc4;       // +0xc4: f32 W (0xbc56bc5) output slot
-    float fc8;       // +0xc8: f32 W (0xbc56bdc) output slot
-    float fcc;       // +0xcc: f32 W (0xbc56be4) output slot
-    float fd0;       // +0xd0: f32 W (0xbc56bec) output slot
-    float fd4;       // +0xd4: f32 W (0xbc56b92) output slot overwritten to 1.0f
+    float fac;                 // +0xac: f32 W (0xbc56c1f) output slot
+    float fb0;                 // +0xb0: f32 W (0xbc56ba1) output slot
+    std::uint64_t fb4[2];      // +0xb4: u64[2] W (0xbc56bbe) output slot
+    float fc4;                 // +0xc4: f32 W (0xbc56bc5) output slot
+    float fc8;                 // +0xc8: f32 W (0xbc56bdc) output slot
+    float fcc;                 // +0xcc: f32 W (0xbc56be4) output slot
+    float fd0;                 // +0xd0: f32 W (0xbc56bec) output slot
+    float fd4;                 // +0xd4: f32 W (0xbc56b92) output slot overwritten to 1.0f
     std::uint8_t pad0xd8[0x10]; // +0xd8..+0xe7 gap
-    // +0xe8: u8 R base for lea rcx,[rax+0xE8] at 0xbc56aa2; accessed via cast, no separate member
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_bc56990_rdx, f0)  == 0x00, "sub_0xbc56990 rdx+0x00 field");
-static_assert(offsetof(sub_bc56990_rdx, f10) == 0x10, "sub_0xbc56990 rdx+0x10 field");
-static_assert(offsetof(sub_bc56990_rdx, f20) == 0x20, "sub_0xbc56990 rdx+0x20 field");
-static_assert(offsetof(sub_bc56990_rdx, f30) == 0x30, "sub_0xbc56990 rdx+0x30 field");
-static_assert(offsetof(sub_bc56990_rdx, f38) == 0x38, "sub_0xbc56990 rdx+0x38 field");
-static_assert(offsetof(sub_bc56990_rdx, f40) == 0x40, "sub_0xbc56990 rdx+0x40 field");
-static_assert(offsetof(sub_bc56990_rdx, f58) == 0x58, "sub_0xbc56990 rdx+0x58 field");
-static_assert(offsetof(sub_bc56990_rdx, f98) == 0x98, "sub_0xbc56990 rdx+0x98 field");
-static_assert(offsetof(sub_bc56990_rdx, fa0f) == 0xa0, "sub_0xbc56990 rdx+0xa0 field");
-static_assert(offsetof(sub_bc56990_rdx, fa4f) == 0xa4, "sub_0xbc56990 rdx+0xa4 field");
-static_assert(offsetof(sub_bc56990_rdx, fac) == 0xac, "sub_0xbc56990 rdx+0xac field");
-static_assert(offsetof(sub_bc56990_rdx, fb0) == 0xb0, "sub_0xbc56990 rdx+0xb0 field");
-static_assert(offsetof(sub_bc56990_rdx, fb4) == 0xb4, "sub_0xbc56990 rdx+0xb4 field");
-static_assert(offsetof(sub_bc56990_rdx, fc4) == 0xc4, "sub_0xbc56990 rdx+0xc4 field");
-static_assert(offsetof(sub_bc56990_rdx, fc8) == 0xc8, "sub_0xbc56990 rdx+0xc8 field");
-static_assert(offsetof(sub_bc56990_rdx, fcc) == 0xcc, "sub_0xbc56990 rdx+0xcc field");
-static_assert(offsetof(sub_bc56990_rdx, fd0) == 0xd0, "sub_0xbc56990 rdx+0xd0 field");
-static_assert(offsetof(sub_bc56990_rdx, fd4) == 0xd4, "sub_0xbc56990 rdx+0xd4 field");
+static_assert(offsetof(sub_bc56990_rdx, f0)       == 0x00, "sub_0xbc56990 rdx+0x00 field");
+static_assert(offsetof(sub_bc56990_rdx, f10_0)    == 0x10, "sub_0xbc56990 rdx+0x10 field");
+static_assert(offsetof(sub_bc56990_rdx, flag_at_18) == 0x18, "sub_0xbc56990 rdx+0x18 field");
+static_assert(offsetof(sub_bc56990_rdx, f20)      == 0x20, "sub_0xbc56990 rdx+0x20 field");
+static_assert(offsetof(sub_bc56990_rdx, f30)      == 0x30, "sub_0xbc56990 rdx+0x30 field");
+static_assert(offsetof(sub_bc56990_rdx, f38)      == 0x38, "sub_0xbc56990 rdx+0x38 field");
+static_assert(offsetof(sub_bc56990_rdx, f40)      == 0x40, "sub_0xbc56990 rdx+0x40 field");
+static_assert(offsetof(sub_bc56990_rdx, f58)      == 0x58, "sub_0xbc56990 rdx+0x58 field");
+static_assert(offsetof(sub_bc56990_rdx, f98)      == 0x98, "sub_0xbc56990 rdx+0x98 field");
+static_assert(offsetof(sub_bc56990_rdx, fa0f)     == 0xa0, "sub_0xbc56990 rdx+0xa0 field");
+static_assert(offsetof(sub_bc56990_rdx, fa4f)     == 0xa4, "sub_0xbc56990 rdx+0xa4 field");
+static_assert(offsetof(sub_bc56990_rdx, fac)      == 0xac, "sub_0xbc56990 rdx+0xac field");
+static_assert(offsetof(sub_bc56990_rdx, fb0)      == 0xb0, "sub_0xbc56990 rdx+0xb0 field");
+static_assert(offsetof(sub_bc56990_rdx, fb4)      == 0xb4, "sub_0xbc56990 rdx+0xb4 field");
+static_assert(offsetof(sub_bc56990_rdx, fc4)      == 0xc4, "sub_0xbc56990 rdx+0xc4 field");
+static_assert(offsetof(sub_bc56990_rdx, fc8)      == 0xc8, "sub_0xbc56990 rdx+0xc8 field");
+static_assert(offsetof(sub_bc56990_rdx, fcc)      == 0xcc, "sub_0xbc56990 rdx+0xcc field");
+static_assert(offsetof(sub_bc56990_rdx, fd0)      == 0xd0, "sub_0xbc56990 rdx+0xd0 field");
+static_assert(offsetof(sub_bc56990_rdx, fd4)      == 0xd4, "sub_0xbc56990 rdx+0xd4 field");
 static_assert(sizeof(sub_bc56990_rdx) >= 0xe8, "sub_0xbc56990 rdx sizeof lower bound");
 
 // ---- base register r8 ---------------------------------------------------------
@@ -146,25 +146,23 @@ struct sub_bc56990_r8 {
 static_assert(offsetof(sub_bc56990_r8, f0) == 0x00, "sub_0xbc56990 r8+0x00 field");
 static_assert(sizeof(sub_bc56990_r8) >= 0x08, "sub_0xbc56990 r8 sizeof lower bound");
 
-// ---- base register r9: output block filled from rsi ---------------------------
+// ---- base register r9: output block filled from rsi (a3) ---------------------
+// rsi (a3) has data at +0x00, +0x10, +0x20, +0x30 copied to r9+0x58, +0x68, +0x78, +0x88
 #pragma pack(push, 1)
 struct sub_bc56990_r9 {
-    std::uint64_t f0[2];   // +0x00: u64[2] R (0xbc56a89), W (0xbc56acd)
-    std::uint64_t f10[2];  // +0x10: u64[2] R (0xbc56adc)
-    // +0x18: u64[2] W (0xbc56b69) overlaps f10 region; accessed via cast
-    std::uint64_t f20[2];  // +0x20: u64[2] R (0xbc56ae5)
-    // +0x28: u64[2] W (0xbc56b6d) overlaps f20 region; accessed via cast
-    std::uint64_t f30[2];  // +0x30: u64[2] R (0xbc56aee)
-    // +0x38: u64[2] W (0xbc56b71) overlaps f30 region; accessed via cast
+    std::uint64_t f0[2];   // +0x00: u64[2] R (0xbc56a89), W (0xbc56acd) - source at a3+0x00
+    std::uint64_t f10[2];  // +0x10: u64[2] R (0xbc56adc) - source at a3+0x10
+    std::uint64_t f20[2];  // +0x20: u64[2] R - source at a3+0x20
+    std::uint64_t f30[2];  // +0x30: u64[2] R (0xbc56aee) - source at a3+0x30
     std::uint8_t pad0x40[0x8]; // +0x40..+0x47 gap
     std::uint64_t f48[2];  // +0x48: u64[2] W (0xbc56b7d)
-    std::uint64_t f58[2];  // +0x58: u64[2] W (0xbc56ad7)
-    std::uint64_t f68[2];  // +0x68: u64[2] W (0xbc56ae0)
-    std::uint64_t f78[2];  // +0x78: u64[2] W (0xbc56ae9)
-    std::uint64_t f88[2];  // +0x88: u64[2] W (0xbc56af2)
+    std::uint64_t f58[2];  // +0x58: u64[2] W (0xbc56ad7) <- a3+0x00
+    std::uint64_t f68[2];  // +0x68: u64[2] W (0xbc56ae0) <- a3+0x10
+    std::uint64_t f78[2];  // +0x78: u64[2] W (0xbc56ae9) <- a3+0x20
+    std::uint64_t f88[2];  // +0x88: u64[2] W (0xbc56af2) <- a3+0x30
     std::uint8_t pad0x98[0x70]; // +0x98..+0x107 gap
-    std::uint8_t f108;     // +0x108: u8 W (0xbc56acd low byte)
-    std::uint8_t pad0x109[0x7]; // +0x109..+0x10f gap
+    std::uint32_t f108;    // +0x108: u32 W (0xbc56ac3 low 32 of u64 store)
+    std::uint8_t pad0x10c[0x4]; // +0x10c..+0x10f gap
     std::uint8_t f110;     // +0x110: u8 W (0xbc56ac3)
 };
 #pragma pack(pop)

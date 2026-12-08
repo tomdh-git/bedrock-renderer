@@ -68,15 +68,18 @@ uintptr_t sub_e811fb0(void* self) {
     uint32_t ebp = 0;
     uint16_t ebx = 0;
     uint64_t c1 = 0, c2 = 0;
+    void* r13_first = nullptr;
+    void* ebdb740_0c0_result = nullptr;
 
     L_0xe811fb0:;
     if (a0->f2d8 == nullptr) goto L_0xe81229b;
 
     L_0xe811fce:;
-    if (a0->f19f88 < 5) goto L_0xe81229b;
+    if (static_cast<int32_t>(a0->f19f88) < 5) goto L_0xe81229b;
 
     L_0xe811fde:;
     rdi = reinterpret_cast<void*>(sub_ebdb740(self));
+    r13_first = rdi;
     r15d = a0->f19f80;
     r15d = (r15d >> 7) & 1;
     ebp = r15d * 4;
@@ -137,7 +140,7 @@ uintptr_t sub_e811fb0(void* self) {
         auto fn2c = reinterpret_cast<uintptr_t (*)(void*, void*)>(fn2);
         saved_rax_28 = fn2c(obj2d8, &stack_24);
     }
-    (void)sub_ebdb740(self);
+    ebdb740_0c0_result = reinterpret_cast<void*>(sub_ebdb740(self));
     r13d = stack_24;
     r12p = a0->fc9c6a0;
     rdx = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r12p) + 0x8);
@@ -167,7 +170,7 @@ uintptr_t sub_e811fb0(void* self) {
     if (*reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x19) != 0) goto L_0xe812120;
 
     L_0xe812116:;
-    if (r13d >= *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x20)) goto L_0xe812231;
+    if (static_cast<uint32_t>(r13d) >= *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(rcx) + 0x20)) goto L_0xe812231;
 
     L_0xe812120:;
     if (a0->fc9c6a8 == 0x3FFFFFFFFFFFFFFULL) goto L_0xe8124ae;
@@ -185,7 +188,7 @@ uintptr_t sub_e811fb0(void* self) {
     rdx_sign = rcx_t >> 63;
     r14_2 = static_cast<int64_t>(xmm2);
     r14_2 = r14_2 & rdx_sign;
-    xmm0_2 = (double)(saved_rax_28);
+    xmm0_2 = (double)(reinterpret_cast<uintptr_t>(ebdb740_0c0_result));
     xmm0_2 = xmm0_2 * xmm1;
     rdi_2 = static_cast<int64_t>(xmm0_2);
     r14_2 = r14_2 | rcx_t;
@@ -200,17 +203,17 @@ uintptr_t sub_e811fb0(void* self) {
 
     L_0xe8121a6:;
     new_node = rax_alloc;
-    reinterpret_cast<sub_e811fb0_r12*>(new_node)->f20 = r13d;
+    reinterpret_cast<sub_e811fb0_rax*>(new_node)->f20 = static_cast<uint8_t>(r13d);
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(new_node) + 0x28) = 0;
     *reinterpret_cast<uintptr_t*>(reinterpret_cast<uint8_t*>(new_node) + 0x30) = reinterpret_cast<uintptr_t>(rdi);
     *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(new_node) + 0x38) = static_cast<uint64_t>(r14_2);
-    reinterpret_cast<sub_e811fb0_r12*>(new_node)->f0 = r12p;
-    reinterpret_cast<sub_e811fb0_r12*>(new_node)->f8 = r12p;
-    reinterpret_cast<sub_e811fb0_r12*>(new_node)->f10 = reinterpret_cast<uint64_t>(r12p);
+    reinterpret_cast<sub_e811fb0_rax*>(new_node)->f0 = r12p;
+    reinterpret_cast<sub_e811fb0_rax*>(new_node)->f8 = r12p;
+    reinterpret_cast<sub_e811fb0_rax*>(new_node)->f10 = reinterpret_cast<uint64_t>(r12p);
     *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(new_node) + 0x18) = 0;
     a0->fc9c6a8++;
     rcx_tree = a0->fc9c6a0;
-    reinterpret_cast<sub_e811fb0_r12*>(new_node)->f8 = r15;
+    reinterpret_cast<sub_e811fb0_rax*>(new_node)->f8 = r15;
     if (r15 == rcx_tree) goto L_0xe812201;
 
     L_0xe8121e2:;
@@ -274,7 +277,7 @@ uintptr_t sub_e811fb0(void* self) {
     if (static_cast<uint32_t>(rbx_err) != 0x88760826u) goto L_0xe81229b;
 
     L_0xe812282:;
-    if (a0->f19f88 < 5) goto L_0xe81229b;
+    if (static_cast<int32_t>(a0->f19f88) < 5) goto L_0xe81229b;
 
     L_0xe81228b:;
     a0->f19f88 = 4;
@@ -289,7 +292,7 @@ uintptr_t sub_e811fb0(void* self) {
 
     L_0xe8122b2:;
     // nop
-    // fall through to 39
+    // fall through
 
     L_0xe8122c0:;
     *reinterpret_cast<uint8_t*>(r10) = 1;
@@ -326,7 +329,7 @@ uintptr_t sub_e811fb0(void* self) {
 
     L_0xe81231a:;
     // nop
-    // fall through to 46
+    // fall through
 
     L_0xe812320:;
     r11 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r9) + 0x10);
@@ -352,8 +355,8 @@ uintptr_t sub_e811fb0(void* self) {
 
     L_0xe812354:;
     *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r8) + 0x8) = r9;
-    
-    if (rdx == *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(a0->fc9c6a0) + 0x8)) goto L_0xe8123a9;
+    rcx_tree = a0->fc9c6a0;
+    if (rdx == *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx_tree) + 0x8)) goto L_0xe8123a9;
 
     L_0xe812365:;
     if (rdx == *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r9) + 0x10)) goto L_0xe8123af;
@@ -373,8 +376,8 @@ uintptr_t sub_e811fb0(void* self) {
 
     L_0xe812385:;
     *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(r8) + 0x8) = r9;
-    a0->fc9c6a0 = a0->fc9c6a0;
-    if (rdx == *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(a0->fc9c6a0) + 0x8)) goto L_0xe81241f;
+    rcx_tree = a0->fc9c6a0;
+    if (rdx == *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx_tree) + 0x8)) goto L_0xe81241f;
 
     L_0xe81239a:;
     if (rdx == *reinterpret_cast<void**>(r9)) goto L_0xe812425;
@@ -384,7 +387,7 @@ uintptr_t sub_e811fb0(void* self) {
     goto L_0xe812428;
 
     L_0xe8123a9:;
-    *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(a0->fc9c6a0) + 0x8) = r8;
+    *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rcx_tree) + 0x8) = r8;
     goto L_0xe8123b3;
 
     L_0xe8123af:;

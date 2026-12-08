@@ -1,8 +1,6 @@
 // LIFT 0xc273060 size 0x2bd 1.26.62.01 sub_c273060
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c273060.h"
-#include "client/features/render/native/helpers/sub_6ae330.h"
-#include "client/features/render/native/helpers/sub_9bd3c0.h"
 #include "client/features/render/native/helpers/sub_11662f0.h"
 #include "client/features/render/native/helpers/sub_11664a0.h"
 #include "client/features/render/native/helpers/sub_11666d0.h"
@@ -14,32 +12,16 @@
 
 // Field layout static_asserts for this unit live in sub_c273060.h.
 
+// sub_6ae330 and sub_9bd3c0 are lift-set callees in namespace native, called
+// through their native symbols. Declared here (matching their lifted headers)
+// instead of including sub_6ae330.h, which redeclares sub_e935700 with a
+// conflicting signature in the same namespace.
+namespace native {
+void sub_6ae330(void* a0);
+std::uintptr_t sub_9bd3c0(void* a0);
+}
+
 namespace native::helpers {
-
-LIFT_FN(sub_c273060, "sub_c273060", 0xc273060, sub_c273060, nullptr);
-
-// Verbatim call instructions from the disassembly of [0xc273060, 0xc27331d) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
-#if 0
-0xc2730f3  call qword ptr [0xF99FFA0]
-0xc273109  call qword ptr [0xF99FFA0]
-0xc27311b  call 0x6AE330
-0xc273139  call 0x11666D0
-0xc273146  call 0x9BD3C0
-0xc2731b7  call qword ptr [0xF99FFA0]
-0xc2731d2  call 0x11664A0
-0xc2731df  call 0x9BD3C0
-0xc273257  call qword ptr [0xF99FFA0]
-0xc27326c  call 0x11662F0
-0xc273274  call 0x6AE330
-0xc2732af  call qword ptr [0xF99FFA0]
-0xc2732e5  call 0xE935700
-0xc273316  call qword ptr [0xF9A8C78]
-#endif
-
-// Ranges: every instruction of [0xc273060, 0xc27331d) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void sub_c273060(void* self) {
     // 0xc273060..0xc273083: basic block 0
@@ -53,7 +35,6 @@ void sub_c273060(void* self) {
     std::uint32_t eax = 0;
     std::uint8_t dl = 0;
     std::uintptr_t sz = 0;
-    L_0xc273060:;
     rbx = *reinterpret_cast<void**>(self);
     r14 = *reinterpret_cast<void**>(reinterpret_cast<char*>(self) + 8);
     goto L_0xc273094;
@@ -317,5 +298,7 @@ void sub_c273060(void* self) {
     native::gameData<void(*)(std::uint32_t, std::uintptr_t, std::uintptr_t, std::uintptr_t)>(0xF9A8C78)(0, 0, 0, 0);
     __assume(0);
 }
+
+LIFT_FN(sub_c273060, "sub_c273060", 0xc273060, sub_c273060, nullptr);
 
 } // namespace native::helpers

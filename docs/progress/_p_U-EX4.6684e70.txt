@@ -1,3 +1,8 @@
+ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x6684e70` print GATE OK by finishing the three files below, then write the result file. Nothing else.
+Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x6684e70`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+
 UNIT U-EX4.6684e70: lift the function at 0x6684e70 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
 PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo or retype it):
@@ -7,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-The source src/client/features/render/native/helpers/sub_6684e70.cpp is on disk and compiles, but it is WRONG in how it makes an indirect call; do not rewrite the file. Affected: call through [[A1+38]+0]+0 (written as: [[X]+0]+8 = load the object X, load its vtable, call the entry at +8). The game passes the object itself in RCX as the first argument, and the remaining arguments after it; the lift passes something else first, usually only the size or the pointer. Correct form for the allocator: void* obj = native::gameData<void*>(0x1233E1A8); void** vt = *reinterpret_cast<void***>(obj); using Fn = void*(*)(void*, size_t); void* p = reinterpret_cast<Fn>(vt[1])(obj, size); (free/release entries take (obj, pointer, ...)). Check every register argument of these calls against the listing. Then run python tools/ctx/pathcheck.py X4.6684e70 : no 'call through ... without the object' line may remain, and explain or fix each other suspect path (it often shows further real mistakes: wrong offsets, a register variable re-declared in an inner block, one stack slot split into two variables). Run the gate until GATE OK and start the report with the two lines '## NEXT' and 'DONE'.
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 6684e70): call 1: original calls 0x20355180, lift calls 0x0 (input 22)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -27,7 +32,7 @@ X7.336380		lifted header: src/client/features/render/native\helpers\sub_336380.h
 STATIC PACK (computed by programs; [proven] = from the exe, [derived], [open] = needs your decision):
 # ctxpack build 0x6684e70
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6684e70.md:a25d2e23515864db2b343153dab2b4b60d8032983d8e8755b2ff0f97c30e00ce,liftsrc=sub_6684e70.cpp:0513736ec1fc8e8f409a2573e1dade7262ee74d1868532357874b35ace9883af,liftsrc=sub_6684e70.h:a24c94bd95b6ee6e1bd6ec272ab3a876c47aecc51a5f147fb39b44fdb6fb69c8,data=native_functions.tsv:07ea6058496f3c9340e582f2f9bc57b61494694303373d3389ba71c5842a53a6,data=native_deps.tsv:118356f1f1ba724d2eb40c7fc481ea24319c1aeba9f482039b865d6efece1f8b,data=native_boundary.tsv:058a56d8016eceaff394a955dc2a241d4a8a7d44663fc4cd9102ea82d9ec7315,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=6684e70.md:a25d2e23515864db2b343153dab2b4b60d8032983d8e8755b2ff0f97c30e00ce,liftsrc=sub_6684e70.cpp:82f95ab882dfe8518c48c3416f7493e9d1120c982267a03f8867c940bad05b8e,liftsrc=sub_6684e70.h:a24c94bd95b6ee6e1bd6ec272ab3a876c47aecc51a5f147fb39b44fdb6fb69c8,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0x6684e70
@@ -747,12 +752,12 @@ LIFT_FN(sub_6684e70, "sub_6684e70", 0x6684e70, sub_6684e70, nullptr);
 0x668519c  call 0xEEC59E0
 #endif
 
-// The compiler's guarded indirect call: RAX holds the target (set by the preceding
-// mov rax,[...] sequence), called as guard_indirect(rcx, rdx, rax_arg). This matches
-// the listing exactly: every such call reads rax as its third argument.
-static inline uintptr_t guard_indirect(void* rcx, void* rdx, uintptr_t rax_arg) {
-    using Fn = uintptr_t(__fastcall*)(void*, void*, uintptr_t);
-    return reinterpret_cast<Fn>(rax_arg)(rcx, rdx, rax_arg);
+// Guarded indirect virtual call through data slot 0xF99FFA0 (CFG thunk sub_eea6040).
+// RAX holds only the call target; the callee signature is (object, arg) = (rcx, rdx).
+// RAX is never passed as an argument: target is invoked directly as fn(rcx, rdx).
+static inline uintptr_t guard_indirect(void* rcx, void* rdx, void* target) {
+    using Fn = uintptr_t(*)(void*, void*);
+    return reinterpret_cast<Fn>(target)(rcx, rdx);
 }
 
 // "divide a signed int64 by 2 with rounding toward +inf, cast to float, double it":
@@ -893,7 +898,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     rcx2 = reinterpret_cast<uintptr_t>(rax_obj->f0);
     r8_obj = reinterpret_cast<sub_6684e70_r8*>(reinterpret_cast<void*>(rcx2));
     rax2 = r8_obj->f0;
-    state.fd0 = reinterpret_cast<void*>(guard_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(&state.f98), rax2));
+    state.fd0 = reinterpret_cast<void*>(guard_indirect(reinterpret_cast<void*>(rax), reinterpret_cast<void*>(&state.f98), reinterpret_cast<void*>(rax2)));
     goto L_0x6684f17;
 
     // 0x6684f01..0x6684f17: basic block 3
@@ -1029,7 +1034,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x6684fde:;
     rax_obj2 = reinterpret_cast<sub_6684e70_rax*>(rcx5b);
     rax4 = rax_obj2->f10;
-    (void)guard_indirect(rcx5b, reinterpret_cast<void*>(&state.fd8), rax4);
+    (void)guard_indirect(rcx5b, reinterpret_cast<void*>(&state.fd8), reinterpret_cast<void*>(rax4));
     rcx6 = state.fd0;
     if (rcx6 == nullptr) {
         goto L_0x6685019;
@@ -1048,7 +1053,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl = (rcx6 != reinterpret_cast<void*>(&state.f98)) ? 1 : 0;
     rax_obj3 = reinterpret_cast<sub_6684e70_rax*>(rcx6);
     rax5 = rax_obj3->f20;
-    (void)guard_indirect(rcx6, reinterpret_cast<void*>(static_cast<uintptr_t>(dl)), rax5);
+    (void)guard_indirect(rcx6, reinterpret_cast<void*>(static_cast<uintptr_t>(dl)), reinterpret_cast<void*>(rax5));
     goto L_0x6685019;
 
     // 0x6685019..0x6685034: basic block 12
@@ -1080,7 +1085,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x6685034:;
     rax_obj4 = reinterpret_cast<sub_6684e70_rax*>(rcx7);
     rax6 = reinterpret_cast<uintptr_t>(rax_obj4->f0);
-    state.f50 = reinterpret_cast<void*>(guard_indirect(rcx7, reinterpret_cast<void*>(&state.f18), rax6));
+    state.f50 = reinterpret_cast<void*>(guard_indirect(rcx7, reinterpret_cast<void*>(&state.f18), reinterpret_cast<void*>(rax6)));
     goto L_0x6685049;
 
     // 0x6685049..0x668507b: basic block 14
@@ -1206,7 +1211,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     L_0x668510f:;
     rax_obj5 = reinterpret_cast<sub_6684e70_rax*>(rcx10);
     rax8 = rax_obj5->f10;
-    (void)guard_indirect(rcx10, reinterpret_cast<void*>(&state.fd8), rax8);
+    (void)guard_indirect(rcx10, reinterpret_cast<void*>(&state.fd8), reinterpret_cast<void*>(rax8));
     rcx11 = state.f50;
     if (rcx11 == nullptr) {
         goto L_0x6685144;
@@ -1225,7 +1230,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl2 = (rcx11 != reinterpret_cast<void*>(&state.f18)) ? 1 : 0;
     rax_obj6 = reinterpret_cast<sub_6684e70_rax*>(rcx11);
     rax9 = rax_obj6->f20;
-    (void)guard_indirect(rcx11, reinterpret_cast<void*>(static_cast<uintptr_t>(dl2)), rax9);
+    (void)guard_indirect(rcx11, reinterpret_cast<void*>(static_cast<uintptr_t>(dl2)), reinterpret_cast<void*>(rax9));
     goto L_0x6685144;
 
     // 0x6685144..0x6685157: basic block 22
@@ -1255,7 +1260,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl3 = (rcx12 != reinterpret_cast<void*>(&state.f58)) ? 1 : 0;
     rax_obj7 = reinterpret_cast<sub_6684e70_rax*>(rcx12);
     rax10 = rax_obj7->f20;
-    (void)guard_indirect(rcx12, reinterpret_cast<void*>(static_cast<uintptr_t>(dl3)), rax10);
+    (void)guard_indirect(rcx12, reinterpret_cast<void*>(static_cast<uintptr_t>(dl3)), reinterpret_cast<void*>(rax10));
     goto L_0x668516e;
 
     // 0x668516e..0x6685177: basic block 24
@@ -1283,7 +1288,7 @@ uintptr_t sub_6684e70(void* self, void* a1) {
     dl4 = (rcx13 != rsi_obj4) ? 1 : 0;
     rax_obj8 = reinterpret_cast<sub_6684e70_rax*>(rcx13);
     rax11 = rax_obj8->f20;
-    (void)guard_indirect(rcx13, reinterpret_cast<void*>(static_cast<uintptr_t>(dl4)), rax11);
+    (void)guard_indirect(rcx13, reinterpret_cast<void*>(static_cast<uintptr_t>(dl4)), reinterpret_cast<void*>(rax11));
     goto L_0x668518b;
 
     // 0x668518b..0x6685196: basic block 26

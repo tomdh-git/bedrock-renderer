@@ -72,8 +72,14 @@ void* sub_56cc4f0(void* self) {
         }
         // 0x56cc531..0x56cc548
         native::sub_e935700(freeArg);       // 0x56cc535  call 0xE935700  ; rcx = freeArg (rdx dead)
-        s->f18 = nullptr;                   // 0x56cc53d  movups [rdi],xmm0  (self->f18 = 0)
-        s->f28 = 0;                         // 0x56cc540  mov qword [rdi+0x10],0 (self->f28 = 0)
+        // 0x56cc53d  movups [rdi],xmm0  (self->f18 = 0 and pad0x20 = 0, 16 bytes at &f18)
+        {
+            auto* f18p = reinterpret_cast<std::uint64_t*>(&s->f18);
+            f18p[0] = 0;                    // f18 = 0
+            f18p[1] = 0;                    // pad0x20 = 0 (movups covers f18 + padding)
+        }
+        // 0x56cc540  mov qword [rdi+0x10],0 (self->f28 = 0)
+        s->f28 = 0;
     }
     // 0x56cc548..0x56cc56d
     ListHead* const head = s->f8;           // 0x56cc548  mov rax,[rsi+8]

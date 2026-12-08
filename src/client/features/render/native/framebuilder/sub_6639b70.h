@@ -10,7 +10,7 @@
 //   0x6639b71  sub rsp,0x20
 //   0x6639b75  mov rsi,rcx
 //   0x6639b78  mov rax,[rcx]                ; rax = *this (vfptr)                   [R this+0x0]
-//   0x6639b7b  mov rax,[rax+0x298]          ; rax = vfptr[0x54] (slot 84)          [R *(this+0x0)+0x298]
+//   0x6639b7b  mov rax,[rax+0x298]          ; rax = vfptr[0x53] (slot 83)          [R *(this+0x0)+0x298]
 //   0x6639b82  call qword ptr [0xF99FFA0]   ; [data_f99ffa0] = sub_eea6040 (vendor boundary thunk: jmp rax)
 //   0x6639b88  movss xmm0,[0xEEC8060]       ; xmm0 = data_eec8060 (default float)   [R data_eec8060]
 //   0x6639b90  test al,al
@@ -25,7 +25,7 @@
 //   0x6639bb1  ret
 //
 // x64 Microsoft ABI: RCX = this, return float in XMM0.
-// The function reads the vfptr at this+0x0, then vfptr[0x54] (slot 84), and calls it via the
+// The function reads the vfptr at this+0x0, then vfptr[0x53] (slot 83), and calls it via the
 // vendor boundary thunk sub_eea6040 (data slot 0xF99FFA0). The thunk tail-jumps to RAX (the
 // vtable target). The boolean result in AL gates reading this+0x6F8 (uint32) and indexing
 // into data_f2bf170[0..4]. Default return is data_eec8060.
@@ -33,11 +33,11 @@
 // Layout of fields in 'this' read by this function (all [V]):
 //   this+0x0      (R, 8 bytes): vfptr (pointer to vtable)
 //   this+0x6F8    (R, 4 bytes): uint32_t index (used as index into data_f2bf170[5])
-//   vfptr+0x298   (R, 8 bytes): vtable slot 0x54 (slot 84), the virtual method pointer
+//   vfptr+0x298   (R, 8 bytes): vtable slot 0x53 (slot 83), the virtual method pointer
 
 static constexpr std::size_t kSlot86OffsetVfptr = 0x0;
 static constexpr std::size_t kSlot86OffsetIndex = 0x6F8;
-static constexpr std::size_t kVtableSlot54Offset = 0x298;
+static constexpr std::size_t kVtableSlot53Offset = 0x298;
 
 // Global data referenced by this function (RVAs relative to image base, read via
 // native::gameData<float>(rva) / imageBase() + rva, never as fixed addresses):

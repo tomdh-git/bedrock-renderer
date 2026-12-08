@@ -308,7 +308,11 @@ struct sub_56b0940_rbp {
     std::uint64_t f840;   // // +0x840: std::uint64_t W  (R/W cited: 0x56b15c7:W, 0x56b1912:W)
     std::uint64_t f848;   // // +0x848: std::uint64_t W  (R/W cited: 0x56b158e:W)
     std::uint8_t f850;   // // +0x850: std::uint8_t R  (R/W cited: 0x56b156b:R, 0x56b18f0:R)
-    std::uint8_t pad0x851[0x2f];   // +0x851..+0x87f padding (no observed access)
+    std::uint8_t pad0x851[0xf];   // +0x851..+0x85f padding (no observed access)
+    void* f850_10;   // +0x860: void*  [added for lift, maps invented f850_10]
+    std::uint8_t pad0x868[0x8];   // +0x868..+0x86f padding (no observed access)
+    void* f850_20;   // +0x870: void*  [added for lift, maps invented f850_20]
+    std::uint8_t pad0x878[0x8];   // +0x878..+0x87f padding (no observed access)
     std::uint64_t f880;   // // +0x880: std::uint64_t R  (R/W cited: 0x56b14f3:R, 0x56b1503:R)
     std::uint64_t f888;   // // +0x888: std::uint64_t R/W  (R/W cited: 0x56b150a:R, 0x56b1523:W, 0x56b1b25:R)
     std::uint64_t f890[2];   // // +0x890: std::uint64_t[2] R  (R/W cited: 0x56b15a0:R, 0x56b15a7:R)
@@ -331,8 +335,8 @@ struct sub_56b0940_rbp {
     std::uint64_t f908;   // // +0x908: std::uint64_t R/W  (R/W cited: 0x56b1248:W, 0x56b1c83:R)
     std::uint64_t f910;   // // +0x910: std::uint64_t R/W  (R/W cited: 0x56b10c3:W, 0x56b11db:R, 0x56b153c:W)
     std::uint64_t f918;   // // +0x918: std::uint64_t R/W  (R/W cited: 0x56b1535:W, 0x56b1559:W, 0x56b1ae0:R)
-    std::uint64_t f920;   // // +0x920: std::uint64_t W  (R/W cited: 0x56b10ca:W, 0x56b15b9:W)
-    std::uint64_t f928;   // // +0x928: std::uint64_t R/W  (R/W cited: 0x56b10d5:W, 0x56b11b2:R, 0x56b1543:W)
+    std::uint64_t f920;   // // +0x920: std::uint64_t W  (R/W cited: 0x56b1221:W, 0x56b15b9:W)
+    std::uint64_t f928;   // // +0x928: std::uint64_t R/W  (R/W cited: 0x56b10ca:W, 0x56b11b2:R, 0x56b1543:W)
     std::uint64_t f930;   // // +0x930: std::uint64_t R/W  (R/W cited: 0x56b154e:W, 0x56b1ad3:R)
     std::uint64_t f938;   // // +0x938: std::uint64_t W  (R/W cited: 0x56b152a:W)
     std::uint64_t f940;   // // +0x940: std::uint64_t R/W  (R/W cited: 0x56b0c8b:R, 0x56b0cf6:W, 0x56b0e2c:R)
@@ -602,6 +606,8 @@ static_assert(offsetof(sub_56b0940_rbp, f830) == 0x830, "sub_0x56b0940 rbp+0x830
 static_assert(offsetof(sub_56b0940_rbp, f840) == 0x840, "sub_0x56b0940 rbp+0x840 field");
 static_assert(offsetof(sub_56b0940_rbp, f848) == 0x848, "sub_0x56b0940 rbp+0x848 field");
 static_assert(offsetof(sub_56b0940_rbp, f850) == 0x850, "sub_0x56b0940 rbp+0x850 field");
+static_assert(offsetof(sub_56b0940_rbp, f850_10) == 0x860, "sub_0x56b0940 rbp+0x860 field");
+static_assert(offsetof(sub_56b0940_rbp, f850_20) == 0x870, "sub_0x56b0940 rbp+0x870 field");
 static_assert(offsetof(sub_56b0940_rbp, f880) == 0x880, "sub_0x56b0940 rbp+0x880 field");
 static_assert(offsetof(sub_56b0940_rbp, f888) == 0x888, "sub_0x56b0940 rbp+0x888 field");
 static_assert(offsetof(sub_56b0940_rbp, f890) == 0x890, "sub_0x56b0940 rbp+0x890 field");

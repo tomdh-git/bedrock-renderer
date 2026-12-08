@@ -1,9 +1,11 @@
 // LIFT 0xe84ba30 size 0xb27 1.26.62.01 sub_e84ba30
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e84ba30.h"
+#include "client/features/render/native/bgfx/sub_bc5f110.h"
 
 #include <cstdint>
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
 
 // Layout is enforced by the header's offsetof static_assert checks.
@@ -33,7 +35,62 @@ LIFT_FN(sub_e84ba30, "sub_e84ba30", 0xe84ba30, sub_e84ba30, nullptr);
 // Ranges: every instruction of [0xe84ba30, 0xe84c557) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
+namespace {
+
+using HResult = std::int32_t;
+using FnBlobRelease = HResult (*)(void*);
+using FnBlobGetBufferPointer = void* (*)(void*);
+using FnBlobGetBufferSize = std::uintptr_t (*)(void*);
+using FnSerializeRootSignature = HResult (*)(const void*, std::uint32_t, void**, void**);
+using FnCreateRootSignature = HResult (*)(void*, std::uint32_t, const void*, std::uintptr_t, const void*, void**);
+using FnCreateComputePipelineState = HResult (*)(void*, const void*, const void*, void**);
+using FnSetName = HResult (*)(void*, const char*);
+
+struct RootParameter {
+    std::uint32_t parameterType;    // +0x00
+    std::uint32_t pad04;            // +0x04
+    std::uint64_t descriptor0;      // +0x08
+    std::uint64_t descriptor1;      // +0x10
+    std::uint32_t shaderVisibility; // +0x18
+    std::uint32_t pad1c;            // +0x1c
+};
+static_assert(sizeof(RootParameter) == 0x20, "root parameter is 0x20 bytes");
+
+struct RootSignatureDesc {
+    std::uint32_t numParameters;      // +0x00
+    std::uint32_t pad04;              // +0x04
+    RootParameter* parameters;        // +0x08
+    std::uint32_t numStaticSamplers;  // +0x10
+    std::uint32_t pad14;              // +0x14
+    const void* staticSamplers;       // +0x18
+    std::uint32_t flags;              // +0x20
+    std::uint32_t pad24;              // +0x24
+};
+static_assert(sizeof(RootSignatureDesc) == 0x28, "root signature desc is 0x28 bytes");
+
+struct ComputePipelineDesc {
+    void* rootSignature;             // +0x00
+    const void* shaderBytecode;      // +0x08
+    std::uintptr_t bytecodeLength;   // +0x10
+    std::uint32_t nodeMask;          // +0x18
+    std::uint32_t pad1c;             // +0x1c
+    const void* cachedBlob;          // +0x20
+    std::uintptr_t cachedBlobSize;   // +0x28
+    std::uint32_t flags;             // +0x30
+    std::uint32_t pad34;             // +0x34
+};
+static_assert(sizeof(ComputePipelineDesc) == 0x38, "compute PSO desc is 0x38 bytes");
+
+struct StageEntry {
+    const char* name;                // +0x00
+    std::uint16_t value;             // +0x08
+    std::uint16_t pad0a[3];          // +0x0a
+};
+static_assert(sizeof(StageEntry) == 0x10, "stage entry is 0x10 bytes");
+
+} // namespace
+
+void sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84ba30..0xe84c34a: basic block 0
     // 0xe84ba30  push r15
     // 0xe84ba32  push r14
@@ -356,18 +413,119 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c348  jns short 0xE84C35B
     // -> if u32(ret@e84c340) >=0 0 goto L_0xe84c35b
     // -> if u32(ret@e84c340) <0 0 goto L_0xe84c34a
-    // [open] translate statements for this block
     L_0xe84ba30:;
-    // Locals and control flow for this block are translated below.
+
+    sub_e84ba30_rcx* self_ = reinterpret_cast<sub_e84ba30_rcx*>(self);
+    const std::uintptr_t imageBase = native::imageBase();
+
+    StageEntry stages[50];
+    stages[0].name = reinterpret_cast<const char*>(imageBase + 0xF8489D6);  stages[0].value = config->f5c;
+    stages[1].name = reinterpret_cast<const char*>(imageBase + 0xF848A0C);  stages[1].value = config->f5e;
+    stages[2].name = reinterpret_cast<const char*>(imageBase + 0xF847B82);  stages[2].value = config->f60;
+    stages[3].name = reinterpret_cast<const char*>(imageBase + 0xF847E4E);  stages[3].value = config->f62;
+    stages[4].name = reinterpret_cast<const char*>(imageBase + 0xF847EBA);  stages[4].value = config->f64;
+    stages[5].name = reinterpret_cast<const char*>(imageBase + 0xF847E9A);  stages[5].value = config->f66;
+    stages[6].name = reinterpret_cast<const char*>(imageBase + 0xF847BFC);  stages[6].value = config->f68;
+    stages[7].name = reinterpret_cast<const char*>(imageBase + 0xF848B34);  stages[7].value = config->f6a;
+    stages[8].name = reinterpret_cast<const char*>(imageBase + 0xF847A8A);  stages[8].value = config->f6c;
+    stages[9].name = reinterpret_cast<const char*>(imageBase + 0xF847DDE);  stages[9].value = config->f6e;
+    stages[10].name = reinterpret_cast<const char*>(imageBase + 0xF847DC4); stages[10].value = config->f70;
+    stages[11].name = reinterpret_cast<const char*>(imageBase + 0xF847E06); stages[11].value = config->f72;
+    stages[12].name = reinterpret_cast<const char*>(imageBase + 0xF848B5E); stages[12].value = config->f74;
+    stages[13].name = reinterpret_cast<const char*>(imageBase + 0xF848B4C); stages[13].value = config->f76;
+    stages[14].name = reinterpret_cast<const char*>(imageBase + 0xF848B7E); stages[14].value = config->f78;
+    stages[15].name = reinterpret_cast<const char*>(imageBase + 0xF84892A); stages[15].value = config->f7a;
+    stages[16].name = reinterpret_cast<const char*>(imageBase + 0xF847F3A); stages[16].value = config->f7c;
+    stages[17].name = reinterpret_cast<const char*>(imageBase + 0xF848BB2); stages[17].value = config->f7e;
+    stages[18].name = reinterpret_cast<const char*>(imageBase + 0xF847F0E); stages[18].value = config->f80;
+    stages[19].name = reinterpret_cast<const char*>(imageBase + 0xF848AAC); stages[19].value = config->f82;
+    stages[20].name = reinterpret_cast<const char*>(imageBase + 0xF8489AE); stages[20].value = config->f84;
+    stages[21].name = reinterpret_cast<const char*>(imageBase + 0xF848BE0); stages[21].value = config->f86;
+    stages[22].name = reinterpret_cast<const char*>(imageBase + 0xF84851E); stages[22].value = config->f88;
+    stages[23].name = reinterpret_cast<const char*>(imageBase + 0xF8484FE); stages[23].value = config->f8a;
+    stages[24].name = reinterpret_cast<const char*>(imageBase + 0xF848542); stages[24].value = config->f8c;
+    stages[25].name = reinterpret_cast<const char*>(imageBase + 0xF847AB6); stages[25].value = config->f8e;
+    stages[26].name = reinterpret_cast<const char*>(imageBase + 0xF847B52); stages[26].value = config->f90;
+    stages[27].name = reinterpret_cast<const char*>(imageBase + 0xF847C2C); stages[27].value = config->f92;
+    stages[28].name = reinterpret_cast<const char*>(imageBase + 0xF84839A); stages[28].value = config->f94;
+    stages[29].name = reinterpret_cast<const char*>(imageBase + 0xF8485AE); stages[29].value = config->f96;
+    stages[30].name = reinterpret_cast<const char*>(imageBase + 0xF848C0C); stages[30].value = config->f98;
+    stages[31].name = reinterpret_cast<const char*>(imageBase + 0xF848430); stages[31].value = config->f9a;
+    stages[32].name = reinterpret_cast<const char*>(imageBase + 0xF8485D8); stages[32].value = config->f9c;
+    stages[33].name = reinterpret_cast<const char*>(imageBase + 0xF847C10); stages[33].value = config->f9e;
+    stages[34].name = reinterpret_cast<const char*>(imageBase + 0xF848334); stages[34].value = config->fa0;
+    stages[35].name = reinterpret_cast<const char*>(imageBase + 0xF848566); stages[35].value = config->fa2;
+    stages[36].name = reinterpret_cast<const char*>(imageBase + 0xF8487A6); stages[36].value = config->fa4;
+    stages[37].name = reinterpret_cast<const char*>(imageBase + 0xF8486F2); stages[37].value = config->fa6;
+    stages[38].name = reinterpret_cast<const char*>(imageBase + 0xF848748); stages[38].value = config->fa8;
+    stages[39].name = reinterpret_cast<const char*>(imageBase + 0xF8488F2); stages[39].value = config->faa;
+    stages[40].name = reinterpret_cast<const char*>(imageBase + 0xF848606); stages[40].value = config->fac;
+    stages[41].name = reinterpret_cast<const char*>(imageBase + 0xF8488A2); stages[41].value = config->fae;
+    stages[42].name = reinterpret_cast<const char*>(imageBase + 0xF84871E); stages[42].value = config->fb0;
+    stages[43].name = reinterpret_cast<const char*>(imageBase + 0xF8487E6); stages[43].value = config->fb2;
+    stages[44].name = reinterpret_cast<const char*>(imageBase + 0xF848776); stages[44].value = config->fb4;
+    stages[45].name = reinterpret_cast<const char*>(imageBase + 0xF84881E); stages[45].value = config->fb6;
+    stages[46].name = reinterpret_cast<const char*>(imageBase + 0xF848862); stages[46].value = config->fb8;
+    stages[47].name = reinterpret_cast<const char*>(imageBase + 0xF848658); stages[47].value = config->fba;
+    stages[48].name = reinterpret_cast<const char*>(imageBase + 0xF84868A); stages[48].value = config->fbc;
+    stages[49].name = reinterpret_cast<const char*>(imageBase + 0xF8486C0); stages[49].value = config->fbe;
+
+    alignas(16) std::uint8_t rangesP2[0x104];
+    alignas(16) std::uint8_t rangesP3[0xB4];
+    alignas(16) std::uint8_t rangesP4[0x14];
+    alignas(16) std::uint8_t rangesP5[0x14];
+
+    std::memcpy(rangesP2, reinterpret_cast<const void*>(imageBase + 0xF4A1C60), 8);
+    std::memset(rangesP2 + 8, 0, 8);
+    std::memcpy(rangesP2 + 0x10, reinterpret_cast<const void*>(imageBase + 0xF491050), 0x10);
+    for (int i = 0; i < 14; ++i) {
+        std::memcpy(rangesP2 + 0x20 + i * 0x10, reinterpret_cast<const void*>(imageBase + 0xF4EE9E0 + i * 0x10), 0x10);
+    }
+    *reinterpret_cast<std::uint32_t*>(rangesP2 + 0x100) = 0x98;
+
+    for (int i = 0; i < 11; ++i) {
+        std::memcpy(rangesP3 + i * 0x10, reinterpret_cast<const void*>(imageBase + 0xF4EEAC0 + i * 0x10), 0x10);
+    }
+    *reinterpret_cast<std::uint32_t*>(rangesP3 + 0xB0) = 0x8000;
+
+    std::memcpy(rangesP4, reinterpret_cast<const void*>(imageBase + 0xF4EEB70), 0x10);
+    *reinterpret_cast<std::uint32_t*>(rangesP4 + 0x10) = 0;
+
+    std::memcpy(rangesP5, reinterpret_cast<const void*>(imageBase + 0xF4EEB80), 8);
+    std::memset(rangesP5 + 8, 0, 8);
+    *reinterpret_cast<std::uint32_t*>(rangesP5 + 0x10) = 0;
+
+    RootParameter params[6];
+    params[0] = RootParameter{1, 0, 2, 3, 0, 0};
+    params[1] = RootParameter{2, 0, 0x6300000000ULL, 0, 0, 0};
+    params[2] = RootParameter{0, 0, 0xD, reinterpret_cast<std::uint64_t>(rangesP2), 0, 0};
+    params[3] = RootParameter{0, 0, 9, reinterpret_cast<std::uint64_t>(rangesP3), 0, 0};
+    params[4] = RootParameter{0, 0, 1, reinterpret_cast<std::uint64_t>(rangesP4), 0, 0};
+    params[5] = RootParameter{0, 0, 1, reinterpret_cast<std::uint64_t>(rangesP5), 0, 0};
+
+    RootSignatureDesc rootDesc{};
+    rootDesc.numParameters = 6;
+    rootDesc.parameters = params;
+    rootDesc.numStaticSamplers = 0;
+    rootDesc.staticSamplers = nullptr;
+    rootDesc.flags = 0;
+
+    void* blob = nullptr;
+    void* errorBlob = nullptr;
+    void* rootSignature = nullptr;
+
+    const HResult serializeResult =
+        native::gameData<FnSerializeRootSignature>(0x12BB4930)(&rootDesc, 1, &blob, &errorBlob);
+
+    if (serializeResult >= 0) goto L_0xe84c35b;
 
     // 0xe84c34a..0xe84c35b: basic block 1
     // 0xe84c34a  lea rdx,[0xF83E8FE]
     // 0xe84c351  mov ecx,2
     // 0xe84c356  call 0xBC5F110
     // -> if fallthrough goto L_0xe84c35b
-    // [open] translate statements for this block
     L_0xe84c34a:;
-    ;
+    native::bgfx::sub_bc5f110(2, reinterpret_cast<const char*>(imageBase + 0xF83E8FE), 0, 0);
 
     // 0xe84c35b..0xe84c3c1: basic block 2
     // 0xe84c35b  mov rdi,[rsi+0x408]
@@ -396,18 +554,31 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c3bf  jns short 0xE84C3D2
     // -> if u32(ret@e84c3b7) >=0 0 goto L_0xe84c3d2
     // -> if u32(ret@e84c3b7) <0 0 goto L_0xe84c3c1
-    // [open] translate statements for this block
     L_0xe84c35b:;
-    ;
+
+    void* const device = self_->f408;
+    void** const blobVtable = *reinterpret_cast<void***>(blob);
+    const std::uintptr_t blobSize =
+        reinterpret_cast<FnBlobGetBufferSize>(blobVtable[0x20 / 8])(blob);
+    void** const blobVtable2 = *reinterpret_cast<void***>(blob);
+    void* const blobData =
+        reinterpret_cast<FnBlobGetBufferPointer>(blobVtable2[0x18 / 8])(blob);
+    void** const deviceVtable = *reinterpret_cast<void***>(device);
+    const FnCreateRootSignature createRootSignature =
+        reinterpret_cast<FnCreateRootSignature>(deviceVtable[0x80 / 8]);
+    const HResult createResult = createRootSignature(
+        device, 0, blobData, blobSize,
+        reinterpret_cast<const void*>(imageBase + 0xF4EF088), &rootSignature);
+
+    if (createResult >= 0) goto L_0xe84c3d2;
 
     // 0xe84c3c1..0xe84c3d2: basic block 3
     // 0xe84c3c1  lea rdx,[0xF83E929]
     // 0xe84c3c8  mov ecx,2
     // 0xe84c3cd  call 0xBC5F110
     // -> if fallthrough goto L_0xe84c3d2
-    // [open] translate statements for this block
     L_0xe84c3c1:;
-    ;
+    native::bgfx::sub_bc5f110(2, reinterpret_cast<const char*>(imageBase + 0xF83E929), 0, 0);
 
     // 0xe84c3d2..0xe84c3dc: basic block 4
     // 0xe84c3d2  mov rcx,[rsp+0x68]
@@ -415,9 +586,8 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c3da  je short 0xE84C3F2
     // -> if ? == 0 goto L_0xe84c3f2
     // -> if ? != 0 goto L_0xe84c3dc
-    // [open] translate statements for this block
     L_0xe84c3d2:;
-    ;
+    if (blob == nullptr) goto L_0xe84c3f2;
 
     // 0xe84c3dc..0xe84c3f2: basic block 5
     // 0xe84c3dc  mov rax,[rcx]
@@ -425,9 +595,12 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c3e3  call qword ptr [0xF99FFA0]
     // 0xe84c3e9  mov qword ptr [rsp+0x68],0
     // -> if fallthrough goto L_0xe84c3f2
-    // [open] translate statements for this block
     L_0xe84c3dc:;
-    ;
+    {
+        void** const releaseVtable = *reinterpret_cast<void***>(blob);
+        reinterpret_cast<FnBlobRelease>(releaseVtable[0x10 / 8])(blob);
+        blob = nullptr;
+    }
 
     // 0xe84c3f2..0xe84c3fc: basic block 6
     // 0xe84c3f2  mov rcx,[rsp+0x60]
@@ -435,18 +608,19 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c3fa  je short 0xE84C409
     // -> if ? == 0 goto L_0xe84c409
     // -> if ? != 0 goto L_0xe84c3fc
-    // [open] translate statements for this block
     L_0xe84c3f2:;
-    ;
+    if (errorBlob == nullptr) goto L_0xe84c409;
 
     // 0xe84c3fc..0xe84c409: basic block 7
     // 0xe84c3fc  mov rax,[rcx]
     // 0xe84c3ff  mov rax,[rax+0x10]
     // 0xe84c403  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0xe84c409
-    // [open] translate statements for this block
     L_0xe84c3fc:;
-    ;
+    {
+        void** const releaseVtable = *reinterpret_cast<void***>(errorBlob);
+        reinterpret_cast<FnBlobRelease>(releaseVtable[0x10 / 8])(errorBlob);
+    }
 
     // 0xe84c409..0xe84c449: basic block 8
     // 0xe84c409  mov rax,[rsp+0x58]
@@ -461,16 +635,20 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c440  lea r15,[0xF83F4E8]
     // 0xe84c447  jmp short 0xE84C483
     // -> if jmp goto L_0xe84c483
-    // [open] translate statements for this block
     L_0xe84c409:;
-    ;
+    self_->f415e6f0 = rootSignature;
+    std::uint8_t* const shaderTable = &self_->fb62178;
+    const void* const computeIid = reinterpret_cast<const void*>(imageBase + 0xF4EF098);
+    const char* const computePsoError = reinterpret_cast<const char*>(imageBase + 0xF83F4E8);
+    std::size_t stageSlot = 0;
+    void* createdPso = nullptr;
+    HResult computeResult = 0;
+    goto L_0xe84c483;
 
     // 0xe84c449..0xe84c450: basic block 9
     // 0xe84c449  nop [rax]
     // -> if fallthrough goto L_0xe84c450
-    // [open] translate statements for this block
-    L_0xe84c449:;
-    ;
+    L_0xe84c449:;   // nop padding; never branched to
 
     // 0xe84c450..0xe84c483: basic block 10
     // 0xe84c450  mov rcx,[rsp+0x390]
@@ -484,9 +662,15 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c47d  je 0xE84C513
     // -> if ? == 0x190 goto L_0xe84c513
     // -> if ? != 0x190 goto L_0xe84c483
-    // [open] translate statements for this block
     L_0xe84c450:;
-    ;
+    self_->f415e700[stageSlot] = createdPso;
+    {
+        void** const psoVtable = *reinterpret_cast<void***>(createdPso);
+        reinterpret_cast<FnSetName>(psoVtable[0x30 / 8])(createdPso, stages[stageSlot].name);
+    }
+    ++stageSlot;
+    if (stageSlot == 50) goto L_0xe84c513;
+    goto L_0xe84c483;
 
     // 0xe84c483..0xe84c501: basic block 11
     // 0xe84c483  movzx eax,word ptr [rsp+rbp*2+0x78]
@@ -514,9 +698,28 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c4fb  jns 0xE84C450
     // -> if u32(ret@e84c4f3) >=0 0 goto L_0xe84c450
     // -> if u32(ret@e84c4f3) <0 0 goto L_0xe84c501
-    // [open] translate statements for this block
     L_0xe84c483:;
-    ;
+    {
+        const std::uint16_t stageIndex = stages[stageSlot].value;
+        void* const element = *reinterpret_cast<void* const*>(
+            shaderTable + static_cast<std::size_t>(stageIndex) * 0xF8);
+        const std::uint8_t* const bytecodeBlock =
+            *reinterpret_cast<const std::uint8_t* const*>(element);
+        ComputePipelineDesc desc{};
+        desc.rootSignature = self_->f415e6f0;
+        desc.shaderBytecode = *reinterpret_cast<const void* const*>(bytecodeBlock);
+        desc.bytecodeLength = *reinterpret_cast<const std::uint32_t*>(bytecodeBlock + 8);
+        desc.nodeMask = 0;
+        desc.cachedBlob = nullptr;
+        desc.cachedBlobSize = 0;
+        desc.flags = 0;
+        createdPso = nullptr;
+        void** const deviceVtable = *reinterpret_cast<void***>(self_->f408);
+        const FnCreateComputePipelineState createCompute =
+            reinterpret_cast<FnCreateComputePipelineState>(deviceVtable[0x58 / 8]);
+        computeResult = createCompute(self_->f408, &desc, computeIid, &createdPso);
+    }
+    if (computeResult >= 0) goto L_0xe84c450;
 
     // 0xe84c501..0xe84c513: basic block 12
     // 0xe84c501  mov ecx,2
@@ -524,9 +727,9 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c509  call 0xBC5F110
     // 0xe84c50e  jmp 0xE84C450
     // -> if jmp goto L_0xe84c450
-    // [open] translate statements for this block
     L_0xe84c501:;
-    ;
+    native::bgfx::sub_bc5f110(2, computePsoError, 0, 0);
+    goto L_0xe84c450;
 
     // 0xe84c513..0xe84c52a: basic block 13
     // 0xe84c513  mov rax,[rsp+0x658]
@@ -536,9 +739,8 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c528  jne short 0xE84C546
     // -> if *(&data_1230a0c0) != ? goto L_0xe84c546
     // -> if *(&data_1230a0c0) == ? goto L_0xe84c52a
-    // [open] translate statements for this block
     L_0xe84c513:;
-    ;
+    return;
 
     // 0xe84c52a..0xe84c546: basic block 14
     // 0xe84c52a  movaps xmm6,[rsp+0x660]
@@ -553,9 +755,7 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c543  pop r15
     // 0xe84c545  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0xe84c52a:;
-    ;
+    L_0xe84c52a:;   // epilogue restores saved registers and returns
 
     // 0xe84c546..0xe84c557: basic block 15
     // 0xe84c546  mov rcx,[rsp+0x658]
@@ -563,11 +763,9 @@ uintptr_t sub_e84ba30(void* self, const sub_e84ba30_rdx* config) {
     // 0xe84c551  call 0xE951550
     // 0xe84c556  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
-    L_0xe84c546:;
-    ;
+    L_0xe84c546:;   // stack-cookie failure path in the original
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    // All reachable paths return at 0xe84c513.
 }
 
 } // namespace native::helpers

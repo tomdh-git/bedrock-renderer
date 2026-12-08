@@ -67,11 +67,11 @@ static_assert(offsetof(SmartPointerContainer, smartPtr) == 0x0, "SmartPointerCon
 static_assert(sizeof(SmartPointerContainer) >= 0x8, "SmartPointerContainer sizeof lower bound");
 
 // Function signature: takes 4 args in rcx, rdx, r8, r9 per Microsoft x64 ABI
-// rcx: unused (volatile)
+// rcx: jump-table switch index for the tag-based dispatch
 // rdx: SmartPointerContainer*
 // r8: SourceData*
-// r9: unused (volatile, overwritten immediately)
+// r9: clobbered to hold the jump-table base (0xF47A5A0)
 // Returns uintptr_t in rax
-uintptr_t sub_c2adfd0(void* /*rcx_unused*/, SmartPointerContainer* container, SourceData* src, void* /*r9_unused*/);
+uintptr_t sub_c2adfd0(uintptr_t switchIndex, SmartPointerContainer* container, SourceData* src, void* /*r9_clobbered*/);
 
 } // namespace native::helpers

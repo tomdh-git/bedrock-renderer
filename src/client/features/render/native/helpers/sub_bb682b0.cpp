@@ -1,4 +1,5 @@
 // LIFT 0xbb682b0 size 0x39f 1.26.62.01 sub_bb682b0
+#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb682b0.h"
 
@@ -53,23 +54,31 @@ void* sub_e935700(void* a0);
 
 // sub_bce0600 (0xbce0600): not in docs/data/native_functions.tsv and not in
 // docs/data/native_boundary.tsv (only a boundary candidate). Forward-declared so the
-// lifted body can call it. Args: RCX=&local at rbp-0x30, R8=[rbp+0x60], RDX=saved incoming a2,
-// R9=[rbp+0x68].
+// lifted body can call it. Args: RCX=&st.f0 ([rbp-0x30]), RDX=incoming RDX (a2),
+// R8=[rbp+0x60] (stack input 6), R9=[rbp+0x68] (stack input 7).
 void sub_bce0600(void* a0, void* a1, void* a2, void* a3);
 
-uintptr_t sub_bb682b0(void* self, uintptr_t a2, void* a3, void* a4) {
+uintptr_t sub_bb682b0(void* self, uintptr_t a2, void* a3, void* a4, uintptr_t a5, uintptr_t a6, uintptr_t a7, uintptr_t a8) {
     sub_bb682b0_rbp st{};                          // rbp frame
     sub_bb682b0_rcx* rsi_obj = static_cast<sub_bb682b0_rcx*>(self);
     std::uint64_t rdx_reg = a2;                    // live-in RDX
     std::uint64_t r8_reg = reinterpret_cast<std::uint64_t>(a3);   // live-in R8
     std::uint64_t r9_reg = reinterpret_cast<std::uint64_t>(a4);   // live-in R9
+    // rbp = rsp_entry - 0x38 (4 pushes + sub rsp,0x98; lea rbp,[rsp+0x80]), so
+    // [rbp+0x60] = rsp_entry + 0x28 (stack input 6), [rbp+0x68] = rsp_entry + 0x30 (input 7),
+    // [rbp+0x70] = rsp_entry + 0x38 (input 8). These arrive as parameters a6, a7, a8.
+    st.f60 = a6;                                      // [rbp+0x60] = stack input 6
+    st.f68 = a7;                                      // [rbp+0x68] = stack input 7
+    st.f70 = reinterpret_cast<void*>(a8);            // [rbp+0x70] = stack input 8
     std::uint64_t rax_reg = 0;
     std::uint64_t rcx_reg = 0;
     std::uint64_t fnv_index = 0;                   // block-local r9 for FNV loop
     std::uint64_t fnv_prime = 0;
     std::uint64_t fnv_rdx = 0;
     char* fnv_ptr = nullptr;
-    char fnv_buf[0x18];                            // models [rbp-0x18] scratch buffer
+    char fnv_buf[0x18];                            // [rbp-0x18] scratch buffer
+    std::uint64_t local_rbp_m28 = 0;               // [rbp-0x28] zero-initialized local
+    std::uint64_t local_rbp_m20 = 0;               // [rbp-0x20] zero-initialized local
 
     // ---- block 0: 0xbb682b0..0xbb682fe ----
     st.f10 = 0xFFFFFFFFFFFFFFFFui64;
@@ -101,13 +110,13 @@ L_0xbb68323:;
         std::uint64_t saved_rdx = rdx_reg;
         std::uint64_t rax_val = st.f60;
         std::uint64_t* rcx_arg = &st.f0;            // [rbp-0x30]
-        // Call site documented in progress file as not lift-set / not boundary
-        sub_bce0600(rcx_arg, reinterpret_cast<void*>(rax_val),
-                    reinterpret_cast<void*>(saved_rdx),
+        // Call site: RCX=&[rbp-0x30], RDX=saved incoming RDX (a2), R8=[rbp+0x60] (input 6),
+        // R9=[rbp+0x68] (input 7)
+        sub_bce0600(rcx_arg, reinterpret_cast<void*>(saved_rdx),
+                    reinterpret_cast<void*>(rax_val),
                     reinterpret_cast<void*>(st.f68));
         rcx_reg = st.f0;                            // [rbp-0x30] reloaded
-        rax_reg = *reinterpret_cast<std::uint64_t*>(
-            reinterpret_cast<char*>(&st) - 0x28);   // [rbp-0x28]
+        rax_reg = local_rbp_m28;                    // [rbp-0x28] (zero-initialized local)
         if (rcx_reg == rax_reg) goto L_0xbb683f4;
         goto L_0xbb68389;
     }
@@ -164,8 +173,7 @@ L_0xbb683f4:;
     // ---- block 9: 0xbb683fd..0xbb6840d ----
 L_0xbb683fd:;
     {
-        rdx_reg = *reinterpret_cast<std::uint64_t*>(
-            reinterpret_cast<char*>(&st) - 0x20);   // [rbp-0x20]
+        rdx_reg = local_rbp_m20;                    // [rbp-0x20] zero-initialized local
         rdx_reg -= rcx_reg;
         if (rdx_reg < 0x1000ui64) goto L_0xbb68429;
         goto L_0xbb6840d;
@@ -315,7 +323,6 @@ L_0xbb685bc:;
         r8_reg &= 0xFFFFFFFFFFFFFFFCui64;
         fnv_rdx = 0xCBF29CE484222325ui64;
         fnv_index = 0;
-        fnv_ptr = nullptr;  // set in block 29 via hash_dst
         goto L_0xbb685cd;
     }
 

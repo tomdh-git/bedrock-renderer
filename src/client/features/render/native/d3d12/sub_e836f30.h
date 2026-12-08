@@ -68,14 +68,14 @@ struct alignas(16) TempFrame_e836f30 {
 static_assert(sizeof(TempFrame_e836f30) == 0x40, "TempFrame_e836f30 size");
 
 // Boundary callees (forward declarations for native::Boundary wrappers).
-// sub_a7aaf0(void* rcx, int edx)
-extern "C" void sub_a7aaf0(void* rcx, int edx);
+// sub_a7aaf0(void* rcx, int edx, uintptr_t r8, uintptr_t r9) -> uintptr_t
+extern "C" uintptr_t sub_a7aaf0(void* rcx, int edx, uintptr_t r8, uintptr_t r9);
 // sub_eea6040(void* rcx, int edx) -> void* (indirect via data_f99ffa0)
 using sub_eea6040_fn = void* (*)(void*, int);
 // sub_9bc830(int ecx)
 extern "C" void sub_9bc830(int ecx);
 
-// Exact x64 Microsoft ABI signature: single 'this' pointer in rcx, returns void.
-extern "C" void sub_e836f30(void* rcx);
+// Exact x64 Microsoft ABI signature: rcx='this', rdx=2nd, r8=3rd, r9=4th entry CPU registers (r8/r9 preserved for sub_a7aaf0 calls).
+extern "C" void sub_e836f30(void* rcx, uintptr_t rdx, uintptr_t r8, uintptr_t r9);
 
 } } // namespace native::d3d12

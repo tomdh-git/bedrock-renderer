@@ -2713,1358 +2713,1247 @@ ChunkState_67c1790_c00 sub_67c1790_chunk0(void* this_ptr) {
 } // namespace native::framebuilder
 
 #if 0
-// VERBATIM INSTRUCTION QUOTES for range 0x67c1790..0x67c2c9c (chunk 0)
-// Every call quoted as: 0xRVA  call target
-
-// Prologue
-0x67c1790  push rbp
-0x67c1791  push r15
-0x67c1793  push r14
-0x67c1795  push r13
-0x67c1797  push r12
-0x67c1799  push rsi
-0x67c179a  push rdi
-0x67c179b  push rbx
-0x67c179c  sub rsp,0x48
-0x67c17a0  lea rbp,[rsp+0x40]
-0x67c17a5  movaps [rbp-0x10],xmm6
-0x67c17a9  mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
-0x67c17b1  mov rsi,rcx
-
-// Field 0x738
-0x67c17b4  mov rcx,[rcx+0x738]
-0x67c17bb  test rcx,rcx
-0x67c17be  je 0x67c17d7
-0x67c17c0  mov rdx,[rsi+0x748]
-0x67c17c7  sub rdx,rcx
-0x67c17ca  cmp rdx,0x1000
-0x67c17d1  jb 0x67c17e3
-0x67c17d3  mov rax,[rcx-8]
-0x67c17d7  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c17db  sub rcx,rax
-0x67c17de  cmp rcx,0x20
-0x67c17e2  jae 0x67c306f
-0x67c17e8  add rdx,0x27
-0x67c17ec  mov rcx,rax
-0x67c17ef  lea rdi,[rsi+0x738]
-0x67c17f6  call 0xe935700
-0x67c17fb  xorps xmm0,xmm0
-0x67c17fe  movups [rdi],xmm0
-0x67c1801  mov qword ptr [rdi+0x10],0
-
-// Field 0x720
-0x67c1809  mov rdi,[rsi+0x720]
-0x67c1810  test rdi,rdi
-0x67c1813  je 0x67c188c
-0x67c1815  lea rbx,[rsi+0x720]
-0x67c181c  mov r14,[rsi+0x728]
-0x67c1823  cmp rdi,r14
-0x67c1826  je 0x67c1847
-0x67c1828  nop [rax+rax]
-0x67c1830  mov rcx,rdi
-0x67c1833  call 0x6694560
-0x67c1838  add rdi,0x248
-0x67c183f  cmp rdi,r14
-0x67c1842  jne 0x67c1830
-0x67c1844  mov rdi,[rbx]
-0x67c1847  mov rdx,[rsi+0x730]
-0x67c184e  sub rdx,rdi
-0x67c1851  cmp rdx,0x1000
-0x67c1858  jb 0x67c1870
-0x67c185a  mov rax,[rdi-8]
-0x67c185e  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c1862  sub rdi,rax
-0x67c1865  cmp rdi,0x20
-0x67c1869  jae 0x67c306f
-0x67c186f  or rdx,0x27
-0x67c1873  mov rdi,rax
-0x67c1876  mov rcx,rdi
-0x67c1879  call 0xe935700
-0x67c187e  xorps xmm0,xmm0
-0x67c1881  movups [rbx],xmm0
-0x67c1884  mov qword ptr [rbx+0x10],0
-
-// Field 0x708
-0x67c188c  mov rdi,[rsi+0x708]
-0x67c1893  test rdi,rdi
-0x67c1896  je 0x67c197f
-0x67c189c  lea r14,[rsi+0x708]
-0x67c18a3  mov r15,[rsi+0x710]
-0x67c18aa  cmp rdi,r15
-0x67c18ad  je 0x67c18c5
-0x67c18af  nop [rax+rax]
-0x67c18b0  mov rbx,[rdi+0x18]
-0x67c18b4  test rbx,rbx
-0x67c18b7  je 0x67c18c0
-0x67c18b9  lock dec dword ptr [rbx+8]
-0x67c18bd  jne 0x67c18c0
-0x67c18bf  mov rax,[rbx]
-0x67c18c2  mov rax,[rax]
-0x67c18c5  mov rcx,rbx
-0x67c18c8  call qword ptr [0xf99ffa0]
-0x67c18ce  lock dec dword ptr [rbx+0xc]
-0x67c18d2  jne 0x67c18c0
-0x67c18d4  mov rax,[rbx]
-0x67c18d7  mov rax,[rax+8]
-0x67c18db  mov rcx,rbx
-0x67c18de  call qword ptr [0xf99ffa0]
-0x67c18e4  mov rbx,[rdi+8]
-0x67c18e8  test rbx,rbx
-0x67c18eb  je 0x67c18f4
-0x67c18ed  lock dec dword ptr [rbx+8]
-0x67c18f1  jne 0x67c18f4
-0x67c18f3  mov rax,[rbx]
-0x67c18f6  mov rax,[rax]
-0x67c18f9  mov rcx,rbx
-0x67c18fc  call qword ptr [0xf99ffa0]
-0x67c1902  lock dec dword ptr [rbx+0xc]
-0x67c1906  jne 0x67c18f4
-0x67c1908  mov rax,[rbx]
-0x67c190b  mov rax,[rax+8]
-0x67c190f  mov rcx,rbx
-0x67c1912  call qword ptr [0xf99ffa0]
-0x67c1918  add rdi,0x40
-0x67c191c  cmp rdi,r15
-0x67c191f  jne 0x67c18b0
-0x67c1921  mov rdi,[r14]
-0x67c1924  mov rdx,[rsi+0x718]
-0x67c192b  sub rdx,rdi
-0x67c192e  cmp rdx,0x1000
-0x67c1935  jb 0x67c1953
-0x67c1937  mov rax,[rdi-8]
-0x67c193b  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c193f  sub rdi,rax
-0x67c1942  cmp rdi,0x20
-0x67c1946  jae 0x67c306f
-0x67c194c  or rdx,0x27
-0x67c1950  mov rdi,rax
-0x67c1953  mov rcx,rdi
-0x67c1956  call 0xe935700
-0x67c195b  xorps xmm0,xmm0
-0x67c195e  movups [r14],xmm0
-0x67c1961  mov qword ptr [r14+0x10],0
-
-// Field 0x6F0
-0x67c197f  mov rcx,[rsi+0x6f0]
-0x67c1986  test rcx,rcx
-0x67c1989  je 0x67c19d4
-0x67c198b  mov rdx,[rsi+0x700]
-0x67c1992  sub rdx,rcx
-0x67c1995  cmp rdx,0x1000
-0x67c199c  jb 0x67c19ae
-0x67c199e  mov rax,[rcx-8]
-0x67c19a2  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c19a6  sub rcx,rax
-0x67c19a9  cmp rcx,0x20
-0x67c19ad  jae 0x67c306f
-0x67c19b3  add rdx,0x27
-0x67c19b7  mov rcx,rax
-0x67c19ba  lea rdi,[rsi+0x6f0]
-0x67c19c1  call 0xe935700
-0x67c19c6  xorps xmm0,xmm0
-0x67c19c9  movups [rdi],xmm0
-0x67c19cc  mov qword ptr [rdi+0x10],0
-
-// Field 0x6D8
-0x67c19d4  mov rcx,[rsi+0x6d8]
-0x67c19db  test rcx,rcx
-0x67c19de  je 0x67c1a29
-0x67c19e0  mov rdx,[rsi+0x6e8]
-0x67c19e7  sub rdx,rcx
-0x67c19ea  cmp rdx,0x1000
-0x67c19f1  jb 0x67c1a03
-0x67c19f3  mov rax,[rcx-8]
-0x67c19f7  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c19fb  sub rcx,rax
-0x67c19fe  cmp rcx,0x20
-0x67c1a02  jae 0x67c306f
-0x67c1a08  add rdx,0x27
-0x67c1a0c  mov rcx,rax
-0x67c1a0f  lea rdi,[rsi+0x6d8]
-0x67c1a16  call 0xe935700
-0x67c1a1b  xorps xmm0,xmm0
-0x67c1a1e  movups [rdi],xmm0
-0x67c1a21  mov qword ptr [rdi+0x10],0
-
-// Field 0x6C0
-0x67c1a29  mov rcx,[rsi+0x6c0]
-0x67c1a30  test rcx,rcx
-0x67c1a33  je 0x67c1a7e
-0x67c1a35  mov rdx,[rsi+0x6d0]
-0x67c1a3c  sub rdx,rcx
-0x67c1a3f  cmp rdx,0x1000
-0x67c1a46  jb 0x67c1a58
-0x67c1a48  mov rax,[rcx-8]
-0x67c1a4c  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1a50  sub rcx,rax
-0x67c1a53  cmp rcx,0x20
-0x67c1a57  jae 0x67c306f
-0x67c1a5d  add rdx,0x27
-0x67c1a61  mov rcx,rax
-0x67c1a64  lea rdi,[rsi+0x6c0]
-0x67c1a6b  call 0xe935700
-0x67c1a70  xorps xmm0,xmm0
-0x67c1a73  movups [rdi],xmm0
-0x67c1a76  mov qword ptr [rdi+0x10],0
-
-// Field 0x6A8
-0x67c1a7e  mov rcx,[rsi+0x6a8]
-0x67c1a85  test rcx,rcx
-0x67c1a88  je 0x67c1ad3
-0x67c1a8a  mov rdx,[rsi+0x6b8]
-0x67c1a91  sub rdx,rcx
-0x67c1a94  cmp rdx,0x1000
-0x67c1a9b  jb 0x67c1aad
-0x67c1a9d  mov rax,[rcx-8]
-0x67c1aa1  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1aa5  sub rcx,rax
-0x67c1aa8  cmp rcx,0x20
-0x67c1aac  jae 0x67c306f
-0x67c1ab2  add rdx,0x27
-0x67c1ab6  mov rcx,rax
-0x67c1ab9  lea rdi,[rsi+0x6a8]
-0x67c1ac0  call 0xe935700
-0x67c1ac5  xorps xmm0,xmm0
-0x67c1ac8  movups [rdi],xmm0
-0x67c1acb  mov qword ptr [rdi+0x10],0
-
-// Field 0x690
-0x67c1ad3  mov rcx,[rsi+0x690]
-0x67c1ada  test rcx,rcx
-0x67c1add  je 0x67c1b28
-0x67c1adf  mov rdx,[rsi+0x6a0]
-0x67c1ae6  sub rdx,rcx
-0x67c1ae9  cmp rdx,0x1000
-0x67c1af0  jb 0x67c1b02
-0x67c1af2  mov rax,[rcx-8]
-0x67c1af6  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1afa  sub rcx,rax
-0x67c1afd  cmp rcx,0x20
-0x67c1b01  jae 0x67c306f
-0x67c1b07  add rdx,0x27
-0x67c1b0b  mov rcx,rax
-0x67c1b0e  lea rdi,[rsi+0x690]
-0x67c1b15  call 0xe935700
-0x67c1b1a  xorps xmm0,xmm0
-0x67c1b1d  movups [rdi],xmm0
-0x67c1b20  mov qword ptr [rdi+0x10],0
-
-// Field 0x678
-0x67c1b28  mov rcx,[rsi+0x678]
-0x67c1b2f  test rcx,rcx
-0x67c1b32  je 0x67c1b7d
-0x67c1b34  mov rdx,[rsi+0x688]
-0x67c1b3b  sub rdx,rcx
-0x67c1b3e  cmp rdx,0x1000
-0x67c1b45  jb 0x67c1b57
-0x67c1b47  mov rax,[rcx-8]
-0x67c1b4b  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1b4f  sub rcx,rax
-0x67c1b52  cmp rcx,0x20
-0x67c1b56  jae 0x67c306f
-0x67c1b5c  add rdx,0x27
-0x67c1b60  mov rcx,rax
-0x67c1b63  lea rdi,[rsi+0x678]
-0x67c1b6a  call 0xe935700
-0x67c1b6f  xorps xmm0,xmm0
-0x67c1b72  movups [rdi],xmm0
-0x67c1b75  mov qword ptr [rdi+0x10],0
-
-// Field 0x660
-0x67c1b7d  mov rcx,[rsi+0x660]
-0x67c1b84  test rcx,rcx
-0x67c1b87  je 0x67c1bd2
-0x67c1b89  mov rdx,[rsi+0x670]
-0x67c1b90  sub rdx,rcx
-0x67c1b93  cmp rdx,0x1000
-0x67c1b9a  jb 0x67c1bac
-0x67c1b9c  mov rax,[rcx-8]
-0x67c1ba0  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1ba4  sub rcx,rax
-0x67c1ba7  cmp rcx,0x20
-0x67c1bab  jae 0x67c306f
-0x67c1bb1  add rdx,0x27
-0x67c1bb5  mov rcx,rax
-0x67c1bb8  lea rdi,[rsi+0x660]
-0x67c1bbf  call 0xe935700
-0x67c1bc4  xorps xmm0,xmm0
-0x67c1bc7  movups [rdi],xmm0
-0x67c1bca  mov qword ptr [rdi+0x10],0
-
-// Field 0x648
-0x67c1bd2  mov rcx,[rsi+0x648]
-0x67c1bd9  test rcx,rcx
-0x67c1bdc  je 0x67c1c27
-0x67c1bde  mov rdx,[rsi+0x658]
-0x67c1be5  sub rdx,rcx
-0x67c1be8  cmp rdx,0x1000
-0x67c1bef  jb 0x67c1c01
-0x67c1bf1  mov rax,[rcx-8]
-0x67c1bf5  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1bf9  sub rcx,rax
-0x67c1bfc  cmp rcx,0x20
-0x67c1c00  jae 0x67c306f
-0x67c1c06  add rdx,0x27
-0x67c1c0a  mov rcx,rax
-0x67c1c0d  lea rdi,[rsi+0x648]
-0x67c1c14  call 0xe935700
-0x67c1c19  xorps xmm0,xmm0
-0x67c1c1c  movups [rdi],xmm0
-0x67c1c1f  mov qword ptr [rdi+0x10],0
-
-// Field 0x630
-0x67c1c27  mov rdi,[rsi+0x630]
-0x67c1c2e  test rdi,rdi
-0x67c1c31  je 0x67c1ceb
-0x67c1c37  lea rbx,[rsi+0x630]
-0x67c1c3e  mov r14,[rsi+0x638]
-0x67c1c45  cmp rdi,r14
-0x67c1c48  je 0x67c1ca6
-0x67c1c4a  xorps xmm6,xmm6
-0x67c1c4d  jmp 0x67c1c6f
-0x67c1c4f  or rdx,0x27
-0x67c1c53  mov rcx,rax
-0x67c1c56  call 0xe935700
-0x67c1c5b  movups [rdi],xmm6
-0x67c1c5e  mov qword ptr [rdi+0x10],0
-0x67c1c66  add rdi,0x48
-0x67c1c6a  cmp rdi,r14
-0x67c1c6d  je 0x67c1ca3
-0x67c1c6f  cmp byte ptr [rdi+0x40],1
-0x67c1c73  jne 0x67c1c66
-0x67c1c75  mov rcx,[rdi]
-0x67c1c78  test rcx,rcx
-0x67c1c7b  je 0x67c1c66
-0x67c1c7d  mov rdx,[rdi+0x10]
-0x67c1c81  sub rdx,rcx
-0x67c1c84  cmp rdx,0x1000
-0x67c1c8b  jb 0x67c1c56
-0x67c1c8d  mov rax,[rcx-8]
-0x67c1c91  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1c95  sub rcx,rax
-0x67c1c98  cmp rcx,0x20
-0x67c1c9c  jb 0x67c1c4f
-0x67c1c9e  jmp 0x67c306f
-0x67c1ca3  mov rdi,[rbx]
-0x67c1ca6  mov rdx,[rsi+0x640]
-0x67c1cad  sub rdx,rdi
-0x67c1cb0  cmp rdx,0x1000
-0x67c1cb7  jb 0x67c1cd5
-0x67c1cb9  mov rax,[rdi-8]
-0x67c1cbd  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c1cc1  sub rdi,rax
-0x67c1cc4  cmp rdi,0x20
-0x67c1cc8  jae 0x67c306f
-0x67c1cce  add rdx,0x27
-0x67c1cd2  mov rdi,rax
-0x67c1cd5  mov rcx,rdi
-0x67c1cd8  call 0xe935700
-0x67c1cdd  xorps xmm0,xmm0
-0x67c1ce0  movups [rbx],xmm0
-0x67c1ce3  mov qword ptr [rbx+0x10],0
-
-// Field 0x618
-0x67c1ceb  mov rcx,[rsi+0x618]
-0x67c1cf2  test rcx,rcx
-0x67c1cf5  je 0x67c1d40
-0x67c1cf7  mov rdx,[rsi+0x628]
-0x67c1cfe  sub rdx,rcx
-0x67c1d01  cmp rdx,0x1000
-0x67c1d08  jb 0x67c1d26
-0x67c1d0a  mov rax,[rcx-8]
-0x67c1d0e  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1d12  sub rcx,rax
-0x67c1d15  cmp rcx,0x20
-0x67c1d19  jae 0x67c306f
-0x67c1d1f  add rdx,0x27
-0x67c1d23  mov rcx,rax
-0x67c1d26  lea rdi,[rsi+0x618]
-0x67c1d2d  call 0xe935700
-0x67c1d32  xorps xmm0,xmm0
-0x67c1d35  movups [rdi],xmm0
-0x67c1d38  mov qword ptr [rdi+0x10],0
-
-// Field 0x600
-0x67c1d40  mov rcx,[rsi+0x600]
-0x67c1d47  test rcx,rcx
-0x67c1d4a  je 0x67c1d95
-0x67c1d4c  mov rdx,[rsi+0x610]
-0x67c1d53  sub rdx,rcx
-0x67c1d56  cmp rdx,0x1000
-0x67c1d5d  jb 0x67c1d7b
-0x67c1d5f  mov rax,[rcx-8]
-0x67c1d63  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1d67  sub rcx,rax
-0x67c1d6a  cmp rcx,0x20
-0x67c1d6e  jae 0x67c306f
-0x67c1d74  add rdx,0x27
-0x67c1d78  mov rcx,rax
-0x67c1d7b  lea rdi,[rsi+0x600]
-0x67c1d82  call 0xe935700
-0x67c1d87  xorps xmm0,xmm0
-0x67c1d8a  movups [rdi],xmm0
-0x67c1d8d  mov qword ptr [rdi+0x10],0
-
-// Field 0x5E8
-0x67c1d95  mov rcx,[rsi+0x5e8]
-0x67c1d9c  test rcx,rcx
-0x67c1d9f  je 0x67c1dea
-0x67c1da1  mov rdx,[rsi+0x5f8]
-0x67c1da8  sub rdx,rcx
-0x67c1dab  cmp rdx,0x1000
-0x67c1db2  jb 0x67c1dd0
-0x67c1db4  mov rax,[rcx-8]
-0x67c1db8  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1dbc  sub rcx,rax
-0x67c1dbf  cmp rcx,0x20
-0x67c1dc3  jae 0x67c306f
-0x67c1dc9  add rdx,0x27
-0x67c1dcd  mov rcx,rax
-0x67c1dd0  lea rdi,[rsi+0x5e8]
-0x67c1dd7  call 0xe935700
-0x67c1ddc  xorps xmm0,xmm0
-0x67c1ddf  movups [rdi],xmm0
-0x67c1de2  mov qword ptr [rdi+0x10],0
-
-// Field 0x5D0
-0x67c1dea  mov rcx,[rsi+0x5d0]
-0x67c1df1  test rcx,rcx
-0x67c1df4  je 0x67c1e3f
-0x67c1df6  mov rdx,[rsi+0x5e0]
-0x67c1dfd  sub rdx,rcx
-0x67c1e00  cmp rdx,0x1000
-0x67c1e07  jb 0x67c1e25
-0x67c1e09  mov rax,[rcx-8]
-0x67c1e0d  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1e11  sub rcx,rax
-0x67c1e14  cmp rcx,0x20
-0x67c1e18  jae 0x67c306f
-0x67c1e1e  add rdx,0x27
-0x67c1e22  mov rcx,rax
-0x67c1e25  lea rdi,[rsi+0x5d0]
-0x67c1e2c  call 0xe935700
-0x67c1e31  xorps xmm0,xmm0
-0x67c1e34  movups [rdi],xmm0
-0x67c1e37  mov qword ptr [rdi+0x10],0
-
-// Field 0x5B8
-0x67c1e3f  mov rdi,[rsi+0x5b8]
-0x67c1e46  test rdi,rdi
-0x67c1e49  je 0x67c1eb9
-0x67c1e4b  lea rbx,[rsi+0x5b8]
-0x67c1e52  mov r14,[rsi+0x5c0]
-0x67c1e59  cmp rdi,r14
-0x67c1e5c  je 0x67c1e74
-0x67c1e5e  xchg ax,ax
-0x67c1e60  mov rcx,rdi
-0x67c1e63  call 0x673cef0
-0x67c1e68  add rdi,0x60
-0x67c1e6c  cmp rdi,r14
-0x67c1e6f  jne 0x67c1e60
-0x67c1e71  mov rdi,[rbx]
-0x67c1e74  mov rdx,[rsi+0x5c8]
-0x67c1e7b  sub rdx,rdi
-0x67c1e7e  cmp rdx,0x1000
-0x67c1e85  jb 0x67c1ea3
-0x67c1e87  mov rax,[rdi-8]
-0x67c1e8b  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c1e8f  sub rdi,rax
-0x67c1e92  cmp rdi,0x20
-0x67c1e96  jae 0x67c306f
-0x67c1e9c  add rdx,0x27
-0x67c1ea0  mov rdi,rax
-0x67c1ea3  mov rcx,rdi
-0x67c1ea6  call 0xe935700
-0x67c1eab  xorps xmm0,xmm0
-0x67c1eae  movups [rbx],xmm0
-0x67c1eb1  mov qword ptr [rbx+0x10],0
-
-// Field 0x5A0
-0x67c1eb9  mov rcx,[rsi+0x5a0]
-0x67c1ec0  test rcx,rcx
-0x67c1ec3  je 0x67c1f0e
-0x67c1ec5  mov rdx,[rsi+0x5b0]
-0x67c1ecc  sub rdx,rcx
-0x67c1ecf  cmp rdx,0x1000
-0x67c1ed6  jb 0x67c1ef4
-0x67c1ed8  mov rax,[rcx-8]
-0x67c1edc  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1ee0  sub rcx,rax
-0x67c1ee3  cmp rcx,0x20
-0x67c1ee7  jae 0x67c306f
-0x67c1eed  add rdx,0x27
-0x67c1ef1  mov rcx,rax
-0x67c1ef4  lea rdi,[rsi+0x5a0]
-0x67c1efb  call 0xe935700
-0x67c1f00  xorps xmm0,xmm0
-0x67c1f03  movups [rdi],xmm0
-0x67c1f06  mov qword ptr [rdi+0x10],0
-
-// Field 0x588
-0x67c1f0e  mov rcx,[rsi+0x588]
-0x67c1f15  test rcx,rcx
-0x67c1f18  je 0x67c1f63
-0x67c1f1a  mov rdx,[rsi+0x598]
-0x67c1f21  sub rdx,rcx
-0x67c1f24  cmp rdx,0x1000
-0x67c1f2b  jb 0x67c1f49
-0x67c1f2d  mov rax,[rcx-8]
-0x67c1f31  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c1f35  sub rcx,rax
-0x67c1f38  cmp rcx,0x20
-0x67c1f3c  jae 0x67c306f
-0x67c1f42  add rdx,0x27
-0x67c1f46  mov rcx,rax
-0x67c1f49  lea rdi,[rsi+0x588]
-0x67c1f50  call 0xe935700
-0x67c1f55  xorps xmm0,xmm0
-0x67c1f58  movups [rdi],xmm0
-0x67c1f5b  mov qword ptr [rdi+0x10],0
-
-// Field 0x570
-0x67c1f63  mov rdi,[rsi+0x570]
-0x67c1f6a  test rdi,rdi
-0x67c1f6d  je 0x67c2054
-0x67c1f73  lea r14,[rsi+0x570]
-0x67c1f7a  mov r15,[rsi+0x578]
-0x67c1f81  cmp rdi,r15
-0x67c1f84  jne 0x67c1f99
-0x67c1f86  jmp 0x67c200e
-0x67c1f8b  nop [rax+rax]
-0x67c1f90  add rdi,0x30
-0x67c1f94  cmp rdi,r15
-0x67c1f97  je 0x67c200b
-0x67c1f99  mov rbx,[rdi]
-0x67c1f9c  mov r12d,[rdi+8]
-0x67c1fa0  test r12,r12
-0x67c1fa3  je 0x67c1fe3
-0x67c1fa5  shl r12,5
-0x67c1fa9  xor r13d,r13d
-0x67c1fac  jmp 0x67c1fb9
-0x67c1fae  xchg ax,ax
-0x67c1fb0  add r13,0x20
-0x67c1fb4  cmp r12,r13
-0x67c1fb7  je 0x67c1fe0
-0x67c1fb9  mov rcx,[rbx+r13+8]
-0x67c1fbe  test rcx,rcx
-0x67c1fc1  je 0x67c1fb0
-0x67c1fc3  lock dec dword ptr [rcx+0xc]
-0x67c1fc7  jne 0x67c1fb0
-0x67c1fc9  mov rax,[rcx]
-0x67c1fcc  mov rax,[rax+8]
-0x67c1fd0  call qword ptr [0xf99ffa0]
-0x67c1fd6  jmp 0x67c1fb0
-0x67c1fd8  nop [rax+rax]
-0x67c1fe0  mov rbx,[rdi]
-0x67c1fe3  lea rax,[rdi+0x10]
-0x67c1fe7  cmp rax,rbx
-0x67c1fea  je 0x67c1f90
-0x67c1fec  mov rcx,[0x1233e1a8]
-0x67c1ff3  test rbx,rbx
-0x67c1ff6  je 0x67c1f90
-0x67c1ff8  mov rax,[rcx]
-0x67c1ffb  mov rax,[rax+0x10]
-0x67c1fff  mov rdx,rbx
-0x67c2002  call qword ptr [0xf99ffa0]
-0x67c2008  nop
-0x67c2009  jmp 0x67c1f90
-0x67c200b  mov rdi,[r14]
-0x67c200e  mov rdx,[rsi+0x580]
-0x67c2015  sub rdx,rdi
-0x67c2018  cmp rdx,0x1000
-0x67c201f  jb 0x67c203d
-0x67c2021  mov rax,[rdi-8]
-0x67c2025  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c2029  sub rdi,rax
-0x67c202c  cmp rdi,0x20
-0x67c2030  jae 0x67c306f
-0x67c2036  add rdx,0x27
-0x67c203a  mov rdi,rax
-0x67c203d  mov rcx,rdi
-0x67c2040  call 0xe935700
-0x67c2045  xorps xmm0,xmm0
-0x67c2048  movups [r14],xmm0
-0x67c204c  mov qword ptr [r14+0x10],0
-
-// Field 0x558
-0x67c2054  mov rcx,[rsi+0x558]
-0x67c205b  test rcx,rcx
-0x67c205e  je 0x67c20a9
-0x67c2060  mov rdx,[rsi+0x568]
-0x67c2067  sub rdx,rcx
-0x67c206a  cmp rdx,0x1000
-0x67c2071  jb 0x67c208f
-0x67c2073  mov rax,[rcx-8]
-0x67c2077  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c207b  sub rcx,rax
-0x67c207e  cmp rcx,0x20
-0x67c2082  jae 0x67c306f
-0x67c2088  add rdx,0x27
-0x67c208c  mov rcx,rax
-0x67c208f  lea rdi,[rsi+0x558]
-0x67c2096  call 0xe935700
-0x67c209b  xorps xmm0,xmm0
-0x67c209e  movups [rdi],xmm0
-0x67c20a1  mov qword ptr [rdi+0x10],0
-
-// Field 0x540
-0x67c20a9  mov rcx,[rsi+0x540]
-0x67c20b0  test rcx,rcx
-0x67c20b3  je 0x67c20fe
-0x67c20b5  mov rdx,[rsi+0x550]
-0x67c20bc  sub rdx,rcx
-0x67c20bf  cmp rdx,0x1000
-0x67c20c6  jb 0x67c20e4
-0x67c20c8  mov rax,[rcx-8]
-0x67c20cc  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c20d0  sub rcx,rax
-0x67c20d3  cmp rcx,0x20
-0x67c20d7  jae 0x67c306f
-0x67c20dd  add rdx,0x27
-0x67c20e1  mov rcx,rax
-0x67c20e4  lea rdi,[rsi+0x540]
-0x67c20eb  call 0xe935700
-0x67c20f0  xorps xmm0,xmm0
-0x67c20f3  movups [rdi],xmm0
-0x67c20f6  mov qword ptr [rdi+0x10],0
-
-// Field 0x528
-0x67c20fe  mov rdi,[rsi+0x528]
-0x67c2105  test rdi,rdi
-0x67c2108  je 0x67c21bb
-0x67c210e  lea r14,[rsi+0x528]
-0x67c2115  mov r15,[rsi+0x530]
-0x67c211c  cmp rdi,r15
-0x67c211f  jne 0x67c213c
-0x67c2121  jmp 0x67c2175
-0x67c2123  nop [rax+rax]
-0x67c2130  add rdi,0x130
-0x67c2137  cmp rdi,r15
-0x67c213a  je 0x67c2172
-0x67c213c  mov rbx,[rdi+0x38]
-0x67c2140  test rbx,rbx
-0x67c2143  je 0x67c2130
-0x67c2145  lock dec dword ptr [rbx+8]
-0x67c2149  jne 0x67c2130
-0x67c214b  mov rax,[rbx]
-0x67c214e  mov rax,[rax]
-0x67c2151  mov rcx,rbx
-0x67c2154  call qword ptr [0xf99ffa0]
-0x67c215a  lock dec dword ptr [rbx+0xc]
-0x67c215e  jne 0x67c2130
-0x67c2160  mov rax,[rbx]
-0x67c2163  mov rax,[rax+8]
-0x67c2167  mov rcx,rbx
-0x67c216a  call qword ptr [0xf99ffa0]
-0x67c2170  jmp 0x67c2130
-0x67c2172  mov rdi,[r14]
-0x67c2175  mov rdx,[rsi+0x538]
-0x67c217c  sub rdx,rdi
-0x67c217f  cmp rdx,0x1000
-0x67c2186  jb 0x67c21a4
-0x67c2188  mov rax,[rdi-8]
-0x67c218c  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c2190  sub rdi,rax
-0x67c2193  cmp rdi,0x20
-0x67c2197  jae 0x67c306f
-0x67c219d  add rdx,0x27
-0x67c21a1  mov rdi,rax
-0x67c21a4  mov rcx,rdi
-0x67c21a7  call 0xe935700
-0x67c21ac  xorps xmm0,xmm0
-0x67c21af  movups [r14],xmm0
-0x67c21b3  mov qword ptr [r14+0x10],0
-
-// Field 0x510
-0x67c21bb  mov rcx,[rsi+0x510]
-0x67c21c2  test rcx,rcx
-0x67c21c5  je 0x67c2210
-0x67c21c7  mov rdx,[rsi+0x520]
-0x67c21ce  sub rdx,rcx
-0x67c21d1  cmp rdx,0x1000
-0x67c21d8  jb 0x67c21f6
-0x67c21da  mov rax,[rcx-8]
-0x67c21de  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c21e2  sub rcx,rax
-0x67c21e5  cmp rcx,0x20
-0x67c21e9  jae 0x67c306f
-0x67c21ef  add rdx,0x27
-0x67c21f3  mov rcx,rax
-0x67c21f6  lea rdi,[rsi+0x510]
-0x67c21fd  call 0xe935700
-0x67c2202  xorps xmm0,xmm0
-0x67c2205  movups [rdi],xmm0
-0x67c2208  mov qword ptr [rdi+0x10],0
-
-// Field 0x4F8
-0x67c2210  mov rcx,[rsi+0x4f8]
-0x67c2217  test rcx,rcx
-0x67c221a  je 0x67c2265
-0x67c221c  mov rdx,[rsi+0x508]
-0x67c2223  sub rdx,rcx
-0x67c2226  cmp rdx,0x1000
-0x67c222d  jb 0x67c224b
-0x67c222f  mov rax,[rcx-8]
-0x67c2233  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2237  sub rcx,rax
-0x67c223a  cmp rcx,0x20
-0x67c223e  jae 0x67c306f
-0x67c2244  add rdx,0x27
-0x67c2248  mov rcx,rax
-0x67c224b  lea rdi,[rsi+0x4f8]
-0x67c2252  call 0xe935700
-0x67c2257  xorps xmm0,xmm0
-0x67c225a  movups [rdi],xmm0
-0x67c225d  mov qword ptr [rdi+0x10],0
-
-// Field 0x4E0
-0x67c2265  mov rcx,[rsi+0x4e0]
-0x67c226c  test rcx,rcx
-0x67c226f  je 0x67c22ba
-0x67c2271  mov rdx,[rsi+0x4f0]
-0x67c2278  sub rdx,rcx
-0x67c227b  cmp rdx,0x1000
-0x67c2282  jb 0x67c22a0
-0x67c2284  mov rax,[rcx-8]
-0x67c2288  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c228c  sub rcx,rax
-0x67c228f  cmp rcx,0x20
-0x67c2293  jae 0x67c306f
-0x67c2299  add rdx,0x27
-0x67c229d  mov rcx,rax
-0x67c22a0  lea rdi,[rsi+0x4e0]
-0x67c22a7  call 0xe935700
-0x67c22ac  xorps xmm0,xmm0
-0x67c22af  movups [rdi],xmm0
-0x67c22b2  mov qword ptr [rdi+0x10],0
-
-// Field 0x4C8
-0x67c22ba  mov rcx,[rsi+0x4c8]
-0x67c22c1  test rcx,rcx
-0x67c22c4  je 0x67c230f
-0x67c22c6  mov rdx,[rsi+0x4d8]
-0x67c22cd  sub rdx,rcx
-0x67c22d0  cmp rdx,0x1000
-0x67c22d7  jb 0x67c22f5
-0x67c22d9  mov rax,[rcx-8]
-0x67c22dd  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c22e1  sub rcx,rax
-0x67c22e4  cmp rcx,0x20
-0x67c22e8  jae 0x67c306f
-0x67c22ee  add rdx,0x27
-0x67c22f2  mov rcx,rax
-0x67c22f5  lea rdi,[rsi+0x4c8]
-0x67c22fc  call 0xe935700
-0x67c2301  xorps xmm0,xmm0
-0x67c2304  movups [rdi],xmm0
-0x67c2307  mov qword ptr [rdi+0x10],0
-
-// Field 0x4B0
-0x67c230f  mov rcx,[rsi+0x4b0]
-0x67c2316  test rcx,rcx
-0x67c2319  je 0x67c2364
-0x67c231b  mov rdx,[rsi+0x4c0]
-0x67c2322  sub rdx,rcx
-0x67c2325  cmp rdx,0x1000
-0x67c232c  jb 0x67c234a
-0x67c232e  mov rax,[rcx-8]
-0x67c2332  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2336  sub rcx,rax
-0x67c2339  cmp rcx,0x20
-0x67c233d  jae 0x67c306f
-0x67c2343  add rdx,0x27
-0x67c2347  mov rcx,rax
-0x67c234a  lea rdi,[rsi+0x4b0]
-0x67c2351  call 0xe935700
-0x67c2356  xorps xmm0,xmm0
-0x67c2359  movups [rdi],xmm0
-0x67c235c  mov qword ptr [rdi+0x10],0
-
-// Field 0x498
-0x67c2364  mov rdi,[rsi+0x498]
-0x67c236b  test rdi,rdi
-0x67c236e  je 0x67c2427
-0x67c2374  lea rbx,[rsi+0x498]
-0x67c237b  mov r14,[rsi+0x4a0]
-0x67c2382  cmp rdi,r14
-0x67c2385  je 0x67c23e2
-0x67c2387  xorps xmm6,xmm6
-0x67c238a  jmp 0x67c23a9
-0x67c238c  nop [rax]
-0x67c2390  call 0xe935700
-0x67c2395  movups [rdi],xmm6
-0x67c2398  mov qword ptr [rdi+0x10],0
-0x67c23a0  add rdi,0x18
-0x67c23a4  cmp rdi,r14
-0x67c23a7  je 0x67c23df
-0x67c23a9  mov rcx,[rdi]
-0x67c23ac  test rcx,rcx
-0x67c23af  je 0x67c23a0
-0x67c23b1  mov rdx,[rdi+0x10]
-0x67c23b5  sub rdx,rcx
-0x67c23b8  cmp rdx,0x1000
-0x67c23bf  jb 0x67c2390
-0x67c23c1  mov rax,[rcx-8]
-0x67c23c5  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c23c9  sub rcx,rax
-0x67c23cc  cmp rcx,0x20
-0x67c23d0  jae 0x67c306f
-0x67c23d6  or rdx,0x27
-0x67c23da  mov rcx,rax
-0x67c23dd  jmp 0x67c2390
-0x67c23df  mov rdi,[rbx]
-0x67c23e2  mov rdx,[rsi+0x4a8]
-0x67c23e9  sub rdx,rdi
-0x67c23ec  cmp rdx,0x1000
-0x67c23f3  jb 0x67c2411
-0x67c23f5  mov rax,[rdi-8]
-0x67c23f9  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c23fd  sub rdi,rax
-0x67c2400  cmp rdi,0x20
-0x67c2404  jae 0x67c306f
-0x67c240a  add rdx,0x27
-0x67c240e  mov rdi,rax
-0x67c2411  mov rcx,rdi
-0x67c2414  call 0xe935700
-0x67c2419  xorps xmm0,xmm0
-0x67c241c  movups [rbx],xmm0
-0x67c241f  mov qword ptr [rbx+0x10],0
-
-// Field 0x480
-0x67c2427  mov rcx,[rsi+0x480]
-0x67c242e  test rcx,rcx
-0x67c2431  je 0x67c247c
-0x67c2433  mov rdx,[rsi+0x490]
-0x67c243a  sub rdx,rcx
-0x67c243d  cmp rdx,0x1000
-0x67c2444  jb 0x67c2462
-0x67c2446  mov rax,[rcx-8]
-0x67c244a  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c244e  sub rcx,rax
-0x67c2451  cmp rcx,0x20
-0x67c2455  jae 0x67c306f
-0x67c245b  add rdx,0x27
-0x67c245f  mov rcx,rax
-0x67c2462  lea rdi,[rsi+0x480]
-0x67c2469  call 0xe935700
-0x67c246e  xorps xmm0,xmm0
-0x67c2471  movups [rdi],xmm0
-0x67c2474  mov qword ptr [rdi+0x10],0
-
-// Field 0x468
-0x67c247c  mov rcx,[rsi+0x468]
-0x67c2483  test rcx,rcx
-0x67c2486  je 0x67c24d1
-0x67c2488  mov rdx,[rsi+0x478]
-0x67c248f  sub rdx,rcx
-0x67c2492  cmp rdx,0x1000
-0x67c2499  jb 0x67c24b7
-0x67c249b  mov rax,[rcx-8]
-0x67c249f  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c24a3  sub rcx,rax
-0x67c24a6  cmp rcx,0x20
-0x67c24aa  jae 0x67c306f
-0x67c24b0  add rdx,0x27
-0x67c24b4  mov rcx,rax
-0x67c24b7  lea rdi,[rsi+0x468]
-0x67c24be  call 0xe935700
-0x67c24c3  xorps xmm0,xmm0
-0x67c24c6  movups [rdi],xmm0
-0x67c24c9  mov qword ptr [rdi+0x10],0
-
-// Field 0x450
-0x67c24d1  mov rcx,[rsi+0x450]
-0x67c24d8  test rcx,rcx
-0x67c24db  je 0x67c2526
-0x67c24dd  mov rdx,[rsi+0x460]
-0x67c24e4  sub rdx,rcx
-0x67c24e7  cmp rdx,0x1000
-0x67c24ee  jb 0x67c250c
-0x67c24f0  mov rax,[rcx-8]
-0x67c24f4  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c24f8  sub rcx,rax
-0x67c24fb  cmp rcx,0x20
-0x67c24ff  jae 0x67c306f
-0x67c2505  add rdx,0x27
-0x67c2509  mov rcx,rax
-0x67c250c  lea rdi,[rsi+0x450]
-0x67c2513  call 0xe935700
-0x67c2518  xorps xmm0,xmm0
-0x67c251b  movups [rdi],xmm0
-0x67c251e  mov qword ptr [rdi+0x10],0
-
-// Field 0x438
-0x67c2526  mov rcx,[rsi+0x438]
-0x67c252d  test rcx,rcx
-0x67c2530  je 0x67c257b
-0x67c2532  mov rdx,[rsi+0x448]
-0x67c2539  sub rdx,rcx
-0x67c253c  cmp rdx,0x1000
-0x67c2543  jb 0x67c2561
-0x67c2545  mov rax,[rcx-8]
-0x67c2549  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c254d  sub rcx,rax
-0x67c2550  cmp rcx,0x20
-0x67c2554  jae 0x67c306f
-0x67c255a  add rdx,0x27
-0x67c255e  mov rcx,rax
-0x67c2561  lea rdi,[rsi+0x438]
-0x67c2568  call 0xe935700
-0x67c256d  xorps xmm0,xmm0
-0x67c2570  movups [rdi],xmm0
-0x67c2573  mov qword ptr [rdi+0x10],0
-
-// Field 0x420
-0x67c257b  mov rcx,[rsi+0x420]
-0x67c2582  test rcx,rcx
-0x67c2585  je 0x67c25d0
-0x67c2587  mov rdx,[rsi+0x430]
-0x67c258e  sub rdx,rcx
-0x67c2591  cmp rdx,0x1000
-0x67c2598  jb 0x67c25b6
-0x67c259a  mov rax,[rcx-8]
-0x67c259e  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c25a2  sub rcx,rax
-0x67c25a5  cmp rcx,0x20
-0x67c25a9  jae 0x67c306f
-0x67c25af  add rdx,0x27
-0x67c25b3  mov rcx,rax
-0x67c25b6  lea rdi,[rsi+0x420]
-0x67c25bd  call 0xe935700
-0x67c25c2  xorps xmm0,xmm0
-0x67c25c5  movups [rdi],xmm0
-0x67c25c8  mov qword ptr [rdi+0x10],0
-
-// Field 0x408
-0x67c25d0  mov rcx,[rsi+0x408]
-0x67c25d7  test rcx,rcx
-0x67c25da  je 0x67c2625
-0x67c25dc  mov rdx,[rsi+0x418]
-0x67c25e3  sub rdx,rcx
-0x67c25e6  cmp rdx,0x1000
-0x67c25ed  jb 0x67c260b
-0x67c25ef  mov rax,[rcx-8]
-0x67c25f3  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c25f7  sub rcx,rax
-0x67c25fa  cmp rcx,0x20
-0x67c25fe  jae 0x67c306f
-0x67c2604  add rdx,0x27
-0x67c2608  mov rcx,rax
-0x67c260b  lea rdi,[rsi+0x408]
-0x67c2612  call 0xe935700
-0x67c2617  xorps xmm0,xmm0
-0x67c261a  movups [rdi],xmm0
-0x67c261d  mov qword ptr [rdi+0x10],0
-
-// Field 0x3F0
-0x67c2625  mov rcx,[rsi+0x3f0]
-0x67c262c  test rcx,rcx
-0x67c262f  je 0x67c267a
-0x67c2631  mov rdx,[rsi+0x400]
-0x67c2638  sub rdx,rcx
-0x67c263b  cmp rdx,0x1000
-0x67c2642  jb 0x67c2660
-0x67c2644  mov rax,[rcx-8]
-0x67c2648  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c264c  sub rcx,rax
-0x67c264f  cmp rcx,0x20
-0x67c2653  jae 0x67c306f
-0x67c2659  add rdx,0x27
-0x67c265d  mov rcx,rax
-0x67c2660  lea rdi,[rsi+0x3f0]
-0x67c2667  call 0xe935700
-0x67c266c  xorps xmm0,xmm0
-0x67c266f  movups [rdi],xmm0
-0x67c2672  mov qword ptr [rdi+0x10],0
-
-// Field 0x3D8
-0x67c267a  mov rcx,[rsi+0x3d8]
-0x67c2681  test rcx,rcx
-0x67c2684  je 0x67c26cf
-0x67c2686  mov rdx,[rsi+0x3e8]
-0x67c268d  sub rdx,rcx
-0x67c2690  cmp rdx,0x1000
-0x67c2697  jb 0x67c26b5
-0x67c2699  mov rax,[rcx-8]
-0x67c269d  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c26a1  sub rcx,rax
-0x67c26a4  cmp rcx,0x20
-0x67c26a8  jae 0x67c306f
-0x67c26ae  add rdx,0x27
-0x67c26b2  mov rcx,rax
-0x67c26b5  lea rdi,[rsi+0x3d8]
-0x67c26bc  call 0xe935700
-0x67c26c1  xorps xmm0,xmm0
-0x67c26c4  movups [rdi],xmm0
-0x67c26c7  mov qword ptr [rdi+0x10],0
-
-// Field 0x3C0
-0x67c26cf  mov rcx,[rsi+0x3c0]
-0x67c26d6  test rcx,rcx
-0x67c26d9  je 0x67c2724
-0x67c26db  mov rdx,[rsi+0x3d0]
-0x67c26e2  sub rdx,rcx
-0x67c26e5  cmp rdx,0x1000
-0x67c26ec  jb 0x67c270a
-0x67c26ee  mov rax,[rcx-8]
-0x67c26f2  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c26f6  sub rcx,rax
-0x67c26f9  cmp rcx,0x20
-0x67c26fd  jae 0x67c306f
-0x67c2703  add rdx,0x27
-0x67c2707  mov rcx,rax
-0x67c270a  lea rdi,[rsi+0x3c0]
-0x67c2711  call 0xe935700
-0x67c2716  xorps xmm0,xmm0
-0x67c2719  movups [rdi],xmm0
-0x67c271c  mov qword ptr [rdi+0x10],0
-
-// Field 0x3A8
-0x67c2724  mov rcx,[rsi+0x3a8]
-0x67c272b  test rcx,rcx
-0x67c272e  je 0x67c2779
-0x67c2730  mov rdx,[rsi+0x3b8]
-0x67c2737  sub rdx,rcx
-0x67c273a  cmp rdx,0x1000
-0x67c2741  jb 0x67c275f
-0x67c2743  mov rax,[rcx-8]
-0x67c2747  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c274b  sub rcx,rax
-0x67c274e  cmp rcx,0x20
-0x67c2752  jae 0x67c306f
-0x67c2758  add rdx,0x27
-0x67c275c  mov rcx,rax
-0x67c275f  lea rdi,[rsi+0x3a8]
-0x67c2766  call 0xe935700
-0x67c276b  xorps xmm0,xmm0
-0x67c276e  movups [rdi],xmm0
-0x67c2771  mov qword ptr [rdi+0x10],0
-
-// Field 0x390
-0x67c2779  mov rcx,[rsi+0x390]
-0x67c2780  test rcx,rcx
-0x67c2783  je 0x67c27ce
-0x67c2785  mov rdx,[rsi+0x3a0]
-0x67c278c  sub rdx,rcx
-0x67c278f  cmp rdx,0x1000
-0x67c2796  jb 0x67c27b4
-0x67c2798  mov rax,[rcx-8]
-0x67c279c  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c27a0  sub rcx,rax
-0x67c27a3  cmp rcx,0x20
-0x67c27a7  jae 0x67c306f
-0x67c27ad  add rdx,0x27
-0x67c27b1  mov rcx,rax
-0x67c27b4  lea rdi,[rsi+0x390]
-0x67c27bb  call 0xe935700
-0x67c27c0  xorps xmm0,xmm0
-0x67c27c3  movups [rdi],xmm0
-0x67c27c6  mov qword ptr [rdi+0x10],0
-
-// Field 0x378
-0x67c27ce  mov rcx,[rsi+0x378]
-0x67c27d5  test rcx,rcx
-0x67c27d8  je 0x67c2823
-0x67c27da  mov rdx,[rsi+0x388]
-0x67c27e1  sub rdx,rcx
-0x67c27e4  cmp rdx,0x1000
-0x67c27eb  jb 0x67c2809
-0x67c27ed  mov rax,[rcx-8]
-0x67c27f1  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c27f5  sub rcx,rax
-0x67c27f8  cmp rcx,0x20
-0x67c27fc  jae 0x67c306f
-0x67c2802  add rdx,0x27
-0x67c2806  mov rcx,rax
-0x67c2809  lea rdi,[rsi+0x378]
-0x67c2810  call 0xe935700
-0x67c2815  xorps xmm0,xmm0
-0x67c2818  movups [rdi],xmm0
-0x67c281b  mov qword ptr [rdi+0x10],0
-
-// Field 0x360
-0x67c2823  mov rcx,[rsi+0x360]
-0x67c282a  test rcx,rcx
-0x67c282d  je 0x67c2878
-0x67c282f  mov rdx,[rsi+0x370]
-0x67c2836  sub rdx,rcx
-0x67c2839  cmp rdx,0x1000
-0x67c2840  jb 0x67c285e
-0x67c2842  mov rax,[rcx-8]
-0x67c2846  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c284a  sub rcx,rax
-0x67c284d  cmp rcx,0x20
-0x67c2851  jae 0x67c306f
-0x67c2857  add rdx,0x27
-0x67c285b  mov rcx,rax
-0x67c285e  lea rdi,[rsi+0x360]
-0x67c2865  call 0xe935700
-0x67c286a  xorps xmm0,xmm0
-0x67c286d  movups [rdi],xmm0
-0x67c2870  mov qword ptr [rdi+0x10],0
-
-// Field 0x348
-0x67c2878  mov rcx,[rsi+0x348]
-0x67c287f  test rcx,rcx
-0x67c2882  je 0x67c28cd
-0x67c2884  mov rdx,[rsi+0x358]
-0x67c288b  sub rdx,rcx
-0x67c288e  cmp rdx,0x1000
-0x67c2895  jb 0x67c28b3
-0x67c2897  mov rax,[rcx-8]
-0x67c289b  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c289f  sub rcx,rax
-0x67c28a2  cmp rcx,0x20
-0x67c28a6  jae 0x67c306f
-0x67c28ac  add rdx,0x27
-0x67c28b0  mov rcx,rax
-0x67c28b3  lea rdi,[rsi+0x348]
-0x67c28ba  call 0xe935700
-0x67c28bf  xorps xmm0,xmm0
-0x67c28c2  movups [rdi],xmm0
-0x67c28c5  mov qword ptr [rdi+0x10],0
-
-// Field 0x330
-0x67c28cd  mov rcx,[rsi+0x330]
-0x67c28d4  test rcx,rcx
-0x67c28d7  je 0x67c2922
-0x67c28d9  mov rdx,[rsi+0x340]
-0x67c28e0  sub rdx,rcx
-0x67c28e3  cmp rdx,0x1000
-0x67c28ea  jb 0x67c2908
-0x67c28ec  mov rax,[rcx-8]
-0x67c28f0  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c28f4  sub rcx,rax
-0x67c28f7  cmp rcx,0x20
-0x67c28fb  jae 0x67c306f
-0x67c2901  add rdx,0x27
-0x67c2905  mov rcx,rax
-0x67c2908  lea rdi,[rsi+0x330]
-0x67c290f  call 0xe935700
-0x67c2914  xorps xmm0,xmm0
-0x67c2917  movups [rdi],xmm0
-0x67c291a  mov qword ptr [rdi+0x10],0
-
-// Field 0x318
-0x67c2922  mov rcx,[rsi+0x318]
-0x67c2929  test rcx,rcx
-0x67c292c  je 0x67c2977
-0x67c292e  mov rdx,[rsi+0x328]
-0x67c2935  sub rdx,rcx
-0x67c2938  cmp rdx,0x1000
-0x67c293f  jb 0x67c295d
-0x67c2941  mov rax,[rcx-8]
-0x67c2945  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2949  sub rcx,rax
-0x67c294c  cmp rcx,0x20
-0x67c2950  jae 0x67c306f
-0x67c2956  add rdx,0x27
-0x67c295a  mov rcx,rax
-0x67c295d  lea rdi,[rsi+0x318]
-0x67c2964  call 0xe935700
-0x67c2969  xorps xmm0,xmm0
-0x67c296c  movups [rdi],xmm0
-0x67c296f  mov qword ptr [rdi+0x10],0
-
-// Field 0x300
-0x67c2977  mov rcx,[rsi+0x300]
-0x67c297e  test rcx,rcx
-0x67c2981  je 0x67c29cc
-0x67c2983  mov rdx,[rsi+0x310]
-0x67c298a  sub rdx,rcx
-0x67c298d  cmp rdx,0x1000
-0x67c2994  jb 0x67c29b2
-0x67c2996  mov rax,[rcx-8]
-0x67c299a  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c299e  sub rcx,rax
-0x67c29a1  cmp rcx,0x20
-0x67c29a5  jae 0x67c306f
-0x67c29ab  add rdx,0x27
-0x67c29af  mov rcx,rax
-0x67c29b2  lea rdi,[rsi+0x300]
-0x67c29b9  call 0xe935700
-0x67c29be  xorps xmm0,xmm0
-0x67c29c1  movups [rdi],xmm0
-0x67c29c4  mov qword ptr [rdi+0x10],0
-
-// Field 0x2E8
-0x67c29cc  mov rcx,[rsi+0x2e8]
-0x67c29d3  test rcx,rcx
-0x67c29d6  je 0x67c2a21
-0x67c29d8  mov rdx,[rsi+0x2f8]
-0x67c29df  sub rdx,rcx
-0x67c29e2  cmp rdx,0x1000
-0x67c29e9  jb 0x67c2a07
-0x67c29eb  mov rax,[rcx-8]
-0x67c29ef  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c29f3  sub rcx,rax
-0x67c29f6  cmp rcx,0x20
-0x67c29fa  jae 0x67c306f
-0x67c2a00  add rdx,0x27
-0x67c2a04  mov rcx,rax
-0x67c2a07  lea rdi,[rsi+0x2e8]
-0x67c2a0e  call 0xe935700
-0x67c2a13  xorps xmm0,xmm0
-0x67c2a16  movups [rdi],xmm0
-0x67c2a19  mov qword ptr [rdi+0x10],0
-
-// Field 0x2D0
-0x67c2a21  mov rcx,[rsi+0x2d0]
-0x67c2a28  test rcx,rcx
-0x67c2a2b  je 0x67c2a76
-0x67c2a2d  mov rdx,[rsi+0x2e0]
-0x67c2a34  sub rdx,rcx
-0x67c2a37  cmp rdx,0x1000
-0x67c2a3e  jb 0x67c2a5c
-0x67c2a40  mov rax,[rcx-8]
-0x67c2a44  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2a48  sub rcx,rax
-0x67c2a4b  cmp rcx,0x20
-0x67c2a4f  jae 0x67c306f
-0x67c2a55  add rdx,0x27
-0x67c2a59  mov rcx,rax
-0x67c2a5c  lea rdi,[rsi+0x2d0]
-0x67c2a63  call 0xe935700
-0x67c2a68  xorps xmm0,xmm0
-0x67c2a6b  movups [rdi],xmm0
-0x67c2a6e  mov qword ptr [rdi+0x10],0
-
-// Field 0x2B8
-0x67c2a76  mov rcx,[rsi+0x2b8]
-0x67c2a7d  test rcx,rcx
-0x67c2a80  je 0x67c2acb
-0x67c2a82  mov rdx,[rsi+0x2c8]
-0x67c2a89  sub rdx,rcx
-0x67c2a8c  cmp rdx,0x1000
-0x67c2a93  jb 0x67c2ab1
-0x67c2a95  mov rax,[rcx-8]
-0x67c2a99  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2a9d  sub rcx,rax
-0x67c2aa0  cmp rcx,0x20
-0x67c2aa4  jae 0x67c306f
-0x67c2aaa  add rdx,0x27
-0x67c2aae  mov rcx,rax
-0x67c2ab1  lea rdi,[rsi+0x2b8]
-0x67c2ab8  call 0xe935700
-0x67c2abd  xorps xmm0,xmm0
-0x67c2ac0  movups [rdi],xmm0
-0x67c2ac3  mov qword ptr [rdi+0x10],0
-
-// Field 0x2A0
-0x67c2acb  mov rcx,[rsi+0x2a0]
-0x67c2ad2  test rcx,rcx
-0x67c2ad5  je 0x67c2b20
-0x67c2ad7  mov rdx,[rsi+0x2b0]
-0x67c2ade  sub rdx,rcx
-0x67c2ae1  cmp rdx,0x1000
-0x67c2ae8  jb 0x67c2b06
-0x67c2aea  mov rax,[rcx-8]
-0x67c2aee  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2af2  sub rcx,rax
-0x67c2af5  cmp rcx,0x20
-0x67c2af9  jae 0x67c306f
-0x67c2aff  add rdx,0x27
-0x67c2b03  mov rcx,rax
-0x67c2b06  lea rdi,[rsi+0x2a0]
-0x67c2b0d  call 0xe935700
-0x67c2b12  xorps xmm0,xmm0
-0x67c2b15  movups [rdi],xmm0
-0x67c2b18  mov qword ptr [rdi+0x10],0
-
-// Field 0x288
-0x67c2b20  mov rcx,[rsi+0x288]
-0x67c2b27  test rcx,rcx
-0x67c2b2a  je 0x67c2b75
-0x67c2b2c  mov rdx,[rsi+0x298]
-0x67c2b33  sub rdx,rcx
-0x67c2b36  cmp rdx,0x1000
-0x67c2b3d  jb 0x67c2b5b
-0x67c2b3f  mov rax,[rcx-8]
-0x67c2b43  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2b47  sub rcx,rax
-0x67c2b4a  cmp rcx,0x20
-0x67c2b4e  jae 0x67c306f
-0x67c2b54  add rdx,0x27
-0x67c2b58  mov rcx,rax
-0x67c2b5b  lea rdi,[rsi+0x288]
-0x67c2b62  call 0xe935700
-0x67c2b67  xorps xmm0,xmm0
-0x67c2b6a  movups [rdi],xmm0
-0x67c2b6d  mov qword ptr [rdi+0x10],0
-
-// Field 0x270
-0x67c2b75  mov rcx,[rsi+0x270]
-0x67c2b7c  test rcx,rcx
-0x67c2b7f  je 0x67c2bca
-0x67c2b81  mov rdx,[rsi+0x280]
-0x67c2b88  sub rdx,rcx
-0x67c2b8b  cmp rdx,0x1000
-0x67c2b92  jb 0x67c2bb0
-0x67c2b94  mov rax,[rcx-8]
-0x67c2b98  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2b9c  sub rcx,rax
-0x67c2ba3  cmp rcx,0x20
-0x67c2ba7  jae 0x67c306f
-0x67c2bad  add rdx,0x27
-0x67c2bb1  mov rcx,rax
-0x67c2bb4  lea rdi,[rsi+0x270]
-0x67c2bbb  call 0xe935700
-0x67c2bc0  xorps xmm0,xmm0
-0x67c2bc3  movups [rdi],xmm0
-0x67c2bc6  mov qword ptr [rdi+0x10],0
-
-// Field 0x258
-0x67c2bca  mov rcx,[rsi+0x258]
-0x67c2bd1  test rcx,rcx
-0x67c2bd4  je 0x67c2c1f
-0x67c2bd6  mov rdx,[rsi+0x268]
-0x67c2bdd  sub rdx,rcx
-0x67c2be0  cmp rdx,0x1000
-0x67c2be7  jb 0x67c2c05
-0x67c2be9  mov rax,[rcx-8]
-0x67c2bed  add rcx,0xFFFFFFFFFFFFFFF8
-0x67c2bf1  sub rcx,rax
-0x67c2bf4  cmp rcx,0x20
-0x67c2bf8  jae 0x67c306f
-0x67c2bfe  add rdx,0x27
-0x67c2c02  mov rcx,rax
-0x67c2c05  lea rdi,[rsi+0x258]
-0x67c2c0c  call 0xe935700
-0x67c2c11  xorps xmm0,xmm0
-0x67c2c14  movups [rdi],xmm0
-0x67c2c17  mov qword ptr [rdi+0x10],0
-
-// Field 0x240
-0x67c2c1f  mov rdi,[rsi+0x240]
-0x67c2c26  test rdi,rdi
-0x67c2c29  je 0x67c2c9c
-0x67c2c2b  lea rbx,[rsi+0x240]
-0x67c2c32  mov r14,[rsi+0x248]
-0x67c2c39  cmp rdi,r14
-0x67c2c3c  je 0x67c2c57
-0x67c2c3e  xchg ax,ax
-0x67c2c40  mov rcx,rdi
-0x67c2c43  call 0x67b8030
-0x67c2c48  add rdi,0xb00
-0x67c2c4f  cmp rdi,r14
-0x67c2c52  jne 0x67c2c40
-0x67c2c54  mov rdi,[rbx]
-0x67c2c57  mov rdx,[rsi+0x250]
-0x67c2c5e  sub rdx,rdi
-0x67c2c61  cmp rdx,0x1000
-0x67c2c68  jb 0x67c2c86
-0x67c2c6a  mov rax,[rdi-8]
-0x67c2c6e  add rdi,0xFFFFFFFFFFFFFFF8
-0x67c2c72  sub rdi,rax
-0x67c2c75  cmp rdi,0x20
-0x67c2c79  jae 0x67c306f
-0x67c2c7f  or rdx,0x27
-0x67c2c83  mov rdi,rax
-0x67c2c86  mov rcx,rdi
-0x67c2c89  call 0xe935700
-0x67c2c8e  xorps xmm0,xmm0
-0x67c2c91  movups [rbx],xmm0
-0x67c2c94  mov qword ptr [rbx+0x10],0
-
-// Chunk boundary at 0x67c2c9c
+67c1790  push rbp
+67c1791  push r15
+67c1793  push r14
+67c1795  push r13
+67c1797  push r12
+67c1799  push rsi
+67c179a  push rdi
+67c179b  push rbx
+67c179c  sub rsp,0x48
+67c17a0  lea rbp,[rsp+0x40]
+67c17a5  movaps [rbp-0x10],xmm6
+67c17a9  mov qword ptr [rbp-0x18],0xFFFFFFFFFFFFFFFE
+67c17b1  mov rsi,rcx
+67c17b4  mov rcx,[rcx+0x738]                           ; R a0+0x738
+67c17bb  test rcx,rcx
+67c17be  je short 0x67C1809                            ; -> loc_67c1809
+67c17c0  mov rdx,[rsi+0x748]                           ; R a0+0x748
+67c17c7  sub rdx,rcx
+67c17ca  cmp rdx,0x1000
+67c17d1  jb short 0x67C17EF                            ; -> loc_67c17ef
+67c17d3  mov rax,[rcx-8]                               ; R *(a0+0x738)-0x8
+67c17d7  add rcx,0xFFFFFFFFFFFFFFF8
+67c17db  sub rcx,rax
+67c17de  cmp rcx,0x20
+67c17e2  jae 0x67C306F                                 ; -> loc_67c306f
+67c17e8  add rdx,0x27
+67c17ec  mov rcx,rax
+67c17ef  lea rdi,[rsi+0x738]                           ; R a0+0x738
+67c17f6  call 0xE935700                                ; -> sub_e935700
+67c17fb  xorps xmm0,xmm0
+67c17fe  movups [rdi],xmm0                             ; W a0+0x738+0x0
+67c1801  mov qword ptr [rdi+0x10],0                    ; W a0+0x738+0x10
+67c1809  mov rdi,[rsi+0x720]                           ; R a0+0x720
+67c1810  test rdi,rdi
+67c1813  je short 0x67C188C                            ; -> loc_67c188c
+67c1815  lea rbx,[rsi+0x720]                           ; R a0+0x720
+67c181c  mov r14,[rsi+0x728]                           ; R a0+0x728
+67c1823  cmp rdi,r14
+67c1826  je short 0x67C1847                            ; -> loc_67c1847
+67c1828  nop [rax+rax]                                 ; R ret@e935700+0x0+idx
+67c1830  mov rcx,rdi
+67c1833  call 0x6694560                                ; -> sub_6694560
+67c1838  add rdi,0x248
+67c183f  cmp rdi,r14
+67c1842  jne short 0x67C1830                           ; -> loc_67c1830
+67c1844  mov rdi,[rbx]                                 ; R a0+0x720+0x0
+67c1847  mov rdx,[rsi+0x730]                           ; R a0+0x730
+67c184e  sub rdx,rdi
+67c1851  cmp rdx,0x1000
+67c1858  jb short 0x67C1876                            ; -> loc_67c1876
+67c185a  mov rax,[rdi-8]                               ; R *(a0+0x720+0x0)-0x8
+67c185e  add rdi,0xFFFFFFFFFFFFFFF8
+67c1862  sub rdi,rax
+67c1865  cmp rdi,0x20
+67c1869  jae 0x67C306F                                 ; -> loc_67c306f
+67c186f  add rdx,0x27
+67c1873  mov rdi,rax
+67c1876  mov rcx,rdi
+67c1879  call 0xE935700                                ; -> sub_e935700
+67c187e  xorps xmm0,xmm0
+67c1881  movups [rbx],xmm0                             ; W a0+0x720+0x0
+67c1884  mov qword ptr [rbx+0x10],0                    ; W a0+0x720+0x10
+67c188c  mov rdi,[rsi+0x708]                           ; R a0+0x708
+67c1893  test rdi,rdi
+67c1896  je 0x67C197F                                  ; -> loc_67c197f
+67c189c  lea r14,[rsi+0x708]                           ; R a0+0x708
+67c18a3  mov r15,[rsi+0x710]                           ; R a0+0x710
+67c18aa  cmp rdi,r15
+67c18ad  jne short 0x67C18C9                           ; -> loc_67c18c9
+67c18af  jmp 0x67C1939                                 ; -> loc_67c1939
+67c18b4  nop [rax+rax]                                 ; R ret@e935700+0x0+idx
+67c18c0  add rdi,0x40
+67c18c4  cmp rdi,r15
+67c18c7  je short 0x67C1936                            ; -> loc_67c1936
+67c18c9  mov rbx,[rdi+0x18]
+67c18cd  test rbx,rbx
+67c18d0  je short 0x67C1900                            ; -> loc_67c1900
+67c18d2  lock dec dword ptr [rbx+8]
+67c18d6  jne short 0x67C1900                           ; -> loc_67c1900
+67c18d8  mov rax,[rbx]
+67c18db  mov rax,[rax]
+67c18de  mov rcx,rbx
+67c18e1  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c18e7  lock dec dword ptr [rbx+0xC]
+67c18eb  jne short 0x67C1900                           ; -> loc_67c1900
+67c18ed  mov rax,[rbx]
+67c18f0  mov rax,[rax+8]
+67c18f4  mov rcx,rbx
+67c18f7  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c18fd  nop [rax]
+67c1900  mov rbx,[rdi+8]
+67c1904  test rbx,rbx
+67c1907  je short 0x67C18C0                            ; -> loc_67c18c0
+67c1909  lock dec dword ptr [rbx+8]
+67c190d  jne short 0x67C18C0                           ; -> loc_67c18c0
+67c190f  mov rax,[rbx]
+67c1912  mov rax,[rax]
+67c1915  mov rcx,rbx
+67c1918  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c191e  lock dec dword ptr [rbx+0xC]
+67c1922  jne short 0x67C18C0                           ; -> loc_67c18c0
+67c1924  mov rax,[rbx]
+67c1927  mov rax,[rax+8]
+67c192b  mov rcx,rbx
+67c192e  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c1934  jmp short 0x67C18C0                           ; -> loc_67c18c0
+67c1936  mov rdi,[r14]
+67c1939  mov rdx,[rsi+0x718]
+67c1940  sub rdx,rdi
+67c1943  cmp rdx,0x1000
+67c194a  jb short 0x67C1968                            ; -> loc_67c1968
+67c194c  mov rax,[rdi-8]
+67c1950  add rdi,0xFFFFFFFFFFFFFFF8
+67c1954  sub rdi,rax
+67c1957  cmp rdi,0x20
+67c195b  jae 0x67C306F                                 ; -> loc_67c306f
+67c1961  or rdx,0x27
+67c1965  mov rdi,rax
+67c1968  mov rcx,rdi
+67c196b  call 0xE935700                                ; -> sub_e935700
+67c1970  xorps xmm0,xmm0
+67c1973  movups [r14],xmm0
+67c1977  mov qword ptr [r14+0x10],0
+67c197f  mov rcx,[rsi+0x6F0]
+67c1986  test rcx,rcx
+67c1989  je short 0x67C19D4                            ; -> loc_67c19d4
+67c198b  mov rdx,[rsi+0x700]
+67c1992  sub rdx,rcx
+67c1995  cmp rdx,0x1000
+67c199c  jb short 0x67C19BA                            ; -> loc_67c19ba
+67c199e  mov rax,[rcx-8]
+67c19a2  add rcx,0xFFFFFFFFFFFFFFF8
+67c19a6  sub rcx,rax
+67c19a9  cmp rcx,0x20
+67c19ad  jae 0x67C306F                                 ; -> loc_67c306f
+67c19b3  add rdx,0x27
+67c19b7  mov rcx,rax
+67c19ba  lea rdi,[rsi+0x6F0]
+67c19c1  call 0xE935700                                ; -> sub_e935700
+67c19c6  xorps xmm0,xmm0
+67c19c9  movups [rdi],xmm0
+67c19cc  mov qword ptr [rdi+0x10],0
+67c19d4  mov rcx,[rsi+0x6D8]
+67c19db  test rcx,rcx
+67c19de  je short 0x67C1A29                            ; -> loc_67c1a29
+67c19e0  mov rdx,[rsi+0x6E8]
+67c19e7  sub rdx,rcx
+67c19ea  cmp rdx,0x1000
+67c19f1  jb short 0x67C1A0F                            ; -> loc_67c1a0f
+67c19f3  mov rax,[rcx-8]
+67c19f7  add rcx,0xFFFFFFFFFFFFFFF8
+67c19fb  sub rcx,rax
+67c19fe  cmp rcx,0x20
+67c1a02  jae 0x67C306F                                 ; -> loc_67c306f
+67c1a08  add rdx,0x27
+67c1a0c  mov rcx,rax
+67c1a0f  lea rdi,[rsi+0x6D8]
+67c1a16  call 0xE935700                                ; -> sub_e935700
+67c1a1b  xorps xmm0,xmm0
+67c1a1e  movups [rdi],xmm0
+67c1a21  mov qword ptr [rdi+0x10],0
+67c1a29  mov rcx,[rsi+0x6C0]
+67c1a30  test rcx,rcx
+67c1a33  je short 0x67C1A7E                            ; -> loc_67c1a7e
+67c1a35  mov rdx,[rsi+0x6D0]
+67c1a3c  sub rdx,rcx
+67c1a3f  cmp rdx,0x1000
+67c1a46  jb short 0x67C1A64                            ; -> loc_67c1a64
+67c1a48  mov rax,[rcx-8]
+67c1a4c  add rcx,0xFFFFFFFFFFFFFFF8
+67c1a50  sub rcx,rax
+67c1a53  cmp rcx,0x20
+67c1a57  jae 0x67C306F                                 ; -> loc_67c306f
+67c1a5d  add rdx,0x27
+67c1a61  mov rcx,rax
+67c1a64  lea rdi,[rsi+0x6C0]
+67c1a6b  call 0xE935700                                ; -> sub_e935700
+67c1a70  xorps xmm0,xmm0
+67c1a73  movups [rdi],xmm0
+67c1a76  mov qword ptr [rdi+0x10],0
+67c1a7e  mov rcx,[rsi+0x6A8]
+67c1a85  test rcx,rcx
+67c1a88  je short 0x67C1AD3                            ; -> loc_67c1ad3
+67c1a8a  mov rdx,[rsi+0x6B8]
+67c1a91  sub rdx,rcx
+67c1a94  cmp rdx,0x1000
+67c1a9b  jb short 0x67C1AB9                            ; -> loc_67c1ab9
+67c1a9d  mov rax,[rcx-8]
+67c1aa1  add rcx,0xFFFFFFFFFFFFFFF8
+67c1aa5  sub rcx,rax
+67c1aa8  cmp rcx,0x20
+67c1aac  jae 0x67C306F                                 ; -> loc_67c306f
+67c1ab2  add rdx,0x27
+67c1ab6  mov rcx,rax
+67c1ab9  lea rdi,[rsi+0x6A8]
+67c1ac0  call 0xE935700                                ; -> sub_e935700
+67c1ac5  xorps xmm0,xmm0
+67c1ac8  movups [rdi],xmm0
+67c1acb  mov qword ptr [rdi+0x10],0
+67c1ad3  mov rcx,[rsi+0x690]
+67c1ada  test rcx,rcx
+67c1add  je short 0x67C1B28                            ; -> loc_67c1b28
+67c1adf  mov rdx,[rsi+0x6A0]
+67c1ae6  sub rdx,rcx
+67c1ae9  cmp rdx,0x1000
+67c1af0  jb short 0x67C1B0E                            ; -> loc_67c1b0e
+67c1af2  mov rax,[rcx-8]
+67c1af6  add rcx,0xFFFFFFFFFFFFFFF8
+67c1afa  sub rcx,rax
+67c1afd  cmp rcx,0x20
+67c1b01  jae 0x67C306F                                 ; -> loc_67c306f
+67c1b07  add rdx,0x27
+67c1b0b  mov rcx,rax
+67c1b0e  lea rdi,[rsi+0x690]
+67c1b15  call 0xE935700                                ; -> sub_e935700
+67c1b1a  xorps xmm0,xmm0
+67c1b1d  movups [rdi],xmm0
+67c1b20  mov qword ptr [rdi+0x10],0
+67c1b28  mov rcx,[rsi+0x678]
+67c1b2f  test rcx,rcx
+67c1b32  je short 0x67C1B7D                            ; -> loc_67c1b7d
+67c1b34  mov rdx,[rsi+0x688]
+67c1b3b  sub rdx,rcx
+67c1b3e  cmp rdx,0x1000
+67c1b45  jb short 0x67C1B63                            ; -> loc_67c1b63
+67c1b47  mov rax,[rcx-8]
+67c1b4b  add rcx,0xFFFFFFFFFFFFFFF8
+67c1b4f  sub rcx,rax
+67c1b52  cmp rcx,0x20
+67c1b56  jae 0x67C306F                                 ; -> loc_67c306f
+67c1b5c  add rdx,0x27
+67c1b60  mov rcx,rax
+67c1b63  lea rdi,[rsi+0x678]
+67c1b6a  call 0xE935700                                ; -> sub_e935700
+67c1b6f  xorps xmm0,xmm0
+67c1b72  movups [rdi],xmm0
+67c1b75  mov qword ptr [rdi+0x10],0
+67c1b7d  mov rcx,[rsi+0x660]
+67c1b84  test rcx,rcx
+67c1b87  je short 0x67C1BD2                            ; -> loc_67c1bd2
+67c1b89  mov rdx,[rsi+0x670]
+67c1b90  sub rdx,rcx
+67c1b93  cmp rdx,0x1000
+67c1b9a  jb short 0x67C1BB8                            ; -> loc_67c1bb8
+67c1b9c  mov rax,[rcx-8]
+67c1ba0  add rcx,0xFFFFFFFFFFFFFFF8
+67c1ba4  sub rcx,rax
+67c1ba7  cmp rcx,0x20
+67c1bab  jae 0x67C306F                                 ; -> loc_67c306f
+67c1bb1  add rdx,0x27
+67c1bb5  mov rcx,rax
+67c1bb8  lea rdi,[rsi+0x660]
+67c1bbf  call 0xE935700                                ; -> sub_e935700
+67c1bc4  xorps xmm0,xmm0
+67c1bc7  movups [rdi],xmm0
+67c1bca  mov qword ptr [rdi+0x10],0
+67c1bd2  mov rcx,[rsi+0x648]
+67c1bd9  test rcx,rcx
+67c1bdc  je short 0x67C1C27                            ; -> loc_67c1c27
+67c1bde  mov rdx,[rsi+0x658]
+67c1be5  sub rdx,rcx
+67c1be8  cmp rdx,0x1000
+67c1bef  jb short 0x67C1C0D                            ; -> loc_67c1c0d
+67c1bf1  mov rax,[rcx-8]
+67c1bf5  add rcx,0xFFFFFFFFFFFFFFF8
+67c1bf9  sub rcx,rax
+67c1bfc  cmp rcx,0x20
+67c1c00  jae 0x67C306F                                 ; -> loc_67c306f
+67c1c06  add rdx,0x27
+67c1c0a  mov rcx,rax
+67c1c0d  lea rdi,[rsi+0x648]
+67c1c14  call 0xE935700                                ; -> sub_e935700
+67c1c19  xorps xmm0,xmm0
+67c1c1c  movups [rdi],xmm0
+67c1c1f  mov qword ptr [rdi+0x10],0
+67c1c27  mov rdi,[rsi+0x630]
+67c1c2e  test rdi,rdi
+67c1c31  je 0x67C1CEB                                  ; -> loc_67c1ceb
+67c1c37  lea rbx,[rsi+0x630]
+67c1c3e  mov r14,[rsi+0x638]
+67c1c45  cmp rdi,r14
+67c1c48  je short 0x67C1CA6                            ; -> loc_67c1ca6
+67c1c4a  xorps xmm6,xmm6
+67c1c4d  jmp short 0x67C1C6F                           ; -> loc_67c1c6f
+67c1c4f  or rdx,0x27
+67c1c53  mov rcx,rax
+67c1c56  call 0xE935700                                ; -> sub_e935700
+67c1c5b  movups [rdi],xmm6
+67c1c5e  mov qword ptr [rdi+0x10],0
+67c1c66  add rdi,0x48
+67c1c6a  cmp rdi,r14
+67c1c6d  je short 0x67C1CA3                            ; -> loc_67c1ca3
+67c1c6f  cmp byte ptr [rdi+0x40],1
+67c1c73  jne short 0x67C1C66                           ; -> loc_67c1c66
+67c1c75  mov rcx,[rdi]
+67c1c78  test rcx,rcx
+67c1c7b  je short 0x67C1C66                            ; -> loc_67c1c66
+67c1c7d  mov rdx,[rdi+0x10]
+67c1c81  sub rdx,rcx
+67c1c84  cmp rdx,0x1000
+67c1c8b  jb short 0x67C1C56                            ; -> loc_67c1c56
+67c1c8d  mov rax,[rcx-8]
+67c1c91  add rcx,0xFFFFFFFFFFFFFFF8
+67c1c95  sub rcx,rax
+67c1c98  cmp rcx,0x20
+67c1c9c  jb short 0x67C1C4F                            ; -> loc_67c1c4f
+67c1c9e  jmp 0x67C306F                                 ; -> loc_67c306f
+67c1ca3  mov rdi,[rbx]
+67c1ca6  mov rdx,[rsi+0x640]
+67c1cad  sub rdx,rdi
+67c1cb0  cmp rdx,0x1000
+67c1cb7  jb short 0x67C1CD5                            ; -> loc_67c1cd5
+67c1cb9  mov rax,[rdi-8]
+67c1cbd  add rdi,0xFFFFFFFFFFFFFFF8
+67c1cc1  sub rdi,rax
+67c1cc4  cmp rdi,0x20
+67c1cc8  jae 0x67C306F                                 ; -> loc_67c306f
+67c1cce  add rdx,0x27
+67c1cd2  mov rdi,rax
+67c1cd5  mov rcx,rdi
+67c1cd8  call 0xE935700                                ; -> sub_e935700
+67c1cdd  xorps xmm0,xmm0
+67c1ce0  movups [rbx],xmm0
+67c1ce3  mov qword ptr [rbx+0x10],0
+67c1ceb  mov rcx,[rsi+0x618]
+67c1cf2  test rcx,rcx
+67c1cf5  je short 0x67C1D40                            ; -> loc_67c1d40
+67c1cf7  mov rdx,[rsi+0x628]
+67c1cfe  sub rdx,rcx
+67c1d01  cmp rdx,0x1000
+67c1d08  jb short 0x67C1D26                            ; -> loc_67c1d26
+67c1d0a  mov rax,[rcx-8]
+67c1d0e  add rcx,0xFFFFFFFFFFFFFFF8
+67c1d12  sub rcx,rax
+67c1d15  cmp rcx,0x20
+67c1d19  jae 0x67C306F                                 ; -> loc_67c306f
+67c1d1f  add rdx,0x27
+67c1d23  mov rcx,rax
+67c1d26  lea rdi,[rsi+0x618]
+67c1d2d  call 0xE935700                                ; -> sub_e935700
+67c1d32  xorps xmm0,xmm0
+67c1d35  movups [rdi],xmm0
+67c1d38  mov qword ptr [rdi+0x10],0
+67c1d40  mov rcx,[rsi+0x600]
+67c1d47  test rcx,rcx
+67c1d4a  je short 0x67C1D95                            ; -> loc_67c1d95
+67c1d4c  mov rdx,[rsi+0x610]
+67c1d53  sub rdx,rcx
+67c1d56  cmp rdx,0x1000
+67c1d5d  jb short 0x67C1D7B                            ; -> loc_67c1d7b
+67c1d5f  mov rax,[rcx-8]
+67c1d63  add rcx,0xFFFFFFFFFFFFFFF8
+67c1d67  sub rcx,rax
+67c1d6a  cmp rcx,0x20
+67c1d6e  jae 0x67C306F                                 ; -> loc_67c306f
+67c1d74  add rdx,0x27
+67c1d78  mov rcx,rax
+67c1d7b  lea rdi,[rsi+0x600]
+67c1d82  call 0xE935700                                ; -> sub_e935700
+67c1d87  xorps xmm0,xmm0
+67c1d8a  movups [rdi],xmm0
+67c1d8d  mov qword ptr [rdi+0x10],0
+67c1d95  mov rcx,[rsi+0x5E8]
+67c1d9c  test rcx,rcx
+67c1d9f  je short 0x67C1DEA                            ; -> loc_67c1dea
+67c1da1  mov rdx,[rsi+0x5F8]
+67c1da8  sub rdx,rcx
+67c1dab  cmp rdx,0x1000
+67c1db2  jb short 0x67C1DD0                            ; -> loc_67c1dd0
+67c1db4  mov rax,[rcx-8]
+67c1db8  add rcx,0xFFFFFFFFFFFFFFF8
+67c1dbc  sub rcx,rax
+67c1dbf  cmp rcx,0x20
+67c1dc3  jae 0x67C306F                                 ; -> loc_67c306f
+67c1dc9  add rdx,0x27
+67c1dcd  mov rcx,rax
+67c1dd0  lea rdi,[rsi+0x5E8]
+67c1dd7  call 0xE935700                                ; -> sub_e935700
+67c1ddc  xorps xmm0,xmm0
+67c1ddf  movups [rdi],xmm0
+67c1de2  mov qword ptr [rdi+0x10],0
+67c1dea  mov rcx,[rsi+0x5D0]
+67c1df1  test rcx,rcx
+67c1df4  je short 0x67C1E3F                            ; -> loc_67c1e3f
+67c1df6  mov rdx,[rsi+0x5E0]
+67c1dfd  sub rdx,rcx
+67c1e00  cmp rdx,0x1000
+67c1e07  jb short 0x67C1E25                            ; -> loc_67c1e25
+67c1e09  mov rax,[rcx-8]
+67c1e0d  add rcx,0xFFFFFFFFFFFFFFF8
+67c1e11  sub rcx,rax
+67c1e14  cmp rcx,0x20
+67c1e18  jae 0x67C306F                                 ; -> loc_67c306f
+67c1e1e  add rdx,0x27
+67c1e22  mov rcx,rax
+67c1e25  lea rdi,[rsi+0x5D0]
+67c1e2c  call 0xE935700                                ; -> sub_e935700
+67c1e31  xorps xmm0,xmm0
+67c1e34  movups [rdi],xmm0
+67c1e37  mov qword ptr [rdi+0x10],0
+67c1e3f  mov rdi,[rsi+0x5B8]
+67c1e46  test rdi,rdi
+67c1e49  je short 0x67C1EB9                            ; -> loc_67c1eb9
+67c1e4b  lea rbx,[rsi+0x5B8]
+67c1e52  mov r14,[rsi+0x5C0]
+67c1e59  cmp rdi,r14
+67c1e5c  je short 0x67C1E74                            ; -> loc_67c1e74
+67c1e5e  xchg ax,ax
+67c1e60  mov rcx,rdi
+67c1e63  call 0x673CEF0                                ; -> sub_673cef0
+67c1e68  add rdi,0x60
+67c1e6c  cmp rdi,r14
+67c1e6f  jne short 0x67C1E60                           ; -> loc_67c1e60
+67c1e71  mov rdi,[rbx]
+67c1e74  mov rdx,[rsi+0x5C8]
+67c1e7b  sub rdx,rdi
+67c1e7e  cmp rdx,0x1000
+67c1e85  jb short 0x67C1EA3                            ; -> loc_67c1ea3
+67c1e87  mov rax,[rdi-8]
+67c1e8b  add rdi,0xFFFFFFFFFFFFFFF8
+67c1e8f  sub rdi,rax
+67c1e92  cmp rdi,0x20
+67c1e96  jae 0x67C306F                                 ; -> loc_67c306f
+67c1e9c  add rdx,0x27
+67c1ea0  mov rdi,rax
+67c1ea3  mov rcx,rdi
+67c1ea6  call 0xE935700                                ; -> sub_e935700
+67c1eab  xorps xmm0,xmm0
+67c1eae  movups [rbx],xmm0
+67c1eb1  mov qword ptr [rbx+0x10],0
+67c1eb9  mov rcx,[rsi+0x5A0]
+67c1ec0  test rcx,rcx
+67c1ec3  je short 0x67C1F0E                            ; -> loc_67c1f0e
+67c1ec5  mov rdx,[rsi+0x5B0]
+67c1ecc  sub rdx,rcx
+67c1ecf  cmp rdx,0x1000
+67c1ed6  jb short 0x67C1EF4                            ; -> loc_67c1ef4
+67c1ed8  mov rax,[rcx-8]
+67c1edc  add rcx,0xFFFFFFFFFFFFFFF8
+67c1ee0  sub rcx,rax
+67c1ee3  cmp rcx,0x20
+67c1ee7  jae 0x67C306F                                 ; -> loc_67c306f
+67c1eed  add rdx,0x27
+67c1ef1  mov rcx,rax
+67c1ef4  lea rdi,[rsi+0x5A0]
+67c1efb  call 0xE935700                                ; -> sub_e935700
+67c1f00  xorps xmm0,xmm0
+67c1f03  movups [rdi],xmm0
+67c1f06  mov qword ptr [rdi+0x10],0
+67c1f0e  mov rcx,[rsi+0x588]
+67c1f15  test rcx,rcx
+67c1f18  je short 0x67C1F63                            ; -> loc_67c1f63
+67c1f1a  mov rdx,[rsi+0x598]
+67c1f21  sub rdx,rcx
+67c1f24  cmp rdx,0x1000
+67c1f2b  jb short 0x67C1F49                            ; -> loc_67c1f49
+67c1f2d  mov rax,[rcx-8]
+67c1f31  add rcx,0xFFFFFFFFFFFFFFF8
+67c1f35  sub rcx,rax
+67c1f38  cmp rcx,0x20
+67c1f3c  jae 0x67C306F                                 ; -> loc_67c306f
+67c1f42  add rdx,0x27
+67c1f46  mov rcx,rax
+67c1f49  lea rdi,[rsi+0x588]
+67c1f50  call 0xE935700                                ; -> sub_e935700
+67c1f55  xorps xmm0,xmm0
+67c1f58  movups [rdi],xmm0
+67c1f5b  mov qword ptr [rdi+0x10],0
+67c1f63  mov rdi,[rsi+0x570]
+67c1f6a  test rdi,rdi
+67c1f6d  je 0x67C2054                                  ; -> loc_67c2054
+67c1f73  lea r14,[rsi+0x570]
+67c1f7a  mov r15,[rsi+0x578]
+67c1f81  cmp rdi,r15
+67c1f84  jne short 0x67C1F99                           ; -> loc_67c1f99
+67c1f86  jmp 0x67C200E                                 ; -> loc_67c200e
+67c1f8b  nop [rax+rax]                                 ; R ret@e935700+0x0+idx
+67c1f90  add rdi,0x30
+67c1f94  cmp rdi,r15
+67c1f97  je short 0x67C200B                            ; -> loc_67c200b
+67c1f99  mov rbx,[rdi]
+67c1f9c  mov r12d,[rdi+8]
+67c1fa0  test r12,r12
+67c1fa3  je short 0x67C1FE3                            ; -> loc_67c1fe3
+67c1fa5  shl r12,5
+67c1fa9  xor r13d,r13d
+67c1fac  jmp short 0x67C1FB9                           ; -> loc_67c1fb9
+67c1fae  xchg ax,ax
+67c1fb0  add r13,0x20
+67c1fb4  cmp r12,r13
+67c1fb7  je short 0x67C1FE0                            ; -> loc_67c1fe0
+67c1fb9  mov rcx,[rbx+r13+8]
+67c1fbe  test rcx,rcx
+67c1fc1  je short 0x67C1FB0                            ; -> loc_67c1fb0
+67c1fc3  lock dec dword ptr [rcx+0xC]
+67c1fc7  jne short 0x67C1FB0                           ; -> loc_67c1fb0
+67c1fc9  mov rax,[rcx]
+67c1fcc  mov rax,[rax+8]
+67c1fd0  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c1fd6  jmp short 0x67C1FB0                           ; -> loc_67c1fb0
+67c1fd8  nop [rax+rax]
+67c1fe0  mov rbx,[rdi]
+67c1fe3  lea rax,[rdi+0x10]
+67c1fe7  cmp rax,rbx
+67c1fea  je short 0x67C1F90                            ; -> loc_67c1f90
+67c1fec  mov rcx,[0x1233E1A8]                          ; [data_1233e1a8]
+67c1ff3  test rbx,rbx
+67c1ff6  je short 0x67C1F90                            ; -> loc_67c1f90
+67c1ff8  mov rax,[rcx]
+67c1ffb  mov rax,[rax+0x10]
+67c1fff  mov rdx,rbx
+67c2002  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c2008  nop
+67c2009  jmp short 0x67C1F90                           ; -> loc_67c1f90
+67c200b  mov rdi,[r14]
+67c200e  mov rdx,[rsi+0x580]
+67c2015  sub rdx,rdi
+67c2018  cmp rdx,0x1000
+67c201f  jb short 0x67C203D                            ; -> loc_67c203d
+67c2021  mov rax,[rdi-8]
+67c2025  add rdi,0xFFFFFFFFFFFFFFF8
+67c2029  sub rdi,rax
+67c202c  cmp rdi,0x20
+67c2030  jae 0x67C306F                                 ; -> loc_67c306f
+67c2036  add rdx,0x27
+67c203a  mov rdi,rax
+67c203d  mov rcx,rdi
+67c2040  call 0xE935700                                ; -> sub_e935700
+67c2045  xorps xmm0,xmm0
+67c2048  movups [r14],xmm0
+67c204c  mov qword ptr [r14+0x10],0
+67c2054  mov rcx,[rsi+0x558]
+67c205b  test rcx,rcx
+67c205e  je short 0x67C20A9                            ; -> loc_67c20a9
+67c2060  mov rdx,[rsi+0x568]
+67c2067  sub rdx,rcx
+67c206a  cmp rdx,0x1000
+67c2071  jb short 0x67C208F                            ; -> loc_67c208f
+67c2073  mov rax,[rcx-8]
+67c2077  add rcx,0xFFFFFFFFFFFFFFF8
+67c207b  sub rcx,rax
+67c207e  cmp rcx,0x20
+67c2082  jae 0x67C306F                                 ; -> loc_67c306f
+67c2088  add rdx,0x27
+67c208c  mov rcx,rax
+67c208f  lea rdi,[rsi+0x558]
+67c2096  call 0xE935700                                ; -> sub_e935700
+67c209b  xorps xmm0,xmm0
+67c209e  movups [rdi],xmm0
+67c20a1  mov qword ptr [rdi+0x10],0
+67c20a9  mov rcx,[rsi+0x540]
+67c20b0  test rcx,rcx
+67c20b3  je short 0x67C20FE                            ; -> loc_67c20fe
+67c20b5  mov rdx,[rsi+0x550]
+67c20bc  sub rdx,rcx
+67c20bf  cmp rdx,0x1000
+67c20c6  jb short 0x67C20E4                            ; -> loc_67c20e4
+67c20c8  mov rax,[rcx-8]
+67c20cc  add rcx,0xFFFFFFFFFFFFFFF8
+67c20d0  sub rcx,rax
+67c20d3  cmp rcx,0x20
+67c20d7  jae 0x67C306F                                 ; -> loc_67c306f
+67c20dd  add rdx,0x27
+67c20e1  mov rcx,rax
+67c20e4  lea rdi,[rsi+0x540]
+67c20eb  call 0xE935700                                ; -> sub_e935700
+67c20f0  xorps xmm0,xmm0
+67c20f3  movups [rdi],xmm0
+67c20f6  mov qword ptr [rdi+0x10],0
+67c20fe  mov rdi,[rsi+0x528]
+67c2105  test rdi,rdi
+67c2108  je 0x67C21BB                                  ; -> loc_67c21bb
+67c210e  lea r14,[rsi+0x528]
+67c2115  mov r15,[rsi+0x530]
+67c211c  cmp rdi,r15
+67c211f  jne short 0x67C213C                           ; -> loc_67c213c
+67c2121  jmp short 0x67C2175                           ; -> loc_67c2175
+67c2123  nop [rax+rax]                                 ; R ret@e935700+0x0+idx
+67c2130  add rdi,0x130
+67c2137  cmp rdi,r15
+67c213a  je short 0x67C2172                            ; -> loc_67c2172
+67c213c  mov rbx,[rdi+0x38]
+67c2140  test rbx,rbx
+67c2143  je short 0x67C2130                            ; -> loc_67c2130
+67c2145  lock dec dword ptr [rbx+8]
+67c2149  jne short 0x67C2130                           ; -> loc_67c2130
+67c214b  mov rax,[rbx]
+67c214e  mov rax,[rax]
+67c2151  mov rcx,rbx
+67c2154  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c215a  lock dec dword ptr [rbx+0xC]
+67c215e  jne short 0x67C2130                           ; -> loc_67c2130
+67c2160  mov rax,[rbx]
+67c2163  mov rax,[rax+8]
+67c2167  mov rcx,rbx
+67c216a  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+67c2170  jmp short 0x67C2130                           ; -> loc_67c2130
+67c2172  mov rdi,[r14]
+67c2175  mov rdx,[rsi+0x538]
+67c217c  sub rdx,rdi
+67c217f  cmp rdx,0x1000
+67c2186  jb short 0x67C21A4                            ; -> loc_67c21a4
+67c2188  mov rax,[rdi-8]
+67c218c  add rdi,0xFFFFFFFFFFFFFFF8
+67c2190  sub rdi,rax
+67c2193  cmp rdi,0x20
+67c2197  jae 0x67C306F                                 ; -> loc_67c306f
+67c219d  add rdx,0x27
+67c21a1  mov rdi,rax
+67c21a4  mov rcx,rdi
+67c21a7  call 0xE935700                                ; -> sub_e935700
+67c21ac  xorps xmm0,xmm0
+67c21af  movups [r14],xmm0
+67c21b3  mov qword ptr [r14+0x10],0
+67c21bb  mov rcx,[rsi+0x510]
+67c21c2  test rcx,rcx
+67c21c5  je short 0x67C2210                            ; -> loc_67c2210
+67c21c7  mov rdx,[rsi+0x520]
+67c21ce  sub rdx,rcx
+67c21d1  cmp rdx,0x1000
+67c21d8  jb short 0x67C21F6                            ; -> loc_67c21f6
+67c21da  mov rax,[rcx-8]
+67c21de  add rcx,0xFFFFFFFFFFFFFFF8
+67c21e2  sub rcx,rax
+67c21e5  cmp rcx,0x20
+67c21e9  jae 0x67C306F                                 ; -> loc_67c306f
+67c21ef  add rdx,0x27
+67c21f3  mov rcx,rax
+67c21f6  lea rdi,[rsi+0x510]
+67c21fd  call 0xE935700                                ; -> sub_e935700
+67c2202  xorps xmm0,xmm0
+67c2205  movups [rdi],xmm0
+67c2208  mov qword ptr [rdi+0x10],0
+67c2210  mov rcx,[rsi+0x4F8]
+67c2217  test rcx,rcx
+67c221a  je short 0x67C2265                            ; -> loc_67c2265
+67c221c  mov rdx,[rsi+0x508]
+67c2223  sub rdx,rcx
+67c2226  cmp rdx,0x1000
+67c222d  jb short 0x67C224B                            ; -> loc_67c224b
+67c222f  mov rax,[rcx-8]
+67c2233  add rcx,0xFFFFFFFFFFFFFFF8
+67c2237  sub rcx,rax
+67c223a  cmp rcx,0x20
+67c223e  jae 0x67C306F                                 ; -> loc_67c306f
+67c2244  add rdx,0x27
+67c2248  mov rcx,rax
+67c224b  lea rdi,[rsi+0x4F8]
+67c2252  call 0xE935700                                ; -> sub_e935700
+67c2257  xorps xmm0,xmm0
+67c225a  movups [rdi],xmm0
+67c225d  mov qword ptr [rdi+0x10],0
+67c2265  mov rcx,[rsi+0x4E0]
+67c226c  test rcx,rcx
+67c226f  je short 0x67C22BA                            ; -> loc_67c22ba
+67c2271  mov rdx,[rsi+0x4F0]
+67c2278  sub rdx,rcx
+67c227b  cmp rdx,0x1000
+67c2282  jb short 0x67C22A0                            ; -> loc_67c22a0
+67c2284  mov rax,[rcx-8]
+67c2288  add rcx,0xFFFFFFFFFFFFFFF8
+67c228c  sub rcx,rax
+67c228f  cmp rcx,0x20
+67c2293  jae 0x67C306F                                 ; -> loc_67c306f
+67c2299  add rdx,0x27
+67c229d  mov rcx,rax
+67c22a0  lea rdi,[rsi+0x4E0]
+67c22a7  call 0xE935700                                ; -> sub_e935700
+67c22ac  xorps xmm0,xmm0
+67c22af  movups [rdi],xmm0
+67c22b2  mov qword ptr [rdi+0x10],0
+67c22ba  mov rcx,[rsi+0x4C8]
+67c22c1  test rcx,rcx
+67c22c4  je short 0x67C230F                            ; -> loc_67c230f
+67c22c6  mov rdx,[rsi+0x4D8]
+67c22cd  sub rdx,rcx
+67c22d0  cmp rdx,0x1000
+67c22d7  jb short 0x67C22F5                            ; -> loc_67c22f5
+67c22d9  mov rax,[rcx-8]
+67c22dd  add rcx,0xFFFFFFFFFFFFFFF8
+67c22e1  sub rcx,rax
+67c22e4  cmp rcx,0x20
+67c22e8  jae 0x67C306F                                 ; -> loc_67c306f
+67c22ee  add rdx,0x27
+67c22f2  mov rcx,rax
+67c22f5  lea rdi,[rsi+0x4C8]
+67c22fc  call 0xE935700                                ; -> sub_e935700
+67c2301  xorps xmm0,xmm0
+67c2304  movups [rdi],xmm0
+67c2307  mov qword ptr [rdi+0x10],0
+67c230f  mov rcx,[rsi+0x4B0]
+67c2316  test rcx,rcx
+67c2319  je short 0x67C2364                            ; -> loc_67c2364
+67c231b  mov rdx,[rsi+0x4C0]
+67c2322  sub rdx,rcx
+67c2325  cmp rdx,0x1000
+67c232c  jb short 0x67C234A                            ; -> loc_67c234a
+67c232e  mov rax,[rcx-8]
+67c2332  add rcx,0xFFFFFFFFFFFFFFF8
+67c2336  sub rcx,rax
+67c2339  cmp rcx,0x20
+67c233d  jae 0x67C306F                                 ; -> loc_67c306f
+67c2343  add rdx,0x27
+67c2347  mov rcx,rax
+67c234a  lea rdi,[rsi+0x4B0]
+67c2351  call 0xE935700                                ; -> sub_e935700
+67c2356  xorps xmm0,xmm0
+67c2359  movups [rdi],xmm0
+67c235c  mov qword ptr [rdi+0x10],0
+67c2364  mov rdi,[rsi+0x498]
+67c236b  test rdi,rdi
+67c236e  je 0x67C2427                                  ; -> loc_67c2427
+67c2374  lea rbx,[rsi+0x498]
+67c237b  mov r14,[rsi+0x4A0]
+67c2382  cmp rdi,r14
+67c2385  je short 0x67C23E2                            ; -> loc_67c23e2
+67c2387  xorps xmm6,xmm6
+67c238a  jmp short 0x67C23A9                           ; -> loc_67c23a9
+67c238c  nop [rax]                                     ; R ret@e935700+0x0
+67c2390  call 0xE935700                                ; -> sub_e935700
+67c2395  movups [rdi],xmm6
+67c2398  mov qword ptr [rdi+0x10],0
+67c23a0  add rdi,0x18
+67c23a4  cmp rdi,r14
+67c23a7  je short 0x67C23DF                            ; -> loc_67c23df
+67c23a9  mov rcx,[rdi]
+67c23ac  test rcx,rcx
+67c23af  je short 0x67C23A0                            ; -> loc_67c23a0
+67c23b1  mov rdx,[rdi+0x10]
+67c23b5  sub rdx,rcx
+67c23b8  cmp rdx,0x1000
+67c23bf  jb short 0x67C2390                            ; -> loc_67c2390
+67c23c1  mov rax,[rcx-8]
+67c23c5  add rcx,0xFFFFFFFFFFFFFFF8
+67c23c9  sub rcx,rax
+67c23cc  cmp rcx,0x20
+67c23d0  jae 0x67C306F                                 ; -> loc_67c306f
+67c23d6  or rdx,0x27
+67c23da  mov rcx,rax
+67c23dd  jmp short 0x67C2390                           ; -> loc_67c2390
+67c23df  mov rdi,[rbx]
+67c23e2  mov rdx,[rsi+0x4A8]
+67c23e9  sub rdx,rdi
+67c23ec  cmp rdx,0x1000
+67c23f3  jb short 0x67C2411                            ; -> loc_67c2411
+67c23f5  mov rax,[rdi-8]
+67c23f9  add rdi,0xFFFFFFFFFFFFFFF8
+67c23fd  sub rdi,rax
+67c2400  cmp rdi,0x20
+67c2404  jae 0x67C306F                                 ; -> loc_67c306f
+67c240a  add rdx,0x27
+67c240e  mov rdi,rax
+67c2411  mov rcx,rdi
+67c2414  call 0xE935700                                ; -> sub_e935700
+67c2419  xorps xmm0,xmm0
+67c241c  movups [rbx],xmm0
+67c241f  mov qword ptr [rbx+0x10],0
+67c2427  mov rcx,[rsi+0x480]
+67c242e  test rcx,rcx
+67c2431  je short 0x67C247C                            ; -> loc_67c247c
+67c2433  mov rdx,[rsi+0x490]
+67c243a  sub rdx,rcx
+67c243d  cmp rdx,0x1000
+67c2444  jb short 0x67C2462                            ; -> loc_67c2462
+67c2446  mov rax,[rcx-8]
+67c244a  add rcx,0xFFFFFFFFFFFFFFF8
+67c244e  sub rcx,rax
+67c2451  cmp rcx,0x20
+67c2455  jae 0x67C306F                                 ; -> loc_67c306f
+67c245b  add rdx,0x27
+67c245f  mov rcx,rax
+67c2462  lea rdi,[rsi+0x480]
+67c2469  call 0xE935700                                ; -> sub_e935700
+67c246e  xorps xmm0,xmm0
+67c2471  movups [rdi],xmm0
+67c2474  mov qword ptr [rdi+0x10],0
+67c247c  mov rcx,[rsi+0x468]
+67c2483  test rcx,rcx
+67c2486  je short 0x67C24D1                            ; -> loc_67c24d1
+67c2488  mov rdx,[rsi+0x478]
+67c248f  sub rdx,rcx
+67c2492  cmp rdx,0x1000
+67c2499  jb short 0x67C24B7                            ; -> loc_67c24b7
+67c249b  mov rax,[rcx-8]
+67c249f  add rcx,0xFFFFFFFFFFFFFFF8
+67c24a3  sub rcx,rax
+67c24a6  cmp rcx,0x20
+67c24aa  jae 0x67C306F                                 ; -> loc_67c306f
+67c24b0  add rdx,0x27
+67c24b4  mov rcx,rax
+67c24b7  lea rdi,[rsi+0x468]
+67c24be  call 0xE935700                                ; -> sub_e935700
+67c24c3  xorps xmm0,xmm0
+67c24c6  movups [rdi],xmm0
+67c24c9  mov qword ptr [rdi+0x10],0
+67c24d1  mov rcx,[rsi+0x450]
+67c24d8  test rcx,rcx
+67c24db  je short 0x67C2526                            ; -> loc_67c2526
+67c24dd  mov rdx,[rsi+0x460]
+67c24e4  sub rdx,rcx
+67c24e7  cmp rdx,0x1000
+67c24ee  jb short 0x67C250C                            ; -> loc_67c250c
+67c24f0  mov rax,[rcx-8]
+67c24f4  add rcx,0xFFFFFFFFFFFFFFF8
+67c24f8  sub rcx,rax
+67c24fb  cmp rcx,0x20
+67c24ff  jae 0x67C306F                                 ; -> loc_67c306f
+67c2505  add rdx,0x27
+67c2509  mov rcx,rax
+67c250c  lea rdi,[rsi+0x450]
+67c2513  call 0xE935700                                ; -> sub_e935700
+67c2518  xorps xmm0,xmm0
+67c251b  movups [rdi],xmm0
+67c251e  mov qword ptr [rdi+0x10],0
+67c2526  mov rcx,[rsi+0x438]
+67c252d  test rcx,rcx
+67c2530  je short 0x67C257B                            ; -> loc_67c257b
+67c2532  mov rdx,[rsi+0x448]
+67c2539  sub rdx,rcx
+67c253c  cmp rdx,0x1000
+67c2543  jb short 0x67C2561                            ; -> loc_67c2561
+67c2545  mov rax,[rcx-8]
+67c2549  add rcx,0xFFFFFFFFFFFFFFF8
+67c254d  sub rcx,rax
+67c2550  cmp rcx,0x20
+67c2554  jae 0x67C306F                                 ; -> loc_67c306f
+67c255a  add rdx,0x27
+67c255e  mov rcx,rax
+67c2561  lea rdi,[rsi+0x438]
+67c2568  call 0xE935700                                ; -> sub_e935700
+67c256d  xorps xmm0,xmm0
+67c2570  movups [rdi],xmm0
+67c2573  mov qword ptr [rdi+0x10],0
+67c257b  mov rcx,[rsi+0x420]
+67c2582  test rcx,rcx
+67c2585  je short 0x67C25D0                            ; -> loc_67c25d0
+67c2587  mov rdx,[rsi+0x430]
+67c258e  sub rdx,rcx
+67c2591  cmp rdx,0x1000
+67c2598  jb short 0x67C25B6                            ; -> loc_67c25b6
+67c259a  mov rax,[rcx-8]
+67c259e  add rcx,0xFFFFFFFFFFFFFFF8
+67c25a2  sub rcx,rax
+67c25a5  cmp rcx,0x20
+67c25a9  jae 0x67C306F                                 ; -> loc_67c306f
+67c25af  add rdx,0x27
+67c25b3  mov rcx,rax
+67c25b6  lea rdi,[rsi+0x420]
+67c25bd  call 0xE935700                                ; -> sub_e935700
+67c25c2  xorps xmm0,xmm0
+67c25c5  movups [rdi],xmm0
+67c25c8  mov qword ptr [rdi+0x10],0
+67c25d0  mov rcx,[rsi+0x408]
+67c25d7  test rcx,rcx
+67c25da  je short 0x67C2625                            ; -> loc_67c2625
+67c25dc  mov rdx,[rsi+0x418]
+67c25e3  sub rdx,rcx
+67c25e6  cmp rdx,0x1000
+67c25ed  jb short 0x67C260B                            ; -> loc_67c260b
+67c25ef  mov rax,[rcx-8]
+67c25f3  add rcx,0xFFFFFFFFFFFFFFF8
+67c25f7  sub rcx,rax
+67c25fa  cmp rcx,0x20
+67c25fe  jae 0x67C306F                                 ; -> loc_67c306f
+67c2604  add rdx,0x27
+67c2608  mov rcx,rax
+67c260b  lea rdi,[rsi+0x408]
+67c2612  call 0xE935700                                ; -> sub_e935700
+67c2617  xorps xmm0,xmm0
+67c261a  movups [rdi],xmm0
+67c261d  mov qword ptr [rdi+0x10],0
+67c2625  mov rcx,[rsi+0x3F0]
+67c262c  test rcx,rcx
+67c262f  je short 0x67C267A                            ; -> loc_67c267a
+67c2631  mov rdx,[rsi+0x400]
+67c2638  sub rdx,rcx
+67c263b  cmp rdx,0x1000
+67c2642  jb short 0x67C2660                            ; -> loc_67c2660
+67c2644  mov rax,[rcx-8]
+67c2648  add rcx,0xFFFFFFFFFFFFFFF8
+67c264c  sub rcx,rax
+67c264f  cmp rcx,0x20
+67c2653  jae 0x67C306F                                 ; -> loc_67c306f
+67c2659  add rdx,0x27
+67c265d  mov rcx,rax
+67c2660  lea rdi,[rsi+0x3F0]
+67c2667  call 0xE935700                                ; -> sub_e935700
+67c266c  xorps xmm0,xmm0
+67c266f  movups [rdi],xmm0
+67c2672  mov qword ptr [rdi+0x10],0
+67c267a  mov rcx,[rsi+0x3D8]
+67c2681  test rcx,rcx
+67c2684  je short 0x67C26CF                            ; -> loc_67c26cf
+67c2686  mov rdx,[rsi+0x3E8]
+67c268d  sub rdx,rcx
+67c2690  cmp rdx,0x1000
+67c2697  jb short 0x67C26B5                            ; -> loc_67c26b5
+67c2699  mov rax,[rcx-8]
+67c269d  add rcx,0xFFFFFFFFFFFFFFF8
+67c26a1  sub rcx,rax
+67c26a4  cmp rcx,0x20
+67c26a8  jae 0x67C306F                                 ; -> loc_67c306f
+67c26ae  add rdx,0x27
+67c26b2  mov rcx,rax
+67c26b5  lea rdi,[rsi+0x3D8]
+67c26bc  call 0xE935700                                ; -> sub_e935700
+67c26c1  xorps xmm0,xmm0
+67c26c4  movups [rdi],xmm0
+67c26c7  mov qword ptr [rdi+0x10],0
+67c26cf  mov rcx,[rsi+0x3C0]
+67c26d6  test rcx,rcx
+67c26d9  je short 0x67C2724                            ; -> loc_67c2724
+67c26db  mov rdx,[rsi+0x3D0]
+67c26e2  sub rdx,rcx
+67c26e5  cmp rdx,0x1000
+67c26ec  jb short 0x67C270A                            ; -> loc_67c270a
+67c26ee  mov rax,[rcx-8]
+67c26f2  add rcx,0xFFFFFFFFFFFFFFF8
+67c26f6  sub rcx,rax
+67c26f9  cmp rcx,0x20
+67c26fd  jae 0x67C306F                                 ; -> loc_67c306f
+67c2703  add rdx,0x27
+67c2707  mov rcx,rax
+67c270a  lea rdi,[rsi+0x3C0]
+67c2711  call 0xE935700                                ; -> sub_e935700
+67c2716  xorps xmm0,xmm0
+67c2719  movups [rdi],xmm0
+67c271c  mov qword ptr [rdi+0x10],0
+67c2724  mov rcx,[rsi+0x3A8]
+67c272b  test rcx,rcx
+67c272e  je short 0x67C2779                            ; -> loc_67c2779
+67c2730  mov rdx,[rsi+0x3B8]
+67c2737  sub rdx,rcx
+67c273a  cmp rdx,0x1000
+67c2741  jb short 0x67C275F                            ; -> loc_67c275f
+67c2743  mov rax,[rcx-8]
+67c2747  add rcx,0xFFFFFFFFFFFFFFF8
+67c274b  sub rcx,rax
+67c274e  cmp rcx,0x20
+67c2752  jae 0x67C306F                                 ; -> loc_67c306f
+67c2758  add rdx,0x27
+67c275c  mov rcx,rax
+67c275f  lea rdi,[rsi+0x3A8]
+67c2766  call 0xE935700                                ; -> sub_e935700
+67c276b  xorps xmm0,xmm0
+67c276e  movups [rdi],xmm0
+67c2771  mov qword ptr [rdi+0x10],0
+67c2779  mov rcx,[rsi+0x390]
+67c2780  test rcx,rcx
+67c2783  je short 0x67C27CE                            ; -> loc_67c27ce
+67c2785  mov rdx,[rsi+0x3A0]
+67c278c  sub rdx,rcx
+67c278f  cmp rdx,0x1000
+67c2796  jb short 0x67C27B4                            ; -> loc_67c27b4
+67c2798  mov rax,[rcx-8]
+67c279c  add rcx,0xFFFFFFFFFFFFFFF8
+67c27a0  sub rcx,rax
+67c27a3  cmp rcx,0x20
+67c27a7  jae 0x67C306F                                 ; -> loc_67c306f
+67c27ad  add rdx,0x27
+67c27b1  mov rcx,rax
+67c27b4  lea rdi,[rsi+0x390]
+67c27bb  call 0xE935700                                ; -> sub_e935700
+67c27c0  xorps xmm0,xmm0
+67c27c3  movups [rdi],xmm0
+67c27c6  mov qword ptr [rdi+0x10],0
+67c27ce  mov rcx,[rsi+0x378]
+67c27d5  test rcx,rcx
+67c27d8  je short 0x67C2823                            ; -> loc_67c2823
+67c27da  mov rdx,[rsi+0x388]
+67c27e1  sub rdx,rcx
+67c27e4  cmp rdx,0x1000
+67c27eb  jb short 0x67C2809                            ; -> loc_67c2809
+67c27ed  mov rax,[rcx-8]
+67c27f1  add rcx,0xFFFFFFFFFFFFFFF8
+67c27f5  sub rcx,rax
+67c27f8  cmp rcx,0x20
+67c27fc  jae 0x67C306F                                 ; -> loc_67c306f
+67c2802  add rdx,0x27
+67c2806  mov rcx,rax
+67c2809  lea rdi,[rsi+0x378]
+67c2810  call 0xE935700                                ; -> sub_e935700
+67c2815  xorps xmm0,xmm0
+67c2818  movups [rdi],xmm0
+67c281b  mov qword ptr [rdi+0x10],0
+67c2823  mov rcx,[rsi+0x360]
+67c282a  test rcx,rcx
+67c282d  je short 0x67C2878                            ; -> loc_67c2878
+67c282f  mov rdx,[rsi+0x370]
+67c2836  sub rdx,rcx
+67c2839  cmp rdx,0x1000
+67c2840  jb short 0x67C285E                            ; -> loc_67c285e
+67c2842  mov rax,[rcx-8]
+67c2846  add rcx,0xFFFFFFFFFFFFFFF8
+67c284a  sub rcx,rax
+67c284d  cmp rcx,0x20
+67c2851  jae 0x67C306F                                 ; -> loc_67c306f
+67c2857  add rdx,0x27
+67c285b  mov rcx,rax
+67c285e  lea rdi,[rsi+0x360]
+67c2865  call 0xE935700                                ; -> sub_e935700
+67c286a  xorps xmm0,xmm0
+67c286d  movups [rdi],xmm0
+67c2870  mov qword ptr [rdi+0x10],0
+67c2878  mov rcx,[rsi+0x348]
+67c287f  test rcx,rcx
+67c2882  je short 0x67C28CD                            ; -> loc_67c28cd
+67c2884  mov rdx,[rsi+0x358]
+67c288b  sub rdx,rcx
+67c288e  cmp rdx,0x1000
+67c2895  jb short 0x67C28B3                            ; -> loc_67c28b3
+67c2897  mov rax,[rcx-8]
+67c289b  add rcx,0xFFFFFFFFFFFFFFF8
+67c289f  sub rcx,rax
+67c28a2  cmp rcx,0x20
+67c28a6  jae 0x67C306F                                 ; -> loc_67c306f
+67c28ac  add rdx,0x27
+67c28b0  mov rcx,rax
+67c28b3  lea rdi,[rsi+0x348]
+67c28ba  call 0xE935700                                ; -> sub_e935700
+67c28bf  xorps xmm0,xmm0
+67c28c2  movups [rdi],xmm0
+67c28c5  mov qword ptr [rdi+0x10],0
+67c28cd  mov rcx,[rsi+0x330]
+67c28d4  test rcx,rcx
+67c28d7  je short 0x67C2922                            ; -> loc_67c2922
+67c28d9  mov rdx,[rsi+0x340]
+67c28e0  sub rdx,rcx
+67c28e3  cmp rdx,0x1000
+67c28ea  jb short 0x67C2908                            ; -> loc_67c2908
+67c28ec  mov rax,[rcx-8]
+67c28f0  add rcx,0xFFFFFFFFFFFFFFF8
+67c28f4  sub rcx,rax
+67c28f7  cmp rcx,0x20
+67c28fb  jae 0x67C306F                                 ; -> loc_67c306f
+67c2901  add rdx,0x27
+67c2905  mov rcx,rax
+67c2908  lea rdi,[rsi+0x330]
+67c290f  call 0xE935700                                ; -> sub_e935700
+67c2914  xorps xmm0,xmm0
+67c2917  movups [rdi],xmm0
+67c291a  mov qword ptr [rdi+0x10],0
+67c2922  mov rcx,[rsi+0x318]
+67c2929  test rcx,rcx
+67c292c  je short 0x67C2977                            ; -> loc_67c2977
+67c292e  mov rdx,[rsi+0x328]
+67c2935  sub rdx,rcx
+67c2938  cmp rdx,0x1000
+67c293f  jb short 0x67C295D                            ; -> loc_67c295d
+67c2941  mov rax,[rcx-8]
+67c2945  add rcx,0xFFFFFFFFFFFFFFF8
+67c2949  sub rcx,rax
+67c294c  cmp rcx,0x20
+67c2950  jae 0x67C306F                                 ; -> loc_67c306f
+67c2956  add rdx,0x27
+67c295a  mov rcx,rax
+67c295d  lea rdi,[rsi+0x318]
+67c2964  call 0xE935700                                ; -> sub_e935700
+67c2969  xorps xmm0,xmm0
+67c296c  movups [rdi],xmm0
+67c296f  mov qword ptr [rdi+0x10],0
+67c2977  mov rcx,[rsi+0x300]
+67c297e  test rcx,rcx
+67c2981  je short 0x67C29CC                            ; -> loc_67c29cc
+67c2983  mov rdx,[rsi+0x310]
+67c298a  sub rdx,rcx
+67c298d  cmp rdx,0x1000
+67c2994  jb short 0x67C29B2                            ; -> loc_67c29b2
+67c2996  mov rax,[rcx-8]
+67c299a  add rcx,0xFFFFFFFFFFFFFFF8
+67c299e  sub rcx,rax
+67c29a1  cmp rcx,0x20
+67c29a5  jae 0x67C306F                                 ; -> loc_67c306f
+67c29ab  add rdx,0x27
+67c29af  mov rcx,rax
+67c29b2  lea rdi,[rsi+0x300]
+67c29b9  call 0xE935700                                ; -> sub_e935700
+67c29be  xorps xmm0,xmm0
+67c29c1  movups [rdi],xmm0
+67c29c4  mov qword ptr [rdi+0x10],0
+67c29cc  mov rcx,[rsi+0x2E8]
+67c29d3  test rcx,rcx
+67c29d6  je short 0x67C2A21                            ; -> loc_67c2a21
+67c29d8  mov rdx,[rsi+0x2F8]
+67c29df  sub rdx,rcx
+67c29e2  cmp rdx,0x1000
+67c29e9  jb short 0x67C2A07                            ; -> loc_67c2a07
+67c29eb  mov rax,[rcx-8]
+67c29ef  add rcx,0xFFFFFFFFFFFFFFF8
+67c29f3  sub rcx,rax
+67c29f6  cmp rcx,0x20
+67c29fa  jae 0x67C306F                                 ; -> loc_67c306f
+67c2a00  add rdx,0x27
+67c2a04  mov rcx,rax
+67c2a07  lea rdi,[rsi+0x2E8]
+67c2a0e  call 0xE935700                                ; -> sub_e935700
+67c2a13  xorps xmm0,xmm0
+67c2a16  movups [rdi],xmm0
+67c2a19  mov qword ptr [rdi+0x10],0
+67c2a21  mov rcx,[rsi+0x2D0]
+67c2a28  test rcx,rcx
+67c2a2b  je short 0x67C2A76                            ; -> loc_67c2a76
+67c2a2d  mov rdx,[rsi+0x2E0]
+67c2a34  sub rdx,rcx
+67c2a37  cmp rdx,0x1000
+67c2a3e  jb short 0x67C2A5C                            ; -> loc_67c2a5c
+67c2a40  mov rax,[rcx-8]
+67c2a44  add rcx,0xFFFFFFFFFFFFFFF8
+67c2a48  sub rcx,rax
+67c2a4b  cmp rcx,0x20
+67c2a4f  jae 0x67C306F                                 ; -> loc_67c306f
+67c2a55  add rdx,0x27
+67c2a59  mov rcx,rax
+67c2a5c  lea rdi,[rsi+0x2D0]
+67c2a63  call 0xE935700                                ; -> sub_e935700
+67c2a68  xorps xmm0,xmm0
+67c2a6b  movups [rdi],xmm0
+67c2a6e  mov qword ptr [rdi+0x10],0
+67c2a76  mov rcx,[rsi+0x2B8]
+67c2a7d  test rcx,rcx
+67c2a80  je short 0x67C2ACB                            ; -> loc_67c2acb
+67c2a82  mov rdx,[rsi+0x2C8]
+67c2a89  sub rdx,rcx
+67c2a8c  cmp rdx,0x1000
+67c2a93  jb short 0x67C2AB1                            ; -> loc_67c2ab1
+67c2a95  mov rax,[rcx-8]
+67c2a99  add rcx,0xFFFFFFFFFFFFFFF8
+67c2a9d  sub rcx,rax
+67c2aa0  cmp rcx,0x20
+67c2aa4  jae 0x67C306F                                 ; -> loc_67c306f
+67c2aaa  add rdx,0x27
+67c2aae  mov rcx,rax
+67c2ab1  lea rdi,[rsi+0x2B8]
+67c2ab8  call 0xE935700                                ; -> sub_e935700
+67c2abd  xorps xmm0,xmm0
+67c2ac0  movups [rdi],xmm0
+67c2ac3  mov qword ptr [rdi+0x10],0
+67c2acb  mov rcx,[rsi+0x2A0]
+67c2ad2  test rcx,rcx
+67c2ad5  je short 0x67C2B20                            ; -> loc_67c2b20
+67c2ad7  mov rdx,[rsi+0x2B0]
+67c2ade  sub rdx,rcx
+67c2ae1  cmp rdx,0x1000
+67c2ae8  jb short 0x67C2B06                            ; -> loc_67c2b06
+67c2aea  mov rax,[rcx-8]
+67c2aee  add rcx,0xFFFFFFFFFFFFFFF8
+67c2af2  sub rcx,rax
+67c2af5  cmp rcx,0x20
+67c2af9  jae 0x67C306F                                 ; -> loc_67c306f
+67c2aff  add rdx,0x27
+67c2b03  mov rcx,rax
+67c2b06  lea rdi,[rsi+0x2A0]
+67c2b0d  call 0xE935700                                ; -> sub_e935700
+67c2b12  xorps xmm0,xmm0
+67c2b15  movups [rdi],xmm0
+67c2b18  mov qword ptr [rdi+0x10],0
+67c2b20  mov rcx,[rsi+0x288]
+67c2b27  test rcx,rcx
+67c2b2a  je short 0x67C2B75                            ; -> loc_67c2b75
+67c2b2c  mov rdx,[rsi+0x298]
+67c2b33  sub rdx,rcx
+67c2b36  cmp rdx,0x1000
+67c2b3d  jb short 0x67C2B5B                            ; -> loc_67c2b5b
+67c2b3f  mov rax,[rcx-8]
+67c2b43  add rcx,0xFFFFFFFFFFFFFFF8
+67c2b47  sub rcx,rax
+67c2b4a  cmp rcx,0x20
+67c2b4e  jae 0x67C306F                                 ; -> loc_67c306f
+67c2b54  add rdx,0x27
+67c2b58  mov rcx,rax
+67c2b5b  lea rdi,[rsi+0x288]
+67c2b62  call 0xE935700                                ; -> sub_e935700
+67c2b67  xorps xmm0,xmm0
+67c2b6a  movups [rdi],xmm0
+67c2b6d  mov qword ptr [rdi+0x10],0
+67c2b75  mov rcx,[rsi+0x270]
+67c2b7c  test rcx,rcx
+67c2b7f  je short 0x67C2BCA                            ; -> loc_67c2bca
+67c2b81  mov rdx,[rsi+0x280]
+67c2b88  sub rdx,rcx
+67c2b8b  cmp rdx,0x1000
+67c2b92  jb short 0x67C2BB0                            ; -> loc_67c2bb0
+67c2b94  mov rax,[rcx-8]
+67c2b98  add rcx,0xFFFFFFFFFFFFFFF8
+67c2b9c  sub rcx,rax
+67c2b9f  cmp rcx,0x20
+67c2ba3  jae 0x67C306F                                 ; -> loc_67c306f
+67c2ba9  add rdx,0x27
+67c2bad  mov rcx,rax
+67c2bb0  lea rdi,[rsi+0x270]
+67c2bb7  call 0xE935700                                ; -> sub_e935700
+67c2bbc  xorps xmm0,xmm0
+67c2bbf  movups [rdi],xmm0
+67c2bc2  mov qword ptr [rdi+0x10],0
+67c2bca  mov rcx,[rsi+0x258]
+67c2bd1  test rcx,rcx
+67c2bd4  je short 0x67C2C1F                            ; -> loc_67c2c1f
+67c2bd6  mov rdx,[rsi+0x268]
+67c2bdd  sub rdx,rcx
+67c2be0  cmp rdx,0x1000
+67c2be7  jb short 0x67C2C05                            ; -> loc_67c2c05
+67c2be9  mov rax,[rcx-8]
+67c2bed  add rcx,0xFFFFFFFFFFFFFFF8
+67c2bf1  sub rcx,rax
+67c2bf4  cmp rcx,0x20
+67c2bf8  jae 0x67C306F                                 ; -> loc_67c306f
+67c2bfe  add rdx,0x27
+67c2c02  mov rcx,rax
+67c2c05  lea rdi,[rsi+0x258]
+67c2c0c  call 0xE935700                                ; -> sub_e935700
+67c2c11  xorps xmm0,xmm0
+67c2c14  movups [rdi],xmm0
+67c2c17  mov qword ptr [rdi+0x10],0
+67c2c1f  mov rdi,[rsi+0x240]
+67c2c26  test rdi,rdi
+67c2c29  je short 0x67C2C9C                            ; -> loc_67c2c9c
+67c2c2b  lea rbx,[rsi+0x240]
+67c2c32  mov r14,[rsi+0x248]
+67c2c39  cmp rdi,r14
+67c2c3c  je short 0x67C2C57                            ; -> loc_67c2c57
+67c2c3e  xchg ax,ax
+67c2c40  mov rcx,rdi
+67c2c43  call 0x67B8030                                ; -> sub_67b8030
+67c2c48  add rdi,0xB00
+67c2c4f  cmp rdi,r14
+67c2c52  jne short 0x67C2C40                           ; -> loc_67c2c40
+67c2c54  mov rdi,[rbx]
+67c2c57  mov rdx,[rsi+0x250]
+67c2c5e  sub rdx,rdi
+67c2c61  cmp rdx,0x1000
+67c2c68  jb short 0x67C2C86                            ; -> loc_67c2c86
+67c2c6a  mov rax,[rdi-8]
+67c2c6e  add rdi,0xFFFFFFFFFFFFFFF8
+67c2c72  sub rdi,rax
+67c2c75  cmp rdi,0x20
+67c2c79  jae 0x67C306F                                 ; -> loc_67c306f
+67c2c7f  or rdx,0x27
+67c2c83  mov rdi,rax
+67c2c86  mov rcx,rdi
+67c2c89  call 0xE935700                                ; -> sub_e935700
+67c2c8e  xorps xmm0,xmm0
+67c2c91  movups [rbx],xmm0
+67c2c94  mov qword ptr [rbx+0x10],0
 #endif

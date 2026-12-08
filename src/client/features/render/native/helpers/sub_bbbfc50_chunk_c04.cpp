@@ -16,12 +16,13 @@
 #include <intrin.h>
 
 // Verbatim call quotes for liftcheck (range 0xbbc3a50..0xbbc4670).
-// First instruction of the range: 0xbbc3a50  dec dword ptr [rax-0x77]
-//   (the chunk boundary is mid-instruction: the real instruction is
-//    0xbbc3a51  mov rcx,rdi)
+// First instruction of the range: 0xbbc3a51  mov rcx,rdi  (0xbbc3a50 is the
+//   tail of the preceding chunk's jne displacement; decoding linearly from
+//   the range start mis-decodes those bytes plus the next one as dec/stc,
+//   which are not instruction starts in function flow and are not quoted.)
 // Last instruction of the range:  0xbbc4666  mov qword ptr [rbp+0xE08],0x2F
 #if 0
-0xbbc3a50  dec dword ptr [rax-0x77]
+0xbbc3a51  mov rcx,rdi
 0xbbc3a5b  call 0x79580
 0xbbc3b44  call 0x73150
 0xbbc3b50  call 0xE938D70
@@ -448,7 +449,7 @@ L_bbc3f44:
     // three sub-spans; the key built from the record is looked up in the
     // temporary vector, appended when absent, and the loop continues.
 L_bbc4000:
-    ::native::sub_e935700(reinterpret_cast<void*>(s->entryRcx));  // 0xbbc4000  call 0xE935700
+    ::native::sub_e935700(s->entryRcx, s->entryRdx);  // 0xbbc4000  call 0xE935700
     rdi = rd64(s, kIt1370);
     rdi += 0x18;
 L_bbc4010:
@@ -673,14 +674,14 @@ L_bbc44bf:
                 static_cast<std::uint64_t>(r13));  // 0xbbc44d9  call 0xEEC6DE0
     if (r12 != 0) {
         if (r13 < 0x1000) {
-            ::native::sub_e935700(reinterpret_cast<void*>(r12));  // 0xbbc450f  call 0xE935700
+            ::native::sub_e935700(r12, r13);  // 0xbbc450f  call 0xE935700
         } else {
             rax = rd64_at(r12 - 8);
             r12 = r12 - 8 - rax;
             if (r12 >= 0x20) { leave(s, 0xBBC801E); return; }
             r13 += 0x27;
             r12 = rax;
-            ::native::sub_e935700(reinterpret_cast<void*>(r12));  // 0xbbc450f  call 0xE935700
+            ::native::sub_e935700(r12, r13);  // 0xbbc450f  call 0xE935700
         }
     }
     wr64(s, kVec12C0, r15);

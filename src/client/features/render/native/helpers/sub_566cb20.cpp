@@ -113,7 +113,7 @@ L_0x566cbc8:
 
     rax = reinterpret_cast<uint64_t>(s->f70);                      // mov rax,[rsi+0x70]
     rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x68); // sub rax,[rsi+0x68]
-    rax >>= 3;                                                     // sar rax,3
+    rax = static_cast<std::uint64_t>(static_cast<std::int64_t>(rax) >> 3); // sar rax,3
     rdx_val = 0xAFEAFEAFEAFEAFEBULL;                               // mov rdx,0xAFEAFEAFEAFEAFEB
     rdx_val *= rax;                                                // imul rdx,rax
 
@@ -128,7 +128,7 @@ L_0x566cbc8:
 
     rax = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x88); // mov rax,[rsi+0x88]
     rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x80); // sub rax,[rsi+0x80]
-    rax >>= 3;                                                     // sar rax,3
+    rax = static_cast<std::uint64_t>(static_cast<std::int64_t>(rax) >> 3); // sar rax,3
     rdx_val = 0x2697CC8AEF46C0F7ULL;                               // mov rdx,0x2697CC8AEF46C0F7
     rdx_val *= rax;                                                // imul rdx,rax
 
@@ -144,7 +144,7 @@ L_0x566cbc8:
 
     rax = *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0xA0); // mov rax,[rsi+0xA0]
     rax -= *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(s) + 0x98); // sub rax,[rsi+0x98]
-    rax >>= 3;                                                     // sar rax,3
+    rax = static_cast<std::uint64_t>(static_cast<std::int64_t>(rax) >> 3); // sar rax,3
     rdx_val = 0xAF8AF8AF8AF8AF8BULL;                               // mov rdx,0xAF8AF8AF8AF8AF8B
     rdx_val *= rax;                                                // imul rdx,rax
 

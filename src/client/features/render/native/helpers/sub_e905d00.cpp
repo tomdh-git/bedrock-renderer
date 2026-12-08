@@ -37,7 +37,7 @@ static_assert(offsetof(sub_e905d00_rdx, b1b) == 0x1b, "sub_0xe905d00 rdx+0x1b fi
 #if 0
 #endif
 
-uintptr_t sub_e905d00(void* self) {
+uintptr_t sub_e905d00(void* self, void* buffer) {
     // 0xe905d00..0xe905eec: basic block 0
     // 0xe905d00  push rsi
     // 0xe905d01  push rdi
@@ -177,10 +177,10 @@ uintptr_t sub_e905d00(void* self) {
     // 0xe905eeb  ret
     // -> (fall-through / ret / end)
 
-    // The parameter is named `self` in the header placeholder but the first
-    // dereferenced register is rdx; in the x64 ABI rdx is the 3rd argument.
-    // The scaffold names the single declared parameter `self`, so alias it.
-    auto* a1 = reinterpret_cast<const sub_e905d00_rdx*>(self);
+    // The buffer pointer arrives in rdx (2nd x64 argument). `self` (rcx, 1st
+    // argument) is not dereferenced as a pointer by the function body; rcx is
+    // reused as a scratch register holding b1 and then the basis constant.
+    auto* a1 = reinterpret_cast<const sub_e905d00_rdx*>(buffer);
 
     uint64_t r8  = 0xCBF29CE484222325ULL;
     uint64_t rax = 0x100000001B3ULL;

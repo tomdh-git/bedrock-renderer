@@ -16,12 +16,12 @@ LIFT_FN(sub_bb4b400, "sub_bb4b400", 0xbb4b400, sub_bb4b400, nullptr);
 static_assert(offsetof(sub_bb4b400_rdx, data_ptr) == 0x0, "sub_0xbb4b400 rdx+0x0 field");
 static_assert(offsetof(sub_bb4b400_rdx, element_base) == 0x8, "sub_0xbb4b400 rdx+0x8 field");
 static_assert(offsetof(sub_bb4b400_r8, max_elements) == 0x0, "sub_0xbb4b400 r8+0x0 field");
-static_assert(offsetof(sub_bb4b400_r8, vtable) == 0x8, "sub_0xbb4b400 r8+0x8 field");
-static_assert(offsetof(sub_bb4b400_r8, unk_ptr1) == 0x10, "sub_0xbb4b400 r8+0x10 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_start) == 0x18, "sub_0xbb4b400 r8+0x18 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_current) == 0x20, "sub_0xbb4b400 r8+0x20 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_end) == 0x28, "sub_0xbb4b400 r8+0x28 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_capacity) == 0x30, "sub_0xbb4b400 r8+0x30 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_start) == 0x8, "sub_0xbb4b400 r8+0x8 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_current) == 0x10, "sub_0xbb4b400 r8+0x10 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_end) == 0x18, "sub_0xbb4b400 r8+0x18 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_start) == 0x20, "sub_0xbb4b400 r8+0x20 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_current) == 0x28, "sub_0xbb4b400 r8+0x28 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_capacity) == 0x30, "sub_0xbb4b400 r8+0x30 field");
 static_assert(offsetof(sub_bb4b400_r12, f0) == 0x0, "sub_0xbb4b400 r12+0x0 field");
 static_assert(offsetof(sub_bb4b400_r12, f10) == 0x10, "sub_0xbb4b400 r12+0x10 field");
 static_assert(offsetof(sub_bb4b400_r12, f18) == 0x18, "sub_0xbb4b400 r12+0x18 field");
@@ -99,11 +99,13 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     std::uint64_t buffer_capacity_local = 0;
     std::uint64_t allocated = 0;
     std::uint64_t src_element_ptr = 0;
-    std::uint64_t spill_area = 0;
+    // spill_area declared above as uintptr_t
     std::uint64_t src_element_plus_11C = 0;
 
     // Stack frame locals
-    std::uint8_t flag_f8 = 0;
+    std::uint8_t spill_buf[0x160] = {};
+    std::uintptr_t spill_area = reinterpret_cast<std::uintptr_t>(spill_buf);
+    std::uint8_t flag_f8 = 1; // placeholder, re-read from staging after sub_5667860
     std::uint8_t src_element_type = 0;
     std::uint32_t src_val32 = 0;
     std::uint64_t spill_qword2 = 0;
@@ -153,7 +155,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
 
     // 0xbb4b460..0xbb4b465: basic block 3
     L_0xbb4b460:;
-    sub_E935700(nullptr, nullptr, nullptr, nullptr);
+    sub_E935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);
 
     // 0xbb4b465..0xbb4b476: basic block 4
     L_0xbb4b465:;
@@ -168,13 +170,13 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         auto& src_elem = *reinterpret_cast<sub_bb4b400_r14*>(current_element);
         std::uint32_t max_elem = pass.max_elements;
         std::uint16_t src_max_instances = src_elem.fc;
-        if (src_max_instances > max_elem) {
-            pass.max_elements = src_max_instances;
+        if (src_max_instances > static_cast<std::uint16_t>(max_elem)) {
+            *reinterpret_cast<std::uint16_t*>(&pass.max_elements) = src_max_instances;
         }
         std::uint32_t instance_stride = src_elem.f118;
         r8 = static_cast<std::uint64_t>(instance_stride) << 8;
-        buffer_current_local = pass.buffer_current;
-        buffer_end_local = pass.buffer_capacity;
+        buffer_current_local = pass.temp_current;
+        buffer_end_local = pass.temp_capacity;
 
         if (buffer_current_local == buffer_end_local) {
             goto L_0xbb4b4c0;
@@ -186,9 +188,9 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     {
         auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(buffer_current_local);
         dst_elem.f0 = saved_r9;
-        dst_elem.f8 = r8;
+        *reinterpret_cast<std::uint16_t*>(buffer_current_local + 0x8) = static_cast<std::uint16_t>(r8);
         *reinterpret_cast<std::uint8_t*>(buffer_current_local + 0xA) = 1;
-        pass.buffer_current = buffer_current_local + 0x10;
+        pass.temp_current = buffer_current_local + 0x10;
     }
     goto L_0xbb4b63e;
 
@@ -199,8 +201,8 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b4c0..0xbb4b506: basic block 8
     L_0xbb4b4c0:;
     {
-        buffer_current_local = pass.buffer_current;
-        r13 = buffer_current_local - pass.buffer_start;
+        buffer_current_local = pass.temp_current;
+        r13 = buffer_current_local - pass.temp_start;
         rcx = static_cast<std::int64_t>(r13) >> 4;
         rsi = static_cast<std::uint64_t>(rcx) + 1;
         rax = static_cast<std::uint64_t>(rcx) >> 1;
@@ -296,11 +298,10 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     {
         auto& dst_elem = *reinterpret_cast<sub_bb4b400_r12*>(current_element + r13);
         dst_elem.f0 = saved_r9;
-        dst_elem.f8 = r8;
+        *reinterpret_cast<std::uint16_t*>(current_element + r13 + 0x8) = static_cast<std::uint16_t>(r8);
         *reinterpret_cast<std::uint8_t*>(current_element + r13 + 0xA) = 1;
 
-        buffer_current_local = pass.buffer_current;
-        if (buffer_current_local == pass.buffer_current) {
+        if (buffer_current_local == pass.temp_current) {
             goto L_0xbb4b5d5;
         }
     }
@@ -310,12 +311,12 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     {
         r13 = r13 + current_element;
         r13 = r13 + 0x10;
-        buffer_start_ptr = pass.buffer_start;
+        buffer_start_ptr = pass.temp_start;
         r8 = buffer_current_local - buffer_start_ptr;
         rcx = current_element;
-        sub_EEC6DE0(reinterpret_cast<void*>(rcx + r13), pass.buffer_start == 0 ? nullptr : reinterpret_cast<void*>(pass.buffer_start), r8);
+        sub_EEC6DE0(reinterpret_cast<void*>(rcx + r13), pass.temp_start == 0 ? nullptr : reinterpret_cast<void*>(pass.temp_start), r8);
 
-        buffer_current_local = pass.buffer_current;
+        buffer_current_local = pass.temp_current;
         r8 = buffer_current_local - buffer_current_local;
         rcx = r13;
         rdx = buffer_current_local;
@@ -324,16 +325,15 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b5d5..0xbb4b5e2: basic block 19
     L_0xbb4b5d5:;
     {
-        rdx = pass.buffer_start;
-        r13 = r13 - rdx;
-        rcx = current_element;
-        r8 = r13;
+        rdx = pass.temp_start;       // [rdi+0x20] = temp_start
+        rcx = current_element;       // r14 = new allocation
+        r8 = r13;                    // r13 = old_used (temp_current - temp_start)
     }
 
     // 0xbb4b5e2..0xbb4b5f0: basic block 20
     L_0xbb4b5e2:;
     sub_EEC6DE0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
-    buffer_start_local = pass.buffer_start;
+    buffer_start_local = pass.temp_start;
     if (buffer_start_local == 0) {
         goto L_0xbb4b621;
     }
@@ -341,8 +341,8 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b5f0..0xbb4b600: basic block 21
     L_0xbb4b5f0:;
     {
-        buffer_capacity_local = pass.buffer_capacity;
-        buffer_start_local = pass.buffer_start;
+        buffer_capacity_local = pass.temp_capacity;
+        buffer_start_local = pass.temp_start;
         rdx = buffer_capacity_local - buffer_start_local;
         if (rdx < 0x1000) {
             goto L_0xbb4b61c;
@@ -371,45 +371,46 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
 
     // 0xbb4b61c..0xbb4b621: basic block 24
     L_0xbb4b61c:;
-    sub_E935700(reinterpret_cast<void*>(original_ptr), nullptr, nullptr, nullptr);
+    sub_E935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);
 
     // 0xbb4b621..0xbb4b63e: basic block 25
     L_0xbb4b621:;
     {
-        pass.buffer_start = current_element;
+        pass.temp_start = current_element;
         rsi = rsi << 4;
         std::uintptr_t new_current = current_element + rsi;
-        pass.buffer_current = new_current;
+        pass.temp_current = new_current;
         r15 = r15 + current_element;
-        pass.buffer_capacity = r15;
+        pass.temp_capacity = r15;
         current_element = saved_r14_ptr;
     }
 
     // 0xbb4b63e..0xbb4b674: basic block 26
     L_0xbb4b63e:;
     {
-        spill_area = reinterpret_cast<std::uintptr_t>(&saved_r9) - 8;
         sub_5667860(reinterpret_cast<sub_5667860_state*>(spill_area), reinterpret_cast<const sub_5667860_state*>(current_element));
 
-        src_element_plus_11C = current_element + 0x11C;
-        src_element_ptr = src_element_plus_11C;
+        *reinterpret_cast<std::uint64_t*>(spill_area + 0x118) = current_element + 0x11C;   // [rbp+0x110] = current_element + 0x11C
+        *reinterpret_cast<std::uint8_t*>(spill_area + 0x120) = *reinterpret_cast<std::uint8_t*>(current_element + 0x13C);  // [rbp+0x118] = [current_element+0x13C]
+
+        src_element_ptr = spill_area + 0x118;   // = rbp+0x110: base for [rbp+0x110]-0x44/0x34 reads (spill_area+0xD4/+0xE4)
         src_element_type = *reinterpret_cast<std::uint8_t*>(current_element + 0x13C);
 
         buffer_current_local = pass.buffer_current;
-        buffer_end_local = pass.unk_ptr1;
+        buffer_end_local = pass.buffer_end;
 
         if (buffer_current_local == buffer_end_local) {
             goto L_0xbb4b9f0;
         }
 
         dest_elem_ptr = reinterpret_cast<sub_bb4b400_r12*>(buffer_current_local);
-        dest_elem_ptr->f10 = saved_r9;
+        dest_elem_ptr->f10 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x10);
         spill_data = *reinterpret_cast<__m128*>(spill_area);
         *reinterpret_cast<__m128*>(&dest_elem_ptr->f0) = spill_data;
 
-        src_floats = reinterpret_cast<float*>(&saved_r9 + 2);
+        src_floats = reinterpret_cast<float*>(spill_area + 0x18);
         dst_floats = &dest_elem_ptr->f18;
-        for (int idx = 0; idx < 44; ++idx) {
+        for (int idx = 0; idx < 47; ++idx) {
             dst_floats[idx] = src_floats[idx];
         }
 
@@ -421,7 +422,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
 
         dest_elem_ptr->f100 = 0;
 
-        if (flag_f8 != 1) {
+        if (*reinterpret_cast<std::uint8_t*>(spill_area + 0x100) != 1) {
             goto L_0xbb4b99d;
         }
 
@@ -429,11 +430,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         L_0xbb4b963:;
         {
             spill_qword2 = 0;
-            *reinterpret_cast<__m128*>(&pass) = saved_xmm6;
-
-            dest_elem_ptr->fe8[0] = *reinterpret_cast<std::uint64_t*>(&spill_xmm);
-            dest_elem_ptr->fe8[1] = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&spill_xmm) + 8);
-            dest_elem_ptr->ff8 = spill_qword2;
+            dest_elem_ptr->fe8[0] = *reinterpret_cast<std::uint64_t*>(spill_area + 0xe8);
+            dest_elem_ptr->fe8[1] = *reinterpret_cast<std::uint64_t*>(spill_area + 0xf0);
+            *reinterpret_cast<__m128*>(spill_area + 0xe8) = saved_xmm6;
+            dest_elem_ptr->ff8 = *reinterpret_cast<std::uint64_t*>(spill_area + 0xf8);
+            *reinterpret_cast<std::uint64_t*>(spill_area + 0xf8) = 0;
             dest_elem_ptr->f100 = 1;
         }
 
@@ -443,19 +444,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b99d..0xbb4b9e7: basic block 29
     L_0xbb4b99d:;
     {
-        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 8);
-        dest_elem_ptr->f108 = static_cast<std::uint8_t>(val1);
-
-        val2 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x10);
-        dest_elem_ptr->f118 = val2;
-
-        dest_elem_ptr->f118 = src_element_ptr;
-
-        dest_elem_ptr->f120 = src_element_type;
+        dest_elem_ptr->f110 = *reinterpret_cast<std::uint32_t*>(spill_area + 0x110);
+        dest_elem_ptr->f108 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x108);
+        dest_elem_ptr->f118 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x118);
+        dest_elem_ptr->f120 = *reinterpret_cast<std::uint8_t*>(spill_area + 0x120);
 
         pass.buffer_current = pass.buffer_current + 0x128;
 
-        if (flag_f8 != 1) {
+        if (*reinterpret_cast<std::uint8_t*>(spill_area + 0x100) != 1) {
             goto L_0xbb4b465;
         }
     }
@@ -471,7 +467,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4b9f0..0xbb4ba4d: basic block 32
     L_0xbb4b9f0:;
     {
-        r13 = buffer_current_local - reinterpret_cast<std::uintptr_t>(&pass.vtable);
+        r13 = buffer_current_local - reinterpret_cast<std::uintptr_t>(&pass.buffer_start);
         rax = r13;
         rax = static_cast<std::int64_t>(rax) >> 3;
         rcx = 0x14C1BACF914C1BADull;
@@ -519,6 +515,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         void* allocator_vtable = *reinterpret_cast<void**>(allocator_obj);
         alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]);
         allocated = reinterpret_cast<std::uint64_t>(alloc_fn(allocator_obj, r14));
+        r15 = allocated;
         current_element = allocated;
 
         if (allocated == 0) {
@@ -543,7 +540,8 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         void* allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
         void* allocator_vtable = *reinterpret_cast<void**>(allocator_obj);
         alloc_fn = reinterpret_cast<AllocFn>(reinterpret_cast<std::uint64_t*>(allocator_vtable)[1]);
-        allocated = reinterpret_cast<std::uint64_t>(alloc_fn(allocator_obj, r15));
+        allocated = reinterpret_cast<std::uint64_t>(alloc_fn(allocator_obj, rdx));
+        r15 = allocated;
         current_element = allocated;
 
         if (allocated != 0) {
@@ -566,15 +564,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         rax = dest_base;
         rdx = dest_base + 0x128;
         dest_elem_ptr = reinterpret_cast<sub_bb4b400_r12*>(dest_base);
-        rcx = saved_r9;
-        dest_elem_ptr->f10 = rcx;
+        dest_elem_ptr->f10 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x10);
 
         spill_data = *reinterpret_cast<__m128*>(spill_area);
         *reinterpret_cast<__m128*>(&dest_elem_ptr->f0) = spill_data;
 
-        src_floats = reinterpret_cast<float*>(&saved_r9 + 2);
+        src_floats = reinterpret_cast<float*>(spill_area + 0x18);
         dst_floats = &dest_elem_ptr->f18;
-        for (int idx = 0; idx < 44; ++idx) {
+        for (int idx = 0; idx < 47; ++idx) {
             dst_floats[idx] = src_floats[idx];
         }
 
@@ -586,7 +583,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
 
         dest_elem_ptr->f100 = 0;
 
-        if (flag_f8 != 1) {
+        if (*reinterpret_cast<std::uint8_t*>(spill_area + 0x100) != 1) {
             goto L_0xbb4be1f;
         }
 
@@ -594,11 +591,11 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
         L_0xbb4bdea:;
         {
             spill_qword2 = 0;
-            *reinterpret_cast<__m128*>(&pass) = saved_xmm6;
-
-            dest_elem_ptr->fe8[0] = *reinterpret_cast<std::uint64_t*>(&spill_xmm);
-            dest_elem_ptr->fe8[1] = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&spill_xmm) + 8);
-            dest_elem_ptr->ff8 = spill_qword2;
+            dest_elem_ptr->fe8[0] = *reinterpret_cast<std::uint64_t*>(spill_area + 0xe8);
+            dest_elem_ptr->fe8[1] = *reinterpret_cast<std::uint64_t*>(spill_area + 0xf0);
+            *reinterpret_cast<__m128*>(spill_area + 0xe8) = saved_xmm6;
+            dest_elem_ptr->ff8 = *reinterpret_cast<std::uint64_t*>(spill_area + 0xf8);
+            *reinterpret_cast<std::uint64_t*>(spill_area + 0xf8) = 0;
             dest_elem_ptr->f100 = 1;
         }
     }
@@ -606,20 +603,14 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4be1f..0xbb4be63: basic block 42
     L_0xbb4be1f:;
     {
-        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 8);
-        dest_elem_ptr->f110 = static_cast<std::uint8_t>(val1);
+        dest_elem_ptr->f110 = *reinterpret_cast<std::uint32_t*>(spill_area + 0x110);
+        dest_elem_ptr->f108 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x108);
+        dest_elem_ptr->f118 = *reinterpret_cast<std::uint64_t*>(spill_area + 0x118);
+        dest_elem_ptr->f120 = *reinterpret_cast<std::uint8_t*>(spill_area + 0x120);
 
-        val2 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) - 0x10);
-        dest_elem_ptr->f118 = val2;
-
-        dest_elem_ptr->f118 = src_element_ptr;
-
-        val1 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(&src_element_ptr) + 8);
-        dest_elem_ptr->f120 = static_cast<std::uint8_t>(val1);
-
-        r14 = pass.vtable;
+        r14 = pass.buffer_start;
         buffer_current_local = pass.buffer_current;
-        if (buffer_current_local == pass.vtable) {
+        if (buffer_current_local == pass.buffer_start) {
             goto L_0xbb4bf3a;
         }
     }
@@ -627,7 +618,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4be63..0xbb4be7a: basic block 43
     L_0xbb4be63:;
     {
-        if (pass.vtable == buffer_current_local) {
+        if (pass.buffer_start == buffer_current_local) {
             goto L_0xbb4bec4;
         }
     }
@@ -689,7 +680,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bf3a..0xbb4bf51: basic block 51
     L_0xbb4bf3a:;
     {
-        if (pass.vtable == buffer_current_local) {
+        if (pass.buffer_start == buffer_current_local) {
             goto L_0xbb4bfa6;
         }
     }
@@ -716,7 +707,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfa6..0xbb4bfbe: basic block 54
     L_0xbb4bfa6:;
     {
-        r14 = pass.vtable;
+        r14 = pass.buffer_start;
         if (r14 == 0) {
             goto L_0xbb4c075;
         }
@@ -742,9 +733,10 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4bfd0..0xbb4bfe3: basic block 58
     L_0xbb4bfd0:;
     {
-        sub_E935700(nullptr, nullptr, nullptr, nullptr);
-        *reinterpret_cast<__m128*>(&dest_elem_ptr->f0) = _mm_setzero_ps();
-        dest_elem_ptr->f10 = 0;
+        sub_E935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), nullptr, nullptr);
+        std::uintptr_t zero_target = r14 + 0xE8;
+        *reinterpret_cast<__m128*>(zero_target) = _mm_setzero_ps();
+        *reinterpret_cast<std::uint64_t*>(zero_target + 0x10) = 0;
     }
 
     // 0xbb4bfe3..0xbb4bfef: basic block 59
@@ -808,13 +800,13 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c03a..0xbb4c041: basic block 65
     L_0xbb4c03a:;
     {
-        r14 = pass.vtable;
+        r14 = pass.buffer_start;
     }
 
     // 0xbb4c041..0xbb4c051: basic block 66
     L_0xbb4c041:;
     {
-        buffer_end_local = pass.buffer_start;
+        buffer_end_local = pass.buffer_end;
         rdx = buffer_end_local - r14;
         if (rdx < 0x1000) {
             goto L_0xbb4c06d;
@@ -842,21 +834,21 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
 
     // 0xbb4c06d..0xbb4c075: basic block 69
     L_0xbb4c06d:;
-    sub_E935700(reinterpret_cast<void*>(r14), nullptr, nullptr, nullptr);
+    sub_E935700(reinterpret_cast<void*>(r14), reinterpret_cast<void*>(rdx), nullptr, nullptr);
 
     // 0xbb4c075..0xbb4c0af: basic block 70
     L_0xbb4c075:;
     {
-        pass.vtable = r15;
+        pass.buffer_start = r15;
         rax = rsi * 0x128;
         rax = rax + r15;
-        pass.unk_ptr1 = rax;
+        pass.buffer_current = rax;
         rax = rdx + r15;
-        pass.buffer_start = rax;
-        sub_BC024D0(reinterpret_cast<void*>(&pass.vtable));
+        pass.buffer_end = rax;
+        sub_BC024D0(reinterpret_cast<void*>(&pass.buffer_start));
         current_element = saved_r14_ptr;
 
-        if (flag_f8 != 1) {
+        if (*reinterpret_cast<std::uint8_t*>(spill_area + 0x100) != 1) {
             goto L_0xbb4b465;
         }
     }
@@ -864,7 +856,7 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0af..0xbb4c0bf: basic block 71
     L_0xbb4c0af:;
     {
-        if (*reinterpret_cast<std::uint64_t*>(&pass) == 0) {
+        if (*reinterpret_cast<std::uint64_t*>(spill_area + 0xe8) == 0) {
             goto L_0xbb4b465;
         }
     }
@@ -872,7 +864,9 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c0bf..0xbb4c0d6: basic block 72
     L_0xbb4c0bf:;
     {
-        rdx = spill_qword2 - rcx;
+        rcx = *reinterpret_cast<std::uint64_t*>(spill_area + 0xe8);
+        rdx = *reinterpret_cast<std::uint64_t*>(spill_area + 0xf8);
+        rdx = rdx - rcx;
         if (rdx < 0x1000) {
             goto L_0xbb4b460;
         }
@@ -935,7 +929,6 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
     // 0xbb4c149..0xbb4c150: basic block 80
     L_0xbb4c149:;
     sub_75740();
-    __debugbreak();
 
     return 0;
 }

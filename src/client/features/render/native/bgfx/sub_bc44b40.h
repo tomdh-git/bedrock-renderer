@@ -56,7 +56,7 @@ static_assert(offsetof(FbSlot41Dst, mField38) == 0x40, "sub_bc44b40 writes dst+0
 static_assert(offsetof(FbSlot41Dst, mField3C) == 0x44, "sub_bc44b40 writes dst+0x44");
 static_assert(offsetof(FbSlot41Dst, mField48) == 0x48, "sub_bc44b40 writes dst+0x48");
 
-// sub_bc44b40(dst = rcx, tag = rdx low byte, src = r8, extra = r9) -> dst (rax)
-FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint8_t tag, const FbSlot41Src* src, void* extra);
+// sub_bc44b40(dst = rcx, tag = rdx (full 32-bit), src = r8, extra = r9) -> dst (rax)
+FbSlot41Dst* sub_bc44b40(FbSlot41Dst* dst, uint32_t tag, const FbSlot41Src* src, void* extra);
 
 } // namespace native::bgfx

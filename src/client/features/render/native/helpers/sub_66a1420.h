@@ -132,6 +132,6 @@ static_assert(offsetof(sub_66a1420_rsp, f80) == 0x80, "sub_0x66a1420 rsp+0x80 fi
 static_assert(sizeof(sub_66a1420_rsp) >= 0x81, "sub_0x66a1420 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI): self=rcx, a1=rdx, a2=r8. Returns void (no value set on any return path).
-void sub_66a1420(void* self, void* a1, void* a2);
+void sub_66a1420(void* self, void* a1, void* a2, void* a3);
 
 } // namespace native::helpers

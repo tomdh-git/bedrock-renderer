@@ -22,8 +22,8 @@ struct sub_e905990_frame {
     std::uint8_t pad0x00[0x20];                    // +0x00..0x1F
     std::uint8_t callParam_flag;                   // +0x20: W (0xe905c7e) - passed as byte param to sub_bc74a80
     std::uint8_t pad0x21[0xF];                     // +0x21..0x2F
-    TextureRegionEntry entries[16];                // +0x30..0x8F: 16 entries of {value, type} (0xe9059f3, 0xe905a1d, 0xe905c83)
-    std::uint8_t pad0x90[0x8];                     // +0x90..0x97
+    TextureRegionEntry entries[17];                // +0x30..0x95: 17 entries of {value, type} (0xe9059f3, 0xe905a1d, 0xe905c83)
+    std::uint8_t pad0x96[0x2];                     // +0x96..0x97
     std::uint64_t stackCookie;                     // +0x98: R/W (0xe9059a5, 0xe905c93, 0xe905cc9)
 };
 #pragma pack(pop)

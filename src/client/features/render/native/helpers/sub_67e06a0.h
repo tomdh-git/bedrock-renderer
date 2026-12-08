@@ -66,7 +66,7 @@ static_assert(offsetof(StackFrameSentinel, sentinel) == 0x0, "sub_0x67e06a0 rbp+
 static_assert(sizeof(StackFrameSentinel) >= 0x8, "sub_0x67e06a0 rbp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI) - exact argument and return types from disassembly:
-// rcx = this (ItemGroup*), returns this in rax.
-ItemGroup* sub_67e06a0(ItemGroup* self);
+// rcx = this (ItemGroup*), rdx = initArg (context/config), returns this in rax.
+ItemGroup* sub_67e06a0(ItemGroup* self, uint64_t initArg);
 
 } // namespace native::helpers

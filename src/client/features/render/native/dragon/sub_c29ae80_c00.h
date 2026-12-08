@@ -114,15 +114,9 @@ void sub_eec6ec0(void* a0, void* a1, void* a2);
 // Two shapes occur in this chunk:
 //   alloc:   RAX = vtable[1](allocator), RCX = allocator, RDX = size -> returns pointer
 //   vtable:  RAX = vtable[N](object), RCX = object -> returns void
+// Definitions of heap_alloc/vtable_call live in sub_c29ae80.h (included by the cpp).
 using alloc_fn_t = void* (*)(void* allocator, std::uintptr_t size);
 using vtable_fn_t = void(void* obj);
-
-inline void* heap_alloc(void* allocator, std::uintptr_t size, void* rax_fn) {
-    return reinterpret_cast<alloc_fn_t>(rax_fn)(allocator, size);
-}
-inline void vtable_call(void* obj, void* rax_fn) {
-    reinterpret_cast<vtable_fn_t*>(rax_fn)(obj);
-}
 
 // Signature of the assembled function (declaration only; body is chunk 1 of 2).
 extern "C" void sub_c29ae80(void* a0, void* a1);

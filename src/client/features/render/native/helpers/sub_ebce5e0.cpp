@@ -1,4 +1,4 @@
-// LIFT 0xebce5e0 size 0x8 1.26.62.01 sub_ebce5e0
+// LIFT 0xebce5e0 size 0x21 1.26.62.01 sub_ebce5e0
 #include "sub_ebce5e0.h"
 #include "client/features/render/native/Lift.h"
 

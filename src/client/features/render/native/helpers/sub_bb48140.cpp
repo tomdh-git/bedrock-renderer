@@ -63,7 +63,7 @@ L_0xbb48140:
         uint32_t ecxv = native::gameData<std::uint32_t>(0x128767C8);
         uintptr_t gs58 = __readgsqword(0x58);
         uintptr_t cookie_entry = *reinterpret_cast<uintptr_t*>(gs58 + ecxv * 8);
-        if (eax > *reinterpret_cast<uint32_t*>(cookie_entry + 4))
+        if ((std::int32_t)eax > *reinterpret_cast<std::int32_t*>(cookie_entry + 4))
             goto L_0xbb484d0;
     }
     goto L_0xbb4818e;
@@ -75,7 +75,7 @@ L_0xbb4818e:
         uint32_t ecxv = native::gameData<std::uint32_t>(0x128767C8);
         uintptr_t gs58 = __readgsqword(0x58);
         uintptr_t cookie_entry = *reinterpret_cast<uintptr_t*>(gs58 + ecxv * 8);
-        if (eax > *reinterpret_cast<uint32_t*>(cookie_entry + 4))
+        if ((std::int32_t)eax > *reinterpret_cast<std::int32_t*>(cookie_entry + 4))
             goto L_0xbb48536;
     }
     goto L_0xbb481b3;

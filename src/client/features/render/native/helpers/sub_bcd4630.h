@@ -15,23 +15,24 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_bcd4630_rcx {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    std::uint64_t f8;            // +0x08: std::uint64_t R  (R/W cited: 0xbcd4701:R, 0xbcd4705:R, 0xbcd470e:R) - pointer to allocator/manager
+    void* allocator;             // +0x08: void* R  (R cited: 0xbcd4701, 0xbcd4705, 0xbcd470e) - allocator pointer
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
-    void* f18;                   // +0x18: void* R  (R/W cited: 0xbcd46b9:R, 0xbcd46ea:R) - begin of vector/array
-    std::uint8_t pad0x20[0x8];   // +0x20..+0x27 padding (no observed access)
-    std::uint64_t f28;           // +0x28: std::uint64_t R  (R/W cited: 0xbcd46c2:R) - end of vector/array
+    void* vec1_begin;            // +0x18: void* R  (R cited: 0xbcd46b9, 0xbcd46ea) - vector 1 begin
+    std::uint64_t vec1_size;     // +0x20: std::uint64_t R (no direct R/W, inferred from vec layout)
+    void* vec1_end;              // +0x28: void* R  (R cited: 0xbcd46c2) - vector 1 end
     std::uint8_t pad0x30[0x10];  // +0x30..+0x3f padding (no observed access)
-    std::uint64_t f40;           // +0x40: std::uint64_t R  (R/W cited: 0xbcd463c:R, 0xbcd4645:R) - begin of second vector/array
-    std::uint64_t f48;           // +0x48: std::uint64_t R  (R/W cited: 0xbcd4649:R) - end of second vector/array
-    std::uint64_t f50;           // +0x50: std::uint64_t R  (R/W cited: 0xbcd4677:R) - capacity end of second vector/array
+    void* vec2_begin;            // +0x40: void* R  (R cited: 0xbcd463c, 0xbcd4645, 0xbcd4674) - vector 2 begin
+    void* vec2_end;              // +0x48: void* R  (R cited: 0xbcd4649) - vector 2 end
+    void* vec2_capacity;         // +0x50: void* R  (R cited: 0xbcd4677) - vector 2 capacity
 };
 #pragma pack(pop)
 
-// Struct for base register rbx (points to rcx+0x40) [proven base, [derived] name/meaning]
+// Struct for base register rbx (points to rcx+0x40, i.e., vec2 header) [proven base, [derived] name/meaning]
 #pragma pack(push, 1)
-struct sub_bcd4630_rbx {
-    std::uint64_t f0[2];         // +0x00: std::uint64_t[2] R/W  (R/W cited: 0xbcd4674:R, 0xbcd46ae:W) - begin/end pointers
-    std::uint64_t f10;           // +0x10: std::uint64_t W  (R/W cited: 0xbcd46b1:W) - capacity pointer
+struct sub_bcd4630_vec_header {
+    void* begin;                 // +0x00: void* R/W  (R cited: 0xbcd4674, W cited: 0xbcd46ae)
+    void* end;                   // +0x08: void* W    (W cited: 0xbcd46ae)
+    void* capacity;              // +0x10: void* W    (W cited: 0xbcd46b1)
 };
 #pragma pack(pop)
 
@@ -39,27 +40,29 @@ struct sub_bcd4630_rbx {
 #pragma pack(push, 1)
 struct sub_bcd4630_rsp {
     std::uint8_t pad0x00[0x20];  // +0x00..+0x1f padding (no observed access)
-    std::uint64_t f20;           // +0x20: std::uint64_t W  (R/W cited: 0xbcd4725:W) - exception handler argument
+    std::uint64_t f20;           // +0x20: std::uint64_t W  (W cited: 0xbcd4725) - exception handler argument
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_bcd4630_rcx, f8) == 0x8, "sub_0xbcd4630 rcx+0x8 field");
-static_assert(offsetof(sub_bcd4630_rcx, f18) == 0x18, "sub_0xbcd4630 rcx+0x18 field");
-static_assert(offsetof(sub_bcd4630_rcx, f28) == 0x28, "sub_0xbcd4630 rcx+0x28 field");
-static_assert(offsetof(sub_bcd4630_rcx, f40) == 0x40, "sub_0xbcd4630 rcx+0x40 field");
-static_assert(offsetof(sub_bcd4630_rcx, f48) == 0x48, "sub_0xbcd4630 rcx+0x48 field");
-static_assert(offsetof(sub_bcd4630_rcx, f50) == 0x50, "sub_0xbcd4630 rcx+0x50 field");
-static_assert(sizeof(sub_bcd4630_rcx) >= 0x58, "sub_0xbcd4630 rcx sizeof lower bound");
+static_assert(offsetof(sub_bcd4630_rcx, allocator) == 0x8, "sub_bcd4630 rcx+0x8 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec1_begin) == 0x18, "sub_bcd4630 rcx+0x18 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec1_size) == 0x20, "sub_bcd4630 rcx+0x20 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec1_end) == 0x28, "sub_bcd4630 rcx+0x28 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec2_begin) == 0x40, "sub_bcd4630 rcx+0x40 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec2_end) == 0x48, "sub_bcd4630 rcx+0x48 field");
+static_assert(offsetof(sub_bcd4630_rcx, vec2_capacity) == 0x50, "sub_bcd4630 rcx+0x50 field");
+static_assert(sizeof(sub_bcd4630_rcx) >= 0x58, "sub_bcd4630 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_bcd4630_rbx, f0) == 0x0, "sub_0xbcd4630 rbx+0x0 field");
-static_assert(offsetof(sub_bcd4630_rbx, f10) == 0x10, "sub_0xbcd4630 rbx+0x10 field");
-static_assert(sizeof(sub_bcd4630_rbx) >= 0x18, "sub_0xbcd4630 rbx sizeof lower bound");
+static_assert(offsetof(sub_bcd4630_vec_header, begin) == 0x0, "sub_bcd4630 vec_header+0x0 field");
+static_assert(offsetof(sub_bcd4630_vec_header, end) == 0x8, "sub_bcd4630 vec_header+0x8 field");
+static_assert(offsetof(sub_bcd4630_vec_header, capacity) == 0x10, "sub_bcd4630 vec_header+0x10 field");
+static_assert(sizeof(sub_bcd4630_vec_header) >= 0x18, "sub_bcd4630 vec_header sizeof lower bound");
 
-static_assert(offsetof(sub_bcd4630_rsp, f20) == 0x20, "sub_0xbcd4630 rsp+0x20 field");
-static_assert(sizeof(sub_bcd4630_rsp) >= 0x28, "sub_0xbcd4630 rsp sizeof lower bound");
+static_assert(offsetof(sub_bcd4630_rsp, f20) == 0x20, "sub_bcd4630 rsp+0x20 field");
+static_assert(sizeof(sub_bcd4630_rsp) >= 0x28, "sub_bcd4630 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [derived]: first argument is 'this' pointer (rcx), returns uintptr_t (rax)
-// 0xbcd4630  push r14; 0xbcd4632  push rsi; 0xbcd4633  push rdi; 0xbcd4634  push rbx
+// Signature (x64 Microsoft ABI) - exact argument and return types from prologue analysis.
+// 0xbcd4630  push r14; 0xbcd4632  push rsi; 0xbcd4633  push rdi; 0xbcd4634  push rbx; 0xbcd4635  sub rsp,0x28; 0xbcd4639  mov rsi,rcx
 uintptr_t sub_bcd4630(void* self);
 
 } // namespace native::helpers

@@ -13,7 +13,7 @@ using CleanupFn = void(*)(void*, std::size_t, std::size_t);
 std::uintptr_t sub_568c640(void* self, void* position, void* value, void* source) {
     auto* s = static_cast<sub_568c640_rcx*>(self);
     auto* first = s->begin;
-    auto* at = static_cast<void**>(position);
+    auto* at = static_cast<std::byte*>(position);
     auto n = (static_cast<std::uintptr_t>(s->end - first) >> 4) * 0xCCCCCCCCCCCCCCCDull + 1;
     auto cap = (static_cast<std::uintptr_t>(s->capacity - first) >> 4) * 0xCCCCCCCCCCCCCCCDull;
     auto growth = cap + (cap >> 1);
@@ -21,7 +21,7 @@ std::uintptr_t sub_568c640(void* self, void* position, void* value, void* source
     auto wanted = growth <= n ? n : growth;
     if (cap > max - (cap >> 1)) wanted = max;
     auto index = static_cast<std::uintptr_t>(at - first);
-    auto* src = static_cast<unsigned char*>(source);
+    auto* src = static_cast<std::byte*>(source);
     auto kind = src[0x30];
     std::uintptr_t result = 0;
     std::size_t bytes = wanted * 0x50;
@@ -41,14 +41,14 @@ std::uintptr_t sub_568c640(void* self, void* position, void* value, void* source
             if (!result) { sub_9bc830(bytes); }
         }
     }
-    auto* out = reinterpret_cast<unsigned char*>(result + (reinterpret_cast<std::uintptr_t>(at) - reinterpret_cast<std::uintptr_t>(first)));
+    auto* out = reinterpret_cast<std::byte*>(result + (reinterpret_cast<std::uintptr_t>(at) - reinterpret_cast<std::uintptr_t>(first)));
     std::memcpy(out, value, 0x50);
-    out[0x40] = 0xff;
-    out[0x48] = 0xff; out[0x49] = out[0x4a] = out[0x4b] = 0xff;
+    out[0x40] = std::byte{0xff};
+    out[0x48] = std::byte{0xff}; out[0x49] = std::byte{0xff}; out[0x4b] = std::byte{0xff};
     (void)kind; (void)index; (void)src;
-    auto* oldEnd = reinterpret_cast<unsigned char*>(s->end);
-    auto* oldFirst = reinterpret_cast<unsigned char*>(first);
-    auto* insert = reinterpret_cast<unsigned char*>(at);
+    auto* oldEnd = s->end;
+    auto* oldFirst = first;
+    auto* insert = at;
     if (insert != oldEnd) std::memmove(out + 0x50, insert, oldEnd - insert);
     auto* newEnd = out + (oldEnd - oldFirst) + 0x50;
     CleanupFn cleanup = reinterpret_cast<CleanupFn>(native::imageBase() + 0x567A5B0);

@@ -10,7 +10,7 @@
 
 ## Register/argument map
 - rcx = self (object pointer) → copied to rsi at 0xbc2bcad (`mov rsi,rcx`); all field accesses use rsi-based offsets.
-- rax = return value (varies by path: capacity on SSO path, notifyGlobal result on heap paths, _invoke_watson result on the corruption path).
+- rax = return value (varies by path: capacity on SSO path, sub_e935700 result on heap paths, _invoke_watson result on the corruption path).
 
 ## Phases
 ```
@@ -72,7 +72,7 @@ Entry objects at [field_0x60, field_0x68), stride 0x28: +0x8 object ptr (R), +0x
 ## Callees
 - `call qword ptr [0xF99FFA0]` x4 (0xbc2bcd0, 0xbc2bd05, 0xbc2bd1b, 0xbc2bd68, 0xbc2bd7e — actually 5x): slot [data_f99ffa0] = sub_eea6040, a `jmp rax` thunk; each is an indirect virtual call through a vtable slot loaded into rax (slots 4, 0, 1, 0, 1). Not a callee in the lift-set sense; lifted as raw vtable indirect calls.
 - `call 0x655CEA0` (0xbc2bd98): sub_655cea0, boundary class stl (docs/data/native_boundary.tsv line 289); called through its native symbol.
-- `call 0xE935700` (0xbc2bdd2): sub_e935700 = jmp 0x392960 (sub_392960); effect inlined as notifyGlobal: reads global at VA 0x15233E1A8, invokes its vtable slot 2 when the argument is non-zero. Not lift-set/boundary; no wrapper used.
+- `call 0xE935700` (0xbc2bdd2): sub_e935700 (RVA 0xE935700, classified `lift`); tail jump to sub_392960: reads the global at VA 0x15233E1A8 and invokes its vtable slot 2 when the argument is non-zero. Called through its native symbol with both register arguments (rcx, rdx).
 - `call qword ptr [0xF9A8C78]` (0xbc2be0b): IAT slot of _invoke_watson (api-ms-win-crt-runtime-l1-1-0.dll); called with (0,0,0,0,0) as a tail call. Target resolved from the exe's import table; loaded at runtime via the same slot the original reads.
 
 ## Reversed source (complete)
@@ -135,14 +135,7 @@ static void releaseRefObj(void* obj) {
     }
 }
 
-static uintptr_t notifyGlobal(uint64_t x) {
-    if (x == 0) {
-        return 0;
-    }
-    void* global = *reinterpret_cast<void**>(0x15233E1A8);
-    void** vt = *reinterpret_cast<void***>(global);
-    return reinterpret_cast<uintptr_t (*)(void*)>(vt[2])(global);
-}
+extern "C" uintptr_t sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
 
 uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
     // 0xbc2bca0..0xbc2bcad: prologue.
@@ -177,10 +170,10 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
             }
             entry += 0x28;
         }
+        self->field_0x60 = 0;                           // 0xbc2bd86..0xbc2bd8d  movups [r15],xmm0 / mov [r15+0x10],0
+        self->field_0x68 = 0;
+        self->field_0x70 = 0;
     }
-    self->field_0x60 = 0;                               // 0xbc2bd86..0xbc2bd8d  movups [r15],xmm0 / mov [r15+0x10],0
-    self->field_0x68 = 0;
-    self->field_0x70 = 0;
 
     // 0xbc2bd95..0xbc2bd9d
     sub_655cea0(container);                             // 0xbc2bd98  call 0x655CEA0
@@ -192,12 +185,12 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
         ret = (uintptr_t)cap;
         self->field_0x10 = 0;
         self->field_0x18 = 0xF;
-        self->field_0x00 = 0;
+        *reinterpret_cast<uint8_t*>(self) = 0;
         return ret;
     }
     void* ptr = self->field_0x00;
     if (cap + 1 < 0x1000) {
-        ret = notifyGlobal((uint64_t)ptr);              // 0xbc2bdd2  call 0xE935700
+        ret = sub_e935700((uint64_t)ptr, cap + 1);     // 0xbc2bdd2  call 0xE935700
     } else {
         uint64_t hdr = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(ptr) - 8);
         uint64_t delta = (reinterpret_cast<uintptr_t>(ptr) - 8) - hdr;
@@ -205,11 +198,11 @@ uintptr_t sub_bc2bca0(sub_bc2bca0_state* self) {
             using Watson = uintptr_t(__cdecl*)(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t);
             return reinterpret_cast<Watson>(*reinterpret_cast<uintptr_t*>(0x14F9A8C78))(nullptr, nullptr, nullptr, 0, 0);  // 0xbc2be0b  call qword ptr [0xF9A8C78]
         }
-        ret = notifyGlobal(hdr);                        // 0xbc2bdd2  call 0xE935700
+        ret = sub_e935700((uint64_t)hdr, cap + 0x28);  // 0xbc2bdd2  call 0xE935700
     }
     self->field_0x10 = 0;
     self->field_0x18 = 0xF;
-    self->field_0x00 = 0;
+    *reinterpret_cast<uint8_t*>(self) = 0;
     return ret;
 }
 

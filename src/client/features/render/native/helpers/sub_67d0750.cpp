@@ -32,6 +32,8 @@ LIFT_FN(sub_67d0750, "sub_67d0750", 0x67d0750, sub_67d0750, nullptr);
 // Copy/move-assignment of a variant-like value. a0 (rcx) is the destination, a1 (rdx)
 // the source. Control-block releases invoke vtable slots 0 and 1 through RAX, exactly as
 // the original guarded indirect call `call qword ptr [0xF99FFA0]` does.
+// Jump targets were verified against the exe's tables at 0xF2C001C (move path) and
+// 0xF2C002C (copy path): both are dense case 0..3 tables in natural order.
 
 void sub_67d0750(void* self, void* src) {
     char* a0 = reinterpret_cast<char*>(self);   // rsi (dest)
@@ -40,8 +42,9 @@ void sub_67d0750(void* self, void* src) {
     char* r12 = nullptr;
     char* r15 = nullptr;
     char* rbx = nullptr;
+    char* cbx = nullptr;                        // control-block copy, keeps rax live
     std::uint64_t rax = 0;
-    std::uint64_t t0 = 0, t1 = 0;
+    std::uint64_t t0 = 0, t1 = 0, t2 = 0, t3 = 0;
     std::uint8_t srcTag = 0;
     std::uint8_t destTag = 0;
 
@@ -95,19 +98,21 @@ L_0x67d0794:;
 L_0x67d07da:;
     t0 = *reinterpret_cast<std::uint64_t*>(a1 + 0x00);
     t1 = *reinterpret_cast<std::uint64_t*>(a1 + 0x08);
+    t2 = *reinterpret_cast<std::uint64_t*>(a1 + 0x10);
+    t3 = *reinterpret_cast<std::uint64_t*>(a1 + 0x18);
     *reinterpret_cast<std::uint64_t*>(a1 + 0x08) = 0;
     *reinterpret_cast<std::uint64_t*>(a1 + 0x10) = 0;
     *reinterpret_cast<std::uint64_t*>(a1 + 0x18) = 0;
     *reinterpret_cast<std::uint64_t*>(a0 + 0x00) = t0;
     *reinterpret_cast<std::uint64_t*>(a0 + 0x08) = t1;
-    *reinterpret_cast<std::uint64_t*>(a0 + 0x10) = *reinterpret_cast<std::uint64_t*>(a1 + 0x10);
-    *reinterpret_cast<std::uint64_t*>(a0 + 0x18) = *reinterpret_cast<std::uint64_t*>(a1 + 0x18);
+    *reinterpret_cast<std::uint64_t*>(a0 + 0x10) = t2;
+    *reinterpret_cast<std::uint64_t*>(a0 + 0x18) = t3;
     *reinterpret_cast<std::uint64_t*>(a0 + 0x20) = *reinterpret_cast<std::uint64_t*>(a1 + 0x20);
     *reinterpret_cast<std::uint8_t*>(a0 + 0x38) = 0xFF;
     rax = *reinterpret_cast<std::uint8_t*>(a1 + 0x38);
     if (rax > 3) goto L_0x67d093d;
 
-    // 0x67d0811..0x67d082a: dispatch on src tag (table 0xF2C001C)
+    // 0x67d0811..0x67d082a: dispatch on src tag (table 0xF2C001C: 0->93a, 1->82a, 2->8f0, 3->917)
 L_0x67d0811:;
     switch (rax) {
         case 1: goto L_0x67d082a;
@@ -144,7 +149,7 @@ L_0x67d0871:;
     destTag = *reinterpret_cast<std::uint8_t*>(a0 + 0x38);
     if (srcTag > 3) goto L_0x67d0992;
 
-    // 0x67d088b..0x67d08a6: dispatch on src tag (table 0xF2C002C)
+    // 0x67d088b..0x67d08a6: dispatch on src tag (table 0xF2C002C: 0->8a6, 1->975, 2->8f8, 3->956)
 L_0x67d088b:;
     r15 = a0 + 0x28;
     r14 = a1 + 0x28;
@@ -193,12 +198,14 @@ L_0x67d08f8:;
     goto L_0x67d0ad4;
 
     // 0x67d0917..0x67d0926: tag 3 (first switch) -> clear then transfer
+    // rax must stay the source tag here: the original only touches RCX between the tag
+    // load and the `mov [rsi+0x38],al` at 0x67d093a.
 L_0x67d0917:;
     *reinterpret_cast<std::uint64_t*>(a0 + 0x28) = 0;
     *reinterpret_cast<std::uint64_t*>(a0 + 0x30) = 0;
-    rax = *reinterpret_cast<std::uint64_t*>(a1 + 0x30);
-    if (rax == 0) goto L_0x67d092a;
-    _InterlockedIncrement(reinterpret_cast<volatile long*>(rax + 0x08));
+    cbx = reinterpret_cast<char*>(*reinterpret_cast<std::uint64_t*>(a1 + 0x30));
+    if (cbx == nullptr) goto L_0x67d092a;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(cbx + 0x08));
 
     // 0x67d092a..0x67d093a
 L_0x67d092a:;

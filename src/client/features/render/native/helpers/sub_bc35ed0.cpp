@@ -3,6 +3,8 @@
 #include "client/features/render/native/helpers/sub_bc35ed0.h"
 #include "client/features/render/native/helpers/sub_56c9fc0.h"
 
+// Layout offsetof checks live in sub_bc35ed0.h as static_assert statements.
+
 
 namespace native::helpers {
 
@@ -62,11 +64,10 @@ sub_bc35ed0_rcx* sub_bc35ed0(sub_bc35ed0_rcx* rcx, sub_bc35ed0_rdx* rdx, sub_bc3
     rcx->f10[0] = rdx->f10[0];
     rcx->f10[1] = rdx->f10[1];
 
-    // Clear rdx+0x10, set rdx+0x18=0xF, rdx+0x0=0
+    // Clear rdx+0x10, set rdx+0x18=0xF, rdx+0x0=0 (byte store: original writes only byte 0)
     rdx->f10[0] = 0;
     rdx->f10[1] = 0xF;
-    rdx->f0[0] = 0;
-    rdx->f0[1] = 0;
+    *reinterpret_cast<std::uint8_t*>(&rdx->f0[0]) = 0;
 
     // rax = original rcx (saved at [rbp-8])
     sub_bc35ed0_rax* rax = reinterpret_cast<sub_bc35ed0_rax*>(rcx);

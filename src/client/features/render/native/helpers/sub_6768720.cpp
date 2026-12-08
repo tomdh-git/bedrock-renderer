@@ -37,9 +37,15 @@ uintptr_t sub_6768720(void** a0, void* a1, void** a2, uintptr_t a3) {
     __m128i stack_60 = _mm_setzero_si128();
     __m128i stack_70 = _mm_setzero_si128();
     __m128i stack_80 = _mm_setzero_si128();
-    std::uint64_t stack_E0 = 0;
-    void* stack_E8 = nullptr;
-    std::uint64_t stack_F0 = 0;
+    // [rsp+0xE0/0xE8/0xF0] = initial r10/r9/r11 read from the caller's stack frame
+    // (== _AddressOfReturnAddress() + 0x28 / +0x30 / +0x38)
+    std::uint64_t stack_E0 = *reinterpret_cast<const std::uint64_t*>(
+        reinterpret_cast<const char*>(_AddressOfReturnAddress()) + 0x28);
+    void* stack_E8 = reinterpret_cast<void*>(
+        *reinterpret_cast<const std::uint64_t*>(
+            reinterpret_cast<const char*>(_AddressOfReturnAddress()) + 0x30));
+    std::uint64_t stack_F0 = *reinterpret_cast<const std::uint64_t*>(
+        reinterpret_cast<const char*>(_AddressOfReturnAddress()) + 0x38);
 
     // Registers (mirroring the x64 GP and XMM registers used by the function)
     void* rdi = nullptr;
@@ -94,19 +100,19 @@ uintptr_t sub_6768720(void** a0, void* a1, void** a2, uintptr_t a3) {
     // 0x6768798  jb short 0x67687B1                            ; -> if flags <u goto L_0x67687b1
     L_0x6768780:
     rbx = *(void**)((char*)rsi - 0x10);
-    if (*(uint64_t*)((char*)a1 + 0x10) != (uint64_t)rbx) {
-        if (*(uint64_t*)((char*)a1 + 0x10) < (uint64_t)rbx) goto L_0x67687B1;
+    if (*(uint64_t*)((char*)rdi + 0x10) != (uint64_t)rbx) {
+        if (*(uint64_t*)((char*)rdi + 0x10) < (uint64_t)rbx) goto L_0x67687B1;
         goto L_0x676879a;
     }
     {
         uint32_t ebx = *(uint32_t*)((char*)rsi - 8);
-        if (*(uint32_t*)((char*)a1 + 0x18) != ebx) {
-            if (*(uint32_t*)((char*)a1 + 0x18) < ebx) goto L_0x67687B1;
+        if (*(uint32_t*)((char*)rdi + 0x18) != ebx) {
+            if (*(uint32_t*)((char*)rdi + 0x18) < ebx) goto L_0x67687B1;
             goto L_0x676879a;
         }
     }
     {
-        uint32_t ebx = *(uint32_t*)((char*)a1 + 0x1C);
+        uint32_t ebx = *(uint32_t*)((char*)rdi + 0x1C);
         if (ebx < *(uint32_t*)((char*)rsi - 4)) goto L_0x67687B1;
     }
 
@@ -394,14 +400,14 @@ L_0x676886A:
     // 0x6768933  je short 0x676899B                            ; -> if (Or ?, ?) == 0 goto L_0x676899b
 L_0x6768923:
     {
-        bool bl = (rax > r10);
-        bool sil = (rax > r11);
+        bool bl = (int64_t)rax > (int64_t)r10;
+        bool sil = (int64_t)rax > (int64_t)r11;
         if (!(sil || bl)) goto L_0x676899B;
     }
     // 0x6768935..0x676893e: basic block 36
     // 0x6768935  cmp r10,r11                                   
     // 0x6768938  jle 0x67689D9                                 ; -> if ? <=s ? goto L_0x67689d9
-    if (r10 <= r11) goto L_0x67689D9;
+    if ((int64_t)r10 <= (int64_t)r11) goto L_0x67689D9;
 
     // 0x676893e..0x6768982: basic block 37 (call sub_6767df0)
     // 0x676893e  movups xmm0,[r8]                              

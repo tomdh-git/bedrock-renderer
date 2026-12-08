@@ -26,6 +26,14 @@ static_assert(offsetof(sub_66861e0_rcx, f370) == 0x370, "sub_66861e0 rcx+0x370")
 static_assert(offsetof(sub_66861e0_rcx, f380) == 0x380, "sub_66861e0 rcx+0x380");
 static_assert(offsetof(sub_66861e0_rdx, f38) == 0x38, "sub_66861e0 rdx+0x38");
 
+static_assert(offsetof(sub_66861e0_rax, f10) == 0x10, "sub_66861e0 rax+0x10");
+static_assert(offsetof(sub_66861e0_rax, f18) == 0x18, "sub_66861e0 rax+0x18");
+static_assert(offsetof(sub_66861e0_rax, f230) == 0x230, "sub_66861e0 rax+0x230");
+static_assert(offsetof(sub_66861e0_rax, f3a8) == 0x3a8, "sub_66861e0 rax+0x3a8");
+static_assert(offsetof(sub_66861e0_rax, f6a1) == 0x6a1, "sub_66861e0 rax+0x6a1");
+static_assert(offsetof(sub_66861e0_rax, fe60) == 0xe60, "sub_66861e0 rax+0xe60");
+static_assert(sizeof(sub_66861e0_rax) >= 0xe61, "sub_66861e0 rax sizeof lower bound");
+
 // Verbatim call instructions from the disassembly of [0x66861e0, 0x668634d) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
 // Preprocessor-excluded below so the skeleton stays valid C++.
@@ -39,7 +47,7 @@ static_assert(offsetof(sub_66861e0_rdx, f38) == 0x38, "sub_66861e0 rdx+0x38");
 // Ranges: every instruction of [0x66861e0, 0x668634d) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_66861e0(void* self, void* a1) {
+void sub_66861e0(void* self, void* a1) {
     auto* a0 = reinterpret_cast<sub_66861e0_rcx*>(self);
     auto* b1 = reinterpret_cast<sub_66861e0_rdx*>(a1);
 
@@ -50,7 +58,6 @@ uintptr_t sub_66861e0(void* self, void* a1) {
     std::uint64_t rax = 0;
     std::uint32_t eax = 0;
     std::uint8_t al = 0;
-    std::uint64_t ret2 = 0;
 
     // 0x66861e0..0x66862cf: basic block 0
     // 0x66861e0  push rsi
@@ -148,6 +155,7 @@ uintptr_t sub_66861e0(void* self, void* a1) {
     L_0x66862e4:;
     al = 0;
 
+    L_0x66862e6:;
     // 0x66862e6..0x6686304: basic block 4
     // 0x66862e6  mov [rsp+0x9C],al
     *reinterpret_cast<std::uint8_t*>(frame + 0x9C) = al;
@@ -158,7 +166,6 @@ uintptr_t sub_66861e0(void* self, void* a1) {
     // 0x66862fb  mov rcx,[rdi+0x38]
     // 0x66862ff  test rcx,rcx
     // 0x6686302  je short 0x6686337
-    L_0x66862e6:;
     rax = reinterpret_cast<std::uint64_t>(b1->f38);
     if (rax == 0) goto L_0x6686337;
 
@@ -170,7 +177,7 @@ uintptr_t sub_66861e0(void* self, void* a1) {
     {
         std::uint64_t vt2 = *reinterpret_cast<std::uint64_t*>(rax);
         std::uint64_t fn2 = *reinterpret_cast<std::uint64_t*>(vt2 + 0x10);
-        ret2 = reinterpret_cast<std::uint64_t (*)(void*, void*)>(fn2)(reinterpret_cast<void*>(rax), frame + 0x28);
+        reinterpret_cast<void (*)(void*, void*)>(fn2)(reinterpret_cast<void*>(rax), frame + 0x28);
     }
     // 0x6686316  mov rax,[rsp+0xA0]
     // 0x668631e  xor rax,rsp
@@ -207,7 +214,7 @@ uintptr_t sub_66861e0(void* self, void* a1) {
     // 0x6686335  pop rsi
     // 0x6686336  ret
     L_0x668632d:;
-    return ret2;
+    return;
 }
 
 } // namespace native::helpers

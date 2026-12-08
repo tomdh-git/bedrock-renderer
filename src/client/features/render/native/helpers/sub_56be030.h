@@ -9,11 +9,10 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+
 #pragma pack(push, 1)
 struct FrameGraphContext {
     void* vtable;                    // +0x00: vtable pointer (R/W cited: 0x56be206:R, 0x56be21b:R)
@@ -28,9 +27,6 @@ struct FrameGraphContext {
 #pragma pack(pop)
 
 // Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct FrameGraphOutput {
     std::uint64_t resultHandle;      // +0x00: output handle (R/W cited: 0x56be1f0:W)
@@ -39,23 +35,19 @@ struct FrameGraphOutput {
 #pragma pack(pop)
 
 // Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
-// Note: the "typeInfo" accesses at rax+0x1 in the disassembly are register LEA operations
-// on the refcount value, not memory accesses. The actual vtable layout is 3 pointers.
+// The actual vtable layout is 3 pointer-sized call slots.
+// +0x00: slot 0 (R/W cited: 0x56be0b2:R, 0x56be110:R, 0x56be209:R)
+// +0x08: slot 1 (R/W cited: 0x56be0c7:R, 0x56be125:R, 0x56be21e:R)
+// +0x10: slot 2 (R/W cited: 0x56be062:R)
 #pragma pack(push, 1)
 struct ResourceVTable {
-    void* vtable;                    // +0x00: vtable slot 0 (R/W cited: 0x56be0b2:R, 0x56be110:R, 0x56be209:R)
-    void* destroyFn;                 // +0x08: vtable slot 1 (R/W cited: 0x56be0c7:R, 0x56be125:R, 0x56be21e:R)
-    void* releaseFn;                 // +0x10: vtable slot 2 (R/W cited: 0x56be062:R)
+    void* slot0;                     // +0x00: vtable slot 0
+    void* slot1;                     // +0x08: vtable slot 1
+    void* slot2;                     // +0x10: vtable slot 2
 };
 #pragma pack(pop)
 
 // Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct StackFrame {
     std::uint8_t pad0x00[0x10];      // +0x00..+0x0f padding (no observed access)
@@ -72,9 +64,6 @@ struct StackFrame {
 #pragma pack(pop)
 
 // Struct for base register rbx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct RefCountedResource {
     void* vtable;                    // +0x00: vtable pointer (R/W cited: 0x56be0af:R, 0x56be0c4:R, 0x56be10d:R, 0x56be122:R)
@@ -84,9 +73,6 @@ struct RefCountedResource {
 #pragma pack(pop)
 
 // Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct StackScratch {
     std::uint8_t pad0x00[0x20];      // +0x00..+0x1f padding (no observed access)
@@ -110,9 +96,9 @@ static_assert(offsetof(FrameGraphOutput, resultHandle) == 0x0, "sub_0x56be030 rd
 static_assert(offsetof(FrameGraphOutput, status) == 0x8, "sub_0x56be030 rdx+0x8 field");
 static_assert(sizeof(FrameGraphOutput) >= 0xc, "sub_0x56be030 rdx sizeof lower bound");
 
-static_assert(offsetof(ResourceVTable, vtable) == 0x0, "sub_0x56be030 rax+0x0 field");
-static_assert(offsetof(ResourceVTable, destroyFn) == 0x8, "sub_0x56be030 rax+0x8 field");
-static_assert(offsetof(ResourceVTable, releaseFn) == 0x10, "sub_0x56be030 rax+0x10 field");
+static_assert(offsetof(ResourceVTable, slot0) == 0x0, "sub_0x56be030 rax+0x0 field");
+static_assert(offsetof(ResourceVTable, slot1) == 0x8, "sub_0x56be030 rax+0x8 field");
+static_assert(offsetof(ResourceVTable, slot2) == 0x10, "sub_0x56be030 rax+0x10 field");
 static_assert(sizeof(ResourceVTable) >= 0x18, "sub_0x56be030 rax sizeof lower bound");
 
 static_assert(offsetof(StackFrame, savedFrameData) == 0x10, "sub_0x56be030 rbp+0x10 field");
@@ -136,12 +122,12 @@ static_assert(sizeof(StackScratch) >= 0x81, "sub_0x56be030 rsp sizeof lower boun
 // Returns uintptr_t (RAX) - the output pointer
 uintptr_t sub_56be030(void* self, void* output);
 
-// Forward declarations for callees
-extern "C" void* sub_e935700(void* a0);
+// Forward declarations for callees (native symbols)
+extern "C" void* sub_bc432e0(void* a1, void* a2, void* a3, void* a4);
 extern "C" void* sub_4e061b0(void* a1, void* a2, void* a3, void* a4);
-extern "C" void sub_bc432e0(void* a1, void* a2, void* a3, void* a4);
+extern "C" void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
 
-// Vtable thunk at data slot 0xF99FFA0 -> sub_eea6040 (CRT memcpy/memmove thunk pattern)
-using VTableThunk = void(*)(void*);
+// Guarded indirect call through data slot 0xF99FFA0: the value in RAX is the target.
+using GuardedThunk = void(*)(void*, void*);
 
 } // namespace native::helpers

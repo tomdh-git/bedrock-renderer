@@ -21,86 +21,94 @@ struct sub_bb4b400_rdx {
 #pragma pack(pop)
 
 // Struct for base register r8 (a2: render pass state)
+//
+// Offsets observed in the listing:
+//   +0x00 max_elements (uint32 R/W)
+//   +0x08 buffer_start   (ptr  R/W)   phase-2/main buffer base
+//   +0x10 buffer_current (ptr  R/W)   phase-2/main buffer write cursor
+//   +0x18 buffer_end     (ptr  R/W)   phase-2/main buffer end (=capacity limit)
+//   +0x20 temp_start     (ptr  R/W)   phase-1/temp buffer base
+//   +0x28 temp_current   (ptr  R/W)   phase-1/temp buffer write cursor
+//   +0x30 temp_capacity  (ptr  R/W)   phase-1/temp buffer capacity
 #pragma pack(push, 1)
 struct sub_bb4b400_r8 {
     std::uint32_t max_elements;   // +0x00: std::uint32_t R/W
     std::uint8_t pad0x04[0x4];    // +0x04..+0x07 padding
-    std::uint64_t vtable;         // +0x08: void* R
-    std::uint64_t unk_ptr1;       // +0x10: void* R/RW/W
-    std::uint64_t buffer_start;   // +0x18: void* R/W
-    std::uint64_t buffer_current; // +0x20: void* R/W
-    std::uint64_t buffer_end;     // +0x28: void* R/RW/W
-    std::uint64_t buffer_capacity; // +0x30: void* R/W
+    std::uint64_t buffer_start;   // +0x08: void* R/W
+    std::uint64_t buffer_current; // +0x10: void* R/W
+    std::uint64_t buffer_end;     // +0x18: void* R/W
+    std::uint64_t temp_start;     // +0x20: void* R/W
+    std::uint64_t temp_current;   // +0x28: void* R/RW/W
+    std::uint64_t temp_capacity;  // +0x30: void* R/W
 };
 #pragma pack(pop)
 
 // Struct for base register r12 (element: per-draw command data, 0x128 bytes)
 #pragma pack(push, 1)
 struct sub_bb4b400_r12 {
-    std::uint64_t f0;   // +0x00: std::uint64_t R/RW/W
-    std::uint64_t f8;   // +0x08: std::uint64_t R/RW/W
-    std::uint64_t f10;   // +0x10: std::uint64_t W
-    float f18;   // +0x18: float W
-    float f1c;   // +0x1c: float W
-    float f20;   // +0x20: float W
-    float f24;   // +0x24: float W
-    float f28;   // +0x28: float W
-    float f2c;   // +0x2c: float W
-    float f30;   // +0x30: float W
-    float f34;   // +0x34: float W
-    float f38;   // +0x38: float W
-    float f3c;   // +0x3c: float W
-    float f40;   // +0x40: float W
-    float f44;   // +0x44: float W
-    float f48;   // +0x48: float W
-    float f4c;   // +0x4c: float W
-    float f50;   // +0x50: float W
-    float f54;   // +0x54: float W
-    float f58;   // +0x58: float W
-    float f5c;   // +0x5c: float W
-    float f60;   // +0x60: float W
-    float f64;   // +0x64: float W
-    float f68;   // +0x68: float W
-    float f6c;   // +0x6c: float W
-    float f70;   // +0x70: float W
-    float f74;   // +0x74: float W
-    float f78;   // +0x78: float W
-    float f7c;   // +0x7c: float W
-    float f80;   // +0x80: float W
-    float f84;   // +0x84: float W
-    float f88;   // +0x88: float W
-    float f8c;   // +0x8c: float W
-    float f90;   // +0x90: float W
-    float f94;   // +0x94: float W
-    float f98;   // +0x98: float W
-    float f9c;   // +0x9c: float W
-    float fa0;   // +0xa0: float W
-    float fa4;   // +0xa4: float W
-    float fa8;   // +0xa8: float W
-    float fac;   // +0xac: float W
-    float fb0;   // +0xb0: float W
-    float fb4;   // +0xb4: float W
-    float fb8;   // +0xb8: float W
-    float fbc;   // +0xbc: float W
-    float fc0;   // +0xc0: float W
-    float fc4;   // +0xc4: float W
-    float fc8;   // +0xc8: float W
-    float fcc;   // +0xcc: float W
-    float fd0;   // +0xd0: float W
-    std::uint64_t fd4[2];   // +0xd4: std::uint64_t[2] W
-    std::uint32_t fe4;   // +0xe4: std::uint32_t W
-    std::uint64_t fe8[2];   // +0xe8: std::uint64_t[2] R/W
-    std::uint64_t ff8;   // +0xf8: std::uint64_t R/W
-    std::uint8_t f100;   // +0x100: std::uint8_t R/W
-    std::uint8_t pad0x101[0x7];   // +0x101..+0x107 padding
-    std::uint8_t f108;   // +0x108: std::uint8_t W
-    std::uint8_t pad0x109[0x7];   // +0x109..+0x10f padding
-    std::uint8_t f110;   // +0x110: std::uint8_t W
-    std::uint8_t pad0x111[0x7];   // +0x111..+0x117 padding
-    std::uint64_t f118;   // +0x118: std::uint64_t R/W
-    std::uint8_t f120;   // +0x120: std::uint8_t R/W
-    std::uint8_t pad0x121[0x1b];   // +0x121..+0x13b padding
-    std::uint8_t f13c;   // +0x13c: std::uint8_t R
+    std::uint64_t f0;      // +0x00: std::uint64_t W
+    std::uint64_t f8;      // +0x08: std::uint64_t W
+    std::uint64_t f10;     // +0x10: std::uint64_t W
+    float f18;             // +0x18: float W
+    float f1c;             // +0x1c: float W
+    float f20;             // +0x20: float W
+    float f24;             // +0x24: float W
+    float f28;             // +0x28: float W
+    float f2c;             // +0x2c: float W
+    float f30;             // +0x30: float W
+    float f34;             // +0x34: float W
+    float f38;             // +0x38: float W
+    float f3c;             // +0x3c: float W
+    float f40;             // +0x40: float W
+    float f44;             // +0x44: float W
+    float f48;             // +0x48: float W
+    float f4c;             // +0x4c: float W
+    float f50;             // +0x50: float W
+    float f54;             // +0x54: float W
+    float f58;             // +0x58: float W
+    float f5c;             // +0x5c: float W
+    float f60;             // +0x60: float W
+    float f64;             // +0x64: float W
+    float f68;             // +0x68: float W
+    float f6c;             // +0x6c: float W
+    float f70;             // +0x70: float W
+    float f74;             // +0x74: float W
+    float f78;             // +0x78: float W
+    float f7c;             // +0x7c: float W
+    float f80;             // +0x80: float W
+    float f84;             // +0x84: float W
+    float f88;             // +0x88: float W
+    float f8c;             // +0x8c: float W
+    float f90;             // +0x90: float W
+    float f94;             // +0x94: float W
+    float f98;             // +0x98: float W
+    float f9c;             // +0x9c: float W
+    float fa0;             // +0xa0: float W
+    float fa4;             // +0xa4: float W
+    float fa8;             // +0xa8: float W
+    float fac;             // +0xac: float W
+    float fb0;             // +0xb0: float W
+    float fb4;             // +0xb4: float W
+    float fb8;             // +0xb8: float W
+    float fbc;             // +0xbc: float W
+    float fc0;             // +0xc0: float W
+    float fc4;             // +0xc4: float W
+    float fc8;             // +0xc8: float W
+    float fcc;             // +0xcc: float W
+    float fd0;             // +0xd0: float W
+    std::uint64_t fd4[2];  // +0xd4: std::uint64_t[2] W
+    std::uint32_t fe4;     // +0xe4: std::uint32_t W
+    std::uint64_t fe8[2];  // +0xe8: std::uint64_t[2] R/W
+    std::uint64_t ff8;     // +0xf8: std::uint64_t R/W
+    std::uint8_t f100;     // +0x100: std::uint8_t R/W
+    std::uint8_t pad0x101[0x7]; // +0x101..+0x107 padding
+    std::uint64_t f108;    // +0x108: std::uint64_t W
+    std::uint32_t f110;    // +0x110: std::uint32_t W
+    std::uint8_t pad0x114[0x4]; // +0x114..+0x117 padding
+    std::uint64_t f118;    // +0x118: std::uint64_t R/W
+    std::uint8_t f120;     // +0x120: std::uint8_t R/W
+    std::uint8_t pad0x121[0x1b]; // +0x121..+0x13b padding
+    std::uint8_t f13c;     // +0x13c: std::uint8_t R
 };
 #pragma pack(pop)
 
@@ -203,12 +211,12 @@ static_assert(offsetof(sub_bb4b400_rdx, element_base) == 0x8, "sub_0xbb4b400 rdx
 static_assert(sizeof(sub_bb4b400_rdx) >= 0x10, "sub_0xbb4b400 rdx sizeof lower bound");
 
 static_assert(offsetof(sub_bb4b400_r8, max_elements) == 0x0, "sub_0xbb4b400 r8+0x0 field");
-static_assert(offsetof(sub_bb4b400_r8, vtable) == 0x8, "sub_0xbb4b400 r8+0x8 field");
-static_assert(offsetof(sub_bb4b400_r8, unk_ptr1) == 0x10, "sub_0xbb4b400 r8+0x10 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_start) == 0x18, "sub_0xbb4b400 r8+0x18 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_current) == 0x20, "sub_0xbb4b400 r8+0x20 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_end) == 0x28, "sub_0xbb4b400 r8+0x28 field");
-static_assert(offsetof(sub_bb4b400_r8, buffer_capacity) == 0x30, "sub_0xbb4b400 r8+0x30 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_start) == 0x8, "sub_0xbb4b400 r8+0x8 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_current) == 0x10, "sub_0xbb4b400 r8+0x10 field");
+static_assert(offsetof(sub_bb4b400_r8, buffer_end) == 0x18, "sub_0xbb4b400 r8+0x18 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_start) == 0x20, "sub_0xbb4b400 r8+0x20 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_current) == 0x28, "sub_0xbb4b400 r8+0x28 field");
+static_assert(offsetof(sub_bb4b400_r8, temp_capacity) == 0x30, "sub_0xbb4b400 r8+0x30 field");
 static_assert(sizeof(sub_bb4b400_r8) >= 0x38, "sub_0xbb4b400 r8 sizeof lower bound");
 
 static_assert(offsetof(sub_bb4b400_r12, f0) == 0x0, "sub_0xbb4b400 r12+0x0 field");

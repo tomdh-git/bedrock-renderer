@@ -37,9 +37,9 @@ struct sub_6684e70_rbp {
     std::uint8_t pad0x99[0x37];
     // +0xd0: pointer written with guard-indirect call results; read as `rcx`.
     void* fd0;
-    // +0xd8: byte written zero then read as the second guard-indirect call argument.
-    std::uint8_t fd8;
-    std::uint8_t pad0xd9[0x7];
+    // +0xd8: 8-byte slot holding a pointer (stored by `mov [rbp+0xD8],rsi`) whose low
+    // byte is written by `setne dl`; read via its address as the guard call rdx arg.
+    std::uint64_t fd8;
     // +0xe0: the caller's rdx argument (a1).
     void* fe0;
     // +0xe8: 0xFFFFFFFFFFFFFFFE (frame cookie-ish field, never read back).

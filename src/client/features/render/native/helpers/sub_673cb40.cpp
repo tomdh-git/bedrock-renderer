@@ -113,15 +113,15 @@ L_0x673cb8e:
             // 0x673cbb0  add rbx,0x28
             rbx = reinterpret_cast<std::uint8_t*>(rbx) + 0x28;
         }
-    }
 
-    // 0x673cbf5..0x673cc04: clear array region [a0+0x148, a0+0x160)
-    // 0x673cbf5  xorps xmm0,xmm0
-    // 0x673cbf8  movups [r14],xmm0          ; [a0+0x148, a0+0x158) = 0
-    // 0x673cbfc  mov qword ptr [r14+0x10],0 ; a0+0x158 = 0
-    *reinterpret_cast<void**>(a0 + 0x148) = nullptr;
-    *reinterpret_cast<std::uint64_t*>(a0 + 0x150) = 0;
-    *reinterpret_cast<std::uint64_t*>(a0 + 0x158) = 0;
+        // 0x673cbf5..0x673cc04: clear array region [a0+0x148, a0+0x160)
+        // 0x673cbf5  xorps xmm0,xmm0
+        // 0x673cbf8  movups [r14],xmm0          ; [a0+0x148, a0+0x158) = 0
+        // 0x673cbfc  mov qword ptr [r14+0x10],0 ; a0+0x158 = 0
+        *reinterpret_cast<void**>(a0 + 0x148) = nullptr;
+        *reinterpret_cast<std::uint64_t*>(a0 + 0x150) = 0;
+        *reinterpret_cast<std::uint64_t*>(a0 + 0x158) = 0;
+    }
 
     // 0x673cc04..0x673cc5a: buffer cleanup
     // 0x673cc04  cmp byte ptr [rsi+0x130],1

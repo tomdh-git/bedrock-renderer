@@ -41,6 +41,9 @@ LIFT_FN(sub_c29d620, "sub_c29d620", 0xc29d620, sub_c29d620, nullptr);
 // Forward declaration for the out-of-set callee sub_e935700 (a thunk: jmp sub_392960).
 extern "C" uintptr_t sub_e935700(uint64_t, uint64_t, void*, void*);
 
+// sub_eec5a00 takes (object*, int32_t); keep the shared extern declaration in the .cpp.
+extern "C" uintptr_t sub_eec5a00(void* obj, int32_t code);
+
 uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // Cross-block state (function scope so goto labels can reach it).
     sub_c29d620_rbp frame{};
@@ -53,6 +56,8 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     std::uint64_t rdx = 0;
     void* rcx = nullptr;
     std::uint64_t r8v = 0;
+    std::uint8_t al = 0;
+    std::uint64_t r15 = 0;   // set by lock xadd [rcx+8],r15 (old refcount), used at 0xc29d7ed
 
     // 0xc29d620..0xc29d680: basic block 0
     // 0xc29d620  push rbp
@@ -81,17 +86,16 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // 0xc29d67a  jne 0xC29D841                                 ; -> loc_c29d841
     // -> if u32(ret@c29d673) != 0 goto L_0xc29d841
     // -> if u32(ret@c29d673) == 0 goto L_0xc29d680
-    // [open] translate statements for this block
     L_0xc29d620:;
     {
         auto* rcxObj = reinterpret_cast<sub_c29d620_rcx*>(self);
-        reinterpret_cast<std::atomic<std::uint32_t>*>(&rcxObj->refcount)->fetch_add(1u, std::memory_order_relaxed);
+        // lock xadd [rcx+8],r15 is a 64-bit xadd: r15 = old 64-bit value at [rcx+8], then [rcx+8] += 1.
+        r15 = reinterpret_cast<std::atomic<std::uint64_t>*>(reinterpret_cast<std::uint8_t*>(self) + 8)->fetch_add(1u, std::memory_order_relaxed);
         rsi = a1;
         frame.f38 = 1u;
         frame.f50 = 0xFFFFFFFFFFFFFFFEui64;
-        void* r15 = reinterpret_cast<void*>(1u);
-        rdi = reinterpret_cast<void*>(sub_c2a4290(self, reinterpret_cast<const std::uint8_t*>(&frame.f38), &frame.f38));
-        frame.f40 = rdi;
+        sub_c2a4290(reinterpret_cast<std::uint8_t*>(self) + 0x278, reinterpret_cast<std::uint8_t*>(&frame.f40), reinterpret_cast<std::uint8_t*>(&frame.f38));
+        rdi = frame.f40;
         rdiObj = reinterpret_cast<sub_c29d620_rdi*>(rdi);
         int32_t eax = sub_eec59f0(reinterpret_cast<struct _Mtx*>(rdi));
         if (eax != 0)
@@ -382,18 +386,18 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // -> if ? != 0 goto L_0xc29d805
     L_0xc29d79d:;
     {
-        void* r15 = reinterpret_cast<void*>(1u);
+        std::uint8_t* rcx = reinterpret_cast<std::uint8_t*>(rdi) + 0x88;
         std::memcpy(reinterpret_cast<std::uint8_t*>(rdi) + 0x70, &rdiObj->fe8, 16);
         std::uint8_t dl = rdiObj->ff8;
         rdiObj->f80 = dl;
         std::uint32_t eax = rdiObj->fe0;
         dl = static_cast<std::uint8_t>(rdiObj->fe8[0]);
         r8v = reinterpret_cast<std::uint64_t>(rdiObj->fd8);
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx) + 0x10) = reinterpret_cast<void*>(r8v);
+        *reinterpret_cast<void**>(rcx + 0x10) = reinterpret_cast<void*>(r8v);
         std::memcpy(rcx, &rdiObj->fc8, 16);
         rdiObj->fa0 = static_cast<std::uint8_t>(eax);
         rdiObj->fa4 = dl;
-        *reinterpret_cast<void**>(rsi) = r15;
+        *reinterpret_cast<void**>(rsi) = reinterpret_cast<void*>(r15);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 8) = 1;
         sub_eec5a10(reinterpret_cast<_Mtx_t>(rdi));
         rsi = reinterpret_cast<void*>(frame.f48);
@@ -473,7 +477,7 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // -> if fallthrough goto L_0xc29d84c
     L_0xc29d841:;
     {
-        sub_eec5a00(5);
+        sub_eec5a00(rdi, 5);
         goto L_0xc29d84c;
     }
 
@@ -486,7 +490,7 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     L_0xc29d84c:;
     {
         rdiObj->f4c = 0x7FFFFFFE;
-        sub_eec5a00(6);
+        sub_eec5a00(rdi, 6);
         goto L_0xc29d85e;
     }
 

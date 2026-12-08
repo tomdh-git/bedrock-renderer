@@ -46,16 +46,17 @@ LIFT_FN(sub_66ea1e0, "sub_66ea1e0", 0x66ea1e0, sub_66ea1e0, nullptr);
 // Ranges: every instruction of [0x66ea1e0, 0x66ea3c9) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, void* a6, void* a7, void* a8) {
+uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8) {
     auto* dst = static_cast<uint8_t*>(self);
     auto* a2p = static_cast<uint8_t*>(a2);
     auto* a3p = static_cast<uint8_t*>(a3);
     auto* a4p = static_cast<uint8_t*>(a4);
-    auto* a6p = static_cast<uint8_t*>(a6);
-    auto* a7p = static_cast<uint8_t*>(a7);
-    auto* a8p = static_cast<uint8_t*>(a8);
-    uint64_t tmp_rcx = 0;
-    void* ptr = nullptr;
+    auto* a5p = static_cast<uint8_t*>(a5);   // game r15 = [rsp+0x70] after prologue (5 pushes + sub rsp,0x20) = entry_rsp+0x28 = arg 5
+    auto* a6p = static_cast<uint8_t*>(a6);   // game rax = [rsp+0x78] = entry_rsp+0x30 = arg 6
+    auto* a7p = static_cast<uint8_t*>(a7);   // game rcx = [rsp+0x80] = entry_rsp+0x38 = arg 7
+    (void)a8;                                 // arg 8 ([rsp+0x40]) is not read by this function
+    uint64_t tmp_rcx = 0;                     // block 5 scratch (game rcx)
+    uint64_t xmm0_lo = 0, xmm0_hi = 0;        // block 5 scratch (game xmm0 low/high)
 
     // 0x66ea1e0..0x66ea29b: basic block 0
     // 0x66ea1e0  push r15
@@ -73,52 +74,52 @@ uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, vo
     // 0x66ea201  mov rcx,[rsp+0x80]
     // 0x66ea209  mov edx,[rcx+0x10]
     // 0x66ea20c  mov [rsi+0x14],edx
-    *reinterpret_cast<uint32_t*>(dst + 0x14) = *reinterpret_cast<uint32_t*>(a8p + 0x10);
+    *reinterpret_cast<uint32_t*>(dst + 0x14) = *reinterpret_cast<uint32_t*>(a7p + 0x10);
     // 0x66ea20f  movups xmm0,[rcx]
     // 0x66ea212  movups [rsi+4],xmm0
-    *reinterpret_cast<uint64_t*>(dst + 0x04) = *reinterpret_cast<uint64_t*>(a8p + 0x00);
-    *reinterpret_cast<uint64_t*>(dst + 0x0c) = *reinterpret_cast<uint64_t*>(a8p + 0x08);
+    *reinterpret_cast<uint64_t*>(dst + 0x04) = *reinterpret_cast<uint64_t*>(a7p + 0x00);
+    *reinterpret_cast<uint64_t*>(dst + 0x0c) = *reinterpret_cast<uint64_t*>(a7p + 0x08);
     // 0x66ea216  movzx edx,byte ptr [rcx+0x14]
     // 0x66ea21a  mov [rsi+0x18],dl
-    dst[0x18] = a8p[0x14];
+    dst[0x18] = a7p[0x14];
     // 0x66ea21d  movups xmm0,[rcx+0x18]
     // 0x66ea221  movups [rsi+0x1C],xmm0
-    *reinterpret_cast<uint64_t*>(dst + 0x1c) = *reinterpret_cast<uint64_t*>(a8p + 0x18);
-    *reinterpret_cast<uint64_t*>(dst + 0x24) = *reinterpret_cast<uint64_t*>(a8p + 0x20);
+    *reinterpret_cast<uint64_t*>(dst + 0x1c) = *reinterpret_cast<uint64_t*>(a7p + 0x18);
+    *reinterpret_cast<uint64_t*>(dst + 0x24) = *reinterpret_cast<uint64_t*>(a7p + 0x20);
     // 0x66ea225  movups xmm0,[rcx+0x28]
     // 0x66ea231  movups [rsi+0x2C],xmm0
-    *reinterpret_cast<uint64_t*>(dst + 0x2c) = *reinterpret_cast<uint64_t*>(a8p + 0x28);
-    *reinterpret_cast<uint64_t*>(dst + 0x34) = *reinterpret_cast<uint64_t*>(a8p + 0x30);
+    *reinterpret_cast<uint64_t*>(dst + 0x2c) = *reinterpret_cast<uint64_t*>(a7p + 0x28);
+    *reinterpret_cast<uint64_t*>(dst + 0x34) = *reinterpret_cast<uint64_t*>(a7p + 0x30);
     // 0x66ea229  movups xmm1,[rcx+0x38]
     // 0x66ea235  movups [rsi+0x3C],xmm1
-    *reinterpret_cast<uint64_t*>(dst + 0x3c) = *reinterpret_cast<uint64_t*>(a8p + 0x38);
-    *reinterpret_cast<uint64_t*>(dst + 0x44) = *reinterpret_cast<uint64_t*>(a8p + 0x40);
+    *reinterpret_cast<uint64_t*>(dst + 0x3c) = *reinterpret_cast<uint64_t*>(a7p + 0x38);
+    *reinterpret_cast<uint64_t*>(dst + 0x44) = *reinterpret_cast<uint64_t*>(a7p + 0x40);
     // 0x66ea22d  movups xmm2,[rcx+0x47]
     // 0x66ea239  movups [rsi+0x4B],xmm2
-    *reinterpret_cast<uint64_t*>(dst + 0x4b) = *reinterpret_cast<uint64_t*>(a8p + 0x47);
-    *reinterpret_cast<uint64_t*>(dst + 0x53) = *reinterpret_cast<uint64_t*>(a8p + 0x4f);
+    *reinterpret_cast<uint64_t*>(dst + 0x4b) = *reinterpret_cast<uint64_t*>(a7p + 0x47);
+    *reinterpret_cast<uint64_t*>(dst + 0x53) = *reinterpret_cast<uint64_t*>(a7p + 0x4f);
     // 0x66ea23d  movsd xmm0,[rax]
     // 0x66ea241  movsd [rsi+0x5C],xmm0
-    *reinterpret_cast<double*>(dst + 0x5c) = *reinterpret_cast<double*>(a7p + 0x00);
+    *reinterpret_cast<double*>(dst + 0x5c) = *reinterpret_cast<double*>(a6p + 0x00);
     // 0x66ea246  movss xmm0,[rax+8]
     // 0x66ea24b  movss [rsi+0x64],xmm0
-    *reinterpret_cast<float*>(dst + 0x64) = *reinterpret_cast<float*>(a7p + 0x08);
+    *reinterpret_cast<float*>(dst + 0x64) = *reinterpret_cast<float*>(a6p + 0x08);
     // 0x66ea250  mov rax,[r15]
     // 0x66ea253  mov [rsi+0x68],rax
-    *reinterpret_cast<uint64_t*>(dst + 0x68) = *reinterpret_cast<uint64_t*>(a6p + 0x00);
+    *reinterpret_cast<uint64_t*>(dst + 0x68) = *reinterpret_cast<uint64_t*>(a5p + 0x00);
     // 0x66ea257  lea rcx,[rsi+0x70]
     // 0x66ea25b  lea rdx,[r15+8]
     // 0x66ea25f  call 0xE869FF0
     {
         auto* call_dst = reinterpret_cast<native::d3d12::MoveStruct*>(dst + 0x70);
-        auto* call_src = reinterpret_cast<const native::d3d12::MoveStruct*>(a6p + 0x08);
+        auto* call_src = reinterpret_cast<const native::d3d12::MoveStruct*>(a5p + 0x08);
         native::d3d12::sub_e869ff0(call_dst, call_src);
     }
     // 0x66ea264  mov rax,[r15+0x80]
     // 0x66ea26b  mov [rsi+0xE8],rax
-    *reinterpret_cast<uint64_t*>(dst + 0xe8) = *reinterpret_cast<uint64_t*>(a6p + 0x80);
+    *reinterpret_cast<uint64_t*>(dst + 0xe8) = *reinterpret_cast<uint64_t*>(a5p + 0x80);
     // 0x66ea272  mov qword ptr [r15+0x80],0
-    *reinterpret_cast<uint64_t*>(a6p + 0x80) = 0;
+    *reinterpret_cast<uint64_t*>(a5p + 0x80) = 0;
     // 0x66ea27d  movzx eax,word ptr [r14]
     // 0x66ea281  mov [rsi+0xF0],ax
     *reinterpret_cast<uint16_t*>(dst + 0xf0) = *reinterpret_cast<uint16_t*>(a4p + 0x00);
@@ -176,7 +177,6 @@ uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, vo
     // 0x66ea2d1  mov rcx,[rbx]
     // 0x66ea2d4  mov [rsi+0xF8],rcx
     *reinterpret_cast<uint64_t*>(dst + 0xf8) = *reinterpret_cast<uint64_t*>(a3p + 0x00);
-    *reinterpret_cast<uint64_t*>(dst + 0x100) = *reinterpret_cast<uint64_t*>(a3p + 0x08);
     // 0x66ea2db  jmp short 0x66EA300
     goto L_0x66ea300;
 
@@ -187,13 +187,15 @@ uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, vo
     // 0x66ea2e1  mov qword ptr [rbx+0x10],0
     *reinterpret_cast<uint64_t*>(a3p + 0x10) = 0;
     // 0x66ea2e9  movups xmm0,[rbx]
+    xmm0_lo = *reinterpret_cast<uint64_t*>(a3p + 0x00);
+    xmm0_hi = *reinterpret_cast<uint64_t*>(a3p + 0x08);
     // 0x66ea2ec  xorps xmm1,xmm1
     // 0x66ea2ef  movups [rbx],xmm1
     *reinterpret_cast<uint64_t*>(a3p + 0x00) = 0;
     *reinterpret_cast<uint64_t*>(a3p + 0x08) = 0;
     // 0x66ea2f2  movups [rsi+0xF8],xmm0
-    *reinterpret_cast<uint64_t*>(dst + 0xf8) = *reinterpret_cast<uint64_t*>(a3p + 0x00);
-    *reinterpret_cast<uint64_t*>(dst + 0x100) = *reinterpret_cast<uint64_t*>(a3p + 0x08);
+    *reinterpret_cast<uint64_t*>(dst + 0xf8) = xmm0_lo;
+    *reinterpret_cast<uint64_t*>(dst + 0x100) = xmm0_hi;
     // 0x66ea2f9  mov [rsi+0x108],rcx
     *reinterpret_cast<uint64_t*>(dst + 0x108) = tmp_rcx;
     // -> if fallthrough goto L_0x66ea300
@@ -273,18 +275,13 @@ uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, vo
     *reinterpret_cast<uint64_t*>(dst + 0x168) = 0;
     *reinterpret_cast<uint64_t*>(dst + 0x170) = 0;
     // 0x66ea378  mov rdx,[rdi+0x30]
-    ptr = *reinterpret_cast<void**>(a2p + 0x30);
     // 0x66ea37c  test rdx,rdx
     // 0x66ea37f  je short 0x66EA38B
     // -> if *(a1+0x30) == 0 goto L_0x66ea38b
-    if (ptr == nullptr) goto L_0x66ea38b;
+    if (*reinterpret_cast<void**>(a2p + 0x30) == nullptr) goto L_0x66ea38b;
     // -> if *(a1+0x30) != 0 goto L_0x66ea381
-
-    // 0x66ea381..0x66ea38b: basic block 12
-    L_0x66ea381:;
-    // 0x66ea381  lock inc dword ptr [rdx+8]
     {
-        auto* refcount = reinterpret_cast<std::atomic<uint32_t>*>(static_cast<uint8_t*>(ptr) + 8);
+        auto* refcount = reinterpret_cast<std::atomic<uint32_t>*>(static_cast<uint8_t*>(*reinterpret_cast<void**>(a2p + 0x30)) + 8);
         refcount->fetch_add(1, std::memory_order_seq_cst);
     }
     // 0x66ea385  mov rdx,[rdi+0x30]
@@ -303,7 +300,7 @@ uintptr_t sub_66ea1e0(void* self, void* a2, void* a3, void* a4, void* /*a5*/, vo
     // 0x66ea390  mov [rsi+0x168],rcx
     *reinterpret_cast<uint64_t*>(dst + 0x168) = *reinterpret_cast<uint64_t*>(a2p + 0x28);
     // 0x66ea397  mov [rsi+0x170],rdx
-    *reinterpret_cast<uint64_t*>(dst + 0x170) = ptr ? reinterpret_cast<uint64_t>(ptr) : 0;
+    *reinterpret_cast<uint64_t*>(dst + 0x170) = (*reinterpret_cast<void**>(a2p + 0x30) != nullptr) ? reinterpret_cast<uint64_t>(*reinterpret_cast<void**>(a2p + 0x30)) : 0;
     // -> if fallthrough goto L_0x66ea39e
 
     // 0x66ea39e..0x66ea3a4: basic block 15

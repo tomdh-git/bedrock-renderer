@@ -1,9 +1,11 @@
 // LIFT 0x568da90 size 0xf7 1.26.62.01 sub_568da90
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_568da90.h"
+#include <cstdint>
 
 
-#include "client/features/render/native/passes/sub_568db90.h"
+// Declare with the signature the listing sets up (RCX is sign-extended movsx).
+extern "C" void sub_568db90(std::int64_t, void*, void*);
 
 namespace native::helpers {
 
@@ -40,6 +42,7 @@ void sub_568da90(void* a0) {
     void* arg1 = nullptr;
     void* old_base1 = nullptr;
     uint64_t probe1 = 0;
+    std::uint8_t stack_scratch = 0;  // corresponds to [rsp+0x2F] (rbx)
 
     // 0x568da90..0x568daa7: basic block 0
     // 0x568da90  push r15
@@ -73,7 +76,7 @@ void sub_568da90(void* a0) {
     // 0x568dab9  nop [rax]
     // -> if fallthrough goto L_0x568dac0
     L_0x568dab4:;
-    // rbx = &rsp[0x2F]: address-taken scratch byte (sub_568da90_stack.f2f), unused afterwards.
+    // rbx = &rsp[0x2F]: address-taken scratch byte (sub_568da90_stack.f2f)
 
     // 0x568dac0..0x568dadc: basic block 3
     // 0x568dac0  movsx rcx,byte ptr [rdi+0x18]
@@ -88,9 +91,9 @@ void sub_568da90(void* a0) {
     // -> if ? == *(a0+0x20) goto L_0x568dadc
     L_0x568dac0:;
     for (uint8_t* elem = buf2_begin; elem != buf2_end; elem += 0x20) {
-        sub_568db90(static_cast<std::uint8_t>(
+        sub_568db90(static_cast<std::int64_t>(
             *reinterpret_cast<std::int8_t*>(elem + 0x18)) + 1,
-            nullptr, reinterpret_cast<native::ViewElem*>(elem));
+            &stack_scratch, reinterpret_cast<void*>(elem));
     }
 
     // 0x568dadc..0x568dadf: basic block 4
@@ -235,7 +238,7 @@ void sub_568da90(void* a0) {
         // Fail path: data-slot indirect call via import slot 0xF9A8C78, 4 zero args,
         // then int3 (noreturn).
         std::uint8_t* const image_base =
-            reinterpret_cast<std::uint8_t*>(RewriteRegistry::imageBase());
+            reinterpret_cast<std::uint8_t*>(native::imageBase());
         using FailFn = void (__cdecl*)(void*, void*, void*, void*);
         FailFn const fail =
             *reinterpret_cast<FailFn volatile*>(image_base + 0xF9A8C78);

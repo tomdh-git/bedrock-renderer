@@ -7,11 +7,11 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// The structs are packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size.
 
 // Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct ItemGroupVisitorState {
     std::uint16_t baseValue;           // +0x00: std::uint16_t R  (from stack arg5, word ptr [rcx])
@@ -20,10 +20,10 @@ struct ItemGroupVisitorState {
     float posY;                        // +0x08: float W  (from stack arg7[1])
     float posZ;                        // +0x0C: float W  (from stack arg7[2])
     std::uint8_t pad0x10[0x4];         // +0x10..+0x13 padding (no observed access)
-    std::uint8_t flags1;               // +0x14: std::uint8_t W  (from stack arg6, word ptr [rdx], low byte)
-    std::uint8_t pad0x15[0xB];         // +0x15..+0x1F padding (no observed access)
-    std::uint8_t flags2;               // +0x20: std::uint8_t W  (from stack arg5, word ptr [rcx], low byte)
-    std::uint8_t pad0x21[0x3];         // +0x21..+0x23 padding (no observed access)
+    std::uint16_t flags1;              // +0x14: std::uint16_t W  (from stack arg6, word ptr [rdx], 2 bytes 0x14-0x15)
+    std::uint8_t pad0x16[0xA];         // +0x16..+0x1F padding (no observed access)
+    std::uint16_t flags2;              // +0x20: std::uint16_t W  (from stack arg5, word ptr [rcx], 2 bytes 0x20-0x21)
+    std::uint8_t pad0x22[0x2];         // +0x22..+0x23 padding (no observed access)
     std::uint64_t data24[2];           // +0x24: std::uint64_t[2] W  (from stack arg4, 16 bytes via movups)
     std::uint32_t field34;             // +0x34: std::uint32_t W  (from stack arg4+0x10, 4 bytes)
     std::uint8_t field38;              // +0x38: std::uint8_t W  (from stack arg4+0x14)
@@ -66,9 +66,6 @@ struct ItemGroupVisitorState {
 #pragma pack(pop)
 
 // Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct Source1Data {
     float f0[4];               // +0x00: float[4] R/W  (read at 0x0,0x4,0x8,0xC; written at 0x676ff3c via movups)
@@ -89,9 +86,6 @@ struct Source1Data {
 #pragma pack(pop)
 
 // Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct Source2Data {
     float f0;                  // +0x00: float R  (read at 0x676fcdf/0x676fda1)
@@ -110,9 +104,6 @@ struct Source2Data {
 #pragma pack(pop)
 
 // Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct Source3Data {
     std::uint64_t ptr0;        // +0x00: std::uint64_t R  (read at 0x676fd61, mov rax,[r9])
@@ -123,9 +114,6 @@ struct Source3Data {
 #pragma pack(pop)
 
 // Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct Source4Data {
     std::uint64_t f0[2];       // +0x00: std::uint64_t[2] R  (read at 0x676fd0d, movups xmm0,[rax])
@@ -144,15 +132,12 @@ struct Source4Data {
 #pragma pack(pop)
 
 // Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct StackArgs {
     std::uint8_t pad0x00[0x70]; // +0x00..+0x6F padding
     std::uint64_t arg4_rax;     // +0x70: std::uint64_t R (5th arg -> rax, Source4Data*)
     std::uint64_t arg5_rcx;     // +0x78: std::uint64_t R (6th arg -> rcx, const uint16_t*)
-    void* arg6_rdx;             // +0x80: void* R (7th arg -> rdx, const uint16_t*, vtable-call slot)
+    void* arg6_rdx;             // +0x80: void* R (7th arg -> rdx, const uint16_t*)
     void* arg7_r8;              // +0x88: void* R (8th arg -> r8, const float*)
 };
 #pragma pack(pop)

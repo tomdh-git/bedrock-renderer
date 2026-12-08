@@ -29,7 +29,9 @@ extern "C" bool sub_bc6aeb0(void* p);                    // 0xbc6aeb0
 // [0x1230A0C0] stack cookie secret (data_1230a0c0)
 static constexpr std::uintptr_t kGblCookie = 0x1230A0C0u;
 
-extern "C" void sub_ebce390(void* out, const std::uint8_t* src, std::uint32_t count); // 0xebce390
+// sub_ebce390: memcpy-like intrinsic. Assembly shows:
+//   rcx = dest (stack scratch), rdx = src (cmdbuf data_ptr + val), r8d = count
+extern "C" void sub_ebce390(void* dest, const void* src, std::uint32_t count); // 0xebce390
 
 // Boundary callees (game's own functions via data slots or direct)
 extern "C" void __declspec(noreturn) sub_e951550(std::uintptr_t cookie); // 0xe951550

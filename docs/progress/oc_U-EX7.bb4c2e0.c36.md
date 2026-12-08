@@ -2,8 +2,9 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_bb4c2e0.h (extended with ChunkState_bb4c2e0_c36)
+- src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c36.h (created)
 - src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c36.cpp (created)
+- docs/functions/bb4c2e0.md (appended: Chunk state (unit c36) and Reversed source (complete) - unit c36)
 
 ## LIFTCHECK
 LIFTCHECK OK 0xbb4c2e0 0xbb57540..0xbb5758d

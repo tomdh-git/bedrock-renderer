@@ -183,3 +183,6 @@ Decisions recorded:
 - Control flow: Three-way branch on byte at r8+0x308 (mode): 0 -> copy 16 floats (block 2); 1 -> load 4 floats + 64-bit, zero source (block 5); 2 -> copy 64-bit only (block 4); >2 -> skip to common tail (block 7).
 - Common tail (block 7): copies fields from r8+0x310/0x318/0x320 to rax+0x330/0x338/0x340, zeros r8+0x318 and rax+0x338/0x348/0x358, copies byte from r8+0x340 to rax+0x360, zeros rax+0x3a0.
 - All blocks translated; no placeholder markers remain.
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_bc35ed0.cpp.
+Its offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_bc35ed0.h.

@@ -17,27 +17,28 @@ LIFT_FN(sub_675d840, "sub_675d840", 0x675d840, sub_675d840, nullptr);
 0x675d9ba  call qword ptr [0xF9A8C78]
 #endif
 
-// Helper: call the allocator vtable slot 1 (offset 8) via the guarded thunk pattern.
+// Helper: invoke the allocator vtable slot 1 through the guarded-indirect-call slot.
+// rax = vtable[1] is the entry point; rcx = context object, rdx = size.
 static void* call_allocator_slot1(uint32_t size) {
-    void** global = native::gameData<void**>(0x1233E1A8);
-    void* vtable = global[0];
+    void** context = native::gameData<void**>(0x1233E1A8);
+    void* vtable = context[0];
     using AllocFn = void*(*)(void* context, uint32_t size);
     AllocFn alloc = reinterpret_cast<AllocFn>(reinterpret_cast<uintptr_t*>(vtable)[1]);
-    return alloc(global, size);
+    return alloc(context, size);
 }
 
 FrameBuilder* sub_675d840(FrameBuilder* self, const InputParam* param) {
-    // Declare all variables at function scope to avoid goto skipping initialization
+    // Declare all variables at function scope so goto never skips initialization.
     SentinelNode* sentinel = nullptr;
     ArrayNode* array = nullptr;
-    uint64_t array_minus_80 = 0;
+    uint64_t array_plus_0x80 = 0;
 
     // 0x675d840..0x675d88c: basic block 0
     self->f0 = param->f0;
     self->f8[0] = 0;
     self->f8[1] = 0;
 
-    sentinel = reinterpret_cast<SentinelNode*>(call_allocator_slot1(0x30));
+    sentinel = reinterpret_cast<SentinelNode*>(call_allocator_slot1(0x30u));
     if (!sentinel) goto L_0x675d988;
 
     // 0x675d88c..0x675d8ef: basic block 1
@@ -51,38 +52,33 @@ FrameBuilder* sub_675d840(FrameBuilder* self, const InputParam* param) {
     self->f28 = 0;
     self->f30 = 7;
     self->f38 = 8;
-    self->f0 = 0x3F800000;  // 1.0f
+    self->f0 = 0x3F800000u;  // 1.0f bit pattern
 
-    array = reinterpret_cast<ArrayNode*>(call_allocator_slot1(0x80));
+    array = reinterpret_cast<ArrayNode*>(call_allocator_slot1(0x80u));
     if (!array) goto L_0x675d997;
 
-    // 0x675d8ef..0x675d8fc: basic block 2
+    // 0x675d8ef..0x675d905: basic block 2 (guard / fast path)
     L_0x675d8ef:;
     if (self->f28 == reinterpret_cast<uint64_t>(self->f18[0])) {
         goto L_0x675d926;
     }
-
-    // 0x675d8fc..0x675d905: basic block 3
     {
         uint64_t diff = self->f28 - reinterpret_cast<uint64_t>(self->f18[0]);
-        if (diff < 0x1000) {
-            // 0x675d921..0x675d926: basic block 6 (from block 3 fallthrough)
-            // r8/r9 are live from function entry; passed as 0 (callee signature expects 4 args)
-            sub_e935700(0, diff, nullptr, nullptr);
+        if (diff < 0x1000u) {
+            // 0x675d921..0x675d926: basic block 6 (from the jb edge) -- rcx == f18[0]
+            sub_e935700(reinterpret_cast<uint64_t>(self->f18[0]), diff, nullptr, nullptr);
             goto L_0x675d926;
         }
-        // fallthrough to block 4
         // 0x675d905..0x675d91a: basic block 4
         uint64_t* array_ptr = reinterpret_cast<uint64_t*>(self->f18[0]);
-        uint64_t rax_val = array_ptr[-1];
+        uint64_t rax_val = array_ptr[-1];                      // [rcx-8]
         uint64_t rcx_val = (reinterpret_cast<uint64_t>(array_ptr) - 8) - rax_val;
-        if (rcx_val >= 0x20) {
+        if (rcx_val >= 0x20u) {
             goto L_0x675d9a7;
         }
-        // fallthrough to block 5
         // 0x675d91a..0x675d921: basic block 5
-        diff += 0x27;
-        // 0x675d921..0x675d926: basic block 6 (from block 5 fallthrough)
+        diff += 0x27u;
+        // 0x675d921..0x675d926: basic block 6 (fallthrough) -- rcx == rax == array_ptr[-1]
         sub_e935700(rax_val, diff, nullptr, nullptr);
         // fallthrough to block 7
     }
@@ -90,36 +86,36 @@ FrameBuilder* sub_675d840(FrameBuilder* self, const InputParam* param) {
     // 0x675d926..0x675d988: basic block 7 (success completion)
     L_0x675d926:;
     self->f18[0] = array;
-    array_minus_80 = reinterpret_cast<uint64_t>(array) - 0x80;
-    self->f18[1] = reinterpret_cast<void*>(array_minus_80);
-    self->f28 = array_minus_80;
+    array_plus_0x80 = reinterpret_cast<uint64_t>(array) + 0x80;  // sub rax, -0x80  ==  rax + 0x80
+    self->f18[1] = reinterpret_cast<void*>(array_plus_0x80);
+    self->f28 = array_plus_0x80;
 
-    for (int idx = 0; idx < 16; ++idx) {
+    for (size_t idx = 0; idx < 16; ++idx) {
         array->ptrs[idx] = sentinel;
     }
 
     return self;
 
     // 0x675d988..0x675d997: basic block 8 (error path 1: sentinel allocation failed)
+    // Original calls sub_9bc830(0x30) and jumps to block 1 WITHOUT re-allocating;
+    // sentinel stays null and block 1 dereferences it (null deref / crash).
     L_0x675d988:;
-    sub_9bc830(0x30);
-    sentinel = reinterpret_cast<SentinelNode*>(call_allocator_slot1(0x30));
-    if (!sentinel) goto L_0x675d988;
+    sub_9bc830(0x30u);
     goto L_0x675d88c;
 
     // 0x675d997..0x675d9a7: basic block 9 (error path 2: array allocation failed)
+    // Original calls sub_9bc830(0x80) and jumps to block 2 WITHOUT re-allocating;
+    // array stays null and block 2 dereferences it (null deref / crash).
     L_0x675d997:;
-    sub_9bc830(0x80);
-    array = reinterpret_cast<ArrayNode*>(call_allocator_slot1(0x80));
-    if (!array) goto L_0x675d997;
+    sub_9bc830(0x80u);
     goto L_0x675d8ef;
 
     // 0x675d9a7..0x675d9c1: basic block 10 (error path 3: guard check failed)
     L_0x675d9a7:;
     using FailFn = void(*)(uint64_t, uint64_t, uint64_t, uint64_t);
     native::gameData<FailFn>(0xF9A8C78)(0, 0, 0, 0);
-    __debugbreak();  // int3
-    return nullptr;  // unreachable
+    __debugbreak();
+    return nullptr;  // unreachable (int3 in original)
 }
 
 } // namespace native::helpers

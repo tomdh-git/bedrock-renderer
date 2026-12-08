@@ -215,15 +215,15 @@ L_0x676a554:
     // 0x676a594  or rdx,0x27
     // 0x676a598  mov rcx,rax
     buffer = reinterpret_cast<void*>(header);
+    span |= 0x27;
 
 L_0x676a59b:
-    // 0x676a59b..0x676a5ae: deallocate(buffer). The exe also computes a size in
-    // rdx here, but the deallocator (sub_e935700 -> sub_392960) consumes only rcx.
+    // 0x676a59b..0x676a5ae: deallocate(buffer).
     // 0x676a59b  call 0xE935700
     // 0x676a5a0  xorps xmm0,xmm0
     // 0x676a5a3  movups [rdi],xmm0
     // 0x676a5a6  mov qword ptr [rdi+0x10],0
-    native::sub_e935700(buffer);
+    native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), span);
     self->bufferBegin = nullptr;
     self->bufferEnd = nullptr;
     self->bufferCapacity = nullptr;

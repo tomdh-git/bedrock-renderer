@@ -1,35 +1,29 @@
 #pragma once
 
+#include <cstdint>
+#include <cstring>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_bc40b80, reverse-engineered from the disassembly
-// of [0xbc40b80, 0xbc40d32), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are reverse
-// engineered from the access pattern (std::string-like object with 16-byte SSO buffer,
-// followed by an embedded vector at +0x40).
+// of [0xbc40b80, 0xbc40d32), Minecraft Windows 1.26.62.01.
 // One struct per base register that is dereferenced (rcx/rdx this/a1/a2 and
 // any other register used as a memory base). Field sits exactly at its
 // observed offset (packed layout); offsetof() static_asserts pin every offset.
 
-// Struct for base register rcx (the `self` / destination object) [proven base, field meanings reverse engineered]
+// Struct for base register rcx (the `self` / destination object). The object is a
+// std::string-like value: a 16-byte header block (+0x00), an 8-byte field (+0x10),
+// a 16-byte SSO data buffer / heap pointer (+0x18), size (+0x28), capacity (+0x30),
+// a u32 (+0x38), a u16 (+0x3c), then an embedded vector object at +0x40
+// (data/end/cap_end pointers + zeroed bytes), plus zero bytes at +0x78 and +0x80.
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
 // alignment padding, so sizeof is a lower bound, not an exact size.
-// +0x00..+0x0f: 16-byte header block copied from source (movups)
-// +0x10:        8-byte field copied from source (mov)
-// +0x18..+0x27: 16-byte string data buffer (SSO) or heap data pointer (movups/mov)
-// +0x28:        string size (uint64)
-// +0x30:        string capacity (uint64)
-// +0x38:        uint32 field
-// +0x3c:        uint16 field
-// +0x40..+0x6f: embedded vector object (data/end/cap_end pointers + zeroed bytes)
-// +0x78:        zero byte
-// +0x80:        zero byte
 #pragma pack(push, 1)
 struct sub_bc40b80_rcx {
     void* f0[2];             // +0x00: void*[2] R/W  (movups 16B block copy)  (R/W cited: 0xbc40bab:R, 0xbc40bae:W)
     void* f10;               // +0x10: void* R/W     (8-byte mov)             (R/W cited: 0xbc40ba3:R, 0xbc40ba7:W)
-    std::uint8_t f18[16];    // +0x18: uint8_t[16] R/W  (data ptr / SSO buffer)  (R/W cited: 0xbc40bb4:W, 0xbc40be4:R/lea, 0xbc40bf7:W, 0xbc40c72:W)
+    std::uint8_t f18[16];    // +0x18: uint8_t[16] R/W  (SSO buffer / heap data pointer) (R/W cited: 0xbc40bb4:W, 0xbc40be4:R/lea, 0xbc40bf7:W, 0xbc40c72:W)
     std::uint64_t size;      // +0x28: std::uint64_t R/W   (string size)       (R/W cited: 0xbc40bb8:W, 0xbc40bbc:R, 0xbc40be8:W, 0xbc40c76:W)
     std::uint64_t capacity;  // +0x30: std::uint64_t R/W   (string capacity)   (R/W cited: 0xbc40bc0:R, 0xbc40bec:W, 0xbc40c7a:W)
     std::uint32_t f38;       // +0x38: std::uint32_t R/W   (R/W cited: 0xbc40c9c:R, 0xbc40c9f:W)
@@ -45,17 +39,7 @@ struct sub_bc40b80_rcx {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (the `source` object) [proven base, field meanings reverse engineered]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.
-// +0x00..+0x0f: 16-byte header block (R, movups)
-// +0x10:        8-byte field (R, mov)
-// +0x18..+0x27: 16-byte data buffer / pointer (R, mov + lea)
-// +0x28:        string size (R, mov)
-// +0x30:        string capacity (R, cmp)
-// +0x38:        uint32 field (R, mov eax)
-// +0x3c:        uint16 field (R, movzx)
+// Struct for base register rdx (the `source` object).
 #pragma pack(push, 1)
 struct sub_bc40b80_rdx {
     std::uint64_t f0[2];    // +0x00: std::uint64_t[2] R  (movups 16B block read) (R cited: 0xbc40bab:R)
@@ -92,9 +76,8 @@ static_assert(offsetof(sub_bc40b80_rdx, f38) == 0x38, "sub_0xbc40b80 rdx+0x38 fi
 static_assert(offsetof(sub_bc40b80_rdx, f3c) == 0x3c, "sub_0xbc40b80 rdx+0x3c field");
 static_assert(sizeof(sub_bc40b80_rdx) >= 0x80, "sub_0xbc40b80 rdx sizeof lower bound");
 
-// Signature (x64 Microsoft ABI):
-//   rcx = self (destination object), rdx = source object, r8 = val (temporary Slot object)
-//   return = rax = self
+// Signature (x64 Microsoft ABI): rcx=self (destination object), rdx=source object,
+// r8=val (temporary Slot object). Return rax = self.
 uintptr_t sub_bc40b80(void* self, void* source, void* val);
 
 } // namespace native::helpers

@@ -8,18 +8,21 @@
 
 namespace native::helpers {
 
-// Forward declarations for external functions (callees not in lift set)
-extern "C" void sub_b1b70(void* rcx, void* rdx, uint32_t r8d, uint8_t r9b);
-extern "C" void* sub_eec6ec0(void* dest, const void* src, size_t count);
-extern "C" void sub_1994f90(void* rcx, void* rdx, void* r8, void* r9);
+// Game functions outside this lift unit (linked by symbol name).
+extern "C" void sub_b1b70(void* rcx, void* rdx, std::uint32_t r8d, std::uint8_t r9b);
+extern "C" void* sub_eec6ec0(void* dest, const void* src, std::size_t count);
+extern "C" void sub_1994f90(void* rcx, void* rdx, std::uint32_t r8d, void* r9,
+                            std::uint64_t stack5, std::uint8_t stack6);
 extern "C" void sub_5a4c7c0(void* rcx, void* rdx);
 extern "C" void sub_bc40b80(void* rcx, void* rdx, void* r8);
 extern "C" void sub_4e05450(void* rcx, void* rdx, void* r8);
 extern "C" void sub_4e052d0(void* rcx);
-extern "C" void sub_9bc830(void* rcx);
+extern "C" void sub_9bc830(std::uint64_t rcx);
 extern "C" void sub_75720();
 extern "C" void sub_eec59e0();
-extern "C" void sub_e935700(void* rcx, void* rdx);
+extern "C" void sub_e935700(void* rcx, std::uint64_t rdx);
+
+using AbortFn = void (*)(void*, void*, void*, void*, std::uint64_t);
 
 LIFT_FN(sub_668a140, "sub_668a140", 0x668a140, sub_668a140, nullptr);
 
@@ -49,10 +52,7 @@ LIFT_FN(sub_668a140, "sub_668a140", 0x668a140, sub_668a140, nullptr);
 0x668a52f  call qword ptr [0xF9A8C78]
 #endif
 
-// Ranges: every instruction of [0x668a140, 0x668a536) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
-// static_assert for layout verification (required by liftcheck)
+// static_assert layout checks for the frame/register layouts declared in the header.
 static_assert(sizeof(sub_668a140_rcx) >= 0x40, "sub_0x668a140 rcx sizeof lower bound");
 static_assert(sizeof(sub_668a140_rdx) >= 0x11, "sub_0x668a140 rdx sizeof lower bound");
 static_assert(sizeof(sub_668a140_r8) >= 0x20, "sub_0x668a140 r8 sizeof lower bound");
@@ -62,449 +62,232 @@ static_assert(sizeof(sub_668a140_rbp) >= 0x52c, "sub_0x668a140 rbp sizeof lower 
 static_assert(sizeof(sub_668a140_rbx) >= 0x8, "sub_0x668a140 rbx sizeof lower bound");
 static_assert(sizeof(sub_668a140_rsp) >= 0x81, "sub_0x668a140 rsp sizeof lower bound");
 
-uintptr_t sub_668a140(void* a1, void* a2, void* a3, void* a4, void* a5) {
-    // All variables declared upfront to avoid goto skipping initialization
-    uint64_t rbp_4A8 = 0xFFFFFFFFFFFFFFFEULL;
-    void* rbp_4A0 = a4;
-    void* rsi = a2;
-    void* rdi = a1;
-    void* rax = a5;
-    void* rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(a3) + 0x10);
-    uint64_t a3_18 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(a3) + 0x18);
+uintptr_t sub_668a140(void* a1, void* a2, void* a3, void* a4,
+                      void* a5, void* a6, void* a7, std::uint32_t a8) {
+    // Reproduces the original stack frame: rbp = rsp + 0x80 and 0x530 reserved bytes.
+    alignas(16) std::uint8_t frame[0x530];
+    std::uint8_t* const rbp = frame + 0x80;
 
-    void* r8_val = a3;
-    void* r14 = nullptr;
-    uint64_t r12 = 0;
-    void* rbx = nullptr;
+    // 0x668a140..0x668a1c9  prologue, two string_views and join call
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x4A8) = 0xFFFFFFFFFFFFFFFEULL;
+    *reinterpret_cast<void**>(rbp + 0x4A0) = a4;
 
-    void* rbp_470 = nullptr;
-    void* rbp_478 = nullptr;
-    void* rbp_480 = nullptr;
-    void* rbp_488 = nullptr;
-    void* rbp_450 = nullptr;
-    void* rbp_460_ptr = nullptr;
-    uintptr_t rbp_468 = 0;
-    void* rbp_430 = nullptr;
-    void* rbp_440 = nullptr;
-    uint64_t rbp_448 = 0;
-    void* rbp_490_0 = nullptr;
-    void* rbp_490_8 = nullptr;
-    void* rbp_488_0 = nullptr;
-    void* rbp_488_8 = nullptr;
-    void* rbp_418_0 = nullptr;
-    void* rbp_418_8 = nullptr;
-    void* rbp_400_0 = nullptr;
-    void* rbp_400_8 = nullptr;
-    void* rbp_3F0_0 = nullptr;
-    void* rbp_3F0_8 = nullptr;
-    void* rbp_490_0_new = nullptr;
-    void* rbp_490_8_new = nullptr;
-    void* rbp_488_0_val = nullptr;
-    void* rbp_488_8_val = nullptr;
-    void* r9_val = nullptr;
-    uint64_t rax_18 = 0;
-    uintptr_t r15 = 0;
-    void* rdx = nullptr;
-    uint32_t r8d = 0;
-    uint8_t rbp_m38 = 0;
-    void* data_1233E1A8 = nullptr;
-    void* malloc_result = nullptr;
-    void** r9_ptr = nullptr;
-    void* r8_load = nullptr;
-    uint8_t dl = 0;
+    std::uint8_t* s1 = static_cast<std::uint8_t*>(a3);
+    std::uint64_t s1len = *reinterpret_cast<std::uint64_t*>(s1 + 0x10);
+    std::uint8_t* s1ptr = (*reinterpret_cast<std::uint64_t*>(s1 + 0x18) >= 0x10)
+        ? *reinterpret_cast<std::uint8_t**>(s1) : s1;
+    *reinterpret_cast<std::uint8_t**>(rbp + 0x470) = s1ptr;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x478) = s1len;
 
-    using MallocFn = void*(*)(void*, size_t);
-    using FreeFn = void(*)(void*);
-    using FnType = void*(*)(void*, void**, void*);
-    using AbortFn = void(*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+    std::uint8_t* s2 = static_cast<std::uint8_t*>(a6);
+    std::uint64_t s2len = *reinterpret_cast<std::uint64_t*>(s2 + 0x10);
+    std::uint8_t* s2ptr = (*reinterpret_cast<std::uint64_t*>(s2 + 0x18) >= 0x10)
+        ? *reinterpret_cast<std::uint8_t**>(s2) : s2;
+    *reinterpret_cast<std::uint8_t**>(rbp + 0x480) = s2ptr;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x488) = s2len;
 
-    L_0x668a140:;
-    if (a3_18 < 0x10) {
-        goto L_0x668a186;
+    sub_b1b70(rbp - 0x48, rbp + 0x470, 2, 0x2F);
+
+    // 0x668a1ca..0x668a27a  joined length, std::string storage selection
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x450) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x458) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x460) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x468) = 0;
+
+    std::int64_t signed_len = *reinterpret_cast<std::int64_t*>(rbp + 0x3B8);
+    std::uint8_t* r14;
+    std::uint64_t r12;
+
+    if (signed_len < 0) {
+        // 0x668a510..0x668a535
+        sub_75720();
+        sub_eec59e0();
+        native::gameData<AbortFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, 0);
+        __ud2();
+    }
+
+    std::uint64_t len = static_cast<std::uint64_t>(signed_len);
+    if (len >= 0x10) {
+        // 0x668a200..0x668a256
+        std::uint64_t rounded = len | 0xF;
+        r12 = 0x16;
+        if (rounded >= 0x17) r12 = rounded;
+
+        void* allocator = native::gameData<void*>(0x1233E1A8);
+        void** vtbl = *reinterpret_cast<void***>(allocator);
+        using AllocFn = void* (*)(void*, std::size_t);
+        AllocFn alloc = reinterpret_cast<AllocFn>(vtbl[1]);
+
+        if (rounded < 0xFFF) {
+            // 0x668a258..0x668a273
+            std::uint64_t n = r12 + 1;
+            void* p = alloc(allocator, static_cast<std::size_t>(n));
+            if (p == nullptr) sub_9bc830(n);
+            r14 = static_cast<std::uint8_t*>(p);
+        } else {
+            // 0x668a22c..0x668a256
+            std::uint64_t n = r12 + 0x28;
+            void* p = alloc(allocator, static_cast<std::size_t>(n));
+            if (p == nullptr) sub_9bc830(n);
+            r14 = static_cast<std::uint8_t*>(p);
+            std::uint8_t* raw = r14;
+            r14 = reinterpret_cast<std::uint8_t*>(
+                (reinterpret_cast<std::uintptr_t>(raw) + 0x27) & ~static_cast<std::uintptr_t>(0x1F));
+            *reinterpret_cast<std::uint8_t**>(r14 - 8) = raw;
+        }
     } else {
-        goto L_0x668a183;
+        // 0x668a1f1..0x668a1fe
+        r14 = rbp + 0x450;
+        r12 = 0xF;
     }
 
-    L_0x668a183:;
-    r8_val = *reinterpret_cast<void**>(r8_val);
-    // fallthrough to L_0x668a186
+    // 0x668a27a..0x668a29c
+    *reinterpret_cast<std::uint8_t**>(rbp + 0x450) = r14;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x460) = len;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x468) = r12;
+    sub_eec6ec0(r14, rbp - 0x48, static_cast<std::size_t>(len));
+    *(r14 + len) = 0;
 
-    L_0x668a186:;
-    rbp_470 = r8_val;
-    rbp_478 = rcx;
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x10);
-    rax_18 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(rax) + 0x18);
+    // 0x668a29c..0x668a2e0  target lookup and first virtual call
+    std::uint8_t* owner = static_cast<std::uint8_t*>(a4);
+    std::uint8_t* target = *reinterpret_cast<std::uint8_t**>(owner + 0x38);
+    if (target == nullptr) {
+        // 0x668a516..0x668a535
+        sub_eec59e0();
+        native::gameData<AbortFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, 0);
+        __ud2();
+    }
 
-    if (rax_18 < 0x10) {
-        goto L_0x668a1a2;
+    using VCallFn = void* (*)(void*, void*, void*, void*);
+    void* vfn = *reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(target)) + 0x10);
+    reinterpret_cast<VCallFn>(vfn)(target, rbp + 0x430, a5, rbp + 0x450);
+
+    std::uint64_t produced = *reinterpret_cast<std::uint64_t*>(rbp + 0x440);
+    bool free_obj470 = false;
+
+    if (produced == 0) {
+        // 0x668a408..0x668a413
+        *reinterpret_cast<std::uint8_t*>(static_cast<std::uint8_t*>(a2) + 0x10) = 0;
     } else {
-        goto L_0x668a19f;
+        // 0x668a2e6..0x668a348
+        *reinterpret_cast<std::uint64_t*>(rbp + 0x470) = 0;
+        *reinterpret_cast<std::uint64_t*>(rbp + 0x478) = 0;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x480) = 0;
+        *reinterpret_cast<std::uint8_t**>(rbp + 0x488) =
+            reinterpret_cast<std::uint8_t*>(native::imageBase() + 0x3C7B10);
+        *reinterpret_cast<std::uint64_t*>(rbp + 0x490) = 0;
+        *reinterpret_cast<std::uint64_t*>(rbp + 0x498) = 0;
+
+        std::uint8_t* r9arg = rbp + 0x430;
+        if (*reinterpret_cast<std::uint64_t*>(rbp + 0x448) >= 0x10)
+            r9arg = *reinterpret_cast<std::uint8_t**>(rbp + 0x430);
+
+        sub_1994f90(rbp - 0x48, rbp + 0x470, a8, r9arg, produced, 0);
+
+        if (*reinterpret_cast<std::uint8_t*>(rbp - 0x38) == 0) {
+            // 0x668a415..0x668a419
+            *reinterpret_cast<std::uint8_t*>(static_cast<std::uint8_t*>(a2) + 0x10) = 0;
+            free_obj470 = true;
+        } else {
+            // 0x668a34e..0x668a406
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x400) = 0;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x408) = 0;
+            *reinterpret_cast<std::uint16_t*>(rbp + 0x410) = 0;
+
+            std::uint64_t t0 = *reinterpret_cast<std::uint64_t*>(rbp + 0x488);
+            std::uint64_t t1 = *reinterpret_cast<std::uint64_t*>(rbp + 0x490);
+            std::uint64_t t2 = *reinterpret_cast<std::uint64_t*>(rbp + 0x498);
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x490) = 0;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x498) = 0;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x418) = t0;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x420) = t1;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x428) = t2;
+
+            sub_5a4c7c0(rbp + 0x3C0, rbp + 0x400);
+            sub_bc40b80(rbp - 0x48, a7, rbp + 0x3C0);
+            sub_4e05450(static_cast<std::uint8_t*>(a1) + 0x3F0, rbp + 0x3F0, rbp - 0x48);
+
+            std::uint64_t r0 = *reinterpret_cast<std::uint64_t*>(rbp + 0x3F0);
+            std::uint64_t r1 = *reinterpret_cast<std::uint64_t*>(rbp + 0x3F8);
+            *reinterpret_cast<std::uint64_t*>(a2) = r0;
+            *reinterpret_cast<std::uint64_t*>(static_cast<std::uint8_t*>(a2) + 8) = r1;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x3F0) = 0;
+            *reinterpret_cast<std::uint64_t*>(rbp + 0x3F8) = 0;
+            *reinterpret_cast<std::uint8_t*>(static_cast<std::uint8_t*>(a2) + 0x10) = 1;
+
+            sub_4e052d0(rbp - 0x48);
+
+            if (*reinterpret_cast<void**>(rbp + 0x420) != nullptr) {
+                using FreeFn = void (*)(void*);
+                FreeFn f = reinterpret_cast<FreeFn>(*reinterpret_cast<void**>(rbp + 0x418));
+                f(*reinterpret_cast<void**>(rbp + 0x420));
+            }
+            free_obj470 = true;
+        }
     }
 
-    L_0x668a19f:;
-    rax = *reinterpret_cast<void**>(rax);
-    // fallthrough to L_0x668a1a2
-
-    L_0x668a1a2:;
-    rbp_480 = rax;
-    rbp_488 = rcx;
-
-    sub_b1b70(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48), &rbp_470, 2, 0x2F);
-
-    rbx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3B8 - 0x470);
-
-    rbp_450 = nullptr;
-    rbp_460_ptr = nullptr;
-
-    if (reinterpret_cast<intptr_t>(rbx) < 0) {
-        goto L_0x668a510;
-    } else {
-        goto L_0x668a1eb;
+    if (free_obj470) {
+        // 0x668a419..0x668a439
+        if (*reinterpret_cast<void**>(rbp + 0x490) != nullptr) {
+            using FreeFn = void (*)(void*);
+            FreeFn f = reinterpret_cast<FreeFn>(*reinterpret_cast<void**>(rbp + 0x488));
+            f(*reinterpret_cast<void**>(rbp + 0x490));
+        }
     }
 
-    L_0x668a1eb:;
-    if (reinterpret_cast<uintptr_t>(rbx) >= 0x10) {
-        goto L_0x668a200;
-    } else {
-        goto L_0x668a1f1;
+    // 0x668a43a..0x668a47f  release the output string at rbp+0x430
+    {
+        std::uint64_t cap = *reinterpret_cast<std::uint64_t*>(rbp + 0x448);
+        if (cap >= 0x10) {
+            std::uint8_t* p = *reinterpret_cast<std::uint8_t**>(rbp + 0x430);
+            std::uint64_t n = cap + 1;
+            if (n < 0x1000) {
+                sub_e935700(p, n);
+            } else {
+                std::uint8_t* raw = *reinterpret_cast<std::uint8_t**>(p - 8);
+                std::uintptr_t diff = reinterpret_cast<std::uintptr_t>(p - 8) -
+                                      reinterpret_cast<std::uintptr_t>(raw);
+                if (diff >= 0x20) {
+                    native::gameData<AbortFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, 0);
+                    __ud2();
+                }
+                sub_e935700(raw, cap + 0x28);
+            }
+        }
     }
 
-    L_0x668a1f1:;
-    r14 = &rbp_450;
-    r12 = 0xF;
-    goto L_0x668a27a;
-
-    L_0x668a200:;
-    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) | 0xF);
-    r12 = 0x16;
-    if (reinterpret_cast<uintptr_t>(rdx) >= 0x17) {
-        r12 = reinterpret_cast<uintptr_t>(rdx);
+    // 0x668a47f..0x668a4c0  release the joined string at rbp+0x450
+    {
+        std::uint64_t cap = *reinterpret_cast<std::uint64_t*>(rbp + 0x468);
+        if (cap >= 0x10) {
+            std::uint8_t* p = *reinterpret_cast<std::uint8_t**>(rbp + 0x450);
+            std::uint64_t n = cap + 1;
+            if (n < 0x1000) {
+                sub_e935700(p, n);
+            } else {
+                std::uint8_t* raw = *reinterpret_cast<std::uint8_t**>(p - 8);
+                std::uintptr_t diff = reinterpret_cast<std::uintptr_t>(p - 8) -
+                                      reinterpret_cast<std::uintptr_t>(raw);
+                if (diff >= 0x20) {
+                    native::gameData<AbortFn>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, 0);
+                    __ud2();
+                }
+                sub_e935700(raw, cap + 0x28);
+            }
+        }
     }
 
-    data_1233E1A8 = native::gameData<void*>(0x1233E1A8);
-    rcx = data_1233E1A8;
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x8);
-
-    if (reinterpret_cast<uintptr_t>(rdx) < 0xFFF) {
-        goto L_0x668a258;
-    } else {
-        goto L_0x668a22c;
+    // 0x668a4c0..0x668a4f0  reset the owner member and return a2
+    std::uint8_t* last = *reinterpret_cast<std::uint8_t**>(owner + 0x38);
+    if (last != nullptr) {
+        using DelFn = void (*)(void*, std::uint32_t);
+        void* v = *reinterpret_cast<void**>(
+            reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(last)) + 0x20);
+        reinterpret_cast<DelFn>(v)(last, last != owner ? 1u : 0u);
     }
 
-    L_0x668a22c:;
-    r15 = r12 + 0x28;
-    rdx = reinterpret_cast<void*>(r15);
-    malloc_result = reinterpret_cast<MallocFn>(rax)(rcx, reinterpret_cast<size_t>(rdx));
-    rax = malloc_result;
-    r14 = rax;
-    if (rax == nullptr) {
-        goto L_0x668a4f1;
-    } else {
-        goto L_0x668a247;
-    }
-
-    L_0x668a247:;
-    rax = r14;
-    r14 = reinterpret_cast<void*>((reinterpret_cast<uintptr_t>(r14) + 0x27) & 0xFFFFFFFFFFFFFFE0ULL);
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(r14) - 8) = rax;
-    goto L_0x668a273;
-
-    L_0x668a258:;
-    r15 = r12 + 1;
-    rdx = reinterpret_cast<void*>(r15);
-    malloc_result = reinterpret_cast<MallocFn>(rax)(rcx, reinterpret_cast<size_t>(rdx));
-    rax = malloc_result;
-    r14 = rax;
-    if (rax == nullptr) {
-        goto L_0x668a4ff;
-    } else {
-        goto L_0x668a273;
-    }
-
-    L_0x668a273:;
-    rbp_450 = r14;
-    // fallthrough to L_0x668a27a
-
-    L_0x668a27a:;
-    // rbp_460 = rbx (size)
-    rbp_460_ptr = rbx;
-    rbp_468 = r12;
-
-    sub_eec6ec0(r14, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48), reinterpret_cast<size_t>(rbx));
-
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(r14) + reinterpret_cast<uintptr_t>(rbx)) = 0;
-
-    rax = rbp_4A0;
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x38);
-
-    if (rcx == nullptr) {
-        goto L_0x668a516;
-    } else {
-        goto L_0x668a2b0;
-    }
-
-    L_0x668a2b0:;
-    r8_load = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x510 - 0x470);
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x10);
-    rbp_430 = nullptr;
-    r9_ptr = reinterpret_cast<void**>(&rbp_450);
-    rdx = &rbp_430;
-    rax = reinterpret_cast<FnType>(rax)(rcx, r9_ptr, r8_load);
-
-    rbp_440 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x440 - 0x470);
-    rax = rbp_440;
-    if (rax == nullptr) {
-        goto L_0x668a408;
-    } else {
-        goto L_0x668a2e6;
-    }
-
-    L_0x668a2e6:;
-    r8d = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x528 - 0x470);
-
-    *reinterpret_cast<uint64_t*>(&rbp_470) = 0;
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 8) = 0;
-    rbp_490_0 = nullptr;
-    rbp_490_8 = nullptr;
-
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x480 - 0x470) = 0;
-
-    rcx = reinterpret_cast<void*>(native::imageBase() + 0x3C7B10);
-    rbp_488_0 = rcx;
-    rbp_488_8 = rbp_490_8;
-
-    rbp_448 = *reinterpret_cast<uint64_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x448 - 0x470);
-    if (rbp_448 < 0x10) {
-        goto L_0x668a326;
-    } else {
-        goto L_0x668a31f;
-    }
-
-    L_0x668a31f:;
-    rbx = *reinterpret_cast<void**>(&rbp_430);
-    // fallthrough to L_0x668a326
-
-    L_0x668a326:;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x20) = rax;
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x28) = 0;
-
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48);
-    rdx = &rbp_470;
-    r9_val = rbx;
-
-    sub_1994f90(rcx, rdx, nullptr, r9_val);
-
-    rbp_m38 = *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x38);
-    if (rbp_m38 == 0) {
-        goto L_0x668a415;
-    } else {
-        goto L_0x668a34e;
-    }
-
-    L_0x668a34e:;
-    rbp_400_0 = nullptr;
-    rbp_400_8 = nullptr;
-    *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x410 - 0x470) = 0;
-
-    rbp_488_0_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x488 - 0x470);
-    rbp_488_8_val = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x490 - 0x470);
-
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x498 - 0x470);
-
-    rbp_490_0_new = nullptr;
-    rbp_490_8_new = nullptr;
-
-    rbp_418_0 = rbp_488_0_val;
-    rbp_418_8 = rbp_488_8_val;
-
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x428 - 0x470) = rax;
-
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3C0 - 0x470);
-    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x400 - 0x470);
-
-    sub_5a4c7c0(rcx, rdx);
-
-    rdx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x520 - 0x470);
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48);
-    r8_val = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3C0 - 0x470);
-
-    sub_bc40b80(rcx, rdx, r8_val);
-
-    rdi = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 0x3F0);
-    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3F0 - 0x470);
-    r8_val = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48);
-    rcx = rdi;
-
-    sub_4e05450(rcx, rdx, r8_val);
-
-    rbp_3F0_0 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3F0 - 0x470);
-    rbp_3F0_8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3F8 - 0x470);
-
-    *reinterpret_cast<void**>(rsi) = rbp_3F0_0;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 8) = rbp_3F0_8;
-
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3F0 - 0x470) = nullptr;
-    *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x3F8 - 0x470) = nullptr;
-
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x10) = 1;
-
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&rbp_470) - 0x48);
-
-    sub_4e052d0(rcx);
-
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x420 - 0x470);
-    if (rcx == nullptr) {
-        goto L_0x668a419;
-    } else {
-        goto L_0x668a3f8;
-    }
-
-    L_0x668a3f8:;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x418 - 0x470);
-    reinterpret_cast<FreeFn>(rax)(rax);
-    goto L_0x668a419;
-
-    L_0x668a408:;
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x10) = 0;
-    rdi = rbp_4A0;
-    goto L_0x668a43a;
-
-    L_0x668a415:;
-    *reinterpret_cast<uint8_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x10) = 0;
-    // fallthrough to L_0x668a419
-
-    L_0x668a419:;
-    rdi = rbp_4A0;
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x490 - 0x470);
-    if (rcx == nullptr) {
-        goto L_0x668a43a;
-    } else {
-        goto L_0x668a42c;
-    }
-
-    L_0x668a42c:;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x488 - 0x470);
-    reinterpret_cast<FreeFn>(rax)(rax);
-    // fallthrough to L_0x668a43a
-
-    L_0x668a43a:;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x448 - 0x470);
-    if (reinterpret_cast<uintptr_t>(rax) < 0x10) {
-        goto L_0x668a47f;
-    } else {
-        goto L_0x668a447;
-    }
-
-    L_0x668a447:;
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x430 - 0x470);
-    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
-    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) {
-        goto L_0x668a47a;
-    } else {
-        goto L_0x668a45b;
-    }
-
-    L_0x668a45b:;
-    r8_load = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rcx) - 8);
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - 8);
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8_load));
-    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) {
-        goto L_0x668a51c;
-    } else {
-        goto L_0x668a470;
-    }
-
-    L_0x668a470:;
-    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0x28);
-    rdx = rax;
-    rcx = r8_load;
-    // fallthrough to L_0x668a47a
-
-    L_0x668a47a:;
-    sub_e935700(rcx, rdx);
-    // fallthrough to L_0x668a47f
-
-    L_0x668a47f:;
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(&rbp_470) + 0x468 - 0x470);
-    if (reinterpret_cast<uintptr_t>(rax) < 0x10) {
-        goto L_0x668a4c0;
-    } else {
-        goto L_0x668a48c;
-    }
-
-    L_0x668a48c:;
-    rcx = rbp_450;
-    rdx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 1);
-    if (reinterpret_cast<uintptr_t>(rdx) < 0x1000) {
-        goto L_0x668a4bb;
-    } else {
-        goto L_0x668a4a0;
-    }
-
-    L_0x668a4a0:;
-    r8_load = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rcx) - 8);
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - 8);
-    rcx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) - reinterpret_cast<uintptr_t>(r8_load));
-    if (reinterpret_cast<uintptr_t>(rcx) >= 0x20) {
-        goto L_0x668a51c;
-    } else {
-        goto L_0x668a4b1;
-    }
-
-    L_0x668a4b1:;
-    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + 0x28);
-    rdx = rax;
-    rcx = r8_load;
-    // fallthrough to L_0x668a4bb
-
-    L_0x668a4bb:;
-    sub_e935700(rcx, rdx);
-    // fallthrough to L_0x668a4c0
-
-    L_0x668a4c0:;
-    rcx = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rdi) + 0x38);
-    if (rcx == nullptr) {
-        goto L_0x668a4dc;
-    } else {
-        goto L_0x668a4c9;
-    }
-
-    L_0x668a4c9:;
-    dl = (rcx != rdi) ? 1 : 0;
-    rax = *reinterpret_cast<void**>(rcx);
-    rax = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rax) + 0x20);
-    reinterpret_cast<FreeFn>(rax)(rax);
-    // fallthrough to L_0x668a4dc
-
-    L_0x668a4dc:;
-    rax = rsi;
-    return reinterpret_cast<uintptr_t>(rax);
-
-    L_0x668a4f1:;
-    rcx = reinterpret_cast<void*>(r15);
-    sub_9bc830(rcx);
-    goto L_0x668a247;
-
-    L_0x668a4ff:;
-    rcx = reinterpret_cast<void*>(r15);
-    sub_9bc830(rcx);
-    r14 = nullptr;
-    goto L_0x668a273;
-
-    L_0x668a510:;
-    sub_75720();
-    // fallthrough to L_0x668a516
-
-    L_0x668a516:;
-    sub_eec59e0();
-    // fallthrough to L_0x668a51c
-
-    L_0x668a51c:;
-    native::gameData<AbortFn>(0xF9A8C78)(0, 0, 0, 0);
-    __debugbreak();
-    return 0;
+    return reinterpret_cast<uintptr_t>(a2);
 }
 
 } // namespace native::helpers

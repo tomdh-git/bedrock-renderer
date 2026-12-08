@@ -632,8 +632,8 @@ bool sub_5668d90(void* a1, void* a2, void* a3, std::uint32_t a4, void* a5,
     *reinterpret_cast<std::uint64_t*>(mA50 + 0xD8) = reinterpret_cast<std::uint64_t>(data);
     *reinterpret_cast<std::uint64_t*>(mA50 + 0xE0) = len;
     sub_568ad40(&b98, reinterpret_cast<const SrcStringObj*>(mA50 + 0xD8));
-    s610[0] = reinterpret_cast<std::uint64_t>(b98.f0[0]);
-    s610[1] = reinterpret_cast<std::uint64_t>(b98.f0[1]);
+    s610[0] = b98.f0[0];
+    s610[1] = b98.f0[1];
     s610[2] = b98.f10[0];
     s610[3] = b98.f10[1];
     b98.f10[0] = 0;
@@ -848,7 +848,7 @@ bool sub_5668d90(void* a1, void* a2, void* a3, std::uint32_t a4, void* a5,
     // 0x56694b7  call 0xE935700
     // -> if fallthrough goto L_0x56694bc
     L_0x56694b7:;
-    ::native::sub_e935700(p);
+    ::native::sub_e935700(reinterpret_cast<std::uint64_t>(p), sz);
 
     // 0x56694bc..0x56694e6: basic block 40
     // 0x56694bc  mov qword ptr [rbp+0x620],0
@@ -904,7 +904,7 @@ bool sub_5668d90(void* a1, void* a2, void* a3, std::uint32_t a4, void* a5,
     // 0x5669515  call 0xE935700
     // -> if fallthrough goto L_0x566951a
     L_0x5669515:;
-    ::native::sub_e935700(p);
+    ::native::sub_e935700(reinterpret_cast<std::uint64_t>(p), sz);
 
     // 0x566951a..0x566953d: basic block 45
     // 0x566951a  test r14,r14

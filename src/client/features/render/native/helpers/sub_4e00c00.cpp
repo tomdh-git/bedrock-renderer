@@ -45,7 +45,7 @@ using FnGlobal = uintptr_t(__cdecl*)(void* global, uint64_t size);
 using FnDtor = void(__cdecl*)(void* obj);
 
 uintptr_t sub_4e00c00(uintptr_t self, void* a1, void* a2) {
-    uintptr_t rax = 0;
+    uintptr_t rax = native::imageBase() + 0xF215890u;
     uintptr_t rcx = 0;
     uintptr_t rdx = 0;
     void* rbx = nullptr;

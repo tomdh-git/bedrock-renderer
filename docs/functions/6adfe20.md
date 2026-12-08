@@ -1267,3 +1267,8 @@ src/client/features/render/native/helpers/sub_6adfe20.h.
 - Boundary and game calls are declared extern "C" by the rva of their first byte (sub_<hex>) and
   are invoked with exactly the registers the listing sets up; calls through data slots use the
   resolved function pointer value from that slot.
+
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_6adfe20.cpp.
+Offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_6adfe20.h.
+static_assert appears in the .cpp (argument layout check) and in the .h (every field offset).

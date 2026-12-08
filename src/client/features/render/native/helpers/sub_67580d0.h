@@ -62,7 +62,7 @@ uintptr_t sub_67559d0(void* self);
 
 void sub_6755c40(void* self);
 
-// Tail-call targets (not in lift set or boundary) — UNRESOLVED
+// Tail-call targets (not in lift set or boundary)
 // 0x67582e0, 0x67584c0, 0x6758a40
 
 // Signature (x64 Microsoft ABI): first arg rcx (self), second rdx (a1), third r8 (a2)

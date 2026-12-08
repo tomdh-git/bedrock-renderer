@@ -3,73 +3,72 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_6791420, reverse-engineered from the disassembly
-// of [0x6791420, 0x67916f4), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// of [0x6791420, 0x67916f4), Minecraft Windows 1.26.62.01. Offsets and widths
+// come straight from the instruction operands; field NAMES are chosen by us,
+// offsets are fixed by the listing.
+// One struct per base register that is dereferenced. Field f<hex> is at offset
+// 0x<hex>. The structs are packed (#pragma pack(1)) so every declared field sits
+// exactly at its observed offset and offsetof() matches it. The real object may
+// have compiler-inserted alignment padding, so sizeof is a lower bound.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
+// Base register rcx: the output object being built.
 struct DrawBuilderOutput {
-    std::uint64_t f0;         // +0x00: std::uint64_t W (aux.f0)
-    std::uint64_t f8;         // +0x08: std::uint64_t W (aux.f8)
-    std::uint64_t f10;        // +0x10: std::uint64_t W (aux.f10)
-    std::uint64_t f18;        // +0x18: std::uint64_t W (aux.f18)
-    std::uint64_t f20[2];     // +0x20: std::uint64_t[2] W (aux.f20)
-    std::uint64_t f30;        // +0x30: std::uint64_t W (aux.f30)
-    std::uint32_t f38;        // +0x38: std::uint32_t W (input2.f0 low 32 bits)
+    std::uint64_t f0;         // +0x00: W (aux.f0)
+    std::uint64_t f8;         // +0x08: W (aux.f8)
+    std::uint64_t f10;        // +0x10: W (aux.f10)
+    std::uint64_t f18;        // +0x18: W (aux.f18)
+    std::uint64_t f20[2];     // +0x20: W (aux.f20 movups)
+    std::uint64_t f30;        // +0x30: W (aux.f30)
+    std::uint32_t f38;        // +0x38: W (dword src)
     std::uint8_t pad0x3c[4];  // +0x3c: padding
-    std::uint16_t f40;        // +0x40: std::uint16_t W (input1.f0 low 16 bits)
-    std::uint8_t pad0x42[6];
-    float f48;                // +0x48: float W (input2+0)
-    float f4c;                // +0x4c: float W (input2+4)
-    float f50;                // +0x50: float W (input2+8)
-    std::uint8_t pad0x54[4];
-    std::uint64_t f58;        // +0x58: std::uint64_t W (input3.f0)
-    std::uint8_t pad0x60[0x18]; // +0x60..0x77: sub_e869ff0 dst area (24 bytes)
-    std::uint64_t f78;        // +0x78: std::uint64_t R (part of sub_e869ff0 dst)
-    std::uint8_t pad0x80[0x58]; // +0x80..0xd7
-    std::uint64_t fd8;        // +0xd8: std::uint64_t W (input3.f80)
-    std::uint64_t fe0;        // +0xe0: std::uint64_t W (input2.f0[0])
-    std::uint64_t fe8;        // +0xe8: std::uint64_t W (input2.f0[1])
-    std::uint64_t ff0;        // +0xf0: std::uint64_t W (input2.f10[0])
-    std::uint64_t ff8;        // +0xf8: std::uint64_t W (input2.f10[1])
-    std::uint64_t f100;       // +0x100: std::uint64_t W (input2.f20)
-    std::uint64_t f108;       // +0x108: std::uint64_t W (switch case 1/3: input2.f28)
-    std::uint64_t f110;       // +0x110: std::uint64_t W (switch case 2/3: input2.f28+8 / input2.f30)
-    std::uint8_t f118;        // +0x118: std::uint8_t W (switch_val or 0xFF)
-    std::uint8_t pad0x119[7];
-    std::uint64_t f120;       // +0x120: std::uint64_t W (input2.f40[0])
-    std::uint64_t f128;       // +0x128: std::uint64_t W (input2.f40[1])
-    std::uint64_t f130;       // +0x130: std::uint64_t W (input2.f50)
-    float f138;               // +0x138: float W (mode 0: input1 float0)
-    float f13c;               // +0x13c: float W (mode 0: input1 float1)
-    float f140;               // +0x140: float W (mode 0: input1 float2)
-    float f144;               // +0x144: float W (mode 0: input1 float3)
-    float f148;               // +0x148: float W (mode 0: input1 float4; mode 1: saved ptr)
-    float f14c;               // +0x14c: float W (mode 0: input1 float5)
-    float f150;               // +0x150: float W (mode 0: input1 float6)
-    float f154;               // +0x154: float W (mode 0: input1 float7)
-    float f158;               // +0x158: float W (mode 0: input1 float8)
-    float f15c;               // +0x15c: float W (mode 0: input1 float9)
-    float f160;               // +0x160: float W (mode 0: input1 float10)
-    float f164;               // +0x164: float W (mode 0: input1 float11)
-    float f168;               // +0x168: float W (mode 0: input1 float12)
-    float f16c;               // +0x16c: float W (mode 0: input1 float13)
-    float f170;               // +0x170: float W (mode 0: input1 float14)
-    float f174;               // +0x174: float W (mode 0: input1 float15)
-    std::uint8_t f178;        // +0x178: std::uint8_t W (0xFF or input1.f40)
+    std::uint16_t f40;        // +0x40: W (word src)
+    std::uint8_t pad0x42[6];  // +0x42
+    float f48;                // +0x48: W (float src 0)
+    float f4c;                // +0x4c: W (float src 1)
+    float f50;                // +0x50: W (float src 2)
+    std::uint8_t pad0x54[4];  // +0x54
+    std::uint64_t f58;        // +0x58: W (input3 ptr00)
+    std::uint8_t pad0x60[0x18]; // +0x60..0x77: sub_e869ff0 destination area
+    std::uint8_t pad0x78[0x60]; // +0x78..0xd7
+    std::uint64_t fd8;        // +0xd8: W (input3 ptr80 old)
+    std::uint64_t fe0;        // +0xe0: W (input2 data0 qword 0)
+    std::uint64_t fe8;        // +0xe8: W (input2 data0 qword 1)
+    std::uint64_t ff0;        // +0xf0: W (input2 data10 qword 0)
+    std::uint64_t ff8;        // +0xf8: W (input2 data10 qword 1)
+    std::uint64_t f100;       // +0x100: W (input2 ptr20)
+    std::uint64_t f108;       // +0x108: W (switch case)
+    std::uint64_t f110;       // +0x110: W (switch case 3)
+    std::uint8_t f118;        // +0x118: W (0xFF, then switch val for 0/1/2)
+    std::uint8_t pad0x119[7]; // +0x119
+    std::uint64_t f120;       // +0x120: W (input2 data40 qword 0)
+    std::uint64_t f128;       // +0x128: W (input2 data40 qword 1)
+    std::uint64_t f130;       // +0x130: W (input2 ptr50)
+    float f138;               // +0x138: W (input1 mode-dependent)
+    float f13c;               // +0x13c: W
+    float f140;               // +0x140: W
+    float f144;               // +0x144: W
+    float f148;               // +0x148: W (mode 1 saved ptr)
+    float f14c;               // +0x14c: W
+    float f150;               // +0x150: W
+    float f154;               // +0x154: W
+    float f158;               // +0x158: W
+    float f15c;               // +0x15c: W
+    float f160;               // +0x160: W
+    float f164;               // +0x164: W
+    float f168;               // +0x168: W
+    float f16c;               // +0x16c: W
+    float f170;               // +0x170: W
+    float f174;               // +0x174: W
+    std::uint8_t f178;        // +0x178: W (0xFF, then mode byte)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
+// Base register rdx: input1 (modeled at +0x00..+0x40).
 #pragma pack(push, 1)
 struct DrawBuilderInput1 {
-    std::uint64_t f0[2];      // +0x00: std::uint64_t[2] R (pointers)
-    std::uint64_t f10;        // +0x10: std::uint64_t R/W (pointer)
+    std::uint64_t f0[2];      // +0x00: R/W
+    std::uint64_t f10;        // +0x10: R/W (saved and zeroed in mode 1)
     float f18;                // +0x18: float R
     float f1c;                // +0x1c: float R
     float f20;                // +0x20: float R
@@ -80,48 +79,46 @@ struct DrawBuilderInput1 {
     float f34;                // +0x34: float R
     float f38;                // +0x38: float R
     float f3c;                // +0x3c: float R
-    std::uint8_t f40;         // +0x40: std::uint8_t R (mode selector)
+    std::uint8_t f40;         // +0x40: R (mode selector)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
+// Base register r8: input2.
 #pragma pack(push, 1)
 struct DrawBuilderInput2 {
-    std::uint64_t f0[2];      // +0x00: std::uint64_t[2] R
-    std::uint64_t f10[2];     // +0x10: std::uint64_t[2] R/W
-    std::uint64_t f20;        // +0x20: std::uint64_t R
-    std::uint64_t f28;        // +0x28: std::uint64_t R
-    std::uint64_t f30;        // +0x30: std::uint64_t R
-    std::uint8_t f38;         // +0x38: std::uint8_t R (switch selector)
+    std::uint64_t f0[2];      // +0x00: R
+    std::uint64_t f10[2];     // +0x10: R/W (zeroed)
+    std::uint64_t f20;        // +0x20: R
+    std::uint64_t f28;        // +0x28: R (pointer, switch cases)
+    std::uint64_t f30;        // +0x30: R (pointer, refcounted in case 3)
+    std::uint8_t f38;         // +0x38: R (switch selector)
     std::uint8_t pad0x39[7];
-    std::uint64_t f40[2];     // +0x40: std::uint64_t[2] R
-    std::uint64_t f50;        // +0x50: std::uint64_t R
+    std::uint64_t f40[2];     // +0x40: R
+    std::uint64_t f50;        // +0x50: R
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
+// Base register r9: input3.
 #pragma pack(push, 1)
 struct DrawBuilderInput3 {
-    std::uint64_t f0;         // +0x00: std::uint64_t R
-    std::uint32_t f8;         // +0x08: std::uint32_t R/RW (refcount)
-    std::uint8_t pad0x0c[0x74];
-    std::uint64_t f80;        // +0x80: std::uint64_t R/W
+    std::uint64_t f0;         // +0x00: R (ptr00)
+    std::uint8_t pad0x08[0x78]; // +0x08..0x7f
+    std::uint64_t f80;        // +0x80: R/W (read, then zeroed)
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
+// Base register rax: aux (source object with refcounted pointer fields).
 #pragma pack(push, 1)
 struct DrawBuilderAux {
-    void* f0;                 // +0x00: void* R
-    void* f8;                 // +0x08: void* R
-    void* f10;                // +0x10: void* R
-    void* f18;                // +0x18: void* R
-    std::uint64_t f20[2];     // +0x20: std::uint64_t[2] R
-    std::uint64_t f30;        // +0x30: std::uint64_t R
+    std::uint64_t f0;         // +0x00: R
+    std::uint64_t f8;         // +0x08: R (refcounted pointer)
+    std::uint64_t f10;        // +0x10: R
+    std::uint64_t f18;        // +0x18: R (refcounted pointer)
+    std::uint64_t f20[2];     // +0x20: R
+    std::uint64_t f30;        // +0x30: R
 };
 #pragma pack(pop)
 
-// sizeof lower bound assertions
 static_assert(offsetof(DrawBuilderOutput, f0) == 0x0, "DrawBuilderOutput f0 offset");
 static_assert(offsetof(DrawBuilderOutput, f8) == 0x8, "DrawBuilderOutput f8 offset");
 static_assert(offsetof(DrawBuilderOutput, f10) == 0x10, "DrawBuilderOutput f10 offset");
@@ -134,7 +131,6 @@ static_assert(offsetof(DrawBuilderOutput, f48) == 0x48, "DrawBuilderOutput f48 o
 static_assert(offsetof(DrawBuilderOutput, f4c) == 0x4c, "DrawBuilderOutput f4c offset");
 static_assert(offsetof(DrawBuilderOutput, f50) == 0x50, "DrawBuilderOutput f50 offset");
 static_assert(offsetof(DrawBuilderOutput, f58) == 0x58, "DrawBuilderOutput f58 offset");
-static_assert(offsetof(DrawBuilderOutput, f78) == 0x78, "DrawBuilderOutput f78 offset");
 static_assert(offsetof(DrawBuilderOutput, fd8) == 0xd8, "DrawBuilderOutput fd8 offset");
 static_assert(offsetof(DrawBuilderOutput, fe0) == 0xe0, "DrawBuilderOutput fe0 offset");
 static_assert(offsetof(DrawBuilderOutput, fe8) == 0xe8, "DrawBuilderOutput fe8 offset");
@@ -192,7 +188,6 @@ static_assert(offsetof(DrawBuilderInput2, f50) == 0x50, "DrawBuilderInput2 f50 o
 static_assert(sizeof(DrawBuilderInput2) >= 0x58, "DrawBuilderInput2 sizeof lower bound");
 
 static_assert(offsetof(DrawBuilderInput3, f0) == 0x0, "DrawBuilderInput3 f0 offset");
-static_assert(offsetof(DrawBuilderInput3, f8) == 0x8, "DrawBuilderInput3 f8 offset");
 static_assert(offsetof(DrawBuilderInput3, f80) == 0x80, "DrawBuilderInput3 f80 offset");
 static_assert(sizeof(DrawBuilderInput3) >= 0x88, "DrawBuilderInput3 sizeof lower bound");
 
@@ -204,10 +199,9 @@ static_assert(offsetof(DrawBuilderAux, f20) == 0x20, "DrawBuilderAux f20 offset"
 static_assert(offsetof(DrawBuilderAux, f30) == 0x30, "DrawBuilderAux f30 offset");
 static_assert(sizeof(DrawBuilderAux) >= 0x38, "DrawBuilderAux sizeof lower bound");
 
-// Forward declaration of the callee
-void sub_e869ff0(void* dst, void* src);
-
-// Signature (x64 Microsoft ABI)
-void sub_6791420(DrawBuilderOutput* output, DrawBuilderInput1* input1, DrawBuilderInput2* input2, DrawBuilderInput3* input3, DrawBuilderAux* aux);
+// Signature (x64 Microsoft ABI). Returns the old value held in input3.f80 (rax at ret).
+uintptr_t sub_6791420(DrawBuilderOutput* output, DrawBuilderInput1* input1, DrawBuilderInput2* input2,
+                       DrawBuilderInput3* input3, const float* floatSrc, std::uint16_t* wordSrc,
+                       std::uint32_t* dwordSrc, DrawBuilderAux* aux);
 
 } // namespace native::helpers

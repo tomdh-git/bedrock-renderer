@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
@@ -12,11 +15,9 @@ struct sub_c260a60_rcx {
     std::uint64_t f20;
     std::uint64_t f28;
     std::uintptr_t f30;
-    std::uint8_t pad0x31[0x7];
     std::uint64_t f38;
     std::uint64_t f40;
     std::uintptr_t f48;
-    std::uint8_t pad0x49[0x7];
     std::uint64_t f50;
     std::uint32_t f58;
     std::uint8_t pad0x5c[0x4];
@@ -136,6 +137,15 @@ struct sub_c260a60_r8 {
 
 static_assert(offsetof(sub_c260a60_rcx, f0) == 0x0, "sub_0xc260a60 rcx+0x0 field");
 static_assert(offsetof(sub_c260a60_rcx, f30) == 0x30, "sub_0xc260a60 rcx+0x30 field");
+static_assert(offsetof(sub_c260a60_rcx, f38) == 0x38, "sub_0xc260a60 rcx+0x38 field");
+static_assert(offsetof(sub_c260a60_rcx, f40) == 0x40, "sub_0xc260a60 rcx+0x40 field");
+static_assert(offsetof(sub_c260a60_rcx, f48) == 0x48, "sub_0xc260a60 rcx+0x48 field");
+static_assert(offsetof(sub_c260a60_rcx, f50) == 0x50, "sub_0xc260a60 rcx+0x50 field");
+static_assert(offsetof(sub_c260a60_rcx, f58) == 0x58, "sub_0xc260a60 rcx+0x58 field");
+static_assert(offsetof(sub_c260a60_rcx, f60) == 0x60, "sub_0xc260a60 rcx+0x60 field");
+static_assert(offsetof(sub_c260a60_rcx, f248) == 0x248, "sub_0xc260a60 rcx+0x248 field");
+static_assert(offsetof(sub_c260a60_rcx, f250) == 0x250, "sub_0xc260a60 rcx+0x250 field");
+static_assert(offsetof(sub_c260a60_rcx, f260) == 0x260, "sub_0xc260a60 rcx+0x260 field");
 
 static_assert(sizeof(sub_c260a60_rcx) >= 0x264, "sub_0xc260a60 rcx sizeof lower bound");
 static_assert(offsetof(sub_c260a60_rdx, f0) == 0x0, "sub_0xc260a60 rdx+0x0 field");

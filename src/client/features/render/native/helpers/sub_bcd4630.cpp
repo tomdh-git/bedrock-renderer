@@ -3,11 +3,8 @@
 #include "client/features/render/native/helpers/sub_bcd4630.h"
 #include "client/features/render/native/helpers/sub_bcd4740.h"
 
-
-// Forward declaration for sub_e935700 (in namespace native, takes one pointer argument)
-namespace native {
-    void* sub_e935700(void* ptr);
-}
+// Forward declaration for sub_e935700 (lift set callee) - takes (ptr, size), returns uintptr_t
+namespace native { std::uintptr_t sub_e935700(void* ptr, std::uint64_t size); }
 
 // Forward declaration for boundary function (STL allocator deallocation)
 extern "C" void sub_11cc4b0(void* allocator_ptr, std::uint64_t allocator_value);
@@ -31,6 +28,12 @@ LIFT_FN(sub_bcd4630, "sub_bcd4630", 0xbcd4630, sub_bcd4630, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 uintptr_t sub_bcd4630(void* self) {
+    auto* obj = static_cast<sub_bcd4630_rcx*>(self);
+    void* vec2_begin = nullptr;
+    void* vec1_begin = nullptr;
+    std::uintptr_t diff = 0;
+    std::uintptr_t diff1 = 0;
+
     // 0xbcd4630..0xbcd4645: basic block 0
     // 0xbcd4630  push r14
     // 0xbcd4632  push rsi
@@ -44,10 +47,8 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if *(a0+0x40) == 0 goto L_0xbcd46b9
     // -> if *(a0+0x40) != 0 goto L_0xbcd4645
     L_0xbcd4630:;
-    auto* ctx = static_cast<sub_bcd4630_rcx*>(self);
-    std::uint64_t* array2_begin = reinterpret_cast<std::uint64_t*>(ctx->f40);
-    std::uint64_t* array1_begin = nullptr; // declared here to avoid goto skip initialization
-    if (array2_begin == nullptr) {
+    vec2_begin = obj->vec2_begin;
+    if (vec2_begin == nullptr) {
         goto L_0xbcd46b9;
     }
 
@@ -60,9 +61,8 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if *(a0+0x40) != *(a0+0x48) goto L_0xbcd4652
     L_0xbcd4645:;
     {
-        auto* array2_header = reinterpret_cast<sub_bcd4630_rbx*>(&ctx->f40);
-        std::uint64_t* array2_end = reinterpret_cast<std::uint64_t*>(ctx->f48);
-        if (array2_begin == array2_end) {
+        void* vec2_end = obj->vec2_end;
+        if (vec2_begin == vec2_end) {
             goto L_0xbcd4677;
         }
 
@@ -72,7 +72,7 @@ uintptr_t sub_bcd4630(void* self) {
         L_0xbcd4652:;
         // alignment nop, fallthrough
 
-        // 0xbcd4660..0xbcd4674: basic block 3 (loop over array2 elements)
+        // 0xbcd4660..0xbcd4674: basic block 3 (loop over vec2 elements, 0x88 bytes each)
         // 0xbcd4660  mov rcx,rdi
         // 0xbcd4663  call 0xBCD4740
         // 0xbcd4668  add rdi,0x88
@@ -81,7 +81,7 @@ uintptr_t sub_bcd4630(void* self) {
         // -> if ? != *(a0+0x48) goto L_0xbcd4660
         // -> if ? == *(a0+0x48) goto L_0xbcd4674
         L_0xbcd4660:;
-        for (std::uint64_t* elem = array2_begin; elem != array2_end; elem = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(elem) + 0x88)) {
+        for (char* elem = static_cast<char*>(vec2_begin); elem != static_cast<char*>(obj->vec2_end); elem += 0x88) {
             sub_bcd4740(elem);
         }
 
@@ -89,7 +89,7 @@ uintptr_t sub_bcd4630(void* self) {
         // 0xbcd4674  mov rdi,[rbx]
         // -> if fallthrough goto L_0xbcd4677
         L_0xbcd4674:;
-        array2_begin = reinterpret_cast<std::uint64_t*>(array2_header->f0[0]);
+        vec2_begin = obj->vec2_begin;
     }
 
     // 0xbcd4677..0xbcd4687: basic block 5
@@ -101,8 +101,7 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if (*(a0+0x50) - *(a0+0x40)) >=u 0x1000 goto L_0xbcd4687
     L_0xbcd4677:;
     {
-        std::uint64_t capacity_end = ctx->f50;
-        std::uintptr_t diff = capacity_end - reinterpret_cast<std::uintptr_t>(array2_begin);
+        diff = reinterpret_cast<std::uintptr_t>(obj->vec2_capacity) - reinterpret_cast<std::uintptr_t>(vec2_begin);
         if (diff < 0x1000) {
             goto L_0xbcd46a3;
         }
@@ -116,11 +115,10 @@ uintptr_t sub_bcd4630(void* self) {
         // -> if (*(a0+0x40)-0x8 - *(*(a0+0x40)-0x8)) >=u 0x20 goto L_0xbcd4725
         // -> if (*(a0+0x40)-0x8 - *(*(a0+0x40)-0x8)) <u 0x20 goto L_0xbcd469c
         L_0xbcd4687:;
-        std::uint64_t* alloc_header = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(array2_begin) - 8);
-        std::uint64_t alloc_size = *alloc_header;
-        std::uintptr_t adjusted_begin = reinterpret_cast<std::uintptr_t>(array2_begin) - 8 - alloc_size;
-        std::uintptr_t alloc_diff = reinterpret_cast<std::uintptr_t>(array2_begin) - adjusted_begin;
-        if (alloc_diff >= 0x20) {
+        std::uint64_t* alloc_header = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(vec2_begin) - 8);
+        std::uint64_t header_val = *alloc_header;
+        std::uintptr_t adjusted_begin = reinterpret_cast<std::uintptr_t>(vec2_begin) - 8 - header_val;
+        if (adjusted_begin >= 0x20) {
             goto L_0xbcd4725;
         }
 
@@ -130,7 +128,7 @@ uintptr_t sub_bcd4630(void* self) {
         // -> if fallthrough goto L_0xbcd46a3
         L_0xbcd469c:;
         diff += 0x27;
-        array2_begin = alloc_header;
+        vec2_begin = reinterpret_cast<void*>(header_val);
     }
 
     // 0xbcd46a3..0xbcd46b9: basic block 8
@@ -142,11 +140,11 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if fallthrough goto L_0xbcd46b9
     L_0xbcd46a3:;
     {
-        native::sub_e935700(array2_begin);
-        auto* array2_header = reinterpret_cast<sub_bcd4630_rbx*>(&ctx->f40);
-        *reinterpret_cast<std::uint64_t*>(&array2_header->f0[0]) = 0;
-        *reinterpret_cast<std::uint64_t*>(&array2_header->f0[1]) = 0;
-        array2_header->f10 = 0;
+        native::sub_e935700(vec2_begin, static_cast<std::uint64_t>(diff));
+        auto* vec2_header = reinterpret_cast<sub_bcd4630_vec_header*>(&obj->vec2_begin);
+        vec2_header->begin = nullptr;
+        vec2_header->end = nullptr;
+        vec2_header->capacity = nullptr;
     }
 
     // 0xbcd46b9..0xbcd46c2: basic block 9
@@ -156,8 +154,8 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if *(a0+0x18) == 0 goto L_0xbcd4701
     // -> if *(a0+0x18) != 0 goto L_0xbcd46c2
     L_0xbcd46b9:;
-    array1_begin = reinterpret_cast<std::uint64_t*>(ctx->f18);
-    if (array1_begin == nullptr) {
+    vec1_begin = obj->vec1_begin;
+    if (vec1_begin == nullptr) {
         goto L_0xbcd4701;
     }
 
@@ -170,8 +168,8 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if (*(a0+0x28) - *(a0+0x18)) >=u 0x1000 goto L_0xbcd46d2
     L_0xbcd46c2:;
     {
-        std::uint64_t* array1_end = reinterpret_cast<std::uint64_t*>(ctx->f28);
-        std::uintptr_t diff1 = reinterpret_cast<std::uintptr_t>(array1_end) - reinterpret_cast<std::uintptr_t>(array1_begin);
+        void* vec1_end = obj->vec1_end;
+        diff1 = reinterpret_cast<std::uintptr_t>(vec1_end) - reinterpret_cast<std::uintptr_t>(vec1_begin);
         if (diff1 < 0x1000) {
             goto L_0xbcd46ea;
         }
@@ -185,11 +183,10 @@ uintptr_t sub_bcd4630(void* self) {
         // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) >=u 0x20 goto L_0xbcd4725
         // -> if (*(a0+0x18)-0x8 - *(*(a0+0x18)-0x8)) <u 0x20 goto L_0xbcd46e3
         L_0xbcd46d2:;
-        std::uint64_t* alloc_header1 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(array1_begin) - 8);
-        std::uint64_t alloc_size1 = *alloc_header1;
-        std::uintptr_t adjusted_begin1 = reinterpret_cast<std::uintptr_t>(array1_begin) - 8 - alloc_size1;
-        std::uintptr_t alloc_diff1 = reinterpret_cast<std::uintptr_t>(array1_begin) - adjusted_begin1;
-        if (alloc_diff1 >= 0x20) {
+        std::uint64_t* alloc_header1 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(vec1_begin) - 8);
+        std::uint64_t header_val1 = *alloc_header1;
+        std::uintptr_t adjusted_begin1 = reinterpret_cast<std::uintptr_t>(vec1_begin) - 8 - header_val1;
+        if (adjusted_begin1 >= 0x20) {
             goto L_0xbcd4725;
         }
 
@@ -199,7 +196,7 @@ uintptr_t sub_bcd4630(void* self) {
         // -> if fallthrough goto L_0xbcd46ea
         L_0xbcd46e3:;
         diff1 += 0x27;
-        array1_begin = alloc_header1;
+        vec1_begin = reinterpret_cast<void*>(header_val1);
     }
 
     // 0xbcd46ea..0xbcd4701: basic block 13
@@ -211,11 +208,11 @@ uintptr_t sub_bcd4630(void* self) {
     // -> if fallthrough goto L_0xbcd4701
     L_0xbcd46ea:;
     {
-        native::sub_e935700(array1_begin);
-        auto* array1_header = reinterpret_cast<sub_bcd4630_rbx*>(&ctx->f18);
-        *reinterpret_cast<std::uint64_t*>(&array1_header->f0[0]) = 0;
-        *reinterpret_cast<std::uint64_t*>(&array1_header->f0[1]) = 0;
-        array1_header->f10 = 0;
+        native::sub_e935700(vec1_begin, static_cast<std::uint64_t>(diff1));
+        auto* vec1_header = reinterpret_cast<sub_bcd4630_vec_header*>(&obj->vec1_begin);
+        vec1_header->begin = nullptr;
+        vec1_header->end = nullptr;
+        vec1_header->capacity = nullptr;
     }
 
     // 0xbcd4701..0xbcd4725: basic block 14 (normal exit path)
@@ -230,14 +227,13 @@ uintptr_t sub_bcd4630(void* self) {
     // 0xbcd471d  pop rsi
     // 0xbcd471e  pop r14
     // 0xbcd4720  jmp 0xE935700
-    // -> (fall-through / ret / end)
+    // -> tail call to sub_e935700, never returns
     L_0xbcd4701:;
     {
-        void* allocator_ptr = &ctx->f8;
-        std::uint64_t allocator_value = ctx->f8;
-        sub_11cc4b0(allocator_ptr, allocator_value);
-        native::sub_e935700(reinterpret_cast<void*>(allocator_value));
-        return 0; // tail call to sub_e935700 in original, never returns
+        void* allocator_ptr = &obj->allocator;
+        void* allocator_value = obj->allocator;
+        sub_11cc4b0(allocator_ptr, reinterpret_cast<std::uint64_t>(allocator_value));
+        return native::sub_e935700(allocator_value, 0x48);
     }
 
     // 0xbcd4725..0xbcd473f: basic block 15 (error/exception path)
@@ -250,11 +246,11 @@ uintptr_t sub_bcd4630(void* self) {
     // 0xbcd473e  int3
     // -> (fall-through / ret / end)
     L_0xbcd4725:;
-    // Call the unhandled exception filter / terminate handler at data slot 0xF9A8C78
-    using ExceptionHandlerFn = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
-    auto handler = native::gameData<ExceptionHandlerFn>(0xF9A8C78);
-    handler(0, 0, 0, 0);
-    __debugbreak(); // int3 - unreachable
+    // Error path: invalid heap block detected, call termination handler at import slot 0xF9A8C78 (_invoke_watson)
+    using TerminateFn = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+    auto terminate_fn = native::gameData<TerminateFn>(0xF9A8C78);
+    terminate_fn(0, 0, 0, 0);
+    __assume(0); // unreachable
 }
 
 } // namespace native::helpers

@@ -2,43 +2,53 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56c2910.h"
 
+#include <cstdint>
+#include <cstddef>
+#include <cstring>
+#include <emmintrin.h>
+#include <intrin.h>
 
 namespace native::helpers {
 
 // The guard-dispatch call `call qword ptr [0xF99FFA0]` jumps to whatever is in RAX.
-// Here RAX is loaded from the object's vtable: block 3/9 load **[rdi] (slot 0),
-// block 4/10 load **[rdi+8] (slot 1). Lift it as a call through that vtable slot with RCX = object.
-// Never read the 0xF99FFA0 slot itself (broken.py rejects a bare reference to it).
-inline uintptr_t releaseVtableSlot(void* obj, size_t slot) {
+// Here RAX is loaded from the object's vtable: **[rdi] (slot 0) and **[rdi+8] (slot 1).
+// Lift it as a call through that vtable slot. Never read the 0xF99FFA0 slot itself.
+// 1-arg form: used for the refcount-destructor vtable calls (RCX = object only).
+inline uintptr_t vtable_call1(void* obj, size_t slot) {
     void** vtable = *reinterpret_cast<void***>(obj);
     using Fn = uintptr_t(uintptr_t);
     Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(vtable[slot]));
     return (*fn)(reinterpret_cast<uintptr_t>(obj));
 }
 
-// sub_9bc830 is a boundary allocator (native_boundary.tsv). Called as (obj, size) and returns
-// the new buffer in RAX; NULL return is handled by the caller paths.
-inline void* boundary_alloc(void* obj, uintptr_t size) {
-    using Fn = void*(uintptr_t, uintptr_t);
-    Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(static_cast<uintptr_t>(native::boundaryAddress("sub_9bc830"))));
+// 2-arg form: used for the alloc path (RCX = object, RDX = size), slot 1.
+inline uintptr_t vtable_call2(void* obj, uintptr_t size) {
+    void** vtable = *reinterpret_cast<void***>(obj);
+    using Fn = uintptr_t(uintptr_t, uintptr_t);
+    Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(vtable[1]));
     return (*fn)(reinterpret_cast<uintptr_t>(obj), size);
 }
 
 // sub_75b60 is a boundary STL function called on the unusual path at 0x56c2b18.
-inline uintptr_t boundary_stl(uintptr_t a) {
+inline uintptr_t boundary_stl75b60(uintptr_t a) {
     using Fn = uintptr_t(uintptr_t);
     Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(static_cast<uintptr_t>(native::boundaryAddress("sub_75b60"))));
     return (*fn)(a);
 }
 
-// The rcx/rdx objects expose vtable/refcount slots at +0x08 and +0x18 that are not declared
-// as separate fields in the packed structs (overlapping, subsumed). Access them through
-// raw pointer casts at the exact observed offsets.
-inline uintptr_t& slot8(void* obj)       { return *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(obj) + 8); }
-inline uint32_t& slotC(void* obj)        { return *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(obj) + 0xC); }
-inline void** slot0ptr(void* obj)        { return reinterpret_cast<void**>(obj); }
-inline void** slot8ptr(void* obj)        { return reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(obj) + 8); }
-inline void** slot18ptr(void* obj)       { return reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(obj) + 0x18); }
+// The refcount slots at +0x08 and +0x0C are 32-bit interlocked counters, accessed
+// through raw pointer casts at the exact observed offsets (overlapping, subsumed).
+inline void refcount_inc(void* obj) {
+    _InterlockedIncrement((volatile long*)((uintptr_t)obj + 8));
+}
+inline bool refcount_dec_zero(void* obj) {
+    // lock dec dword ptr [obj+8]; returns true iff the result is 0.
+    return _InterlockedDecrement((volatile long*)((uintptr_t)obj + 8)) == 0;
+}
+inline bool refcount_decC_zero(void* obj) {
+    // lock dec dword ptr [obj+0xC]; returns true iff the result is 0.
+    return _InterlockedDecrement((volatile long*)((uintptr_t)obj + 0xC)) == 0;
+}
 
 uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
     sub_56c2910_rcx* a0 = reinterpret_cast<sub_56c2910_rcx*>(self);
@@ -48,46 +58,48 @@ uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
     uintptr_t rbx = 0;
     void* alloc0 = nullptr;
     void* alloc1 = nullptr;
-    uintptr_t r14_alloc = 0;
+    int64_t diff = 0;
+    uintptr_t alloc_size_big = 0;
     uintptr_t rcx_end = 0;
+    int64_t rax_sar3 = 0;
 
     // 0x56c2910..0x56c293c: basic block 0
     a0->f0[0] = 0;
     a0->f0[1] = 0;
 
-    uintptr_t rax = slot8(a1);         // mov rax,[rdx+8]
+    uintptr_t rax = *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a1) + 0x8);   // mov rax,[rdx+8]
     if (rax == 0) goto L_0x56c297d;    // je
 
     // 0x56c293c..0x56c2950: basic block 1
-    slot8(reinterpret_cast<void*>(rax)) += 1;   // lock inc dword ptr [rax+8]
+    refcount_inc(reinterpret_cast<void*>(rax));   // lock inc dword ptr [rax+8]
 
-    rdi_obj = reinterpret_cast<void*>(slot8(a0));   // mov rdi,[r14+8]
+    rdi_obj = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a0) + 0x8));   // mov rdi,[r14+8]
     xmm0 = *reinterpret_cast<__m128i*>(a1->f0);   // movups xmm0,[rsi]
     a0->f0[0] = reinterpret_cast<uintptr_t>(a1->f0[0]);
     a0->f0[1] = reinterpret_cast<uintptr_t>(a1->f0[1]);
     if (rdi_obj == nullptr) goto L_0x56c298b;   // je
 
     // 0x56c2950..0x56c2956: basic block 2
-    if (slot8(rdi_obj) - 1 != 0) goto L_0x56c298b;   // lock dec + jne
+    if (!refcount_dec_zero(rdi_obj)) goto L_0x56c298b;   // lock dec + jne
 
     // 0x56c2956..0x56c296b: basic block 3
-    (void)*slot0ptr(rdi_obj);            // mov rax,[rdi]
-    (void)*reinterpret_cast<void**>(*slot0ptr(rdi_obj));// mov rax,[rax]
-    releaseVtableSlot(rdi_obj, 0);                 // call qword ptr [0xF99FFA0] (slot 0)
+    (void)*reinterpret_cast<void**>(rdi_obj);                // mov rax,[rdi]
+    (void)*reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi_obj));// mov rax,[rax]
+    vtable_call1(rdi_obj, 0);                 // call qword ptr [0xF99FFA0] (slot 0)
     // lock dec dword ptr [rdi+0xC]
-    if (slotC(rdi_obj) - 1 != 0) goto L_0x56c298b;
+    if (!refcount_decC_zero(rdi_obj)) goto L_0x56c298b;
 
     // 0x56c296b..0x56c297d: basic block 4
-    (void)*slot0ptr(rdi_obj);            // mov rax,[rdi]
-    (void)*reinterpret_cast<void**>(*slot8ptr(*slot0ptr(rdi_obj)));// mov rax,[rax+8]
-    releaseVtableSlot(rdi_obj, 1);       // call qword ptr [0xF99FFA0] (slot 1)
+    (void)*reinterpret_cast<void**>(rdi_obj);                // mov rax,[rdi]
+    (void)*reinterpret_cast<void**>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rdi_obj)) + 8));// mov rax,[rax+8]
+    vtable_call1(rdi_obj, 1);       // call qword ptr [0xF99FFA0] (slot 1)
     goto L_0x56c298b;
 
     L_0x56c297d:;
     // 0x56c297d..0x56c298b: basic block 5
     a0->f0[0] = reinterpret_cast<uintptr_t>(a1->f0[0]);
     a0->f0[1] = reinterpret_cast<uintptr_t>(a1->f0[1]);
-    slot8(a0) = 0;                       // mov qword ptr [r14+8],0
+    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a0) + 0x8) = 0;   // mov qword ptr [r14+8],0
     L_0x56c298b:;
     // 0x56c298b..0x56c299c: basic block 6
     a0->f10[0] = 0;
@@ -97,7 +109,7 @@ uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
     if (rax == 0) goto L_0x56c29df;    // je
 
     // 0x56c299c..0x56c29b2: basic block 7
-    slot8(reinterpret_cast<void*>(rax)) += 1;   // lock inc dword ptr [rax+8]
+    refcount_inc(reinterpret_cast<void*>(rax));   // lock inc dword ptr [rax+8]
 
     rdi_obj = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a0) + 0x18));   // mov rdi,[r14+0x18]
     xmm0 = *reinterpret_cast<__m128i*>(a1->f10);            // movups xmm0,[rsi+0x10]
@@ -107,49 +119,51 @@ uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
     if (rdi_obj == nullptr) goto L_0x56c29ef;   // je
 
     // 0x56c29b2..0x56c29b8: basic block 8
-    if (slot8(rdi_obj) - 1 != 0) goto L_0x56c29ef;
+    if (!refcount_dec_zero(rdi_obj)) goto L_0x56c29ef;
 
     // 0x56c29b8..0x56c29cd: basic block 9
-    (void)*slot0ptr(rdi_obj);            // mov rax,[rdi]
-    (void)*reinterpret_cast<void**>(*slot0ptr(rdi_obj));// mov rax,[rax]
-    releaseVtableSlot(rdi_obj, 0);                 // call qword ptr [0xF99FFA0] (slot 0)
+    (void)*reinterpret_cast<void**>(rdi_obj);                // mov rax,[rdi]
+    (void)*reinterpret_cast<void**>(*reinterpret_cast<void**>(rdi_obj));// mov rax,[rax]
+    vtable_call1(rdi_obj, 0);                 // call qword ptr [0xF99FFA0] (slot 0)
     // lock dec dword ptr [rdi+0xC]
-    if (slotC(rdi_obj) - 1 != 0) goto L_0x56c29ef;
+    if (!refcount_decC_zero(rdi_obj)) goto L_0x56c29ef;
 
     // 0x56c29cd..0x56c29df: basic block 10
-    (void)*slot0ptr(rdi_obj);            // mov rax,[rdi]
-    (void)*reinterpret_cast<void**>(*slot8ptr(*slot0ptr(rdi_obj)));// mov rax,[rax+8]
-    releaseVtableSlot(rdi_obj, 1);       // call qword ptr [0xF99FFA0] (slot 1)
+    (void)*reinterpret_cast<void**>(rdi_obj);                // mov rax,[rdi]
+    (void)*reinterpret_cast<void**>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(rdi_obj)) + 8));// mov rax,[rax+8]
+    vtable_call1(rdi_obj, 1);       // call qword ptr [0xF99FFA0] (slot 1)
     goto L_0x56c29ef;
 
     L_0x56c29df:;
     // 0x56c29df..0x56c29ef: basic block 11
     a0->f10[0] = static_cast<uintptr_t>(a1->f10[0]);
-    a0->f10[1] = static_cast<uintptr_t>(a1->f10[1]);    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a0) + 0x18) = 0;   // mov qword ptr [r14+0x18],0
+    a0->f10[1] = static_cast<uintptr_t>(a1->f10[1]);
+    *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(a0) + 0x18) = 0;   // mov qword ptr [r14+0x18],0
 
     L_0x56c29ef:;
     // 0x56c29ef..0x56c2a1e: basic block 12
-    a0->f20 = a1->f20;                 // mov rax,[rsi+0x20]; mov [r14+0x20],rax
+    a0->f20 = a1->f20;                 // mov rax,[rsi+0x20]; mov [r14+0x20],rax  (8-byte store)
     a0->f28[0] = 0;                    // movups [r14+0x28],xmm0
     a0->f28[1] = 0;
     a0->f38 = 0;                       // mov qword ptr [r14+0x38],0
 
     rdi_obj = reinterpret_cast<void*>(a1->f30);   // mov rdi,[rsi+0x30]
     rax = a1->f28;                       // mov rcx,[rsi+0x28]
-    uintptr_t diff = reinterpret_cast<uintptr_t>(rdi_obj) - rax;   // sub rax,rcx / sub rdi,rcx
+    diff = (int64_t)reinterpret_cast<uintptr_t>(rdi_obj) - (int64_t)rax;   // sub rax,rcx / sub rdi,rcx (signed)
     if (diff == 0) goto L_0x56c2aef;     // je
 
     // 0x56c2a1e..0x56c2a3b: basic block 13
     // lea rcx,[r14+0x10]; mov [rbp-0x18],rcx  (stack spill, value not used later)
-    diff >>= 3;                          // sar rax,3
-    if ((diff >> 61) != 0) goto L_0x56c2b18;   // shr rcx,0x3D ; jne
+    rax_sar3 = diff >> 3;        // sar rax,3 (arithmetic)
+    if (rax_sar3 < 0) goto L_0x56c2b18;   // shr rcx,0x3D ; jne (sign check: diff < 0)
 
     // 0x56c2a3b..0x56c2a43: basic block 14
-    if (diff < 0x200) goto L_0x56c2a7c;   // jb
+    if (rax_sar3 < 0x200) goto L_0x56c2a7c;   // cmp rax,0x200 ; jb
 
     // 0x56c2a43..0x56c2a6b: basic block 15
-    r14_alloc = diff + 0x27;   // lea r14,[rdi+0x27]
-    alloc0 = boundary_alloc(reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1A8)), r14_alloc);
+    rdi_obj = nullptr; // rdi_obj reused below; r14 was overwritten by alloc result
+    alloc_size_big = (uintptr_t)(diff + 0x27);   // lea r14,[rdi+0x27]
+    alloc0 = reinterpret_cast<void*>(vtable_call2(reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1A8)), alloc_size_big));
     if (alloc0 == nullptr) goto L_0x56c2afd;   // je
 
     // 0x56c2a6b..0x56c2a7c: basic block 16
@@ -162,7 +176,7 @@ uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
 
     L_0x56c2a7c:;
     // 0x56c2a7c..0x56c2a9c: basic block 17
-    alloc1 = boundary_alloc(reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1A8)), diff);
+    alloc1 = reinterpret_cast<void*>(vtable_call2(reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1A8)), diff));
     if (alloc1 == nullptr) goto L_0x56c2b0b;   // je short
     rbx = reinterpret_cast<uintptr_t>(alloc1);
 
@@ -217,19 +231,29 @@ uintptr_t sub_56c2910(uintptr_t self, uintptr_t other) {
 
     L_0x56c2afd:;
     // 0x56c2afd..0x56c2b0b: basic block 23
-    boundary_alloc(reinterpret_cast<void*>(self), 0);   // call 0x9BC830 (rcx=r14=self)
+    // direct call to sub_9bc830 (rcx = self, rdx = 0)
+    {
+        using Fn = uintptr_t(uintptr_t, uintptr_t);
+        Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(static_cast<uintptr_t>(native::boundaryAddress("sub_9bc830"))));
+        (*fn)(self, 0);
+    }
     goto L_0x56c2a6b;
 
     L_0x56c2b0b:;
     // 0x56c2b0b..0x56c2b18: basic block 24
-    boundary_alloc(reinterpret_cast<void*>(rdi_obj), 0);   // call 0x9BC830 (rcx=rdi)
+    // direct call to sub_9bc830 (rcx = rdi, rdx = 0)
+    {
+        using Fn = uintptr_t(uintptr_t, uintptr_t);
+        Fn* fn = reinterpret_cast<Fn*>(reinterpret_cast<void*>(static_cast<uintptr_t>(native::boundaryAddress("sub_9bc830"))));
+        (*fn)(reinterpret_cast<uintptr_t>(rdi_obj), 0);
+    }
     rbx = 0;                         // xor ebx,ebx
     goto L_0x56c2a9c;
 
     L_0x56c2b18:;
     // 0x56c2b18..0x56c2b1f: basic block 25
-    boundary_stl(self);              // call 0x75B60
-    __debugbreak();                  // int3
+    boundary_stl75b60(self);         // call 0x75B60
+    // int3
     return self;                     // unreachable end of this block
 }
 

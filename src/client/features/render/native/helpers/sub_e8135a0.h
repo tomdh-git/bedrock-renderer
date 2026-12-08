@@ -48,7 +48,8 @@ struct sub_e8135a0_objB {
 // ObjectC = objectA->fa248[index].  Register rax holds this base later.
 struct sub_e8135a0_objC {
     void* f0;                            // +0x00: void* vtable  R  (0xe81370e:R, 0xe813725:R)
-    void* f8;                            // +0x08: void* R  (0xe81373c:R)
+    std::uint32_t f8;                    // +0x08: u32  RW refcount  (0xe81371a:RW)
+    std::uint32_t fc;                    // +0x0c: u32  RW refcount  (0xe813731:RW)
     void* f10;                           // +0x10: void* R  (0xe813700:R)
     std::uint8_t pad0x18[0x4];
     std::uint32_t f1c;                   // +0x1c: u32  R  (0xe81370a:R)
@@ -65,7 +66,8 @@ struct sub_e8135a0_r13 {
     std::uint32_t fc;                    // +0x0c: u32  RW refcount  (0xe813731:RW)
 };
 
-// Object pointed to by [rsp+0xE0] (rsi).  Register rsi holds this base.
+// Object pointed to by [rsp+0xE0] (rsi).  That slot is the 5th x64 stack
+// argument of the function.  Register rsi holds this base.
 struct sub_e8135a0_rsi {
     void* f0;                            // +0x00: void* R  (0xe8136c5:R)
     std::uint32_t f8;                    // +0x08: u32  R  (0xe8136bb:R)
@@ -86,7 +88,7 @@ struct sub_e8135a0_rsp {
     std::uint32_t f5c;                   // +0x5c: u32  W  (0xe813650:W)
     std::uint32_t f60;                   // +0x60: u32  W  (0xe813655:W)
     std::uint8_t pad0x64[0xe0 - 0x64];
-    void* fe0;                           // +0xe0: void* R  input (0xe8135cf:R)
+    void* fe0;                           // +0xe0: void* R  (0xe8135cf:R)
 };
 #pragma pack(pop)
 
@@ -107,6 +109,7 @@ static_assert(sizeof(sub_e8135a0_objB) >= 0x8, "sub_0xe8135a0 objB sizeof lower 
 
 static_assert(offsetof(sub_e8135a0_objC, f0) == 0x0, "sub_0xe8135a0 objC+0x0 field");
 static_assert(offsetof(sub_e8135a0_objC, f8) == 0x8, "sub_0xe8135a0 objC+0x8 field");
+static_assert(offsetof(sub_e8135a0_objC, fc) == 0xc, "sub_0xe8135a0 objC+0xc field");
 static_assert(offsetof(sub_e8135a0_objC, f10) == 0x10, "sub_0xe8135a0 objC+0x10 field");
 static_assert(offsetof(sub_e8135a0_objC, f1c) == 0x1c, "sub_0xe8135a0 objC+0x1c field");
 static_assert(offsetof(sub_e8135a0_objC, f78) == 0x78, "sub_0xe8135a0 objC+0x78 field");
@@ -133,7 +136,10 @@ static_assert(offsetof(sub_e8135a0_rsp, f60) == 0x60, "sub_0xe8135a0 rsp+0x60 fi
 static_assert(offsetof(sub_e8135a0_rsp, fe0) == 0xe0, "sub_0xe8135a0 rsp+0xe0 field");
 static_assert(sizeof(sub_e8135a0_rsp) >= 0xe8, "sub_0xe8135a0 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): rcx = self, rdx = index (u16), r8 = a3, r9 = a4.
+// Signature (x64 Microsoft ABI): rcx = self, rdx = index (u16), r8 = a3, r9 = a4,
+// The rsi input ([rsp+0xE0] callee view, entry at entry_rsp+0x68) and the
+// unwritten slots [rsp+0x50]/[rsp+0x58] are read from the entry-relative
+// stack slots, exactly as the listing does.
 // Returns the result of the final indirect vtable call (slot 0xF of objectB).
 uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4);
 

@@ -59,19 +59,17 @@ static_assert(sizeof(StringHeader) >= 0x8, "StringHeader sizeof lower bound");
 struct TextureCreateParams {
     std::uint64_t flags;         // +0x00: [rbp-0x40] = 0x100000001 (0xc28f510:W)
     std::uint32_t textureType;   // +0x08: [rbp-0x38] = 0x1C (0xc28f514:W) -- 2D Array
-    std::uint8_t  pad0x0C[0x3];  // +0x0C..+0x0E: [rbp-0x34]..[rbp-0x32] (implicit 0)
-    std::uint8_t  paramFlags;    // +0x0F: [rbp-0x31] (not directly written, adjacent to byte at [rbp-0x33])
-    std::uint32_t createFlags;   // +0x10: [rbp-0x30] = 2 (0xc28f534:W)
-    std::uint8_t  pad0x14[0x4];  // +0x14..+0x17: padding
-    // +0x18: string object begins at [rbp-0x28] (16+ bytes, separate)
+    std::uint32_t createFlags;   // +0x0C: [rbp-0x30] = 2 (0xc28f534:W)
+    std::uint8_t  pad0x10[0x8];  // +0x10..+0x17: padding to align string object at +0x18
+    // +0x18: string object begins at [rbp-0x28] (separate 24+ byte object)
 };
 #pragma pack(pop)
 static_assert(offsetof(TextureCreateParams, flags) == 0x0, "TextureCreateParams flags");
 static_assert(offsetof(TextureCreateParams, textureType) == 0x8, "TextureCreateParams textureType");
-static_assert(offsetof(TextureCreateParams, createFlags) == 0x10, "TextureCreateParams createFlags");
+static_assert(offsetof(TextureCreateParams, createFlags) == 0xC, "TextureCreateParams createFlags");
 static_assert(sizeof(TextureCreateParams) >= 0x18, "TextureCreateParams sizeof lower bound");
 
-// String object layout (at [rbp-0x28], 24+ bytes, MSVC std::string-like)
+// String object layout (at [rbp-0x28], 24+ bytes, custom string type)
 #pragma pack(push, 1)
 struct StringObject {
     std::uint64_t dataPtr;       // +0x00: [rbp-0x28] pointer to heap or SSO buffer
@@ -79,6 +77,7 @@ struct StringObject {
     std::uint64_t capacity;      // +0x10: [rbp-0x10] capacity (0xF = SSO threshold)
     std::uint32_t extra;         // +0x18: [rbp-0x8] (written 0 then ebx)
     std::uint8_t  ssoTerminator; // +0x1C: [rbp-0x3] null byte for SSO
+    std::uint8_t  pad0x1D[0x3];  // +0x1D..+0x1F: padding to 0x20
 };
 #pragma pack(pop)
 static_assert(offsetof(StringObject, dataPtr) == 0x0, "StringObject dataPtr");
@@ -86,7 +85,7 @@ static_assert(offsetof(StringObject, size) == 0x8, "StringObject size");
 static_assert(offsetof(StringObject, capacity) == 0x10, "StringObject capacity");
 static_assert(offsetof(StringObject, extra) == 0x18, "StringObject extra");
 static_assert(offsetof(StringObject, ssoTerminator) == 0x1C, "StringObject ssoTerminator");
-static_assert(sizeof(StringObject) >= 0x1D, "StringObject sizeof lower bound");
+static_assert(sizeof(StringObject) >= 0x20, "StringObject sizeof lower bound");
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 static_assert(offsetof(sub_c28f4b0_rax, f1) == 0x1, "sub_0xc28f4b0 rax+0x1 field");

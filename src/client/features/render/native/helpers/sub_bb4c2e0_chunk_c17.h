@@ -8,15 +8,17 @@ namespace native {
 
 // Forward declarations for callees in lift set (called via native symbol)
 void sub_e935700(void* rcx, std::size_t rdx);
-void sub_56a01f0(void* builder, void* input, std::uint32_t kind);
-void sub_a78940(void* rcx, void* rdx, void* r8, std::uintptr_t r9);
+void* sub_56a01f0(void* builder, void* input, std::uint32_t kind);
+void* sub_a78940(void* rcx, void* rdx, void* r8, std::uintptr_t r9);
 void* sub_e93b480(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8, std::uintptr_t r9);
-void sub_56894c0(void* rcx, void* rdx);
+void* sub_56894c0(void* rcx, void* rdx);
 void sub_5689800(void* rcx, void* rdx, void* r8, void* r9);
 void sub_eec6de0(void* rcx, void* rdx, void* r8);
-void sub_9bc830(void* rcx);
+void* sub_eec6ec0(void* rcx, void* rdx, void* r8);
+void* sub_9bc830(void* rcx);
 void sub_76a8a0(void* rcx, void* rdx);
 void sub_655cea0(void* rcx);
+void* sub_9d6d0(void* rcx, void* rdx, void* r8);
 
 // Forward declarations for boundary callees
 void boundary_sub_eea6040(void* rcx, std::uint8_t dl);
@@ -58,7 +60,8 @@ struct ChunkState_bb4c2e0_c17 {
     // Data pointers (globals)
     void* data_f43f180;   // +0x0C8 [0xF43F180]
     void* data_f43f1e0;   // +0x0D0 [0xF43F1E0]
-    void* data_f99ffa0;   // +0x0D8 [0xF99FFA0] = sub_eea6040
+    void* data_f43f1b0;   // +0x0D8 [0xF43F1B0]
+    void* data_f99ffa0;   // +0x0E0 [0xF99FFA0] = sub_eea6040
 
     // Stack slots [rbp+off] read/written in this chunk (u64)
     std::uint64_t slot_270;   // +0x0E0

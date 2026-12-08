@@ -3,6 +3,7 @@
 #include "client/features/render/native/helpers/sub_e879eb0.h"
 #include "client/features/render/native/helpers/sub_9b020.h"
 #include "client/features/render/native/helpers/sub_77d80.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/d3d12/sub_e87b920.h"
 #include "client/features/render/native/d3d12/sub_e879c60.h"
 
@@ -673,7 +674,7 @@ std::uintptr_t sub_e879eb0(void* a0, void* a1, void* a2, void* a3) {
     // 0xe87a381..0xe87a398: basic block 80
     // 0xe87a381  lea rsi,[rbp-0x38]; call 0xE935700; zero buckets/end/cap
     L_0xe87a381:;
-    sub_e935700(free_ptr, free_size, nullptr, nullptr);
+    native::sub_e935700(reinterpret_cast<std::uint64_t>(free_ptr), free_size);
     local_map.buckets = nullptr;
     local_map.buckets_end = 0;
     local_map.buckets_cap = 0;
@@ -701,7 +702,7 @@ std::uintptr_t sub_e879eb0(void* a0, void* a1, void* a2, void* a3) {
     {
         PassListNode* next_node = cur_node->next;
         sub_9b250(&cur_node->key);
-        sub_e935700(cur_node, 0x50ULL, nullptr, nullptr);
+        native::sub_e935700(reinterpret_cast<std::uint64_t>(cur_node), 0x50ULL);
         cur_node = next_node;
     }
     if (cur_node != nullptr) goto L_0xe87a3b0;
@@ -710,7 +711,7 @@ std::uintptr_t sub_e879eb0(void* a0, void* a1, void* a2, void* a3) {
     // 0xe87a3d1..0xe87a3fe: basic block 84
     // 0xe87a3d1  mov rcx,[rbp-0x48]; mov edx,0x50; call 0xE935700; mov rax,r12; ret
     L_0xe87a3d1:;
-    sub_e935700(local_map.sentinel, 0x50ULL, nullptr, nullptr);
+    native::sub_e935700(reinterpret_cast<std::uint64_t>(local_map.sentinel), 0x50ULL);
     return ret_candidate;
 
     // 0xe87a3fe..0xe87a418: basic block 85

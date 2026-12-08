@@ -143,8 +143,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     // Note: We cannot directly manipulate rbp in C++, so we use a local struct pointer
     // The actual stack frame layout is managed by the compiler; we simulate via local variables
     // For the lift, we'll use a local StackFrame instance and reference its fields
-    static thread_local StackFrame tf;
-    StackFrame& f = tf;
+    StackFrame f{};
     // Save xmm6
     __m128i xmm6_save;
     _mm_store_si128(reinterpret_cast<__m128i*>(&f.xmm6_save), _mm_setzero_si128()); // placeholder, actual xmm6 save happens via intrinsic
@@ -219,7 +218,7 @@ uintptr_t sub_e903410(void* self, void* a1, const void* a2, void* a3) {
     uint32_t edx = *reinterpret_cast<const uint32_t*>(reinterpret_cast<const uintptr_t>(inputDesc) + 4); // [rbx+4]
     uint64_t spill20_val = reinterpret_cast<uintptr_t>(&f.str1_data); // lea rax,[rbp+0x50] -> [rsp+0x20]
     // call sub_8b9e8b0(rcx=&f.var10, rdx=edx, r8=r8d, r9=&f.str4_ptr, [rsp+0x20]=&f.str1_data)
-    sub_8b9e8b0(&f.var10, edx, r8d, &f.str4_ptr, &f.str1_data);
+    sub_8b9e8b0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(&f) - 0x30), edx, r8d, &f.str4_ptr, &f.str1_data);
     rcx = reinterpret_cast<uintptr_t>(f.str4_ptr);
     if (rcx == 0) {
         goto L_0xe903502;

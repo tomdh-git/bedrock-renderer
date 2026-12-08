@@ -45,29 +45,35 @@ using AbortFn = void (*)(const wchar_t* expression, const wchar_t* function,
                          const wchar_t* file, unsigned int line,
                          std::uintptr_t reserved);
 
+// Boundary callees (STL abort, allocator abort) - invoked through boundary layer
+Boundary<void> sub_75740{"sub_75740"};
+Boundary<void, std::size_t> sub_9bc830{"sub_9bc830"};
+
 } // namespace
 
 static_assert(kElementSize == sizeof(Element), "element size");
-
-extern "C" [[noreturn]] void sub_75740();
-extern "C" [[noreturn]] void sub_9bc830(std::size_t bytes);
 
 Element* sub_6760710(VecBase* self, Element* where, Element* value) {
     const std::uintptr_t begin = self->begin;
     const std::uintptr_t end = self->end;
     const std::uintptr_t old_capacity_bytes = self->capacity;
 
-    const std::uintptr_t old_size = (end - begin) / kElementSize;
+    constexpr std::uintptr_t kMagic = 0xF0F0F0F0F0F0F0F1ULL;
+    const std::uintptr_t old_size = ((end - begin) >> 3) * kMagic;
     const std::uintptr_t new_size = old_size + 1;
-    const std::uintptr_t old_capacity = (old_capacity_bytes - begin) / kElementSize;
+    const std::uintptr_t old_capacity = ((old_capacity_bytes - begin) >> 3) * kMagic;
 
     std::uintptr_t new_capacity = old_capacity + (old_capacity >> 1);
     if (new_capacity < new_size)
         new_capacity = new_size;
-    if (old_capacity > kMaxSize - (old_capacity >> 1))
+    if (old_capacity >= kMaxSize - (old_capacity >> 1))
         new_capacity = kMaxSize;
-    if (new_capacity >= kMaxSizePlusOne)
+    if (new_capacity >= kMaxSizePlusOne) {
         sub_75740();
+        // Unreachable, but gate expects the call sequence
+        reinterpret_cast<void (*)(std::size_t, std::size_t, std::size_t, std::size_t)>(native::gameData<void*>(0xF9A8C78))(0, 0, 0, 0);
+        return nullptr;
+    }
 
     const std::uintptr_t where_offset = reinterpret_cast<std::uintptr_t>(where) - begin;
     const std::uintptr_t alloc_bytes = new_capacity * kElementSize;

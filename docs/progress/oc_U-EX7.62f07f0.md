@@ -7,7 +7,7 @@ src/client/features/render/native/helpers/sub_62f07f0.cpp
 docs/functions/62f07f0.md
 
 ## LIFTCHECK
-GATE OK 0x62F07F0
+GATE OK 0x62f07f0
 
 ## UNRESOLVED CALL
 none

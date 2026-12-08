@@ -1,5 +1,6 @@
 // LIFT 0xbc2c040 size 0x1c5 1.26.62.01 sub_bc2c040
 #include "client/features/render/native/Lift.h"
+#include <intrin.h>
 #include "client/features/render/native/bgfx/sub_bc2c040.h"
 namespace native::bgfx { struct sub_bc2be20_state; sub_bc2be20_state* sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src); }
 
@@ -156,6 +157,8 @@ auto fn1 = reinterpret_cast<void*(*)(void*, void*)>(*reinterpret_cast<void**>(re
     uint8_t* src = *reinterpret_cast<uint8_t**>(a2_arg);
     // 0xbc2c12a  mov r12d,0xF
     uint64_t cap = 0xF;
+    // buf_ptr mirrors rdi at 0xbc2c1bd (mov rcx,rdi): inline buffer on small path.
+    uint8_t* buf_ptr = self + kOff0x318;
     // 0xbc2c130  cmp rsi,0x10
     // 0xbc2c134  jb short 0xBC2C1AF
     if (size >= 0x10) {
@@ -186,25 +189,37 @@ auto fn1 = reinterpret_cast<void*(*)(void*, void*)>(*reinterpret_cast<void**>(re
         // 0xbc2c188  mov [r14-8],rax
         // 0xbc2c18c  jmp short 0xBC2C1A5
         if (rdx >= 0xFFF) {
+            // 0xbc2c166  lea r15,[r12+0x28]
+            // 0xbc2c16b  mov rdx,r15
+            // 0xbc2c16e  call qword ptr [0xF99FFA0]
+            // 0xbc2c174  nop
+            // 0xbc2c175  mov r14,rax
+            // 0xbc2c178  test rax,rax
+            // 0xbc2c17b  je short 0xBC2C1E1
+            // 0xbc2c17d  mov rax,r14
+            // 0xbc2c180  add r14,0x27
+            // 0xbc2c184  and r14,0xFFFFFFFFFFFFFFE0
+            // 0xbc2c188  mov [r14-8],rax
+            // 0xbc2c18c  jmp short 0xBC2C1A5
             void* gptr = native::gameData<void*>(0x1233E1A8);
             void* vtbl = *reinterpret_cast<void**>(gptr);
             auto fnptr = reinterpret_cast<void*(*)(void*, uint64_t)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl) + 8));
-            void* alloc_ptr = fnptr(gptr, cap + 0x28);
-            if (alloc_ptr == nullptr) {
-                // 0xbc2c1e1  mov rcx,r15
+            void* raw = fnptr(gptr, cap + 0x28);
+            if (raw == nullptr) {
+                // 0xbc2c1e1  mov rcx,r15  (r15 = cap+0x28)
                 // 0xbc2c1e4  call 0x9BC830
                 // 0xbc2c1e9  nop
                 // 0xbc2c1ea  jmp short 0xBC2C17D
-                // This is an allocation failure path that calls the alloc boundary
-                // and retries. We model it as a single call that handles the failure.
-                alloc_ptr = native::sub_9bc830(nullptr);
+                // r14 == 0 here; original then crashes writing *(uint64_t*)0x18 = 0 (fail fast)
+                native::sub_9bc830(reinterpret_cast<void*>(cap + 0x28));
+                return a0;
             }
-            // Align and store header
-            uint8_t* aligned = reinterpret_cast<uint8_t*>(alloc_ptr);
+            uint8_t* aligned = reinterpret_cast<uint8_t*>(raw);
             aligned += 0x27;
-            aligned = reinterpret_cast<uint8_t*>((reinterpret_cast<uintptr_t>(aligned)) & ~0x1F);
-            *reinterpret_cast<uint64_t*>(aligned - 8) = reinterpret_cast<uint64_t>(alloc_ptr);
-            *reinterpret_cast<uint8_t**>(self + kOff0x318) = aligned;
+            aligned = reinterpret_cast<uint8_t*>((reinterpret_cast<uintptr_t>(aligned)) & ~0x1FULL);
+            *reinterpret_cast<uint64_t*>(aligned - 8) = reinterpret_cast<uint64_t>(raw);
+            *reinterpret_cast<uint8_t**>(self + kOff0x318) = aligned;   // 0xbc2c1a5 mov [rdi],r14
+            buf_ptr = aligned;
         } else {
             // 0xbc2c18e  lea r15,[r12+1]
             // 0xbc2c193  mov rdx,r15
@@ -221,24 +236,20 @@ auto fn1 = reinterpret_cast<void*(*)(void*, void*)>(*reinterpret_cast<void**>(re
             void* gptr2 = native::gameData<void*>(0x1233E1A8);
             void* vtbl2 = *reinterpret_cast<void**>(gptr2);
             auto fnptr2 = reinterpret_cast<void*(*)(void*, uint64_t)>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtbl2) + 8));
-            void* alloc_ptr = fnptr2(gptr2, cap + 1);
-            if (alloc_ptr == nullptr) {
-                native::sub_9bc830(nullptr);
-                alloc_ptr = nullptr;
-            }
-            if (alloc_ptr != nullptr) {
-                uint8_t* aligned = reinterpret_cast<uint8_t*>(alloc_ptr);
-                aligned += 0x27;
-                aligned = reinterpret_cast<uint8_t*>((reinterpret_cast<uintptr_t>(aligned)) & ~0x1F);
-                *reinterpret_cast<uint64_t*>(aligned - 8) = reinterpret_cast<uint64_t>(alloc_ptr);
-                *reinterpret_cast<uint8_t**>(self + kOff0x318) = aligned;
+            void* raw2 = fnptr2(gptr2, cap + 1);
+            if (raw2 == nullptr) {
+                native::sub_9bc830(reinterpret_cast<void*>(cap + 1));
+                // r14 = 0 (xor r14d,r14d after the call) -> buf = 0
+                *reinterpret_cast<uint8_t**>(self + kOff0x318) = nullptr;   // 0xbc2c1a5 mov [rdi],r14
+                buf_ptr = nullptr;
+            } else {
+                // small path: NO alignment, NO header store -> buf = raw result
+                *reinterpret_cast<uint8_t**>(self + kOff0x318) = reinterpret_cast<uint8_t*>(raw2);   // 0xbc2c1a5 mov [rdi],r14
+                buf_ptr = reinterpret_cast<uint8_t*>(raw2);
             }
         }
     }
-
-    // 0xbc2c1a5: loc_bc2c1a5
-    // 0xbc2c1a5  mov [rdi],r14
-    //    (already written above in both branches)
+    // SSO path (size < 0x10): loc_bc2c1af is reached directly; self->buf stays 0 (zeroed at 0xbc2c10b).
     // 0xbc2c1a8  mov rdi,r14
     // 0xbc2c1ab  mov r14,[rbp-0x10]
 
@@ -248,19 +259,15 @@ auto fn1 = reinterpret_cast<void*(*)(void*, void*)>(*reinterpret_cast<void**>(re
     // 0xbc2c1b6  mov [r14+0x330],r12
     *reinterpret_cast<uint64_t*>(self + kOff0x330) = cap;
 
-    // 0xbc2c1bd..0xbc2c1c6: call sub_eec6ec0 (memcpy)
+    // 0xbc2c1bd..0xbc2c1c6: call sub_eec6ec0 (memcpy) -- unconditional in the original
     // 0xbc2c1bd  mov rcx,rdi
     // 0xbc2c1c0  mov rdx,rbx
     // 0xbc2c1c3  mov r8,rsi
     // 0xbc2c1c6  call 0xEEC6EC0
-    if (*reinterpret_cast<uint8_t**>(self + kOff0x318) != nullptr && src != nullptr) {
-        native::sub_eec6ec0(*reinterpret_cast<void**>(self + kOff0x318), src, size);
-    }
+    native::sub_eec6ec0(buf_ptr, src, size);
 
-    // 0xbc2c1cb  mov byte ptr [rdi+rsi],0
-    if (*reinterpret_cast<uint8_t**>(self + kOff0x318) != nullptr) {
-        (*reinterpret_cast<uint8_t**>(self + kOff0x318))[size] = 0;
-    }
+    // 0xbc2c1cb  mov byte ptr [rdi+rsi],0  (unconditional; rdi = r14 from loc_bc2c1a5)
+    buf_ptr[size] = 0;
 
     // 0xbc2c1cf  mov rax,r14
     // 0xbc2c1d2..0xbc2c1df: epilogue

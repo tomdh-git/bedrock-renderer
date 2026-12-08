@@ -1,14 +1,11 @@
-## DONE
-
+## NEXT
+DONE
 ## FILES
-- src/client/features/render/native/helpers/sub_bc367f0.h
-- src/client/features/render/native/helpers/sub_bc367f0.cpp
-- docs/functions/bc367f0.md
-
+src/client/features/render/native/helpers/sub_bc367f0.h
+src/client/features/render/native/helpers/sub_bc367f0.cpp
+docs/functions/bc367f0.md
 ## LIFTCHECK
-LIFTCHECK OK 0xbc367f0
-
+GATE OK 0xBC367F0
 ## UNRESOLVED CALL
 none
-
-## CLOSES? YES
+CLOSES? YES

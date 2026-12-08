@@ -28,7 +28,7 @@ void sub_567b890(void* a0, std::uint64_t count, void* srcBase, void* endBase) {
         void* rdi = srcBase;
         void* rsi = a0;
         r14 <<= 4;
-        auto* rcx0 = *reinterpret_cast<void**>(rsi);
+        auto* rcx0 = *reinterpret_cast<void**>(*reinterpret_cast<void**>(rsi));
         struct { void* p0; void* p1; void* p2; } local{};
         sub_a78940(rcx0, &local, r14, 1);
         void* r13 = local.p1;

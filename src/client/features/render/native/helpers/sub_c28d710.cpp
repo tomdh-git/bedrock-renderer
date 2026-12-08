@@ -143,8 +143,11 @@ std::uintptr_t sub_c28d710(
         using Fn = std::uintptr_t (*)(void*, void*, float*);
         void* callTarget = reinterpret_cast<void**>(obj1)[2];  // vfptr[2] (slot 2, offset 0x10)
         float* floatParamPtr = reinterpret_cast<float*>(&floatParam);  // address of floatParam (was rbp-0x1C spill)
-        return reinterpret_cast<Fn>(callTarget)(obj1, cmpData, floatParamPtr);
+        reinterpret_cast<Fn>(callTarget)(obj1, cmpData, floatParamPtr);
     }
+    // Values reloaded after call (cmpData unchanged)
+    cmpWidth = *reinterpret_cast<const std::uint16_t*>(cmpData);
+    cmpHeight = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const std::uint8_t*>(cmpData) + 2);
     // Values reloaded after call (cmpData unchanged)
     cmpWidth = *reinterpret_cast<const std::uint16_t*>(cmpData);
     cmpHeight = *reinterpret_cast<const std::uint16_t*>(reinterpret_cast<const std::uint8_t*>(cmpData) + 2);

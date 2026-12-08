@@ -1,0 +1,2 @@
+## NEXT
+Fix call 1 argument 4 (sub_bc44b40 `extra` = [rbp+0x150]): pass sub_66400a0's 5th stack argument (`arg5`) directly. The scaffold wrote/read `frame->arg_stack_150`, which maps to stack_frame[0x1D0] — 0x60 bytes past the end of the 0x170-byte stack array (out-of-bounds; [rbp+0x150] = entry_rsp+0x28 = arg5 home, not a callee local). Remove the out-of-bounds write and pass `arg5` as the 4th argument. Then run `python tools/cppsyntax.py sub_66400a0.cpp`, then run the gate `python tools/ctx/gate.py 0x66400a0` and iterate until GATE OK.

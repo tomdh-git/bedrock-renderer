@@ -69,6 +69,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     void* vectorized_dst = nullptr;
     std::uint64_t loop_counter = 0;
     void* fallback_allocation = nullptr;
+    std::uintptr_t ret_val = 0;  // rax return value
 
     // 0xe80bf90..0xe80bfb7: basic block 0
     // 0xe80bf90  push r15
@@ -91,7 +92,8 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     L_0xe80bf90:;
     old_begin = vec->begin;
     old_capacity = vec->capacity;
-    current_capacity = (reinterpret_cast<std::uintptr_t>(old_capacity) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 3;
+    current_capacity = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(old_capacity) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 3);
+    ret_val = current_capacity;  // rax at epilogue for the early-return path (sar rax,3)
     if (new_size <= current_capacity) {
         goto L_0xe80c0e4;
     }
@@ -289,9 +291,9 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     // -> if jmp goto L_0xe80c070
     L_0xe80c081:;
     sub_e81da20(reinterpret_cast<void*>(element));
-    // The assembly sets edx=0x2268 before the call, but sub_e935700 only takes one argument (rcx).
-    // sub_392960 (the target of sub_e935700's tail jump) immediately overwrites rdx with mov rdx,rcx.
-    sub_e935700(reinterpret_cast<void*>(element));
+    // sub_e935700 is a tail jump to sub_392960; it takes (rcx, rdx). sub_392960 overwrites rdx with rcx on entry,
+    // so the rdx value here is dead, but the ABI requires two arguments.
+    sub_e935700(element, 0x2268ull);
     goto L_0xe80c070;
 
     // 0xe80c098..0xe80c09b: basic block 16
@@ -311,6 +313,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     capacity_ptr = reinterpret_cast<std::uintptr_t>(saved_vec->capacity);
     byte_capacity = capacity_ptr - reinterpret_cast<std::uintptr_t>(current_begin);
     if (byte_capacity < 0x1000) {
+        dealloc_ptr = reinterpret_cast<std::uintptr_t>(current_begin);
         goto L_0xe80c0c7;
     }
 
@@ -343,7 +346,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     // 0xe80c0ca  call 0xE935700          ; sub_e935700(dealloc_ptr)
     // -> if fallthrough goto L_0xe80c0cf
     L_0xe80c0c7:;
-    sub_e935700(reinterpret_cast<void*>(dealloc_ptr));
+    sub_e935700(dealloc_ptr, byte_capacity);
 
     // 0xe80c0cf..0xe80c0e4: basic block 21
     // 0xe80c0cf  mov [rsi],rbx           ; vec->begin = new_begin
@@ -359,6 +362,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     new_end = reinterpret_cast<std::uintptr_t>(allocation_result) + old_byte_size;
     saved_vec->end = new_end;
     new_capacity = reinterpret_cast<std::uintptr_t>(allocation_result) + saved_new_size * 8;
+    ret_val = new_capacity;  // rax at epilogue for the reallocate path
     saved_vec->capacity = reinterpret_cast<void*>(new_capacity);
 
     // 0xe80c0e4..0xe80c0f5: basic block 22 (epilogue)
@@ -374,7 +378,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     // 0xe80c0f4  ret
     // -> (fall-through / ret / end)
     L_0xe80c0e4:;
-    return reinterpret_cast<std::uintptr_t>(old_begin);
+    return ret_val;
 
     // 0xe80c0f5..0xe80c120: basic block 23
     // 0xe80c0f5  shr r8,3                ; r8 = adjusted_size / 8 (element count)
@@ -464,6 +468,7 @@ uintptr_t sub_e80bf90(void* self, std::uint64_t new_size) {
     ErrorHandler error_handler = reinterpret_cast<ErrorHandler>(error_handler_ptr);
     error_handler(0, 0, 0, 0);
     __debugbreak(); // int3 - unreachable
+    return 0;
 }
 
 } // namespace native::helpers

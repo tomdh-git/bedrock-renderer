@@ -38,6 +38,7 @@ struct Sub567e430Layout {
     static constexpr std::size_t kOffBegin1Ptr = 0x240;
     static constexpr std::size_t kOffBegin1Mid = 0x248;
     static constexpr std::size_t kOffEnd1Ptr = 0x250;
+    static constexpr std::size_t kOffEnd1PtrPlus8 = 0x258;  // 0x567e439 add rcx,0x258 -> argument to sub_655cea0
     static constexpr std::size_t kOffBegin2Ptr = 0xE8;
     static constexpr std::size_t kOffBegin2Mid = 0xF0;
     static constexpr std::size_t kOffEnd2Ptr = 0xF8;

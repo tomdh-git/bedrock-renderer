@@ -93,7 +93,6 @@ static_assert(kGlobal_400 == 0x400);
 // Chunk 4 state struct - live register/stack state at boundary 0xe825b0c.
 // TSV line 5 entry state: r9=ctx rdx=bind_entry rsi=vb_ib_table rdi=first_elem.
 // rbx = frame (local job frame base) is live-in from the function prologue.
-#pragma pack(push, 1)
 struct ChunkState_e821120_c04 {
     // Register arguments at chunk entry
     uintptr_t r9_ctx = 0;                 // +0x00 r9: RendererContext* [V]
@@ -137,8 +136,8 @@ struct ChunkState_e821120_c04 {
     // Padding to align to 8 bytes (total 0xC8)
     uint8_t pad[6] = {0, 0, 0, 0, 0, 0};  // +0xC2
 };
-#pragma pack(pop)
 
+// Verify layout with explicit offset checks
 static_assert(offsetof(ChunkState_e821120_c04, r9_ctx) == 0x00, "r9_ctx at +0x00");
 static_assert(offsetof(ChunkState_e821120_c04, rdx_bind_entry) == 0x08, "rdx_bind_entry at +0x08");
 static_assert(offsetof(ChunkState_e821120_c04, rsi_vb_ib_table) == 0x10, "rsi_vb_ib_table at +0x10");
@@ -199,8 +198,7 @@ void sub_e935700(void* rcx);
 // sub_ebd1560 - state check helper (0xebd1560) [UNRESOLVED]
 void sub_ebd1560(void* rcx);
 
-// Guard thunk [0xF99FFA0] -> sub_eea6040: call the vtable-slot target directly with same args
-// sub_eea6040 - vtable-slot call guard (not in lift set or boundary table) - DO NOT CALL DIRECTLY
+// Guard thunk [0xF99FFA0] -> the CFG guard target in RAX: call the vtable-slot target directly with same args
 // The call target is the pointer in RAX at the call site; call THAT pointer with the live args.
 
 // Continuation entry points for out-of-range jump targets (defined by sibling chunks)

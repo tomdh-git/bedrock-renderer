@@ -27,15 +27,13 @@ struct sub_67cfd80_rcx {
     std::uint8_t pad0x50[0x8];   // +0x50..+0x57 padding (no observed access)
     void* f58;   // // +0x58: void* R // vtable-call slot(s) slot 0,slot 1,slot 4,slot 5  (R/W cited: 0x67cfe99:R)
     std::uint8_t pad0x60[0x10];   // +0x60..+0x6f padding (no observed access)
-    std::uint8_t f70;   // // +0x70: std::uint8_t R  (R/W cited: 0x67cfe91:R)
-    std::uint8_t pad0x71[0xf];   // +0x71..+0x7f padding (no observed access)
+    std::uint64_t f70;   // // +0x70: std::uint64_t R  (R/W cited: 0x67cfe91:R) - 64-bit AND operand
+    std::uint8_t pad0x78[0x8];   // +0x78..+0x7f padding
     std::uint8_t f80;   // // +0x80: std::uint8_t R  (R/W cited: 0x67cff39:R)
-    std::uint8_t pad0x81[0x7];   // +0x81..+0x87 padding (no observed access)
-    std::uint64_t f88;   // // +0x88: std::uint64_t R/RW  (R/W cited: 0x67cfef4:R, 0x67cff26:RW)
-    std::uint8_t f90;   // // +0x90: std::uint8_t R  (R/W cited: 0x67cfefb:R)
-    std::uint8_t pad0x91[0x7];   // +0x91..+0x97 padding (no observed access)
-    std::uint8_t f98;   // // +0x98: std::uint8_t R  (R/W cited: 0x67cfdc9:R)
-    std::uint8_t pad0x99[0x4b];   // +0x99..+0xe3 padding (no observed access)
+    std::uint8_t pad0x81[0x7];   // +0x81..+0x87 padding
+    void* f88;   // // +0x88: void* R/RW  (R/W cited: 0x67cfef4:R, 0x67cff26:RW) - 64-bit pointer stores/loads
+    void* f90;   // // +0x90: void* R/RW  (R/W cited: 0x67cfefb:R, 0x67cff0a:RW) - 64-bit pointer stores/loads
+    std::uint8_t pad0x98[0x4c];   // +0x98..+0xe3 padding (f98 subsumed, no separate 8-bit access at 0x98)
     std::uint32_t fe4;   // // +0xe4: std::uint32_t R/W  (R/W cited: 0x67cfdee:R, 0x67d0217:W)
 };
 #pragma pack(pop)
@@ -93,10 +91,8 @@ struct sub_67cfd80_r9 {
 struct sub_67cfd80_r15 {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
     void* f8;   // // +0x08: void* R // vtable-call slot(s) slot 4,slot 5  (R/W cited: 0x67cfec5:R)
-    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0x67cfeb7:R, 0x67cfec9:R)
-    std::uint8_t pad0x11[0x7];   // +0x11..+0x17 padding (no observed access)
-    std::uint8_t f18;   // // +0x18: std::uint8_t R  (R/W cited: 0x67cfecf:R)
-    std::uint8_t pad0x19[0x7];   // +0x19..+0x1f padding (no observed access)
+    std::uint64_t f10;   // // +0x10: std::uint64_t R  (R/W cited: 0x67cfeb7:R, 0x67cfec9:R) - 64-bit compare
+    std::uint64_t f18;   // // +0x18: std::uint64_t R  (R/W cited: 0x67cfecf:R) - 64-bit compare
     void* f20;   // // +0x20: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x67cff7c:R, 0x67d0060:R, 0x67d0158:W, 0x67d019a:R, 0x67d01b9:R)
     void* f28;   // // +0x28: void* R/W // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x67d00f2:R, 0x67d0103:R, 0x67d015c:R, 0x67d0160:W)
     std::uint8_t f30;   // // +0x30: std::uint8_t W  (R/W cited: 0x67cff89:W, 0x67d019e:W)
@@ -169,7 +165,6 @@ static_assert(offsetof(sub_67cfd80_rcx, f70) == 0x70, "sub_0x67cfd80 rcx+0x70 fi
 static_assert(offsetof(sub_67cfd80_rcx, f80) == 0x80, "sub_0x67cfd80 rcx+0x80 field");
 static_assert(offsetof(sub_67cfd80_rcx, f88) == 0x88, "sub_0x67cfd80 rcx+0x88 field");
 static_assert(offsetof(sub_67cfd80_rcx, f90) == 0x90, "sub_0x67cfd80 rcx+0x90 field");
-static_assert(offsetof(sub_67cfd80_rcx, f98) == 0x98, "sub_0x67cfd80 rcx+0x98 field");
 static_assert(offsetof(sub_67cfd80_rcx, fe4) == 0xe4, "sub_0x67cfd80 rcx+0xe4 field");
 static_assert(sizeof(sub_67cfd80_rcx) >= 0xe8, "sub_0x67cfd80 rcx sizeof lower bound");
 

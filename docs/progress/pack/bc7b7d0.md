@@ -1,6 +1,6 @@
 # ctxpack build 0xbc7b7d0
 
-STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=bc7b7d0.md:07ec6886a947c623156f00e74bafadce6235b4a9b5da8f4dd84ed0305e6bfed8,liftsrc=sub_bc7b7d0.cpp:9786004b5dd4c53583601246da0a4328f00300d652d9553edc6320a8e92bc93a,liftsrc=sub_bc7b7d0.h:a28a41192708c93dbca1ab3fad2b4dc1b8364a018f85cebffdb92db6f4e64982,data=native_functions.tsv:bdcd6148497d9602d8b6e2502f9eeacac70d17f7043d54b487f012c7c593c182,data=native_deps.tsv:3a011b1beb8abc9cee35af6b8def513461bb5c74a237acd078264ae2eeae7369,data=native_boundary.tsv:09d2c7e87589c4874db33822736157330acef9a310eb3c5672cfea2172b1000d,data=native_boundary_candidates.tsv:5dbcc428209895d9e114212ccd83d2cdc3d5e8f37ef0c1a03b1f4d609ef5aebb
+STAMP exe=758bacdeef3ede55d45da4418bf0fcdc319dd9992cda79d50560d9a08536f9d8 inputs=dossier=bc7b7d0.md:496b5ef05c76c121dd057470cd5991441bcfd54525fd00a0e9b7765b5b32cc6f,liftsrc=sub_bc7b7d0.cpp:9a60da168600ad19075026d0d3c43139742d524bc2a54c413859ed32e424902f,liftsrc=sub_bc7b7d0.h:908c54d31cc05bdd2366878cffef39b40760ea95ac3a54cddd1f140852a9fc96,data=native_functions.tsv:665c3ef66ed910ecd8db681b3b76f45c5af73768c9a847e41a6f1c04b6efd457,data=native_deps.tsv:45093fcd7f190ef8ea568d2b2750930347aba7099cbb09ba54e6c20c7f629a06,data=native_boundary.tsv:83cdbd0da09c10682851461dbd2d173730035e464cc1c8a257be9f61099b20a4,data=native_boundary_candidates.tsv:b2db6e93be378325c9c8b370ea57463e6e4d762ef5f0a1cae81562abc4635b8c,data=ctx_facts.tsv:d2352cf1ceb26c34830b966be082a5e21a28f989c09fa2d4ecdfb97458b56aab,data=ctx_deadends.md:298967a276b4b7e4454961297c117289bf5ed3fcdf45c3240615fc10ed423c83
 
 ## HEADER
   rva        : 0xbc7b7d0
@@ -475,8 +475,28 @@ loc_bc7be45:  ; from bc7be15
   (none detected)
 
 ## CLOSEST FINISHED LIFT (style example, same size band + call shape)
-  e81d850.md  size 0x1cd  callees~72  trust [derived]
-  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\e81d850.md
+  668c910.md  size 0x21a  callees~78  trust [derived]
+  dossier: C:\Users\Atomi\Desktop\BlueySenseV2\docs\functions\668c910.md
+
+## KNOWN FACTS [derived]
+  Facts from ctx_facts.tsv for target and its direct callees/callers.
+  ### 0xbc7b7d0 sub_bc7b7d0
+    source: src\client\features\render\native\bgfx\sub_bc7b7d0.h (hash 6fcd90b30b0e3433)
+    signature: float* sub_bc7b7d0(float* out, const float* in);
+    struct layout:
+      f0 @ +0x0 float [static_assert]
+      pad04 @ +0x4 uint32_t [static_assert]
+      f8 @ +0x8 float [static_assert]
+
+## DEAD ENDS [open]
+  Unverified questions from oc_U-E*.md for target or its direct callees/callers.
+  - 0x55f1450 exact call site to 0xbc9ada0 per frame (from docs\progress\oc_U-EM1e_r19.md)
+  - UNRESOLVED CALL: none new (calls in range: 0xeeC73F0, 0xBC09250, 0x567C8B0, 0xAB49C0 — all in lift set per dossier) (from docs\progress\oc_U-EX1.bc57460.c00_r1.md)
+  - UNRESOLVED CALL: s (0xEEC75A0 and [0xF9A8ED0] are outside the lift set and native_boundary.tsv). Resume classification of those callees to reach CLOSES? YES. (from docs\progress\oc_U-EX1.bc5b130.md)
+  - UNRESOLVED CALL: 0xEEC75A0 - IAT thunk: `0xeec75a0 jmp qword ptr [0xF9A8E60]` (rdis fn, size 0x6e). Called via `0xbc5b2d1  call 0xEEC75A0`, `0xbc5b312  call 0xEEC75A0`, `0xbc5b354  call 0xEEC75A0`, `0xbc5b39e  call 0xEEC75A0`, `0xbc5b42b  call 0xEEC75A0`, `0xbc5b4a3  call 0xEEC75A0`, `0xbc5b532  call 0xEEC75A0` [V]. Not in native_functions.tsv and not in native_boundary.tsv. (from docs\progress\oc_U-EX1.bc5b130.md)
+  - UNRESOLVED CALL: 0xEEC75A0 and [0xF9A8ED0] are outside the lift set and native_boundary.tsv, so they cannot be wrapped or called from lifted code; the unit cannot reach CLOSES? YES until those callees are classified. (from docs\progress\oc_U-EX1.bc5b130.md)
+  - UNRESOLVED CALL: none — 0xEEC75A0 and 0xEEC73F0 are class lift in docs/data/native_boundary.tsv (lines 514/513) and docs/data/native_functions.tsv (lines 1638/1637, size 6 each), called as native::sub_eec75a0 / native::sub_eec73f0 forward-declared in the header (hard rule 66); 0x78ed0 is class crt in native_boundary.tsv line 11, entered from the trap block via the slot read at 0xF9A8CF0 (hard rule 69); no call target is outside both tables. (from docs\progress\oc_U-EX1.bc7b3a0.md)
+  - UNRESOLVED CALL: 0xEEC75A0 — IAT thunk `jmp qword ptr [0xF9A8E60]`; `call 0xEEC75A0` at 0xbc7b41c, 0xbc7b4fb, 0xbc7b5d7 (per-channel index r0 inputs); absent from docs/data/native_functions.tsv and docs/data/native_boundary.tsv [V]. (from docs\progress\oc_U-EX1.bc7b3a0_r1.md)
 
 ## DECISIONS
   - D-rank not derivable from static data; needs a model/orchestrator decision [open]

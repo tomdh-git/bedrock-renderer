@@ -79,7 +79,7 @@ static_assert(offsetof(StackFrame, itemIndex) == 0x78, "sub_0xbcac590 rbp+0x78 f
 static_assert(sizeof(StackFrame) >= 0x7c, "sub_0xbcac590 rbp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI) - exact argument and return types from disassembly.
-// Arguments: rcx=ItemGroup*, rdx=ItemGroupDesc*, r8=byte (flags), r9=ItemGroupHandle*
-void sub_bcac590(ItemGroup* group, ItemGroupDesc* desc, std::uint8_t flags, ItemGroupHandle* handle);
+// Arguments: rcx=ItemGroup*, rdx=ItemGroupDesc*, r8=byte (flags), r9=ItemGroupHandle*, stack+0x28=itemIndex (uint32), stack+0x20=frameFlags (uint8)
+void sub_bcac590(ItemGroup* group, ItemGroupDesc* desc, std::uint8_t flags, ItemGroupHandle* handle, std::uint8_t frameFlags, std::uint32_t itemIndex);
 
 } // namespace native::helpers

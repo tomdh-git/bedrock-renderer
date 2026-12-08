@@ -98,7 +98,6 @@ sub_567d280_rdx* sub_567d280(void* self, sub_567d280_rdx* out, sub_567d280_r8* k
     if (map->size == 0x492492492492492ULL) {
         // 0x567d5da: lea rcx,[0xF5B2BCD] "unordered_map/set too long" ; 0x567d5e1 call
         ::native::sub_eec5850(reinterpret_cast<const char*>(native::imageBase() + 0xF5B2BCD));
-        __debugbreak();
     }
     // 0x567d3aa: lea rax,[rdi+8] ; 0x567d3ae: mov [rbp-0x18],rax (frame handle, not read)
     void* frame_handle = &map->end_node;
@@ -248,7 +247,7 @@ sub_567d280_rdx* sub_567d280(void* self, sub_567d280_rdx* out, sub_567d280_r8* k
             }
         }
         // 0x567d5a6..0x567d5b4: mov edx,0x38 ; call 0xE935700
-        ::native::sub_e935700(owned);
+        ::native::sub_e935700(reinterpret_cast<std::uint64_t>(owned), 0x38ULL);
     }
 
     // 0x567d5b9: mov rax,rsi ; add rsp,0x40 ; pop rbx/rsi/rdi/r12/r14/r15/rbp ; ret

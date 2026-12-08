@@ -14,9 +14,9 @@
 //   +0x20 qword arg2 (rdx)           (0xebd21a1)
 //   +0x28 qword 0                    (0xebd21a5)
 //   +0x30 qword zero_extend(arg3 r8d)(0xebd21a9)
-// Call at 0xebd21b1: sub_ebd1f80(rcx = out, rdx = &desc+0x10, r8 = out, r9 = 0xF449530);
-// nothing in the descriptor is read by this function (the callee reads it through rcx/rdx).
-// Arg a1 (rcx) is never read.
+// Call at 0xebd21b1: sub_ebd1f80(rcx = a1, rdx = &desc+0x10, r8 = out, r9 = 0xF449530);
+// nothing in the descriptor is read by this function (the callee reads it through rdx).
+// Arg a1 (rcx) is preserved and passed as first argument to sub_ebd1f80.
 
 struct sub_ebd2160Layout {
     static_assert(sizeof(void*) == 8, "sub_ebd2160: x64 ABI, pointer-sized address space");
@@ -60,7 +60,7 @@ namespace native {
 extern "C" void* sub_ebd1f80(void* a1, void* a2, void* a3, void* a4);
 
 // sub_ebd2160 (0xebd2160, 0x5c bytes, 1.26.62.01): x64 Microsoft ABI.
-//   a1 = rcx (never read), a2 = rdx, a3 = r8d, a4 = r9; return = rax = sub_ebd1f80 result.
+//   a1 = rcx (preserved, passed as first arg to sub_ebd1f80), a2 = rdx, a3 = r8d, a4 = r9; return = rax = sub_ebd1f80 result.
 void* sub_ebd2160(void* a1, void* a2, std::uint32_t a3, void* a4);
 
 } // namespace native

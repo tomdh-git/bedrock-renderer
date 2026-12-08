@@ -100,6 +100,8 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     std::uint64_t* self_f478 = nullptr;
     std::uint64_t tmp = 0;
 
+    // 0x67e90f6  call 0x42CC40 (self, src) - copy whole record
+    sub_42cc40(reinterpret_cast<void*>(self), reinterpret_cast<void*>(src));
     // 0x67e90d0..0x67e9328: basic block 0 - copy 0x40-byte chunks from src to self at offsets 0x40,0x80,...,0x400
     sub_42cc40(reinterpret_cast<void*>(&self->f40), reinterpret_cast<void*>(&src->f40));
     sub_42cc40(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(self) + 0x80), reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(src) + 0x80));
@@ -125,8 +127,8 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
 
     // 0x67e92f8  xorps xmm0,xmm0
     // 0x67e92fb  movups [rcx+0x448],xmm0
-    self->f448[0] = 0;
-    self->f448[1] = 0;
+    self->f448 = 0;
+    self->f450 = 0;
 
     // 0x67e9302  mov rcx,[0x1233E1A8]
     // 0x67e9309  mov rax,[rcx]
@@ -146,19 +148,19 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     // 0x67e9328  mov rax,[rbp+0x100] (self)
     // 0x67e932f  lea rcx,[rax+0x448]
     // 0x67e9336  mov [rbp+0xF0],rcx
-    frame.ff0 = &self->f448[0];
+    frame.ff0 = &self->f448;
     // 0x67e933d  mov [rdi],rdi  (node->f0 = node)
     node->f0 = node;
     // 0x67e9340  mov [rdi+8],rdi (node->f8 = node)
     node->f8 = node;
-    // 0x67e9344  mov [rax+0x448],rdi (self->f448[0] = node)
-    self->f448[0] = reinterpret_cast<uintptr_t>(node);
+    // 0x67e9344  mov [rax+0x448],rdi (self->f448 = node)
+    self->f448 = reinterpret_cast<uintptr_t>(node);
     // 0x67e934b  lea rcx,[rax+0x458]
     // 0x67e9352  mov [rbp+0xF8],rcx
     frame.ff8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(self) + 0x458);
     // 0x67e9359  xorps xmm0,xmm0
     // 0x67e935c  movups [rax+0x458],xmm0 (zero self->f458[0..1] - overlaps f448[1])
-    self->f448[1] = 0;
+    self->f450 = 0;
     // 0x67e9363  mov qword ptr [rax+0x468],0 (self->f468 = 0)
     self_f468 = 0;
 
@@ -179,11 +181,11 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     L_0x67e9394:
     // 0x67e9394..0x67e93ae: basic block 2
     // 0x67e9394  mov r14,[rbp+0x100] (r14 = self)
-    // 0x67e939b  mov rcx,[r14+0x458] (rcx = self->f458[0] = self->f448[1])
+    // 0x67e939b  mov rcx,[r14+0x458] (rcx = self->f458[0] = self->f450)
     // 0x67e93a2  mov rdx,[r14+0x468] (rdx = self->f468)
     // 0x67e93a9  sub rdx,rcx
     // 0x67e93ac  je short 0x67E93D8
-    rcx_val = self->f448[1];
+    rcx_val = self->f450;
     rdx_val = self_f468;
     diff = rdx_val - rcx_val;
     if (diff == 0) {
@@ -228,15 +230,17 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     // 0x67e93df  mov [rbp+0xF0],rax
     frame.ff0 = &self->f440;
     // 0x67e93e6  mov [r14+0x458],rbx (self->f458[0] = buffer)
-    self->f448[1] = reinterpret_cast<uintptr_t>(buffer);
+    self->f458 = reinterpret_cast<uintptr_t>(buffer);
     // 0x67e93ed  mov rax,rbx
     // 0x67e93f0  sub rax,0xFFFFFFFFFFFFFF80 (rax = buffer - 0x80)
-    // 0x67e93f4  mov [r14+0x460],rax (self->f460 = buffer - 0x80)
-    // 0x67e93fb  mov [r14+0x468],rax (self->f468 = buffer - 0x80)
-    buffer_minus_80 = reinterpret_cast<uintptr_t>(buffer) - 0x80;
+    // 0x67e93ed  mov rax,rbx
+    // 0x67e93f0  sub rax,0xFFFFFFFFFFFFFF80  (rax = rbx + 0x80)
+    // 0x67e93f4  mov [r14+0x460],rax (self->f460 = buffer + 0x80)
+    // 0x67e93fb  mov [r14+0x468],rax (self->f468 = buffer + 0x80)
+    buffer_minus_80 = reinterpret_cast<uintptr_t>(buffer) + 0x80;
     self_f460 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(self) + 0x460);
     *self_f460 = buffer_minus_80;
-    self_f468 = buffer_minus_80;
+    self->f468 = buffer_minus_80;
 
     // 0x67e9402-0x67e943d: initialize buffer as circular list pointing to node (rdi)
     // mov [rbx],rdi ... mov [rbx+0x78],rdi (16 qwords)
@@ -244,12 +248,12 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
         reinterpret_cast<void**>(buffer)[idx] = node;
     }
 
-    // 0x67e9441  mov rax,[r14+0x448] (rax = self->f448[0] = node)
+    // 0x67e9441  mov rax,[r14+0x448] (rax = self->f448 = node)
     // 0x67e9448  mov rcx,[rsi+0x448] (rcx = src->f448)
-    // 0x67e944f  mov [r14+0x448],rcx (self->f448[0] = src->f448)
+    // 0x67e944f  mov [r14+0x448],rcx (self->f448 = src->f448)
     // 0x67e9456  mov [rsi+0x448],rax (src->f448 = node)
-    tmp = self->f448[0];
-    self->f448[0] = src->f448;
+    tmp = self->f448;
+    self->f448 = src->f448;
     src->f448 = tmp;
 
     // 0x67e945d  mov rax,[r14+0x450] (rax = self->f450)
@@ -476,8 +480,8 @@ LightRecord* sub_67e90d0(LightRecord* self, LightRecordSrc* src) {
     // Retry initialization at L_0x67e9328
     node->f0 = node;
     node->f8 = node;
-    self->f448[0] = reinterpret_cast<uintptr_t>(node);
-    self->f448[1] = 0;
+    self->f448 = reinterpret_cast<uintptr_t>(node);
+    self->f450 = 0;
     self_f468 = 0;
     buffer = alloc_fn(allocator_obj, 0x80);
     if (!buffer) {

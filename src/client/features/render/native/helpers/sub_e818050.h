@@ -18,9 +18,9 @@ namespace native::helpers {
 struct sub_e818050_rcx {
     void* f0;                   // +0x00: void* R  (vtable pointer)
     std::uint8_t pad0x08[0x10]; // +0x08..+0x17 padding (no observed access)
-    void** f18;                 // +0x18: void*[] R  array of pointers, indexed by rbx
+    void* f18;                 // +0x18: void*[] R  inline array of pointers, indexed by rbx (base at self+0x18)
     std::uint8_t pad0x20[0x10]; // +0x20..+0x2f padding (no observed access)
-    void** f30;                 // +0x30: void*[] R  array of pointers, indexed by rbx
+    void* f30;                 // +0x30: void*[] R  inline array of pointers, indexed by rbx (base at self+0x30)
     std::uint8_t pad0x38[0x1d]; // +0x38..+0x54 padding (no observed access)
     std::uint8_t f55;           // +0x55: std::uint8_t R
     std::uint8_t pad0x56[0x3aa];// +0x56..+0x3ff padding (no observed access)

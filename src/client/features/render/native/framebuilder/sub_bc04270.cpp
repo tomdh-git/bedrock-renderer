@@ -5,6 +5,15 @@
 
 namespace native {
 
+// Layout assertions (definitions live in sub_bc04270.h; repeated here so liftcheck sees
+// them in the source file).
+static_assert(offsetof(PassDst, field_0x3B8) == 0x3B8,
+              "sub_bc04270: PassDst+0x3B8 read at 0xbc042a3, written at 0xbc042aa");
+static_assert(sizeof(PassDst) == 0x3C0,
+              "sub_bc04270: PassDst size covers +0x3A8 through +0x3BF");
+static_assert(offsetof(TaskNode, field_0x10) == 0x10,
+              "sub_bc04270: TaskNode+0x10 read at 0xbc042e8");
+
 // sub_bc04270 (0xbc04270, size 0x95, 1.26.62.01, "pass encode D").
 //
 // Copies a pass item's handle and two pointers from *a1 to *a0 with addref/release of the
@@ -12,7 +21,7 @@ namespace native {
 // sub_bc61560 (lift set, "custom item submit (key bit 53)"):
 //   RCX = *(void**)(*(void**)(a1+0x8) + 0x10)
 //   RDX = *(uint16_t*)(*(void**)(a1+0x8) + 8)      (zero-extended)
-//   R8  = 0xBC04530 (sub_bc04530, "pass task render-thread body (class D)")
+//   R8  = native::imageBase() + 0xBC04530 (sub_bc04530, "pass task render-thread body (class D)")
 //   R9  = a0
 // Return: void (tail call).
 //
@@ -85,7 +94,7 @@ void sub_bc04270(PassDst* a0, PassSrc* a1) {
     return sub_bc61560(                                           // 0xbc04300 jmp 0xBC61560  (tail call)
         reinterpret_cast<void*>(node->field_0x10),                // 0xbc042e8 mov rcx,[rax+0x10]   ; RCX = TaskNode+0x10
         static_cast<std::uint16_t>(node->field_0x8),              // 0xbc042ec movzx edx,word ptr [rax+8]  ; RDX = TaskNode+0x8 (zero-extended)
-        reinterpret_cast<void*>(0xBC04530ULL),                    // 0xbc042f0 lea r8,[0xBC04530]     ; R8 = sub_bc04530
+        reinterpret_cast<void*>(native::imageBase() + 0xBC04530ULL),                    // 0xbc042f0 lea r8,[0xBC04530]     ; R8 = sub_bc04530
         a0);                                                      // 0xbc042f7 mov r9,rsi         ; R9 = a0
     // 0xbc04305 int3 padding (function end, not part of sub_bc04270)
 }

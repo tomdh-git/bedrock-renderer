@@ -179,8 +179,11 @@ static_assert(offsetof(RefObj, refcount) == 0x0C, "sub_0x67681d0 RefObj+0x0C fie
 static_assert(sizeof(RefObj) >= 0x10, "sub_0x67681d0 RefObj sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). self in RCX (saved to RSI and returned), a1 in RDX,
-// a2 in R8, a3 in R9. Stack home slots hold copies of the same four pointers.
+// a2 in R8, a3 in R9. The function reloads rcx/rax/rbx/rdx from the stack home
+// slots [rsp+0xE0]/[rsp+0xE8]/[rsp+0xF0]/[rsp+0xF8] which, after the 8 pushes +
+// sub rsp,0x78 prologue, correspond to the stack-passed arguments a4..a7.
 // The function writes a 16-byte result to *self and returns self.
-void* sub_67681d0(void* self, void* a1, void* a2, void* a3);
+void* sub_67681d0(void* self, void* a1, void* a2, void* a3,
+                  void* a4, void* a5, void* a6, void* a7);
 
 } // namespace native::helpers

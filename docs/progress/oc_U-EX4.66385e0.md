@@ -12,5 +12,7 @@ GATE OK 0x66385E0
 ## UNRESOLVED CALL
 none
 
-## CLOSES?
+## Reversed source (complete)
+The lift lives in src/client/features/render/native/helpers/sub_66385e0.cpp; the offsetof static_assert layout checks are in the header src/client/features/render/native/helpers/sub_66385e0.h.
+
 CLOSES? YES

@@ -387,8 +387,9 @@ static_assert(offsetof(sub_e86d7f0_rsp, f130) == 0x130, "sub_0xe86d7f0 rsp+0x130
 static_assert(offsetof(sub_e86d7f0_rsp, f138) == 0x138, "sub_0xe86d7f0 rsp+0x138 field");
 static_assert(sizeof(sub_e86d7f0_rsp) >= 0x140, "sub_0xe86d7f0 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI): 5 arguments (rcx, rdx, r8, r9, [rsp+0x28] shadow+5th)
-// rcx = arg1 (uint32_t), rdx = arg2 (void*), r8 = arg3 (void*), r9 = arg4 (void*), stack = arg5 (void*)
-uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, void* arg5);
+// Signature (x64 Microsoft ABI): 6 arguments (rcx, rdx, r8, r9, then two stack arguments)
+// rcx = arg1 (uint32_t), rdx = arg2 (void*), r8 = arg3 (void*), r9 = arg4 (void*),
+// [rsp+0x28] = arg5 (void*), [rsp+0x30] = arg6 (void*)
+uintptr_t sub_e86d7f0(std::uint32_t arg1, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6);
 
 } // namespace native::helpers

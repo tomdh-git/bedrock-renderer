@@ -30,7 +30,7 @@ static_assert(offsetof(sub_e83d390_self, slotTable) == 0x4165e70, "layout assert
 // Ranges: every instruction of [0xe83d390, 0xe83d3fd) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_e83d390(void* self, std::uint32_t a1, std::uint32_t a2, std::uint32_t a3) {
+uintptr_t sub_e83d390(void* self, std::uint32_t a1, std::uint32_t a2, uintptr_t a3) {
     // 0xe83d390..0xe83d3bd: basic block 0
     // 0xe83d390  push rsi
     // 0xe83d391  push rdi
@@ -51,7 +51,7 @@ uintptr_t sub_e83d390(void* self, std::uint32_t a1, std::uint32_t a2, std::uint3
     auto* s = static_cast<sub_e83d390_self*>(self);
     std::uint32_t ebx = a2;                    // 0xe83d397  mov ebx,r8d
     std::uint32_t esi = a1;                    // 0xe83d39a  mov esi,edx
-    a3 |= 0x200u;                              // 0xe83d39f  or r9d,0x200
+    a3 = (a3 & 0xFFFFFFFF00000000ull) | ((a3 & 0xFFFFFFFFull) | 0x200ull); // 0xe83d39f  or r9d,0x200 (preserve upper 32 bits of r9)
     sub_e813310(self, a1, a2, a3);             // 0xe83d3a6  call 0xE813310
     uintptr_t rax = s->slotTable + 1u;         // 0xe83d3ab  mov rax,[rdi+0x4165E70]; 0xe83d3b2 inc rax
     if (rax != s->slotCount) {                 // 0xe83d3b5..0xe83d3bb cmp/jne

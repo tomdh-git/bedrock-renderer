@@ -77,7 +77,7 @@ static_assert(sizeof(sub_66e7170_pair16) >= 0x10, "pair16 sizeof lower bound");
 // Microsoft x64 ABI. a0=self (rcx), a1=input (rdx, passed through to sub_673cc80),
 // a2=byte ptr (r8), a3=qword ptr (r9); stack args 5..8 unused; a9 = stack arg 9
 // (qword), a10 = stack arg 10 (word ptr). Returns self.
-std::uintptr_t sub_66e7170(void* a0, const sub_673cc80_rdx* a1, std::uint8_t* a2, std::uint64_t* a3,
+extern "C" std::uintptr_t sub_66e7170(void* a0, const sub_673cc80_rdx* a1, std::uint8_t* a2, std::uint64_t* a3,
                            void* s5, void* s6, void* s7, void* s8, void* a9, std::uint16_t* a10);
 
 } // namespace native::helpers

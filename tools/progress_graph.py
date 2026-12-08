@@ -74,8 +74,45 @@ def nice_step(top):
     return 20000
 
 
+def zoom(out, text, rows, times, W, top_of_panel, L, R, PANEL):
+    """The items left over the last day, on its own scale: next to the whole history a change of a few dozen is invisible."""
+    end = times[-1]
+    start = max(times[0], end - 86400)
+    pts = [(max(t, start), int(r["open"])) for i, (t, r) in enumerate(zip(times, rows))
+           if t >= start or (i + 1 < len(times) and times[i + 1] > start)]       # and the value in force when the window opens
+    low, high = min(v for _, v in pts), max(v for _, v in pts)
+    step = next((s for s in (1, 2, 5, 10, 20, 25, 50, 100, 200, 500) if (high - low) / s <= 4), 1000)
+    low, high = max(0, (low // step) * step - (step if low % step == 0 else 0)), (high // step + 1) * step
+    y0, y1 = top_of_panel + 40, top_of_panel + PANEL - 40
+    span = max(end - start, 3600)
+    X = lambda t: L + (t - start) / span * (W - L - R)
+    Y = lambda v: y1 - (v - low) / (high - low) * (y1 - y0)
+
+    text(24, top_of_panel + 16, "Left to go, last %d hours" % max(1, round(span / 3600)), "head")
+    text(W - R, top_of_panel + 16, "closer view: the scale does not start at zero", "note", "end")
+    for v in range(low, high + 1, step):
+        out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" class="grid"/>' % (L, Y(v), W - R, Y(v)))
+        text(L - 8, Y(v) + 4, "{:,}".format(v), "tick", "end")
+    every = 3600 * next((h for h in (1, 2, 3, 4, 6) if span / 3600 / h <= 8), 6)
+    hour = datetime.datetime.fromisoformat(rows[-1]["time"]).replace(minute=0, second=0)
+    while hour.timestamp() >= start:
+        if hour.hour % (every // 3600) == 0:
+            text(X(hour.timestamp()), y1 + 20, hour.strftime("%H:%M"), "tick", "middle")
+        hour -= datetime.timedelta(hours=1)
+
+    line = ["%.1f,%.1f" % (X(pts[0][0]), Y(pts[0][1]))]
+    for (_, was), (t, v) in zip(pts, pts[1:]):                  # a count holds until it changes: steps, not slopes
+        line += ["%.1f,%.1f" % (X(t), Y(was)), "%.1f,%.1f" % (X(t), Y(v))]
+    out.append('<polyline class="open" points="%s"/>' % " ".join(line))
+    last = pts[-1][1]
+    out.append('<circle cx="%.1f" cy="%.1f" r="4" class="dot-open"/>' % (X(end), Y(last)))
+    text(X(end) + 10, Y(last) + 4, "{:,}".format(last), "value")
+    text(X(end) + 10, Y(last) + 18, "left", "tick")
+
+
 def draw(rows):
     W, H, L, R, T, B = 900, 420, 56, 110, 96, 44
+    PANEL = 240                                              # height of the close-up under the main chart
     times = [datetime.datetime.fromisoformat(r["time"]).timestamp() for r in rows]
     t0, t1 = times[0], max(times[-1], times[0] + 3600)
     step = nice_step(max(int(r["closed"]) + int(r["open"]) for r in rows))
@@ -136,21 +173,25 @@ def draw(rows):
     out.append('<line x1="%d" y1="36" x2="%d" y2="36" class="listed"/>' % (W - 150, W - 130))
     text(W - 124, 40, "listed", "sub")
 
+    zoom(out, text, rows, times, W, H, L, R, PANEL)
+
     style = """
   .bg{fill:#fcfcfb} text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .title{font-size:22px;font-weight:600;fill:#0b0b0b} .sub{font-size:13px;fill:#52514e} .value{font-size:13px;font-weight:600;fill:#0b0b0b}
   .tick,.note{font-size:11px;fill:#6f6d68} .grid{stroke:#e1e0d9} .base{stroke:#c3c2b7} .mark{stroke:#c3c2b7;stroke-dasharray:3 3}
+  .open{fill:none;stroke:#eb6834;stroke-width:2;stroke-linejoin:round} .dot-open{fill:#eb6834;stroke:#fcfcfb;stroke-width:2} .head{font-size:14px;font-weight:600;fill:#0b0b0b}
   .closed,.listed{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .closed{stroke:#2a78d6} .listed{stroke:#898781}
   .fill{fill:#2a78d6;opacity:.10} .dot-closed{fill:#2a78d6;stroke:#fcfcfb;stroke-width:2} .dot-listed{fill:#898781;stroke:#fcfcfb;stroke-width:2}
   @media (prefers-color-scheme:dark){
     .bg{fill:#1a1a19} .title,.value{fill:#fff} .sub{fill:#c3c2b7} .tick,.note{fill:#a3a19b} .grid{stroke:#2c2c2a} .base,.mark{stroke:#383835}
+    .head{fill:#fff} .open{stroke:#d95926} .dot-open{fill:#d95926;stroke:#1a1a19}
     .closed{stroke:#3987e5} .fill{fill:#3987e5} .dot-closed{fill:#3987e5;stroke:#1a1a19} .dot-listed{stroke:#1a1a19}
   }"""
     os.makedirs(os.path.dirname(GRAPH), exist_ok=True)
     with open(GRAPH, "w", encoding="utf-8", newline="\n") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="%.1f%% of the checklist closed">\n'
-                % (W, H, W, H, share))
-        f.write("<style>%s\n</style>\n<rect class=\"bg\" width=\"%d\" height=\"%d\" rx=\"8\"/>\n" % (style, W, H))
+                % (W, H + PANEL, W, H + PANEL, share))
+        f.write("<style>%s\n</style>\n<rect class=\"bg\" width=\"%d\" height=\"%d\" rx=\"8\"/>\n" % (style, W, H + PANEL))
         f.write("\n".join(out) + "\n</svg>\n")
 
 

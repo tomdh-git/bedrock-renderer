@@ -2,14 +2,15 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_66a0760.h
-- src/client/features/render/native/helpers/sub_66a0760.cpp
-- docs/functions/66a0760.md (appended `## Reversed source (complete)`)
+src/client/features/render/native/helpers/sub_66a0760.h
+src/client/features/render/native/helpers/sub_66a0760.cpp
 
 ## LIFTCHECK
-GATE OK 0x66A0760
+=== cppsyntax src/client/features/render/native\helpers\sub_66a0760.cpp ===
+src/client/features/render/native\helpers\sub_66a0760.cpp: OK (syntax)
 
-X4.66a0760: 0 suspect paths (lift 4, game 4) src/client/features/render/native/helpers/sub_66a0760.cpp
+=== liftcheck 0x66A0760 ===
+LIFTCHECK OK 0x66a0760
 
 ## UNRESOLVED CALL
 none

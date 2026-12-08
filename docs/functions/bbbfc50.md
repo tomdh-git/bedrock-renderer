@@ -844,4 +844,83 @@ See sum output `fields` section — 595 field accesses across stack frame and gl
 - [UNVERIFIED: 0xbbc3a50] Exact basic block start for chunk 4/5 boundary — needs CFG verification
 - [UNVERIFIED: 0xbbc4670] Exact basic block start for chunk 5/6 boundary — needs CFG verification
 - [UNVERIFIED: 0xbbc5e70] Exact basic block start for chunk 6/7 boundary — needs CFG verification
-- [UNVERIFIED: 0xbbc7670] Exact basic block start for chunk 7/8 boundary — needs CFG verification
+- [UNVERIFIED: 0xbbc7670] Exact basic block start for chunk 7/8 boundary — needs CFG verification## Chunk state (unit c04)
+
+Live state passed to `native::helpers::sub_bbbfc50_chunk_c04_step` via `SubBbbfc50ChunkC04State` (see `src/client/features/render/native/helpers/sub_bbbfc50_chunk_c04.h`).
+Registers live at chunk entry (TSV row 0xbbc3a50..0xbbc4670): rbx, rsi, rdi, r12, r13, r14, r15, rbp (frame base); stack[0x0..0x1478] live; xmm6,xmm7 saved. entryRcx/entryRdx are live only for the mid-chunk entry 0xbbc4000.
+Frame offsets (rbp-relative) used by this chunk: 0xDF0..0xE08 (temp string), 0x270 (RenderString), 0x308..0x33A (key prefix), 0x670/0x678 (descriptor), 0x980..0x998 (insert payload), 0xDB0..0xDD8 (shared_ptr-like key), 0x12C0..0x12D0 (temporary 0x18-element vector), 0x1350..0x13B0 (iteration/span state), 0x1368/0x1388 (row count/base), 0x1380 (row limit), 0xDE0, 0xDE8.
+Game-data RVAs (image-base relative): 0x12ADF410 (FNV hash), 0x12ADF418 (lock), 0x12ADF420, 0x12ADF428, 0x12ADF430, 0x12ADF438, 0x128767C8 (TLS index), 0x1233E1A8 (allocator).
+
+## Reversed source (complete) - unit c04
+
+Chunk range 0xbbc3a50..0xbbc4670 (part 5/8 of sub_bbbfc50). First instruction in function flow: 0xbbc3a51  mov rcx,rdi. Last: 0xbbc4666  mov qword ptr [rbp+0xE08],0x2F.
+
+Block map (instruction ranges cited in src/client/features/render/native/helpers/sub_bbbfc50_chunk_c04.cpp):
+  0xbbc3a50..0xbbc3b55  build Color0 string, FNV-1a hash into 0x12ADF410, destroy string, release lock at 0x12ADF418, continue at 0xBBC319D
+  0xbbc3b5a..0xbbc3bd9  read row count/base, walk 0xA10 list, sum element counts
+  0xbbc3bdf..0xbbc3c81  preallocate 3 qwords/element, alloc via slot 1, release previous control block
+  0xbbc3c81..0xbbc3e1f  walk node list, append {0, elem, node+0x28} to temp vector, grow when full
+  0xbbc3e1f..0xbbc3f44  sort span, allocate final buffer, move contents (or empty span)
+  0xbbc3f44..0xbbc3ff0  reset temp vector, alloc first 0x60 block, TLS guard, compute row limit, enter loop
+  0xbbc4000..0xbbc4543  entry loop: per element record/object, build key, lookup/append in temp vector
+  0xbbc4543..0xbbc4666  second TLS guard, walk rows (0x170 stride), on match build capture key and alloc 0x30 buffer
+
+Calls in range (quoted verbatim in the .cpp #if 0 block):
+  0xbbc3a5b  call 0x79580
+  0xbbc3b44  call 0x73150
+  0xbbc3b50  call 0xE938D70
+  0xbbc3c15  call 0xA78940
+  0xbbc3c47  call qword ptr [0xF99FFA0]
+  0xbbc3c5d  call qword ptr [0xF99FFA0]
+  0xbbc3d6a  call 0xA78940
+  0xbbc3da4  call qword ptr [0xF99FFA0]
+  0xbbc3dc2  call qword ptr [0xF99FFA0]
+  0xbbc3df4  call 0xEEC6DE0
+  0xbbc3e4c  call 0x5689800
+  0xbbc3e86  call 0xA78940
+  0xbbc3eb8  call qword ptr [0xF99FFA0]
+  0xbbc3ece  call qword ptr [0xF99FFA0]
+  0xbbc3eee  call 0xEEC6DE0
+  0xbbc3f6c  call qword ptr [0xF99FFA0]
+  0xbbc4000  call 0xE935700
+  0xbbc4170  call 0xBC05AF0
+  0xbbc4274  call 0x56BA620
+  0xbbc4372  call 0x5698290
+  0xbbc438c  call 0x5698290
+  0xbbc4467  call qword ptr [0xF99FFA0]
+  0xbbc44a0  call qword ptr [0xF99FFA0]
+  0xbbc44b6  call 0x9BC830
+  0xbbc44d9  call 0xEEC6DE0
+  0xbbc450f  call 0xE935700
+  0xbbc45bd  call 0xE935700
+  0xbbc4641  call qword ptr [0xF99FFA0]
+  0xbbc4666  mov qword ptr [rbp+0xE08],0x2F
+
+## Chunk state (unit c06)
+Unit U-EX7.bbbfc50.c06 -- sub_bbbfc50 chunk c06, range 0xbbc5e70..0xbbc7670 (part 7/8).
+Static inline step function sub_bbbfc50_chunk_c06_step(SubBbbfc50ChunkC06State*); state lives in
+src/client/features/render/native/helpers/sub_bbbfc50_chunk_c06.h.
+State: rbp, rbx, rsi, rdi, r12, r13, r14, r15, nextRva, startRva (offsets 0x00..0x48, size 0x50).
+Frame: shared 0x14A8 rbp-based frame; all frame reads/writes via rbp+off. Highest touched slot [rbp+0x1478] (10th arg home, owned by chunk c00 driver).
+startRva mid-chunk entries: 0xbbc621d/0xbbc622d/0xbbc623d/0xbbc624d (cold allocs), 0xbbc625d/0xbbc626b (rcx=r15 alloc), 0xbbc627c (rcx=[rbp+0xDE8] alloc), 0xbbc628e/0xbbc629e (rcx=r14 alloc), 0xbbc62ac (Color0 hash block), 0xbbc63da (main loop at rbp+0xDF0..0x1358).
+nextRva leaves to neighbouring chunks: 0xBBC4000/0xBBC4005/0xBBC801E/0xBBC447A/0xBBC4568/0xBBC5180/0xBBC55FB/0xBBC572F/0xBBC59EC/0xBBC5B3D/0xBBC5B68/0xBBC5C8C/0xBBC5C9B/0xBBC6746/0xBBC69E0/0xBBC7F0D/0xBBC7F3C.
+Calls in range target lift-set callees (sub_eec6de0, sub_e935700, sub_bb48140, sub_bc05720, sub_a78940, sub_e93b480, sub_eec6ec0, sub_56c0280, sub_5669ae0, sub_5689800, sub_655cea0) or boundary wrappers (sub_9bc830 b_alloc, sub_79580 b_string_assign, sub_73150 b_string_dtor, sub_e938cb0/e938d70 b_lock_acquire/b_lock_release).
+Layout asserts: state size 0x50, field offsets 0x00..0x48, chunk span 0x1800.
+
+## Reversed source (complete) - unit c06
+The chunk body is in src/client/features/render/native/helpers/sub_bbbfc50_chunk_c06.cpp
+(first line: // LIFT 0xbbbfc50 size 0x879b 1.26.62.01 sub_bbbfc50 chunk c06 0xbbc5e70..0xbbc7670;
+// CHUNK 0xbbc5e70..0xbbc7670).
+It translates instructions 0xbbc5e70..0xbbc7670 into C++ controlling the shared rbp frame:
+string/control releases at [rbp+0xE58/E60/E78], [rbp+0xDF0/E00/E08], [rbp+0x678/690],
+[rbp+0x348/360], [rbp+0x11E8/1200], [rbp+0x9E0/9A8], [rbp+0x980/998], [rbp+0x12E0/12F8],
+[rbp+0x1278/1290], [rbp+0x1320/1338], [rbp+0xDB8] (shared_ptr release, first-dec gates second-dec
+inside the first if), [rbp+0x278/290]; cold free blocks 0xbbc621d..0xbbc629e; Color0 FNV-1a hash
+block 0xbbc62ac..0xbbc63d5 over string at rbp+0xDF0 using lock 0x12ADF438, storing hash to
+0x12ADF430; main loop 0xbbc63da..0xbbc6b30 building the render object chain at rbp+0xDF0/0xE10
+and the span at rbp+0x340/0x350 with shared_ptr retain/release (lock inc on [rax+8]/[rdx+8]/[rcx+8]),
+virtual slot calls via *obj vtable (guard call qword ptr [0xF99FFA0] is not a real callee),
+sub_bb48140/sub_bc05720/sub_bb66e20 helper calls, and sub_56c0280/sub_5669ae0 sub-object
+construction; exits via leave()/nextRva to the next chunk or cold leaves.
+All calls quoted verbatim; verify_oc clean; no stubs/TODO/UNVERIFIED/UNRESOLVED CALL.
+LIFTCHECK OK 0xbbbfc50 0xbbc5e70..0xbbc7670.

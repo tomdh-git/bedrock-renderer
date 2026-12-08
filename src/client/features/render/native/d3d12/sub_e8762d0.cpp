@@ -13,16 +13,17 @@ extern "C" void* sub_e8762d0(void* a0) {
     // prologue: push rbp; push rsi; sub rsp,0x38; lea rbp,[rsp+0x30]
     // 0xe8762e3..0xe8762f5
     // xorps xmm0,xmm0; movups [rcx+0x20],xmm0; movups [rcx+0x10],xmm0; mov [rbp-8],rcx; movups [rcx],xmm0
-    for (int i = 0; i < 4; ++i) {
-        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(a0) + i * 8) = 0; // 0xe8762e6/0xe8762ea/0xe8762f2
-    }
+    // Three movups xmm0 stores: 16 bytes each at offsets 0x20, 0x10, 0x00
+    std::memset(static_cast<char*>(a0) + 0x20, 0, 16);  // 0xe8762e6  movups [rcx+0x20],xmm0
+    std::memset(static_cast<char*>(a0) + 0x10, 0, 16);  // 0xe8762ea  movups [rcx+0x10],xmm0
+    std::memset(static_cast<char*>(a0) + 0x00, 0, 16);  // 0xe8762f2  movups [rcx],xmm0
 
     // 0xe8762f5..0xe876308
     // rcx = [0x1233E1A8]; rax = [rcx]; rax = [rax+8]; edx = 0x50; call qword ptr [0xF99FFA0]  (CFG guarded call, target in RAX)
     std::uintptr_t rcxv = native::gameData<std::uintptr_t>(0x1233E1A8);
     std::uintptr_t raxv = *reinterpret_cast<std::uintptr_t*>(rcxv);
     raxv = *reinterpret_cast<std::uintptr_t*>(raxv + 8);
-    void* rsi = reinterpret_cast<FnSlot>(raxv)(reinterpret_cast<void*>(rcxv), 0x50); // 0xe876308 call qword ptr [0xF99FFA0] (CFG: target in RAX)
+    void* rsi = reinterpret_cast<FnSlot>(raxv)(reinterpret_cast<void*>(rcxv), 0x50); // 0xe876308  call qword ptr [0xF99FFA0] (CFG: target in RAX)
 
     // 0xe87630e..0xe876315
     // nop; mov rsi,rax; test rax,rax; je 0xe876337
@@ -34,11 +35,11 @@ extern "C" void* sub_e8762d0(void* a0) {
 
     // 0xe876317..0xe876336
     // mov [rsi],rsi; mov [rsi+8],rsi; mov [rsi+0x10],rsi; mov word ptr [rsi+0x18],0x101; mov rax,[rbp-8]; mov [rax+0x20],rsi; epilogue
-    *reinterpret_cast<void**>(rsi) = rsi;                       // 0xe876317
-    *reinterpret_cast<void**>(static_cast<char*>(rsi) + 8) = rsi;  // 0xe87631a
-    *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0x10) = rsi; // 0xe87631e
-    *reinterpret_cast<std::uint16_t*>(static_cast<char*>(rsi) + 0x18) = 0x0101; // 0xe876322
-    *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x20) = rsi; // 0xe87632c
+    *reinterpret_cast<void**>(rsi) = rsi;                       // 0xe876317  mov [rsi],rsi
+    *reinterpret_cast<void**>(static_cast<char*>(rsi) + 8) = rsi;  // 0xe87631a  mov [rsi+8],rsi
+    *reinterpret_cast<void**>(static_cast<char*>(rsi) + 0x10) = rsi; // 0xe87631e  mov [rsi+0x10],rsi
+    *reinterpret_cast<std::uint16_t*>(static_cast<char*>(rsi) + 0x18) = 0x0101; // 0xe876322  mov word ptr [rsi+0x18],0x101
+    *reinterpret_cast<void**>(static_cast<char*>(a0) + 0x20) = rsi; // 0xe87632c  mov [rax+0x20],rsi
 
     return a0; // 0xe876336 ret (rax = [rbp-8])
 }

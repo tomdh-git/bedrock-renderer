@@ -2,9 +2,9 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_1eac280.cpp
-- docs/functions/1eac280.md
-- docs/progress/oc_U-EX7.1eac280.md
+src/client/features/render/native/helpers/sub_1eac280.cpp
+src/client/features/render/native/helpers/sub_1eac280.h
+docs/functions/1eac280.md
 
 ## LIFTCHECK
 GATE OK 0x1EAC280

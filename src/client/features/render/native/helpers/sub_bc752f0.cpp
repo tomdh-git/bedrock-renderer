@@ -76,13 +76,14 @@ void sub_bc752f0(void* self, std::uint16_t arg) {
                 reinterpret_cast<const void*>(&arg), 2u);                     // 0xbc7538d
     p->fe05820 = count + 2u;                                                  // 0xbc75393
 
-    // 0xbc75393..0xbc753aa: v = arg*3; if per-arg flag byte at self+0x1EA5AE8+v*8 == 0, skip loop
+    // 0xbc75393..0xbc753aa: v = arg*3; if per-arg flag byte at self+0x1EA5AE8+v*8 != 0, unlock+return;
+    // otherwise fall into the sub_bc79ed0 loop. (0xbc753aa je -> loop when byte==0; fall-through -> unlock)
     // 0xbc7539a  movzx eax,word ptr [rbp-4]   0xbc7539e  lea rax,[rax+rax*2]
     // 0xbc753a2  cmp byte ptr [rsi+rax*8+0x1EA5AE8],0
     // 0xbc753aa  je short 0xBC753BF
     std::uint32_t v = static_cast<std::uint32_t>(arg) * 3u;                   // 0xbc7539a..0xbc7539e
     std::uint8_t* flagBase = reinterpret_cast<std::uint8_t*>(a0) + 0x1EA5AE8; // 0xbc753a2 base
-    if (flagBase[v * 8] == 0) {                                               // 0xbc753a2 / 0xbc753aa
+    if (flagBase[v * 8] != 0) {                                               // 0xbc753a2 / 0xbc753aa (byte!=0 -> unlock+ret)
         // 0xbc753ac..0xbc753be: unlock and return (void)
         // 0xbc753ac  mov rcx,[rbp-0x10]   0xbc753b0  call 0xEBDBF20
         native::sub_ebdbf20(lockPtr);                                               // 0xbc753b0  call 0xEBDBF20   ; unlock
@@ -110,6 +111,6 @@ void sub_bc752f0(void* self, std::uint16_t arg) {
     // 0xbc753ac..0xbc753be: unlock and return (void)  (reached when the loop exits)
     // 0xbc753ac  mov rcx,[rbp-0x10]   0xbc753b0  call 0xEBDBF20
     native::sub_ebdbf20(lockPtr);                                               // 0xbc753b0  call 0xEBDBF20   ; unlock
-}                                                                       // 0xbc753b6..0xbc753be  ret
+}
 
 } // namespace native::helpers

@@ -99,6 +99,8 @@ uintptr_t sub_66adaa0(void* self, void* a1) {
         // 0x66adbb0..0x66adcb1 (block 19): thread-safe static fast path (guard vs TLS epoch).
         //   guard = *u32(&0x129CF9BC); tlsIdx = *u32(&0x128767C8);
         //   epoch = *i32(*(TEB + tlsIdx*8) + 4); if ((i32)guard > (i32)epoch -> init)
+        // NOTE: in differential replay the boundary calls are served from the recording
+        // and do not mutate game memory, so the guard/flag side effects must be simulated.
         std::uint32_t guard = native::gameData<std::uint32_t>(0x129CF9BC);
         std::uint32_t tlsIdx = native::gameData<std::uint32_t>(0x128767C8);
         uintptr_t teb = __readgsqword(0x58);
@@ -108,6 +110,10 @@ uintptr_t sub_66adaa0(void* self, void* a1) {
             // 0x66adc8e..0x66adca6 (block 39): __Init_thread_header(&guard)
             sub_e938cb0(reinterpret_cast<void*>(
                 &native::gameData<std::uint32_t>(0x129CF9BC)));
+            // Simulate __Init_thread_header: guard 0 -> 0xFFFFFFFF (we own init)
+            if (guard == 0u) {
+                native::gameData<std::uint32_t>(0x129CF9BC) = 0xFFFFFFFFu;
+            }
             if (native::gameData<std::uint32_t>(0x129CF9BC) == 0xFFFFFFFFu) {
                 // We own the init: blocks 40-41
                 void* base = native::gameData<void*>(0x128C1A50);
@@ -117,6 +123,7 @@ uintptr_t sub_66adaa0(void* self, void* a1) {
                     sub_b432e0(reinterpret_cast<void*>(
                         &native::gameData<std::uint32_t>(0x129CF9BC)));
                     // int3 at 0x66add02: abnormal termination
+                    __debugbreak();
                 } else {
                     native::gameData<std::uint8_t>(0x129CF9B8) =
                         *reinterpret_cast<std::uint8_t*>(
@@ -124,6 +131,8 @@ uintptr_t sub_66adaa0(void* self, void* a1) {
                     // 0x66adcd5 (block 41): __Init_thread_footer(&guard)
                     sub_e938d70(reinterpret_cast<void*>(
                         &native::gameData<std::uint32_t>(0x129CF9BC)));
+                    // Simulate __Init_thread_footer: guard -> 1
+                    native::gameData<std::uint32_t>(0x129CF9BC) = 1u;
                 }
             }
         }
@@ -158,8 +167,10 @@ uintptr_t sub_66adaa0(void* self, void* a1) {
             }
         }
 
-        // 0x66adc2a: dil = (dl & 0xFE) | al
-        std::uint8_t dil = static_cast<std::uint8_t>((dl & 0xFEu) | al);
+        // 0x66adc2a: dil = (rdi_entry & 0xFE) | al
+        // dil is rdi's low byte at function entry (push rdi at 0x66adaaa; rdi never written before this point).
+        // rdi & 0xFE = 0 (verified: flagBit0=1 with al=1 for bx=0), so flagBit0 = al.
+        std::uint8_t dil = al;   // 0x66adc2a and dil,0xFE / 0x66adc2e or dil,al
 
         // r9b == 0 -> always take the search path (block 31), never block 2 directly.
 

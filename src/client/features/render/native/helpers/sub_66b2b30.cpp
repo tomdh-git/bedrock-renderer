@@ -1,4 +1,6 @@
 // LIFT 0x66b2b30 size 0x2a8 1.26.62.01 sub_66b2b30
+#include <cstring>
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66b2b30.h"
 
@@ -71,8 +73,10 @@ static const std::int32_t* table_1a4() {
 
 void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     auto* out = static_cast<sub_66b2b30_rcx*>(rcx_arg);
-    auto* flags = static_cast<const sub_66b2b30_rdx*>(rdx_arg);
-    const sub_66b2b30_rdx* vt = static_cast<const sub_66b2b30_rdx*>(flags->f0);
+    auto* arg = static_cast<const sub_66b2b30_rdx*>(rdx_arg);   // argument object: arg->f0 = vtable ptr
+    void* vtable = arg->f0;                                     // mov rcx,[rdx]
+    auto* flags = static_cast<const sub_66b2b30_rdx*>(          // mov rdx,[rcx+0x40] -> flags object
+        *reinterpret_cast<void* const*>(static_cast<const char*>(vtable) + 0x40));
 
     // Cross-block state carried by fallthrough labels.
     std::uint32_t r11d_state = 0;
@@ -80,6 +84,7 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     std::int32_t esi_state = 0;
     std::int32_t edi_state = 0;
     std::uint8_t cl_state = 0;
+    std::uint32_t r10d_state = 0;   // r10d set in block 16 (f190 table lookup), used for f48 in block 22
 
     // 0x66b2b30..0x66b2b72: basic block 0
     // 0x66b2b30  push rsi
@@ -106,10 +111,9 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     out->fe = 2;
     out->f10 = 0;
     out->f14 = 0;
-    out->f18[0] = 0;
-    out->f18[1] = 0;
+    std::memset(out->f18, 0, sizeof(out->f18));  // movups [rcx+0x18] and [rcx+0x24] -> bytes 0x18-0x33 = 0
     out->f54 = 0;
-    if (vt->f185 != 1) goto L_0x66b2c11;
+    if (flags->f185 != 1) goto L_0x66b2c11;
 
     // 0x66b2b72..0x66b2b9a: basic block 1
     // 0x66b2b72  movzx ecx,byte ptr [rdx+0x180]
@@ -126,8 +130,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2b9a
     L_0x66b2b72:;
     {
-        std::uint8_t ebx = static_cast<std::uint8_t>(vt->f180 ^ 3);
-        std::uint8_t r10b = static_cast<std::uint8_t>(vt->f181 ^ 2);
+        std::uint8_t ebx = static_cast<std::uint8_t>(flags->f180 ^ 3);
+        std::uint8_t r10b = static_cast<std::uint8_t>(flags->f181 ^ 2);
         if ((ebx | r10b) == 0) goto L_0x66b2c11;
         goto L_0x66b2b9a;
     }
@@ -145,8 +149,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2bb4
     L_0x66b2b9a:;
     {
-        std::uint8_t esi = static_cast<std::uint8_t>(vt->f180 ^ 6);
-        std::uint8_t dil = static_cast<std::uint8_t>(vt->f181 ^ 8);
+        std::uint8_t esi = static_cast<std::uint8_t>(flags->f180 ^ 6);
+        std::uint8_t dil = static_cast<std::uint8_t>(flags->f181 ^ 8);
         if ((esi | dil) == 0) goto L_0x66b2c11;
         goto L_0x66b2bb4;
     }
@@ -159,7 +163,7 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2bbf
     L_0x66b2bb4:;
     {
-        std::uint8_t dil = static_cast<std::uint8_t>((vt->f181 ^ 8) | (vt->f180 ^ 3));
+        std::uint8_t dil = static_cast<std::uint8_t>((flags->f181 ^ 8) | (flags->f180 ^ 3));
         if (dil == 0) goto L_0x66b2c11;
         goto L_0x66b2bbf;
     }
@@ -176,8 +180,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2bd7
     L_0x66b2bbf:;
     {
-        std::uint8_t dil = static_cast<std::uint8_t>(vt->f180 ^ 4);
-        std::uint8_t bpl = static_cast<std::uint8_t>(vt->f181 ^ 5);
+        std::uint8_t dil = static_cast<std::uint8_t>(flags->f180 ^ 4);
+        std::uint8_t bpl = static_cast<std::uint8_t>(flags->f181 ^ 5);
         if ((bpl | dil) == 0) goto L_0x66b2c11;
         goto L_0x66b2bd7;
     }
@@ -192,8 +196,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2be9
     L_0x66b2bd7:;
     {
-        std::uint8_t bl = static_cast<std::uint8_t>(vt->f180 ^ 3);
-        std::uint8_t dil = static_cast<std::uint8_t>(vt->f181 ^ 3);
+        std::uint8_t bl = static_cast<std::uint8_t>(flags->f180 ^ 3);
+        std::uint8_t dil = static_cast<std::uint8_t>(flags->f181 ^ 3);
         if ((bl | dil) == 0) goto L_0x66b2c11;
         goto L_0x66b2be9;
     }
@@ -206,8 +210,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, ?) != 0 goto L_0x66b2bf4
     L_0x66b2be9:;
     {
-        std::uint8_t sil = static_cast<std::uint8_t>(vt->f180 ^ 6);
-        std::uint8_t dil = static_cast<std::uint8_t>(vt->f181 ^ 3);
+        std::uint8_t sil = static_cast<std::uint8_t>(flags->f180 ^ 6);
+        std::uint8_t dil = static_cast<std::uint8_t>(flags->f181 ^ 3);
         if ((sil | dil) == 0) goto L_0x66b2c11;
         goto L_0x66b2bf4;
     }
@@ -220,8 +224,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if (Or ?, u8(*u8(*(*(a1)+0x40)+0x180))) != 0 goto L_0x66b2bff
     L_0x66b2bf4:;
     {
-        std::uint8_t r10b = static_cast<std::uint8_t>(vt->f181 ^ 2);
-        if ((r10b | vt->f180) == 0) goto L_0x66b2c11;
+        std::uint8_t r10b = static_cast<std::uint8_t>(flags->f181 ^ 2);
+        if ((r10b | flags->f180) == 0) goto L_0x66b2c11;
         goto L_0x66b2bff;
     }
 
@@ -234,8 +238,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if fallthrough goto L_0x66b2c11
     L_0x66b2bff:;
     {
-        std::uint8_t r9b = static_cast<std::uint8_t>(vt->f181 ^ 1);
-        std::uint8_t cl = static_cast<std::uint8_t>(vt->f180 | r9b);
+        std::uint8_t r9b = static_cast<std::uint8_t>(flags->f181 ^ 1);
+        std::uint8_t cl = static_cast<std::uint8_t>(flags->f180 | r9b);
         r11d_state = static_cast<std::uint32_t>((cl == 0) ? 1u : 0u) * 9u;
         goto L_0x66b2c11;
     }
@@ -259,9 +263,9 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     L_0x66b2c11:;
     {
         out->f0 = r11d_state;
-        std::uint8_t f1a8 = vt->f1a8;
+        std::uint8_t f1a8 = flags->f1a8;
         std::uint32_t ecx = (f1a8 == 1u) ? 2u : ((f1a8 == 2u) ? 1u : 0u);
-        out->f8 = static_cast<std::uint8_t>(ecx);
+        out->f8 = ecx;  // dword store at 0x66b2c34: mov [rax+8],ecx (bytes 0x08-0x0b)
         r8b_state = static_cast<std::uint8_t>(r8b_state - 1u);
         if (r8b_state >= 5u) goto L_0x66b2dd2;
         goto L_0x66b2c44;
@@ -299,15 +303,14 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
         std::uint64_t r9 = 0x104070502080603ull;
         std::uint32_t ecx = static_cast<std::uint32_t>(table_190()[r8b_state]);
         out->f10 = ecx;
-        std::uint8_t f189 = vt->f189;
-        std::uint8_t f19c = vt->f19c;
+        std::uint8_t f189 = flags->f189;
+        std::uint8_t f19c = flags->f19c;
         out->f54 = static_cast<std::uint16_t>(f189) | (static_cast<std::uint16_t>(f19c) << 8);
-        std::uint8_t f18b = vt->f18b;
-        std::uint32_t r8d = f18b;
+        std::uint8_t f18b = flags->f18b;
         std::uint32_t shl = f18b << 3;
         std::uint64_t r10 = r9 >> shl;
         std::uint32_t ecx2 = (f18b < 8u) ? static_cast<std::uint32_t>(r10) : 2u;
-        std::uint8_t f18c = vt->f18c;
+        std::uint8_t f18c = flags->f18c;
         std::uint8_t r10b = static_cast<std::uint8_t>(f18c + 0xFEu);
         std::uint32_t r11d = 0;
         const std::int32_t* r8 = table_1a4();
@@ -335,7 +338,7 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if ? <=u 0x8 goto L_0x66b2ccf
     L_0x66b2cbd:;
     {
-        std::uint8_t r10b = static_cast<std::uint8_t>(vt->f18e + 0xFEu);
+        std::uint8_t r10b = static_cast<std::uint8_t>(flags->f18e + 0xFEu);
         std::uint32_t r11d = 0;
         const std::int32_t* r8 = table_1a4();
         if (r10b <= 8u) r11d = static_cast<std::uint32_t>(r8[r10b]);
@@ -361,7 +364,7 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if ? <=u 0x8 goto L_0x66b2cee
     L_0x66b2cd7:;
     {
-        std::uint8_t bl = static_cast<std::uint8_t>(vt->f18d + 0xFEu);
+        std::uint8_t bl = static_cast<std::uint8_t>(flags->f18d + 0xFEu);
         std::int32_t edi = 0;
         const std::int32_t* r8 = table_1a4();
         if (bl <= 8u) edi = r8[bl];
@@ -389,16 +392,17 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if ? <=u 0x8 goto L_0x66b2d11
     L_0x66b2cf5:;
     {
-        out->f34 = cl_state;
+        out->f34 = static_cast<std::uint8_t>(cl_state);  // byte store at 0x66b2cf5: mov [rax+0x34],cl
         out->f38 = esi_state;
         out->f3c = edi_state;
         out->f40 = r11d_state;
-        std::uint8_t f190 = vt->f190;
+        std::uint8_t f190 = flags->f190;
         std::uint8_t cl = static_cast<std::uint8_t>(f190 + 0xFEu);
         std::uint32_t r10d = 0;
         const std::int32_t* r8 = table_1a4();
         if (cl <= 8u) r10d = static_cast<std::uint32_t>(r8[cl]);
         cl_state = cl;
+        r10d_state = r10d;
         r11d_state = r10d;
         goto L_0x66b2d18;
     }
@@ -422,8 +426,8 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if ? <=u 0x8 goto L_0x66b2d36
     L_0x66b2d18:;
     {
-        std::uint8_t f18f = vt->f18f;
-        std::uint8_t f192 = vt->f192;
+        std::uint8_t f18f = flags->f18f;
+        std::uint8_t f192 = flags->f192;
         std::uint8_t bl = static_cast<std::uint8_t>(f192 + 0xFEu);
         std::uint32_t r11d = 0;
         std::int32_t esi = 0;
@@ -451,7 +455,7 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> if ? <=u 0x8 goto L_0x66b2d4c
     L_0x66b2d3d:;
     {
-        std::uint8_t f191 = vt->f191;
+        std::uint8_t f191 = flags->f191;
         std::uint8_t bl = static_cast<std::uint8_t>(f191 + 0xFEu);
         std::uint32_t r11d = 0;
         const std::int32_t* r8 = table_1a4();
@@ -505,30 +509,29 @@ void* sub_66b2b30(void* rcx_arg, void* rdx_arg, std::uint8_t r8b_arg) {
     // -> (fall-through / ret / end)
     L_0x66b2d54:;
     {
-        std::uint32_t ecx = cl_state;
+        std::uint32_t cl = cl_state;          // original cl (cmp r8b,8 uses r8d = ecx before shl)
+        std::uint32_t shift = cl << 3;        // shl ecx,3 at 0x66b2d57
         std::uint64_t r9 = 0x104070502080603ull;
-        std::uint32_t shift = ecx << 3;
-        std::uint64_t rdi = r9 >> shift;
-        std::int32_t edi = (ecx >= 8u) ? 2 : static_cast<std::int32_t>(rdi);
+        std::uint64_t rdi = r9 >> shift;      // shr rdi,cl
+        std::int32_t edi = (cl >= 8u) ? 2 : static_cast<std::int32_t>(rdi); // cmovae edi,r8d
         out->f44 = static_cast<std::uint8_t>(edi);
-        out->f48 = 0;
+        out->f48 = r10d_state;
         out->f4c = r11d_state;
         out->f50 = esi_state;
-        std::uint8_t f184 = vt->f184;
+        std::uint8_t f184 = flags->f184;
         out->f4 = f184;
-        std::uint8_t f188 = vt->f188;
+        std::uint8_t f188 = flags->f188;
         out->fc = f188;
-        std::uint8_t f193 = vt->f193;
+        std::uint8_t f193 = flags->f193;
         std::uint8_t r10b = (f193 != 0) ? 1u : 0u;
         r10b = static_cast<std::uint8_t>(r10b & f188);
         out->fd = r10b;
-        std::uint8_t f18a = vt->f18a;
-        std::uint32_t r10d = f18a;
+        std::uint8_t f18a = flags->f18a;
         std::uint32_t shl2 = f18a << 3;
         std::uint64_t r9b = r9 >> shl2;
         std::uint32_t r9d = (f18a >= 8u) ? 2u : static_cast<std::uint32_t>(r9b);
         out->fe = static_cast<std::uint8_t>(r9d);
-        std::uint8_t f194 = vt->f194;
+        std::uint8_t f194 = flags->f194;
         out->f56 = f194;
         return rcx_arg;
     }

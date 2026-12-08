@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <emmintrin.h>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_66e5dc0, reverse-engineered from the disassembly
@@ -69,12 +73,12 @@ static_assert(offsetof(sub_66e5dc0_StackFrame, savedMode) == 0x70, "sub_0x66e5dc
 static_assert(sizeof(sub_66e5dc0_StackFrame) >= 0x71, "sub_0x66e5dc0 rsp sizeof lower bound");
 
 // Forward declarations for callees in the lift set
-uintptr_t sub_67d0b00(void* rcx, const void* rdx);  // 0x67d0b00
-void sub_e935700(uint64_t rcx, uint64_t rdx, void* r8, void* r9);  // 0xE935700
+std::uintptr_t sub_67d0b00(void* rcx, const void* rdx);  // 0x67d0b00
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx, void* r8, void* r9);  // 0xE935700
 
 // Signature (x64 Microsoft ABI) - derived from prologue and usage
 // rcx = self (sub_66e5dc0_rcx*), rdx = effectData (EffectData*)
 // Returns self (rax = rcx) on success path
-uintptr_t sub_66e5dc0(sub_66e5dc0_rcx* self, EffectData* effectData);
+std::uintptr_t sub_66e5dc0(sub_66e5dc0_rcx* self, EffectData* effectData);
 
 } // namespace native::helpers

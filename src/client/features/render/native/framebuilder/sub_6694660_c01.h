@@ -30,12 +30,14 @@ struct ChunkState_6694660_c01 {
     std::uint64_t rcx;
     std::uint64_t rdx;
 
-    __m128 xmm0;
-    __m128 xmm1;
-    __m128 xmm2;
-    __m128 xmm3;
-    __m128 xmm6;
-    __m128 xmm7;
+    // xmm registers stored as float[4] (no 16-byte alignment padding so
+    // offsets match the static_asserts below: xmm0@0x78, xmm3@0xA8, xmm6@0xB8).
+    float xmm0[4];
+    float xmm1[4];
+    float xmm2[4];
+    float xmm3[4];
+    float xmm6[4];
+    float xmm7[4];
 
     // Non-zero when the original control flow left this chunk (RVA of the
     // target block).  Zero means the chunk fell through to its end.

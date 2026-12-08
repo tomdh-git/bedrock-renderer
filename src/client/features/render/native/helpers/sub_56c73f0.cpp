@@ -516,7 +516,7 @@ bool sub_56c73f0(void* context, void* arg2, sub_56c73f0_r8* desc, sub_56c73f0_r9
     // 0x56c79c8..0x56c79cd: basic block 12
     // 0x56c79c8  call 0xE935700
     // -> if fallthrough goto L_0x56c79cd
-        sub_e935700(s_rcx, reinterpret_cast<void*>(s_rdx));
+        sub_e935700(s_rcx, s_rdx);
     }
     }
 
@@ -599,7 +599,7 @@ bool sub_56c73f0(void* context, void* arg2, sub_56c73f0_r8* desc, sub_56c73f0_r9
     // 0x56c7a52..0x56c7a57: basic block 19
     // 0x56c7a52  call 0xE935700
     // -> if fallthrough goto L_0x56c7a57
-        sub_e935700(d_rcx, reinterpret_cast<void*>(d_rdx));
+        sub_e935700(d_rcx, d_rdx);
     }
     }
 
@@ -656,7 +656,7 @@ bool sub_56c73f0(void* context, void* arg2, sub_56c73f0_r8* desc, sub_56c73f0_r9
     // 0x56c7aab..0x56c7ab0: basic block 24
     // 0x56c7aab  call 0xE935700
     // -> if fallthrough goto L_0x56c7ab0
-        sub_e935700(e_rcx, reinterpret_cast<void*>(e_rdx));
+        sub_e935700(e_rcx, e_rdx);
     }
     }
 

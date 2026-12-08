@@ -5,7 +5,7 @@
 #include "sdk/SigManager.h"
 
 // sub_76850 (0x76850, size 0x78, 1.26.62.01): initializes a caller buffer with a pointer to data_efc6c70, zeros 16 bytes at +0x8,
-// builds a 9-byte stack argument block {a2, 1}, calls an unresolved function at 0xEEC6E20 with (&block, a0+8),
+// builds a 9-byte stack argument block {a2, 1}, calls sub_eec6e20 with (&block, a0+8),
 // restores the buffer pointer, verifies the stack cookie, returns a0 on success or calls __security_check_cookie on mismatch.
 // x64 Microsoft ABI: RCX = a0 (caller buffer), RDX = a2, returns RAX = a0.
 //
@@ -55,7 +55,7 @@ struct sub_76850Layout {
     static constexpr std::uintptr_t kGblCookieRva = 0x1230A0C0;    // data_1230a0c0: /GS stack cookie
     static constexpr std::uintptr_t kDataEfc6c70Rva = 0xEFC6C70;   // data_efc6c70: address loaded via lea
     // Callee addresses
-    static constexpr std::uintptr_t kUnresolvedCalleeRva = 0xEEC6E20; // UNRESOLVED CALL target
+    static constexpr std::uintptr_t kCalleeEec6e20Rva = 0xEEC6E20;  // sub_eec6e20 (lifted)
     static constexpr std::uintptr_t kSecurityCheckCookieRva = 0xE951550; // crt boundary: __security_check_cookie
     static_assert(kBufferPtrOffset == 0x0, "sub_76850: buffer ptr at +0x0");
     static_assert(kBufferZeroStart == 0x8, "sub_76850: zero region starts at +0x8");
@@ -69,6 +69,9 @@ struct sub_76850Layout {
 };
 
 namespace native {
+
+// sub_eec6e20 (0xEEC6E20, lifted): called with RCX = &block (9 bytes: void* a2, uint8_t 1), RDX = a0+8.
+void sub_eec6e20(void* block, void* buffer);
 
 // sub_e951550 (0xE951550, crt boundary, docs/data/native_boundary.tsv line 467): __security_check_cookie.
 // Called with RCX = decoded cookie (cookie ^ rsp). Noreturn on mismatch.

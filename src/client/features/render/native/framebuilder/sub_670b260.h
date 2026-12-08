@@ -51,8 +51,7 @@
 // No null guard or SEH in the original (none added here).
 
 // Data addresses (VA == RVA at the preferred image base, 1.26.62.01) [V disassembly]
-static constexpr std::uintptr_t kGlobalAllocator      = 0x1233E1A8; // uint64_t* : the allocator object (read at 0x670b278)
-static constexpr std::uintptr_t kSlotEea6040          = 0x000F99FFA0; // data slot holding sub_eea6040 (read at 0x670b28b)
+static constexpr std::uintptr_t kGlobalAllocator      = 0x1233E1A8; // uint64_t* : the allocator object pointer (read at 0x670b278)
 static constexpr std::uintptr_t kRodataRenderAsBillboards = 0x00F55AF3F; // "RenderAsBillboards" (16-byte movups source at 0x670b2a9)
 
 // Allocation size passed to the slot call (EDX at 0x670b286) and to sub_9bc830 (ECX at 0x670b2e6) [V]
