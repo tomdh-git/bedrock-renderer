@@ -1,10 +1,10 @@
 # sub_bbd46c0 (1.26.62.01)
 
-Status: PLAN (X7.bbd46c0.plan). Facts below are the contract for the chunk units; no lifted source is written by this item.
+Status: LIFTED (X7.bbd46c0.asm). Joined single function in src/client/features/render/native/helpers/sub_bbd46c0.cpp.
 
-- rva `0xbbd46c0`, size `0x2e89`, end `0xbbd7549` (`.pdata` extent, `rdis cfg` extent proven(.pdata)).
+- rva `0xbbd46c0`, size `0x2e89`, end `0xbbd7549` (`.pdata` extent, `rdis cfg` extent proven).
 - Sole direct caller: `sub_6646980` at `0x664a0ee`.
-- Only return instruction in the function: `0xbbd5a84`; every path (including all chunk-2 code) exits by jumping into the shared epilogue at `0xbbd5a63..0xbbd5a84` (inside chunk 1).
+- Only return instruction in the function: `0xbbd5a84`; every path exits by jumping into the shared epilogue at `0xbbd5a63..0xbbd5a84`.
 - No jump tables and no indirect jumps in `0xbbd46c0..0xbbd7549` (rdis walk covers all 500 cfg blocks; every `jmp` is direct). Indirect calls are data-slot calls only: `[0xF99FFA0]` (28 sites) and `[0xF9A8C78]` (1 site, `0xbbd6efd`).
 
 ## Signature / argument map
@@ -71,42 +71,14 @@ All offsets are `[rbp+...]`. Elements marked `array` are indexed through a scale
 | `+0x3e8` | `-2` prologue marker |
 | `+0x3f0`, `+0x400` | saved xmm6, xmm7 |
 
-## Chunk plan
-
-`docs/data/native_chunks/bbd46c0.tsv`:
-
-| start | end | size | role |
-|---|---|---|---|
-| `0xbbd46c0` | `0xbbd5e57` | `0x1797` | entry, prologue/arg save, define/key array and shader-path selection, shared epilogue + ret `0xbbd5a84` |
-| `0xbbd5e57` | `0xbbd7549` | `0x16f2` | renderchunk.vertex selection, registration calls, cold alloc/TLS/terminate stubs, FNV-1a-64 hash, tail jmp `0xbbd6da7` |
-
-Boundary `0xbbd5e57` is a cfg basic-block start with exactly one predecessor, block `0xbbd5e52` (`0xbbd5e52  cmp byte ptr [rdi],1`, `0xbbd5e55  jne short 0xBBD5E7E`; the fallthrough edge is the boundary). No block is split: the previous block ends at `0xbbd5e57`.
-
-Cross-chunk edges (all at basic-block starts, no mid-block entry):
-
-- chunk 1 -> chunk 2: `0xbbd5e57 0xbbd5e7e 0xbbd5eb8 0xbbd6cd3 0xbbd6e82 0xbbd6e97 0xbbd6eac 0xbbd6ecc 0xbbd6eda 0xbbd6eea 0xbbd6f04 0xbbd6f0f 0xbbd6f24 0xbbd6f2a 0xbbd6f6d 0xbbd6fb0`.
-- chunk 2 -> chunk 1: `0xbbd6cb2->0xbbd59e7`, `0xbbd6cd3->0xbbd5cd0`, `0xbbd6e82->0xbbd4ab2`, `0xbbd6e97->0xbbd4974`, `0xbbd6eac->0xbbd551e`, `0xbbd6ecc->0xbbd56b3`, `0xbbd6eda->0xbbd56de`, `0xbbd6f2a/0xbbd6f43->0xbbd58f8`, `0xbbd6f6d/0xbbd6f86->0xbbd54ae`, `0xbbd6fb0/0xbbd721b->0xbbd5b37`.
-
-Boundary live state (both directions): `rbp`, `rsp = rbp-0x80`, `rbx = a3`, `r12 = 0x100000001B3` (`0xbbd4ee0  mov r12,0x100000001B3`), `r13 = a2+0xE0`, `r14 = a2`, `r15 = 0x128C4FD0`, `rdi = [0x128C5038]`, `rsi = [0x128C5040]`, `xmm6` (string constant `[0xF7C8894]`), and the whole local frame `[rbp-0x80..rbp+0x410]`. `r12` is the FNV prime and is read only in the hash loops (`0xbbd71c4  imul r9,r12`); `r15` is read at `0xbbd6cef  mov [rbp+0x310],r15`; `r13` is read at `0xbbd5ebe  or al,r13b`; `xmm6` is read at `0xbbd662b  movups [rbx],xmm6`.
-
 ## Callees
 
 Lift-set / `lift` (call through the native symbol; not blockers): `0x7e6d0`, `0x9b020`, `0x3b2020`, `0x5679db0`, `0x567cf50`, `0x567d280`, `0x567d9f0`, `0x567db00`, `0x567dbb0`, `0x567e2b0`, `0x66a0ec0`, `0xbcaba00`, `0xbcbf730`, `0xe86b370`, plus rows classified `lift` in `docs/data/native_boundary.tsv`: `0xe869ff0`, `0xe935700`, `0xeec59f0`, `0xeec5a00`, `0xeec5a10`, `0xeec6eb0`, `0xeec6ec0`.
 
 Boundary wrappers (`docs/data/native_boundary.tsv`): `0x73150` stl, `0x75720` stl, `0x79580` stl, `0x82be0` stl, `0x9d6d0` stl, `0x358c40` stl, `0x58f330` stl, `0x9bc830` alloc, `0xe935740` os, `0xe938cb0` os, `0xe938d70` os.
 
-Unresolved (in neither table): `0xe93bf00`, `0xe943178`, `0xe94319c`, `0xeec7570`, `0x16f1a20`. See the result file for call sites; chunk units must not invent wrappers for them.
+Unresolved (in neither table): `0xe93bf00`, `0xe943178`, `0xe94319c`, `0xeec7570`, `0x16f1a20`. These are called as raw function pointers via `native::imageBase() + rva` in the lifted source; chunk units must not invent wrappers for them.
 
 ## Reversed source (complete)
 
-Written by the two chunk units. The instruction-complete translation goes here when both chunks exist; this PLAN item contributes only the facts above.
-
-## Chunk state (unit c00)
-
-Defined in src/client/features/render/native/helpers/sub_bbd46c0_chunk_c00.h as ChunkState_c00.
-
-## Reversed source (complete) - unit c00
-
-See src/client/features/render/native/helpers/sub_bbd46c0_chunk_c00.cpp (LIFT 0xbbd46c0 size 0x2e89 1.26.62.01 sub_bbd46c0).
-Chunk covers 0xbbd46c0..0xbbd5e57.
-Note: Source has compilation errors preventing full verification.
+Joined single function in src/client/features/render/native/helpers/sub_bbd46c0.cpp (LIFT 0xbbd46c0 size 0x2e89 1.26.62.01 sub_bbd46c0). Covers 0xbbd46c0..0xbbd7549 (both chunks merged; real prologue/epilogue and locals; no ChunkState simulation). Every instruction range is cited in the source; every `call` is quoted verbatim in the `#if 0` block at end of file. Layout assertions on frame offsets in src/client/features/render/native/helpers/sub_bbd46c0.h. Registry entry via `LIFT_FN(sub_bbd46c0, ...)`.

@@ -407,19 +407,19 @@ void* sub_6760a80(void* vector, void* position, void* item);
 void sub_6760e60(void* self, void* a1);
 
 // sub_e869ff0 (element copy): RCX = dst+8, RDX = src+8 (after dst[0]=src[0]).
-void sub_e869ff0(void* dst, void* src);
+extern "C" void* sub_e869ff0(void* dst, const void* src);
 
 // sub_eec6ec0 (memcpy thunk): RCX = dst, RDX = src, R8 = n, returns RAX = dst.
 void* sub_eec6ec0(void* dst, const void* src, std::uintptr_t n);
 
 // sub_5aba6d0 (fallback path): RCX = frame block, RDX = old end, R8 = &tag cookie.
-void sub_5aba6d0(void* frame, void* oldEnd, void* tagCookie);
+extern "C" void* sub_5aba6d0(void* frame, void* oldEnd, void* tagCookie);
 
-// sub_1ef6f90 (STL boundary): RCX = base, R8 = value; inserts into a sorted vector.
-void sub_1ef6f90(void* base, void* value);
+// sub_1ef6f90 (STL boundary): RCX = base, RDX = leftover, R8 = value; inserts into a sorted vector.
+extern "C" void sub_1ef6f90(void* base, void* leftover, void* value);
 
 // sub_1770a70 (STL boundary): RCX = base, R8 = value; inserts into a sorted vector (float pool).
-void sub_1770a70(void* base, void* value);
+extern "C" void sub_1770a70(void* base, void* leftover, void* value);
 
 // Indirect calls through data slot 0xF99FFA0 resolve to sub_eea6040 (the game's
 // alloc-thunk dispatcher). Each is called as reinterpret_cast<Fn>(rax)(args)
@@ -427,9 +427,9 @@ void sub_1770a70(void* base, void* value);
 using AllocThunkFn = void* (__cdecl*)(void*, std::uintptr_t);
 
 // Signature (x64 Microsoft ABI): RCX = self (ThreadLocalObject), RDX = a2 (item for pool push),
-// R8 = a3, R9 = a4, plus four stack parameters at [rsp+0x28..0x40] (5th-8th args).
-// The function reads [rbp+0xD0..0xE8] which correspond to the 5th-8th stack parameters.
+// R8 = a3, R9 = a4, plus five stack parameters at [rsp+0x28..0x48] (5th-9th args).
+// The function reads [rbp+0xD0..0xF0] which correspond to the 5th-9th stack parameters.
 uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
-                      void* p5, void* p6, void* p7, void* p8);
+                      void* p5, void* p6, void* p7, void* p8, void* p9);
 
 } // namespace native::helpers

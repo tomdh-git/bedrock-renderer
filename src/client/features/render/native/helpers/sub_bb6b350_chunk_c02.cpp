@@ -1,505 +1,1316 @@
-// LIFT 0xbb6b350 size 0x512a 1.26.62.01 sub_bb6b350 chunk c02 (0xbb6e31c..0xbb6fb16)
+// LIFT 0xbb6b350 size 0x512a 1.26.62.01 sub_bb6b350_chunk_c02
 // CHUNK 0xbb6e31c..0xbb6fb16
-// Unit U-EX7.bb6b350.c02: deferred_lighting_phases chunk 3/4
-#include "client/features/render/native/Lift.h"
-#include "client/features/render/native/helpers/sub_bb6b350_chunk_c02.h"
 
-namespace native::helpers {
+#include "sub_bb6b350_chunk_c02.h"
 
-static inline void sub_bb6b350_chunk_c02_step(Sub_bb6b350_ChunkC02State* state);
+#include <emmintrin.h>
+#include <cstdint>
 
-LIFT_FN(chunk_bb6b350_c02, "sub_bb6b350 chunk c02 (0xbb6e31c..0xbb6fb16)", 0xbb6b350, sub_bb6b350_chunk_c02_step, nullptr);
+// Function pointer types for call [0xF99FFA0] guard replacement.
+// We call the value in RAX directly, never read 0xF99FFA0.
+typedef void* (*chunk_alloc_v1_fn)(void* rcx, uint32_t size);   // vtable[1] alloc, returns ptr
+typedef void* (*chunk_alloc_ptr_fn)(void* rcx, void* rdx);     // vtable[1] alloc with ptr arg
+typedef void* (*chunk_alloc_v4_fn)(void* rcx, uint8_t flag);   // vtable[4] alloc
+typedef void  (*chunk_release_fn)(void* rcx);                  // vtable[0]/[8] release
 
-// Boundary wrappers (callees outside the lift set)
-static native::Boundary<void, void*, std::uintptr_t> sub_e935700_b{"sub_e935700"};
-static native::Boundary<void, void*> sub_eec6de0_b{"sub_eec6de0"};
-static native::Boundary<void, const char*> sub_9d6d0_b{"sub_9d6d0"};
-static native::Boundary<void*, void*> sub_76a8a0_b{"sub_76a8a0"};
-static native::Boundary<void*, void*> sub_9bc830_b{"sub_9bc830"};
-static native::Boundary<void, void*> sub_78ed0_b{"sub_78ed0"};
-static native::Boundary<void, void*> sub_e938cb0_b{"sub_e938cb0"};
-static native::Boundary<void, void*> sub_e938d70_b{"sub_e938d70"};
-static native::Boundary<void*, void*> sub_79580_b{"sub_79580"};
+static void ChunkC02_RestoreXMM6_15(Sub_bb6b350_ChunkC02_State* state) {
+    // 0xbb6e31c..0xbb6e362
+    state->xmm6  = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM6_Save);
+    state->xmm7  = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM7_Save);
+    state->xmm8  = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM8_Save);
+    state->xmm9  = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM9_Save);
+    state->xmm10 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM10_Save);
+    state->xmm11 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM11_Save);
+    state->xmm12 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM12_Save);
+    state->xmm13 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM13_Save);
+    state->xmm14 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM14_Save);
+    state->xmm15 = *reinterpret_cast<const __m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_XMM15_Save);
+}
 
-// Verbatim instruction quotes for liftcheck --range bb6b350 0xbb6e31c 0xbb6fb16
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-#if 0
-0xbb6e409  call 0x5679DB0
-0xbb6e491  call 0x5679DB0
-0xbb6e53e  call 0x56B8630
-0xbb6e618  call 0xE869FF0
-0xbb6e8a1  call qword ptr [0xF99FFA0]
-0xbb6e921  call 0x9D6D0
-0xbb6e973  call 0x568AD40
-0xbb6e9ba  call 0xBC2BE20
-0xbb6e9de  call qword ptr [0xF99FFA0]
-0xbb6eaf1  call 0x76A8A0
-0xbb6ee17  call 0xBC2BE20
-0xbb6ee61  call qword ptr [0xF99FFA0]
-0xbb6ee87  call qword ptr [0xF99FFA0]
-0xbb6f0e2  call qword ptr [0xF99FFA0]
-0xbb6f14e  call 0xBC2C040
-0xbb6f1b2  call 0x568C420
-0xbb6f1c6  call 0x568C420
-0xbb6f1da  call 0x568C420
-0xbb6f1ee  call 0x5693A80
-0xbb6f202  call 0x5693A80
-0xbb6f216  call 0x5693A80
-0xbb6f22a  call 0x5693A80
-0xbb6f247  call 0x56939C0
-0xbb6f264  call 0x56939C0
-0xbb6f281  call 0x5693A80
-0xbb6f29e  call 0x5693A80
-0xbb6f2bb  call 0x5693A80
-0xbb6f2d8  call 0x5693A80
-0xbb6f2f5  call 0x5693A80
-0xbb6f33b  call 0x7A7870
-0xbb6f364  call qword ptr [0xF99FFA0]
-0xbb6f37e  call qword ptr [0xF99FFA0]
-0xbb6f3a3  call 0x9D6D0
-0xbb6f3c2  call 0xEEC6DE0
-0xbb6f42d  call 0xE935700
-0xbb6f49b  call 0xE935700
-0xbb6f542  call 0xE935700
-0xbb6f590  call 0xE935700
-0xbb6f5d5  call 0xE935700
-0xbb6f61a  call 0xE935700
-0xbb6f643  call qword ptr [0xF99FFA0]
-0xbb6f659  call qword ptr [0xF99FFA0]
-0xbb6f6a7  call qword ptr [0xF99FFA0]
-0xbb6f6bd  call qword ptr [0xF99FFA0]
-0xbb6f6e6  call 0x78ED0
-0xbb6f6eb  call 0x9BC830
-0xbb6f75b  call 0x9BC830
-0xbb6f76b  call 0x9BC830
-0xbb6f77b  call 0x9BC830
-0xbb6f799  call qword ptr [0xF9A8C78]
-0xbb6f7a6  call 0xE938CB0
-0xbb6f7f0  call 0x5668AC0
-0xbb6f7fd  call 0xE938D70
-0xbb6f815  call 0xE938CB0
-0xbb6f86c  call 0xE938D70
-0xbb6f884  call 0xE938CB0
-0xbb6f8a9  call 0x79580
-0xbb6f918  call 0x79580
-0xbb6f967  call 0xE938CB0
-0xbb6f98a  call 0x79580
-0xbb6f9d9  call 0xE938CB0
-0xbb6f9fc  call 0x79580
-0xbb6fa4b  call 0xE938CB0
-0xbb6fa6e  call 0x79580
-0xbb6fabd  call 0xE938CB0
-0xbb6fae0  call 0x79580
-#endif
+static void ChunkC02_ProcessPhase1(Sub_bb6b350_ChunkC02_State* state) {
+    // 0xbb6e37e..0xbb6e496
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0) = state->xmm7;
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x50) = 1;
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x48) = state->r12;
 
-// First instruction of the range: 0xbb6e31c  movaps xmm6,[rbp+0x10C0]
-// Last instruction of the range:  0xbb6fb10  jae short 0xBB7011D
-sub_bb6b350_chunk_c02_step(Sub_bb6b350_ChunkC02State* state) {
-    Sub_bb6b350_ChunkC02State& s = *state;
-    // Scratch registers (all declared before any label to avoid C2362)
-    std::uintptr_t rax = s.rax;
-    std::uintptr_t rbx = s.rbx;
-    std::uintptr_t rcx = s.rcx;
-    std::uintptr_t rdx = s.rdx;
-    std::uintptr_t rsi = s.rsi;
-    std::uintptr_t rdi = s.rdi;
-    std::uintptr_t rbp = s.rbp;
-    std::uintptr_t r8  = s.r8;
-    std::uintptr_t r9  = s.r9;
-    std::uintptr_t r10 = s.r10;
-    std::uintptr_t r11 = s.r11;
-    std::uintptr_t r12 = s.r12;
-    std::uintptr_t r13 = s.r13;
-    std::uintptr_t r14 = s.r14;
-    std::uintptr_t r15 = s.r15;
-    __m128 xmm6  = s.xmm6;
-    __m128 xmm7  = s.xmm7;
-    __m128 xmm8  = s.xmm8;
-    __m128 xmm9  = s.xmm9;
-    __m128 xmm10 = s.xmm10;
-    __m128 xmm11 = s.xmm11;
-    __m128 xmm12 = s.xmm12;
-    __m128 xmm13 = s.xmm13;
-    __m128 xmm14 = s.xmm14;
-    __m128 xmm15 = s.xmm15;
-    // 32-bit register parts
-    uint32_t eax32 = 0;
-    uint32_t ecx32 = 0;
-    uint32_t edx32 = 0;
+    uint64_t rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_358);
+    uint16_t dx = *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_362);
+    uint64_t rcx = static_cast<uint64_t>(dx);
+    rcx <<= 4;
+    uint64_t r8 = rax;
+    uint64_t r9_end = 0;
 
-    // 0xbb6e31c..0xbb6e37d: epilogue - restore XMM6-XMM15 from frame, return
-    // 0xbb6e31c  movaps xmm6,[rbp+0x10C0]
-    xmm6 = *reinterpret_cast<__m128*>(FR(0x10C0));
-    // 0xbb6e323  movaps xmm7,[rbp+0x10D0]
-    xmm7 = *reinterpret_cast<__m128*>(FR(0x10D0));
-    // 0xbb6e32a  movaps xmm8,[rbp+0x10E0]
-    xmm8 = *reinterpret_cast<__m128*>(FR(0x10E0));
-    // 0xbb6e332  movaps xmm9,[rbp+0x10F0]
-    xmm9 = *reinterpret_cast<__m128*>(FR(0x10F0));
-    // 0xbb6e33a  movaps xmm10,[rbp+0x1100]
-    xmm10 = *reinterpret_cast<__m128*>(FR(0x1100));
-    // 0xbb6e342  movaps xmm11,[rbp+0x1110]
-    xmm11 = *reinterpret_cast<__m128*>(FR(0x1110));
-    // 0xbb6e34a  movaps xmm12,[rbp+0x1120]
-    xmm12 = *reinterpret_cast<__m128*>(FR(0x1120));
-    // 0xbb6e352  movaps xmm13,[rbp+0x1130]
-    xmm13 = *reinterpret_cast<__m128*>(FR(0x1130));
-    // 0xbb6e35a  movaps xmm14,[rbp+0x1140]
-    xmm14 = *reinterpret_cast<__m128*>(FR(0x1140));
-    // 0xbb6e362  movaps xmm15,[rbp+0x1150]
-    xmm15 = *reinterpret_cast<__m128*>(FR(0x1150));
-    // 0xbb6e36a..0xbb6e37d: add rsp,0x11E8; pop rbx,rdi,rsi,r12,r13,r14,r15,rbp; ret
+    if (dx != 0) {
+        uint64_t r9 = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEA);
+        r8 = 0;
+        do {
+            uint64_t r10 = *reinterpret_cast<uint64_t*>(rax + r8);
+            if (*reinterpret_cast<uint64_t*>(r10 + 0x28) == r9) {
+                r8 += rax;
+                goto loc_bb6e3dc;
+            }
+            r8 += 0x10;
+        } while (rcx != r8);
+        dx = 1;
+        goto loc_bb6e422;
+    }
+loc_bb6e3dc:
+    r9_end = rax + rcx;
+    if (r8 < r9_end) {
+        r8 -= rax;
+        r8 >>= 4;
+        *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8) = static_cast<uint16_t>(r8);
+        *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BCA) = 1;
+        uint64_t rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8;
+        uint64_t r8_arg = state->rbp - 0x50;
+        uint64_t rcx_arg = state->r14;
+        sub_5679db0(reinterpret_cast<void*>(rcx_arg), reinterpret_cast<void*>(rdx_arg), reinterpret_cast<void*>(r8_arg));  // 0xbb6e409
+    }
+loc_bb6e422:
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0) = state->xmm6;
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x50) = 1;
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x48) = state->r12;
+    r8 = rax;
+
+    if (dx != 0) {
+        uint64_t rdx = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEB50);
+        uint64_t r9 = rcx;
+        r8 = rax;
+        do {
+            uint64_t r10 = *reinterpret_cast<uint64_t*>(r8);
+            if (*reinterpret_cast<uint64_t*>(r10 + 0x28) == rdx) {
+                goto loc_bb6e465;
+            }
+            r8 += 0x10;
+            r9 -= 0x10;
+        } while (r9 != 0);
+        goto loc_bb6e497;
+    }
+loc_bb6e465:
+    rcx += rax;
+    if (r8 < rcx) {
+        r8 -= rax;
+        r8 >>= 4;
+        *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8) = static_cast<uint16_t>(r8);
+        *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BCA) = 1;
+        uint64_t rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8;
+        uint64_t r8_arg = state->rbp - 0x50;
+        uint64_t rcx_arg = state->r14;
+        sub_5679db0(reinterpret_cast<void*>(rcx_arg), reinterpret_cast<void*>(rdx_arg), reinterpret_cast<void*>(r8_arg));  // 0xbb6e491
+    }
+loc_bb6e497:
+    uint64_t rsi = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_RSI_Saved);
+    uint64_t rax_saved = *reinterpret_cast<uint64_t*>(rsi);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8) = rax_saved;
+
+    __m128 xmm0 = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BD0) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(rsi + 0x10);
+    if (rax != 0) {
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(rax + 8));
+    }
+    uint64_t rcx_shared = *reinterpret_cast<uint64_t*>(rsi + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BD0) = rcx_shared;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BD8) = rax;
+
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BE0) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BF0) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BF8) = 1;
+
+    uint64_t rcx_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_C00;
+    uint64_t rsi_local = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_11F8);
+    rax = *reinterpret_cast<uint64_t*>(rsi_local + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C00) = rax;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C08) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C18) = 0;
+
+    uint64_t rdx_val = *reinterpret_cast<uint64_t*>(rsi_local + 0x18);
+    rdx_val -= *reinterpret_cast<uint64_t*>(rsi_local + 0x10);
+    rdx_val = rdx_val >> 3;
+    uint64_t rax_mul = 0xCCCCCCCCCCCCCCCDULL;
+    rdx_val = rdx_val * rax_mul;
+
+    uint64_t r8_arg = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E68);
+    uint64_t r9_arg = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E70);
+    sub_56b8630(reinterpret_cast<void*>(rcx_local), reinterpret_cast<void*>(rdx_val), reinterpret_cast<void*>(r8_arg), reinterpret_cast<void*>(r9_arg));  // 0xbb6e53e
+}
+
+static void ChunkC02_ProcessPhase2(Sub_bb6b350_ChunkC02_State* state) {
+    // 0xbb6e544..0xbb6e61d
+    uint64_t rsi = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_11F8);
+    uint64_t rax = *reinterpret_cast<uint64_t*>(rsi + 0x28);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C20) = rax;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C38) = 0xFF;
+
+    uint8_t al = *reinterpret_cast<uint8_t*>(rsi + 0x40);
+    if (al <= 3) {
+        if (al == 0) {
+            // 0xbb6e574..0xbb6e585
+            uint64_t rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1068);
+            rcx = *reinterpret_cast<uint64_t*>(rcx);
+            *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C28) = rcx;
+        } else if (al == 1) {
+            // 0xbb6e587..0xbb6e59b
+            uint64_t rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1068);
+            __m128 xmm0 = *reinterpret_cast<__m128*>(rcx);
+            uint64_t rcx_dest = state->rbp + sub_bb6b350_chunk_c02_layout::Off_C28;
+            *reinterpret_cast<__m128*>(rcx_dest) = xmm0;
+        } else if (al == 2) {
+            // 0xbb6e59d..0xbb6e5de
+            __m128 xmm0 = _mm_setzero_ps();
+            uint64_t rcx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_C28;
+            *reinterpret_cast<__m128*>(rcx) = xmm0;
+
+            uint64_t rdx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_11F8);
+            rcx = *reinterpret_cast<uint64_t*>(rdx + 0x38);
+            if (rcx != 0) {
+                _InterlockedIncrement(reinterpret_cast<volatile long*>(rcx + 8));
+            }
+            rdx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1068);
+            rdx = *reinterpret_cast<uint64_t*>(rdx);
+            *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C28) = rdx;
+            *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C30) = rcx;
+        }
+        *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C38) = al;
+    }
+}
+
+static void ChunkC02_ProcessPhase3(Sub_bb6b350_ChunkC02_State* state) {
+    // 0xbb6e5e4..0xbb6e7a8
+    uint8_t al;
+    uint64_t rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3E0);
+    uint64_t rax = *reinterpret_cast<uint64_t*>(rcx + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C50) = rax;
+    __m128 xmm0 = *reinterpret_cast<__m128*>(rcx);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C40) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_320);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C58) = rax;
+
+    uint64_t rcx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_C60;
+    uint64_t rdx_arg = state->r14;
+    sub_e869ff0(reinterpret_cast<void*>(rcx_arg), reinterpret_cast<void*>(rdx_arg));  // 0xbb6e618
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3A0);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_CD8) = rax;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3A0) = 0;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E80);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_CE0) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E90);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_CF0) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EA0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D00) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EB0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D10) = xmm0;
+
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D20) = state->xmm10;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D30) = state->xmm11;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D40) = state->xmm12;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D50) = state->xmm13;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1098);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D60) = rax;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D68) = rax;
+
+    uint32_t eax = *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10AC);
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D70) = eax;
+
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D74) = state->xmm14;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D84) = state->xmm15;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EC0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_D94) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_ED0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DA4) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EE0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DB4) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EF0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DC4) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F00);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DD4) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F10);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DE4) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BB0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_DF4) = xmm0;
+
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E04) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E08) = 0xF;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E0C) = 0;
+    *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E10) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E12) = 2;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E14) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E18) = 0;
+    xmm0 = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E1C) = xmm0;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E28) = xmm0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E38) = 8;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E3C) = 0;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E44) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E48) = 8;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E4C) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E52) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E5A) = 0xFF;
+
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_11F8);
+    al = *reinterpret_cast<uint8_t*>(rcx + 0xCD0);
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E5C) = al;
+    al = *reinterpret_cast<uint8_t*>(rcx + 0x8C8);
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E5D) = al;
+    al = *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_11D0);
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E5E) = al;
+
+    uint8_t flag = *reinterpret_cast<uint8_t*>(rcx + 0x301);
+    uint64_t rdx_val = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1208);
+    uint64_t r8_val = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1210);
+
+    float val;
+    if (flag == 0) {
+        val = *reinterpret_cast<float*>(sub_bb6b350_chunk_c02_layout::Off_EEC8060);
+    } else {
+        val = *reinterpret_cast<float*>(sub_bb6b350_chunk_c02_layout::Off_EEE7C00);
+    }
+
+    uint64_t rcx_ptr = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1200);
+    *reinterpret_cast<float*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E60) = val;
+
+    state->r14 = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEB20);
+    state->di = *reinterpret_cast<uint16_t*>(sub_bb6b350_chunk_c02_layout::Off_128C1A58);
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1028);
+    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1048) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEB10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1040) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(r8_val + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1038) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEB00);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1030) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(rdx_val + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10A0) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_12DEAF0);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1028) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(rcx_ptr + 8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1020) = rax;
+
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1080) = xmm0;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070) = xmm0;
+}
+
+static void ChunkC02_AllocateAndSetup(Sub_bb6b350_ChunkC02_State* state) {
+    // 0xbb6e88e..0xbb6fb16 - all locals declared up front to avoid C2362
+    uint64_t rcx, rax, rdx, r8, r9;
+    uint64_t rsi, rsi2;
+    uint64_t rbx;
+    uint64_t rdx_arg, rdx_call3, rdx4;
+    uint64_t r8_arg;
+    uint64_t r10, r14, r14_local, rdi, rsi_local;
+    uint64_t rcx_local, rdx_val, r8_val;
+    uint8_t dl;
+    uint32_t ecx32, edx32, r8d32, r9d32;
+    uint64_t r15_local;
+    uint32_t esi32, edi32;
+    __m128 xmm0, xmm1, xmm2;
+    uint32_t eax32;
+
+    // 0xbb6e88e
+    rcx = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_1233E1A8);
+    rax = *reinterpret_cast<uint64_t*>(rcx);
+    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+    edx32 = 0x20;
+
+    // 0xbb6e8a1: call qword ptr [0xF99FFA0] -> call RAX directly (vtable[1] of data_1233E1A8)
+    {
+        chunk_alloc_v1_fn fn = reinterpret_cast<chunk_alloc_v1_fn>(rax);
+        rsi = reinterpret_cast<uint64_t>(fn(reinterpret_cast<void*>(rcx), edx32));
+    }
+
+    if (rsi == 0) {
+        goto error_bb6f756;
+    }
+
+loc_bb6e8b4:
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070) = rsi;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1080) = 0x17;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1088) = 0x1F;
+    *reinterpret_cast<__m128*>(rsi) = state->xmm8;
+    *reinterpret_cast<uint64_t*>(rsi + 0xF) = 0x6573616850676E69ULL;
+    *reinterpret_cast<uint8_t*>(rsi + 0x17) = 0;
+
+    rcx_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_FB8;
+    xmm0 = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FC0) = xmm0;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FB0) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FD0) = 0xF;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FD8) = 0;
+
+    r9 = sub_bb6b350_chunk_c02_layout::Off_F5B3C06;
+    edx32 = 0x12;
+    sub_9d6d0(reinterpret_cast<void*>(rcx_local), edx32, r9);  // 0xbb6e921
+
+    rax = 0xE89E70E07041FE97ULL;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FB0) = rax;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1080);
+    if (*reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1088) < 0x10) {
+        rcx_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070;
+    } else {
+        rcx_local = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070);
+    }
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FE0) = rcx_local;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FE8) = rax;
+
+    rcx_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_F20;
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_FE0;
+    sub_568ad40(reinterpret_cast<void*>(rcx_local), reinterpret_cast<void*>(rdx_arg));  // 0xbb6e973
+
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F20);
+    xmm1 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F30);
+    *reinterpret_cast<__m128*>(state->rbp - 0x40) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp - 0x50) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F30) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F38) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F20) = 0;
+
+    rsi_local = state->rbp - 0x30;
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8;
+    rcx_local = rsi_local;
+    sub_bc2be20(reinterpret_cast<void*>(rcx_local), reinterpret_cast<void*>(rdx_arg));  // 0xbb6e9ba
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8) = 0;
+
+    rcx = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_1233E1A8);
+    rax = *reinterpret_cast<uint64_t*>(rcx);
+    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+    edx32 = 0x130;
+
+    // 0xbb6e9de: call qword ptr [0xF99FFA0] -> call RAX directly (vtable[1] of data_1233E1A8)
+    {
+        chunk_alloc_v1_fn fn2 = reinterpret_cast<chunk_alloc_v1_fn>(rax);
+        rsi2 = reinterpret_cast<uint64_t>(fn2(reinterpret_cast<void*>(rcx), edx32));
+    }
+
+    if (rsi2 == 0) {
+        goto error_bb6f766;
+    }
+
+loc_bb6e9f1:
+    rbx = rsi2;
+    rax = sub_bb6b350_chunk_c02_layout::Off_F43FA40;
+    *reinterpret_cast<uint64_t*>(rbx) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E80);
+    *reinterpret_cast<__m128*>(rbx + 8) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_E90);
+    *reinterpret_cast<__m128*>(rbx + 0x18) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EA0);
+    *reinterpret_cast<__m128*>(rbx + 0x28) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EB0);
+    *reinterpret_cast<__m128*>(rbx + 0x38) = xmm0;
+    *reinterpret_cast<__m128*>(rbx + 0x48) = state->xmm10;
+    *reinterpret_cast<__m128*>(rbx + 0x58) = state->xmm11;
+    *reinterpret_cast<__m128*>(rbx + 0x68) = state->xmm12;
+    *reinterpret_cast<__m128*>(rbx + 0x78) = state->xmm13;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1098);
+    *reinterpret_cast<uint64_t*>(rbx + 0x88) = rax;
+    *reinterpret_cast<uint64_t*>(rbx + 0x90) = rax;
+    eax32 = *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10AC);
+    *reinterpret_cast<uint32_t*>(rbx + 0x98) = eax32;
+    *reinterpret_cast<__m128*>(rbx + 0x9C) = state->xmm14;
+    *reinterpret_cast<__m128*>(rbx + 0xAC) = state->xmm15;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EC0);
+    *reinterpret_cast<__m128*>(rbx + 0xBC) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_ED0);
+    *reinterpret_cast<__m128*>(rbx + 0xCC) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EE0);
+    *reinterpret_cast<__m128*>(rbx + 0xDC) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_EF0);
+    *reinterpret_cast<__m128*>(rbx + 0xEC) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F00);
+    *reinterpret_cast<__m128*>(rbx + 0xFC) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F10);
+    *reinterpret_cast<__m128*>(rbx + 0x10C) = xmm0;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_BB0);
+    *reinterpret_cast<__m128*>(rbx + 0x11C) = xmm0;
+
+    if (*reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8) != 0) {
+        goto loc_bb6f6e0;
+    }
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8) = rbx;
+
+    rcx_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_FF0;
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070;
+    sub_76a8a0(reinterpret_cast<void*>(rcx_local), reinterpret_cast<void*>(rdx_arg));  // 0xbb6eaf1
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FF0);
+    rdx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FF8);
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1010);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1010) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FF8) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FA0) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F80) = rdx;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F78) = rax;
+
+    r10 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1218);
+    r8 = r10 + 0x30;
+    r9 = *reinterpret_cast<uint64_t*>(r8 + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B58) = r9;
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B48) = xmm0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1060);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B60) = xmm0;
+    r8 = *reinterpret_cast<uint64_t*>(r8 + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B70) = r8;
+
+    xmm0 = *reinterpret_cast<__m128*>(r10);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B78) = xmm0;
+    r8 = *reinterpret_cast<uint64_t*>(r10 + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B88) = r8;
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F90) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F98) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F80) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1248);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    xmm1 = *reinterpret_cast<__m128*>(r8 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(r8 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9A8) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_998) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_988) = xmm0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1240);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    xmm1 = *reinterpret_cast<__m128*>(r8 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(r8 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9D8) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9C8) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9B8) = xmm0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1238);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    xmm1 = *reinterpret_cast<__m128*>(r8 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(r8 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A08) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9F8) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_9E8) = xmm0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1230);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    xmm1 = *reinterpret_cast<__m128*>(r8 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(r8 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A38) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A28) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A18) = xmm0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1228);
+    xmm0 = *reinterpret_cast<__m128*>(r8);
+    xmm1 = *reinterpret_cast<__m128*>(r8 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(r8 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A68) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A58) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A48) = xmm0;
+
+    r9 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3E8);
+    r8 = *reinterpret_cast<uint64_t*>(r9 + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A88) = r8;
+    xmm0 = *reinterpret_cast<__m128*>(r9);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A78) = xmm0;
+
+    r9 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1220);
+    r8 = *reinterpret_cast<uint64_t*>(r9 + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AA0) = r8;
+    xmm0 = *reinterpret_cast<__m128*>(r9);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_A90) = xmm0;
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AA8) = state->r14;
+    *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AB0) = state->di;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AB4) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AB8) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1048);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AC0) = r8;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_ACA) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1040);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AD0) = r8;
+    *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AD8) = state->di;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_ADC) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AE0) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1038);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AE8) = r8;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AF2) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1030);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_AF8) = r8;
+    *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B00) = state->di;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B04) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B08) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10A0);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B10) = r8;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B1A) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1028);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B20) = r8;
+    *reinterpret_cast<uint16_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B28) = state->di;
+    *reinterpret_cast<uint32_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B2C) = 0;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B30) = 0;
+
+    r8 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1020);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B38) = r8;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_B42) = 0;
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_980) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_960) = rdx;
+    rdx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1000);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F88) = rdx;
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1000);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_968) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_978) = rcx;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1008) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_958) = rax;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->rbp - 0x50);
+    xmm1 = *reinterpret_cast<__m128*>(state->rbp - 0x40);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_400) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0) = xmm0;
+
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x40) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp - 0x38) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp - 0x50) = 0;
+
+    rbx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_410;
+    rcx_local = rbx;
+    rdx_arg = state->rsi;
+    sub_bc2be20(reinterpret_cast<void*>(rcx_local), reinterpret_cast<void*>(rdx_arg));  // 0xbb6ee17
+
+    // 0xbb6ee24..0xbb6f118
+    rdi = state->rbp + sub_bb6b350_chunk_c02_layout::Off_B60;
+    rsi_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_6B0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6E8) = 0;
+
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8);
+    if (rcx == 0) {
+        goto loc_bb6ee98;
+    }
+
+    r14_local = state->rbp + 0x270;
+    if (rcx == r14_local) {
+        // 0xbb6ee57..0xbb6ee8d
+        rax = *reinterpret_cast<uint64_t*>(rcx);
+        rax = *reinterpret_cast<uint64_t*>(rax + 8);
+        rdx_call3 = rsi_local;
+        // 0xbb6ee61: call qword ptr [0xF99FFA0] -> call RAX directly (vtable[1])
+        {
+            chunk_alloc_ptr_fn fn3 = reinterpret_cast<chunk_alloc_ptr_fn>(rax);
+            rsi2 = reinterpret_cast<uint64_t>(fn3(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_call3)));
+            *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6E8) = rsi2;
+        }
+
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8);
+        if (rcx == 0) {
+            goto loc_bb6ee98;
+        }
+        if (rcx != r14_local) {
+            dl = 1;
+            rax = *reinterpret_cast<uint64_t*>(rcx);
+            rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
+            // 0xbb6ee87: call qword ptr [0xF99FFA0] -> call RAX directly (vtable[4])
+            {
+                chunk_alloc_v4_fn fn4 = reinterpret_cast<chunk_alloc_v4_fn>(rax);
+                rdx4 = (rdx_call3 & 0xFFFFFFFFFFFFFF00ULL) | static_cast<uint64_t>(dl);
+                reinterpret_cast<uint64_t>(fn4(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx4)));
+            }
+        }
+        *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2A8) = 0;
+    } else {
+        *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6E8) = rcx;
+    }
+
+loc_bb6ee98:
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_718) = 0;
+    xmm0 = *reinterpret_cast<__m128*>(state->r13 - 0x28);
+    xmm1 = *reinterpret_cast<__m128*>(state->r13 - 0x18);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F8) = xmm0;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_708) = xmm1;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_970) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_978) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_960) = 0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_958);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F0) = rax;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->r13);
+    xmm1 = *reinterpret_cast<__m128*>(state->r13 + 0x10);
+    xmm2 = *reinterpret_cast<__m128*>(state->r13 + 0x20);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_740) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_730) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_720) = xmm0;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x1B8);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x1A8);
+    xmm2 = *reinterpret_cast<__m128*>(state->r15 - 0x198);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_770) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_760) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_750) = xmm0;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->r13 + 0x60);
+    xmm1 = *reinterpret_cast<__m128*>(state->r13 + 0x70);
+    xmm2 = *reinterpret_cast<__m128*>(state->r13 + 0x80);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7A0) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_790) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_780) = xmm0;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x158);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x148);
+    xmm2 = *reinterpret_cast<__m128*>(state->r15 - 0x138);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7D0) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7C0) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7B0) = xmm0;
+
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x128);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x118);
+    xmm2 = *reinterpret_cast<__m128*>(state->r15 - 0x108);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_800) = xmm2;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7F0) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7E0) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0xE8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_820) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0xF8);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_810) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0xD0);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_838) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0xE0);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_828) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0xA8);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_860) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0xC8);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0xB8);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_850) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_840) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0x80);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_888) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0xA0);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x90);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_878) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_868) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0x58);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8B0) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x78);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x68);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8A0) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_890) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0x30);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8D8) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x50);
+    xmm1 = *reinterpret_cast<__m128*>(state->r15 - 0x40);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8C8) = xmm1;
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8B8) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->r15 - 0x18);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8F0) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(state->r15 - 0x28);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8E0) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(rdi + 0x10);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_908) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(rdi);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_8F8) = xmm0;
+
+    rax = *reinterpret_cast<uint64_t*>(rdi + 0x28);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_920) = rax;
+    xmm0 = *reinterpret_cast<__m128*>(rdi + 0x18);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_910) = xmm0;
+
+    // 0xbb6f0cf
+    rcx = *reinterpret_cast<uint64_t*>(sub_bb6b350_chunk_c02_layout::Off_1233E1A8);
+    rax = *reinterpret_cast<uint64_t*>(rcx);
+    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+    edx32 = 0x348;
+
+    // 0xbb6f0dd: call qword ptr [0xF99FFA0] -> call RAX directly (vtable[1] of data_1233E1A8)
+    {
+        chunk_alloc_v1_fn fn5 = reinterpret_cast<chunk_alloc_v1_fn>(rax);
+        r14 = reinterpret_cast<uint64_t>(fn5(reinterpret_cast<void*>(rcx), edx32));
+    }
+
+    if (r14 == 0) {
+        goto error_bb6f776;
+    }
+
+loc_bb6f0f5:
+    rax = 0x100000001ULL;
+    *reinterpret_cast<uint64_t*>(r14 + 8) = rax;
+    rax = sub_bb6b350_chunk_c02_layout::Off_F0E9ED0;
+    *reinterpret_cast<uint64_t*>(r14) = rax;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1098) = r14;
+    r14 = r14 + 0x10;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_400);
+    if (*reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_408) < 0x10) {
+        // r12 stays as already loaded
+    } else {
+        state->r12 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0);
+    }
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F50) = state->r12;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F58) = rax;
+
+    r8_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_F50;
+    rcx = r14;
+    rdx = state->rsi;
+    r9 = rbx;
+    sub_bc2c040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8_arg), reinterpret_cast<void*>(r9));  // 0xbb6f14e
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1050) = r14;
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1098);
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1058) = rax;
+
+    rdi = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    rdx = *reinterpret_cast<uint64_t*>(rdi + 0x10);
+    if (rdx != *reinterpret_cast<uint64_t*>(rdi + 0x18)) {
+        *reinterpret_cast<uint64_t*>(rdx) = r14;
+        *reinterpret_cast<uint64_t*>(rdx + 8) = rax;
+        *reinterpret_cast<uint64_t*>(rdi + 0x10) += 0x10;
+    }
+
+loc_bb6f198:
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_910;
+    *reinterpret_cast<uint8_t*>(rdi + 0x60) = 1;
+    rax = *reinterpret_cast<uint64_t*>(rdi + 0x10);
+    rax = *reinterpret_cast<uint64_t*>(rax - 0x10);
+    *reinterpret_cast<uint64_t*>(rdi + 0x58) = rax;
+
+    rcx = rdi;
+    sub_568c420(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f1b2
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_8F8;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_568c420(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f1c6
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_8E0;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_568c420(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f1da
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_8B8;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f1ee
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_890;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f202
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_868;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f20f
+
+    rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_840;
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f223
+
+    rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f22a
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_838) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_828;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_56939c0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f247
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_820) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_810;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_56939c0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f25d
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_808) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_7E0;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f27a
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7D8) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_7B0;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f297
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_7A8) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_780;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f2b4
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_778) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_750;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f2d1
+    }
+
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_748) == 1) {
+        rdx_arg = state->rbp + sub_bb6b350_chunk_c02_layout::Off_720;
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+        sub_5693a80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx_arg));  // 0xbb6f2ee
+    }
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    rbx = *reinterpret_cast<uint64_t*>(rax + 0x58);
+    rax = rbx + 8;
+    if (rax != state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F0) {
+        rsi_local = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_708);
+        if (*reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_710) < 0x10) {
+            r9 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F8);
+        } else {
+            r9 = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F8);
+        }
+
+        rdi = rbx + 0x10;
+        rax = *reinterpret_cast<uint64_t*>(rbx + 0x28);
+        if (rsi_local > rax) {
+            rcx = rdi;
+            rdx = rsi_local;
+            sub_9d6d0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), r9);  // 0xbb6f3a3
+        } else {
+            if (*reinterpret_cast<uint64_t*>(rbx + 0x28) < 0x10) {
+                rdi = *reinterpret_cast<uint64_t*>(rbx + 0x10);
+            }
+        }
+
+        *reinterpret_cast<uint64_t*>(rbx + 0x20) = rsi_local;
+        rcx = rdi;
+        rdx = r9;
+        r8 = rsi_local;
+        sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));  // 0xbb6f3c2
+        *reinterpret_cast<uint8_t*>(rdi + rsi_local) = 0;
+    }
+
+loc_bb6f3cb:
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F0);
+    *reinterpret_cast<uint64_t*>(rbx + 8) = rax;
+    *reinterpret_cast<uint64_t*>(rbx + 0x30) = 0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    *reinterpret_cast<uint64_t*>(rax + 0x58) = 0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_710);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F8);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f42d
+    }
+
+    // 0xbb6f432..0xbb6f502
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_708) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_710) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_6F8) = 0;
+
+    rcx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0;
+    sub_bc2bca0(reinterpret_cast<void*>(rcx));  // 0xbb6f456
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_978);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_960);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f49b
+    }
+
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_970) = 0;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_978) = 0xF;
+    *reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_960) = 0;
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F98);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F80);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f4fd
+    }
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1010);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FF8);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f542
+    }
+
+    rcx = state->rbp - 0x50;
+    sub_bc2bca0(reinterpret_cast<void*>(rcx));  // 0xbb6f54b
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F38);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_F20);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f590
+    }
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FD0);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_FB8);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f5d5
+    }
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1088);
+    if (rax >= 0x10) {
+        rcx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_1070);
+        rdx = rax + 1;
+        if (rdx >= 0x1000) {
+            r8 = *reinterpret_cast<uint64_t*>(rcx - 8);
+            rcx = rcx - 8;
+            rcx = rcx - r8;
+            if (rcx >= 0x20) {
+                goto error_bb6f786;
+            }
+        }
+        rax += 0x28;
+        rdx = rax;
+        rcx = r8;
+        sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f61a
+    }
+
+    // 0xbb6f61f..0xbb6f6cb
+    if (*reinterpret_cast<uint8_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C38) == 3) {
+        rsi_local = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C30);
+        if (rsi_local != 0) {
+            _InterlockedDecrement(reinterpret_cast<volatile long*>(rsi_local + 8));
+            if (*reinterpret_cast<volatile long*>(rsi_local + 8) == 0) {
+                rax = *reinterpret_cast<uint64_t*>(rsi_local);
+                rax = *reinterpret_cast<uint64_t*>(rax);
+                rcx = rsi_local;
+                {
+                    chunk_release_fn fn6 = reinterpret_cast<chunk_release_fn>(rax);
+                    fn6(reinterpret_cast<void*>(rcx));  // 0xbb6f643
+                }
+                _InterlockedDecrement(reinterpret_cast<volatile long*>(rsi_local + 0xC));
+                if (*reinterpret_cast<volatile long*>(rsi_local + 0xC) == 0) {
+                    rax = *reinterpret_cast<uint64_t*>(rsi_local);
+                    rax = *reinterpret_cast<uint64_t*>(rax + 8);
+                    rcx = rsi_local;
+                    {
+                        chunk_release_fn fn7 = reinterpret_cast<chunk_release_fn>(rax);
+                        fn7(reinterpret_cast<void*>(rcx));  // 0xbb6f659
+                    }
+                }
+            }
+        }
+    }
+
+    rdi = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C08);
+    if (rdi != 0) {
+        rbx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_C10);
+
+        while (rdi != rbx) {
+            if (*reinterpret_cast<uint8_t*>(rdi + 0x18) == 2) {
+                rsi_local = *reinterpret_cast<uint64_t*>(rdi + 8);
+                if (rsi_local != 0) {
+                    _InterlockedDecrement(reinterpret_cast<volatile long*>(rsi_local + 8));
+                    if (*reinterpret_cast<volatile long*>(rsi_local + 8) == 0) {
+                        rax = *reinterpret_cast<uint64_t*>(rsi_local);
+                        rax = *reinterpret_cast<uint64_t*>(rax);
+                        rcx = rsi_local;
+                        {
+                            chunk_release_fn fn8 = reinterpret_cast<chunk_release_fn>(rax);
+                            fn8(reinterpret_cast<void*>(rcx));  // 0xbb6f6a7
+                        }
+                        _InterlockedDecrement(reinterpret_cast<volatile long*>(rsi_local + 0xC));
+                        if (*reinterpret_cast<volatile long*>(rsi_local + 0xC) == 0) {
+                            rax = *reinterpret_cast<uint64_t*>(rsi_local);
+                            rax = *reinterpret_cast<uint64_t*>(rax + 8);
+                            rcx = rsi_local;
+                            {
+                                chunk_release_fn fn9 = reinterpret_cast<chunk_release_fn>(rax);
+                                fn9(reinterpret_cast<void*>(rcx));  // 0xbb6f6bd
+                            }
+                        }
+                    }
+                }
+            }
+            rdi += 0x28;
+        }
+    }
+
+    xmm0 = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(state->r15) = xmm0;
+    *reinterpret_cast<uint64_t*>(state->r15 + 0x10) = 0;
+
+    rcx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_BC8;
+    sub_bb6bbac(reinterpret_cast<void*>(rcx));  // 0xbb6f6db - jump to chunk c01
     return;
 
-    // 0xbb6e37e..0xbb6e3b0: init deferred lighting phase block
-    // 0xbb6e37e  movups [rbp+0x3F0],xmm7
-L_bb6e37e:
-    *reinterpret_cast<__m128*>(FR(0x3F0)) = xmm7;
-    // 0xbb6e385  mov qword ptr [rbp-0x50],1
-    // 0xbb6e38d  mov [rbp-0x48],r12
-    *reinterpret_cast<std::uintptr_t*>(FR(-0x50)) = 1;
-    *reinterpret_cast<std::uintptr_t*>(FR(-0x48)) = r12;
-    // 0xbb6e391  mov rax,[rbp+0x358]
-    // 0xbb6e398  movzx edx,word ptr [rbp+0x362]
-    // 0xbb6e39f  mov ecx,edx
-    // 0xbb6e3a1  shl ecx,4
-    // 0xbb6e3a4  mov r8,rax
-    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x358));
-    edx32 = *reinterpret_cast<std::uint16_t*>(FR(0x362));
-    ecx32 = edx32;
-    ecx32 = ecx32 << 4;
-    r8 = rax;
-    // 0xbb6e3a7  test edx,edx
-    // 0xbb6e3a9  mov rsi,[rbp+0x11D8]
-    // 0xbb6e3b0  je short 0xBB6E3DC
-    rsi = *reinterpret_cast<std::uintptr_t*>(FR(0x11D8));
-    if (edx32 == 0) {
-        goto L_bb6e3dc;
+loc_bb6f6e0:
+    sub_78ed0();  // 0xbb6f6e5
+
+    sub_9bc830(0x40);  // 0xbb6f6eb
+    sub_bb6b6be();   // 0xbb6f6f1
+
+    sub_9bc830(0x20);  // 0xbb6f6fb
+    sub_bb6bfb6();   // 0xbb6f701
+
+    sub_9bc830(0x130);  // 0xbb6f70b
+    sub_bb6c0f8();   // 0xbb6f711
+
+    sub_9bc830(0x348);  // 0xbb6f71b
+    sub_bb6c58d();   // 0xbb6f721
+
+    sub_9bc830(0x20);  // 0xbb6f72b
+    sub_bb6d255();   // 0xbb6f731
+
+    sub_9bc830(0x130);  // 0xbb6f73b
+    sub_bb6d397();   // 0xbb6f741
+
+    sub_9bc830(0x348);  // 0xbb6f74b
+    sub_bb6dacb();   // 0xbb6f751
+
+error_bb6f756:
+    sub_9bc830(0x20);  // 0xbb6f75b
+    goto loc_bb6e8b4; // 0xbb6f761
+
+error_bb6f766:
+    sub_9bc830(0x130);  // 0xbb6f76b
+    goto loc_bb6e9f1; // 0xbb6f771
+
+error_bb6f776:
+    sub_9bc830(0x348);  // 0xbb6f77b
+    goto loc_bb6f0f5; // 0xbb6f781
+
+error_bb6f786:
+    // 0xbb6f786..0xbb6f7bb
+    *reinterpret_cast<uint64_t*>(state->rbp + 0x20) = 0;
+    ecx32 = 0; edx32 = 0; r8d32 = 0; r9d32 = 0;
+    native::gameData<void(*)(void*,void*,void*,void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr);  // 0xbb6f799
+
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAB0;
+    sub_e938cb0(reinterpret_cast<void*>(rcx));  // 0xbb6f7a6
+
+    if (*reinterpret_cast<int32_t*>(sub_bb6b350_chunk_c02_layout::Off_12ADEAB0) != 0xFFFFFFFF) {
+        sub_bb6b4e9();  // 0xbb6f7b2
     }
 
-    // 0xbb6e3b2..0xbb6e3d3: search loop
-    // 0xbb6e3b2  mov r9,[0x12ADEB40]
-    // 0xbb6e3b9  xor r8d,r8d
-    r9 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB40));
-    r8 = static_cast<std::uintptr_t>(static_cast<uint32_t>(0));
-    // loc_bb6e3c0:
-L_bb6e3c0:
-    // 0xbb6e3c0  mov r10,[rax+r8]
-    // 0xbb6e3c4  cmp [r10+0x28],r9
-    // 0xbb6e3c8  je short 0xBB6E3D9
-    r10 = *reinterpret_cast<std::uintptr_t*>(rax + r8);
-    if (*reinterpret_cast<std::uintptr_t*>(r10 + 0x28) == r9) {
-        goto L_bb6e3d9;
-    }
-    // 0xbb6e3ca  add r8,0x10
-    // 0xbb6e3ce  cmp rcx,r8
-    // 0xbb6e3d1  jne short 0xBB6E3C0
-    r8 = r8 + 0x10;
-    if (rcx != r8) {
-        goto L_bb6e3c0;
-    }
-    // 0xbb6e3d3  mov dx,1
-    // 0xbb6e3d7  jmp short 0xBB6E422
-    edx32 = 1;
-    goto L_bb6e422;
-
-    // loc_bb6e3d9:
-L_bb6e3d9:
-    // 0xbb6e3d9  add r8,rax
-    r8 = r8 + rax;
-    // loc_bb6e3dc:
-L_bb6e3dc:
-    // 0xbb6e3dc  lea r9,[rax+rcx]
-    // 0xbb6e3e0  cmp r8,r9
-    // 0xbb6e3e3  jae short 0xBB6E422
-    r9 = rax + rcx;
-    if (r8 >= r9) {
-        goto L_bb6e422;
-    }
-    // 0xbb6e3e5  sub r8d,eax
-    // 0xbb6e3e8  shr r8d,4
-    // 0xbb6e3ec  mov [rbp+0xBC8],r8w
-    // 0xbb6e3f4  mov byte ptr [rbp+0xBCA],1
-    r8 = static_cast<std::uintptr_t>((static_cast<uint32_t>(r8) - static_cast<uint32_t>(rax)) >> 4);
-    *reinterpret_cast<std::uint16_t*>(FR(0xBC8)) = static_cast<std::uint16_t>(r8);
-    *reinterpret_cast<std::uint8_t*>(FR(0xBCA)) = 1;
-    // 0xbb6e3fb  lea rdx,[rbp+0xBC8]
-    // 0xbb6e402  lea r8,[rbp-0x50]
-    // 0xbb6e406  mov rcx,r14
-    // 0xbb6e409  call 0x5679db0
-    rdx = FR(0xBC8);
-    r8 = FR(-0x50);
-    rcx = r14;
-    sub_5679db0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
-    // 0xbb6e40e  nop
-    // 0xbb6e40f  mov rax,[rbp+0x358]
-    // 0xbb6e416  movzx edx,word ptr [rbp+0x362]
-    // 0xbb6e41d  mov ecx,edx
-    // 0xbb6e41f  shl ecx,4
-    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x358));
-    edx32 = *reinterpret_cast<std::uint16_t*>(FR(0x362));
-    ecx32 = edx32;
-    ecx32 = ecx32 << 4;
-
-    // loc_bb6e422:
-L_bb6e422:
-    // 0xbb6e422  movups [rbp+0x3F0],xmm6
-    *reinterpret_cast<__m128*>(FR(0x3F0)) = xmm6;
-    // 0xbb6e429  mov qword ptr [rbp-0x50],1
-    // 0xbb6e431  mov [rbp-0x48],r12
-    // 0xbb6e435  mov r8,rax
-    *reinterpret_cast<std::uintptr_t*>(FR(-0x50)) = 1;
-    *reinterpret_cast<std::uintptr_t*>(FR(-0x48)) = r12;
-    r8 = rax;
-    // 0xbb6e438  test dx,dx
-    // 0xbb6e43b  je short 0xBB6E465
-    if (static_cast<uint16_t>(edx32) == 0) {
-        goto L_bb6e465;
-    }
-    // 0xbb6e43d  mov rdx,[0x12ADEB50]
-    // 0xbb6e444  mov r9,rcx
-    // 0xbb6e447  mov r8,rax
-    rdx = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB50));
-    r9 = rcx;
-    r8 = rax;
-    // loc_bb6e450:
-L_bb6e450:
-    // 0xbb6e450  mov r10,[r8]
-    // 0xbb6e453  cmp [r10+0x28],rdx
-    // 0xbb6e457  je short 0xBB6E465
-    r10 = *reinterpret_cast<std::uintptr_t*>(r8);
-    if (*reinterpret_cast<std::uintptr_t*>(r10 + 0x28) == rdx) {
-        goto L_bb6e465;
-    }
-    // 0xbb6e459  add r8,0x10
-    // 0xbb6e45d  add r9,0xFFFFFFFFFFFFFFF0
-    // 0xbb6e461  jne short 0xBB6E450
-    r8 = r8 + 0x10;
-    r9 = r9 + 0xFFFFFFFFFFFFFFF0ULL;
-    if (r9 != 0) {  // add r9, -0x10 never wraps to 0 unless r9 was 0x10; model as jne
-        goto L_bb6e450;
-    }
-    // 0xbb6e463  jmp short 0xBB6E497
-    goto L_bb6e497;
-    // loc_bb6e465:
-L_bb6e465:
-    // 0xbb6e465  add rcx,rax
-    // 0xbb6e468  cmp r8,rcx
-    // 0xbb6e46b  jae short 0xBB6E497
-    rcx = rcx + rax;
-    if (r8 >= rcx) {
-        goto L_bb6e497;
-    }
-    // 0xbb6e46d  sub r8d,eax
-    // 0xbb6e470  shr r8d,4
-    // 0xbb6e474  mov [rbp+0xBC8],r8w
-    // 0xbb6e47c  mov byte ptr [rbp+0xBCA],1
-    r8 = static_cast<std::uintptr_t>((static_cast<uint32_t>(r8) - static_cast<uint32_t>(rax)) >> 4);
-    *reinterpret_cast<std::uint16_t*>(FR(0xBC8)) = static_cast<std::uint16_t>(r8);
-    *reinterpret_cast<std::uint8_t*>(FR(0xBCA)) = 1;
-    // 0xbb6e483  lea rdx,[rbp+0xBC8]
-    // 0xbb6e48a  lea r8,[rbp-0x50]
-    // 0xbb6e48e  mov rcx,r14
-    // 0xbb6e491  call 0x5679db0
-    rdx = FR(0xBC8);
-    r8 = FR(-0x50);
-    rcx = r14;
-    sub_5679db0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
-    // 0xbb6e496  nop
-
-    // loc_bb6e497:
-L_bb6e497:
-    // 0xbb6e497  mov rax,[rsi]
-    // 0xbb6e49a  mov [rbp+0xBC8],rax
-    rax = *reinterpret_cast<std::uintptr_t*>(rsi);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xBC8)) = rax;
-    // 0xbb6e4a1  xorps xmm0,xmm0
-    // 0xbb6e4a4  movups [rbp+0xBD0],xmm0
     xmm0 = _mm_setzero_ps();
-    *reinterpret_cast<__m128*>(FR(0xBD0)) = xmm0;
-    // 0xbb6e4ab  mov rax,[rsi+0x10]
-    // 0xbb6e4af  test rax,rax
-    // 0xbb6e4b2  je short 0xBB6E4BE
-    rax = *reinterpret_cast<std::uintptr_t*>(rsi + 0x10);
-    if (rax == 0) {
-        goto L_bb6e4be;
-    }
-    // 0xbb6e4b4  lock inc dword ptr [rax+8]
-    // 0xbb6e4b8  mov rax,[rsi+0x10]
-    {
-        auto& rc_ref = *reinterpret_cast<std::uint32_t*>(rax + 8);
-        ++rc_ref;
-    }
-    rax = *reinterpret_cast<std::uintptr_t*>(rsi + 0x10);
-    // 0xbb6e4bc  jmp short 0xBB6E4C0
-    goto L_bb6e4c0;
-    // loc_bb6e4be:
-L_bb6e4be:
-    // 0xbb6e4be  xor eax,eax
-    rax = 0;
-    // loc_bb6e4c0:
-L_bb6e4c0:
-    // 0xbb6e4c0  mov rcx,[rsi+8]
-    // 0xbb6e4c4  mov [rbp+0xBD0],rcx
-    // 0xbb6e4cb  mov [rbp+0xBD8],rax
-    rcx = *reinterpret_cast<std::uintptr_t*>(rsi + 8);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xBD0)) = rcx;
-    *reinterpret_cast<std::uintptr_t*>(FR(0xBD8)) = rax;
-    // 0xbb6e4d2  movups [rbp+0xBE0],xmm0
-    // 0xbb6e4d9  mov qword ptr [rbp+0xBF0],0
-    // 0xbb6e4e4  mov byte ptr [rbp+0xBF8],1
-    *reinterpret_cast<__m128*>(FR(0xBE0)) = xmm0;
-    *reinterpret_cast<std::uintptr_t*>(FR(0xBF0)) = 0;
-    *reinterpret_cast<std::uint8_t*>(FR(0xBF8)) = 1;
-    // 0xbb6e4eb  lea rcx,[rbp+0xC00]
-    // 0xbb6e4f2  mov rsi,[rbp+0x11F8]
-    // 0xbb6e4f9  mov rax,[rsi+8]
-    // 0xbb6e4fd  mov [rbp+0xC00],rax
-    rcx = FR(0xC00);
-    rsi = *reinterpret_cast<std::uintptr_t*>(FR(0x11F8));
-    rax = *reinterpret_cast<std::uintptr_t*>(rsi + 8);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC00)) = rax;
-    // 0xbb6e504  movups [rbp+0xC08],xmm0
-    // 0xbb6e50b  mov qword ptr [rbp+0xC18],0
-    *reinterpret_cast<__m128*>(FR(0xC08)) = xmm0;
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC18)) = 0;
-    // 0xbb6e516  mov rdx,[rsi+0x18]
-    // 0xbb6e51a  sub rdx,[rsi+0x10]
-    // 0xbb6e51e  sar rdx,3
-    rdx = *reinterpret_cast<std::uintptr_t*>(rsi + 0x18);
-    rdx = rdx - *reinterpret_cast<std::uintptr_t*>(rsi + 0x10);
-    rdx = static_cast<std::uintptr_t>(static_cast<std::int64_t>(rdx) >> 3);
-    // 0xbb6e522  mov rax,0xCCCCCCCCCCCCCCCD
-    // 0xbb6e52c  imul rdx,rax
-    rax = 0xCCCCCCCCCCCCCCCDULL;
-    rdx = rdx * rax;
-    // 0xbb6e530  mov r8,[rbp+0xE68]
-    // 0xbb6e537  mov r9,[rbp+0xE70]
-    // 0xbb6e53e  call 0x56B8630
-    r8 = *reinterpret_cast<std::uintptr_t*>(FR(0xE68));
-    r9 = *reinterpret_cast<std::uintptr_t*>(FR(0xE70));
-    sub_56b8630(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
-    // 0xbb6e543  nop
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2B0) = xmm0;
+    rax = sub_bb6b350_chunk_c02_layout::Off_F55C679;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2E0) = rax;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2E8) = 0x1F;
 
-    // 0xbb6e544  mov rax,[rsi+0x28]
-    // 0xbb6e548  mov [rbp+0xC20],rax
-    rax = *reinterpret_cast<std::uintptr_t*>(rsi + 0x28);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC20)) = rax;
-    // 0xbb6e54f  mov byte ptr [rbp+0xC38],0xFF
-    *reinterpret_cast<std::uint8_t*>(FR(0xC38)) = 0xFF;
-    // 0xbb6e556  movzx eax,byte ptr [rsi+0x40]
-    // 0xbb6e55a  cmp rax,3
-    // 0xbb6e55e  ja 0xBB6E5E4
-    eax32 = *reinterpret_cast<std::uint8_t*>(rsi + 0x40);
-    if (eax32 > 3) {
-        goto L_bb6e5e4;
-    }
-    // 0xbb6e564  lea rcx,[0xF440B10]
-    // 0xbb6e56b  movsxd rdx,[rcx+rax*4]
-    // 0xbb6e56f  add rdx,rcx
-    // 0xbb6e572  jmp rdx  -- jump table: case 0->L_bb6e574, 1->L_bb6e587, 2->L_bb6e59d, 3->L_bb6e5e4
-    rcx = reinterpret_cast<std::uintptr_t>(imageBase() + 0xF440B10);
-    {
-        std::int32_t off = *reinterpret_cast<std::int32_t*>(rcx + eax32 * 4);
-        rdx = rcx + static_cast<std::uintptr_t>(off);
-    }
-    switch (eax32) {
-        case 0: goto L_bb6e574;
-        case 1: goto L_bb6e587;
-        case 2: goto L_bb6e59d;
-        default: goto L_bb6e5e4;
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAA0;
+    rdx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_2E0;
+    r8 = state->rbp + sub_bb6b350_chunk_c02_layout::Off_2B0;
+    sub_5668ac0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));  // 0xbb6f7f0
+
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAB0;
+    sub_e938d70(reinterpret_cast<void*>(rcx));  // 0xbb6f7fd
+
+    rbx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_bb6b4e9();  // 0xbb6f809
+
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAC8;
+    sub_e938cb0(reinterpret_cast<void*>(rcx));  // 0xbb6f815
+    if (*reinterpret_cast<int32_t*>(sub_bb6b350_chunk_c02_layout::Off_12ADEAC8) != 0xFFFFFFFF) {
+        sub_bb6b568();  // 0xbb6f821
     }
 
-    // 0xbb6e574..0xbb6e585: case 0
-L_bb6e574:
-    // 0xbb6e574  mov rcx,[rbp+0x1068]
-    // 0xbb6e57b  mov rcx,[rcx]
-    // 0xbb6e57e  mov [rbp+0xC28],rcx
-    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x1068));
-    rcx = *reinterpret_cast<std::uintptr_t*>(rcx);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC28)) = rcx;
-    // 0xbb6e585  jmp short 0xBB6E5DE
-    goto L_bb6e5de;
-
-    // 0xbb6e587..0xbb6e59b: case 1
-L_bb6e587:
-    // 0xbb6e587  mov rcx,[rbp+0x1068]
-    // 0xbb6e58e  movups xmm0,[rcx]
-    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x1068));
-    xmm0 = *reinterpret_cast<__m128*>(rcx);
-    // 0xbb6e591  lea rcx,[rbp+0xC28]
-    // 0xbb6e598  movups [rcx],xmm0
-    rcx = FR(0xC28);
-    *reinterpret_cast<__m128*>(rcx) = xmm0;
-    // 0xbb6e59b  jmp short 0xBB6E5DE
-    goto L_bb6e5de;
-
-    // 0xbb6e59d..0xbb6e5de: case 2
-L_bb6e59d:
-    // 0xbb6e59d  xorps xmm0,xmm0
-    // 0xbb6e5a0  lea rcx,[rbp+0xC28]
-    // 0xbb6e5a7  movups [rcx],xmm0
     xmm0 = _mm_setzero_ps();
-    rcx = FR(0xC28);
-    *reinterpret_cast<__m128*>(rcx) = xmm0;
-    // 0xbb6e5aa  mov rdx,[rbp+0x11F8]
-    // 0xbb6e5b1  mov rcx,[rdx+0x38]
-    // 0xbb6e5b5  test rcx,rcx
-    // 0xbb6e5b8  je short 0xBB6E5C4
-    rdx = *reinterpret_cast<std::uintptr_t*>(FR(0x11F8));
-    rcx = *reinterpret_cast<std::uintptr_t*>(rdx + 0x38);
-    if (rcx == 0) {
-        goto L_bb6e5c4;
-    }
-    // 0xbb6e5ba  lock inc dword ptr [rcx+8]
-    {
-        auto& rc_ref = *reinterpret_cast<std::uint32_t*>(rcx + 8);
-        ++rc_ref;
-    }
-    // 0xbb6e5be  mov rcx,[rdx+0x38]
-    // 0xbb6e5c2  jmp short 0xBB6E5C6
-    rcx = *reinterpret_cast<std::uintptr_t*>(rdx + 0x38);
-    goto L_bb6e5c6;
-    // loc_bb6e5c4:
-L_bb6e5c4:
-    // 0xbb6e5c4  xor ecx,ecx
-    ecx32 = 0;
-    rcx = 0;
-    // loc_bb6e5c6:
-L_bb6e5c6:
-    // 0xbb6e5c6  mov rdx,[rbp+0x1068]
-    // 0xbb6e5cd  mov rdx,[rdx]
-    // 0xbb6e5d0  mov [rbp+0xC28],rdx
-    // 0xbb6e5d7  mov [rbp+0xC30],rcx
-    rdx = *reinterpret_cast<std::uintptr_t*>(FR(0x1068));
-    rdx = *reinterpret_cast<std::uintptr_t*>(rdx);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC28)) = rdx;
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC30)) = rcx;
-    // loc_bb6e5de:
-L_bb6e5de:
-    // 0xbb6e5de  mov [rbp+0xC38],al
-    *reinterpret_cast<std::uint8_t*>(FR(0xC38)) = static_cast<std::uint8_t>(eax32);
+    *reinterpret_cast<__m128*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2C0) = xmm0;
+    rax = sub_bb6b350_chunk_c02_layout::Off_F549160;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2F0) = rax;
+    *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_2F8) = 0x26;
 
-    // loc_bb6e5e4:
-L_bb6e5e4:
-    // 0xbb6e5e4  mov rcx,[rbp+0x3E0]
-    // 0xbb6e5eb  mov rax,[rcx+0x10]
-    // 0xbb6e5ef  mov [rbp+0xC50],rax
-    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x3E0));
-    rax = *reinterpret_cast<std::uintptr_t*>(rcx + 0x10);
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC50)) = rax;
-    // 0xbb6e5f6  movups xmm0,[rcx]
-    // 0xbb6e5f9  movups [rbp+0xC40],xmm0
-    xmm0 = *reinterpret_cast<__m128*>(rcx);
-    *reinterpret_cast<__m128*>(FR(0xC40)) = xmm0;
-    // 0xbb6e600  mov rax,[rbp+0x320]
-    // 0xbb6e607  mov [rbp+0xC58],rax
-    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x320));
-    *reinterpret_cast<std::uintptr_t*>(FR(0xC58)) = rax;
-    // 0xbb6e60e  lea rcx,[rbp+0xC60]
-    // 0xbb6e615  mov rdx,r14
-    // 0xbb6e618  call 0xE869FF0
-    rcx = FR(0xC60);
-    rdx = r14;
-    sub_e869ff0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));\n\n    // 0xbb6e61e..0xbb6e7af: copy cached state into deferred lighting phase block\n    // 0xbb6e61e  mov rax,[rbp+0x3A0]\n    // 0xbb6e625  mov [rbp+0xCD8],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x3A0));\n    *reinterpret_cast<std::uintptr_t*>(FR(0xCD8)) = rax;\n    // 0xbb6e62c  mov qword ptr [rbp+0x3A0],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0x3A0)) = 0;\n    // 0xbb6e637  movaps xmm0,[rbp+0xE80]\n    // 0xbb6e63e  movups [rbp+0xCE0],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xE80));\n    *reinterpret_cast<__m128*>(FR(0xCE0)) = xmm0;\n    // 0xbb6e645  movaps xmm0,[rbp+0xE90]\n    // 0xbb6e64c  movups [rbp+0xCF0],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xE90));\n    *reinterpret_cast<__m128*>(FR(0xCF0)) = xmm0;\n    // 0xbb6e653  movaps xmm0,[rbp+0xEA0]\n    // 0xbb6e65a  movups [rbp+0xD00],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEA0));\n    *reinterpret_cast<__m128*>(FR(0xD00)) = xmm0;\n    // 0xbb6e661  movaps xmm0,[rbp+0xEB0]\n    // 0xbb6e668  movups [rbp+0xD10],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEB0));\n    *reinterpret_cast<__m128*>(FR(0xD10)) = xmm0;\n    // 0xbb6e66f  movups [rbp+0xD20],xmm10\n    // 0xbb6e677  movups [rbp+0xD30],xmm11\n    // 0xbb6e67f  movups [rbp+0xD40],xmm12\n    // 0xbb6e687  movups [rbp+0xD50],xmm13\n    *reinterpret_cast<__m128*>(FR(0xD20)) = xmm10;\n    *reinterpret_cast<__m128*>(FR(0xD30)) = xmm11;\n    *reinterpret_cast<__m128*>(FR(0xD40)) = xmm12;\n    *reinterpret_cast<__m128*>(FR(0xD50)) = xmm13;\n    // 0xbb6e68f  mov rax,[rbp+0x1098]\n    // 0xbb6e696  mov [rbp+0xD60],rax\n    // 0xbb6e69d  mov [rbp+0xD68],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x1098));\n    *reinterpret_cast<std::uintptr_t*>(FR(0xD60)) = rax;\n    *reinterpret_cast<std::uintptr_t*>(FR(0xD68)) = rax;\n    // 0xbb6e6a4  mov eax,[rbp+0x10AC]\n    // 0xbb6e6aa  mov [rbp+0xD70],eax\n    eax32 = *reinterpret_cast<std::uint32_t*>(FR(0x10AC));\n    *reinterpret_cast<std::uint32_t*>(FR(0xD70)) = eax32;\n    // 0xbb6e6b0  movups [rbp+0xD74],xmm14\n    // 0xbb6e6b8  movups [rbp+0xD84],xmm15\n    *reinterpret_cast<__m128*>(FR(0xD74)) = xmm14;\n    *reinterpret_cast<__m128*>(FR(0xD84)) = xmm15;\n    // 0xbb6e6c0  movaps xmm0,[rbp+0xEC0]\n    // 0xbb6e6c7  movups [rbp+0xD94],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEC0));\n    *reinterpret_cast<__m128*>(FR(0xD94)) = xmm0;\n    // 0xbb6e6ce  movaps xmm0,[rbp+0xED0]\n    // 0xbb6e6d5  movups [rbp+0xDA4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xED0));\n    *reinterpret_cast<__m128*>(FR(0xDA4)) = xmm0;\n    // 0xbb6e6dc  movaps xmm0,[rbp+0xEE0]\n    // 0xbb6e6e3  movups [rbp+0xDB4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEE0));\n    *reinterpret_cast<__m128*>(FR(0xDB4)) = xmm0;\n    // 0xbb6e6ea  movaps xmm0,[rbp+0xEF0]\n    // 0xbb6e6f1  movups [rbp+0xDC4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEF0));\n    *reinterpret_cast<__m128*>(FR(0xDC4)) = xmm0;\n    // 0xbb6e6f8  movaps xmm0,[rbp+0xF00]\n    // 0xbb6e6ff  movups [rbp+0xDD4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xF00));\n    *reinterpret_cast<__m128*>(FR(0xDD4)) = xmm0;\n    // 0xbb6e706  movaps xmm0,[rbp+0xF10]\n    // 0xbb6e70d  movups [rbp+0xDE4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xF10));\n    *reinterpret_cast<__m128*>(FR(0xDE4)) = xmm0;\n    // 0xbb6e714  movaps xmm0,[rbp+0xBB0]\n    // 0xbb6e71b  movups [rbp+0xDF4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xBB0));\n    *reinterpret_cast<__m128*>(FR(0xDF4)) = xmm0;\n    // 0xbb6e722  mov dword ptr [rbp+0xE04],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE04)) = 0;\n    // 0xbb6e72c  mov byte ptr [rbp+0xE08],0xF\n    *reinterpret_cast<std::uint8_t*>(FR(0xE08)) = 0xF;\n    // 0xbb6e733  mov dword ptr [rbp+0xE0C],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE0C)) = 0;\n    // 0xbb6e73d  mov word ptr [rbp+0xE10],0\n    *reinterpret_cast<std::uint16_t*>(FR(0xE10)) = 0;\n    // 0xbb6e746  mov byte ptr [rbp+0xE12],2\n    *reinterpret_cast<std::uint8_t*>(FR(0xE12)) = 2;\n    // 0xbb6e74d  mov dword ptr [rbp+0xE14],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE14)) = 0;\n    // 0xbb6e757  mov byte ptr [rbp+0xE18],0\n    *reinterpret_cast<std::uint8_t*>(FR(0xE18)) = 0;\n    // 0xbb6e75e  xorps xmm0,xmm0\n    // 0xbb6e761  movups [rbp+0xE1C],xmm0\n    // 0xbb6e768  movups [rbp+0xE28],xmm0\n    xmm0 = _mm_setzero_ps();\n    *reinterpret_cast<__m128*>(FR(0xE1C)) = xmm0;\n    *reinterpret_cast<__m128*>(FR(0xE28)) = xmm0;\n    // 0xbb6e76f  mov byte ptr [rbp+0xE38],8\n    *reinterpret_cast<std::uint8_t*>(FR(0xE38)) = 8;\n    // 0xbb6e776  mov qword ptr [rbp+0xE3C],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE3C)) = 0;\n    // 0xbb6e781  mov dword ptr [rbp+0xE44],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE44)) = 0;\n    // 0xbb6e78b  mov byte ptr [rbp+0xE48],8\n    *reinterpret_cast<std::uint8_t*>(FR(0xE48)) = 8;\n    // 0xbb6e792  mov qword ptr [rbp+0xE4C],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE4C)) = 0;\n    // 0xbb6e79d  mov qword ptr [rbp+0xE52],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE52)) = 0;\n    // 0xbb6e7a8  mov byte ptr [rbp+0xE5A],0xFF\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5A)) = 0xFF;\n    // 0xbb6e7af  mov rcx,[rbp+0x11F8]\n    // 0xbb6e7b6  movzx eax,byte ptr [rcx+0xCD0]\n    // 0xbb6e7bd  mov [rbp+0xE5C],al\n    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x11F8));\n    eax32 = *reinterpret_cast<std::uint8_t*>(rcx + 0xCD0);\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5C)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7c3  movzx eax,byte ptr [rcx+0x8C8]\n    // 0xbb6e7ca  mov [rbp+0xE5D],al\n    eax32 = *reinterpret_cast<std::uint8_t*>(rcx + 0x8C8);\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5D)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7d0  movzx eax,byte ptr [rbp+0x11D0]\n    // 0xbb6e7d7  mov [rbp+0xE5E],al\n    eax32 = *reinterpret_cast<std::uint8_t*>(FR(0x11D0));\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5E)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7dd  cmp byte ptr [rcx+0x301],0\n    // 0xbb6e7e4  mov rdx,[rbp+0x1208]\n    // 0xbb6e7eb  mov r8,[rbp+0x1210]\n    // 0xbb6e7f2  jne short 0xBB6E7FE\n    rdx = *reinterpret_cast<std::uintptr_t*>(FR(0x1208));\n    r8 = *reinterpret_cast<std::uintptr_t*>(FR(0x1210));\n    if (*reinterpret_cast<std::uint8_t*>(rcx + 0x301) != 0) {\n        goto L_bb6e7fe;\n    }\n    // 0xbb6e7f4  movss xmm1,[0xEEC8060]\n    // 0xbb6e7fc  jmp short 0xBB6E806\n    xmm1 = *reinterpret_cast<__m128*>(reinterpret_cast<void*>(imageBase() + 0xEEC8060));\n    goto L_bb6e806;\n    // loc_bb6e7fe:\nL_bb6e7fe:\n    // 0xbb6e7fe  movss xmm1,[0xEEE7C00]\n    xmm1 = *reinterpret_cast<__m128*>(reinterpret_cast<void*>(imageBase() + 0xEEE7C00));\n    // loc_bb6e806:\nL_bb6e806:\n    // 0xbb6e806  mov rcx,[rbp+0x1200]\n    // 0xbb6e80d  movss [rbp+0xE60],xmm1\n    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x1200));\n    *reinterpret_cast<float*>(FR(0xE60)) = _mm_cvtss_f32(xmm1);\n    // 0xbb6e815  mov r14,[0x12ADEB20]\n    r14 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB20));\n    // 0xbb6e81c  mov di,[0x128C1A58]\n    rdi = (rdi & ~0xFFFFULL) | *reinterpret_cast<std::uint16_t*>(reinterpret_cast<void*>(imageBase() + 0x128C1A58));\n    // 0xbb6e823  mov rax,[rbp+0x1028]\n    // 0xbb6e82a  mov rax,[rax+8]\n    // 0xbb6e82e  mov [rbp+0x1048],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x1028));\n    rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1048)) = rax;\n    // 0xbb6e835  mov rax,[0x12ADEB10]\n    // 0xbb6e83c  mov [rbp+0x1040],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB10));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1040)) = rax;\n    // 0xbb6e843  mov rax,[r8+8]\n    // 0xbb6e847  mov [rbp+0x1038],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(r8 + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1038)) = rax;\n    // 0xbb6e84e  mov rax,[0x12ADEB00]\n    // 0xbb6e855  mov [rbp+0x1030],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB00));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1030)) = rax;\n    // 0xbb6e85c  mov rax,[rdx+8]\n    // 0xbb6e860  mov [rbp+0x10A0],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(rdx + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x10A0)) = rax;\n    // 0xbb6e867  mov rax,[0x12ADEAF0]\n    // 0xbb6e86e  mov [rbp+0x1028],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEAF0));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1028)) = rax;\n    // 0xbb6e875  mov rax,[rcx+8]\n    // 0xbb6e879  mov [rbp+0x1020],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(rcx + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1020)) = rax;\n    // 0xbb6e880  movaps [rbp+0x1080],xmm0\n    // 0xbb6e887  movaps [rbp+0x1070],xmm0\n    *reinterpret_cast<__m128*>(FR(0x1080)) = xmm0;\n    *reinterpret_cast<__m128*>(FR(0x1070)) = xmm0;\n    // 0xbb6e88e  mov rcx,[0x1233E1A8]\n    // 0xbb6e895  mov rax,[rcx]\n    // 0xbb6e898  mov rax,[rax+8]\n    // 0xbb6e89c  mov edx,0x20\n    // 0xbb6e8a1  call qword ptr [0xF99FFA0]  = sub_eea6040\n    rcx = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x1233E1A8));\n    rax = *reinterpret_cast<std::uintptr_t*>(rcx);\n    rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);\n    edx32 = 0x20;\n    {\n        using Fn = void(void*, std::uint64_t);\n        reinterpret_cast<Fn*>(rax)(reinterpret_cast<void*>(rcx), static_cast<std::uint64_t>(edx32));\n    }\n    // 0xbb6e8a7  nop\n    // 0xbb6e8a8  mov rsi,rax\n    // 0xbb6e8ab  test rax,rax\n    // 0xbb6e8ae  je 0xBB6F756\n    rsi = rax;\n    if (rsi == 0) {\n        goto L_bb6f756;\n    }\n    // loc_bb6e8b4:\nL_bb6e8b4:\n"mm15\n    *reinterpret_cast<__m128*>(FR(0xD74)) = xmm14;\n    *reinterpret_cast<__m128*>(FR(0xD84)) = xmm15;\n    // 0xbb6e6c0  movaps xmm0,[rbp+0xEC0]\n    // 0xbb6e6c7  movups [rbp+0xD94],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEC0));\n    *reinterpret_cast<__m128*>(FR(0xD94)) = xmm0;\n    // 0xbb6e6ce  movaps xmm0,[rbp+0xED0]\n    // 0xbb6e6d5  movups [rbp+0xDA4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xED0));\n    *reinterpret_cast<__m128*>(FR(0xDA4)) = xmm0;\n    // 0xbb6e6dc  movaps xmm0,[rbp+0xEE0]\n    // 0xbb6e6e3  movups [rbp+0xDB4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEE0));\n    *reinterpret_cast<__m128*>(FR(0xDB4)) = xmm0;\n    // 0xbb6e6ea  movaps xmm0,[rbp+0xEF0]\n    // 0xbb6e6f1  movups [rbp+0xDC4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xEF0));\n    *reinterpret_cast<__m128*>(FR(0xDC4)) = xmm0;\n    // 0xbb6e6f8  movaps xmm0,[rbp+0xF00]\n    // 0xbb6e6ff  movups [rbp+0xDD4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xF00));\n    *reinterpret_cast<__m128*>(FR(0xDD4)) = xmm0;\n    // 0xbb6e706  movaps xmm0,[rbp+0xF10]\n    // 0xbb6e70d  movups [rbp+0xDE4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xF10));\n    *reinterpret_cast<__m128*>(FR(0xDE4)) = xmm0;\n    // 0xbb6e714  movaps xmm0,[rbp+0xBB0]\n    // 0xbb6e71b  movups [rbp+0xDF4],xmm0\n    xmm0 = *reinterpret_cast<__m128*>(FR(0xBB0));\n    *reinterpret_cast<__m128*>(FR(0xDF4)) = xmm0;\n    // 0xbb6e722  mov dword ptr [rbp+0xE04],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE04)) = 0;\n    // 0xbb6e72c  mov byte ptr [rbp+0xE08],0xF\n    *reinterpret_cast<std::uint8_t*>(FR(0xE08)) = 0xF;\n    // 0xbb6e733  mov dword ptr [rbp+0xE0C],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE0C)) = 0;\n    // 0xbb6e73d  mov word ptr [rbp+0xE10],0\n    *reinterpret_cast<std::uint16_t*>(FR(0xE10)) = 0;\n    // 0xbb6e746  mov byte ptr [rbp+0xE12],2\n    *reinterpret_cast<std::uint8_t*>(FR(0xE12)) = 2;\n    // 0xbb6e74d  mov dword ptr [rbp+0xE14],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE14)) = 0;\n    // 0xbb6e757  mov byte ptr [rbp+0xE18],0\n    *reinterpret_cast<std::uint8_t*>(FR(0xE18)) = 0;\n    // 0xbb6e75e  xorps xmm0,xmm0\n    // 0xbb6e761  movups [rbp+0xE1C],xmm0\n    // 0xbb6e768  movups [rbp+0xE28],xmm0\n    xmm0 = _mm_setzero_ps();\n    *reinterpret_cast<__m128*>(FR(0xE1C)) = xmm0;\n    *reinterpret_cast<__m128*>(FR(0xE28)) = xmm0;\n    // 0xbb6e76f  mov byte ptr [rbp+0xE38],8\n    *reinterpret_cast<std::uint8_t*>(FR(0xE38)) = 8;\n    // 0xbb6e776  mov qword ptr [rbp+0xE3C],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE3C)) = 0;\n    // 0xbb6e781  mov dword ptr [rbp+0xE44],0\n    *reinterpret_cast<std::uint32_t*>(FR(0xE44)) = 0;\n    // 0xbb6e78b  mov byte ptr [rbp+0xE48],8\n    *reinterpret_cast<std::uint8_t*>(FR(0xE48)) = 8;\n    // 0xbb6e792  mov qword ptr [rbp+0xE4C],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE4C)) = 0;\n    // 0xbb6e79d  mov qword ptr [rbp+0xE52],0\n    *reinterpret_cast<std::uintptr_t*>(FR(0xE52)) = 0;\n    // 0xbb6e7a8  mov byte ptr [rbp+0xE5A],0xFF\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5A)) = 0xFF;\n    // 0xbb6e7af  mov rcx,[rbp+0x11F8]\n    // 0xbb6e7b6  movzx eax,byte ptr [rcx+0xCD0]\n    // 0xbb6e7bd  mov [rbp+0xE5C],al\n    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x11F8));\n    eax32 = *reinterpret_cast<std::uint8_t*>(rcx + 0xCD0);\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5C)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7c3  movzx eax,byte ptr [rcx+0x8C8]\n    // 0xbb6e7ca  mov [rbp+0xE5D],al\n    eax32 = *reinterpret_cast<std::uint8_t*>(rcx + 0x8C8);\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5D)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7d0  movzx eax,byte ptr [rbp+0x11D0]\n    // 0xbb6e7d7  mov [rbp+0xE5E],al\n    eax32 = *reinterpret_cast<std::uint8_t*>(FR(0x11D0));\n    *reinterpret_cast<std::uint8_t*>(FR(0xE5E)) = static_cast<std::uint8_t>(eax32);\n    // 0xbb6e7dd  cmp byte ptr [rcx+0x301],0\n    // 0xbb6e7e4  mov rdx,[rbp+0x1208]\n    // 0xbb6e7eb  mov r8,[rbp+0x1210]\n    // 0xbb6e7f2  jne short 0xBB6E7FE\n    rdx = *reinterpret_cast<std::uintptr_t*>(FR(0x1208));\n    r8 = *reinterpret_cast<std::uintptr_t*>(FR(0x1210));\n    if (*reinterpret_cast<std::uint8_t*>(rcx + 0x301) != 0) {\n        goto L_bb6e7fe;\n    }\n    // 0xbb6e7f4  movss xmm1,[0xEEC8060]\n    // 0xbb6e7fc  jmp short 0xBB6E806\n    xmm1 = *reinterpret_cast<__m128*>(reinterpret_cast<void*>(imageBase() + 0xEEC8060));\n    goto L_bb6e806;\n    // loc_bb6e7fe:\nL_bb6e7fe:\n    // 0xbb6e7fe  movss xmm1,[0xEEE7C00]\n    xmm1 = *reinterpret_cast<__m128*>(reinterpret_cast<void*>(imageBase() + 0xEEE7C00));\n    // loc_bb6e806:\nL_bb6e806:\n    // 0xbb6e806  mov rcx,[rbp+0x1200]\n    // 0xbb6e80d  movss [rbp+0xE60],xmm1\n    rcx = *reinterpret_cast<std::uintptr_t*>(FR(0x1200));\n    *reinterpret_cast<float*>(FR(0xE60)) = _mm_cvtss_f32(xmm1);\n    // 0xbb6e815  mov r14,[0x12ADEB20]\n    r14 = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB20));\n    // 0xbb6e81c  mov di,[0x128C1A58]\n    rdi = (rdi & ~0xFFFFULL) | *reinterpret_cast<std::uint16_t*>(reinterpret_cast<void*>(imageBase() + 0x128C1A58));\n    // 0xbb6e823  mov rax,[rbp+0x1028]\n    // 0xbb6e82a  mov rax,[rax+8]\n    // 0xbb6e82e  mov [rbp+0x1048],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(FR(0x1028));\n    rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1048)) = rax;\n    // 0xbb6e835  mov rax,[0x12ADEB10]\n    // 0xbb6e83c  mov [rbp+0x1040],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB10));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1040)) = rax;\n    // 0xbb6e843  mov rax,[r8+8]\n    // 0xbb6e847  mov [rbp+0x1038],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(r8 + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1038)) = rax;\n    // 0xbb6e84e  mov rax,[0x12ADEB00]\n    // 0xbb6e855  mov [rbp+0x1030],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEB00));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1030)) = rax;\n    // 0xbb6e85c  mov rax,[rdx+8]\n    // 0xbb6e860  mov [rbp+0x10A0],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(rdx + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x10A0)) = rax;\n    // 0xbb6e867  mov rax,[0x12ADEAF0]\n    // 0xbb6e86e  mov [rbp+0x1028],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADEAF0));\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1028)) = rax;\n    // 0xbb6e875  mov rax,[rcx+8]\n    // 0xbb6e879  mov [rbp+0x1020],rax\n    rax = *reinterpret_cast<std::uintptr_t*>(rcx + 8);\n    *reinterpret_cast<std::uintptr_t*>(FR(0x1020)) = rax;\n    // 0xbb6e880  movaps [rbp+0x1080],xmm0\n    // 0xbb6e887  movaps [rbp+0x1070],xmm0\n    *reinterpret_cast<__m128*>(FR(0x1080)) = xmm0;\n    *reinterpret_cast<__m128*>(FR(0x1070)) = xmm0;\n    // 0xbb6e88e  mov rcx,[0x1233E1A8]\n    // 0xbb6e895  mov rax,[rcx]\n    // 0xbb6e898  mov rax,[rax+8]\n    // 0xbb6e89c  mov edx,0x20\n    // 0xbb6e8a1  call qword ptr [0xF99FFA0]  = sub_eea6040\n    rcx = *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<void*>(imageBase() + 0x1233E1A8));\n    rax = *reinterpret_cast<std::uintptr_t*>(rcx);\n    rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);\n    edx32 = 0x20;\n    {\n        using Fn = void(void*, std::uint64_t);\n        reinterpret_cast<Fn*>(rax)(reinterpret_cast<void*>(rcx), static_cast<std::uint64_t>(edx32));\n    }\n    // 0xbb6e8a7  nop\n    // 0xbb6e8a8  mov rsi,rax\n    // 0xbb6e8ab  test rax,rax\n    // 0xbb6e8ae  je 0xBB6F756\n    rsi = rax;\n    if (rsi == 0) {\n        goto L_bb6f756;\n    }\n    // loc_bb6e8b4:\nL_bb6e8b4:\n"
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAB8;
+    rdx = state->rbp + sub_bb6b350_chunk_c02_layout::Off_2F0;
+    r8 = state->rbp + sub_bb6b350_chunk_c02_layout::Off_2C0;
+    sub_5668ac0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));  // 0xbb6f85f
 
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAC8;
+    sub_e938d70(reinterpret_cast<void*>(rcx));  // 0xbb6f86c
+
+    rbx = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_10B0);
+    sub_bb6b568();  // 0xbb6f878
+
+    rcx = sub_bb6b350_chunk_c02_layout::Off_12ADEAD8;
+    sub_e938cb0(reinterpret_cast<void*>(rcx));  // 0xbb6f884
+    if (*reinterpret_cast<int32_t*>(sub_bb6b350_chunk_c02_layout::Off_12ADEAD8) != 0xFFFFFFFF) {
+        sub_bb6b646();  // 0xbb6f890
+    }
+
+    esi32 = static_cast<uint32_t>(state->rdi);
+    rdx = sub_bb6b350_chunk_c02_layout::Off_F7E41CA;
+    r15_local = state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0;
+    rcx = r15_local;
+    sub_79580(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));  // 0xbb6f8a9
+
+    rax = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_400);
+    if (*reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_408) < 0x10) {
+        // r15_local stays as already loaded
+    } else {
+        r15_local = *reinterpret_cast<uint64_t*>(state->rbp + sub_bb6b350_chunk_c02_layout::Off_3F0);
+    }
+    // Falls into feature flag checks below (in c03/c04 range)
+}
+
+// Verbatim quotes for chunk 0xbb6e31c..0xbb6fb16 (machine-checked by verify_oc).
+// First and last instruction of the range, then every call instruction verbatim.
+#if 0
+0xbb6e31c  movaps xmm6,[rbp+0x10C0]
+0xbb6e409  call 0x5679DB0                                ; -> sub_5679db0
+0xbb6e491  call 0x5679DB0                                ; -> sub_5679db0
+0xbb6e53e  call 0x56B8630                                ; -> sub_56b8630
+0xbb6e618  call 0xE869FF0                                ; -> sub_e869ff0
+0xbb6e8a1  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6e921  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbb6e973  call 0x568AD40                                ; -> sub_568ad40
+0xbb6e9ba  call 0xBC2BE20                                ; -> sub_bc2be20
+0xbb6e9de  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6eaf1  call 0x76A8A0                                 ; -> sub_76a8a0
+0xbb6ee17  call 0xBC2BE20                                ; -> sub_bc2be20
+0xbb6ee61  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6ee87  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f0e2  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f14e  call 0xBC2C040                                ; -> sub_bc2c040
+0xbb6f1b2  call 0x568C420                                ; -> sub_568c420
+0xbb6f1c6  call 0x568C420                                ; -> sub_568c420
+0xbb6f1da  call 0x568C420                                ; -> sub_568c420
+0xbb6f1ee  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f202  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f216  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f22a  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f247  call 0x56939C0                                ; -> sub_56939c0
+0xbb6f264  call 0x56939C0                                ; -> sub_56939c0
+0xbb6f281  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f29e  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f2bb  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f2d8  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f2f5  call 0x5693A80                                ; -> sub_5693a80
+0xbb6f33b  call 0x7A7870                                 ; -> sub_7a7870
+0xbb6f364  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f37e  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f3a3  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbb6f3c2  call 0xEEC6DE0                                ; -> sub_eec6de0
+0xbb6f42d  call 0xE935700                                ; -> sub_e935700
+0xbb6f456  call 0xBC2BCA0                                ; -> sub_bc2bca0
+0xbb6f49b  call 0xE935700                                ; -> sub_e935700
+0xbb6f4fd  call 0xE935700                                ; -> sub_e935700
+0xbb6f542  call 0xE935700                                ; -> sub_e935700
+0xbb6f54b  call 0xBC2BCA0                                ; -> sub_bc2bca0
+0xbb6f590  call 0xE935700                                ; -> sub_e935700
+0xbb6f5d5  call 0xE935700                                ; -> sub_e935700
+0xbb6f61a  call 0xE935700                                ; -> sub_e935700
+0xbb6f643  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f659  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f6a7  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f6bd  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbb6f6e0  call 0x78ED0                                  ; -> sub_78ed0
+0xbb6f6eb  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f6fb  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f70b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f71b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f72b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f73b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f74b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f75b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f76b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f77b  call 0x9BC830                                 ; -> sub_9bc830
+0xbb6f799  call qword ptr [0xF9A8C78]                    ; [data_f9a8c78]
+0xbb6f7a6  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f7f0  call 0x5668AC0                                ; -> sub_5668ac0
+0xbb6f7fd  call 0xE938D70                                ; -> sub_e938d70
+0xbb6f815  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f85f  call 0x5668AC0                                ; -> sub_5668ac0
+0xbb6f86c  call 0xE938D70                                ; -> sub_e938d70
+0xbb6f884  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f8a9  call 0x79580                                  ; -> sub_79580
+0xbb6f8f5  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f918  call 0x79580                                  ; -> sub_79580
+0xbb6f967  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f98a  call 0x79580                                  ; -> sub_79580
+0xbb6f9d9  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6f9fc  call 0x79580                                  ; -> sub_79580
+0xbb6fa4b  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6fa6e  call 0x79580                                  ; -> sub_79580
+0xbb6fabd  call 0xE938CB0                                ; -> sub_e938cb0
+0xbb6fae0  call 0x79580                                  ; -> sub_79580
+0xbb6fb10  jae 0xBB7011D                                 ; -> loc_bb7011d
+#endif

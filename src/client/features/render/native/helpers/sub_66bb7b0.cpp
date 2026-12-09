@@ -6,23 +6,23 @@
 #include <cstddef>
 #include <intrin.h>
 
-namespace native::helpers {extern "C" std::uintptr_t sub_6769ee0(...);
-extern "C" std::uintptr_t sub_676a670(...);
-extern "C" std::uintptr_t sub_6764990(...);
-extern "C" std::uintptr_t sub_e869ff0(...);
-extern "C" std::uintptr_t sub_5aba5c0(...);
-extern "C" std::uintptr_t sub_675f3b0(...);
-extern "C" std::uintptr_t sub_675fb30(...);
-extern "C" std::uintptr_t sub_6760710(...);
-extern "C" std::uintptr_t sub_6760a80(...);
-extern "C" std::uintptr_t sub_1ef6f90(...);
-extern "C" std::uintptr_t sub_6760e60(...);
-extern "C" std::uintptr_t sub_6765870(...);
-extern "C" std::uintptr_t sub_eec6ec0(...);
-extern "C" std::uintptr_t sub_5aba6d0(...);
-extern "C" std::uintptr_t sub_67d8950(...);
-extern "C" std::uintptr_t sub_e935700(...);
-extern "C" std::uintptr_t sub_78ed0(...);
+namespace native::helpers {extern "C" std::uintptr_t sub_6769ee0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_676a670(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_6764990(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_e869ff0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_5aba5c0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_675f3b0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_675fb30(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_6760710(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_6760a80(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_1ef6f90(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_6760e60(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_6765870(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_eec6ec0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_5aba6d0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_67d8950(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_e935700(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_78ed0(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
 
 static_assert(sizeof(void*) == 8);
 
@@ -119,6 +119,14 @@ LIFT_FN(sub_66bb7b0, "sub_66bb7b0", 0x66bb7b0, sub_66bb7b0, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void sub_66bb7b0(void* self, void* a1, void* a2) {
+    sub_66bb7b0_state state;
+    std::uintptr_t rbp = (std::uintptr_t)&state; // frame base = rsp+0x80 (state base)
+    sub_66bb7b0_state* s = &state;
+    std::uintptr_t rax = (std::uintptr_t)a1, rbx = 0, rcx = (std::uintptr_t)self, rdx = (std::uintptr_t)a1;
+    std::uintptr_t rsi = 0, rdi = (std::uintptr_t)self, r8 = (std::uintptr_t)a2, r9 = 0;
+    std::uintptr_t r12 = 0, r13 = 0, r14 = (std::uintptr_t)a2, r15 = 0;
+    __m128 xmm0 = _mm_setzero_ps(), xmm1 = _mm_setzero_ps(), xmm2 = _mm_setzero_ps();
+    std::uint8_t al = 0, cl = 0, dl = 0;
     (void)self; (void)a1; (void)a2;
     // 0x66bb7b0..0x66bb7ef: basic block 0
     // 0x66bb7b0  push rbp
@@ -142,7 +150,15 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if *(a1) != 0 goto L_0x66bb7ef
     // [open] translate statements for this block
     L_0x66bb7b0:;
-    (void)0; // block 0
+    {
+        s->f_2D0 = 0xFFFFFFFFFFFFFFFEui64;
+        rax = rdx;           // mov rax,rdx   (a1)
+        rdi = rcx;           // mov rdi,rcx   (self)
+        rsi = *(std::uintptr_t*)(rbp + 0x340); // mov rsi,[rbp+0x340] (caller stack slot)
+        rdx = *(std::uintptr_t*)rax;  // mov rdx,[rdx]  R a1+0x0
+        if (rdx == 0) goto L_0x66bc312;
+        goto L_0x66bb7ef;
+    }
 
     // 0x66bb7ef..0x66bb7fc: basic block 1
     // 0x66bb7ef  mov r14,r8
@@ -152,7 +168,11 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if *(a2) != 0x0 goto L_0x66bb7fc
     // [open] translate statements for this block
     L_0x66bb7ef:;
-    (void)0; // block 1
+    {
+        r14 = r8;
+        if (*(std::uintptr_t*)r8 == 0) goto L_0x66bc312;
+        goto L_0x66bb7fc;
+    }
 
     // 0x66bb7fc..0x66bb83b: basic block 2
     // 0x66bb7fc  movss xmm0,[rbp+0x348]
@@ -170,7 +190,19 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if ? != ? goto L_0x66bb83b
     // [open] translate statements for this block
     L_0x66bb7fc:;
-    (void)0; // block 2
+    {
+        xmm0 = _mm_set_ss(*(float*)(rbp + 0x348));     // movss xmm0,[rbp+0x348]
+        r8 = *(std::uintptr_t*)(rax + 8);              // mov r8,[rax+8]
+        *(float*)(rbp - 0x60) = _mm_cvtss_f32(xmm0);   // movss [rsp+0x20],xmm0  (rsp = rbp-0x80)
+        rcx = reinterpret_cast<std::uintptr_t>(&s->f_2A8[0]);  // lea rcx,[rbp+0x2A8]
+        sub_6769ee0(rcx, rdx = *(std::uintptr_t*)rax, r8, r9);  // call 0x6769EE0  (rcx=&s->f_2A8, rdx=*a1)
+        r12 = s->f_2A8[0];                         // mov r12,[rbp+0x2A8]
+        rax = s->f_2A8[1];                         // mov rax,[rbp+0x2B0] (overlap slot in f_2A8)
+        rbx = r12;                                 // mov rbx,r12
+        s->f_2C0 = rax;                            // mov [rbp+0x2C0],rax (padding slot)
+        if (r12 == rax) goto L_0x66bc27f;
+        goto L_0x66bb83b;
+    }
 
     // 0x66bb83b..0x66bb86e: basic block 3
     // 0x66bb83b  mov rcx,[r14]
@@ -189,7 +221,23 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if ? != -0x20 goto L_0x66bb86e
     // [open] translate statements for this block
     L_0x66bb83b:;
-    (void)0; // block 3
+    {
+        rcx = *(std::uintptr_t*)r14;               // mov rcx,[r14]
+        rax = *(std::uintptr_t*)rcx;               // mov rax,[rcx]
+        rax = *(std::uintptr_t*)(rax + 0x48);      // mov rax,[rax+0x48]
+        rdx = rbp - 0x58;                          // lea rdx,[rbp-0x58]
+        rcx = native::gameData<std::uintptr_t>(0x1233E1B0);    // allocator object (rcx=[0x1233E1B0])
+        rax = *(std::uintptr_t*)rcx;               // rax=[rcx]
+        rax = *(std::uintptr_t*)(rax + 0x10);      // rax=[rax+0x10]  vtable slot
+        dl = 0x4A;                                 // dl=0x4A
+        reinterpret_cast<std::uintptr_t(__fastcall *)(std::uintptr_t, std::uintptr_t)>(rax)(rcx, rdx);  // call qword ptr [0xF99FFA0]  fn(obj, ptr)
+        rbx = s->f_2A8[0];                         // mov rbx,[rbp+0x2A8]
+        r13 = s->f_2A8[1];                         // mov r13,[rbp+0x2B0] (overlap slot in f_2A8)
+        rax = r13;                                 // mov rax,r13
+        rax -= rbx;                                // sub rax,rbx
+        if (rax == 0xFFFFFFFFFFFFFFE0ui64) goto L_0x66bc8e0;
+        goto L_0x66bb86e;
+    }
 
     // 0x66bb86e..0x66bb882: basic block 4
     // 0x66bb86e  test rbx,rbx
@@ -202,7 +250,13 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if (Or ?) != 0 goto L_0x66bb882
     // [open] translate statements for this block
     L_0x66bb86e:;
-    (void)0; // block 4
+    {
+        al = (rbx != 0) ? 1 : 0;                   // test rbx,rbx / setne al
+        cl = (r13 != 0) ? 1 : 0;                   // test r13,r13 / sete cl
+        cl |= al;                                  // or cl,al
+        if (cl == 0) goto L_0x66bc8e0;
+        goto L_0x66bb882;
+    }
 
     // 0x66bb882..0x66bb896: basic block 5
     // 0x66bb882  test rbx,rbx
@@ -215,7 +269,13 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if (Or ?) != 0 goto L_0x66bb896
     // [open] translate statements for this block
     L_0x66bb882:;
-    (void)0; // block 5
+    {
+        al = (rbx != 0) ? 1 : 0;                   // test rbx,rbx / setne al
+        cl = (r13 == rbx) ? 1 : 0;                 // cmp r13,rbx / sete cl
+        cl |= al;                                  // or cl,al
+        if (cl == 0) goto L_0x66bc8e0;
+        goto L_0x66bb896;
+    }
 
     // 0x66bb896..0x66bb8ba: basic block 6
     // 0x66bb896  lea rax,[rbp+0x288]
@@ -228,7 +288,14 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if ? != ? goto L_0x66bb8ba
     // [open] translate statements for this block
     L_0x66bb896:;
-    (void)0; // block 6
+    {
+        rax = rbp + 0x288;                         // lea rax,[rbp+0x288]
+        *(std::uintptr_t*)(rbp + 0x278) = rax;     // mov [rbp+0x278],rax
+        rax = 0x100000000ui64;                     // mov rax,0x100000000
+        *(std::uintptr_t*)(rbp + 0x280) = rax;     // mov [rbp+0x280],rax
+        if (r13 == rbx) goto L_0x66bb8e8;
+        goto L_0x66bb8ba;
+    }
 
     // 0x66bb8ba..0x66bb8d0: basic block 7
     // 0x66bb8ba  lea r14,[rbp+0x278]
@@ -237,7 +304,11 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if fallthrough goto L_0x66bb8d0
     // [open] translate statements for this block
     L_0x66bb8ba:;
-    (void)0; // block 7
+    {
+        r14 = rbp + 0x278;                         // lea r14,[rbp+0x278]
+        r15 = rbp + 0xA0;                          // lea r15,[rbp+0xA0]
+        goto L_0x66bb8d0;
+    }
 
     // 0x66bb8d0..0x66bb8e8: basic block 8
     // 0x66bb8d0  mov rcx,r14
@@ -252,7 +323,15 @@ void sub_66bb7b0(void* self, void* a1, void* a2) {
     // -> if ? == ? goto L_0x66bb8e8
     // [open] translate statements for this block
     L_0x66bb8d0:;
-    (void)0; // block 8
+    {
+        rcx = r14;                                 // mov rcx,r14
+        rdx = r15;                                 // mov rdx,r15
+        r8 = rbx;                                  // mov r8,rbx
+        sub_676a670();                             // call 0x676A670
+        rbx += 0x20;                               // add rbx,0x20
+        if (rbx != r13) goto L_0x66bb8d0;
+        goto L_0x66bb8e8;
+    }
 
     // 0x66bb8e8..0x66bb9e6: basic block 9
     // 0x66bb8e8  lea r13,[rbp+0x80]

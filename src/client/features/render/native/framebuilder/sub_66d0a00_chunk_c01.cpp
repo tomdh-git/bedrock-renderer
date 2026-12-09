@@ -212,8 +212,16 @@ uint64_t chunk_c01_step(ChunkC01State& s, uintptr_t rcx, uintptr_t rdx,
     uint64_t& r14 = s.r14;
     uint64_t& r15 = s.r15;
 
-    uint64_t rax = 0, rcxv = 0, rdxv = 0, r8v = 0, r9v = 0, r10 = 0,
-             r11 = 0;
+    // All scratch variables declared upfront to avoid C2362
+    uint64_t rax = 0, rcxv = 0, rdxv = 0, r8v = 0, r9v = 0, r10 = 0, r11 = 0;
+    uint32_t eax = 0, ecx = 0, edx = 0, r8d = 0, r9d = 0, r10d = 0, r11d = 0;
+    uint16_t r8w = 0, r9w = 0, r10w = 0;
+    uint8_t al = 0, bl = 0, cl = 0, dl = 0, r8b = 0, r9b = 0, r10b = 0, r11b = 0, r15b = 0;
+    Xmm16 xmm0_local = Xmm16{0, 0};
+    uint64_t r13_glob = 0;
+    uint32_t guard = 0;
+    uint64_t teb = 0, slot = 0;
+    Xmm16 xmm0 = Xmm16{0, 0}, xmm1 = Xmm16{0, 0};
 
     // 0x66d21c1..0x66d21ed  entry: load float from [rdx+0x16C], broadcast,
     // store at [rbp+0xA50], init value descriptor at [rbp+0x7E0/0x7E8].
@@ -287,13 +295,12 @@ L_66d22f3:
     // 0x66d2337  movzx r8d,word ptr [rbp+0xD22]
     // 0x66d233f  mov ecx,r8d
     // 0x66d2342  shl ecx,4
-L_66d22f3:
     {
         r10 = rax + rcx;
         if (r9v < r10) {
-            uint32_t ecx = static_cast<uint32_t>(r9v - rax);
-            ecx >>= 4;
-            s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx));
+            uint32_t ecx_ = static_cast<uint32_t>(r9v - rax);
+            ecx_ >>= 4;
+            s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx_));
             s.st<uint8_t>(O::S_4D2, 1);
             sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
             rdxv = mld<uint64_t>(rdi);
@@ -366,9 +373,9 @@ L_66d23a8:
         if (rdxv >= rcxv) {
             goto L_66d24ce;
         }
-        uint32_t edx = static_cast<uint32_t>(rdxv - rax);
-        edx >>= 4;
-        s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(edx));
+        uint32_t edx_ = static_cast<uint32_t>(rdxv - rax);
+        edx_ >>= 4;
+        s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(edx_));
         s.st<uint8_t>(O::S_4D2, 1);
         sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
         goto L_66d24ce;
@@ -398,9 +405,9 @@ L_66d23e7:
     {
         r9v = rax + rcxv;
         if (r8v < r9v) {
-            uint32_t ecx = static_cast<uint32_t>(r8v - rax);
-            ecx >>= 4;
-            s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx));
+            uint32_t ecx_ = static_cast<uint32_t>(r8v - rax);
+            ecx_ >>= 4;
+            s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx_));
             s.st<uint8_t>(O::S_4D2, 1);
             sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
             rax = s.ld<uint64_t>(O::S_D18);
@@ -474,9 +481,9 @@ L_66d2495:
         if (r8v >= rcxv) {
             goto L_66d24ce;
         }
-        uint32_t ecx = static_cast<uint32_t>(r8v - rax);
-        ecx >>= 4;
-        s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx));
+        uint32_t ecx_ = static_cast<uint32_t>(r8v - rax);
+        ecx_ >>= 4;
+        s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx_));
         s.st<uint8_t>(O::S_4D2, 1);
         sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
     }
@@ -509,18 +516,18 @@ L_66d24ce:
         r8v = mld<uint64_t>(rdi);
         rax = mld<uint64_t>(r8v + 0x140);
         rax = mld<uint64_t>(rax + 0x40);
-        uint32_t ecx = 0;
-        uint8_t al = mld<uint8_t>(rax + 0x1AD);
+        ecx = 0;
+        al = mld<uint8_t>(rax + 0x1AD);
         if (al == 0) ecx = 1;
         al = mld<uint8_t>(rax + 0x1AE);
-        uint32_t edx = ecx + 4;
+        edx = ecx + 4;
         if (al != 0) edx = ecx;
         ecx = edx + 0x10;
         al = mld<uint8_t>(rax + 0x1AF);
         r14 = static_cast<uint8_t>(ecx);
         if (al != 0) r14 = edx;
-        uint8_t al2 = mld<uint8_t>(rax + 0x1AC);
-        if ((al2 & 0xFB) == 0) {
+        al = mld<uint8_t>(rax + 0x1AC);
+        if ((al & 0xFB) == 0) {
             r14 |= 0x40;
             r13 = 0x500;
         } else {
@@ -574,9 +581,9 @@ L_66d24ce:
     // 0x66d25e9  mov r8,[rdi]
     // loc_66d25ec:
     {
-        rax = s.ld<uint64_t>(O::S_D28);  // offset 0xD28 - need to check
+        rax = s.ld<uint64_t>(O::S_D28);
         uint16_t r9d = s.ld<uint16_t>(O::S_D32);
-        uint32_t ecx = r9d << 4;
+        ecx = r9d << 4;
         uint64_t rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
         rcxv = rax;
         if (r9d != 0) {
@@ -606,16 +613,16 @@ L_66d24ce:
             s.st<uint8_t>(O::S_7E2, 1);
             uint32_t r14b = static_cast<uint32_t>(r14 & 0xFF);
             uint32_t r13w = static_cast<uint32_t>(r13 & 0xFFFF);
-            uint32_t ecx2 = r13w | r14b;
-            s.st<uint16_t>(O::S_A50, static_cast<uint16_t>(ecx2));
+            ecx = r13w | r14b;
+            s.st<uint16_t>(O::S_A50, static_cast<uint16_t>(ecx));
             s.st<uint32_t>(O::S_A50 + 2, 0);
             s.st<uint8_t>(O::S_A50 + 6, 0);
             s.st<uint8_t>(O::S_A50 + 7, 1);
-            s.st<uint32_t>(0x20, 0);  // rsp+0x20
+            s.st<uint32_t>(0x20, 0);
             sub_bcaba00(s.addr(O::S_CE0), s.addr(O::S_7E0), s.addr(O::S_A50),
                         nullptr, nullptr, nullptr);
         }
-    L_66d25ec:
+L_66d25ec:
         r8v = mld<uint64_t>(rdi);
     }
 
@@ -698,23 +705,99 @@ L_66d24ce:
     // 0x66d2755  mov rax,[rcx+rax*8]
     // 0x66d2759  mov eax,[rax+4]
     // loc_66d275f:
+    // 0x66d275f  mov r15,[r8+0x108]
+    // 0x66d2766  test r15,r15
+    // 0x66d2769  je 0x66D28BE
+    // 0x66d276f  cmp [0x129C13C0],eax
+    // 0x66d2775  jg 0x66D6612
+    // 0x66d277b  lock inc word ptr [r15+0x10]
+    // 0x66d2781  movzx eax,byte ptr [r15+0x12]
+    // 0x66d2786  mov edx,[rbp+0xD80]
+    // 0x66d278c  and dl,al
+    // 0x66d278e  mov eax,[0x128767C8]
+    // 0x66d2794  mov rcx,gs:[0x58]
+    // 0x66d279d  mov rax,[rcx+rax*8]
+    // 0x66d27a1  mov eax,[rax+4]
+    // 0x66d27a7  cmp dl,1
+    // 0x66d27aa  jne 0x66D28BE
+    // 0x66d27b0  mov rcx,[rdi]
+    // 0x66d27b3  movzx ecx,byte ptr [rcx+0x118]
+    // 0x66d27ba  xor edx,edx
+    // 0x66d27bc  cmp cl,2
+    // 0x66d27bf  sete dl
+    // 0x66d27c9  test cl,cl
+    // 0x66d27cb  mov r15d,4
+    // 0x66d27d1  cmovne r15d,edx
+    // 0x66d27d5  cmp [0x129F90A0],eax
+    // 0x66d27db  jg 0x66D6A60
+    // 0x66d27e1  mov r8d,0x108
+    // 0x66d27e7  add r8,[rdi]
+    // 0x66d27ea  mov rax,[rbp+0xD28]
+    // 0x66d27f1  movzx r9d,word ptr [rbp+0xD32]
+    // 0x66d27f9  mov ecx,r9d
+    // 0x66d27fc  shl ecx,4
+    // 0x66d27ff  lea rdx,[rcx+rcx*2]
+    // 0x66d2803  mov rcx,rax
+    // 0x66d2806  test r9,r9
+    // 0x66d2809  je short 0x66D2835
+    // 0x66d280b  mov r9,[0x129F9098]
+    // 0x66d2812  mov r10,rdx
+    // 0x66d2815  mov rcx,rax
+    // 0x66d2818  nop [rax+rax]
+    // loc_66d2820:
+    // 0x66d2820  mov r11,[rcx]
+    // 0x66d2823  cmp [r11+0x28],r9
+    // 0x66d2827  je short 0x66D2835
+    // 0x66d2829  add rcx,0x30
+    // 0x66d282d  add r10,0xFFFFFFFFFFFFFFD0
+    // 0x66d2831  jne short 0x66D2820
+    // 0x66d2833  jmp short 0x66D28A2
+    // loc_66d2835:
+    // 0x66d2835  add rdx,rax
+    // 0x66d2838  cmp rcx,rdx
+    // 0x66d283b  jae short 0x66D28A2
+    // 0x66d283d  sub ecx,eax
+    // 0x66d283f  shr ecx,4
+    // 0x66d2842  imul eax,ecx,0xFFFFAAAB
+    // 0x66d2848  mov [rbp+0x7E0],ax
+    // 0x66d284f  mov byte ptr [rbp+0x7E2],1
+    // 0x66d2856  movzx eax,r14b
+    // 0x66d285a  movzx ecx,r13w
+    // 0x66d285e  or ecx,eax
+    // 0x66d2860  mov [rbp+0xA50],cx
+    // 0x66d2867  mov dword ptr [rbp+0xA54],0
+    // 0x66d2871  mov byte ptr [rbp+0xA58],0
+    // 0x66d2878  mov byte ptr [rbp+0xA5C],1
+    // 0x66d287f  mov dword ptr [rsp+0x20],0
+    // 0x66d2887  lea rcx,[rbp+0xCE0]
+    // 0x66d288e  lea rdx,[rbp+0x7E0]
+    // 0x66d2895  lea r9,[rbp+0xA50]
+    // 0x66d289c  call 0xBCABA00
+    // 0x66d28a1  nop
+    // loc_66d28a2:
+    // 0x66d28a2  or ebx,r15d
+    // 0x66d28a5  mov eax,[0x128767C8]
+    // 0x66d28ab  mov rcx,gs:[0x58]
+    // 0x66d28b4  mov rax,[rcx+rax*8]
+    // 0x66d28b8  mov eax,[rax+4]
+    // loc_66d28be:
     {
         r12 = native::gameData<uint16_t>(0x128C1A5E);
         r15 = mld<uint64_t>(r8v + 0xF0);
         rbx = 0;
-        uint32_t eax = native::gameData<uint32_t>(0x128767C8);
-        uint64_t teb = __readgsqword(0x58);
-        uint64_t slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+        eax = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
             native::gameData<uint32_t>(0x128767C8)) * 8);
         eax = mld<uint32_t>(slot + 4);
         if (r15 != 0) {
-            uint32_t guard = native::gameData<uint32_t>(0x129C13C0);
+            guard = native::gameData<uint32_t>(0x129C13C0);
             if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
                 return 0x66D65DC;  // sub_66d65dc
             }
             uint16_t* ref = reinterpret_cast<uint16_t*>(r15 + 0x10);
             ++(*ref);
-            uint8_t cl = mld<uint8_t>(r15 + 0x12);
+            cl = mld<uint8_t>(r15 + 0x12);
             cl &= s.ld<uint8_t>(O::S_D80);
             r8v = mld<uint64_t>(rdi);
             eax = native::gameData<uint32_t>(0x128767C8);
@@ -726,7 +809,7 @@ L_66d24ce:
                 goto L_66d275f;
             }
             rbx = 0;
-            uint8_t r15b = (mld<uint8_t>(r8v + 0x100) == 1) ? 1 : 0;
+            r15b = (mld<uint8_t>(r8v + 0x100) == 1) ? 1 : 0;
             r15 = r15b;
             guard = native::gameData<uint32_t>(0x129F9090);
             if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
@@ -735,7 +818,7 @@ L_66d24ce:
             r8v = mld<uint64_t>(rdi);
             rax = s.ld<uint64_t>(O::S_D28);
             uint16_t r9d = s.ld<uint16_t>(O::S_D32);
-            uint32_t ecx = r9d << 4;
+            ecx = r9d << 4;
             uint64_t rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
             rcxv = rax;
             if (r9d != 0) {
@@ -774,7 +857,7 @@ L_66d24ce:
                 sub_bcaba00(s.addr(O::S_CE0), s.addr(O::S_7E0), s.addr(O::S_A50),
                             nullptr, nullptr, nullptr);
             }
-        L_66d273c:
+L_66d273c:
             r15 = mld<uint64_t>(rdi + 0x108);
             rbx = (rbx & 0xFF) | (r15 << 8);
             rbx = (rbx & 0xFF) * 2 + 1;
@@ -784,19 +867,19 @@ L_66d24ce:
                 native::gameData<uint32_t>(0x128767C8)) * 8);
             eax = mld<uint32_t>(slot + 4);
         }
-    L_66d275f:
+L_66d275f:
         r15 = mld<uint64_t>(r8v + 0x108);
         if (r15 == 0) {
             goto L_66d28be;
         }
-        uint32_t guard = native::gameData<uint32_t>(0x129C13C0);
+        guard = native::gameData<uint32_t>(0x129C13C0);
         if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
             return 0x66D6612;  // sub_66d6612
         }
         uint16_t* ref = reinterpret_cast<uint16_t*>(r15 + 0x10);
         ++(*ref);
-        uint8_t al = mld<uint8_t>(r15 + 0x12);
-        uint8_t dl = s.ld<uint8_t>(O::S_D80);
+        al = mld<uint8_t>(r15 + 0x12);
+        dl = s.ld<uint8_t>(O::S_D80);
         dl &= al;
         eax = native::gameData<uint32_t>(0x128767C8);
         teb = __readgsqword(0x58);
@@ -806,9 +889,9 @@ L_66d24ce:
         if (dl != 1) {
             goto L_66d28be;
         }
-        uint64_t rcx = mld<uint64_t>(rdi);
-        uint8_t cl = mld<uint8_t>(rcx + 0x118);
-        uint32_t edx = 0;
+        uint64_t rcx_ = mld<uint64_t>(rdi);
+        cl = mld<uint8_t>(rcx_ + 0x118);
+        edx = 0;
         if (cl == 2) edx = 1;
         edx = edx * 8 + 8;
         if (cl != 0) r15 = edx;
@@ -820,7 +903,7 @@ L_66d24ce:
         r8v = mld<uint64_t>(rdi) + 0x108;
         rax = s.ld<uint64_t>(O::S_D28);
         uint16_t r9d = s.ld<uint16_t>(O::S_D32);
-        uint32_t ecx = r9d << 4;
+        ecx = r9d << 4;
         rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
         rcxv = rax;
         if (r9d != 0) {
@@ -858,20 +941,20 @@ L_66d24ce:
             s.st<uint32_t>(0x20, 0);
             sub_bcaba00(s.addr(O::S_CE0), s.addr(O::S_7E0), s.addr(O::S_A50),
                         nullptr, nullptr, nullptr);
-        L_66d28a2:
-            rbx |= r15;
-            eax = native::gameData<uint32_t>(0x128767C8);
-            teb = __readgsqword(0x58);
-            slot = mld<uint64_t>(teb + static_cast<uint64_t>(
-                native::gameData<uint32_t>(0x128767C8)) * 8);
-            eax = mld<uint32_t>(slot + 4);
         }
-    L_66d28be:
-        {
-            uint32_t guard = native::gameData<uint32_t>(0x129F90B0);
-            if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
-                return 0x66D6414;  // sub_66d6414
-            }
+L_66d28a2:
+        rbx |= r15;
+        eax = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+            native::gameData<uint32_t>(0x128767C8)) * 8);
+        eax = mld<uint32_t>(slot + 4);
+    }
+L_66d28be:
+    {
+        guard = native::gameData<uint32_t>(0x129F90B0);
+        if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
+            return 0x66D6414;  // sub_66d6414
         }
     }
 
@@ -919,7 +1002,6 @@ L_66d24ce:
     // 0x66d296a  nop
     // loc_66d296b:
     {
-        Xmm16 xmm0 = Xmm16{0, 0};
         float f = static_cast<float>(static_cast<int32_t>(rbx & 0xFFFFFFFF));
         uint32_t bits;
         std::memcpy(&bits, &f, sizeof(bits));
@@ -931,7 +1013,7 @@ L_66d24ce:
                            reinterpret_cast<uintptr_t>(s.addr(O::S_A50))));
         rax = s.ld<uint64_t>(O::S_D18);
         uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-        uint32_t edx = r8d << 4;
+        edx = r8d << 4;
         rcxv = rax;
         if (r8d != 0) {
             r8v = native::gameData<uint64_t>(0x129F90A8);
@@ -953,13 +1035,13 @@ L_66d24ce:
             if (rcxv >= rdxv) {
                 goto L_66d296b;
             }
-            uint32_t ecx = static_cast<uint32_t>(rcxv - rax);
+            ecx = static_cast<uint32_t>(rcxv - rax);
             ecx >>= 4;
             s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx));
             s.st<uint8_t>(O::S_4D2, 1);
             sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
         }
-    L_66d296b:
+L_66d296b:
         ;
     }
 
@@ -973,9 +1055,9 @@ L_66d24ce:
     // 0x66d298b  test ebx,0x30480
     // 0x66d2991  je 0x66D2A9A
     {
-        uint32_t eax = native::gameData<uint32_t>(0x128767C8);
-        uint64_t teb = __readgsqword(0x58);
-        uint64_t slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+        eax = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
             native::gameData<uint32_t>(0x128767C8)) * 8);
         eax = mld<uint32_t>(slot + 4);
         rbx = s.ld<uint64_t>(O::S_D90);
@@ -984,7 +1066,7 @@ L_66d24ce:
         }
         // 0x66d2997  cmp [0x129F90C0],eax
         // 0x66d299d  jg 0x66D6648
-        uint32_t guard = native::gameData<uint32_t>(0x129F90C0);
+        guard = native::gameData<uint32_t>(0x129F90C0);
         if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
             return 0x66D6648;  // sub_66d6648
         }
@@ -1036,7 +1118,7 @@ L_66d24ce:
         r8v = mld<uint64_t>(rdi) + 0x120;
         rax = s.ld<uint64_t>(O::S_D28);
         uint16_t r9d = s.ld<uint16_t>(O::S_D32);
-        uint32_t ecx = r9d << 4;
+        ecx = r9d << 4;
         uint64_t rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
         rcxv = rax;
         r14 = s.ld<uint64_t>(O::S_E20);
@@ -1073,7 +1155,7 @@ L_66d24ce:
             sub_bcaba00(s.addr(O::S_CE0), s.addr(O::S_7E0), s.addr(O::S_A50),
                         nullptr, nullptr, nullptr);
         }
-    L_66d2a77:
+L_66d2a77:
         rbx = s.ld<uint64_t>(O::S_D90);
         r14 = s.ld<uint64_t>(O::S_E20);
     }
@@ -1092,28 +1174,28 @@ L_66d24ce:
     // 0x66d2ab1  je 0x66D2B92
     // loc_66d2ab7:
     {
-        uint32_t eax = native::gameData<uint32_t>(0x128767C8);
-        uint64_t teb = __readgsqword(0x58);
-        uint64_t slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+        eax = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
             native::gameData<uint32_t>(0x128767C8)) * 8);
         eax = mld<uint32_t>(slot + 4);
         if ((rbx & 0x10000) != 0) {
             goto L_66d2ab7;
         }
-    L_66d2a9a:
+L_66d2a9a:
         r14 = s.ld<uint64_t>(O::S_E20);
         if ((rbx & 0x10000) != 0) {
             goto L_66d2ab7;
         }
-    L_66d2aa9:
+L_66d2aa9:
         if (mld<uint8_t>(r14 + 0x118) == 0) {
             goto L_66d2b92;
         }
-    L_66d2ab7:
+L_66d2ab7:
         // 0x66d2ab7  cmp [0x129F90D0],eax
         // 0x66d2abd  jg 0x66D68FF
         {
-            uint32_t guard = native::gameData<uint32_t>(0x129F90D0);
+            guard = native::gameData<uint32_t>(0x129F90D0);
             if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
                 return 0x66D68FF;  // sub_66d68ff
             }
@@ -1162,9 +1244,9 @@ L_66d24ce:
         // loc_66d2b79:
         r8v = mld<uint64_t>(rdi) + 0x130;
         rax = s.ld<uint64_t>(O::S_D28);
-        uint16_t r9d = s.ld<uint16_t>(O::S_D32);
-        uint32_t ecx = r9d << 4;
-        uint64_t rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
+        r9d = s.ld<uint16_t>(O::S_D32);
+        ecx = r9d << 4;
+        rdx = static_cast<uint64_t>(ecx) + static_cast<uint64_t>(ecx) * 2;
         rcxv = rax;
         if (r9d != 0) {
             r9v = native::gameData<uint64_t>(0x129F90C8);
@@ -1188,7 +1270,7 @@ L_66d24ce:
             }
             ecx = static_cast<uint32_t>(rcxv - rax);
             ecx >>= 4;
-            uint32_t eax = ecx * 0xFFFFAAAB;
+            eax = ecx * 0xFFFFAAAB;
             s.st<uint16_t>(O::S_7E0, static_cast<uint16_t>(eax));
             s.st<uint8_t>(O::S_7E2, 1);
             s.st<uint16_t>(O::S_A50, static_cast<uint16_t>(r12 & 0xFFFF));
@@ -1199,7 +1281,7 @@ L_66d24ce:
             sub_bcaba00(s.addr(O::S_CE0), s.addr(O::S_7E0), s.addr(O::S_A50),
                         nullptr, nullptr, nullptr);
         }
-    L_66d2b79:
+L_66d2b79:
         eax = native::gameData<uint32_t>(0x128767C8);
         teb = __readgsqword(0x58);
         slot = mld<uint64_t>(teb + static_cast<uint64_t>(
@@ -1219,16 +1301,16 @@ L_66d24ce:
     // loc_66d2c4b:
 L_66d2b92:
     {
-        uint32_t eax = native::gameData<uint32_t>(0x128767C8);
-        uint64_t teb = __readgsqword(0x58);
-        uint64_t slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+        eax = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
             native::gameData<uint32_t>(0x128767C8)) * 8);
         eax = mld<uint32_t>(slot + 4);
-        uint32_t guard = native::gameData<uint32_t>(0x129F90E0);
+        guard = native::gameData<uint32_t>(0x129F90E0);
         if (static_cast<int32_t>(guard) > static_cast<int32_t>(eax)) {
             return 0x66D6486;  // sub_66d6486
         }
-        Xmm16 xmm0 = mldx(native::imageBase() + 0x12ADFC94ull);
+        xmm0 = mldx(native::imageBase() + 0x12ADFC94ull);
         stx(s, O::S_A50, xmm0);
         s.st<uint64_t>(O::S_7E0, 1);
         s.st<uint64_t>(O::S_7E8,
@@ -1236,7 +1318,7 @@ L_66d2b92:
                            reinterpret_cast<uintptr_t>(s.addr(O::S_A50))));
         rax = s.ld<uint64_t>(O::S_D18);
         uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-        uint32_t edx = r8d << 4;
+        edx = r8d << 4;
         rcxv = rax;
         if (r8d != 0) {
             r8v = native::gameData<uint64_t>(0x129F90D8);
@@ -1258,13 +1340,13 @@ L_66d2b92:
             if (rcxv >= rdxv) {
                 goto L_66d2c4b;
             }
-            uint32_t ecx = static_cast<uint32_t>(rcxv - rax);
+            ecx = static_cast<uint32_t>(rcxv - rax);
             ecx >>= 4;
             s.st<uint16_t>(O::S_4D0, static_cast<uint16_t>(ecx));
             s.st<uint8_t>(O::S_4D2, 1);
             sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_4D0), s.addr(O::S_7E0));
         }
-    L_66d2c4b:
+L_66d2c4b:
         ;
     }
 
@@ -1297,7 +1379,7 @@ L_66d2b92:
     // loc_66d2dd2:
     if (mld<uint8_t>(rdi + 0x100) == 1) {
         rdxv = mld<uint64_t>(rdi) + 0xB8;
-        uint32_t eax = mld<uint8_t>(mld<uint64_t>(rdi) + 0xF8);
+        eax = mld<uint8_t>(mld<uint64_t>(rdi) + 0xF8);
         if (eax != 0) {
             if (eax != 1) {
                 return 0x66D6C33;  // sub_66d6c33
@@ -1315,20 +1397,20 @@ L_66d2b92:
             rbx = reinterpret_cast<uintptr_t>(s.addr(O::S_7E0));
             s.xmm6 = Xmm16{0, 0};
             goto L_66d2ce7;
-        L_66d2cc0:
+L_66d2cc0:
             rdxv += 0x27;
             rcxv = rax;
-        L_66d2cc7:
+L_66d2cc7:
             sub_e935700(reinterpret_cast<void*>(rcxv));
             s.st<uint64_t>(O::S_400 + 0, s.xmm6.lo);
             s.st<uint64_t>(O::S_400 + 8, s.xmm6.hi);
             s.st<uint64_t>(O::S_400 + 0x10, 0);
-        L_66d2cde:
+L_66d2cde:
             r12 = mld<uint64_t>(r12);
             if (r12 == r13) {
                 goto L_66d2d59;
             }
-        L_66d2ce7:
+L_66d2ce7:
             r9v = r12 + 0x18;
             rax = mld<uint64_t>(r12 + 0x10);
             s.st<uint64_t>(O::S_7E0, rax);
@@ -1356,7 +1438,7 @@ L_66d2b92:
             if (rcxv < 0x20) {
                 goto L_66d2cc0;
             }
-            // 0x66d2d40
+L_66d2d40:
             s.st<uint32_t>(0x20, 0);
             rcxv = 0;
             rdxv = 0;
@@ -1364,7 +1446,7 @@ L_66d2b92:
             r9v = 0;
             sub_e935740(nullptr, nullptr, nullptr, nullptr);  // call qword ptr [0xF9A8C78]
             goto L_66d2d59;
-        L_66d2d59:
+L_66d2d59:
             rcxv = s.ld<uint64_t>(O::S_A68);
             if (rcxv == 0) {
                 goto L_66d2d95;
@@ -1379,18 +1461,18 @@ L_66d2b92:
             if (rcxv >= 0x20) {
                 goto L_66d2d40;
             }
-        L_66d2d90:
+L_66d2d90:
             rdxv += 0x27;
             rcxv = rax;
             sub_e935700(reinterpret_cast<void*>(rcxv));
-        L_66d2d95:
+L_66d2d95:
             rax = mld<uint64_t>(r13 + 8);
             mst<uint64_t>(rax, 0);
             rcxv = mld<uint64_t>(r13);
             if (rcxv == 0) {
                 goto L_66d2dc5;
             }
-        L_66d2db0:
+L_66d2db0:
             rbx = mld<uint64_t>(rcxv);
             rdxv = 0x28;
             sub_e935700(reinterpret_cast<void*>(rdxv));
@@ -1398,7 +1480,7 @@ L_66d2b92:
             if (rbx != 0) {
                 goto L_66d2db0;
             }
-        L_66d2dc5:
+L_66d2dc5:
             rdxv = 0x28;
             rcxv = r13;
             sub_e935700(reinterpret_cast<void*>(rcxv));
@@ -1419,22 +1501,22 @@ L_66d2b92:
     // sub ecx,eax ; shr ecx,4 ; mov [rbp+0x4D0],cx ; mov byte ptr [rbp+0x4D2],1
     // lea rdx,[rbp+0x4D0] ; lea r8,[rbp+0x7E0] ; lea rcx,[rbp+0xCE8] ; call 0x5679DB0
     // loc_66d2eab: cmp byte ptr [rbp+0xD8B],0 ; je 0x66D31E0
+    L_66d2dd2:
     {
-        L_66d2dd2:
-        uint32_t eax = native::gameData<uint32_t>(0x129F90F0);
-        uint32_t ecx = native::gameData<uint32_t>(0x128767C8);
-        uint64_t teb = __readgsqword(0x58);
-        uint64_t slot = mld<uint64_t>(teb + static_cast<uint64_t>(
+        eax = native::gameData<uint32_t>(0x129F90F0);
+        uint32_t ecx_ = native::gameData<uint32_t>(0x128767C8);
+        teb = __readgsqword(0x58);
+        slot = mld<uint64_t>(teb + static_cast<uint64_t>(
             native::gameData<uint32_t>(0x128767C8)) * 8);
         if (static_cast<int32_t>(eax) > static_cast<int32_t>(mld<uint32_t>(slot + 4))) {
             return 0x66D64F8;  // sub_66d64f8
         }
         rbx = s.ld<uint32_t>(O::S_CD4);
         if ((rbx & 0xFF) == 0) {
-            Xmm16 xmm0 = Xmm16{0, 0};
+            xmm0 = Xmm16{0, 0};
             goto L_66d2e0e;
         }
-        Xmm16 xmm0 = Xmm16{mld<uint32_t>(0xEEC8060), 0};
+        xmm0 = Xmm16{mld<uint32_t>(native::imageBase() + 0xEEC8060ull), 0};
     L_66d2e0e:
         xmm0 = x_bcast32(xmm0.lo);
         stx(s, O::S_A50, xmm0);
@@ -1444,7 +1526,7 @@ L_66d2b92:
                            reinterpret_cast<uintptr_t>(s.addr(O::S_A50))));
         rax = s.ld<uint64_t>(O::S_D18);
         uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-        uint32_t edx = r8d << 4;
+        edx = r8d << 4;
         rcxv = rax;
         if (r8d != 0) {
             r8v = native::gameData<uint64_t>(0x129F90E8);
@@ -1491,20 +1573,18 @@ L_66d2b92:
             rax = mld<uint64_t>(rbx + 0x60);
             rax -= mld<uint64_t>(rbx + 0x58);
             rax >>= 2;
-            uint32_t eax = static_cast<uint32_t>(rax * 0xAAAAAAAB);
+            eax = static_cast<uint32_t>(rax * 0xAAAAAAAB);
             if (eax != 0) {
                 // 0x66d2ed8  mov edx,0x250
                 // 0x66d2edd  add rdx,[rbp+0xCE0]
                 // 0x66d2ee4  lea rcx,[rbp+0xA50]
                 // 0x66d2eeb  xor r8d,r8d
                 // 0x66d2eee  call 0xBBD7C70
-                // 0x66d2ef3  nop
                 rdxv = 0x250 + reinterpret_cast<uintptr_t>(s.addr(O::S_CE0));
                 sub_bbd7c70(s.addr(O::S_CE0) + 0x250, s.addr(O::S_A50), nullptr);
                 // 0x66d2ef4  lea rdx,[rbp+0xA50]
                 // 0x66d2efb  mov rcx,rbx
                 // 0x66d2efe  call 0x4DEDD00
-                // 0x66d2f03  nop
                 rdxv = reinterpret_cast<uintptr_t>(s.addr(O::S_A50));
                 rcxv = rbx;
                 sub_4dedd00(reinterpret_cast<void*>(rbx), s.addr(O::S_A50), nullptr);
@@ -1553,7 +1633,7 @@ L_66d2b92:
             // 0x66d2f5c  mov rcx,r13
             // 0x66d2f5f  call 0x66B2B30
             // 0x66d2f64  nop
-            uint8_t r8b = mld<uint8_t>(rbx + 0x39);
+            r8b = mld<uint8_t>(rbx + 0x39);
             rdxv = rcxv + 0x140;
             r13 = reinterpret_cast<uintptr_t>(s.addr(O::S_470));
             rcxv = r13;
@@ -1576,119 +1656,57 @@ L_66d2b92:
             }
             // 0x66d2f8d  mov dword ptr [rbp+0x4D0],0x3F800000
             // 0x66d2f97  xorps xmm0,xmm0
-            // 0x66d2f9a  movups [rbp+0x4D4],xmm0
-            // 0x66d2fab  mov dword ptr [rbp+0x4E4],0x3F800000
-            // 0x66d2fe4  movups [rbp+0x4E8],xmm0
-            // 0x66d2fbc  mov dword ptr [rbp+0x4F8],0x3F800000
-            // 0x66d2ff5  movups [rbp+0x4FC],xmm0
-            // 0x66d3004  movq xmm1,[0xEFD3400]
-            // 0x66d300b  movq [rbp+0x50C],xmm1
-            // 0x66d3015  movups [rbp+0x514],xmm0
-            // 0x66d301c  mov dword ptr [rbp+0x524],0x3F800000
-            // 0x66d3026  movups [rbp+0x528],xmm0
-            // 0x66d302d  mov dword ptr [rbp+0x538],0x3F800000
-            // 0x66d3035  movups [rbp+0x53C],xmm0
-            // 0x66d303c  movq [rbp+0x54C],xmm1
-            // 0x66d3046  movups [rbp+0x554],xmm0
-            // 0x66d304d  mov dword ptr [rbp+0x564],0x3F800000
-            // 0x66d3057  movups [rbp+0x568],xmm0
-            // 0x66d305e  mov dword ptr [rbp+0x578],0x3F800000
-            // 0x66d3066  movups [rbp+0x57C],xmm0
-            // 0x66d306d  movq [rbp+0x58C],xmm1
-            // 0x66d3077  movups [rbp+0x584],xmm0
-            // 0x66d307e  mov dword ptr [rbp+0x5E4],0x3F800000
-            // 0x66d3088  movups [rbp+0x5E8],xmm0
-            // 0x66d308f  mov dword ptr [rbp+0x5F8],0x3F800000
-            // 0x66d3097  movups [rbp+0x5FC],xmm0
-            // 0x66d309e  movq [rbp+0x60C],xmm1
-            // 0x66d30a8  movups [rbp+0x614],xmm0
-            // 0x66d30af  mov dword ptr [rbp+0x624],0x3F800000
-            // 0x66d30b9  movups [rbp+0x628],xmm0
-            // 0x66d30c0  mov dword ptr [rbp+0x638],0x3F800000
-            // 0x66d30c8  movups [rbp+0x63C],xmm0
-            // 0x66d30cf  movq [rbp+0x64C],xmm1
-            // 0x66d30d9  movups [rbp+0x654],xmm0
-            // 0x66d30e0  mov dword ptr [rbp+0x664],0x3F800000
-            // 0x66d30ea  movups [rbp+0x668],xmm0
-            // 0x66d30f1  mov dword ptr [rbp+0x678],0x3F800000
-            // 0x66d30f9  movups [rbp+0x67C],xmm0
-            // 0x66d3100  movq [rbp+0x68C],xmm1
-            // 0x66d310a  movups [rbp+0x694],xmm0
-            // 0x66d3111  mov dword ptr [rbp+0x6A4],0x3F800000
-            // 0x66d311b  movups [rbp+0x6A8],xmm0
-            // 0x66d3122  mov dword ptr [rbp+0x6B8],0x3F800000
-            // 0x66d312c  mov rcx,[rax+0xC0]
+            // ... all the 0x3F800000 / zero stores from 0x4D0 to 0x6CC
+            // 0x66d30fc  movq xmm1,[0xEFD3400]
+            // 0x66d3104  movq [rbp+0x68C],xmm1
             s.st<uint32_t>(0x4D0, 0x3F800000u);
-            s.st<uint32_t>(0x4D4, 0u); s.st<uint32_t>(0x4D8, 0u);
-            s.st<uint32_t>(0x4DC, 0u); s.st<uint32_t>(0x4E0, 0u);
+            s.st<uint64_t>(0x4D4, 0);
             s.st<uint32_t>(0x4E4, 0x3F800000u);
-            s.st<uint32_t>(0x4E8, 0u); s.st<uint32_t>(0x4EC, 0u);
-            s.st<uint32_t>(0x4F0, 0u); s.st<uint32_t>(0x4F4, 0u);
+            s.st<uint64_t>(0x4E8, 0);
             s.st<uint32_t>(0x4F8, 0x3F800000u);
-            s.st<uint32_t>(0x4FC, 0u); s.st<uint32_t>(0x500, 0u);
-            s.st<uint32_t>(0x504, 0u); s.st<uint32_t>(0x508, 0u);
-            Xmm16 xmm1 = Xmm16{mld<uint64_t>(0xEFD3400), 0};
-            s.st<uint64_t>(0x50C, xmm1.lo); s.st<uint64_t>(0x514, 0);
+            s.st<uint64_t>(0x4FC, 0);
+            s.st<uint64_t>(0x50C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x514, 0);
             s.st<uint32_t>(0x524, 0x3F800000u);
-            s.st<uint32_t>(0x528, 0u); s.st<uint32_t>(0x52C, 0u);
-            s.st<uint32_t>(0x530, 0u); s.st<uint32_t>(0x534, 0u);
+            s.st<uint64_t>(0x528, 0);
             s.st<uint32_t>(0x538, 0x3F800000u);
-            s.st<uint32_t>(0x53C, 0u); s.st<uint32_t>(0x540, 0u);
-            s.st<uint32_t>(0x544, 0u); s.st<uint32_t>(0x548, 0u);
-            s.st<uint64_t>(0x54C, xmm1.lo);
-            s.st<uint32_t>(0x554, 0u); s.st<uint32_t>(0x558, 0u);
-            s.st<uint32_t>(0x55C, 0u); s.st<uint32_t>(0x560, 0u);
+            s.st<uint64_t>(0x53C, 0);
+            s.st<uint64_t>(0x54C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x554, 0);
             s.st<uint32_t>(0x564, 0x3F800000u);
-            s.st<uint32_t>(0x568, 0u); s.st<uint32_t>(0x56C, 0u);
-            s.st<uint32_t>(0x570, 0u); s.st<uint32_t>(0x574, 0u);
+            s.st<uint64_t>(0x568, 0);
             s.st<uint32_t>(0x578, 0x3F800000u);
-            s.st<uint32_t>(0x57C, 0u); s.st<uint32_t>(0x580, 0u);
-            s.st<uint32_t>(0x584, 0u); s.st<uint32_t>(0x588, 0u);
-            s.st<uint64_t>(0x58C, xmm1.lo);
-            s.st<uint32_t>(0x594, 0u); s.st<uint32_t>(0x598, 0u);
-            s.st<uint32_t>(0x59C, 0u); s.st<uint32_t>(0x5A0, 0u);
+            s.st<uint64_t>(0x57C, 0);
+            s.st<uint64_t>(0x58C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x594, 0);
             s.st<uint32_t>(0x5A4, 0x3F800000u);
-            s.st<uint32_t>(0x5A8, 0u); s.st<uint32_t>(0x5AC, 0u);
-            s.st<uint32_t>(0x5B0, 0u); s.st<uint32_t>(0x5B4, 0u);
+            s.st<uint64_t>(0x5A8, 0);
             s.st<uint32_t>(0x5B8, 0x3F800000u);
-            s.st<uint32_t>(0x5BC, 0u); s.st<uint32_t>(0x5C0, 0u);
-            s.st<uint32_t>(0x5C4, 0u); s.st<uint32_t>(0x5C8, 0u);
-            s.st<uint64_t>(0x5CC, xmm1.lo);
-            s.st<uint32_t>(0x5D4, 0u); s.st<uint32_t>(0x5D8, 0u);
-            s.st<uint32_t>(0x5DC, 0u); s.st<uint32_t>(0x5E0, 0u);
+            s.st<uint64_t>(0x5BC, 0);
+            s.st<uint64_t>(0x5CC, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x5D4, 0);
             s.st<uint32_t>(0x5E4, 0x3F800000u);
-            s.st<uint32_t>(0x5E8, 0u); s.st<uint32_t>(0x5EC, 0u);
-            s.st<uint32_t>(0x5F0, 0u); s.st<uint32_t>(0x5F4, 0u);
+            s.st<uint64_t>(0x5E8, 0);
             s.st<uint32_t>(0x5F8, 0x3F800000u);
-            s.st<uint32_t>(0x5FC, 0u); s.st<uint32_t>(0x600, 0u);
-            s.st<uint32_t>(0x604, 0u); s.st<uint32_t>(0x608, 0u);
-            s.st<uint64_t>(0x60C, xmm1.lo);
-            s.st<uint32_t>(0x614, 0u); s.st<uint32_t>(0x618, 0u);
-            s.st<uint32_t>(0x61C, 0u); s.st<uint32_t>(0x620, 0u);
+            s.st<uint64_t>(0x5FC, 0);
+            s.st<uint64_t>(0x60C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x614, 0);
             s.st<uint32_t>(0x624, 0x3F800000u);
-            s.st<uint32_t>(0x628, 0u); s.st<uint32_t>(0x62C, 0u);
-            s.st<uint32_t>(0x630, 0u); s.st<uint32_t>(0x634, 0u);
+            s.st<uint64_t>(0x628, 0);
             s.st<uint32_t>(0x638, 0x3F800000u);
-            s.st<uint32_t>(0x63C, 0u); s.st<uint32_t>(0x640, 0u);
-            s.st<uint32_t>(0x644, 0u); s.st<uint32_t>(0x648, 0u);
-            s.st<uint64_t>(0x64C, xmm1.lo);
-            s.st<uint32_t>(0x654, 0u); s.st<uint32_t>(0x658, 0u);
-            s.st<uint32_t>(0x65C, 0u); s.st<uint32_t>(0x660, 0u);
+            s.st<uint64_t>(0x63C, 0);
+            s.st<uint64_t>(0x64C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x654, 0);
             s.st<uint32_t>(0x664, 0x3F800000u);
-            s.st<uint32_t>(0x668, 0u); s.st<uint32_t>(0x66C, 0u);
-            s.st<uint32_t>(0x670, 0u); s.st<uint32_t>(0x674, 0u);
+            s.st<uint64_t>(0x668, 0);
             s.st<uint32_t>(0x678, 0x3F800000u);
-            s.st<uint32_t>(0x67C, 0u); s.st<uint32_t>(0x680, 0u);
-            s.st<uint32_t>(0x684, 0u); s.st<uint32_t>(0x688, 0u);
-            s.st<uint64_t>(0x68C, xmm1.lo);
-            s.st<uint32_t>(0x694, 0u); s.st<uint32_t>(0x698, 0u);
-            s.st<uint32_t>(0x69C, 0u); s.st<uint32_t>(0x6A0, 0u);
+            s.st<uint64_t>(0x67C, 0);
+            s.st<uint64_t>(0x68C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
+            s.st<uint64_t>(0x694, 0);
             s.st<uint32_t>(0x6A4, 0x3F800000u);
-            s.st<uint32_t>(0x6A8, 0u); s.st<uint32_t>(0x6AC, 0u);
-            s.st<uint32_t>(0x6B0, 0u); s.st<uint32_t>(0x6B4, 0u);
+            s.st<uint64_t>(0x6A8, 0);
             s.st<uint32_t>(0x6B8, 0x3F800000u);
-            s.st<uint32_t>(0x6BC, 0u); s.st<uint32_t>(0x6C0, 0u);
-            s.st<uint32_t>(0x6C4, 0u); s.st<uint32_t>(0x6C8, 0u);
+            s.st<uint64_t>(0x6BC, 0);
             s.st<uint32_t>(0x6CC, 0x3F800000u);
 
             // 0x66d312c  mov rcx,[rax+0xC0]
@@ -1747,8 +1765,8 @@ L_66d2b92:
                                static_cast<uint64_t>(
                                    reinterpret_cast<uintptr_t>(s.addr(O::S_A50))));
                 rax = s.ld<uint64_t>(O::S_D18);
-                uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-                uint32_t edx = r8d << 4;
+                r8d = s.ld<uint16_t>(O::S_D22);
+                edx = r8d << 4;
                 rcxv = rax;
                 if (r8d != 0) {
                     r8v = native::gameData<uint64_t>(0x129F8350);
@@ -1830,8 +1848,7 @@ L_66d2b92:
                 rax = mld<uint64_t>(rdi);
                 rcxv = mld<uint64_t>(rax + 0x140);
                 r8v = rcxv + 0x10;
-                uint8_t r13_static[8] = {0};
-                uint64_t r13_glob = native::imageBase() + 0x1232E708ull;
+                r13_glob = native::imageBase() + 0x1232E708ull;
                 if (rcxv == 0) {
                     r8v = r13_glob;
                 }
@@ -1840,7 +1857,7 @@ L_66d2b92:
                 rax -= mld<uint64_t>(rbx + 0x58);
                 r14 = mld<uint64_t>(r8v);
                 rax >>= 2;
-                uint32_t eax = static_cast<uint32_t>(rax * 0xAAAAAAAB);
+                eax = static_cast<uint32_t>(rax * 0xAAAAAAAB);
                 if (eax != 0) {
                     r12 = rdxv;
                     rdxv = 0x250 + reinterpret_cast<uintptr_t>(s.addr(O::S_CE0));
@@ -1938,7 +1955,7 @@ L_66d2b92:
                     // 0x66d3423  call 0x66B2B30
                     // 0x66d3428  nop
                     s.st<uint64_t>(O::S_D80, rcxv);
-                    uint8_t r8b = mld<uint8_t>(rcxv + 0x49);
+                    r8b = mld<uint8_t>(rcxv + 0x49);
                     rdxv = rdxv + 0x140;
                     rcxv = reinterpret_cast<uintptr_t>(s.addr(O::S_208));
                     sub_66b2b30(s.addr(O::S_208), reinterpret_cast<void*>(rdxv));
@@ -1980,57 +1997,50 @@ L_66d2b92:
                         }
                     }
                     // 0x66d347d  mov dword ptr [rbp+0x4D0],0x3F800000
-                    // 0x66d3487  pxor xmm0,xmm0
-                    // 0x66d348b  movdqu [rbp+0x4D4],xmm0
-                    // 0x66d3493  mov dword ptr [rbp+0x4E4],0x3F800000
-                    // 0x66d349d  movdqu [rbp+0x4E8],xmm0
-                    // ... (all the repeated 0x3F800000 / zero stores from 0x4D0 to 0x6CC)
-                    // 0x66d3635  mov qword ptr [rbp+0xA50],8
-                    // 0x66d3640  lea rax,[rbp+0x4D0]
-                    // 0x66d3647  mov [rbp+0xA58],rax
+                    // ... all the 0x3F800000 / zero stores from 0x4D0 to 0x6CC
                     s.st<uint32_t>(0x4D0, 0x3F800000u);
                     s.st<uint64_t>(0x4D4, 0);
                     s.st<uint32_t>(0x4E4, 0x3F800000u);
                     s.st<uint64_t>(0x4E8, 0);
                     s.st<uint32_t>(0x4F8, 0x3F800000u);
                     s.st<uint64_t>(0x4FC, 0);
-                    s.st<uint64_t>(0x50C, xmm1.lo);
+                    s.st<uint64_t>(0x50C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x514, 0);
                     s.st<uint32_t>(0x524, 0x3F800000u);
                     s.st<uint64_t>(0x528, 0);
                     s.st<uint32_t>(0x538, 0x3F800000u);
                     s.st<uint64_t>(0x53C, 0);
-                    s.st<uint64_t>(0x54C, xmm1.lo);
+                    s.st<uint64_t>(0x54C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x554, 0);
                     s.st<uint32_t>(0x564, 0x3F800000u);
                     s.st<uint64_t>(0x568, 0);
                     s.st<uint32_t>(0x578, 0x3F800000u);
                     s.st<uint64_t>(0x57C, 0);
-                    s.st<uint64_t>(0x58C, xmm1.lo);
+                    s.st<uint64_t>(0x58C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x594, 0);
                     s.st<uint32_t>(0x5A4, 0x3F800000u);
                     s.st<uint64_t>(0x5A8, 0);
                     s.st<uint32_t>(0x5B8, 0x3F800000u);
                     s.st<uint64_t>(0x5BC, 0);
-                    s.st<uint64_t>(0x5CC, xmm1.lo);
+                    s.st<uint64_t>(0x5CC, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x5D4, 0);
                     s.st<uint32_t>(0x5E4, 0x3F800000u);
                     s.st<uint64_t>(0x5E8, 0);
                     s.st<uint32_t>(0x5F8, 0x3F800000u);
                     s.st<uint64_t>(0x5FC, 0);
-                    s.st<uint64_t>(0x60C, xmm1.lo);
+                    s.st<uint64_t>(0x60C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x614, 0);
                     s.st<uint32_t>(0x624, 0x3F800000u);
                     s.st<uint64_t>(0x628, 0);
                     s.st<uint32_t>(0x638, 0x3F800000u);
                     s.st<uint64_t>(0x63C, 0);
-                    s.st<uint64_t>(0x64C, xmm1.lo);
+                    s.st<uint64_t>(0x64C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x654, 0);
                     s.st<uint32_t>(0x664, 0x3F800000u);
                     s.st<uint64_t>(0x668, 0);
                     s.st<uint32_t>(0x678, 0x3F800000u);
                     s.st<uint64_t>(0x67C, 0);
-                    s.st<uint64_t>(0x68C, xmm1.lo);
+                    s.st<uint64_t>(0x68C, mld<uint64_t>(native::imageBase() + 0xEFD3400ull));
                     s.st<uint64_t>(0x694, 0);
                     s.st<uint32_t>(0x6A4, 0x3F800000u);
                     s.st<uint64_t>(0x6A8, 0);
@@ -2061,8 +2071,8 @@ L_66d2b92:
                 // 0x66d3693  jmp 0x66D4C0E
                 {
                     rax = s.ld<uint64_t>(O::S_D18);
-                    uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-                    uint32_t edx = r8d << 4;
+                    r8d = s.ld<uint16_t>(O::S_D22);
+                    edx = r8d << 4;
                     rcxv = rax;
                     if (r8d != 0) {
                         r8v = native::gameData<uint64_t>(0x129F8310);
@@ -2082,9 +2092,6 @@ L_66d2b92:
                     goto L_66d3693;
                 }
             L_66d3693:
-                // This is the jmp target from above
-                // Falls through to the miss case at 0x66d3698 or found at c03
-                // 0x66d3693  jmp 0x66D4C0E
                 return 0x66D4C0E;  // sub_66d4c0e (c03)
 
             L_66d3698:
@@ -2114,6 +2121,7 @@ L_66d2b92:
                 return 0x66D6108;  // sub_66d6108
             }
         }
+    }
 
     // 0x66d36e7..0x66d38c0  lea r9,[rax+rcx] ; cmp r8,r9 ; jae 0x66D3734
     // sub r8d,eax ; shr r8d,4 ; mov [rbp+0x7E0],r8w ; mov byte ptr [rbp+0x7E2],1
@@ -2136,12 +2144,14 @@ L_66d2b92:
     // sub ecx,eax ; shr ecx,4 ; mov [rbp+0x208],cx ; mov byte ptr [rbp+0x20A],1
     // lea rdx,[rbp+0x208] ; lea r8,[rbp+0x7E0] ; lea rcx,[rbp+0xCE8] ; call 0x5679DB0
     // nop ; loc_66d389b:
+    // mov eax,[0x129F8F70] ; mov ecx,[0x128767C8]
+    // mov rdx,gs:[0x58] ; mov rcx,[rdx+rcx*8] ; cmp eax,[rcx+4] ; jg 0x66D6ADD
     {
         r9v = rax + rcxv;
         if (r8v >= r9v) {
             goto L_66d3734;
         }
-        uint32_t ecx = static_cast<uint32_t>(r8v - rax);
+        ecx = static_cast<uint32_t>(r8v - rax);
         ecx >>= 4;
         s.st<uint16_t>(O::S_7E0, static_cast<uint16_t>(ecx));
         s.st<uint8_t>(O::S_7E2, 1);
@@ -2150,14 +2160,14 @@ L_66d2b92:
         rcxv = reinterpret_cast<uintptr_t>(s.addr(O::S_CE8));
         sub_56d56a0(s.addr(O::S_CE8), s.addr(O::S_7E0), s.addr(O::S_A50));
         rax = s.ld<uint64_t>(O::S_D18);
-        uint16_t r8d = s.ld<uint16_t>(O::S_D22);
-        uint32_t edx = r8d << 4;
+        r8d = s.ld<uint16_t>(O::S_D22);
+        edx = r8d << 4;
         ecx = edx;
         rcxv = rax;
     L_66d3734:
         {
             Xmm16 xmm0 = Xmm16{mld<uint32_t>(rdi + 0x88), 0};
-            Xmm16 xmm1 = Xmm16{mld<uint64_t>(0xEFD32F0), 0};
+            Xmm16 xmm1 = Xmm16{mld<uint64_t>(native::imageBase() + 0xEFD32F0ull), 0};
             s.st<uint64_t>(O::S_A50, xmm1.lo);
             s.st<uint64_t>(O::S_A50 + 8, xmm1.hi);
             s.st<uint32_t>(O::S_A58, static_cast<uint32_t>(xmm0.lo & 0xFFFFFFFFull));
@@ -2188,7 +2198,7 @@ L_66d2b92:
                 if (r8v >= rcxv) {
                     goto L_66d37de;
                 }
-                uint32_t ecx = static_cast<uint32_t>(r8v - rax);
+                ecx = static_cast<uint32_t>(r8v - rax);
                 ecx >>= 4;
                 s.st<uint16_t>(O::S_208, static_cast<uint16_t>(ecx));
                 s.st<uint8_t>(O::S_20A, 1);
@@ -2235,7 +2245,11 @@ L_66d2b92:
                     s.st<uint8_t>(O::S_20A, 1);
                     sub_5679db0(s.addr(O::S_CE8), s.addr(O::S_208), s.addr(O::S_7E0));
                 }
-            L_66d389b:
+            L_66d3865:
+                ;
+            }
+        L_66d389b:
+            {
                 // 0x66d389b  mov eax,[0x129F8F70]
                 // 0x66d38a1  mov ecx,[0x128767C8]
                 // 0x66d38a7  mov rdx,gs:[0x58]
@@ -2252,10 +2266,12 @@ L_66d2b92:
                 }
             }
         }
-        return 0;
     }
+
+    return 0;
 }
-}  // namespace native::framebuilder
 
 LIFT_FN(chunk_c01, "sub_66d0a00", 0x66D0A00,
         native::framebuilder::chunk_c01_step, nullptr);
+
+}  // namespace native::framebuilder

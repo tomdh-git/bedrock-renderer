@@ -1355,7 +1355,7 @@ namespace framebuilder {
 
 using namespace native;
 
-static inline void sub_661a770_c00_step(ChunkState_661a770_c00& s, C00Entry entry) {
+static inline uintptr_t sub_661a770_c00_step(ChunkState_661a770_c00& s, C00Entry entry) {
     const uintptr_t base = imageBase();
     const uintptr_t rbp = s.rbp;
     const uintptr_t rsp = rbp - 0x80;
@@ -1389,13 +1389,13 @@ L_661a770: // push rbp ; push r15 ; push r14 ; push r13 ; push r12 ; push rsi ; 
     rbx = rcx;                                                       // 0x661a79d  mov rbx,rcx
     r14 = q(rcx + 8);                                                // 0x661a7a0  mov r14,[rcx+8]
     rdi = q(r14 + 0x10);                                             // 0x661a7a4  mov rdi,[r14+0x10]
-    if (q(r14 + 0x18) < 0x10) goto L_661a7af;                        // 0x661a7a8  cmp qword ptr [r14+0x18],0x10 ; jb 0x661A7B2
+    if (q(r14 + 0x18) < 0x10) goto L_661a7b2;                        // 0x661a7a8  cmp qword ptr [r14+0x18],0x10 ; jb 0x661A7B2
     r14 = q(r14);                                                    // 0x661a7af  mov r14,[r14]
 L_661a7b2: // loc_661a7b2:
     r12 = q(rbx);                                                    // 0x661a7b2  mov r12,[rbx]
     // xorps xmm0,xmm0 ; movaps [rbp+0x1C0],xmm0
     q(rbp + kFrame_661a770_c00_slot1C0) = 0;                         // 0x661a7b8  movaps [rbp+0x1C0],xmm0
-    if ((int64_t)rdi < 0) goto L_661dbbe;                            // 0x661a7bf  test rdi,rdi ; js 0x661DBBE
+    if ((int64_t)rdi < 0) return 0x661DBBE;                            // 0x661a7bf  test rdi,rdi ; js 0x661DBBE
     q(rbp + kFrame_661a770_c00_slot198) = r12;                       // 0x661a7cc  mov [rbp+0x198],r12
     if (rdi >= 0x10) goto L_661a7e3;                                 // 0x661a7c8  cmp rdi,0x10 ; jae short 0x661A7E3
     r15 = rbp + kFrame_661a770_c00_slot1C0;                          // 0x661a7d5  lea r15,[rbp+0x1C0]
@@ -1404,14 +1404,14 @@ L_661a7b2: // loc_661a7b2:
 L_661a7e3: // loc_661a7e3:
     rdx = rdi | 0xF;                                                 // 0x661a7e3..0x661a7e6  mov rdx,rdi ; or rdx,0xF
     rsi = (rdx >= 0x17) ? rdx : (uintptr_t)0x16;                    // 0x661a7ea..0x661a7f3  cmp rdx,0x17 ; mov esi,0x16 ; cmovae rsi,rdx
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661a7f7  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661a7f7  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661a7fe  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661a801  mov rax,[rax+8]
     if (rdx < 0xFFF) goto L_661a835;                                 // 0x661a805  cmp rdx,0xFFF ; jb short 0x661A835
     r15 = rsi + 0x28;                                                // 0x661a80e  lea r15,[rsi+0x28]
     rdx = r15;                                                       // 0x661a812  mov rdx,r15
-    rax = reinterpret_cast<uintptr_t>(reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661a815  call qword ptr [0xF99FFA0]
-    if (rax == 0) goto L_661daa4;                                    // 0x661a81b  test rax,rax ; je 0x661DAA4
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661a815  call qword ptr [0xF99FFA0]
+    if (rax == 0) return 0x661DAA4;                                    // 0x661a81b  test rax,rax ; je 0x661DAA4
     r15 = rax;                                                       // 0x661a824  mov r15,rax
     r15 = (r15 + 0x27) & 0xFFFFFFFFFFFFFFE0ull;                      // 0x661a827..0x661a82b  add r15,0x27 ; and r15,0xFFFFFFFFFFFFFFE0
     q(r15 - 8) = rax;                                                // 0x661a82f  mov [r15-8],rax
@@ -1419,9 +1419,9 @@ L_661a7e3: // loc_661a7e3:
 L_661a835: // loc_661a835:
     r12 = rsi + 1;                                                   // 0x661a835  lea r12,[rsi+1]
     rdx = r12;                                                       // 0x661a839  mov rdx,r12
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661a83c  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661a83c  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661a842  mov r15,rax
-    if (rax == 0) goto L_661dab7;                                    // 0x661a845  test rax,rax ; je 0x661DAB7
+    if (rax == 0) return 0x661DAB7;                                    // 0x661a845  test rax,rax ; je 0x661DAB7
 L_661a84e: // loc_661a84e:
     q(rbp + kFrame_661a770_c00_slot1C0) = r15;                       // 0x661a84e  mov [rbp+0x1C0],r15
     r12 = q(rbp + kFrame_661a770_c00_slot198);                       // 0x661a855  mov r12,[rbp+0x198]
@@ -1431,7 +1431,7 @@ L_661a85c: // loc_661a85c:
     rcx = r15;                                                       // 0x661a86a  mov rcx,r15
     rdx = r14;                                                       // 0x661a86d  mov rdx,r14
     r8 = rdi;                                                        // 0x661a870  mov r8,rdi
-    native::sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<uintptr_t>(r8)); // 0x661a873  call 0xEEC6EC0
+    reinterpret_cast<void*(__fastcall*)(void*, void*, uintptr_t)>(::native::gameData<void*>(0xEEC6EC0))(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8); // 0x661a873  call 0xEEC6EC0
     b(r15 + rdi) = 0;                                                // 0x661a878  mov byte ptr [r15+rdi],0
     r15 = r12 + 0x3D0;                                               // 0x661a87d  lea r15,[r12+0x3D0]
     rax = q(r12 + 0x3E8);                                            // 0x661a885  mov rax,[r12+0x3E8]
@@ -1441,7 +1441,7 @@ L_661a85c: // loc_661a85c:
     if (rdx < 0x1000) goto L_661a8c2;                                // 0x661a89a  cmp rdx,0x1000 ; jb short 0x661A8C2
     r8 = q(rcx - 8);                                                 // 0x661a8a3  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661a8a7..0x661a8ab  add rcx,... ; sub rcx,r8
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661a8ae  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661a8ae  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661a8b8  add rax,0x28
     rdx = rax;                                                       // 0x661a8bc  mov rdx,rax
     rcx = r8;                                                        // 0x661a8bf  mov rcx,r8
@@ -1458,7 +1458,7 @@ L_661a8c7: // loc_661a8c7:
     rax = q(rcx);                                                    // 0x661a8fe  mov rax,[rcx]
     rax = q(rax);                                                    // 0x661a901  mov rax,[rax]
     rdx = rbp + kFrame_661a770_c00_slotC0;                           // 0x661a904  lea rdx,[rbp+0xC0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661a90b  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661a90b  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slotF8) = rax;                        // 0x661a912  mov [rbp+0xF8],rax
     rsi = rbp + kFrame_661a770_c00_slotC0;                           // 0x661a919  lea rsi,[rbp+0xC0]
     if (rax == rsi) goto L_661a973;                                  // 0x661a920  cmp rax,rsi ; je short 0x661A973
@@ -1484,14 +1484,14 @@ L_661a973: // loc_661a973:
     rdx = rbp + kFrame_661a770_c00_slot1C0;                          // 0x661a985  lea rdx,[rbp+0x1C0]
     rcx = rax;                                                       // 0x661a98c  mov rcx,rax
     rax = r8;                                                        // 0x661a98f  mov rax,r8
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661a992  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661a992  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slot1F8) = rax;                       // 0x661a998  mov [rbp+0x1F8],rax
     rcx = q(rbp + kFrame_661a770_c00_slotF8);                        // 0x661a99f  mov rcx,[rbp+0xF8]
     if (rcx == 0) goto L_661a9ef;                                    // 0x661a9a6  test rcx,rcx ; je short 0x661A9EF
     if (rcx != rsi) { dl = 1; } else { dl = 0; }                     // 0x661a9ab  cmp rcx,rsi ; setne dl
     rax = q(rcx);                                                    // 0x661a9b1  mov rax,[rcx]
     rax = q(rax + 0x20);                                             // 0x661a9b4  mov rax,[rax+0x20]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661a9b8  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661a9b8  call qword ptr [0xF99FFA0]
     goto L_661a9d7;                                                  // 0x661a9be  jmp short 0x661A9D7
 L_661a9c0: // loc_661a9c0:
     q(rbp + kFrame_661a770_c00_slot1F8) = 0;                         // 0x661a9c0  mov qword ptr [rbp+0x1F8],0
@@ -1512,14 +1512,14 @@ L_661aa0a: // loc_661aa0a:
     rax = q(rcx);                                                    // 0x661aa0a  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661aa0d  mov rax,[rax+8]
     rdx = rbp + kFrame_661a770_c00_slotC0;                           // 0x661aa11  lea rdx,[rbp+0xC0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661aa18  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661aa18  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slotF8) = rax;                        // 0x661aa1e  mov [rbp+0xF8],rax
     rcx = q(r12 + 0x3C8);                                            // 0x661aa25  mov rcx,[r12+0x3C8]
     if (rcx == 0) goto L_661aa51;                                    // 0x661aa2d  test rcx,rcx ; je short 0x661AA51
     if (rcx != r14) dl = 1;                                          // 0x661aa32  cmp rcx,r14 ; setne dl
     rax = q(rcx);                                                    // 0x661aa38  mov rax,[rcx]
     rax = q(rax + 0x20);                                             // 0x661aa3b  mov rax,[rax+0x20]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661aa3f  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661aa3f  call qword ptr [0xF99FFA0]
 L_661aa45: // loc_661aa45:
     q(r12 + 0x3C8) = 0;                                              // 0x661aa45  mov qword ptr [r12+0x3C8],0
 L_661aa51: // loc_661aa51:
@@ -1533,14 +1533,14 @@ L_661aa73: // loc_661aa73:
     rax = q(rcx);                                                    // 0x661aa73  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661aa76  mov rax,[rax+8]
     rdx = r14;                                                       // 0x661aa7a  mov rdx,r14
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661aa7d  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661aa7d  call qword ptr [0xF99FFA0]
     q(r12 + 0x3C8) = rax;                                            // 0x661aa83  mov [r12+0x3C8],rax
     rcx = q(rbp + kFrame_661a770_c00_slot1F8);                       // 0x661aa8b  mov rcx,[rbp+0x1F8]
     if (rcx == 0) goto L_661aab5;                                    // 0x661aa92  test rcx,rcx ; je short 0x661AAB5
     if (rcx != rsi) dl = 1;                                          // 0x661aa97  cmp rcx,rsi ; setne dl
     rax = q(rcx);                                                    // 0x661aa9d  mov rax,[rcx]
     rax = q(rax + 0x20);                                             // 0x661aaa0  mov rax,[rax+0x20]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661aaa4  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661aaa4  call qword ptr [0xF99FFA0]
 L_661aaaa: // loc_661aaaa:
     q(rbp + kFrame_661a770_c00_slot1F8) = 0;                         // 0x661aaaa  mov qword ptr [rbp+0x1F8],0
 L_661aab5: // loc_661aab5:
@@ -1551,7 +1551,7 @@ L_661aac1: // loc_661aac1:
     if (rcx != rax) dl = 1;                                          // 0x661aac8  cmp rcx,rax ; setne dl
     rax = q(rcx);                                                    // 0x661aace  mov rax,[rcx]
     rax = q(rax + 0x20);                                             // 0x661aad1  mov rax,[rax+0x20]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661aad5  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661aad5  call qword ptr [0xF99FFA0]
 L_661aadb: // loc_661aadb:
     rax = q(rbx + 0x10);                                             // 0x661aadb  mov rax,[rbx+0x10]
     r14 = q(rbx + 0x18);                                             // 0x661aadf  mov r14,[rbx+0x18]
@@ -1561,7 +1561,7 @@ L_661aadb: // loc_661aadb:
     rax = q(rcx);                                                    // 0x661aaf4  mov rax,[rcx]
     rax = q(rax);                                                    // 0x661aaf7  mov rax,[rax]
     rdx = rbp;                                                       // 0x661aafa  mov rdx,rbp
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661aafd  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661aafd  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slot38) = rax;                        // 0x661ab04  mov [rbp+0x38],rax
     rbx = q(r12 + 0x20);                                             // 0x661ab08  mov rbx,[r12+0x20]
     q(rbp + kFrame_661a770_c00_slotF8) = 0;                          // 0x661ab0d  mov qword ptr [rbp+0xF8],0
@@ -1571,26 +1571,26 @@ L_661aadb: // loc_661aadb:
     rdx = rbp + kFrame_661a770_c00_slotC0;                           // 0x661ab23  lea rdx,[rbp+0xC0]
     rcx = rax;                                                       // 0x661ab2a  mov rcx,rax
     rax = r8;                                                        // 0x661ab2d  mov rax,r8
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661ab30  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661ab30  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slotF8) = rax;                        // 0x661ab37  mov [rbp+0xF8],rax
     goto L_661ab50;                                                  // 0x661ab3e  jmp short 0x661AB50
 L_661ab40: // loc_661ab40:
     rbx = q(r12 + 0x20);                                             // 0x661ab40  mov rbx,[r12+0x20]
     q(rbp + kFrame_661a770_c00_slotF8) = 0;                          // 0x661ab45  mov qword ptr [rbp+0xF8],0
 L_661ab50: // loc_661ab50:
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661ab50  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661ab50  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661ab57  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661ab5a  mov rax,[rax+8]
     rdx = 0xE8;                                                      // 0x661ab5e  mov edx,0xE8
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ab63  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ab63  call qword ptr [0xF99FFA0]
     rsi = rax;                                                       // 0x661ab6a  mov rsi,rax
-    if (rax == 0) goto L_661d9c4;                                    // 0x661ab6d  test rax,rax ; je 0x661D9C4
+    if (rax == 0) return 0x661D9C4;                                    // 0x661ab6d  test rax,rax ; je 0x661D9C4
     d(rbp + kFrame_661a770_c00_slot1C0) = 0;                         // 0x661ab76  mov dword ptr [rbp+0x1C0],0
     rdx = rbp + kFrame_661a770_c00_slot1C0;                          // 0x661ab80  lea rdx,[rbp+0x1C0]
     r8 = rbp + kFrame_661a770_c00_slot170;                           // 0x661ab87  lea r8,[rbp+0x170]
     rcx = rsi;                                                       // 0x661ab8e  mov rcx,rsi
     q(rbp + kFrame_661a770_c00_slot210) = rsi;                       // 0x661ab91  mov [rbp+0x210],rsi
-    native::sub_bcbf3e0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8)); // 0x661ab98  call 0xBCBF3E0
+    native::sub_bcbf3e0(reinterpret_cast<void*>(rcx)); // 0x661ab98  call 0xBCBF3E0
     rax = q(rbp + kFrame_661a770_c00_slot210);                       // 0x661ab9e  mov rax,[rbp+0x210]
     rcx = rax + 0x40;                                                // 0x661aba5  lea rcx,[rax+0x40]
     d(rbp + kFrame_661a770_c00_slot1C0) = 0;                         // 0x661aba9  mov dword ptr [rbp+0x1C0],0
@@ -1606,7 +1606,7 @@ L_661ab50: // loc_661ab50:
     q(rsi + 0xE0) = 0;                                               // 0x661abf7  mov qword ptr [rsi+0xE0],0
     q(rsi + 0x80) = 0; q(rsi + 0x88) = 0;                            // 0x661ac02..0x661ac09  movups [rsi+0x80],xmm0 ; [rsi+0x8C],xmm0
     rdx = 2;                                                         // 0x661ac10  mov edx,2
-    native::sub_eec5870(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661ac15  call 0xEEC5870
+    reinterpret_cast<void*(__fastcall*)(void*, uint32_t)>(::native::gameData<void*>(0xEEC5870))(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx)); // 0x661ac15  call 0xEEC5870
     rdi = q(rbx + 0x3A8);                                            // 0x661ac1a  mov rdi,[rbx+0x3A8]
     q(rbx + 0x3A8) = rsi;                                            // 0x661ac21  mov [rbx+0x3A8],rsi
     if (rdi == 0) goto L_661ac42;                                    // 0x661ac28  test rdi,rdi ; je short 0x661AC42
@@ -1622,15 +1622,15 @@ L_661ac42: // loc_661ac42:
     if (rcx != rax) dl = 1;                                          // 0x661ac5c  cmp rcx,rax ; setne dl
     rax = q(rcx);                                                    // 0x661ac62  mov rax,[rcx]
     rax = q(rax + 0x20);                                             // 0x661ac65  mov rax,[rax+0x20]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ac69  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ac69  call qword ptr [0xF99FFA0]
 L_661ac6f: // loc_661ac6f:
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661ac6f  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661ac6f  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661ac76  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661ac79  mov rax,[rax+8]
     rdx = 8;                                                         // 0x661ac7d  mov edx,8
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ac82  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ac82  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661ac89  mov r15,rax
-    if (rax == 0) goto L_661d9d4;                                    // 0x661ac8c  test rax,rax ; je 0x661D9D4
+    if (rax == 0) return 0x661D9D4;                                    // 0x661ac8c  test rax,rax ; je 0x661D9D4
     q(rbp + kFrame_661a770_c00_slot170) = r15;                       // 0x661ac95  mov [rbp+0x170],r15
     rax = r15;                                                       // 0x661ac9c  mov rax,r15
     rax += 8;                                                        // 0x661ac9f  add rax,8
@@ -1641,30 +1641,30 @@ L_661ac6f: // loc_661ac6f:
     b(rbp + kFrame_661a770_c00_slot190) = 1;                         // 0x661accf  mov byte ptr [rbp+0x190],1
     if (b(r14 + 0x708) == 0) goto L_661ad9b;                         // 0x661acd6  cmp byte ptr [r14+0x708],0 ; je 0x661AD9B
     q(rbp + kFrame_661a770_c00_slot1C8) = 0;                         // 0x661ace4  mov qword ptr [rbp+0x1C8],0
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661acef  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661acef  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661acf6  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661acf9  mov rax,[rax+8]
     rdx = 0x20;                                                      // 0x661acfd  mov edx,0x20
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ad02  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ad02  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661ad09  mov r15,rax
-    if (rax == 0) goto L_661d9e4;                                    // 0x661ad0c  test rax,rax ; je 0x661D9E4
+    if (rax == 0) return 0x661D9E4;                                    // 0x661ad0c  test rax,rax ; je 0x661D9E4
     q(rbp + kFrame_661a770_c00_slot1C0) = r15;                       // 0x661ad15  mov [rbp+0x1C0],r15
     q(rbp + kFrame_661a770_c00_slot1D0) = 0x13;                      // 0x661ad1c  mov qword ptr [rbp+0x1D0],0x13
     q(rbp + kFrame_661a770_c00_slot1D8) = 0x1F;                      // 0x661ad27  mov qword ptr [rbp+0x1D8],0x1F
-    eax = 0xF58B3C5;                                                 // 0x661ad32  mov eax,[0xF58B3C5] "tion"
+    eax = d(::native::imageBase() + 0xF58B3C5);                                                 // 0x661ad32  mov eax,[0xF58B3C5] "tion"
     q(r15 + 0xF) = eax;                                              // 0x661ad38  mov [r15+0xF],eax
     // movups xmm0,[0xF58B3B6] "Unnamed Transaction"
-    q(r15) = 0; q(r15 + 8) = 0;                                      // 0x661ad43  movups [r15],xmm0
+    q(r15) = q(base + 0xF58B3B6); q(r15 + 8) = q(base + 0xF58B3BE);                                      // 0x661ad43  movups [r15],xmm0
     b(r15 + 0x13) = 0;                                               // 0x661ad47  mov byte ptr [r15+0x13],0
-    rcx = 0x123BB1D8;                                                // 0x661ad4c  lea rcx,[0x123BB1D8]
-    rdx = 0x1287EBE0;                                                // 0x661ad53  lea rdx,[0x1287EBE0]
-    rax = native::sub_eec6e70(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661ad5a  call 0xEEC6E70
+    rcx = ::native::imageBase() + 0x123BB1D8;                                                // 0x661ad4c  lea rcx,[0x123BB1D8]
+    rdx = ::native::imageBase() + 0x1287EBE0;                                                // 0x661ad53  lea rdx,[0x1287EBE0]
+    rax = reinterpret_cast<uintptr_t>(reinterpret_cast<void*(__fastcall*)(void*, void*)>(::native::gameData<void*>(0xEEC6E70))(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))); // 0x661ad5a  call 0xEEC6E70
     r15 = rax;                                                       // 0x661ad5f  mov r15,rax
     // xorps xmm0,xmm0
     q(rbp + kFrame_661a770_c00_slot1A0) = 0;                         // 0x661ad65  movaps [rbp+0x1A0],xmm0
     rcx = rax;                                                       // 0x661ad6c  mov rcx,rax
-    rax = native::sub_eec7570(reinterpret_cast<void*>(rcx));          // 0x661ad6f  call 0xEEC7570
-    if ((int64_t)rax < 0) goto L_661dc02;                            // 0x661ad74  test rax,rax ; js 0x661DC02
+    rax = reinterpret_cast<uintptr_t>(reinterpret_cast<void*(__fastcall*)(void*)>(::native::gameData<void*>(0xEEC7570))(reinterpret_cast<void*>(rcx)));          // 0x661ad6f  call 0xEEC7570
+    if ((int64_t)rax < 0) return 0x661DC02;                            // 0x661ad74  test rax,rax ; js 0x661DC02
     r12 = rax;                                                       // 0x661ad7d  mov r12,rax
     if (rax >= 0x10) goto L_661af29;                                 // 0x661ad80  cmp rax,0x10 ; jae 0x661AF29
     r13 = rbp + kFrame_661a770_c00_slot1A0;                          // 0x661ad8a  lea r13,[rbp+0x1A0]
@@ -1673,28 +1673,28 @@ L_661ac6f: // loc_661ac6f:
 L_661ad9b: // loc_661ad9b:
     // xorps xmm0,xmm0
     q(rbp + kFrame_661a770_c00_slot220) = 0;                         // 0x661ad9e  movaps [rbp+0x220],xmm0
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661ada5  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661ada5  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661adac  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661adaf  mov rax,[rax+8]
     rdx = 0x30;                                                      // 0x661adb3  mov edx,0x30
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661adb8  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661adb8  call qword ptr [0xF99FFA0]
     rsi = rax;                                                       // 0x661adbf  mov rsi,rax
-    if (rax == 0) goto L_661da34;                                    // 0x661adc2  test rax,rax ; je 0x661DA34
+    if (rax == 0) return 0x661DA34;                                    // 0x661adc2  test rax,rax ; je 0x661DA34
     q(rsi + 8) = 0x100000001ull;                                     // 0x661adcb  mov rax,0x100000001 ; mov [rsi+8],rax
-    q(rsi) = 0xF0F9C30;                                              // 0x661add9  lea rax,[0xF0F9C30] ; mov [rsi],rax
+    q(rsi) = ::native::imageBase() + 0xF0F9C30;                                              // 0x661add9  lea rax,[0xF0F9C30] ; mov [rsi],rax
     rax = rsi + 0x10;                                                // 0x661ade3..0x661ade6  mov rax,rsi ; add rax,0x10
     q(rbp + kFrame_661a770_c00_slot128) = rax;                       // 0x661adea  mov [rbp+0x128],rax
     // xorps xmm0,xmm0
     q(rsi + 0x10) = 0; q(rsi + 0x18) = 0;                            // 0x661adf4  movups [rsi+0x10],xmm0
     q(rbp + kFrame_661a770_c00_slot218) = rsi;                       // 0x661adf8  mov [rbp+0x218],rsi
     b(rsi + 0x20) = 0;                                               // 0x661adff  mov byte ptr [rsi+0x20],0
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661ae03  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661ae03  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661ae0a  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661ae0d  mov rax,[rax+8]
     rdx = 0x70;                                                      // 0x661ae11  mov edx,0x70
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ae16  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ae16  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661ae1d  mov r15,rax
-    if (rax == 0) goto L_661da44;                                    // 0x661ae20  test rax,rax ; je 0x661DA44
+    if (rax == 0) return 0x661DA44;                                    // 0x661ae20  test rax,rax ; je 0x661DA44
     // xorps xmm0,xmm0 ; zero r15+0x00..0x60
     q(r15) = 0; q(r15 + 0x60) = 0;                                   // 0x661ae2c  movaps [r15],xmm0 ; [r15+0x60],xmm0
     q(r15 + 0x50) = 0; q(r15 + 0x40) = 0;                            // 0x661ae35  movaps [r15+0x50],xmm0 ; [r15+0x40],xmm0
@@ -1712,27 +1712,27 @@ L_661ad9b: // loc_661ad9b:
     // shared_ptr release shape on r15
     if (reinterpret_cast<std::atomic<uint32_t>*>(r15 + 8)->fetch_sub(1) != 1) goto L_661aeb4; // 0x661ae87..0x661ae8c
     rax = q(r15); rax = q(rax); rcx = r15;                           // 0x661ae8e..0x661ae94
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661ae97  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661ae97  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r15 + 0xC)->fetch_sub(1) != 1) goto L_661aeb4; // 0x661ae9d..0x661aea2
     rax = q(r15); rax = q(rax + 8); rcx = r15;                       // 0x661aea4..0x661aeab
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661aeae  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661aeae  call qword ptr [0xF99FFA0]
 L_661aeb4: // loc_661aeb4:
     rsi = q(rbp + kFrame_661a770_c00_slot220);                       // 0x661aeb4  mov rsi,[rbp+0x220]
     rdi = q(rbp + kFrame_661a770_c00_slot228);                       // 0x661aebb  mov rdi,[rbp+0x228]
 L_661aec2: // loc_661aec2:
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661aec2  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661aec2  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661aec9  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661aecc  mov rax,[rax+8]
     rdx = 0x128;                                                     // 0x661aed0  mov edx,0x128
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661aed5  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661aed5  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661aedc  mov r15,rax
-    if (rax == 0) goto L_661da54;                                    // 0x661aedf  test rax,rax ; je 0x661DA54
+    if (rax == 0) return 0x661DA54;                                    // 0x661aedf  test rax,rax ; je 0x661DA54
     q(rbp + kFrame_661a770_c00_slot1C8) = 0;                         // 0x661aee8  mov qword ptr [rbp+0x1C8],0
-    q(rbp + kFrame_661a770_c00_slot1C0) = 0xF2BEDE0;                // 0x661aef3  lea rax,[0xF2BEDE0] ; mov [rbp+0x1C0],rax
+    q(rbp + kFrame_661a770_c00_slot1C0) = ::native::imageBase() + 0xF2BEDE0;                // 0x661aef3  lea rax,[0xF2BEDE0] ; mov [rbp+0x1C0],rax
     if (rdi == 0) goto L_661b295;                                    // 0x661af01  test rdi,rdi ; je 0x661B295
     // lock inc dword ptr [rdi+0xC]
     reinterpret_cast<std::atomic<uint32_t>*>(rdi + 0xC)->fetch_add(1, std::memory_order_relaxed); // 0x661af0a
-    q(r15) = 0xF0F9C50;                                              // 0x661af0e  lea rax,[0xF0F9C50] ; mov [r15],rax
+    q(r15) = ::native::imageBase() + 0xF0F9C50;                                              // 0x661af0e  lea rax,[0xF0F9C50] ; mov [r15],rax
     q(r15 + 8) = rsi;                                                // 0x661af18  mov [r15+8],rsi
     q(r15 + 0x10) = rdi;                                             // 0x661af1c  mov [r15+0x10],rdi
     reinterpret_cast<std::atomic<uint32_t>*>(rdi + 0xC)->fetch_add(1, std::memory_order_relaxed); // 0x661af20  lock inc dword ptr [rdi+0xC]
@@ -1740,15 +1740,15 @@ L_661aec2: // loc_661aec2:
 L_661af29: // loc_661af29:
     rdx = r12 | 0xF;                                                 // 0x661af29..0x661af2c  mov rdx,r12 ; or rdx,0xF
     rsi = (rdx >= 0x17) ? rdx : (uintptr_t)0x16;                    // 0x661af30..0x661af39  cmp rdx,0x17 ; mov esi,0x16 ; cmovae rsi,rdx
-    rcx = q(kHeapBaseSlot_661a770_c00);                              // 0x661af3d  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                              // 0x661af3d  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661af44  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661af47  mov rax,[rax+8]
     if (rdx < 0xFFF) goto L_661af7f;                                 // 0x661af4b  cmp rdx,0xFFF ; jb short 0x661AF7F
     rdi = rsi + 0x28;                                                // 0x661af54  lea rdi,[rsi+0x28]
     rdx = rdi;                                                       // 0x661af58  mov rdx,rdi
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661af5b  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661af5b  call qword ptr [0xF99FFA0]
     r13 = rax;                                                       // 0x661af62  mov r13,rax
-    if (rax == 0) goto L_661dad5;                                    // 0x661af65  test rax,rax ; je 0x661DAD5
+    if (rax == 0) return 0x661DAD5;                                    // 0x661af65  test rax,rax ; je 0x661DAD5
     rax = r13;                                                       // 0x661af6e  mov rax,r13
     r13 = (r13 + 0x27) & 0xFFFFFFFFFFFFFFE0ull;                      // 0x661af71..0x661af75  add r13,0x27 ; and r13,0xFFFFFFFFFFFFFFE0
     q(r13 - 8) = rax;                                                // 0x661af79  mov [r13-8],rax
@@ -1756,9 +1756,9 @@ L_661af29: // loc_661af29:
 L_661af7f: // loc_661af7f:
     rdi = rsi + 1;                                                   // 0x661af7f  lea rdi,[rsi+1]
     rdx = rdi;                                                       // 0x661af83  mov rdx,rdi
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661af86  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661af86  call qword ptr [0xF99FFA0]
     r13 = rax;                                                       // 0x661af8d  mov r13,rax
-    if (rax == 0) goto L_661dae3;                                    // 0x661af90  test rax,rax ; je 0x661DAE3
+    if (rax == 0) return 0x661DAE3;                                    // 0x661af90  test rax,rax ; je 0x661DAE3
 L_661af99: // loc_661af99:
     q(rbp + kFrame_661a770_c00_slot1A0) = r13;                       // 0x661af99  mov [rbp+0x1A0],r13
 L_661afa0: // loc_661afa0:
@@ -1767,7 +1767,7 @@ L_661afa0: // loc_661afa0:
     rcx = r13;                                                       // 0x661afae  mov rcx,r13
     rdx = r15;                                                       // 0x661afb1  mov rdx,r15
     r8 = r12;                                                        // 0x661afb4  mov r8,r12
-    native::sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<uintptr_t>(r8)); // 0x661afb7  call 0xEEC6EC0
+    reinterpret_cast<void*(__fastcall*)(void*, void*, uintptr_t)>(::native::gameData<void*>(0xEEC6EC0))(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8); // 0x661afb7  call 0xEEC6EC0
     b(r13 + r12) = 0;                                                // 0x661afbc  mov byte ptr [r13+r12],0
     // xorps xmm0,xmm0
     q(rbp + kFrame_661a770_c00_slot150) = 0;                         // 0x661afc5  movaps [rbp+0x150],xmm0
@@ -1784,10 +1784,10 @@ L_661afa0: // loc_661afa0:
     rdx = rcx - rax;                                                 // 0x661b015  mov rdx,rcx ; sub rdx,rax
     if (rdx >= 2) goto L_661b048;                                    // 0x661b01b  cmp rdx,2 ; jae short 0x661B048
     q(rsp + 0x20) = 2;                                               // 0x661b021  mov qword ptr [rsp+0x20],2
-    r9 = 0xF8407B6;                                                  // 0x661b02a  lea r9,[0xF8407B6]
+    r9 = ::native::imageBase() + 0xF8407B6;                                                  // 0x661b02a  lea r9,[0xF8407B6]
     rcx = rbp + kFrame_661a770_c00_slot250;                          // 0x661b031  lea rcx,[rbp+0x250]
     rdx = 2;                                                         // 0x661b038  mov edx,2
-    rax = native::sub_a0850(reinterpret_cast<void*>(rcx), rdx, reinterpret_cast<void*>(r9), reinterpret_cast<void*>(rsp + 0x20)); // 0x661b03d  call 0xA0850
+    rax = reinterpret_cast<uintptr_t>(native::sub_a0850(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), reinterpret_cast<void*>(r9), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rsp + 0x20))); // 0x661b03d  call 0xA0850
     r15 = rax;                                                       // 0x661b043  mov r15,rax
     goto L_661b06e;                                                  // 0x661b046  jmp short 0x661B06E
 L_661b048: // loc_661b048:
@@ -1800,8 +1800,8 @@ L_661b063: // loc_661b063:
     b(rdx + rax + 2) = 0;                                            // 0x661b069  mov byte ptr [rdx+rax+2],0
 L_661b06e: // loc_661b06e:
     // movups xmm0,[r15] ; movups xmm1,[r15+0x10]
-    q(rbp + kFrame_661a770_c00_slot230) = 0; q(rbp + kFrame_661a770_c00_slot238) = 0; // 0x661b077..0x661b07e
-    q(rbp + kFrame_661a770_c00_slot220) = 0; q(rbp + kFrame_661a770_c00_slot228) = 0; // 0x661b07e  movaps [rbp+0x220],xmm0
+    q(rbp + kFrame_661a770_c00_slot230) = q(r15 + 0x10); q(rbp + kFrame_661a770_c00_slot238) = q(r15 + 0x18); // 0x661b077  movaps [rbp+0x230],xmm1
+    q(rbp + kFrame_661a770_c00_slot220) = q(r15); q(rbp + kFrame_661a770_c00_slot228) = q(r15 + 8); // 0x661b07e  movaps [rbp+0x220],xmm0
     q(r15 + 0x10) = 0;                                               // 0x661b085  mov qword ptr [r15+0x10],0
     q(r15 + 0x18) = 0xF;                                             // 0x661b08d  mov qword ptr [r15+0x18],0xF
     b(r15) = 0;                                                      // 0x661b095  mov byte ptr [r15],0
@@ -1816,7 +1816,7 @@ L_661b06e: // loc_661b06e:
     if (rdx < 0x1000) goto L_661b0f4;                                // 0x661b0cc  cmp rdx,0x1000 ; jb short 0x661B0F4
     r8 = q(rcx - 8);                                                 // 0x661b0d5  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b0d9..0x661b0dd
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b0e0  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b0e0  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b0ea  add rax,0x28
     rdx = rax;                                                       // 0x661b0ee  mov rdx,rax
     rcx = r8;                                                        // 0x661b0f1  mov rcx,r8
@@ -1833,7 +1833,7 @@ L_661b0f9: // loc_661b0f9:
     if (rdx < 0x1000) goto L_661b156;                                // 0x661b12e  cmp rdx,0x1000 ; jb short 0x661B156
     r8 = q(rcx - 8);                                                 // 0x661b137  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b13b..0x661b13f
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b142  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b142  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b14c  add rax,0x28
     rdx = rax;                                                       // 0x661b150  mov rdx,rax
     rcx = r8;                                                        // 0x661b153  mov rcx,r8
@@ -1850,7 +1850,7 @@ L_661b15b: // loc_661b15b:
     if (rdx < 0x1000) goto L_661b1b8;                                // 0x661b190  cmp rdx,0x1000 ; jb short 0x661B1B8
     r8 = q(rcx - 8);                                                 // 0x661b199  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b19d..0x661b1a1
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b1a4  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b1a4  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b1ae  add rax,0x28
     rdx = rax;                                                       // 0x661b1b2  mov rdx,rax
     rcx = r8;                                                        // 0x661b1b5  mov rcx,r8
@@ -1864,7 +1864,7 @@ L_661b1bd: // loc_661b1bd:
     if (rdx < 0x1000) goto L_661b1fd;                                // 0x661b1d5  cmp rdx,0x1000 ; jb short 0x661B1FD
     r8 = q(rcx - 8);                                                 // 0x661b1de  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b1e2..0x661b1e6
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b1e9  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b1e9  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b1f3  add rax,0x28
     rdx = rax;                                                       // 0x661b1f7  mov rdx,rax
     rcx = r8;                                                        // 0x661b1fa  mov rcx,r8
@@ -1878,7 +1878,7 @@ L_661b202: // loc_661b202:
     if (rdx < 0x1000) goto L_661b242;                                // 0x661b21a  cmp rdx,0x1000 ; jb short 0x661B242
     r8 = q(rcx - 8);                                                 // 0x661b223  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b227..0x661b22b
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b22e  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b22e  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b238  add rax,0x28
     rdx = rax;                                                       // 0x661b23c  mov rdx,rax
     rcx = r8;                                                        // 0x661b23f  mov rcx,r8
@@ -1892,7 +1892,7 @@ L_661b247: // loc_661b247:
     if (rdx < 0x1000) goto L_661b287;                                // 0x661b25f  cmp rdx,0x1000 ; jb short 0x661B287
     r8 = q(rcx - 8);                                                 // 0x661b268  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b26c..0x661b270
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b273  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b273  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b27d  add rax,0x28
     rdx = rax;                                                       // 0x661b281  mov rdx,rax
     rcx = r8;                                                        // 0x661b284  mov rcx,r8
@@ -1902,7 +1902,7 @@ L_661b28c: // loc_661b28c:
     rax = 0; rsi = 0;                                                // 0x661b28c..0x661b28e  xor eax,eax ; xor esi,esi
     goto L_661b446;                                                  // 0x661b290  jmp 0x661B446
 L_661b295: // loc_661b295:
-    q(r15) = 0xF0F9C50;                                              // 0x661b295  lea rax,[0xF0F9C50] ; mov [r15],rax
+    q(r15) = ::native::imageBase() + 0xF0F9C50;                                              // 0x661b295  lea rax,[0xF0F9C50] ; mov [r15],rax
     // xorps xmm0,xmm0
     q(r15 + 8) = 0; q(r15 + 16) = 0;                                 // 0x661b2a2  movups [r15+8],xmm0
 L_661b2a7: // loc_661b2a7:
@@ -1914,7 +1914,7 @@ L_661b2a7: // loc_661b2a7:
     rdx = r15 + 0x18;                                              // 0x661b2c2  mov rdx,r15 ; add rdx,0x18
     rax = q(rax);                                                  // 0x661b2c9  mov rax,[rax]
     rcx = rbp + kFrame_661a770_c00_slot1C0;                        // 0x661b2cc  lea rcx,[rbp+0x1C0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661b2d3  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661b2d3  call qword ptr [0xF99FFA0]
     rax = q(rbp + kFrame_661a770_c00_slot1C0);                     // 0x661b2d9  mov rax,[rbp+0x1C0]
     goto L_661b2e4;                                                // 0x661b2e0  jmp short 0x661B2E4
 L_661b2e2: // loc_661b2e2:
@@ -1938,14 +1938,14 @@ L_661b2e4: // loc_661b2e4:
     // lock dec dword ptr [rdi+0xC]
     if (reinterpret_cast<std::atomic<uint32_t>*>(rdi + 0xC)->fetch_sub(1) != 1) goto L_661b385; // 0x661b36f..0x661b373
     rax = q(rdi); rax = q(rax + 8); rcx = rdi;                     // 0x661b375..0x661b37c
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b37f  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b37f  call qword ptr [0xF99FFA0]
 L_661b385: // loc_661b385:
     r12 = r14 + 0x4C8;                                             // 0x661b385  lea r12,[r14+0x4C8]
     rax = q(rbp + kFrame_661a770_c00_slot1C0);                     // 0x661b38c  mov rax,[rbp+0x1C0]
     if (rax == 0) goto L_661b3a9;                                  // 0x661b393  test rax,rax ; je short 0x661B3A9
     rax = q(rax + 8);                                              // 0x661b398  mov rax,[rax+8]
     rcx = rbp + kFrame_661a770_c00_slot1C0;                        // 0x661b39c  lea rcx,[rbp+0x1C0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b3a3  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b3a3  call qword ptr [0xF99FFA0]
 L_661b3a9: // loc_661b3a9:
     q(rbp + kFrame_661a770_c00_slot1C0) = r15;                     // 0x661b3a9  mov [rbp+0x1C0],r15
     rdx = rbp + kFrame_661a770_c00_slot220;                        // 0x661b3b0  lea rdx,[rbp+0x220]
@@ -1959,7 +1959,7 @@ L_661b3a9: // loc_661b3a9:
     if (rcx == 0) goto L_661b3f4;                                  // 0x661b3de  test rcx,rcx ; je short 0x661B3F4
     rax = q(rcx); rax = q(rax);                                    // 0x661b3e3  mov rax,[rcx] ; mov rax,[rax]
     rdx = 1;                                                       // 0x661b3e9  mov edx,1
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661b3ee  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661b3ee  call qword ptr [0xF99FFA0]
 L_661b3f4: // loc_661b3f4:
     rsi = q(rbp + kFrame_661a770_c00_slot220);                     // 0x661b3f4  mov rsi,[rbp+0x220]
     if (rsi == 0) goto L_661b40d;                                  // 0x661b3fb  test rsi,rsi ; je short 0x661B40D
@@ -1972,10 +1972,10 @@ L_661b40d: // loc_661b40d:
     // lock dec dword ptr [rdi+8]
     if (reinterpret_cast<std::atomic<uint32_t>*>(rdi + 8)->fetch_sub(1) != 1) goto L_661b444; // 0x661b419..0x661b41d
     rax = q(rdi); rax = q(rax); rcx = rdi;                         // 0x661b41f..0x661b425
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b428  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b428  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(rdi + 0xC)->fetch_sub(1) != 1) goto L_661b444; // 0x661b42e..0x661b432
     rax = q(rdi); rax = q(rax + 8); rcx = rdi;                     // 0x661b434..0x661b43b
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b43e  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b43e  call qword ptr [0xF99FFA0]
 L_661b444: // loc_661b444:
     rax = 0;                                                       // 0x661b444  xor eax,eax
 L_661b446: // loc_661b446:
@@ -1983,28 +1983,28 @@ L_661b446: // loc_661b446:
     q(rbp + kFrame_661a770_c00_slot88) = rax;                       // 0x661b44d  mov [rbp+0x88],rax
     if (b(r14 + 0x950) == 0) goto L_661b519;                        // 0x661b454  cmp byte ptr [r14+0x950],0 ; je 0x661B519
     q(rbp + kFrame_661a770_c00_slot1C8) = 0;                        // 0x661b462  mov qword ptr [rbp+0x1C8],0
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b46d  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b46d  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b474  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b477  mov rax,[rax+8]
     rdx = 0x20;                                                      // 0x661b47b  mov edx,0x20
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b480  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b480  call qword ptr [0xF99FFA0]
     r14 = rax;                                                       // 0x661b487  mov r14,rax
-    if (rax == 0) goto L_661d9f4;                                    // 0x661b48a  test rax,rax ; je 0x661D9F4
+    if (rax == 0) return 0x661D9F4;                                    // 0x661b48a  test rax,rax ; je 0x661D9F4
     q(rbp + kFrame_661a770_c00_slot1C0) = r14;                       // 0x661b493  mov [rbp+0x1C0],r14
     q(rbp + kFrame_661a770_c00_slot1D0) = 0x13;                      // 0x661b49a  mov qword ptr [rbp+0x1D0],0x13
     q(rbp + kFrame_661a770_c00_slot1D8) = 0x1F;                      // 0x661b4a5  mov qword ptr [rbp+0x1D8],0x1F
-    eax = 0xF58B3C5;                                                 // 0x661b4b0  mov eax,[0xF58B3C5] "tion"
+    eax = d(::native::imageBase() + 0xF58B3C5);                                                 // 0x661b4b0  mov eax,[0xF58B3C5] "tion"
     q(r14 + 0xF) = eax;                                              // 0x661b4b6  mov [r14+0xF],eax
-    q(r14) = 0; q(r14 + 8) = 0;                                      // 0x661b4ba  movups xmm0,[0xF58B3B6] ; movups [r14],xmm0
+    q(r14) = q(base + 0xF58B3B6); q(r14 + 8) = q(base + 0xF58B3BE);                                      // 0x661b4ba  movups xmm0,[0xF58B3B6] ; movups [r14],xmm0
     b(r14 + 0x13) = 0;                                               // 0x661b4c5  mov byte ptr [r14+0x13],0
-    rcx = 0x123BB218;                                                // 0x661b4ca  lea rcx,[0x123BB218]
-    rdx = 0x1287EBE0;                                                // 0x661b4d1  lea rdx,[0x1287EBE0]
-    rax = native::sub_eec6e70(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661b4d8  call 0xEEC6E70
+    rcx = ::native::imageBase() + 0x123BB218;                                                // 0x661b4ca  lea rcx,[0x123BB218]
+    rdx = ::native::imageBase() + 0x1287EBE0;                                                // 0x661b4d1  lea rdx,[0x1287EBE0]
+    rax = reinterpret_cast<uintptr_t>(reinterpret_cast<void*(__fastcall*)(void*, void*)>(::native::gameData<void*>(0xEEC6E70))(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))); // 0x661b4d8  call 0xEEC6E70
     r14 = rax;                                                       // 0x661b4dd  mov r14,rax
     q(rbp + kFrame_661a770_c00_slot1A0) = 0;                         // 0x661b4e3  movaps [rbp+0x1A0],xmm0
     rcx = rax;                                                       // 0x661b4ea  mov rcx,rax
-    rax = native::sub_eec7570(reinterpret_cast<void*>(rcx));          // 0x661b4ed  call 0xEEC7570
-    if ((int64_t)rax < 0) goto L_661dc08;                            // 0x661b4f2  test rax,rax ; js 0x661DC08
+    rax = reinterpret_cast<uintptr_t>(reinterpret_cast<void*(__fastcall*)(void*)>(::native::gameData<void*>(0xEEC7570))(reinterpret_cast<void*>(rcx)));          // 0x661b4ed  call 0xEEC7570
+    if ((int64_t)rax < 0) return 0x661DC08;                            // 0x661b4f2  test rax,rax ; js 0x661DC08
     r15 = rax;                                                       // 0x661b4fb  mov r15,rax
     if (rax >= 0x10) goto L_661b704;                                 // 0x661b4fe  cmp rax,0x10 ; jae 0x661B704
     r12 = rbp + kFrame_661a770_c00_slot1A0;                          // 0x661b508  lea r12,[rbp+0x1A0]
@@ -2012,27 +2012,27 @@ L_661b446: // loc_661b446:
     goto L_661b77c;                                                  // 0x661b514  jmp 0x661B77C
 L_661b519: // loc_661b519:
     q(rbp + kFrame_661a770_c00_slot220) = 0; q(rbp + kFrame_661a770_c00_slot228) = 0; // 0x661b51c  movaps [rbp+0x220],xmm0
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b523  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b523  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b52a  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b52d  mov rax,[rax+8]
     rdx = 0x30;                                                      // 0x661b531  mov edx,0x30
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b536  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b536  call qword ptr [0xF99FFA0]
     rsi = rax;                                                       // 0x661b53d  mov rsi,rax
-    if (rax == 0) goto L_661da64;                                    // 0x661b540  test rax,rax ; je 0x661DA64
+    if (rax == 0) return 0x661DA64;                                    // 0x661b540  test rax,rax ; je 0x661DA64
     q(rsi + 8) = 0x100000001ull;                                     // 0x661b549  mov rax,0x100000001 ; mov [rsi+8],rax
-    q(rsi) = 0xF0F9C60;                                              // 0x661b557  lea rax,[0xF0F9C60] ; mov [rsi],rax
+    q(rsi) = ::native::imageBase() + 0xF0F9C60;                                              // 0x661b557  lea rax,[0xF0F9C60] ; mov [rsi],rax
     rax = rsi + 0x10;                                                // 0x661b561..0x661b564
     q(rbp + kFrame_661a770_c00_slot128) = rax;                       // 0x661b568  mov [rbp+0x128],rax
     q(rsi + 0x10) = 0; q(rsi + 0x18) = 0;                            // 0x661b572  movups [rsi+0x10],xmm0
     q(rbp + kFrame_661a770_c00_slot218) = rsi;                       // 0x661b576  mov [rbp+0x218],rsi
     b(rsi + 0x20) = 0;                                               // 0x661b57d  mov byte ptr [rsi+0x20],0
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b581  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b581  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b588  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b58b  mov rax,[rax+8]
     rdx = 0x18;                                                      // 0x661b58f  mov edx,0x18
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b594  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b594  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661b59b  mov r15,rax
-    if (rax == 0) goto L_661da74;                                    // 0x661b59e  test rax,rax ; je 0x661DA74
+    if (rax == 0) return 0x661DA74;                                    // 0x661b59e  test rax,rax ; je 0x661DA74
     b(r15 + 2) = 0;                                                  // 0x661b5a7  mov byte ptr [r15+2],0
     q(r15 + 0x10) = 0; q(r15 + 4) = 0;                               // 0x661b5ac  mov qword ptr [r15+0x10],0 ; mov qword ptr [r15+4],0
     b(r15 + 0xC) = 0;                                                // 0x661b5bc  mov byte ptr [r15+0xC],0
@@ -2047,38 +2047,38 @@ L_661b519: // loc_661b519:
     // lock dec dword ptr [r15+8]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r15 + 8)->fetch_sub(1) != 1) goto L_661b620; // 0x661b5f3..0x661b5f8
     rax = q(r15); rax = q(rax); rcx = r15;                           // 0x661b5fa..0x661b600
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b603  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b603  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r15 + 0xC)->fetch_sub(1) != 1) goto L_661b620; // 0x661b609..0x661b60e
     rax = q(r15); rax = q(rax + 8); rcx = r15;                       // 0x661b610..0x661b617
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b61a  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b61a  call qword ptr [0xF99FFA0]
 L_661b620: // loc_661b620:
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b620  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b620  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b627  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b62a  mov rax,[rax+8]
     rdx = 0xA0;                                                      // 0x661b62e  mov edx,0xA0
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b633  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b633  call qword ptr [0xF99FFA0]
     rsi = rax;                                                       // 0x661b63a  mov rsi,rax
-    if (rax == 0) goto L_661da84;                                    // 0x661b63d  test rax,rax ; je 0x661DA84
+    if (rax == 0) return 0x661DA84;                                    // 0x661b63d  test rax,rax ; je 0x661DA84
     q(rbp + kFrame_661a770_c00_slot218) = rsi;                       // 0x661b646  mov [rbp+0x218],rsi
-    q(rbp + kFrame_661a770_c00_slot1C0) = 0xF2BEDF8;                 // 0x661b64d..0x661b654
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b65b  mov rcx,[0x1233E1A8]
+    q(rbp + kFrame_661a770_c00_slot1C0) = ::native::imageBase() + 0xF2BEDF8;                 // 0x661b64d..0x661b654
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b65b  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b662  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b665  mov rax,[rax+8]
     rdx = 0x48;                                                      // 0x661b669  mov edx,0x48
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661b66e  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661b66e  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661b675  mov r15,rax
-    if (rax == 0) goto L_661da94;                                    // 0x661b678  test rax,rax ; je 0x661DA94
-    q(r15 + 0x30) = 0; q(r15 + 0x38) = 0; q(r15 + 0x40) = 0; q(r15 + 0x48) = 0; // 0x661b681  movups [r15+0x30],xmm0 [data_f2be4b0]
-    q(r15 + 0x20) = 0; q(r15 + 0x28) = 0; q(r15 + 0x30) = 0; q(r15 + 0x38) = 0; // 0x661b68d  movups [r15+0x20],xmm0 [data_f2be4a0]
-    q(r15 + 0x10) = 0; q(r15 + 0x18) = 0; q(r15 + 0x20) = 0; q(r15 + 0x28) = 0; // 0x661b699  movups [r15+0x10],xmm0 [data_f2be490]
-    q(r15) = 0; q(r15 + 8) = 0; q(r15 + 0x10) = 0; q(r15 + 0x18) = 0; // 0x661b6a5  movups [r15],xmm0 [data_f2be480]
+    if (rax == 0) return 0x661DA94;                                    // 0x661b678  test rax,rax ; je 0x661DA94
+    q(r15 + 0x30) = q(base + 0xF2BE4B0); q(r15 + 0x38) = q(base + 0xF2BE4B8); // 0x661b681  movups xmm0,[0xF2BE4B0] ; movups [r15+0x30],xmm0
+    q(r15 + 0x20) = q(base + 0xF2BE4A0); q(r15 + 0x28) = q(base + 0xF2BE4A8); // 0x661b68d  movups xmm0,[0xF2BE4A0] ; movups [r15+0x20],xmm0
+    q(r15 + 0x10) = q(base + 0xF2BE490); q(r15 + 0x18) = q(base + 0xF2BE498); // 0x661b699  movups xmm0,[0xF2BE490] ; movups [r15+0x10],xmm0
+    q(r15) = q(base + 0xF2BE480); q(r15 + 8) = q(base + 0xF2BE488); // 0x661b6a5  movups xmm0,[0xF2BE480] ; movups [r15],xmm0
     q(r15 + 0x40) = 0x16001700150016ull;                             // 0x661b6b0  mov rax,0x16001700150016 ; mov [r15+0x40],rax
     q(rbp + kFrame_661a770_c00_slot1C8) = r15;                       // 0x661b6be  mov [rbp+0x1C8],r15
     r15 = q(rbp + kFrame_661a770_c00_slot228);                       // 0x661b6c5  mov r15,[rbp+0x228]
     if (r15 == 0) goto L_661ba70;                                    // 0x661b6cc  test r15,r15 ; je 0x661BA70
     rax = q(rbp + kFrame_661a770_c00_slot220);                       // 0x661b6d5  mov rax,[rbp+0x220]
     reinterpret_cast<std::atomic<uint32_t>*>(r15 + 0xC)->fetch_add(1, std::memory_order_relaxed); // 0x661b6dc  lock inc dword ptr [r15+0xC]
-    rcx = 0xF0F9C80;                                                 // 0x661b6e1  lea rcx,[0xF0F9C80]
+    rcx = ::native::imageBase() + 0xF0F9C80;                                                 // 0x661b6e1  lea rcx,[0xF0F9C80]
     rdi = q(rbp + kFrame_661a770_c00_slot218);                       // 0x661b6e8  mov rdi,[rbp+0x218]
     q(rdi) = rcx;                                                    // 0x661b6ef  mov [rdi],rcx
     q(rdi + 8) = rax;                                                // 0x661b6f2  mov [rdi+8],rax
@@ -2088,15 +2088,15 @@ L_661b620: // loc_661b620:
 L_661b704: // loc_661b704:
     rdx = r15 | 0xF;                                                 // 0x661b704..0x661b707  mov rdx,r15 ; or rdx,0xF
     rsi = (rdx >= 0x17) ? rdx : (uintptr_t)0x16;                    // 0x661b70b..0x661b714  cmp rdx,0x17 ; mov esi,0x16 ; cmovae rsi,rdx
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661b718  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661b718  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661b71f  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661b722  mov rax,[rax+8]
     if (rdx < 0xFFF) goto L_661b75b;                                 // 0x661b726  cmp rdx,0xFFF ; jb short 0x661B75B
     rdi = rsi + 0x28;                                                // 0x661b72f  lea rdi,[rsi+0x28]
     rdx = rdi;                                                       // 0x661b733  mov rdx,rdi
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661b736  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661b736  call qword ptr [0xF99FFA0]
     r12 = rax;                                                       // 0x661b73d  mov r12,rax
-    if (rax == 0) goto L_661daf4;                                    // 0x661b740  test rax,rax ; je 0x661DAF4
+    if (rax == 0) return 0x661DAF4;                                    // 0x661b740  test rax,rax ; je 0x661DAF4
     rax = r12;                                                       // 0x661b749  mov rax,r12
     r12 = (r12 + 0x27) & 0xFFFFFFFFFFFFFFE0ull;                      // 0x661b74c..0x661b750  add r12,0x27 ; and r12,0xFFFFFFFFFFFFFFE0
     q(r12 - 8) = rax;                                                // 0x661b754  mov [r12-8],rax
@@ -2104,9 +2104,9 @@ L_661b704: // loc_661b704:
 L_661b75b: // loc_661b75b:
     rdi = rsi + 1;                                                   // 0x661b75b  lea rdi,[rsi+1]
     rdx = rdi;                                                       // 0x661b75f  mov rdx,rdi
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661b762  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661b762  call qword ptr [0xF99FFA0]
     r12 = rax;                                                       // 0x661b769  mov r12,rax
-    if (rax == 0) goto L_661db02;                                    // 0x661b76c  test rax,rax ; je 0x661DB02
+    if (rax == 0) return 0x661DB02;                                    // 0x661b76c  test rax,rax ; je 0x661DB02
 L_661b775: // loc_661b775:
     q(rbp + kFrame_661a770_c00_slot1A0) = r12;                       // 0x661b775  mov [rbp+0x1A0],r12
 L_661b77c: // loc_661b77c:
@@ -2115,7 +2115,7 @@ L_661b77c: // loc_661b77c:
     rcx = r12;                                                       // 0x661b78a  mov rcx,r12
     rdx = r14;                                                       // 0x661b78d  mov rdx,r14
     r8 = r15;                                                        // 0x661b790  mov r8,r15
-    native::sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<uintptr_t>(r8)); // 0x661b793  call 0xEEC6EC0
+    reinterpret_cast<void*(__fastcall*)(void*, void*, uintptr_t)>(::native::gameData<void*>(0xEEC6EC0))(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8); // 0x661b793  call 0xEEC6EC0
     b(r12 + r15) = 0;                                                // 0x661b798  mov byte ptr [r12+r15],0
     q(rbp + kFrame_661a770_c00_slot150) = 0;                         // 0x661b7a0  movaps [rbp+0x150],xmm0
     q(rbp + kFrame_661a770_c00_slot160) = 1;                         // 0x661b7a7  mov qword ptr [rbp+0x160],1
@@ -2131,10 +2131,10 @@ L_661b77c: // loc_661b77c:
     rdx = rcx - rax;                                                 // 0x661b7f0  mov rdx,rcx ; sub rdx,rax
     if (rdx >= 2) goto L_661b823;                                    // 0x661b7f6  cmp rdx,2 ; jae short 0x661B823
     q(rsp + 0x20) = 2;                                               // 0x661b7fc  mov qword ptr [rsp+0x20],2
-    r9 = 0xF8407B6;                                                  // 0x661b805  lea r9,[0xF8407B6]
+    r9 = ::native::imageBase() + 0xF8407B6;                                                  // 0x661b805  lea r9,[0xF8407B6]
     rcx = rbp + kFrame_661a770_c00_slot250;                          // 0x661b80c  lea rcx,[rbp+0x250]
     rdx = 2;                                                         // 0x661b813  mov edx,2
-    rax = native::sub_a0850(reinterpret_cast<void*>(rcx), rdx, reinterpret_cast<void*>(r9), reinterpret_cast<void*>(rsp + 0x20)); // 0x661b818  call 0xA0850
+    rax = reinterpret_cast<uintptr_t>(native::sub_a0850(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), reinterpret_cast<void*>(r9), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(rsp + 0x20))); // 0x661b818  call 0xA0850
     r14 = rax;                                                       // 0x661b81e  mov r14,rax
     goto L_661b849;                                                  // 0x661b821  jmp short 0x661B849
 L_661b823: // loc_661b823:
@@ -2162,7 +2162,7 @@ L_661b849: // loc_661b849:
     if (rdx < 0x1000) goto L_661b8cf;                                // 0x661b8a7  cmp rdx,0x1000 ; jb short 0x661B8CF
     r8 = q(rcx - 8);                                                 // 0x661b8b0  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b8b4..0x661b8b8
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b8bb  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b8bb  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b8c5  add rax,0x28
     rdx = rax;                                                       // 0x661b8c9  mov rdx,rax
     rcx = r8;                                                        // 0x661b8cc  mov rcx,r8
@@ -2179,7 +2179,7 @@ L_661b8d4: // loc_661b8d4:
     if (rdx < 0x1000) goto L_661b931;                                // 0x661b909  cmp rdx,0x1000 ; jb short 0x661B931
     r8 = q(rcx - 8);                                                 // 0x661b912  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b916..0x661b91a
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b91d  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b91d  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b927  add rax,0x28
     rdx = rax;                                                       // 0x661b92b  mov rdx,rax
     rcx = r8;                                                        // 0x661b92e  mov rcx,r8
@@ -2196,7 +2196,7 @@ L_661b936: // loc_661b936:
     if (rdx < 0x1000) goto L_661b993;                                // 0x661b96b  cmp rdx,0x1000 ; jb short 0x661B993
     r8 = q(rcx - 8);                                                 // 0x661b974  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b978..0x661b97c
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b97f  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b97f  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b989  add rax,0x28
     rdx = rax;                                                       // 0x661b98d  mov rdx,rax
     rcx = r8;                                                        // 0x661b990  mov rcx,r8
@@ -2210,7 +2210,7 @@ L_661b998: // loc_661b998:
     if (rdx < 0x1000) goto L_661b9d8;                                // 0x661b9b0  cmp rdx,0x1000 ; jb short 0x661B9D8
     r8 = q(rcx - 8);                                                 // 0x661b9b9  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661b9bd..0x661b9c1
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661b9c4  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661b9c4  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661b9ce  add rax,0x28
     rdx = rax;                                                       // 0x661b9d2  mov rdx,rax
     rcx = r8;                                                        // 0x661b9d5  mov rcx,r8
@@ -2224,7 +2224,7 @@ L_661b9dd: // loc_661b9dd:
     if (rdx < 0x1000) goto L_661ba1d;                                // 0x661b9f5  cmp rdx,0x1000 ; jb short 0x661BA1D
     r8 = q(rcx - 8);                                                 // 0x661b9fe  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661ba02..0x661ba06
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661ba09  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661ba09  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661ba13  add rax,0x28
     rdx = rax;                                                       // 0x661ba17  mov rdx,rax
     rcx = r8;                                                        // 0x661ba1a  mov rcx,r8
@@ -2238,18 +2238,19 @@ L_661ba22: // loc_661ba22:
     if (rdx < 0x1000) goto L_661ba62;                                // 0x661ba3a  cmp rdx,0x1000 ; jb short 0x661BA62
     r8 = q(rcx - 8);                                                 // 0x661ba43  mov r8,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - r8;                          // 0x661ba47..0x661ba4b
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661ba4e  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661ba4e  cmp rcx,0x20 ; jae 0x661DB44
     rax = rax + 0x28;                                                // 0x661ba58  add rax,0x28
     rdx = rax;                                                       // 0x661ba5c  mov rdx,rax
     rcx = r8;                                                        // 0x661ba5f  mov rcx,r8
 L_661ba62: // loc_661ba62:
     native::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661ba62  call 0xE935700
 L_661ba67: // loc_661ba67:
-    rsi = 0;                                                         // 0x661ba67  xor esi,esi
+    rsi = 0;
+L_661ba69: // loc_661ba69:                                                         // 0x661ba67  xor esi,esi
     rax = 0;                                                         // 0x661ba69  xor eax,eax
     goto L_661bba2;                                                  // 0x661ba6b  jmp 0x661BBA2
 L_661ba70: // loc_661ba70:
-    rax = 0xF0F9C80;                                                 // 0x661ba70  lea rax,[0xF0F9C80]
+    rax = ::native::imageBase() + 0xF0F9C80;                                                 // 0x661ba70  lea rax,[0xF0F9C80]
     rdi = q(rbp + kFrame_661a770_c00_slot218);                       // 0x661ba77  mov rdi,[rbp+0x218]
     q(rdi) = rax;                                                    // 0x661ba7e  mov [rdi],rax
     // xorps xmm0,xmm0
@@ -2263,7 +2264,7 @@ L_661ba88: // loc_661ba88:
     rdx = rdi + 0x18;                                                // 0x661baa2  mov rdx,rdi ; add rdx,0x18
     rax = q(rax);                                                    // 0x661baa9  mov rax,[rax]
     rcx = rbp + kFrame_661a770_c00_slot1C0;                          // 0x661baac  lea rcx,[rbp+0x1C0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661bab3  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661bab3  call qword ptr [0xF99FFA0]
     rax = q(rbp + kFrame_661a770_c00_slot1C0);                       // 0x661bab9  mov rax,[rbp+0x1C0]
     goto L_661bac4;                                                  // 0x661bac0  jmp short 0x661BAC4
 L_661bac2: // loc_661bac2:
@@ -2281,14 +2282,14 @@ L_661bac4: // loc_661bac4:
     // lock dec dword ptr [r15+0xC]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r15 + 0xC)->fetch_sub(1) != 1) goto L_661bb18; // 0x661bb01..0x661bb06
     rax = q(r15); rax = q(rax + 8); rcx = r15;                       // 0x661bb08..0x661bb0f
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bb12  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bb12  call qword ptr [0xF99FFA0]
 L_661bb18: // loc_661bb18:
     r14 += 0x710;                                                    // 0x661bb18  add r14,0x710
     rax = q(rbp + kFrame_661a770_c00_slot1C0);                       // 0x661bb1f  mov rax,[rbp+0x1C0]
     if (rax == 0) goto L_661bb3c;                                    // 0x661bb26  test rax,rax ; je short 0x661BB3C
     rax = q(rax + 8);                                                // 0x661bb2b  mov rax,[rax+8]
     rcx = rbp + kFrame_661a770_c00_slot1C0;                          // 0x661bb2f  lea rcx,[rbp+0x1C0]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bb36  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bb36  call qword ptr [0xF99FFA0]
 L_661bb3c: // loc_661bb3c:
     q(rbp + kFrame_661a770_c00_slot1C0) = rdi;                       // 0x661bb3c  mov [rbp+0x1C0],rdi
     rdx = rbp + kFrame_661a770_c00_slot220;                          // 0x661bb43  lea rdx,[rbp+0x220]
@@ -2302,7 +2303,7 @@ L_661bb3c: // loc_661bb3c:
     if (rcx == 0) goto L_661bb87;                                    // 0x661bb71  test rcx,rcx ; je short 0x661BB87
     rax = q(rcx); rax = q(rax);                                      // 0x661bb76  mov rax,[rcx] ; mov rax,[rax]
     rdx = 1;                                                         // 0x661bb7c  mov edx,1
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661bb81  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661bb81  call qword ptr [0xF99FFA0]
 L_661bb87: // loc_661bb87:
     rsi = q(rbp + kFrame_661a770_c00_slot220);                       // 0x661bb87  mov rsi,[rbp+0x220]
     if (rsi == 0) goto L_661be24;                                    // 0x661bb8e  test rsi,rsi ; je 0x661BE24
@@ -2328,20 +2329,20 @@ L_661bba2: // loc_661bba2:
     // lock dec dword ptr [r12+8]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r12 + 8)->fetch_sub(1) != 1) goto L_661bc35; // 0x661bc04..0x661bc0a
     rax = q(r12); rax = q(rax); rcx = r12;                           // 0x661bc0c..0x661bc13
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bc16  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bc16  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r12 + 0xC)->fetch_sub(1) != 1) goto L_661bc35; // 0x661bc1c..0x661bc22
     rax = q(r12); rax = q(rax + 8); rcx = r12;                       // 0x661bc24..0x661bc2c
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bc2f  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bc2f  call qword ptr [0xF99FFA0]
 L_661bc35: // loc_661bc35:
     r12 = q(rbp + kFrame_661a770_c00_slot88);                       // 0x661bc35  mov r12,[rbp+0x88]
     if (r12 == 0) goto L_661bc72;                                    // 0x661bc3c  test r12,r12 ; je short 0x661BC72
     // lock dec dword ptr [r12+8]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r12 + 8)->fetch_sub(1) != 1) goto L_661bc72; // 0x661bc41..0x661bc47
     rax = q(r12); rax = q(rax); rcx = r12;                           // 0x661bc49..0x661bc50
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bc53  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bc53  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(r12 + 0xC)->fetch_sub(1) != 1) goto L_661bc72; // 0x661bc59..0x661bc5f
     rax = q(r12); rax = q(rax + 8); rcx = r12;                       // 0x661bc61..0x661bc69
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bc6c  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bc6c  call qword ptr [0xF99FFA0]
 L_661bc72: // loc_661bc72:
     rcx = q(rbp + kFrame_661a770_c00_slot170);                       // 0x661bc72  mov rcx,[rbp+0x170]
     if (rcx == 0) goto L_661bcb9;                                    // 0x661bc79  test rcx,rcx ; je short 0x661BCB9
@@ -2350,7 +2351,7 @@ L_661bc72: // loc_661bc72:
     if (rdx < 0x1000) goto L_661bcb4;                                // 0x661bc8f  cmp rdx,0x1000 ; jb short 0x661BCB4
     rax = q(rcx - 8);                                                // 0x661bc98  mov rax,[rcx-8]
     rcx = rcx + 0xFFFFFFFFFFFFFFF8ull - rax;                          // 0x661bc9c..0x661bca0
-    if (rcx >= 0x20) goto L_661db44;                                 // 0x661bca3  cmp rcx,0x20 ; jae 0x661DB44
+    if (rcx >= 0x20) return 0x661DB44;                                 // 0x661bca3  cmp rcx,0x20 ; jae 0x661DB44
     rdx += 0x27;                                                     // 0x661bcad  add rdx,0x27
     rcx = rax;                                                       // 0x661bcb1  mov rcx,rax
 L_661bcb4: // loc_661bcb4:
@@ -2361,19 +2362,19 @@ L_661bcb9: // loc_661bcb9:
     rax = rbp;                                                       // 0x661bcc2  mov rax,rbp
     if (rcx != rax) dl = 1;                                          // 0x661bcc5  cmp rcx,rax ; setne dl
     rax = q(rcx); rax = q(rax + 0x20);                               // 0x661bccb..0x661bcce
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bcd2  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bcd2  call qword ptr [0xF99FFA0]
 L_661bcd8: // loc_661bcd8:
     rax = q(rsi);                                                    // 0x661bcd8  mov rax,[rsi]
     rax = q(rax + 0x220);                                            // 0x661bcdb  mov rax,[rax+0x220]
     rcx = rsi;                                                       // 0x661bce2  mov rcx,rsi
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661bce5  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661bce5  call qword ptr [0xF99FFA0]
     if (rax == 0) goto L_661bd2b;                                    // 0x661bceb  test al,al ; je short 0x661BD2B
     q(rbp - 8) = 0;                                                  // 0x661bcef  mov qword ptr [rbp-8],0
     rcx = q(rsi + 0x3C8);                                            // 0x661bcf7  mov rcx,[rsi+0x3C8]
     if (rcx == 0) goto L_661bd18;                                    // 0x661bcfe  test rcx,rcx ; je short 0x661BD18
     rax = q(rcx); rax = q(rax);                                      // 0x661bd03..0x661bd06
     rdx = rbp - 0x40;                                                // 0x661bd09  lea rdx,[rbp-0x40]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661bd0d  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661bd0d  call qword ptr [0xF99FFA0]
     q(rbp - 8) = rax;                                                // 0x661bd14  mov [rbp-8],rax
 L_661bd18: // loc_661bd18:
     r8 = rbp - 0x40;                                                 // 0x661bd18  lea r8,[rbp-0x40]
@@ -2386,54 +2387,57 @@ L_661bd2b: // loc_661bd2b:
     if (rcx == 0) goto L_661bd63;                                    // 0x661bd3a  test rcx,rcx ; je short 0x661BD63
     rax = q(rcx); rax = q(rax);                                      // 0x661bd3f..0x661bd42
     rdx = rbp + kFrame_661a770_c00_slot40;                           // 0x661bd45  lea rdx,[rbp+0x40]
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661bd49  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661bd49  call qword ptr [0xF99FFA0]
     q(rbp + kFrame_661a770_c00_slot78) = rax;                        // 0x661bd50  mov [rbp+0x78],rax
     if (q(rsi + 0x298) != 0) goto L_661bd73;                         // 0x661bd54  cmp qword ptr [rsi+0x298],0 ; jne short 0x661BD73
-    goto L_661c597;                                                  // 0x661bd5e  jmp 0x661C597
+    return 0x661C597;                                                  // 0x661bd5e  jmp 0x661C597
 L_661bd63: // loc_661bd63:
     rax = 0;                                                         // 0x661bd63  xor eax,eax
-    if (q(rsi + 0x298) == 0) goto L_661c597;                         // 0x661bd65  cmp qword ptr [rsi+0x298],0 ; je 0x661C597
+    if (q(rsi + 0x298) == 0) return 0x661C597;                         // 0x661bd65  cmp qword ptr [rsi+0x298],0 ; je 0x661C597
 L_661bd73: // loc_661bd73:
     r12 = q(rsi + 0x3E0);                                            // 0x661bd73  mov r12,[rsi+0x3E0]
     rax = 0x7FFFFFFFFFFFFFF6ull;                                     // 0x661bd7a  mov rax,0x7FFFFFFFFFFFFFF6
-    if (r12 >= rax) goto L_661dc0e;                                  // 0x661bd84  cmp r12,rax ; jge 0x661DC0E
+    if (r12 >= rax) return 0x661DC0E;                                  // 0x661bd84  cmp r12,rax ; jge 0x661DC0E
     rdi = q(rsi + 0x3D0);                                            // 0x661bd8d  mov rdi,[rsi+0x3D0]
     r14 = q(rsi + 0x3E8);                                            // 0x661bd94  mov r14,[rsi+0x3E8]
     // xorps xmm6,xmm6
     q(rbp + kFrame_661a770_c00_slotA0) = 0;                          // 0x661bd9e  movaps [rbp+0xA0],xmm6
     rbx = r12 + 0xA;                                                 // 0x661bda5  lea rbx,[r12+0xA]
     rsi = 0xF;                                                       // 0x661bdaa  mov esi,0xF
-    if (rbx < 0x10) goto L_661be9b;                                  // 0x661bdaf  cmp rbx,0x10 ; jb 0x661BE9B
+    if (rbx < 0x10) return 0x661BE9B;                                  // 0x661bdaf  cmp rbx,0x10 ; jb 0x661BE9B
     if (r12 < 0xFFFFFFFFFFFFFFF6ull) rsi = 0x7FFFFFFFFFFFFFFF;        // 0x661bdb9  cmp r12,0xFFFFFFFFFFFFFFF6 ; jge short 0x661BDCB ; mov rsi,0x7FFFFFFFFFFFFFFF
     else {
         rax = rbx | 0xF;                                              // 0x661bdcb  mov rax,rbx ; or rax,0xF
         rsi = (rax >= 0x17) ? rax : (uintptr_t)0x16;                 // 0x661bdd2..0x661bddb  cmp rax,0x17 ; mov esi,0x16 ; cmovae rsi,rax
-        if (rax < 0xFFF) goto L_661be6c;                               // 0x661bddf  cmp rax,0xFFF ; jb 0x661BE6C
+        if (rax < 0xFFF) return 0x661BE6C;                               // 0x661bddf  cmp rax,0xFFF ; jb 0x661BE6C
     }
     r13 = rsi + 0x28;                                                // 0x661bdeb  lea r13,[rsi+0x28]
-    rcx = q(kHeapBaseSlot_661a770_c00);                             // 0x661bdef  mov rcx,[0x1233E1A8]
+    rcx = q(base + kHeapBaseSlot_661a770_c00);                             // 0x661bdef  mov rcx,[0x1233E1A8]
     rax = q(rcx);                                                    // 0x661bdf6  mov rax,[rcx]
     rax = q(rax + 8);                                                // 0x661bdf9  mov rax,[rax+8]
     rdx = r13;                                                       // 0x661bdfd  mov rdx,r13
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx))) // 0x661be00  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx)); // 0x661be00  call qword ptr [0xF99FFA0]
     r15 = rax;                                                       // 0x661be07  mov r15,rax
-    if (rax == 0) goto L_661dac7;                                    // 0x661be0a  test rax,rax ; je 0x661DAC7
+    if (rax == 0) return 0x661DAC7;                                    // 0x661be0a  test rax,rax ; je 0x661DAC7
     rax = r15;                                                       // 0x661be13  mov rax,r15
     r15 = (r15 + 0x27) & 0xFFFFFFFFFFFFFFE0ull;                      // 0x661be16..0x661be1a
     q(r15 - 8) = rax;                                                // 0x661be1e  mov [r15-8],rax
-    goto L_661be94;                                                  // 0x661be22  jmp short 0x661BE94
+    return 0x661BE94;                                                  // 0x661be22  jmp short 0x661BE94
 L_661be24: // loc_661be24:
     rdi = q(rbp + kFrame_661a770_c00_slot228);                       // 0x661be24  mov rdi,[rbp+0x228]
     if (rdi == 0) goto L_661ba69;                                    // 0x661be2b  test rdi,rdi ; je 0x661BA69
     // lock dec dword ptr [rdi+8]
     if (reinterpret_cast<std::atomic<uint32_t>*>(rdi + 8)->fetch_sub(1) != 1) goto L_661ba69; // 0x661be34..0x661be38
     rax = q(rdi); rax = q(rax); rcx = rdi;                           // 0x661be3e..0x661be44
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661be47  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661be47  call qword ptr [0xF99FFA0]
     if (reinterpret_cast<std::atomic<uint32_t>*>(rdi + 0xC)->fetch_sub(1) != 1) goto L_661ba69; // 0x661be4d..0x661be51
     rax = q(rdi); rax = q(rax + 8); rcx = rdi;                       // 0x661be57..0x661be5e
-    rax = reinterpret_cast<uintptr_t>(native::sub_eea6040(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax))) // 0x661be61  call qword ptr [0xF99FFA0]
+    rax = reinterpret_cast<uintptr_t(*)(void*, void*)>(rax)(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rax)); // 0x661be61  call qword ptr [0xF99FFA0]
     goto L_661ba69;                                                  // 0x661be67  jmp 0x661BA69
 } // end of sub_661a770_c00_step
 
 } // namespace framebuilder
 } // namespace native
+
+// Registry entry for the assembled chunk step (LIFT_FN).
+LIFT_FN(sub_661a770, "sub_661a770", 0x661a770, native::framebuilder::sub_661a770_c00_step, nullptr);

@@ -16,7 +16,9 @@ namespace native::helpers {
 struct sub_e80ee80_rcx {
     void** f0;                   // +0x00: void** R  vtable pointer (0xe80ee8c:R)
     std::uint8_t pad0x08[0x10];  // +0x08..+0x17 padding (no observed access)
-    void** f18;                  // +0x18: void** R/W pending-object array (0xe80eee8:R, 0xe80eeff:W)
+    void* f18;                   // +0x18: void* R/W pending-object array base (0xe80eee8:R, 0xe80eeff:W).
+                                 // The array lives AT self+0x18 and is indexed as self+0x18+idx*8
+                                 // (f18 is the first element, not a pointer to an array).
     std::uint8_t pad0x20[0x28];  // +0x20..+0x47 padding (no observed access)
     void* f48;                   // +0x48: void* R/W deferred release (0xe80ef0a:R, 0xe80ef20:W)
     std::uint8_t pad0x50[0x19F08]; // +0x50..+0x19F57 padding (no observed access)

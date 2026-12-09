@@ -1,4 +1,5 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
+#include "sub_c273420.h"
 // CHUNK 0xc27a772..0xc27be93
 
 #include "sub_c273420_chunk6.h"
@@ -1303,3 +1304,22 @@ loc_c27be1d:  // 0xc27be1d..0xc27be93  Invalid mode / error handlers
 // Registry entry for chunk 6 (0xc27a772..0xc27be93)
 LIFT_FN(c273420_c06, "sub_c273420_chunk6", 0xC27A772, native::dragon::chunk_c273420_c06, nullptr);
 
+
+namespace native::dragon {
+void step_c273420_c06(ChunkStateBase& io) {
+    ChunkState_c27a772 s{};
+    s.rbp = io.rbp;
+    s.rbx = io.rbx; s.r12 = io.r12; s.r13 = io.r13; s.r14 = io.r14;
+    s.r15 = io.r15; s.rsi = io.rsi; s.rdi = io.rdi;
+    s.xmm6 = io.xmm6; s.xmm7 = io.xmm7; s.xmm8 = io.xmm8; s.xmm9 = io.xmm9;
+    s.xmm10 = io.xmm10; s.xmm11 = io.xmm11; s.xmm12 = io.xmm12;
+    s.xmm13 = io.xmm13; s.xmm14 = io.xmm14; s.xmm15 = io.xmm15;
+    chunk_c273420_c06(s);
+    io.rbp = s.rbp;
+    io.rbx = s.rbx; io.r12 = s.r12; io.r13 = s.r13; io.r14 = s.r14;
+    io.r15 = s.r15; io.rsi = s.rsi; io.rdi = s.rdi;
+    io.xmm6 = s.xmm6; io.xmm7 = s.xmm7; io.xmm8 = s.xmm8; io.xmm9 = s.xmm9;
+    io.xmm10 = s.xmm10; io.xmm11 = s.xmm11; io.xmm12 = s.xmm12;
+    io.xmm13 = s.xmm13; io.xmm14 = s.xmm14; io.xmm15 = s.xmm15;
+}
+} // namespace native::dragon

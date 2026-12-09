@@ -1,4 +1,4 @@
-// LIFT 0xbc68e40 size 0x1b83 1.26.62.01 bgfx render-thread command buffer interpreter (40-way jump table)
+// SUPERSEDED by sub_bc68e40_full.cpp (single-file lift, no chunks) - stale chunked attempt, kept for reference only
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/bc68e40_chunk_c00.h"
 

@@ -1,6 +1,7 @@
 // LIFT 0x678e670 size 0x569 1.26.62.01 sub_678e670
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_678e670.h"
+#include <intrin.h>
 
 
 namespace native::helpers {
@@ -55,8 +56,9 @@ uintptr_t sub_678e670(
     TransformInput* a1,
     TransformSource* a2,
     DrawItem* a3,
-    void* arg5, void* arg6, void* arg7, void* arg8,
-    void* srcPtr, void* dstPtr, void* pool2E0_end
+    void* arg5,
+    void* arg6,
+    void* arg7
 ) {
     // 0x678e670..0x678e702: basic block 0
     // 0x678e670  push rbp
@@ -100,6 +102,10 @@ uintptr_t sub_678e670(
     // prologue, zero stack frame, get frame data, initial debug log
     FrameData* frame = sub_5aba5c0();  // 0x678e696 call 0x5ABA5C0 -> rsi
     StackFrame stack{};
+    // Image of the dead-store record at [rbp-0x60 .. rbp+0x67] copied out by the final memcpy/emplace
+    // (offsets are relative to [rbp-0x60]; all bytes not listed below stay zero, as zeroed by the prologue)
+    std::uint8_t record[0xC8]{};
+    *reinterpret_cast<std::uint64_t*>(record + 0x00) = 0x4000000002807803ULL;  // last store to [rbp-0x60] wins
     stack.f78 = 0xFFFFFFFFFFFFFFFE;    // 0x678e685 mov [rbp+0x78], -2
     // Zero 0x70 bytes at rbp (7 xmm registers worth)
     // 0x678e69e-0x678e6cd: xorps + 7 movaps [rbp-0x60..rbp+0x50]
@@ -117,7 +123,7 @@ uintptr_t sub_678e670(
         // 0x678e71d  call 0x1EF6F90
         // 0x678e722  nop
         // -> if fallthrough goto L_0x678e723
-        sub_1ef6f90(&frame->pool8A0_begin, reinterpret_cast<const uint16_t*>(a1));
+        sub_1ef6f90(&frame->pool8A0_begin, reinterpret_cast<void*>(frame->pool8A0_end), reinterpret_cast<const uint16_t*>(a1));
     } else {
         // 0x678e702..0x678e713: basic block 1
         // 0x678e702  movzx eax,word ptr [r14] (a1->f0)
@@ -158,10 +164,10 @@ uintptr_t sub_678e670(
 
     // Compute pool8A0 count: (end - begin) >> 1 - 1
     uint32_t count8A0 = static_cast<uint32_t>((frame->pool8A0_end - frame->pool8A0_begin) >> 1) - 1;
-    *reinterpret_cast<uint16_t*>(&stack.f0[0] + 0x14) = static_cast<uint16_t>(count8A0);  // 0x678e74c mov [rbp-0x50],ax
+    *reinterpret_cast<uint16_t*>(record + 0x10) = static_cast<uint16_t>(count8A0);  // 0x678e74c mov [rbp-0x50],ax  (record[0x10] == [rbp-0x50])
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e750-0x678e766
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678e750-0x678e766
 
     // Check pool750: if (end == cap) grow via sub_6760a80 else append inline (0x58 bytes)
     // 0x678e769 mov rdx,[rsi+0x758] (end)
@@ -173,7 +179,7 @@ uintptr_t sub_678e670(
         // 0x678e7e0  call 0x6760A80
         // 0x678e7e5  nop
         // -> if fallthrough goto L_0x678e7e6
-        sub_6760a80(&frame->pool750_begin, a2);
+        sub_6760a80(&frame->pool750_begin, reinterpret_cast<void*>(frame->pool750_end), a2);
     } else {
         // 0x678e779..0x678e7d6: basic block 4
         // 0x678e779  mov eax,[rbx+0x10]
@@ -213,7 +219,8 @@ uintptr_t sub_678e670(
         *reinterpret_cast<uint64_t*>(dst + 0x30) = *reinterpret_cast<const uint64_t*>(src + 0x30);  // f28[1]
         *reinterpret_cast<uint64_t*>(dst + 0x38) = *reinterpret_cast<const uint64_t*>(src + 0x38);  // f38[0]
         *reinterpret_cast<uint64_t*>(dst + 0x40) = *reinterpret_cast<const uint64_t*>(src + 0x40);  // f38[1]
-        *reinterpret_cast<uint64_t*>(dst + 0x47) = *reinterpret_cast<const uint64_t*>(src + 0x47);  // f38[2] (overlapping)
+        *reinterpret_cast<uint64_t*>(dst + 0x47) = *reinterpret_cast<const uint64_t*>(src + 0x47);  // movups [rbx+0x47] low qword
+        *reinterpret_cast<uint64_t*>(dst + 0x4F) = *reinterpret_cast<const uint64_t*>(src + 0x4F);  // movups [rbx+0x47] high qword
         frame->pool750_end += 0x58;  // 0x678e7cc add qword ptr [rsi+0x758],0x58
     }
 
@@ -253,25 +260,25 @@ uintptr_t sub_678e670(
     *reinterpret_cast<uint16_t*>(&stack.f10[0] + 0x14) = static_cast<uint16_t>(count750);  // 0x678e81e mov [rbp-0x34],ax
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e822-0x678e838
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678e822-0x678e838
 
     // Check pool860: if (end == cap) grow via sub_6760e60 else end++
     // 0x678e83b mov rdx,[rsi+0x890] (end) - wait, this is pool8A0 related?
     // Actually 0x890 is pool858_end, 0x898 is pool868_cap
-    if (frame->pool860_end == frame->pool868_cap) {
+    if (frame->pool890_end == frame->pool898_cap) {
         // 0x678e857..0x678e864: basic block 8
         // 0x678e857  lea rcx,[rsi+0x888] (pool858_begin)
         // 0x678e85e  call 0x6760E60
         // 0x678e863  nop
         // -> if fallthrough goto L_0x678e864
-        sub_6760e60(&frame->pool858_begin);
+        sub_6760e60(&frame->pool888_begin, reinterpret_cast<void*>(frame->pool890_end));
     } else {
         // 0x678e84b..0x678e857: basic block 7
         // 0x678e84b  inc rdx
         // 0x678e84e  mov [rsi+0x890],rdx
         // 0x678e855  jmp short 0x678E864
         // -> if jmp goto L_0x678e864
-        frame->pool860_end++;
+        frame->pool890_end++;
     }
 
     // 0x678e864..0x678e8b8: basic block 9
@@ -300,11 +307,11 @@ uintptr_t sub_678e670(
     getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e864-0x678e876
 
     // Compute pool858 count: ~begin + end (bitwise not of begin + end)
-    uint32_t count858 = ~frame->pool858_begin + static_cast<uint32_t>(frame->pool860_end);
-    *reinterpret_cast<uint16_t*>(&stack.f20[0] + 0x0e) = static_cast<uint16_t>(count858);  // 0x678e88b mov [rbp-0x4E],ax
+    uint32_t count858 = ~frame->pool888_begin + static_cast<uint32_t>(frame->pool890_end);
+    *reinterpret_cast<uint16_t*>(record + 0x12) = static_cast<uint16_t>(count858);  // 0x678e88b mov [rbp-0x4E],ax  (record[0x12] == [rbp-0x4E])
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e88f-0x678e8a5
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678e88f-0x678e8a5
 
     // Check pool7A0: if (end == cap) grow via sub_6760e60 else end++
     // 0x678e8a8 mov rdx,[rsi+0x7A0] (end)
@@ -315,7 +322,7 @@ uintptr_t sub_678e670(
         // 0x678e8cb  call 0x6760E60
         // 0x678e8d0  nop
         // -> if fallthrough goto L_0x678e8d1
-        sub_6760e60(&frame->pool7A0_begin);  // Note: pool7A0 is at 0x7A0, begin at 0x798
+        sub_6760e60(&frame->pool7A0_begin, reinterpret_cast<void*>(frame->pool7A0_end));
     } else {
         // 0x678e8b8..0x678e8c4: basic block 10
         // 0x678e8b8  inc rdx
@@ -388,7 +395,10 @@ uintptr_t sub_678e670(
 
     // Compute pool7A0 count: ~begin + end (bitwise not of begin + end)
     uint32_t count7A0 = ~frame->pool7A0_begin + static_cast<uint32_t>(frame->pool7A0_end);
-    *reinterpret_cast<uint16_t*>(&stack.f30[0] + 0x0e) = static_cast<uint16_t>(count7A0);  // 0x678e900 mov [rbp-0x3A],ax
+    *reinterpret_cast<uint16_t*>(record + 0x26) = static_cast<uint16_t>(count7A0);  // 0x678e900 mov [rbp-0x3A],ax  (record[0x26] == [rbp-0x3A])
+
+    // Debug log (0x4A) at 0x678e91b
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678e919-0x678e921
 
     // Call sub_675fb30 with pool648 and a3 (DrawItem*)
     // 0x678e904 lea rbx,[rsi+0x648] (pool648 begin)
@@ -400,26 +410,28 @@ uintptr_t sub_678e670(
     // Debug log again
     getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e930-0x678e942
 
-    // Reload rdi from dstPtr (stack.dstPtr = rbp+0xD8)
-    const DestBuffer* dstBuf = reinterpret_cast<const DestBuffer*>(dstPtr);
+    // Reload rdi from [rbp+0xD8] = arg10 (6th stack slot) = dstPtr / DestBuffer
+    const DestBuffer* dstBuf = reinterpret_cast<const DestBuffer*>(arg6);
 
     // Compute pool648 count: ((end - begin) >> 3) * 0xFFFF8E39 - 1
     uint32_t count648 = static_cast<uint32_t>((frame->pool648_end - frame->pool648_begin) >> 3);
     count648 = count648 * 0xFFFF8E39u - 1;
-    *reinterpret_cast<uint16_t*>(&stack.f30[0] + 0x06) = static_cast<uint16_t>(count648);  // 0x678e96e mov [rbp-0x1E],ax
+    *reinterpret_cast<uint16_t*>(record + 0x28) = static_cast<uint16_t>(count648);  // 0x678e96e mov [rbp-0x1E],ax  (record[0x28] == [rbp-0x38])
 
-    // Call sub_675f3b0 with pool780 and a3 (DrawItem*)
-    // 0x678e972 lea rcx,[rsi+0x780] (pool780 begin)
+    // Call sub_675f3b0 with pool780; rdx = [rbp+0xD0] = arg9 (5th stack slot), r8/r9 = leftover from entry (a2/a3)
+    // 0x678e949  mov rdi,[rbp+0xD8]
+    // 0x678e950  mov rdx,[rbp+0xD0]
+    // 0x678e972  lea rcx,[rsi+0x780] (pool780 begin)
     // 0x678e979 call 0x675F3B0
-    sub_675f3b0(&frame->pool780_begin, a3);
+    sub_675f3b0(&frame->pool780_begin, arg5, a2, a3);
 
     // Compute pool780 count: ((end - begin) >> 3) * 0xFFFF8BA3 - 1
     uint32_t count780 = static_cast<uint32_t>((frame->pool788_end - frame->pool780_begin) >> 3);
     count780 = count780 * 0xFFFF8BA3u - 1;
-    *reinterpret_cast<uint16_t*>(&stack.f40[0] + 0x06) = static_cast<uint16_t>(count780);  // 0x678e995 mov [rbp-0x38],ax
+    *reinterpret_cast<uint16_t*>(record + 0x2A) = static_cast<uint16_t>(count780);  // 0x678e995 mov [rbp-0x38],ax  (record[0x2A] == [rbp-0x36])
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678e999-0x678e9af
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678e999-0x678e9af
 
     // Check pool770 (pool768): if (end == cap) grow via sub_6760710 else append inline (0x88 bytes)
     // 0x678e9b2 mov rbx,[rsi+0x770] (end)
@@ -448,7 +460,7 @@ uintptr_t sub_678e670(
         // 0x678e9fa  jmp short 0x678EA0F
         // -> if jmp goto L_0x678ea0f
         *reinterpret_cast<void**>(frame->pool768_end) = dstBuf->f0;
-        sub_e869ff0(reinterpret_cast<void*>(frame->pool768_end + 8), reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(dstPtr) + 8));
+        sub_e869ff0(reinterpret_cast<void*>(frame->pool768_end + 8), reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(dstBuf) + 8));
         *reinterpret_cast<void**>(frame->pool768_end + 0x80) = dstBuf->f80;
         const_cast<DestBuffer*>(dstBuf)->f80 = nullptr;
         frame->pool768_end += 0x88;  // 0x678e9ef add qword ptr [rsi+0x770],0x88
@@ -490,11 +502,11 @@ uintptr_t sub_678e670(
     count768 = count768 * 0xFFFFF0F1u - 1;
     *reinterpret_cast<uint16_t*>(&stack.f50[0] + 0x1e) = static_cast<uint16_t>(count768);  // 0x678ea4e mov [rbp-0x36],ax
 
-    // Reload rdi from pool2E0_end (stack.pool2E0_end = rbp+0xE0, same as function parameter pool2E0_end)
-    void* pool2E0_end_ptr = reinterpret_cast<void*>(stack.pool2E0_end);
+    // Reload rdi from [rbp+0xE0] = arg11 (7th stack slot) = pool2E0_end
+    void* pool2E0_end_ptr = reinterpret_cast<void*>(arg7);
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678ea52-0x678ea68
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678ea52-0x678ea68
 
     // Check pool680: if (end == cap) grow via sub_1770a70 else copy 3 floats (0xC bytes)
     // 0x678ea6b mov rdx,[rsi+0x680] (end)
@@ -506,7 +518,7 @@ uintptr_t sub_678e670(
         // 0x678eaab  call 0x1770A70
         // 0x678eab0  nop
         // -> if fallthrough goto L_0x678eab1
-        sub_1770a70(&frame->pool678_begin, pool2E0_end_ptr);
+        sub_1770a70(&frame->pool678_begin, reinterpret_cast<void*>(frame->pool680_end), arg7);
     } else {
         // 0x678ea7b..0x678eaa1: basic block 16
         // 0x678ea7b  movss xmm0,[rdi] (pool2E0_end)
@@ -556,10 +568,10 @@ uintptr_t sub_678e670(
     // Compute pool680 count: ((end - begin) >> 2) * 0xFFFFAAAB - 1
     uint32_t count680 = static_cast<uint32_t>((frame->pool680_end - frame->pool678_begin) >> 2);
     count680 = count680 * 0xFFFFAAABu - 1;
-    *reinterpret_cast<uint16_t*>(&stack.f50[0] + 0x26) = static_cast<uint16_t>(count680);  // 0x678eae1 mov [rbp-0x22],ax
+    *reinterpret_cast<uint16_t*>(record + 0x3E) = static_cast<uint16_t>(count680);  // 0x678eae1 mov [rbp-0x22],ax  (record[0x3E] == [rbp-0x22])
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678eae5-0x678eafb
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678eae5-0x678eafb
 
     // Check pool2D0: if (end == cap) grow via sub_6760e60 else end++
     // 0x678eafe mov rdx,[rsi+0x2D8] (end)
@@ -571,7 +583,7 @@ uintptr_t sub_678e670(
         // 0x678eb24  call 0x6760E60
         // 0x678eb29  nop
         // -> if fallthrough goto L_0x678eb2a
-        sub_6760e60(&frame->pool2D0_begin);
+        sub_6760e60(&frame->pool2D0_begin, reinterpret_cast<void*>(frame->pool2D0_end));
     } else {
         // 0x678eb0e..0x678eb1a: basic block 19
         // 0x678eb0e  inc rdx
@@ -612,17 +624,18 @@ uintptr_t sub_678e670(
 
     // Compute pool2D0 count: ~begin + end (bitwise not of begin + end)
     uint32_t count2D0 = ~frame->pool2D0_begin + static_cast<uint32_t>(frame->pool2D0_end);
-    *reinterpret_cast<uint16_t*>(&stack.f60[0] + 0x10) = static_cast<uint16_t>(count2D0);  // 0x678eb5f mov [rbp+0x2C],ax
+    *reinterpret_cast<uint16_t*>(record + 0x8C) = static_cast<uint16_t>(count2D0);  // 0x678eb5f mov [rbp+0x2C],ax  (record[0x8C] == [rbp+0x2C])
 
     // Debug log again
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678eb63-0x678eb79
+    stack.debugFlag = getDebugLogFn(logger)(logger, 0x4A);  // 0x678eb63-0x678eb79
+
 
     // Check pool8 (the vector at frame+0x8): if (end == cap) memcpy via sub_eec6ec0 else emplace via sub_5aba6d0
     // 0x678eb7c mov rax,[rsi+8] (frame->f8)
     // 0x678eb80 cmp rax,[rsi+0x10] (frame->f10)
     void* vecBegin = frame->f8;
     void* vecEnd = frame->f10;
-    if (vecBegin == vecEnd) {
+    if (vecBegin != vecEnd) {
         // 0x678eb86..0x678eba2: basic block 22
         // 0x678eb86  lea rdx,[rbp-0x60] (stack.f78)
         // 0x678eb8a  mov r8d,0xC8 (200 bytes)
@@ -631,7 +644,7 @@ uintptr_t sub_678e670(
         // 0x678eb98  add qword ptr [rsi+8],0xC8 (vecBegin += 0xC8)
         // 0x678eba0  jmp short 0x678EBB2
         // -> if jmp goto L_0x678ebb2
-        sub_eec6ec0(vecBegin, &stack.f78, 0xC8);
+        sub_eec6ec0(vecBegin, record, 0xC8);
         frame->f8 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(frame->f8) + 0xC8);
     } else {
         // 0x678eba2..0x678ebb2: basic block 23
@@ -641,7 +654,7 @@ uintptr_t sub_678e670(
         // 0x678ebac  call 0x5ABA6D0
         // 0x678ebb1  nop
         // -> if fallthrough goto L_0x678ebb2
-        sub_5aba6d0(frame, vecBegin, &stack.f78);
+        sub_5aba6d0(frame, vecBegin, record);
     }
 
     // 0x678ebb2..0x678ebd9: basic block 24 (epilogue)
@@ -659,9 +672,9 @@ uintptr_t sub_678e670(
     // 0x678ebd7  pop rbp
     // 0x678ebd8  ret
     // -> (fall-through / ret / end)
-    getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678ebb2-0x678ebc4
+    stack.debugFlag = getDebugLogFn(logger)(logger, stack.debugFlag);  // 0x678ebb2-0x678ebc4, return value in al
 
-    return 0;
+    return stack.debugFlag;
 }
 
 } // namespace native::helpers

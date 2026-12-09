@@ -924,3 +924,58 @@ sub_bb48140/sub_bc05720/sub_bb66e20 helper calls, and sub_56c0280/sub_5669ae0 su
 construction; exits via leave()/nextRva to the next chunk or cold leaves.
 All calls quoted verbatim; verify_oc clean; no stubs/TODO/UNVERIFIED/UNRESOLVED CALL.
 LIFTCHECK OK 0xbbbfc50 0xbbc5e70..0xbbc7670.
+
+## Chunk state (unit c00)
+
+Chunk 1/8 of `sub_bbbfc50`, range `[0xbbbfc50, 0xbbc0f7a)`. [V]
+
+Live registers at entry: rbx, rsi, rdi, r12, r13, r14, r15, rbp; xmm6 and xmm7 are saved by the prologue at [rbp+0x13C0]/[rbp+0x13D0]. All bytes of [rbp+0x0, rbp+0x1478] are live. [V]
+
+State carrier: native::helpers::SubBbbfc50ChunkC00State (src/client/features/render/native/helpers/sub_bbbfc50_chunk_c00.h), 0x70 bytes.
+
+| offset | field | meaning |
+|---|---|---|
+| 0x00 | rbp | frame base; frame offsets are rbp + constant |
+| 0x08 | rbx | live rbx |
+| 0x10 | rsi | live rsi |
+| 0x18 | rdi | live rdi |
+| 0x20 | r12 | live r12 (arg0 on entry) |
+| 0x28 | r13 | live r13 |
+| 0x30 | r14 | live r14 |
+| 0x38 | r15 | live r15 |
+| 0x40 | xmm6 | live xmm6 (16 bytes, two qwords) |
+| 0x50 | xmm7 | saved xmm7 |
+| 0x60 | nextRva | written on exit: the original jump target outside the chunk |
+| 0x68 | startRva | in-range entry selector (0 = 0xbbbfc50) |
+
+In-range entries: startRva == 0 selects 0xbbbfc50; kEntryLoopEntry = 0xbbbfe20 (from 0xbbc03f7  je 0xBBBFE20); kEntryBatchTail = 0xbbc03e0 (from 0xbbc03d7  jmp 0xBBC03F4 falls through to this entry); kEntryColdAlloc1 = 0xbbc0827 (from 0xbbc0821  je 0xBBC156E); kEntryColdAlloc2 = 0xbbc085a (from 0xbbc0854  je 0xBBC157C). [V]
+
+Exit targets written to nextRva: 0xBBC15BB, 0xBBC81E5, 0xBBC2B4B, 0xBBC158C, 0xBBC815B, 0xBBC8066, 0xBBC8019, 0xBBC8044, 0xBBC156E, 0xBBC157C, 0xBBC801E, 0xBBC0F85, 0xBBC0F7A. [V]
+
+## Reversed source (complete) - unit c00
+
+Complete translation of chunk range 0xbbbfc50..0xbbc0f7a is in src/client/features/render/native/helpers/sub_bbbfc50_chunk_c00.cpp.
+Every instruction in the range is inside a cited address range // 0xA..0xB beside the C++ statement it implements.
+Every call is quoted verbatim as a plain line 0xRVA  call target inside the #if 0 ... #endif block at the top of the file.
+First instruction: 0xbbbfc50  push rbp. Last instruction: 0xbbc0f74  call qword ptr [0xF99FFA0]. [V]
+
+Prologue and frame setup: 0xbbbfc50..0xbbbfc7f (xmm saves, 0x13B8 cookie). Arg spill and init: 0xbbbfc8a..0xbbbfca2. Zero inits: 0xbbbfca9..0xbbbfcc5. Arg10 conditional copies: 0xbbbfccc..0xbbbfd3c. sub_bb66e20 call: 0xbbbfd43..0xbbbfd91. Arg7 flag gate: 0xbbbfd96..0xbbbfda8. Global counter vs TLS check: 0xbbbfdae..0xbbbfdcd. xmm6 zero, Pass cookie, loop indices: 0xbbbfdd3..0xbbbfe1e. Outer element loop: 0xbbbfe20..0xbbbfe84. List walk: 0xbbbfe90. Node fields and predicate: 0xbbbfe9c..0xbbbfebc. Node advance: 0xbbbfeb0. Predicate-null target and count: 0xbbbff1a..0xbbbffb0. Allocate via sub_a78940: 0xbbbffb1..0xbbbffd4. Release old control: 0xbbbffda..0xbbc002f. Cursor and end setup: 0xbbc0030..0xbbc005a. Empty list: 0xbbc0050..0xbbc006b. Gather walk: 0xbbc0090..0xbbc0167. Grow destination: 0xbbc0169..0xbbc0291. Sort batch: 0xbbc02a0..0xbbc037f. Re-allocate: 0xbbc02e9..0xbbc034a. Batch loop tail: 0xbbc0380..0xbbc03d0. Batch loop body entry: 0xbbc03e0..0xbbc042c. Destructor and key setup: 0xbbc03ef..0xbbc04f0. Grow again: 0xbbc0500..0xbbc050e. Release old control 2: 0xbbc0514..0xbbc055e. Copy strings: 0xbbc0560..0xbbc058e. Final field copies: 0xbbc0595..0xbbc06d0. Conditional block copy: 0xbbc06d8..0xbbc0766. String/D20 setup: 0xbbc076d..0xbbc0861. Allocator call: 0xbbc07d0..0xbbc087d. Null-terminate: 0xbbc087d. Large-block free: 0xbbc0882..0xbbc08de. Object staging: 0xbbc08e3..0xbbc094d. String fields: 0xbbc0955..0xbbc0b69. Local interface object: 0xbbc0b69..0xbbc0b98. String move: 0xbbc0b99..0xbbc0bf6. Arg copies into 0x370 object: 0xbbc0bf6..0xbbc0c86. Spill saved object: 0xbbc0c86..0xbbc0d51. Remaining field copies: 0xbbc0d51..0xbbc0e69. Conditional field copies: 0xbbc0e70..0xbbc0f0f. Final slot calls: 0xbbc0f16..0xbbc0f74. [V]
+
+## Chunk state (unit c05)
+Unit U-EX7.bbbfc50.c05 -- sub_bbbfc50 chunk c05, range 0xbbc4670..0xbbc5e70 (part 6/8).
+Static inline step function sub_bbbfc50_chunk_c05_step(SubBbbfc50ChunkC05State*); state lives in
+src/client/features/render/native/helpers/sub_bbbfc50_chunk_c05.h.
+State: rbp, rbx, rsi, rdi, r12, r13, r14, r15, nextRva, startRva (offsets 0x00..0x48, size 0x50).
+Frame: shared 0x14A8 rbp-based frame; all frame reads/writes via rbp+off. Highest touched slot [rbp+0x1478] (10th arg home, owned by chunk c00 driver).
+startRva entries: 0xbbc4670 (default), 0xbbc4702, 0xbbc4720, plus locs 0xbbc4cc0,0xbbc4d61,0xbbc4d70,0xbbc4d8d,0xbbc4d8f,0xbbc4da0,0xbbc4da6,0xbbc4ea0,0xbbc4ea4,0xbbc4ef0,0xbbc4f16,0xbbc5180,0xbbc51b0,0xbbc5220,0xbbc52a0,0xbbc52c2,0xbbc531e,0xbbc5328,0xbbc533e,0xbbc53a0,0xbbc53a5,0xbbc540e,0xbbc5413,0xbbc5453,0xbbc5458,0xbbc5498,0xbbc549d,0xbbc54c3,0xbbc550f,0xbbc5514,0xbbc5558,0xbbc5576,0xbbc55c2,0xbbc55c7,0xbbc55fb,0xbbc569c,0xbbc572f,0xbbc59ec,0xbbc5a6c,0xbbc5aa9,0xbbc5ab4,0xbbc5b3d,0xbbc5b4e,0xbbc5b68,0xbbc5b6e,0xbbc5bd7,0xbbc5c8c,0xbbc5c9b,0xbbc5ca4,0xbbc5ca8,0xbbc5cd3,0xbbc5d10,0xbbc5d46,0xbbc5d60,0xbbc5d8e,0xbbc5da0,0xbbc5dcb,0xbbc5deb,0xbbc5e37,0xbbc5e59,0xbbc5e63.
+nextRva exits to: 0xBBC45C2,0xBBC45BD,0xBBC45B3,0xBBC801E,0xBBC4654,0xBBC6199,0xBBC6168,0xBBC621D,0xBBC622D,0xBBC623D,0xBBC624D,0xBBC625D,0xBBC626B,0xBBC628E,0xBBC629E,0xBBC5220,0xBBC5DEB.
+Calls in range target lift-set callees or boundary wrappers (sub_9bc830 b_alloc, sub_9d6d0 b_string_realloc, sub_2679a0 b_vector_push_back, sub_76a8a0, sub_73150 b_string_dtor, sub_79580 b_string_assign, sub_e938cb0/e938d70 b_lock_acquire/release, sub_e935700, sub_e9e7970, sub_eea6040 shared_ptr_release).
+Layout asserts: state size 0x50, field offsets 0x00..0x48, chunk span 0x1800.
+
+## Reversed source (complete) - unit c05
+Range: 0xbbc4670..0xbbc5e70 (chunk 6 of 8, uimesh_capture_process).
+First instruction: 0xbbc4670  add [rdi],cl
+Last instruction: 0xbbc5e6d  mov r8,rsi
+Covers: string literal setup for capture metadata, sub_5669cf0 call, MSVC large-block free path, main render state capture setup (matrix init, sub_e86b370, sub_bc02d20, sub_bc039a0, sub_bc04bb0, sub_bc054a0, sub_bc04620), shared_ptr release at 0xbbc4e40, vector/string management, UIBatchDrawSyncPoint task creation (sub_568ad40, sub_568c420, sub_568cb30, sub_5693a80, sub_56c9740, sub_130ee0, sub_5693a80), alloc via sub_9bc830 (b_alloc), string copies via sub_eec6de0/sub_eec6ec0, free via sub_e935700.
+All calls in range: sub_5669cf0, sub_9bc830, sub_e86b370, sub_6760450, sub_56b8630, sub_bc02d20, sub_e869ff0, sub_bc039a0, sub_568ad40, sub_bc04bb0, sub_76a8a0, sub_bc054a0, sub_bc04620, sub_568c420, sub_568cb30, sub_5693a80, sub_9d6d0, sub_eec6de0, sub_e935700, sub_bc03cd0, sub_eec6ec0, sub_56c9740, sub_130ee0, sub_76a8a0, sub_eea6040 (xN, shared_ptr release via data_f99ffa0), sub_2679a0, sub_9bc830 (alloc).
+Source: static inline step function in src/client/features/render/native/helpers/sub_bbbfc50_chunk_c05.cpp

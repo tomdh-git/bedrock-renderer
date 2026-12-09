@@ -143,9 +143,9 @@ static constexpr uint64_t DATA_F0A4080       = 0xF0A4080;
 static constexpr uint64_t DATA_EFC13A4       = 0xEFC13A4;
 static constexpr uint64_t DATA_F0B8740       = 0xF0B8740;
 
-// Helper to load from global address (image base + RVA)
+// Helper to load from global address (native image base + RVA)
 inline void* image_base() {
-    return reinterpret_cast<void*>(0x140000000); // Default image base for Minecraft
+    return reinterpret_cast<void*>(native::imageBase());
 }
 inline void* global_ptr(uint64_t rva) {
     return reinterpret_cast<uint8_t*>(image_base()) + rva;

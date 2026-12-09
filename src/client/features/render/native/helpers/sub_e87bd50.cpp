@@ -10,9 +10,6 @@
 #include <intrin.h>
 #include <new>
 
-extern "C" void sub_9bc830(std::uint64_t);
-extern "C" void sub_82cf0(void*);
-
 namespace native::helpers {
 
 LIFT_FN(sub_e87bd50, "sub_e87bd50", 0xe87bd50, sub_e87bd50, nullptr);
@@ -70,7 +67,7 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     void* block_header = nullptr;
     std::uintptr_t block_start = 0;
     void* free_ptr = nullptr;
-    void* free_result;
+    void* free_result = nullptr;
     void* allocator_ctx = nullptr;
     void** allocator_vtable = nullptr;
     using AllocatorFn = void* (*)(void*, std::uint64_t);
@@ -79,8 +76,10 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     // 0xe87bd50..0xe87bdb3  prologue + element-count/capacity computation
     L_0xe87bd50:;
     old_begin = self->begin;
-    new_size = ((reinterpret_cast<std::uintptr_t>(self->end) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 6) + 1;
-    capacity = (reinterpret_cast<std::uintptr_t>(self->capacity_end) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 6;
+    std::int64_t new_size_diff = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(self->end) - reinterpret_cast<std::uintptr_t>(old_begin));
+    new_size = (new_size_diff >> 6) + 1;
+    std::int64_t cap_diff = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(self->capacity_end) - reinterpret_cast<std::uintptr_t>(old_begin));
+    capacity = cap_diff >> 6;
     half_capacity = capacity >> 1;
     limit = 0x3FFFFFFFFFFFFFFULL - half_capacity;
     candidate = half_capacity + capacity;
@@ -131,7 +130,7 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
 
     // 0xe87be41..0xe87be48  allocation failure handler
     L_0xe87be41:;
-    sub_9bc830(alloc_size);
+    reinterpret_cast<void(*)(std::uint64_t)>(native::imageBase() + 0x9BC830)(alloc_size);
 
     // 0xe87be4d  zero-sized allocation
     L_0xe87be4d:;
@@ -205,7 +204,7 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     if (old_begin == old_end) goto L_0xe87bf94;
 
     L_0xe87bf80:;
-    sub_82cf0(old_begin);
+    reinterpret_cast<void(*)(void*)>(native::imageBase() + 0x82CF0)(old_begin);
     old_begin = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(old_begin) + 0x40);
     if (old_begin != old_end) goto L_0xe87bf80;
 
@@ -225,29 +224,25 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     free_ptr = block_header;
 
     L_0xe87bfbc:;
-    using FreeFn = void* (*)(std::uint64_t, std::uint64_t);
-    free_result = reinterpret_cast<FreeFn>(native::sub_e935700)(reinterpret_cast<std::uint64_t>(free_ptr), capacity_bytes);
+    native::sub_e935700(reinterpret_cast<std::uint64_t>(free_ptr), capacity_bytes);
 
     L_0xe87bfc4:;
     self->begin = new_begin;
     self->end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(new_begin) + (new_size << 6));
     self->capacity_end = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(new_begin) + alloc_size);
-    return free_result;
+    return nullptr;
 
     // 0xe87bfea..0xe87bff8  second allocation-failure path, then retry alignment
     L_0xe87bfea:;
-    sub_9bc830(request_size);
+    reinterpret_cast<void(*)(std::uint64_t)>(native::imageBase() + 0x9BC830)(request_size);
     alloc_result = nullptr;
     goto L_0xe87be09;
 
     // 0xe87bffd..0xe87c01b  too-large allocation: call game+0x75740 then fail handler
     L_0xe87bffd:;
-    // 0xe87bffd: call 0x75740 -- internal game function, not a harness-provided
-    // boundary export, so call it via imageBase() + RVA like any other game address.
-    // Register setup at the call: rcx = candidate >> 0x3A, rdx = insert position,
-    // r8 = r9 = element source (values the exe has live at this point).
-    using TooLargeFn = void(*)(std::uint64_t, void*, void*, void*);
-    reinterpret_cast<TooLargeFn>(native::imageBase() + 0x75740)(static_cast<std::uint64_t>(candidate >> 0x3A), insert_pos, element_src_reg, element_src_reg);
+    // 0xe87bffd: call 0x75740 -- boundary STL function (not in the lift set), called
+    // by native symbol; the testing DLL sends the call to game+0x75740.
+    reinterpret_cast<void(*)()>(native::imageBase() + 0x75740)();
     {
         using FailHandler = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         FailHandler fail = native::gameData<FailHandler>(0xF9A8C78);

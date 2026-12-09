@@ -321,7 +321,7 @@ L_0x676f407:
     // 0x676f407  lea rcx,[rsi+0x8A0]   rcx = &pool->f8a0
     // 0x676f40e  mov r8,rdi   r8 = p7
     // 0x676f411  call 0x1EF6F90   sub_1ef6f90(pool+0x8A0, r8=p7)
-    sub_1ef6f90(reinterpret_cast<std::uint8_t*>(pool) + 0x8A0, p7);
+    sub_1ef6f90(reinterpret_cast<std::uint8_t*>(pool) + 0x8A0, pool->f8a8, p7);
     // 0x676f416  nop   fallthrough to L_0x676f417
     goto L_0x676f417;
 
@@ -359,7 +359,7 @@ L_0x676f479:
     // 0x676f479..0x676f486: basic block 11
     // 0x676f479  lea rcx,[rsi+0x6D8]   rcx = &pool->f6d8
     // 0x676f480  call 0x6760E60   sub_6760e60(pool+0x6d8, rdx=nullptr)
-    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x6d8, nullptr);
+    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x6d8, pool->f6e0);
     // 0x676f485  nop   fallthrough to L_0x676f486
     goto L_0x676f486;
 
@@ -398,7 +398,7 @@ L_0x676f4ee:
     // 0x676f4ee..0x676f4fb: basic block 14
     // 0x676f4ee  lea rcx,[rsi+0x1F8]   rcx = &pool->f1f8
     // 0x676f4f5  call 0x6760E60   sub_6760e60(pool+0x1f8, rdx=nullptr)
-    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x1f8, nullptr);
+    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x1f8, pool->f200);
     // 0x676f4fa  nop   fallthrough to L_0x676f4fb
     goto L_0x676f4fb;
 
@@ -442,7 +442,7 @@ L_0x676f56e:
     // 0x676f56e  lea rcx,[rsi+0x690]   rcx = &pool->f690
     // 0x676f575  mov r8,rdi   r8 = p8
     // 0x676f578  call 0x1EF6F90   sub_1ef6f90(pool+0x690, r8=p8)
-    sub_1ef6f90(reinterpret_cast<std::uint8_t*>(pool) + 0x690, p8);
+    sub_1ef6f90(reinterpret_cast<std::uint8_t*>(pool) + 0x690, pool->f698, p8);
     // 0x676f57d  nop   fallthrough to L_0x676f57e
     goto L_0x676f57e;
 
@@ -482,7 +482,7 @@ L_0x676f5e8:
     // 0x676f5e8..0x676f5f5: basic block 20
     // 0x676f5e8  lea rcx,[rsi+0x2E8]   rcx = &pool->f2e8
     // 0x676f5ef  call 0x6760E60   sub_6760e60(pool+0x2e8, rdx=nullptr)
-    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x2e8, nullptr);
+    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x2e8, pool->f2f0);
     // 0x676f5f4  nop   fallthrough to L_0x676f5f5
     goto L_0x676f5f5;
 
@@ -533,7 +533,7 @@ L_0x676f676:
     // 0x676f676  lea rcx,[rsi+0x678]   rcx = &pool->f678
     // 0x676f67d  mov r8,rdi   r8 = p9
     // 0x676f680  call 0x1770A70   sub_1770a70(pool+0x678, r8=p9)
-    sub_1770a70(reinterpret_cast<std::uint8_t*>(pool) + 0x678, p9);
+    sub_1770a70(reinterpret_cast<std::uint8_t*>(pool) + 0x678, pool->f680, p9);
     // 0x676f685  nop   fallthrough to L_0x676f686
     goto L_0x676f686;
 
@@ -576,7 +576,7 @@ L_0x676f6fd:
     // 0x676f6fd..0x676f70a: basic block 26
     // 0x676f6fd  lea rcx,[rsi+0x828]   rcx = &pool->f828
     // 0x676f704  call 0x6760E60   sub_6760e60(pool+0x828, rdx=nullptr)
-    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x828, nullptr);
+    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x828, pool->f830);
     // 0x676f709  nop   fallthrough to L_0x676f70a
     goto L_0x676f70a;
 
@@ -613,7 +613,7 @@ L_0x676f76a:
     // 0x676f76a  mov rcx,rsi   rcx = pool
     // 0x676f76d  add rcx,0x570   rcx = &pool->f570
     // 0x676f774  call 0x6760E60   sub_6760e60(pool+0x570, rdx=nullptr)
-    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x570, nullptr);
+    sub_6760e60(reinterpret_cast<std::uint8_t*>(pool) + 0x570, reinterpret_cast<void*>(pool->f578));
     // 0x676f779  nop   fallthrough to L_0x676f77a
     goto L_0x676f77a;
 

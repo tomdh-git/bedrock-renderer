@@ -255,3 +255,140 @@ completely). The live state is `LiveStateC04` in
 - The chunk starts at 0x6710D84 with `mov rax,[rbp+0x788]` and ends at
   0x6712547 with `je 0x671262F`.
 
+
+== THIS CHUNK: what is already in the document ==
+## Chunk state (unit c05)
+
+This chunk is a member of the assembled function 0x670b6e0 and is the
+`epilogue_cold_restart` continuation (chunk 6 of 6). It enters at 0x671254d
+(fallthrough from chunk 5), or at any of the numerous cold-entry points listed
+below that are reached via `leave` from chunks 3/4 or from internal branches.
+The live state is `LiveStateC05` in
+`src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c05.h`:
+
+- `uint64_t rax, rcx, rdx, rbx, rsi, rdi, r8, r9, r10, r11, r12, r13, r14, r15, rbp;` -
+  the callee-saved registers plus all scratch registers this chunk reads or writes
+  across an exit. r13 is the variant object (a3), r14 is the object whose
+  +0x88/+0x98/+0xA7 bytes are copied, r15 is the primary object (obj), rbx and
+  rdi are carried unchanged.
+- `uint32_t entry_pc;` - dispatch selector. Valid entries include 0x671254d
+  (fallthrough), 0x6712591, 0x67125a8, 0x671262f, 0x67126c2, 0x67126cf,
+  0x6712760, 0x671276d, 0x67127f1, 0x6712804, 0x671289e, 0x67128ab,
+  0x671293c, 0x671294c, 0x6712a4f, 0x6712acf, 0x6712b55, 0x67130c3,
+  0x67130d4, 0x67130e7, 0x671318a, 0x671328f, 0x671330f, 0x6713395,
+  0x671398d, 0x6713999, 0x6713a5a, 0x6713b0f, 0x6713b15, 0x6713b25,
+  0x6713b2b, 0x6713b31, 0x6713b37; any other value restarts at 0x671254d.
+- `alignas(16) uint8_t frame[0x988];` - the raw `[rbp+off]` frame; `at<T>(off)`
+  addresses it. The canary at [rbp+0x858], the argument spills this@0x778,
+  arg2@0x838, arg4@0x108 and the saved XMM registers are not modified.
+- `leave(rva)` writes every live register back into the state and returns rva.
+  It is used only for jumps outside the chunk; in-chunk jumps are plain gotos.
+- Allocation goes through the compiler guard slot 0xF99FFA0:
+  `call_slot_allocator(tag)` reads the object at [0x1233E1B0], its vtable and
+  the target at [vtable+0x10], then calls target(object, tag). The first half
+  of the chunk saves the tag in [rbp+0x857], the second half in [rbp+0x848].
+  The guard itself is never called.
+- Freeing a top-level block goes through the object at [0x1233E1A8] and
+  `[vtable+0x10]` (`call_free_slot`), not through the tag guard.
+- The chunk contains shared_ptr release loops (lock dec at +0xC, then vtable+8
+  on zero) at multiple sites (0x67129f9, 0x6712a79, 0x6712af9, 0x6713239,
+  0x67132b9, 0x6713339). The second decrement (vtable+8) is inside the `if`
+  whose condition is the first decrement reaching zero.
+- External exits: 0x670BAD0 (restart loop), 0x670B7AD (restart loop at
+  0x670b7ad), 0x670B922, 0x6713B37 (arena head adjustment >= 0x20), 0x67139AE/
+  0x67139F0 (fog-mode epilogue), and the final `ret` at 0x6713c64 (assembled
+  function exit). The cold exits 0x6713b0f, 0x6713b15, 0x6713b25, 0x6713b2b,
+  0x6713b31, 0x6713b37 all converge to the error-reporting and restart path.
+- The chunk starts at 0x671254d with `mov rax,[rbp+0x5C0]` and ends at
+  0x6713c5f with `jmp 0x670B7AD` (the assembled function returns at 0x6713c64).
+
+## Reversed source (complete) - unit c05
+
+Source: `src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c05.cpp`
+Header: `src/client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c05.h`
+
+The first line is `// LIFT 0x670b6e0 size 0x8584 1.26.62.01 RenderChunkFogAlpha`
+and the second line is `// CHUNK 0x671254d..0x6713c64`. The function is
+`native::framebuilder::RunChunk_c05(LiveStateC05&)`. Its `#if 0` block quotes the
+first instruction `0x671254d  mov rax,[rbp+0x5C0]`, all calls in the range
+(145 calls), and the last instruction `0x6713c5f  jmp 0x670B7AD` verbatim.
+
+| Range | Action |
+| --- | --- |
+| 0x671254D..0x6712567 | store frame+0x5C0 to *rsi, call 0xE869FF0(rsi+8, frame+0x5C8), store frame+0x640 to rsi+0x80, bump [r15+0x770] by 0x88 |
+| 0x6712591..0x67125A7 | call 0x6760710(r15+0x768, rsi, frame+0x5B8), allocator guard [0xF99FFA0] tag 0x857, write 0xA007009 to frame+0x310 |
+| 0x67125CF..0x6712620 | word 0x33A = ([r15+0x770]-[r15+0x768])/8*0xFFFFF0F1-1, allocator guard 0x4A, compare [r15+0x6B0] vs [r15+0x6B8] |
+| 0x671262F..0x6712645 | call 0x6760710(r15+0x768, rsi, frame+0x5C0), allocator guard 0x857 |
+| 0x6712646..0x67126AD | word 0x33A (repeat), allocator guard 0x4A, compare [r15+0x2D8] vs [r15+0x2E0] |
+| 0x67126B3..0x67126C2 | bump [r15+0x2D8] |
+| 0x67126C2..0x67126CF | call 0x6760E60(r15+0x6A8), allocator guard 0x857 |
+| 0x67126CF..0x67126EB | word 0x34A = ~[r15+0x6A8]+[r15+0x6B0], allocator guard 0x4A, compare [r15+0x590] vs [r15+0x598] |
+| 0x6712733..0x671275B | build 0x30 record at [r15+0x590] from frame+0x580, call 0x6764990, bump [r15+0x590] by 0x30 |
+| 0x6712760..0x671276C | call 0x6760E60(r15+0x2D0) |
+| 0x671276D..0x67127C1 | word 0x39C = ~[r15+0x2D0]+[r15+0x2D8], allocator guard 0x4A, write 0x400000000A007009, compare [r15+0x6B0] vs [r15+0x6B8] |
+| 0x67127E2..0x67127F1 | bump [r15+0x6B0] |
+| 0x67127F1..0x6712803 | call 0x6765870(r15+0x588, r13) |
+| 0x6712804..0x671286E | word 0x362 = ([r15+0x590]-[r15+0x588])/16*0xFFFFAAAB-1, allocator guard 0x4A, compare [r15+8] vs [r15+0x10] |
+| 0x671287C..0x6712899 | call 0xEEC6EC0([r15+8], frame+0x310, 0xC8), bump [r15+8] by 0xC8 |
+| 0x671289E..0x67128AA | call 0x6760E60(r15+0x6A8) |
+| 0x67128AB..0x67128DE | word 0x34A (repeat), allocator guard 0x4A, compare [r15+0x590] vs [r15+0x598] |
+| 0x671290F..0x6712937 | build 0x30 record at [r15+0x590] from frame+0x580, call 0x6764990, bump [r15+0x590] by 0x30 |
+| 0x671293C..0x6712967 | call 0x5ABA6D0(r15, frame+0x310), allocator guard 0x857, check frame+0x6D8==1, release [frame+0x698] if large block |
+| 0x67129C3..0x6712A18 | call 0x6792C20(r13), release refcounted elements of 0x790 via shared_ptr pattern (lock dec +0xC, vtable+8) |
+| 0x6712A26..0x6712A4E | call_free_slot on [frame+0x7A0] if != r15 |
+| 0x6712A4F..0x6712A96 | release refcounted elements of 0x7D0 via shared_ptr pattern |
+| 0x6712A98..0x6712AA6 | restore r15, r12 |
+| 0x6712AA6..0x6712ACF | call_free_slot on [frame+0x7E0] if != r15 |
+| 0x6712ACF..0x6712B55 | release refcounted elements of 0x810 via shared_ptr pattern, free with 0x1000 check |
+| 0x6712B4D..0x6712B55 | call 0xE935700(free block) |
+| 0x6712B55..0x6712B85 | if [frame+0x848] == [frame+0x578], rebuild builder via 0x5ABA5C0, zero 0x580..0x630 |
+| 0x6712BE4..0x6712BFb | allocator guard 0x4A, push word 0x2B8 to [r15+0x8A8] or grow via 0x1EF6F90 |
+| 0x6712C39..0x6712C6E | word 0x590 = ([r15+0x8A8]-[r15+0x8A0])/2-1, allocator guard 0x4A, copy 0x58 record from frame+0x260 to [r15+0x758] |
+| 0x6712D2E..0x6712D8C | write 0x4001 to frame+0x580, word 0x5AC, allocator guard 0x4A, compare [r15+0x860] vs [r15+0x868] |
+| 0x6712D92..0x6712DEE | word 0x596 = ~[r15+0x858]+[r15+0x860], allocator guard 0x4A, compare [r15+0x620] vs [r15+0x628] |
+| 0x6712E34..0x6712E67 | word 0x5C6 = ~[r15+0x618]+[r15+0x620], allocator guard 0x4A, call 0x675FB30(r15+0x648, frame+0x208) |
+| 0x6712E97..0x6712ED3 | word 0x5C2 = ([r15+0x650]-[r15+0x648])/8*0xFFFF8E39-1, call 0x675F3B0(r15+0x780, frame+0x1B0), write 0xA005009, word 0x5A8, allocator guard 0x4A, append 0x88 record from frame+0x128 to [r15+0x770] |
+| 0x6712F96..0x6712FD2 | write 0xA007009, word 0x5AA, allocator guard 0x4A, compare [r15+0x6B0] vs [r15+0x6B8] |
+| 0x671300B..0x671301A | call 0x6760E60(r15+0x6A8) |
+| 0x671301B..0x67130A7 | write 0xA207009, word 0x5BA = ~[r15+0x6A8]+[r15+0x6B0], allocator guard 0x4A, append 0xC8 record from r13 to [r15+8] via 0xEEC6EC0 or call 0x5ABA6D0 |
+| 0x67130C3..0x67130D3 | call 0x67E1840(frame+0x120), leave to 0x6713999 |
+| 0x67130D4..0x67130E6 | call 0x6765870(r15+0x588, r13) |
+| 0x67130E7..0x671314B | write 0x400000020A207009, word 0x362, allocator guard 0x857, append 0xC8 record from frame+0x310 to [r15+8] |
+| 0x671318A..0x67131EA | allocator guard 0x857, check frame+0x6E0==1, release [frame+0x6A0] if large block |
+| 0x6713201..0x6713258 | call 0x6792400(r13), release refcounted elements of 0x790 via shared_ptr pattern |
+| 0x6713266..0x671328E | call_free_slot on [frame+0x7A0] if != r15 |
+| 0x671328F..0x67132D6 | release refcounted elements of 0x7D0 via shared_ptr pattern |
+| 0x67132D8..0x67132E6 | restore r15, r12 |
+| 0x67132E6..0x671330E | call_free_slot on [frame+0x7E0] if != r15 |
+| 0x671330F..0x671338D | release refcounted elements of 0x810 via shared_ptr pattern, free with 0x1000 check |
+| 0x671338D..0x6713395 | call 0xE935700(free block) |
+| 0x6713395..0x67133C2 | if [frame+0x848] == [frame+0x578], rebuild builder via 0x5ABA5C0, zero 0x580..0x630 |
+| 0x6713424..0x6713479 | allocator guard 0x4A, push word 0x2B8 to [r15+0x8A8] or grow via 0x1EF6F90 |
+| 0x67134AE..0x671356D | write 0x4001, word 0x5AC, copy 0x58 record from frame+0x260 to [r15+0x758] or grow via 0x6760A80 |
+| 0x671356E..0x6713617 | write 0x4001, word 0x5AC, allocator guard 0x4A, compare [r15+0x860] vs [r15+0x868] |
+| 0x671361E..0x6713690 | word 0x596, allocator guard 0x4A, write 0x8004009, word 0x5C6, call 0x675FB30 |
+| 0x67136E2..0x671371E | word 0x5C2, call 0x675F3B0, write 0xA005009, word 0x5A8, allocator guard 0x4A |
+| 0x671376E..0x671381D | write 0xA007009, word 0x5AA, allocator guard 0x4A, compare [r15+0x2D8] vs [r15+0x2E0] |
+| 0x671384A..0x6713862 | call 0x6760E60(r15+0x2D0) |
+| 0x6713863..0x67138AD | word 0x60C = ~[r15+0x2D0]+[r15+0x2D8], allocator guard 0x4A, write 0x400000000A207009, word 0x5BA, allocator guard 0x4A, compare [r15+0x6B0] vs [r15+0x6B8] |
+| 0x67138CF..0x67138DE | call 0x6760E60(r15+0x6A8) |
+| 0x67138DF..0x671393A | word 0x5BA (repeat), allocator guard 0x4A, append 0xC8 record from r13 to [r15+8] via 0xEEC6EC0 or call 0x5ABA6D0 |
+| 0x6713971..0x671398C | allocator guard 0x848, call 0x67E1840(frame+0x120) |
+| 0x6713999..0x67139EF | call 0x67E23F0(r12), shared_ptr release at [frame+0x78] if fog mode == 3 |
+| 0x67139F0..0x6713A58 | iterate [frame+0x50]..[frame+0x58], shared_ptr release elements with tag == 2 |
+| 0x6713A5A..0x6713A90 | shared_ptr release [frame+0x308] |
+| 0x6713A91..0x6713B0E | allocator guard 0x847, restore xmm6..xmm15 from frame, epilogue (add rsp, pop, ret) |
+| 0x6713B0F..0x6713B14 | call 0x78ED0 (boundary) |
+| 0x6713B15..0x6713B20 | call 0x9BC830(0x30) (boundary), jump to 0x670B922 |
+| 0x6713B25..0x6713B2A | call 0xB432E0 (boundary) |
+| 0x6713B2B..0x6713B30 | call 0x1166E0 (boundary) |
+| 0x6713B31..0x6713B36 | call 0x1166E0 (boundary) |
+| 0x6713B37..0x6713C5F | error reporting: FNV-1a hash of frame+0x580, call 0x73150, 0xE938CB0, 0x79580, 0xE938D70, jump to 0x670B7AD |
+
+Calls in the chunk resolve to lift-set symbols (5ABA5C0, 5ABA6D0, 675F3B0,
+675FB30, 6760710, 6760A80, 6760E60, 6764990, 6765870, 6792400, 6792C20,
+67E1840, 67E23F0, E869FF0, E935700, EEC6EC0) or to the boundary functions
+73150, 78ED0, 79580, 9BC830, 670B922, B432E0, 1166E0, E938CB0, E938D70,
+670BAD0, 670B7AD; the allocator guards and free paths are indirect calls
+through the data slots 0xF99FFA0 (sub_eea6040) and 0x1233E1A8 (block free)
+described above. There is no call target outside those sets.

@@ -17,6 +17,8 @@ static constexpr std::uintptr_t kFnRva         = 0xBBBFc50;  // function RVA mar
 // chunk 1 (0xbbc158c / 0xbbc03e0 leave targets) and therefore need startRva.
 static constexpr std::uintptr_t kEntryLoopEntry = 0xBBBFE20;
 static constexpr std::uintptr_t kEntryBatchTail = 0xBBC03E0;
+static constexpr std::uintptr_t kEntryColdAlloc1 = 0xBBC0827;
+static constexpr std::uintptr_t kEntryColdAlloc2 = 0xBBC085A;
 
 // --- Data references ---------------------------------------------------------
 static constexpr std::uintptr_t kData12ADF1E0 = 0x12ADF1E0;  // global counter

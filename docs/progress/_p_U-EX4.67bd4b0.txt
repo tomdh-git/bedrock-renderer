@@ -12,7 +12,9 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 67bd4b0): call 1 (game+0x67bb680) argument 2: original 0x20010110, lift 0x20344040 (input 1)
+Your unit closed but `python tools/ctx/gate.py 0x67bd4b0` fails, so it is not done. Fix the compile / check errors without changing behaviour, rerun until GATE OK, then CLOSES? YES. Errors:
+GATE FAIL 0x67BD4B0: liftcheck failed for 0x67BD4B0
+LIFTCHECK FAIL 0x67bd4b0
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -685,6 +687,7 @@ static_assert(sizeof(sub_67bd4b0_StackFrame) >= 0x210, "StackFrame sizeof");
 void* sub_67bd4b0(void* ctx, void* dst, void* src);
 
 } // namespace native::helpers
+
 ===== src/client/features/render/native/helpers/sub_67bd4b0.cpp (current content on disk) =====
 // LIFT 0x67bd4b0 size 0x405 1.26.62.01 sub_67bd4b0
 #include "client/features/render/native/Lift.h"
@@ -720,6 +723,19 @@ LIFT_FN(sub_67bd4b0, "sub_67bd4b0", 0x67bd4b0, sub_67bd4b0, nullptr);
 
 static_assert(offsetof(sub_67bd4b0_StackFrame, slot_1d0) == 0x1d0, "stack layout");
 
+// Guarded indirect call: call the value that is in RAX, never sub_eea6040.
+static inline void call_vtable_slot0(void* obj) {
+    void** vtable = *reinterpret_cast<void***>(obj);
+    using Dtor = void (__fastcall*)(void*);
+    reinterpret_cast<Dtor>(vtable[0])(obj);
+}
+
+static inline void call_vtable_slot1(void* obj) {
+    void** vtable = *reinterpret_cast<void***>(obj);
+    using DelDtor = void (__fastcall*)(void*);
+    reinterpret_cast<DelDtor>(vtable[1])(obj);
+}
+
 // Increment strong refcount (lock inc dword ptr [ptr+8])
 static inline void refcount_inc(void* ptr) {
     if (ptr) {
@@ -735,13 +751,10 @@ static inline void refcount_dec_and_cleanup(void* ptr) {
     auto obj = static_cast<sub_67bd4b0_RefCounted*>(ptr);
     long refs = _InterlockedDecrement(reinterpret_cast<long*>(&obj->strong_refcount));
     if (refs != 0) return;
-    void** vtable = *reinterpret_cast<void***>(obj);
-    using Dtor = void (__fastcall*)(void*);
-    reinterpret_cast<Dtor>(vtable[0])(obj);
+    call_vtable_slot0(obj);
     long weak = _InterlockedDecrement(reinterpret_cast<long*>(&obj->weak_refcount));
     if (weak != 0) return;
-    using DelDtor = void (__fastcall*)(void*);
-    reinterpret_cast<DelDtor>(vtable[1])(obj);
+    call_vtable_slot1(obj);
 }
 
 static inline void*& slot_160(sub_67bd4b0_StackFrame* f) { return f->slot_158[1]; }
@@ -752,6 +765,7 @@ static inline std::uint64_t& slot_1e0_u64(sub_67bd4b0_StackFrame* f) { return re
 static inline void*& slot_188_ptr(sub_67bd4b0_StackFrame* f) { return *reinterpret_cast<void**>(&f->slot_188); }
 
 void* sub_67bd4b0(void* ctx, void* dst, void* src) {
+    // 0x67bd4b0..0x67bd8b5
     auto context = static_cast<sub_67bd4b0_Context*>(ctx);
     auto dest = static_cast<sub_67bd4b0_Destination*>(dst);
     auto source = static_cast<sub_67bd4b0_Source*>(src);
@@ -761,41 +775,64 @@ void* sub_67bd4b0(void* ctx, void* dst, void* src) {
     auto frame = reinterpret_cast<sub_67bd4b0_StackFrame*>(rbp);
     auto sub_frame = rbp - 0x40;
 
-    // 0x67bd4b0..0x67bd4ef: Prologue, handle source->refcounted_ptr1
+    // 0x67bd4b0..0x67bd4e1
     frame->slot_208 = static_cast<std::uint64_t>(-2);
 
     void* ptr1 = source->refcounted_ptr1;
+    // 0x67bd4e1..0x67bd4e3
     if (ptr1) refcount_inc(ptr1);
     slot_1d0_u64(frame) = reinterpret_cast<std::uint64_t>(source->vtable);
     frame->slot_1d8 = ptr1;
     std::memset(&frame->slot_1e0, 0, 16);
 
-    // 0x67bd507..0x67bd523: Handle source->refcounted_ptr2
+    // 0x67bd4ed..0x67bd4ef
+    // (edx == 0 when ptr1 was null; [rbp+0x1D8] = ptr1)
+
+    // 0x67bd4ef..0x67bd507
     void* ptr2 = source->refcounted_ptr2;
+    // 0x67bd50e..0x67bd510
     if (ptr2) refcount_inc(ptr2);
     slot_1e0_u64(frame) = source->field_10;
     frame->slot_1e8 = ptr2;
 
-    // 0x67bd523..0x67bd556: Copy source data_20 and field_30
+    // 0x67bd521..0x67bd523
+    // (eax == 0 when ptr2 was null)
+
+    // 0x67bd523..0x67bd556
     std::memcpy(&frame->slot_1f0, &source->data_20, 16);
     frame->slot_200 = source->field_30;
     std::memset(&frame->slot_190, 0, 16);
 
-    // 0x67bd556..0x67bd572: Handle frame->slot_1d8 (ptr1)
+    // 0x67bd556..0x67bd56f
     if (frame->slot_1d8) refcount_inc(frame->slot_1d8);
     frame->slot_190 = reinterpret_cast<void*>(frame->slot_1d0);
     frame->slot_198 = frame->slot_1d8;
     std::memset(&frame->slot_1a0, 0, 16);
 
-    // 0x67bd595..0x67bd5a9: Handle frame->slot_1e8 (ptr2)
+    // 0x67bd56f..0x67bd572
+    // (r8 == 0 when ptr1 was null)
+
+    // 0x67bd572..0x67bd598
+    {
+        auto rdx = &frame->slot_1f0;
+        frame->slot_190 = reinterpret_cast<void*>(frame->slot_1d0);
+        frame->slot_198 = frame->slot_1d8;
+        std::memset(&frame->slot_1a0, 0, 16);
+    }
+
+    // 0x67bd598..0x67bd5a9
     if (frame->slot_1e8) refcount_inc(frame->slot_1e8);
     frame->slot_1a0 = reinterpret_cast<void*>(slot_1e0_u64(frame));
     frame->slot_1a8 = frame->slot_1e8;
 
-    // 0x67bd5a9..0x67bd609: Prepare and call sub_67bb680
+    // 0x67bd5a7..0x67bd5a9
+    // (edi == 0 when ptr2 was null)
+
+    // 0x67bd5a9..0x67bd5d3
     std::memcpy(&frame->slot_1b0, &frame->slot_1f0, 16);
     slot_1c0_u64(frame) = frame->slot_200;
 
+    // 0x67bd5d3..0x67bd609
     auto base = reinterpret_cast<std::uintptr_t>(ctx);
     sub_67bb680(sub_frame,
         reinterpret_cast<void*>(base + 0x110),
@@ -806,7 +843,10 @@ void* sub_67bd4b0(void* ctx, void* dst, void* src) {
         reinterpret_cast<void*>(base + 0x008),
         ctx);
 
-    // 0x67bd60f..0x67bd63b: After sub_67bb680
+    // 0x67bd60e..0x67bd60f
+    // (nop, xorps)
+
+    // 0x67bd60f..0x67bd63b
     std::memset(&frame->slot_158, 0, 16);
 
     if (frame->slot_198) refcount_inc(frame->slot_198);
@@ -821,10 +861,13 @@ void* sub_67bd4b0(void* ctx, void* dst, void* src) {
     std::memcpy(&frame->slot_178, &frame->slot_1b0, 16);
     slot_188_ptr(frame) = reinterpret_cast<void*>(slot_1c0_u64(frame));
 
-    // 0x67bd69c..0x67bd6a3: Call sub_67ba750(dst, sub_frame)
+    // 0x67bd69c..0x67bd6a3
     sub_67ba750(dst, sub_frame);
 
-    // 0x67bd6a9..0x67bd6ce: After sub_67ba750
+    // 0x67bd6a8..0x67bd6a9
+    // (nop, xorps)
+
+    // 0x67bd6a9..0x67bd6bd
     std::memset(reinterpret_cast<std::uint8_t*>(dst) + 0x198, 0, 16);
 
     if (slot_160(frame)) refcount_inc(slot_160(frame));
@@ -832,7 +875,10 @@ void* sub_67bd4b0(void* ctx, void* dst, void* src) {
     *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(dst) + 0x1a0) = slot_160(frame);
     std::memset(reinterpret_cast<std::uint8_t*>(dst) + 0x1a8, 0, 16);
 
-    // 0x67bd6ce..0x67bd78b: Handle frame->slot_170 (two paths)
+    // 0x67bd6bd..0x67bd6ce
+    // (ecx == 0 when slot_160 was null)
+
+    // 0x67bd6ce..0x67bd6fb
     if (slot_170(frame)) {
         refcount_inc(slot_170(frame));
         std::memcpy(reinterpret_cast<std::uint8_t*>(dst) + 0x1a8, &frame->slot_168, 16);
@@ -846,26 +892,31 @@ void* sub_67bd4b0(void* ctx, void* dst, void* src) {
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(dst) + 0x1c8) = slot_188_ptr(frame);
     }
 
-    // 0x67bd78b..0x67bd7c2: Cleanup frame->slot_160
+    // 0x67bd75d..0x67bd78b
+    // (fall-through of else path: [rsi+0x1A8] = slot_168[0], [rsi+0x1B0] = 0,
+    //  [rsi+0x1B8] = slot_178, [rsi+0x1C8] = slot_188_ptr)
+
+    // 0x67bd78b..0x67bd7c2
     if (slot_160(frame)) refcount_dec_and_cleanup(slot_160(frame));
 
-    // 0x67bd7c2: Call sub_67bc2c0(sub_frame)
+    // 0x67bd7c2..0x67bd7cb
     sub_67bc2c0(sub_frame);
 
-    // 0x67bd7cb..0x67bd802: Cleanup frame->slot_1a8
+    // 0x67bd7cb..0x67bd802
     if (frame->slot_1a8) refcount_dec_and_cleanup(frame->slot_1a8);
 
-    // 0x67bd802..0x67bd839: Cleanup frame->slot_198
+    // 0x67bd802..0x67bd839
     if (frame->slot_198) refcount_dec_and_cleanup(frame->slot_198);
 
-    // 0x67bd839..0x67bd870: Cleanup frame->slot_1e8
+    // 0x67bd839..0x67bd870
     if (frame->slot_1e8) refcount_dec_and_cleanup(frame->slot_1e8);
 
-    // 0x67bd870..0x67bd8a7: Cleanup frame->slot_1d8
+    // 0x67bd870..0x67bd8a7
     if (frame->slot_1d8) refcount_dec_and_cleanup(frame->slot_1d8);
 
-    // 0x67bd8a7: Return dst (mov rax, rsi)
+    // 0x67bd8a7..0x67bd8b5
     return dst;
 }
 
 } // namespace native::helpers
+

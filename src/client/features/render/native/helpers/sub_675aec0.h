@@ -82,7 +82,7 @@ static_assert(offsetof(sub_675aec0_rsp, f20) == 0x20, "sub_0x675aec0 rsp+0x20 fi
 static_assert(offsetof(sub_675aec0_rsp, f80) == 0x80, "sub_0x675aec0 rsp+0x80 field");
 static_assert(sizeof(sub_675aec0_rsp) >= 0x81, "sub_0x675aec0 rsp sizeof lower bound");
 
-void sub_675aec0(void* self);
+void sub_675aec0(void* self, void* rdx, void* r8, void* r9);
 void sub_9bc830(std::size_t n);
 void sub_75740();
 void sub_6758cd0(void* a, void* b);

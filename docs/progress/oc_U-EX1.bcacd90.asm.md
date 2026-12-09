@@ -1,14 +1,14 @@
 ## NEXT
-step 2
+DONE
 
 ## FILES
-- src/client/features/render/native/bgfx/sub_bcacd90.cpp (to be created)
-- docs/functions/bcacd90.md (to be updated)
+- src/client/features/render/native/bgfx/sub_bcacd90.cpp
+- docs/functions/bcacd90.md
 
 ## LIFTCHECK
-pending
+LIFTCHECK OK 0xbcacd90
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO assembling chunks into single function
+CLOSES? YES

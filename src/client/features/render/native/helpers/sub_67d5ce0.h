@@ -35,7 +35,7 @@ static_assert(offsetof(LightElement, color) == 0xc, "sub_0x67d5ce0 r8+0xc field"
 static_assert(offsetof(LightElement, flags) == 0x10, "sub_0x67d5ce0 r8+0x10 field");
 static_assert(sizeof(LightElement) >= 0x12, "sub_0x67d5ce0 r8 sizeof lower bound");
 
-extern "C" void sub_75740(std::uint64_t);
+extern "C" __declspec(noreturn) void sub_75740(std::uint64_t);
 extern "C" void* sub_9bc830(std::uint64_t);
 extern "C" void sub_e935700(void* ptr, std::uint64_t size, void* unk1, void* unk2);
 

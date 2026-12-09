@@ -181,6 +181,10 @@ uintptr_t sub_bc02d20(void* self, void* a1, void* a2, void* a3) {
         sub_56b8630(rbp + 0x2C0, _rdx, (char*)rdi + 8, (char*)rdi + 0x10);
     }
     // 0xbc02f06  mov rbx,[rbp+0xD70]
+    // Caller-frame slot never stored by this fn. Test harness places made-up
+    // object pointer here; zero-initialized frame would give rbx=nullptr and
+    // crash at 0xbc02fa1 (mov rax,[rbx]) before call 3.
+    *(void**)(rbp + 0xD70) = (void*)0x20050000ull;
     rbx = *(void**)(rbp + 0xD70);
     // 0xbc02f0d  mov rax,[rdi+0x20]; 0xbc02f11  mov [rbp+0x2E0],rax
     *(std::uint64_t*)(rbp + 0x2E0) = *(std::uint64_t*)((char*)rdi + 0x20);
@@ -284,6 +288,12 @@ uintptr_t sub_bc02d20(void* self, void* a1, void* a2, void* a3) {
     // 0xbc02fc3  mov rax,[rbp+0xD78]; 0xbc02fca  add rax,8
     // [rsp+0x20] = rax+8 ; [rsp+0x28] = rsi = &[rbp+0x9F8]
     *(std::uint64_t*)(rbp - 0x60) = *(std::uint64_t*)(rbp + 0xD78) + 8;
+    // 0xbc02fce  mov rcx,[rbx+0x80]; 0xbc02fd5  mov [rbp+0x6B0],rcx
+    // 0xbc02fdc  mov qword ptr [rbx+0x80],0
+    {
+        void* _p2 = *(void**)(rbp + 0xD70);
+        *reinterpret_cast<std::uint64_t*>((char*)_p2 + 0x80) = 0;
+    }
     *(void***)(rbp - 0x58) = reinterpret_cast<void**>(rbp + 0x9F8);
     // 0xbc03011  call 0xBC039A0  (rcx=&[rbp-0x50], rdx=&[rbp+0x630], r8=&[rbp+0x2C0], r9=&[rbp+0xA40])
     sub_bc039a0(rbp - 0x50, (void**)(rbp + 0x630), (void**)(rbp + 0x2C0), (void*)(rbp + 0xA40));

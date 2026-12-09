@@ -1,4 +1,6 @@
 // LIFT 0x67dcfe0 size 0x56b 1.26.62.01 sub_67dcfe0
+#include <intrin.h>
+
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67dcfe0.h"
 
@@ -9,11 +11,11 @@ LIFT_FN(sub_67dcfe0, "sub_67dcfe0", 0x67dcfe0, sub_67dcfe0, nullptr);
 
 extern "C" void* sub_5aba5c0(void* self);
 extern "C" void* sub_675f3b0(void* a0, void* a1);
-extern "C" void* sub_1ef6f90(void* a0, void* a1);
+extern "C" void* sub_1ef6f90(void* a0, void* a1, void* a2);
 extern "C" void* sub_e869ff0(void* dst, void* src);
 extern "C" uintptr_t sub_6760710(void* a0, void* a1, void* a2);
 extern "C" void* sub_675fb30(void* a0, void* a1);
-extern "C" void* sub_1770a70(void* a0, void* a1);
+extern "C" void* sub_1770a70(void* a0, void* a1, void* a2);
 extern "C" void* sub_6760a80(void* a0, void* a1, void* a2);
 extern "C" void sub_6760e60(void* a0, void* a1);
 extern "C" void* sub_eec6ec0(void* dst, const void* src, std::size_t n);
@@ -95,6 +97,7 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
     sub_675f3b0(reinterpret_cast<void*>(&rsi->f780), a1);
     local_58 = 0x1000;
     flag77 = guarded_call_byte();
+    rdx = rsi->f8a8;
     if (reinterpret_cast<uintptr_t>(rsi->f8a8) == static_cast<uintptr_t>(rsi->f8b0)) {
         goto L_0x67dd0ac;
     } else {
@@ -109,7 +112,7 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
 
     // 0x67dd0ac..0x67dd0bc: basic block 2
     L_0x67dd0ac:;
-    sub_1ef6f90(reinterpret_cast<void*>(&rsi->f8a0), rbx);
+    sub_1ef6f90(reinterpret_cast<void*>(&rsi->f8a0), rdx, rbx);
     goto L_0x67dd0bc;
 
     // 0x67dd0bc..0x67dd112: basic block 3
@@ -146,7 +149,10 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
     // 0x67dd15f..0x67dd232: basic block 6
     L_0x67dd15f:;
     flag77 = guarded_call_byte();
-    rdi = reinterpret_cast<SourceItem*>(src);
+    {
+        void** home = reinterpret_cast<void**>(_AddressOfReturnAddress());
+        rdi = reinterpret_cast<SourceItem*>(home[5]); // [rbp+0xD0] == rdx home slot
+    }
     local_58 = 0x3001;
     {
         int eax = static_cast<int>(reinterpret_cast<uintptr_t>(rsi->f770)) - static_cast<int>(static_cast<uintptr_t>(rsi->f768));
@@ -161,6 +167,7 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
     flag77 = guarded_call_byte();
     {
         int eax = static_cast<int>(rsi->f650) - static_cast<int>(rsi->f648);
+        rdi = reinterpret_cast<SourceItem*>(reinterpret_cast<void**>(_AddressOfReturnAddress())[6]); // [rbp+0xD8]
         eax >>= 3;
         eax = static_cast<int>(static_cast<unsigned>(eax) * 0xFFFF8E39u);
         eax -= 1;
@@ -176,15 +183,15 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
 
     // 0x67dd232..0x67dd258: basic block 7
     L_0x67dd232:;
-    *reinterpret_cast<float*>(rdx) = rdi->f58;
-    *reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(rdx) + 4) = rdi->f5c;
-    *reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(rdx) + 8) = rdi->f60;
+    *reinterpret_cast<float*>(rdx) = rdi->m00[0];
+    *reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(rdx) + 4) = rdi->m00[1];
+    *reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(rdx) + 8) = rdi->m00[2];
     rsi->f680 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi->f680) + 0xC);
     goto L_0x67dd268;
 
     // 0x67dd258..0x67dd268: basic block 8
     L_0x67dd258:;
-    sub_1770a70(reinterpret_cast<void*>(&rsi->f678), rdi);
+    sub_1770a70(reinterpret_cast<void*>(&rsi->f678), rdx, rdi);
     goto L_0x67dd268;
 
     // 0x67dd268..0x67dd2d4: basic block 9
@@ -198,7 +205,7 @@ uintptr_t sub_67dcfe0(void* self, void* a1, void* drawItemPool, void* src) {
         eax -= 1;
         local_1A = static_cast<std::uint16_t>(eax);
     }
-    rdi = reinterpret_cast<SourceItem*>(src);
+    rdi = reinterpret_cast<SourceItem*>(reinterpret_cast<void**>(_AddressOfReturnAddress())[7]); // [rbp+0xE0]
     flag77 = guarded_call_byte();
     rdx = rsi->f758;
     if (rdx == reinterpret_cast<void*>(static_cast<uintptr_t>(rsi->f760))) {

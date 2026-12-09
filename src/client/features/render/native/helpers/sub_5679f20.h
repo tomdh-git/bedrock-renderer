@@ -18,32 +18,32 @@ struct sub_5679f20_rcx {
     std::uint8_t pad0x00[0x20]; // +0x00..+0x1f padding (no observed access)
     std::uint8_t f20;         // +0x20: std::uint8_t  R (address taken, passed by ref to sub_42a4c0)
     std::uint8_t pad0x21[0x7]; // +0x21..+0x27 padding (no observed access)
-    void* f28;                // +0x28: void* R/W  link cursor: *(void**)f28 = node; f28 += 8
-    std::uint64_t f30;        // +0x30: std::uint64_t R  link cursor limit (compared 8 bytes)
-    std::uint64_t f38;        // +0x38: std::uint64_t R  node array base
-    void* f40;                // +0x40: void* R/W  node insert cursor (+0x50 per node)
-    std::uint64_t f48;        // +0x48: std::uint64_t R  node array limit (compared 8 bytes)
-    std::uint64_t f50;        // +0x50: std::uint64_t R  value stored at node+0
+    void* f28;                // +0x28: void* R/W link cursor: *(void**)f28 = node; f28 += 8
+    void* f30;                // +0x30: void* R link cursor limit (compared 8 bytes with f28)
+    void* f38;                // +0x38: void* R node array base
+    void* f40;                // +0x40: void* R/W node insert cursor (+0x50 per node)
+    void* f48;                // +0x48: void* R node array limit (compared 8 bytes with f40)
+    std::uint64_t f50;        // +0x50: std::uint64_t R value stored at node+0
 };
 #pragma pack(pop)
 
 // Struct for base register rbx (node being filled in at rcx->f40).
 #pragma pack(push, 1)
 struct sub_5679f20_node {
-    std::uint64_t f0;         // +0x00: std::uint64_t W    (rcx->f50)
-    void* f8;                 // +0x08: void* W            (saved node pointer)
+    std::uint64_t f0;         // +0x00: std::uint64_t W (rcx->f50)
+    void* f8;                 // +0x08: void* W (saved node pointer)
     std::uint8_t pad0x10[0x30]; // +0x10..+0x3f padding (no observed access)
-    std::uint8_t f40;         // +0x40: std::uint8_t W     (0)
+    std::uint8_t f40;         // +0x40: std::uint8_t W (0)
     std::uint8_t pad0x41[0x7]; // +0x41..+0x47 padding (no observed access)
-    std::uint32_t f48;        // +0x48: std::uint32_t W    (0xFFFFFFFF)
+    std::uint32_t f48;        // +0x48: std::uint32_t W (0xFFFFFFFF)
 };
 #pragma pack(pop)
 
 // Struct for base register rax (allocator vtable slot 8).
 #pragma pack(push, 1)
 struct sub_5679f20_rax {
-    void* f0;                 // +0x00: void* R            (allocator vtable pointer)
-    void* f8;                 // +0x08: void* R            (allocator vtable slot 8)
+    void* f0;                 // +0x00: void* R (allocator vtable pointer)
+    void* f8;                 // +0x08: void* R (allocator vtable slot 8)
 };
 #pragma pack(pop)
 
@@ -51,10 +51,13 @@ struct sub_5679f20_rax {
 #pragma pack(push, 1)
 struct sub_5679f20_rsp {
     std::uint8_t pad0x00[0x20]; // +0x00..+0x1f padding (no observed access)
-    void* f20;                // +0x20: void* W (saved node pointer, 8-byte store)
-    std::uint8_t pad0x28[0x18]; // +0x28..+0x3f padding (no observed access)
-    void* f40;                // +0x40: void* W (sub_567a7b0 arg slot 2: &count)
-    void* f48;                // +0x48: void* W (sub_567a7b0 arg slot 1: &saved)
+    void* f20;                // +0x20: void* W (&saved spill slot)
+    void* f28;                // +0x28: void* W (node slot)
+    std::uint32_t f30;        // +0x30: std::uint32_t W (count slot)
+    std::uint8_t pad0x34[0x4]; // +0x34..+0x37 padding
+    void* f38;                // +0x38: void* W (saved slot)
+    std::uint8_t pad0x40[0x8]; // +0x40..+0x47 padding
+    std::uint64_t f48;        // +0x48: std::uint64_t W (EH cookie)
 };
 #pragma pack(pop)
 
@@ -78,7 +81,9 @@ static_assert(offsetof(sub_5679f20_rax, f8) == 0x8, "sub_0x5679f20 rax+0x8 field
 static_assert(sizeof(sub_5679f20_rax) >= 0x10, "sub_0x5679f20 rax sizeof lower bound");
 
 static_assert(offsetof(sub_5679f20_rsp, f20) == 0x20, "sub_0x5679f20 rsp+0x20 field");
-static_assert(offsetof(sub_5679f20_rsp, f40) == 0x40, "sub_0x5679f20 rsp+0x40 field");
+static_assert(offsetof(sub_5679f20_rsp, f28) == 0x28, "sub_0x5679f20 rsp+0x28 field");
+static_assert(offsetof(sub_5679f20_rsp, f30) == 0x30, "sub_0x5679f20 rsp+0x30 field");
+static_assert(offsetof(sub_5679f20_rsp, f38) == 0x38, "sub_0x5679f20 rsp+0x38 field");
 static_assert(offsetof(sub_5679f20_rsp, f48) == 0x48, "sub_0x5679f20 rsp+0x48 field");
 static_assert(sizeof(sub_5679f20_rsp) >= 0x50, "sub_0x5679f20 rsp sizeof lower bound");
 

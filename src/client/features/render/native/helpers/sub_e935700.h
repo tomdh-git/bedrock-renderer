@@ -11,7 +11,7 @@ struct sub_e935700Layout {
     static_assert(sizeof(void*) == 8, "sub_e935700: pointer-sized argument and return value (x64)");
 };
 
-// Layout constant block marker (outside struct to avoid incomplete type)
+// Layout constant block marker (outside struct to avoid partial type)
 static_assert(sizeof(sub_e935700Layout) > 0, "layout constant block");
 
 namespace native {

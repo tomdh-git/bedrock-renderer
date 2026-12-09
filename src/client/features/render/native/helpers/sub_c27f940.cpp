@@ -2,7 +2,6 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #include "client/features/render/native/Lift.h"
-#include "sdk/SigManager.h"
 #include "client/features/render/native/helpers/sub_c27f940.h"
 
 namespace native::helpers {
@@ -60,10 +59,9 @@ static inline bool weakcount_dec_to_zero(void* obj) {
 }
 
 // Copy one 40-byte element from src to dst with refcount handling on src[+0x10].
-// Mirrors blocks before-position copy and after-position copy.
+// Net effect: full 0x28-byte copy of src to dst, plus strong refcount inc on src[+0x10]
+// when nonzero. Mirrors the split first-part/rest-part copy blocks.
 static inline void copy_element(uint8_t* dst, const uint8_t* src) {
-    // first part: dst[+0x00] = src[+0x00]; zero dst[+0x08..0x18];
-    //             refcount++ if src[+0x10] != 0
     *reinterpret_cast<void**>(dst + 0) = *reinterpret_cast<void** const*>(src + 0);
     *reinterpret_cast<uint64_t*>(dst + 8) = 0;
     *reinterpret_cast<uint64_t*>(dst + 0x10) = 0;
@@ -71,8 +69,6 @@ static inline void copy_element(uint8_t* dst, const uint8_t* src) {
     if (ref_target != nullptr) {
         refcount_inc(ref_target);   // lock inc dword ptr [src+0x10+8]
     }
-    // rest: dst[+0x08]=src[+0x08]; dst[+0x10]=src[+0x10];
-    //       dst[+0x18]=src[+0x18]; dst[+0x1E]=src[+0x1E]
     *reinterpret_cast<void**>(dst + 8) = *reinterpret_cast<void** const*>(src + 8);
     *reinterpret_cast<void**>(dst + 0x10) = *reinterpret_cast<void** const*>(src + 0x10);
     *reinterpret_cast<void**>(dst + 0x18) = *reinterpret_cast<void** const*>(src + 0x18);
@@ -126,7 +122,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
     // 0xc27f9a8  mov rcx,0x666666666666667; 0xc27f9b2  cmp r13,rcx; 0xc27f9b5  jae 0xC27FC98
     if (new_cap >= 0x666666666666667ULL) {
         // 0xc27fc98..0xc27fc9d: basic block 48
-        // 0xc27fc98  call 0x75740   ; sub_75740 (boundary=stl, noreturn overflow handler)
+        // 0xc27fc98  call 0x75740   ; sub_75740 (boundary=stl) via game+0x75740
         sub_75740();
         // 0xc27fc9d..0xc27fcb7: basic block 49 (fall-through from block 48)
         // 0xc27fc9d  mov qword ptr [rsp+0x20],0
@@ -142,6 +138,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
     // 0xc27f9be  mov rbx,rdx       ; rbx = position (a1)
     // 0xc27f9c1  test r13,r13; 0xc27f9c4  je 0xC27FA3D  ; new_cap == 0 -> buffer = 0 (dead: new_cap >= 1)
     uint8_t* buffer = nullptr;  // rdi
+    uint64_t alloc_size = 0;    // r15 at the alloc call sites
     if (new_cap != 0) {
         // 0xc27f9c6..0xc27f9e1: basic blocks 2+3
         // 0xc27f9c6  lea rcx,[r13*8]
@@ -160,13 +157,16 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
         // 0xc27f9ef  mov rax,[rax+8]        ; rax = slot 1 = allocate function pointer
         // 0xc27f9f6  call qword ptr [0xF99FFA0]  ; rax = alloc_fn(allocator, alloc_size)
         void* const allocator = ::native::gameData<void*>(0x1233E1A8);
-        void* const vtable = *reinterpret_cast<void** volatile*>(allocator);
-        void* const alloc_fn =
-            *reinterpret_cast<void** volatile*>(reinterpret_cast<char*>(vtable) + 8);
+        void* const vtable = ::native::gameData<void*>(
+            reinterpret_cast<std::uintptr_t>(allocator) - native::imageBase());
+        void* const alloc_fn = ::native::gameData<void*>(
+            (reinterpret_cast<std::uintptr_t>(vtable) - native::imageBase()) + 8);
+        using AllocFn = void* (*)(void*, uint64_t);
         void* const raw = reinterpret_cast<AllocFn>(alloc_fn)(allocator, alloc_size);
-        // 0xc27f9fc  test rax,rax; 0xc27f9ff  je 0xC27FC85   ; alloc failed -> block 47 (sub_9bc830 noreturn)
+        // 0xc27f9fc  test rax,rax; 0xc27f9ff  je 0xC27FC85   ; alloc failed -> block 47
         if (raw == nullptr) {
-            sub_9bc830(alloc_size);
+            // 0xc27fc85  mov rcx,r15; mov rdi,rax; 0xc27fc8b  call 0x9BC830  ; sub_9bc830 via game+0x9bc830
+            reinterpret_cast<void(*)(uint64_t, void*)>(native::imageBase() + 0x9BC830)(alloc_size, nullptr);
             __assume(0);
         }
         // 0xc27fa05..0xc27fa16: basic block 5
@@ -226,95 +226,67 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
     }
 
     // 0xc27fa9a  xor ecx,ecx; 0xc27fa9c  jmp 0xC27FAD5   ; index = 0 -> block 16
-    {
+    // before-position copy: copy [cur_begin, position) contiguously to buffer
+    if (cur_begin != position) {
         uintptr_t idx = 0;
-        goto L_0xc27fad5;
-
-        // 0xc27faa0..0xc27fad5: basic block 15 (copy rest of before element)
-        L_0xc27faa0:;
-        copy_element(buffer + idx, cur_begin + idx);
-        idx += 0x28;
-        if (cur_begin + idx == position) {
-            goto L_0xc27faf2;
+        for (;;) {
+            // 0xc27fad5..0xc27faec: block 16 (first part + refcount inc)
+            // 0xc27faa0..0xc27fad0: block 15 (rest of element)
+            copy_element(buffer + idx, cur_begin + idx);
+            idx += 0x28;
+            if (cur_begin + idx == position) {
+                break;
+            }
         }
-        goto L_0xc27fad5;
-
-        // 0xc27fad5..0xc27faec: basic block 16 (copy first part of before element)
-        L_0xc27fad5:;
-        copy_element(buffer + idx, cur_begin + idx);
-        goto L_0xc27faa0;
-
-        // 0xc27faf2..0xc27faf6: basic block 18
-        L_0xc27faf2:;
     }
 
     // 0xc27faf6..0xc27faff: basic block 19 (begin == position OR after before-copy)
     L_0xc27faf6:;
+    // 0xc27faf6  cmp rbx,rcx; je 0xC27FBC2  ; position == end -> block 31
+    if (position == cur_end) {
+        goto L_0xc27fbc2;
+    }
+    // 0xc27faff..0xc27fb0b: basic block 20
+    // 0xc27faff  add rax,rdi; add rax,0x40   ; rax = insert_dst + 0x40  (after region base)
+    // 0xc27fb06  xor edx,edx               ; idx2 = 0
+    // 0xc27fb0b  jmp 0xC27FB44             -> block 23
+    // after-position copy: copy [position, end) contiguously to insert_dst + 0x28
     {
-        // 0xc27faf6  cmp rbx,rcx; je 0xC27FBC2  ; position == end -> block 31
-        if (position == cur_end) {
-            goto L_0xc27fbc2;
-        }
-        // 0xc27faff..0xc27fb0b: basic block 20
-        // 0xc27faff  add rax,rdi; add rax,0x40   ; rax = insert_dst + 0x40  (after region base)
-        // 0xc27fb06  xor edx,edx               ; idx2 = 0
-        // 0xc27fb0b  jmp 0xC27FB44             -> block 23
-        uint8_t* const after_dst = insert_dst + 0x40;
         uintptr_t idx2 = 0;
-        goto L_0xc27fb44;
-
-        // 0xc27fb0d..0xc27fb10: basic block 21
-        L_0xc27fb0d:;
-        goto L_0xc27fb10;
-
-        // 0xc27fb10..0xc27fb44: basic block 22 (after first part + refcount)
-        L_0xc27fb10:;
-        copy_element(after_dst + idx2 - 0x18, position + idx2);
-        idx2 += 0x28;
-        if (position + idx2 == cur_end) {
-            goto L_0xc27fbc2;
+        for (;;) {
+            // 0xc27fb44..0xc27fb5c: block 23 (first part + refcount inc)
+            // 0xc27fb10..0xc27fb42: block 21/22 (rest + increment + end check)
+            copy_element(insert_dst + 0x28 + idx2, position + idx2);
+            idx2 += 0x28;
+            if (position + idx2 == cur_end) {
+                break;
+            }
         }
-        goto L_0xc27fb44;
-
-        // 0xc27fb44..0xc27fb5c: basic block 23 (after rest part)
-        L_0xc27fb44:;
-        copy_element(after_dst + idx2 - 0x18, position + idx2);
-        goto L_0xc27fb10;
     }
 
     // 0xc27fb63..0xc27fb68: basic block 25 (position == end: copy before elements [begin,end))
     L_0xc27fb63:;
+    // 0xc27fb63  cmp r14,rbx; je 0xC27FBC5  ; begin == position -> block 32
+    if (cur_begin == position) {
+        goto L_0xc27fbc5;
+    }
+    // 0xc27fb68  xor eax,eax; 0xc27fb6a  jmp 0xC27FBA5  ; idx3 = 0 -> block 29
     {
-        // 0xc27fb63  cmp r14,rbx; je 0xC27FBC5  ; begin == position -> block 32
-        if (cur_begin == position) {
-            goto L_0xc27fbc5;
-        }
-        // 0xc27fb68  xor eax,eax; 0xc27fb6a  jmp 0xC27FBA5  ; idx3 = 0 -> block 29
-        {
-            uintptr_t idx3 = 0;
-            goto L_0xc27fba5;
-
-            // 0xc27fb70..0xc27fba5: basic block 28 (copy rest of before element, alt)
-            L_0xc27fb70:;
+        uintptr_t idx3 = 0;
+        for (;;) {
+            // 0xc27fba5..0xc27fbbc: block 29 (first part + refcount inc)
+            // 0xc27fb70..0xc27fba3: block 28 (rest + end check)
             copy_element(buffer + idx3, cur_begin + idx3);
             idx3 += 0x28;
             if (cur_begin + idx3 == position) {
-                goto L_0xc27fbc2;
+                break;
             }
-            goto L_0xc27fba5;
-
-            // 0xc27fba5..0xc27fbbc: basic block 29 (copy first part of before element, alt)
-            L_0xc27fba5:;
-            copy_element(buffer + idx3, cur_begin + idx3);
-            goto L_0xc27fb70;
         }
     }
 
     // 0xc27fbc2..0xc27fbc5: basic block 31
     L_0xc27fbc2:;
-    {
-        // 0xc27fbc2  mov r14,[rsi]   ; r14 = begin = [this+0]
-    }
+    // 0xc27fbc2  mov r14,[rsi]   ; r14 = begin = [this+0]
 
     // 0xc27fbc5..0xc27fbce: basic block 32 (destroy old elements, then free old buffer)
     L_0xc27fbc5:;
@@ -333,15 +305,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
         }
         goto L_0xc27fc22;
 
-        // 0xc27fbd7..0xc27fbd9: basic block 34
-        L_0xc27fbd7:;
-        goto L_0xc27fc22;
-
-        // 0xc27fbd9..0xc27fbe0: basic block 35
-        L_0xc27fbd9:;
-        goto L_0xc27fbe0;
-
-        // 0xc27fbe0..0xc27fbe9: basic block 36
+        // 0xc27fbe0..0xc27fbe9: basic block 36 (advance to next element)
         L_0xc27fbe0:;
         {
             // 0xc27fbe0  add r14,0x28   ; destroy_begin += 40
@@ -376,7 +340,7 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
             // 0xc27fc0d  mov rax,[rbx]; mov rax,[rax+8]   ; rax = slot 1 dtor
             // 0xc27fc14  mov rcx,rbx
             // 0xc27fc17  call qword ptr [0xF99FFA0]   ; dtor1(ref_target)
-            // 0xc27fc1d  jmp 0xC27FBE0   -> block 36
+            // 0xc27fc1d  jmp short 0xC27FBE0   -> block 36
             void* const vtable = *reinterpret_cast<void** volatile*>(ref_target);
             reinterpret_cast<DtorFn>(*reinterpret_cast<void** volatile*>(vtable))(ref_target);
             if (!weakcount_dec_to_zero(ref_target)) {
@@ -453,7 +417,6 @@ uintptr_t sub_c27f940(void* vector, void* position_arg, void* value) {
 
     // 0xc27fc85..0xc27fc98: basic block 47 (alloc failure retry; sub_9bc830 is noreturn)
     L_0xc27fc85:;
-    sub_9bc830(0);
     __assume(0);
     // 0xc27fc98..0xc27fc9d: basic block 48 (handled inside block 0 overflow)
     // 0xc27fc9d..0xc27fcb7: basic block 49 (handled inside blocks 48/43)

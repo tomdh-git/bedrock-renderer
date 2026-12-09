@@ -211,17 +211,17 @@ static_assert(offsetof(sub_67667d0_rsp, u64_180) == 0x180, "sub_0x67667d0 rsp+0x
 static_assert(sizeof(sub_67667d0_rsp) >= 0x190, "sub_0x67667d0 rsp sizeof lower bound");
 
 // External function declarations (callees)
-// sub_6767380: rcx=heap, rdx=startIndex, r8=count, r9=newElement (4 args)
-extern "C" uintptr_t sub_6767380(void*, std::int64_t, std::int64_t, void*);
-// sub_67675d0: rcx, rdx, r8 (3 args)
-extern "C" uintptr_t sub_67675d0(void*, void*, void*);
+// sub_6767380: rcx=heap, rdx=startIndex, r8=count, r9=newElement (4 args); returns int64 in rax
+extern "C" std::int64_t sub_6767380(void*, std::int64_t, std::int64_t, void*);
+// sub_67675d0: rcx, rdx, r8 (3 args only) - returns void
+extern "C" void sub_67675d0(void*, void*, void*);
 
 // Release thunk at [vtable+8] - called via guarded indirect call
 using ReleaseFn = void(*)(void*);
 
 // Signature (x64 Microsoft ABI) - exact argument and return types from disassembly:
-// rcx = a0 (context), rdx = a1 (source), r8 = a2 (count/limit), r9 = a3 (unused)
+// rcx = a0 (context), rdx = a1 (source), r8 = a2 (count/limit), r9 = a3 (leftover register value)
 // Returns uintptr_t (rax)
-uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2);
+uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3);
 
 } // namespace native::helpers

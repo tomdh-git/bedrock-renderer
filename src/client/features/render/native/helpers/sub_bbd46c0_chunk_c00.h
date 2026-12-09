@@ -92,7 +92,6 @@ static constexpr uint32_t kGlobal12ADF300 = 0x12ADF300;
 static constexpr uint32_t kGlobal128C4FD0 = 0x128C4FD0;
 static constexpr uint32_t kGlobal128C5030 = 0x128C5030;
 static constexpr uint32_t kGlobal128C5038 = 0x128C5038;
-static constexpr uint32_t kGlobalEEC59F0  = 0xEEC59F0;  // lift
 static constexpr uint32_t kGlobal567D280  = 0x567D280;  // lift
 static constexpr uint32_t kGlobal58F330   = 0x58F330;   // boundary (stl)
 static constexpr uint32_t kGlobal567CF50  = 0x567CF50;  // lift

@@ -7,7 +7,7 @@ namespace native::helpers {
 // Typed state layout(s) for sub_c260f60, reverse-engineered from the disassembly
 // of [0xc260f60, 0xc261386), Minecraft Windows 1.26.62.01.
 // One struct per base register that is dereferenced. Fields sit at their observed
-// offsets (#pragma pack(1)) with offsetof() static_asserts.
+// offsets (#pragma pack(1)) with offsetof() static_asserts verifying every access.
 
 #pragma pack(push, 1)
 struct sub_c260f60_rcx {
@@ -86,7 +86,8 @@ static_assert(offsetof(sub_c260f60_rsp, f80) == 0x80, "sub_0xc260f60 rsp+0x80 fi
 static_assert(sizeof(sub_c260f60_rsp) >= 0x81, "sub_0xc260f60 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI): rcx = self (sub_c260f60_rcx*).
-// Returns 1 if self->f90 == 0 at epilogue, 0 otherwise.
+// Returns RAX as observed at the epilogue: `sete al` at 0xc2611d1 only overwrites AL,
+// so the high bytes come from the last call before the epilogue and AL = (self->f90 == 0).
 uintptr_t sub_c260f60(sub_c260f60_rcx* self);
 
 } // namespace native::helpers

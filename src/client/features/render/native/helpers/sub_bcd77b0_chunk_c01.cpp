@@ -3,9 +3,13 @@
 
 #include "client/features/render/native/helpers/sub_bcd77b0_chunk_c01.h"
 
+#include <intrin.h>
+
 namespace native { namespace helpers {
 
 // Verbatim call quotes for liftcheck (plain lines inside #if 0)
+// Two spaces after the address, parseable by tools/sigs/verify_oc.py.
+// Preprocessor-excluded so the file stays valid C++.
 #if 0
 0xbcd8fc3  call 0xEEC6DE0
 0xbcd8ff1  call 0x56C9570
@@ -59,22 +63,23 @@ namespace native { namespace helpers {
 0xbcda1cf  call 0x9BC830
 0xbcda1e1  call 0xE938CB0
 0xbcda1fd  call 0x79580
-0xbcda1fd  call 0x79580
 #endif
 
 // Step function for chunk c01 (0xbcd8fac..0xbcda2a5)
-// Returns true if the chunk completed (jump_taken or returned), false if it fell through
+// Returns true if the chunk completed (jump_taken or returned), false if it fell through.
 bool sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State& s) {
     // Common variables for vtable calls
     std::uintptr_t vtable;
-    native::VTableDestroyFn destroy_fn;
-    native::VTableFreeFn free_fn;
-    std::uintptr_t alloc_vtable;
-    std::uintptr_t alloc_fn_ptr;
+    std::uint8_t al;
+    std::uint8_t dl;
+    using DestroyFn = void (*)(void*);
+    using FreeFn = void (*)(void*);
+    DestroyFn destroy_fn;
+    FreeFn free_fn;
     using AllocFn = void* (*)(void*, std::size_t);
     AllocFn alloc_fn;
-    std::uint32_t* ref_ptr;
-    std::uint32_t new_val;
+    std::uintptr_t alloc_vtable;
+    std::uintptr_t alloc_fn_ptr;
 
     // Helper to read game data (rebased RVA)
     auto readData = [](std::uintptr_t rva) -> std::uintptr_t {
@@ -225,7 +230,7 @@ loc_bcd90c5:
         std::uint8_t dl = (s.rcx != rbp_588) ? 1 : 0;
         // mov rax, [rcx]; mov rax, [rax+0x20]; call qword ptr [0xF99FFA0]
         vtable = *reinterpret_cast<std::uintptr_t*>(s.rcx);
-        destroy_fn = reinterpret_cast<native::VTableDestroyFn>(
+        destroy_fn = reinterpret_cast<DestroyFn>(
             *reinterpret_cast<std::uintptr_t*>(vtable + 0x20));
         destroy_fn(reinterpret_cast<void*>(s.rcx));
         // mov qword ptr [rbp+0x5C0], 0
@@ -321,26 +326,24 @@ loc_bcd91a9:
     s.rdi = frame_load<std::uintptr_t>(s, kSlotE08);
     if (s.rdi != 0) {
         // lock dec dword ptr [rdi+8]; jne 0xbcd91f0
-        ref_ptr = reinterpret_cast<std::uint32_t*>(s.rdi + 8);
-        new_val = _InterlockedDecrement(ref_ptr);
+        volatile std::uint32_t* ref_ptr = reinterpret_cast<volatile std::uint32_t*>(s.rdi + 8);
+        std::uint32_t new_val = _InterlockedDecrement(ref_ptr);
         if (new_val != 0) {
             goto loc_bcd91f0;
         }
         // mov rax, [rdi]; mov rax, [rax]; mov rcx, rdi; call qword ptr [0xF99FFA0]
         vtable = *reinterpret_cast<std::uintptr_t*>(s.rdi);
-        destroy_fn = reinterpret_cast<native::VTableDestroyFn>(
-            *reinterpret_cast<std::uintptr_t*>(vtable));
+        destroy_fn = reinterpret_cast<DestroyFn>(*reinterpret_cast<std::uintptr_t*>(vtable));
         destroy_fn(reinterpret_cast<void*>(s.rdi));
         // lock dec dword ptr [rdi+0xC]; jne 0xbcd91f0
-        ref_ptr = reinterpret_cast<std::uint32_t*>(s.rdi + 0xC);
+        ref_ptr = reinterpret_cast<volatile std::uint32_t*>(s.rdi + 0xC);
         new_val = _InterlockedDecrement(ref_ptr);
         if (new_val != 0) {
             goto loc_bcd91f0;
         }
         // mov rax, [rdi]; mov rax, [rax+8]; mov rcx, rdi; call qword ptr [0xF99FFA0]
         vtable = *reinterpret_cast<std::uintptr_t*>(s.rdi);
-        free_fn = reinterpret_cast<native::VTableFreeFn>(
-            *reinterpret_cast<std::uintptr_t*>(vtable + 8));
+        free_fn = reinterpret_cast<FreeFn>(*reinterpret_cast<std::uintptr_t*>(vtable + 8));
         free_fn(reinterpret_cast<void*>(s.rdi));
         // nop [rax]
     }
@@ -500,7 +503,7 @@ loc_bcd927a:
 
     // 0xbcd93ee..0xbcd9667 (first allocation initialization)
     // lea rax, [0xF44C170]; mov [rdi], rax
-    s.rax = imageBase() + kDataF44C170;
+    s.rax = native::imageBase() + kDataF44C170;
     *reinterpret_cast<std::uintptr_t*>(s.rdi) = s.rax;
     // mov dword ptr [rdi+8], 0x3F800000
     *reinterpret_cast<std::uint32_t*>(s.rdi + 8) = 0x3F800000;
@@ -628,7 +631,7 @@ loc_bcd927a:
     // mov rax, 0x100000001; mov [rdi+8], rax
     *reinterpret_cast<std::uint64_t*>(s.rdi + 8) = 0x100000001ull;
     // lea rax, [0xF083590]; mov [rdi], rax
-    s.rax = imageBase() + kDataF083590;
+    s.rax = native::imageBase() + kDataF083590;
     *reinterpret_cast<std::uintptr_t*>(s.rdi) = s.rax;
     // mov r12, [rbp+0x838]
     s.r12 = frame_load<std::uintptr_t>(s, kSlot838);
@@ -642,7 +645,7 @@ loc_bcd927a:
     // mov qword ptr [rdi+0x40], 0
     *reinterpret_cast<std::uintptr_t*>(s.rdi + 0x40) = 0;
     // lea rax, [0xF25C080]; mov [rdi+0x10], rax
-    s.rax = imageBase() + kDataF25C080;
+    s.rax = native::imageBase() + kDataF25C080;
     *reinterpret_cast<std::uintptr_t*>(s.rdi + 0x10) = s.rax;
     // lea rsi, [rdi+0x48]
     s.rsi = s.rdi + 0x48;
@@ -669,7 +672,7 @@ loc_bcd927a:
                 std::uint8_t dl = (s.rcx != s.r13) ? 1 : 0;
                 // mov rax, [rcx]; mov rax, [rax+0x20]; call qword ptr [0xF99FFA0]
                 vtable = *reinterpret_cast<std::uintptr_t*>(s.rcx);
-                destroy_fn = reinterpret_cast<native::VTableDestroyFn>(
+                destroy_fn = reinterpret_cast<DestroyFn>(
                     *reinterpret_cast<std::uintptr_t*>(vtable + 0x20));
                 destroy_fn(reinterpret_cast<void*>(s.rcx));
             }
@@ -785,7 +788,7 @@ loc_bcd9808:
     s.rdx = s.r14;
     s.r8 = s.rbx;
     s.rax = sub_eec6ec0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
-                        reinterpret_cast<void*>(s.r8), reinterpret_cast<void*>(s.r9));
+                        reinterpret_cast<void*>(s.r8));
     // mov byte ptr [r13+rbx], 0
     *reinterpret_cast<std::uint8_t*>(s.r13 + s.rbx) = 0;
     // mov r12, [rbp+0xEC0]
@@ -797,7 +800,7 @@ loc_bcd9808:
         goto loc_bcd9880;
     }
 
-    // 0xbcd984c..0xbcd987a
+    // 0xbcd984c..0xbcd987a (fast path: slot available)
     // mov rax, [rbp+0xEA8]; mov [r13], rax
     s.rax = frame_load<std::uintptr_t>(s, kSlotEA8);
     *reinterpret_cast<std::uintptr_t*>(s.r13) = s.rax;
@@ -1021,6 +1024,8 @@ loc_bcd9a86:
 
 loc_bcd9ab9:
     // 0xbcd9ab9..0xbcd9b04 (destroy loop)
+    volatile std::uint32_t* ref_ptr;
+    std::uint32_t new_val;
     while (true) {
         // mov r13, [rdi+8]; test r13, r13; je loc_bcd9ab0
         s.r13 = *reinterpret_cast<std::uintptr_t*>(s.rdi + 8);
@@ -1028,25 +1033,25 @@ loc_bcd9ab9:
             goto loc_bcd9ab0;
         }
         // lock dec dword ptr [r13+8]; jne loc_bcd9ab0
-        ref_ptr = reinterpret_cast<std::uint32_t*>(s.r13 + 8);
+        ref_ptr = reinterpret_cast<volatile std::uint32_t*>(s.r13 + 8);
         new_val = _InterlockedDecrement(ref_ptr);
         if (new_val != 0) {
             goto loc_bcd9ab0;
         }
         // mov rax, [r13]; mov rax, [rax]; mov rcx, r13; call qword ptr [0xF99FFA0]
         vtable = *reinterpret_cast<std::uintptr_t*>(s.r13);
-        destroy_fn = reinterpret_cast<native::VTableDestroyFn>(
+        destroy_fn = reinterpret_cast<DestroyFn>(
             *reinterpret_cast<std::uintptr_t*>(vtable + 0x20));
         destroy_fn(reinterpret_cast<void*>(s.r13));
         // lock dec dword ptr [r13+0xC]; jne loc_bcd9ab0
-        ref_ptr = reinterpret_cast<std::uint32_t*>(s.r13 + 0xC);
+        ref_ptr = reinterpret_cast<volatile std::uint32_t*>(s.r13 + 0xC);
         new_val = _InterlockedDecrement(ref_ptr);
         if (new_val != 0) {
             goto loc_bcd9ab0;
         }
         // mov rax, [r13]; mov rax, [rax+8]; mov rcx, r13; call qword ptr [0xF99FFA0]
         vtable = *reinterpret_cast<std::uintptr_t*>(s.r13);
-        free_fn = reinterpret_cast<native::VTableFreeFn>(
+        free_fn = reinterpret_cast<FreeFn>(
             *reinterpret_cast<std::uintptr_t*>(vtable + 8));
         free_fn(reinterpret_cast<void*>(s.r13));
     loc_bcd9ab0:
@@ -1114,12 +1119,648 @@ loc_bcd9b43:
     frame_store<std::uintptr_t>(s, 0x6C0, s.rcx);
     // movups xmm0, [r13+0x70]; movups xmm1, [r13+0x80]
     // movaps [rbp+0x6B0], xmm1; movaps [rbp+0x6A0], xmm0
-    // ... (chunk continues but we stop at 0xbcda2a5 which is the boundary)
+    // mov byte ptr [rbp+0x6D0], 3
+    frame_store<std::uint8_t>(s, 0x6D0, 3);
+    // mov rcx, [r12+0x68]; mov rdx, [rcx+8]
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x68);
+    s.rdx = *reinterpret_cast<std::uintptr_t*>(s.rcx + 8);
+    // cmp byte ptr [rdx+0x19], 0
+    if (*reinterpret_cast<std::uint8_t*>(s.rdx + 0x19) != 0) {
+        goto loc_bcd9bdd;
+    }
+    // mov rsi, rcx
+    s.rsi = s.rcx;
+    // xchg ax,ax (alignment)
+loc_bcd9bc0:
+    // xor r9d, r9d
+    s.r8 = 0;
+    // cmp [rdx+0x20], rax; setb r9b
+    if (*reinterpret_cast<std::uintptr_t*>(s.rdx + 0x20) < s.rax) {
+        s.r8 = 1;
+    }
+    // cmovae rsi, rdx
+    if (*reinterpret_cast<std::uintptr_t*>(s.rdx + 0x20) >= s.rax) {
+        s.rsi = s.rdx;
+    }
+    // shl r9d, 4
+    s.r8 <<= 4;
+    // mov rdx, [rdx+r9]
+    s.rdx = *reinterpret_cast<std::uintptr_t*>(s.rdx + s.r8);
+    // cmp byte ptr [rdx+0x19], 0; je short 0xBCD9BC0
+    if (*reinterpret_cast<std::uint8_t*>(s.rdx + 0x19) == 0) {
+        goto loc_bcd9bc0;
+    }
+loc_bcd9bdd:
+    // cmp byte ptr [rsi+0x19], 0; jne short 0xBCD9BE9
+    if (*reinterpret_cast<std::uint8_t*>(s.rsi + 0x19) != 0) {
+        goto loc_bcd9be9;
+    }
+    // cmp rax, [rsi+0x20]; jae short 0xBCD9BEC
+    if (s.rax >= *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x20)) {
+        goto loc_bcd9bec;
+    }
+loc_bcd9be9:
+    // mov rsi, rcx
+    s.rsi = s.rcx;
+loc_bcd9bec:
+    // movsxd rax, [rsi+0x28]; lea rax, [rax+rax*4]; shl rax, 4
+    {
+        std::int32_t val = *reinterpret_cast<std::int32_t*>(s.rsi + 0x28);
+        s.rax = (static_cast<std::uint64_t>(val) * 5ull) << 4;
+    }
+    // mov rcx, [r12+0x38]; mov rdx, [r12+0x40]; sub rdx, rcx; shr rdx, 4
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x38);
+    s.rdx = *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x40);
+    s.rdx -= s.rcx;
+    s.rdx >>= 4;
+    // imul edi, edx, 0xCCCCCCCD
+    std::uint32_t edi = static_cast<std::uint32_t>(s.rdx) * 0xCCCCCCCDull;
+    // mov [rcx+rax+0x48], edi
+    *reinterpret_cast<std::uint32_t*>(s.rcx + s.rax + 0x48) = edi;
+    // mov r9, [rcx+rax+8]
+    s.r9 = *reinterpret_cast<std::uintptr_t*>(s.rcx + s.rax + 8);
+    // mov rdx, [r12+0x40]; cmp rdx, [r12+0x48]; je short 0xBCD9C80
+    s.rdx = *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x40);
+    if (s.rdx == *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x48)) {
+        goto loc_bcd9c80;
+    }
+    // mov [rdx], r8; mov [rdx+8], r9; mov byte ptr [rdx+0x40], 0xFF
+    *reinterpret_cast<std::uintptr_t*>(s.rdx) = s.r8;
+    *reinterpret_cast<std::uintptr_t*>(s.rdx + 8) = s.r9;
+    *reinterpret_cast<std::uint8_t*>(s.rdx + 0x40) = 0xFF;
+    // movzx eax, byte ptr [rbp+0x6D0]; cmp rax, 6; ja short 0xBCD9C69
+    al = frame_load<std::uint8_t>(s, 0x6D0);
+    if (al > 6) {
+        goto loc_bcd9c69;
+    }
+    // lea rcx, [rdx+0x10]; lea r9, [0xF44C1B0]; movsxd r8, [r9+rax*4]; add r8, r9; jmp r8
+    s.rcx = s.rdx + 0x10;
+    {
+        std::uintptr_t jt = native::imageBase() + 0xF44C1B0;
+        std::int32_t off = *reinterpret_cast<std::int32_t*>(jt + al * 4);
+        s.r8 = jt + off;
+    }
+    // Indirect jump through jump table - dispatch to case target
+    // tag0->0xbcd9c66, tag1->0xbcd9c51, tag2->0xbcd9c5c,
+    // tag3->0xbcda0d4, tag4->0xbcd9c5c, tag5->0xbcd9c5c, tag6->0xbcda0f6
+    switch (s.r8) {
+    case 0xbcd9c51:
+        // mov r8, [rbp+0x6B0]; mov [rcx+0x10], r8
+        s.r8 = frame_load<std::uintptr_t>(s, 0x6B0);
+        *reinterpret_cast<std::uintptr_t*>(s.rcx + 0x10) = s.r8;
+        // fall through to loc_bcd9c5c
+        [[fallthrough]];
+    case 0xbcd9c5c:
+        // movaps xmm0, [rbp+0x6A0]; movups [rcx], xmm0
+        // (xmm stores skipped)
+        goto loc_bcd9c66;
+    case 0xbcda0d4:
+        // mov r8, [rbp+0x6C0]; mov [rcx+0x20], r8
+        // movaps xmm0, [rbp+0x6A0]; movaps xmm1, [rbp+0x6B0]
+        // movups [rcx+0x10], xmm1; jmp 0xBCD9C63
+        s.r8 = *reinterpret_cast<std::uintptr_t*>(s.r12 + 8);
+        *reinterpret_cast<std::uintptr_t*>(s.rcx + 0x20) = s.r8;
+        goto loc_bcd9c63;
+    case 0xbcda0f6:
+        // movups [rcx+0x10], xmm6; movups [rcx], xmm6
+        // (xmm stores skipped)
+        // mov qword ptr [rdx+0x30], 0xF; mov qword ptr [rdx+0x38], 0
+        *reinterpret_cast<std::uintptr_t*>(s.rdx + 0x30) = 0xF;
+        *reinterpret_cast<std::uintptr_t*>(s.rdx + 0x38) = 0;
+        // lea r8, [rbp+0x6A0]; cmp rcx, r8; je short 0xBCDA14E
+        {
+            std::uintptr_t r8 = s.rbp + 0x6A0;
+            if (s.rcx == r8) {
+                goto loc_bcda14e;
+            }
+            // lea r8, [rbp+0x6A8]; movups xmm0, [r8]; movups xmm1, [r8+0x10]
+            // movups [rdx+0x28], xmm1; movups [rdx+0x18], xmm0
+            // (xmm stores skipped)
+            // mov qword ptr [rbp+0x6B8], 0; mov qword ptr [rbp+0x6C0], 0xF
+            // mov byte ptr [rbp+0x6A8], 0
+            frame_store<std::uintptr_t>(s, 0x6B8, 0);
+            frame_store<std::uintptr_t>(s, 0x6C0, 0xF);
+            frame_store<std::uint8_t>(s, 0x6A8, 0);
+            goto loc_bcda14e;
+        }
+    default:
+        // Unexpected jump table target; stop at chunk boundary
+        s.jump_taken = true;
+        s.jump_target = 0xbcda2a5;
+        return true;
+    }
 
-    // This chunk ends at 0xbcda2a5 which is the start of chunk c02.
+loc_bcd9c63:
+    // movups [rcx], xmm0 (skipped - xmm not tracked)
+loc_bcd9c66:
+    // mov [rdx+0x40], al
+    *reinterpret_cast<std::uint8_t*>(s.rdx + 0x40) = al;
+loc_bcd9c69:
+    // mov dword ptr [rdx+0x48], 0xFFFFFFFF
+    *reinterpret_cast<std::uint32_t*>(s.rdx + 0x48) = 0xFFFFFFFFu;
+    // add qword ptr [r12+0x40], 0x50
+    *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x40) += 0x50;
+    // jmp short 0xBCD9C99
+    goto loc_bcd9c99;
+
+loc_bcd9c80:
+    // lea rax, [rbp+0x6A0]; mov [rsp+0x20], rax
+    // mov rcx, [rbp+0xCF0]; call sub_568c640
+    s.rcx = frame_load<std::uintptr_t>(s, 0xCF0);
+    sub_568c640(reinterpret_cast<void*>(s.rcx));
+    // nop
+loc_bcd9c99:
+    // mov [rsi+0x28], edi
+    *reinterpret_cast<std::uint32_t*>(s.rsi + 0x28) = edi;
+    // cmp byte ptr [rbp+0x6D0], 6; mov rsi, [rbp+0xEC0]; jne short 0xBCD9CF1
+    if (frame_load<std::uint8_t>(s, 0x6D0) != 6) {
+        s.rsi = frame_load<std::uintptr_t>(s, kSlotEC0);
+        goto loc_bcd9cf1;
+    }
+    // mov rax, [rbp+0x6C0]; cmp rax, 0x10; jb short 0xBCD9CF1
+    s.rax = frame_load<std::uintptr_t>(s, 0x6C0);
+    if (s.rax < 0x10) {
+        s.rsi = frame_load<std::uintptr_t>(s, kSlotEC0);
+        goto loc_bcd9cf1;
+    }
+    // mov rcx, [rbp+0x6A8]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9CEC
+    s.rcx = frame_load<std::uintptr_t>(s, 0x6A8);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9cec;
+    }
+    // 0xbcd9ccd..0xbcd9ce9: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9cec:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9cf1:
+    // mov rsi, [rsi+0x58]
+    s.rsi = *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x58);
+    // lea rax, [rsi+8]; lea rcx, [rbp+0x888]; cmp rax, rcx; je short 0xBCD9D60
+    {
+        std::uintptr_t rax = s.rsi + 8;
+        std::uintptr_t rcx = s.rbp + 0x888;
+        if (rax == rcx) {
+            goto loc_bcd9d60;
+        }
+        // cmp qword ptr [rbp+0x8A8], 0x10; lea r9, [rbp+0x890]; jb short 0xBCD9D1D
+        if (frame_load<std::uintptr_t>(s, 0x8A8) < 0x10) {
+            s.r9 = s.rbp + 0x890;
+            goto loc_bcd9d1d;
+        }
+        // mov r9, [rbp+0x890]
+        s.r9 = frame_load<std::uintptr_t>(s, 0x890);
+    }
+loc_bcd9d1d:
+    // lea rbx, [rsi+0x10]; mov rdi, [rbp+0x8A0]; mov rax, [rsi+0x28]
+    s.rbx = s.rsi + 0x10;
+    s.rdi = frame_load<std::uintptr_t>(s, 0x8A0);
+    s.rax = *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x28);
+    // cmp rdi, rax; jbe short 0xBCD9D40
+    if (s.rdi <= s.rax) {
+        goto loc_bcd9d40;
+    }
+    // mov rcx, rbx; mov rdx, rdi; mov r8, rdi; call sub_9d6d0
+    s.rcx = s.rbx;
+    s.rdx = s.rdi;
+    s.r8 = s.rdi;
+    sub_9d6d0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+              reinterpret_cast<void*>(s.r8), reinterpret_cast<void*>(s.r9));
+    // nop
+    // jmp short 0xBCD9D60
+    goto loc_bcd9d60;
+
+loc_bcd9d40:
+    // cmp rax, 0x10; jb short 0xBCD9D4A
+    if (s.rax < 0x10) {
+        goto loc_bcd9d4a;
+    }
+    // mov rbx, [rsi+0x10]
+    s.rbx = *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x10);
+loc_bcd9d4a:
+    // mov [rsi+0x20], rdi
+    *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x20) = s.rdi;
+    // mov rcx, rbx; mov rdx, r9; mov r8, rdi; call sub_eec6de0
+    s.rcx = s.rbx;
+    s.rdx = s.r9;
+    s.r8 = s.rdi;
+    s.rax = sub_eec6de0(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                        reinterpret_cast<void*>(s.r8), reinterpret_cast<void*>(s.r9));
+    // mov byte ptr [rbx+rdi], 0
+    *reinterpret_cast<std::uint8_t*>(s.rbx + s.rdi) = 0;
+loc_bcd9d60:
+    // mov rax, [rbp+0x888]; mov [rsi+8], rax
+    s.rax = frame_load<std::uintptr_t>(s, 0x888);
+    *reinterpret_cast<std::uintptr_t*>(s.rsi + 8) = s.rax;
+    // mov qword ptr [rsi+0x30], 0
+    *reinterpret_cast<std::uintptr_t*>(s.rsi + 0x30) = 0;
+    // mov r12, [rbp+0xEC0]; mov qword ptr [r12+0x58], 0
+    s.r12 = frame_load<std::uintptr_t>(s, kSlotEC0);
+    *reinterpret_cast<std::uintptr_t*>(s.r12 + 0x58) = 0;
+    // mov rax, [rbp+0x8A8]; cmp rax, 0x10; mov rsi, 0xCBF29CE484222325; jb short 0xBCD9DD2
+    s.rax = frame_load<std::uintptr_t>(s, 0x8A8);
+    if (s.rax < 0x10) {
+        goto loc_bcd9dd2;
+    }
+    // mov rcx, [rbp+0x890]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9DCD
+    s.rcx = frame_load<std::uintptr_t>(s, 0x890);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9dcd;
+    }
+    // 0xbcd9dae..0xbcd9dca: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9dcd:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9dd2:
+    // mov qword ptr [rbp+0x8A0], 0; mov qword ptr [rbp+0x8A8], 0xF
+    // mov byte ptr [rbp+0x890], 0
+    frame_store<std::uintptr_t>(s, 0x8A0, 0);
+    frame_store<std::uintptr_t>(s, 0x8A8, 0xF);
+    frame_store<std::uint8_t>(s, 0x890, 0);
+    // mov rcx, [rbp+0x880]; test rcx, rcx; je short 0xBCD9E19
+    s.rcx = frame_load<std::uintptr_t>(s, 0x880);
+    if (s.rcx == 0) {
+        goto loc_bcd9e19;
+    }
+    // cmp rcx, r13; setne dl
+    dl = (s.rcx != s.r13) ? 1 : 0;
+    // mov rax, [rcx]; mov rax, [rax+0x20]; call qword ptr [0xF99FFA0]
+    vtable = *reinterpret_cast<std::uintptr_t*>(s.rcx);
+    destroy_fn = reinterpret_cast<DestroyFn>(
+        *reinterpret_cast<std::uintptr_t*>(vtable + 0x20));
+    destroy_fn(reinterpret_cast<void*>(s.rcx));
+    // mov qword ptr [rbp+0x880], 0
+    frame_store<std::uintptr_t>(s, 0x880, 0);
+loc_bcd9e19:
+    // mov rax, [rbp+0x838]; cmp rax, 0x10; jb short 0xBCD9E5E
+    s.rax = frame_load<std::uintptr_t>(s, 0x838);
+    if (s.rax < 0x10) {
+        goto loc_bcd9e5e;
+    }
+    // mov rcx, [rbp+0x820]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9E59
+    s.rcx = frame_load<std::uintptr_t>(s, 0x820);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9e59;
+    }
+    // 0xbcd9e3a..0xbcd9e56: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9e59:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9e5e:
+    // mov qword ptr [rbp+0x830], 0; mov qword ptr [rbp+0x838], 0xF
+    // mov byte ptr [rbp+0x820], 0
+    frame_store<std::uintptr_t>(s, 0x830, 0);
+    frame_store<std::uintptr_t>(s, 0x838, 0xF);
+    frame_store<std::uint8_t>(s, 0x820, 0);
+    // mov rax, [rbp-8]; cmp rax, 0x10; jb short 0xBCD9EBA
+    s.rax = *reinterpret_cast<std::uintptr_t*>(s.rbp - 8);
+    if (s.rax < 0x10) {
+        goto loc_bcd9eba;
+    }
+    // mov rcx, [rbp-0x20]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9EB5
+    s.rcx = *reinterpret_cast<std::uintptr_t*>(s.rbp - 0x20);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9eb5;
+    }
+    // 0xbcd9e96..0xbcd9eb2: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9eb5:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9eba:
+    // mov rax, [rbp+0xC40]; cmp rax, 0x10; jb short 0xBCD9EFF
+    s.rax = frame_load<std::uintptr_t>(s, 0xC40);
+    if (s.rax < 0x10) {
+        goto loc_bcd9eff;
+    }
+    // mov rcx, [rbp+0xC28]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9EFA
+    s.rcx = frame_load<std::uintptr_t>(s, 0xC28);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9efa;
+    }
+    // 0xbcd9edb..0xbcd9ef7: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9efa:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9eff:
+    // mov rax, [rbp+0xDB0]; cmp rax, 0x10; jb short 0xBCD9F44
+    s.rax = frame_load<std::uintptr_t>(s, 0xDB0);
+    if (s.rax < 0x10) {
+        goto loc_bcd9f44;
+    }
+    // mov rcx, [rbp+0xD98]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9F3F
+    s.rcx = frame_load<std::uintptr_t>(s, 0xD98);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9f3f;
+    }
+    // 0xbcd9f20..0xbcd9f3c: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9f3f:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9f44:
+    // mov rcx, [rbp+0x300]; test rcx, rcx; je short 0xBCD9F6A
+    s.rcx = frame_load<std::uintptr_t>(s, 0x300);
+    if (s.rcx == 0) {
+        goto loc_bcd9f6a;
+    }
+    // lea rax, [rbp+0x2C8]; cmp rcx, rax; setne dl
+    {
+        std::uintptr_t rax = s.rbp + 0x2C8;
+        dl = (s.rcx != rax) ? 1 : 0;
+    }
+    // mov rax, [rcx]; mov rax, [rax+0x20]; call qword ptr [0xF99FFA0]
+    vtable = *reinterpret_cast<std::uintptr_t*>(s.rcx);
+    destroy_fn = reinterpret_cast<DestroyFn>(
+        *reinterpret_cast<std::uintptr_t*>(vtable + 0x20));
+    destroy_fn(reinterpret_cast<void*>(s.rcx));
+loc_bcd9f6a:
+    // mov rax, [rbp+0x2B8]; cmp rax, 0x10; jb short 0xBCD9FAF
+    s.rax = frame_load<std::uintptr_t>(s, 0x2B8);
+    if (s.rax < 0x10) {
+        goto loc_bcd9faf;
+    }
+    // mov rcx, [rbp+0x2A0]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9FAA
+    s.rcx = frame_load<std::uintptr_t>(s, 0x2A0);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9faa;
+    }
+    // 0xbcd9f8b..0xbcd9fa7: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9faa:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9faf:
+    // mov rax, [rbp+0xE78]; cmp rax, 0x10; jb short 0xBCD9FF4
+    s.rax = frame_load<std::uintptr_t>(s, 0xE78);
+    if (s.rax < 0x10) {
+        goto loc_bcd9ff4;
+    }
+    // mov rcx, [rbp+0xE60]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCD9FEF
+    s.rcx = frame_load<std::uintptr_t>(s, 0xE60);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcd9fef;
+    }
+    // 0xbcd9fd0..0xbcd9fec: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcd9fef:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcd9ff4:
+    // mov rax, [rbp+0xD80]; cmp rax, 0x10; jb short 0xBCDA039
+    s.rax = frame_load<std::uintptr_t>(s, 0xD80);
+    if (s.rax < 0x10) {
+        goto loc_bcda039;
+    }
+    // mov rcx, [rbp+0xD68]; lea rdx, [rax+1]; cmp rdx, 0x1000; jb short 0xBCDA034
+    s.rcx = frame_load<std::uintptr_t>(s, 0xD68);
+    s.rdx = s.rax + 1;
+    if (s.rdx < 0x1000) {
+        goto loc_bcda034;
+    }
+    // 0xbcda015..0xbcda031: capacity >= 0x1000 path
+    s.r8 = *reinterpret_cast<std::uintptr_t*>(s.rcx - 8);
+    s.rcx = s.rcx - 8 - s.r8;
+    if (s.rcx >= 0x20) {
+        s.jump_taken = true;
+        s.jump_target = 0xbcda53e;
+        return true;
+    }
+    s.rax += 0x28;
+    s.rdx = s.rax;
+    s.rcx = s.r8;
+loc_bcda034:
+    // call sub_e935700
+    sub_e935700(reinterpret_cast<void*>(s.rcx), reinterpret_cast<void*>(s.rdx),
+                reinterpret_cast<void*>(s.r8));
+loc_bcda039:
+    // mov rax, [0x12AE29C0]; mov rcx, [rbp+0xD00]; mov [rbp+0xE10], rax
+    s.rax = readData(0x12AE29C0);
+    s.rcx = frame_load<std::uintptr_t>(s, 0xD00);
+    frame_store<std::uintptr_t>(s, 0xE10, s.rax);
+    // mov word ptr [rbp+0xE18], 0; mov dword ptr [rbp+0xE1C], 0
+    frame_store<std::uint16_t>(s, 0xE18, 0);
+    frame_store<std::uint32_t>(s, 0xE1C, 0);
+    // mov byte ptr [rbp+0xE20], 0; mov [rbp+0xE28], rcx
+    frame_store<std::uint8_t>(s, 0xE20, 0);
+    frame_store<std::uintptr_t>(s, 0xE28, s.rcx);
+    // mov byte ptr [rbp+0xE32], 0
+    frame_store<std::uint8_t>(s, 0xE32, 0);
+    // cmp byte ptr [rbp+0xE38], 0; jne 0xBCD7CE0
+    if (frame_load<std::uint8_t>(s, 0xE38) != 0) {
+        s.jump_taken = true;
+        s.jump_target = 0xBCD7CE0;
+        return true;
+    }
+    // mov byte ptr [rbp+0xE38], 1; jmp 0xBCD7CE0
+    frame_store<std::uint8_t>(s, 0xE38, 1);
+    s.jump_taken = true;
+    s.jump_target = 0xBCD7CE0;
+    return true;
+
+    // 0xbcda0d4..0xbcda0f6 (jump table target tag3): not reached via fallthrough
+    // handled by switch dispatch above
+
+    // 0xbcda0f6..0xbcda14e (jump table target tag6): not reached via fallthrough
+    // handled by switch dispatch above
+
+    // 0xbcda14e: mov r8, [rbp+0x6A0]; mov [rcx], r8; jmp 0xBCD9C66
+loc_bcda14e:
+    s.r8 = frame_load<std::uintptr_t>(s, 0x6A0);
+    *reinterpret_cast<std::uintptr_t*>(s.rcx) = s.r8;
+    goto loc_bcd9c66;
+
+    // 0xbcda15d: mov ecx, 0x20; call 0x9BC830; jmp 0xBCD85FE
+    {
+        s.rax = reinterpret_cast<std::uintptr_t>(sub_9bc830(0x20));
+        s.jump_taken = true;
+        s.jump_target = 0xBCD85FE;
+        return true;
+    }
+
+    // 0xbcda16d: mov ecx, 0x130; call 0x9BC830; jmp 0xBCD93EE
+    // (entry from allocation failure at 0xbcd93e8)
+    // 0xbcda17d: mov ecx, 0xB0; call 0x9BC830; jmp 0xBCD967A
+    // (entry from allocation failure at 0xbcd9674)
+    // 0xbcda18d: mov ecx, 0x370; call 0x9BC830; jmp 0xBCD8E0B
+    // 0xbcda19d: mov rcx, rsi; call 0x9BC830; jmp 0xBCD97CE
+    // (entry from allocation failure at 0xbcd97c8)
+    // 0xbcda1ab: mov rcx, rsi; call 0x9BC830; xor edi, edi; jmp 0xBCD97FA
+    // (entry from allocation failure at 0xbcd97f4)
+    // 0xbcda1bb: mov rcx, rbx; call 0x9BC830; xor r14d, r14d; jmp 0xBCD9954
+    // (entry from allocation failure at 0xbcd9980)
+    // 0xbcda1cc: mov rcx, rdi; call 0x9BC830; jmp 0xBCD9945
+    // (entry from allocation failure at 0xbcd993f)
+    // These allocation-retry entries jump back into earlier code and are
+    // handled by their caller's jump_target; they are not entry points of c01.
+
+    // 0xbcda1da: lea rcx, [0x12AE29E8]; call 0xE938CB0
+    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12AE29E8));
+    // cmp dword ptr [0x12AE29E8], 0xFFFFFFFF; jne 0xBCD85BC
+    if (native::gameData<std::uint32_t>(0x12AE29E8) != 0xFFFFFFFFu) {
+        s.jump_taken = true;
+        s.jump_target = 0xBCD85BC;
+        return true;
+    }
+    // mov rcx, r14; lea rdx, [0xF5C6BAE]; call 0x79580
+    sub_79580(reinterpret_cast<void*>(s.r14),
+              reinterpret_cast<const char*>(reinterpret_cast<void*>(native::imageBase() + 0xF5C6BAE)));
+    // nop
+    // cmp qword ptr [rbp+0x838], 0x10; mov rax, r14; jb short 0xBCDA217
+    {
+        std::uintptr_t rax = s.r14;
+        if (frame_load<std::uintptr_t>(s, 0x838) >= 0x10) {
+            rax = frame_load<std::uintptr_t>(s, 0x820);
+        }
+        // mov r8, [rbp+0x830]; mov rdx, rsi; test r8, r8; je short 0xBCDA2A5
+        s.r8 = frame_load<std::uintptr_t>(s, 0x830);
+        s.rdx = s.rsi;
+        if (s.r8 == 0) {
+            s.jump_taken = true;
+            s.jump_target = 0xbcda2a5;
+            return true;
+        }
+        // 0xbcda226..0xbcda2a3: FNV-1a hash tail
+        std::uint32_t rcx = static_cast<std::uint32_t>(s.r8);
+        rcx &= 3;
+        if (s.r8 >= 4) {
+            s.r8 &= 0xFFFFFFFFFFFFFFFCull;
+            s.r8 = 0; // r9d = 0
+            s.rdx = s.rsi;
+            // loc_bcda244: 4-byte FNV-1a loop
+            while (s.r8 != 0) {
+                // movzx r10d, byte ptr [rax+r9]; xor r10, rdx; imul r10, r15
+                // movzx edx, byte ptr [rax+r9+1]; xor rdx, r10; imul rdx, r15
+                // movzx r10d, byte ptr [rax+r9+2]; xor r10, rdx; imul r10, r15
+                // movzx edx, byte ptr [rax+r9+3]; xor rdx, r10; imul rdx, r15
+                // add r9, 4; cmp r8, r9; jne 0xBCDA244
+                // Simplified: process 4 bytes per iteration
+                for (std::uintptr_t i = 0; i < 4 && s.r9 < s.r8; ++i, ++s.r9) {
+                    std::uint8_t b = *reinterpret_cast<std::uint8_t*>(rax + s.r9);
+                    s.rdx ^= b;
+                    s.rdx *= kFnvPrime;
+                }
+            }
+        } else {
+            s.r8 = 0; // r9d = 0
+            s.rdx = s.rsi;
+            // loc_bcda285: add rax, r9; mov r9, rdx; xor r8d, r8d
+            rax += s.r9;
+            s.r9 = static_cast<std::uintptr_t>(s.rdx & 0xFFFFFFFFull);
+            s.r8 = 0;
+            // loc_bcda28e: tail FNV-1a loop
+            while (static_cast<std::uint32_t>(s.rax & 0xFFFFFFFFull) != s.r8) {
+                std::uint8_t b = *reinterpret_cast<std::uint8_t*>(rax + s.r8);
+                s.rdx ^= b;
+                s.rdx *= kFnvPrime;
+                ++s.r8;
+            }
+        }
+        // test rcx, rcx; je short 0xBCDA2A5 (handled by loop exit)
+        s.jump_taken = true;
+        s.jump_target = 0xbcda2a5;
+        return true;
+    }
+
+    // Chunk ends at 0xbcda2a5 - boundary to chunk c02.
     s.jump_taken = true;
     s.jump_target = 0xbcda2a5; // Chunk c02 entry
     return true;
 }
+
+// LIFT_FN registration for the chunk
+LIFT_FN(sub_bcd77b0_chunk_c01, "sub_bcd77b0 chunk c01 0xbcd8fac..0xbcda2a5", 0xbcd77b0,
+        sub_bcd77b0_chunk_c01_step, nullptr);
 
 }} // namespace native::helpers

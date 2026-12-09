@@ -31,6 +31,6 @@ static_assert(offsetof(sub_675f3b0_rdx, f38) == 0x38, "rdx+38");
 static_assert(offsetof(sub_675f3b0_rdx, f40) == 0x40, "rdx+40");
 static_assert(offsetof(sub_675f3b0_rdx, f50) == 0x50, "rdx+50");
 
-void* sub_675f3b0(void* a0, void* a1);
+void* sub_675f3b0(void* a0, void* a1, void* a2, void* a3);
 
 } // namespace native::helpers

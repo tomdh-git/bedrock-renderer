@@ -1,4 +1,3 @@
-// LIFT 0xbb6b350 size 0x512a 1.26.62.01 sub_bb6b350 chunk c01 (0xbb6cb48..0xbb6e31c)
 #pragma once
 
 #include <cstdint>
@@ -9,17 +8,16 @@ namespace native::helpers {
 
 // Chunk state for sub_bb6b350 chunk c01: range [0xbb6cb48, 0xbb6e31c)
 // Live at entry (from docs/data/native_chunks/bb6b350.tsv):
-//   R12,R13,R14,R15,RBX,RSI,RDI,RBP,RSP preserved
-//   XMM6-XMM15 saved at [RBP+0xE80..0x1150]
-//   Frame slots accessed: [RBP-0x50 .. RBP+0x11F8] (loop counters, pass context, resource pointers)
+//   R12,R13,R14,R15,RBX,RSI,RDI,RBP,RSP preserved; XMM6-15 in save area
+//   loop counters and pass context in [RBP+...]
 //
 // Stack layout (RBP-relative):
-//   Non-volatile saves: [RBP-0x40..-0x8] (RBX, RSI, RDI, R12-R15, RBP)
+//   Non-volatile saves: [RBP+0x11D8..0x11E0] (RBX, RSI, RDI, R12-R15)
 //   XMM spills: [RBP+0xE80..0x1150] (XMM6-XMM15, 10 regs x 16 bytes)
-//   Working area: [RBP-0x50 .. RBP+0x11F8] covering all local slots
+//   Working area: [RBP-0x50 .. RBP+0x11F8] (all local slots)
 //
 // Flat frame buffer: maps RBP+offset -> frame[offset + 0x50] (bias = 0x50)
-// Covers [RBP-0x50 .. RBP+0x1200] = 0x1250 bytes
+// Covers [RBP-0x50 .. RBP+0x1210] = 0x1260 bytes
 struct Sub_bb6b350_ChunkC01State {
     // General-purpose registers live at entry or modified
     std::uint64_t rax = 0;
@@ -73,31 +71,36 @@ static_assert(offsetof(Sub_bb6b350_ChunkC01State, r12) == 0x058, "r12 offset");
 static_assert(offsetof(Sub_bb6b350_ChunkC01State, r13) == 0x060, "r13 offset");
 static_assert(offsetof(Sub_bb6b350_ChunkC01State, r14) == 0x068, "r14 offset");
 static_assert(offsetof(Sub_bb6b350_ChunkC01State, r15) == 0x070, "r15 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm6)  == 0x078, "xmm6 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm7)  == 0x088, "xmm7 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm8)  == 0x098, "xmm8 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm9)  == 0x0A8, "xmm9 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm10) == 0x0B8, "xmm10 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm11) == 0x0C8, "xmm11 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm12) == 0x0D8, "xmm12 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm13) == 0x0E8, "xmm13 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm14) == 0x0F8, "xmm14 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm15) == 0x108, "xmm15 offset");
-static_assert(offsetof(Sub_bb6b350_ChunkC01State, frame) == 0x118, "frame offset");
-static_assert(sizeof(Sub_bb6b350_ChunkC01State) == 0x118 + 0x1300, "state size");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm6)  == 0x080, "xmm6 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm7)  == 0x090, "xmm7 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm8)  == 0x0A0, "xmm8 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm9)  == 0x0B0, "xmm9 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm10) == 0x0C0, "xmm10 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm11) == 0x0D0, "xmm11 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm12) == 0x0E0, "xmm12 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm13) == 0x0F0, "xmm13 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm14) == 0x100, "xmm14 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, xmm15) == 0x110, "xmm15 offset");
+static_assert(offsetof(Sub_bb6b350_ChunkC01State, frame) == 0x120, "frame offset");
+static_assert(sizeof(Sub_bb6b350_ChunkC01State) == 0x120 + 0x1300, "state size");
 
-// Forward declarations for lift-set callees in this chunk
+// Forward declarations for lift-set callees used in this chunk
 extern "C" void sub_5679db0(void* rcx, void* rdx, void* r8, void* r9);    // 0x5679DB0
 extern "C" void sub_56b8630(void* rcx, void* rdx, void* r8, void* r9);    // 0x56B8630
 extern "C" void sub_e869ff0(void* rcx, void* rdx);                         // 0xE869FF0
-extern "C" void sub_bc2c040(void* rcx, void* rdx, void* r8, void* r9);    // 0xBC2C040
+extern "C" void sub_568ad40(void* rcx, void* rdx);                         // 0x568AD40
 extern "C" void sub_568c420(void* rcx, void* rdx);                         // 0x568C420
 extern "C" void sub_5693a80(void* rcx, void* rdx);                         // 0x5693A80
 extern "C" void sub_56939c0(void* rcx, void* rdx);                         // 0x56939C0
+extern "C" void sub_bc2be20(void* rcx, void* rdx);                         // 0xBC2BE20
+extern "C" void sub_bc2c040(void* rcx, void* rdx, void* r8, void* r9);    // 0xBC2C040
+extern "C" void sub_76a8a0(void* rcx, void* rdx);                          // 0x76A8A0
 extern "C" void sub_7a7870(void* rcx, void* rdx);                          // 0x7A7870
-extern "C" void sub_c4bba0(void* rcx, void* rdx, void* r8, void* r9);      // 0xC4BBA0
+extern "C" void sub_c4bba0(void* rcx, void* rdx, void* r8, void* r9);     // 0xC4BBA0
 extern "C" void sub_e86b370(void* rcx, void* rdx, void* r8);               // 0xE86B370
 extern "C" void sub_bc2bca0(void* rcx);                                    // 0xBC2BCA0
+extern "C" void sub_655cea0(void* rcx);                                    // 0x655CEA0
+extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8);               // 0xEEC6DE0
 
 // Boundary-class callees (wrappers in .cpp)
 class Boundary;

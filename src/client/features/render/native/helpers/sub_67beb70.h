@@ -37,9 +37,9 @@ struct sub_67beb70_state {
     std::uint8_t pad0x10c[0x4];   // +0x10C..+0x10F padding (no observed access)
     std::uint32_t pool1_end;      // +0x110: std::uint32_t R  (R/W cited: 0x67bebec:R)
     std::uint8_t pad0x114[0x51c]; // +0x114..+0x62f padding (no observed access)
-    std::uint64_t buf4_begin;     // +0x630: std::uint64_t R  (R/W cited: 0x67bee77:R, 0x67beea6:R)
-    std::uint64_t buf4_end;       // +0x638: std::uint64_t R/RW (R/W cited: 0x67bee59:R, 0x67bee6d:RW, 0x67beea0:R)
-    std::uint64_t buf4_cap;       // +0x640: std::uint64_t R  (R/W cited: 0x67bee60:R)
+    std::uint64_t buf4_begin;     // +0x630: std::uint64_t R  (R/W cited: 0x67bed70:R, 0x67bed9f:R)
+    std::uint64_t buf4_end;       // +0x638: std::uint64_t R/RW (R/W cited: 0x67bed03:R, 0x67bed66:RW, 0x67bed99:R)
+    std::uint64_t buf4_cap;       // +0x640: std::uint64_t R  (R/W cited: 0x67bed0a:R)
     std::uint64_t buf5_begin;     // +0x648: std::uint64_t R  (R/W cited: 0x67beebc:R, 0x67bef07:R)
     std::uint32_t buf5_end;       // +0x650: std::uint32_t R  (R/W cited: 0x67bef01:R)
     std::uint8_t pad0x654[0x3c];  // +0x654..+0x68f padding (no observed access)
@@ -60,7 +60,6 @@ struct sub_67beb70_state {
     std::uint64_t buf6_begin;     // +0x8a0: std::uint64_t R  (R/W cited: 0x67bef96:R)
     std::uint64_t buf6_end;       // +0x8a8: std::uint64_t R/RW (R/W cited: 0x67bef3c:R, 0x67bef52:RW, 0x67bef90:R)
     std::uint64_t buf6_cap;       // +0x8b0: std::uint64_t R  (R/W cited: 0x67bef43:R)
-    std::uint8_t stateByte;       // +0x8b1... no; observed at +0x77, placed below via separate struct
 };
 #pragma pack(pop)
 
@@ -196,9 +195,6 @@ void* sub_eec6ec0(void* dst, const void* src, size_t n);
 // Signature (x64 Microsoft ABI). rcx=self, rdx=a2, r8=a3, r9=a4, plus five
 // stack-passed pointer arguments a5..a9 read at [rbp+0xD0]..[rbp+0xF0].
 // Return value in rax (result of the final guarded indirect vtable call).
-// The exact argument/return semantics are [open]; the prologue is cited:
-//   0x67beb70  push rbp; 0x67beb71  push r14; 0x67beb73  push rsi; 0x67beb74  push rdi
-//   0x67beb75  push rbx; 0x67beb76  sub rsp,0x100; 0x67beb7d  lea rbp,[rsp+0x80]
 uintptr_t sub_67beb70(void* self, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8, void* a9);
 
 } // namespace native::helpers

@@ -10,7 +10,7 @@
 
 #include <intrin.h>
 
-extern "C" void sub_75720(void*);
+extern "C" void sub_75720();
 
 namespace native::helpers {
 
@@ -74,12 +74,12 @@ static void* sub_c261680_allocate(std::uint64_t size) {
 }
 
 // 0xc261944 .. 0xc261978 / 0xc261c83 .. 0xc261cc0: dispose of a node that was not stored.
-static void sub_c261680_cleanup(void* owned, bool freeNode) {
+static void sub_c261680_cleanup(void* owned) {
     using u8 = std::uint8_t;
     using u64 = std::uint64_t;
     auto* n = static_cast<sub_c261680_node*>(owned);
     if (n->f78 != nullptr) {
-        u8* inner = reinterpret_cast<u8*>(owned) + 0x40;
+        void* inner = reinterpret_cast<u8*>(owned) + 0x40;
         std::uint8_t nonlocal = (n->f78 != inner) ? 1 : 0;
         void* vtable = *reinterpret_cast<void**>(n->f78);
         void* fn = *reinterpret_cast<void**>(static_cast<u8*>(vtable) + 0x20);
@@ -100,7 +100,7 @@ static void sub_c261680_cleanup(void* owned, bool freeNode) {
         }
     }
     if (n->f18 >= 0x10) {
-        u8* buffer = reinterpret_cast<u8*>(n->f0[0]);
+        auto* buffer = static_cast<u8*>(n->f0[0]);
         u64 bytes = n->f18 + 1;
         if (bytes < 0x1000) {
             ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(buffer), bytes);
@@ -113,21 +113,28 @@ static void sub_c261680_cleanup(void* owned, bool freeNode) {
             ::native::sub_e935700(stored, bytes + 0x27);
         }
     }
-    if (freeNode) {
-        ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(owned), 0x88);
-    }
+    ::native::sub_e935700(reinterpret_cast<std::uintptr_t>(owned), 0x88);
 }
 
-std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_arg) {
+std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_arg,
+                           std::uint32_t, void*, void**) {
     using u8 = std::uint8_t;
     using u32 = std::uint32_t;
     using u64 = std::uint64_t;
 
     auto* self = static_cast<sub_c261680_rcx*>(self_arg);
     auto* moved = static_cast<sub_c261680_r9*>(a3_arg);
-    auto* list = static_cast<sub_c261680_a2*>(a2_arg);
 
-    u32 a1d = static_cast<u32>(reinterpret_cast<uintptr_t>(a1_arg));
+    // The game reads its 5th/6th/7th arguments at [rbp+0xB0/0xB8/0xC0]. With
+    // `sub rsp,0xC8; lea rbp,[rsp+0x80]` that is rsp_entry+0x68/0x70/0x78 —
+    // not the normal C++ parameter homes. Both the game and this lift are
+    // called from the same harness frame, so read the return-address slot at
+    // those exact offsets to see what the game sees.
+    std::uintptr_t* stack = reinterpret_cast<std::uintptr_t*>(_AddressOfReturnAddress());
+    std::uint32_t a5 = *reinterpret_cast<std::uint32_t*>(stack + 0xD);
+    void* a6 = reinterpret_cast<void**>(stack)[0xE];
+    void** a7 = reinterpret_cast<void***>(stack)[0xF];
+    auto* arr = static_cast<sub_c261680_a6*>(a6);
 
     // 0xc261680..0xc2616e0: stash the a3 string payload, then reset a3 in place.
     alignas(16) u64 copy[4];
@@ -142,7 +149,7 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
     sub_772520(self_arg, a1_arg, a2_arg, copy);
 
     // 0xc2616e0..0xc261715: initialise the output vector and byte flag.
-    void* vector = reinterpret_cast<u8*>(self) + 0x150;
+    u8* vector = reinterpret_cast<u8*>(self) + 0x150;
     self->f150 = nullptr;
     self->f158 = nullptr;
     self->f160 = nullptr;
@@ -151,7 +158,7 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
     const void* source = (self->f50 < 0x10)
                              ? static_cast<const void*>(reinterpret_cast<u8*>(self) + 0x38)
                              : static_cast<const void*>(self->f38);
-    const u64 sourceLen = self->f48;
+    const u64 sourceLen = reinterpret_cast<u64>(self->f48);
 
     auto addNode = [&](void* raw, u32 element) {
         auto* n = static_cast<sub_c261680_node*>(raw);
@@ -160,7 +167,7 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
         n->f10 = 0;
         n->f18 = 0;
         if (static_cast<std::int64_t>(sourceLen) < 0) {
-            sub_75720(raw);
+            sub_75720();
         }
         u64 cap = 0xF;
         u8* dst = static_cast<u8*>(raw);
@@ -187,13 +194,13 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
         n->f18 = cap;
         sub_eec6ec0(dst, source, static_cast<std::size_t>(sourceLen));
         dst[sourceLen] = 0;
-        n->f20 = a1d;
+        n->f20 = a5;
         n->f24 = element;
         n->f28 = 0;
         n->f30 = nullptr;
         n->f38 = self;
         n->f40 = reinterpret_cast<void*>(::native::imageBase() + 0xF4783C0);
-        n->f48 = *reinterpret_cast<void**>(saved);
+        n->f48 = *a7;
         n->f78 = reinterpret_cast<u8*>(raw) + 0x40;
         void* slot = raw;
         void* endptr = self->f158;
@@ -205,14 +212,14 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
             self->f158 = static_cast<u8*>(endptr) + 8;
         }
         if (slot != nullptr) {
-            sub_c261680_cleanup(slot, true);
+            sub_c261680_cleanup(slot);
         }
     };
 
-    if (list->f0 == 0) {
-        // 0xc261a79..0xc261cfa: one node per element of a1's [0x20, 0x28) range.
-        u8* begin = reinterpret_cast<u8*>(reinterpret_cast<uintptr_t>(a1_arg) + 0x20);
-        u8* end = reinterpret_cast<u8*>(reinterpret_cast<uintptr_t>(a1_arg) + 0x28);
+    if (arr->f0 == 0) {
+        // 0xc261a79: one node per qword of a1's [0x20, 0x28) range.
+        u8* begin = reinterpret_cast<u8*>(a1_arg) + 0x20;
+        u8* end = reinterpret_cast<u8*>(a1_arg) + 0x28;
         u64 count = static_cast<u64>(end - begin) >> 3;
         u64 index = 0;
         for (;;) {
@@ -227,11 +234,11 @@ std::uintptr_t sub_c261680(void* self_arg, void* a1_arg, void* a2_arg, void* a3_
             ++index;
         }
     } else {
-        // 0xc26171b..0xc261a17: one node per matching element of the a2 array.
+        // 0xc26171b..0xc261a17: one node per matching dword of the a6 array.
         sub_775d90_rdx selected;
         sub_775d90(static_cast<sub_775d90_rcx*>(a1_arg), &selected);
-        u8* cursor = reinterpret_cast<u8*>(list->f8);
-        u8* stop = cursor + list->f0 * 4;
+        u8* cursor = reinterpret_cast<u8*>(arr->f8);
+        u8* stop = cursor + arr->f0 * 4;
         for (;;) {
             if (cursor == stop) {
                 break;

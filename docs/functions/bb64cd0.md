@@ -565,3 +565,66 @@ All instructions of [0xbb64cd0, 0xbb664cb) are inside the cited range `// 0xbb64
 UNRESOLVED CALL: none (all targets are lift-set callees or boundary wrappers).
 
 CLOSES? YES for unit c00 (chunk 1/2).
+
+## Chunk state (unit c00)
+
+Chunk state `sub_bb64cd0_chunk1_state` (declared in `src/client/features/render/native/helpers/sub_bb64cd0.h`): captures live values at the chunk boundary (0xbb664cb) across the chunk-1/2 split.
+
+| field | offset/reg | meaning | tag |
+|-------|------------|---------|-----|
+| `rbp` | frame base | rbp frame base, all string/slot offsets are rbp-relative | [V] |
+| `rax,rcx,rdx,r8,rsi,rdi,rbx,r12,r13,r14,r15` | registers | live across basic-block jumps (preserved regs spilt/reloaded in chunk 1) | [V] |
+| `xmm6` | xmm6 | zeroed at 0xbb64f3e (`xorps xmm6,xmm6`) | [V] |
+
+Chunk state `sub_bb64cd0_chunk2_state` (declared in the same header): `rdi=&[rbp+0x4B0]`, `rsi=&[rbp+0x958]`, `r12=outer cursor`, `xmm6=0`, plus rbp-relative string slots `str1A0/strA48/str6D0/str490/strA90/str960/str9D8`, flag slots `[0x510]/[0x4F8]/[0x7A0]/[0x788]`, end-slot `[0xA88]`, callable `[0x9C8]/[0x990]`, saved `[0xB28]/[0xB58]/[0xB70]`. | [V]
+
+Layout assertion: `static_assert(sizeof(sub_bb64cd0_chunk1_state) == 0x70)` and `static_assert(sizeof(sub_bb64cd0_chunk2_state) == 0x28)` in the header.
+
+## Reversed source (complete) - unit c00
+
+The chunk 1/2 split lives in one file `src/client/features/render/native/helpers/sub_bb64cd0.cpp` with markers `// CHUNK 0xbb64cd0..0xbb664cb` and `// CHUNK 0xbb664cb..0xbb66875`.
+
+All instructions of [0xbb64cd0, 0xbb664cb) are inside the cited range `// 0xbb64cd0..0xbb664cb`. Every `call` in the range is quoted verbatim below; every call target is either a lift-set callee (forward-declared as `extern "C" void sub_*` in namespace `native`) or a `native::Boundary` wrapper (stl/alloc/crt). Indirect calls through `call qword ptr [0xF99FFA0]` are virtual calls via `vtable[4]` (target loaded into RAX, never sub_eea6040).
+
+### Range 0xbb64cd0..0xbb664cb (chunk 1/2 main body)
+
+0xbb64cd0..0xbb64d1a: prologue (push rbp/r15/r14/r13/r12/rsi/rdi/rbx, sub rsp,0xC38, lea rbp,[rsp+0x80], save xmm6/xmm7, write -2 sentinel at [rbp+0xB88]); save a1=[rbp+0xB28]; gate on a6=[rbp+0xC28] byte[0x120]==1 else epilogue.
+0xbb64d20..0xbb64dad: parameter block at [rbp+0x100..0x1D0] (a9->{0xA00/0xA08}={1,a9}, constants 0x100/0x100000000/0x1020101, [0x19C]=1).
+0xbb64dea..0xbb64dfb: lea rcx,[rbp-0x48]; r8=r9(a4); r9=&[rbp+0xA00]; 0xbb64dfb  call 0xBB66E20   ; -> sub_bb66e20
+0xbb64e00..0xbb64e2f: {a7,1.0f} at [rbp+0x490/0x498]; zero [rbp+0x1A0/0x1B0]; rcx=[0x1233E1A8]; rax=[rcx]; rax=[rax+8].
+0xbb64e33..0xbb64e38: 0xbb64e33  mov edx,0x20; 0xbb64e38  call qword ptr [0xF99FFA0]   ; allocator operator new (0x20) -> rsi
+0xbb64e3e..0xbb64e45: test rax,rax; je 0xBB66858 (throw-on-null-new)
+0xbb64e4b..0xbb64e86: a10=word [rbp+0xC48]; build string "[ClearDepth][TransparentShadow]" (len/cap 0x1F, data from [0xF61455E]/[0xF61454F], null at [rsi+0x1F]); r8=0x1000100000000*ax
+0xbb64e8d..0xbb64eb0: lea rdx,[rbp+0x1A0]; r9=[rbp+0x490]; rcx=[rbp+0xB28](self); 0xbb64eb0  call 0x5697CC0   ; -> sub_5697cc0
+0xbb64eb5..0xbb64ef6: large-block free of the heap string ([rcx-8] header check, (ptr-8)-h<0x20 guard, rax+0x28); 0xbb64ef6  call 0xE935700   ; -> sub_e935700 (delete)
+0xbb64efb..0xbb64f71: "DepthOnly" string [rbp+0xB30..0xB48] via [0xF51B4B8]/[0xF51B4C0]; "DepthOnlyAlphaTest" string [rbp+0xA18..] via sub_9d6d0 (len 0x12, src [0xF52CF20]); 0xbb64f71  call 0x9D6D0   ; -> sub_9d6d0
+0xbb64f76..0xbb64fa6: [rbp+0xA10]=0x2D9D2EAC17667206; r12=[rbp+0x70](scene cursor); rax=[rbp+0x78](end)->[rbp+0xA88]; xmm7=[0xF25B278]; 0xbb64f9f  cmp r12,[rbp+0xA88]; jne 0xBB65084 (outer scene loop)
+0xbb65084..0xbb650c6: outer loop body: rax=r12+0x240; rsi=[rbp+0x68]; callable object at [rbp+0x990..0x9C8] (slot [0xF43EA10], data rax, invocable ptr [rbp+0x9C8]); rdi=[rsi+0xA10]; if rdi==rsi jump 0xBB65070 (advance cursor) else inner traversal
+0xbb650d0..0xbb650fc: inner list traversal over [rdi+0x10]/[rdi+0x18] stride 0xC8; 0xbb650fc  mov eax,[rbx]; not eax; test eax,0x80020; jne skip
+0xbb65107..0xbb6512f: callback #1: rcx=[rbp+0x9C8]; [rbp+0x1A0]=rbx, [rbp+0x1A8]=r15; rax=[rcx]; rax=[rax+0x10]; rdx=&[rbp+0x1A0]; 0xbb6512f  call qword ptr [0xF99FFA0]   ; -> vtable[4](cb); test al,al; je skip
+0xbb6513a..0xbb6515a: callback #2: rcx=[rbp+0x9C8]; rdx=&[rbp+0x990]; setne dl; rax=[rax+0x20]; 0xbb6515a  call qword ptr [0xF99FFA0]   ; -> vtable[0x20](cb)
+0xbb65160..0xbb65204: per-candidate gather (r13=[rbp+0x68], rsi=[r13+0xA10], r14=[rax]...); shared_ptr grow via 0xbb65204  call 0xA78940   ; -> sub_a78940
+0xbb6520a..0xbb6524c: shared_ptr release pair: lock dec [rsi+8]; jne skip; 0xbb65236  call qword ptr [0xF99FFA0]   ; -> dtor vtable slot; lock dec [rsi+0xC]; jne skip; 0xbb6524c  call qword ptr [0xF99FFA0]   ; -> deleter vtable+8
+0xbb653cc: 0xbb653cc  call 0xE93B480   ; -> sub_e93b480 (memmove-family thunk)
+0xbb65455: 0xbb65455  call 0xA78940   ; -> sub_a78940
+0xbb6548f..0xbb654ad: shared_ptr release pair again (vfunc at [rax]/[rax+8]): 0xbb6548f  call qword ptr [0xF99FFA0]; 0xbb654ad  call qword ptr [0xF99FFA0]
+0xbb6554d: 0xbb6554d  call 0x5689800   ; -> sub_5689800
+0xbb65580: 0xbb65580  call 0xA78940   ; -> sub_a78940
+0xbb655b3..0xbb655ca: shared_ptr release pair: 0xbb655b3  call qword ptr [0xF99FFA0]; 0xbb655ca  call qword ptr [0xF99FFA0]
+0xbb65602: 0xbb65602  call 0x76A8A0   ; -> sub_76a8a0 (stl sort)
+0xbb6567f: 0xbb6567f  call 0x655CEA0   ; -> sub_655CEA0 (stl dtor)
+0xbb65794: 0xbb65794  call 0xA78940   ; -> sub_a78940
+0xbb657ca..0xbb657e1: shared_ptr release pair: 0xbb657ca  call qword ptr [0xF99FFA0]; 0xbb657e1  call qword ptr [0xF99FFA0]
+0xbb65819: 0xbb65819  call 0xEEC6DE0   ; -> sub_eec6de0 (memcpy thunk)
+0xbb65ef8: 0xbb65ef8  call 0x76A8A0   ; -> sub_76a8a0 (stl sort #2)
+0xbb662be..0xbb662eb: callable-object dtor/invoke: 0xbb662be  call qword ptr [0xF99FFA0]   ; -> vtable+8(obj,&out); 0xbb662eb  call qword ptr [0xF99FFA0]   ; -> vtable+0x20(obj)
+0xbb6636c: 0xbb6636c  call 0x56A01F0   ; -> sub_56a01f0 (submit; rcx=self, rdx=&[rbp+0x1A0], r8=0)
+0xbb663b2: 0xbb663b2  call 0xE935700   ; -> sub_e935700 (delete)
+0xbb663f4: 0xbb663f4  call qword ptr [0xF99FFA0]   ; -> vtable+0x20 (string dtor, virtual)
+0xbb66445: 0xbb66445  call 0xE935700   ; -> sub_e935700 (delete)
+0xbb66489: 0xbb66489  call 0x655CEA0   ; -> sub_655CEA0 (stl dtor of output object #2)
+0xbb6648e..0xbb664c5: begin teardown of [rbp+0x1A0] string: rax=[rbp+0x1B8] (capacity); if >=0x10: rcx=[rbp+0x1A0], rdx=rax+1, if rdx<0x1000 small delete else r8=[rcx-8] header check; if (ptr-8)-h<0x20 jump failure; rax+0x28; rdx=rax; rcx=r8 -> falls into chunk 2 at 0xbb664cb
+
+UNRESOLVED CALL: none (all targets are lift-set callees or boundary wrappers).
+
+CLOSES? YES for unit c00 (chunk 1/2).

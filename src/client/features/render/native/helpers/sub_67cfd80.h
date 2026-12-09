@@ -4,12 +4,6 @@
 
 namespace native::helpers {
 
-// Typed state layout(s) for sub_67cfd80, reverse-engineered from the disassembly
-// of [0x67cfd80, 0x67d0270), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are decision.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
 #pragma pack(push, 1)
 struct sub_67cfd80_rcx {
     void* f0;
@@ -24,11 +18,13 @@ struct sub_67cfd80_rcx {
     std::uint8_t pad0x60[0x10];
     std::uint64_t f70;
     std::uint8_t pad0x78[0x8];
-    std::uint8_t f80;
-    std::uint8_t pad0x81[0x7];
+    void* f80;
     void* f88;
     void* f90;
-    std::uint8_t pad0x98[0x4c];
+    std::uint8_t pad0x98[0x20];
+    void* fB8;
+    void* fC0;
+    std::uint8_t pad0xC8[0x1c];
     std::uint32_t fe4;
 };
 #pragma pack(pop)
@@ -121,6 +117,8 @@ static_assert(offsetof(sub_67cfd80_rcx, f70) == 0x70, "sub_0x67cfd80 rcx+0x70 fi
 static_assert(offsetof(sub_67cfd80_rcx, f80) == 0x80, "sub_0x67cfd80 rcx+0x80 field");
 static_assert(offsetof(sub_67cfd80_rcx, f88) == 0x88, "sub_0x67cfd80 rcx+0x88 field");
 static_assert(offsetof(sub_67cfd80_rcx, f90) == 0x90, "sub_0x67cfd80 rcx+0x90 field");
+static_assert(offsetof(sub_67cfd80_rcx, fB8) == 0xb8, "sub_0x67cfd80 rcx+0xb8 field");
+static_assert(offsetof(sub_67cfd80_rcx, fC0) == 0xc0, "sub_0x67cfd80 rcx+0xc0 field");
 static_assert(offsetof(sub_67cfd80_rcx, fe4) == 0xe4, "sub_0x67cfd80 rcx+0xe4 field");
 static_assert(sizeof(sub_67cfd80_rcx) >= 0xe8, "sub_0x67cfd80 rcx sizeof lower bound");
 

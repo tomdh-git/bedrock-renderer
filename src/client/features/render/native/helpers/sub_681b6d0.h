@@ -5,16 +5,20 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_681b6d0, reverse-engineered from the disassembly
-// of [0x681b6d0, 0x681c89d). [proven] offsets/widths/signedness come straight
-// from the instruction operands; field NAMES and MEANINGS are [open].
+// of [0x681b6d0, 0x681c89d). Offsets/widths/signedness come straight from the
+// instruction operands; field NAMES and MEANINGS are open.
 // One struct per base register that is dereferenced. Packed so offsetof matches
 // every observed offset exactly.
 
 // Struct for base register rcx (RenderContext, the 'this' pointer in rcx)
 #pragma pack(push, 1)
 struct RenderContext {
-    void* vtable;                    // +0x00: void* R
-    std::uint8_t pad0x08[0x70];      // +0x08..+0x77
+    std::uint8_t activeFlag;         // +0x00: std::uint8_t R/W
+    std::uint8_t pad0x01[0x1];       // +0x01..+0x01
+    std::uint8_t secondaryFlag;      // +0x02: std::uint8_t R
+    std::uint8_t pad0x03[0x5];       // +0x03..+0x07
+    void* attachedObject;            // +0x08: void* R
+    std::uint8_t pad0x10[0x68];      // +0x10..+0x77
     std::uint8_t renderFlags;        // +0x78: std::uint8_t R
     std::uint8_t pad0x79[0x7];       // +0x79..+0x7f
     std::uint32_t width;             // +0x80: std::uint32_t R
@@ -42,16 +46,13 @@ struct RenderContext {
     std::uint16_t primitiveTopology; // +0x1fa: std::uint16_t W
     std::uint8_t pad0x1fc[0x3fc];    // +0x1fc..+0x5f7
     std::uint64_t constantBufferPtrs[2]; // +0x5f8: std::uint64_t[2] W
-    std::uint8_t vertexBufferCount;  // +0x608: std::uint8_t W
-    std::uint8_t pad0x609[0x7];      // +0x609..+0x60f
+    std::uint64_t pipelineToken;     // +0x608: std::uint64_t W
     std::uint8_t indexBufferBound;   // +0x610: std::uint8_t W
     std::uint8_t pad0x611[0x7];      // +0x611..+0x617
-    std::uint8_t shaderResourceBound; // +0x618: std::uint8_t W
-    std::uint8_t pad0x619[0x7];      // +0x619..+0x61f
-    std::uint8_t samplerStateBound;  // +0x620: std::uint8_t W
-    std::uint8_t pad0x621[0x7];      // +0x621..+0x627
-    std::uint8_t textureBound;       // +0x628: std::uint8_t W
-    std::uint8_t pad0x629[0x87];     // +0x629..+0x6af
+    void* shaderResourceBound;       // +0x618: void* W
+    void* samplerStateBound;         // +0x620: void* W
+    std::uint32_t textureBound;      // +0x628: std::uint32_t W
+    std::uint8_t pad0x62c[0x84];     // +0x62c..+0x6af
     std::uint8_t pipelineStateDirty; // +0x6b0: std::uint8_t R
 };
 #pragma pack(pop)
@@ -104,7 +105,7 @@ struct SwapChain {
     void* acquireNextImageFunc;      // +0x68: void* R
     std::uint8_t pad0x70[0x98];      // +0x70..+0x107
     void* frameContext;              // +0x108: void* R
-    std::uint8_t pad0x108[0x52];     // +0x110..+0x161
+    std::uint8_t pad0x110[0x52];     // +0x110..+0x161
     std::uint8_t currentFrameIndex;  // +0x162: std::uint8_t R
     std::uint8_t pad0x163[0xdd];     // +0x163..+0x23f
     void* renderPassPtr;             // +0x240: void* R
@@ -175,7 +176,9 @@ struct ResourceHeap {
 #pragma pack(pop)
 
 // offsetof static_asserts
-static_assert(offsetof(RenderContext, vtable) == 0x0, "sub_0x681b6d0 rcx+0x0 field");
+static_assert(offsetof(RenderContext, activeFlag) == 0x0, "sub_0x681b6d0 rcx+0x0 field");
+static_assert(offsetof(RenderContext, secondaryFlag) == 0x2, "sub_0x681b6d0 rcx+0x2 field");
+static_assert(offsetof(RenderContext, attachedObject) == 0x8, "sub_0x681b6d0 rcx+0x8 field");
 static_assert(offsetof(RenderContext, renderFlags) == 0x78, "sub_0x681b6d0 rcx+0x78 field");
 static_assert(offsetof(RenderContext, width) == 0x80, "sub_0x681b6d0 rcx+0x80 field");
 static_assert(offsetof(RenderContext, isActive) == 0x84, "sub_0x681b6d0 rcx+0x84 field");
@@ -197,7 +200,7 @@ static_assert(offsetof(RenderContext, rtClearColor1) == 0x1e6, "sub_0x681b6d0 rc
 static_assert(offsetof(RenderContext, rtState1) == 0x1ea, "sub_0x681b6d0 rcx+0x1ea field");
 static_assert(offsetof(RenderContext, primitiveTopology) == 0x1fa, "sub_0x681b6d0 rcx+0x1fa field");
 static_assert(offsetof(RenderContext, constantBufferPtrs) == 0x5f8, "sub_0x681b6d0 rcx+0x5f8 field");
-static_assert(offsetof(RenderContext, vertexBufferCount) == 0x608, "sub_0x681b6d0 rcx+0x608 field");
+static_assert(offsetof(RenderContext, pipelineToken) == 0x608, "sub_0x681b6d0 rcx+0x608 field");
 static_assert(offsetof(RenderContext, indexBufferBound) == 0x610, "sub_0x681b6d0 rcx+0x610 field");
 static_assert(offsetof(RenderContext, shaderResourceBound) == 0x618, "sub_0x681b6d0 rcx+0x618 field");
 static_assert(offsetof(RenderContext, samplerStateBound) == 0x620, "sub_0x681b6d0 rcx+0x620 field");
@@ -266,6 +269,6 @@ static_assert(offsetof(ResourceHeap, resourceTable) == 0xe0, "sub_0x681b6d0 r15+
 static_assert(sizeof(ResourceHeap) >= 0xe8, "sub_0x681b6d0 r15 sizeof lower bound");
 
 // Signature (x64 Microsoft ABI)
-uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* device, CommandBuffer* cmd);
+uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* device, CommandBuffer* cmd, std::uint8_t a4);
 
 } // namespace native::helpers

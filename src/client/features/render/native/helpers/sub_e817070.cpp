@@ -1,18 +1,16 @@
 // LIFT 0xe817070 size 0x5e2 1.26.62.01 sub_e817070
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e817070.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
 
 #include <cstdint>
 #include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_e817070, "sub_e817070", 0xe817070, sub_e817070, nullptr);
 
-// Verbatim call instructions from the disassembly of [0xe817070, 0xe817652) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
+// Verbatim call instructions from [0xe817070,0xe817652).
 #if 0
 0xe8170f4  call qword ptr [0xF99FFA0]
 0xe817138  call qword ptr [0xF99FFA0]
@@ -33,448 +31,313 @@ LIFT_FN(sub_e817070, "sub_e817070", 0xe817070, sub_e817070, nullptr);
 0xe81764b  call 0x75740
 #endif
 
-using AllocFn = void *(*)(void *, std::uint64_t);
-using VTableFn26 = void (*)(void *, std::uint32_t, void *, void *, void *);
-using SlotFn4 = void (*)(void *, std::uint32_t, void *, void *);
+static_assert(sizeof(ArenaBlock) >= 0x19f60, "sub_e817070 arena block layout");
 
-std::uint64_t sub_e817070(RendererContextD3D12 *rbx, std::uint32_t r12d, std::uint32_t edi,
-                          void *r9_a3) {
-    // rbp-relative stack slots, modeled as locals (no frame-pointer reconstruction).
-    std::uint64_t alloc_ptr0 = 0;   // rbp+0x08
-    std::uint64_t alloc_ptr1 = 0;   // rbp+0x10
-    std::uint64_t alloc_end = 0;    // rbp+0x18
-    void *a3_ptr = r9_a3;           // rbp+0x20
-    std::uint64_t new_block_ptr = 0;  // rbp+0x28
-    std::uint16_t word_param = static_cast<std::uint16_t>(r12d); // rbp+0x36
-    std::uint64_t saved_xmm6 = 0xFFFFFFFFFFFFFFFEui64;           // rbp+0x38
-    std::uint8_t xmm6_saved_flag = 0;                            // rbp+0x40
-    std::uint64_t rbp_m8 = 0;       // rbp-0x08
-    std::uint64_t rbp_m10 = 0;      // rbp-0x10
-    void *rbp_m48 = nullptr;        // rbp-0x48 (sub_e815590 out ptr)
-    std::uint32_t rbp_m40 = 0;      // rbp-0x40
-    std::uint64_t rbp_m38 = 0;      // rbp-0x38
-    std::uint64_t rbp_m30 = 0;      // rbp-0x30
-    std::uint64_t rbp_m28 = 0;      // rbp-0x28
-    std::uint32_t rbp_m20 = 0;      // rbp-0x20
-    std::uint32_t rbp_m1c = 0;      // rbp-0x1C
-    std::uint32_t rbp_m18 = 0;      // rbp-0x18
-    std::uint64_t slot_addr = 0;    // saved rsi slot pointer
+using FreeFn5 = std::uint64_t (*)(std::uint64_t, std::uint64_t, std::uint64_t,
+                                 std::uint64_t, std::uint64_t);
+using SlotFn3 = std::uint64_t (*)(void *, std::uint32_t, void *);
 
-    std::uint32_t esi = 0x4000u;
-    if (edi < 0x4000u) esi = edi;
+std::uint64_t sub_e817070(RendererContextD3D12 *rbx, std::uint32_t r12d,
+                          std::uint32_t edi, void *a3) {
+    // Allocator: rcx=*[0x1233E1A8], function = vtable[1].
+    const auto allocate = [](std::uint64_t n) -> void * {
+        void *obj = native::gameData<void *>(0x1233E1A8);
+        void **vt = *reinterpret_cast<void ***>(obj);
+        return reinterpret_cast<AllocFn>(vt[1])(obj, n);
+    };
 
-    std::uint64_t r13 = 0;
-    std::uint64_t r15 = 0;
-    std::uint64_t r12 = 0;
-    std::uint64_t rax = 0;
-    std::uint64_t rdx = 0;
-    std::uint64_t rcx = 0;
-    std::uint64_t r8 = 0;
-    std::uint64_t r9 = 0;
-    std::uint64_t rsi = 0;
-    std::uint64_t r14_offset = 0;
-    __m128i xmm6 = _mm_setzero_si128();
+    std::uint64_t rax = 0, rdx = 0, rcx = 0, r13 = 0, r15 = 0, r12 = 0, rsi = 0;
+    std::uint64_t r14_offset = 0, new_block_ptr = 0, rbp_m10 = 0, rbp_m8 = 0, rbp_m38 = 0;
+    std::uint64_t index_off = 0;
+    std::uint16_t word_param = static_cast<std::uint16_t>(r12d);
+    std::uint32_t esi = (edi < 0x4000u) ? edi : 0x4000u;
+    alignas(16) std::uint8_t out_buf[0x20] = {};
 
-    ArenaBlock *r15_block = nullptr;
-    std::uint64_t rax_val = 0;
+    // 0xe8170c7..0xe8170d6
+    if (edi == 0) goto L_e817118;
+    { std::uint64_t v = static_cast<std::uint64_t>(esi) << 5; r15 = v + v * 2; }
+    if (edi < 0x2Bu) goto L_e817127;
 
-    // 0xe8170c7: test r8d,r8d; je L_0xe817118
-    if (edi == 0) goto L_0xe817118;
-
-    // 0xe8170cc: r14d = r12d; rax = esi<<5; r15 = rax+rax*2
-    {
-        std::uint64_t rax_local = static_cast<std::uint64_t>(esi);
-        rax_local <<= 5;
-        r15 = rax_local + rax_local * 2;
-    }
-    // 0xe8170da: cmp edi,0x2B; jb L_0xe817127
-    if (edi < 0x2B) goto L_0xe817127;
-
-    // 0xe8170df: r12 = r15 + 0x27; alloc(r12)
+    // 0xe8170df..0xe817101
     r12 = r15 + 0x27;
-    {
-        void *data_ptr = native::gameData<void *>(0x1233E1A8);
-        void *allocator_obj = *reinterpret_cast<void **>(data_ptr);
-        AllocFn alloc_fn = reinterpret_cast<AllocFn>(
-            *reinterpret_cast<void **>(reinterpret_cast<std::uint8_t *>(allocator_obj) + 8));
-        r13 = reinterpret_cast<std::uint64_t>(alloc_fn(data_ptr, r12));
-    }
-    if (r13 == 0) goto L_0xe817617;
-    goto L_0xe817107;
+    r13 = reinterpret_cast<std::uint64_t>(allocate(r12));
+    if (r13 == 0) goto L_e817617;
+L_e817107:
+    // 0xe817107..0xe817116
+    { std::uint64_t raw = r13; r13 = (r13 + 0x27) & 0xFFFFFFFFFFFFFFE0ui64;
+      *reinterpret_cast<std::uint64_t *>(r13 - 8) = raw; }
+    goto L_e81714b;
 
-L_0xe817107:
-    {
-        std::uint64_t rax_local = r13;
-        r13 = (r13 + 0x27) & 0xFFFFFFFFFFFFFFE0ui64;
-        *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(r13) - 8) =
-            rax_local;
-    }
-    goto L_0xe81714b;
+L_e817118:
+    // 0xe817118..0xe817125
+    { std::uint64_t v = static_cast<std::uint64_t>(esi) << 5; r15 = v + v * 2; }
+    esi = 0; rsi = 0; r13 = 0;
+    goto L_e817172;
 
-L_0xe817118:
-    rax = static_cast<std::uint64_t>(esi);
-    rax <<= 5;
-    r15 = rax + rax * 2;
-    esi = 0;
-    r13 = 0;
-    goto L_0xe817172;
+L_e817127:
+    // 0xe817127..0xe817145
+    r13 = reinterpret_cast<std::uint64_t>(allocate(r15));
+    if (r13 == 0) goto L_e817625;
 
-L_0xe817127:
-    {
-        void *data_ptr = native::gameData<void *>(0x1233E1A8);
-        void *allocator_obj = *reinterpret_cast<void **>(data_ptr);
-        AllocFn alloc_fn = reinterpret_cast<AllocFn>(
-            *reinterpret_cast<void **>(reinterpret_cast<std::uint8_t *>(allocator_obj) + 8));
-        r13 = reinterpret_cast<std::uint64_t>(alloc_fn(data_ptr, r15));
-    }
-    if (r13 == 0) goto L_0xe817625;
-    goto L_0xe81714b;
-
-L_0xe81714b:
+L_e81714b:
+    // 0xe81714b..0xe81716f
     sub_eec6ed0(reinterpret_cast<void *>(r13), 0, r15);
-    alloc_ptr0 = r13;
+    { std::uint64_t v = static_cast<std::uint64_t>(esi); v = v + v * 2; v <<= 5;
+      rsi = v + r13; }
+
+L_e817172:
+    // 0xe817172..0xe817193
+    if (r15 != 0) sub_eec6ec0(reinterpret_cast<void *>(r13), a3, r15);
+    r15 = rbx->arena_current;
+    if (r15 == rbx->arena_limit) goto L_e8171c1;
+    // 0xe817195..0xe8171bc append in place
+    *reinterpret_cast<std::uint16_t *>(r15) = word_param;
+    *reinterpret_cast<std::uint64_t *>(r15 + 8) = r13;
+    *reinterpret_cast<std::uint64_t *>(r15 + 0x10) = rsi;
+    *reinterpret_cast<std::uint64_t *>(r15 + 0x18) = rsi;
+    rbx->arena_current = r15 + 0x20;
+    goto L_e8174de;
+
+L_e8171c1:
+    // 0xe8171c1..0xe817208 grow decision
+    r14_offset = r15 - rbx->arena_base;
     {
-        std::uint64_t rax_local = static_cast<std::uint64_t>(esi);
-        rax_local = rax_local + rax_local * 2;
-        rax_local <<= 5;
-        rsi = rax_local + r13;
+        std::uint64_t n = static_cast<std::uint64_t>(static_cast<std::int64_t>(r14_offset) >> 5);
+        std::uint64_t newcap = n + 1, half = n >> 1;
+        const std::uint64_t maxv = 0x7FFFFFFFFFFFFFFui64;
+        std::uint64_t room = maxv - half, cand = half + n;
+        if (cand <= newcap) cand = newcap;
+        if (n > room) cand = maxv;
+        rbp_m10 = newcap; rax = cand;
+        if ((cand >> 0x3B) != 0) goto L_e817645;
     }
-    alloc_ptr1 = rsi;
-    alloc_end = rsi;
-
-L_0xe817172:
-    sub_eec6ec0(reinterpret_cast<void *>(r13), a3_ptr, r15);
-    r15_block = reinterpret_cast<ArenaBlock *>(rbx->arena_current);
-    if (r15_block == reinterpret_cast<ArenaBlock *>(rbx->arena_limit))
-        goto L_0xe8171c1;
-
-    // L_0xe817195
-    *reinterpret_cast<std::uint16_t *>(r15_block) = static_cast<std::uint16_t>(r12d);
-    alloc_ptr0 = 0;
-    alloc_ptr1 = 0;
-    alloc_end = 0;
-    *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(r15_block) + 0x08) = r13;
-    *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(r15_block) + 0x10) = rsi;
-    *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(r15_block) + 0x18) = rsi;
-    rbx->arena_current = rbx->arena_current + 0x20;
-    goto L_0xe8174de;
-
-L_0xe8171c1:
-    {
-        std::uint64_t r14_val =
-            reinterpret_cast<std::uint64_t>(r15_block) - rbx->arena_base;
-        r14_offset = r14_val;
-        std::int64_t rdx_signed = static_cast<std::int64_t>(r14_val) >> 5;
-        r9 = static_cast<std::uint64_t>(rdx_signed) + 1;
-        rax = static_cast<std::uint64_t>(rdx_signed) >> 1;
-        const std::uint64_t rcx_const = 0x7FFFFFFFFFFFFFFui64;
-        r8 = rcx_const - rax;
-        rax = rax + static_cast<std::uint64_t>(rdx_signed);
-        if (rax <= r9) rax = r9;
-        if (static_cast<std::uint64_t>(rdx_signed) > r8) rax = rcx_const;
-        rbp_m10 = r9;
-        rdx = rax;
-        if ((rdx >> 0x3B) != 0) goto L_0xe817645;
-    }
-
-L_0xe81720e:
-    rdx = rax << 5;
-    new_block_ptr = rdx;
-    word_param = static_cast<std::uint16_t>(r12d);
-    if (rax == 0) goto L_0xe81729e;
-
-L_0xe817223:
-    if (rax < 0x80) goto L_0xe817273;
-L_0xe81722b:
-    if (rax == 0x7FFFFFFFFFFFFFFui64) goto L_0xe81764b;
-
-L_0xe817234:
-    rax = new_block_ptr;
-    rdx = rax + 0x27;
-    rbp_m8 = rdx;
-    {
-        void *data_ptr = native::gameData<void *>(0x1233E1A8);
-        void *allocator_obj = *reinterpret_cast<void **>(data_ptr);
-        AllocFn alloc_fn = reinterpret_cast<AllocFn>(
-            *reinterpret_cast<void **>(reinterpret_cast<std::uint8_t *>(allocator_obj) + 8));
-        r12 = reinterpret_cast<std::uint64_t>(alloc_fn(data_ptr, rdx));
-    }
-    if (r12 == 0) goto L_0xe817636;
-    goto L_0xe817261;
-
-L_0xe817261:
-    {
-        std::uint64_t original_ptr = r12;
-        r12 = (r12 + 0x27) & 0xFFFFFFFFFFFFFFE0ui64;
-        *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(r12) - 8) =
-            original_ptr;
-    }
-    goto L_0xe8172a1;
-
-L_0xe817273:
-    {
-        void *data_ptr = native::gameData<void *>(0x1233E1A8);
-        void *allocator_obj = *reinterpret_cast<void **>(data_ptr);
-        AllocFn alloc_fn = reinterpret_cast<AllocFn>(
-            *reinterpret_cast<void **>(reinterpret_cast<std::uint8_t *>(allocator_obj) + 8));
-        r12 = reinterpret_cast<std::uint64_t>(alloc_fn(data_ptr, new_block_ptr));
-    }
-    if (r12 != 0) goto L_0xe8172a1;
-L_0xe817294:
+L_e81720e:
+    // 0xe81720e..0xe817221
+    new_block_ptr = rax << 5;
+    if (rax == 0) goto L_e81729e;
+L_e817223:
+    if (rax < 0x80) goto L_e817273;
+    if (rax == 0x7FFFFFFFFFFFFFFui64) goto L_e81764b;
+L_e817234:
+    // 0xe817234..0xe81725b
+    rbp_m8 = new_block_ptr + 0x27;
+    r12 = reinterpret_cast<std::uint64_t>(allocate(rbp_m8));
+    if (r12 == 0) goto L_e817636;
+L_e817261:
+    { std::uint64_t raw = r12; r12 = (r12 + 0x27) & 0xFFFFFFFFFFFFFFE0ui64;
+      *reinterpret_cast<std::uint64_t *>(r12 - 8) = raw; }
+    goto L_e8172a1;
+L_e817273:
+    // 0xe817273..0xe81729d
+    r12 = reinterpret_cast<std::uint64_t>(allocate(new_block_ptr));
+    if (r12 != 0) goto L_e8172a1;
     sub_9bc830(reinterpret_cast<void *>(new_block_ptr));
-L_0xe81729e:
+L_e81729e:
     r12 = 0;
-    goto L_0xe8172a1;
 
-L_0xe8172a1:
-    *reinterpret_cast<std::uint16_t *>(
-        reinterpret_cast<std::uint8_t *>(reinterpret_cast<void *>(r12)) + r14_offset) =
-        word_param;
-    alloc_ptr0 = 0;
-    alloc_ptr1 = 0;
-    alloc_end = 0;
-    *reinterpret_cast<std::uint64_t *>(
-        reinterpret_cast<std::uint8_t *>(reinterpret_cast<void *>(r12)) + r14_offset + 8) = r13;
-    *reinterpret_cast<std::uint64_t *>(
-        reinterpret_cast<std::uint8_t *>(reinterpret_cast<void *>(r12)) + r14_offset + 0x10) = rsi;
-    *reinterpret_cast<std::uint64_t *>(
-        reinterpret_cast<std::uint8_t *>(reinterpret_cast<void *>(r12)) + r14_offset + 0x18) = rsi;
-
+L_e8172a1:
+    // 0xe8172a1..0xe8172dc
+    {
+        std::uint8_t *d = reinterpret_cast<std::uint8_t *>(r12 + r14_offset);
+        *reinterpret_cast<std::uint16_t *>(d) = word_param;
+        *reinterpret_cast<std::uint64_t *>(d + 8) = r13;
+        *reinterpret_cast<std::uint64_t *>(d + 0x10) = rsi;
+        *reinterpret_cast<std::uint64_t *>(d + 0x18) = rsi;
+    }
     r13 = rbx->arena_base;
-    rax_val = rbx->arena_current;
-    if (reinterpret_cast<std::uint64_t>(r15_block) == rax_val) goto L_0xe817391;
+    rax = rbx->arena_current;
+    if (r15 == rax) goto L_e817391;
 
-L_0xe8172e2:
-    if (r13 == reinterpret_cast<std::uint64_t>(r15_block)) goto L_0xe817338;
-
-L_0xe8172e7:
-    rax = 0;
-L_0xe8172f0:
-    for (std::uint64_t offset = 0;; offset += 0x20) {
-        std::uint8_t *src = reinterpret_cast<std::uint8_t *>(r13 + offset);
-        std::uint8_t *dst = reinterpret_cast<std::uint8_t *>(r12) + offset;
-        *reinterpret_cast<std::uint16_t *>(dst) = *reinterpret_cast<std::uint16_t *>(src);
-        std::uint64_t field_18 = *reinterpret_cast<std::uint64_t *>(src + 0x18);
-        *reinterpret_cast<std::uint64_t *>(src + 0x18) = 0;
-        __m128i xmm1 = *reinterpret_cast<__m128i *>(src + 0x08);
-        *reinterpret_cast<__m128i *>(src + 0x08) = _mm_setzero_si128();
-        *reinterpret_cast<__m128i *>(dst + 0x08) = xmm1;
-        *reinterpret_cast<std::uint64_t *>(dst + 0x18) = field_18;
-        if (r13 + offset + 0x20 == reinterpret_cast<std::uint64_t>(r15_block)) break;
+L_e8172e2:
+    // 0xe8172e2..0xe81732f
+    if (r13 != r15) {
+        for (std::uint64_t off = 0;; off += 0x20) {
+            std::uint8_t *s = reinterpret_cast<std::uint8_t *>(r13 + off);
+            std::uint8_t *d = reinterpret_cast<std::uint8_t *>(r12 + off);
+            *reinterpret_cast<std::uint16_t *>(d) = *reinterpret_cast<std::uint16_t *>(s);
+            std::uint64_t f18 = *reinterpret_cast<std::uint64_t *>(s + 0x18);
+            *reinterpret_cast<std::uint64_t *>(s + 0x18) = 0;
+            std::uint64_t lo = *reinterpret_cast<std::uint64_t *>(s + 8);
+            std::uint64_t hi = *reinterpret_cast<std::uint64_t *>(s + 0x10);
+            *reinterpret_cast<std::uint64_t *>(s + 8) = 0;
+            *reinterpret_cast<std::uint64_t *>(s + 0x10) = 0;
+            *reinterpret_cast<std::uint64_t *>(d + 8) = lo;
+            *reinterpret_cast<std::uint64_t *>(d + 0x10) = hi;
+            *reinterpret_cast<std::uint64_t *>(d + 0x18) = f18;
+            if (r13 + off + 0x20 == r15) break;
+        }
+        rax = rbx->arena_current;
     }
-    rax_val = rbx->arena_current;
-
-L_0xe817338:
-    if (reinterpret_cast<std::uint64_t>(r15_block) == rax_val) goto L_0xe8173e1;
-
-L_0xe817341:
-    rdx = 0;
-L_0xe817350:
-    for (std::uint64_t offset = 0;; offset += 0x20) {
-        std::uint8_t *src = reinterpret_cast<std::uint8_t *>(r15_block) + offset;
-        std::uint8_t *dst = reinterpret_cast<std::uint8_t *>(r12) + r14_offset + 0x20 + offset;
-        *reinterpret_cast<std::uint16_t *>(dst) = *reinterpret_cast<std::uint16_t *>(src);
-        std::uint64_t field_18 = *reinterpret_cast<std::uint64_t *>(src + 0x18);
-        *reinterpret_cast<std::uint64_t *>(src + 0x18) = 0;
-        __m128i xmm1 = *reinterpret_cast<__m128i *>(src + 0x08);
-        *reinterpret_cast<__m128i *>(src + 0x08) = _mm_setzero_si128();
-        *reinterpret_cast<__m128i *>(dst + 0x08) = xmm1;
-        *reinterpret_cast<std::uint64_t *>(dst + 0x18) = field_18;
-        if (reinterpret_cast<std::uint64_t>(r15_block) + offset + 0x20 == rax_val) break;
+L_e817338:
+    // 0xe817338..0xe81738f
+    if (r15 != rax) {
+        for (std::uint64_t off = 0;; off += 0x20) {
+            std::uint8_t *s = reinterpret_cast<std::uint8_t *>(r15 + off);
+            std::uint8_t *d = reinterpret_cast<std::uint8_t *>(r12 + r14_offset + 0x20 + off);
+            *reinterpret_cast<std::uint16_t *>(d) = *reinterpret_cast<std::uint16_t *>(s);
+            std::uint64_t f18 = *reinterpret_cast<std::uint64_t *>(s + 0x18);
+            *reinterpret_cast<std::uint64_t *>(s + 0x18) = 0;
+            std::uint64_t lo = *reinterpret_cast<std::uint64_t *>(s + 8);
+            std::uint64_t hi = *reinterpret_cast<std::uint64_t *>(s + 0x10);
+            *reinterpret_cast<std::uint64_t *>(s + 8) = 0;
+            *reinterpret_cast<std::uint64_t *>(s + 0x10) = 0;
+            *reinterpret_cast<std::uint64_t *>(d + 8) = lo;
+            *reinterpret_cast<std::uint64_t *>(d + 0x10) = hi;
+            *reinterpret_cast<std::uint64_t *>(d + 0x18) = f18;
+            if (r15 + off + 0x20 == rax) break;
+        }
     }
-    goto L_0xe8173e1;
-
-L_0xe817391:
-    if (r13 == reinterpret_cast<std::uint64_t>(r15_block)) goto L_0xe8173e8;
-
-L_0xe817396:
-    rax = 0;
-L_0xe8173a0:
-    for (std::uint64_t offset = 0;; offset += 0x20) {
-        std::uint8_t *src = reinterpret_cast<std::uint8_t *>(r13 + offset);
-        std::uint8_t *dst = reinterpret_cast<std::uint8_t *>(r12) + offset;
-        *reinterpret_cast<std::uint16_t *>(dst) = *reinterpret_cast<std::uint16_t *>(src);
-        std::uint64_t field_18 = *reinterpret_cast<std::uint64_t *>(src + 0x18);
-        *reinterpret_cast<std::uint64_t *>(src + 0x18) = 0;
-        __m128i xmm1 = *reinterpret_cast<__m128i *>(src + 0x08);
-        *reinterpret_cast<__m128i *>(src + 0x08) = _mm_setzero_si128();
-        *reinterpret_cast<__m128i *>(dst + 0x08) = xmm1;
-        *reinterpret_cast<std::uint64_t *>(dst + 0x18) = field_18;
-        if (r13 + offset + 0x20 == reinterpret_cast<std::uint64_t>(r15_block)) break;
+    goto L_e8173e1;
+L_e817391:
+    // 0xe817391..0xe8173df
+    if (r13 != r15) {
+        for (std::uint64_t off = 0;; off += 0x20) {
+            std::uint8_t *s = reinterpret_cast<std::uint8_t *>(r13 + off);
+            std::uint8_t *d = reinterpret_cast<std::uint8_t *>(r12 + off);
+            *reinterpret_cast<std::uint16_t *>(d) = *reinterpret_cast<std::uint16_t *>(s);
+            std::uint64_t f18 = *reinterpret_cast<std::uint64_t *>(s + 0x18);
+            *reinterpret_cast<std::uint64_t *>(s + 0x18) = 0;
+            std::uint64_t lo = *reinterpret_cast<std::uint64_t *>(s + 8);
+            std::uint64_t hi = *reinterpret_cast<std::uint64_t *>(s + 0x10);
+            *reinterpret_cast<std::uint64_t *>(s + 8) = 0;
+            *reinterpret_cast<std::uint64_t *>(s + 0x10) = 0;
+            *reinterpret_cast<std::uint64_t *>(d + 8) = lo;
+            *reinterpret_cast<std::uint64_t *>(d + 0x10) = hi;
+            *reinterpret_cast<std::uint64_t *>(d + 0x18) = f18;
+            if (r13 + off + 0x20 == r15) break;
+        }
     }
-
-L_0xe8173e1:
+L_e8173e1:
     r13 = rbx->arena_base;
-L_0xe8173e8:
-    if (r13 == 0) goto L_0xe8174b2;
-
-L_0xe8173f1:
+L_e8173e8:
+    // 0xe8173e8..0xe8173fb
+    if (r13 == 0) goto L_e8174b2;
     rsi = rbx->arena_current;
-    if (r13 == rsi) goto L_0xe81747f;
-
-L_0xe817401:
-    xmm6 = _mm_setzero_si128();
-    goto L_0xe817435;
-
-L_0xe817406:
-    goto L_0xe817410;
-
-L_0xe817410:
+    if (r13 == rsi) goto L_e81747f;
+    goto L_e817435;
+L_e817435:
+    // 0xe817435..0xe81745d
+    rcx = *reinterpret_cast<std::uint64_t *>(r13 + 8);
+    if (rcx == 0) goto L_e81742c;
+    rdx = *reinterpret_cast<std::uint64_t *>(r13 + 0x18) - rcx;
+    if (rdx < 0x1000) goto L_e817417;
+    rax = *reinterpret_cast<std::uint64_t *>(rcx - 8);
+    rcx = (rcx - 8) - rax;
+    if (rcx < 0x20) goto L_e817410;
+    goto L_e81745f;
+L_e817410:
+    // 0xe817410..0xe817414
     rdx += 0x27;
     rcx = rax;
-L_0xe817417:
-    {
-        std::uint64_t r14_ptr = r13 + 8;
-        sub_e935700(rcx, rdx, reinterpret_cast<void *>(r14_ptr), nullptr);
-        *reinterpret_cast<__m128i *>(reinterpret_cast<void *>(r14_ptr)) = xmm6;
-        *reinterpret_cast<std::uint64_t *>(reinterpret_cast<void *>(r14_ptr + 0x10)) = 0;
-    }
-L_0xe81742c:
+L_e817417:
+    // 0xe817417..0xe817424
+    { std::uint64_t p = r13 + 8; ::native::sub_e935700(rcx, rdx);
+      *reinterpret_cast<std::uint64_t *>(p) = 0;
+      *reinterpret_cast<std::uint64_t *>(p + 8) = 0;
+      *reinterpret_cast<std::uint64_t *>(p + 0x10) = 0; }
+L_e81742c:
     r13 += 0x20;
-    if (r13 == rsi) goto L_0xe817478;
-
-L_0xe817435:
-    {
-        std::uint64_t rcx_val3 =
-            *reinterpret_cast<std::uint64_t *>(reinterpret_cast<void *>(r13 + 8));
-        if (rcx_val3 == 0) goto L_0xe81742c;
-        rcx = rcx_val3;
-    }
-L_0xe81743e:
-    rdx = *reinterpret_cast<std::uint64_t *>(reinterpret_cast<void *>(r13 + 0x18)) - rcx;
-    if (rdx < 0x1000) goto L_0xe817417;
-L_0xe81744e:
-    rax = *reinterpret_cast<std::uint64_t *>(reinterpret_cast<void *>(rcx - 8));
-    rcx = (rcx - 8) - rax;
-    if (rcx < 0x20) goto L_0xe817410;
-L_0xe81745f:
-    {
-        auto fn = native::gameData<VTableFn26>(0xF9A8C78);
-        fn(nullptr, 0, nullptr, nullptr, nullptr);
-    }
-L_0xe817478:
+    if (r13 == rsi) goto L_e817478;
+    goto L_e817435;
+L_e81745f:
+    // 0xe81745f..0xe817472
+    { auto fn = native::gameData<FreeFn5>(0xF9A8C78); fn(0, 0, 0, 0, 0); }
+    goto L_e817478;
+L_e817478:
     r13 = rbx->arena_base;
-L_0xe81747f:
+L_e81747f:
+    // 0xe81747f..0xe8174ad
     rdx = rbx->arena_limit - r13;
-    if (rdx < 0x1000) goto L_0xe8174aa;
-L_0xe817492:
-    rax = *reinterpret_cast<std::uint64_t *>(reinterpret_cast<void *>(r13 - 8));
+    if (rdx < 0x1000) goto L_e8174aa;
+    rax = *reinterpret_cast<std::uint64_t *>(r13 - 8);
     r13 = (r13 - 8) - rax;
-    if (r13 >= 0x20) goto L_0xe81745f;
-L_0xe8174a3:
+    if (r13 >= 0x20) goto L_e81745f;
     rdx += 0x27;
     r13 = rax;
-L_0xe8174aa:
-    sub_e935700(r13, rdx, nullptr, nullptr);
-
-L_0xe8174b2:
+L_e8174aa:
+    ::native::sub_e935700(r13, rdx);
+L_e8174b2:
+    // 0xe8174b2..0xe8174d9
     rbx->arena_base = r12;
-    rax = rbp_m10;
-    rax = (rax << 5) + r12;
-    rbx->arena_current = rax;
-    rax = new_block_ptr + r12;
-    rbx->arena_limit = rax;
-    word_param = static_cast<std::uint16_t>(r12d);
-    goto L_0xe8174de;
-
-L_0xe8174de:
+    rbx->arena_current = (rbp_m10 << 5) + r12;
+    rbx->arena_limit = new_block_ptr + r12;
+L_e8174de:
+    // 0xe8174de..0xe8174ef
     rax = static_cast<std::uint64_t>(word_param);
     rax *= 0x78;
+    index_off = rax;
     if (*reinterpret_cast<std::uint64_t *>(
-            reinterpret_cast<std::uint8_t *>(rbx) + rax + 0x57A178) == 0)
-        goto L_0xe817518;
-
-L_0xe8174f1:
-    if (edi == 0) goto L_0xe817500;
-
-L_0xe8174f5:
-    *reinterpret_cast<std::uint32_t *>(reinterpret_cast<std::uint8_t *>(a3_ptr) + 0x10) = 0;
-
-L_0xe817500:
-    return r13;
-
-L_0xe817518:
+            reinterpret_cast<std::uint8_t *>(rbx) + index_off + 0x57A178) == 0)
+        goto L_e817518;
+L_e8174f1:
+    // 0xe8174f1..0xe8174f9
+    if (edi != 0) {
+        *reinterpret_cast<std::uint32_t *>(reinterpret_cast<std::uint8_t *>(a3) + 0x10) = 0;
+        rax = reinterpret_cast<std::uint64_t>(a3);
+    }
+    return rax;
+L_e817518:
     {
-        std::uint64_t rsi_addr = reinterpret_cast<std::uint64_t>(rbx) + rax + 0x57A178;
-        slot_addr = rsi_addr;
-        ResourceHandle *rsi_handle = reinterpret_cast<ResourceHandle *>(
-            reinterpret_cast<void *>(rsi_addr));
-        rsi_handle->resource_flags = 0x2000000;
-        rsi_handle->resource_subtype = 0x200;
-        rsi_handle->resource_state = 1;
-        rsi_handle->resource_id = 1;
-        void *global_12bb4910 = native::gameData<void *>(0x12BB4910);
-        std::uint32_t eax_val =
-            *reinterpret_cast<std::uint32_t *>(native::imageBase() + 0x1285DC6C);
-        rbp_m48 = nullptr;
-        sub_e815590(global_12bb4910, &rbp_m48,
+        // 0xe817518..0xe817534
+        std::uint8_t *h = reinterpret_cast<std::uint8_t *>(rbx) + index_off + 0x57A178;
+        *reinterpret_cast<std::uint32_t *>(h + 0x60) = 0x2000000;
+        *reinterpret_cast<std::uint16_t *>(h + 0x64) = 0x200;
+        *reinterpret_cast<std::uint8_t *>(h + 0x66) = 1;
+        *reinterpret_cast<std::uint32_t *>(h + 0x70) = 1;
+        // 0xe81753b..0xe81756e
+        void *g4910 = native::gameData<void *>(0x12BB4910);
+        std::uint32_t eax_val = native::gameData<std::uint32_t>(0x1285DC6C);
+        sub_e815590(g4910, out_buf,
                     reinterpret_cast<const char *>(native::imageBase() + 0xF848B20), 5,
-                    0x2000000ui64, eax_val, 4u);
-        rax = reinterpret_cast<std::uint64_t>(rbp_m48);
-        if (rax == 0) goto L_0xe8174f1;
-    }
-
-L_0xe817581:
-    {
-        ResourceHandle *rsi_handle = reinterpret_cast<ResourceHandle *>(
-            reinterpret_cast<void *>(slot_addr));
-        rsi_handle->resource_ptr = rax;
-        rbp_m38 = 0;
-        rbp_m40 = 0;
-        *reinterpret_cast<std::uint64_t *>(reinterpret_cast<std::uint8_t *>(rsi_handle) + 0x58) =
-            rbp_m38;
-        rsi_handle->parent_ptr = rbp_m38;
-        rsi_handle->vtable_ptr = 0xB00000000ui64;
-        rsi_handle->ref_count = 0x1688;
-        rsi_handle->parent_ptr = rbp_m38;
-        void *global_12bb4910 = native::gameData<void *>(0x12BB4910);
+                    reinterpret_cast<void *>(0x2000000ui64),
+                    static_cast<int>(eax_val), 4);
+        // 0xe817574..0xe81757b
+        rax = *reinterpret_cast<std::uint64_t *>(out_buf);
+        if (rax == 0) goto L_e8174f1;
+        // 0xe817581..0xe8175b9
+        std::uint64_t field10 = *reinterpret_cast<std::uint64_t *>(out_buf + 0x10);
+        std::uint32_t field8 = *reinterpret_cast<std::uint32_t *>(out_buf + 8);
+        *reinterpret_cast<std::uint64_t *>(h) = rax;
+        *reinterpret_cast<std::uint64_t *>(h + 0x58) = field10;
+        *reinterpret_cast<std::uint64_t *>(h + 8) = 0xB00000000ui64;
+        *reinterpret_cast<std::uint32_t *>(h + 0x10) = 0x1688;
+        *reinterpret_cast<std::uint64_t *>(h + 0x18) = field10;
         rbp_m38 = *reinterpret_cast<std::uint64_t *>(
-            reinterpret_cast<std::uint8_t *>(global_12bb4910) + 0x19F58);
-        if (rbp_m38 == 0) goto L_0xe8174f1;
+            reinterpret_cast<std::uint8_t *>(g4910) + 0x19F58);
+        if (rbp_m38 == 0) goto L_e8174f1;
+        // 0xe8175bf..0xe8175d1
+        if (field8 == 0xAC3u) goto L_e8174f1;
+        if (field8 == 0x400000u) goto L_e8174f1;
+        // 0xe8175d7..0xe817612
+        std::uint8_t temp[0x20] = {};
+        *reinterpret_cast<std::uint64_t *>(temp + 0x00) = 0;
+        *reinterpret_cast<std::uint64_t *>(temp + 0x08) = rax;
+        *reinterpret_cast<std::uint32_t *>(temp + 0x10) = 0xFFFFFFFFu;
+        *reinterpret_cast<std::uint32_t *>(temp + 0x14) = field8;
+        *reinterpret_cast<std::uint32_t *>(temp + 0x18) = 0xAC3u;
+        void *this_obj = *reinterpret_cast<void **>(
+            reinterpret_cast<std::uint8_t *>(rbp_m38) + 0x30);
+        void **vt = *reinterpret_cast<void ***>(this_obj);
+        SlotFn3 fn = reinterpret_cast<SlotFn3>(vt[0xD0 / 8]);
+        rax = fn(this_obj, 1u, temp);
+        goto L_e8174f1;
     }
-
-L_0xe8175bf:
-    if (rbp_m40 == 0xAC3) goto L_0xe8174f1;
-L_0xe8175cb:
-    if (rbp_m40 == 0x400000u) goto L_0xe8174f1;
-
-L_0xe8175d7:
-    {
-        rbp_m30 = 0;
-        rbp_m28 = rax;
-        rbp_m20 = 0xFFFFFFFFu;
-        rbp_m1c = rbp_m40;
-        rbp_m18 = 0xAC3;
-        void *rdx_obj = *reinterpret_cast<void **>(
-            reinterpret_cast<std::uint8_t *>(reinterpret_cast<void *>(rbp_m38)) + 0x30);
-        void *this_obj = *reinterpret_cast<void **>(rdx_obj);
-        void **vtable = reinterpret_cast<void **>(*reinterpret_cast<void **>(this_obj));
-        VTableFn26 fn = reinterpret_cast<VTableFn26>(vtable[0xD0 / 8]);
-        rbp_m30 = 0;
-        fn(this_obj, 1u, &rbp_m30, nullptr, nullptr);
-        goto L_0xe8174f1;
-    }
-
-L_0xe817617:
+L_e817617:
     sub_9bc830(reinterpret_cast<void *>(r12));
-    goto L_0xe817107;
-
-L_0xe817625:
+    goto L_e817107;
+L_e817625:
     sub_9bc830(reinterpret_cast<void *>(r15));
     r13 = 0;
-    goto L_0xe81714b;
-
-L_0xe817636:
+    goto L_e81714b;
+L_e817636:
     sub_9bc830(reinterpret_cast<void *>(rbp_m8));
-    goto L_0xe817261;
-
-L_0xe817645:
+    goto L_e817261;
+L_e817645:
     sub_75740();
-    goto L_0xe81764b;
-
-L_0xe81764b:
+    goto L_e81764b;
+L_e81764b:
     sub_75740();
-    return r13;
+    return rax;
 }
 
 } // namespace native::helpers

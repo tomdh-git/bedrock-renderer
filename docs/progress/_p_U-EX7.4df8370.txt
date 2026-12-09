@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-GATE FAIL 0x4DF8370: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): original makes 6 calls, lift 2 (input 0). Check the listing at that call or write and fix the code.
+GATE FAIL 0x4DF8370: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): memory 0x20010278: original leaves 136, lift it unchanged (input 0). Check the listing at that call or write and fix the code.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -1216,10 +1216,9 @@ static_assert(offsetof(sub_4df8370_rsp, f20) == 0x20, "sub_0x4df8370 rsp+0x20 fi
 static_assert(offsetof(sub_4df8370_rsp, f80) == 0x80, "sub_0x4df8370 rsp+0x80 field");
 static_assert(sizeof(sub_4df8370_rsp) >= 0x81, "sub_0x4df8370 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI) - rcx=self, rdx=a1 (output), r8=a3, r9=a4 flags.
 // 0x4df8370  push rbp; 0x4df8371  push r15; 0x4df8373  push r14; 0x4df8375  push r13
-uintptr_t sub_4df8370(void* self);   // [open] signature placeholder (return type, arg types TBD)
+uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4);
 
 } // namespace native::helpers
 
@@ -1284,10 +1283,6 @@ void* sub_eec6de0(void* dst, const void* src, size_t len);
 // Boundary / unknown callees (extern "C" as declared by the scaffold).
 extern "C" void sub_da490(uintptr_t rcx, uint32_t edx, uint32_t r8, const char* r9);
 extern "C" std::size_t sub_eec7570(const char* str);
-extern "C" void sub_e943178(void* lock);
-extern "C" void sub_e94319c(void* lock);
-extern "C" void sub_3b2020(void* state);
-extern "C" void sub_3d0730(void* state, uint32_t a, uint32_t b, uint32_t c);
 extern "C" void sub_4e019a0(void* rcx, uint32_t rdx, void* r8, void* r9);
 extern "C" void sub_4e048b0(void* rcx, void* rdx, void* r8);
 extern "C" void sub_4e04a80(void* rcx, void* rdx, void* r8);
@@ -1321,6 +1316,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     uint32_t cap = 0;           // [rbp-0x34]
     uintptr_t savedB0 = 0;      // [rbp+0xB0]
     uintptr_t savedC0 = 0;      // [rbp+0xC0]
+    uintptr_t origRdi = 0;      // original rdi before block 6/9 modification
     void* savedC8 = nullptr;    // [rbp+0xC8]
     uint8_t bbe = 0;            // [rbp+0xBE]
     uint8_t bbf = 0;            // [rbp+0xBF]
@@ -1398,9 +1394,10 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     rdx = reinterpret_cast<uintptr_t>(&bbe);
     rcx = rdi;
     OutputLength ol;
+    ol.length = 0;
     sub_4df6e80(reinterpret_cast<StringObject*>(rcx), &ol);
-    bbe = static_cast<uint8_t>(ol.length);       // movzx r9d, byte ptr [rbp+0xBE]  (low byte of uint16_t)
-    bbf = static_cast<uint8_t>(ol.length >> 8);   // [rbp+0xBF] high byte of the uint16_t out->length
+    bbe = static_cast<uint8_t>(ol.length & 0xFFu);       // movzx r9d, byte ptr [rbp+0xBE]  (low byte of uint16_t)
+    bbf = static_cast<uint8_t>((ol.length >> 8) & 0xFFu); // [rbp+0xBF] high byte of the uint16_t out-length
     r9 = bbe;
     if (r9 != 3) goto L_0x4df845d;
     goto L_0x4df844a;
@@ -1452,14 +1449,9 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     d0 = reinterpret_cast<void*>(rdi);
     rax = reinterpret_cast<uintptr_t>(&d0);
     // mov [rsp+0x20],rax (spill, not modeled)
-    sub_da490(1, 3, 0x1A, gstr(0xF515B67));
-    {
-        void* dataptr = reinterpret_cast<void*>(imgBase() + 0x128C1EF8);
-        sub_e943178(dataptr);
-        sub_e94319c(dataptr);
-        sub_3b2020(dataptr);
-        sub_3d0730(dataptr, 1, 3, 0x1A);
-    }
+    // mov cl,1 (low byte of rcx = 1, upper bytes preserved from rdi)
+    rcx = (rdi & ~0xFFULL) | 1ULL;
+    sub_da490(rcx, 3, 0x1A, gstr(0xF515B67));
     rax = reinterpret_cast<uintptr_t>(gstr(0xF5602EE));
     *reinterpret_cast<uint64_t*>(scratch + 0) = rax;
     *reinterpret_cast<uint64_t*>(scratch + 8) = 5;
@@ -1520,6 +1512,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8558  mov eax,1 ; 0x4df855d  test r13b,r13b ; 0x4df8560  js short 0x4DF857D
     L_0x4df8558:;
     eax = 1;
+    rax = (uintptr_t)eax;        // mov eax,1 zero-extends into rax, used at block 17
     if (static_cast<int8_t>(r13) < 0) goto L_0x4df857d;
     goto L_0x4df8562;
 
@@ -1527,6 +1520,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8562  mov eax,2 ; 0x4df8567  test r13d,0x10000 ; 0x4df856e  jne short 0x4DF857D
     L_0x4df8562:;
     eax = 2;
+    rax = (uintptr_t)eax;        // mov eax,2 zero-extends into rax, used at block 17
     if ((r13 & 0x10000u) != 0) goto L_0x4df857d;
     goto L_0x4df8570;
 
@@ -1556,13 +1550,13 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     rcx <<= 6;
     rdx = imgBase() + 0xF215460;
     rax = rax * 3;
-    eax <<= 4;
+    rax = (rax & 0xFFFFFFFFu) << 4;  // shl eax,4 zeroes upper 32 of rax
     rax += rdx;
     rax += rcx;
     r8 = savedB0;
     ecx = static_cast<uint8_t>(r8);
-    edx = ecx;                         // rdx = ecx (32-bit mov zeroes upper 32 of rdx)
-    edx <<= 4;
+    rdx = ecx;                         // mov edx,ecx: zero-extends ecx into rdx (upper 32 bits zeroed)
+    rdx <<= 4;
     *reinterpret_cast<uint64_t*>(scratch + 0) = *reinterpret_cast<const uint64_t*>(rdx + rax);
     *reinterpret_cast<uint64_t*>(scratch + 8) = *reinterpret_cast<const uint64_t*>(rdx + rax + 8);
     al = (r9 != 2) ? 1u : 0u;
@@ -1726,13 +1720,13 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8713  and r15b,r14b ; 0x4df8716  cmp r15b,1
     // 0x4df871a  mov r14,[rbp+0xC0] ; 0x4df8721  jne short 0x4DF8761
     L_0x4df8713:;
-    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     {
         uint8_t t15 = static_cast<uint8_t>(r15);
-        uint8_t t14 = static_cast<uint8_t>(r14);
+        uint8_t t14 = static_cast<uint8_t>(r14);  // old r14b, before mov r14,[rbp+0xC0]
         t15 &= t14;
         if (t15 != 1) goto L_0x4df8761;
     }
+    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     goto L_0x4df8723;
 
     // 0x4df8723..0x4df8739: basic block 32

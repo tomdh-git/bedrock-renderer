@@ -573,22 +573,41 @@ CURRENT FILES (written by the scaffold program):
 
 namespace native::helpers {
 #pragma pack(push, 1)
-struct sub_56894c0_Context { std::uint8_t pad[0x738]; std::uint64_t elementBase; };
-struct sub_56894c0_Data { std::uint8_t pad[0x2a]; std::uint16_t indexA; std::uint16_t indexB; };
-struct sub_56894c0_Self { sub_56894c0_Data* data; sub_56894c0_Context* context; };
-struct sub_56894c0_Element { std::uint8_t pad[0x18]; std::uint32_t flags; std::uint8_t pad1[0x5c]; std::uint64_t mask; std::uint8_t pad2[0x8]; };
+struct sub_56894c0_Context {
+    std::uint8_t pad[0x738];
+    std::uint64_t elementBase;      // +0x738
+    std::uint8_t pad740[0x10];      // +0x740
+    std::uint64_t elementArrayBase; // +0x750
+};
+struct sub_56894c0_Data {
+    std::uint8_t pad[0x2a];
+    std::uint16_t indexA; // +0x2a
+    std::uint16_t indexB; // +0x2c
+};
+struct sub_56894c0_Self {
+    sub_56894c0_Data* data;      // +0x0
+    sub_56894c0_Context* context; // +0x8
+};
+struct sub_56894c0_Element {
+    std::uint8_t pad[0x18];
+    std::uint32_t flags;         // +0x18
+    std::uint8_t pad1[0x5c];
+    std::uint64_t mask;          // +0x78
+    std::uint8_t pad2[0x8];
+};
 struct sub_56894c0_StackFrame {
-    std::uint8_t pad0[0x20];
-    std::uint64_t state[4];
-    std::uint8_t pad40[0x18];
-    std::uint8_t useFloat;
-    std::uint8_t pad59[3];
-    float values[4];
-    std::uint8_t pad6c[0xc];
-    std::uint64_t cookie;
+    std::uint8_t pad0[0x20];            // +0x00
+    std::uint64_t state[4];             // +0x20 (32 bytes)
+    std::uint8_t pad40[0x18];           // +0x40
+    std::uint8_t useFloat;              // +0x58
+    std::uint8_t pad59[3];              // +0x59
+    float values[4];                    // +0x5c (0x5c, 0x60, 0x64, 0x68)
+    std::uint8_t pad6c[0xc];            // +0x6c
+    std::uint64_t cookie;               // +0x78
 };
 #pragma pack(pop)
 static_assert(offsetof(sub_56894c0_Context, elementBase) == 0x738);
+static_assert(offsetof(sub_56894c0_Context, elementArrayBase) == 0x750);
 static_assert(offsetof(sub_56894c0_Data, indexA) == 0x2a);
 static_assert(offsetof(sub_56894c0_Data, indexB) == 0x2c);
 static_assert(offsetof(sub_56894c0_Self, data) == 0);
@@ -614,104 +633,88 @@ std::uintptr_t sub_56894c0(sub_56894c0_Self* self);
 namespace native::bgfx { extern "C" void* sub_bcc1910(void* a0, void* a1); }
 
 namespace native::helpers {
-LIFT_FN(sub_56894c0, "sub_56894c0", 0x56894c0, sub_56894c0, nullptr);
-static_assert(offsetof(sub_56894c0_StackFrame, cookie) == 0x78, "static_assert stack layout");
-static constexpr std::uint64_t FNV_BASIS = 0xCBF29CE484222325ull;
-static constexpr std::uint64_t FNV_PRIME = 0x100000001B3ull;
-static constexpr std::uint64_t GOLDEN = 0x9E3779B9ull;
 
-static inline std::uint64_t fnv1a_byte(std::uint64_t h, std::uint8_t b) {
-    return (h ^ b) * FNV_PRIME;
+static __forceinline std::uint64_t fnv1a_byte(std::uint64_t h, std::uint8_t b) {
+    return (h ^ b) * 0x100000001B3ull;
 }
 
-static inline std::uint64_t hash_bytes(std::uint64_t h, const void* data, std::size_t len) {
-    const std::uint8_t* p = static_cast<const std::uint8_t*>(data);
-    for (std::size_t i = 0; i < len; ++i) h = fnv1a_byte(h, p[i]);
-    return h;
+static __forceinline std::uint64_t fnv1a_64(std::uint64_t h, std::uint64_t v) {
+    return fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(h, static_cast<std::uint8_t>(v)), static_cast<std::uint8_t>(v >> 8)), static_cast<std::uint8_t>(v >> 16)), static_cast<std::uint8_t>(v >> 24)), static_cast<std::uint8_t>(v >> 32)), static_cast<std::uint8_t>(v >> 40)), static_cast<std::uint8_t>(v >> 48)), static_cast<std::uint8_t>(v >> 56));
 }
 
-static inline std::uint64_t float_hash(float f) {
+static __forceinline std::uint64_t float_hash(float f) {
     std::uint32_t u;
     std::memcpy(&u, &f, 4);
     if (f == 0.0f) u = 0;
-    std::uint64_t h = FNV_BASIS;
-    for (int i = 0; i < 4; ++i) h = fnv1a_byte(h, (u >> (i * 8)) & 0xFF);
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(u));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(u >> 8));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(u >> 16));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(u >> 24));
     return h;
 }
 
-static inline std::uint64_t mix64(std::uint64_t h, std::uint64_t x) {
-    return ((h << 6) + (h >> 2) + GOLDEN + x) ^ h;
+static __forceinline std::uint64_t mix64(std::uint64_t h, std::uint64_t x) {
+    return ((h << 6) + (h >> 2) + 0x9E3779B9ull + x) ^ h;
 }
 
-extern "C" [[noreturn]] void sub_e951550(std::uintptr_t);
+extern "C" void sub_e951550(std::uintptr_t);
 
 std::uintptr_t sub_56894c0(sub_56894c0_Self* self) {
-    sub_56894c0_StackFrame f{};
-    f.cookie = native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&f);
+    sub_56894c0_StackFrame f;
+    std::uint8_t* fb = reinterpret_cast<std::uint8_t*>(&f);
+    *reinterpret_cast<std::uint64_t*>(fb + 0x78) =
+        native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&f);
 
     auto* d = self->data;
     auto* c = self->context;
     std::uint16_t idxB = d->indexB;
     std::uint64_t elementOff = static_cast<std::uint64_t>(idxB) * 0x58 + c->elementBase;
+    sub_bcc1910(reinterpret_cast<void*>(fb + 0x20), reinterpret_cast<void*>(elementOff));
 
-    sub_bcc1910(&f.state[0], reinterpret_cast<void*>(elementOff));
+    std::uint64_t s0 = *reinterpret_cast<std::uint64_t*>(fb + 0x20);
+    std::uint64_t s1 = *reinterpret_cast<std::uint64_t*>(fb + 0x28);
+    std::uint64_t s2 = *reinterpret_cast<std::uint64_t*>(fb + 0x30);
+    std::uint64_t s3 = *reinterpret_cast<std::uint64_t*>(fb + 0x38);
+    std::uint64_t e0 = *reinterpret_cast<std::uint64_t*>(fb + 0x40);
+    std::uint64_t e1 = *reinterpret_cast<std::uint64_t*>(fb + 0x48);
+    std::uint64_t combined = s0 | s1 | s2 | s3 | e0 | e1;
 
-    std::uint64_t h = FNV_BASIS;
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    h = fnv1a_64(h, combined);
+    h += 0x9E3779B9ull;
 
-    std::uint32_t s0_lo = static_cast<std::uint32_t>(f.state[0]);
-    std::uint32_t s0_hi = static_cast<std::uint32_t>(f.state[0] >> 32);
-    std::uint32_t s1_lo = static_cast<std::uint32_t>(f.state[1]);
-    std::uint32_t s1_hi = static_cast<std::uint32_t>(f.state[1] >> 32);
-    std::uint32_t s2_lo = static_cast<std::uint32_t>(f.state[2]);
-    std::uint32_t s2_hi = static_cast<std::uint32_t>(f.state[2] >> 32);
-    std::uint32_t s3_lo = static_cast<std::uint32_t>(f.state[3]);
-    std::uint32_t s3_hi = static_cast<std::uint32_t>(f.state[3] >> 32);
-
-    std::uint32_t d0 = s0_lo | s2_lo;
-    std::uint32_t d1 = s0_hi | s2_hi;
-    std::uint32_t d2 = s1_lo | s3_lo;
-    std::uint32_t d3 = s1_hi | s3_hi;
-
-    std::uint32_t r0 = s0_lo | d2;
-    std::uint32_t r1 = s0_hi | d3;
-
-    std::uint64_t combined = static_cast<std::uint64_t>(r0) | (static_cast<std::uint64_t>(r1) << 32);
-
-    const std::uint8_t* frameBase = reinterpret_cast<const std::uint8_t*>(&f);
-    std::uint64_t pad0 = *reinterpret_cast<const std::uint64_t*>(frameBase + 0x40);
-    std::uint64_t pad1 = *reinterpret_cast<const std::uint64_t*>(frameBase + 0x48);
-    combined |= pad0;
-    combined |= pad1;
-
-    h = hash_bytes(h, &combined, 8);
-    h += GOLDEN;
-
-    if (f.useFloat == 1) {
-        for (int i = 0; i < 4; ++i) {
-            float val = f.values[i];
-            if (val != 0.0f) {
-                std::uint64_t fh = float_hash(val);
-                h = mix64(h, fh);
-            }
-        }
+    // 0x56895b6  cmp byte ptr [rsp+58],1
+    if (fb[0x58] == 1) {
+        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x5c)));
+        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x60)));
+        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x64)));
+        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x68)));
     }
 
-    auto* e = reinterpret_cast<sub_56894c0_Element*>(c->elementBase);
-    auto& el = e[d->indexA];
+    std::uint16_t idxA = d->indexA;
+    auto* ea = reinterpret_cast<sub_56894c0_Element*>(c->elementArrayBase);
+    auto& el = ea[idxA];
     std::uint32_t flags = el.flags;
     std::uint64_t mask = el.mask & 0xFFFFFF000000ull;
 
-    std::uint64_t cookieCheck = f.cookie ^ reinterpret_cast<std::uintptr_t>(&f);
-    if (cookieCheck != native::gameData<std::uint64_t>(0x1230A0C0)) {
-        sub_e951550(reinterpret_cast<std::uintptr_t>(&f));
-        return 0;
+    std::uint64_t cc = *reinterpret_cast<std::uint64_t*>(fb + 0x78) ^ reinterpret_cast<std::uintptr_t>(&f);
+    if (cc != native::gameData<std::uint64_t>(0x1230A0C0)) {
+        sub_e951550(cc);
     }
 
-    std::uint64_t q = FNV_BASIS;
-    q = hash_bytes(q, &flags, 4);
+    std::uint64_t q = 0xCBF29CE484222325ull;
+    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags));
+    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 8));
+    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 16));
+    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 24));
     std::uint64_t z = mix64(h, q);
 
     return (mask) | (h & 0xFFFFFFull) | (z & 0xFFFF000000000000ull);
 }
+
+LIFT_FN(sub_56894c0, "sub_56894c0", 0x56894c0, sub_56894c0, nullptr);
+static_assert(offsetof(sub_56894c0_StackFrame, cookie) == 0x78, "static_assert stack layout");
+
 }
 

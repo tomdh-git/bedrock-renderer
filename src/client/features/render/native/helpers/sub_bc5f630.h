@@ -80,7 +80,7 @@ static_assert(sizeof(sub_bc5f630_rsp) >= 0x21, "sub_bc5f630 rsp sizeof lower bou
 //   dx  = a1: u16 compared against [self+0xC]
 //   r8w = a2: u16 compared against [self+0xE]
 //   r9d = a3: u32 carried into sub_bc5f7b0 calls
-//   stack arg5 = output buffer base (void*), stack arg6 = end pointer (void*)
+//   stack arg5 = output buffer (void*), stack arg6 = end pointer (void*)
 //   return: u32
 uint32_t sub_bc5f630(void* self, uint16_t a1, uint16_t a2, uint32_t a3,
                      void* output_buffer, void* arg6);

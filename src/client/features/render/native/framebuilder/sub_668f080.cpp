@@ -14,6 +14,14 @@
 namespace native {
 namespace framebuilder {
 
+// Layout assertions (also asserted in the header): field/frame offsets used by this function.
+static_assert(kFrame_668f080_self == 0x218, "frame self slot offset");
+static_assert(kFrame_668f080_a2 == 0x210, "frame a2/mapBase slot offset");
+static_assert(kFrame_668f080_ehState == 0x228, "frame ehState slot offset");
+static_assert(kFrame_668f080_xmm6Slot == 0x230, "frame xmm6 slot offset");
+static_assert(kFrame_668f080_keyStr == 0x1E8, "frame keyStr slot offset");
+static_assert(kFrame_668f080_nodeBase == 0x140, "frame temp node base slot offset");
+
 // CFG indirect-call guard: `call qword ptr [0xF99FFA0]` calls the function pointer
 // currently in RAX (vendor/allocator thunk). Lifted as a direct call through RAX.
 using CfgGuardFn = uint64_t (*)(void* a0, void* a1, void* a2, void* a3);
@@ -2800,7 +2808,6 @@ loc_6690a86:
     r8 = rbx;
 
     if (*reinterpret_cast<const int32_t*>(r8 + 0x2A8) < *reinterpret_cast<const int32_t*>(r8 + 0x2AC)) {
-    if (*reinterpret_cast<const int32_t*>(r8 + 0x2A8) < *reinterpret_cast<const int32_t*>(r8 + 0x2AC)) {
         int32_t v = *reinterpret_cast<const int32_t*>(r8 + 0x2A8);
         *reinterpret_cast<int32_t*>(r8 + 0x2A8) = v + 1;
     }
@@ -2875,7 +2882,7 @@ loc_6690c07:
 
 // Cold region: alloc-failure stubs and TLS guard slow paths (0x6690aa8..0x6690cca)
 // These are the actual targets that chunk 1's forward gotos jump to.
-// Each stub calls sub_9bc830(0x60) then jumps back into the main flow.
+// Each alloc-failure path calls sub_9bc830(0x60) then jumps back into the main flow.
 
 label_6690aa8_impl:
     // 0x6690aa8  mov rcx,r13  /  0x6690aab  call 0x9BC830
@@ -2938,7 +2945,7 @@ label_6690b55_impl:
     goto label_6690b55_cont;
 
 label_6690b5b_impl:
-    // 0x6690b5b  mov ecx,0x60  /  call 0x9BC830   (alloc failure stub reached from large-block check)
+    // 0x6690b5b  mov ecx,0x60  /  call 0x9BC830   (alloc-failure path reached from large-block check)
     r14 = reinterpret_cast<uint64_t>(boundary::sub_9bc830(0x60ui64));
     goto loc_668fa13;
 
@@ -3047,7 +3054,7 @@ loc_6690bf2:
     goto loc_66902df;
 
 label_6690c23:
-    // 0x6690C23  alloc failure stub (bucket insert) -> calls sub_9bc830(0x60)
+    // 0x6690C23  alloc-failure path (bucket insert) -> calls sub_9bc830(0x60)
     r14 = reinterpret_cast<uint64_t>(boundary::sub_9bc830(0x60ui64));
     goto label_6690a55;
 
@@ -3070,6 +3077,7 @@ loc_668f787:
 loc_668f9d8:
     // Large-block free continuation target in chunk 1 (0x668F9D8) -> falls into loc_668fa13
     goto loc_668fa13;
+}
 
 // ===========================================================================
 // Registry entry

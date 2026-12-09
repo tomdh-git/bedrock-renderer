@@ -32,7 +32,6 @@ extern "C" void sub_67e23f0(void* rcx);
 
 // Boundary callees (via native::boundary::)
 namespace native::boundary {
-    extern "C" void sub_eea6040(void* allocator_ctx, uint8_t tag); // called via [0xF99FFA0]
     extern "C" void sub_73150(void* rcx);
     extern "C" void sub_78ed0();
     extern "C" void sub_9bc830(uint32_t ecx);
@@ -52,13 +51,12 @@ namespace native::boundary {
 
 // Global data addresses (read directly via native::imageBase() + rva)
 namespace native::data {
-    inline uint64_t* const data_1233e1b0 = reinterpret_cast<uint64_t*>(native::imageBase() + 0x1233E1B0);
-    inline uint64_t* const data_1233e1a8 = reinterpret_cast<uint64_t*>(native::imageBase() + 0x1233E1A8);
-    inline uint8_t* const data_f99ffa0 = reinterpret_cast<uint8_t*>(native::imageBase() + 0xF99FFA0); // sub_eea6040
-    inline uint8_t* const data_f9a8c78 = reinterpret_cast<uint8_t*>(native::imageBase() + 0xF9A8C78);
-    inline uint32_t* const data_129fb398 = reinterpret_cast<uint32_t*>(native::imageBase() + 0x129FB398);
-    inline uint64_t* const data_129fb390 = reinterpret_cast<uint64_t*>(native::imageBase() + 0x129FB390);
-    inline const char* const data_f60e1a3 = reinterpret_cast<const char*>(native::imageBase() + 0xF60E1A3);
+    inline uint64_t* data_1233e1b0() { return reinterpret_cast<uint64_t*>(native::imageBase() + 0x1233E1B0); }
+    inline uint64_t* data_1233e1a8() { return reinterpret_cast<uint64_t*>(native::imageBase() + 0x1233E1A8); }
+    inline uint8_t* data_f9a8c78() { return reinterpret_cast<uint8_t*>(native::imageBase() + 0xF9A8C78); }
+    inline uint32_t* data_129fb398() { return reinterpret_cast<uint32_t*>(native::imageBase() + 0x129FB398); }
+    inline uint64_t* data_129fb390() { return reinterpret_cast<uint64_t*>(native::imageBase() + 0x129FB390); }
+    inline const char* data_f60e1a3() { return reinterpret_cast<const char*>(native::imageBase() + 0xF60E1A3); }
 }
 
 // Frame layout constants (from function 0x670b6e0 prologue)
@@ -104,6 +102,7 @@ struct FrameLayout_c05 {
     static constexpr std::ptrdiff_t kSlot_362       = 0x362;
     static constexpr std::ptrdiff_t kSlot_39C       = 0x39C;
     static constexpr std::ptrdiff_t kSlot_590       = 0x590;
+    static constexpr std::ptrdiff_t kSlot_598       = 0x598;
     static constexpr std::ptrdiff_t kSlot_596       = 0x596;
     static constexpr std::ptrdiff_t kSlot_5A8       = 0x5A8;
     static constexpr std::ptrdiff_t kSlot_5AA       = 0x5AA;
@@ -199,4 +198,6 @@ struct LiveStateC05 {
 };
 
 // Chunk entry point
+namespace native::framebuilder {
 extern "C" uint32_t RunChunk_c05(LiveStateC05& state);
+}  // namespace native::framebuilder

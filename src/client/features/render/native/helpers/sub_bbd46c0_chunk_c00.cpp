@@ -17,6 +17,7 @@ static inline uint16_t& FW(ChunkState_c00& s, std::size_t off) {
     return *reinterpret_cast<uint16_t*>(rbpPtr(s) + off);
 }
 
+// CHUNK 0xbbd46c0..0xbbd5e57
 // Chunk state entry: sub_bbd46c0 part 1/2, range 0xbbd46c0..0xbbd5e57
 void sub_bbd46c0_chunk_c00(ChunkState_c00& s)
 {
@@ -272,8 +273,7 @@ L_bbd4941:
     rdx = 0x20;
     // 0xbbd4965  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rcx, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     }
     // 0xbbd496b  test rax,rax
     // 0xbbd496e  je 0xBBD6E97   (SYNC_EXIT to chunk 2)
@@ -399,8 +399,7 @@ L_bbd4a7f:
     rdx = 0x20;
     // 0xbbd4aa3  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rcx, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     }
     // 0xbbd4aa9  test rax,rax
     // 0xbbd4aac  je 0xBBD6E82   (SYNC_EXIT to chunk 2)
@@ -1297,11 +1296,9 @@ L_bbd523e:
     rax = *reinterpret_cast<uintptr_t*>(rax + 0x10);
     // 0xbbd5253  mov dl,0x30
     rdx = (rdx & ~0xFFULL) | 0x30;
-    // 0xbbd5255  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
-    {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rax, rdx);
-    }
+    // 0xbbd5255  call qword ptr [0xF99FFA0]   (CFG dispatch: call through rax, the vtable function)
+    // rcx holds allocator object from 0xbbd5245, rdx = 0x30
+    rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     // 0xbbd525b  nop
     // 0xbbd525c  mov ebx,eax
     rbx = (uint32_t)rax;
@@ -1489,7 +1486,7 @@ L_bbd5413:
     // 0xbbd5417  add rcx,0x80
     rcx = rcx + 0x80;
     // 0xbbd541e  call 0x58F330   (boundary stl: sub_58f330)
-    sub_58f330(r8);
+    sub_58f330(reinterpret_cast<void*>(r8));
     // 0xbbd5423  mov rcx,[rbp+0x300]
     rcx = FQ(s, 0x300);
 
@@ -1589,8 +1586,7 @@ L_bbd54f8:
     rdx = 0x20;
     // 0xbbd550b  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rcx, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     }
     // 0xbbd5511  nop
     // 0xbbd5512  mov rbx,rax
@@ -1635,8 +1631,7 @@ L_bbd54f8:
     rcx = r15;
     // 0xbbd5569  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd556f  lock dec dword ptr [r15+0xC]
     (*reinterpret_cast<volatile uint32_t*>(r15 + 0xC))--;
@@ -1650,8 +1645,7 @@ L_bbd54f8:
     rcx = r15;
     // 0xbbd5580  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
 
 L_bbd5586:
@@ -1781,8 +1775,7 @@ L_bbd566e:
     rdx = r15;
     // 0xbbd56a0  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rcx, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     }
     // 0xbbd56a6  nop
     // 0xbbd56a7  mov rbx,rax
@@ -1808,8 +1801,7 @@ L_bbd56c4:
     rdx = r15;
     // 0xbbd56cb  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rcx, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rcx, rdx);
     }
     // 0xbbd56d1  nop
     // 0xbbd56d2  mov rbx,rax
@@ -1962,8 +1954,7 @@ L_bbd5787:
     rcx = rsi;
     // 0xbbd581b  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd5821  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -1977,8 +1968,7 @@ L_bbd5787:
     rcx = rsi;
     // 0xbbd5831  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
 
 L_bbd5837:
@@ -1999,8 +1989,7 @@ L_bbd5837:
     rcx = rsi;
     // 0xbbd5852  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd5858  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -2014,8 +2003,7 @@ L_bbd5837:
     rcx = rsi;
     // 0xbbd5868  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
 
 L_bbd586e:
@@ -2066,8 +2054,7 @@ L_bbd5893:
     rdx = FB(s, kSlot3CF);
     // 0xbbd58c0  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(alloc_fn))(rax, rdx);
+        rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(rax))(rax, rdx);
     }
     // 0xbbd58c6  nop
     // 0xbbd58c7  mov rdi,[rsi]
@@ -2119,8 +2106,7 @@ L_bbd5893:
     rcx = rsi;
     // 0xbbd5931  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd5937  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -2134,8 +2120,7 @@ L_bbd5893:
     rcx = rsi;
     // 0xbbd5947  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd594d  jmp short 0xBBD5959
     goto L_bbd5959;
@@ -2190,8 +2175,7 @@ L_bbd5959:
     rcx = rsi;
     // 0xbbd59b4  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd59ba  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -2205,8 +2189,7 @@ L_bbd5959:
     rcx = rsi;
     // 0xbbd59ce  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd59d4  jmp 0xBBD5AA1
     goto L_bbd5aa1;
@@ -2233,8 +2216,7 @@ L_bbd59d9:
     rcx = rsi;
     // 0xbbd59ff  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd5a05  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -2248,8 +2230,7 @@ L_bbd59d9:
     rcx = rsi;
     // 0xbbd5a15  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
 
 L_bbd5a1b:
@@ -2356,8 +2337,7 @@ L_bbd5aa1:
     rcx = rsi;
     // 0xbbd5aef  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
     // 0xbbd5af5  lock dec dword ptr [rsi+0xC]
     (*reinterpret_cast<volatile uint32_t*>(rsi + 0xC))--;
@@ -2371,8 +2351,7 @@ L_bbd5aa1:
     rcx = rsi;
     // 0xbbd5b05  call qword ptr [0xF99FFA0]   (data slot -> sub_eea6040, boundary alloc)
     {
-        uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobalF99FFA0);
-        (*reinterpret_cast<void (*)(uintptr_t)>(alloc_fn))(rcx);
+        (*reinterpret_cast<void (*)(uintptr_t)>(rax))(rcx);
     }
 
 L_bbd5b0b:
@@ -2475,16 +2454,15 @@ L_bbd5bd9:
     // 0xbbd5bd9  mov rax,[rbp+0x3C0]
     rax = FQ(s, kSlotA2Spill);
     // 0xbbd5be0  mov rax,[rax+0x108]
-    uintptr_t _a2_108 = *reinterpret_cast<uintptr_t*>(rax + 0x108);
-    rax = _a2_108;
+    rax = *reinterpret_cast<uintptr_t*>(rax + 0x108);
     // 0xbbd5be7  lea rcx,[rax+0x10]
     rcx = rax + 0x10;
     // 0xbbd5beb  test rax,rax
-    bool _t = (rax != 0);
     // 0xbbd5bee  lea rax,[0x1232E708]
-    rax = imageBase() + kGlobal1232E708;
+    rdx = imageBase() + kGlobal1232E708;
     // 0xbbd5bf5  cmovne rax,rcx
-    if (_t) rax = rcx;
+    if (rax != 0) rdx = rcx;
+    rax = rdx;
     // 0xbbd5bf8  mov [rbp+0x230],rax
     FQ(s, 0x230) = rax;
     // 0xbbd5bff  mov rcx,[rbp+0x3C0]
@@ -2693,10 +2671,10 @@ L_bbd5dc8:
     sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     // 0xbbd5de2  cmp rsi,0x16
     // 0xbbd5de6  jne 0xBBD5EB8
-    if (rsi != 0x16) goto L_bbd5eb8;
+    if (rsi != 0x16) { SYNC_EXIT_CHUNK2; return; }
     // 0xbbd5dec  test eax,eax
     // 0xbbd5dee  jne 0xBBD5EB8
-    if ((int32_t)rax != 0) goto L_bbd5eb8;
+    if ((int32_t)rax != 0) { SYNC_EXIT_CHUNK2; return; }
     // 0xbbd5df4  mov rax,[rbp+0x3C0]
     rax = FQ(s, kSlotA2Spill);
     // 0xbbd5dfb  mov rax,[rax+0x108]
@@ -2704,16 +2682,16 @@ L_bbd5dc8:
     // 0xbbd5e02  lea rcx,[rax+0x10]
     rcx = rax + 0x10;
     // 0xbbd5e06  test rax,rax
-    bool _t2 = (rax != 0);
     // 0xbbd5e09  lea rax,[0x1232E708]   [data_1232e708]
-    rax = imageBase() + kGlobal1232E708;
+    rdx = imageBase() + kGlobal1232E708;
     // 0xbbd5e10  cmovne rax,rcx
-    if (_t2) rax = rcx;
+    if (rax != 0) rdx = rcx;
+    rax = rdx;
     // 0xbbd5e14  mov rcx,0x4367F75F5EAF8969
     rcx = 0x4367F75F5EAF8969ULL;
     // 0xbbd5e1e  cmp [rax],rcx
     // 0xbbd5e21  jne 0xBBD5EB8
-    if (*reinterpret_cast<uintptr_t*>(rax) != rcx) goto L_bbd5eb8;
+    if (*reinterpret_cast<uintptr_t*>(rax) != rcx) { SYNC_EXIT_CHUNK2; return; }
     // 0xbbd5e27  lea r15,[0x128C4FD0]   [data_128c4fd0]
     r15 = imageBase() + kGlobal128C4FD0;
     // 0xbbd5e2e  mov rcx,r15
@@ -2744,6 +2722,8 @@ L_bbd5e7e:
     // 0xbbd5e7e  -- chunk 2 entry point (not in this chunk)
     SYNC_EXIT_CHUNK2; return;
 }
+
+} // namespace native
 
 
 

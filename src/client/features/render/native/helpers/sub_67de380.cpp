@@ -139,6 +139,7 @@ LIFT_FN(sub_67de380, "sub_67de380", 0x67de380, sub_67de380, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void sub_67de380(void* tls, void* a1, void* a2, void* a3,
+                 void* u5, void* u6, void* u7, void* u8,
                  void* a4, void* a5, void* a6, void* a7, void* a8,
                  void* a9, void* a10, void* a11, void* a12, void* a13,
                  void* a14, void* a15, void* a16, void* a17, void* a18,
@@ -295,7 +296,7 @@ void sub_67de380(void* tls, void* a1, void* a2, void* a3,
         reinterpret_cast<void(*)(void*, void*)>(image + 0x675F3B0)(
             reinterpret_cast<void*>(&v.begin), a2);
         setFlag64(0x1000ULL);
-        setCount(0x28, v.end - v.begin, 1);
+        setCount(0x28, v.end - v.begin, 0x58);
         any = true;
     }
     if (byteAt(a3, 0x88) == 1) {
@@ -327,14 +328,14 @@ void sub_67de380(void* tls, void* a1, void* a2, void* a3,
             reinterpret_cast<void*>(&v.begin), a4);
         unlockFn(tok);
         setFlag64(0x2000000ULL);
-        setCount(0x42, v.end - v.begin, 1);
+        setCount(0x42, v.end - v.begin, 0x48);
         any = true;
     }
     if (byteAt(a5, 0x2C) == 1) {
         Vec& v = vecAt(0x660);
         reinterpret_cast<void(*)(void*)>(image + 0x6762270)(reinterpret_cast<void*>(&v.begin));
         setFlag64(0x1000000ULL);
-        setCount(0x40, v.end - v.begin, 1);
+        setCount(0x40, v.end - v.begin, 0x2C);
         any = true;
     }
     if (byteAt(a6, 0x58) == 1) {
@@ -499,16 +500,16 @@ void sub_67de380(void* tls, void* a1, void* a2, void* a3,
         reinterpret_cast<void(*)(void*)>(image + 0x678D690)(reinterpret_cast<void*>(&v.begin));
         unlockFn(tok);
         setFlagByte(3, 0x40);
-        setCount(0x4C, v.end - v.begin, 1);
+        setCount(0x4C, v.end - v.begin, 0x60);
         any = true;
     }
     if (byteAt(a23, 0x1) == 1) {
         tok = lockFn(0x4A);
         Vec& v = vecAt(0x218);
-        pushEmpty(v, 0x1C);
+        pushEmpty(v, 1);
         unlockFn(tok);
         setFlagByte(8, 0x40);
-        setCount(0x9C, v.end - v.begin, 0x1C);
+        setCountBytes(0x9C, v.end, v.begin);
         any = true;
     }
     if (byteAt(a24, 0x1) == 1) {
@@ -544,7 +545,7 @@ void sub_67de380(void* tls, void* a1, void* a2, void* a3,
         reinterpret_cast<void(*)(void*)>(image + 0x67693F0)(reinterpret_cast<void*>(&v.begin));
         unlockFn(tok);
         setFlagByte(0xA, 0x02);
-        setCount(0xB2, v.end - v.begin, 1);
+        setCount(0xB2, v.end - v.begin, 0x38);
         any = true;
     }
     if (byteAt(a28, 0x1) == 1) {
@@ -556,7 +557,7 @@ void sub_67de380(void* tls, void* a1, void* a2, void* a3,
         setCountBytes(0x54, v.end, v.begin);
         any = true;
     }
-    if (byteAt(a29, 0x1) == 1) {
+    if (byteAt(a29, 0x1) != 0) {
         tok = lockFn(0x4A);
         Vec& v = vecAt(0x6D8);
         pushByte(v);

@@ -108,3 +108,32 @@ Chunk 1 state struct: `Sub_bb60cd0_Chunk1State` (packed, 0xD40 bytes)
 - Exact argument/return types and struct field meanings (per-chunk DECISIONS).
 - Return value produced at 0xbb61198 (early epilogue) and at final ret in chunk 3.
 - UNRESOLVED CALL: `0xbb64225  call qword ptr [0xF9A8C78]` target unknown (in chunk 3).
+
+## Chunk state (unit c01)
+Chunk 2 state struct: `Sub_bb60cd0_Chunk2State` (packed, 0xD38 bytes)
+- Live-in register file: rbx,rsi,rdi,r12,r13,r14,r15,rbp,r8,r9 (callee-saved + live from chunk1), xmm6[16]
+- Scratch registers: rcx, rdx (overwritten at chunk entry)
+- Full frame mirror: frame[0xCC8] mapped rbp+off -> frame[off+0x80]
+- Static asserts verify all slot offsets and total size >= 0xD38
+- 24 callee forward declarations for direct-call targets
+- AllocFn typedef for indirect calls through data slot 0xF99FFA0
+
+## Reversed source (complete) - unit c01
+Chunk 2 (0xbb6247c..0xbb63c76) complete. Files:
+- src/client/features/render/native/helpers/sub_bb60cd0_chunk2.h
+- src/client/features/render/native/helpers/sub_bb60cd0_chunk2.cpp
+
+Range boundaries quoted verbatim from the exe:
+- first `0xbb6247c  mov qword ptr [rbp+0x480],0`
+- last  `0xbb63c74  jmp short 0xBB63CC1`
+  (control falls into chunk 3 at 0xbb63c76.)
+
+The source carries the marker `// CHUNK 0xbb6247c..0xbb63c76`; every call is a plain
+`0xRVA  call ...` quote inside `#if 0 ... #endif`; every instruction is inside a cited
+`// 0xA..0xB` range. `python tools/sigs/liftcheck.py --range bb60cd0 0xbb6247c 0xbb63c76`
+prints `LIFTCHECK OK`. Full instruction-for-instruction translation covering:
+- Frame initialization and destruction patterns (xmm6 spill, size checks, allocator calls via 0xF99FFA0)
+- Hash-map-like traversal with allocator calls through 0xF99FFA0
+- String construction via STL boundaries (sub_9D6D0, sub_EEC6DE0, sub_EEC6EC0)
+- Vector-like growth and element construction (sub_A78940, sub_56894C0, sub_5689800, sub_EEC6DE0)
+- Control flow exits chunk2 to chunk1 labels (0xBB617B0, 0xBB61C97, 0xBB61CCA, 0xBB611A0, 0xBB611B4, 0xBB610DF) and chunk3 labels (0xBB64212, 0xBB64260, 0xBB641DE, 0xBB64266, 0xBB6424E, 0xBB6420D, 0xBB64242, 0xBB6415A, 0xBB64168, 0xBB64180)

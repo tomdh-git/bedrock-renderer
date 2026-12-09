@@ -117,17 +117,20 @@ uintptr_t sub_67bcc80(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     //   buf1_end += 0x30
     //   jmp L_0x67bcd4c
 L_0x67bcd12:
-    r14->f0 = reinterpret_cast<uint64_t>(reinterpret_cast<uint8_t*>(r14) + 0x10);
-    *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(r14) + 8) = 0x100000000ull;
-    sub_6764990(reinterpret_cast<void*>(r14), reinterpret_cast<void*>(r14));  // rdx=r14 per listing
-    rsi->buf1_end += 0x30;
+    {
+        auto p = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(rsi->buf1_end));
+        *reinterpret_cast<uint64_t*>(p) = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p + 0x10));
+        *reinterpret_cast<uint64_t*>(p + 8) = 0x100000000ull;
+        sub_6764990(reinterpret_cast<void*>(p), reinterpret_cast<void*>(r14));
+        rsi->buf1_end = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p + 0x30));
+    }
     goto L_0x67bcd4c;
 
     // 0x67bcd3c..0x67bcd4c: basic block 2 (buffer1 full - vector insert)
     //   call sub_6765870(rcx=rsi+0x588, r8=r14)
     //   fallthrough to L_0x67bcd4c
 L_0x67bcd3c:
-    sub_6765870(reinterpret_cast<void*>(&rsi->buf1_sentinel0), reinterpret_cast<void*>(r14), nullptr);
+    sub_6765870(reinterpret_cast<void*>(&rsi->buf1_sentinel0), reinterpret_cast<void*>(rsi->buf1_end), reinterpret_cast<void*>(r14));
     goto L_0x67bcd4c;
 
     // 0x67bcd4c..0x67bcda9: basic block 3
@@ -245,7 +248,7 @@ L_0x67bcf63:
     //   call sub_1ef6f90(rcx=rsi+0x690, r8=rdi)
     //   fallthrough to L_0x67bcf83
 L_0x67bcf73:
-    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf6_sentinel0), reinterpret_cast<void*>(rdi), nullptr);
+    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf6_sentinel0), reinterpret_cast<void*>(rsi->buf6_end), reinterpret_cast<void*>(rdi));
     goto L_0x67bcf83;
 
     // 0x67bcf83..0x67bcfee: basic block 12
@@ -281,7 +284,7 @@ L_0x67bcfee:
     //   call sub_14db710(rcx=rsi+0x630, r8=rdi)
     //   fallthrough to L_0x67bd00c
 L_0x67bcffc:
-    sub_14db710(reinterpret_cast<void*>(&rsi->buf4_sentinel0), reinterpret_cast<void*>(rdi), nullptr);
+    sub_14db710(reinterpret_cast<void*>(&rsi->buf4_sentinel0), reinterpret_cast<void*>(rsi->buf4_end), reinterpret_cast<void*>(rdi));
     goto L_0x67bd00c;
 
     // 0x67bd00c..0x67bd0d1: basic block 15
@@ -310,6 +313,7 @@ L_0x67bd00c:
         uint32_t d = rsi->buf5_end - rsi->buf5_begin;
         count7 = static_cast<uint16_t>(((d >> 3) * 0xFFFF8E39u) - 1u);
     }
+    rdi = a9;
     stateByte = callVTableSlot2(::native::gameData<void*>(0x1233E1B0), stateByte);
     if (rsi->buf7_end == rsi->buf7_cap_sentinel)
         goto L_0x67bd0e1;
@@ -328,7 +332,7 @@ L_0x67bd0d1:
     //   call sub_1ef6f90(rcx=rsi+0x8A0, r8=rdi)
     //   fallthrough to L_0x67bd0f4
 L_0x67bd0e1:
-    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rsi) + 0x8A0), reinterpret_cast<void*>(rdi), nullptr);
+    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(rsi) + 0x8A0), reinterpret_cast<void*>(rsi->buf7_end), reinterpret_cast<void*>(rdi));
     goto L_0x67bd0f4;
 
     // 0x67bd0f4..0x67bd152: basic block 18

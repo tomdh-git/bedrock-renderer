@@ -2,11 +2,28 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67b47d0.h"
 extern "C" void sub_675f3b0(void*, void*);
+extern "C" void sub_675fb30(void*, void*);
+extern "C" void sub_6760710(void*, void*, void*);
+extern "C" void sub_1ef6f90(void*, std::uint64_t, void*);
+extern "C" void sub_e869ff0(void*, void*);
+extern "C" void sub_6760a80(void*, std::uint64_t, void*);
+extern "C" void sub_6760e60(void*, std::uint64_t);
+extern "C" void sub_eec6de0(void*, void*, std::uint64_t);
+extern "C" void sub_9bc830(void*);
+extern "C" void sub_e935700(void*, void*);
+extern "C" void sub_eec6ec0(void*, void*, std::uint32_t);
+extern "C" void sub_5aba6d0(void*, void*, void*);
+extern "C" void sub_75740();
+extern "C" void sub_75b60();
 
 
 namespace native::helpers {
 extern "C" void* sub_5aba5c0();
 static_assert(sizeof(void*) == 8, "x64");
+static_assert(sizeof(sub_67b47d0_rax) >= 0x8b1, "layout check");
+static_assert(sizeof(sub_67b47d0_r8) >= 0x81, "layout check");
+static_assert(sizeof(sub_67b47d0_r9) >= 0x88, "layout check");
+static_assert(sizeof(sub_67b47d0_rbp) >= 0x100, "layout check");
 
 LIFT_FN(sub_67b47d0, "sub_67b47d0", 0x67b47d0, sub_67b47d0, nullptr);
 
@@ -108,28 +125,45 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // [open] translate statements for this block
     L_0x67b47d0:;
     // 0x67b47d0..0x67b4893
+    // All variables declared at function scope to avoid C2362
     auto* rsi = reinterpret_cast<sub_67b47d0_rax*>(sub_5aba5c0());
-    (void)rsi;
-    // locals
+    void* rdi = a4;  // r9
+    void* rbx = a3;  // r8
+    void* r14 = a2;  // rdx
     std::uint8_t flag = 0;
     std::int16_t i_28 = 0, i_40 = 0, i_26 = 0, i_24 = 0, i_1e = 0, i_e = 0;
-    alignas(16) std::uint8_t buf[0xC8] = {};
-    void* rdi = a4; // r9
-    void* rbx = a3; // r8
-    void* r14 = a2; // rdx
-    // zero xmm locals at rbp
-    (void)flag; (void)i_28; (void)i_40; (void)i_26; (void)i_24; (void)i_1e; (void)i_e; (void)buf; (void)rdi; (void)rbx; (void)r14;
+    void* globalObj = nullptr;
+    void** vtable = nullptr;
+    using FnVtable74 = void(*)(void*, std::uint8_t);
+    using FnVtable74Ret = std::uint32_t(*)(void*, std::uint8_t);
+    using FnVtable74Void = void(*)(void*);
+    using FnAlloc = void*(*)(void*, std::uintptr_t);
+    std::uintptr_t r13 = 0, r12 = 0, rdi_val = 0, rcx_val = 0;
+    void* r14_ptr = nullptr;
+    std::uintptr_t r15 = 0;
+    void* globalObjA8 = nullptr;
+    std::uintptr_t r15_val = 0, src_base = 0, copy_len = 0, copy_len2 = 0;
+    std::uintptr_t old_len = 0, capacity = 0, old_base = 0, alloc_header = 0, alloc_base = 0;
+    std::uintptr_t free_size = 0, free_header = 0;
+    void* rax_val = nullptr;
+    std::uint8_t* dst = nullptr;
+    std::uint8_t* src = nullptr;
+    std::uint32_t vcall_result = 0;
     // call sub_675f3b0(rsi+0x780, r14)
     sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x780), r14);
-    // i_28 = ((rsi->f788 - rsi->f780) >> 3) * 0xFFFF8BA3 - 1  (shr3 then imul) approximate: (diff>>3)*factor -1
+    // i_28
     {
-        std::uint32_t diff = rsi->f788 - rsi->f780; // width mismatch but ok
-        (void)diff;
+        std::uint32_t diff = rsi->f788 - static_cast<std::uint32_t>(rsi->f780);
+        i_28 = static_cast<std::int16_t>((diff >> 3) * 0xFFFF8BA3 - 1);
     }
-    // guarded call slot 0xF99FFA0 omitted to avoid link errors
-    flag = 0; // placeholder al
-    // if rsi->f8a8 != rsi->f8b0 goto skip else ...
-    if (static_cast<std::uintptr_t>(rsi->f8a8) != (std::uintptr_t)(std::uint8_t)rsi->f8b0) {
+    // guarded vtable call slot 0x4A with 0x4A
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    // if (rsi->f8a8 != rsi->f8b0) goto L_0x67b4895 else L_0x67b48a5
+    if (rsi->f8a8 != rsi->f8b0) {
         goto L_0x67b4895;
     } else {
         goto L_0x67b48a5;
@@ -143,17 +177,14 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b48b5
     // [open] translate statements for this block
     L_0x67b4895:;
-    /* translated */ (void)0;
+    *reinterpret_cast<std::uint16_t*>(r14) = *reinterpret_cast<std::uint16_t*>(rbx);
+    rsi->f8a8 += 2;
+    goto L_0x67b48b5;
 
     // 0x67b48a5..0x67b48b5: basic block 2
-    // 0x67b48a5  lea rcx,[rsi+0x8A0]
-    // 0x67b48ac  mov r8,rbx
-    // 0x67b48af  call 0x1EF6F90
-    // 0x67b48b4  nop
-    // -> if fallthrough goto L_0x67b48b5
-    // [open] translate statements for this block
     L_0x67b48a5:;
-    /* translated */ (void)0;
+    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x8A0), static_cast<std::uint64_t>(flag), rbx);
+    goto L_0x67b48b5;
 
     // 0x67b48b5..0x67b497a: basic block 3
     // 0x67b48b5  mov rcx,[0x1233E1B0]
@@ -205,7 +236,31 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x770) != *(ret@67b47ff+0x778) goto L_0x67b497a
     // [open] translate statements for this block
     L_0x67b48b5:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    i_40 = static_cast<std::int16_t>((static_cast<std::uint32_t>(rsi->f8a8 - reinterpret_cast<std::uintptr_t>(static_cast<std::uint8_t*>(nullptr) + rsi->f8a0)) >> 1) - 1);
+    rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x648);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    sub_675fb30(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x648), rdi);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    i_e = static_cast<std::int16_t>(((rsi->f650 - rsi->f648) >> 3) * 0xFFFF8E39 - 1);
+    rdi = a5;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    rbx = reinterpret_cast<void*>(rsi->f770);
+    if (reinterpret_cast<std::uintptr_t>(rbx) == rsi->f778) {
+        goto L_0x67b49b4;
+    } else {
+        goto L_0x67b497a;
+    }
 
     // 0x67b497a..0x67b49b4: basic block 4
     // 0x67b497a  mov rax,[rdi]
@@ -222,7 +277,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b49c7
     // [open] translate statements for this block
     L_0x67b497a:;
-    /* translated */ (void)0;
+    *reinterpret_cast<void**>(rbx) = *reinterpret_cast<void**>(rdi);
+    sub_e869ff0(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 8), reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdi) + 8));
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x80) = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi) + 0x80);
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi) + 0x80) = nullptr;
+    rsi->f770 += 0x88;
+    goto L_0x67b49c7;
 
     // 0x67b49b4..0x67b49c7: basic block 5
     // 0x67b49b4  lea rcx,[rsi+0x768]
@@ -233,7 +293,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b49c7
     // [open] translate statements for this block
     L_0x67b49b4:;
-    /* translated */ (void)0;
+    sub_6760710(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x768), rbx, rdi);
+    goto L_0x67b49c7;
 
     // 0x67b49c7..0x67b4a24: basic block 6
     // 0x67b49c7  mov rcx,[0x1233E1B0]
@@ -261,7 +322,19 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x860) != *(ret@67b47ff+0x868) goto L_0x67b4a24
     // [open] translate statements for this block
     L_0x67b49c7:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    i_26 = static_cast<std::int16_t>(((static_cast<std::uint32_t>(rsi->f770) - static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(static_cast<std::uint8_t*>(nullptr) + rsi->f768))) >> 3) * 0xFFFFF0F1 - 1);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    if (rsi->f860 != rsi->f868) {
+        goto L_0x67b4a24;
+    } else {
+        goto L_0x67b4a30;
+    }
 
     // 0x67b4a24..0x67b4a30: basic block 7
     // 0x67b4a24  inc rdx
@@ -270,7 +343,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4a3d
     // [open] translate statements for this block
     L_0x67b4a24:;
-    /* translated */ (void)0;
+    rsi->f860++;
+    goto L_0x67b4a3d;
 
     // 0x67b4a30..0x67b4a3d: basic block 8
     // 0x67b4a30  lea rcx,[rsi+0x858]
@@ -279,7 +353,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4a3d
     // [open] translate statements for this block
     L_0x67b4a30:;
-    /* translated */ (void)0;
+    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x858), 0);
+    goto L_0x67b4a3d;
 
     // 0x67b4a3d..0x67b4aa0: basic block 9
     // 0x67b4a3d  mov rcx,[0x1233E1B0]
@@ -307,7 +382,21 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x758) != *(ret@67b47ff+0x760) goto L_0x67b4aa0
     // [open] translate statements for this block
     L_0x67b4a3d:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    rdi = a6; // saved rdi from rbp+0xF8
+    // local qword at rbp-0x50 = 0x2003009
+    i_1e = static_cast<std::int16_t>(~rsi->f858 + rsi->f860);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    if (rsi->f758 != rsi->f760) {
+        goto L_0x67b4aa0;
+    } else {
+        goto L_0x67b4afd;
+    }
 
     // 0x67b4aa0..0x67b4afd: basic block 10
     // 0x67b4aa0  mov eax,[rdi+0x10]
@@ -335,7 +424,20 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4b10
     // [open] translate statements for this block
     L_0x67b4aa0:;
-    /* translated */ (void)0;
+    dst = reinterpret_cast<std::uint8_t*>(rsi) + rsi->f758;
+    src = reinterpret_cast<std::uint8_t*>(rdi);
+    *reinterpret_cast<std::uint32_t*>(dst + 0x10) = *reinterpret_cast<std::uint32_t*>(src + 0x10);
+    *reinterpret_cast<__m128i*>(dst) = *reinterpret_cast<__m128i*>(src);
+    dst[0x14] = src[0x14];
+    *reinterpret_cast<float*>(dst + 0x18) = *reinterpret_cast<float*>(src + 0x18);
+    *reinterpret_cast<float*>(dst + 0x1C) = *reinterpret_cast<float*>(src + 0x1C);
+    *reinterpret_cast<float*>(dst + 0x20) = *reinterpret_cast<float*>(src + 0x20);
+    *reinterpret_cast<float*>(dst + 0x24) = *reinterpret_cast<float*>(src + 0x24);
+    *reinterpret_cast<__m128i*>(dst + 0x28) = *reinterpret_cast<__m128i*>(src + 0x28);
+    *reinterpret_cast<__m128i*>(dst + 0x38) = *reinterpret_cast<__m128i*>(src + 0x38);
+    *reinterpret_cast<__m128i*>(dst + 0x47) = *reinterpret_cast<__m128i*>(src + 0x47);
+    rsi->f758 += 0x58;
+    goto L_0x67b4b10;
 
     // 0x67b4afd..0x67b4b10: basic block 11
     // 0x67b4afd  mov rcx,rsi
@@ -346,7 +448,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4b10
     // [open] translate statements for this block
     L_0x67b4afd:;
-    /* translated */ (void)0;
+    sub_6760a80(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x750), 0, rdi);
+    goto L_0x67b4b10;
 
     // 0x67b4b10..0x67b4b6c: basic block 12
     // 0x67b4b10  mov rcx,[0x1233E1B0]
@@ -374,7 +477,20 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x440) != *(ret@67b47ff+0x448) goto L_0x67b4b6c
     // [open] translate statements for this block
     L_0x67b4b10:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    i_24 = static_cast<std::int16_t>(((static_cast<std::uint32_t>(rsi->f758) - static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(static_cast<std::uint8_t*>(nullptr) + rsi->f750))) >> 3) * 0xFFFF8BA3 - 1);
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    vcall_result = reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A);
+    flag = static_cast<std::uint8_t>(vcall_result);
+    rbx = reinterpret_cast<void*>(rsi->f440);
+    if (rbx == reinterpret_cast<void*>(rsi->f448)) {
+        goto L_0x67b4b7b;
+    } else {
+        goto L_0x67b4b6c;
+    }
 
     // 0x67b4b6c..0x67b4b7b: basic block 13
     // 0x67b4b6c  inc rbx
@@ -383,7 +499,9 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4cfa
     // [open] translate statements for this block
     L_0x67b4b6c:;
-    /* translated */ (void)0;
+    rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + 1);
+    rsi->f440 = reinterpret_cast<std::uintptr_t>(rbx);
+    goto L_0x67b4cfa;
 
     // 0x67b4b7b..0x67b4b9b: basic block 14
     // 0x67b4b7b  mov r13,rbx
@@ -396,7 +514,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if (*(ret@67b47ff+0x440) - *(ret@67b47ff+0x438)) != 0x7FFFFFFFFFFFFFFF goto L_0x67b4b9b
     // [open] translate statements for this block
     L_0x67b4b7b:;
-    /* translated */ (void)0;
+    r13 = rsi->f440 - rsi->f438;
+    if (r13 == 0x7FFFFFFFFFFFFFFF) {
+        goto L_0x67b4db9;
+    } else {
+        goto L_0x67b4b9b;
+    }
 
     // 0x67b4b9b..0x67b4bc5: basic block 15
     // 0x67b4b9b  lea r12,[r13+1]
@@ -415,7 +538,17 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if ? != 0 goto L_0x67b4bc5
     // [open] translate statements for this block
     L_0x67b4b9b:;
-    /* translated */ (void)0;
+    r12 = r13 + 1;
+    rdi_val = r13 >> 1;
+    rcx_val = rdi_val ^ 0x7FFFFFFFFFFFFFFF;
+    rdi_val += r13;
+    if (rdi_val > r12) rdi_val = r12;
+    if (r13 > rcx_val) rdi_val = 0x7FFFFFFFFFFFFFFF;
+    if (rdi_val == 0) {
+        goto L_0x67b4c7a;
+    } else {
+        goto L_0x67b4bc5;
+    }
 
     // 0x67b4bc5..0x67b4bce: basic block 16
     // 0x67b4bc5  cmp rdi,0x1000
@@ -424,7 +557,11 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if ? >=u 0x1000 goto L_0x67b4bce
     // [open] translate statements for this block
     L_0x67b4bc5:;
-    /* translated */ (void)0;
+    if (rdi_val < 0x1000) {
+        goto L_0x67b4c1a;
+    } else {
+        goto L_0x67b4bce;
+    }
 
     // 0x67b4bce..0x67b4bd8: basic block 17
     // 0x67b4bce  cmp rdi,0xFFFFFFFFFFFFFFD9
@@ -433,7 +570,11 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if ? <u -0x27 goto L_0x67b4bd8
     // [open] translate statements for this block
     L_0x67b4bce:;
-    /* translated */ (void)0;
+    if (rdi_val >= 0xFFFFFFFFFFFFFFD9ULL) {
+        goto L_0x67b4dbf;
+    } else {
+        goto L_0x67b4bd8;
+    }
 
     // 0x67b4bd8..0x67b4c00: basic block 18
     // 0x67b4bd8  lea r15,[rdi+0x27]
@@ -450,7 +591,20 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if ret@67b4bed != 0 goto L_0x67b4c00
     // [open] translate statements for this block
     L_0x67b4bd8:;
-    /* translated */ (void)0;
+    r15 = rdi_val + 0x27;
+    globalObjA8 = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
+    r14_ptr = nullptr;
+    if (globalObjA8) {
+        auto vtableA8 = *reinterpret_cast<void***>(globalObjA8);
+        if (vtableA8 && vtableA8[1]) {
+            r14_ptr = reinterpret_cast<FnAlloc>(vtableA8[1])(globalObjA8, r15);
+        }
+    }
+    if (!r14_ptr) {
+        goto L_0x67b4dab;
+    } else {
+        goto L_0x67b4c00;
+    }
 
     // 0x67b4c00..0x67b4c18: basic block 19
     // 0x67b4c00  mov rax,r14
@@ -463,14 +617,20 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x440) == *(ret@67b47ff+0x440) goto L_0x67b4c18
     // [open] translate statements for this block
     L_0x67b4c00:;
-    /* translated */ (void)0;
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(r14_ptr) - 8) = r14_ptr;
+    r14_ptr = reinterpret_cast<void*>((reinterpret_cast<std::uintptr_t>(r14_ptr) + 0x27) & ~0x1FULL);
+    if (reinterpret_cast<std::uintptr_t>(rbx) != rsi->f440) {
+        goto L_0x67b4c43;
+    } else {
+        goto L_0x67b4c18;
+    }
 
     // 0x67b4c18..0x67b4c1a: basic block 20
     // 0x67b4c18  jmp short 0x67B4C86
     // -> if jmp goto L_0x67b4c86
     // [open] translate statements for this block
     L_0x67b4c18:;
-    /* translated */ (void)0;
+    goto L_0x67b4c86;
 
     // 0x67b4c1a..0x67b4c3a: basic block 21
     // 0x67b4c1a  mov rcx,[0x1233E1A8]
@@ -486,7 +646,17 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if ret@67b4c2b != 0 goto L_0x67b4c3a
     // [open] translate statements for this block
     L_0x67b4c1a:;
-    /* translated */ (void)0;
+    if (globalObjA8) {
+        auto vtableA8 = *reinterpret_cast<void***>(globalObjA8);
+        if (vtableA8 && vtableA8[1]) {
+            r14_ptr = reinterpret_cast<FnAlloc>(vtableA8[1])(globalObjA8, rdi_val);
+        }
+    }
+    if (!r14_ptr) {
+        goto L_0x67b4c71;
+    } else {
+        goto L_0x67b4c3a;
+    }
 
     // 0x67b4c3a..0x67b4c43: basic block 22
     // 0x67b4c3a  cmp rbx,[rsi+0x440]
@@ -495,7 +665,11 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x440) != *(ret@67b47ff+0x440) goto L_0x67b4c43
     // [open] translate statements for this block
     L_0x67b4c3a:;
-    /* translated */ (void)0;
+    if (reinterpret_cast<std::uintptr_t>(rbx) == rsi->f440) {
+        goto L_0x67b4c86;
+    } else {
+        goto L_0x67b4c43;
+    }
 
     // 0x67b4c43..0x67b4c71: basic block 23
     // 0x67b4c43  lea r15,[r14+r13]
@@ -513,7 +687,13 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4c96
     // [open] translate statements for this block
     L_0x67b4c43:;
-    /* translated */ (void)0;
+    r15_val = reinterpret_cast<std::uintptr_t>(r14_ptr) + r13 + 1;
+    src_base = rsi->f438;
+    copy_len = reinterpret_cast<std::uintptr_t>(rbx) - src_base;
+    sub_eec6de0(r14_ptr, reinterpret_cast<void*>(src_base), copy_len);
+    copy_len2 = rsi->f440 - reinterpret_cast<std::uintptr_t>(rbx);
+    sub_eec6de0(reinterpret_cast<void*>(r15_val), rbx, copy_len2);
+    goto L_0x67b4c96;
 
     // 0x67b4c71..0x67b4c7a: basic block 24
     // 0x67b4c71  mov rcx,rdi
@@ -522,7 +702,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4c7a
     // [open] translate statements for this block
     L_0x67b4c71:;
-    /* translated */ (void)0;
+    sub_9bc830(reinterpret_cast<void*>(rdi_val));
+    goto L_0x67b4c7a;
 
     // 0x67b4c7a..0x67b4c86: basic block 25
     // 0x67b4c7a  xor r14d,r14d
@@ -532,7 +713,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x440) == *(ret@67b47ff+0x440) goto L_0x67b4c86
     // [open] translate statements for this block
     L_0x67b4c7a:;
-    /* translated */ (void)0;
+    r14_ptr = nullptr;
+    if (reinterpret_cast<std::uintptr_t>(rbx) != rsi->f440) {
+        goto L_0x67b4c43;
+    } else {
+        goto L_0x67b4c86;
+    }
 
     // 0x67b4c86..0x67b4c96: basic block 26
     // 0x67b4c86  mov rdx,[rsi+0x438]
@@ -542,7 +728,9 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4c96
     // [open] translate statements for this block
     L_0x67b4c86:;
-    /* translated */ (void)0;
+    old_len = reinterpret_cast<std::uintptr_t>(rbx) - rsi->f438;
+    rbx = reinterpret_cast<void*>(old_len);
+    goto L_0x67b4c96;
 
     // 0x67b4c96..0x67b4ca7: basic block 27
     // 0x67b4c96  call 0xEEC6DE0
@@ -553,7 +741,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x438) != 0 goto L_0x67b4ca7
     // [open] translate statements for this block
     L_0x67b4c96:;
-    /* translated */ (void)0;
+    sub_eec6de0(r14_ptr, reinterpret_cast<void*>(rsi->f438), reinterpret_cast<std::uintptr_t>(rbx));
+    if (rsi->f438 == 0) {
+        goto L_0x67b4cdb;
+    } else {
+        goto L_0x67b4ca7;
+    }
 
     // 0x67b4ca7..0x67b4cba: basic block 28
     // 0x67b4ca7  mov rdx,[rsi+0x448]
@@ -564,7 +757,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if (*(ret@67b47ff+0x448) - *(ret@67b47ff+0x438)) >=u 0x1000 goto L_0x67b4cba
     // [open] translate statements for this block
     L_0x67b4ca7:;
-    /* translated */ (void)0;
+    capacity = rsi->f448 - rsi->f438;
+    if (capacity < 0x1000) {
+        goto L_0x67b4cd6;
+    } else {
+        goto L_0x67b4cba;
+    }
 
     // 0x67b4cba..0x67b4ccf: basic block 29
     // 0x67b4cba  mov rax,[rcx-8]
@@ -576,7 +774,14 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if (*(ret@67b47ff+0x438)-0x8 - *(*(ret@67b47ff+0x438)-0x8)) <u 0x20 goto L_0x67b4ccf
     // [open] translate statements for this block
     L_0x67b4cba:;
-    /* translated */ (void)0;
+    old_base = rsi->f438;
+    alloc_header = *reinterpret_cast<std::uintptr_t*>(old_base - 8);
+    alloc_base = old_base - 8 - alloc_header;
+    if (alloc_base >= 0x20) {
+        goto L_0x67b4dc5;
+    } else {
+        goto L_0x67b4ccf;
+    }
 
     // 0x67b4ccf..0x67b4cd6: basic block 30
     // 0x67b4ccf  add rdx,0x27
@@ -584,14 +789,17 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4cd6
     // [open] translate statements for this block
     L_0x67b4ccf:;
-    /* translated */ (void)0;
+    free_size = capacity + 0x27;
+    free_header = alloc_header;
+    goto L_0x67b4cd6;
 
     // 0x67b4cd6..0x67b4cdb: basic block 31
     // 0x67b4cd6  call 0xE935700
     // -> if fallthrough goto L_0x67b4cdb
     // [open] translate statements for this block
     L_0x67b4cd6:;
-    /* translated */ (void)0;
+    sub_e935700(reinterpret_cast<void*>(old_base - 8), reinterpret_cast<void*>(free_size));
+    goto L_0x67b4cdb;
 
     // 0x67b4cdb..0x67b4cfa: basic block 32
     // 0x67b4cdb  mov [rsi+0x438],r14
@@ -603,7 +811,11 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4cfa
     // [open] translate statements for this block
     L_0x67b4cdb:;
-    /* translated */ (void)0;
+    rsi->f438 = reinterpret_cast<std::uintptr_t>(r14_ptr);
+    rsi->f440 = r12 + reinterpret_cast<std::uintptr_t>(r14_ptr);
+    rsi->f448 = rdi_val + reinterpret_cast<std::uintptr_t>(r14_ptr);
+    flag = static_cast<std::uint8_t>(0);
+    goto L_0x67b4cfa;
 
     // 0x67b4cfa..0x67b4d52: basic block 33
     // 0x67b4cfa  mov rcx,[0x1233E1B0]
@@ -630,7 +842,23 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if *(ret@67b47ff+0x8) != *(ret@67b47ff+0x10) goto L_0x67b4d52
     // [open] translate statements for this block
     L_0x67b4cfa:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    // local qword at rbp-0x50 = 0x800002007009
+    static volatile std::uint64_t pat = 0x800002007009ULL;
+    (void)pat;
+    i_1e = static_cast<std::int16_t>(~static_cast<std::uint32_t>(rsi->f438) + static_cast<std::uint32_t>(rsi->f440));
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, 0x4A);
+    flag = 0;
+    rax_val = rsi->f8;
+    if (rax_val == rsi->f10) {
+        goto L_0x67b4d6e;
+    } else {
+        goto L_0x67b4d52;
+    }
 
     // 0x67b4d52..0x67b4d6e: basic block 34
     // 0x67b4d52  lea rdx,[rbp-0x50]
@@ -642,7 +870,9 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4d7e
     // [open] translate statements for this block
     L_0x67b4d52:;
-    /* translated */ (void)0;
+    sub_eec6ec0(rax_val, 0, 0xC8);
+    rsi->f8 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rsi->f8) + 0xC8);
+    goto L_0x67b4d7e;
 
     // 0x67b4d6e..0x67b4d7e: basic block 35
     // 0x67b4d6e  lea r8,[rbp-0x50]
@@ -653,7 +883,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4d7e
     // [open] translate statements for this block
     L_0x67b4d6e:;
-    /* translated */ (void)0;
+    sub_5aba6d0(rsi, rax_val, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&flag) - 0x50));
+    goto L_0x67b4d7e;
 
     // 0x67b4d7e..0x67b4dab: basic block 36
     // 0x67b4d7e  mov rcx,[0x1233E1B0]
@@ -675,7 +906,10 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0x67b4d7e:;
-    /* translated */ (void)0;
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
+    return reinterpret_cast<uintptr_t>(rsi);
 
     // 0x67b4dab..0x67b4db9: basic block 37
     // 0x67b4dab  mov rcx,r15
@@ -685,7 +919,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if jmp goto L_0x67b4c00
     // [open] translate statements for this block
     L_0x67b4dab:;
-    /* translated */ (void)0;
+    sub_9bc830(reinterpret_cast<void*>(r15));
+    goto L_0x67b4c00;
 
     // 0x67b4db9..0x67b4dbf: basic block 38
     // 0x67b4db9  call 0x75B60
@@ -693,7 +928,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4dbf
     // [open] translate statements for this block
     L_0x67b4db9:;
-    /* translated */ (void)0;
+    sub_75b60();
+    goto L_0x67b4dbf;
 
     // 0x67b4dbf..0x67b4dc5: basic block 39
     // 0x67b4dbf  call 0x75740
@@ -701,7 +937,8 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> if fallthrough goto L_0x67b4dc5
     // [open] translate statements for this block
     L_0x67b4dbf:;
-    /* translated */ (void)0;
+    sub_75740();
+    goto L_0x67b4dc5;
 
     // 0x67b4dc5..0x67b4ddf: basic block 40
     // 0x67b4dc5  mov qword ptr [rsp+0x20],0
@@ -714,8 +951,12 @@ uintptr_t sub_67b47d0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6
     // -> (fall-through / ret / end)
     // [open] translate statements for this block
     L_0x67b4dc5:;
-    /* translated */ (void)0;
-
+    using FnFreeThunk = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+    auto* freeThunk = *reinterpret_cast<FnFreeThunk*>(native::imageBase() + 0xF9A8C78);
+    if (freeThunk) {
+        freeThunk(0, 0, 0, 0);
+    }
+    __debugbreak();
     return reinterpret_cast<uintptr_t>(rsi);
 }
 

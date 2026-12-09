@@ -1,4 +1,5 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
+#include "sub_c273420.h"
 // CHUNK 0xc2760cb..0xc2778cb
 
 #include "sub_c273420_chunk2.h"
@@ -327,4 +328,23 @@ void chunk_c273420_c02(ChunkState_c2760cb& state) {
     return;
 }
 
+} // namespace native::dragon
+
+namespace native::dragon {
+void step_c273420_c02(ChunkStateBase& io) {
+    ChunkState_c2760cb s{};
+    s.rbp = io.rbp;
+    s.rax = io.rax; s.rbx = io.rbx; s.rcx = io.rcx; s.rdx = io.rdx;
+    s.rsi = io.rsi; s.rdi = io.rdi; s.r8 = io.r8; s.r9 = io.r9;
+    s.r10 = io.r10; s.r11 = io.r11; s.r12 = io.r12; s.r13 = io.r13;
+    s.r14 = io.r14; s.r15 = io.r15;
+    s.resume_rva = io.resume_rva;
+    chunk_c273420_c02(s);
+    io.rbp = s.rbp;
+    io.rax = s.rax; io.rbx = s.rbx; io.rcx = s.rcx; io.rdx = s.rdx;
+    io.rsi = s.rsi; io.rdi = s.rdi; io.r8 = s.r8; io.r9 = s.r9;
+    io.r10 = s.r10; io.r11 = s.r11; io.r12 = s.r12; io.r13 = s.r13;
+    io.r14 = s.r14; io.r15 = s.r15;
+    io.resume_rva = s.resume_rva;
+}
 } // namespace native::dragon

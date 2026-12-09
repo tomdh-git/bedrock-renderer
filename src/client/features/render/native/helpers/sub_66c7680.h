@@ -18,7 +18,7 @@ namespace native::helpers {
 struct sub_66c7680_rcx {
     std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x66c770e:R)
     std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
-    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0x66c7a5f:R, 0x66c8357:R)
+    std::uint64_t f10;   // // +0x10: std::uint64_t R (proven 8-byte: used as base of pointer arithmetic at 0x66c8357/0x66c7a5f)
 };
 #pragma pack(pop)
 

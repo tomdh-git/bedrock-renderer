@@ -652,9 +652,6 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 // Verbatim instruction quotes for chunk 0xe852f63..0xe854210 (machine-verified).
 // First instruction: 0xe852f63  add [rax-0x74B7FFF5],al
 // Last instruction:  0xe85420b  mov [rsp+0x20],r8
-0xe852f63  add [rax-0x74B7FFF5],al
-0xe852f69  add byte ptr [rax],0x80
-0xe852f6c  or eax,[rax]
 0xe852f6e  mov rax,[rax+0xB8000]
 0xe852f75  mov rax,[rax+0xB8000]
 0xe852f7c  mov rax,[rax+0xB8000]
@@ -875,9 +872,9 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe8533b2  not eax
 0xe8533b4  test al,7
 0xe8533b6  je short 0xE8533D3
-0xe8533b8  inc edx
-0xe8533ba  and edx,7
-0xe8533bd  nop [rax]
+0xe853838  inc edx
+0xe85383a  and edx,7
+0xe85383d  nop [rax]
 0xe8533c0  add rcx,0xFFFFFFFFFFF48000
 0xe8533c7  mov r8,[r8+0xB8000]
 0xe8533ce  dec rdx
@@ -1077,7 +1074,7 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853793  mov [rbp+0x9E0],rcx
 0xe85379a  mov qword ptr [rbp+0x9E8],0x6E
 0xe8537a5  mov dword ptr [rbp+0x9F0],0
-0xe8537af  movzx r14,word ptr [r14+0x50A]
+0xe8537af  movzx r14d,word ptr [r14+0x50A]
 0xe8537b7  mov rcx,r15
 0xe8537ba  mov rdx,r14
 0xe8537bd  call 0xE83ABB0
@@ -1132,16 +1129,17 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe8538ab  jmp short 0xE8538B3
 0xe8538ad  add r9,r15
 0xe8538b0  mov rcx,r9
-0xe8538b3  mov [rbp+0x9F8],rcx
-0xe8538ba  mov qword ptr [rbp+0xA00],0x6F
-0xe8538c5  mov dword ptr [rbp+0xA08],0
+0xe8538b3  lea rbx,[rsi+0x4165928]
+0xe8538ba  mov [rbp+0x9F8],rcx
+0xe8538c1  mov qword ptr [rbp+0xA00],0x6F
+0xe8538cc  mov dword ptr [rbp+0xA08],0
 0xe8538d6  xor r14d,r14d
 0xe8538d9  mov r15,0xD37A6F4DE9BD37A7
 0xe8538e3  mov r12,0x1642C8590B21642D
 0xe8538ed  mov r13d,0xFFFF
 0xe8538f3  jmp short 0xE853940
 0xe853900  mov r9d,[rsi+0x415E654]
-0xe853907  add r9,rcx
+0xe853907  imul r9d,eax
 0xe85390e  mov rcx,[rsi+0x408]
 0xe853915  mov rdx,[rdi]
 0xe853918  add rdi,0x40
@@ -1156,7 +1154,68 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853948  mov r9d,[rbp+r14+0x360]
 0xe853950  test r9d,r9d
 0xe853953  je short 0xE853980
-... (page-walk index computation 0xe853955..0xe853a3d) ...
+0xe853955  mov rax,rdi
+0xe853958  sub rax,rbx
+0xe85395b  mov ecx,eax
+0xe85395d  shr ecx,3
+0xe853960  imul ecx,0x37A7
+0xe853966  cmp rax,0x508
+0xe85396c  cmovae ecx,r13d
+0xe853970  test rax,rax
+0xe853973  cmovs ecx,r13d
+0xe853977  jmp 0xE853A41
+0xe85397c  nop [rax]
+0xe853980  mov rcx,rdi
+0xe853983  lea rax,[rsi+0xBDE178]
+0xe85398a  sub rcx,rax
+0xe85398d  sar rcx,3
+0xe853991  mov r10,[rsi+0xC96180]
+0xe853998  mov rax,r10
+0xe85399b  shr rax,3
+0xe85399f  mul r12
+0xe8539a2  imul rcx,r15
+0xe8539a6  shr rdx,1
+0xe8539a9  cmp rcx,0xFFF
+0xe8539b0  ja short 0xE8539BB
+0xe8539b2  cmp rcx,rdx
+0xe8539b5  cmovae rcx,rdx
+0xe8539b9  jmp short 0xE853A3A
+0xe8539bb  mov rcx,rdx
+0xe8539be  cmp r10,0xB80B8
+0xe8539c5  jb short 0xE853A3A
+0xe8539c7  mov rcx,[rsi+0xC96178]
+0xe8539ce  test rcx,rcx
+0xe8539d1  je short 0xE853A17
+0xe8539d3  mov rax,[rcx+0x10]
+0xe8539d7  test rax,rax
+0xe8539da  je short 0xE853A17
+0xe8539dc  mov rcx,[rcx]
+0xe8539df  test rcx,rcx
+0xe8539e2  je short 0xE853A12
+0xe8539e4  xor r11d,r11d
+0xe8539e7  nop [rax+rax]
+0xe8539f0  mov r8,rdi
+0xe8539f3  sub r8,rcx
+0xe8539f6  cmp r8,0xB8000
+0xe8539fd  jb 0xE853AA1
+0xe853a03  inc r11d
+0xe853a06  mov rcx,[rcx+0xB8000]
+0xe853a0d  test rcx,rcx
+0xe853a10  jne short 0xE8539F0
+0xe853a12  mov r10,rdx
+0xe853a15  jmp short 0xE853A1C
+0xe853a17  mov r10,rdx
+0xe853a1a  xor eax,eax
+0xe853a1c  shr rax,3
+0xe853a20  mul r12
+0xe853a23  mov rcx,rdx
+0xe853a26  shr rcx,1
+0xe853a29  add rcx,0x1000
+0xe853a30  mov rdx,r10
+0xe853a33  cmp rcx,r10
+0xe853a36  cmovae rcx,r10
+0xe853a3a  cmp rcx,rdx
+0xe853a3d  cmovae ecx,r13d
 0xe853a41  mov eax,[rbp+r14+0x35C]
 0xe853a49  add eax,[rbp+r14+0x358]
 0xe853a51  mov edx,eax
@@ -1168,7 +1227,12 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853a6d  mov rcx,[rsi+0x415E670]
 0xe853a74  test rcx,rcx
 0xe853a77  jne 0xE853900
-0xe853a7d..0xe853a9c  recompute rcx, jmp 0xE853907
+0xe853a7d  mov r9d,[rsi+0x415E654]
+0xe853a84  mov ecx,[rsi+0x415E640]
+0xe853a8a  imul ecx,r9d
+0xe853a8e  imul ecx,[rsi+0x415E64C]
+0xe853a95  add rcx,[rsi+0x415E660]
+0xe853a9c  jmp 0xE853907
 0xe853ac4  mov dword ptr [rsp+0x30],0
 0xe853acc  mov qword ptr [rsp+0x28],0
 0xe853ad5  mov dword ptr [rsp+0x20],5
@@ -1183,7 +1247,11 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853b03  je short 0xE853B0D
 0xe853b05  mov ecx,[rsi+0x415E654]
 0xe853b0b  jmp short 0xE853B2A
-0xe853b0d..0xe853b23  recompute rax
+0xe853b0d  mov ecx,[rsi+0x415E654]
+0xe853b13  mov eax,[rsi+0x415E640]
+0xe853b19  imul eax,ecx
+0xe853b1c  imul eax,[rsi+0x415E64C]
+0xe853b23  add rax,[rsi+0x415E660]
 0xe853b2a  imul r9d,ecx,0x43
 0xe853b2e  add r9,rax
 0xe853b31  mov rcx,[rsi+0x408]
@@ -1202,15 +1270,57 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853b72  add rax,0x436EC10
 0xe853b78  mov [rbp+0x350],rax
 0xe853b7f  mov dword ptr [rbp+0x358],0x31
-0xe853b89..0xe853bf7  five more (ptr,0x32/0x33/0x53/0x67/0x68)
+0xe853b89  lea rax,[rsi+0x418E8C8]
+0xe853b90  mov [rbp+0x360],rax
+0xe853b97  mov dword ptr [rbp+0x368],0x32
+0xe853ba1  lea rax,[rsi+0x418E940]
+0xe853ba8  mov [rbp+0x370],rax
+0xe853baf  mov dword ptr [rbp+0x378],0x33
+0xe853bb9  lea rax,[rsi+0x418EA30]
+0xe853bc0  mov [rbp+0x380],rax
+0xe853bc7  mov dword ptr [rbp+0x388],0x53
+0xe853bd1  lea rax,[rsi+0x418EAA8]
+0xe853bd8  mov [rbp+0x390],rax
+0xe853bdf  mov dword ptr [rbp+0x398],0x67
+0xe853be9  lea rax,[rsi+0x418EB20]
+0xe853bf0  mov [rbp+0x3A0],rax
+0xe853bf7  mov dword ptr [rbp+0x3A8],0x68
 0xe853c01  xor edi,edi
 0xe853c03  cmp rdi,0x60
 0xe853c07  je 0xE853C8C
-0xe853c10..0xe853c7b  compute r9, call [0xF99FFA0] (vtable[0x90])
+0xe853c10  mov rax,[rsi+0x415E670]
+0xe853c17  test rax,rax
+0xe853c1a  je short 0xE853C30
+0xe853c1c  mov r9d,[rsi+0x415E654]
+0xe853c23  jmp short 0xE853C4F
+0xe853c25  nop [rax+rax]
+0xe853c30  mov r9d,[rsi+0x415E654]
+0xe853c37  mov eax,[rsi+0x415E640]
+0xe853c3d  imul eax,r9d
+0xe853c41  imul eax,[rsi+0x415E64C]
+0xe853c48  add rax,[rsi+0x415E660]
+0xe853c4f  imul r9d,[rbp+rdi+0x358]
+0xe853c58  add r9,rax
+0xe853c5b  mov rcx,[rsi+0x408]
+0xe853c62  mov r8,[rbp+rdi+0x350]
+0xe853c6a  mov rdx,[r8]
+0xe853c6d  add r8,8
+0xe853c71  mov rax,[rcx]
+0xe853c74  mov rax,[rax+0x90]
+0xe853c7b  call qword ptr [0xF99FFA0]
 0xe853c82  add rdi,0x10
 0xe853c86  cmp rdi,0x60
 0xe853c8a  jne short 0xE853C10
-0xe853c8c..0xe853cb6  compute rcx/rax
+0xe853c8c  mov rax,[rsi+0x415E670]
+0xe853c93  test rax,rax
+0xe853c96  je short 0xE853CA0
+0xe853c98  mov ecx,[rsi+0x415E654]
+0xe853c9e  jmp short 0xE853CBD
+0xe853ca0  mov ecx,[rsi+0x415E654]
+0xe853ca6  mov eax,[rsi+0x415E640]
+0xe853cac  imul eax,ecx
+0xe853caf  imul eax,[rsi+0x415E64C]
+0xe853cb6  add rax,[rsi+0x415E660]
 0xe853cbd  shl ecx,4
 0xe853cc0  lea r9d,[rcx+rcx*2]
 0xe853cc4  add r9,rax
@@ -1223,7 +1333,16 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853ce7  mov rax,[rax+0x90]
 0xe853cee  xor edx,edx
 0xe853cf0  call qword ptr [0xF99FFA0]
-0xe853cf7..0xe853d28  compute rcx/rax
+0xe853cf7  mov rax,[rsi+0x415E670]
+0xe853cfe  test rax,rax
+0xe853d01  je short 0xE853D0B
+0xe853d03  mov ecx,[rsi+0x415E654]
+0xe853d09  jmp short 0xE853D28
+0xe853d0b  mov ecx,[rsi+0x415E654]
+0xe853d11  mov eax,[rsi+0x415E640]
+0xe853d17  imul eax,ecx
+0xe853d1a  imul eax,[rsi+0x415E64C]
+0xe853d21  add rax,[rsi+0x415E660]
 0xe853d28  imul r8d,ecx,0x91
 0xe853d2f  add r8,rax
 0xe853d32  mov rcx,[rsi+0x408]
@@ -1235,16 +1354,54 @@ LIFT_FN(sub_e84e210_chunk_c04, "RendererContextD3D12::RTX_slot_64 chunk c04 (0xe
 0xe853d58  mov [rsp+0x20],r8
 0xe853d5d  xor r8d,r8d
 0xe853d60  call r10
-0xe853d64..0xe853dcd  vtable[0x98] call, constant 0x92.
+0xe853d64  mov rax,[rsi+0x415E670]
+0xe853d6b  test rax,rax
+0xe853d6e  je short 0xE853D78
+0xe853d70  mov ecx,[rsi+0x415E654]
+0xe853d76  jmp short 0xE853D95
+0xe853d78  mov ecx,[rsi+0x415E654]
+0xe853d7e  mov eax,[rsi+0x415E640]
+0xe853d84  imul eax,ecx
+0xe853d87  imul eax,[rsi+0x415E64C]
+0xe853d8e  add rax,[rsi+0x415E660]
+0xe853d95  imul r8d,ecx,0x92
+0xe853d9c  add r8,rax
+0xe853d9f  mov rcx,[rsi+0x408]
+0xe853da6  lea r9,[rsi+0x4165B00]
+0xe853dad  mov rdx,[rsi+0x4165A98]
+0xe853db4  mov rax,[rcx]
+0xe853db7  mov rax,[rax+0x98]
 0xe853dbe  mov r10,[0xF99FFA0]
+0xe853dc5  mov [rsp+0x20],r8
+0xe853dca  xor r8d,r8d
+0xe853dcd  call r10
 0xe853e2b  mov r10,[0xF99FFA0]
+0xe853e32  mov [rsp+0x20],r8
+0xe853e37  xor r8d,r8d
+0xe853e3a  call r10
 0xe853ea2  mov r10,[0xF99FFA0]
+0xe853ea9  mov [rsp+0x20],r8
+0xe853eae  xor r8d,r8d
+0xe853eb1  call r10
 0xe853f34  mov r10,[0xF99FFA0]
+0xe853f3b  mov [rsp+0x20],r8
+0xe853f40  xor r8d,r8d
+0xe853f43  call r10
 0xe853fa8  mov r10,[0xF99FFA0]
+0xe853faf  mov [rsp+0x20],r8
+0xe853fb4  xor r8d,r8d
+0xe853fb7  call r10
 0xe854045  mov r10,[0xF99FFA0]
+0xe85404c  mov [rsp+0x20],r8
+0xe854051  xor r8d,r8d
+0xe854054  call r10
 0xe8540d5  call qword ptr [0xF99FFA0]
 0xe854136  mov r10,[0xF99FFA0]
+0xe85413d  mov [rsp+0x20],r8
+0xe854142  xor r8d,r8d
+0xe854145  call r10
 0xe8541a3  call qword ptr [0xF99FFA0]
 0xe854204  mov r10,[0xF99FFA0]
+0xe85420b  mov [rsp+0x20],r8
 0xe85420b  mov [rsp+0x20],r8
 #endif

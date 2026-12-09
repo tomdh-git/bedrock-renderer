@@ -24,11 +24,14 @@ static_assert(offsetof(sub_e80ee80_rcx, f18) == 0x18, "sub_0xe80ee80 rcx+0x18 fi
 0xe80ef43  call 0xE81A0C0
 #endif
 
-namespace native {
-extern "C" void sub_e80ecb0(void* manager, std::uint32_t timeout);
-} // namespace native
-
-extern "C" void sub_e81a0c0(void* rcx);
+namespace {
+inline void sub_e80ecb0_boundary(void* manager, std::uint32_t timeout) {
+    native::Boundary<void, void*, std::uint32_t>{"sub_e80ecb0"}(manager, timeout);
+}
+inline void sub_e81a0c0_boundary(void* rcx) {
+    native::Boundary<void, void*>{"sub_e81a0c0"}(rcx);
+}
+} // namespace
 
 void sub_e80ee80(void* self, std::uint32_t flags) {
     auto* const s = static_cast<sub_e80ee80_rcx*>(self);
@@ -47,13 +50,13 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
         reinterpret_cast<std::uint8_t*>(self) + 0xCC9268);
 
     // mov rcx,rdi; mov edx,0xFFFFFFFF; call 0xE80ECB0 -> sub_e80ecb0(manager, 0xFFFFFFFF)
-    native::sub_e80ecb0(manager, 0xFFFFFFFFu);
+    sub_e80ecb0_boundary(manager, 0xFFFFFFFFu);
 
     // mov qword ptr [rsi+0x19F58],0 -> s->f19f58 = 0
     s->f19f58 = 0;
 
     // mov rcx,rdi; mov edx,0xFFFFFFFF; call 0xE80ECB0 -> sub_e80ecb0(manager, 0xFFFFFFFF)
-    native::sub_e80ecb0(manager, 0xFFFFFFFFu);
+    sub_e80ecb0_boundary(manager, 0xFFFFFFFFu);
 
     // 0xe80eece..0xe80ef0a:
     //   test bl,bl; je -> if (flags & 0xFF) == 0 goto 0xE80EF0A
@@ -66,12 +69,16 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
             //   body: obj = s->f18[idx]; if obj != null: vtable[2](obj); s->f18[idx] = 0
             //   idx++; if idx != count goto body
             for (std::uint32_t idx = 0; idx != count; ++idx) {
-                void* obj = s->f18[idx];
+                // The pending-object array lives at self+0x18 (f18 is the first
+                // element, a void* field - not a pointer to an array). The
+                // original reads [rsi+rbx*8+0x18], i.e. self+0x18+idx*8.
+                void* const objSlot = reinterpret_cast<std::uint8_t*>(self) + 0x18 + idx * 8;
+                void* obj = *reinterpret_cast<void**>(objSlot);
                 if (obj != nullptr) {
                     void* const objVt = *reinterpret_cast<void***>(obj);
                     void* const objTarget = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(objVt) + 0x10);
                     reinterpret_cast<void(*)(void*)>(objTarget)(obj);
-                    s->f18[idx] = nullptr;
+                    *reinterpret_cast<void**>(objSlot) = nullptr;
                 }
             }
         }
@@ -97,7 +104,7 @@ void sub_e80ee80(void* self, std::uint32_t flags) {
     void* const end = s->f19f68;
     while (cur != end) {
         void* target = *reinterpret_cast<void**>(cur);
-        sub_e81a0c0(target);
+        sub_e81a0c0_boundary(target);
         cur = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(cur) + 8);
     }
 }

@@ -284,6 +284,9 @@ static_assert(sizeof(sub_67bdb70_rsp) >= 0x81, "sub_0x67bdb70 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x67bdb70  push rbp; 0x67bdb71  push r15; 0x67bdb73  push r14; 0x67bdb75  push r13
-uintptr_t sub_67bdb70(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// RCX = ThreadLocalObject (a0); RDX = 0x38-byte refcounted element source (a1);
+// R8 = 0x88-byte element source (a2); R9 = 0x58-byte material record (a3); then five
+// caller stack arguments: a4 (0x58 record), a5 (u16), a6 (u32), a7 (DrawItem), a8 (u16).
+uintptr_t sub_67bdb70(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8);
 
 } // namespace native::helpers

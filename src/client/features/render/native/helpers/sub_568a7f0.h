@@ -89,9 +89,9 @@ struct sub_568a7f0_rbp {
     std::uint64_t f18;
     std::uint64_t f20;
     std::uint64_t f28;
-    std::uint8_t f30;
-    std::uint8_t pad0x31[0x7f];
-    void* fb0;
+    double f30;                     // +0x30 (0x568a80b movapd [rbp+0x30],xmm6 / restore)
+    std::uint8_t pad0x38[0x78];
+    void* fb0;                      // +0xb0 (0x568a97f rdx=[rbp+0xB0])
 };
 #pragma pack(pop)
 
@@ -178,9 +178,9 @@ static_assert(offsetof(sub_568a7f0_rsp, f80) == 0x80, "sub_0x568a7f0 rsp+0x80 fi
 static_assert(sizeof(sub_568a7f0_rsp) >= 0x81, "sub_0x568a7f0 rsp sizeof lower bound");
 
 // Signature (x64 Microsoft ABI):
-//   rcx = self, rdx = source, r8 = frame_nodes, r9 = description
-//   [rsp+0x28] = camera
-// Returns output pointer
-uintptr_t sub_568a7f0(void* self, void* source, void* frame_nodes, void* description, void* camera);
+//   rcx = output, rdx = source, r8 = frame_nodes, r9 = description, [rsp+0x28] = camera
+//   [rsp+0x28] camera is read through [rbp+0xB0] after lea rbp,[rsp+0x80] => rbp+0x30 = rsp+0x28.
+// Returns output pointer as uintptr_t
+uintptr_t sub_568a7f0(void* output, void* source, void* frame_nodes, void* description, void* camera);
 
 } // namespace native::helpers

@@ -21,6 +21,9 @@ static_assert(sizeof(ChunkState_c00) == 0x28, "sky_probe_deferred_shading_c00: c
 
 // Forward declarations for callees in lift set (called via native symbol)
 extern "C" void sub_ab49c0(void* rcx, void* rdx);
+extern "C" void sub_bc56990(void* rcx, void* rdx, void* r8, void* r9);
+extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8);
+extern "C" void sub_e869ff0(void* rcx, void* rdx);
 extern "C" void sub_566a450(void* rcx, void* rdx, void* r8, void* r9);
 extern "C" void sub_5667fe0(void* rcx, void* rdx, uint32_t r8d, uint32_t r9d);
 extern "C" void sub_5698290(void* rcx, void* rdx);

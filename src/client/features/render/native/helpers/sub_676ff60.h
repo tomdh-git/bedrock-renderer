@@ -232,9 +232,9 @@ void sub_e869ff0(void* dst, void* src);
 void* sub_eec6ec0(void* dst, const void* src, std::uintptr_t n);
 
 void sub_5aba6d0(void* frame, void* oldEnd, void* tagCookie);
-void sub_1ef6f90(void* base, void* value);
+void sub_1ef6f90(void* base, void* cursor, void* value);
 void sub_6764990(void* dst, void* src);
-void sub_6765870(void* pool, void* value);
+void sub_6765870(void* pool, void* cursor, void* value);
 
 // Indirect calls through data slot 0xF99FFA0 resolve to sub_eea6040 (the game's
 // alloc-thunk dispatcher). Each is called as reinterpret_cast<Fn>(rax)(args)
@@ -242,8 +242,8 @@ void sub_6765870(void* pool, void* value);
 using AllocThunkFn = void* (__cdecl*)(void*, std::uintptr_t);
 
 // Signature (x64 Microsoft ABI): RCX = self, RDX = a2, R8 = a3, R9 = a4.
-// The function reads [rbp+0xD0..0xF0] which correspond to 5th-8th stack
-// parameters (shadow space + args).
-void* sub_676ff60(void* self, void* a2, void* a3, void* a4);
+// The function reads [rbp+0xD0..0xF0] which correspond to stack parameters
+// a5..a9 (5th through 9th arguments).
+void* sub_676ff60(void* self, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8, void* a9);
 
 } // namespace native::helpers

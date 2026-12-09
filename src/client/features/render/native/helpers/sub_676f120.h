@@ -254,8 +254,8 @@ uintptr_t sub_6762270(void* a0, void* a1);           // 0x6762270 lifted (pool+0
 uintptr_t sub_6760710(void* a0, void* a1, void* a2); // 0x6760710 lifted
 void* sub_6760a80(void* a0, void* a1, void* a2);     // 0x6760A80 lifted
 void sub_6760e60(void* a0, void* a1);                // 0x6760E60 lifted
-void* sub_1ef6f90(void* a0, void* a1);               // 0x1EF6F90 boundary=stl
-void* sub_1770a70(void* a0, void* a1);               // 0x1770A70 boundary=stl
+void* sub_1ef6f90(void* a0, void* a1, void* a2);     // 0x1EF6F90 boundary=stl
+void* sub_1770a70(void* a0, void* a1, void* a2);     // 0x1770A70 boundary=stl
 void sub_e869ff0(void* a0, void* a1);                // 0xE869FF0 lifted (field copy)
 void sub_eec6ec0(void* a0, void* a1, std::uint32_t a2); // 0xEEC6EC0 lifted (memcpy thunk)
 

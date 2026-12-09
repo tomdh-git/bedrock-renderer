@@ -10,15 +10,18 @@
 #include "client/features/render/native/helpers/sub_a78940.h"
 #include "client/features/render/native/helpers/sub_6753660.h"
 #include "client/features/render/native/helpers/sub_bc09250.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/bgfx/sub_bc7b3a0.h"
 #include "client/features/render/native/bgfx/sub_bc7b7d0.h"
 
-namespace native {
-void* sub_e935700(void* a0);
-}
+// sub_bc09b10 is not in the lift set; declared at global scope per the listing's
+// register setup (rcx, rdx, r8, r9 and one stack argument).
+extern "C" void* sub_bc09b10(void* a1, void* a2, void* a3, void* a4, void* a5);
 
 namespace native::helpers {
 
+// Layout checks: offsetof static_asserts for every lifted struct live in
+// sub_bb6a1a0.h.
 LIFT_FN(sub_bb6a1a0, "sub_bb6a1a0", 0xbb6a1a0, sub_bb6a1a0, nullptr);
 
 // Verbatim call instructions from the disassembly of [0xbb6a1a0, 0xbb6a9ea) (rdis `fn` output).
@@ -548,10 +551,8 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     L_0xbb6a5a6:;
     {
         *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x5000000001ULL;
-        typedef void* (*bc09250_fn)(void*, void*, void*);
-        v_rax = reinterpret_cast<std::uint64_t>(
-            reinterpret_cast<bc09250_fn>(&sub_bc09250)(
-                reinterpret_cast<void*>(v_r13), reinterpret_cast<void*>(v_r13), rbp - 0x50));
+        v_rax = reinterpret_cast<std::uint64_t>(sub_bc09250(
+            reinterpret_cast<void*>(v_r13), reinterpret_cast<void*>(v_r13), rbp - 0x50));
     }
     *reinterpret_cast<std::uint64_t*>(v_r12) = v_rsi;
     *reinterpret_cast<std::uint64_t*>(v_r12 + 8) = v_rax;
@@ -592,7 +593,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     v_r12 = *reinterpret_cast<std::uint64_t*>(rbp + 0x148);
     v_r13 = *reinterpret_cast<std::uint64_t*>(rbp + 0x150);
 
-    // 0xbb6a608..0xbb6a648: basic block 26
+        // 0xbb6a608..0xbb6a648: basic block 26
     // 0xbb6a608  mov dword ptr [rbp+0x12C],0x50
     // 0xbb6a612  mov [rbp+0x128],r14d
     // 0xbb6a619  mov rbx,[0x12ADE888]
@@ -610,13 +611,9 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     L_0xbb6a608:;
     *reinterpret_cast<std::uint32_t*>(rbp + 0x12C) = 0x50;
     *reinterpret_cast<std::uint32_t*>(rbp + 0x128) = static_cast<std::uint32_t>(v_r14);
-    v_rbx = *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADE888);
-    {
-        typedef void* (*bc09250_fn)(void*, void*, void*);
-        v_rax = reinterpret_cast<std::uint64_t>(
-            reinterpret_cast<bc09250_fn>(&sub_bc09250)(
-                reinterpret_cast<void*>(v_r13), reinterpret_cast<void*>(v_r13), rbp + 0x128));
-    }
+    v_rbx = native::gameData<std::uint64_t>(0x12ADE888);
+    v_rax = reinterpret_cast<std::uint64_t>(sub_bc09250(
+        reinterpret_cast<void*>(v_r13), reinterpret_cast<void*>(v_r13), rbp + 0x128));
     *reinterpret_cast<std::uint64_t*>(v_r12) = v_rbx;
     *reinterpret_cast<std::uint64_t*>(v_r12 + 8) = v_rax;
     if (*reinterpret_cast<std::uint64_t*>(v_rsi + 8) == *reinterpret_cast<std::uint64_t*>(v_rsi)) goto L_0xbb6a864;
@@ -782,8 +779,9 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
         *reinterpret_cast<float*>(rbp + 0xC0) = 1.0f;
         _mm_storeu_ps(reinterpret_cast<float*>(rbp + 0xC4), zero);
     }
-    native::Boundary<void, void*, void*, void*, void*, void*>("sub_bc09b10")(
-        reinterpret_cast<void*>(v_r13), rbp + 0x130, rbp - 0x50, rbp + 0x158,
+    sub_bc09b10(
+        reinterpret_cast<void*>(v_r13), reinterpret_cast<void*>(rbp + 0x130),
+        reinterpret_cast<void*>(rbp - 0x50), reinterpret_cast<void*>(rbp + 0x158),
         reinterpret_cast<void*>(v_r12));
     v_rax = *reinterpret_cast<std::uint64_t*>(rbp + 0x170);
     if (v_rax < 0x10) goto L_0xbb6a864;
@@ -829,8 +827,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // -> if fallthrough goto L_0xbb6a864
     L_0xbb6a85f:;
     {
-        typedef void* (*del_fn)(void*, std::uint64_t);
-        reinterpret_cast<del_fn>(&native::sub_e935700)(reinterpret_cast<void*>(v_rcx), v_rdx);
+        native::sub_e935700(v_rcx, v_rdx);
     }
     goto L_0xbb6a864;
 
@@ -862,7 +859,6 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // -> if fallthrough goto L_0xbb6a8b6
     L_0xbb6a8b1:;
     native::Boundary<void>("sub_78ed0")();
-    __assume(0);
 
     // 0xbb6a8b6..0xbb6a8cb: basic block 37
     // 0xbb6a8b6  mov ecx,0x20
@@ -874,7 +870,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     L_0xbb6a8b6:;
     v_rcx = 0x20;
     v_rdi = v_rax;
-    static_cast<void>(native::Boundary<void*, std::uint32_t>("sub_9bc830")(0x20));
+    native::Boundary<void, std::uint32_t>("sub_9bc830")(0x20);
     v_rax = v_rdi;
     goto L_0xbb6a696;
 
@@ -1059,10 +1055,10 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // 0xbb6a9e9  int3
     // -> (fall-through / ret / end)
     L_0xbb6a9d0:;
+    // 0xbb6a9e3 calls the invalid-parameter handler through its data slot and
+    // 0xbb6a9e9 ends the path with int3; the handler does not return.
     native::gameData<void(*)(void*, void*, void*, void*, void*)>(0xF9A8C78)(nullptr, nullptr, nullptr, nullptr, nullptr);
-    __assume(0);
-
-    return reinterpret_cast<void*>(v_r12);
+    return nullptr;
 }
 
 } // namespace native::helpers

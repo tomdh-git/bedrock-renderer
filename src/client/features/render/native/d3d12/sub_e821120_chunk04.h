@@ -180,31 +180,31 @@ void sub_e82d960(void* rdx, void* rcx, void* r8);
 // sub_e820500 - (0xe820500)
 void sub_e820500(void* rcx);
 // sub_e82de90 - (0xe82de90)
-void sub_e82de90(void* rcx);
+void sub_e82de90(void* rcx, void* rdx, void* r8);
 // sub_e835b50 - upload ring allocator (0xe835b50)
 void* sub_e835b50(void* ctx, uint64_t rdx);
 
 // Forward declarations for boundary functions (native_boundary.tsv)
 // sub_eec6ed0 - CRT memset (boundary, class=crt)
 void* sub_eec6ed0(void* dst, int c, size_t count);
-
+ 
 // Forward declarations for lift-in-boundary-table callees (forward-declare, not blocker)
 // sub_ebce390 - memcpy-like helper (0xebce390)
 void* sub_ebce390(void* dst, const void* src, size_t count);
 // sub_e935700 - (0xe935700)
 void sub_e935700(void* rcx);
-
-// BLOCKER (in NEITHER table) - unresolved call at e82533b
-// sub_ebd1560 - state check helper (0xebd1560) [UNRESOLVED]
-void sub_ebd1560(void* rcx);
-
-// Guard thunk [0xF99FFA0] -> the CFG guard target in RAX: call the vtable-slot target directly with same args
-// The call target is the pointer in RAX at the call site; call THAT pointer with the live args.
-
+ 
+// sub_ebd1560 - format predicate (0xebd1560): (fmtId - 0x55) u<= 7
+bool sub_ebd1560(std::uint8_t fmtId);
+ 
 // Continuation entry points for out-of-range jump targets (defined by sibling chunks)
-// 0xe823066 and 0xe82306e are sibling chunks c03/c05 exits
 void cont_0xe823066(ChunkState_e821120_c04* s);
 void cont_0xe82306e(ChunkState_e821120_c04* s);
+void cont_0xe825b0c(ChunkState_e821120_c04* s);
+void cont_0xe827c85(ChunkState_e821120_c04* s);
+void cont_0xe82d4c4(ChunkState_e821120_c04* s);
+void cont_0xe8270e2(ChunkState_e821120_c04* s);
+void cont_0xe827a11(ChunkState_e821120_c04* s);
 
 // Chunk 4 entry point
 static inline void chunk_e821120_c04_step(ChunkState_e821120_c04* state);

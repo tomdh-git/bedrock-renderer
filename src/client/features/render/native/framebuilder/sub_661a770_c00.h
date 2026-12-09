@@ -100,7 +100,6 @@ void* sub_e935700(void* rcx, void* rdx);
 void* sub_e935740(void* rcx);
 void* sub_e938cb0(void* rcx);
 void* sub_e938d70(void* rcx);
-void* sub_eea6040(void* rcx, void* rdx); // allocator via [0xF99FFA0]
 void* sub_9bc830(uintptr_t size);         // error handler
 void sub_75720();                         // UNRESOLVED - called in cold tail
 void* sub_1751bf0(void* rcx, void* rdx, void* r8, void* r9);
@@ -109,7 +108,7 @@ void* sub_1751590(void* rcx);
 void* sub_6632fd0(void* rcx, void* rdx, void* r8);
 } // namespace native
 
-static inline void sub_661a770_c00_step(ChunkState_661a770_c00& s, C00Entry entry);
+static inline uintptr_t sub_661a770_c00_step(ChunkState_661a770_c00& s, C00Entry entry);
 
 } // namespace framebuilder
 } // namespace native

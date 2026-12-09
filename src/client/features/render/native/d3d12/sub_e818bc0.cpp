@@ -274,7 +274,7 @@ extern "C" void sub_e818bc0(void* ctx, void* arg1) {
     fnB0(dev30, (void*)(uintptr_t)1, &stkE8);
 
     // 0xe818cb4..0xe818d16 : compute table address + stack arg block
-    void* tmp = *(void**)r12;
+    void* tmp = *(void**)((uint8_t*)r12 + 8);
     std::uint16_t w14 = *(std::uint16_t*)((uint8_t*)tmp + 0x14);
     uintptr_t tableAddr = (uintptr_t)w14 * 0x54ULL + (uintptr_t)r15 + kCtx_TextureTable;
     *(void**)((uint8_t*)&stk100 - 0x18) = (void*)tableAddr;
@@ -315,6 +315,7 @@ extern "C" void sub_e818bc0(void* ctx, void* arg1) {
     *(std::uint32_t*)((uint8_t*)&stk100 - 0x70) = 0;
     *(std::uint32_t*)((uint8_t*)&stk100 - 0x78) = 0;
     // 0xe818da6  call 0xEBCD8F0  (rcx=&vecArgs)
+    sub_ebcd8f0(&vecArgs, 0.0f, 0.0f, 0.0f);
 
     rbp = (uint8_t*)r15 + kCtx_ProgramTable;
     idx70 = *(std::uint16_t*)((uint8_t*)r12 + 0x6C);

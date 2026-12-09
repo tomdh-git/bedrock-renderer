@@ -5,12 +5,32 @@
 #include <cstdint>
 #include <cstddef>
 #include <intrin.h>
+#include <xmmintrin.h>
 
 static_assert(sizeof(void*) == 8);
 
 namespace native::helpers {
 
 LIFT_FN(sub_678f950, "sub_678f950", 0x678f950, sub_678f950, nullptr);
+
+void sub_6769ee0(void*, void*, void*);
+void* sub_5aba5c0(std::uint64_t);
+void sub_676a670(void*, void*, void*);
+void sub_6764990(void*, void*);
+void sub_6792160(void*, void*, void*, void*, void*);
+void sub_1ef6f90(void*, void*);
+void sub_e869ff0(void*, void*);
+void sub_6760710(void*, void*, void*);
+void sub_6760a80(void*, void*);
+void sub_6760e60(void*);
+void sub_675fb30(void*, void*);
+void sub_675f3b0(void*);
+void sub_e935700();
+void sub_78ed0();
+void sub_eec6ec0(void*, int, void*);
+void sub_5aba6d0(void*, void*, void*);
+void sub_6765870(void*, void*, void*);
+void sub_6792400(void*);
 
 // Verbatim call instructions from the disassembly of [0x678f950, 0x6790930) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -125,7 +145,20 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(a1) != 0 goto L_0x678f98f
     // [open] translate statements for this block
     L_0x678f950:;
-    (void)0; // translated block 0
+    std::uint8_t stack[0x3B0] = {};
+    std::uint8_t* rbp = stack + 0x50;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x2E0) = 0xFFFFFFFFFFFFFFFEULL;
+    void* rax; void* rdi; void* rsi; void* rdx;
+    void* r14; void* r8; void* r12; void* rax2; void* rbx; void* r13; void* r15;
+    void* rcx3; void** vtbl3; std::uint64_t rax3;
+    int al4; int cl4; int al5; int cl5;
+    void* rdx10; std::uint16_t ax10;
+    void* rcx11; void* rcx11b;
+    void* obj; void** vtbl; unsigned char al;
+    std::uint64_t idx;
+    void* rdx9; void* cap9;
+    rax = input; rdi = self; rsi = *reinterpret_cast<void**>(rbp + 0x350); rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(input));
+    if (rdx == nullptr) goto L_0x6790392;
 
     // 0x678f98f..0x678f99c: basic block 1
     // 0x678f98f  mov r14,r8
@@ -135,7 +168,8 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(a2) != 0x0 goto L_0x678f99c
     // [open] translate statements for this block
     L_0x678f98f:;
-    (void)0; // translated block 1
+    r14 = context;
+    if (*reinterpret_cast<void**>(context) == nullptr) goto L_0x6790392;
 
     // 0x678f99c..0x678f9d5: basic block 2
     // 0x678f99c  mov r8,[rax+8]
@@ -152,7 +186,14 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if ? != ? goto L_0x678f9d5
     // [open] translate statements for this block
     L_0x678f99c:;
-    (void)0; // translated block 2
+    r8 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(input) + 8);
+    *reinterpret_cast<std::uint32_t*>(stack + 0x20) = 0x41800000u;
+    sub_6769ee0(reinterpret_cast<void*>(rbp + 0x2B8), rdx, r8);
+    r12 = *reinterpret_cast<void**>(rbp + 0x2B8);
+    rax2 = *reinterpret_cast<void**>(rbp + 0x2C0);
+    rbx = r12;
+    *reinterpret_cast<void**>(rbp + 0x2D0) = rax2;
+    if (r12 == rax2) goto L_0x67902ff;
 
     // 0x678f9d5..0x678fa0b: basic block 3
     // 0x678f9d5  mov rcx,[r14]
@@ -171,7 +212,13 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if ? != -0x20 goto L_0x678fa0b
     // [open] translate statements for this block
     L_0x678f9d5:;
-    (void)0; // translated block 3
+    rcx3 = *reinterpret_cast<void**>(r14);
+    vtbl3 = *reinterpret_cast<void***>(rcx3);
+    reinterpret_cast<void(*)(void*, void*)>(vtbl3[9])(rcx3, reinterpret_cast<void*>(rbp + 0x190));
+    rbx = *reinterpret_cast<void**>(rbp + 0x2B8);
+    r13 = *reinterpret_cast<void**>(rbp + 0x2C0);
+    rax3 = reinterpret_cast<std::uint64_t>(r13) - reinterpret_cast<std::uint64_t>(rbx);
+    if (rax3 == 0xFFFFFFFFFFFFFFE0ULL) goto L_0x6790911;
 
     // 0x678fa0b..0x678fa1f: basic block 4
     // 0x678fa0b  test rbx,rbx
@@ -184,7 +231,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if (Or ?) != 0 goto L_0x678fa1f
     // [open] translate statements for this block
     L_0x678fa0b:;
-    (void)0; // translated block 4
+    al4 = (rbx != nullptr) ? 1 : 0;
+    cl4 = (r13 == nullptr) ? 1 : 0;
+    cl4 |= al4;
+    if (cl4 == 0) goto L_0x6790911;
 
     // 0x678fa1f..0x678fa33: basic block 5
     // 0x678fa1f  test rbx,rbx
@@ -197,7 +247,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if (Or ?) != 0 goto L_0x678fa33
     // [open] translate statements for this block
     L_0x678fa1f:;
-    (void)0; // translated block 5
+    al5 = (rbx != nullptr) ? 1 : 0;
+    cl5 = (r13 == rbx) ? 1 : 0;
+    cl5 |= al5;
+    if (cl5 == 0) goto L_0x6790911;
 
     // 0x678fa33..0x678fa57: basic block 6
     // 0x678fa33  lea rax,[rbp+0x298]
@@ -210,7 +263,9 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if ? != ? goto L_0x678fa57
     // [open] translate statements for this block
     L_0x678fa33:;
-    (void)0; // translated block 6
+    *reinterpret_cast<void**>(rbp + 0x288) = reinterpret_cast<void*>(rbp + 0x298);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x290) = 0x100000000ULL;
+    if (r13 == rbx) goto L_0x678fa88;
 
     // 0x678fa57..0x678fa70: basic block 7
     // 0x678fa57  lea r14,[rbp+0x288]
@@ -219,7 +274,8 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678fa70
     // [open] translate statements for this block
     L_0x678fa57:;
-    (void)0; // translated block 7
+    r14 = reinterpret_cast<void*>(rbp + 0x288);
+    r15 = reinterpret_cast<void*>(rbp - 0x50);
 
     // 0x678fa70..0x678fa88: basic block 8
     // 0x678fa70  mov rcx,r14
@@ -234,7 +290,9 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if ? == ? goto L_0x678fa88
     // [open] translate statements for this block
     L_0x678fa70:;
-    (void)0; // translated block 8
+    sub_676a670(r14, r15, rbx);
+    rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x20);
+    if (rbx != r13) goto L_0x678fa70;
 
     // 0x678fa88..0x678fbec: basic block 9
     // 0x678fa88  lea r13,[rbp+0x268]
@@ -301,7 +359,47 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x8A8) != *(ret@678fb54+0x8B0) goto L_0x678fbec
     // [open] translate statements for this block
     L_0x678fa88:;
-    (void)0; // translated block 9
+    r13 = reinterpret_cast<void*>(rbp + 0x268);
+    *reinterpret_cast<void**>(rbp + 0x258) = r13;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x260) = 0x100000000ULL;
+    rbx = reinterpret_cast<void*>(rbp + 0x258);
+    sub_6764990(rbx, reinterpret_cast<void*>(rbp + 0x288));
+    sub_6792160(reinterpret_cast<void*>(rbp - 0x50),
+                reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0xE8),
+                reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x90),
+                reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 8),
+                rbx);
+    *reinterpret_cast<std::uint32_t*>(rbp + 0x138) = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x150);
+    *reinterpret_cast<__m128*>(rbp + 0x128) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x140);
+    *reinterpret_cast<std::uint8_t*>(rbp + 0x13C) = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x154);
+    *reinterpret_cast<__m128*>(rbp + 0x140) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x158);
+    *reinterpret_cast<__m128*>(rbp + 0x150) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x168);
+    *reinterpret_cast<__m128*>(rbp + 0x160) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x178);
+    *reinterpret_cast<__m128*>(rbp + 0x16F) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x187);
+    *reinterpret_cast<std::uint16_t*>(rbp + 0x180) = *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x198);
+    idx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 0x10) + 0x9D0;
+    rdi = sub_5aba5c0(idx);
+    rbx = rdi;
+    *reinterpret_cast<__m128*>(rbp + 0x240) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x230) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x220) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x210) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x200) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1F0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1E0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1D0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1C0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1B0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x1A0) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x190) = _mm_setzero_ps();
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x250) = 0;
+    obj = native::gameData<void*>(0x1233E1B0);
+    vtbl = *reinterpret_cast<void***>(obj);
+    al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+    *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A8);
+    cap9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8B0);
+    if (rdx9 == cap9) goto L_0x678fc00;
 
     // 0x678fbec..0x678fc00: basic block 10
     // 0x678fbec  movzx eax,word ptr [rbp+0x180]
@@ -311,7 +409,12 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if jmp goto L_0x678fc14
     // [open] translate statements for this block
     L_0x678fbec:;
-    (void)0; // translated block 10
+    rdx10 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A8);
+    ax10 = *reinterpret_cast<std::uint16_t*>(rbp + 0x180);
+    *reinterpret_cast<std::uint16_t*>(rdx10) = ax10;
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A8) =
+        reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdx10) + 2);
+    goto L_0x678fc14;
 
     // 0x678fc00..0x678fc14: basic block 11
     // 0x678fc00  lea r8,[rbp+0x180]
@@ -321,7 +424,9 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678fc14
     // [open] translate statements for this block
     L_0x678fc00:;
-    (void)0; // translated block 11
+    rcx11 = reinterpret_cast<void*>(rbp + 0x180);
+    rcx11b = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A0);
+    sub_1ef6f90(rcx11b, rcx11);
 
     // 0x678fc14..0x678fc7b: basic block 12
     // 0x678fc14  mov rcx,[0x1233E1B0]
@@ -350,7 +455,26 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x758) != *(ret@678fb54+0x760) goto L_0x678fc7b
     // [open] translate statements for this block
     L_0x678fc14:;
-    (void)0; // translated block 12
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2DF));
+    }
+    al4 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A8);
+    al4 -= *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x8A0);
+    al4 >>= 1;
+    al4 -= 1;
+    *reinterpret_cast<std::uint16_t*>(rbp + 0x1A0) = static_cast<std::uint16_t>(al4);
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    r8 = reinterpret_cast<void*>(rbp + 0x128);
+    rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x758);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x760);
+    if (rdx == rdx9) goto L_0x678fcef;
 
     // 0x678fc7b..0x678fcef: basic block 13
     // 0x678fc7b  lea rax,[rbp+0x150]
@@ -379,7 +503,23 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if jmp goto L_0x678fcfc
     // [open] translate statements for this block
     L_0x678fc7b:;
-    (void)0; // translated block 13
+    {
+        void* src = reinterpret_cast<void*>(rbp + 0x150);
+        std::int32_t ecx13 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(r8) + 0x10);
+        *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x10) = ecx13;
+        *reinterpret_cast<__m128*>(rdx) = *reinterpret_cast<__m128*>(r8);
+        std::uint8_t cl13 = *reinterpret_cast<std::uint8_t*>(rbp + 0x13C);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x14) = cl13;
+        *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x18) = *reinterpret_cast<float*>(rbp + 0x140);
+        *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x1C) = *reinterpret_cast<float*>(rbp + 0x144);
+        *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x20) = *reinterpret_cast<float*>(rbp + 0x148);
+        *reinterpret_cast<float*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x24) = *reinterpret_cast<float*>(rbp + 0x14C);
+        *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x28) = *reinterpret_cast<__m128*>(src);
+        *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x38) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(src) + 0x10);
+        *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(rdx) + 0x47) = *reinterpret_cast<__m128*>(reinterpret_cast<std::uint8_t*>(src) + 0x1F);
+    }
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x758) = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x758)) + 0x58);
+    goto L_0x678fcfc;
 
     // 0x678fcef..0x678fcfc: basic block 14
     // 0x678fcef  lea rcx,[rbx+0x750]
@@ -388,7 +528,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678fcfc
     // [open] translate statements for this block
     L_0x678fcef:;
-    (void)0; // translated block 14
+    {
+        void* rcx14 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x750);
+        sub_6760a80(rcx14, r8);  // r8 = &rbp+0x128 set in block 12
+    }
 
     // 0x678fcfc..0x678fd6e: basic block 15
     // 0x678fcfc  mov rcx,[0x1233E1B0]
@@ -418,7 +561,29 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x890) != *(ret@678fb54+0x898) goto L_0x678fd6e
     // [open] translate statements for this block
     L_0x678fcfc:;
-    (void)0; // translated block 15
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2DF));
+    }
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x190) = 0x4001ULL;
+    {
+        std::int32_t eax15 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x758);
+        eax15 -= *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x750);
+        eax15 >>= 3;
+        eax15 *= 0xFFFF8BA3;
+        eax15 -= 1;
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1BC) = static_cast<std::int16_t>(eax15);
+    }
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x890);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x898);
+    if (rdx == rdx9) goto L_0x678fd7a;
 
     // 0x678fd6e..0x678fd7a: basic block 16
     // 0x678fd6e  inc rdx
@@ -427,7 +592,9 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if jmp goto L_0x678fd87
     // [open] translate statements for this block
     L_0x678fd6e:;
-    (void)0; // translated block 16
+    rdx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdx) + 1);
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x890) = rdx;
+    goto L_0x678fd87;
 
     // 0x678fd7a..0x678fd87: basic block 17
     // 0x678fd7a  lea rcx,[rbx+0x888]
@@ -436,7 +603,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678fd87
     // [open] translate statements for this block
     L_0x678fd7a:;
-    (void)0; // translated block 17
+    {
+        void* rcx17 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x888);
+        sub_6760e60(rcx17);
+    }
 
     // 0x678fd87..0x678fde5: basic block 18
     // 0x678fd87  mov rcx,[0x1233E1B0]
@@ -463,7 +633,26 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x7A0) != *(ret@678fb54+0x7A8) goto L_0x678fde5
     // [open] translate statements for this block
     L_0x678fd87:;
-    (void)0; // translated block 18
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2DF));
+    }
+    {
+        std::int32_t eax18 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x888);
+        eax18 = ~eax18;
+        eax18 += *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x890);
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1A2) = static_cast<std::int16_t>(eax18);
+    }
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x7A0);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x7A8);
+    if (rdx == rdx9) goto L_0x678fdf1;
 
     // 0x678fde5..0x678fdf1: basic block 19
     // 0x678fde5  inc rdx
@@ -472,7 +661,9 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if jmp goto L_0x678fdfe
     // [open] translate statements for this block
     L_0x678fde5:;
-    (void)0; // translated block 19
+    rdx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rdx) + 1);
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x7A0) = rdx;
+    goto L_0x678fdfe;
 
     // 0x678fdf1..0x678fdfe: basic block 20
     // 0x678fdf1  lea rcx,[rbx+0x798]
@@ -481,7 +672,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678fdfe
     // [open] translate statements for this block
     L_0x678fdf1:;
-    (void)0; // translated block 20
+    {
+        void* rcx20 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x798);
+        sub_6760e60(rcx20);
+    }
 
     // 0x678fdfe..0x678ff02: basic block 21
     // 0x678fdfe  mov rcx,[0x1233E1B0]
@@ -541,7 +735,58 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x770) != *(ret@678fb54+0x778) goto L_0x678ff02
     // [open] translate statements for this block
     L_0x678fdfe:;
-    (void)0; // translated block 21
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2DF));
+    }
+    {
+        std::int32_t eax21 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x798);
+        eax21 = ~eax21;
+        eax21 += *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x7A0);
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1B6) = static_cast<std::int16_t>(eax21);
+    }
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    r14 = reinterpret_cast<void*>(rbp + 0xD0);
+    sub_675fb30(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x648), r14);
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    {
+        std::int32_t eax21b = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x650);
+        eax21b -= *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x648);
+        eax21b >>= 3;
+        eax21b *= 0xFFFF8E39;
+        eax21b -= 1;
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1D2) = static_cast<std::int16_t>(eax21b);
+    }
+    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x780));
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x190) = 0x2005803ULL;
+    {
+        std::int32_t eax21c = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x788);
+        eax21c -= *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x780);
+        eax21c >>= 3;
+        eax21c *= 0xFFFF8BA3;
+        eax21c -= 1;
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1B8) = static_cast<std::int16_t>(eax21c);
+    }
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    r15 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x770);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x778);
+    if (r15 == rdx9) goto L_0x678ff37;
 
     // 0x678ff02..0x678ff37: basic block 22
     // 0x678ff02  mov rax,[rbp-0x10]
@@ -558,7 +803,16 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if jmp goto L_0x678ff4b
     // [open] translate statements for this block
     L_0x678ff02:;
-    (void)0; // translated block 22
+    *reinterpret_cast<void**>(r15) = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbp) - 0x10);
+    {
+        void* rcx22 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(r15) + 8);
+        void* rdx22 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbp) - 8);
+        sub_e869ff0(rcx22, rdx22);
+    }
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(r15) + 0x80) = *reinterpret_cast<void**>(rbp + 0x70);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x70) = 0;
+    *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x770) = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(*reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x770)) + 0x88);
+    goto L_0x678ff4b;
 
     // 0x678ff37..0x678ff4b: basic block 23
     // 0x678ff37  lea r8,[rbp-0x10]
@@ -569,7 +823,10 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if fallthrough goto L_0x678ff4b
     // [open] translate statements for this block
     L_0x678ff37:;
-    (void)0; // translated block 23
+    {
+        void* rcx23 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x768);
+        sub_6760710(rcx23, rdx9, r15);
+    }
 
     // 0x678ff4b..0x678ffb2: basic block 24
     // 0x678ff4b  mov rcx,[0x1233E1B0]
@@ -598,7 +855,28 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@678fb54+0x6C8) != *(ret@678fb54+0x6D0) goto L_0x678ffb2
     // [open] translate statements for this block
     L_0x678ff4b:;
-    (void)0; // translated block 24
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2DF));
+    }
+    {
+        std::int32_t eax24 = *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x770);
+        eax24 -= *reinterpret_cast<std::int32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x768);
+        eax24 >>= 3;
+        eax24 *= 0xFFFFF0F1;
+        eax24 -= 1;
+        *reinterpret_cast<std::int16_t*>(rbp + 0x1BA) = static_cast<std::int16_t>(eax24);
+    }
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, 0x4A);
+        *reinterpret_cast<unsigned char*>(rbp + 0x2DF) = al;
+    }
+    rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x6C8);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 0x6D0);
+    if (rdx == rdx9) goto L_0x678ffbe;
 
     // 0x678ffb2..0x678ffbe: basic block 25
     // 0x678ffb2  inc rdx
@@ -1214,7 +1492,32 @@ void sub_678f950(void* self, sub_678f950_input* input, void* context) {
     // -> if *(ret@67903a2+0x8A8) != *(ret@67903a2+0x8B0) goto L_0x6790411
     // [open] translate statements for this block
     L_0x6790392:;
-    (void)0; // translated block 79
+    {
+        std::uint64_t idx79 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi) + 0x10) + 0x9D0;
+        rdi = sub_5aba5c0(idx79);
+    }
+    rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x198);
+    *reinterpret_cast<__m128*>(rbp + 0x60) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x50) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x40) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x30) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x20) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x10) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp + 0x00) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp - 0x10) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp - 0x20) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp - 0x30) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp - 0x40) = _mm_setzero_ps();
+    *reinterpret_cast<__m128*>(rbp - 0x50) = _mm_setzero_ps();
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x70) = 0;
+    {
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtbl = *reinterpret_cast<void***>(obj);
+        al = reinterpret_cast<unsigned char(*)(void*, unsigned char)>(vtbl[2])(obj, *reinterpret_cast<unsigned char*>(rbp + 0x2D0));
+    }
+    rdx = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi) + 0x8A8);
+    rdx9 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi) + 0x8B0);
+    if (rdx == rdx9) goto L_0x6790421;
 
     // 0x6790411..0x6790421: basic block 80
     // 0x6790411  movzx eax,word ptr [rbx]

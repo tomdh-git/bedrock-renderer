@@ -33,10 +33,7 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     void* rsi_obj;
     {
         void** entry_rsp = reinterpret_cast<void**>(_AddressOfReturnAddress());
-        rsi_obj = entry_rsp[13];                          // callee [rsp+0xE0]
-        stack.f50 = entry_rsp[-13];                       // callee [rsp+0x50]
-        stack.f58 = *reinterpret_cast<std::uint32_t*>(    // callee [rsp+0x58]
-            &entry_rsp[-12]);
+        rsi_obj = entry_rsp[5];                           // callee [rsp+0xE0] = entry_rsp + 0x28 (5th arg)
     }
     auto* s = reinterpret_cast<sub_e8135a0_self*>(self);
     std::uint32_t i = static_cast<std::uint32_t>(idx);
@@ -153,7 +150,7 @@ uintptr_t sub_e8135a0(void* self, std::uint16_t idx, void* a3, void* a4) {
     stack.f40 = objA;
     ring = reinterpret_cast<void*>(
         reinterpret_cast<char*>(s->f238) + 8);
-    stack.f48 = native::d3d12::sub_e8360f0(ring, &stack.f48,
+    native::d3d12::sub_e8360f0(ring, &stack.f48,
         static_cast<std::size_t>(ebx), 0x10u);
     esi = stack.f58;
     objC2 = reinterpret_cast<sub_e8135a0_objC*>(stack.f48);

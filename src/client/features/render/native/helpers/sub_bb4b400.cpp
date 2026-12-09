@@ -414,10 +414,10 @@ uintptr_t sub_bb4b400(void* self, void* a1, void* a2, std::uint64_t arg3) {
             dst_floats[idx] = src_floats[idx];
         }
 
-        src_data128 = *reinterpret_cast<__m128*>(src_element_plus_11C - 0x44);
+        src_data128 = *reinterpret_cast<__m128*>(src_element_ptr - 0x44);
         *reinterpret_cast<__m128*>(&dest_elem_ptr->fd4[0]) = src_data128;
 
-        src_val32 = *reinterpret_cast<std::uint32_t*>(src_element_plus_11C - 0x34);
+        src_val32 = *reinterpret_cast<std::uint32_t*>(src_element_ptr - 0x34);
         dest_elem_ptr->fe4 = src_val32;
 
         dest_elem_ptr->f100 = 0;

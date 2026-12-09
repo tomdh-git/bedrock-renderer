@@ -1,6 +1,7 @@
 // LIFT 0x66c5760 size 0x12e6 1.26.62.01 sub_66c5760
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66c5760.h"
+#include "client/features/render/native/helpers/sub_6769ee0.h"
 #include "client/features/render/native/helpers/sub_676a670.h"
 #include "client/features/render/native/helpers/sub_5aba5c0.h"
 #include "client/features/render/native/helpers/sub_675f3b0.h"
@@ -8,6 +9,7 @@
 #include "client/features/render/native/helpers/sub_6762270.h"
 #include "client/features/render/native/helpers/sub_6760710.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
+#include "client/features/render/native/helpers/sub_6769ee0.h"
 #include "client/features/render/native/helpers/sub_676a670.h"
 #include "client/features/render/native/helpers/sub_5aba5c0.h"
 #include "client/features/render/native/helpers/sub_675f3b0.h"
@@ -24,6 +26,7 @@
 namespace native::helpers {
 
 void* sub_5aba5c0(std::uint64_t);
+void* sub_675f3b0(void*, void*);
 void sub_78ed0();
 void sub_e869ff0(void*, const void*);
 void* sub_6760a80(void*, void*, void*);
@@ -139,9 +142,12 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     alignas(16) std::byte local_frame[0x400]{};
     auto* rbp = local_frame + 0x80;
     auto* rdi = static_cast<std::byte*>(self);
-    auto* rsi = static_cast<std::byte*>(stack_arg);
     auto* r14 = static_cast<std::byte*>(frame);
     auto* rax = static_cast<std::byte*>(descriptor);
+    // rsi = 6th stack param ([rbp+0x380] = entry_rsp+0x28), scale_param = 7th stack param ([rbp+0x388] = entry_rsp+0x30)
+    void* ret_addr = _AddressOfReturnAddress();
+    auto* rsi = reinterpret_cast<std::byte*>(*reinterpret_cast<void**>(reinterpret_cast<std::byte*>(ret_addr) + 0x28));
+    float scale_param = *reinterpret_cast<float*>(reinterpret_cast<std::byte*>(ret_addr) + 0x30);
     std::byte* rbx = nullptr;
     std::byte* r12 = nullptr;
     std::byte* r13 = nullptr;
@@ -207,6 +213,18 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != ? goto L_0x66c57eb
     // [open] translate statements for this block
     L_0x66c57ac:;
+    void* r8_7ac;
+    r8_7ac = *reinterpret_cast<void**>(reinterpret_cast<std::byte*>(descriptor) + 8);
+    sub_6769ee0(reinterpret_cast<void*>(rbp + 0x2E8),
+                *reinterpret_cast<std::uint64_t*>(descriptor),
+                reinterpret_cast<sub_6769ee0_r8*>(r8_7ac),
+                reinterpret_cast<sub_6769ee0_r9*>(stack_arg));
+    r12 = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+    void* rax_7d1;
+    rax_7d1 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
+    rbx = r12;
+    *reinterpret_cast<void**>(rbp + 0x300) = rax_7d1;
+    if (r12 == rax_7d1) goto L_0x66c631f;
     goto L_0x66c57eb;
 
     // 0x66c57eb..0x66c581e: basic block 3
@@ -226,6 +244,20 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != -0x20 goto L_0x66c581e
     // [open] translate statements for this block
     L_0x66c57eb:;
+    {
+        void* frame_obj = *reinterpret_cast<void**>(r14);
+        void** vtable = *reinterpret_cast<void***>(frame_obj);
+        using Fn = void(*)(void*, void*);
+        reinterpret_cast<Fn>(vtable[9])(frame_obj, rbp - 0x50);
+    }
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+    r13 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
+    {
+        auto rax_u = reinterpret_cast<uintptr_t>(r13);
+        auto rbx_u = reinterpret_cast<uintptr_t>(rbx);
+        rax_u -= rbx_u;
+        if (rax_u == 0xFFFFFFFFFFFFFFE0ull) goto L_0x66c6a27;
+    }
     goto L_0x66c581e;
 
     // 0x66c581e..0x66c5832: basic block 4
@@ -346,7 +378,28 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != 0xFF goto L_0x66c5993
     // [open] translate statements for this block
     L_0x66c5898:;
-    goto L_0x66c69e4;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x78) = reinterpret_cast<std::uint64_t>(rbp + 0x88);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x80) = 0x100000000ull;
+    sub_6764990(rbp + 0x78, rbp + 0x2B8);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = reinterpret_cast<std::uint64_t>(rbp + 0xB8);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xB0) = 0x100000000ull;
+    sub_6764990(rbp + 0xA8, rbp + 0x78);
+    *reinterpret_cast<std::uint16_t*>(rbp + 0xF0) = *reinterpret_cast<std::uint16_t*>(rsi + 4);
+    *reinterpret_cast<std::uint16_t*>(rbp + 0x100) = *reinterpret_cast<std::uint16_t*>(rsi + 8);
+    *reinterpret_cast<std::uint32_t*>(rbp + 0x118) = *reinterpret_cast<std::uint32_t*>(rsi + 0x1C);
+    std::memcpy(rbp + 0x108, rsi + 0xC, 0x10);
+    rbp[0x11C] = rsi[0x20];
+    std::memcpy(rbp + 0x120, rsi + 0x24, 0x10);
+    std::memcpy(rbp + 0x14F, rsi + 0x53, 0x10);
+    std::memcpy(rbp + 0x140, rsi + 0x44, 0x10);
+    std::memcpy(rbp + 0x130, rsi + 0x34, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x160) = *reinterpret_cast<std::uint64_t*>(rsi + 0x68);
+    sub_e869ff0(rbp + 0x168, rsi + 0x70);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0) = *reinterpret_cast<std::uint64_t*>(rsi + 0xE8);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xE8) = 0;
+    rbp[0x200] = std::byte{0xFF};
+    if (rsi[0x108] == std::byte{0xFF}) goto L_0x66c59b8;
+    goto L_0x66c5993;
 
     // 0x66c5993..0x66c59b8: basic block 10
     // 0x66c5993  movups xmm0,[rsi+0xF0]

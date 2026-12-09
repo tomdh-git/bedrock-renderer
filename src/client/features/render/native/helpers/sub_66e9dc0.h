@@ -172,15 +172,15 @@ static_assert(offsetof(sub_66e9dc0_rbx, f00) == 0x00, "rbx+0x00");
 static_assert(sizeof(sub_66e9dc0_rbx) >= 0x02, "rbx sizeof lower bound");
 
 // Signature (x64 Microsoft ABI). rcx=dest (returned), rdx, r8, r9 are the first four
-// arguments; the three stack-loaded objects (rax-base at [rbp+0x60], dblsrc at
-// [rbp+0x58], r14-base at [rbp+0x50]) complete the argument list. The function
+// arguments; the three stack-loaded objects (r14-base at [rbp+0x50], dblsrc at
+// [rbp+0x58], rax-base at [rbp+0x60]) complete the argument list. The function
 // returns the dest pointer (rax == dest at ret).
 sub_66e9dc0_r9* sub_66e9dc0(sub_66e9dc0_r9* dest,
                             sub_66e9dc0_rsi* b,
                             sub_66e9dc0_rdi* c,
                             sub_66e9dc0_rbx* d,
-                            sub_66e9dc0_rax* a,
+                            sub_66e9dc0_r14* r14,
                             sub_66e9dc0_dblsrc* ds,
-                            sub_66e9dc0_r14* r14);
+                            sub_66e9dc0_rax* a);
 
 } // namespace native::helpers

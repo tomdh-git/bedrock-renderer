@@ -6,10 +6,9 @@
 namespace native::helpers {
 
 // Allocator function type used by indirect calls via data slot 0xF99FFA0.
-using AllocFn = void* (*)(void*, size_t);
-
-// The global allocator object pointer lives at rva 0x1233E1A8.
-// Its vtable slot 8 is the allocation function called with (allocator, size).
+// The call loads the global allocator object pointer from rva 0x1233E1A8,
+// reads its vtable entry at byte offset 8, and calls it as (allocator, size).
+using AllocFn = void* (*)(void*, std::size_t);
 
 // Struct for base register rcx (this/a1) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its

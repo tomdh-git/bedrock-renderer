@@ -3,22 +3,18 @@
 #include "client/features/render/native/Lift.h"
 #include <cstdint>
 #include <cstddef>
+#include "sub_c273420_chunk0.h"
 
 namespace native::dragon {
 
-// Forward declarations for callees in the lift set (classified 'lift' in native_boundary.tsv)
-void sub_a78940(void* allocator, void* out_ptr_ctrl, uint32_t size, uint32_t count);
-void sub_a4c70(void* map_root, void* hint, void* node);
+// Callees of this chunk whose declarations are not in sub_c273420_chunk0.h
+// (the header that carries the single declaration of each shared callee).
 int sub_eec6eb0(void* dst, void* src, uint32_t size);
 void sub_e905d00(void* a0);
 void sub_e9047b0(void* a0, void* a1, void* a2);
 void sub_e903410(void* a0, void* a1, void* a2);
-void sub_eec73f0(float x);
-void sub_e935700(void* ptr, uint32_t size);
-void sub_9bc830(uint32_t size);
 
-// Forward declarations for callees NOT in lift set or boundary (unresolved)
-// These will be called through native::Boundary
+// Intra-function targets outside this chunk range, invoked as boundaries.
 void sub_c27bcd1();
 void sub_c27bcbb();
 void sub_c277cfe();
@@ -29,18 +25,7 @@ void sub_c277b43();
 // Live state at chunk entry per docs/data/native_chunks/c273420.tsv:
 // rbp_frame, r12=cursor, r13=pass_obj, r14=index, rbx=byte_off, rsi/rdi=map_walk,
 // map_root@rbp+0x3290/0x3248, alloc@rbp+0x3288, tmp@rbp-0x50
-struct ChunkState_c274c11 {
-    // Frame base (rbp)
-    uintptr_t rbp;
-
-    // Registers live across chunk boundary
-    uintptr_t r12; // cursor
-    uintptr_t r13; // pass_obj
-    uintptr_t r14; // index
-    uintptr_t rbx; // byte_off
-    uintptr_t rsi; // map_walk
-    uintptr_t rdi; // map_walk
-
+struct ChunkState_c274c11 : ChunkStateBase {
     // Stack slots (rbp-relative)
     // map_root at rbp+0x3290 (16 bytes: root pointer + size/guard)
     uintptr_t map_root_ptr;      // [rbp+0x3290]
@@ -111,8 +96,9 @@ struct ChunkState_c274c11 {
     uint8_t slot_type;           // slot record type word
 };
 
-// Layout constants and static_asserts
-// Offsets from rbp for key stack slots (from preflight analysis)
+// Slot constants shared by the assembled function and this chunk live in
+// sub_c273420_chunk0.h (single definition for the whole function).
+
 constexpr ptrdiff_t kOff_R12_SPILL       = 0x0;       // Not spilled, kept in register
 constexpr ptrdiff_t kOff_R13_SPILL       = 0x0;
 constexpr ptrdiff_t kOff_R14_SPILL       = 0x0;
@@ -120,55 +106,8 @@ constexpr ptrdiff_t kOff_RBX_SPILL       = 0x0;
 constexpr ptrdiff_t kOff_RSI_SPILL       = 0x0;
 constexpr ptrdiff_t kOff_RDI_SPILL       = 0x0;
 
-constexpr ptrdiff_t kOff_MapRoot         = 0x3290;    // 16 bytes
-constexpr ptrdiff_t kOff_MapRoot2        = 0x3248;    // 8 bytes
-constexpr ptrdiff_t kOff_Allocator       = 0x3288;    // 8 bytes
-constexpr ptrdiff_t kOff_Tmp             = -0x50;     // 16 bytes (ptr, ctrl)
-constexpr ptrdiff_t kOff_DeclVec         = 0x3220;    // 16 bytes (begin, end via movups)
-constexpr ptrdiff_t kOff_DeclVecCap      = 0x3230;    // 8 bytes
-constexpr ptrdiff_t kOff_NamesVec        = 0x3258;    // 8 bytes
-constexpr ptrdiff_t kOff_Arena           = 0x3260;    // 8 bytes
-constexpr ptrdiff_t kOff_OutStruct       = 0x32B8;    // 8 bytes
-constexpr ptrdiff_t kOff_OutBuf          = 0x32E0;    // 24 bytes (begin, end, cap)
+// Frame slots addressed only by this chunk
 constexpr ptrdiff_t kOff_PassCursorEnd   = 0x3418;    // 8 bytes
-constexpr ptrdiff_t kOff_This            = 0x3420;    // 8 bytes
-constexpr ptrdiff_t kOff_Declarator      = 0x3448;    // 8 bytes
-constexpr ptrdiff_t kOff_PassCursor      = 0x3450;    // 8 bytes
-constexpr ptrdiff_t kOff_PassRecord      = 0x3460;    // 8 bytes
-constexpr ptrdiff_t kOff_PassScratch     = 0x3310;    // 0x68+ bytes
-
-// Map node layout (intrusive red-black tree node)
-constexpr ptrdiff_t kMapNode_Left        = 0x00;
-constexpr ptrdiff_t kMapNode_Parent      = 0x08;
-constexpr ptrdiff_t kMapNode_Right       = 0x10;
-constexpr ptrdiff_t kMapNode_ColorFlag   = 0x18;      // 2 bytes (u16)
-constexpr ptrdiff_t kMapNode_NilFlag     = 0x19;      // 1 byte
-constexpr ptrdiff_t kMapNode_Key         = 0x1C;      // 4 bytes (u32)
-constexpr ptrdiff_t kMapNode_PassObjPtr  = 0x20;      // 8 bytes
-constexpr ptrdiff_t kMapNode_Index       = 0x28;      // 4 bytes
-
-// Per-pass record layout (0x38 bytes allocated via sub_a78940)
-constexpr size_t kPassRecordSize         = 0x38;
-constexpr ptrdiff_t kPassRecord_Sentinel0 = 0x00;     // 8 bytes self-linked
-constexpr ptrdiff_t kPassRecord_Sentinel1 = 0x08;     // 8 bytes
-constexpr ptrdiff_t kPassRecord_Sentinel2 = 0x10;     // 8 bytes
-constexpr ptrdiff_t kPassRecord_Color    = 0x18;      // 2 bytes
-constexpr ptrdiff_t kPassRecord_PassObj  = 0x20;      // 8 bytes
-constexpr ptrdiff_t kPassRecord_Index    = 0x28;      // 4 bytes
-
-// Shared_ptr control block layout
-constexpr ptrdiff_t kSpCtrl_StrongRef    = 0x08;      // 4 bytes (lock inc/dec)
-constexpr ptrdiff_t kSpCtrl_WeakRef      = 0x0C;      // 4 bytes (lock dec)
-
-// IntraFrameAllocator block sentinel layout
-constexpr ptrdiff_t kAllocBlock_Sentinel0 = 0x00;
-constexpr ptrdiff_t kAllocBlock_Sentinel1 = 0x08;
-constexpr ptrdiff_t kAllocBlock_Sentinel2 = 0x10;
-constexpr ptrdiff_t kAllocBlock_Flag      = 0x18;     // u16 0x0101
-
-// Data slot RVAs
-constexpr uint32_t kDataSlot_SharedPtrRelease = 0xF99FFA0; // sub_eea6040 thunk
-constexpr uint32_t kDataSlot_1233E1A8         = 0x1233E1A8;  // allocator/game data
 
 // Static assertions for layout compatibility
 static_assert(kPassRecordSize == 0x38, "Per-pass record size must be 0x38");
@@ -176,5 +115,8 @@ static_assert(kMapNode_Key == 0x1C, "Map node key offset");
 static_assert(kMapNode_NilFlag == 0x19, "Map node nil/color flag offset");
 static_assert(kSpCtrl_StrongRef == 0x08, "Shared_ptr strong refcount offset");
 static_assert(kSpCtrl_WeakRef == 0x0C, "Shared_ptr weak refcount offset");
+
+// The chunk's step function (a member of the assembled sub_c273420).
+void chunk_c273420_c01(ChunkState_c274c11& state);
 
 } // namespace native::dragon

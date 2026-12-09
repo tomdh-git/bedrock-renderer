@@ -119,7 +119,7 @@ static_assert(offsetof(MoveStruct, f68) == 0x68);
 static_assert(offsetof(MoveStruct, f6a) == 0x6a);
 static_assert(offsetof(MoveStruct, f70) == 0x70);
 
-// Stack argument 10 (rbp+0xD8): DestBuffer with vtable, MoveStruct, pointer (0x88 bytes, natural alignment)
+// DestBuffer (0x88 bytes, natural alignment) - stack arg [rbp+0xD8]
 struct DestBuffer {
     void* f0;              // +0x00: void* R // vtable pointer
     MoveStruct move;       // +0x08: MoveStruct (0x78 bytes)
@@ -283,15 +283,15 @@ static_assert(offsetof(StackFrame, pool2E0_end) == 0xe0, "StackFrame+0xe0");
 static_assert(sizeof(StackFrame) >= 0xe8, "StackFrame sizeof");
 
 // External callees (lifted elsewhere or boundary)
-extern "C" FrameData* sub_5aba5c0();                    // ThreadLocalObject<FrameData>::get
-extern "C" void sub_1ef6f90(void* poolBegin, const uint16_t* src); // STL boundary: vector push_back
+extern "C" FrameData* sub_5aba5c0(void* self);                    // ThreadLocalObject<FrameData>::get
+extern "C" void sub_1ef6f90(void* poolBegin, void* poolEnd, const void* src); // STL boundary: vector push_back
 extern "C" void sub_5aba6d0(FrameData* frame, void* ptr, void* data); // STL boundary: vector emplace_back
-extern "C" void sub_675f3b0(void* pool780, const DrawItem* src); // DrawItem pool +0x780 push (0x58 material record)
+extern "C" void sub_675f3b0(void* pool780, void* src); // DrawItem pool +0x780 push (0x58 material record); RDX = stack arg [rbp+0xD0]
 extern "C" void sub_675fb30(void* pool648, const DrawItem* src); // DrawItem pool +0x648 push (0x48 transform variant)
-extern "C" void sub_6760710(void* pool768, void* dst, const DestBuffer* src);
-extern "C" void sub_6760a80(void* pool750, const TransformSource* src);
-extern "C" void sub_6760e60(void* pool); // Two pools: +0x828 and +0x2D0
-extern "C" void sub_678d690(void* pool5D0);
+extern "C" void sub_6760710(void* pool768, void* poolEnd, void* dstPtr);
+extern "C" void sub_6760a80(void* pool750, void* poolEnd, const TransformSource* src);
+extern "C" void sub_6760e60(void* pool, void* poolEnd); // Two pools: +0x828 and +0x2D0
+// sub_678d690 declared in cpp with correct signature
 extern "C" void sub_e869ff0(void* dst, const void* src); // MoveStruct copy (0x78 bytes)
 extern "C" void sub_eec6ec0(void* dst, const void* src, size_t count); // memcpy thunk
 
@@ -306,16 +306,16 @@ inline DebugLogFn getDebugLogFn(DebugLogger* logger) {
     return reinterpret_cast<DebugLogFn>(vtable[2]);
 }
 
-// Signature (x64 Microsoft ABI): 11 arguments (4 in registers, 7 on stack)
-// RCX = self, RDX = a1, R8 = a2, R9 = a3
-// Stack args at rbp+0xB0..rbp+0xE0 (args 5-11)
+// Signature (x64 Microsoft ABI): RCX = self, RDX = a1, R8 = a2, R9 = a3,
+// stack args: [rbp+0xD0] = arg5 (srcPtr), [rbp+0xD8] = arg6 (dstPtr), [rbp+0xE0] = arg7 (pool2E0_end)
 void sub_67b2a60(
-    DebugLogger* self,
-    TransformInput* a1,
-    TransformSource* a2,
-    DrawItem* a3,
-    void* arg5, void* arg6, void* arg7, void* arg8,
-    void* srcPtr, void* dstPtr, void* pool2E0_end
+    void* self,
+    void* a1,
+    void* a2,
+    void* a3,
+    void* arg5,
+    void* arg6,
+    void* arg7
 );
 
 } // namespace native::helpers

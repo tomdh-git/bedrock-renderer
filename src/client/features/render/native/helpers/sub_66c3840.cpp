@@ -2,6 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66c3840.h"
 #include "client/features/render/native/helpers/sub_676a670.h"
+#include "client/features/render/native/helpers/sub_6769ee0.h"
 #include "client/features/render/native/helpers/sub_5aba5c0.h"
 #include "client/features/render/native/helpers/sub_675f3b0.h"
 #include "client/features/render/native/helpers/sub_675fb30.h"
@@ -17,6 +18,7 @@
 namespace native::helpers {
 
 void* sub_5aba5c0(std::uint64_t);
+uintptr_t sub_6769ee0(void* outBuffer, std::uint64_t itemCount, native::helpers::sub_6769ee0_r8* items, native::helpers::sub_6769ee0_r9* query);
 void sub_78ed0();
 void sub_e869ff0(void*, const void*);
 void* sub_6760a80(void*, void*, void*);
@@ -128,11 +130,11 @@ LIFT_FN(sub_66c3840, "sub_66c3840", 0x66c3840, sub_66c3840, nullptr);
 // Ranges: every instruction of [0x66c3840, 0x66c4b26) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, float scale) {
+void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rsi_value) {
     alignas(16) std::byte local_frame[0x400]{};
     auto* rbp = local_frame + 0x80;
     auto* rdi = static_cast<std::byte*>(self);
-    auto* rsi = static_cast<std::byte*>(stack_arg);
+    auto* rsi = static_cast<std::byte*>(rsi_value);
     auto* r14 = static_cast<std::byte*>(frame);
     auto* rax = static_cast<std::byte*>(descriptor);
     std::byte* rbx = nullptr;
@@ -145,7 +147,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     std::uint64_t ref_pointer = 0;
     std::uint64_t moved_pointer = 0;
     std::byte* pool = nullptr;
-    (void)scale;
+    (void)arg4;
     // 0x66c3840..0x66c387f: basic block 0
     // 0x66c3840  push rbp
     // 0x66c3841  push r15
@@ -170,6 +172,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66c3840:;
     auto* a1 = static_cast<void**>(descriptor);
     auto* a2 = static_cast<void**>(frame);
+    rdx = static_cast<std::byte*>(*a1);
     if (*a1 == nullptr) goto L_0x66c4492;
     goto L_0x66c387f;
 
@@ -198,8 +201,18 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // 0x66c38c5  je 0x66c43ff
     // -> if ? == ? goto L_0x66c43ff
     // -> if ? != ? goto L_0x66c38cb
-    // [open] translate statements for this block
     L_0x66c388c:;
+    {
+        float scale = *reinterpret_cast<float*>(rbp + 0x388);
+        auto* items = *reinterpret_cast<sub_6769ee0_r8**>(rax + 8);
+        auto* outBuffer = reinterpret_cast<sub_6769ee0_rcx*>(rbp + 0x2E8);
+        sub_6769ee0(outBuffer, reinterpret_cast<std::uint64_t>(rdx), items, reinterpret_cast<sub_6769ee0_r9*>(arg4));
+        r12 = reinterpret_cast<std::byte*>(outBuffer->f0[0]);
+        rax = reinterpret_cast<std::byte*>(outBuffer->f0[1]);
+        rbx = r12;
+        *reinterpret_cast<std::byte**>(rbp + 0x300) = rax;
+        if (r12 == rax) goto L_0x66c43ff;
+    }
     goto L_0x66c38cb;
 
     // 0x66c38cb..0x66c38fe: basic block 3
@@ -217,8 +230,20 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // 0x66c38f8  je 0x66c4b07
     // -> if ? == -0x20 goto L_0x66c4b07
     // -> if ? != -0x20 goto L_0x66c38fe
-    // [open] translate statements for this block
+    // The call at 0x66c38d9 goes through the 0xF99FFA0 thunk which jumps to RAX (vtable[9]).
+    // Call the vtable slot directly instead of the thunk.
     L_0x66c38cb:;
+    {
+        void* frame_obj = *reinterpret_cast<void**>(r14);
+        void** vtable = *reinterpret_cast<void***>(frame_obj);
+        using Fn = void(*)(void*, void*);
+        Fn fn = reinterpret_cast<Fn>(vtable[9]); // vtable[0x48/8] = vtable[9]
+        fn(frame_obj, rbp - 0x50);
+    }
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+    r13 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
+    rax = r13;
+    if (rax - rbx == static_cast<std::uintptr_t>(-0x20)) goto L_0x66c4b07;
     goto L_0x66c38fe;
 
     // 0x66c38fe..0x66c3912: basic block 4
@@ -284,7 +309,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? == ? goto L_0x66c3978
     // [open] translate statements for this block
     L_0x66c3960:;
-    sub_676a670(r14, rbp + 0xA8, reinterpret_cast<const sub_676a670_r8*>(rbx));
+    sub_676a670(r14, r15, reinterpret_cast<const sub_676a670_r8*>(rbx));
     rbx += 0x20;
     if (rbx != r13) goto L_0x66c3960;
     goto L_0x66c3978;
@@ -651,7 +676,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
     rbx = pool;
     std::memset(rbp - 0x48, 0, 0xC0);
-    sub_675f3b0(pool + 0x780, rbp + 0x260);
+    sub_675f3b0(pool + 0x780, rbp + 0x260, nullptr, nullptr);
     *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1000;
     sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp + 0x218));
     sub_6762270(pool + 0x660, rbp + 0x1E8);
@@ -1685,8 +1710,10 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66c4492:;
     pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
     rdi = pool;
-    std::memset(rbp + 0xB0, 0, 0xB0);
-    sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(rsi + 0x168));
+    rbx = rsi + 0x120;
+    r14 = rsi + 0x168;
+    std::memset(rbp + 0xB0, 0, 0xC0);
+    sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(r14), nullptr, nullptr);
     sub_675fb30(reinterpret_cast<DrawItemPool*>(rdi + 0x648), reinterpret_cast<DrawItem*>(rsi + 0x120));
     sub_6762270(reinterpret_cast<DrawItemPool*>(rdi + 0x660), reinterpret_cast<DrawItem*>(rsi + 0xF0));
     goto L_0x66c4606;

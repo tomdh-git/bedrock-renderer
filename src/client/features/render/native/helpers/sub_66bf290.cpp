@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstring>
 #include <intrin.h>
+#include <intrin.h>
 
 namespace native::helpers {
 
@@ -129,8 +130,8 @@ LIFT_FN(sub_66bf290, "sub_66bf290", 0x66bf290, sub_66bf290, nullptr);
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
 void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, float scale) {
-    alignas(16) std::byte local_frame[0x400]{};
-    auto* rbp = local_frame + 0x80;
+    alignas(16) LocalState local{};
+    auto* rbp = &local;
     auto* rdi = static_cast<std::byte*>(self);
     auto* rsi = static_cast<std::byte*>(stack_arg);
     auto* r14 = static_cast<std::byte*>(frame);
@@ -145,201 +146,713 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     std::uint64_t ref_pointer = 0;
     std::uint64_t moved_pointer = 0;
     std::byte* pool = nullptr;
-    (void)scale;
-    // 0x66bf290..0x66bf2cf: basic block 0
-    // 0x66bf290  push rbp
-    // 0x66bf291  push r15
-    // 0x66bf293  push r14
-    // 0x66bf295  push r13
-    // 0x66bf297  push r12
-    // 0x66bf299  push rsi
-    // 0x66bf29a  push rdi
-    // 0x66bf29b  push rbx
-    // 0x66bf29c  sub rsp,0x398
-    // 0x66bf2a3  lea rbp,[rsp+0x80]
-    // 0x66bf2ab  mov qword ptr [rbp+0x310],0xFFFFFFFFFFFFFFFE
-    // 0x66bf2b6  mov rax,rdx
-    // 0x66bf2b9  mov rdi,rcx
-    // 0x66bf2bc  mov rsi,[rbp+0x380]
-    // 0x66bf2c3  mov rdx,[rdx]
-    // 0x66bf2c6  test rdx,rdx
-    // 0x66bf2c9  je 0x66BFEE2
-    // -> if *(a1) == 0 goto L_0x66bfee2
-    // -> if *(a1) != 0 goto L_0x66bf2cf
-    // [open] translate statements for this block
-    L_0x66bf290:;
-    auto* a1 = static_cast<void**>(descriptor);
-    auto* a2 = static_cast<void**>(frame);
-    if (*a1 == nullptr) goto L_0x66bfee2;
-    goto L_0x66bf2cf;
-
-    // 0x66bf2cf..0x66bf2dc: basic block 1
-    // 0x66bf2cf  mov r14,r8
-    // 0x66bf2d2  cmp qword ptr [r8],0
-    // 0x66bf2d6  je 0x66BFEE2
-    // -> if *(a2) == 0x0 goto L_0x66bfee2
-    // -> if *(a2) != 0x0 goto L_0x66bf2dc
-    // [open] translate statements for this block
-    L_0x66bf2cf:;
-    if (*a2 == nullptr) goto L_0x66bfee2;
-    goto L_0x66bf2dc;
-
-    // 0x66bf2dc..0x66bf31b: basic block 2
-    // 0x66bf2dc  movss xmm0,[rbp+0x388]
-    // 0x66bf2e4  mov r8,[rax+8]
-    // 0x66bf2e8  movss [rsp+0x20],xmm0
-    // 0x66bf2ee  lea rcx,[rbp+0x2E8]
-    // 0x66bf2f5  call 0x6769EE0
-    // 0x66bf2fa  mov r12,[rbp+0x2E8]
-    // 0x66bf301  mov rax,[rbp+0x2F0]
-    // 0x66bf308  mov rbx,r12
-    // 0x66bf30b  mov [rbp+0x300],rax
-    // 0x66bf312  cmp r12,rax
-    // 0x66bf315  je 0x66BFE4F
-    // -> if ? == ? goto L_0x66bfe4f
-    // -> if ? != ? goto L_0x66bf31b
-    // [open] translate statements for this block
-    L_0x66bf2dc:;
-    goto L_0x66bf31b;
-
-    // 0x66bf31b..0x66bf34e: basic block 3
-    // 0x66bf31b  mov rcx,[r14]
-    // 0x66bf31e  mov rax,[rcx]
-    // 0x66bf321  mov rax,[rax+0x48]
-    // 0x66bf325  lea rdx,[rbp-0x50]
-    // 0x66bf329  call qword ptr [0xF99FFA0]
-    // 0x66bf32f  nop
-    // 0x66bf330  mov rbx,[rbp+0x2E8]
-    // 0x66bf337  mov r13,[rbp+0x2F0]
-    // 0x66bf33e  mov rax,r13
-    // 0x66bf341  sub rax,rbx
-    // 0x66bf344  cmp rax,0xFFFFFFFFFFFFFFE0
-    // 0x66bf348  je 0x66C0557
-    // -> if ? == -0x20 goto L_0x66c0557
-    // -> if ? != -0x20 goto L_0x66bf34e
-    // [open] translate statements for this block
-    L_0x66bf31b:;
-    goto L_0x66bf34e;
-
-    // 0x66bf34e..0x66bf362: basic block 4
-    // 0x66bf34e  test rbx,rbx
-    // 0x66bf351  setne al
-    // 0x66bf354  test r13,r13
-    // 0x66bf357  sete cl
-    // 0x66bf35a  or cl,al
-    // 0x66bf35c  je 0x66C0557
-    // -> if (Or ?) == 0 goto L_0x66c0557
-    // -> if (Or ?) != 0 goto L_0x66bf362
-    // [open] translate statements for this block
-    L_0x66bf34e:;
-    goto L_0x66bf362;
-
-    // 0x66bf362..0x66bf376: basic block 5
-    // 0x66bf362  test rbx,rbx
-    // 0x66bf365  setne al
-    // 0x66bf368  cmp r13,rbx
-    // 0x66bf36b  sete cl
-    // 0x66bf36e  or cl,al
-    // 0x66bf370  je 0x66C0557
-    // -> if (Or ?) == 0 goto L_0x66c0557
-    // -> if (Or ?) != 0 goto L_0x66bf376
-    // [open] translate statements for this block
-    L_0x66bf362:;
-    goto L_0x66bf376;
-
-    // 0x66bf376..0x66bf39a: basic block 6
-    // 0x66bf376  lea rax,[rbp+0x2C8]
-    // 0x66bf37d  mov [rbp+0x2B8],rax
-    // 0x66bf384  mov rax,0x100000000
-    // 0x66bf38e  mov [rbp+0x2C0],rax
-    // 0x66bf395  cmp r13,rbx
-    // 0x66bf398  je short 0x66BF3C8
-    // -> if ? == ? goto L_0x66bf3c8
-    // -> if ? != ? goto L_0x66bf39a
-    // [open] translate statements for this block
-    L_0x66bf376:;
-    goto L_0x66bf39a;
-
-    // 0x66bf39a..0x66bf3b0: basic block 7
-    // 0x66bf39a  lea r14,[rbp+0x2B8]
-    // 0x66bf3a1  lea r15,[rbp+0xA8]
-    // 0x66bf3a8  nop [rax+rax]
-    // -> if fallthrough goto L_0x66bf3b0
-    // [open] translate statements for this block
-    L_0x66bf39a:;
-    r14 = rbp + 0x2B8;
-    r15 = rbp + 0xA8;
-    goto L_0x66bf3b0;
-
-    // 0x66bf3b0..0x66bf3c8: basic block 8
-    // 0x66bf3b0  mov rcx,r14
-    // 0x66bf3b3  mov rdx,r15
-    // 0x66bf3b6  mov r8,rbx
-    // 0x66bf3b9  call 0x676A670
-    // 0x66bf3be  nop
-    // 0x66bf3bf  add rbx,0x20
-    // 0x66bf3c3  cmp rbx,r13
-    // 0x66bf3c6  jne short 0x66BF3B0
-    // -> if ? != ? goto L_0x66bf3b0
-    // -> if ? == ? goto L_0x66bf3c8
-    // [open] translate statements for this block
-    L_0x66bf3b0:;
-    sub_676a670(r14, rbp + 0xA8, reinterpret_cast<const sub_676a670_r8*>(rbx));
-    rbx += 0x20;
-    if (rbx != r13) goto L_0x66bf3b0;
-    goto L_0x66bf3c8;
+    auto* rbp_b = reinterpret_cast<std::byte*>(rbp);
+    auto* a1 = static_cast<Descriptor*>(descriptor);
+    auto* a2 = static_cast<BufferBase*>(frame);
+    if (a1->f0 == nullptr) goto L_0x66bfee2;
+    if (a2->f0[0] == nullptr) goto L_0x66bfee2;
+    local.f388 = scale;
+    local.f2f8 = reinterpret_cast<std::uint64_t>(rsi);
+    local.f300 = static_cast<std::uint8_t>(reinterpret_cast<std::uintptr_t>(a1->f8));
+    local.f2e8 = reinterpret_cast<std::uint64_t>(rbp_b + 0x2e8);
+    local.f2f0 = reinterpret_cast<std::uint64_t>(rbp_b + 0x2f0);
+    local.f300 = static_cast<std::uint8_t>(*reinterpret_cast<std::uint64_t*>(rbp_b + 0x2f0));
+    if (local.f2e8 == local.f2f0) goto L_0x66bfe4f;
+    if (*reinterpret_cast<void***>(r14)[0] != nullptr &&
+        (*reinterpret_cast<void***>(*reinterpret_cast<void***>(r14)[0]))[6] != nullptr) {
+    }
+    local.f2b8 = reinterpret_cast<std::uint64_t>(rbp_b + 0x2b8);
+    local.f2c0 = static_cast<std::uint32_t>(0x100000000ull);
+    if (local.f2f0 == local.f2e8) goto L_0x66bf3c8;
+    r14 = rbp_b + 0x2b8;
+    r15 = rbp_b + 0xa8;
+    while (rbx != r13) {
+        sub_676a670(r14, rbp_b + 0xa8, reinterpret_cast<const sub_676a670_r8*>(rbx));
+        rbx += 0x20;
+    }
 
     // 0x66bf3c8..0x66bf4c3: basic block 9
-    // 0x66bf3c8  lea r13,[rbp+0x88]
-    // 0x66bf3cf  mov [rbp+0x78],r13
-    // 0x66bf3d3  mov r14,0x100000000
-    // 0x66bf3dd  mov [rbp+0x80],r14
-    // 0x66bf3e4  lea rbx,[rbp+0x78]
-    // 0x66bf3e8  lea rdx,[rbp+0x2B8]
-    // 0x66bf3ef  mov rcx,rbx
-    // 0x66bf3f2  call 0x6764990
-    // 0x66bf3f7  lea rax,[rbp+0xB8]
-    // 0x66bf3fe  mov [rbp+0xA8],rax
-    // 0x66bf405  mov [rbp+0xB0],r14
-    // 0x66bf40c  lea rcx,[rbp+0xA8]
-    // 0x66bf413  mov rdx,rbx
-    // 0x66bf416  call 0x6764990
-    // 0x66bf41b  movzx eax,word ptr [rsi+4]
-    // 0x66bf41f  mov [rbp+0xF0],ax
-    // 0x66bf426  movzx eax,word ptr [rsi+8]
-    // 0x66bf42a  mov [rbp+0x100],ax
-    // 0x66bf431  mov eax,[rsi+0x1C]
-    // 0x66bf434  mov [rbp+0x118],eax
-    // 0x66bf43a  movups xmm0,[rsi+0xC]
-    // 0x66bf43e  movups [rbp+0x108],xmm0
-    // 0x66bf445  movzx eax,byte ptr [rsi+0x20]
-    // 0x66bf449  mov [rbp+0x11C],al
-    // 0x66bf44f  movups xmm0,[rsi+0x24]
-    // 0x66bf453  movups [rbp+0x120],xmm0
-    // 0x66bf45a  movups xmm0,[rsi+0x34]
-    // 0x66bf45e  movups xmm1,[rsi+0x44]
-    // 0x66bf462  movups xmm2,[rsi+0x53]
-    // 0x66bf466  movups [rbp+0x14F],xmm2
-    // 0x66bf46d  movups [rbp+0x140],xmm1
-    // 0x66bf474  movups [rbp+0x130],xmm0
-    // 0x66bf47b  mov rax,[rsi+0x68]
-    // 0x66bf47f  mov [rbp+0x160],rax
-    // 0x66bf486  lea r14,[rbp+0x168]
-    // 0x66bf48d  lea rdx,[rsi+0x70]
-    // 0x66bf491  mov rcx,r14
-    // 0x66bf494  call 0xE869FF0
-    // 0x66bf499  nop
-    // 0x66bf49a  mov rax,[rsi+0xE8]
-    // 0x66bf4a1  mov [rbp+0x1E0],rax
-    // 0x66bf4a8  mov qword ptr [rsi+0xE8],0
-    // 0x66bf4b3  mov byte ptr [rbp+0x200],0xFF
-    // 0x66bf4ba  cmp byte ptr [rsi+0x108],0xFF
-    // 0x66bf4c1  je short 0x66BF4E8
-    // -> if ? == 0xFF goto L_0x66bf4e8
-    // -> if ? != 0xFF goto L_0x66bf4c3
-    // [open] translate statements for this block
-    L_0x66bf3c8:;
-    goto L_0x66c0514;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x78) = reinterpret_cast<std::uint64_t>(rbp_b + 0x88);
+    local.f80 = static_cast<std::uint32_t>(0x100000000ull);
+    rbx = rbp_b + 0x78;
+    rdx = rbp_b + 0x2b8;
+    sub_6764990(rbp_b + 0x78, rbp_b + 0x2b8);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0xb8) = reinterpret_cast<std::uint64_t>(rbp_b + 0xb8);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0xb0) = 0x100000000ull;
+    sub_6764990(rbp_b + 0xa8, rbx);
+    *reinterpret_cast<std::uint16_t*>(rbp_b + 0xf0) = *reinterpret_cast<std::uint16_t*>(rsi + 0x4);
+    *reinterpret_cast<std::uint16_t*>(rbp_b + 0x100) = *reinterpret_cast<std::uint16_t*>(rsi + 0x8);
+    *reinterpret_cast<std::uint32_t*>(rbp_b + 0x118) = *reinterpret_cast<std::uint32_t*>(rsi + 0x1c);
+    std::memcpy(rbp_b + 0x108, rsi + 0xc, 0x10);
+    rbp_b[0x11c] = rsi[0x20];
+    std::memcpy(rbp_b + 0x120, rsi + 0x24, 0x10);
+    std::memcpy(rbp_b + 0x130, rsi + 0x34, 0x10);
+    std::memcpy(rbp_b + 0x140, rsi + 0x44, 0x10);
+    std::memcpy(rbp_b + 0x14f, rsi + 0x53, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x160) = *reinterpret_cast<std::uint64_t*>(rsi + 0x68);
+    r14 = rbp_b + 0x168;
+    sub_e869ff0(rbp_b + 0x168, rsi + 0x70);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x1e0) = *reinterpret_cast<std::uint64_t*>(rsi + 0xe8);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xe8) = 0;
+    rbp->f200 = std::byte{0xff};
+    if (rsi[0x108] != 0xff) {
+        std::memcpy(rbp_b + 0x1e8, rsi + 0xf0, 0x10);
+        *reinterpret_cast<double*>(rbp_b + 0x1f8) = *reinterpret_cast<double*>(rsi + 0x100);
+        rbp->f200 = std::byte{0};
+    }
+    std::memcpy(rbp_b + 0x204, rsi + 0x10c, 0x10);
+    rbp->f258 = std::byte{0xff};
+    selector = rsi[0x160];
+    if (selector > 1) goto L_0x66bf54a;
+    if (selector != 0) goto L_0x66bf55f;
+    std::memcpy(rbp_b + 0x218, rsi + 0x120, 0x40);
+    goto L_0x66bf590;
+
+    // 0x66bf54a..0x66bf54f: basic block 14
+    L_0x66bf54a:;
+    if (selector != 2) goto L_0x66bf596;
+    goto L_0x66bf54f;
+
+    // 0x66bf54f..0x66bf55f: basic block 15
+    L_0x66bf54f:;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x218) = *reinterpret_cast<std::uint64_t*>(rsi + 0x120);
+    goto L_0x66bf590;
+
+    // 0x66bf55f..0x66bf590: basic block 16
+    L_0x66bf55f:;
+    moved_pointer = *reinterpret_cast<std::uint64_t*>(rsi + 0x130);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x130) = 0;
+    std::memcpy(rbp_b + 0x218, rsi + 0x120, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x120) = 0;
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x128) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x228) = moved_pointer;
+    goto L_0x66bf590;
+
+    // 0x66bf590..0x66bf596: basic block 17
+    L_0x66bf590:;
+    rbp_b[0x258] = static_cast<std::byte>(selector);
+    goto L_0x66bf596;
+
+    // 0x66bf596..0x66bf5e9: basic block 18
+    L_0x66bf596:;
+    std::memcpy(rbp_b + 0x260, rsi + 0x168, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x170) = 0;
+    std::memcpy(rbp_b + 0x270, rsi + 0x178, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x178) = 0;
+    *reinterpret_cast<std::uint64_t*>(rsi + 0x180) = 0;
+    rbp->f280 = *reinterpret_cast<std::uint64_t*>(rsi + 0x188);
+    rbp->f298 = std::byte{0xff};
+    union_tag = rsi[0x1a0];
+    if (union_tag > 3) goto L_0x66bf654;
+    goto L_0x66bf5e9;
+
+    // 0x66bf5e9..0x66bf608: basic block 19
+    L_0x66bf5e9:;
+    if (union_tag == 1) goto L_0x66bf608;
+    if (union_tag == 2) goto L_0x66bf614;
+    if (union_tag == 3) goto L_0x66bf61c;
+    goto L_0x66bf64e;
+
+    // 0x66bf608..0x66bf614: basic block 20
+    L_0x66bf608:;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x288) = *reinterpret_cast<std::uint64_t*>(rsi + 0x190);
+    goto L_0x66bf64e;
+
+    // 0x66bf614..0x66bf61c: basic block 21
+    L_0x66bf614:;
+    std::memcpy(rbp_b + 0x288, rsi + 0x190, 0x10);
+    goto L_0x66bf64e;
+
+    // 0x66bf61c..0x66bf62e: basic block 22
+    L_0x66bf61c:;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x288) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x290) = 0;
+    ref_pointer = *reinterpret_cast<std::uint64_t*>(rsi + 0x198);
+    if (ref_pointer == 0) goto L_0x66bf63b;
+    goto L_0x66bf62e;
+
+    // 0x66bf62e..0x66bf63b: basic block 23
+    L_0x66bf62e:;
+    _InterlockedIncrement(reinterpret_cast<volatile long*>(ref_pointer + 8));
+    ref_pointer = *reinterpret_cast<std::uint64_t*>(rsi + 0x198);
+    goto L_0x66bf63d;
+
+    // 0x66bf63b..0x66bf63d: basic block 24
+    L_0x66bf63b:;
+    ref_pointer = 0;
+    goto L_0x66bf63d;
+
+    // 0x66bf63d..0x66bf64e: basic block 25
+    L_0x66bf63d:;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x288) = *reinterpret_cast<std::uint64_t*>(rsi + 0x190);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x290) = ref_pointer;
+    goto L_0x66bf64e;
+
+    // 0x66bf64e..0x66bf654: basic block 26
+    L_0x66bf64e:;
+    rbp_b[0x298] = static_cast<std::byte>(union_tag);
+    goto L_0x66bf654;
+
+    // 0x66bf654..0x66bf7ae: basic block 27
+    L_0x66bf654:;
+    rbp->f2b0 = *reinterpret_cast<std::uint64_t*>(rsi + 0x1b8);
+    std::memcpy(rbp + 0x2a0, rsi + 0x1a8, 0x10);
+    pool = static_cast<std::byte*>(sub_5aba5c0(0x9d0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
+    rbx = pool;
+    std::memset(rbp - 0x48, 0, 0xc0);
+    sub_675f3b0(pool + 0x780, rbp_b + 0x260);
+    rbp->f2c8[0] = static_cast<std::uint8_t>(0x1000);
+    sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp_b + 0x218));
+    sub_6762270(pool + 0x660, rbp_b + 0x1e8);
+    goto L_0x66bf7ae;
+
+    // 0x66bf7ae..0x66bf7eb: basic block 28
+    L_0x66bf7ae:;
+    *reinterpret_cast<std::uint64_t*>(r15) = *reinterpret_cast<std::uint64_t*>(rbp_b + 0x160);
+    sub_e869ff0(r15 + 8, r14);
+    *reinterpret_cast<std::uint64_t*>(r15 + 0x80) = *reinterpret_cast<std::uint64_t*>(rbp + 0x1e0);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x1e0) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbx + 0x770) += 0x88;
+    goto L_0x66bf802;
+
+    // 0x66bf7eb..0x66bf802: basic block 29
+    L_0x66bf7eb:;
+    sub_6760710(reinterpret_cast<VecBase*>(rbx + 0x768), reinterpret_cast<Element*>(r15), reinterpret_cast<Element*>(rbp_b + 0x160));
+    goto L_0x66bf802;
+
+    // 0x66bf802..0x66bf875: basic block 30
+    L_0x66bf802:;
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x8a8);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x8b0)) goto L_0x66bf96e;
+    goto L_0x66bf95a;
+
+    // 0x66bf875..0x66bf8e9: basic block 31
+    L_0x66bf875:;
+    goto L_0x66bf8f6;
+
+    // 0x66bf8e9..0x66bf8f6: basic block 32
+    L_0x66bf8e9:;
+    sub_6760a80(rbx + 0x750, nullptr, rbp + 0x108);
+    goto L_0x66bf8f6;
+
+    // 0x66bf8f6..0x66bf95a: basic block 33
+    L_0x66bf8f6:;
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x8a8);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x8b0)) goto L_0x66bf96e;
+    goto L_0x66bf95a;
+
+    // 0x66bf95a..0x66bf96e: basic block 34
+    L_0x66bf95a:;
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp_b + 0x100);
+    *reinterpret_cast<std::uint64_t*>(rbx + 0x8a8) += 2;
+    goto L_0x66bf982;
+
+    // 0x66bf96e..0x66bf982: basic block 35
+    L_0x66bf96e:;
+    sub_1ef6f90(rbx + 0x8a0, *reinterpret_cast<void**>(rbx + 0x8a8), rbp_b + 0x100);
+    goto L_0x66bf982;
+
+    // 0x66bf982..0x66bf9e7: basic block 36
+    L_0x66bf982:;
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x6e0) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6e8)) goto L_0x66bf9f3;
+    goto L_0x66bf9e7;
+
+    // 0x66bf9e7..0x66bf9f3: basic block 37
+    L_0x66bf9e7:;
+    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x6e0);
+    goto L_0x66bfa00;
+
+    // 0x66bf9f3..0x66bfa00: basic block 38
+    L_0x66bf9f3:;
+    sub_6760e60(rbx + 0x6d8);
+    goto L_0x66bfa00;
+
+    // 0x66bfa00..0x66bfa5b: basic block 39
+    L_0x66bfa00:;
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x698) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6a0)) goto L_0x66bfa6f;
+    goto L_0x66bfa5b;
+
+    // 0x66bfa5b..0x66bfa6f: basic block 40
+    L_0x66bfa5b:;
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp + 0xf0);
+    *reinterpret_cast<std::uint64_t*>(rbx + 0x698) += 2;
+    goto L_0x66bfa83;
+
+    // 0x66bfa6f..0x66bfa83: basic block 41
+    L_0x66bfa6f:;
+    sub_1ef6f90(rbx + 0x690, *reinterpret_cast<void**>(rbx + 0x698), rbp + 0xf0);
+    goto L_0x66bfa83;
+
+    // 0x66bfa83..0x66bfae8: basic block 42
+    L_0x66bfa83:;
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x308) == *reinterpret_cast<std::uint64_t*>(rbx + 0x310)) goto L_0x66bfaf4;
+    goto L_0x66bfae8;
+
+    // 0x66bfae8..0x66bfaf4: basic block 43
+    L_0x66bfae8:;
+    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x308);
+    goto L_0x66bfb01;
+
+    // 0x66bfaf4..0x66bfb01: basic block 44
+    L_0x66bfaf4:;
+    sub_6760e60(rbx + 0x300);
+    goto L_0x66bfb01;
+
+    // 0x66bfb01..0x66bfb5c: basic block 45
+    L_0x66bfb01:;
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x3f8) == *reinterpret_cast<std::uint64_t*>(rbx + 0x400)) goto L_0x66bfb68;
+    goto L_0x66bfb5c;
+
+    // 0x66bfb5c..0x66bfb68: basic block 46
+    L_0x66bfb5c:;
+    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x3f8);
+    goto L_0x66bfb75;
+
+    // 0x66bfb68..0x66bfb75: basic block 47
+    L_0x66bfb68:;
+    sub_6760e60(rbx + 0x3f0);
+    goto L_0x66bfb75;
+
+    // 0x66bfb75..0x66bfbde: basic block 48
+    L_0x66bfb75:;
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x890) == *reinterpret_cast<std::uint64_t*>(rbx + 0x898)) goto L_0x66bfbea;
+    goto L_0x66bfbde;
+
+    // 0x66bfbde..0x66bfbea: basic block 49
+    L_0x66bfbde:;
+    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x890);
+    goto L_0x66bfbf7;
+
+    // 0x66bfbea..0x66bfbf7: basic block 50
+    L_0x66bfbea:;
+    sub_6760e60(rbx + 0x888);
+    goto L_0x66bfbf7;
+
+    // 0x66bfbf7..0x66bfc52: basic block 51
+    L_0x66bfbf7:;
+    rax = *reinterpret_cast<std::byte**>(rbx + 0x590);
+    if (rax == *reinterpret_cast<std::byte**>(rbx + 0x598)) goto L_0x66bfc80;
+    goto L_0x66bfc52;
+
+    // 0x66bfc52..0x66bfc80: basic block 52
+    L_0x66bfc52:;
+    *reinterpret_cast<std::uint64_t*>(rax) = reinterpret_cast<std::uint64_t>(rax + 0x10);
+    *reinterpret_cast<std::uint64_t*>(rax + 8) = 0x100000000ull;
+    sub_6764990(rax, rbp + 0xa8);
+    *reinterpret_cast<std::byte**>(rbx + 0x590) += 0x30;
+    goto L_0x66bfc9a;
+
+    // 0x66bfc80..0x66bfc9a: basic block 53
+    L_0x66bfc80:;
+    sub_6765870(rbx + 0x588, rax, rbp + 0xa8);
+    goto L_0x66bfc9a;
+
+    // 0x66bfc9a..0x66bfd06: basic block 54
+    L_0x66bfc9a:;
+    rax = *reinterpret_cast<std::byte**>(rbx + 8);
+    if (rax == *reinterpret_cast<std::byte**>(rbx + 0x10)) goto L_0x66bfd22;
+    goto L_0x66bfd06;
+
+    // 0x66bfd06..0x66bfd22: basic block 55
+    L_0x66bfd06:;
+    sub_eec6ec0(rax, rbp_b - 0x50, 0xc8);
+    *reinterpret_cast<std::byte**>(rbx + 8) += 0xc8;
+    goto L_0x66bfd32;
+
+    // 0x66bfd22..0x66bfd32: basic block 56
+    L_0x66bfd22:;
+    sub_5aba6d0(rbx, rax, rbp_b - 0x50);
+    goto L_0x66bfd32;
+
+    // 0x66bfd32..0x66bfd6a: basic block 57
+    L_0x66bfd32:;
+    sub_67d8d30(rbp + 0xa8);
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x78);
+    r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x80)));
+    if (r14 == nullptr) goto L_0x66bfdac;
+    goto L_0x66bfd6a;
+
+    // 0x66bfd6a..0x66bfd73: basic block 58
+    L_0x66bfd6a:;
+    r14 = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(r14) << 5);
+    r15 = nullptr;
+    goto L_0x66bfd89;
+
+    // 0x66bfd73..0x66bfd80: basic block 59
+    L_0x66bfd73:;
+    goto L_0x66bfd80;
+
+    // 0x66bfd80..0x66bfd89: basic block 60
+    L_0x66bfd80:;
+    r15 += 0x20;
+    if (r15 == r14) goto L_0x66bfda8;
+    goto L_0x66bfd89;
+
+    // 0x66bfd89..0x66bfd93: basic block 61
+    L_0x66bfd89:;
+    rax = rbx + reinterpret_cast<std::uintptr_t>(r15) + 8;
+    if (*reinterpret_cast<std::byte**>(rax) == nullptr) goto L_0x66bfd80;
+    goto L_0x66bfd93;
+
+    // 0x66bfd93..0x66bfd99: basic block 62
+    L_0x66bfd93:;
+    rax = *reinterpret_cast<std::byte**>(rax);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rax + 0xc)) != 0) goto L_0x66bfd80;
+    goto L_0x66bfd99;
+
+    // 0x66bfd99..0x66bfda8: basic block 63
+    L_0x66bfd99:; {
+        auto* object = *reinterpret_cast<void**>(rax);
+        auto destroy = (*reinterpret_cast<void***>(object))[1];
+        reinterpret_cast<void(*)(void*)>(destroy)(object);
+    }
+    goto L_0x66bfd80;
+
+    // 0x66bfda8..0x66bfdac: basic block 64
+    L_0x66bfda8:;
+    rbx = rbp + 0x78;
+    goto L_0x66bfdac;
+
+    // 0x66bfdac..0x66bfdb1: basic block 65
+    L_0x66bfdac:;
+    if (r13 == rbx) goto L_0x66bfdce;
+    goto L_0x66bfdb1;
+
+    // 0x66bfdb1..0x66bfdbd: basic block 66
+    L_0x66bfdb1:;
+    if (rbx == nullptr) goto L_0x66bfdce;
+    goto L_0x66bfdbd;
+
+    // 0x66bfdbd..0x66bfdce: basic block 67
+    L_0x66bfdbd:; {
+        auto* manager = native::gameData<void*>(0x1233e1a8);
+        auto* vtable = *reinterpret_cast<void***>(manager);
+        auto call = vtable[2];
+        reinterpret_cast<void(*)(void*, void*)>(call)(manager, rbx);
+    }
+    goto L_0x66bfdce;
+
+    // 0x66bfdce..0x66bfde1: basic block 68
+    L_0x66bfdce:;
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2b8);
+    r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x2c0)));
+    if (r14 == nullptr) goto L_0x66bfe1f;
+    goto L_0x66bfde1;
+
+    // 0x66bfde1..0x66bfdea: basic block 69
+    L_0x66bfde1:;
+    r14 = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(r14) << 5);
+    r15 = nullptr;
+    goto L_0x66bfdf9;
+
+    // 0x66bfdea..0x66bfdf0: basic block 70
+    L_0x66bfdea:;
+    goto L_0x66bfdf0;
+
+    // 0x66bfdf0..0x66bfdf9: basic block 71
+    L_0x66bfdf0:;
+    r15 += 0x20;
+    if (r15 == r14) goto L_0x66bfe18;
+    goto L_0x66bfdf9;
+
+    // 0x66bfdf9..0x66bfe03: basic block 72
+    L_0x66bfdf9:;
+    rax = rbx + reinterpret_cast<std::uintptr_t>(r15) + 8;
+    if (*reinterpret_cast<std::byte**>(rax) == nullptr) goto L_0x66bfdf0;
+    goto L_0x66bfe03;
+
+    // 0x66bfe03..0x66bfe09: basic block 73
+    L_0x66bfe03:;
+    rax = *reinterpret_cast<std::byte**>(rax);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rax + 0xc)) != 0) goto L_0x66bfdf0;
+    goto L_0x66bfe09;
+
+    // 0x66bfe09..0x66bfe18: basic block 74
+    L_0x66bfe09:; {
+        auto* object = *reinterpret_cast<void**>(rax);
+        auto destroy = (*reinterpret_cast<void***>(object))[1];
+        reinterpret_cast<void(*)(void*)>(destroy)(object);
+    }
+    goto L_0x66bfdf0;
+
+    // 0x66bfe18..0x66bfe1f: basic block 75
+    L_0x66bfe18:;
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2b8);
+    goto L_0x66bfe1f;
+
+    // 0x66bfe1f..0x66bfe2b: basic block 76
+    L_0x66bfe1f:;
+    if (rbp + 0x2c8 == rbx) goto L_0x66bfe48;
+    goto L_0x66bfe2b;
+
+    // 0x66bfe2b..0x66bfe37: basic block 77
+    L_0x66bfe2b:;
+    if (rbx == nullptr) goto L_0x66bfe48;
+    goto L_0x66bfe37;
+
+    // 0x66bfe37..0x66bfe48: basic block 78
+    L_0x66bfe37:; {
+        auto* manager = native::gameData<void*>(0x1233e1a8);
+        auto* vtable = *reinterpret_cast<void***>(manager);
+        reinterpret_cast<void(*)(void*, void*)>(vtable[2])(manager, rbx);
+    }
+    goto L_0x66bfe48;
+
+    // 0x66bfe48..0x66bfe4f: basic block 79
+    L_0x66bfe48:;
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2e8);
+    goto L_0x66bfe4f;
+
+    // 0x66bfe4f..0x66bfe58: basic block 80
+    L_0x66bfe4f:;
+    if (rbx == nullptr) goto L_0x66bfed5;
+    goto L_0x66bfe58;
+
+    // 0x66bfe58..0x66bfe64: basic block 81
+    L_0x66bfe58:;
+    r14 = *reinterpret_cast<std::byte**>(rbp + 0x2f0);
+    if (rbx != r14) goto L_0x66bfe79;
+    goto L_0x66bfe64;
+
+    // 0x66bfe64..0x66bfe66: basic block 82
+    L_0x66bfe64:;
+    goto L_0x66bfe9e;
+
+    // 0x66bfe66..0x66bfe70: basic block 83
+    L_0x66bfe66:;
+    goto L_0x66bfe70;
+
+    // 0x66bfe70..0x66bfe79: basic block 84
+    L_0x66bfe70:;
+    rbx += 0x20;
+    if (rbx == r14) goto L_0x66bfe97;
+    goto L_0x66bfe79;
+
+    // 0x66bfe79..0x66bfe82: basic block 85
+    L_0x66bfe79:;
+    rax = *reinterpret_cast<std::byte**>(rbx + 8);
+    if (rax == nullptr) goto L_0x66bfe70;
+    goto L_0x66bfe82;
+
+    // 0x66bfe82..0x66bfe88: basic block 86
+    L_0x66bfe82:;
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(rax + 0xc)) != 0) goto L_0x66bfe70;
+    goto L_0x66bfe88;
+
+    // 0x66bfe88..0x66bfe97: basic block 87
+    L_0x66bfe88:; {
+        auto* object = *reinterpret_cast<void**>(rax);
+        auto destroy = (*reinterpret_cast<void***>(object))[1];
+        reinterpret_cast<void(*)(void*)>(destroy)(object);
+    }
+    goto L_0x66bfe70;
+
+    // 0x66bfe97..0x66bfe9e: basic block 88
+    L_0x66bfe97:;
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2e8);
+    goto L_0x66bfe9e;
+
+    // 0x66bfe9e..0x66bfeb1: basic block 89
+    L_0x66bfe9e:;
+    rdx = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(*reinterpret_cast<std::byte**>(rbp + 0x2f8)) - reinterpret_cast<std::uintptr_t>(rbx));
+    if (reinterpret_cast<std::uintptr_t>(rdx) < 0x1000) goto L_0x66bfecd;
+    goto L_0x66bfeb1;
+
+    // 0x66bfeb1..0x66bfec6: basic block 90
+    L_0x66bfeb1:;
+    rax = *reinterpret_cast<std::byte**>(rbx - 8);
+    rbx -= 8;
+    rbx -= reinterpret_cast<std::uintptr_t>(rax);
+    if (reinterpret_cast<std::uintptr_t>(rbx) >= 0x20) goto L_0x66c055c;
+    goto L_0x66bfec6;
+
+    // 0x66bfec6..0x66bfecd: basic block 91
+    L_0x66bfec6:;
+    rdx += 0x27;
+    rbx = rax;
+    goto L_0x66bfecd;
+
+    // 0x66bfecd..0x66bfed5: basic block 92
+    L_0x66bfecd:;
+    sub_e935700(rbx);
+    goto L_0x66bfed5;
+
+    // 0x66bfed5..0x66bfee2: basic block 93
+    L_0x66bfed5:;
+    if (r12 != *reinterpret_cast<std::byte**>(rbp + 0x300)) goto L_0x66c0543;
+    goto L_0x66bfee2;
+
+    // 0x66bfee2..0x66c0056: basic block 94
+    L_0x66bfee2:;
+    pool = static_cast<std::byte*>(sub_5aba5c0(0x9d0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
+    rdi = pool;
+    std::memset(rbp + 0xb0, 0, 0xb0);
+    sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(rsi + 0x168));
+    sub_675fb30(reinterpret_cast<DrawItemPool*>(rdi + 0x648), reinterpret_cast<DrawItem*>(rsi + 0x120));
+    sub_6762270(reinterpret_cast<DrawItemPool*>(rdi + 0x660), reinterpret_cast<DrawItem*>(rsi + 0xf0));
+    goto L_0x66c0056;
+
+    // 0x66c0056..0x66c0091: basic block 95
+    L_0x66c0056:;
+    *reinterpret_cast<std::uint64_t*>(rbx) = *reinterpret_cast<std::uint64_t*>(rsi + 0x68);
+    sub_e869ff0(rbx + 8, rsi + 0x70);
+    *reinterpret_cast<std::uint64_t*>(rbx + 0x80) = *reinterpret_cast<std::uint64_t*>(rsi + 0xe8);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xe8) = 0;
+    *reinterpret_cast<std::byte**>(rdi + 0x770) += 0x88;
+    goto L_0x66c00a5;
+
+    // 0x66c0091..0x66c00a5: basic block 96
+    L_0x66c0091:;
+    sub_6760710(reinterpret_cast<VecBase*>(rdi + 0x768), reinterpret_cast<Element*>(rbx), reinterpret_cast<Element*>(rsi + 0x68));
+    goto L_0x66c00a5;
+
+    // 0x66c00a5..0x66c010f: basic block 97
+    L_0x66c00a5:;
+    goto L_0x66c010f;
+
+    // 0x66c010f..0x66c016c: basic block 98
+    L_0x66c010f:;
+    std::memcpy(rdx, rbx, 0x14);
+    *reinterpret_cast<std::uint8_t*>(rdx + 0x14) = static_cast<std::uint8_t>(rsi[0x20]);
+    std::memcpy(rdx + 0x18, rsi + 0x24, 0x10);
+    std::memcpy(rdx + 0x28, rsi + 0x34, 0x30);
+    *reinterpret_cast<std::byte**>(rdi + 0x758) += 0x58;
+    goto L_0x66c017c;
+
+    // 0x66c016c..0x66c017c: basic block 99
+    L_0x66c016c:;
+    sub_6760a80(rdi + 0x750, nullptr, rbx);
+    goto L_0x66c017c;
+
+    // 0x66c017c..0x66c01f1: basic block 100
+    L_0x66c017c:;
+    rbx = rsi + 8;
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x8a8);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x8b0)) goto L_0x66c0201;
+    goto L_0x66c01f1;
+
+    // 0x66c01f1..0x66c0201: basic block 101
+    L_0x66c01f1:;
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbx);
+    *reinterpret_cast<std::byte**>(rdi + 0x8a8) += 2;
+    goto L_0x66c0211;
+
+    // 0x66c0201..0x66c0211: basic block 102
+    L_0x66c0201:;
+    sub_1ef6f90(rdi + 0x8a0, *reinterpret_cast<void**>(rdi + 0x8a8), rbx);
+    goto L_0x66c0211;
+
+    // 0x66c0211..0x66c0270: basic block 103
+    L_0x66c0211:;
+    if (*reinterpret_cast<std::byte**>(rdi + 0x6e0) == *reinterpret_cast<std::byte**>(rdi + 0x6e8)) goto L_0x66c027c;
+    goto L_0x66c0270;
+
+    // 0x66c0270..0x66c027c: basic block 104
+    L_0x66c0270:;
+    ++*reinterpret_cast<std::uint64_t*>(rdi + 0x6e0);
+    goto L_0x66c0289;
+
+    // 0x66c027c..0x66c0289: basic block 105
+    L_0x66c027c:;
+    sub_6760e60(rdi + 0x6d8);
+    goto L_0x66c0289;
+
+    // 0x66c0289..0x66c02f5: basic block 106
+    L_0x66c0289:;
+    rsi += 4;
+    rbp->fa8 = reinterpret_cast<std::uintptr_t>(0x3087001ull);
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x698);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x6a0)) goto L_0x66c0305;
+    goto L_0x66c02f5;
+
+    // 0x66c02f5..0x66c0305: basic block 107
+    L_0x66c02f5:;
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rsi);
+    *reinterpret_cast<std::byte**>(rdi + 0x698) += 2;
+    goto L_0x66c0315;
+
+    // 0x66c0305..0x66c0315: basic block 108
+    L_0x66c0305:;
+    sub_1ef6f90(rdi + 0x690, *reinterpret_cast<void**>(rdi + 0x698), rsi);
+    goto L_0x66c0315;
+
+    // 0x66c0315..0x66c0374: basic block 109
+    L_0x66c0315:;
+    if (*reinterpret_cast<std::uint64_t*>(rdi + 0x308) == *reinterpret_cast<std::uint64_t*>(rdi + 0x310)) goto L_0x66c0380;
+    goto L_0x66c0374;
+
+    // 0x66c0374..0x66c0380: basic block 110
+    L_0x66c0374:;
+    ++*reinterpret_cast<std::uint64_t*>(rdi + 0x308);
+    goto L_0x66c038d;
+
+    // 0x66c0380..0x66c038d: basic block 111
+    L_0x66c0380:;
+    sub_6760e60(rdi + 0x300);
+    goto L_0x66c038d;
+
+    // 0x66c038d..0x66c03fb: basic block 112
+    L_0x66c038d:;
+    if (*reinterpret_cast<std::uint64_t*>(rdi + 0x3f8) == *reinterpret_cast<std::uint64_t*>(rdi + 0x400)) goto L_0x66c0407;
+    goto L_0x66c03fb;
+
+    // 0x66c03fb..0x66c0407: basic block 113
+    L_0x66c03fb:;
+    ++*reinterpret_cast<std::uint64_t*>(rdi + 0x3f8);
+    goto L_0x66c0414;
+
+    // 0x66c0407..0x66c0414: basic block 114
+    L_0x66c0407:;
+    sub_6760e60(rdi + 0x3f0);
+    goto L_0x66c0414;
+
+    // 0x66c0414..0x66c0471: basic block 115
+    L_0x66c0414:;
+    if (*reinterpret_cast<std::uint64_t*>(rdi + 0x890) == *reinterpret_cast<std::uint64_t*>(rdi + 0x898)) goto L_0x66c047d;
+    goto L_0x66c0471;
+
+    // 0x66c0471..0x66c047d: basic block 116
+    L_0x66c0471:;
+    ++*reinterpret_cast<std::uint64_t*>(rdi + 0x890);
+    goto L_0x66c048d;
+
+    // 0x66c047d..0x66c048d: basic block 117
+    L_0x66c047d:;
+    sub_6760e60(rdi + 0x888);
+    goto L_0x66c048d;
+
+    // 0x66c048d..0x66c04f5: basic block 118
+    L_0x66c048d:;
+    rax = *reinterpret_cast<std::byte**>(rdi + 8);
+    if (rax == *reinterpret_cast<std::byte**>(rdi + 0x10)) goto L_0x66c0514;
+    goto L_0x66c04f5;
+
+    // 0x66c04f5..0x66c0514: basic block 119
+    L_0x66c04f5:;
+    sub_eec6ec0(rax, rbp + 0xa8, 0xc8);
+    *reinterpret_cast<std::byte**>(rdi + 8) += 0xc8;
+    goto L_0x66c0527;
+
+    goto L_0x66c0543;
+
+L_0x66c0514:
+    sub_5aba6d0(rdi, rax, rbp + 0xa8);
+L_0x66c0527:
+    {
+        auto* profiler = *native::gameData<void**>(0x1233e1b0);
+        auto call = (*reinterpret_cast<void***>(profiler))[2];
+        reinterpret_cast<void(*)(void*, std::uint8_t)>(call)(profiler, static_cast<std::uint8_t>(rbp->f300));
+    }
+L_0x66c0543:
+    return;
+L_0x66c0557:
+    sub_78ed0();
+L_0x66c055c: {
+        using InvalidParameter = void(*)(void*, void*, void*, void*, void*);
+        native::gameData<InvalidParameter>(0xf9a8c78)(nullptr, nullptr, nullptr, nullptr, nullptr);
+    }
+}
+
 
     // 0x66bf4c3..0x66bf4e8: basic block 10
     // 0x66bf4c3  movups xmm0,[rsi+0xF0]
@@ -350,8 +863,8 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bf4e8
     // [open] translate statements for this block
     L_0x66bf4c3:;
-    std::memcpy(rbp + 0x1E8, rsi + 0xF0, 0x10);
-    *reinterpret_cast<double*>(rbp + 0x1F8) = *reinterpret_cast<double*>(rsi + 0x100);
+    std::memcpy(rbp_b + 0x1E8, rsi + 0xF0, 0x10);
+    *reinterpret_cast<double*>(rbp_b + 0x1F8) = *reinterpret_cast<double*>(rsi + 0x100);
     rbp[0x200] = std::byte{0};
     goto L_0x66bf4e8;
 
@@ -367,7 +880,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? <=s 0x1 goto L_0x66bf50c
     // [open] translate statements for this block
     L_0x66bf4e8:;
-    std::memcpy(rbp + 0x204, rsi + 0x10C, 0x10);
+    std::memcpy(rbp_b + 0x204, rsi + 0x10C, 0x10);
     rbp[0x258] = std::byte{0xFF};
     selector = std::to_integer<unsigned char>(rsi[0x160]);
     if (selector > 1) goto L_0x66bf54a;
@@ -396,7 +909,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf590
     // [open] translate statements for this block
     L_0x66bf510:;
-    std::memcpy(rbp + 0x218, rsi + 0x120, 0x40);
+    std::memcpy(rbp_b + 0x218, rsi + 0x120, 0x40);
     goto L_0x66bf590;
 
     // 0x66bf54a..0x66bf54f: basic block 14
@@ -416,7 +929,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf590
     // [open] translate statements for this block
     L_0x66bf54f:;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x218) = *reinterpret_cast<std::uint64_t*>(rsi + 0x120);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x218) = *reinterpret_cast<std::uint64_t*>(rsi + 0x120);
     goto L_0x66bf590;
 
     // 0x66bf55f..0x66bf590: basic block 16
@@ -432,10 +945,10 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66bf55f:;
     moved_pointer = *reinterpret_cast<std::uint64_t*>(rsi + 0x130);
     *reinterpret_cast<std::uint64_t*>(rsi + 0x130) = 0;
-    std::memcpy(rbp + 0x218, rsi + 0x120, 0x10);
+    std::memcpy(rbp_b + 0x218, rsi + 0x120, 0x10);
     *reinterpret_cast<std::uint64_t*>(rsi + 0x120) = 0;
     *reinterpret_cast<std::uint64_t*>(rsi + 0x128) = 0;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x228) = moved_pointer;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x228) = moved_pointer;
     goto L_0x66bf590;
 
     // 0x66bf590..0x66bf596: basic block 17
@@ -464,9 +977,9 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? <=u 0x3 goto L_0x66bf5e9
     // [open] translate statements for this block
     L_0x66bf596:;
-    std::memcpy(rbp + 0x260, rsi + 0x168, 0x10);
+    std::memcpy(rbp_b + 0x260, rsi + 0x168, 0x10);
     *reinterpret_cast<std::uint64_t*>(rsi + 0x170) = 0;
-    std::memcpy(rbp + 0x270, rsi + 0x178, 0x10);
+    std::memcpy(rbp_b + 0x270, rsi + 0x178, 0x10);
     *reinterpret_cast<std::uint64_t*>(rsi + 0x178) = 0;
     *reinterpret_cast<std::uint64_t*>(rsi + 0x180) = 0;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x280) = *reinterpret_cast<std::uint64_t*>(rsi + 0x188);
@@ -500,7 +1013,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf64e
     // [open] translate statements for this block
     L_0x66bf608:;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x288) = *reinterpret_cast<std::uint64_t*>(rsi + 0x190);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x288) = *reinterpret_cast<std::uint64_t*>(rsi + 0x190);
     goto L_0x66bf64e;
 
     // 0x66bf614..0x66bf61c: basic block 21
@@ -510,7 +1023,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf64e
     // [open] translate statements for this block
     L_0x66bf614:;
-    std::memcpy(rbp + 0x288, rsi + 0x190, 0x10);
+    std::memcpy(rbp_b + 0x288, rsi + 0x190, 0x10);
     goto L_0x66bf64e;
 
     // 0x66bf61c..0x66bf62e: basic block 22
@@ -523,8 +1036,8 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != 0 goto L_0x66bf62e
     // [open] translate statements for this block
     L_0x66bf61c:;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x288) = 0;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x290) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x288) = 0;
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x290) = 0;
     ref_pointer = *reinterpret_cast<std::uint64_t*>(rsi + 0x198);
     if (ref_pointer == 0) goto L_0x66bf63b;
     goto L_0x66bf62e;
@@ -651,10 +1164,10 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
     rbx = pool;
     std::memset(rbp - 0x48, 0, 0xC0);
-    sub_675f3b0(pool + 0x780, rbp + 0x260);
-    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1000;
-    sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp + 0x218));
-    sub_6762270(pool + 0x660, rbp + 0x1E8);
+    sub_675f3b0(pool + 0x780, rbp_b + 0x260);
+    rbp->f2c8 = static_cast<std::uint8_t>(0x1000);
+    sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp_b + 0x218));
+    sub_6762270(pool + 0x660, rbp_b + 0x1E8);
     goto L_0x66bf7ae;
 
     // 0x66bf7ae..0x66bf7eb: basic block 28
@@ -672,10 +1185,10 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf802
     // [open] translate statements for this block
     L_0x66bf7ae:;
-    *reinterpret_cast<std::uint64_t*>(r15) = *reinterpret_cast<std::uint64_t*>(rbp + 0x160);
+    *reinterpret_cast<std::uint64_t*>(r15) = *reinterpret_cast<std::uint64_t*>(rbp_b + 0x160);
     sub_e869ff0(r15 + 8, r14);
-    *reinterpret_cast<std::uint64_t*>(r15 + 0x80) = *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0);
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0) = 0;
+    *reinterpret_cast<std::uint64_t*>(r15 + 0x80) = *reinterpret_cast<std::uint64_t*>(rbp_b + 0x1E0);
+    *reinterpret_cast<std::uint64_t*>(rbp_b + 0x1E0) = 0;
     *reinterpret_cast<std::uint64_t*>(rbx + 0x770) += 0x88;
     goto L_0x66bf802;
 
@@ -688,7 +1201,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bf802
     // [open] translate statements for this block
     L_0x66bf7eb:;
-    sub_6760710(reinterpret_cast<VecBase*>(rbx + 0x768), reinterpret_cast<Element*>(r15), reinterpret_cast<Element*>(rbp + 0x160));
+    sub_6760710(reinterpret_cast<VecBase*>(rbx + 0x768), reinterpret_cast<Element*>(r15), reinterpret_cast<Element*>(rbp_b + 0x160));
     goto L_0x66bf802;
 
     // 0x66bf802..0x66bf875: basic block 30
@@ -800,7 +1313,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bf982
     // [open] translate statements for this block
     L_0x66bf95a:;
-    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp + 0x100);
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp_b + 0x100);
     *reinterpret_cast<std::uint64_t*>(rbx + 0x8A8) += 2;
     goto L_0x66bf982;
 
@@ -812,7 +1325,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bf982
     // [open] translate statements for this block
     L_0x66bf96e:;
-    sub_1ef6f90(rbx + 0x8A0, *reinterpret_cast<void**>(rbx + 0x8A8), rbp + 0x100);
+    sub_1ef6f90(rbx + 0x8A0, *reinterpret_cast<void**>(rbx + 0x8A8), rbp_b + 0x100);
     goto L_0x66bf982;
 
     // 0x66bf982..0x66bf9e7: basic block 36
@@ -901,7 +1414,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bfa83
     // [open] translate statements for this block
     L_0x66bfa5b:;
-    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp + 0xF0);
+    *reinterpret_cast<std::uint16_t*>(rdx) = *reinterpret_cast<std::uint16_t*>(rbp_b + 0xF0);
     *reinterpret_cast<std::uint64_t*>(rbx + 0x698) += 2;
     goto L_0x66bfa83;
 
@@ -913,7 +1426,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfa83
     // [open] translate statements for this block
     L_0x66bfa6f:;
-    sub_1ef6f90(rbx + 0x690, *reinterpret_cast<void**>(rbx + 0x698), rbp + 0xF0);
+    sub_1ef6f90(rbx + 0x690, *reinterpret_cast<void**>(rbx + 0x698), rbp_b + 0xF0);
     goto L_0x66bfa83;
 
     // 0x66bfa83..0x66bfae8: basic block 42
@@ -1108,7 +1621,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66bfc52:;
     *reinterpret_cast<std::uint64_t*>(rax) = reinterpret_cast<std::uint64_t>(rax + 0x10);
     *reinterpret_cast<std::uint64_t*>(rax + 8) = 0x100000000ull;
-    sub_6764990(rax, rbp + 0xA8);
+    sub_6764990(rax, rbp_b + 0xA8);
     *reinterpret_cast<std::byte**>(rbx + 0x590) += 0x30;
     goto L_0x66bfc9a;
 
@@ -1122,7 +1635,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfc9a
     // [open] translate statements for this block
     L_0x66bfc80:;
-    sub_6765870(rbx + 0x588, rax, rbp + 0xA8);
+    sub_6765870(rbx + 0x588, rax, rbp_b + 0xA8);
     goto L_0x66bfc9a;
 
     // 0x66bfc9a..0x66bfd06: basic block 54
@@ -1168,7 +1681,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66bfd32
     // [open] translate statements for this block
     L_0x66bfd06:;
-    sub_eec6ec0(rax, rbp - 0x50, 0xC8);
+    sub_eec6ec0(rax, rbp_b - 0x50, 0xC8);
     *reinterpret_cast<std::byte**>(rbx + 8) += 0xC8;
     goto L_0x66bfd32;
 
@@ -1181,7 +1694,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfd32
     // [open] translate statements for this block
     L_0x66bfd22:;
-    sub_5aba6d0(rbx, rax, rbp - 0x50);
+    sub_5aba6d0(rbx, rax, rbp_b - 0x50);
     goto L_0x66bfd32;
 
     // 0x66bfd32..0x66bfd6a: basic block 57
@@ -1201,7 +1714,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != 0 goto L_0x66bfd6a
     // [open] translate statements for this block
     L_0x66bfd32:;
-    sub_67d8d30(rbp + 0xA8);
+    sub_67d8d30(rbp_b + 0xA8);
     rbx = *reinterpret_cast<std::byte**>(rbp + 0x78);
     r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x80)));
     if (r14 == nullptr) goto L_0x66bfdac;
@@ -1330,8 +1843,8 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != 0 goto L_0x66bfde1
     // [open] translate statements for this block
     L_0x66bfdce:;
-    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2B8);
-    r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x2C0)));
+    rbx = *reinterpret_cast<std::byte**>(rbp_b + 0x2B8);
+    r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp_b + 0x2C0)));
     if (r14 == nullptr) goto L_0x66bfe1f;
     goto L_0x66bfde1;
 
@@ -1408,7 +1921,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfe1f
     // [open] translate statements for this block
     L_0x66bfe18:;
-    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2B8);
+    rbx = *reinterpret_cast<std::byte**>(rbp_b + 0x2B8);
     goto L_0x66bfe1f;
 
     // 0x66bfe1f..0x66bfe2b: basic block 76
@@ -1419,7 +1932,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if &stk-0x428 != ? goto L_0x66bfe2b
     // [open] translate statements for this block
     L_0x66bfe1f:;
-    if (rbp + 0x2C8 == rbx) goto L_0x66bfe48;
+    if (rbp_b + 0x2C8 == rbx) goto L_0x66bfe48;
     goto L_0x66bfe2b;
 
     // 0x66bfe2b..0x66bfe37: basic block 77
@@ -1454,7 +1967,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfe4f
     // [open] translate statements for this block
     L_0x66bfe48:;
-    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+    rbx = *reinterpret_cast<std::byte**>(rbp_b + 0x2E8);
     goto L_0x66bfe4f;
 
     // 0x66bfe4f..0x66bfe58: basic block 80
@@ -1475,7 +1988,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? == ? goto L_0x66bfe64
     // [open] translate statements for this block
     L_0x66bfe58:;
-    r14 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
+    r14 = *reinterpret_cast<std::byte**>(rbp_b + 0x2F0);
     if (rbx != r14) goto L_0x66bfe79;
     goto L_0x66bfe64;
 
@@ -1547,7 +2060,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66bfe9e
     // [open] translate statements for this block
     L_0x66bfe97:;
-    rbx = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+    rbx = *reinterpret_cast<std::byte**>(rbp_b + 0x2E8);
     goto L_0x66bfe9e;
 
     // 0x66bfe9e..0x66bfeb1: basic block 89
@@ -1559,7 +2072,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? >=u 0x1000 goto L_0x66bfeb1
     // [open] translate statements for this block
     L_0x66bfe9e:;
-    rdx = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(*reinterpret_cast<std::byte**>(rbp + 0x2F8)) - reinterpret_cast<std::uintptr_t>(rbx));
+    rdx = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(*reinterpret_cast<std::byte**>(rbp_b + 0x2F8)) - reinterpret_cast<std::uintptr_t>(rbx));
     if (reinterpret_cast<std::uintptr_t>(rdx) < 0x1000) goto L_0x66bfecd;
     goto L_0x66bfeb1;
 
@@ -1685,7 +2198,7 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66bfee2:;
     pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
     rdi = pool;
-    std::memset(rbp + 0xB0, 0, 0xB0);
+    std::memset(rbp_b + 0xB0, 0, 0xB0);
     sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(rsi + 0x168));
     sub_675fb30(reinterpret_cast<DrawItemPool*>(rdi + 0x648), reinterpret_cast<DrawItem*>(rsi + 0x120));
     sub_6762270(reinterpret_cast<DrawItemPool*>(rdi + 0x660), reinterpret_cast<DrawItem*>(rsi + 0xF0));
@@ -2141,19 +2654,19 @@ void sub_66bf290(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66c0527
     // [open] translate statements for this block
     L_0x66c04f5:;
-    sub_eec6ec0(rax, rbp + 0xA8, 0xC8);
+    sub_eec6ec0(rax, rbp_b + 0xA8, 0xC8);
     *reinterpret_cast<std::byte**>(rdi + 8) += 0xC8;
     goto L_0x66c0527;
 
     goto L_0x66c0543;
 
 L_0x66c0514:
-    sub_5aba6d0(rdi, rax, rbp + 0xA8);
+    sub_5aba6d0(rdi, rax, rbp_b + 0xA8);
 L_0x66c0527:
     {
         auto* profiler = *native::gameData<void**>(0x1233E1B0);
         auto call = (*reinterpret_cast<void***>(profiler))[2];
-        reinterpret_cast<void(*)(void*, std::uint8_t)>(call)(profiler, std::to_integer<std::uint8_t>(rbp[0x300]));
+        reinterpret_cast<void(*)(void*, std::uint8_t)>(call)(profiler, std::to_integer<std::uint8_t>(rbp_b[0x300]));
     }
 L_0x66c0543:
     return;

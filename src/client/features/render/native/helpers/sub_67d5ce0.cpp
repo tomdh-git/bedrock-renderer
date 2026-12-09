@@ -94,7 +94,7 @@ L_0x67d5dc7:
     goto L_0x67d5de6;
 
 L_0x67d5de6:
-    aligned_ptr = static_cast<std::uint8_t*>(reinterpret_cast<void* (*)(std::uint64_t)>(native::imageBase() + 0x9bc830)(new_capacity * 0x14));
+    aligned_ptr = static_cast<std::uint8_t*>(sub_9bc830(new_capacity * 0x14));
     goto L_0x67d5dee;
 
 L_0x67d5dee:
@@ -181,11 +181,12 @@ L_0x67d5f8a:
     return;
 
 L_0x67d5fbd:
-    aligned_ptr = static_cast<std::uint8_t*>(reinterpret_cast<void* (*)(std::uint64_t)>(native::imageBase() + 0x9bc830)(new_capacity * 0x14));
+    aligned_ptr = static_cast<std::uint8_t*>(sub_9bc830(new_capacity * 0x14));
     goto L_0x67d5db6;
 
 L_0x67d5fd0:
-    reinterpret_cast<void (*)(std::uint64_t)>(native::imageBase() + 0x75740)(capacity);
+    reinterpret_cast<void (*)(std::uint64_t)>(reinterpret_cast<std::uintptr_t>(GetModuleHandleA(nullptr)) + 0x75740ULL)(new_capacity);
+    goto L_0x67d5fd5;
 
 L_0x67d5fd5:
     native::gameData<void (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>(0xF9A8C78)(0, 0, 0, 0);

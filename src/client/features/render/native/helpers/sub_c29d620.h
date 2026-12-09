@@ -14,11 +14,11 @@ namespace native::helpers {
 // alignment padding, so sizeof is a lower bound, not an exact size.
 
 // Struct for base register rcx: ref-counted object (self). rcx+0x08 is a 32-bit refcount
-// incremented by lock xadd at 0xc29d648; rcx+0x278 is the object's payload header (rdi).
+// incremented by lock xadd at 0xc29d648.
 #pragma pack(push, 1)
 struct sub_c29d620_rcx {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    std::uint32_t refcount;      // +0x08: std::uint32_t RW (R/W cited: 0xc29d648:RW)
+    std::uint32_t f08;           // +0x08: std::uint32_t RW (R/W cited: 0xc29d648:RW)
 };
 #pragma pack(pop)
 
@@ -26,16 +26,16 @@ struct sub_c29d620_rcx {
 // rdx+0x00 = vtable pointer; +0x08 = strong refs; +0x0c = weak refs.
 #pragma pack(push, 1)
 struct sub_c29d620_rdx {
-    void* f0;            // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d7ed:W, 0xc29d80b:R, 0xc29d820:R)
-    std::uint32_t strong_refs;   // +0x08: std::uint32_t RW/W  (R/W cited: 0xc29d7f0:W, 0xc29d805:RW)
-    std::uint32_t weak_refs;   // +0x0c: std::uint32_t RW  (R/W cited: 0xc29d81a:RW)
+    void* f00;           // +0x00: void* R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d7ed:W, 0xc29d80b:R, 0xc29d820:R)
+    std::uint32_t f08;   // +0x08: std::uint32_t RW/W  (R/W cited: 0xc29d7f0:W, 0xc29d805:RW)
+    std::uint32_t f0c;   // +0x0c: std::uint32_t RW  (R/W cited: 0xc29d81a:RW)
 };
 #pragma pack(pop)
 
 // Struct for base register r8: the stack-local output pair (a3) and the r8=rbx object.
 #pragma pack(push, 1)
 struct sub_c29d620_r8 {
-    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d6dc:R, 0xc29d729:R, 0xc29d74e:R, 0xc29d7de:W)
+    void* f00[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d6dc:R, 0xc29d729:R, 0xc29d74e:R, 0xc29d7de:W)
     std::uint64_t f10;   // // +0x10: std::uint64_t R/W  (R/W cited: 0xc29d6e3:R, 0xc29d7d3:W)
 };
 #pragma pack(pop)
@@ -43,14 +43,14 @@ struct sub_c29d620_r8 {
 // Struct for base register r9: a count value (r14=r9 at entry).
 #pragma pack(push, 1)
 struct sub_c29d620_r9 {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0xc29d6a9:R)
+    std::uint32_t f00;   // // +0x00: std::uint32_t R  (R/W cited: 0xc29d6a9:R)
 };
 #pragma pack(pop)
 
 // Struct for base register rax: vtable object read through rbx.
 #pragma pack(push, 1)
 struct sub_c29d620_rax {
-    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d72c:R, 0xc29d7b6:W, 0xc29d80e:R)
+    void* f00[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0xc29d72c:R, 0xc29d7b6:W, 0xc29d80e:R)
 };
 #pragma pack(pop)
 
@@ -60,7 +60,7 @@ struct sub_c29d620_rax {
 #pragma pack(push, 1)
 struct sub_c29d620_rbp {
     std::uint8_t pad0x00[0x8];   // +0x00..+0x07 padding (no observed access)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R  (R/W cited: 0xc29d71a:R)
+    std::uint64_t f08;   // // +0x08: std::uint64_t R  (R/W cited: 0xc29d71a:R)
     std::uint8_t pad0x10[0x8];   // +0x10..+0x17 padding (no observed access)
     std::uint64_t f18;   // // +0x18: std::uint64_t R  (R/W cited: 0xc29d73f:R)
     std::uint8_t f20;   // // +0x20: std::uint8_t R  (R/W cited: 0xc29d70d:R)
@@ -93,8 +93,7 @@ struct sub_c29d620_rdi {
     std::uint8_t pad0x81[0x7];   // +0x81..+0x87 padding (no observed access)
     std::uint8_t f88;   // // +0x88: std::uint8_t R  (R/W cited: 0xc29d7a1:R)
     std::uint8_t pad0x89[0x17];   // +0x89..+0x9f padding (no observed access)
-    std::uint8_t fa0;   // // +0xa0: std::uint8_t W  (R/W cited: 0xc29d7e1:W)
-    std::uint8_t pad0xa1[0x3];   // +0xa1..+0xa3 padding (no observed access)
+    std::uint32_t fa0;   // // +0xa0: std::uint32_t W  (R/W cited: 0xc29d7e1:W)  ; original stores 32-bit eax here (covers +0xa0..+0xa3)
     std::uint8_t fa4;   // // +0xa4: std::uint8_t W  (R/W cited: 0xc29d7e7:W)
     std::uint8_t pad0xa5[0x3];   // +0xa5..+0xa7 padding (no observed access)
     std::uint8_t fa8;   // // +0xa8: std::uint8_t R  (R/W cited: 0xc29d69b:R)
@@ -120,25 +119,25 @@ struct sub_c29d620_rsp {
 #pragma pack(pop)
 
 // offsetof static_asserts for every field read or written (check FAILS without these).
-static_assert(offsetof(sub_c29d620_rcx, refcount) == 0x8, "sub_0xc29d620 rcx+0x8 field");
+static_assert(offsetof(sub_c29d620_rcx, f08) == 0x8, "sub_0xc29d620 rcx+0x8 field");
 static_assert(sizeof(sub_c29d620_rcx) >= 0xc, "sub_0xc29d620 rcx sizeof lower bound");
 
-static_assert(offsetof(sub_c29d620_rdx, f0) == 0x0, "sub_0xc29d620 rdx+0x0 field");
-static_assert(offsetof(sub_c29d620_rdx, strong_refs) == 0x8, "sub_0xc29d620 rdx+0x8 field");
-static_assert(offsetof(sub_c29d620_rdx, weak_refs) == 0xc, "sub_0xc29d620 rdx+0xc field");
+static_assert(offsetof(sub_c29d620_rdx, f00) == 0x0, "sub_0xc29d620 rdx+0x0 field");
+static_assert(offsetof(sub_c29d620_rdx, f08) == 0x8, "sub_0xc29d620 rdx+0x8 field");
+static_assert(offsetof(sub_c29d620_rdx, f0c) == 0xc, "sub_0xc29d620 rdx+0xc field");
 static_assert(sizeof(sub_c29d620_rdx) >= 0x10, "sub_0xc29d620 rdx sizeof lower bound");
 
-static_assert(offsetof(sub_c29d620_r8, f0) == 0x0, "sub_0xc29d620 r8+0x0 field");
+static_assert(offsetof(sub_c29d620_r8, f00) == 0x0, "sub_0xc29d620 r8+0x0 field");
 static_assert(offsetof(sub_c29d620_r8, f10) == 0x10, "sub_0xc29d620 r8+0x10 field");
 static_assert(sizeof(sub_c29d620_r8) >= 0x18, "sub_0xc29d620 r8 sizeof lower bound");
 
-static_assert(offsetof(sub_c29d620_r9, f0) == 0x0, "sub_0xc29d620 r9+0x0 field");
+static_assert(offsetof(sub_c29d620_r9, f00) == 0x0, "sub_0xc29d620 r9+0x0 field");
 static_assert(sizeof(sub_c29d620_r9) >= 0x4, "sub_0xc29d620 r9 sizeof lower bound");
 
-static_assert(offsetof(sub_c29d620_rax, f0) == 0x0, "sub_0xc29d620 rax+0x0 field");
+static_assert(offsetof(sub_c29d620_rax, f00) == 0x0, "sub_0xc29d620 rax+0x0 field");
 static_assert(sizeof(sub_c29d620_rax) >= 0x10, "sub_0xc29d620 rax sizeof lower bound");
 
-static_assert(offsetof(sub_c29d620_rbp, f8) == 0x8, "sub_0xc29d620 rbp+0x8 field");
+static_assert(offsetof(sub_c29d620_rbp, f08) == 0x8, "sub_0xc29d620 rbp+0x8 field");
 static_assert(offsetof(sub_c29d620_rbp, f18) == 0x18, "sub_0xc29d620 rbp+0x18 field");
 static_assert(offsetof(sub_c29d620_rbp, f20) == 0x20, "sub_0xc29d620 rbp+0x20 field");
 static_assert(offsetof(sub_c29d620_rbp, f30) == 0x30, "sub_0xc29d620 rbp+0x30 field");

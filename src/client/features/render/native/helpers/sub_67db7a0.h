@@ -258,8 +258,8 @@ static_assert(offsetof(ExceptionFrame, cookie80) == 0x80, "ExceptionFrame cookie
 static_assert(sizeof(ExceptionFrame) >= 0x81, "ExceptionFrame sizeof lower bound");
 
 // Forward declarations for callees in lift set
-extern "C" FrameData* sub_5aba5c0(InputDesc1* a1);
-extern "C" void sub_675f3b0(void* rcx);
+extern "C" FrameData* sub_5aba5c0(FrameContext* self);
+extern "C" void sub_675f3b0(void* rcx, void* rdx);
 extern "C" void sub_675fb30(void* rcx, TransformData* rdx);
 extern "C" void sub_6760710(void* rcx, void* rdx, RenderState* r8);
 extern "C" void sub_6760a80(void* rcx, void* rdx, TransformData* r8);

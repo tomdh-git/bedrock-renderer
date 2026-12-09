@@ -1,115 +1,176 @@
 #pragma once
 
-// LIFT 0xbcd77b0 size 0x2000 1.26.62.01 sub_bcd77b0
-// CHUNK 0xbcd77b0..0xbcd8fac
+// LIFT 0xbcd77b0 size 0x33b4 1.26.62.01 sub_bcd77b0 chunk c01 (0xbcd8fac..0xbcda2a5)
+// CHUNK 0xbcd8fac..0xbcda2a5
 
 #include <cstdint>
 #include <cstddef>
 
-namespace native {
+namespace native { namespace helpers {
 
-// Forward declarations for callees in the lift set
-void sub_567c8b0(void* rcx, void* rdx, void* r8, void* r9, void* rsp20, void* rsp28);
-void sub_eec5870(void* rcx, int edx);
-void sub_9bd2e0(void* rcx);
-void sub_5698290(void* rcx, void* rdx, void* r8);
-void sub_56a8550(void* rcx, void* rdx, void* r8, void* r9);
-void sub_e935700();
-void sub_19932c0(void* rcx, void* rdx, int r8d);
-void sub_e86b370(void* rcx, void* rdx, void* r8);
-void sub_bc9c990(void* rcx, void* rdx, void* r8, void* r9, void* rsp20, void* rsp28, void* rsp30, void* rsp38, void* rsp40, void* rsp48);
-void sub_56c9fc0(void* rcx, void* rdx);
-void sub_76a8a0(void* rcx, void* rdx);
-void sub_568ad40(void* rcx, void* rdx);
-void sub_56c9080(void* rcx, void* rdx, void* r8, void* r9, void* rsp20);
-void sub_568c420(void* rcx, void* rdx);
-void sub_5693a80(void* rcx, void* rdx);
-void sub_56ca5e0(void* rcx, void* rdx, void* r8, void* r9);
-void sub_56c9570(void* rcx);
-void sub_56c9740(void* rcx);
-void sub_eec6de0(void* rcx, void* rdx, void* r8, void* r9);
-void sub_eec6ec0(void* rcx, void* rdx, void* r8);
+// Forward declarations for callees in the lift set (auto-unresolved->lift per
+// docs/data/native_boundary.tsv). Called directly as C++ functions.
+std::uintptr_t sub_eec6de0(void* rcx, void* rdx, void* r8, void* r9);
+std::uintptr_t sub_56c9570(void* rcx);
+void sub_e935700(void* rcx, void* rdx, void* r8);
+std::uintptr_t sub_56c9740(void* rcx);
+std::uintptr_t sub_eec6ec0(void* rcx, void* rdx, void* r8);
+void sub_568c640(void* rcx);
 
-// Boundary callees (wrappers in native::boundary)
-namespace boundary {
-    void sub_73150(void* rcx);
-    void sub_75720();
-    void sub_75740();
-    void sub_78ed0();
-    void sub_79580(void* rcx, void* rdx, void* r8, void* r9);
-    void sub_9d6d0(void* rcx, int edx, void* r8, void* r9);
-    void sub_2679a0(void* rcx, void* r8);
-    void sub_9bc830(void* rcx, int edx);
-    void sub_e938cb0(void* rcx);
-    void sub_e938d70(void* rcx);
-}
+// Boundary callees (classes per docs/data/native_boundary.tsv).
+// 0x76a8a0 stl (2 args rcx,rdx), 0x79580 stl, 0x9d6d0 stl, 0x9bc830 alloc, 0xe938cb0 os.
+::native::Boundary<void, void*, void*> sub_76a8a0("sub_76a8a0");
+::native::Boundary<void, void*, const char*> sub_79580("sub_79580");
+::native::Boundary<void, void*, void*, void*, void*> sub_9d6d0("sub_9d6d0");
+::native::Boundary<void*, std::size_t> sub_9bc830("sub_9bc830");
+::native::Boundary<void, void*> sub_e938cb0("sub_e938cb0");
 
-// Indirect call through slot [0xF99FFA0] - vendor thunk (sub_eea6040)
-// The real target is loaded into rax before the call; we call the function pointer.
-// Signature varies by vtable slot; declared as generic function pointer.
-// We'll handle this inline in the chunk.
+// Indirect call through slot [0xF99FFA0] - vendor thunk (sub_eea6040).
+// The real target is loaded into rax before the call; we call the function
+// pointer inline, never sub_eea6040 itself.
 
-// Chunk 1 state - carries all live register/stack state across the chunk boundary
-// Frame layout: rbp = frame base, locals at negative offsets, saved regs at positive offsets
+// Game data RVAs used by this chunk.
+static constexpr std::uintptr_t kData1233E1A8 = 0x1233E1A8; // allocator object
+static constexpr std::uintptr_t kDataF44C170  = 0xF44C170;  // vtable for first alloc
+static constexpr std::uintptr_t kDataF083590  = 0xF083590;  // vtable for second alloc
+static constexpr std::uintptr_t kDataF25C080  = 0xF25C080;  // vtable field for second alloc
+static constexpr std::uintptr_t kDataF5A71E3  = 0xF5A71E3;  // "Task" dword
+static constexpr std::uintptr_t kDataF5A71DC  = 0xF5A71DC;  // "NothingTask" qword
+
+// Frame layout constants (rbp is the frame base; rbp = rsp + 0x80 after prologue).
+static constexpr std::uintptr_t kSlot0      = 0x000;
+static constexpr std::uintptr_t kSlot2A0    = 0x2A0;
+static constexpr std::uintptr_t kSlot2A8    = 0x2A8;
+static constexpr std::uintptr_t kSlot2AC    = 0x2AC;
+static constexpr std::uintptr_t kSlot2AE    = 0x2AE;
+static constexpr std::uintptr_t kSlot2AF    = 0x2AF;
+static constexpr std::uintptr_t kSlot2B0    = 0x2B0;
+static constexpr std::uintptr_t kSlot2B8    = 0x2B8;
+static constexpr std::uintptr_t kSlot300    = 0x300;
+static constexpr std::uintptr_t kSlot5C0    = 0x5C0;
+static constexpr std::uintptr_t kSlot600    = 0x600;
+static constexpr std::uintptr_t kSlot6A0    = 0x6A0;
+static constexpr std::uintptr_t kSlot6A8    = 0x6A8;
+static constexpr std::uintptr_t kSlot6B0    = 0x6B0;
+static constexpr std::uintptr_t kSlot6B8    = 0x6B8;
+static constexpr std::uintptr_t kSlot6C0    = 0x6C0;
+static constexpr std::uintptr_t kSlot6D0    = 0x6D0;
+static constexpr std::uintptr_t kSlot820    = 0x820;
+static constexpr std::uintptr_t kSlot830    = 0x830;
+static constexpr std::uintptr_t kSlot838    = 0x838;
+static constexpr std::uintptr_t kSlot880    = 0x880;
+static constexpr std::uintptr_t kSlot888    = 0x880; // NOTE: alias, distinct use
+static constexpr std::uintptr_t kSlot890    = 0x890;
+static constexpr std::uintptr_t kSlot8A0    = 0x8A0;
+static constexpr std::uintptr_t kSlot8A8    = 0x8A8;
+static constexpr std::uintptr_t kSlot8B0    = 0x8B0;
+static constexpr std::uintptr_t kSlotB48    = 0xB48;
+static constexpr std::uintptr_t kSlotC20    = 0xC20;
+static constexpr std::uintptr_t kSlotC28    = 0xC28;
+static constexpr std::uintptr_t kSlotC30    = 0xC30;
+static constexpr std::uintptr_t kSlotC38    = 0xC38;
+static constexpr std::uintptr_t kSlotC40    = 0xC40;
+static constexpr std::uintptr_t kSlotC48    = 0xC48;
+static constexpr std::uintptr_t kSlotD00    = 0xD00;
+static constexpr std::uintptr_t kSlotD58    = 0xD58;
+static constexpr std::uintptr_t kSlotD60    = 0xD60;
+static constexpr std::uintptr_t kSlotD68    = 0xD68;
+static constexpr std::uintptr_t kSlotD70    = 0xD70;
+static constexpr std::uintptr_t kSlotD78    = 0xD78;
+static constexpr std::uintptr_t kSlotD80    = 0xD80;
+static constexpr std::uintptr_t kSlotD88    = 0xD88;
+static constexpr std::uintptr_t kSlotD90    = 0xD90;
+static constexpr std::uintptr_t kSlotD98    = 0xD98;
+static constexpr std::uintptr_t kSlotDA0    = 0xDA0;
+static constexpr std::uintptr_t kSlotDA8    = 0xDA8;
+static constexpr std::uintptr_t kSlotDB0    = 0xDB0;
+static constexpr std::uintptr_t kSlotDC0    = 0xDC0;
+static constexpr std::uintptr_t kSlotDD8    = 0xDD8;
+static constexpr std::uintptr_t kSlotD70_   = 0xD70;
+static constexpr std::uintptr_t kSlotE08    = 0xE08;
+static constexpr std::uintptr_t kSlotE10    = 0xE10;
+static constexpr std::uintptr_t kSlotE20    = 0xE20;
+static constexpr std::uintptr_t kSlotE30    = 0xE30;
+static constexpr std::uintptr_t kSlotE40    = 0xE40;
+static constexpr std::uintptr_t kSlotE50    = 0xE50;
+static constexpr std::uintptr_t kSlotE58    = 0xE58;
+static constexpr std::uintptr_t kSlotE60    = 0xE60;
+static constexpr std::uintptr_t kSlotE67    = 0xE67;
+static constexpr std::uintptr_t kSlotE68    = 0xE68;
+static constexpr std::uintptr_t kSlotE6C    = 0xE6C;
+static constexpr std::uintptr_t kSlotE6E    = 0xE6E;
+static constexpr std::uintptr_t kSlotE6F    = 0xE6F;
+static constexpr std::uintptr_t kSlotE70    = 0xE70;
+static constexpr std::uintptr_t kSlotE78    = 0xE78;
+static constexpr std::uintptr_t kSlotE80    = 0xE80;
+static constexpr std::uintptr_t kSlotE90    = 0xE90;
+static constexpr std::uintptr_t kSlotE98    = 0xE98;
+static constexpr std::uintptr_t kSlotEA8    = 0xEA8;
+static constexpr std::uintptr_t kSlotEB8    = 0xEB8;
+static constexpr std::uintptr_t kSlotEC0    = 0xEC0;
+
+// Hash constants.
+static constexpr std::uint64_t kFnvOffset = 0xCBF29CE484222325ull;
+static constexpr std::uint64_t kFnvPrime  = 0x100000001B3ull;
+
+// --- Live state handed to the chunk step function -----------------------------
+// Documented in docs/functions/bcd77b0.md section 'Chunk state (unit c01)'.
 struct SubBcd77b0ChunkC01State {
-    // Frame base
-    uint8_t* rbp;                    // +0x00 frame base (rbp = rsp + 0x80 after prologue)
-    
-    // Argument registers (preserved across chunk)
-    void* r12_a0;                    // +0x08 a0 (rcx at entry)
-    void* rdi_a1;                    // +0x10 a1 (rdx at entry)
-    void* r14_a2;                    // +0x18 a2 (r8 at entry)
-    void* rbx_a3;                    // +0x20 a3 (r9 at entry)
-    
-    // Callee-saved registers used as temporaries
-    void* rsi;                       // +0x28
-    void* r13;                       // +0x30
-    void* r15;                       // +0x38
-    
-    // XMM registers (saved in prologue)
-    // xmm6 at [rbp+0xED0], xmm7 at [rbp+0xEE0], xmm8 at [rbp+0xEF0]
-    // We don't track XMM in the state struct directly; they stay in the frame
-    
-    // Entry point selector for dispatcher (not used in single-chunk lift)
-    uint32_t entry_point;            // +0x40
-    
-    // Jump/return control
-    bool jump_taken;                 // +0x44
-    uint64_t jump_target;            // +0x48
-    bool returned;                   // +0x50
-    
-    // Stack cookie
-    uint64_t stack_cookie;           // +0x58 (at [rbp+0xEC8])
-    
-    // Loop state
-    uint32_t loop_counter_ea4;       // +0x60 (at [rbp+0xEA4])
-    uint32_t loop_limit_dec;         // +0x64 (at [rbp+0xDEC])
-    uint32_t loop_limit_de8;         // +0x68 (at [rbp+0xDE8])
-    uint32_t loop_reg_eb4;           // +0x6C (at [rbp+0xEB4])
-    uint16_t loop_word_f88;          // +0x70 (at [rbp+0xF88])
-    uintptr_t loop_ptr_f78;          // +0x78 (at [rbp+0xF78])
-    uintptr_t loop_ptr_f70;          // +0x80 (at [rbp+0xF70])
-    uint32_t loop_dword_f90;         // +0x88 (at [rbp+0xF90])
-    
-    // Working registers
-    uintptr_t rax;                   // +0x90
-    uintptr_t rcx;                   // +0x98
-    uintptr_t rdx;                   // +0xA0
-    uintptr_t r8;                    // +0xA8
-    uintptr_t r9;                    // +0xB0
-    uintptr_t r10;                   // +0xB8
-    uintptr_t r11;                   // +0xC0
-    
-    // Stack frame pointer for frame_load/store
-    uint8_t* frame_rbp;              // +0xC8
-    
-    // Ensure layout matches expected size
-    static_assert(sizeof(SubBcd77b0ChunkC01State) == 0xD0, "Chunk state size mismatch");
+    std::uintptr_t rbp;         // +0x00: frame base
+    std::uintptr_t rax;         // +0x08: scratch / return
+    std::uintptr_t rbx;         // +0x10: scratch / string base
+    std::uintptr_t rcx;         // +0x18: arg 0 / scratch
+    std::uintptr_t rdx;         // +0x20: arg 1 / scratch
+    std::uintptr_t rsi;         // +0x28: scratch / string dest
+    std::uintptr_t rdi;         // +0x30: scratch / object ptr
+    std::uintptr_t r8;          // +0x38: arg 2 / scratch
+    std::uintptr_t r9;          // +0x40: arg 3 / scratch
+    std::uintptr_t r12;         // +0x48: arg 0 / vector base
+    std::uintptr_t r13;         // +0x50: loop base / scratch
+    std::uintptr_t r14;         // +0x58: string object / scratch
+    std::uintptr_t r15;         // +0x60: FNV prime / size
+
+    bool jump_taken;            // +0x68: a jmp left this chunk
+    bool returned;              // +0x69: the epilogue executed ret
+    std::uintptr_t jump_target; // +0x70: target RVA of the outgoing jmp
 };
 
-// Step function for chunk 1 (0xbcd77b0..0xbcd8fac)
-// Implements the function body from entry through the first major loop/dispatch
-// Returns true if chunk completes (jump to chunk 2 or return), false if it jumps to another chunk 1 fragment
-bool sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State& state);
+// Chunk entry points (single entry for this unit c01 lift).
+enum class ChunkEntryPoint : std::uintptr_t {
+    Bcda2a5 = 0xbcda2a5, // not used by c01; boundary to chunk c02
+};
 
-} // namespace native
+static_assert(offsetof(SubBcd77b0ChunkC01State, rbp) == 0x00, "rbp at +0x00");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rax) == 0x08, "rax at +0x08");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rbx) == 0x10, "rbx at +0x10");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rcx) == 0x18, "rcx at +0x18");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rdx) == 0x20, "rdx at +0x20");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rsi) == 0x28, "rsi at +0x28");
+static_assert(offsetof(SubBcd77b0ChunkC01State, rdi) == 0x30, "rdi at +0x30");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r8)  == 0x38, "r8 at +0x38");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r9)  == 0x40, "r9 at +0x40");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r12) == 0x48, "r12 at +0x48");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r13) == 0x50, "r13 at +0x50");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r14) == 0x58, "r14 at +0x58");
+static_assert(offsetof(SubBcd77b0ChunkC01State, r15) == 0x60, "r15 at +0x60");
+static_assert(offsetof(SubBcd77b0ChunkC01State, jump_taken) == 0x68, "jump_taken at +0x68");
+static_assert(offsetof(SubBcd77b0ChunkC01State, returned) == 0x69, "returned at +0x69");
+static_assert(offsetof(SubBcd77b0ChunkC01State, jump_target) == 0x70, "jump_target at +0x70");
+static_assert(sizeof(SubBcd77b0ChunkC01State) == 0x78, "chunk state layout");
+
+// --- Frame access -------------------------------------------------------------
+template <typename T>
+static inline T frame_load(const SubBcd77b0ChunkC01State& s, std::uintptr_t off) {
+    return *reinterpret_cast<const T*>(s.rbp + off);
+}
+
+template <typename T>
+static inline void frame_store(SubBcd77b0ChunkC01State& s, std::uintptr_t off, T value) {
+    *reinterpret_cast<T*>(s.rbp + off) = value;
+}
+
+// Step function for chunk c01 (0xbcd8fac..0xbcda2a5).
+// Returns true if the chunk completed (jump_taken or returned), false if it fell through.
+bool sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State& s);
+
+}} // namespace native::helpers

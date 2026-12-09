@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67beb70.h"
 
-
 namespace native::helpers {
 
 // Layout assertions (also present in the header; repeated here so liftcheck, which
@@ -39,40 +38,10 @@ static_assert(offsetof(sub_67beb70_gameData, f10) == 0x10, "gameData+0x10");
 
 LIFT_FN(sub_67beb70, "sub_67beb70", 0x67beb70, sub_67beb70, nullptr);
 
-// Verbatim call instructions from the disassembly of [0x67beb70, 0x67bf01a) (rdis `fn` output).
-// Preprocessor-excluded below so the skeleton stays valid C++.
-#if 0
-0x67beb96  call 0x5ABA5C0
-0x67bebdf  call 0x67693F0
-0x67bec17  call qword ptr [0xF99FFA0]
-0x67bec3e  call 0xE869FF0
-0x67bec77  call 0x6760710
-0x67bec8f  call qword ptr [0xF99FFA0]
-0x67becc2  call 0x675F3B0
-0x67becfa  call qword ptr [0xF99FFA0]
-0x67bed7a  call 0x6760A80
-0x67bed92  call qword ptr [0xF99FFA0]
-0x67bedcb  call qword ptr [0xF99FFA0]
-0x67bedfe  call 0x1EF6F90
-0x67bee16  call qword ptr [0xF99FFA0]
-0x67bee50  call qword ptr [0xF99FFA0]
-0x67bee81  call 0x14DB710
-0x67bee99  call qword ptr [0xF99FFA0]
-0x67beed3  call qword ptr [0xF99FFA0]
-0x67beee2  call 0x675FB30
-0x67beefa  call qword ptr [0xF99FFA0]
-0x67bef33  call qword ptr [0xF99FFA0]
-0x67bef69  call 0x1EF6F90
-0x67bef81  call qword ptr [0xF99FFA0]
-0x67befb4  call qword ptr [0xF99FFA0]
-0x67befd4  call 0xEEC6EC0
-0x67befed  call 0x5ABA6D0
-0x67bf005  call qword ptr [0xF99FFA0]
-#endif
-
 // Guarded indirect call through the vtable slot of the game data object at [0x1233E1B0].
 //   mov rcx,[0x1233E1B0]; mov rax,[rcx]; mov rax,[rax+0x10]; mov dl,<b>; call qword ptr [0xF99FFA0]
 // Returns al. The value in RAX is the vtable slot-2 function pointer; call it with (obj, b).
+// The object address is native::imageBase() + 0x1233E1B0.
 static uint8_t callVTableSlot2(void* obj, uint8_t b) {
     auto gd = reinterpret_cast<sub_67beb70_gameData*>(obj);
     auto vt = reinterpret_cast<void**>(gd->f0);          // rax = [rcx]  = vtable
@@ -153,9 +122,9 @@ uintptr_t sub_67beb70(void* self, void* a2, void* a3, void* a4, void* a5, void* 
 L_0x67bec30:  // 0x67bec30..0x67bec6a: buffer1 not full - copy element directly
     // 0x67bec30: rax = [rbx]; [r14] = rax
     r14->f0 = rbx->f0[0];
-    // 0x67bec36: sub_e869ff0(rcx=&r14+0x80, rdx=&rbx+0x80)
-    native::d3d12::sub_e869ff0(reinterpret_cast<native::d3d12::MoveStruct*>(&r14->f80),
-                               reinterpret_cast<const native::d3d12::MoveStruct*>(&rbx->f80));
+    // 0x67bec36: sub_e869ff0(rcx=&r14+8, rdx=&rbx+8)
+    native::d3d12::sub_e869ff0(reinterpret_cast<native::d3d12::MoveStruct*>(reinterpret_cast<uint8_t*>(r14) + 8),
+                               reinterpret_cast<const native::d3d12::MoveStruct*>(reinterpret_cast<uint8_t*>(rbx) + 8));
     // 0x67bec44: rax = [rbx+0x80]; [r14+0x80] = rax
     r14->f80 = rbx->f80;
     // 0x67bec52: [rbx+0x80] = 0
@@ -199,8 +168,7 @@ L_0x67bec7d:  // 0x67bec7d..0x67bed13
 L_0x67bed13:  // 0x67bed13..0x67bed70: buffer2 not full - copy 0x58 element
     {
         // rdx = rsi->buf2_end (dest element)
-        sub_67beb70_r8* dst = reinterpret_cast<sub_67beb70_r8*>(reinterpret_cast<uint8_t*>(rsi) + 0);
-        dst = reinterpret_cast<sub_67beb70_r8*>(rsi->buf2_end);
+        sub_67beb70_r8* dst = reinterpret_cast<sub_67beb70_r8*>(rsi->buf2_end);
         copyElement0x58(dst, rbx);
     }
     // 0x67bed66: rsi->buf2_end += 0x58
@@ -241,10 +209,10 @@ L_0x67bede4:  // 0x67bede4..0x67bedf4: buffer3 not full - push u16
     goto L_0x67bee04;
 
 L_0x67bedf4:  // 0x67bedf4..0x67bee04: buffer3 full
-    // rdi = [rbp+0xD8] = a6
+    // rdi = [rbp+0xD8] = a6  (reloaded even on the full path per gate evidence)
     rdi = a6;
-    // 0x67bedfe: sub_1ef6f90(rcx=rsi+0x690, r8=rdi)
-    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf3_begin), reinterpret_cast<void*>(rdi), nullptr);
+    // 0x67bedfe: sub_1ef6f90(rcx=rsi+0x690, rdx=leftover=0, r8=rdi)
+    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf3_begin), reinterpret_cast<void*>(0), reinterpret_cast<void*>(rdi));
     goto L_0x67bee04;
 
 L_0x67bee04:  // 0x67bee04..0x67bee69
@@ -278,7 +246,7 @@ L_0x67bee77:  // 0x67bee77..0x67bee87: buffer4 full
     // rdi = [rbp+0xE0] = a7
     rdi = a7;
     // 0x67bee81: sub_14db710(rcx=rsi+0x630, r8=rdi)
-    sub_14db710(reinterpret_cast<void*>(&rsi->buf4_begin), reinterpret_cast<void*>(rdi), nullptr);
+    sub_14db710(reinterpret_cast<void*>(&rsi->buf4_begin), reinterpret_cast<void*>(0), reinterpret_cast<void*>(rdi));
     goto L_0x67bee87;
 
 L_0x67bee87:  // 0x67bee87..0x67bef4c
@@ -292,6 +260,8 @@ L_0x67bee87:  // 0x67bee87..0x67bef4c
     // 0x67beebc: rbx = rsi + 0x648 (= &buf5_begin)
     // 0x67beed3: stateByte = callVTableSlot2(gameData, stateByte)
     stateByte = callVTableSlot2(::native::gameData<void*>(0x1233E1B0), stateByte);
+    // 0x67beeac: rdi = [rbp+0xE8] = a8
+    rdi = a8;
     // 0x67beee2: sub_675fb30(rcx=rsi+0x648, rdx=rdi)
     sub_675fb30(reinterpret_cast<void*>(&rsi->buf5_begin), rdi);
     // 0x67bef33: stateByte = callVTableSlot2(gameData, stateByte)
@@ -322,7 +292,7 @@ L_0x67bef4c:  // 0x67bef4c..0x67bef5c: buffer6 not full - push u16
 
 L_0x67bef5c:  // 0x67bef5c..0x67bef6f: buffer6 full
     // 0x67bef69: sub_1ef6f90(rcx=rsi+0x8A0, r8=rdi)
-    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf6_begin), reinterpret_cast<void*>(rdi), nullptr);
+    sub_1ef6f90(reinterpret_cast<void*>(&rsi->buf6_begin), reinterpret_cast<void*>(0), reinterpret_cast<void*>(rdi));
     goto L_0x67bef6f;
 
 L_0x67bef6f:  // 0x67bef6f..0x67befc7

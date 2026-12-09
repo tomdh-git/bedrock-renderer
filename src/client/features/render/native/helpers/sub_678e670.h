@@ -120,8 +120,8 @@ struct FrameData {
     std::uint32_t pool2D0_begin;   // +0x2d0: std::uint32_t R
     std::uint8_t pad0x2d4[0x4];
     std::uint64_t pool2D0_end;     // +0x2d8: std::uint64_t R/W
-    std::uint8_t pool2D0_cap;      // +0x2e0: std::uint8_t R
-    std::uint8_t pad0x2e1[0x2ef];
+    std::uint64_t pool2D0_cap;      // +0x2e0: std::uint64_t R
+    std::uint8_t pad0x2e8[0x2e8];
     std::uint8_t pool5D0_begin;    // +0x5d0: std::uint8_t R (not used in this function)
     std::uint8_t pad0x5d1[0x7];
     std::uint32_t pool5D0_end;     // +0x5d8: std::uint32_t R (not used)
@@ -134,18 +134,16 @@ struct FrameData {
     std::uint8_t pool678_begin;    // +0x678: std::uint8_t R
     std::uint8_t pad0x679[0x7];
     std::uint64_t pool680_end;     // +0x680: std::uint64_t R/RW
-    std::uint8_t pool688_cap;      // +0x688: std::uint8_t R
-    std::uint8_t pad0x689[0xc7];
+    std::uint64_t pool688_cap;      // +0x688: std::uint64_t R
+    std::uint8_t pad0x690[0xc0];
     std::uint8_t pool750_begin;    // +0x750: std::uint8_t R
     std::uint8_t pad0x751[0x7];
     std::uint64_t pool750_end;     // +0x758: std::uint64_t R/RW
-    std::uint8_t pool750_cap;      // +0x760: std::uint8_t R
-    std::uint8_t pad0x761[0x7];
+    std::uint64_t pool750_cap;     // +0x760: std::uint64_t R
     std::uint8_t pool768_begin;    // +0x768: std::uint8_t R
     std::uint8_t pad0x769[0x7];
     std::uint64_t pool768_end;     // +0x770: std::uint64_t R/RW
-    std::uint8_t pool768_cap;      // +0x778: std::uint8_t R
-    std::uint8_t pad0x779[0x7];
+    std::uint64_t pool768_cap;     // +0x778: std::uint64_t R
     std::uint8_t pool780_begin;    // +0x780: std::uint8_t R
     std::uint8_t pad0x781[0x7];
     std::uint32_t pool788_end;     // +0x788: std::uint32_t R
@@ -154,17 +152,17 @@ struct FrameData {
     std::uint32_t pool7A0_begin;   // +0x798: std::uint32_t R
     std::uint8_t pad0x79c[0x4];
     std::uint64_t pool7A0_end;     // +0x7a0: std::uint64_t R/RW
-    std::uint8_t pool7A0_cap;      // +0x7a8: std::uint8_t R
-    std::uint8_t pad0x7a9[0xaf];
-    std::uint32_t pool858_begin;   // +0x858: std::uint32_t R
-    std::uint8_t pad0x85c[0x4];
-    std::uint64_t pool860_end;     // +0x860: std::uint64_t R/W
-    std::uint8_t pool868_cap;      // +0x868: std::uint8_t R
-    std::uint8_t pad0x869[0x37];
+    std::uint64_t pool7A0_cap;     // +0x7a8: std::uint64_t R
+    std::uint8_t pad0x7b0[0xa8];
+    std::uint8_t pad0x858[0x30];  // +0x858..+0x887: not accessed by this function
+    std::uint32_t pool888_begin;   // +0x888: std::uint32_t R (address taken by sub_6760e60)
+    std::uint8_t pad0x88c[0x4];
+    std::uint64_t pool890_end;     // +0x890: std::uint64_t R/W
+    std::uint64_t pool898_cap;     // +0x898: std::uint64_t R
     std::uint8_t pool8A0_begin;    // +0x8a0: std::uint8_t R
     std::uint8_t pad0x8a1[0x7];
     std::uint64_t pool8A0_end;     // +0x8a8: std::uint64_t R/RW
-    std::uint8_t pool8A0_cap;      // +0x8b0: std::uint8_t R
+    std::uint64_t pool8A0_cap;     // +0x8b0: std::uint64_t R
 };
 #pragma pack(pop)
 
@@ -244,9 +242,9 @@ static_assert(offsetof(FrameData, pool788_end) == 0x788, "FrameData+0x788");
 static_assert(offsetof(FrameData, pool7A0_begin) == 0x798, "FrameData+0x798");
 static_assert(offsetof(FrameData, pool7A0_end) == 0x7a0, "FrameData+0x7a0");
 static_assert(offsetof(FrameData, pool7A0_cap) == 0x7a8, "FrameData+0x7a8");
-static_assert(offsetof(FrameData, pool858_begin) == 0x858, "FrameData+0x858");
-static_assert(offsetof(FrameData, pool860_end) == 0x860, "FrameData+0x860");
-static_assert(offsetof(FrameData, pool868_cap) == 0x868, "FrameData+0x868");
+static_assert(offsetof(FrameData, pool888_begin) == 0x888, "FrameData+0x888");
+static_assert(offsetof(FrameData, pool890_end) == 0x890, "FrameData+0x890");
+static_assert(offsetof(FrameData, pool898_cap) == 0x898, "FrameData+0x898");
 static_assert(offsetof(FrameData, pool8A0_begin) == 0x8a0, "FrameData+0x8a0");
 static_assert(offsetof(FrameData, pool8A0_end) == 0x8a8, "FrameData+0x8a8");
 static_assert(offsetof(FrameData, pool8A0_cap) == 0x8b0, "FrameData+0x8b0");
@@ -268,14 +266,14 @@ static_assert(sizeof(StackFrame) >= 0xe8, "StackFrame sizeof");
 
 // External callees (lifted elsewhere or boundary)
 extern "C" FrameData* sub_5aba5c0();                    // ThreadLocalObject<FrameData>::get
-extern "C" void sub_1ef6f90(void* poolBegin, const uint16_t* src); // STL boundary: vector push_back
+extern "C" void sub_1ef6f90(void* poolBegin, void* end, const uint16_t* src); // STL boundary: vector push_back
 extern "C" void sub_5aba6d0(FrameData* frame, void* ptr, void* data); // STL boundary: vector emplace_back
-extern "C" void sub_675f3b0(void* pool780, const DrawItem* src); // DrawItem pool +0x780 push (0x58 material record)
+extern "C" void sub_675f3b0(void* a0, void* a1, void* a2, void* a3); // DrawItem pool +0x780 push (0x58 material record); callee reads rcx,rdx,r8,r9
 extern "C" void sub_675fb30(void* pool648, const DrawItem* src); // DrawItem pool +0x648 push (0x48 transform variant)
 extern "C" void sub_6760710(void* pool768, void* dst, const DestBuffer* src);
-extern "C" void sub_6760a80(void* pool750, const TransformSource* src);
-extern "C" void sub_6760e60(void* pool); // Two pools: +0x860 and +0x2D0
-extern "C" void sub_1770a70(void* pool678, void* dst); // STL boundary: pool grow
+extern "C" void sub_6760a80(void* pool750, void* end, const TransformSource* src);
+extern "C" void sub_6760e60(void* pool, void* end); // Two pools: +0x890 and +0x2D0
+extern "C" void sub_1770a70(void* pool678, void* end, void* dst); // STL boundary: pool grow
 extern "C" void sub_e869ff0(void* dst, const void* src); // MoveStruct copy (0x78 bytes)
 extern "C" void sub_eec6ec0(void* dst, const void* src, size_t count); // memcpy thunk
 
@@ -290,16 +288,20 @@ inline DebugLogFn getDebugLogFn(DebugLogger* logger) {
     return reinterpret_cast<DebugLogFn>(vtable[2]);
 }
 
-// Signature (x64 Microsoft ABI): 11 arguments (4 in registers, 7 on stack)
+// Signature (x64 Microsoft ABI)
 // RCX = self, RDX = a1 (TransformInput), R8 = a2 (TransformSource), R9 = a3 (DrawItem)
-// Stack args at rbp+0xB0..rbp+0xE0 (args 5-11)
+// Stack: arg5..arg11 at rbp+0xB0..rbp+0xE0; this function reads arg9 ([rbp+0xD0]),
+// arg10 ([rbp+0xD8]) and arg11 ([rbp+0xE0]).
 uintptr_t sub_678e670(
     DebugLogger* self,
     TransformInput* a1,
     TransformSource* a2,
     DrawItem* a3,
-    void* arg5, void* arg6, void* arg7, void* arg8,
-    void* srcPtr, void* dstPtr, void* pool2E0_end
+    void* arg5,
+    void* arg6,
+    void* arg7,
+    void* arg8,
+    void* arg9
 );
 
 } // namespace native::helpers

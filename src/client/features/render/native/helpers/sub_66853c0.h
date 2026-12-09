@@ -501,7 +501,7 @@ using sub_66853c0_slot_t  = sub_66853c0_slot;
 // Forward declarations of callees (native symbols, already lifted).
 // sub_e935700 is declared in client/features/render/native/bgfx/sub_bc56190.h
 // (included via sub_bc567c0.h) as native::sub_e935700(std::uintptr_t, std::uintptr_t).
-uintptr_t sub_675aec0(std::uint64_t, std::uint64_t, void*);
+void sub_675aec0(void* self, void* rdx, void* r8, void* r9);
 
 // x64 Microsoft ABI signature for the lifted function.
 // rcx = this/a0, rdx = a1, r8 = a2. Return value unused by callers (0 callers).

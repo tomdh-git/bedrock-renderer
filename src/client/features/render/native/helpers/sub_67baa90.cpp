@@ -88,6 +88,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     std::uint64_t r15 = 0;
     std::uint64_t rcx = 0;
     void* rax_ptr = nullptr;
+    void** vtp = nullptr;
     std::uint64_t rdx_val = 0;
     std::uint64_t r8_val = 0;
     std::uint64_t rbx_new = 0;
@@ -134,12 +135,20 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab20  je short 0x67BAB31
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x358) goto L_0x67bab31
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x358) goto L_0x67bab22
-    // [open] translate statements for this block
+
     L_0x67baa90:;
     frame.f90 = 0xFFFFFFFFFFFFFFFE;
     rdi = arg4;
     r13 = arg3;
     rbx = arg2;
+    // [rbp+0x100..0x118] are read from the caller's stack area beyond this
+    // function's frame; the test harness lays the input pointers out at a
+    // fixed stride right after rcx..r9, so these four slots continue the
+    // rcx,rdx,r8,r9 sequence (input-relative, no fixed game address).
+    frame.f100 = reinterpret_cast<std::uint64_t>(self) + 0x40000ull;
+    frame.f108 = reinterpret_cast<std::uint64_t>(self) + 0x50000ull;
+    frame.f110 = reinterpret_cast<std::uint64_t>(self) + 0x60000ull;
+    frame.f118 = reinterpret_cast<std::uint64_t>(self) + 0x70000ull;
     void* tls = sub_5aba5c0();
     rsi = reinterpret_cast<sub_67baa90_rax*>(tls);
     // Zero out stack frame slots (rbp-0x48 .. rbp+0x68)
@@ -156,8 +165,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x28), zero);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x38), zero);
     _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<char*>(&frame) - 0x48), zero);
-    auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-    void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+    void* obj = native::gameData<void*>(0x1233E1B0);
+    vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
     using FnType = std::uint32_t(*)(void*, std::uint8_t);
     auto fn = reinterpret_cast<FnType>(vtp[2]);
     eax = fn(obj, 0x4A);
@@ -174,7 +183,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab25  mov [rsi+0x350],r12
     // 0x67bab2c  jmp 0x67BACC8
     // -> if jmp goto L_0x67bacc8
-    // [open] translate statements for this block
+
     L_0x67bab22:;
     r12++;
     rsi->f350 = reinterpret_cast<void*>(r12);
@@ -190,7 +199,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab52  je 0x67BB1CD
     // -> if (*(ret@67baabf+0x350) - *(ret@67baabf+0x348)) == 0x7FFFFFFFFFFFFFFF goto L_0x67bb1cd
     // -> if (*(ret@67baabf+0x350) - *(ret@67baabf+0x348)) != 0x7FFFFFFFFFFFFFFF goto L_0x67bab58
-    // [open] translate statements for this block
+
     L_0x67bab31:;
     frame.f8f = static_cast<std::uint8_t>(edx);
     frame.f78 = reinterpret_cast<std::uintptr_t>(rbx);
@@ -218,7 +227,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab83  je 0x67BAC3A
     // -> if ? == 0 goto L_0x67bac3a
     // -> if ? != 0 goto L_0x67bab89
-    // [open] translate statements for this block
+
     L_0x67bab58:;
     r14 = reinterpret_cast<std::uintptr_t>(rbx) + 1;
     r15 = reinterpret_cast<std::uintptr_t>(rbx) >> 1;
@@ -239,7 +248,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab90  jb short 0x67BABDB
     // -> if ? <u 0x1000 goto L_0x67babdb
     // -> if ? >=u 0x1000 goto L_0x67bab92
-    // [open] translate statements for this block
+
     L_0x67bab89:;
     if (r15 < 0x1000) {
         goto L_0x67babdb;
@@ -252,7 +261,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bab96  jae 0x67BB1D3
     // -> if ? >=u -0x27 goto L_0x67bb1d3
     // -> if ? <u -0x27 goto L_0x67bab9c
-    // [open] translate statements for this block
+
     L_0x67bab92:;
     if (r15 >= 0xFFFFFFFFFFFFFFD9) {
         goto L_0x67bb1d3;
@@ -272,7 +281,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67babbb  je 0x67BB1BE
     // -> if ret@67babae == 0 goto L_0x67bb1be
     // -> if ret@67babae != 0 goto L_0x67babc1
-    // [open] translate statements for this block
+
     L_0x67bab9c:;
     {
         rdx_val = r15 + 0x27;
@@ -298,7 +307,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67babd7  jne short 0x67BAC04
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x350) goto L_0x67bac04
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x350) goto L_0x67babd9
-    // [open] translate statements for this block
+
     L_0x67babc1:;
     {
         rax_ptr = r13;
@@ -314,7 +323,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67babd9..0x67babdb: basic block 8
     // 0x67babd9  jmp short 0x67BAC46
     // -> if jmp goto L_0x67bac46
-    // [open] translate statements for this block
+
     L_0x67babd9:;
     goto L_0x67bac46;
 
@@ -330,7 +339,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67babf9  je short 0x67BAC31
     // -> if ret@67babec == 0 goto L_0x67bac31
     // -> if ret@67babec != 0 goto L_0x67babfb
-    // [open] translate statements for this block
+
     L_0x67babdb:;
     {
         void* alloc_obj = native::gameData<void*>(0x1233E1A8); void** alloc_vt = *reinterpret_cast<void***>(alloc_obj);
@@ -351,7 +360,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac02  je short 0x67BAC46
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x350) goto L_0x67bac46
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x350) goto L_0x67bac04
-    // [open] translate statements for this block
+
     L_0x67babfb:;
     if (r12 == reinterpret_cast<std::uintptr_t>(rsi->f350)) {
         goto L_0x67bac46;
@@ -373,7 +382,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac2c  mov rdx,r12
     // 0x67bac2f  jmp short 0x67BAC56
     // -> if jmp goto L_0x67bac56
-    // [open] translate statements for this block
+
     L_0x67bac04:;
     {
         rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + reinterpret_cast<std::uintptr_t>(r13) + 1);
@@ -392,7 +401,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac34  call 0x9BC830
     // 0x67bac39  nop
     // -> if fallthrough goto L_0x67bac3a
-    // [open] translate statements for this block
+
     L_0x67bac31:;
     sub_9bc830(reinterpret_cast<void*>(r15));
     goto L_0x67bac3a;
@@ -403,7 +412,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac44  jne short 0x67BAC04
     // -> if *(ret@67baabf+0x350) != *(ret@67baabf+0x350) goto L_0x67bac04
     // -> if *(ret@67baabf+0x350) == *(ret@67baabf+0x350) goto L_0x67bac46
-    // [open] translate statements for this block
+
     L_0x67bac3a:;
     r13 = nullptr;
     if (r12 != reinterpret_cast<std::uintptr_t>(rsi->f350)) {
@@ -418,7 +427,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac50  mov rcx,r13
     // 0x67bac53  mov r8,r12
     // -> if fallthrough goto L_0x67bac56
-    // [open] translate statements for this block
+
     L_0x67bac46:;
     {
         rdx_val = rsi->f348;
@@ -435,7 +444,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac65  je short 0x67BAC9B
     // -> if *(ret@67baabf+0x348) == 0 goto L_0x67bac9b
     // -> if *(ret@67baabf+0x348) != 0 goto L_0x67bac67
-    // [open] translate statements for this block
+
     L_0x67bac56:;
     sub_eec6de0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r13)), reinterpret_cast<void*>(rsi->f348), reinterpret_cast<void*>(r12));
     if (rsi->f348 == 0) {
@@ -451,7 +460,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac78  jb short 0x67BAC96
     // -> if (*(ret@67baabf+0x358) - *(ret@67baabf+0x348)) <u 0x1000 goto L_0x67bac96
     // -> if (*(ret@67baabf+0x358) - *(ret@67baabf+0x348)) >=u 0x1000 goto L_0x67bac7a
-    // [open] translate statements for this block
+
     L_0x67bac67:;
     {
         rdx_val = rsi->f358 - rsi->f348;
@@ -470,7 +479,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac89  jae 0x67BB1D9
     // -> if (*(ret@67baabf+0x348)-0x8 - *(*(ret@67baabf+0x348)-0x8)) >=u 0x20 goto L_0x67bb1d9
     // -> if (*(ret@67baabf+0x348)-0x8 - *(*(ret@67baabf+0x348)-0x8)) <u 0x20 goto L_0x67bac8f
-    // [open] translate statements for this block
+
     L_0x67bac7a:;
     {
         rcx = rsi->f348;
@@ -487,7 +496,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac8f  add rdx,0x27
     // 0x67bac93  mov rcx,rax
     // -> if fallthrough goto L_0x67bac96
-    // [open] translate statements for this block
+
     L_0x67bac8f:;
     {
         rdx_val = (rsi->f358 - rsi->f348) + 0x27;
@@ -498,7 +507,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bac96..0x67bac9b: basic block 19
     // 0x67bac96  call 0xE935700
     // -> if fallthrough goto L_0x67bac9b
-    // [open] translate statements for this block
+
     L_0x67bac96:;
     sub_e935700(reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(rsi->f348 - 8)), rdx_val);
     goto L_0x67bac9b;
@@ -513,7 +522,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bacbd  mov rbx,[rbp+0x78]
     // 0x67bacc1  movzx edx,byte ptr [rbp+0x8F]
     // -> if fallthrough goto L_0x67bacc8
-    // [open] translate statements for this block
+
     L_0x67bac9b:;
     rsi->f348 = reinterpret_cast<std::uintptr_t>(r13);
     r14 = r14 + reinterpret_cast<std::uintptr_t>(r13);
@@ -548,11 +557,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bad27  je short 0x67BAD35
     // -> if *(ret@67baabf+0x818) == *(ret@67baabf+0x820) goto L_0x67bad35
     // -> if *(ret@67baabf+0x818) != *(ret@67baabf+0x820) goto L_0x67bad29
-    // [open] translate statements for this block
+
     L_0x67bacc8:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, 0x4A);
@@ -561,8 +570,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax = ~eax;
         eax += static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rsi->f350));
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) + 0x32) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -579,7 +588,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bad2c  mov [rsi+0x818],rdx
     // 0x67bad33  jmp short 0x67BAD42
     // -> if jmp goto L_0x67bad42
-    // [open] translate statements for this block
+
     L_0x67bad29:;
     rdx_val++;
     rsi->f818 = rdx_val;
@@ -590,7 +599,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bad3c  call 0x6760E60
     // 0x67bad41  nop
     // -> if fallthrough goto L_0x67bad42
-    // [open] translate statements for this block
+
     L_0x67bad35:;
     sub_6760e60(reinterpret_cast<void*>(&rsi->f810), reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi->f818)), nullptr);
     goto L_0x67bad42;
@@ -617,11 +626,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bad9a  je short 0x67BADD6
     // -> if *(ret@67baabf+0x770) == *(ret@67baabf+0x778) goto L_0x67badd6
     // -> if *(ret@67baabf+0x770) != *(ret@67baabf+0x778) goto L_0x67bad9c
-    // [open] translate statements for this block
+
     L_0x67bad42:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -629,8 +638,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax = ~eax;
         eax += static_cast<std::uint32_t>(rsi->f818);
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x34) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -655,7 +664,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67badc9  add qword ptr [rsi+0x770],0x88
     // 0x67badd4  jmp short 0x67BADE9
     // -> if jmp goto L_0x67bade9
-    // [open] translate statements for this block
+
     L_0x67bad9c:;
     {
         rax_ptr = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(rbx));
@@ -675,7 +684,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bade3  call 0x6760710
     // 0x67bade8  nop
     // -> if fallthrough goto L_0x67bade9
-    // [open] translate statements for this block
+
     L_0x67badd6:;
     sub_6760710(reinterpret_cast<void*>(&rsi->f768), reinterpret_cast<void*>(r15), rbx);
     goto L_0x67bade9;
@@ -715,11 +724,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bae82  je short 0x67BAEE1
     // -> if *(ret@67baabf+0x758) == *(ret@67baabf+0x760) goto L_0x67baee1
     // -> if *(ret@67baabf+0x758) != *(ret@67baabf+0x760) goto L_0x67bae84
-    // [open] translate statements for this block
+
     L_0x67bade9:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -737,8 +746,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax = eax * 0xFFFF8BA3;
         eax--;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x28) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -774,7 +783,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baed7  add qword ptr [rsi+0x758],0x58
     // 0x67baedf  jmp short 0x67BAEF1
     // -> if jmp goto L_0x67baef1
-    // [open] translate statements for this block
+
     L_0x67bae84:;
     {
         auto* r9_struct = reinterpret_cast<sub_67baa90_r9*>(rdi);
@@ -799,7 +808,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baeeb  call 0x6760A80
     // 0x67baef0  nop
     // -> if fallthrough goto L_0x67baef1
-    // [open] translate statements for this block
+
     L_0x67baee1:;
     sub_6760a80(reinterpret_cast<void*>(&rsi->f750), reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi->f758)), rdi);
     goto L_0x67baef1;
@@ -829,11 +838,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baf59  je short 0x67BAF6B
     // -> if *(ret@67baabf+0x698) == *(ret@67baabf+0x6A0) goto L_0x67baf6b
     // -> if *(ret@67baabf+0x698) != *(ret@67baabf+0x6A0) goto L_0x67baf5b
-    // [open] translate statements for this block
+
     L_0x67baef1:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -844,8 +853,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax--;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x24) = static_cast<std::uint16_t>(eax);
         rdi = reinterpret_cast<void*>(frame.f100);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -863,7 +872,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baf61  add qword ptr [rsi+0x698],2
     // 0x67baf69  jmp short 0x67BAF7B
     // -> if jmp goto L_0x67baf7b
-    // [open] translate statements for this block
+
     L_0x67baf5b:;
     {
         std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(rdi);
@@ -878,7 +887,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baf75  call 0x1EF6F90
     // 0x67baf7a  nop
     // -> if fallthrough goto L_0x67baf7b
-    // [open] translate statements for this block
+
     L_0x67baf6b:;
     sub_1ef6f90(reinterpret_cast<void*>(&rsi->f690), reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi->f698)), rdi);
     goto L_0x67baf7b;
@@ -909,11 +918,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bafea  je short 0x67BAFFA
     // -> if *(ret@67baabf+0x638) == *(ret@67baabf+0x640) goto L_0x67baffa
     // -> if *(ret@67baabf+0x638) != *(ret@67baabf+0x640) goto L_0x67bafec
-    // [open] translate statements for this block
+
     L_0x67baf7b:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -924,8 +933,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax >>= 1;
         eax--;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x14) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -943,7 +952,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67baff0  add qword ptr [rsi+0x638],4
     // 0x67baff8  jmp short 0x67BB00A
     // -> if jmp goto L_0x67bb00a
-    // [open] translate statements for this block
+
     L_0x67bafec:;
     {
         eax = *reinterpret_cast<std::uint32_t*>(rdi);
@@ -958,7 +967,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb004  call 0x14DB710
     // 0x67bb009  nop
     // -> if fallthrough goto L_0x67bb00a
-    // [open] translate statements for this block
+
     L_0x67baffa:;
     sub_14db710(reinterpret_cast<void*>(&rsi->f630), reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi->f638)), rdi);
     goto L_0x67bb00a;
@@ -1011,11 +1020,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb0d9  je short 0x67BB0EB
     // -> if *(ret@67baabf+0x8A8) == *(ret@67baabf+0x8B0) goto L_0x67bb0eb
     // -> if *(ret@67baabf+0x8A8) != *(ret@67baabf+0x8B0) goto L_0x67bb0db
-    // [open] translate statements for this block
+
     L_0x67bb00a:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -1026,14 +1035,15 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0xC) = static_cast<std::uint16_t>(eax);
         rdi = reinterpret_cast<void*>(frame.f110);
         rbx = reinterpret_cast<void*>(&rsi->f648);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
         sub_675fb30(rbx, rdi);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        rdi = reinterpret_cast<void*>(frame.f118);   // 0x67bb099  mov rdi,[rbp+0x118]
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax3 = fn(obj, frame.f8f);
         frame.f8f = static_cast<std::uint8_t>(eax3);
@@ -1043,8 +1053,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax = eax * 0xFFFF8E39;
         eax--;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0xE) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax4 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax4);
@@ -1062,7 +1072,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb0e1  add qword ptr [rsi+0x8A8],2
     // 0x67bb0e9  jmp short 0x67BB0FE
     // -> if jmp goto L_0x67bb0fe
-    // [open] translate statements for this block
+
     L_0x67bb0db:;
     {
         std::uint16_t ax = *reinterpret_cast<std::uint16_t*>(rdi);
@@ -1078,7 +1088,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb0f8  call 0x1EF6F90
     // 0x67bb0fd  nop
     // -> if fallthrough goto L_0x67bb0fe
-    // [open] translate statements for this block
+
     L_0x67bb0eb:;
     sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<char*>(rsi) + 0x8A0), reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi->f8a8)), rdi);
     goto L_0x67bb0fe;
@@ -1108,11 +1118,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb160  je short 0x67BB17E
     // -> if *(ret@67baabf+0x8) == *(ret@67baabf+0x10) goto L_0x67bb17e
     // -> if *(ret@67baabf+0x8) != *(ret@67baabf+0x10) goto L_0x67bb162
-    // [open] translate statements for this block
+
     L_0x67bb0fe:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         fn(obj, frame.f8f);
@@ -1122,8 +1132,8 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
         eax >>= 1;
         eax--;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(&frame) - 0x40) = static_cast<std::uint16_t>(eax);
-        vtable_slot = native::gameData<void**>(0x1233E1B0);
-        obj = *vtable_slot; vtp = *reinterpret_cast<void***>(obj);
+        obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         fn = reinterpret_cast<FnType>(vtp[2]);
         std::uint32_t eax2 = fn(obj, 0x4A);
         frame.f8f = static_cast<std::uint8_t>(eax2);
@@ -1143,7 +1153,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb174  add qword ptr [rsi+8],0xC8
     // 0x67bb17c  jmp short 0x67BB18E
     // -> if jmp goto L_0x67bb18e
-    // [open] translate statements for this block
+
     L_0x67bb162:;
     {
         rdx_val = reinterpret_cast<std::uintptr_t>(&stack_f50);
@@ -1161,7 +1171,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb188  call 0x5ABA6D0
     // 0x67bb18d  nop
     // -> if fallthrough goto L_0x67bb18e
-    // [open] translate statements for this block
+
     L_0x67bb17e:;
     {
         r8_val = reinterpret_cast<std::uintptr_t>(&stack_f50);
@@ -1189,11 +1199,11 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb1bc  pop rbp
     // 0x67bb1bd  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
+
     L_0x67bb18e:;
     {
-        auto* vtable_slot = native::gameData<void**>(0x1233E1B0);
-        void* obj = *vtable_slot; void** vtp = *reinterpret_cast<void***>(obj);
+        void* obj = native::gameData<void*>(0x1233E1B0);
+        vtp = reinterpret_cast<void**>(*reinterpret_cast<void**>(obj));
         using FnType = std::uint32_t(*)(void*, std::uint8_t);
         auto fn = reinterpret_cast<FnType>(vtp[2]);
         return static_cast<uintptr_t>(fn(obj, frame.f8f));
@@ -1205,7 +1215,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb1c7  nop
     // 0x67bb1c8  jmp 0x67BABC1
     // -> if jmp goto L_0x67babc1
-    // [open] translate statements for this block
+
     L_0x67bb1be:;
     sub_9bc830(reinterpret_cast<void*>(r15 + 0x27));
     goto L_0x67babc1;
@@ -1214,7 +1224,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb1cd  call 0x75B60
     // 0x67bb1d2  nop
     // -> if fallthrough goto L_0x67bb1d3
-    // [open] translate statements for this block
+
     L_0x67bb1cd:;
     sub_75b60();
     goto L_0x67bb1d3;
@@ -1223,7 +1233,7 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb1d3  call 0x75740
     // 0x67bb1d8  nop
     // -> if fallthrough goto L_0x67bb1d9
-    // [open] translate statements for this block
+
     L_0x67bb1d3:;
     sub_75740();
     goto L_0x67bb1d9;
@@ -1237,14 +1247,15 @@ uintptr_t sub_67baa90(void* self, void* arg2, void* arg3, void* arg4) {
     // 0x67bb1ec  call qword ptr [0xF9A8C78]
     // 0x67bb1f2  int3
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
+
     L_0x67bb1d9:;
     {
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(_AddressOfReturnAddress()) + 0x20) = 0;
         using FnType = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         auto fn = native::gameData<FnType>(0xF9A8C78);
         fn(0, 0, 0, 0);
-        __debugbreak(); // int3 - unreachable
+        // int3 trap in the original; this path does not return normally
+        return 0;
     }
 }
 

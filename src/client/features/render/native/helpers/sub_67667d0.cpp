@@ -49,7 +49,7 @@ static_assert(sizeof(sub_67667d0_rsp) >= 0x190, "sub_67667d0 rsp size");
 
 LIFT_FN(sub_67667d0, "sub_67667d0", 0x67667d0, sub_67667d0, nullptr);
 
-uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
+uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // Stack frame layout matching sub_67667d0_rsp
     alignas(16) std::uint8_t stack[0x198];
     auto& rsp = *reinterpret_cast<sub_67667d0_rsp*>(stack);
@@ -67,7 +67,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
     std::uintptr_t rax = 0;      // temp pointer
     std::uintptr_t rdx = 0;      // temp pointer
     std::uintptr_t r8 = 0;       // call arg 3 / temp
-    std::uintptr_t r9 = 0;       // call arg 4 / temp
+    std::uintptr_t r9 = 0;       // call arg 4 / temp (volatile)
     __m128i xmm6 = _mm_setzero_si128();  // zero pattern
     __m128i xmm7 = _mm_setzero_si128();  // temp xmm
     std::uint32_t r12d = 0;   // low 32 bits of r12
@@ -704,7 +704,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         r14 = *reinterpret_cast<uintptr_t*>(r14 + 8);  // [r14+8]
         rax = *reinterpret_cast<uintptr_t*>(r15 + 8);  // [r15+8]
         rsi = static_cast<int64_t>(rbx - rdi);
-        rsi = rsi >> 1;  // sar rsi,1
+        rsi = rsi >> 1;  // sar rsi,1 (arithmetic on signed int64_t)
         r12 = static_cast<uintptr_t>(rsi);
         r12 = r12 & 0xFFFFFFFFFFFFFFE0;  // align down to 32
         r12 = r12 + rdi;
@@ -712,7 +712,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         r15 = rbx - 0x20;
         r13 = r15;
         r13 = r13 - rdi;
-        r13 = r13 >> 5;  // sar r13,5
+        r13 = static_cast<std::uintptr_t>(static_cast<std::int64_t>(r13) >> 5);  // sar r13,5 (arithmetic)
         rsp.saved_rax_20 = rax;  // [rsp+0x20] = rax
         if (static_cast<int64_t>(r13) < 0x29) {
             goto L_0x6766bb0;
@@ -803,7 +803,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         rax = rsp.saved_rax_20;
         rsp.u64_90 = rax;  // [rsp+0x90] = rax
         
-        // call 0x67675D0 (sub_67675d0) with rcx=[rsp+0x88], rdx=[rsp+0x30], r8=[rsp+0x40]
+        // call 0x67675D0 (sub_67675d0) with rcx=[rsp+0x88], rdx=[rsp+0x30], r8=[rsp+0x40], r9=[rsp+0x40]
         // This is a partition/sort helper - we call it as extern
         sub_67675d0(reinterpret_cast<void*>(&rsp.u64_88), reinterpret_cast<void*>(&rsp.u64_30), reinterpret_cast<void*>(&rsp.u64_40));
         
@@ -843,7 +843,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         rax = rsp.u64_98;
         rsp.u64_c0 = rax;  // [rsp+0xc0] = rax
         
-        goto L_0x6766be6;
+        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_c0), reinterpret_cast<void*>(&rsp.u64_d0), reinterpret_cast<void*>(&rsp.u64_e0));
+        goto L_0x6766beb;
     }
 
     // 0x6766bac..0x6766bb0: basic block 40
@@ -875,7 +876,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         rsp.u64_38 = rsp.saved_rax_20;  // [rsp+0x38] = rax
         rsp.u64_88 = rdi;  // [rsp+0x88] = rdi
         rsp.u64_90 = rsp.saved_rax_20;  // [rsp+0x90] = rax
-        goto L_0x6766be6;
+        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_88), reinterpret_cast<void*>(&rsp.u64_30), reinterpret_cast<void*>(&rsp.u64_40));
+        goto L_0x6766beb;
     }
 
     // 0x6766be6..0x6766bf9: basic block 42
@@ -887,9 +889,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
     // -> if (rsi < 0x20) goto L_0x6766c30
     // -> if (rsi >= 0x20) goto L_0x6766bf9
     // [open] translate statements for this block
-    L_0x6766be6:;
+    L_0x6766beb:;
     {
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_88), reinterpret_cast<void*>(&rsp.u64_30), reinterpret_cast<void*>(&rsp.u64_40));
         r13 = r12;
         rbx = reinterpret_cast<uintptr_t>(rsp.saved_rbx_28);  // [rsp+0x28]
         if (static_cast<int64_t>(rsi) < 0x20) {
@@ -2308,8 +2309,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         rsp.u64_b8 = static_cast<std::uintptr_t>(rsi);
         __m128i xmm0 = *reinterpret_cast<__m128i*>(r15);
         *reinterpret_cast<__m128i*>(&rsp.u64_160) = xmm0;
-        // call 0x67667D0 with rcx=&rsp+0x160, rdx=&rsp+0xB0, r8=r13
-        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_160), reinterpret_cast<void*>(&rsp.u64_b0), static_cast<std::int64_t>(r13));
+        // call 0x67667D0 with rcx=&rsp+0x160, rdx=&rsp+0xB0, r8=r13, r9=a3 (leftover)
+        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_160), reinterpret_cast<void*>(&rsp.u64_b0), static_cast<std::int64_t>(r13), a3);
         *reinterpret_cast<uintptr_t*>(r15) = r12;
         *reinterpret_cast<uintptr_t*>(r15 + 8) = static_cast<uintptr_t>(rsi);
         rsi = *reinterpret_cast<uintptr_t*>(r14);
@@ -2324,8 +2325,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
         rsp.u64_a0 = r12;
         rdi = rsp.saved_rax_20;
         rsp.u64_a8 = rdi;
-        // call 0x67667D0 with rcx=&rsp+0xA0, rdx=&rsp+0x150, r8=r13
-        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_a0), reinterpret_cast<void*>(&rsp.u64_150), static_cast<std::int64_t>(r13));
+        // call 0x67667D0 with rcx=&rsp+0xA0, rdx=&rsp+0x150, r8=r13, r9=a3 (leftover)
+        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_a0), reinterpret_cast<void*>(&rsp.u64_150), static_cast<std::int64_t>(r13), a3);
         *reinterpret_cast<uintptr_t*>(r14) = static_cast<uintptr_t>(rsi);
         *reinterpret_cast<uintptr_t*>(r14 + 8) = rdi;
         r12 = *reinterpret_cast<uintptr_t*>(r15);
@@ -2353,7 +2354,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2) {
     L_0x67671d6:;
     {
         r12 = *reinterpret_cast<uintptr_t*>(r15 + 8);
-        rsi = rsi >> 6;
+        rsi = static_cast<std::int64_t>(static_cast<std::uint64_t>(rsi) >> 6);  // shr rsi,6 (logical)
         r15 = reinterpret_cast<uintptr_t>(&rsp.u64_50);
         r13 = static_cast<std::uintptr_t>(rsi) + 1;
         rsi = rsi << 5;

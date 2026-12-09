@@ -24,10 +24,13 @@ LIFT_FN(sub_675aec0, "sub_675aec0", 0x675aec0, sub_675aec0, nullptr);
 0x675b240  call 0x75740
 #endif
 
-void sub_675aec0(void* self) {
+void sub_675aec0(void* self, void* rdx, void* r8, void* r9) {
     auto imageBase = native::imageBase();
     auto rcxobj = reinterpret_cast<std::uintptr_t*>(native::gameData<void*>(0x1233e1a8));
     (void)rcxobj;
+    (void)rdx;
+    (void)r8;
+    (void)r9;
 
     // block 0
     // 0x675aec0..0x675af52

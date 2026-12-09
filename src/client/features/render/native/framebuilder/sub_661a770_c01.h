@@ -112,7 +112,10 @@ enum class C01Entry : uint32_t {
 };
 
 // Callee declarations (lift set and boundary functions)
-void* sub_eea6040(void* rcx, void* rdx);            // allocator via [0xF99FFA0]
+// Declared in namespace native (::native), matching sub_661a770_c00.h, so that
+// unqualified calls from namespace native::framebuilder resolve to a single
+// declaration and are not ambiguous against a second declaration in framebuilder.
+namespace native {
 void* sub_eec6ec0(void* rcx, void* rdx, uintptr_t r8);
 void* sub_668a140(void* rcx, void* rdx, void* r8, void* r9, void* stack5, void* stack6);
 void* sub_e935700(void* rcx, void* rdx);
@@ -128,6 +131,7 @@ void* sub_a0850(void* rcx, uint32_t edx, void* r9, void* r8, void* stack5);
 void* sub_a77be0(void* rcx, void* rdx);
 void* sub_1771500(void* rcx, void* rdx, void* r8);
 void sub_75720(void);                                // UNRESOLVED - cold tail
+} // namespace native
 
 static inline void sub_661a770_c01_step(ChunkState_661a770_c01& s, C01Entry entry);
 

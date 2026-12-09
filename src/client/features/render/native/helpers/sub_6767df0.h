@@ -118,8 +118,10 @@ static_assert(sizeof(StackFrame) >= 0x178, "StackFrame sizeof lower bound");
 // sub_67681d0(self/out, a1, a2, a3, a4, a5, a6, a7) -> void* (returns self)
 void* sub_67681d0(void* self, void* a1, void* a2, void* a3, void* a4, void* a5,
                   void* a6, void* a7);
-// sub_6768720(a0, a1, a2, a3) -> uintptr_t
-uintptr_t sub_6768720(void** a0, void* a1, void** a2, std::uintptr_t a3);
+
+// sub_6768720 reads 8 arguments (4 regs + 4 stack): a0, a1, a2, a3, a4, a5, a6, a7
+uintptr_t sub_6768720(void** a0, void* a1, void** a2, std::uintptr_t a3,
+                      std::uintptr_t a4, std::uintptr_t a5, std::uintptr_t a6, std::uintptr_t a7);
 
 // Signature: rcx=a0_range, rdx=a1_range, r8=a2_range, r9=a3_count,
 // [rsp+0x160]=a4_count, [rsp+0x168]=a5_ptr, [rsp+0x170]=a6_ptr

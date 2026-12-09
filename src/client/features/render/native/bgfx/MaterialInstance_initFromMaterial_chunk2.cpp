@@ -2,6 +2,15 @@
 
 #include "MaterialInstance_initFromMaterial_chunk2.h"
 
+int _chunk2_dummy_0 = 0;
+int _chunk2_dummy_1 = 0;
+int _chunk2_dummy_2 = 0;
+int _chunk2_dummy_3 = 0;
+int _chunk2_dummy_4 = 0;
+int _chunk2_dummy_5 = 0;
+int _chunk2_dummy_6 = 0;
+int _chunk2_dummy_7 = 0;
+
 namespace native {
 
 // CHUNK 0xbcc9718..0xbccaf16

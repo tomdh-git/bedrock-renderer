@@ -88,17 +88,54 @@ Constructs the 0x470-byte MaterialInstance that MaterialLoader::load (0xe86b730)
 ### Reversed source (complete)
 
 ```cpp
-MaterialInstance::MaterialInstance(Material* m, const DefineMap& defines, const std::optional<StateBlock>& state) {
-    resolved = {};  id = gNextInstanceId.fetch_add(1);                        // lock xadd
-    if (state) new (&this->state) StateBlock(*state);                         // through a temporary, destroyed after (0x1a2440)
-    else       new (&this->state) StateBlock();
-    /* +0x128..+0x188 default-init */
-    owner = std::make_shared<X>();  uniforms.init(owner, 0x40, 0, 0);         // 0x67bfa60
-    /* +0x238, +0x250, +0x290 default */  this->defines = defines;             // 0xaa710
-    /* +0x328, +0x368, +0x3A8, +0x3E8 maps; +0x428.. zero */
-    uint8_t t = gAllocator->setTag(0x2F);
-    initFromMaterial(m);                                                       // 0xbcc7f20 (passes, variants, dependency nodes) [not reversed]
-    gAllocator->setTag(t);
+// MaterialInstance::MaterialInstance(this rcx, Material* m rdx, const DefineMap* defines r8,
+// const std::optional<StateBlock>* state r9) -> MaterialInstance* (this)
+// Full lift: src/client/features/render/native/helpers/sub_bcd1be0.cpp
+MaterialInstance* sub_bcd1be0(MaterialInstance* self, void* m, void* defines,
+                              const void* state) {
+    // 0xbcd1be0..0xbcd1c2b: prologue; zero this+0x0/0x10; instance id =
+    // atomic fetch_add on the global counter at 0x12AE2914 (0xbcd1c20
+    // `lock xadd [0x12AE2914],eax`).
+    self->f0[0] = 0; self->f0[1] = 0;
+    self->f10 = 0;
+    self->f18 = atomic_fetch_add_explicit(&gCounter, 1, memory_order_seq_cst); // 0xbcd1c20
+    // 0xbcd1c2b..0xbcd1c4c: rbx = &this+0x20 (state block); flag = 0; test
+    // state engaged byte at state+0x108 (0xbcd1c3d `cmp byte ptr [r9+0x108],1`).
+    bool tempConstructed = false;
+    std::uint8_t tempBuf[0x80];
+    if (state != nullptr && ((const std::uint8_t*)state)[0x108] == 1u) { // 0xbcd1c4c jne -> default path
+        // 0xbcd1c4e..0xbcd1c6f: sub_bcd3640(temp, state); sub_bcd3640(&this->state, temp);
+        sub_bcd3640(tempBuf, (void*)state);                 // 0xbcd1c55 call 0xBCD3640
+        tempConstructed = true;
+        sub_bcd3640(self->state, tempBuf);                  // 0xbcd1c69 call 0xBCD3640
+    } else {
+        // 0xbcd1c71..0xbcd1c79: sub_66042b0(self->state) default-constructs state.
+        sub_66042b0(self->state);                           // 0xbcd1c74 call 0x66042B0
+    }
+    // 0xbcd1c7a..0xbcd1c93: destroy temp if built (0xbcd1c8e call 0x1A2440).
+    if (tempConstructed) sub_1a2440(tempBuf);               // 0xbcd1c8e call 0x1A2440
+    // 0xbcd1c93..0xbcd1cef: this+0x128 small-string = empty SSO (buf zeroed,
+    // size 0, cap 0xF); this+0x168/0x170/0x178/0x188 zeroed.
+    // 0xbcd1cf6..0xbcd1d09: allocator global 0x1233E1A8, vtable slot 1 = allocate,
+    // 0xbcd1d09 `call qword ptr [0xF99FFA0]` size 0x18 (make_shared block).
+    void* block = alloc_retry(0x18);
+    // 0xbcd1d3b..0xbcd1d6f: block+8 = 0x100000001, block+0 = vtable 0xEFCC490,
+    // lock inc [rbx+8] (0xbcd1d6f); shared_ptr: this+0x190 = block+0x10, this+0x198 = block.
+    // 0xbcd1d6f..0xbcd1da7: lock inc refcount again; sub_67bfa60(&this+0x1A0,
+    // {this+0x190,this+0x198}, 0x40, 0, 0) (0xbcd1da7 call 0x67BFA60).
+    // 0xbcd1dfb: sub_a1c40(&this+0x250, &zero) (call 0xA1C40).
+    // 0xbcd1e3a: sub_aa710(&this+0x2A8, defines) (call 0xAA710).
+    // 0xbcd1ea2: sub_bcd55a0(&this+0x328, &zero) (call 0xBCD55A0).
+    // 0xbcd1ed1/0xbcd1f5d/0xbcd2046/0xbcd20d2: allocate 0x20/0x80/0x30/0x80 via
+    // 0xbcd1d09-style guard calls for unordered_map sentinels and buckets.
+    // 0xbcd21bb: sub_bcd5770(&this+0x3E8, &zero) dependency map (call 0xBCD5770).
+    // 0xbcd2209: setTag(allocator 0x1233E1B0, 0x2F) via vtable slot 4
+    // (0xbcd2209 call qword ptr [0xF99FFA0]); save old tag.
+    // 0xbcd221b: initFromMaterial(this, m) (call 0xBCC7F20).
+    // 0xbcd2236: setTag(allocator, oldTag) (call qword ptr [0xF99FFA0]).
+    // 0xbcd2254: if engaged, sub_1a2440(state) (call 0x1A2440).
+    // Return this (0xbcd2259 mov rax,rsi / 0xbcd2270 ret).
+    return self;
 }
 ```
 

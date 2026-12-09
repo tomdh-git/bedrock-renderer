@@ -5,7 +5,7 @@
 
 // Missing callees not in the lift set - declare as extern "C" with arguments per the listing
 extern "C" void* sub_5aba5c0(void* self);
-extern "C" void sub_675f3b0(void* rcx);
+extern "C" void sub_675f3b0(void* rcx, void* rdx);
 extern "C" void sub_e869ff0(void* rcx, void* rdx);
 extern "C" void sub_6760710(void* rcx, void* rdx, void* r8);
 extern "C" void sub_675fb30(void* rcx, void* rdx);
@@ -142,7 +142,7 @@ uintptr_t sub_67d7e70(void* self, void* arg1, void* arg2, void* arg3) {
     // -> if *u8(a2+0x88) != 0x1 goto L_0x67d7f27
     // [open] translate statements for this block
     L_0x67d7ee9:;
-    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x780));
+    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x780), arg1);
     local60 = 0x1000;
     eax = rsi->f788;
     eax -= *reinterpret_cast<std::uint32_t*>(reinterpret_cast<uintptr_t>(rsi) + 0x780);

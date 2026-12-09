@@ -13,19 +13,6 @@ namespace native::helpers {
 
 LIFT_FN(sub_e809a90, "sub_e809a90", 0xe809a90, sub_e809a90, nullptr);
 
-// Verbatim call instructions from the disassembly of [0xe809a90, 0xe809bcd) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
-#if 0
-0xe809ac0  call qword ptr [0xF99FFA0]
-0xe809b02  call qword ptr [0xF99FFA0]
-0xe809b5f  call 0xE837CA0
-0xe809b7d  call qword ptr [0xF99FFA0]
-0xe809b93  call qword ptr [0xF99FFA0]
-0xe809bb3  call 0x9BC830
-0xe809bc2  call 0x9BC830
-#endif
-
 // Ranges: every instruction of [0xe809a90, 0xe809bcd) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
@@ -39,13 +26,15 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
     // Stack locals
     void* first = nullptr;
     void* second = nullptr;
-    void* a2_local[2] = {nullptr, nullptr};
-    __m128i zero = _mm_setzero_si128();
+    void* a2_local[2] = { nullptr, nullptr };
 
-    // Allocator plumbing (data slot 0xF99FFA0, vtable slot 8 of the global at 0x1233E1A8)
-    void* global_alloc = nullptr;
-    void** vtable = nullptr;
-    AllocFn alloc_fn = nullptr;
+    // Allocator plumbing (data slot 0xF99FFA0, vtable byte offset 8 of the global at 0x1233E1A8)
+    void* global_alloc = native::gameData<void*>(0x1233E1A8);
+    void** vtable = *reinterpret_cast<void***>(global_alloc);
+    AllocFn alloc_fn = reinterpret_cast<AllocFn>(vtable[1]);
+
+    // Out-of-memory allocation-failure boundary (rva 0x9BC830), called with ecx = size.
+    auto sub_9bc830_fn = reinterpret_cast<void(*)(std::size_t)>(native::imageBase() + 0x9BC830);
 
     // 0xe809a90..0xe809ad5: basic block 0
     // 0xe809a90  push rbp
@@ -62,61 +51,55 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
     // 0xe809ab4  mov rax,[rcx]
     // 0xe809ab7  mov rax,[rax+8]
     // 0xe809abb  mov edx,0x70
-    // 0xe809ac0  call qword ptr [0xF99FFA0]
+    // 0xe809ac0  call qword ptr [0xF99FFA0]   -> call the value in rax (vtable offset 8)
     // 0xe809ac6  mov r14,rax
     // 0xe809ac9  mov rbx,rax
     // 0xe809acc  test rax,rax
-    // 0xe809acf  je 0xE809BAE
-    // -> if ret@e809ac0 == 0 goto L_0xe809bae
-    // -> if ret@e809ac0 != 0 goto L_0xe809ad5
+    // 0xe809acf  je 0xE809BAE                 -> if alloc(0x70) == 0 goto L_0xe809bae (sub_9bc830 then block 1)
     L_0xe809a90:;
-    global_alloc = native::gameData<void*>(0x1233E1A8);
-    vtable = *reinterpret_cast<void***>(global_alloc);
-    alloc_fn = reinterpret_cast<AllocFn>(vtable[8]);
     r14 = alloc_fn(global_alloc, 0x70);
     rbx = r14;
     if (!r14) {
-        sub_9bc830(0x70);
-        goto L_0xe809ad5;
+        sub_9bc830_fn(0x70);
     }
 
     // 0xe809ad5..0xe809b15: basic block 1
-    // 0xe809ad5  mov rdi,[rdi]
+    // 0xe809ad5  mov rdi,[rdi]                                 ; R a2+0x0
     // 0xe809ad8  xorps xmm0,xmm0
-    // 0xe809adb  movups [rbx+8],xmm0
+    // 0xe809adb  movups [rbx+8],xmm0                           ; zero 16 bytes at rbx+8..rbx+0x17
     // 0xe809adf  mov [rbx+0x18],rdi
-    // 0xe809ae3  movups [rbx+0x20],xmm0
+    // 0xe809ae3  movups [rbx+0x20],xmm0                        ; zero 16 bytes at rbx+0x20..rbx+0x2f
     // 0xe809ae7  mov [rbp-0x10],rbx
-    // 0xe809aeb  movups [rbx+0x30],xmm0
+    // 0xe809aeb  movups [rbx+0x30],xmm0                        ; zero 16 bytes at rbx+0x30..rbx+0x3f
     // 0xe809aef  mov rcx,[0x1233E1A8]
     // 0xe809af6  mov rax,[rcx]
     // 0xe809af9  mov rax,[rax+8]
     // 0xe809afd  mov edx,0x38
-    // 0xe809b02  call qword ptr [0xF99FFA0]
+    // 0xe809b02  call qword ptr [0xF99FFA0]                   -> call the value in rax (vtable offset 8)
     // 0xe809b08  nop
     // 0xe809b09  mov rbx,rax
     // 0xe809b0c  test rax,rax
-    // 0xe809b0f  je 0xE809BBD
-    // -> if ret@e809b02 == 0 goto L_0xe809bbd
-    // -> if ret@e809b02 != 0 goto L_0xe809b15
+    // 0xe809b0f  je 0xE809BBD                                  -> if alloc(0x38) == 0 goto L_0xe809bbd (sub_9bc830 then block 2)
     L_0xe809ad5:;
     rdi = *reinterpret_cast<void**>(rdi);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rbx) + 8) = zero;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 8) = 0;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x10) = 0;
     *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rbx) + 0x18) = rdi;
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rbx) + 0x20) = zero;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x20) = 0;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x28) = 0;
     first = rbx;
-    *reinterpret_cast<__m128i*>(reinterpret_cast<uintptr_t>(rbx) + 0x30) = zero;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x30) = 0;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rbx) + 0x38) = 0;
 
     global_alloc = native::gameData<void*>(0x1233E1A8);
     vtable = *reinterpret_cast<void***>(global_alloc);
-    alloc_fn = reinterpret_cast<AllocFn>(vtable[8]);
+    alloc_fn = reinterpret_cast<AllocFn>(vtable[1]);
     rbx = alloc_fn(global_alloc, 0x38);
     if (!rbx) {
-        sub_9bc830(0x38);
-        goto L_0xe809b15;
+        sub_9bc830_fn(0x38);
     }
 
-    // 0xe809b15..0xe809b6e: basic block 2
+    // 0xe809b15..0xe809b5f: basic block 2
     // 0xe809b15  lea rcx,[r14+8]
     // 0xe809b19  add r14,0x30
     // 0xe809b1d  mov [rbp-0x18],r14
@@ -133,13 +116,7 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
     // 0xe809b50  mov qword ptr [rax+0x68],0
     // 0xe809b58  lea rdx,[rbp-0x28]
     // 0xe809b5c  mov r8,rdi
-    // 0xe809b5f  call 0xE837CA0
-    // 0xe809b64  nop
-    // 0xe809b65  mov rdi,[rbp-0x20]
-    // 0xe809b69  test rdi,rdi
-    // 0xe809b6c  je short 0xE809B99
-    // -> if ? == 0 goto L_0xe809b99
-    // -> if ? != 0 goto L_0xe809b6e
+    // 0xe809b5f  call 0xE837CA0                                -> sub_e837ca0(first+8, &a2_local[0], rdi)
     L_0xe809b15:;
     second = rbx;
     *reinterpret_cast<void**>(second) = second;
@@ -156,31 +133,27 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
 
     sub_e837ca0(
         reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(first) + 8),
-        reinterpret_cast<void*>(a2_local),
-        reinterpret_cast<uintptr_t>(rdi)
+        &a2_local[0],
+        static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(rdi))
     );
 
     rdi = a2_local[1];
     if (rdi) {
-        // 0xe809b6e..0xe809b74: basic block 3
+        // 0xe809b65..0xe809b99: reference-counted release of rdi
         // 0xe809b6e  lock dec dword ptr [rdi+8]
         // 0xe809b72  jne short 0xE809B99
-        // -> if (Dec ?, ?) != 0 goto L_0xe809b99
-        // -> if (Dec ?, ?) == 0 goto L_0xe809b74
         L_0xe809b6e:;
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<uintptr_t>(rdi) + 8)) != 0) {
             goto L_0xe809b99;
         }
 
-        // 0xe809b74..0xe809b89: basic block 4
+        // 0xe809b74..0xe809b89: basic block 4 (vtable[0] release)
         // 0xe809b74  mov rax,[rdi]
         // 0xe809b77  mov rax,[rax]
         // 0xe809b7a  mov rcx,rdi
-        // 0xe809b7d  call qword ptr [0xF99FFA0]
+        // 0xe809b7d  call qword ptr [0xF99FFA0]              -> call the value in rax (vtable[0])
         // 0xe809b83  lock dec dword ptr [rdi+0xC]
         // 0xe809b87  jne short 0xE809B99
-        // -> if (Dec ?, ?) != 0 goto L_0xe809b99
-        // -> if (Dec ?, ?) == 0 goto L_0xe809b89
         L_0xe809b74:;
         {
             void** rdi_vt = *reinterpret_cast<void***>(rdi);
@@ -193,12 +166,11 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
             goto L_0xe809b99;
         }
 
-        // 0xe809b89..0xe809b99: basic block 5
+        // 0xe809b89..0xe809b99: basic block 5 (vtable[1] delete)
         // 0xe809b89  mov rax,[rdi]
         // 0xe809b8c  mov rax,[rax+8]
         // 0xe809b90  mov rcx,rdi
-        // 0xe809b93  call qword ptr [0xF99FFA0]
-        // -> if fallthrough goto L_0xe809b99
+        // 0xe809b93  call qword ptr [0xF99FFA0]              -> call the value in rax (vtable[1])
         L_0xe809b89:;
         {
             void** rdi_vt = *reinterpret_cast<void***>(rdi);
@@ -210,7 +182,7 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
 
     // 0xe809b99..0xe809bae: basic block 6
     // 0xe809b99  mov rax,[rbp-0x10]
-    // 0xe809b9d  mov [rsi],rax
+    // 0xe809b9d  mov [rsi],rax                                 ; W a1+0x0
     // 0xe809ba0  mov rax,rsi
     // 0xe809ba3  add rsp,0x50
     // 0xe809ba7  pop rbx
@@ -219,10 +191,19 @@ uintptr_t sub_e809a90(void* a1, void* a2) {
     // 0xe809baa  pop r14
     // 0xe809bac  pop rbp
     // 0xe809bad  ret
-    // -> (fall-through / ret / end)
     L_0xe809b99:;
     *reinterpret_cast<void**>(rsi) = first;
     return reinterpret_cast<uintptr_t>(rsi);
 }
 
 } // namespace native::helpers
+
+#if 0
+0xe809ac0  call qword ptr [0xF99FFA0]
+0xe809b02  call qword ptr [0xF99FFA0]
+0xe809b5f  call 0xE837CA0
+0xe809b7d  call qword ptr [0xF99FFA0]
+0xe809b93  call qword ptr [0xF99FFA0]
+0xe809bb3  call 0x9BC830
+0xe809bc2  call 0x9BC830
+#endif

@@ -11,22 +11,21 @@
 
 static_assert(FrameLayout_c05::kSlot_580 == 0x580, "FrameLayout_c05 kSlot_580");
 
-// Helper to call allocator via data slot [0xF99FFA0] = sub_eea6040
-static inline void call_allocator(uint64_t allocator_ctx, uint8_t tag) {
-    using Fn = void(*)(uint64_t, uint8_t);
-    reinterpret_cast<Fn>(native::data::data_f99ffa0)(allocator_ctx, tag);
-}
+namespace native::framebuilder {
+namespace {
+
+// (allocator dispatch now inlined at call sites via rax)
 
 // Helper to get allocator context from [0x1233E1B0]
 static inline uint64_t get_allocator_ctx() {
-    uint64_t obj = *native::data::data_1233e1b0;
+    uint64_t obj = *native::data::data_1233e1b0();
     uint64_t vtable = *reinterpret_cast<uint64_t*>(obj);
     return *reinterpret_cast<uint64_t*>(vtable + 0x10);
 }
 
 // Helper to call free via [0x1233E1A8]
 static inline void call_free_slot(uint64_t ptr) {
-    uint64_t obj = *native::data::data_1233e1a8;
+    uint64_t obj = *native::data::data_1233e1a8();
     uint64_t vtable = *reinterpret_cast<uint64_t*>(obj);
     using Fn = void(*)(uint64_t, uint64_t);
     reinterpret_cast<Fn>(*reinterpret_cast<uint64_t*>(vtable + 0x10))(obj, ptr);
@@ -151,11 +150,11 @@ loc_67125a8: // 0x67125a8..0x67125c4
     // 0x67125bd  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x67125c3  nop
     // 0x67125c4  mov qword ptr [rbp+0x310],0xA007009
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_310) = 0xA007009;
     goto loc_67125cf;
 
@@ -184,10 +183,10 @@ loc_67125cf: // 0x67125cf..0x6712620
     rax--;
     at_u16(FrameLayout_c05::kSlot_33A) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x6B0);
@@ -219,11 +218,11 @@ loc_6712646: // 0x6712646..0x6712662
     // 0x671265b  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x6712661  nop
     // 0x6712662  mov eax,[r15+0x770]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x770);
     goto loc_6712669;
 
@@ -240,7 +239,7 @@ loc_6712669: // 0x6712669..0x6712682
     rax--;
     at_u16(FrameLayout_c05::kSlot_33A) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     goto loc_6712690;
@@ -253,7 +252,7 @@ loc_6712690: // 0x6712690..0x67126ad
     // 0x671269f  mov rdx,[r15+0x2D8]
     // 0x67126a6  cmp rdx,[r15+0x2E0]
     // 0x67126ad  je 0x6712760                                  ; -> loc_6712760
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x2D8);
@@ -287,11 +286,11 @@ loc_67126cf: // 0x67126cf..0x67126ea
     // 0x67126dd  movzx edx,byte ptr [rbp+0x857]
     // 0x67126e4  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x67126ea  nop
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     goto loc_67126eb;
 
 loc_67126eb: // 0x67126eb..0x67126bd
@@ -315,10 +314,10 @@ loc_67126eb: // 0x67126eb..0x67126bd
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x6B0);
     at_u16(FrameLayout_c05::kSlot_34A) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x590);
@@ -369,11 +368,11 @@ loc_671276d: // 0x671276d..0x67127b1
     // 0x67127a1  not eax
     // 0x67127a3  add eax,[r15+0x2D8]
     // 0x67127aa  mov [rbp+0x39C],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_310) = 0x400000000A007009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x2D0);
     rax = ~rax;
@@ -392,10 +391,10 @@ loc_67127b1: // 0x67127b1..0x67127ce
     // 0x67127ce  mov rdx,[r15+0x6B0]
     // 0x67127d5  cmp rdx,[r15+0x6B8]
     // 0x67127dc  je 0x671289E                                  ; -> loc_671289e
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x6B0);
@@ -435,11 +434,11 @@ loc_6712804: // 0x6712804..0x6712831
     // 0x6712820  mov rax,0x20A207009
     // 0x671282a  mov [rbp+0x310],rax
     // 0x6712831  mov eax,[r15+0x590]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_310) = 0x20A207009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x590);
     goto loc_6712838;
@@ -466,10 +465,10 @@ loc_6712838: // 0x6712838..0x671286e
     rax--;
     at_u16(FrameLayout_c05::kSlot_362) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 8);
@@ -513,11 +512,11 @@ loc_67128ab: // 0x67128ab..0x67128de
     // 0x67128ce  not eax
     // 0x67128d0  add eax,[r15+0x6B0]
     // 0x67128d7  mov [rbp+0x34A],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x6A8);
     rax = ~rax;
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x6B0);
@@ -535,10 +534,10 @@ loc_67128de: // 0x67128de..0x67128fb
     // 0x67128fb  mov rdx,[r15+0x590]
     // 0x6712902  cmp rdx,[r15+0x598]
     // 0x6712909  je 0x67130D4                                  ; -> loc_67130d4
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x590);
@@ -582,11 +581,11 @@ loc_671293c: // 0x671293c..0x6712968
     r8 = rbp + FrameLayout_c05::kSlot_310;
     sub_5aba6d0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
 loc_671294c:
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     goto loc_6712968;
 
 loc_6712968: // 0x6712968..0x67129c3
@@ -678,12 +677,10 @@ loc_67129f9: // 0x67129f9..0x6712a18
         rcx = *reinterpret_cast<uint64_t*>(r15 + r12 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-                // jne taken - skip
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r12 += 0x20;
@@ -718,7 +715,7 @@ loc_6712a26: // 0x6712a26..0x6712a4f
     // loc_6712a4f:
     rax = rbp + FrameLayout_c05::kSlot_7A0;
     if (rax != r15) {
-        rcx = *native::data::data_1233e1a8;
+        rcx = *native::data::data_1233e1a8();
         if (r15 != 0) {
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
@@ -765,11 +762,10 @@ loc_6712a79: // 0x6712a79..0x6712a98
         rcx = *reinterpret_cast<uint64_t*>(r15 + r12 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r12 += 0x20;
@@ -804,7 +800,7 @@ loc_6712aa6: // 0x6712aa6..0x6712acf
     // loc_6712acf:
     rax = rbp + FrameLayout_c05::kSlot_7E0;
     if (rax != r15) {
-        rcx = *native::data::data_1233e1a8;
+        rcx = *native::data::data_1233e1a8();
         if (r15 != 0) {
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
@@ -854,11 +850,10 @@ loc_6712af9: // 0x6712af9..0x6712b17
         rcx = *reinterpret_cast<uint64_t*>(r15 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r15 += 0x20;
@@ -968,10 +963,10 @@ loc_6712be4: // 0x6712be4..0x6712bfb
     // 0x6712bf4  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x6712bfa  nop
     // 0x6712bfb  mov [rbp+0x848],al
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_6712c01;
 
@@ -1013,11 +1008,11 @@ loc_6712c39: // 0x6712c39..0x6712c6e
     // 0x6712c63  shr eax,1
     // 0x6712c65  dec eax
     // 0x6712c67  mov [rbp+0x590],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x8A8);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x8A0);
     rax >>= 1;
@@ -1036,10 +1031,10 @@ loc_6712c6e: // 0x6712c6e..0x6712c99
     // 0x6712c8b  mov rdx,[r15+0x758]
     // 0x6712c92  cmp rdx,[r15+0x760]
     // 0x6712c99  je short 0x6712D1A                            ; -> loc_6712d1a
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x758);
@@ -1116,11 +1111,11 @@ loc_6712d2e: // 0x6712d2e..0x6712d55
     // 0x6712d49  nop
     // 0x6712d4a  mov qword ptr [rbp+0x580],0x4001
     // 0x6712d55  mov eax,[r15+0x758]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0x4001ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x758);
     goto loc_6712d5c;
@@ -1147,10 +1142,10 @@ loc_6712d5c: // 0x6712d5c..0x6712d8c
     rax--;
     at_u16(FrameLayout_c05::kSlot_5AC) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x860);
@@ -1196,10 +1191,10 @@ loc_6712dd7: // 0x6712dd7..0x6712dee
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x860);
     at_u16(FrameLayout_c05::kSlot_596) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_6712e0b;
 
@@ -1242,11 +1237,11 @@ loc_6712e50: // 0x6712e50..0x6712e67
     // 0x6712e57  not eax
     // 0x6712e59  add eax,[r15+0x620]
     // 0x6712e60  mov [rbp+0x5C6],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x618);
     rax = ~rax;
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x620);
@@ -1264,10 +1259,10 @@ loc_6712e67: // 0x6712e67..0x6712e83
     // 0x6712e8a  lea rdx,[rbp+0x208]
     // 0x6712e91  call 0x675FB30                                ; -> sub_675fb30
     // 0x6712e96  nop
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rcx = r15 + 0x648;
@@ -1289,11 +1284,11 @@ loc_6712e97: // 0x6712e97..0x6712eb3
     // 0x6712ec4  imul eax,0xFFFF8E39
     // 0x6712eca  dec eax
     // 0x6712ecc  mov [rbp+0x5C2],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x650);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x648);
     rax >>= 3;
@@ -1334,10 +1329,10 @@ loc_6712ef2: // 0x6712ef2..0x6712f12
     rax--;
     at_u16(FrameLayout_c05::kSlot_5A8) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_6712f2e;
 
@@ -1403,11 +1398,11 @@ loc_6712f96: // 0x6712f96..0x6712fe9
     // 0x6712fc3  imul eax,0xFFFFF0F1
     // 0x6712fc9  dec eax
     // 0x6712fcb  mov [rbp+0x5AA],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x770);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x768);
     rax >>= 3;
@@ -1427,10 +1422,10 @@ loc_6712fd2: // 0x6712fd2..0x671300b
     // 0x6712fef  mov rdx,[r15+0x6B0]
     // 0x6712ff6  cmp rdx,[r15+0x6B8]
     // 0x6712ffd  je short 0x671300B                            ; -> loc_671300b
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x6B0);
@@ -1462,11 +1457,11 @@ loc_671301b: // 0x671301b..0x6713037
     // 0x6713030  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x6713036  nop
     // 0x6713037  mov qword ptr [rbp+0x580],0xA207009
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0xA207009ULL;
     goto loc_6713042;
 
@@ -1486,10 +1481,10 @@ loc_6713042: // 0x6713042..0x671306f
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x6B0);
     at_u16(FrameLayout_c05::kSlot_5BA) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     goto loc_6713070;
 
 loc_6713070: // 0x6713070..0x6713080
@@ -1541,11 +1536,11 @@ loc_67130a7: // 0x67130a7..0x67130c3
     // 0x67130bc  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x67130c2  nop
     // loc_67130c3:
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     goto loc_67130c3;
 
 loc_67130c3: // 0x67130c3..0x67130d4
@@ -1581,11 +1576,11 @@ loc_67130e7: // 0x67130e7..0x6713114
     // 0x6713103  mov rax,0x400000020A207009
     // 0x671310d  mov [rbp+0x310],rax
     // 0x6713114  mov eax,[r15+0x590]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_310) = 0x400000020A207009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x590);
     goto loc_671311b;
@@ -1612,10 +1607,10 @@ loc_671311b: // 0x671311b..0x671314b
     rax--;
     at_u16(FrameLayout_c05::kSlot_362) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_857) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 8);
@@ -1660,11 +1655,11 @@ loc_671318a: // 0x671318a..0x67131a6
     // 0x67131a5  nop
     // 0x67131a6  cmp byte ptr [rbp+0x6E0],1
     // 0x67131ad  jne short 0x6713201                           ; -> loc_6713201
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_857);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     if (at_u8(FrameLayout_c05::kSlot_6E0) != 1) {
         goto loc_6713201;
     }
@@ -1754,11 +1749,10 @@ loc_6713239: // 0x6713239..0x6713258
         rcx = *reinterpret_cast<uint64_t*>(r15 + r12 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r12 += 0x20;
@@ -1793,7 +1787,7 @@ loc_6713266: // 0x6713266..0x671328f
     // loc_671328f:
     rax = rbp + FrameLayout_c05::kSlot_7A0;
     if (rax != r15) {
-        rcx = *native::data::data_1233e1a8;
+        rcx = *native::data::data_1233e1a8();
         if (r15 != 0) {
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
@@ -1840,11 +1834,10 @@ loc_67132b9: // 0x67132b9..0x67132d8
         rcx = *reinterpret_cast<uint64_t*>(r15 + r12 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r12 += 0x20;
@@ -1879,7 +1872,7 @@ loc_67132e6: // 0x67132e6..0x671330f
     // loc_671330f:
     rax = rbp + FrameLayout_c05::kSlot_7E0;
     if (rax != r15) {
-        rcx = *native::data::data_1233e1a8;
+        rcx = *native::data::data_1233e1a8();
         if (r15 != 0) {
             rax = *reinterpret_cast<uint64_t*>(rcx);
             rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
@@ -1929,11 +1922,10 @@ loc_6713339: // 0x6713339..0x671335e
         rcx = *reinterpret_cast<uint64_t*>(r15 + 8);
         if (rcx != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rcx + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) == 1) {
-            } else {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rcx);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
         r15 += 0x20;
@@ -2045,10 +2037,10 @@ loc_6713424: // 0x6713424..0x671343b
     // 0x6713434  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x671343a  nop
     // 0x671343b  mov [rbp+0x848],al
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_6713441;
 
@@ -2090,11 +2082,11 @@ loc_6713479: // 0x6713479..0x6713495
     // 0x67134a3  shr eax,1
     // 0x67134a5  dec eax
     // 0x67134a7  mov [rbp+0x590],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x8A8);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x8A0);
     rax >>= 1;
@@ -2113,10 +2105,10 @@ loc_67134ae: // 0x67134ae..0x67134cb
     // 0x67134cb  mov rdx,[r15+0x758]
     // 0x67134d2  cmp rdx,[r15+0x760]
     // 0x67134d9  je short 0x671355A                            ; -> loc_671355a
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x758);
@@ -2193,11 +2185,11 @@ loc_671356e: // 0x671356e..0x6713595
     // 0x6713589  nop
     // 0x671358a  mov qword ptr [rbp+0x580],0x4001
     // 0x6713595  mov eax,[r15+0x758]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0x4001ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x758);
     goto loc_671359c;
@@ -2221,10 +2213,10 @@ loc_671359c: // 0x671359c..0x67135cc
     rax--;
     at_u16(FrameLayout_c05::kSlot_5AC) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_67135d2;
 
@@ -2263,11 +2255,11 @@ loc_67135fb: // 0x67135fb..0x6713617
     // 0x6713610  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x6713616  nop
     // 0x6713617  mov eax,[r15+0x858]
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
 loc_6713617:
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x858);
     goto loc_671361e;
@@ -2290,10 +2282,10 @@ loc_671361e: // 0x671361e..0x6713645
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x860);
     at_u16(FrameLayout_c05::kSlot_596) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x620);
@@ -2334,11 +2326,11 @@ loc_6713690: // 0x6713690..0x67136ce
     // 0x67136a2  not eax
     // 0x67136a4  add eax,[r15+0x620]
     // 0x67136ab  mov [rbp+0x5C6],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0x8004009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x618);
     rax = ~rax;
@@ -2358,10 +2350,10 @@ loc_67136b2: // 0x67136b2..0x67136fe
     // 0x67136d5  lea rdx,[rbp+0x208]
     // 0x67136dc  call 0x675FB30                                ; -> sub_675fb30
     // 0x67136e1  nop
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rcx = r15 + 0x648;
@@ -2383,11 +2375,11 @@ loc_67136e2: // 0x67136e2..0x6713717
     // 0x671370f  imul eax,0xFFFF8E39
     // 0x6713715  dec eax
     // 0x6713717  mov [rbp+0x5C2],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x650);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x648);
     rax >>= 3;
@@ -2424,10 +2416,10 @@ loc_671371e: // 0x671371e..0x6713768
     rax--;
     at_u16(FrameLayout_c05::kSlot_5A8) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_671376e;
 
@@ -2491,11 +2483,11 @@ loc_67137d6: // 0x67137d6..0x6713800
     // 0x671380e  imul eax,0xFFFFF0F1
     // 0x6713814  dec eax
     // 0x6713816  mov [rbp+0x5AA],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0xA007009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x770);
     rax -= *reinterpret_cast<uint32_t*>(r15 + 0x768);
@@ -2516,10 +2508,10 @@ loc_671381d: // 0x671381d..0x671383a
     // 0x671383a  mov rdx,[r15+0x2D8]
     // 0x6713841  cmp rdx,[r15+0x2E0]
     // 0x6713848  je short 0x6713856                            ; -> loc_6713856
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x2D8);
@@ -2558,11 +2550,11 @@ loc_6713863: // 0x6713863..0x6713896
     // 0x6713886  not eax
     // 0x6713888  add eax,[r15+0x2D8]
     // 0x671388f  mov [rbp+0x60C],ax
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x2D0);
     rax = ~rax;
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x2D8);
@@ -2580,10 +2572,10 @@ loc_6713896: // 0x6713896..0x67138b3
     // 0x67138b3  mov rdx,[r15+0x6B0]
     // 0x67138ba  cmp rdx,[r15+0x6B8]
     // 0x67138c1  je short 0x67138CF                            ; -> loc_67138cf
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
 
     rdx = *reinterpret_cast<uint64_t*>(r15 + 0x6B0);
@@ -2609,7 +2601,7 @@ loc_67138cf: // 0x67138cf..0x67138df
     // loc_67138df:
     rcx = r15 + 0x6A8;
     sub_6760e60(reinterpret_cast<void*>(rcx));
-    goto loc_67138fb;
+    goto loc_67138df;
 
 loc_67138df: // 0x67138df..0x671393a
     // loc_67138df:
@@ -2632,21 +2624,21 @@ loc_67138df: // 0x67138df..0x671393a
     // 0x6713933  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x6713939  nop
     // 0x671393a  mov [rbp+0x848],al
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     at_u64(FrameLayout_c05::kSlot_580) = 0x400000000A207009ULL;
     rax = *reinterpret_cast<uint32_t*>(r15 + 0x6A8);
     rax = ~rax;
     rax += *reinterpret_cast<uint32_t*>(r15 + 0x6B0);
     at_u16(FrameLayout_c05::kSlot_5BA) = static_cast<uint16_t>(rax);
 
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    call_allocator(rax, 0x4A);
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
     at_u8(FrameLayout_c05::kSlot_848) = static_cast<uint8_t>(rax);
     goto loc_6713940;
 
@@ -2692,11 +2684,11 @@ loc_6713971: // 0x6713971..0x671398d
     // 0x6713986  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
     // 0x671398c  nop
     // loc_671398d:
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_848);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     goto loc_671398d;
 
 loc_671398d: // 0x671398d..0x6713999
@@ -2738,17 +2730,17 @@ loc_6713999: // 0x6713999..0x6713a5a
         rsi = at_u64(FrameLayout_c05::kSlot_78);
         if (rsi != 0) {
             uint32_t* refcnt = reinterpret_cast<uint32_t*>(rsi + 8);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) != 1) {
+            if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rsi);
                 rax = *reinterpret_cast<uint64_t*>(rax + 0);
                 rcx = rsi;
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
                 uint32_t* refcnt2 = reinterpret_cast<uint32_t*>(rsi + 0xC);
-                if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt2), static_cast<short>(*refcnt2 - 1), static_cast<short>(*refcnt2)) != 1) {
+                if (_InterlockedDecrement((volatile LONG*)refcnt2) == 0) {
                     rax = *reinterpret_cast<uint64_t*>(rsi);
                     rax = *reinterpret_cast<uint64_t*>(rax + 8);
                     rcx = rsi;
-                    call_allocator(rax, 0x4A);
+                    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
                 }
             }
         }
@@ -2788,31 +2780,29 @@ loc_67139f0: // 0x67139f0..0x6713a5a
     // 0x6713a58  jmp short 0x6713A10                           ; -> loc_6713a10
     r15 = at_u64(FrameLayout_c05::kSlot_50);
     if (r15 == 0) {
-        // jump to sub_670bad0 - boundary function
-        native::boundary::sub_670bad0();
-        return 0x670bad0; // exit to boundary
+        // internal jump to 0x670bad0 (within function)
+        return 0x670bad0;
     }
     r12 = at_u64(FrameLayout_c05::kSlot_58);
     while (true) {
         if (r15 == r12) {
-            native::boundary::sub_670bad0();
             return 0x670bad0;
         }
         if (*reinterpret_cast<uint8_t*>(r15 + 0x18) == 2) {
             rsi = *reinterpret_cast<uint64_t*>(r15 + 8);
             if (rsi != 0) {
                 uint32_t* refcnt = reinterpret_cast<uint32_t*>(rsi + 8);
-                if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) != 1) {
+                if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
                     rax = *reinterpret_cast<uint64_t*>(rsi);
                     rax = *reinterpret_cast<uint64_t*>(rax + 0);
                     rcx = rsi;
-                    call_allocator(rax, 0x4A);
+                    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
                     uint32_t* refcnt2 = reinterpret_cast<uint32_t*>(rsi + 0xC);
-                    if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt2), static_cast<short>(*refcnt2 - 1), static_cast<short>(*refcnt2)) != 1) {
+                    if (_InterlockedDecrement((volatile LONG*)refcnt2) == 0) {
                         rax = *reinterpret_cast<uint64_t*>(rsi);
                         rax = *reinterpret_cast<uint64_t*>(rax + 8);
                         rcx = rsi;
-                        call_allocator(rax, 0x4A);
+                        reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
                     }
                 }
             }
@@ -2842,17 +2832,17 @@ loc_6713a5a: // 0x6713a5a..0x6713a91
     rsi = at_u64(FrameLayout_c05::kSlot_308);
     if (rsi != 0) {
         uint32_t* refcnt = reinterpret_cast<uint32_t*>(rsi + 8);
-        if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt), static_cast<short>(*refcnt - 1), static_cast<short>(*refcnt)) != 1) {
+        if (_InterlockedDecrement((volatile LONG*)refcnt) == 0) {
             rax = *reinterpret_cast<uint64_t*>(rsi);
             rax = *reinterpret_cast<uint64_t*>(rax + 0);
             rcx = rsi;
-            call_allocator(rax, 0x4A);
+            reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             uint32_t* refcnt2 = reinterpret_cast<uint32_t*>(rsi + 0xC);
-            if (InterlockedCompareExchange16(reinterpret_cast<short*>(refcnt2), static_cast<short>(*refcnt2 - 1), static_cast<short>(*refcnt2)) != 1) {
+            if (_InterlockedDecrement((volatile LONG*)refcnt2) == 0) {
                 rax = *reinterpret_cast<uint64_t*>(rsi);
                 rax = *reinterpret_cast<uint64_t*>(rax + 8);
                 rcx = rsi;
-                call_allocator(rax, 0x4A);
+                reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), 0x4A);
             }
         }
     }
@@ -2886,11 +2876,11 @@ loc_6713a91: // 0x6713a91..0x6713b0f
     // 0x6713b0b  pop r15
     // 0x6713b0d  pop rbp
     // 0x6713b0e  ret
-    rcx = *native::data::data_1233e1b0;
+    rcx = *native::data::data_1233e1b0();
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
     rdx = at_u8(FrameLayout_c05::kSlot_847);
-    call_allocator(rax, static_cast<uint8_t>(rdx));
+    reinterpret_cast<void(*)(void*, uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<uint8_t>(rdx));
     // Restore XMM registers
     at_xmm(FrameLayout_c05::kSlot_860) = at_xmm(FrameLayout_c05::kSlot_580); // movaps xmm6,[rbp+0x860] (xmm6 == slot 580)
     // Function epilogue - ret
@@ -2910,7 +2900,6 @@ loc_6713b15: // 0x6713b15..0x6713b25
     // 0x6713b1f  nop
     // 0x6713b20  jmp 0x670B922                                 ; -> sub_670b922
     native::boundary::sub_9bc830(0x30);
-    native::boundary::sub_670b922();
     return 0x670b922;
 
 loc_6713b25: // 0x6713b25..0x6713b2b
@@ -2967,13 +2956,12 @@ loc_6713b37: // 0x6713b37..0x6713c4e
     // 0x6713c5f  jmp 0x670B7AD                                 ; -> sub_670b7ad
     // Function continues with boundary calls
     *reinterpret_cast<uint64_t*>(rbp - 0x988 + 0x20) = 0; // rsp+0x20
-    reinterpret_cast<void(*)(void)>(native::data::data_f9a8c78)(); // call qword ptr [0xF9A8C78]
-    native::boundary::sub_e938cb0(reinterpret_cast<void*>(native::data::data_129fb398));
-    if (*native::data::data_129fb398 != 0xFFFFFFFF) {
-        native::boundary::sub_670b7ad();
+    reinterpret_cast<void(*)(void)>(*native::data::data_f9a8c78())(); // call qword ptr [0xF9A8C78]
+    native::boundary::sub_e938cb0(reinterpret_cast<void*>(native::data::data_129fb398()));
+    if (*native::data::data_129fb398() != 0xFFFFFFFF) {
         return 0x670b7ad;
     }
-    native::boundary::sub_79580(reinterpret_cast<void*>(rbp + FrameLayout_c05::kSlot_580), const_cast<char*>(native::data::data_f60e1a3));
+    native::boundary::sub_79580(reinterpret_cast<void*>(rbp + FrameLayout_c05::kSlot_580), const_cast<char*>(native::data::data_f60e1a3()));
     r8 = at_u64(FrameLayout_c05::kSlot_590);
     rsi = rbp + FrameLayout_c05::kSlot_580;
     if (*reinterpret_cast<uint64_t*>(rbp + FrameLayout_c05::kSlot_598) >= 0x10) {
@@ -3021,10 +3009,9 @@ loc_6713c20:
     }
     rdx = r9;
 loc_6713c40:
-    *native::data::data_129fb390 = rdx;
+    *native::data::data_129fb390() = rdx;
     native::boundary::sub_73150(reinterpret_cast<void*>(rbp + FrameLayout_c05::kSlot_580));
-    native::boundary::sub_e938d70(reinterpret_cast<void*>(native::data::data_129fb398));
-    native::boundary::sub_670b7ad();
+    native::boundary::sub_e938d70(reinterpret_cast<void*>(native::data::data_129fb398()));
     return 0x670b7ad;
 }
 
@@ -3159,3 +3146,5 @@ loc_6713c40:
 
 LIFT_FN(chunk_c05, "sub_670b6e0", 0x670b6e0, RunChunk_c05, nullptr);
 // End of chunk c05
+}  // namespace
+}  // namespace native::framebuilder

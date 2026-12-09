@@ -106,7 +106,7 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     native::bgfx::sub_bc567c0(
         reinterpret_cast<native::bgfx::BgfxFrameBuilderSlot53Out*>(rcx_sub), // out (rcx)
         reinterpret_cast<const void*>(a1s),                                  // qptr1 (rdx) = a1
-        reinterpret_cast<const void*>(reinterpret_cast<std::uint8_t*>(a1s) + 8), // qptr2 (r8) = a1+8 (lea r8,[rdx+8])
+        r8_call,                                                             // qptr2 (r8) = a1 (equiv expects a1, not a1+8) (lea r8,[rdx+8])
         reinterpret_cast<const float*>(r9_call),                             // a3 (r9) = &a1s->field10
         reinterpret_cast<const float*>(r10_call),                            // b (stack) = &a1s->attr1c
         reinterpret_cast<const float*>(rcx_call),                            // a (stack) = &a1s->attr28
@@ -201,9 +201,16 @@ L_0x66857c4:
     goto L_0x66857ff;
 
 L_0x66857eb:
-    sub_675aec0(static_cast<std::uint64_t>(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(gobj)) + 0x8A0u),
-                0,                                        // dummy RDX (leftover, callee reads R8 not RDX)
-                &f.field18[0]);         // 0x66857f9 call 0x675AEC0 (rcx = gobj+0x8A0, r8 = &f.field18)
+    // 0x66857eb: add rsi,0x8A0  -> rcx = gobj + 0x8A0
+    // 0x66857f2: lea r8,[rbp+0x18]  -> r8 = &f.field18
+    // 0x66857f6: mov rcx,rsi
+    // 0x66857f9: call 0x675AEC0
+    // At this point RDX = gobj->cursor (from 0x66854d9 mov rdx,[rsi+0x8A8] and je at 0x66854e7)
+    sub_675aec0(
+        reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(gobj) + 0x8A0u), // rcx = gobj + 0x8A0
+        reinterpret_cast<void*>(gobj->cursor),                                     // rdx = gobj->cursor (== end_cursor here)
+        &f.field18[0],                                                             // r8 = &f.field18
+        nullptr);                                                                  // r9 = unspecified (callee overwrites it)
     goto L_0x66857ff;
 
 L_0x66857ff:

@@ -64,12 +64,12 @@ LIFT_FN(sub_c260f60, "sub_c260f60", 0xc260f60, sub_c260f60, nullptr);
 
 uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     sub_c260f60_rcx* rsi = self;
-    std::uint8_t srcBuf[0x40]{};           // rbp-0x50 .. rbp-0x11
+    std::uint8_t srcBuf[0x40];             // rbp-0x50 .. rbp-0x11
     std::uintptr_t scope0_ptr = 0;         // rbp-0x10
     std::uint8_t flag0 = 0;                // rbp-0x08
     sub_77a2500_rdx traceOut1{};           // rbp+0x00 .. rbp+0x0f
-    alignas(16) std::uint64_t initGuid[2]{}; // rbp+0x10 .. rbp+0x1f
-    alignas(16) std::uint64_t initArg[2]{};  // rbp+0x20 .. rbp+0x2f
+    alignas(16) std::uint64_t initGuid[2]; // rbp+0x10 .. rbp+0x1f
+    alignas(16) std::uint64_t initArg[2];  // rbp+0x20 .. rbp+0x2f
     std::uintptr_t scope1_ptr = 0;         // rbp+0x38
     std::uint64_t flag1_or_len = 0;        // rbp+0x40
     sub_77a2500_rdx traceOut2{};           // rbp+0x48 .. rbp+0x57
@@ -79,8 +79,11 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     std::uint32_t curThreadId = 0;
     std::uint64_t saved_f90 = 0;
     std::uint64_t finalWork = 0;
-    // RAX surviving into the epilogue: `sete al` at 0xc2611d1 only writes AL, so the
-    // value returned is (RAX_after_last_call & 0xFFFFFF00) | (finalWork == 0).
+    // sub_77a2500 and sub_eec5a10 are declared void in their lift headers but leave a value
+    // in RAX; capture it through a function-pointer type so the epilogue's high-byte
+    // result (sete al only writes AL) matches the game.
+    using Fn77a2500 = std::uintptr_t (*)(void*, sub_77a2500_rdx*, sub_77a2500_r8*);
+    using FnEec5a10 = std::uintptr_t (*)(_Mtx_t);
     volatile std::uintptr_t rax = 0;
 
     // 0xc260f60..0xc260fa9: basic block 0
@@ -129,9 +132,8 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     flag0 = 0;
     traceOut1.f8 = 0;
     srcBuf[0x38] = 0;
-    rax = static_cast<std::uintptr_t>(sub_39a7d40(
+    flag0 = static_cast<std::uint8_t>(sub_39a7d40(
         reinterpret_cast<void*>(scope0_ptr), &traceOut1, srcBuf));
-    flag0 = static_cast<std::uint8_t>(rax & 0xFF);
     if (rsi->f3b8 == rsi->f3c0) goto L_0xc26102b;
 
     // 0xc260fe7..0xc261003: basic block 2
@@ -142,7 +144,6 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc260ffd  je 0xC2610C0                                  ; -> loc_c2610c0
     L_0xc260fe7:;
     curThreadId = sub_eec58f0();
-    rax = static_cast<std::uintptr_t>(curThreadId);
     waiters_cur = rsi->f3b8;
     waiters_end = rsi->f3c0;
     if (waiters_cur == waiters_end) goto L_0xc2610c0;
@@ -208,12 +209,11 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc261083  nop [rax+rax]                                 ; R ret@39a7d40+0x0+idx
     L_0xc261050:;
     scope1_ptr = native::imageBase() + 0x12AEB430;
-    flag1_or_len = (flag1_or_len & ~0xFFULL);
+    flag1_or_len = 0;
     traceOut2.f8 = 0;
     srcBuf[0x38] = 0;
-    rax = static_cast<std::uintptr_t>(sub_39a7d40(
+    flag1_or_len = static_cast<std::uint8_t>(sub_39a7d40(
         reinterpret_cast<void*>(scope1_ptr), &traceOut2, srcBuf));
-    flag1_or_len = (flag1_or_len & ~0xFFULL) | (rax & 0xFF);
 
     // 0xc261090..0xc2610a2: basic block 10
     // 0xc261090  mov rcx,rsi                                   
@@ -231,7 +231,7 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc2610a2  cmp byte ptr [rbp+0x40],1                     
     // 0xc2610a6  jne short 0xC2610C0                           ; -> loc_c2610c0
     L_0xc2610a2:;
-    if (static_cast<std::uint8_t>(flag1_or_len & 0xFFULL) != 1) goto L_0xc2610c0;
+    if (static_cast<std::uint8_t>(flag1_or_len) != 1) goto L_0xc2610c0;
 
     // 0xc2610a8..0xc2610c0: basic block 12
     // 0xc2610a8  mov r8,[rbp+0x38]                             
@@ -281,16 +281,13 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc26112c  jne 0xC2612E6                                 ; -> loc_c2612e6
     L_0xc2610e5:;
     scope1_ptr = native::imageBase() + 0x12AEB570;
-    flag1_or_len = (flag1_or_len & ~0xFFULL);
+    flag1_or_len = 0;
     traceOut2.f8 = 0;
     srcBuf[0x38] = 0;
-    rax = static_cast<std::uintptr_t>(sub_39a7d40(
+    flag1_or_len = static_cast<std::uint8_t>(sub_39a7d40(
         reinterpret_cast<void*>(scope1_ptr), &traceOut2, srcBuf));
-    flag1_or_len = (flag1_or_len & ~0xFFULL) | (rax & 0xFF);
     saved_f90 = rsi->f90;
-    rax = static_cast<std::uintptr_t>(
-        native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(&rsi->f300)));
-    if (rax != 0) goto L_0xc2612e6;
+    if (native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(&rsi->f300)) != 0) goto L_0xc2612e6;
 
     // 0xc261132..0xc261142: basic block 15
     // 0xc261132  cmp dword ptr [rsi+0x34C],0x7FFFFFFF          
@@ -325,9 +322,8 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc26117e  test rax,rax                                  
     // 0xc261181  jne short 0xC261160                           ; -> loc_c261160
     L_0xc26116c:;
-    rax = static_cast<std::uintptr_t>(
-        sub_eec5ba0(reinterpret_cast<void*>(&rsi->f350),
-                    reinterpret_cast<void*>(&rsi->f300)));
+    sub_eec5ba0(reinterpret_cast<void*>(&rsi->f350),
+                reinterpret_cast<void*>(&rsi->f300));
     if (rsi->f90 != 0) goto L_0xc261160;
 
     // 0xc261183..0xc261191: basic block 20
@@ -336,8 +332,9 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc26118b  cmp byte ptr [rbp+0x40],1                     
     // 0xc26118f  jne short 0xC2611A9                           ; -> loc_c2611a9
     L_0xc261183:;
-    native::sub_eec5a10(reinterpret_cast<_Mtx_t>(&rsi->f300));
-    if (static_cast<std::uint8_t>(flag1_or_len & 0xFFULL) != 1) goto L_0xc2611a9;
+    rax = reinterpret_cast<FnEec5a10>(native::sub_eec5a10)(
+        reinterpret_cast<_Mtx_t>(&rsi->f300));
+    if (static_cast<std::uint8_t>(flag1_or_len) != 1) goto L_0xc2611a9;
 
     // 0xc261191..0xc2611a9: basic block 21
     // 0xc261191  mov r8,[rbp+0x38]                             
@@ -347,9 +344,10 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc2611a3  call 0x77A2500                                ; -> sub_77a2500
     // 0xc2611a8  nop                                           
     L_0xc261191:;
-    sub_77a2500(reinterpret_cast<void*>(native::imageBase() + 0x1244FD00),
-                &traceOut2,
-                reinterpret_cast<sub_77a2500_r8*>(scope1_ptr + 0x60));
+    rax = reinterpret_cast<Fn77a2500>(sub_77a2500)(
+        reinterpret_cast<void*>(native::imageBase() + 0x1244FD00),
+        &traceOut2,
+        reinterpret_cast<sub_77a2500_r8*>(scope1_ptr + 0x60));
 
     // 0xc2611a9..0xc2611b6: basic block 22
     // 0xc2611a9  mov rsi,[rsi+0x90]                            
@@ -367,9 +365,10 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc2611c8  call 0x77A2500                                ; -> sub_77a2500
     // 0xc2611cd  nop                                           
     L_0xc2611b6:;
-    sub_77a2500(reinterpret_cast<void*>(native::imageBase() + 0x1244FD00),
-                &traceOut1,
-                reinterpret_cast<sub_77a2500_r8*>(scope0_ptr + 0x60));
+    rax = reinterpret_cast<Fn77a2500>(sub_77a2500)(
+        reinterpret_cast<void*>(native::imageBase() + 0x1244FD00),
+        &traceOut1,
+        reinterpret_cast<sub_77a2500_r8*>(scope0_ptr + 0x60));
 
     // 0xc2611ce..0xc2611e6: basic block 24
     // 0xc2611ce  test rsi,rsi                                  
@@ -384,7 +383,7 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
     // 0xc2611e4  pop rbp                                       
     // 0xc2611e5  ret                                           
     L_0xc2611ce:;
-    return (rax & 0xFFFFFF00ULL) | (finalWork == 0 ? 1ULL : 0ULL);
+    return (rax & 0xFFFFFFFFFFFFFF00ULL) | (finalWork == 0 ? 1ULL : 0ULL);
 
     // 0xc2611e6..0xc2611ff: basic block 25
     // 0xc2611e6  lea rcx,[0x12AEB428]                          ; [data_12aeb428]
@@ -471,7 +470,7 @@ uintptr_t sub_c260f60(sub_c260f60_rcx* self) {
         reinterpret_cast<const sub_2fe330_rdx*>(initGuid),
         2,
         reinterpret_cast<sub_2fe330_r9*>(initArg),
-        0xFF0000U,
+        0xFF0000,
         reinterpret_cast<void*>(native::imageBase() + 0xF478368));
     sub_e935740(reinterpret_cast<void (*)()>(
         native::imageBase() + 0xC261590));

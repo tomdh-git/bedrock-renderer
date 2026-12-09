@@ -1,9 +1,9 @@
 #pragma once
 // Layout constants for sub_55f1450 "VV frame-graph builder (giant)" (frame-graph), range [0x55f1450, 0x563f594), size 0x4e144.
 // Chunk 42/54: range [0x562d775, 0x562ef18).
-// Frame: prologue 0x55f1450 push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x3398 + lea rbp,[rsp+0x80]; 0x3398-byte frame below entry rsp.
-// rbp = rsp + 0x80; every stack slot in this chunk is addressed through rbp, and every outgoing stack argument
-// ([rsp+0x20] in the listing) is rbp-0x60, [rsp+0xA0] is rbp+0x20.
+// Frame: rbp = rsp + 0x80, frame size 0x3398; prologue 0x55f1450..0x55f14cd.
+// rbp = rsp + 0x80; every stack slot is addressed through rbp, and every outgoing stack argument
+// ([rsp+X] in the listing) is rbp+(X-0x80).
 #include <cstddef>
 #include <cstdint>
 #include "client/features/render/native/Lift.h"
@@ -40,42 +40,47 @@ static_assert(offsetof(ChunkState_55f1450_c41, rbp) == 0x08, "ChunkState_55f1450
 static_assert(offsetof(ChunkState_55f1450_c41, r10) == 0x68, "ChunkState_55f1450_c41 r10 offset");
 
 // Forward declarations for callees invoked in chunk 0x562d775..0x562ef18.
+// Boundary callees (docs/data/native_boundary.tsv): 0x9D6D0 stl.
+// Lift-set callees: 0x130EE0, 0x568C420, 0xEEC6DE0, 0xE935700,
+// 0xBC8EB90, 0xBC55100, 0xBC98310, 0xBC9ADA0, 0xBC9D7A0, 0xBB66E20,
+// 0x5669AE0, 0x5698290, 0x56A8550, 0x56AF0F0, 0x56B0940, 0x56B2190.
+// UNRESOLVED (in neither lift set nor boundary.tsv): 0xEEC5920, 0xEEC5930, 0xEEC7470.
+// The vendor thunk at slot 0xF99FFA0 and data slot 0xF9A8EC8 are read at call time.
 namespace boundary {
-void sub_76a8a0(void* rcx, void* rdx);
-void sub_9d6d0(void* rcx, void* rdx, void* r9);
-void sub_655cea0(void* rcx);
-void sub_9bc830(void* rcx);
-void sub_e935700(void* rcx, void* rdx);
+void sub_9d6d0(void* rcx, void* rdx);
 } // namespace boundary
 
 void sub_130ee0(void* rcx, void* rdx, void* r8, void* r9);
-void sub_568c420(void* rcx, void* rdx);
-void sub_eec6de0(void* rcx, const void* rdx, uint64_t r8);
-uintptr_t sub_eec5920(void* rcx);
-void sub_eec5930();
-void sub_eec7470();
-uintptr_t sub_5698290(void* rcx, void* rdx, void* r8);
-void sub_bc8eb90(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, uint8_t s3, void* s4, void* s5, void* s6, void* s7, void* s8, void* s9, void* s10, void* s11, void* s12, void* s13, void* s14, void* s15);
-void sub_bc55100(void* rcx, void* rdx, void* r8, uint32_t r9, void* s0);
-void sub_bc98310(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, void* s3, void* s4, void* s5, void* s6, uint32_t s7, void* s8);
-void sub_bc9d7a0(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, void* s3, void* s4, void* s5, void* s6, void* s7, void* s8, void* s9, void* s10, void* s11, void* s12);
-void sub_bc9ada0(void* rcx, void* rdx, void* r8, void* s0, void* s1, void* s2, void* s3, void* s4);
-void sub_56a8550(void* rcx, void* rdx, void* r8, void* r9);
-void sub_56af0f0(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, void* s3);
-void sub_56b0940(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, void* s3);
+void sub_568c420(void* rcx, void* rdx, void* r8, void* r9);
+void* sub_eec6de0(void* rcx, const void* rdx, uint64_t r8);
+void sub_e935700(void* rcx, void* rdx);
+uintptr_t sub_bc8eb90(void* rcx, void* rdx, void* r8, void* r9,
+                      void* s0, void* s1, void* s2, void* s3, void* s4);
+void sub_bc55100(void* rcx, void* rdx, uint32_t r8d, uint32_t r9d, uint16_t s0);
+uintptr_t sub_bc98310(void* rcx, void* rdx, void* r8, void* r9,
+                      void* s0, void* s1, void* s2, void* s3, void* s4);
+void sub_bc9ada0(void* rcx, void* rdx, void* r8, void* r9,
+                 void* s0, void* s1, void* s2, void* s3, void* s4);
+void sub_bc9d7a0(void* rcx, void* rdx, void* r8, void* r9,
+                 void* s0, void* s1, void* s2, void* s3, void* s4);
+void sub_bb66e20(void* rcx, void* rdx, void* r8, void* r9,
+                 void* s0, void* s1, void* s2);
 void sub_5669ae0(void* rcx);
-void sub_56b2190(void* rcx, void* rdx, uint32_t r8, void* r9, void* s0, void* s1, void* s2, void* s3);
-void sub_bb66e20(void* rcx, void* rdx, void* r8, void* r9, void* s0, void* s1, void* s2, void* s3);
+uintptr_t sub_5698290(void* rcx, void* rdx, void* r8);
+void sub_56a8550(void* rcx, void* rdx, void* r8, void* r9);
+void sub_56af0f0(void* rcx, void* rdx, uint32_t r8d, void* r9);
+void sub_56b0940(void* rcx, void* rdx, uint32_t r8d, void* r9);
+void sub_56b2190(void* rcx, void* rdx, uint32_t r8d, void* r9);
+
+// UNRESOLVED CALL: the following callees are in neither the lift set nor native_boundary.tsv.
+// Forward-declared per the hard rule; no wrapper is invented.
+uintptr_t sub_eec5920(void* rdi);
+uintptr_t sub_eec5930(void);
+double sub_eec7470(double xmm0);
 
 // Signature of the chunk step function: reads live-in registers, executes
 // [0x562d775, 0x562ef18), writes live-out registers back into the same struct.
 static inline void sub_55f1450_chunk_c41(ChunkState_55f1450_c41& s);
 
 } // namespace passes
-
-// Assembled function signature (x64 Microsoft ABI: rcx=this, rdx=arg1, r8=arg2, r9=arg3; no return).
-void sub_55f1450(void* rcx, void* rdx, void* r8, uintptr_t r9);
-
 } // namespace native
-
-LIFT_FN(sub_55f1450, "sub_55f1450", 0x55f1450, native::sub_55f1450, nullptr);

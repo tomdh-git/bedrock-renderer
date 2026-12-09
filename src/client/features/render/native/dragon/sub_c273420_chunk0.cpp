@@ -1,4 +1,5 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
+#include "sub_c273420.h"
 // CHUNK 0xc273420..0xc274c11
 
 #include "sub_c273420_chunk0.h"
@@ -478,3 +479,18 @@ void chunk_c273420_c00(ChunkState_c273420& state) {
 // Registry entry for the assembled function (all chunks)
 // This chunk is part of sub_c273420; the registry entry will be in the final assembled file
 // LIFT_FN(sub_c273420, "FrameGraph.generate", 0xC273420, native::dragon::sub_c273420, nullptr);
+
+namespace native::dragon {
+void step_c273420_c00(ChunkStateBase& io) {
+    ChunkState_c273420 s{};
+    s.rbp = io.rbp;
+    s.rcx = io.rcx; s.rdx = io.rdx; s.r8 = io.r8; s.r9 = io.r9;
+    s.rbx = io.rbx; s.r12 = io.r12; s.r13 = io.r13; s.r14 = io.r14; s.r15 = io.r15;
+    s.rsi = io.rsi; s.rdi = io.rdi;
+    chunk_c273420_c00(s);
+    io.rbp = s.rbp;
+    io.rcx = s.rcx; io.rdx = s.rdx; io.r8 = s.r8; io.r9 = s.r9;
+    io.rbx = s.rbx; io.r12 = s.r12; io.r13 = s.r13; io.r14 = s.r14; io.r15 = s.r15;
+    io.rsi = s.rsi; io.rdi = s.rdi;
+}
+} // namespace native::dragon

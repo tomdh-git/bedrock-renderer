@@ -3,19 +3,19 @@
 
 <!-- STATUS:BEGIN -->
 ## STATUS (auto-updated by tools/checklist_status.py after every tick; last update 2026-12-08)
-**Items: 2218 done / 345 open.** Lifted code (L1, statically complete, liftcheck OK): **1102 of 3252 KB (33%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
-**Last change:** tick X7.bb81880.c01
+**Items: 2310 done / 253 open.** Lifted code (L1, statically complete, liftcheck OK): **1391 of 3252 KB (42%)**. The done state is Native mode over the whole path (X6z); until then this number is the honest progress, and nothing is live-verified (L2) before the gates.
+**Last change:** tick X4.661a400
 
 | Section | done | open | lifted bytes |
 |---|---|---|---|
 | X0 | 13 | 1 |  |
-| X1 | 202 | 45 | 114 / 322 KB (35%) |
-| X2 | 296 | 33 | 188 / 357 KB (52%) |
-| X3 | 139 | 27 | 116 / 214 KB (54%) |
-| X4 | 813 | 132 | 279 / 1127 KB (24%) |
-| X5 | 273 | 30 | 217 / 580 KB (37%) |
+| X1 | 210 | 37 | 171 / 322 KB (53%) |
+| X2 | 313 | 16 | 278 / 357 KB (77%) |
+| X3 | 144 | 22 | 160 / 214 KB (75%) |
+| X4 | 858 | 87 | 364 / 1127 KB (32%) |
+| X5 | 277 | 26 | 218 / 580 KB (37%) |
 | X6 | 0 | 6 |  |
-| X7 | 482 | 65 | 185 / 650 KB (28%) |
+| X7 | 495 | 52 | 197 / 650 KB (30%) |
 | XO | 0 | 6 |  |
 <!-- STATUS:END -->
 
@@ -165,15 +165,15 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bc55100 LIFT sub_bc55100 (0xbc55100, 0x58e bytes, depth 1, D0, 1 callees in set)
 - [x] X1.bc5eb10 LIFT sub_bc5eb10 (0xbc5eb10, 0x162 bytes, depth 3, D0, 1 callees in set)
 - [x] X1.bc5eca0 LIFT sub_bc5eca0 (0xbc5eca0, 0x1aa bytes, depth 3, D0, 1 callees in set)
-- [ ] X1.bc5f630 LIFT sub_bc5f630 (0xbc5f630, 0x178 bytes, depth 3, D0, 2 callees in set)
+- [x] X1.bc5f630 LIFT sub_bc5f630 (0xbc5f630, 0x178 bytes, depth 3, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX1.bc5f630.md gate OK
 - [x] X1.bc68e40.plan PLAN bgfx render-thread command buffer interpreter (40-way jump table): split 0xbc68e40..0xbc6a9c3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc68e40.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bc68e40.c00 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 1/2 range 0xbc68e40..0xbc6a600
 - [x] X1.bc68e40.c01 LIFT CHUNK bgfx render-thread command buffer interpreter (40-way jump table) part 2/2 range 0xbc6a600..0xbc6a9c3
-- [ ] X1.bc68e40.asm LIFT ASSEMBLE bgfx render-thread command buffer interpreter (40-way jump table): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X1.bc68e40.asm LIFT ASSEMBLE bgfx render-thread command buffer interpreter (40-way jump table): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX1.bc68e40.asm.md gate OK
 - [x] X1.bc73bf0 LIFT sub_bc73bf0 (0xbc73bf0, 0x2de bytes, depth 5, D0, 2 callees in set)
 - [x] X1.bc73ed0 LIFT sub_bc73ed0 (0xbc73ed0, 0x24d bytes, depth 5, D0, 2 callees in set)
 - [x] X1.bc74120 LIFT sub_bc74120 (0xbc74120, 0x24e bytes, depth 5, D0, 2 callees in set)
-- [ ] X1.bc74a80 LIFT bgfx createDynamicTexture region (0xbc74a80, 0x5c5 bytes, depth 4, D1, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py bc74a80): call 5: original calls game+0xbc7a3d0, lift calls game+0xbc5f110 (input 29, wide)
+- [x] X1.bc74a80 LIFT bgfx createDynamicTexture region (0xbc74a80, 0x5c5 bytes, depth 4, D1, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py bc74a80): call 5: original calls game+0xbc7a3d0, lift calls game+0xbc5f110 (input 29, wide) | DONE 2026-12-08 oc_U-EX1.bc74a80.md gate OK
 - [x] X1.bc752f0 LIFT sub_bc752f0 (0xbc752f0, 0xfe bytes, depth 3, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX1.bc752f0.md gate OK
 - [x] X1.bcc0960 LIFT ResourceLoader::track (weak_ptr owner/per-thread) (0xbcc0960, 0x55d bytes, depth 2, D1, 2 callees in set)
 - [ ] X1.bcc3190 LIFT sub_bcc3190 (0xbcc3190, 0x74a bytes, depth 3, D0, 6 callees in set)
@@ -228,14 +228,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bcacd90.c01 LIFT CHUNK sub_bcacd90 part 2/4 range 0xbcae56d..0xbcafd5f | DONE 2026-12-08 oc_U-EX1.bcacd90.c01.md gate OK
 - [x] X1.bcacd90.c02 LIFT CHUNK sub_bcacd90 part 3/4 range 0xbcafd5f..0xbcb153c
 - [x] X1.bcacd90.c03 LIFT CHUNK sub_bcacd90 part 4/4 range 0xbcb153c..0xbcb1d0b
-- [ ] X1.bcacd90.asm LIFT ASSEMBLE sub_bcacd90: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X1.bcacd90.asm LIFT ASSEMBLE sub_bcacd90: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX1.bcacd90.asm.md gate OK
 - [x] X1.bcc7f20.plan PLAN MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs): split 0xbcc7f20..0xbccf341 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bcc7f20.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bcc7f20.c00 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 1/5 range 0xbcc7f20..0xbcc9718
 - [x] X1.bcc7f20.c01 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 2/5 range 0xbcc9718..0xbccaf16
 - [x] X1.bcc7f20.c02 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 3/5 range 0xbccaf16..0xbccc713
 - [x] X1.bcc7f20.c03 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 4/5 range 0xbccc713..0xbccdf04 | DONE 2026-12-08 oc_U-EX1.bcc7f20.c03.md gate OK
 - [x] X1.bcc7f20.c04 LIFT CHUNK MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs) part 5/5 range 0xbccdf04..0xbccf341
-- [ ] X1.bcc7f20.asm LIFT ASSEMBLE MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X1.bcc7f20.asm LIFT ASSEMBLE MaterialInstance::initFromMaterial (uniform defaults, flags, bgfx shaders/programs): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX1.bcc7f20.asm.md gate OK
 - [ ] X1.bc5dc40 LIFT sub_bc5dc40 (0xbc5dc40, 0x16b bytes, depth 1, D0, 1 callees in set)
 - [ ] X1.bc5e1f0 LIFT sub_bc5e1f0 (0xbc5e1f0, 0x130 bytes, depth 1, D0, 3 callees in set)
 - [ ] X1.bc660a0 LIFT bgfx::Context::shutdown sequence (writes cmdPre/cmdPost, 5x frame) (0xbc660a0, 0x9ab bytes, depth 0, D2, 4 callees in set)
@@ -255,12 +255,12 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X1.bcc0ee0 LIFT ResourceLoader::loadSync (job on stack, run now) (0xbcc0ee0, 0x703 bytes, depth 2, D1, 3 callees in set)
 - [x] X1.bc57460.plan PLAN sub_bc57460: split 0xbc57460..0xbc5a28f at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc57460.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X1.bc57460.c00 LIFT CHUNK sub_bc57460 part 1/3 range 0xbc57460..0xbc58a85
-- [ ] X1.bc57460.c01 LIFT CHUNK sub_bc57460 part 2/3 range 0xbc58a85..0xbc5a261
+- [x] X1.bc57460.c01 LIFT CHUNK sub_bc57460 part 2/3 range 0xbc58a85..0xbc5a261 | DONE 2026-12-08 oc_U-EX1.bc57460.c01.md gate OK
 - [x] X1.bc57460.c02 LIFT CHUNK sub_bc57460 part 3/3 range 0xbc5a261..0xbc5a28f
 - [ ] X1.bc57460.asm LIFT ASSEMBLE sub_bc57460: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X1.bc7c580 LIFT sub_bc7c580 (0xbc7c580, 0x121e bytes, depth 1, D0, 6 callees in set)
 - [x] X1.bc7f6e0.plan PLAN sub_bc7f6e0: split 0xbc7f6e0..0xbc81162 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc7f6e0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X1.bc7f6e0.c00 LIFT CHUNK sub_bc7f6e0 part 1/2 range 0xbc7f6e0..0xbc80ed3
+- [x] X1.bc7f6e0.c00 LIFT CHUNK sub_bc7f6e0 part 1/2 range 0xbc7f6e0..0xbc80ed3 | DONE 2026-12-08 oc_U-EX1.bc7f6e0.c00.md gate OK
 - [x] X1.bc7f6e0.c01 LIFT CHUNK sub_bc7f6e0 part 2/2 range 0xbc80ed3..0xbc81162
 - [ ] X1.bc7f6e0.asm LIFT ASSEMBLE sub_bc7f6e0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X1.bc82ad0.plan PLAN sub_bc82ad0: split 0xbc82ad0..0xbc864df at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc82ad0.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -274,7 +274,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X1.bc8a380.c01 LIFT CHUNK sub_bc8a380 part 2/2 range 0xbc8bb76..0xbc8be7c
 - [ ] X1.bc8a380.asm LIFT ASSEMBLE sub_bc8a380: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X1.bc8eb90.plan PLAN sub_bc8eb90: split 0xbc8eb90..0xbc94737 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bc8eb90.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X1.bc8eb90.c00 LIFT CHUNK sub_bc8eb90 part 1/4 range 0xbc8eb90..0xbc9037e
+- [x] X1.bc8eb90.c00 LIFT CHUNK sub_bc8eb90 part 1/4 range 0xbc8eb90..0xbc9037e | DONE 2026-12-08 oc_U-EX1.bc8eb90.c00.md gate OK
 - [x] X1.bc8eb90.c01 LIFT CHUNK sub_bc8eb90 part 2/4 range 0xbc9037e..0xbc91b7c
 - [x] X1.bc8eb90.c02 LIFT CHUNK sub_bc8eb90 part 3/4 range 0xbc91b7c..0xbc93379 | DONE 2026-12-08 oc_U-EX1.bc8eb90.c02.md gate OK
 - [x] X1.bc8eb90.c03 LIFT CHUNK sub_bc8eb90 part 4/4 range 0xbc93379..0xbc94737
@@ -335,8 +335,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e835f00 LIFT sub_e835f00 (0xe835f00, 0x1e6 bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e836640 LIFT sub_e836640 (0xe836640, 0x12d bytes, depth 2, D0, 0 callees in set)
 - [x] X2.e836dc0 LIFT sub_e836dc0 (0xe836dc0, 0x131 bytes, depth 3, D0, 0 callees in set)
-- [ ] X2.e836f30 LIFT sub_e836f30 (0xe836f30, 0x91e bytes, depth 3, D0, 0 callees in set)
-- [ ] X2.e838560 LIFT sub_e838560 (0xe838560, 0x8fb bytes, depth 3, D0, 0 callees in set)
+- [x] X2.e836f30 LIFT sub_e836f30 (0xe836f30, 0x91e bytes, depth 3, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX2.e836f30.md gate OK
+- [x] X2.e838560 LIFT sub_e838560 (0xe838560, 0x8fb bytes, depth 3, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX2.e838560.md gate OK
 - [x] X2.e839020 LIFT sub_e839020 (0xe839020, 0x72f bytes, depth 1, D0, 0 callees in set)
 - [x] X2.e83aaa0 LIFT sub_e83aaa0 (0xe83aaa0, 0x10d bytes, depth 1, D0, 0 callees in set)
 - [x] X2.e83ace0 LIFT sub_e83ace0 (0xe83ace0, 0x1e8 bytes, depth 2, D0, 0 callees in set)
@@ -417,7 +417,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e8137b0 LIFT createShader (parse CSH/FSH/VSH binary, fill ShaderD3D12 record, MurmurHash2A) (0xe8137b0, 0xa22 bytes, depth 0, D1, 3 callees in set)
 - [x] X2.e815d70 LIFT sub_e815d70 (0xe815d70, 0x12b bytes, depth 0, D0, 2 callees in set)
 - [x] X2.e815ea0 LIFT sub_e815ea0 (0xe815ea0, 0x11f bytes, depth 0, D0, 2 callees in set)
-- [ ] X2.e817070 LIFT sub_e817070 (0xe817070, 0x5e2 bytes, depth 0, D0, 1 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e817070): the original returns, the lift crashes (input 18, wide)
+- [x] X2.e817070 LIFT sub_e817070 (0xe817070, 0x5e2 bytes, depth 0, D0, 1 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e817070): the original returns, the lift crashes (input 18, wide) | DONE 2026-12-08 oc_U-EX2.e817070.md gate OK
 - [x] X2.e818b70 LIFT sub_e818b70 (0xe818b70, 0x4c bytes, depth 0, D0, 2 callees in set)
 - [x] X2.e819b50 LIFT framebuffer post-create (derive color/depth from attachments) (0xe819b50, 0x570 bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e81ac80 LIFT sub_e81ac80 (0xe81ac80, 0x18c bytes, depth 1, D0, 1 callees in set)
@@ -429,9 +429,9 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e81e860.c03 LIFT CHUNK D3D12 graphics PSO builder part 4/4 range 0xe81fd5b..0xe8204fa
 - [x] X2.e81e860.asm LIFT ASSEMBLE D3D12 graphics PSO builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX2.e81e860.asm.md gate OK
 - [x] X2.e835d00 LIFT sub_e835d00 (0xe835d00, 0x1f1 bytes, depth 3, D0, 2 callees in set)
-- [ ] X2.e836970 LIFT sub_e836970 (0xe836970, 0x334 bytes, depth 2, D0, 3 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xe836970 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_e836970.cpp
+- [x] X2.e836970 LIFT sub_e836970 (0xe836970, 0x334 bytes, depth 2, D0, 3 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xe836970 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_e836970.cpp | DONE 2026-12-08 oc_U-EX2.e836970.md gate OK
 - [x] X2.e837b40 LIFT sub_e837b40 (0xe837b40, 0x12b bytes, depth 2, D0, 1 callees in set)
-- [ ] X2.e837ca0 LIFT sub_e837ca0 (0xe837ca0, 0x610 bytes, depth 2, D0, 2 callees in set)
+- [x] X2.e837ca0 LIFT sub_e837ca0 (0xe837ca0, 0x610 bytes, depth 2, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX2.e837ca0.md gate OK
 - [x] X2.e83aed0 LIFT sub_e83aed0 (0xe83aed0, 0x201 bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e83d7d0 LIFT sub_e83d7d0 (0xe83d7d0, 0x671 bytes, depth 0, D0, 3 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xe83d7d0 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_e83d7d0.cpp | DONE 2026-12-08 oc_U-EX2.e83d7d0.md gate OK
 - [x] X2.e84ba30 LIFT sub_e84ba30 (0xe84ba30, 0xb27 bytes, depth 1, D0, 1 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code) | DONE 2026-12-08 oc_U-EX2.e84ba30.md gate OK
@@ -442,7 +442,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e878800 LIFT sub_e878800 (0xe878800, 0x308 bytes, depth 6, D0, 2 callees in set)
 - [x] X2.e879eb0 LIFT sub_e879eb0 (0xe879eb0, 0x568 bytes, depth 3, D0, 4 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xe879eb0 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_e879eb0.cpp | DONE 2026-12-08 oc_U-EX2.e879eb0.md gate OK
 - [x] X2.e87c210 LIFT sub_e87c210 (0xe87c210, 0x436 bytes, depth 1, D0, 1 callees in set)
-- [ ] X2.e809a90 LIFT sub_e809a90 (0xe809a90, 0x13d bytes, depth 1, D0, 1 callees in set)
+- [x] X2.e809a90 LIFT sub_e809a90 (0xe809a90, 0x13d bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX2.e809a90.md gate OK
 - [x] X2.e809da0 LIFT sub_e809da0 (0xe809da0, 0x13d bytes, depth 1, D0, 1 callees in set)
 - [x] X2.e80b780 LIFT sub_e80b780 (0xe80b780, 0x505 bytes, depth 1, D0, 2 callees in set)
 - [ ] X2.e80ee80 LIFT sub_e80ee80 (0xe80ee80, 0xd9 bytes, depth 1, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e80ee80): the original returns, the lift crashes (guided input 5)
@@ -462,7 +462,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e8360f0 LIFT upload ring allocator (0xe8360f0, 0x3f6 bytes, depth 1, D1, 3 callees in set)
 - [x] X2.e837a10 LIFT sub_e837a10 (0xe837a10, 0x122 bytes, depth 1, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e837a10): original makes 2 calls, lift 1 (guided input 1) | DONE 2026-12-08 oc_U-EX2.e837a10.md gate OK
 - [x] X2.e83b0e0 LIFT sub_e83b0e0 (0xe83b0e0, 0x11c bytes, depth 1, D0, 4 callees in set)
-- [ ] X2.e83b3d0 LIFT sub_e83b3d0 (0xe83b3d0, 0x3d0 bytes, depth 2, D0, 2 callees in set)
+- [x] X2.e83b3d0 LIFT sub_e83b3d0 (0xe83b3d0, 0x3d0 bytes, depth 2, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX2.e83b3d0.md gate OK
 - [x] X2.e83d2f0 LIFT sub_e83d2f0 (0xe83d2f0, 0x49 bytes, depth 0, D0, 1 callees in set)
 - [x] X2.e84b980 LIFT sub_e84b980 (0xe84b980, 0xae bytes, depth 1, D0, 2 callees in set)
 - [x] X2.e84ce00 LIFT sub_e84ce00 (0xe84ce00, 0x3a3 bytes, depth 2, D0, 4 callees in set) | DONE 2026-12-08 oc_U-EX2.e84ce00.md gate OK
@@ -482,7 +482,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e80f680 LIFT sub_e80f680 (0xe80f680, 0x196 bytes, depth 2, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e80f680): call 35: original calls game+0x45eb70, lift calls 0xe00000029 (input 19, wide) | DONE 2026-12-08 oc_U-EX2.e80f680.md gate OK
 - [ ] X2.e812740 LIFT BufferD3D12::create (record fields, SRV/UAV descs, persistent map) (0xe812740, 0x446 bytes, depth 1, D2, 2 callees in set)
 - [x] X2.e813110 LIFT sub_e813110 (0xe813110, 0x1f7 bytes, depth 0, D0, 1 callees in set)
-- [ ] X2.e8135a0 LIFT sub_e8135a0 (0xe8135a0, 0x20a bytes, depth 0, D0, 1 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e8135a0): original makes 2 calls, lift 0 (guided input 3)
+- [x] X2.e8135a0 LIFT sub_e8135a0 (0xe8135a0, 0x20a bytes, depth 0, D0, 1 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e8135a0): original makes 2 calls, lift 0 (guided input 3) | DONE 2026-12-08 oc_U-EX2.e8135a0.md gate OK
 - [x] X2.e8143c0 LIFT createTexture base (handle -> record incl. overflow pages, TextureD3D12::create) (0xe8143c0, 0x2e1 bytes, depth 0, D1, 8 callees in set)
 - [x] X2.e814a70 LIFT sub_e814a70 (0xe814a70, 0x674 bytes, depth 0, D0, 4 callees in set)
 - [x] X2.e8150f0 LIFT sub_e8150f0 (0xe8150f0, 0x498 bytes, depth 0, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e8150f0): call 3 (game+0x45eb90) argument 1: original 0x2033bd40, lift 0x20bee2e8 (input 0, wide) | DONE 2026-12-08 oc_U-EX2.e8150f0.md gate OK
@@ -503,7 +503,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e86fd80 LIFT sub_e86fd80 (0xe86fd80, 0x14d bytes, depth 2, D0, 2 callees in set)
 - [x] X2.e876760 LIFT sub_e876760 (0xe876760, 0x943 bytes, depth 6, D0, 8 callees in set)
 - [x] X2.e87a470 LIFT sub_e87a470 (0xe87a470, 0x645 bytes, depth 3, D0, 6 callees in set)
-- [ ] X2.e87bd50 LIFT sub_e87bd50 (0xe87bd50, 0x2cc bytes, depth 7, D0, 2 callees in set)
+- [x] X2.e87bd50 LIFT sub_e87bd50 (0xe87bd50, 0x2cc bytes, depth 7, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX2.e87bd50.md gate OK
 - [x] X2.e807b00 LIFT sub_e807b00 (0xe807b00, 0x445 bytes, depth 1, D0, 6 callees in set)
 - [x] X2.e80c600 LIFT sub_e80c600 (0xe80c600, 0x1286 bytes, depth 1, D0, 1 callees in set)
 - [x] X2.e8124c0 LIFT createIndexBuffer base (record create + used-handle bitset) (0xe8124c0, 0x23b bytes, depth 0, D1, 2 callees in set)
@@ -523,21 +523,21 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e84e210.c01 LIFT CHUNK sub_e84e210 part 2/6 range 0xe84f9e7..0xe84ff63
 - [x] X2.e84e210.c02 LIFT CHUNK sub_e84e210 part 3/6 range 0xe84ff63..0xe851763
 - [x] X2.e84e210.c03 LIFT CHUNK sub_e84e210 part 4/6 range 0xe851763..0xe852f63
-- [ ] X2.e84e210.c04 LIFT CHUNK sub_e84e210 part 5/6 range 0xe852f63..0xe854210
+- [x] X2.e84e210.c04 LIFT CHUNK sub_e84e210 part 5/6 range 0xe852f63..0xe854210 | DONE 2026-12-08 oc_U-EX2.e84e210.c04.md gate OK
 - [x] X2.e84e210.c05 LIFT CHUNK sub_e84e210 part 6/6 range 0xe854210..0xe85428f
-- [ ] X2.e84e210.asm LIFT ASSEMBLE sub_e84e210: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X2.e84e210.asm LIFT ASSEMBLE sub_e84e210: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX2.e84e210.asm.md gate OK
 - [x] X2.e86d7f0 LIFT sub_e86d7f0 (0xe86d7f0, 0xfd6 bytes, depth 1, D0, 8 callees in set) | DONE 2026-12-08 oc_U-EX2.e86d7f0.md gate OK
 - [x] X2.e86ff10 LIFT material setFlag (define -> flag table) (0xe86ff10, 0x39a bytes, depth 2, D0, 5 callees in set)
 - [x] X2.e87ac30 LIFT sub_e87ac30 (0xe87ac30, 0xa4c bytes, depth 6, D0, 5 callees in set)
 - [x] X2.e807ff0 LIFT init (slot 58, "d3d12.dll") (0xe807ff0, 0x1734 bytes, depth 0, D1, 30 callees in set)
-- [ ] X2.e818bc0 LIFT sub_e818bc0 (0xe818bc0, 0xb87 bytes, depth 0, D0, 7 callees in set)
+- [x] X2.e818bc0 LIFT sub_e818bc0 (0xe818bc0, 0xb87 bytes, depth 0, D0, 7 callees in set) | DONE 2026-12-08 oc_U-EX2.e818bc0.md gate OK
 - [x] X2.e81ae10 LIFT sub_e81ae10 (0xe81ae10, 0xdf bytes, depth 0, D0, 3 callees in set)
 - [x] X2.e821120.plan PLAN D3D12 draw executor (per-job item loop): split 0xe821120..0xe82d4e3 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e821120.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X2.e821120.c00 LIFT CHUNK D3D12 draw executor (per-job item loop) part 1/16 range 0xe821120..0xe8221f5
 - [x] X2.e821120.c01 LIFT CHUNK D3D12 draw executor (per-job item loop) part 2/16 range 0xe8221f5..0xe822c68
 - [x] X2.e821120.c02 LIFT CHUNK D3D12 draw executor (per-job item loop) part 3/16 range 0xe822c68..0xe8232a0
 - [x] X2.e821120.c03 LIFT CHUNK D3D12 draw executor (per-job item loop) part 4/16 range 0xe8232a0..0xe82497a
-- [ ] X2.e821120.c04 LIFT CHUNK D3D12 draw executor (per-job item loop) part 5/16 range 0xe82497a..0xe825b0c
+- [x] X2.e821120.c04 LIFT CHUNK D3D12 draw executor (per-job item loop) part 5/16 range 0xe82497a..0xe825b0c | DONE 2026-12-08 oc_U-EX2.e821120.c04.md gate OK
 - [x] X2.e821120.c05 LIFT CHUNK D3D12 draw executor (per-job item loop) part 6/16 range 0xe825b0c..0xe82609e
 - [x] X2.e821120.c06 LIFT CHUNK D3D12 draw executor (per-job item loop) part 7/16 range 0xe82609e..0xe82719f
 - [x] X2.e821120.c07 LIFT CHUNK D3D12 draw executor (per-job item loop) part 8/16 range 0xe82719f..0xe827f3a
@@ -549,7 +549,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e821120.c13 LIFT CHUNK D3D12 draw executor (per-job item loop) part 14/16 range 0xe82b341..0xe82c40f
 - [x] X2.e821120.c14 LIFT CHUNK D3D12 draw executor (per-job item loop) part 15/16 range 0xe82c40f..0xe82d110
 - [x] X2.e821120.c15 LIFT CHUNK D3D12 draw executor (per-job item loop) part 16/16 range 0xe82d110..0xe82d4e3
-- [ ] X2.e821120.asm LIFT ASSEMBLE D3D12 draw executor (per-job item loop): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X2.e821120.asm LIFT ASSEMBLE D3D12 draw executor (per-job item loop): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX2.e821120.asm.md gate OK
 - [x] X2.e82e230.plan PLAN RendererContextD3D12::submit (slot 50, base): split 0xe82e230..0xe832fc1 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/e82e230.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X2.e82e230.c00 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 1/4 range 0xe82e230..0xe82fa30
 - [ ] X2.e82e230.c01 LIFT CHUNK RendererContextD3D12::submit (slot 50, base) part 2/4 range 0xe82fa30..0xe831230
@@ -623,11 +623,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X2.e870870.c46 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 47/48 range 0xe873591..0xe8735bd
 - [x] X2.e870870.c47 LIFT CHUNK Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) part 48/48 range 0xe8735bd..0xe8735ea
 - [x] X2.e870870.asm LIFT ASSEMBLE Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick): join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX2.e870870.asm.md gate OK
-- [ ] X2.e83c390 LIFT draw executor wrapper (job launch) (0xe83c390, 0xd0 bytes, depth 0, D1, 1 callees in set)
+- [x] X2.e83c390 LIFT draw executor wrapper (job launch) (0xe83c390, 0xd0 bytes, depth 0, D1, 1 callees in set) | DONE 2026-12-08 oc_U-EX2.e83c390.md gate OK
 - [ ] X2.e83d440 LIFT RendererContextD3D12 RTX submit override (slot 50) (0xe83d440, 0x381 bytes, depth 0, D1, 7 callees in set)
 - [x] X2.e83e200 LIFT sub_e83e200 (0xe83e200, 0x73c bytes, depth 0, D0, 5 callees in set)
-- [ ] X2.e873fa0 LIFT material.bin decrypt-and-parse visitor (SMPL key hash, KYPR unwrap), fully reversed (0xe873fa0, 0x940 bytes, depth 5, D2, 4 callees in set)
-- [ ] X2.e870350 LIFT Material::deserialize (header 0xA11DA1A, version 0x1A, NONE/SMPL/KYPR), fully reversed (0xe870350, 0x292 bytes, depth 4, D2, 3 callees in set)
+- [x] X2.e873fa0 LIFT material.bin decrypt-and-parse visitor (SMPL key hash, KYPR unwrap), fully reversed (0xe873fa0, 0x940 bytes, depth 5, D2, 4 callees in set) | DONE 2026-12-08 oc_U-EX2.e873fa0.md gate OK
+- [x] X2.e870350 LIFT Material::deserialize (header 0xA11DA1A, version 0x1A, NONE/SMPL/KYPR), fully reversed (0xe870350, 0x292 bytes, depth 4, D2, 3 callees in set) | DONE 2026-12-08 oc_U-EX2.e870350.md gate OK
 - [ ] X2.e86b730 LIFT MaterialLoader::load (<name>.material.bin, MaterialInstance 0x470, deps), fully reversed (0xe86b730, 0xe04 bytes, depth 4, D2, 8 callees in set)
 - [ ] X2z GATE (orchestrator): all X2 items [x]; build the DLL, fix compile errors, run the milestone verify scenes (docs/NATIVE_VERIFY_PROTOCOL.md), zero divergence; set functions.tsv rows to L2; push mirror
 
@@ -643,7 +643,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c27ebd0 LIFT sub_c27ebd0 (0xc27ebd0, 0x8b bytes, depth 3, D0, 0 callees in set)
 - [x] X3.c27ed70 LIFT sub_c27ed70 (0xc27ed70, 0x237 bytes, depth 3, D0, 0 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xc27ed70 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_c27ed70.cpp | DONE 2026-12-08 oc_U-EX3.c27ed70.md gate OK
 - [x] X3.c27efb0 LIFT sub_c27efb0 (0xc27efb0, 0x848 bytes, depth 3, D0, 0 callees in set)
-- [ ] X3.c27f940 LIFT sub_c27f940 (0xc27f940, 0x377 bytes, depth 3, D0, 0 callees in set)
+- [x] X3.c27f940 LIFT sub_c27f940 (0xc27f940, 0x377 bytes, depth 3, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX3.c27f940.md gate OK
 - [x] X3.c27fcc0 LIFT sub_c27fcc0 (0xc27fcc0, 0x34b bytes, depth 3, D0, 0 callees in set)
 - [x] X3.c280a80 LIFT sub_c280a80 (0xc280a80, 0x10f bytes, depth 4, D0, 0 callees in set)
 - [x] X3.c280b90 LIFT sub_c280b90 (0xc280b90, 0x10f bytes, depth 4, D0, 0 callees in set)
@@ -686,7 +686,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c2914b0 LIFT sub_c2914b0 (0xc2914b0, 0x18f bytes, depth 3, D0, 2 callees in set)
 - [x] X3.c293850 LIFT sub_c293850 (0xc293850, 0x20d bytes, depth 1, D0, 2 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xc293850 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_c293850.cpp | DONE 2026-12-08 oc_U-EX3.c293850.md gate OK
 - [x] X3.c293ed0 LIFT sub_c293ed0 (0xc293ed0, 0x651 bytes, depth 4, D0, 1 callees in set)
-- [ ] X3.c29d620 LIFT sub_c29d620 (0xc29d620, 0x258 bytes, depth 2, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py c29d620): original makes 4 calls, lift 2 (guided input 1)
+- [x] X3.c29d620 LIFT sub_c29d620 (0xc29d620, 0x258 bytes, depth 2, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py c29d620): original makes 4 calls, lift 2 (guided input 1) | DONE 2026-12-08 oc_U-EX3.c29d620.md gate OK
 - [x] X3.e8fc640 LIFT sub_e8fc640 (0xe8fc640, 0x11f bytes, depth 2, D0, 1 callees in set)
 - [x] X3.e8feb10 LIFT PipelineDiskCache::tick (0xe8feb10, 0x2df bytes, depth 1, D1, 2 callees in set)
 - [x] X3.e903290 LIFT sub_e903290 (0xe903290, 0xc3 bytes, depth 2, D0, 1 callees in set)
@@ -729,7 +729,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c25ad50 LIFT sub_c25ad50 (0xc25ad50, 0x322 bytes, depth 2, D0, 1 callees in set)
 - [x] X3.c25c820 LIFT sub_c25c820 (0xc25c820, 0x241 bytes, depth 2, D0, 3 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0xc25c820 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_c25c820.cpp | DONE 2026-12-08 oc_U-EX3.c25c820.md gate OK
 - [x] X3.c262820 LIFT sub_c262820 (0xc262820, 0x220 bytes, depth 4, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py c262820): call 2: original calls 0x1700000029, lift calls 0x0 (input 11, wide) | DONE 2026-12-08 oc_U-EX3.c262820.md gate OK
-- [ ] X3.c264090 LIFT sub_c264090 (0xc264090, 0x164a bytes, depth 1, D0, 5 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
+- [x] X3.c264090 LIFT sub_c264090 (0xc264090, 0x164a bytes, depth 1, D0, 5 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code) | DONE 2026-12-08 oc_U-EX3.c264090.md gate OK
 - [x] X3.c2809a0 LIFT sub_c2809a0 (0xc2809a0, 0xd6 bytes, depth 3, D0, 2 callees in set)
 - [x] X3.c282b80 LIFT sub_c282b80 (0xc282b80, 0x225 bytes, depth 5, D0, 2 callees in set)
 - [x] X3.c28f220 LIFT sub_c28f220 (0xc28f220, 0xc2 bytes, depth 2, D0, 4 callees in set)
@@ -794,8 +794,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X3.c273420.c03 LIFT CHUNK frame-graph generate/encode part 4/6 range 0xc2778cb..0xc278ff7
 - [x] X3.c273420.c04 LIFT CHUNK frame-graph generate/encode part 5/6 range 0xc278ff7..0xc27a772
 - [x] X3.c273420.c05 LIFT CHUNK frame-graph generate/encode part 6/6 range 0xc27a772..0xc27be93
-- [ ] X3.c273420.asm LIFT ASSEMBLE frame-graph generate/encode: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
-- [ ] X3.c292a20 LIFT MaterialRepository::loadFile (per-platform path, source read, deserialize 0xe870350), fully reversed (0xc292a20, 0xb63 bytes, depth 3, D2, 8 callees in set)
+- [x] X3.c273420.asm LIFT ASSEMBLE frame-graph generate/encode: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX3.c273420.asm.md gate OK
+- [x] X3.c292a20 LIFT MaterialRepository::loadFile (per-platform path, source read, deserialize 0xe870350), fully reversed (0xc292a20, 0xb63 bytes, depth 3, D2, 8 callees in set) | DONE 2026-12-08 oc_U-EX3.c292a20.md gate OK
 - [ ] X3.c270460 LIFT dragon::platform::BgfxContext::endFrame (0xc270460, 0x2aa bytes, depth 1, D2, 7 callees in set)
 - [ ] X3.c2919d0 LIFT MaterialRepository::get (locked name cache, reload, fallback source), fully reversed (0xc2919d0, 0xe44 bytes, depth 2, D2, 2 callees in set)
 - [ ] X3.c2962f0 LIFT sub_c2962f0 (0xc2962f0, 0x142 bytes, depth 1, D0, 2 callees in set)
@@ -867,7 +867,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66e5eb0 LIFT sub_66e5eb0 (0x66e5eb0, 0xae bytes, depth 1, D0, 0 callees in set)
 - [x] X4.66e6240 LIFT sub_66e6240 (0x66e6240, 0x13a bytes, depth 1, D0, 0 callees in set)
 - [x] X4.66e74b0 LIFT sub_66e74b0 (0x66e74b0, 0x140 bytes, depth 2, D0, 0 callees in set)
-- [ ] X4.66e9dc0 LIFT sub_66e9dc0 (0x66e9dc0, 0x224 bytes, depth 2, D0, 0 callees in set)
+- [x] X4.66e9dc0 LIFT sub_66e9dc0 (0x66e9dc0, 0x224 bytes, depth 2, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX4.66e9dc0.md gate OK
 - [x] X4.66ea020 LIFT sub_66ea020 (0x66ea020, 0x1bb bytes, depth 2, D0, 0 callees in set)
 - [x] X4.66ea1e0 LIFT sub_66ea1e0 (0x66ea1e0, 0x1e9 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.670b260 LIFT sub_670b260 (0x670b260, 0x98 bytes, depth 1, D0, 0 callees in set)
@@ -877,7 +877,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.674a1d0 LIFT sub_674a1d0 (0x674a1d0, 0x1c1 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.6751170 LIFT sub_6751170 (0x6751170, 0x5dc bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX4.6751170.md gate OK
 - [x] X4.6751750 LIFT sub_6751750 (0x6751750, 0x12c4 bytes, depth 1, D0, 0 callees in set)
-- [ ] X4.6752a20 LIFT sub_6752a20 (0x6752a20, 0x1eb bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6752a20 LIFT sub_6752a20 (0x6752a20, 0x1eb bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX4.6752a20.md gate OK
 - [x] X4.6752c10 LIFT sub_6752c10 (0x6752c10, 0x1d5 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6752df0 LIFT sub_6752df0 (0x6752df0, 0x1d5 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6752fd0 LIFT sub_6752fd0 (0x6752fd0, 0x2b9 bytes, depth 1, D0, 0 callees in set)
@@ -912,7 +912,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.675f3b0 LIFT DrawItem pool +0x780 push (0x58 material record) (0x675f3b0, 0x700 bytes, depth 1, D1, 0 callees in set)
 - [x] X4.67602c0 LIFT sub_67602c0 (0x67602c0, 0xea bytes, depth 2, D0, 0 callees in set)
 - [x] X4.6760560 LIFT sub_6760560 (0x6760560, 0x1a3 bytes, depth 1, D0, 0 callees in set)
-- [ ] X4.6760710 LIFT sub_6760710 (0x6760710, 0x327 bytes, depth 1, D0, 0 callees in set)
+- [x] X4.6760710 LIFT sub_6760710 (0x6760710, 0x327 bytes, depth 1, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX4.6760710.md gate OK
 - [x] X4.6760a80 LIFT sub_6760a80 (0x6760a80, 0x3d2 bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6760e60 LIFT sub_6760e60 (0x6760e60, 0x1ad bytes, depth 1, D0, 0 callees in set)
 - [x] X4.6761590 LIFT sub_6761590 (0x6761590, 0x37a bytes, depth 2, D0, 0 callees in set)
@@ -984,7 +984,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67d0b00 LIFT sub_67d0b00 (0x67d0b00, 0x4ee bytes, depth 1, D0, 0 callees in set)
 - [x] X4.67d0ff0 LIFT sub_67d0ff0 (0x67d0ff0, 0x12e bytes, depth 2, D0, 0 callees in set)
 - [x] X4.67d1120 LIFT sub_67d1120 (0x67d1120, 0x182 bytes, depth 1, D0, 0 callees in set)
-- [ ] X4.67d5ce0 LIFT sub_67d5ce0 (0x67d5ce0, 0x30f bytes, depth 2, D0, 0 callees in set)
+- [x] X4.67d5ce0 LIFT sub_67d5ce0 (0x67d5ce0, 0x30f bytes, depth 2, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX4.67d5ce0.md gate OK
 - [x] X4.67d7410 LIFT sub_67d7410 (0x67d7410, 0x610 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.67d8950 LIFT sub_67d8950 (0x67d8950, 0x1c8 bytes, depth 2, D0, 0 callees in set)
 - [x] X4.67d8b40 LIFT sub_67d8b40 (0x67d8b40, 0x1c8 bytes, depth 2, D0, 0 callees in set)
@@ -1063,7 +1063,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6765870 LIFT sub_6765870 (0x6765870, 0x370 bytes, depth 1, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX4.6765870.md gate OK
 - [x] X4.6766510 LIFT sub_6766510 (0x6766510, 0x2a0 bytes, depth 3, D0, 1 callees in set)
 - [ ] X4.67667d0 LIFT sub_67667d0 (0x67667d0, 0xbab bytes, depth 3, D0, 2 callees in set)
-- [ ] X4.6767df0 LIFT sub_6767df0 (0x6767df0, 0x3d4 bytes, depth 3, D0, 2 callees in set)
+- [x] X4.6767df0 LIFT sub_6767df0 (0x6767df0, 0x3d4 bytes, depth 3, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX4.6767df0.md gate OK
 - [x] X4.6768720 LIFT sub_6768720 (0x6768720, 0x2eb bytes, depth 4, D0, 3 callees in set)
 - [x] X4.676b770 LIFT sub_676b770 (0x676b770, 0x2f8 bytes, depth 3, D0, 1 callees in set)
 - [x] X4.676edb0 LIFT sub_676edb0 (0x676edb0, 0x328 bytes, depth 3, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX4.676edb0.md gate OK
@@ -1075,8 +1075,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.6792980 LIFT sub_6792980 (0x6792980, 0x262 bytes, depth 2, D0, 1 callees in set)
 - [x] X4.67b7810 LIFT 0x40-byte parameter-table copy (u32 + unordered_map deep copy) (0x67b7810, 0x359 bytes, depth 3, D1, 1 callees in set)
 - [x] X4.67b7c10 LIFT sub_67b7c10 (0x67b7c10, 0x379 bytes, depth 3, D0, 1 callees in set)
-- [ ] X4.67b9c90 LIFT sub_67b9c90 (0x67b9c90, 0x988 bytes, depth 3, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b9c90): original makes 7 calls, lift 0 (input 25, wide)
-- [ ] X4.67bd4b0 LIFT sub_67bd4b0 (0x67bd4b0, 0x405 bytes, depth 3, D0, 3 callees in set)
+- [x] X4.67b9c90 LIFT sub_67b9c90 (0x67b9c90, 0x988 bytes, depth 3, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b9c90): original makes 7 calls, lift 0 (input 25, wide) | DONE 2026-12-08 oc_U-EX4.67b9c90.md gate OK
+- [x] X4.67bd4b0 LIFT sub_67bd4b0 (0x67bd4b0, 0x405 bytes, depth 3, D0, 3 callees in set) | DONE 2026-12-08 oc_U-EX4.67bd4b0.md gate OK
 - [x] X4.67bf5b0 LIFT sub_67bf5b0 (0x67bf5b0, 0x4a9 bytes, depth 2, D0, 1 callees in set)
 - [x] X4.67c0090 LIFT sub_67c0090 (0x67c0090, 0x268 bytes, depth 2, D0, 2 callees in set)
 - [x] X4.67ca960 LIFT sub_67ca960 (0x67ca960, 0x197 bytes, depth 1, D0, 2 callees in set)
@@ -1115,7 +1115,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66853c0 LIFT sub_66853c0 (0x66853c0, 0x4fa bytes, depth 0, D0, 2 callees in set)
 - [x] X4.6685920 LIFT sub_6685920 (0x6685920, 0x518 bytes, depth 0, D0, 2 callees in set)
 - [x] X4.6686350 LIFT sub_6686350 (0x6686350, 0x2f bytes, depth 0, D0, 1 callees in set)
-- [ ] X4.6686380 LIFT sub_6686380 (0x6686380, 0x144d bytes, depth 0, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6686380): memory 0x20367202: original leaves 2, lift 0 (input 18, wide)
+- [x] X4.6686380 LIFT sub_6686380 (0x6686380, 0x144d bytes, depth 0, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6686380): memory 0x20367202: original leaves 2, lift 0 (input 18, wide) | DONE 2026-12-08 oc_U-EX4.6686380.md gate OK
 - [x] X4.668aa80 LIFT sub_668aa80 (0x668aa80, 0x231 bytes, depth 0, D0, 2 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0x668aa80 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_668aa80.cpp | DONE 2026-12-08 oc_U-EX4.668aa80.md gate OK
 - [x] X4.668ef10 LIFT sub_668ef10 (0x668ef10, 0x164 bytes, depth 2, D0, 1 callees in set)
 - [x] X4.66912e0 LIFT sub_66912e0 (0x66912e0, 0x158 bytes, depth 1, D0, 1 callees in set)
@@ -1170,7 +1170,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66c3840 LIFT sub_66c3840 (0x66c3840, 0x12e6 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66c5760 LIFT sub_66c5760 (0x66c5760, 0x12e6 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66c7680 LIFT sub_66c7680 (0x66c7680, 0x13f2 bytes, depth 1, D0, 12 callees in set)
-- [ ] X4.66c98e0 LIFT sub_66c98e0 (0x66c98e0, 0x13f2 bytes, depth 1, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
+- [x] X4.66c98e0 LIFT sub_66c98e0 (0x66c98e0, 0x13f2 bytes, depth 1, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code) | DONE 2026-12-08 oc_U-EX4.66c98e0.md gate OK
 - [x] X4.66cba10 LIFT sub_66cba10 (0x66cba10, 0x62d bytes, depth 1, D0, 7 callees in set)
 - [ ] X4.66cc7a0 LIFT sub_66cc7a0 (0x66cc7a0, 0x13f2 bytes, depth 1, D0, 12 callees in set)
 - [ ] X4.66ce8d0 LIFT sub_66ce8d0 (0x66ce8d0, 0x13f2 bytes, depth 1, D0, 12 callees in set)
@@ -1178,65 +1178,65 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.675eae0 LIFT sub_675eae0 (0x675eae0, 0x56a bytes, depth 2, D0, 6 callees in set)
 - [x] X4.6761970 LIFT sub_6761970 (0x6761970, 0x593 bytes, depth 2, D0, 7 callees in set)
 - [ ] X4.6765020 LIFT DrawItem writer A (pools + 0xC8 index record, kind +0x04) (0x6765020, 0x550 bytes, depth 2, D2, 8 callees in set)
-- [ ] X4.6768c70 LIFT DrawItem writer B (pools + 0xC8 index record, kind +0x0A) (0x6768c70, 0x4d5 bytes, depth 2, D1, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6768c70): call 4 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20030000 (input 29, wide)
+- [x] X4.6768c70 LIFT DrawItem writer B (pools + 0xC8 index record, kind +0x0A) (0x6768c70, 0x4d5 bytes, depth 2, D1, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6768c70): call 4 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20030000 (input 29, wide) | DONE 2026-12-08 oc_U-EX4.6768c70.md gate OK
 - [x] X4.676abe0 LIFT sub_676abe0 (0x676abe0, 0x70d bytes, depth 3, D0, 9 callees in set)
 - [x] X4.676bab0 LIFT sub_676bab0 (0x676bab0, 0x667 bytes, depth 3, D0, 7 callees in set)
 - [x] X4.676c7d0 LIFT sub_676c7d0 (0x676c7d0, 0x70d bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.676d360 LIFT sub_676d360 (0x676d360, 0x667 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676d360): call 14 (game+0x1ef6f90) argument 2: original 0x0, lift 0x20070000 (guided input 1)
+- [x] X4.676d360 LIFT sub_676d360 (0x676d360, 0x667 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676d360): call 14 (game+0x1ef6f90) argument 2: original 0x0, lift 0x20070000 (guided input 1) | DONE 2026-12-08 oc_U-EX4.676d360.md gate OK
 - [x] X4.676e120 LIFT sub_676e120 (0x676e120, 0x7ad bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.676f120 LIFT sub_676f120 (0x676f120, 0x709 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676f120): call 13 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20070000 (input 29, wide)
-- [ ] X4.676ff60 LIFT sub_676ff60 (0x676ff60, 0x70d bytes, depth 3, D0, 9 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676ff60): original makes 30 calls, lift 7 (input 12, wide)
+- [x] X4.676f120 LIFT sub_676f120 (0x676f120, 0x709 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676f120): call 13 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20070000 (input 29, wide) | DONE 2026-12-08 oc_U-EX4.676f120.md gate OK
+- [x] X4.676ff60 LIFT sub_676ff60 (0x676ff60, 0x70d bytes, depth 3, D0, 9 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 676ff60): original makes 30 calls, lift 7 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.676ff60.md gate OK
 - [x] X4.6770af0 LIFT sub_6770af0 (0x6770af0, 0x667 bytes, depth 3, D0, 7 callees in set)
 - [x] X4.6771580 LIFT sub_6771580 (0x6771580, 0x70d bytes, depth 3, D0, 9 callees in set)
 - [x] X4.6772110 LIFT sub_6772110 (0x6772110, 0x667 bytes, depth 3, D0, 7 callees in set)
 - [x] X4.6772ba0 LIFT sub_6772ba0 (0x6772ba0, 0x7ad bytes, depth 3, D0, 9 callees in set)
-- [ ] X4.6773830 LIFT sub_6773830 (0x6773830, 0x709 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6773830): call 8 (game+0xe869ff0) argument 1: original 0x201c5748, lift 0x8 (input 12, wide)
+- [x] X4.6773830 LIFT sub_6773830 (0x6773830, 0x709 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6773830): call 8 (game+0xe869ff0) argument 1: original 0x201c5748, lift 0x8 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.6773830.md gate OK
 - [x] X4.67758c0 LIFT sub_67758c0 (0x67758c0, 0x4b9 bytes, depth 2, D0, 7 callees in set)
-- [ ] X4.678e670 LIFT sub_678e670 (0x678e670, 0x569 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 678e670): call 10: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide)
+- [x] X4.678e670 LIFT sub_678e670 (0x678e670, 0x569 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 678e670): call 10: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.678e670.md gate OK
 - [ ] X4.678f950 LIFT sub_678f950 (0x678f950, 0xfe0 bytes, depth 2, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
-- [ ] X4.67a7830 LIFT sub_67a7830 (0x67a7830, 0x4f4 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67a7830): call 8: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide)
+- [x] X4.67a7830 LIFT sub_67a7830 (0x67a7830, 0x4f4 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67a7830): call 8: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67a7830.md gate OK
 - [x] X4.67a8030 LIFT sub_67a8030 (0x67a8030, 0x44c bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67a8720 LIFT sub_67a8720 (0x67a8720, 0x452 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67a8720): memory 0x2033bf91: original leaves 161, lift it unchanged (input 12, wide)
-- [ ] X4.67a8e20 LIFT sub_67a8e20 (0x67a8e20, 0xee5 bytes, depth 2, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
+- [x] X4.67a8720 LIFT sub_67a8720 (0x67a8720, 0x452 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67a8720): memory 0x2033bf91: original leaves 161, lift it unchanged (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67a8720.md gate OK
+- [x] X4.67a8e20 LIFT sub_67a8e20 (0x67a8e20, 0xee5 bytes, depth 2, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code) | DONE 2026-12-08 oc_U-EX4.67a8e20.md gate OK
 - [x] X4.67b1a70 LIFT sub_67b1a70 (0x67b1a70, 0x4ee bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67b2260 LIFT sub_67b2260 (0x67b2260, 0x4f4 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b2260): call 3 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20020000 (input 29, wide)
-- [ ] X4.67b2a60 LIFT sub_67b2a60 (0x67b2a60, 0x480 bytes, depth 1, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b2a60): call 8: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide)
+- [x] X4.67b2260 LIFT sub_67b2260 (0x67b2260, 0x4f4 bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b2260): call 3 (game+0x1ef6f90) argument 2: original 0x8, lift 0x20020000 (input 29, wide) | DONE 2026-12-08 oc_U-EX4.67b2260.md gate OK
+- [x] X4.67b2a60 LIFT sub_67b2a60 (0x67b2a60, 0x480 bytes, depth 1, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b2a60): call 8: original calls 0x20080400, lift calls game+0x675fb30 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67b2a60.md gate OK
 - [x] X4.67b3180 LIFT sub_67b3180 (0x67b3180, 0x44c bytes, depth 1, D0, 6 callees in set)
 - [x] X4.67b3870 LIFT sub_67b3870 (0x67b3870, 0x452 bytes, depth 1, D0, 6 callees in set)
 - [x] X4.67b40d0 LIFT sub_67b40d0 (0x67b40d0, 0x456 bytes, depth 2, D0, 6 callees in set)
 - [ ] X4.67b47d0 LIFT sub_67b47d0 (0x67b47d0, 0x60f bytes, depth 2, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67b47d0): original makes 18 calls, lift 2 (input 16, wide)
-- [ ] X4.67baa90 LIFT sub_67baa90 (0x67baa90, 0x763 bytes, depth 3, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67baa90): call 2: original calls 0x1600000017, lift calls 0x0 (input 6, wide)
-- [ ] X4.67bb9f0 LIFT sub_67bb9f0 (0x67bb9f0, 0x56b bytes, depth 3, D0, 6 callees in set)
+- [x] X4.67baa90 LIFT sub_67baa90 (0x67baa90, 0x763 bytes, depth 3, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67baa90): call 2: original calls 0x1600000017, lift calls 0x0 (input 6, wide) | DONE 2026-12-08 oc_U-EX4.67baa90.md gate OK
+- [x] X4.67bb9f0 LIFT sub_67bb9f0 (0x67bb9f0, 0x56b bytes, depth 3, D0, 6 callees in set) | DONE 2026-12-08 oc_U-EX4.67bb9f0.md gate OK
 - [ ] X4.67bc400 LIFT sub_67bc400 (0x67bc400, 0x38e bytes, depth 3, D0, 5 callees in set)
-- [ ] X4.67bcc80 LIFT sub_67bcc80 (0x67bcc80, 0x525 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67bcc80): call 3 (game+0x6764990) argument 1: original 0x200aaec0, lift 0x20020000 (input 12, wide)
-- [ ] X4.67bdb70 LIFT sub_67bdb70 (0x67bdb70, 0x9cf bytes, depth 3, D0, 5 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
-- [ ] X4.67beb70 LIFT sub_67beb70 (0x67beb70, 0x4aa bytes, depth 3, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67beb70): call 4 (game+0xe869ff0) argument 1: original 0x201c5748, lift 0x201c57c0 (input 12, wide)
+- [x] X4.67bcc80 LIFT sub_67bcc80 (0x67bcc80, 0x525 bytes, depth 3, D0, 7 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67bcc80): call 3 (game+0x6764990) argument 1: original 0x200aaec0, lift 0x20020000 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67bcc80.md gate OK
+- [x] X4.67bdb70 LIFT sub_67bdb70 (0x67bdb70, 0x9cf bytes, depth 3, D0, 5 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code) | DONE 2026-12-08 oc_U-EX4.67bdb70.md gate OK
+- [x] X4.67beb70 LIFT sub_67beb70 (0x67beb70, 0x4aa bytes, depth 3, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67beb70): call 4 (game+0xe869ff0) argument 1: original 0x201c5748, lift 0x201c57c0 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67beb70.md gate OK
 - [x] X4.67bfe80 LIFT sub_67bfe80 (0x67bfe80, 0x1b5 bytes, depth 1, D0, 3 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67bfe80): call 1 (game+0xc2968c0) argument 1: original 0x2035d380, lift 0x201fac00 (input 13, wide) | DONE 2026-12-08 oc_U-EX4.67bfe80.md gate OK
 - [x] X4.67c1790.plan PLAN sub_67c1790: split 0x67c1790..0x67c388e at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/67c1790.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X4.67c1790.c00 LIFT CHUNK sub_67c1790 part 1/2 range 0x67c1790..0x67c2c9c | DONE 2026-12-08 oc_U-EX4.67c1790.c00.md gate OK
 - [x] X4.67c1790.c01 LIFT CHUNK sub_67c1790 part 2/2 range 0x67c2c9c..0x67c388e
 - [ ] X4.67c1790.asm LIFT ASSEMBLE sub_67c1790: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
-- [ ] X4.67d14e0 LIFT sub_67d14e0 (0x67d14e0, 0x109d bytes, depth 1, D0, 11 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67d14e0): call 2 (game+0x675f3b0) argument 1: original 0x2004f940, lift 0x20096dc0 (input 21, wide)
+- [x] X4.67d14e0 LIFT sub_67d14e0 (0x67d14e0, 0x109d bytes, depth 1, D0, 11 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67d14e0): call 2 (game+0x675f3b0) argument 1: original 0x2004f940, lift 0x20096dc0 (input 21, wide) | DONE 2026-12-08 oc_U-EX4.67d14e0.md gate OK
 - [x] X4.67d2f80 LIFT sub_67d2f80 (0x67d2f80, 0x56a bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67d3850 LIFT sub_67d3850 (0x67d3850, 0x4d0 bytes, depth 2, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67d3850): call 9 (game+0xe869ff0) argument 2: original 0x20050008, lift 0x20040008 (input 12, wide)
+- [x] X4.67d3850 LIFT sub_67d3850 (0x67d3850, 0x4d0 bytes, depth 2, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67d3850): call 9 (game+0xe869ff0) argument 2: original 0x20050008, lift 0x20040008 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67d3850.md gate OK
 - [x] X4.67d4020 LIFT sub_67d4020 (0x67d4020, 0x4d0 bytes, depth 2, D0, 6 callees in set)
 - [x] X4.67d47f0 LIFT sub_67d47f0 (0x67d47f0, 0x56a bytes, depth 2, D0, 6 callees in set)
 - [ ] X4.67d50c0 LIFT sub_67d50c0 (0x67d50c0, 0x819 bytes, depth 3, D0, 5 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67d50c0): original makes 20 calls, lift 3 (input 16, wide)
-- [ ] X4.67d7e70 LIFT sub_67d7e70 (0x67d7e70, 0x717 bytes, depth 3, D0, 7 callees in set)
+- [x] X4.67d7e70 LIFT sub_67d7e70 (0x67d7e70, 0x717 bytes, depth 3, D0, 7 callees in set) | DONE 2026-12-08 oc_U-EX4.67d7e70.md gate OK
 - [x] X4.67d9080 LIFT sub_67d9080 (0x67d9080, 0xa1b bytes, depth 2, D0, 8 callees in set)
 - [x] X4.67daa20 LIFT sub_67daa20 (0x67daa20, 0x59a bytes, depth 2, D0, 5 callees in set)
-- [ ] X4.67db7a0 LIFT sub_67db7a0 (0x67db7a0, 0xab2 bytes, depth 2, D0, 6 callees in set)
+- [x] X4.67db7a0 LIFT sub_67db7a0 (0x67db7a0, 0xab2 bytes, depth 2, D0, 6 callees in set) | DONE 2026-12-08 oc_U-EX4.67db7a0.md gate OK
 - [x] X4.67dc7e0 LIFT sub_67dc7e0 (0x67dc7e0, 0x4f8 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67dcfe0 LIFT sub_67dcfe0 (0x67dcfe0, 0x56b bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67dcfe0): call 9 (game+0x675fb30) argument 2: original 0x20050000, lift 0x20040000 (input 16, wide)
+- [x] X4.67dcfe0 LIFT sub_67dcfe0 (0x67dcfe0, 0x56b bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67dcfe0): call 9 (game+0x675fb30) argument 2: original 0x20050000, lift 0x20040000 (input 16, wide) | DONE 2026-12-08 oc_U-EX4.67dcfe0.md gate OK
 - [x] X4.67dd8b0 LIFT sub_67dd8b0 (0x67dd8b0, 0x4f6 bytes, depth 1, D0, 6 callees in set)
-- [ ] X4.67de380 LIFT sub_67de380 (0x67de380, 0x161d bytes, depth 2, D0, 11 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0x67de380 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_67de380.cpp
+- [x] X4.67de380 LIFT sub_67de380 (0x67de380, 0x161d bytes, depth 2, D0, 11 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0x67de380 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_67de380.cpp | DONE 2026-12-08 oc_U-EX4.67de380.md gate OK
 - [x] X4.67e07c0 LIFT sub_67e07c0 (0x67e07c0, 0x4f6 bytes, depth 2, D0, 6 callees in set)
-- [ ] X4.67e0fc0 LIFT sub_67e0fc0 (0x67e0fc0, 0x373 bytes, depth 2, D0, 5 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67e0fc0): original makes 15 calls, lift 8 (input 24, wide)
-- [ ] X4.67e1990 LIFT sub_67e1990 (0x67e1990, 0x4f4 bytes, depth 1, D0, 6 callees in set)
+- [x] X4.67e0fc0 LIFT sub_67e0fc0 (0x67e0fc0, 0x373 bytes, depth 2, D0, 5 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67e0fc0): original makes 15 calls, lift 8 (input 24, wide) | DONE 2026-12-08 oc_U-EX4.67e0fc0.md gate OK
+- [x] X4.67e1990 LIFT sub_67e1990 (0x67e1990, 0x4f4 bytes, depth 1, D0, 6 callees in set) | DONE 2026-12-08 oc_U-EX4.67e1990.md gate OK
 - [ ] X4.67e2540 LIFT sub_67e2540 (0x67e2540, 0xfe0 bytes, depth 2, D0, 12 callees in set) | REOPENED 2026-12-08: skeleton: the blocks were never translated (most calls and memory writes have no code)
 - [ ] X4.67e4280 LIFT sub_67e4280 (0x67e4280, 0xee5 bytes, depth 2, D0, 12 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67e4280): original makes 21 calls, lift 0 (input 16, wide)
 - [x] X4.67e6730 LIFT sub_67e6730 (0x67e6730, 0x214 bytes, depth 1, D0, 4 callees in set)
-- [ ] X4.67e6a70 LIFT sub_67e6a70 (0x67e6a70, 0x60f bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67e6a70): original makes 18 calls, lift 17 (input 12, wide)
+- [x] X4.67e6a70 LIFT sub_67e6a70 (0x67e6a70, 0x60f bytes, depth 1, D0, 6 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 67e6a70): original makes 18 calls, lift 17 (input 12, wide) | DONE 2026-12-08 oc_U-EX4.67e6a70.md gate OK
 - [ ] X4.67e7400 LIFT sub_67e7400 (0x67e7400, 0x6a9 bytes, depth 1, D0, 6 callees in set)
 - [x] X4.67ea0d0 LIFT sub_67ea0d0 (0x67ea0d0, 0x6ab bytes, depth 2, D0, 6 callees in set)
 - [x] X4.67eab80 LIFT sub_67eab80 (0x67eab80, 0x564 bytes, depth 2, D0, 6 callees in set)
@@ -1253,7 +1253,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.668f080.c00 LIFT CHUNK sub_668f080 part 1/3 range 0x668f080..0x668fc02
 - [x] X4.668f080.c01 LIFT CHUNK sub_668f080 part 2/3 range 0x668fc02..0x66903aa
 - [x] X4.668f080.c02 LIFT CHUNK sub_668f080 part 3/3 range 0x66903aa..0x6690cca
-- [ ] X4.668f080.asm LIFT ASSEMBLE sub_668f080: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X4.668f080.asm LIFT ASSEMBLE sub_668f080: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX4.668f080.asm.md gate OK
 - [x] X4.6693850 LIFT sub_6693850 (0x6693850, 0xb87 bytes, depth 1, D0, 3 callees in set)
 - [x] X4.66a02d0 LIFT FNV-1a 64 of a std::string (name key) (0x66a02d0, 0x450 bytes, depth 1, D2, 1 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0x66a02d0 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_66a02d0.cpp | DONE 2026-12-08 oc_U-EX4.66a02d0.md gate OK
 - [x] X4.66e6380 LIFT sub_66e6380 (0x66e6380, 0x805 bytes, depth 1, D0, 3 callees in set)
@@ -1283,11 +1283,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.67c82f0 LIFT sub_67c82f0 (0x67c82f0, 0x1131 bytes, depth 1, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX4.67c82f0.md gate OK
 - [ ] X4.6606580 LIFT Cubemap description producer (0x6606580, 0xb18 bytes, depth 1, D0, 5 callees in set)
 - [x] X4.661a770.plan PLAN sub_661a770: split 0x661a770..0x661dc99 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/661a770.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.661a770.c00 LIFT CHUNK sub_661a770 part 1/4 range 0x661a770..0x661be6c
-- [ ] X4.661a770.c01 LIFT CHUNK sub_661a770 part 2/4 range 0x661be6c..0x661d662
+- [x] X4.661a770.c00 LIFT CHUNK sub_661a770 part 1/4 range 0x661a770..0x661be6c | DONE 2026-12-08 oc_U-EX4.661a770.c00.md gate OK
+- [x] X4.661a770.c01 LIFT CHUNK sub_661a770 part 2/4 range 0x661be6c..0x661d662 | DONE 2026-12-08 oc_U-EX4.661a770.c01.md gate OK
 - [x] X4.661a770.c02 LIFT CHUNK sub_661a770 part 3/4 range 0x661d662..0x661dc80 | DONE 2026-12-08 oc_U-EX4.661a770.c02.md gate OK
 - [x] X4.661a770.c03 LIFT CHUNK sub_661a770 part 4/4 range 0x661dc80..0x661dc99 | DONE 2026-12-08 oc_U-EX4.661a770.c03.md gate OK
-- [ ] X4.661a770.asm LIFT ASSEMBLE sub_661a770: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
+- [x] X4.661a770.asm LIFT ASSEMBLE sub_661a770: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck | DONE 2026-12-08 oc_U-EX4.661a770.asm.md gate OK
 - [x] X4.661f200.plan PLAN sub_661f200: split 0x661f200..0x6621df9 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/661f200.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X4.661f200.c00 LIFT CHUNK sub_661f200 part 1/3 range 0x661f200..0x6620630
 - [x] X4.661f200.c01 LIFT CHUNK sub_661f200 part 2/3 range 0x6620630..0x6621c01
@@ -1306,7 +1306,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.5369b30.c02 LIFT CHUNK sub_5369b30 part 3/4 range 0x536cb30..0x536e330
 - [x] X4.5369b30.c03 LIFT CHUNK sub_5369b30 part 4/4 range 0x536e330..0x536e6cc
 - [ ] X4.5369b30.asm LIFT ASSEMBLE sub_5369b30: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
-- [ ] X4.661a400 LIFT sub_661a400 (0x661a400, 0x2e6 bytes, depth 0, D0, 3 callees in set)
+- [x] X4.661a400 LIFT sub_661a400 (0x661a400, 0x2e6 bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-08 oc_U-EX4.661a400.md gate OK
 - [x] X4.66742f0.plan PLAN Editor group visitor, dispatch reversed: split 0x66742f0..0x667e281 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66742f0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X4.66742f0.c00 LIFT CHUNK Editor group visitor, dispatch reversed part 1/12 range 0x66742f0..0x6675743 | DONE 2026-12-08 oc_U-EX4.66742f0.c00.md gate OK
 - [x] X4.66742f0.c01 LIFT CHUNK Editor group visitor, dispatch reversed part 2/12 range 0x6675743..0x66765cd
@@ -1353,7 +1353,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66d9af0.c02 LIFT CHUNK batch-actor extractor part 3/6 range 0x66dcae0..0x66de27d
 - [ ] X4.66d9af0.c03 LIFT CHUNK batch-actor extractor part 4/6 range 0x66de27d..0x66dfa6a
 - [x] X4.66d9af0.c04 LIFT CHUNK batch-actor extractor part 5/6 range 0x66dfa6a..0x66e1117
-- [ ] X4.66d9af0.c05 LIFT CHUNK batch-actor extractor part 6/6 range 0x66e1117..0x66e26a7
+- [x] X4.66d9af0.c05 LIFT CHUNK batch-actor extractor part 6/6 range 0x66e1117..0x66e26a7 | DONE 2026-12-08 oc_U-EX4.66d9af0.c05.md gate OK
 - [ ] X4.66d9af0.asm LIFT ASSEMBLE batch-actor extractor: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6762900 LIFT sub_6762900 (0x6762900, 0x1720 bytes, depth 2, D0, 4 callees in set)
 - [x] X4.678c4c0 LIFT sub_678c4c0 (0x678c4c0, 0x7e9 bytes, depth 1, D0, 7 callees in set)
@@ -1368,7 +1368,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.670b6e0.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/6 range 0x670de58..0x670f5c4
 - [x] X4.670b6e0.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/6 range 0x670f5c4..0x6710d84
 - [x] X4.670b6e0.c04 LIFT CHUNK RenderChunkFogAlpha draw-builder part 5/6 range 0x6710d84..0x671254d
-- [ ] X4.670b6e0.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/6 range 0x671254d..0x6713c64
+- [x] X4.670b6e0.c05 LIFT CHUNK RenderChunkFogAlpha draw-builder part 6/6 range 0x671254d..0x6713c64 | DONE 2026-12-08 oc_U-EX4.670b6e0.c05.md gate OK
 - [ ] X4.670b6e0.asm LIFT ASSEMBLE RenderChunkFogAlpha draw-builder: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.6722cb0.plan PLAN RenderChunkFogAlpha draw-builder: split 0x6722cb0..0x672a464 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6722cb0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X4.6722cb0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/207 range 0x6722cb0..0x6722d79
@@ -1582,7 +1582,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6753b50 LIFT sub_6753b50 (0x6753b50, 0x9bc bytes, depth 1, D0, 2 callees in set)
 - [x] X4.67612a0 LIFT sub_67612a0 (0x67612a0, 0x1b3 bytes, depth 2, D0, 4 callees in set) | DONE 2026-12-08 oc_U-EX4.67612a0.md gate OK
 - [x] X4.67762e0.plan PLAN RenderChunkFogAlpha draw-builder: split 0x67762e0..0x677e166 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/67762e0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.67762e0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/6 range 0x67762e0..0x6777ab9
+- [x] X4.67762e0.c00 LIFT CHUNK RenderChunkFogAlpha draw-builder part 1/6 range 0x67762e0..0x6777ab9 | DONE 2026-12-08 oc_U-EX4.67762e0.c00.md gate OK
 - [x] X4.67762e0.c01 LIFT CHUNK RenderChunkFogAlpha draw-builder part 2/6 range 0x6777ab9..0x6779244
 - [x] X4.67762e0.c02 LIFT CHUNK RenderChunkFogAlpha draw-builder part 3/6 range 0x6779244..0x677aa10
 - [ ] X4.67762e0.c03 LIFT CHUNK RenderChunkFogAlpha draw-builder part 4/6 range 0x677aa10..0x677c1fa
@@ -1658,7 +1658,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.6622aa0 LIFT sub_6622aa0 (0x6622aa0, 0x6c5 bytes, depth 0, D0, 12 callees in set)
 - [x] X4.66d0a00.plan PLAN bodyActor pass: split 0x66d0a00..0x66d7d8b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/66d0a00.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X4.66d0a00.c00 LIFT CHUNK bodyActor pass part 1/6 range 0x66d0a00..0x66d21c1
-- [ ] X4.66d0a00.c01 LIFT CHUNK bodyActor pass part 2/6 range 0x66d21c1..0x66d38c0
+- [x] X4.66d0a00.c01 LIFT CHUNK bodyActor pass part 2/6 range 0x66d21c1..0x66d38c0 | DONE 2026-12-08 oc_U-EX4.66d0a00.c01.md gate OK
 - [x] X4.66d0a00.c02 LIFT CHUNK bodyActor pass part 3/6 range 0x66d38c0..0x66d4cb3
 - [x] X4.66d0a00.c03 LIFT CHUNK bodyActor pass part 4/6 range 0x66d4cb3..0x66d5a00
 - [x] X4.66d0a00.c04 LIFT CHUNK bodyActor pass part 5/6 range 0x66d5a00..0x66d6a0a
@@ -1718,7 +1718,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X4.66560f0.c01 LIFT CHUNK Sky group visitor, dispatch reversed part 2/6 range 0x66578e0..0x66590b6
 - [x] X4.66560f0.c02 LIFT CHUNK Sky group visitor, dispatch reversed part 3/6 range 0x66590b6..0x665a8b2
 - [x] X4.66560f0.c03 LIFT CHUNK Sky group visitor, dispatch reversed part 4/6 range 0x665a8b2..0x665c0b2 | DONE 2026-12-08 oc_U-EX4.66560f0.c03.md gate OK
-- [ ] X4.66560f0.c04 LIFT CHUNK Sky group visitor, dispatch reversed part 5/6 range 0x665c0b2..0x665d8b2
+- [x] X4.66560f0.c04 LIFT CHUNK Sky group visitor, dispatch reversed part 5/6 range 0x665c0b2..0x665d8b2 | DONE 2026-12-08 oc_U-EX4.66560f0.c04.md gate OK
 - [x] X4.66560f0.c05 LIFT CHUNK Sky group visitor, dispatch reversed part 6/6 range 0x665d8b2..0x665e7ae
 - [ ] X4.66560f0.asm LIFT ASSEMBLE Sky group visitor, dispatch reversed: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X4.666aca0.plan PLAN Effect group visitor, dispatch reversed: split 0x666aca0..0x667191c at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/666aca0.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -1742,7 +1742,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X4.66466e0 LIFT FrameBuilder insert wrapper (Item group, slot) (0x66466e0, 0x218 bytes, depth 0, D2, 4 callees in set)
 - [ ] X4.6655de0 LIFT FrameBuilder insert wrapper (Sky group, slot) (0x6655de0, 0x28e bytes, depth 0, D2, 4 callees in set)
 - [x] X4.6664a00.plan PLAN UI group visitor, dispatch reversed: split 0x6664a00..0x6668510 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/6664a00.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X4.6664a00.c00 LIFT CHUNK UI group visitor, dispatch reversed part 1/5 range 0x6664a00..0x666581e
+- [x] X4.6664a00.c00 LIFT CHUNK UI group visitor, dispatch reversed part 1/5 range 0x6664a00..0x666581e | DONE 2026-12-08 oc_U-EX4.6664a00.c00.md gate OK
 - [x] X4.6664a00.c01 LIFT CHUNK UI group visitor, dispatch reversed part 2/5 range 0x666581e..0x6666c4e
 - [x] X4.6664a00.c02 LIFT CHUNK UI group visitor, dispatch reversed part 3/5 range 0x6666c4e..0x66678c7
 - [x] X4.6664a00.c03 LIFT CHUNK UI group visitor, dispatch reversed part 4/5 range 0x66678c7..0x66680d5
@@ -1867,7 +1867,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X5.567d050 LIFT sub_567d050 (0x567d050, 0x1a5 bytes, depth 2, D0, 2 callees in set)
 - [x] X5.5688ff0 LIFT sub_5688ff0 (0x5688ff0, 0x440 bytes, depth 2, D0, 3 callees in set)
 - [x] X5.568a310 LIFT sub_568a310 (0x568a310, 0x444 bytes, depth 2, D0, 2 callees in set)
-- [ ] X5.568a7f0 LIFT sub_568a7f0 (0x568a7f0, 0x4b6 bytes, depth 2, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 568a7f0): the original returns, the lift crashes (guided input 1)
+- [x] X5.568a7f0 LIFT sub_568a7f0 (0x568a7f0, 0x4b6 bytes, depth 2, D0, 2 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 568a7f0): the original returns, the lift crashes (guided input 1) | DONE 2026-12-08 oc_U-EX5.568a7f0.md gate OK
 - [x] X5.568c420 LIFT sub_568c420 (0x568c420, 0x99 bytes, depth 1, D0, 1 callees in set)
 - [x] X5.568cb30 LIFT sub_568cb30 (0x568cb30, 0x90 bytes, depth 1, D0, 1 callees in set)
 - [x] X5.568dc40 LIFT sub_568dc40 (0x568dc40, 0x440 bytes, depth 2, D0, 3 callees in set)
@@ -1997,7 +1997,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X5.568cd90 LIFT Scene/HUD view-setup task body (0x568cd90, 0x615 bytes, depth 0, D2, 7 callees in set)
 - [ ] X5.567c8b0 LIFT ResourceCache::get twin (sync loader) (0x567c8b0, 0x4ec bytes, depth 1, D1, 7 callees in set)
 - [x] X5.56a06a0.plan PLAN SkyProbeDeferredShading / DoDeferredShading pass body: split 0x56a06a0..0x56a5234 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/56a06a0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X5.56a06a0.c00 LIFT CHUNK SkyProbeDeferredShading / DoDeferredShading pass body part 1/4 range 0x56a06a0..0x56a1e99
+- [x] X5.56a06a0.c00 LIFT CHUNK SkyProbeDeferredShading / DoDeferredShading pass body part 1/4 range 0x56a06a0..0x56a1e99 | DONE 2026-12-08 oc_U-EX5.56a06a0.c00.md gate OK
 - [ ] X5.56a06a0.c01 LIFT CHUNK SkyProbeDeferredShading / DoDeferredShading pass body part 2/4 range 0x56a1e99..0x56a3693
 - [x] X5.56a06a0.c02 LIFT CHUNK SkyProbeDeferredShading / DoDeferredShading pass body part 3/4 range 0x56a3693..0x56a4e87 | DONE 2026-12-08 oc_U-EX5.56a06a0.c02.md gate OK
 - [x] X5.56a06a0.c03 LIFT CHUNK SkyProbeDeferredShading / DoDeferredShading pass body part 4/4 range 0x56a4e87..0x56a5234 | DONE 2026-12-08 oc_U-EX5.56a06a0.c03.md gate OK
@@ -2044,11 +2044,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X5.55f1450.c38 LIFT CHUNK VV frame-graph builder (giant) part 39/54 range 0x56290d3..0x562a895
 - [x] X5.55f1450.c39 LIFT CHUNK VV frame-graph builder (giant) part 40/54 range 0x562a895..0x562bf76
 - [x] X5.55f1450.c40 LIFT CHUNK VV frame-graph builder (giant) part 41/54 range 0x562bf76..0x562d775
-- [ ] X5.55f1450.c41 LIFT CHUNK VV frame-graph builder (giant) part 42/54 range 0x562d775..0x562ef18
+- [x] X5.55f1450.c41 LIFT CHUNK VV frame-graph builder (giant) part 42/54 range 0x562d775..0x562ef18 | DONE 2026-12-08 oc_U-EX5.55f1450.c41.md gate OK
 - [ ] X5.55f1450.c42 LIFT CHUNK VV frame-graph builder (giant) part 43/54 range 0x562ef18..0x5630703
 - [ ] X5.55f1450.c43 LIFT CHUNK VV frame-graph builder (giant) part 44/54 range 0x5630703..0x5631f00
 - [x] X5.55f1450.c44 LIFT CHUNK VV frame-graph builder (giant) part 45/54 range 0x5631f00..0x56336e2
-- [ ] X5.55f1450.c45 LIFT CHUNK VV frame-graph builder (giant) part 46/54 range 0x56336e2..0x5634edd
+- [x] X5.55f1450.c45 LIFT CHUNK VV frame-graph builder (giant) part 46/54 range 0x56336e2..0x5634edd | DONE 2026-12-08 oc_U-EX5.55f1450.c45.md gate OK
 - [x] X5.55f1450.c46 LIFT CHUNK VV frame-graph builder (giant) part 47/54 range 0x5634edd..0x56366be
 - [x] X5.55f1450.c47 LIFT CHUNK VV frame-graph builder (giant) part 48/54 range 0x56366be..0x5637eba
 - [x] X5.55f1450.c48 LIFT CHUNK VV frame-graph builder (giant) part 49/54 range 0x5637eba..0x56396b7
@@ -2183,7 +2183,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.4e69370 LIFT sub_4e69370 (0x4e69370, 0x555 bytes, depth 0, D0, 0 callees in set) | REOPENED 2026-12-08: python tools/ctx/gate.py 0x4e69370 fails: cppsyntax failed for src/client/features/render/native\helpers\sub_4e69370.cpp | DONE 2026-12-08 oc_U-EX7.4e69370.md gate OK
 - [x] X7.4e8eb00 LIFT sub_4e8eb00 (0x4e8eb00, 0x16f bytes, depth 0, D0, 0 callees in set)
 - [x] X7.5353600 LIFT sub_5353600 (0x5353600, 0x17d bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.539d8c0 LIFT sub_539d8c0 (0x539d8c0, 0x2f0 bytes, depth 0, D0, 0 callees in set)
+- [x] X7.539d8c0 LIFT sub_539d8c0 (0x539d8c0, 0x2f0 bytes, depth 0, D0, 0 callees in set) | DONE 2026-12-08 oc_U-EX7.539d8c0.md gate OK
 - [x] X7.53d0be0 LIFT sub_53d0be0 (0x53d0be0, 0x157 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.53d3fd0 LIFT sub_53d3fd0 (0x53d3fd0, 0x181 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.53d5c20 LIFT sub_53d5c20 (0x53d5c20, 0x146 bytes, depth 0, D0, 0 callees in set)
@@ -2244,7 +2244,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.c2aa180 LIFT sub_c2aa180 (0xc2aa180, 0xec bytes, depth 0, D0, 0 callees in set)
 - [x] X7.c2adfd0 LIFT sub_c2adfd0 (0xc2adfd0, 0x261 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.c2ae6c0 LIFT sub_c2ae6c0 (0xc2ae6c0, 0x10d bytes, depth 0, D0, 0 callees in set)
-- [ ] X7.e9241b0 LIFT sub_e9241b0 (0xe9241b0, 0x2ed bytes, depth 0, D0, 0 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e9241b0): original makes 16 calls, lift 1 (guided input 1)
+- [x] X7.e9241b0 LIFT sub_e9241b0 (0xe9241b0, 0x2ed bytes, depth 0, D0, 0 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py e9241b0): original makes 16 calls, lift 1 (guided input 1) | DONE 2026-12-08 oc_U-EX7.e9241b0.md gate OK
 - [x] X7.e928fb0 LIFT sub_e928fb0 (0xe928fb0, 0x848 bytes, depth 0, D0, 0 callees in set)
 - [x] X7.e92a350 LIFT sub_e92a350 (0xe92a350, 0x22a bytes, depth 0, D0, 0 callees in set)
 - [x] X7.e92a5f0 LIFT sub_e92a5f0 (0xe92a5f0, 0x1dd bytes, depth 0, D0, 0 callees in set)
@@ -2311,14 +2311,14 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.5418de0 LIFT sub_5418de0 (0x5418de0, 0x7fe bytes, depth 0, D0, 1 callees in set)
 - [x] X7.5a4d0d0 LIFT sub_5a4d0d0 (0x5a4d0d0, 0x177 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.62f1fd0 LIFT sub_62f1fd0 (0x62f1fd0, 0xe2 bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.681b6d0 LIFT sub_681b6d0 (0x681b6d0, 0x11cd bytes, depth 0, D0, 3 callees in set)
+- [x] X7.681b6d0 LIFT sub_681b6d0 (0x681b6d0, 0x11cd bytes, depth 0, D0, 3 callees in set) | DONE 2026-12-08 oc_U-EX7.681b6d0.md gate OK
 - [x] X7.6a3a660 LIFT sub_6a3a660 (0x6a3a660, 0x106 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.6add4f0 LIFT sub_6add4f0 (0x6add4f0, 0x15cd bytes, depth 0, D0, 1 callees in set)
 - [x] X7.6adfe20 LIFT sub_6adfe20 (0x6adfe20, 0x1059 bytes, depth 0, D0, 1 callees in set) | REOPENED 2026-12-08: behaviour differs from the game's function (tools/ctx/equiv.py 6adfe20): call 18 (game+0x68bde60) argument 1: original 0x20129fc0, lift 0x0 (input 6, wide) | DONE 2026-12-08 oc_U-EX7.6adfe20.md gate OK
 - [x] X7.6be16b0 LIFT sub_6be16b0 (0x6be16b0, 0xa4f bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX7.6be16b0.md gate OK
 - [x] X7.77a1400 LIFT sub_77a1400 (0x77a1400, 0x144 bytes, depth 0, D0, 3 callees in set)
 - [x] X7.bb3ccc0 LIFT sub_bb3ccc0 (0xbb3ccc0, 0xd2 bytes, depth 0, D0, 1 callees in set)
-- [ ] X7.bb4b400 LIFT sub_bb4b400 (0xbb4b400, 0xd50 bytes, depth 0, D0, 1 callees in set)
+- [x] X7.bb4b400 LIFT sub_bb4b400 (0xbb4b400, 0xd50 bytes, depth 0, D0, 1 callees in set) | DONE 2026-12-08 oc_U-EX7.bb4b400.md gate OK
 - [x] X7.bbd7c70 LIFT sub_bbd7c70 (0xbbd7c70, 0x2fc bytes, depth 0, D0, 1 callees in set)
 - [x] X7.bc03cd0 LIFT sub_bc03cd0 (0xbc03cd0, 0x107 bytes, depth 0, D0, 1 callees in set)
 - [x] X7.bcd2790 LIFT sub_bcd2790 (0xbcd2790, 0xf2 bytes, depth 0, D0, 5 callees in set)
@@ -2392,10 +2392,10 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [x] X7.bb48140 LIFT sub_bb48140 (0xbb48140, 0x5d3 bytes, depth 0, D0, 2 callees in set) | DONE 2026-12-08 oc_U-EX7.bb48140.md gate OK
 - [ ] X7.bb93c60 LIFT sub_bb93c60 (0xbb93c60, 0xee bytes, depth 0, D0, 1 callees in set)
 - [x] X7.bbd46c0.plan PLAN sub_bbd46c0: split 0xbbd46c0..0xbbd7549 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bbd46c0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X7.bbd46c0.c00 LIFT CHUNK sub_bbd46c0 part 1/2 range 0xbbd46c0..0xbbd5e57
+- [x] X7.bbd46c0.c00 LIFT CHUNK sub_bbd46c0 part 1/2 range 0xbbd46c0..0xbbd5e57 | DONE 2026-12-08 oc_U-EX7.bbd46c0.c00.md gate OK
 - [x] X7.bbd46c0.c01 LIFT CHUNK sub_bbd46c0 part 2/2 range 0xbbd5e57..0xbbd7549
 - [ ] X7.bbd46c0.asm LIFT ASSEMBLE sub_bbd46c0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
-- [ ] X7.bc02d20 LIFT sub_bc02d20 (0xbc02d20, 0x9ed bytes, depth 0, D0, 11 callees in set)
+- [x] X7.bc02d20 LIFT sub_bc02d20 (0xbc02d20, 0x9ed bytes, depth 0, D0, 11 callees in set) | DONE 2026-12-08 oc_U-EX7.bc02d20.md gate OK
 - [x] X7.bcdd3c0 LIFT sub_bcdd3c0 (0xbcdd3c0, 0x73c bytes, depth 0, D0, 9 callees in set) | DONE 2026-12-08 oc_U-EX7.bcdd3c0.md gate OK
 - [x] X7.bb418d0.plan PLAN sub_bb418d0: split 0xbb418d0..0xbb4324b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb418d0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X7.bb418d0.c00 LIFT CHUNK sub_bb418d0 part 1/2 range 0xbb418d0..0xbb43069
@@ -2512,11 +2512,11 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb4c2e0.asm LIFT ASSEMBLE sub_bb4c2e0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb60cd0.plan PLAN sub_bb60cd0: split 0xbb60cd0..0xbb6426d at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb60cd0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X7.bb60cd0.c00 LIFT CHUNK sub_bb60cd0 part 1/3 range 0xbb60cd0..0xbb6247c
-- [ ] X7.bb60cd0.c01 LIFT CHUNK sub_bb60cd0 part 2/3 range 0xbb6247c..0xbb63c76
+- [x] X7.bb60cd0.c01 LIFT CHUNK sub_bb60cd0 part 2/3 range 0xbb6247c..0xbb63c76 | DONE 2026-12-08 oc_U-EX7.bb60cd0.c01.md gate OK
 - [x] X7.bb60cd0.c02 LIFT CHUNK sub_bb60cd0 part 3/3 range 0xbb63c76..0xbb6426d
 - [ ] X7.bb60cd0.asm LIFT ASSEMBLE sub_bb60cd0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb64cd0.plan PLAN sub_bb64cd0: split 0xbb64cd0..0xbb66875 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb64cd0.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X7.bb64cd0.c00 LIFT CHUNK sub_bb64cd0 part 1/2 range 0xbb64cd0..0xbb664cb
+- [x] X7.bb64cd0.c00 LIFT CHUNK sub_bb64cd0 part 1/2 range 0xbb64cd0..0xbb664cb | DONE 2026-12-08 oc_U-EX7.bb64cd0.c00.md gate OK
 - [x] X7.bb64cd0.c01 LIFT CHUNK sub_bb64cd0 part 2/2 range 0xbb664cb..0xbb66875
 - [ ] X7.bb64cd0.asm LIFT ASSEMBLE sub_bb64cd0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb78240.plan PLAN sub_bb78240: split 0xbb78240..0xbb7a44b at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb78240.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -2543,7 +2543,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb96320.c10 LIFT CHUNK sub_bb96320 part 11/19 range 0xbba4ea4..0xbba668b
 - [ ] X7.bb96320.c11 LIFT CHUNK sub_bb96320 part 12/19 range 0xbba668b..0xbba7e82
 - [ ] X7.bb96320.c12 LIFT CHUNK sub_bb96320 part 13/19 range 0xbba7e82..0xbba9672
-- [ ] X7.bb96320.c13 LIFT CHUNK sub_bb96320 part 14/19 range 0xbba9672..0xbbaae3f
+- [x] X7.bb96320.c13 LIFT CHUNK sub_bb96320 part 14/19 range 0xbba9672..0xbbaae3f | DONE 2026-12-08 oc_U-EX7.bb96320.c13.md gate OK
 - [x] X7.bb96320.c14 LIFT CHUNK sub_bb96320 part 15/19 range 0xbbaae3f..0xbbac5ee
 - [ ] X7.bb96320.c15 LIFT CHUNK sub_bb96320 part 16/19 range 0xbbac5ee..0xbbadde5
 - [x] X7.bb96320.c16 LIFT CHUNK sub_bb96320 part 17/19 range 0xbbadde5..0xbbaf581
@@ -2552,7 +2552,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb96320.asm LIFT ASSEMBLE sub_bb96320: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X7.bbbd7f0 LIFT sub_bbbd7f0 (0xbbbd7f0, 0x1ed bytes, depth 0, D0, 2 callees in set)
 - [x] X7.bbbfc50.plan PLAN sub_bbbfc50: split 0xbbbfc50..0xbbc83eb at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bbbfc50.tsv (start end role), then the checklist generator --expand adds the chunk items
-- [ ] X7.bbbfc50.c00 LIFT CHUNK sub_bbbfc50 part 1/8 range 0xbbbfc50..0xbbc0f7a
+- [x] X7.bbbfc50.c00 LIFT CHUNK sub_bbbfc50 part 1/8 range 0xbbbfc50..0xbbc0f7a | DONE 2026-12-08 oc_U-EX7.bbbfc50.c00.md gate OK
 - [x] X7.bbbfc50.c01 LIFT CHUNK sub_bbbfc50 part 2/8 range 0xbbc0f7a..0xbbc1b70
 - [x] X7.bbbfc50.c02 LIFT CHUNK sub_bbbfc50 part 3/8 range 0xbbc1b70..0xbbc2b4b
 - [x] X7.bbbfc50.c03 LIFT CHUNK sub_bbbfc50 part 4/8 range 0xbbc2b4b..0xbbc3a50
@@ -2569,8 +2569,8 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bb49f10 LIFT sub_bb49f10 (0xbb49f10, 0x185 bytes, depth 0, D0, 2 callees in set)
 - [x] X7.bb6b350.plan PLAN sub_bb6b350: split 0xbb6b350..0xbb7047a at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb6b350.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [x] X7.bb6b350.c00 LIFT CHUNK sub_bb6b350 part 1/4 range 0xbb6b350..0xbb6cb48 | DONE 2026-12-08 oc_U-EX7.bb6b350.c00.md gate OK
-- [ ] X7.bb6b350.c01 LIFT CHUNK sub_bb6b350 part 2/4 range 0xbb6cb48..0xbb6e31c
-- [ ] X7.bb6b350.c02 LIFT CHUNK sub_bb6b350 part 3/4 range 0xbb6e31c..0xbb6fb16
+- [x] X7.bb6b350.c01 LIFT CHUNK sub_bb6b350 part 2/4 range 0xbb6cb48..0xbb6e31c | DONE 2026-12-08 oc_U-EX7.bb6b350.c01.md gate OK
+- [x] X7.bb6b350.c02 LIFT CHUNK sub_bb6b350 part 3/4 range 0xbb6e31c..0xbb6fb16 | DONE 2026-12-08 oc_U-EX7.bb6b350.c02.md gate OK
 - [x] X7.bb6b350.c03 LIFT CHUNK sub_bb6b350 part 4/4 range 0xbb6fb16..0xbb7047a | DONE 2026-12-08 oc_U-EX7.bb6b350.c03.md gate OK
 - [ ] X7.bb6b350.asm LIFT ASSEMBLE sub_bb6b350: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bb74040.plan PLAN sub_bb74040: split 0xbb74040..0xbb7687d at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bb74040.tsv (start end role), then the checklist generator --expand adds the chunk items
@@ -2606,7 +2606,7 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 - [ ] X7.bbc9db0.asm LIFT ASSEMBLE sub_bbc9db0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [x] X7.bcd77b0.plan PLAN sub_bcd77b0: split 0xbcd77b0..0xbcdab64 at basic-block boundaries into chunks of <= 0x1800 bytes, write docs/data/native_chunks/bcd77b0.tsv (start end role), then the checklist generator --expand adds the chunk items
 - [ ] X7.bcd77b0.c00 LIFT CHUNK sub_bcd77b0 part 1/3 range 0xbcd77b0..0xbcd8fac
-- [ ] X7.bcd77b0.c01 LIFT CHUNK sub_bcd77b0 part 2/3 range 0xbcd8fac..0xbcda2a5
+- [x] X7.bcd77b0.c01 LIFT CHUNK sub_bcd77b0 part 2/3 range 0xbcd8fac..0xbcda2a5 | DONE 2026-12-08 oc_U-EX7.bcd77b0.c01.md gate OK
 - [x] X7.bcd77b0.c02 LIFT CHUNK sub_bcd77b0 part 3/3 range 0xbcda2a5..0xbcdab64
 - [ ] X7.bcd77b0.asm LIFT ASSEMBLE sub_bcd77b0: join the chunk sources into one function with the real prologue/epilogue and locals, one dossier, whole-function liftcheck
 - [ ] X7.bcdba70 LIFT sub_bcdba70 (0xbcdba70, 0x1229 bytes, depth 0, D0, 9 callees in set)
@@ -2626,5 +2626,4 @@ Legend: LIFT = write the function. PLAN/CHUNK/ASSEMBLE = big function (> 0x1800 
 
 Method: the lifted tree is the baseline. Each change is a source change to a lifted function (or a fusion of several), verified against the baseline for identical output on the scene recordings, and measured. Hot paths come from a profile of the native build, not from guesses.
 
-- [ ] XO1 Profile the native build per frame stage and per lifted function (RewriteTimed/Profiler rows, GPU timestamps via custom item), on the scene list; ranked table `docs/data/native_profile.tsv`.
-- [ ] XO2 Candidate list: for the top 40 functions by cost, the specific waste (redundant work, allocation per frame, std container churn, repeated hashing, sort, unnecessary c
+- [ ] XO1 Profile the native build per frame stage and per lifted function (RewriteTimed/Profiler rows, GPU timestamps via custom item), on the scene list; ranked table `docs/data/native

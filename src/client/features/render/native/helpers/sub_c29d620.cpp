@@ -88,7 +88,6 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // -> if u32(ret@c29d673) == 0 goto L_0xc29d680
     L_0xc29d620:;
     {
-        auto* rcxObj = reinterpret_cast<sub_c29d620_rcx*>(self);
         // lock xadd [rcx+8],r15 is a 64-bit xadd: r15 = old 64-bit value at [rcx+8], then [rcx+8] += 1.
         r15 = reinterpret_cast<std::atomic<std::uint64_t>*>(reinterpret_cast<std::uint8_t*>(self) + 8)->fetch_add(1u, std::memory_order_relaxed);
         rsi = a1;
@@ -155,7 +154,7 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
         *reinterpret_cast<std::uint64_t*>(&local8[0x18]) = 0xF;                 // [rbp-0x40]
         local8[0x0f] = 0;                                                       // [rbp-0x49]
         auto* rbxObj = reinterpret_cast<sub_c29d620_r8*>(rbx);
-        std::memcpy(&local8[0x20], rbxObj->f0, 16);                             // [rbp-0x38]
+        std::memcpy(&local8[0x20], rbxObj->f00, 16);                            // [rbp-0x38]
         std::uint64_t r9v = rbxObj->f10;
         *reinterpret_cast<std::uint64_t*>(&local8[0x30]) = r9v;                 // [rbp-0x28]
         local8[0x38] = static_cast<std::uint8_t>(r8d);                          // [rbp-0x20]
@@ -202,7 +201,7 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
     // -> if ? != 0 goto L_0xc29d723
     L_0xc29d71a:;
     {
-        rbx = reinterpret_cast<void*>(frame.f8);
+        rbx = reinterpret_cast<void*>(frame.f08);
         if (rbx == nullptr)
             goto L_0xc29d75e;
         goto L_0xc29d723;
@@ -390,16 +389,15 @@ uintptr_t sub_c29d620(void* self, void* a1, void* a3, uint32_t a4) {
         std::memcpy(reinterpret_cast<std::uint8_t*>(rdi) + 0x70, &rdiObj->fe8, 16);
         std::uint8_t dl = rdiObj->ff8;
         rdiObj->f80 = dl;
-        std::uint32_t eax = rdiObj->fe0;
-        dl = static_cast<std::uint8_t>(rdiObj->fe8[0]);
+        dl = static_cast<std::uint8_t>(rdiObj->fe8[1]);
         r8v = reinterpret_cast<std::uint64_t>(rdiObj->fd8);
         *reinterpret_cast<void**>(rcx + 0x10) = reinterpret_cast<void*>(r8v);
         std::memcpy(rcx, &rdiObj->fc8, 16);
-        rdiObj->fa0 = static_cast<std::uint8_t>(eax);
+        rdiObj->fa0 = rdiObj->fe0;   // 32-bit store [rdi+0xA0] = [rdi+0xE0]
         rdiObj->fa4 = dl;
         *reinterpret_cast<void**>(rsi) = reinterpret_cast<void*>(r15);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rsi) + 8) = 1;
-        sub_eec5a10(reinterpret_cast<_Mtx_t>(rdi));
+        sub_eec5a10(*reinterpret_cast<_Mtx_t*>(rdi));
         rsi = reinterpret_cast<void*>(frame.f48);
         if (rsi == nullptr)
             goto L_0xc29d831;

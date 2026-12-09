@@ -11,6 +11,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * docs/functions/e87bd50.md  dossier skeleton with a ## DECISIONS section.
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+FINISHED NEAR-TWIN: sub_56b68c0 has passed the check and its instruction sequence is 92% the same as yours. Read src/client/features/render/native/helpers/sub_56b68c0.h and src/client/features/render/native/helpers/sub_56b68c0.cpp (one turn), reuse their structure, types and statements, and change every address, callee, offset and constant to match YOUR listing; do not translate from nothing.
 ORCHESTRATOR HINT from the last run of this item (follow it):
 GATE FAIL 0xE87BD50: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): call 1: original calls game+0x75740, lift calls 0x203b2300 (input 30). Check the listing at that call or write and fix the code.
 
@@ -572,7 +573,7 @@ namespace native::helpers {
 // The function is a vector-style operation on a growable buffer object: it inserts one
 // 0x40-byte element at a position, growing/reallocating the buffer with the same growth
 // policy as the near-twin sub_56b68c0 but with a 0x40-byte element type.
-// One struct per base register that is dereferenced. Field f<hex> is at offset 0x<hex>.
+// One struct per base register that is dereferenced. Field f<hex> is at offset 0x<hex>;
 
 // Struct for base register rcx (the growable buffer object) [proven base]
 // begin = first element, end = one past last element, capacity_end = one past allocated storage.
@@ -634,6 +635,7 @@ static_assert(sizeof(sub_e87bd50_rsp) >= 0x71, "sub_0xe87bd50 rsp sizeof lower b
 void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src);
 
 } // namespace native::helpers
+
 ===== src/client/features/render/native/helpers/sub_e87bd50.cpp (current content on disk) =====
 // LIFT 0xe87bd50 size 0x2cc 1.26.62.01 sub_e87bd50
 #include "client/features/render/native/Lift.h"
@@ -647,9 +649,9 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src);
 #include <intrin.h>
 #include <new>
 
+extern "C" void sub_75740(std::uint64_t, void*, void*, std::uint64_t);
 extern "C" void sub_9bc830(std::uint64_t);
 extern "C" void sub_82cf0(void*);
-extern "C" __declspec(dllimport) void sub_75740();
 
 namespace native::helpers {
 
@@ -708,7 +710,7 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     void* block_header = nullptr;
     std::uintptr_t block_start = 0;
     void* free_ptr = nullptr;
-    void* free_result;
+    void* free_result = nullptr;
     void* allocator_ctx = nullptr;
     void** allocator_vtable = nullptr;
     using AllocatorFn = void* (*)(void*, std::uint64_t);
@@ -717,8 +719,10 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
     // 0xe87bd50..0xe87bdb3  prologue + element-count/capacity computation
     L_0xe87bd50:;
     old_begin = self->begin;
-    new_size = ((reinterpret_cast<std::uintptr_t>(self->end) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 6) + 1;
-    capacity = (reinterpret_cast<std::uintptr_t>(self->capacity_end) - reinterpret_cast<std::uintptr_t>(old_begin)) >> 6;
+    std::int64_t new_size_diff = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(self->end) - reinterpret_cast<std::uintptr_t>(old_begin));
+    new_size = (new_size_diff >> 6) + 1;
+    std::int64_t cap_diff = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(self->capacity_end) - reinterpret_cast<std::uintptr_t>(old_begin));
+    capacity = cap_diff >> 6;
     half_capacity = capacity >> 1;
     limit = 0x3FFFFFFFFFFFFFFULL - half_capacity;
     candidate = half_capacity + capacity;
@@ -880,7 +884,12 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
 
     // 0xe87bffd..0xe87c01b  too-large allocation: call game+0x75740 then fail handler
     L_0xe87bffd:;
-    sub_75740();
+    // 0xe87bffd: call 0x75740 -- boundary STL function (not in the lift set), called
+    // by native symbol; the testing DLL sends the call to game+0x75740.
+    // Register setup at the call: rcx = candidate >> 0x3A, rdx = insert position,
+    // r8 = element source, r9 = 0x3FFFFFFFFFFFFFF (the mask live in r9 at this point,
+    // per the listing; not the element pointer).
+    sub_75740(static_cast<std::uint64_t>(candidate >> 0x3A), insert_pos, element_src, 0x3FFFFFFFFFFFFFFULL);
     {
         using FailHandler = void(*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t);
         FailHandler fail = native::gameData<FailHandler>(0xF9A8C78);
@@ -898,3 +907,4 @@ void* sub_e87bd50(sub_e87bd50_rcx* self, void* pos, void* element_src) {
 }
 
 } // namespace native::helpers
+

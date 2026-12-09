@@ -486,3 +486,7 @@ The following facts could not be derived by the scaffold and are [open] decision
 ## Reversed source (complete)
 
 The lift is in `src/client/features/render/native/helpers/sub_67dcfe0.cpp` and `src/client/features/render/native/helpers/sub_67dcfe0.h`. The header contains offsetof static_assert layout checks for every field read or written.
+
+## Reversed source (complete)
+src/client/features/render/native/helpers/sub_67dcfe0.cpp holds the lift for sub_67dcfe0.
+offsetof static_assert layout checks are in src/client/features/render/native/helpers/sub_67dcfe0.h and repeated in the .cpp.

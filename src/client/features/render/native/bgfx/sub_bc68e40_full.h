@@ -88,6 +88,6 @@ struct Bc68e40RegistryEntry {
 static_assert(offsetof(Bc68e40StepState, ctx) == 0x00, "ctx at +0x00");
 static_assert(offsetof(Bc68e40StepState, cmdbuf_data) == 0x08, "cmdbuf_data at +0x08");
 static_assert(offsetof(Bc68e40StepState, stack) == 0x11, "stack at +0x11");
-static_assert(sizeof(Bc68e40StepState) == 0x119, "state size 0x119 (0x11 + 0x108)");
+static_assert(sizeof(Bc68e40StepState) == 0x120, "state size 0x120 (0x11 + 0x108, rounded up to 8-byte pointer alignment)");
 
 } // namespace native::bgfx

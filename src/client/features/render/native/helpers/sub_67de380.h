@@ -502,7 +502,8 @@ static_assert(sizeof(sub_67de380_rsp) >= 0x81, "sub_0x67de380 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x67de380  push rbp; 0x67de381  push r15; 0x67de383  push r14; 0x67de385  push r13
-uintptr_t sub_67de380(void* tls, void* a1, void* a2, void* a3,
+void sub_67de380(void* tls, void* a1, void* a2, void* a3,
+                 void* u5, void* u6, void* u7, void* u8,
                  void* a4, void* a5, void* a6, void* a7, void* a8,
                  void* a9, void* a10, void* a11, void* a12, void* a13,
                  void* a14, void* a15, void* a16, void* a17, void* a18,

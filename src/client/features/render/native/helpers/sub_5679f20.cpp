@@ -14,13 +14,7 @@ static_assert(offsetof(sub_5679f20_rcx, f40) == 0x40, "sub_0x5679f20 rcx+0x40 fi
 static_assert(sizeof(sub_5679f20_rcx) >= 0x58, "sub_0x5679f20 rcx sizeof lower bound");
 
 // Boundary callees (proven boundary: sub_42a4c0 stl, sub_9bc830 alloc).
-// sub_42a4c0 takes rcx=&a0->f20, rdx=a0->f28 (leftover register value, read by
-// the callee), r8=&saved. Every register up to the last one read must have a
-// parameter, otherwise later arguments land in the wrong register.
 void sub_42a4c0(std::uint8_t* a1, void* a2, void** a3);
-void sub_9bc830(std::uintptr_t allocSize);
-
-LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
 
 // Verbatim call instructions from the disassembly of [0x5679f20, 0x567a037) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -37,26 +31,16 @@ LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
 // Ranges: every instruction of [0x5679f20, 0x567a037) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
+LIFT_FN(sub_5679f20, "sub_5679f20", 0x5679f20, sub_5679f20, nullptr);
+
 uintptr_t sub_5679f20(void* self) {
     auto* const a0 = static_cast<sub_5679f20_rcx*>(self);
 
     void* node = nullptr;
     void* saved = nullptr;
-    void** savedp = &saved;
+    void** const savedp = &saved;
     void* r14v = nullptr;
     void* rbx = nullptr;
-    void* self_next = nullptr;
-    std::uint32_t count = 0;
-
-    // Stack pair mirroring the original layout at [rbp-0x28]: {node (qword),
-    // count (dword)}. Declared here so its initialization is not skipped by any
-    // goto; filled in block 8 before the sub_567a7b0 call.
-    struct Pair {
-        void* node;
-        std::uint32_t count;
-    };
-    Pair pair_storage{};
-    Pair const* pair = &pair_storage;
 
     // 0x5679f20..0x5679f5f: basic block 0
     // 0x5679f20  push rbp
@@ -78,17 +62,15 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f59  je 0x567A028                                  ; -> if node == 0 goto L_0x567a028
     // -> if node != 0 goto L_0x5679f5f
     L_0x5679f20:;
-    {
-        void* const allocator = native::gameData<void*>(0x1233E1A8);
-        void* const vtable = *reinterpret_cast<void**>(allocator);
-        using AllocateFn = void* (*)(void*, std::size_t);
-        AllocateFn const allocate = *reinterpret_cast<AllocateFn*>(
-            reinterpret_cast<std::uint8_t*>(vtable) + 8);       // 0x5679f44  vtable+8
-        node = allocate(allocator, 0x10);                       // 0x5679f4d  size 0x10 in edx
-    }
+    void* const allocator = native::gameData<void*>(0x1233E1A8);
+    void* const vtable = *reinterpret_cast<void**>(allocator);
+    using AllocateFn = void* (*)(void*, std::size_t);
+    AllocateFn const allocate = *reinterpret_cast<AllocateFn*>(
+        reinterpret_cast<std::uint8_t*>(vtable) + 8);          // 0x5679f44  vtable+8
+    node = allocate(allocator, 0x10);                          // 0x5679f4d  size 0x10 in edx
     if (node == nullptr) goto L_0x567a028;
 
-    // 0x5679f5f..0x5679f7d: basic block 1
+    // 0x5679f5f..0x5679f87: basic block 1
     // 0x5679f5f  xorps xmm0,xmm0
     // 0x5679f62  movaps [rdi],xmm0                              ; node+0 = 0 (16 bytes)
     // 0x5679f65  lea rax,[0xF25C7D0]                            ; [data_f25c7d0] - address taken only, not loaded
@@ -101,9 +83,9 @@ uintptr_t sub_5679f20(void* self) {
     L_0x5679f5f:;
     *reinterpret_cast<std::uint64_t*>(node) = 0;
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(node) + 8) = 0;
-    *reinterpret_cast<void**>(node) = reinterpret_cast<void*>(native::imageBase() + 0xf25c7d0);
+    *reinterpret_cast<void**>(node) = reinterpret_cast<void*>(native::imageBase() + 0xF25C7D0);
     saved = node;
-    if (reinterpret_cast<uintptr_t>(a0->f28) == a0->f30) goto L_0x5679f87;
+    if (a0->f28 == a0->f30) goto L_0x5679f87;
 
     // 0x5679f7d..0x5679f87: basic block 2
     // 0x5679f7d  mov [rdx],rdi                                  ; *a0->f28 = saved
@@ -111,14 +93,13 @@ uintptr_t sub_5679f20(void* self) {
     // 0x5679f85  jmp short 0x5679FAF                            ; -> goto L_0x5679faf
     L_0x5679f7d:;
     *reinterpret_cast<void**>(a0->f28) = saved;
-    a0->f28 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uint8_t*>(a0->f28) + 8);
+    a0->f28 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(a0->f28) + 8);
     goto L_0x5679faf;
 
-    // 0x5679f87..0x5679f9e: basic block 3
+    // 0x5679f87..0x5679faf: basic block 3
     // 0x5679f87  lea rcx,[rsi+0x20]                             ; rcx = &a0->f20
     // 0x5679f8b  lea r8,[rbp-0x18]                              ; r8 = &saved
-    // 0x5679f8f  call 0x42A4C0                                  ; sub_42a4c0(&a0->f20, &saved)
+    // 0x5679f8f  call 0x42A4C0                                  ; sub_42a4c0(&a0->f20, a0->f28, &saved)
     // 0x5679f94  nop
     // 0x5679f95  mov rcx,[rbp-0x18]                             ; rcx = saved (reloaded)
     // 0x5679f99  test rcx,rcx
@@ -147,18 +128,7 @@ uintptr_t sub_5679f20(void* self) {
     L_0x5679faf:;
     r14v = reinterpret_cast<void*>(a0->f38);
     rbx = a0->f40;
-    if (rbx != reinterpret_cast<void*>(a0->f48)) goto L_0x5679fc1;
-
-    // 0x5679fda..0x5679ff2: basic block 7
-    // 0x5679fda  lea rcx,[rsi+0x38]                             ; rcx = &a0->f38
-    // 0x5679fde  lea rax,[rbp-0x18]                             ; [rsp+0x20] = &saved
-    // 0x5679fe2  mov [rsp+0x20],rax
-    // 0x5679fe7  mov rdx,rbx                                    ; rdx = a0->f40
-    // 0x5679fea  mov r9,rdi                                     ; r9 = node
-    // 0x5679fed  call 0x567A0E0                                 ; sub_567a0e0(&a0->f38, a0->f40, a0->f50, node, &saved)
-    L_0x5679fda:;
-    sub_567a0e0(reinterpret_cast<void**>(&a0->f38), rbx, reinterpret_cast<void*>(a0->f50), node, savedp);
-    goto L_0x5679ff2;
+    if (rbx == reinterpret_cast<void*>(a0->f48)) goto L_0x5679fda;
 
     // 0x5679fc1..0x5679fda: basic block 6
     // 0x5679fc1  mov [rbx],r8                                   ; rbx+0 = a0->f50
@@ -172,8 +142,19 @@ uintptr_t sub_5679f20(void* self) {
     *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rbx) + 8) = saved;
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x40) = 0;
     *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x48) = 0xFFFFFFFFu;
-    a0->f40 = reinterpret_cast<void*>(
-        reinterpret_cast<std::uint8_t*>(rbx) + 0x50);
+    a0->f40 = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x50);
+    goto L_0x5679ff2;
+
+    // 0x5679fda..0x5679ff2: basic block 7
+    // 0x5679fda  lea rcx,[rsi+0x38]                             ; rcx = &a0->f38
+    // 0x5679fde  lea rax,[rbp-0x18]                             ; [rsp+0x20] = &saved
+    // 0x5679fe2  mov [rsp+0x20],rax
+    // 0x5679fe7  mov rdx,rbx                                    ; rdx = a0->f40
+    // 0x5679fea  mov r9,rdi                                     ; r9 = node
+    // 0x5679fed  call 0x567A0E0                                 ; sub_567a0e0(&a0->f38, a0->f40, a0->f50, node, &saved)
+    L_0x5679fda:;
+    sub_567a0e0(reinterpret_cast<void**>(&a0->f38), rbx, reinterpret_cast<void*>(a0->f50), node, savedp);
+    goto L_0x5679ff2;
 
     // 0x5679ff2..0x567a028: basic block 8
     // 0x5679ff2  sub rbx,r14                                    ; rbx -= r14
@@ -183,29 +164,27 @@ uintptr_t sub_5679f20(void* self) {
     // 0x567a003  mov [rbp-0x28],rdi                             ; [rsp+...] = node
     // 0x567a007  mov [rbp-0x20],eax                             ; [rsp+...] = count
     // 0x567a00a  lea rdx,[rbp-0x18]                             ; rdx = &saved
-    // 0x567a00e  lea r8,[rbp-0x28]                              ; r8 = &count
+    // 0x567a00e  lea r8,[rbp-0x28]                              ; r8 = &node_slot
     // 0x567a012  mov rcx,rsi                                    ; rcx = self + 0x68
-    // 0x567a015  call 0x567A7B0                                 ; sub_567a7b0(self+0x68, &saved, &count)
+    // 0x567a015  call 0x567A7B0                                 ; sub_567a7b0(self+0x68, &saved, &node_slot)
     // 0x567a01a  mov rax,rdi                                    ; return node
     L_0x5679ff2:;
     {
-        const uintptr_t diff = reinterpret_cast<uintptr_t>(rbx) -
-                               reinterpret_cast<uintptr_t>(r14v);
-        count = static_cast<std::uint32_t>(diff >> 4) *
-                0xCCCCCCCDu;
+        const uintptr_t diff = reinterpret_cast<uintptr_t>(rbx) - reinterpret_cast<uintptr_t>(r14v);
+        const std::uint32_t shifted = static_cast<std::uint32_t>(diff >> 4);   // shr rbx,4
+        const std::uint32_t count = shifted * 0xCCCCCCCDu;                     // imul eax,ebx,0xCCCCCCCD
+        void* const self_next = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(a0) + 0x68);
+        sub_567a7b0_r8 pair{ node, count };
+        sub_567a7b0(self_next, reinterpret_cast<void*>(savedp), &pair);
     }
-    self_next = reinterpret_cast<void*>(
-        reinterpret_cast<std::uint8_t*>(a0) + 0x68);
-    pair_storage.node = node;
-    pair_storage.count = count;
-    sub_567a7b0(self_next, savedp, &pair_storage);
     return reinterpret_cast<uintptr_t>(node);
+
     // 0x567a028..0x567a037: basic block 9
     // 0x567a028  mov ecx,0x10
     // 0x567a02d  call 0x9BC830                                  ; sub_9bc830(0x10)
     // 0x567a032  jmp 0x5679F5F                                  ; -> goto L_0x5679f5f
     L_0x567a028:;
-    sub_9bc830(0x10);
+    sub_9bc830(reinterpret_cast<void*>(0x10));
     goto L_0x5679f5f;
 }
 

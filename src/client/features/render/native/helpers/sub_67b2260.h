@@ -1,12 +1,15 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 namespace native::helpers {
 
 // Typed state layout(s) for sub_67b2260, reverse-engineered from the disassembly
 // of [0x67b2260, 0x67b2754), Minecraft Windows 1.26.62.01.
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-// Same family as sub_67b2a60: field copies pushed into per-slot pools, then a
+// Same family as sub_67a7830: field copies pushed into per-slot pools, then a
 // final buffer copy/emplace to a frame-local vector.
 
 // Global logger/debug object at 0x1233E1B0 (dereferenced via rcx in multiple places)
@@ -18,7 +21,7 @@ struct DebugLogger {
 
 // Vtable for DebugLogger: slot 2 (offset 0x10) is the debug log function
 // Called as: fn(logger_object, level)
-using DebugLogFn = void(*)(DebugLogger* logger, uint8_t level);
+using DebugLogFn = uint8_t(*)(DebugLogger* logger, uint8_t level);
 
 // Parameter rdx (a1): input transform data (16-byte aligned, 0x58 bytes written)
 #pragma pack(push, 1)
@@ -142,8 +145,8 @@ struct FrameData {
     std::uint32_t pool2D0_begin;   // +0x2d0: std::uint32_t R
     std::uint8_t pad0x2d4[0x4];
     std::uint64_t pool2D0_end;     // +0x2d8: std::uint64_t R/W
-    std::uint8_t pool2D0_cap;      // +0x2e0: std::uint8_t R
-    std::uint8_t pad0x2e1[0x367];
+    std::uint64_t pool2D0_cap;     // +0x2e0: std::uint64_t R (compared as 8 bytes)
+    std::uint8_t pad0x2e8[0x360];
     std::uint8_t pool648_begin;    // +0x648: std::uint8_t R
     std::uint8_t pad0x649[0x7];
     std::uint32_t pool648_end;     // +0x650: std::uint32_t R
@@ -151,18 +154,16 @@ struct FrameData {
     std::uint8_t pool678_begin;    // +0x678: std::uint8_t R
     std::uint8_t pad0x679[0x7];
     std::uint64_t pool680_end;     // +0x680: std::uint64_t R/RW
-    std::uint8_t pool680_cap;      // +0x688: std::uint8_t R
-    std::uint8_t pad0x689[0xc7];
+    std::uint64_t pool680_cap;     // +0x688: std::uint64_t R (compared as 8 bytes)
+    std::uint8_t pad0x690[0xc0];
     std::uint8_t pool750_begin;    // +0x750: std::uint8_t R
     std::uint8_t pad0x751[0x7];
     std::uint64_t pool750_end;     // +0x758: std::uint64_t R/RW
-    std::uint8_t pool750_cap;      // +0x760: std::uint8_t R
-    std::uint8_t pad0x761[0x7];
+    std::uint64_t pool750_cap;     // +0x760: std::uint64_t R (compared as 8 bytes)
     std::uint8_t pool768_begin;    // +0x768: std::uint8_t R
     std::uint8_t pad0x769[0x7];
     std::uint64_t pool768_end;     // +0x770: std::uint64_t R/RW
-    std::uint8_t pool768_cap;      // +0x778: std::uint8_t R
-    std::uint8_t pad0x779[0x7];
+    std::uint64_t pool768_cap;     // +0x778: std::uint64_t R (compared as 8 bytes)
     std::uint8_t pool780_begin;    // +0x780: std::uint8_t R
     std::uint8_t pad0x781[0x7];
     std::uint32_t pool780_end;     // +0x788: std::uint32_t R
@@ -170,12 +171,12 @@ struct FrameData {
     std::uint32_t pool828_begin;   // +0x828: std::uint32_t R
     std::uint8_t pad0x82c[0x4];
     std::uint64_t pool828_end;     // +0x830: std::uint64_t R/W
-    std::uint8_t pool828_cap;      // +0x838: std::uint8_t R
-    std::uint8_t pad0x839[0x67];
+    std::uint64_t pool828_cap;     // +0x838: std::uint64_t R (compared as 8 bytes)
+    std::uint8_t pad0x840[0x60];
     std::uint8_t pool8A0_begin;    // +0x8a0: std::uint8_t R
     std::uint8_t pad0x8a1[0x7];
     std::uint64_t pool8A0_end;     // +0x8a8: std::uint64_t R/RW
-    std::uint8_t pool8A0_cap;      // +0x8b0: std::uint8_t R
+    std::uint64_t pool8A0_cap;     // +0x8b0: std::uint64_t R (compared as 8 bytes)
 };
 #pragma pack(pop)
 
@@ -286,15 +287,16 @@ static_assert(offsetof(StackFrame, pool2E0_end) == 0xe0, "StackFrame+0xe0");
 static_assert(sizeof(StackFrame) >= 0xe8, "StackFrame sizeof");
 
 // External callees (lifted elsewhere or boundary)
-extern "C" FrameData* sub_5aba5c0();                    // ThreadLocalObject<FrameData>::get
-extern "C" void sub_1ef6f90(void* poolBegin, const uint16_t* src); // STL boundary: vector push_back
+// sub_1ef6f90(poolBegin, endPtr, src): arg2 is rcx=rsi+0x8A0 pointer itself, not the pointee
+extern "C" void sub_1ef6f90(void* poolBegin, void* endPtr, const void* src);
+extern "C" FrameData* sub_5aba5c0(DebugLogger* self);                    // ThreadLocalObject<FrameData>::get
 extern "C" void sub_5aba6d0(FrameData* frame, void* ptr, void* data); // STL boundary: vector emplace_back
-extern "C" void sub_675f3b0(void* pool780, const DrawItem* src); // DrawItem pool +0x780 push (0x58 material record)
+extern "C" void sub_675f3b0(void* pool780, void* rdx, const DrawItem* src, void* r9leftover);
 extern "C" void sub_675fb30(void* pool648, const DrawItem* src); // DrawItem pool +0x648 push (0x48 transform variant)
 extern "C" void sub_6760710(void* pool768, void* dst, const DestBuffer* src);
-extern "C" void sub_6760a80(void* pool750, const TransformSource* src);
-extern "C" void sub_6760e60(void* pool); // Two pools: +0x828 and +0x2D0
-extern "C" void sub_1770a70(void* pool678, void* dst); // STL boundary: vector push_back
+extern "C" void sub_6760a80(void* pool750, void* rdx, const TransformSource* src);
+extern "C" void sub_6760e60(void* pool, void* rdx);
+extern "C" void sub_1770a70(void* pool678, void* rdx_leftover, void* r8, void* r9leftover);
 extern "C" void sub_e869ff0(void* dst, const void* src); // MoveStruct copy (0x78 bytes)
 extern "C" void* sub_eec6ec0(void* dst, const void* src, size_t count); // memcpy thunk
 
@@ -309,16 +311,17 @@ inline DebugLogFn getDebugLogFn(DebugLogger* logger) {
     return reinterpret_cast<DebugLogFn>(vtable[2]);
 }
 
-// Signature (x64 Microsoft ABI): 11 arguments (4 in registers, 7 on stack)
+// Signature (x64 Microsoft ABI): 7 arguments (4 in registers, 3 on stack)
 // RCX = self, RDX = a1, R8 = a2, R9 = a3
-// Stack args at rbp+0xB0..rbp+0xE0 (args 5-11)
+// Stack args at rbp+0xD0 (arg5), rbp+0xD8 (arg6), rbp+0xE0 (arg7)
 uintptr_t sub_67b2260(
     DebugLogger* self,
     TransformInput* a1,
     TransformSource* a2,
     DrawItem* a3,
-    void* arg5, void* arg6, void* arg7, void* arg8,
-    void* srcPtr, void* dstPtr, void* pool2E0_end
+    void* arg5,   // rbp+0xD0: passed as rdx to sub_675f3b0 (call 14)
+    void* arg6,   // rbp+0xD8: DestBuffer* for MoveStruct copy / sub_6760710
+    void* arg7    // rbp+0xE0: passed as r8 to sub_1770a70 (call 20)
 );
 
 } // namespace native::helpers

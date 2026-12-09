@@ -17,9 +17,9 @@ void sub_e869ff0(void* dst, void* src);
 void* sub_eec6ec0(void* dst, const void* src, std::uintptr_t n);
 
 void sub_5aba6d0(void* frame, void* oldEnd, void* tagCookie);
-void sub_1ef6f90(void* base, void* value);
+void sub_1ef6f90(void* base, void* cursor, void* value);
 void sub_6764990(void* dst, void* src);
-void sub_6765870(void* pool, void* value);
+void sub_6765870(void* pool, void* cursor, void* value);
 
 // Layout static_asserts for 0x676ff60 (source side).
 static_assert(offsetof(sub_676ff60_rax, f770) == 0x770, "sub_676ff60 rax+0x770 field");
@@ -112,7 +112,7 @@ LIFT_FN(sub_676ff60, "sub_676ff60", 0x676ff60, sub_676ff60, nullptr);
 // Ranges: every instruction of [0x676ff60, 0x677066d) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
+void* sub_676ff60(void* self, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8, void* a9) {
     // Register locals (exact x64 register contents at each program point).
     std::uint8_t sf[0x100] = {};
     std::uint8_t* rbp = sf + 0x80;   // rbp = rsp + 0x80
@@ -182,7 +182,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x6770029  call qword ptr [0xF99FFA0]
     rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6770030  mov rbx,[rbp+0xD0]
-    rbx = *reinterpret_cast<uintptr_t*>(rbp + 0xD0);
+    rbx = reinterpret_cast<uintptr_t>(a5);
     // 0x6770037  mov eax,[rsi+0x650]
     // 0x677003d  sub eax,[rsi+0x648]
     // 0x6770043  shr eax,3
@@ -287,7 +287,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
         eax -= 1;
         *reinterpret_cast<std::uint16_t*>(rbp - 0x2E) = static_cast<std::uint16_t>(eax);
     }
-    rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xD8);
+    rdi = reinterpret_cast<uintptr_t>(a6);
     // 0x6770135..0x6770145  vtable[2] call again
     // 0x677014b  mov [rbp+0x77],al
     rbp[0x77] = allocThunkCall(rbp[0x77]);
@@ -369,7 +369,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
         eax -= 1;
         *reinterpret_cast<std::uint16_t*>(rbp - 0x2C) = static_cast<std::uint16_t>(eax);
     }
-    rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xE0);
+    rdi = reinterpret_cast<uintptr_t>(a7);
     // 0x677020e..0x677021e  vtable[2] call again
     // 0x6770224  mov [rbp+0x77],al
     rbp[0x77] = allocThunkCall(rbp[0x77]);
@@ -395,7 +395,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x6770251  call 0x1EF6F90   (rcx=rsi+0x8A0, rdx=[rsi+0x8A8] carried, r8=rdi)
     rcx = rsi + 0x8A0;
     r8 = rdi;
-    sub_1ef6f90(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+    sub_1ef6f90(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));
     goto L_0x6770257;
 
     L_0x6770257:;
@@ -415,6 +415,9 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
         eax -= 1;
         *reinterpret_cast<std::uint16_t*>(rbp - 0x48) = static_cast<std::uint16_t>(eax);
     }
+    // 0x6770284..0x6770294  vtable[2] call again
+    // 0x6770294  call qword ptr [0xF99FFA0]
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x677029d  mov rdx,[rsi+0x6E0]
     // 0x67702a4  cmp rdx,[rsi+0x6E8]
     // 0x67702ab  je short 0x67702B9
@@ -435,7 +438,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x67702b9  lea rcx,[rsi+0x6D8]
     // 0x67702c0  call 0x6760E60   (rcx=rsi+0x6D8)
     rcx = rsi + 0x6D8;
-    sub_6760e60(reinterpret_cast<void*>(rcx), nullptr);
+    sub_6760e60(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     goto L_0x67702c6;
 
     L_0x67702c6:;
@@ -454,6 +457,9 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
         eax += *reinterpret_cast<std::uint32_t*>(s + 0x6E0);
         *reinterpret_cast<std::uint16_t*>(rbp - 0x22) = static_cast<std::uint16_t>(eax);
     }
+    // 0x67702f9..0x6770309  vtable[2] call again
+    // 0x6770309  call qword ptr [0xF99FFA0]
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6770312  mov rdx,[rsi+0x200]
     // 0x6770319  cmp rdx,[rsi+0x208]
     // 0x6770320  je short 0x677032E
@@ -483,7 +489,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x6770354  mov rdi,[rbp+0xE8]
     // 0x677035b  mov qword ptr [rbp-0x50],0x80
-    rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xE8);
+    rdi = reinterpret_cast<uintptr_t>(a8);
     *reinterpret_cast<uintptr_t*>(rbp - 0x50) = 0x80;
     // 0x6770363  mov eax,[rsi+0x1F8]
     // 0x6770369  not eax
@@ -521,7 +527,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x67703b8  call 0x1EF6F90   (rcx=rsi+0x690, rdx=[rsi+0x698] carried, r8=rdi)
     rcx = rsi + 0x690;
     r8 = rdi;
-    sub_1ef6f90(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+    sub_1ef6f90(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));
     goto L_0x67703be;
 
     L_0x67703be:;
@@ -543,6 +549,9 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
         eax -= 1;
         *reinterpret_cast<std::uint16_t*>(rbp - 0x1C) = static_cast<std::uint16_t>(eax);
     }
+    // 0x6770401..0x6770403  vtable[2] call again
+    // 0x6770403  call qword ptr [0xF99FFA0]
+    rbp[0x77] = allocThunkCall(rbp[0x77]);
     // 0x677040c  mov rdx,[rsi+0x308]
     // 0x6770413  cmp rdx,[rsi+0x310]
     // 0x677041a  je short 0x6770428
@@ -658,7 +667,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x6770543  not eax
     // 0x6770545  add eax,[rsi+0x3F8]
     // 0x677054b  mov [rbp+0x1C],ax
-    rdi = *reinterpret_cast<uintptr_t*>(rbp + 0xF0);
+    rdi = reinterpret_cast<uintptr_t>(a9);
     {
         auto* s = reinterpret_cast<std::uint8_t*>(rsi);
         std::uint32_t eax = ~(*reinterpret_cast<std::uint32_t*>(s + 0x3F0));
@@ -702,7 +711,7 @@ void* sub_676ff60(void* self, void* a2, void* a3, void* a4) {
     // 0x67705af  call 0x6765870   (rcx=rsi+0x588, rdx=rax carried, r8=rdi)
     rcx = rsi + 0x588;
     r8 = rdi;
-    sub_6765870(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(r8));
+    sub_6765870(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8));
     goto L_0x67705b5;
 
     L_0x67705b5:;

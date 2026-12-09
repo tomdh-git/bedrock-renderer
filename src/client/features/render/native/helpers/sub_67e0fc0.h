@@ -200,7 +200,7 @@ void* sub_5aba5c0(void* self);                                      // 0x5ABA5C0
 void* sub_675f3b0(void* pool, void* arg);                           // 0x675F3B0 - DrawItem pool +0x780 push
 void* sub_675fb30(void* pool, void* src);                           // 0x675FB30 - DrawItem pool +0x648 push
 void* sub_6760710(void* vec, void* position, void* value);          // 0x6760710 - vector insert
-uintptr_t sub_67693f0(void* pool);                                  // 0x67693F0 - DrawItem pool +0x108 push
+uintptr_t sub_67693f0(void* pool, void* leftover_rdx);               // 0x67693F0 - DrawItem pool +0x108 push
 void sub_e869ff0(void* dst, void* src);                             // 0xE869FF0 - element copy (120 bytes)
 void* sub_eec6ec0(void* dst, const void* src, size_t n);            // 0xEEC6EC0 - memcpy thunk
 void sub_5aba6d0(void* ctx, void* ptr, void* data);                 // 0x5ABA6D0 - boundary=stl (vector emplace_back)

@@ -707,13 +707,19 @@ void* sub_568b0d0(void* a0, void* a1, std::uint32_t a2);
 
 // STL / allocator routines reached directly by sub_568b0d0. They live in the game
 // image and are resolved by rva name, so the declarations below are extern "C".
-extern "C" void sub_2679a0(void* vec, void* pos, const void* value);
-extern "C" void sub_9d6d0(void* self, std::uint64_t size, void* arg3, const void* src);
+// sub_568b4f0 and sub_568bdc0 are declared in their lifted headers.
+extern "C" void sub_2679a0(void* vec, void* pos, const void* ins2);
+extern "C" void sub_568c420(void* a0, void* p);
+extern "C" void sub_568cb30(void* a0, void* p);
+extern "C" void sub_9d6d0(void* dst, std::uint64_t len, void* arg3, const void* src);
+extern "C" void sub_eec6de0(void* dst, const void* src, std::uint64_t len);
 extern "C" void sub_9bc830(std::uint64_t size);
 
 namespace native::helpers {
 
 LIFT_FN(sub_568b0d0, "sub_568b0d0", 0x568b0d0, sub_568b0d0, nullptr);
+
+static_assert(offsetof(sub_568b0d0_ctrl, f8) == 0x08, "sub_568b0d0 ctrl layout present in cpp");
 
 // Verbatim call instructions from the disassembly of [0x568b0d0, 0x568b3a7) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -766,9 +772,9 @@ void* sub_568b0d0(void* a0_, void* a1_, std::uint32_t a2) {
     sub_568b0d0_a0* const a0 = static_cast<sub_568b0d0_a0*>(a0_);
     sub_568b0d0_a1* const a1 = static_cast<sub_568b0d0_a1*>(a1_);
 
-    void* const p8   = reinterpret_cast<u8*>(a0_) + 0x08;    // rdi = rcx+8
-    void* const p20  = reinterpret_cast<u8*>(a1_) + 0x20;    // rbx = rdx+0x20
-    void* const p268 = reinterpret_cast<u8*>(a1_) + 0x268;   // r14 = rdx+0x268
+    void* const p8   = reinterpret_cast<u8*>(a0_) + 0x08;   // rdi = rcx+8
+    void* const p20  = reinterpret_cast<u8*>(a1_) + 0x20;   // rbx = rdx+0x20
+    void* const p268 = reinterpret_cast<u8*>(a1_) + 0x268;  // r14 = rdx+0x268
     void* const p2a8 = reinterpret_cast<u8*>(a1_) + 0x2A8;
     void* const p2d8 = reinterpret_cast<u8*>(a1_) + 0x2D8;
     void* const p2e8 = reinterpret_cast<u8*>(a1_) + 0x2E8;
@@ -776,7 +782,7 @@ void* sub_568b0d0(void* a0_, void* a1_, std::uint32_t a2) {
     void* r15 = nullptr;                     // allocated object, then payload pointer
     void* r13 = nullptr;                     // allocated object
     void* rax = nullptr;                     // return register
-    void* rdx = nullptr;                     // third argument register
+    void* rdx = nullptr;                     // scratch register
     void* ctrl = nullptr;                    // [rbp-0x08]
     void* base = nullptr;                    // rcx for the string view
     void* ins[2] = {nullptr, nullptr};       // [rbp-0x18], [rbp-0x10]
@@ -880,7 +886,7 @@ L_0x568b166:;
     // 0x568b1aa  jmp 0x568B344
     // -> if jmp goto L_0x568b344
 L_0x568b19d:;
-    sub_2679a0(p8, rdx, ins);
+    sub_2679a0(p8, rdx, reinterpret_cast<const void*>(ins));
     goto L_0x568b344;
 
     // 0x568b1af..0x568b1d7: basic block 6
@@ -955,7 +961,7 @@ L_0x568b206:;
 L_0x568b209:;
     *reinterpret_cast<void**>(pair) = base;
     *reinterpret_cast<void**>(pair + 0x08) = rax;
-    sub_568bdc0(r15, p268, pair, p20);
+    sub_568bdc0(r15, p268, reinterpret_cast<void*>(pair), p20);
     ins[0] = r15;
     ins[1] = ctrl;
     rdx = a0->f10;
@@ -972,7 +978,7 @@ L_0x568b240:;
         slot->f0 = r15;
         slot->f8 = ctrl;
     }
-    a0->f10 = reinterpret_cast<u8*>(a0->f10) + 0x10;
+    a0->f10 = reinterpret_cast<void*>(reinterpret_cast<u8*>(a0->f10) + 0x10);
 
     // 0x568b24d..0x568b29e: basic block 11
     // 0x568b24d  mov byte ptr [r12+0x60],1
@@ -1007,7 +1013,7 @@ L_0x568b24d:;
     sub_568cb30(a0_, p2d8);
     r15 = p2a8;
     rax = ctrl;
-    str = a0->f58;
+    str = reinterpret_cast<sub_568b0d0_str*>(a0->f58);
     if (reinterpret_cast<u8*>(str) + 0x08 == r15) goto L_0x568b2fd;
 
     // 0x568b29e..0x568b2af: basic block 12
@@ -1138,7 +1144,7 @@ L_0x568b31e:;
     // 0x568b343  nop
     // -> if fallthrough goto L_0x568b344
 L_0x568b337:;
-    sub_2679a0(p8, rdx, ins);
+    sub_2679a0(p8, rdx, reinterpret_cast<const void*>(ins));
 
     // 0x568b344..0x568b351: basic block 25
     // 0x568b344  mov rdi,[rbp-0x10]
@@ -1147,7 +1153,8 @@ L_0x568b337:;
     // -> if ? == 0 goto L_0x568b24d
     // -> if ? != 0 goto L_0x568b351
 L_0x568b344:;
-    if (ins[1] == nullptr) goto L_0x568b24d;
+    ctrl = ins[1];
+    if (ctrl == nullptr) goto L_0x568b24d;
 
     // 0x568b351..0x568b35b: basic block 26
     // 0x568b351  lock dec dword ptr [rdi+8]
@@ -1155,7 +1162,7 @@ L_0x568b344:;
     // -> if (Dec ?) != 0 goto L_0x568b24d
     // -> if (Dec ?) == 0 goto L_0x568b35b
 L_0x568b351:;
-    if (--reinterpret_cast<sub_568b0d0_ctrl*>(ins[1])->f8 != 0) goto L_0x568b24d;
+    if (--reinterpret_cast<sub_568b0d0_ctrl*>(ctrl)->f8 != 0) goto L_0x568b24d;
 
     // 0x568b35b..0x568b374: basic block 27
     // 0x568b35b  mov rax,[rdi]
@@ -1168,12 +1175,12 @@ L_0x568b351:;
     // -> if (Dec ?) == 0 goto L_0x568b374
 L_0x568b35b:;
     {
-        sub_568b0d0_ctrl* c = reinterpret_cast<sub_568b0d0_ctrl*>(ins[1]);
+        sub_568b0d0_ctrl* c = reinterpret_cast<sub_568b0d0_ctrl*>(ctrl);
         void** vto = *reinterpret_cast<void***>(c->f0);
         target = vto[0];
         reinterpret_cast<void (*)(void*)>(target)(c);
     }
-    if (--reinterpret_cast<sub_568b0d0_ctrl*>(ins[1])->fc != 0) goto L_0x568b24d;
+    if (--reinterpret_cast<sub_568b0d0_ctrl*>(ctrl)->fc != 0) goto L_0x568b24d;
 
     // 0x568b374..0x568b389: basic block 28
     // 0x568b374  mov rax,[rdi]
@@ -1184,7 +1191,7 @@ L_0x568b35b:;
     // -> if jmp goto L_0x568b24d
 L_0x568b374:;
     {
-        sub_568b0d0_ctrl* c = reinterpret_cast<sub_568b0d0_ctrl*>(ins[1]);
+        sub_568b0d0_ctrl* c = reinterpret_cast<sub_568b0d0_ctrl*>(ctrl);
         void** vto = *reinterpret_cast<void***>(c->f0);
         target = vto[1];
         reinterpret_cast<void (*)(void*)>(target)(c);

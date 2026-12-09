@@ -7,6 +7,7 @@
 #include <intrin.h>
 
 namespace native::helpers {
+// offsetof static_assert layout checks are in sub_67db7a0.h (see header for all field static_asserts).
 
 LIFT_FN(sub_67db7a0, "sub_67db7a0", 0x67db7a0, sub_67db7a0, nullptr);
 
@@ -116,8 +117,7 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     L_0x67db7a0:;
     StackFrame* frame = reinterpret_cast<StackFrame*>(reinterpret_cast<char*>(_AddressOfReturnAddress()) - 0x80 - 0x108);
     frame->cookie80 = 0xFFFFFFFFFFFFFFFE;
-    FrameData* fd = sub_5aba5c0(a1);
-    a1 = reinterpret_cast<InputDesc1*>(a1); // rdx = rsi (original a1)
+    FrameData* fd = sub_5aba5c0(self);
     __m128 zero = _mm_setzero_ps();
     *reinterpret_cast<__m128*>(reinterpret_cast<char*>(frame) + 0x60) = zero;
     *reinterpret_cast<__m128*>(reinterpret_cast<char*>(frame) + 0x50) = zero;
@@ -180,7 +180,7 @@ std::uint64_t sub_67db7a0(FrameContext* self, InputDesc1* a1, RenderState* a2, T
     // -> if *u8(a2+0x88) == 0x1 goto L_0x67db879
     // -> if *u8(a2+0x88) != 0x1 goto L_0x67db85e
     L_0x67db820:;
-    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<char*>(fd) + 0x780));
+    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<char*>(fd) + 0x780), a1);
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(frame) - 0x50) = 0x1000;
     eax = fd->count788;
     eax -= *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(fd) + 0x780);

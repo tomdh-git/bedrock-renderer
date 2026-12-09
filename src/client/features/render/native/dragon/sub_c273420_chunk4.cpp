@@ -1,4 +1,5 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
+#include "sub_c273420.h"
 // CHUNK 0xc278ff7..0xc27a772
 //
 // Member step function of the assembled sub_c273420 (frame-graph generate/encode).
@@ -1638,3 +1639,28 @@ LIFT_FN(chunk_c273420_c04, "sub_c273420 chunk c04 (0xc278ff7..0xc27a772)",
 
 } // namespace dragon
 } // namespace native
+
+namespace native::dragon {
+void step_c273420_c04(ChunkStateBase& io) {
+    ChunkState_c278ff7 s{};
+    s.rbp = io.rbp;
+    s.rax = io.rax; s.rbx = io.rbx; s.rcx = io.rcx; s.rdx = io.rdx;
+    s.rsi = io.rsi; s.rdi = io.rdi; s.r8 = io.r8; s.r9 = io.r9;
+    s.r10 = io.r10; s.r11 = io.r11; s.r12 = io.r12; s.r13 = io.r13;
+    s.r14 = io.r14; s.r15 = io.r15;
+    s.xmm6 = io.xmm6; s.xmm7 = io.xmm7; s.xmm8 = io.xmm8; s.xmm9 = io.xmm9;
+    s.xmm10 = io.xmm10; s.xmm11 = io.xmm11; s.xmm12 = io.xmm12;
+    s.xmm13 = io.xmm13; s.xmm14 = io.xmm14; s.xmm15 = io.xmm15;
+    s.resume_rva = io.resume_rva;
+    chunk_c273420_c04(s);
+    io.rbp = s.rbp;
+    io.rax = s.rax; io.rbx = s.rbx; io.rcx = s.rcx; io.rdx = s.rdx;
+    io.rsi = s.rsi; io.rdi = s.rdi; io.r8 = s.r8; io.r9 = s.r9;
+    io.r10 = s.r10; io.r11 = s.r11; io.r12 = s.r12; io.r13 = s.r13;
+    io.r14 = s.r14; io.r15 = s.r15;
+    io.xmm6 = s.xmm6; io.xmm7 = s.xmm7; io.xmm8 = s.xmm8; io.xmm9 = s.xmm9;
+    io.xmm10 = s.xmm10; io.xmm11 = s.xmm11; io.xmm12 = s.xmm12;
+    io.xmm13 = s.xmm13; io.xmm14 = s.xmm14; io.xmm15 = s.xmm15;
+    io.resume_rva = s.resume_rva;
+}
+} // namespace native::dragon

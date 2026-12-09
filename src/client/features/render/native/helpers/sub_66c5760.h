@@ -489,8 +489,10 @@ static_assert(offsetof(sub_66c5760_rsp, f20) == 0x20, "sub_0x66c5760 rsp+0x20 fi
 static_assert(offsetof(sub_66c5760_rsp, f80) == 0x80, "sub_0x66c5760 rsp+0x80 field");
 static_assert(sizeof(sub_66c5760_rsp) >= 0x81, "sub_0x66c5760 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
+// Signature (x64 Microsoft ABI) - [proven] from prologue and stack accesses:
+// rcx=self, rdx=descriptor, r8=frame, r9=stack_arg, [rsp+0x20]=unk5 (unused),
+// [rsp+0x28]=rsi_ptr (structure read throughout), [rsp+0x30]=scale (float).
+// rsi and scale are read from the stack directly (matching [rbp+0x380] and [rbp+0x388]).
 // 0x66c5760  push rbp; 0x66c5761  push r15; 0x66c5763  push r14; 0x66c5765  push r13
 void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, float scale);
 

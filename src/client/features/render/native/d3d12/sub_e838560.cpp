@@ -73,10 +73,16 @@ extern "C" void sub_e838560(void* thisPtr, std::uintptr_t rdxEntry, std::uintptr
     rax = reinterpret_cast<std::uintptr_t>(this_->f48);
     // 0xe838594  je short 0xE83860B
     if (rax == 0) goto loc_e83860b;
-    // 0xe838596  cmp rax,[rsi+0x60] ; 0xe8385a2  jbe 0xE838639
-    if (rax <= reinterpret_cast<std::uintptr_t>(this_->f60)) goto loc_e838639;
-    // 0xe8385a8  cmp rax,rcx(==f60) ; 0xe8385ab  jne short 0xE8385C2
-    if (rax != reinterpret_cast<std::uintptr_t>(this_->f60)) goto loc_e8385c2;
+    // 0xe838596  cmp rax,[rsi+0x60]   (rax = f48, flags vs f60)
+    // 0xe83859a  mov rax,[rsi+0x70]   (rax = f70)
+    // 0xe83859e  mov rcx,[rsi+0x60]   (rcx = f60)
+    // 0xe8385a2  jbe 0xE838639        (flags: f48 <= f60; rax=f70, rcx=f60 at target)
+    rdi = rax;                         // preserve f48 while rax is overwritten (rdi is free here)
+    rax = reinterpret_cast<std::uintptr_t>(this_->f70);
+    rcx = reinterpret_cast<std::uintptr_t>(this_->f60);
+    if (rdi <= rcx) goto loc_e838639;  // f48 <= f60
+    // 0xe8385a8  cmp rax,rcx   (f70 vs f60) ; 0xe8385ab  jne short 0xE8385C2
+    if (rax != rcx) goto loc_e8385c2;
     // 0xe8385ad  mov rax,[rsi+0x50] ; 0xe8385b1  mov rcx,[rsi+0x58]
     // 0xe8385b5  sub rax,rcx ; 0xe8385b8  add rax,[rsi+0x48]
     rax = reinterpret_cast<std::uintptr_t>(this_->f50)
@@ -141,8 +147,7 @@ loc_e83860b:                                              // 0xe83860b
     goto loc_e8386af;
 
 loc_e838639:                                              // 0xe838639
-    // 0xe838639  cmp rax,rcx  (rcx still == this)
-    rcx = reinterpret_cast<std::uintptr_t>(this_);
+    // 0xe838639  cmp rax,rcx   (rax=f70, rcx=f60 from entry)
     // 0xe83863c  jne short 0xE838680
     if (rax != rcx) goto loc_e838680;
     // 0xe83863e  mov rax,[rsi+0x58] ; 0xe838642  cmp rax,[rsi+0x48]

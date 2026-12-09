@@ -257,7 +257,7 @@ static_assert(sizeof(sub_c29a1d0_rsp) >= 0x81, "sub_0xc29a1d0 rsp sizeof lower b
 // Forward declarations of callees without a lifted header in this unit.
 // Lifted callees (sub_c2981f0, sub_c2adac0) are declared in their own headers;
 // sub_e935700 is declared in native:: (sub_e935700.h) with a two-argument ABI.
-extern "C" uintptr_t sub_76a8a0(void*, void*, void*);
+extern "C" uintptr_t sub_76a8a0(void*, void*, void*, void*);
 extern "C" void sub_e938cb0(void*);
 extern "C" void sub_e935740(void*);
 extern "C" void sub_e938d70(void*);

@@ -172,8 +172,7 @@ struct sub_67e4280_rbp {
     std::uint8_t f110;   // // +0x110: std::uint8_t R  (R/W cited: 0x67e4a5b:R)
     std::uint8_t pad0x111[0xf];   // +0x111..+0x11f padding (no observed access)
     std::uint64_t f120[2];   // // +0x120: std::uint64_t[2] R/W  (R/W cited: 0x67e4421:W, 0x67e4594:R)
-    std::uint8_t f130;   // // +0x130: std::uint8_t W  (R/W cited: 0x67e4414:W)
-    std::uint8_t pad0x131[0x3];   // +0x131..+0x133 padding (no observed access)
+    std::uint32_t f130;   // // +0x130: std::uint32_t W  (R/W cited: 0x67e4414:W)
     std::uint8_t f134;   // // +0x134: std::uint8_t R/W  (R/W cited: 0x67e442f:W, 0x67e45c0:R)
     std::uint8_t pad0x135[0x3];   // +0x135..+0x137 padding (no observed access)
     float f138[2];   // // +0x138: float[2] R/W  (R/W cited: 0x67e443c:W, 0x67e45ca:R)
@@ -220,8 +219,8 @@ struct sub_67e4280_rbp {
     void* f2a8;   // // +0x2a8: void* R // vtable-call slot(s) slot 0  (R/W cited: 0x67e42d8:R, 0x67e42e4:R, 0x67e431d:R, 0x67e4ba8:R, 0x67e4bf7:R)
     void* f2b0;   // // +0x2b0: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 178,slot 214,slot 217,slot 235,slot 238,slot 268,slot 277  (R/W cited: 0x67e42eb:R, 0x67e4324:R, 0x67e4bb8:R)
     std::uint64_t f2b8;   // // +0x2b8: std::uint64_t R  (R/W cited: 0x67e4bfe:R)
-    std::uint8_t f2c0;   // // +0x2c0: std::uint8_t R/W  (R/W cited: 0x67e42f5:W, 0x67e4c35:R, 0x67e4ca3:W, 0x67e4ce7:R, 0x67e4d2e:W, 0x67e4dd7:R, 0x67e4e16:W, 0x67e4e53:R, 0x67e4e9f:W, 0x67e4ebf:R, 0x67e4f2c:W, 0x67e4fa2:R, 0x67e4fe9:W, 0x67e5026:R, 0x67e505c:W, 0x67e509c:R, 0x67e50da:W, 0x67e5124:R)
-    std::uint8_t pad0x2c1[0xe];   // +0x2c1..+0x2ce padding (no observed access)
+    std::uint64_t f2c0;   // // +0x2c0: std::uint64_t R/W  (R/W cited: 0x67e42f5:W, 0x67e4c35:R, 0x67e4ca3:W, 0x67e4ce7:R, 0x67e4d2e:W, 0x67e4dd7:R, 0x67e4e16:W, 0x67e4e53:R, 0x67e4e9f:W, 0x67e4ebf:R, 0x67e4f2c:W, 0x67e4fa2:R, 0x67e4fe9:W, 0x67e5026:R, 0x67e505c:W, 0x67e509c:R, 0x67e50da:W, 0x67e5124:R)
+    std::uint8_t  pad0x2c8[0x7];   // +0x2c8..+0x2ce padding (no observed access)
     std::uint8_t f2cf;   // // +0x2cf: std::uint8_t R/W  (R/W cited: 0x67e44fb:W, 0x67e4547:R, 0x67e458e:W, 0x67e463a:R, 0x67e467d:W, 0x67e46ba:R, 0x67e46f3:W, 0x67e471e:R, 0x67e479a:W, 0x67e4807:R, 0x67e484a:W, 0x67e4887:R, 0x67e48cc:W, 0x67e4909:R, 0x67e4943:W, 0x67e49a9:R, 0x67e49fd:W, 0x67e4a4d:R)
     std::uint64_t f2d0;   // // +0x2d0: std::uint64_t W  (R/W cited: 0x67e429b:W)
     std::uint8_t pad0x2d8[0x68];   // +0x2d8..+0x33f padding (no observed access)
@@ -381,6 +380,7 @@ static_assert(offsetof(sub_67e4280_rbp, f2b0) == 0x2b0, "sub_0x67e4280 rbp+0x2b0
 static_assert(offsetof(sub_67e4280_rbp, f2b8) == 0x2b8, "sub_0x67e4280 rbp+0x2b8 field");
 static_assert(offsetof(sub_67e4280_rbp, f2c0) == 0x2c0, "sub_0x67e4280 rbp+0x2c0 field");
 static_assert(offsetof(sub_67e4280_rbp, f2cf) == 0x2cf, "sub_0x67e4280 rbp+0x2cf field");
+static_assert(offsetof(sub_67e4280_rbp, f2cf) == 0x2cf, "sub_0x67e4280 rbp+0x2cf field");
 static_assert(offsetof(sub_67e4280_rbp, f2d0) == 0x2d0, "sub_0x67e4280 rbp+0x2d0 field");
 static_assert(offsetof(sub_67e4280_rbp, f340) == 0x340, "sub_0x67e4280 rbp+0x340 field");
 static_assert(sizeof(sub_67e4280_rbp) >= 0x348, "sub_0x67e4280 rbp sizeof lower bound");
@@ -406,6 +406,6 @@ static_assert(sizeof(sub_67e4280_rsp) >= 0x81, "sub_0x67e4280 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x67e4280  push rbp; 0x67e4281  push r15; 0x67e4283  push r14; 0x67e4285  push r13
-uintptr_t sub_67e4280(void* self);   // [open] signature placeholder (return type, arg types TBD)
+uintptr_t sub_67e4280(void* self, void* a1, void* a2);   // rcx=self, rdx=a1, r8=a2
 
 } // namespace native::helpers

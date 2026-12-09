@@ -584,3 +584,13 @@ The following facts could not be derived by the scaffold and are [open] decision
 - Split the observed objects into typed layouts: a0 (hash pair), vec (begin/end), a2 first member, a6 double/float block, refobj (vtable plus two counters), the 0x50-byte output record, the stride-0x248 input record, and the small-string layout.
 - sub_6753660 is called in the register order proven by the call site (key in rcx, working float block in rdx, out-params in r8, context in r9) through a cast of its declared symbol.
 - sub_bc09250 receives the third argument the call site places in r8.
+# #   R e v e r s e d   s o u r c e   ( c o m p l e t e )  
+  
+ L i f t e d   s o u r c e :   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b b 6 a 1 a 0 . c p p ,   w i t h   s t a t e - s t r u c t   d e c l a r a t i o n s   i n   s r c / c l i e n t / f e a t u r e s / r e n d e r / n a t i v e / h e l p e r s / s u b _ b b 6 a 1 a 0 . h .  
+ T h e   o f f s e t o f   s t a t i c _ a s s e r t   l a y o u t   c h e c k s   f o r   e v e r y   s t a t e   s t r u c t   f i e l d   r e a d   o r   w r i t t e n   b y   t h e   l i f t   a r e   i n   s u b _ b b 6 a 1 a 0 . h .  
+ 
+## Reversed source (complete)
+
+- The complete lift of 0xbb6a1a0 is in src/client/features/render/native/helpers/sub_bb6a1a0.cpp.
+- The typed state structs and every offsetof static_assert layout check for the accessed fields are in src/client/features/render/native/helpers/sub_bb6a1a0.h.
+- Every basic block carries its instruction range and the calls keep the listing argument setup; the output record, string and header layouts are checked with static_assert in the header.

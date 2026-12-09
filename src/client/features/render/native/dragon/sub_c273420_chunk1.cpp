@@ -1,4 +1,5 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
+#include "sub_c273420.h"
 // CHUNK 0xc274c11..0xc2760cb
 
 #include "sub_c273420_chunk1.h"
@@ -881,3 +882,16 @@ chunk_end:
 
 } // namespace dragon
 } // namespace native
+
+namespace native::dragon {
+void step_c273420_c01(ChunkStateBase& io) {
+    ChunkState_c274c11 s{};
+    s.rbp = io.rbp;
+    s.rbx = io.rbx; s.r12 = io.r12; s.r13 = io.r13; s.r14 = io.r14;
+    s.rsi = io.rsi; s.rdi = io.rdi;
+    chunk_c273420_c01(s);
+    io.rbp = s.rbp;
+    io.rbx = s.rbx; io.r12 = s.r12; io.r13 = s.r13; io.r14 = s.r14;
+    io.rsi = s.rsi; io.rdi = s.rdi;
+}
+} // namespace native::dragon

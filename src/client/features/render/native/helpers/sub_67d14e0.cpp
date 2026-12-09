@@ -8,7 +8,7 @@
 
 // Forward declarations for callee functions (already lifted)
 extern "C" void* sub_5aba5c0(void* rcx);
-extern "C" void sub_675f3b0(void* a0);
+extern "C" void sub_675f3b0(void* a0, void* a1, void* a2);
 extern "C" void sub_675fb30(void* a0, void* a1);
 extern "C" void sub_6760710(void* a0, void* a1, void* a2);
 extern "C" void sub_6760a80(void* a0, void* a1);
@@ -59,6 +59,10 @@ namespace native {
 namespace native::helpers {
 
 LIFT_FN(sub_67d14e0, "sub_67d14e0", 0x67d14e0, sub_67d14e0, nullptr);
+static_assert(offsetof(sub_67d14e0_rax, field780) == 0x780, "rax field780 offset");
+static_assert(offsetof(sub_67d14e0_r8, field88) == 0x88, "r8 field88 offset");
+static_assert(offsetof(sub_67d14e0_r9, field48) == 0x48, "r9 field48 offset");
+static_assert(offsetof(sub_67d14e0_r9, field10) == 0x10, "r9 field10 offset");
 
 // Verbatim call instructions from the disassembly of [0x67d14e0, 0x67d257d) (rdis `fn` output).
 #if 0
@@ -294,6 +298,34 @@ uintptr_t sub_67d14e0(void* rcx, void* rdx, void* r8, void* r9) {
     auto* a1_copy = a1;
     auto* frameDataCopy = frameData;
 
+    // Caller-frame inputs at positive rbp offsets (game rbp = return_slot - 0xC8)
+    {
+        void* __retSlot = _AddressOfReturnAddress();
+        auto loadSlot = [&](std::ptrdiff_t off) {
+            return reinterpret_cast<std::uint64_t>(*reinterpret_cast<void**>((char*)__retSlot + off));
+        };
+        rbp_f0 = loadSlot(0x28);
+        rbp_f8 = loadSlot(0x30);
+        rbp_100 = loadSlot(0x88);
+        rbp_108 = loadSlot(0x90);
+        rbp_110 = loadSlot(0x98);
+        rbp_118 = loadSlot(0xA0);
+        rbp_120 = loadSlot(0xA8);
+        rbp_128 = loadSlot(0xB0);
+        rbp_130 = loadSlot(0xB8);
+        rbp_138 = loadSlot(0xC0);
+        rbp_140 = loadSlot(0xC8);
+        rbp_148 = loadSlot(0xD0);
+        rbp_150 = loadSlot(0xD8);
+        rbp_158 = loadSlot(0xE0);
+        rbp_160 = loadSlot(0xE8);
+        rbp_168 = loadSlot(0xF0);
+        rbp_170 = loadSlot(0xF8);
+        rbp_178 = loadSlot(0x100);
+        rbp_180 = loadSlot(0x108);
+        rbp_188 = loadSlot(0x110);
+    }
+
     std::uint8_t r14b = a1_copy->itemFlags;
     if (r14b != 1) {
         goto L_0x67d15ad;
@@ -301,7 +333,7 @@ uintptr_t sub_67d14e0(void* rcx, void* rdx, void* r8, void* r9) {
 
     // 0x67d1560..0x67d159e: basic block 1
     L_0x67d1560:;
-    sub_675f3b0(reinterpret_cast<void*>(frameDataCopy->field780));
+    sub_675f3b0(reinterpret_cast<void*>(&frameDataCopy->field780), a1_copy, r8);
     rbp_m50 = 0x1000;
     eax = static_cast<std::uint32_t>(frameDataCopy->field788);
     eax -= static_cast<std::uint32_t>(frameDataCopy->field780);

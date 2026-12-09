@@ -8,9 +8,10 @@
 
 namespace native::helpers {
 
-extern "C" uintptr_t sub_e815590(void* self, void* a1, void* a2, int idx, void* a4, int a5, int a6);
-extern "C" void sub_e8360f0(void* rcx, void* rdx, void* r8, std::uint32_t r9);
-extern "C" void sub_eec6ec0(void* rcx, void* rdx, void* r8);
+extern "C" uintptr_t sub_e815590(void* self, void* a1, void* a2, int idx,
+                                 void* a4, int a5, int a6);
+extern "C" void sub_e8360f0(void* rcx, void* rdx, void* r8, std::uint32_t r9d);
+extern "C" void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
 LIFT_FN(sub_e812740, "sub_e812740", 0xe812740, sub_e812740, nullptr);
 
@@ -44,13 +45,21 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     void* rax = nullptr; void* rbx = nullptr; void* rcx = nullptr; void* rdx = nullptr;
     void* r8 = nullptr; void* r9 = nullptr; void* rsi = self; void* rdi = nullptr;
     void* r10 = nullptr; void* r11 = nullptr; void* r12 = nullptr; void* r14 = nullptr; void* r15 = nullptr;
-    // Stack slots
+    // Stack slots observed in the listing. The function does `sub rsp,0x88` first,
+    // so the original's [rsp+X] reads map to entry_rsp + (X - 0x88). entry_rsp is
+    // the address of the return-address slot (_AddressOfReturnAddress).
+    void* entry_rsp = (char*)&sF8 - 0x38;
     std::uint32_t rsp_30 = 0; void* rsp_28 = nullptr; void* rsp_20 = nullptr;
-    void* rsp_70 = nullptr; std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)s78; void* rsp_80 = s80;
+    void* rsp_70 = nullptr;
+    std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)*(void**)((char*)entry_rsp - 0x10);  // [rsp+0x78]
+    void* rsp_80 = *(void**)((char*)entry_rsp + 0x00);                                   // [rsp+0x80]
     void* rsp_38 = nullptr; void* rsp_40 = nullptr; std::uint64_t rsp_48 = 0;
     std::uint8_t rsp_4c = 0; std::uint32_t rsp_50 = 0; std::uint64_t rsp_68 = 0;
-    void* rsp_f0 = sF0; std::uint16_t rsp_f8 = (std::uint16_t)(uintptr_t)sF8; std::uint32_t rsp_100 = s100;
-    std::uint32_t rsp_108 = s108; void* rsp_110 = s110;
+    void* rsp_f0 = *(void**)((char*)entry_rsp + 0x68);                                   // [rsp+0xF0]
+    std::uint16_t rsp_f8 = *(std::uint16_t*)((char*)entry_rsp + 0x70);                   // [rsp+0xF8] (movzx word)
+    std::uint32_t rsp_100 = *(std::uint32_t*)((char*)entry_rsp + 0x78);                  // [rsp+0x100]
+    std::uint32_t rsp_108 = *(std::uint32_t*)((char*)entry_rsp + 0x80);                  // [rsp+0x108]
+    void* rsp_110 = *(void**)((char*)entry_rsp + 0x88);                                  // [rsp+0x110]
     // Data-table / global RVAs (these values lie in the protected range, so they
     // are kept in a function-local static rather than emitted as immediates).
     static volatile std::uint32_t kDataF4ec240 = 0xF4EC240u;
@@ -102,6 +111,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     r8 = a2;
     r8d = (std::uint32_t)(uintptr_t)a2;
     rsi = self;
+    r9 = a4;
     r9d = (std::uint32_t)(uintptr_t)a4;
     r13d = (std::uint16_t)(uintptr_t)sF8;
     ecx = s108;
@@ -160,7 +170,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
         }
         r11d <<= 4;                                      // shl r11d,4
         r14 = (void*)(native::imageBase() + kDataF4ec240);  // lea r14,[0xF4EC240]
-        void* r15 = (void*)((uintptr_t)r14 + (uintptr_t)r11d);    // lea r15,[r14+r11]
+        r15 = (void*)((uintptr_t)r14 + (uintptr_t)r11d);    // lea r15,[r14+r11]
         r15d = *(std::uint32_t*)((uintptr_t)r15 + (uintptr_t)r10d * 4u);  // mov r15d,[r15+r10*4]
         r10d = *(std::uint32_t*)((uintptr_t)r14 + (uintptr_t)r11d + 0xCu);  // mov r10d,[r11+r14+0xC]
     }
@@ -189,8 +199,11 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     // -> if ? != 0 goto L_0xe812851
     // [open] translate statements for this block
     L_0xe812801:;
-    if (ecx != 0) r10d = ecx;                          // cmovne r10d,ecx
-    ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70]
+    if (ecx != 0) {                          // cmovne r10d,ecx
+        r10d = ecx;
+        ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70]
+    }
+    // if ecx == 0, preserve original elementStride (don't write)
     rcx = native::gameData<void*>(kData12bb4910);      // mov rcx,[0x12BB4910]
     ecx = (std::uint32_t)(uintptr_t)rcx;              // rcx/ecx are the same register
     r10d = eax;
@@ -206,7 +219,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     r9d = eax;
     r9 = (void*)(uintptr_t)eax;
     r9d = eax;
-    sub_e815590(rcx, &rsp_70, r8, r9d, r14, (int)(std::uint32_t)rsp_28, (int)rsp_30);
+    rax = (void*)sub_e815590(rcx, &rsp_70, r8, eax, r14, (int)r10d, (int)edx);
     rcx = rsp_70;                                      // mov rcx,[rsp+0x70]
     if (rcx == nullptr) goto L_0xe81291a;
     goto L_0xe812851;
@@ -255,7 +268,8 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     // [open] translate statements for this block
     L_0xe81287a:;
     eax = ((sub_e812740_rcx*)self)->miscFlags;                           // mov eax,[rsi+0x60]
-    r9d = 0;                                         // xor r9d,r9d
+    r9 = nullptr;                                                       // xor r9d,r9d (zero-extends)
+    r9d = 0;
     edx = 0;                                         // xor edx,edx
     {
         std::uint64_t dividend = ((std::uint64_t)edx << 32) | (std::uint64_t)eax;
@@ -433,10 +447,11 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
         rcx, (void*)(uintptr_t)edx, r8, r9);         // call qword ptr [0xF99FFA0]
     rbx = (void*)((uintptr_t)rbx + 8u);              // add rbx,8
     rdx = &rsp_38;                                   // lea rdx,[rsp+0x38]
-    r9d = 0x10u;                                     // mov r9d,0x10
+    r9 = (void*)(uintptr_t)0x10u;                                    // mov r9d,0x10 (zero-extends)
+    r9d = 0x10u;
     rcx = rbx;                                       // mov rcx,rbx
     r8 = r14;                                        // mov r8,r14
-    sub_e8360f0(rcx, rdx, r8, (std::uint32_t)(uintptr_t)r9);  // call 0xE8360F0
+    sub_e8360f0(rcx, rdx, r8, r9d);  // call 0xE8360F0
     ebx = (std::uint32_t)rsp_48;                      // mov ebx,[rsp+0x48]
     rax = rsp_38;                                    // mov rax,[rsp+0x38]
     r12 = rsp_40;                                    // mov r12,[rsp+0x40]
@@ -510,7 +525,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     rcx = r15;                                       // mov rcx,r15
     rdx = rsp_f0;                                    // mov rdx,[rsp+0xF0]
     r8 = r14;                                        // mov r8,r14
-    sub_eec6ec0(rcx, rdx, r8);                      // call 0xEEC6EC0
+    sub_eec6ec0(rcx, rdx, (size_t)(uintptr_t)r8);                      // call 0xEEC6EC0
     rdx = ((sub_e812740_rcx*)self)->buffer;                              // mov rdx,[rsi]
     if (rdx == nullptr) goto L_0xe812a99;
     goto L_0xe812a47;

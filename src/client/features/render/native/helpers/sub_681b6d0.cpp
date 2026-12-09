@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <cstdio>
 #include <intrin.h>
 #include <xmmintrin.h>
 #include <emmintrin.h>
@@ -138,7 +139,7 @@ LIFT_FN(sub_681b6d0, "sub_681b6d0", 0x681b6d0, sub_681b6d0, nullptr);
 0x681c890  call 0x6821E70
 #endif
 
-uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* device, CommandBuffer* cmd) {
+uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* device, CommandBuffer* cmd, std::uint8_t a4) {
     // xmm6 is preserved across the function (saved to stack at rsp+0xA0)
     __m128 xmm6 = _mm_setzero_ps();
 
@@ -160,7 +161,6 @@ uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* dev
     std::uint64_t  heapPtr = 0;            // rsp+0x90
     void*          heapEntry = nullptr;    // rsp+0x98
     // rsp+0xA0: xmm6 save slot (handled by xmm6 variable)
-    std::uint8_t   stackCookie = 0;        // rsp+0x120
 
     // Register mappings (from prologue)
     // rdi = cmd (a3)
@@ -193,7 +193,7 @@ uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* dev
     std::uint64_t r10 = 0;
     std::uint64_t r9_2 = 0;
     std::uint64_t r10_2 = 0;
-    std::uint32_t* andMask = nullptr;
+    std::uint64_t* andMask = nullptr;
     std::uint64_t* r11Base = nullptr;
     std::uint64_t* r9Base = nullptr;
     std::uint64_t r8Ht = 0;
@@ -210,6 +210,7 @@ uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* dev
     //  declarations for game functions (resolved by the testing DLL)
      uintptr_t sub_68B0AC0(std::uint8_t*, std::uint16_t*, CommandBuffer*, std::uint32_t);
      void* sub_67EDD40(DeviceContext*);
+    // x64 fifth argument (caller stack home slot)
      uintptr_t sub_680C480(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
      uintptr_t sub_688B640(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
      uintptr_t sub_6886500(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
@@ -319,6 +320,10 @@ uintptr_t sub_681b6d0(RenderContext* ctx, DrawParams* params, DeviceContext* dev
      uintptr_t sub_6821E70(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
      uintptr_t sub_31F83D0(const char*, std::uint16_t*, const char*, std::uint32_t);
      void* sub_3165620(void*);
+    using Fn31F83D0 = uintptr_t(*)(const char*, std::uint16_t*, const char*, std::uint32_t);
+    using Fn3165620 = void*(*)(void*);
+    Fn31F83D0 func31f83d0 = nullptr;
+    Fn3165620 func3165620 = nullptr;
     std::uint64_t index = 0;       // rcx in hash lookup loop
     std::uint64_t targetValue = 0; // rdx in hash lookup loop
     __m128 xmm0 = _mm_setzero_ps();
@@ -340,7 +345,7 @@ L_0x681b702:;
         ResourceHeap* heap = reinterpret_cast<ResourceHeap*>(device->swapChain);
         targetValue = heap->resourceTable;
         index = 0x18;
-        const std::uint64_t* table = native::gameData<const std::uint64_t*>(0xF2C36B8);
+        const std::uint64_t* table = reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0xF2C36B8);
         (void)table;
         goto L_0x681b720;
     }
@@ -350,7 +355,7 @@ L_0x681b720:;
     // mov r9,[rcx+r8-0x18] ; cmp rdx,[r9] ; je 0x681b75a
     // table holds pointers; compare targetValue with the value each pointer references
     {
-        const std::uint64_t* table = native::gameData<const std::uint64_t*>(0xF2C36B8);
+        const std::uint64_t* table = reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0xF2C36B8);
         std::uint64_t entryPtr = table[(index - 0x18) / 8];
         std::uint64_t entryVal = *reinterpret_cast<const std::uint64_t*>(entryPtr);
         if (targetValue == entryVal) {
@@ -371,7 +376,7 @@ L_0x681b733:;
     // 0x681b733..0x681b73d: basic block 4
     // mov r9,[rcx+r8-0x10] ; cmp rdx,[r9] ; je 0x681b769
     {
-        const std::uint64_t* table = native::gameData<const std::uint64_t*>(0xF2C36B8);
+        const std::uint64_t* table = reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0xF2C36B8);
         std::uint64_t entryPtr = table[(index - 0x10) / 8];
         std::uint64_t entryVal = *reinterpret_cast<const std::uint64_t*>(entryPtr);
         if (targetValue == entryVal) {
@@ -384,7 +389,7 @@ L_0x681b73d:;
     // 0x681b73d..0x681b74b: basic block 5
     // mov r9,[rcx+r8-8] ; cmp rdx,[r9] ; je 0x681b9b9
     {
-        const std::uint64_t* table = native::gameData<const std::uint64_t*>(0xF2C36B8);
+        const std::uint64_t* table = reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0xF2C36B8);
         std::uint64_t entryPtr = table[(index - 8) / 8];
         std::uint64_t entryVal = *reinterpret_cast<const std::uint64_t*>(entryPtr);
         if (targetValue == entryVal) {
@@ -397,7 +402,7 @@ L_0x681b74b:;
     // 0x681b74b..0x681b754: basic block 6
     // mov r9,[rcx+r8] ; cmp rdx,[r9] ; je 0x681b76d
     {
-        const std::uint64_t* table = native::gameData<const std::uint64_t*>(0xF2C36B8);
+        const std::uint64_t* table = reinterpret_cast<const std::uint64_t*>(native::imageBase() + 0xF2C36B8);
         std::uint64_t entryPtr = table[index / 8];
         std::uint64_t entryVal = *reinterpret_cast<const std::uint64_t*>(entryPtr);
         if (targetValue == entryVal) {
@@ -445,7 +450,7 @@ L_0x681b776:;
     // movss xmm6,[0xF276070] ; fallthrough to 0x681b77e
     {
         static volatile std::uint32_t data_f276070 = 0xF276070;
-        float* ptr = native::gameData<float*>(data_f276070);
+        float* ptr = reinterpret_cast<float*>(native::imageBase() + data_f276070);
         xmm6 = _mm_load_ss(ptr);
     }
     goto L_0x681b77e;
@@ -495,8 +500,8 @@ L_0x681b7af:;
         xmm0 = _mm_cvtepi32_ps(xmm0_i);
 
         static volatile std::uint32_t data_f0a3fe0 = 0xF0A3FE0;
-        float* mulPtr = native::gameData<float*>(data_f0a3fe0);
-        xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(mulPtr));
+        float* mulPtr = reinterpret_cast<float*>(native::imageBase() + data_f0a3fe0);
+        xmm0 = _mm_mul_ps(xmm0, _mm_loadu_ps(mulPtr));
 
         if (ctx->isActive == 0) {
             goto L_0x681b825;
@@ -532,16 +537,17 @@ L_0x681b7e7:;
         std::uint8_t* argBuf = reinterpret_cast<std::uint8_t*>(&argBuffer);
         std::uint8_t al = argBuf[0];
         std::uint8_t cl = argBuf[1];
+        std::uint8_t dl = 0xF;
         if (cl >= 0xF) cl = 0xF;
-        if (al < 0xF) cl = al;
+        if (al < 0xF) dl = al;
         cl <<= 4;
-        cl |= (al & 0xF);
+        cl |= dl;
         std::uint32_t eax = cl;
 
         xmm0 = _mm_cvtsi32_ss(_mm_setzero_ps(), static_cast<int>(eax));
 
         static volatile std::uint32_t data_ef40d6c = 0xEF40D6C;
-        float* divPtr = native::gameData<float*>(data_ef40d6c);
+        float* divPtr = reinterpret_cast<float*>(native::imageBase() + data_ef40d6c);
         xmm0 = _mm_div_ss(xmm0, _mm_load_ss(divPtr));
 
         xmm0 = _mm_unpacklo_ps(xmm0, xmm6);
@@ -575,18 +581,27 @@ L_0x681b832:;
         __m128 xmm2 = _mm_setzero_ps();
 
         static volatile std::uint32_t data_eec8060 = 0xEEC8060;
-        float* xmm3Ptr = native::gameData<float*>(data_eec8060);
+        float* xmm3Ptr = reinterpret_cast<float*>(native::imageBase() + data_eec8060);
         __m128 xmm3 = _mm_load_ss(xmm3Ptr);
         __m128 xmm4 = xmm3;
 
-        xmm4 = _mm_min_ss(xmm4, xmm1);
+        xmm4 = _mm_cmplt_ss(xmm4, xmm1);
         xmm1 = _mm_max_ss(xmm1, xmm2);
+        __m128 xmm5 = xmm4;
+        xmm5 = _mm_andnot_ps(xmm5, xmm1);
+        xmm4 = _mm_and_ps(xmm4, xmm3);
+        xmm4 = _mm_or_ps(xmm4, xmm5);
 
-        __m128 xmm1_copy = xmm3;
-        xmm1_copy = _mm_min_ss(xmm1_copy, xmm0);
+        __m128 xmm1b = xmm3;
+        xmm1b = _mm_cmplt_ss(xmm1b, xmm0);
         xmm0 = _mm_max_ss(xmm0, xmm2);
+        __m128 xmm2b = xmm1b;
+        xmm2b = _mm_andnot_ps(xmm2b, xmm0);
+        xmm1b = _mm_and_ps(xmm1b, xmm3);
+        xmm1b = _mm_or_ps(xmm1b, xmm2b);
 
         params->minDepth = _mm_cvtss_f32(xmm4);
+        params->maxDepth = _mm_cvtss_f32(xmm1b);
 
         if (params->depthTestEnabled != 0) {
             goto L_0x681b88c;
@@ -604,19 +619,6 @@ L_0x681b88c:;
     // 0x681b88c..0x681b89b: basic block 23
     // movss [rbx+0x19C],xmm1 ; movzx eax,byte ptr [rbx] ; test al,al ; jne 0x681b8a2
     {
-        // Recompute: xmm1 = min(xmm3, xmm0) then combined with max(xmm0,0)
-        static volatile std::uint32_t data_eec8060 = 0xEEC8060;
-        float* xmm3Ptr = native::gameData<float*>(data_eec8060);
-        __m128 xmm3 = _mm_load_ss(xmm3Ptr);
-        __m128 xmm2 = _mm_setzero_ps();
-        __m128 xmm1_copy = _mm_min_ss(xmm3, xmm0);
-        xmm0 = _mm_max_ss(xmm0, xmm2);
-        __m128 xmm2b = xmm1_copy;
-        xmm2b = _mm_andnot_ps(xmm2b, xmm0);
-        xmm1_copy = _mm_and_ps(xmm1_copy, xmm3);
-        xmm1_copy = _mm_or_ps(xmm1_copy, xmm2b);
-        params->maxDepth = _mm_cvtss_f32(xmm1_copy);
-
         if (params->isVisible != 0) {
             goto L_0x681b8a2;
         }
@@ -715,7 +717,7 @@ L_0x681b90d:;
     // 0x681b90d..0x681b923: basic block 35
     // movzx r15d,byte ptr [rsp+0x120] ; mov rcx,r14 ; call 0x67EDD40
     // test rax,rax ; je 0x681b991
-    r15d = stackCookie;
+    r15d = a4;
     {
         result = sub_67EDD40(device);
         if (result == nullptr) {
@@ -736,9 +738,9 @@ L_0x681b923:;
         ebp = 0;
         returnCode = ecx; // rsp+0x5C
         ctx->layerIndex = static_cast<std::uint8_t>(r15d); // rsi+0xF1
-        ctx->samplerStateBound = 1; // rsi+0x620 = [rdi] (cmd->gpuResource)
+        ctx->samplerStateBound = cmd->gpuResource; // rsi+0x620 = [rdi]
         ctx->textureBound = cmd->fenceValue; // rsi+0x628 = [rdi+8]
-        ctx->shaderResourceBound = 1; // rsi+0x618 = r14 (device pointer as byte)
+        ctx->shaderResourceBound = device; // rsi+0x618 = r14
         typeField = ecx;
         if (typeField > 0x9E) {
             goto L_0x681c534;
@@ -751,7 +753,7 @@ L_0x681b95a:;
     // lea rdx,[0xF2C4458] ; movsxd rcx,[rdx+rcx*4] ; add rcx,rdx ; jmp rcx
     {
         static volatile std::uint32_t data_f2c4458 = 0xF2C4458;
-        std::int32_t* jumpTable = native::gameData<std::int32_t*>(data_f2c4458);
+        std::int32_t* jumpTable = reinterpret_cast<std::int32_t*>(native::imageBase() + data_f2c4458);
         std::int32_t off = jumpTable[typeField];
         (void)off;
         switch (typeField) {
@@ -761,7 +763,7 @@ L_0x681b95a:;
             case 117:
                 goto L_0x681b96a;
             case 157:
-                goto L_0x681b991;
+                goto L_0x681b9cf;
             case 146:
                 goto L_0x681c50b;
             case 135:
@@ -815,6 +817,111 @@ L_0x681b95a:;
             case 139:
             case 145:
                 goto L_0x681c534;
+            case 1: goto L_0x681bd6f;
+            case 2: goto L_0x681be6e;
+            case 3: goto L_0x681bdfc;
+            case 4: goto L_0x681bdb2;
+            case 5: goto L_0x681bee8;
+            case 6: goto L_0x681bd65;
+            case 7: goto L_0x681bd39;
+            case 8: goto L_0x681bcee;
+            case 9: goto L_0x681befe;
+            case 10: goto L_0x681bd83;
+            case 11: goto L_0x681bf17;
+            case 12: goto L_0x681be9d;
+            case 13: goto L_0x681becf;
+            case 15: goto L_0x681be23;
+            case 18: goto L_0x681bf8e;
+            case 19: goto L_0x681bc58;
+            case 20: goto L_0x681bde6;
+            case 21: goto L_0x681bf75;
+            case 23: goto L_0x681c106;
+            case 25: goto L_0x681c02c;
+            case 26: goto L_0x681c1ac;
+            case 28: goto L_0x681bfa9;
+            case 31: goto L_0x681bd4f;
+            case 32: goto L_0x681bd20;
+            case 40: goto L_0x681bfc2;
+            case 42: goto L_0x681c063;
+            case 43: goto L_0x681c1c5;
+            case 44: goto L_0x681c07c;
+            case 48: goto L_0x681bcbc;
+            case 68: goto L_0x681bf2d;
+            case 69: goto L_0x681c215;
+            case 70: goto L_0x681bc06;
+            case 71: goto L_0x681bd07;
+            case 72: goto L_0x681c196;
+            case 73: goto L_0x681bcd5;
+            case 74: goto L_0x681bca3;
+            case 75: goto L_0x681bf5c;
+            case 76: goto L_0x681c0a2;
+            case 77: goto L_0x681c2ad;
+            case 78: goto L_0x681bbd7;
+            case 79: goto L_0x681bdc8;
+            case 80: goto L_0x681c0ed;
+            case 81: goto L_0x681c17d;
+            case 82: goto L_0x681c3b1;
+            case 84: goto L_0x681c11f;
+            case 85: goto L_0x681bc71;
+            case 86: goto L_0x681bbf0;
+            case 87: goto L_0x681bae6;
+            case 88: goto L_0x681c33c;
+            case 90: goto L_0x681bc4e;
+            case 91: goto L_0x681c135;
+            case 92: goto L_0x681c22b;
+            case 94: goto L_0x681bc38;
+            case 96: goto L_0x681c2c6;
+            case 97: goto L_0x681c27b;
+            case 98: goto L_0x681bad0;
+            case 99: goto L_0x681c39b;
+            case 100: goto L_0x681c40c;
+            case 102: goto L_0x681c249;
+            case 105: goto L_0x681c262;
+            case 106: goto L_0x681be3c;
+            case 108: goto L_0x681c31e;
+            case 109: goto L_0x681baf0;
+            case 110: goto L_0x681c382;
+            case 111: goto L_0x681c3da;
+            case 112: goto L_0x681bf43;
+            case 113: goto L_0x681c47e;
+            case 114: goto L_0x681c294;
+            case 115: goto L_0x681bb22;
+            case 116: goto L_0x681bd99;
+            case 118: goto L_0x681c0bb;
+            case 119: goto L_0x681bb8c;
+            case 120: goto L_0x681c4f5;
+            case 121: goto L_0x681baba;
+            case 122: goto L_0x681be87;
+            case 123: goto L_0x681ba46;
+            case 124: goto L_0x681ba8e;
+            case 125: goto L_0x681bc8a;
+            case 126: goto L_0x681c0d4;
+            case 127: goto L_0x681bb09;
+            case 128: goto L_0x681bc1f;
+            case 129: goto L_0x681ba30;
+            case 130: goto L_0x681c3f3;
+            case 131: goto L_0x681be55;
+            case 132: goto L_0x681bb51;
+            case 133: goto L_0x681c1e3;
+            case 134: goto L_0x681ba5f;
+            case 136: goto L_0x681ba17;
+            case 137: goto L_0x681baa4;
+            case 138: goto L_0x681bba5;
+            case 140: goto L_0x681b9fe;
+            case 141: goto L_0x681c4b0;
+            case 143: goto L_0x681c3c4;
+            case 144: goto L_0x681b9e5;
+            case 147: goto L_0x681beb6;
+            case 148: goto L_0x681c497;
+            case 149: goto L_0x681bb6f;
+            case 150: goto L_0x681c425;
+            case 151: goto L_0x681ba75;
+            case 152: goto L_0x681c1ed;
+            case 153: goto L_0x681c013;
+            case 154: goto L_0x681bbbe;
+            case 155: goto L_0x681c35a;
+            case 156: goto L_0x681c045;
+            case 158: goto L_0x681bb3b;
             default:
                 goto L_0x681c534;
         }
@@ -841,9 +948,9 @@ L_0x681b991:;
     // xor ebp,ebp ; jmp 0x681c534
     {
         ctx->layerIndex = static_cast<std::uint8_t>(r15d);
-        ctx->samplerStateBound = 1; // rsi+0x620 = [rdi]
+        ctx->samplerStateBound = cmd->gpuResource; // rsi+0x620 = [rdi]
         ctx->textureBound = cmd->fenceValue; // rsi+0x628 = [rdi+8]
-        ctx->shaderResourceBound = 1; // rsi+0x618 = r14
+        ctx->shaderResourceBound = device; // rsi+0x618 = r14
         ebp = 0;
         goto L_0x681c534;
     }
@@ -875,7 +982,8 @@ L_0x681b9e5:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6886500);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -886,7 +994,8 @@ L_0x681b9fe:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6882DD0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -897,7 +1006,8 @@ L_0x681ba17:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x687FD00);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -919,7 +1029,8 @@ L_0x681ba46:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6831F30);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -941,7 +1052,8 @@ L_0x681ba75:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6888E70);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1002,7 +1114,8 @@ L_0x681baf0:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685D010);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1013,7 +1126,8 @@ L_0x681bb09:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x684DD20);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1024,7 +1138,8 @@ L_0x681bb22:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6871380);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1047,7 +1162,8 @@ L_0x681bb51:;
         callIndex = 0;
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x687BB10);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1070,7 +1186,8 @@ L_0x681bb8c:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6872E10);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1081,7 +1198,8 @@ L_0x681bba5:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68804B0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1092,7 +1210,8 @@ L_0x681bbbe:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6820B10);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1103,7 +1222,8 @@ L_0x681bbd7:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6844860);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1125,7 +1245,8 @@ L_0x681bc06:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x683AAF0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1136,7 +1257,8 @@ L_0x681bc1f:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6874780);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1164,7 +1286,8 @@ L_0x681bc58:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6822A40);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1175,7 +1298,8 @@ L_0x681bc71:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6854F90);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1186,7 +1310,8 @@ L_0x681bc8a:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6873C60);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1197,7 +1322,8 @@ L_0x681bca3:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6843AE0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1208,7 +1334,8 @@ L_0x681bcbc:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68370D0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1219,7 +1346,8 @@ L_0x681bcd5:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6841510);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1230,7 +1358,8 @@ L_0x681bcee:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68265B0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1241,7 +1370,8 @@ L_0x681bd07:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6841D80);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1252,7 +1382,8 @@ L_0x681bd20:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x682D090);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1311,7 +1442,8 @@ L_0x681bd99:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6872430);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1334,7 +1466,8 @@ L_0x681bdc8:;
         callIndex = 0;
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6844DC0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1355,12 +1488,20 @@ L_0x681bdfc:;
     // lea r9,[rsp+0x60] ; mov rcx,rsi ; mov rdx,rbx ; mov r8,r14 ; call 0x6823CE0
     // jmp 0x681c532
     {
-        tempByte2 = cmd->fenceValue; // rsp+0x68 = [rdi+8]
+        tempByte2 = static_cast<std::uint8_t>(cmd->fenceValue); // rsp+0x68 = [rdi+8]
         argBuffer2 = cmd->gpuResource; // rsp+0x60 = [rdi]
-        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*, void**);
+        struct CallArgBuf {
+            void*          resource;
+            std::uint32_t  fence;
+            std::uint32_t  pad;
+        };
+        CallArgBuf callBuf;
+        callBuf.resource = argBuffer2;
+        callBuf.fence = static_cast<std::uint32_t>(cmd->fenceValue);
+        callBuf.pad = 0;
+        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, void*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6823CE0);
-        void* tmpPtr = argBuffer2;
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd, &tmpPtr));
+        ebp = static_cast<std::uint32_t>(func(ctx, params, device, &callBuf));
         goto L_0x681c532;
     }
 
@@ -1371,7 +1512,8 @@ L_0x681be23:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6830040);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1382,7 +1524,8 @@ L_0x681be3c:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685B0E0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1393,7 +1536,8 @@ L_0x681be55:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68793E0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1404,7 +1548,8 @@ L_0x681be6e:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68238F0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1426,7 +1571,8 @@ L_0x681be9d:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6837720);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1437,7 +1583,8 @@ L_0x681beb6:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6873CE0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1448,7 +1595,8 @@ L_0x681becf:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6820130);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1470,7 +1618,8 @@ L_0x681befe:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x682AB00);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1503,7 +1652,8 @@ L_0x681bf43:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685F080);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1514,7 +1664,8 @@ L_0x681bf5c:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6843CE0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1525,7 +1676,8 @@ L_0x681bf75:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x682C0E0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1553,7 +1705,8 @@ L_0x681bfa9:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6832F50);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1585,7 +1738,8 @@ L_0x681c013:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6889820);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1596,7 +1750,8 @@ L_0x681c02c:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6834FF0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1608,7 +1763,8 @@ L_0x681c045:;
         callIndex = ebp; // rax holds previous result
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x688B310);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1619,7 +1775,8 @@ L_0x681c063:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6835D80);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1633,7 +1790,8 @@ L_0x681c07c:;
         callIndex = 0; // rsp+0x20
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6844FB0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1644,7 +1802,8 @@ L_0x681c0a2:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6844070);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1655,7 +1814,8 @@ L_0x681c0bb:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6872760);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1666,7 +1826,8 @@ L_0x681c0d4:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6873DF0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1677,7 +1838,8 @@ L_0x681c0ed:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6845B60);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1688,7 +1850,8 @@ L_0x681c106:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6834690);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1731,7 +1894,8 @@ L_0x681c17d:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68465F0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1753,7 +1917,8 @@ L_0x681c1ac:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6835970);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1765,7 +1930,8 @@ L_0x681c1c5:;
         callIndex = 0;
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6836CA0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1811,7 +1977,8 @@ L_0x681c230:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6823680);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1822,7 +1989,8 @@ L_0x681c249:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685A780);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1833,7 +2001,8 @@ L_0x681c262:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6859F80);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1844,7 +2013,8 @@ L_0x681c27b:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6859580);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1855,7 +2025,8 @@ L_0x681c294:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6863670);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1866,7 +2037,8 @@ L_0x681c2ad:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68442A0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1878,17 +2050,17 @@ L_0x681c2c6:;
     {
         ResourceHeap* heap = reinterpret_cast<ResourceHeap*>(device->swapChain);
         r15d = static_cast<std::uint32_t>(static_cast<std::uintptr_t>(heap->resourceTable)); // r15 = [r14+0x68]->resourceTable
-        using Fn = void(*)(const char*, std::uint16_t*, const char*);
+        using Fn = void(*)(void*, const char*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x16806F0);
-        func(nullptr, reinterpret_cast<std::uint16_t*>(&argBuffer), nullptr);
-        std::uint64_t rax = argBuffer ? reinterpret_cast<std::uint64_t>(argBuffer) : 0;
-        std::uint64_t rcx = 0; // [rsp+0x50]
-        if (rax == 0) {
+        func(reinterpret_cast<void*>(&argBuffer), reinterpret_cast<const char*>(native::imageBase() + 0x129B2DE0));
+        index = reinterpret_cast<std::uintptr_t>(argBuffer);    // rax = [rsp+0x48]
+        heapPtr = reinterpret_cast<std::uintptr_t>(argBuffer2); // rcx = [rsp+0x50]
+        r10Next = heapPtr;                                     // rdx = rcx
+        if (index == 0) {
             goto L_0x681c803;
         }
-        std::uint64_t r8 = rax * 8;
-        std::uint64_t r9 = heap->resourceTable; // [r15+0xE0]
-        std::uint64_t rdx = rcx;
+        r8Ht = index * 8;
+        r9Ht = heap->resourceTable; // [r15+0xE0]
         goto L_0x681c303;
     }
 
@@ -1898,7 +2070,14 @@ L_0x681c303:;
     // add rdx,8 ; add r8,0xFFFFFFFFFFFFFFF8 ; jne 0x681c303
     // jmp 0x681c80c
     {
-        // Simplified hash table bucket walk
+        while (r8Ht != 0) {
+            std::uint64_t r10v = *reinterpret_cast<std::uint64_t*>(static_cast<std::uintptr_t>(r10Next));
+            if (r9Ht == *reinterpret_cast<std::uint64_t*>(static_cast<std::uintptr_t>(r10v))) {
+                goto L_0x681c803;
+            }
+            r10Next += 8;
+            r8Ht -= 8;
+        }
         goto L_0x681c80c;
     }
 
@@ -1910,7 +2089,8 @@ L_0x681c31e:;
         callIndex = 0;
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685B590);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1927,7 +2107,8 @@ L_0x681c341:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6855170);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1951,7 +2132,8 @@ L_0x681c369:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6821190);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1962,7 +2144,8 @@ L_0x681c382:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685D410);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -1983,7 +2166,8 @@ L_0x681c3b1:;
     {
         using Fn = uintptr_t(*)(DrawParams*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6854830);
-        ebp = static_cast<std::uint32_t>(func(params, cmd)) | 1;
+        func(params, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2005,7 +2189,8 @@ L_0x681c3da:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x685DC70);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2016,7 +2201,8 @@ L_0x681c3f3:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6875270);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2027,7 +2213,8 @@ L_0x681c40c:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68599D0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2067,7 +2254,8 @@ L_0x681c47e:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6861120);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2078,7 +2266,8 @@ L_0x681c497:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6888240);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2104,21 +2293,49 @@ L_0x681c4b0:;
         }
         using Fn3 = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn3 func3 = reinterpret_cast<Fn3>(native::imageBase() + 0x6883070);
-        ebp = static_cast<std::uint32_t>(func3(ctx, params, device, cmd)) | 1;
+        func3(ctx, params, device, cmd);
+        ebp = 1;
+        goto L_0x681c534;
+    }
+
+L_0x681c4f5:;
+    // 0x681c4f5..0x681c50b: call 0x6843DA0 ; mov bpl,1 ; jmp 0x681c534
+    {
+        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+        Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6843DA0);
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
 L_0x681c50b:;
-    // switch case 146 target
-    goto L_0x681c534;
+    // 0x681c50b..0x681c521: call 0x6887690 ; mov bpl,1 ; jmp 0x681c534
+    {
+        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+        Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6887690);
+        func(ctx, params, device, cmd);
+        ebp = 1;
+        goto L_0x681c534;
+    }
 
 L_0x681c521:;
-    // switch case 135 target
-    goto L_0x681c534;
+    // 0x681c521..0x681c532: call 0x687E310 ; mov ebp,eax
+    {
+        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+        Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x687E310);
+        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd));
+        goto L_0x681c534;
+    }
 
 L_0x681c6de:;
-    // switch case 142 target
-    goto L_0x681c534;
+    // 0x681c6de..0x681c6f2: call 0x68863D0 ; mov bpl,1 ; jmp 0x681c534
+    {
+        using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+        Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68863D0);
+        func(ctx, params, device, cmd);
+        ebp = 1;
+        goto L_0x681c534;
+    }
 
 L_0x681c532:;
     // 0x681c532: epilogue merge point
@@ -2128,6 +2345,7 @@ L_0x681c532:;
 L_0x681c534:;
     // 0x681c534..0x681c720: final cleanup (CFG guarded calls, sub_31f83d0 loop, hash, recursive call)
     {
+        void* rcxSwap;
         ctxBytes = reinterpret_cast<std::uint8_t*>(ctx);
         if (ctxBytes[0] != 0) {
             goto L_0x681c720;
@@ -2158,13 +2376,14 @@ L_0x681c534:;
 
         static volatile std::uint32_t data_12968458 = 0x12968458;
         static volatile std::uint32_t data_12968190 = 0x12968190;
-        str1 = native::gameData<const char*>(data_12968458);
-        str2 = native::gameData<const char*>(data_12968190);
+        str1 = reinterpret_cast<const char*>(native::imageBase() + data_12968458);
+        str2 = reinterpret_cast<const char*>(native::imageBase() + data_12968190);
 
         func31f83d0 = reinterpret_cast<Fn31F83D0>(native::imageBase() + 0x31F83D0);
 
         argBuf = reinterpret_cast<std::uint16_t*>(&argBuffer);
-        raxVal = func31f83d0(str1, argBuf, str2, 0);
+        func31f83d0(str1, argBuf, str2, 0);
+        raxVal = reinterpret_cast<uintptr_t>(argBuffer); // [rsp+0x48]
 
         if (raxVal == 0) {
             const char* r15Ptr = str1;
@@ -2172,7 +2391,8 @@ L_0x681c534:;
             std::uint16_t* r13Ptr = argBuf;
             do {
                 callIndex = 0;
-                raxVal = func31f83d0(r15Ptr, r13Ptr, r12Ptr, 0);
+                func31f83d0(r15Ptr, r13Ptr, r12Ptr, 0);
+                raxVal = reinterpret_cast<uintptr_t>(argBuffer); // [rsp+0x48]
             } while (raxVal == 0);
         }
 
@@ -2187,13 +2407,13 @@ L_0x681c534:;
         func3165620 = reinterpret_cast<Fn3165620>(native::imageBase() + 0x3165620);
         rax2 = func3165620(r14New);
 
+        rcxSwap = reinterpret_cast<SwapChain*>(r14New)->acquireNextImageFunc; // [r14New+0x68]
         if (rax2 == nullptr) {
             goto L_0x681c6c1;
         }
 
         // Hash computation (FNV-1a over 4 bytes at +0x114 of renderPassPtr)
-        devSwap = reinterpret_cast<SwapChain*>(device->swapChain);
-        dev240 = devSwap->renderPassPtr;
+        dev240 = reinterpret_cast<SwapChain*>(rcxSwap)->renderPassPtr; // [rcx+0x240]
         rdx240 = reinterpret_cast<PipelineState*>(dev240);
         hashVal = rdx240->hash;
         r9 = 0xCBF29CE484222325ULL;
@@ -2213,9 +2433,9 @@ L_0x681c534:;
         static volatile std::uint32_t data_129fb490 = 0x129FB490;
         static volatile std::uint32_t data_129fb478 = 0x129FB478;
         static volatile std::uint32_t data_129fb468 = 0x129FB468;
-        andMask = native::gameData<std::uint32_t*>(data_129fb490);
-        r11Base = native::gameData<std::uint64_t*>(data_129fb478);
-        r9Base = native::gameData<std::uint64_t*>(data_129fb468);
+        andMask = reinterpret_cast<std::uint64_t*>(native::imageBase() + data_129fb490);
+        r11Base = reinterpret_cast<std::uint64_t*>(native::imageBase() + data_129fb478);
+        r9Base = reinterpret_cast<std::uint64_t*>(native::imageBase() + data_129fb468);
 
         r10_2 &= *andMask;
         r10_2 <<= 4;
@@ -2245,16 +2465,16 @@ L_0x681c534:;
 
     L_0x681c6c1:;
         {
-            al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14New) + 0x162);
+            al = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rcxSwap) + 0x162);
             std::uint32_t eax = al;
             if (ctx->width != eax) {
                 goto L_0x681c720;
             }
             *reinterpret_cast<std::uint8_t*>(ctx) = 1; // [rsi] = 1
             callIndex = 0;
-            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*, std::uint8_t);
             FnRec funcRec = reinterpret_cast<FnRec>(native::imageBase() + 0x681B6D0);
-            funcRec(ctx, params, device, cmd); // recursive call
+            funcRec(ctx, params, device, cmd, 0); // recursive call
             *reinterpret_cast<std::uint8_t*>(ctx) = 0; // [rsi] = 0
             goto L_0x681c720;
         }
@@ -2273,9 +2493,9 @@ L_0x681c534:;
             }
             *reinterpret_cast<std::uint8_t*>(ctx) = 1;
             callIndex = 0;
-            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*, std::uint8_t);
             FnRec funcRec = reinterpret_cast<FnRec>(native::imageBase() + 0x681B6D0);
-            funcRec(ctx, params, device, cmd);
+            funcRec(ctx, params, device, cmd, 0);
             *reinterpret_cast<std::uint8_t*>(ctx) = 0;
             goto L_0x681c720;
         }
@@ -2289,9 +2509,9 @@ L_0x681c534:;
             }
             *reinterpret_cast<std::uint8_t*>(ctx) = 1;
             callIndex = 0;
-            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
+            using FnRec = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*, std::uint8_t);
             FnRec funcRec = reinterpret_cast<FnRec>(native::imageBase() + 0x681B6D0);
-            funcRec(ctx, params, device, cmd);
+            funcRec(ctx, params, device, cmd, 0);
             *reinterpret_cast<std::uint8_t*>(ctx) = 0;
             goto L_0x681c720;
         }
@@ -2301,34 +2521,48 @@ L_0x681c534:;
             callIndex = 0;
             using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
             Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6885690);
-            ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+            func(ctx, params, device, cmd);
+        ebp = 1;
             goto L_0x681c534;
         }
     }
 
 L_0x681c803:;
     // 0x681c803..0x681c80c: lea rax,[rcx+rax*8] ; cmp rdx,rax ; jne short 0x681c86b
-    // rcx == 0 ([rsp+0x50]), rax == argBuffer value (!= 0 on this path), rdx == 0
-    goto L_0x681c86b;
+    {
+        std::uint64_t end = heapPtr + index * 8;
+        if (r10Next != end) {
+            goto L_0x681c86b;
+        }
+        goto L_0x681c80c;
+    }
 
 L_0x681c80c:;
     // 0x681c80c..0x681c837: mov r15,[r14+0x68] ; lea rdx,[0x129AD0C8] ; lea rcx,[rsp+0x90]
     // call 0x16806F0 ; mov rax,[rsp+0x90] ; mov rcx,[rsp+0x98] ; mov rdx,rcx ; test rax,rax ; je 0x681c862
     {
         ResourceHeap* heap = reinterpret_cast<ResourceHeap*>(device->swapChain);
-        using Fn = void(*)(const char*, std::uint16_t*, const char*);
+        using Fn = void(*)(void*, const char*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x16806F0);
-        func(nullptr, reinterpret_cast<std::uint16_t*>(&argBuffer), nullptr);
-        std::uint64_t rax = argBuffer ? reinterpret_cast<std::uint64_t>(argBuffer) : 0; // [rsp+0x90]
-        std::uint64_t rcx = 0;              // [rsp+0x98]
-        std::uint64_t rdx = rcx;
-        if (rax == 0) {
+        func(reinterpret_cast<void*>(&heapPtr), reinterpret_cast<const char*>(native::imageBase() + 0x129AD0C8));
+        index = heapPtr; // rax = [rsp+0x90]
+        r10Next = reinterpret_cast<std::uintptr_t>(heapEntry); // rdx = rcx = [rsp+0x98]
+        if (index == 0) {
             goto L_0x681c862;
         }
-        std::uint64_t r8 = rax * 8;
-        std::uint64_t r9 = heap->resourceTable; // [r15+0xE0]
-        rdx = rcx;
-        goto L_0x681c84e;
+        r8Ht = index * 8;
+        r9Ht = heap->resourceTable; // [r15+0xE0]
+        while (true) {
+            std::uint64_t r10v = *reinterpret_cast<std::uint64_t*>(static_cast<std::uintptr_t>(r10Next));
+            if (r9Ht == *reinterpret_cast<std::uint64_t*>(static_cast<std::uintptr_t>(r10v))) {
+                goto L_0x681c862;
+            }
+            r10Next += 8;
+            r8Ht -= 8;
+            if (r8Ht == 0) {
+                goto L_0x681c884;
+            }
+        }
     }
 
 L_0x681c84e:;
@@ -2342,8 +2576,13 @@ L_0x681c860:;
 
 L_0x681c862:;
     // 0x681c862..0x681c86b: lea rax,[rcx+rax*8] ; cmp rdx,rax ; je short 0x681c884
-    // rax == argBuffer (!= 0), rdx == 0 → not equal → fall through to L_0x681c86b
-    goto L_0x681c86b;
+    {
+        std::uint64_t end = reinterpret_cast<std::uintptr_t>(heapEntry) + index * 8;
+        if (r10Next == end) {
+            goto L_0x681c884;
+        }
+        goto L_0x681c86b;
+    }
 
 L_0x681c86b:;
     // 0x681c86b..0x681c884: mov rcx,rsi ; mov rdx,rbx ; mov r8,r14 ; mov r9,rdi
@@ -2351,7 +2590,8 @@ L_0x681c86b:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x68215F0);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2361,7 +2601,8 @@ L_0x681c884:;
     {
         using Fn = uintptr_t(*)(RenderContext*, DrawParams*, DeviceContext*, CommandBuffer*);
         Fn func = reinterpret_cast<Fn>(native::imageBase() + 0x6821E70);
-        ebp = static_cast<std::uint32_t>(func(ctx, params, device, cmd)) | 1;
+        func(ctx, params, device, cmd);
+        ebp = 1;
         goto L_0x681c534;
     }
 
@@ -2372,10 +2613,10 @@ L_0x681c720:;
 
         static volatile std::uint32_t data_1295e750 = 0x1295E750;
         static volatile std::uint32_t data_1295e760 = 0x1295E760;
-        __m128i xmm0_load = _mm_loadu_si128(reinterpret_cast<const __m128i*>(native::gameData<std::uint32_t*>(data_1295e750)));
+        __m128i xmm0_load = _mm_loadu_si128(reinterpret_cast<const __m128i*>(native::imageBase() + data_1295e750));
         _mm_storeu_si128(reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x5F8), xmm0_load);
 
-        std::uint64_t* rax760 = native::gameData<std::uint64_t*>(data_1295e760);
+        std::uint64_t* rax760 = reinterpret_cast<std::uint64_t*>(native::imageBase() + data_1295e760);
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x608) = *rax760;
 
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(ctx) + 0x184) = 0xFFFF;

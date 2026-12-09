@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-GATE FAIL 0x6760710: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): call 1: original calls 0x60000000e5, lift calls game+0x75740 (input 13). Check the listing at that call or write and fix the code.
+GATE FAIL 0x6760710: liftcheck failed for 0x6760710
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -744,12 +744,14 @@ using AbortFn = void (*)(const wchar_t* expression, const wchar_t* function,
                          const wchar_t* file, unsigned int line,
                          std::uintptr_t reserved);
 
+// Direct game-function callees (STL abort, allocator abort) - called through
+// their native symbol so the test harness can interpose its mocks.
+extern "C" void sub_75740();
+extern "C" void sub_9bc830(std::size_t size);
+
 } // namespace
 
 static_assert(kElementSize == sizeof(Element), "element size");
-
-extern "C" void sub_75740();
-extern "C" [[noreturn]] void sub_9bc830(std::size_t bytes, std::size_t a1, std::size_t a2, std::size_t a3);
 
 Element* sub_6760710(VecBase* self, Element* where, Element* value) {
     const std::uintptr_t begin = self->begin;
@@ -767,8 +769,10 @@ Element* sub_6760710(VecBase* self, Element* where, Element* value) {
     if (old_capacity >= kMaxSize - (old_capacity >> 1))
         new_capacity = kMaxSize;
     if (new_capacity >= kMaxSizePlusOne) {
+        // 0x6760a18: call 0x75740 (STL abort, boundary).
         sub_75740();
-        reinterpret_cast<void (*)(std::size_t, std::size_t, std::size_t, std::size_t)>(native::imageBase() + 0xF9A8C78)(0, 0, 0, 0);
+        // 0x6760a1d..0x6760a36: call qword ptr [0xF9A8C78] then int3.
+        reinterpret_cast<void (*)(std::size_t, std::size_t, std::size_t, std::size_t)>(native::gameData<void*>(0xF9A8C78))(0, 0, 0, 0);
         return nullptr;
     }
 
@@ -784,7 +788,7 @@ Element* sub_6760710(VecBase* self, Element* where, Element* value) {
         AllocFn allocate = reinterpret_cast<AllocFn>(allocator->table->f08);
         void* raw = allocate(object, alloc_bytes);
         if (raw == nullptr)
-            sub_9bc830(alloc_bytes, where_offset, new_capacity, old_capacity);
+            sub_9bc830(alloc_bytes);
         new_vec = reinterpret_cast<std::uintptr_t>(raw);
     } else {
         const std::size_t request = alloc_bytes + kBigAllocationSentinel;
@@ -793,7 +797,7 @@ Element* sub_6760710(VecBase* self, Element* where, Element* value) {
         AllocFn allocate = reinterpret_cast<AllocFn>(allocator->table->f08);
         void* raw = allocate(object, request);
         if (raw == nullptr)
-            sub_9bc830(request, where_offset, new_capacity, old_capacity);
+            sub_9bc830(request);
         const std::uintptr_t aligned =
             (reinterpret_cast<std::uintptr_t>(raw) + kBigAllocationSentinel) & kAlignmentMask;
         *reinterpret_cast<void**>(aligned - 8) = raw;

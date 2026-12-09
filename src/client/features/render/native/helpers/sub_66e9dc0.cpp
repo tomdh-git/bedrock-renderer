@@ -5,8 +5,8 @@
 
 // The single call in the function is `0x66e9e73  call 0xE869FF0` with
 // rcx = &dest->f50 and rdx = &r14->f08. sub_e869ff0 is an already-lifted game
-// function; call it through its native symbol (the testing DLL sends it to
-// the game).
+// function; invoke it through the native Boundary so the test harness sends it
+// to the game.
 #if 0
 0x66e9e73  call 0xE869FF0
 #endif
@@ -29,21 +29,16 @@ namespace {
     }
 } // namespace
 
-// Field-copy callee (already lifted): copies 0x78 bytes dst<-src and returns dst.
-// Declared here (not via its own header, which redefines LIFT_FN) so the registry
-// line below expands with Lift.h's LIFT_FN. extern "C" symbol name is sub_e869ff0.
-namespace native::d3d12 {
-struct MoveStruct;
-extern "C" MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src);
-}
+// Boundary callee: sub_e869ff0 (already-lifted field-copy function, native symbol)
+static native::Boundary<native::d3d12::MoveStruct*, native::d3d12::MoveStruct*, const native::d3d12::MoveStruct*> sub_e869ff0_b{"sub_e869ff0"};
 
 sub_66e9dc0_r9* sub_66e9dc0(sub_66e9dc0_r9* dest,
                             sub_66e9dc0_rsi* b,
                             sub_66e9dc0_rdi* c,
                             sub_66e9dc0_rbx* d,
-                            sub_66e9dc0_rax* a,
+                            sub_66e9dc0_r14* r14,
                             sub_66e9dc0_dblsrc* ds,
-                            sub_66e9dc0_r14* r14) {
+                            sub_66e9dc0_rax* a) {
     // 0x66e9dc0..0x66e9df6: basic block 0 (prologue, a = [rbp+0x60])
     if (a->f08 != nullptr) {
         addref(a->f08);
@@ -65,7 +60,7 @@ sub_66e9dc0_r9* sub_66e9dc0(sub_66e9dc0_r9* dest,
     dest->f48 = r14->f00;
     // 0x66e9e73  call 0xE869FF0       -> sub_e869ff0(&dest->f50, &r14->f08)
     // 0x66e9e78  nop
-    native::Boundary<native::d3d12::MoveStruct*, native::d3d12::MoveStruct*, const native::d3d12::MoveStruct*>{"sub_e869ff0"}(
+    sub_e869ff0_b(
         reinterpret_cast<native::d3d12::MoveStruct*>(&dest->f50),
         reinterpret_cast<const native::d3d12::MoveStruct*>(&r14->f08));
     dest->fC8 = r14->f80;

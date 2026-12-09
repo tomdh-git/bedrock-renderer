@@ -48,10 +48,10 @@ namespace native {
 void* sub_e935700(void* rcx, void* rdx);
 void* sub_a77be0(void* rcx, void* rdx);
 void* sub_1771500(void* rcx, void* rdx, void* r8);
-void sub_9bc830(uintptr_t size);
-void sub_e938cb0(void* rcx);
-void sub_e935740(void* rcx);
-void sub_e938d70(void* rcx);
+void* sub_9bc830(uintptr_t size);
+void* sub_e938cb0(void* rcx);
+void* sub_e935740(void* rcx);
+void* sub_e938d70(void* rcx);
 void sub_75720(void);
 } // namespace native
 

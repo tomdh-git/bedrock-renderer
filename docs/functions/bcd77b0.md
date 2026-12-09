@@ -346,3 +346,17 @@ offset and `sizeof(SubBcd77b0ChunkC02State) == 0x78`. The step function is
 `jump_taken` + `jump_target` and returns to the dispatcher, sets `returned`, or hands
 control to another entry fragment (`Bcda539` falls into `Bcda53e`; the two throw/fail
 fragments fall into `Bcda586` if their noreturn calls were ever to return).
+## Chunk state (unit c01)
+
+SubBcd77b0ChunkC01State (declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.h) carries the live register/frame state the chunk step function works on. It is 0x78 bytes and pinned by static_asserts on every field offset.
+
+| field | offset | meaning |
+|---|---|---|
+| rbp | +0x00 | frame base; frame = [rbp-0x80 .. rbp+0xF87] || rax | +0x08 | scratch / return value || rbx | +0x10 | scratch / string base || rcx | +0x18 | arg 0 / scratch || rdx | +0x20 | arg 1 / scratch || rsi | +0x28 | scratch / string dest || rdi | +0x30 | scratch / object ptr || r8 | +0x38 | arg 2 / scratch || r9 | +0x40 | arg 3 / scratch || r12 | +0x48 | arg 0 / vector base || r13 | +0x50 | loop base / scratch || r14 | +0x58 | string object / scratch || r15 | +0x60 | FNV prime 0x100000001B3 / size || jump_taken | +0x68 | a jmp left the chunk || returned | +0x69 | epilogue executed ret || jump_target | +0x70 | target RVA of the outgoing jmp |
+The step function is sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State&); it returns true when the chunk completed (jump_taken or returned). Jumps whose target lies outside [0xbcd8fac, 0xbcda2a5) set jump_taken+jump_target and return; in-chunk jumps are gotos to the matching loc_* label.
+
+## Reversed source (complete) - unit c01
+
+Chunk c01 of sub_bcd77b0 covers range [0xbcd8fac, 0xbcda2a5). It is translated instruction-for-instruction into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.cpp as the static step function sub_bcd77b0_chunk_c01_step. Every instruction lies inside a cited // 0xA..0xB range; every call is quoted verbatim as a plain line inside the #if 0 block. Calls in range: sub_eec6de0 (0xbcd8fc3, 0xbcd9d57), sub_56c9570 (0xbcd8ff1), sub_e935700 (0xbcd9036, 0xbcd907b, 0xbcd90c0, 0xbcd9142, 0xbcd91a4, 0xbcd9230, 0xbcd9275, 0xbcd9b3e, 0xbcd9cec, 0xbcd9dcd, 0xbcd9e59, 0xbcd9eb5, 0xbcd9efa, 0xbcd9f3f, 0xbcda034, 0xbcda079), vendor slot call qword ptr [0xF99FFA0] (0xbcd90e5, 0xbcd91cd, 0xbcd91e3, 0xbcd93db, 0xbcd9667, 0xbcd970a, 0xbcd9730, 0xbcd97bb, 0xbcd97e7, 0xbcd9932, 0xbcd9973, 0xbcd9ad3, 0xbcd9aeb, 0xbcd9e08, 0xbcd9f64), sub_56c9740 (0xbcd90fd, 0xbcd91ad), sub_76a8a0 (0xbcd94e1), sub_568c640 (0xbcd9c93), sub_9d6d0 (0xbcd9d37), sub_eec6de0 (0xbcd9d57), sub_9bc830 (0xbcda162, 0xbcda172, 0xbcda182, 0xbcda192, 0xbcda1a0, 0xbcda1ae, 0xbcda1be, 0xbcda1cf), sub_e938cb0 (0xbcda1e1), sub_79580 (0xbcda1fd). Indirect calls through [0xF99FFA0] load the real target into rax from a vtable slot first (never sub_eea6040 itself). Out-of-chunk exits: 0xbcda16d/0xbcda17d/0xbcda18d/0xbcda19d/0xbcda1ab/0xbcda1bb/0xbcda1cc (alloc-retry entries), 0xBCD7CE0, 0xBCD85FE, 0xBCD93EE, 0xBCD967A, 0xBCD8E0B, fail-fast 0xbcda53e/0xbcda558/0xbcda580/0xbcda565, and the switch-table dispatch at 0xbcd9c4e (table 0xF44C1B0). The chunk ends by jumping to chunk c02 at 0xbcda2a5.
+static_assert present in sub_bcd77b0_chunk_c01.h (sizeof(SubBcd77b0ChunkC01State) == 0x78 plus per-field offset asserts).
+LIFT_FN(sub_bcd77b0_chunk_c01, ...) registered in the .cpp.

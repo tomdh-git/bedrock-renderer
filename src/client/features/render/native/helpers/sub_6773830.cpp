@@ -2,6 +2,9 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6773830.h"
 
+// sub_5aba5c0 is exposed as native::ThreadLocalObject_get (per its lifted header).
+namespace native { void* ThreadLocalObject_get(void* self); }
+
 
 namespace native::helpers {
 
@@ -73,20 +76,30 @@ static inline std::uint8_t allocThunkCall(void* obj) {
 }
 
 struct alignas(16) StackFrame {
-    std::uint8_t data[0x100];
+    std::uint8_t data[0x200];
 };
 
 uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
-                      void* p5, void* p6, void* p7, void* p8) {
+                      void* p5, void* p6, void* p7, void* p8, void* p9) {
+    (void)p5; (void)p6; (void)p7; (void)p8;
+
     StackFrame frame;
     std::uint8_t* rbp = frame.data + 0x80;
     std::memset(rbp - 0x50, 0, 0xC0);
     *reinterpret_cast<std::uint64_t*>(rbp + 0x78) = 0xFFFFFFFFFFFFFFFEull;
 
+    // [rbp+0xD0..0xF0] are the 5th-9th stack parameters (entry-RSP + 0x28..0x48;
+    // five pushes precede the frame lea, so rbp = entry-RSP - 0xA8).
+    void* s5 = p5;   // [rbp+0xD0]
+    void* s6 = p6;   // [rbp+0xD8]
+    void* s7 = p7;   // [rbp+0xE0]
+    void* s8 = p8;   // [rbp+0xE8]
+    void* s9 = p9;   // [rbp+0xF0]
+
     void* rdi = a4;
     void* rbx = a3;
     void* r14 = a2;
-    void* rax = sub_5aba5c0(self);
+    void* rax = native::ThreadLocalObject_get(self);
     sub_6773830_rcx* fs = reinterpret_cast<sub_6773830_rcx*>(rax);
     // Pre-declare all variables used in goto-labeled blocks (C++ forbids jumping over declarations)
     sub_6773830_r8* rbxObj_ad = nullptr;
@@ -111,8 +124,6 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     std::uint32_t count = 0, count2 = 0, count3 = 0, count4 = 0, count5 = 0;
     std::uint32_t count6 = 0, count7 = 0, count8 = 0, count9 = 0, count10 = 0;
     std::uint32_t count11 = 0, count12 = 0;
-
-    std::uint8_t tagBuf_974[0xC8];
 
     // 0x6773830..0x677397d: basic block 0
     // 0x6773830  push rbp
@@ -207,7 +218,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     sub_675fb30(reinterpret_cast<char*>(rax) + 0x648, rbx);
 
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
-    rbx = p5;
+    rbx = s5;
 
     count2 = fs->f650 - fs->f648;
     count2 = (count2 >> 3) * 0xFFFF8E39 - 1;
@@ -227,21 +238,20 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     rbxObj_ad = reinterpret_cast<sub_6773830_r8*>(rbx);
     dstObj_ad = reinterpret_cast<sub_6773830_r9*>(rdi);
     dstObj_ad->f0[0] = reinterpret_cast<uintptr_t>(rbxObj_ad->f0);
-    dstObj_ad->f0[1] = 0;
-    sub_e869ff0(reinterpret_cast<char*>(dst) + 8, reinterpret_cast<char*>(rbx) + 8);
+    sub_e869ff0(reinterpret_cast<char*>(rdi) + 8, reinterpret_cast<char*>(rbx) + 8);
     dstObj_ad->f80 = rbxObj_ad->f80;
     rbxObj_ad->f80 = nullptr;
-    fs->f770 = reinterpret_cast<char*>(dst) + 0x88;
+    fs->f770 = reinterpret_cast<char*>(rdi) + 0x88;
     goto L_0x67739ca;
     L_0x67739b7:
-    sub_6760710(reinterpret_cast<char*>(rax) + 0x768, dst, rbx);
+    sub_6760710(reinterpret_cast<char*>(rax) + 0x768, rdi, rbx);
     goto L_0x67739ca;
     L_0x67739ca:
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
     count4 = static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(fs->f770)) - fs->f768;
     count4 = (count4 >> 3) * 0xFFFFF0F1 - 1;
     *reinterpret_cast<std::uint16_t*>(rbp - 0x2E) = static_cast<std::uint16_t>(count4);
-    rdi2 = p6;
+    rdi2 = s6;
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
 
     rdx = fs->f758;
@@ -274,15 +284,15 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     *reinterpret_cast<std::uint16_t*>(rbp - 0x2C) = static_cast<std::uint16_t>(count5);
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
 
-    rdi3 = p7;
+    rdi3 = s7;
     rdx2 = fs->f8a8;
     if (rdx2 == fs->f8b0) goto L_0x6773b17;
     L_0x6773b07:
-    *reinterpret_cast<std::uint16_t*>(rdx2) = val_637;
+    *reinterpret_cast<std::uint16_t*>(rdx2) = *reinterpret_cast<std::uint16_t*>(rdi3);
     fs->f8a8 = reinterpret_cast<char*>(rdx2) + 2;
     goto L_0x6773b27;
     L_0x6773b17:
-    sub_1ef6f90(reinterpret_cast<char*>(rax) + 0x8A0, rdi3);
+    sub_1ef6f90(reinterpret_cast<char*>(rax) + 0x8A0, reinterpret_cast<void*>(fs->f758), rdi3);
     goto L_0x6773b27;
     L_0x6773b27:
 
@@ -330,7 +340,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f6e0 = reinterpret_cast<char*>(rdx6) + 1;
     goto L_0x6773b96;
     L_0x6773b89:;
-    sub_6760e60(reinterpret_cast<char*>(fs) + 0x6D8, nullptr);
+    sub_6760e60(reinterpret_cast<char*>(fs) + 0x6D8, rdx6);
     goto L_0x6773b96;
 
     // 0x6773b96..0x6773bf2: basic block 12
@@ -369,7 +379,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f200 = reinterpret_cast<char*>(rdx7) + 1;
     goto L_0x6773c0b;
     L_0x6773bfe:;
-    sub_6760e60(reinterpret_cast<char*>(fs) + 0x1F8, nullptr);
+    sub_6760e60(reinterpret_cast<char*>(fs) + 0x1F8, rdx7);
     goto L_0x6773c0b;
 
     // 0x6773c0b..0x6773c6e: basic block 15
@@ -398,7 +408,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     // -> if *(ret@6773856+0x698) != *(ret@6773856+0x6A0) goto L_0x6773c6e
     L_0x6773c0b:;
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
-    rdi4 = *reinterpret_cast<void**>(rbp + 0xE8);
+    rdi4 = s8;
     *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x80ull;
     count8 = ~fs->f1f8 + static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(fs->f200));
     *reinterpret_cast<std::uint16_t*>(rbp + 0x46) = static_cast<std::uint16_t>(count8);
@@ -419,7 +429,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     // 0x6773c8d  nop
     // -> if fallthrough goto L_0x6773c8e
     L_0x6773c7e:;
-    sub_1ef6f90(reinterpret_cast<char*>(fs) + 0x690, rdi4);
+    sub_1ef6f90(reinterpret_cast<char*>(fs) + 0x690, reinterpret_cast<void*>(fs->f698), rdi4);
     goto L_0x6773c8e;
 
     // 0x6773c8e..0x6773cec: basic block 18
@@ -460,7 +470,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f2f0 = reinterpret_cast<char*>(rdx6) + 1;
     goto L_0x6773d05;
     L_0x6773cf8:;
-    sub_6760e60(reinterpret_cast<char*>(fs) + 0x2E8, nullptr);
+    sub_6760e60(reinterpret_cast<char*>(fs) + 0x2E8, rdx6);
     goto L_0x6773d05;
 
     // 0x6773d05..0x6773d60: basic block 21
@@ -488,7 +498,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     // -> if *(ret@6773856+0x680) != *(ret@6773856+0x688) goto L_0x6773d60
     L_0x6773d05:;
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
-    rdi4 = *reinterpret_cast<void**>(rbp + 0xF0);
+    rdi4 = s9;
     count10 = ~fs->f2e8 + static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(fs->f2f0));
     *reinterpret_cast<std::uint16_t*>(rbp + 0x32) = static_cast<std::uint16_t>(count10);
     *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
@@ -503,7 +513,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f680 = reinterpret_cast<char*>(fs->f680) + 0xC;
     goto L_0x6773d96;
     L_0x6773d86:;
-    sub_1770a70(reinterpret_cast<char*>(fs) + 0x678, rdi4);
+    sub_1770a70(reinterpret_cast<char*>(fs) + 0x678, reinterpret_cast<void*>(fs->f680), rdi4);
     goto L_0x6773d96;
 
     // 0x6773d96..0x6773e01: basic block 24
@@ -546,7 +556,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f830 = reinterpret_cast<char*>(rdx6) + 1;
     goto L_0x6773e1a;
     L_0x6773e0d:;
-    sub_6760e60(reinterpret_cast<char*>(fs) + 0x828, nullptr);
+    sub_6760e60(reinterpret_cast<char*>(fs) + 0x828, rdx6);
     goto L_0x6773e1a;
 
     // 0x6773e1a..0x6773e6e: basic block 27
@@ -562,7 +572,7 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f3f8 = reinterpret_cast<uintptr_t>(reinterpret_cast<char*>(rdx6) + 1);
     goto L_0x6773e8a;
     L_0x6773e7a:;
-    sub_6760e60(reinterpret_cast<char*>(fs) + 0x3F0, nullptr);
+    sub_6760e60(reinterpret_cast<char*>(fs) + 0x3F0, rdx6);
     goto L_0x6773e8a;
 
     // 0x6773e8a..0x6773ee6: basic block 30
@@ -580,15 +590,17 @@ uintptr_t sub_6773830(void* self, void* a2, void* a3, void* a4,
     fs->f8 = reinterpret_cast<char*>(fs->f8) + 0xC8;
     goto L_0x6773f12;
     L_0x6773f02:;
-    sub_5aba6d0(reinterpret_cast<char*>(rbp) - 0x58, fs, rax2);
+    sub_5aba6d0(fs, rax2, reinterpret_cast<char*>(rbp) - 0x58);
     goto L_0x6773f12;
 
     // 0x6773f12..0x6773f39: basic block 33 (epilogue)
     L_0x6773f12:;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = allocThunkCall(gameData<void*>(0x1233E1B0));
+    std::uintptr_t retval = reinterpret_cast<std::uintptr_t>(
+        allocThunkFn()(gameData<void*>(0x1233E1B0), 0x4A));
+    *reinterpret_cast<std::uint8_t*>(rbp + 0x77) = static_cast<std::uint8_t>(retval);
 
     // Return value: the function returns rax which was set earlier
-    return reinterpret_cast<uintptr_t>(fs);
+    return retval;
 }
 
 } // namespace native::helpers

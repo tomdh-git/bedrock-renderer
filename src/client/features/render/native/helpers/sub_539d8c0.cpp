@@ -32,35 +32,34 @@ uintptr_t sub_539d8c0(void* self, sub_539d8c0_a1* a1, sub_539d8c0_a2* a2, sub_53
     if (r14 == 0) goto L_0x539db47;
 
     // 0x539d92f..0x539da52: block 1
+    // NOTE: per game, r12=[rsp+0x128] (=out2 dest) qword+float, r13=[rsp+0x120] (=out dest) u32x3
     sub_5c5a8b0(r14, reinterpret_cast<void*>(&stk.scratch_double), self);
     {
         std::uint64_t bits = *reinterpret_cast<const std::uint64_t*>(&stk.scratch_double);
-        xmm0 = _mm_cvtepi32_ps(_mm_set_epi64x(0, static_cast<std::int64_t>(bits)));  // movsd + cvtdq2ps: upper dwords are 0
+        xmm0 = _mm_cvtepi32_ps(_mm_set_epi64x(0, static_cast<std::int64_t>(bits)));
     }
     xmm11 = _mm_add_ss(_mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)stk.scratch_uint), _mm_load_ss(&a1->time_delta));
     xmm12 = _mm_add_ps(_mm_castpd_ps(_mm_load_sd(&a1->pos_x)), xmm0);
     sub_5c59cd0(r14, reinterpret_cast<void*>(&stk.scratch_double), self);
-    xmm9 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)stk.scratch_uint);
+    xmm9 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)stk.scratch_uint);   // re-read after sub_5c59cd0
     xmm6 = _mm_load_ss(&a1->time_delta);
-    xmm7_d = _mm_load_sd(&a1->pos_x);
+    xmm10_d = _mm_load_sd(reinterpret_cast<const double*>(&stk.scratch_double));
+    xmm7_d = _mm_load_sd(reinterpret_cast<const double*>(&a1->pos_x));
     xmm8 = sub_eec75a0(_mm_castpd_ps(xmm7_d));
     xmm0 = _mm_shuffle_ps(_mm_castpd_ps(xmm7_d), _mm_castpd_ps(xmm7_d), 0x55);
     xmm0 = sub_eec75a0(xmm0);
     xmm8 = _mm_unpacklo_ps(xmm8, xmm0);
-    stk.f20_lo = _mm_cvtsi128_si64(_mm_cvttps_epi32(xmm8));  // movlps [rsp+0x20], xmm0 after cvttps2dq
-    xmm0 = xmm6;
-    xmm0 = sub_eec75a0(xmm0);
+    stk.f20_lo = _mm_cvtsi128_si64(_mm_cvttps_epi32(xmm8));
+    xmm0 = sub_eec75a0(xmm6);
     eax = _mm_cvtt_ss2si(xmm0);
     stk.f20_hi = (std::uint64_t)(std::uint32_t)eax;
-    xmm10_d = _mm_load_sd(&stk.scratch_double);  // saved before sub_5c5a430 rewrites scratch (used at 0x539db34)
     sub_5c5a430(r14, reinterpret_cast<void*>(&stk.scratch_double), self, reinterpret_cast<__m128i*>(&stk.f20_lo));
-    stk.pad0x3c[0] = 0x00; stk.pad0x3c[1] = 0x00; stk.pad0x3c[2] = 0x80; stk.pad0x3c[3] = 0xff;  // pad_f = -inf so max(pad_f, min_w) == min_w (unchanged)
     xmm0 = _mm_load_ps(reinterpret_cast<const float*>(&stk.scratch_double));
     xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>(a2));
-    xmm2 = _mm_shuffle_ps(xmm0, xmm1, 0x23);   // [pad_f, d0f0, min_z, min_x]
-    xmm3 = _mm_shuffle_ps(xmm1, xmm2, 0x24);   // [min_x, min_y, pad_f, pad_f]
-    xmm2 = _mm_shuffle_ps(xmm1, xmm0, 0x23);   // [min_w, min_x, su_f, d0f0]
-    xmm4 = _mm_shuffle_ps(xmm0, xmm2, 0x24);   // [d0f0, d0f1, min_w, min_w]
+    xmm2 = _mm_shuffle_ps(xmm0, xmm1, 0x23);
+    xmm3 = _mm_shuffle_ps(xmm1, xmm2, 0x24);
+    xmm2 = _mm_shuffle_ps(xmm1, xmm0, 0x23);
+    xmm4 = _mm_shuffle_ps(xmm0, xmm2, 0x24);
     xmm3 = _mm_cmplt_ps(xmm3, xmm4);
     xmm1 = _mm_and_ps(xmm1, xmm3);
     xmm3 = _mm_andnot_ps(xmm3, xmm0);
@@ -70,8 +69,12 @@ uintptr_t sub_539d8c0(void* self, sub_539d8c0_a1* a1, sub_539d8c0_a2* a2, sub_53
     xmm1_d = _mm_load_sd(reinterpret_cast<const double*>(&a2->bounds_max_x));
     xmm4 = _mm_max_ps(_mm_castpd_ps(xmm1_d), _mm_castpd_ps(xmm0_d));
     _mm_store_sd(reinterpret_cast<double*>(&a2->bounds_max_x), _mm_castps_pd(xmm4));
-    *reinterpret_cast<std::uint64_t*>(out) = _mm_cvtsi128_si64(_mm_castps_si128(xmm12));  // movlps [r12], xmm12
-    _mm_store_ss(&out->result_val, xmm11);
+    // writes go to out2 (param 5 = r13) qword+float and out (param 6 = r12) is u32... wait swap
+    // per game: r13=[rsp+0x120]=param5 = u32 trio dest = out2; r12=[rsp+0x128]=param6 = qword+float dest = out
+    // but header calls param5='out', param6='out2'. So game's 'out'(qword+float) = header's out2 (param6), game's 'out2'(u32 trio) = header's out (param5).
+    // Write qword+float to out2 (header param6), u32 trio to out (header param5).
+    *reinterpret_cast<std::uint64_t*>(out2) = _mm_cvtsi128_si64(_mm_castps_si128(xmm12));
+    _mm_store_ss(reinterpret_cast<float*>(reinterpret_cast<char*>(out2) + 8), xmm11);
     ret_5c5a100 = sub_5c5a100(r14, self);
     al = (uint8_t)ret_5c5a100;
     cl = (uint8_t)(ret_5c5a100 - 2);
@@ -86,10 +89,10 @@ uintptr_t sub_539d8c0(void* self, sub_539d8c0_a1* a1, sub_539d8c0_a2* a2, sub_53
     ecx = _mm_cvtt_ss2si(xmm1);
     a3->coord_z = (std::uint32_t)ecx;
     xmm0 = _mm_sub_ss(_mm_load_ss(&a2->bounds_max_y), _mm_load_ss(&a2->bounds_min_z));
-    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)out2->val_z);
+    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)*reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(out) + 8));
     xmm1 = _mm_add_ss(xmm1, xmm0);
     ecx = _mm_cvtt_ss2si(xmm1);
-    out2->val_z = (std::uint32_t)ecx;
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(out) + 8) = (std::uint32_t)ecx;
     if (al != 4) goto L_0x539db27;
     goto L_0x539db2f;
 
@@ -101,10 +104,10 @@ L_0x539daa9:
     ecx = _mm_cvtt_ss2si(xmm1);
     a3->coord_y = (std::uint32_t)ecx;
     xmm0 = _mm_sub_ss(_mm_load_ss(&a2->bounds_max_x), _mm_load_ss(&a2->bounds_min_y));
-    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)out2->val_y);
+    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)*reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(out) + 4));
     xmm1 = _mm_add_ss(xmm1, xmm0);
     ecx = _mm_cvtt_ss2si(xmm1);
-    out2->val_y = (std::uint32_t)ecx;
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(out) + 4) = (std::uint32_t)ecx;
     if (al != 0) goto L_0x539db47;
     goto L_0x539db2f;
 
@@ -116,26 +119,25 @@ L_0x539daeb:
     ecx = _mm_cvtt_ss2si(xmm1);
     a3->coord_x = (std::uint32_t)ecx;
     xmm0 = _mm_sub_ss(_mm_load_ss(&a2->bounds_min_w), _mm_load_ss(&a2->bounds_min_x));
-    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)out2->val_x);
+    xmm1 = _mm_cvtsi32_ss(_mm_set_ss(0.0f), (int32_t)*reinterpret_cast<std::uint32_t*>(out));
     xmm1 = _mm_add_ss(xmm1, xmm0);
     ecx = _mm_cvtt_ss2si(xmm1);
-    out2->val_x = (std::uint32_t)ecx;
+    *reinterpret_cast<std::uint32_t*>(out) = (std::uint32_t)ecx;
     if (al == 4) goto L_0x539db2f;
 
 L_0x539db27:
-    // 0x539db27..0x539db2f: block 8
     if (al != 2) goto L_0x539db47;
 
 L_0x539db2f:
     // 0x539db2f..0x539db47: block 9
     xmm6 = _mm_add_ss(xmm6, xmm9);
-    xmm0 = _mm_cvtepi32_ps(_mm_castpd_si128(xmm10_d));  // xmm10 = movsd [rsp+0x30] taken before sub_5c5a430
+    xmm0 = _mm_cvtepi32_ps(_mm_castpd_si128(xmm10_d));
     xmm7 = _mm_add_ps(_mm_castpd_ps(xmm7_d), xmm0);
-    *reinterpret_cast<std::uint64_t*>(out) = _mm_cvtsi128_si64(_mm_castps_si128(xmm7));  // movlps [r12], xmm7
-    _mm_store_ss(&out->result_val, xmm6);
+    *reinterpret_cast<std::uint64_t*>(out2) = _mm_cvtsi128_si64(_mm_castps_si128(xmm7));
+    _mm_store_ss(reinterpret_cast<float*>(reinterpret_cast<char*>(out2) + 8), xmm6);
 
 L_0x539db47:
-    // 0x539db47..0x539dba1: block 10/11 (epilogue)
+    // 0x539db47..0x539dba1: epilogue
     return native::gameData<uintptr_t>(0x1230A0C0);
 }
 

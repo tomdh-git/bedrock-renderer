@@ -53,8 +53,8 @@ LIFT_FN(sub_4df8370, "sub_4df8370", 0x4df8370, sub_4df8370, nullptr);
 
 // Callee declarations (ABI set up by the listing; exact signatures are [open]).
 // Lift-set callees are C++ functions in namespace native::helpers (declared in their headers).
-void sub_bb68930(void* a, void* b);
-void* sub_eec6de0(void* dst, const void* src, size_t len);
+void* sub_bb68930(void* self, void* a1);
+void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
 // Boundary / unknown callees (extern "C" as declared by the scaffold).
 extern "C" void sub_da490(uintptr_t rcx, uint32_t edx, uint32_t r8, const char* r9);
 extern "C" std::size_t sub_eec7570(const char* str);
@@ -80,7 +80,6 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     r8 = reinterpret_cast<uintptr_t>(a3);
     r15 = static_cast<uint32_t>(a4);
     rbx = rdi + 0x268;   // 0x4df839f lea rbx,[rcx+0x268]
-
     auto* A0 = reinterpret_cast<sub_4df8370_rcx*>(rdi);
     auto* A1 = reinterpret_cast<sub_4df8370_rdx*>(rsi);
 
@@ -95,6 +94,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     void* savedC8 = nullptr;    // [rbp+0xC8]
     uint8_t bbe = 0;            // [rbp+0xBE]
     uint8_t bbf = 0;            // [rbp+0xBF]
+    OutputLength ol{};          // [rbp+0xBE] uint16_t out-length from sub_4df6e80
     void* d0 = nullptr;         // [rbp+0xD0]
     void* d8 = nullptr;         // [rbp+0xD8]
     uintptr_t fe0 = 0;          // [rbp+0xE0]
@@ -166,12 +166,10 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     *reinterpret_cast<uint64_t*>(scratch + 0x18) = r12;   // count+cap qword store: count=0, cap=7
     count = 0;
     cap = 7;
-    rdx = reinterpret_cast<uintptr_t>(&bbe);
-    rcx = rdi;
-    OutputLength ol;
-    sub_4df6e80(reinterpret_cast<StringObject*>(rcx), &ol);
-    bbe = static_cast<uint8_t>(ol.length);       // movzx r9d, byte ptr [rbp+0xBE]  (low byte of uint16_t)
-    bbf = static_cast<uint8_t>(ol.length >> 8);   // [rbp+0xBF] high byte of the uint16_t out->length
+    // sub_4df6e80(self, &ol): writes a uint16_t at [rbp+0xBE]; bbe = low byte, bbf = high byte.
+    sub_4df6e80(reinterpret_cast<StringObject*>(rdi), &ol);
+    bbe = static_cast<std::uint8_t>(ol.length & 0xFFu);
+    bbf = static_cast<std::uint8_t>((ol.length >> 8) & 0xFFu);
     r9 = bbe;
     if (r9 != 3) goto L_0x4df845d;
     goto L_0x4df844a;
@@ -223,8 +221,9 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     d0 = reinterpret_cast<void*>(rdi);
     rax = reinterpret_cast<uintptr_t>(&d0);
     // mov [rsp+0x20],rax (spill, not modeled)
-    // mov cl,1 (low byte of rcx = 1, upper bytes preserved from rdi)
-    rcx = (rdi & ~0xFFULL) | 1ULL;
+    // mov cl,1 (low byte of rcx = 1; upper bytes are whatever sub_4df6e80 left in rcx,
+    // which for the zero-memory path is 0, so rcx = 1 here)
+    rcx = 1ULL;
     sub_da490(rcx, 3, 0x1A, gstr(0xF515B67));
     rax = reinterpret_cast<uintptr_t>(gstr(0xF5602EE));
     *reinterpret_cast<uint64_t*>(scratch + 0) = rax;
@@ -286,6 +285,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8558  mov eax,1 ; 0x4df855d  test r13b,r13b ; 0x4df8560  js short 0x4DF857D
     L_0x4df8558:;
     eax = 1;
+    rax = (uintptr_t)eax;        // mov eax,1 zero-extends into rax, used at block 17
     if (static_cast<int8_t>(r13) < 0) goto L_0x4df857d;
     goto L_0x4df8562;
 
@@ -293,6 +293,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8562  mov eax,2 ; 0x4df8567  test r13d,0x10000 ; 0x4df856e  jne short 0x4DF857D
     L_0x4df8562:;
     eax = 2;
+    rax = (uintptr_t)eax;        // mov eax,2 zero-extends into rax, used at block 17
     if ((r13 & 0x10000u) != 0) goto L_0x4df857d;
     goto L_0x4df8570;
 
@@ -492,13 +493,13 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df8713  and r15b,r14b ; 0x4df8716  cmp r15b,1
     // 0x4df871a  mov r14,[rbp+0xC0] ; 0x4df8721  jne short 0x4DF8761
     L_0x4df8713:;
-    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     {
         uint8_t t15 = static_cast<uint8_t>(r15);
-        uint8_t t14 = static_cast<uint8_t>(r14);
+        uint8_t t14 = static_cast<uint8_t>(r14);  // old r14b, before mov r14,[rbp+0xC0]
         t15 &= t14;
         if (t15 != 1) goto L_0x4df8761;
     }
+    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     goto L_0x4df8723;
 
     // 0x4df8723..0x4df8739: basic block 32
@@ -945,11 +946,11 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
 
 
     // 0x4df8b1c..0x4df8b2e: basic block 67
-    // 0x4df8b1c  movzx eax,byte ptr [rdi+0x368]
+    // 0x4df8b1c  movzx eax,byte ptr [rdi+0x368]   (rdi may have been rebased to self+0xF0 / f100 in blocks 6/9)
     // 0x4df8b23  movaps xmm0,[rbp-0x50] ; 0x4df8b27  movups [rbx],xmm0
     // 0x4df8b2a  cmp al,1 ; 0x4df8b2c  jne short 0x4DF8B5E
     L_0x4df8b1c:;
-    eax = A0->f368;
+    al = *reinterpret_cast<uint8_t*>(rdi + 0x368);
     *reinterpret_cast<uint64_t*>(rbx + 0) = *reinterpret_cast<const uint64_t*>(scratch + 0);
     *reinterpret_cast<uint64_t*>(rbx + 8) = *reinterpret_cast<const uint64_t*>(scratch + 8);
     if (al != 1) goto L_0x4df8b5e;
@@ -1015,14 +1016,14 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     goto L_0x4df8bb3;
 
     // 0x4df8bb3..0x4df8bd7: basic block 73
-    // 0x4df8bb3  mov rax,[rbp+0xB0] ; 0x4df8bba  mov [rdi+0x370],al
+    // 0x4df8bb3  mov rax,[rbp+0xB0] ; 0x4df8bba  mov [rdi+0x370],al   (rdi may be rebased)
     // 0x4df8bc0  movups xmm0,[rbx] ; 0x4df8bc3  movups [rsi],xmm0
     // 0x4df8bc6  lea rax,[rsi+0x20] ; 0x4df8bca  mov [rsi+0x10],rax
     // 0x4df8bce  mov [rsi+0x18],r12 ; 0x4df8bd2  cmp rsi,rbx
     // 0x4df8bd5  je short 0x4DF8C0D
     L_0x4df8bb3:;
     rax = savedB0;
-    A0->f370 = static_cast<uint8_t>(rax);
+    *reinterpret_cast<uint8_t*>(rdi + 0x370) = static_cast<uint8_t>(rax);
     *reinterpret_cast<uint64_t*>(rsi + 0) = *reinterpret_cast<const uint64_t*>(rbx + 0);
     *reinterpret_cast<uint64_t*>(rsi + 8) = *reinterpret_cast<const uint64_t*>(rbx + 8);
     rax = rsi + 0x20;
