@@ -2,16 +2,14 @@
 DONE
 
 ## FILES
-- src/client/features/render/native/helpers/sub_c29a1d0.h
-- src/client/features/render/native/helpers/sub_c29a1d0.cpp
+src/client/features/render/native/helpers/sub_c29a1d0.h
+src/client/features/render/native/helpers/sub_c29a1d0.cpp
+docs/functions/c29a1d0.md
 
 ## LIFTCHECK
-cppsyntax OK; liftcheck OK; GATE OK on `python tools/ctx/gate.py 0xc29a1d0`.
+GATE OK 0xC29A1D0
 
 ## UNRESOLVED CALL
 none
-
-## Reversed source (complete)
-The lift lives in src/client/features/render/native/helpers/sub_c29a1d0.cpp with its offsetof static_assert layout checks in src/client/features/render/native/helpers/sub_c29a1d0.h.
 
 CLOSES? YES

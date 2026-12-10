@@ -1,9 +1,6 @@
-// LIFT 0x6634db0 size 0x1f63 1.26.62.01 sub_6634db0
+// LIFT 0x6634db0 size 0x1f63 1.26.62.01 BgfxFrameBuilder::endFrame
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 
@@ -28,7 +25,7 @@ static constexpr std::ptrdiff_t kSavedRbp    = 0x720;
 static constexpr std::ptrdiff_t kRetAddr     = 0x728;
 static constexpr std::ptrdiff_t kStackArgs   = 0x750;  // a5 at +0x750, a6 at +0x758, etc.
 
-// Argument save slots (Chunk 1 state)
+// Argument save slots
 static constexpr std::ptrdiff_t kArgA1       = 0x4B8;  // a1 (rcx) - output BgfxFrameBuilder*
 static constexpr std::ptrdiff_t kArgA2       = 0x4E0;  // a2 (dl)  - byte
 static constexpr std::ptrdiff_t kArgA13      = 0x790;  // a13 (stack) - const float* (4 floats)
@@ -42,6 +39,11 @@ static constexpr std::ptrdiff_t kArgA5       = 0x750;  // a5 (stack) - 0x40 byte
 static constexpr std::ptrdiff_t kArgA6       = 0x758;  // a6 (stack) - 0x40 bytes
 static constexpr std::ptrdiff_t kArgA7       = 0x760;  // a7 (stack) - 0x40 bytes
 static constexpr std::ptrdiff_t kArgA8       = 0x768;  // a8 (stack) - 0x40 bytes
+static constexpr std::ptrdiff_t kArgA11      = 0x780;  // a11 (stack) - bool
+static constexpr std::ptrdiff_t kArgA12      = 0x788;  // a12 (stack) - int
+static constexpr std::ptrdiff_t kArgA17      = 0x7B0;  // a17 (stack) - const int*
+static constexpr std::ptrdiff_t kArgA19      = 0x7C0;  // a19 (stack) - const void*
+static constexpr std::ptrdiff_t kArgA20      = 0x7C8;  // a20 (stack) - const void*
 
 // Local slots (rbp-relative)
 static constexpr std::ptrdiff_t kLocalOut1       = -0x10;   // 0x18 bytes - first BC56990 output
@@ -66,6 +68,14 @@ static constexpr std::ptrdiff_t kLocalVec638     = 0x638;   // 0x18 bytes - per-
 static constexpr std::ptrdiff_t kLocalVec650     = 0x650;   // byte - per-element vector owner flag
 static constexpr std::ptrdiff_t kLocalOutVec     = 0x680;   // 0x18 bytes - output item vector (begin/curr/end)
 static constexpr std::ptrdiff_t kLocalOutVecCap  = 0x690;   // 8 bytes - output vector capacity end
+static constexpr std::ptrdiff_t kLocalThrowStg2  = 0x4E8;   // alias for throw object stage 2
+static constexpr std::ptrdiff_t kLocalDesc460    = 0x460;   // 0x28 bytes - a19 descriptor copy
+static constexpr std::ptrdiff_t kLocalVec308End  = 0x318;   // 8 bytes - vec308 end pointer
+static constexpr std::ptrdiff_t kLocalVec638End  = 0x648;   // 8 bytes - vec638 end pointer
+static constexpr std::ptrdiff_t kLocalVec638Cap  = 0x658;   // 8 bytes - vec638 capacity
+static constexpr std::ptrdiff_t kLocalVec430     = 0x430;   // 0x18 bytes - nested vector for a19
+static constexpr std::ptrdiff_t kLocalVec440     = 0x440;   // 8 bytes - vec430 current
+static constexpr std::ptrdiff_t kLocalVec448     = 0x448;   // byte - vec430 owner flag
 
 // Data references (RIP-relative addresses from the exe)
 static constexpr std::uintptr_t kDataEf40d58   = 0xEF40D58;
@@ -96,7 +106,7 @@ static constexpr std::uintptr_t kCallee6758fc0 = 0x6758FC0;
 static constexpr std::uintptr_t kCallee5667860 = 0x5667860;
 static constexpr std::uintptr_t kCallee56b7980 = 0x56B7980;
 
-// Layout assertions on frame offsets (not on ChunkStateC00 which has alignment padding)
+// Layout assertions on frame offsets
 static_assert(kSavedXmm9 == 0x6D0);
 static_assert(kSavedXmm8 == 0x6C0);
 static_assert(kSavedXmm7 == 0x6B0);
@@ -121,51 +131,13 @@ static_assert(kLocalVec650 == 0x650);
 static_assert(kLocalOutVec == 0x680);
 static_assert(kLocalOutVecCap == 0x690);
 
-// Chunk 1 state structure (live values at 0x6635385 merge point)
-// Uses uint64_t for XMM registers to avoid alignment issues in struct
-struct ChunkStateC00 {
-    std::uintptr_t rbp;        // +0x00 frame base
-    std::uintptr_t rsp;        // +0x08 stack pointer
-    std::uintptr_t rdi;        // +0x10 saved a3 (arg3)
-    std::uintptr_t rbx;        // +0x18 a14 (arg14)
-    std::uintptr_t r15;        // +0x20 &staging (rbp+0x600)
-    std::uint64_t xmm6_lo;     // +0x28 a16 (float, in xmm6 low dword) - low 64 bits
-    std::uint64_t xmm6_hi;     // +0x30 high 64 bits
-    std::uint64_t xmm7_lo;     // +0x38 zero (pxor) - low 64 bits
-    std::uint64_t xmm7_hi;     // +0x40 high 64 bits
-    std::uint64_t xmm8_lo;     // +0x48 [0xEF3F050] constant - low 64 bits
-    std::uint64_t xmm8_hi;     // +0x50 high 64 bits
-    std::uint64_t xmm9_lo;     // +0x58 [0xF0C8C90] constant - low 64 bits
-    std::uint64_t xmm9_hi;     // +0x60 high 64 bits
-    std::uintptr_t rsi;        // +0x68 loop index
-    std::uintptr_t r12;        // +0x70 loop limit (element count)
-    std::uintptr_t r13;        // +0x78 capacity related
-    std::uintptr_t r14;        // +0x80 loop cursor
-};
-static_assert(sizeof(ChunkStateC00) == 0x88, "ChunkStateC00 layout");
-static_assert(offsetof(ChunkStateC00, rbp) == 0x00);
-static_assert(offsetof(ChunkStateC00, rsp) == 0x08);
-static_assert(offsetof(ChunkStateC00, rdi) == 0x10);
-static_assert(offsetof(ChunkStateC00, rbx) == 0x18);
-static_assert(offsetof(ChunkStateC00, r15) == 0x20);
-static_assert(offsetof(ChunkStateC00, xmm6_lo) == 0x28);
-static_assert(offsetof(ChunkStateC00, xmm6_hi) == 0x30);
-static_assert(offsetof(ChunkStateC00, xmm7_lo) == 0x38);
-static_assert(offsetof(ChunkStateC00, xmm7_hi) == 0x40);
-static_assert(offsetof(ChunkStateC00, xmm8_lo) == 0x48);
-static_assert(offsetof(ChunkStateC00, xmm8_hi) == 0x50);
-static_assert(offsetof(ChunkStateC00, xmm9_lo) == 0x58);
-static_assert(offsetof(ChunkStateC00, xmm9_hi) == 0x60);
-static_assert(offsetof(ChunkStateC00, rsi) == 0x68);
-static_assert(offsetof(ChunkStateC00, r12) == 0x70);
-static_assert(offsetof(ChunkStateC00, r13) == 0x78);
-static_assert(offsetof(ChunkStateC00, r14) == 0x80);
-
 // Forward declarations for callees (lift set)
 void sub_bc56990(void* rcx, void* rdx, void* r8, void* r9, void* rsp20, void* rsp28, void* rsp30, void* rsp38, uint8_t rsp40);
-void sub_bc55fb0(void* rcx, void* rdx, void* r8, void* r9, uint32_t rsp20, void* rsp28, void* rsp30, void* rsp38, void* rsp40, void* rsp48);
+void sub_bc55fb0(void* rcx, void* rdx, void* r8, void* r9,
+                 uint32_t rsp20, uint32_t rsp28, void* rsp30,
+                 uint8_t rsp38, void* rsp40, void* rsp48);
 void sub_bc56610(void* rcx, void* rdx, void* r8, void* r9, void* rsp20, void* rsp28, void* rsp30, void* rsp38, void* rsp40, void* rsp48, void* rsp50, void* rsp58, void* rsp60);
-void sub_e935700();
+void sub_e935700(void* ptr, std::uint64_t size);
 void sub_9bc830(int ecx);
 void sub_1a2800();
 void sub_75740();
@@ -175,12 +147,11 @@ void sub_6758fc0(void* rcx);
 void sub_5667860(void* rcx, void* rdx);
 void sub_56b7980(void* rcx);
 
-// Chunk 1 entry point
-void step_c00_entry(ChunkStateC00& state,
-                    void* a1, uint8_t a2, const void* a3, const double* a4,
-                    const void* a5, const void* a6, const void* a7, const void* a8,
-                    float a9, bool a10, bool a11, int a12, const float* a13,
-                    const void* a14, uint8_t a15, float a16, const int* a17,
-                    const void* a18, const void* a19, const void* a20);
+// Signature (x64 Microsoft ABI, first four in registers, a5..a20 on the stack in that order)
+void sub_6634db0(void* a1, uint8_t a2, const void* a3, const double* a4,
+                 const void* a5, const void* a6, const void* a7, const void* a8,
+                 float a9, bool a10, bool a11, int a12, const float* a13,
+                 const void* a14, uint8_t a15, float a16, const int* a17,
+                 const void* a18, const void* a19, const void* a20);
 
 } // namespace native

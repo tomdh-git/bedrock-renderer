@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 // Chunk 3/6 of sub_e84e210 (RendererContextD3D12 RTX slot 64): the second
 // record page walk, 0xe84ff63..0xe851763.

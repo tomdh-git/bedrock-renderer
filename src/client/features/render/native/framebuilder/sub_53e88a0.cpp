@@ -1,10 +1,6 @@
 // LIFT 0x53e88a0 size 0xd6c 1.26.62.01 sub_53e88a0
 #include "client/features/render/native/framebuilder/sub_53e88a0.h"
 
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 extern "C" {
 void sub_e943178(std::uintptr_t lock_addr);

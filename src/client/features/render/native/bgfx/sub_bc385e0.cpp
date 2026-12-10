@@ -5,7 +5,6 @@
 #include "client/features/render/native/passes/sub_5669770.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstring>
 
 namespace {
 

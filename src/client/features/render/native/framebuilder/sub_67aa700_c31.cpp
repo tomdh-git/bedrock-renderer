@@ -2,8 +2,6 @@
 // CHUNK 0x67AC974..0x67ACB1C
 
 #include "sub_67aa700_c31.h"
-#include <intrin.h> // _InterlockedDecrement
-#include <xmmintrin.h> // __m128
 
 namespace native {
 

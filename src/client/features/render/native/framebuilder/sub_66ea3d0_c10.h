@@ -2,7 +2,6 @@
 
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder (chunk c10: 0x66ee122..0x66ef308)
 
-#include <cstdint>
 
 namespace native {
 

@@ -2,12 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_31f83d0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
-#include <cstring>
-#include <cstdlib>
 
 namespace native::helpers {
 

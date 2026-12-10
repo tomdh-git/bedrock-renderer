@@ -1,8 +1,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0_chunk_c49
 #pragma once
 
-#include <cstdint>
-#include <immintrin.h>
 
 /// Chunk state for sub_bb4c2e0 range 0xbb5aa54..0xbb5c23a (chunk 50 of 101).
 /// All stack slots are accessed via [rbp+offset]; rbp is the parent frame base.

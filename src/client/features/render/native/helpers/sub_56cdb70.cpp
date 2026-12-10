@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56cdb70.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 
 // Boundary callees called directly by address from this lift. Declared with C
 // linkage at global scope so the linker can forward each `sub_<hex rva>` name

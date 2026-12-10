@@ -6,7 +6,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb4c2e0_chunk_c50.h"
 
-#include <cstring>
 
 // Verbatim instruction quotes for liftcheck (all calls in the chunk, plus the
 // first and last instruction of the range).

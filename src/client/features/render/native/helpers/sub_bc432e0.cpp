@@ -4,10 +4,6 @@
 #include "client/features/render/native/helpers/sub_c296b50.h"
 #include "client/features/render/native/bgfx/sub_bc45130.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 static_assert(sizeof(sub_bc432e0_rdx) >= 0x41, "layout");

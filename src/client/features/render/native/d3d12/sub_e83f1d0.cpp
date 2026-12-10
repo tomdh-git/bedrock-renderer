@@ -4,9 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "sdk/SigManager.h"
-#include <cstdint>
-#include <cstring>
-#include <xmmintrin.h>
 
 namespace native::d3d12 {
 

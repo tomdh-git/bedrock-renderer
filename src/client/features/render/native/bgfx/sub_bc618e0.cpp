@@ -1,8 +1,6 @@
 // LIFT 0xbc618e0 size 0x535 1.26.62.01 compute item + frame parameter blocks
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc618e0.h"
-#include <intrin.h>
-#include <emmintrin.h>
 
 // 0xbc60f10 is already lifted (native::commitSideTable, sub_bc60f10.h). The
 // differential testbed links this one translation unit and resolves callees by

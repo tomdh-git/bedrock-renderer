@@ -8,8 +8,6 @@
 // Live-in state at 0x66ed500 is documented in docs/functions/66ea3d0.md
 // section "Chunk state (c09)".
 
-#include <cstddef>
-#include <cstdint>
 
 // d3d12/sub_e869ff0.h ends with a placeholder `#define LIFT_FN(...)`.
 // Lift.h is force-included by the build (and cppsyntax.py), so including the

@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_e83d340.h"
 #include "client/features/render/native/helpers/sub_e812ea0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <atomic>
 
 namespace native::helpers {
 

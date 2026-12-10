@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc9c990.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Forward declarations of callees (signatures matched to call setup in the listing).
 extern "C" std::uintptr_t sub_6760450(void*, void*);

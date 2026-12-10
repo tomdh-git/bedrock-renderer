@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_568cb30.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

@@ -1,6 +1,5 @@
 // LIFT 0xe9002e0 size 0xc3a 1.26.62.01 task list dispatch
 
-#include <cstdint>
 #include "client/features/render/native/dragon/sub_e9002e0.h"
 #include "client/features/render/native/helpers/sub_c27ed70.h"
 #include "client/features/render/rewrite/RewriteRegistry.h"

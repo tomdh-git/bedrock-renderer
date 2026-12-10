@@ -3,8 +3,6 @@
 // LIFT 0xe84e210 chunk c04 0xe852f63..0xe854210
 // RendererContextD3D12::RTX_slot_64 loop body part 4 (iterations 5-10 + transition to final loop)
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

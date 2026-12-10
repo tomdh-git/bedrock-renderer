@@ -7,8 +7,6 @@
 // 'Chunk state -- C03' and 'Reversed source (complete) -- chunk 4').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66b2de0_c03.h"
-#include <cstring>
-#include <intrin.h>
 
 #if 0
 // Verbatim instruction quotes for liftcheck --range 0x66b2de0 0x66b53ca 0x66b6b4c.

@@ -12,10 +12,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6646a89_c03.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

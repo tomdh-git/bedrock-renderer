@@ -2,9 +2,6 @@
 // CHUNK 0x67aa7cd..0x67aa937
 
 #include "sub_67aa700_c01.h"
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 

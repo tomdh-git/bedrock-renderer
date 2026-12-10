@@ -1,6 +1,4 @@
 // LIFT 0x6689f60 size 0x19f 1.26.62.01 sub_6689f60
-#include <cstdint>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6689f60.h"

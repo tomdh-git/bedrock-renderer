@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <atomic>
 
 static_assert(sizeof(std::uintptr_t) == 8, "sub_bcac8b0: uintptr_t is 8 bytes on x64");
 

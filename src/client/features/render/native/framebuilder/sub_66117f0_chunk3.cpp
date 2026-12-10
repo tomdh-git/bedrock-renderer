@@ -3,7 +3,6 @@
 // Live state: rbp rsi rdi rbx r12 r13 r14 r15 xmm6-15 [rbp+0x800..0x9A0] args@[rbp+0x860,0x898] frame=0xA78
 
 #include "sub_66117f0_chunk3.h"
-#include <intrin.h>
 
 namespace native {
 

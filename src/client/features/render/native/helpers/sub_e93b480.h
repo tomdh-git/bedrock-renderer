@@ -15,8 +15,6 @@
 // It reads no struct fields and writes no memory; the layout constants below are the
 // x64 ABI, the argument/return types and the two global addresses it touches.
 
-#include <cstddef>
-#include <cstdint>
 
 struct SubE93b480CpuFeatures {
     std::uint32_t features;   // +0x00, dword read at 0x1230A11C (bit 0x20 AVX2, bit 0x04 SSE2)

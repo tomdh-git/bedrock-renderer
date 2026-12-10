@@ -2,17 +2,13 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_ab49c0.h"
 
-#include <cstdint>
-#include <cstring>
-#include <xmmintrin.h>
-#include <emmintrin.h>
 
 namespace native::helpers {
 
 static_assert(sizeof(sub_ab49c0_rcx) >= 0x40, "layout");
 static_assert(sizeof(sub_ab49c0_rdx) >= 0x40, "layout");
 
-void sub_ab49c0(sub_ab49c0_rcx* out, const sub_ab49c0_rdx* in) {
+__declspec(noinline) void sub_ab49c0(sub_ab49c0_rcx* out, const sub_ab49c0_rdx* in) {
     const float* p = reinterpret_cast<const float*>(in);
 
     auto ld = [](float v) { return _mm_set_ss(v); };

@@ -5,8 +5,6 @@
 // (docs/functions/6634db0.md sections 'Chunk state' and 'Reversed source (complete) -- Chunk 3/4').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6634db0_chunk_c02.h"
-#include <cstring>
-#include <immintrin.h>
 
 #if 0
 // Verbatim instruction quotes for liftcheck --range 0x6634db0 0x66361c0 0x6636c16.

@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2ad210.h"
 
-#include <cstdint>
-#include <cstddef>
 
 extern "C" void sub_e943170(void*);
 extern "C" void sub_e935700(void*, std::uint64_t);

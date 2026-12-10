@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_6638020_rcx {

@@ -1,6 +1,4 @@
 // LIFT 0xe86fb90 size 0x19f 1.26.62.01 sub_e86fb90
-#include <cstring>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e86fb90.h"
 #include "client/features/render/native/helpers/sub_e327b30.h"

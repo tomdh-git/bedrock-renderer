@@ -2,8 +2,6 @@
 // Layout constants for sub_6722cb0 "RenderChunkFogAlpha" (draw-builder, framebuilder), range [0x6722cb0, 0x672a464), size 0x77b4.
 // Chunk 50/207 (unit c49): 0x6725bed..0x6725c04 (0x55 bytes, 5 instructions, 1 call).
 // Frame: 0x998-byte frame below entry rsp; rbp = rsp + 0x80 after the prologue; [rbp+0x568] is the value Element.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6760710.h"

@@ -5,10 +5,6 @@
 #include "client/features/render/native/helpers/sub_bc73770.h"
 #include "client/features/render/native/helpers/sub_ebce390.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" float sub_ebcd6f0(float x);
 

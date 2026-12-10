@@ -1,7 +1,5 @@
 // LIFT 0x56a06a0 size 0x4b94 1.26.62.01 SkyProbeDeferredShading_DoDeferredShading
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native::passes::sky_probe_deferred_shading {
 

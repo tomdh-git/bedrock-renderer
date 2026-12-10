@@ -6,8 +6,6 @@
 // 'Reversed source (complete) -- Chunk 3/6').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66b2de0_c02.h"
-#include <cstring>
-#include <intrin.h>
 
 #if 0
 // Verbatim instruction quotes for liftcheck --range 0x66b2de0 0x66b4855 0x66b53ca.

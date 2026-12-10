@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_1751bf0.h"
 
-#include <intrin.h>
 
 namespace native {
 // sub_eec6de0 is in the lift set (namespace native); forward-declared here so

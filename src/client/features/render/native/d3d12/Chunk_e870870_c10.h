@@ -9,8 +9,6 @@
 // preserved across the chunk (untouched); only rcx is written.
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c10).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

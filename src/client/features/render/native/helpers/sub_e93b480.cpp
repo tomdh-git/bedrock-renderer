@@ -1,7 +1,6 @@
 // LIFT 0xe93b480 size 0x6 1.26.62.01 sub_e93b480
 #include "sub_e93b480.h"
 
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

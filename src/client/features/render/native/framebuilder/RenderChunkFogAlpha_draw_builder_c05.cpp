@@ -4,8 +4,6 @@
 
 #include "RenderChunkFogAlpha_draw_builder_c05.h"
 
-#include <cstring>
-#include <cstdint>
 
 // native::imageBase() declared in header
 

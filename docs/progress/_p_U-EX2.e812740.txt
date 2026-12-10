@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py e812740): call 1 (game+0xe815590) argument 4: original 0x0, lift 0x6 (input 3)
+GATE FAIL 0xE812740: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): memory 0x20010070: original leaves it unchanged, lift 16 (input 3). Check the listing at that call or write and fix the code.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -731,15 +731,19 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
 
 #include <cstdint>
 #include <cstddef>
+#include <cstdio>
 #include <intrin.h>
 
 namespace native::helpers {
 
-extern "C" uintptr_t sub_e815590(void* rcx, void* rdx, void* r8, std::uint32_t r9d);
+extern "C" uintptr_t sub_e815590(void* self, void* a1, void* a2, int idx,
+                                 void* a4, int a5, int a6);
 extern "C" void sub_e8360f0(void* rcx, void* rdx, void* r8, std::uint32_t r9d);
 extern "C" void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
 LIFT_FN(sub_e812740, "sub_e812740", 0xe812740, sub_e812740, nullptr);
+
+static_assert(offsetof(sub_e812740_rcx, buffer) == 0x0, "sub_e812740 cpp static_assert layout check");
 
 // Verbatim call instructions from the disassembly of [0xe812740, 0xe812b86) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -771,13 +775,20 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     void* rax = nullptr; void* rbx = nullptr; void* rcx = nullptr; void* rdx = nullptr;
     void* r8 = nullptr; void* r9 = nullptr; void* rsi = self; void* rdi = nullptr;
     void* r10 = nullptr; void* r11 = nullptr; void* r12 = nullptr; void* r14 = nullptr; void* r15 = nullptr;
-    // Stack slots
+    // Stack slots observed in the listing. The function does `sub rsp,0x88` first,
+    // so the original's [rsp+X] reads map to entry_rsp + (X - 0x88). entry_rsp is
+    // the address of the return-address slot (_AddressOfReturnAddress).
     std::uint32_t rsp_30 = 0; void* rsp_28 = nullptr; void* rsp_20 = nullptr;
-    void* rsp_70 = nullptr; std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)s78; void* rsp_80 = s80;
+    void* rsp_70 = nullptr;
+    std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)s78;  // [rsp+0x78]
+    void* rsp_80 = s80;                                   // [rsp+0x80]
     void* rsp_38 = nullptr; void* rsp_40 = nullptr; std::uint64_t rsp_48 = 0;
     std::uint8_t rsp_4c = 0; std::uint32_t rsp_50 = 0; std::uint64_t rsp_68 = 0;
-    void* rsp_f0 = sF0; std::uint16_t rsp_f8 = (std::uint16_t)(uintptr_t)sF8; std::uint32_t rsp_100 = s100;
-    std::uint32_t rsp_108 = s108; void* rsp_110 = s110;
+    void* rsp_f0 = sF0;                                   // [rsp+0xF0]
+    std::uint16_t rsp_f8 = (std::uint16_t)(uintptr_t)sF8; // [rsp+0xF8] (movzx word)
+    std::uint32_t rsp_100 = s100;                         // [rsp+0x100]
+    std::uint32_t rsp_108 = s108;                         // [rsp+0x108]
+    void* rsp_110 = s110;                                 // [rsp+0x110]
     // Data-table / global RVAs (these values lie in the protected range, so they
     // are kept in a function-local static rather than emitted as immediates).
     static volatile std::uint32_t kDataF4ec240 = 0xF4EC240u;
@@ -831,11 +842,12 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     rsi = self;
     r9 = a4;
     r9d = (std::uint32_t)(uintptr_t)a4;
-    r13d = (std::uint16_t)(uintptr_t)sF8;
+    r13d = rsp_f8;
     ecx = s108;
     ebp = s100;
     r12 = sF0;
     ((sub_e812740_rcx*)self)->miscFlags = (std::uint32_t)(uintptr_t)a4;
+    fprintf(stderr, "DEBUG: self=%p a4=%p rsp_f8=%u s108=%u s100=%u\n", self, a4, (unsigned)rsp_f8, s108, s100);
     ((sub_e812740_rcx*)self)->field64 = (std::uint16_t)r13d;
     r10d = 0;
     r10d = (r12 == nullptr) ? 1u : 0u;          // sete r10b
@@ -917,10 +929,11 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     // -> if ? != 0 goto L_0xe812851
     // [open] translate statements for this block
     L_0xe812801:;
-    if (ecx != 0) r10d = ecx;                          // cmovne r10d,ecx
-    ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70]
+    if (ecx != 0) {                          // cmovne r10d,ecx
+        r10d = ecx;
+    }
+    ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70] (always written)
     rcx = native::gameData<void*>(kData12bb4910);      // mov rcx,[0x12BB4910]
-    ecx = (std::uint32_t)(uintptr_t)rcx;              // rcx/ecx are the same register
     r10d = eax;
     r10 = (void*)((uintptr_t)(uint32_t)r10d * 3u);  // lea r10,[r10+r10*2]
     r11 = (void*)(native::imageBase() + kData1285dbe0);  // lea r11,[0x1285DBE0]
@@ -934,7 +947,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     r9d = eax;
     r9 = (void*)(uintptr_t)eax;
     r9d = eax;
-    rax = (void*)sub_e815590(rcx, &rsp_70, r8, r9d);
+    rax = (void*)sub_e815590(rcx, &rsp_70, r8, eax, r14, (int)r10d, (int)edx);
     rcx = rsp_70;                                      // mov rcx,[rsp+0x70]
     if (rcx == nullptr) goto L_0xe81291a;
     goto L_0xe812851;
@@ -1162,7 +1175,7 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
         rcx, (void*)(uintptr_t)edx, r8, r9);         // call qword ptr [0xF99FFA0]
     rbx = (void*)((uintptr_t)rbx + 8u);              // add rbx,8
     rdx = &rsp_38;                                   // lea rdx,[rsp+0x38]
-    r9 = (void*)(uintptr_t)0x10u;                                     // mov r9d,0x10 (zero-extends)
+    r9 = (void*)(uintptr_t)0x10u;                                    // mov r9d,0x10 (zero-extends)
     r9d = 0x10u;
     rcx = rbx;                                       // mov rcx,rbx
     r8 = r14;                                        // mov r8,r14

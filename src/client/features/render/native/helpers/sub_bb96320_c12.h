@@ -1,9 +1,6 @@
 // CHUNK 0xbba7e82..0xbba9672
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native::helpers {
 
@@ -179,7 +176,7 @@ static_assert(kOff_B8C + sizeof(std::uint32_t) <= kSub_bb96320_frame_size,
 extern "C" void sub_e935700(void* rcx, void* rdx, void* r8);
 extern "C" void sub_a78940(void* rcx, void* rdx, std::uint64_t r8, std::uint32_t r9d);
 extern "C" void sub_eec6de0(void* rcx, void* rdx, void* r8);
-extern "C" void sub_56894c0(void* rcx, void* rdx);
+extern "C" void* sub_56894c0(void* rcx, void* rdx);
 extern "C" void* sub_e93b480(void* rcx, void* rdx, std::uint32_t r8d);
 extern "C" void sub_5689800(void* rcx, void* rdx, void* r8);
 extern "C" void sub_655cea0(void* rcx);

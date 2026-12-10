@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_bc04620.h"
 #include "client/features/render/native/helpers/sub_56c9fc0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
-#include <cstdint>
-#include <cstring>
-#include <cstdlib>
 
 namespace native::helpers {
 static_assert(offsetof(sub_bc04620_rcx, f0) == 0x0, "layout");

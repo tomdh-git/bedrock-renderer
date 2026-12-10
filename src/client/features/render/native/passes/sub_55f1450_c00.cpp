@@ -2,8 +2,6 @@
 // CHUNK 0x55f1450..0x55f2be2
 
 #include "sub_55f1450_c00.h"
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace passes {

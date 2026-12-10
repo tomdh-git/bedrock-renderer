@@ -3,8 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e83ec70.h"
 #include "client/features/render/native/d3d12/RendererContextD3D12_resetSlot60.h"
 
-#include <cstdint>
-#include <cstring>
 
 // Both settings helpers are lifted in the set (helpers/sub_ed36950.cpp and
 // helpers/sub_ed369b0.cpp). Declared here instead of including their headers,

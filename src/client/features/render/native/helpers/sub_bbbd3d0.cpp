@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bbbd3d0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 // Lifted callee sub_e935700 is declared by its own header as a one-argument tail jump.

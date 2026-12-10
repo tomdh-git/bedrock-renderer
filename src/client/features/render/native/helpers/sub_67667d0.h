@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -9,11 +7,11 @@ namespace native::helpers {
 // come straight from the instruction operands; field NAMES and MEANINGS are [open].
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (first argument, "this"/context) [proven base, [open] name/meaning]
 // The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
 // observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// alignment padding, so sizeof is a lower bound, not an exact size.
+
+// Struct for base register rcx (first argument, "this"/context) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_67667d0_rcx {
     void* pData;   // +0x00: void* R - pointer to item array buffer (vtable-call slot(s) slot 0,1,4,5,6)
@@ -65,15 +63,13 @@ struct sub_67667d0_rbx {
 #pragma pack(pop)
 
 // Struct for base register rdi (points to item array base, 32-byte stride elements) [proven base, [open] name/meaning]
+// Fields at 0x10/0x18/0x1C compared against current-element values; 0x20/0x28/0x30/0x38/0x3C read from current element.
 #pragma pack(push, 1)
 struct sub_67667d0_rdi {
     void* vtable[2];        // +0x00: void*[2] R/W - vtable pointers for element
-    std::uint8_t byte10;    // +0x10: std::uint8_t R - flags/type byte
-    std::uint8_t pad0x11[0x7]; // +0x11..+0x17 padding
-    std::uint8_t byte18;    // +0x18: std::uint8_t R - flags/type byte
-    std::uint8_t pad0x19[0x3]; // +0x19..+0x1b padding
-    std::uint8_t byte1c;    // +0x1c: std::uint8_t R - flags/type byte
-    std::uint8_t pad0x1d[0x3]; // +0x1d..+0x1f padding
+    std::uint64_t u64_10;   // +0x10: std::uint64_t R - compared with r15 (current element's u64_30)
+    std::uint32_t u32_18;   // +0x18: std::uint32_t R - compared with ebp (current element's u32_38)
+    std::uint32_t u32_1c;   // +0x1c: std::uint32_t R - compared with r12d (current element's u32_3c)
     void* ptr20;            // +0x20: void* R - pointer to next/related data
     void* ptr28;            // +0x28: void* R - pointer to next/related data
     std::uint64_t u64_30;   // +0x30: std::uint64_t R - size/counter
@@ -159,9 +155,9 @@ static_assert(offsetof(sub_67667d0_rbx, payload) == 0x10, "sub_0x67667d0 rbx+0x1
 static_assert(sizeof(sub_67667d0_rbx) >= 0x20, "sub_0x67667d0 rbx sizeof lower bound");
 
 static_assert(offsetof(sub_67667d0_rdi, vtable) == 0x0, "sub_0x67667d0 rdi+0x0 field");
-static_assert(offsetof(sub_67667d0_rdi, byte10) == 0x10, "sub_0x67667d0 rdi+0x10 field");
-static_assert(offsetof(sub_67667d0_rdi, byte18) == 0x18, "sub_0x67667d0 rdi+0x18 field");
-static_assert(offsetof(sub_67667d0_rdi, byte1c) == 0x1c, "sub_0x67667d0 rdi+0x1c field");
+static_assert(offsetof(sub_67667d0_rdi, u64_10) == 0x10, "sub_0x67667d0 rdi+0x10 field");
+static_assert(offsetof(sub_67667d0_rdi, u32_18) == 0x18, "sub_0x67667d0 rdi+0x18 field");
+static_assert(offsetof(sub_67667d0_rdi, u32_1c) == 0x1c, "sub_0x67667d0 rdi+0x1c field");
 static_assert(offsetof(sub_67667d0_rdi, ptr20) == 0x20, "sub_0x67667d0 rdi+0x20 field");
 static_assert(offsetof(sub_67667d0_rdi, ptr28) == 0x28, "sub_0x67667d0 rdi+0x28 field");
 static_assert(offsetof(sub_67667d0_rdi, u64_30) == 0x30, "sub_0x67667d0 rdi+0x30 field");
@@ -212,16 +208,16 @@ static_assert(sizeof(sub_67667d0_rsp) >= 0x190, "sub_0x67667d0 rsp sizeof lower 
 
 // External function declarations (callees)
 // sub_6767380: rcx=heap, rdx=startIndex, r8=count, r9=newElement (4 args); returns int64 in rax
-extern "C" std::int64_t sub_6767380(void*, std::int64_t, std::int64_t, void*);
-// sub_67675d0: rcx, rdx, r8 (3 args only) - returns void
-extern "C" void sub_67675d0(void*, void*, void*);
-
+std::int64_t sub_6767380(void*, std::int64_t, std::int64_t, void*);
+// sub_67675d0: rcx, rdx, r8, r9 (4 args; r9 is a leftover value read by callee)
+// Declared locally in the .cpp to avoid conflicting with sub_67675d0.h's 3-param declaration.
 // Release thunk at [vtable+8] - called via guarded indirect call
 using ReleaseFn = void(*)(void*);
 
 // Signature (x64 Microsoft ABI) - exact argument and return types from disassembly:
-// rcx = a0 (context), rdx = a1 (source), r8 = a2 (count/limit), r9 = a3 (leftover register value)
+// rcx = a0 (context), rdx = a1 (source), r8 = a2 (count/limit), r9 = a3 (passed to sub_67675d0)
+// r9 is never read by this function but is preserved and passed to sub_67675d0 which reads it
 // Returns uintptr_t (rax)
-uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3);
+uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, std::int64_t a3);
 
 } // namespace native::helpers

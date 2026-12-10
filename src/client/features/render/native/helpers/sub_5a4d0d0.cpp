@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_5a4d0d0.h"
 #include "client/features/render/native/helpers/sub_3c75f0.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 extern "C" void sub_78ed0();

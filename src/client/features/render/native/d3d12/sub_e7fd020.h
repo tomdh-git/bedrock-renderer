@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native { void sub_ebce390(void* dst, void* src, std::uint32_t count); }
 namespace native::d3d12 {

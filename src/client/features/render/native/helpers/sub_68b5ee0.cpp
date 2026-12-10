@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_68b5ee0.h"
 #include "client/features/render/native/helpers/sub_eec75a0.h"
-#include <atomic>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 namespace native::helpers {
 extern "C" void sub_9bc830(std::uint32_t);
 extern "C" void sub_32cb4a0(void*,void*,void*,void*,std::uint64_t,std::uint64_t,std::uint64_t,std::uint64_t);

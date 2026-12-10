@@ -1,132 +1,116 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
 // Typed state layout(s) for sub_56c5950, reverse-engineered from the disassembly
-// of [0x56c5950, 0x56c5d71), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are reviewed.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. reviewed field meanings.
+// of [0x56c5950, 0x56c5d71), Minecraft Windows 1.26.62.01. Offsets, widths and
+// signedness are read straight from the instruction operands; every struct is
+// packed so each declared field sits exactly at its observed offset. The real
+// objects may carry compiler-inserted padding, so sizeof is a lower bound.
 
-// Struct for base register rdx (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is the a1/source object: f0 is its vtable pointer.
 #pragma pack(push, 1)
-struct sub_56c5950_rdx {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x56c59bb:R, 0x56c5a50:R)
-};
-#pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is the a2/graph object: f0/f10/f18 are vtable/pointer fields, f40 is its base chain pointer.
-#pragma pack(push, 1)
+struct sub_56c5950_rdx { void* f0; };
 struct sub_56c5950_r8 {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x56c59a8:R, 0x56c59ea:R, 0x56c5a4a:R, 0x56c5a84:R)
-    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
-    void* f10;   // // +0x10: void* R  (R/W cited: 0x56c59a4:R, 0x56c5a91:R)
-    void* f18;   // // +0x18: void* R  (R/W cited: 0x56c59a0:R, 0x56c5a95:R)
-    std::uint8_t pad0x20[0x8];   // +0x20..+0x27 padding (no observed access)
-    std::uint8_t f28;   // // +0x28: std::uint8_t R  (R/W cited: 0x56c5aa2:R)
-    std::uint8_t pad0x29[0x17];   // +0x29..+0x3f padding (no observed access)
-    void* f40;   // // +0x40: void* R  (R/W cited: 0x56c597c:R)
+    void* f0;
+    std::uint8_t pad0x08[0x8];
+    void* f10;
+    void* f18;
+    std::uint8_t pad0x20[0x8];
+    std::uint8_t f28;
+    std::uint8_t pad0x29[0x17];
+    void* f40;
 };
-#pragma pack(pop)
-
-// Struct for base register r9 (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is the result/descriptor object being built: f0 control ptr, f8 refcount, f10 range [begin,end],
-// f18 capacity qword, f20 count/size qword.
-#pragma pack(push, 1)
 struct sub_56c5950_r9 {
-    void* f0;   // // +0x00: void* R/W  (R/W cited: 0x56c5b10:R, 0x56c5c85:W, 0x56c5cb3:R, 0x56c5d39:W)
-    std::uint8_t f8;   // // +0x08: std::uint8_t W  (R/W cited: 0x56c5c8c:W, 0x56c5d40:W)
-    std::uint8_t pad0x09[0x7];   // +0x09..+0x0f padding (no observed access)
-    std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] W  (R/W cited: 0x56c5c93:W, 0x56c5d0d:W, 0x56c5d47:W)
-    // // +0x18: std::uint8_t W  (R/W cited: 0x56c5d11:W, 0x56c5d2b:W)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint64_t f20;   // // +0x20: std::uint64_t W  (R/W cited: 0x56c5c98:W, 0x56c5d19:W, 0x56c5d4c:W)
+    void* f0;
+    std::uint8_t f8;
+    std::uint8_t pad0x09[0x7];
+    std::uint64_t f10[2];
+    std::uint64_t f20;
 };
-#pragma pack(pop)
-
-// Struct for base register r13 (dereferenced in this function) [proven base, reviewed name/meaning]
-// This holds the output node/begin pointer (f0) and an 8-byte payload slot (f8).
-#pragma pack(push, 1)
 struct sub_56c5950_r13 {
-    void* f0;   // // +0x00: void* R/W  (R/W cited: 0x56c5acc:W, 0x56c5baa:R, 0x56c5bc9:R, 0x56c5bd8:R, 0x56c5bdc:R, 0x56c5bf7:R, 0x56c5cd5:R, 0x56c5ce7:R)
-    void* f8[2];   // // +0x08: void*[2] R/RW/W  (R/W cited: 0x56c5ad4:W, 0x56c5bd1:RW, 0x56c5bfb:R, 0x56c5cfd:R)
+    void* f0;
+    void* f8[2];
 };
-#pragma pack(pop)
-
-// Struct for base register rax (dereferenced in this function) [proven base, reviewed name/meaning]
-// Used as a temporary node object: f0 vtable, f8 destructor slot.
-#pragma pack(push, 1)
 struct sub_56c5950_rax {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x56c5a09:R, 0x56c5a1a:R, 0x56c5ce4:R, 0x56c5cfa:R)
-    void* f8;   // // +0x08: void* R/RW  (R/W cited: 0x56c5a2f:R, 0x56c5cdd:RW)
-    std::uint8_t pad0x10[0x8a0];   // +0x10..+0x8af padding (no observed access)
-    void* f8b0;   // // +0x8b0: void* R  (R/W cited: 0x56c5b28:R)
+    void* f0;
+    void* f8;
+    std::uint8_t pad0x10[0x8a0];
+    void* f8b0;
 };
-#pragma pack(pop)
-
-// Struct for base register rbp (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is the stack frame image: f8 is the frame pointer passed to callees, f0/a0 hold saved
-// pointers, f10/f18 temp values, f20/f28 output metadata pointers, f30 frame cookie (-2).
-#pragma pack(push, 1)
 struct sub_56c5950_rbp {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R/W  (R/W cited: 0x56c5aaa:W, 0x56c5ade:R)
-    void* f8;   // // +0x08: void* R/W  (R/W cited: 0x56c5a80:R, 0x56c5a9c:W, 0x56c5b24:R)
-    std::uint64_t f10;   // // +0x10: std::uint64_t R/W  (R/W cited: 0x56c5bdf:W, 0x56c5bec:R, 0x56c5c08:R)
-    std::uint64_t f18;   // // +0x18: std::uint64_t R/W  (R/W cited: 0x56c5987:W, 0x56c5c7d:R, 0x56c5d31:R)
-    void* f20;   // // +0x20: void* R/W  (R/W cited: 0x56c5a5c:W, 0x56c5c81:R, 0x56c5d35:R)
-    void* f28;   // // +0x28: void* R/W  (R/W cited: 0x56c59c1:W, 0x56c5a53:W, 0x56c5ba6:R, 0x56c5c88:R, 0x56c5d3c:R)
-    std::uint64_t f30;   // // +0x30: std::uint64_t W  (R/W cited: 0x56c596b:W)
-    std::uint8_t pad0x38[0x68];   // +0x38..+0x9f padding (no observed access)
-    std::uint64_t fa0;   // // +0xa0: std::uint64_t R  (R/W cited: 0x56c5ab0:R)
+    std::uint64_t f0;
+    void* f8;
+    std::uint64_t f10;
+    std::uint64_t f18;
+    void* f20;
+    void* f28;
+    std::uint64_t f30;
+    std::uint8_t pad0x38[0x68];
+    std::uint64_t fa0;
 };
-#pragma pack(pop)
-
-// Struct for base register rbx (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is a descriptor element: f0 flags u32, f8 vtable pointer, f10 u16 index.
-#pragma pack(push, 1)
 struct sub_56c5950_rbx {
-    std::uint32_t f0;   // // +0x00: std::uint32_t R  (R/W cited: 0x56c5aee:R, 0x56c5b1f:R)
-    std::uint8_t pad0x04[0x4];   // +0x04..+0x07 padding (no observed access)
-    void* f8;   // // +0x08: void* R  (R/W cited: 0x56c5af9:R)
-    std::uint16_t f10;   // // +0x10: std::uint16_t R  (R/W cited: 0x56c5b38:R)
+    std::uint32_t f0;
+    std::uint8_t pad0x04[0x4];
+    void* f8;
+    std::uint16_t f10;
 };
-#pragma pack(pop)
+struct sub_56c5950_rdi { void* f0; std::uint32_t f8; std::uint32_t fc; };
+struct sub_56c5950_rsi { std::uint64_t f0; std::uint64_t f8; };
+struct sub_56c5950_rsp { std::uint8_t pad0x00[0x80]; std::uint8_t f80; };
 
-// Struct for base register rdi (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is a refcounted control object: f0 vtable, f8 refcount, fc weak count.
-#pragma pack(push, 1)
-struct sub_56c5950_rdi {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x56c5a17:R, 0x56c5a2c:R)
-    std::uint32_t f8;   // // +0x08: std::uint32_t RW  (R/W cited: 0x56c5a11:RW)
-    std::uint32_t fc;   // // +0x0c: std::uint32_t RW  (R/W cited: 0x56c5a26:RW)
+// ---- semantic layouts used by the lifted body ------------------------------
+
+// a1 (rcx, saved at [rbp+0x18]): the 5-qword range object this function returns.
+struct sub_56c5950_out {
+    void* owner;       // +0x00 (0x56c5d39 W shrink path, 0x56c5c85 W empty path)
+    void* allocator;   // +0x08 (0x56c5c8c W, 0x56c5d40 W)
+    void* begin;       // +0x10 (0x56c5d0d W, 0x56c5c0f W, 0x56c5867 W)
+    void* end;         // +0x18 (0x56c5d11 W, 0x56c5c13 W)
+    void* capacity;    // +0x20 (0x56c5d19 W, 0x56c5c1d W)
 };
-#pragma pack(pop)
 
-// Struct for base register rsi (dereferenced in this function) [proven base, reviewed name/meaning]
-// This is a range object: f0 begin, f8 end.
-#pragma pack(push, 1)
-struct sub_56c5950_rsi {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x56c5b13:R)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R  (R/W cited: 0x56c5b16:R, 0x56c5b47:R)
+// 0xC8-byte record walked by rbx (flags at 0x56c5aee, mask at 0x56c5afd,
+// index at 0x56c5b38); one output element is produced per accepted record.
+struct sub_56c5950_element {
+    std::uint32_t flags;            // +0x00 (0x56c5aee R, 0x56c5b1f R byte)
+    std::uint8_t  pad04[0x04];
+    std::uint64_t mask;             // +0x08 (0x56c5af9 R)
+    std::uint16_t index;            // +0x10 (0x56c5b38 R)
+    std::uint8_t  pad12[0xC8 - 0x12];
 };
-#pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, reviewed name/meaning]
-// Stack frame cookie slot at rsp+0x80.
-#pragma pack(push, 1)
-struct sub_56c5950_rsp {
-    std::uint8_t pad0x00[0x80];   // +0x00..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t R  (R/W cited: 0x56c5963:R)
+// One link of the chain (r8): next at +0x00, record range [first,last) at
+// +0x10/+0x18, per-node tag at +0x28 (copied into the payload of each element).
+struct sub_56c5950_node {
+    sub_56c5950_node* next;         // +0x00 (0x56c59a8 R, 0x56c5a84 R)
+    std::uint8_t pad08[0x08];
+    sub_56c5950_element* first;     // +0x10 (0x56c59a4 R, 0x56c5a91 R)
+    sub_56c5950_element* last;      // +0x18 (0x56c59a0 R, 0x56c5a95 R)
+    std::uint8_t pad20[0x08];
+    std::uintptr_t tag;             // +0x28 (0x56c5aa2 R, address only)
 };
-#pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+// a3 (r8): chain head pointer lives at +0x40; the chain is circular through it.
+struct sub_56c5950_chain {
+    std::uint8_t pad00[0x40];
+    sub_56c5950_node* head;         // +0x40 (0x56c597c R, 0x56c5a4a R)
+};
+
+// Allocation result written by sub_a78940 at [rbp-0x60].
+struct sub_56c5950_alloc {
+    std::uintptr_t object;          // +0x00 (0x56c5a01 R; first qword is the base)
+    std::uintptr_t control;         // +0x08 (0x56c5a05 R; refcounted block or null)
+    std::uintptr_t offset;          // +0x10 (0x56c59fd R; buffer offset in the block)
+};
+
+// 16-byte payload copied next to every output element (movups [rbp-0x10]).
+struct sub_56c5950_payload {
+    std::uintptr_t element;         // +0x00 (0x56c5af2 W: rbx)
+    std::uintptr_t tag;             // +0x08 (0x56c5aaa W: node+0x28)
+};
+
+#pragma pack(pop)
 
 static_assert(offsetof(sub_56c5950_rdx, f0) == 0x0, "sub_0x56c5950 rdx+0x0 field");
 static_assert(sizeof(sub_56c5950_rdx) >= 0x8, "sub_0x56c5950 rdx sizeof lower bound");
@@ -180,9 +164,36 @@ static_assert(sizeof(sub_56c5950_rsi) >= 0x10, "sub_0x56c5950 rsi sizeof lower b
 static_assert(offsetof(sub_56c5950_rsp, f80) == 0x80, "sub_0x56c5950 rsp+0x80 field");
 static_assert(sizeof(sub_56c5950_rsp) >= 0x81, "sub_0x56c5950 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - reviewed: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x56c5950  push rbp; 0x56c5951  push r15; 0x56c5953  push r14; 0x56c5955  push r13
-uintptr_t sub_56c5950(void* self, void* a2, void* a3, void* a4);
+static_assert(offsetof(sub_56c5950_out, owner) == 0x0, "sub_56c5950_out::owner");
+static_assert(offsetof(sub_56c5950_out, allocator) == 0x8, "sub_56c5950_out::allocator");
+static_assert(offsetof(sub_56c5950_out, begin) == 0x10, "sub_56c5950_out::begin");
+static_assert(offsetof(sub_56c5950_out, end) == 0x18, "sub_56c5950_out::end");
+static_assert(offsetof(sub_56c5950_out, capacity) == 0x20, "sub_56c5950_out::capacity");
+static_assert(sizeof(sub_56c5950_out) == 0x28, "sub_56c5950_out size");
+
+static_assert(offsetof(sub_56c5950_element, flags) == 0x0, "sub_56c5950_element::flags");
+static_assert(offsetof(sub_56c5950_element, mask) == 0x8, "sub_56c5950_element::mask");
+static_assert(offsetof(sub_56c5950_element, index) == 0x10, "sub_56c5950_element::index");
+static_assert(sizeof(sub_56c5950_element) == 0xC8, "sub_56c5950_element stride");
+
+static_assert(offsetof(sub_56c5950_node, next) == 0x0, "sub_56c5950_node::next");
+static_assert(offsetof(sub_56c5950_node, first) == 0x10, "sub_56c5950_node::first");
+static_assert(offsetof(sub_56c5950_node, last) == 0x18, "sub_56c5950_node::last");
+static_assert(offsetof(sub_56c5950_node, tag) == 0x28, "sub_56c5950_node::tag");
+
+static_assert(offsetof(sub_56c5950_chain, head) == 0x40, "sub_56c5950_chain::head");
+
+static_assert(offsetof(sub_56c5950_alloc, object) == 0x0, "sub_56c5950_alloc::object");
+static_assert(offsetof(sub_56c5950_alloc, control) == 0x8, "sub_56c5950_alloc::control");
+static_assert(offsetof(sub_56c5950_alloc, offset) == 0x10, "sub_56c5950_alloc::offset");
+
+static_assert(offsetof(sub_56c5950_payload, element) == 0x0, "sub_56c5950_payload::element");
+static_assert(offsetof(sub_56c5950_payload, tag) == 0x8, "sub_56c5950_payload::tag");
+
+// Signature (x64 Microsoft ABI): rcx = out range object, rdx = input container
+// holding the allocator pointer, r8 = chain whose circular head is at +0x40,
+// r9 = filter set, [rsp+0x28] = context object handed to sub_56894c0.
+// Returns the out object (r15) in rax. 0x56c5950 push rbp; 0x56c5951 push r15.
+uintptr_t sub_56c5950(void* out, void* input, sub_56c5950_chain* chain, void* filter, void* context);
 
 } // namespace native::helpers

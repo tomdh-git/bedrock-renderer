@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_56b8280.h"
 #include "client/features/render/native/helpers/sub_56b8630.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // The offsetof static_assert layout checks for every accessed field are in
 // sub_bbd3a90.h; this translation unit consumes those packed layouts.

@@ -2,10 +2,6 @@
 // CHUNK 0xbc58a85..0xbc5a261
 
 // chunk state documented in docs/functions/bc57460.md section 'Chunk state'
-#include <cstdint>
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
 #include "sub_bc57460_c01.h"
 
 namespace native::bgfx {

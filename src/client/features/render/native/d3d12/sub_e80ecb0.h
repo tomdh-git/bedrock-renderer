@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // Layout recovered from the disassembly of 0xe80ecb0 (size 0x1c6, 1.26.62.01).
 // It reaches into the D3D12 queue manager through byte offsets only; every

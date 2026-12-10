@@ -7,9 +7,6 @@
 // Entry live state (docs/data/native_chunks/bb4c2e0.tsv): regs rcx, rdx, r8, r9, xmm0, xmm1; stack slots: none.
 // All six are the call arguments of sub_75b60 at 0xbb5db13 (STL boundary, called via native::Boundary<...>("sub_75b60")).
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 

@@ -1,8 +1,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c35 (0xbb55d46..0xbb57540)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in the lift set
 void sub_e935700(void* ptr, std::size_t size);

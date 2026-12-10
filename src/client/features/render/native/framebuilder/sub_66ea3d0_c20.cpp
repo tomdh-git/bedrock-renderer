@@ -2,7 +2,6 @@
 // CHUNK 0x66f9380..0x66f9450
 // Unit X4.66ea3d0.c20 -- chunk 21/22 (phase 7 cold static-init part 2: lazily hashed uniform names + one unwind funclet).
 // Static inline step functions; live state in ChunkState_66ea3d0_c20 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c20.h"
 

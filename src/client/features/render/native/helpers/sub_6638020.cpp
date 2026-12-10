@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6638020.h"
 #include "client/features/render/native/helpers/sub_74cb90.h"
-#include <cstring>
 extern "C" void* sub_eec6ed0(void*, int, std::size_t);
 extern "C" void* sub_eec6de0(void*, const void*, std::size_t);
 extern "C" void sub_eec59e0();

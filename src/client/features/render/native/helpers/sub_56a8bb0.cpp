@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56a8bb0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Layout assertions tying the reversed frame accesses to the declared state
 // structs: every [rbp+off] access below uses exactly the offsets pinned here.

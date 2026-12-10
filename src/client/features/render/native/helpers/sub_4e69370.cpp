@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_4e69370.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
 
 // Direct callees that are not part of this unit, named by the RVA of their
 // first byte. 0x9bc830 raises the allocation-failure exception (boundary:

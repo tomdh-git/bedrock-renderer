@@ -1,7 +1,4 @@
 // LIFT 0x661a400 size 0x2e6 1.26.62.01 BgfxFrameBuilder slot 15
-#include <intrin.h>
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_661a400.h"
 #include "client/features/render/native/helpers/sub_a784c0.h"

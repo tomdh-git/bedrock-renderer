@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e80ee80.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 

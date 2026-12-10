@@ -8,9 +8,6 @@
 #include "client/features/render/native/helpers/sub_5693a80.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Callee declarations (lift set + boundary + external).
 extern "C" void sub_568bdc0(void*, void*, void**, void*);

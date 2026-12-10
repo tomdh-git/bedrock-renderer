@@ -3,9 +3,6 @@
 // LIFT 0x668f080 size 0x1c4a 1.26.62.01 sub_668f080
 // CHUNK 0x66903aa..0x6690cca
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

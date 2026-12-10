@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_56939c0.h"
 #include "client/features/render/native/helpers/sub_568c4e0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 // 0xe935700 (tail jump to 0x392960, documented in sub_e935700.h): releases the

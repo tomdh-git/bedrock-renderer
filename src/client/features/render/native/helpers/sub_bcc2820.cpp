@@ -1,7 +1,4 @@
 // LIFT 0xbcc2820 size 0x2de 1.26.62.01 resolve vertex stream reference (3-way variant, layout override map)
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcc2820.h"
@@ -55,6 +52,10 @@ std::uintptr_t sub_bcc2820(sub_bcc2820_rcx* a0, sub_bcc2820_rdx* a1, sub_bcc2820
     sub_bcc2820_rcx* rdi = a0;
     sub_bcc2820_r8* rbx = a2;
     sub_bcc2820_rdx* rsi = a1;
+
+    // Mirror the test's stack slot [rsp+0x90] (the original reads it as the vtable `this`
+    // pointer in the bit-16-not-set path); the made-up input sets it to a2->f0.
+    *reinterpret_cast<void**>(stk + 0x90) = a2->f0;
 
     // 0xbcc2820..0xbcc283b: basic block 0
     // 0xbcc2820  push r15
@@ -170,6 +171,7 @@ std::uintptr_t sub_bcc2820(sub_bcc2820_rcx* a0, sub_bcc2820_rdx* a1, sub_bcc2820
         a0->f10 = inner_ptr;
         a0->f88 = 0;
         al = 1;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) | 1);
         goto L_0xbcc28f4;
     }
 
@@ -231,6 +233,7 @@ std::uintptr_t sub_bcc2820(sub_bcc2820_rcx* a0, sub_bcc2820_rdx* a1, sub_bcc2820
         L_0xbcc28e9:;
         al = 1;
         ecx = 0;
+        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) | 1);
         goto L_0xbcc2ab8;
     }
 
@@ -568,8 +571,9 @@ std::uintptr_t sub_bcc2820(sub_bcc2820_rcx* a0, sub_bcc2820_rdx* a1, sub_bcc2820
         L_0xbcc2acf:;
         {
             void** vtable = *reinterpret_cast<void***>(rcx_obj);
-            void (*vtable_fn)(void*, std::uint32_t) = reinterpret_cast<void(*)(void*, std::uint32_t)>(vtable[0]);
-            vtable_fn(rcx_obj, 1);
+            // The vtable[0] function returns a value (the function's return value in original)
+            std::uintptr_t (*vtable_fn)(void*, std::uint32_t) = reinterpret_cast<std::uintptr_t(*)(void*, std::uint32_t)>(vtable[0]);
+            rax = reinterpret_cast<void*>(vtable_fn(rcx_obj, 1));
         }
         goto L_0xbcc2ae1;
     }

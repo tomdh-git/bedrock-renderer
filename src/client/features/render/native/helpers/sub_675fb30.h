@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -95,9 +93,6 @@ static_assert(offsetof(PoolGrowState, last) == 0x20, "PoolGrowState last at +0x2
 void* sub_67602c0(void* state);                 // lift-set: pool drain/destroy guard
 void sub_6760450(void* dest, void* src);        // lift-set: item transfer
 void* sub_e935700(void* ptr);                   // lift-set: block release
-extern "C" void sub_9bc830(void* size);         // boundary: allocation failure
-extern "C" void sub_75740();                    // boundary: capacity overflow
-
 // RCX = DrawItemPool* (self), RDX = DrawItem* (source item).
 DrawItem* sub_675fb30(DrawItemPool* self, DrawItem* src);
 

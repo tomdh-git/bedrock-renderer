@@ -3,7 +3,6 @@
 
 #include "sub_5369b30_chunk3.h"
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
 
 namespace native {
 

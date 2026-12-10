@@ -543,249 +543,175 @@ CURRENT FILES (written by the scaffold program):
 #include <cstdint>
 #include <cstddef>
 
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/helpers/sub_675f3b0.h"
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
+
+// NOTE: sub_6764990.h / sub_6765870.h / sub_6760a80.h / sub_6760710.h /
+// sub_6762270.h / sub_675fb30.h are NOT included: they declare callees with only
+// the registers they *use*, but the original sets up r8/r9 as leftover values at
+// every call site, so we declare every callee with four (rcx,rdx,r8,r9) parameters
+// and pass the traced register values. sub_6762270.h/sub_675fb30.h also declare
+// sub_75740/sub_9bc830 as functions, conflicting with sub_6760a80.h's Boundary<>
+// variables of the same names.
+
 namespace native::helpers {
 
-// Typed state layout(s) for DrawItem writer A (pools + 0xC8 index record, kind +0x04),
-// reverse-engineered from the disassembly of [0x6765020, 0x6765570), Minecraft Windows 1.26.62.01.
-// [proven] offsets/widths/signedness come straight from the instruction operands.
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-// The structs are packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size.
-// Field NAMES and MEANINGS are assigned from access pattern.
+void* sub_5aba5c0(void* self); // ThreadLocalObject<T>::get -> FrameData* (rax pool base)
 
-// Struct for base register rcx (the game interface / allocator object: [rcx] -> [+0x10] vtable slot 2).
-// Dereferenced at 0x6765090 and at every guarded indirect call site.
-#pragma pack(push, 1)
-struct sub_6765020_rcx {
-    void* f0;   // +0x00: vtable pointer / interface vptr (R)
+uintptr_t sub_6764990(void* a0, void* a1, void* a2, void* a3); // 0x6764990 - pool +0x588 copy
+uintptr_t sub_6765870(void* a0, void* a1, void* a2, void* a3); // 0x6765870 - vector insert
+void* sub_6760a80(void* a0, void* a1, void* a2, void* a3);      // 0x6760A80 - vector insert 0x58
+void* sub_6760710(void* a0, void* a1, void* a2, void* a3);      // 0x6760710 - vector insert 0x88
+extern "C" uintptr_t sub_6762270(void* self, void* item);  // 0x6762270 - pool +0x660 push
+
+struct DrawItem;           // 0x48-byte element
+struct DrawItemPool {      // +0x00 begin, +0x08 end, +0x10 capacity (pointers)
+    DrawItem* begin;
+    DrawItem* end;
+    DrawItem* capacity;
 };
-#pragma pack(pop)
+DrawItem* sub_675fb30(DrawItemPool* a0, void* a1, void* a2, void* a3); // 0x675FB30
 
-static_assert(offsetof(sub_6765020_rcx, f0) == 0x0, "sub_6765020 rcx+0x0 field");
-static_assert(sizeof(sub_6765020_rcx) >= 0x8, "sub_6765020 rcx sizeof lower bound");
-
-// Struct for base register rdx (a small vector object: begin/end/capacity at +0x0,+0x8,+0x10).
-// The first field is a pointer used both as begin (R/W) and as element storage base.
-// Also accessed at +0x10 (byte), +0x14 (byte), +0x18..+0x24 (float), +0x28..+0x47 (movups blocks).
-#pragma pack(push, 1)
-struct sub_6765020_rdx {
-    void* f0[2];         // +0x00: void*[2] R/W   begin pointer (slot 0) + end low byte (slot 1)
-    std::uint8_t f10;    // +0x10: std::uint8_t R/W   type/tag byte
-    std::uint8_t pad0x11[0x3];
-    std::uint8_t f14;    // +0x14: std::uint8_t W      byte
-    std::uint8_t pad0x15[0x3];
-    float f18;           // +0x18: float W
-    float f1c;           // +0x1c: float W
-    float f20;           // +0x20: float W
-    float f24;           // +0x24: float W
-    std::uint64_t f28[2];// +0x28: std::uint64_t[2] W  16-byte block
-    std::uint64_t f38[2];// +0x38: std::uint64_t[2] W  16-byte block
-    // +0x47: std::uint64_t[2] W overlaps f38 at +0x47; no separate field.
-    std::uint8_t pad0x48[0xf];
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_6765020_rdx, f0) == 0x0, "sub_6765020 rdx+0x0 field");
-static_assert(offsetof(sub_6765020_rdx, f10) == 0x10, "sub_6765020 rdx+0x10 field");
-static_assert(offsetof(sub_6765020_rdx, f14) == 0x14, "sub_6765020 rdx+0x14 field");
-static_assert(offsetof(sub_6765020_rdx, f18) == 0x18, "sub_6765020 rdx+0x18 field");
-static_assert(offsetof(sub_6765020_rdx, f1c) == 0x1c, "sub_6765020 rdx+0x1c field");
-static_assert(offsetof(sub_6765020_rdx, f20) == 0x20, "sub_6765020 rdx+0x20 field");
-static_assert(offsetof(sub_6765020_rdx, f24) == 0x24, "sub_6765020 rdx+0x24 field");
-static_assert(offsetof(sub_6765020_rdx, f28) == 0x28, "sub_6765020 rdx+0x28 field");
-static_assert(offsetof(sub_6765020_rdx, f38) == 0x38, "sub_6765020 rdx+0x38 field");
-static_assert(sizeof(sub_6765020_rdx) >= 0x57, "sub_6765020 rdx sizeof lower bound");
-
-// Struct for base register r8 (a source item: 0x48-byte DrawItem-like element).
-// Touched at +0x00 (uint16 tag / uint64 qword), +0x08 (byte), +0x80 (byte).
-#pragma pack(push, 1)
-struct sub_6765020_r8 {
-    std::uint64_t f0;    // +0x00: std::uint64_t R/W  qword / tag word
-    std::uint8_t f8;     // +0x08: std::uint8_t  R      byte
-    std::uint8_t pad0x09[0x77];
-    std::uint8_t f80;    // +0x80: std::uint8_t  W      byte
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_6765020_r8, f0) == 0x0, "sub_6765020 r8+0x0 field");
-static_assert(offsetof(sub_6765020_r8, f8) == 0x8, "sub_6765020 r8+0x8 field");
-static_assert(offsetof(sub_6765020_r8, f80) == 0x80, "sub_6765020 r8+0x80 field");
-static_assert(sizeof(sub_6765020_r8) >= 0x81, "sub_6765020 r8 sizeof lower bound");
-
-// Struct for base register r9 (another source item: 0x48-byte DrawItem-like element).
-// Touched at +0x00 (uint64 qword), +0x08 (byte via f0[1]), +0x10 (uint32 tag),
-// +0x14 (byte), +0x18..+0x24 (float), +0x28..+0x47 (movups blocks), +0x80 (qword R/W).
-#pragma pack(push, 1)
-struct sub_6765020_r9 {
-    std::uint64_t f0[2]; // +0x00: std::uint64_t[2] R  qword at +0x00, byte at +0x08
-    std::uint32_t f10;   // +0x10: std::uint32_t R      tag
-    std::uint8_t f14;    // +0x14: std::uint8_t  R      byte
-    std::uint8_t pad0x15[0x3];
-    float f18;           // +0x18: float R
-    float f1c;           // +0x1c: float R
-    float f20;           // +0x20: float R
-    float f24;           // +0x24: float R
-    std::uint64_t f28[2];// +0x28: std::uint64_t[2] R  16-byte block
-    std::uint64_t f38[2];// +0x38: std::uint64_t[2] R  16-byte block
-    // +0x47: std::uint64_t[2] R overlaps f38 at +0x47; no separate field.
-    std::uint8_t pad0x48[0x38];
-    void* f80;           // +0x80: void* R/W  qword
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_6765020_r9, f0) == 0x0, "sub_6765020 r9+0x0 field");
-static_assert(offsetof(sub_6765020_r9, f10) == 0x10, "sub_6765020 r9+0x10 field");
-static_assert(offsetof(sub_6765020_r9, f14) == 0x14, "sub_6765020 r9+0x14 field");
-static_assert(offsetof(sub_6765020_r9, f18) == 0x18, "sub_6765020 r9+0x18 field");
-static_assert(offsetof(sub_6765020_r9, f1c) == 0x1c, "sub_6765020 r9+0x1c field");
-static_assert(offsetof(sub_6765020_r9, f20) == 0x20, "sub_6765020 r9+0x20 field");
-static_assert(offsetof(sub_6765020_r9, f24) == 0x24, "sub_6765020 r9+0x24 field");
-static_assert(offsetof(sub_6765020_r9, f28) == 0x28, "sub_6765020 r9+0x28 field");
-static_assert(offsetof(sub_6765020_r9, f38) == 0x38, "sub_6765020 r9+0x38 field");
-static_assert(offsetof(sub_6765020_r9, f80) == 0x80, "sub_6765020 r9+0x80 field");
-static_assert(sizeof(sub_6765020_r9) >= 0x88, "sub_6765020 r9 sizeof lower bound");
-
-// Struct for base register rax ([0x1233E1B0] allocator object: [rax] -> [rax+0x10] vtable slot 2).
-#pragma pack(push, 1)
-struct sub_6765020_rax {
-    void* f0;            // +0x00: void* R   vtable pointer
-    void* f8;            // +0x08: void* R   (allocator field)
-    void* f10;           // +0x10: void* R   vtable slot 2 target
-    std::uint8_t pad0x18[0x570];
-    std::uint8_t f588;   // +0x588: std::uint8_t R
-    std::uint8_t pad0x589[0x7];
-    void* f590;          // +0x590: void* R/RW (counter-like field)
-    std::uint8_t f598;   // +0x598: std::uint8_t R
-    std::uint8_t pad0x599[0x97];
-    std::uint8_t f630;   // +0x630: std::uint8_t R
-    std::uint8_t pad0x631[0x7];
-    void* f638;          // +0x638: void* R/RW
-    std::uint8_t f640;   // +0x640: std::uint8_t R
-    std::uint8_t pad0x641[0x7];
-    std::uint8_t f648;   // +0x648: std::uint8_t R
-    std::uint8_t pad0x649[0x7];
-    std::uint32_t f650;  // +0x650: std::uint32_t R
-    std::uint8_t pad0x654[0xc];
-    std::uint8_t f660;   // +0x660: std::uint8_t R
-    std::uint8_t pad0x661[0x7];
-    std::uint32_t f668;  // +0x668: std::uint32_t R
-    std::uint8_t pad0x66c[0x24];
-    std::uint8_t f690;   // +0x690: std::uint8_t R
-    std::uint8_t pad0x691[0x7];
-    void* f698;          // +0x698: void* R/RW
-    std::uint8_t f6a0;   // +0x6a0: std::uint8_t R
-    std::uint8_t pad0x6a1[0xaf];
-    std::uint8_t f750;   // +0x750: std::uint8_t R
-    std::uint8_t pad0x751[0x7];
-    void* f758;          // +0x758: void* R/RW
-    std::uint8_t f760;   // +0x760: std::uint8_t R
-    std::uint8_t pad0x761[0x7];
-    std::uint8_t f768;   // +0x768: std::uint8_t R
-    std::uint8_t pad0x769[0x7];
-    std::uint64_t f770;  // +0x770: std::uint64_t R/RW
-    std::uint8_t f778;   // +0x778: std::uint8_t R
-    std::uint8_t pad0x779[0x7];
-    std::uint8_t f780;   // +0x780: std::uint8_t R
-    std::uint8_t pad0x781[0x7];
-    std::uint32_t f788;  // +0x788: std::uint32_t R
-    std::uint8_t pad0x78c[0x114];
-    std::uint8_t f8a0;   // +0x8a0: std::uint8_t R
-    std::uint8_t pad0x8a1[0x7];
-    void* f8a8;          // +0x8a8: void* R/RW
-    std::uint8_t f8b0;   // +0x8b0: std::uint8_t R
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_6765020_rax, f0) == 0x0, "sub_6765020 rax+0x0 field");
-static_assert(offsetof(sub_6765020_rax, f8) == 0x8, "sub_6765020 rax+0x8 field");
-static_assert(offsetof(sub_6765020_rax, f10) == 0x10, "sub_6765020 rax+0x10 field");
-static_assert(offsetof(sub_6765020_rax, f588) == 0x588, "sub_6765020 rax+0x588 field");
-static_assert(offsetof(sub_6765020_rax, f590) == 0x590, "sub_6765020 rax+0x590 field");
-static_assert(offsetof(sub_6765020_rax, f598) == 0x598, "sub_6765020 rax+0x598 field");
-static_assert(offsetof(sub_6765020_rax, f630) == 0x630, "sub_6765020 rax+0x630 field");
-static_assert(offsetof(sub_6765020_rax, f638) == 0x638, "sub_6765020 rax+0x638 field");
-static_assert(offsetof(sub_6765020_rax, f640) == 0x640, "sub_6765020 rax+0x640 field");
-static_assert(offsetof(sub_6765020_rax, f648) == 0x648, "sub_6765020 rax+0x648 field");
-static_assert(offsetof(sub_6765020_rax, f650) == 0x650, "sub_6765020 rax+0x650 field");
-static_assert(offsetof(sub_6765020_rax, f660) == 0x660, "sub_6765020 rax+0x660 field");
-static_assert(offsetof(sub_6765020_rax, f668) == 0x668, "sub_6765020 rax+0x668 field");
-static_assert(offsetof(sub_6765020_rax, f690) == 0x690, "sub_6765020 rax+0x690 field");
-static_assert(offsetof(sub_6765020_rax, f698) == 0x698, "sub_6765020 rax+0x698 field");
-static_assert(offsetof(sub_6765020_rax, f6a0) == 0x6a0, "sub_6765020 rax+0x6a0 field");
-static_assert(offsetof(sub_6765020_rax, f750) == 0x750, "sub_6765020 rax+0x750 field");
-static_assert(offsetof(sub_6765020_rax, f758) == 0x758, "sub_6765020 rax+0x758 field");
-static_assert(offsetof(sub_6765020_rax, f760) == 0x760, "sub_6765020 rax+0x760 field");
-static_assert(offsetof(sub_6765020_rax, f768) == 0x768, "sub_6765020 rax+0x768 field");
-static_assert(offsetof(sub_6765020_rax, f770) == 0x770, "sub_6765020 rax+0x770 field");
-static_assert(offsetof(sub_6765020_rax, f778) == 0x778, "sub_6765020 rax+0x778 field");
-static_assert(offsetof(sub_6765020_rax, f780) == 0x780, "sub_6765020 rax+0x780 field");
-static_assert(offsetof(sub_6765020_rax, f788) == 0x788, "sub_6765020 rax+0x788 field");
-static_assert(offsetof(sub_6765020_rax, f8a0) == 0x8a0, "sub_6765020 rax+0x8a0 field");
-static_assert(offsetof(sub_6765020_rax, f8a8) == 0x8a8, "sub_6765020 rax+0x8a8 field");
-static_assert(offsetof(sub_6765020_rax, f8b0) == 0x8b0, "sub_6765020 rax+0x8b0 field");
-static_assert(sizeof(sub_6765020_rax) >= 0x8b1, "sub_6765020 rax sizeof lower bound");
-
-// Struct for base register rbp (stack frame locals: +0x77 flag byte, +0x78 cookie -1,
-// [rbp+0xD0/+0xD8/+0xE0/+0xE8/+0xF0/+0xF8] saved arguments, negative offsets index words).
-#pragma pack(push, 1)
-struct sub_6765020_rbp {
-    std::uint8_t pad0x00[0x77];
-    std::uint8_t f77;      // +0x77: std::uint8_t R/W   guarded-indirect-call flag
-    std::uint64_t f78;     // +0x78: std::uint64_t W    = -1
-    std::uint8_t pad0x80[0x50];
-    std::uint64_t fd0;     // +0xD0: std::uint64_t R    saved argument (source item for first pool)
-    std::uint64_t fd8;     // +0xD8: std::uint64_t R    saved argument
-    void* fe0;             // +0xE0: void* R            saved argument
-    void* fe8;             // +0xE8: void* R            saved argument (source item)
-    std::uint64_t ff0;     // +0xF0: std::uint64_t R    saved argument
-    std::uint64_t ff8;     // +0xF8: std::uint64_t R    saved argument
-    std::uint8_t pad0x100[0x60]; // to bottom of the 0x100 frame
-};
-#pragma pack(pop)
-
-static_assert(offsetof(sub_6765020_rbp, f77) == 0x77, "sub_6765020 rbp+0x77 field");
-static_assert(offsetof(sub_6765020_rbp, f78) == 0x78, "sub_6765020 rbp+0x78 field");
-static_assert(offsetof(sub_6765020_rbp, fd0) == 0xd0, "sub_6765020 rbp+0xd0 field");
-static_assert(offsetof(sub_6765020_rbp, fd8) == 0xd8, "sub_6765020 rbp+0xd8 field");
-static_assert(offsetof(sub_6765020_rbp, fe0) == 0xe0, "sub_6765020 rbp+0xe0 field");
-static_assert(offsetof(sub_6765020_rbp, fe8) == 0xe8, "sub_6765020 rbp+0xe8 field");
-static_assert(offsetof(sub_6765020_rbp, ff0) == 0xf0, "sub_6765020 rbp+0xf0 field");
-static_assert(offsetof(sub_6765020_rbp, ff8) == 0xf8, "sub_6765020 rbp+0xf8 field");
-static_assert(sizeof(sub_6765020_rbp) >= 0x160, "sub_6765020 rbp sizeof lower bound");
-
-// Global data RVA constants
-static constexpr std::uintptr_t kRvaHeapPtr = 0x1233E1B0;  // allocator object pointer
-static constexpr std::uintptr_t kRvaAllocThunkSlot = 0xF99FFA0; // guarded indirect-call slot (sub_eea6040)
-
-// Forward declarations of lift-set callees (native symbols).
-void* sub_5aba5c0(void* self); // ThreadLocalObject::get -> FrameData* (rax pool base)
-void* sub_675f3b0(void* a0, void* a1); // DrawItem pool +0x780 push (0x58 material record)
-void* sub_675fb30(void* a0, void* a1); // DrawItem pool +0x648 push (0x48 transform variant)
-void* sub_6760710(void* self, void* a1, void* a2); // vector insert (0x88 stride)
-void* sub_6760a80(void* self, void* a1, void* a2); // vector insert 0x58 stride
-void* sub_6762270(void* self, void* item); // DrawItem pool +0x660 push (0x2C: optional box + 4 floats)
-void* sub_6764990(void* a0, void* a1); // DrawItem pool +0x588 copy (0x30 small vector)
-void* sub_6765870(void* a0, void* a1, void* a2); // vector insert
-
-// Boundary callees (declared as game functions through their RVA).
-extern "C" void* sub_14db710(void* a0, void* a1); // 0x14DB710 - boundary=stl
-extern "C" void* sub_1ef6f90(void* a0, void* a1); // 0x1EF6F90 - boundary=stl
-extern "C" void* sub_5aba6d0(void* a0, void* a1, void* a2); // 0x5ABA6D0 - boundary=stl
-extern "C" void* sub_e869ff0(void* dst, void* src); // 0xE869FF0 - element copy
-extern "C" void* sub_eec6ec0(void* dst, const void* src, std::size_t n); // 0xEEC6EC0 - memcpy thunk
-
-// vtable-slot-2 indirect call: rcx = interface object, dl = 0x4A flag byte, result al.
+// vtable-slot-2 guarded indirect call type (exe calls [vtable+0x10] via the 0xF99FFA0
+// guard slot; the lift resolves the function pointer and calls it directly).
 using Slot2Fn = std::uint8_t (__cdecl*)(void*, std::uint8_t);
 
-// Signature (x64 Microsoft ABI): RCX = self (unused), RDX = a1 (FrameData pool base),
-// R8 = a2 (source item / DrawItemPool*), R9 = a3 (source item).
-// Returns uintptr_t (the original returns whatever RAX holds at ret; the listing ends
-// with ret after epilogue, no meaningful return store, so we return 0).
-uintptr_t sub_6765020(void* self, void* frameData, void* sourceItem2, void* sourceItem3);
+namespace native {
+namespace d3d12 {
+struct MoveStruct;
+MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src, void* a2, void* a3); // 0xE869FF0
+} // namespace d3d12
+} // namespace native
+
+extern "C" void* sub_1ef6f90(void* a0, void* a1, void* a2, void* a3); // 0x1EF6F90 - boundary=stl
+extern "C" void* sub_14db710(void* a0, void* a1, void* a2, void* a3); // 0x14DB710 - boundary=stl
+extern "C" void* sub_5aba6d0(void* a0, void* a1, void* a2, void* a3); // 0x5ABA6D0 - boundary=stl
+
+// ---------------------------------------------------------------------------
+// State layout for base register rsi (ThreadLocalObject value / FrameData pool base).
+// ---------------------------------------------------------------------------
+#pragma pack(push, 1)
+struct sub_6765020_state {
+    std::uint8_t pad0x00[0x8];
+    std::uint64_t buf200_begin;   // +0x08: u64 R/RW  index record begin (stored as u64 address)
+    std::uint64_t buf200_end;     // +0x10: u64 R     index record end (stored as u64 address)
+    std::uint8_t pad0x18[0x570];  // +0x18..+0x587 padding
+    void* pool0_begin;            // +0x588: u8* R    pool vector begin
+    void* pool0_end;              // +0x590: u8* R/RW pool vector end
+    void* pool0_cap;              // +0x598: u8* R    pool vector capacity
+    std::uint8_t pad0x5a0[0x90];  // +0x5a0..+0x62f padding
+    void* vec3_begin;             // +0x630: u8* R    vector begin
+    void* vec3_end;               // +0x638: u8* R/RW vector end
+    void* vec3_cap;               // +0x640: u8* R    vector capacity
+    void* vec7_begin;             // +0x648: u8* R    DrawItemPool begin
+    std::uint32_t vec7_end;       // +0x650: u32 R    DrawItemPool end (low 32 bits)
+    std::uint8_t pad0x654[0xc];   // +0x654..+0x65f padding
+    void* vec6_begin;             // +0x660: u8* R    vector begin
+    std::uint32_t vec6_end;       // +0x668: u32 R    vector end (low 32 bits)
+    std::uint8_t pad0x66c[0x24];  // +0x66c..+0x68f padding
+    void* vec2_begin;             // +0x690: u8* R    vector begin
+    void* vec2_end;               // +0x698: u8* R/RW vector end
+    void* vec2_cap;               // +0x6a0: u8* R    vector capacity
+    std::uint8_t pad0x6a8[0xa8];  // +0x6a8..+0x74f padding
+    void* vec4_begin;             // +0x750: u8* R    vector begin
+    void* vec4_end;               // +0x758: u8* R/RW vector end
+    void* vec4_cap;               // +0x760: u8* R    vector capacity
+    void* vec5_begin;             // +0x768: u8* R    vector begin
+    void* vec5_end;               // +0x770: u8* R/RW vector end
+    void* vec5_cap;               // +0x778: u8* R    vector capacity
+    std::uint32_t pool2_begin;    // +0x780: u32 R    pool begin
+    std::uint8_t pad0x784[0x4];   // +0x784..+0x787 padding
+    std::uint32_t pool2_end;      // +0x788: u32 R    pool end
+    std::uint8_t pad0x78c[0x114]; // +0x78c..+0x89f padding
+    void* vec1_begin;             // +0x8a0: u8* R    vector begin
+    void* vec1_end;               // +0x8a8: u8* R/RW vector end
+    void* vec1_cap;               // +0x8b0: u8* R    vector capacity
+};
+#pragma pack(pop)
+
+static_assert(offsetof(sub_6765020_state, buf200_begin) == 0x8, "state+0x8");
+static_assert(offsetof(sub_6765020_state, buf200_end) == 0x10, "state+0x10");
+static_assert(offsetof(sub_6765020_state, pool0_begin) == 0x588, "state+0x588");
+static_assert(offsetof(sub_6765020_state, pool0_end) == 0x590, "state+0x590");
+static_assert(offsetof(sub_6765020_state, pool0_cap) == 0x598, "state+0x598");
+static_assert(offsetof(sub_6765020_state, vec3_begin) == 0x630, "state+0x630");
+static_assert(offsetof(sub_6765020_state, vec3_end) == 0x638, "state+0x638");
+static_assert(offsetof(sub_6765020_state, vec3_cap) == 0x640, "state+0x640");
+static_assert(offsetof(sub_6765020_state, vec7_begin) == 0x648, "state+0x648");
+static_assert(offsetof(sub_6765020_state, vec7_end) == 0x650, "state+0x650");
+static_assert(offsetof(sub_6765020_state, vec6_begin) == 0x660, "state+0x660");
+static_assert(offsetof(sub_6765020_state, vec6_end) == 0x668, "state+0x668");
+static_assert(offsetof(sub_6765020_state, vec2_begin) == 0x690, "state+0x690");
+static_assert(offsetof(sub_6765020_state, vec2_end) == 0x698, "state+0x698");
+static_assert(offsetof(sub_6765020_state, vec2_cap) == 0x6a0, "state+0x6a0");
+static_assert(offsetof(sub_6765020_state, vec4_begin) == 0x750, "state+0x750");
+static_assert(offsetof(sub_6765020_state, vec4_end) == 0x758, "state+0x758");
+static_assert(offsetof(sub_6765020_state, vec4_cap) == 0x760, "state+0x760");
+static_assert(offsetof(sub_6765020_state, vec5_begin) == 0x768, "state+0x768");
+static_assert(offsetof(sub_6765020_state, vec5_end) == 0x770, "state+0x770");
+static_assert(offsetof(sub_6765020_state, vec5_cap) == 0x778, "state+0x778");
+static_assert(offsetof(sub_6765020_state, pool2_begin) == 0x780, "state+0x780");
+static_assert(offsetof(sub_6765020_state, pool2_end) == 0x788, "state+0x788");
+static_assert(offsetof(sub_6765020_state, vec1_begin) == 0x8a0, "state+0x8a0");
+static_assert(offsetof(sub_6765020_state, vec1_end) == 0x8a8, "state+0x8a8");
+static_assert(offsetof(sub_6765020_state, vec1_cap) == 0x8b0, "state+0x8b0");
+static_assert(sizeof(sub_6765020_state) >= 0x8b1, "state sizeof lower bound");
+
+// Element type for the 0x58-byte pool entries (+0x588 pool): covers bytes 0x00..0x56,
+// exactly the range the listing writes (movups block at +0x47 extends to +0x56).
+#pragma pack(push, 1)
+struct sub_6765020_elem {
+    void* f0[2];         // +0x00: 16-byte block
+    std::uint32_t f10;   // +0x10: u32
+    std::uint8_t f14;    // +0x14: u8
+    std::uint8_t pad0x15[3];
+    float f18;           // +0x18: float
+    float f1c;           // +0x1c: float
+    float f20;           // +0x20: float
+    float f24;           // +0x24: float
+    std::uint64_t f28[2];// +0x28: 16-byte block
+    std::uint64_t f38[2];// +0x38: 16-byte block
+    std::uint8_t pad0x48[15]; // +0x48..+0x56
+};
+#pragma pack(pop)
+
+static_assert(offsetof(sub_6765020_elem, f0) == 0x0, "elem+0x0");
+static_assert(offsetof(sub_6765020_elem, f10) == 0x10, "elem+0x10");
+static_assert(offsetof(sub_6765020_elem, f14) == 0x14, "elem+0x14");
+static_assert(offsetof(sub_6765020_elem, f18) == 0x18, "elem+0x18");
+static_assert(offsetof(sub_6765020_elem, f1c) == 0x1c, "elem+0x1c");
+static_assert(offsetof(sub_6765020_elem, f20) == 0x20, "elem+0x20");
+static_assert(offsetof(sub_6765020_elem, f24) == 0x24, "elem+0x24");
+static_assert(offsetof(sub_6765020_elem, f28) == 0x28, "elem+0x28");
+static_assert(offsetof(sub_6765020_elem, f38) == 0x38, "elem+0x38");
+static_assert(sizeof(sub_6765020_elem) >= 0x57, "elem sizeof lower bound");
+
+// Allocator interface object at [0x1233E1B0]: +0x00 vptr, vtable slot 2 used by the
+// guarded indirect call (never through the 0xF99FFA0 dispatch slot itself).
+#pragma pack(push, 1)
+struct sub_6765020_rax {
+    void* f0; // +0x00: vtable pointer
+};
+#pragma pack(pop)
+
+static_assert(offsetof(sub_6765020_rax, f0) == 0x0, "rax+0x0");
+static_assert(sizeof(sub_6765020_rax) >= 0x8, "rax sizeof lower bound");
+
+// Signature (x64 Microsoft ABI): RCX = self, RDX = frameData (FrameData pool base),
+// R8 = sourceItem2, R9 = sourceItem3; the six caller stack slots [rbp+0xD0..0xF8]
+// are passed as a5..a10. Returns the last vtable-slot-2 result byte in RAX.
+uintptr_t sub_6765020(void* self, void* frameData, void* sourceItem2, void* sourceItem3,
+                      void* a5, void* a6, void* a7, void* a8, void* a9, void* a10);
 
 } // namespace native::helpers
+
+namespace native {
+namespace d3d12 {
+struct MoveStruct;
+MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src, void* a2, void* a3); // 0xE869FF0
+} // namespace d3d12
+} // namespace native
 
 ===== src/client/features/render/native/helpers/sub_6765020.cpp (current content on disk) =====
 // LIFT 0x6765020 size 0x550 1.26.62.01 DrawItem writer A (pools + 0xC8 index record, kind +0x04)
@@ -796,8 +722,11 @@ uintptr_t sub_6765020(void* self, void* frameData, void* sourceItem2, void* sour
 namespace native::helpers {
 
 // Layout assertion: every field read or written by this lift has an offsetof static_assert
-// in the matching header struct (sub_6765020.h). This file relies on those checks.
-static_assert(offsetof(sub_6765020_rbp, f77) == 0x77, "sub_6765020 stack frame flag77 at +0x77");
+// in the matching header struct (sub_6765020.h). This file repeats those checks.
+static_assert(offsetof(sub_6765020_state, buf200_begin) == 0x8, "state+0x8");
+static_assert(offsetof(sub_6765020_state, pool0_begin) == 0x588, "state+0x588");
+static_assert(offsetof(sub_6765020_state, vec4_end) == 0x758, "state+0x758");
+static_assert(offsetof(sub_6765020_elem, f10) == 0x10, "elem+0x10");
 
 LIFT_FN(sub_6765020, "sub_6765020", 0x6765020, sub_6765020, nullptr);
 
@@ -837,249 +766,186 @@ LIFT_FN(sub_6765020, "sub_6765020", 0x6765020, sub_6765020, nullptr);
 0x676555b  call qword ptr [0xF99FFA0]
 #endif
 
-uintptr_t sub_6765020(void* self, void* frameData, void* sourceItem2, void* sourceItem3) {
-    // rdi = sourceItem3 (R9), rbx = sourceItem2 (R8), r14 = frameData (RDX)
-    void* rdi = sourceItem3;
+// Guarded indirect call: mirrors the listing exactly:
+//   mov rcx,[0x1233E1B0]   (allocator object pointer)
+//   mov rax,[rcx]          (vtable pointer)
+//   mov rax,[rax+0x10]     (vtable slot 2 -> rax, the call target)
+//   mov dl,0x4A; call rax  (rcx = interface object, dl = flag byte) -> al
+// The value at 0xF99FFA0 is never read and sub_eea6040 is never called.
+static uint8_t callVTableSlot2(void* obj, uint8_t b) {
+    sub_6765020_rax* iface = ::native::gameData<sub_6765020_rax*>(0x1233E1B0);
+    void** vt = reinterpret_cast<void**>(iface->f0);          // [rcx] then [rax+0x10]
+    using Fn = uint8_t (__cdecl*)(void*, uint8_t);
+    return reinterpret_cast<Fn>(vt[2])(obj, b);               // call vtable slot 2
+}
+
+static uint32_t ptrLow32(void* p) {
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p));
+}
+
+uintptr_t sub_6765020(void* self, void* frameData, void* sourceItem2, void* sourceItem3,
+                      void* a5, void* a6, void* a7, void* a8, void* a9, void* a10) {
+    // rsi = ThreadLocalObject value (FrameData pool base), rbx = sourceItem2
+    sub_6765020_state* s = reinterpret_cast<sub_6765020_state*>(sub_5aba5c0(self));
     void* rbx = sourceItem2;
-    void* r14 = frameData;
-    void* rsi = sub_5aba5c0(self);   // ThreadLocalObject::get -> FrameData pool base
+    uint8_t flag77 = 0;
+    uint64_t marker_60 = 0;
+    uint16_t local_0e = 0, local_50 = 0, local_24 = 0, local_1c = 0, local_34 = 0;
+    uint16_t local_36 = 0, local_20 = 0, local_1e = 0, local_38 = 0;
 
-    // Frame locals (positive offsets from rbp; negative-offset locals addressed by signed
-    // offset relative to rbp as separate variables).
-    std::uint8_t flag77 = 0;                               // [rbp+0x77]
-    std::uint64_t cookie78 = 0xFFFFFFFFFFFFFFFEULL;        // [rbp+0x78]
-    std::uint64_t slot_d0 = 0, slot_d8 = 0;                // [rbp+0xD0], [rbp+0xD8]
-    void* slot_e0 = nullptr;                               // [rbp+0xE0]
-    void* slot_e8 = nullptr;                               // [rbp+0xE8]
-    std::uint64_t slot_f0 = 0, slot_f8 = 0;                // [rbp+0xF0], [rbp+0xF8]
+    // ---- 0x6765020..0x67650a2: block 0 ----
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    // Negative-offset locals (index / length words).
-    std::uint16_t local_m_e = 0;   // [rbp-0xE]
-    std::uint16_t local_m_1c = 0;  // [rbp-0x1C]
-    std::uint16_t local_m_1e = 0;  // [rbp-0x1E]
-    std::uint16_t local_m_20 = 0;  // [rbp-0x20]
-    std::uint16_t local_m_24 = 0;  // [rbp-0x24]
-    std::uint16_t local_m_34 = 0;  // [rbp-0x34]
-    std::uint16_t local_m_36 = 0;  // [rbp-0x36]
-    std::uint16_t local_m_38 = 0;  // [rbp-0x38]
-    std::uint16_t local_m_50 = 0;  // [rbp-0x50]
-    std::uint64_t marker_m_60 = 0; // [rbp-0x60]
-
-    // Guarded indirect call: mirrors the listing exactly:
-    //   mov rcx,[0x1233E1B0]   (interface pointer)
-    //   mov rax,[rcx]          (vtable pointer)
-    //   mov rax,[rax+0x10]     (vtable slot 2 -> rax, the call target)
-    //   mov dl,0x4A; call rax  (rcx = interface pointer, dl = flag byte)
-    // Never reads/calls 0xF99FFA0 (the compiler's guard dispatch).
-    auto slot2 = [&]() -> std::uint8_t {
-        sub_6765020_rax* iface = native::gameData<sub_6765020_rax*>(kRvaHeapPtr);
-        void* vtable = iface->f0;                 // [rcx]
-        void* fn = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(vtable) + 0x10);  // rax = [rax+0x10]
-        return reinterpret_cast<Slot2Fn>(fn)(iface, 0x4A);
-    };
-
-    // ---- 0x6765020..0x67650b2: block 0 ----
-    // prologue: pushes/sub/lea are the real frame setup. Zero the stack area [rbp-0x60..rbp+0x5F].
-    cookie78 = 0xFFFFFFFFFFFFFFFEULL;
-    rsi = sub_5aba5c0(self);
-    flag77 = slot2();
-
-    // ---- 0x67650a2..0x67650b0: compare [rsi+0x590] vs [rsi+0x598] ----
-    // FrameData layout: +0x588 begin(byte), +0x590 end(void*), +0x598 capacity(byte)
-    // We access the pool through byte* so pointer arithmetic is byte-accurate.
-    std::uint8_t* f588 = reinterpret_cast<std::uint8_t*>(rsi) + 0x588;
-    void** f590 = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x590);
-    std::uint8_t* f598 = reinterpret_cast<std::uint8_t*>(rsi) + 0x598;
-
-    if (*f590 == f598) {
-        // ---- 0x67650dc..0x67650ec: block 2 ----
-        sub_6765870(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x588), r14, nullptr);
+    // ---- 0x67650a2..0x67650dc: block 1 (pool0 not full) / 0x67650dc..0x67650ec: block 2 (full) ----
+    if (s->pool0_end == s->pool0_cap) {
+        sub_6765870(reinterpret_cast<void*>(&s->pool0_begin), s->pool0_end, frameData, sourceItem3);
     } else {
-        // ---- 0x67650b2..0x67650dc: block 1 ----
-        *f590 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*f590) + 0x10);
-        *reinterpret_cast<uintptr_t*>(reinterpret_cast<uintptr_t>(*f590) + 8) = 0x100000000ULL;
-        sub_6764990(*f590, r14);
-        *f590 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(*f590) + 0x30);
+        void* end = s->pool0_end;
+        *reinterpret_cast<void**>(end) = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(end) + 0x10);
+        *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(end) + 8) = 0x100000000ULL;
+        sub_6764990(end, frameData, rbx, sourceItem3);
+        s->pool0_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(end) + 0x30);
     }
 
     // ---- 0x67650ec..0x6765149: block 3 ----
-    flag77 = slot2();
-    local_m_e = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*f590) - reinterpret_cast<uintptr_t>(f588)) / 16 * 0xFFFFAAABu - 1
-    );
-    flag77 = slot2();
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    {
+        uint32_t d = ptrLow32(s->pool0_end) - ptrLow32(s->pool0_begin);
+        local_0e = static_cast<uint16_t>(((d >> 4) * 0xFFFFAAABu) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    void* vec8a8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x8A8);
-    void* vec8b0 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x8B0);
-
-    if (vec8a8 == vec8b0) {
-        // ---- 0x6765159..0x6765169: block 5 ----
-        sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x8A0), rbx);
+    // ---- 0x6765149..0x6765159: block 4 (vec1 not full) / 0x6765159..0x6765169: block 5 (full) ----
+    if (s->vec1_end == s->vec1_cap) {
+        sub_1ef6f90(reinterpret_cast<void*>(&s->vec1_begin), s->vec1_end, rbx, sourceItem3);
     } else {
-        // ---- 0x6765149..0x6765159: block 4 ----
-        *reinterpret_cast<std::uint16_t*>(vec8a8) = *reinterpret_cast<const std::uint16_t*>(rbx);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x8A8) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(vec8a8) + 2);
+        *reinterpret_cast<uint16_t*>(s->vec1_end) = *reinterpret_cast<const uint16_t*>(rbx);
+        s->vec1_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(s->vec1_end) + 2);
     }
 
     // ---- 0x6765169..0x67651cd: block 6 ----
-    flag77 = slot2();
-    marker_m_60 = 0x200000001ULL;
-    local_m_50 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x8A8)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x8A0))) / 2 - 1
-    );
-    flag77 = slot2();
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    marker_60 = 0x200000001ULL;
+    {
+        uint32_t d = ptrLow32(s->vec1_end) - ptrLow32(s->vec1_begin);
+        local_50 = static_cast<uint16_t>((d >> 1) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    void* f698 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x698);
-    void* f6a0 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x6A0);
-
-    if (f698 == f6a0) {
-        // ---- 0x67651dd..0x67651ed: block 8 ----
-        sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x690), rdi);
+    // ---- 0x67651cd..0x67651dd: block 7 (vec2 not full) / 0x67651dd..0x67651ed: block 8 (full) ----
+    if (s->vec2_end == s->vec2_cap) {
+        sub_1ef6f90(reinterpret_cast<void*>(&s->vec2_begin), s->vec2_end, sourceItem3, sourceItem3);
     } else {
-        // ---- 0x67651cd..0x67651dd: block 7 ----
-        *reinterpret_cast<std::uint16_t*>(f698) = *reinterpret_cast<const std::uint16_t*>(rdi);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x698) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f698) + 2);
+        *reinterpret_cast<uint16_t*>(s->vec2_end) = *reinterpret_cast<const uint16_t*>(sourceItem3);
+        s->vec2_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(s->vec2_end) + 2);
     }
 
     // ---- 0x67651ed..0x676524a: block 9 ----
-    // [rbp+0xD0] slot_d0 read (saved arg, not written here) — kept for ordering parity.
-    (void)slot_d0;
-    flag77 = slot2();
-    local_m_24 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x698)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x690))) / 2 - 1
-    );
-    flag77 = slot2();
+    (void)a5; // [rbp+0xD0] saved argument read is dead in the listing
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    {
+        uint32_t d = ptrLow32(s->vec2_end) - ptrLow32(s->vec2_begin);
+        local_24 = static_cast<uint16_t>((d >> 1) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    void* f638 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x638);
-    void* f640 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x640);
-
-    if (f638 == f640) {
-        // ---- 0x6765258..0x6765268: block 11 ----
-        sub_14db710(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x630), rdi);
+    // ---- 0x676524a..0x6765258: block 10 (vec3 not full) / 0x6765258..0x6765268: block 11 (full) ----
+    if (s->vec3_end == s->vec3_cap) {
+        sub_14db710(reinterpret_cast<void*>(&s->vec3_begin), s->vec3_end, a5, sourceItem3);
     } else {
-        // ---- 0x676524a..0x6765258: block 10 ----
-        *reinterpret_cast<std::uint32_t*>(f638) = *reinterpret_cast<const std::uint32_t*>(rdi);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x638) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f638) + 4);
+        *reinterpret_cast<uint32_t*>(s->vec3_end) = *reinterpret_cast<const uint32_t*>(sourceItem3);
+        s->vec3_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(s->vec3_end) + 4);
     }
 
     // ---- 0x6765268..0x67652d4: block 12 ----
-    void* rdi_d8 = reinterpret_cast<void*>(slot_d8); // [rbp+0xD8] saved argument
-    flag77 = slot2();
-    marker_m_60 = 0x204400001ULL;
-    local_m_1c = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x638)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x630))) / 4 - 1
-    );
-    flag77 = slot2();
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    marker_60 = 0x204400001ULL;
+    {
+        uint32_t d = ptrLow32(s->vec3_end) - ptrLow32(s->vec3_begin);
+        local_1c = static_cast<uint16_t>((d >> 2) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    void* rdi_d8 = a6; // [rbp+0xD8] saved argument
 
-    void* f758 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x758);
-    void* f760 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x760);
-
-    if (f758 == f760) {
-        // ---- 0x6765331..0x6765341: block 14 ----
-        sub_6760a80(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x750), rdi_d8, nullptr);
+    // ---- 0x67652d4..0x6765331: block 13 (vec4 not full) / 0x6765331..0x6765341: block 14 (full) ----
+    if (s->vec4_end == s->vec4_cap) {
+        sub_6760a80(reinterpret_cast<void*>(&s->vec4_begin), s->vec4_end, rdi_d8, sourceItem3);
     } else {
-        // ---- 0x67652d4..0x6765331: block 13 ----
-        sub_6765020_rdx* sv = reinterpret_cast<sub_6765020_rdx*>(f758);
-        sv->f10 = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x10);
-        std::memcpy(sv, rdi_d8, 0x10);
-        sv->f14 = *reinterpret_cast<const std::uint8_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x14);
-        sv->f18 = *reinterpret_cast<const float*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x18);
-        sv->f1c = *reinterpret_cast<const float*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x1C);
-        sv->f20 = *reinterpret_cast<const float*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x20);
-        sv->f24 = *reinterpret_cast<const float*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x24);
-        sv->f28[0] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x28);
-        sv->f28[1] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x30);
-        sv->f38[0] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x38);
-        sv->f38[1] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi_d8) + 0x40);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x758) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f758) + 0x58);
+        *reinterpret_cast<sub_6765020_elem*>(s->vec4_end) =
+            *reinterpret_cast<const sub_6765020_elem*>(rdi_d8);
+        s->vec4_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(s->vec4_end) + 0x58);
     }
 
-    // ---- 0x6765341..0x67653a5: block 15 ----
-    flag77 = slot2();
-    local_m_34 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x758)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x750))) / 8 * 0xFFFF8BA3u - 1
-    );
-    flag77 = slot2();
+    // ---- 0x6765341..0x67653a3: block 15 ----
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    {
+        uint32_t d = ptrLow32(s->vec4_end) - ptrLow32(s->vec4_begin);
+        local_34 = static_cast<uint16_t>(((d >> 3) * 0xFFFF8BA3u) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    void* f770 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x770);
-    void* f778 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x778);
-
-    if (f770 == f778) {
-        // ---- 0x67653df..0x67653f2: block 17 ----
-        sub_6760710(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x768), f770, rdi);
+    // ---- 0x67653a5..0x67653df: block 16 (vec5 not full) / 0x67653df..0x67653f2: block 17 (full) ----
+    if (s->vec5_end == s->vec5_cap) {
+        sub_6760710(reinterpret_cast<void*>(&s->vec5_begin),
+                    reinterpret_cast<void*>(s->vec5_end),
+                    reinterpret_cast<void*>(a7),
+                    sourceItem3);
     } else {
-        // ---- 0x67653a5..0x67653df: block 16 ----
-        *reinterpret_cast<void**>(f770) = *reinterpret_cast<void**>(rdi);
-        sub_e869ff0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f770) + 8),
-                    reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rdi) + 8));
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(f770) + 0x80) =
-            *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x80);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<uintptr_t>(rdi) + 0x80) = 0;
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x770) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f770) + 0x88);
+        void* dst = s->vec5_end;
+        *reinterpret_cast<void**>(dst) = *reinterpret_cast<void**>(a7);
+        ::native::d3d12::sub_e869ff0(
+            reinterpret_cast<d3d12::MoveStruct*>(reinterpret_cast<uint8_t*>(dst) + 8),
+            reinterpret_cast<const d3d12::MoveStruct*>(reinterpret_cast<const uint8_t*>(a7) + 8),
+            a6,
+            sourceItem3);
+        *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(dst) + 0x80) =
+            *reinterpret_cast<const uint64_t*>(reinterpret_cast<const uint8_t*>(a7) + 0x80);
+        *reinterpret_cast<uint64_t*>(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(a7) + 0x80)) = 0;
+        s->vec5_end = reinterpret_cast<void*>(reinterpret_cast<uint8_t*>(dst) + 0x88);
     }
 
     // ---- 0x67653f2..0x676551d: block 18 ----
-    void* rdi_f0 = reinterpret_cast<void*>(slot_f0); // [rbp+0xF0] saved argument
-    void* rdx_e8 = reinterpret_cast<void*>(slot_e8); // [rbp+0xE8] saved argument (source item)
-    flag77 = slot2();
-    local_m_36 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x770)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x768))) / 8 * 0xFFFFF0F1u - 1
-    );
-    flag77 = slot2();
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    {
+        uint32_t d = ptrLow32(s->vec5_end) - ptrLow32(s->vec5_begin);
+        local_36 = static_cast<uint16_t>(((d >> 3) * 0xFFFFF0F1u) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    sub_6762270(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x660), rdi_f0);
+    sub_6762270(reinterpret_cast<void*>(&s->vec6_begin), a8);
+    {
+        uint32_t d = s->vec6_end - ptrLow32(s->vec6_begin);
+        local_20 = static_cast<uint16_t>(((d >> 2) * 0xFFFF8BA3u) - 1u);
+    }
 
-    local_m_20 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x668)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x660))) / 4 * 0xFFFF8BA3u - 1
-    );
+    sub_675fb30(reinterpret_cast<DrawItemPool*>(&s->vec7_begin), reinterpret_cast<DrawItem*>(a9), a7, sourceItem3);
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
+    {
+        uint32_t d = s->vec7_end - ptrLow32(s->vec7_begin);
+        local_1e = static_cast<uint16_t>(((d >> 3) * 0xFFFF8E39u) - 1u);
+    }
 
-    void* rbx_648 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x648);
-    flag77 = slot2();
-    sub_675fb30(rbx_648, rdi_f0);
-    flag77 = slot2();
+    sub_675f3b0(reinterpret_cast<void*>(&s->pool2_begin), a10, a7, sourceItem3);
+    marker_60 = 0x207407001ULL;
+    {
+        uint32_t d = s->pool2_end - s->pool2_begin;
+        local_38 = static_cast<uint16_t>(((d >> 3) * 0xFFFF8BA3u) - 1u);
+    }
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), 0x4A);
 
-    void* rdx_f8 = reinterpret_cast<void*>(slot_f8); // [rbp+0xF8] saved argument
-    local_m_1e = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x650)) -
-         reinterpret_cast<uintptr_t>(rbx_648)) / 8 * 0xFFFF8E39u - 1
-    );
-
-    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x780), rdi_f0);
-
-    marker_m_60 = 0x207407001ULL;
-    local_m_38 = static_cast<std::uint16_t>(
-        (reinterpret_cast<uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x788)) -
-         reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x780))) / 8 * 0xFFFF8BA3u - 1
-    );
-    flag77 = slot2();
-
-    void* f8 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 8);
-    void* f10 = *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 0x10);
-
+    // ---- 0x676551d..0x6765539: block 19 (buf200 not full) / 0x6765539..0x6765549: block 20 (full) ----
+    uint64_t f8 = s->buf200_begin;
+    uint64_t f10 = s->buf200_end;
     if (f8 == f10) {
-        // ---- 0x6765539..0x6765549: block 20 ----
-        sub_5aba6d0(rsi, f8, &marker_m_60);
+        sub_5aba6d0(s, reinterpret_cast<void*>(f8), &marker_60, sourceItem3);
     } else {
-        // ---- 0x676551d..0x6765539: block 19 ----
-        sub_eec6ec0(f8, &marker_m_60, 0xC8);
-        *reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(rsi) + 8) =
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(f8) + 0xC8);
+        sub_eec6ec0(reinterpret_cast<void*>(f8), &marker_60, 0xC8);
+        s->buf200_begin = f8 + 0xC8;
     }
 
     // ---- 0x6765549..0x6765570: block 21 ----
-    flag77 = slot2();
-    return 0;
+    flag77 = callVTableSlot2(reinterpret_cast<void*>(::native::gameData<uintptr_t>(0x1233E1B0)), flag77);
+    return static_cast<uintptr_t>(flag77);
 }
 
 } // namespace native::helpers

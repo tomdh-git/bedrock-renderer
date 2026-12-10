@@ -1,9 +1,6 @@
 // LIFT 0xbb418d0 size 0x197b 1.26.62.01 sub_bb418d0 chunk c00 (0xbb418d0..0xbb43069)
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native { namespace helpers {
 

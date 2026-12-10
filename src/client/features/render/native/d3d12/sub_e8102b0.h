@@ -1,9 +1,6 @@
 // LIFT 0xe8102b0 size 0x1924 1.26.62.01 device-lost / TDR handler (slot 7)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 // Full layout of RendererContextD3D12 (fields + padding to exact offsets).
 #pragma pack(push, 1)
@@ -37,16 +34,14 @@ static_assert(offsetof(RendererContextD3D12, field_CC9268) == 0xCC9268, "field_C
 static_assert(offsetof(RendererContextD3D12, field_3C563B0) == 0x3C563B0, "field_3C563B0");
 
 // Boundary function declarations (from native_boundary.tsv)
-extern "C" void* boundary_alloc(void* context, size_t size); // 0x9BC830
 extern "C" void boundary_free(void* context, void* ptr, size_t size); // 0x11D530
-extern "C" void boundary_stl_string_throw_length(void); // 0x75720
 extern "C" void boundary_stl_bad_array_new_length(void); // 0x75740
 extern "C" void boundary_stl_vector_emplace_back(void); // 0xA0850
 extern "C" void boundary_crt_memcpy(void); // 0x123110
 extern "C" uintptr_t boundary_unresolved_eec7570(void* rcx); // 0xEEC7570 (external)
 
 // Lifted function declarations (callees in the lift set)
-extern "C" void sub_113ea0(void* ctx); // 0x113EA0
+extern "C" void sub_113ea0(void* vec, void* end, void* elem); // 0x113EA0
 extern "C" void sub_336380(void* str, int max, const char* fmt, ...); // 0x336380
 extern "C" void sub_5e2270(void* str); // 0x5E2270
 extern "C" void sub_bc5f110(void* rcx, void* rdx, void* r8, void* r9, void* stack_arg); // 0xBC5F110
@@ -54,10 +49,10 @@ extern "C" void sub_e80f820(void* rcx, void* rdx); // 0xE80F820
 extern "C" void sub_e81b3b0(void* ctx); // 0xE81B3B0
 extern "C" void sub_e834c50(void* ctx); // 0xE834C50
 extern "C" void sub_e835490(void* ctx); // 0xE835490
-extern "C" void sub_e935700(void* ctx); // 0xE935700
-extern "C" void sub_eec6de0(void* rcx, void* rdx); // 0xEEC6DE0
-extern "C" void sub_eec6ec0(void* rcx, void* rdx); // 0xEEC6EC0
-extern "C" uintptr_t sub_eec7570(void* rcx); // 0xEEC7570 (external)
+extern "C" void sub_e935700(void* ptr, std::size_t size); // 0xE935700
+extern "C" void* sub_eec6de0(void* dst, const void* src, std::size_t size); // 0xEEC6DE0
+extern "C" void* sub_eec6ec0(void* dst, const void* src, std::size_t size); // 0xEEC6EC0
+extern "C" std::size_t sub_eec7570(const void* str); // 0xEEC7570 (external, strlen thunk)
 extern "C" void sub_eec59e0(void* rcx); // 0xEEC59E0
 
 // Global data addresses

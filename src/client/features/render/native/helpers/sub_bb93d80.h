@@ -2,8 +2,6 @@
 #pragma once
 
 #include "client/features/render/native/Lift.h"
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace helpers {

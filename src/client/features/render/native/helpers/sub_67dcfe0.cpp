@@ -1,5 +1,4 @@
 // LIFT 0x67dcfe0 size 0x56b 1.26.62.01 sub_67dcfe0
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67dcfe0.h"

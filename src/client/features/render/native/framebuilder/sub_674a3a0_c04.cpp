@@ -10,9 +10,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_674a3a0_c04.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

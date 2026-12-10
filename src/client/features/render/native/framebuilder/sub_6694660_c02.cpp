@@ -2,7 +2,6 @@
 // CHUNK 0x6697616..0x6697C05
 
 #include "sub_6694660_c02.h"
-#include <intrin.h>
 
 #if 0
 // Verbatim call quotes for liftcheck verification

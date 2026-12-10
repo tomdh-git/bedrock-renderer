@@ -1,5 +1,4 @@
 // LIFT 0x6792160 size 0x262 1.26.62.01 sub_6792160
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6792160.h"

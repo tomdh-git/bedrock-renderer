@@ -6,11 +6,6 @@
 // This chunk is an internal step of that function: shared material half 2.
 // Live state across chunk boundaries is the full callee-saved register set plus the caller's stack frame below/above RBP.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <atomic>
-#include <emmintrin.h>
 
 namespace native {
 

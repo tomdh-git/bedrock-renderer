@@ -1,14 +1,18 @@
 ## NEXT
-step 2
+DONE
 
-## UNIT
-U-EX7.bb418d0.asm — lift sub_bb418d0 (0xbb418d0, size 0x197b) as ONE C++ function (join chunk sources c00/c01), real prologue/epilogue/locals, registry entry via LIFT_FN; finish docs/functions/bb418d0.md (Reversed source complete, chunk state removed); run liftcheck until LIFTCHECK OK.
+## FILES
+- src/client/features/render/native/helpers/sub_bb418d0.cpp (complete joined lift)
+- src/client/features/render/native/helpers/sub_bb418d0.h (layout constants, static_asserts, callee declarations, signature)
+- docs/functions/bb418d0.md (Reversed source complete, Chunk state removed)
 
-## STATE
-- docs/functions/bb418d0.md: dossier exists (PLAN status), has callee table + 82 verbatim call quotes, frame/local maps.
-- src/client/features/render/native/helpers/sub_bb418d0.cpp: LIFT marker + size 0x197b present; all 82 calls already quoted verbatim in #if 0; LIFT_FN present; static_asserts present; BUT body only covers chunk 2 (0xbb43069..0xbb4311c); chunk-1 body (0xbb418e3..0xbb43069) and cold stubs (0xbb4311d..0xbb4324b) are not translated — coverage incomplete.
-- src/client/features/render/native/helpers/sub_bb418d0.h: frame constants + signature exist.
-- Chunk sources sub_bb418d0_chunk_c00.* / c01.* exist (state-machine style, c00 stops mid-body with placeholder jump — not usable as-is).
+## LIFTCHECK
+LIFTCHECK OK 0xbb418d0
 
-## BLOCKERS
-none yet
+## UNRESOLVED CALL
+0x394AE0 (0xbb41f8d call 0x394AE0), 0xBC01C50 (0xbb42d52 call 0xBC01C50), 0xBC0D070 (0xbb41992, 0xbb41ad6 call 0xBC0D070)
+
+## GATE
+GATE OK 0xBB418D0
+
+CLOSES? YES

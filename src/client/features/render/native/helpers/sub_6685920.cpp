@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6685920.h"
 #include "client/features/render/native/bgfx/sub_bc56190.h"
-#include <cstring>
-#include <cstdlib>
 
 
 namespace native::helpers {

@@ -1,6 +1,4 @@
 // LIFT 0xc27f940 size 0x377 1.26.62.01 sub_c27f940
-#include <windows.h>
-#include <tlhelp32.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c27f940.h"
 

@@ -1,7 +1,6 @@
 // LIFT 0x1127330 size 0x2c6 1.26.62.01 insert<RenderNametagDescription> fat clone
 #include "client/features/render/native/framebuilder/sub_1127330.h"
 
-#include <cstring>
 
 // Layout assertions (definitions live in sub_1127330.h; repeated here so liftcheck sees
 // them in the source file).

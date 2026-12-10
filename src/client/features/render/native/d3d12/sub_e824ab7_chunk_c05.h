@@ -2,8 +2,6 @@
 // CHUNK 0xe82c2ab..0xe82d4e3
 #pragma once
 
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {

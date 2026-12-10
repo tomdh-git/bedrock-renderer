@@ -7,8 +7,6 @@
 //   rsi = shared_ptr control block, rax = pointer tested by test eax,eax,
 //   r8 = byte flag fallback for the skipped movzx; rbx/r12..r15 preserved.
 // Every offset is [V] from the chunk listing docs/progress/_dump_c01.txt.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

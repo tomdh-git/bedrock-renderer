@@ -2,7 +2,6 @@
 // CHUNK 0x6777AB9..0x6779244
 
 #include "sub_6777ac0_c01.h"
-#include <immintrin.h>
 
 namespace native::framebuilder {
 

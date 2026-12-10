@@ -1,7 +1,6 @@
 // LIFT 0x568da90 size 0xf7 1.26.62.01 sub_568da90
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_568da90.h"
-#include <cstdint>
 
 
 // Declare with the signature the listing sets up (RCX is sign-extended movsx).

@@ -1,7 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 

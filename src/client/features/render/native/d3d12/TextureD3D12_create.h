@@ -1,8 +1,6 @@
 // LIFT 0xe81bf30 size 0x1727 1.26.62.01 TextureD3D12::create
 
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::d3d12 {
 

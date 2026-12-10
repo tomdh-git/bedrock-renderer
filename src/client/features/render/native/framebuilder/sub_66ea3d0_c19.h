@@ -3,8 +3,6 @@
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder
 // CHUNK 0x66f7c00..0x66f9380
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::framebuilder {
 

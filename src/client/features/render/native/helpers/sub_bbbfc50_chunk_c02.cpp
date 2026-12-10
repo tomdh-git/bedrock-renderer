@@ -12,8 +12,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_bc38340.h"
 
-#include <atomic>
-#include <cstring>
 
 #if 0
 0xbbc1bef  call 0x655CEA0

@@ -9,8 +9,6 @@
 //   stack slots (rdis sum, rsp-relative): stores/loads -0x1130 .. -0x858.
 // This header owns the chunk-state struct for chunk 9/50 (range 0x67ac316..0x67ac3b6) plus the
 // layout constants, static_asserts, the assembled-function signature and the LIFT_FN entry.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

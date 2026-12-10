@@ -3,9 +3,6 @@
 // LIFT 0xe84e210 chunk c00 0xe84e210..0xe84f9e7
 // RendererContextD3D12::RTX_slot_64 prologue + initialization + loop setup (part 1/6)
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 // Forward declaration - actual definition in SDK headers
 struct RendererContextD3D12;

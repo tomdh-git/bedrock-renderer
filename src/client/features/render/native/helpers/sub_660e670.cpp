@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_e943170.h"
 #include "client/features/render/native/helpers/sub_e943194.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void* sub_9bc830(std::size_t size);
 

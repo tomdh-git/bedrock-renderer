@@ -5,10 +5,6 @@
 #include "client/features/render/native/helpers/sub_66ad950.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" void sub_73150(void* str);
 extern "C" void sub_75b60();

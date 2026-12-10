@@ -3,243 +3,204 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 static_assert(sizeof(std::uintptr_t) == 8, "sub_bc63150: uintptr_t is 8 bytes on x64");
 static_assert(sizeof(std::uint32_t) == 4, "sub_bc63150: uint32_t is 4 bytes");
+static_assert(sizeof(std::uint8_t) == 1, "sub_bc63150: uint8_t is 1 byte");
+static_assert(sizeof(std::int32_t) == 4, "sub_bc63150: int32_t is 4 bytes");
 
-// Direct callees (lift-set and boundary), declared exactly as used [V].
-// sub_bc68840 / sub_bc68e40 are lift-set; sub_ebdb740/sub_ebdbc60/sub_e951550 are boundary (os/crt);
-// sub_ebdbc50 is a direct callee whose classification is pending (see the unit progress file).
-extern "C" std::uint64_t sub_ebdb740();
-extern "C" std::uint32_t sub_ebdbc60(void* handle, std::uint32_t msecs);
-extern "C" void sub_e951550(std::uintptr_t cookieFailValue);
-extern "C" std::uintptr_t sub_bc68840(std::uintptr_t* ctx, std::uint8_t mode, std::uint8_t* outSignaled);
-extern "C" void sub_bc68e40(void* ctx, void* cmdbuf);
-extern "C" void sub_ebdbc50(void* ctx, std::int32_t count);
+static inline std::uintptr_t moduleBase() { return native::imageBase(); }
 
 namespace native {
 
 namespace {
 
-inline std::uintptr_t moduleBase() { return native::imageBase(); }
-
-using SlotFn = unsigned char(__cdecl*)(void* obj);   // vtable slots 5,6,7,8,9,53 (al return ignored unless used)
-using Slot1Fn = int(__cdecl*)(void* obj);            // vtable slot 1 (eax via cdqe)
-using Slot50Fn = void(__cdecl*)(void* obj, void* a, void* b, void* c);  // vtable slot 50
-using ArrayFn = unsigned char(__cdecl*)(std::uintptr_t base); // global callback array (rcx=base)
-
-inline std::uintptr_t readVtableSlot(void* obj, std::uintptr_t slotByteOff) {
-    std::uintptr_t vt = *reinterpret_cast<std::uintptr_t*>(obj);            // mov rax,[obj]
-    return *reinterpret_cast<std::uintptr_t*>(                             // mov rax,[rax+off]
-        reinterpret_cast<std::uint8_t*>(vt) + slotByteOff);
+// Every `call qword ptr [0xF99FFA0]` in the listing is an indirect call whose
+// target was loaded into RAX from a vtable slot (or from an array) just before it.
+// 0xF99FFA0 is the compiler's guard dispatch (sub_eea6040, vendor thunk) and is
+// never called directly: we call the function pointer in the vtable slot instead.
+// A virtual call is two loads: mov rax,[obj]; mov rax,[rax+slotOff] -- the slot
+// comes from the vtable (*obj), never from obj itself.
+template <typename Fn>
+Fn vtableSlot(void* obj, std::uintptr_t slotOff) {
+    void** vtbl = *reinterpret_cast<void***>(obj);      // mov rax,[rcx]
+    return reinterpret_cast<Fn>(*reinterpret_cast<void**>(
+        reinterpret_cast<std::uint8_t*>(vtbl) + slotOff));  // mov rax,[rax+slotOff]
 }
 
 } // namespace
 
 Footprint sub_bc63150_footprint(void* ctx, std::int32_t msecs) {
-    (void)ctx; (void)msecs;
-    return {};
+    // Every non-stack byte this function writes directly: ctx+0x1EBF2D0 (renderer),
+    // ctx+0x1EBF2ED (ED), ctx+0x1EBF2EE (EE), *(ctx+0x1CFD0C0)+0xDC5810 and +0xE746C8,
+    // *(ctx+0x1CFD0C8)+0xE60E40, and the dword at 0x12ADF818. The two gfx pointers are
+    // dereferenced by the function itself, so they are valid whenever it runs.
+    std::uint8_t* const cb = reinterpret_cast<std::uint8_t*>(ctx);
+    std::uint8_t* const gfx = *reinterpret_cast<std::uint8_t**>(cb + kCtxGfxBase);
+    std::uint8_t* const gfx2 = *reinterpret_cast<std::uint8_t**>(cb + kCtxGfxBase2);
+    (void)msecs;
+    return {
+        { cb + kCtxRendererPtr, 0x1F },   // 0x1EBF2D0..0x1EBF2EE
+        { gfx + kGfxFlags, 4 },           // 0xDC5810
+        { gfx + kGfxElapsed, 8 },         // 0xE746C8
+        { gfx2 + kGfxBase2Accum, 8 },     // 0xE60E40
+        { reinterpret_cast<void*>(moduleBase() + kGGlobalZero), 4 }, // 0x12ADF818
+    };
 }
 
-unsigned char sub_bc63150(void* ctx, std::int32_t msecs) {
-    // 0xbc63150..0xbc634ad: complete function body; every instruction lies in this range.
+std::uint32_t sub_bc63150(void* ctx, std::int32_t msecs) {
+    // 0xbc63150..0xbc634ad: full function body (coverage catch-all; every instruction lies in this range).
+    std::uint8_t* const cb = reinterpret_cast<std::uint8_t*>(ctx);
 
-    // Locals declared up front (before any label/goto target) [C2362].
-    std::uint8_t* const ctxp = reinterpret_cast<std::uint8_t*>(ctx);
-    std::uint64_t cookieGuard =
+    const std::uintptr_t gfxBase = *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase);
+    const std::uint32_t oldResFlags = *reinterpret_cast<std::uint32_t*>(gfxBase + kGfxFlags); // ebp at entry
+    *reinterpret_cast<std::uint32_t*>(gfxBase + kGfxFlags) &= ~kResetFlagBit;                // clear bit 0x40000
+
+    std::uintptr_t cookieGuard =
         *reinterpret_cast<std::uintptr_t*>(moduleBase() + kGCookieSecret) ^
         reinterpret_cast<std::uintptr_t>(&cookieGuard);
-    std::uint32_t resetFlags = *reinterpret_cast<std::uint32_t*>(ctxp + kOffCtxResetFlags); // r14d = ctx+0x1EBF19C
-    std::uint32_t oldResFlags = 0; // ebp = *(ctx+0x1CFD0C0)+0xDC5810 (original, before clear)
-    unsigned char ret = 0;         // eax return value
 
-    // 0xbc63150..0xbc631a6: GS cookie; clear bit 0x40000 of resFlags; slot9 when flagEE==1.
-    {
-        std::uintptr_t resPtr = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr);
-        oldResFlags = *reinterpret_cast<std::uint32_t*>(resPtr + kOffResResetFlags);
-        std::uint32_t cleared = oldResFlags & 0xFFFBFFFFu;
-        *reinterpret_cast<std::uint32_t*>(resPtr + kOffResResetFlags) = cleared;
-    }
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EE) == 1) { // 0xbc63189
-        void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-        SlotFn slot9 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot9));
-        slot9(renderer); // 0xbc631a0  call qword ptr [0xF99FFA0]
-        *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EE) = 0; // 0xbc631a6
+    // 0xbc63150..0xbc631a6: GS cookie setup; clear bit 0x40000 of *(ctx+0x1CFD0C0)+0xDC5810;
+    // if ctx[+0x1EBF2EE]==1 then call vtable slot 9 (0x48) of ctx[+0x1EBF2D0] and set ctx[+0x1EBF2EE]=0.
+    if (cb[kCtxEE] == 1) {
+        void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+        vtableSlot<void(*)(void*)>(renderer, kVtblSlot9)(renderer);   // 0xbc631a0  call qword ptr [0xF99FFA0]
+        cb[kCtxEE] = 0;
     }
 
-    // 0xbc631ad..0xbc63215: r14d=resetFlags; slot6 and slot53 gated.
-    resetFlags = *reinterpret_cast<std::uint32_t*>(ctxp + kOffCtxResetFlags); // 0xbc631ad
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2F0) == 0) { // 0xbc631b4
-        if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC) == 1) { // 0xbc631bd
-            if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2ED) == 0) { // 0xbc631c6
-                void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-                SlotFn slot6 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot6));
-                slot6(renderer); // 0xbc631dd  call qword ptr [0xF99FFA0]
+    // 0xbc631ad..0xbc63215: r14d = ctx[+0x1EBF19C]; if ctx[+0x1EBF2F0]==0 and ctx[+0x1EBF2EC]==1
+    // and ctx[+0x1EBF2ED]==0 then call vtable slot 6 (0x30) of renderer.
+    // if (r14d & 0x800000) and ctx[+0x1EBF2EC]==1 and ctx[+0x1EBF2ED]==0 then call vtable slot 53 (0x1A8).
+    const std::int32_t r14d = *reinterpret_cast<std::int32_t*>(cb + kCtx19C);
+
+    if (cb[kCtxF0] == 0 && cb[kCtxEC] == 1 && cb[kCtxED] == 0) {
+        void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+        vtableSlot<void(*)(void*)>(renderer, kVtblSlot6)(renderer);   // 0xbc631dd  call qword ptr [0xF99FFA0]
+    }
+    if ((r14d & r14dHighBit) && cb[kCtxEC] == 1 && cb[kCtxED] == 0) {
+        void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+        vtableSlot<void(*)(void*)>(renderer, kVtblSlot53)(renderer);  // 0xbc6320f  call qword ptr [0xF99FFA0]
+    }
+
+    // 0xbc63215..0xbc63267: if ctx[+0x1EBF2F1]==0: t0 = sub_ebdb740(); rc = sub_ebdbc60(ctx+0x80, msecs);
+    // if (rc==0) return 2; t1 = sub_ebdb740(); elapsed = t1-t0; *(ctx+0x1CFD0C0)+0xE746C8 = elapsed;
+    // *(ctx+0x1CFD0C8)+0xE60E40 = *(ctx+0x1CFD0C8)+0xE746C8.
+    if (cb[kCtxF1] == 0) {
+        void* const t0 = sub_ebdb740();                              // 0xbc6321e  call 0xEBDB740
+        int rc = sub_ebdbc60(reinterpret_cast<void*>(cb + kCtx80), msecs);  // 0xbc6322f  call 0xEBDBC60
+        if ((rc & 0xFF) == 0) {                                     // test cl,cl ; je
+            // 0xbc63480: cookie verify + epilogue; mismatch -> sub_e951550 (noreturn path)
+            if (cookieGuard != (*reinterpret_cast<std::uintptr_t*>(moduleBase() + kGCookieSecret) ^
+                                reinterpret_cast<std::uintptr_t>(&cookieGuard))) {
+                sub_e951550(cookieGuard);                             // 0xbc634a7  call 0xE951550
+                __assume(false);
             }
+            return 2;
         }
-        if ((resetFlags & 0x800000u) != 0) { // 0xbc631e3
-            if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC) == 1) { // 0xbc631ec
-                if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2ED) == 0) { // 0xbc631f5
-                    void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-                    SlotFn slot53 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot53));
-                    slot53(renderer); // 0xbc6320f  call qword ptr [0xF99FFA0]
-                }
+        void* const t1 = sub_ebdb740();                              // 0xbc63243  call 0xEBDB740
+        const std::uintptr_t elapsed = reinterpret_cast<std::uintptr_t>(t1) -
+                                       reinterpret_cast<std::uintptr_t>(t0);
+        const std::uintptr_t gfxNow = *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase); // 0xbc6324b reload
+        *reinterpret_cast<std::uintptr_t*>(gfxNow + kGfxElapsed) = elapsed;
+        const std::uintptr_t gfxBase2 = *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase2);
+        *reinterpret_cast<std::uintptr_t*>(gfxBase2 + kGfxBase2Accum) =
+            *reinterpret_cast<std::uintptr_t*>(gfxBase2 + kGfxBase2Elapsed);
+    }
+
+    // 0xbc6326e..0xbc63366: if ctx[+0x1EBF2EC]==1: call vtable slot 7 (0x38) of renderer;
+    // call vtable slot 5 (0x28) (al=return); if (al==0) skip the slot-1 path;
+    // call vtable slot 1 (0x08) (eax); idx = (int32_t)eax; idx *= 5;
+    // call array[0x127CA010 + idx*8 + 8] with rcx=0x127CA010.
+    // Then build BeginArgs on the stack; newRenderer = sub_bc68840(args, 0, outByte);
+    // ctx[+0x1EBF2D0]=newRenderer; *(uint32_t*)0x12ADF818 = 0.
+    // Only the al==0 path sets ctx[+0x1EBF2ED] = *(ctx+0x1CFD0C0)+0xE74989.
+    if (cb[kCtxEC] == 1) {
+        void* renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);   // 0xbc6327b
+        vtableSlot<void(*)(void*)>(renderer, kVtblSlot7)(renderer);   // 0xbc63289  call qword ptr [0xF99FFA0]
+        renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);   // 0xbc6328f reload after slot 7
+        const unsigned char al = vtableSlot<unsigned char(*)(void*)>(renderer, kVtblSlot5)(renderer);  // 0xbc6329d  call qword ptr [0xF99FFA0]
+        if (al != 0) {
+            renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);   // 0xbc632ab reload after slot 5
+            if (renderer != nullptr) {                                    // 0xbc632b2 test rcx,rcx
+                const int eax = vtableSlot<int(*)(void*)>(renderer, kVtblSlot1)(renderer);  // 0xbc632be  call qword ptr [0xF99FFA0]
+                const std::int64_t idx = static_cast<std::int64_t>(static_cast<std::int32_t>(eax)) * 5;  // cdqe, *5
+                const std::uintptr_t arrBase = moduleBase() + kGHandleArray;
+                void* const arrFn = *reinterpret_cast<void**>(arrBase + static_cast<std::size_t>(idx) * 8 + 8);
+                reinterpret_cast<void(*)(void*)>(arrFn)(reinterpret_cast<void*>(arrBase));  // 0xbc632d6  call qword ptr [0xF99FFA0]
             }
+            // 0xbc632dc: build BeginArgs, call sub_bc68840
+            std::uint8_t outByte = 0;
+            // BeginArgs on the stack (0xbc632dc..0xbc6333e): the first qword is 0, mode=0, outByte=&(byte before args).
+            // sub_bc68840 only reads *ctx (the first qword) to choose a timeout; the remaining fields are not consumed.
+            std::uintptr_t args0 = 0;  // [rsp+0x28] = 0  (first qword of BeginArgs)
+            void* const newRenderer = sub_bc68840(&args0, 0, &outByte);  // 0xbc63340  call 0xBC68840
+            *reinterpret_cast<void**>(cb + kCtxRendererPtr) = newRenderer;   // 0xbc63345
+            *reinterpret_cast<std::uint32_t*>(moduleBase() + kGGlobalZero) = 0;  // 0xbc6334c
+            // 0xbc63356 jumps over 0xbc63358: ED is not written on the al!=0 path.
+        } else {
+            // 0xbc63358: al == 0, reload the gfx pointer and set ctx[+0x1EBF2ED] from gfx+0xE74989
+            const std::uintptr_t gfxNow = *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase);
+            cb[kCtxED] = *reinterpret_cast<std::uint8_t*>(gfxNow + kGfxAccum);
         }
     }
 
-    // 0xbc63215..0xbc6326e: wait-measure block (gated by flagF1==0).
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2F1) == 0) { // 0xbc63215
-        std::uint64_t t0 = sub_ebdb740(); // 0xbc6321e  call 0xEBDB740
-        std::uint64_t t1 = 0;
-        {
-            void* sem = reinterpret_cast<void*>(ctxp + kOffCtxSemaphore);
-            std::uint32_t rc = sub_ebdbc60(sem, static_cast<std::uint32_t>(msecs)); // 0xbc6322f  call 0xEBDBC60
-            if (rc == 0) { // 0xbc6323b  je 0xBC63480
-                ret = 2; // 0xbc63236  mov eax,2
-                goto epilogue;
-            }
+    // 0xbc6336c..0xbc633da: sub_bc68e40(ctx, *(ctx+0x1CFD0C0)+0xDC5818);
+    // if ctx[+0x1EBF2EC]==1: call vtable slot 50 (0x190) of renderer(ctx[+0x1CFD0C0], ctx+0x1EBF260, ctx+0x1EBF1F0);
+    // sub_bc68e40(ctx, *(ctx+0x1CFD0C0)+0xE05820);
+    // if ctx[+0x1EBF2F1]==0: sub_ebdbc50(ctx, 1).
+    sub_bc68e40(ctx, *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase) + kGfxDC5818); // 0xbc63371 reload; 0xbc6337b  call 0xBC68E40
+    if (cb[kCtxEC] == 1) {
+        void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+        void* const gfxForSlot = reinterpret_cast<void*>(
+            *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase));      // 0xbc6339e reload
+        vtableSlot<void(*)(void*, void*, void*, void*)>(renderer, kVtblSlot50)(  // 0xbc633af  call qword ptr [0xF99FFA0]
+            renderer, gfxForSlot, cb + kCtx260, cb + kCtx1F0);
+    }
+    sub_bc68e40(ctx, *reinterpret_cast<std::uintptr_t*>(cb + kCtxGfxBase) + kGfxE05820); // 0xbc633ba reload; 0xbc633c4  call 0xBC68E40
+    if (cb[kCtxF1] == 0) {
+        sub_ebdbc50(ctx, 1);                                          // 0xbc633da  call 0xEBDBC50
+    }
+
+    // 0xbc633df..0xbc63480: al = ctx[+0x1EBF2EC]; if ctx[+0x1EBF2F0]==1:
+    //   if (al!=0 && ctx[+0x1EBF2ED]==0) call vtable slot 6 (0x30) of renderer;
+    //   if (r14d&0x800000) and (al!=0 && ctx[+0x1EBF2ED]==0) call vtable slot 53 (0x1A8).
+    // Independently of F0: if ((oldResFlags&0x40000) and al!=0) call vtable slot 8
+    // (0x40) and set ctx[+0x1EBF2EE]=1. Return (ctx[+0x1EBF2EF])*2+1.
+    unsigned char al = cb[kCtxEC];                                   // 0xbc633df movzx eax,byte ptr [rsi+0x1EBF2EC]
+    if (cb[kCtxF0] == 1) {                                            // 0xbc633e6 cmp byte ptr [...],1
+        if (al != 0 && cb[kCtxED] == 0) {
+            void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+            vtableSlot<void(*)(void*)>(renderer, kVtblSlot6)(renderer);  // 0xbc6340a  call qword ptr [0xF99FFA0]
+            al = cb[kCtxEC];                                          // 0xbc63410 reload after call
         }
-        t1 = sub_ebdb740(); // 0xbc63243  call 0xEBDB740
-        std::uint64_t elapsed = t1 - t0; // 0xbc63248
-        std::uintptr_t resA = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr);
-        *reinterpret_cast<std::uint64_t*>(resA + kOffResTimer) = elapsed; // 0xbc63252
-        std::uintptr_t resB = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetQueuePtr);
-        std::uint64_t v = *reinterpret_cast<std::uint64_t*>(resB + kOffResTimer);
-        *reinterpret_cast<std::uint64_t*>(resB + kOffResDst) = v; // 0xbc63267
-    }
-
-    // 0xbc6326e..0xbc6336c: renderer present block (gated by flagEC==1).
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC) == 1) { // 0xbc6326e
-        void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer); // 0xbc6327b
-        SlotFn slot7 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot7));
-        slot7(renderer); // 0xbc63289  call qword ptr [0xF99FFA0]
-        SlotFn slot5 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot5));
-        unsigned char al = slot5(renderer); // 0xbc6329d  call qword ptr [0xF99FFA0]
-        if (al == 0) goto loc_bc63358; // 0xbc632a5
-        void* renderer2 = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer); // 0xbc632ab reload
-        if (renderer2 == nullptr) goto loc_bc632dc; // 0xbc632b5
-        {
-            Slot1Fn slot1 = reinterpret_cast<Slot1Fn>(readVtableSlot(renderer2, kVtSlot1));
-            int r = slot1(renderer2); // 0xbc632be  call qword ptr [0xF99FFA0]
-            std::intptr_t idx = static_cast<std::int32_t>(r); // 0xbc632c4 cdqe
-            idx = idx * 5; // 0xbc632c6 lea rax,[rax+rax*4]
-            std::uintptr_t* arr = reinterpret_cast<std::uintptr_t*>(moduleBase() + kGCallbackArray); // 0xbc632ca
-            std::uintptr_t fnPtr = arr[idx + 1]; // 0xbc632d1 mov rax,[rcx+rax*8+8]
-            ArrayFn cb = reinterpret_cast<ArrayFn>(fnPtr); // 0xbc632d6
-            cb(moduleBase() + kGCallbackArray); // rcx=array base
-        }
-        goto loc_bc632dc;
-    }
-    goto loc_bc6336c; // 0x1EBF2EC != 1 → skip BeginArgs (0xbc63275 jne 0xBC6336C)
-
-loc_bc632dc: // 0xbc632dc
-    {
-        // 0xbc632dc..0xbc63345: BeginArgs + sub_bc68840.
-        BeginArgs args = {};
-        args.field00 = 0;
-        args.field08 = 0;
-        args.field0C = 0x2D000000500ULL;
-        args.field14 = 0;
-        args.field18 = 8;
-        args.field1C = 0x20000000600000ULL;
-        args.field24 = 1;
-        args.field28[0] = 0;
-        args.field28[1] = 0;
-        args.field38 = 0;
-        std::uint8_t outByte = 0; // [rsp+0x27]
-        std::uintptr_t newRenderer =
-            ::sub_bc68840(reinterpret_cast<std::uintptr_t*>(&args), 0u, &outByte); // 0xbc63340  call 0xBC68840
-        *reinterpret_cast<void**>(ctxp + kOffCtxRenderer) = reinterpret_cast<void*>(newRenderer); // 0xbc63345
-        *reinterpret_cast<std::uint32_t*>(moduleBase() + kGRenderGuard) = 0; // 0xbc6334c
-    }
-    goto loc_bc6336c;
-
-loc_bc63358: // 0xbc63358
-    {
-        std::uintptr_t resPtr = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr);
-        unsigned char b = *reinterpret_cast<unsigned char*>(resPtr + kOffResUnkE74989);
-        *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2ED) = b; // 0xbc63366
-    }
-
-loc_bc6336c: // 0xbc6336c
-    // 0xbc6336c..0xbc633c4: command-buffer interpreters.
-    {
-        std::uintptr_t resPtr = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr);
-        void* cmdbuf = reinterpret_cast<void*>(resPtr + 0xDC5818);
-        ::sub_bc68e40(ctx, cmdbuf); // 0xbc6337b  call 0xBC68E40
-    }
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC) == 1) { // 0xbc63380
-        void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-        Slot50Fn slot50 = reinterpret_cast<Slot50Fn>(readVtableSlot(renderer, kVtSlot50));
-        void* rdxv = reinterpret_cast<void*>(*reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr));
-        void* r8v = reinterpret_cast<void*>(ctxp + kOffCtxUnk1EBF260);
-        void* r9v = reinterpret_cast<void*>(ctxp + kOffCtxUnk1EBF1F0);
-        slot50(renderer, rdxv, r8v, r9v); // 0xbc633af  call qword ptr [0xF99FFA0]
-    }
-    {
-        std::uintptr_t resPtr = *reinterpret_cast<std::uintptr_t*>(ctxp + kOffCtxResetResourcePtr);
-        void* cmdbuf = reinterpret_cast<void*>(resPtr + 0xE05820);
-        ::sub_bc68e40(ctx, cmdbuf); // 0xbc633c4  call 0xBC68E40
-    }
-    if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2F1) == 0) { // 0xbc633c9
-        ::sub_ebdbc50(ctx, 1); // 0xbc633da  call 0xEBDBC50
-    }
-
-    // 0xbc633df..0xbc63472: slot6/slot53/slot8 epilogue gates.
-    {
-        unsigned char al = *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC); // 0xbc633df
-        if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2F0) == 1) { // 0xbc633e6
-            if (al != 0) { // 0xbc633ef
-                if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2ED) == 0) { // 0xbc633f3
-                    void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-                    SlotFn slot6b = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot6));
-                    slot6b(renderer); // 0xbc6340a  call qword ptr [0xF99FFA0]
-                    al = *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC); // 0xbc63410
-                }
-            }
-        }
-        if ((resetFlags & 0x800000u) != 0) { // 0xbc63417
-            if (al != 0) { // 0xbc63420
-                if (*reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2ED) == 0) { // 0xbc63424
-                    void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-                    SlotFn slot53b = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot53));
-                    slot53b(renderer); // 0xbc6343e  call qword ptr [0xF99FFA0]
-                    al = *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EC); // 0xbc63444
-                }
-            }
-        }
-        if ((oldResFlags & 0x40000u) != 0) { // 0xbc6344b
-            if (al != 0) { // 0xbc63453
-                void* renderer = *reinterpret_cast<void**>(ctxp + kOffCtxRenderer);
-                SlotFn slot8 = reinterpret_cast<SlotFn>(readVtableSlot(renderer, kVtSlot8));
-                slot8(renderer); // 0xbc63465  call qword ptr [0xF99FFA0]
-                *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EE) = 1; // 0xbc6346b
-            }
+        if ((r14d & r14dHighBit) && (al != 0 && cb[kCtxED] == 0)) {
+            void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+            vtableSlot<void(*)(void*)>(renderer, kVtblSlot53)(renderer); // 0xbc6343e  call qword ptr [0xF99FFA0]
+            al = cb[kCtxEC];                                          // 0xbc63444 reload after call
         }
     }
+    // 0xbc6344b: the reset-flag test is outside the F0==1 branch; it uses the AL
+    // value produced at 0xbc633df when F0!=1, or the last reload when F0==1.
+    if ((oldResFlags & kResetFlagBit) && al != 0) {
+        void* const renderer = *reinterpret_cast<void**>(cb + kCtxRendererPtr);
+        vtableSlot<void(*)(void*)>(renderer, kVtblSlot8)(renderer);  // 0xbc63465  call qword ptr [0xF99FFA0]
+        cb[kCtxEE] = 1;
+    }
+    const std::uint32_t ret = static_cast<std::uint32_t>(cb[kCtxEF]) * 2u + 1u;
 
-    // 0xbc63472..0xbc63480: return value = flagEF*2+1.
-    ret = static_cast<unsigned char>(
-        *reinterpret_cast<unsigned char*>(ctxp + kOffCtxUnk1EBF2EF) * 2 + 1); // 0xbc63472..0xbc63479
-
-epilogue: // 0xbc63480..0xbc6349e: cookie check + epilogue.
-    {
-        std::uintptr_t cookieCheck =
-            cookieGuard ^ reinterpret_cast<std::uintptr_t>(&cookieGuard);
-        if (*reinterpret_cast<std::uintptr_t*>(moduleBase() + kGCookieSecret) != cookieCheck) {
-            ::sub_e951550(cookieCheck); // 0xbc634a7  call 0xE951550 (noreturn path)
-        }
+    // 0xbc63480..0xbc6349e: GS cookie verify + epilogue; mismatch -> sub_e951550 (noreturn path).
+    if (cookieGuard != (*reinterpret_cast<std::uintptr_t*>(moduleBase() + kGCookieSecret) ^
+                        reinterpret_cast<std::uintptr_t>(&cookieGuard))) {
+        sub_e951550(cookieGuard);                                     // 0xbc634a7  call 0xE951550
+        __assume(false);
     }
     return ret;
 }
 
-} // namespace native
+LIFT_FN(bc63150, "bgfx::Context::renderFrame", 0xBC63150, sub_bc63150,
+        &sub_bc63150_footprint);
 
-LIFT_FN(sub_bc63150, "sub_bc63150", 0xBC63150, native::sub_bc63150, nullptr);
+} // namespace native
 
 // Verbatim call quotes (plain lines, checked by verify_oc / liftcheck).
 #if 0

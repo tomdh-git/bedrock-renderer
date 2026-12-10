@@ -3,8 +3,6 @@
 // Unit X4.66ea3d0.c06 -- chunk 7/22 (body A pass-2 loop: translation matrix, matmul, draw-list builder,
 // FogAlpha uniform, draw-item staging, item-packing branches).
 // Static inline step function; live state in ChunkState_66ea3d0_c06 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
-#include <xmmintrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c06.h"
 

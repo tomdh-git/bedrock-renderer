@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // LIFT 0x4c96140 size 0x139 1.26.62.01 insert<UIMesh> thin clone (UI tag 2)
 //

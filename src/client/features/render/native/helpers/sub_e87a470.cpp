@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e87a470.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 static_assert(sizeof(void*) == 8, "sub_0xe87a470 x64 register width");
 

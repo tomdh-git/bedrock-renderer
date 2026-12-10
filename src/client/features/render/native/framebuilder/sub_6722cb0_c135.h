@@ -15,8 +15,6 @@
 // (both lea instructions only compute addresses). Documented in docs/functions/6722cb0.md section
 // 'Chunk state' (chunk c135).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

@@ -4,8 +4,6 @@
 // Complete lift (all 4 chunks joined): prologue, hash, cache lookup,
 // desc build, CreateGraphicsPipelineState, cache insert, epilogue.
 
-#include <cstdint>
-#include <d3d12.h>
 
 namespace native {
 

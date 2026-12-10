@@ -5,10 +5,6 @@
 #include "sub_77a2500.h"
 #include "sub_2fe330.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 namespace native::helpers {
 

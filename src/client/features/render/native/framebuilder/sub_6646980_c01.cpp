@@ -1,9 +1,6 @@
 // LIFT 0x6646980 size 0x9425 1.26.62.01 Item group visitor (_insert slot 0x378), dispatch reversed
 #include "client/features/render/native/framebuilder/sub_6646980_c01.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 namespace framebuilder {

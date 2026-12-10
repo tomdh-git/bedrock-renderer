@@ -16,9 +16,6 @@
 //   - exit_to_bb5917e: fall-through to 0xbb5917e (next chunk c47), or jne 0xBB5917E taken at 0xbb59031
 //   - exit_to_bb59254: jne 0xBB59254 taken at 0xbb590e7 (to chunk c48)
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native { namespace helpers {
 

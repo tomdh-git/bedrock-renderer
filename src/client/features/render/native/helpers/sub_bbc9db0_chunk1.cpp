@@ -1,9 +1,6 @@
 // LIFT 0xbbc9db0 size 0x297c 1.26.62.01 sub_bbc9db0 chunk1
 // CHUNK 0xbbc9db0..0xbbcb2ab
 #include "sub_bbc9db0_chunk1.h"
-#include <emmintrin.h>
-#include <cstring>
-#include <intrin.h>
 #include "../Lift.h"
 
 // Verbatim instruction quotes for liftcheck (verify_oc parses these)

@@ -4,10 +4,6 @@
 // Register map at entry: rbp = frame base (rsp = rbp-0x80), callee-saved {rbx,rsi,rdi,r12,r13,r14,r15} preserved,
 //   xmm6-xmm9 saved at [rbp+0x19E0..0x1A10], r12 = context pointer.
 #include "client/features/render/native/framebuilder/sub_66232b0_c02.h"
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 
 #if 0
 // Verbatim call and boundary quotes of the chunk (copied from rdis).

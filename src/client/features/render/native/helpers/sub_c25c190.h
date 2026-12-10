@@ -1,6 +1,19 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
+
+namespace native {
+
+// External callees (already lifted) - signatures from their headers
+// sub_8f1fa0: void sub_8f1fa0(void* self)  [1 arg in RCX]
+// sub_c260f60: bool sub_c260f60(void* self)  [1 arg in RCX, returns bool in AL]
+// sub_c25c5c0: uintptr_t sub_c25c5c0(void* self, void** out_ptr)  [2 args in RCX, RDX]
+void sub_8f1fa0(void* self);
+bool sub_c260f60(void* self);
+uintptr_t sub_c25c5c0(void* self, void** out_ptr);
+
+} // namespace native
+
+// sub_e935700 is outside the lift set for this unit (callees_in_set: 0x8f1fa0,0xc25c5c0,0xc260f60).
+// Called via native::Boundary{"sub_0xe935700"} at each call site (testing DLL sends to game function at 0xE935700).
 
 namespace native::helpers {
 
@@ -20,13 +33,13 @@ struct ResourceWithSub;
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct BgfxFrameBuilder {
-    void* vtable;                    // +0x00: void* R // vtable pointer
-    std::uint8_t initialized;        // +0x08: std::uint8_t R/W // checked for 1, set to 0
-    std::uint8_t pad0x09[0x7];       // +0x09..+0x0f padding
-    std::uint64_t field_10;          // +0x10: std::uint64_t W // zeroed at end
-    void* field_18;                  // +0x18: void* R // used in cleanup size calc
-    std::uint8_t pad0x20[0x8];       // +0x20..+0x27 padding
-    std::uint64_t field_28;          // +0x28: std::uint64_t R // used in cleanup size calc
+    std::uint8_t pad0x00[4];          // +0x00..0x03: not directly accessed (no vtable at offset 0)
+    std::uint8_t initialized;         // +0x04: std::uint8_t R/W // checked for 1, set to 0
+    std::uint8_t pad0x05[0x3];        // +0x05..0x07
+    std::uint8_t pad0x08[0x10];       // +0x08..0x17: not directly accessed
+    void* field_18;                   // +0x18: void* R // used in cleanup size calc
+    std::uint8_t pad0x20[0x8];        // +0x20..+0x27 padding
+    std::uint64_t field_28;           // +0x28: std::uint64_t R // used in cleanup size calc
     std::uint8_t pad0x30[0x10];      // +0x30..+0x3f padding
     RefCountedBase* resource_40;     // +0x40: void* R // vtable-call slot 0
     std::uint8_t pad0x48[0x8];       // +0x48..+0x4f padding
@@ -105,9 +118,7 @@ struct ExceptionFrame {
 
 // sizeof lower bound: the largest observed offset plus its width across all structs.
 
-static_assert(offsetof(BgfxFrameBuilder, vtable) == 0x0, "BgfxFrameBuilder vtable offset");
-static_assert(offsetof(BgfxFrameBuilder, initialized) == 0x8, "BgfxFrameBuilder initialized offset");
-static_assert(offsetof(BgfxFrameBuilder, field_10) == 0x10, "BgfxFrameBuilder field_10 offset");
+static_assert(offsetof(BgfxFrameBuilder, initialized) == 0x4, "BgfxFrameBuilder initialized offset");
 static_assert(offsetof(BgfxFrameBuilder, field_18) == 0x18, "BgfxFrameBuilder field_18 offset");
 static_assert(offsetof(BgfxFrameBuilder, field_28) == 0x28, "BgfxFrameBuilder field_28 offset");
 static_assert(offsetof(BgfxFrameBuilder, resource_40) == 0x40, "BgfxFrameBuilder resource_40 offset");
@@ -148,12 +159,6 @@ static_assert(sizeof(ResourceWithSub) >= 0x18, "ResourceWithSub sizeof lower bou
 static_assert(offsetof(ExceptionFrame, field_20) == 0x20, "ExceptionFrame field_20 offset");
 static_assert(offsetof(ExceptionFrame, field_70) == 0x70, "ExceptionFrame field_70 offset");
 static_assert(sizeof(ExceptionFrame) >= 0x71, "ExceptionFrame sizeof lower bound");
-
-// External callees (already lifted)
-extern "C" uintptr_t sub_c25c5c0(void* self, void** out_ptr);
-extern "C" void sub_8f1fa0(void* obj);
-extern "C" void sub_e935700(void* obj, std::uint64_t size, void* a3, void* a4);
-extern "C" bool sub_c260f60(void* sub_obj);
 
 // External callees (not in lift set - declared as extern "C" with observed signatures)
 extern "C" void sub_eec6de0(void* dst, const void* src, std::uint64_t size);  // memcpy thunk at [0xEEC6DE0]

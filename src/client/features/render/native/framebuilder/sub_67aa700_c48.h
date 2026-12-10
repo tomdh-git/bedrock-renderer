@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 // Chunk 48/50 (c48), range 0x67AD367..0x67AD387
 // Live-in regs (CFG-merged): r12, r13, r14, r15, rax, rbp, rbx, rdi, rsi, rcx, rdx, r8, r9

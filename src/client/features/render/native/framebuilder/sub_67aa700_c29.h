@@ -8,8 +8,6 @@
 // Frame facts (dossier, verified against the prologue): 0x8C8-byte frame, rbp = rsp + 0x80;
 // argument spills rcx->[rbp+0x740], rdx->[rbp+0x730], r8->[rbp+0x430]; r9 -> rsi at 0x67aa774.
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

@@ -48,8 +48,6 @@
 #endif
 #include "sub_6664a00_c03.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

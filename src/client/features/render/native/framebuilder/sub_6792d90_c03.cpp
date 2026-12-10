@@ -2,7 +2,6 @@
 // CHUNK 0x67974a5..0x6798ca2
 
 #include "sub_6792d90_c03.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

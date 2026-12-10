@@ -3,11 +3,6 @@
 // LIFT 0x66232b0 size 0xb3d0 1.26.62.01 BgfxFrameBuilder::endFrame
 // Chunk 0/10: range 0x66232b0..0x6624ab0 (prologue-early-exits)
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <xmmintrin.h>
-#include <emmintrin.h>
 
 // Forward declarations for callees in the lift set
 namespace native {

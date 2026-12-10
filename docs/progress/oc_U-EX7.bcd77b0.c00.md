@@ -1,15 +1,17 @@
 ## NEXT
-step 2
+DONE - GATE OK 0xBCD77B0.c00, liftcheck OK for 0xbcd77b0..0xbcd8fac.
 
 ## FILES
-- src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.h
-- src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.cpp
-- docs/functions/bcd77b0.md (extended)
+- docs/progress/oc_U-EX7.bcd77b0.c00.md
+- src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp
+- src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h
+- docs/functions/bcd77b0.md (appended "## Chunk state (unit c00)" and "## Reversed source (complete) - unit c00")
 
 ## LIFTCHECK
-Coverage for chunk 1 (0xbcd77b0..0xbcd8fac): all instruction ranges cited, all calls in range quoted verbatim.
+LIFTCHECK OK 0xbcd77b0 0xbcd77b0..0xbcd8fac
+GATE OK 0xBCD77B0.c00
 
 ## UNRESOLVED CALL
-0xbcd7966 call 0xEEC5870 — not in native_boundary.tsv, not in lift set. Must not invent wrapper. Flagged UNRESOLVED.
+none (0xbcd7966 call 0xEEC5870 is in docs/data/native_functions.tsv as lift, row 0xeec5870)
 
-## CLOSES? YES
+CLOSES? YES

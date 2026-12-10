@@ -9,8 +9,6 @@
 // rbp=rsp+0x80; all preserved across this chunk. The struct is passed by pointer to the
 // static inline step function; offset/size layout asserted below.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

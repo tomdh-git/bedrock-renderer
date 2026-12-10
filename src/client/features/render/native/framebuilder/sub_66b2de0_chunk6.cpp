@@ -3,7 +3,6 @@
 
 #include "sub_66b2de0_chunk6.h"
 
-#include <cstdint>
 
 namespace native::framebuilder::sub_66b2de0 {
 

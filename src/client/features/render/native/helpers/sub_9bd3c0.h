@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 namespace native {
 extern "C" std::uintptr_t sub_9bd230(void*, std::uint32_t);

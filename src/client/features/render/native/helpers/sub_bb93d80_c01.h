@@ -2,8 +2,6 @@
 #pragma once
 
 #include "sub_bb93d80.h"
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace helpers {

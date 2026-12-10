@@ -3,8 +3,6 @@
 // LIFT 0xbcd77b0 size 0x33b4 1.26.62.01 sub_bcd77b0 chunk c01 (0xbcd8fac..0xbcda2a5)
 // CHUNK 0xbcd8fac..0xbcda2a5
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native { namespace helpers {
 

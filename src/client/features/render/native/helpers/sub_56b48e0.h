@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push,1)
 struct sub_56b48e0_state { void* begin; std::uint8_t pad08[8]; std::uint64_t end; void* current; std::uint8_t pad20[0x20]; void* sentinel; };

@@ -8,9 +8,6 @@
 #include "client/features/render/native/helpers/sub_bc04620.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // STL / allocator routines reached directly by sub_bc9d350. They live in the game
 // image and are resolved by rva name, so the declarations below are extern "C".

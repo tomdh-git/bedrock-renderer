@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6637830.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <atomic>
 
 // Callee native symbols (lifted headers provide the argument types).
 #include "client/features/render/native/helpers/sub_c2adac0.h"

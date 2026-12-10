@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 
@@ -60,19 +58,22 @@ struct sub_bc6e770_r13 {
 #pragma pack(pop)
 
 // Struct for base register rsp: caller stack frame of sub_bc6e770.
+// Saved register slots: +0x27=arg_dl(dl), +0x30=rowTable(r8), +0x38=indexBase(r9),
+// +0x40=self(rcx).  Dest/stride/count/indexStart are read from caller stack args
+// at +0xD0/+0xD8/+0xE0/+0xE8 (stack args 9-12, i.e. entry_rsp+0x48..0x60).
 #pragma pack(push, 1)
 struct sub_bc6e770_rsp {
     std::uint8_t pad0x00[0x27];   // +0x00..+0x26 padding (no observed access)
     std::uint8_t arg_dl;          // +0x27: std::uint8_t R/W
-    void* rowTable;               // +0x28: void* R/W
-    std::uint64_t indexBase;      // +0x30: std::uint64_t R/W
-    void* self;                   // +0x38: void* R/W
-    std::uint64_t count;          // +0x40: std::uint64_t R/W
+    std::uint8_t pad0x28[0x8];    // +0x28..+0x2f padding (no observed access)
+    void* rowTable;               // +0x30: void* R  (saved r8)
+    std::uint64_t indexBase;      // +0x38: std::uint64_t R  (saved r9)
+    void* self;                   // +0x40: void* R  (saved rcx)
     std::uint8_t pad0x48[0x88];   // +0x48..+0xcf padding (no observed access)
-    std::uint64_t dest;           // +0xd0: std::uint64_t R
-    void* stride;                 // +0xd8: void* R
-    std::uint64_t count2;         // +0xe0: std::uint64_t R
-    std::uint32_t indexStart;     // +0xe8: std::uint32_t R
+    std::uint64_t dest;           // +0xd0: std::uint64_t R  (caller stack arg 10)
+    void* stride;                 // +0xd8: void* R  (caller stack arg 11)
+    std::uint64_t count2;         // +0xe0: std::uint64_t R  (caller stack arg 12)
+    std::uint32_t indexStart;     // +0xe8: std::uint32_t R  (caller stack arg 13)
 };
 #pragma pack(pop)
 
@@ -96,25 +97,31 @@ static_assert(offsetof(sub_bc6e770_r13, chainWord) ==  0x28000, "sub_0xbc6e770 r
 static_assert(sizeof(sub_bc6e770_r13) >= 0x28008, "sub_0xbc6e770 r13 sizeof lower bound");
 
 static_assert(offsetof(sub_bc6e770_rsp, arg_dl) == 0x27, "sub_0xbc6e770 rsp+0x27 field");
-static_assert(offsetof(sub_bc6e770_rsp, rowTable) == 0x28, "sub_0xbc6e770 rsp+0x28 field");
-static_assert(offsetof(sub_bc6e770_rsp, indexBase) == 0x30, "sub_0xbc6e770 rsp+0x30 field");
-static_assert(offsetof(sub_bc6e770_rsp, self) == 0x38, "sub_0xbc6e770 rsp+0x38 field");
-static_assert(offsetof(sub_bc6e770_rsp, count) == 0x40, "sub_0xbc6e770 rsp+0x40 field");
+static_assert(offsetof(sub_bc6e770_rsp, rowTable) == 0x30, "sub_0xbc6e770 rsp+0x30 field");
+static_assert(offsetof(sub_bc6e770_rsp, indexBase) == 0x38, "sub_0xbc6e770 rsp+0x38 field");
+static_assert(offsetof(sub_bc6e770_rsp, self) == 0x40, "sub_0xbc6e770 rsp+0x40 field");
 static_assert(offsetof(sub_bc6e770_rsp, dest) == 0xd0, "sub_0xbc6e770 rsp+0xd0 field");
 static_assert(offsetof(sub_bc6e770_rsp, stride) == 0xd8, "sub_0xbc6e770 rsp+0xd8 field");
 static_assert(offsetof(sub_bc6e770_rsp, count2) == 0xe0, "sub_0xbc6e770 rsp+0xe0 field");
 static_assert(offsetof(sub_bc6e770_rsp, indexStart) == 0xe8, "sub_0xbc6e770 rsp+0xe8 field");
 static_assert(sizeof(sub_bc6e770_rsp) >= 0xec, "sub_0xbc6e770 rsp sizeof lower bound");
 
-// Signature (x64 Microsoft ABI). rcx=self and rdx=dl are pass-through to the tail
-// call; r8=rowTable, r9=indexBase; stack args [rsp+0xD0]=dest, [rsp+0xD8]=stride,
-// [rsp+0xE0]=count, [rsp+0xE8]=indexStart. The function never returns normally:
-// it tail-calls sub_bc6e9a0 and returns its result.
+// Signature (x64 Microsoft ABI). rcx=self, rdx=arg_dl, r8=rowTable, r9=indexBase are the
+// four register args (arg1..arg4). Caller stack args arg5..arg8 are opaque to this routine
+// and forwarded unchanged to the tail-called sub_bc6e9a0; arg9=dest, arg10=stride,
+// arg11=count, arg12=indexStart are read at [rsp+0xD0..0xE8] relative to this function's
+// own rsp after the prologue, i.e. entry_rsp+0x48..0x60. The function tail-calls
+// sub_bc6e9a0 and returns its result.
 uintptr_t sub_bc6e770(void* self, uint8_t arg_dl, uint16_t* rowTable, uint64_t indexBase,
+                      std::uintptr_t arg5, std::uintptr_t arg6,
+                      std::uintptr_t arg7, std::uintptr_t arg8,
                       uint8_t* dest, uint64_t stride, uint64_t count, uint64_t indexStart);
 
-// Tail target called at block 24: real game code at imageBase()+0xbc6e9a0, declared per the
-// lift contract as extern "C" sub_<rva> (it is not in the callee list).
-extern "C" uintptr_t sub_bc6e9a0(void* self, uintptr_t dl, void* r8, void* r9);
+// Tail target at 0xbc6e999 (a jmp): real game code at imageBase()+0xbc6e9a0, declared per the
+// lift contract as extern "C" sub_<rva>. The jump reuses the caller's stack arguments
+// (arg5..arg12), so all twelve are forwarded here.
+extern "C" uintptr_t sub_bc6e9a0(void* self, uintptr_t edx, void* r8, void* r9,
+                                 void* a5, void* a6, void* a7, void* a8,
+                                 void* a9, void* a10, uint64_t a11, uint64_t a12);
 
 } // namespace native::helpers

@@ -48,8 +48,6 @@
 0x66678bc  call 0x9BC830
 #endif
 #include "sub_6664a00_c02.h"
-#include <cstdint>
-#include <intrin.h>
 
 namespace native { namespace framebuilder {
 static inline void sub_6664a00_chunk_c02(ChunkState_6664a00_c02& s) {

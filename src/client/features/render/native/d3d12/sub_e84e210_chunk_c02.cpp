@@ -4,7 +4,6 @@
 #include "sub_e84e210_chunk_c02.h"
 #include "client/features/render/native/Lift.h"
 
-#include <intrin.h>
 
 namespace native {
 namespace d3d12 {

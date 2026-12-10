@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
     // Chunk 1 step function: prologue + frame init + argument marshalling + pre-loop body + vector fill.

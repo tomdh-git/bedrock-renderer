@@ -2,8 +2,6 @@
 
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder (chunk c14: body_c_prologue_pass1 0x66f2820..0x66f38e0)
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

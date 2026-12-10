@@ -1,5 +1,4 @@
 #pragma once
-#include <cstddef>
 
 // Layout constants for sub_e83b8c0 (0xe83b8c0, size 0x121, 1.26.62.01).
 // Object at rcx (a0): fields read/written at the offsets below, per the disassembly.

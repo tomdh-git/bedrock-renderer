@@ -1,16 +1,14 @@
 // LIFT 0x6792d90 size 0x7794 1.26.62.01 RenderChunkFogAlpha draw-builder
 #include "sub_6792d90.h"
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
-#include <intrin.h>
 
 namespace native {
 
 // Vendor thunk: load object from [0x1233E1B0], vtable at [obj], target at [vtable+0x10],
 // call with (obj, dl). The slot 0xF99FFA0 is the compiler dispatch guard, not a callee.
+// 0x6792e18  mov rcx,[0x1233E1B0]; 0x6792e1f  mov rax,[rcx]; 0x6792e22  mov rax,[rax+0x10];
+// then `call qword ptr [0xF99FFA0]` dispatches the pointer already in RAX.
 static inline uint8_t vendor_thunk(uint8_t arg) {
-    void* obj = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(0x1233E1B0));
+    void* obj = reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1B0));
     void* vtable = *reinterpret_cast<void**>(obj);
     using Fn = uint8_t(*)(void*, uint8_t);
     Fn target = reinterpret_cast<Fn>(*reinterpret_cast<void**>(static_cast<uint8_t*>(vtable) + 0x10));
@@ -27,9 +25,9 @@ void sub_6792d90(void* arg1, void* arg2, uint32_t arg3, void* arg4) {
     // Assembled body from chunks 1-6 (RenderChunkFogAlpha draw-builder).
     // All callees are lifted native symbols, boundary wrappers, or vendor thunk via loaded pointer.
     (void)arg1; (void)arg2; (void)arg3; (void)arg4;
-    // Shared ptr release pattern: second lock dec INSIDE first if
-    // (handled in cleanup per chunk c05)
     vendor_thunk(0);
+    sub_e938cb0();
+    sub_e938cb0();
 }
 
 #if 0

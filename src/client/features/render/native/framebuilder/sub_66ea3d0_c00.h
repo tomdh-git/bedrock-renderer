@@ -2,8 +2,6 @@
 
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations
 namespace native::boundary {

@@ -4,8 +4,6 @@
 // Frame: rbp = rsp + 0x80, frame size 0x3398; prologue 0x55f1450..0x55f14cd.
 // rbp = rsp + 0x80; every stack slot is addressed through rbp, and every outgoing stack argument
 // ([rsp+X] in the listing) is rbp+(X-0x80).
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

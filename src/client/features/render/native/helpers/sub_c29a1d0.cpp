@@ -8,9 +8,6 @@
 
 
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -53,7 +50,6 @@ LIFT_FN(sub_c29a1d0, "sub_c29a1d0", 0xc29a1d0, sub_c29a1d0, nullptr);
 
 static_assert(offsetof(sub_c29a1d0_rbp, f20) == 0x20, "sub_0xc29a1d0 cpp static_assert");
 
-// All local variables declared once at top to avoid redefinition and goto-initialization errors.
 uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     // Stack frame (rbp-based locals)
     sub_c29a1d0_rbp* stk = reinterpret_cast<sub_c29a1d0_rbp*>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) - 0xB8);                                    // &rbp as struct (rbp = _AddressOfReturnAddress() - 0xB8)
@@ -126,8 +122,7 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     rbp_minus_0x10 = reinterpret_cast<int64_t>(a3);           // mov [rbp-0x10],r8
     rbp_minus_0x18 = reinterpret_cast<int64_t>(a4);           // mov [rbp-0x18],r9
     rsi_obj = reinterpret_cast<sub_c29a1d0_rsi*>(*reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(_AddressOfReturnAddress()) + 0x28)); // mov rsi,[rbp+0xE0]
-    rax = reinterpret_cast<int64_t>(rsi_obj->f0[0]);             // mov rax,[rsi]
-    rdx = 0x128 + rax;                                        // mov edx,0x128; add rdx,[rsi]
+    rdx = 0x128 + *reinterpret_cast<int64_t*>(rsi_obj);                    // add rdx,[rsi] (rdx=0x128 from earlier)
     sub_76a8a0(stack_minus_0x50_buf, reinterpret_cast<void*>(rdx), a3, a4); // lea rcx,[rbp-0x50]; mov rdx,rsi+0x128; call 0x76a8a0
     rax = reinterpret_cast<int64_t>(rsi_obj->f0[0]);             // mov rax,[rsi]  (reloaded after call)
     r12 = reinterpret_cast<int64_t>(reinterpret_cast<sub_c29a1d0_rax*>(rax)->f290); // mov r12,[rax+0x290]
@@ -148,7 +143,7 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
 
     // Block 3: 0xc29a260..0xc29a265
     L_0xc29a260:;
-    sub_e935700((std::uint64_t)(uintptr_t)stk->f28, (std::uint64_t)(uintptr_t)stk->f40 + 1); // call 0xE935700 (rcx=[rbp+0x28], rdx=[rbp+0x40]+1)
+    native::sub_e935700(static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(stk->f28)), static_cast<std::uint64_t>(stk->f40) + 1); // call 0xE935700 (rcx=[rbp+0x28], rdx=[rbp+0x40]+1)
 
     // Block 4: 0xc29a265..0xc29a272
     L_0xc29a265:;
@@ -616,17 +611,17 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     // Block 75: 0xc29a64f..0xc29a668
     L_0xc29a64f:;
     {
-        sub_e938cb0(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129441AC))); // call 0xE938CB0 (rcx=&data_129441ac)
+        native::Boundary<void, void*>("sub_e938cb0")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129441AC))); // call 0xE938CB0 (rcx=&data_129441ac)
         if (native::gameData<std::uint32_t>(0x129441AC) != 0xFFFFFFFF) goto L_0xc29a571;    // jne 0xC29A571
     }
     goto L_0xc29a668;
 
     // Block 76: 0xc29a668..0xc29a685
     L_0xc29a668:;
-    {
-        sub_e935740(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x1F59570)));  // call 0xE935740 (rcx=&data_1F59570)
-        sub_e938d70(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129441AC)));// call 0xE938D70 (rcx=&data_129441AC)
-    }
+        {
+        native::Boundary<void, void*>("sub_e935740")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x1F59570)));  // call 0xE935740 (rcx=&data_1F59570)
+        native::Boundary<void, void*>("sub_e938d70")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129441AC))); // call 0xE938D70 (rcx=&data_129441AC)
+        }
     goto L_0xc29a571;
 
     // Block 77: 0xc29a685..0xc29a693
@@ -814,7 +809,7 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     // Block 98: 0xc29a855..0xc29a86e
     L_0xc29a855:;
     {
-        sub_e938cb0(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129CFEAC))); // call 0xE938CB0 (rcx=&data_129CFEAC)
+        native::Boundary<void, void*>("sub_e938cb0")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129CFEAC))); // call 0xE938CB0 (rcx=&data_129CFEAC)
         if (native::gameData<std::uint32_t>(0x129CFEAC) != 0xFFFFFFFF) goto L_0xc29a72d;    // jne 0xC29A72D
     }
     goto L_0xc29a86e;
@@ -822,22 +817,22 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     // Block 99: 0xc29a86e..0xc29a88b
     L_0xc29a86e:;
     {
-        sub_e935740(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x5AF5D60)));  // call 0xE935740 (rcx=&data_5AF5D60)
-        sub_e938d70(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129CFEAC)));// call 0xE938D70 (rcx=&data_129CFEAC)
+        native::Boundary<void, void*>("sub_e935740")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x5AF5D60)));  // call 0xE935740 (rcx=&data_5AF5D60)
+        native::Boundary<void, void*>("sub_e938d70")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x129CFEAC))); // call 0xE938D70 (rcx=&data_129CFEAC)
     }
     goto L_0xc29a72d;
 
     // Block 100: 0xc29a88b..0xc29a8a4
     L_0xc29a88b:;
     {
-        sub_e938cb0(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x12AEBFC0))); // call 0xE938CB0 (rcx=&data_12AEBFC0)
+        native::Boundary<void, void*>("sub_e938cb0")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x12AEBFC0))); // call 0xE938CB0 (rcx=&data_12AEBFC0)
         if (native::gameData<std::uint32_t>(0x12AEBFC0) != 0xFFFFFFFF) goto L_0xc29a75c;    // jne 0xC29A75C
     }
     goto L_0xc29a8a4;
 
     // Block 101: 0xc29a8a4..0xc29a8c0
     L_0xc29a8a4:;
-    sub_79580(&stk->f20, reinterpret_cast<const void*>(native::imageBase() + 0xF847A07ui64)); // lea rcx,[rbp+0x20]; lea rdx,[0xF847A07]; call 0x79580
+    native::Boundary<uintptr_t, void*, const void*>("sub_79580")(&stk->f20, reinterpret_cast<const void*>(native::imageBase() + 0xF847A07ui64)); // lea rcx,[rbp+0x20]; lea rdx,[0xF847A07]; call 0x79580
     if (stk->f38 < 0x10) goto L_0xc29a8c4;                     // cmp qword [rbp+0x38],0x10; jb 0xC29A8C4
     goto L_0xc29a8c0;
 
@@ -926,8 +921,8 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
     // Block 111: 0xc29a968..0xc29a98d
     L_0xc29a968:;
     native::gameData<std::uint64_t>(0x12AEBFB8) = static_cast<uint64_t>(rdx);           // mov [0x12AEBFB8],rdx
-    sub_73150(&stk->f20);                                      // call 0x73150 (rcx=&rbp+0x20)
-    sub_e938d70(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x12AEBFC0))); // call 0xE938D70 (rcx=&data_12AEBFC0)
+    native::Boundary<uintptr_t, void*>("sub_73150")(&stk->f20);                                      // call 0x73150 (rcx=&rbp+0x20)
+    native::Boundary<void, void*>("sub_e938d70")(reinterpret_cast<void*>(&native::gameData<std::uint32_t>(0x12AEBFC0))); // call 0xE938D70 (rcx=&data_12AEBFC0)
     rdi = reinterpret_cast<int64_t>(self);                    // mov rdi,[rbp+8]
     goto L_0xc29a75c;
 
@@ -960,11 +955,13 @@ uintptr_t sub_c29a1d0(void* self, void* a2, void* a3, void* a4) {
 
     // Block 116: 0xc29a9c3..0xc29a9c8
     L_0xc29a9c3:;
-    sub_e935700((std::uint64_t)(uintptr_t)r8, (std::uint64_t)(uintptr_t)rax); // call 0xE935700 (rcx=r8, rdx=rax after rax+=0x28)
+    native::sub_e935700(static_cast<std::uint64_t>(r8), static_cast<std::uint64_t>(rax)); // call 0xE935700 (rcx=r8, rdx=rax after rax+=0x28)
 
     // Block 117: 0xc29a9c8..0xc29a9e0
+    // Normal epilogue: restore xmm6, cleanup stack, pop registers, ret
+    // Original: movaps xmm6,[rbp+0x60]; add rsp,0xF8; pop rbx,rdi,rsi,r12,r13,r14,r15,rbp; ret
     L_0xc29a9c8:;
-    goto L_0xc29a9e0;                                         // fall through to epilogue block
+    return 0;  // return value unused by caller
 
     // Block 118: 0xc29a9e0..0xc29a9fa
     L_0xc29a9e0:;

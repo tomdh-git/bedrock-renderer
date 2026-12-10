@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 #include "client/features/render/native/Lift.h"
 
 // Frame layout constants for function 0x6792d90 (RenderChunkFogAlpha draw-builder)

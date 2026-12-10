@@ -1,10 +1,6 @@
 // LIFT 0xc288990 size 0x1f82 1.26.62.01 per-frame loader tracked-list merge (from endFrame)
 #include "per_frame_loader_tracked_list_merge_chunk2.h"
 #include "client/features/render/native/Lift.h"
-#include <emmintrin.h>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 

@@ -10,9 +10,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Global-scope lift-set callee (declared at global scope in sub_c2914b0.h)
 uintptr_t sub_c2914b0(void* self);

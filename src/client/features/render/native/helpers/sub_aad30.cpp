@@ -3,8 +3,6 @@
 #include "client/features/render/native/helpers/sub_aad30.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 

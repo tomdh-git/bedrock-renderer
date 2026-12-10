@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_e8542d0.h"
 #include "client/features/render/native/helpers/sub_e8546c0.h"
 #include "sdk/SigManager.h"
-#include <cstdint>
-#include <cstring>
-#include <xmmintrin.h>
 
 namespace native {
 namespace d3d12 {

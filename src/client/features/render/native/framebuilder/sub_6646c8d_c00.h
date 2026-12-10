@@ -1,7 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 
 // sub_6646c8d (0x6646c8d, size 0x9118, 1.26.62.01) — item-visitor dispatch, framebuilder area.

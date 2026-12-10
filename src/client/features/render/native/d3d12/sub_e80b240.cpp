@@ -3,7 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e8041a0.h"
 
-#include <cstdint>
 
 namespace native::d3d12 {
 

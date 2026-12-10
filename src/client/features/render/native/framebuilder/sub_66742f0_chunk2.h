@@ -4,9 +4,6 @@
 // Case converge 1: EditorBlockVolumeWireframe and related sub-dispatches
 // Live state across chunk boundaries: full callee-saved register set and stack frame [rbp+0x80..0x5B8]
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 namespace native {
 

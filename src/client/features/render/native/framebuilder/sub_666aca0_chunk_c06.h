@@ -4,8 +4,6 @@
 // docs/functions/0x666aca0.md section 'Chunk state (unit c06)'.
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

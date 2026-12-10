@@ -2,8 +2,6 @@
 // CHUNK 0xc2856e8..0xc286744
 
 #include "sub_c284720_c01.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native::dragon {
 

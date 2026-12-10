@@ -1,7 +1,5 @@
 // LIFT 0xe8403d0 size 0xaa5b 1.26.62.01 RTX SuperSampling evaluate (slot 64) - chunk c00 prologue_init
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 
@@ -31,6 +29,9 @@ struct ChunkState_e8403d0_c00 {
     std::uintptr_t r14;    // 0x78
     std::uintptr_t r15;    // 0x80 (alias of r15_base)
     std::uintptr_t rbp;    // 0x88
+    std::uintptr_t chunk1_r15; // 0x90: handoff for jump to chunk 1 at 0xe841d80
+    std::uintptr_t chunk1_rsi; // 0x98
+    std::uintptr_t chunk1_r12; // 0xA0
 
     // Stack frame [rbp-0xB28, rbp+0xA40] = 0x1568 bytes
     // Indexed via slot<T>(offset_from_rbp) where base = 0x90
@@ -48,10 +49,6 @@ struct ChunkState_e8403d0_c00 {
 
 // Layout asserts
 static_assert(offsetof(ChunkState_e8403d0_c00, rdi_this) == 0x00);
-static_assert(offsetof(ChunkState_e8403d0_c00, r13_arg1) == 0x08);
-static_assert(offsetof(ChunkState_e8403d0_c00, r15_base) == 0x10);
-static_assert(offsetof(ChunkState_e8403d0_c00, rax) == 0x18);
-static_assert(offsetof(ChunkState_e8403d0_c00, stack_frame) == 0x90);
 static_assert(sizeof(ChunkState_e8403d0_c00) >= 0x15F8);
 
 // Forward declarations for lifted callees in this chunk

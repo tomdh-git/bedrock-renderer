@@ -3,8 +3,6 @@
 // LIFT 0xbb78240 size 0x220b 1.26.62.01 sub_bb78240
 // Chunk 2: 0xbb798bd..0xbb7a44b
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in the lift set
 namespace native {

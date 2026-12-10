@@ -3,11 +3,12 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <emmintrin.h>
-#include <cstdint>
-#include <cstring>
 
 namespace native {
+
+static_assert(kOff0xA10 == 0xa10, "sub_6618810: outer list sentinel offset");
+static_assert(kOff0x510 == 0x510, "sub_6618810: rdi field offset");
+static_assert(kOff0x518 == 0x518, "sub_6618810: rdi field offset");
 
 using helpers::sub_6694560;
 using helpers::sub_66ad730;
@@ -1087,6 +1088,8 @@ post_skip:
 0x66199f4  call 0xc2ae6c0
 0x6619a1b  call 0x56d5810
 0x6619a28  call 0x9bd3c0
+0x6619916  call 0x67C04A0
+0x6619942  call 0x67C05E0
 // Lift-classified allocator free (forward-declared, linked at gate):
 0x6618c70  call 0xe935700
 0x6618f90  call 0xe935700
@@ -1096,40 +1099,46 @@ post_skip:
 // STL boundary via data slot:
 0x6619797  call 0xa10cc0   ; stl boundary sub_a10cc0 (native::Boundary)
 // Virtual calls through vtable (slot from vtable, not obj):
-0x6619a8b  call qword ptr [rip + 0x938650f]
-0x6619ac5  call qword ptr [rip + 0x93864d5]
-0x6619ae2  call qword ptr [rip + 0x93864b8]
+0x6619a8b  call qword ptr [0xF99FFA0]
+0x6619ac5  call qword ptr [0xF99FFA0]
+0x6619ae2  call qword ptr [0xF99FFA0]
 // Validation failure handler via data slot 0xF9A8C78:
-0x6619b31  call qword ptr [rip + 0x938f141]
+0x6619b31  call qword ptr [0xF9A8C78]
 // Refcounted deallocator/destroy via vendor thunk [0xF99FFA0] (inside releaseRef):
-0x66189fb  call qword ptr [rip + 0x938759f]
-0x6618a11  call qword ptr [rip + 0x9387589]
-0x6618a58  call qword ptr [rip + 0x9387542]
-0x6618a6e  call qword ptr [rip + 0x938752c]
-0x6618b31  call qword ptr [rip + 0x9387469]
-0x6618b47  call qword ptr [rip + 0x9387453]
-0x6618b68  call qword ptr [rip + 0x9387432]
-0x6618b7e  call qword ptr [rip + 0x938741c]
-0x6618e00  call qword ptr [rip + 0x938719a]
-0x6618e32  call qword ptr [rip + 0x9387168]
-0x6618ec4  call qword ptr [rip + 0x93870d6]
-0x6618eda  call qword ptr [rip + 0x93870c0]
-0x6619551  call qword ptr [rip + 0x9386a49]
-0x6619567  call qword ptr [rip + 0x9386a33]
-0x6619588  call qword ptr [rip + 0x9386a12]
-0x661959e  call qword ptr [rip + 0x93869fc]
-0x6619601  call qword ptr [rip + 0x9386999]
-0x6619617  call qword ptr [rip + 0x9386983]
-0x6619638  call qword ptr [rip + 0x9386962]
-0x661964e  call qword ptr [rip + 0x938694c]
-0x66196c1  call qword ptr [rip + 0x93868d9]
-0x66196d7  call qword ptr [rip + 0x93868c3]
-0x6619741  call qword ptr [rip + 0x9386859]
-0x6619757  call qword ptr [rip + 0x9386843]
-0x6619962  call qword ptr [rip + 0x9386638]
-0x6619975  call qword ptr [rip + 0x9386622]
-0x66199c1  call qword ptr [rip + 0x93865d9]
-0x66199d7  call qword ptr [rip + 0x93865c3]
+0x66189fb  call qword ptr [0xF99FFA0]
+0x6618a11  call qword ptr [0xF99FFA0]
+0x6618a58  call qword ptr [0xF99FFA0]
+0x6618a6e  call qword ptr [0xF99FFA0]
+0x6618b31  call qword ptr [0xF99FFA0]
+0x6618b47  call qword ptr [0xF99FFA0]
+0x6618b68  call qword ptr [0xF99FFA0]
+0x6618b7e  call qword ptr [0xF99FFA0]
+0x6618e00  call qword ptr [0xF99FFA0]
+0x6618e32  call qword ptr [0xF99FFA0]
+0x6618ec4  call qword ptr [0xF99FFA0]
+0x6618eda  call qword ptr [0xF99FFA0]
+0x6619301  call qword ptr [0xF99FFA0]
+0x6619317  call qword ptr [0xF99FFA0]
+0x6619551  call qword ptr [0xF99FFA0]
+0x6619567  call qword ptr [0xF99FFA0]
+0x6619588  call qword ptr [0xF99FFA0]
+0x661959e  call qword ptr [0xF99FFA0]
+0x6619601  call qword ptr [0xF99FFA0]
+0x6619617  call qword ptr [0xF99FFA0]
+0x6619638  call qword ptr [0xF99FFA0]
+0x661964e  call qword ptr [0xF99FFA0]
+0x66194a1  call qword ptr [0xF99FFA0]
+0x66194b7  call qword ptr [0xF99FFA0]
+0x66194d8  call qword ptr [0xF99FFA0]
+0x66194ee  call qword ptr [0xF99FFA0]
+0x66196c1  call qword ptr [0xF99FFA0]
+0x66196d7  call qword ptr [0xF99FFA0]
+0x6619741  call qword ptr [0xF99FFA0]
+0x6619757  call qword ptr [0xF99FFA0]
+0x6619962  call qword ptr [0xF99FFA0]
+0x6619978  call qword ptr [0xF99FFA0]
+0x66199c1  call qword ptr [0xF99FFA0]
+0x66199d7  call qword ptr [0xF99FFA0]
 // Error path:
 0x6619b31  call qword ptr [rip + 0x938f141]
 #endif

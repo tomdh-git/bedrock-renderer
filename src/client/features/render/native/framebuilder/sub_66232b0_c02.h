@@ -6,8 +6,6 @@
 //   then processes each container: calls 0x12893D0, iterates elements releasing via [0xF99FFA0]+8 or +0/edx=1,
 //   frees buffers via 0xE935700, then runs a second pass over 8 more containers, finally processes
 //   r12+0x18 calling 0x67594C0/0x6759EA0/0x67BF2C0.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

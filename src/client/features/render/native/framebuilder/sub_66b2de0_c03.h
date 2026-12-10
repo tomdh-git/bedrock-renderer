@@ -6,8 +6,6 @@
 // Every offset below is [V] from the chunk listing (rdis dis 0x66b53ca 0x1782).
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

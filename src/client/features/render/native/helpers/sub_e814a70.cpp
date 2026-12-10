@@ -7,9 +7,6 @@
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 #include "client/features/render/native/helpers/sub_ebce390.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout validation: the offsetof() static_assert checks for every field read or written
 // by this lift live in sub_e814a70.h (static_assert).

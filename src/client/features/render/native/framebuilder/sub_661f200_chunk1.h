@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 struct ChunkState661f200c00 {

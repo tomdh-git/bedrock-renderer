@@ -3,8 +3,6 @@
 // Chunk 7/207: 0x6722ef2..0x6722fdc (0xEA bytes, ~50 instructions, 2 calls).
 // Frame: 0x998-byte frame, rbp = rsp + 0x80 (established in chunk 0). This chunk reads/writes frame slots and r15.
 // Live-in at 0x6722ef2 (docs/data/native_chunks/6722cb0.tsv line 7): r14,r15,rax,rbp,rbx,rsi,rsp; stack=frame-live.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_5ab9970.h"
 #include "client/features/render/native/helpers/sub_e935700.h"

@@ -13,9 +13,6 @@
 // includes removed - not lifted yet
 // #include "client/features/render/native/helpers/sub_655cea0.h"  // not lifted yet
 
-#include <atomic>
-#include <cstring>
-#include <cstdint>
 
 // Verbatim calls from the disassembly of [0xbbc5e70, 0xbbc7670) (rdis).
 #if 0

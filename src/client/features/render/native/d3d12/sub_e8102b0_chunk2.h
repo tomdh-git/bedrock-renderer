@@ -2,8 +2,6 @@
 // LIFT 0xe8102b0 size 0x1924 1.26.62.01 device-lost / TDR handler (slot 7)
 // CHUNK 0xe811a1e..0xe811bd4
 
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native {
 namespace d3d12 {

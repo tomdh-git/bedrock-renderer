@@ -2,9 +2,12 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56af0f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
+
+#include "client/features/render/native/helpers/sub_56b3a10.h"
+#include "client/features/render/native/helpers/sub_56b3eb0.h"
+#include "client/features/render/native/helpers/sub_56b4360.h"
+#include "client/features/render/native/helpers/sub_a78940.h"
+#include "client/features/render/native/helpers/sub_568b0d0.h"
 
 namespace native::helpers {
 
@@ -12,6 +15,16 @@ static_assert(offsetof(sub_56af0f0_rbp, f560) == 0x560, "sub_56af0f0 stack frame
 static_assert(sizeof(sub_56af0f0_rbp) >= 0xa20, "sub_56af0f0 frame size lower bound");
 
 LIFT_FN(sub_56af0f0, "sub_56af0f0", 0x56af0f0, sub_56af0f0, nullptr);
+
+extern "C" void sub_76a8a0(std::uintptr_t, std::uintptr_t);
+extern "C" void sub_655cea0(void*);
+extern "C" void sub_9d6d0(void*, std::uintptr_t);
+extern "C" void sub_9bc830(void*);
+extern "C" void sub_78ed0();
+extern "C" void sub_75720();
+extern "C" void sub_75b60();
+extern "C" void sub_eec6de0(void*, void*, void*);
+extern "C" void sub_eec6ec0(void*, void*, void*);
 
 // Verbatim call instructions from the disassembly of [0x56af0f0, 0x56b05c5) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -63,7 +76,33 @@ LIFT_FN(sub_56af0f0, "sub_56af0f0", 0x56af0f0, sub_56af0f0, nullptr);
 // Ranges: every instruction of [0x56af0f0, 0x56b05c5) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
+extern "C" void sub_e935700(std::uintptr_t, std::uintptr_t, void*, void*);
+
 void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::uint8_t a5, void* a6, void* a7) {
+    alignas(16) std::uint8_t stk[0x1200];
+    std::uint8_t* rbp = stk + 0x400;
+    std::uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, r8 = 0, r9 = 0;
+    std::uintptr_t r10 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
+    std::uint8_t al = 0, dl = 0, dil = 0;
+    __m128 xmm0{}, xmm1{}, xmm2{}, xmm3{}, xmm6{}, xmm7{};
+
+    auto ld = [](const void* p) -> __m128 { return _mm_loadu_ps((const float*)p); };
+    auto st = [](void* p, __m128 v) { _mm_storeu_ps((float*)p, v); };
+    auto m8 = [&](std::ptrdiff_t o) -> std::uint8_t& { return *(std::uint8_t*)(rbp + o); };
+    auto m32 = [&](std::ptrdiff_t o) -> std::uint32_t& { return *(std::uint32_t*)(rbp + o); };
+    auto m64 = [&](std::ptrdiff_t o) -> std::uint64_t& { return *(std::uint64_t*)(rbp + o); };
+    auto m128 = [&](std::ptrdiff_t o) -> void* { return (void*)(rbp + o); };
+
+    typedef std::uint8_t (*fn_u8)(std::uintptr_t, std::uintptr_t);
+    typedef std::uintptr_t (*fn_p)(std::uintptr_t, std::uintptr_t);
+    typedef void (*fn_v)(std::uintptr_t, std::uintptr_t);
+    typedef void (*abort_fn)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+
+    rcx = (std::uintptr_t)a0;
+    rdx = (std::uintptr_t)a1;
+    r8 = (std::uintptr_t)a2;
+    r9 = (std::uintptr_t)a3;
+
     // 0x56af0f0..0x56af183: basic block 0
     // 0x56af0f0  push rbp
     // 0x56af0f1  push r15
@@ -96,43 +135,61 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af17a  mov [rbp+0x964],r8d
     // 0x56af181  jmp short 0x56AF1A7
     // -> if jmp goto L_0x56af1a7
-    // [open] translate statements for this block
     L_0x56af0f0:;
-    (void)0;
+    st(m128(0x980), xmm7);
+    st(m128(0x970), xmm6);
+    m64(0x968) = 0xFFFFFFFFFFFFFFFEull;
+    m64(0x8B8) = rcx;
+    r12 = m64(0xA00);
+    r14 = *(std::uintptr_t*)(rdx + 0x10);
+    rax = *(std::uintptr_t*)(rdx + 0x18);
+    m64(0x8E0) = rax;
+    rax = rdx + 0x28;
+    m64(0x8D0) = rax;
+    r15 = (std::uintptr_t)(rbp + 0x7B8);
+    r9 = r9 + 8;
+    m64(0x8E8) = r9;
+    xmm6 = _mm_setzero_ps();
+    m64(0x958) = rdx;
+    rax = rdx + 0x60;
+    m64(0x8D8) = rax;
+    rax = (std::uintptr_t)(rbp + 0x560);
+    m32(0x964) = (std::uint32_t)r8;
+    goto L_0x56af1a7;
 
     // 0x56af183..0x56af18d: basic block 1
     // 0x56af183  add rax,0x28
     // 0x56af187  mov rdx,rax
     // 0x56af18a  mov rcx,r8
     // -> if fallthrough goto L_0x56af18d
-    // [open] translate statements for this block
     L_0x56af183:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56af18d..0x56af192: basic block 2
     // 0x56af18d  call 0xE935700
     // -> if fallthrough goto L_0x56af192
-    // [open] translate statements for this block
     L_0x56af18d:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56af192..0x56af1a7: basic block 3
     // 0x56af192  add r14,0x290
     // 0x56af199  mov r8d,[rbp+0x964]
     // 0x56af1a0  lea rax,[rbp+0x560]
     // -> if fallthrough goto L_0x56af1a7
-    // [open] translate statements for this block
     L_0x56af192:;
-    (void)0;
+    r14 = r14 + 0x290;
+    r8 = (std::uintptr_t)m32(0x964);
+    rax = (std::uintptr_t)(rbp + 0x560);
 
     // 0x56af1a7..0x56af1b4: basic block 4
     // 0x56af1a7  cmp r14,[rbp+0x8E0]
     // 0x56af1ae  je 0x56B0577
     // -> if ? == ? goto L_0x56b0577
     // -> if ? != ? goto L_0x56af1b4
-    // [open] translate statements for this block
     L_0x56af1a7:;
-    (void)0;
+    if (r14 == m64(0x8E0)) goto L_0x56b0577;
 
     // 0x56af1b4..0x56af1c8: basic block 5
     // 0x56af1b4  lea rsi,[r14+0x240]
@@ -140,9 +197,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af1c2  je 0x56AF2D0
     // -> if ? == 0x0 goto L_0x56af2d0
     // -> if ? != 0x0 goto L_0x56af1c8
-    // [open] translate statements for this block
     L_0x56af1b4:;
-    (void)0;
+    rsi = r14 + 0x240;
+    if (m8(0xA08) == 0) goto L_0x56af2d0;
 
     // 0x56af1c8..0x56af205: basic block 6
     // 0x56af1c8  mov rcx,rax
@@ -158,9 +215,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af203  jne short 0x56AF23C
     // -> if ? != ? goto L_0x56af23c
     // -> if ? == ? goto L_0x56af205
-    // [open] translate statements for this block
     L_0x56af1c8:;
-    (void)0;
+    rcx = rax;
+    rax = m64(0x958);
+    rdi = *(std::uintptr_t*)(rax + 8);
+    rax = (std::uintptr_t)(native::imageBase()) + 0xF25C0D0;
+    m64(0x560) = rax;
+    m64(0x568) = rsi;
+    m64(0x598) = rcx;
+    rbx = *(std::uintptr_t*)(rdi + 0xA10);
+    rdi = rdi + 0xA10;
+    if (rbx != rdi) goto L_0x56af23c;
 
     // 0x56af205..0x56af22b: basic block 7
     // 0x56af205  xor edi,edi
@@ -171,16 +236,20 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af21f  mov r12,[rbp+0xA00]
     // 0x56af226  jmp 0x56AF2B9
     // -> if jmp goto L_0x56af2b9
-    // [open] translate statements for this block
     L_0x56af205:;
-    (void)0;
+    rdi = 0;
+    rax = (std::uintptr_t)(native::imageBase()) + 0xF25C0D0;
+    rdx = (std::uintptr_t)(rbp + 0x560);
+    rcx = rdx;
+    r15 = (std::uintptr_t)(rbp + 0x7B8);
+    r12 = m64(0xA00);
+    goto L_0x56af2b9;
 
     // 0x56af22b..0x56af230: basic block 8
     // 0x56af22b  nop [rax+rax]
     // -> if fallthrough goto L_0x56af230
-    // [open] translate statements for this block
     L_0x56af22b:;
-    (void)0;
+    // nop
 
     // 0x56af230..0x56af23c: basic block 9
     // 0x56af230  mov rbx,[rbx]
@@ -188,9 +257,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af236  je 0x56B0570
     // -> if ? == ? goto L_0x56b0570
     // -> if ? != ? goto L_0x56af23c
-    // [open] translate statements for this block
     L_0x56af230:;
-    (void)0;
+    rbx = *(std::uintptr_t*)rbx;
+    if (rbx == rdi) goto L_0x56b0570;
 
     // 0x56af23c..0x56af249: basic block 10
     // 0x56af23c  mov r15,[rbx+0x10]
@@ -199,24 +268,24 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af247  je short 0x56AF230
     // -> if ? == ? goto L_0x56af230
     // -> if ? != ? goto L_0x56af249
-    // [open] translate statements for this block
     L_0x56af23c:;
-    (void)0;
+    r15 = *(std::uintptr_t*)(rbx + 0x10);
+    r12 = *(std::uintptr_t*)(rbx + 0x18);
+    if (r15 == r12) goto L_0x56af230;
 
     // 0x56af249..0x56af24f: basic block 11
     // 0x56af249  lea r13,[rbx+0x28]
     // 0x56af24d  jmp short 0x56AF25C
     // -> if jmp goto L_0x56af25c
-    // [open] translate statements for this block
     L_0x56af249:;
-    (void)0;
+    r13 = rbx + 0x28;
+    goto L_0x56af25c;
 
     // 0x56af24f..0x56af250: basic block 12
     // 0x56af24f  nop
     // -> if fallthrough goto L_0x56af250
-    // [open] translate statements for this block
     L_0x56af24f:;
-    (void)0;
+    // nop
 
     // 0x56af250..0x56af25c: basic block 13
     // 0x56af250  add r15,0xC8
@@ -224,9 +293,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af25a  je short 0x56AF230
     // -> if ? == ? goto L_0x56af230
     // -> if ? != ? goto L_0x56af25c
-    // [open] translate statements for this block
     L_0x56af250:;
-    (void)0;
+    r15 = r15 + 0xC8;
+    if (r15 == r12) goto L_0x56af230;
 
     // 0x56af25c..0x56af268: basic block 14
     // 0x56af25c  mov eax,[r15]
@@ -235,9 +304,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af266  jne short 0x56AF250
     // -> if (? & 0x10000008) != 0 goto L_0x56af250
     // -> if (? & 0x10000008) == 0 goto L_0x56af268
-    // [open] translate statements for this block
     L_0x56af25c:;
-    (void)0;
+    rax = *(std::uint32_t*)r15;
+    rax = ~rax;
+    if ((rax & 0x10000008ull) != 0) goto L_0x56af250;
 
     // 0x56af268..0x56af274: basic block 15
     // 0x56af268  mov rcx,[rbp+0x598]
@@ -245,9 +315,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af272  je short 0x56AF2DC
     // -> if ? == 0 goto L_0x56af2dc
     // -> if ? != 0 goto L_0x56af274
-    // [open] translate statements for this block
     L_0x56af268:;
-    (void)0;
+    rcx = m64(0x598);
+    if (rcx == 0) goto L_0x56af2dc;
 
     // 0x56af274..0x56af292: basic block 16
     // 0x56af274  mov [rbp-0x50],r15
@@ -261,16 +331,20 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af290  je short 0x56AF250
     // -> if u8(ret@56af287) == 0 goto L_0x56af250
     // -> if u8(ret@56af287) != 0 goto L_0x56af292
-    // [open] translate statements for this block
     L_0x56af274:;
-    (void)0;
+    m64(-0x50) = r15;
+    m64(-0x48) = r13;
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 0x10);
+    rdx = (std::uintptr_t)(rbp - 0x50);
+    al = ((fn_u8)rax)(rcx, rdx);
+    if (al == 0) goto L_0x56af250;
 
     // 0x56af292..0x56af295: basic block 17
     // 0x56af292  mov dil,1
     // -> if fallthrough goto L_0x56af295
-    // [open] translate statements for this block
     L_0x56af292:;
-    (void)0;
+    dil = 1;
 
     // 0x56af295..0x56af2af: basic block 18
     // 0x56af295  mov rcx,[rbp+0x598]
@@ -280,17 +354,19 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af2ad  je short 0x56AF2ED
     // -> if ? == 0 goto L_0x56af2ed
     // -> if ? != 0 goto L_0x56af2af
-    // [open] translate statements for this block
     L_0x56af295:;
-    (void)0;
+    rcx = m64(0x598);
+    r15 = (std::uintptr_t)(rbp + 0x7B8);
+    r12 = m64(0xA00);
+    if (rcx == 0) goto L_0x56af2ed;
 
     // 0x56af2af..0x56af2b9: basic block 19
     // 0x56af2af  mov rax,[rcx]
     // 0x56af2b2  lea rdx,[rbp+0x560]
     // -> if fallthrough goto L_0x56af2b9
-    // [open] translate statements for this block
     L_0x56af2af:;
-    (void)0;
+    rax = *(std::uintptr_t*)rcx;
+    rdx = (std::uintptr_t)(rbp + 0x560);
 
     // 0x56af2b9..0x56af2cb: basic block 20
     // 0x56af2b9  cmp rcx,rdx
@@ -299,41 +375,41 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af2c3  call qword ptr [0xF99FFA0]
     // 0x56af2c9  jmp short 0x56AF2ED
     // -> if jmp goto L_0x56af2ed
-    // [open] translate statements for this block
     L_0x56af2b9:;
-    (void)0;
+    dl = (rcx != rdx) ? 1 : 0;
+    rax = *(std::uintptr_t*)(rax + 0x20);
+    ((fn_v)rax)(rcx, (std::uintptr_t)dl);
+    goto L_0x56af2ed;
 
     // 0x56af2cb..0x56af2d0: basic block 21
     // 0x56af2cb  nop [rax+rax]
     // -> if fallthrough goto L_0x56af2d0
-    // [open] translate statements for this block
     L_0x56af2cb:;
-    (void)0;
+    // nop
 
     // 0x56af2d0..0x56af2da: basic block 22
     // 0x56af2d0  cmp r8d,2
     // 0x56af2d4  ja 0x56AF192
     // -> if ? >u 0x2 goto L_0x56af192
     // -> if ? <=u 0x2 goto L_0x56af2da
-    // [open] translate statements for this block
     L_0x56af2d0:;
-    (void)0;
+    if ((std::uint32_t)r8 > 2) goto L_0x56af192;
 
     // 0x56af2da..0x56af2dc: basic block 23
     // 0x56af2da  jmp short 0x56AF300
     // -> if jmp goto L_0x56af300
-    // [open] translate statements for this block
     L_0x56af2da:;
-    (void)0;
+    goto L_0x56af300;
 
     // 0x56af2dc..0x56af2ed: basic block 24
     // 0x56af2dc  mov dil,1
     // 0x56af2df  lea r15,[rbp+0x7B8]
     // 0x56af2e6  mov r12,[rbp+0xA00]
     // -> if fallthrough goto L_0x56af2ed
-    // [open] translate statements for this block
     L_0x56af2dc:;
-    (void)0;
+    dil = 1;
+    r15 = (std::uintptr_t)(rbp + 0x7B8);
+    r12 = m64(0xA00);
 
     // 0x56af2ed..0x56af300: basic block 25
     // 0x56af2ed  cmp dword ptr [rbp+0x964],3
@@ -342,9 +418,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af2fa  je 0x56AF192
     // -> if ? == 0 goto L_0x56af192
     // -> if ? != 0 goto L_0x56af300
-    // [open] translate statements for this block
     L_0x56af2ed:;
-    (void)0;
+    al = (m32(0x964) < 3) ? 1 : 0;
+    if ((al & dil) == 0) goto L_0x56af192;
 
     // 0x56af300..0x56af31d: basic block 26
     // 0x56af300  mov rax,[rbp+0x958]
@@ -355,18 +431,20 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af31b  je short 0x56AF354
     // -> if ? == 0x1 goto L_0x56af354
     // -> if ? != 0x1 goto L_0x56af31d
-    // [open] translate statements for this block
     L_0x56af300:;
-    (void)0;
+    rax = m64(0x958);
+    rax = *(std::uintptr_t*)(rax + 8);
+    r8 = rax + 0x9D0;
+    rcx = (std::uintptr_t)m32(0x964);
+    if ((std::uint32_t)rcx == 1) goto L_0x56af354;
 
     // 0x56af31d..0x56af321: basic block 27
     // 0x56af31d  test ecx,ecx
     // 0x56af31f  jne short 0x56AF387
     // -> if ? != 0 goto L_0x56af387
     // -> if ? == 0 goto L_0x56af321
-    // [open] translate statements for this block
     L_0x56af31d:;
-    (void)0;
+    if ((std::uint32_t)rcx != 0) goto L_0x56af387;
 
     // 0x56af321..0x56af354: basic block 28
     // 0x56af321  mov [rbp+0x2B0],rsi
@@ -380,9 +458,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af34d  call 0x56B3A10
     // 0x56af352  jmp short 0x56AF3BF
     // -> if jmp goto L_0x56af3bf
-    // [open] translate statements for this block
     L_0x56af321:;
-    (void)0;
+    m64(0x2B0) = rsi;
+    rax = *(std::uintptr_t*)(rax + 0xA78);
+    rdx = *(std::uintptr_t*)rax;
+    rdx = rdx + 0x40;
+    rax = (std::uintptr_t)(rbp + 0x5A0);
+    m64(-0x60) = rax;
+    rcx = (std::uintptr_t)(rbp - 0x50);
+    r9 = (std::uintptr_t)(rbp + 0x2B0);
+    sub_56b3a10((void*)rcx, (void*)rdx, (void*)r8, (void*)r9, (void*)rax);
+    goto L_0x56af3bf;
 
     // 0x56af354..0x56af387: basic block 29
     // 0x56af354  mov [rbp+0x2B0],rsi
@@ -396,9 +482,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af380  call 0x56B3EB0
     // 0x56af385  jmp short 0x56AF3BF
     // -> if jmp goto L_0x56af3bf
-    // [open] translate statements for this block
     L_0x56af354:;
-    (void)0;
+    m64(0x2B0) = rsi;
+    rax = *(std::uintptr_t*)(rax + 0xA78);
+    rdx = *(std::uintptr_t*)rax;
+    rdx = rdx + 0x40;
+    rax = (std::uintptr_t)(rbp + 0x5A0);
+    m64(-0x60) = rax;
+    rcx = (std::uintptr_t)(rbp - 0x50);
+    r9 = (std::uintptr_t)(rbp + 0x2B0);
+    sub_56b3eb0((void*)rcx, (void*)rdx, (void*)r8, (void*)r9);
+    goto L_0x56af3bf;
 
     // 0x56af387..0x56af3bf: basic block 30
     // 0x56af387  mov [rbp+0x5A0],rsi
@@ -412,9 +506,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af3b3  lea r9,[rbp+0x5A0]
     // 0x56af3ba  call 0x56B4360
     // -> if fallthrough goto L_0x56af3bf
-    // [open] translate statements for this block
     L_0x56af387:;
-    (void)0;
+    m64(0x5A0) = rsi;
+    m64(0x2B0) = r14;
+    rax = *(std::uintptr_t*)(rax + 0xA78);
+    rdx = *(std::uintptr_t*)rax;
+    rdx = rdx + 0x40;
+    rax = (std::uintptr_t)(rbp + 0x2B0);
+    m64(-0x60) = rax;
+    rcx = (std::uintptr_t)(rbp - 0x50);
+    r9 = (std::uintptr_t)(rbp + 0x5A0);
+    sub_56b4360((void*)rcx, (void*)rdx, (void*)r8, (void*)r9, (void*)rax);
 
     // 0x56af3bf..0x56af425: basic block 31
     // 0x56af3bf  mov rdi,[rbp-0x38]
@@ -438,16 +540,32 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af41c  mov [rbp+0x948],rsi
     // 0x56af423  jmp short 0x56AF455
     // -> if jmp goto L_0x56af455
-    // [open] translate statements for this block
     L_0x56af3bf:;
-    (void)0;
+    rdi = m64(-0x38);
+    rsi = m64(-0x40);
+    rax = m64(-0x48);
+    m64(0x8C8) = rax;
+    xmm7 = ld(m128(-0x50));
+    rax = rdi - rsi;
+    m64(0x950) = rax;
+    rcx = rax;
+    rcx = (std::uintptr_t)((std::int64_t)rcx >> 3);
+    rax = 0xAAAAAAAAAAAAAAABull;
+    rcx = (std::uintptr_t)((std::int64_t)rcx * (std::int64_t)rax);
+    m64(0x8C0) = rcx;
+    rcx = (std::uintptr_t)(rbp + 0x7F0);
+    rdx = m64(0x8E8);
+    sub_76a8a0(rcx, rdx);
+    rcx = rsi;
+    m64(0x8B0) = rdi;
+    m64(0x948) = rsi;
+    goto L_0x56af455;
 
     // 0x56af425..0x56af430: basic block 32
     // 0x56af425  nop [rax+rax]
     // -> if fallthrough goto L_0x56af430
-    // [open] translate statements for this block
     L_0x56af425:;
-    (void)0;
+    // nop
 
     // 0x56af430..0x56af455: basic block 33
     // 0x56af430  lea rax,[r13*2]
@@ -458,18 +576,22 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af44d  call 0x655CEA0
     // 0x56af452  mov rcx,rbx
     // -> if fallthrough goto L_0x56af455
-    // [open] translate statements for this block
     L_0x56af430:;
-    (void)0;
+    rax = r13 * 2;
+    rax = rax + r13;
+    rbx = m64(0x940);
+    rbx = rbx + rax * 8;
+    rcx = (std::uintptr_t)(rbp + 0x5A0);
+    sub_655cea0((void*)rcx);
+    rcx = rbx;
 
     // 0x56af455..0x56af45e: basic block 34
     // 0x56af455  cmp rcx,rdi
     // 0x56af458  je 0x56B0530
     // -> if ? == ? goto L_0x56b0530
     // -> if ? != ? goto L_0x56af45e
-    // [open] translate statements for this block
     L_0x56af455:;
-    (void)0;
+    if (rcx == rdi) goto L_0x56b0530;
 
     // 0x56af45e..0x56af4af: basic block 35
     // 0x56af45e  mov r13,rdi
@@ -489,32 +611,40 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af4ad  je short 0x56AF4C0
     // -> if ? == 0 goto L_0x56af4c0
     // -> if ? != 0 goto L_0x56af4af
-    // [open] translate statements for this block
     L_0x56af45e:;
-    (void)0;
+    r13 = rdi - rcx;
+    r13 = (std::uintptr_t)((std::int64_t)r13 >> 3);
+    rax = 0xAAAAAAAAAAAAAAABull;
+    r13 = (std::uintptr_t)((std::int64_t)r13 * (std::int64_t)rax);
+    if (r13 >= 0x200) r13 = 0x200;
+    rax = *(std::uintptr_t*)(r14 + 0x258);
+    m64(0x5A0) = rax;
+    st((void*)(r15 - 0x210), xmm6);
+    rax = *(std::uintptr_t*)(r14 + 0x268);
+    m64(0x940) = rcx;
+    if (rax == 0) goto L_0x56af4c0;
 
     // 0x56af4af..0x56af4bc: basic block 36
     // 0x56af4af  lock inc dword ptr [rax+8]
     // 0x56af4b3  mov rax,[r14+0x268]
     // 0x56af4ba  jmp short 0x56AF4C2
     // -> if jmp goto L_0x56af4c2
-    // [open] translate statements for this block
     L_0x56af4af:;
-    (void)0;
+    _InterlockedIncrement((volatile long*)(rax + 8));
+    rax = *(std::uintptr_t*)(r14 + 0x268);
+    goto L_0x56af4c2;
 
     // 0x56af4bc..0x56af4c0: basic block 37
     // 0x56af4bc  nop [rax]
     // -> if fallthrough goto L_0x56af4c0
-    // [open] translate statements for this block
     L_0x56af4bc:;
-    (void)0;
+    // nop
 
     // 0x56af4c0..0x56af4c2: basic block 38
     // 0x56af4c0  xor eax,eax
     // -> if fallthrough goto L_0x56af4c2
-    // [open] translate statements for this block
     L_0x56af4c0:;
-    (void)0;
+    rax = 0;
 
     // 0x56af4c2..0x56af51b: basic block 39
     // 0x56af4c2  mov rcx,[r14+0x260]
@@ -531,9 +661,18 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af515  je 0x56AF5DC
     // -> if ? == ? goto L_0x56af5dc
     // -> if ? != ? goto L_0x56af51b
-    // [open] translate statements for this block
     L_0x56af4c2:;
-    (void)0;
+    rcx = *(std::uintptr_t*)(r14 + 0x260);
+    m64(0x5A8) = rcx;
+    m64(0x5B0) = rax;
+    st((void*)(r15 - 0x200), xmm6);
+    *(std::uint64_t*)(r15 - 0x1F0) = 0;
+    m8(0x5D0) = 1;
+    m8(0x600) = 0;
+    st(m128(0x5D8), xmm7);
+    st((void*)(r15 - 0x1D0), xmm6);
+    *(std::uint64_t*)(r15 - 0x1C0) = 0;
+    if (rdi == rsi) goto L_0x56af5dc;
 
     // 0x56af51b..0x56af532: basic block 40
     // 0x56af51b  mov rax,0xAAAAAAAAAAAAAAB
@@ -541,9 +680,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af52c  jae 0x56B05BE
     // -> if ? >=u 0xAAAAAAAAAAAAAAB goto L_0x56b05be
     // -> if ? <u 0xAAAAAAAAAAAAAAB goto L_0x56af532
-    // [open] translate statements for this block
     L_0x56af51b:;
-    (void)0;
+    rax = 0xAAAAAAAAAAAAAABull;
+    if (m64(0x8C0) >= rax) goto L_0x56b05be;
 
     // 0x56af532..0x56af567: basic block 41
     // 0x56af532  mov rax,[rbp+0x8C8]
@@ -561,18 +700,26 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af565  je short 0x56AF5A0
     // -> if ? == 0 goto L_0x56af5a0
     // -> if ? != 0 goto L_0x56af567
-    // [open] translate statements for this block
     L_0x56af532:;
-    (void)0;
+    rax = m64(0x8C8);
+    rcx = *(std::uintptr_t*)rax;
+    r9 = 1;
+    rdx = (std::uintptr_t)(rbp - 0x50);
+    r8 = m64(0x950);
+    sub_a78940((void*)rcx, (void*)rdx, (void*)r8, (void*)r9);
+    rbx = m64(-0x40);
+    rax = m64(-0x50);
+    rdi = m64(-0x48);
+    rsi = *(std::uintptr_t*)rax;
+    if (rdi == 0) goto L_0x56af5a0;
 
     // 0x56af567..0x56af56d: basic block 42
     // 0x56af567  lock dec dword ptr [rdi+8]
     // 0x56af56b  jne short 0x56AF5A0
     // -> if (Dec ?) != 0 goto L_0x56af5a0
     // -> if (Dec ?) == 0 goto L_0x56af56d
-    // [open] translate statements for this block
     L_0x56af567:;
-    (void)0;
+    if (_InterlockedDecrement((volatile long*)(rdi + 8)) != 0) goto L_0x56af5a0;
 
     // 0x56af56d..0x56af582: basic block 43
     // 0x56af56d  mov rax,[rdi]
@@ -583,9 +730,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af580  jne short 0x56AF5A0
     // -> if (Dec ?) != 0 goto L_0x56af5a0
     // -> if (Dec ?) == 0 goto L_0x56af582
-    // [open] translate statements for this block
     L_0x56af56d:;
-    (void)0;
+    rax = *(std::uintptr_t*)rdi;
+    rax = *(std::uintptr_t*)rax;
+    rcx = rdi;
+    ((fn_v)rax)(rcx, rdx);
+    if (_InterlockedDecrement((volatile long*)(rdi + 0xC)) != 0) goto L_0x56af5a0;
 
     // 0x56af582..0x56af5a0: basic block 44
     // 0x56af582  mov rax,[rdi]
@@ -594,9 +744,11 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af58c  call qword ptr [0xF99FFA0]
     // 0x56af592  nop [rax+rax]
     // -> if fallthrough goto L_0x56af5a0
-    // [open] translate statements for this block
     L_0x56af582:;
-    (void)0;
+    rax = *(std::uintptr_t*)rdi;
+    rax = *(std::uintptr_t*)(rax + 8);
+    rcx = rdi;
+    ((fn_v)rax)(rcx, rdx);
 
     // 0x56af5a0..0x56af5dc: basic block 45
     // 0x56af5a0  add rsi,rbx
@@ -611,9 +763,18 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af5d0  call 0xEEC6DE0
     // 0x56af5d5  mov [rbp+0x5F0],rdi
     // -> if fallthrough goto L_0x56af5dc
-    // [open] translate statements for this block
     L_0x56af5a0:;
-    (void)0;
+    rsi = rsi + rbx;
+    m64(0x5E8) = rsi;
+    m64(0x5F0) = rsi;
+    r8 = m64(0x950);
+    rdi = rsi + r8;
+    m64(0x5F8) = rdi;
+    rcx = rsi;
+    rsi = m64(0x948);
+    rdx = rsi;
+    sub_eec6de0((void*)rcx, (void*)rdx, (void*)r8);
+    m64(0x5F0) = rdi;
 
     // 0x56af5dc..0x56af73f: basic block 46
     // 0x56af5dc  mov rax,[rbp+0x940]
@@ -669,9 +830,36 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af739  jne 0x56AF7BF
     // -> if ? != 0x1 goto L_0x56af7bf
     // -> if ? == 0x1 goto L_0x56af73f
-    // [open] translate statements for this block
     L_0x56af5dc:;
-    (void)0;
+    rax = m64(0x940) - rsi;
+    rax = (std::uintptr_t)((std::int64_t)rax >> 3);
+    rcx = 0xAAAAAAAAAAAAAAABull;
+    rax = (std::uintptr_t)((std::int64_t)rax * (std::int64_t)rcx);
+    m8(0x600) = 1;
+    m64(0x608) = rax;
+    st(m128(0x618), ld((void*)(r14 + 0x118)));
+    st(m128(0x628), ld((void*)(r14 + 0x128)));
+    st(m128(0x638), ld((void*)(r14 + 0x138)));
+    st(m128(0x648), ld((void*)(r14 + 0x148)));
+    st(m128(0x658), ld((void*)(r14 + 0x158)));
+    st(m128(0x668), ld((void*)(r14 + 0x168)));
+    st(m128(0x678), ld((void*)(r14 + 0x178)));
+    st(m128(0x688), ld((void*)(r14 + 0x188)));
+    rcx = r14 + 0x198;
+    m32(0x718) = *(std::uint32_t*)(rcx + 0x10);
+    st(m128(0x708), ld((void*)rcx));
+    st(m128(0x6AC), ld((void*)(r14 + 0x1AC)));
+    st(m128(0x6BC), ld((void*)(r14 + 0x1BC)));
+    st(m128(0x6CC), ld((void*)(r14 + 0x1CC)));
+    st(m128(0x6DC), ld((void*)(r14 + 0x1DC)));
+    st(m128(0x6EC), ld((void*)(r14 + 0x1EC)));
+    st(m128(0x6FC), ld((void*)(r14 + 0x1FC)));
+    st(m128(0x70C), ld((void*)(r14 + 0x20C)));
+    st(m128(0x71C), ld((void*)(r14 + 0x21C)));
+    st(m128(0x72C), ld((void*)(r14 + 0x22C)));
+    m8(0x7B4) = 0;
+    rax = m64(0x958);
+    if (*(std::uint8_t*)(rax + 0xA0) != 1) goto L_0x56af7bf;
 
     // 0x56af73f..0x56af76b: basic block 47
     // 0x56af73f  mov rax,[rbp+0x8D0]
@@ -685,9 +873,15 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af769  jne short 0x56AF78E
     // -> if ? != 0x1 goto L_0x56af78e
     // -> if ? == 0x1 goto L_0x56af76b
-    // [open] translate statements for this block
     L_0x56af73f:;
-    (void)0;
+    rax = m64(0x8D0);
+    xmm0 = ld((void*)rax);
+    xmm1 = ld((void*)(rax + 0x10));
+    st(m128(0x74C), xmm1);
+    st(m128(0x73C), xmm0);
+    m8(0x770) = 0;
+    rax = m64(0x958);
+    if (*(std::uint8_t*)(rax + 0x5C) != 1) goto L_0x56af78e;
 
     // 0x56af76b..0x56af78e: basic block 48
     // 0x56af76b  mov rcx,[rbp+0x958]
@@ -697,9 +891,13 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af780  movaps [rbp+0x760],xmm0
     // 0x56af787  mov byte ptr [rbp+0x770],1
     // -> if fallthrough goto L_0x56af78e
-    // [open] translate statements for this block
     L_0x56af76b:;
-    (void)0;
+    rcx = m64(0x958);
+    al = *(std::uint8_t*)(rcx + 0x48);
+    m8(0x75C) = al;
+    xmm0 = ld((void*)(rcx + 0x4C));
+    st(m128(0x760), xmm0);
+    m8(0x770) = 1;
 
     // 0x56af78e..0x56af7bf: basic block 49
     // 0x56af78e  mov rax,[rbp+0x8D8]
@@ -713,9 +911,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af7b3  movups [r15-0x44],xmm0
     // 0x56af7b8  mov byte ptr [rbp+0x7B4],1
     // -> if fallthrough goto L_0x56af7bf
-    // [open] translate statements for this block
     L_0x56af78e:;
-    (void)0;
+    rax = m64(0x8D8);
+    xmm0 = ld((void*)rax);
+    xmm1 = ld((void*)(rax + 0x10));
+    xmm2 = ld((void*)(rax + 0x20));
+    xmm3 = ld((void*)(rax + 0x2E));
+    st(m128(0x7A2), xmm3);
+    st(m128(0x794), xmm2);
+    st(m128(0x784), xmm1);
+    st(m128(0x774), xmm0);
+    m8(0x7B4) = 1;
 
     // 0x56af7bf..0x56af807: basic block 50
     // 0x56af7bf  mov rax,[rbp+0x608]
@@ -731,25 +937,30 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af805  jb short 0x56AF80E
     // -> if ? <u 0x10 goto L_0x56af80e
     // -> if ? >=u 0x10 goto L_0x56af807
-    // [open] translate statements for this block
     L_0x56af7bf:;
-    (void)0;
+    rax = m64(0x608) + r13;
+    m64(0x610) = rax;
+    st((void*)(r15 + 0x10), xmm6);
+    st((void*)r15, xmm6);
+    m64(0x7D8) = 0xF;
+    m64(0x7E0) = 0;
+    rsi = *(std::uintptr_t*)(rbp + 0x808);
+    r9 = (std::uintptr_t)(rbp + 0x7F8);
+    if (*(std::uint64_t*)(rbp + 0x810) < 0x10) goto L_0x56af80e;
 
     // 0x56af807..0x56af80e: basic block 51
     // 0x56af807  mov r9,[rbp+0x7F8]
     // -> if fallthrough goto L_0x56af80e
-    // [open] translate statements for this block
     L_0x56af807:;
-    (void)0;
+    r9 = *(std::uintptr_t*)(rbp + 0x7F8);
 
     // 0x56af80e..0x56af814: basic block 52
     // 0x56af80e  cmp rsi,0xF
     // 0x56af812  jbe short 0x56AF830
     // -> if ? <=u 0xF goto L_0x56af830
     // -> if ? >u 0xF goto L_0x56af814
-    // [open] translate statements for this block
     L_0x56af80e:;
-    (void)0;
+    if (rsi <= 0xF) goto L_0x56af830;
 
     // 0x56af814..0x56af826: basic block 53
     // 0x56af814  lea rcx,[rbp+0x7C0]
@@ -758,16 +969,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af823  nop
     // 0x56af824  jmp short 0x56AF851
     // -> if jmp goto L_0x56af851
-    // [open] translate statements for this block
     L_0x56af814:;
-    (void)0;
+    rcx = (std::uintptr_t)(rbp + 0x7C0);
+    rdx = rsi;
+    sub_9d6d0((void*)rcx, rdx);
+    goto L_0x56af851;
 
     // 0x56af826..0x56af830: basic block 54
     // 0x56af826  nop [rax+rax]
     // -> if fallthrough goto L_0x56af830
-    // [open] translate statements for this block
     L_0x56af826:;
-    (void)0;
+    // nop
 
     // 0x56af830..0x56af851: basic block 55
     // 0x56af830  mov [rbp+0x7D0],rsi
@@ -777,9 +989,13 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af844  call 0xEEC6DE0
     // 0x56af849  mov byte ptr [rbp+rsi+0x7C0],0
     // -> if fallthrough goto L_0x56af851
-    // [open] translate statements for this block
     L_0x56af830:;
-    (void)0;
+    m64(0x7D0) = rsi;
+    rcx = (std::uintptr_t)(rbp + 0x7C0);
+    rdx = r9;
+    r8 = rsi;
+    sub_eec6de0((void*)rcx, (void*)rdx, (void*)r8);
+    *(std::uint8_t*)(rbp + rsi + 0x7C0) = 0;
 
     // 0x56af851..0x56af86f: basic block 56
     // 0x56af851  mov rax,[rbp+0x7F0]
@@ -790,16 +1006,18 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af86d  jb short 0x56AF873
     // -> if ? <u 0x10 goto L_0x56af873
     // -> if ? >=u 0x10 goto L_0x56af86f
-    // [open] translate statements for this block
     L_0x56af851:;
-    (void)0;
+    rax = m64(0x7F0);
+    m64(0x7B8) = rax;
+    rsi = *(std::uintptr_t*)(r12 + 0x10);
+    r15 = r12;
+    if (*(std::uint64_t*)(r12 + 0x18) < 0x10) goto L_0x56af873;
 
     // 0x56af86f..0x56af873: basic block 57
     // 0x56af86f  mov r15,[r12]
     // -> if fallthrough goto L_0x56af873
-    // [open] translate statements for this block
     L_0x56af86f:;
-    (void)0;
+    r15 = *(std::uintptr_t*)r12;
 
     // 0x56af873..0x56af899: basic block 58
     // 0x56af873  movaps [rbp+0x910],xmm6
@@ -809,18 +1027,20 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af893  je 0x56B0599
     // -> if ? == 0 goto L_0x56b0599
     // -> if ? != 0 goto L_0x56af899
-    // [open] translate statements for this block
     L_0x56af873:;
-    (void)0;
+    st(m128(0x910), xmm6);
+    m64(0x920) = 0;
+    m64(0x928) = 0xF;
+    if (rsi == 0) goto L_0x56b0599;
 
     // 0x56af899..0x56af8a6: basic block 59
     // 0x56af899  movaps [rbp+0x820],xmm6
     // 0x56af8a0  js 0x56B05B8
     // -> if ? <0 0 goto L_0x56b05b8
     // -> if ? >=0 0 goto L_0x56af8a6
-    // [open] translate statements for this block
     L_0x56af899:;
-    (void)0;
+    st(m128(0x820), xmm6);
+    if ((std::int64_t)rsi < 0) goto L_0x56b05b8;
 
     // 0x56af8a6..0x56af8bd: basic block 60
     // 0x56af8a6  mov r12d,0xF
@@ -829,9 +1049,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af8b7  jb 0x56AF942
     // -> if ? <u 0x10 goto L_0x56af942
     // -> if ? >=u 0x10 goto L_0x56af8bd
-    // [open] translate statements for this block
     L_0x56af8a6:;
-    (void)0;
+    r12 = 0xF;
+    rdi = (std::uintptr_t)(rbp + 0x820);
+    if (rsi < 0x10) goto L_0x56af942;
 
     // 0x56af8bd..0x56af8e9: basic block 61
     // 0x56af8bd  mov rdx,rsi
@@ -846,9 +1067,14 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af8e7  jb short 0x56AF920
     // -> if ? <u 0xFFF goto L_0x56af920
     // -> if ? >=u 0xFFF goto L_0x56af8e9
-    // [open] translate statements for this block
     L_0x56af8bd:;
-    (void)0;
+    rdx = rsi | 0xF;
+    r12 = 0x16;
+    if (rdx >= 0x17) r12 = rdx;
+    rcx = native::gameData<std::uintptr_t>(0x1233E1A8);
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 8);
+    if (rdx < 0xFFF) goto L_0x56af920;
 
     // 0x56af8e9..0x56af904: basic block 62
     // 0x56af8e9  lea rbx,[r12+0x28]
@@ -860,9 +1086,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af8fe  je 0x56B050D
     // -> if ret@56af8f1 == 0 goto L_0x56b050d
     // -> if ret@56af8f1 != 0 goto L_0x56af904
-    // [open] translate statements for this block
     L_0x56af8e9:;
-    (void)0;
+    rbx = r12 + 0x28;
+    rdx = rbx;
+    rax = ((fn_p)rax)(rcx, rdx);
+    rdi = rax;
+    if (rax == 0) goto L_0x56b050d;
 
     // 0x56af904..0x56af915: basic block 63
     // 0x56af904  mov rax,rdi
@@ -871,16 +1100,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af90f  mov [rdi-8],rax
     // 0x56af913  jmp short 0x56AF93B
     // -> if jmp goto L_0x56af93b
-    // [open] translate statements for this block
     L_0x56af904:;
-    (void)0;
+    rax = rdi;
+    rdi = (rdi + 0x27) & 0xFFFFFFFFFFFFFFE0ull;
+    *(std::uintptr_t*)(rdi - 8) = rax;
+    goto L_0x56af93b;
 
     // 0x56af915..0x56af920: basic block 64
     // 0x56af915  nop [rax+rax]
     // -> if fallthrough goto L_0x56af920
-    // [open] translate statements for this block
     L_0x56af915:;
-    (void)0;
+    // nop
 
     // 0x56af920..0x56af93b: basic block 65
     // 0x56af920  lea rbx,[r12+1]
@@ -892,16 +1122,18 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af935  je 0x56B051B
     // -> if ret@56af928 == 0 goto L_0x56b051b
     // -> if ret@56af928 != 0 goto L_0x56af93b
-    // [open] translate statements for this block
     L_0x56af920:;
-    (void)0;
+    rbx = r12 + 1;
+    rdx = rbx;
+    rax = ((fn_p)rax)(rcx, rdx);
+    rdi = rax;
+    if (rax == 0) goto L_0x56b051b;
 
     // 0x56af93b..0x56af942: basic block 66
     // 0x56af93b  mov [rbp+0x820],rdi
     // -> if fallthrough goto L_0x56af942
-    // [open] translate statements for this block
     L_0x56af93b:;
-    (void)0;
+    m64(0x820) = rdi;
 
     // 0x56af942..0x56af98b: basic block 67
     // 0x56af942  mov [rbp+0x830],rsi
@@ -920,9 +1152,20 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af989  jb short 0x56AF9C3
     // -> if ? <u 0x10 goto L_0x56af9c3
     // -> if ? >=u 0x10 goto L_0x56af98b
-    // [open] translate statements for this block
     L_0x56af942:;
-    (void)0;
+    m64(0x830) = rsi;
+    m64(0x838) = r12;
+    rcx = rdi;
+    rdx = r15;
+    r8 = rsi;
+    sub_eec6ec0((void*)rcx, (void*)rdx, (void*)r8);
+    *(std::uint8_t*)(rdi + rsi) = 0;
+    rax = m64(0x928);
+    r15 = (std::uintptr_t)(rbp + 0x7B8);
+    r12 = m64(0xA00);
+    rsi = (std::uintptr_t)(rbp + 0x518);
+    rdi = (std::uintptr_t)(rbp + 0x288);
+    if (rax < 0x10) goto L_0x56af9c3;
 
     // 0x56af98b..0x56af99f: basic block 68
     // 0x56af98b  mov rcx,[rbp+0x910]
@@ -931,9 +1174,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af99d  jb short 0x56AF9BE
     // -> if ? <u 0x1000 goto L_0x56af9be
     // -> if ? >=u 0x1000 goto L_0x56af99f
-    // [open] translate statements for this block
     L_0x56af98b:;
-    (void)0;
+    rcx = m64(0x910);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56af9be;
 
     // 0x56af99f..0x56af9b4: basic block 69
     // 0x56af99f  mov r8,[rcx-8]
@@ -943,25 +1187,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56af9ae  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56af9b4
-    // [open] translate statements for this block
     L_0x56af99f:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56af9b4..0x56af9be: basic block 70
     // 0x56af9b4  add rax,0x28
     // 0x56af9b8  mov rdx,rax
     // 0x56af9bb  mov rcx,r8
     // -> if fallthrough goto L_0x56af9be
-    // [open] translate statements for this block
     L_0x56af9b4:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56af9be..0x56af9c3: basic block 71
     // 0x56af9be  call 0xE935700
     // -> if fallthrough goto L_0x56af9c3
-    // [open] translate statements for this block
     L_0x56af9be:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56af9c3..0x56afa60: basic block 72
     // 0x56af9c3  movaps xmm0,[rbp+0x820]
@@ -988,9 +1234,28 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afa5e  jne short 0x56AFAA3
     // -> if ? != 0x1 goto L_0x56afaa3
     // -> if ? == 0x1 goto L_0x56afa60
-    // [open] translate statements for this block
     L_0x56af9c3:;
-    (void)0;
+    xmm0 = ld(m128(0x820));
+    xmm1 = ld(m128(0x830));
+    st(m128(0x900), xmm1);
+    st(m128(0x8F0), xmm0);
+    st(m128(0x2B0), xmm0);
+    st(m128(0x2C0), xmm1);
+    m64(0x900) = 0;
+    m64(0x908) = 0xF;
+    m8(0x8F0) = 0;
+    xmm0 = ld(m128(0x5A0));
+    st(m128(0x2D0), xmm0);
+    rax = m64(0x5B0);
+    m64(0x2E0) = rax;
+    st((void*)(r15 - 0x210), xmm6);
+    st((void*)(rsi - 0x230), xmm6);
+    *(std::uint64_t*)(rsi - 0x220) = 0;
+    al = m8(0x5D0);
+    rcx = (std::uintptr_t)m8(0x600);
+    m8(0x300) = al;
+    m8(0x330) = 0;
+    if ((std::uint8_t)rcx != 1) goto L_0x56afaa3;
 
     // 0x56afa60..0x56afaa3: basic block 73
     // 0x56afa60  mov rax,[rbp+0x5F8]
@@ -1003,9 +1268,16 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afa95  mov [rbp+0x328],rax
     // 0x56afa9c  mov byte ptr [rbp+0x330],1
     // -> if fallthrough goto L_0x56afaa3
-    // [open] translate statements for this block
     L_0x56afa60:;
-    (void)0;
+    rax = m64(0x5F8);
+    m64(0x5F8) = 0;
+    xmm0 = ld(m128(0x5D8));
+    xmm1 = ld(m128(0x5E8));
+    st(m128(0x308), xmm0);
+    st(m128(0x5E8), xmm6);
+    st(m128(0x318), xmm1);
+    m64(0x328) = rax;
+    m8(0x330) = 1;
 
     // 0x56afaa3..0x56afbcd: basic block 74
     // 0x56afaa3  movups xmm0,[r15-0x1B0]
@@ -1053,9 +1325,29 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afbcb  jne short 0x56AFC42
     // -> if ? != 0x1 goto L_0x56afc42
     // -> if ? == 0x1 goto L_0x56afbcd
-    // [open] translate statements for this block
     L_0x56afaa3:;
-    (void)0;
+    st((void*)(rsi - 0x1E0), ld((void*)(r15 - 0x1B0)));
+    st(m128(0x348), ld(m128(0x618)));
+    st(m128(0x358), ld(m128(0x628)));
+    st(m128(0x368), ld(m128(0x638)));
+    st(m128(0x378), ld(m128(0x648)));
+    st(m128(0x388), ld(m128(0x658)));
+    st(m128(0x398), ld(m128(0x668)));
+    st(m128(0x3A8), ld(m128(0x678)));
+    st(m128(0x3B8), ld(m128(0x688)));
+    m32(0x718) = m32(0x6A8);
+    st(m128(0x3C8), ld(m128(0x698)));
+    st(m128(0x3DC), ld(m128(0x6AC)));
+    st(m128(0x3EC), ld(m128(0x6BC)));
+    st(m128(0x3FC), ld(m128(0x6CC)));
+    st(m128(0x40C), ld(m128(0x6DC)));
+    st(m128(0x41C), ld(m128(0x6EC)));
+    st(m128(0x42C), ld(m128(0x6FC)));
+    st(m128(0x43C), ld(m128(0x70C)));
+    st(m128(0x44C), ld(m128(0x71C)));
+    st((void*)(rsi - 0xBC), ld((void*)(r15 - 0x8C)));
+    m8(0x4E4) = 0;
+    if (m8(0x7B4) != 1) goto L_0x56afc42;
 
     // 0x56afbcd..0x56afbf5: basic block 75
     // 0x56afbcd  movups xmm0,[r15-0x7C]
@@ -1067,9 +1359,13 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afbf3  jne short 0x56AFC17
     // -> if ? != 0x1 goto L_0x56afc17
     // -> if ? == 0x1 goto L_0x56afbf5
-    // [open] translate statements for this block
     L_0x56afbcd:;
-    (void)0;
+    xmm0 = ld(m128(0x73C));
+    xmm1 = ld(m128(0x74C));
+    st((void*)(rsi - 0x9C), xmm1);
+    st((void*)(rsi - 0xAC), xmm0);
+    m8(0x4A0) = 0;
+    if (m8(0x770) != 1) goto L_0x56afc17;
 
     // 0x56afbf5..0x56afc17: basic block 76
     // 0x56afbf5  movzx eax,byte ptr [rbp+0x75C]
@@ -1078,9 +1374,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afc09  movaps [rbp+0x490],xmm0
     // 0x56afc10  mov byte ptr [rbp+0x4A0],1
     // -> if fallthrough goto L_0x56afc17
-    // [open] translate statements for this block
     L_0x56afbf5:;
-    (void)0;
+    al = m8(0x75C);
+    m8(0x48C) = al;
+    xmm0 = ld(m128(0x760));
+    st(m128(0x490), xmm0);
+    m8(0x4A0) = 1;
 
     // 0x56afc17..0x56afc42: basic block 77
     // 0x56afc17  movups xmm0,[r15-0x44]
@@ -1093,9 +1392,16 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afc37  movups [rsi-0x74],xmm0
     // 0x56afc3b  mov byte ptr [rbp+0x4E4],1
     // -> if fallthrough goto L_0x56afc42
-    // [open] translate statements for this block
     L_0x56afc17:;
-    (void)0;
+    xmm0 = ld(m128(0x774));
+    xmm1 = ld(m128(0x784));
+    xmm2 = ld(m128(0x794));
+    xmm3 = ld(m128(0x7A2));
+    st((void*)(rsi - 0x46), xmm3);
+    st((void*)(rsi - 0x54), xmm2);
+    st((void*)(rsi - 0x64), xmm1);
+    st((void*)(rsi - 0x74), xmm0);
+    m8(0x4E4) = 1;
 
     // 0x56afc42..0x56afe01: basic block 78
     // 0x56afc42  mov qword ptr [rbp+0x510],0
@@ -1167,9 +1473,72 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afdff  jne short 0x56AFE38
     // -> if ? != 0x1 goto L_0x56afe38
     // -> if ? == 0x1 goto L_0x56afe01
-    // [open] translate statements for this block
     L_0x56afc42:;
-    (void)0;
+    m64(0x510) = 0;
+    rax = (std::uintptr_t)(rbp + 0x7C0);
+    xmm0 = ld((void*)rax);
+    xmm1 = ld((void*)(rax + 0x10));
+    st((void*)(rsi - 0x18), xmm1);
+    st((void*)(rsi - 0x28), xmm0);
+    m64(0x7D0) = 0;
+    m64(0x7D8) = 0xF;
+    m8(0x7C0) = 0;
+    rax = m64(0x7B8);
+    m64(0x4E8) = rax;
+    rax = (std::uintptr_t)(native::imageBase()) + 0xF25C100;
+    m64(0x518) = rax;
+    m64(0x550) = rsi;
+    rcx = (std::uintptr_t)(rbp + 0x880);
+    rdx = r12;
+    sub_76a8a0(rcx, rdx);
+    rax = m64(0x880);
+    rcx = m64(0x888);
+    rdx = m64(0x8A0);
+    m64(0x8A0) = 0xF;
+    m8(0x888) = 0;
+    m64(0x938) = 0;
+    m64(0x918) = rcx;
+    m64(0x910) = rax;
+    m64(0x928) = 0;
+    m64(0x930) = 0xF;
+    m8(0x918) = 0;
+    r8 = m64(0xA18);
+    xmm0 = ld((void*)r8);
+    r10 = (std::uintptr_t)(rbp + 0x850);
+    st((void*)r10, xmm0);
+    r9 = m64(0xA10);
+    r8 = *(std::uintptr_t*)(r9 + 0x10);
+    *(std::uintptr_t*)(r10 + 0x20) = r8;
+    xmm0 = ld((void*)r9);
+    st((void*)(r10 + 0x10), xmm0);
+    m64(0x848) = 0;
+    m64(0x828) = rcx;
+    xmm0 = ld(m128(0x890));
+    rcx = m64(0x890);
+    m64(0x898) = 0;
+    m64(0x920) = rcx;
+    st(m128(0x830), xmm0);
+    m64(0x840) = rdx;
+    m64(0x820) = rax;
+    xmm0 = ld(m128(0x2B0));
+    xmm1 = ld(m128(0x2C0));
+    st(m128(-0x50), xmm0);
+    st(m128(-0x40), xmm1);
+    m64(0x2C0) = 0;
+    m64(0x2C8) = 0xF;
+    m8(0x2B0) = 0;
+    xmm0 = ld(m128(0x2D0));
+    st(m128(-0x30), xmm0);
+    rax = m64(0x2E0);
+    m64(-0x20) = rax;
+    st((void*)(rsi - 0x240), xmm6);
+    st((void*)(rdi - 0x2A0), xmm6);
+    *(std::uint64_t*)(rdi - 0x290) = 0;
+    al = m8(0x300);
+    rcx = (std::uintptr_t)m8(0x330);
+    m8(0) = al;
+    m8(0x30) = 0;
+    if ((std::uint8_t)rcx != 1) goto L_0x56afe38;
 
     // 0x56afe01..0x56afe38: basic block 79
     // 0x56afe01  mov rax,[rbp+0x328]
@@ -1182,9 +1551,16 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56afe30  mov [rbp+0x28],rax
     // 0x56afe34  mov byte ptr [rbp+0x30],1
     // -> if fallthrough goto L_0x56afe38
-    // [open] translate statements for this block
     L_0x56afe01:;
-    (void)0;
+    rax = m64(0x328);
+    m64(0x328) = 0;
+    xmm0 = ld(m128(0x308));
+    xmm1 = ld(m128(0x318));
+    st(m128(0x08), xmm0);
+    st(m128(0x318), xmm6);
+    st(m128(0x18), xmm1);
+    m64(0x28) = rax;
+    m8(0x30) = 1;
 
     // 0x56afe38..0x56aff56: basic block 80
     // 0x56afe38  movups xmm0,[rsi-0x1E0]
@@ -1232,9 +1608,29 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56aff50  jne 0x56AFFD7
     // -> if ? != 0x1 goto L_0x56affd7
     // -> if ? == 0x1 goto L_0x56aff56
-    // [open] translate statements for this block
     L_0x56afe38:;
-    (void)0;
+    st((void*)(rdi - 0x250), ld((void*)(rsi - 0x1E0)));
+    st(m128(0x48), ld(m128(0x348)));
+    st(m128(0x58), ld(m128(0x358)));
+    st(m128(0x68), ld(m128(0x368)));
+    st(m128(0x78), ld(m128(0x378)));
+    st(m128(0x88), ld(m128(0x388)));
+    st(m128(0x98), ld(m128(0x398)));
+    st(m128(0xA8), ld(m128(0x3A8)));
+    st(m128(0xB8), ld(m128(0x3B8)));
+    m32(0xD8) = m32(0x718);
+    st(m128(0xC8), ld(m128(0x3C8)));
+    st(m128(0xDC), ld(m128(0x3DC)));
+    st(m128(0xEC), ld(m128(0x3EC)));
+    st(m128(0xFC), ld(m128(0x3FC)));
+    st(m128(0x10C), ld(m128(0x40C)));
+    st(m128(0x11C), ld(m128(0x41C)));
+    st(m128(0x12C), ld(m128(0x42C)));
+    st(m128(0x13C), ld(m128(0x43C)));
+    st(m128(0x14C), ld(m128(0x44C)));
+    st((void*)(rdi - 0x12C), ld((void*)(rsi - 0xBC)));
+    m8(0x1E4) = 0;
+    if (m8(0x4E4) != 1) goto L_0x56affd7;
 
     // 0x56aff56..0x56aff82: basic block 81
     // 0x56aff56  movups xmm0,[rsi-0xAC]
@@ -1246,9 +1642,13 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56aff80  jne short 0x56AFFA4
     // -> if ? != 0x1 goto L_0x56affa4
     // -> if ? == 0x1 goto L_0x56aff82
-    // [open] translate statements for this block
     L_0x56aff56:;
-    (void)0;
+    xmm0 = ld((void*)(rsi - 0xAC));
+    xmm1 = ld((void*)(rsi - 0x9C));
+    st((void*)(rdi - 0x10C), xmm1);
+    st((void*)(rdi - 0x11C), xmm0);
+    m8(0x1A0) = 0;
+    if (m8(0x4A0) != 1) goto L_0x56affa4;
 
     // 0x56aff82..0x56affa4: basic block 82
     // 0x56aff82  movzx eax,byte ptr [rbp+0x48C]
@@ -1257,9 +1657,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56aff96  movaps [rbp+0x190],xmm0
     // 0x56aff9d  mov byte ptr [rbp+0x1A0],1
     // -> if fallthrough goto L_0x56affa4
-    // [open] translate statements for this block
     L_0x56aff82:;
-    (void)0;
+    al = m8(0x48C);
+    m8(0x18C) = al;
+    xmm0 = ld(m128(0x490));
+    st(m128(0x190), xmm0);
+    m8(0x1A0) = 1;
 
     // 0x56affa4..0x56affd7: basic block 83
     // 0x56affa4  movups xmm0,[rsi-0x74]
@@ -1272,9 +1675,16 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56affc9  movups [rdi-0xE4],xmm0
     // 0x56affd0  mov byte ptr [rbp+0x1E4],1
     // -> if fallthrough goto L_0x56affd7
-    // [open] translate statements for this block
     L_0x56affa4:;
-    (void)0;
+    xmm0 = ld((void*)(rsi - 0x74));
+    xmm1 = ld((void*)(rsi - 0x64));
+    xmm2 = ld((void*)(rsi - 0x54));
+    xmm3 = ld((void*)(rsi - 0x46));
+    st((void*)(rdi - 0xB6), xmm3);
+    st((void*)(rdi - 0xC4), xmm2);
+    st((void*)(rdi - 0xD4), xmm1);
+    st((void*)(rdi - 0xE4), xmm0);
+    m8(0x1E4) = 1;
 
     // 0x56affd7..0x56b003a: basic block 84
     // 0x56affd7  mov qword ptr [rbp+0x210],0
@@ -1293,33 +1703,42 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0038  je short 0x56B0095
     // -> if ? == 0 goto L_0x56b0095
     // -> if ? != 0 goto L_0x56b003a
-    // [open] translate statements for this block
     L_0x56affd7:;
-    (void)0;
+    m64(0x210) = 0;
+    xmm0 = ld((void*)(rsi - 0x28));
+    xmm1 = ld((void*)(rsi - 0x18));
+    st((void*)(rdi - 0x88), xmm1);
+    st((void*)(rdi - 0x98), xmm0);
+    m64(0x500) = 0;
+    m64(0x508) = 0xF;
+    m8(0x4F0) = 0;
+    rax = m64(0x4E8);
+    rcx = m64(0x550);
+    m64(0x1E8) = rax;
+    m64(0x250) = 0;
+    if (rcx == 0) goto L_0x56b0095;
 
     // 0x56b003a..0x56b003f: basic block 85
     // 0x56b003a  cmp rcx,rsi
     // 0x56b003d  je short 0x56B0050
     // -> if ? == &stk-0xED8 goto L_0x56b0050
     // -> if ? != &stk-0xED8 goto L_0x56b003f
-    // [open] translate statements for this block
     L_0x56b003a:;
-    (void)0;
+    if (rcx == rsi) goto L_0x56b0050;
 
     // 0x56b003f..0x56b0048: basic block 86
     // 0x56b003f  mov [rbp+0x250],rcx
     // 0x56b0046  jmp short 0x56B008A
     // -> if jmp goto L_0x56b008a
-    // [open] translate statements for this block
     L_0x56b003f:;
-    (void)0;
+    m64(0x250) = rcx;
+    goto L_0x56b008a;
 
     // 0x56b0048..0x56b0050: basic block 87
     // 0x56b0048  nop [rax+rax]
     // -> if fallthrough goto L_0x56b0050
-    // [open] translate statements for this block
     L_0x56b0048:;
-    (void)0;
+    // nop
 
     // 0x56b0050..0x56b0077: basic block 88
     // 0x56b0050  mov rax,[rcx]
@@ -1332,9 +1751,14 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0075  je short 0x56B0095
     // -> if ? == 0 goto L_0x56b0095
     // -> if ? != 0 goto L_0x56b0077
-    // [open] translate statements for this block
     L_0x56b0050:;
-    (void)0;
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 8);
+    rdx = (std::uintptr_t)(rbp + 0x218);
+    rax = ((fn_p)rax)(rcx, rdx);
+    m64(0x250) = rax;
+    rcx = m64(0x550);
+    if (rcx == 0) goto L_0x56b0095;
 
     // 0x56b0077..0x56b008a: basic block 89
     // 0x56b0077  cmp rcx,rsi
@@ -1343,16 +1767,17 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0080  mov rax,[rax+0x20]
     // 0x56b0084  call qword ptr [0xF99FFA0]
     // -> if fallthrough goto L_0x56b008a
-    // [open] translate statements for this block
     L_0x56b0077:;
-    (void)0;
+    dl = (rcx != rsi) ? 1 : 0;
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 0x20);
+    ((fn_v)rax)(rcx, (std::uintptr_t)dl);
 
     // 0x56b008a..0x56b0095: basic block 90
     // 0x56b008a  mov qword ptr [rbp+0x550],0
     // -> if fallthrough goto L_0x56b0095
-    // [open] translate statements for this block
     L_0x56b008a:;
-    (void)0;
+    m64(0x550) = 0;
 
     // 0x56b0095..0x56b0119: basic block 91
     // 0x56b0095  mov qword ptr [rbp+0x280],0
@@ -1382,9 +1807,30 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0117  jb short 0x56B0151
     // -> if ? <u 0x10 goto L_0x56b0151
     // -> if ? >=u 0x10 goto L_0x56b0119
-    // [open] translate statements for this block
     L_0x56b0095:;
-    (void)0;
+    m64(0x280) = 0;
+    rcx = (std::uintptr_t)(rbp + 0x850);
+    xmm0 = ld((void*)(rcx - 0x28));
+    xmm1 = ld((void*)(rcx - 0x18));
+    st((void*)(rdi - 0x18), xmm1);
+    st((void*)(rdi - 0x28), xmm0);
+    m64(0x838) = 0;
+    m64(0x840) = 0xF;
+    m8(0x828) = 0;
+    rax = m64(0x820);
+    m64(0x258) = rax;
+    xmm0 = ld((void*)rcx);
+    st((void*)rdi, xmm0);
+    rax = *(std::uintptr_t*)(rcx + 0x20);
+    *(std::uintptr_t*)(rdi + 0x20) = rax;
+    xmm0 = ld((void*)(rcx + 0x10));
+    st((void*)(rdi + 0x10), xmm0);
+    rcx = m64(0x8B8);
+    rdx = (std::uintptr_t)(rbp - 0x50);
+    r8 = 0;
+    sub_568b0d0((void*)rcx, (void*)rdx, (std::uint32_t)r8);
+    rax = m64(0x278);
+    if (rax < 0x10) goto L_0x56b0151;
 
     // 0x56b0119..0x56b012d: basic block 92
     // 0x56b0119  mov rcx,[rbp+0x260]
@@ -1393,9 +1839,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b012b  jb short 0x56B014C
     // -> if ? <u 0x1000 goto L_0x56b014c
     // -> if ? >=u 0x1000 goto L_0x56b012d
-    // [open] translate statements for this block
     L_0x56b0119:;
-    (void)0;
+    rcx = m64(0x260);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b014c;
 
     // 0x56b012d..0x56b0142: basic block 93
     // 0x56b012d  mov r8,[rcx-8]
@@ -1405,25 +1852,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b013c  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56b0142
-    // [open] translate statements for this block
     L_0x56b012d:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56b0142..0x56b014c: basic block 94
     // 0x56b0142  add rax,0x28
     // 0x56b0146  mov rdx,rax
     // 0x56b0149  mov rcx,r8
     // -> if fallthrough goto L_0x56b014c
-    // [open] translate statements for this block
     L_0x56b0142:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56b014c..0x56b0151: basic block 95
     // 0x56b014c  call 0xE935700
     // -> if fallthrough goto L_0x56b0151
-    // [open] translate statements for this block
     L_0x56b014c:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56b0151..0x56b017a: basic block 96
     // 0x56b0151  mov qword ptr [rbp+0x270],0
@@ -1434,9 +1883,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0178  je short 0x56B019F
     // -> if ? == 0 goto L_0x56b019f
     // -> if ? != 0 goto L_0x56b017a
-    // [open] translate statements for this block
     L_0x56b0151:;
-    (void)0;
+    m64(0x270) = 0;
+    m64(0x278) = 0xF;
+    m8(0x260) = 0;
+    rcx = m64(0x250);
+    if (rcx == 0) goto L_0x56b019f;
 
     // 0x56b017a..0x56b019f: basic block 97
     // 0x56b017a  lea rax,[rbp+0x218]
@@ -1447,9 +1899,13 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b018e  call qword ptr [0xF99FFA0]
     // 0x56b0194  mov qword ptr [rbp+0x250],0
     // -> if fallthrough goto L_0x56b019f
-    // [open] translate statements for this block
     L_0x56b017a:;
-    (void)0;
+    rax = (std::uintptr_t)(rbp + 0x218);
+    dl = (rcx != rax) ? 1 : 0;
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 0x20);
+    ((fn_v)rax)(rcx, (std::uintptr_t)dl);
+    m64(0x250) = 0;
 
     // 0x56b019f..0x56b01ac: basic block 98
     // 0x56b019f  mov rax,[rbp+0x208]
@@ -1457,9 +1913,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b01aa  jb short 0x56B01E4
     // -> if ? <u 0x10 goto L_0x56b01e4
     // -> if ? >=u 0x10 goto L_0x56b01ac
-    // [open] translate statements for this block
     L_0x56b019f:;
-    (void)0;
+    rax = m64(0x208);
+    if (rax < 0x10) goto L_0x56b01e4;
 
     // 0x56b01ac..0x56b01c0: basic block 99
     // 0x56b01ac  mov rcx,[rbp+0x1F0]
@@ -1468,9 +1924,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b01be  jb short 0x56B01DF
     // -> if ? <u 0x1000 goto L_0x56b01df
     // -> if ? >=u 0x1000 goto L_0x56b01c0
-    // [open] translate statements for this block
     L_0x56b01ac:;
-    (void)0;
+    rcx = m64(0x1F0);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b01df;
 
     // 0x56b01c0..0x56b01d5: basic block 100
     // 0x56b01c0  mov r8,[rcx-8]
@@ -1480,25 +1937,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b01cf  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56b01d5
-    // [open] translate statements for this block
     L_0x56b01c0:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56b01d5..0x56b01df: basic block 101
     // 0x56b01d5  add rax,0x28
     // 0x56b01d9  mov rdx,rax
     // 0x56b01dc  mov rcx,r8
     // -> if fallthrough goto L_0x56b01df
-    // [open] translate statements for this block
     L_0x56b01d5:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56b01df..0x56b01e4: basic block 102
     // 0x56b01df  call 0xE935700
     // -> if fallthrough goto L_0x56b01e4
-    // [open] translate statements for this block
     L_0x56b01df:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56b01e4..0x56b0207: basic block 103
     // 0x56b01e4  mov qword ptr [rbp+0x200],0
@@ -1508,26 +1967,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0205  jne short 0x56B0220
     // -> if ? != 0x1 goto L_0x56b0220
     // -> if ? == 0x1 goto L_0x56b0207
-    // [open] translate statements for this block
     L_0x56b01e4:;
-    (void)0;
+    m64(0x200) = 0;
+    m64(0x208) = 0xF;
+    m8(0x1F0) = 0;
+    if (m8(0x30) != 1) goto L_0x56b0220;
 
     // 0x56b0207..0x56b020e: basic block 104
     // 0x56b0207  cmp qword ptr [rbp+0x18],0
     // 0x56b020c  je short 0x56B0220
     // -> if ? == 0x0 goto L_0x56b0220
     // -> if ? != 0x0 goto L_0x56b020e
-    // [open] translate statements for this block
     L_0x56b0207:;
-    (void)0;
+    if (m64(0x18) == 0) goto L_0x56b0220;
 
     // 0x56b020e..0x56b0220: basic block 105
     // 0x56b020e  movups [rdi-0x270],xmm6
     // 0x56b0215  mov qword ptr [rdi-0x260],0
     // -> if fallthrough goto L_0x56b0220
-    // [open] translate statements for this block
     L_0x56b020e:;
-    (void)0;
+    st((void*)(rdi - 0x270), xmm6);
+    *(std::uint64_t*)(rdi - 0x260) = 0;
 
     // 0x56b0220..0x56b023a: basic block 106
     // 0x56b0220  lea rcx,[rbp-0x30]
@@ -1538,9 +1998,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0238  jb short 0x56B026F
     // -> if ? <u 0x10 goto L_0x56b026f
     // -> if ? >=u 0x10 goto L_0x56b023a
-    // [open] translate statements for this block
     L_0x56b0220:;
-    (void)0;
+    rcx = (std::uintptr_t)(rbp - 0x30);
+    sub_655cea0((void*)rcx);
+    rax = m64(-0x38);
+    rdi = m64(0x8B0);
+    if (rax < 0x10) goto L_0x56b026f;
 
     // 0x56b023a..0x56b024b: basic block 107
     // 0x56b023a  mov rcx,[rbp-0x50]
@@ -1549,9 +2012,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b0249  jb short 0x56B026A
     // -> if ? <u 0x1000 goto L_0x56b026a
     // -> if ? >=u 0x1000 goto L_0x56b024b
-    // [open] translate statements for this block
     L_0x56b023a:;
-    (void)0;
+    rcx = m64(-0x50);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b026a;
 
     // 0x56b024b..0x56b0260: basic block 108
     // 0x56b024b  mov r8,[rcx-8]
@@ -1561,25 +2025,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b025a  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56b0260
-    // [open] translate statements for this block
     L_0x56b024b:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56b0260..0x56b026a: basic block 109
     // 0x56b0260  add rax,0x28
     // 0x56b0264  mov rdx,rax
     // 0x56b0267  mov rcx,r8
     // -> if fallthrough goto L_0x56b026a
-    // [open] translate statements for this block
     L_0x56b0260:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56b026a..0x56b026f: basic block 110
     // 0x56b026a  call 0xE935700
     // -> if fallthrough goto L_0x56b026f
-    // [open] translate statements for this block
     L_0x56b026a:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56b026f..0x56b0290: basic block 111
     // 0x56b026f  mov qword ptr [rbp-0x40],0
@@ -1590,9 +2056,12 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b028e  jb short 0x56B02C8
     // -> if ? <u 0x10 goto L_0x56b02c8
     // -> if ? >=u 0x10 goto L_0x56b0290
-    // [open] translate statements for this block
     L_0x56b026f:;
-    (void)0;
+    m64(-0x40) = 0;
+    m64(-0x38) = 0xF;
+    m8(-0x50) = 0;
+    rax = m64(0x930);
+    if (rax < 0x10) goto L_0x56b02c8;
 
     // 0x56b0290..0x56b02a4: basic block 112
     // 0x56b0290  mov rcx,[rbp+0x918]
@@ -1601,9 +2070,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b02a2  jb short 0x56B02C3
     // -> if ? <u 0x1000 goto L_0x56b02c3
     // -> if ? >=u 0x1000 goto L_0x56b02a4
-    // [open] translate statements for this block
     L_0x56b0290:;
-    (void)0;
+    rcx = m64(0x918);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b02c3;
 
     // 0x56b02a4..0x56b02b9: basic block 113
     // 0x56b02a4  mov r8,[rcx-8]
@@ -1613,25 +2083,27 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b02b3  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56b02b9
-    // [open] translate statements for this block
     L_0x56b02a4:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56b02b9..0x56b02c3: basic block 114
     // 0x56b02b9  add rax,0x28
     // 0x56b02bd  mov rdx,rax
     // 0x56b02c0  mov rcx,r8
     // -> if fallthrough goto L_0x56b02c3
-    // [open] translate statements for this block
     L_0x56b02b9:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
 
     // 0x56b02c3..0x56b02c8: basic block 115
     // 0x56b02c3  call 0xE935700
     // -> if fallthrough goto L_0x56b02c8
-    // [open] translate statements for this block
     L_0x56b02c3:;
-    (void)0;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
 
     // 0x56b02c8..0x56b02d5: basic block 116
     // 0x56b02c8  mov rax,[rbp+0x8A0]
@@ -1639,9 +2111,9 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b02d3  jb short 0x56B030D
     // -> if ? <u 0x10 goto L_0x56b030d
     // -> if ? >=u 0x10 goto L_0x56b02d5
-    // [open] translate statements for this block
     L_0x56b02c8:;
-    (void)0;
+    rax = m64(0x8A0);
+    if (rax < 0x10) goto L_0x56b030d;
 
     // 0x56b02d5..0x56b02e9: basic block 117
     // 0x56b02d5  mov rcx,[rbp+0x888]
@@ -1650,9 +2122,10 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b02e7  jb short 0x56B0308
     // -> if ? <u 0x1000 goto L_0x56b0308
     // -> if ? >=u 0x1000 goto L_0x56b02e9
-    // [open] translate statements for this block
     L_0x56b02d5:;
-    (void)0;
+    rcx = m64(0x888);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b0308;
 
     // 0x56b02e9..0x56b02fe: basic block 118
     // 0x56b02e9  mov r8,[rcx-8]
@@ -1662,18 +2135,300 @@ void sub_56af0f0(void* a0, void* a1, std::uint32_t a2, void* a3, void* a4, std::
     // 0x56b02f8  jae 0x56B059E
     // -> if ? >=u 0x20 goto L_0x56b059e
     // -> if ? <u 0x20 goto L_0x56b02fe
-    // [open] translate statements for this block
     L_0x56b02e9:;
-    (void)0;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
 
     // 0x56b02fe..0x56b0308: basic block 119
     // 0x56b02fe  add rax,0x28
     // 0x56b0302  mov rdx,rax
     // 0x56b0305  mov rcx,r8
     // -> if fallthrough goto L_0x56b0308
-    // [open] translate statements for this block
     L_0x56b02fe:;
-    (void)0;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
+
+    // 0x56b0308..0x56b030d: basic block 120
+    // 0x56b0308  call 0xE935700
+    // -> if fallthrough goto L_0x56b030d
+    L_0x56b0308:;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
+
+    // 0x56b030d..0x56b0337: basic block 121
+    // 0x56b030d  mov rcx,[rbp+0x550]
+    // 0x56b0314  test rcx,rcx
+    // 0x56b0317  je short 0x56B0337
+    // -> if ? == 0 goto L_0x56b0337
+    // -> if ? != 0 goto L_0x56b031f
+    L_0x56b030d:;
+    rcx = m64(0x550);
+    if (rcx == 0) goto L_0x56b0337;
+    dl = (rcx != rsi) ? 1 : 0;
+    rax = *(std::uintptr_t*)rcx;
+    rax = *(std::uintptr_t*)(rax + 0x20);
+    ((fn_v)rax)(rcx, (std::uintptr_t)dl);
+    m64(0x550) = 0;
+
+    // 0x56b0337..0x56b037c: basic block 122
+    // 0x56b0337  mov rax,[rbp+0x508]
+    // 0x56b033e  cmp rax,0x10
+    // 0x56b0342  jb short 0x56B037C
+    // -> if ? <u 0x10 goto L_0x56b037c
+    // -> if ? >=u 0x10 goto L_0x56b0377
+    L_0x56b0337:;
+    rax = m64(0x508);
+    if (rax < 0x10) goto L_0x56b037c;
+    rcx = m64(0x4F0);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b0377;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
+
+    // 0x56b0377..0x56b037c: basic block 123
+    // 0x56b0377  call 0xE935700
+    // -> if fallthrough goto L_0x56b037c
+    L_0x56b0377:;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
+
+    // 0x56b037c..0x56b03be: basic block 124
+    // 0x56b037c  mov qword ptr [rbp+0x500],0
+    // 0x56b0387  mov qword ptr [rbp+0x508],0xF
+    // 0x56b0392  mov byte ptr [rbp+0x4F0],0
+    // 0x56b0399  cmp byte ptr [rbp+0x330],1
+    // 0x56b03a0  jne short 0x56B03BE
+    // -> if ? != 0x1 goto L_0x56b03be
+    // -> if ? == 0x1 goto L_0x56b03ac
+    L_0x56b037c:;
+    m64(0x500) = 0;
+    m64(0x508) = 0xF;
+    m8(0x4F0) = 0;
+    if (m8(0x330) != 1) goto L_0x56b03be;
+    if (m64(0x318) == 0) goto L_0x56b03be;
+    st((void*)(rsi - 0x200), xmm6);
+    *(std::uint64_t*)(rsi - 0x1F0) = 0;
+
+    // 0x56b03be..0x56b0416: basic block 125
+    // 0x56b03be  lea rcx,[rbp+0x2D0]
+    // 0x56b03c5  call 0x655CEA0
+    // 0x56b03ca  mov rax,[rbp+0x2C8]
+    // 0x56b03d1  cmp rax,0x10
+    // 0x56b03d5  mov rsi,[rbp+0x948]
+    // 0x56b03dc  jb short 0x56B0416
+    // -> if ? <u 0x10 goto L_0x56b0416
+    // -> if ? >=u 0x10 goto L_0x56b03de
+    L_0x56b03be:;
+    rcx = (std::uintptr_t)(rbp + 0x2D0);
+    sub_655cea0((void*)rcx);
+    rax = m64(0x2C8);
+    rsi = m64(0x948);
+    if (rax < 0x10) goto L_0x56b0416;
+    rcx = m64(0x2B0);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b0411;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
+
+    // 0x56b0411..0x56b0416: basic block 126
+    // 0x56b0411  call 0xE935700
+    // -> if fallthrough goto L_0x56b0416
+    L_0x56b0411:;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
+
+    // 0x56b0416..0x56b0478: basic block 127
+    // 0x56b0416  mov qword ptr [rbp+0x2C0],0
+    // 0x56b0421  mov qword ptr [rbp+0x2C8],0xF
+    // 0x56b042c  mov byte ptr [rbp+0x2B0],0
+    // 0x56b0433  mov rax,[rbp+0x908]
+    // 0x56b043a  cmp rax,0x10
+    // 0x56b043e  jb short 0x56B0478
+    // -> if ? <u 0x10 goto L_0x56b0478
+    // -> if ? >=u 0x10 goto L_0x56b0440
+    L_0x56b0416:;
+    m64(0x2C0) = 0;
+    m64(0x2C8) = 0xF;
+    m8(0x2B0) = 0;
+    rax = m64(0x908);
+    if (rax < 0x10) goto L_0x56b0478;
+    rcx = m64(0x8F0);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b0473;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
+
+    // 0x56b0473..0x56b0478: basic block 128
+    // 0x56b0473  call 0xE935700
+    // -> if fallthrough goto L_0x56b0478
+    L_0x56b0473:;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
+
+    // 0x56b0478..0x56b04bd: basic block 129
+    // 0x56b0478  mov rax,[rbp+0x7D8]
+    // 0x56b047f  cmp rax,0x10
+    // 0x56b0483  jb short 0x56B04BD
+    // -> if ? <u 0x10 goto L_0x56b04bd
+    // -> if ? >=u 0x10 goto L_0x56b0485
+    L_0x56b0478:;
+    rax = m64(0x7D8);
+    if (rax < 0x10) goto L_0x56b04bd;
+    rcx = m64(0x7C0);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56b04b8;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx >= 0x20) goto L_0x56b059e;
+    rax = rax + 0x28;
+    rdx = rax;
+    rcx = r8;
+
+    // 0x56b04b8..0x56b04bd: basic block 130
+    // 0x56b04b8  call 0xE935700
+    // -> if fallthrough goto L_0x56b04bd
+    L_0x56b04b8:;
+    sub_e935700(rcx, rdx, (void*)r8, (void*)r9);
+
+    // 0x56b04bd..0x56b04da: basic block 131
+    // 0x56b04bd  mov qword ptr [rbp+0x7D0],0
+    // 0x56b04c8  mov qword ptr [rbp+0x7D8],0xF
+    // 0x56b04d3  mov byte ptr [rbp+0x7C0],0
+    // 0x56b04da  cmp byte ptr [rbp+0x600],1
+    // 0x56b04e1  jne 0x56AF430
+    // -> if ? != 0x1 goto L_0x56af430
+    // -> if ? == 0x1 goto L_0x56b04e7
+    L_0x56b04bd:;
+    m64(0x7D0) = 0;
+    m64(0x7D8) = 0xF;
+    m8(0x7C0) = 0;
+    if (m8(0x600) != 1) goto L_0x56af430;
+    if (m64(0x5E8) == 0) goto L_0x56af430;
+    st((void*)(r15 - 0x1D0), xmm6);
+    *(std::uint64_t*)(r15 - 0x1C0) = 0;
+    goto L_0x56af430;
+
+    // 0x56b050d..0x56b0516: basic block 140
+    // 0x56b050d  mov rcx,rbx
+    // 0x56b0510  call 0x9BC830
+    // 0x56b0515  nop
+    // 0x56b0516  jmp 0x56AF904
+    // -> if jmp goto L_0x56af904
+    L_0x56b050d:;
+    rcx = rbx;
+    sub_9bc830((void*)rcx);
+    goto L_0x56af904;
+
+    // 0x56b051b..0x56b0526: basic block 141
+    // 0x56b051b  mov rcx,rbx
+    // 0x56b051e  call 0x9BC830
+    // 0x56b0523  nop
+    // 0x56b0524  xor edi,edi
+    // 0x56b0526  jmp 0x56AF93B
+    // -> if jmp goto L_0x56af93b
+    L_0x56b051b:;
+    rcx = rbx;
+    sub_9bc830((void*)rcx);
+    rdi = 0;
+    goto L_0x56af93b;
+
+    // 0x56b0530..0x56b053b: basic block 142
+    // 0x56b0530  mov rax,[rbp+0x810]
+    // 0x56b0537  cmp rax,0x10
+    // 0x56b053b  jb 0x56AF192
+    // -> if ? <u 0x10 goto L_0x56af192
+    // -> if ? >=u 0x10 goto L_0x56b0541
+    L_0x56b0530:;
+    rax = m64(0x810);
+    if (rax < 0x10) goto L_0x56af192;
+    rcx = m64(0x7F8);
+    rdx = rax + 1;
+    if (rdx < 0x1000) goto L_0x56af18d;
+    r8 = *(std::uintptr_t*)(rcx - 8);
+    rcx = rcx - 8;
+    rcx = rcx - r8;
+    if (rcx < 0x20) goto L_0x56af183;
+    goto L_0x56b059e;
+
+    // 0x56b0570..0x56b0572: basic block 146
+    // 0x56b0570  xor edi,edi
+    // 0x56b0572  jmp 0x56AF295
+    // -> if jmp goto L_0x56af295
+    L_0x56b0570:;
+    rdi = 0;
+    goto L_0x56af295;
+
+    // 0x56b0577..0x56b0599: basic block 147
+    // 0x56b0577  movaps xmm6,[rbp+0x970]
+    // 0x56b057e  movaps xmm7,[rbp+0x980]
+    // 0x56b0585  add rsp,0xA18
+    // 0x56b058c  pop rbx
+    // 0x56b058d  pop rdi
+    // 0x56b058e  pop rsi
+    // 0x56b058f  pop r12
+    // 0x56b0591  pop r13
+    // 0x56b0593  pop r14
+    // 0x56b0595  pop r15
+    // 0x56b0597  pop rbp
+    // 0x56b0598  ret
+    // -> if fallthrough goto L_0x56b0599
+    L_0x56b0577:;
+    xmm6 = ld(m128(0x970));
+    xmm7 = ld(m128(0x980));
+    return;
+
+    // 0x56b0599..0x56b059e: basic block 148
+    // 0x56b0599  call 0x78ED0
+    // -> if fallthrough goto L_0x56b059e
+    L_0x56b0599:;
+    sub_78ed0();
+
+    // 0x56b059e..0x56b05b8: basic block 149
+    // 0x56b059e  mov qword ptr [rsp+0x20],0
+    // 0x56b05a7  xor ecx,ecx
+    // 0x56b05a9  xor edx,edx
+    // 0x56b05ab  xor r8d,r8d
+    // 0x56b05ae  xor r9d,r9d
+    // 0x56b05b1  call qword ptr [0xF9A8C78]
+    // 0x56b05b7  nop
+    // -> if fallthrough goto L_0x56b05b8
+    L_0x56b059e:;
+    m64(-0x60) = 0;
+    rcx = 0;
+    rdx = 0;
+    r8 = 0;
+    r9 = 0;
+    native::gameData<abort_fn>(0xF9A8C78)(0, 0, 0, 0);
+
+    // 0x56b05b8..0x56b05be: basic block 150
+    // 0x56b05b8  call 0x75720
+    // 0x56b05bd  nop
+    // -> if fallthrough goto L_0x56b05be
+    L_0x56b05b8:;
+    sub_75720();
+
+    // 0x56b05be..0x56b05c4: basic block 151
+    // 0x56b05be  call 0x75B60
+    // 0x56b05c3  nop
+    // 0x56b05c4  int3
+    L_0x56b05be:;
+    sub_75b60();
+    return;
 
 }
 

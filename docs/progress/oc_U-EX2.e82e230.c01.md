@@ -1,10 +1,15 @@
 ## NEXT
 DONE
+
 ## FILES
-src/client/features/render/native/d3d12/Chunk_e82e230_c01.cpp
 src/client/features/render/native/d3d12/Chunk_e82e230_c01.h
+src/client/features/render/native/d3d12/Chunk_e82e230_c01.cpp
+docs/functions/e82e230.md
+
 ## LIFTCHECK
-GATE FAIL 0xE82E230.c01: cppsyntax failed for src/client/features/render/native\d3d12\Chunk_e82e230_c01.cpp; hollow lift: Chunk_e82e230_c01.cpp calls sub_eea6040: that is the compiler's indirect-call guard; call the pointer the exe has in RAX, with its real arguments
+LIFTCHECK OK 0xe82e230 0xe82fa30..0xe831230
+
 ## UNRESOLVED CALL
 none
-CLOSES? NO the existing chunk lift uses sub_eea6040 as a direct callee instead of the loaded function pointer, plus type/size compile errors; cannot be repaired within this turn
+
+CLOSES? YES

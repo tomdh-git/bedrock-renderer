@@ -1,7 +1,6 @@
 // LIFT 0x67758c0 size 0x4b9 1.26.62.01 sub_67758c0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67758c0.h"
-#include <cstring>
 
 namespace native { void* ThreadLocalObject_get(void* self); }
 

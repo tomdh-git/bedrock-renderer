@@ -1138,4 +1138,15 @@ static_assert(sizeof(void*) == 8, "bgfx::Context::frame (0xbc66de0): x64 ABI, po
 0xbc685a6  je short 0xBC685AF
 0xbc685a8  mov [rbp-0x10],eax
 0xbc685ab  mov [rbp-0x18],r14
+0xbc685c0  call 0xEBCE650
+0xbc68633  call 0xEBDBF20
+0xbc686cc  call 0xEBCE430
+0xbc68781  call qword ptr [0xF99FFA0]
+0xbc687a0  call 0xEBCE430
 #endif
+
+#include "client/features/render/native/Lift.h"
+namespace native { namespace bgfx {
+void Context_frame_chunk_c01_step(void*);
+LIFT_FN(sub_bc66de0, "sub_bc66de0", 0xbc66de0, Context_frame_chunk_c01_step, nullptr);
+} }

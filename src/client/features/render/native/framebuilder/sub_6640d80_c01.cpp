@@ -1,7 +1,7 @@
 // LIFT 0x6640d80 size 0x401a 1.26.62.01 Light group visitor, dispatch reversed
 // CHUNK 0x6642580..0x6643ce6
+#include "client/features/render/native/framebuilder/sub_6640d80.h"
 #include "client/features/render/native/framebuilder/sub_6640d80_c01.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {
@@ -169,7 +169,7 @@ static inline void copy_entry_50_addref(uintptr_t dst, uintptr_t src) {
 // ---------------------------------------------------------------------------
 // Chunk body.
 // ---------------------------------------------------------------------------
-static inline uintptr_t sub_6640d80_chunk_c01(ChunkState_6640d80_c01_full& s) {
+uintptr_t step_c01(UnifiedState& s) {
     uint8_t* const rbp = reinterpret_cast<uint8_t*>(s.rbp);
     auto Q  = [rbp](int32_t off) -> uint64_t& { return mem<uint64_t>(reinterpret_cast<uintptr_t>(rbp + off)); };
     auto D  = [rbp](int32_t off) -> uint32_t& { return mem<uint32_t>(reinterpret_cast<uintptr_t>(rbp + off)); };
@@ -251,12 +251,12 @@ L_6642580:
     W(0x5E) = static_cast<uint16_t>(s.rax);
 
     // 0x6642687..0x66426af
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1B0));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1B0));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 0x10);
     s.rdx = (s.rdx & ~static_cast<uintptr_t>(0xFF)) | 0x4A;
     s.rax = reinterpret_cast<uint64_t (*)(void*, uint64_t)>(s.rax)(
-        reinterpret_cast<void*>(s.rcx), s.rdx & 0xFF);
+        reinterpret_cast<void*>(s.rcx), s.rdx);
     // 0x664269d nop
     s.r9 = static_cast<uint32_t>(s.rax);
     s.r12 = mem<uintptr_t>(s.rsi + 0x170);
@@ -302,7 +302,7 @@ L_66426F7:
     if (s.rax < 0x80) return 0x6643CBD;
     if (s.rax == s.rcx) return 0x6644D81;
     s.r14 = s.rdi + 0x27;
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1A8));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 8);
     s.rdx = s.r14;
@@ -326,7 +326,7 @@ L_66427A8:
     // 0x66427bb nop
 
     // 0x66427bc..0x66427d7
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1B0));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1B0));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 0x10);
     s.rdx = B(0xCC0);
@@ -343,7 +343,7 @@ L_66427A8:
     W(-0x32) = static_cast<uint16_t>(s.rax);
 
     // 0x66427f3..0x6642809
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1B0));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1B0));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 0x10);
     s.rdx = (s.rdx & ~static_cast<uintptr_t>(0xFF)) | 0x4A;
@@ -382,7 +382,7 @@ L_664282B:
 
     // 0x664288f..0x66428c6
     s.r15 = s.rdi + 0x27;
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1A8));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 8);
     s.rdx = s.r15;
@@ -401,7 +401,7 @@ L_66428CB:
     // 0x66428cb..0x66428f0
     s.r14 = s.rdx;
     s.r14 |= 0x27;
-    s.rcx = reinterpret_cast<uintptr_t>(mem<void*>(0x1233E1A8));
+    s.rcx = reinterpret_cast<uintptr_t>(native::gameData<void*>(0x1233E1A8));
     s.rax = mem<uintptr_t>(s.rcx);
     s.rax = mem<uintptr_t>(s.rax + 8);
     s.rdx = s.r14;
@@ -610,7 +610,7 @@ L_6642ACF:
     // 0x6642af5  mov [rsi+0x268],rax
     mem<uintptr_t>(s.rsi + 0x268) = s.rax;
     // 0x6642afc  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6642b03  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6642b06  mov rax,[rax+0x10]
@@ -636,7 +636,7 @@ L_6642ACF:
     // 0x6642b3a  mov [rbp+0xC76],ax
     W(0xC76) = static_cast<uint16_t>(s.rax);
     // 0x6642b41  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6642b48  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6642b4b  mov rax,[rax+0x10]
@@ -680,7 +680,7 @@ L_6642B87:
     // 0x6642b99  nop
 L_6642B9A:
     // 0x6642b9a  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6642ba1  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6642ba4  mov rax,[rax+0x10]
@@ -700,7 +700,7 @@ L_6642B9A:
 
 L_6642BC4:
     // 0x6642bc4  mov rcx,[0x1233E1A8]
-    s.rcx = mem<uintptr_t>(0x1233E1A8);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1A8);
     // 0x6642bcb  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6642bce  mov rax,[rax+8]
@@ -847,7 +847,7 @@ L_6643144:
     // 0x664316a  movzx r9d,byte ptr [rbp+0xCC0]
     s.r9 = B(0xCC0);
     // 0x6643172  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643179  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x664317c  mov rax,[rax+0x10]
@@ -875,7 +875,7 @@ L_6643144:
     // 0x66431af  mov [rbp+0x16],ax
     W(0x16) = static_cast<uint16_t>(s.rax);
     // 0x66431b3  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x66431ba  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x66431bd  mov rax,[rax+0x10]
@@ -918,7 +918,7 @@ L_66431F5:
     // 0x6643204  nop
 L_6643205:
     // 0x6643205  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x664320c  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x664320f  mov rax,[rax+0x10]
@@ -934,7 +934,7 @@ L_6643205:
 
 L_6643226:
     // 0x6643226  mov rcx,[0x1233E1A8]
-    s.rcx = mem<uintptr_t>(0x1233E1A8);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1A8);
     // 0x664322d  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643230  mov rax,[rax+8]
@@ -1042,7 +1042,7 @@ L_66432DD:
     // 0x66432f8  movzx edx,byte ptr [rbp+0xCC0]
     s.rdx = B(0xCC0);
     // 0x66432ff  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643306  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643309  mov rax,[rax+0x10]
@@ -1060,7 +1060,7 @@ L_66432DD:
     // 0x6643322  mov [rbp-0x2E],ax
     W(-0x2E) = static_cast<uint16_t>(s.rax);
     // 0x6643326  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x664332d  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643330  mov rax,[rax+0x10]
@@ -1095,7 +1095,7 @@ L_6643360:
     // 0x6643376  nop
 L_6643377:
     // 0x6643377  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x664337e  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643381  mov rax,[rax+0x10]
@@ -1119,7 +1119,7 @@ L_6643377:
     // 0x66433ab  mov [rbp-0x40],ax
     W(-0x40) = static_cast<uint16_t>(s.rax);
     // 0x66433af  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x66433b6  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x66433b9  mov rax,[rax+0x10]
@@ -1162,7 +1162,7 @@ L_66433F1:
     // 0x6643400  nop
 L_6643401:
     // 0x6643401  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643408  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x664340b  mov rax,[rax+0x10]
@@ -1178,7 +1178,7 @@ L_6643401:
 
 L_6643422:
     // 0x6643422  mov rcx,[0x1233E1A8]
-    s.rcx = mem<uintptr_t>(0x1233E1A8);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1A8);
     // 0x6643429  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x664342c  mov rax,[rax+8]
@@ -1350,7 +1350,7 @@ L_664376F:
     // 0x66437a1  movzx r8d,byte ptr [rbp+0xCC0]
     s.r8 = B(0xCC0);
     // 0x66437a9  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x66437b0  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x66437b3  mov rax,[rax+0x10]
@@ -1376,7 +1376,7 @@ L_664376F:
     // 0x66437e0  mov [rbp+0x52],ax
     W(0x52) = static_cast<uint16_t>(s.rax);
     // 0x66437e4  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x66437eb  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x66437ee  mov rax,[rax+0x10]
@@ -1420,7 +1420,7 @@ L_6643827:
     // 0x6643836  nop
 L_6643837:
     // 0x6643837  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x664383e  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643841  mov rax,[rax+0x10]
@@ -1478,7 +1478,7 @@ L_66438D9:
 
 L_66439B3:
     // 0x66439b3  mov rcx,[0x1233E1A8]
-    s.rcx = mem<uintptr_t>(0x1233E1A8);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1A8);
     // 0x66439ba  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x66439bd  mov rax,[rax+8]
@@ -1586,7 +1586,7 @@ L_6643A6A:
     // 0x6643a85  movzx edx,byte ptr [rbp+0xCC0]
     s.rdx = B(0xCC0);
     // 0x6643a8c  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643a93  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643a96  mov rax,[rax+0x10]
@@ -1606,7 +1606,7 @@ L_6643A6A:
     // 0x6643ab7  mov [rbp+0x44],ax
     W(0x44) = static_cast<uint16_t>(s.rax);
     // 0x6643abb  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643ac2  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643ac5  mov rax,[rax+0x10]
@@ -1650,7 +1650,7 @@ L_6643AFE:
     // 0x6643b0d  nop
 L_6643B0E:
     // 0x6643b0e  mov rcx,[0x1233E1B0]
-    s.rcx = mem<uintptr_t>(0x1233E1B0);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1B0);
     // 0x6643b15  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643b18  mov rax,[rax+0x10]
@@ -1770,7 +1770,7 @@ L_6643C85:
 
 L_6643CBD:
     // 0x6643cbd  mov rcx,[0x1233E1A8]
-    s.rcx = mem<uintptr_t>(0x1233E1A8);
+    s.rcx = native::gameData<uintptr_t>(0x1233E1A8);
     // 0x6643cc4  mov rax,[rcx]
     s.rax = mem<uintptr_t>(s.rcx);
     // 0x6643cc7  mov rax,[rax+8]

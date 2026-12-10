@@ -18,9 +18,6 @@
 // Cold re-entries into c00 from chunk c02: 0x668f106/0x668f153/0x668f1a0/0x668f1ed/0x668f2f5/0x668f47e
 //   /0x668f4aa/0x668f5a3/0x668f5cf/0x668f6c4/0x668f6f0/0x668f7d7/0x668f893/0x668f92b/0x668f956.
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

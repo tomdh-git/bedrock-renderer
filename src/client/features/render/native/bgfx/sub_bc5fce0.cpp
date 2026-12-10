@@ -1,8 +1,6 @@
 // LIFT 0xbc5fce0 size 0x41d 1.26.62.01 sub_bc5fce0
 #include "client/features/render/native/bgfx/sub_bc5fce0.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 

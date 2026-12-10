@@ -5,7 +5,6 @@
 // Registers live at entry: r12=ctx, r13=state, xmm6=arg6, xmm7=arg7.
 // Stack live: [rsp+0x38]=stencil [rsp+0x40]=stencilMasked [rsp+0x710]=attrMask(0x26)
 //             [rsp+0x7E8]=numStreams [rsp+0x7F0]=layouts [rsp+0x7D0]=depthBias
-#include <cstdint>
 
 namespace native {
 

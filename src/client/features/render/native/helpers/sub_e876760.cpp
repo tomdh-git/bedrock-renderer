@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e876760.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Callees reachable from [0xe876760, 0xe8770a3). Signatures follow the register/stack
 // setup at each call site; the testing harness resolves each sub_<rva> to the game code.

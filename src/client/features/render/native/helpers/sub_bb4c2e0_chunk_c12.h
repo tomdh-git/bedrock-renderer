@@ -3,9 +3,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0
 // CHUNK 0xbb4f632..0xbb4f95e
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 #pragma pack(push, 1)
 namespace native {

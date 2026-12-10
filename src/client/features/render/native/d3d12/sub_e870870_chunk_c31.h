@@ -4,9 +4,6 @@
 // and writes no memory and touches no chunk state, so there are no rbx/rbp frame offsets to assert
 // from this chunk. The state struct carries the ABI live-ins that cross the chunk boundary unchanged.
 
-#include <cstdint>
-#include <cstddef>
-#include <type_traits>
 
 namespace native {
 

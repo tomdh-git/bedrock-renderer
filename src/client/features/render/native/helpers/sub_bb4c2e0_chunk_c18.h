@@ -14,8 +14,6 @@
 // This chunk is the loop header: it loads rdi from [rdi], compares with rsi,
 // and je to 0xbb529b3 (next chunk c19) if equal, else falls through to 0xbb5123c (c20).
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native { namespace helpers {
 

@@ -9,10 +9,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" {
 void sub_e938cb0(std::int32_t* pOnce);

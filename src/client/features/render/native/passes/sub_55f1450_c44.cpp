@@ -2,9 +2,6 @@
 // CHUNK 0x5631f00..0x56336e2
 #include "client/features/render/native/passes/sub_55f1450_c44.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 

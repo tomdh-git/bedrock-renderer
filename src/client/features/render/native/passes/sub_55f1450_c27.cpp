@@ -2,9 +2,6 @@
 // CHUNK 0x5618dbc..0x561a4ec
 
 #include "client/features/render/native/passes/sub_55f1450_c27.h"
-#include <cstring>
-#include <immintrin.h>
-#include <atomic>
 
 namespace native {
 namespace passes {

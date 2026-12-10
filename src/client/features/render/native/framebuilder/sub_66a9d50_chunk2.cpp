@@ -2,8 +2,6 @@
 // CHUNK 0x66ab544..0x66ab74d
 
 #include "sub_66a9d50_chunk2.h"
-#include <cstring>
-#include <immintrin.h>
 
 namespace native {
 

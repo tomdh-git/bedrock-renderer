@@ -2,8 +2,6 @@
 // CHUNK 0x67282c9..0x672889b
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::framebuilder {
 

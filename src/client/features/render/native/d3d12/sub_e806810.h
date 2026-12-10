@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 extern "C" void* sub_e834330(void* self, std::size_t add, void* src, std::size_t count);

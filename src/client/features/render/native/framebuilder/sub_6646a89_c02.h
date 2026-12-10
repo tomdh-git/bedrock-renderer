@@ -14,9 +14,6 @@
 // compiler's indirect-call slot 0xF99FFA0 (call the pointer in RAX, never
 // sub_eea6040 itself).
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 

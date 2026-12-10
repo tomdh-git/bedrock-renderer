@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb45050_chunk_c01.h"
 
-#include <new>
 
 namespace native::helpers {
 

@@ -1,7 +1,11 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
+
+// Forward declaration for sub_e935700 (lift-set free callee, jmp thunk to sub_392960 at 0xe935700).
+// Declared in namespace native (per sub_bcd55a0.h). The call site passes (rcx = block, rdx = size).
+namespace native {
+void* sub_e935700(void* a0, std::uint64_t a1);
+}
 
 namespace native::helpers {
 
@@ -47,7 +51,7 @@ struct sub_bcd1be0_rcx {
     std::uint32_t f368;              // +0x368
     std::uint8_t pad0x36c[4];        // +0x36c..+0x36f
     std::uint64_t f370;              // +0x370
-    std::uint8_t pad0x378[8];        // +0x378..+0x37f
+    std::uint64_t f378;              // +0x378
     std::uint64_t f380;              // +0x380
     std::uint64_t f388;              // +0x388
     std::uint64_t f390;              // +0x390
@@ -56,7 +60,7 @@ struct sub_bcd1be0_rcx {
     std::uint32_t f3a8;              // +0x3a8
     std::uint8_t pad0x3ac[4];        // +0x3ac..+0x3af
     std::uint64_t f3b0;              // +0x3b0
-    std::uint8_t pad0x3b8[8];        // +0x3b8..+0x3bf
+    std::uint64_t f3b8;              // +0x3b8
     std::uint64_t f3c0;              // +0x3c0
     std::uint64_t f3c8;              // +0x3c8
     std::uint64_t f3d0;              // +0x3d0
@@ -109,6 +113,7 @@ static_assert(offsetof(sub_bcd1be0_rcx, f2a8) == 0x2a8, "sub_0xbcd1be0 rcx+0x2a8
 static_assert(offsetof(sub_bcd1be0_rcx, f2b0) == 0x2b0, "sub_0xbcd1be0 rcx+0x2b0 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f368) == 0x368, "sub_0xbcd1be0 rcx+0x368 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f370) == 0x370, "sub_0xbcd1be0 rcx+0x370 field");
+static_assert(offsetof(sub_bcd1be0_rcx, f378) == 0x378, "sub_0xbcd1be0 rcx+0x378 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f380) == 0x380, "sub_0xbcd1be0 rcx+0x380 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f388) == 0x388, "sub_0xbcd1be0 rcx+0x388 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f390) == 0x390, "sub_0xbcd1be0 rcx+0x390 field");
@@ -116,6 +121,7 @@ static_assert(offsetof(sub_bcd1be0_rcx, f398) == 0x398, "sub_0xbcd1be0 rcx+0x398
 static_assert(offsetof(sub_bcd1be0_rcx, f3a0) == 0x3a0, "sub_0xbcd1be0 rcx+0x3a0 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f3a8) == 0x3a8, "sub_0xbcd1be0 rcx+0x3a8 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f3b0) == 0x3b0, "sub_0xbcd1be0 rcx+0x3b0 field");
+static_assert(offsetof(sub_bcd1be0_rcx, f3b8) == 0x3b8, "sub_0xbcd1be0 rcx+0x3b8 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f3c0) == 0x3c0, "sub_0xbcd1be0 rcx+0x3c0 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f3c8) == 0x3c8, "sub_0xbcd1be0 rcx+0x3c8 field");
 static_assert(offsetof(sub_bcd1be0_rcx, f3d0) == 0x3d0, "sub_0xbcd1be0 rcx+0x3d0 field");
@@ -146,12 +152,6 @@ uintptr_t sub_a1c40(void* a0, void* a1);
 void* sub_aa710(void* a0_dest, void* a1_src);
 void* sub_bcd55a0(void* a0, void* a1);
 void* sub_bcd5770(void* self, void* arg2);
-
-// Forward declaration for sub_e935700 (lift-set free callee, tail to sub_392960)
-// Declared in namespace native (per sub_bcd55a0.h)
-namespace native {
-void* sub_e935700(void* a0);
-}
 
 // Forward declaration for sub_bcc7f20 (initFromMaterial, X1, lifted in bgfx area)
 // Declared in namespace native::bgfx (per native_deps.tsv X1.bcc7f20.asm)

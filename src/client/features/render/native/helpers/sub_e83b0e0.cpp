@@ -6,8 +6,6 @@
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 #include "client/features/render/native/d3d12/sub_e83b200.h"
 
-#include <cstddef>
-#include <cstdint>
 
 
 namespace native::helpers {

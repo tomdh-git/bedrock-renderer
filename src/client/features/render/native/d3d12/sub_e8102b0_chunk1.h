@@ -1,9 +1,6 @@
 // LIFT 0xe8102b0 size 0x176e 1.26.62.01 device-lost / TDR handler (slot 7) chunk 1
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 // Forward declarations
 struct RendererContextD3D12;

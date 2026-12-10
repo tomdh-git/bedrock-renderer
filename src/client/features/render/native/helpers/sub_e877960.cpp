@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_e877960.h"
 #include "client/features/render/native/helpers/sub_77d80.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" int sub_eec6eb0(const void* a, const void* b, std::size_t n);
 extern "C" void* sub_eec6ec0(void* dst, const void* src, std::size_t n);

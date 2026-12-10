@@ -2,7 +2,6 @@
 // CHUNK 0x67c0300..0x67c043f
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67c0300.h"
-#include <intrin.h>
 
 namespace native::helpers {
 

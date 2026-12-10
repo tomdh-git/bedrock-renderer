@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_bcbade0.h"
 #include "client/features/render/native/helpers/sub_bc37320.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 // Tail-jump helper at 0xe935700 (jmp sub_392960); forwards its RCX argument.

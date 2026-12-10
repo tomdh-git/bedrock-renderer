@@ -587,11 +587,13 @@ struct sub_67cfd80_rcx {
     std::uint8_t pad0x60[0x10];
     std::uint64_t f70;
     std::uint8_t pad0x78[0x8];
-    std::uint8_t f80;
-    std::uint8_t pad0x81[0x7];
+    void* f80;
     void* f88;
     void* f90;
-    std::uint8_t pad0x98[0x4c];
+    std::uint8_t pad0x98[0x20];
+    void* fB8;
+    void* fC0;
+    std::uint8_t pad0xC8[0x1c];
     std::uint32_t fe4;
 };
 #pragma pack(pop)
@@ -684,6 +686,8 @@ static_assert(offsetof(sub_67cfd80_rcx, f70) == 0x70, "sub_0x67cfd80 rcx+0x70 fi
 static_assert(offsetof(sub_67cfd80_rcx, f80) == 0x80, "sub_0x67cfd80 rcx+0x80 field");
 static_assert(offsetof(sub_67cfd80_rcx, f88) == 0x88, "sub_0x67cfd80 rcx+0x88 field");
 static_assert(offsetof(sub_67cfd80_rcx, f90) == 0x90, "sub_0x67cfd80 rcx+0x90 field");
+static_assert(offsetof(sub_67cfd80_rcx, fB8) == 0xb8, "sub_0x67cfd80 rcx+0xb8 field");
+static_assert(offsetof(sub_67cfd80_rcx, fC0) == 0xc0, "sub_0x67cfd80 rcx+0xc0 field");
 static_assert(offsetof(sub_67cfd80_rcx, fe4) == 0xe4, "sub_0x67cfd80 rcx+0xe4 field");
 static_assert(sizeof(sub_67cfd80_rcx) >= 0xe8, "sub_0x67cfd80 rcx sizeof lower bound");
 
@@ -836,28 +840,28 @@ void* sub_67cfd80(void* self, void* out, void* key, void* loader,
     std::uint32_t* const mutexCount = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(self) + 0xE4);
 
     std::uint8_t savedTag = 0;
-    void* savedMutexArg = nullptr;
-    std::uint8_t reloaded = 0;
+    void* savedMutexArg = mutex;
     sub_67cfd80_r15* entry = nullptr;
+    void* rbxValue = nullptr;
+    bool runStatic = false;
+    int lockResult = 0;
+    std::uint64_t fnv = 0;
+    const std::uint8_t* keyBytes = nullptr;
     std::uint64_t keyLo = 0;
     std::uint64_t keyHi = 0;
-    void* ctrl = nullptr;
-    void* ref_ptr = nullptr;
-    void* holder = nullptr;
-    void* rbx = nullptr;
-    bool found = false;
-    sub_67cfd80_r15* current = nullptr;
-    sub_67cfd80_r15* bucketHead = nullptr;
-    sub_67cfd80_r15* first = nullptr;
-    sub_67cfd80_r15* sentinel = nullptr;
-    std::uint8_t* bucketsBase = nullptr;
-    std::uint64_t bucketOffset = 0;
     std::uint64_t hashIndex = 0;
-    std::uint8_t* keyBytes = nullptr;
-    std::uint64_t fnv = 0;
+    std::uint64_t bucketOffset = 0;
+    std::uint8_t* bucketsBase = nullptr;
+    sub_67cfd80_r15* sentinel = nullptr;
+    sub_67cfd80_r15* first = nullptr;
+    bool found = false;
+    sub_67cfd80_r15* node = nullptr;
+    void* rdxPtr = nullptr;
+    void* holderPtr = nullptr;
+    void* ctrl = nullptr;
 
     alignas(16) std::uint8_t map_out[16];
-    alignas(16) std::uint8_t map_out2[0x40] = {}; // sub_567d280 output + sub_aa710 scratch
+    alignas(16) std::uint8_t map_out2[0x40] = {};
     alignas(16) std::uint8_t aa710_out[0x40] = {};
     alignas(16) std::uint8_t ctx_out[0x40] = {};
     alignas(16) std::uint8_t tmp16[16] = {};
@@ -870,189 +874,211 @@ void* sub_67cfd80(void* self, void* out, void* key, void* loader,
         void** vt = *reinterpret_cast<void***>(alloc);
         savedTag = reinterpret_cast<TagFn>(vt[2])(alloc, 0x30);
     }
-    int lockResult = native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(mutex));
-    (void)lockResult;
-    savedMutexArg = mutex;
-    if (*mutexCount == 0x7FFFFFFF) goto L_overflow;
 
-    // hash
-    fnv = 0xCBF29CE484222325ULL;
-    keyBytes = const_cast<std::uint8_t*>(reinterpret_cast<const std::uint8_t*>(key));
-    for (int byteIndex = 8; byteIndex < 16; ++byteIndex)
-        fnv = (fnv ^ keyBytes[byteIndex]) * 0x100000001B3ULL;
-    keyLo = *reinterpret_cast<const std::uint64_t*>(key);
-    keyHi = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(key) + 8);
-    hashIndex = (keyLo << 6) + (keyLo >> 2) + 0x9E3779B9ULL + fnv;
-    hashIndex ^= keyLo;
-    hashIndex &= a0->f70;
-    bucketOffset = hashIndex << 4;
-    bucketsBase = reinterpret_cast<std::uint8_t*>(a0->f58);
-    first = reinterpret_cast<sub_67cfd80_r15*>(*reinterpret_cast<void**>(bucketsBase + bucketOffset + 8));
-    sentinel = reinterpret_cast<sub_67cfd80_r15*>(a0->f48);
+    lockResult = native::sub_eec59f0(reinterpret_cast<struct _Mtx*>(mutex));
 
-    if (first == sentinel) { reloaded = 0; goto L_secondInsert; }
-    bucketHead = reinterpret_cast<sub_67cfd80_r15*>(*reinterpret_cast<void**>(bucketsBase + bucketOffset));
-    current = first;
-    found = false;
-    if (current->f10 == keyLo && current->f18 == keyHi) found = true;
-    if (!found) {
-        for (;;) {
-            if (current == bucketHead) break;
-            current = reinterpret_cast<sub_67cfd80_r15*>(current->f8);
-            if (current->f10 == keyLo && current->f18 == keyHi) {
-                if (current == sentinel) break;
-                found = true;
-                break;
+    do {
+        if (lockResult != 0) {
+            native::sub_eec5a00(5);
+            *mutexCount = 0x7FFFFFFE;
+            native::sub_eec5a00(6);
+            entry = reinterpret_cast<sub_67cfd80_r15*>(mutex);
+            rbxValue = const_cast<void*>(key);
+            runStatic = true;
+            goto SharedTail;
+        }
+
+        savedMutexArg = mutex;
+        if (*mutexCount == 0x7FFFFFFF) {
+            *mutexCount = 0x7FFFFFFE;
+            native::sub_eec5a00(6);
+            entry = reinterpret_cast<sub_67cfd80_r15*>(mutex);
+            rbxValue = const_cast<void*>(key);
+            runStatic = true;
+            goto SharedTail;
+        }
+
+        // hash + bucket walk
+        fnv = 0xCBF29CE484222325ULL;
+        keyBytes = reinterpret_cast<const std::uint8_t*>(key);
+        for (int byteIndex = 8; byteIndex < 16; ++byteIndex) {
+            fnv ^= keyBytes[byteIndex];
+            fnv *= 0x100000001B3ULL;
+        }
+        keyLo = *reinterpret_cast<const std::uint64_t*>(key);
+        keyHi = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(key) + 8);
+        hashIndex = (keyLo << 6) + (keyLo >> 2) + 0x9E3779B9ULL + fnv;
+        hashIndex ^= keyLo;
+        hashIndex &= a0->f70;
+        bucketOffset = hashIndex << 4;
+        bucketsBase = reinterpret_cast<std::uint8_t*>(a0->f58);
+        sentinel = reinterpret_cast<sub_67cfd80_r15*>(a0->f48);
+        first = reinterpret_cast<sub_67cfd80_r15*>(*reinterpret_cast<void**>(bucketsBase + bucketOffset + 8));
+        found = false;
+        if (first != sentinel) {
+            sub_67cfd80_r15* bucketHead = reinterpret_cast<sub_67cfd80_r15*>(*reinterpret_cast<void**>(bucketsBase + bucketOffset));
+            sub_67cfd80_r15* current = first;
+            if (current->f10 == keyLo) {
+                if (current->f18 == keyHi) {
+                    found = true;
+                } else {
+                    for (;;) {
+                        if (current == bucketHead) break;
+                        current = reinterpret_cast<sub_67cfd80_r15*>(current->f8);
+                        if (current->f10 != keyLo) continue;
+                        if (current->f18 != keyHi) continue;
+                        if (current == sentinel) break;
+                        found = true;
+                        break;
+                    }
+                }
+            } else {
+                for (;;) {
+                    if (current == bucketHead) break;
+                    current = reinterpret_cast<sub_67cfd80_r15*>(current->f8);
+                    if (current->f10 != keyLo) continue;
+                    if (current->f18 != keyHi) continue;
+                    if (current == sentinel) break;
+                    found = true;
+                    break;
+                }
             }
         }
-    }
-    if (!found) { reloaded = 0; goto L_secondInsert; }
 
-    // FOUND path
-    {
-        auto* mapOut = reinterpret_cast<sub_567d280_rdx*>(map_out);
-        sub_567d280(self, mapOut, reinterpret_cast<sub_567d280_r8*>(const_cast<void*>(key)));
-        auto* node = reinterpret_cast<sub_67cfd80_r15*>(mapOut->node);
-        void* rdxPtr = a0->f88;
-        if (rdxPtr == a0->f90) {
-            sub_58f330(reinterpret_cast<void*>(&a0->f80), a0->f90, reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(node) + 0x20));
-            goto L_secondCall;
+        if (found) {
+            sub_567d280(self, reinterpret_cast<sub_567d280_rdx*>(map_out),
+                        reinterpret_cast<sub_567d280_r8*>(const_cast<void*>(key)));
+            node = reinterpret_cast<sub_67cfd80_r15*>(
+                reinterpret_cast<sub_567d280_rdx*>(map_out)->node);
+            rdxPtr = a0->f88;
+            ctrl = nullptr;
+            if (rdxPtr != a0->f90) {
+                *reinterpret_cast<__m128i*>(rdxPtr) = _mm_setzero_si128();
+                ctrl = node->f28;
+                if (ctrl != nullptr)
+                    _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(ctrl) + 8));
+                *reinterpret_cast<void**>(rdxPtr) = node->f20;
+                *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdxPtr) + 8) = node->f28;
+                a0->f88 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdxPtr) + 0x10);
+            } else {
+                sub_58f330(reinterpret_cast<void*>(&a0->f80), a0->f90,
+                           reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(node) + 0x20));
+            }
+            sub_567cf50(self, const_cast<void*>(key),
+                        reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(node) + 0x20));
+            sub_567d9f0(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(a0) + 0x40),
+                        reinterpret_cast<sub_67cfd80_r15*>(first));
         }
-        *reinterpret_cast<__m128i*>(rdxPtr) = _mm_setzero_si128();
-        ctrl = node->f28;
-        if (ctrl != nullptr) _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(ctrl) + 8));
-        *reinterpret_cast<void**>(rdxPtr) = node->f20;
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdxPtr) + 8) = node->f28;
-        a0->f88 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdxPtr) + 0x10);
-L_secondCall:
-        sub_567cf50(self, const_cast<void*>(key), reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(node) + 0x20));
-        reloaded = 1;
-        sub_567d9f0(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(a0) + 0x40), current);
-    }
 
-L_secondInsert:
-    {
-        auto* mapOut2 = reinterpret_cast<sub_567d280_rdx*>(map_out2);
-        sub_567d280(self, mapOut2, reinterpret_cast<sub_567d280_r8*>(const_cast<void*>(key)));
-        entry = reinterpret_cast<sub_67cfd80_r15*>(mapOut2->node);
-        holder = (entry != nullptr) ? entry->f20 : nullptr;
-        if (holder == nullptr) goto L_alloc;
-        entry->f30 = 1;
-    }
-
-L_holderLoaded:
-    rbx = (holder != nullptr) ? *reinterpret_cast<void**>(holder) : nullptr;
-    if (rbx == nullptr) goto L_loadResource;
-    {
-        std::uint32_t guard = native::gameData<std::uint32_t>(kStaticGuardRva);
-        std::uint32_t tlsIndex = native::gameData<std::uint32_t>(kTlsIndexRva);
-        std::uintptr_t teb = __readgsqword(0x58);
-        std::uintptr_t tls = *reinterpret_cast<const std::uintptr_t*>(teb + static_cast<std::uintptr_t>(tlsIndex) * 8);
-        if (static_cast<std::int32_t>(guard) > static_cast<std::int32_t>(*reinterpret_cast<const std::uint32_t*>(tls + 4))) {
-            goto L_staticInit;
+        // second insert
+        sub_567d280(self, reinterpret_cast<sub_567d280_rdx*>(map_out2),
+                    reinterpret_cast<sub_567d280_r8*>(const_cast<void*>(key)));
+        entry = reinterpret_cast<sub_67cfd80_r15*>(
+            reinterpret_cast<sub_567d280_rdx*>(map_out2)->node);
+        holderPtr = (entry != nullptr) ? entry->f20 : nullptr;
+        if (holderPtr == nullptr) {
+            void* alloc = *reinterpret_cast<void**>(native::imageBase() + kAllocatorSlot);
+            void** vt = *reinterpret_cast<void***>(alloc);
+            using AllocFn2 = void* (__fastcall*)(void*, std::uint32_t);
+            void* block = reinterpret_cast<AllocFn2>(vt[1])(alloc, 0x20);
+            if (block == nullptr) {
+                sub_9bc830(0x20);
+            }
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(block) + 8) = 0x100000001ULL;
+            *reinterpret_cast<void**>(block) = reinterpret_cast<void*>(native::imageBase() + kFnValueRva);
+            void* rbx_local = reinterpret_cast<std::uint8_t*>(block) + 0x10;
+            *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(block) + 0x10) = _mm_setzero_si128();
+            if (entry != nullptr) entry->f20 = rbx_local;
+            void* oldCtrl = (entry != nullptr) ? entry->f28 : nullptr;
+            if (entry != nullptr) entry->f28 = block;
+            if (oldCtrl != nullptr) releaseSharedControl(oldCtrl);
+            if (entry != nullptr) entry->f30 = 1;
+            holderPtr = (entry != nullptr) ? entry->f20 : nullptr;
+            if (holderPtr == nullptr) goto L_outPairZero;
+        } else {
+            entry->f30 = 1;
         }
-    }
-    if (rbx != nullptr && *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x10) != 0) goto L_outPairZero;
 
-L_loadResource:
-    // nameDesc = *out (16 bytes) per listing [rbp+0x200]
-    nameDesc[0] = *reinterpret_cast<const std::uint64_t*>(out);
-    nameDesc[1] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(out) + 8);
-    // sub_aa710 reads map_out2+0x08 as a list head (valid empty-list pointer),
-    // +0x18/+0x20 for the count (equal -> 0), and +0x30/+0x38 as pointers.
-    *reinterpret_cast<std::uint64_t*>(map_out2 + 0x18) = 0;
-    *reinterpret_cast<std::uint64_t*>(map_out2 + 0x20) = 0;
-    *reinterpret_cast<void**>(map_out2 + 8) = map_out2 + 8; // empty list head
-    sub_aa710(aa710_out, map_out2);
-    sub_67d0420(ctx_out, nameDesc, reinterpret_cast<std::uint64_t>(aa710_out), 0);
-    {
+        rbxValue = (holderPtr != nullptr) ? *reinterpret_cast<void**>(holderPtr) : nullptr;
+        if (rbxValue != nullptr) {
+            std::uint32_t guard = native::gameData<std::uint32_t>(kStaticGuardRva);
+            std::uint32_t tlsIndex = native::gameData<std::uint32_t>(kTlsIndexRva);
+            std::uintptr_t teb = __readgsqword(0x58);
+            std::uintptr_t tls = *reinterpret_cast<const std::uintptr_t*>(teb + static_cast<std::uintptr_t>(tlsIndex) * 8);
+            if (static_cast<std::int32_t>(guard) > static_cast<std::int32_t>(*reinterpret_cast<const std::uint32_t*>(tls + 4))) {
+                runStatic = true;
+            }
+        }
+
+    SharedTail:;
+        if (runStatic) {
+            sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + kStaticGuardRva));
+            if (native::gameData<std::uint32_t>(kStaticGuardRva) != 0xFFFFFFFFu) {
+                goto ChainRecheck;
+            }
+            sub_567db00(reinterpret_cast<sub_567db00_rcx*>(native::imageBase() + kStaticObjRva));
+            sub_e935740(reinterpret_cast<void*>(native::imageBase() + kStaticDtorRva));
+            sub_e938d70(reinterpret_cast<void*>(native::imageBase() + kStaticGuardRva));
+        }
+
+    ChainRecheck:
+        if (rbxValue != nullptr && *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rbxValue) + 0x10) != 0)
+            goto L_outPairZero;
+        goto L_loadResource;
+
+    L_outPairZero:;
+        *reinterpret_cast<std::uint64_t*>(out) = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(out) + 8) = 0;
+        goto L_setOut;
+
+    L_loadResource:;
+        nameDesc[0] = *reinterpret_cast<const std::uint64_t*>(out);
+        nameDesc[1] = *reinterpret_cast<const std::uint64_t*>(reinterpret_cast<const std::uint8_t*>(out) + 8);
+        *reinterpret_cast<std::uint64_t*>(map_out2 + 0x18) = 0;
+        *reinterpret_cast<std::uint64_t*>(map_out2 + 0x20) = 0;
+        *reinterpret_cast<void**>(map_out2 + 8) = map_out2 + 8;
+        sub_aa710(aa710_out, map_out2);
+        sub_67d0420(ctx_out, nameDesc, reinterpret_cast<std::uint64_t>(aa710_out), 0);
         sub_567e2b0(tmp16, ctx_out);
         sub_567e2b0(map_out2, tmp16);
-    }
-    native::bgfx::sub_bcbf730(reinterpret_cast<native::bgfx::sub_bcbf730_loader*>(loader), outResource, map_out2);
-    sub_82be0(map_out2);
-    sub_82be0(tmp16);
-    {
-        void* holderPtr = entry ? entry->f20 : nullptr;
-        void* newResource = outResource[0];
-        void* newControl = outResource[1];
-        outResource[0] = nullptr;
-        outResource[1] = nullptr;
-        void* oldCtrl = (holderPtr != nullptr) ? *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(holderPtr) + 8) : nullptr;
-        if (holderPtr != nullptr) {
-            *reinterpret_cast<void**>(holderPtr) = newResource;
-            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(holderPtr) + 8) = newControl;
+        native::bgfx::sub_bcbf730(reinterpret_cast<native::bgfx::sub_bcbf730_loader*>(loader), outResource, map_out2);
+        sub_82be0(map_out2);
+        sub_82be0(tmp16);
+        {
+            void* holderPtrLocal = entry ? entry->f20 : nullptr;
+            void* newResource = outResource[0];
+            void* newControl = outResource[1];
+            outResource[0] = nullptr;
+            outResource[1] = nullptr;
+            void* oldCtrl = (holderPtrLocal != nullptr) ? *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(holderPtrLocal) + 8) : nullptr;
+            if (holderPtrLocal != nullptr) {
+                *reinterpret_cast<void**>(holderPtrLocal) = newResource;
+                *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(holderPtrLocal) + 8) = newControl;
+            }
+            releaseSharedControl(oldCtrl);
+            releaseSharedControl(newControl);
         }
-        releaseSharedControl(oldCtrl);
-        releaseSharedControl(newControl);
-    }
-    sub_82be0(ctx_out);
-
-L_outPairZero:
-    *reinterpret_cast<std::uint64_t*>(out) = 0;
-    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(out) + 8) = 0;
-    ref_ptr = (entry != nullptr) ? entry->f28 : nullptr;
-    if (ref_ptr != nullptr) _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(ref_ptr) + 8));
-
-L_setOut:
-    {
-        std::uint8_t bl = savedTag;
-        void* holder2 = (entry != nullptr) ? entry->f20 : nullptr;
-        *reinterpret_cast<void**>(out) = holder2;
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(out) + 8) = ref_ptr;
-        native::sub_eec5a10(reinterpret_cast<_Mtx_t>(savedMutexArg));
-        void* alloc = *reinterpret_cast<void**>(native::imageBase() + kTagAllocatorSlot);
-        void** vt = *reinterpret_cast<void***>(alloc);
-        reinterpret_cast<TagFn>(vt[2])(alloc, bl);
-        return out;
-    }
-
-L_alloc:
-    {
-        void* alloc = *reinterpret_cast<void**>(native::imageBase() + kAllocatorSlot);
-        void** vt = *reinterpret_cast<void***>(alloc);
-        using AllocFn2 = void* (__fastcall*)(void*, std::uint32_t);
-        void* block = reinterpret_cast<AllocFn2>(vt[1])(alloc, 0x20);
-        if (block == nullptr) {
-            sub_9bc830(0x20);
-        }
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(block) + 8) = 0x100000001ULL;
-        *reinterpret_cast<void**>(block) = reinterpret_cast<void*>(native::imageBase() + kFnValueRva);
-        void* rbx_local = reinterpret_cast<std::uint8_t*>(block) + 0x10;
-        *reinterpret_cast<__m128i*>(reinterpret_cast<std::uint8_t*>(block) + 0x10) = _mm_setzero_si128();
-        if (entry != nullptr) entry->f20 = rbx_local;
-        void* oldCtrl = (entry != nullptr) ? entry->f28 : nullptr;
-        if (entry != nullptr) entry->f28 = block;
-        if (oldCtrl != nullptr) releaseSharedControl(oldCtrl);
-        if (entry != nullptr) entry->f30 = 1;
-        holder = (entry != nullptr) ? entry->f20 : nullptr;
-        if (holder != nullptr) goto L_holderLoaded;
+        sub_82be0(ctx_out);
         goto L_outPairZero;
-    }
 
-L_staticInit:
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + kStaticGuardRva));
-    if (native::gameData<std::uint32_t>(kStaticGuardRva) != 0xFFFFFFFFu) goto L_chainRecheck;
-    sub_567db00(reinterpret_cast<sub_567db00_rcx*>(native::imageBase() + kStaticObjRva));
-    sub_e935740(reinterpret_cast<void*>(native::imageBase() + kStaticDtorRva));
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + kStaticGuardRva));
+    L_setOut:;
+        {
+            std::uint8_t bl = savedTag;
+            void* holder2 = (entry != nullptr) ? entry->f20 : nullptr;
+            void* ctrlPtr = (entry != nullptr) ? entry->f28 : nullptr;
+            if (ctrlPtr != nullptr)
+                _InterlockedIncrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(ctrlPtr) + 8));
+            *reinterpret_cast<void**>(out) = holder2;
+            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(out) + 8) = ctrlPtr;
+            native::sub_eec5a10(reinterpret_cast<_Mtx_t>(savedMutexArg));
+            void* alloc = *reinterpret_cast<void**>(native::imageBase() + kTagAllocatorSlot);
+            void** vt = *reinterpret_cast<void***>(alloc);
+            reinterpret_cast<TagFn>(vt[2])(alloc, bl);
+            return out;
+        }
+    } while (false);
 
-L_chainRecheck:
-    if (rbx != nullptr && *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rbx) + 0x10) != 0) goto L_outPairZero;
-    goto L_loadResource;
-
-L_error5:
-    native::sub_eec5a00(5);
-    *mutexCount = 0x7FFFFFFE;
-    native::sub_eec5a00(6);
-    rbx = const_cast<void*>(key);
-    goto L_staticInit;
-
-L_overflow:
-    *mutexCount = 0x7FFFFFFE;
-    native::sub_eec5a00(6);
-    rbx = const_cast<void*>(key);
-    goto L_staticInit;
+    return out;
 }
 
 } // namespace native::helpers

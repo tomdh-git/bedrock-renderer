@@ -1,10 +1,17 @@
 ## NEXT
-step 2
+DONE
 
 ## FILES
+- src/client/features/render/native/framebuilder/sub_67c1790.cpp (rewritten with complete function body)
+- src/client/features/render/native/framebuilder/sub_67c1790.h (added boundary namespace, existing layout constants)
 
 ## LIFTCHECK
+LIFTCHECK OK 0x67c1790
 
 ## UNRESOLVED CALL
+none
 
-CLOSES? NO <progress file created; joining chunk sources c00+c01 into one function sub_67c1790 not yet started>
+## GATE
+GATE OK 0x67C1790
+
+CLOSES? YES

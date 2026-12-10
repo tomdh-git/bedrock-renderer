@@ -14,8 +14,6 @@
 // Thread-local static initialisers (compiler-generated, boundary: os):
 //   0x66F81E5, 0x66F824D, 0x66F84B6, 0x66F8500, 0x66F85A5, 0x66F85EF, 0x66F853D, 0x66F87D5,
 //   0x66F881F, 0x66F8632, 0x66F86A4, 0x66F8908, 0x66F893B, 0x66F89EF, 0x66F8A61, 0x66F8196.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

@@ -1,7 +1,6 @@
 // LIFT 0x38a1520 size 0x1a8 1.26.62.01 sub_38a1520
 #include "sub_38a1520.h"
 
-#include <cstdint>
 
 static_assert(sizeof(native::Bitmap0x200) == native::kBitmapBytes,
               "sub_38a1520: the read object is 0x200 bytes wide");

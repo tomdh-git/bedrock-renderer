@@ -3,8 +3,6 @@
 // Live-in at 0x6627ab0: rbp = frame base (rsp = rbp-0x80), callee-saved {rbx,rdi,rsi,r12,r13,r14,r15} preserved,
 //   xmm6-9 saved at [rbp+0x19E0..0x1A10], rdx@[rbp+0x1998], rcx@[rbp+0x19D0] homed,
 //   screenshot pointers@[rbp+0x16E0..0x1810], resource arrays@[rbp+0x1950..0x19C0].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

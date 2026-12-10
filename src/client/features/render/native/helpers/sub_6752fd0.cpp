@@ -1,8 +1,6 @@
 // LIFT 0x6752fd0 size 0x2b9 1.26.62.01 sub_6752fd0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6752fd0.h"
-#include <immintrin.h>
-#include <cstdint>
 
 namespace native::helpers {
 

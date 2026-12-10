@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

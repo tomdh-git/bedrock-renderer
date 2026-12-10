@@ -2,8 +2,6 @@
 // LIFT 0x539b7c0 size 0x1c00 1.26.62.01 insert<BlockSelectionOverlayBlockEntity>
 // Chunk state documented in docs/functions/539b7c0.md section 'Chunk state'.
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

@@ -3,8 +3,6 @@
 
 #include "sub_661a770_c00.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -2448,8 +2446,6 @@ LIFT_FN(sub_661a770, "sub_661a770", 0x661a770, native::framebuilder::sub_661a770
 
 #include "sub_661a770_c01.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -5313,8 +5309,6 @@ loc_661D641:
 
 #include "sub_661a770_c02.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -5963,7 +5957,6 @@ L_661c3c3: (void)0; // 0x661C3C3 (target outside this chunk)
 // CHUNK 0x661dc80..0x661dc99
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_661a770_c03.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

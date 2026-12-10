@@ -7,8 +7,6 @@
 #include "client/features/render/native/helpers/sub_c2ae240.h"
 #include "client/features/render/native/helpers/sub_675d320.h"
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 

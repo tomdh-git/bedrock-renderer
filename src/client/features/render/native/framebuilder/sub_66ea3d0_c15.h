@@ -1,8 +1,6 @@
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder (chunk c15: body_c_item_emit_loop 0x66f38e0..0x66f4fcb)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Frame layout constants (from prologue at 0x66ea3d0..0x66ea438)
 static constexpr std::size_t kFrameSize_66ea3d0 = 0x1808;

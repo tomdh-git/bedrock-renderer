@@ -1,15 +1,14 @@
 ## NEXT
-step 2 - write lifted source for 0x4e36150..0x4e3794c in pieces (continuing from 0x4e36493)
+DONE
 
 ## FILES
-src/client/features/render/native/helpers/sub_4e36150_chunk_c00.h
-src/client/features/render/native/helpers/sub_4e36150_chunk_c00.cpp
+- src/client/features/render/native/helpers/sub_4e36150_chunk_c00.h (updated)
+- src/client/features/render/native/helpers/sub_4e36150_chunk_c00.cpp (created)
 
 ## LIFTCHECK
-pending
+LIFTCHECK OK 0x4e36150 0x4e36150..0x4e3794c
 
 ## UNRESOLVED CALL
 none
 
-## CLOSES?
-NO chunk source not yet complete
+CLOSES? YES

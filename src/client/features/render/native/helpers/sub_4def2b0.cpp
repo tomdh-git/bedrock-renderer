@@ -1,5 +1,4 @@
 // LIFT 0x4def2b0 size 0x1cf 1.26.62.01 sub_4def2b0
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_4def2b0.h"

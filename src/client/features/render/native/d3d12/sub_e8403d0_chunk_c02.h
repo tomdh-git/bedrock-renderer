@@ -5,8 +5,6 @@
 // boundary: callee-saved GPRs preserved, args and scratch kept at rbp-based stack slots.
 // XMM registers are scratch within the chunk (not live across the boundary per the chunk plan).
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace d3d12 {

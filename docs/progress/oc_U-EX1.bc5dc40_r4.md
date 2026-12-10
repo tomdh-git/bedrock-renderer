@@ -1,0 +1,19 @@
+## NEXT
+DONE
+
+## FILES
+- src/client/features/render/native/bgfx/sub_bc5dc40.h
+- src/client/features/render/native/bgfx/sub_bc5dc40.cpp
+- docs/functions/bc5dc40.md
+- docs/progress/oc_U-EX1.bc5dc40.md
+
+## LIFTCHECK
+LIFTCHECK OK 0xbc5dc40
+
+## UNRESOLVED CALL
+- 0x567b9d0 at 0xbc5dcea: sub_567b9d0 (neither lifted nor in boundary file)
+
+## TOOL REQUESTS
+None
+
+CLOSES? NO UNRESOLVED CALL: 0x567b9d0 at 0xbc5dcea is neither lifted nor boundary-classified

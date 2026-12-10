@@ -5,7 +5,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb96320_c17.h"
 
-#include <cstdint>
 
 namespace native { namespace helpers {
 

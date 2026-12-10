@@ -6,9 +6,6 @@
 
 extern "C" std::uintptr_t sub_9bc830(std::uint64_t ecx);
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

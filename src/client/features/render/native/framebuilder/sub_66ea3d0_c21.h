@@ -19,8 +19,6 @@
 //
 // The first instruction at 0x66f9450..0x66f9457 is NOT an instruction stream: bytes 2..7 of the 10-byte
 // `mov rcx,0xCBF29CE484222325` at 0x66f944f (chunk c20). The first real instruction is 0x66f9459 `jmp 0x66F964B`.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

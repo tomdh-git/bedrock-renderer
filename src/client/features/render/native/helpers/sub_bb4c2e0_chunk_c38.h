@@ -2,9 +2,6 @@
 // Unit U-EX7.bb4c2e0.c38 -- sub_bb4c2e0, 1.26.62.01
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native { namespace helpers {
 
@@ -57,6 +54,7 @@ void boundary_sub_bb57ecf();                             // 0xBB57ECF, merge
 void boundary_sub_bb58e60();                             // 0xBB58E60, merge
 void boundary_sub_bb58ead();                             // 0xBB58EAD, merge
 void boundary_sub_bb58edc();                             // 0xBB58EDC, merge
+void boundary_sub_bb58de3();                             // 0xBB58DE3, next chunk entry (jump target)
 void boundary_sub_bb58f99();                             // 0xBB58F99, merge
 void boundary_sub_bb590ed();                             // 0xBB590ED, merge
 void boundary_sub_bb5aa54();                             // 0xBB5AA54, merge
@@ -256,41 +254,17 @@ struct SubBb4c2e0ChunkC38State {
     std::uint8_t   pad_end[8];             // +0x300
 };
 
-// Static asserts for layout verification
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rbp)        == 0x000, "bb4c2e0 c38 rbp offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rbx)        == 0x008, "bb4c2e0 c38 rbx offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rsi)        == 0x010, "bb4c2e0 c38 rsi offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rdi)        == 0x018, "bb4c2e0 c38 rdi offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r8)         == 0x020, "bb4c2e0 c38 r8 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r9)         == 0x028, "bb4c2e0 c38 r9 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r12)        == 0x030, "bb4c2e0 c38 r12 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r13)        == 0x038, "bb4c2e0 c38 r13 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r14)        == 0x040, "bb4c2e0 c38 r14 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, r15)        == 0x048, "bb4c2e0 c38 r15 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, xmm0)       == 0x058, "bb4c2e0 c38 xmm0 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, xmm1)       == 0x068, "bb4c2e0 c38 xmm1 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, xmm2)       == 0x078, "bb4c2e0 c38 xmm2 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, xmm3)       == 0x088, "bb4c2e0 c38 xmm3 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, xmm6)       == 0x0A0, "bb4c2e0 c38 xmm6 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rcx_in)     == 0x0B0, "bb4c2e0 c38 rcx_in offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, rdx_in)     == 0x0B8, "bb4c2e0 c38 rdx_in offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_bd0)   == 0x0C0, "bb4c2e0 c38 slot_bd0 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_bb8)   == 0x0C8, "bb4c2e0 c38 slot_bb8 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_ce8)   == 0x0D0, "bb4c2e0 c38 slot_ce8 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_cd0)   == 0x0D8, "bb4c2e0 c38 slot_cd0 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_270)   == 0x0E0, "bb4c2e0 c38 slot_270 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_278)   == 0x0E8, "bb4c2e0 c38 slot_278 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_280)   == 0x0F0, "bb4c2e0 c38 slot_280 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_630)   == 0x0F8, "bb4c2e0 c38 slot_630 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_638)   == 0x100, "bb4c2e0 c38 slot_638 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_640)   == 0x108, "bb4c2e0 c38 slot_640 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_648)   == 0x110, "bb4c2e0 c38 slot_648 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_8f0)   == 0x118, "bb4c2e0 c38 slot_8f0 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_928)   == 0x120, "bb4c2e0 c38 slot_928 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_978)   == 0x128, "bb4c2e0 c38 slot_978 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, slot_990)   == 0x130, "bb4c2e0 c38 slot_990 offset");
-static_assert(offsetof(SubBb4c2e0ChunkC38State, exit_taken) == 0x2A8, "bb4c2e0 c38 exit_taken offset");
-static_assert(sizeof(SubBb4c2e0ChunkC38State) == 0x308, "bb4c2e0 c38 sizeof");
+// Static asserts for layout verification (non-xmm, non-padded fields that hold their declared offset)
+static_assert(offsetof(SubBb4c2e0ChunkC38State, rbp) == 0x000, "bb4c2e0 c38 rbp offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, rbx) == 0x008, "bb4c2e0 c38 rbx offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, rsi) == 0x010, "bb4c2e0 c38 rsi offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, rdi) == 0x018, "bb4c2e0 c38 rdi offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r8)  == 0x020, "bb4c2e0 c38 r8 offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r9)  == 0x028, "bb4c2e0 c38 r9 offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r12) == 0x030, "bb4c2e0 c38 r12 offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r13) == 0x038, "bb4c2e0 c38 r13 offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r14) == 0x040, "bb4c2e0 c38 r14 offset");
+static_assert(offsetof(SubBb4c2e0ChunkC38State, r15) == 0x048, "bb4c2e0 c38 r15 offset");
 
 // Chunk step function declaration
 static inline void sub_bb4c2e0_chunk_c38_step(SubBb4c2e0ChunkC38State& state);

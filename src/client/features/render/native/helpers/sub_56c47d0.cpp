@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56c47d0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 #include "client/features/render/native/helpers/sub_a78940.h"
 #include "client/features/render/native/helpers/sub_56894c0.h"
 #include "client/features/render/native/helpers/sub_5689800.h"

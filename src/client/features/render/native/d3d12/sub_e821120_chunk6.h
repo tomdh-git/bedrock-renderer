@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Layout constants for Chunk 6 (0xe825b0c..0xe82609e): bind_type_dispatch_cases012
 // Offsets are relative to rbx (local frame base) unless noted.

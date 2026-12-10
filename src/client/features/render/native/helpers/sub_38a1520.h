@@ -4,7 +4,6 @@
 #include "client/features/render/rewrite/RewriteVerify.h"
 #include "sdk/SigManager.h"
 
-#include <cstdint>
 
 // sub_38a1520 (0x38a1520, size 0x1a8, 1.26.62.01): "is any bit set in this 0x200-byte bitmap".
 //

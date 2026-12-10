@@ -2,7 +2,6 @@
 // CHUNK 0x56077ee..0x5608fdf
 
 #include "client/features/render/native/passes/sub_55f1450_c15.h"
-#include <cstring>
 
 namespace native {
 namespace passes {

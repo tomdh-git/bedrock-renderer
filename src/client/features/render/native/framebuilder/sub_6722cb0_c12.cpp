@@ -3,7 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6722cb0_c12.h"
 
-#include <immintrin.h>
 
 namespace native {
 namespace framebuilder {

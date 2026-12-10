@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 // Layout constants for sub_bc68e40 (0xbc68e40, size 0x1b83)

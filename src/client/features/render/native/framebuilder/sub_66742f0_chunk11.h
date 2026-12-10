@@ -3,8 +3,6 @@
 // CHUNK 0x667cca0..0x667d2c4 state for sub_66742f0 (Editor group visitor, dispatch reversed)
 // Live state across chunk boundaries: full callee-saved register set and stack frame [rbp+0x80..0x5B8]
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

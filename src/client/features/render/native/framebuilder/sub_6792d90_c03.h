@@ -2,9 +2,6 @@
 // Layout constants for sub_6792d90 "RenderChunkFogAlpha draw-builder" (framebuilder), range
 // [0x6792d90, 0x679a524), size 0x7794. Chunk 4/6: 0x67974a5..0x6798ca2.
 // Facts from the disassembly (docs/functions/6792d90.md, docs/data/native_chunks/6792d90.tsv).
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

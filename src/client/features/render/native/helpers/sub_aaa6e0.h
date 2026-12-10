@@ -3,8 +3,6 @@
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
 #include "sdk/SigManager.h"
-#include <cstddef>
-#include <cstdint>
 
 struct sub_aaa6e0Layout {
     std::uintptr_t first;

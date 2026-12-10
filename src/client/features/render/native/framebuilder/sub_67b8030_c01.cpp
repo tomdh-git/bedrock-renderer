@@ -8,9 +8,6 @@
 // statement addresses inline); every call is quoted verbatim in the #if 0 proof block at the
 // end of this file. No instruction in 0x67b8e4b..0x67b9bb3 is skipped, including the error path
 // (the shared block at 0x67b9b99 ends with int3 at 0x67b9bb2, the last instruction of the chunk).
-#include <intrin.h>
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_67b8030_c01.h"

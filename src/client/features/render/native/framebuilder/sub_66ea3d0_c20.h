@@ -13,8 +13,6 @@
 // The bytes at 0x66f9380..0x66f9386 are NOT an instruction stream: they are bytes 2..7 of the 10-byte
 // `mov r9,0x100000001B3` that starts at 0x66f937e (last instruction of chunk c19). rdis decodes them as
 // `mov bl,1` / `add [rax],al` / `add [rcx],al` / `add [rax],al` only because this chunk starts mid-instruction.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

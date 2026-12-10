@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 struct ID3D12GraphicsCommandList;
 namespace native {
 struct Chunk13State {

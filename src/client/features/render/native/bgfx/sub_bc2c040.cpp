@@ -1,6 +1,5 @@
 // LIFT 0xbc2c040 size 0x1c5 1.26.62.01 sub_bc2c040
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
 #include "client/features/render/native/bgfx/sub_bc2c040.h"
 namespace native::bgfx { struct sub_bc2be20_state; sub_bc2be20_state* sub_bc2be20(sub_bc2be20_state* dst, sub_bc2be20_state* src); }
 

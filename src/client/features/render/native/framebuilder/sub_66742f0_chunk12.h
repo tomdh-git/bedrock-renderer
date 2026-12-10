@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <emmintrin.h>
 namespace native {
 struct Sub66742f0_Chunk12_State {
     uint64_t rbx, rbp, rsi, rdi, r12, r13, r14, r15;

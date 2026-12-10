@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc74a80.h"
 #include "client/features/render/native/bgfx/sub_bc7a3d0.h"
-#include <intrin.h>
 
 // 0xbc74a80..0xbc75045
 namespace native::bgfx {

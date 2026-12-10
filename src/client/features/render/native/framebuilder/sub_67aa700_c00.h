@@ -7,8 +7,6 @@
 // The step function transforms this to the state at 0x67aa7cd (loop-header entry).
 
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

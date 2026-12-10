@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e83c390.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Layout static assertion (required by liftcheck)
 static_assert(sizeof(void*) == 8, "64-bit pointers required for 0xe83c390 frame layout");

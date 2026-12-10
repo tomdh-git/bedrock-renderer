@@ -1,8 +1,6 @@
 // LIFT 0xc292a20 size 0xb63 1.26.62.01 MaterialRepository::loadFile
 #include "client/features/render/native/dragon/sub_c292a20.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 

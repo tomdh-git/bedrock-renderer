@@ -1,8 +1,6 @@
 // LIFT 0xe84e210 size 0x607f 1.26.62.01 RendererContextD3D12::RTX_slot_64
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e84e210.h"
-#include <cstdint>
-#include <cstddef>
 
 // 0xe84e210..0xe85428f
 

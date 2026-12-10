@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <xmmintrin.h>
 
 // Layout mirrors the x64 MSVC frame of sub_bb60cd0 (build 1.26.62.01) for range 0xbb6247c..0xbb63c76 (chunk 2 of 3).
 //

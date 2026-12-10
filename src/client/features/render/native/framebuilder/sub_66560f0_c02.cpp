@@ -5,8 +5,6 @@
 // chunk has no prologue of its own; it executes on the 0x66560f0 frame and
 // returns the next RVA to the assembled driver.
 
-#include <cstdint>
-#include <cstddef>
 
 #if defined(_MSC_VER)
 #include <intrin.h>

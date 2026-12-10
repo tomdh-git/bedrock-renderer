@@ -3,7 +3,6 @@
 // Chunk 15/19 of sub_bb96320: 0xbbaae3f..0xbbac5ee
 
 #include "sub_bb96320_c14.h"
-#include <intrin.h>
 #include "../Lift.h" // for native::imageBase
 
 namespace native::helpers {

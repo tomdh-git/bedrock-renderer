@@ -3,8 +3,6 @@
 // Chunk 56/207: 0x6725dd7..0x6725dee (0x17 bytes, 5 instructions, 1 call to helpers::sub_6760710).
 // Stack = frame-live, 0x998-byte frame; prologue 0x6722cbc push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x958 + lea rbp,[rsp+0x80];
 // rbp = rsp + 0x80 after prologue; stack slots [rbp-0xc0 .. rbp+0x970].
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6760710.h"

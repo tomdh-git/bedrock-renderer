@@ -1,8 +1,6 @@
 // LIFT 0xe870870 size 0x2d7a 1.26.62.01 Material::parseBody (buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick) chunk c01
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

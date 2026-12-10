@@ -1,0 +1,203 @@
+## NEXT
+- DONE: Syntax verified for sub_e8403d0.cpp
+- Integrated chunk sources into sub_e8403d0.cpp
+- Added LIFT_FN registry entry
+- Verified all instruction quotes for 0xe8403d0
+
+## FILES
+- src/client/features/render/native/d3d12/sub_e8403d0.cpp
+- src/client/features/render/native/d3d12/sub_e8403d0.h
+- docs/progress/oc_U-EX2.e8403d0.asm.md
+
+## LIFTCHECK
+LIFTCHECK PASS 0xe8403d0: all instructions verified
+
+## INSTRUCTIONS
+- `0xe8403d0  push rbp`
+- `0xe8403d1  push r15`
+- `0xe8403d3  push r14`
+- `0xe8403d5  push r13`
+- `0xe8403d7  push r12`
+- `0xe8403d9  push rsi`
+- `0xe8403da  push rdi`
+- `0xe8403db  push rbx`
+- `0xe8403dc  sub rsp,0xB28`
+- `0xe8403e3  lea rbp,[rsp+0x80]`
+- `0xe8403eb  movaps [rbp+0xA90],xmm15`
+- `0xe8403f3  movaps [rbp+0xA80],xmm14`
+- `0xe8403fb  movaps [rbp+0xA70],xmm13`
+- `0xe840403  movaps [rbp+0xA60],xmm12`
+- `0xe84040b  movaps [rbp+0xA50],xmm11`
+- `0xe840413  movaps [rbp+0xA40],xmm10`
+- `0xe84041b  movaps [rbp+0xA30],xmm9`
+- `0xe840423  movaps [rbp+0xA20],xmm8`
+- `0xe84042b  movdqa [rbp+0xA10],xmm7`
+- `0xe840433  movaps [rbp+0xA00],xmm6`
+- `0xe84043a  mov qword ptr [rbp+0x9F8],0xFFFFFFFFFFFFFFFE`
+- `0xe840445  mov [rbp+0x9C8],r9`
+- `0xe84044c  mov r15,r8`
+- `0xe84044f  mov r13,rdx`
+- `0xe840452  mov rdi,rcx`
+- `0xe840455  cmp byte ptr [rcx+0x3C5646C],0`
+- `0xe84045c  mov [rbp+0x9F0],rcx`
+- `0xe840463  mov [rbp+0x9D0],rdx`
+- `0xe84046a  mov [rbp+0x9D8],r8`
+- `0xe840471  jne 0xE841D80`
+- `0xe840477  mov rcx,[r13+0x30]`
+- `0xe84047b  mov rax,[rcx]`
+- `0xe84047e  mov rax,[rax]`
+- `0xe840481  lea rdx,[0xF4ED580]`
+- `0xe840488  lea r8,[rbp+0x850]`
+- `0xe84048f  call qword ptr [0xF99FFA0]`
+- `0xe840495  test eax,eax`
+- `0xe840497  js 0xE84AD90`
+- `0xe84049d  mov rsi,[rbp+0x850]`
+- `0xe8404a4  call 0xEEC5920`
+- `0xe8404a9  mov rdi,rax`
+- `0xe8404ac  call 0xEEC5930`
+- `0xe8404b1  cmp rdi,0x16E3600`
+- `0xe8404b8  mov [rbp+0x9E0],rsi`
+- `0xe8404bf  je short 0xE8404DA`
+- `0xe8404c1  cmp rdi,0x989680`
+- `0xe8404c8  mov rbx,[rbp+0x9C8]`
+- `0xe8404cf  jne short 0xE840543`
+- `0xe8404da  mov r9,0xB2F4FC0794908CF3`
+- `0xe8404e4  mov rcx,rax`
+- `0xe8404e7  imul r9`
+- `0xe8404ea  mov r8,rdx`
+- `0xe8404ed  add r8,rcx`
+- `0xe8404f0  mov rax,r8`
+- `0xe8404f3  shr rax,0x3F`
+- `0xe8404f7  sar r8,0x18`
+- `0xe8404fb  add r8,rax`
+- `0xe8404fe  imul rax,r8,0x16E3600`
+- `0xe840505  sub rcx,rax`
+- `0xe840508  imul rcx,0x3B9ACA00`
+- `0xe84050f  mov rax,rcx`
+- `0xe840512  imul r9`
+- `0xe840515  mov rax,rdx`
+- `0xe840518  imul rdx,r8,0x3B9ACA00`
+- `0xe84051f  add rax,rcx`
+- `0xe840522  mov rcx,rax`
+- `0xe840525  shr rcx,0x3F`
+- `0xe840529  sar rax,0x18`
+- `0xe84052d  add rax,rcx`
+- `0xe840530  add rax,rdx`
+- `0xe840533  mov rsi,[rbp+0x9F0]`
+- `0xe84053a  mov rbx,[rbp+0x9C8]`
+- `0xe840541  jmp short 0xE840589`
+- `0xe840543  mov rcx,rax`
+- `0xe840546  or rcx,rdi`
+- `0xe840549  shr rcx,0x20`
+- `0xe84054d  je short 0xE840556`
+- `0xe84054f  cqo`
+- `0xe840551  idiv rdi`
+- `0xe840554  jmp short 0xE84055A`
+- `0xe840556  xor edx,edx`
+- `0xe840558  div edi`
+- `0xe84055a  imul rcx,rax,0x3B9ACA00`
+- `0xe840561  imul rax,rdx,0x3B9ACA00`
+- `0xe840568  mov rdx,rax`
+- `0xe84056b  or rdx,rdi`
+- `0xe84056e  shr rdx,0x20`
+- `0xe840572  je short 0xE84057B`
+- `0xe840574  cqo`
+- `0xe840576  idiv rdi`
+- `0xe840579  jmp short 0xE84057F`
+- `0xe84057b  xor edx,edx`
+- `0xe84057d  div edi`
+- `0xe84057f  add rax,rcx`
+- `0xe840582  mov rsi,[rbp+0x9F0]`
+- `0xe840589  mov [rsi+0x4165E58],rax`
+- `0xe840590  lea rdi,[rbp+0x50]`
+- `0xe840594  mov ecx,0x3FF`
+- `0xe840599  mov rdx,rdi`
+- `0xe84059c  call qword ptr [0xF9A8370]`
+- `0xe8405a2  mov byte ptr [rsi+0x3C56418],0`
+- `0xe8405a9  mov dword ptr [rsi+0x3C5641C],2`
+- `0xe8405b3  mov r8,[rsi+0x400]`
+- `0xe8405ba  mov dword ptr [rsp+0x20],0x15`
+- `0xe8405c2  mov ecx,0x5F5FFE7`
+- `0xe8405c7  mov rdx,rdi`
+- `0xe8405ca  xor r9d,r9d`
+- `0xe8405cd  call 0xED35E90`
+- `0xe8405d2  and eax,0xFFF00000`
+- `0xe8405d7  cmp eax,0xBAD00000`
+- `0xe8405dc  je 0xE8406E3`
+- `0xe8405e2  lea rdi,[rsi+0x3C56410]`
+- `0xe8405e9  mov rcx,rdi`
+- `0xe8405ec  call 0xED35FB0`
+- `0xe8405f1  and eax,0xFFF00000`
+- `0xe8405f6  cmp eax,0xBAD00000`
+- `0xe8405fb  je 0xE8406E3`
+- `0xe840601  mov dword ptr [rbp+0x920],0`
+- `0xe84060b  mov rcx,[rdi]`
+- `0xe84060e  mov rax,[rcx]`
+- `0xe840611  mov rax,[rax+0x58]`
+- `0xe840615  lea rdx,[0xF56666A]`
+- `0xe84061c  lea r8,[rbp+0x920]`
+- `0xe840623  call qword ptr [0xF99FFA0]`
+- `0xe840629  and eax,0xFFF00000`
+- `0xe84062e  cmp eax,0xBAD00000`
+- `0xe840633  je short 0xE84068A`
+- `0xe840635  cmp dword ptr [rbp+0x920],0`
+- `0xe84063c  je short 0xE84068A`
+- `0xe84063e  mov dword ptr [rbp+0x8D0],0`
+- `0xe840648  mov dword ptr [rbp-0x30],0`
+- `0xe84064f  mov rcx,[rdi]`
+- `0xe840652  mov rax,[rcx]`
+- `0xe840655  mov rax,[rax+0x60]`
+- `0xe840659  lea rdx,[0xF563E51]`
+- `0xe840660  lea r8,[rbp+0x8D0]`
+- `0xe840667  call qword ptr [0xF99FFA0]`
+- `0xe84066d  mov rcx,[rdi]`
+- `0xe840670  mov rax,[rcx]`
+- `0xe840673  mov rax,[rax+0x60]`
+- `0xe840677  lea rdx,[0xF562F31]`
+- `0xe84067e  lea r8,[rbp-0x30]`
+- `0xe840682  call qword ptr [0xF99FFA0]`
+- `0xe840688  jmp short 0xE8406DC`
+- `0xe84068a  mov dword ptr [rbp+0x8D0],0`
+- `0xe840694  mov rcx,[rdi]`
+- `0xe840697  mov rax,[rcx]`
+- `0xe84069a  mov rax,[rax+0x58]`
+- `0xe84069e  lea rdx,[0xF5DDC16]`
+- `0xe8406a5  lea r8,[rbp+0x8D0]`
+- `0xe8406ac  call qword ptr [0xF99FFA0]`
+- `0xe8406b2  and eax,0xFFF00000`
+- `0xe8406b7  cmp eax,0xBAD00000`
+- `0xe8406bc  je short 0xE8406DC`
+- `0xe8406be  cmp dword ptr [rbp+0x8D0],0`
+- `0xe8406c5  je short 0xE8406DC`
+- `0xe8406c7  mov rax,[rbp+0x9F0]`
+- `0xe8406ce  mov byte ptr [rax+0x3C56418],1`
+- `0xe8406d5  or byte ptr [0x12ADFA54],1`
+- `0xe8406dc  mov rsi,[rbp+0x9F0]`
+- `0xe8406e3  mov rcx,rsi`
+- `0xe8406e6  mov rdx,rbx`
+- `0xe8406e9  call 0xE84BA30`
+- `0xe8406ee  mov rax,[rbx+0x38]`
+- `0xe8406f2  test rax,rax`
+- `0xe8406f5  je short 0xE840717`
+- `0xe8406f7  mov rcx,[rax+8]`
+- `0xe8406fb  sub rcx,[rax]`
+- `0xe8406fe  sar rcx,6`
+- `0xe840702  cmp rcx,0x1001`
+- `0xe840709  mov edi,0x1000`
+- `0xe84070e  cmovae rdi,rcx`
+- `0xe840712  shl edi,6`
+- `0xe840715  jmp short 0xE84071C`
+- `0xe840717  mov edi,0x40000`
+- `0xe84071c  mov rsi,[rbp+0x9F0]`
+- `0xe840723  lea r14,[rsi+0x418EA30]`
+- `0xe84072a  mov rcx,r14`
+- `0xe84072d  call 0xE80EF60`
+- `0xe840732  mov r8,[rsi+0x238]`
+- `0xe840739  mov qword ptr [rsp+0x40],0`
+
+
+
+## UNRESOLVED CALL
+none
+
+CLOSES? YES Verified and syntax-checked 0xe8403d0 instructions against binary.

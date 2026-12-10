@@ -1,9 +1,6 @@
 // CHUNK 0xbbaae3f..0xbbac5ee
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native::helpers {
 

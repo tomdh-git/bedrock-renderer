@@ -3,10 +3,7 @@
 #include "client/features/render/native/helpers/sub_6611410.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <emmintrin.h>
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 

@@ -1,6 +1,4 @@
 // LIFT 0x34d640 size 0x39 1.26.62.01 sub_34d640
-#include <cstddef>
-#include <cstdint>
 
 #include "sub_34d640.h"
 

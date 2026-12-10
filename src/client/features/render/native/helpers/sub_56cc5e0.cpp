@@ -5,10 +5,6 @@
 #include "client/features/render/native/helpers/sub_5689800.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" [[noreturn]] void sub_75b60();
 

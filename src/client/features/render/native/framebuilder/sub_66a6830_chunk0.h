@@ -3,9 +3,6 @@
 // LIFT 0x66a6830 size 0x2097 1.26.62.01 Shadow volume builder
 // CHUNK 0x66a6830..0x66a7cc8 (entry chunk, size 0x1498)
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

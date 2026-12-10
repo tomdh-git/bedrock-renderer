@@ -3,8 +3,6 @@
 // sub_e807ff0 (0xe807ff0, size 0x1734, 1.26.62.01): RendererContextD3D12 base slot 58 init.
 // Loads d3d12/kernel32, creates the D3D12 device, heaps, queues and context state.
 
-#include <cstddef>
-#include <cstdint>
 
 #include "../Lift.h"
 

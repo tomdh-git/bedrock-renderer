@@ -1,12 +1,8 @@
 // LIFT 0x66742f0 size 0x1453 1.26.62.01 Editor group visitor, dispatch reversed
 // CHUNK 0x66742f0..0x6675743
 
-#include "sub_66742f0_chunk1.h"
+// include handled by master header
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 

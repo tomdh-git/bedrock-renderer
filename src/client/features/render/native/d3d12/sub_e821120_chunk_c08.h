@@ -12,8 +12,6 @@
 //   r15 = case_index (0..13) carried from chunk c07 (0xe82719f..0xe827f3a).
 // All registers preserved across the chunk except rax, rcx, rdx, r8, r9, r10, r11, xmm0-xmm15 (volatile).
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

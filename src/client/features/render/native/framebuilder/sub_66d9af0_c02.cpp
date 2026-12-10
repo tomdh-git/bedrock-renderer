@@ -4,8 +4,6 @@
 #include "sub_66d9af0_c02.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <intrin.h>
 
 namespace native::framebuilder {
 

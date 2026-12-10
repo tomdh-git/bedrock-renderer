@@ -1,7 +1,6 @@
 // LIFT 0x568cbe0 size 0x17f 1.26.62.01 sub_568cbe0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_568cbe0.h"
-#include <cstring>
 
 namespace native::helpers {
 StringObj* sub_568cbe0(StringObj* destination, const SrcStringObj* source) {

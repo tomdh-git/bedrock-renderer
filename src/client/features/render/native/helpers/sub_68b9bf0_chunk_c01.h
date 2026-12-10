@@ -4,8 +4,6 @@
 // Layout constants are declared once in sub_68b9bf0.h (included below)
 // to avoid redefinition across the former chunk headers.
 
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/helpers/sub_68b9bf0.h"
 
 namespace native::helpers {

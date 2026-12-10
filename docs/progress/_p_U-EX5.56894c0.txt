@@ -12,7 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-GATE FAIL 0x56894C0: liftcheck failed for 0x56894C0
+GATE FAIL 0x56894C0: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): original makes 1 calls, lift 0 (input 7, wide). Check the listing at that call or write and fix the code.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -573,53 +573,58 @@ CURRENT FILES (written by the scaffold program):
 
 namespace native::helpers {
 #pragma pack(push, 1)
+struct sub_56894c0_Data {
+    std::uint8_t pad[0x2a];
+    std::uint16_t indexA; // +0x2a
+    std::uint16_t indexB; // +0x2c
+};
 struct sub_56894c0_Context {
     std::uint8_t pad[0x738];
     std::uint64_t elementBase;      // +0x738
     std::uint8_t pad740[0x10];      // +0x740
     std::uint64_t elementArrayBase; // +0x750
 };
-struct sub_56894c0_Data {
-    std::uint8_t pad[0x2a];
-    std::uint16_t indexA; // +0x2a
-    std::uint16_t indexB; // +0x2c
-};
 struct sub_56894c0_Self {
-    sub_56894c0_Data* data;      // +0x0
+    sub_56894c0_Data* data;       // +0x0
     sub_56894c0_Context* context; // +0x8
 };
-struct sub_56894c0_Element {
+struct sub_56894c0_Element { // object referenced by an array slot
     std::uint8_t pad[0x18];
-    std::uint32_t flags;         // +0x18
-    std::uint8_t pad1[0x5c];
-    std::uint64_t mask;          // +0x78
-    std::uint8_t pad2[0x8];
+    std::uint32_t flags; // +0x18
+};
+struct sub_56894c0_ArraySlot { // 0x88 stride inside elementArrayBase
+    sub_56894c0_Element* element; // +0x0
+    std::uint8_t pad[0x70];       // +0x8
+    std::uint64_t mask;           // +0x78
+    std::uint8_t pad2[0x8];       // +0x80
 };
 struct sub_56894c0_StackFrame {
-    std::uint8_t pad0[0x20];            // +0x00
-    std::uint64_t state[4];             // +0x20 (32 bytes)
-    std::uint8_t pad40[0x18];           // +0x40
-    std::uint8_t useFloat;              // +0x58
-    std::uint8_t pad59[3];              // +0x59
-    float values[4];                    // +0x5c (0x5c, 0x60, 0x64, 0x68)
-    std::uint8_t pad6c[0xc];            // +0x6c
-    std::uint64_t cookie;               // +0x78
+    std::uint8_t pad0[0x20];  // +0x00
+    std::uint64_t state[4];   // +0x20
+    std::uint8_t pad40[0x18]; // +0x40
+    std::uint8_t useFloat;    // +0x58
+    std::uint8_t pad59[3];    // +0x59
+    float values[4];          // +0x5c
+    std::uint8_t pad6c[0xc];  // +0x6c
+    std::uint64_t cookie;     // +0x78
 };
 #pragma pack(pop)
-static_assert(offsetof(sub_56894c0_Context, elementBase) == 0x738);
-static_assert(offsetof(sub_56894c0_Context, elementArrayBase) == 0x750);
 static_assert(offsetof(sub_56894c0_Data, indexA) == 0x2a);
 static_assert(offsetof(sub_56894c0_Data, indexB) == 0x2c);
+static_assert(offsetof(sub_56894c0_Context, elementBase) == 0x738);
+static_assert(offsetof(sub_56894c0_Context, elementArrayBase) == 0x750);
 static_assert(offsetof(sub_56894c0_Self, data) == 0);
 static_assert(offsetof(sub_56894c0_Self, context) == 8);
 static_assert(offsetof(sub_56894c0_Element, flags) == 0x18);
-static_assert(offsetof(sub_56894c0_Element, mask) == 0x78);
-static_assert(sizeof(sub_56894c0_Element) == 0x88);
+static_assert(offsetof(sub_56894c0_ArraySlot, element) == 0);
+static_assert(offsetof(sub_56894c0_ArraySlot, mask) == 0x78);
+static_assert(sizeof(sub_56894c0_ArraySlot) == 0x88);
 static_assert(offsetof(sub_56894c0_StackFrame, state) == 0x20);
 static_assert(offsetof(sub_56894c0_StackFrame, useFloat) == 0x58);
 static_assert(offsetof(sub_56894c0_StackFrame, values) == 0x5c);
 static_assert(offsetof(sub_56894c0_StackFrame, cookie) == 0x78);
-std::uintptr_t sub_56894c0(sub_56894c0_Self* self);
+// Second argument: the game function takes its state pointer in RDX (a1), the first slot is unused.
+std::uintptr_t sub_56894c0(std::uintptr_t reserved, sub_56894c0_Self* self);
 }
 
 ===== src/client/features/render/native/helpers/sub_56894c0.cpp (current content on disk) =====
@@ -630,8 +635,6 @@ std::uintptr_t sub_56894c0(sub_56894c0_Self* self);
 #include "client/features/render/native/helpers/sub_56894c0.h"
 #include "client/features/render/native/bgfx/sub_bcc1910.h"
 
-namespace native::bgfx { extern "C" void* sub_bcc1910(void* a0, void* a1); }
-
 namespace native::helpers {
 
 static __forceinline std::uint64_t fnv1a_byte(std::uint64_t h, std::uint8_t b) {
@@ -639,13 +642,18 @@ static __forceinline std::uint64_t fnv1a_byte(std::uint64_t h, std::uint8_t b) {
 }
 
 static __forceinline std::uint64_t fnv1a_64(std::uint64_t h, std::uint64_t v) {
-    return fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(fnv1a_byte(h, static_cast<std::uint8_t>(v)), static_cast<std::uint8_t>(v >> 8)), static_cast<std::uint8_t>(v >> 16)), static_cast<std::uint8_t>(v >> 24)), static_cast<std::uint8_t>(v >> 32)), static_cast<std::uint8_t>(v >> 40)), static_cast<std::uint8_t>(v >> 48)), static_cast<std::uint8_t>(v >> 56));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 8));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 16));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 24));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 32));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 40));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 48));
+    h = fnv1a_byte(h, static_cast<std::uint8_t>(v >> 56));
+    return h;
 }
 
-static __forceinline std::uint64_t float_hash(float f) {
-    std::uint32_t u;
-    std::memcpy(&u, &f, 4);
-    if (f == 0.0f) u = 0;
+static __forceinline std::uint64_t hash32(std::uint32_t u) {
     std::uint64_t h = 0xCBF29CE484222325ull;
     h = fnv1a_byte(h, static_cast<std::uint8_t>(u));
     h = fnv1a_byte(h, static_cast<std::uint8_t>(u >> 8));
@@ -654,67 +662,86 @@ static __forceinline std::uint64_t float_hash(float f) {
     return h;
 }
 
+static __forceinline std::uint64_t float_bits_hash(float f) {
+    std::uint32_t u;
+    std::memcpy(&u, &f, 4);
+    if (f == 0.0f) u = 0;
+    return hash32(u);
+}
+
 static __forceinline std::uint64_t mix64(std::uint64_t h, std::uint64_t x) {
     return ((h << 6) + (h >> 2) + 0x9E3779B9ull + x) ^ h;
 }
 
 extern "C" void sub_e951550(std::uintptr_t);
 
-std::uintptr_t sub_56894c0(sub_56894c0_Self* self) {
+// Verbatim call instructions from the disassembly of [0x56894c0, 0x56897fb):
+// 0x5689513  call 0xBCC1910   -> sub_bcc1910  (rcx = stack frame out, rdx = state element)
+// 0x56897F5  call 0xE951550   -> sub_e951550  (stack cookie mismatch handler)
+
+std::uintptr_t sub_56894c0(std::uintptr_t /*reserved*/, sub_56894c0_Self* self) {
     sub_56894c0_StackFrame f;
     std::uint8_t* fb = reinterpret_cast<std::uint8_t*>(&f);
+
+    // 0x56894d0..0x56894da  stack cookie
     *reinterpret_cast<std::uint64_t*>(fb + 0x78) =
         native::gameData<std::uint64_t>(0x1230A0C0) ^ reinterpret_cast<std::uintptr_t>(&f);
 
+    // 0x56894f8..0x5689513  build the state bound to indexB, output written at fb+0x20
     auto* d = self->data;
     auto* c = self->context;
-    std::uint16_t idxB = d->indexB;
-    std::uint64_t elementOff = static_cast<std::uint64_t>(idxB) * 0x58 + c->elementBase;
-    sub_bcc1910(reinterpret_cast<void*>(fb + 0x20), reinterpret_cast<void*>(elementOff));
+    std::uint64_t elementOff =
+        static_cast<std::uint64_t>(d->indexB) * 0x58 + c->elementBase;
+    // 0x5689513  call 0xBCC1910  -> sub_bcc1910
+    sub_bcc1910(reinterpret_cast<void*>(fb + 0x20),
+                reinterpret_cast<void*>(elementOff));
 
-    std::uint64_t s0 = *reinterpret_cast<std::uint64_t*>(fb + 0x20);
-    std::uint64_t s1 = *reinterpret_cast<std::uint64_t*>(fb + 0x28);
-    std::uint64_t s2 = *reinterpret_cast<std::uint64_t*>(fb + 0x30);
-    std::uint64_t s3 = *reinterpret_cast<std::uint64_t*>(fb + 0x38);
-    std::uint64_t e0 = *reinterpret_cast<std::uint64_t*>(fb + 0x40);
-    std::uint64_t e1 = *reinterpret_cast<std::uint64_t*>(fb + 0x48);
-    std::uint64_t combined = s0 | s1 | s2 | s3 | e0 | e1;
+    // 0x5689518..0x5689540  fold the six produced state qwords
+    std::uint64_t combined =
+        *reinterpret_cast<std::uint64_t*>(fb + 0x20) |
+        *reinterpret_cast<std::uint64_t*>(fb + 0x28) |
+        *reinterpret_cast<std::uint64_t*>(fb + 0x30) |
+        *reinterpret_cast<std::uint64_t*>(fb + 0x38) |
+        *reinterpret_cast<std::uint64_t*>(fb + 0x40) |
+        *reinterpret_cast<std::uint64_t*>(fb + 0x48);
 
-    std::uint64_t h = 0xCBF29CE484222325ull;
-    h = fnv1a_64(h, combined);
+    // 0x5689540..0x56895b3  FNV-1a over the folded state, then bump by the golden ratio
+    std::uint64_t h = fnv1a_64(0xCBF29CE484222325ull, combined);
     h += 0x9E3779B9ull;
 
-    // 0x56895b6  cmp byte ptr [rsp+58],1
+    // 0x56895b6..0x568972f  fold the four float parameters when present
     if (fb[0x58] == 1) {
-        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x5c)));
-        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x60)));
-        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x64)));
-        h = mix64(h, float_hash(*reinterpret_cast<float*>(fb + 0x68)));
+        h = mix64(h, float_bits_hash(f.values[0]));
+        h = mix64(h, float_bits_hash(f.values[1]));
+        h = mix64(h, float_bits_hash(f.values[2]));
+        h = mix64(h, float_bits_hash(f.values[3]));
     }
 
-    std::uint16_t idxA = d->indexA;
-    auto* ea = reinterpret_cast<sub_56894c0_Element*>(c->elementArrayBase);
-    auto& el = ea[idxA];
-    std::uint32_t flags = el.flags;
-    std::uint64_t mask = el.mask & 0xFFFFFF000000ull;
+    // 0x5689732..0x5689763  locate the state entry bound to indexA
+    std::uint64_t slotAddr =
+        c->elementArrayBase + static_cast<std::uint64_t>(d->indexA) * 0x88;
+    auto* slot = reinterpret_cast<sub_56894c0_ArraySlot*>(slotAddr);
+    std::uint32_t flags = slot->element->flags;
+    std::uint64_t mask = slot->mask & 0xFFFFFF000000ull;
 
-    std::uint64_t cc = *reinterpret_cast<std::uint64_t*>(fb + 0x78) ^ reinterpret_cast<std::uintptr_t>(&f);
+    // 0x5689763..0x5689775  stack cookie verification
+    std::uint64_t cc =
+        *reinterpret_cast<std::uint64_t*>(fb + 0x78) ^ reinterpret_cast<std::uintptr_t>(&f);
     if (cc != native::gameData<std::uint64_t>(0x1230A0C0)) {
+        // 0x56897F5  call 0xE951550 -> sub_e951550
         sub_e951550(cc);
     }
 
-    std::uint64_t q = 0xCBF29CE484222325ull;
-    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags));
-    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 8));
-    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 16));
-    q = fnv1a_byte(q, static_cast<std::uint8_t>(flags >> 24));
-    std::uint64_t z = mix64(h, q);
+    // 0x5689777..0x56897c3  fold the flags hash into the running hash
+    std::uint64_t z = mix64(h, hash32(flags));
 
-    return (mask) | (h & 0xFFFFFFull) | (z & 0xFFFF000000000000ull);
+    // 0x56897c6..0x56897df  combine mask, low hash bits, and the high mixed bits
+    return mask | (h & 0xFFFFFFull) | (z & 0xFFFF000000000000ull);
 }
 
 LIFT_FN(sub_56894c0, "sub_56894c0", 0x56894c0, sub_56894c0, nullptr);
-static_assert(offsetof(sub_56894c0_StackFrame, cookie) == 0x78, "static_assert stack layout");
+static_assert(offsetof(sub_56894c0_StackFrame, cookie) == 0x78,
+              "stack frame cookie offset");
 
-}
+} // namespace native::helpers
 

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -55,7 +53,7 @@ struct sub_56b0940_r10 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_56b0940_r12 {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x56b10bf:R)
+    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x56b10af:R)
     // // +0x01: std::uint8_t R  (R/W cited: 0x56b1170:R)   [subsumed by earlier field; overlapping access, no separate field]
     std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
     void* f10;   // // +0x10: void* R // vtable-call slot(s) slot 0,slot 4  (R/W cited: 0x56b10af:R)
@@ -106,7 +104,7 @@ struct sub_56b0940_r14 {
 // alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
 #pragma pack(push, 1)
 struct sub_56b0940_r15 {
-    std::uint64_t f0[2];   // // +0x00: std::uint64_t[2] R/W  (R/W cited: 0x56b0aac:R, 0x56b1025:W)
+    void* f0[2];   // // +0x00: void*[2] R/W // vtable-call slot(s) slot 0,slot 1,slot 2,slot 4,slot 335  (R/W cited: 0x56b0aac:R, 0x56b1025:W)
     std::uint64_t f10[2];   // // +0x10: std::uint64_t[2] W  (R/W cited: 0x56b1020:W)
 };
 #pragma pack(pop)
@@ -671,6 +669,6 @@ static_assert(sizeof(sub_56b0940_rsp) >= 0x81, "sub_0x56b0940 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x56b0940  push rbp; 0x56b0941  push r15; 0x56b0943  push r14; 0x56b0945  push r13
-uintptr_t sub_56b0940(void* self);   // [open] signature placeholder (return type, arg types TBD)
+void sub_56b0940(void* self, void* frame, std::uint32_t mode, void* name);   // [open] signature placeholder (return type, arg types TBD)
 
 } // namespace native::helpers

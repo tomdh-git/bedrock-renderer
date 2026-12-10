@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // Chunk state for sub_661a770 (BgfxFrameBuilder slot 15),
 // chunk 0x661dc80..0x661dc99 (cold tail).

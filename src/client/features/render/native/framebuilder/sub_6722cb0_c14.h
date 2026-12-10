@@ -4,8 +4,6 @@
 // All frame facts are read from the disassembly (docs/functions/6722cb0.md; docs/data/native_chunks/6722cb0.tsv line 15).
 // Frame: prologue 0x6722cbc push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x958 + lea rbp,[rsp+0x80]; 0x998-byte frame below entry rsp.
 // Stack slots referenced: [rbp-0xc0 .. rbp+0x970]. Saved xmm6..xmm15 at [rbp+0x830 .. rbp+0x8c0] (prologue 0x6722cb0..0x6722d12).
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace framebuilder {

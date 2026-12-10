@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 
 namespace native::d3d12 {
 

@@ -1,9 +1,6 @@
 // LIFT 0x19932c0 size 0x32d 1.26.62.01 sub_19932c0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_19932c0.h"
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

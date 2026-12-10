@@ -2,7 +2,6 @@
 // CHUNK 0x661dc80..0x661dc99
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_661a770_c03.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

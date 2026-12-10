@@ -47,6 +47,9 @@ void sub_bcc3190(void* self) {
     std::uint8_t m6b = 0;
     std::uint8_t al = 0;
 
+    // Modelled stack pointer: [rsp+0xA0] is exactly the ma0 local, so rsp+0xA0 == &ma0.
+    std::uintptr_t rsp = reinterpret_cast<std::uintptr_t>(&ma0) - 0xA0;
+
     void* a0 = self;
 
     // -------------------------------------------------------------------------
@@ -60,6 +63,9 @@ void sub_bcc3190(void* self) {
         rbp = (std::uintptr_t)A0->f38;                 // [rcx+0x38]
         rbx = (std::uintptr_t)A0->f28;                 // [rcx+0x28]
         r14 = (std::uintptr_t)A0->f40;                 // [rcx+0x40]
+        rax = native::gameData<std::uintptr_t>(0x1230A0C0);  // cookie
+        rax ^= rsp;                                    // cookie ^ rsp_entry
+        ma0 = rax;                                     // [rsp+0xA0] = cookie ^ rsp_entry
         rax = r13 ^ rbx;
         rcx = rbp ^ r14;
         rcx |= rax;
@@ -124,8 +130,7 @@ void sub_bcc3190(void* self) {
     L_0xbcc3237:;
     {
         rax = ma0;                                     // [rsp+0xA0]
-        std::uintptr_t rsp_approx = (std::uintptr_t)&rax;
-        rax ^= rsp_approx;                             // xor rax,rsp
+        rax ^= rsp;                                    // xor rax,rsp
         rcx = native::gameData<std::uintptr_t>(0x1230A0C0);  // [0x1230A0C0]
         if (rcx != rax) goto L_0xbcc38c9;
         goto L_0xbcc3252;
@@ -278,7 +283,9 @@ void sub_bcc3190(void* self) {
         rcx = rsi;
         sub_bc6e770((void*)rsi, (std::uint8_t)(std::uint32_t)rdx,
                                     (std::uint16_t*)(std::uintptr_t)r8, 0x1C,
-                                    (std::uint8_t*)(std::uintptr_t)m20, m30, m38, m40);
+                                    (std::uint64_t)m58, (std::uint64_t)m48,
+                                    (std::uint64_t)m38, (std::uint64_t)m28,
+                                    (std::uint8_t*)(std::uintptr_t)m20, m30, m40, m50);
         goto L_0xbcc32b0;
     }
 
@@ -834,8 +841,7 @@ void sub_bcc3190(void* self) {
     L_0xbcc38c9:;
     {
         rcx = ma0;                                     // [rsp+0xA0]
-        std::uintptr_t rsp_approx = (std::uintptr_t)&rcx;
-        rcx ^= rsp_approx;                             // xor rcx,rsp
+        rcx ^= rsp;                                    // xor rcx,rsp
         sub_e951550(rcx);
         __debugbreak();                                // int3
     }

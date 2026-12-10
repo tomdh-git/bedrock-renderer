@@ -2,15 +2,11 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c2adac0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 #include "client/features/render/native/helpers/sub_675d320.h"
 #include "client/features/render/native/helpers/sub_675d430.h"
 void sub_c2adbd0(void*, void*, std::uint64_t, std::uint32_t*);
 void sub_e951550(std::uint64_t);
 void sub_1166e0();
-#include <intrin.h>
 
 namespace native::helpers {
 

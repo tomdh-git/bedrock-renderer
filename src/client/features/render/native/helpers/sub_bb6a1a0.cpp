@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb6a1a0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 #include "client/features/render/native/helpers/sub_a78940.h"
 #include "client/features/render/native/helpers/sub_6753660.h"
@@ -858,7 +854,7 @@ void* sub_bb6a1a0(void* a0_, void* a1, void* a2, std::uint8_t a3,
     // 0xbb6a8b1  call 0x78ED0
     // -> if fallthrough goto L_0xbb6a8b6
     L_0xbb6a8b1:;
-    native::Boundary<void>("sub_78ed0")();
+    v_rax = reinterpret_cast<std::uint64_t>(native::Boundary<void*>("sub_78ed0")());
 
     // 0xbb6a8b6..0xbb6a8cb: basic block 37
     // 0xbb6a8b6  mov ecx,0x20

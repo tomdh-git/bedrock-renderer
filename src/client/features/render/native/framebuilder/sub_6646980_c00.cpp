@@ -3,7 +3,6 @@
 
 #include "sub_6646980_c00.h"
 
-#include <immintrin.h>
 
 namespace native {
 namespace framebuilder {

@@ -23,8 +23,6 @@
 // Last  instruction: 0x563aeb2  xor r9d,r9d
 #include "sub_55f1450_c49.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::passes {
 

@@ -2,12 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc7ba60.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
-#include <cstring>
-#include <intrin.h>
 
 extern "C" {
 void sub_bc7c4e0(void*, void*);

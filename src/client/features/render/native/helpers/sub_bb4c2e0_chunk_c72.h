@@ -4,9 +4,6 @@
 // CHUNK 0xbb5dafb..0xbb5db01
 // Unit U-EX7.bb4c2e0.c72 -- sub_bb4c2e0 part 73/101 range 0xbb5dafb..0xbb5db01
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 

@@ -4,7 +4,6 @@
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 #include "client/features/render/native/bgfx/sub_bc7a3d0.h"
 
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -19,9 +18,9 @@ LIFT_FN(sub_bc6e770, "sub_bc6e770", 0xbc6e770, sub_bc6e770, nullptr);
 #endif
 
 // Layout assertions for the dereferenced state bases (offsets/widths proven from the listing).
-static_assert(offsetof(sub_bc6e770_rsp, rowTable) == 0x28, "sub_bc6e770 rsp+0x28 rowTable slot");
-static_assert(offsetof(sub_bc6e770_rsp, indexBase) == 0x30, "sub_bc6e770 rsp+0x30 indexBase slot");
-static_assert(offsetof(sub_bc6e770_rsp, self) == 0x38, "sub_bc6e770 rsp+0x38 self slot");
+static_assert(offsetof(sub_bc6e770_rsp, rowTable) == 0x30, "sub_bc6e770 rsp+0x30 rowTable slot");
+static_assert(offsetof(sub_bc6e770_rsp, indexBase) == 0x38, "sub_bc6e770 rsp+0x38 indexBase slot");
+static_assert(offsetof(sub_bc6e770_rsp, self) == 0x40, "sub_bc6e770 rsp+0x40 self slot");
 static_assert(offsetof(sub_bc6e770_rsp, dest) == 0xd0, "sub_bc6e770 rsp+0xd0 dest");
 static_assert(offsetof(sub_bc6e770_rsp, stride) == 0xd8, "sub_bc6e770 rsp+0xd8 stride");
 static_assert(offsetof(sub_bc6e770_rsp, count2) == 0xe0, "sub_bc6e770 rsp+0xe0 count");
@@ -32,8 +31,10 @@ static_assert(offsetof(sub_bc6e770_rdi, guardFlag) == 0x1e7dad0, "sub_bc6e770 rd
 static_assert(offsetof(sub_bc6e770_r13, cursorByte) == 0x1f, "sub_bc6e770 r13+0x1f cursor byte");
 
 uintptr_t sub_bc6e770(void* self, uint8_t arg_dl, uint16_t* rowTable, uint64_t indexBase,
+                      std::uintptr_t arg5, std::uintptr_t arg6,
+                      std::uintptr_t arg7, std::uintptr_t arg8,
                       uint8_t* dest, uint64_t stride, uint64_t count, uint64_t indexStart) {
-    // x64 working registers, modeled for a faithful lift (same reads/writes/calls in order).
+    // x64 working registers, modeled for a faithful lift (same reads, writes, calls in order).
     uintptr_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, r8 = 0, r9 = 0;
     uintptr_t r12 = 0, r13 = 0, r14 = 0, r15 = 0, rbp = 0;
 
@@ -248,8 +249,7 @@ L_0xbc6e8d5:
 L_0xbc6e8f8:
     // 0xbc6e8f8  inc edx
     // 0xbc6e8fa  and edx,7
-    rdx = (rdx & ~0xFFFFFFFFull) | (uint64_t)((uint32_t)rdx + 1u);
-    rdx = (rdx & ~0xFFFFFFFFull) | (uint64_t)((uint32_t)rdx & 7u);
+    rdx = (uint64_t)(uint32_t)(((uint32_t)rdx + 1u) & 7u);
     goto L_0xbc6e900;
 
     // 0xbc6e900..0xbc6e913: basic block 18
@@ -260,8 +260,8 @@ L_0xbc6e900:
     // 0xbc6e911  jne short 0xBC6E900
     r13 += 0xFFFFFFFFFFFD8000ull;
     r8 = reinterpret_cast<uintptr_t>(reinterpret_cast<sub_bc6e770_r8*>(r8)->nextBlock);
-    rdx = (rdx & ~0xFFFFFFFFull) | (uint64_t)((uint32_t)rdx - 1u);
-    if ((uint32_t)rdx != 0) goto L_0xbc6e900;
+    rdx = rdx - 1;
+    if (rdx != 0) goto L_0xbc6e900;
     goto L_0xbc6e913;
 
     // 0xbc6e913..0xbc6e91f: basic block 19
@@ -313,7 +313,11 @@ L_0xbc6e975:
     // 0xbc6e984  mov r9,[rsp+0x38]    -> indexBase
     // 0xbc6e999  jmp 0xBC6E9A0        -> tail call sub_bc6e9a0 (game code)
     return sub_bc6e9a0(self, static_cast<uintptr_t>(arg_dl),
-        reinterpret_cast<void*>(rowTable), reinterpret_cast<void*>(indexBase));
+        reinterpret_cast<void*>(rowTable), reinterpret_cast<void*>(indexBase),
+        reinterpret_cast<void*>(arg5), reinterpret_cast<void*>(arg6),
+        reinterpret_cast<void*>(arg7), reinterpret_cast<void*>(arg8),
+        reinterpret_cast<void*>(dest), reinterpret_cast<void*>(stride),
+        count, indexStart);
 }
 
 } // namespace native::helpers

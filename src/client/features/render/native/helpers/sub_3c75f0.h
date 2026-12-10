@@ -1,8 +1,6 @@
 #pragma once
 
 #include "client/features/render/native/Lift.h"
-#include <cstddef>
-#include <cstdint>
 
 struct sub_3c75f0Out {
     void* destroy; // +0x00, written at 0x3c7680

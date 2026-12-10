@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -509,6 +507,6 @@ static_assert(sizeof(sub_66c7680_rsp) >= 0x81, "sub_0x66c7680 rsp sizeof lower b
 // Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
 // derivable from static analysis; the first instructions of the prologue are cited.
 // 0x66c7680  push rbp; 0x66c7681  push r15; 0x66c7683  push r14; 0x66c7685  push r13
-void sub_66c7680(void* self, void* input, void* frame, float scale);
+void sub_66c7680(std::uint64_t a1, std::uint64_t a2, std::uint64_t a3, std::uint64_t a5, std::uint64_t a6, float a7);
 
 } // namespace native::helpers

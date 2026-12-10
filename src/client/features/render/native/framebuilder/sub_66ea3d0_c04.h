@@ -9,8 +9,6 @@
 //   [rbp+0x16D4]=f16d4, [rbp+0x16D0]=isMode3, [rbp+0x1688]=f1688, [rbp+0x16B0]=descB8,
 //   [rbp+0xEF0]=passRecord, [rbp+0xF20]=bindingArray, [rbp+0xF2A]=bindingCount,
 //   xmm6-15@rbp+0x16e0
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 // Callee headers (already lifted).

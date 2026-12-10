@@ -2,7 +2,6 @@
 // CHUNK 0x66eba3b..0x66ebc51
 // Unit X4.66ea3d0.c03 -- chunk 3/22 (phase 4: terrain info + kind-keyed vector).
 // Static inline step function; live state in ChunkState_66ea3d0_c03 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c03.h"
 

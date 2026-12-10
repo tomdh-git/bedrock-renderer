@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -79,9 +77,6 @@ static_assert(offsetof(sub_bc5e9f0_rax, f0) == 0x0, "sub_0xbc5e9f0 rax+0x0 field
 static_assert(offsetof(sub_bc5e9f0_rax, f10) == 0x10, "sub_0xbc5e9f0 rax+0x10 field");
 static_assert(sizeof(sub_bc5e9f0_rax) >= 0x20, "sub_0xbc5e9f0 rax sizeof lower bound");
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0xbc5e9f0  push rsi; 0xbc5e9f1  sub rsp,0x20; 0xbc5e9f5  mov rsi,rdx; 0xbc5e9f8  lea rax,[0xF4413C4]
-uintptr_t sub_bc5e9f0(void* self);   // [open] signature placeholder (return type, arg types TBD)
+std::uint8_t sub_bc5e9f0(int index, void* a1, void* a2);
 
 } // namespace native::helpers

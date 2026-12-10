@@ -4,7 +4,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
 
 namespace native::framebuilder {
 namespace {

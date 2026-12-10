@@ -19,9 +19,6 @@ extern "C" void sub_11d1f0(void* rcx, void* rdx, void* r8, void* r9);
 extern "C" void sub_a92470(void* rcx);
 extern "C" void sub_9bc830(void* rcx);
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

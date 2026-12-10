@@ -5,7 +5,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
 
 namespace native {
 namespace {

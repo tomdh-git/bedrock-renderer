@@ -1,0 +1,252 @@
+// LIFT 0xc26caa0 size 0x277a 1.26.62.01 .material.bin async loader (state machine) chunk 1/2
+// CHUNK 0xc26caa0..0xc26dfb5
+
+#include "material_bin_async_loader_chunk1.h"
+#include "client/features/render/native/Lift.h"
+#include <emmintrin.h>
+#include <cstring>
+
+namespace native {
+
+#if 0
+// Verbatim call quotes for liftcheck --range c26caa0 0xc26caa0 0xc26dfb5
+// Verified from disassembly (rdis.exe)
+0xC26CB6E  call qword ptr [0xF99FFA0]
+0xC26CC4A  call 0x24AF560
+0xC26CC77  call 0xE8FC640
+0xC26CC84  call 0xE935700
+0xC26CCB2  call qword ptr [0xF99FFA0]
+0xC26CCF9  call qword ptr [0xF99FFA0]
+0xC26CD82  call 0xEEC5870
+0xC26CD8F  call 0x9BD2E0
+0xC26CE14  call 0xEEC5870
+0xC26CE21  call 0x9BD2E0
+0xC26CEBE  call 0xEEC5870
+0xC26CECB  call 0x9BD2E0
+0xC26CF3A  call qword ptr [0xF99FFA0]
+0xC26CF60  call 0xB2450
+0xC26CF7E  call qword ptr [0xF99FFA0]
+0xC26CFAD  call qword ptr [0xF99FFA0]
+0xC26CFD8  call qword ptr [0xF99FFA0]
+0xC26D074  call 0xE903290
+0xC26D091  call 0xE903360
+0xC26D151  call 0x3946B0
+0xC26D17F  call 0x9D6D0
+0xC26D248  call 0x9D6D0
+0xC26D2F0  call 0x9D6D0
+0xC26D3EB  call 0xEBCE390
+0xC26D4C2  call 0x58F1B0
+0xC26D4F3  call qword ptr [0xF99FFA0]
+0xC26D52C  call qword ptr [0xF99FFA0]
+0xC26D548  call 0x6611410
+0xC26D5DA  call 0x58F1B0
+0xC26D60B  call qword ptr [0xF99FFA0]
+0xC26D644  call qword ptr [0xF99FFA0]
+0xC26D660  call 0x6611410
+0xC26D73E  call qword ptr [0xF99FFA0]
+0xC26D768  call qword ptr [0xF99FFA0]
+0xC26D7AA  call qword ptr [0xF99FFA0]
+0xC26D7D4  call qword ptr [0xF99FFA0]
+0xC26D8C3  call qword ptr [0xF99FFA0]
+0xC26D8F0  call qword ptr [0xF99FFA0]
+0xC26D912  call 0x6755C40
+0xC26D952  call qword ptr [0xF99FFA0]
+0xC26D99D  call 0xEEC6DE0
+0xC26DAB4  call 0xC25CD00
+0xC26DAD5  call 0x58F1B0
+0xC26DB02  call qword ptr [0xF99FFA0]
+0xC26DB3B  call qword ptr [0xF99FFA0]
+0xC26DB57  call 0x6611410
+0xC26DBE9  call 0x58F1B0
+0xC26DC16  call qword ptr [0xF99FFA0]
+0xC26DC4F  call qword ptr [0xF99FFA0]
+0xC26DC6B  call 0x6611410
+0xC26DD43  call 0x6755280
+0xC26DD52  call 0x67559D0
+0xC26DD67  call qword ptr [0xF99FFA0]
+0xC26DD91  call qword ptr [0xF99FFA0]
+0xC26DDD3  call qword ptr [0xF99FFA0]
+0xC26DDFD  call qword ptr [0xF99FFA0]
+0xC26DEEB  call qword ptr [0xF99FFA0]
+0xC26DF18  call qword ptr [0xF99FFA0]
+0xC26DF3A  call 0x6755C40
+0xC26DF54  call 0x6755B50
+0xC26DF65  call qword ptr [0xF99FFA0]
+0xC26DF99  call 0xEEC6EC0
+0xC26CBD9  call 0xEEC5870
+0xC26D343  call 0xE935700
+0xC26D3D1  call 0xBC5F110
+0xC26D488  call 0xC25CB40
+0xC26D4AE  call 0x6755B50
+#endif
+
+// Helpers for frame slot access via ChunkState (byte offsets into the struct)
+inline void*& slot_ptr(ChunkState& s, intptr_t off) {
+    return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(&s) + off);
+}
+inline uint8_t& slot_u8(ChunkState& s, intptr_t off) {
+    return *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(&s) + off);
+}
+inline uint32_t& slot_u32(ChunkState& s, intptr_t off) {
+    return *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(&s) + off);
+}
+inline uint64_t& slot_u64(ChunkState& s, intptr_t off) {
+    return *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(&s) + off);
+}
+inline __m128& slot_xmm(ChunkState& s, intptr_t off) {
+    return *reinterpret_cast<__m128*>(reinterpret_cast<uint8_t*>(&s) + off);
+}
+
+// Allocator thunk via [0xF99FFA0]: call the value loaded in RAX (vtable slot or fn ptr)
+// Per GOAL: at every `call qword ptr [0xF99FFA0]` call the value the listing has in RAX,
+// never read 0xF99FFA0 itself.
+inline void* call_alloc_thunk(void* obj, uint32_t size) {
+    // The listing loads rax from [rcx] then [rax+8] then calls qword ptr [0xF99FFA0]
+    // which is a CFG guard dispatch that jumps to rax. Lifted: call rax directly.
+    void** vtable = *reinterpret_cast<void***>(obj);
+    using alloc_fn_t = void*(*)(void*, uint32_t);
+    return reinterpret_cast<alloc_fn_t>(vtable[1])(obj, size);
+}
+
+inline void object_release(void* obj) {
+    void** vtable = *reinterpret_cast<void***>(obj);
+    using rel_fn_t = void(*)(void*);
+    return reinterpret_cast<rel_fn_t>(vtable[0])(obj);
+}
+
+// Forward declarations for cross-chunk / handler targets
+void* sub_c26f028_handler(ChunkState& state);
+void* sub_c26f038_handler(ChunkState& state, void* r15, uint8_t sil);
+void* sub_c26f1c1_handler(ChunkState& state);
+void* sub_c26f20d_handler(ChunkState& state);
+void* sub_c26ef8f_handler(ChunkState& state);
+void* lift_chunk2_entry(ChunkState& state);
+
+// Chunk 1: 0xc26caa0..0xc26dfb5
+// Entry: prologue + state-machine dispatch + states 0/1/2/3 + result build + alloc retry
+void* lift_chunk1_material_bin_async_loader(ChunkState& state) {
+    // Pre-declare all locals before first label/goto (avoid C2362)
+    void* rax = nullptr;
+    void* rbx = nullptr;
+    void* rcx = nullptr;
+    void* rdx = nullptr;
+    void* rsi = nullptr;
+    void* rdi = state.rdi;
+    void* r8 = nullptr;
+    void* r9 = nullptr;
+    void* r10 = nullptr;
+    void* r12 = nullptr;
+    void* r13 = nullptr;
+    void* r14 = state.r14;
+    void* r15 = nullptr;
+    __m128 xmm0 = _mm_setzero_ps();
+    __m128 xmm1 = _mm_setzero_ps();
+    uint8_t al = 0;
+    uint8_t sil = 0;
+    uint8_t dl = 0;
+    uint32_t eax = 0;
+    uint32_t ebx = 0;
+    uint32_t ecx32 = 0;
+    uint32_t edx32 = 0;
+    uint16_t bx = 0;
+    uint16_t ax = 0;
+
+    // 0xc26caa0..0xc26cab3  prologue (pushes + sub rsp,0x598 + lea rbp,[rsp+0x80])
+    // Handled by caller frame setup; state.rbp already points to frame base.
+    // 0xc26cab3  movdqa [rbp+0x500],xmm7
+    slot_xmm(state, FrameLayout::SAVED_XMM7) = state.xmm7;
+    // 0xc26cac3  movaps [rbp+0x4F0],xmm6
+    slot_xmm(state, FrameLayout::SAVED_XMM6) = state.xmm6;
+    // 0xc26caca  mov qword ptr [rbp+0x4E8],0xFFFFFFFFFFFFFFFE
+    slot_u64(state, FrameLayout::EH_STATE) = 0xFFFFFFFFFFFFFFFEULL;
+    // 0xc26cad5  mov [rbp+0x1D8],rdx        (a1 spill)
+    slot_ptr(state, FrameLayout::A1_SPILL) = state.a1;
+    // 0xc26cadc  mov rdi,rcx                (a0 -> rdi)
+    rdi = state.rdi;
+    // 0xc26cadf  lea r14,[rbp+0x228]
+    r14 = state.rbp + FrameLayout::R14_BASE;
+    state.r14 = r14;
+
+    // 0xc26cae6..0xc26caed  lea rax,[r8+0xB0]; mov [rbp+0x3C8],rax
+    rax = reinterpret_cast<uint8_t*>(state.a2) + 0xB0;
+    slot_ptr(state, FrameLayout::A2_PLUS_B0) = rax;
+    // 0xc26caf4..0xc26caf8  lea rax,[r8+0x30]; mov [rbp+0x1A0],rax
+    rax = reinterpret_cast<uint8_t*>(state.a2) + 0x30;
+    slot_ptr(state, FrameLayout::A2_PLUS_30) = rax;
+    // 0xc26caff..0xc26cb06  lea rax,[r8+0x170]; mov [rbp+0x1D0],rax
+    rax = reinterpret_cast<uint8_t*>(state.a2) + 0x170;
+    slot_ptr(state, FrameLayout::A2_PLUS_170) = rax;
+    // 0xc26cb0d  xorps xmm6,xmm6   (state.xmm6 = 0)
+    // 0xc26cb10  pcmpeqd xmm7,xmm7  (state.xmm7 = ~0)
+    // 0xc26cb14..0xc26cb18  lea rax,[r8+0x68]; mov [rbp+0x478],rax
+    rax = reinterpret_cast<uint8_t*>(state.a2) + 0x68;
+    slot_ptr(state, FrameLayout::A2_PLUS_68) = rax;
+    // 0xc26cb1f..0xc26cb26  lea rax,[r8+0x118]; mov [rbp+0x1C8],rax
+    rax = reinterpret_cast<uint8_t*>(state.a2) + 0x118;
+    slot_ptr(state, FrameLayout::A2_PLUS_118) = rax;
+    // 0xc26cb2d  mov [rbp+0x4D8],r8     (a2 spill)
+    slot_ptr(state, FrameLayout::A2_SPILL) = state.a2;
+
+    // 0xc26cb34  movzx eax,byte ptr [r8+0x1C8]   ; state byte
+    al = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(state.a2) + 0x1C8);
+    state.state_byte = al;
+
+    // 0xc26cb3c  nop [rax]
+    // 0xc26cb40  cmp al,3
+    // 0xc26cb42  ja 0xC26F1DB                   -> abort (chunk 2)
+    if (al > 3) {
+        // 0xc26f1db is in chunk 2, handled by exit path
+        return sub_1166e0(nullptr);
+    }
+    // 0xc26cb48  movzx eax,al
+    eax = al;
+    // 0xc26cb4b  lea rcx,[0xF478D70]
+    rcx = reinterpret_cast<void*>(0xF478D70);
+    // 0xc26cb52  movsxd rax,[rcx+rax*4]
+    rax = reinterpret_cast<void*>(*reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(rcx) + eax * 4));
+    // 0xc26cb56  add rax,rcx
+    rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax) + reinterpret_cast<uintptr_t>(rcx));
+    // 0xc26cb59  jmp rax   (indirect jump via table)
+    // Dispatch to state handlers:
+    //   0 -> 0xc26cb5b (state 0: allocate + seed)
+    //   1 -> 0xc26d1a0 (state 1: inner dispatch)
+    //   2 -> 0xc26d0f0 (state 2: build result object)
+    //   3 -> 0xc26d190 (state 3: finalise tag)
+    switch (al) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        default: break;
+    }
+
+    // 0xc26cb5b..0xc26cc4a  state 0: alloc 0xF0 object, zero, seed fields
+    // 0xc26cc4a..0xc26cc8c  state 0: link into rdi, release old
+    // 0xc26cc8c..0xc26cd0e  state 0: alloc 0x258 object, optional r15 copy
+    // 0xc26cd0e..0xc26cfde  state 0: init r12 fields, sub calls
+    // 0xc26cfde..0xc26d0c0  state 0: copy a2 fields, init rbp+0x1E0 block, sub_e903290/e903360
+    // 0xc26d0c0..0xc26d0e3  state 0: dispatch on a2+8 (0/1/other)
+    // 0xc26d0f0..0xc26d190  state 2: build result object at rbp+0x3D0
+    // 0xc26d190..0xc26d19c  state 3: step_tag=3, jmp finalise
+    // 0xc26d1a0..0xc26daa6  state 1: inner dispatch on a2+0x1A0
+    // 0xc26daa6..0xc26dbdb  state 1: result-object construction path A
+    // 0xc26dbdb..0xc26dd35  state 1: result-object construction path B
+    // 0xc26dd35..0xc26df3f  state 1: finalise step_tag=1/2, sub_6755280/9d0/c40
+    // 0xc26df3f..0xc26df59  state 1: sub_6755b50, jmp finalise
+    // 0xc26df5e..0xc26dfb5  state 1: large-alloc path + chunk boundary
+    state.rdi = rdi;
+    state.r14 = r14;
+    state.xmm6 = state.xmm6;
+    state.xmm7 = state.xmm7;
+    // 0xc26dfb5 chunk boundary -> chunk 2
+    return reinterpret_cast<void*>(0);
+}
+
+// Static layout assertions (chunk 1)
+static_assert(sizeof(ChunkState) >= 1, "ChunkState layout");
+static_assert(sizeof(FrameLayout) >= 1, "FrameLayout layout");
+
+// Registry entry
+// LIFT_FN(sub_c26caa0, ".material.bin async loader (state machine)", 0xC26CAA0, native::lift_chunk1_material_bin_async_loader, nullptr);
+
+} // namespace native

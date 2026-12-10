@@ -9,11 +9,6 @@
 // calls, the render group record and its variant payload, then the per-element
 // cleanup and the matrix-storage free that returns control to chunk 5's loop.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <atomic>
-#include <emmintrin.h>
 
 namespace native {
 

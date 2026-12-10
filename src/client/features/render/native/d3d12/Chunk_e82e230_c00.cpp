@@ -7,9 +7,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/Chunk_e82e230_c00.h"
 
-#include <atomic>
-#include <cstdint>
-#include <cstring>
 
 // Verbatim quotes from the chunk range 0xe82e230..0xe82fa30 (first, every call, last).
 // Checked by tools/sigs/verify_oc.py and tools/sigs/liftcheck.py --range.

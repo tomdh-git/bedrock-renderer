@@ -8,8 +8,6 @@
 //                          convergence, cold region: alloc failures, TLS guards, terminate)
 
 #include "client/features/render/native/framebuilder/sub_668f080.h"
-#include <intrin.h>
-#include <cstring>
 
 namespace native {
 namespace framebuilder {

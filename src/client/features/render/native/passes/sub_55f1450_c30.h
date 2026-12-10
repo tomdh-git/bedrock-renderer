@@ -3,8 +3,6 @@
 // Chunk 30/54: range [0x561d4a4, 0x561ec1a).
 // Frame: prologue 0x55f1450 push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x3398 + lea rbp,[rsp+0x80]; 0x3398-byte frame below entry rsp.
 // rbp = rsp + 0x80; every stack slot in this chunk is addressed through rbp.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

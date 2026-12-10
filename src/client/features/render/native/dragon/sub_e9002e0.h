@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 
 #include "client/features/render/native/helpers/sub_2791b0.h"
 #include "client/features/render/native/helpers/sub_c25a540.h"

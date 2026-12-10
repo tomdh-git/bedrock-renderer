@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace framebuilder {

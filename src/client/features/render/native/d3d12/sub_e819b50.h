@@ -12,8 +12,6 @@
 //   [rsp+0x78]  qword stack cookie (^ __security_cookie)
 //   [rsp+0x80..0x8F]  xmm6 save slot (16 bytes)
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::d3d12 {
 

@@ -8,9 +8,6 @@
 #include "client/features/render/native/helpers/sub_6762270.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 extern "C" void sub_1770a70(void*, void*);
 extern "C" void sub_1ef6f90(void*, void*);
@@ -19,7 +16,6 @@ extern "C" void sub_e869ff0(void*, void*);
 extern "C" void sub_6760710(void*, void*, void*);
 extern "C" void sub_6760a80(void*, void*);
 extern "C" void sub_678d690(void*);
-#include <intrin.h>
 
 namespace native::helpers {
 

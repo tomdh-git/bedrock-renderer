@@ -5,8 +5,6 @@
 //  - VecHdr {start, pad, end} at 0x558+0x40k for k = 0..22 (last at 0xAD8; end at +0x10),
 //  - ListContainer* (heap {head, tail}) at 0x588+0x40k for k = 0..21 (last at 0xAC8).
 // All offsets below are instruction-proven ([V]); static_assert guards byte-identical layout.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

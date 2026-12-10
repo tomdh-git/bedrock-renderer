@@ -2,9 +2,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0
 // CHUNK 0xbb5db8b..0xbb5db91  (unit U-EX7.bb4c2e0.c96, sub_bb4c2e0 part 97/101)
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 #include "client/features/render/native/Lift.h"
 

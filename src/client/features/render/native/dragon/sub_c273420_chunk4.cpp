@@ -8,7 +8,6 @@
 // state.resume_rva and return to the assembler; every in-chunk branch is a goto.
 
 #include "sub_c273420_chunk4.h"
-#include <intrin.h>
 
 #if 0
 // Verbatim call quotes for liftcheck --range 0xc273420 0xc278ff7 0xc27a772

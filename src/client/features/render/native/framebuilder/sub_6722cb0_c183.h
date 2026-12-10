@@ -2,8 +2,6 @@
 // Layout constants for sub_6722cb0 "RenderChunkFogAlpha" (draw-builder, framebuilder), range [0x6722cb0, 0x672a464), size 0x77b4.
 // Frame: eight pushes (rbp,r15,r14,r13,r12,rsi,rdi,rbx) + sub rsp,0x958 + lea rbp,[rsp+0x80]; 0x998-byte frame below entry rsp.
 // Stack slots referenced: [rbp-0xc0 .. rbp+0x970].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

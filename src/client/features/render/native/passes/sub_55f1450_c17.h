@@ -2,7 +2,6 @@
 // CHUNK 0x560a783..0x560bf32
 #pragma once
 
-#include <cstdint>
 
 namespace native {
 namespace passes {

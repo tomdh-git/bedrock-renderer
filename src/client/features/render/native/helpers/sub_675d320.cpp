@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_675d320.h"
 
-#include <cstddef>
-#include <cstdint>
 
 #if defined(_MSC_VER)
 #define LIFT_TRAP() __assume(0)

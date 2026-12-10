@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <emmintrin.h>
 
 // Layout constants for sub_bb6b350 chunk c02 frame offsets
 namespace sub_bb6b350_chunk_c02_layout {

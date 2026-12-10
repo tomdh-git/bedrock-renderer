@@ -3,9 +3,6 @@
 // Unit U-EX7.68b9bf0.c00 -- Minecraft Windows 1.26.62.01.
 // Full function marker (written in the .cpp): // LIFT 0x68b9bf0 size 0x1b0b 1.26.62.01 sub_68b9bf0
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native::helpers {
 

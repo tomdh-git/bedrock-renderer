@@ -2,9 +2,6 @@
 // CHUNK 0x665c0b2..0x665d8b2
 // Unit U-EX4.66560f0.c04 -- common tail 4: shared_ptr cleanup loops, block free, epilogue
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 #if defined(_MSC_VER)
 #include <intrin.h>
 #endif

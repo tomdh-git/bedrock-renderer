@@ -1,9 +1,6 @@
 // LIFT 0xc288990 size 0x1f82 1.26.62.01 per-frame loader tracked-list merge (from endFrame) - chunk 2/2
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 // Data slot RVAs (accessed via native::gameData)
 static constexpr std::uintptr_t kDataSlot_1233E1A8 = 0x1233E1A8; // allocator object

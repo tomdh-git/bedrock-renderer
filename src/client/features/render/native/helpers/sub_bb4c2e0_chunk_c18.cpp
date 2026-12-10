@@ -1,6 +1,4 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c18 (0xbb51230..0xbb5123c)
-#include <cstddef>
-#include <cstdint>
 
 struct ChunkState_bb4c2e0_c18 {
     std::uintptr_t rdi;

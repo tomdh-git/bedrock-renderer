@@ -2,8 +2,6 @@
 // Unit U-EX7.bbbfc50.c03 -- sub_bbbfc50, 1.26.62.01
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/helpers/sub_bbbfc50_chunk_c01.h"
 

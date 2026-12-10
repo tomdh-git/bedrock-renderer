@@ -1,8 +1,6 @@
 // LIFT 0xe8143c0 size 0x2e1 1.26.62.01 RendererContextD3D12::createTexture
 
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::d3d12 {
 

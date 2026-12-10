@@ -2,11 +2,6 @@
 // CHUNK 0x6624ab0..0x66262b0
 #include "client/features/render/native/framebuilder/sub_66232b0_c01.h"
 
-#include <cmath>
-#include <cstring>
-#include <cstdint>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

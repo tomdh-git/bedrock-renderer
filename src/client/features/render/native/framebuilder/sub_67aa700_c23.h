@@ -2,8 +2,6 @@
 // LIFT 0x67aa700 size 0x2cae 1.26.62.01 RenderChunkFogAlpha draw-builder
 // CHUNK 0x67ac72f..0x67ac75c
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

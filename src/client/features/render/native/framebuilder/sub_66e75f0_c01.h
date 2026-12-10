@@ -2,9 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 

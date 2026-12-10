@@ -5,11 +5,6 @@
 #include "client/features/render/native/helpers/sub_a77be0.h"
 #include "client/features/render/native/helpers/sub_1771500.h"
 
-#include <cstdint>
-#include <cstring>
-#include <atomic>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void* sub_eec6e70(void*, void*);
 extern "C" std::size_t sub_eec7570(const char*);

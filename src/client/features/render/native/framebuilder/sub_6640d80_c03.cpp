@@ -22,21 +22,10 @@ static Boundary<void> sub_1166e0("sub_1166e0");
 static Boundary<void> sub_75b60("sub_75b60");
 static Boundary<void> sub_75740("sub_75740");
 
-static_assert(sizeof(ChunkState_6640d80_c03) == 0x10, "ChunkState_6640d80_c03 size mismatch");
-
-// 0x6644d1c..0x6644d9a : default-case cold block of the switch at 0x6640dc4
-// (movzx eax,[rdx+8]; cmp rax,7; ja 0x6644D1C). The block is a contiguous run of
-// MSVC STL throw helpers; each helper is noreturn and the compiler placed the cold
-// blocks back to back, so the instructions after the first call are never reached at
-// run time. The translation keeps every call and every nop in the original order and
-// ends with the original int3 trap.
-//   Live-in: rcx = this (framebuilder context), rdx = light group descriptor.
-//   No memory read, no memory write, no stack access in the range.
-//   First instruction of the range: 0x6644d1c  call 0x1166E0
-//   Last instruction of the range:  0x6644d99  int3
-[[noreturn]] static inline void sub_6640d80_chunk_c03(ChunkState_6640d80_c03& s) {
-    const uintptr_t this_ptr = s.this_ptr;
-    const uintptr_t desc = s.desc;
+[[noreturn]]
+void step_c03(UnifiedState& s) {
+    const uintptr_t this_ptr = s.rcx;
+    const uintptr_t desc = s.rdx;
     (void)this_ptr;
     (void)desc;
 
@@ -190,11 +179,6 @@ static_assert(sizeof(ChunkState_6640d80_c03) == 0x10, "ChunkState_6640d80_c03 si
 
 } // namespace framebuilder
 } // namespace native
-
-// Registry entry for the assembled function (LIFT_FN, docs/RENDER_NATIVE_SPEC.md section 1 item 4).
-// Full body = chunks c00..c03; this unit provides chunk c03 (0x6644d1c..0x6644d9a).
-// Footprint = nullptr until the assembled function's writes are enumerated.
-LIFT_FN(sub_6640d80, "sub_6640d80", 0x6640d80, native::framebuilder::sub_6640d80, nullptr);
 
 #if 0
 // Verbatim call quotes for liftcheck (range 0x6644d1c..0x6644d9a).

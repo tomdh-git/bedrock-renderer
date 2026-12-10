@@ -1,17 +1,8 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
-// Typed state layout(s) for sub_66400a0, reverse-engineered from the disassembly
-// of [0x66400a0, 0x66408a1), Minecraft Windows 1.26.62.01. [proven] offsets/widths/signedness
-// come straight from the instruction operands; field NAMES and MEANINGS are [open].
-// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
-// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
-
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct BgfxFrameBuilder {
     std::uint64_t vtable_ptr;   // +0x00: std::uint64_t R  (R/W cited: 0x6640109:R)
@@ -20,15 +11,12 @@ struct BgfxFrameBuilder {
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct OutputXmm {
     std::uint64_t f0[2];   // +0x00: std::uint64_t[2] R/W  (R/W cited: 0x6640780:W, 0x66407f6:R)
 };
 #pragma pack(pop)
 
-// Struct for base register r9 (dereferenced in this function) [proven base, [open] name/meaning]
-// Layout matches the original f0/f10/f20... field array exactly for offsetof compatibility.
 #pragma pack(push, 1)
 struct TransactionObject {
     std::uint64_t vtable_ptr_0[2];   // +0x00: vtable_ptr at [0], refcount at [1] (overlays +0x08)
@@ -59,7 +47,6 @@ struct TransactionObject {
 };
 #pragma pack(pop)
 
-// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct R12Context {
     std::uint8_t pad0x00[0x1];   // +0x00..+0x00 padding (no observed access)
@@ -69,50 +56,64 @@ struct R12Context {
 };
 #pragma pack(pop)
 
-// 0x30-byte refcounted object allocated at 0x66401c3 (first allocation in txn path)
 #pragma pack(push, 1)
 struct Ref30 {
     std::uint64_t vtable_ptr;      // +0x00
-    std::uint64_t refcount_08;     // +0x08: initialized to 0x100000001
-    std::uint64_t data_10[2];      // +0x10: zeroed (16 bytes)
+    std::uint32_t refcount_08;     // +0x08: initialized to 0x100000001 (low dword)
+    std::uint32_t refcount_0c;     // +0x0C: refcount (lock inc/dec)
+    std::uint8_t data_10[0x0F];    // +0x10: zeroed (15 bytes)
     std::uint32_t dword_1f;        // +0x1F: set to 0
-    // Total 0x24 bytes accessed, allocation is 0x30
+    std::uint8_t pad0x23[0x5];     // +0x23..+0x27
+    void* ptr_28;                  // +0x28: RefA8 pointer
 };
 #pragma pack(pop)
 
-// 0xA8-byte object allocated at 0x6640224
 #pragma pack(push, 1)
 struct RefA8 {
     std::uint16_t word_00;         // +0x00: 0xFFFF
     std::uint8_t pad0x02[0x6];     // +0x02..+0x07
     std::uint64_t qword_08;        // +0x08: 0
-    std::uint64_t qword_0f;        // +0x0F: 0
+    std::uint8_t pad0x10[0x8];     // +0x10..+0x17
     std::uint32_t dword_18;        // +0x18: 1
     std::uint32_t dword_1c;        // +0x1C: 1
     std::uint64_t data_20[2];      // +0x20: zeroed
     std::uint64_t qword_30;        // +0x30: 0
     std::uint64_t qword_38;        // +0x38: 0xF
     std::uint32_t dword_40;        // +0x40: 0
+    std::uint8_t pad0x44[0x1];     // +0x44
     std::uint8_t byte_45;          // +0x45: 0
     std::uint8_t pad0x46[0x22];    // +0x46..+0x67
     std::uint8_t byte_68;          // +0x68: 0
+    std::uint8_t pad0x69[0x7];     // +0x69..+0x6f
     std::uint64_t data_70[2];      // +0x70: zeroed
+    std::uint64_t qword_80;        // +0x80: unique id
+    std::uint8_t pad0x88[0x8];     // +0x88..+0x8f
+    std::uint64_t data_90[2];      // +0x90: zeroed
     std::uint32_t dword_a0;        // +0xA0: 0xFFFFFFFF
     // Total 0xA4 bytes accessed, allocation is 0xA8
 };
 #pragma pack(pop)
 
-// 0xB0-byte object allocated at 0x6640314
 #pragma pack(push, 1)
 struct ObjB0 {
     std::uint64_t vtable_ptr;      // +0x00: set to F2BED00 or similar
     std::uint64_t qword_08;        // +0x08: pointer
     std::uint64_t qword_10;        // +0x10: pointer
-    std::uint8_t pad0x18[0xA8 - 0x18]; // rest
+    std::uint8_t pad0x18[0x40];    // +0x18..+0x57
+    std::uint8_t byte_58;          // +0x58
+    std::uint8_t pad0x59[0x7];     // +0x59..+0x5f
+    std::uint64_t data_60[2];      // +0x60: xmm
+    std::uint64_t qword_70;        // +0x70
+    std::uint64_t data_78[2];      // +0x78: xmm
+    std::uint64_t data_88[2];      // +0x88: xmm
+    std::uint32_t dword_98;        // +0x98
+    std::uint16_t word_9c;         // +0x9C
+    std::uint8_t pad0x9e[0x2];     // +0x9e..+0x9f
+    std::uint64_t qword_a0;        // +0xA0
+    void* ptr_a8;                  // +0xA8
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct StackFrame {
     std::uint64_t local_0[2];      // +0x00
@@ -150,7 +151,6 @@ struct StackFrame {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct RspFrame {
     std::uint8_t pad0x00[0x20];
@@ -188,25 +188,41 @@ static_assert(sizeof(TransactionObject) >= 0x619, "sub_0x66400a0 r9 sizeof lower
 
 static_assert(offsetof(Ref30, vtable_ptr) == 0x0, "sub_0x66400a0 Ref30+0x0 field");
 static_assert(offsetof(Ref30, refcount_08) == 0x8, "sub_0x66400a0 Ref30+0x8 field");
+static_assert(offsetof(Ref30, refcount_0c) == 0xC, "sub_0x66400a0 Ref30+0xC field");
 static_assert(offsetof(Ref30, data_10) == 0x10, "sub_0x66400a0 Ref30+0x10 field");
-static_assert(sizeof(Ref30) >= 0x24, "sub_0x66400a0 Ref30 sizeof lower bound");
+static_assert(offsetof(Ref30, dword_1f) == 0x1F, "sub_0x66400a0 Ref30+0x1F field");
+static_assert(offsetof(Ref30, ptr_28) == 0x28, "sub_0x66400a0 Ref30+0x28 field");
+static_assert(sizeof(Ref30) >= 0x30, "sub_0x66400a0 Ref30 sizeof lower bound");
 
 static_assert(offsetof(RefA8, word_00) == 0x0, "sub_0x66400a0 RefA8+0x0 field");
 static_assert(offsetof(RefA8, qword_08) == 0x8, "sub_0x66400a0 RefA8+0x8 field");
-// (removed)
 static_assert(offsetof(RefA8, dword_18) == 0x18, "sub_0x66400a0 RefA8+0x18 field");
 static_assert(offsetof(RefA8, dword_1c) == 0x1c, "sub_0x66400a0 RefA8+0x1c field");
 static_assert(offsetof(RefA8, data_20) == 0x20, "sub_0x66400a0 RefA8+0x20 field");
 static_assert(offsetof(RefA8, qword_30) == 0x30, "sub_0x66400a0 RefA8+0x30 field");
 static_assert(offsetof(RefA8, qword_38) == 0x38, "sub_0x66400a0 RefA8+0x38 field");
 static_assert(offsetof(RefA8, dword_40) == 0x40, "sub_0x66400a0 RefA8+0x40 field");
-// (removed)
-// (removed)
+static_assert(offsetof(RefA8, byte_45) == 0x45, "sub_0x66400a0 RefA8+0x45 field");
+static_assert(offsetof(RefA8, byte_68) == 0x68, "sub_0x66400a0 RefA8+0x68 field");
+static_assert(offsetof(RefA8, data_70) == 0x70, "sub_0x66400a0 RefA8+0x70 field");
+static_assert(offsetof(RefA8, qword_80) == 0x80, "sub_0x66400a0 RefA8+0x80 field");
+static_assert(offsetof(RefA8, data_90) == 0x90, "sub_0x66400a0 RefA8+0x90 field");
+static_assert(offsetof(RefA8, dword_a0) == 0xa0, "sub_0x66400a0 RefA8+0xa0 field");
+static_assert(sizeof(RefA8) >= 0xa4, "sub_0x66400a0 RefA8 sizeof lower bound");
 
 static_assert(offsetof(ObjB0, vtable_ptr) == 0x0, "sub_0x66400a0 ObjB0+0x0 field");
 static_assert(offsetof(ObjB0, qword_08) == 0x8, "sub_0x66400a0 ObjB0+0x8 field");
 static_assert(offsetof(ObjB0, qword_10) == 0x10, "sub_0x66400a0 ObjB0+0x10 field");
-static_assert(sizeof(ObjB0) >= 0x18, "sub_0x66400a0 ObjB0 sizeof lower bound");
+static_assert(offsetof(ObjB0, byte_58) == 0x58, "sub_0x66400a0 ObjB0+0x58 field");
+static_assert(offsetof(ObjB0, data_60) == 0x60, "sub_0x66400a0 ObjB0+0x60 field");
+static_assert(offsetof(ObjB0, qword_70) == 0x70, "sub_0x66400a0 ObjB0+0x70 field");
+static_assert(offsetof(ObjB0, data_78) == 0x78, "sub_0x66400a0 ObjB0+0x78 field");
+static_assert(offsetof(ObjB0, data_88) == 0x88, "sub_0x66400a0 ObjB0+0x88 field");
+static_assert(offsetof(ObjB0, dword_98) == 0x98, "sub_0x66400a0 ObjB0+0x98 field");
+static_assert(offsetof(ObjB0, word_9c) == 0x9c, "sub_0x66400a0 ObjB0+0x9c field");
+static_assert(offsetof(ObjB0, qword_a0) == 0xa0, "sub_0x66400a0 ObjB0+0xa0 field");
+static_assert(offsetof(ObjB0, ptr_a8) == 0xa8, "sub_0x66400a0 ObjB0+0xa8 field");
+static_assert(sizeof(ObjB0) >= 0xb0, "sub_0x66400a0 ObjB0 sizeof lower bound");
 
 static_assert(offsetof(StackFrame, local_0) == 0x0, "sub_0x66400a0 rbp+0x0 field");
 static_assert(offsetof(StackFrame, local_10) == 0x10, "sub_0x66400a0 rbp+0x10 field");

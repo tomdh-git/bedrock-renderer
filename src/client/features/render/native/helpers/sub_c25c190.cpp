@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c25c190.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -98,13 +95,13 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     vtable_addr = reinterpret_cast<void*>(native::imageBase() + 0xF478640);
     out_ptr = &vtable_addr;
     sub_c25c5c0(self, out_ptr);
-    if (out_ptr == nullptr) {
-        goto L_0xc25c1ea;
-    }
-    if (out_ptr != &vtable_addr) {
-        goto L_0xc25c1d3;
-    } else {
-        goto L_0xc25c1ea;
+    // rcx = [rbp-8] = out_ptr (&vtable_addr, always non-null)
+    // cmp rcx, rax(&slot) -> equal -> setne dl -> dl = 0
+    // Destructor is always called (the je is never taken).
+    {
+        VTableSlots* vtable = reinterpret_cast<VTableSlots*>(*out_ptr);
+        void (*destructor)(void*) = reinterpret_cast<void(*)(void*)>(vtable->slot4);
+        destructor(out_ptr);
     }
 
     // 0xc25c1d3..0xc25c1ea: basic block 2
@@ -149,7 +146,7 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // -> if fallthrough goto L_0xc25c20f
     L_0xc25c1fa:;
     sub_8f1fa0(resource_138);
-    sub_e935700(resource_138, 0x3D0, nullptr, nullptr);
+    native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(resource_138), 0x3D0);
 
     // 0xc25c20f..0xc25c220: basic block 6
     // 0xc25c20f  mov rdi,[rsi+0x128]
@@ -169,10 +166,9 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     L_0xc25c220:;
     while (resource_128 != nullptr) {
         RefCountedBase* sub_obj = reinterpret_cast<RefCountedBase*>(resource_128->sub_at_10);
-        if (!sub_c260f60(sub_obj)) {
+        if (sub_c260f60(sub_obj)) {
             break;
         }
-        resource_128 = self->resource_128;
     }
 
     // 0xc25c22e..0xc25c23a: basic block 8
@@ -208,7 +204,7 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // -> if fallthrough goto L_0xc25c258
     L_0xc25c243:;
     sub_8f1fa0(sub_obj_128);
-    sub_e935700(sub_obj_128, 0x3D0, nullptr, nullptr);
+    native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(sub_obj_128), 0x3D0);
 
     // 0xc25c258..0xc25c265: basic block 11
     // 0xc25c258  mov edx,0x20
@@ -216,7 +212,7 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // 0xc25c260  call 0xE935700
     // -> if fallthrough goto L_0xc25c265
     L_0xc25c258:;
-    sub_e935700(resource_128, 0x20, nullptr, nullptr);
+    native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(resource_128), 0x20);
 
     // 0xc25c265..0xc25c270: basic block 12
     // 0xc25c265  mov rdi,[rsi+0x118]
@@ -236,10 +232,9 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     L_0xc25c270:;
     while (resource_118 != nullptr) {
         RefCountedBase* sub_obj = reinterpret_cast<RefCountedBase*>(resource_118->sub_at_10);
-        if (!sub_c260f60(sub_obj)) {
+        if (sub_c260f60(sub_obj)) {
             break;
         }
-        resource_118 = self->resource_118;
     }
 
     // 0xc25c27e..0xc25c28a: basic block 14
@@ -275,7 +270,7 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // -> if fallthrough goto L_0xc25c2a8
     L_0xc25c293:;
     sub_8f1fa0(sub_obj_118);
-    sub_e935700(sub_obj_118, 0x3D0, nullptr, nullptr);
+    native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(sub_obj_118), 0x3D0);
 
     // 0xc25c2a8..0xc25c2b5: basic block 17
     // 0xc25c2a8  mov edx,0x20
@@ -283,7 +278,7 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // 0xc25c2b0  call 0xE935700
     // -> if fallthrough goto L_0xc25c2b5
     L_0xc25c2a8:;
-    sub_e935700(resource_118, 0x20, nullptr, nullptr);
+    native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(resource_118), 0x20);
 
     // 0xc25c2b5..0xc25c2d9: basic block 18
     // 0xc25c2b5  lea rax,[0xF08F0E8]
@@ -848,10 +843,10 @@ uintptr_t sub_c25c190(BgfxFrameBuilder* self) {
     // -> if fallthrough goto L_0xc25c515
     L_0xc25c4fe:;
     {
-        BgfxFrameBuilder* cleanup_self = reinterpret_cast<BgfxFrameBuilder*>(reinterpret_cast<uintptr_t>(self) + 0x18);
-        sub_e935700(cleanup_self, diff, nullptr, nullptr);
-        *reinterpret_cast<__m128i*>(&cleanup_self->field_18) = _mm_setzero_si128();
-        cleanup_self->field_10 = 0;
+        uint8_t* cleanup_self = reinterpret_cast<uint8_t*>(self) + 0x18;
+        native::Boundary<void, std::uint64_t, std::uint64_t>{"sub_0xe935700"}(reinterpret_cast<std::uint64_t>(cleanup_self), diff);
+        *reinterpret_cast<__m128i*>(cleanup_self) = _mm_setzero_si128();
+        *reinterpret_cast<std::uint64_t*>(cleanup_self + 0x10) = 0;
     }
 
     // 0xc25c515..0xc25c51e: basic block 60

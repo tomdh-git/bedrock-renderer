@@ -2,14 +2,40 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb43a90.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
-LIFT_FN(sub_bb43a90, "sub_bb43a90", 0xbb43a90, sub_bb43a90, nullptr);
+static_assert(offsetof(sub_bb43a90_state, f_e8) == 0xE8, "sub_0xbb43a90 state+0xE8 field");
+static_assert(offsetof(sub_bb43a90_state, f214) == 0x214, "sub_0xbb43a90 state+0x214 field");
+static_assert(offsetof(sub_bb43a90_state, f216) == 0x216, "sub_0xbb43a90 state+0x216 field");
+static_assert(offsetof(sub_bb43a90_state, f218) == 0x218, "sub_0xbb43a90 state+0x218 field");
+static_assert(offsetof(sub_bb43a90_state, f21C) == 0x21C, "sub_0xbb43a90 state+0x21C field");
+static_assert(offsetof(sub_bb43a90_state, f220) == 0x220, "sub_0xbb43a90 state+0x220 field");
+static_assert(offsetof(sub_bb43a90_state, f224) == 0x224, "sub_0xbb43a90 state+0x224 field");
+static_assert(offsetof(sub_bb43a90_state, f228) == 0x228, "sub_0xbb43a90 state+0x228 field");
+static_assert(offsetof(sub_bb43a90_state, f230) == 0x230, "sub_0xbb43a90 state+0x230 field");
+static_assert(offsetof(sub_bb43a90_state, f238) == 0x238, "sub_0xbb43a90 state+0x238 field");
+static_assert(offsetof(sub_bb43a90_state, f240) == 0x240, "sub_0xbb43a90 state+0x240 field");
+static_assert(offsetof(sub_bb43a90_state, f248) == 0x248, "sub_0xbb43a90 state+0x248 field");
+static_assert(offsetof(sub_bb43a90_state, f250) == 0x250, "sub_0xbb43a90 state+0x250 field");
+static_assert(offsetof(sub_bb43a90_state, f258) == 0x258, "sub_0xbb43a90 state+0x258 field");
+static_assert(offsetof(sub_bb43a90_state, f290) == 0x290, "sub_0xbb43a90 state+0x290 field");
+static_assert(offsetof(sub_bb43a90_state, f298) == 0x298, "sub_0xbb43a90 state+0x298 field");
+static_assert(offsetof(sub_bb43a90_state, f29C) == 0x29C, "sub_0xbb43a90 state+0x29C field");
+static_assert(offsetof(sub_bb43a90_state, f2A0) == 0x2A0, "sub_0xbb43a90 state+0x2A0 field");
+static_assert(offsetof(sub_bb43a90_state, f2A8) == 0x2A8, "sub_0xbb43a90 state+0x2A8 field");
+static_assert(offsetof(sub_bb43a90_state, f2B0) == 0x2B0, "sub_0xbb43a90 state+0x2B0 field");
+static_assert(offsetof(sub_bb43a90_state, f2B8) == 0x2B8, "sub_0xbb43a90 state+0x2B8 field");
+static_assert(offsetof(sub_bb43a90_state, f2C0) == 0x2C0, "sub_0xbb43a90 state+0x2C0 field");
+static_assert(offsetof(sub_bb43a90_state, f2C8) == 0x2C8, "sub_0xbb43a90 state+0x2C8 field");
+static_assert(offsetof(sub_bb43a90_state, f2D0) == 0x2D0, "sub_0xbb43a90 state+0x2D0 field");
+static_assert(offsetof(sub_bb43a90_state, f2D8) == 0x2D8, "sub_0xbb43a90 state+0x2D8 field");
+static_assert(offsetof(sub_bb43a90_state, f2DC) == 0x2DC, "sub_0xbb43a90 state+0x2DC field");
+static_assert(offsetof(sub_bb43a90_state, f2E0) == 0x2E0, "sub_0xbb43a90 state+0x2E0 field");
+static_assert(offsetof(sub_bb43a90_state, f2E8) == 0x2E8, "sub_0xbb43a90 state+0x2E8 field");
+static_assert(offsetof(sub_bb43a90_state, f350) == 0x350, "sub_0xbb43a90 state+0x350 field");
+static_assert(offsetof(sub_bb43a90_state, f358) == 0x358, "sub_0xbb43a90 state+0x358 field");
+static_assert(sizeof(sub_bb43a90_state) >= 0x368, "sub_0xbb43a90 state sizeof lower bound");
 
 // Verbatim call instructions from the disassembly of [0xbb43a90, 0xbb44dbb) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -70,11 +96,6 @@ LIFT_FN(sub_bb43a90, "sub_bb43a90", 0xbb43a90, sub_bb43a90, nullptr);
 // Each `call qword ptr [0xF99FFA0]` in the listing dispatches through the compiler's guard slot.
 // The listing first loads the real function pointer (a vtable slot) into RAX and the object into
 // RCX, then calls it. We call that recovered function pointer directly and never read 0xF99FFA0.
-static inline void* vt_call_slot1(void* obj, std::uint64_t edx) {
-    void* const vt = *reinterpret_cast<void**>(obj);
-    void* const fn = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(vt) + 8);
-    return reinterpret_cast<void* (*)(void*, std::uint64_t, std::uint64_t)>(fn)(obj, edx, 0);
-}
 
 // FNV-1a 64-bit over len bytes at s; returns the final hash. Matches the three hash paths
 // (Color0/Color1/Color2) exactly: offset basis 0xCBF29CE484222325, prime 0x100000001B3.
@@ -84,6 +105,7 @@ static inline std::uint64_t fnv1a_64(std::uint64_t hash, const std::uint8_t* s, 
         hash *= mul; hash ^= *s++; hash *= mul; hash ^= *s++;
         hash *= mul; hash ^= *s++; hash *= mul; hash ^= *s++;
         hash *= mul; hash ^= *s++; hash *= mul; hash ^= *s++;
+        len -= 8;
     }
     if (len != 0) {
         std::uint64_t i = 0;
@@ -92,13 +114,26 @@ static inline std::uint64_t fnv1a_64(std::uint64_t hash, const std::uint8_t* s, 
     return hash;
 }
 
-void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32_t a4) {
-    sub_bb43a90_state st{};
+
+
+void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, std::uint32_t r9_arg) {
+    struct alignas(16) stack_frame {
+        std::uint8_t scratch[0x50];
+        sub_bb43a90_state state;
+    } frame;
+    sub_bb43a90_state& st = frame.state;
+    std::uint8_t* const temp_state = reinterpret_cast<std::uint8_t*>(&st) - 0x50;
     st.f_e8 = reinterpret_cast<uintptr_t>(self);
-    st.f214 = static_cast<std::uint16_t>(a3);
-    st.f216 = static_cast<std::uint16_t>(a4);
+    st.f214 = r8_arg;
+    st.f216 = static_cast<std::uint16_t>(r9_arg);
     st.f218 = 0x1A;
+    st.f350 = r8_arg;
     st.f228 = 0x300000001ULL;
+    *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(&st.f21C)) = 0;
+    st.f220 = 0;
+    st.f224 = 0;
+    *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x360) =
+        0xFFFFFFFFFFFFFFFEULL;
 
     // Constants that would otherwise be plain immediates in the
     // 0xF000000..0x1383E000 range: kept as function-local static volatile.
@@ -113,7 +148,6 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
     void* rax = nullptr;
     std::uint8_t* rax8 = nullptr;
     std::uint8_t* rax20 = nullptr;
-    std::uint8_t* rax22 = nullptr;
     void* rax24 = nullptr;
     void* rax25 = nullptr;
     void* rax26 = nullptr;
@@ -123,6 +157,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
     void* rax30 = nullptr;
     void* rax31 = nullptr;
     void* rax32 = nullptr;
+    void* rax33 = nullptr;
     void* rax34 = nullptr;
     void* rax35 = nullptr;
     void* rax36 = nullptr;
@@ -159,24 +194,24 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
     void* rbx_2 = nullptr;
     void* r12 = nullptr;
     void* r12_2 = nullptr;
-    void* r12_3 = nullptr;
+    std::uint8_t* r12_3 = nullptr;
     void* r12_4 = nullptr;
     void* r12_5 = nullptr;
     void* r13 = nullptr;
     void* r13_2 = nullptr;
-    void* r13_3 = nullptr;
+    std::uint8_t* r13_3 = nullptr;
     void* r14 = nullptr;
     void* r15 = nullptr;
     void* r15_save = nullptr;
     void* r15_2 = nullptr;
     void* rsi = nullptr;
     void* rsi8 = nullptr;
-    void* rsi9 = nullptr;
     void* rsi10 = nullptr;
     void* rsi11 = nullptr;
     void* rdi = nullptr;
     void* rdi_save = nullptr;
-    void* rdi2 = nullptr;
+    rdi_save = rdx_arg;
+    std::uint8_t* rdi2 = nullptr;
 
     std::uint8_t* rcx = nullptr;
     std::uint8_t* rcx8 = nullptr;
@@ -254,12 +289,16 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
     std::uint8_t* rdx31 = nullptr;
     std::uint8_t* rdx32 = nullptr;
     std::uint8_t* rdx33 = nullptr;
-    std::uint8_t* rdx34 = nullptr;
-    std::uint8_t* rdx35 = nullptr;
+
+    std::uint8_t* rbx_ptr = nullptr;
+    std::uint8_t* rdi_ptr = nullptr;
+    void* rsi_local = nullptr;
 
     std::uint64_t r8 = 0;
     std::uint8_t* r8p = nullptr;
     std::uint8_t* r9 = nullptr;
+    void* rax22 = nullptr;
+    void* rsi9 = nullptr;
     std::uint8_t* r8f = nullptr;
     std::uint8_t* r8g = nullptr;
     std::uint8_t* r8h = nullptr;
@@ -288,44 +327,77 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
     std::uint64_t r13_cnt64 = 0;
     std::uint64_t rax16 = 0;
     std::uint64_t rcx16v = 0;
+    std::uint64_t hash_length = 0;
+    std::uint64_t hash_capacity = 0;
+    const std::uint8_t* hash_data = nullptr;
+    std::uint8_t xmm0[16] = {};
+    std::uint8_t xmm1[16] = {};
+    void* allocator = nullptr;
+    void* allocator_vtable = nullptr;
+    void* allocator_fn = nullptr;
 
     // 0xbb43a90..0xbb43b35: basic block 0 (prologue, all state initialized above)
     L_0xbb43a90:;
+    {
+        const std::uint32_t eax = gameData<std::uint32_t>(0x12ADE6D8);
+        const std::uint32_t ecx = gameData<std::uint32_t>(0x128767C8);
+        void** const tls = reinterpret_cast<void**>(__readgsqword(0x58));
+        std::uint8_t* const slot = static_cast<std::uint8_t*>(tls[ecx]);
+        const std::int32_t tls_epoch = *reinterpret_cast<std::int32_t*>(slot + 4);
+        if (static_cast<std::int32_t>(eax) > tls_epoch)
+            goto L_0xbb449dd;
+    }
 
     // 0xbb43b35..0xbb43b5a: basic block 1
-    if (gameData<std::uint32_t>(0x12ADE6E8) > (std::int32_t)gameData<std::uint32_t>(0x128767C8))
-        goto L_0xbb44a4f;
     L_0xbb43b35:;
+    {
+        const std::uint32_t eax = gameData<std::uint32_t>(0x12ADE6E8);
+        const std::uint32_t ecx = gameData<std::uint32_t>(0x128767C8);
+        void** const tls = reinterpret_cast<void**>(__readgsqword(0x58));
+        std::uint8_t* const slot = static_cast<std::uint8_t*>(tls[ecx]);
+        const std::int32_t tls_epoch = *reinterpret_cast<std::int32_t*>(slot + 4);
+        if (static_cast<std::int32_t>(eax) > tls_epoch)
+            goto L_0xbb44a4f;
+    }
 
     // 0xbb43b5a..0xbb43b7f: basic block 2
-    if (gameData<std::uint32_t>(0x12ADE6F8) > (std::int32_t)gameData<std::uint32_t>(0x128767C8))
-        goto L_0xbb44ac1;
     L_0xbb43b5a:;
+    {
+        const std::uint32_t eax = gameData<std::uint32_t>(0x12ADE6F8);
+        const std::uint32_t ecx = gameData<std::uint32_t>(0x128767C8);
+        void** const tls = reinterpret_cast<void**>(__readgsqword(0x58));
+        std::uint8_t* const slot = static_cast<std::uint8_t*>(tls[ecx]);
+        const std::int32_t tls_epoch = *reinterpret_cast<std::int32_t*>(slot + 4);
+        if (static_cast<std::int32_t>(eax) > tls_epoch)
+            goto L_0xbb44ac1;
+    }
 
     // 0xbb43b7f..0xbb43c28: basic block 3
     L_0xbb43b7f:;
-    {
-        std::uint8_t* const rbx_ptr = reinterpret_cast<std::uint8_t*>(&st) + 0x214;
-        std::uint8_t* const rdi_ptr = reinterpret_cast<std::uint8_t*>(&st);  // rdi == &st (state base)
+        rbx_ptr = reinterpret_cast<std::uint8_t*>(&st.f214);
+        rdi_ptr = reinterpret_cast<std::uint8_t*>(rdi_save);
         st.f250 = sub_5698290(rdi_ptr, rdi_ptr, rbx_ptr);
-        st.f_e8 = gameData<uintptr_t>(0x12ADE6D0);
-        st.f258 = sub_5698290(rdi_ptr, rdi_ptr, rbx_ptr);
-        void* const rsi_local = reinterpret_cast<void*>(gameData<uintptr_t>(0x12ADE6E0));
-        std::memcpy(reinterpret_cast<std::uint8_t*>(&st) - 0x50, rbx_ptr, 16);
-        std::memcpy(reinterpret_cast<std::uint8_t*>(&st) - 0x44,
-                    reinterpret_cast<std::uint8_t*>(&st) + 0x220, 16);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) - 0x4C) = 0xB;
+        r15 = reinterpret_cast<void*>(gameData<std::uintptr_t>(0x12ADE6D0));
+        rbx = reinterpret_cast<void*>(sub_5698290(rdi_ptr, rdi_ptr, rbx_ptr));
+        rsi_local = reinterpret_cast<void*>(gameData<std::uintptr_t>(0x12ADE6E0));
+        std::memcpy(temp_state, rbx_ptr, 16);
+        std::memcpy(temp_state + 0x0C,
+                    reinterpret_cast<std::uint8_t*>(&st.f220), 16);
+        *reinterpret_cast<std::uint32_t*>(temp_state + 4) = 0xB;
         st.f358 = reinterpret_cast<uintptr_t>(rdi_ptr);
         st.f258 = sub_5698290(rdi_ptr, rdi_ptr, rbx_ptr);
         rsi = rsi_local;
-        r14 = reinterpret_cast<void*>(gameData<uintptr_t>(0x12ADE6F0));
+        r14 = reinterpret_cast<void*>(gameData<std::uintptr_t>(0x12ADE6F0));
         st.f238 = 0;
-        rax = reinterpret_cast<void*>(gameData<uintptr_t>(0x1233E1A8));
-        rax = *reinterpret_cast<void**>(rax);
-        rax = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax) + 8);
-        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t(*)(void*, std::uint64_t, std::uint64_t)>(rax)(rax, 0x20, 0));
+        allocator = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8));
+        allocator_vtable = *reinterpret_cast<void**>(allocator);
+        allocator_fn = *reinterpret_cast<void**>(
+            reinterpret_cast<std::uint8_t*>(allocator_vtable) + 8);
+        rax = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocator_fn)(
+            allocator, 0x20);
         if (rax == nullptr)
             goto L_0xbb4498f;
+        goto L_0xbb43c28;
 
         // 0xbb43c28..0xbb43cb5: basic block 4
         L_0xbb43c28:;
@@ -333,20 +405,21 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         st.f240 = 0x1BULL;
         st.f248 = 0x1FULL;
         std::memcpy(reinterpret_cast<std::uint8_t*>(rax) + 0xB,
-                    reinterpret_cast<std::uint8_t*>(&gameData<std::uint64_t>(0xF54BFD5)), 16);
-        std::memcpy(rax, reinterpret_cast<std::uint8_t*>(&gameData<std::uint64_t>(0xF54BFCA)), 16);
+                    reinterpret_cast<std::uint8_t*>(&*reinterpret_cast<std::uint64_t*>(imageBase() + 0xF54BFD5)), 16);
+        std::memcpy(rax, reinterpret_cast<std::uint8_t*>(&*reinterpret_cast<std::uint64_t*>(imageBase() + 0xF54BFCA)), 16);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rax) + 0x1B) = 0;
-        r15 = r14;
         rsi8 = rsi;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x98) = r15;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0xA0) = rsi8;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0xA8) = r14;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0xB0) = 3;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x310) = 0;
-        rax = reinterpret_cast<void*>(gameData<uintptr_t>(0x1233E1A8));
-        rax = *reinterpret_cast<void**>(rax);
-        rax = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax) + 8);
-        rax = reinterpret_cast<void*>(reinterpret_cast<uintptr_t(*)(void*, std::uint64_t, std::uint64_t)>(rax)(rax, 3, 0));
+        allocator = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8));
+        allocator_vtable = *reinterpret_cast<void**>(allocator);
+        allocator_fn = *reinterpret_cast<void**>(
+            reinterpret_cast<std::uint8_t*>(allocator_vtable) + 8);
+        rax = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocator_fn)(
+            allocator, 3);
         r13 = rax;
         rdi_save = r15;
         r15_save = rsi8;
@@ -394,7 +467,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x310 + b3) = 2;
         edx = 3;
         rcx9 = reinterpret_cast<std::uint8_t*>(r13);
-        sub_e935700(0, 0);
+        sub_e935700(rcx9, static_cast<std::uint64_t>(3));
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x320) = k_one_float;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x324) = 0;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330) = 0;
@@ -405,6 +478,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb43d60..0xbb43d6b: basic block 10
         L_0xbb43d60:;
         eax = static_cast<std::uint32_t>(edx) & 3u;
+        rax = reinterpret_cast<void*>(static_cast<std::uintptr_t>(eax));
         if (rdx2 >= 4)
             goto L_0xbb43dc0;
 
@@ -412,6 +486,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb43d6b:;
         rcx10 = reinterpret_cast<std::uint8_t*>(&st) + 0x310;
         r13d = 0;
+        r13 = nullptr;
         goto L_0xbb43e5d;
 
         // 0xbb43d7a..0xbb43d92: basic block 12
@@ -443,6 +518,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb43db8..0xbb43dc0: basic block 16
         L_0xbb43db8:;
         r13d = 0;
+        r13 = nullptr;
         goto L_0xbb43e86;
 
         // 0xbb43dc0..0xbb43dd0: basic block 17
@@ -450,11 +526,13 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         edx &= 0xFFFFFFFFFFFFFFFCULL;
         rcx11 = reinterpret_cast<std::uint8_t*>(&st) + 0x310;
         r13d = 0;
+        r13 = nullptr;
 
         // 0xbb43dd0..0xbb43e58: basic block 18
         L_0xbb43dd0:;
         r8b = *rcx11;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x328 + r13d) = r8b;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x328 +
+                                         reinterpret_cast<std::uintptr_t>(r13)) = r8b;
         r8 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330);
         r9v = r8 + 1;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330) = r9v;
@@ -472,6 +550,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x329 + r8) = r9b3;
         r13_cnt = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330);
         ++r13_cnt;
+        r13 = reinterpret_cast<void*>(r13_cnt);
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330) = r13_cnt;
         rcx11 += 4;
         edx += 0xFFFFFFFFFFFFFFFCULL;
@@ -490,13 +569,14 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb43e60..0xbb43e86: basic block 21
         L_0xbb43e60:;
         r8b2 = *reinterpret_cast<std::uint8_t*>(rcx11 + edx);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x328 + reinterpret_cast<uintptr_t>(r13)) = r8b2;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x328 +
+                                         reinterpret_cast<std::uintptr_t>(r13)) = r8b2;
         r13_cnt = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330);
         ++r13_cnt;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x330) = r13_cnt;
         r13 = reinterpret_cast<void*>(r13_cnt);
         ++edx;
-        if (reinterpret_cast<uintptr_t>(rax) != static_cast<uintptr_t>(edx))
+        if (reinterpret_cast<std::uintptr_t>(rax) != static_cast<std::uintptr_t>(edx))
             goto L_0xbb43e60;
 
         // 0xbb43e86..0xbb43ec2: basic block 22
@@ -505,18 +585,18 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x338) = 0;
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x340) = 0;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x348) = 3;
-        rax = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x240));
-        if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x248) < 0x10ULL)
+        rax = reinterpret_cast<void*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f240)));
+        if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f248)) < 0x10ULL)
             goto L_0xbb43ecb;
 
         // 0xbb43ec2..0xbb43ecb: basic block 23
         L_0xbb43ec2:;
-        rcx12 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x230);
+        rcx12 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f230));
         goto L_0xbb43ed2;
 
         // 0xbb43ecb..0xbb43ed2: basic block 24
         L_0xbb43ecb:;
-        rcx12 = reinterpret_cast<std::uint8_t*>(&st) + 0x230;
+        rcx12 = reinterpret_cast<std::uint8_t*>(&st.f230);
 
         // 0xbb43ed2..0xbb43f8c: basic block 25
         L_0xbb43ed2:;
@@ -524,12 +604,10 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x60) = reinterpret_cast<uintptr_t>(rax);
         rcx13 = reinterpret_cast<std::uint8_t*>(&st) + 0x1E0;
         rdx10 = reinterpret_cast<std::uint8_t*>(&st) + 0x58;
-        st.f250 = reinterpret_cast<uintptr_t>(sub_568ad40(rcx13, rdx10, nullptr));
-        rax16 = static_cast<std::uint64_t>(st.f214) << 0x30;
+        sub_568ad40(rcx13, rdx10, static_cast<void*>(nullptr));
+        rax16 = static_cast<std::uint64_t>(st.f216) << 0x30;
         rcx16v = (static_cast<std::uint64_t>(
-            *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x350)) << 0x20) | rax16;
-        std::uint8_t xmm0[16];
-        std::uint8_t xmm1[16];
+            *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(&st.f350))) << 0x20) | rax16;
         std::memcpy(xmm0, reinterpret_cast<std::uint8_t*>(&st) + 0x1E0, 16);
         std::memcpy(xmm1, reinterpret_cast<std::uint8_t*>(&st) + 0x1F0, 16);
         std::memcpy(reinterpret_cast<std::uint8_t*>(&st) + 0x270, xmm1, 16);
@@ -539,14 +617,14 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x1E0) = 0;
         *reinterpret_cast<uintptr_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x280) = rcx16v;
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x288) = 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8) = 0;
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x2D0) =
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2C8)) = 0;
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f2D0)) =
             reinterpret_cast<void*>(imageBase() + 0xF43F020);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2D8) =
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st.f2D8)) =
             *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x320);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2DC) =
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f2DC)) =
             *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x324);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = 0;
         if (r13 == 0)
             goto L_0xbb43fa7;
 
@@ -560,40 +638,49 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb43fa0..0xbb43fa7: basic block 27
         L_0xbb43fa0:;
         eax2 = 0;
+        rax = nullptr;
         goto L_0xbb4404d;
 
         // 0xbb43fa7..0xbb43fae: basic block 28
         L_0xbb43fa7:;
         eax2 = 0;
+        rax = nullptr;
         goto L_0xbb44076;
 
         // 0xbb43fae..0xbb43fc0: basic block 29
         L_0xbb43fae:;
         r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) & 0xFFFFFFFFFFFFFFFCULL);
         eax2 = 0;
+        rax = nullptr;
 
         // 0xbb43fc0..0xbb44048: basic block 30
         L_0xbb43fc0:;
         r9b_val1 = *rdx11;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E0 + eax2) = r9b_val1;
-        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8));
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E0) +
+                                         reinterpret_cast<std::uintptr_t>(rax)) = r9b_val1;
+        rax20 = reinterpret_cast<std::uint8_t*>(
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)));
+        rax = rax20;
         r9v = reinterpret_cast<uintptr_t>(rax20) + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = r9v;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = r9v;
         r9b_val2 = *reinterpret_cast<std::uint8_t*>(rdx11 + 1);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E1 + reinterpret_cast<uintptr_t>(rax20)) = r9b_val2;
-        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8));
+        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)));
+        rax = rax20;
         r9v = reinterpret_cast<uintptr_t>(rax20) + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = r9v;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = r9v;
         r9b_val3 = *reinterpret_cast<std::uint8_t*>(rdx11 + 2);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E1 + reinterpret_cast<uintptr_t>(rax20)) = r9b_val3;
-        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8));
+        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)));
+        rax = rax20;
         r9v = reinterpret_cast<uintptr_t>(rax20) + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = r9v;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = r9v;
         r9b_val4 = *reinterpret_cast<std::uint8_t*>(rdx11 + 3);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E1 + reinterpret_cast<uintptr_t>(rax20)) = r9b_val4;
-        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8));
+        rax20 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)));
         r9v = reinterpret_cast<uintptr_t>(rax20) + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = r9v;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = r9v;
+        rax = reinterpret_cast<void*>(r9v);
         rdx11 += 4;
         r13 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r13) + 0xFFFFFFFFFFFFFFFCULL);
         if (reinterpret_cast<uintptr_t>(r13) != 0)
@@ -611,10 +698,12 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb44050..0xbb44076: basic block 33
         L_0xbb44050:;
         r10b = *reinterpret_cast<std::uint8_t*>(rdx11 + r9c);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E0 + eax2) = r10b;
-        rax22 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8));
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E0) +
+                                         reinterpret_cast<std::uintptr_t>(rax)) = r10b;
+        rax22 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)));
         r9v = reinterpret_cast<uintptr_t>(rax22) + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = r9v;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = r9v;
+        rax = reinterpret_cast<void*>(r9v);
         ++r9c;
         if (r8d != static_cast<std::uint32_t>(r9c))
             goto L_0xbb44050;
@@ -627,59 +716,64 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2F8) = 0;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x300) = 3;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x348) = 0;
-        r8p = reinterpret_cast<std::uint8_t*>(&st) + 0x2D0;
+        r8p = reinterpret_cast<std::uint8_t*>(&st.f2D0);
         *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x308) = r8p;
-        rsi9 = reinterpret_cast<std::uint8_t*>(&st) + 0x290;
-        *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x290) = rcx12;
+        rsi9 = reinterpret_cast<std::uint8_t*>(&st.f290);
+        *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f290)) = rcx12;
         ecx17 = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x320);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x298) = ecx17;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f298)) = ecx17;
         ecx8 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x324);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x29C) = ecx8;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = 0;
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f29C)) = ecx8;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = 0;
         if (rax == nullptr)
             goto L_0xbb441d6;
 
         // 0xbb440fc..0xbb44110: basic block 35
         L_0xbb440fc:;
-        rcx14 = reinterpret_cast<std::uint8_t*>(&st) + 0x2E0;
-        r8d2 = static_cast<std::uint32_t>(eax2) & 3u;
-        if (eax2 >= 4)
+        rcx14 = reinterpret_cast<std::uint8_t*>(&st.f2E0);
+        r8d2 = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rax)) & 3u;
+        if (reinterpret_cast<std::uintptr_t>(rax) >= 4)
             goto L_0xbb44118;
 
         // 0xbb44110..0xbb44118: basic block 36
         L_0xbb44110:;
         r9c = 0;
+        r9b64 = 0;
         goto L_0xbb441ad;
 
         // 0xbb44118..0xbb44120: basic block 37
         L_0xbb44118:;
-        eax2 &= 0xFFFFFFFFFFFFFFFCULL;
+        rax = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax) &
+                                      0xFFFFFFFFFFFFFFFCULL);
         r9c = 0;
+        r9b64 = 0;
 
         // 0xbb44120..0xbb441a8: basic block 38
         L_0xbb44120:;
         r10b2 = *rcx14;
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A0 + r9c) = r10b2;
-        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8);
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A0) +
+                                         r9b64) = r10b2;
+        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8));
         r10 = r9b64 + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = r10;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = r10;
         r10b3 = *reinterpret_cast<std::uint8_t*>(rcx14 + 1);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A1 + r9b64) = r10b3;
-        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8);
+        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8));
         r10 = r9b64 + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = r10;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = r10;
         r10b4 = *reinterpret_cast<std::uint8_t*>(rcx14 + 2);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A1 + r9b64) = r10b4;
-        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8);
+        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8));
         r10 = r9b64 + 1;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = r10;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = r10;
         r10b5 = *reinterpret_cast<std::uint8_t*>(rcx14 + 3);
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A1 + r9b64) = r10b5;
-        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = r9b64 + 1;
+        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8));
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = r9b64 + 1;
+        ++r9b64;
         rcx14 += 4;
-        eax2 += 0xFFFFFFFFFFFFFFFCULL;
-        if (eax2 != 0)
+        rax = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax) - 4);
+        if (reinterpret_cast<std::uintptr_t>(rax) != 0)
             goto L_0xbb44120;
 
         // 0xbb441a8..0xbb441ad: basic block 39
@@ -690,31 +784,35 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb441ad..0xbb441b0: basic block 40
         L_0xbb441ad:;
         eax2 = 0;
+        rax = nullptr;
 
         // 0xbb441b0..0xbb441d6: basic block 41
         L_0xbb441b0:;
-        r10b6 = *reinterpret_cast<std::uint8_t*>(rcx14 + eax2);
-        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A0 + r9c) = r10b6;
-        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8);
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A8) = r9b64 + 1;
-        ++eax2;
-        if (r8d2 != static_cast<std::uint32_t>(eax2))
+        r10b6 = *reinterpret_cast<std::uint8_t*>(
+            rcx14 + reinterpret_cast<std::uintptr_t>(rax));
+        *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A0) +
+                                         r9b64) = r10b6;
+        r9b64 = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8));
+        ++r9b64;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2A8)) = r9b64;
+        rax = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax) + 1);
+        if (r8d2 != static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(rax)))
             goto L_0xbb441b0;
 
         // 0xbb441d6..0xbb4434d: basic block 42
         L_0xbb441d6:;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2B0) = 0;
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2B8) = 0;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C0) = 3;
-        *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8) = rsi9;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2E8) = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2B0)) = 0;
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(&st.f2B8)) = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2C0)) = 3;
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f2C8)) = rsi9;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2E8)) = 0;
         {
             std::uint8_t xmm2[16] = {};
             std::memcpy(rdx12, xmm2, 16);
         }
         rcx15 = reinterpret_cast<std::uint8_t*>(&st) + 0xB8;
-        rdx13 = reinterpret_cast<std::uint8_t*>(&st) + 0x230;
-        sub_76a8a0(rcx15, rdx13, nullptr, nullptr);
+        rdx13 = reinterpret_cast<std::uint8_t*>(&st.f230);
+        sub_76a8a0(rcx15, rdx13);
         rax24 = reinterpret_cast<std::uint8_t*>(&st) + 0x280;
         r12 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0xB8);
         rcx16 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0xC0);
@@ -728,15 +826,15 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x88) = 0xF;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x70) = 0;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st)) = r14;
-        r8 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x258);
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 8) = r8;
+        r8p = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f258));
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 8) = r8p;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x12) = 0;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x18) = r15_save;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x20) = rdi_save;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2A) = 0;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x30) = rdi_save;
-        r8 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x250);
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x38) = r8;
+        r8p = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f250));
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x38) = r8p;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x42) = 0;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) - 8) = 0;
         *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) - 0x28) = rcx15;
@@ -764,7 +862,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax25 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax24));
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x110) = rax25;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x158) = 0;
-        rcx17 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8);
+        rcx17 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f2C8));
         if (rcx17 == nullptr)
             goto L_0xbb443a0;
 
@@ -782,9 +880,10 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb4435B:;
         rax26 = *reinterpret_cast<void**>(rcx17);
         rax26 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax26) + 8);
-        rax26 = vt_call_slot1(rax26, 0);
+        rax26 = reinterpret_cast<void* (*)(void*, void*)>(rax26)(rcx17,
+                                     reinterpret_cast<std::uint8_t*>(&st) + 0x120);
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x158) = rax26;
-        rcx17 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8);
+        rcx17 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f2C8));
         if (rcx17 == nullptr)
             goto L_0xbb443a0;
 
@@ -794,16 +893,16 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rdx = (rcx17 != rsi9) ? reinterpret_cast<std::uint8_t*>(1) : reinterpret_cast<std::uint8_t*>(0);
         rax27 = *reinterpret_cast<void**>(rcx17);
         rax27 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax27) + 0x20);
-        vt_call_slot1(rax27, reinterpret_cast<uintptr_t>(rdx));
+        reinterpret_cast<void (*)(void*, std::uint8_t)>(rax27)(rcx17, static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(rdx)));
 
         // 0xbb44395..0xbb443a0: basic block 47
         L_0xbb44395:;
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8) = 0;
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2C8)) = 0;
 
         // 0xbb443a0..0xbb44452: basic block 48
         L_0xbb443a0:;
-        rsi10 = r15_save;
-        r15_2 = rdi_save;
+        rsi10 = r14;
+        r15_2 = rbx;
         rbx_2 = rdi_save;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x188) = 0;
         {
@@ -835,10 +934,14 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         }
         rax30 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x40);
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x1D0) = rax30;
-        rcx18 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(gameData<uintptr_t>(0x1233E1A8)));
-        rax31 = *reinterpret_cast<void**>(reinterpret_cast<void*>(rcx18));
-        rax32 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax31) + 8);
-        r13_2 = vt_call_slot1(rax32, 0xB8);
+        rcx18 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(
+            *reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8)));
+        allocator = reinterpret_cast<void*>(rcx18);
+        allocator_vtable = *reinterpret_cast<void**>(allocator);
+        allocator_fn = *reinterpret_cast<void**>(
+            reinterpret_cast<std::uint8_t*>(allocator_vtable) + 8);
+        r13_2 = reinterpret_cast<void* (*)(void*, std::uint64_t)>(allocator_fn)(
+            allocator, 0xB8);
         if (r13_2 == nullptr)
             goto L_0xbb449b4;
 
@@ -851,8 +954,8 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         r12_2 = r13_2;
         r12_3 = reinterpret_cast<std::uint8_t*>(r13_2) + 0x10;
         rax35 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
-        rdi_save = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x358);
-        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x350) = r13_2;
+        rdi_save = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f358));
+        *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f350)) = r13_2;
         if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108) < 0x10ULL)
             goto L_0xbb444a1;
 
@@ -872,9 +975,9 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         r8p = reinterpret_cast<std::uint8_t*>(&st) + 0x48;
         rcx20 = reinterpret_cast<std::uint8_t*>(r12_2);
         rdx16 = reinterpret_cast<std::uint8_t*>(&st) + 0x120;
-        r13_2 = reinterpret_cast<void*>(sub_5699f20(reinterpret_cast<void*>(rcx20), reinterpret_cast<void*>(rdx16), reinterpret_cast<void*>(r8p), nullptr));
+        r13_2 = reinterpret_cast<void*>(sub_5699f20(rcx20, rdx16, r8p, reinterpret_cast<std::uint8_t*>(&st) + 0x110));
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x200) = r12_2;
-        rax36 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x350);
+        rax36 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f350));
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x208) = rax36;
         rdx17 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(rdi_save) + 0x10);
         if (rdx17 == *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(rdi_save) + 0x18))
@@ -894,16 +997,17 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax38 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax37) - 0x10);
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi_save) + 0x58) = rax38;
         rcx21 = reinterpret_cast<std::uint8_t*>(rdi_save);
-        rdi_save = reinterpret_cast<void*>(sub_568c420(reinterpret_cast<void*>(rcx21), nullptr));
+        sub_568c420(rcx21, rdx18);
         rdx19 = reinterpret_cast<std::uint8_t*>(&st) + 0x1A8;
-        rcx22 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x358));
-        rdi_save = reinterpret_cast<void*>(sub_568c420(reinterpret_cast<void*>(rcx22), reinterpret_cast<void*>(rdx19)));
+        rcx22 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f358)));
+        sub_568c420(rcx22, rdx19);
         rdx20 = reinterpret_cast<std::uint8_t*>(&st) + 0x190;
-        rcx23 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x358));
-        rdi_save = reinterpret_cast<void*>(sub_568c420(reinterpret_cast<void*>(rcx23), reinterpret_cast<void*>(rdx20)));
+        rcx23 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f358)));
+        sub_568c420(rcx23, rdx20);
         rax39 = reinterpret_cast<std::uint8_t*>(&st) + 0x160;
-        rcx24 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x358));
-        rdi2 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx24) + 0x58);
+        rcx24 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f358)));
+        rdi2 = reinterpret_cast<std::uint8_t*>(
+            *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx24) + 0x58));
         rcx25 = reinterpret_cast<std::uint8_t*>(rdi2) + 8;
         if (rcx25 == rax39)
             goto L_0xbb44617;
@@ -923,7 +1027,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb44574:;
         rcx26 = reinterpret_cast<std::uint8_t*>(rdi_save) + 8;
         r8p = reinterpret_cast<std::uint8_t*>(&st) + 0x200;
-        sub_2679A0(reinterpret_cast<void*>(rcx26), reinterpret_cast<void*>(r8p), nullptr, nullptr);
+        sub_2679a0(rcx26, rdx17, r8p);
         r12_5 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x208);
         if (r12_5 == nullptr)
             goto L_0xbb444f3;
@@ -935,7 +1039,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax40 = *reinterpret_cast<void**>(r12_5);
         rax41 = *reinterpret_cast<void**>(rax40);
         rcx27 = reinterpret_cast<std::uint8_t*>(r12_5);
-        vt_call_slot1(rax41, 0);
+        reinterpret_cast<void (*)(void*)>(rax41)(r12_5);
         if (_InterlockedDecrement(reinterpret_cast<volatile long*>(reinterpret_cast<std::uint8_t*>(r12_5) + 0xC)) != 0)
             goto L_0xbb444f3;
 
@@ -944,7 +1048,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax42 = *reinterpret_cast<void**>(r12_5);
         rax43 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax42) + 8);
         rcx28 = reinterpret_cast<std::uint8_t*>(r12_5);
-        vt_call_slot1(rax43, 0);
+        reinterpret_cast<void (*)(void*)>(rax43)(r12_5);
         goto L_0xbb444f3;
 
         // 0xbb445d3..0xbb445da: basic block 61
@@ -960,9 +1064,9 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb445e7..0xbb445f5: basic block 63
         L_0xbb445e7:;
-        rcx29 = r13_3;
+        rcx29 = reinterpret_cast<std::uint8_t*>(r13_3);
         rdx21 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r12_4));
-        sub_9d6d0(reinterpret_cast<void*>(rcx29), reinterpret_cast<void*>(rdx21), nullptr, nullptr);
+        sub_9d6d0(rcx29, rdx21, static_cast<void*>(nullptr), r9);
         goto L_0xbb44617;
 
         // 0xbb445f5..0xbb445fb: basic block 64
@@ -980,7 +1084,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rcx30 = r13_3;
         rdx22 = r9;
         r8p = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r12_4));
-        sub_eec6de0(reinterpret_cast<void*>(rcx30), reinterpret_cast<void*>(rdx22), reinterpret_cast<uintptr_t>(r8));
+        sub_eec6de0(rcx30, rdx22, reinterpret_cast<uintptr_t>(r12_4));
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(r13_3) +
             reinterpret_cast<uintptr_t>(r12_4)) = 0;
 
@@ -989,13 +1093,13 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax45 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x160);
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rdi_save) + 8) = rax45;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rdi_save) + 0x30) = 0;
-        rax46 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x358);
+        rax46 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f358));
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rax46) + 0x58) = 0;
         rax47 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x180);
         rdi_save = rbx_2;
         rbx_2 = r15_2;
-        r15_2 = rsi10;
-        rsi11 = reinterpret_cast<std::uint8_t*>(&st) + 0x290;
+        r15_2 = rdi_save;
+        rsi11 = reinterpret_cast<std::uint8_t*>(&st.f290);
         if (reinterpret_cast<uintptr_t>(rax47) < 0x10ULL)
             goto L_0xbb4468E;
 
@@ -1024,7 +1128,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb44689..0xbb4468e: basic block 71
         L_0xbb44689:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx31, reinterpret_cast<std::uintptr_t>(rdx23));
 
         // 0xbb4468e..0xbb446b7: basic block 72
         L_0xbb4468E:;
@@ -1042,7 +1146,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rdx = (rcx33 != rax48) ? reinterpret_cast<std::uint8_t*>(1) : reinterpret_cast<std::uint8_t*>(0);
         rax49 = *reinterpret_cast<void**>(rcx33);
         rax50 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax49) + 0x20);
-        vt_call_slot1(rax50, reinterpret_cast<uintptr_t>(rdx));
+        reinterpret_cast<void (*)(void*, std::uint8_t)>(rax50)(rcx33, static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(rdx)));
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x158) = 0;
 
         // 0xbb446dc..0xbb446e9: basic block 74
@@ -1072,11 +1176,11 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rax51 = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rax51) + 0x28);
         rdx24 = reinterpret_cast<std::uint8_t*>(rax51);
         rcx34 = r8g;
-        goto L_0xbb4471c;
+        goto L_0xbb4471C;
 
         // 0xbb4471c..0xbb44721: basic block 78
         L_0xbb4471C:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx34, reinterpret_cast<std::uintptr_t>(rdx24));
 
         // 0xbb44721..0xbb44748: basic block 79
         L_0xbb44721:;
@@ -1112,7 +1216,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb44778..0xbb4477d: basic block 83
         L_0xbb44778:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx36, reinterpret_cast<std::uintptr_t>(rdx25));
 
         // 0xbb4477d..0xbb4478a: basic block 84
         L_0xbb4477D:;
@@ -1145,7 +1249,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb447ba..0xbb447bf: basic block 88
         L_0xbb447BA:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx38, reinterpret_cast<std::uintptr_t>(rdx26));
 
         // 0xbb447bf..0xbb447cc: basic block 89
         L_0xbb447BF:;
@@ -1178,7 +1282,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb447ff..0xbb44804: basic block 93
         L_0xbb447FF:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx40, reinterpret_cast<std::uintptr_t>(rdx27));
 
         // 0xbb44804..0xbb44810: basic block 94
         L_0xbb44804:;
@@ -1188,15 +1292,15 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb44810..0xbb4482a: basic block 95
         L_0xbb44810:;
-        rax55 = reinterpret_cast<std::uint8_t*>(&st) + 0x2D0;
+        rax55 = reinterpret_cast<std::uint8_t*>(&st.f2D0);
         rdx = (rcx42 != rax55) ? reinterpret_cast<std::uint8_t*>(1) : reinterpret_cast<std::uint8_t*>(0);
         rax56 = *reinterpret_cast<void**>(rcx42);
         rax57 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax56) + 0x20);
-        vt_call_slot1(rax57, reinterpret_cast<uintptr_t>(rdx));
+        reinterpret_cast<void (*)(void*, std::uint8_t)>(rax57)(rcx42, static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(rdx)));
 
         // 0xbb4482a..0xbb44836: basic block 96
         L_0xbb4482A:;
-        rcx43 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8));
+        rcx43 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f2C8)));
         if (rcx43 == nullptr)
             goto L_0xbb44854;
 
@@ -1205,8 +1309,8 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         rdx = (rcx43 != rsi9) ? reinterpret_cast<std::uint8_t*>(1) : reinterpret_cast<std::uint8_t*>(0);
         rax58 = *reinterpret_cast<void**>(rcx43);
         rax59 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rax58) + 0x20);
-        vt_call_slot1(rax59, reinterpret_cast<uintptr_t>(rdx));
-        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x2C8) = 0;
+        reinterpret_cast<void (*)(void*, std::uint8_t)>(rax59)(rcx43, static_cast<std::uint8_t>(reinterpret_cast<uintptr_t>(rdx)));
+        *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st.f2C8)) = 0;
 
         // 0xbb44854..0xbb44861: basic block 98
         L_0xbb44854:;
@@ -1239,7 +1343,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb44894..0xbb44899: basic block 102
         L_0xbb44894:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx44, reinterpret_cast<std::uintptr_t>(rdx28));
 
         // 0xbb44899..0xbb448c3: basic block 103
         L_0xbb44899:;
@@ -1275,17 +1379,17 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb448f6..0xbb448fb: basic block 107
         L_0xbb448F6:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx46, reinterpret_cast<std::uintptr_t>(rdx29));
 
         // 0xbb448fb..0xbb44908: basic block 108
         L_0xbb448FB:;
-        rax62 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x248);
+        rax62 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f248));
         if (reinterpret_cast<uintptr_t>(rax62) < 0x10ULL)
             goto L_0xbb44940;
 
         // 0xbb44908..0xbb4491c: basic block 109
         L_0xbb44908:;
-        rcx48 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x230);
+        rcx48 = reinterpret_cast<std::uint8_t*>(*reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f230)));
         rdx30 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(rax62) + 1);
         if (reinterpret_cast<uintptr_t>(rdx30) < 0x1000ULL)
             goto L_0xbb4493B;
@@ -1308,20 +1412,20 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
 
         // 0xbb4493b..0xbb44940: basic block 112
         L_0xbb4493B:;
-        sub_e935700(0, 0);
+        sub_e935700(rcx48, reinterpret_cast<std::uintptr_t>(rdx30));
 
         // 0xbb44940..0xbb4498f: basic block 113
         L_0xbb44940:;
-        rcx50 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0xE8);
+        rcx50 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st.f_e8));
         *reinterpret_cast<void**>(rcx50) = reinterpret_cast<void*>(rdi_save);
-        rax63 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x250);
+        rax63 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f250));
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx50) + 8) = rax63;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x12) = 0;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x18) = r15_2;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x20) = rbx_2;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x2A) = 0;
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x30) = rsi10;
-        rax64 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x258);
+        rax64 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st.f258));
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x38) = rax64;
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(rcx50) + 0x42) = 0;
         return reinterpret_cast<void*>(rcx50);
@@ -1330,7 +1434,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb4498f:;
         {
             void* const rdi2a = rax;
-            sub_9BC830(0x20, nullptr, nullptr, nullptr);
+            sub_9bc830(0x20);
             rax = rdi2a;
         }
         goto L_0xbb43c28;
@@ -1338,14 +1442,14 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         // 0xbb449a4..0xbb449b4: basic block 115
         L_0xbb449a4:;
         {
-            sub_9BC830(3, nullptr, nullptr, nullptr);
+            sub_9bc830(3);
         }
         goto L_0xbb43cb5;
 
         // 0xbb449b4..0xbb449c4: basic block 116
         L_0xbb449b4:;
         {
-            sub_9BC830(0xB8, nullptr, nullptr, nullptr);
+            sub_9bc830(0xB8);
         }
         goto L_0xbb44452;
 
@@ -1354,7 +1458,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x20) = 0;
         {
             using FnF9A8C78 = void* (*)(void*, std::uint64_t, std::uint64_t, std::uint64_t);
-            reinterpret_cast<FnF9A8C78>(gameData<uintptr_t>(0xF9A8C78))(nullptr, 0, 0, 0);
+            reinterpret_cast<FnF9A8C78>(*reinterpret_cast<uintptr_t*>(imageBase() + 0xF9A8C78))(nullptr, 0, 0, 0);
         }
         goto L_0xbb449dd;
 
@@ -1362,7 +1466,7 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb449dd:;
         {
             rcx51 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADE6D8));
-            sub_e938cb0(reinterpret_cast<void*>(rcx51), nullptr, nullptr, nullptr);
+            sub_e938cb0(rcx51);
             if (gameData<std::uint32_t>(0x12ADE6D8) != 0xFFFFFFFFu)
                 goto L_0xbb43b35;
         }
@@ -1371,19 +1475,20 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb449f6:;
         rbx_2 = rdi_save;
         {
-            rdx31 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0xF7E41CA));
+            rdx31 = reinterpret_cast<std::uint8_t*>(imageBase() + 0xF7E41CA);
             rdi2 = reinterpret_cast<std::uint8_t*>(&st) + 0xF0;
             rcx52 = rdi2;
-            sub_79580(reinterpret_cast<void*>(rcx52), reinterpret_cast<void*>(rdx31), nullptr, nullptr);
-            rdx31 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
-            if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108) < 0x10ULL)
-                goto L_0xbb44a28;
-        L_0xbb44a28:;
-            const std::uint64_t len = reinterpret_cast<uintptr_t>(rdx31);
-            gameData<uintptr_t>(0x12ADE6D0) = fnv1a_64(k_fnv_offset, rdx31, len, k_fnv_prime);
-        }
-        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0, nullptr, nullptr, nullptr);
-        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6D8), nullptr, nullptr, nullptr);
+            sub_79580(rcx52, rdx31);
+            hash_length = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
+            hash_capacity = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108);
+            hash_data = hash_capacity < 0x10ULL
+                ? reinterpret_cast<std::uint8_t*>(&st) + 0xF0
+                : *reinterpret_cast<const std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+            gameData<std::uintptr_t>(0x12ADE6D0) =
+                fnv1a_64(k_fnv_offset, hash_data, hash_length, k_fnv_prime);
+            }
+        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6D8));
         rdi_save = rbx_2;
         goto L_0xbb43b35;
 
@@ -1391,25 +1496,26 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb44a4f:;
         {
             rcx53 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADE6E8));
-            sub_e938cb0(reinterpret_cast<void*>(rcx53), nullptr, nullptr, nullptr);
+            sub_e938cb0(rcx53);
             if (gameData<std::uint32_t>(0x12ADE6E8) != 0xFFFFFFFFu)
                 goto L_0xbb43b5a;
         }
         rbx_2 = rdi_save;
         {
-            rdx32 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0xF7DDEC4));
+            rdx32 = reinterpret_cast<std::uint8_t*>(imageBase() + 0xF7DDEC4);
             rdi2 = reinterpret_cast<std::uint8_t*>(&st) + 0xF0;
             rcx54 = rdi2;
-            sub_79580(reinterpret_cast<void*>(rcx54), reinterpret_cast<void*>(rdx32), nullptr, nullptr);
-            rdx32 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
-            if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108) < 0x10ULL)
-                goto L_0xbb44a9a;
-        L_0xbb44a9a:;
-            const std::uint64_t len = reinterpret_cast<uintptr_t>(rdx32);
-            gameData<uintptr_t>(0x12ADE6E0) = fnv1a_64(k_fnv_offset, rdx32, len, k_fnv_prime);
-        }
-        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0, nullptr, nullptr, nullptr);
-        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6E8), nullptr, nullptr, nullptr);
+            sub_79580(rcx54, rdx32);
+            hash_length = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
+            hash_capacity = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108);
+            hash_data = hash_capacity < 0x10ULL
+                ? reinterpret_cast<std::uint8_t*>(&st) + 0xF0
+                : *reinterpret_cast<const std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+            gameData<std::uintptr_t>(0x12ADE6E0) =
+                fnv1a_64(k_fnv_offset, hash_data, hash_length, k_fnv_prime);
+            }
+        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6E8));
         rdi_save = rbx_2;
         goto L_0xbb43b5a;
 
@@ -1417,31 +1523,33 @@ void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32
         L_0xbb44ac1:;
         {
             rcx55 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0x12ADE6F8));
-            sub_e938cb0(reinterpret_cast<void*>(rcx55), nullptr, nullptr, nullptr);
+            sub_e938cb0(rcx55);
             if (gameData<std::uint32_t>(0x12ADE6F8) != 0xFFFFFFFFu)
                 goto L_0xbb43b7f;
         }
         rbx_2 = rdi_save;
         {
-            rdx33 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(imageBase() + 0xF7D9C07));
+            rdx33 = reinterpret_cast<std::uint8_t*>(imageBase() + 0xF7D9C07);
             rdi2 = reinterpret_cast<std::uint8_t*>(&st) + 0xF0;
             rcx56 = rdi2;
-            sub_79580(reinterpret_cast<void*>(rcx56), reinterpret_cast<void*>(rdx33), nullptr, nullptr);
-            rdx33 = *reinterpret_cast<std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
-            if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108) < 0x10ULL)
-                goto L_0xbb44b0c;
-        L_0xbb44b0c:;
-            const std::uint64_t len = reinterpret_cast<uintptr_t>(rdx33);
-            gameData<uintptr_t>(0x12ADE6F0) = fnv1a_64(k_fnv_offset, rdx33, len, k_fnv_prime);
-        }
-        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0, nullptr, nullptr, nullptr);
-        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6F8), nullptr, nullptr, nullptr);
+            sub_79580(rcx56, rdx33);
+            hash_length = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x100);
+            hash_capacity = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x108);
+            hash_data = hash_capacity < 0x10ULL
+                ? reinterpret_cast<std::uint8_t*>(&st) + 0xF0
+                : *reinterpret_cast<const std::uint8_t**>(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+            gameData<std::uintptr_t>(0x12ADE6F0) =
+                fnv1a_64(k_fnv_offset, hash_data, hash_length, k_fnv_prime);
+            }
+        sub_73150(reinterpret_cast<std::uint8_t*>(&st) + 0xF0);
+        sub_e938d70(reinterpret_cast<void*>(imageBase() + 0x12ADE6F8));
         rdi_save = rbx_2;
         goto L_0xbb43b7f;
-    }
 
     return self;
 }
+
+LIFT_FN(sub_bb43a90, "sub_bb43a90", 0xbb43a90, sub_bb43a90, nullptr);
 
 } // namespace native::helpers
 

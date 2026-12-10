@@ -7,8 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec73f0.h"
 #include "client/features/render/native/helpers/sub_eec5850.h"
 
-#include <cstdint>
-#include <cstddef>
 
 // Boundary routines reached by direct call from the listing: 0x9bc830 (alloc failure
 // helper, called with the 0x18 node size) and 0x2960530 (hash table bucket rebuild,

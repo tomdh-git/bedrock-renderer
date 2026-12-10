@@ -1,7 +1,6 @@
 // LIFT 0xe81de60 size 0x352 1.26.62.01 sub_e81de60
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e81de60.h"
-#include <immintrin.h>
 
 static_assert(offsetof(native::helpers::sub_e81de60_rdx, f20) == 0x20, "layout");
 

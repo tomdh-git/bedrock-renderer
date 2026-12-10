@@ -3,11 +3,6 @@
 #include "client/features/render/native/helpers/sub_a77be0.h"
 #include "client/features/render/native/helpers/sub_a784c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
-#include <intrin.h>
-#include <windows.h>
 
 
 namespace native::helpers {

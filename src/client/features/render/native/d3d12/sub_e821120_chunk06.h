@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for SDK types used in chunk state (pointers only)
 struct ID3D12GraphicsCommandList;

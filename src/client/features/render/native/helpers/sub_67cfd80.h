@@ -1,171 +1,124 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
 #pragma pack(push, 1)
-struct sub_67cfd80_rcx {
-    void* f0;
-    std::uint32_t f8;
-    std::uint32_t fc;
-    std::uint8_t pad0x10[0x30];
-    std::uint8_t f40;
-    std::uint8_t pad0x41[0x7];
-    void* f48;
-    std::uint8_t pad0x50[0x8];
-    void* f58;
-    std::uint8_t pad0x60[0x10];
-    std::uint64_t f70;
-    std::uint8_t pad0x78[0x8];
-    void* f80;
-    void* f88;
-    void* f90;
-    std::uint8_t pad0x98[0x20];
-    void* fB8;
-    void* fC0;
-    std::uint8_t pad0xC8[0x1c];
-    std::uint32_t fe4;
+struct CacheKey {
+    std::uint64_t lo;   // +0x00: R 0x67cfeff
+    std::uint64_t hi;   // +0x08: R 0x67cfe02..0x67cfe6e (bytes), 0x67cfeb3 (qword)
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_rdx {
-    std::uint64_t f0[2];
+struct StaleNode {
+    StaleNode* prev;    // +0x00: not read by this function
+    StaleNode* next;    // +0x08: R 0x67cfec5
+    std::uint64_t key0; // +0x10: R 0x67cfeb7, 0x67cfec9
+    std::uint64_t key1; // +0x18: R 0x67cfecf
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_r8 {
-    void* f0;
-    void* f8;
-    std::uint8_t f10;
-    std::uint8_t pad0x11[0xf];
-    void* f20;
-    void* f28;
+struct CacheStaleSet {
+    std::uint8_t pad0x00[0x08];
+    StaleNode* endNode;   // +0x08 (this+0x48): R 0x67cfe95
+    std::uint64_t size;   // +0x10 (this+0x50): not read
+    StaleNode** buckets;  // +0x18 (this+0x58): R 0x67cfe99
+    std::uint8_t pad0x20[0x10];
+    std::uint64_t mask;   // +0x30 (this+0x70): R 0x67cfe91
+    std::uint8_t pad0x38[0x08];
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_r9 {
-    void* f0;
-    std::uint32_t f8;
-    std::uint32_t fc;
+struct CacheEntry {
+    CacheEntry* prev;          // +0x00: not read
+    CacheEntry* next;          // +0x08: R 0x67cfec5 (as StaleNode*)
+    std::uint64_t key0;        // +0x10: R 0x67cfeb7, 0x67cfec9
+    std::uint64_t key1;        // +0x18: R 0x67cfecf
+    void* holder;              // +0x20: R 0x67cff7c, W 0x67d0151, 0x67d0160
+    void* holderControl;       // +0x28: R 0x67cff7c? W 0x67d015c, 0x67d0164
+    std::uint8_t used;         // +0x30: W 0x67cff89, 0x67d019e
+    std::uint8_t pad0x31[0x07];
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_r15 {
-    std::uint8_t pad0x00[0x8];
-    void* f8;
-    std::uint64_t f10;
-    std::uint64_t f18;
-    void* f20;
-    void* f28;
-    std::uint8_t f30;
+struct ResourceCache {
+    std::uint8_t entries[0x40];  // +0x00: used through helpers::sub_567d280 / sub_567cf50
+    CacheStaleSet stale;         // +0x40
+    void* retiredBegin;          // +0x80: R 0x67cff0a
+    void* retiredEnd;            // +0x88: R/W 0x67cff02, 0x67cff26
+    void* retiredCap;            // +0x90: R 0x67cff02
+    std::uint8_t mutex[0x50];    // +0x98: _Mtx_lock/_Mtx_unlock target; owner count at +0x4c == this+0xe4
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_rax {
-    void* f0[2];
-    void* f10[2];
+struct Holder {
+    void* resource;         // +0x00: R 0x67d0060, 0x67d0075
+    void* resourceControl;  // +0x08: R 0x67d0075
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_rbp {
-    std::uint8_t pad0x00[0x68];
-    std::uint8_t f68;
-    std::uint8_t pad0x69[0x77];
-    void* fe0;
-    std::uint8_t pad0xe8[0x70];
-    std::uint8_t f158;
-    std::uint8_t pad0x159[0x7];
-    std::uint8_t f160;
-    std::uint8_t pad0x161[0xf];
-    std::uint8_t f170;
-    std::uint8_t pad0x171[0x7];
-    std::uint64_t f178;
-    std::uint8_t pad0x180[0x8];
-    void* f188;
-    std::uint8_t pad0x190[0x7];
-    std::uint8_t f197;
-    std::uint64_t f198;
-    std::uint8_t pad0x1a0[0x60];
-    void* f200;
-    void* f208;
+struct ResourceLayout {
+    std::uint8_t pad0x00[0x10];
+    std::uint8_t requested;         // +0x10: R 0x67cffbb
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct sub_67cfd80_rsp {
-    std::uint8_t pad0x00[0x20];
-    std::uint64_t f20[2];
-    std::uint8_t pad0x30[0x50];
-    std::uint8_t f80;
+struct SharedControl {
+    void* vtable;          // +0x00: W imageBase()+0xF09AA70 (0x67d014a)
+    std::uint32_t strong;  // +0x08: W 1 (0x67d013f), lock inc/dec
+    std::uint32_t weak;    // +0x0c: W 1 (0x67d013f), lock dec
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_67cfd80_rcx, f0) == 0x0, "sub_0x67cfd80 rcx+0x0 field");
-static_assert(offsetof(sub_67cfd80_rcx, f8) == 0x8, "sub_0x67cfd80 rcx+0x8 field");
-static_assert(offsetof(sub_67cfd80_rcx, fc) == 0xc, "sub_0x67cfd80 rcx+0xc field");
-static_assert(offsetof(sub_67cfd80_rcx, f40) == 0x40, "sub_0x67cfd80 rcx+0x40 field");
-static_assert(offsetof(sub_67cfd80_rcx, f48) == 0x48, "sub_0x67cfd80 rcx+0x48 field");
-static_assert(offsetof(sub_67cfd80_rcx, f58) == 0x58, "sub_0x67cfd80 rcx+0x58 field");
-static_assert(offsetof(sub_67cfd80_rcx, f70) == 0x70, "sub_0x67cfd80 rcx+0x70 field");
-static_assert(offsetof(sub_67cfd80_rcx, f80) == 0x80, "sub_0x67cfd80 rcx+0x80 field");
-static_assert(offsetof(sub_67cfd80_rcx, f88) == 0x88, "sub_0x67cfd80 rcx+0x88 field");
-static_assert(offsetof(sub_67cfd80_rcx, f90) == 0x90, "sub_0x67cfd80 rcx+0x90 field");
-static_assert(offsetof(sub_67cfd80_rcx, fB8) == 0xb8, "sub_0x67cfd80 rcx+0xb8 field");
-static_assert(offsetof(sub_67cfd80_rcx, fC0) == 0xc0, "sub_0x67cfd80 rcx+0xc0 field");
-static_assert(offsetof(sub_67cfd80_rcx, fe4) == 0xe4, "sub_0x67cfd80 rcx+0xe4 field");
-static_assert(sizeof(sub_67cfd80_rcx) >= 0xe8, "sub_0x67cfd80 rcx sizeof lower bound");
+static_assert(offsetof(CacheKey, lo) == 0x00, "sub_67cfd80 key+0x00");
+static_assert(offsetof(CacheKey, hi) == 0x08, "sub_67cfd80 key+0x08");
+static_assert(sizeof(CacheKey) == 0x10, "sub_67cfd80 key size");
 
-static_assert(offsetof(sub_67cfd80_rdx, f0) == 0x0, "sub_0x67cfd80 rdx+0x0 field");
-static_assert(sizeof(sub_67cfd80_rdx) >= 0x10, "sub_0x67cfd80 rdx sizeof lower bound");
+static_assert(offsetof(StaleNode, next) == 0x08, "sub_67cfd80 stale node+0x08");
+static_assert(offsetof(StaleNode, key0) == 0x10, "sub_67cfd80 stale node+0x10");
+static_assert(offsetof(StaleNode, key1) == 0x18, "sub_67cfd80 stale node+0x18");
+static_assert(sizeof(StaleNode) == 0x20, "sub_67cfd80 stale node size");
 
-static_assert(offsetof(sub_67cfd80_r8, f0) == 0x0, "sub_0x67cfd80 r8+0x0 field");
-static_assert(offsetof(sub_67cfd80_r8, f8) == 0x8, "sub_0x67cfd80 r8+0x8 field");
-static_assert(offsetof(sub_67cfd80_r8, f10) == 0x10, "sub_0x67cfd80 r8+0x10 field");
-static_assert(offsetof(sub_67cfd80_r8, f20) == 0x20, "sub_0x67cfd80 r8+0x20 field");
-static_assert(offsetof(sub_67cfd80_r8, f28) == 0x28, "sub_0x67cfd80 r8+0x28 field");
-static_assert(sizeof(sub_67cfd80_r8) >= 0x30, "sub_0x67cfd80 r8 sizeof lower bound");
+static_assert(offsetof(CacheStaleSet, endNode) == 0x08, "sub_67cfd80 set+0x08 sentinel");
+static_assert(offsetof(CacheStaleSet, buckets) == 0x18, "sub_67cfd80 set+0x18 buckets");
+static_assert(offsetof(CacheStaleSet, mask) == 0x30, "sub_67cfd80 set+0x30 mask");
+static_assert(sizeof(CacheStaleSet) == 0x40, "sub_67cfd80 set size");
 
-static_assert(offsetof(sub_67cfd80_r9, f0) == 0x0, "sub_0x67cfd80 r9+0x0 field");
-static_assert(offsetof(sub_67cfd80_r9, f8) == 0x8, "sub_0x67cfd80 r9+0x8 field");
-static_assert(offsetof(sub_67cfd80_r9, fc) == 0xc, "sub_0x67cfd80 r9+0xc field");
-static_assert(sizeof(sub_67cfd80_r9) >= 0x10, "sub_0x67cfd80 r9 sizeof lower bound");
+static_assert(offsetof(CacheEntry, holder) == 0x20, "sub_67cfd80 entry+0x20 holder");
+static_assert(offsetof(CacheEntry, holderControl) == 0x28, "sub_67cfd80 entry+0x28 control");
+static_assert(offsetof(CacheEntry, used) == 0x30, "sub_67cfd80 entry+0x30 used");
+static_assert(sizeof(CacheEntry) == 0x38, "sub_67cfd80 entry size");
 
-static_assert(offsetof(sub_67cfd80_r15, f8) == 0x8, "sub_0x67cfd80 r15+0x8 field");
-static_assert(offsetof(sub_67cfd80_r15, f10) == 0x10, "sub_0x67cfd80 r15+0x10 field");
-static_assert(offsetof(sub_67cfd80_r15, f18) == 0x18, "sub_0x67cfd80 r15+0x18 field");
-static_assert(offsetof(sub_67cfd80_r15, f20) == 0x20, "sub_0x67cfd80 r15+0x20 field");
-static_assert(offsetof(sub_67cfd80_r15, f28) == 0x28, "sub_0x67cfd80 r15+0x28 field");
-static_assert(offsetof(sub_67cfd80_r15, f30) == 0x30, "sub_0x67cfd80 r15+0x30 field");
-static_assert(sizeof(sub_67cfd80_r15) >= 0x31, "sub_0x67cfd80 r15 sizeof lower bound");
+static_assert(offsetof(ResourceCache, stale) == 0x40, "sub_67cfd80 cache+0x40 stale set");
+static_assert(offsetof(ResourceCache, retiredBegin) == 0x80, "sub_67cfd80 cache+0x80 retired begin");
+static_assert(offsetof(ResourceCache, retiredEnd) == 0x88, "sub_67cfd80 cache+0x88 retired end");
+static_assert(offsetof(ResourceCache, retiredCap) == 0x90, "sub_67cfd80 cache+0x90 retired cap");
+static_assert(offsetof(ResourceCache, mutex) == 0x98, "sub_67cfd80 cache+0x98 mutex");
+static_assert(sizeof(ResourceCache) == 0xE8, "sub_67cfd80 cache size lower bound");
 
-static_assert(offsetof(sub_67cfd80_rax, f0) == 0x0, "sub_0x67cfd80 rax+0x0 field");
-static_assert(offsetof(sub_67cfd80_rax, f10) == 0x10, "sub_0x67cfd80 rax+0x10 field");
-static_assert(sizeof(sub_67cfd80_rax) >= 0x20, "sub_0x67cfd80 rax sizeof lower bound");
+static_assert(offsetof(Holder, resource) == 0x00, "sub_67cfd80 holder+0x00");
+static_assert(offsetof(Holder, resourceControl) == 0x08, "sub_67cfd80 holder+0x08");
+static_assert(sizeof(Holder) == 0x10, "sub_67cfd80 holder size");
 
-static_assert(offsetof(sub_67cfd80_rbp, f68) == 0x68, "sub_0x67cfd80 rbp+0x68 field");
-static_assert(offsetof(sub_67cfd80_rbp, fe0) == 0xe0, "sub_0x67cfd80 rbp+0xe0 field");
-static_assert(offsetof(sub_67cfd80_rbp, f158) == 0x158, "sub_0x67cfd80 rbp+0x158 field");
-static_assert(offsetof(sub_67cfd80_rbp, f160) == 0x160, "sub_0x67cfd80 rbp+0x160 field");
-static_assert(offsetof(sub_67cfd80_rbp, f170) == 0x170, "sub_0x67cfd80 rbp+0x170 field");
-static_assert(offsetof(sub_67cfd80_rbp, f178) == 0x178, "sub_0x67cfd80 rbp+0x178 field");
-static_assert(offsetof(sub_67cfd80_rbp, f188) == 0x188, "sub_0x67cfd80 rbp+0x188 field");
-static_assert(offsetof(sub_67cfd80_rbp, f197) == 0x197, "sub_0x67cfd80 rbp+0x197 field");
-static_assert(offsetof(sub_67cfd80_rbp, f198) == 0x198, "sub_0x67cfd80 rbp+0x198 field");
-static_assert(offsetof(sub_67cfd80_rbp, f200) == 0x200, "sub_0x67cfd80 rbp+0x200 field");
-static_assert(offsetof(sub_67cfd80_rbp, f208) == 0x208, "sub_0x67cfd80 rbp+0x208 field");
-static_assert(sizeof(sub_67cfd80_rbp) >= 0x210, "sub_0x67cfd80 rbp sizeof lower bound");
+static_assert(offsetof(ResourceLayout, requested) == 0x10, "sub_67cfd80 resource+0x10 requested");
 
-static_assert(offsetof(sub_67cfd80_rsp, f20) == 0x20, "sub_0x67cfd80 rsp+0x20 field");
-static_assert(offsetof(sub_67cfd80_rsp, f80) == 0x80, "sub_0x67cfd80 rsp+0x80 field");
-static_assert(sizeof(sub_67cfd80_rsp) >= 0x81, "sub_0x67cfd80 rsp sizeof lower bound");
+static_assert(offsetof(SharedControl, strong) == 0x08, "sub_67cfd80 control+0x08 strong");
+static_assert(offsetof(SharedControl, weak) == 0x0c, "sub_67cfd80 control+0x0c weak");
+static_assert(sizeof(SharedControl) == 0x10, "sub_67cfd80 control size");
 
-void* sub_67cfd80(void* self, void* out, void* key, void* loader, const void* arg5, const void* arg6);
+// x64 Microsoft ABI of the original:
+//   rcx = this (ResourceCache), rdx = out (shared_ptr<Holder>*, returned in rax),
+//   r8  = key (16 bytes: CacheKey*), r9 = loader (ResourceLoader*),
+//   [rsp+0x28] = arg5 (name view pointer, 16 bytes: data,size),
+//   [rsp+0x30] = arg6 (defines span pointer, 16 bytes: count,data).
+// Reads only: 0x67d01d0 mov rcx,[0x1233E1B0] etc.
+void* sub_67cfd80(void* self, void* out, void* key, void* loader,
+                  const void* arg5, const void* arg6);
 
 } // namespace native::helpers

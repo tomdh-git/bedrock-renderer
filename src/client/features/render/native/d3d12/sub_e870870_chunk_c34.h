@@ -10,9 +10,6 @@
 // 0xe873393 lea rdx,[0xFB3B080] = native::imageBase() + 0xFB3B080ull [V].
 // The struct is passed by pointer to the static inline step function; offset/size layout asserted below.
 
-#include <cstddef>
-#include <cstdint>
-#include <type_traits>
 
 namespace native {
 namespace d3d12 {

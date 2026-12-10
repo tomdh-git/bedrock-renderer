@@ -5,8 +5,6 @@
 // Every offset below is [V] from rdis dis 0x66361c0 500 (chunk listing).
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

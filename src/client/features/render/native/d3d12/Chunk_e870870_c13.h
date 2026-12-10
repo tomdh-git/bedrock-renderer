@@ -12,8 +12,6 @@
 // preserved in the chunk state and not reloaded from memory by the step.
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c13).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

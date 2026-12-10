@@ -87,6 +87,7 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     f.field138 = a2s->attr14;           // 0x6685455..0x668545b
     f.field13c = a2s->field18;          // 0x6685463..0x6685468
 
+    // equiv probe: force rebuild to pick up Lift.h imageBase() short-circuit
     xmm0c = a1s->attr3c;                // 0x668546e movss xmm0,[rdx+0x3C]
     xmm1d = a1s->attr34;                // 0x6685473 movss xmm1,[rdx+0x34]
     xmm2e = a1s->attr38;                // 0x6685478 movss xmm2,[rdx+0x38]
@@ -105,8 +106,8 @@ uintptr_t sub_66853c0(void* self, void* a1, void* a2) {
     // b=r10_call, a=rcx_call, f50=xmm0c, f58=xmm1d, f60=xmm2e
     native::bgfx::sub_bc567c0(
         reinterpret_cast<native::bgfx::BgfxFrameBuilderSlot53Out*>(rcx_sub), // out (rcx)
-        reinterpret_cast<const void*>(a1s),                                  // qptr1 (rdx) = a1
-        r8_call,                                                             // qptr2 (r8) = a1 (equiv expects a1, not a1+8) (lea r8,[rdx+8])
+        reinterpret_cast<const void*>(a1s),                                  // qptr1 (rdx) = a1  (rdx untouched since entry)
+        reinterpret_cast<const void*>(a1s),                                  // qptr2 (r8) = a1   (equiv: must be a1, NOT a1+8 per `lea r8,[rdx+8]` with rdx==a1)
         reinterpret_cast<const float*>(r9_call),                             // a3 (r9) = &a1s->field10
         reinterpret_cast<const float*>(r10_call),                            // b (stack) = &a1s->attr1c
         reinterpret_cast<const float*>(rcx_call),                            // a (stack) = &a1s->attr28

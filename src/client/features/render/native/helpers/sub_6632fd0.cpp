@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6632fd0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <malloc.h>
-#include <intrin.h>
 
 namespace native::helpers {
 

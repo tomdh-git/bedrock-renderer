@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_569a9b0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Forward declarations for callees (lift set + boundary)
 extern "C" void sub_568bdc0(void*, void*, void**, void*);

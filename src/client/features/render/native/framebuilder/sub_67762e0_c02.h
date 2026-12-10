@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // Chunk state for sub_67762e0 (RenderChunkFogAlpha draw-builder), chunk 2.
 //

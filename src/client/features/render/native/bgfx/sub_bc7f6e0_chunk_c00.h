@@ -1,9 +1,6 @@
 // LIFT 0xbc7f6e0 size 0x1a82 1.26.62.01 VV frame-graph builder chunk 0
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native::bgfx {
 

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_bb43a90_state {
@@ -80,23 +78,23 @@ static_assert(offsetof(sub_bb43a90_state, f358) == 0x358, "sub_0xbb43a90 state+0
 static_assert(sizeof(sub_bb43a90_state) >= 0x368, "sub_0xbb43a90 state sizeof lower bound");
 
 // Forward declarations of callees (native symbols, exact x64 ABI).
-uintptr_t sub_5698290(void* a0, void* a1, void* a2);
-void* sub_568ad40(void* self, const void* src, void* r8);
-uintptr_t sub_5699f20(void* self, void* a1, void* a2, void* a3);
-uintptr_t sub_568c420(void* self, void* a1);
+std::uintptr_t sub_5698290(void* a0, void* a1, void* a2);
+void* sub_568ad40(void* self, const void* src, void* a3);
+std::uintptr_t sub_5699f20(void* self, void* a1, void* a2, void* a3);
+std::uintptr_t sub_568c420(void* self, void* a1);
 void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
-void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
+void sub_e935700(void* dst, std::uint64_t size);
 
 // Callees outside the lift set (declared per unit rule as sub_<hex rva>).
-extern "C" void* sub_76a8a0(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_79580(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_e938cb0(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_e938d70(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_73150(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_9BC830(std::uint32_t a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_2679A0(void* a0, void* a1, void* a2, void* a3);
-extern "C" void* sub_9d6d0(void* a0, void* a1, void* a2, void* a3);
+extern "C" void* sub_76a8a0(void* a0, void* a1);
+extern "C" void* sub_79580(void* a0, void* a1);
+extern "C" void* sub_e938cb0(void* a0);
+extern "C" void* sub_e938d70(void* a0);
+extern "C" void* sub_73150(void* a0);
+extern "C" void* sub_9bc830(std::uint32_t size);
+extern "C" void* sub_2679a0(void* a0, void* a1, void* a2);
+extern "C" void* sub_9d6d0(void* dst, void* size, void* a2, void* a3);
 
-void* __fastcall sub_bb43a90(void* self, void* a2, std::uint16_t a3, std::uint32_t a4);
+void* __fastcall sub_bb43a90(void* rcx, void* rdx, std::uint16_t r8, std::uint32_t r9);
 
 } // namespace native::helpers

@@ -1,8 +1,6 @@
 // LIFT 0x66ea3d0 chunk c12 0x66f0553..0x66f16b0 1.26.62.01 terrain/chunk draw builder part 13/22
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

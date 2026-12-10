@@ -1,0 +1,14 @@
+## NEXT
+DONE
+
+## FILES
+- docs/progress/oc_U-EX3.c267200.md
+
+## LIFTCHECK
+LIFTCHECK OK 0xc267200
+
+## UNRESOLVED CALL
+none
+
+## STATUS
+CLOSES? YES

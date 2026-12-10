@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_772520.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
-#include <intrin.h>
 #pragma intrinsic(_InterlockedIncrement)
 
 

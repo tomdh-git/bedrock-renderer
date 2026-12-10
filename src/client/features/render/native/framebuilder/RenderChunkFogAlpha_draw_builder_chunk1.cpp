@@ -3,10 +3,6 @@
 
 #include "RenderChunkFogAlpha_draw_builder_chunk1.h"
 #include "client/features/render/native/Lift.h"
-#include <cstdint>
-#include <cstring>
-#include <immintrin.h>
-#include <intrin.h>
 
 namespace native {
 

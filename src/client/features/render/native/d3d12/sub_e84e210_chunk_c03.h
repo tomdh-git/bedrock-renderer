@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 // LIFT 0xe84e210 chunk c03 0xe851763..0xe852f63
 // RendererContextD3D12::RTX_slot_64 loop body part 3: record slots 21..41 of

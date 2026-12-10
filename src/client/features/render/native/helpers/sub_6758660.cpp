@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6758660.h"
 #include "client/features/render/native/helpers/sub_6758860.h"
-#include <cstring>
 
 namespace native { void sub_6755b50(std::uintptr_t, void*, void*); }
 

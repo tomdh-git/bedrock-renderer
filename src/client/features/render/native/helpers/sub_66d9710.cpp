@@ -1,5 +1,4 @@
 // LIFT 0x66d9710 size 0x343 1.26.62.01 sub_66d9710
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66d9710.h"
 

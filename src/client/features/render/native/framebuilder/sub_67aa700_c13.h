@@ -6,8 +6,6 @@
 // (0x67aa713); argument spills rcx->[rbp+0x740], rdx->[rbp+0x730], r8->[rbp+0x430]; r9 -> rsi at
 // 0x67aa774. Stack slots (rdis sum, rsp-relative): stores/loads -0x1130 .. -0x858.
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

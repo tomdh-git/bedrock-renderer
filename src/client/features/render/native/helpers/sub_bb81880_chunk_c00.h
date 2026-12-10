@@ -2,8 +2,6 @@
 // Unit U-EX7.bb81880.c00 - sub_bb81880, 1.26.62.01
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native { namespace helpers {
 

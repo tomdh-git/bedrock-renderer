@@ -2,8 +2,6 @@
 // CHUNK 0xbc98310..0xbc99adb
 
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native::bgfx {
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // sub_e83f1d0 (0xe83f1d0, size 0x107b, 1.26.62.01): RTX GPU skinning (slot 63).
 // Lifted function signature matches the original x64 Microsoft ABI:

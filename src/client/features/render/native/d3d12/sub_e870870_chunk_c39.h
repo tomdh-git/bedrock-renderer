@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Chunk state for 0xe87345d..0xe873489 (unit U-EX2.e870870.c39, part 40/48)
 // [V] docs/data/native_chunks/e870870.tsv line 40: epilogue live-in at 0xe87345d is

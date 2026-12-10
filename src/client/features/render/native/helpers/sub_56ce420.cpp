@@ -4,10 +4,6 @@
 #include "client/features/render/native/helpers/sub_568ad40.h"
 #include "client/features/render/native/helpers/sub_56d1e30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Layout checks (offsetof static_assert) for every touched field live in sub_56ce420.h.
 

@@ -20,8 +20,6 @@
 // gprs rbp/r15/r14/r13/r12/rsi/rdi/rbx are preserved across this chunk and untouched by it.
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c17).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

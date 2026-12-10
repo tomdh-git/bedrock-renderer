@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56c2fc0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 static_assert(offsetof(native::helpers::sub_56c2fc0_rbp, f848) == 0x848, "sub_56c2fc0 layout assertion");
 

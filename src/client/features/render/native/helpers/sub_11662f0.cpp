@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_11662f0.h"
 #include "client/features/render/native/helpers/sub_9bd3c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

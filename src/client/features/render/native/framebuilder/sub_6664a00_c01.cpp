@@ -73,8 +73,6 @@
 0x6666c23  call qword ptr [0xF99FFA0]
 #endif
 #include "sub_6664a00_c01.h"
-#include <cstdint>
-#include <intrin.h>
 
 namespace native { namespace framebuilder {
 static inline void sub_6664a00_chunk_c01(ChunkState_6664a00_c01& s) {

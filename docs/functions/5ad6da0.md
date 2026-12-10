@@ -1,0 +1,15 @@
+# 0x5ad6da0
+
+## Reversed source (complete)
+
+```cpp
+// 0x5ad6da0..0x5ad6ee6
+```
+
+0x5ad6da0  push rbp
+0x5ad6dc4  cmp byte ptr [rdx+0x255],0
+0x5ad6de4  call 0x5AD68F0
+0x5ad6e1e  call 0x5418DE0
+0x5ad6e51  call 0x4DEFED0
+0x5ad6e5b  call 0x4DEA990
+0x5ad6e7f  lea rcx,[rsi+8]

@@ -3,9 +3,6 @@
 // Range 0x6710d84..0x671254d. All offsets are [rbp+off] in the original frame
 // unless they are member offsets of the builder object returned by 0x5ABA5C0.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native::framebuilder {
 

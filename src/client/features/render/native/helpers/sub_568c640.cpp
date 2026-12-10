@@ -1,8 +1,6 @@
 // LIFT 0x568c640 size 0x4ea 1.26.62.01 sub_568c640
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_568c640.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 extern "C" void sub_9bc830(std::size_t);

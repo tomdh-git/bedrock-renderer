@@ -4,7 +4,6 @@
 // Layout recovered from the disassembly of sub_e82dcc0 [0xe82dcc0, 0xe82de8f), size 0x1cf, Minecraft Windows 1.26.62.01.
 // Every offset below is an instruction address [reg+off] seen in the listing [V].
 
-#include <cstdint>
 
 namespace native::d3d12 {
 

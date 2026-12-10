@@ -1,8 +1,6 @@
 // LIFT 0x661f200 size 0x2bf9 1.26.62.01 sub_661f200 (chunk 3 header)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in lift set
 namespace native {

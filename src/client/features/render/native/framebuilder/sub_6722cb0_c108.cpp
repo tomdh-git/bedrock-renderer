@@ -1,7 +1,6 @@
 // LIFT 0x6722cb0 size 0x77b4 1.26.62.01 RenderChunkFogAlpha draw-builder
 // CHUNK 0x6727128..0x672724e
 #include "sub_6722cb0_c108.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

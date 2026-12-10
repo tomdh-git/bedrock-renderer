@@ -2,8 +2,6 @@
 // CHUNK 0x6798f60..0x679a524
 // c05 cleanup+epilogue chunk (state mutation only)
 #include "sub_6792d90_c05.h"
-#include <emmintrin.h>
-#include <cstring>
 
 namespace native { namespace framebuilder {
 

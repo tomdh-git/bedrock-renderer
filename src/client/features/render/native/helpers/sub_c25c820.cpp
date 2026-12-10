@@ -1,7 +1,4 @@
 // LIFT 0xc25c820 size 0x241 1.26.62.01 sub_c25c820
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c25c820.h"

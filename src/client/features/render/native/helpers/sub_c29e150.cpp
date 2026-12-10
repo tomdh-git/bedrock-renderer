@@ -3,8 +3,6 @@
 #include "client/features/render/native/helpers/sub_c29e150.h"
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 LIFT_FN(sub_c29e150, "sub_c29e150", 0xc29e150, sub_c29e150, nullptr);

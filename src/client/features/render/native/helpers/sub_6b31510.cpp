@@ -1,7 +1,6 @@
 // LIFT 0x6b31510 size 0x1f2 1.26.62.01 sub_6b31510
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6b31510.h"
-#include <exception>
 
 namespace native::helpers {
 

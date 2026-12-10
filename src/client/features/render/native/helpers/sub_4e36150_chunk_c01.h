@@ -2,7 +2,6 @@
 // LIFT 0x4e36150 size 0x39d1 1.26.62.01 sub_4e36150
 // CHUNK 0x4e3794c..0x4e39144 (body1)
 
-#include <cstdint>
 
 namespace native {
 

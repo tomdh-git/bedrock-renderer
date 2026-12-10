@@ -26,11 +26,7 @@ namespace native {
     sub_13622e0Out* sub_13622e0(sub_13622e0Out* out, void* request);
 }
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
-#include <cstdio>
 static volatile unsigned g_lift_sink;
 __declspec(noinline) static void trace_lift(const char* tag) {
     g_lift_sink = static_cast<unsigned>(reinterpret_cast<std::uintptr_t>(tag));

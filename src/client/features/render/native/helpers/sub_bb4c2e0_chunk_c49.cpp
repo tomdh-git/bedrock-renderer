@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb4c2e0_chunk_c49.h"
 
-#include <cstring>
-#include <intrin.h>
 
 namespace native { namespace helpers {
 

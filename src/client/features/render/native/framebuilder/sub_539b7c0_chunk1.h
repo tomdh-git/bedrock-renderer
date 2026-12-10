@@ -2,9 +2,6 @@
 
 // LIFT 0x539b7c0 size 0x1790 1.26.62.01 insert<BlockSelectionOverlayBlockEntity> chunk 1/2
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 

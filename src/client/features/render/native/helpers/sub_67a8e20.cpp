@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67a8e20.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim call instructions from the disassembly of [0x67a8e20, 0x67a9d05).
 #if 0

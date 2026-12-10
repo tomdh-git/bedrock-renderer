@@ -2,7 +2,6 @@
 // CHUNK 0xbb5dba2..0xbb5dba4 (101/101 epilogue): lifted range 0xbb5dba2..0xbb5dba4.
 #include "sub_bb4c2e0.h"
 
-#include <intrin.h>
 
 namespace native::helpers {
 

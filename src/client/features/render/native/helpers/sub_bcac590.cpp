@@ -4,8 +4,6 @@
 #include "client/features/render/native/bgfx/sub_bcac8b0.h"
 #include "client/features/render/native/helpers/sub_19932c0.h"
 
-#include <atomic>
-#include <cstdint>
 
 namespace native::helpers {
 

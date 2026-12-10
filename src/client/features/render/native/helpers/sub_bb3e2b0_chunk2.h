@@ -2,9 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 // Layout constants for sub_bb3e2b0 frame and heap object
 namespace native::sub_bb3e2b0 {

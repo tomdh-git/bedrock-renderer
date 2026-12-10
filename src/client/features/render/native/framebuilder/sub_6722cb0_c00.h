@@ -4,8 +4,6 @@
 // Frame: eight pushes (rbp,r15,r14,r13,r12,rsi,rdi,rbx) + sub rsp,0x958 + lea rbp,[rsp+0x80];
 // 0x998-byte frame below entry rsp, rbp = entry_rsp - 0x918.
 // Saved xmm6..xmm15 at [rbp+0x830 .. rbp+0x8c0]; guard qword at [rbp+0x828].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

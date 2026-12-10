@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/framebuilder/sub_668d350.h"
 
 // Chunk state for insert<RenderSkinnedMeshDescription> (0x6B84E60),

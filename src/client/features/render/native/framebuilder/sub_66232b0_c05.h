@@ -2,8 +2,6 @@
 // Layout constants for BgfxFrameBuilder::endFrame (0x66232b0), chunk 6/10: 0x662a9f1..0x662b435 (0xa44 bytes).
 // Live-in at 0x662a9f1 (from chunk 4): rbp = frame base, callee-saved {rbx,rdi,rsi,r12,r13,r14,r15} preserved.
 //   Key frame slots: this@[rbp+0x19D0], arg2@[rbp+0x1998], frame-renderer-cont@[rbp+0x15B0..0x19C0].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

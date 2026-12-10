@@ -2,8 +2,6 @@
 // CHUNK 0x6727276..0x6727750  (unit c111, part 112/207)
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

@@ -8,7 +8,6 @@
 #include "client/features/render/native/helpers/sub_5ab9970.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

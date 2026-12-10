@@ -2,8 +2,6 @@
 // CHUNK 0xbb97a70..0xbb99201
 
 #include "sub_bb96320_c01.h"
-#include <cstring>
-#include <emmintrin.h>
 
 namespace native::helpers {
 

@@ -1,7 +1,6 @@
 // LIFT 0xbbd46c0 size 0x2e89 1.26.62.01 sub_bbd46c0
 #include "client/features/render/native/Lift.h"
 #include "sub_bbd46c0.h"
-#include <cstring>
 
 namespace native {
 
@@ -22,12 +21,12 @@ extern "C" void sub_bcbf730(void* a, void* b, void* c);
 extern "C" void sub_e86b370(void* a, void* b, void* c);
 extern "C" void sub_eec59f0(void* a);
 extern "C" void sub_58f330(void* a);
-extern "C" void sub_eec6eb0(void* a, void* b, std::uint64_t c);
+
 extern "C" void sub_eec6ec0(void* a, void* b, std::uint64_t c);
 extern "C" void sub_eec5a10(void* a);
 extern "C" void sub_9bc830(std::uint64_t a);
 extern "C" void sub_e93bf00(void* a, void* b, std::uint64_t c, std::uint64_t d);
-extern "C" void sub_eec7570(void* a);
+
 extern "C" void sub_e935700(void* a, std::uint64_t b);
 extern "C" void sub_e943178(void* a);
 extern "C" void sub_e94319c(void* a);
@@ -55,11 +54,11 @@ union Xmm {
 };
 template <class T>
 static inline void frame_write_xmm(std::uint8_t* frame, std::size_t off, const T& val) {
-    std::memcpy(frame + 0x80 + off, &val, 16);
+    for (int _i = 0; _i < 16; _i++) (frame + 0x80 + off)[_i] = reinterpret_cast<const unsigned char*>(&val)[_i];
 }
 static inline Xmm frame_read_xmm(std::uint8_t* frame, std::size_t off) {
     Xmm r{};
-    std::memcpy(r.b, frame + 0x80 + off, 16);
+    for (int _i = 0; _i < 16; _i++) r.b[_i] = (frame + 0x80 + off)[_i];
     return r;
 }
 static inline uintptr_t& FQ(std::uint8_t* frame, std::size_t off) { return *reinterpret_cast<uintptr_t*>(frame + 0x80 + off); }
@@ -591,8 +590,8 @@ L_bbd4bf5:
     rcx = rsi;
     // 0xbbd4c14  mov r8,r12
     r8 = r12;
-    // 0xbbd4c17  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd4c17  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd4c1c  cmp rdi,0x15
     // 0xbbd4c20  jne short 0xBBD4C26
     if (rdi != 0x15) goto L_bbd4c26;
@@ -607,8 +606,8 @@ L_bbd4c26:
     rcx = rsi;
     // 0xbbd4c30  mov r8,r12
     r8 = r12;
-    // 0xbbd4c33  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd4c33  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd4c38  xor ecx,ecx
     rcx = 0;
     // 0xbbd4c3a  cmp rdi,0x15
@@ -672,8 +671,8 @@ L_bbd4c8e:
     if ((rbx & 0xFF) != 1) r12 = rcx;
     // 0xbbd4cef  mov rcx,r12
     rcx = r12;
-    // 0xbbd4cf2  call 0xEEC7570   (UNRESOLVED: direct call via imageBase() + 0xEEC7570)
-    rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t)>(imageBase() + kGlobalEEC7570))(rcx);
+    // 0xbbd4cf2  call 0xEEC7570   (import:strlen thunk)
+    rax = (uintptr_t)std::strlen(reinterpret_cast<const char*>(rcx));
     // 0xbbd4cf7  mov rsi,rax
     rsi = rax;
     // 0xbbd4cfa  cmp rax,0xF
@@ -706,8 +705,8 @@ L_bbd4d15:
     if ((rbx & 0xFF) != 1) r12 = rcx;
     // 0xbbd4d38  mov rcx,r12
     rcx = r12;
-    // 0xbbd4d3b  call 0xEEC7570   (UNRESOLVED: direct call via imageBase() + 0xEEC7570)
-    rax = (*reinterpret_cast<uintptr_t (*)(uintptr_t)>(imageBase() + kGlobalEEC7570))(rcx);
+    // 0xbbd4d3b  call 0xEEC7570   (import:strlen thunk)
+    rax = (uintptr_t)std::strlen(reinterpret_cast<const char*>(rcx));
     // 0xbbd4d40  mov rsi,rax
     rsi = rax;
     // 0xbbd4d43  cmp rax,0xF
@@ -2454,8 +2453,8 @@ L_bbd5b37:
     rcx = rsi;
     // 0xbbd5b61  mov r8,rbx
     r8 = rbx;
-    // 0xbbd5b64  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5b64  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5b69  cmp rdi,0x1F
     // 0xbbd5b6d  jne short 0xBBD5B77
     if (rdi != 0x1F) goto L_bbd5b77;
@@ -2475,8 +2474,8 @@ L_bbd5b77:
     rcx = rsi;
     // 0xbbd5b8f  mov r8,r15
     r8 = r15;
-    // 0xbbd5b92  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5b92  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5b97  cmp rdi,0x1E
     // 0xbbd5b9b  jne short 0xBBD5BA1
     if (rdi != 0x1E) goto L_bbd5ba1;
@@ -2491,8 +2490,8 @@ L_bbd5ba1:
     rcx = rsi;
     // 0xbbd5bab  mov r8,rbx
     r8 = rbx;
-    // 0xbbd5bae  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5bae  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5bb3  cmp rdi,0x1F
     // 0xbbd5bb7  jne short 0xBBD5BBD
     if (rdi != 0x1F) goto L_bbd5bbd;
@@ -2507,8 +2506,8 @@ L_bbd5bbd:
     rcx = rsi;
     // 0xbbd5bc7  mov r8,r15
     r8 = r15;
-    // 0xbbd5bca  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5bca  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5bcf  cmp rdi,0x1E
     // 0xbbd5bd3  jne short 0xBBD5BD9
     if (rdi != 0x1E) goto L_bbd5bd9;
@@ -2629,8 +2628,8 @@ L_bbd5cd0:
     rdx = imageBase() + kGlobalF536651;
     // 0xbbd5ced  sete bl
     rbx = (rbx & ~0xFFULL) | ((uint8_t)((int32_t)rax == 0));
-    // 0xbbd5cf0  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5cf0  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5cf5  test eax,eax
     // 0xbbd5cf7  sete r13b
     r13 = (r13 & ~0xFFULL) | ((uint8_t)((int32_t)rax == 0));
@@ -2734,8 +2733,8 @@ L_bbd5dc8:
     if (rsi < 0x16) r8 = rsi;
     // 0xbbd5dd6  lea rdx,[0xF7CA28E]   "MeshFallbackForwardPBR"
     rdx = imageBase() + kGlobalF7CA28E;
-    // 0xbbd5ddd  call 0xEEC6EB0   (lift: sub_eec6eb0)
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    // 0xbbd5ddd  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8);
     // 0xbbd5de2  cmp rsi,0x16
     // 0xbbd5de6  jne 0xBBD5EB8
     if (rsi != 0x16) { goto loc_bbd5e57; }
@@ -2775,22 +2774,17 @@ L_bbd5dc8:
     rdi = *reinterpret_cast<uintptr_t*>(imageBase() + kGlobal128C5038);
     // 0xbbd5e4d  test rdi,rdi
     // 0xbbd5e50  je short 0xBBD5E7E
-    if (rdi == 0) goto L_bbd5e7e;
+    if (rdi == 0) goto loc_bbd5e7e;
     // 0xbbd5e52  cmp byte ptr [rdi],1
     // 0xbbd5e55  jne short 0xBBD5E7E
-    if (*reinterpret_cast<uint8_t*>(rdi) != 1) goto L_bbd5e7e;
+    if (*reinterpret_cast<uint8_t*>(rdi) != 1) goto loc_bbd5e7e;
 
     // ---- CHUNK BOUNDARY at 0xbbd5e57 ----
     // Sync state for chunk 2 entry (fallthrough from 0xbbd5e55)
     // Callee-saved regs + xmm6 go into ChunkState_c00; scratch regs live in frame
     goto loc_bbd5e57;
 
-L_bbd5e7e:
-    // 0xbbd5e7e  -- chunk 2 entry point (not in this chunk)
-    goto loc_bbd5e57;
-
     // boundary fallthrough -> chunk 2
-    goto loc_bbd5e57;
 
     // CHUNK 0xbbd5e57..0xbbd7549
 loc_bbd5e57:
@@ -2856,8 +2850,9 @@ r8d = 0x1A;
 if (rsi < 0x1A) r8d = static_cast<std::uint32_t>(rsi);
 // 0xbbd5ef4  lea rdx,[0xF51FE82]
 rdx = imageBase() + 0xF51FE82;
-// 0xbbd5efb  call 0xEEC6EB0
-sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8d);
+// 0xbbd5efb  call 0xEEC6EB0   (import:memcmp thunk)
+rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8d);
+eax = (uint32_t)rax;
 // 0xbbd5f00  cmp rsi,0x1A
 // 0xbbd5f04  jne 0xBBD6111
 if (rsi != 0x1A) goto loc_bbd6111;
@@ -3379,7 +3374,7 @@ goto loc_bbd63B1;
 loc_bbd63AA:
 // 0xbbd63aa  movaps xmm7,[0xF0A9630]
 {
-    Xmm tmp{}; std::memcpy(tmp.b, reinterpret_cast<const std::uint8_t*>(imageBase() + 0xF0A9630), 16);
+    Xmm tmp{}; for (int _i = 0; _i < 16; _i++) tmp.b[_i] = reinterpret_cast<const std::uint8_t*>(imageBase() + 0xF0A9630)[_i];
     xmm7 = tmp;
 }
 // 0xbbd63a8 (jmp to loc_bbd63b1, fallthrough)
@@ -3521,7 +3516,7 @@ rax = *reinterpret_cast<std::uint64_t*>(rax + 0xD0);
 rax = *reinterpret_cast<std::uint64_t*>(rax + 0x40);
 // 0xbbd64f3  movups xmm7,[rax]
 {
-    Xmm tmp{}; std::memcpy(tmp.b, reinterpret_cast<const std::uint8_t*>(rax), 16);
+    Xmm tmp{}; for (int _i = 0; _i < 16; _i++) tmp.b[_i] = reinterpret_cast<const std::uint8_t*>(rax)[_i];
     xmm7 = tmp;
 }
 // 0xbbd64f6  jmp short 0xBBD64FB
@@ -3669,7 +3664,7 @@ loc_bbd660E:
 *reinterpret_cast<uintptr_t*>(&frame[0x328 + 0x80]) = 0x1F;
 // 0xbbd662b  movups [rbx],xmm6
 {
-    Xmm tmp{}; std::memcpy(tmp.b, reinterpret_cast<const std::uint8_t*>(rbx), 16);
+    Xmm tmp{}; for (int _i = 0; _i < 16; _i++) tmp.b[_i] = reinterpret_cast<const std::uint8_t*>(rbx)[_i];
     xmm6 = tmp; // model: xmm6 = [rbx]
 }
 // 0xbbd662e  mov byte ptr [rbx+0x10],0
@@ -3696,7 +3691,7 @@ rax = *reinterpret_cast<std::uint64_t*>(rax + 0xF0);
 rax = *reinterpret_cast<std::uint64_t*>(rax + 0x40);
 // 0xbbd6663  movups xmm6,[rax]
 {
-    Xmm tmp{}; std::memcpy(tmp.b, reinterpret_cast<const std::uint8_t*>(rax), 16);
+    Xmm tmp{}; for (int _i = 0; _i < 16; _i++) tmp.b[_i] = reinterpret_cast<const std::uint8_t*>(rax)[_i];
     xmm6 = tmp;
 }
 // 0xbbd6666  jmp short 0xBBD666B
@@ -3891,8 +3886,7 @@ eax = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x12ADF328);
 ecx = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8);
 // 0xbbd67f6  mov rdx,gs:[0x58]
 // 0xbbd67ff  mov rcx,[rdx+rcx*8]
-static constexpr std::uintptr_t kTlsIndex = 0x128767C8;
-    rcx = *reinterpret_cast<std::uint64_t*>(imageBase() + kTlsIndex * 8 + 0); // gs:[0x58] = TEB base; model as direct array
+    { std::uint32_t _ti = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8); std::uintptr_t _teb = __readgsqword(0x58); rcx = *reinterpret_cast<std::uint64_t*>(_teb + (std::uintptr_t)_ti * 8); }
 // 0xbbd6803  cmp eax,[rcx+4]
 // 0xbbd6809  jg 0xBBD7022
 if (eax > *reinterpret_cast<std::uint32_t*>(rcx + 4)) goto loc_bbd7022;
@@ -4054,7 +4048,7 @@ eax = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x12ADF338);
 ecx = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8);
 // 0xbbd6953  mov rdx,gs:[0x58]
 // 0xbbd695c  mov rcx,[rdx+rcx*8]
-rcx = *reinterpret_cast<std::uint64_t*>(imageBase() + kTlsIndex * 8 + 0);
+{ std::uint32_t _ti = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8); std::uintptr_t _teb = __readgsqword(0x58); rcx = *reinterpret_cast<std::uint64_t*>(_teb + (std::uintptr_t)_ti * 8); }
 // 0xbbd6960  cmp eax,[rcx+4]
 // 0xbbd6966  jg 0xBBD7094
 if (eax > *reinterpret_cast<std::uint32_t*>(rcx + 4)) goto loc_bbd7094;
@@ -4080,8 +4074,9 @@ if (rsi < 0x1C) r8d = static_cast<std::uint32_t>(rsi);
 rdx = imageBase() + 0xF51FE4F;
 // 0xbbd6996  mov rdi,rcx
 rdi = rcx;
-// 0xbbd6999  call 0xEEC6EB0
-sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8d);
+// 0xbbd6999  call 0xEEC6EB0   (import:memcmp thunk)
+rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8d);
+eax = (uint32_t)rax;
 // 0xbbd699e  cmp rsi,0x1C
 // 0xbbd69a2  jne short 0xBBD69B2
 // 0xbbd69a4  test eax,eax
@@ -4098,8 +4093,9 @@ if (!(rsi == 0x1C && eax == 0)) {
     rdx = imageBase() + 0xF51FE2B;
     // 0xbbd69c7  mov rcx,rdi
     rcx = rdi;
-    // 0xbbd69ca  call 0xEEC6EB0
-    sub_eec6eb0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8d);
+    // 0xbbd69ca  call 0xEEC6EB0   (import:memcmp thunk)
+    rax = (uintptr_t)std::memcmp(reinterpret_cast<const void*>(rcx), reinterpret_cast<const void*>(rdx), (std::size_t)r8d);
+    eax = (uint32_t)rax;
     // 0xbbd69cf  test eax,eax
     // 0xbbd69d1  je short 0xBBD69DE
     if (eax == 0) {
@@ -4199,7 +4195,7 @@ eax = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x12ADF348);
 ecx = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8);
 // 0xbbd6a93  mov rdx,gs:[0x58]
 // 0xbbd6a9c  mov rcx,[rdx+rcx*8]
-rcx = *reinterpret_cast<std::uint64_t*>(imageBase() + kTlsIndex * 8 + 0);
+{ std::uint32_t _ti = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8); std::uintptr_t _teb = __readgsqword(0x58); rcx = *reinterpret_cast<std::uint64_t*>(_teb + (std::uintptr_t)_ti * 8); }
 // 0xbbd6aa0  cmp eax,[rcx+4]
 // 0xbbd6aa6  jg 0xBBD7106
 if (eax > *reinterpret_cast<std::uint32_t*>(rcx + 4)) goto loc_bbd7106;
@@ -4540,7 +4536,7 @@ eax = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x12ADF318);
 ecx = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8);
 // 0xbbd6d8e  mov rdx,gs:[0x58]
 // 0xbbd6d97  mov rcx,[rdx+rcx*8]
-rcx = *reinterpret_cast<std::uint64_t*>(imageBase() + kTlsIndex * 8 + 0);
+{ std::uint32_t _ti = *reinterpret_cast<std::uint32_t*>(imageBase() + 0x128767C8); std::uintptr_t _teb = __readgsqword(0x58); rcx = *reinterpret_cast<std::uint64_t*>(_teb + (std::uintptr_t)_ti * 8); }
 // 0xbbd6d9b  cmp eax,[rcx+4]
 // 0xbbd6da1  jg 0xBBD743B
 if (eax > *reinterpret_cast<std::uint32_t*>(rcx + 4)) goto loc_bbd743b;
@@ -4582,7 +4578,7 @@ if (rsi == 0) goto loc_bbd5ea3;
 // 0xbbd6e04  lock dec dword ptr [rsi+8]
 *reinterpret_cast<std::int32_t*>(rsi + 8) -= 1;
 // 0xbbd6e08  jne short 0xBBD6E2F
-if (rsi != 0) goto loc_bbd6e2f; // simplified: [rsi+8] now 0 means refcount hit 0
+// (removed bogus rsi!=0 check; ZF from dec governs)
 // Actually jne tests ZF from the dec, not rsi itself
 // dec dword ptr [rsi+8] sets ZF if result is 0
 {

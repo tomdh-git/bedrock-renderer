@@ -7,8 +7,6 @@
 #include "sub_66d9af0_c01.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <intrin.h>
 
 namespace native::framebuilder {
 using Off = ChunkC01Offsets;

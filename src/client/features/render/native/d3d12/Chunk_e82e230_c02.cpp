@@ -3,8 +3,6 @@
 
 #include "Chunk_e82e230_c02.h"
 
-#include <cstring>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 

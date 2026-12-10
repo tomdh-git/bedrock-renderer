@@ -6,7 +6,6 @@
 // Every absolute address is used through imageBase() + RVA; rbp is the
 // rsp+0x80 frame base of 0x66560f0.
 
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66560f0_c03.h"

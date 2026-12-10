@@ -2,7 +2,6 @@
 // Chunk state for 0x6722cb0 chunk 52/207: range 0x6725c82..0x6725c99
 // Live-in registers at 0x6725c82: r12,r13,r14,r15,rax,rbp,rbx,rcx,rdi,rdx,rsi (rsp implicit)
 
-#include <cstdint>
 
 namespace native {
 

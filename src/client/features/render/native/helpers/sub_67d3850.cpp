@@ -1,8 +1,6 @@
 // LIFT 0x67d3850 size 0x4d0 1.26.62.01 sub_67d3850
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67d3850.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 LIFT_FN(sub_67d3850, "sub_67d3850", 0x67d3850, sub_67d3850, nullptr);

@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 extern "C" uintptr_t sub_3165a70(void*);
 extern "C" uintptr_t sub_5c5a8b0(uintptr_t, void*, void*);

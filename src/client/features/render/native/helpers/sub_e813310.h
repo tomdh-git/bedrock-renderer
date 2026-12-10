@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -16,11 +14,11 @@ namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_e813310_rcx {
     std::uint8_t pad0x00[0x238];      // +0x00..+0x237 padding (no observed access)
-    void* obj_0x238;                  // +0x238: void*   R  (0xe813351:R)  -> r13, passed as a3 to sub_e812740
+    void* createContext;              // +0x238: void*   R  (0xe813351:R)  -> r13, passed as a3 to sub_e812740
     std::uint8_t pad0x240[0x19d18];   // +0x240..+0x19f57 padding (no observed access)
-    void* obj_0x19f58;                // +0x19f58: void* R  (0xe813467:R)  -> objB
+    void* deviceObj;                  // +0x19f58: void* R  (0xe813467:R)  -> objB (buffer/device object)
     std::uint8_t pad0x19f60[0x3c3aa98]; // +0x19f60..+0x3c549f7 padding (no observed access)
-    void* obj_0x3c549f8;              // +0x3c549f8: void* R  (0xe813409:R)  -> objA
+    void* stateArray;                 // +0x3c549f8: void* R  (0xe813409:R)  -> objA (state/bitmask array object)
 };
 #pragma pack(pop)
 
@@ -35,7 +33,7 @@ struct sub_e813310_r13 {
 #pragma pack(push, 1)
 struct sub_e813310_r15 {
     std::uint8_t pad0x00[0x78];       // +0x00..+0x77 padding (no observed access)
-    std::uint16_t flags_0x78;         // +0x78: std::uint16_t W (0xe8133b0:W)
+    std::uint16_t slotFlags;          // +0x78: std::uint16_t W (0xe8133b0:W)
 };
 #pragma pack(pop)
 
@@ -48,24 +46,24 @@ struct sub_e813310_rax {
     std::uint8_t pad0x38[0x98];       // +0x38..+0xcf padding (no observed access)
     void* fd0;                        // +0xd0: void*   R  (0xe81351d:R)   vtable slot 0xD0
     std::uint8_t pad0xd8[0xa140];     // +0xd8..+0xa217 padding (no observed access)
-    std::uint16_t fa218;              // +0xa218: std::uint16_t R/W (0xe813439:R, 0xe813450:W) objA count
+    std::uint16_t stateCountA;        // +0xa218: std::uint16_t R/W (0xe813439:R, 0xe813450:W) objA count
     std::uint8_t pad0xa21a[0x6];      // +0xa21a..+0xa21f padding
-    std::uint64_t fa220[1];           // +0xa220: std::uint64_t R/W array base (0xe813415:R, 0xe813431:W) objA bitmask array
+    std::uint64_t stateBitsA[1];      // +0xa220: std::uint64_t R/W array base (0xe813415:R, 0xe813431:W) objA bitmask array
     std::uint8_t pad0xa228[0x20];     // +0xa228..+0xa247 padding (no observed access)
-    void* fa248;                      // +0xa248: void*   R  (0xe813495:R, 0xe8134f2:R) pointer-to-array base
-    std::uint16_t fa250;              // +0xa250: std::uint16_t R/W (0xe8134bc:R, 0xe8134d1:W) objB count
+    void* statePtrA;                  // +0xa248: void*   R  (0xe813495:R, 0xe8134f2:R) pointer-to-array base
+    std::uint16_t stateCountB;        // +0xa250: std::uint16_t R/W (0xe8134bc:R, 0xe8134d1:W) objB count
     std::uint8_t pad0xa252[0x6];      // +0xa252..+0xa257 padding
-    std::uint64_t fa258[1];           // +0xa258: std::uint64_t R/W array base (0xe81346e:R, 0xe8134b4:W) objB bitmask array
+    std::uint64_t stateBitsB[1];      // +0xa258: std::uint64_t R/W array base (0xe81346e:R, 0xe8134b4:W) objB bitmask array
     std::uint8_t pad0xa260[0x1c0];    // +0xa260..+0xa41f padding (no observed access)
-    std::uint32_t fa420;              // +0xa420: std::uint32_t W (0xe813457:W) objA, indexed by esi
-    std::uint32_t fa424;              // +0xa424: std::uint32_t W (0xe81345f:W) objA, indexed by esi
+    std::uint32_t slotValueA0;        // +0xa420: std::uint32_t W (0xe813457:W) objA, indexed by esi
+    std::uint32_t slotValueA1;        // +0xa424: std::uint32_t W (0xe81345f:W) objA, indexed by esi
     std::uint8_t pad0xa428[0x30];     // +0xa428..+0xa457 padding (no observed access)
-    std::uint32_t fa458;              // +0xa458: std::uint32_t W (0xe8134d8:W) objB, indexed by esi
-    std::uint32_t fa45c;              // +0xa45c: std::uint32_t R/W (0xe81347f:R, 0xe8134e0:W, 0xe8134ea:W) objB, indexed by esi
+    std::uint32_t slotValueB0;        // +0xa458: std::uint32_t W (0xe8134d8:W) objB, indexed by esi
+    std::uint32_t slotValueB1;        // +0xa45c: std::uint32_t R/W (0xe81347f:R, 0xe8134e0:W, 0xe8134ea:W) objB, indexed by esi
     std::uint8_t pad0xa460[0x7fc0];   // +0xa460..+0x1241f padding (no observed access)
-    std::uint16_t f12420[1];          // +0x12420: std::uint16_t W array base (0xe813445:W) objA, indexed by fa218
+    std::uint16_t stateIndexA[1];     // +0x12420: std::uint16_t W array base (0xe813445:W) objA, indexed by stateCountA
     std::uint8_t pad0x12422[0x36];    // +0x12422..+0x12457 padding (no observed access)
-    std::uint16_t f12458[1];          // +0x12458: std::uint16_t W array base (0xe8134c7:W) objB, indexed by fa250
+    std::uint16_t stateIndexB[1];     // +0x12458: std::uint16_t W array base (0xe8134c7:W) objB, indexed by stateCountB
 };
 #pragma pack(pop)
 
@@ -93,30 +91,30 @@ struct sub_e813310_rsp {
 };
 #pragma pack(pop)
 
-static_assert(offsetof(sub_e813310_rcx, obj_0x238) == 0x238, "sub_0xe813310 rcx+0x238 field");
-static_assert(offsetof(sub_e813310_rcx, obj_0x19f58) == 0x19f58, "sub_0xe813310 rcx+0x19f58 field");
-static_assert(offsetof(sub_e813310_rcx, obj_0x3c549f8) == 0x3c549f8, "sub_0xe813310 rcx+0x3c549f8 field");
+static_assert(offsetof(sub_e813310_rcx, createContext) == 0x238, "sub_0xe813310 rcx+0x238 field");
+static_assert(offsetof(sub_e813310_rcx, deviceObj) == 0x19f58, "sub_0xe813310 rcx+0x19f58 field");
+static_assert(offsetof(sub_e813310_rcx, stateArray) == 0x3c549f8, "sub_0xe813310 rcx+0x3c549f8 field");
 static_assert(sizeof(sub_e813310_rcx) >= 0x3c54a00, "sub_0xe813310 rcx sizeof lower bound");
 
 static_assert(offsetof(sub_e813310_r13, vtable) == 0x0, "sub_0xe813310 r13+0x0 field");
 static_assert(sizeof(sub_e813310_r13) >= 0x8, "sub_0xe813310 r13 sizeof lower bound");
 
-static_assert(offsetof(sub_e813310_r15, flags_0x78) == 0x78, "sub_0xe813310 r15+0x78 field");
+static_assert(offsetof(sub_e813310_r15, slotFlags) == 0x78, "sub_0xe813310 r15+0x78 field");
 static_assert(sizeof(sub_e813310_r15) >= 0x7a, "sub_0xe813310 r15 sizeof lower bound");
 
 static_assert(offsetof(sub_e813310_rax, f30) == 0x30, "sub_0xe813310 rax+0x30 field");
 static_assert(offsetof(sub_e813310_rax, fd0) == 0xd0, "sub_0xe813310 rax+0xd0 field");
-static_assert(offsetof(sub_e813310_rax, fa218) == 0xa218, "sub_0xe813310 rax+0xa218 field");
-static_assert(offsetof(sub_e813310_rax, fa220) == 0xa220, "sub_0xe813310 rax+0xa220 field");
-static_assert(offsetof(sub_e813310_rax, fa248) == 0xa248, "sub_0xe813310 rax+0xa248 field");
-static_assert(offsetof(sub_e813310_rax, fa250) == 0xa250, "sub_0xe813310 rax+0xa250 field");
-static_assert(offsetof(sub_e813310_rax, fa258) == 0xa258, "sub_0xe813310 rax+0xa258 field");
-static_assert(offsetof(sub_e813310_rax, fa420) == 0xa420, "sub_0xe813310 rax+0xa420 field");
-static_assert(offsetof(sub_e813310_rax, fa424) == 0xa424, "sub_0xe813310 rax+0xa424 field");
-static_assert(offsetof(sub_e813310_rax, fa458) == 0xa458, "sub_0xe813310 rax+0xa458 field");
-static_assert(offsetof(sub_e813310_rax, fa45c) == 0xa45c, "sub_0xe813310 rax+0xa45c field");
-static_assert(offsetof(sub_e813310_rax, f12420) == 0x12420, "sub_0xe813310 rax+0x12420 field");
-static_assert(offsetof(sub_e813310_rax, f12458) == 0x12458, "sub_0xe813310 rax+0x12458 field");
+static_assert(offsetof(sub_e813310_rax, stateCountA) == 0xa218, "sub_0xe813310 rax+0xa218 field");
+static_assert(offsetof(sub_e813310_rax, stateBitsA) == 0xa220, "sub_0xe813310 rax+0xa220 field");
+static_assert(offsetof(sub_e813310_rax, statePtrA) == 0xa248, "sub_0xe813310 rax+0xa248 field");
+static_assert(offsetof(sub_e813310_rax, stateCountB) == 0xa250, "sub_0xe813310 rax+0xa250 field");
+static_assert(offsetof(sub_e813310_rax, stateBitsB) == 0xa258, "sub_0xe813310 rax+0xa258 field");
+static_assert(offsetof(sub_e813310_rax, slotValueA0) == 0xa420, "sub_0xe813310 rax+0xa420 field");
+static_assert(offsetof(sub_e813310_rax, slotValueA1) == 0xa424, "sub_0xe813310 rax+0xa424 field");
+static_assert(offsetof(sub_e813310_rax, slotValueB0) == 0xa458, "sub_0xe813310 rax+0xa458 field");
+static_assert(offsetof(sub_e813310_rax, slotValueB1) == 0xa45c, "sub_0xe813310 rax+0xa45c field");
+static_assert(offsetof(sub_e813310_rax, stateIndexA) == 0x12420, "sub_0xe813310 rax+0x12420 field");
+static_assert(offsetof(sub_e813310_rax, stateIndexB) == 0x12458, "sub_0xe813310 rax+0x12458 field");
 static_assert(sizeof(sub_e813310_rax) >= 0x1245a, "sub_0xe813310 rax sizeof lower bound");
 
 static_assert(offsetof(sub_e813310_rbp, cookie) == 0x0, "sub_0xe813310 rbp+0x0 field");

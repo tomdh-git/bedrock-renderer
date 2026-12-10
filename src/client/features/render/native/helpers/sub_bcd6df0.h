@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push,1)
 struct sub_bcd6df0_rcx { std::uint64_t f0; std::uint32_t f8; std::uint8_t pc[4]; char* f10; std::uint8_t p18[8]; std::uint64_t f20; std::uint64_t f28; std::uint16_t f30; std::uint8_t p32[6]; std::uint64_t f38; std::uint8_t p40[8]; std::uint64_t f48; std::uint64_t f50; std::uint8_t f58,p59[7]; char* f60; std::uint8_t p68[8]; std::uint64_t f70,f78; std::uint8_t f80,p81[7]; char* f88; std::uint8_t p90[8]; std::uint64_t f98,fa0; std::uint8_t pA8[8],fb0,pB1[7],fb8,pB9[0x47]; std::uint32_t f100; std::uint8_t f104; };

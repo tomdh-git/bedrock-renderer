@@ -3,8 +3,6 @@
 // CHUNK 0xc27a772..0xc27be93
 
 #include "sub_c273420_chunk6.h"
-#include <emmintrin.h>
-#include <intrin.h>
 
 #if 0
 // Verbatim call quotes for liftcheck --range 0xc273420 0xc27a772 0xc27be93

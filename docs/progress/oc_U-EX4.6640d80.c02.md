@@ -1,15 +1,15 @@
 ## NEXT
-step 3 - writing chunk c02 from 0x6644021 to 0x6644d1c
+DONE
 
 ## FILES
-docs/progress/oc_U-EX4.6640d80.c02.md
-src/client/features/render/native/framebuilder/sub_6640d80.h
-src/client/features/render/native/framebuilder/sub_6640d80_c02.cpp
+- src/client/features/render/native/framebuilder/sub_6640d80_c02.cpp (complete chunk c02 translation, 0x6643ce6..0x6644d1c; marker + verbatim call quotes)
+- src/client/features/render/native/framebuilder/sub_6640d80.h (added rbp to ChunkState_6640d80_c02, size 0x50)
+- docs/functions/6640d80.md (appended chunk state + reversed source unit c02)
 
 ## LIFTCHECK
-pending
+GATE OK 0x6640D80.c02
 
 ## UNRESOLVED CALL
-pending
+none
 
-CLOSES? NO work in progress
+CLOSES? YES

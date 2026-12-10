@@ -18,25 +18,29 @@
 #include "client/features/render/native/helpers/sub_6760710.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
-void* sub_5aba5c0(std::uint64_t);
 void* sub_675f3b0(void*, void*);
 void sub_78ed0();
 void sub_e869ff0(void*, const void*);
 void* sub_6760a80(void*, void*, void*);
-void* sub_6760e60(void*);
+void* sub_6760e60(void*, void*);
 void sub_1ef6f90(void*, void*, void*);
 void sub_6764990(void*, void*);
 void* sub_6765870(void*, void*, void*);
 void sub_67d8d30(void*);
 void sub_eec6ec0(void*, const void*, std::uint32_t);
 void sub_5aba6d0(void*, void*, const void*);
+
+namespace {
+// 0xF99FFA0 guarded indirect call: target = ((*g)[2]) (vtable slot +0x10), rcx=g, dl=value.
+inline std::uint8_t guard_call(void* g, std::uint8_t v) {
+    void** vt = *reinterpret_cast<void***>(g);
+    using Fn = std::uint8_t (*)(void*, std::uint8_t);
+    return reinterpret_cast<Fn>(vt[2])(g, v);
+}
+} // namespace
 
 LIFT_FN(sub_66c5760, "sub_66c5760", 0x66c5760, sub_66c5760, nullptr);
 
@@ -138,26 +142,25 @@ LIFT_FN(sub_66c5760, "sub_66c5760", 0x66c5760, sub_66c5760, nullptr);
 // Ranges: every instruction of [0x66c5760, 0x66c6a46) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, float scale) {
+void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, void* rsi_ptr, float scale) {
     alignas(16) std::byte local_frame[0x400]{};
     auto* rbp = local_frame + 0x80;
     auto* rdi = static_cast<std::byte*>(self);
     auto* r14 = static_cast<std::byte*>(frame);
     auto* rax = static_cast<std::byte*>(descriptor);
-    // rsi = 6th stack param ([rbp+0x380] = entry_rsp+0x28), scale_param = 7th stack param ([rbp+0x388] = entry_rsp+0x30)
-    void* ret_addr = _AddressOfReturnAddress();
-    auto* rsi = reinterpret_cast<std::byte*>(*reinterpret_cast<void**>(reinterpret_cast<std::byte*>(ret_addr) + 0x28));
-    float scale_param = *reinterpret_cast<float*>(reinterpret_cast<std::byte*>(ret_addr) + 0x30);
+    auto* rsi = static_cast<std::byte*>(rsi_ptr);
     std::byte* rbx = nullptr;
     std::byte* r12 = nullptr;
     std::byte* r13 = nullptr;
     std::byte* r15 = nullptr;
     std::byte* rdx = nullptr;
+    std::byte* r8 = nullptr;
     unsigned char selector = 0;
     unsigned char union_tag = 0;
     std::uint64_t ref_pointer = 0;
     std::uint64_t moved_pointer = 0;
     std::byte* pool = nullptr;
+    void* g = native::gameData<void*>(0x1233E1B0);
     (void)scale;
     // 0x66c5760..0x66c579f: basic block 0
     // 0x66c5760  push rbp
@@ -215,10 +218,17 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66c57ac:;
     void* r8_7ac;
     r8_7ac = *reinterpret_cast<void**>(reinterpret_cast<std::byte*>(descriptor) + 8);
-    sub_6769ee0(reinterpret_cast<void*>(rbp + 0x2E8),
-                *reinterpret_cast<std::uint64_t*>(descriptor),
-                reinterpret_cast<sub_6769ee0_r8*>(r8_7ac),
-                reinterpret_cast<sub_6769ee0_r9*>(stack_arg));
+    {
+        // The callee reads the scale from the 5th (stack) argument slot, so cast the
+        // pointer to its full signature and pass it explicitly.
+        using Fn = std::uintptr_t (*)(void*, std::uint64_t, sub_6769ee0_r8*, sub_6769ee0_r9*, float);
+        reinterpret_cast<Fn>(sub_6769ee0)(
+            reinterpret_cast<void*>(rbp + 0x2E8),
+            *reinterpret_cast<std::uint64_t*>(descriptor),
+            reinterpret_cast<sub_6769ee0_r8*>(r8_7ac),
+            reinterpret_cast<sub_6769ee0_r9*>(stack_arg),
+            scale);
+    }
     r12 = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
     void* rax_7d1;
     rax_7d1 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
@@ -271,6 +281,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if (Or ?) != 0 goto L_0x66c5832
     // [open] translate statements for this block
     L_0x66c581e:;
+    if (!((rbx != nullptr) || (r13 == nullptr))) goto L_0x66c6a27;
     goto L_0x66c5832;
 
     // 0x66c5832..0x66c5846: basic block 5
@@ -284,6 +295,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if (Or ?) != 0 goto L_0x66c5846
     // [open] translate statements for this block
     L_0x66c5832:;
+    if (!((rbx != nullptr) || (r13 == rbx))) goto L_0x66c6a27;
     goto L_0x66c5846;
 
     // 0x66c5846..0x66c586a: basic block 6
@@ -297,6 +309,9 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != ? goto L_0x66c586a
     // [open] translate statements for this block
     L_0x66c5846:;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x2B8) = reinterpret_cast<std::uint64_t>(rbp + 0x2C8);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x2C0) = 0x100000000ull;
+    if (r13 == rbx) goto L_0x66c5898;
     goto L_0x66c586a;
 
     // 0x66c586a..0x66c5880: basic block 7
@@ -708,13 +723,34 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     L_0x66c5b24:;
     *reinterpret_cast<std::uint64_t*>(rbp + 0x2B0) = *reinterpret_cast<std::uint64_t*>(rsi + 0x1B8);
     std::memcpy(rbp + 0x2A0, rsi + 0x1A8, 0x10);
-    pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
+    pool = static_cast<std::byte*>(native::ThreadLocalObject_get(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x9D0) + *reinterpret_cast<std::uint64_t*>(rdi + 0x10))));
     rbx = pool;
     std::memset(rbp - 0x48, 0, 0xC0);
     sub_675f3b0(pool + 0x780, rbp + 0x260);
     *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1000;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x788) - *reinterpret_cast<std::uint32_t*>(rbx + 0x780);
+        e >>= 3; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x28) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
     sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp + 0x218));
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x650) - *reinterpret_cast<std::uint32_t*>(rbx + 0x648);
+        e >>= 3; e *= 0xFFFF8E39u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x0E) = static_cast<std::uint16_t>(e);
+    }
     sub_6762270(pool + 0x660, rbp + 0x1E8);
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x668) - *reinterpret_cast<std::uint32_t*>(rbx + 0x660);
+        e >>= 2; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x10) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    r15 = *reinterpret_cast<std::byte**>(rbx + 0x770);
+    if (r15 == *reinterpret_cast<std::byte**>(rbx + 0x778)) goto L_0x66c5cbb;
     goto L_0x66c5c7e;
 
     // 0x66c5c7e..0x66c5cbb: basic block 28
@@ -780,6 +816,17 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x758) != *(ret@66bf679+0x760) goto L_0x66c5d45
     // [open] translate statements for this block
     L_0x66c5cd2:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x3003000;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x770) - *reinterpret_cast<std::uint32_t*>(rbx + 0x768);
+        e >>= 3; e *= 0xFFFFF0F1u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x26) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    r8 = rbp + 0x108;
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x758);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x760)) goto L_0x66c5db9;
     goto L_0x66c5d45;
 
     // 0x66c5d45..0x66c5db9: basic block 31
@@ -809,6 +856,17 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if jmp goto L_0x66c5dc6
     // [open] translate statements for this block
     L_0x66c5d45:;
+    *reinterpret_cast<std::uint32_t*>(rdx + 0x10) = *reinterpret_cast<std::uint32_t*>(r8 + 0x10);
+    std::memcpy(rdx, r8, 0x10);
+    *reinterpret_cast<std::uint8_t*>(rdx + 0x14) = *reinterpret_cast<std::uint8_t*>(rbp + 0x11C);
+    std::memcpy(rdx + 0x18, rbp + 0x120, 4);
+    std::memcpy(rdx + 0x1C, rbp + 0x124, 4);
+    std::memcpy(rdx + 0x20, rbp + 0x128, 4);
+    std::memcpy(rdx + 0x24, rbp + 0x12C, 4);
+    std::memcpy(rdx + 0x28, rbp + 0x130, 0x10);
+    std::memcpy(rdx + 0x38, rbp + 0x140, 0x10);
+    std::memcpy(rdx + 0x47, rbp + 0x14F, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rbx + 0x758) += 0x58;
     goto L_0x66c5dc6;
 
     // 0x66c5db9..0x66c5dc6: basic block 32
@@ -818,7 +876,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c5dc6
     // [open] translate statements for this block
     L_0x66c5db9:;
-    sub_6760a80(rbx + 0x750, nullptr, rbp + 0x108);
+    sub_6760a80(rbx + 0x750, rdx, rbp + 0x108);
     goto L_0x66c5dc6;
 
     // 0x66c5dc6..0x66c5e2a: basic block 33
@@ -848,6 +906,13 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x8A8) != *(ret@66bf679+0x8B0) goto L_0x66c5e2a
     // [open] translate statements for this block
     L_0x66c5dc6:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x758) - *reinterpret_cast<std::uint32_t*>(rbx + 0x750);
+        e >>= 3; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x24) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
     rdx = *reinterpret_cast<std::byte**>(rbx + 0x8A8);
     if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x8B0)) goto L_0x66c5e3e;
     goto L_0x66c5e2a;
@@ -902,7 +967,16 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x6E0) != *(ret@66bf679+0x6E8) goto L_0x66c5eb7
     // [open] translate statements for this block
     L_0x66c5e52:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x6E0) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6E8)) goto L_0x66c5ec3;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x3007001;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x8A8) - *reinterpret_cast<std::uint32_t*>(rbx + 0x8A0);
+        e >>= 1; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x40) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x6E0);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x6E8)) goto L_0x66c5ec3;
     goto L_0x66c5eb7;
 
     // 0x66c5eb7..0x66c5ec3: basic block 37
@@ -922,7 +996,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c5ed0
     // [open] translate statements for this block
     L_0x66c5ec3:;
-    sub_6760e60(rbx + 0x6D8);
+    sub_6760e60(rbx + 0x6D8, rdx);
     goto L_0x66c5ed0;
 
     // 0x66c5ed0..0x66c5f2b: basic block 39
@@ -950,7 +1024,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x698) != *(ret@66bf679+0x6A0) goto L_0x66c5f2b
     // [open] translate statements for this block
     L_0x66c5ed0:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x698) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6A0)) goto L_0x66c5f3f;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rbx + 0x6D8);
+        e += *reinterpret_cast<std::uint32_t*>(rbx + 0x6E0);
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x1A) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x698);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x6A0)) goto L_0x66c5f3f;
     goto L_0x66c5f2b;
 
     // 0x66c5f2b..0x66c5f3f: basic block 40
@@ -1003,7 +1085,16 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x308) != *(ret@66bf679+0x310) goto L_0x66c5fb8
     // [open] translate statements for this block
     L_0x66c5f53:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x308) == *reinterpret_cast<std::uint64_t*>(rbx + 0x310)) goto L_0x66c5fc4;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x3487001;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x698) - *reinterpret_cast<std::uint32_t*>(rbx + 0x690);
+        e >>= 1; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x14) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x308);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x310)) goto L_0x66c5fc4;
     goto L_0x66c5fb8;
 
     // 0x66c5fb8..0x66c5fc4: basic block 43
@@ -1023,7 +1114,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c5fd1
     // [open] translate statements for this block
     L_0x66c5fc4:;
-    sub_6760e60(rbx + 0x300);
+    sub_6760e60(rbx + 0x300, rdx);
     goto L_0x66c5fd1;
 
     // 0x66c5fd1..0x66c602c: basic block 45
@@ -1051,7 +1142,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x3F8) != *(ret@66bf679+0x400) goto L_0x66c602c
     // [open] translate statements for this block
     L_0x66c5fd1:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x3F8) == *reinterpret_cast<std::uint64_t*>(rbx + 0x400)) goto L_0x66c6038;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rbx + 0x300);
+        e += *reinterpret_cast<std::uint32_t*>(rbx + 0x308);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x38) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x3F8);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x400)) goto L_0x66c6038;
     goto L_0x66c602c;
 
     // 0x66c602c..0x66c6038: basic block 46
@@ -1071,7 +1170,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c6045
     // [open] translate statements for this block
     L_0x66c6038:;
-    sub_6760e60(rbx + 0x3F0);
+    sub_6760e60(rbx + 0x3F0, rdx);
     goto L_0x66c6045;
 
     // 0x66c6045..0x66c60ae: basic block 48
@@ -1101,7 +1200,16 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x890) != *(ret@66bf679+0x898) goto L_0x66c60ae
     // [open] translate statements for this block
     L_0x66c6045:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x890) == *reinterpret_cast<std::uint64_t*>(rbx + 0x898)) goto L_0x66c60ba;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1004000003487001ull;
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rbx + 0x3F0);
+        e += *reinterpret_cast<std::uint32_t*>(rbx + 0x3F8);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x24) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x890);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x898)) goto L_0x66c60ba;
     goto L_0x66c60ae;
 
     // 0x66c60ae..0x66c60ba: basic block 49
@@ -1121,7 +1229,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c60c7
     // [open] translate statements for this block
     L_0x66c60ba:;
-    sub_6760e60(rbx + 0x888);
+    sub_6760e60(rbx + 0x888, rdx);
     goto L_0x66c60c7;
 
     // 0x66c60c7..0x66c6122: basic block 51
@@ -1149,6 +1257,13 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x590) != *(ret@66bf679+0x598) goto L_0x66c6122
     // [open] translate statements for this block
     L_0x66c60c7:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rbx + 0x888);
+        e += *reinterpret_cast<std::uint32_t*>(rbx + 0x890);
+        *reinterpret_cast<std::uint16_t*>(rbp - 0x3E) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
     rax = *reinterpret_cast<std::byte**>(rbx + 0x590);
     if (rax == *reinterpret_cast<std::byte**>(rbx + 0x598)) goto L_0x66c6150;
     goto L_0x66c6122;
@@ -1214,6 +1329,14 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bf679+0x8) != *(ret@66bf679+0x10) goto L_0x66c61d6
     // [open] translate statements for this block
     L_0x66c616a:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
+    *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1004000203487003ull;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rbx + 0x590) - *reinterpret_cast<std::uint32_t*>(rbx + 0x588);
+        e >>= 4; e *= 0xFFFFAAABu; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 2) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x30F] = static_cast<std::byte>(guard_call(g, 0x4A));
     rax = *reinterpret_cast<std::byte**>(rbx + 8);
     if (rax == *reinterpret_cast<std::byte**>(rbx + 0x10)) goto L_0x66c61f2;
     goto L_0x66c61d6;
@@ -1261,6 +1384,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if ? != 0 goto L_0x66c623a
     // [open] translate statements for this block
     L_0x66c6202:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x30F]));
     sub_67d8d30(rbp + 0xA8);
     rbx = *reinterpret_cast<std::byte**>(rbp + 0x78);
     r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x80)));
@@ -1340,7 +1464,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c627c
     // [open] translate statements for this block
     L_0x66c6278:;
-    rbx = rbp + 0x78;
+    rbx = *reinterpret_cast<std::byte**>(rbp + 0x78);
     goto L_0x66c627c;
 
     // 0x66c627c..0x66c6281: basic block 65
@@ -1743,12 +1867,39 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x770) != *(ret@66bfef9+0x778) goto L_0x66c6526
     // [open] translate statements for this block
     L_0x66c63b2:;
-    pool = static_cast<std::byte*>(sub_5aba5c0(0x9D0 + *reinterpret_cast<std::uint64_t*>(rdi + 0x10)));
+    // ThreadLocalObject::get caches per object: the second lookup for the same
+    // owner returns the node obtained earlier, so keep that pool for this half.
+    pool = static_cast<std::byte*>(native::ThreadLocalObject_get(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x9D0) + *reinterpret_cast<std::uint64_t*>(rdi + 0x10))));
     rdi = pool;
-    std::memset(rbp + 0xB0, 0, 0xB0);
-    sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(rsi + 0x168));
-    sub_675fb30(reinterpret_cast<DrawItemPool*>(rdi + 0x648), reinterpret_cast<DrawItem*>(rsi + 0x120));
+    rbx = rsi + 0x120;
+    r14 = rsi + 0x168;
+    std::memset(rbp + 0xB0, 0, 0xC0);
+    sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(r14));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x788) - *reinterpret_cast<std::uint32_t*>(rdi + 0x780);
+        e >>= 3; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xD0) = static_cast<std::uint16_t>(e);
+    }
+    r14 = rdi + 0x648;
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    sub_675fb30(reinterpret_cast<DrawItemPool*>(r14), reinterpret_cast<DrawItem*>(rbx));
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x650) - *reinterpret_cast<std::uint32_t*>(rdi + 0x648);
+        e >>= 3; e *= 0xFFFF8E39u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xEA) = static_cast<std::uint16_t>(e);
+    }
     sub_6762270(reinterpret_cast<DrawItemPool*>(rdi + 0x660), reinterpret_cast<DrawItem*>(rsi + 0xF0));
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x3001000;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x668) - *reinterpret_cast<std::uint32_t*>(rdi + 0x660);
+        e >>= 2; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xE8) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rbx = *reinterpret_cast<std::byte**>(rdi + 0x770);
+    if (rbx == *reinterpret_cast<std::byte**>(rdi + 0x778)) goto L_0x66c6561;
     goto L_0x66c6526;
 
     // 0x66c6526..0x66c6561: basic block 95
@@ -1812,6 +1963,16 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x758) != *(ret@66bfef9+0x760) goto L_0x66c65df
     // [open] translate statements for this block
     L_0x66c6575:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x770) - *reinterpret_cast<std::uint32_t*>(rdi + 0x768);
+        e >>= 3; e *= 0xFFFFF0F1u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xD2) = static_cast<std::uint16_t>(e);
+    }
+    rbx = rsi + 0xC;
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x758);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x760)) goto L_0x66c663c;
     goto L_0x66c65df;
 
     // 0x66c65df..0x66c663c: basic block 98
@@ -1855,7 +2016,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c664c
     // [open] translate statements for this block
     L_0x66c663c:;
-    sub_6760a80(rdi + 0x750, nullptr, rbx);
+    sub_6760a80(rdi + 0x750, rdx, rbx);
     goto L_0x66c664c;
 
     // 0x66c664c..0x66c66c1: basic block 100
@@ -1886,7 +2047,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x8A8) != *(ret@66bfef9+0x8B0) goto L_0x66c66c1
     // [open] translate statements for this block
     L_0x66c664c:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x3007000;
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x758) - *reinterpret_cast<std::uint32_t*>(rdi + 0x750);
+        e >>= 3; e *= 0xFFFF8BA3u; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xD4) = static_cast<std::uint16_t>(e);
+    }
     rbx = rsi + 8;
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
     rdx = *reinterpret_cast<std::byte**>(rdi + 0x8A8);
     if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x8B0)) goto L_0x66c66d1;
     goto L_0x66c66c1;
@@ -1939,7 +2108,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x6E0) != *(ret@66bfef9+0x6E8) goto L_0x66c6740
     // [open] translate statements for this block
     L_0x66c66e1:;
-    if (*reinterpret_cast<std::byte**>(rdi + 0x6E0) == *reinterpret_cast<std::byte**>(rdi + 0x6E8)) goto L_0x66c674c;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x8A8) - *reinterpret_cast<std::uint32_t*>(rdi + 0x8A0);
+        e >>= 1; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xB8) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x6E0);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x6E8)) goto L_0x66c674c;
     goto L_0x66c6740;
 
     // 0x66c6740..0x66c674c: basic block 104
@@ -1959,7 +2136,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c6759
     // [open] translate statements for this block
     L_0x66c674c:;
-    sub_6760e60(rdi + 0x6D8);
+    sub_6760e60(rdi + 0x6D8, rdx);
     goto L_0x66c6759;
 
     // 0x66c6759..0x66c67c5: basic block 106
@@ -1988,7 +2165,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x698) != *(ret@66bfef9+0x6A0) goto L_0x66c67c5
     // [open] translate statements for this block
     L_0x66c6759:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
     rsi += 4;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x3087001;
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rdi + 0x6D8);
+        e += *reinterpret_cast<std::uint32_t*>(rdi + 0x6E0);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xDE) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
     rdx = *reinterpret_cast<std::byte**>(rdi + 0x698);
     if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x6A0)) goto L_0x66c67d5;
     goto L_0x66c67c5;
@@ -2041,7 +2226,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x308) != *(ret@66bfef9+0x310) goto L_0x66c6844
     // [open] translate statements for this block
     L_0x66c67e5:;
-    if (*reinterpret_cast<std::byte**>(rdi + 0x308) == *reinterpret_cast<std::byte**>(rdi + 0x310)) goto L_0x66c6850;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    {
+        std::uint32_t e = *reinterpret_cast<std::uint32_t*>(rdi + 0x698) - *reinterpret_cast<std::uint32_t*>(rdi + 0x690);
+        e >>= 1; e -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xE4) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x308);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x310)) goto L_0x66c6850;
     goto L_0x66c6844;
 
     // 0x66c6844..0x66c6850: basic block 110
@@ -2061,7 +2254,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c685d
     // [open] translate statements for this block
     L_0x66c6850:;
-    sub_6760e60(rdi + 0x300);
+    sub_6760e60(rdi + 0x300, rdx);
     goto L_0x66c685d;
 
     // 0x66c685d..0x66c68cb: basic block 112
@@ -2090,7 +2283,16 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x3F8) != *(ret@66bfef9+0x400) goto L_0x66c68cb
     // [open] translate statements for this block
     L_0x66c685d:;
-    if (*reinterpret_cast<std::byte**>(rdi + 0x3F8) == *reinterpret_cast<std::byte**>(rdi + 0x400)) goto L_0x66c68d7;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x1000000003487001ull;
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rdi + 0x300);
+        e += *reinterpret_cast<std::uint32_t*>(rdi + 0x308);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x130) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x3F8);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x400)) goto L_0x66c68d7;
     goto L_0x66c68cb;
 
     // 0x66c68cb..0x66c68d7: basic block 113
@@ -2110,7 +2312,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c68e4
     // [open] translate statements for this block
     L_0x66c68d7:;
-    sub_6760e60(rdi + 0x3F0);
+    sub_6760e60(rdi + 0x3F0, rdx);
     goto L_0x66c68e4;
 
     // 0x66c68e4..0x66c6941: basic block 115
@@ -2137,7 +2339,15 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x890) != *(ret@66bfef9+0x898) goto L_0x66c6941
     // [open] translate statements for this block
     L_0x66c68e4:;
-    if (*reinterpret_cast<std::byte**>(rdi + 0x890) == *reinterpret_cast<std::byte**>(rdi + 0x898)) goto L_0x66c694d;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rdi + 0x3F0);
+        e += *reinterpret_cast<std::uint32_t*>(rdi + 0x3F8);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x11C) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x890);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x898)) goto L_0x66c694d;
     goto L_0x66c6941;
 
     // 0x66c6941..0x66c694d: basic block 116
@@ -2158,7 +2368,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if fallthrough goto L_0x66c695d
     // [open] translate statements for this block
     L_0x66c694d:;
-    sub_6760e60(rdi + 0x888);
+    sub_6760e60(rdi + 0x888, rdx);
     goto L_0x66c695d;
 
     // 0x66c695d..0x66c69c5: basic block 118
@@ -2187,6 +2397,14 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
     // -> if *(ret@66bfef9+0x8) != *(ret@66bfef9+0x10) goto L_0x66c69c5
     // [open] translate statements for this block
     L_0x66c695d:;
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x1004000003487003ull;
+    {
+        std::uint32_t e = ~*reinterpret_cast<std::uint32_t*>(rdi + 0x888);
+        e += *reinterpret_cast<std::uint32_t*>(rdi + 0x890);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xBA) = static_cast<std::uint16_t>(e);
+    }
+    rbp[0x300] = static_cast<std::byte>(guard_call(g, 0x4A));
     rax = *reinterpret_cast<std::byte**>(rdi + 8);
     if (rax == *reinterpret_cast<std::byte**>(rdi + 0x10)) goto L_0x66c69e4;
     goto L_0x66c69c5;
@@ -2210,11 +2428,7 @@ void sub_66c5760(void* self, void* descriptor, void* frame, void* stack_arg, flo
 L_0x66c69e4:
     sub_5aba6d0(rdi, rax, rbp + 0xA8);
 L_0x66c69f7:
-    {
-        auto* profiler = *native::gameData<void**>(0x1233E1B0);
-        auto call = (*reinterpret_cast<void***>(profiler))[2];
-        reinterpret_cast<void(*)(void*, std::uint8_t)>(call)(profiler, std::to_integer<std::uint8_t>(rbp[0x300]));
-    }
+    guard_call(g, std::to_integer<std::uint8_t>(rbp[0x300]));
 L_0x66c6a13:
     return;
 L_0x66c6a27:

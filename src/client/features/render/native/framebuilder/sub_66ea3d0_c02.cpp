@@ -1,8 +1,6 @@
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder
 // CHUNK 0x66eb581..0x66eba3b
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c02.h"
-#include <cstdint>
-#include <cstring>
 
 #if 0
 0x66eb581  mov eax,[0x129F9A98]

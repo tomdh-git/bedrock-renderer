@@ -1,7 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_668b6e0.h"

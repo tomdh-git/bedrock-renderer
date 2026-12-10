@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 // Chunk state for BgfxFrameBuilder slot 11 (0x66117F0), range

@@ -1,8 +1,6 @@
 // LIFT 0x6722cb0 size 0x77b4 1.26.62.01 RenderChunkFogAlpha draw-builder
 // Chunk 193/207: 0x672a18c..0x672a198
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

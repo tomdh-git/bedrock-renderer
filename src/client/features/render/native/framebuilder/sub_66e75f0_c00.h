@@ -2,9 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 
@@ -65,7 +62,10 @@ struct Chunk1_66e75f0FrameOffsets {
     static constexpr ptrdiff_t SLOT_NEG_60  = -0x60;   // [rbp-0x60] = [rsp+0x20] fail-slot home
     static constexpr ptrdiff_t SLOT_NEG_20  = -0x20;   // [rbp-0x20] xmm zero store
     static constexpr ptrdiff_t SLOT_NEG_10  = -0x10;   // [rbp-0x10] qword string pointer
+    static constexpr ptrdiff_t SLOT_NEG_C   = -0xC;    // [rbp-0xC] qword/dword
     static constexpr ptrdiff_t SLOT_NEG_8   = -0x8;    // [rbp-0x8] qword constant
+    static constexpr ptrdiff_t SLOT_NEG_30  = -0x30;   // [rbp-0x30]
+    static constexpr ptrdiff_t SLOT_NEG_40  = -0x40;   // [rbp-0x40]
     
     // Body slots (rbp-relative)
     static constexpr ptrdiff_t SLOT_188     =  0x188;  // qword string pointer ("BlockSelectionOverlayBlockEntity")
@@ -263,20 +263,5 @@ struct ChunkState_66e75f0_c00 {
 // Chunk 1 step function: 0x66e75f0..0x66e8de7 (prologue+body)
 // Returns next_rva: 0 for ret, non-zero RVA to jump into chunk 2 (0x66e8de7), or noreturn on int3
 static inline uint64_t sub_66e75f0_chunk_c00(ChunkState_66e75f0_c00& s);
-
-// Helper to get image base (for data references)
-inline uintptr_t imageBase() {
-    // The image base is the module handle of Minecraft.Windows.exe
-    // In practice this would be resolved at runtime via GetModuleHandle(nullptr)
-    // For static analysis we use a placeholder; the actual value is filled in by the detour framework
-    extern uintptr_t g_imageBase;
-    return g_imageBase;
-}
-
-// Helper to access game data by RVA (relative to image base)
-template <typename T>
-T& gameData(uintptr_t rva) {
-    return *reinterpret_cast<T*>(imageBase() + rva);
-}
 
 } // namespace native

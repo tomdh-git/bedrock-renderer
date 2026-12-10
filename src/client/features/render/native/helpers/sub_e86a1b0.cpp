@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e86a1b0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <cstring>
 
 namespace {
 inline std::uint8_t* P(std::uint64_t b, std::int64_t o) {

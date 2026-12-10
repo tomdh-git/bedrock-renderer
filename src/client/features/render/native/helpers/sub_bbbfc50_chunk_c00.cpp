@@ -11,9 +11,6 @@
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 #include "client/features/render/native/helpers/sub_e93b480.h"
 
-#include <atomic>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim calls of the range and its first/last instruction (rdis dis
 // 0xbbbfc50 0x92a). Every call below has its quote in this block.

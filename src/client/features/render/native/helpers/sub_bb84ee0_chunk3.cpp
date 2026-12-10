@@ -4,9 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb84ee0_chunk3.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
-#include <atomic>
-#include <cstring>
-#include <emmintrin.h>
 
 // Verbatim call instructions of [0xbb87680, 0xbb88a1d), plain lines
 // (two spaces after the address) for tools/sigs/verify_oc.py.

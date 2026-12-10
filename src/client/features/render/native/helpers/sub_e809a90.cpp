@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_e809a90.h"
 #include "client/features/render/native/helpers/sub_e837ca0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 static_assert(offsetof(native::helpers::sub_e809a90_rax, f30) == 0x30, "sub_0xe809a90 rax f30 layout");
 

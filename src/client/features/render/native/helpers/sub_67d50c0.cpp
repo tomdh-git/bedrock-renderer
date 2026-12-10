@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67d50c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -124,6 +120,7 @@ uintptr_t sub_67d50c0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
         char result = guarded_call(0x4A);
         rbpFrame->f7f = static_cast<std::uint8_t>(result);
     }
+    rdx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a8); // 0x67d5175 mov rdx,[rsi+0x8A8]
     if (*reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8a8)
         == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x8b0))
         goto L_0x67d5195;
@@ -193,6 +190,7 @@ uintptr_t sub_67d50c0(void* self, void* a1, void* a2, void* a3, void* a4, void* 
             rbpFrame->fE = static_cast<std::uint16_t>(n);
         }
         rdi = reinterpret_cast<std::uintptr_t>(a4); // [rbp+0xF0] = 5th stack argument
+        rbpFrame->f7f = guarded(0x4A);              // 0x67d5249 call qword ptr [0xF99FFA0]
         rbx = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x770);
         if (rbx == *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(rsi) + kRcx_0x778))
             goto L_0x67d529c;

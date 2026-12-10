@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc6e360.h"
 
-#include <cstddef>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "x64 ABI");
 

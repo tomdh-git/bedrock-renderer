@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // Chunk state for sub_67762e0 (RenderChunkFogAlpha draw-builder), chunk 3.
 // Range 0x677aa10..0x677c1fa (0x17ea bytes). Entry at sub_677aa20 (0x677aa20).
@@ -257,7 +255,6 @@ void sub_67e2190(void* a, void* b);
 void sub_67e23f0(void* a);
 void sub_67e2540(void* a, void* b, void* c, void* d, void* e);
 void sub_eec6ec0(void* dst, const void* src, uint64_t count);
-void sub_eea6040(void); // guard thunk - never called directly, use call_slot_guard
 uint64_t sub_5aba5c0(void* obj);
 void sub_5aba6d0(void* vec, void* end, void* src);
 void sub_14db710(void* vec, void* end, void* src);

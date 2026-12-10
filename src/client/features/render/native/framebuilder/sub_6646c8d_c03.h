@@ -5,8 +5,6 @@
 // Every offset below is [V] from rdis dis of the chunk listing (docs/data/listings/item_visitor_6646980_664fe00.txt).
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

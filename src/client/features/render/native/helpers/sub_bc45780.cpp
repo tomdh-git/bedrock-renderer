@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc45780.h"
 #include "client/features/render/native/helpers/sub_ac4f0.h"
-#include <cstring>
-#include <cstdint>
 
 static_assert(sizeof(void*) == 8, "x64");
 

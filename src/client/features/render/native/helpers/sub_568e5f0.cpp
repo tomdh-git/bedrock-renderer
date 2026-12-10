@@ -6,11 +6,6 @@
 #include "client/features/render/native/helpers/sub_e93b480.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <cstdlib>
-#include <cstring>
 
 extern "C" void sub_75b60();
 

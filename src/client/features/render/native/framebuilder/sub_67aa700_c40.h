@@ -7,8 +7,6 @@
 //   saved xmm6..xmm15 at [rbp+0x760..0x7F0]; argument spills rcx->[rbp+0x740], rdx->[rbp+0x730],
 //   r8->[rbp+0x430]; r9 copied to rsi (0x67aa774);
 //   stack slots (rdis sum, rsp-relative): stores/loads -0x1130 .. -0x858.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

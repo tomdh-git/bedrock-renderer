@@ -6,7 +6,6 @@
 // and the cold error/unwind/thread-safe-static-init blocks that are entered
 // from earlier chunks. Step function; live register file in ChunkState_55f1450_c52.
 #include "sub_55f1450_c52.h"
-#include <intrin.h>
 
 namespace native::passes {
 

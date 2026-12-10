@@ -1,5 +1,6 @@
 #include "sdk/mc/deps/ecs/gamerefs_entity/EntityContext.h"
 #include "client/core/diagnostics/Log.h"
+#include "client/platform/process/Process.h"
 
 // The game's registry keeps its component pools in a dense_map<hash, shared_ptr<pool>> (entt 3.14): a vector of nodes
 // { size_t next; uint32 key; shared_ptr value; }. Pools are read straight from that vector by hash, so no game function
@@ -58,12 +59,7 @@ int EntityContext::probeComponent(uint32_t hash) {
 
 // The name of a pool's component type: entt's type_info is { uint32 seq; uint32 identifier; string_view alias }, the alias being
 // the compiler's spelling of the type ("struct StateVectorComponent"). Pointers are checked with VirtualQuery before they are read.
-static bool readable(const void* p, size_t n) {
-    MEMORY_BASIC_INFORMATION mbi{};
-    if (!p || !VirtualQuery(p, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
-        return false;
-    return reinterpret_cast<uintptr_t>(p) + n <= reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
-}
+static bool readable(const void* p, size_t n) { return Platform::Memory::isReadable(p, n); }
 
 static std::string poolName(const EnttSparseSet* pool) {
     const auto* info = static_cast<const uint8_t*>(pool->info);

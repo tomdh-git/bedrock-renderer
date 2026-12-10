@@ -2,8 +2,6 @@
 // CHUNK 0x66ebc51..0x66ec126
 // Unit X4.66ea3d0.c04 -- chunk 5/11 (phase5_dispatch: dispatch to variant bodies).
 // Static inline step function; live state in ChunkState_66ea3d0_c04 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c04.h"
 

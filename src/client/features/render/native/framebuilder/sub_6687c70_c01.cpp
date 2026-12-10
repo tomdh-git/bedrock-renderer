@@ -3,11 +3,6 @@
 
 #include "sub_6687c70_c01.h"
 
-#include <atomic>
-#include <cstdint>
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 

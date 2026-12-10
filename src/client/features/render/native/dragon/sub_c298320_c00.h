@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // Layout and live state for chunk c00 of the lifted function 0xc298320
 // (BgfxFrameBuilder slot 44, size 0x1881, part 1 of 2).

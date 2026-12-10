@@ -11,8 +11,6 @@
 // r13/rsi/r15b/r14 are the ABI live-ins (docs/data/native_chunks/e870870.tsv line 28) and are
 // preserved across the chunk (untouched by it).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

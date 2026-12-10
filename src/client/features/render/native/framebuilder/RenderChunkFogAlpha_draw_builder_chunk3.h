@@ -1,7 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <windows.h>
 
 namespace native {
 

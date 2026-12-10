@@ -10,6 +10,7 @@
 #include "sdk/OffsetProvider.h"
 #include "sdk/SigManager.h"
 #include "sdk/Layout.h"
+#include "client/platform/process/Process.h"
 
 ClientInstance* ClientInstance::get() {
     return MinecraftGame::get()->getPrimaryClientInstance();
@@ -104,12 +105,7 @@ bool ClientInstance::isInWorldHud() {
 // on any step means the game has no keyboard layout right now, not an error.
 // 1.26.60: handler -> factory (+0x48) is the same in the aligned code of both builds, but the factory's member offset could not be proven statically, so the layout
 // is found once by what it is: a pointer in the factory whose target holds a vector of 0x40-byte binds named "key.*".
-static bool readable(const void* p, size_t n) {
-    MEMORY_BASIC_INFORMATION mbi{};
-    if (!VirtualQuery(p, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
-        return false;
-    return reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize >= reinterpret_cast<uintptr_t>(p) + n;
-}
+static bool readable(const void* p, size_t n) { return Platform::Memory::isReadable(p, n); }
 
 static bool looksLikeLayout(const void* layout) {
     if (!layout || !readable(layout, 0x40))
@@ -151,10 +147,7 @@ const float* ClientInstance::findProjectionMatrix(float aspect) {
     constexpr size_t kFrom = 0x200, kTo = 0x900; // the span of the instance searched
     const auto base = reinterpret_cast<uintptr_t>(this);
     for (size_t off = kFrom; off < kTo; off += 4) {
-        MEMORY_BASIC_INFORMATION mbi{};
-        if (!VirtualQuery(reinterpret_cast<void*>(base + off), &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
-            continue;
-        if (reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize < base + off + 64)
+        if (!readable(reinterpret_cast<const void*>(base + off), 64))
             continue;
         const float* m = reinterpret_cast<const float*>(base + off);
         auto near0 = [](float v) { return fabsf(v) < 1e-5f; };

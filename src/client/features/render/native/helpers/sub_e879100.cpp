@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e879100.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // External functions redirected by testing DLL
 extern "C" void* malloc(std::size_t);

@@ -1,9 +1,6 @@
 // LIFT 0x6646c8d size 0x9118 1.26.62.01 sub_6646c8d
 #include "client/features/render/native/framebuilder/sub_6646c8d_c02.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native {
 namespace framebuilder {

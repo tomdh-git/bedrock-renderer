@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcdd3c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <atomic>
-#include <intrin.h>
 
 // Game/CRT/STL entry points reached by direct call from the listing. They are name-
 // addressed by their first-byte RVA (sub_<hex>), the form the testing DLL resolves.

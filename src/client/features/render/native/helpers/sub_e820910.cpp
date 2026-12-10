@@ -6,9 +6,6 @@
 #include "client/features/render/native/d3d12/sub_e82d960.h"
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Layout checks: offsetof static_asserts for every field read or written live in sub_e820910.h.
 

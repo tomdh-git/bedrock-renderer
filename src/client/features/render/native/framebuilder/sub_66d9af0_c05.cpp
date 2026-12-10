@@ -2,9 +2,6 @@
 // CHUNK 0x66e1117..0x66e26a7
 #include "sub_66d9af0_c05.h"
 #include "client/features/render/native/Lift.h"
-#include <cstring>
-#include <cmath>
-#include <immintrin.h>
 
 namespace native::framebuilder {
 

@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bbbfc50_chunk_c05.h"
-#include <emmintrin.h>
 
 // Verbatim instructions of [0xbbc4670, 0xbbc5e70): every call plus the first and last instruction.
 #if 0
@@ -672,7 +671,7 @@ L_0xbbc4720:
         {
             using Fn = void*(*)(void*, std::uint32_t);
             Fn fn = reinterpret_cast<Fn>(rax);
-            s->rdi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax), edx));
+            s->rdi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx), edx));
         }
         if (s->rdi == 0) {
             // je 0xBBC624D
@@ -931,7 +930,7 @@ L_0xbbc4720:
                     {
                         using Fn = void(*)(void*);
                         Fn fn = reinterpret_cast<Fn>(rax8);
-                        fn(reinterpret_cast<void*>(rax8));
+                        fn(reinterpret_cast<void*>(rcx3));
                     }
                 }
                 std::uint64_t rcx4; rcx4 = s->rbp + 0x980;
@@ -1038,7 +1037,7 @@ L_0xbbc4720:
         {
             using Fn = void*(*)(void*, std::uint32_t);
             Fn fn = reinterpret_cast<Fn>(rax);
-            s->rsi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax), edx));
+            s->rsi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx), edx));
         }
         if (s->rsi == 0) {
             // je 0xBBC621D
@@ -1094,7 +1093,7 @@ L_0xbbc4720:
         {
             using Fn = void*(*)(void*, std::uint32_t);
             Fn fn = reinterpret_cast<Fn>(rax5);
-            s->rsi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax5), edx2));
+            s->rsi = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx4), edx2));
         }
         if (s->rsi == 0) {
             // je 0xBBC622D
@@ -1205,8 +1204,8 @@ L_0xbbc4720:
         std::uint32_t edx3; edx3 = 0xB0;
         {
             using Fn = void*(*)(void*, std::uint32_t);
-            Fn fn = reinterpret_cast<Fn>(rax);
-            s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax5), edx3));
+            Fn fn = reinterpret_cast<Fn>(rax5);
+            s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx7), edx3));
         }
         if (s->rbx == 0) {
             // je 0xBBC623D
@@ -1248,9 +1247,9 @@ L_0xbbc4720:
             rax4 = *reinterpret_cast<std::uint64_t*>(rax4 + 8);
             std::uint64_t rdx; rdx = r14;
             {
-                using Fn = void*(*)(void*);
+                using Fn = void*(*)(void*, std::uint64_t);
                 Fn fn = reinterpret_cast<Fn>(rax4);
-                std::uint64_t rax5; rax5 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax4)));
+                std::uint64_t rax5; rax5 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx), rdx));
                 *reinterpret_cast<std::uint64_t*>(s->rbx + 0x80) = rax5;
             }
             rcx = rd64(0xE50);
@@ -1264,7 +1263,7 @@ L_0xbbc4720:
                 {
                     using Fn = void(*)(void*);
                     Fn fn = reinterpret_cast<Fn>(rax6);
-                    fn(reinterpret_cast<void*>(rax6));
+                    fn(reinterpret_cast<void*>(rcx));
                 }
             }
         }
@@ -1307,8 +1306,8 @@ L_0xbbc4720:
             std::uint64_t rdx2; rdx2 = r15;
             {
                 using Fn = void*(*)(void*, std::uint64_t);
-                Fn fn = reinterpret_cast<Fn>(rax);
-                s->r14 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax4), rdx2));
+                Fn fn = reinterpret_cast<Fn>(rax4);
+                s->r14 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx2), rdx2));
             }
             if (s->r14 == 0) {
                 // je 0xBBC625D
@@ -1327,10 +1326,13 @@ L_0xbbc4720:
             {
                 std::uint64_t r15; r15 = r13_val + 1;
                 std::uint64_t rdx2; rdx2 = r15;
+                std::uint64_t rcx2; rcx2 = *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x1233E1A8);
+                std::uint64_t rax4; rax4 = *reinterpret_cast<std::uint64_t*>(rcx2);
+                rax4 = *reinterpret_cast<std::uint64_t*>(rax4 + 8);
                 {
                     using Fn = void*(*)(void*, std::uint64_t);
-                    Fn fn = reinterpret_cast<Fn>(rax);
-                    s->r14 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax4), rdx2));
+                    Fn fn = reinterpret_cast<Fn>(rax4);
+                    s->r14 = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx2), rdx2));
                 }
                 if (s->r14 == 0) {
                     // je 0xBBC626B
@@ -1428,7 +1430,7 @@ L_0xbbc4720:
                 {
                     using Fn = void*(*)(void*, std::uint64_t);
                     Fn fn = reinterpret_cast<Fn>(rax9);
-                    s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax9), rdx3));
+                    s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx7), rdx3));
                 }
                 if (s->rbx == 0) {
                     // je 0xBBC629E
@@ -1462,7 +1464,7 @@ L_0xbbc4720:
                 {
                     using Fn = void*(*)(void*, std::uint64_t);
                     Fn fn = reinterpret_cast<Fn>(rax9);
-                    s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rax9), rdx3));
+                    s->rbx = reinterpret_cast<std::uintptr_t>(fn(reinterpret_cast<void*>(rcx7), rdx3));
                 }
                 if (s->rbx == 0) {
                     // je 0xBBC628E

@@ -4,9 +4,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66b2de0_chunk2.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 namespace native::framebuilder::sub_66b2de0 {
 

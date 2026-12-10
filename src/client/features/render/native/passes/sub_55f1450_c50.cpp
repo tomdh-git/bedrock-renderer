@@ -12,8 +12,6 @@
 // Last  instruction: 0x563c692  jne 0x560BBE5
 #include "sub_55f1450_c50.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::passes {
 

@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_11666d0.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Field layout static_asserts for this unit live in sub_c273060.h.
 

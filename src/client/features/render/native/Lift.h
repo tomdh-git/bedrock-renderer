@@ -32,7 +32,15 @@ using Footprint = std::vector<Region>;
 
 // The base of the game image, and the game's data at an rva of the 1.26.62.01 build. Lifted code reads game globals through these: nothing defines an
 // `extern` for game data, so a file declaring one does not link.
-inline uintptr_t imageBase() { return RewriteRegistry::imageBase(); }
+// In the equiv test (BS2_EQUIV_TEST) the game is mapped at BS2_EQUIV_GAME_BASE and RewriteRegistry::imageBase() is an unresolved int-3 stub that is
+// never intercepted (no `sub_` in the symbol), so short-circuit directly to the equiv base. The real build is unchanged.
+inline uintptr_t imageBase() {
+#ifdef BS2_EQUIV_TEST
+    return BS2_EQUIV_GAME_BASE;
+#else
+    return RewriteRegistry::imageBase();
+#endif
+}
 template <typename T>
 inline T& gameData(uint32_t rva) {
     return *reinterpret_cast<T*>(imageBase() + rva);
@@ -57,16 +65,27 @@ struct BoundaryTape {
 
 // Sigs.json resolves a boundary (anchors are added at the milestone gate). The testing DLL also takes "sub_<hex rva>" with no anchor yet: the name is the
 // address on the one build its lift runner installs on.
+// In the equiv test (BS2_EQUIV_TEST), the game is mapped at a fixed address (BS2_EQUIV_GAME_BASE).
 inline uintptr_t boundaryAddress(const char* symbol) {
-#ifdef BS2_TESTBED
+#ifdef BS2_EQUIV_TEST
+    if (std::strncmp(symbol, "sub_", 4) == 0) {
+        char* end = nullptr;
+        const uintptr_t rva = std::strtoull(symbol + 4, &end, 16);
+        if (rva && *end == '\0')
+            return BS2_EQUIV_GAME_BASE + rva;
+    }
+    return 0;
+#elif defined(BS2_TESTBED)
     if (std::strncmp(symbol, "sub_", 4) == 0 && !SigManager::tryGet(symbol)) {
         char* end = nullptr;
         const uintptr_t rva = std::strtoull(symbol + 4, &end, 16);
         if (rva && *end == '\0')
             return RewriteRegistry::imageBase() + rva;
     }
-#endif
     return SigManager::get(symbol);
+#else
+    return SigManager::get(symbol);
+#endif
 }
 
 #ifdef BS2_TESTBED

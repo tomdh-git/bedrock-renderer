@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native::helpers {
 

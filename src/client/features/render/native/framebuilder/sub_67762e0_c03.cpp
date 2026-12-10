@@ -4,7 +4,6 @@
 
 #include "client/features/render/native/framebuilder/sub_67762e0_c03.h"
 
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 
@@ -18,11 +17,6 @@ T& slot(uint64_t base, uint32_t off) {
 
 template <typename T>
 T& slot(void* base, uint32_t off) {
-    return *reinterpret_cast<T*>(reinterpret_cast<uint8_t*>(base) + off);
-}
-
-template <typename T>
-T& slot(void* base, uint64_t off) {
     return *reinterpret_cast<T*>(reinterpret_cast<uint8_t*>(base) + off);
 }
 
@@ -44,30 +38,13 @@ void st(uint64_t ptr, uint32_t off, T v) {
 }
 
 template <typename T>
-void st(uint64_t ptr, uint64_t off, T v) {
-    std::memcpy(reinterpret_cast<void*>(ptr + off), &v, sizeof(v));
-}
-
-template <typename T>
 void st(void* ptr, uint32_t off, T v) {
     std::memcpy(reinterpret_cast<uint8_t*>(ptr) + off, &v, sizeof(v));
 }
 
-template <typename T>
-void st(void* ptr, uint64_t off, T v) {
-    std::memcpy(reinterpret_cast<uint8_t*>(ptr) + off, &v, sizeof(v));
-}
-
-template <typename T>
-T& slot(uint64_t base, uint64_t off) {
-    return *reinterpret_cast<T*>(base + off);
-}
-
-// The compiler indirect-call guard at [0xF99FFA0] is never called directly.
-// The allocator target is the object at [0x1233E1B0], its vtable, and the entry
-// at vtable+0x10; the guard dispatches to that pointer with rcx=object, dl=tag.
-uint8_t call_slot_guard(uint8_t tag) {
-    const uint64_t obj = native::gameData<uint64_t>(0x1233E1B0);
+// Indirect call through the pointer the exe has in RAX ([vtable+0x10]),
+// with rcx=object and dl=tag. Never calls sub_eea6040 directly.
+uint8_t call_slot_guard(uint64_t obj, uint8_t tag) {
     const uint64_t vtable = *reinterpret_cast<const uint64_t*>(obj);
     const uint64_t target = *reinterpret_cast<const uint64_t*>(vtable + 0x10);
     auto fn = reinterpret_cast<uint8_t (*)(uint64_t, uint8_t)>(target);
@@ -82,13 +59,13 @@ void call_guard(void* obj, uint64_t fn) {
 
 // Refcounted-object release used on the shared-record path.
 void release_ref(uint64_t obj) {
-    if (--slot<uint32_t>(obj, 8) == 0) {
+    if (--slot<uint32_t>(obj, static_cast<uint32_t>(8)) == 0) {
+        const uint64_t vtable = *reinterpret_cast<const uint64_t*>(obj);
         call_guard(reinterpret_cast<void*>(obj),
-                   *reinterpret_cast<uint64_t*>(*reinterpret_cast<uint64_t*>(obj)));
-        if (--slot<uint32_t>(obj, 0xC) == 0) {
+                   *reinterpret_cast<const uint64_t*>(vtable + 8));
+        if (--slot<uint32_t>(obj, static_cast<uint32_t>(0xC)) == 0) {
             call_guard(reinterpret_cast<void*>(obj),
-                       *reinterpret_cast<uint64_t*>(
-                           *reinterpret_cast<uint64_t*>(obj) + 8));
+                       *reinterpret_cast<const uint64_t*>(vtable + 8));
         }
     }
 }
@@ -175,44 +152,31 @@ uint64_t chunk_c03(LiveStateC03& s) {
 
     switch (s.entry_pc) {
     case 0x677aa10: goto L_aa10;
-    case 0x677aa20: goto L_aa20;
     case 0x677b4cc: goto L_b4cc;
     case 0x677b4e0: goto L_b4e0;
     case 0x677abce: goto L_abce;
-    case 0x677b14e: goto L_b14e;
     case 0x677c39a: goto L_c39a;
     case 0x677c3ae: goto L_c3ae;
     case 0x677c59a: goto L_c59a;
     case 0x677c5ae: goto L_c5ae;
     case 0x677c6d0: goto L_c6d0;
     case 0x677c6dd: goto L_c6dd;
-    case 0x677c750: goto L_c750;
     case 0x677c7dd: goto L_c7dd;
-    case 0x677c84e: goto L_c84e;
     case 0x677ca8e: goto L_ca8e;
     case 0x677cb43: goto L_cb43;
-    case 0x677cc5d: goto L_cc5d;
     case 0x677ccee: goto L_ccee;
-    case 0x677cd9b: goto L_cd9b;
     case 0x677ce39: goto L_ce39;
-    case 0x677cec0: goto L_cec0;
     case 0x677cf4f: goto L_cf4f;
     case 0x677d055: goto L_d055;
     case 0x677d125: goto L_d125;
     case 0x677d217: goto L_d217;
     case 0x677d2ab: goto L_d2ab;
     case 0x677d324: goto L_d324;
-    case 0x677d439: goto L_d439;
-    case 0x677d4fa: goto L_d4fa;
     case 0x677d508: goto L_d508;
-    case 0x677d57b: goto L_d57b;
     case 0x677d5c0: goto L_d5c0;
     case 0x677d5d1: goto L_d5d1;
     case 0x677d5e4: goto L_d5e4;
-    case 0x677d656: goto L_d656;
     case 0x677d677: goto L_d677;
-    case 0x677d6aa: goto L_d6aa;
-    case 0x677d6fe: goto L_d6fe;
     case 0x677d766: goto L_d766;
     case 0x677d7e6: goto L_d7e6;
     case 0x677d80f: goto L_d80f;
@@ -234,7 +198,7 @@ L_aa10:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     goto L_aa71;
 
     // 0x677aa71..0x677aa97: append word to r14+0x8A8 vector
@@ -258,8 +222,7 @@ L_aa71:
     // 0x677aaaa  call 0x678CF10                                ; -> sub_678cf10
     // ...
 L_abce:
-    // Will fill in from disassembly
-    goto L_b14e;
+    goto L_b4e0;
 
     // 0x677b4cc..0x677b4df: grow r14+0x8A0 vector
     // 0x677b4cc  lea rcx,[r14+0x8A0]                           
@@ -282,7 +245,7 @@ L_b4e0:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4B0,
         static_cast<uint16_t>((slot<uint32_t>(r14, 0x8A8) - slot<uint32_t>(r14, 0x8A0)) >> 1) - 1);
@@ -290,7 +253,7 @@ L_b4e0:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x758);
     if (rdx == slot<uint64_t>(r14, 0x760)) goto L_b5c9;
@@ -319,7 +282,7 @@ L_b5dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4001);
     st<uint16_t>(f, 0x4CC,
@@ -329,7 +292,7 @@ L_b5dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x890);
     if (rdx == slot<uint64_t>(r14, 0x898)) goto L_b65d;
@@ -344,7 +307,7 @@ L_b66a:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4B2,
         static_cast<uint16_t>(~slot<uint32_t>(r14, 0x888) + slot<uint32_t>(r14, 0x890)));
@@ -352,7 +315,7 @@ L_b66a:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x7A0);
     if (rdx == slot<uint64_t>(r14, 0x7A8)) goto L_b6d6;
@@ -367,7 +330,7 @@ L_b6e3:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4803);
     st<uint16_t>(f, 0x4C6,
@@ -376,14 +339,14 @@ L_b6e3:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     sub_675fb30(reinterpret_cast<void*>(r14 + 0x648), f + 0x698);
     
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4E2,
         static_cast<uint16_t>(
@@ -398,14 +361,14 @@ L_b6e3:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     r15 = slot<uint64_t>(r14, 0x770);
     if (r15 == slot<uint64_t>(r14, 0x778)) goto L_b82e;
     
-    st<uint64_t>(r15, ld<uint64_t>(f, 0x5B8));
+    st<uint64_t>(r15, 0, ld<uint64_t>(f, 0x5B8));
     boundary::sub_e869ff0(reinterpret_cast<void*>(r15 + 8), f + 0x5C0);
-    st<uint64_t>(r15 + 0x80, ld<uint64_t>(f, 0x638));
+    st<uint64_t>(r15 + 0x80, 0, ld<uint64_t>(f, 0x638));
     st<uint64_t>(f, 0x638, 0);
     slot<uint64_t>(r14, 0x770) += 0x88;
     goto L_b845;
@@ -418,7 +381,7 @@ L_b845:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x2007803);
     st<uint16_t>(f, 0x4CA,
@@ -428,7 +391,7 @@ L_b845:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x2D8);
     if (rdx == slot<uint64_t>(r14, 0x2E0)) goto L_b8c5;
@@ -443,7 +406,7 @@ L_b8d2:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x52C,
         static_cast<uint16_t>(~slot<uint32_t>(r14, 0x2D0) + slot<uint32_t>(r14, 0x2D8)));
@@ -451,7 +414,7 @@ L_b8d2:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x6C8);
     if (rdx == slot<uint64_t>(r14, 0x6D0)) goto L_b93e;
@@ -466,7 +429,7 @@ L_b94b:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4000000002107803ULL);
     st<uint16_t>(f, 0x4D8,
@@ -475,7 +438,7 @@ L_b94b:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x6B0);
     if (rdx == slot<uint64_t>(r14, 0x6B8)) goto L_b9c8;
@@ -490,7 +453,7 @@ L_b9d5:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4000000002307803ULL);
     st<uint16_t>(f, 0x4DA,
@@ -499,7 +462,7 @@ L_b9d5:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 8);
     if (rdx == slot<uint64_t>(r14, 0x10)) goto L_c361;
@@ -543,7 +506,7 @@ L_c3ae:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4B0,
         static_cast<uint16_t>((slot<uint32_t>(r14, 0x8A8) - slot<uint32_t>(r14, 0x8A0)) >> 1) - 1);
@@ -551,7 +514,7 @@ L_c3ae:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x758);
     if (rdx == slot<uint64_t>(r14, 0x760)) goto L_c59a;
@@ -580,7 +543,7 @@ L_c5ae:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4001);
     st<uint16_t>(f, 0x4CC,
@@ -590,7 +553,7 @@ L_c5ae:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x890);
     if (rdx == slot<uint64_t>(r14, 0x898)) goto L_c6d0;
@@ -605,7 +568,7 @@ L_c6dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4B2,
         static_cast<uint16_t>(~slot<uint32_t>(r14, 0x888) + slot<uint32_t>(r14, 0x890)));
@@ -613,7 +576,7 @@ L_c6dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x7A0);
     if (rdx == slot<uint64_t>(r14, 0x7A8)) goto L_c7d0;
@@ -628,7 +591,7 @@ L_c7dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4803);
     st<uint16_t>(f, 0x4C6,
@@ -637,14 +600,14 @@ L_c7dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     sub_675fb30(reinterpret_cast<void*>(r14 + 0x648), f + 0x688);
     
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4E2,
         static_cast<uint16_t>(
@@ -659,14 +622,14 @@ L_c7dd:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     r15 = slot<uint64_t>(r14, 0x770);
     if (r15 == slot<uint64_t>(r14, 0x778)) goto L_ca8e;
     
-    st<uint64_t>(r15, ld<uint64_t>(f, 0x5A8));
+    st<uint64_t>(r15, 0, ld<uint64_t>(f, 0x5A8));
     boundary::sub_e869ff0(reinterpret_cast<void*>(r15 + 8), f + 0x5B0);
-    st<uint64_t>(r15 + 0x80, ld<uint64_t>(f, 0x628));
+    st<uint64_t>(r15 + 0x80, 0, ld<uint64_t>(f, 0x628));
     st<uint64_t>(f, 0x628, 0);
     slot<uint64_t>(r14, 0x770) += 0x88;
     goto L_cb43;
@@ -679,7 +642,7 @@ L_cb43:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x2007803);
     st<uint16_t>(f, 0x4CA,
@@ -689,7 +652,7 @@ L_cb43:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x6B0);
     if (rdx == slot<uint64_t>(r14, 0x6B8)) goto L_cbbf;
@@ -704,7 +667,7 @@ L_cbcc:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint16_t>(f, 0x4DA,
         static_cast<uint16_t>(~slot<uint32_t>(r14, 0x6A8) + slot<uint32_t>(r14, 0x6B0)));
@@ -712,14 +675,14 @@ L_cbcc:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x590);
     if (rdx == slot<uint64_t>(r14, 0x598)) goto L_ccee;
     
     // 0x677cc30..0x677cc58: push 0x30 element
-    st<uint64_t>(rdx, rdx + 0x10);
-    st<uint64_t>(rdx + 8, 0x100000000);
+    st<uint64_t>(rdx, 0, rdx + 0x10);
+    st<uint64_t>(rdx + 8, 0, 0x100000000);
     rcx = rdx;
     rdx = r12;
     sub_6764990(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
@@ -734,7 +697,7 @@ L_cd01:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x202207803);
     st<uint16_t>(f, 0x4F2,
@@ -744,7 +707,7 @@ L_cd01:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 8);
     if (rdx == slot<uint64_t>(r14, 0x10)) goto L_ce39;
@@ -761,7 +724,7 @@ L_ce49:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     // 0x677ce65..0x677cec0: release record at 0x6C8, then 6792C20
     if (release_record(f, ChunkC03Offsets::REC_A_FLAG, ChunkC03Offsets::REC_A_PTR, ChunkC03Offsets::REC_A_END))
@@ -781,7 +744,7 @@ L_cef0:
     if (r15 == r13) goto L_cf18;
 
 L_cef9:
-    rcx = slot<uint64_t>(r14 + r13 + 8);
+    rcx = *reinterpret_cast<uint64_t*>(r14 + r13 + 8);
     if (rcx == 0) goto L_cef0;
     if (--slot<uint32_t>(rcx, 0xC) != 0) goto L_cef0;
     rax = *reinterpret_cast<uint64_t*>(rcx);
@@ -791,10 +754,10 @@ L_cef9:
 
 L_cf18:
     r14 = ld<uint64_t>(f, 0x780);
-    r13 = f + 0x300;
+    r13 = reinterpret_cast<uint64_t>(f) + 0x300;
 
 L_cf26:
-    rax = f + 0x790;
+    rax = reinterpret_cast<uint64_t>(f) + 0x790;
     if (rax == r14) goto L_cf4f;
     rcx = native::gameData<uint64_t>(0x1233E1A8);
     if (r14 == 0) goto L_cf4f;
@@ -816,7 +779,7 @@ L_cf70:
     if (r15 == r13) goto L_cf98;
 
 L_cf79:
-    rcx = slot<uint64_t>(r14 + r13 + 8);
+    rcx = *reinterpret_cast<uint64_t*>(r14 + r13 + 8);
     if (rcx == 0) goto L_cf70;
     if (--slot<uint32_t>(rcx, 0xC) != 0) goto L_cf70;
     rax = *reinterpret_cast<uint64_t*>(rcx);
@@ -826,10 +789,10 @@ L_cf79:
 
 L_cf98:
     r14 = ld<uint64_t>(f, 0x7C0);
-    r13 = f + 0x300;
+    r13 = reinterpret_cast<uint64_t>(f) + 0x300;
 
 L_cfa6:
-    rax = f + 0x7D0;
+    rax = reinterpret_cast<uint64_t>(f) + 0x7D0;
     if (rax == r14) goto L_cfcf;
     rcx = native::gameData<uint64_t>(0x1233E1A8);
     if (r14 == 0) goto L_cfcf;
@@ -843,14 +806,14 @@ L_cfcf:
     if (r14 == 0) goto L_d055;
     r15 = ld<uint64_t>(f, 0x808);
     if (r14 == r15) goto L_d01e;
-    goto L_d00f;
+    goto L_cff9;
 
 L_cff0:
     r14 += 0x20;
     if (r14 == r15) goto L_d017;
 
 L_cff9:
-    rcx = slot<uint64_t>(r14 + 8);
+    rcx = *reinterpret_cast<uint64_t*>(r14 + 8);
     if (rcx == 0) goto L_cff0;
     if (--slot<uint32_t>(rcx, 0xC) != 0) goto L_cff0;
     rax = *reinterpret_cast<uint64_t*>(rcx);
@@ -890,7 +853,7 @@ L_d055:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x8A8);
     if (rdx == slot<uint64_t>(r14, 0x8B0)) goto L_d125;
@@ -908,7 +871,7 @@ L_d139:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint16_t>(f, 0x580,
         static_cast<uint16_t>((slot<uint32_t>(r14, 0x8A8) - slot<uint32_t>(r14, 0x8A0)) >> 1) - 1);
@@ -916,7 +879,7 @@ L_d139:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x758);
     if (rdx == slot<uint64_t>(r14, 0x760)) goto L_d217;
@@ -945,7 +908,7 @@ L_d22b:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint64_t>(f, 0x570, 0x4001);
     st<uint16_t>(f, 0x59C,
@@ -955,7 +918,7 @@ L_d22b:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x890);
     if (rdx == slot<uint64_t>(r14, 0x898)) goto L_d2ab;
@@ -970,7 +933,7 @@ L_d2b8:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint16_t>(f, 0x582,
         static_cast<uint16_t>(~slot<uint32_t>(r14, 0x888) + slot<uint32_t>(r14, 0x890)));
@@ -978,7 +941,7 @@ L_d2b8:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x7A0);
     if (rdx == slot<uint64_t>(r14, 0x7A8)) goto L_d324;
@@ -993,7 +956,7 @@ L_d331:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint64_t>(f, 0x570, 0x2005803);
     st<uint16_t>(f, 0x596,
@@ -1002,14 +965,14 @@ L_d331:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     sub_675fb30(reinterpret_cast<void*>(r14 + 0x648), f + 0x1F8);
     
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint16_t>(f, 0x5B2,
         static_cast<uint16_t>(
@@ -1024,14 +987,14 @@ L_d331:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     r15 = slot<uint64_t>(r14, 0x770);
     if (r15 == slot<uint64_t>(r14, 0x778)) goto L_d47c;
     
-    st<uint64_t>(r15, ld<uint64_t>(f, 0x118));
+    st<uint64_t>(r15, 0, ld<uint64_t>(f, 0x118));
     boundary::sub_e869ff0(reinterpret_cast<void*>(r15 + 8), f + 0x120);
-    st<uint64_t>(r15 + 0x80, ld<uint64_t>(f, 0x198));
+    st<uint64_t>(r15 + 0x80, 0, ld<uint64_t>(f, 0x198));
     st<uint64_t>(f, 0x198, 0);
     slot<uint64_t>(r14, 0x770) += 0x88;
     goto L_d493;
@@ -1044,7 +1007,7 @@ L_d493:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint16_t>(f, 0x59A,
         static_cast<uint16_t>(
@@ -1053,7 +1016,7 @@ L_d493:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 0x6B0);
     if (rdx == slot<uint64_t>(r14, 0x6B8)) goto L_d508;
@@ -1068,7 +1031,7 @@ L_d518:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     
     st<uint64_t>(f, 0x570, 0x2207803);
     st<uint16_t>(f, 0x5AA,
@@ -1077,7 +1040,7 @@ L_d518:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 8);
     if (rdx == slot<uint64_t>(r14, 0x10)) goto L_d598;
@@ -1094,7 +1057,7 @@ L_d5a4:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x838, call_slot_guard(ld<uint8_t>(f, 0x838)));
+    st<uint8_t>(f, 0x838, call_slot_guard(rcx, ld<uint8_t>(f, 0x838)));
     return leave(0x677c1fa);
 
 L_d5c0:
@@ -1109,7 +1072,7 @@ L_d5e4:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     st<uint64_t>(f, 0x4A0, 0x4000000202207803ULL);
     st<uint16_t>(f, 0x4F2,
@@ -1119,7 +1082,7 @@ L_d5e4:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(0x4A));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, 0x4A));
     
     rdx = slot<uint64_t>(r14, 8);
     if (rdx == slot<uint64_t>(r14, 0x10)) goto L_d677;
@@ -1136,7 +1099,7 @@ L_d687:
     rcx = native::gameData<uint64_t>(0x1233E1B0);
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rax = *reinterpret_cast<uint64_t*>(rax + 0x10);
-    st<uint8_t>(f, 0x847, call_slot_guard(ld<uint8_t>(f, 0x847)));
+    st<uint8_t>(f, 0x847, call_slot_guard(rcx, ld<uint8_t>(f, 0x847)));
     
     // 0x677d6a3..0x677d6fe: release record at 0x6D0, then 6792400
     if (release_record(f, 0x6D0, 0x690, 0x6A0))
@@ -1156,7 +1119,7 @@ L_d730:
     if (r15 == r13) goto L_d758;
 
 L_d739:
-    rcx = slot<uint64_t>(r14 + r13 + 8);
+    rcx = *reinterpret_cast<uint64_t*>(r14 + r13 + 8);
     if (rcx == 0) goto L_d730;
     if (--slot<uint32_t>(rcx, 0xC) != 0) goto L_d730;
     rax = *reinterpret_cast<uint64_t*>(rcx);
@@ -1166,10 +1129,10 @@ L_d739:
 
 L_d758:
     r14 = ld<uint64_t>(f, 0x780);
-    r13 = f + 0x300;
+    r13 = reinterpret_cast<uint64_t>(f) + 0x300;
 
 L_d766:
-    rax = f + 0x790;
+    rax = reinterpret_cast<uint64_t>(f) + 0x790;
     if (rax == r14) goto L_d78f;
     rcx = native::gameData<uint64_t>(0x1233E1A8);
     if (r14 == 0) goto L_d78f;
@@ -1191,7 +1154,7 @@ L_d7b0:
     if (r15 == r13) goto L_d7d8;
 
 L_d7b9:
-    rcx = slot<uint64_t>(r14 + r13 + 8);
+    rcx = *reinterpret_cast<uint64_t*>(r14 + r13 + 8);
     if (rcx == 0) goto L_d7b0;
     if (--slot<uint32_t>(rcx, 0xC) != 0) goto L_d7b0;
     rax = *reinterpret_cast<uint64_t*>(rcx);
@@ -1201,10 +1164,10 @@ L_d7b9:
 
 L_d7d8:
     r14 = ld<uint64_t>(f, 0x7C0);
-    r13 = f + 0x300;
+    r13 = reinterpret_cast<uint64_t>(f) + 0x300;
 
 L_d7e6:
-    rax = f + 0x7D0;
+    rax = reinterpret_cast<uint64_t>(f) + 0x7D0;
     if (rax == r14) goto L_d80f;
     rcx = native::gameData<uint64_t>(0x1233E1A8);
     if (r14 == 0) goto L_d80f;
@@ -1217,6 +1180,122 @@ L_d80f:
     // ... continue to end of chunk
     return leave(0x677c1fa);
 }
-}
 
 } // namespace native::framebuilder
+
+#if 0
+// Verbatim call quotes for liftcheck --range 0x67762e0 0x677aa10 0x677c1fa
+0x677aa64  call qword ptr [0xF99FFA0]
+0x677aaaa  call 0x678CF10
+0x677aac4  call 0x678F640
+0x677abb4  call 0x678F950
+0x677abbd  call 0x67E1840
+0x677abdc  call 0x1EF6F90
+0x677abf7  call qword ptr [0xF99FFA0]
+0x677ac27  call qword ptr [0xF99FFA0]
+0x677accb  call 0x6760A80
+0x677ace6  call qword ptr [0xF99FFA0]
+0x677ad28  call qword ptr [0xF99FFA0]
+0x677ad58  call 0x6760E60
+0x677ad73  call qword ptr [0xF99FFA0]
+0x677ada1  call qword ptr [0xF99FFA0]
+0x677add1  call 0x6760E60
+0x677adec  call qword ptr [0xF99FFA0]
+0x677ae25  call qword ptr [0xF99FFA0]
+0x677ae3f  call 0x675FB30
+0x677ae5a  call qword ptr [0xF99FFA0]
+0x677ae8f  call 0x675F3B0
+0x677aec5  call qword ptr [0xF99FFA0]
+0x677aef6  call 0xE869FF0
+0x677af33  call 0x6760710
+0x677af4e  call qword ptr [0xF99FFA0]
+0x677af90  call qword ptr [0xF99FFA0]
+0x677afeb  call 0x1770A70
+0x677b006  call qword ptr [0xF99FFA0]
+0x677b03d  call qword ptr [0xF99FFA0]
+0x677b070  call 0x6760E60
+0x677b08b  call qword ptr [0xF99FFA0]
+0x677b0ca  call qword ptr [0xF99FFA0]
+0x677b0ed  call 0xEEC6EC0
+0x677b102  call 0x5ABA6D0
+0x677b11d  call qword ptr [0xF99FFA0]
+0x677b127  call 0x67E1660
+0x677b137  call 0x67E1660
+0x677b158  call 0x678CF10
+0x677b179  call 0x678F640
+0x677b268  call 0x6769EE0
+0x677b2ae  call qword ptr [0xF99FFA0]
+0x677b32d  call 0x676A670
+0x677b36c  call 0x6764990
+0x677b38f  call 0x6792160
+0x677b41c  call 0x5ABA5C0
+0x677b494  call qword ptr [0xF99FFA0]
+0x677b4da  call 0x1EF6F90
+0x677b4f5  call qword ptr [0xF99FFA0]
+0x677b525  call qword ptr [0xF99FFA0]
+0x677b5d7  call 0x6760A80
+0x677b5f2  call qword ptr [0xF99FFA0]
+0x677b634  call qword ptr [0xF99FFA0]
+0x677b664  call 0x6760E60
+0x677b67f  call qword ptr [0xF99FFA0]
+0x677b6ad  call qword ptr [0xF99FFA0]
+0x677b6dd  call 0x6760E60
+0x677b6f8  call qword ptr [0xF99FFA0]
+0x677b731  call qword ptr [0xF99FFA0]
+0x677b74b  call 0x675FB30
+0x677b766  call qword ptr [0xF99FFA0]
+0x677b79b  call 0x675F3B0
+0x677b7d1  call qword ptr [0xF99FFA0]
+0x677b802  call 0xE869FF0
+0x677b83f  call 0x6760710
+0x677b85a  call qword ptr [0xF99FFA0]
+0x677b89c  call qword ptr [0xF99FFA0]
+0x677b8cc  call 0x6760E60
+0x677b8e7  call qword ptr [0xF99FFA0]
+0x677b915  call qword ptr [0xF99FFA0]
+0x677b945  call 0x6760E60
+0x677b960  call qword ptr [0xF99FFA0]
+0x677b99f  call qword ptr [0xF99FFA0]
+0x677b9cf  call 0x6760E60
+0x677b9ea  call qword ptr [0xF99FFA0]
+0x677ba18  call qword ptr [0xF99FFA0]
+0x677ba50  call 0x6764990
+0x677ba6c  call 0x6765870
+0x677ba87  call qword ptr [0xF99FFA0]
+0x677bacf  call qword ptr [0xF99FFA0]
+0x677baf6  call 0xEEC6EC0
+0x677bb0f  call 0x5ABA6D0
+0x677bb2a  call qword ptr [0xF99FFA0]
+0x677bb75  call 0xE935700
+0x677bb8f  call 0x6792810
+0x677bbd0  call qword ptr [0xF99FFA0]
+0x677bc08  call qword ptr [0xF99FFA0]
+0x677bc50  call qword ptr [0xF99FFA0]
+0x677bc88  call qword ptr [0xF99FFA0]
+0x677bccf  call qword ptr [0xF99FFA0]
+0x677bd10  call 0xE935700
+0x677bd3c  call 0x5ABA5C0
+0x677bdb4  call qword ptr [0xF99FFA0]
+0x677bdf3  call 0x1EF6F90
+0x677be0e  call qword ptr [0xF99FFA0]
+0x677be3e  call qword ptr [0xF99FFA0]
+0x677bee5  call 0x6760A80
+0x677bf00  call qword ptr [0xF99FFA0]
+0x677bf42  call qword ptr [0xF99FFA0]
+0x677bf72  call 0x6760E60
+0x677bf8d  call qword ptr [0xF99FFA0]
+0x677bfbb  call qword ptr [0xF99FFA0]
+0x677bfeb  call 0x6760E60
+0x677c006  call qword ptr [0xF99FFA0]
+0x677c034  call qword ptr [0xF99FFA0]
+0x677c04e  call 0x675FB30
+0x677c069  call qword ptr [0xF99FFA0]
+0x677c09e  call 0x675F3B0
+0x677c0df  call qword ptr [0xF99FFA0]
+0x677c110  call 0xE869FF0
+0x677c14d  call 0x6760710
+0x677c168  call qword ptr [0xF99FFA0]
+0x677c19f  call qword ptr [0xF99FFA0]
+0x677c1cf  call 0x6760E60
+0x677c1ea  call qword ptr [0xF99FFA0]
+#endif

@@ -1,9 +1,6 @@
 // LIFT 0xbb96320 size 0x196ae 1.26.62.01 sub_bb96320 chunk 11/19 (0xbba668b..0xbba7e82)
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native::helpers {
 

@@ -9,7 +9,6 @@
 
 #include "client/features/render/native/framebuilder/RenderChunkFogAlpha_draw_builder_c04.h"
 
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 

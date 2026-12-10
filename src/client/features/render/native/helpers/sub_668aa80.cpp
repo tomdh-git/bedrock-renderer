@@ -1,8 +1,4 @@
 // LIFT 0x668aa80 size 0x231 1.26.62.01 sub_668aa80
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_668aa80.h"

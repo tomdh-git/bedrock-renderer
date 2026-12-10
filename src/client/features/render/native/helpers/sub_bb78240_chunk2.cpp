@@ -2,8 +2,6 @@
 // CHUNK 0xbb798bd..0xbb7a44b
 
 #include "sub_bb78240_chunk2.h"
-#include <cstring>
-#include <cstdint>
 
 namespace native {
 

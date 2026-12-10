@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 struct sub_68b5ee0_rcx { void* vtable; std::uint32_t strong; std::uint32_t weak; std::uint64_t value; };
 struct sub_68b5ee0_rdx { float x,y,z; std::uint32_t pad; std::uint64_t source; };

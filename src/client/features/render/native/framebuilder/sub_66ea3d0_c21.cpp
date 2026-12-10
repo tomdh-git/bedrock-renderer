@@ -3,7 +3,6 @@
 // Unit X4.66ea3d0.c21 -- chunk 22/22 (phase 7 cold static-init part 3: lazily hashed uniform names
 // SeasonsTexture, TextureShiftBufferData, RenderChunkFogAlpha x3 variants; first funclet at 0x66f9800 excluded).
 // Static inline step functions; live state in ChunkState_66ea3d0_c21 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c21.h"
 

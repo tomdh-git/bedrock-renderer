@@ -3,8 +3,6 @@
 // Live-in at 0x662d8d9 (from chunk 8, jump-table-dispatch):
 //   rbp = frame base, callee-saved {rbx,rdi,rsi,r12,r13,r14,r15} preserved, xmm6-9@[rbp+0x19E0..0x1A10].
 //   Key frame slots: this@[rbp+0x19D0], arg2@[rbp+0x1998], various transaction/renderer pointers in [rbp+0x11D0..0x19C0].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

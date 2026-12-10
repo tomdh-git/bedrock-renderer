@@ -3,8 +3,6 @@
 // LIFT 0xe818bc0 size 0xb87 1.26.62.01 RendererContextD3D12 base slot 51
 // Native render function for slot 51 (command buffer submission / resource binding)
 
-#include <cstdint>
-#include <d3d12.h>
 
 // Forward declarations for callees in the lift set
 namespace native::bgfx { void sub_bc5f110(std::int32_t, const char*, std::uintptr_t, std::uintptr_t); }

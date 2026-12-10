@@ -14,9 +14,6 @@
 //   - jne_taken = true: jump to 0xBB5AA54 (other chunk)
 //   - jne_taken = false: fall-through to 0xbb58f99 (chunk c46 primary entry)
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native { namespace helpers {
 

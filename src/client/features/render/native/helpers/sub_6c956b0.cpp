@@ -5,9 +5,6 @@
 #include "client/features/render/native/helpers/sub_39a7d40.h"
 #include "client/features/render/native/helpers/sub_77a2500.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // CRT/OS boundary routines inside the game image. The testing DLL supplies these
 // plain C symbols (named by the RVA of their first byte) and forwards them to the game.

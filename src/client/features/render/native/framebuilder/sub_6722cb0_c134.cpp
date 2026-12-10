@@ -1,8 +1,6 @@
 // LIFT 0x6722cb0 size 0x77b4 1.26.62.01 RenderChunkFogAlpha
 // CHUNK 0x67288c0..0x67289b7
 
-#include <cstdint>
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6722cb0_c134.h"
 

@@ -7,8 +7,6 @@
 // 0x66ecd2d vec2/float for geometry; then seasons path: sub_673cc80, shared_ptr copies,
 // UV scroll, same item recipe, sub_678dce0, pool pushes.
 // Static inline step function; live state in ChunkState_66ea3d0_c07 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
-#include <xmmintrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c07.h"
 

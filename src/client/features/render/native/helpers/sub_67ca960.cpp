@@ -1,6 +1,4 @@
 // LIFT 0x67ca960 size 0x197 1.26.62.01 sub_67ca960
-#include <cstdint>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67ca960.h"

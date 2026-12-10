@@ -3,8 +3,6 @@
 
 #include "sub_bb3e2b0_chunk2.h"
 
-#include <cstring>
-#include <intrin.h>
 #include "../Lift.h"
 
 namespace native {

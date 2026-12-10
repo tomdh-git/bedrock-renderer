@@ -1,0 +1,17 @@
+## NEXT
+DONE
+
+## FILES
+- src/client/features/render/native/framebuilder/sub_66117f0_c01.h
+- src/client/features/render/native/framebuilder/sub_66117f0_c01.cpp
+
+## LIFTCHECK
+Chunk 2 of 3 (0x6612fa6..0x6614791) translated. Coverage statement: all instruction ranges in 0x6612fa6..0x6614791 cited with // comments; all calls quoted verbatim in #if 0 block (0x6613011 call 0xEEC6ED0, 0x6613113/0x661312b/0x66131db/0x66131f3/0x6613213/0x66132ca/0x66132e2/0x6613303/0x6613396/0x66133ae/0x66133d3/0x661404e/0x66141d6/0x6614235/0x6614283/0x661429a/0x66142ec/0x661431c/0x6614360/0x661438d/0x66143bf/0x66143d4/0x6614446/0x6614473/0x66144a5/0x66144c1/0x661455a/0x6614607/0x661462d/0x6614669/0x6614696/0x6614700/0x661472d/0x6614778 call qword ptr [0xF99FFA0], 0x6613e31/0x6614162 call 0x6693160, 0x66142bf call 0x6757D70).
+
+## UNRESOLVED CALL
+none (all callees are either lift-set or boundary)
+
+## TOOL REQUESTS
+None
+
+CLOSES? YES

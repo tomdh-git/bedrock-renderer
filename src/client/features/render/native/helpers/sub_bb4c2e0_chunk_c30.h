@@ -1,9 +1,6 @@
 #pragma once
 // Header for sub_bb4c2e0 chunk 0xbb55b9c..0xbb55c92 (part 31/101, unit c30).
 // Frame slots are [rbp+off] with rbp = rsp + 0x80 after the function prologue.
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native { namespace helpers {
 

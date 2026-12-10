@@ -2,8 +2,6 @@
 // CHUNK 0x66a9d50..0x66ab544
 #include "sub_66a9d50_chunk1.h"
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
-#include <immintrin.h>
 
 namespace native {
 

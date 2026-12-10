@@ -1,8 +1,6 @@
 // LIFT 0x66a9d50 size 0x19fd 1.26.62.01 sub_66a9d50 chunk 1/2
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in lift set
 namespace native {

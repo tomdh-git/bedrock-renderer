@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // LIFT 0x666aca0 chunk c02 (0x666b316..0x666c846) - Effect group visitor, tag 8 EditorHighlight vector insert
 // Chunk state for sub_666aca0_chunk_c02_step

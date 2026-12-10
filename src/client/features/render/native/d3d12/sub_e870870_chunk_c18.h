@@ -20,9 +20,6 @@
 // offset/size layout asserted below.
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c18).
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 namespace native {
 

@@ -22,11 +22,6 @@
 // The assembled sub_6646980 emits the LIFT_FN registry entry; this chunk header only
 // declares the assembled signature and the chunk step.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

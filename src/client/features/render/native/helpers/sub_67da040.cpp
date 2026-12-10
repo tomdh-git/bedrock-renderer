@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67da040.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67da040.h"
@@ -19,9 +16,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void* sub_eec6ec0(void* dest, const void* src, size_t count);
 extern "C" void sub_4e019a0(void* ctx, void* dst, void* src, void* src_end);

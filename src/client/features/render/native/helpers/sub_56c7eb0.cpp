@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_56c8900.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void sub_2679a0(void* vec, void* pos, const void* value);
 extern "C" void sub_9d6d0(void* self, std::uint64_t size, void* arg3, const void* src);

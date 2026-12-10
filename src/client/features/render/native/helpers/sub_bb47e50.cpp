@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_bb47e50.h"
 #include "client/features/render/native/helpers/sub_bb48140.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Callees outside the lift set: the testing DLL binds these RVAs to the game.
 extern "C" void sub_bc0e8f0(void* rcx, void* rdx, void* r8, void* r9, void* stack5);

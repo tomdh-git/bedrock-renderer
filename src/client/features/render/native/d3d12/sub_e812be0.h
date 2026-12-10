@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 
@@ -50,25 +48,19 @@ static constexpr std::ptrdiff_t kStrCap = 0x18;    // [tmp+0x18] capacity
 
 // Data slots (absolute RVAs) for indirect calls:
 static constexpr std::uintptr_t kDataSlot_F99FFA0 = 0xF99FFA0ULL;   // call qword ptr [0xF99FFA0] (CFG thunk: target in RAX)
-static constexpr std::uintptr_t kDataSlot_F9A8C78 = 0xF9A8C78ULL;   // call qword ptr [0xF9A8C78] (CFG thunk: target in RAX)
+static constexpr std::uintptr_t kDataSlot_F9A8C78 = 0xF9A8C78ULL;   // call qword ptr [0xF9A8C78] (CFG thunk: target in data slot)
 
 static_assert(kVertexStride == 0x80u, "e812be0: vertex stride 128");
 static_assert(kDataSlot_F99FFA0 == 0xF99FFA0ULL, "e812be0: data slot F99FFA0");
 static_assert(kDataSlot_F9A8C78 == 0xF9A8C78ULL, "e812be0: data slot F9A8C78");
 
-// Forward declarations for lift-set callees:
-extern "C" void* sub_e806810(void* out, const std::uint16_t* u16Ptr);              // 0xe806810
-extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
-                                 void* s78, void* s80, void* sF0, std::uint16_t sF8,
-                                 std::uint32_t s100, std::uint32_t s108, void* s110); // 0xe812740
-extern "C" void* sub_e935700(void* a0);                                              // 0xe935700
+// Callee declarations live in their own headers:
+//   native::d3d12::sub_e806810   (sub_e806810.h)
+//   native::helpers::sub_e812740 (helpers/sub_e812740.h)
+//   native::sub_e935700          (helpers/sub_e935700.h)
+// Do NOT redeclare them here: a conflicting signature breaks the build.
 
 // Lifted function:
-//   uintptr_t sub_e812be0(void* a0 /*rcx*/, std::uint16_t a3 /*rdx*/,
-//                         void* a2 /*r8*/, std::uint16_t a4 /*r9*/,
-//                         std::uint16_t a5 /*5th stack arg at [rsp+0x20]*);
-// Return value is rax; the caller at 0xe83d260 ignores it, but the original
-// sets rax differently on each path (see disassembly).
 uintptr_t sub_e812be0(void* a0, std::uint16_t a3, void* a2, std::uint16_t a4, std::uint16_t a5);
 
 } // namespace native

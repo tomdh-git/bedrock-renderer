@@ -3,7 +3,6 @@
 #include "client/features/render/native/helpers/sub_66a0760.h"
 #include "client/features/render/native/helpers/sub_567db00.h"
 
-#include <intrin.h>
 
 namespace native::helpers {
 

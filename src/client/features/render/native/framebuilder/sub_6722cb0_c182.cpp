@@ -2,7 +2,6 @@
 // CHUNK 0x6729b49..0x6729b68
 // Unit X4.6722cb0.c182 -- chunk 183/207 (RenderChunkFogAlpha draw-builder part 183/207; 31 bytes, nine instructions).
 // Static inline step function; live state in ChunkState_6722cb0_c182 (docs/functions/6722cb0.md 'Chunk state').
-#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6722cb0_c182.h"
 

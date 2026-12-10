@@ -3,8 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e8360f0.h"
 #include "client/features/render/native/Lift.h"
 #include "sdk/SigManager.h"
-#include <emmintrin.h>
-#include <atomic>
 
 namespace native::d3d12 {
 

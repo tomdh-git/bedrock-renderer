@@ -1,7 +1,5 @@
 // LIFT 0xbb4c2e0 size 0x17fc 1.26.62.01 sub_bb4c2e0
 #include "sub_bb4c2e0_chunk_c17.h"
-#include <cstddef>
-#include <cstdint>
 
 // CHUNK 0xbb4fa34..0xbb51230
 

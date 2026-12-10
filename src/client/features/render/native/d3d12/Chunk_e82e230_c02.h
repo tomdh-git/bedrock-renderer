@@ -7,8 +7,6 @@
 // RBP-relative slot below is reached as rbp + offset with rbp = stack + 0x80.
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

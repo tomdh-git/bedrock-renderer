@@ -2,10 +2,6 @@
 // CHUNK 0x66f6e36..0x66f7c00
 // Unit X4.66ea3d0.c18 -- chunk 19/22 (phase 7 exit + cold static-initialiser entry blocks + name-table build).
 // Static inline step functions; live state in ChunkState_66ea3d0_c18 (docs/functions/66ea3d0.md section 'Chunk state (c18)').
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <xmmintrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c18.h"
 

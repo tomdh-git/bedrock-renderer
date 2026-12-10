@@ -16,11 +16,6 @@
 //   call qword ptr [0xF99FFA0] guard sites call the RAX pointer at the call site
 //   (hard rule, never sub_eea6040).
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

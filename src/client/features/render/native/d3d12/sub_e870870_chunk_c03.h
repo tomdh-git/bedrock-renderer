@@ -4,9 +4,6 @@
 // so there are no rbx/rbp frame offsets from this chunk to assert. The state struct carries the
 // loop-carried index plus the ABI live-ins that cross the chunk boundary unchanged.
 
-#include <cstdint>
-#include <cstddef>
-#include <type_traits>
 
 namespace native {
 namespace d3d12 {

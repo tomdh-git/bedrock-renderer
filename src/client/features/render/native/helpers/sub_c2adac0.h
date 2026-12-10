@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_c2adac0_owner {

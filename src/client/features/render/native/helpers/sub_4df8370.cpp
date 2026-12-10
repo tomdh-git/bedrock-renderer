@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_4df8370.h"
 #include "client/features/render/native/helpers/sub_4df6e80.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -53,12 +49,12 @@ LIFT_FN(sub_4df8370, "sub_4df8370", 0x4df8370, sub_4df8370, nullptr);
 
 // Callee declarations (ABI set up by the listing; exact signatures are [open]).
 // Lift-set callees are C++ functions in namespace native::helpers (declared in their headers).
-void* sub_bb68930(void* self, void* a1);
+extern "C" void* sub_bb68930(void* self, void* a1, uintptr_t r8, uintptr_t r9);
 void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
 // Boundary / unknown callees (extern "C" as declared by the scaffold).
 extern "C" void sub_da490(uintptr_t rcx, uint32_t edx, uint32_t r8, const char* r9);
 extern "C" std::size_t sub_eec7570(const char* str);
-extern "C" void sub_4e019a0(void* rcx, uint32_t rdx, void* r8, void* r9);
+extern "C" void sub_4e019a0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8, uintptr_t r9);
 extern "C" void sub_4e048b0(void* rcx, void* rdx, void* r8);
 extern "C" void sub_4e04a80(void* rcx, void* rdx, void* r8);
 extern "C" void sub_9bc830(void* rcx);
@@ -147,7 +143,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     r8 = reinterpret_cast<uintptr_t>(scratch);
     savedC0 = rcx;
     r9 = r8;
-    sub_4e019a0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    sub_4e019a0(rcx, rdx, r8, r9);
     goto L_0x4df8c34;
 
 
@@ -273,8 +269,10 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     L_0x4df8522:;
     rdx = rdi + 0x98;
     rcx = reinterpret_cast<uintptr_t>(&d0);
-    sub_bb68930(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
-    r13 = reinterpret_cast<uintptr_t>(d0);
+    // Game at this call site: r8=savedB0 (original a3, saved at block 4), r9=bbe (from sub_4df6e80)
+    // sub_bb68930 reads r8/r9 per gate hint
+    sub_bb68930(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), savedB0, static_cast<uintptr_t>(bbe));
+    r13 = static_cast<uintptr_t>(static_cast<std::uint32_t>(reinterpret_cast<uintptr_t>(d0)));
     rax = 0x100000000ULL;
     rax |= r13;
     *reinterpret_cast<uint64_t*>(rdi + 0x258) = rax;
@@ -379,9 +377,12 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     // 0x4df861f  lea eax,[r8-1] ; 0x4df8623  cmp al,1
     // 0x4df8625  ja short 0x4DF86A4
     L_0x4df8617:;
-    r14 = (r8 == 2) ? 1u : 0u;
-    eax = static_cast<uint32_t>(r8) - 1;
-    if (eax > 1u) goto L_0x4df86a4;
+    r14 = (static_cast<uint8_t>(r8) == 2) ? 1u : 0u;
+    {
+        uint8_t r8b = static_cast<uint8_t>(r8);
+        eax = r8b - 1;
+        if (eax > 1u) goto L_0x4df86a4;
+    }
     goto L_0x4df8627;
 
     // 0x4df8627..0x4df864d: basic block 22
@@ -396,7 +397,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     rdx = arr + rdx;
     rcx = reinterpret_cast<uintptr_t>(gstr(0xF51D099));
     rax = reinterpret_cast<uintptr_t>(gstr(0xF598D3A));
-    if (r8 == cap) goto L_0x4df8da9;
+    if (static_cast<uint32_t>(r8) == cap) goto L_0x4df8da9;
     goto L_0x4df864d;
 
     // 0x4df864d..0x4df866c: basic block 23
@@ -495,11 +496,11 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     L_0x4df8713:;
     {
         uint8_t t15 = static_cast<uint8_t>(r15);
-        uint8_t t14 = static_cast<uint8_t>(r14);  // old r14b, before mov r14,[rbp+0xC0]
-        t15 &= t14;
+        uint8_t t14 = static_cast<uint8_t>(r14);  // old r14b (0 or 1 from sete)
+        t15 &= t14;  // 8-bit AND like original: r15b &= r14b
+        r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0] - always executed
         if (t15 != 1) goto L_0x4df8761;
     }
-    r14 = savedC0;   // 0x4df871a mov r14,[rbp+0xC0]
     goto L_0x4df8723;
 
     // 0x4df8723..0x4df8739: basic block 32
@@ -976,7 +977,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     d0 = reinterpret_cast<void*>(rax);
     r8 = reinterpret_cast<uintptr_t>(&d0);
     r9 = r8;
-    sub_4e019a0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(edx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    sub_4e019a0(rcx, static_cast<uintptr_t>(edx), r8, r9);
     goto L_0x4df8bb3;
 
     // 0x4df8b5e..0x4df8b7c: basic block 70
@@ -986,7 +987,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     L_0x4df8b5e:;
     rcx = rdi + 0x288;
     *reinterpret_cast<uintptr_t*>(rdi + 0x278) = rcx;
-    *reinterpret_cast<uint32_t*>(rdi + 0x280) = static_cast<uint32_t>(r12);
+    *reinterpret_cast<uint64_t*>(rdi + 0x280) = r12;
     rax = reinterpret_cast<uintptr_t>(scratch);
     if (rbx == rax) goto L_0x4df8bac;
     goto L_0x4df8b7c;
@@ -1006,7 +1007,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     r8 = reinterpret_cast<uintptr_t>(&d0);
     r9 = r8;
     // mov [rbp-0x58],rcx  (spill of rdi+0x278, not modeled)
-    sub_4e019a0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(edx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    sub_4e019a0(rcx, static_cast<uintptr_t>(edx), r8, r9);
     goto L_0x4df8bac;
 
     // 0x4df8bac..0x4df8bb3: basic block 72
@@ -1047,7 +1048,7 @@ uintptr_t sub_4df8370(void* self, void* a1, void* a3, uint32_t a4) {
     r8 = reinterpret_cast<uintptr_t>(&d0);
     savedC0 = rcx;
     r9 = r8;
-    sub_4e019a0(reinterpret_cast<void*>(rcx), static_cast<uint32_t>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
+    sub_4e019a0(rcx, rdx, r8, r9);
     goto L_0x4df8c0d;
 
 

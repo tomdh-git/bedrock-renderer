@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for lifted callees
 namespace native {

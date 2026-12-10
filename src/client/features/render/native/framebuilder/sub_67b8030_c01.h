@@ -6,8 +6,6 @@
 // VecHdr {start, pad, end} at 0x18+0x40k with end at +0x10 from the vector start,
 // k = 0..20 for vectors, k = 0..21 for lists, last field in this chunk at 0x548.
 // All offsets below are instruction-proven ([V]); static_assert guards byte-identical layout.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

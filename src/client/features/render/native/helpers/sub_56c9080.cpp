@@ -8,12 +8,6 @@
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <cstdlib>
-#include <atomic>
-#include <intrin.h>
 
 // Calls out of this lift go to lifted functions through their native symbols and to
 // boundary/game functions declared extern "C" below. The indirect allocator calls go

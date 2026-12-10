@@ -4,9 +4,6 @@
 #include "client/features/render/native/helpers/sub_56ba620.h"
 #include "client/features/render/native/helpers/sub_56c73f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void sub_e935700(uintptr_t, uintptr_t);
 extern "C" void sub_e938cb0(uintptr_t);

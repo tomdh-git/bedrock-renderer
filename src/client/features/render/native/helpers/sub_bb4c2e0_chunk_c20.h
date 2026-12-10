@@ -15,8 +15,6 @@
 // field communicates which branch was taken and vendor_call_made indicates
 // whether the fall-through path executed the indirect call through the vtable.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native { namespace helpers {
 

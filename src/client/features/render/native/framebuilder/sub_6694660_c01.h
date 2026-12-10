@@ -2,9 +2,6 @@
 // LIFT 0x6694660 size 0x35a5 1.26.62.01 Item group visitor
 // CHUNK 0x6695E31..0x6697616 (main_loop_tree_ops)
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 

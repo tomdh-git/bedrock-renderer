@@ -8,7 +8,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <intrin.h>
 
 extern "C" void sub_75720();
 

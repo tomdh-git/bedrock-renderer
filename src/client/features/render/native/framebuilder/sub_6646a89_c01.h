@@ -6,10 +6,6 @@
 // XMM6-XMM13 spilled to [rbp+0x8B0..0x920]. Stack cookie at [rbp+0x8A8].
 
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <emmintrin.h>   // __m128i
 
 namespace native {
 

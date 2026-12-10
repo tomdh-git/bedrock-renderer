@@ -3,7 +3,6 @@
 
 #include "sub_bbc9db0_chunk2.h"
 
-#include <cstring>
 
 namespace native {
 

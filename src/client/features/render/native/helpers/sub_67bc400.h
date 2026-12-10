@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -13,13 +11,13 @@ namespace native::helpers {
 // Destination object (rcx on entry) and refcounted/allocator control block view.
 #pragma pack(push, 1)
 struct sub_67bc400_rcx {
-    void* vtable;                  // +0x00: vtable pointer (0x67bc5b9:R, 0x67bc5e0:R, 0x67bc639:R, 0x67bc660:R, 0x67bc6a9:R, 0x67bc6d0:R, 0x67bc719:R, 0x67bc747:R, 0x67bc76a:R)
+    void* vtable;                  // +0x00: vtable pointer
     std::uint8_t pad0x08[0x4];     // +0x08..+0x0b
-    std::uint32_t weakRefCount;    // +0x0c: atomic weak refcount (0x67bc5b3:RW, 0x67bc633:RW, 0x67bc6a3:RW, 0x67bc713:RW, 0x67bc764:RW)
+    std::uint32_t weakRefCount;    // +0x0c: atomic weak refcount (lock inc/dec dword)
     std::uint8_t pad0x10[0x188];   // +0x10..+0x197
-    void* vecData;                 // +0x198: small-vector data pointer (0x67bc55e:R, 0x67bc56c:W)
-    std::uint64_t vecSizeAndCap;   // +0x1a0: packed size (low32) and capacity (high32) (0x67bc573:W)
-    std::uint8_t vecInlineBuf[0x20]; // +0x1a8: inline buffer for 1x 0x20-byte element (0x67bc565:R)
+    void* vecData;                 // +0x198: small-vector data pointer
+    std::uint64_t vecSizeAndCap;   // +0x1a0: packed size (low32) and capacity (high32)
+    std::uint8_t vecInlineBuf[0x20]; // +0x1a8: inline buffer for 1x 0x20-byte element
 };
 #pragma pack(pop)
 
@@ -27,24 +25,24 @@ struct sub_67bc400_rcx {
 #pragma pack(push, 1)
 struct sub_67bc400_rdx {
     std::uint8_t pad0x00[0x50];    // +0x00..+0x4f
-    std::uint8_t f50;              // +0x50: arg6 base (0x67bc4ff:R)
+    std::uint8_t f50;              // +0x50: arg6 base
     std::uint8_t pad0x51[0x7];     // +0x51..+0x57
-    std::uint8_t f58;              // +0x58: arg5 base (0x67bc4fb:R)
+    std::uint8_t f58;              // +0x58: arg5 base
     std::uint8_t pad0x59[0x7];     // +0x59..+0x5f
-    std::uint8_t f60;              // +0x60: arg4 base (0x67bc4f7:R)
+    std::uint8_t f60;              // +0x60: arg4 base
     std::uint8_t pad0x61[0x57];    // +0x61..+0xb7
-    std::uint8_t fb8;              // +0xb8: arg3 base (0x67bc4f0:R)
+    std::uint8_t fb8;              // +0xb8: arg3 base
     std::uint8_t pad0xb9[0x57];    // +0xb9..+0x10f
-    std::uint8_t f110;             // +0x110: arg2 base (0x67bc4e9:R)
+    std::uint8_t f110;             // +0x110: arg2 base
 };
 #pragma pack(pop)
 
 // 0x20-byte element passed by pointer in r8 (a2).
 #pragma pack(push, 1)
 struct sub_67bc400_r8 {
-    void* ptr;                     // +0x00: item pointer (0x67bc43f:R)
-    void* ctrl;                    // +0x08: shared/weak control block pointer (0x67bc436:R)
-    std::uint64_t payload[2];      // +0x10: 16-byte element payload (0x67bc454:R)
+    void* ptr;                     // +0x00: item pointer
+    void* ctrl;                    // +0x08: shared/weak control block pointer
+    std::uint64_t payload[2];      // +0x10: 16-byte element payload
 };
 #pragma pack(pop)
 
@@ -53,8 +51,8 @@ struct sub_67bc400_r8 {
 struct sub_67bc400_rax {
     std::uint8_t f0;               // +0x00: vtable slot 0
     std::uint8_t pad0x01[0x7];     // +0x01..+0x07
-    void* slot1;                   // +0x08: vtable slot 1 (0x67bc5bc:R, 0x67bc63c:R, 0x67bc6ac:R, 0x67bc71c:R, 0x67bc76d:R)
-    void* slot2;                   // +0x10: vtable slot 2 (0x67bc5e3:R, 0x67bc663:R, 0x67bc6d3:R, 0x67bc74a:R)
+    void* slot1;                   // +0x08: vtable slot 1 (destroy)
+    void* slot2;                   // +0x10: vtable slot 2 (deallocate)
 };
 #pragma pack(pop)
 
@@ -62,26 +60,26 @@ struct sub_67bc400_rax {
 #pragma pack(push, 1)
 struct sub_67bc400_rbp {
     std::uint8_t pad0x00[0x160];   // +0x00..+0x15f (includes [rbp-0x38..+0x15f] temp frame)
-    void* vec4Data;                // +0x160: small-vector 4 data ptr (0x67bc525:R, 0x67bc533:W, 0x67bc582:R, 0x67bc5c8:R)
-    std::uint32_t vec4Size;        // +0x168: small-vector 4 size (0x67bc53a:W, 0x67bc589:R)
+    void* vec4Data;                // +0x160: small-vector 4 data ptr
+    std::uint32_t vec4Size;        // +0x168: small-vector 4 size
     std::uint32_t vec4Cap;         // +0x16c: small-vector 4 capacity
-    std::uint8_t vec4Inline[0x20]; // +0x170: small-vector 4 inline buffer (0x67bc52c:R)
-    void* vec2Data;                // +0x190: small-vector 2 data ptr (0x67bc4a1:W, 0x67bc4af:R, 0x67bc671:R, 0x67bc6b8:R)
-    std::uint32_t vec2Size;        // +0x198: small-vector 2 size (0x67bc4a8:W, 0x67bc678:R)
+    std::uint8_t vec4Inline[0x20]; // +0x170: small-vector 4 inline buffer
+    void* vec2Data;                // +0x190: small-vector 2 data ptr
+    std::uint32_t vec2Size;        // +0x198: small-vector 2 size
     std::uint32_t vec2Cap;         // +0x19c: small-vector 2 capacity
-    std::uint8_t vec2Inline[0x20]; // +0x1a0: small-vector 2 inline buffer (0x67bc49a:R)
-    void* vec3Data;                // +0x1c0: small-vector 3 data ptr (0x67bc4cc:W, 0x67bc4da:R, 0x67bc541:R, 0x67bc5fa:R, 0x67bc648:R)
-    std::uint32_t vec3Size;        // +0x1c8: small-vector 3 size (0x67bc4d3:W, 0x67bc601:R)
+    std::uint8_t vec2Inline[0x20]; // +0x1a0: small-vector 2 inline buffer
+    void* vec3Data;                // +0x1c0: small-vector 3 data ptr
+    std::uint32_t vec3Size;        // +0x1c8: small-vector 3 size
     std::uint32_t vec3Cap;         // +0x1cc: small-vector 3 capacity
-    std::uint8_t vec3Inline[0x20]; // +0x1d0: small-vector 3 inline buffer (0x67bc4c5:R)
-    void* vec1Data;                // +0x1f0: small-vector 1 data ptr (0x67bc46e:W, 0x67bc486:R, 0x67bc4b6:R, 0x67bc6e1:R, 0x67bc728:R)
-    std::uint32_t vec1Size;        // +0x1f8: small-vector 1 size (0x67bc47f:W, 0x67bc6e8:R)
+    std::uint8_t vec3Inline[0x20]; // +0x1d0: small-vector 3 inline buffer
+    void* vec1Data;                // +0x1f0: small-vector 1 data ptr
+    std::uint32_t vec1Size;        // +0x1f8: small-vector 1 size
     std::uint32_t vec1Cap;         // +0x1fc: small-vector 1 capacity
-    std::uint8_t vec1Inline[0x20]; // +0x200: small-vector 1 inline buffer (0x67bc467:R, 0x67bc72f:R)
-    void* elemPtr;                 // +0x220: temp element ptr (0x67bc42f:W, 0x67bc442:W, 0x67bc48d:R)
-    void* elemCtrl;                // +0x228: temp element control block (0x67bc449:W, 0x67bc758:R)
-    std::uint64_t elemPayload[2];  // +0x230: temp element 16-byte payload (0x67bc459:W)
-    std::uint64_t sehCookie;       // +0x240: SEH state / end-of-element marker (0x67bc41b:W, 0x67bc460:R)
+    std::uint8_t vec1Inline[0x20]; // +0x200: small-vector 1 inline buffer
+    void* elemPtr;                 // +0x220: temp element ptr
+    void* elemCtrl;                // +0x228: temp element control block
+    std::uint64_t elemPayload[2];  // +0x230: temp element 16-byte payload
+    std::uint64_t sehCookie;       // +0x240: SEH state / end-of-element marker
 };
 #pragma pack(pop)
 
@@ -89,15 +87,15 @@ struct sub_67bc400_rbp {
 #pragma pack(push, 1)
 struct sub_67bc400_rsp {
     std::uint8_t pad0x00[0x20];    // +0x00..+0x1f
-    std::uint8_t arg5;             // +0x20: 5th arg slot (0x67bc516:W)
+    std::uint8_t arg5;             // +0x20: 5th arg slot
     std::uint8_t pad0x21[0x7];     // +0x21..+0x27
-    std::uint8_t arg6;             // +0x28: 6th arg slot (0x67bc511:W)
+    std::uint8_t arg6;             // +0x28: 6th arg slot
     std::uint8_t pad0x29[0x7];     // +0x29..+0x2f
-    std::uint8_t arg7;             // +0x30: 7th arg slot (0x67bc50c:W)
+    std::uint8_t arg7;             // +0x30: 7th arg slot
     std::uint8_t pad0x31[0x7];     // +0x31..+0x37
-    std::uint8_t arg8;             // +0x38: 8th arg slot (0x67bc503:W)
+    std::uint8_t arg8;             // +0x38: 8th arg slot
     std::uint8_t pad0x39[0x47];    // +0x39..+0x7f
-    std::uint8_t frameBase;        // +0x80: rbp base (0x67bc413:R)
+    std::uint8_t frameBase;        // +0x80: rbp base
 };
 #pragma pack(pop)
 

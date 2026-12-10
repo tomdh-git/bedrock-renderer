@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 #include "client/features/render/native/helpers/sub_775d90.h"
 #include "client/features/render/native/bgfx/sub_bc40a30.h"
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::dragon {
 static_assert(sizeof(void*) == 8, "sub_c25b1a0 x64 ABI");

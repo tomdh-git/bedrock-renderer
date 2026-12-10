@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e80bc90.h"
 
-#include <cstddef>
-#include <cstdint>
 
 // Lift-set callee 0xE815590 (forward-declared with its exact ABI, per the lift brief).
 namespace native::helpers {

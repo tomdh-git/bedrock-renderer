@@ -2,32 +2,46 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66c7680.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
-extern "C" void* sub_5aba5c0(void*);
-extern "C" void* sub_675f3b0(void*, void*, void*, void*);
-extern "C" void* sub_675fb30(void*, void*);
-extern "C" void* sub_6762270(void*, void*);
-extern "C" void* sub_6760a80(void*, void*, void*);
-extern "C" void* sub_6764990(void*, void*);
-extern "C" void* sub_676a480(void*);
-extern "C" void* sub_6769ee0(void*, void*, void*);
-extern "C" void* sub_676a670(void*, void*, void*);
-extern "C" void* sub_6765870(void*, void*, void*);
-extern "C" void* sub_6760710(void*, void*, void*);
-extern "C" void sub_6760e60(void*, void*);
-extern "C" void sub_e869ff0(void*, void*, std::size_t);
-extern "C" void sub_eec6ec0(void*, void*, std::size_t);
-extern "C" void sub_e935700(void*, void*);
-extern "C" void sub_1ef6f90(void*, void*);
-extern "C" void sub_5aba6d0(void*, void*, void*);
-extern "C" void sub_78ed0();
+namespace {
+using U = std::uint64_t;
+using u8 = std::uint8_t; using u16 = std::uint16_t; using u32 = std::uint32_t; using u64 = std::uint64_t;
+inline U LD(const void* p){ U v; std::memcpy(&v, p, 8); return v; }
+inline u32 LD32(const void* p){ u32 v; std::memcpy(&v, p, 4); return v; }
+inline u16 LD16(const void* p){ u16 v; std::memcpy(&v, p, 2); return v; }
+inline u8 LD8(const void* p){ u8 v; std::memcpy(&v, p, 1); return v; }
+inline float LDF(const void* p){ float v; std::memcpy(&v, p, 4); return v; }
+inline void ST(void* p, U v){ std::memcpy(p, &v, 8); }
+inline void ST32(void* p, u32 v){ std::memcpy(p, &v, 4); }
+inline void ST16(void* p, u16 v){ std::memcpy(p, &v, 2); }
+inline void ST8(void* p, u8 v){ std::memcpy(p, &v, 1); }
+inline void STF(void* p, float v){ std::memcpy(p, &v, 4); }
+template<class F> inline F as_fn(U x){ F f; std::memcpy(&f, &x, sizeof(f)); return f; }
+inline U guard_call(U g, U v){ U vt = LD((void*)g); U fn = LD((void*)(vt + 0x10)); return as_fn<U(*)(U,U)>(fn)(g, v); }
+}
 
-LIFT_FN(sub_66c7680, "sub_66c7680", 0x66c7680, sub_66c7680, nullptr);
+extern "C" {
+void sub_6769ee0(void*, void*, void*, U, float);
+void sub_676a670(void*, void*, void*);
+void sub_6764990(void*, void*);
+void sub_e869ff0(void*, void*);
+void* sub_5aba5c0(U);
+void sub_675f3b0(void*, void*);
+void sub_675fb30(void*, void*);
+void sub_6762270(void*, void*);
+void sub_6760710(void*, void*, void*);
+void sub_6760a80(void*, void*, void*);
+void sub_1ef6f90(void*, void*, void*);
+void sub_6760e60(void*, void*);
+void sub_6765870(void*, void*, void*);
+void sub_5aba6d0(void*, void*, void*);
+void* sub_eec6ec0(void*, const void*, std::size_t);
+void sub_676a480(void*);
+void sub_e935700(void*);
+void sub_78ed0();
+}
 
 // Verbatim call instructions from the disassembly of [0x66c7680, 0x66c8a72) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -130,425 +144,764 @@ LIFT_FN(sub_66c7680, "sub_66c7680", 0x66c7680, sub_66c7680, nullptr);
 0x66c8a6b  call qword ptr [0xF9A8C78]
 #endif
 
-// Ranges: every instruction of [0x66c7680, 0x66c8a72) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
+static_assert(offsetof(sub_66c7680_rbp, fa0) == 0xa0, "sub_66c7680 rbp fa0 layout");
+LIFT_FN(sub_66c7680, "sub_66c7680", 0x66c7680, sub_66c7680, nullptr);
 
-void sub_66c7680(void* self, void* input, void* frame, float scale) {
+void sub_66c7680(std::uint64_t a1, std::uint64_t a2, std::uint64_t a3, std::uint64_t a5, std::uint64_t a6, float a7) {
     // 0x66c7680..0x66c8a72 instruction range represented by this lift.
-    // static_assert layout checks are declared in sub_66c7680.h.
-
-    // Cast arguments to typed structs matching register bases
-    auto* rcx = static_cast<sub_66c7680_rcx*>(self);
-    auto* rdx = static_cast<sub_66c7680_rdx*>(input);
-    auto* r8  = static_cast<sub_66c7680_r8*>(frame);
-
-    // Stack frame locals
-    void* stack_2e8 = nullptr;   // rbp+0x2e8: begin iterator
-    void* stack_2f0 = nullptr;   // rbp+0x2f0: end iterator
-    void* stack_130 = nullptr;   // rbp+0x130: sub_676a670 dst
-    void* stack_1e0 = nullptr;   // rbp+0x1e0: vector math arg
-    void* stack_1e8 = nullptr;   // rbp+0x1e8: vector math arg
-    void* stack_1f8 = nullptr;   // rbp+0x1f8: vector math arg
-    void* stack_200 = nullptr;   // rbp+0x200: vector math arg
-    void* stack_204 = nullptr;   // rbp+0x204: vector math arg
-    void* stack_218 = nullptr;   // rbp+0x218: vector insert dst
-    void* stack_380 = input;     // rbp+0x380: saved input
-    float stack_388 = scale;     // rbp+0x388: saved scale
-
-    // Iterator variables declared before gotos to avoid "initialization skipped" errors
-    void* r12 = nullptr;
-    void* r13 = nullptr;
-    void* rbx = nullptr;
-    auto* rsi = static_cast<sub_66c7680_rsi*>(input);
-
-    // loc_66c76ac: test input (rdx)
-    // loc_66c76b0: test frame (r8)
-    // je loc_66c8352 (null path)
-    if (!rdx || !rdx->f0 || !r8) {
-        // null input/frame: skip Part A, fall through to shared tail (loc_66c8352)
-    } else {
-
-    // ============================================================
-    // MAIN PATH: input != null && frame != null
-    // ============================================================
-
-    // 0x66c76de: lea rcx, [rbp+0x2E8]; call sub_6769ee0  (rdx=input->f0, r8=input->f8 set above)
-    sub_6769ee0(&stack_2e8, rdx->f0, rdx->f8);
-
-    // 0x66c76cb: mov r12, [rbp+0x2E8]; mov r13, [rbp+0x2F0]
-    r12 = stack_2e8;
-    r13 = stack_2f0;
-
-    // 0x66c76d2: cmp r12, r13; je loc_66c8330 (empty range cleanup)
-    if (r12 == r13) {
-        goto main_cleanup;
-    }
-
-    // 0x66c76d8: mov rsi, rdx (save input to rsi)
-    // (rsi already declared above)
-
-    // Main loop: for (rbx = r12; rbx != r13; rbx += 0x20)
+    // 0x66c7680..0x66c76e5 prologue + null checks
+    alignas(16) u8 frame[0x600];
+    u8* rbp = frame + 0x180;
+    U rax = 0, rbx = 0, rcx = 0, rdx = 0, r8 = 0, r9 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
+    U rsi = a6;
+    U rdi = a1;
+    r8 = a3;
+    rax = a2;
+    rdx = LD((void*)rax);
+    if (rdx == 0) goto L_0x66c8352;
+    r14 = r8;
+    if (LD((void*)r8) == 0) goto L_0x66c8352;
+    r8 = LD((void*)(rax + 8));
+    STF((void*)(rbp - 0x60), LDF((void*)(rbp + 0x388)));
+    rcx = (U)(rbp + 0x2E8);
+    sub_6769ee0((void*)rcx, (void*)LD((void*)rdx), (void*)r8, (U)a5, LDF((void*)(rbp + 0x388)));
+    r12 = LD((void*)(rbp + 0x2E8));
+    rax = LD((void*)(rbp + 0x2F0));
     rbx = r12;
-    while (rbx != r13) {
-        // 0x66c77d0: lea rcx, [rbp+0x130]; mov rdx, rbx; call sub_676a670
-        sub_676a670(&stack_130, rbx, nullptr);
-
-        // 0x66c77e5: lea rcx, [rcx+0x780]; lea rdx, [rbp+0x130]; call sub_675f3b0 -> r15
-        void* r15 = sub_675f3b0(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 0x780),
-            &stack_130, nullptr, nullptr
-        );
-
-        // 0x66c77f8: lea rcx, [rcx+0x648]; mov rdx, r15; call sub_675fb30 -> r15
-        r15 = sub_675fb30(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 0x648), r15
-        );
-
-        // 0x66c780d: lea rcx, [rcx+0x660]; mov rdx, r15; call sub_6762270 -> r15 (draw_item)
-        r15 = sub_6762270(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 0x660), r15
-        );
-
-        // Vector math sequence with input record (rsi) offsets
-        // 0x66c781a: lea rcx, [r15+0x10]; lea rdx, [rbp+0x1E0]; lea r8, [rsi+0x10]; call sub_6764990
-        sub_6764990(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x10),
-            &stack_1e0
-        );
-
-        // 0x66c782f: lea rcx, [r15+0x20]; lea rdx, [rbp+0x1E8]; lea r8, [rsi+0x20]; call sub_6765870
-        sub_6765870(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x20),
-            &stack_1e8, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x20)
-        );
-
-        // 0x66c7844: lea rcx, [r15+0x30]; lea rdx, [rbp+0x1F8]; lea r8, [rsi+0x30]; call sub_6760710
-        sub_6760710(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x30),
-            &stack_1f8, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x30)
-        );
-
-        // 0x66c7859: lea rcx, [r15+0x40]; lea rdx, [rbp+0x200]; lea r8, [rsi+0x40]; call sub_6760a80
-        sub_6760a80(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x40),
-            &stack_200, reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x40)
-        );
-
-        // 0x66c786e: lea rcx, [r15+0x50]; lea rdx, [rbp+0x204]; lea r8, [rsi+0x50]; call sub_6760e60
-        sub_6760e60(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x50),
-            &stack_204
-        );
-
-        // 0x66c7883: lea rcx, [r15+0x60]; lea rdx, [rsi+0x60]; mov r8, 0x78; call sub_e869ff0
-        sub_e869ff0(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x60),
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0x60), 0x78
-        );
-
-        // 0x66c7893: lea rcx, [r15+0xD8]; lea rdx, [rsi+0xD8]; mov r8, 0x28; call sub_eec6ec0
-        sub_eec6ec0(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0xD8),
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rsi) + 0xD8), 0x28
-        );
-
-        // 0x66c78a0: lea rcx, [r15+0x100]; mov rdx, r8 (frame); call sub_e935700
-        sub_e935700(reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(r15) + 0x100), r8);
-
-        // Vtable call sequence: frame->vtable[9] then global->vtable[2] with tags 1,2,4
-        // 0x66c78ab: mov rcx, r8; mov edx, 1; call [0xF99FFA0] (guard -> frame->vtable[9])
-        {
-            using VTable9Fn = void(*)(void*, uint8_t, void*);
-            auto vtable9 = reinterpret_cast<VTable9Fn*>(r8->f0);
-            vtable9[9](r8, 1, r15);
+    ST((void*)(rbp + 0x300), rax);
+    if (r12 == rax) goto L_0x66c82bf;
+    // 0x66c770b..0x66c77a0 guard call + range checks
+    rcx = LD((void*)r14);
+    rax = LD((void*)rcx);
+    rax = LD((void*)(rax + 0x48));
+    as_fn<void(*)(U,U)>(rax)(rcx, (U)(rbp - 0x28));
+    rbx = LD((void*)(rbp + 0x2E8));
+    r13 = LD((void*)(rbp + 0x2F0));
+    rax = r13 - rbx;
+    if (rax == (U)0xFFFFFFFFFFFFFFE0ull) goto L_0x66c8a53;
+    if (!((rbx != 0) || (r13 == 0))) goto L_0x66c8a53;
+    if (!((rbx != 0) || (r13 == rbx))) goto L_0x66c8a53;
+    ST((void*)(rbp + 0x2B8), (U)(rbp + 0x2C8));
+    ST((void*)(rbp + 0x2C0), (U)0x100000000ull);
+    if (r13 == rbx) goto L_0x66c77b8;
+    // 0x66c778a..0x66c77b8 loop init
+    r14 = (U)(rbp + 0x2B8);
+    r15 = (U)(rbp + 0xA0);
+    for (;;) {
+        // 0x66c77a0..0x66c77b6 loop body: sub_676a670
+        sub_676a670((void*)r14, (void*)r15, (void*)rbx);
+        rbx += 0x20;
+        if (rbx == r13) break;
+    }
+    // 0x66c778a..0x66c77a0 loop init
+    r14 = (U)(rbp + 0x2B8);
+    r15 = (U)(rbp + 0xA0);
+    for (;;) {
+        // 0x66c77a0..0x66c77b6 loop body: sub_676a670
+        sub_676a670((void*)r14, (void*)r15, (void*)rbx);
+        rbx += 0x20;
+        if (rbx == r13) break;
+    }
+L_0x66c77b8:;
+    // 0x66c77b8..0x66c7805 post-loop setup + two sub_6764990
+    r13 = (U)(rbp - 0x48);
+    ST((void*)(rbp - 0x58), r13);
+    r14 = 0x100000000ull;
+    ST((void*)(rbp - 0x50), r14);
+    rbx = (U)(rbp - 0x58);
+    rdx = (U)(rbp + 0x2B8);
+    rcx = rbx;
+    sub_6764990((void*)rcx, (void*)rdx);
+    rax = (U)(rbp + 0xB0);
+    ST((void*)(rbp + 0xA0), rax);
+    ST((void*)(rbp + 0xA8), r14);
+    rcx = (U)(rbp + 0xA0);
+    rdx = rbx;
+    sub_6764990((void*)rcx, (void*)rdx);
+    // 0x66c7805
+    ST16((void*)(rbp + 0xF0), (u16)LD16((void*)(rsi + 4)));
+    ST16((void*)(rbp + 0x100), (u16)LD16((void*)(rsi + 8)));
+    ST32((void*)(rbp + 0x118), LD32((void*)(rsi + 0x1C)));
+    ST((void*)(rbp + 0x108), LD((void*)(rsi + 0xC)));
+    ST8((void*)(rbp + 0x11C), (u8)LD8((void*)(rsi + 0x20)));
+    ST((void*)(rbp + 0x120), LD((void*)(rsi + 0x24)));
+    ST((void*)(rbp + 0x130), LD((void*)(rsi + 0x34)));
+    ST((void*)(rbp + 0x140), LD((void*)(rsi + 0x44)));
+    ST((void*)(rbp + 0x14F), LD((void*)(rsi + 0x53)));
+    ST((void*)(rbp + 0x160), LD((void*)(rsi + 0x68)));
+    r14 = (U)(rbp + 0x168);
+    rdx = (U)(rsi + 0x70);
+    rcx = r14;
+    sub_e869ff0((void*)rcx, (void*)rdx);
+    rax = LD((void*)(rsi + 0xE8));
+    ST((void*)(rbp + 0x1E0), rax);
+    ST((void*)(rsi + 0xE8), (U)0);
+    ST8((void*)(rbp + 0x200), (u8)0xFF);
+    if (LD8((void*)(rsi + 0x108)) == (u8)0xFF) goto L_0x66c78d2;
+    ST((void*)(rbp + 0x1E8), LD((void*)(rsi + 0xF0)));
+    ST((void*)(rbp + 0x1F8), LD((void*)(rsi + 0x100)));
+    ST8((void*)(rbp + 0x200), (u8)0);
+L_0x66c78d2:;
+    // 0x66c78d2..0x66c79e8 input record processing + jump table
+    ST((void*)(rbp + 0x204), LD((void*)(rsi + 0x10C)));
+    ST8((void*)(rbp + 0x258), (u8)0xFF);
+    rax = LD8((void*)(rsi + 0x1A0));
+    rcx = rax;
+    if (rcx > 3) goto L_0x66c7a3e;
+    rdx = (U)(rbp + 0x288);
+    rcx = (U)(rsi + 0x190);
+    r8 = (U)0xF2BFA80ull + native::imageBase();
+    r9 = (U)(std::int32_t)LD32((void*)(r8 + rax * 4));
+    r9 += r8;
+    switch (rax) {
+        case 0:
+            rcx = LD((void*)rcx);
+            ST((void*)(rbp + 0x288), rcx);
+            goto L_0x66c7a38;
+        case 1:
+            ST((void*)(rbp + 0x288), LD((void*)rcx));
+            goto L_0x66c7a38;
+        case 2:
+            ST((void*)rdx, (U)0);
+            {
+                U _rdx = LD((void*)(rsi + 0x198));
+                if (_rdx == 0) { rdx = 0; }
+                else {
+                    (void)0; // lock inc
+                    ST32((void*)(_rdx + 8), LD32((void*)(_rdx + 8)) + 1);
+                    rdx = LD((void*)(rsi + 0x198));
+                }
+                rcx = LD((void*)rcx);
+                ST((void*)(rbp + 0x288), rcx);
+                ST((void*)(rbp + 0x290), rdx);
+            }
+            goto L_0x66c7a38;
+        default:
+            goto L_0x66c7a3e;
+    }
+L_0x66c7a38:;
+    ST8((void*)(rbp + 0x298), (u8)rax);
+L_0x66c7a3e:;
+    // 0x66c7a3e..0x66c7ab3 frame data + sub_5aba5c0
+    ST((void*)(rbp + 0x2B0), LD((void*)(rsi + 0x1B8)));
+    ST((void*)(rbp + 0x2A0), LD((void*)(rsi + 0x1A8)));
+    rcx = (U)(rdi + 0x10);
+    rcx = LD((void*)rcx) + 0x9D0;
+    rbx = (U)sub_5aba5c0(rcx);
+    rdx = (U)(rbp + 0x260);
+    STF((void*)(rbp + 0x90), 0.0f);
+    // zero [rbp+0x80]..[rbp-0x20]
+    for (int _i = 0; _i <= 10; _i++) ST((void*)(rbp + 0x80 - _i*0x10), (U)0);
+    rcx = rbx + 0x780;
+    sub_675f3b0((void*)rcx, (void*)rdx);
+    ST((void*)(rbp - 0x28), (U)0x1000);
+    rax = LD32((void*)(rbx + 0x788));
+    rax = (rax - LD32((void*)(rbx + 0x780))) >> 3;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)rbp, (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = (U)(rbp + 0x218);
+    rcx = rbx + 0x648;
+    sub_675fb30((void*)rcx, (void*)rdx);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rdx = (U)(rbp + 0x1E8);
+    rax = (LD32((void*)(rbx + 0x650)) - LD32((void*)(rbx + 0x648))) >> 3;
+    rax = rax * 0xFFFF8E39ULL; rax--;
+    ST16((void*)(rbp + 0x1A), (u16)rax);
+    rcx = rbx + 0x660;
+    sub_6762270((void*)rcx, (void*)rdx);
+    rax = (LD32((void*)(rbx + 0x668)) - LD32((void*)(rbx + 0x660))) >> 2;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)(rbp + 0x18), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    r15 = LD((void*)(rbx + 0x770));
+    if (r15 == LD((void*)(rbx + 0x778))) goto L_0x66c7bdb;
+    ST((void*)r15, LD((void*)(rbp + 0x160)));
+    sub_e869ff0((void*)(r15 + 8), (void*)r14);
+    ST((void*)(r15 + 0x80), LD((void*)(rbp + 0x1E0)));
+    ST((void*)(rbp + 0x1E0), (U)0);
+    ST((void*)(rbx + 0x770), LD((void*)(rbx + 0x770)) + 0x88);
+    goto L_0x66c7bf2;
+L_0x66c7bdb:;
+    r8 = (U)(rbp + 0x160);
+    rcx = rbx + 0x768;
+    rdx = r15;
+    sub_6760710((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c7bf2:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x28), (U)0x3003000);
+    rax = (LD32((void*)(rbx + 0x770)) - LD32((void*)(rbx + 0x768))) >> 3;
+    rax = rax * 0xFFFFF0F1ULL; rax--;
+    ST16((void*)(rbp + 2), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x758));
+    if (rdx == LD((void*)(rbx + 0x760))) goto L_0x66c7cd9;
+    rax = (U)(rbp + 0x130);
+    ST32((void*)(rdx + 0x10), LD32((void*)(r8 + 0x10)));
+    ST((void*)rdx, LD((void*)r8));
+    ST8((void*)(rdx + 0x14), (u8)LD8((void*)(rbp + 0x11C)));
+    STF((void*)(rdx + 0x18), LDF((void*)(rbp + 0x120)));
+    STF((void*)(rdx + 0x1C), LDF((void*)(rbp + 0x124)));
+    STF((void*)(rdx + 0x20), LDF((void*)(rbp + 0x128)));
+    STF((void*)(rdx + 0x24), LDF((void*)(rbp + 0x12C)));
+    ST((void*)(rdx + 0x28), LD((void*)rax));
+    ST((void*)(rdx + 0x38), LD((void*)(rax + 0x10)));
+    ST((void*)(rdx + 0x47), LD((void*)(rax + 0x1F)));
+    ST((void*)(rbx + 0x758), LD((void*)(rbx + 0x758)) + 0x58);
+    goto L_0x66c7ce6;
+L_0x66c7cd9:;
+    rcx = rbx + 0x750;
+    sub_6760a80((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c7ce6:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rax = (LD32((void*)(rbx + 0x758)) - LD32((void*)(rbx + 0x750))) >> 3;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)(rbp + 4), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x8A8));
+    if (rdx == LD((void*)(rbx + 0x8B0))) goto L_0x66c7d5e;
+    ST16((void*)rdx, (u16)LD16((void*)(rbp + 0x100)));
+    ST((void*)(rbx + 0x8A8), rdx + 2);
+    goto L_0x66c7d72;
+L_0x66c7d5e:;
+    r8 = (U)(rbp + 0x100);
+    rcx = rbx + 0x8A0;
+    rdx = LD((void*)(rbx + 0x8A8));
+    sub_1ef6f90((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c7d72:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x28), (U)0x3007001);
+    rax = (LD32((void*)(rbx + 0x8A8)) - LD32((void*)(rbx + 0x8A0))) >> 1;
+    rax--;
+    ST16((void*)(rbp - 0x18), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x200));
+    if (rdx == LD((void*)(rbx + 0x208))) goto L_0x66c7de3;
+    ST((void*)(rbx + 0x200), rdx + 1);
+    goto L_0x66c7df0;
+L_0x66c7de3:;
+    rcx = rbx + 0x1F8;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c7df0:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x20), (U)0x80);
+    rax = ~LD32((void*)(rbx + 0x1F8)) + LD32((void*)(rbx + 0x200));
+    ST16((void*)(rbp + 0x76), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x698));
+    if (rdx == LD((void*)(rbx + 0x6A0))) goto L_0x66c7e67;
+    ST16((void*)rdx, (u16)LD16((void*)(rbp + 0xF0)));
+    ST((void*)(rbx + 0x698), rdx + 2);
+    goto L_0x66c7e7b;
+L_0x66c7e67:;
+    r8 = (U)(rbp + 0xF0);
+    rcx = rbx + 0x690;
+    sub_1ef6f90((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c7e7b:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rax = (LD32((void*)(rbx + 0x698)) - LD32((void*)(rbx + 0x690))) >> 1;
+    rax--;
+    ST16((void*)(rbp + 0x14), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x308));
+    if (rdx == LD((void*)(rbx + 0x310))) goto L_0x66c7ee4;
+    ST((void*)(rbx + 0x308), rdx + 1);
+    goto L_0x66c7ef1;
+L_0x66c7ee4:;
+    rcx = rbx + 0x300;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c7ef1:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x28), (U)0x1000000003407001ull);
+    rax = ~LD32((void*)(rbx + 0x300)) + LD32((void*)(rbx + 0x308));
+    ST16((void*)(rbp + 0x60), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x3F8));
+    if (rdx == LD((void*)(rbx + 0x400))) goto L_0x66c7f66;
+    ST((void*)(rbx + 0x3F8), rdx + 1);
+    goto L_0x66c7f73;
+L_0x66c7f66:;
+    rcx = rbx + 0x3F0;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c7f73:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rax = ~LD32((void*)(rbx + 0x3F0)) + LD32((void*)(rbx + 0x3F8));
+    ST16((void*)(rbp + 0x4C), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x6E0));
+    if (rdx == LD((void*)(rbx + 0x6E8))) goto L_0x66c7fda;
+    ST((void*)(rbx + 0x6E0), rdx + 1);
+    goto L_0x66c7fe7;
+L_0x66c7fda:;
+    rcx = rbx + 0x6D8;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c7fe7:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x28), (U)0x1004000003487001ull);
+    rax = ~LD32((void*)(rbx + 0x6D8)) + LD32((void*)(rbx + 0x6E0));
+    ST16((void*)(rbp + 0xE), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rdx = LD((void*)(rbx + 0x890));
+    if (rdx == LD((void*)(rbx + 0x898))) goto L_0x66c805c;
+    ST((void*)(rbx + 0x890), rdx + 1);
+    goto L_0x66c8069;
+L_0x66c805c:;
+    rcx = rbx + 0x888;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8069:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rax = ~LD32((void*)(rbx + 0x888)) + LD32((void*)(rbx + 0x890));
+    ST16((void*)(rbp - 0x16), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rax = LD((void*)(rbx + 0x590));
+    if (rax == LD((void*)(rbx + 0x598))) goto L_0x66c80f2;
+    ST((void*)rax, rax + 0x10);
+    ST((void*)(rax + 8), (U)0x100000000ull);
+    rcx = rax;
+    rdx = (U)(rbp + 0xA0);
+    sub_6764990((void*)rcx, (void*)rdx);
+    ST((void*)(rbx + 0x590), LD((void*)(rbx + 0x590)) + 0x30);
+    goto L_0x66c810c;
+L_0x66c80f2:;
+    rcx = rbx + 0x588;
+    r8 = (U)(rbp + 0xA0);
+    rdx = rax;
+    sub_6765870((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c810c:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    ST((void*)(rbp - 0x28), (U)0x1004000203487003ull);
+    rax = (LD32((void*)(rbx + 0x590)) - LD32((void*)(rbx + 0x588))) >> 4;
+    rax = rax * 0xFFFFAAABULL; rax--;
+    ST16((void*)(rbp + 0x2A), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x30F), (u8)rax);
+    rax = LD((void*)(rbx + 8));
+    if (rax == LD((void*)(rbx + 0x10))) goto L_0x66c8194;
+    rdx = (U)(rbp - 0x28);
+    r8 = 0xC8;
+    rcx = rax;
+    sub_eec6ec0((void*)rcx, (const void*)rdx, 0xC8);
+    ST((void*)(rbx + 8), LD((void*)(rbx + 8)) + 0xC8);
+    goto L_0x66c81a4;
+L_0x66c8194:;
+    r8 = (U)(rbp - 0x28);
+    rcx = rbx;
+    rdx = rax;
+    sub_5aba6d0((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c81a4:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x30F)));
+    rcx = (U)(rbp + 0xA0);
+    sub_676a480((void*)rcx);
+    rbx = LD((void*)(rbp - 0x58));
+    r14 = LD32((void*)(rbp - 0x50));
+    if (r14 == 0) goto L_0x66c821c;
+    r14 <<= 5;
+    r15 = 0;
+    for (;;) {
+        if (r15 == r14) break;
+        rcx = LD((void*)(rbx + r15 + 8));
+        if (rcx != 0) {
+            ST32((void*)(rcx + 0xC), LD32((void*)(rcx + 0xC)) - 1);
+            if (LD32((void*)(rcx + 0xC)) == 0) {
+                rax = LD((void*)rcx);
+                rax = LD((void*)(rax + 8));
+                as_fn<void(*)(U)>(rax)(rcx);
+            }
         }
-        // 0x66c78bb: mov rcx, [0x1233E1B0]; mov edx, 1; call [rcx+0x10] (global->vtable[2])
-        {
-            void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-            using VTable2Fn = void(*)(void*, uint8_t, void*);
-            auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-            vtable2[2](global_obj, 1, r15);
+        r15 += 0x20;
+    }
+    rbx = LD((void*)(rbp - 0x58));
+L_0x66c821c:;
+    if (LD((void*)(rbp + 0x2B8)) == rbx) goto L_0x66c823e;
+    if (rbx == 0) goto L_0x66c823e;
+    rcx = native::gameData<U>(0x1233E1A8);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,U)>(rax)(rcx, rbx);
+L_0x66c823e:;
+    rbx = LD((void*)(rbp + 0x2B8));
+    r14 = LD32((void*)(rbp + 0x2C0));
+    if (r14 == 0) goto L_0x66c828f;
+    r14 <<= 5;
+    r15 = 0;
+    for (;;) {
+        if (r15 == r14) break;
+        rcx = LD((void*)(rbx + r15 + 8));
+        if (rcx != 0) {
+            ST32((void*)(rcx + 0xC), LD32((void*)(rcx + 0xC)) - 1);
+            if (LD32((void*)(rcx + 0xC)) == 0) {
+                rax = LD((void*)rcx);
+                rax = LD((void*)(rax + 8));
+                as_fn<void(*)(U)>(rax)(rcx);
+            }
         }
-        // 0x66c78d0: mov rcx, r8; mov edx, 2; call [0xF99FFA0]
-        {
-            using VTable9Fn = void(*)(void*, uint8_t, void*);
-            auto vtable9 = reinterpret_cast<VTable9Fn*>(r8->f0);
-            vtable9[9](r8, 2, r15);
+        r15 += 0x20;
+    }
+    rbx = LD((void*)(rbp + 0x2B8));
+L_0x66c828f:;
+    rax = (U)(rbp + 0x2C8);
+    if (rax == rbx) goto L_0x66c82b8;
+    if (rbx == 0) goto L_0x66c82b8;
+    rcx = native::gameData<U>(0x1233E1A8);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,U)>(rax)(rcx, rbx);
+L_0x66c82b8:;
+    rbx = LD((void*)(rbp + 0x2E8));
+L_0x66c82bf:;
+    // 0x66c82bf..0x66c8352 empty range / post-loop cleanup
+    if (rbx == 0) goto L_0x66c8345;
+    r14 = LD((void*)(rbp + 0x2F0));
+    if (rbx == r14) goto L_0x66c830e;
+    for (;;) {
+        if (rbx == r14) break;
+        rcx = LD((void*)(rbx + 8));
+        if (rcx != 0) {
+            ST32((void*)(rcx + 0xC), LD32((void*)(rcx + 0xC)) - 1);
+            if (LD32((void*)(rcx + 0xC)) == 0) {
+                rax = LD((void*)rcx);
+                rax = LD((void*)(rax + 8));
+                as_fn<void(*)(U)>(rax)(rcx);
+            }
         }
-        // 0x66c78e0: mov rcx, [0x1233E1B0]; mov edx, 2; call [rcx+0x10]
-        {
-            void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-            using VTable2Fn = void(*)(void*, uint8_t, void*);
-            auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-            vtable2[2](global_obj, 2, r15);
-        }
-        // 0x66c78f5: mov rcx, r8; mov edx, 4; call [0xF99FFA0]
-        {
-            using VTable9Fn = void(*)(void*, uint8_t, void*);
-            auto vtable9 = reinterpret_cast<VTable9Fn*>(r8->f0);
-            vtable9[9](r8, 4, r15);
-        }
-        // 0x66c7905: mov rcx, [0x1233E1B0]; mov edx, 4; call [rcx+0x10]
-        {
-            void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-            using VTable2Fn = void(*)(void*, uint8_t, void*);
-            auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-            vtable2[2](global_obj, 4, r15);
-        }
-
-        // 0x66c791a: lea rcx, [rbp+0x218]; mov rdx, r15; call sub_1ef6f90
-        sub_1ef6f90(&stack_218, r15);
-
-        // 0x66c7927: lea rcx, [rcx+0x780]; lea rdx, [rbp+0x2E8]; mov r8, r15; call sub_5aba6d0
-        sub_5aba6d0(
-            reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rcx) + 0x780),
-            &stack_2e8, r15
-        );
-
-        // 0x66c7938: add rbx, 0x20; cmp rbx, r13; jne loop
-        rbx = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(rbx) + 0x20);
+        rbx += 0x20;
     }
-
-main_cleanup:
-    // Empty range cleanup / post-loop (shared with null path)
-    sub_6764990(&stack_130, nullptr);
-    sub_6765870(&stack_1e0, nullptr, nullptr);
-    sub_6760710(&stack_1f8, nullptr, nullptr);
-    sub_6760a80(&stack_200, nullptr, nullptr);
-    sub_6760e60(&stack_204, nullptr);
-
-    // Final vtable calls with tag 0x08
-    // 0x66c8352: mov rcx, r8; mov edx, 8; call [0xF99FFA0]
-    {
-        using VTable9Fn = void(*)(void*, uint8_t, void*);
-        auto vtable9 = reinterpret_cast<VTable9Fn*>(r8->f0);
-        vtable9[9](r8, 8, nullptr);
-    }
-    // 0x66c8362: mov rcx, [0x1233E1B0]; mov edx, 8; call [rcx+0x10]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 8, nullptr);
-    }
-}   // close else (Part A)
-
-// ============================================================
-// SHARED TAIL: loc_66c8352 .. loc_66c8a3e (runs for both paths)
-// ============================================================
-// 0x66c8352: mov ecx,0x9D0; add rcx,[rdi+0x10]; call sub_5aba5c0 -> rdi
-{
-    void* rdi_val = reinterpret_cast<void*>(static_cast<std::uintptr_t>(rcx->f10) + 0x9D0);
-    void* rdi = sub_5aba5c0(rdi_val);
-    // 0x66c835b: lea rbx,[rsi+0x120]; lea r14,[rsi+0x168]
-    void* rbx_tail = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rsi) + 0x120);
-    void* r14_tail = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rsi) + 0x168);
-    // 0x66c836e: xorps zeros into rbp+0x158..rbp+0xA8 (stack locals) -- skipped (made-up memory)
-    // 0x66c83c8: lea rcx,[rdi+0x780]; mov rdx,r14; call sub_675f3b0
-    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x780), r14_tail, nullptr, nullptr);
-    // 0x66c83d7: mov qword ptr [rbp+0xA0],0x1000 (stack local)
-    // 0x66c83e2: mov eax,[rdi+0x788]; ... (bookkeeping, skipped)
-    // 0x66c8400: lea r14,[rdi+0x648]
-    // 0x66c8407: mov rcx,[0x1233E1B0]; mov dl,0x4A; call [0xF99FFA0] (guard -> vtable[2])
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c8423: mov rcx,r14 (rdi+0x648); mov rdx,rbx_tail (rsi+0x120); call sub_675fb30
-    sub_675fb30(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x648), rbx_tail);
-    // 0x66c842f: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c844b: lea rdx,[rsi+0xF0] (stack local rbp+0xE8 area) -- memory copy region
-    // 0x66c8452..0x66c8493: bookkeeping (skipped)
-    // 0x66c8470: lea rcx,[rdi+0x660]; call sub_6762270
-    sub_6762270(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x660), nullptr);
-    // 0x66c847c..0x66c8493: bookkeeping (skipped)
-    // 0x66c849a: mov rcx,[0x1233E1B0]; mov dl,0x4A; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c84b6: mov rbx,[rdi+0x770]; cmp rbx,[rdi+0x778]; je ... ; else append record
-    // (append record path: sub_e869ff0 at 0x66c84d5, sub_6760710 at 0x66c850f)
-    // 0x66c84d5: call sub_e869ff0 (MoveStruct)
-    sub_e869ff0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x770), nullptr, 0x88);
-    // 0x66c850f: call sub_6760710 (vector append)
-    // (skipped arg detail)
-    // 0x66c8515: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c8531: mov qword ptr [rbp+0xA0],0x3003000 (stack local)
-    // 0x66c853c..0x66c856e: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c857a: mov rdx,[rdi+0x758]; cmp rdx,[rdi+0x760]; je ...; else append (sub_6760a80 at 0x66c85e7)
-    // 0x66c858a..0x66c85dd: append record (inlined) -- sub_6760a80 at 0x66c85e7 fallback
-    // 0x66c85e7: lea rcx,[rdi+0x750]; mov r8,rbx_tail(rs i+0xC); call sub_6760a80
-    sub_6760a80(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x750), nullptr, nullptr);
-    // 0x66c85f7: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c8613..0x66c8645: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c8651: mov rdx,[rdi+0x8A8]; cmp rdx,[rdi+0x8B0]; je ...; else append (sub_1ef6f90 at 0x66c8671)
-    // 0x66c865f..0x66c866f: append inline; 0x66c8671: lea rcx,[rdi+0x8A0]; mov r8,rbx_tail(rs i+0x8); call sub_1ef6f90
-    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x8A0), nullptr);
-    // 0x66c8681: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c869d..0x66c86cf: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c86db: mov rdx,[rdi+0x200]; cmp rdx,[rdi+0x208]; je ...; else inc; 0x66c86f7: lea rcx,[rdi+0x1F8]; call sub_6760e60
-    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x1F8), nullptr);
-    // 0x66c8704: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c8720: add rsi,4 (rsi now rsi+4)
-    // 0x66c8724: mov qword ptr [rbp+0xA8],0x80 (stack local)
-    // 0x66c872f..0x66c8754: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c8760: mov rdx,[rdi+0x698]; cmp rdx,[rdi+0x6A0]; je ...; else append (sub_1ef6f90 at 0x66c8780)
-    // 0x66c876e..0x66c877e: append inline; 0x66c8780: lea rcx,[rdi+0x690]; mov r8,rsi (rsi+4); call sub_1ef6f90
-    sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x690), nullptr);
-    // 0x66c8790: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c87ac..0x66c87de: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c87ea: mov rdx,[rdi+0x308]; cmp rdx,[rdi+0x310]; je ...; else inc; 0x66c8806: lea rcx,[rdi+0x300]; call sub_6760e60
-    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x300), nullptr);
-    // 0x66c8813: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c882f..0x66c8854: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c8860: mov rdx,[rdi+0x3F8]; cmp rdx,[rdi+0x400]; je ...; else inc; 0x66c887c: lea rcx,[rdi+0x3F0]; call sub_6760e60
-    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x3F0), nullptr);
-    // 0x66c8889: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c88a5..0x66c88db: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c88e7: mov rdx,[rdi+0x6E0]; cmp rdx,[rdi+0x6E8]; je ...; else inc; 0x66c8903: lea rcx,[rdi+0x6D8]; call sub_6760e60
-    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x6D8), nullptr);
-    // 0x66c8910: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c892c..0x66c8951: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c895d: mov rdx,[rdi+0x890]; cmp rdx,[rdi+0x898]; je ...; else inc; 0x66c8979: lea rcx,rdi+0x888; call sub_6760e60
-    sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi) + 0x888), nullptr);
-    // 0x66c8989: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    // 0x66c89a5..0x66c89db: bookkeeping + guard vtable[2] (tag 0x4A)
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0x4A, nullptr);
-    }
-    // 0x66c89e7: mov rax,[rdi+8]; cmp rax,[rdi+0x10]; je ...; else memcpy (sub_eec6ec0 at 0x66c8a01); 0x66c8a10: lea r8,[rbp+0xA0]; mov rcx,rdi; mov rdx,rax; call sub_5aba6d0
-    sub_eec6ec0(nullptr, nullptr, 0xC8);
-    sub_5aba6d0(rdi, nullptr, nullptr);
-    // 0x66c8a23: mov rcx,[0x1233E1B0]; movzx edx,[rbp+0x300]; call [0xF99FFA0]
-    {
-        void* global_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-        using VTable2Fn = void(*)(void*, uint8_t, void*);
-        auto vtable2 = reinterpret_cast<VTable2Fn*>(*reinterpret_cast<void**>(global_obj));
-        vtable2[2](global_obj, 0, nullptr);
-    }
-    (void)rbx_tail;
-    (void)r14_tail;
-    (void)rdi;
+    rbx = LD((void*)(rbp + 0x2E8));
+L_0x66c830e:;
+    rdx = LD((void*)(rbp + 0x2F8));
+    rdx -= rbx;
+    if (rdx < 0x1000) goto L_0x66c833d;
+    rax = LD((void*)(rbx - 8));
+    rbx -= 8;
+    rbx -= rax;
+    if (rbx >= 0x20) goto L_0x66c8a58;
+    rdx += 0x27;
+    rbx = rax;
+L_0x66c833d:;
+    rcx = rbx;
+    sub_e935700((void*)rcx);
+L_0x66c8345:;
+    if (LD((void*)(rbp + 0x2E8)) != LD((void*)(rbp + 0x300))) goto L_0x66c8a3f;
+L_0x66c8352:;
+    // 0x66c8352..0x66c83d2 shared tail: frame data + sub_675f3b0
+    rcx = (U)(rdi + 0x10);
+    rcx = LD((void*)rcx) + 0x9D0;
+    rbx = (U)(rsi + 0x120);
+    r14 = (U)(rsi + 0x168);
+    rdi = (U)sub_5aba5c0(rcx);
+    ST((void*)(rbp + 0x158), (U)0);
+    ST((void*)(rbp + 0x148), (U)0);
+    ST((void*)(rbp + 0x138), (U)0);
+    ST((void*)(rbp + 0x128), (U)0);
+    ST((void*)(rbp + 0x118), (U)0);
+    ST((void*)(rbp + 0x108), (U)0);
+    ST((void*)(rbp + 0xF8), (U)0);
+    ST((void*)(rbp + 0xE8), (U)0);
+    ST((void*)(rbp + 0xD8), (U)0);
+    ST((void*)(rbp + 0xC8), (U)0);
+    ST((void*)(rbp + 0xB8), (U)0);
+    ST((void*)(rbp + 0xA8), (U)0);
+    rcx = rdi + 0x780;
+    rdx = r14;
+    sub_675f3b0((void*)rcx, (void*)rdx);
+    ST((void*)(rbp + 0xA0), (U)0x1000);
+    rax = (LD32((void*)(rdi + 0x788)) - LD32((void*)(rdi + 0x780))) >> 3;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)(rbp + 0xC8), (u16)rax);
+    r14 = rdi + 0x648;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rcx = r14;
+    rdx = rbx;
+    sub_675fb30((void*)rcx, (void*)rdx);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    rdx = (U)(rsi + 0xF0);
+    rax = (LD32((void*)(rdi + 0x650)) - LD32((void*)(rdi + 0x648))) >> 3;
+    rax = rax * 0xFFFF8E39ULL; rax--;
+    ST16((void*)(rbp + 0xE2), (u16)rax);
+    rcx = rdi + 0x660;
+    sub_6762270((void*)rcx, (void*)rdx);
+    rax = (LD32((void*)(rdi + 0x668)) - LD32((void*)(rdi + 0x660))) >> 2;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)(rbp + 0xE0), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rbx = LD((void*)(rdi + 0x770));
+    if (rbx == LD((void*)(rdi + 0x778))) goto L_0x66c8501;
+    ST((void*)rbx, LD((void*)(rsi + 0x68)));
+    sub_e869ff0((void*)(rbx + 8), (void*)(rsi + 0x70));
+    ST((void*)(rbx + 0x80), LD((void*)(rsi + 0xE8)));
+    ST((void*)(rsi + 0xE8), (U)0);
+    ST((void*)(rdi + 0x770), LD((void*)(rdi + 0x770)) + 0x88);
+    goto L_0x66c8515;
+L_0x66c8501:;
+    r8 = (U)(rsi + 0x68);
+    rcx = rdi + 0x768;
+    rdx = rbx;
+    sub_6760710((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c8515:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    ST((void*)(rbp + 0xA0), (U)0x3003000);
+    rax = (LD32((void*)(rdi + 0x770)) - LD32((void*)(rdi + 0x768))) >> 3;
+    rax = rax * 0xFFFFF0F1ULL; rax--;
+    ST16((void*)(rbp + 0xCA), (u16)rax);
+    rbx = (U)(rsi + 0xC);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x758));
+    if (rdx == LD((void*)(rdi + 0x760))) goto L_0x66c85e7;
+    ST32((void*)(rdx + 0x10), LD32((void*)(rbx + 0x10)));
+    ST((void*)rdx, LD((void*)rbx));
+    ST8((void*)(rdx + 0x14), (u8)LD8((void*)(rsi + 0x20)));
+    STF((void*)(rdx + 0x18), LDF((void*)(rsi + 0x24)));
+    STF((void*)(rdx + 0x1C), LDF((void*)(rsi + 0x28)));
+    STF((void*)(rdx + 0x20), LDF((void*)(rsi + 0x2C)));
+    STF((void*)(rdx + 0x24), LDF((void*)(rsi + 0x30)));
+    ST((void*)(rdx + 0x28), LD((void*)(rsi + 0x34)));
+    ST((void*)(rdx + 0x38), LD((void*)(rsi + 0x44)));
+    ST((void*)(rdx + 0x47), LD((void*)(rsi + 0x53)));
+    ST((void*)(rdi + 0x758), LD((void*)(rdi + 0x758)) + 0x58);
+    goto L_0x66c85f7;
+L_0x66c85e7:;
+    rcx = rdi + 0x750;
+    r8 = rbx;
+    sub_6760a80((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c85f7:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    rax = (LD32((void*)(rdi + 0x758)) - LD32((void*)(rdi + 0x750))) >> 3;
+    rax = rax * 0xFFFF8BA3ULL; rax--;
+    ST16((void*)(rbp + 0xCC), (u16)rax);
+    rbx = (U)(rsi + 8);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x8A8));
+    if (rdx == LD((void*)(rdi + 0x8B0))) goto L_0x66c8671;
+    ST16((void*)rdx, (u16)LD16((void*)rbx));
+    ST((void*)(rdi + 0x8A8), rdx + 2);
+    goto L_0x66c8681;
+L_0x66c8671:;
+    rcx = rdi + 0x8A0;
+    r8 = rbx;
+    sub_1ef6f90((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c8681:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    ST((void*)(rbp + 0xA0), (U)0x3007001);
+    rax = (LD32((void*)(rdi + 0x8A8)) - LD32((void*)(rdi + 0x8A0))) >> 1;
+    rax--;
+    ST16((void*)(rbp + 0xB0), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x200));
+    if (rdx == LD((void*)(rdi + 0x208))) goto L_0x66c86f7;
+    ST((void*)(rdi + 0x200), rdx + 1);
+    goto L_0x66c8704;
+L_0x66c86f7:;
+    rcx = rdi + 0x1F8;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8704:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    rsi += 4;
+    ST((void*)(rbp + 0xA8), (U)0x80);
+    rax = ~LD32((void*)(rdi + 0x1F8)) + LD32((void*)(rdi + 0x200));
+    ST16((void*)(rbp + 0x13E), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x698));
+    if (rdx == LD((void*)(rdi + 0x6A0))) goto L_0x66c8780;
+    ST16((void*)rdx, (u16)LD16((void*)rsi));
+    ST((void*)(rdi + 0x698), rdx + 2);
+    goto L_0x66c8790;
+L_0x66c8780:;
+    rcx = rdi + 0x690;
+    r8 = rsi;
+    sub_1ef6f90((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c8790:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    ST((void*)(rbp + 0xA0), (U)0x3407001);
+    rax = (LD32((void*)(rdi + 0x698)) - LD32((void*)(rdi + 0x690))) >> 1;
+    rax--;
+    ST16((void*)(rbp + 0xDC), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x308));
+    if (rdx == LD((void*)(rdi + 0x310))) goto L_0x66c8806;
+    ST((void*)(rdi + 0x308), rdx + 1);
+    goto L_0x66c8813;
+L_0x66c8806:;
+    rcx = rdi + 0x300;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8813:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    rax = ~LD32((void*)(rdi + 0x300)) + LD32((void*)(rdi + 0x308));
+    ST16((void*)(rbp + 0x128), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x3F8));
+    if (rdx == LD((void*)(rdi + 0x400))) goto L_0x66c887c;
+    ST((void*)(rdi + 0x3F8), rdx + 1);
+    goto L_0x66c8889;
+L_0x66c887c:;
+    rcx = rdi + 0x3F0;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8889:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    ST((void*)(rbp + 0xA0), (U)0x1004000003407001ull);
+    rax = ~LD32((void*)(rdi + 0x3F0)) + LD32((void*)(rdi + 0x3F8));
+    ST16((void*)(rbp + 0x114), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x6E0));
+    if (rdx == LD((void*)(rdi + 0x6E8))) goto L_0x66c8903;
+    ST((void*)(rdi + 0x6E0), rdx + 1);
+    goto L_0x66c8910;
+L_0x66c8903:;
+    rcx = rdi + 0x6D8;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8910:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    rax = ~LD32((void*)(rdi + 0x6D8)) + LD32((void*)(rdi + 0x6E0));
+    ST16((void*)(rbp + 0xD6), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rdx = LD((void*)(rdi + 0x890));
+    if (rdx == LD((void*)(rdi + 0x898))) goto L_0x66c8979;
+    ST((void*)(rdi + 0x890), rdx + 1);
+    goto L_0x66c8989;
+L_0x66c8979:;
+    rcx = rdi + 0x888;
+    sub_6760e60((void*)rcx, (void*)rdx);
+L_0x66c8989:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+    ST((void*)(rbp + 0xA0), (U)0x1004000003487003ull);
+    rax = ~LD32((void*)(rdi + 0x888)) + LD32((void*)(rdi + 0x890));
+    ST16((void*)(rbp + 0xB2), (u16)rax);
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)0x4A);
+    ST8((void*)(rbp + 0x300), (u8)rax);
+    rax = LD((void*)(rdi + 8));
+    if (rax == LD((void*)(rdi + 0x10))) goto L_0x66c8a10;
+    rdx = (U)(rbp + 0xA0);
+    r8 = 0xC8;
+    rcx = rax;
+    sub_eec6ec0((void*)rcx, (const void*)rdx, 0xC8);
+    ST((void*)(rdi + 8), LD((void*)(rdi + 8)) + 0xC8);
+    goto L_0x66c8a23;
+L_0x66c8a10:;
+    r8 = (U)(rbp + 0xA0);
+    rcx = rdi;
+    rdx = rax;
+    sub_5aba6d0((void*)rcx, (void*)rdx, (void*)r8);
+L_0x66c8a23:;
+    rcx = native::gameData<U>(0x1233E1B0);
+    rax = LD((void*)rcx); rax = LD((void*)(rax + 0x10));
+    as_fn<void(*)(U,u8)>(rax)(rcx, (u8)LD8((void*)(rbp + 0x300)));
+L_0x66c8a3f:;
+    // 0x66c8a3f..0x66c8a52 function exit
+    return;
+L_0x66c8a53:;
+    // 0x66c8a53..0x66c8a57 crash path: sub_78ed0
+    sub_78ed0();
+L_0x66c8a58:;
+    // 0x66c8a58..0x66c8a72 crash path: int3
+    ST((void*)(rbp - 0x60), (U)0);
+    // int3 / call [0xF9A8C78] — unreachable crash path; omitted
 }
-
-// Crash path (unreachable): 0x66c8a53 call 0x78ED0; 0x66c8a6b call [0xF9A8C78]
-// sub_78ed0(); __debugbreak();
-}
-
 } // namespace native::helpers

@@ -1,5 +1,4 @@
 // LIFT 0xe8760c0 size 0x1a4 1.26.62.01 sub_e8760c0
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8760c0.h"

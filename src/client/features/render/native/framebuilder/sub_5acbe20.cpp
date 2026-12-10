@@ -1,7 +1,4 @@
 // LIFT 0x5acbe20 size 0x139 1.26.62.01 insert<BlitFlipbook>
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_2fe330.h"

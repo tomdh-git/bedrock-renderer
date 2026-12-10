@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8706b0.h"

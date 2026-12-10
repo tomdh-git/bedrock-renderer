@@ -1,115 +1,319 @@
 // LIFT 0xbb96320 size 0x196ae 1.26.62.01 sub_bb96320 chunk 7/19
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-
 namespace native {
 
-// Frame window for sub_bb96320 (rbp-relative, frame size 0xC78)
+#pragma pack(push, 1)
 struct Sub_bb96320_FrameWindow {
-    // Scratch / argument header [rbp-0x38..rbp+0x78]
-    std::byte pad_m38[0x38];
-    std::byte slot_0;
-    std::byte pad_1[0x13];
-    std::byte slot_14;
-    std::byte pad_15[0x3];
-    alignas(16) std::byte slot_18[0x10]; // xmm0
-    alignas(16) std::byte slot_28[0x10]; // xmm1
-    alignas(16) std::byte slot_38[0x10]; // xmm2
-    alignas(16) std::byte slot_46[0x10]; // xmm3
-    alignas(16) std::byte slot_50[0x10]; // xmm6 save
-    std::byte slot_58;
-    std::byte pad_59[0x7];
-    alignas(8) std::byte slot_60[0x8]; // arg4 data (movupd)
-    std::byte pad_68[0x8];
-    std::uint64_t slot_70;
-    std::uint32_t slot_78;
-    std::byte pad_7c[0x24];
-    std::byte slot_a0[0x58]; // struct at +0xA0
-    std::byte pad_f8[0x58];
+    std::byte pad_0000[0x150];
     std::uint64_t slot_150;
-    std::uint64_t slot_158;
-    std::uint64_t slot_160;
-    std::byte pad_168[0x88];
-    std::uint64_t slot_1f0;
-    std::byte pad_1f8[0x8];
-    std::byte slot_200[0x18]; // "Scene" string buffer
-    std::uint64_t slot_210; // size
-    std::uint64_t slot_218; // capacity
-    std::byte pad_220[0x2e0];
+    std::byte pad_0158[0x18];
+    std::uint64_t slot_170;
+    std::byte pad_0178[0x18];
+    std::uint64_t slot_190;
+    std::uint64_t slot_194;
+    std::byte pad_01a0[0x4];
+    std::uint64_t slot_1a4;
+    std::byte pad_01ac[0x3c];
+    std::uint64_t slot_1e8;
+    std::byte pad_01f0[0x10];
+    std::uint64_t slot_200;
+    std::uint64_t slot_208;
+    std::uint64_t slot_210;
+    std::uint64_t slot_218;
+    std::uint64_t slot_220;
+    std::byte pad_0228[0x8];
+    std::uint64_t slot_230;
+    std::byte pad_0238[0x18];
+    std::uint64_t slot_250;
+    std::uint64_t slot_258;
+    std::byte pad_0260[0x8];
+    std::uint64_t slot_268;
+    std::byte pad_0270[0x8];
+    std::uint64_t slot_278;
+    std::uint8_t slot_280;
+    std::byte pad_0281[0x17];
+    std::uint64_t slot_298;
+    std::byte pad_02a0[0x8];
+    std::uint64_t slot_2a8;
+    std::byte pad_02b0[0x8];
+    std::uint64_t slot_2b8;
+    std::byte pad_02c0[0x8];
+    std::uint64_t slot_2c8;
+    std::byte pad_02d0[0x8];
+    std::uint64_t slot_2d8;
+    std::byte pad_02e0[0x8];
+    std::uint64_t slot_2e8;
+    std::byte pad_02f0[0x8];
+    std::uint64_t slot_2f8;
+    std::byte pad_0300[0x8];
+    std::uint64_t slot_308;
+    std::byte pad_0310[0x1c];
+    std::uint64_t slot_32c;
+    std::byte pad_0334[0x8];
+    std::uint64_t slot_33c;
+    std::byte pad_0344[0x8];
+    std::uint64_t slot_34c;
+    std::byte pad_0354[0x8];
+    std::uint64_t slot_35c;
+    std::byte pad_0364[0x8];
+    std::uint64_t slot_36c;
+    std::byte pad_0374[0x8];
+    std::uint64_t slot_37c;
+    std::byte pad_0384[0x8];
+    std::uint64_t slot_38c;
+    std::byte pad_0394[0x8];
+    std::uint64_t slot_39c;
+    std::byte pad_03a4[0x38];
+    std::uint8_t slot_3dc;
+    std::byte pad_03dd[0x3];
+    std::uint64_t slot_3e0;
+    std::byte pad_03e8[0x8];
+    std::uint8_t slot_3f0;
+    std::byte pad_03f1[0x43];
+    std::uint8_t slot_434;
+    std::byte pad_0435[0x3];
+    std::uint64_t slot_438;
+    std::uint64_t slot_440;
+    std::byte pad_0448[0x8];
+    std::uint64_t slot_450;
+    std::uint64_t slot_458;
+    std::uint64_t slot_460;
+    std::uint64_t slot_468;
+    std::byte pad_0470[0x30];
+    std::uint64_t slot_4a0;
+    std::uint64_t slot_4a8;
+    std::uint64_t slot_4b0;
+    std::byte pad_04b8[0x8];
+    std::uint64_t slot_4c0;
+    std::uint64_t slot_4c8;
+    std::uint64_t slot_4d0;
+    std::byte pad_04d8[0x28];
     std::uint64_t slot_500;
-    std::float_t slot_508;
-    std::byte slot_50c;
-    std::byte pad_50d[0x2d3];
+    std::byte pad_0508[0x8];
+    std::uint64_t slot_510;
+    std::uint64_t slot_518;
+    std::uint64_t slot_520;
+    std::byte pad_0528[0x8];
+    std::uint64_t slot_530;
+    std::byte pad_0538[0x18];
+    std::uint8_t slot_550;
+    std::byte pad_0551[0x7];
+    std::uint64_t slot_558;
+    std::byte pad_0560[0x8];
+    std::uint64_t slot_568;
+    std::byte pad_0570[0x8];
+    std::uint64_t slot_578;
+    std::uint8_t slot_580;
+    std::byte pad_0581[0x17];
+    std::uint64_t slot_598;
+    std::byte pad_05a0[0x8];
+    std::uint64_t slot_5a8;
+    std::byte pad_05b0[0x8];
+    std::uint64_t slot_5b8;
+    std::byte pad_05c0[0x8];
+    std::uint64_t slot_5c8;
+    std::byte pad_05d0[0x8];
+    std::uint64_t slot_5d8;
+    std::byte pad_05e0[0x8];
+    std::uint64_t slot_5e8;
+    std::byte pad_05f0[0x8];
+    std::uint64_t slot_5f8;
+    std::byte pad_0600[0x8];
+    std::uint64_t slot_608;
+    std::byte pad_0610[0x1c];
+    std::uint64_t slot_62c;
+    std::byte pad_0634[0x8];
+    std::uint64_t slot_63c;
+    std::byte pad_0644[0x8];
+    std::uint64_t slot_64c;
+    std::byte pad_0654[0x8];
+    std::uint64_t slot_65c;
+    std::byte pad_0664[0x8];
+    std::uint64_t slot_66c;
+    std::byte pad_0674[0x8];
+    std::uint64_t slot_67c;
+    std::byte pad_0684[0x8];
+    std::uint64_t slot_68c;
+    std::byte pad_0694[0x8];
+    std::uint64_t slot_69c;
+    std::byte pad_06a4[0x38];
+    std::uint8_t slot_6dc;
+    std::byte pad_06dd[0x3];
+    std::uint64_t slot_6e0;
+    std::byte pad_06e8[0x8];
+    std::uint8_t slot_6f0;
+    std::byte pad_06f1[0x43];
+    std::uint8_t slot_734;
+    std::byte pad_0735[0x3];
+    std::uint64_t slot_738;
+    std::uint8_t slot_740;
+    std::byte pad_0741[0xf];
+    std::uint64_t slot_750;
+    std::uint64_t slot_758;
+    std::uint64_t slot_760;
+    std::uint64_t slot_768;
+    std::byte pad_0770[0x30];
+    std::uint64_t slot_7a0;
+    std::byte pad_07a8[0x8];
+    std::uint64_t slot_7b0;
+    std::byte pad_07b8[0x8];
+    std::uint64_t slot_7c0;
+    std::uint64_t slot_7c8;
+    std::byte pad_07d0[0x10];
     std::uint64_t slot_7e0;
-    std::byte pad_7e8[0x3a8];
-    std::uint64_t slot_b90; // render pass state
-    std::uint64_t slot_b98; // render pass state
-    std::byte pad_ba0[0x30];
-    std::uint64_t slot_bd0; // xmm6 save
-    alignas(16) std::byte slot_be0[0x10]; // xmm7 save
-    std::byte pad_bf0[0x70];
+    std::uint64_t slot_7e8;
+    std::uint64_t slot_7f0;
+    std::byte pad_07f8[0x18];
+    std::uint64_t slot_810;
+    std::uint64_t slot_818;
+    std::byte pad_0820[0x8];
+    std::uint64_t slot_828;
+    std::uint64_t slot_830;
+    std::uint64_t slot_838;
+    std::uint8_t slot_840;
+    std::byte pad_0841[0x7];
+    std::uint64_t slot_848;
+    std::uint64_t slot_850;
+    std::uint64_t slot_858;
+    std::byte pad_0860[0x8];
+    std::uint64_t slot_868;
+    std::byte pad_0870[0x8];
+    std::uint64_t slot_878;
+    std::byte pad_0880[0x8];
+    std::uint64_t slot_888;
+    std::byte pad_0890[0x8];
+    std::uint64_t slot_898;
+    std::byte pad_08a0[0x8];
+    std::uint64_t slot_8a8;
+    std::byte pad_08b0[0x8];
+    std::uint64_t slot_8b8;
+    std::byte pad_08c0[0x8];
+    std::uint64_t slot_8c8;
+    std::byte pad_08d0[0x1c];
+    std::uint64_t slot_8ec;
+    std::byte pad_08f4[0x8];
+    std::uint64_t slot_8fc;
+    std::byte pad_0904[0x8];
+    std::uint64_t slot_90c;
+    std::byte pad_0914[0x8];
+    std::uint64_t slot_91c;
+    std::byte pad_0924[0x8];
+    std::uint64_t slot_92c;
+    std::byte pad_0934[0x8];
+    std::uint64_t slot_93c;
+    std::byte pad_0944[0x8];
+    std::uint64_t slot_94c;
+    std::byte pad_0954[0x8];
+    std::uint64_t slot_95c;
+    std::byte pad_0964[0x38];
+    std::uint64_t slot_99c;
+    std::uint64_t slot_9a0;
+    std::byte pad_09ac[0x4];
+    std::uint8_t slot_9b0;
+    std::byte pad_09b1[0x43];
+    std::uint8_t slot_9f4;
+    std::byte pad_09f5[0x3];
+    std::uint64_t slot_9f8;
+    std::uint64_t slot_a00;
+    std::byte pad_0a08[0x8];
+    std::uint64_t slot_a10;
+    std::uint64_t slot_a18;
+    std::uint64_t slot_a20;
+    std::uint64_t slot_a28;
+    std::uint64_t slot_a30;
+    std::byte pad_0a38[0x28];
+    std::uint64_t slot_a60;
+    std::byte pad_0a68[0x8];
+    std::uint64_t slot_a70;
+    std::byte pad_0a78[0x28];
+    std::uint64_t slot_aa0;
+    std::uint8_t slot_aa8;
+    std::byte pad_0aa9[0x7];
+    std::uint64_t slot_ab0;
+    std::uint64_t slot_ab8;
+    std::uint64_t slot_ac0;
+    std::uint64_t slot_ac8;
+    std::uint64_t slot_ad0;
+    std::byte pad_0ad8[0x28];
+    std::uint64_t slot_b00;
+    std::uint64_t slot_b08;
+    std::uint64_t slot_b10;
+    std::uint64_t slot_b18;
+    std::uint64_t slot_b20;
+    std::byte pad_0b28[0x8];
+    std::uint64_t slot_b30;
+    std::byte pad_0b38[0x8];
+    std::uint64_t slot_b40;
+    std::uint64_t slot_b48;
+    std::uint64_t slot_b50;
+    std::uint64_t slot_b58;
+    std::uint64_t slot_b60;
+    std::uint64_t slot_b68;
+    std::uint64_t slot_b70;
+    std::uint64_t slot_b78;
+    std::uint64_t slot_b80;
+    std::byte pad_0b88[0x8];
+    std::uint64_t slot_b90;
+    std::uint64_t slot_b98;
+    std::byte pad_0ba0[0x8];
+    std::uint64_t slot_ba8;
+    std::uint64_t slot_bb0;
+    std::uint64_t slot_bb8;
+    std::uint64_t slot_bc0;
+    std::byte pad_0bc8[0x18];
+    std::uint64_t slot_be0;
+    std::byte pad_0be8[0x78];
     std::uint64_t slot_c60;
     std::uint64_t slot_c68;
-    std::byte pad_c70[0x8];
-    std::uint64_t slot_c78; // caller context
+    std::byte pad_0c70[0x8];
 };
+#pragma pack(pop)
 
-// Chunk 7/19 live state (range 0xbb9ef92..0xbba077e)
 struct Sub_bb96320_c06_State {
-    void* frame;           // rbp frame base
-    std::uint64_t rbx;     // live RBX (arg2)
-    std::uint64_t rsi;     // live RSI (arg4)
-    std::uint64_t rdi;     // live RDI (arg3)
-    std::uint64_t r12;     // live R12
-    std::uint64_t r13;     // live R13
-    std::uint64_t r14;     // live R14
-    std::uint64_t r15;     // live R15
-    // XMM registers are accessed via frame window
+    void* frame;
+    std::uint64_t rbx;
+    std::uint64_t rsi;
+    std::uint64_t rdi;
+    std::uint64_t r12;
+    std::uint64_t r13;
+    std::uint64_t r14;
+    std::uint64_t r15;
 };
 
-// Layout assertions
 static_assert(sizeof(Sub_bb96320_FrameWindow) == 0xC78, "Frame window size mismatch");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_200) == 0x200, "slot_200 offset");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_210) == 0x210, "slot_210 offset");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_218) == 0x218, "slot_218 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b80) == 0xB80, "slot_b80 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b90) == 0xB90, "slot_b90 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b98) == 0xB98, "slot_b98 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b80) == 0xb80, "slot_b80 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b90) == 0xb90, "slot_b90 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_b98) == 0xb98, "slot_b98 offset");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_500) == 0x500, "slot_500 offset");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_520) == 0x520, "slot_520 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_7e0) == 0x7E0, "slot_7e0 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_7e0) == 0x7e0, "slot_7e0 offset");
 static_assert(offsetof(Sub_bb96320_FrameWindow, slot_810) == 0x810, "slot_810 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_9f8) == 0x9F8, "slot_9f8 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_a00) == 0xA00, "slot_a00 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_a70) == 0xA70, "slot_a70 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_c60) == 0xC60, "slot_c60 offset");
-static_assert(offsetof(Sub_bb96320_FrameWindow, slot_c68) == 0xC68, "slot_c68 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_9f8) == 0x9f8, "slot_9f8 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_a00) == 0xa00, "slot_a00 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_a70) == 0xa70, "slot_a70 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_c60) == 0xc60, "slot_c60 offset");
+static_assert(offsetof(Sub_bb96320_FrameWindow, slot_c68) == 0xc68, "slot_c68 offset");
 
-// Forward declarations for lift-set callees
-extern "C" void sub_568b0d0(void* rcx, void* rdx, std::uint64_t r8);
-extern "C" void sub_e935700(void* rcx);
-extern "C" void sub_655cea0(void* rcx);
-extern "C" void sub_bc08590(void* rcx, void* rdx, void* r9);
-extern "C" void sub_76a8a0(void* rcx, void* rdx);
-extern "C" void sub_a78940(void* rcx, std::uint64_t rdx, void* r8, std::uint64_t r9);
-extern "C" void sub_eec6de0(void* rcx, void* rdx);
-extern "C" void sub_9d6d0(void* rcx, std::uint64_t rdx);
-extern "C" void sub_eec6ec0(void* rcx, void* rdx, std::uint64_t r8);
-extern "C" void sub_9bc830(void* rcx);
+// Forward declarations for lift-set callees and boundary thunks
+void* sub_568b0d0(void*, void*, std::uint32_t);
+void sub_e935700(void*);
+void sub_655cea0(void*);
+void sub_bc08590(void*, void*, void*);
+void sub_76a8a0(void*, void*);
+void sub_a78940(void*, void*, std::uint64_t, int);
+void* sub_eec6de0(void*, const void*, std::uint64_t);
+void* sub_eec6ec0(void*, void*, std::uint64_t);
+void sub_9bc830(void*);
+void sub_9d6d0(void*, void*, std::uint64_t, std::uint64_t);
 
-// Boundary callees (via native::boundary::)
 namespace boundary {
-    extern "C" void sub_eea6040(void* rcx, void* rdx); // called via [0xF99FFA0]
-    extern "C" void sub_75b60(); // _Xlength_error
-    extern "C" void sub_bbaf65b(); // allocator failure
-    extern "C" void sub_bbaf6f9(); // vector grow failure
-    extern "C" void sub_bbaf53c(); // error handler
-    extern "C" void sub_bbaf6e7(); // error handler
-} // namespace boundary
+    inline Boundary<void> sub_bbaf65b{"sub_bbaf65b"};
+}
 
-// Chunk entry point
 void sub_bb96320_c06_step(Sub_bb96320_c06_State* state);
 
 } // namespace native

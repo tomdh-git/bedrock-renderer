@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 namespace native::helpers {
 #pragma pack(push,1)
 struct sub_5ab9970_rcx { std::uint8_t pad0x00[0x258]; std::uint8_t f258; };

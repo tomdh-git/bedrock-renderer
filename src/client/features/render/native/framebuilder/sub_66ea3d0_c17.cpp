@@ -2,7 +2,6 @@
 // CHUNK 0x66f5c00..0x66f6e36
 
 #include "sub_66ea3d0_c17.h"
-#include <immintrin.h>
 
 namespace native {
 

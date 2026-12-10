@@ -1,5 +1,4 @@
 // LIFT 0x6684e70 size 0x333 1.26.62.01 sub_6684e70
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_6684e70.h"

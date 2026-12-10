@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Frame layout constants for chunk 2 (0xc26dfb5..0xc26f21a)
 // All offsets relative to RBP established at 0xc26cab3: lea rbp,[rsp+0x80]

@@ -2,8 +2,6 @@
 // CHUNK 0x5605ff4..0x56077ee
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace passes {

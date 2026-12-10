@@ -6,8 +6,6 @@
 #include "../helpers/sub_e83abb0.h"
 #include "../bgfx/sub_bc5f110.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::d3d12 {
 

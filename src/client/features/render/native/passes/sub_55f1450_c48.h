@@ -4,8 +4,6 @@
 // boundary/helper ABI, and the register file handed between chunks.
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

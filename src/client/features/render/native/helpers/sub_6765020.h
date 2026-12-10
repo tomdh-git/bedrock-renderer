@@ -1,56 +1,31 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/native/Lift.h"
-#include "client/features/render/native/helpers/sub_675f3b0.h"
-#include "client/features/render/native/helpers/sub_eec6ec0.h"
-
-// NOTE: sub_6764990.h / sub_6765870.h / sub_6760a80.h / sub_6760710.h /
-// sub_6762270.h / sub_675fb30.h are NOT included: they declare callees with only
-// the registers they *use*, but the original sets up r8/r9 as leftover values at
-// every call site, so we declare every callee with four (rcx,rdx,r8,r9) parameters
-// and pass the traced register values. sub_6762270.h/sub_675fb30.h also declare
-// sub_75740/sub_9bc830 as functions, conflicting with sub_6760a80.h's Boundary<>
-// variables of the same names.
-
+#include "client/features/render/native/helpers/sub_5aba5c0.h"
+#include "client/features/render/native/helpers/sub_6760710.h"
+#include "client/features/render/native/helpers/sub_6762270.h"
 namespace native::helpers {
 
-void* sub_5aba5c0(void* self); // ThreadLocalObject<T>::get -> FrameData* (rax pool base)
-
-uintptr_t sub_6764990(void* a0, void* a1, void* a2, void* a3); // 0x6764990 - pool +0x588 copy
-uintptr_t sub_6765870(void* a0, void* a1, void* a2, void* a3); // 0x6765870 - vector insert
-void* sub_6760a80(void* a0, void* a1, void* a2, void* a3);      // 0x6760A80 - vector insert 0x58
-void* sub_6760710(void* a0, void* a1, void* a2, void* a3);      // 0x6760710 - vector insert 0x88
-uintptr_t sub_6762270(void* a0, void* a1, void* a2, void* a3);  // 0x6762270 - pool +0x660 push
-
-struct DrawItem;           // 0x48-byte element
-struct DrawItemPool {      // +0x00 begin, +0x08 end, +0x10 capacity (pointers)
-    DrawItem* begin;
-    DrawItem* end;
-    DrawItem* capacity;
-};
-DrawItem* sub_675fb30(DrawItemPool* a0, void* a1, void* a2, void* a3); // 0x675FB30
-
-// vtable-slot-2 guarded indirect call type (exe calls [vtable+0x10] via the 0xF99FFA0
-// guard slot; the lift resolves the function pointer and calls it directly).
-using Slot2Fn = std::uint8_t (__cdecl*)(void*, std::uint8_t);
+void* sub_675f3b0(void* a0, void* a1, void* a2, void* a3);
+void* sub_675fb30(void* a0, void* a1, void* a2, void* a3);
+void* sub_6760a80(void* a0, void* a1, void* a2, void* a3);
+void* sub_6764990(void* a0, void* a1, void* a2, void* a3);
+void* sub_6765870(void* a0, void* a1, void* a2, void* a3);
+extern "C" void* sub_1ef6f90(void* a0, void* a1, void* a2, void* a3);
+extern "C" void* sub_14db710(void* a0, void* a1, void* a2, void* a3);
+extern "C" void* sub_5aba6d0(void* a0, void* a1, void* a2, void* a3);
+void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
 namespace native {
 namespace d3d12 {
 struct MoveStruct;
-MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src, void* a2, void* a3); // 0xE869FF0
+MoveStruct* sub_e869ff0(MoveStruct* dst, const MoveStruct* src, void* a2, void* a3);
 } // namespace d3d12
 } // namespace native
 
-extern "C" void* sub_1ef6f90(void* a0, void* a1, void* a2, void* a3); // 0x1EF6F90 - boundary=stl
-extern "C" void* sub_14db710(void* a0, void* a1, void* a2, void* a3); // 0x14DB710 - boundary=stl
-extern "C" void* sub_5aba6d0(void* a0, void* a1, void* a2, void* a3); // 0x5ABA6D0 - boundary=stl
+using Slot2Fn = std::uint8_t (__cdecl*)(void*, std::uint8_t);
 
-// ---------------------------------------------------------------------------
-// State layout for base register rsi (ThreadLocalObject value / FrameData pool base).
-// ---------------------------------------------------------------------------
 #pragma pack(push, 1)
 struct sub_6765020_state {
     std::uint8_t pad0x00[0x8];

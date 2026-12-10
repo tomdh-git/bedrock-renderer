@@ -2,9 +2,6 @@
 #include "client/features/render/native/dragon/sub_c288990.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 namespace native::dragon {
 

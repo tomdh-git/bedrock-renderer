@@ -1,13 +1,16 @@
 ## NEXT
-step 2
+DONE
 
 ## FILES
-src/client/features/render/native/framebuilder/sub_66d9af0_c03.h
+- `src/client/features/render/native/framebuilder/sub_66d9af0_c03.h`
+- `src/client/features/render/native/framebuilder/sub_66d9af0_c03.cpp`
 
 ## LIFTCHECK
-pending
+```
+LIFTCHECK OK 0x66d9af0 0x66de27d..0x66dfa6a
+```
 
 ## UNRESOLVED CALL
 none
 
-CLOSES? NO - chunk cpp not written yet
+CLOSES? YES

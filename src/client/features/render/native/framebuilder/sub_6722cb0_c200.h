@@ -4,8 +4,6 @@
 // Frame: prologue 0x6722cb0..0x6722d12 push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x958 + lea rbp,[rsp+0x80];
 // 0x998-byte frame below entry rsp; rbp = rsp + 0x80. Stack slots referenced: [rbp-0xc0 .. rbp+0x970].
 // Saved xmm6..xmm15 at [rbp+0x830 .. rbp+0x8c0] (prologue), restored by this chunk's epilogue.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

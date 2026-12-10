@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c28d9a0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 template<class T> inline T ldv(const void* p)
 {

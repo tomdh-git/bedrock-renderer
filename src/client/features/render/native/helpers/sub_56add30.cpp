@@ -1,5 +1,4 @@
 // LIFT 0x56add30 size 0x1de 1.26.62.01 sub_56add30
-#include <cstring>
 
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 #include "client/features/render/native/Lift.h"

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 // Chunk state for UI group visitor, dispatch reversed (0x6664A00),

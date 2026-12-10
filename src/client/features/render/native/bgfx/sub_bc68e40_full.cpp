@@ -3,8 +3,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc68e40_full.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::bgfx {
 // 0xbc68e40..0xbc6a9c3

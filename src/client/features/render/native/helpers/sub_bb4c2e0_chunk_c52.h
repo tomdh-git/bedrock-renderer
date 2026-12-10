@@ -3,9 +3,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0_chunk_c52
 // CHUNK 0xbb5d9b7..0xbb5da3d
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native {
 

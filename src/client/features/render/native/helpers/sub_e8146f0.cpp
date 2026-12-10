@@ -1,7 +1,4 @@
 // LIFT 0xe8146f0 size 0x372 1.26.62.01 sub_e8146f0
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8146f0.h"
 

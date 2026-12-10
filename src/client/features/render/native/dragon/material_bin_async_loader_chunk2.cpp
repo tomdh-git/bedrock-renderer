@@ -3,8 +3,6 @@
 
 #include "material_bin_async_loader_chunk2.h"
 #include "client/features/render/native/Lift.h"
-#include <emmintrin.h>
-#include <cstring>
 
 namespace dragon::material_bin_async_loader {
 
@@ -1344,6 +1342,10 @@ loc_c26f213:
 0xc26f1b5  call 0x9BC830                                 ; -> sub_9bc830
 0xc26f1d4  call qword ptr [0xF9A8C78]                    ; [data_f9a8c78]
 0xc26f207  call 0xEEC6D80                                ; -> sub_eec6d80
+0xc26e0bb  call 0xE935700
+0xc26e368  call 0xC284720
+0xc26e6e6  call 0xE935700
+0xc26e9db  call 0xE935700
 #endif
 
 } // namespace dragon::material_bin_async_loader

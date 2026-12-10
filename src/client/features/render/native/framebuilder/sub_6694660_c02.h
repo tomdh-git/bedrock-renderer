@@ -3,8 +3,6 @@
 // LIFT 0x6694660 size 0x35A5 1.26.62.01 Item group visitor
 // CHUNK 0x6697616..0x6697C05 (epilog_cleanup)
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

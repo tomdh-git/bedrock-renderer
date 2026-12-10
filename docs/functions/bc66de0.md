@@ -122,11 +122,7 @@ String "Disabling dynamic texture handles is not supported." and "Texture handle
 
 Static only: 62.01 dossier mechanical facts agree with 6s (memcpy sizes, +0xE746D8 not independently confirmed in this dossier's field list [?]). No live poll, no in-game. Status D2.
 
-### Chunk state (U-EX1.c00)
-
-Chunk range 0xbc66de0..0xbc685af. State struct (live): rcx=a0 (Context*), rsp frame (0x58), saved regs rbp/rbx/r12-r15; loop counters in r10/r11 across boundary. Step function is static inline member of assembled function.
-
-### Chunk state (U-EX1.c01)
+### Reversed source (complete)
 
 Chunk range 0xbc685af..0xbc687b7 (part 2/2 of bgfx::Context::frame). State struct ContextFrameChunkC01State (see header):
 - ctx: rsi at entry = this (Context*); rsi is clobbered by 0xbc68744 (`mov esi,[rdi+8]`) after the last use of rsi as this, then restored by pop rsi at 0xbc687ac.

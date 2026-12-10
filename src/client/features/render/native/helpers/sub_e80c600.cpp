@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e80c600.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" void* sub_e812740(void*, void*, void*, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 extern "C" void* sub_ebce430(void*, uint64_t, uint64_t);

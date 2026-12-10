@@ -15,9 +15,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <atomic>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim instructions from the disassembly of [0xbbc2b4b, 0xbbc3a50)
 // (rdis `dis 0xbbc2b4b 0x736`). Preprocessor-excluded so the file stays valid

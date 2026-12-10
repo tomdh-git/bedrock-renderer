@@ -3,8 +3,6 @@
 // LIFT 0x55f1450 size 0x4e144 1.26.62.01 VV frame-graph builder (giant)
 // CHUNK 0x561bcab..0x561d4a4
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace passes {
@@ -64,7 +62,7 @@ extern "C" void sub_563e718();                                // 0x563E718 - lif
 extern "C" void sub_563e938();                                // 0x563E938 - lift (cold)
 extern "C" void sub_563eaba();                                // 0x563EABA - lift (cold)
 extern "C" void sub_563eac6();                                // 0x563EAC6 - lift (cold)
-extern "C" void sub_563eaa2();                                // 0x563EAA2 - lift (cold)
+extern "C" void sub_563ea96();                                // 0x563EA96 - lift (cold)
 extern "C" void sub_561b876();                                // 0x561B876 - lift (cold)
 extern "C" void sub_561b9af();                                // 0x561B9AF - lift (cold)
 extern "C" void sub_561e7fb();                                // 0x561E7FB - lift (cold)

@@ -9,12 +9,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <cstdlib>
-#include <atomic>
-#include <intrin.h>
 
 extern "C" void sub_75720();
 extern "C" void sub_76a8a0(std::uint32_t* tag, void* descriptor);

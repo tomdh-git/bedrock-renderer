@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <immintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

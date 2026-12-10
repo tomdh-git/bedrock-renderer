@@ -3,8 +3,6 @@
 // CHUNK 0xc2760cb..0xc2778cb
 
 #include "sub_c273420_chunk2.h"
-#include <intrin.h>
-#include <xmmintrin.h>
 
 namespace native::dragon {
 

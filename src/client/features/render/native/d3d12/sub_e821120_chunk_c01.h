@@ -9,9 +9,6 @@
 // Additional live state: rdx = ctx (from [frame+0xA0]), r9, r10, r11, r13, r14, xmm0-xmm15.
 // All registers preserved across the chunk except rax, rcx, rdx, r8, r9, r10, r11, xmm0-xmm15 (volatile).
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h> // __m128i
 
 namespace native {
 namespace d3d12 {

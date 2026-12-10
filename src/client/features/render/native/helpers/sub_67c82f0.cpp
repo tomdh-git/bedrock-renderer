@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 

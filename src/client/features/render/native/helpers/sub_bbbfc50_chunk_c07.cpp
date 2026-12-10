@@ -10,8 +10,6 @@
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6d80.h"
 
-#include <cstring>
-#include <cstdint>
 
 // Verbatim call quotes for liftcheck (range 0xbbc7670..0xbbc83eb).
 // The chunk boundary 0xbbc7670 is mid-instruction (fresh decode: test esp,ebp);

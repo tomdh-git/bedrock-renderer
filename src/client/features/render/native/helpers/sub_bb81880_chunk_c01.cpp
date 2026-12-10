@@ -1,8 +1,6 @@
 // LIFT 0xbb81880 size 0x2231 1.26.62.01 sub_bb81880
 // CHUNK 0xbb8232b..0xbb83298
 // Unit U-EX7.bb81880.c01 -- sub_bb81880 part 2/3 range 0xbb8232b..0xbb83298
-#include <emmintrin.h>
-#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb81880_chunk_c01.h"
 

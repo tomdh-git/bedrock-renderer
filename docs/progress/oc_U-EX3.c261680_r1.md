@@ -1,5 +1,5 @@
 ## NEXT
-All steps complete. Gate and liftcheck pass; cppsyntax OK.
+DONE - All steps complete. Gate and liftcheck pass; cppsyntax OK.
 
 ---
 

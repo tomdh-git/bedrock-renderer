@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // sub_bb3e2b0 chunk 0 — range 0xbb3e2b0..0xbb3fa15 (1.26.62.01).
 //

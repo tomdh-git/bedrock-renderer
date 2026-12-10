@@ -1,9 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <atomic>
-#include <immintrin.h>
 
 namespace native {
 // Lift callees (already lifted)

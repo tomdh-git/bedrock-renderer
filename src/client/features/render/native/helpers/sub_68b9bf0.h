@@ -3,9 +3,6 @@
 // Minecraft Windows 1.26.62.01. All constants defined once to avoid redefinition
 // across the two former chunk headers (c00/c01) which each repeated kChunkStart,
 // kChunkEnd and kData_1233E1A8.
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native::helpers {
 

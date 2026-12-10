@@ -7,8 +7,6 @@
 #include "client/features/render/native/helpers/sub_bcd4740.h"
 #include "client/features/render/native/helpers/sub_e87bd50.h"
 
-#include <cstdint>
-#include <cstddef>
 
 // Boundary callees (not in the lift set); declared with the ABI their call sites set up.
 extern "C" void sub_11a480(void*, void*, void*);

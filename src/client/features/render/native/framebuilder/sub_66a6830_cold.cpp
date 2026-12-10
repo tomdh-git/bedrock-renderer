@@ -3,8 +3,6 @@
 
 #include "sub_66a6830_cold.h"
 
-#include <cstring>
-#include <immintrin.h>
 
 // Verbatim call quotes for liftcheck --range 0x66a6830 0x66a861f 0x66a88c7
 #if 0

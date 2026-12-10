@@ -2,7 +2,6 @@
 // CHUNK 0x4e3794c..0x4e39144
 
 #include "sub_4e36150_chunk_c01.h"
-#include <emmintrin.h>
 
 namespace native {
 

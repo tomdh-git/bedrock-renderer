@@ -3,8 +3,6 @@
 #include "client/features/render/native/helpers/sub_678ef40.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::helpers {
 

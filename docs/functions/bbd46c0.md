@@ -73,11 +73,13 @@ All offsets are `[rbp+...]`. Elements marked `array` are indexed through a scale
 
 ## Callees
 
-Lift-set / `lift` (call through the native symbol; not blockers): `0x7e6d0`, `0x9b020`, `0x3b2020`, `0x5679db0`, `0x567cf50`, `0x567d280`, `0x567d9f0`, `0x567db00`, `0x567dbb0`, `0x567e2b0`, `0x66a0ec0`, `0xbcaba00`, `0xbcbf730`, `0xe86b370`, plus rows classified `lift` in `docs/data/native_boundary.tsv`: `0xe869ff0`, `0xe935700`, `0xeec59f0`, `0xeec5a00`, `0xeec5a10`, `0xeec6eb0`, `0xeec6ec0`.
+Lift-set / `lift` (call through the native symbol; not blockers): `0x7e6d0`, `0x9b020`, `0x3b2020`, `0x5679db0`, `0x567cf50`, `0x567d280`, `0x567d9f0`, `0x567db00`, `0x567dbb0`, `0x567e2b0`, `0x66a0ec0`, `0xbcaba00`, `0xbcbf730`, `0xe86b370`, plus rows classified `lift` in `docs/data/native_boundary.tsv`: `0xe869ff0`, `0xe935700`, `0xeec59f0`, `0xeec5a00`, `0xeec5a10`, `0xeec6ec0`.
 
 Boundary wrappers (`docs/data/native_boundary.tsv`): `0x73150` stl, `0x75720` stl, `0x79580` stl, `0x82be0` stl, `0x9d6d0` stl, `0x358c40` stl, `0x58f330` stl, `0x9bc830` alloc, `0xe935740` os, `0xe938cb0` os, `0xe938d70` os.
 
-Unresolved (in neither table): `0xe93bf00`, `0xe943178`, `0xe94319c`, `0xeec7570`, `0x16f1a20`. These are called as raw function pointers via `native::imageBase() + rva` in the lifted source; chunk units must not invent wrappers for them.
+Unresolved (in neither table): `0xe93bf00`, `0xe943178`, `0xe94319c`, `0x16f1a20` — called as raw function pointers via `native::imageBase() + rva` in the lifted source; no wrappers invented for them.
+
+CRT imports behind thunks (verified against the trace in docs/data/live/trace_out.txt, input 1): `0xEEC6EB0` = `jmp qword ptr [0xF9A8A90]` → import:memcmp — its 11 call sites (`0xbbd4c17`, `0xbbd4c33`, `0xbbd5b64`, `0xbbd5b92`, `0xbbd5bae`, `0xbbd5bca`, `0xbbd5cf0`, `0xbbd5ddd`, `0xbbd5efb`, `0xbbd6999`, `0xbbd69ca`) now call `std::memcmp` directly; `0xEEC7570` → import:strlen (trace call #9: regs `rcx=game+0xf563b37` = "MeshFallbackPosUVNormalColor") — its 2 sites (`0xbbd4cf2`, `0xbbd4d3b`) now call `std::strlen` directly.
 
 ## Reversed source (complete)
 

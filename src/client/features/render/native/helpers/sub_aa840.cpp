@@ -4,9 +4,6 @@
 #include "client/features/render/native/helpers/sub_77d80.h"
 #include "client/features/render/native/helpers/sub_aad30.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" {
 void sub_9b250(void* obj);

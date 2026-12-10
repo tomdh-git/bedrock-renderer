@@ -3,8 +3,6 @@
 // LIFT 0x66b2de0 size 0x47bc 1.26.62.01 sub_66b2de0
 // CHUNK 0x66b731a..0x66b759c hash_and_exit
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::framebuilder::sub_66b2de0 {
 

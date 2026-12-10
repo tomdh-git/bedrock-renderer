@@ -3,8 +3,6 @@
 // CHUNK 0xc273420..0xc274c11
 
 #include "sub_c273420_chunk0.h"
-#include <emmintrin.h>  // for __m128i, _mm_setzero_si128
-#include <intrin.h>     // for _InterlockedIncrement, _InterlockedDecrement
 
 #if 0
 // Verbatim call quotes for liftcheck --range 0xc273420 0xc273420 0xc274c11

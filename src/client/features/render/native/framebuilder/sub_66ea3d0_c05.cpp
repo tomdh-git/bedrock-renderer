@@ -1,7 +1,6 @@
 // LIFT 0x66ea3d0 size 0xF430 1.26.62.01 terrain/chunk draw builder
 // CHUNK 0x66ec126..0x66ec64c
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c05.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

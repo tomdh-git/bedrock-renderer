@@ -10,8 +10,6 @@
 // rbp=rsp+0x80; callee-saved xmm6@[rbp+0x400], xmm7@[rbp+0x410], gprs rbp/r15/r14/r13/r12/rsi/rdi/rbx preserved.
 // The struct is passed by pointer to the static inline step function; offset/size layout asserted below.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

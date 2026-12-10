@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Layout constants for Chunk 3 (0xe822c68..0xe8232a0): layouts_pso_batch_bindcache
 // Offsets are relative to rbx (local frame base) unless noted.

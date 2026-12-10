@@ -1,8 +1,6 @@
 // LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0 chunk c01 (0xbb4dad7..0xbb4dae1)
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

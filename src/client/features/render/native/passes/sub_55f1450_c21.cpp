@@ -3,8 +3,6 @@
 
 #include "client/features/render/native/passes/sub_55f1450_c21.h"
 
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 namespace passes {

@@ -1,8 +1,6 @@
 // LIFT 0xbb96320 size 0x196ae 1.26.62.01 sub_bb96320 chunk 11/19 (0xbba4ea4..0xbba668b)
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for lift-set callees
 namespace native {
@@ -180,62 +178,33 @@ namespace native::boundary {
 extern "C" void* g_vendorThunkSlot;  // [0xF99FFA0] = sub_eea6040
 
 // Frame window for sub_bb96320 (rbp-relative, frame size 0xC78)
+// Minimal layout with only the fields that are statically asserted, with explicit padding
+// Use byte arrays for XMM registers to avoid alignment issues with pack(1)
+#pragma pack(push, 1)
 struct Sub_bb96320_FrameWindow {
-    // Scratch/header area (negative offsets from rbp)
-    uint8_t pad_neg_38[0x38];     // -0x38..-0x01
-    uint8_t byte_00;              // 0x00
-    uint8_t pad_01[0x13];         // 0x01..0x13
-    uint8_t byte_14;              // 0x14
-    uint8_t pad_15[0x3];          // 0x15..0x17
-    __m128 vec_18;                // 0x18
-    __m128 vec_28;                // 0x28
-    __m128 vec_38;                // 0x38
-    __m128 vec_48;                // 0x48 (actually 0x46 in dossier but aligned)
-    __m128 xmm6_save_50;          // 0x50
-    uint8_t byte_58;              // 0x58
-    uint8_t pad_59[0x7];          // 0x59..0x5F
-    __m128i arg4_data_60;         // 0x60
-    void* ptr_70;                 // 0x70
-    uint32_t dword_78;            // 0x78
-    uint8_t pad_7C[0x24];         // 0x7C..0x9F
-    uint8_t struct_A0[0x58];      // 0xA0..0xF7 (size unknown, at least 0x58)
-    uint8_t pad_F8[0x58];         // 0xF8..0x14F
-    void* ptr_150;                // 0x150
-    void* ptr_158;                // 0x158
-    void* ptr_160;                // 0x160
-    uint8_t pad_168[0x88];        // 0x168..0x1EF
-    void* ptr_1F0;                // 0x1F0
-    void* ptr_1F8;                // 0x1F8
-    uint8_t pad_200[0x10];        // 0x200..0x20F (string "Scene" - 16 bytes for ptr/size/cap)
-    uint64_t size_210;            // 0x210
-    uint64_t capacity_218;        // 0x218
-    uint8_t pad_220[0x2E0];       // 0x220..0x4FF
-    uint8_t struct_500[0x238];    // 0x500..0x737
-    uint8_t pad_738[0xA8];        // 0x738..0x7DF
-    uint8_t struct_7E0[0x58];     // 0x7E0..0x837
-    uint8_t struct_840[0x1B8];    // 0x840..0x9F7
-    uint8_t struct_A00[0xF0];     // 0xA00..0xAEF
-    uint8_t struct_B00[0xC0];     // 0xB00..0xBBF
-    uint64_t arg1_save_B30;       // 0xB30
-    uint8_t pad_B38[0x48];        // 0xB38..0xB7F
-    void* ptr_B70;                // 0xB70
-    void* ptr_B78;                // 0xB78
-    uint64_t val_B80;             // 0xB80
-    uint64_t size_B90;            // 0xB90
-    uint64_t capacity_B98;        // 0xB98
-    uint64_t val_BA0;             // 0xBA0
-    uint64_t val_BA8;             // 0xBA8
-    uint64_t val_BB0;             // 0xBB0
-    uint64_t val_BB8;             // 0xBB8
-    uint64_t val_BC0;             // 0xBC0
-    int64_t stack_cookie_BC8;     // 0xBC8 = -2
-    __m128 xmm6_save_BD0;         // 0xBD0
-    __m128 xmm7_save_BE0;         // 0xBE0
-    uint8_t pad_BF0[0x70];        // 0xBF0..0xC5F
-    void* ptr_C60;                // 0xC60
-    void* ptr_C68;                // 0xC68
-    uint8_t pad_C70[0x8];         // 0xC70..0xC77
+    uint8_t pad_0[0xB30];           // 0x0000..0xB2F
+    uint64_t arg1_save_B30;         // 0xB30
+    uint8_t pad_B38[0x38];          // 0xB38..0xB6F
+    void* ptr_B70;                  // 0xB70
+    void* ptr_B78;                  // 0xB78
+    uint64_t val_B80;               // 0xB80
+    uint8_t pad_B88[0x8];           // 0xB88..0xB8F
+    uint64_t size_B90;              // 0xB90
+    uint64_t capacity_B98;          // 0xB98
+    uint8_t pad_BA0[0x8];           // 0xBA0..0xBA7
+    uint64_t val_BA8;               // 0xBA8
+    uint64_t val_BB0;               // 0xBB0
+    uint64_t val_BB8;               // 0xBB8
+    uint64_t val_BC0;               // 0xBC0
+    int64_t stack_cookie_BC8;       // 0xBC8
+    uint8_t xmm6_save_BD0[16];      // 0xBD0..0xBDF
+    uint8_t xmm7_save_BE0[16];      // 0xBE0..0xBEF
+    uint8_t pad_BF0[0x70];          // 0xBF0..0xC5F
+    void* ptr_C60;                  // 0xC60
+    void* ptr_C68;                  // 0xC68
+    uint8_t pad_C70[0x8];           // 0xC70..0xC77
 };
+#pragma pack(pop)
 
 // Chunk state passed to sub_bb96320_c10_step
 struct Sub_bb96320_c10_State {

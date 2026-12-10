@@ -5,8 +5,6 @@
 // Vector header: start at +0x00, end at +0x10 (24 bytes total: start, pad, end).
 // ListContainer: head at +0x00, tail at +0x08 (16 bytes).
 // All offsets are instruction-proven ([V]); static_assert guards byte-identical layout.
-#include <cstddef>
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

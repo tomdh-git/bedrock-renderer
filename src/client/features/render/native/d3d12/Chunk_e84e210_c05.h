@@ -5,8 +5,6 @@
 // Calls: 0xe854213 call r10 -> sub_e8542d0 (lifted), 0xe854274 call [0xF99FFA0] -> CFG guard thunk (jmp rax), target in RAX from vtable[0x90].
 // Documented in docs/functions/e84e210.md section 'Chunk state' (chunk c05).
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

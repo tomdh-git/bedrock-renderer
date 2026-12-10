@@ -1,6 +1,5 @@
 #pragma once
 
-#include <emmintrin.h> // __m128i, _mm_setzero_si128
 
 namespace native { namespace d3d12 {
 

@@ -4,10 +4,6 @@
 #include "client/features/render/native/helpers/sub_568ad40.h"
 #include "client/features/render/native/helpers/sub_56c7eb0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" void sub_76a8a0(void* dest, void* src);
 extern "C" void sub_78ed0();

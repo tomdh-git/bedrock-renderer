@@ -10,8 +10,6 @@
 //   [rbp+0xEA8]=drawItemStaging, [rbp+0xF70]=drawlist, [rbp+0x1120]=recPtr,
 //   [rbp+0x12E0]=shaderBinding, [rbp+0x1390]=uvScroll,
 //   xmm12=shiftAccum, xmm15=vec2Accum, xmm6-15@rbp+0x16E0.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

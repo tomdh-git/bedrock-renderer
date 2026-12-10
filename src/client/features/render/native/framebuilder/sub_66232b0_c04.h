@@ -6,8 +6,6 @@
 // The chunk is the inlined slow path (capacity growth) of six std::vector<16-byte shared_ptr-like element>
 //   emplace_backs at this+0x2B8/0x2D0/0x2E8/0x300/0x318/0x330, plus one loop body over r13 in [0, r15)
 //   that calls 0xBC55740 and 0xBC56C70 per element.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

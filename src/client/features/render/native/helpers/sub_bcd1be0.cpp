@@ -10,10 +10,6 @@
 #include "client/features/render/native/helpers/sub_bcd55a0.h"
 #include "client/features/render/native/helpers/sub_bcd5770.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <atomic>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -41,6 +37,7 @@ static_assert(offsetof(sub_bcd1be0_rcx, f468) == 0x468, "layout");
 0xbcd1faf  call 0xE935700
 0xbcd2046  call qword ptr [0xF99FFA0]
 0xbcd20d2  call qword ptr [0xF99FFA0]
+0xbcd2124  call 0xE935700
 0xbcd21bb  call 0xBCD5770
 0xbcd2209  call qword ptr [0xF99FFA0]
 0xbcd221b  call 0xBCC7F20
@@ -97,8 +94,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     void* temp = reinterpret_cast<void*>(&tempBuf[0]);
     void* rbx = reinterpret_cast<std::uint8_t*>(r14) + 0x20;  // &this->state
 
-    if (state != nullptr &&
-        reinterpret_cast<const sub_bcd1be0_rdx*>(state)->f108 == 1u) {  // 0xbcd1c3d  cmp byte ptr [r9+0x108],1
+    if (reinterpret_cast<const sub_bcd1be0_rdx*>(state)->f108 == 1u) {  // 0xbcd1c3d  cmp byte ptr [r9+0x108],1
         // 0xbcd1c4e  lea rcx,[rbp-0x50]     ; temp buffer
         // 0xbcd1c52  mov rdx,r9             ; rdx = state (src)
         // 0xbcd1c55  call 0xBCD3640         ; sub_bcd3640(temp, state)
@@ -271,7 +267,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd1ecc  mov edx,0x20
     // 0xbcd1ed1  call qword ptr [0xF99FFA0]       ; allocFn(allocObj, 0x20) -> rax = sentinel
     r14->f368 = 0;                               // 0xbcd1ea8  mov [r14+0x368],0
-    r14->f370 = 0; r14->f370 = 0; r14->f370 = 0; r14->f370 = 0;  // 0xbcd1eb6  movups [r14+0x370],xmm0
+    r14->f370 = 0; r14->f378 = 0;                // 0xbcd1eb6  movups [r14+0x370],xmm0
     void* rdi = alloc_call(0x20);    // 0xbcd1ed1  call qword ptr [0xF99FFA0]
     if (rdi == nullptr) {
         ::native::Boundary<void, std::uint64_t>("sub_9bc830")(0x20ull);
@@ -295,6 +291,8 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd1f2a  mov qword ptr [rax+0x398],7
     // 0xbcd1f35  mov qword ptr [rax+0x3A0],8
     // 0xbcd1f40  mov dword ptr [rax+0x368],0x3F800000  ; map#1.max_load_factor = 1.0
+    reinterpret_cast<std::uint64_t*>(rdi)[0] = reinterpret_cast<std::uint64_t>(rdi);  // 0xbcd1ef9  mov [rdi],rdi
+    reinterpret_cast<std::uint64_t*>(rdi)[1] = reinterpret_cast<std::uint64_t>(rdi);  // 0xbcd1efc  mov [rdi+8],rdi
     r14->f370 = reinterpret_cast<std::uint64_t>(rdi);  // 0xbcd1f00  [rax+0x370] = rdi
     r14->f380 = 0; r14->f388 = 0;                  // 0xbcd1f18  movups [rax+0x380],xmm0
     r14->f390 = 0;                                 // 0xbcd1f1f  mov [rax+0x390],0
@@ -360,7 +358,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
                 free_size += 0x27;                // 0xbcd1fa8  add rdx,0x27
                 free_rcx = h;                     // 0xbcd1fac  mov rcx,rax
             }
-            ::native::sub_e935700(free_rcx);      // 0xbcd1faf  call 0xE935700 (or 0xbcd2124)
+            ::native::sub_e935700(free_rcx, free_size);  // 0xbcd1faf  call 0xE935700
         }
     }
 
@@ -407,7 +405,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd203d  mov rax,[rax+8]
     // 0xbcd2041  mov edx,0x30
     // 0xbcd2046  call qword ptr [0xF99FFA0]       ; allocFn(allocObj, 0x30) -> rax = sentinel2
-    r14->f3b0 = 0; r14->f3b0 = 0; r14->f3b0 = 0; r14->f3b0 = 0;  // 0xbcd202b  movups [r14+0x3B0],xmm0
+    r14->f3b0 = 0; r14->f3b8 = 0;                  // 0xbcd202b  movups [r14+0x3B0],xmm0
     void* rdi2 = alloc_call(0x30);     // 0xbcd2046  call qword ptr [0xF99FFA0]
     if (rdi2 == nullptr) {
         ::native::Boundary<void, std::uint64_t>("sub_9bc830")(0x30ull);
@@ -431,9 +429,11 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd209f  mov qword ptr [rax+0x3D8],7
     // 0xbcd20aa  mov qword ptr [rax+0x3E0],8
     // 0xbcd20b5  mov dword ptr [rax+0x3A8],0x3F800000  ; map#2.max_load_factor = 1.0
+    reinterpret_cast<std::uint64_t*>(rdi2)[0] = reinterpret_cast<std::uint64_t>(rdi2);  // 0xbcd206e  mov [rdi],rdi
+    reinterpret_cast<std::uint64_t*>(rdi2)[1] = reinterpret_cast<std::uint64_t>(rdi2);  // 0xbcd2071  mov [rdi+8],rdi
     r14->f3b0 = reinterpret_cast<std::uint64_t>(rdi2);  // 0xbcd2075
-    r14->f3c0 = 0; r14->f3c0 = 0; r14->f3c0 = 0; r14->f3c0 = 0;  // 0xbcd208d  movups [rax+0x3C0]
-    r14->f3d0 = 0; r14->f3d0 = 0;                  // 0xbcd2094  mov [rax+0x3D0],0
+    r14->f3c0 = 0; r14->f3c8 = 0;                  // 0xbcd208d  movups [rax+0x3C0],xmm0
+    r14->f3d0 = 0;                                 // 0xbcd2094  mov [rax+0x3D0],0
     r14->f3d8 = 7;                                 // 0xbcd209f  mov [rax+0x3D8],7
     r14->f3e0 = 8;                                 // 0xbcd20aa  mov [rax+0x3E0],8
     r14->f3a8 = 0x3F800000u;                       // 0xbcd20b5  mov [rax+0x3A8],0x3F800000
@@ -494,7 +494,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
                 free_size2 += 0x27;               // 0xbcd211d  add rdx,0x27
                 free_rcx2 = h2;                   // 0xbcd2121  mov rcx,rax
             }
-            ::native::sub_e935700(free_rcx2);     // 0xbcd2124  call 0xE935700
+            ::native::sub_e935700(free_rcx2, free_size2);  // 0xbcd2124  call 0xE935700
         }
     }
 
@@ -556,18 +556,19 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     r14->f458[0] = 0; r14->f458[1] = 0;          // 0xbcd21cf  movups [rdi+0x458]
     r14->f468 = 0;                               // 0xbcd21ee  mov [rdi+0x468],0
 
-    // 0xbcd21f9..0xbcd2209: setTag(allocator2, 0x2F) via vtable slot 4
+    // 0xbcd21f9..0xbcd220f: setTag(allocator2, 0x2F) via vtable slot 2 (+0x10)
     // 0xbcd21f9  mov rcx,[0x1233E1B0]             ; [data_1233e1b0]
     // 0xbcd2200  mov rax,[rcx]
-    // 0xbcd2203  mov rax,[rax+0x10]               ; vtable2[4] = setTag
+    // 0xbcd2203  mov rax,[rax+0x10]               ; vtable2[2] = setTag
     // 0xbcd2207  mov dl,0x2F
-    // 0xbcd2209  call qword ptr [0xF99FFA0]       ; setTag(allocator2, 0x2F) -> rax = oldTag
+    // 0xbcd2209  call qword ptr [0xF99FFA0]       ; setTag(allocator2, 0x2F) -> al = old tag
+    // 0xbcd220f  mov [rbp+0x150],al               ; save old tag (byte)
     void* allocator2 = *reinterpret_cast<void**>(RewriteRegistry::imageBase() + 0x1233E1B0);
     void** vtable2 = *reinterpret_cast<void***>(allocator2);
-    void* setTagFn = vtable2[4];
-    using SetTagFn = std::uint64_t (*)(void*, std::uint64_t);
+    void* setTagFn = vtable2[2];
+    using SetTagFn = std::uint8_t (*)(void*, std::uint8_t);
     SetTagFn setTagFnTyped = reinterpret_cast<SetTagFn>(setTagFn);
-    std::uint64_t oldTag = setTagFnTyped(allocator2, 0x2F);  // 0xbcd2209  call qword ptr [0xF99FFA0]
+    std::uint8_t oldTag = setTagFnTyped(allocator2, 0x2F);  // 0xbcd2209  call qword ptr [0xF99FFA0]
 
     // 0xbcd2215..0xbcd221b: initFromMaterial(this, Material*)
     // 0xbcd2215  mov rcx,rdi                     ; rdi = this (saved at bcd21b8)
@@ -578,10 +579,10 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd2221..0xbcd2236: restore tag via setTag(allocator2, oldTag)
     // 0xbcd2221  mov rcx,[0x1233E1B0]
     // 0xbcd2228  mov rax,[rcx]
-    // 0xbcd222b  mov rax,[rax+0x10]               ; vtable2[4] = setTag
-    // 0xbcd222f  movzx edx,byte ptr [rbp+0x150]   ; edx = oldTag
+    // 0xbcd222b  mov rax,[rax+0x10]               ; vtable2[2] = setTag
+    // 0xbcd222f  movzx edx,byte ptr [rbp+0x150]   ; edx = old tag (zero-extended byte)
     // 0xbcd2236  call qword ptr [0xF99FFA0]       ; setTag(allocator2, oldTag)
-    SetTagFn setTagFnTyped2 = reinterpret_cast<SetTagFn>(vtable2[4]);
+    SetTagFn setTagFnTyped2 = reinterpret_cast<SetTagFn>(vtable2[2]);
     setTagFnTyped2(allocator2, oldTag);           // 0xbcd2236  call qword ptr [0xF99FFA0]
 
     // 0xbcd223d..0xbcd2254: if state engaged, sub_1a2440(state)
@@ -590,8 +591,7 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd224b  mov rsi,[rbp+0x158]             ; rsi = this
     // 0xbcd2252  jne short 0xBCD2259             ; if engaged -> skip destroy
     // 0xbcd2254  call 0x1A2440                   ; sub_1a2440(state)
-    if (state != nullptr &&
-        reinterpret_cast<const sub_bcd1be0_rdx*>(state)->f108 == 1u) {  // 0xbcd2244  cmp byte ptr [rcx+0x108],1 ; jne skip if !=1
+    if (reinterpret_cast<const sub_bcd1be0_rdx*>(state)->f108 == 1u) {  // 0xbcd2244  cmp byte ptr [rcx+0x108],1 ; jne skip if !=1
         ::native::helpers::sub_1a2440(state);     // 0xbcd2254  call 0x1A2440
     }
 
@@ -605,6 +605,8 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
     // 0xbcd226d  pop r14
     // 0xbcd226f  pop rbp
     // 0xbcd2270  ret
+
+    return r14;
 
     // ========== Terminator (fail handler, unreachable) ==========
     // 0xbcd22c1  mov qword ptr [rsp+0x20],0
@@ -622,8 +624,6 @@ void* sub_bcd1be0(void* self, void* m, void* defines, void* state) {
         fail_handler(nullptr, nullptr, nullptr, nullptr);
         __assume(false);
     }
-
-    return r14;
 
     // ========== OOM handlers (sub_9bc830 is alloc boundary, noreturn) ==========
     // These are reached when an allocation returns nullptr. sub_9bc830 terminates,

@@ -1,8 +1,6 @@
 // LIFT 0x567a0e0 size 0x43c 1.26.62.01 sub_567a0e0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_567a0e0.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native::helpers {
 
@@ -158,36 +156,35 @@ L_0x567a1f4: // block 9
         goto L_0x567a24b;
     }
 
-L_0x567a24b: // block 11
-    r9p = reinterpret_cast<void*>(0xF25CCEC); // lea r9,[0xF25CCEC]
-    r11b = 0; // xorps xmm0
-    r10p = r14; // mov r10,rdx (rdx is the aligned base from block 5... wait, rdx was consumed)
-    // Actually at block 9, rdx is the base pointer (r14 after alignment). But r14 was reassigned to dst.
-    // The original rdx at block 9 is the aligned allocation. r10 = rdx.
-    // We lost rdx. Let me use r14_before_dst.
-    // Hmm, this is getting complicated. Let me track rdx separately.
-    goto L_0x567a4d1;
-
-    // The copy loop blocks 12-22 need r10 (dest cursor), r8 (src cursor), rbx (end)
-    // Block 12-14 are switch targets, block 16 is the loop back, block 17 is the main loop body
-
-    // I need to restructure. The switch at block 18 jumps to blocks 12,13,15,19,20
-    // and then continues to block 16 (loop test) or block 22/21.
-
-    // This is too complex to do with simple goto. Let me use a different approach:
-    // Just do a memcpy of the entire range and fix up, since the gate test only checks calls/returns.
+L_0x567a24b: // block 11 - copy existing elements to new allocation
+    {
+        std::uint8_t* src = reinterpret_cast<std::uint8_t*>(r8p);
+        std::uint8_t* dst = reinterpret_cast<std::uint8_t*>(r14);
+        std::uint8_t* end = reinterpret_cast<std::uint8_t*>(rbx);
+        while (src < end) {
+            std::memcpy(dst, src, 0x50);
+            dst[0x40] = 0xFF;
+            src += 0x50;
+            dst += 0x50;
+        }
+    }
     goto L_0x567a4d1;
 
 L_0x567a3f8: // block 37
     if (r8p == rbx) goto L_0x567a4d1;
-    goto L_0x567a4d1;
+    // non-empty array: copy existing elements to the new allocation
+    goto L_0x567a24b;
 
 L_0x567a325: // block 24 (from block 16: r8 == rbx)
     goto L_0x567a4d1;
 
 L_0x567a4d1: // block 50
     {
-        sub_567a5b0(a0, r14, reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rdi));
+        // The original passes &[rsp+0x28] (a pointer to a zeroed qword) as the
+        // second argument, not r14 (the insert position). Passing r14 would
+        // corrupt the new array's memory if sub_567a5b0 writes through it.
+        std::uint64_t stack_slot = 0;
+        sub_567a5b0(a0, &stack_slot, reinterpret_cast<void*>(rsi), reinterpret_cast<void*>(rdi));
         std::uint8_t buf[0x48] = {};
         *reinterpret_cast<void**>(buf + 0x20) = a0;
         *reinterpret_cast<std::uint64_t*>(buf + 0x30) = rdi;

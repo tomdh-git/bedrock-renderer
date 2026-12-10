@@ -2,9 +2,6 @@
 
 #include "sub_bb7b210_chunk2.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 #include "../Lift.h"
 

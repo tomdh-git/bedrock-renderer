@@ -18,10 +18,6 @@
 // MSVC EH state: [rbp+0x228] = -2 (0x668f0b1); byte [rbp+0x227] on throw paths.
 // Two exits: shared epilogue 0x668fbd8 -> 0x668fc01 ret; cache-reset tail jmp 0x668fd4b -> sub_668ef10.
 
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 

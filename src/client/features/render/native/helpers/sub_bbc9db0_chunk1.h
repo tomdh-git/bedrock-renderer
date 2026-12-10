@@ -1,9 +1,6 @@
 // LIFT 0xbbc9db0 size 0x297c 1.26.62.01 sub_bbc9db0 chunk1
 // CHUNK 0xbbc9db0..0xbbcb2ab
 #pragma once
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 // Forward declarations for lifted callees (from native_functions.tsv)
 namespace native {

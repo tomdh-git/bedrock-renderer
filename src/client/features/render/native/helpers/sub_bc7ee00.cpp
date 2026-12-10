@@ -2,14 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc7ee00.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 extern "C" void sub_9d6d0(void*, std::uint64_t, std::uint64_t, const char*);
 extern "C" void sub_bc431b0(void*, void*);

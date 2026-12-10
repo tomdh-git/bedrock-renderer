@@ -1,17 +1,5 @@
 // LIFT 0xe8fc760 size 0x17e8 1.26.62.01 sub_e8fc760
 #define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <atomic>
-#include <map>
-#include <mutex>
-#include <unordered_map>
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <string>
-#include <utility>
-#include <vector>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8fc760.h"

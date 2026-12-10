@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // Layout constants for sub_67eb810 (0x67eb810, size 0x7f1, 1.26.62.01).
 // Offsets and widths come from the instruction operands of [0x67eb810, 0x67ec001).

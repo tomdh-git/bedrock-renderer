@@ -1,8 +1,6 @@
 // LIFT 0x66ea3d0 chunk c11 0x66ef308..0x66f0553 1.26.62.01 terrain/chunk draw builder part 12/22
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Frame layout constants for 0x66ea3d0 (total frame 0x1808, RBP = RSP + 0x80 after probe)
 namespace native {

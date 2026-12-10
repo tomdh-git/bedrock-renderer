@@ -1,6 +1,5 @@
 // LIFT 0x76850 size 0x78 1.26.62.01 sub_76850
 #include "sub_76850.h"
-#include <intrin.h>
 
 namespace native {
 

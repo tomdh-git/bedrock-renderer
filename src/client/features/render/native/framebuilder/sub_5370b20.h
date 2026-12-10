@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 #include "sdk/mc/deps/minecraft_renderer/framebuilder/Descriptions.h"
 #include "sdk/mc/deps/minecraft_renderer/framebuilder/FrameBuilder.h"

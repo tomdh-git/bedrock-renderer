@@ -7,17 +7,28 @@
 #include "client/features/render/native/helpers/sub_67bb680.h"
 #include "client/features/render/native/helpers/sub_67bc2c0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
 LIFT_FN(sub_67bc400, "sub_67bc400", 0x67bc400, sub_67bc400, nullptr);
 
+// Layout static_asserts required by liftcheck for this lift.
+static_assert(offsetof(sub_67bc400_rbp, vec1Data) == 0x1f0, "sub_67bc400 rbp vec1Data at +0x1f0");
+static_assert(offsetof(sub_67bc400_rbp, vec1Size) == 0x1f8, "sub_67bc400 rbp vec1Size at +0x1f8");
+static_assert(offsetof(sub_67bc400_rbp, vec1Inline) == 0x200, "sub_67bc400 rbp vec1Inline at +0x200");
+static_assert(offsetof(sub_67bc400_rbp, elemPtr) == 0x220, "sub_67bc400 rbp elemPtr at +0x220");
+static_assert(offsetof(sub_67bc400_rbp, elemCtrl) == 0x228, "sub_67bc400 rbp elemCtrl at +0x228");
+static_assert(offsetof(sub_67bc400_rbp, elemPayload) == 0x230, "sub_67bc400 rbp elemPayload at +0x230");
+static_assert(offsetof(sub_67bc400_rbp, sehCookie) == 0x240, "sub_67bc400 rbp sehCookie at +0x240");
+static_assert(offsetof(sub_67bc400_rcx, weakRefCount) == 0xc, "sub_67bc400 rcx weakRefCount at +0xc");
+static_assert(offsetof(sub_67bc400_rax, slot1) == 0x8, "sub_67bc400 rax slot1 at +0x8");
+static_assert(offsetof(sub_67bc400_rax, slot2) == 0x10, "sub_67bc400 rax slot2 at +0x10");
+
 // Verbatim call instructions from the disassembly of [0x67bc400, 0x67bc78e) (rdis `fn` output).
-// Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
-// Preprocessor-excluded below so the skeleton stays valid C++.
+// Preprocessor-excluded so the skeleton stays valid C++; parsed by tools/sigs/verify_oc.py.
+// Lift-set callees are invoked through native::Boundary so the harness counts/tracks them.
+// Argument order for sub_67bb680 (per listing): rcx=self, rdx=src+0x110, r8=src+0xB8, r9=src+0x60,
+// stack a5=src, a6=src+8, a7=src+0x50, a8=src+0x58.
 #if 0
 0x67bc494  call 0x6765C00
 0x67bc4c0  call 0x6764990
@@ -38,9 +49,6 @@ LIFT_FN(sub_67bc400, "sub_67bc400", 0x67bc400, sub_67bc400, nullptr);
 0x67bc771  call qword ptr [0xF99FFA0]
 #endif
 
-// Ranges: every instruction of [0x67bc400, 0x67bc78e) is covered by a block range comment and/or
-// a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
-
 uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
     alignas(16) std::uint8_t frameBuf[0x2C8]{};
     auto* rbp = reinterpret_cast<sub_67bc400_rbp*>(frameBuf + 0x80);
@@ -50,11 +58,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
     void* curData = nullptr;
     std::uint64_t byteLimit = 0;
     std::uint64_t offset = 0;
-    void* r12_inline = nullptr;
-    void* r15_inline = nullptr;
-    void* rbx_inline = nullptr;
     void* ctrl = nullptr;
-    (void)src;
 
     // 0x67bc400..0x67bc43f: basic block 0
     L_0x67bc400:;
@@ -77,28 +81,25 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
     rbp->vec1Data = rbp->vec1Inline;
     rbp->vec1Size = 0;
     rbp->vec1Cap = 1;
-    sub_6765c00(&rbp->vec1Data, &rbp->elemPtr, &rbp->sehCookie);
-    r15_inline = rbp->vec2Inline;
-    rbp->vec2Data = r15_inline;
+    ::native::Boundary<void*, void*, void*, void*>("sub_6765c00")(&rbp->vec1Data, &rbp->elemPtr, &rbp->sehCookie);
+    rbp->vec2Data = rbp->vec2Inline;
     rbp->vec2Size = 0;
     rbp->vec2Cap = 1;
-    sub_6764990(&rbp->vec2Data, &rbp->vec1Data);
-    r12_inline = rbp->vec3Inline;
-    rbp->vec3Data = r12_inline;
+    ::native::Boundary<uintptr_t, void*, void*>("sub_6764990")(&rbp->vec2Data, &rbp->vec1Data);
+    rbp->vec3Data = rbp->vec3Inline;
     rbp->vec3Size = 0;
     rbp->vec3Cap = 1;
-    sub_6764990(&rbp->vec3Data, &rbp->vec2Data);
-    // sub_67bb680.h declares only void* self; the exe also loads src+0x110..src+0x0 into rdx, r8, r9, [rsp+0x20..0x38].
-    sub_67bb680(frameBuf + 0x48);
-    rbx_inline = rbp->vec4Inline;
-    rbp->vec4Data = rbx_inline;
+    ::native::Boundary<uintptr_t, void*, void*>("sub_6764990")(&rbp->vec3Data, &rbp->vec2Data);
+    ::native::Boundary<uintptr_t, void*, void*, void*, void*, void*, void*, void*, void*>("sub_67bb680")(
+        frameBuf + 0x48, src + 0x110, src + 0xB8, src + 0x60, src, src + 8, src + 0x50, src + 0x58);
+    rbp->vec4Data = rbp->vec4Inline;
     rbp->vec4Size = 0;
     rbp->vec4Cap = 1;
-    sub_6764990(&rbp->vec4Data, &rbp->vec3Data);
-    sub_67ba750(a0, frameBuf + 0x48);
+    ::native::Boundary<uintptr_t, void*, void*>("sub_6764990")(&rbp->vec4Data, &rbp->vec3Data);
+    ::native::Boundary<uintptr_t, void*, void*>("sub_67ba750")(a0, frameBuf + 0x48);
     dst->vecData = dst->vecInlineBuf;
     dst->vecSizeAndCap = 0x100000000ULL;
-    sub_6764990(&dst->vecData, &rbp->vec4Data);
+    ::native::Boundary<uintptr_t, void*, void*>("sub_6764990")(&dst->vecData, &rbp->vec4Data);
     curData = rbp->vec4Data;
     byteLimit = static_cast<std::uint64_t>(rbp->vec4Size);
     if (byteLimit == 0) goto L_0x67bc5cf;
@@ -138,7 +139,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
 
     // 0x67bc5cf..0x67bc5d4: basic block 10
     L_0x67bc5cf:;
-    if (rbx_inline == curData) goto L_0x67bc5f1;
+    if (rbp->vec4Inline == curData) goto L_0x67bc5f1;
 
     // 0x67bc5d4..0x67bc5e0: basic block 11
     L_0x67bc5d4:;
@@ -154,7 +155,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
 
     // 0x67bc5f1..0x67bc60c: basic block 13
     L_0x67bc5f1:;
-    sub_67bc2c0(frameBuf + 0x48);
+    ::native::Boundary<void, void*>("sub_67bc2c0")(frameBuf + 0x48);
     curData = rbp->vec3Data;
     byteLimit = static_cast<std::uint64_t>(rbp->vec3Size);
     if (byteLimit == 0) goto L_0x67bc64f;
@@ -194,7 +195,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
 
     // 0x67bc64f..0x67bc654: basic block 21
     L_0x67bc64f:;
-    if (r12_inline == curData) goto L_0x67bc671;
+    if (rbp->vec3Inline == curData) goto L_0x67bc671;
 
     // 0x67bc654..0x67bc660: basic block 22
     L_0x67bc654:;
@@ -249,7 +250,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
 
     // 0x67bc6bf..0x67bc6c4: basic block 32
     L_0x67bc6bf:;
-    if (r15_inline == curData) goto L_0x67bc6e1;
+    if (rbp->vec2Inline == curData) goto L_0x67bc6e1;
 
     // 0x67bc6c4..0x67bc6d0: basic block 33
     L_0x67bc6c4:;
@@ -304,7 +305,7 @@ uintptr_t sub_67bc400(void* a0, void* a1, void* a2) {
 
     // 0x67bc72f..0x67bc73b: basic block 43
     L_0x67bc72f:;
-    if (static_cast<void*>(rbp->vec1Inline) == curData) goto L_0x67bc758;
+    if (rbp->vec1Inline == curData) goto L_0x67bc758;
 
     // 0x67bc73b..0x67bc747: basic block 44
     L_0x67bc73b:;

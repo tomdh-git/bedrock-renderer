@@ -8,10 +8,6 @@
 #include "client/features/render/native/helpers/sub_a78940.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstring>
-#include <string>
-#include <intrin.h>
 
 // Boundary callees (docs/data/native_boundary.tsv) and the two CRT thunks that
 // are reached through their IAT slots (library intrinsics, not lift-set members).

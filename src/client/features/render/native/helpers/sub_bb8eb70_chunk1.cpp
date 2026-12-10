@@ -3,9 +3,6 @@
 
 #include "sub_bb8eb70_chunk1.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 

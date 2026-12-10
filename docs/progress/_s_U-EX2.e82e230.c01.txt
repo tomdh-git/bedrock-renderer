@@ -551,6 +551,91 @@ Verbatim calls of the range (also inside `#if 0` in the source):
 
 Chunk range 0xe82fa30..0xe831230 lifted into Chunk_e82e230_c01.cpp/.h.
 
+### ChunkState_e82e230_c01
+
+```cpp
+struct alignas(16) ChunkState_e82e230_c01 {
+    // Integer registers at chunk entry (8 each)
+    uint64_t rcx;  // this (RendererContextD3D12*)
+    uint64_t rdx;  // frame (Frame*)
+    uint64_t rbx;
+    uint64_t rsi;
+    uint64_t rdi;
+    uint64_t r12;
+    uint64_t r13;
+    uint64_t r14;
+    uint64_t r15;
+    uint64_t rbp;                // frame base (stack + 0x80)
+
+    // XMM6/XMM7 (128-bit each) - preserved from c00
+    __m128i xmm6;
+    __m128i xmm7;
+
+    // Resume RVA for branches that leave the chunk (0 = continue in chunk)
+    uint64_t next_rva;
+};
+static_assert(sizeof(ChunkState_e82e230_c01) == 0x80, "ChunkState_e82e230_c01 must be 0x80 bytes");
+static_assert(alignof(ChunkState_e82e230_c01) == 16, "ChunkState_e82e230_c01 must be 16-byte aligned");
+```
+
 ## Reversed source (complete) - unit c01
 
 See src/client/features/render/native/d3d12/Chunk_e82e230_c01.cpp.
+
+### Helper functions for indirect calls
+
+```cpp
+// Indirect call through [0xF99FFA0] = sub_eea6040 (CFG guard)
+void call_f99ffa0(ChunkState_e82e230_c01* state, uint64_t rcx);
+void call_f99ffa0_2arg(ChunkState_e82e230_c01* state, uint64_t rcx, uint64_t rdx);
+
+// Direct callee wrappers
+void call_120e00(ChunkState_e82e230_c01* state, uint64_t rcx, uint64_t r8);
+void call_e818490(ChunkState_e82e230_c01* state, uint64_t rcx, uint32_t r8d);
+void call_eec59f0(ChunkState_e82e230_c01* state, uint64_t rax, uint64_t r9, uint32_t r8d);
+void call_e82d960(ChunkState_e82e230_c01* state, uint16_t r8d, uint64_t rax, uint64_t rdx, uint64_t rcx, uint32_t r9d);
+```
+
+### Control flow labels implemented (disassembly RVAs)
+
+| Label | RVA | Description |
+|-------|-----|-------------|
+| loc_e830006 | 0xe830006 | Tree rebalancing entry |
+| loc_e83014a | 0xe83014a | Tree rotation left |
+| loc_e830184 | 0xe830184 | Tree rotation right |
+| loc_e8301ad | 0xe8301ad | Color flip |
+| loc_e830295 | 0xe830295 | Red-black tree insert fixup |
+| loc_e8302db | 0xe8302db | Tree traversal fallback |
+| loc_e8302e1 | 0xe8302e1 | Parent pointer update |
+| loc_e8302e5 | 0xe8302e5 | Tree walk loop |
+| loc_e8302fb | 0xe8302fb | Root sentinel check |
+| loc_e83033c | 0xe83033c | Left sibling check |
+| loc_e8304ec | 0xe8304ec | Color copy |
+| loc_e8304ef | 0xe8304ef | Root reload |
+| loc_e8304f3 | 0xe8304f3 | Right sibling check |
+| loc_e830519 | 0xe830519 | Left sibling check (alt) |
+| loc_e830572 | 0xe830572 | Root check |
+| loc_e830596 | 0xe830596 | Root reload (alt) |
+| loc_e830603 | 0xe830603 | Right sibling check (alt) |
+| loc_e83064d | 0xe83064d | Left sibling fallback |
+| loc_e830652 | 0xe830652 | Root check (alt) |
+| loc_e830a38 | 0xe830a38 | Bounds check jbe |
+| loc_e830a3a | 0xe830a3a | Array bounds compute |
+| loc_e830a71 | 0xe830a71 | Ring buffer advance |
+| loc_e830a8d | 0xe830a8d | Bounds check loop |
+| loc_e830d5c | 0xe830d5c | Fence wait (first) |
+| loc_e830d70 | 0xe830d70 | Fence wait (second) |
+| loc_e830d91 | 0xe830d91 | Queue index compare |
+| loc_e830db7 | 0xe830db7 | Queue index increment |
+| loc_e830dc9 | 0xe830dc9 | Queue store |
+| loc_e830def | 0xe830def | Command list submit |
+| loc_e830fe0 | 0xe830fe0 | Fence wait (loop 1) |
+| loc_e830ff3 | 0xe830ff3 | Fence wait (loop 2) |
+| loc_e831000 | 0xe831000 | Fence wait (loop 3) |
+| loc_e831048 | 0xe831048 | Fence wait (loop 4) |
+| loc_e8310b0 | 0xe8310b0 | Fence wait (loop 5) |
+| loc_e8310c4 | 0xe8310c4 | Fence wait (loop 6) |
+| loc_e831133 | 0xe831133 | Fence wait (loop 7) |
+| loc_e831188 | 0xe831188 | Accumulator add |
+| loc_e831190 | 0xe831190 | Base offset add |
+| loc_e83119a | 0xe83119a | Draw call dispatch |

@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc35130.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::helpers {
 

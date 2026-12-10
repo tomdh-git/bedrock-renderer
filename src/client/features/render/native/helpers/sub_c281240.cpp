@@ -9,9 +9,6 @@
 using native::helpers::sub_c280a80_rcx;
 using native::helpers::sub_c280a80_rdx;
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

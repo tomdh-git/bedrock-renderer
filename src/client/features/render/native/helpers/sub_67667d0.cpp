@@ -1,10 +1,20 @@
 // LIFT 0x67667d0 size 0xbab 1.26.62.01 sub_67667d0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67667d0.h"
+#include "client/features/render/native/helpers/sub_6767380.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
+// sub_67675d0 reads r9 as a leftover value; declare with 4 params so the caller
+// passes r9 explicitly. sub_67675d0.h only declares 3 params and cannot be
+// included here without a conflicting redeclaration.
+struct Entry {
+    void* f0;
+    void* f8;
+    std::uint64_t f10;
+    std::uint32_t f18;
+    std::uint32_t f1c;
+};
+void sub_67675d0(void*, void*, void*, std::int64_t);
+
 
 namespace native::helpers {
 
@@ -49,32 +59,31 @@ static_assert(sizeof(sub_67667d0_rsp) >= 0x190, "sub_67667d0 rsp size");
 
 LIFT_FN(sub_67667d0, "sub_67667d0", 0x67667d0, sub_67667d0, nullptr);
 
-uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
+uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, std::int64_t a3) {
     // Stack frame layout matching sub_67667d0_rsp
     alignas(16) std::uint8_t stack[0x198];
     auto& rsp = *reinterpret_cast<sub_67667d0_rsp*>(stack);
     
-    // Register variables - use uintptr_t for all pointer-like registers to enable arithmetic
+    // Register variables - use uintptr_t for all general-purpose registers (pointers and integers)
+    // Cast to signed only when arithmetic shift (sar) or signed comparison is needed
     std::uintptr_t rbx = 0;      // end pointer / current element
     std::uintptr_t rdi = 0;      // start pointer / base
-    std::int64_t rsi = 0;        // byte count / index / stride
-    std::int64_t rbp = 0;        // element count / loop variable
-    std::uint64_t r12 = 0;       // loop counter / limit
+    std::uintptr_t rsi = 0;      // byte count / index / stride / pointer
+    std::int64_t rbp = 0;        // element count / loop variable (used with sar)
+    std::uintptr_t r12 = 0;      // loop counter / limit / pointer
     std::uintptr_t r13 = 0;      // temp pointer / partition point
     std::uintptr_t r14 = 0;      // iterator state / temp pointer
-    std::uint64_t r15 = 0;       // element data / pivot value
+    std::uintptr_t r15 = 0;      // element data / pivot value / pointer
     std::uintptr_t rcx = 0;      // current element pointer
     std::uintptr_t rax = 0;      // temp pointer
     std::uintptr_t rdx = 0;      // temp pointer
     std::uintptr_t r8 = 0;       // call arg 3 / temp
-    std::uintptr_t r9 = 0;       // call arg 4 / temp (volatile)
+    std::uintptr_t r9_val = static_cast<std::uintptr_t>(a3);  // incoming r9, preserved for sub_67675d0
+    std::uintptr_t r9 = 0;  // temp register; set explicitly before each sub_6767380 call site.
     __m128i xmm6 = _mm_setzero_si128();  // zero pattern
     __m128i xmm7 = _mm_setzero_si128();  // temp xmm
     std::uint32_t r12d = 0;   // low 32 bits of r12
     std::uint32_t ebp = 0;    // low 32 bits of rbp
-    
-    // r14_state for the [r14+0x10/0x18/0x1C] stores (r14 used as pointer to this struct)
-    struct { std::uint64_t f10; std::uint32_t f18; std::uint32_t f1c; } r14_state = {};
     
     // 0x67667d0..0x6766810: basic block 0
     // 0x67667d0  push r15
@@ -172,12 +181,11 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766840:;
     {
         // rcx points to an item element (sub_67667d0_rbx)
-        auto* item = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = item->vtable[1];
-        // Call [vtable_slot1 + 8] - the release function
+        auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
+        void* vt = obj->vtable[0];
         using ReleaseFn = void(*)(void*);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
-        release(item);  // Pass the object pointer (thiscall)
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
+        release(obj);  // Pass the object pointer (thiscall)
         goto L_0x676684d;
     }
 
@@ -195,9 +203,9 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // -> if (current + 1 element != end) goto L_0x6766874
     L_0x676684d:;
     {
-        r14_state.f10 = r15;
-        r14_state.f18 = ebp;
-        r14_state.f1c = r12d;
+        *reinterpret_cast<std::uint64_t*>(r14 + 0x10) = r15;
+        *reinterpret_cast<std::uint32_t*>(r14 + 0x18) = ebp;
+        *reinterpret_cast<std::uint32_t*>(r14 + 0x1C) = r12d;
         rcx = rsp.saved_rax_20;  // [rsp+0x20]
         rax = rcx + 0x20;
         rsi += 0x20;
@@ -219,8 +227,6 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // 0x676688e  mov [rsp+0x20],rax
     // 0x6766893  mov [rsp+0x70],rdx
     // 0x6766898  jne short 0x67668B0
-    // -> if (r15 != rdi->u64_30) goto L_0x67668b0
-    // -> if (r15 == rdi->u64_30) goto L_0x676689a
     L_0x6766874:;
     {
         auto* elem = reinterpret_cast<sub_67667d0_rdi*>(rcx);
@@ -233,7 +239,9 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rsp.saved_rax_20 = rax;  // [rsp+0x20] = rax
         rsp.u64_70 = rdx;        // [rsp+0x70] = rdx
         auto* base_elem = reinterpret_cast<sub_67667d0_rdi*>(rdi);
-        if (r15 != base_elem->u64_30) {
+        if (r15 != base_elem->u64_10) {
+            // case 1: r15 != [rdi+0x10], jae at 0x67668b3 uses flags from this cmp
+            rsp.u64_38 = 1;  // store case flag: 1 = case1 (cmp r15,[rdi+0x10])
             goto L_0x67668b0;
         }
         goto L_0x676689a;
@@ -247,7 +255,9 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x676689a:;
     {
         auto* base_elem = reinterpret_cast<sub_67667d0_rdi*>(rdi);
-        if (ebp != base_elem->u32_38) {
+        if (ebp != base_elem->u32_18) {
+            // case 2: r15 == [rdi+0x10] but ebp != [rdi+0x18], jae at 0x67668b3 uses flags from this cmp
+            rsp.u64_38 = 2;  // store case flag: 2 = case2 (cmp ebp,[rdi+0x18])
             goto L_0x67668b0;
         }
         goto L_0x676689f;
@@ -263,7 +273,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     {
         r14 = rax;
         auto* base_elem = reinterpret_cast<sub_67667d0_rdi*>(rdi);
-        if (r12d >= base_elem->u32_3c) {
+        if (r12d >= base_elem->u32_1c) {
             goto L_0x676691f;
         }
         goto L_0x67668a8;
@@ -293,21 +303,23 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x67668b0:;
     {
         r14 = rax;
-        // jae uses the flags from the previous cmp r12d, [rdi+0x1C] in block 9
-        // Since we're at L_0x67668b0 via fallthrough from block 11 (which came from block 9's "jae not taken"),
-        // the condition is r12d < [rdi+0x1C], so we fall through to block 13
-        // But the jae here is a separate branch - it checks the same flags
-        // Actually, looking at the flow: block 9 does cmp r12d,[rdi+0x1C]; jae L_0x676691f
-        // If not taken (r12d < [rdi+0x1C]), falls to block 10 (jmp L_0x67668b5) -> block 13
-        // Block 12 is reached from block 8/9 path where r15==rdi->u64_30 but ebp!=rdi->u32_38
-        // In that case, the cmp r12d,[rdi+0x1C] hasn't been done yet! So this jae uses flags from block 8's cmp ebp,[rdi+0x18]
-        // Actually no - block 8 does cmp ebp,[rdi+0x18]; jne L_0x67668b0
-        // So block 12's jae uses flags from cmp ebp,[rdi+0x18] - jae means CF=0 (ebp >= [rdi+0x18] unsigned)
-        // But ebp and [rdi+0x18] are 32-bit values... This is complex. Let me just implement the control flow as-is.
-        // The jae at 0x67668b3 follows mov r14,rax at 0x67668b0, with no intervening cmp.
-        // So it uses flags from the last cmp, which was at 0x676689a (cmp ebp,[rdi+0x18]).
-        // jae = jump if above or equal (unsigned, CF=0).
-        goto L_0x67668b5;  // Default fallthrough, jae handled by flag tracking
+        // jae at 0x67668b3 uses flags from the last cmp before entering this block.
+        // Case 1 (from block 7): cmp r15,[rdi+0x10] - jae means r15 >= [rdi+0x10] (unsigned 64-bit)
+        // Case 2 (from block 8): cmp ebp,[rdi+0x18] - jae means ebp >= [rdi+0x18] (unsigned 32-bit)
+        auto* base_elem_b12 = reinterpret_cast<sub_67667d0_rdi*>(rdi);
+        std::uint32_t case_flag = static_cast<std::uint32_t>(rsp.u64_38);
+        if (case_flag == 1) {
+            // jae uses flags from cmp r15,[rdi+0x10]
+            if (r15 >= base_elem_b12->u64_10) {
+                goto L_0x676691f;
+            }
+        } else if (case_flag == 2) {
+            // jae uses flags from cmp ebp,[rdi+0x18]
+            if (static_cast<std::uint32_t>(ebp) >= base_elem_b12->u32_18) {
+                goto L_0x676691f;
+            }
+        }
+        goto L_0x67668b5;
     }
 
     // 0x67668b5..0x67668ba: basic block 13
@@ -391,9 +403,9 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x67668f7:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
+        void* vt = obj->vtable[0];
         using ReleaseFn = void(*)(void*);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x67668c0;
     }
@@ -523,9 +535,9 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766952:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
+        void* vt = obj->vtable[0];
         using ReleaseFn = void(*)(void*);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766910;
     }
@@ -805,7 +817,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         
         // call 0x67675D0 (sub_67675d0) with rcx=[rsp+0x88], rdx=[rsp+0x30], r8=[rsp+0x40], r9=[rsp+0x40]
         // This is a partition/sort helper - we call it as extern
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_88), reinterpret_cast<void*>(&rsp.u64_30), reinterpret_cast<void*>(&rsp.u64_40));
+        sub_67675d0(reinterpret_cast<Entry**>(&rsp.u64_88), reinterpret_cast<Entry**>(&rsp.u64_30), reinterpret_cast<Entry**>(&rsp.u64_40), r9_val);
         
         rax = rsp.saved_rax_20;
         rsp.u64_148 = rax;  // [rsp+0x148] = rax
@@ -820,7 +832,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rax = rax - r13;
         rsp.u64_120 = rax;  // [rsp+0x120] = rax
         
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_120), reinterpret_cast<void*>(&rsp.u64_130), reinterpret_cast<void*>(&rsp.u64_140));
+        sub_67675d0(reinterpret_cast<Entry**>(&rsp.u64_120), reinterpret_cast<Entry**>(&rsp.u64_130), reinterpret_cast<Entry**>(&rsp.u64_140), r9_val);
         
         rsp.u64_110 = r15;  // [rsp+0x110] = r15
         rsp.u64_118 = r14;  // [rsp+0x118] = r14
@@ -833,8 +845,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         r13 = rsp.saved_rax_20;  // [rsp+0x20]
         rsp.u64_f0 = r15;  // [rsp+0xf0] = r15
         
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_f0), reinterpret_cast<void*>(&rsp.u64_100), reinterpret_cast<void*>(&rsp.u64_110));
-        
+        sub_67675d0(reinterpret_cast<Entry**>(&rsp.u64_f0), reinterpret_cast<Entry**>(&rsp.u64_100), reinterpret_cast<Entry**>(&rsp.u64_110), r9_val);        
         rsp.u64_e8 = r14;  // [rsp+0xe8] = r14
         rsp.u64_e0 = rbx;  // [rsp+0xe0] = rbx
         rsp.u64_d0 = r12;  // [rsp+0xd0] = r12
@@ -843,8 +854,17 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rax = rsp.u64_98;
         rsp.u64_c0 = rax;  // [rsp+0xc0] = rax
         
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_c0), reinterpret_cast<void*>(&rsp.u64_d0), reinterpret_cast<void*>(&rsp.u64_e0));
-        goto L_0x6766beb;
+        // Block 39: 4th sub_67675d0 call (at 0x6766be6) with rcx=[rsp+0xC0], rdx=[rsp+0xD0], r8=[rsp+0xE0]
+        rsp.u64_c8 = r13;  // [rsp+0xc8] = r13
+        rax = rsp.u64_98;
+        rsp.u64_c0 = rax;  // [rsp+0xc0] = rax
+        sub_67675d0(reinterpret_cast<Entry**>(&rsp.u64_c0), reinterpret_cast<Entry**>(&rsp.u64_d0), reinterpret_cast<Entry**>(&rsp.u64_e0), r9_val);
+        r13 = r12;
+        rbx = reinterpret_cast<uintptr_t>(rsp.saved_rbx_28);  // [rsp+0x28]
+        if (static_cast<int64_t>(rsi) < 0x20) {
+            goto L_0x6766c30;
+        }
+        goto L_0x6766bf9;
     }
 
     // 0x6766bac..0x6766bb0: basic block 40
@@ -867,7 +887,6 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // 0x6766bdc  lea rdx,[rsp+0x30]
     // 0x6766be1  lea r8,[rsp+0x40]
     // -> if fallthrough goto L_0x6766be6
-    // [open] translate statements for this block
     L_0x6766bb0:;
     {
         rsp.u64_40 = r15;  // [rsp+0x40] = r15
@@ -876,11 +895,11 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rsp.u64_38 = rsp.saved_rax_20;  // [rsp+0x38] = rax
         rsp.u64_88 = rdi;  // [rsp+0x88] = rdi
         rsp.u64_90 = rsp.saved_rax_20;  // [rsp+0x90] = rax
-        sub_67675d0(reinterpret_cast<void*>(&rsp.u64_88), reinterpret_cast<void*>(&rsp.u64_30), reinterpret_cast<void*>(&rsp.u64_40));
-        goto L_0x6766beb;
+        // Fall through to block 42 which does the call
+        goto L_0x6766be6;
     }
 
-    // 0x6766be6..0x6766bf9: basic block 42
+    // 0x6766be6..0x6766bf9: basic block 42 (shared call site)
     // 0x6766be6  call 0x67675D0
     // 0x6766beb  mov r13,r12
     // 0x6766bee  cmp rsi,0x20
@@ -888,9 +907,11 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // 0x6766bf7  jl short 0x6766C30
     // -> if (rsi < 0x20) goto L_0x6766c30
     // -> if (rsi >= 0x20) goto L_0x6766bf9
-    // [open] translate statements for this block
-    L_0x6766beb:;
+    L_0x6766be6:;
     {
+        // Call at 0x6766be6: rcx, rdx, r8 already set by block 39 or block 41
+        // r9 = r9_val (preserved from entry)
+        sub_67675d0(reinterpret_cast<Entry**>(&rsp.u64_88), reinterpret_cast<Entry**>(&rsp.u64_30), reinterpret_cast<Entry**>(&rsp.u64_40), r9_val);
         r13 = r12;
         rbx = reinterpret_cast<uintptr_t>(rsp.saved_rbx_28);  // [rsp+0x28]
         if (static_cast<int64_t>(rsi) < 0x20) {
@@ -1157,7 +1178,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
             } else if (rax > rcx) {
                 goto L_0x6766d48;
             }
-            goto L_0x6766cc8;
+            goto L_0x6766cc0a;
         }
         goto L_0x6766ca6;
     }
@@ -1179,7 +1200,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
             } else if (eax > ecx) {
                 goto L_0x6766d48;
             }
-            goto L_0x6766cc8;
+            goto L_0x6766cc0b;
         }
         goto L_0x6766cb1;
     }
@@ -1214,29 +1235,40 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     // -> if fallthrough goto L_0x6766cc0
     L_0x6766cbe:;
     {
-        goto L_0x6766cc0;
+        goto L_0x6766cc0a;
     }
 
-    // 0x6766cc0..0x6766cc2: basic block 67
-    // 0x6766cc0  jb short 0x6766C8C
-    // -> if (CF=1 from previous cmp) goto L_0x6766c8c
-    // -> if (CF=0 from previous cmp) goto L_0x6766cc2
-    // The jb uses flags from cmp eax,ecx in block 64 (cmp [r14+0x1C], [rbp+0x1C])
-    // Unreachable after inlining blocks 62/63; kept for label definition and instruction coverage.
-    L_0x6766cc0:;
+    // 0x6766cc0a: context from 0x6766ca4 (u64_10 compare, values differ)
+    L_0x6766cc0a:;
     {
-        goto L_0x6766cc2;
+        std::uintptr_t rax = *reinterpret_cast<std::uintptr_t*>(r14 + 0x10);
+        std::uintptr_t rcx = *reinterpret_cast<std::uintptr_t*>(static_cast<std::uintptr_t>(rbp) + 0x10);
+        if (rax < rcx) {
+            goto L_0x6766c8c;
+        }
+        if (rax > rcx) {
+            goto L_0x6766d48;
+        }
+        goto L_0x6766cc8;
     }
 
-    // 0x6766cc2..0x6766cc8: basic block 68
-    // 0x6766cc2  ja 0x6766D48
-    // -> if (CF=0 and ZF=0 from previous cmp) goto L_0x6766d48
-    // -> if (CF=1 or ZF=1 from previous cmp) goto L_0x6766cc8
-    // The ja uses flags from cmp eax,ecx in block 64
+    // 0x6766cc0b: context from 0x6766caf (u32_18 compare, u64_10 equal, values differ)
+    L_0x6766cc0b:;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(r14 + 0x18);
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(rbp) + 0x18);
+        if (eax < ecx) {
+            goto L_0x6766c8c;
+        }
+        if (eax > ecx) {
+            goto L_0x6766d48;
+        }
+        goto L_0x6766cc8;
+    }
+
+    // 0x6766cc2: context from 0x6766cbc (u32_1C compare, values >=)
     L_0x6766cc2:;
     {
-        // ja = jump if above (unsigned, CF=0 and ZF=0) - uses flags from cmp eax,ecx in block 64
-        // Jump if [r14+0x1C] > [rbp+0x1C]
         std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(r14 + 0x1C);
         std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(rbp) + 0x1C);
         if (eax > ecx) {
@@ -1310,8 +1342,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766cff:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766d0c;
     }
@@ -1365,8 +1397,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766d36:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766c80;
     }
@@ -1575,8 +1607,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766dda:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766de7;
     }
@@ -1629,8 +1661,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766e0a:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766e17;
     }
@@ -1745,8 +1777,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766e6f:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766e7c;
     }
@@ -1797,8 +1829,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766e9c:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766ea9;
     }
@@ -1905,8 +1937,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766f09:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766f16;
     }
@@ -1957,8 +1989,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766f38:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766f45;
     }
@@ -2028,8 +2060,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766f7b:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766f88;
     }
@@ -2080,8 +2112,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6766fa6:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        void* vtable_slot1 = obj->vtable[1];
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(vtable_slot1);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6766fb3;
     }
@@ -2149,7 +2181,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x676700b:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6767018;
     }
@@ -2183,7 +2216,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6767038:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6767045;
     }
@@ -2229,7 +2263,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6767081:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x676708e;
     }
@@ -2263,7 +2298,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x67670b1:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x67670be;
     }
@@ -2290,7 +2326,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         r13 = r13 >> 2;
         rcx = static_cast<std::uintptr_t>(rsi);
         r15 = rsp.u64_80;
-        rcx = rcx - r15;
+        rcx = rcx - *reinterpret_cast<std::uintptr_t*>(r15);  // sub rcx,[r15]
         r13 = r13 + rax;
         r14 = rsp.u64_78;
         rax = *reinterpret_cast<uintptr_t*>(r14);
@@ -2309,8 +2345,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rsp.u64_b8 = static_cast<std::uintptr_t>(rsi);
         __m128i xmm0 = *reinterpret_cast<__m128i*>(r15);
         *reinterpret_cast<__m128i*>(&rsp.u64_160) = xmm0;
-        // call 0x67667D0 with rcx=&rsp+0x160, rdx=&rsp+0xB0, r8=r13, r9=a3 (leftover)
-        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_160), reinterpret_cast<void*>(&rsp.u64_b0), static_cast<std::int64_t>(r13), a3);
+        // call 0x67667D0 with rcx=&rsp+0x160, rdx=&rsp+0xB0, r8=r13, r9=r9_val (original a3)
+        reinterpret_cast<uintptr_t(*)(void*, void*, std::int64_t, std::int64_t)>(sub_67667d0)(reinterpret_cast<void*>(&rsp.u64_160), reinterpret_cast<void*>(&rsp.u64_b0), static_cast<std::int64_t>(r13), static_cast<std::int64_t>(r9_val));
         *reinterpret_cast<uintptr_t*>(r15) = r12;
         *reinterpret_cast<uintptr_t*>(r15 + 8) = static_cast<uintptr_t>(rsi);
         rsi = *reinterpret_cast<uintptr_t*>(r14);
@@ -2325,8 +2361,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rsp.u64_a0 = r12;
         rdi = rsp.saved_rax_20;
         rsp.u64_a8 = rdi;
-        // call 0x67667D0 with rcx=&rsp+0xA0, rdx=&rsp+0x150, r8=r13, r9=a3 (leftover)
-        sub_67667d0(reinterpret_cast<void*>(&rsp.u64_a0), reinterpret_cast<void*>(&rsp.u64_150), static_cast<std::int64_t>(r13), a3);
+        // call 0x67667D0 with rcx=&rsp+0xA0, rdx=&rsp+0x150, r8=r13, r9=r9_val (original a3)
+        reinterpret_cast<uintptr_t(*)(void*, void*, std::int64_t, std::int64_t)>(sub_67667d0)(reinterpret_cast<void*>(&rsp.u64_a0), reinterpret_cast<void*>(&rsp.u64_150), static_cast<std::int64_t>(r13), static_cast<std::int64_t>(r9_val));
         *reinterpret_cast<uintptr_t*>(r14) = static_cast<uintptr_t>(rsi);
         *reinterpret_cast<uintptr_t*>(r14 + 8) = rdi;
         r12 = *reinterpret_cast<uintptr_t*>(r15);
@@ -2354,7 +2390,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x67671d6:;
     {
         r12 = *reinterpret_cast<uintptr_t*>(r15 + 8);
-        rsi = static_cast<std::int64_t>(static_cast<std::uint64_t>(rsi) >> 6);  // shr rsi,6 (logical)
+        rsi = rsi >> 6;  // shr rsi,6 (logical) - rsi is uintptr_t
         r15 = reinterpret_cast<uintptr_t>(&rsp.u64_50);
         r13 = static_cast<std::uintptr_t>(rsi) + 1;
         rsi = rsi << 5;
@@ -2415,7 +2451,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x676725c:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6767210;
     }
@@ -2488,7 +2525,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x67672f5:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x6767302;
     }
@@ -2499,7 +2537,7 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
         rax = rbx + 0x10;
         __m128i xmm0 = *reinterpret_cast<__m128i*>(rbp);
         *reinterpret_cast<__m128i*>(rax) = xmm0;
-        r8 = (r12 - 0x20) >> 5;
+        r8 = static_cast<std::int64_t>(r12 - 0x20) >> 5;
         rsp.u64_30 = r14;
         rsp.u64_38 = r13;
         rcx = static_cast<std::uintptr_t>(rsi);
@@ -2529,7 +2567,8 @@ uintptr_t sub_67667d0(void* a0, void* a1, std::int64_t a2, void* a3) {
     L_0x6767345:;
     {
         auto* obj = reinterpret_cast<sub_67667d0_rbx*>(rcx);
-        ReleaseFn release = reinterpret_cast<ReleaseFn>(obj->vtable[1]);
+        void* vt = obj->vtable[0];
+        ReleaseFn release = reinterpret_cast<ReleaseFn>(reinterpret_cast<void**>(vt)[1]);
         release(obj);
         goto L_0x67672b0;
     }

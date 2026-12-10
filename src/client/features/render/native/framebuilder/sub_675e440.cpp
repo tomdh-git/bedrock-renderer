@@ -11,9 +11,6 @@
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 #include "client/features/render/native/bgfx/sub_bcbf730.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Every call of [0x675e440, 0x675e92c), quoted verbatim from the exe.
 // The `call qword ptr [0xF99FFA0]` lines are the compiler's indirect-call guard: the

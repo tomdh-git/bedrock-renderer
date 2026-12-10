@@ -13,8 +13,6 @@
 //
 // The last instruction that starts inside this chunk is 0x66f7bfe `mov [rbp+0xAF8],r12`; the chunk boundary
 // 0x66f7c00 falls inside that 7-byte instruction, so the step executes the whole store and returns 0x66F7C05.
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

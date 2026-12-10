@@ -10,9 +10,6 @@
 #include "client/features/render/native/helpers/sub_ebdbf10.h"
 #include "client/features/render/native/helpers/sub_ebdbf20.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

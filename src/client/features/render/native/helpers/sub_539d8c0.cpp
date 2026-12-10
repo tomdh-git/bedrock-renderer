@@ -2,8 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_539d8c0.h"
 
-#include <emmintrin.h>
-#include <smmintrin.h>
 
 
 namespace native::helpers {

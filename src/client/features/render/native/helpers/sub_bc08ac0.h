@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 namespace native::helpers {
 #pragma pack(push, 1)
 struct sub_bc08ac0_rdx { std::uint64_t vtable; std::uint8_t pad08[8]; std::uint16_t name_index; std::uint8_t pad12[0x2a]; std::uint16_t key_index; };

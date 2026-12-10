@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 
-#include <xmmintrin.h>
 
 
 namespace native::helpers {

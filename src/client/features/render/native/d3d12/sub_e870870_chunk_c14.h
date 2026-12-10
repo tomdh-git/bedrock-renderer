@@ -11,8 +11,6 @@
 // The frame model below covers [rbp-0x80 .. rbp-0x80+0x480): &frame[0x80+X] aliases [rbp+X],
 // so [rbp+0x340] = frame[0x80+0x340], [rbp-0x10] = frame[0x80-0x10]. [V]
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c14).
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

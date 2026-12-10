@@ -5,8 +5,6 @@
 // (docs/functions/0x666aca0.md section 'Chunk state' (c04)).
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_666aca0_chunk_c04.h"
-#include <cstring>
-#include <intrin.h>
 
 #if 0
 // Verbatim call quotes for liftcheck --range 0x666aca0 0x666ce59 0x666e5ac.

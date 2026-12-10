@@ -1,11 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <type_traits>
-#include <immintrin.h>
-#include <intrin.h>
 
 namespace native::framebuilder {
 

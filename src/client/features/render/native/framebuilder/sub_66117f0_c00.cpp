@@ -2,8 +2,6 @@
 // CHUNK 0x66117f0..0x6612fa6
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66117f0_c00.h"
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

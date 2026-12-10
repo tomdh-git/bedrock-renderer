@@ -10,8 +10,6 @@
 // Exit targets: kNext=0x66f2820 (fall-through to c14), kColdGuard=0x66F82BB,
 // and sub exits 0x66EF7F0 / 0x66F6E3B / 0x66F6E04 / 0x66F6DFD.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 namespace helpers {

@@ -2,8 +2,6 @@
 // CHUNK 0x66ef308..0x66f0553
 
 #include "sub_66ea3d0_c11.h"
-#include <intrin.h>
-#include <cmath>
 
 namespace native {
 

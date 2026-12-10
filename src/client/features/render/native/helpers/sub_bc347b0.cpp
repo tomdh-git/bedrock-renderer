@@ -8,9 +8,6 @@
 #include "client/features/render/native/helpers/sub_5693a80.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Boundary helpers: the testing DLL redirects these extern "C" names.
 extern "C" void* sub_9d6d0(void* a0, std::uint64_t a1, std::uint64_t a2, void* a3);

@@ -1,5 +1,4 @@
 // LIFT 0xbb682b0 size 0x39f 1.26.62.01 sub_bb682b0
-#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb682b0.h"
 

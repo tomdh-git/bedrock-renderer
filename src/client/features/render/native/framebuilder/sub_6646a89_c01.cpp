@@ -2,10 +2,6 @@
 // CHUNK 0x664824b..0x6648f34
 
 #include "sub_6646a89_c01.h"
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 namespace native {
 

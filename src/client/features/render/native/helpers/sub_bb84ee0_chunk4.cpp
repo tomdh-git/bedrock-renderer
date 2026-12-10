@@ -5,8 +5,6 @@
 // (docs/functions/bb84ee0.md section 'Chunk state').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb84ee0_chunk4.h"
-#include <cstring>
-#include <emmintrin.h>
 
 // Verbatim call instructions of [0xbb88a1d, 0xbb893fa), plain lines
 // (two spaces after the address) for tools/sigs/verify_oc.py.

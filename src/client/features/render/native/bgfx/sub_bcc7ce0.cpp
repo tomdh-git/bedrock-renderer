@@ -3,9 +3,6 @@
 #include "client/features/render/native/bgfx/sub_bcc7ce0.h"
 #include "client/features/render/native/helpers/sub_e879eb0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::bgfx {
 

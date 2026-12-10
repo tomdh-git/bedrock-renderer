@@ -1,7 +1,6 @@
 // LIFT 0xe7fd020 size 0x2ea 1.26.62.01 sub_e7fd020
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e7fd020.h"
-#include <immintrin.h>
 
 #if 0
 0xe7fd073  call 0xEBCE390

@@ -1,7 +1,6 @@
 // LIFT 0x56aea80 size 0x113 1.26.62.01 sub_56aea80
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56aea80.h"
-#include <intrin.h>
 
 namespace native::helpers {
 

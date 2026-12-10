@@ -1,8 +1,6 @@
 // LIFT 0x6694660 size 0x35a5 1.26.62.01 Item group visitor
 // CHUNK 0x6695E31..0x6697616
 // Unit U-EX4.6694660.c01 LIFT CHUNK sub_6694660 part 2/3 range 0x6695e31..0x6697616.
-#include <cstdint>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6694660_c01.h"
 

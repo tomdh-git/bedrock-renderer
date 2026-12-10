@@ -1,7 +1,6 @@
 // LIFT 0x55f1450 size 0x4e144 1.26.62.01 VV frame-graph builder (giant)
 // CHUNK 0x5626201..0x56278ed
 #include "client/features/render/native/passes/sub_55f1450_c36.h"
-#include <cstring>
 
 namespace native {
 namespace passes {

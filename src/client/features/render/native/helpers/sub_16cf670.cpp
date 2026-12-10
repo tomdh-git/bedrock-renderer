@@ -1,6 +1,4 @@
 // LIFT 0x16cf670 size 0x2a0 1.26.62.01 sub_16cf670
-#include <cstdint>
-#include <intrin.h>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_16cf670.h"

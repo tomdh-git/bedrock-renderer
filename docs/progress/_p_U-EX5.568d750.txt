@@ -1,7 +1,7 @@
 ONE TASK, DONE FAST: make `python tools/ctx/gate.py 0x568d750` print GATE OK by finishing the three files below, then write the result file. Nothing else.
 Everything you need is in this message; the files already exist on disk and their full content is at the end. Do NOT: list directories, search the repository (ls, dir, rg, find, grep, Get-ChildItem, Select-String), run git, re-read the .h/.cpp/pack/data (inlined below), open docs/ or tools/ files, or look at other units. Do not start with an overview.
-Steps: 1) write the .h, then edit the .cpp 6-8 blocks per call. 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
-A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x568d750`), never notes or a summary: anything else is refused and wastes a turn. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
+Steps: 1) write the .h and .cpp (two write calls in ONE turn). 2) run the gate once. 3) fix only what its one-line output names, rerun. 4) when it prints GATE OK write the result file. If the gate output points at a file or fact you lack, read only that, or run ONE batched rdis query.
+A shell command is ONLY the bare command line (for the gate exactly `python tools/ctx/gate.py 0x568d750`), never notes or a summary: anything else is refused and wastes a turn. The gate can take several minutes: give that shell call a timeout of 600000 and wait for it; never start it in another process or window (Start-Process and start are blocked). Never change anything under tools/ or docs/data/, not even to debug: those are the checks that judge your work. If you are sure a check is wrong, write why in the result file with CLOSES? NO. Do not end your turn before the gate has printed GATE OK and the result file says DONE.
 
 UNIT U-EX5.568d750: lift the function at 0x568d750 of the game exe into C++ ("lift" = C++ that does exactly what the function does: same reads, writes, calls in the same order, same return, exact x64 ABI signature). Your whole context is in this message: do NOT read docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, Lift.h, liftcheck.py or the data/pack files again; they are inlined below. Never ask questions. Reply text between tool calls: at most 2 short lines, no analysis in text.
 
@@ -9,13 +9,15 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
   * src/client/features/render/native/helpers/sub_568d750.cpp  first line `// LIFT ...`, includes, LIFT_FN registry line, every call quoted verbatim as `0xRVA  call ...` inside #if 0, then a BLOCK SKELETON from the control-flow graph: one commented block per basic block with its `// 0xA..0xB` range, its quoted instructions, and the branch conditions already decoded (`-> if ... goto L_0x...`). Each block ends with `__debugbreak(); // [open] NOT LIFTED block N`: replace that line (and the `[open] translate` marker) with the real statements, keep the range comments and labels you still need. A body that still contains __debugbreak is not done.
   * src/client/features/render/native/helpers/sub_568d750.h  typed state structs per dereferenced base register: one field per accessed offset named f<hex>, typed by evidence (width, signedness, float, pointer, vtable slot), padding, offsetof static_asserts, R/W instruction citations (this was checked against accepted headers: offsets and widths match). Renaming fields to meaningful names and fixing a type the code proves otherwise is YOUR decision; never move an offset.
   * docs/functions/568d750.md  dossier skeleton with a ## DECISIONS section.
-These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. This function is too large to write at once (very large outputs are cut off and the work is lost): write the .h with one write call, then fill the .cpp IN PLACE with edit calls, about 6-8 blocks per call, until no __debugbreak is left; never rewrite the whole .cpp. Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
+These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
+ORCHESTRATOR HINT from the last run of this item (follow it):
+This item was ticked before but does not work, so it is open again. The source exists: fix it, do not start over unless it is unusable. What fails: behaviour differs from the game's function (tools/ctx/equiv.py 568d750): call 1 (game+0xbcc1910) argument 2: original 0x203e8000, lift 0x2 (input 3, wide)
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
 
-LOOP (few turns): 1) read nothing; write the .h, then edit the .cpp 6-8 blocks per call. 2) run `python tools/ctx/gate.py 0x568d750`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x568D750.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
+LOOP (few turns): 1) read nothing; write the .h and .cpp (two write calls in ONE turn). 2) run `python tools/ctx/gate.py 0x568d750`: it prints ONE line (GATE OK, or GATE FAIL with the first problems; full log docs/progress/gate/0x568D750.log). 3) fix what it says, rerun, until GATE OK. Few turns are better, but there is NO turn or session limit: size or effort is never a reason to stop or to write CLOSES? NO.
 
 RESULT FILE docs/progress/oc_U-EX5.568d750.md (write it ONCE, as your very last action: a result file that says DONE ends your session, so never write it as a progress note; first line `## NEXT`, then `DONE`): '## FILES' every path you changed; '## LIFTCHECK' the final gate/liftcheck output; '## UNRESOLVED CALL' address + instruction, or 'none'; final line `CLOSES? YES` (only after GATE OK) or `CLOSES? NO <the single blocking fact>`. Never leave a placeholder line like `CLOSES? NO` when the gate is OK.
 
@@ -553,270 +555,246 @@ namespace native::helpers {
 // One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
 // any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
 
-// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rcx (first argument, "view" or "scene" object) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_rcx {
-    void* f0;   // // +0x00: void* R // vtable-call slot(s) slot 0,slot 1  (R/W cited: 0x568d94a:R)
-    std::uint8_t f8;   // // +0x08: std::uint8_t R  (R/W cited: 0x568d787:R)
-    std::uint8_t pad0x09[0x3];   // +0x09..+0x0b padding (no observed access)
-    std::uint8_t fc;   // // +0x0c: std::uint8_t R  (R/W cited: 0x568d7aa:R)
-    std::uint8_t pad0x0d[0x3];   // +0x0d..+0x0f padding (no observed access)
-    std::uint8_t f10;   // // +0x10: std::uint8_t R  (R/W cited: 0x568d7b9:R)
-    std::uint8_t f11;   // // +0x11: std::uint8_t R  (R/W cited: 0x568d7c5:R)
-    std::uint8_t pad0x12[0x2];   // +0x12..+0x13 padding (no observed access)
-    std::uint8_t f14;   // // +0x14: std::uint8_t R  (R/W cited: 0x568d7d5:R)
-    std::uint8_t pad0x15[0x3];   // +0x15..+0x17 padding (no observed access)
-    std::uint8_t f18;   // // +0x18: std::uint8_t R  (R/W cited: 0x568d7e1:R)
-    std::uint8_t pad0x19[0x3];   // +0x19..+0x1b padding (no observed access)
-    std::uint8_t f1c;   // // +0x1c: std::uint8_t R  (R/W cited: 0x568d7f0:R)
-    std::uint8_t pad0x1d[0x2];   // +0x1d..+0x1e padding (no observed access)
-    std::uint8_t f1f;   // // +0x1f: std::uint8_t R  (R/W cited: 0x568d7fc:R)
-    std::uint8_t f20;   // // +0x20: std::uint8_t R  (R/W cited: 0x568d816:R)
-    std::uint8_t pad0x21[0x3];   // +0x21..+0x23 padding (no observed access)
-    std::uint8_t f24;   // // +0x24: std::uint8_t R  (R/W cited: 0x568d822:R)
-    std::uint8_t pad0x25[0x3];   // +0x25..+0x27 padding (no observed access)
-    std::uint8_t f28;   // // +0x28: std::uint8_t R  (R/W cited: 0x568d831:R)
-    std::uint8_t pad0x29[0x3];   // +0x29..+0x2b padding (no observed access)
-    std::uint16_t f2c;   // // +0x2c: std::uint16_t R  (R/W cited: 0x568d797:R, 0x568d92b:R)
-    std::uint8_t pad0x2e[0xe];   // +0x2e..+0x3b padding (no observed access)
-    std::uint8_t f3c;   // // +0x3c: std::uint8_t R  (R/W cited: 0x568d83d:R)
-    std::uint8_t pad0x3d[0x3];   // +0x3d..+0x3f padding (no observed access)
-    std::uint8_t f40;   // // +0x40: std::uint8_t R  (R/W cited: 0x568d857:R)
-    std::uint8_t pad0x41[0xb];   // +0x41..+0x4b padding (no observed access)
-    std::uint8_t f4c;   // // +0x4c: std::uint8_t R  (R/W cited: 0x568d863:R)
-    std::uint8_t pad0x4d[0x3];   // +0x4d..+0x4f padding (no observed access)
-    std::uint8_t f50;   // // +0x50: std::uint8_t R  (R/W cited: 0x568d87b:R)
-    std::uint8_t pad0x51[0xf];   // +0x51..+0x5f padding (no observed access)
-    std::uint8_t f60;   // // +0x60: std::uint8_t R  (R/W cited: 0x568d887:R)
-    std::uint8_t pad0x61[0x3];   // +0x61..+0x63 padding (no observed access)
-    std::uint8_t f64;   // // +0x64: std::uint8_t R  (R/W cited: 0x568d898:R)
-    std::uint8_t pad0x65[0xf];   // +0x65..+0x73 padding (no observed access)
-    std::uint8_t f74;   // // +0x74: std::uint8_t R  (R/W cited: 0x568d8a4:R)
-    std::uint8_t pad0x75[0x3];   // +0x75..+0x77 padding (no observed access)
-    std::uint8_t f78;   // // +0x78: std::uint8_t R  (R/W cited: 0x568d8b5:R)
-    std::uint8_t f79;   // // +0x79: std::uint8_t R  (R/W cited: 0x568d8c1:R)
-    std::uint8_t f7a;   // // +0x7a: std::uint8_t R  (R/W cited: 0x568d8d4:R)
-    std::uint8_t f7b;   // // +0x7b: std::uint8_t R  (R/W cited: 0x568d8e0:R)
-    std::uint8_t f7c;   // // +0x7c: std::uint8_t R  (R/W cited: 0x568d8f3:R)
-    std::uint8_t f7d;   // // +0x7d: std::uint8_t R  (R/W cited: 0x568d8fe:R)
-    std::uint8_t pad0x7e[0x2];   // +0x7e..+0x7f padding (no observed access)
-    std::uint8_t f80;   // // +0x80: std::uint8_t R  (R/W cited: 0x568d77a:R)
-    std::uint8_t pad0x81[0x7];   // +0x81..+0x87 padding (no observed access)
-    void* f88;   // // +0x88: void* R // vtable-call slot(s) slot 17,slot 18,slot 19  (R/W cited: 0x568d94d:R, 0x568d95c:R, 0x568d9db:R, 0x568da1f:R, 0x568da50:R)
-    void* f90;   // // +0x90: void* R  (R/W cited: 0x568da26:R)
-    void* f98;   // // +0x98: void* R // vtable-call slot(s) slot 0  (R/W cited: 0x568da15:R)
+struct ViewState {
+    void* vtable;                    // +0x00: vtable for virtual calls (slots 0,1,17,18,19)
+    uint8_t flags_08;                // +0x08: compared to 1 at entry
+    uint8_t pad0x09[0x3];
+    uint8_t flag_0c;                 // +0x0c: selects data source for field_38
+    uint8_t pad0x0d[0x3];
+    uint8_t flag_10;                 // +0x10: selects data source for field_3c
+    uint8_t flag_11;                 // +0x11: selects data source for field_3c (byte)
+    uint8_t pad0x12[0x2];
+    uint8_t flag_14;                 // +0x14: selects data source for field_40
+    uint8_t pad0x15[0x3];
+    uint8_t flag_18;                 // +0x18: selects data source for field_44
+    uint8_t pad0x19[0x3];
+    uint8_t flag_1c;                 // +0x1c: selects data source for field_48
+    uint8_t pad0x1d[0x2];
+    uint8_t flag_1f;                 // +0x1f: selects data source for field_48 (word+byte)
+    uint8_t flag_20;                 // +0x20: selects data source for field_4c
+    uint8_t pad0x21[0x3];
+    uint8_t flag_24;                 // +0x24: selects data source for field_50
+    uint8_t pad0x25[0x3];
+    uint8_t flag_28;                 // +0x28: selects data source for field_54
+    uint8_t pad0x29[0x3];
+    uint16_t index_2c;               // +0x2c: index into geometry array (multiplied by 0x58)
+    uint8_t pad0x2e[0xe];
+    uint8_t flag_3c;                 // +0x3c: selects data source for field_58
+    uint8_t pad0x3d[0x3];
+    uint8_t flag_40;                 // +0x40: selects data source for field_60/field_68
+    uint8_t pad0x41[0xb];
+    uint8_t flag_4c;                 // +0x4c: selects data source for field_6c
+    uint8_t pad0x4d[0x3];
+    uint8_t flag_50;                 // +0x50: selects data source for field_70
+    uint8_t pad0x51[0xf];
+    uint8_t flag_60;                 // +0x60: selects data source for field_7c
+    uint8_t pad0x61[0x3];
+    uint8_t flag_64;                 // +0x64: selects data source for field_8c
+    uint8_t pad0x65[0xf];
+    uint8_t flag_74;                 // +0x74: selects data source for field_90
+    uint8_t pad0x75[0x3];
+    uint8_t flag_78;                 // +0x78: selects data source for field_94
+    uint8_t flag_79;                 // +0x79: selects data source for field_95
+    uint8_t flag_7a;                 // +0x7a: selects data source for field_96
+    uint8_t flag_7b;                 // +0x7b: selects data source for field_97
+    uint8_t flag_7c;                 // +0x7c: selects data source for field_98
+    uint8_t flag_7d;                 // +0x7d: selects data source for field_99
+    uint8_t pad0x7e[0x2];
+    uint8_t mode_80;                 // +0x80: mode selector (1 = use geometry array path)
+    uint8_t pad0x81[0x7];
+    void* render_vtable;             // +0x88: vtable for render calls (slots 17,18,19)
+    void* field_90;                  // +0x90: passed to submitGeometry
+    void* geometry_vtable;           // +0x98: vtable for geometry (slot 0)
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rdx (second argument, "context" or "frame" object) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_rdx {
-    void* f0;   // // +0x00: void* R  (R/W cited: 0x568d968:R)
-    std::uint64_t f8;   // // +0x08: std::uint64_t R  (R/W cited: 0x568d96b:R, 0x568da2d:R)
-    void* f10;   // // +0x10: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 231  (R/W cited: 0x568d78b:R, 0x568d91f:R)
+struct FrameContext {
+    void* field_00;                  // +0x00: start of geometry array range
+    uint64_t field_08;               // +0x08: end of geometry array range
+    void* render_vtable;             // +0x10: vtable for render calls (slots 0,1,2,231)
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r8 (geometry array element, 0x58 bytes each) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_r8 {
-    void* f0[2];   // // +0x00: void*[2] R // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x568d7b2:R, 0x568d7cd:R, 0x568d7e9:R, 0x568d804:R, 0x568d82a:R, 0x568d845:R, 0x568d873:R, 0x568d88f:R, 0x568d8ac:R, 0x568d8c9:R, 0x568d8e8:R)
-    // // +0x02: std::uint8_t R  (R/W cited: 0x568d80d:R)   [subsumed by earlier field; overlapping access, no separate field]
-    // // +0x04: std::uint64_t[2] R  (R/W cited: 0x568d84d:R)   [subsumed by earlier field; overlapping access, no separate field]
-    // // +0x08: std::uint32_t R  (R/W cited: 0x568d86b:R)   [subsumed by earlier field; overlapping access, no separate field]
-    std::uint8_t pad0x10[0x4];   // +0x10..+0x13 padding to sizeof lower bound
+struct GeometryElement {
+    uint32_t field_00;               // +0x00: -> field_38
+    uint8_t field_04;                // +0x04: -> field_3c
+    uint32_t field_05;               // +0x05: (overlaps) -> field_40
+    uint16_t field_09;               // +0x09: (overlaps) -> field_44 (word)
+    uint8_t field_0b;                // +0x0b: (overlaps) -> field_44 (byte)
+    uint32_t field_0c;               // +0x0c: -> field_48
+    uint64_t field_10[2];            // +0x10: -> field_50 (16 bytes)
+    uint32_t field_20;               // +0x20: -> field_60
+    uint64_t field_24;               // +0x24: -> field_68
+    uint64_t field_2c[2];            // +0x2c: -> field_6c (16 bytes)
+    uint64_t field_3c[2];            // +0x3c: -> field_7c (16 bytes)
+    uint64_t field_4c[2];            // +0x4c: -> field_90 (16 bytes)
+    uint8_t field_5c;                // +0x5c: -> field_94
+    uint8_t field_5d;                // +0x5d: -> field_95
+    uint8_t field_5e;                // +0x5e: -> field_96
+    uint8_t field_5f;                // +0x5f: -> field_97
+    uint8_t field_60;                // +0x60: -> field_98
+    uint8_t field_61;                // +0x61: -> field_99
+    uint8_t pad0x62[0x6];            // padding to 0x68 (but element is 0x58 per imul)
 };
 #pragma pack(pop)
 
-// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r12 (geometry container) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_r12 {
-    std::uint8_t pad0x00[0x630];   // +0x00..+0x62f padding (no observed access)
-    std::uint8_t f630;   // // +0x630: std::uint8_t R  (R/W cited: 0x568da0d:R)
-    std::uint8_t pad0x631[0x137];   // +0x631..+0x767 padding (no observed access)
-    std::uint8_t f768;   // // +0x768: std::uint8_t R  (R/W cited: 0x568d9d3:R)
+struct GeometryContainer {
+    uint8_t pad0x00[0x630];
+    uint8_t stream_index_630;        // +0x630: stream index for submitGeometry
+    uint8_t pad0x631[0x137];
+    void* vertex_streams_768;        // +0x768: vertex streams pointer for bindVertexStreams
 };
 #pragma pack(pop)
 
-// Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r13 (draw item) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_r13 {
-    std::uint8_t pad0x00[0x28];   // +0x00..+0x27 padding (no observed access)
-    std::uint16_t f28;   // // +0x28: std::uint16_t R  (R/W cited: 0x568d9ca:R)
-    std::uint8_t pad0x2a[0x18];   // +0x2a..+0x41 padding (no observed access)
-    std::uint16_t f42;   // // +0x42: std::uint16_t R  (R/W cited: 0x568da00:R)
+struct DrawItem {
+    uint8_t pad0x00[0x28];
+    uint16_t vertex_count_28;        // +0x28: vertex count for bindVertexStreams
+    uint8_t pad0x2a[0x18];
+    uint16_t index_count_42;         // +0x42: index count for submitGeometry
 };
 #pragma pack(pop)
 
-// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register r15 (iterator over draw items) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_r15 {
-    std::uint8_t pad0x00[0x18];   // +0x00..+0x17 padding (no observed access)
-    std::uint8_t f18;   // // +0x18: std::uint8_t R  (R/W cited: 0x568d9b3:R)
+struct DrawItemIterator {
+    uint8_t pad0x00[0x18];
+    uint8_t flags_18;                // +0x18: compared against end marker
 };
 #pragma pack(pop)
 
-// Struct for base register rax (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Struct for base register rax (from frameContext->render_vtable) [proven base]
 #pragma pack(push, 1)
-struct sub_568d750_rax {
-    std::uint64_t f0;   // // +0x00: std::uint64_t R  (R/W cited: 0x568d906:R, 0x568da1c:R)
-    void* f8;   // // +0x08: void* R // vtable-call slot(s) slot 0,slot 17,slot 18,slot 19  (R/W cited: 0x568d78f:R, 0x568d923:R)
-    void* f10;   // // +0x10: void* R // vtable-call slot(s) slot 0,slot 1,slot 2,slot 231  (R/W cited: 0x568d793:R, 0x568d927:R)
-    std::uint8_t pad0x18[0x720];   // +0x18..+0x737 padding (no observed access)
-    void* f738;   // // +0x738: void* R // vtable-call slot(s) slot 0,slot 1,slot 2  (R/W cited: 0x568d79b:R, 0x568d933:R)
+struct RenderVTable {
+    uint64_t field_00;               // +0x00: used for field_98/field_99 load
+    void* vtable_slot0_08;           // +0x08: vtable for geometry array base (slots 0,1,2)
+    void* vtable_slot0_10;           // +0x10: vtable for geometry array base (slots 0,1,2,231)
+    uint8_t pad0x18[0x720];
+    void* geometry_array_738;        // +0x738: pointer to GeometryElement array
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
-// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
-// observed offset and offsetof() matches it. The real object may have compiler-inserted
-// alignment padding, so sizeof is a lower bound, not an exact size. [open] field meanings.
+// Stack frame layout [proven base] - offsets are absolute from RSP
 #pragma pack(push, 1)
-struct sub_568d750_rsp {
-    std::uint8_t pad0x00[0x20];   // +0x00..+0x1f padding (no observed access)
-    std::uint8_t f20;   // // +0x20: std::uint8_t W  (R/W cited: 0x568da38:W)
-    std::uint8_t pad0x21[0x7];   // +0x21..+0x27 padding (no observed access)
-    std::uint32_t f28;   // // +0x28: std::uint32_t W  (R/W cited: 0x568da3d:W)
-    std::uint8_t pad0x2c[0xc];   // +0x2c..+0x37 padding (no observed access)
-    std::uint8_t f38;   // // +0x38: std::uint8_t R/W  (R/W cited: 0x568d7b5:W, 0x568d918:R)
-    std::uint8_t pad0x39[0x3];   // +0x39..+0x3b padding (no observed access)
-    std::uint8_t f3c;   // // +0x3c: std::uint8_t W  (R/W cited: 0x568d7d1:W)
-    std::uint8_t pad0x3d[0x3];   // +0x3d..+0x3f padding (no observed access)
-    std::uint8_t f40;   // // +0x40: std::uint8_t W  (R/W cited: 0x568d7ec:W)
-    std::uint8_t pad0x41[0x3];   // +0x41..+0x43 padding (no observed access)
-    std::uint8_t f44;   // // +0x44: std::uint8_t W  (R/W cited: 0x568d808:W)
-    std::uint8_t pad0x45[0x1];   // +0x45..+0x45 padding (no observed access)
-    std::uint8_t f46;   // // +0x46: std::uint8_t W  (R/W cited: 0x568d812:W)
-    std::uint8_t pad0x47[0x1];   // +0x47..+0x47 padding (no observed access)
-    std::uint8_t f48;   // // +0x48: std::uint8_t W  (R/W cited: 0x568d82d:W)
-    std::uint8_t pad0x49[0x3];   // +0x49..+0x4b padding (no observed access)
-    std::uint8_t f4c;   // // +0x4c: std::uint8_t W  (R/W cited: 0x568d849:W)
-    std::uint8_t pad0x4d[0x3];   // +0x4d..+0x4f padding (no observed access)
-    std::uint64_t f50[2];   // // +0x50: std::uint64_t[2] W  (R/W cited: 0x568d852:W)
-    std::uint8_t f60;   // // +0x60: std::uint8_t W  (R/W cited: 0x568d876:W)
-    std::uint8_t pad0x61[0x7];   // +0x61..+0x67 padding (no observed access)
-    std::uint8_t f68;   // // +0x68: std::uint8_t W  (R/W cited: 0x568d86f:W)
-    std::uint8_t pad0x69[0x3];   // +0x69..+0x6b padding (no observed access)
-    std::uint64_t f6c[2];   // // +0x6c: std::uint64_t[2] W  (R/W cited: 0x568d893:W)
-    std::uint64_t f7c[2];   // // +0x7c: std::uint64_t[2] W  (R/W cited: 0x568d8b0:W)
-    std::uint8_t f8c;   // // +0x8c: std::uint8_t W  (R/W cited: 0x568d8cd:W)
-    std::uint8_t f8d;   // // +0x8d: std::uint8_t W  (R/W cited: 0x568d8ec:W)
-    std::uint8_t f8e;   // // +0x8e: std::uint8_t W  (R/W cited: 0x568d909:W)
-    std::uint8_t pad0x8f[0x1];   // +0x8f..+0x8f padding (no observed access)
-    std::uint8_t f90;   // // +0x90: std::uint8_t R  (R/W cited: 0x568d910:R, 0x568d93a:R)
-    std::uint8_t pad0x91[0x57];   // +0x91..+0xe7 padding (no observed access)
-    void* fe8;   // // +0xe8: void* R/W // vtable-call slot(s) slot 0  (R/W cited: 0x568d772:W, 0x568d974:R, 0x568da78:R)
+struct StackFrame {
+    uint8_t pad0x00[0x38];           // +0x00..0x37
+    uint32_t field_38;               // +0x38: from geometry[0] or view+0x08
+    uint8_t field_3c;                // +0x3c: from geometry[1] or view+0x10
+    uint8_t pad0x3d[0x3];
+    uint32_t field_40;               // +0x40: from geometry[2] or view+0x14
+    uint16_t field_44;               // +0x44: from geometry[3] or view+0x1c (word)
+    uint8_t field_46;                // +0x46: from geometry[3]+2 or view+0x1f (byte)
+    uint8_t pad0x47[0x1];
+    uint32_t field_48;               // +0x48: from geometry[4] or view+0x20
+    uint8_t field_4c;                // +0x4c: from geometry[5] or view+0x28 (immediately after field_48)
+    uint8_t pad0x4d[0x3];
+    uint64_t field_50[2];            // +0x50: from geometry[6] or view+0x40 (16 bytes)
+    uint64_t field_60;               // +0x60: from geometry[6]+8 (qword)
+    uint32_t field_68;               // +0x68: from geometry[7]+8 (dword)
+    uint64_t field_6c[2];            // +0x6c: from geometry[8] or view+0x50 (16 bytes)
+    uint64_t field_7c[2];            // +0x7c: from geometry[9] or view+0x64 (16 bytes)
+    uint8_t field_8c;                // +0x8c: from geometry[10] or view+0x78
+    uint8_t field_8d;                // +0x8d: from geometry[11] or view+0x7a
+    uint8_t field_8e;                // +0x8e: from geometry[12] or view+0x7c
+    uint8_t pad0x8f[0x1];
+    uintptr_t field_90;              // +0x90: pointer (lea rbx,[rsp+0x90])
+    uint8_t pad0x98[0x50];           // +0x98..0xe7
+    uintptr_t cookie_fe8;            // +0xe8: stack cookie
 };
 #pragma pack(pop)
 
-// sizeof lower bound: the largest observed offset plus its width across all structs.
+static_assert(offsetof(ViewState, vtable) == 0x0, "ViewState vtable offset");
+static_assert(offsetof(ViewState, flags_08) == 0x8, "ViewState flags_08 offset");
+static_assert(offsetof(ViewState, flag_0c) == 0xc, "ViewState flag_0c offset");
+static_assert(offsetof(ViewState, flag_10) == 0x10, "ViewState flag_10 offset");
+static_assert(offsetof(ViewState, flag_11) == 0x11, "ViewState flag_11 offset");
+static_assert(offsetof(ViewState, flag_14) == 0x14, "ViewState flag_14 offset");
+static_assert(offsetof(ViewState, flag_18) == 0x18, "ViewState flag_18 offset");
+static_assert(offsetof(ViewState, flag_1c) == 0x1c, "ViewState flag_1c offset");
+static_assert(offsetof(ViewState, flag_1f) == 0x1f, "ViewState flag_1f offset");
+static_assert(offsetof(ViewState, flag_20) == 0x20, "ViewState flag_20 offset");
+static_assert(offsetof(ViewState, flag_24) == 0x24, "ViewState flag_24 offset");
+static_assert(offsetof(ViewState, flag_28) == 0x28, "ViewState flag_28 offset");
+static_assert(offsetof(ViewState, index_2c) == 0x2c, "ViewState index_2c offset");
+static_assert(offsetof(ViewState, flag_3c) == 0x3c, "ViewState flag_3c offset");
+static_assert(offsetof(ViewState, flag_40) == 0x40, "ViewState flag_40 offset");
+static_assert(offsetof(ViewState, flag_4c) == 0x4c, "ViewState flag_4c offset");
+static_assert(offsetof(ViewState, flag_50) == 0x50, "ViewState flag_50 offset");
+static_assert(offsetof(ViewState, flag_60) == 0x60, "ViewState flag_60 offset");
+static_assert(offsetof(ViewState, flag_64) == 0x64, "ViewState flag_64 offset");
+static_assert(offsetof(ViewState, flag_74) == 0x74, "ViewState flag_74 offset");
+static_assert(offsetof(ViewState, flag_78) == 0x78, "ViewState flag_78 offset");
+static_assert(offsetof(ViewState, flag_79) == 0x79, "ViewState flag_79 offset");
+static_assert(offsetof(ViewState, flag_7a) == 0x7a, "ViewState flag_7a offset");
+static_assert(offsetof(ViewState, flag_7b) == 0x7b, "ViewState flag_7b offset");
+static_assert(offsetof(ViewState, flag_7c) == 0x7c, "ViewState flag_7c offset");
+static_assert(offsetof(ViewState, flag_7d) == 0x7d, "ViewState flag_7d offset");
+static_assert(offsetof(ViewState, mode_80) == 0x80, "ViewState mode_80 offset");
+static_assert(offsetof(ViewState, render_vtable) == 0x88, "ViewState render_vtable offset");
+static_assert(offsetof(ViewState, field_90) == 0x90, "ViewState field_90 offset");
+static_assert(offsetof(ViewState, geometry_vtable) == 0x98, "ViewState geometry_vtable offset");
+static_assert(sizeof(ViewState) >= 0xa0, "ViewState sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_rcx, f0) == 0x0, "sub_0x568d750 rcx+0x0 field");
-static_assert(offsetof(sub_568d750_rcx, f8) == 0x8, "sub_0x568d750 rcx+0x8 field");
-static_assert(offsetof(sub_568d750_rcx, fc) == 0xc, "sub_0x568d750 rcx+0xc field");
-static_assert(offsetof(sub_568d750_rcx, f10) == 0x10, "sub_0x568d750 rcx+0x10 field");
-static_assert(offsetof(sub_568d750_rcx, f11) == 0x11, "sub_0x568d750 rcx+0x11 field");
-static_assert(offsetof(sub_568d750_rcx, f14) == 0x14, "sub_0x568d750 rcx+0x14 field");
-static_assert(offsetof(sub_568d750_rcx, f18) == 0x18, "sub_0x568d750 rcx+0x18 field");
-static_assert(offsetof(sub_568d750_rcx, f1c) == 0x1c, "sub_0x568d750 rcx+0x1c field");
-static_assert(offsetof(sub_568d750_rcx, f1f) == 0x1f, "sub_0x568d750 rcx+0x1f field");
-static_assert(offsetof(sub_568d750_rcx, f20) == 0x20, "sub_0x568d750 rcx+0x20 field");
-static_assert(offsetof(sub_568d750_rcx, f24) == 0x24, "sub_0x568d750 rcx+0x24 field");
-static_assert(offsetof(sub_568d750_rcx, f28) == 0x28, "sub_0x568d750 rcx+0x28 field");
-static_assert(offsetof(sub_568d750_rcx, f2c) == 0x2c, "sub_0x568d750 rcx+0x2c field");
-static_assert(offsetof(sub_568d750_rcx, f3c) == 0x3c, "sub_0x568d750 rcx+0x3c field");
-static_assert(offsetof(sub_568d750_rcx, f40) == 0x40, "sub_0x568d750 rcx+0x40 field");
-static_assert(offsetof(sub_568d750_rcx, f4c) == 0x4c, "sub_0x568d750 rcx+0x4c field");
-static_assert(offsetof(sub_568d750_rcx, f50) == 0x50, "sub_0x568d750 rcx+0x50 field");
-static_assert(offsetof(sub_568d750_rcx, f60) == 0x60, "sub_0x568d750 rcx+0x60 field");
-static_assert(offsetof(sub_568d750_rcx, f64) == 0x64, "sub_0x568d750 rcx+0x64 field");
-static_assert(offsetof(sub_568d750_rcx, f74) == 0x74, "sub_0x568d750 rcx+0x74 field");
-static_assert(offsetof(sub_568d750_rcx, f78) == 0x78, "sub_0x568d750 rcx+0x78 field");
-static_assert(offsetof(sub_568d750_rcx, f79) == 0x79, "sub_0x568d750 rcx+0x79 field");
-static_assert(offsetof(sub_568d750_rcx, f7a) == 0x7a, "sub_0x568d750 rcx+0x7a field");
-static_assert(offsetof(sub_568d750_rcx, f7b) == 0x7b, "sub_0x568d750 rcx+0x7b field");
-static_assert(offsetof(sub_568d750_rcx, f7c) == 0x7c, "sub_0x568d750 rcx+0x7c field");
-static_assert(offsetof(sub_568d750_rcx, f7d) == 0x7d, "sub_0x568d750 rcx+0x7d field");
-static_assert(offsetof(sub_568d750_rcx, f80) == 0x80, "sub_0x568d750 rcx+0x80 field");
-static_assert(offsetof(sub_568d750_rcx, f88) == 0x88, "sub_0x568d750 rcx+0x88 field");
-static_assert(offsetof(sub_568d750_rcx, f90) == 0x90, "sub_0x568d750 rcx+0x90 field");
-static_assert(offsetof(sub_568d750_rcx, f98) == 0x98, "sub_0x568d750 rcx+0x98 field");
-static_assert(sizeof(sub_568d750_rcx) >= 0xa0, "sub_0x568d750 rcx sizeof lower bound");
+static_assert(offsetof(FrameContext, field_00) == 0x0, "FrameContext field_00 offset");
+static_assert(offsetof(FrameContext, field_08) == 0x8, "FrameContext field_08 offset");
+static_assert(offsetof(FrameContext, render_vtable) == 0x10, "FrameContext render_vtable offset");
+static_assert(sizeof(FrameContext) >= 0x18, "FrameContext sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_rdx, f0) == 0x0, "sub_0x568d750 rdx+0x0 field");
-static_assert(offsetof(sub_568d750_rdx, f8) == 0x8, "sub_0x568d750 rdx+0x8 field");
-static_assert(offsetof(sub_568d750_rdx, f10) == 0x10, "sub_0x568d750 rdx+0x10 field");
-static_assert(sizeof(sub_568d750_rdx) >= 0x18, "sub_0x568d750 rdx sizeof lower bound");
+static_assert(offsetof(GeometryElement, field_00) == 0x0, "GeometryElement field_00 offset");
+static_assert(sizeof(GeometryElement) >= 0x58, "GeometryElement sizeof lower bound (0x58 per imul)");
 
-static_assert(offsetof(sub_568d750_r8, f0) == 0x0, "sub_0x568d750 r8+0x0 field");
-static_assert(sizeof(sub_568d750_r8) >= 0x14, "sub_0x568d750 r8 sizeof lower bound");
+static_assert(offsetof(GeometryContainer, stream_index_630) == 0x630, "GeometryContainer stream_index_630 offset");
+static_assert(offsetof(GeometryContainer, vertex_streams_768) == 0x768, "GeometryContainer vertex_streams_768 offset");
+static_assert(sizeof(GeometryContainer) >= 0x769, "GeometryContainer sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_r12, f630) == 0x630, "sub_0x568d750 r12+0x630 field");
-static_assert(offsetof(sub_568d750_r12, f768) == 0x768, "sub_0x568d750 r12+0x768 field");
-static_assert(sizeof(sub_568d750_r12) >= 0x769, "sub_0x568d750 r12 sizeof lower bound");
+static_assert(offsetof(DrawItem, vertex_count_28) == 0x28, "DrawItem vertex_count_28 offset");
+static_assert(offsetof(DrawItem, index_count_42) == 0x42, "DrawItem index_count_42 offset");
+static_assert(sizeof(DrawItem) >= 0x44, "DrawItem sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_r13, f28) == 0x28, "sub_0x568d750 r13+0x28 field");
-static_assert(offsetof(sub_568d750_r13, f42) == 0x42, "sub_0x568d750 r13+0x42 field");
-static_assert(sizeof(sub_568d750_r13) >= 0x44, "sub_0x568d750 r13 sizeof lower bound");
+static_assert(offsetof(DrawItemIterator, flags_18) == 0x18, "DrawItemIterator flags_18 offset");
+static_assert(sizeof(DrawItemIterator) >= 0x19, "DrawItemIterator sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_r15, f18) == 0x18, "sub_0x568d750 r15+0x18 field");
-static_assert(sizeof(sub_568d750_r15) >= 0x19, "sub_0x568d750 r15 sizeof lower bound");
+static_assert(offsetof(RenderVTable, field_00) == 0x0, "RenderVTable field_00 offset");
+static_assert(offsetof(RenderVTable, vtable_slot0_08) == 0x8, "RenderVTable vtable_slot0_08 offset");
+static_assert(offsetof(RenderVTable, vtable_slot0_10) == 0x10, "RenderVTable vtable_slot0_10 offset");
+static_assert(offsetof(RenderVTable, geometry_array_738) == 0x738, "RenderVTable geometry_array_738 offset");
+static_assert(sizeof(RenderVTable) >= 0x740, "RenderVTable sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_rax, f0) == 0x0, "sub_0x568d750 rax+0x0 field");
-static_assert(offsetof(sub_568d750_rax, f8) == 0x8, "sub_0x568d750 rax+0x8 field");
-static_assert(offsetof(sub_568d750_rax, f10) == 0x10, "sub_0x568d750 rax+0x10 field");
-static_assert(offsetof(sub_568d750_rax, f738) == 0x738, "sub_0x568d750 rax+0x738 field");
-static_assert(sizeof(sub_568d750_rax) >= 0x740, "sub_0x568d750 rax sizeof lower bound");
+static_assert(offsetof(StackFrame, field_38) == 0x38, "StackFrame field_38 offset");
+static_assert(offsetof(StackFrame, field_3c) == 0x3c, "StackFrame field_3c offset");
+static_assert(offsetof(StackFrame, field_40) == 0x40, "StackFrame field_40 offset");
+static_assert(offsetof(StackFrame, field_44) == 0x44, "StackFrame field_44 offset");
+static_assert(offsetof(StackFrame, field_46) == 0x46, "StackFrame field_46 offset");
+static_assert(offsetof(StackFrame, field_48) == 0x48, "StackFrame field_48 offset");
+static_assert(offsetof(StackFrame, field_4c) == 0x4c, "StackFrame field_4c offset");
+static_assert(offsetof(StackFrame, field_50) == 0x50, "StackFrame field_50 offset");
+static_assert(offsetof(StackFrame, field_60) == 0x60, "StackFrame field_60 offset");
+static_assert(offsetof(StackFrame, field_68) == 0x68, "StackFrame field_68 offset");
+static_assert(offsetof(StackFrame, field_6c) == 0x6c, "StackFrame field_6c offset");
+static_assert(offsetof(StackFrame, field_7c) == 0x7c, "StackFrame field_7c offset");
+static_assert(offsetof(StackFrame, field_8c) == 0x8c, "StackFrame field_8c offset");
+static_assert(offsetof(StackFrame, field_8d) == 0x8d, "StackFrame field_8d offset");
+static_assert(offsetof(StackFrame, field_8e) == 0x8e, "StackFrame field_8e offset");
+static_assert(offsetof(StackFrame, field_90) == 0x90, "StackFrame field_90 offset");
+static_assert(offsetof(StackFrame, cookie_fe8) == 0xe8, "StackFrame cookie_fe8 offset");
+static_assert(sizeof(StackFrame) >= 0xf0, "StackFrame sizeof lower bound");
 
-static_assert(offsetof(sub_568d750_rsp, f20) == 0x20, "sub_0x568d750 rsp+0x20 field");
-static_assert(offsetof(sub_568d750_rsp, f28) == 0x28, "sub_0x568d750 rsp+0x28 field");
-static_assert(offsetof(sub_568d750_rsp, f38) == 0x38, "sub_0x568d750 rsp+0x38 field");
-static_assert(offsetof(sub_568d750_rsp, f3c) == 0x3c, "sub_0x568d750 rsp+0x3c field");
-static_assert(offsetof(sub_568d750_rsp, f40) == 0x40, "sub_0x568d750 rsp+0x40 field");
-static_assert(offsetof(sub_568d750_rsp, f44) == 0x44, "sub_0x568d750 rsp+0x44 field");
-static_assert(offsetof(sub_568d750_rsp, f46) == 0x46, "sub_0x568d750 rsp+0x46 field");
-static_assert(offsetof(sub_568d750_rsp, f48) == 0x48, "sub_0x568d750 rsp+0x48 field");
-static_assert(offsetof(sub_568d750_rsp, f4c) == 0x4c, "sub_0x568d750 rsp+0x4c field");
-static_assert(offsetof(sub_568d750_rsp, f50) == 0x50, "sub_0x568d750 rsp+0x50 field");
-static_assert(offsetof(sub_568d750_rsp, f60) == 0x60, "sub_0x568d750 rsp+0x60 field");
-static_assert(offsetof(sub_568d750_rsp, f68) == 0x68, "sub_0x568d750 rsp+0x68 field");
-static_assert(offsetof(sub_568d750_rsp, f6c) == 0x6c, "sub_0x568d750 rsp+0x6c field");
-static_assert(offsetof(sub_568d750_rsp, f7c) == 0x7c, "sub_0x568d750 rsp+0x7c field");
-static_assert(offsetof(sub_568d750_rsp, f8c) == 0x8c, "sub_0x568d750 rsp+0x8c field");
-static_assert(offsetof(sub_568d750_rsp, f8d) == 0x8d, "sub_0x568d750 rsp+0x8d field");
-static_assert(offsetof(sub_568d750_rsp, f8e) == 0x8e, "sub_0x568d750 rsp+0x8e field");
-static_assert(offsetof(sub_568d750_rsp, f90) == 0x90, "sub_0x568d750 rsp+0x90 field");
-static_assert(offsetof(sub_568d750_rsp, fe8) == 0xe8, "sub_0x568d750 rsp+0xe8 field");
-static_assert(sizeof(sub_568d750_rsp) >= 0xf0, "sub_0x568d750 rsp sizeof lower bound");
+// Boundary function (CRT stack check failure)
+extern "C" void __fastcall sub_e951550(uintptr_t cookie, uintptr_t rsp);
 
-// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
-// derivable from static analysis; the first instructions of the prologue are cited.
-// 0x568d750  push r15; 0x568d752  push r14; 0x568d754  push r13; 0x568d756  push r12
-uintptr_t sub_568d750(void* self);   // [open] signature placeholder (return type, arg types TBD)
+// Signature: first arg in rcx (view), second in rdx (frameContext)
+uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_568d750.cpp (current content on disk) =====
 // LIFT 0x568d750 size 0x339 1.26.62.01 sub_568d750
 #include "client/features/render/native/Lift.h"
@@ -825,6 +803,23 @@ uintptr_t sub_568d750(void* self);   // [open] signature placeholder (return typ
 #include <cstdint>
 #include <cstddef>
 #include <intrin.h>
+
+// Forward declarations for callees (exact signatures from their lifted headers,
+// declared at file scope to avoid header-include linkage conflicts between sibling headers).
+extern "C" void* sub_bcc1910(void* a0, void* a1);
+namespace native {
+    void sub_bcc24f0(void* a0, void* a1, void* a2);
+}
+namespace native::helpers {
+    void sub_bcc3190(void* self);
+    struct sub_bcc2b00_rcx;
+    struct sub_bcc2b00_rdx;
+    std::uintptr_t sub_bcc2b00(sub_bcc2b00_rcx* self, sub_bcc2b00_rdx* a1);
+    struct This_bcc2eb0;
+    struct GeomRef_bcc2eb0;
+    std::uintptr_t sub_bcc2eb0(This_bcc2eb0* self, GeomRef_bcc2eb0* geomRef);
+    std::uintptr_t sub_bcc38e0(void* self, void* rdx, void* r8, void* r9);
+}
 
 namespace native::helpers {
 
@@ -848,7 +843,7 @@ LIFT_FN(sub_568d750, "sub_568d750", 0x568d750, sub_568d750, nullptr);
 // Ranges: every instruction of [0x568d750, 0x568da89) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_568d750(void* self) {
+uintptr_t sub_568d750(ViewState* view, FrameContext* frameContext) {
     // 0x568d750..0x568d787: basic block 0
     // 0x568d750  push r15
     // 0x568d752  push r14
@@ -867,9 +862,16 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d781  jne 0x568D91F
     // -> if *u8(a0+0x80) != 0x1 goto L_0x568d91f
     // -> if *u8(a0+0x80) == 0x1 goto L_0x568d787
-    // [open] translate statements for this block
     L_0x568d750:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    StackFrame sf;
+    sf.cookie_fe8 = ::native::gameData<uintptr_t>(0x1230A0C0) ^ reinterpret_cast<uintptr_t>(&sf);
+
+    void* bcc1910_arg2 = nullptr;
+
+    if (view->mode_80 != 1) {
+        goto L_0x568d91f;
+    }
+    goto L_0x568d787;
 
     // 0x568d787..0x568d91f: basic block 1
     // 0x568d787  lea rdx,[rsi+8]
@@ -971,9 +973,57 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d918  lea rdx,[rsp+0x38]
     // 0x568d91d  jmp short 0x568D942
     // -> if jmp goto L_0x568d942
-    // [open] translate statements for this block
     L_0x568d787:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    {
+        RenderVTable* renderVTable = reinterpret_cast<RenderVTable*>(frameContext->render_vtable);
+        GeometryElement* geometryArray = reinterpret_cast<GeometryElement*>(renderVTable->geometry_array_738);
+        uint32_t index = view->index_2c;
+        GeometryElement* geom = &geometryArray[index];
+
+        auto select_ptr = [&](uint8_t flag, void* geom_field, void* view_field) -> void* {
+            return flag ? view_field : geom_field;
+        };
+
+        sf.field_38 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_0c, &geom->field_00, &view->flags_08));
+        sf.field_3c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_10, reinterpret_cast<uint8_t*>(geom) + 4, &view->flag_10));
+        sf.field_40 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_14, reinterpret_cast<uint8_t*>(geom) + 8, &view->flag_14));
+        {
+            void* src_44 = select_ptr(view->flag_1c, reinterpret_cast<uint8_t*>(geom) + 0xC, &view->flag_1c);
+            sf.field_44 = *reinterpret_cast<uint16_t*>(src_44);
+            sf.field_46 = *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(src_44) + 2);
+        }
+        sf.field_48 = *reinterpret_cast<uint32_t*>(select_ptr(view->flag_20, reinterpret_cast<uint8_t*>(geom) + 0x10, &view->flag_20));
+        sf.field_4c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_24, reinterpret_cast<uint8_t*>(geom) + 0x14, &view->flag_24));
+        {
+            void* src_50 = select_ptr(view->flag_28, reinterpret_cast<uint8_t*>(geom) + 0x18, &view->flag_28);
+            sf.field_50[0] = *reinterpret_cast<uint64_t*>(src_50);
+            sf.field_50[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_50) + 8);
+        }
+        {
+            void* src_60 = select_ptr(view->flag_40, reinterpret_cast<uint8_t*>(geom) + 0x28, &view->flag_40);
+            sf.field_60 = *reinterpret_cast<uint64_t*>(src_60);
+            sf.field_68 = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(src_60) + 8);
+        }
+        {
+            void* src_6c = select_ptr(view->flag_4c, reinterpret_cast<uint8_t*>(geom) + 0x34, &view->flag_4c);
+            sf.field_6c[0] = *reinterpret_cast<uint64_t*>(src_6c);
+            sf.field_6c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_6c) + 8);
+        }
+        {
+            void* src_7c = select_ptr(view->flag_50, reinterpret_cast<uint8_t*>(geom) + 0x44, &view->flag_50);
+            sf.field_7c[0] = *reinterpret_cast<uint64_t*>(src_7c);
+            sf.field_7c[1] = *reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(src_7c) + 8);
+        }
+        sf.field_8c = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_60, reinterpret_cast<uint8_t*>(geom) + 0x54, &view->flag_60));
+        sf.field_8d = *reinterpret_cast<uint8_t*>(select_ptr(view->flag_64, reinterpret_cast<uint8_t*>(geom) + 0x55, &view->flag_64));
+        {
+            void* src_8e = select_ptr(view->flag_7c, reinterpret_cast<uint8_t*>(geom) + 0x56, &view->flag_7c);
+            sf.field_8e = *reinterpret_cast<uint8_t*>(src_8e);
+        }
+
+        bcc1910_arg2 = &sf.field_38;
+    }
+    goto L_0x568d942;
 
     // 0x568d91f..0x568d942: basic block 2
     // 0x568d91f  mov rax,[rdi+0x10]
@@ -983,10 +1033,15 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d92f  imul rdx,rcx,0x58
     // 0x568d933  add rdx,[rax+0x738]
     // 0x568d93a  lea rbx,[rsp+0x90]
-    // -> if fallthrough goto L_0x568d942
-    // [open] translate statements for this block
     L_0x568d91f:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    {
+        RenderVTable* renderVTable = reinterpret_cast<RenderVTable*>(frameContext->render_vtable);
+        GeometryElement* geometryArray = reinterpret_cast<GeometryElement*>(renderVTable->geometry_array_738);
+        uint32_t index = *reinterpret_cast<uint16_t*>(reinterpret_cast<uint8_t*>(renderVTable->vtable_slot0_08) + 0x2C);
+        GeometryElement* geomPtr = &geometryArray[index];
+        bcc1910_arg2 = geomPtr;
+    }
+    // fallthrough to L_0x568d942
 
     // 0x568d942..0x568d974: basic block 3
     // 0x568d942  mov rcx,rbx
@@ -1003,9 +1058,20 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d972  jne short 0x568D9A2
     // -> if *(a1) != *(a1+0x8) goto L_0x568d9a2
     // -> if *(a1) == *(a1+0x8) goto L_0x568d974
-    // [open] translate statements for this block
     L_0x568d942:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    {
+        sub_bcc1910(&sf.field_90, bcc1910_arg2);
+        native::sub_bcc24f0(view->render_vtable, view->vtable, &sf.field_90);
+        sub_bcc3190(view->render_vtable);
+
+        DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
+        DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
+
+        if (current != end) {
+            goto L_0x568d9a2;
+        }
+        goto L_0x568d974;
+    }
 
     // 0x568d974..0x568d98f: basic block 4
     // 0x568d974  mov rax,[rsp+0xE8]
@@ -1013,61 +1079,51 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d97f  mov rcx,[0x1230A0C0]
     // 0x568d986  cmp rcx,rax
     // 0x568d989  jne 0x568DA78
-    // -> if *(&data_1230a0c0) != ? goto L_0x568da78
-    // -> if *(&data_1230a0c0) == ? goto L_0x568d98f
-    // [open] translate statements for this block
     L_0x568d974:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    {
+        uintptr_t saved_cookie = sf.cookie_fe8;
+        uintptr_t check = saved_cookie ^ reinterpret_cast<uintptr_t>(&sf);
+        uintptr_t expected = ::native::gameData<uintptr_t>(0x1230A0C0);
+        if (check != expected) {
+            goto L_0x568da78;
+        }
+    }
 
     // 0x568d98f..0x568d9a2: basic block 5
-    // 0x568d98f  add rsp,0xF0
-    // 0x568d996  pop rbx
-    // 0x568d997  pop rdi
-    // 0x568d998  pop rsi
-    // 0x568d999  pop r12
-    // 0x568d99b  pop r13
-    // 0x568d99d  pop r14
-    // 0x568d99f  pop r15
-    // 0x568d9a1  ret
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x568d98f:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    return 0;
 
     // 0x568d9a2..0x568d9a8: basic block 6
     // 0x568d9a2  add r15,0x18
     // 0x568d9a6  jmp short 0x568D9B9
-    // -> if jmp goto L_0x568d9b9
-    // [open] translate statements for this block
     L_0x568d9a2:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    goto L_0x568d9b9;
 
     // 0x568d9a8..0x568d9b0: basic block 7
     // 0x568d9a8  nop [rax+rax]
-    // -> if fallthrough goto L_0x568d9b0
-    // [open] translate statements for this block
     L_0x568d9a8:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    // fallthrough
 
     // 0x568d9b0..0x568d9b9: basic block 8
     // 0x568d9b0  cmp r15,r14
     // 0x568d9b3  lea r15,[r15+0x18]
     // 0x568d9b7  je short 0x568D974
-    // -> if ? == *(a1+0x8) goto L_0x568d974
-    // -> if ? != *(a1+0x8) goto L_0x568d9b9
-    // [open] translate statements for this block
     L_0x568d9b0:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    goto L_0x568d9b9;
 
     // 0x568d9b9..0x568d9c6: basic block 9
     // 0x568d9b9  mov r13,[r15-0x10]
     // 0x568d9bd  test r13,r13
     // 0x568d9c0  je 0x568DA50
-    // -> if ? == 0 goto L_0x568da50
-    // -> if ? != 0 goto L_0x568d9c6
-    // [open] translate statements for this block
     L_0x568d9b9:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    {
+        DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
+        DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
+        if (!item) {
+            goto L_0x568da50;
+        }
+        goto L_0x568d9c6;
+    }
 
     // 0x568d9c6..0x568d9f1: basic block 10
     // 0x568d9c6  mov r12,[r15-8]
@@ -1078,25 +1134,39 @@ uintptr_t sub_568d750(void* self) {
     // 0x568d9e2  mov rcx,rbx
     // 0x568d9e5  mov rdx,rdi
     // 0x568d9e8  call 0xBCC2B00
-    // 0x568d9ed  test al,al
-    // 0x568d9ef  je short 0x568D9B0
-    // -> if u8(ret@568d9e8) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568d9e8) != 0 goto L_0x568d9f1
-    // [open] translate statements for this block
     L_0x568d9c6:;
-    __debugbreak(); // [open] NOT LIFTED block 10
+    {
+        DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
+        DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
+        GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
+        uint32_t vertexCount = item->vertex_count_28;
+        uintptr_t geomOffset = vertexCount * 0x58;
+        void* geometry = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(geomContainer->vertex_streams_768) + geomOffset);
+        void* renderCtx = view->render_vtable;
+        if (!sub_bcc2b00(reinterpret_cast<sub_bcc2b00_rcx*>(renderCtx), reinterpret_cast<sub_bcc2b00_rdx*>(geometry))) {
+            goto L_0x568d9b0;
+        }
+        goto L_0x568d9f1;
+    }
 
     // 0x568d9f1..0x568da00: basic block 11
     // 0x568d9f1  mov rcx,rbx
     // 0x568d9f4  mov rdx,rdi
     // 0x568d9f7  call 0xBCC2EB0
-    // 0x568d9fc  test al,al
-    // 0x568d9fe  je short 0x568D9B0
-    // -> if u8(ret@568d9f7) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568d9f7) != 0 goto L_0x568da00
-    // [open] translate statements for this block
     L_0x568d9f1:;
-    __debugbreak(); // [open] NOT LIFTED block 11
+    {
+        DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
+        DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
+        GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
+        uint32_t vertexCount = item->vertex_count_28;
+        uintptr_t geomOffset = vertexCount * 0x58;
+        void* geometry = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(geomContainer->vertex_streams_768) + geomOffset);
+        void* renderCtx = view->render_vtable;
+        if (!sub_bcc2eb0(reinterpret_cast<This_bcc2eb0*>(renderCtx), reinterpret_cast<GeomRef_bcc2eb0*>(geometry))) {
+            goto L_0x568d9b0;
+        }
+        goto L_0x568da00;
+    }
 
     // 0x568da00..0x568da4f: basic block 12
     // 0x568da00  movzx eax,word ptr [r13+0x42]
@@ -1113,54 +1183,66 @@ uintptr_t sub_568d750(void* self) {
     // 0x568da38  mov [rsp+0x20],rax
     // 0x568da3d  mov dword ptr [rsp+0x28],0
     // 0x568da45  call 0xBCC38E0
-    // 0x568da4a  jmp 0x568D9B0
-    // -> if jmp goto L_0x568d9b0
-    // [open] translate statements for this block
     L_0x568da00:;
-    __debugbreak(); // [open] NOT LIFTED block 12
+    {
+        DrawItemIterator* current = reinterpret_cast<DrawItemIterator*>(frameContext->field_00);
+        DrawItemIterator* end = reinterpret_cast<DrawItemIterator*>(frameContext->field_08);
+        DrawItem* item = *reinterpret_cast<DrawItem**>(reinterpret_cast<uintptr_t>(current) - 0x10);
+        GeometryContainer* geomContainer = *reinterpret_cast<GeometryContainer**>(reinterpret_cast<uintptr_t>(current) - 0x8);
+        uint16_t indexCount = item->index_count_42;
+        uintptr_t r9val = static_cast<uintptr_t>(indexCount) * 72 + geomContainer->stream_index_630;
+        void* geometryVTablePtr = view->geometry_vtable;
+        void* geometryVTable = *reinterpret_cast<void**>(geometryVTablePtr);
+        void* renderCtx = view->render_vtable;
+        void* field90 = view->field_90;
+        uint16_t r8val = *reinterpret_cast<uint16_t*>(reinterpret_cast<uintptr_t>(field90) + 8);
+        bool isLast = (current != end);
+        sub_bcc38e0(renderCtx, field90, reinterpret_cast<void*>(r8val), reinterpret_cast<void*>(r9val));
+        goto L_0x568d9b0;
+    }
 
     // 0x568da4f..0x568da50: basic block 13
-    // 0x568da4f  nop
-    // -> if fallthrough goto L_0x568da50
-    // [open] translate statements for this block
     L_0x568da4f:;
-    __debugbreak(); // [open] NOT LIFTED block 13
+    // fallthrough
 
     // 0x568da50..0x568da69: basic block 14
     // 0x568da50  mov rdi,[rsi+0x88]
     // 0x568da57  mov rcx,rdi
     // 0x568da5a  xor edx,edx
     // 0x568da5c  call 0xBCC2B00
-    // 0x568da61  test al,al
-    // 0x568da63  je 0x568D9B0
-    // -> if u8(ret@568da5c) == 0 goto L_0x568d9b0
-    // -> if u8(ret@568da5c) != 0 goto L_0x568da69
-    // [open] translate statements for this block
     L_0x568da50:;
-    __debugbreak(); // [open] NOT LIFTED block 14
+    {
+        void* renderCtx = view->render_vtable;
+        if (!sub_bcc2b00(reinterpret_cast<sub_bcc2b00_rcx*>(renderCtx), reinterpret_cast<sub_bcc2b00_rdx*>(nullptr))) {
+            goto L_0x568d9b0;
+        }
+        goto L_0x568da69;
+    }
 
     // 0x568da69..0x568da78: basic block 15
     // 0x568da69  mov rcx,rdi
     // 0x568da6c  xor edx,edx
     // 0x568da6e  call 0xBCC2EB0
-    // 0x568da73  jmp 0x568D9B0
-    // -> if jmp goto L_0x568d9b0
-    // [open] translate statements for this block
     L_0x568da69:;
-    __debugbreak(); // [open] NOT LIFTED block 15
+    {
+        void* renderCtx = view->render_vtable;
+        sub_bcc2eb0(reinterpret_cast<This_bcc2eb0*>(renderCtx), reinterpret_cast<GeomRef_bcc2eb0*>(nullptr));
+        goto L_0x568d9b0;
+    }
 
     // 0x568da78..0x568da89: basic block 16
     // 0x568da78  mov rcx,[rsp+0xE8]
     // 0x568da80  xor rcx,rsp
     // 0x568da83  call 0xE951550
-    // 0x568da88  int3
-    // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0x568da78:;
-    __debugbreak(); // [open] NOT LIFTED block 16
+    {
+        uintptr_t saved_cookie = sf.cookie_fe8;
+        uintptr_t check = saved_cookie ^ reinterpret_cast<uintptr_t>(&sf);
+        sub_e951550(check, reinterpret_cast<uintptr_t>(&sf));
+        __assume(0);
+    }
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
+    return 0;
 }
 
 } // namespace native::helpers
-

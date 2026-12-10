@@ -1,6 +1,5 @@
 // LIFT 0x9bd3c0 size 0x82 1.26.62.01 sub_9bd3c0
 #include "sub_9bd3c0.h"
-#include <intrin.h>
 static_assert(sizeof(void*) == 8, "x64 ABI");
 struct Sub9bd3c0Arg { std::uint32_t value; };
 static_assert(offsetof(Sub9bd3c0Arg, value) == 0, "argument field layout");

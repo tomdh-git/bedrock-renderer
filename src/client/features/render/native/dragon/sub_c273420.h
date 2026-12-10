@@ -1,9 +1,6 @@
 // LIFT 0xc273420 size 0x8a73 1.26.62.01 frame-graph generate/encode
 #pragma once
 #include "client/features/render/native/Lift.h"
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 namespace native::dragon {
 

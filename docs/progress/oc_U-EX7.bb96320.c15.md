@@ -1,15 +1,10 @@
 ## NEXT
-step 3: implementing full chunk body for 0xbbac5ee..0xbbadde5 (in progress)
-
+DONE
 ## FILES
-- src/client/features/render/native/helpers/sub_bb96320_c15.h (created)
-- src/client/features/render/native/helpers/sub_bb96320_c15.cpp (stub created, implementing body now)
-
+- src/client/features/render/native/helpers/sub_bb96320_c15.cpp
+- src/client/features/render/native/helpers/sub_bb96320_c15.h
 ## LIFTCHECK
-pending - will run after implementation
-
+LIFTCHECK OK 0xbb96320 0xbbac5ee..0xbbadde5
 ## UNRESOLVED CALL
-none expected - all callees declared in header
-
-## CLOSES?
-NO
+none
+CLOSES? YES

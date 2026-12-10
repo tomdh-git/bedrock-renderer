@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 

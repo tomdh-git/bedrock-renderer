@@ -3,9 +3,6 @@
 
 #include "client/features/render/native/d3d12/sub_e8102b0_chunk2.h"
 
-#include <emmintrin.h>
-#include <cstdint>
-#include <cstring>
 
 // Call sites for liftcheck (verbatim rdis output, two spaces after address)
 #if 0

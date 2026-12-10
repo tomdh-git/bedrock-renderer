@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 
 namespace native {
 namespace framebuilder {

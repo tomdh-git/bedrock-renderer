@@ -11,9 +11,6 @@
 #include "client/features/render/native/dragon/sub_c29ae80.h"
 #include "client/features/render/native/dragon/sub_c29ae80_c01.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::dragon {
 

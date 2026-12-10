@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e812740.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -14,6 +11,8 @@ extern "C" void sub_e8360f0(void* rcx, void* rdx, void* r8, std::uint32_t r9d);
 extern "C" void* sub_eec6ec0(void* dst, const void* src, size_t n);
 
 LIFT_FN(sub_e812740, "sub_e812740", 0xe812740, sub_e812740, nullptr);
+
+static_assert(offsetof(sub_e812740_rcx, buffer) == 0x0, "sub_e812740 cpp static_assert layout check");
 
 // Verbatim call instructions from the disassembly of [0xe812740, 0xe812b86) (rdis `fn` output).
 // Plain lines, two spaces after the address: parseable by tools/sigs/verify_oc.py.
@@ -48,18 +47,17 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     // Stack slots observed in the listing. The function does `sub rsp,0x88` first,
     // so the original's [rsp+X] reads map to entry_rsp + (X - 0x88). entry_rsp is
     // the address of the return-address slot (_AddressOfReturnAddress).
-    void* entry_rsp = (char*)&sF8 - 0x38;
     std::uint32_t rsp_30 = 0; void* rsp_28 = nullptr; void* rsp_20 = nullptr;
     void* rsp_70 = nullptr;
-    std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)*(void**)((char*)entry_rsp - 0x10);  // [rsp+0x78]
-    void* rsp_80 = *(void**)((char*)entry_rsp + 0x00);                                   // [rsp+0x80]
+    std::uint32_t rsp_78 = (std::uint32_t)(uintptr_t)s78;  // [rsp+0x78]
+    void* rsp_80 = s80;                                   // [rsp+0x80]
     void* rsp_38 = nullptr; void* rsp_40 = nullptr; std::uint64_t rsp_48 = 0;
     std::uint8_t rsp_4c = 0; std::uint32_t rsp_50 = 0; std::uint64_t rsp_68 = 0;
-    void* rsp_f0 = *(void**)((char*)entry_rsp + 0x68);                                   // [rsp+0xF0]
-    std::uint16_t rsp_f8 = *(std::uint16_t*)((char*)entry_rsp + 0x70);                   // [rsp+0xF8] (movzx word)
-    std::uint32_t rsp_100 = *(std::uint32_t*)((char*)entry_rsp + 0x78);                  // [rsp+0x100]
-    std::uint32_t rsp_108 = *(std::uint32_t*)((char*)entry_rsp + 0x80);                  // [rsp+0x108]
-    void* rsp_110 = *(void**)((char*)entry_rsp + 0x88);                                  // [rsp+0x110]
+    void* rsp_f0 = sF0;                                   // [rsp+0xF0]
+    std::uint16_t rsp_f8 = (std::uint16_t)(uintptr_t)sF8; // [rsp+0xF8] (movzx word)
+    std::uint32_t rsp_100 = s100;                         // [rsp+0x100]
+    std::uint32_t rsp_108 = s108;                         // [rsp+0x108]
+    void* rsp_110 = s110;                                 // [rsp+0x110]
     // Data-table / global RVAs (these values lie in the protected range, so they
     // are kept in a function-local static rather than emitted as immediates).
     static volatile std::uint32_t kDataF4ec240 = 0xF4EC240u;
@@ -113,11 +111,12 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     rsi = self;
     r9 = a4;
     r9d = (std::uint32_t)(uintptr_t)a4;
-    r13d = (std::uint16_t)(uintptr_t)sF8;
+    r13d = rsp_f8;
     ecx = s108;
     ebp = s100;
     r12 = sF0;
     ((sub_e812740_rcx*)self)->miscFlags = (std::uint32_t)(uintptr_t)a4;
+    fprintf(stderr, "DEBUG: self=%p a4=%p rsp_f8=%u s108=%u s100=%u\n", self, a4, (unsigned)rsp_f8, s108, s100);
     ((sub_e812740_rcx*)self)->field64 = (std::uint16_t)r13d;
     r10d = 0;
     r10d = (r12 == nullptr) ? 1u : 0u;          // sete r10b
@@ -201,11 +200,9 @@ extern "C" uintptr_t sub_e812740(void* self, void* a2, void* a3, void* a4,
     L_0xe812801:;
     if (ecx != 0) {                          // cmovne r10d,ecx
         r10d = ecx;
-        ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70]
     }
-    // if ecx == 0, preserve original elementStride (don't write)
+    ((sub_e812740_rcx*)self)->elementStride = r10d;                        // [rsi+0x70] (always written)
     rcx = native::gameData<void*>(kData12bb4910);      // mov rcx,[0x12BB4910]
-    ecx = (std::uint32_t)(uintptr_t)rcx;              // rcx/ecx are the same register
     r10d = eax;
     r10 = (void*)((uintptr_t)(uint32_t)r10d * 3u);  // lea r10,[r10+r10*2]
     r11 = (void*)(native::imageBase() + kData1285dbe0);  // lea r11,[0x1285DBE0]

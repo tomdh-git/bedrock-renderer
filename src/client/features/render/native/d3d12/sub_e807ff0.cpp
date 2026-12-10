@@ -2,7 +2,6 @@
 
 #include "sub_e807ff0.h"
 
-#include <cstring>
 
 static_assert(sizeof(native::d3d12::RendererInitParams) == 0x28,
               "RendererInitParams size");

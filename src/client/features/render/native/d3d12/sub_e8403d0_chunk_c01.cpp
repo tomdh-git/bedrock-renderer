@@ -5,10 +5,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e8403d0_chunk_c01.h"
 
-#include <emmintrin.h>
-#include <immintrin.h>
-#include <cmath>
-#include <cstdint>
 
 namespace native {
 namespace d3d12 {

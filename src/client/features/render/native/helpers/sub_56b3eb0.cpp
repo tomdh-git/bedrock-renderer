@@ -5,10 +5,7 @@
 #include "client/features/render/native/helpers/sub_5689800.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 #include "client/features/render/native/helpers/sub_e93b480.h"
-#include <cstdint>
-#include <cstddef>
 #include <cstdlib>`r`n#include <cstring>
-#include <intrin.h>
 extern "C" void sub_75b60();
 namespace native::helpers {
 LIFT_FN(sub_56b3eb0, "sub_56b3eb0", 0x56b3eb0, sub_56b3eb0, nullptr);

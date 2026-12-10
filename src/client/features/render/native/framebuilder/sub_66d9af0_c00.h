@@ -3,8 +3,6 @@
 // LIFT 0x66d9af0 size 0x8bb7 1.26.62.01 batch-actor extractor
 // Chunk 0x66d9af0..0x66db2e1 (part 1/6)
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::framebuilder {
 

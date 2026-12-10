@@ -2,14 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bcaba00.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <cstring>
-#include <string>
-#include <cmath>
-#include <algorithm>
-#include <cstdlib>
 
 extern "C" void* sub_eec6ed0(void*, int, std::size_t);
 extern "C" int sub_eec6eb0(const void*, const void*, std::size_t);

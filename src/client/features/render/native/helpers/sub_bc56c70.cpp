@@ -2,11 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc56c70.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
-#include <cstring>
 
 namespace bc56c70_impl {
 

@@ -2,8 +2,6 @@
 
 // LIFT 0xc26caa0 chunk 0xc26dfb5..0xc26f21a size 0x1265 1.26.62.01 .material.bin async loader (state machine) part 2/2
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in the lift set
 namespace native {

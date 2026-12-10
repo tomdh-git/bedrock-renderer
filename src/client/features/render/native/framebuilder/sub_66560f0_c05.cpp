@@ -4,7 +4,6 @@
 // hashes plus the 0x5668AC0 span initialiser.  Every absolute address is used
 // through imageBase() + RVA; rbp is the rsp+0x80 frame base of 0x66560f0.
 
-#include <cstdint>
 
 #if defined(_MSC_VER)
 #include <intrin.h>

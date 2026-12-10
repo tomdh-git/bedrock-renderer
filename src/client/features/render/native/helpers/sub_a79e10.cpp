@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_a79e10.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
-#include <windows.h>
 
 // Boundary function declarations (called via direct calls in the lifted code)
 // sub_a7aaf0 reads rcx, rdx and r8 (r8 holds a caller-saved leftover value that

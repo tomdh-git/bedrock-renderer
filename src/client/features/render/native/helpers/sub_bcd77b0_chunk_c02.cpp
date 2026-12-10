@@ -1,7 +1,6 @@
 // LIFT 0xbcd77b0 size 0x33b4 1.26.62.01 sub_bcd77b0 chunk c02 (0xbcda2a5..0xbcdab64)
 #include "client/features/render/native/helpers/sub_bcd77b0_chunk_c02.h"
 
-#include <intrin.h>
 
 // Verbatim call instructions from the disassembly of [0xbcda2a5, 0xbcdab64)
 // (rdis `dis 0xbcda2a5`). Plain lines, two spaces after the address, parseable

@@ -7,11 +7,6 @@
 // editor block-volume group.  Live state across chunk boundaries is the full
 // callee-saved register set plus the caller's stack frame below/above RBP.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <atomic>
-#include <emmintrin.h>
 
 namespace native {
 

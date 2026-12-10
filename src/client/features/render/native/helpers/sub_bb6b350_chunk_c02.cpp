@@ -3,8 +3,6 @@
 
 #include "sub_bb6b350_chunk_c02.h"
 
-#include <emmintrin.h>
-#include <cstdint>
 
 // Function pointer types for call [0xF99FFA0] guard replacement.
 // We call the value in RAX directly, never read 0xF99FFA0.

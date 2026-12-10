@@ -10,9 +10,6 @@
 // 0x67b8030..0x67b8e4b is skipped. Bounds-check failures jump to the shared block at
 // 0x67B9B99 (outside this chunk, in part 2/2); that branch is reproduced locally so no path
 // is skipped, and it is marked as the out-of-chunk target.
-#include <intrin.h>
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_67b8030_c00.h"

@@ -2,8 +2,6 @@
 // LIFT 0x674a3a0 size 0x4c66 1.26.62.01 UI text renderer (UI/Text UI/Glint)
 // CHUNK 0x674e000..0x674f006
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace framebuilder {

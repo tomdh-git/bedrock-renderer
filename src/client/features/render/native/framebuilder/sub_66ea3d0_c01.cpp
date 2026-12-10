@@ -2,7 +2,6 @@
 // CHUNK 0x66ea7fb..0x66eb581
 // Unit X4.66ea3d0.c01 -- chunk 2/22 (phase 2: material selection + render state + uniforms).
 // Static inline step function; live state in ChunkState_66ea3d0_c01 (docs/functions/66ea3d0.md section 'Chunk state').
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_66ea3d0_c01.h"
 

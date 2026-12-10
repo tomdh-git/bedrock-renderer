@@ -3,8 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e81ac80.h"
 #include "client/features/render/native/d3d12/sub_e818490.h"
 
-#include <cstdint>
-#include <emmintrin.h>
 
 namespace native {
 namespace {

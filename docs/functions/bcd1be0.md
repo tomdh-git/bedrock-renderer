@@ -91,54 +91,88 @@ Constructs the 0x470-byte MaterialInstance that MaterialLoader::load (0xe86b730)
 // MaterialInstance::MaterialInstance(this rcx, Material* m rdx, const DefineMap* defines r8,
 // const std::optional<StateBlock>* state r9) -> MaterialInstance* (this)
 // Full lift: src/client/features/render/native/helpers/sub_bcd1be0.cpp
+// Every call below appears verbatim in that file inside #if 0.
 MaterialInstance* sub_bcd1be0(MaterialInstance* self, void* m, void* defines,
                               const void* state) {
-    // 0xbcd1be0..0xbcd1c2b: prologue; zero this+0x0/0x10; instance id =
-    // atomic fetch_add on the global counter at 0x12AE2914 (0xbcd1c20
-    // `lock xadd [0x12AE2914],eax`).
-    self->f0[0] = 0; self->f0[1] = 0;
-    self->f10 = 0;
-    self->f18 = atomic_fetch_add_explicit(&gCounter, 1, memory_order_seq_cst); // 0xbcd1c20
-    // 0xbcd1c2b..0xbcd1c4c: rbx = &this+0x20 (state block); flag = 0; test
-    // state engaged byte at state+0x108 (0xbcd1c3d `cmp byte ptr [r9+0x108],1`).
+    // 0xbcd1be0..0xbcd1c2b: prologue (5 pushes, sub rsp,0x200, lea rbp,[rsp+0x80]);
+    // zero this+0x0/0x10; instance id = lock xadd [0x12AE2914],eax then this+0x18 = old.
+    self->f0[0] = 0; self->f0[1] = 0;                 // 0xbcd1c10 movups [rcx],xmm0
+    self->f10 = 0;                                    // 0xbcd1c13 mov [rcx+0x10],0
+    self->f18 = atomic_fetch_add_explicit(&gCounter, 1, memory_order_seq_cst); // 0xbcd1c20 lock xadd
+    // 0xbcd1c2b..0xbcd1c93: rbx = &this+0x20 (state block); tempConstructed = false;
+    // the engaged byte state+0x108 is read without a null test (0xbcd1c3d cmp byte ptr [r9+0x108],1);
+    // 0xbcd1c4c jne -> default path.
     bool tempConstructed = false;
     std::uint8_t tempBuf[0x80];
-    if (state != nullptr && ((const std::uint8_t*)state)[0x108] == 1u) { // 0xbcd1c4c jne -> default path
-        // 0xbcd1c4e..0xbcd1c6f: sub_bcd3640(temp, state); sub_bcd3640(&this->state, temp);
+    if (((const std::uint8_t*)state)[0x108] == 1u) {
+        // 0xbcd1c4e..0xbcd1c6f: sub_bcd3640(temp, state); flag = 1; sub_bcd3640(&this->state, temp);
         sub_bcd3640(tempBuf, (void*)state);                 // 0xbcd1c55 call 0xBCD3640
         tempConstructed = true;
         sub_bcd3640(self->state, tempBuf);                  // 0xbcd1c69 call 0xBCD3640
     } else {
-        // 0xbcd1c71..0xbcd1c79: sub_66042b0(self->state) default-constructs state.
+        // 0xbcd1c71..0xbcd1c79: sub_66042b0(&this->state) default-constructs the state block.
         sub_66042b0(self->state);                           // 0xbcd1c74 call 0x66042B0
     }
-    // 0xbcd1c7a..0xbcd1c93: destroy temp if built (0xbcd1c8e call 0x1A2440).
+    // 0xbcd1c7a..0xbcd1c93: destroy the temp copy when built.
     if (tempConstructed) sub_1a2440(tempBuf);               // 0xbcd1c8e call 0x1A2440
-    // 0xbcd1c93..0xbcd1cef: this+0x128 small-string = empty SSO (buf zeroed,
-    // size 0, cap 0xF); this+0x168/0x170/0x178/0x188 zeroed.
-    // 0xbcd1cf6..0xbcd1d09: allocator global 0x1233E1A8, vtable slot 1 = allocate,
-    // 0xbcd1d09 `call qword ptr [0xF99FFA0]` size 0x18 (make_shared block).
+    // 0xbcd1c93..0xbcd1cef: this+0x128 std::string = empty SSO (16 buf bytes zeroed,
+    // size +0x138 = 0, cap +0x140 = 0xF); +0x168 byte 0, +0x170 qword 0,
+    // +0x178 16 bytes 0, +0x188 byte 0.
+    // 0xbcd1cf6..0xbcd1d57: allocator global 0x1233E1A8 -> vtable[1](obj, 0x18);
+    // 0xbcd1d09 call qword ptr [0xF99FFA0]; null result -> 0x9BC830(size) fail-fast.
+    // block+8 = 0x100000001 (0xbcd1d3b), block+0 = imageBase+0xEFCC490 (0xbcd1d3f/0xbcd1d46),
+    // this+0x190 = block+0x10, this+0x198 = block (0xbcd1d50/0xbcd1d57).
     void* block = alloc_retry(0x18);
-    // 0xbcd1d3b..0xbcd1d6f: block+8 = 0x100000001, block+0 = vtable 0xEFCC490,
-    // lock inc [rbx+8] (0xbcd1d6f); shared_ptr: this+0x190 = block+0x10, this+0x198 = block.
-    // 0xbcd1d6f..0xbcd1da7: lock inc refcount again; sub_67bfa60(&this+0x1A0,
-    // {this+0x190,this+0x198}, 0x40, 0, 0) (0xbcd1da7 call 0x67BFA60).
-    // 0xbcd1dfb: sub_a1c40(&this+0x250, &zero) (call 0xA1C40).
-    // 0xbcd1e3a: sub_aa710(&this+0x2A8, defines) (call 0xAA710).
-    // 0xbcd1ea2: sub_bcd55a0(&this+0x328, &zero) (call 0xBCD55A0).
-    // 0xbcd1ed1/0xbcd1f5d/0xbcd2046/0xbcd20d2: allocate 0x20/0x80/0x30/0x80 via
-    // 0xbcd1d09-style guard calls for unordered_map sentinels and buckets.
-    // 0xbcd21bb: sub_bcd5770(&this+0x3E8, &zero) dependency map (call 0xBCD5770).
-    // 0xbcd2209: setTag(allocator 0x1233E1B0, 0x2F) via vtable slot 4
-    // (0xbcd2209 call qword ptr [0xF99FFA0]); save old tag.
-    // 0xbcd221b: initFromMaterial(this, m) (call 0xBCC7F20).
-    // 0xbcd2236: setTag(allocator, oldTag) (call qword ptr [0xF99FFA0]).
-    // 0xbcd2254: if engaged, sub_1a2440(state) (call 0x1A2440).
-    // Return this (0xbcd2259 mov rax,rsi / 0xbcd2270 ret).
+    // 0xbcd1d5e..0xbcd1da7: lock inc dword [block+8] (0xbcd1d6f); stack pair
+    // {this+0x190, this+0x198}; 5th stack arg 0 (0xbcd1d8f [rsp+0x20]=0);
+    // sub_67bfa60(&this+0x1A0, pair, 0x40, 0, 0) (0xbcd1da7).
+    // 0xbcd1ddc..0xbcd1dfb: sub_a1c40(&this+0x250, &zero) (call 0xA1C40).
+    // 0xbcd1e00..0xbcd1e3a: +0x238 16 bytes 0, +0x248 qword 0;
+    // sub_aa710(&this+0x2A8, defines) (call 0xAA710).
+    // 0xbcd1e3f..0xbcd1ea2: +0x290 16 bytes 0, +0x2A0 qword 0;
+    // sub_bcd55a0(&this+0x328, &zero) (call 0xBCD55A0).
+    //
+    // unordered_map #1 at +0x368 (max_load_factor +0x368 = 1.0f, list +0x370,
+    // buckets +0x380, end +0x390, mask +0x398, count +0x3A0):
+    // 0xbcd1ea7..0xbcd1eb6: +0x368 dword 0; [this+0x370] 16 bytes 0 (f370,f378);
+    // 0xbcd1ebe..0xbcd1ed1: allocate 0x20 sentinel (guard call); null -> 0x9BC830(0x20);
+    // 0xbcd1ef9/0xbcd1efc: sentinel->self = sentinel->next = sentinel;
+    // 0xbcd1f00: +0x370 = sentinel; 0xbcd1f18: +0x380/+0x388 = 0;
+    // 0xbcd1f1f/0xbcd1f2a/0xbcd1f35: +0x390=0, +0x398=7, +0x3A0=8;
+    // 0xbcd1f40: +0x368 = 0x3F800000.
+    // 0xbcd1f4a..0xbcd1faf: allocate 0x80 buckets (guard call); null -> 0x9BC830(0x80);
+    // 0xbcd1f77..0xbcd1faf: MSVC free of the old bucket span: p=+0x380, q=+0x390,
+    // size=q-p; size==0 skips (0xbcd1f88); size<0x1000 frees (p,size) at 0xbcd1faf;
+    // otherwise h=*(u64*)(p-8), (p-8)-h>=0x20 -> fail handler, else free(h,size+0x27).
+    // 0xbcd1fb4..0xbcd2019: +0x380 = buckets, +0x388/+0x390 = buckets+0x80,
+    // 16 bucket qwords = sentinel; 0xbcd201d: +0x3A8 dword 0.
+    //
+    // unordered_map #2 at +0x3A8 (same shape; list +0x3B0, buckets +0x3C0,
+    // end +0x3D0, mask +0x3D8, count +0x3E0):
+    // 0xbcd2028..0xbcd2046: +0x3B0/+0x3B8 = 0; allocate 0x30 sentinel (guard call);
+    // null -> 0x9BC830(0x30); 0xbcd206e/0xbcd2071 sentinel->self/next = sentinel;
+    // +0x3B0 = sentinel; +0x3C0/+0x3C8 = 0; +0x3D0=0, +0x3D8=7, +0x3E0=8;
+    // +0x3A8 = 0x3F800000.
+    // 0xbcd20bf..0xbcd2124: allocate 0x80 buckets (guard call); null -> 0x9BC830(0x80);
+    // 0xbcd20ec..0xbcd2124: same MSVC free shape on (p=+0x3C0, q=+0x3D0),
+    // free(p,size) or free(h,size+0x27) at 0xbcd2124.
+    // 0xbcd2129..0xbcd218e: +0x3C0 = buckets2, +0x3C8/+0x3D0 = buckets2+0x80,
+    // 16 bucket qwords = sentinel2.
+    // 0xbcd2192..0xbcd21bb: sub_bcd5770(&this+0x3E8, &zero) (call 0xBCD5770).
+    // 0xbcd21c1..0xbcd21ee: +0x428,+0x438,+0x448,+0x458 16 bytes 0 each; +0x468 qword 0.
+    // 0xbcd21f9..0xbcd220f: allocator 0x1233E1B0 -> vtable slot 2 ([rax+0x10]) setTag,
+    // passed dl=0x2F; 0xbcd2209 call qword ptr [0xF99FFA0]; result al saved at [rbp+0x150].
+    // 0xbcd2215..0xbcd221b: sub_bcc7f20(this, m) initFromMaterial (call 0xBCC7F20).
+    // 0xbcd2221..0xbcd2236: same vtable slot 2 setTag(allocator, movzx edx,[rbp+0x150]).
+    // 0xbcd223d..0xbcd2254: state+0x108 == 1 -> sub_1a2440(state) (call 0x1A2440).
+    // 0xbcd2259..0xbcd2270: return this (mov rax,rsi; epilogue).
     return self;
 }
 ```
 
 ### Verification
 
-Static, instruction-complete for the constructor; 0xbcc7f20 and the member constructors not read. Status D2.
+Static, instruction-complete for the constructor. The lift's behaviour was checked by
+`tools/ctx/equiv.py` on guided input (3 inputs, coverage 86%) with no difference, then
+`tools/ctx/gate.py 0xbcd1be0` printed `GATE OK` and `tools/sigs/liftcheck.py 0xbcd1be0`
+printed `LIFTCHECK OK`. Status D2 (static lift; live verification is the milestone gate).

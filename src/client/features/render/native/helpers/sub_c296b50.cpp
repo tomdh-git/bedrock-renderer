@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c296b50.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <cstdlib>
-#include <intrin.h>
 
 // Game functions and CRT thunks referenced by the disassembly, addressed by their
 // first-byte rva (the testing host maps each symbol to the running image).

@@ -4,8 +4,6 @@
 // value carried in from chunk c01) and writes no memory; the call's return value is dead. The state
 // struct carries the ABI live-ins that cross the chunk boundary unchanged plus the call argument.
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace d3d12 {

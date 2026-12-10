@@ -2,7 +2,6 @@
 // CHUNK 0xbb84ee0..0xbb86653
 
 #include "sub_bb84ee0_chunk1.h"
-#include <cstring>
 
 namespace native {
 namespace helpers {

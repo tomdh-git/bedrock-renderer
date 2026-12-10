@@ -7,9 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 #include "client/features/render/native/bgfx/sub_bc385e0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Boundary functions outside the lift set, provided by the testing DLL.
 extern "C" void* sub_9bc830(std::size_t size);

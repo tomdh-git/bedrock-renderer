@@ -3,8 +3,6 @@
 // LIFT 0xe870870 chunk c05 0xe872101..0xe87211a
 // Material::parseBody loop header: zero args and call through data slot 0xF9A8C78
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

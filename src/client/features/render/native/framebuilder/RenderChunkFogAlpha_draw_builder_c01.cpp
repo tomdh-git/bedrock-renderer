@@ -7,7 +7,6 @@
 // instruction range; out-of-chunk jumps return the target RVA.
 #include "RenderChunkFogAlpha_draw_builder_c01.h"
 
-#include <atomic>
 
 #include "client/features/render/native/Lift.h"
 

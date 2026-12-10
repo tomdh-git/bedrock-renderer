@@ -2,8 +2,6 @@
 // CHUNK 0xe8735bd..0xe8735ea
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

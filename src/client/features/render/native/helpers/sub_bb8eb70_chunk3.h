@@ -3,8 +3,6 @@
 // LIFT 0xbb8eb70 size 0x2d68 1.26.62.01 sub_bb8eb70_chunk3
 // CHUNK 0xbb90a47..0xbb918d8
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declarations for callees in the lift set
 namespace native {

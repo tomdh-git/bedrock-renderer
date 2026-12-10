@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // Chunk state for sub_67762e0 (RenderChunkFogAlpha draw-builder), chunk 4.
 // Range 0x677c1fa..0x677d9db. Same frame layout as chunk 2 (rbp is frame base with 0x978 bytes).

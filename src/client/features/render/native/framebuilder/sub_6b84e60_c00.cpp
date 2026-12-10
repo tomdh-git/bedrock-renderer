@@ -2,7 +2,6 @@
 // CHUNK 0x6b84e60..0x6b85cb8
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6b84e60_c00.h"
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

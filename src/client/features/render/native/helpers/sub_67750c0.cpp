@@ -1,8 +1,6 @@
 // LIFT 0x67750c0 size 0x2d4 1.26.62.01 sub_67750c0
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_67750c0.h"
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 extern "C" void sub_e869ff0(void*, const void*);

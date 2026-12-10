@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_6add4f0.h"
 #include "client/features/render/native/helpers/sub_130ee0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" {
 void sub_75740();

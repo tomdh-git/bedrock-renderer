@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_663c280.h"
 #include "client/features/render/native/helpers/sub_663bf40.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <emmintrin.h>
 
 extern "C" uintptr_t sub_e935700(void* rcx, uintptr_t rdx, void* r8, void* r9);
 extern "C" uintptr_t sub_9bc830(uint32_t size);

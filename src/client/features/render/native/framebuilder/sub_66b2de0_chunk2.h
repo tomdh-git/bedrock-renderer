@@ -3,8 +3,6 @@
 // LIFT 0x66b2de0 size 0x47bc 1.26.62.01 sub_66b2de0
 // CHUNK 0x66b3b7a..0x66b4855 first_switch_dispatch
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::framebuilder::sub_66b2de0 {
 

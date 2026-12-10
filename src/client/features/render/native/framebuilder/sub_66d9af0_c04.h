@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 // Chunk 0x66dfa6a..0x66e1117 of 0x66d9af0 (batch-actor extractor), part 5/6.
 // Layout constants, chunk state and callee declarations for the step function.

@@ -2,9 +2,6 @@
 
 // LIFT 0x6792d90 size 0x7794 1.26.62.01 RenderChunkFogAlpha draw-builder chunk 4/6 (0x67974a5..0x6798ca2)
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 

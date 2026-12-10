@@ -6,10 +6,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_67aa700_c04.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <xmmintrin.h>
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

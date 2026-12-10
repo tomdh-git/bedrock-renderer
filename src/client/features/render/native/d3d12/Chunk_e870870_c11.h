@@ -8,8 +8,6 @@
 // unchanged (docs/data/native_chunks/e870870.tsv line 12). Documented in
 // docs/functions/e870870.md section 'Chunk state' (chunk c11).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

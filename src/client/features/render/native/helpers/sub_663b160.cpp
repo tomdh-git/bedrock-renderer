@@ -2,10 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_663b160.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <cstring>
 #include "client/features/render/native/helpers/sub_663c280.h"
 
 extern "C" void sub_78ed0(void);

@@ -8,8 +8,6 @@
 #include "client/features/render/native/helpers/sub_eec5a00.h"
 #include "client/features/render/native/helpers/sub_eec5a10.h"
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native::helpers {
 

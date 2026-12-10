@@ -3,7 +3,6 @@
 #include "client/features/render/native/helpers/sub_6792980.h"
 #include "client/features/render/native/helpers/sub_6764990.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
-#include <intrin.h>
 
 
 namespace native::helpers {

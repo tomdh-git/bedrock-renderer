@@ -3,8 +3,6 @@
 #include "client/features/render/native/helpers/sub_c2635e0.h"
 #include "client/features/render/native/helpers/sub_ac370.h"
 #include "client/features/render/native/helpers/sub_20b330.h"
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::helpers {
 LIFT_FN(sub_c2635e0, "sub_c2635e0", 0xc2635e0, sub_c2635e0, nullptr);

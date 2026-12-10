@@ -3,8 +3,6 @@
 // LIFT 0xe870870 chunk c04 0xe871a39..0xe872101
 // Material::parseBody main loop body: buffers, uniforms, properties, passes, variants, shaders; per-stage platform pick
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

@@ -75,9 +75,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_670b6e0_c01.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

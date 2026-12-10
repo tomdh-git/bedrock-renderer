@@ -1,8 +1,6 @@
 // LIFT 0xbb418d0 size 0x197b 1.26.62.01 sub_bb418d0 chunk c01 (0xbb43069..0xbb4324b)
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb418d0_chunk_c01.h"
-#include <intrin.h>
-#include <xmmintrin.h>
 
 #if 0
 // Verbatim instruction quotes for liftcheck --range 0xbb418d0 0xbb43069 0xbb4324b

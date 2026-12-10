@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/helpers/sub_bcd77b0_chunk_c01.h"
 
-#include <intrin.h>
 
 namespace native { namespace helpers {
 

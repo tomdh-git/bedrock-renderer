@@ -6,8 +6,6 @@
 // call 0xE9E7970, sub rsp,rax, lea rbp,[rsp+0x80]; saved xmm6..xmm15 at
 // [rbp+0x3270..0x3300]; arg0 (this) at [rbp+0x3140], arg1 at [rbp+0x3260],
 // arg2 object at [rbp+0x3238], arg3 at [rbp+0x22F0].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

@@ -7,7 +7,6 @@
 #include "client/features/render/native/d3d12/sub_e81a0c0.h"
 #include "client/features/render/native/d3d12/sub_e81ac80.h"
 
-#include <cstdint>
 
 namespace {
 

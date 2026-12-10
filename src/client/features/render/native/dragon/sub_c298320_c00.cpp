@@ -14,10 +14,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/dragon/sub_c298320_c00.h"
 
-#include <cstdint>
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
 
 namespace native::dragon {
 namespace {

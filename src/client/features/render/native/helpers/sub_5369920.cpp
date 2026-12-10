@@ -5,10 +5,6 @@
 #include "client/features/render/native/helpers/sub_39a7d40.h"
 #include "client/features/render/native/helpers/sub_77a2500.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 // Layout assertions for liftcheck (must appear in .cpp or dossier)
 static_assert(offsetof(native::helpers::sub_5369920_rcx, f0) == 0x0, "layout rcx+0x0");

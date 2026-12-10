@@ -7,9 +7,6 @@
 #include "client/features/render/native/helpers/sub_c2adfd0.h"
 #include "client/features/render/native/helpers/sub_c2ae240.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void sub_1166e0(void);
 

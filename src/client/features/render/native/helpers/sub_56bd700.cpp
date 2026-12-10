@@ -6,10 +6,6 @@
 #include "client/features/render/native/passes/sub_56be290.h"
 #include "client/features/render/native/helpers/sub_a77be0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" void sub_9bc830(std::uint64_t size);
 

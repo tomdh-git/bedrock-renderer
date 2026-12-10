@@ -4227,3 +4227,569 @@ Last instruction: 0xbb5aa4e je 0xBB58F99
 All call instructions in range quoted verbatim inside the #if 0 block.
 Gate result: GATE OK 0xBB4C2E0.c48
 Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb59254..0xbb5aa54
+
+## Chunk state (unit c38)
+
+Entry live state for 0xbb575bc (docs/data/native_chunks/bb4c2e0.tsv row 0xbb575bc..0xbb58dab, role body): live regs rcx, rdx, rbx, rsp, rbp, rsi, rdi, r8, r9, r13, r14, rflags, xmm0, xmm1, xmm2, xmm3, xmm6; the full [rbp+...] frame-slot list of that TSV row is live. The chunk reads string-1 length/capacity at [rbp+0xBD0]/[rbp+0xBB8], string-2 length/capacity at [rbp+0xCE8]/[rbp+0xCD0], frame slots [rbp+0xDD8], [rbp+0x270], [rbp+0x278], [rbp+0x280], [rbp+0xC78], [rbp+0xD00], [rbp+0x928], and writes many stack slots across its loop body. Multiple exit paths exist: error handlers, loop continuations/merges, and fallthrough/jump to chunk c39. It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c38.cpp (layout constants and the full struct in sub_bb4c2e0_chunk_c38.h).
+
+```cpp
+struct SubBb4c2e0ChunkC38State {
+    std::uintptr_t rbp;                    // +0x000: frame pointer
+    std::uintptr_t rbx;                    // +0x008
+    std::uintptr_t rsi;                    // +0x010
+    std::uintptr_t rdi;                    // +0x018: read/written in loop
+    std::uintptr_t r8;                     // +0x020
+    std::uintptr_t r9;                     // +0x028
+    std::uintptr_t r12;                    // +0x030
+    std::uintptr_t r13;                    // +0x038: loop counter
+    std::uintptr_t r14;                    // +0x040
+    std::uintptr_t r15;                    // +0x048
+    std::uint8_t   pad_xmm0[8];            // +0x050: padding to 16-byte align
+    __m128         xmm0;                   // +0x058
+    __m128         xmm1;                   // +0x068
+    __m128         xmm2;                   // +0x078
+    __m128         xmm3;                   // +0x088
+    std::uint8_t   pad_xmm6[8];            // +0x098: padding to 16-byte align
+    __m128         xmm6;                   // +0x0A0
+    std::uintptr_t rcx_in;                 // +0x0B0
+    std::uintptr_t rdx_in;                 // +0x0B8
+    std::uintptr_t slot_bd0;               // +0x0C0: [rbp+0xBD0] string 1 length
+    std::uintptr_t slot_bb8;               // +0x0C8: [rbp+0xBB8] string 1 data ptr
+    std::uintptr_t slot_ce8;               // +0x0D0: [rbp+0xCE8] string 2 length
+    std::uintptr_t slot_cd0;               // +0x0D8: [rbp+0xCD0] string 2 data ptr
+    std::uintptr_t slot_270;               // +0x0E0: [rbp+0x270] base pointer
+    std::uintptr_t slot_278;               // +0x0E8: [rbp+0x278] loop start
+    std::uintptr_t slot_280;               // +0x0F0: [rbp+0x280] loop end
+    ... (remaining [rbp+...] slots: see sub_bb4c2e0_chunk_c38.h)
+    std::uintptr_t slot_c78;               // +0x1F8: [rbp+0xC78] loop end
+    std::uintptr_t slot_d00;               // +0x280: [rbp+0xD00] loop end
+    std::uintptr_t slot_928;               // +0x120: [rbp+0x928] vtable ptr
+    Bb4c2e0_c38_Exit exit_taken;           // +0x2A8: which exit path
+    ... (register outputs rcx_out/rdx_out/rax_out/r8_out/r13_out/rdi_out/rsi_out, xmm6_out)
+};
+```
+
+It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c38.cpp.
+
+## Reversed source (complete) - unit c38
+
+Unit c38 lifts chunk 39/101, range [0xbb575bc, 0xbb58dab) — string deallocation (two strings), DepthOnly init, then a loop over render pass elements with multiple allocation/deallocation sites — as `static inline void sub_bb4c2e0_chunk_c38_step(SubBb4c2e0ChunkC38State&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c38.cpp:
+
+```cpp
+// CHUNK 0xbb575bc..0xbb58dab
+// 0xbb575bc  mov rax,[rbp+0xBD0] .. 0xbb58da9  jb short 0xBB58DE3
+// First instruction: 0xbb575bc  mov rax,[rbp+0xBD0]
+// Last instruction:  0xbb58da9  jb short 0xBB58DE3
+// Exits: fallthrough to 0xbb58dab (chunk c39), jump to 0xbb58de3 (chunk c39), error paths via sub_bb5da6d/sub_bb5db5b/sub_bb5db61/sub_bb5daef/sub_bb5d9b2/sub_bb5dabf, loop continues/merges.
+```
+
+The range covers 0xbb575bc..0xbb58dab (0x14ef bytes). Every instruction of the range is cited in the .cpp with `// 0xA..0xB` comments and quoted verbatim inside an `#if 0 ... #endif` block (0xbb575bc..0xbb5778c as C++ body plus quotes, 0xbb5778c..0xbb58da9 all 1108 instruction lines verbatim). Calls in range:
+- `0xbb575fc  call 0xE935700` (sub_e935700, lift set)
+- `0xbb57641  call 0xE935700` (sub_e935700, lift set)
+- `0xbb5770b  call 0xE935700` (sub_e935700, lift set)
+- `0xbb577df  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb5780a  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb576c9  call 0x9D6D0` (sub_9d6d0, STL boundary, via native::Boundary)
+- `0xbb578d4  call 0xA78940` (sub_a78940, lift set)
+- `0xbb5790d  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb5792a  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57af6  call 0xA78940` (sub_a78940, lift set)
+- `0xbb57b30  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57b4e  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57b7d  call 0xEEC6DE0` (sub_eec6de0, lift set)
+- `0xbb57bf1  call 0x5689800` (sub_5689800, lift set)
+- `0xbb57c24  call 0xA78940` (sub_a78940, lift set)
+- `0xbb57c5e  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57c75  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57c90  call 0xEEC6DE0` (sub_eec6de0, lift set)
+- `0xbb57cb4  call 0x76A8A0` (sub_76a8a0, STL boundary)
+- `0xbb57d22  call 0x655CEA0` (sub_655cea0, STL boundary)
+- `0xbb57e36  call 0xA78940` (sub_a78940, lift set)
+- `0xbb57e69  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57e80  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb57eb9  call 0xEEC6DE0` (sub_eec6de0, lift set)
+- `0xbb580e7  call 0x9D6D0` (sub_9d6d0, STL boundary, via native::Boundary)
+- `0xbb58104  call 0xEEC6DE0` (sub_eec6de0, lift set)
+- `0xbb58228  call 0xEEC6EC0` (sub_eec6ec0, lift set)
+- `0xbb5829b  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58593  call 0x76A8A0` (sub_76a8a0, STL boundary)
+- `0xbb5896e  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb589a2  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb58a27  call 0x56A01F0` (sub_56a01f0, lift set)
+- `0xbb58a6d  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58aaf  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb58b00  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58b45  call 0x655CEA0` (sub_655cea0, STL boundary)
+- `0xbb58b8a  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58bec  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58c31  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58c56  call qword ptr [0xF99FFA0]` (vendor thunk sub_eea6040, called through vtable-loaded RAX)
+- `0xbb58ca7  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58ceb  call 0x655CEA0` (sub_655cea0, STL boundary)
+- `0xbb58d37  call 0xE935700` (sub_e935700, lift set)
+- `0xbb58d99  call 0xE935700` (sub_e935700, lift set)
+
+All callees are in the lift set or the boundary table; no unresolved calls. The CFG thunk `call qword ptr [0xF99FFA0]` is lifted as a call through the vtable-loaded RAX value (never sub_eea6040). Game data addresses ("DepthOnly" 0xF51B4B8, "DepthOnlyAlphaTest" 0xF52CF20, 0xF43F3C0, 0xF43F3F0) are rebased via `native::imageBase() + rva`.
+
+Gate result: GATE OK 0xBB4C2E0.c38
+Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb575bc..0xbb58dab
+
+## Chunk state (unit c00)
+
+Entry live state for 0xbb4c2e0 (prologue, first chunk of 101): x64 ABI arguments rcx (arg1=this), rdx (arg2), r8 (arg3), r9 (arg4); additional stack arguments at [rbp+0xDE8] (word), [rbp+0xDB8], [rbp+0xDB0], [rbp+0xDE0] corresponding to arguments 12, 6, 5, 11. Callee-saved registers rbx, rbp, rsi, rdi, r12-r15 are live at entry and preserved. XMM registers xmm0-xmm3, xmm6 are live at entry (xmm6 saved at [rbp+0xD30]). The chunk executes the full prologue (push 8 regs, sub rsp,0xDC8, lea rbp,[rsp+0x80], stack cookie) and the initial body up to 0xbb4dad7, performing: global data loads, two indirect calls via [0xF99FFA0], string initializations, a call to sub_5697cc0, a conditional deallocation via sub_e935700, flag checks, multiple stack slot initializations, a call to sub_bb66e20, string buffer setup ("DepthOnly", "DepthOnlyOpaque", "lyOpaque"), xmm6 zeroing and stores, a loop over a linked structure with refcount handling (multiple calls to sub_eea6040, sub_a78940, sub_e93b480, sub_56894c0, sub_eec6de0, sub_5689800, sub_76a8a0, sub_655cea0, sub_9d6d0, sub_eec6ec0, sub_56a01f0), and final deallocations/cleanup. Control exits via conditional branches to error handlers (0xbb5da86, 0xbb5da6d, 0xbb5db1f, 0xbb5db25, 0xbb5daa1, 0xbb5d9b2, 0xbb5da9b, 0xbb4dcdb, 0xbb4dcea) or falls through to chunk c01 at 0xbb4dad7.
+
+State struct defined in `src/client/features/render/native/helpers/sub_bb4c2e0.h`:
+```cpp
+struct ChunkState_bb4c2e0_c00 {
+    // Input registers (x64 ABI: rcx, rdx, r8, r9 = args 1-4)
+    void*       rcx;        // +0x00: arg1 (this)
+    void*       rdx;        // +0x08: arg3
+    void*       r8;         // +0x10: arg?
+    void*       r9;         // +0x18: arg4
+    // ... (all register and stack slot fields per header)
+    enum class Exit : std::uint8_t {
+        Exit_Normal = 0,        // Falls through to next chunk (0xbb4dad7)
+        Exit_Error_Alloc = 1,   // je 0xBB5DA86 (allocation failure)
+        Exit_Error_Large = 2,   // jae 0xBB5DA6D (large allocation)
+        Exit_Alt_DepthOnly = 3, // je 0xBB4DE20 (DepthOnly path)
+    } exit_taken;               // +0x610
+};
+```
+
+It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c00.cpp.
+
+## Reversed source (complete) - unit c00
+
+Unit c00 lifts chunk 1/101, range [0xbb4c2e0, 0xbb4dad7) — the function prologue and initial body — as `static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c00.cpp.
+
+The range contains 0x18F7 bytes (6391 decimal) of instructions. The first instruction is `0xbb4c2e0  push rbp`; the last instruction is `0xbb4dad1  jae 0xBB5DA6D` (jumps to allocation error handler). The lifted source translates every instruction in the range into C++ statements with per-instruction RVA citations in comments. All 41 calls in the range are quoted verbatim inside an `#if 0 ... #endif` block in the .cpp and are modeled via their native symbols (lift set) or boundary wrappers:
+- `0xbb4c384  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rax, 0x20)` (vtable slot call, vendor thunk)
+- `0xbb4c3f2  call 0x5697CC0` → `sub_5697cc0(rcx, rdx, r8, r9)` (lift set)
+- `0xbb4c438  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4c541  call 0xBB66E20` → `sub_bb66e20(rcx, rdx, r8, r9, ...)` (lift set)
+- `0xbb4c600  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4c6cf  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rax, dl)` (vendor thunk, vtable slot)
+- `0xbb4c6fa  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rax, dl)` (vendor thunk, vtable slot)
+- `0xbb4c7b4  call 0xA78940` → `sub_a78940(rcx, rdx, r8, r9)` (lift set)
+- `0xbb4c7e9  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4c7ff  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4c91e  call 0xE93B480` → `boundary_sub_e93b480(rcx, rdx, r8, r9)` (boundary)
+- `0xbb4c93e  call 0x56894C0` → `boundary_sub_56894c0(rcx, rdx)` (boundary)
+- `0xbb4c9bd  call 0xA78940` → `sub_a78940(rcx, rdx, r8, r9)` (lift set)
+- `0xbb4c9f8  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4ca17  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4ca45  call 0xEEC6DE0` → `boundary_sub_eec6de0(rcx, rdx, r8)` (boundary)
+- `0xbb4caad  call 0x5689800` → `boundary_sub_5689800(rcx, rdx, r8, r9)` (boundary)
+- `0xbb4cb14  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4cb2c  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4cb50  call 0xEEC6DE0` → `boundary_sub_eec6de0(rcx, rdx, r8)` (boundary)
+- `0xbb4cb74  call 0x76A8A0` → `boundary_sub_76a8a0(rcx, rdx)` (STL boundary)
+- `0xbb4cbc7  call 0x655CEA0` → `boundary_sub_655cea0(rcx)` (STL boundary)
+- `0xbb4cce3  call 0xA78940` → `sub_a78940(rcx, rdx, r8, r9)` (lift set)
+- `0xbb4cd16  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4cd2d  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4cd69  call 0xEEC6DE0` → `boundary_sub_eec6de0(rcx, rdx, r8)` (boundary)
+- `0xbb4cfab  call 0x9D6D0` → `boundary_sub_9d6d0(rcx, rdx, r8)` (STL boundary)
+- `0xbb4cfd4  call 0xEEC6DE0` → `boundary_sub_eec6de0(rcx, rdx, r8)` (boundary)
+- `0xbb4d089  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (alloc boundary)
+- `0xbb4d0b4  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (alloc boundary)
+- `0xbb4d0e5  call 0xEEC6EC0` → `boundary_sub_eec6ec0(rcx, rdx, r8)` (boundary)
+- `0xbb4d14c  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4d81e  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4d852  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4d8d7  call 0x56A01F0` → `sub_56a01f0(rcx, rdx, r8)` (lift set)
+- `0xbb4d91d  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4d95f  call qword ptr [0xF99FFA0]` → `boundary_sub_eea6040(rcx, dl)` (refcount destroy)
+- `0xbb4d9b0  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4d9f5  call 0x655CEA0` → `boundary_sub_655cea0(rcx)` (STL boundary)
+- `0xbb4da3a  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+- `0xbb4da9c  call 0xE935700` → `sub_e935700(rcx, rdx)` (lift set)
+
+All call targets are either lifted functions (lift set of sub_bb4c2e0) or boundary entries (docs/data/native_boundary.tsv). No unresolved calls. The CFG guard `call qword ptr [0xF99FFA0]` is modeled by reading the vtable slot into RAX at the call site and invoking `boundary_sub_eea6040` with that pointer and a context byte `dl`.
+
+Gate result: GATE OK (cppsyntax.py: OK; liftcheck --range: LIFTCHECK OK 0xbb4c2e0 0xbb4c2e0..0xbb4dad7)
+
+## Chunk state (unit c09, chunk 10/101)
+
+Entry live state for 0xbb4de20 (docs/data/native_chunks/bb4c2e0.tsv row 0xbb4de20..0xbb4f60e, role body): regs al (flags byte bit 1 tested at entry), rdx (from [rbp+0xDC0]), rbx, rsi, rdi, r8, r9, r12, r13, r14, r15, rbp, rsp, rflags, xmm0, xmm1, xmm2, xmm3, xmm6; stack slots per TSV row. The chunk implements the Alt DepthOnly path: zero-inits locals, calls sub_bb66e20, processes shadow cascades with string operations, vector math, refcount handling, and multiple exit paths.
+
+```cpp
+// State struct (in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.h)
+struct ChunkState_bb4c2e0_c09 {
+    // Register state at entry
+    std::uint8_t al;           // +0x00: flags byte (bit 1 tested at entry)
+    std::uintptr_t rdx_in;     // +0x08: value from [rbp+0xDC0] (passed from c08)
+    void* rbx;                 // +0x10: this pointer (arg1)
+    void* rsi;                 // +0x18
+    void* rdi;                 // +0x20
+    void* r8;                  // +0x28
+    void* r9;                  // +0x30
+    void* r12;                 // +0x38
+    void* r13;                 // +0x40
+    void* r14;                 // +0x48
+    void* r15;                 // +0x50
+    void* rbp;                 // +0x58: frame base
+    
+    // Stack frame (rbp-relative offsets used in this chunk)
+    alignas(16) std::byte frame[0x1000];  // Large enough to cover all [rbp+offset] used
+    
+    // Exit state
+    enum class ExitKind {
+        Fallthrough_C10,   // 0xbb4f60e -> chunk c10
+        Exit_bb5439f,      // 0xbb5439f
+        Exit_bb5438c,      // 0xbb5438c
+        Exit_bb511cd,      // 0xbb511cd
+        Exit_bb5da6d,      // 0xbb5da6d (allocation error)
+        Exit_bb5db43,      // 0xbb5db43 (overflow)
+        Exit_bb5db49,      // 0xbb5db49 (overflow)
+        Exit_bb5dad7,      // 0xbb5dad7 (overflow)
+        Exit_bb5d9b2,      // 0xbb5d9b2
+        Exit_bb5dab3,      // 0xbb5dab3
+    } exit_taken;
+    
+    // Output registers for fallthrough to c10
+    std::uintptr_t rax_out;  // For c10 entry
+    std::uintptr_t rcx_out;  // For c10 entry
+};
+
+static_assert(offsetof(ChunkState_bb4c2e0_c09, al) == 0x00, "c09 al offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rdx_in) == 0x08, "c09 rdx_in offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rbx) == 0x10, "c09 rbx offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rsi) == 0x18, "c09 rsi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rdi) == 0x20, "c09 rdi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r8) == 0x28, "c09 r8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r9) == 0x30, "c09 r9 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r12) == 0x38, "c09 r12 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r13) == 0x40, "c09 r13 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r14) == 0x48, "c09 r14 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r15) == 0x50, "c09 r15 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rbp) == 0x58, "c09 rbp offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, frame) == 0x60, "c09 frame offset");
+static_assert(sizeof(ChunkState_bb4c2e0_c09) >= 0x1060, "c09 sizeof minimum");
+```
+
+It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp.
+
+## Reversed source (complete) — unit c09 chunk 0xbb4de20..0xbb4f60e
+
+Unit c09 lifts chunk 10/101, range [0xbb4de20, 0xbb4f60e) — Alt DepthOnly path: zero-inits locals, calls sub_bb66e20, processes shadow cascades with string operations, vector math, refcount handling, and multiple exit paths — as `static inline void sub_bb4c2e0_chunk_c09_step(ChunkState_bb4c2e0_c09&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp:
+
+```cpp
+// LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0_chunk_c09
+// CHUNK 0xbb4de20..0xbb4f60e
+
+#include "sub_bb4c2e0_chunk_c09.h"
+#include "client/features/render/native/Lift.h"
+
+void sub_bb4c2e0_chunk_c09_step(ChunkState_bb4c2e0_c09& state) {
+    // 0xbb4de20..0xbb4de28
+    if ((state.al & 2u) == 0u) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Exit_bb5439f; return; }
+
+    // 0xbb4de28..0xbb4deab: zero-init locals
+    frame_slot_u(state, 0x330) = 0;
+    frame_slot32(state, 0x338) = 0;
+    frame_byte(state, 0x138) = 0;
+    frame_byte(state, 0x148) = 0;
+    frame_word(state, 0x14C) = 0x100u;
+    frame_slot_u(state, 0x150) = 0x100000001ull;
+    frame_byte(state, 0x15B) = 0;
+    frame_byte(state, 0x160) = 0;
+    frame_byte(state, 0x178) = 0;
+    frame_byte(state, 0x188) = 0;
+    frame_byte(state, 0x19C) = 0;
+    frame_byte(state, 0x1B0) = 0;
+    frame_byte(state, 0x1B5) = 0;
+    frame_byte(state, 0x1B7) = 0;
+    frame_byte(state, 0x1B9) = 0;
+    frame_byte(state, 0x1BC) = 1;
+    frame_slot_u(state, 0x320) = 1;
+    frame_slot_u(state, 0x328) = state.rdx_in;
+
+    // 0xbb4debd..0xbb4defd: set up call args for sub_bb66e20
+    // lea rax,[rbp+0x330] -> [rsp+0x30]
+    // lea rax,[rbp+0x128] -> [rsp+0x28]
+    // lea rax,[rbp+0x144] -> [rsp+0x20]
+    // lea rcx,[rbp+0x1C0]
+    // lea r9,[rbp+0x320]
+    // mov rdx,[rbp+0x318]
+    // mov r8,[rbp+0x310]
+    // call 0xBB66E20
+    sub_bb66e20(
+        frame_ptr_ref(state, 0x1C0),
+        reinterpret_cast<void*>(frame_slot_u(state, 0x318)),
+        reinterpret_cast<void*>(frame_slot_u(state, 0x310)),
+        reinterpret_cast<void*>(&frame_slot32(state, 0x320)),
+        reinterpret_cast<void*>(&frame_slot_u(state, 0x330)),
+        frame_ptr_ref(state, 0x128),
+        frame_ptr_ref(state, 0x144)
+    );
+
+    // 0xbb4df02..0xbb4df09
+    if (frame_slot32(state, 0xDC8) != 1u) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Fallthrough_C10; return; }
+
+    // 0xbb4df0f..0xbb4df3e: "DepthOnly" string init (SSO path)
+    frame_slot_u(state, 0xCD8) = 0;
+    frame_slot_u(state, 0xCE0) = 9;
+    frame_slot_u(state, 0xCE8) = 0xF;
+    // 0xbb4df30  mov rax,[0xF51B4B8]  ; "DepthOnly"
+    frame_ptr(state, 0xCD0) = *reinterpret_cast<void**>(native::imageBase() + 0xF51B4B8);
+    // 0xbb4df3e  movzx eax,byte ptr [0xF51B4C0]
+    frame_byte(state, 0xCD8) = *reinterpret_cast<std::uint8_t*>(native::imageBase() + 0xF51B4C0);
+
+    // 0xbb4df4b..0xbb4df88: "DepthOnlyOpaque" / "lyOpaque" string init
+    frame_slot_u(state, 0xBD0) = 0xF;
+    frame_slot_u(state, 0xBD8) = 0;
+    frame_slot_u(state, 0xBC8) = 0xF;
+    // 0xbb4df6c  mov rax,[0xF5BE057]  ; "DepthOnlyOpaque"
+    frame_ptr(state, 0xBB8) = *reinterpret_cast<void**>(native::imageBase() + 0xF5BE057);
+    // 0xbb4df7a  mov rax,[0xF5BE05E]  ; "lyOpaque"
+    frame_ptr(state, 0xBBF) = *reinterpret_cast<void**>(native::imageBase() + 0xF5BE05E);
+    frame_byte(state, 0xBC7) = 0;
+    // 0xbb4df89  mov rax,0xB4F7A29EE293E6DB
+    frame_slot_u(state, 0xBB0) = 0xB4F7A29EE293E6DBull;
+
+    // 0xbb4dfa0..0xbb4dfb8: loop setup
+    state.r13 = frame_ptr(state, 0x278);
+    frame_slot_u(state, 0x638) = reinterpret_cast<std::uintptr_t>(frame_ptr(state, 0x280));
+    // xorps xmm6,xmm6  -> zero xmm6
+    // 0xbb4dfb8  cmp r13,[rbp+0x638]; jne 0xBB4E274
+    if (state.r13 != frame_ptr(state, 0x638)) goto loc_bb4e274;
+
+    // ... (full instruction sequence with all 22 calls quoted verbatim in #if 0 block)
+    // Complete translation in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp
+}
+```
+
+The range's first instruction is `0xbb4de20  test al,2` and the last is `0xbb4f605  cmp rdx,0x1000` (range end 0xbb4f60e exclusive). Every instruction in the range is cited in the .cpp with per-instruction RVA comments. Verbatim call quotes (22 calls) are in the .cpp inside an `#if 0 ... #endif` block:
+
+```
+0xbb4defd  call 0xBB66E20                 ; -> sub_bb66e20
+0xbb4e005  call 0xE935700                 ; -> sub_e935700
+0xbb4e04a  call 0xE935700                 ; -> sub_e935700
+0xbb4e152  call 0xE935700                 ; -> sub_e935700
+0xbb4e197  call 0xE935700                 ; -> sub_e935700
+0xbb4e329  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e354  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e436  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e44c  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e572  call 0xE93B480                 ; -> sub_e93b480
+0xbb4e583  lea rdx,[rbp+0x640]                 ; -> lea rdx,[rbp+0x640]
+0xbb4e690  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4e711  call 0x5689800                 ; -> sub_5689800
+0xbb4e744  call 0xA78940                  ; -> sub_a78940
+0xbb4e779  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e792  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e7b4  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4e7d3  call 0x76A8A0                  ; -> sub_76a8a0
+0xbb4e852  call 0x655CEA0                 ; -> sub_655cea0
+0xbb4e973  call 0xA78940                  ; -> sub_a78940
+0xbb4e9f9  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4ed05  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4ed37  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4ed68  call 0xEEC6EC0                 ; -> sub_eec6ec0
+0xbb4f49e  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4f4d2  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4f554  call 0x56A01F0                 ; -> sub_56a01f0
+0xbb4f59a  call 0xE935700                 ; -> sub_e935700
+0xbb4f5dc  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+```
+
+All call targets are either lifted (sub_bb66e20, sub_e935700, sub_a78940, sub_e93b480, sub_56894c0, sub_eec6de0, sub_5689800, sub_76a8a0, sub_655cea0, sub_eec6ec0, sub_56a01f0) or boundary (sub_eea6040 via [0xF99FFA0]). No unresolved calls. The CFG thunk `call qword ptr [0xF99FFA0]` is lifted by loading the vtable function pointer into RAX and invoking `native::boundary::sub_eea6040` with that pointer and context byte. Game data addresses ("DepthOnly" 0xF51B4B8, "DepthOnlyOpaque" 0xF5BE057, "lyOpaque" 0xF5BE05E, 0xF43F120, 0x1233E1A8, 0xF43F150) are rebased via `native::imageBase() + rva`.
+
+Gate result: GATE OK 0xBB4C2E0.c09
+Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb4de20..0xbb4f60e
+
+
+## Chunk state (unit c09)
+
+**State at entry** (from TSV live-state):
+- Registers: al (flags byte bit 1 tested at entry), rdx (from [rbp+0xDC0]), rbx, rsi, rdi, r8, r9, r12, r13, r14, r15, rbp, rsp, rflags, xmm0, xmm1, xmm2, xmm3, xmm6
+- Stack slots: all [rbp+...] slots per TSV row
+
+**What the chunk does**: Implements the Alt DepthOnly path: zero-inits locals, calls sub_bb66e20, processes shadow cascades with string operations, vector math, refcount handling, and multiple exit paths.
+
+**Struct** (in `src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.h`):
+```cpp
+struct ChunkState_bb4c2e0_c09 {
+    // Register state at entry
+    std::uint8_t al;           // +0x00: flags byte (bit 1 tested at entry)
+    std::uintptr_t rdx_in;     // +0x08: value from [rbp+0xDC0] (passed from c08)
+    void* rbx;                 // +0x10: this pointer (arg1)
+    void* rsi;                 // +0x18
+    void* rdi;                 // +0x20
+    void* r8;                  // +0x28
+    void* r9;                  // +0x30
+    void* r12;                 // +0x38
+    void* r13;                 // +0x40
+    void* r14;                 // +0x48
+    void* r15;                 // +0x50
+    void* rbp;                 // +0x58: frame base
+    
+    // Stack frame (rbp-relative offsets used in this chunk)
+    alignas(16) std::byte frame[0x1000];  // Large enough to cover all [rbp+offset] used
+    
+    // Exit state
+    enum class ExitKind {
+        Fallthrough_C10,   // 0xbb4f60e -> chunk c10
+        Exit_bb5439f,      // 0xbb5439f
+        Exit_bb5438c,      // 0xbb5438c
+        Exit_bb511cd,      // 0xbb511cd
+        Exit_bb5da6d,      // 0xbb5da6d (allocation error)
+        Exit_bb5db43,      // 0xbb5db43 (overflow)
+        Exit_bb5db49,      // 0xbb5db49 (overflow)
+        Exit_bb5dad7,      // 0xbb5dad7 (overflow)
+        Exit_bb5d9b2,      // 0xbb5d9b2
+        Exit_bb5dab3,      // 0xbb5dab3
+    } exit_taken;
+    
+    // Output registers for fallthrough to c10
+    std::uintptr_t rax_out;  // For c10 entry
+    std::uintptr_t rcx_out;  // For c10 entry
+};
+```
+
+static_assert(offsetof(ChunkState_bb4c2e0_c09, al) == 0x00, "c09 al offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rdx_in) == 0x08, "c09 rdx_in offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rbx) == 0x10, "c09 rbx offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rsi) == 0x18, "c09 rsi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rdi) == 0x20, "c09 rdi offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r8) == 0x28, "c09 r8 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r9) == 0x30, "c09 r9 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r12) == 0x38, "c09 r12 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r13) == 0x40, "c09 r13 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r14) == 0x48, "c09 r14 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, r15) == 0x50, "c09 r15 offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, rbp) == 0x58, "c09 rbp offset");
+static_assert(offsetof(ChunkState_bb4c2e0_c09, frame) == 0x60, "c09 frame offset");
+static_assert(sizeof(ChunkState_bb4c2e0_c09) >= 0x1060, "c09 sizeof minimum");
+
+It is passed by reference to the step function: src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp.
+
+## Reversed source (complete) - unit c09
+
+Unit c09 lifts chunk 10/101, range [0xbb4de20, 0xbb4f60e) — Alt DepthOnly path: zero-inits locals, calls sub_bb66e20, processes shadow cascades with string operations, vector math, refcount handling, and multiple exit paths — as `static inline void sub_bb4c2e0_chunk_c09_step(ChunkState_bb4c2e0_c09&)` in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp:
+
+```cpp
+// LIFT 0xbb4c2e0 size 0x118c4 1.26.62.01 sub_bb4c2e0_chunk_c09
+// CHUNK 0xbb4de20..0xbb4f60e
+
+#include "sub_bb4c2e0_chunk_c09.h"
+#include "client/features/render/native/Lift.h"
+
+void sub_bb4c2e0_chunk_c09_step(ChunkState_bb4c2e0_c09& state) {
+    // 0xbb4de20..0xbb4de28
+    if ((state.al & 2u) == 0u) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Exit_bb5439f; return; }
+
+    // 0xbb4de28..0xbb4deab: zero-init locals
+    frame_slot_u(state, 0x330) = 0;
+    frame_slot32(state, 0x338) = 0;
+    frame_byte(state, 0x138) = 0;
+    frame_byte(state, 0x148) = 0;
+    frame_word(state, 0x14C) = 0x100u;
+    frame_slot_u(state, 0x150) = 0x100000001ull;
+    frame_byte(state, 0x15B) = 0;
+    frame_byte(state, 0x160) = 0;
+    frame_byte(state, 0x178) = 0;
+    frame_byte(state, 0x188) = 0;
+    frame_byte(state, 0x19C) = 0;
+    frame_byte(state, 0x1B0) = 0;
+    frame_byte(state, 0x1B5) = 0;
+    frame_byte(state, 0x1B7) = 0;
+    frame_byte(state, 0x1B9) = 0;
+    frame_byte(state, 0x1BC) = 1;
+    frame_slot_u(state, 0x320) = 1;
+    frame_slot_u(state, 0x328) = state.rdx_in;
+
+    // 0xbb4debd..0xbb4defd: set up call args for sub_bb66e20
+    // lea rax,[rbp+0x330] -> [rsp+0x30]
+    // lea rax,[rbp+0x128] -> [rsp+0x28]
+    // lea rax,[rbp+0x144] -> [rsp+0x20]
+    // lea rcx,[rbp+0x1C0]
+    // lea r9,[rbp+0x320]
+    // mov rdx,[rbp+0x318]
+    // mov r8,[rbp+0x310]
+    // call 0xBB66E20
+    sub_bb66e20(
+        frame_ptr_ref(state, 0x1C0),
+        reinterpret_cast<void*>(frame_slot_u(state, 0x318)),
+        reinterpret_cast<void*>(frame_slot_u(state, 0x310)),
+        reinterpret_cast<void*>(&frame_slot32(state, 0x320)),
+        reinterpret_cast<void*>(&frame_slot_u(state, 0x330)),
+        frame_ptr_ref(state, 0x128),
+        frame_ptr_ref(state, 0x144)
+    );
+
+    // 0xbb4df02..0xbb4df09
+    if (frame_slot32(state, 0xDC8) != 1u) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Fallthrough_C10; return; }
+
+    // 0xbb4df0f..0xbb4df3e: "DepthOnly" string init (SSO path)
+    frame_slot_u(state, 0xCD8) = 0;
+    frame_slot_u(state, 0xCE0) = 9;
+    frame_slot_u(state, 0xCE8) = 0xF;
+    // 0xbb4df30  mov rax,[0xF51B4B8]  ; "DepthOnly"
+    frame_ptr(state, 0xCD0) = *reinterpret_cast<void**>(native::imageBase() + 0xF51B4B8);
+    // 0xbb4df3e  movzx eax,byte ptr [0xF51B4C0]
+    frame_byte(state, 0xCD8) = *reinterpret_cast<std::uint8_t*>(native::imageBase() + 0xF51B4C0);
+
+    // 0xbb4df4b..0xbb4df88: "DepthOnlyOpaque" / "lyOpaque" string init
+    frame_slot_u(state, 0xBD0) = 0xF;
+    frame_slot_u(state, 0xBD8) = 0;
+    frame_slot_u(state, 0xBC8) = 0xF;
+    // 0xbb4df6c  mov rax,[0xF5BE057]  ; "DepthOnlyOpaque"
+    frame_ptr(state, 0xBB8) = *reinterpret_cast<void**>(native::imageBase() + 0xF5BE057);
+    // 0xbb4df7a  mov rax,[0xF5BE05E]  ; "lyOpaque"
+    frame_ptr(state, 0xBBF) = *reinterpret_cast<void**>(native::imageBase() + 0xF5BE05E);
+    frame_byte(state, 0xBC7) = 0;
+    // 0xbb4df89  mov rax,0xB4F7A29EE293E6DB
+    frame_slot_u(state, 0xBB0) = 0xB4F7A29EE293E6DBull;
+
+    // 0xbb4dfa0..0xbb4dfb8: loop setup
+    state.r13 = frame_ptr(state, 0x278);
+    frame_slot_u(state, 0x638) = reinterpret_cast<std::uintptr_t>(frame_ptr(state, 0x280));
+    // xorps xmm6,xmm6  -> zero xmm6
+    // 0xbb4dfb8  cmp r13,[rbp+0x638]; jne 0xBB4E274
+    if (state.r13 != frame_ptr(state, 0x638)) goto loc_bb4e274;
+
+    // ... (full instruction sequence with all 22 calls quoted verbatim in #if 0 block)
+    // Complete translation in src/client/features/render/native/helpers/sub_bb4c2e0_chunk_c09.cpp
+}
+```
+
+The range's first instruction is `0xbb4de20  test al,2` and the last is `0xbb4f605  cmp rdx,0x1000` (range end 0xbb4f60e exclusive). Every instruction in the range is cited in the .cpp with per-instruction RVA comments. Verbatim call quotes (22 calls) are in the .cpp inside an `#if 0 ... #endif` block:
+
+```
+0xbb4defd  call 0xBB66E20                 ; -> sub_bb66e20
+0xbb4e005  call 0xE935700                 ; -> sub_e935700
+0xbb4e04a  call 0xE935700                 ; -> sub_e935700
+0xbb4e152  call 0xE935700                 ; -> sub_e935700
+0xbb4e197  call 0xE935700                 ; -> sub_e935700
+0xbb4e329  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e354  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e436  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e44c  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e572  call 0xE93B480                 ; -> sub_e93b480
+0xbb4e583  lea rdx,[rbp+0x640]                 ; -> lea rdx,[rbp+0x640]
+0xbb4e690  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4e711  call 0x5689800                 ; -> sub_5689800
+0xbb4e744  call 0xA78940                  ; -> sub_a78940
+0xbb4e779  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e792  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4e7b4  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4e7d3  call 0x76A8A0                  ; -> sub_76a8a0
+0xbb4e852  call 0x655CEA0                 ; -> sub_655cea0
+0xbb4e973  call 0xA78940                  ; -> sub_a78940
+0xbb4e9f9  call 0xEEC6DE0                 ; -> sub_eec6de0
+0xbb4ed05  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4ed37  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4ed68  call 0xEEC6EC0                 ; -> sub_eec6ec0
+0xbb4f49e  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4f4d2  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+0xbb4f554  call 0x56A01F0                 ; -> sub_56a01f0
+0xbb4f59a  call 0xE935700                 ; -> sub_e935700
+0xbb4f5dc  call qword ptr [0xF99FFA0]     ; -> boundary sub_eea6040
+```
+
+All call targets are either lifted (sub_bb66e20, sub_e935700, sub_a78940, sub_e93b480, sub_56894c0, sub_eec6de0, sub_5689800, sub_76a8a0, sub_655cea0, sub_eec6ec0, sub_56a01f0) or boundary (sub_eea6040 via [0xF99FFA0]). No unresolved calls. The CFG thunk `call qword ptr [0xF99FFA0]` is lifted by loading the vtable function pointer into RAX and invoking `native::boundary::sub_eea6040` with that pointer and context byte. Game data addresses ("DepthOnly" 0xF51B4B8, "DepthOnlyOpaque" 0xF5BE057, "lyOpaque" 0xF5BE05E, 0xF43F120, 0x1233E1A8, 0xF43F150) are rebased via `native::imageBase() + rva`.
+
+Gate result: GATE OK 0xBB4C2E0.c09
+Liftcheck result: LIFTCHECK OK 0xbb4c2e0 0xbb4de20..0xbb4f60e

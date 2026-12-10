@@ -2,8 +2,6 @@
 // CHUNK 0x6729489..0x6729952
 
 #include "sub_6722cb0_c173.h"
-#include <cstdint>
-#include <cstring>
 
 namespace native { namespace framebuilder {
 uintptr_t sub_5aba5c0(void*);

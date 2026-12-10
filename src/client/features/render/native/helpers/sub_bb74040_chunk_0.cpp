@@ -1,6 +1,5 @@
 // LIFT 0xbb74040 size 0x283d 1.26.62.01 sub_bb74040
 #include "sub_bb74040.h"
-#include <xmmintrin.h>
 
 namespace native {
 

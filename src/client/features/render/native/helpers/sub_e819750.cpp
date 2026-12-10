@@ -1,14 +1,9 @@
 // LIFT 0xe819750 size 0x3f9 1.26.62.01 sub_e819750
-#include <atomic>
-#include <vector>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e819750.h"
 #include "client/features/render/native/d3d12/sub_e8360f0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

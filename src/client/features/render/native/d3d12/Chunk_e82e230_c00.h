@@ -3,8 +3,6 @@
 // stack allocation and `rbp` is the address the original establishes at stack+0x80.
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

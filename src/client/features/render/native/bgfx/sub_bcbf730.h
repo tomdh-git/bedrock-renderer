@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 
 // ResourceLoader::loadAsync (0xbcbf730, size 0xc69, 1.26.62.01).
 //

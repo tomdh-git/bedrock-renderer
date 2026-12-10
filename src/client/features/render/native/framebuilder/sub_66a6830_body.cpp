@@ -4,9 +4,6 @@
 #include "sub_66a6830_body.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
-#include <immintrin.h>
-#include <intrin.h>
 
 static inline uint64_t call_guarded(uint64_t fn_ptr, uint64_t arg1, uint64_t arg2, uint8_t arg3) {
     return reinterpret_cast<uint64_t(*)(uint64_t, uint64_t, uint8_t)>(fn_ptr)(arg1, arg2, arg3);

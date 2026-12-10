@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_567b890.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 extern "C" void sub_a78940(void* a, void* b, std::uint64_t c, int d);
 extern "C" void sub_75b60();

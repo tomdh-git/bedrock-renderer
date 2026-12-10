@@ -4,10 +4,6 @@
 
 #include "client/features/render/native/helpers/sub_130ee0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 extern "C" {
 void* sub_9bc830(std::uint64_t size);

@@ -21,8 +21,6 @@
 //   0x678D3F0 sub_678d3f0 (grow vector)
 //   0xEEC5A10 sub_eec5a10 (_Mtx_unlock)
 //   0xF99FFA0 x2 (CFG guard -> sub_eea6040 thunk; modeled as direct vtable calls, not via guard)
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 // Callee headers (already lifted).

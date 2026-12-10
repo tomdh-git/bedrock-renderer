@@ -1,6 +1,4 @@
 #pragma once
-#include <cstdint>
-#include <cstddef>
 
 // Chunk 50/50 (c49), range 0x67AD387..0x67AD3AE (docs/data/native_chunks/67aa700.tsv line 51):
 // loop-tail chunk of sub_67aa700 "RenderChunkFogAlpha draw-builder"; regs CFG-merged (no fixed

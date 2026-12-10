@@ -1,8 +1,6 @@
 // LIFT 0xe87c210 size 0x436 1.26.62.01 sub_e87c210
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e87c210.h"
-#include <cstring>
-#include <cstdlib>
 
 namespace native::helpers {
 

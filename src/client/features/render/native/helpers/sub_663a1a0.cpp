@@ -5,9 +5,6 @@
 #include "client/features/render/native/helpers/sub_abd50.h"
 #include "client/features/render/native/helpers/sub_5f6920.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
-#include <cstdint>
-#include <cstdlib>
-#include <intrin.h>
 
 namespace native {
 void* sub_e935700(void* a0);

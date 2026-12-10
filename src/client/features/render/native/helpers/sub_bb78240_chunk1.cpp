@@ -2,9 +2,6 @@
 // CHUNK 0xbb78240..0xbb798bd
 
 #include "sub_bb78240_chunk1.h"
-#include <cstring>
-#include <cstdint>
-#include <emmintrin.h>  // for xmm operations
 
 namespace native {
 

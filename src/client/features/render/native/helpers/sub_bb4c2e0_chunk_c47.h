@@ -12,9 +12,6 @@
 // 0xbb59240 (reached from 0xbb59298, 0xbb5a9ab, 0xbb5aa0c, 0xbb5aa2c); the primary entry 0xbb5917e
 // does not read r13.
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native { namespace helpers {
 

@@ -1,7 +1,6 @@
 // LIFT 0xbc5f630 size 0x178 1.26.62.01 sub_bc5f630
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc5f630.h"
-#include <malloc.h>
 
 #include "client/features/render/native/helpers/sub_ebcf430.h"
 #include "client/features/render/native/bgfx/sub_bc5f7b0.h"

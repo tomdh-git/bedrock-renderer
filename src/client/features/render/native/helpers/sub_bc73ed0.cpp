@@ -5,9 +5,6 @@
 #include "client/features/render/native/helpers/sub_bc73770.h"
 #include "client/features/render/native/helpers/sub_ebce390.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 // 0xebcd6f0 is the CRT float helper the original calls with a float in xmm0.
 extern "C" float sub_ebcd6f0(float value);

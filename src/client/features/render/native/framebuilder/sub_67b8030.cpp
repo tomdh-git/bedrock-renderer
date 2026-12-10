@@ -1,9 +1,6 @@
 // LIFT 0x67b8030 size 0x1b83 1.26.62.01 BgfxFrameBuilder::endFrame
 // Joined chunk sources into one function with real prologue/epilogue and locals.
 // Covers range 0x67b8030..0x67b9bb3 (0x1b83 bytes, 2 chunks joined).
-#include <intrin.h>
-#include <cstdint>
-#include <cstddef>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_67b8030.h"

@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -226,7 +224,7 @@ static_assert(offsetof(sub_c29a1d0_rbp, f8) == 0x8, "sub_0xc29a1d0 rbp+0x08 fiel
 static_assert(offsetof(sub_c29a1d0_rbp, f10) == 0x10, "sub_0xc29a1d0 rbp+0x10 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f18) == 0x18, "sub_0xc29a1d0 rbp+0x18 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f20) == 0x20, "sub_0xc29a1d0 rbp+0x20 field");
-static_assert(offsetof(sub_c29a1d0_rbp, f28) == 0x28, "sub_29a1d0 rbp+0x28 field");
+static_assert(offsetof(sub_c29a1d0_rbp, f28) == 0x28, "sub_0xc29a1d0 rbp+0x28 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f30) == 0x30, "sub_0xc29a1d0 rbp+0x30 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f38) == 0x38, "sub_0xc29a1d0 rbp+0x38 field");
 static_assert(offsetof(sub_c29a1d0_rbp, f40) == 0x40, "sub_0xc29a1d0 rbp+0x40 field");
@@ -257,7 +255,7 @@ static_assert(sizeof(sub_c29a1d0_rsp) >= 0x81, "sub_0xc29a1d0 rsp sizeof lower b
 // Forward declarations of callees without a lifted header in this unit.
 // Lifted callees (sub_c2981f0, sub_c2adac0) are declared in their own headers;
 // sub_e935700 is declared in native:: (sub_e935700.h) with a two-argument ABI.
-extern "C" uintptr_t sub_76a8a0(void*, void*, void*, void*);
+uintptr_t sub_76a8a0(void* a1, void* a2, void* a3, void* a4);
 extern "C" void sub_e938cb0(void*);
 extern "C" void sub_e935740(void*);
 extern "C" void sub_e938d70(void*);

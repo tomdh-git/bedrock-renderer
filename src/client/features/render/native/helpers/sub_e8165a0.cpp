@@ -2,17 +2,7 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e8165a0.h"
 
-#include <client/features/render/native/helpers/sub_e812740.h>
-#include <client/features/render/native/helpers/sub_e815590.h>
-#include <client/features/render/native/d3d12/sub_e8360f0.h>
-#include <client/features/render/native/helpers/sub_eec6de0.h>
-#include <client/features/render/native/helpers/sub_eec6ec0.h>
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <emmintrin.h>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -632,8 +622,14 @@ uintptr_t sub_e8165a0(void* self, uint64_t a2) {
     rdx = reinterpret_cast<uintptr_t>(&stk.fa0) + 0x50;   // rsp+0xf0
     // 0xe816aa9  mov r9d,5
     r9 = 5;
+    // 0xe816a9a  lea r8,[0xF848B2A]
+    r8 = native::imageBase() + 0xF848B2A;
+    // 0xe816aa1  lea rdx,[rsp+0xF0]
+    rdx = reinterpret_cast<uintptr_t>(reinterpret_cast<uint8_t*>(&stk.fa0) + 0x50);
+    // 0xe816aa9  mov r9d,5
+    r9 = 5;
     // 0xe816aaf  call 0xE815590
-    rax = sub_e815590(reinterpret_cast<void*>(rcx));
+    rax = sub_e815590(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), static_cast<int>(r9), nullptr, static_cast<int>(r9), 0);
     // 0xe816ab4  mov rax,[rsp+0xF0]
     rax = stk.fa0;
     // 0xe816abc  test rax,rax

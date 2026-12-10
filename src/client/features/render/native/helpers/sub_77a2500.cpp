@@ -2,7 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_77a2500.h"
 
-#include <cstring>
 
 extern "C" {
 void sub_1a2800();

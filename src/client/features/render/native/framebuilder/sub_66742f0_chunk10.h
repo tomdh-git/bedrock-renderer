@@ -1,8 +1,6 @@
 #pragma once
 
 // CHUNK 0x667c325..0x667cca0 state for sub_66742f0 (Editor group visitor, dispatch reversed)
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

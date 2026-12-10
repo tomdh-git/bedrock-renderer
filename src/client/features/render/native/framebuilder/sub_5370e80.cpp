@@ -6,10 +6,6 @@
 #include "client/features/render/native/helpers/sub_39a7d40.h"
 #include "client/features/render/native/helpers/sub_77a2500.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim instructions of [0x5370e80, 0x5370fb9), 70 instructions.
 // Plain lines, two spaces after the address; verified against Minecraft.Windows.exe 1.26.62.01.

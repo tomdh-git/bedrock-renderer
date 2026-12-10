@@ -1,4 +1,4 @@
-// LIFT 0xc25cd00 size 0x1d8b 1.26.62.01 sub_c25cd00
+// NEUTRALIZED: absorbed into sub_c25cd00.cpp (single-function lift). First LIFT marker removed so find_source picks the main file.
 // CHUNK 0xc25cd80..0xc25e4f5
 //
 // Chunk c01 of 4: switch dispatch and all case bodies (211 basic blocks,
@@ -15,49 +15,41 @@
 // into the c04 terminator 0xc25ea7e; mid entries from the c03 alloc-failure
 // thunks rejoin labels inside this range (cited as plain labels).
 
-#include "client/features/render/native/Lift.h"
-#include "client/features/render/native/dragon/sub_c25cd00.h"
-#include "client/features/render/native/dragon/sub_c25cd00_c01.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
-namespace native::dragon {
 
 // Forward declarations matching the call-site argument forms used in c01
 // (Microsoft x64: rcx, rdx, r8, r9, then stack slots).  See sub_c25cd00_c01.h.
-uintptr_t sub_12b5f0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
-uintptr_t sub_eec6ec0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
-uintptr_t sub_1d2c10(uintptr_t rcx, uintptr_t edx);
-uintptr_t sub_eec6de0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
-uintptr_t sub_e93e0f0(uintptr_t rcx, uintptr_t rdx, uintptr_t r8);
-uintptr_t sub_c261680(uintptr_t rcx, uintptr_t rdx, uintptr_t r8, uintptr_t r9,
-                      uintptr_t stack0, uintptr_t stack1, uintptr_t stack2);
-uintptr_t sub_8f21d0(uintptr_t rcx);
-uintptr_t sub_e935700(uintptr_t rcx, uintptr_t edx);
-uintptr_t sub_8f1fa0(uintptr_t rcx);
-uintptr_t sub_c25c5c0(uintptr_t a0, uintptr_t a1, uintptr_t a2);
-uintptr_t sub_c25c820(uintptr_t a0, uintptr_t a1);
-uintptr_t sub_62f07f0(uintptr_t rcx);
+std::uintptr_t sub_12b5f0(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8);
+std::uintptr_t sub_eec6ec0(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8);
+std::uintptr_t sub_1d2c10(std::uintptr_t rcx, std::uintptr_t edx);
+std::uintptr_t sub_eec6de0(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8);
+std::uintptr_t sub_e93e0f0(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8);
+std::uintptr_t sub_c261680(std::uintptr_t rcx, std::uintptr_t rdx, std::uintptr_t r8, std::uintptr_t r9,
+                      std::uintptr_t stack0, std::uintptr_t stack1, std::uintptr_t stack2);
+std::uintptr_t sub_8f21d0(std::uintptr_t rcx);
+std::uintptr_t sub_e935700(std::uintptr_t rcx, std::uintptr_t edx);
+std::uintptr_t sub_8f1fa0(std::uintptr_t rcx);
+std::uintptr_t sub_c25c5c0(std::uintptr_t a0, std::uintptr_t a1, std::uintptr_t a2);
+std::uintptr_t sub_c25c820(std::uintptr_t a0, std::uintptr_t a1);
+std::uintptr_t sub_62f07f0(std::uintptr_t rcx);
+
+// These labels are forward-declared for cross-chunk goto targets defined in other chunks
+// (loc_c25e870 in c02, loc_c25ea7e/loc_c25ea72/loc_c25ea84/loc_c25ea40/loc_c25ea46/loc_c25ea66/loc_c25ea6c in c03)
+// and for labels defined later in this same chunk.
 
 // Step c01 of the assembled sub_c25cd00.
-static inline void chunk_c25cd00_c01(ChunkState_c25cd00& s) {
-    std::byte* const frame = reinterpret_cast<std::byte*>(s.frame);
-    const std::ptrdiff_t rbp = kRbp_c25cd00_off;
-    auto slot = [&](std::ptrdiff_t off) { return frame + rbp + off; };
-    std::uintptr_t rax = 0, rbx = 0, rcx = s.rcx, rdx = 0, rsi = s.rsi,
-                   rdi = s.rdi, r8 = 0, r9 = 0, r12 = 0, r13 = 0,
-                   r14 = s.r14, r15 = s.r15;
-    std::uint32_t eax = 0, esi = 0; // writing these 32-bit registers zero-extends
-                                    // into the matching 64-bit register
-    std::uint32_t edx = 0, ecx = 0, ebx = 0; // 32-bit sub-registers
-    std::uint8_t al = 0, dl = 0, sil = 0, bl = 0; // 8-bit sub-registers
-    std::uintptr_t below_rbp_48 = 0; // [rbp-0x48], 8 bytes below the modelled
-                                     // frame image (frame starts at rbp-0x40)
-    std::uintptr_t r10 = 0, r11 = 0;
 
+
+
+
+
+loc_c25cd80:
+    rcx = s.rcx;
+    rsi = s.rsi;
+    rdi = s.rdi;
+    r14 = s.r14;
+    r15 = s.r15;
     // 0xc25cd80..0xc25cd83
     // cmp cl,4
     // 0xc25cd83..0xc25cd89  ja 0xC25EA7E
@@ -75,7 +67,7 @@ static inline void chunk_c25cd00_c01(ChunkState_c25cd00& s) {
     case 1: goto loc_c25cdbd;
     case 2: goto loc_c25cdc8;
     case 3: goto loc_c25cd9e;
-    default: return; // unreachable: ja 0xC25EA7E excludes cl > 4
+    default: return reinterpret_cast<void*>(s.a1); // unreachable: ja 0xC25EA7E excludes cl > 4
     }
 
 loc_c25cd95:
@@ -485,8 +477,9 @@ loc_c25cfde:
     goto loc_c25dfb5;
 
 loc_c25ea78:
-    // 0xc25ea78..0xc25ea84  call 0x75720 ... (c04 terminator cold tail, outside chunk)
-    return;
+    // 0xc25ea78..0xc25ea84  call 0x75720 (c04 terminator cold tail, outside chunk)
+    reinterpret_cast<void(*)()>(native::imageBase() + 0x75720)();
+    goto loc_c25ea7e;
 
 loc_c25cfff:
     // 0xc25cfff..0xc25d002
@@ -529,6 +522,7 @@ loc_c25cfff:
     // 0xc25d03e..0xc25d044  je 0xC25E94A
     if (rax == 0) goto loc_c25e94a;
 
+loc_c25d044:
     // 0xc25d044..0xc25d047
     // mov rax,r15
     rax = r15;
@@ -853,6 +847,7 @@ loc_c25d11b:
     // 0xc25d254..0xc25d25a  je 0xC25E92B
     if (rax == 0) goto loc_c25e92b;
 
+loc_c25d25a:
     // 0xc25d25a..0xc25d25d
     // mov rax,r14
     rax = r14;
@@ -2795,6 +2790,7 @@ loc_c25dd61:
     // test rax,rax
     // 0xc25ddd5..0xc25dddb  je 0xC25E8FB   (outside chunk, c02/c03)
     if (rax == 0) goto loc_c25e8fb;
+loc_c25dddb:
     // 0xc25dddb..0xc25dde2
     // lea rax,[0xF4783F0]
     rax = native::imageBase() + 0xF4783F0ull;
@@ -2988,6 +2984,7 @@ loc_c25deb0:
     // test rax,rax
     // 0xc25def6..0xc25defc  je 0xC25E90B   (outside chunk)
     if (rax == 0) goto loc_c25e90b;
+loc_c25defc:
     // 0xc25defc..0xc25df06
     // mov rax,0x100000001
     rax = 0x100000001ull;
@@ -3037,6 +3034,7 @@ loc_c25deb0:
     // test rax,rax
     // 0xc25df4d..0xc25df53  je 0xC25E91B   (outside chunk)
     if (rax == 0) goto loc_c25e91b;
+loc_c25df53:
     // 0xc25df53..0xc25df5d
     // mov rax,0x100000001
     rax = 0x100000001ull;
@@ -3391,6 +3389,7 @@ loc_c25e0d5:
     // test rax,rax
     // 0xc25e155..0xc25e15b  je 0xC25E999   (outside chunk)
     if (rax == 0) goto loc_c25e999;
+loc_c25e15b:
     // 0xc25e15b..0xc25e162
     // lea rax,[0xF478450]
     rax = native::imageBase() + 0xF478450ull;
@@ -3446,6 +3445,7 @@ loc_c25e189:
     // test rax,rax
     // 0xc25e1bb..0xc25e1c1  je 0xC25E9A9   (outside chunk)
     if (rax == 0) goto loc_c25e9a9;
+loc_c25e1c1:
     // 0xc25e1c1..0xc25e1c8
     // lea rax,[0xF478450]
     rax = native::imageBase() + 0xF478450ull;
@@ -3520,6 +3520,7 @@ loc_c25e1f1:
     // test rax,rax
     // 0xc25e237..0xc25e23d  je 0xC25E969   (outside chunk)
     if (rax == 0) goto loc_c25e969;
+loc_c25e23d:
     // 0xc25e23d..0xc25e247
     // mov rax,0x100000001
     rax = 0x100000001ull;
@@ -3569,6 +3570,7 @@ loc_c25e1f1:
     // test rax,rax
     // 0xc25e28e..0xc25e294  je 0xC25E979   (outside chunk)
     if (rax == 0) goto loc_c25e979;
+loc_c25e294:
     // 0xc25e294..0xc25e29e
     // mov rax,0x100000001
     rax = 0x100000001ull;
@@ -3799,6 +3801,7 @@ loc_c25e376:
     // test rax,rax
     // 0xc25e3e3..0xc25e3e9  je 0xC25E989   (outside chunk)
     if (rax == 0) goto loc_c25e989;
+loc_c25e3e9:
     // 0xc25e3e9..0xc25e3f0
     // lea rax,[0xF478420]
     rax = native::imageBase() + 0xF478420ull;
@@ -4003,129 +4006,5 @@ loc_c25e4db:
 loc_c25e4f3:
     // 0xc25e4f3  xor eax,eax   (chunk exit - fallthrough into c02 entry 0xc25e4f5)
     eax = 0u;
-    return;
-
-    // Cross-chunk jump targets (defined in other chunks; no-op returns for standalone compilation)
-    // 0xc25ea7e: c04 terminator (ja from 0xc25cd83, initial bounds check)
-    loc_c25ea7e: return;
-    // 0xc25e870: c02 loop driver (jmp from tag 0/4 at 0xc25cdb8, tag 3 at 0xc25e4ee, tag 1/2 at 0xc25e044)
-    loc_c25e870: return;
-    // 0xc25e8cb: c04 alloc-failure thunk (je from 0xc25ce4a, virtual call vfptr[1] null)
-    loc_c25e8cb: return;
-    // 0xc25e8db: c04 alloc-failure thunk (je from 0xc25ceee, virtual call vfptr[1] null)
-    loc_c25e8db: return;
-    // 0xc25e94a: c04 alloc-failure thunk (je from 0xc25d03e, virtual call vfptr[1] null)
-    loc_c25e94a: return;
-    // 0xc25e958: c04 alloc-failure thunk (je from 0xc25d069, virtual call vfptr[1] null)
-    loc_c25e958: return;
-    // 0xc25ea84: c04 terminator (ja from 0xc25d224, shr rcx,0x3E jne)
-    loc_c25ea84: return;
-    // 0xc25e92b: c04 alloc-failure thunk (je from 0xc25d254, virtual call vfptr[1] null)
-    loc_c25e92b: return;
-    // 0xc25e939: c04 alloc-failure thunk (je from 0xc25d289, virtual call vfptr[1] null)
-    loc_c25e939: return;
-    // 0xc25e8eb: c04 alloc-failure thunk (je from 0xc25d370, virtual call vfptr[1] null)
-    loc_c25e8eb: return;
-    // 0xc25ea40: c04 terminator (je from 0xc25d399, cmp rdx,0xFFFFFFFFFFFFFFFC; je from 0xc25d3af, or al,cl je)
-    loc_c25ea40: return;
-    // 0xc25ea4c: c04 terminator (jae from 0xc25d47e, cmp rcx,0x20; jae from 0xc25d7b2, cmp rcx,0x20; jae from 0xc25d80e, cmp rcx,0x20; jae from 0xc25db6b, cmp rdi,0x20)
-    loc_c25ea4c: return;
-    // 0xc25ea46: c04 terminator (js from 0xc25d564, test rdi,rdi)
-    loc_c25ea46: return;
-    // 0xc25ea66: c04 terminator (jne from 0xc25d8c2, shr rax,0x3D jne)
-    loc_c25ea66: return;
-    // 0xc25ea6c: c04 terminator (jae from 0xc25d8f6, cmp r15,0x1FFFFFFFFFFFFFFF)
-    loc_c25ea6c: return;
-    // 0xc25e8fb: c04 alloc-failure thunk (je from 0xc25ddd5, virtual call vfptr[2] null)
-    loc_c25e8fb: return;
-    // 0xc25e90b: c04 alloc-failure thunk (je from 0xc25def6, virtual call vfptr[2] null)
-    loc_c25e90b: return;
-    // 0xc25e91b: c04 alloc-failure thunk (je from 0xc25df4d, virtual call vfptr[2] null)
-    loc_c25e91b: return;
-    // 0xc25e70a: c02 entry mid-point (jne from 0xc25e124, esi!=2)
-    loc_c25e70a: return;
-    // 0xc25e999: c04 alloc-failure thunk (je from 0xc25e155, virtual call vfptr[2] null)
-    loc_c25e999: return;
-    // 0xc25e4f5: c02 entry (jmp from 0xc25e184, rax!=0 path)
-    loc_c25e4f5: return;
-    // 0xc25e9a9: c04 alloc-failure thunk (je from 0xc25e1bb, virtual call vfptr[2] null)
-    loc_c25e9a9: return;
-    // 0xc25e5c0: c02 entry mid-point (je from 0xc25e1d9, rax==0)
-    loc_c25e5c0: return;
-    // 0xc25e5c2: c02 entry mid-point (jmp from 0xc25e1ea)
-    loc_c25e5c2: return;
-    // 0xc25e969: c04 alloc-failure thunk (je from 0xc25e237, virtual call vfptr[2] null)
-    loc_c25e969: return;
-    // 0xc25e979: c04 alloc-failure thunk (je from 0xc25e28e, virtual call vfptr[2] null)
-    loc_c25e979: return;
-    // 0xc25e989: c04 alloc-failure thunk (je from 0xc25e3e3, virtual call vfptr[2] null)
-    loc_c25e989: return;
-} // chunk_c25cd00_c01
-
-// Registry entry for chunk c01.
-LIFT_FN(chunk_c25cd00_c01, "sub_c25cd00 chunk c01 (0xc25cd80..0xc25e4f5)",
-        0xc25cd00, chunk_c25cd00_c01, nullptr);
-
-} // namespace native::dragon
-
-#if 0
-// Verbatim call quotes for chunk 0xc25cd80..0xc25e4f5
-// (first 0xc25cd80 cmp cl,4, last 0xc25e4e9 call 0x62F07F0)
-0xc25ce3d  call qword ptr [0xF99FFA0]
-0xc25cec8  call 0x12B5F0
-0xc25cee1  call qword ptr [0xF99FFA0]
-0xc25d031  call qword ptr [0xF99FFA0]
-0xc25d05c  call qword ptr [0xF99FFA0]
-0xc25d08e  call 0xEEC6EC0
-0xc25d0dd  call qword ptr [0xF99FFA0]
-0xc25d10a  call qword ptr [0xF99FFA0]
-0xc25d141  call 0x1D2C10
-0xc25d18b  call 0xEEC5870
-0xc25d1be  call 0xEEC5860
-0xc25d247  call qword ptr [0xF99FFA0]
-0xc25d27c  call qword ptr [0xF99FFA0]
-0xc25d2c5  call 0xEEC6DE0
-0xc25d33c  call 0xE93E0F0
-0xc25d363  call qword ptr [0xF99FFA0]
-0xc25d41d  call 0xC261680
-0xc25d43c  call 0x8F21D0
-0xc25d449  call 0xE935700
-0xc25d48e  call 0xE935700
-0xc25d4c1  call 0xA4EC0
-0xc25d5ab  call qword ptr [0xF99FFA0]
-0xc25d5d7  call qword ptr [0xF99FFA0]
-0xc25d5ff  call 0xEEC6EC0
-0xc25d68e  call 0xE93E0F0
-0xc25d6ae  call qword ptr [0xF99FFA0]
-0xc25d771  call 0xC261680
-0xc25d7c2  call 0xE935700
-0xc25d81e  call 0xE935700
-0xc25d858  call 0xA4EC0
-0xc25d911  call qword ptr [0xF99FFA0]
-0xc25d946  call qword ptr [0xF99FFA0]
-0xc25d958  call 0x9BC830
-0xc25db24  call 0x8F21D0
-0xc25db31  call 0xE935700
-0xc25db7b  call 0xE935700
-0xc25dccd  call 0x9BC830
-0xc25dcdb  call 0x9BC830
-0xc25dce9  call 0x9BC830
-0xc25dcfa  call 0x9BC830
-0xc25dd25  call qword ptr [0xF99FFA0]
-0xc25dd4f  call 0x8F1FA0
-0xc25dd5c  call 0xE935700
-0xc25ddc8  call qword ptr [0xF99FFA0]
-0xc25de31  call 0xC25C5C0
-0xc25de49  call qword ptr [0xF99FFA0]
-0xc25dee9  call qword ptr [0xF99FFA0]
-0xc25df40  call qword ptr [0xF99FFA0]
-0xc25e148  call qword ptr [0xF99FFA0]
-0xc25e1a7  call qword ptr [0xF99FFA0]
-0xc25e22a  call qword ptr [0xF99FFA0]
-0xc25e281  call qword ptr [0xF99FFA0]
-0xc25e3d6  call qword ptr [0xF99FFA0]
-0xc25e466  call 0xC25C820
-0xc25e47c  call qword ptr [0xF99FFA0]
-0xc25e4e9  call 0x62F07F0
-#endif
+    goto loc_c25e4f5;
 

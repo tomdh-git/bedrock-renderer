@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 // Forward declaration for native::imageBase() - returns uintptr_t (defined in Lift.h)
 namespace native {

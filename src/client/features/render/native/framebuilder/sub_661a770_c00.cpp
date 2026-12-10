@@ -3,8 +3,6 @@
 
 #include "sub_661a770_c00.h"
 
-#include <cstdint>
-#include <cstring>
 
 #include "client/features/render/native/Lift.h"
 

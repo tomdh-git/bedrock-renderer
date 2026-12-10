@@ -11,9 +11,6 @@
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <atomic>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim call quotes for liftcheck (range 0xbbc3a50..0xbbc4670).
 // First instruction of the range: 0xbbc3a51  mov rcx,rdi  (0xbbc3a50 is the

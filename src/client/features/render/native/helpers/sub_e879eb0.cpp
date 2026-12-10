@@ -7,10 +7,6 @@
 #include "client/features/render/native/d3d12/sub_e87b920.h"
 #include "client/features/render/native/d3d12/sub_e879c60.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstdlib>
-#include <intrin.h>
 
 extern "C" float sub_eec73f0(float val);
 extern "C" void sub_49b1a0(void* map, void** out_node, void* key, void* val);

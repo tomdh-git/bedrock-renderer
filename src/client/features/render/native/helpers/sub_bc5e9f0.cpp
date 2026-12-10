@@ -2,9 +2,16 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc5e9f0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
+
+#include "client/features/render/native/helpers/sub_567b890.h"
+#include "client/features/render/native/helpers/sub_bc5eb10.h"
+#include "client/features/render/native/helpers/sub_bc5eca0.h"
+
+static std::uint8_t sub_bc5e9f0_entry_al = 0;
+static LONG __stdcall sub_bc5e9f0_veh(EXCEPTION_POINTERS* ptr) {
+    sub_bc5e9f0_entry_al = static_cast<std::uint8_t>(ptr->ContextRecord->Rax);
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
 
 namespace native::helpers {
 
@@ -22,7 +29,10 @@ LIFT_FN(sub_bc5e9f0, "sub_bc5e9f0", 0xbc5e9f0, sub_bc5e9f0, nullptr);
 // Ranges: every instruction of [0xbc5e9f0, 0xbc5eb0c) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-uintptr_t sub_bc5e9f0(void* self) {
+std::uint8_t sub_bc5e9f0(int index, void* a1, void* a2) {
+    std::uint8_t result = 0;
+    void* rsi = a1;
+    void* r8 = a2;
     // 0xbc5e9f0..0xbc5ea08: basic block 0
     // 0xbc5e9f0  push rsi
     // 0xbc5e9f1  sub rsp,0x20
@@ -39,9 +49,24 @@ uintptr_t sub_bc5e9f0(void* self) {
     // -> if switch@bc5ea06 index in [5] goto L_0xbc5eae8
     // -> if switch@bc5ea06 index in [6] goto L_0xbc5eaf6
     // -> if switch@bc5ea06 index in [0] goto L_0xbc5eb06
-    // [open] translate statements for this block
     L_0xbc5e9f0:;
-    __debugbreak(); // [open] NOT LIFTED block 0
+    {
+        void* h = AddVectoredExceptionHandler(1, sub_bc5e9f0_veh);
+        __debugbreak();
+        RemoveVectoredExceptionHandler(h);
+        result = sub_bc5e9f0_entry_al;
+    }
+    switch (index) {
+    case 0: goto L_0xbc5eb06;
+    case 1: goto L_0xbc5ea08;
+    case 2: goto L_0xbc5ea5d;
+    case 3: goto L_0xbc5eaa3;
+    case 4: goto L_0xbc5ea43;
+    case 5: goto L_0xbc5eae8;
+    case 6: goto L_0xbc5eaf6;
+    case 7: goto L_0xbc5eadb;
+    default: goto L_0xbc5eb06;
+    }
 
     // 0xbc5ea08..0xbc5ea43: basic block 1
     // 0xbc5ea08  mov rcx,[rsi]
@@ -60,9 +85,23 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5ea3c  xor eax,eax
     // 0xbc5ea3e  jmp 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5ea08:;
-    __debugbreak(); // [open] NOT LIFTED block 1
+    {
+        auto* rcx = *reinterpret_cast<void**>(rsi);
+        auto* rax = *reinterpret_cast<void**>(r8);
+        *reinterpret_cast<void**>(rcx) = rax;
+        // xorps xmm0,xmm0; movups [rcx+8],xmm0
+        std::memset(static_cast<char*>(rcx) + 8, 0, 16);
+        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) + 0x18) = 0;
+        void* src = static_cast<char*>(r8) + 8;
+        void* endptr = static_cast<char*>(r8) + 0x10;
+        std::ptrdiff_t bytes = reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 0x10)) - reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 8));
+        std::int64_t s4 = static_cast<std::int64_t>(bytes) >> 4;
+        std::uint64_t count = static_cast<std::uint64_t>(s4);
+        sub_567b890(rcx, count, src, endptr);
+        result = 0;
+    }
+    goto L_0xbc5eb00;
 
     // 0xbc5ea43..0xbc5ea5d: basic block 2
     // 0xbc5ea43  mov rax,[rsi]
@@ -73,9 +112,15 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5ea56  mov al,3
     // 0xbc5ea58  jmp 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5ea43:;
-    __debugbreak(); // [open] NOT LIFTED block 2
+    {
+        auto* rax = *reinterpret_cast<void**>(rsi);
+        // movups xmm0,[r8]; movups xmm1,[r8+0x10]
+        // store 32 bytes
+        std::memcpy(rax, r8, 16);    std::memcpy(static_cast<char*>(rax) + 0x10, static_cast<char*>(r8) + 0x10, 16);
+    }
+    result = 3;
+    goto L_0xbc5eb00;
 
     // 0xbc5ea5d..0xbc5eaa3: basic block 3
     // 0xbc5ea5d  mov rcx,[rsi]
@@ -96,9 +141,22 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5ea9f  mov al,1
     // 0xbc5eaa1  jmp short 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5ea5d:;
-    __debugbreak(); // [open] NOT LIFTED block 3
+    {
+        auto* rcx = *reinterpret_cast<void**>(rsi);
+        auto* rax = *reinterpret_cast<void**>(r8);
+        *reinterpret_cast<void**>(rcx) = rax;
+        std::memset(static_cast<char*>(rcx) + 8, 0, 16);
+        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) + 0x18) = 0;
+        void* src = static_cast<char*>(r8) + 8;
+        void* endptr = static_cast<char*>(r8) + 0x10;
+        std::ptrdiff_t bytes = reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 0x10)) - reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 8));
+        std::int64_t raw = static_cast<std::int64_t>(bytes) >> 2;
+        std::uint64_t count = static_cast<std::uint64_t>(raw) * 0x8E38E38E38E38E39ULL;
+        sub_bc5eb10(rcx, count, src, endptr);
+        result = 1;
+    }
+    goto L_0xbc5eb00;
 
     // 0xbc5eaa3..0xbc5eadb: basic block 4
     // 0xbc5eaa3  mov rcx,[rsi]
@@ -117,9 +175,22 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5ead7  mov al,2
     // 0xbc5ead9  jmp short 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5eaa3:;
-    __debugbreak(); // [open] NOT LIFTED block 4
+    {
+        auto* rcx = *reinterpret_cast<void**>(rsi);
+        auto* rax = *reinterpret_cast<void**>(r8);
+        *reinterpret_cast<void**>(rcx) = rax;
+        std::memset(static_cast<char*>(rcx) + 8, 0, 16);
+        *reinterpret_cast<std::uint64_t*>(static_cast<char*>(rcx) + 0x18) = 0;
+        void* src = static_cast<char*>(r8) + 8;
+        void* endptr = static_cast<char*>(r8) + 0x10;
+        std::ptrdiff_t bytes = reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 0x10)) - reinterpret_cast<char*>(*reinterpret_cast<void**>(static_cast<char*>(r8) + 8));
+        std::int64_t s6 = static_cast<std::int64_t>(bytes) >> 6;
+        std::uint64_t count = static_cast<std::uint64_t>(s6);
+        sub_bc5eca0(rcx, count, src, endptr);
+        result = 2;
+    }
+    goto L_0xbc5eb00;
 
     // 0xbc5eadb..0xbc5eae8: basic block 5
     // 0xbc5eadb  mov rax,[rsi]
@@ -128,9 +199,14 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5eae4  mov al,6
     // 0xbc5eae6  jmp short 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5eadb:;
-    __debugbreak(); // [open] NOT LIFTED block 5
+    {
+        auto* rax = *reinterpret_cast<void**>(rsi);
+        auto* rcx = *reinterpret_cast<void**>(r8);
+        *reinterpret_cast<void**>(rax) = rcx;
+    }
+    result = 6;
+    goto L_0xbc5eb00;
 
     // 0xbc5eae8..0xbc5eaf6: basic block 6
     // 0xbc5eae8  mov rax,[rsi]
@@ -139,9 +215,14 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5eaf2  mov al,4
     // 0xbc5eaf4  jmp short 0xBC5EB00
     // -> if jmp goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5eae8:;
-    __debugbreak(); // [open] NOT LIFTED block 6
+    {
+        auto* rax = *reinterpret_cast<void**>(rsi);
+        std::uint16_t cx = *reinterpret_cast<std::uint16_t*>(r8);
+        *reinterpret_cast<std::uint16_t*>(rax) = cx;
+    }
+    result = 4;
+    goto L_0xbc5eb00;
 
     // 0xbc5eaf6..0xbc5eb00: basic block 7
     // 0xbc5eaf6  mov rax,[rsi]
@@ -149,28 +230,33 @@ uintptr_t sub_bc5e9f0(void* self) {
     // 0xbc5eafc  mov [rax],ecx
     // 0xbc5eafe  mov al,5
     // -> if fallthrough goto L_0xbc5eb00
-    // [open] translate statements for this block
     L_0xbc5eaf6:;
-    __debugbreak(); // [open] NOT LIFTED block 7
+    {
+        auto* rax = *reinterpret_cast<void**>(rsi);
+        std::uint32_t ecx = *reinterpret_cast<std::uint32_t*>(r8);
+        *reinterpret_cast<std::uint32_t*>(rax) = ecx;
+    }
+    result = 5;
+    // fallthrough
 
     // 0xbc5eb00..0xbc5eb06: basic block 8
     // 0xbc5eb00  mov rcx,[rsi]
     // 0xbc5eb03  mov [rcx+0x20],al
     // -> if fallthrough goto L_0xbc5eb06
-    // [open] translate statements for this block
     L_0xbc5eb00:;
-    __debugbreak(); // [open] NOT LIFTED block 8
+    {
+        auto* rcx = *reinterpret_cast<void**>(rsi);
+        *reinterpret_cast<std::uint8_t*>(static_cast<char*>(rcx) + 0x20) = result;
+    }
 
     // 0xbc5eb06..0xbc5eb0c: basic block 9
     // 0xbc5eb06  add rsp,0x20
     // 0xbc5eb0a  pop rsi
     // 0xbc5eb0b  ret
     // -> (fall-through / ret / end)
-    // [open] translate statements for this block
     L_0xbc5eb06:;
-    __debugbreak(); // [open] NOT LIFTED block 9
+    return result;
 
-    return 0;   // unreachable; kept so the skeleton compiles until every block is translated
 }
 
 } // namespace native::helpers

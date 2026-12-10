@@ -4,9 +4,6 @@
 #include "client/features/render/native/d3d12/sub_e8360f0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

@@ -3,7 +3,6 @@
 
 #include "sub_66d0a00_chunk_c04.h"
 
-#include <cstdint>
 #include "../Lift.h"
 
 namespace native {

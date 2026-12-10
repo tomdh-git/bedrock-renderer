@@ -2,9 +2,6 @@
 // Layout + live state for chunk 4 of RenderChunkFogAlpha draw-builder (0x6792d90).
 // Range 0x67974a5..0x6798ca2. All offsets are [rbp+off] in the original frame.
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
 
 namespace native::framebuilder {
 

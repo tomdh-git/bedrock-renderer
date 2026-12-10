@@ -2,9 +2,6 @@
 #include "sub_ebd18f0.h"
 #include "../Lift.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 namespace native {
 

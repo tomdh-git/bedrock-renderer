@@ -2,11 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc37320.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 // Forward declarations of callees (signatures [open], matched to call setup in the listing).
 namespace native::helpers {

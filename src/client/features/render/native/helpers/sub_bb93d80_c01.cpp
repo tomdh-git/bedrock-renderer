@@ -3,9 +3,6 @@
 #include "sub_bb93d80_c01.h"
 
 #include "client/features/render/native/Lift.h"
-#include <intrin.h>
-#include <xmmintrin.h>
-#include <cstring>
 
 namespace native {
 namespace helpers {

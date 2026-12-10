@@ -2,8 +2,6 @@
 // CHUNK 0x668f080..0x668fc02
 
 #include "client/features/render/native/framebuilder/sub_668f080_c00.h"
-#include <intrin.h>
-#include <cstring>
 
 namespace native {
 namespace framebuilder {

@@ -7,10 +7,6 @@
 #include "client/features/render/native/helpers/sub_eec6ec0.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
-#include <intrin.h>
 
 // Layout assertions (source-side, in addition to header static_asserts)
 static_assert(offsetof(native::helpers::TransactionObject, vtable_ptr_0) == 0x0, "sub_66400a0 r9+0x0 field");
@@ -22,7 +18,6 @@ static_assert(sizeof(native::helpers::StackFrame) >= 0x158, "sub_66400a0 rbp siz
 
 // Forward declarations for external calls (global scope)
 extern "C" native::helpers::TransactionObject* sub_eec6e70(void*, void*);
-extern "C" std::intptr_t sub_eec7570(native::helpers::TransactionObject*);
 extern "C" void sub_9bc830(std::size_t);
 extern "C" void sub_75720();
 extern "C" char* sub_a0850(std::uintptr_t self, std::uint64_t count, std::uintptr_t r8_dead,
@@ -240,7 +235,7 @@ __m128i* sub_66400a0(BgfxFrameBuilder* self, __m128i* output, std::uint32_t arg3
 
     _mm_store_si128(reinterpret_cast<__m128i*>(&frame->local_40), zero);
 
-    strlen_result = sub_eec7570(txn);
+    strlen_result = static_cast<std::intptr_t>(std::strlen(reinterpret_cast<const char*>(txn)));
     if (strlen_result < 0) {
         goto L_0x664089a;
     }

@@ -3,8 +3,6 @@
 // All frame facts from the disassembly of the function (docs/functions/6722cb0.md; docs/data/native_chunks/6722cb0.tsv).
 // Frame: prologue 0x6722cb0 push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x958 + lea rbp,[rsp+0x80]; 0x998-byte frame below entry rsp.
 // Stack slots referenced: [rbp-0xc0 .. rbp+0x970]. Saved xmm6..xmm15 at [rbp+0x830 .. rbp+0x8c0] (prologue 0x6722cb0..0x6722d12).
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {
@@ -86,4 +84,3 @@ void sub_6722cb0(void* rcx, void* rdx, void* r8, uintptr_t r9);
 // Registry entry for the assembled function (LIFT_FN, docs/RENDER_NATIVE_SPEC.md section 1 item 4).
 // Full body = chunks 0..206; this unit provides chunk 61 (0x6725f4b..0x6725feb). Footprint = nullptr
 // until the assembled function's writes are enumerated.
-LIFT_FN(sub_6722cb0, "sub_6722cb0", 0x6722cb0, native::sub_6722cb0, nullptr);

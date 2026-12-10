@@ -35,9 +35,6 @@
 //   0x6760A80 sub_6760a80 (pool push slow) x1.
 // Indirect (CFG guard via data slot 0xF99FFA0 = sub_EEA6040): real target = vtable[2] of object at global 0x1233E1B0,
 //   called with rcx=object, dl=0x4A; result AL stored at [rbp+0x16D0] (feature flag 0x4A query). x3.
-#include <cstddef>
-#include <cstdint>
-#include <xmmintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

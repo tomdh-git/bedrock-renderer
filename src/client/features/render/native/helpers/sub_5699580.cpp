@@ -6,9 +6,6 @@
 #include "client/features/render/native/helpers/sub_5699f20.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Game / boundary routines reached directly by sub_5699580. They live in the game
 // image and are resolved by rva name, so the declarations below are extern "C".

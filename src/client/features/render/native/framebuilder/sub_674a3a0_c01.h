@@ -2,8 +2,6 @@
 // LIFT 0x674a3a0 size 0x4c66 1.26.62.01 UI text renderer (UI/Text UI/Glint)
 // CHUNK 0x674bae0..0x674cc90
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace framebuilder {
@@ -112,7 +110,7 @@ constexpr std::ptrdiff_t kStack_674a3a0_c01_C78 = 0xC78;  // qword
 constexpr std::ptrdiff_t kStack_674a3a0_c01_CD0 = 0xCD0;  // qword
 constexpr std::ptrdiff_t kStack_674a3a0_c01_D28 = 0xD28;  // qword
 constexpr std::ptrdiff_t kStack_674a3a0_c01_DA8 = 0xDA8;  // byte
-constexpr std::ptrdiff_t kStack_674a3a0_c01_DB0 = 0xDB0;  // byte
+constexpr std::ptrdiff_t kStack_674a3a0_c01_DB0_2 = 0xDB0;  // byte (alias)
 constexpr std::ptrdiff_t kStack_674a3a0_c01_DB8 = 0xDB8;  // byte
 constexpr std::ptrdiff_t kStack_674a3a0_c01_DC0 = 0xDC0;  // xmm
 constexpr std::ptrdiff_t kStack_674a3a0_c01_DC8 = 0xDC8;  // qword

@@ -7,9 +7,6 @@
 #include "client/features/render/native/helpers/sub_c25ad50.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Callees outside the lift set: resolved by their RVA name from the host image.
 extern "C" void sub_2679a0(void*, void*, void*);

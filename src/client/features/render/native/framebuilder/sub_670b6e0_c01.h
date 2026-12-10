@@ -15,9 +15,6 @@
 // [rsp+0x20]=rbp-0x60, [rsp+0x28]=rbp-0x58, [rsp+0x30]=rbp-0x50,
 // [rsp+0x38]=rbp-0x48.
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native {
 namespace framebuilder {

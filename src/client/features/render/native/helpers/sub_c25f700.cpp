@@ -2,9 +2,6 @@
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_c25f700.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // Offset/layout checks for this lift (required by liftcheck): the header holds
 // the offsetof static_asserts; this file re-states the sizeof checks here so the

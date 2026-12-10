@@ -3,8 +3,6 @@
 // LIFT 0x66a6830 size 0x2097 1.26.62.01 Shadow volume builder
 // Chunk 3 (cold): 0x66a861f..0x66a88c7
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

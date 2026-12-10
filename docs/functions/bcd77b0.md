@@ -360,3 +360,28 @@ The step function is sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State&); it re
 Chunk c01 of sub_bcd77b0 covers range [0xbcd8fac, 0xbcda2a5). It is translated instruction-for-instruction into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.cpp as the static step function sub_bcd77b0_chunk_c01_step. Every instruction lies inside a cited // 0xA..0xB range; every call is quoted verbatim as a plain line inside the #if 0 block. Calls in range: sub_eec6de0 (0xbcd8fc3, 0xbcd9d57), sub_56c9570 (0xbcd8ff1), sub_e935700 (0xbcd9036, 0xbcd907b, 0xbcd90c0, 0xbcd9142, 0xbcd91a4, 0xbcd9230, 0xbcd9275, 0xbcd9b3e, 0xbcd9cec, 0xbcd9dcd, 0xbcd9e59, 0xbcd9eb5, 0xbcd9efa, 0xbcd9f3f, 0xbcda034, 0xbcda079), vendor slot call qword ptr [0xF99FFA0] (0xbcd90e5, 0xbcd91cd, 0xbcd91e3, 0xbcd93db, 0xbcd9667, 0xbcd970a, 0xbcd9730, 0xbcd97bb, 0xbcd97e7, 0xbcd9932, 0xbcd9973, 0xbcd9ad3, 0xbcd9aeb, 0xbcd9e08, 0xbcd9f64), sub_56c9740 (0xbcd90fd, 0xbcd91ad), sub_76a8a0 (0xbcd94e1), sub_568c640 (0xbcd9c93), sub_9d6d0 (0xbcd9d37), sub_eec6de0 (0xbcd9d57), sub_9bc830 (0xbcda162, 0xbcda172, 0xbcda182, 0xbcda192, 0xbcda1a0, 0xbcda1ae, 0xbcda1be, 0xbcda1cf), sub_e938cb0 (0xbcda1e1), sub_79580 (0xbcda1fd). Indirect calls through [0xF99FFA0] load the real target into rax from a vtable slot first (never sub_eea6040 itself). Out-of-chunk exits: 0xbcda16d/0xbcda17d/0xbcda18d/0xbcda19d/0xbcda1ab/0xbcda1bb/0xbcda1cc (alloc-retry entries), 0xBCD7CE0, 0xBCD85FE, 0xBCD93EE, 0xBCD967A, 0xBCD8E0B, fail-fast 0xbcda53e/0xbcda558/0xbcda580/0xbcda565, and the switch-table dispatch at 0xbcd9c4e (table 0xF44C1B0). The chunk ends by jumping to chunk c02 at 0xbcda2a5.
 static_assert present in sub_bcd77b0_chunk_c01.h (sizeof(SubBcd77b0ChunkC01State) == 0x78 plus per-field offset asserts).
 LIFT_FN(sub_bcd77b0_chunk_c01, ...) registered in the .cpp.
+
+## Chunk state (unit c00)
+
+SubBcd77b0ChunkC00State as declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h; size 0xB8; static_assert pinned.
+
+## Reversed source (complete) - unit c00
+
+Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step.
+
+
+## Chunk state (unit c00)
+
+SubBcd77b0ChunkC00State as declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h; size 0xB8; static_assert pinned.
+
+## Reversed source (complete) - unit c00
+
+Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step.
+
+## Chunk state (unit c00)
+
+SubBcd77b0ChunkC00State (declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h) is 0xB8 bytes with every field offset pinned by static_assert; it carries rbp, the four entry arguments (r12/rdi/r14/rbx), the live temporaries rsi/r13/r15/r14/rbx/rdi, the entry_point/jump_taken/returned/jump_target dispatch fields, and the tracked scratch registers. Frame base rbp = rsp + 0x80; locals are addressed as rbp+offset exactly as the listing writes them (0xEC0 a0 save, 0xEC8 cookie, 0xED0/0xEE0/0xEF0 xmm6/7/8, and the 0x2A0..0xF90 working slots).
+
+## Reversed source (complete) - unit c00
+
+Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step(SubBcd77b0ChunkC00State&). All 46 call instructions of the range are quoted verbatim in the source quote block; first instruction 0xbcd77b0  push rbp, last instruction 0xbcd8fa7  jmp 0xBCD8EAA. The step returns true with jump_taken/jump_target for every outgoing branch (the static-init cold fragments at 0xBCDA2D5, 0xBCDA404, 0xBCDA539, 0xBCDA586, 0xBCDA5F5, 0xBCDA664, 0xBCDA6D6, 0xBCDA748, 0xBCDA7BA and the chunk-1 handoff 0xBCD8FAC).

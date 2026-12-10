@@ -1,9 +1,6 @@
 #pragma once
 // LIFT 0xbbd46c0 size 0x2e89 1.26.62.01 sub_bbd46c0
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 namespace native {
 

@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_5693a80.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
 
-#include <cstdint>
-#include <cstddef>
 
 // sub_9d6d0 is a boundary (STL) callee whose signature is not in the lift set;
 // the listing sets RCX=dst pointer and RDX=size.

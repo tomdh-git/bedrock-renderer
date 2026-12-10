@@ -2,9 +2,6 @@
 // Live-in at 0x662c995: rbp = frame base, rax = jump-table index, callee-saved {rbx,rsi,rdi,r12,r13,r14,r15} preserved.
 //   xmm6 (callee-saved) lives at [rbp+0x19E0]; jump-table base r9 = 0xF2BF2A0 (constant).
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <emmintrin.h>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

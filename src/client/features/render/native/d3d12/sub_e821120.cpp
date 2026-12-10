@@ -22,9 +22,6 @@
 #include "client/features/render/native/d3d12/sub_e83bbf0.h"
 #include "client/features/render/native/d3d12/sub_e83bdd0.h"
 
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 namespace native {
 

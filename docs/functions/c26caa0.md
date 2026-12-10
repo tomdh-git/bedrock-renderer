@@ -224,6 +224,123 @@ Not established by this function alone; the state byte, the one-shot flags and t
 - UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26e4ab, 0xc26e52a, 0xc26e5a9, 0xc26ec28, 0xc26ecac, 0xc26ed30
 - LIFTCHECK OK 0xc26caa0 0xc26dfb5..0xc26f21a
 
+## Chunk state (unit c00)
+
+- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
+- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
+- All call instructions quoted verbatim in #if 0 block; inline range comments use `// 0xA..0xB` format
+- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
+- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+
+## Reversed source (complete) - combined (unit c00+c01)
+
+See src/client/features/render/native/dragon/material_bin_async_loader.cpp
+
+- LIFT 0xc26caa0 size 0x277a
+- LIFT_FN registration present
+- static_assert in source
+- All 107 call instructions quoted verbatim in #if 0 block
+- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
+- verify_oc: mismatch=0 no-such-instr=0
+- LIFTCHECK OK 0xc26caa0
+
+## UNRESOLVED CALL (remaining)
+sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
+Must be classified before this function can fully close.
+
 ## Reversed source (complete) - unit c01
 
 See src/client/features/render/native/dragon/material_bin_async_loader_chunk2.cpp
+
+## Chunk state (unit c00)
+
+- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
+- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
+- All call instructions quoted verbatim in #if 0 block; inline range comments use // 0xA..0xB format
+- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
+- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+
+## Reversed source (complete) - combined (unit c00+c01)
+
+See src/client/features/render/native/dragon/material_bin_async_loader.cpp
+
+- LIFT 0xc26caa0 size 0x277a
+- LIFT_FN registration present
+- static_assert in source
+- All 107 call instructions quoted verbatim in #if 0 block
+- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
+- verify_oc: mismatch=0 no-such-instr=0
+- LIFTCHECK OK 0xc26caa0
+
+## UNRESOLVED CALL (remaining)
+sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
+Must be classified before this function can fully close.
+
+## Chunk state (unit c00)
+
+- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
+- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
+- All call instructions quoted verbatim in #if 0 block; inline range comments use // 0xA..0xB format
+- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
+- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+
+## Reversed source (complete) - combined (unit c00+c01)
+
+See src/client/features/render/native/dragon/material_bin_async_loader.cpp
+
+- LIFT 0xc26caa0 size 0x277a
+- LIFT_FN registration present
+- static_assert in source
+- All 107 call instructions quoted verbatim in #if 0 block
+- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
+- verify_oc: mismatch=0 no-such-instr=0
+- LIFTCHECK OK 0xc26caa0
+
+## UNRESOLVED CALL (remaining)
+sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
+Must be classified before this function can fully close.
+
+
+## Chunk state (unit c00)
+
+- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
+- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
+- All call instructions quoted verbatim in comments; inline range comments use // 0xA..0xB format
+- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
+- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
+
+## Reversed source (complete) - unit c00
+
+See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+
+## Reversed source (complete) - combined (unit c00+c01)
+
+See src/client/features/render/native/dragon/material_bin_async_loader.cpp
+
+- LIFT 0xc26caa0 size 0x277a
+- LIFT_FN registration present
+- static_assert in source
+- All 107 call instructions quoted verbatim in #if 0 block
+- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
+- verify_oc: mismatch=0 no-such-instr=0
+- LIFTCHECK OK 0xc26caa0
+
+## UNRESOLVED CALL (remaining)
+sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
+Must be classified before this function can fully close.

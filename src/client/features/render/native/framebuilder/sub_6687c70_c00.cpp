@@ -2,8 +2,6 @@
 // CHUNK 0x6687c70..0x6688157
 // Unit X4.6687c70.c00 LIFT CHUNK sub_6687c70 part 1/2 range 0x6687c70..0x6688157.
 // Static inline step function; live state in ChunkState_6687c70_c00 (docs/functions/6687c70.md section 'Chunk state').
-#include <cstdint>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6687c70_c00.h"
 

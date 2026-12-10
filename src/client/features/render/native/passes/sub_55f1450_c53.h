@@ -3,8 +3,6 @@
 // Chunk 54/54: range [0x563f567, 0x563f594).
 // Frame: prologue 0x55f1450 push rbx,rsi,rdi,r12-r15,rbp + sub rsp,0x3398 + lea rbp,[rsp+0x80]; 0x3398-byte frame below entry rsp.
 // Stack slots referenced: [rbp+0x27A0], [rbp+0x27A8]. Saved xmm6..xmm15 at [rbp+0x3270..0x3300].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

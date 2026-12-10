@@ -6,8 +6,6 @@
 // docs/functions/66b2de0.md, sections 'Chunk state' and
 // 'Reversed source (complete) -- chunk 1'.
 
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

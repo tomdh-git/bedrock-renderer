@@ -1,6 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
 
 namespace native::helpers {
 
@@ -32,45 +30,43 @@ struct sub_c26b060_r14 {
 
 #pragma pack(push, 1)
 struct sub_c26b060_r15 {
-    std::uint64_t field_0[2];
-    std::uint64_t field_10[2];
-    std::uint64_t field_20[2];
+    std::uint8_t field_0[48];
     std::uint8_t pad0x30[0xa0];
-    std::uint64_t field_d0;
-    std::uint8_t field_d8;
+    std::uint64_t saved_rax_d0;
+    std::uint8_t saved_byte_d8;
     std::uint8_t pad0xd9[0x7];
-    std::uint64_t field_e0[2];
-    std::uint8_t field_f0;
+    std::uint64_t saved_rcx_e0[2];
+    std::uint8_t saved_byte_f0;
     std::uint8_t pad0xf1[0x7];
-    std::uint8_t field_f8;
+    std::uint8_t saved_byte_f8;
     std::uint8_t pad0xf9[0x2d7];
-    std::uint8_t field_3d0;
+    std::uint8_t lock_field_3d0;
     std::uint8_t pad0x3d1[0x3f];
-    std::uint8_t field_410;
+    std::uint8_t saved_byte_410;
     std::uint8_t pad0x411[0xf];
-    std::uint8_t field_420;
+    std::uint8_t saved_byte_420;
     std::uint8_t pad0x421[0xf];
-    void* field_430;
-    void* field_438[2];
-    std::uint64_t field_448[2];
-    std::uint64_t field_458;
-    std::uint8_t field_460;
+    void* saved_rax_430;
+    void* saved_rax_438[2];
+    std::uint64_t saved_rax_448[2];
+    std::uint64_t saved_rdi_458;
+    std::uint8_t saved_byte_460;
     std::uint8_t pad0x461[0xf];
-    double field_470;
+    double saved_xmm11_470;
     std::uint8_t pad0x478[0x4];
-    std::uint32_t field_47c;
+    std::uint32_t saved_ebx_47c;
     std::uint8_t pad0x480[0x4];
-    std::uint64_t field_484[2];
-    float field_494;
-    std::uint16_t field_498;
+    std::uint64_t saved_xmm12_484[2];
+    float saved_xmm13_494;
+    std::uint16_t saved_r14w_498;
     std::uint8_t pad0x49a[0x6];
-    std::uint8_t field_4a0;
+    std::uint8_t saved_byte_4a0;
     std::uint8_t pad0x4a1[0xf];
-    double field_4b0;
+    double saved_xmm15_4b0;
     std::uint8_t pad0x4b8[0x18];
-    std::uint8_t field_4d0;
+    std::uint8_t saved_byte_4d0;
     std::uint8_t pad0x4d1[0x17];
-    std::uint16_t field_4e8;
+    std::uint16_t saved_di_4e8;
 };
 #pragma pack(pop)
 
@@ -215,30 +211,28 @@ static_assert(offsetof(sub_c26b060_r14, field_128) == 0x128, "r14+0x128");
 static_assert(offsetof(sub_c26b060_r14, field_130) == 0x130, "r14+0x130");
 static_assert(offsetof(sub_c26b060_r14, field_138) == 0x138, "r14+0x138");
 static_assert(offsetof(sub_c26b060_r15, field_0) == 0x0, "r15+0x0");
-static_assert(offsetof(sub_c26b060_r15, field_10) == 0x10, "r15+0x10");
-static_assert(offsetof(sub_c26b060_r15, field_20) == 0x20, "r15+0x20");
-static_assert(offsetof(sub_c26b060_r15, field_d0) == 0xd0, "r15+0xd0");
-static_assert(offsetof(sub_c26b060_r15, field_d8) == 0xd8, "r15+0xd8");
-static_assert(offsetof(sub_c26b060_r15, field_e0) == 0xe0, "r15+0xe0");
-static_assert(offsetof(sub_c26b060_r15, field_f0) == 0xf0, "r15+0xf0");
-static_assert(offsetof(sub_c26b060_r15, field_f8) == 0xf8, "r15+0xf8");
-static_assert(offsetof(sub_c26b060_r15, field_3d0) == 0x3d0, "r15+0x3d0");
-static_assert(offsetof(sub_c26b060_r15, field_410) == 0x410, "r15+0x410");
-static_assert(offsetof(sub_c26b060_r15, field_420) == 0x420, "r15+0x420");
-static_assert(offsetof(sub_c26b060_r15, field_430) == 0x430, "r15+0x430");
-static_assert(offsetof(sub_c26b060_r15, field_438) == 0x438, "r15+0x438");
-static_assert(offsetof(sub_c26b060_r15, field_448) == 0x448, "r15+0x448");
-static_assert(offsetof(sub_c26b060_r15, field_458) == 0x458, "r15+0x458");
-static_assert(offsetof(sub_c26b060_r15, field_460) == 0x460, "r15+0x460");
-static_assert(offsetof(sub_c26b060_r15, field_470) == 0x470, "r15+0x470");
-static_assert(offsetof(sub_c26b060_r15, field_47c) == 0x47c, "r15+0x47c");
-static_assert(offsetof(sub_c26b060_r15, field_484) == 0x484, "r15+0x484");
-static_assert(offsetof(sub_c26b060_r15, field_494) == 0x494, "r15+0x494");
-static_assert(offsetof(sub_c26b060_r15, field_498) == 0x498, "r15+0x498");
-static_assert(offsetof(sub_c26b060_r15, field_4a0) == 0x4a0, "r15+0x4a0");
-static_assert(offsetof(sub_c26b060_r15, field_4b0) == 0x4b0, "r15+0x4b0");
-static_assert(offsetof(sub_c26b060_r15, field_4d0) == 0x4d0, "r15+0x4d0");
-static_assert(offsetof(sub_c26b060_r15, field_4e8) == 0x4e8, "r15+0x4e8");
+static_assert(offsetof(sub_c26b060_r15, saved_rax_d0) == 0xd0, "r15+0xd0");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_d8) == 0xd8, "r15+0xd8");
+static_assert(offsetof(sub_c26b060_r15, saved_rcx_e0) == 0xe0, "r15+0xe0");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_f0) == 0xf0, "r15+0xf0");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_f8) == 0xf8, "r15+0xf8");
+static_assert(offsetof(sub_c26b060_r15, lock_field_3d0) == 0x3d0, "r15+0x3d0");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_410) == 0x410, "r15+0x410");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_420) == 0x420, "r15+0x420");
+static_assert(offsetof(sub_c26b060_r15, saved_rax_430) == 0x430, "r15+0x430");
+static_assert(offsetof(sub_c26b060_r15, saved_rax_438) == 0x438, "r15+0x438");
+static_assert(offsetof(sub_c26b060_r15, saved_rax_448) == 0x448, "r15+0x448");
+static_assert(offsetof(sub_c26b060_r15, saved_rdi_458) == 0x458, "r15+0x458");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_460) == 0x460, "r15+0x460");
+static_assert(offsetof(sub_c26b060_r15, saved_xmm11_470) == 0x470, "r15+0x470");
+static_assert(offsetof(sub_c26b060_r15, saved_ebx_47c) == 0x47c, "r15+0x47c");
+static_assert(offsetof(sub_c26b060_r15, saved_xmm12_484) == 0x484, "r15+0x484");
+static_assert(offsetof(sub_c26b060_r15, saved_xmm13_494) == 0x494, "r15+0x494");
+static_assert(offsetof(sub_c26b060_r15, saved_r14w_498) == 0x498, "r15+0x498");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_4a0) == 0x4a0, "r15+0x4a0");
+static_assert(offsetof(sub_c26b060_r15, saved_xmm15_4b0) == 0x4b0, "r15+0x4b0");
+static_assert(offsetof(sub_c26b060_r15, saved_byte_4d0) == 0x4d0, "r15+0x4d0");
+static_assert(offsetof(sub_c26b060_r15, saved_di_4e8) == 0x4e8, "r15+0x4e8");
 static_assert(offsetof(sub_c26b060_rbp, field_0) == 0x0, "rbp+0x0");
 static_assert(offsetof(sub_c26b060_rbp, field_80) == 0x80, "rbp+0x80");
 static_assert(offsetof(sub_c26b060_rbp, field_88) == 0x88, "rbp+0x88");
@@ -256,7 +250,7 @@ static_assert(offsetof(sub_c26b060_rbp, field_140) == 0x140, "rbp+0x140");
 static_assert(offsetof(sub_c26b060_rbp, field_148) == 0x148, "rbp+0x148");
 static_assert(offsetof(sub_c26b060_rbp, field_150) == 0x150, "rbp+0x150");
 static_assert(offsetof(sub_c26b060_rbp, field_160) == 0x160, "rbp+0x160");
-static_assert(offsetof(sub_c26b060_rbp, field_168) == 0x168, "rbp+0x168");
+static_assert(offsetof(sub_c26b060_rbp, field_168) == 0x168, "rbp+0x170");
 static_assert(offsetof(sub_c26b060_rbp, field_170) == 0x170, "rbp+0x170");
 static_assert(offsetof(sub_c26b060_rbp, field_185) == 0x185, "rbp+0x185");
 static_assert(offsetof(sub_c26b060_rbp, field_186) == 0x186, "rbp+0x186");

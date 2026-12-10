@@ -3,7 +3,6 @@
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/d3d12/sub_e84e210_chunk_c00.h"
-#include <immintrin.h>
 
 namespace native {
 namespace d3d12 {

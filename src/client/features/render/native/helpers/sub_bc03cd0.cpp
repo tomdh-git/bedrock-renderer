@@ -1,5 +1,4 @@
 // LIFT 0xbc03cd0 size 0x107 1.26.62.01 sub_bc03cd0
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bc03cd0.h"

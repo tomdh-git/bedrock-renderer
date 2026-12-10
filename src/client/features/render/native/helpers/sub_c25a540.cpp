@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_c25a540.h"
 #include "client/features/render/native/helpers/sub_c2623a0.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 // Allocation-failure handler (boundary function): ecx = requested size. It does
 // not return to its caller.

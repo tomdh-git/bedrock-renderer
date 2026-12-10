@@ -1,7 +1,7 @@
 // LIFT 0xbb96320 size 0x196ae 1.26.62.01 sub_bb96320_c03
 // CHUNK 0xbb9a8ca..0xbb9c0c7
 
-#include "sub_bb96320_c03.h"
+#include "client/features/render/native/helpers/sub_bb96320_c03.h"
 
 #if 0
 // All calls in this chunk, verbatim from disassembly:
@@ -50,7 +50,7 @@
 0xbb9bf19  call 0xEEC6DE0
 #endif
 
-namespace native {
+namespace native::helpers {
 
 void sub_bb96320_c03_step(Sub_bb96320_c03_State* s) {
     // All local variables declared upfront to avoid C2362 (jump past initialization)
@@ -79,15 +79,15 @@ void sub_bb96320_c03_step(Sub_bb96320_c03_State* s) {
     s->stack_20 = stack20;
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x200));
     r9 = reinterpret_cast<uint64_t>(slot(s, 0x500));
-    sub_56c4f80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), reinterpret_cast<void*>(stack20));
+    sub_56c4f80(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), stack20);
     s->r14 = *slot_u64(s, 0x218);
     s->r12 = *slot_u64(s, 0x210);
     rax = *slot_u64(s, 0x208);
     *slot_u64(s, 0xBB0) = rax;
     s->xmm7 = *slot_xmm(s, 0x200);
     rcx = reinterpret_cast<uint64_t>(slot(s, 0xA70));
-    rdx = 0x12ADF0E0;
-    sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    rdx = native::imageBase() + 0x12ADF0E0;
+    boundary::sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     diff = s->r14 - s->r12;
     *slot_u64(s, 0xBB8) = diff;
     rcx_val = diff;
@@ -105,7 +105,7 @@ loc_bb9a990:
     rax = rax + rax * 2;
     s->r13 = s->r13 + rax * 8;
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x7E0));
-    sub_655cea0(reinterpret_cast<void*>(rcx));
+    boundary::sub_655cea0(reinterpret_cast<void*>(rcx));
 
 loc_bb9a9ac:
     // 0xbb9a9ac..0xbb9a9ae: loop condition
@@ -152,7 +152,7 @@ loc_bb9a9ac:
         goto loc_bb9ab3c;
     }
     if (*slot_u64(s, 0xBA8) >= 0xAAAAAAAAAAAAAAB) {
-        sub_bbaf699();
+        native::Boundary<void>("sub_bbaf699")();
     }
     // 0xbb9aa93..0xbb9aab6: vector grow call
     rax = *slot_u64(s, 0xBB0);
@@ -191,7 +191,7 @@ loc_bb9ab00:
     *slot_u64(s, 0x838) = s->rdi;
     rcx = s->rsi;
     rdx = s->r12;
-    sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    boundary::sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     *slot_u64(s, 0x830) = s->rdi;
     s->rsi = reinterpret_cast<uint64_t>(slot(s, 0x9F8));
 
@@ -323,7 +323,7 @@ loc_bb9ad07:
     }
     rcx = reinterpret_cast<uint64_t>(slot(s, 0xA00));
     rdx = s->rsi;
-    sub_9d6d0(reinterpret_cast<void*>(rcx), rdx);
+    boundary::sub_9d6d0(reinterpret_cast<void*>(rcx), rdx);
     goto loc_bb9ada1;
 
 loc_bb9ad80:
@@ -332,7 +332,7 @@ loc_bb9ad80:
     rcx = reinterpret_cast<uint64_t>(slot(s, 0xA00));
     rdx = r9_val;
     r8 = s->rsi;
-    sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    boundary::sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     *reinterpret_cast<uint8_t*>(s->frame + 0xA00 + s->rsi) = 0;
 
 loc_bb9ada1:
@@ -352,14 +352,14 @@ loc_bb9ada1:
     *slot_u64(s, 0xB50) = 0;
     *slot_u64(s, 0xB58) = 0xF;
     if (!s->rsi) {
-        sub_bbaf53c();
+        native::Boundary<void>("sub_bbaf53c")();
     }
     {
         __m128* dst = slot_xmm(s, 0xAA0);
         *dst = s->xmm6;
     }
     if (static_cast<int64_t>(s->rsi) < 0) {
-        sub_bbaf687();
+        native::Boundary<void>("sub_bbaf687")();
     }
     s->r15 = s->r13;
     s->r13 = s->r12;
@@ -375,8 +375,10 @@ loc_bb9ada1:
     if (rdx_val >= 0x17) {
         s->r14 = rdx_val;
     }
-    obj = *reinterpret_cast<uint64_t*>(0x1233E1A8);
-    alloc_fn = *reinterpret_cast<uint64_t*>(obj + 8);  // vtable slot +8 = allocate
+    obj = native::gameData<uint64_t>(0x1233E1A8);
+    // 0xbb9ae34..0xbb9ae3e: load vtable from object, then allocator from vtable+8
+    vtable = *reinterpret_cast<uint64_t*>(obj);
+    alloc_fn = *reinterpret_cast<uint64_t*>(vtable + 8);  // vtable slot +8 = allocate
     if (rdx_val >= 0xFFF) {
         rdx_val = s->r14 + 0x28;
         rax = reinterpret_cast<uint64_t(*)(uint64_t, uint64_t)>(alloc_fn)(obj, rdx_val);
@@ -405,7 +407,7 @@ loc_bb9ae9e:
     rcx = s->rdi;
     rdx = rbx_val;
     r8 = s->rsi;
-    sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    boundary::sub_eec6ec0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     *reinterpret_cast<uint8_t*>(s->rdi + s->rsi) = 0;
     // 0xbb9aebe..0xbb9af20: free old string at [rbp+0xB40] if large
     rax = *slot_u64(s, 0xB58);
@@ -427,12 +429,12 @@ loc_bb9ae9e:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9af1c:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9af21:
     // 0xbb9af21..0xbb9b003: build structure at [rbp+0x520]..[rbp+0x580] from [rbp+0xAA0].. and snapshot
@@ -627,13 +629,13 @@ loc_bb9b1a9:
     *slot_u8(s, 0xA00) = 0;
     rax = *slot_u64(s, 0x9F8);
     *slot_u64(s, 0x738) = rax;
-    rax = 0xF43FF60;
+    rax = native::imageBase() + 0xF43FF60;
     *slot_u64(s, 0x768) = rax;
     rax = reinterpret_cast<uint64_t>(slot(s, 0x768));
     *slot_u64(s, 0x7A0) = rax;
     rcx = reinterpret_cast<uint64_t>(slot(s, 0xB00));
     rdx = reinterpret_cast<uint64_t>(slot(s, 0xB80));
-    sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    boundary::sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     // 0xbb9b22d..0xbb9b2f8: process result of sub_76a8a0, setup [rbp+0xB00]..[rbp+0xB60]
     rax = *slot_u64(s, 0xB00);
     rcx = *slot_u64(s, 0xB08);
@@ -919,12 +921,12 @@ loc_bb9b66c:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b73b:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b740:
     // 0xbb9b740..0xbb9b78d: free string at [rbp+0x440] if large
@@ -957,12 +959,12 @@ loc_bb9b78e:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b7ce:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b7d3:
     // 0xbb9b7d3..0xbb9b815: conditional zeroing at [rbp+0x268]
@@ -982,7 +984,7 @@ loc_bb9b7d3:
 loc_bb9b816:
     // 0xbb9b816..0xbb9b866: call sub_655cea0, free string at [rbp+0x200] if large
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x220));
-    sub_655cea0(reinterpret_cast<void*>(rcx));
+    boundary::sub_655cea0(reinterpret_cast<void*>(rcx));
     rax = *slot_u64(s, 0x218);
     if (rax < 0x10) {
         goto loc_bb9b867;
@@ -996,12 +998,12 @@ loc_bb9b816:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b862:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b867:
     // 0xbb9b867..0xbb9b8c3: zero [rbp+0x210]..[rbp+0x200], free string at [rbp+0xB48] if large
@@ -1021,12 +1023,12 @@ loc_bb9b867:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b8c4:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b8c9:
     // 0xbb9b8c9..0xbb9b90d: free string at [rbp+0xB08] if large
@@ -1043,12 +1045,12 @@ loc_bb9b8c9:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b909:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b90e:
     // 0xbb9b90e..0xbb9b983: release [rbp+0x7A0] if not equal to [rbp+0x768], free string at [rbp+0x740] if large
@@ -1077,12 +1079,12 @@ loc_bb9b93f:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9b97f:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9b984:
     // 0xbb9b984..0xbb9b9c7: conditional zeroing at [rbp+0x520+0x48]
@@ -1102,7 +1104,7 @@ loc_bb9b984:
 loc_bb9b9c8:
     // 0xbb9b9c8..0xbb9ba18: call sub_655cea0, free string at [rbp+0x500] if large
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x520));
-    sub_655cea0(reinterpret_cast<void*>(rcx));
+    boundary::sub_655cea0(reinterpret_cast<void*>(rcx));
     rax = *slot_u64(s, 0x518);
     if (rax < 0x10) {
         goto loc_bb9ba19;
@@ -1116,12 +1118,12 @@ loc_bb9b9c8:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9ba14:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9ba19:
     // 0xbb9ba19..0xbb9ba75: zero [rbp+0x510]..[rbp+0x500], free string at [rbp+0x7B0] if large
@@ -1141,12 +1143,12 @@ loc_bb9ba19:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9ba76:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9ba7b:
     // 0xbb9ba7b..0xbb9babb: free string at [rbp+0xA00] if large
@@ -1163,12 +1165,12 @@ loc_bb9ba7b:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9babb:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
 
 loc_bb9bac0:
     // 0xbb9bac0..0xbb9bb0b: zero [rbp+0xA10]..[rbp+0xA00], loop back if [rbp+0x840]==1 and [rbp+0x828]!=0
@@ -1188,13 +1190,13 @@ loc_bb9bac0:
 loc_bb9bb10:
     // 0xbb9bb10..0xbb9bb1a: alloc failure path for large alloc (r14+0x28)
     rcx = s->r14 + 0x28;
-    sub_9bc830(reinterpret_cast<void*>(rcx));
+    boundary::sub_9bc830(rcx);
     goto loc_bb9ae62;
 
 loc_bb9bb1f:
     // 0xbb9bb1f..0xbb9bb2b: alloc failure path for small alloc (r14+1)
     rcx = s->r14 + 1;
-    sub_9bc830(reinterpret_cast<void*>(rcx));
+    boundary::sub_9bc830(rcx);
     s->rdi = 0;
     goto loc_bb9ae97;
 
@@ -1202,7 +1204,7 @@ loc_bb9bb30:
     // 0xbb9bb30..0xbb9bb8c: outer loop continuation - free [rbp+0xA78] if large, check r15 against [rbp+0xB70]
     rax = *slot_u64(s, 0xA90);
     if (rax < 0x10) {
-        sub_bb9a7d0();
+        native::Boundary<void>("sub_bb9a7d0")();
     }
     rcx = *slot_u64(s, 0xA78);
     rdx = rax + 1;
@@ -1213,40 +1215,40 @@ loc_bb9bb30:
     rcx = rcx - 8;
     rcx = rcx - r8;
     if (rcx >= 0x20) {
-        sub_bbaf65b();
+        native::Boundary<void>("sub_bbaf65b")();
     }
     rdx = rax + 0x28;
     rcx = r8;
 loc_bb9bb74:
-    sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
+    boundary::sub_e935700(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), 0);
     s->r15 = s->r15 + 0x290;
     if (s->r15 != *slot_u64(s, 0xB70)) {
-        sub_bb9a7e4();
+        native::Boundary<void>("sub_bb9a7e4")();
     }
-    sub_bb98db3();
+    native::Boundary<void>("sub_bb98db3")();
 
 loc_bb9bb92:
     // 0xbb9bb92..0xbb9bbbc: release [rbp+0xA60] if not [rbp+0xA28]
     rcx = *slot_u64(s, 0xA60);
     if (!rcx) {
-        sub_bb9a7d0();
+        native::Boundary<void>("sub_bb9a7d0")();
     }
     rax = *reinterpret_cast<uint64_t*>(rcx);
     rdx = reinterpret_cast<uint64_t>(slot(s, 0xA28));
     dl_val3 = (rcx != rdx) ? 1 : 0;
     rax = *reinterpret_cast<uint64_t*>(rax + 0x20);
     reinterpret_cast<uint64_t(*)(uint64_t, uint64_t)>(rax)(rcx, rax);
-    sub_bb9a7d0();
+    native::Boundary<void>("sub_bb9a7d0")();
 
 loc_bb9bbc1:
     // 0xbb9bbc1..0xbb9bc29: outer loop continue - advance r15, check against [rbp+0xB70], setup for next iteration
     s->r15 = s->r15 + 0x290;
     if (s->r15 == *slot_u64(s, 0xB70)) {
-        sub_bb98e5a();
+        native::Boundary<void>("sub_bb98e5a")();
     }
     s->rsi = s->r15 + 0x240;
     s->rdi = *slot_u64(s, 0x150);
-    rax = 0xF43FF90;
+    rax = native::imageBase() + 0xF43FF90;
     *slot_u64(s, 0xA28) = rax;
     *slot_u64(s, 0xA30) = s->rsi;
     rax = reinterpret_cast<uint64_t>(slot(s, 0xA28));
@@ -1262,7 +1264,7 @@ loc_bb9bc30:
     // 0xbb9bc30..0xbb9bc4d: iterate linked list at rbx
     s->rbx = *reinterpret_cast<uint64_t*>(s->rbx);
     if (s->rbx == s->rdi) {
-        sub_bb9cf82();
+        native::Boundary<void>("sub_bb9cf82")();
     }
 
 loc_bb9bc3c:
@@ -1324,15 +1326,15 @@ loc_bb9bcc6:
     s->stack_20 = rax;
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x200));
     r9 = reinterpret_cast<uint64_t>(slot(s, 0x500));
-    sub_56c5470(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), reinterpret_cast<void*>(s->stack_20));
+    sub_56c5470(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), s->stack_20);
     s->r14 = *slot_u64(s, 0x218);
     s->r12 = *slot_u64(s, 0x210);
     rax = *slot_u64(s, 0x208);
     *slot_u64(s, 0xBB0) = rax;
     s->xmm7 = *slot_xmm(s, 0x200);
     rcx = reinterpret_cast<uint64_t>(slot(s, 0xA70));
-    rdx = 0x12ADF070;
-    sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
+    rdx = native::imageBase() + 0x12ADF070;
+    boundary::sub_76a8a0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx));
     diff = s->r14 - s->r12;
     *slot_u64(s, 0xBB8) = diff;
     rcx_val = diff;
@@ -1350,12 +1352,12 @@ loc_bb9bd80:
     rax = rax + rax * 2;
     s->r13 = s->r13 + rax * 8;
     rcx = reinterpret_cast<uint64_t>(slot(s, 0x7E0));
-    sub_655cea0(reinterpret_cast<void*>(rcx));
+    boundary::sub_655cea0(reinterpret_cast<void*>(rcx));
 
 loc_bb9bd9c:
     // 0xbb9bd9c..0xbb9beef: second inner loop (same structure as first)
     if (s->r13 == s->r14) {
-        sub_bb9cf20();
+        native::Boundary<void>("sub_bb9cf20")();
         return;
     }
     rcx_val = s->r14 - s->r13;
@@ -1386,7 +1388,7 @@ loc_bb9bd9c:
         goto loc_bb9bf2c;
     }
     if (*slot_u64(s, 0xBA8) >= 0xAAAAAAAAAAAAAAB) {
-        sub_bbaf6a5();
+        native::Boundary<void>("sub_bbaf6a5")();
     }
     rax = *slot_u64(s, 0xBB0);
     rcx = *reinterpret_cast<uint64_t*>(rax);
@@ -1420,7 +1422,7 @@ loc_bb9bd9c:
     *slot_u64(s, 0x838) = s->rdi;
     rcx = s->rsi;
     rdx = s->r12;
-    sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
+    boundary::sub_eec6de0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), r8);
     *slot_u64(s, 0x830) = s->rdi;
     s->rsi = reinterpret_cast<uint64_t>(slot(s, 0x9F8));
 
@@ -1541,4 +1543,6 @@ loc_bb9bbd0:
 
 }
 
-} // namespace native
+} // namespace native::helpers
+
+

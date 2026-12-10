@@ -3,10 +3,6 @@
 #include "client/features/render/native/helpers/sub_e84ba30.h"
 #include "client/features/render/native/bgfx/sub_bc5f110.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 // Layout is enforced by the header's offsetof static_assert checks.
 

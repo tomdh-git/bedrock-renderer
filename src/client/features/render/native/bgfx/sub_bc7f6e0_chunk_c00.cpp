@@ -1,5 +1,4 @@
 // LIFT 0xbc7f6e0 size 0x1a82 1.26.62.01 VV frame-graph builder chunk 0
-#include <intrin.h>
 
 #include "sub_bc7f6e0_chunk_c00.h"
 #include "client/features/render/native/Lift.h"

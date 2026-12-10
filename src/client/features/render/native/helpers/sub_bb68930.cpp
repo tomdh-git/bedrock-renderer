@@ -11,9 +11,6 @@ extern "C" void sub_1682f30(void*, void*, void*);
 extern "C" void sub_bb69380(void*, void*);
 extern "C" void sub_bb69410(void*);
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 namespace native::helpers {
 

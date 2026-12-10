@@ -5,10 +5,6 @@
 #include "client/features/render/native/helpers/sub_39a7d40.h"
 #include "client/features/render/native/helpers/sub_77a2500.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
 
 // Verbatim instructions of [0x660b720, 0x660b859) (tools/rdis ... dis 0x660b720 80).
 // Plain lines, two spaces after the address: machine-checked by tools/sigs/verify_oc.py.

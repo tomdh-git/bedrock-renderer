@@ -3,8 +3,6 @@
 #include "client/features/render/native/helpers/sub_6639590.h"
 #include "client/features/render/native/helpers/sub_e8fc760.h"
 
-#include <cstdint>
-#include <cstring>
 
 // Layout is checked by the static_assert declarations in sub_6639590.h.
 

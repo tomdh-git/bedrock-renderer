@@ -6,8 +6,6 @@
 // call 0xE9E7970, sub rsp,rax, lea rbp,[rsp+0x80]; saved xmm6..xmm15 at
 // [rbp+0x3270..0x3300]; arg0 (this) at [rbp+0x3140], arg1 at [rbp+0x3260],
 // arg2 object at [rbp+0x3238], arg3 at [rbp+0x22F0].
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {
@@ -194,12 +192,17 @@ uintptr_t sub_9bc830(uintptr_t rcx);
 void sub_e935740(void* rcx);
 void sub_e938cb0(void* rcx);
 void sub_e938d70(void* rcx);
+void sub_655cea0(void* rcx);
 } // namespace namespace boundary
 
 // Lift-set callee 0x5668AC0 (helpers/sub_5668ac0.h).
 namespace helpers {
 uintptr_t sub_5668ac0(void* rcx, void* rdx, void* r8);
 } // namespace helpers
+
+// Lift-set callees (forward declarations; lifted by their own units).
+void sub_e935700(void* rcx, void* rdx);
+void sub_566a450(void* rcx, void* rdx, void* r8, void* r9);
 
 // Lift-set callee 0xBC55FB0 (passes/sub_55f1450_cXX.h).
 void sub_bc55fb0(void* rcx, void* rdx, void* r8, void* r9,

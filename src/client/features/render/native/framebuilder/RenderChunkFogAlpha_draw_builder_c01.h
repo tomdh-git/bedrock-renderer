@@ -2,10 +2,6 @@
 // Range 0x670c75a..0x670de58.  All offsets are [rbp+off] of the parent frame.
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <cmath>
 
 namespace native::framebuilder {
 

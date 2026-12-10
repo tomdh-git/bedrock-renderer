@@ -1,5 +1,4 @@
 #pragma once
-#include <cstdint>
 namespace native { namespace framebuilder {
 struct ChunkState_66232b0_c06 {
     uintptr_t rbp = 0;

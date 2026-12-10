@@ -1,8 +1,6 @@
 // LIFT 0x66cc400 size 0x25b 1.26.62.01 sub_66cc400
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_66cc400.h"
-#include <intrin.h>
-#include <xmmintrin.h>
 
 
 // Layout assertions for liftcheck (match header static_asserts)

@@ -8,8 +8,6 @@
 // Last instruction:  0x664be56  lock inc dword ptr [rcx+8] (range end 0x664be59 exclusive).
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_6646c8d_c03.h"
-#include <cstring>
-#include <immintrin.h>
 
 // Control-flow-guard dispatch target: the value in RAX at the call site.
 using GuardFn = uint64_t (*)(void* a0, void* a1, void* a2, void* a3);

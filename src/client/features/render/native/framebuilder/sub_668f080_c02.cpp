@@ -1,8 +1,6 @@
 // LIFT 0x668f080 size 0x1c4a 1.26.62.01 sub_668f080
 // CHUNK 0x668fc02..0x66903aa
 // Unit U-EX4.668f080.c01 LIFT CHUNK sub_668f080 part 2/3 range 0x668fc02..0x66903aa.
-#include <cstdint>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/framebuilder/sub_668f080_c02.h"
 

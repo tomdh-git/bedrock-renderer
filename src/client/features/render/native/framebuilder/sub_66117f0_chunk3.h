@@ -4,9 +4,6 @@
 
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 // Forward declarations for lifted callees (lift set)
 namespace native {

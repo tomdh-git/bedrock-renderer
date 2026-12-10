@@ -5,10 +5,6 @@
 // Register map at entry: rbp = frame base, callee-saved {rbx,rsi,rdi,r12-r15} live, xmm6-9 saved,
 //   rdx/rcx homed at [rbp+0x1998]/[rbp+0x19D0], various frame slots holding container pointers.
 #include "client/features/render/native/framebuilder/sub_66232b0_c03.h"
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 
 namespace native {
 namespace framebuilder {

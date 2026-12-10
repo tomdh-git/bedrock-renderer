@@ -3,9 +3,6 @@
 // LIFT 0xbbc9db0 size 0x297c 1.26.62.01 sub_bbc9db0
 // CHUNK 0xbbcb2ab..0xbbcc72c
 
-#include <cstdint>
-#include <cstddef>
-#include <immintrin.h>
 
 // Forward declarations for callees in the lift set
 namespace native {

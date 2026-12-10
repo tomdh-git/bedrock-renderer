@@ -159,9 +159,6 @@ static_assert(sizeof(sub_6762270_rsi) >= 0x18, "rsi sizeof");
 // Signature (x64 Microsoft ABI): rcx = vector self, rdx = item, returns vtable hook result
 uintptr_t sub_6762270(void* self, void* item);
 
-// forward declarations for boundary/alloc callees referenced by this lift
-void sub_75740();
-void sub_9bc830(std::uintptr_t);
 // lifted callee
 void sub_e935700(void*, std::uintptr_t);
 

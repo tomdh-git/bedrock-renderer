@@ -1,8 +1,6 @@
 // LIFT 0xbb74040 size 0x283d 1.26.62.01 sub_bb74040
 #pragma once
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 

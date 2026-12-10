@@ -10,7 +10,6 @@
 #include "client/features/render/native/d3d12/sub_e82d960.h"
 #include "client/features/render/native/helpers/sub_e9241b0.h"
 
-#include <cstdint>
 
 // Layout assertions for every offset this lift touches [V: operand in the listing].
 static_assert(native::kRecF10 == 0x10, "e817880: rec+0x10 u16 cleared to 0xFFFF");

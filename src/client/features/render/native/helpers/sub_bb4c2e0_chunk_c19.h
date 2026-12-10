@@ -16,9 +16,6 @@
 // count overflow), plus the cleanup entries at 0xbb52945/0xbb52954/0xbb52970 that
 // later chunks jump back into (secondary entries), and the range end 0xbb529b3.
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 namespace native { namespace helpers {
 

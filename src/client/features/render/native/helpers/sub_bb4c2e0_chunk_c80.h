@@ -7,9 +7,6 @@
 // stack slots: none. All six are the call arguments of sub_75b60 at 0xbb5db2b (x64 ABI:
 // rcx/rdx/r8/r9 integer args 1-4, xmm0/xmm1 vector args 5-6).
 
-#include <cstddef>
-#include <cstdint>
-#include <immintrin.h>
 
 #include "client/features/render/native/Lift.h"
 

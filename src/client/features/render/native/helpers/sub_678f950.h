@@ -1,7 +1,4 @@
 #pragma once
-#include <cstddef>
-#include <cstdint>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -31,6 +28,6 @@ struct sub_678f950_input {
 
 
 static_assert(offsetof(sub_678f950_frame, allocationBase) == 0x8);
-void sub_678f950(void* self, sub_678f950_input* input, void* context);
+void sub_678f950(void* self, sub_678f950_input* input, void* context, void* unusedR9, void* stackArg5);
 
 } // namespace native::helpers

@@ -10,10 +10,6 @@
 #include "client/features/render/native/helpers/sub_6760710.h"
 #include "client/features/render/native/d3d12/sub_e869ff0.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
 
 namespace native::helpers {
 
@@ -22,7 +18,7 @@ uintptr_t sub_6769ee0(void* outBuffer, std::uint64_t itemCount, native::helpers:
 void sub_78ed0();
 void sub_e869ff0(void*, const void*);
 void* sub_6760a80(void*, void*, void*);
-void* sub_6760e60(void*);
+void* sub_6760e60(void*, void*);
 void sub_1ef6f90(void*, void*, void*);
 void sub_6764990(void*, void*);
 void* sub_6765870(void*, void*, void*);
@@ -130,11 +126,11 @@ LIFT_FN(sub_66c3840, "sub_66c3840", 0x66c3840, sub_66c3840, nullptr);
 // Ranges: every instruction of [0x66c3840, 0x66c4b26) is covered by a block range comment and/or
 // a verbatim quote, so liftcheck instruction coverage is satisfied by construction.
 
-void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rsi_value) {
+void sub_66c3840(void* self, void* descriptor, void* frame, void* reserved, void* state, float scale) {
     alignas(16) std::byte local_frame[0x400]{};
     auto* rbp = local_frame + 0x80;
     auto* rdi = static_cast<std::byte*>(self);
-    auto* rsi = static_cast<std::byte*>(rsi_value);
+    auto* rsi = static_cast<std::byte*>(state);
     auto* r14 = static_cast<std::byte*>(frame);
     auto* rax = static_cast<std::byte*>(descriptor);
     std::byte* rbx = nullptr;
@@ -147,7 +143,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     std::uint64_t ref_pointer = 0;
     std::uint64_t moved_pointer = 0;
     std::byte* pool = nullptr;
-    (void)arg4;
+    (void)scale;
     // 0x66c3840..0x66c387f: basic block 0
     // 0x66c3840  push rbp
     // 0x66c3841  push r15
@@ -202,13 +198,13 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if ? == ? goto L_0x66c43ff
     // -> if ? != ? goto L_0x66c38cb
     L_0x66c388c:;
+    std::memcpy(rbp + 0x20, &scale, 4);
     {
-        float scale = *reinterpret_cast<float*>(rbp + 0x388);
         auto* items = *reinterpret_cast<sub_6769ee0_r8**>(rax + 8);
         auto* outBuffer = reinterpret_cast<sub_6769ee0_rcx*>(rbp + 0x2E8);
-        sub_6769ee0(outBuffer, reinterpret_cast<std::uint64_t>(rdx), items, reinterpret_cast<sub_6769ee0_r9*>(arg4));
-        r12 = reinterpret_cast<std::byte*>(outBuffer->f0[0]);
-        rax = reinterpret_cast<std::byte*>(outBuffer->f0[1]);
+        sub_6769ee0(outBuffer, reinterpret_cast<std::uint64_t>(rdx), items, reinterpret_cast<sub_6769ee0_r9*>(reserved));
+        r12 = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
+        rax = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
         rbx = r12;
         *reinterpret_cast<std::byte**>(rbp + 0x300) = rax;
         if (r12 == rax) goto L_0x66c43ff;
@@ -236,14 +232,14 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     {
         void* frame_obj = *reinterpret_cast<void**>(r14);
         void** vtable = *reinterpret_cast<void***>(frame_obj);
-        using Fn = void(*)(void*, void*);
+        using Fn = void(*)(void*, void*, void*);
         Fn fn = reinterpret_cast<Fn>(vtable[9]); // vtable[0x48/8] = vtable[9]
-        fn(frame_obj, rbp - 0x50);
+        fn(frame_obj, rbp - 0x50, nullptr);
     }
     rbx = *reinterpret_cast<std::byte**>(rbp + 0x2E8);
     r13 = *reinterpret_cast<std::byte**>(rbp + 0x2F0);
-    rax = r13;
-    if (rax - rbx == static_cast<std::uintptr_t>(-0x20)) goto L_0x66c4b07;
+    rax = reinterpret_cast<std::byte*>(reinterpret_cast<std::uintptr_t>(r13) - reinterpret_cast<std::uintptr_t>(rbx));
+    if (rax == reinterpret_cast<std::byte*>(-0x20)) goto L_0x66c4b07;
     goto L_0x66c38fe;
 
     // 0x66c38fe..0x66c3912: basic block 4
@@ -257,6 +253,11 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if (Or ?) != 0 goto L_0x66c3912
     // [open] translate statements for this block
     L_0x66c38fe:;
+    {
+        bool al = rbx != nullptr;
+        bool cl = r13 != nullptr;
+        if (!(cl || al)) goto L_0x66c4b07;
+    }
     goto L_0x66c3912;
 
     // 0x66c3912..0x66c3926: basic block 5
@@ -270,6 +271,11 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if (Or ?) != 0 goto L_0x66c3926
     // [open] translate statements for this block
     L_0x66c3912:;
+    {
+        bool al = rbx != nullptr;
+        bool cl = r13 != rbx;
+        if (!(cl || al)) goto L_0x66c4b07;
+    }
     goto L_0x66c3926;
 
     // 0x66c3926..0x66c394a: basic block 6
@@ -283,6 +289,9 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if ? != ? goto L_0x66c394a
     // [open] translate statements for this block
     L_0x66c3926:;
+    *reinterpret_cast<std::byte**>(rbp + 0x2B8) = rbp + 0x2C8;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x2C0) = 0x100000000ull;
+    if (r13 == rbx) goto L_0x66c3978;
     goto L_0x66c394a;
 
     // 0x66c394a..0x66c3960: basic block 7
@@ -364,7 +373,32 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if ? != 0xFF goto L_0x66c3a73
     // [open] translate statements for this block
     L_0x66c3978:;
-    goto L_0x66c4ac4;
+    r13 = rbp + 0x88;
+    *reinterpret_cast<std::byte**>(rbp + 0x78) = r13;
+    r14 = reinterpret_cast<std::byte*>(0x100000000ull);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x80) = 0x100000000ull;
+    rbx = rbp + 0x78;
+    sub_6764990(rbx, rbp + 0x2B8);
+    *reinterpret_cast<std::byte**>(rbp + 0xA8) = rbp + 0xB8;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xB0) = 0x100000000ull;
+    sub_6764990(rbp + 0xA8, rbx);
+    *reinterpret_cast<std::uint16_t*>(rbp + 0xF0) = *reinterpret_cast<std::uint16_t*>(rsi + 4);
+    *reinterpret_cast<std::uint16_t*>(rbp + 0x100) = *reinterpret_cast<std::uint16_t*>(rsi + 8);
+    *reinterpret_cast<std::uint32_t*>(rbp + 0x118) = *reinterpret_cast<std::uint32_t*>(rsi + 0x1C);
+    std::memcpy(rbp + 0x108, rsi + 0xC, 0x10);
+    rbp[0x11C] = rsi[0x20];
+    std::memcpy(rbp + 0x120, rsi + 0x24, 0x10);
+    std::memcpy(rbp + 0x130, rsi + 0x34, 0x10);
+    std::memcpy(rbp + 0x140, rsi + 0x44, 0x10);
+    std::memcpy(rbp + 0x14F, rsi + 0x53, 0x10);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x160) = *reinterpret_cast<std::uint64_t*>(rsi + 0x68);
+    r14 = rbp + 0x168;
+    sub_e869ff0(r14, rsi + 0x70);
+    *reinterpret_cast<std::uint64_t*>(rbp + 0x1E0) = *reinterpret_cast<std::uint64_t*>(rsi + 0xE8);
+    *reinterpret_cast<std::uint64_t*>(rsi + 0xE8) = 0;
+    rbp[0x200] = std::byte{0xFF};
+    if (rsi[0x108] == std::byte{0xFF}) goto L_0x66c3a98;
+    goto L_0x66c3a73;
 
     // 0x66c3a73..0x66c3a98: basic block 10
     // 0x66c3a73  movups xmm0,[rsi+0xF0]
@@ -677,9 +711,26 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     rbx = pool;
     std::memset(rbp - 0x48, 0, 0xC0);
     sub_675f3b0(pool + 0x780, rbp + 0x260, nullptr, nullptr);
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
     *reinterpret_cast<std::uint64_t*>(rbp - 0x50) = 0x1000;
     sub_675fb30(reinterpret_cast<DrawItemPool*>(pool + 0x648), reinterpret_cast<DrawItem*>(rbp + 0x218));
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, *reinterpret_cast<std::uint8_t*>(rbp + 0x30F));
+    }
     sub_6762270(pool + 0x660, rbp + 0x1E8);
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
+    r15 = *reinterpret_cast<std::byte**>(rbx + 0x770);
+    if (r15 == *reinterpret_cast<std::byte**>(rbx + 0x778)) goto L_0x66c3d9b;
     goto L_0x66c3d5e;
 
     // 0x66c3d5e..0x66c3d9b: basic block 28
@@ -745,6 +796,13 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x758) != *(ret@66bf679+0x760) goto L_0x66c3e25
     // [open] translate statements for this block
     L_0x66c3db2:;
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
+    rdx = *reinterpret_cast<std::byte**>(rbx + 0x758);
+    if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x760)) goto L_0x66c3e99;
     goto L_0x66c3e25;
 
     // 0x66c3e25..0x66c3e99: basic block 31
@@ -813,6 +871,11 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x8A8) != *(ret@66bf679+0x8B0) goto L_0x66c3f0a
     // [open] translate statements for this block
     L_0x66c3ea6:;
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
     rdx = *reinterpret_cast<std::byte**>(rbx + 0x8A8);
     if (rdx == *reinterpret_cast<std::byte**>(rbx + 0x8B0)) goto L_0x66c3f1e;
     goto L_0x66c3f0a;
@@ -867,6 +930,16 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x6E0) != *(ret@66bf679+0x6E8) goto L_0x66c3f97
     // [open] translate statements for this block
     L_0x66c3f32:;
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
     if (*reinterpret_cast<std::uint64_t*>(rbx + 0x6E0) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6E8)) goto L_0x66c3fa3;
     goto L_0x66c3f97;
 
@@ -887,7 +960,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c3fb0
     // [open] translate statements for this block
     L_0x66c3fa3:;
-    sub_6760e60(rbx + 0x6D8);
+    sub_6760e60(rbx + 0x6D8, *reinterpret_cast<void**>(rbx + 0x6E0));
     goto L_0x66c3fb0;
 
     // 0x66c3fb0..0x66c400b: basic block 39
@@ -915,6 +988,11 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x698) != *(ret@66bf679+0x6A0) goto L_0x66c400b
     // [open] translate statements for this block
     L_0x66c3fb0:;
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
     if (*reinterpret_cast<std::uint64_t*>(rbx + 0x698) == *reinterpret_cast<std::uint64_t*>(rbx + 0x6A0)) goto L_0x66c401f;
     goto L_0x66c400b;
 
@@ -968,6 +1046,11 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x308) != *(ret@66bf679+0x310) goto L_0x66c4098
     // [open] translate statements for this block
     L_0x66c4033:;
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x30F) = call(manager, 0x4A);
+    }
     if (*reinterpret_cast<std::uint64_t*>(rbx + 0x308) == *reinterpret_cast<std::uint64_t*>(rbx + 0x310)) goto L_0x66c40a4;
     goto L_0x66c4098;
 
@@ -988,7 +1071,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c40b1
     // [open] translate statements for this block
     L_0x66c40a4:;
-    sub_6760e60(rbx + 0x300);
+    sub_6760e60(rbx + 0x300, *reinterpret_cast<void**>(rbx + 0x308));
     goto L_0x66c40b1;
 
     // 0x66c40b1..0x66c410c: basic block 45
@@ -1016,6 +1099,12 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x3F8) != *(ret@66bf679+0x400) goto L_0x66c410c
     // [open] translate statements for this block
     L_0x66c40b1:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x30F] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     if (*reinterpret_cast<std::uint64_t*>(rbx + 0x3F8) == *reinterpret_cast<std::uint64_t*>(rbx + 0x400)) goto L_0x66c4118;
     goto L_0x66c410c;
 
@@ -1036,7 +1125,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c4125
     // [open] translate statements for this block
     L_0x66c4118:;
-    sub_6760e60(rbx + 0x3F0);
+    sub_6760e60(rbx + 0x3F0, *reinterpret_cast<void**>(rbx + 0x3F8));
     goto L_0x66c4125;
 
     // 0x66c4125..0x66c418e: basic block 48
@@ -1059,34 +1148,40 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // 0x66c4171  call qword ptr [0xF99FFA0]
     // 0x66c4177  nop
     // 0x66c4178  mov [rbp+0x30F],al
-    // 0x66c417e  mov rdx,[rbx+0x890]
-    // 0x66c4185  cmp rdx,[rbx+0x898]
+    // 0x66c417e  mov rdx,[rbx+0x860]
+    // 0x66c4185  cmp rdx,[rbx+0x868]
     // 0x66c418c  je short 0x66c419a
-    // -> if *(ret@66bf679+0x890) == *(ret@66bf679+0x898) goto L_0x66c419a
-    // -> if *(ret@66bf679+0x890) != *(ret@66bf679+0x898) goto L_0x66c418e
+    // -> if *(ret@66bf679+0x860) == *(ret@66bf679+0x868) goto L_0x66c419a
+    // -> if *(ret@66bf679+0x860) != *(ret@66bf679+0x868) goto L_0x66c418e
     // [open] translate statements for this block
     L_0x66c4125:;
-    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x890) == *reinterpret_cast<std::uint64_t*>(rbx + 0x898)) goto L_0x66c419a;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x30F] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    if (*reinterpret_cast<std::uint64_t*>(rbx + 0x860) == *reinterpret_cast<std::uint64_t*>(rbx + 0x868)) goto L_0x66c419a;
     goto L_0x66c418e;
 
     // 0x66c418e..0x66c419a: basic block 49
     // 0x66c418e  inc rdx
-    // 0x66c4191  mov [rbx+0x890],rdx
+    // 0x66c4191  mov [rbx+0x860],rdx
     // 0x66c4198  jmp short 0x66c41a7
     // -> if jmp goto L_0x66c41a7
     // [open] translate statements for this block
     L_0x66c418e:;
-    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x890);
+    ++*reinterpret_cast<std::uint64_t*>(rbx + 0x860);
     goto L_0x66c41a7;
 
     // 0x66c419a..0x66c41a7: basic block 50
-    // 0x66c419a  lea rcx,[rbx+0x888]
+    // 0x66c419a  lea rcx,[rbx+0x858]
     // 0x66c41a1  call 0x6760E60
     // 0x66c41a6  nop
     // -> if fallthrough goto L_0x66c41a7
     // [open] translate statements for this block
     L_0x66c419a:;
-    sub_6760e60(rbx + 0x888);
+    sub_6760e60(rbx + 0x858, *reinterpret_cast<void**>(rbx + 0x860));
     goto L_0x66c41a7;
 
     // 0x66c41a7..0x66c4202: basic block 51
@@ -1096,9 +1191,9 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // 0x66c41b5  movzx edx,byte ptr [rbp+0x30F]
     // 0x66c41bc  call qword ptr [0xF99FFA0]
     // 0x66c41c2  nop
-    // 0x66c41c3  mov eax,[rbx+0x888]
+    // 0x66c41c3  mov eax,[rbx+0x858]
     // 0x66c41c9  not eax
-    // 0x66c41cb  add eax,[rbx+0x890]
+    // 0x66c41cb  add eax,[rbx+0x860]
     // 0x66c41d1  mov [rbp-0x3E],ax
     // 0x66c41d5  mov rcx,[0x1233E1B0]
     // 0x66c41dc  mov rax,[rcx]
@@ -1114,6 +1209,12 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x590) != *(ret@66bf679+0x598) goto L_0x66c4202
     // [open] translate statements for this block
     L_0x66c41a7:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x30F] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rax = *reinterpret_cast<std::byte**>(rbx + 0x590);
     if (rax == *reinterpret_cast<std::byte**>(rbx + 0x598)) goto L_0x66c4230;
     goto L_0x66c4202;
@@ -1179,6 +1280,12 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bf679+0x8) != *(ret@66bf679+0x10) goto L_0x66c42b6
     // [open] translate statements for this block
     L_0x66c424a:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x30F] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rax = *reinterpret_cast<std::byte**>(rbx + 8);
     if (rax == *reinterpret_cast<std::byte**>(rbx + 0x10)) goto L_0x66c42d2;
     goto L_0x66c42b6;
@@ -1226,6 +1333,12 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if ? != 0 goto L_0x66c431a
     // [open] translate statements for this block
     L_0x66c42e2:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x30F] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     sub_67d8d30(rbp + 0xA8);
     rbx = *reinterpret_cast<std::byte**>(rbp + 0x78);
     r14 = reinterpret_cast<std::byte*>(static_cast<std::uintptr_t>(*reinterpret_cast<std::uint32_t*>(rbp + 0x80)));
@@ -1714,8 +1827,25 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     r14 = rsi + 0x168;
     std::memset(rbp + 0xB0, 0, 0xC0);
     sub_675f3b0(reinterpret_cast<DrawItemPool*>(rdi + 0x780), reinterpret_cast<DrawItem*>(r14), nullptr, nullptr);
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x300) = call(manager, 0x4A);
+    }
     sub_675fb30(reinterpret_cast<DrawItemPool*>(rdi + 0x648), reinterpret_cast<DrawItem*>(rsi + 0x120));
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x300) = call(manager, *reinterpret_cast<std::uint8_t*>(rbp + 0x300));
+    }
     sub_6762270(reinterpret_cast<DrawItemPool*>(rdi + 0x660), reinterpret_cast<DrawItem*>(rsi + 0xF0));
+    {
+        auto* manager = native::gameData<void*>(0x1233E1B0);
+        auto call = reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>((*reinterpret_cast<void***>(manager))[2]);
+        *reinterpret_cast<std::uint8_t*>(rbp + 0x300) = call(manager, 0x4A);
+    }
+    rbx = *reinterpret_cast<std::byte**>(rdi + 0x770);
+    if (rbx == *reinterpret_cast<std::byte**>(rdi + 0x778)) goto L_0x66c4641;
     goto L_0x66c4606;
 
     // 0x66c4606..0x66c4641: basic block 95
@@ -1779,6 +1909,29 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x758) != *(ret@66bfef9+0x760) goto L_0x66c46bf
     // [open] translate statements for this block
     L_0x66c4655:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    rbx = rsi + 0xC;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x770);
+        eax -= *reinterpret_cast<std::uint32_t*>(rdi + 0x768);
+        eax >>= 3;
+        eax = static_cast<std::uint32_t>(static_cast<int>(eax) * 0xFFFFF0F1);
+        eax -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xD2) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    rdx = *reinterpret_cast<std::byte**>(rdi + 0x758);
+    if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x760)) goto L_0x66c471c;
     goto L_0x66c46bf;
 
     // 0x66c46bf..0x66c471c: basic block 98
@@ -1853,6 +2006,27 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x8A8) != *(ret@66bfef9+0x8B0) goto L_0x66c47a1
     // [open] translate statements for this block
     L_0x66c472c:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x3007000ull;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x758);
+        eax -= *reinterpret_cast<std::uint32_t*>(rdi + 0x750);
+        eax >>= 3;
+        eax = static_cast<std::uint32_t>(static_cast<int>(eax) * 0xFFFF8BA3);
+        eax -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xD4) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rbx = rsi + 8;
     rdx = *reinterpret_cast<std::byte**>(rdi + 0x8A8);
     if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x8B0)) goto L_0x66c47b1;
@@ -1906,6 +2080,25 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x6E0) != *(ret@66bfef9+0x6E8) goto L_0x66c4820
     // [open] translate statements for this block
     L_0x66c47c1:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x8A8);
+        eax -= *reinterpret_cast<std::uint32_t*>(rdi + 0x8A0);
+        eax >>= 1;
+        eax -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xB8) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     if (*reinterpret_cast<std::byte**>(rdi + 0x6E0) == *reinterpret_cast<std::byte**>(rdi + 0x6E8)) goto L_0x66c482c;
     goto L_0x66c4820;
 
@@ -1926,7 +2119,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c4839
     // [open] translate statements for this block
     L_0x66c482c:;
-    sub_6760e60(rdi + 0x6D8);
+    sub_6760e60(rdi + 0x6D8, *reinterpret_cast<void**>(rdi + 0x6E0));
     goto L_0x66c4839;
 
     // 0x66c4839..0x66c48a5: basic block 106
@@ -1955,7 +2148,26 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x698) != *(ret@66bfef9+0x6A0) goto L_0x66c48a5
     // [open] translate statements for this block
     L_0x66c4839:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rsi += 4;
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x3087001ull;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x6D8);
+        eax = ~eax;
+        eax += *reinterpret_cast<std::uint32_t*>(rdi + 0x6E0);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xDE) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rdx = *reinterpret_cast<std::byte**>(rdi + 0x698);
     if (rdx == *reinterpret_cast<std::byte**>(rdi + 0x6A0)) goto L_0x66c48b5;
     goto L_0x66c48a5;
@@ -2008,6 +2220,25 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x308) != *(ret@66bfef9+0x310) goto L_0x66c4924
     // [open] translate statements for this block
     L_0x66c48c5:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x698);
+        eax -= *reinterpret_cast<std::uint32_t*>(rdi + 0x690);
+        eax >>= 1;
+        eax -= 1;
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xE4) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     if (*reinterpret_cast<std::byte**>(rdi + 0x308) == *reinterpret_cast<std::byte**>(rdi + 0x310)) goto L_0x66c4930;
     goto L_0x66c4924;
 
@@ -2028,7 +2259,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c493d
     // [open] translate statements for this block
     L_0x66c4930:;
-    sub_6760e60(rdi + 0x300);
+    sub_6760e60(rdi + 0x300, *reinterpret_cast<void**>(rdi + 0x308));
     goto L_0x66c493d;
 
     // 0x66c493d..0x66c49ab: basic block 112
@@ -2057,6 +2288,25 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x3F8) != *(ret@66bfef9+0x400) goto L_0x66c49ab
     // [open] translate statements for this block
     L_0x66c493d:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x1000000003487001ull;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x300);
+        eax = ~eax;
+        eax += *reinterpret_cast<std::uint32_t*>(rdi + 0x308);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x130) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     if (*reinterpret_cast<std::byte**>(rdi + 0x3F8) == *reinterpret_cast<std::byte**>(rdi + 0x400)) goto L_0x66c49b7;
     goto L_0x66c49ab;
 
@@ -2077,7 +2327,7 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if fallthrough goto L_0x66c49c4
     // [open] translate statements for this block
     L_0x66c49b7:;
-    sub_6760e60(rdi + 0x3F0);
+    sub_6760e60(rdi + 0x3F0, *reinterpret_cast<void**>(rdi + 0x3F8));
     goto L_0x66c49c4;
 
     // 0x66c49c4..0x66c4a21: basic block 115
@@ -2097,35 +2347,53 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // 0x66c4a03  mov dl,0x4A
     // 0x66c4a05  call qword ptr [0xF99FFA0]
     // 0x66c4a0b  mov [rbp+0x300],al
-    // 0x66c4a11  mov rdx,[rdi+0x890]
-    // 0x66c4a18  cmp rdx,[rdi+0x898]
+    // 0x66c4a11  mov rdx,[rdi+0x860]
+    // 0x66c4a18  cmp rdx,[rdi+0x868]
     // 0x66c4a1f  je short 0x66c4a2d
-    // -> if *(ret@66bfef9+0x890) == *(ret@66bfef9+0x898) goto L_0x66c4a2d
-    // -> if *(ret@66bfef9+0x890) != *(ret@66bfef9+0x898) goto L_0x66c4a21
+    // -> if *(ret@66bfef9+0x860) == *(ret@66bfef9+0x868) goto L_0x66c4a2d
+    // -> if *(ret@66bfef9+0x860) != *(ret@66bfef9+0x868) goto L_0x66c4a21
     // [open] translate statements for this block
     L_0x66c49c4:;
-    if (*reinterpret_cast<std::byte**>(rdi + 0x890) == *reinterpret_cast<std::byte**>(rdi + 0x898)) goto L_0x66c4a2d;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x3F0);
+        eax = ~eax;
+        eax += *reinterpret_cast<std::uint32_t*>(rdi + 0x3F8);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0x11C) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    if (*reinterpret_cast<std::byte**>(rdi + 0x860) == *reinterpret_cast<std::byte**>(rdi + 0x868)) goto L_0x66c4a2d;
     goto L_0x66c4a21;
 
     // 0x66c4a21..0x66c4a2d: basic block 116
     // 0x66c4a21  inc rdx
-    // 0x66c4a24  mov [rdi+0x890],rdx
+    // 0x66c4a24  mov [rdi+0x860],rdx
     // 0x66c4a2b  jmp short 0x66c4a3d
     // -> if jmp goto L_0x66c4a3d
     // [open] translate statements for this block
     L_0x66c4a21:;
-    ++*reinterpret_cast<std::byte**>(rdi + 0x890);
+    ++*reinterpret_cast<std::byte**>(rdi + 0x860);
     goto L_0x66c4a3d;
 
     // 0x66c4a2d..0x66c4a3d: basic block 117
     // 0x66c4a2d  mov rcx,rdi
-    // 0x66c4a30  add rcx,0x888
+    // 0x66c4a30  add rcx,0x858
     // 0x66c4a37  call 0x6760E60
     // 0x66c4a3c  nop
     // -> if fallthrough goto L_0x66c4a3d
     // [open] translate statements for this block
     L_0x66c4a2d:;
-    sub_6760e60(rdi + 0x888);
+    sub_6760e60(rdi + 0x858, *reinterpret_cast<void**>(rdi + 0x860));
     goto L_0x66c4a3d;
 
     // 0x66c4a3d..0x66c4aa5: basic block 118
@@ -2137,10 +2405,10 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // 0x66c4a58  nop
     // 0x66c4a59  mov rax,0x1004000003487003
     // 0x66c4a63  mov [rbp+0xA8],rax
-    // 0x66c4a6a  mov eax,[rdi+0x888]
+    // 0x66c4a6a  mov eax,[rdi+0x858]
     // 0x66c4a70  not eax
-    // 0x66c4a72  add eax,[rdi+0x890]
-    // 0x66c4a78  mov [rbp+0xBA],ax
+    // 0x66c4a72  add eax,[rdi+0x860]
+    // 0x66c4a78  mov [rbp+0xBE],ax
     // 0x66c4a7f  mov rcx,[0x1233E1B0]
     // 0x66c4a86  mov rax,[rcx]
     // 0x66c4a89  mov rax,[rax+0x10]
@@ -2154,6 +2422,25 @@ void sub_66c3840(void* self, void* descriptor, void* frame, void* arg4, void* rs
     // -> if *(ret@66bfef9+0x8) != *(ret@66bfef9+0x10) goto L_0x66c4aa5
     // [open] translate statements for this block
     L_0x66c4a3d:;
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
+    *reinterpret_cast<std::uint64_t*>(rbp + 0xA8) = 0x1004000003487009ull;
+    {
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(rdi + 0x858);
+        eax = ~eax;
+        eax += *reinterpret_cast<std::uint32_t*>(rdi + 0x860);
+        *reinterpret_cast<std::uint16_t*>(rbp + 0xBE) = static_cast<std::uint16_t>(eax);
+    }
+    {
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
+        rbp[0x300] = static_cast<std::byte>(reinterpret_cast<std::uint8_t(*)(void*, std::uint8_t)>(call)(profiler, std::uint8_t{0x4A}));
+    }
     rax = *reinterpret_cast<std::byte**>(rdi + 8);
     if (rax == *reinterpret_cast<std::byte**>(rdi + 0x10)) goto L_0x66c4ac4;
     goto L_0x66c4aa5;
@@ -2178,8 +2465,9 @@ L_0x66c4ac4:
     sub_5aba6d0(rdi, rax, rbp + 0xA8);
 L_0x66c4ad7:
     {
-        auto* profiler = *native::gameData<void**>(0x1233E1B0);
-        auto call = (*reinterpret_cast<void***>(profiler))[2];
+        auto* profiler = native::gameData<void*>(0x1233E1B0);
+        auto* vtable = *reinterpret_cast<void***>(profiler);
+        auto call = vtable[2];
         reinterpret_cast<void(*)(void*, std::uint8_t)>(call)(profiler, std::to_integer<std::uint8_t>(rbp[0x300]));
     }
 L_0x66c4af3:

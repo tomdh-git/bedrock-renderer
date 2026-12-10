@@ -1,5 +1,4 @@
 // LIFT 0x1771500 size 0x1ac 1.26.62.01 sub_1771500
-#include <intrin.h>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_1771500.h"
 #include "client/features/render/native/helpers/sub_a784c0.h"

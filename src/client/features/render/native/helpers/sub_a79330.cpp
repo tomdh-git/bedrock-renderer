@@ -3,9 +3,6 @@
 #include "client/features/render/native/helpers/sub_a79330.h"
 #include "client/features/render/native/helpers/sub_a79e10.h"
 
-#include <cstdint>
-#include <cstddef>
-#include <intrin.h>
 
 // static_assert for liftcheck layout verification
 static_assert(sizeof(native::helpers::sub_a79330_rcx) >= 0x68, "layout check");

@@ -2,9 +2,6 @@
 // CHUNK 0xc278ff7..0xc27a772  (frame-graph generate/encode part 5/6)
 #pragma once
 #include "client/features/render/native/Lift.h"
-#include <cstdint>
-#include <cstddef>
-#include <emmintrin.h>
 
 namespace native::dragon {
 

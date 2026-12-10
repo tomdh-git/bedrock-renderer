@@ -1,6 +1,4 @@
 // LIFT 0x56d09d0 size 0x270 1.26.62.01 sub_56d09d0
-#include <cstdint>
-#include <cstring>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_56d09d0.h"
 #include "client/features/render/native/helpers/sub_eec6ec0.h"

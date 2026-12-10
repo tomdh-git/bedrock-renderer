@@ -4,7 +4,6 @@
 #include "sub_66d0a00_chunk_c00.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstring>
 
 // Chunk 1/6 of 0x66d0a00: prologue, item extraction and the first sixteen
 // uniform/texture value writes.  Chunk state lives in ChunkC00State

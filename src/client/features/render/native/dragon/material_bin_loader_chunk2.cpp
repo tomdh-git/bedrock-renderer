@@ -2,7 +2,6 @@
 // CHUNK 0xc26dfb5..0xc26f21a
 
 #include "material_bin_loader_chunk2.h"
-#include <cstring>
 
 namespace native {
 

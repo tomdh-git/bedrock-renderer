@@ -16,8 +16,6 @@
 // rbp = rsp + 0x80, slots [rbp-0xc0 .. rbp+0x970]; this chunk performs no stack access and no memory access.
 // Documented in docs/functions/6722cb0.md section 'Chunk state' (chunk c97).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

@@ -1,6 +1,5 @@
 // LIFT 0xbc68e40 size 0x1b83 1.26.62.01 bgfx render-thread command buffer interpreter (40-way jump table)
 // CHUNK 0xbc6a600..0xbc6a9c3
-#include <cstdint>
 
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/bgfx/sub_bc68e40_chunk2.h"

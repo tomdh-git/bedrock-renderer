@@ -9,8 +9,6 @@
 // callee-saved xmm6@[rbp+0x400], xmm7@[rbp+0x410], gprs rbp/r15/r14/r13/r12/rsi/rdi/rbx preserved.
 // The chunk writes no state; the struct carries ABI live-ins across the chunk boundary.
 
-#include <cstdint>
-#include <cstddef>
 
 namespace native {
 namespace d3d12 {

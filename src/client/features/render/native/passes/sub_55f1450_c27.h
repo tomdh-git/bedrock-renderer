@@ -3,7 +3,6 @@
 // LIFT 0x55f1450 size 0x4e144 1.26.62.01 VV frame-graph builder (giant)
 // CHUNK 0x5618dbc..0x561a4ec
 
-#include <cstdint>
 
 namespace native {
 namespace passes {

@@ -3,8 +3,6 @@
 #include "client/features/render/native/d3d12/sub_e8102b0_chunk1.h"
 #include "client/features/render/native/Lift.h"
 
-#include <cstdint>
-#include <cstring>
 
 namespace native::d3d12 {
 

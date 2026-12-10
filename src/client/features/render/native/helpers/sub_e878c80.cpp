@@ -1,6 +1,4 @@
 // LIFT 0xe878c80 size 0x16d 1.26.62.01 sub_e878c80
-#include <intrin.h>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_e878c80.h"
 #include "client/features/render/native/helpers/sub_42c180.h"

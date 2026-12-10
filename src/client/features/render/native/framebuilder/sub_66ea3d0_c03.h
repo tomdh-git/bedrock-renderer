@@ -19,8 +19,6 @@
 //     0x66F8716 (guard 0x128767C8, slot 0x129F9AC8), 0x66F878E (guard 0x128767C8, slot 0x129FB168),
 //     0x66F842A (guard 0x128767C8, slot 0x129FA890)
 //   Shared_ptr control-block release via [0xF99FFA0] = sub_EEA6040 (boundary: stl)
-#include <cstddef>
-#include <cstdint>
 #include "client/features/render/native/Lift.h"
 
 namespace native {

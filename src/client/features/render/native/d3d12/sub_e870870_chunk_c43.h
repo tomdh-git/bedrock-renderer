@@ -14,8 +14,6 @@
 // preserved across the chunk (untouched by it).
 // Documented in docs/functions/e870870.md section 'Chunk state' (chunk c43).
 // Offset/size layout asserted below; the struct itself is not a game object.
-#include <cstddef>
-#include <cstdint>
 
 namespace native {
 

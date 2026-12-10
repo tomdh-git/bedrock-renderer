@@ -9,9 +9,6 @@
 #include "client/features/render/native/helpers/sub_ebdbf20.h"
 #include "client/features/render/native/helpers/sub_bc75440.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 
 namespace native {
   void sub_bc76610(void* state, void* data, std::uint32_t len);

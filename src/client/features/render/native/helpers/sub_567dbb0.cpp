@@ -4,8 +4,6 @@
 #include "client/features/render/native/helpers/sub_567e060.h"
 #include "client/features/render/native/helpers/sub_77d80.h"
 
-#include <cstdint>
-#include <cstddef>
 
 extern "C" {
 void sub_9b250(void* ptr);

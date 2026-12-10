@@ -6,10 +6,6 @@
 // Register map at entry: rax = allocator entry, rcx = 0xE0, rdx = flagged object, rbx/rsi/rdi/r12-r15
 //   callee-saved and live, rbp = frame base, rsp = rbp-0x80, xmm6 = zero vector.
 #include "client/features/render/native/framebuilder/sub_66232b0_c04.h"
-#include <cstdint>
-#include <cstring>
-#include <intrin.h>
-#include <emmintrin.h>
 
 #if 0
 // Verbatim call and boundary quotes of the chunk (copied from rdis).
