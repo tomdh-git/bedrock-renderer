@@ -25,7 +25,7 @@ namespace native {
 //   0x392988 call qword ptr [0xF99FFA0]   ; vendor thunk via data slot 0xF99FFA0
 //   0x392994 ret             ; result returned in RAX
 // No other input register and no stack argument is read by sub_392960 itself.
-void* sub_392960(void* a0);
+void sub_392960(void* a0);
 
 // sub_e935700: tail jump to sub_392960; takes two args (RCX, RDX), result in RAX.
 void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);

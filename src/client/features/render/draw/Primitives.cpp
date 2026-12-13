@@ -41,8 +41,7 @@ void RenderUtils::fadeVertices(ImDrawList* d, int firstVertex, float y0, float y
             k *= UiMath::smooth01((v.pos.y - y0) / fade);
         if (bottom)
             k *= UiMath::smooth01((y1 - v.pos.y) / fade);
-        const ImU32 a = static_cast<ImU32>(static_cast<float>(v.col >> IM_COL32_A_SHIFT) * k);
-        v.col = (v.col & 0x00FFFFFF) | (a << IM_COL32_A_SHIFT);
+        v.col = ColorUtils::scaleAlpha(v.col, k);
     }
 }
 

@@ -8,7 +8,7 @@
 namespace native {
     namespace boundary {
         void sub_73150(void* rcx);
-        void sub_75740(void* rcx, void* rdx);
+        void sub_75740(void* rcx, void* rdx, void* r8, void* r9);
         void sub_e938d70(void* rcx);
     }
 }

@@ -156,6 +156,12 @@ none (both sub_567b9d0 and sub_b432e0 are in docs/data/native_boundary.tsv as ot
 
 ## CALLEES
 
+```
+0xbc5dc58  call 0xBC5DFE0
+0xbc5dcea  call 0x567B9D0
+0xbc5dda5  call 0xB432E0
+```
+
 - 0xbc5dfe0: sub_bc5dfe0 (lifted, in set) - 0xbc5dc58 call 0xBC5DFE0
 - 0xb432e0: sub_b432e0 (boundary, other-subsystem) - 0xbc5dda5 call 0xB432E0
 - 0x567b9d0: sub_567b9d0 (boundary, other-subsystem) - 0xbc5dcea call 0x567B9D0

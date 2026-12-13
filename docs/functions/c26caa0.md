@@ -215,132 +215,21 @@ Not established by this function alone; the state byte, the one-shot flags and t
 - All seven jump tables were decoded with `python tools/sigs/jt.py` and every target agrees with the rdis cfg block list.
 - Frame-slot list is the complete set of `[rbp+off]` / `[rsp+off]` references in the 1966-line listing (`C:/Users/Atomi/AppData/Local/Temp/opencode/c26caa0.lst`).
 
-## Chunk state (unit c01)
 
-- Chunk range: 0xc26dfb5..0xc26f21a (chunk 2 of 0xc26caa0)
-- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk2.cpp
-- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk2.h
-- All call qword ptr [0xF99FFA0] guard-dispatch reads replaced with direct vtable slot calls.
-- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26e4ab, 0xc26e52a, 0xc26e5a9, 0xc26ec28, 0xc26ecac, 0xc26ed30
-- LIFTCHECK OK 0xc26caa0 0xc26dfb5..0xc26f21a
+## Reversed source (complete)
 
-## Chunk state (unit c00)
+Source: `src/client/features/render/native/dragon/material_bin_async_loader.cpp` (first line `// LIFT 0xc26caa0 size 0x277a 1.26.62.01 material_bin_async_loader`), header `src/client/features/render/native/dragon/material_bin_async_loader.h`.
 
-- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
-- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
-- All call instructions quoted verbatim in #if 0 block; inline range comments use `// 0xA..0xB` format
-- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
-- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
+Signature (exact x64 Microsoft ABI): `void* sub_c26caa0(void* a0, void* a1, void* a2)`. `a0` stays in `rdi` and is the default return value; `a1` is spilled at `[rbp+0x1D8]` and is returned on the two exit paths `0xc26f116` and `0xc26f16b`; `a2` is spilled at `[rbp+0x4D8]` and is the loader state object.
 
-## Reversed source (complete) - unit c00
+Prologue/epilogue are transcribed verbatim with the frame constants in the header: `push rbp/r15/r14/r13/r12/rsi/rdi/rbx`, `sub rsp,0x598`, `lea rbp,[rsp+0x80]`, save `xmm6` at `[rbp+0x4F0]` and `xmm7` at `[rbp+0x500]`, seed the EH state at `[rbp+0x4E8]` with `0xFFFFFFFFFFFFFFFE`, zero `xmm6` and set `xmm7` to all ones. The epilogue at `0xc26f179..0xc26f19d` restores `xmm6`/`xmm7`, adds `0x598` to `rsp`, pops the eight registers and returns `rax` (which is `rdi`).
 
-See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
+Argument-derived pointers are materialised exactly as the listing: `[rbp+0x3C8]=a2+0xB0`, `[rbp+0x1A0]=a2+0x30`, `[rbp+0x1D0]=a2+0x170`, `[rbp+0x478]=a2+0x68`, `[rbp+0x1C8]=a2+0x118`. The dispatcher reads the state byte from `[a2+0x1C8]` and the inner selector from `[a2+0x1A0]`; values above 3 and 4 respectively take the abort paths recorded below. The state machine's loop top is `0xc26cb40`; the four-entry table `0xF478D70` selects state 0 (`0xc26cb5b`), state 1 (`0xc26d1a0`), state 2 (`0xc26d0f0`) and state 3 (`0xc26d190`). The inner five-entry tables `0xF478D80`, `0xF478D94` and `0xF478DA8`, the step switch `0xF478DBC`, the re-entry table `0xF478DCC` and the exit table `0xF478DDC` are all decoded in the Control flow and Jump tables sections above and are present in the source as explicit `switch` statements with the same targets.
 
-## Reversed source (complete) - combined (unit c00+c01)
+The assembler/source keeps the frame slots named by `FrameLayout` (`KEY_STR 0x220`, `KEY_SIZE 0x240`, `STR2 0x250`, `ALLOC1 0x288`, `STR3 0x290`, `ALLOC2 0x2C8`, `STR4 0x2D0`, `RESULT_OBJ 0x3D0`, `INNER_SEL 0x410`, `STR5 0x418`, `ALLOC_BASE 0x448`, `ALLOC_SIZE 0x458`, `A2_20_COPY 0x468`, `FLAG_470 0x470`, `STR6 0x480`, `RESULT_KIND 0x4C0`, `PTR_RSI_58 0x4D0`, `RESULT_ALLOC 0x4E0`, `STEP_TAG 0x188`, `PTR_480_STR 0x1B8`, `LEN_480_STR 0x1C0`, `SEED_STR 0x1E0`, and the negative temporary string slots). The source accesses globals as loads from `native::imageBase()+rva`; `.data` contents are never baked into the source. Virtual calls are two loads (`mov rax,[obj]`, then `mov rax,[rax+off]`) and call the slot from the vtable, never `obj` itself. Allocator calls load the allocator object's vtable slot and call it with the real receiver and size; the compiler guard slot `0xF99FFA0` is never read. Large-block release follows the MSVC shape with `size>=0x1000`, header read from `*(u64*)(p-8)`, the `(p-8)-h<0x20` check and the two-argument free.
 
-See src/client/features/render/native/dragon/material_bin_async_loader.cpp
+Every `call` in the range `0xc26caa0..0xc26f21a` is quoted verbatim in the `#if 0` block at the end of the source (107 lines), matching the exe address and target text. `LIFT_FN(sub_c26caa0, "sub_c26caa0", 0xc26caa0, sub_c26caa0, nullptr);` is present in the same namespace, and the two layout `static_assert`s are in the source.
 
-- LIFT 0xc26caa0 size 0x277a
-- LIFT_FN registration present
-- static_assert in source
-- All 107 call instructions quoted verbatim in #if 0 block
-- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
-- verify_oc: mismatch=0 no-such-instr=0
-- LIFTCHECK OK 0xc26caa0
+### UNRESOLVED CALL (remaining)
 
-## UNRESOLVED CALL (remaining)
-sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
-Must be classified before this function can fully close.
-
-## Reversed source (complete) - unit c01
-
-See src/client/features/render/native/dragon/material_bin_async_loader_chunk2.cpp
-
-## Chunk state (unit c00)
-
-- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
-- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
-- All call instructions quoted verbatim in #if 0 block; inline range comments use // 0xA..0xB format
-- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
-- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
-
-## Reversed source (complete) - unit c00
-
-See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-
-## Reversed source (complete) - combined (unit c00+c01)
-
-See src/client/features/render/native/dragon/material_bin_async_loader.cpp
-
-- LIFT 0xc26caa0 size 0x277a
-- LIFT_FN registration present
-- static_assert in source
-- All 107 call instructions quoted verbatim in #if 0 block
-- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
-- verify_oc: mismatch=0 no-such-instr=0
-- LIFTCHECK OK 0xc26caa0
-
-## UNRESOLVED CALL (remaining)
-sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
-Must be classified before this function can fully close.
-
-## Chunk state (unit c00)
-
-- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
-- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
-- All call instructions quoted verbatim in #if 0 block; inline range comments use // 0xA..0xB format
-- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
-- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
-
-## Reversed source (complete) - unit c00
-
-See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-
-## Reversed source (complete) - combined (unit c00+c01)
-
-See src/client/features/render/native/dragon/material_bin_async_loader.cpp
-
-- LIFT 0xc26caa0 size 0x277a
-- LIFT_FN registration present
-- static_assert in source
-- All 107 call instructions quoted verbatim in #if 0 block
-- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
-- verify_oc: mismatch=0 no-such-instr=0
-- LIFTCHECK OK 0xc26caa0
-
-## UNRESOLVED CALL (remaining)
-sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
-Must be classified before this function can fully close.
-
-
-## Chunk state (unit c00)
-
-- Chunk range: 0xc26caa0..0xc26dfb5 (chunk 1 of 0xc26caa0)
-- Source: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-- Header: src/client/features/render/native/dragon/material_bin_async_loader_chunk1.h
-- All call instructions quoted verbatim in comments; inline range comments use // 0xA..0xB format
-- UNRESOLVED CALL: sub_eec5870 (0xeec5870) at 0xc26cbd9, 0xc26cd82, 0xc26ce14, 0xc26cebe - thunk via slot [0xF9A75A0]; not in lift set nor boundary
-- LIFTCHECK OK 0xc26caa0 0xc26caa0..0xc26dfb5
-
-## Reversed source (complete) - unit c00
-
-See src/client/features/render/native/dragon/material_bin_async_loader_chunk1.cpp
-
-## Reversed source (complete) - combined (unit c00+c01)
-
-See src/client/features/render/native/dragon/material_bin_async_loader.cpp
-
-- LIFT 0xc26caa0 size 0x277a
-- LIFT_FN registration present
-- static_assert in source
-- All 107 call instructions quoted verbatim in #if 0 block
-- Full instruction coverage via range `// 0xc26caa0..0xc26f21a`
-- verify_oc: mismatch=0 no-such-instr=0
-- LIFTCHECK OK 0xc26caa0
-
-## UNRESOLVED CALL (remaining)
-sub_eec5870 (0xeec5870) via slot [0xF9A75A0] — called 10×, not in lift set nor boundary.tsv
-Must be classified before this function can fully close.
+`sub_eec5870` (`0xeec5870`, a 6-byte thunk `jmp qword ptr [0xF9A75A0]`) is called from `0xc26cbd9`, `0xc26cd82`, `0xc26ce14`, `0xc26cebe`, `0xc26e4ab`, `0xc26e52a`, `0xc26e5a9`, `0xc26ec28`, `0xc26ecac`, `0xc26ed30`. It is in neither `native_functions.tsv` nor `native_boundary.tsv`, and slot `0xF9A75A0` is unclassified. It is declared with the exact ABI (`void* sub_eec5870(void* obj, uint32_t val);`) and called; this is the single unresolved call of the unit.

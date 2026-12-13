@@ -25,7 +25,7 @@ extern "C" void sub_5aba6d0(void*, void*, void*);
 extern "C" void sub_1ef6f90(void*, void*, void*);
 extern "C" void sub_78ed0(void*);
 
-using VtableThunkFn3 = void(*)(void*, std::uint8_t);
+using VtableThunkFn3 = std::uint8_t(*)(void*, std::uint8_t);
 using VtableThunkFn2 = void(*)(void*, std::uint32_t);
 using VtableThunkFn4 = void(*)(void*, void*, void*, void*);
 
@@ -166,21 +166,24 @@ inline void call_vtable_thunk_slot10_zx(void* obj, std::uint8_t arg) {
     reinterpret_cast<VtableThunkFn3>(target)(obj, arg);
 }
 
-inline void call_data_1233e1b0_slot10(void* obj, std::uint8_t arg) {
-    void** slot = *reinterpret_cast<void***>(native::imageBase() + DATA_1233E1B0);
-    void* target = slot[2];
-    reinterpret_cast<VtableThunkFn3>(target)(obj, arg);
+inline std::uint8_t call_data_1233e1b0_slot10(std::uint8_t arg) {
+    void* obj = reinterpret_cast<void*>(native::gameData<std::uint64_t>(0x1233E1B0));
+    void** vtable = *reinterpret_cast<void***>(obj);
+    void* target = vtable[2];
+    return (std::uint8_t)reinterpret_cast<VtableThunkFn3>(target)(obj, arg);
 }
 
-inline void call_data_1233e1b0_slot10_zx(void* obj, std::uint32_t arg) {
-    void** slot = *reinterpret_cast<void***>(native::imageBase() + DATA_1233E1B0);
-    void* target = slot[2];
+inline void call_data_1233e1b0_slot10_zx(std::uint32_t arg) {
+    void* obj = reinterpret_cast<void*>(native::gameData<std::uint64_t>(0x1233E1B0));
+    void** vtable = *reinterpret_cast<void***>(obj);
+    void* target = vtable[2];
     reinterpret_cast<VtableThunkFn2>(target)(obj, arg);
 }
 
-inline void call_data_1233e1a8_slot10(void* obj, void* arg) {
-    void** slot = *reinterpret_cast<void***>(native::imageBase() + DATA_1233E1A8);
-    void* target = slot[2];
+inline void call_data_1233e1a8_slot10(void* arg) {
+    void* obj = reinterpret_cast<void*>(native::gameData<std::uint64_t>(0x1233E1A8));
+    void** vtable = *reinterpret_cast<void***>(obj);
+    void* target = vtable[2];
     reinterpret_cast<VtableThunkFn4>(target)(obj, arg, nullptr, nullptr);
 }
 
@@ -198,34 +201,26 @@ inline void jump_table_f2bfad0(std::uint8_t index, void* rcx, void* rdx, void* r
     reinterpret_cast<JumpTableFn>(target)(rcx, rdx, r8);
 }
 
-void sub_66ce8d0(void* self, void* input, void* frame, void* rsi_src, float scale) {
-    auto* a1 = static_cast<sub_66ce8d0_rdx*>(input);
-    auto* a2 = static_cast<sub_66ce8d0_r8*>(frame);
-
-    if (!a1->f0 || !a2->f0[0]) {
-        auto* self_rcx = static_cast<sub_66ce8d0_rcx*>(self);
-        std::uint64_t pool_base = self_rcx->f0 + 0x9D0;
-        void* tls_block = sub_5aba5c0(pool_base);
-        sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x780),
-                    reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rsi_src) + 0x168));
-        return;
-    }
-
+void sub_66ce8d0(std::uint64_t self, std::uint64_t input, std::uint64_t frame,
+                 std::uint64_t r9_unused, std::uint64_t rsi_src, std::uint64_t scale) {
     alignas(16) std::uint8_t stack_frame[0x400] = {};
     auto* rbp = reinterpret_cast<sub_66ce8d0_rbp*>(stack_frame + 0x80);
-    rbp->f310 = 0xFFFFFFFFFFFFFFFE;
-    rbp->f380 = rsi_src;
-    rbp->f388 = scale;
 
-    // Forward-declared to avoid goto-skips-initialization errors:
-    void* r14 = nullptr;
-    void* r15 = nullptr;
-    std::uintptr_t diff = 0;
-    void* r13 = nullptr;
+    std::uint64_t rdi = self;
+    std::uint64_t rsi = rsi_src;
+    std::uint64_t rdx = input;
+    std::uint64_t r14 = frame;
+    std::uint64_t r15 = 0;
+    std::uint64_t r8 = 0;
+    std::uint64_t r12 = 0;
+    std::uint64_t rax = 0;
+    std::uint64_t rbx = 0;
+    std::uint64_t r13 = 0;
+    std::uint64_t rax2 = 0;
+    std::uint64_t rax3 = 0;
     void* r13_local = nullptr;
     void** rbp_m58 = nullptr;
     std::uint64_t* rbp_m50 = nullptr;
-    std::uintptr_t rsi = 0;
     std::uint8_t val_160 = 0;
     std::uint8_t switch_val = 0;
     sub_66ce8d0_rcx* self_rcx = nullptr;
@@ -273,93 +268,170 @@ void sub_66ce8d0(void* self, void* input, void* frame, void* rsi_src, float scal
     // 0x66ce90f  mov r14,r8
     // 0x66ce912  cmp qword ptr [r8],0
     // 0x66ce916  je 0x66CF5A2
+    rbp->f310 = (std::uint64_t)0xFFFFFFFFFFFFFFFEull;
+    if (rdx == 0) goto loc_66cf5a2;
+    if (LD((void*)r14) == 0) goto loc_66cf5a2;
 
-    sub_6769ee0((void*)&rbp->f2e8, (void*)a1->f0, (void*)a2->f0[0], 0, scale);
+    // 0x66ce91c..0x66ce955: block 2
+    // 0x66ce91c  movss xmm0,[rbp+0x388]
+    // 0x66ce924  mov r8,[rax+8]
+    // 0x66ce928  movss [rsp+0x20],xmm0
+    // 0x66ce92e  lea rcx,[rbp+0x2E8]
+    // 0x66ce935  call 0x6769EE0
+    // 0x66ce93a  mov r12,[rbp+0x2E8]
+    // 0x66ce941  mov rax,[rbp+0x2F0]
+    // 0x66ce948  mov rbx,r12
+    // 0x66ce94b  mov [rbp+0x300],rax
+    // 0x66ce952  cmp r12,rax
+    // 0x66ce955  je 0x66CF50F
+    r8 = LD((void*)(rdx + 8));
+    sub_6769ee0((void*)(rbp + 0x2E8), (void*)rdx, (void*)r8, (std::uint64_t)0, (float)scale);
+    r12 = LD((void*)(rbp + 0x2E8));
+    rax = LD((void*)(rbp + 0x2F0));
+    rbx = r12;
+    rbp->f300 = rax;
+    if (r12 == rax) goto loc_66cf50f;
 
-    rbp->f2e8 = reinterpret_cast<void*>(&rbp->f2e8);
-    void* rax_2f0 = reinterpret_cast<void*>(&rbp->f2f0);
-    void* rbx = rbp->f2e8;
-    void* rbx_cleanup = nullptr;
-    rbp->f300 = reinterpret_cast<std::uint64_t>(rax_2f0);
-
-    if (rbx == rax_2f0) {
-        rbx_cleanup = rbx;
-        goto loc_66cf50f;
+    // 0x66ce95b..0x66ce9d8: block 3-6
+    // 0x66ce95b  mov rcx,[r14]
+    // 0x66ce95e  mov rax,[rcx]
+    // 0x66ce961  mov rax,[rax+0x48]
+    // 0x66ce965  lea rdx,[rbp-0x28]
+    // 0x66ce969  call qword ptr [0xF99FFA0]
+    // 0x66ce970  mov rbx,[rbp+0x2E8]
+    // 0x66ce977  mov r13,[rbp+0x2F0]
+    // 0x66ce97e  mov rax,r13
+    // 0x66ce981  sub rax,rbx
+    // 0x66ce984  cmp rax,0xFFFFFFFFFFFFFFE0
+    // 0x66ce988  je 0x66CFCA3
+    // 0x66ce98e  test rbx,rbx
+    // 0x66ce991  setne al
+    // 0x66ce994  test r13,r13
+    // 0x66ce997  sete cl
+    // 0x66ce99a  or cl,al
+    // 0x66ce99c  je 0x66CFCA3
+    // 0x66ce9a2  test rbx,rbx
+    // 0x66ce9a5  setne al
+    // 0x66ce9a8  cmp r13,rbx
+    // 0x66ce9ab  sete cl
+    // 0x66ce9ae  or cl,al
+    // 0x66ce9b0  je 0x66CFCA3
+    // 0x66ce9b6  lea rax,[rbp+0x2C8]
+    // 0x66ce9bd  mov [rbp+0x2B8],rax
+    // 0x66ce9c4  mov rax,0x100000000
+    // 0x66ce9ce  mov [rbp+0x2C0],rax
+    // 0x66ce9d5  cmp r13,rbx
+    // 0x66ce9d8  je short 0x66CEA08
+    {
+        std::uint64_t rcx = LD((void*)r14);
+        std::uint64_t rax2 = LD((void*)rcx);
+        rax2 = LD((void*)(rax2 + 0x48));
+        reinterpret_cast<void(*)(std::uint64_t, std::uint64_t)>(rax2)(rcx, (std::uint64_t)(rbp - 0x28));
     }
+    rbx = LD((void*)(rbp + 0x2E8));
+    r13 = LD((void*)(rbp + 0x2F0));
+    rax2 = r13 - rbx;
+    if (rax2 == (std::uint64_t)0xFFFFFFFFFFFFFFE0ull) goto loc_66cfca3;
+    if (!((rbx != 0) || (r13 == 0))) goto loc_66cfca3;
+    if (!((rbx != 0) || (r13 == rbx))) goto loc_66cfca3;
+    rax3 = (std::uint64_t)(rbp + 0x2C8);
+    rbp->f2b8 = reinterpret_cast<void*>(rax3);
+    rbp->f2c0 = (std::uint64_t)0x100000000ull;
+    if (r13 == rbx) goto loc_66cea08;
 
-    void* frame_obj = a2->f0[0];
-    void** frame_vtable = *reinterpret_cast<void***>(frame_obj);
-    void* vtable_slot_48 = frame_vtable[9];
-
-    void* r14 = nullptr;
-    void* r15 = nullptr;
-
-    reinterpret_cast<void(*)(void*, void*)>(vtable_slot_48)(frame_obj, &rbp->f2c8);
-
-    rbx = rbp->f2e8;
-    r13 = rbp->f2f0;
-
-    diff = reinterpret_cast<std::uintptr_t>(r13) - reinterpret_cast<std::uintptr_t>(rbx);
-    if (diff == 0xFFFFFFFFFFFFFFE0) {
-        sub_78ed0(nullptr);
-        goto loc_66cfc8f_epilogue;
-    }
-
-    if (!rbx || !r13 || r13 == rbx) {
-        sub_78ed0(nullptr);
-        goto loc_66cfc8f_epilogue;
-    }
-
-    rbp->f2b8 = reinterpret_cast<void*>(&rbp->f2c8);
-    rbp->f2c0 = 0x100000000;
-
-    if (r13 == rbx) {
-        goto loc_66cea08;
-    }
-
-    r14 = &rbp->f2b8;
-    r15 = &rbp->fa0;
-
+    // 0x66ce9da..0x66cea06: block 7
+    // 0x66ce9da  lea r14,[rbp+0x2B8]
+    // 0x66ce9e1  lea r15,[rbp+0xA0]
+    // 0x66ce9f0  mov rcx,r14
+    // 0x66ce9f3  mov rdx,r15
+    // 0x66ce9f6  mov r8,rbx
+    // 0x66ce9f9  call 0x676A670
+    // 0x66ce9ff  add rbx,0x20
+    // 0x66cea03  cmp rbx,r13
+    // 0x66cea06  jne short 0x66CE9F0
+    r14 = (std::uint64_t)(rbp + 0x2B8);
+    r15 = (std::uint64_t)(rbp + 0xA0);
     while (rbx != r13) {
-        sub_676a670(&rbp->f2b8, &rbp->fa0, rbx);
-        rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + 0x20);
+        sub_676a670((void*)r14, (void*)r15, (void*)rbx);
+        rbx += 0x20;
     }
 
+    // 0x66cea08..0x66cead4: block 9
+    // 0x66cea08  lea r13,[rbp-0x48]
+    // 0x66cea0c  mov [rbp-0x58],r13
+    // 0x66cea10  mov r14,0x100000000
+    // 0x66cea1a  mov [rbp-0x50],r14
+    // 0x66cea1e  lea rbx,[rbp-0x58]
+    // 0x66cea22  lea rdx,[rbp+0x2B8]
+    // 0x66cea29  mov rcx,rbx
+    // 0x66cea2c  call 0x6764990
+    // 0x66cea31  lea rax,[rbp+0xB0]
+    // 0x66cea38  mov [rbp+0xA0],rax
+    // 0x66cea3f  mov [rbp+0xA8],r14
+    // 0x66cea46  lea rcx,[rbp+0xA0]
+    // 0x66cea4d  mov rdx,rbx
+    // 0x66cea50  call 0x6764990
+    // 0x66cea55  movzx eax,word ptr [rsi+4]
+    // 0x66cea59  mov [rbp+0xF0],ax
+    // 0x66cea60  movzx eax,word ptr [rsi+8]
+    // 0x66cea64  mov [rbp+0x100],ax
+    // 0x66cea6b  mov eax,[rsi+0x1C]
+    // 0x66cea6e  mov [rbp+0x118],eax
+    // 0x66cea74  movups xmm0,[rsi+0xC]
+    // 0x66cea78  movups [rbp+0x108],xmm0
+    // 0x66cea7f  movzx eax,byte ptr [rsi+0x20]
+    // 0x66cea83  mov [rbp+0x11C],al
+    // 0x66cea89  movups xmm0,[rsi+0x24]
+    // 0x66cea8d  movups [rbp+0x120],xmm0
+    // 0x66cea94  movups xmm0,[rsi+0x34]
+    // 0x66cea98  movups xmm1,[rsi+0x44]
+    // 0x66cea9c  movups xmm2,[rsi+0x53]
+    // 0x66ceaa0  movups [rbp+0x14F],xmm2
+    // 0x66ceaa7  movups [rbp+0x140],xmm1
+    // 0x66ceaa e  movups [rbp+0x130],xmm0
+    // 0x66ceab5  mov rax,[rsi+0x68]
+    // 0x66ceab9  mov [rbp+0x160],rax
+    // 0x66ceac0  lea r14,[rbp+0x168]
+    // 0x66ceac7  lea rdx,[rsi+0x70]
+    // 0x66ceacb  mov rcx,r14
+    // 0x66ceace  call 0xE869FF0
+    // 0x66cead3  nop
+    // 0x66cead4  mov rax,[rsi+0xE8]
+    // 0x66ceadb  mov [rbp+0x1E0],rax
 loc_66cea08:
-    r13_local = &rbp->f2c8;
-    rbp_m58 = reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(&rbp->f2b8) - 0x10);
-    *rbp_m58 = r13_local;
-    rbp_m50 = reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f2b8) - 0x18);
-    *rbp_m50 = 0x100000000;
-
-    sub_6764990(rbp_m58, &rbp->f2b8);
-
-    rbp->fa0 = &rbp->fb8[0];
-    rbp->fa8[0] = 0x100000000;
-    sub_6764990(&rbp->fa0, rbp_m58);
-
-    rsi = reinterpret_cast<std::uintptr_t>(rbp->f380);
-    ST16((void*)(rbp + 0xF0), LD16((void*)(rsi + 4)));
-    ST16((void*)(rbp + 0x100), LD16((void*)(rsi + 8)));
-    ST32((void*)(rbp + 0x118), LD32((void*)(rsi + 0x1C)));
-    std::memcpy((void*)(rbp + 0x108), (void*)(rsi + 0xC), 16);
-    ST8((void*)(rbp + 0x11C), LD8((void*)(rsi + 0x20)));
-    std::memcpy((void*)(rbp + 0x120), (void*)(rsi + 0x24), 16);
-    std::memcpy((void*)(rbp + 0x130), (void*)(rsi + 0x34), 16);
-    std::memcpy((void*)(rbp + 0x140), (void*)(rsi + 0x44), 16);
-    std::memcpy((void*)(rbp + 0x14F), (void*)(rsi + 0x53), 16);
-    rbp->f158[1] = LD((void*)(rsi + 0x68));
-
-    sub_e869ff0(&rbp->f168, (void*)(rsi + 0x70));
-
-    rbp->f1e0 = LD((void*)(rsi + 0xE8));
-    ST((void*)(rsi + 0xE8), (U)0);
-
-    ST8((void*)(rbp + 0x200), (u8)0xFF);
-    if (LD8((void*)(rsi + 0x108)) != (u8)0xFF) {
-        std::memcpy((void*)(rbp + 0x1E8), (void*)(rsi + 0xF0), 16);
-        STD((void*)(rbp + 0x1F8), LDD((void*)(rsi + 0x100)));
-        ST8((void*)(rbp + 0x200), (u8)0);
+    {
+        std::uint64_t r13_local = (std::uint64_t)(rbp - 0x48);
+        std::uint64_t* rbp_m58 = reinterpret_cast<std::uint64_t*>(rbp - 0x58);
+        *rbp_m58 = r13_local;
+        std::uint64_t r14_2 = (std::uint64_t)0x100000000ull;
+        std::uint64_t* rbp_m50 = reinterpret_cast<std::uint64_t*>(rbp - 0x50);
+        *rbp_m50 = r14_2;
+        std::uint64_t rbx_2 = (std::uint64_t)(rbp - 0x58);
+        sub_6764990((void*)rbx_2, (void*)(rbp + 0x2B8));
+        std::uint64_t rax4 = (std::uint64_t)(rbp + 0xB0);
+        rbp->fa0 = reinterpret_cast<void*>(rax4);
+        rbp->fa8[0] = r14_2;
+        sub_6764990((void*)(rbp + 0xA0), (void*)rbx_2);
+        ST16((void*)(rbp + 0xF0), LD16((void*)(rsi + 4)));
+        ST16((void*)(rbp + 0x100), LD16((void*)(rsi + 8)));
+        ST32((void*)(rbp + 0x118), LD32((void*)(rsi + 0x1C)));
+        std::memcpy((void*)(rbp + 0x108), (void*)(rsi + 0xC), 16);
+        ST8((void*)(rbp + 0x11C), LD8((void*)(rsi + 0x20)));
+        std::memcpy((void*)(rbp + 0x120), (void*)(rsi + 0x24), 16);
+        std::memcpy((void*)(rbp + 0x130), (void*)(rsi + 0x34), 16);
+        std::memcpy((void*)(rbp + 0x140), (void*)(rsi + 0x44), 16);
+        std::memcpy((void*)(rbp + 0x14F), (void*)(rsi + 0x53), 16);
+        rbp->f158[1] = LD((void*)(rsi + 0x68));
+        std::uint64_t r14_3 = (std::uint64_t)(rbp + 0x168);
+        sub_e869ff0((void*)r14_3, (void*)(rsi + 0x70));
+        rbp->f1e0 = LD((void*)(rsi + 0xE8));
+        ST((void*)(rsi + 0xE8), (U)0);
+        ST8((void*)(rbp + 0x200), (u8)0xFF);
+        if (LD8((void*)(rsi + 0x108)) != (u8)0xFF) {
+            std::memcpy((void*)(rbp + 0x1E8), (void*)(rsi + 0xF0), 16);
+            STD((void*)(rbp + 0x1F8), LDD((void*)(rsi + 0x100)));
+            ST8((void*)(rbp + 0x200), (u8)0);
+        }
     }
 
 loc_66ceb22:
@@ -435,7 +507,7 @@ loc_66cec8e:
     rbp->f2b0 = LD((void*)(rsi + 0x1B8));
     std::memcpy((void*)(rbp + 0x2a0), (void*)(rsi + 0x1a8), 16);
 
-    self_rcx = static_cast<sub_66ce8d0_rcx*>(self);
+    self_rcx = reinterpret_cast<sub_66ce8d0_rcx*>(self);
     pool_base = self_rcx->f0 + 0x9D0;
     tls_block = sub_5aba5c0(pool_base);
     rbx_tls = static_cast<sub_66ce8d0_r13*>(tls_block);
@@ -452,12 +524,11 @@ loc_66cec8e:
     count_780--;
     ST16((void*)(rbp + 0x0), (std::uint16_t)count_780);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     sub_675fb30(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x648), &rbp->f218);
 
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     count_648 = rbx_tls->f650 - rbx_tls->f648;
     count_648 = (count_648 >> 3) * 0xFFFF8E39u;
@@ -471,8 +542,7 @@ loc_66cec8e:
     count_660--;
     ST16((void*)(rbp + 0x18), (std::uint16_t)count_660);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     r15_ptr = rbx_tls->f770;
     if (r15_ptr != rbx_tls->f778) {
@@ -486,7 +556,7 @@ loc_66cec8e:
     }
 
 loc_66cee42:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     *rbp_m28 = 0x3003000;
 
@@ -495,8 +565,7 @@ loc_66cee42:
     count_768--;
     ST16((void*)(rbp + 0x2), (std::uint16_t)count_768);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     rdx_758 = rbx_tls->f758;
     if (rdx_758 != rbx_tls->f760) {
@@ -511,32 +580,31 @@ loc_66cee42:
         std::memcpy(dest + 0x28, &rbp->f138, 16);
         std::memcpy(dest + 0x38, &rbp->f148, 16);
         std::memcpy(dest + 0x47, reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(&rbp->f138) + 0x1F), 16);
-        rbx_tls->f758 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(rbx_tls->f758) + 0x58);
+        rbx_tls->f758 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f758) + 0x58);
     } else {
         sub_6760a80(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x750), nullptr, nullptr);
     }
 
 loc_66cef36:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     count_750 = reinterpret_cast<std::uintptr_t>(rbx_tls->f758) - reinterpret_cast<std::uintptr_t>(rbx_tls->f750);
     count_750 = (count_750 >> 3) * 0xFFFF8BA3u;
     count_750--;
     ST16((void*)(rbp + 0x4), (std::uint16_t)count_750);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     rdx_8a8 = rbx_tls->f8a8;
     if (rdx_8a8 != rbx_tls->f8b0) {
         *reinterpret_cast<std::uint16_t*>(rbx_tls->f8a8) = static_cast<std::uint16_t>(LD16((void*)(reinterpret_cast<std::uintptr_t>(rbp) + 0x100)));
-        rbx_tls->f8a8 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(rbx_tls->f8a8) + 2);
+        rbx_tls->f8a8 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f8a8) + 2);
     } else {
         sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x8A0), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbp) + 0x100), nullptr);
     }
 
 loc_66cefc2:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     *rbp_m28 = 0x3007001;
 
@@ -544,52 +612,48 @@ loc_66cefc2:
     count_8a0 = (count_8a0 >> 1) - 1;
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f0) - 0x18) = static_cast<std::uint16_t>(count_8a0);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f200 != rbx_tls->f208) {
-        rbx_tls->f200 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(rbx_tls->f200) + 1);
+        rbx_tls->f200 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f200) + 1);
     } else {
         sub_6760e60(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x1F8), nullptr);
     }
 
 loc_66cf040:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f2c8) - 0x20) = 0x80;
 
-    std::uint32_t val_1f8 = rbx_tls->f1f8;
-    val_1f8 = ~val_1f8 + static_cast<std::uintptr_t>(rbx_tls->f200);
+    val_1f8 = rbx_tls->f1f8;
+    val_1f8 = ~val_1f8 + reinterpret_cast<std::uintptr_t>(rbx_tls->f200);
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f0) + 0x76) = static_cast<std::uint16_t>(val_1f8);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f698 != rbx_tls->f6a0) {
         *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f698)) = static_cast<std::uint16_t>(rbp->f0[0]);
-        rbx_tls->f698 = reinterpret_cast<void*>(static_cast<std::uintptr_t>(rbx_tls->f698) + 2);
+        rbx_tls->f698 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f698) + 2);
     } else {
         sub_1ef6f90(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x690), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbp) + 0x100), nullptr);
     }
 
 loc_66cf0cb:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
-    std::uint32_t count_690 = static_cast<std::uintptr_t>(rbx_tls->f698) - static_cast<std::uintptr_t>(rbx_tls->f690);
+    count_690 = reinterpret_cast<std::uintptr_t>(rbx_tls->f698) - reinterpret_cast<std::uintptr_t>(rbx_tls->f690);
     count_690 = (count_690 >> 1) - 1;
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f10) + 0x4) = static_cast<std::uint16_t>(count_690);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     *rbp_m28 = 0x1000000003407001ULL;
 
-    std::uint32_t val_300 = rbx_tls->f300;
-    val_300 = ~val_300 + reinterpret_cast<std::uintptr_t>(rbx_tls->f308);
+    val_300 = rbx_tls->f300;
+    val_300 = ~val_300 + static_cast<std::uintptr_t>(rbx_tls->f308);
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f60)) = static_cast<std::uint16_t>(val_300);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f578 != rbx_tls->f580) {
         rbx_tls->f578 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f578) + 1);
@@ -598,14 +662,13 @@ loc_66cf0cb:
     }
 
 loc_66cf1c3:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
-    std::uint32_t val_570 = rbx_tls->f570;
+    val_570 = rbx_tls->f570;
     val_570 = ~val_570 + reinterpret_cast<std::uintptr_t>(rbx_tls->f578);
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f20) + 0xC) = static_cast<std::uint16_t>(val_570);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f6e0 != rbx_tls->f6e8) {
         rbx_tls->f6e0 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f6e0) + 1);
@@ -614,16 +677,15 @@ loc_66cf1c3:
     }
 
 loc_66cf237:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     *rbp_m28 = 0x1000000403487001ULL;
 
-    std::uint32_t val_6d8 = rbx_tls->f6d8;
+    val_6d8 = rbx_tls->f6d8;
     val_6d8 = ~val_6d8 + reinterpret_cast<std::uintptr_t>(rbx_tls->f6e0);
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f10) - 0x2) = static_cast<std::uint16_t>(val_6d8);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f860 != rbx_tls->f868) {
         rbx_tls->f860 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx_tls->f860) + 1);
@@ -632,37 +694,35 @@ loc_66cf237:
     }
 
 loc_66cf2b9:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
-    std::uint32_t val_858 = rbx_tls->f858;
+    val_858 = rbx_tls->f858;
     val_858 = ~val_858 + reinterpret_cast<std::uintptr_t>(rbx_tls->f860);
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f0) - 0x12) = static_cast<std::uint16_t>(val_858);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f590 != rbx_tls->f598) {
         std::uintptr_t entry = reinterpret_cast<std::uintptr_t>(rbx_tls->f590);
         *reinterpret_cast<void**>(entry) = reinterpret_cast<void*>(entry + 0x10);
         *reinterpret_cast<std::uint64_t*>(entry + 8) = 0x100000000;
         sub_6764990(reinterpret_cast<void*>(entry), &rbp->fa0);
-        rbx_tls->f590 = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(entry) + 0x30);
+        rbx_tls->f590 = reinterpret_cast<void*>(entry + 0x30);
     } else {
         sub_6765870(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x588), reinterpret_cast<void*>(rbx_tls->f590), &rbp->fa0);
     }
 
 loc_66cf35c:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     *rbp_m28 = 0x1000000603487009ULL;
 
-    std::uint32_t count_588 = reinterpret_cast<std::uintptr_t>(rbx_tls->f590) - reinterpret_cast<std::uintptr_t>(rbx_tls->f588);
+    count_588 = reinterpret_cast<std::uintptr_t>(rbx_tls->f590) - static_cast<std::uintptr_t>(rbx_tls->f588);
     count_588 = (count_588 >> 4) * 0xFFFFAAABu;
     count_588--;
     *reinterpret_cast<std::uint16_t*>(reinterpret_cast<std::uintptr_t>(&rbp->f20) + 0xA) = static_cast<std::uint16_t>(count_588);
 
-    call_data_1233e1b0_slot10(tls_block, 0x4A);
-    rbp->f30f = 0;
+    rbp->f30f = call_data_1233e1b0_slot10(0x4A);
 
     if (rbx_tls->f0[0] != rbx_tls->f0[1]) {
         sub_eec6ec0(reinterpret_cast<void*>(rbx_tls->f0[0]), &rbp->f2c8, 0xC8, nullptr);
@@ -672,12 +732,12 @@ loc_66cf35c:
     }
 
 loc_66cf3f4:
-    call_data_1233e1b0_slot10_zx(tls_block, rbp->f30f);
+    call_data_1233e1b0_slot10_zx(LD8(rbp + 0x30F));
 
     sub_676a480(&rbp->fa0);
 
     rbx_cleanup = *rbp_m58;
-    std::uint32_t r14_count = *rbp_m50;
+    r14_count = *rbp_m50;
     if (r14_count != 0) {
         std::uint64_t r14_shifted = static_cast<std::uint64_t>(r14_count) << 5;
         std::uint64_t r15_idx = 0;
@@ -699,7 +759,7 @@ loc_66cf3f4:
 loc_66cf46c:
     if (r13_local != rbx_cleanup) {
         if (rbx_cleanup) {
-            call_data_1233e1a8_slot10(rbx_cleanup, rbx_cleanup);
+            call_data_1233e1a8_slot10(rbx_cleanup);
         }
     }
 
@@ -727,7 +787,7 @@ loc_66cf48e:
 loc_66cf4df:
     if (&rbp->f2c8 != rbx_cleanup) {
         if (rbx_cleanup) {
-            call_data_1233e1a8_slot10(rbx_cleanup, rbx_cleanup);
+            call_data_1233e1a8_slot10(rbx_cleanup);
         }
     }
 
@@ -776,6 +836,12 @@ loc_66cf595:
     }
 
     goto loc_66cfc8f_epilogue;
+
+loc_66cf5a2:
+    tls_block = sub_5aba5c0(self + 0x9D0);
+    sub_675f3b0(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(tls_block) + 0x780),
+                reinterpret_cast<void*>(static_cast<std::uintptr_t>(rsi_src) + 0x168));
+    return;
 
 loc_66cfca3:
     sub_78ed0(nullptr);

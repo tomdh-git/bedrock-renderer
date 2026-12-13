@@ -30,7 +30,7 @@ void sub_e938d70(uintptr_t a0, uintptr_t a1, uintptr_t a2, uintptr_t a3);
 0xbc81151  call 0xE938D70
 #endif
 
-static inline void sub_bc7f6e0_chunk_c01(ChunkState_bc7f6e0_c01& s) {
+void sub_bc7f6e0_chunk_c01(ChunkState_bc7f6e0_c01& s) {
     // 0xbc80ed3..0xbc81162: FNV-1a hash computation (4 variants)
 
     // Map state to local variables matching the disassembly register allocation

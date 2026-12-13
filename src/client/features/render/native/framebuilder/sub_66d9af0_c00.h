@@ -107,28 +107,29 @@ constexpr std::ptrdiff_t kFrame_JTIndexByte1  = 0x2A8;  // jump table index (0..
 constexpr std::ptrdiff_t kFrame_JTIndexByte2  = 0x398;  // jump table index (0..3)
 
 // Forward declarations for callees in the lift set (called in this chunk)
-extern "C" void sub_74c870(void* vec, const uint64_t* key);           // 0x74c870
-extern "C" void sub_eec6de0(void* dst, const void* src, uint64_t n);   // 0xeec6de0
-extern "C" void sub_9bc830(uint64_t size);                             // 0x9bc830
-extern "C" void sub_74c9c0(void* vec, uint64_t count);                 // 0x74c9c0
-extern "C" void sub_e935700(void* ptr);                                // 0xe935700
-extern "C" void sub_eec6ed0(void* dst, uint64_t count, const void* src); // 0xeec6ed0
-extern "C" void sub_47e8f0(void* vec, const void* key);                // 0x47e8f0
-extern "C" void sub_bb68930(void* out, void* key, ...);                // 0xbb68930
-extern "C" void sub_4df8370(void* out, ...);                           // 0x4df8370
-extern "C" void sub_4e019a0(void* dst, ...);                           // 0x4e019a0
-extern "C" void sub_66d8f60(void* ctx, void* src);                     // 0x66d8f60
-extern "C" void sub_67da040(void* ctx, void* src, void* a3, void* a4, void* a5); // 0x67da040
-extern "C" void sub_e869ff0(void* dst, const void* src);               // 0xe869ff0
-extern "C" void sub_e86b370(void* ctx, void* a2, void* a3);            // 0xe86b370
-extern "C" void sub_567db00(void* ctx);                                // 0x567db00
-extern "C" void sub_e935740(void* ctx);                                // 0xe935740
-extern "C" void sub_e938cb0(void* ctx);                                // 0xe938cb0
-extern "C" void sub_e938d70(void* ctx);                                // 0xe938d70
-extern "C" void sub_19932c0(void* ctx, const void* data, uint64_t len, uint64_t seed); // 0x19932c0
+void sub_74c870(void* vec, const uint64_t* key);           // 0x74c870
+void sub_eec6de0(void* dst, const void* src, uint64_t n);   // 0xeec6de0
+void sub_9bc830(uint64_t size);                             // 0x9bc830
+void sub_74c9c0(void* vec, uint64_t pos, void* value);                 // 0x74c9c0
+void sub_e935700(void* ptr, uint64_t size);                                // 0xe935700
+void* sub_eec6ed0(void* dst, uint64_t value, uint64_t size); // 0xeec6ed0
+void sub_47e8f0(void* vec, uint64_t count, void* key);                // 0x47e8f0
+void sub_bb68930(void* out, void* key, ...);                // 0xbb68930
+void sub_4df8370(void* out, ...);                           // 0x4df8370
+void sub_4e019a0(void* dst, ...);                           // 0x4e019a0
+void sub_66d8f60(void* ctx, void* src);                     // 0x66d8f60
+void sub_67da040(void* ctx, void* src, void* a3, void* a4, void* a5, void* a6); // 0x67da040
+void sub_e869ff0(void* dst, const void* src);               // 0xe869ff0
+void sub_e86b370(void* ctx, void* a2, void* a3);            // 0xe86b370
+void sub_567db00(void* ctx);                                // 0x567db00
+void sub_e935740(void* ctx);                                // 0xe935740
+void sub_e938cb0(void* ctx);                                // 0xe938cb0
+void sub_e938d70(void* ctx);                                // 0xe938d70
+void sub_19932c0(void* ctx, const void* data, uint64_t len, uint64_t seed); // 0x19932c0
 
 // Chunk entry point: executes instructions 0x66d9af0..0x66db2e1
 // Returns the RVA of the next instruction to execute (0x66db2e1 on normal flow)
 static uint64_t sub_66d9af0_c00_step(ChunkState_66d9af0_c00& state, uint64_t entry_rva);
 
 } // namespace native::framebuilder
+

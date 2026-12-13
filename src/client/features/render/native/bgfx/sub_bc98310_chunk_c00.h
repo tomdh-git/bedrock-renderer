@@ -76,6 +76,6 @@ static_assert(offsetof(ChunkState_bc98310_c00, rbp) == 0x70, "rbp at +0x70");
 static_assert(offsetof(ChunkState_bc98310_c00, stack) == 0x78, "stack at +0x78");
 
 // Signature of the step function implemented in sub_bc98310_chunk_c00.cpp
-static inline void sub_bc98310_chunk00(ChunkState_bc98310_c00& s);
+void sub_bc98310_chunk00(ChunkState_bc98310_c00& s);
 
 } // namespace native::bgfx

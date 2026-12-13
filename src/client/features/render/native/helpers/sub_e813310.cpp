@@ -20,7 +20,7 @@ using SlotFn = void(__fastcall*)(void*, void*, void*, void*);
 // Callee function-pointer types, called through native::imageBase() + callee RVA
 // so the call target is the game address imageBase()+0xe806810 / 0xe812740 / 0xe935700.
 using E806810Fn = void*(__fastcall*)(void*, const std::uint16_t*);
-using E812740Fn = std::uintptr_t(__fastcall*)(void*, void*, void*, void*, void*, void*, void*, void*, std::uint32_t, std::uint32_t, void*);
+using E812740Fn = std::uintptr_t(__fastcall*)(void*, void*, void*, void*, void*, void*, void*, void*, std::uint32_t);
 using E935700Fn = void(__fastcall*)(std::uint64_t, std::uint64_t);
 
 // Helper to index into an array field sitting at a fixed offset inside an object.
@@ -175,13 +175,16 @@ uintptr_t sub_e813310(void* self, std::uint16_t dx, std::uint32_t r8d, std::uint
     rcx = (std::uintptr_t)r15;
     rdx = (std::uintptr_t)rdi;   // arg2 = rdi: string object (SSO) or data pointer (heap)
     r8 = (std::uintptr_t)r13;
-    // Call game function 0xe812740 through its native symbol so the equiv harness attributes the call.
-    // Argument 4 (r9) = r14d = r8d input (the listing: mov r14d,r8d then mov r9d,r14d).
+    // Argument layout matches the listing exactly:
+    //   rcx=r15, rdx=rdi, r8=r13, r9=r14d,
+    //   [rsp+0x20]=0, [rsp+0x28]=r12w, [rsp+0x30]=0, [rsp+0x38]=0, [rsp+0x40]=0
     r14d = (std::uint32_t)(std::uintptr_t)native::helpers::sub_e812740(r15, rdi, r13, reinterpret_cast<void*>(static_cast<std::uintptr_t>(r14d)),
-                                      nullptr,                              // [rsp+0x20] = 0
-                                      reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint16_t>(r12d))), // [rsp+0x28] = r12w (low 16 bits of input r9d)
-                                      nullptr, nullptr,                     // [rsp+0x30]=0, [rsp+0x38]=0
-                                      0u, 0x23u, (void*)0x23u);                   // [rsp+0x40]=0, [rsp+0x48]=0x23, [rsp+0x50]=0x23
+                                      nullptr,                              // [rsp+0x20] = 0  (s78)
+                                      reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint16_t>(r12d))), // [rsp+0x28] = r12w  (s80)
+                                      nullptr, nullptr,                     // [rsp+0x30]=0, [rsp+0x38]=0  (sF0, sF8)
+                                      0u,                                   // [rsp+0x40]=0  (s100)
+                                      0u,                                   // s108: not set by this caller
+                                      nullptr);                             // s110: not set by this caller
     ((sub_e813310_r15*)r15)->slotFlags = 0xFFFFu;
     // r14d = sub_e812740 return (eax); matches original at 0xe8133ad.
     rax = str_cap();
@@ -359,10 +362,12 @@ uintptr_t sub_e813310(void* self, std::uint16_t dx, std::uint32_t r8d, std::uint
     rcx = rcx | r8;
     *(std::uintptr_t*)((std::uint8_t*)rdx + 0xA258 + rax * 8) = rcx;
     {
+        // movzx eax,word ptr [rdx+0xA250] overwrites RAX (zero-extended): this path returns stateCountB.
         std::uint32_t eax = (std::uint32_t)*(std::uint16_t*)((std::uint8_t*)rdx + 0xA250);
         std::uint32_t ecx = (std::uint32_t)u16_dx[1];                 // movzx ecx,word ptr [rbp-2]  [rbp-2] = u16_dx[1] (clobbered by sub_e806810's data write to &[rbp-4])
         *(std::uint16_t*)((std::uint8_t*)rdx + 0x12458 + eax * 2) = (std::uint16_t)ecx;
         eax = eax + 1;
+        rax = eax;                                                    // inc eax: RAX = stateCountB+1 is the return value on this path
         *(std::uint16_t*)((std::uint8_t*)rdx + 0xA250) = (std::uint16_t)eax;
     }
     *(std::uint32_t*)((std::uint8_t*)rdx + 0xA458 + esi * 8) = r14d;

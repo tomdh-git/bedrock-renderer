@@ -1,5 +1,6 @@
 #pragma once
 #include "client/features/render/rewrite/RewriteRegistry.h"
+#include "client/core/diagnostics/Log.h"
 
 // The shadow/verify harness (BGFX_MAP 12b R2). A rewrite is compared against the original on the SAME inputs, in one of two shapes:
 //
@@ -39,9 +40,9 @@ struct RewriteVerify {
             return;
         const uint64_t count = entry.divergences.fetch_add(1, std::memory_order_relaxed) + 1;
         if (mode == RewriteMode::Verify)
-            Logger::fatal("[rewrite] {} DIVERGED in {} at byte {} of {}\n  original: {}\n  rewrite : {}", entry.name, what, at, size, hexWindow(original, size, at), hexWindow(rewrite, size, at));
+            ::Logger::fatal("[rewrite] {} DIVERGED in {} at byte {} of {}\n  original: {}\n  rewrite : {}", entry.name, what, at, size, hexWindow(original, size, at), hexWindow(rewrite, size, at));
         if (count <= 16)
-            Logger::error("[rewrite] {} diverged in {} at byte {} of {} (#{})\n  original: {}\n  rewrite : {}", entry.name, what, at, size, count, hexWindow(original, size, at), hexWindow(rewrite, size, at));
+            ::Logger::error("[rewrite] {} diverged in {} at byte {} of {} (#{})\n  original: {}\n  rewrite : {}", entry.name, what, at, size, count, hexWindow(original, size, at), hexWindow(rewrite, size, at));
     }
 
     template <typename T>

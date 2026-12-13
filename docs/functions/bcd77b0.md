@@ -170,6 +170,7 @@ void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3);   // placeholder; exac
 
 ## UNRESOLVED CALL
 - 0xbcd7966: sub_eec5870 — not in native_boundary.tsv, not in lift set. Must not invent wrapper. Flagged UNRESOLVED.
+- 0xbcda551: call qword ptr [0xF9A8C78] — target not in native_boundary.tsv, not in lift set. The slot at 0xF9A8C78 is not resolved. This is an indirect call through a data slot.
 
 ## Verbatim instruction quotes (all calls in the function)
 0xbcd7873  call 0x567C8B0
@@ -228,160 +229,302 @@ The following facts could not be derived by the scaffold and are [open] decision
 
 ## Reversed source (complete)
 
-Signature: void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3). Frame size 0xF88, saved regs rbx/rsi/rdi/r12/r13/r14/r15/rbp + xmm6/xmm7/xmm8. Arguments copied to r12/rdi/r14/rbx. Per-thread TLS checks against gs:[0x58] at entry to each major phase. Two switch tables (4-case at 0xbcd88f5, 7-case at 0xbcd9c4e). Common cold path at 0xBCDA53E calls [0xF9A8C78] then sub_75720/sub_75740. Open call target: sub_eec5870 at 0xbcd7966 (outside chunk c02).
+The function `sub_bcd77b0` at RVA 0xbcd77b0 (size 0x33b4) is a single x64 Microsoft ABI function with the signature:
 
-### Chunk c02 (0xbcda2a5..0xbcdab64) [V]
+```cpp
+extern "C" void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3);
+```
 
-This chunk is the cold-fragment tail of the function. It contains no fall-through from
-chunk 2; every fragment is entered by a branch from the hot body (or is the fail-fast
-entry). Its range ends at 0xbcdab5f with `jmp 0xBCD7A18`; 0xbcdab64 is padding of the
-next function and is outside the chunk.
+where `a0` (rcx), `a1` (rdx), `a2` (r8), `a3` (r9) are the four register arguments. The function does not return a meaningful value (void return).
 
-Entry fragments and their branch sources (all [V], `jg`/`jb`/`je`/`js` sources in
-the full-function listing):
+### Prologue (0xbcd77b0..0xbcd781e)
+```asm
+0xbcd77b0  push rbp
+0xbcd77b1  push r15
+0xbcd77b3  push r14
+0xbcd77b5  push r13
+0xbcd77b7  push r12
+0xbcd77b9  push rsi
+0xbcd77ba  push rdi
+0xbcd77bb  push rbx
+0xbcd77bc  sub rsp, 0xF88
+0xbcd77c3  lea rbp, [rsp+0x80]
+0xbcd77cb  movaps [rbp+0xEF0], xmm8
+0xbcd77d3  movaps [rbp+0xEE0], xmm7
+0xbcd77da  movaps [rbp+0xED0], xmm6
+0xbcd77e1  mov qword ptr [rbp+0xEC8], 0xFFFFFFFFFFFFFFFE
+0xbcd77ec  mov rbx, r9
+0xbcd77ef  mov r14, r8
+0xbcd77f2  mov rdi, rdx
+0xbcd77f5  mov r12, rcx
+0xbcd77f8  mov eax, [0x12AE2970]
+0xbcd77fe  mov ecx, [0x128767C8]
+0xbcd7804  mov rdx, gs:[0x58]
+0xbcd780d  mov rcx, [rdx+rcx*8]
+0xbcd7811  cmp eax, [rcx+4]
+0xbcd7817  mov [rbp+0xEC0], r12
+0xbcd781e  jg 0xBCDA586
+```
 
-| entry | source(s) | role |
-|---|---|---|
-| 0xbcda2a5 | no decoded xref | store rdx to 0x12AE29E0, destroy r14 string, unlock 0x12AE29E8, jmp 0xBCD85BC |
-| 0xbcda2c5 | 0xbcd7c01 `je` | alloc 0x20 via 0x9bc830, jmp 0xBCD7C07 |
-| 0xbcda2d5 | 0xbcd7b86 `jg` | "Color0" static guard / hash |
-| 0xbcda404 | 0xbcd7b02 `jb` | destructor chain + epilogue |
-| 0xbcda539 | 0xbcd7ec3, 0xbcd8090 `jbe` | call 0x78ED0 then fail-fast slot |
-| 0xbcda53e | 0xbcd7ca2, 0xbcd8582 `jae` | fail-fast slot, skips 0x78ED0 |
-| 0xbcda558 | 0xbcd9764 `js` (rbx < 0) | throw path 0x75720/0x75740 |
-| 0xbcda586 | 0xbcd781e `jg` | "CubemapTransfer" descriptor init |
-| 0xbcda5f5 | 0xbcd7897 `jg` | "Core/Screen/Blit" descriptor init |
-| 0xbcda664 | 0xbcd79a0 `jg` | "CurrentMip" static guard / hash |
-| 0xbcda6d6 | 0xbcd79c5 `jg` | "CurrentFace" static guard / hash |
-| 0xbcda748 | 0xbcd79ed `jg` | "SrcTextureCube" static guard / hash |
-| 0xbcda7ba | 0xbcd7a12 `jg` | "DummyUniform" static guard / hash |
+Frame layout:
+- `rbp = rsp + 0x80` after the `sub rsp, 0xF88`
+- Stack frame size: 0xF88 (3976 bytes) for locals + 8×8 = 64 bytes for saved registers = 0x1028 total
+- Saved callee-saved registers at [rsp..rsp+0x38]: rbx, rsi, rdi, r12, r13, r14, r15, rbp
+- Saved XMM registers: xmm6 at [rbp+0xED0], xmm7 at [rbp+0xEE0], xmm8 at [rbp+0xEF0]
+- Stack cookie at [rbp+0xEC8] initialized to -2 (0xFFFFFFFFFFFFFFFE)
+- a0 saved at [rbp+0xEC0]
 
-Static-name initialisation ([V]). Each fragment locks a guard with 0xE938CB0, compares
-the guard dword with 0xFFFFFFFF, and on first use builds a `std::string` in the caller-
-supplied object via 0x79580, hashes the bytes, stores the 64-bit hash, destroys the
-string with 0x73150, unlocks with 0xE938D70, restores r12 from [rbp+0xEC0], installs the
-loop base in r13 or r14, sets r15 to the FNV prime, and jumps home.
+### TLS check and descriptor initialization (0xbcd7824..0xbcd7a12)
+Two descriptor objects are initialized via `sub_567c8b0`:
+- "CubemapTransfer" at 0xbcd7824..0xbcd7873 (guard 0x12AE2970)
+- "Core/Screen/Blit" at 0xbcd7878..0xbcd78de (guard 0x12AE2988)
 
-| name | guard | string object | hash store | hash algorithm | home |
-|---|---|---|---|---|---|
-| Color0 | 0x12AE29D8 | r14 (== [rbp+0x820] at this point) | 0x12AE29D0 | FNV-1 | 0xBCD7B8C |
-| CurrentMip | 0x12AE2998 | [rbp+0x820] | 0x12AE2990 | FNV-1a | 0xBCD79A6 |
-| CurrentFace | 0x12AE29A8 | [rbp+0x820] | 0x12AE29A0 | FNV-1a | 0xBCD79CB |
-| SrcTextureCube | 0x12AE29B8 | [rbp+0x820] | 0x12AE29B0 | FNV-1a | 0xBCD79F3 |
-| DummyUniform | 0x12AE29C8 | [rbp+0x820] | 0x12AE29C0 | FNV-1a | 0xBCD7A18 |
+Each checks a per-thread TLS value at gs:[0x58] against a static guard. On first use, the string is constructed and passed to `sub_567c8b0`. The cold path jumps to chunk c02 fragments (0xBCDA586, 0xBCDA5F5).
 
-The two hash algorithms are distinguishable in the disassembly:
-- FNV-1 ("Color0"): 0xbcda34e `imul rdx,r15` then 0xbcda352 `xor rdx,r9`; the tail
-  0xbcda3c0 `imul rdx,r15` then 0xbcda3c4 `xor rdx,r9`. Offset basis
-  0xCBF29CE484222325, prime 0x100000001B3.
-- FNV-1a (the other four): 0xbcda884 `xor r9,rcx` then 0xbcda887 `imul r9,r10`;
-  the tail 0xbcda8cc `xor rcx,r8` then 0xbcda8d9 `imul rcx,r8`. Same constants.
+A struct at [rbp+0x5F8..0x698] is initialized with vtable pointer 0xF25C7F0, zeroed xmm registers, and a call to `sub_eec5870(rdx=2)` followed by `sub_9bd2e0`.
 
-The string body follows the MSVC layout used throughout the function: size at +0x10
-([rbp+0x830]), capacity at +0x18 ([rbp+0x838]); the byte pointer is the object address
-when capacity < 0x10, otherwise the pointer stored at the object address. The
-FNV-1a loops process four bytes per iteration and finish 0..3 bytes one at a time;
-the FNV-1 loop processes eight bytes per iteration and finishes 0..7 bytes.
+Four static string guards are checked with TLS:
+- CurrentMip (0x12AE2998) -> cold 0xBCDA664
+- CurrentFace (0x12AE29A8) -> cold 0xBCDA6D6  
+- SrcTextureCube (0x12AE29B8) -> cold 0xBCDA748
+- DummyUniform (0x12AE29C8) -> cold 0xBCDA7BA
 
-Descriptor initialisation ([V]):
-- 0xbcda586 "CubemapTransfer": guard 0x12AE2970, object 0x12AE2960, text pointer
-  0xF56E968, length 0xF, zeroed value storage at [rbp+0x5D0], called as
-  sub_5668ac0(rcx=0x12AE2960, rdx=&[rbp+0xC00], r8=&[rbp+0x5D0]).
-- 0xbcda5f5 "Core/Screen/Blit": guard 0x12AE2988, object 0x12AE2978, text pointer
-  0xF539A84, length 0x10, zeroed value storage at [rbp+0x5E0], same call shape with
-  descriptor at [rbp+0xC10].
+On first use, each builds a std::string, hashes with FNV-1a, stores the 64-bit hash, destroys the string, unlocks the guard, restores r12 from [rbp+0xEC0], sets up loop base (r13/r14), sets r15 = FNV prime 0x100000001B3, and jumps home.
 
-Destructor chain and epilogue at 0xbcda404 ([V]): destroy [rbp+0x5F8] via 0x56D5810,
-destroy [rbp+0x698] via 0x9BD3C0, walk and unlink the circular list rooted at
-[rbp+0x638] (sentinel [rbp+0x638], tail [rbp+0x640]), optionally destroy the object
-at [rbp+0x630] through vtable slot +0x20 with the `setne dl` flag (object != &[rbp+0x5F8]),
-then release the two refcounted pointers at [rbp+0xCD0] and [rbp+0xCC0]
-(lock dec [p+8], vtable[0] destroy, lock dec [p+0xC], vtable[1] free), restore
-xmm6/xmm7/xmm8, `add rsp,0xF88`, pop rbx/rdi/rsi/r12/r13/r14/r15/rbp, ret.
+### Main loop setup (0xbcd7a18..0xbcd7af2)
+Loads loop control values from frame slots, initializes working registers, sets up pointers to a0+0x8, a0+0x38, a2+0x8, a2+0x10, a2+0x28, a2+0x40. Jumps to loop header at 0xbcd7af9.
 
-Fail-fast and throw paths ([V]): 0xbcda539 calls 0x78ED0 (CRT fail-fast), then
-0xbcda53e zeroes [rsp+0x20] and calls the five-argument slot [0xF9A8C78] with
-ecx=edx=r8d=r9d=0. 0xbcda558 stores rdi to [rbp+0xEB8], calls 0x75720 ("string too
-long"), stores rdx to [rbp+0xE98] and r9 to [rbp+0xD58], re-stores rdi, then calls
-0x75740 ("bad array new length") twice.
+### Loop header (0xbcd7af0..0xbcd7b02)
+```asm
+loc_bcd7af0:
+0xbcd7af0  inc eax
+0xbcd7af2  lea r14, [rbp+0x820]
+loc_bcd7af9:
+0xbcd7af9  movzx ebx, ax
+0xbcd7afc  cmp [rbp+0xDE8], ebx
+0xbcd7b02  jb 0xBCDA404
+```
 
-Indirect calls ([V]): all five `call qword ptr [0xF99FFA0]` sites load the real target
-into rax first (vtable[0], vtable[1] or vtable[4]); the thunk itself is never called
-directly. The `call qword ptr [0xF9A8C78]` site reads the pointer from the image slot.
+Loop counter in ax, limit at [rbp+0xDE8]. If counter >= limit, jump to destructor/epilogue at 0xBCDA404.
 
-Calls in this chunk, verbatim (41 call instructions): 0x73150, 0x75720, 0x75740,
-0x78ED0, 0x79580, 0x9BC830, 0x5668AC0, 0x56D5810, 0x9BD3C0, 0xE938CB0, 0xE938D70,
-plus the two indirect slots. Every target is either in native_functions.tsv (lift) or
-docs/data/native_boundary.tsv (boundary); this chunk has no unresolved call target.
+### Loop body: Color0 hash and allocation (0xbcd7b08..0xbcd7c01)
+- Saves eax to [rbp+0xEA4], computes shifted value, stores to [rbp+0xD3C]/[rbp+0xD3E]
+- Loads value from [rbp+0xF80]+8 to [rbp+0xD40], sets [rbp+0xD50]=1, [rbp+0xD54]=3
+- TLS check for Color0 guard (0x12AE29D8) -> cold 0xBCDA2D5
+- Calls `sub_5698290(rcx=a0, rdx=a0, r8=&[rbp+0xD3C])`
+- Stores hash pointer from 0x12AE29D0 to [rbp+0xCF8], result to [rbp+0xD00]
+- Vendor allocation via `call qword ptr [0xF99FFA0]` (vtable[1] of object at 0x1233E1A8) with size 0x20
+- On allocation failure (rax==0), jumps to cold 0xBCDA2C5
 
-## Chunk state
+### String initialization and processing (0xbcd7c07..0xbcd7cb2)
+- Initializes string object at [rbp+0x820] with "t Cubemap Target" (0xF53F575) and "Clear Transient Cubemap Target" (0xF53F567)
+- Calls `sub_56a8550(rcx=a0, rdx=&[rbp+0x820], r8=&[rbp+0x2A0], r9=a3)`
+- String free logic: if capacity >= 0x10, reads header at [ptr-8], checks (ptr-8)-header < 0x20 -> fail-fast 0xBCDA53E, else calls `sub_e935700(h, size+0x27, 0)`
 
-`SubBcd77b0ChunkC02State` (declared in
-`src/client/features/render/native/helpers/sub_bcd77b0_chunk_c02.h`) carries everything
-the cold fragments need from the assembled function:
+### Inner loop over 6 faces (0xbcd7cb7..0xbcd7ce3)
+```asm
+loc_bcd7cb7:
+0xbcd7cb7  cvtsi2ss xmm8, ebx
+0xbcd7cbc  movzx eax, bl
+0xbcd7cbf  shufps xmm8, xmm8, 0
+0xbcd7cc4  xor r14d, r14d
+0xbcd7cc7  movzx eax, ax
+0xbcd7cca  mov [rbp+0xDE4], eax
+0xbcd7cd0  jmp short loc_bcd7ce3
+0xbcd7cd2  nop [rax+rax]
+loc_bcd7ce0:
+0xbcd7ce0  inc r14d
+loc_bcd7ce3:
+0xbcd7ce3  mov eax, [rbp+0xEA4]
+0xbcd7ce9  cmp r14w, 6
+0xbcd7cee  jae loc_bcd7af0
+```
 
-| field | offset | meaning |
-|---|---|---|
-| rbp | +0x00 | frame base; the whole frame [rbp-0x80..rbp+0xF87] stays live and is read/written through this pointer exactly as in the listing |
-| rax | +0x08 | scratch; on the epilogue path it is the value left for the caller |
-| rcx | +0x10 | arg 0 / scratch (string `this` in the init fragments) |
-| rdx | +0x18 | arg 1 / scratch; stored to 0x12AE29E0 at 0xbcda2a5 |
-| rsi | +0x20 | scratch; &[rbp+0x5F8] in the destructor chain |
-| rdi | +0x28 | arg 1 / byte pointer in the FNV-1a fragments |
-| r8 | +0x30 | arg 2 / scratch |
-| r9 | +0x38 | arg 3 / scratch; stored to [rbp+0xD58] at 0xbcda56c |
-| r12 | +0x40 | arg 0; restored from [rbp+0xEC0] after every static init |
-| r13 | +0x48 | loop base; set to [rbp+0x848] by Color0 and to [rbp+0x820] by CurrentMip/CurrentFace |
-| r14 | +0x50 | arg 2; string object for Color0, set to [rbp+0x820] by SrcTextureCube/DummyUniform |
-| r15 | +0x58 | FNV prime 0x100000001B3 after the static init fragments |
-| entry_point | +0x60 | one of the 13 `ChunkEntryPoint` values; selects the fragment |
-| jump_taken | +0x68 | true when the fragment ends in `jmp` to another chunk |
-| returned | +0x69 | true when the epilogue at 0xbcda50f executed `ret` |
-| jump_target | +0x70 | target RVA of that `jmp` |
+Loop counter r14d from 0 to 5. On each iteration, sets up string at [rbp+0x6A8] with "CubemapToOffscreen" (0xF595D82) and calls `sub_9d6d0`.
 
-Invariants: `rsp == rbp - 0x80` for every instruction in the chunk (only the epilogue
-adjusts rsp); `[rsp+0x20]` is therefore `[rbp-0x60]`. Static asserts pin every field
-offset and `sizeof(SubBcd77b0ChunkC02State) == 0x78`. The step function is
-`sub_bcd77b0_chunk_c02_step(SubBcd77b0ChunkC02State&)`; a fragment either sets
-`jump_taken` + `jump_target` and returns to the dispatcher, sets `returned`, or hands
-control to another entry fragment (`Bcda539` falls into `Bcda53e`; the two throw/fail
-fragments fall into `Bcda586` if their noreturn calls were ever to return).
-## Chunk state (unit c01)
+### Shared pointer processing (0xbcd7d31..0xbcd7e2a)
+Loads object from [rbp+0xCB8], increments refcount at +8, handles previous object at [rbp+0x828] with double decrement pattern:
+1. lock dec [rdi+8], if zero: vtable[0] destroy, lock dec [rdi+0xC], if zero: vtable[1] free
+2. Same pattern for second shared_ptr at [rbp+0x5F0]
 
-SubBcd77b0ChunkC01State (declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.h) carries the live register/frame state the chunk step function works on. It is 0x78 bytes and pinned by static_asserts on every field offset.
+Calls `sub_e86b370` with string data from the object.
 
-| field | offset | meaning |
-|---|---|---|
-| rbp | +0x00 | frame base; frame = [rbp-0x80 .. rbp+0xF87] || rax | +0x08 | scratch / return value || rbx | +0x10 | scratch / string base || rcx | +0x18 | arg 0 / scratch || rdx | +0x20 | arg 1 / scratch || rsi | +0x28 | scratch / string dest || rdi | +0x30 | scratch / object ptr || r8 | +0x38 | arg 2 / scratch || r9 | +0x40 | arg 3 / scratch || r12 | +0x48 | arg 0 / vector base || r13 | +0x50 | loop base / scratch || r14 | +0x58 | string object / scratch || r15 | +0x60 | FNV prime 0x100000001B3 / size || jump_taken | +0x68 | a jmp left the chunk || returned | +0x69 | epilogue executed ret || jump_target | +0x70 | target RVA of the outgoing jmp |
-The step function is sub_bcd77b0_chunk_c01_step(SubBcd77b0ChunkC01State&); it returns true when the chunk completed (jump_taken or returned). Jumps whose target lies outside [0xbcd8fac, 0xbcda2a5) set jump_taken+jump_target and return; in-chunk jumps are gotos to the matching loc_* label.
+### String array search and hash (0xbcd7e38..0xbcd8003)
+Iterates over an array at [rbp+0x2D8] with count at [rbp+0x2E2], comparing 64-bit keys at offset 0x28 against a target from 0x12AE2990. On match, continues at 0xbcd7ea0. On no match, stores xmm8 data and computes FNV-1a hash over the return value bytes, storing to [rbp+0x318]. Calls `sub_19932c0(&[rbp+0x820], 0x10, a3)`.
 
-## Reversed source (complete) - unit c01
+Continues with another FNV-1a hash over the return value bytes (8 bytes), updates [rbp+0x318], increments r14d, loops back to 0xbcd7ce3.
 
-Chunk c01 of sub_bcd77b0 covers range [0xbcd8fac, 0xbcda2a5). It is translated instruction-for-instruction into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c01.cpp as the static step function sub_bcd77b0_chunk_c01_step. Every instruction lies inside a cited // 0xA..0xB range; every call is quoted verbatim as a plain line inside the #if 0 block. Calls in range: sub_eec6de0 (0xbcd8fc3, 0xbcd9d57), sub_56c9570 (0xbcd8ff1), sub_e935700 (0xbcd9036, 0xbcd907b, 0xbcd90c0, 0xbcd9142, 0xbcd91a4, 0xbcd9230, 0xbcd9275, 0xbcd9b3e, 0xbcd9cec, 0xbcd9dcd, 0xbcd9e59, 0xbcd9eb5, 0xbcd9efa, 0xbcd9f3f, 0xbcda034, 0xbcda079), vendor slot call qword ptr [0xF99FFA0] (0xbcd90e5, 0xbcd91cd, 0xbcd91e3, 0xbcd93db, 0xbcd9667, 0xbcd970a, 0xbcd9730, 0xbcd97bb, 0xbcd97e7, 0xbcd9932, 0xbcd9973, 0xbcd9ad3, 0xbcd9aeb, 0xbcd9e08, 0xbcd9f64), sub_56c9740 (0xbcd90fd, 0xbcd91ad), sub_76a8a0 (0xbcd94e1), sub_568c640 (0xbcd9c93), sub_9d6d0 (0xbcd9d37), sub_eec6de0 (0xbcd9d57), sub_9bc830 (0xbcda162, 0xbcda172, 0xbcda182, 0xbcda192, 0xbcda1a0, 0xbcda1ae, 0xbcda1be, 0xbcda1cf), sub_e938cb0 (0xbcda1e1), sub_79580 (0xbcda1fd). Indirect calls through [0xF99FFA0] load the real target into rax from a vtable slot first (never sub_eea6040 itself). Out-of-chunk exits: 0xbcda16d/0xbcda17d/0xbcda18d/0xbcda19d/0xbcda1ab/0xbcda1bb/0xbcda1cc (alloc-retry entries), 0xBCD7CE0, 0xBCD85FE, 0xBCD93EE, 0xBCD967A, 0xBCD8E0B, fail-fast 0xbcda53e/0xbcda558/0xbcda580/0xbcda565, and the switch-table dispatch at 0xbcd9c4e (table 0xF44C1B0). The chunk ends by jumping to chunk c02 at 0xbcda2a5.
-static_assert present in sub_bcd77b0_chunk_c01.h (sizeof(SubBcd77b0ChunkC01State) == 0x78 plus per-field offset asserts).
-LIFT_FN(sub_bcd77b0_chunk_c01, ...) registered in the .cpp.
+### Post-loop processing (0xbcd8018..0xbcd8fac)
+At loop exit (r14 >= 6):
+- Loads object from [rbp+0x820], gets vtable pointer at +0x20, calls `sub_e935700` with vtable[0], vtable[1], vtable[2]
+- Similar call at 0xbcd803c
+- Then continues through a long sequence of processing including:
+  - Multiple calls to `sub_e935700` (22 total in function)
+  - Calls to `sub_eec6de0`, `sub_56c9570`, `sub_56c9740`, `sub_568c640`, `sub_76a8a0`, `sub_9d6d0`, `sub_9bc830` (9 times)
+  - Vendor indirect calls via [0xF99FFA0] (15 total)
+  - Switch table at 0xbcd9c4e (7 cases, table at 0xF44C1B0)
+  - Final jumps to chunk c02 cold fragments
 
-## Chunk state (unit c00)
+### Chunk c02 cold fragments (0xbcda2a5..0xbcdab64)
+All cold fragments are entered via branches from the hot body. They handle:
+1. Static string first-use initialization (5 names: Color0, CurrentMip, CurrentFace, SrcTextureCube, DummyUniform) with FNV-1/FNV-1a hashing
+2. Descriptor initialization for "CubemapTransfer" and "Core/Screen/Blit" via `sub_5668ac0`
+3. Destructor chain and epilogue at 0xbcda404:
+   - `sub_56d5810` on [rbp+0x5F8]
+   - `sub_9bd3c0` on [rbp+0x698]
+   - Circular list walk/unlink at [rbp+0x638]/[rbp+0x640]
+   - Conditional vtable[0x20] destroy on [rbp+0x630]
+   - Double refcount release on [rbp+0xCD0] and [rbp+0xCC0] (lock dec +8, vtable[0] destroy, lock dec +0xC, vtable[1] free)
+   - Restore xmm6/xmm7/xmm8, `add rsp,0xF88`, pop all saved regs, `ret`
+4. Fail-fast paths: `sub_78ed0` then `call [0xF9A8C78]`; throw paths: `sub_75720`/`sub_75740`
 
-SubBcd77b0ChunkC00State as declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h; size 0xB8; static_assert pinned.
+### All calls in function (verbatim, 87 call instructions)
+```
+0xbcd7873  call 0x567C8B0                                ; -> sub_567c8b0
+0xbcd78DE  call 0x567C8B0                                ; -> sub_567c8b0
+0xbcd7966  call 0xEEC5870                                ; -> sub_eec5870
+0xbcd7972  call 0x9BD2E0                                 ; -> sub_9bd2e0
+0xbcd7B99  call 0x5698290                                ; -> sub_5698290
+0xbcd7BF4  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd7C62  call 0x56A8550                                ; -> sub_56a8550
+0xbcd7CB2  call 0xE935700                                ; -> sub_e935700
+0xbcd7D2B  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbcd7D82  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd7D98  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd7DDF  call 0xE86B370                                ; -> sub_e86b370
+0xbcd7E0E  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd7E24  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd7F3F  call 0x19932C0                                ; -> sub_19932c0
+0xbcd810C  call 0x19932C0                                ; -> sub_19932c0
+0xbcd841D  call 0xBC9C990                                ; -> sub_bc9c990
+0xbcd845E  call 0xE935700                                ; -> sub_e935700
+0xbcd84A3  call 0xE935700                                ; -> sub_e935700
+0xbcd854C  call 0x56A8550                                ; -> sub_56a8550
+0xbcd8592  call 0xE935700                                ; -> sub_e935700
+0xbcd85EB  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd86B5  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd86CB  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd88C5  call 0x56B8630                                ; -> sub_56b8630
+0xbcd89AB  call 0xE86B370                                ; -> sub_e86b370
+0xbcd89E0  call 0x56C9080                                ; -> sub_56c9080
+0xbcd8A0A  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8A20  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8A78  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8A8E  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8AE9  call 0x568AD40                                ; -> sub_568ad40
+0xbcd8B3A  call 0x56C9FC0                                ; -> sub_56c9fc0
+0xbcd8B6A  call 0x76A8A0                                 ; -> sub_76a8a0
+0xbcd8CCA  call 0x56C9FC0                                ; -> sub_56c9fc0
+0xbcd8D0A  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8D37  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8DF8  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8E72  call 0x56CA5E0                                ; -> sub_56ca5e0
+0xbcd8EC8  call 0x568C420                                ; -> sub_568c420
+0xbcd8EDC  call 0x5693A80                                ; -> sub_5693a80
+0xbcd8EF0  call 0x5693A80                                ; -> sub_5693a80
+0xbcd8F47  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbcd8F5E  call 0x2679A0                                 ; -> sub_2679a0
+0xbcd8F87  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8FA1  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd8FC3  call 0xEEC6DE0                                ; -> sub_eec6de0
+0xbcd8FF1  call 0x56C9570                                ; -> sub_56c9570
+0xbcd9036  call 0xE935700                                ; -> sub_e935700
+0xbcd907B  call 0xE935700                                ; -> sub_e935700
+0xbcd90C0  call 0xE935700                                ; -> sub_e935700
+0xbcd90E5  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd90FD  call 0x56C9740                                ; -> sub_56c9740
+0xbcd9142  call 0xE935700                                ; -> sub_e935700
+0xbcd91A4  call 0xE935700                                ; -> sub_e935700
+0xbcd91AD  call 0x56C9740                                ; -> sub_56c9740
+0xbcd91CD  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd91E3  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9230  call 0xE935700                                ; -> sub_e935700
+0xbcd9275  call 0xE935700                                ; -> sub_e935700
+0xbcd93DB  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd94E1  call 0x76A8A0                                 ; -> sub_76a8a0
+0xbcd9667  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd970A  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9730  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd97BB  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd97E7  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9932  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9973  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9AD3  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9AEB  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9B3E  call 0xE935700                                ; -> sub_e935700
+0xbcd9C93  call 0x568C640                                ; -> sub_568c640
+0xbcd9CEC  call 0xE935700                                ; -> sub_e935700
+0xbcd9D37  call 0x9D6D0                                  ; -> sub_9d6d0
+0xbcd9D57  call 0xEEC6DE0                                ; -> sub_eec6de0
+0xbcd9DCD  call 0xE935700                                ; -> sub_e935700
+0xbcd9E08  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9E59  call 0xE935700                                ; -> sub_e935700
+0xbcd9EB5  call 0xE935700                                ; -> sub_e935700
+0xbcd9EFA  call 0xE935700                                ; -> sub_e935700
+0xbcd9F3F  call 0xE935700                                ; -> sub_e935700
+0xbcd9F64  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcd9FAA  call 0xE935700                                ; -> sub_e935700
+0xbcd9FEF  call 0xE935700                                ; -> sub_e935700
+0xbcda034  call 0xE935700                                ; -> sub_e935700
+0xbcda079  call 0xE935700                                ; -> sub_e935700
+0xbcda162  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda172  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda182  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda192  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda1A0  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda1AE  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda1BE  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda1CF  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda1E1  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda1FD  call 0x79580                                 ; -> sub_79580
+0xbcda2AF  call 0x73150                                  ; -> sub_73150
+0xbcda2BB  call 0xE938D70                                ; -> sub_e938d70
+0xbcda2CA  call 0x9BC830                                 ; -> sub_9bc830
+0xbcda2DC  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda2F8  call 0x79580                                 ; -> sub_79580
+0xbcda3E0  call 0x73150                                  ; -> sub_73150
+0xbcda3EC  call 0xE938D70                                ; -> sub_e938d70
+0xbcda40E  call 0x56D5810                                ; -> sub_56d5810
+0xbcda41B  call 0x9BD3C0                                 ; -> sub_9bd3c0
+0xbcda49B  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcda4BC  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcda4D2  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcda4F3  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcda509  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbcda539  call 0x78ED0                                  ; -> sub_78ed0
+0xbcda551  call qword ptr [0xF9A8C78]                    ; UNRESOLVED
+0xbcda55F  call 0x75720                                  ; -> sub_75720
+0xbcda57A  call 0x75740                                  ; -> sub_75740
+0xbcda580  call 0x75740                                  ; -> sub_75740
+0xbcda58D  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda5D7  call 0x5668AC0                                ; -> sub_5668ac0
+0xbcda5E4  call 0xE938D70                                ; -> sub_e938d70
+0xbcda5FC  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda646  call 0x5668AC0                                ; -> sub_5668ac0
+0xbcda653  call 0xE938D70                                ; -> sub_e938d70
+0xbcda66B  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda68E  call 0x79580                                 ; -> sub_79580
+0xbcda6DD  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda700  call 0x79580                                 ; -> sub_79580
+0xbcda74F  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda772  call 0x79580                                 ; -> sub_79580
+0xbcda7C1  call 0xE938CB0                                ; -> sub_e938cb0
+0xbcda7E4  call 0x79580                                 ; -> sub_79580
+0xbcda8F6  call 0x73150                                  ; -> sub_73150
+0xbcda902  call 0xE938D70                                ; -> sub_e938d70
+0xbcda9B6  call 0x73150                                  ; -> sub_73150
+0xbcda9C2  call 0xE938D70                                ; -> sub_e938d70
+0xbcdaA76  call 0x73150                                  ; -> sub_73150
+0xbcdaA82  call 0xE938D70                                ; -> sub_e938d70
+0xbcdab36  call 0x73150                                  ; -> sub_73150
+0xbcdab42  call 0xE938D70                                ; -> sub_e938d70
+```
 
-## Reversed source (complete) - unit c00
+### UNRESOLVED CALL
+- 0xbcda551: `call qword ptr [0xF9A8C78]` — target not in native_boundary.tsv, not in lift set. The slot at 0xF9A8C78 is not resolved. This is an indirect call through a data slot.
 
-Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step.
+### Registry entry
+The lifted function is registered via `LIFT_FN(sub_bcd77b0, "sub_bcd77b0", 0xbcd77b0, sub_bcd77b0, nullptr)` in `src/client/features/render/native/root/sub_bcd77b0.cpp`.
 
-
-## Chunk state (unit c00)
-
-SubBcd77b0ChunkC00State as declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h; size 0xB8; static_assert pinned.
-
-## Reversed source (complete) - unit c00
-
-Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step.
-
-## Chunk state (unit c00)
-
-SubBcd77b0ChunkC00State (declared in src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.h) is 0xB8 bytes with every field offset pinned by static_assert; it carries rbp, the four entry arguments (r12/rdi/r14/rbx), the live temporaries rsi/r13/r15/r14/rbx/rdi, the entry_point/jump_taken/returned/jump_target dispatch fields, and the tracked scratch registers. Frame base rbp = rsp + 0x80; locals are addressed as rbp+offset exactly as the listing writes them (0xEC0 a0 save, 0xEC8 cookie, 0xED0/0xEE0/0xEF0 xmm6/7/8, and the 0x2A0..0xF90 working slots).
-
-## Reversed source (complete) - unit c00
-
-Chunk 0xbcd77b0..0xbcd8fac lifted into src/client/features/render/native/helpers/sub_bcd77b0_chunk_c00.cpp as sub_bcd77b0_chunk_c00_step(SubBcd77b0ChunkC00State&). All 46 call instructions of the range are quoted verbatim in the source quote block; first instruction 0xbcd77b0  push rbp, last instruction 0xbcd8fa7  jmp 0xBCD8EAA. The step returns true with jump_taken/jump_target for every outgoing branch (the static-init cold fragments at 0xBCDA2D5, 0xBCDA404, 0xBCDA539, 0xBCDA586, 0xBCDA5F5, 0xBCDA664, 0xBCDA6D6, 0xBCDA748, 0xBCDA7BA and the chunk-1 handoff 0xBCD8FAC).
+### Layout assertions
+All struct offsets used by the function are declared as constants with `static_assert` in the accompanying header `src/client/features/render/native/root/sub_bcd77b0.h`.

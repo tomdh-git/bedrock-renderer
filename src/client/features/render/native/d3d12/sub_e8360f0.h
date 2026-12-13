@@ -1,4 +1,5 @@
 #pragma once
+#include "client/features/render/native/Lift.h"
 
 
 namespace native::d3d12 {
@@ -42,9 +43,6 @@ static constexpr std::size_t kBlock_RefCount2    = 0xC;  // +0x0C: int32_t secon
 
 static_assert(kBlock_RefCount  == 0x8, "Block+0x8 refcount");
 static_assert(kBlock_RefCount2 == 0xC, "Block+0xC secondary refcount");
-
-// Boundary: CRT function sub_1a2800 (noreturn)
-inline native::Boundary<void> g_boundary_1a2800{"sub_1a2800"};
 
 // Lifted function signature: x64 Microsoft ABI
 // rcx = RingAllocator*, rdx = AllocDesc* out, r8 = size_t size, r9 = uint32_t alignOrFlags

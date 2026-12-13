@@ -87,7 +87,6 @@ inline void*& data_f5831eb() { return native::gameData<void*>(0xF5831EB); }
 inline void*& data_f593224() { return native::gameData<void*>(0xF593224); }
 inline void*& data_f83e118() { return native::gameData<void*>(0xF83E118); }
 inline void*& data_f9a8c78() { return native::gameData<void*>(0xF9A8C78); }
-inline void*& data_f99ffa0() { return native::gameData<void*>(0xF99FFA0); }
 
 // Frame layout constants (offsets from rbp established at 0xc26cab3: lea rbp,[rsp+0x80])
 // Total frame below return address: 0x5D8 (0x598 + 0x40 pushes)

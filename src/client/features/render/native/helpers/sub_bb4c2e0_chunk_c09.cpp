@@ -34,6 +34,7 @@ static inline void sub_bb4c2e0_chunk_c09_step(ChunkState_bb4c2e0_c09& state) {
     std::uintptr_t rbx_val = 0;
     std::uintptr_t rax_sz2 = 0;
     std::uintptr_t r14b = 0;
+    std::uintptr_t r14_val = 0;
     void* rcx3 = nullptr;
     void* rdx3 = nullptr;
     std::uintptr_t rax7 = 0;
@@ -364,7 +365,7 @@ loc_bb4e19c:
 
     // 0xbb4e23a..0xbb4e259: loop setup third
     {
-        rax = reinterpret_cast<std::uintptr_t>(frame_ptr(state.frame, 0x278));
+        rax_val = reinterpret_cast<std::uintptr_t>(frame_ptr(state.frame, 0x278));
         rcx_val = frame_ptr(state.frame, 0x280);
         frame_slot_u(state.frame, 0x638) = reinterpret_cast<std::uintptr_t>(rcx_val);
         state.r12 = reinterpret_cast<void*>(&state.frame[0x660]);
@@ -455,8 +456,8 @@ loc_bb4e2c0:
         frame_ptr(state.frame, 0x340) = state.rbx;
         frame_ptr(state.frame, 0x348) = state.r15;
         // 0xbb4e31b  mov rax,[rcx]; 0xbb4e31e  mov rax,[rax+0x10]
-        rax2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx_val));
-        rax2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax2) + 0x10ull);
+        rax_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx_val));
+        rax2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 0x10ull);
         rdx2 = reinterpret_cast<void*>(&state.frame[0x340]);
         // 0xbb4e329  call qword ptr [0xF99FFA0] - RAX has the function pointer
 #if 0
@@ -1012,8 +1013,8 @@ loc_bb4e85e:
             std::uint32_t* ref8 = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r12_val) + 8);
             *ref8 -= 1;
             if (*ref8 == 0) {
-                rax7 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r12_val));
-                rax7 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax7));
+                rax7 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r12_val)));
+                rax7 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(rax7));
                 // 0xbb4e9a8  call qword ptr [0xF99FFA0] - RAX loaded at 0xbb4e9a2..0xbb4e9a7
 #if 0
 0xbb4e9a8  call qword ptr [0xF99FFA0]
@@ -1026,8 +1027,8 @@ loc_bb4e85e:
                 std::uint32_t* refC = reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r12_val) + 0xC);
                 *refC -= 1;
                 if (*refC == 0) {
-                    rax8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r12_val));
-                    rax8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax8) + 8ull);
+                    rax8 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r12_val)));
+                    rax8 = reinterpret_cast<std::uintptr_t>(*reinterpret_cast<void**>(rax8 + 8ull));
                     // 0xbb4e9c1  call qword ptr [0xF99FFA0]
 #if 0
 0xbb4e9c1  call qword ptr [0xF99FFA0]
@@ -1099,8 +1100,8 @@ loc_bb4ea0c:
         loc_bb4eba5:
             std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(state.rsi) - 0x16ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax20) + 0x66ull), 16);
             std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(state.rsi) - 0x24ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax20) + 0x58ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(state.rsi) - 0x34ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rax20) + 0x48ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(state.rsi) - 0x44ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rax20) + 0x38ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(state.rsi) - 0x34ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax20) + 0x48ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(state.rsi) - 0x44ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax20) + 0x38ull), 16);
             frame_byte(state.frame, 0xB44) = 1;
         }
     }
@@ -1111,7 +1112,7 @@ loc_bb4ebd3:
         rax_val = frame_slot_u(state.frame, 0x998) + frame_slot_u(state.frame, 0xD10);
         frame_slot_u(state.frame, 0x9A0) = rax_val;
         // movups [rsi+0x10],xmm6; movups [rsi],xmm6 (zero)
-        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(state.rsi) + 0x10ull), 0, 16);
+        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(state.rsi) + 0x10ull), 0, 16);
         std::memset(state.rsi, 0, 16);
         frame_slot_u(state.frame, 0xB68) = 0xFull;
         frame_slot_u(state.frame, 0xB70) = 0ull;
@@ -1176,7 +1177,7 @@ loc_bb4ec61:
             if (rdx >= 0x17ull) edi = rdx; else edi = 0x16ull;
             rcx15 = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
             rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx15));
-            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rax_v) + 8ull);
+            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_v) + 8ull);
             (void)rax_v;
             // 0xbb4ecf5  cmp rdx,0xFFF; 0xbb4ecfc  jb short 0xBB4ED30
             if (rdx >= 0xFFFULL) {
@@ -1200,7 +1201,7 @@ loc_bb4ec61:
                 }
                 std::uintptr_t rax3 = reinterpret_cast<std::uintptr_t>(r12_val);
                 r12_val = reinterpret_cast<void*>((rax3 + 0x27ull) & ~0x1Full);
-                *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t}(r12_val) - 8) = rax3;
+                *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(r12_val) - 8) = rax3;
             } else {
             loc_bb4ed30:
                 std::uintptr_t rsi = edi + 1ull;
@@ -1235,7 +1236,7 @@ loc_bb4ec61:
 0xbb4ed68  call 0xEEC6EC0
 #endif
         sub_eec6ec0(rcx16, rdx14, r8b, nullptr);
-        *reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t}(r12_val) + rbx_val) = 0;
+        *reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(r12_val) + rbx_val) = 0;
     }
 
     // ============================================================
@@ -1255,8 +1256,8 @@ loc_bb4ed72:
             rdx_val = rax_val + 1ull;
             // 0xbb4eda6  cmp rdx,0x1000; 0xbb4edad  jb short 0xBB4EDCE
             if (rdx_val >= 0x1000ull) {
-                r8_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rcx17) - 8);
-                adj_val = (reinterpret_cast<std::uintptr_t}(rcx17) - 8) - reinterpret_cast<std::uintptr_t}(r8_val);
+                r8_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx17) - 8);
+                adj_val = (reinterpret_cast<std::uintptr_t>(rcx17) - 8) - reinterpret_cast<std::uintptr_t>(r8_val);
                 // 0xbb4edba  cmp rcx,0x20; 0xbb4edbe  jae 0xBB5DA6D
                 if (adj_val >= 0x20ull) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Exit_bb5da6d; return; }
                 rax_val += 0x28ull;
@@ -1289,9 +1290,9 @@ loc_bb4edd3:
         frame_ptr(state.frame, 0x670) = rax_v;
         rdi_final = state.rsi;
         r8_final = reinterpret_cast<void*>(&state.frame[0x660]);
-        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x210ull), 0, 16);
-        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x18ull), 0, 16);
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x28ull) = 0;
+        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x210ull), 0, 16);
+        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x18ull), 0, 16);
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x28ull) = 0;
         std::uint8_t al = frame_byte(state.frame, 0x960);
         std::uint8_t cl = frame_byte(state.frame, 0x990);
         frame_byte(state.frame, 0x690) = al;
@@ -1307,7 +1308,7 @@ loc_bb4edd3:
             frame_byte(state.frame, 0x6C0) = 1;
         }
     loc_bb4eeac:
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x68ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x1B0ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x68ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x1B0ull), 16);
     }
 
     // ============================================================
@@ -1324,9 +1325,9 @@ loc_bb4edd3:
         std::memcpy(&state.frame[0x728], &state.frame[0x9F8], 16);
         std::memcpy(&state.frame[0x738], &state.frame[0xA08], 16);
         std::memcpy(&state.frame[0x748], &state.frame[0xA18], 16);
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x110ull);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x108ull) = eax;
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0xF8ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x120ull), 16);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x110ull);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x108ull) = eax;
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0xF8ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x120ull), 16);
         std::memcpy(&state.frame[0x76C], &state.frame[0xA3C], 16);
         std::memcpy(&state.frame[0x77C], &state.frame[0xA4C], 16);
         std::memcpy(&state.frame[0x78C], &state.frame[0xA5C], 16);
@@ -1335,12 +1336,12 @@ loc_bb4edd3:
         std::memcpy(&state.frame[0x7BC], &state.frame[0xA8C], 16);
         std::memcpy(&state.frame[0x7CC], &state.frame[0xA9C], 16);
         std::memcpy(&state.frame[0x7DC], &state.frame[0xAAC], 16);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x18Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x8Cull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x18Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x8Cull), 16);
         frame_byte(state.frame, 0x874) = 0;
         // 0xbb4efc6  cmp byte ptr [rbp+0xB44],1; 0xbb4efcd  jne short 0xBB4F04A
         if (frame_byte(state.frame, 0xB44) == 1) {
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1ACull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x6Cull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x19Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x7Cull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1ACull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x6Cull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x19Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x7Cull), 16);
             frame_byte(state.frame, 0x830) = 0;
             // 0xbb4efec  cmp byte ptr [rbp+0xB00],1; 0xbb4eff3  jne short 0xBB4F017
             if (frame_byte(state.frame, 0xB00) == 1) {
@@ -1350,10 +1351,10 @@ loc_bb4edd3:
                 frame_byte(state.frame, 0x830) = 1;
             }
         loc_bb4f017:
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x202ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x16ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1F4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x24ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1E4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x34ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1D4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) - 0x44ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x202ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x16ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1F4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x24ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1E4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x34ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1D4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) - 0x44ull), 16);
             frame_byte(state.frame, 0x874) = 1;
         }
     }
@@ -1367,8 +1368,8 @@ loc_bb4f04a:
         rdi_final = reinterpret_cast<void*>(&state.frame[0x360]);
         frame_slot_u(state.frame, 0x8A0) = 0ull;
         rax_v = reinterpret_cast<void*>(&state.frame[0xB50]);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x230ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rax_v) + 0x10ull), 16);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x220ull), rax_v, 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x230ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax_v) + 0x10ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x220ull), rax_v, 16);
         frame_slot_u(state.frame, 0xB60) = 0ull;
         frame_slot_u(state.frame, 0xB68) = 0xFull;
         frame_byte(state.frame, 0xB50) = 0;
@@ -1416,11 +1417,11 @@ loc_bb4f04a:
         rax_v = frame_ptr(state.frame, 0x670);
         frame_ptr(state.frame, 0x370) = rax_v;
         // movups [rdi+8],xmm6; movups [rbx+0x18],xmm6 (zero)
-        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 8), 0, 16);
-        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x18ull), 0, 16);
-        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x28ull) = 0;
-        al = frame_byte(state.frame, 0x690);
-        cl = frame_byte(state.frame, 0x6C0);
+        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 8), 0, 16);
+        std::memset(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x18ull), 0, 16);
+        *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x28ull) = 0;
+        std::uint8_t al = frame_byte(state.frame, 0x690);
+        std::uint8_t cl = frame_byte(state.frame, 0x6C0);
         frame_byte(state.frame, 0x390) = al;
         frame_byte(state.frame, 0x3C0) = 0;
         // 0xbb4f206  cmp cl,1; 0xbb4f209  jne short 0xBB4F24E
@@ -1434,7 +1435,7 @@ loc_bb4f04a:
             frame_byte(state.frame, 0x3C0) = 1;
         }
     loc_bb4f24e:
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x68ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x68ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x68ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x68ull), 16);
     }
 
     // ============================================================
@@ -1451,9 +1452,9 @@ loc_bb4f04a:
         std::memcpy(&state.frame[0x428], &state.frame[0x728], 16);
         std::memcpy(&state.frame[0x438], &state.frame[0x738], 16);
         std::memcpy(&state.frame[0x448], &state.frame[0x748], 16);
-        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x108ull);
-        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x108ull) = eax;
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0xF8ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0xF8ull), 16);
+        std::uint32_t eax = *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x108ull);
+        *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x108ull) = eax;
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0xF8ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0xF8ull), 16);
         std::memcpy(&state.frame[0x46C], &state.frame[0x76C], 16);
         std::memcpy(&state.frame[0x47C], &state.frame[0x77C], 16);
         std::memcpy(&state.frame[0x48C], &state.frame[0x78C], 16);
@@ -1462,13 +1463,13 @@ loc_bb4f04a:
         std::memcpy(&state.frame[0x4BC], &state.frame[0x7BC], 16);
         std::memcpy(&state.frame[0x4CC], &state.frame[0x7CC], 16);
         std::memcpy(&state.frame[0x4DC], &state.frame[0x7DC], 16);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x18Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x18Cull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x18Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x18Cull), 16);
         frame_byte(state.frame, 0x574) = 0;
         // 0xbb4f365  cmp byte ptr [rbp+0x874],1; mov rdx,[rbp+0xCC0]; jne 0xBB4F406
         rdx15 = frame_ptr(state.frame, 0xCC0);
         if (frame_byte(state.frame, 0x874) == 1) {
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x1ACull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1ACull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x19Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x19Cull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x1ACull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1ACull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x19Cull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x19Cull), 16);
             frame_byte(state.frame, 0x530) = 0;
             // 0xbb4f39c  cmp byte ptr [rbp+0x830],1; 0xbb4f3a3  jne short 0xBB4F3C7
             if (frame_byte(state.frame, 0x830) == 1) {
@@ -1478,10 +1479,10 @@ loc_bb4f04a:
                 frame_byte(state.frame, 0x530) = 1;
             }
         loc_bb4f3c7:
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x202ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x202ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x1F4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1F4ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x1E4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1E4ull), 16);
-            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x1D4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x1D4ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x202ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x202ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x1F4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1F4ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x1E4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1E4ull), 16);
+            std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x1D4ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x1D4ull), 16);
             frame_byte(state.frame, 0x574) = 1;
         }
         (void)rdx15;
@@ -1495,8 +1496,8 @@ loc_bb4f406:
         r8_final = reinterpret_cast<void*>(&state.frame[0x660]);
         rdi_final = reinterpret_cast<void*>(&state.frame[0x360]);
         frame_slot_u(state.frame, 0x5A0) = 0ull;
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x230ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x230ull), 16);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x220ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(r8_final) + 0x220ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x230ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x230ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x220ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(r8_final) + 0x220ull), 16);
         frame_slot_u(state.frame, 0x890) = 0ull;
         frame_slot_u(state.frame, 0x898) = 0xFull;
         frame_byte(state.frame, 0x880) = 0;
@@ -1509,8 +1510,8 @@ loc_bb4f406:
             rax20 = reinterpret_cast<void*>(&state.frame[0x8A8]);
             // 0xbb4f476  cmp rcx,rax; 0xbb4f479  je short 0xBB4F490
             if (rcx19 == rax20) {
-                rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rcx19));
-                rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rax_v) + 8ull);
+                rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx19));
+                rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_v) + 8ull);
                 rdx16 = reinterpret_cast<void*>(&state.frame[0x5A8]);
                 // 0xbb4f49e  call qword ptr [0xF99FFA0] - RAX loaded at 0xbb4f493..0xbb4f497
 #if 0
@@ -1530,8 +1531,8 @@ loc_bb4f406:
                     rax20 = reinterpret_cast<void*>(&state.frame[0x8A8]);
                     unsigned char dl = 0;
             if (rcx19 != rax20) dl = 1;
-                    rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rcx19));
-                    rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rax_v) + 0x20ull);
+                    rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx19));
+                    rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_v) + 0x20ull);
                     (void)rax_v;
                     // 0xbb4f4d2  call qword ptr [0xF99FFA0] - RAX loaded at 0xbb4f4ce..0xbb4f4d1
 #if 0
@@ -1552,14 +1553,14 @@ loc_bb4f406:
     loc_bb4f4ea:
         frame_slot_u(state.frame, 0x610) = 0ull;
         rcx19 = reinterpret_cast<void*>(&state.frame[0xC60]);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x2A0ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rcx19) - 0x18ull), 16);
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x290ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rcx19) - 0x28ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x2A0ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx19) - 0x18ull), 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x290ull), reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rcx19) - 0x28ull), 16);
         frame_slot_u(state.frame, 0xC48) = 0ull;
         frame_slot_u(state.frame, 0xC50) = 0xFull;
         frame_byte(state.frame, 0xC38) = 0;
         rax_v = frame_ptr(state.frame, 0xC30);
         frame_ptr(state.frame, 0x5E8) = rax_v;
-        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t}(rdi_final) + 0x2B8ull), rcx19, 16);
+        std::memcpy(reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rdi_final) + 0x2B8ull), rcx19, 16);
         rcx20 = frame_ptr(state.frame, 0xCC0);
         rdx17 = reinterpret_cast<void*>(&state.frame[0x340]);
         unsigned r8_arg = 0;
@@ -1567,7 +1568,7 @@ loc_bb4f406:
 #if 0
 0xbb4f554  call 0x56A01F0
 #endif
-        sub_56a01f0(rcx20, rdx17, reinterpret_cast<void*>(static_cast<std::uintptr_t}(r8_arg)), nullptr, nullptr);
+        sub_56a01f0(rcx20, rdx17, reinterpret_cast<void*>(static_cast<std::uintptr_t>(r8_arg)), nullptr, nullptr);
     }
 
     // ============================================================
@@ -1582,8 +1583,8 @@ loc_bb4f55a:
             rdx_val = rax_val + 1ull;
             // 0xbb4f572  cmp rdx,0x1000; 0xbb4f579  jb short 0xBB4F59A
             if (rdx_val >= 0x1000ull) {
-                r8_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rcx21) - 8);
-                adj_val = (reinterpret_cast<std::uintptr_t}(rcx21) - 8) - reinterpret_cast<std::uintptr_t}(r8_val);
+                r8_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx21) - 8);
+                adj_val = (reinterpret_cast<std::uintptr_t>(rcx21) - 8) - reinterpret_cast<std::uintptr_t>(r8_val);
                 // 0xbb4f586  cmp rcx,0x20; 0xbb4f58a  jae 0xBB5DA6D
                 if (adj_val >= 0x20ull) { state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Exit_bb5da6d; return; }
                 rax_val += 0x28ull;
@@ -1607,8 +1608,8 @@ loc_bb4f55a:
             rax20 = reinterpret_cast<void*>(&state.frame[0x5A8]);
             unsigned char dl = 0;
             if (rcx21 != rax20) dl = 1;
-            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rcx21));
-            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t}(rax_v) + 0x20ull);
+            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx21));
+            rax_v = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_v) + 0x20ull);
             (void)rax_v;
             // 0xbb4f5dc  call qword ptr [0xF99FFA0] - RAX loaded at 0xbb4f5d5..0xbb4f5db
 #if 0
@@ -1628,7 +1629,7 @@ loc_bb4f55a:
         // 0xbb4f5fa  mov rcx,[rbp+0x580]; 0xbb4f601  lea rdx,[rax+1]; 0xbb4f605  cmp rdx,0x1000
         // This is the exit point to chunk c10 (0xbb4f60e) or c11 (0xbb4f62d)
         state.rax_out = rax_final;
-        state.rcx_out = reinterpret_cast<std::uintptr_t}(frame_ptr(state.frame, 0x580));
+        state.rcx_out = reinterpret_cast<std::uintptr_t>(frame_ptr(state.frame, 0x580));
         state.exit_taken = ChunkState_bb4c2e0_c09::ExitKind::Fallthrough_C10;
     }
 }

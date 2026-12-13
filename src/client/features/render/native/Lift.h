@@ -2,6 +2,7 @@
 #include "client/features/render/rewrite/RewriteRegistry.h"
 #include "client/features/render/rewrite/RewriteVerify.h"
 #include "sdk/SigManager.h"
+#include "client/core/diagnostics/Log.h"
 
 // The lift framework (docs/RENDER_NATIVE_SPEC.md sections 3, 6, 8; checklist item X0d).
 //

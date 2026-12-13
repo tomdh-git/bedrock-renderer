@@ -139,23 +139,12 @@ void MaterialIndex::loadAsync() {
     std::lock_guard<std::mutex> lock(sWorkerMu);
     if (sLoaded.load(std::memory_order_acquire) || sWorker.joinable())
         return;
-    try {
-        sWorker = std::thread([] {
-            try {
-                std::call_once(sLoadOnce, &MaterialIndex::loadImpl);
-            } catch (const std::exception& e) {
-                Logger::error("[materials] background index failed: {}", e.what());
-            } catch (...) {
-                Logger::error("[materials] background index failed with an unknown error");
-            }
-        });
-    } catch (const std::exception& e) {
-        Logger::warn("[materials] could not start background index: {} (will load synchronously before tracker hooks)", e.what());
-    }
+    sWorker = std::thread([] { std::call_once(sLoadOnce, &MaterialIndex::loadImpl); });
 }
 
+// Waits for the index: runs it here when the worker never started, else joins the worker.
 void MaterialIndex::load() {
-    std::call_once(sLoadOnce, &MaterialIndex::loadImpl); // if the worker failed, retry synchronously before any tracker callback can run
+    std::call_once(sLoadOnce, &MaterialIndex::loadImpl);
     std::thread worker;
     {
         std::lock_guard<std::mutex> lock(sWorkerMu);

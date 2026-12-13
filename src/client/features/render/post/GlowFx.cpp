@@ -4,8 +4,7 @@
 // Filled shapes are far larger than glyphs, so the same colour carries much more light: they enter the glow at a fraction of
 // their strength (text keeps all of it).
 ImU32 GlowFx::dimmed(ImU32 col, float k) {
-    const ImU32 a = static_cast<ImU32>(static_cast<float>((col >> IM_COL32_A_SHIFT) & 0xFF) * k);
-    return (col & ~IM_COL32_A_MASK) | (a << IM_COL32_A_SHIFT);
+    return ColorUtils::scaleAlpha(col, k);
 }
 ImDrawList* GlowFx::sGlowList = nullptr;
 ImDrawList* GlowFx::sShadowList = nullptr;

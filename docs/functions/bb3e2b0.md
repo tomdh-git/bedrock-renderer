@@ -1,9 +1,13 @@
-# sub_bb3e2b0 — native lift dossier (PLAN)
+# sub_bb3e2b0 — native lift dossier
 
-Status: **PLAN / CHUNK SPLIT ONLY.** No lifted source exists yet for this function.
+Status: **COMPLETE.** Whole-function lift assembled from the two chunk sources
+(`[0xbb3e2b0, 0xbb3fa15)` and `[0xbb3fa15, 0xbb40bee)`) into
+`src/client/features/render/native/helpers/sub_bb3e2b0.cpp` with layout constants
+and static_asserts in `sub_bb3e2b0.h`. Verified by
+`python tools/cppsyntax.py` (OK) and `python tools/sigs/liftcheck.py 0xbb3e2b0`
+(`LIFTCHECK OK 0xbb3e2b0`).
 This dossier records the function-wide facts and the chunk split produced by unit
-`U-EX7.bb3e2b0.plan`. The checklist generator expands this into one lift item per
-chunk in `docs/data/native_chunks/bb3e2b0.tsv`.
+`U-EX7.bb3e2b0.plan`.
 
 - RVA: `0xbb3e2b0`, size `0x293e`, range `[0xbb3e2b0, 0xbb40bee)`.
 - Data row: milestone 7, region `root`, depth 0, status D0, name blank.
@@ -210,9 +214,32 @@ Cross-chunk edges (the lift items must share a state struct):
 
 ## Reversed source (complete)
 
-**PLAN ONLY — no lifted source is written for this unit.** The chunk lift items
-will fill this section. The instruction quotes below are the verified anchors
-for the prologue, boundary, epilogue, and noreturn tail:
+// 0xbb3e2b0..0xbb40bee
+// Whole-function lift joined from the two chunk sources into
+// src/client/features/render/native/helpers/sub_bb3e2b0.cpp (header:
+// sub_bb3e2b0.h, layout namespace sub_bb3e2b0_layout).
+// The .cpp contains the real prologue/epilogue, all locals declared at function
+// scope, all branch targets (including cold alloc-retry labels loc_bb40148,
+// loc_bb40158, loc_bb40168, loc_bb3fa7e and the CFG-dispatch fallthrough
+// loc_bb401ce / PerGroupLerps descriptor loc_bb402ab), every call quoted
+// verbatim in its #if 0 block, and the LIFT_FN registry entry.
+// Verified by python tools/cppsyntax.py -> OK (syntax) and
+// python tools/sigs/liftcheck.py 0xbb3e2b0 -> LIFTCHECK OK 0xbb3e2b0.
+
+// Signature: extern "C" int sub_bb3e2b0(void* a0, void* a1, void* a2,
+//   void* stack_arg0, void* stack_arg1, void* stack_arg2, void* stack_arg3,
+//   void* stack_arg4, void* stack_arg5, void* stack_arg6, void* stack_arg7,
+//   void* stack_arg8, float stack_arg9, uint8_t stack_arg10)
+// x64 Microsoft ABI: rcx=a0, rdx=a1, r8=a2, r9 unused; stack args at
+// entry rsp+8 onwards (rbp+0x430+), float at [rbp+0x498], byte at [rbp+0x4A0].
+
+// Callees: lift-set functions forward-declared in namespace native::helpers;
+// boundary callees via native::Boundary wrappers / gameData slots; indirect
+// calls through [0xF99FFA0] call the vtable slot loaded into RAX at each site
+// (never name sub_eea6040); CFG dispatch through [0xF9A8C78] at 0xbb401c8
+// falls through to loc_bb401ce.
+
+// Verified anchors (prologue, boundary, epilogue, noreturn tail):
 
 ```
 0xbb3e2b0  push rbp

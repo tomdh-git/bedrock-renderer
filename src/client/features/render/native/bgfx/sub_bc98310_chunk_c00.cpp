@@ -4,7 +4,7 @@
 #include "client/features/render/native/bgfx/sub_bc98310_chunk_c00.h"
 
 
-namespace native {
+namespace native::bgfx {
 namespace {
 
 using std::uint8_t;
@@ -78,10 +78,12 @@ static inline void release_shared(void* p) {
     }
 }
 
+} // namespace
+
 // step function for chunk c00. All GPRs and XMMs are locals; memory is s.stack:
 //   [rbp+off] == rbp[off]  with rbp = s.stack + 0x80
 //   [rsp+off] == rsp[off]  with rsp = s.stack
-static inline void sub_bc98310_chunk00(ChunkState_bc98310_c00& s) {
+void sub_bc98310_chunk00(ChunkState_bc98310_c00& s) {
     uint8_t* st = s.stack;
     uint8_t* rsp = st;
     uint8_t* rbp = st + 0x80;
@@ -1032,8 +1034,7 @@ L_bc999ff:
 }
 
 
-} // namespace
-} // namespace native
+} // namespace native::bgfx
 
 // #if 0 call-quote block (verbatim call instructions, 0xbc98310..0xbc99adb)
 #if 0

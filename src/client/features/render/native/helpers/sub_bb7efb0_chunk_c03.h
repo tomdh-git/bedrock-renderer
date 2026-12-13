@@ -6,9 +6,10 @@
 namespace native { namespace helpers {
 
 // --- Lifted callees used by this chunk (forward declarations) ----------------
-void sub_9d6d0(void* rcx, void* rdx);
+// These are classified `lift`; each will be lifted by its own unit and links
+// at the milestone gate. Call them directly through their native symbol.
 void sub_eec6de0(void* rcx, void* rdx, std::size_t r8);
-void sub_e935700(void* ptr, std::size_t size);
+void sub_e935700(void* ptr);  // takes 1 argument (rcx)
 void sub_56adbb0(void* rcx);
 void sub_655cea0(void* rcx);
 void sub_5668ac0(void* rcx, void* rdx, void* r8);
@@ -16,6 +17,17 @@ void sub_79580(void* rcx, const char* rdx);
 void sub_73150(void* rcx);
 void sub_75720();
 void sub_75740();
+
+// --- Boundary callees used by this chunk -------------------------------------
+// 0x9D6D0 (stl), 0x78ED0 (crt), 0x9BC830 (alloc), 0xE938CB0/0xE938D70 (os)
+// are boundary calls per docs/data/native_boundary.tsv.
+namespace native::boundary {
+    void sub_9d6d0(void* rcx, void* rdx);
+    void sub_78ed0();
+    void sub_9bc830(void* rcx, void* rdx);
+    void sub_e938cb0(void* rcx);
+    void sub_e938d70(void* rcx);
+}
 
 // --- Layout constants --------------------------------------------------------
 static constexpr std::uintptr_t kChunkStart = 0xBB800D7;
@@ -37,7 +49,7 @@ struct SubBb7efb0ChunkC03State {
     void* rdi;
 };
 
-static_assert(sizeof(SubBb7efb0ChunkC03State) == 9 * 8 + 2 * 8, "chunk state layout");
+static_assert(sizeof(SubBb7efb0ChunkC03State) == 11 * 8, "chunk c03 state layout");
 static_assert(offsetof(SubBb7efb0ChunkC03State, rbp) == 0, "rbp at +0x0");
 
 } } // namespace native::helpers

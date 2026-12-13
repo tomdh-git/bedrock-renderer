@@ -46,10 +46,6 @@ namespace native::boundary {
     void* stl_throw(void);                   // 0x75720
 }
 
-// Indirect allocator slot
-inline void* (*g_allocator_thunk)(void*, uint32_t) = reinterpret_cast<void* (*)(void*, uint32_t)>(0xF99FFA0);
-inline void* (*g_throw_thunk)() = reinterpret_cast<void* (*())>(0xF9A8C78);
-
 // Data references
 extern "C" {
     extern uint8_t data_128cbc00[];

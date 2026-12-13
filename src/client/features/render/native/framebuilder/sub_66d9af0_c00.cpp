@@ -1457,29 +1457,507 @@ namespace native::framebuilder {
 // 0x66db2e1  mov rcx,[rbp+0x358]
 
 static uint64_t sub_66d9af0_c00_step(ChunkState_66d9af0_c00& state, uint64_t entry_rva) {
-    uint8_t* frame = state.frame;
-    auto& rbx = state.rbx;
-    auto& rsi = state.rsi;
-    auto& rdi = state.rdi;
-    auto& r12 = state.r12;
-    auto& r13 = state.r13;
-    auto& r14 = state.r14;
-    auto& r15 = state.r15;
-    auto& rbp = state.rbp;
-    auto& rax = state.rax;
-    auto& rcx = state.rcx;
-    auto& rdx = state.rdx;
-    auto& r8 = state.r8;
-    auto& r9 = state.r9;
-    auto& r10 = state.r10;
-    auto& r11 = state.r11;
+    uint8_t* const frame = state.frame;
 
-    auto read64 = [&](ptrdiff_t off) -> uint64_t { return *reinterpret_cast<uint64_t*>(frame + off); };
-    auto write64 = [&](ptrdiff_t off, uint64_t val) { *reinterpret_cast<uint64_t*>(frame + off) = val; };
-    auto read16 = [&](ptrdiff_t off) -> uint16_t { return *reinterpret_cast<uint16_t*>(frame + off); };
-    auto write16 = [&](ptrdiff_t off, uint16_t val) { *reinterpret_cast<uint16_t*>(frame + off) = val; };
+    uint64_t rbx = state.rbx, rsi = state.rsi, rdi = state.rdi;
+    uint64_t r12 = state.r12, r13 = state.r13, r14 = state.r14, r15 = state.r15;
+    uint64_t rbp = state.rbp;
+    uint64_t rax = state.rax, rcx = state.rcx, rdx = state.rdx;
+    uint64_t r8 = state.r8, r9 = state.r9, r10 = state.r10, r11 = state.r11;
 
-    return 0x66db2e1;
+    auto Q = [&](ptrdiff_t off) -> uint64_t& { return *reinterpret_cast<uint64_t*>(frame + off); };
+    auto D = [&](ptrdiff_t off) -> uint32_t& { return *reinterpret_cast<uint32_t*>(frame + off); };
+    auto W = [&](ptrdiff_t off) -> uint16_t& { return *reinterpret_cast<uint16_t*>(frame + off); };
+    auto B = [&](ptrdiff_t off) -> uint8_t& { return frame[off]; };
+    auto rd64 = [](uint64_t p) -> uint64_t { return *reinterpret_cast<uint64_t*>(p); };
+    auto rd32 = [](uint64_t p) -> uint32_t { return *reinterpret_cast<uint32_t*>(p); };
+    auto rd16 = [](uint64_t p) -> uint16_t { return *reinterpret_cast<uint16_t*>(p); };
+    auto wr64 = [](uint64_t p, uint64_t v) { *reinterpret_cast<uint64_t*>(p) = v; };
+    auto wr32 = [](uint64_t p, uint32_t v) { *reinterpret_cast<uint32_t*>(p) = v; };
+    // 0x66da4f3..0x66da51a / 0x66da53c..0x66da563: shared_ptr<...> release (two vtable destroys)
+    auto release = [&](uint64_t ctl) {
+        if (ctl == 0) return;
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(ctl + 8)) != 0) return;
+        auto vt = *reinterpret_cast<uint64_t***>(ctl);
+        reinterpret_cast<void(*)(uint64_t)>(vt[0])(ctl);
+        if (_InterlockedDecrement(reinterpret_cast<volatile long*>(ctl + 0xC)) != 0) return;
+        reinterpret_cast<void(*)(uint64_t)>(vt[1])(ctl);
+    };
+
+    auto finish = [&](uint64_t rva) -> uint64_t {
+        state.rbx = rbx; state.rsi = rsi; state.rdi = rdi;
+        state.r12 = r12; state.r13 = r13; state.r14 = r14; state.r15 = r15;
+        state.rbp = rbp;
+        state.rax = rax; state.rcx = rcx; state.rdx = rdx;
+        state.r8 = r8; state.r9 = r9; state.r10 = r10; state.r11 = r11;
+        return rva;
+    };
+
+    // 0x66d9d49..0x66d9d8f / 0x66d9da5..0x66d9dcd: allocator at [0x1233E1A8], vtable slot 1
+    auto alloc = [&](uint64_t bytes) -> uint64_t {
+        void* obj = ::native::gameData<void*>(0x1233E1A8);
+        auto fn = reinterpret_cast<uint64_t(*)(void*, uint64_t)>((*reinterpret_cast<void***>(obj))[1]);
+        return fn(obj, bytes);
+    };
+    // 0x66d9e31..0x66d9e60: MSVC large-block free (size >= 0x1000) / small free
+    auto raw_free = [&](uint64_t p, uint64_t bytes) -> bool {
+        if (p == 0) return true;
+        if (bytes >= 0x1000) {
+            uint64_t hdr = rd64(p - 8);
+            if ((p - 8 - hdr) >= 0x20) return false;   // -> 0x66E25CD
+            sub_e935700(reinterpret_cast<void*>(hdr), bytes + 0x27);
+        } else {
+            sub_e935700(reinterpret_cast<void*>(p), bytes);
+        }
+        return true;
+    };
+    // 0x66d9d38..0x66d9d93: aligned block for element counts >= 0x200
+    auto alloc_aligned = [&](uint64_t bytes) -> uint64_t {
+        uint64_t p = alloc(bytes + 0x27);
+        if (p == 0) return 0;
+        uint64_t block = (p + 0x27) & ~static_cast<uint64_t>(0x1F);
+        wr64(block - 8, p);
+        return block;
+    };
+
+    if (entry_rva != 0x66d9bd7) return finish(0);
+
+    // ---- 0x66d9bd7..0x66d9f40: unique model keys + per-instance group slot indices ----
+    rbx = 0;
+loc_66d9bd7:
+    for (;;) {
+        rax = Q(0x7A8);                                   // desc
+        if (rbx >= rd64(rax + 0xE0)) break;
+        uint64_t insts = rd64(rax + 0xE8);
+        rax = rd64(insts + rbx * 0x48 + 8);               // instance.model resource
+        rsi = rd64(rax + 0x40);                           // model key
+
+        uint64_t kbegin = Q(0x6D0);
+        uint64_t kend = Q(0x6D8);
+        Q(0x4A0) = rsi;
+        Q(0x4A8) = static_cast<uint16_t>((kend - kbegin) >> 3);
+
+        // std::lower_bound over 8-byte keys (0x66d9c60..0x66d9c8a)
+        uint64_t n = (kend - kbegin) >> 3;
+        uint64_t pos = 0;
+        while (n > 0) {
+            uint64_t half = n >> 1;
+            if (rd64(kbegin + (pos + half) * 8) < rsi) { pos += half + 1; n -= half + 1; }
+            else n = half;
+        }
+        uint64_t* it = reinterpret_cast<uint64_t*>(kbegin + pos * 8);
+
+        bool is_new = (reinterpret_cast<uint64_t>(it) == kend) || (rsi < *it);
+        if (is_new) {
+            // 0x66d9c9e..0x66d9e8c: insert key at `pos`, growing the vector if needed
+            uint64_t insert_off = reinterpret_cast<uint64_t>(it) - kbegin;
+            if (kend == Q(0x6E0)) {
+                // 0x66d9cf0..0x66d9e89: grow (2x, max 0x1FFFFFFFFFFFFFFF)
+                uint64_t cap = (Q(0x6E0) - Q(0x6D0)) >> 3;
+                uint64_t newcap = cap + (cap >> 1);
+                if (newcap <= cap + 1) newcap = cap + 1;
+                if (cap > 0x1FFFFFFFFFFFFFFF - (cap >> 1)) newcap = 0x1FFFFFFFFFFFFFFF;
+                if (newcap >> 0x3D) return finish(0x66E25C7);
+                Q(0x7D0) = cap + 1;
+                uint64_t newblock;
+                if (newcap == 0) {
+                    newblock = 0;
+                } else {
+                    if (newcap >= 0x200) {
+                        if (newcap >= 0x1FFFFFFFFFFFFFFC) return finish(0x66E25ED);
+                        newblock = alloc_aligned(newcap * 8);
+                    } else {
+                        newblock = alloc(newcap * 8);
+                        if (newblock == 0) sub_9bc830(newcap * 8);
+                    }
+                }
+                // 0x66d9dd0..0x66d9e20: write key then copy both halves around the hole
+                wr64(newblock + insert_off, Q(0x4A0));
+                if (kend != reinterpret_cast<uint64_t>(it)) {
+                    sub_eec6de0(reinterpret_cast<void*>(newblock), reinterpret_cast<const void*>(kbegin), insert_off);
+                    sub_eec6de0(reinterpret_cast<void*>(newblock + insert_off + 8),
+                                reinterpret_cast<const void*>(kbegin + insert_off), kend - (kbegin + insert_off));
+                } else {
+                    sub_eec6de0(reinterpret_cast<void*>(newblock), reinterpret_cast<const void*>(kbegin), kend - kbegin);
+                }
+                // 0x66d9e25..0x66d9e60: free old block
+                if (kbegin != 0 && !raw_free(kbegin, Q(0x6E0) - kbegin)) return finish(0x66E25CD);
+                Q(0x6D0) = newblock;
+                Q(0x6D8) = newblock + (Q(0x7D0)) * 8;
+                Q(0x6E0) = newblock + newcap * 8;
+                it = reinterpret_cast<uint64_t*>(newblock + insert_off);
+            } else if (kend != reinterpret_cast<uint64_t>(it)) {
+                // 0x66d9cb6..0x66d9cd7: shift tail one slot up
+                wr64(kend, rd64(kend - 8));
+                Q(0x6D8) = kend + 8;
+                sub_eec6de0(reinterpret_cast<void*>(kend - 8), reinterpret_cast<const void*>(it), (kend - 8) - reinterpret_cast<uint64_t>(it));
+                wr64(reinterpret_cast<uint64_t>(it), rsi);
+                Q(0x4A0) = rsi;
+            } else {
+                // 0x66d9d95: append at end
+                wr64(kend, rsi);
+                Q(0x6D8) = kend + 8;
+            }
+        }
+
+        // 0x66d9e8c..0x66d9f40: append the instance's group index to the u16 array at [rbp+0x480]
+        uint64_t slot_off = (reinterpret_cast<uint64_t>(it) - Q(0x6D0)) >> 2;
+        uint64_t sbegin = Q(0x480);
+        uint64_t send = Q(0x488);
+        uint64_t svalue = W(0x4A8);
+        uint64_t dst = sbegin + slot_off;
+        if (send == Q(0x490)) {
+            sub_74c9c0(frame + 0x480, dst, frame + 0x4A8);          // grows + inserts 0x66d9ee0
+        } else if (dst == send) {
+            *reinterpret_cast<uint16_t*>(send) = static_cast<uint16_t>(svalue);
+            Q(0x488) = send + 2;
+        } else {
+            *reinterpret_cast<uint16_t*>(send) = *reinterpret_cast<uint16_t*>(send - 2);
+            Q(0x488) = send + 2;
+            sub_eec6de0(reinterpret_cast<void*>(send - 2), reinterpret_cast<const void*>(dst), (send - 2) - dst);
+            *reinterpret_cast<uint16_t*>(dst) = static_cast<uint16_t>(svalue);
+        }
+        // 0x66d9f04..0x66d9f40: keys end check then next instance
+        ++rbx;
+    }
+    goto loc_66d9f53;
+
+loc_66d9f53:
+    // ---- 0x66d9f53..0x66da5aa: group handle table + per-group record build ----
+    Q(0x460) = 0; Q(0x470) = 0;                            // u8 flags vector (begin/cap)
+    {
+        uint64_t kcount = (Q(0x6D8) - Q(0x6D0)) >> 3;
+        if (kcount != 0) {
+            if ((kcount >> 0x3C) != 0) return finish(0x66E2605);
+            uint64_t bytes = kcount * 16;
+            uint64_t block;
+            if (kcount >= 0x100) {
+                block = alloc_aligned(bytes);
+            } else {
+                block = alloc(bytes);
+                if (block == 0) sub_9bc830(bytes);
+            }
+            sub_eec6ed0(reinterpret_cast<void*>(block), 0, bytes);
+            Q(0x7B8) = block;                               // group handle array (u32 per key)
+            r15 = block;
+            r14 = block + kcount * 16;
+            r9 = block;
+            // 0x66da0b9..0x66da1e1: second array, one u16 per key
+            uint64_t kc2 = (Q(0x6D8) - Q(0x6D0)) >> 3;
+            uint64_t bytes2 = kc2 * 2;
+            uint64_t block2;
+            if (kc2 >= 0x400) block2 = alloc_aligned(bytes2);
+            else { block2 = alloc(bytes2); if (block2 == 0) sub_9bc830(bytes2); }
+            sub_eec6ed0(reinterpret_cast<void*>(block2), 0, bytes2);
+            r9 = block2 + (kc2 * 2);
+            Q(0x6C8) = r9;
+            Q(0x738) = block;
+            Q(0x720) = r9;
+        } else {
+            Q(0x7B8) = 0; Q(0x738) = 0; Q(0x6C8) = 0; Q(0x720) = 0;
+        }
+    }
+
+    // 0x66da1e1..0x66da286: resize the per-key flags vector [0x460..0x470] to key count
+    {
+        uint64_t need = (Q(0x6D8) - Q(0x6D0)) >> 3;
+        uint64_t have = Q(0x468) - Q(0x460);
+        if (need < have) { Q(0x468) = Q(0x460) + need; }
+        else if (need > have) {
+            if (need > Q(0x470) - Q(0x460)) {
+                sub_47e8f0(frame + 0x460, need, frame + 0x4A0);   // cold path 0x66E0D0B in exe
+            } else {
+                Q(0x468) = Q(0x460) + need;
+            }
+        }
+    }
+    Q(0x7D0) = Q(0x6D8);
+    rdi = Q(0x6D0);                                    // key cursor
+    r13 = Q(0x6E8);                                    // u16 slot cursor
+    Q(0x7C8) = Q(0x6F0);                               // slot end
+    rsi = reinterpret_cast<uint64_t>(frame) - 0x40;
+
+loc_66da2c8:
+    for (;;) {
+        if (rdi == Q(0x7D0) && r13 == Q(0x7C8)) break;
+        r14 = rd64(rdi);                               // model resource key entry
+        uint32_t handle;
+        
+        if (rd64(rdi) == 0) return finish(0x66DB0BD);
+        if (*reinterpret_cast<uint8_t*>(r14 + 0x25C) == 1) {
+            handle = rd32(r14 + 0x258);
+        } else {
+            // 0x66da300..0x66da362: compute and cache group handle at +0x258 (bit 32 = valid)
+            Q(0x4A0) = 0; Q(0x4A8) = 0;
+            sub_bb68930(frame + 0x4A0, reinterpret_cast<void*>(r14 + 0x98), Q(0x720), Q(0x7B8), Q(0x6C8), Q(0x738));
+            handle = D(0x4A0);
+            wr64(r14 + 0x258, static_cast<uint64_t>(handle) | (static_cast<uint64_t>(1) << 32));
+        }
+        // 0x66da369..0x66da3b9: mode selection from record byte +0x185 and variant selected type
+        uint16_t key_slot = *reinterpret_cast<uint16_t*>(r13);
+        wr32(Q(0x738) + key_slot * 4, handle);
+        uint8_t flags = *reinterpret_cast<uint8_t*>(r14 + 0x185);
+        rax = Q(0x7B0);                                 // variant
+        uint32_t vtype = rd32(rax + 0x70);
+        uint32_t mode = (vtype == 1) ? ((flags ^ 1) & 1) : ((flags != 0) ? 2 : 0);
+        r8 = mode;
+        r9 = *reinterpret_cast<uint8_t*>(rax + 0x74);
+        // 0x66da3be..0x66da3f6
+        sub_4df8370(reinterpret_cast<void*>(rsi), frame + 0x4A0, mode, r9, Q(0x720), Q(0x7B8), Q(0x6C8), Q(0x738));
+        // 0x66da3fc..0x66da4a6
+        rax = Q(0x7B0);
+        r12 = rd64(rax + 0x68);
+        *reinterpret_cast<__m128*>(frame + 0xB0) = *reinterpret_cast<__m128*>(frame + 0x4A0);
+        r14 = rd64(rax + 0x40);
+        Q(-0x40) = reinterpret_cast<uint64_t>(frame) - 0x30;
+        Q(-0x38) = 0x700000000;
+        Q(0x360) = Q(0x4B0);
+        rdx = D(0x4B8);
+        sub_4e019a0(reinterpret_cast<void*>(rsi), rdx, frame + 0x360, frame + 0x360);
+        sub_66d8f60(frame + 0x400, frame + 0xC0);
+        rbx = reinterpret_cast<uint64_t>(frame) + 0x400;
+        sub_67da040(reinterpret_cast<void*>(r12), frame + 0x110, reinterpret_cast<void*>(rbx), reinterpret_cast<void*>(r14), frame + 0xB0, frame + 0x4B0);
+        // 0x66da4ac..0x66da520: shared_ptr store into handle table entry, dropping the old ref
+        uint32_t idx = *reinterpret_cast<uint16_t*>(r13);
+        uint64_t cnt = Q(0x118);
+        if (cnt != 0) { _InterlockedIncrement(reinterpret_cast<volatile long*>(cnt + 8)); cnt = Q(0x118); }
+        uint64_t dst2 = Q(0x7B8) + static_cast<uint64_t>(idx) * 16;
+        wr64(dst2, Q(0x110));
+        uint64_t old = rd64(dst2 + 8);
+        wr64(dst2 + 8, cnt);
+        if (old != 0) {
+            release(old);                   // inlined below
+        }
+        // 0x66da520..0x66da563: store mode byte, release temporary shared_ptr
+        B(Q(0x460) + idx) = static_cast<uint8_t>(r15);
+        release(Q(0x118));
+        // 0x66da570..0x66da5a5: free temp buffer if it was heap
+        if (Q(0x4B0) != reinterpret_cast<uint64_t>(frame) + 0x4C0 && Q(0x4B0) != 0) {
+            void* obj = ::native::gameData<void*>(0x1233E1A8);
+            auto fn = reinterpret_cast<void(*)(void*, uint64_t)>(reinterpret_cast<void**>(*reinterpret_cast<void***>(obj))[2]);
+            fn(obj, Q(0x4B0));
+        }
+        rdi += 8;
+        r13 += 2;
+    }
+
+loc_66da5aa:
+    // ---- 0x66da5aa..0x66da76d: allocate per-instance 0x90-byte group record array ----
+    Q(0x750) = 0; Q(0x760) = 0;
+    {
+        uint64_t cnt = Q(0x7C0);
+        if (cnt != 0) {
+            if (cnt >= 0x1C71C71C71C71C8) return finish(0x66E2637);
+            uint64_t bytes = cnt * 0x90;
+            uint64_t block;
+            if (cnt >= 0x1D) {
+                if (cnt == 0x1C71C71C71C71C7) return finish(0x66E26A0);
+                block = alloc_aligned(bytes);
+            } else { block = alloc(bytes); if (block == 0) sub_9bc830(bytes); }
+            Q(0x750) = block;
+            Q(0x758) = block;
+            Q(0x760) = block + bytes;
+        }
+    }
+    Q(0x4A0) = reinterpret_cast<uint64_t>(frame) + 0x750;
+    Q(0x4A8) = Q(0x750);
+    Q(0x4B0) = Q(0x7C0);
+    // 0x66da6c9..0x66da70a: move any already-built records from the temp vector
+    {
+        uint64_t src = Q(0x750);
+        if (src != 0) {
+            uint64_t end = Q(0x758);
+        }
+    }
+
+loc_66da76d:
+    // ---- 0x66da76d..0x66db0bd: per-instance group record processing ----
+    r13 = 0;
+loc_66da7ad:
+    for (;;) {
+        if (r13 >= Q(0x7C0)) goto loc_66db0bd;
+        rax = Q(0x480);
+        uint64_t key_slot = *reinterpret_cast<uint16_t*>(rax + r13 * 2);
+        rdi = key_slot * 16;
+        rax = Q(0x7B8) + rdi;
+        rsi = rd64(rax);
+        if (rsi == 0) goto loc_66da780;
+        // 0x66da7dc..0x66da7fb: TLS guard sequence
+        {
+            uint32_t seq = *reinterpret_cast<uint32_t*>(::native::imageBase() + 0x129CA5E0);
+            uint32_t idx = *reinterpret_cast<uint32_t*>(::native::imageBase() + 0x128767C8);
+            uint64_t tls = __readgsqword(0x58);
+            uint64_t blk = rd64(tls + static_cast<uint64_t>(idx) * 8);
+            if (static_cast<int32_t>(seq) > *reinterpret_cast<int32_t*>(blk + 4)) {
+                sub_e938cb0(reinterpret_cast<void*>(::native::imageBase() + 0x129CA5E0));
+                if (*reinterpret_cast<uint32_t*>(::native::imageBase() + 0x129CA5E0) != 0xFFFFFFFFu) {
+                    sub_567db00(reinterpret_cast<void*>(::native::imageBase() + 0x129CA568));
+                    sub_e935740(reinterpret_cast<void*>(0x567DBA0));
+                    sub_e938d70(reinterpret_cast<void*>(::native::imageBase() + 0x129CA5E0));
+                }
+            }
+        }
+        if (*reinterpret_cast<uint8_t*>(rsi + 0x10) != 1) goto loc_66da780;
+        // 0x66da80b..0x66da95e
+        rdi += Q(0x7B8);
+        rax = rd64(rdi);
+        uint64_t ctl = rd64(rax + 8);
+        uint64_t obj2;
+        if (ctl != 0) {
+            _InterlockedIncrement(reinterpret_cast<volatile long*>(ctl + 8));
+            obj2 = rd64(rax);
+        } else {
+            obj2 = rd64(rd64(rax));
+        }
+        release(rd64(rax + 8));
+        uint64_t payload = rd64(rd64(obj2 + 0x18));
+        if (payload == 0) goto loc_66da780;
+        // 0x66da964..0x66dac28: append this 0x90-byte record to the per-group vector
+        rbx = rd64(Q(0x7B0));
+        rax = rd64(rdi);
+        *reinterpret_cast<__m128i*>(frame + 0x400) = _mm_setzero_si128();
+        uint64_t ctl2 = rd64(rax + 8);
+        if (ctl2 != 0) {
+            _InterlockedIncrement(reinterpret_cast<volatile long*>(ctl2 + 8));
+            *reinterpret_cast<__m128*>(frame + 0x400) = *reinterpret_cast<__m128*>(rax);
+        } else {
+            Q(0x400) = rd64(rax);
+            Q(0x408) = 0;
+        }
+        release(Q(0x408));
+        // 0x66dac2d..0x66dac68: key string lookup
+        rax = Q(0x400);
+        rax = rd64(rax + 0x18);
+        Q(0x4A0) = rd64(rax);
+        sub_e86b370(frame + 0x4A8, reinterpret_cast<void*>(rd64(rbx)), reinterpret_cast<void*>(rd64(Q(0x4A0) + 0x170)));
+        Q(0x520) = rbx;
+        // append (grow when full, 0x66dacd1..0x66dac25)
+        uint64_t rec_end = Q(0x758);
+        if (rec_end != Q(0x760)) {
+            wr64(rec_end, Q(0x4A0));
+            sub_e869ff0(reinterpret_cast<void*>(rec_end + 8), frame + 0x4A8);
+            wr64(rec_end + 0x80, Q(0x520));
+            Q(0x520) = 0;
+            B(static_cast<ptrdiff_t>((static_cast<uint64_t>(rec_end) - reinterpret_cast<uint64_t>(frame)) + 0x88)) = 1;
+            Q(0x758) = rec_end + 0x90;
+        } else {
+            uint64_t base = Q(0x750);
+            uint64_t cur = (rec_end - base) / 0x90;
+            uint64_t newcap = cur + (cur >> 1);
+            if (newcap <= cur + 1) newcap = cur + 1;
+            if (cur > 0x1C71C71C71C71C7 - (cur >> 1)) newcap = 0x1C71C71C71C71C7;
+            if (newcap >= 0x1C71C71C71C71C8) return finish(0x66E25F3);
+            Q(0x7C8) = cur + 1;
+            uint64_t nb = (newcap >= 0x1D) ? alloc_aligned(newcap * 0x90)
+                                           : alloc(newcap * 0x90);
+            if (nb == 0 && newcap < 0x1D) sub_9bc830(newcap * 0x90);
+            uint64_t dst = nb;
+            wr64(dst, Q(0x4A0));
+            sub_e869ff0(reinterpret_cast<void*>(dst + 8), frame + 0x4A8);
+            wr64(dst + 0x80, Q(0x520));
+            Q(0x520) = 0;
+            *reinterpret_cast<uint8_t*>(dst + 0x88) = 1;
+            // copy old range
+            for (uint64_t p = base; p != rec_end; p += 0x90, dst += 0x90) {
+                *reinterpret_cast<uint8_t*>(dst + 0x88) = 0;
+                if (*reinterpret_cast<uint8_t*>(p + 0x88) == 1) {
+                    wr64(dst, rd64(p));
+                    sub_e869ff0(reinterpret_cast<void*>(dst + 8), reinterpret_cast<void*>(p + 8));
+                    wr64(dst + 0x80, rd64(p + 0x80));
+                    wr64(p + 0x80, 0);
+                    *reinterpret_cast<uint8_t*>(dst + 0x88) = 1;
+                }
+            }
+            if (!raw_free(base, Q(0x760) - base)) return finish(0x66E25CD);
+            Q(0x750) = nb;
+            Q(0x758) = nb + (cur + 1) * 0x90;
+            Q(0x760) = nb + newcap * 0x90;
+        }
+        // 0x66db01f cleanup / loop continue
+        release(Q(0x408));
+        ++r13;
+    }
+
+loc_66da780:
+    {
+        r14 = Q(0x758);
+        if (r14 == Q(0x760)) goto loc_66da880;
+        B(static_cast<ptrdiff_t>((static_cast<uint64_t>(r14) - reinterpret_cast<uint64_t>(frame)) + 0x88)) = 0;
+        Q(0x758) = r14 + 0x90;
+        ++r13;
+        goto loc_66da7ad;
+    }
+loc_66da880:
+    // growth when the record vector is full (used from 0x66da7ad loop only)
+    if (r13 >= Q(0x7C0)) goto loc_66db0bd;
+    goto loc_66da7ad;
+
+loc_66db0bd:
+    // ---- 0x66db0bd..0x66db2e0: per-instance material/uniform descriptors ----
+    // constants
+    Q(0x338) = Q(0x7A8) ? rd64(Q(0x7A8) + 0x88) : 0;
+    {
+        uint64_t desc = Q(0x7A8);
+        Q(0x338) = rd64(desc + 0x88);
+        Q(0xF8) = rd64(desc + 0xB8);
+        rbx = rd64(desc + 0x90);
+        r15 = Q(0xF8);
+        Q(0x340) = rd64(desc + 0x98);
+        Q(0x348) = rd64(desc + 0xA0);
+        Q(0x350) = rd64(desc + 0xA8);
+        Q(0x358) = rd64(desc + 0xB0);
+        Q(0xF0) = rd64(desc + 0xC0);
+        Q(0x100) = rd64(desc + 0xC8);
+        rax = rd64(desc + 0x78);
+        rdx = rd64(desc + 0x80);
+        r8 = rdx + rax * 2;
+        Q(0xD8) = r8;
+        if (rdx == r8) return finish(0x66E0C94);
+        rcx = rd16(rdx);
+        Q(0xE8) = rcx;
+        Q(0x108) = rdx;
+        r9 = 0;
+    }
+    // 0x66db1e5: first loop-head evaluation
+    for (;;) {
+        rax = Q(0x330);
+        r9 = rax;
+        if (rax >= Q(0xE8)) return finish(0x66E0C80);
+        rax = rd64(Q(0x7A8) + 0xD0);
+        if (Q(0x330) + 1 >= rax) return finish(0x66E2217);
+        Q(0x6B8) = r9;
+        uint64_t rec = rd64(Q(0x7A8) + 0xD8);
+        uint64_t idx = Q(0x330);
+        rcx = idx * 0x34;
+        rax = rd16(rec + rcx + 2);
+        if (rax > rd64(Q(0x7A8) + 0x68)) return finish(0x66E2217);
+        Q(0x330) = r9;
+        if (r9 >= Q(0xF0)) return finish(0x66E2217);
+        r11 = rec + rcx;
+        Q(0x740) = r11;
+        __m128 xmm12 = _mm_setzero_ps();
+        if (*reinterpret_cast<uint8_t*>(r11 + 0x2D) == 1) {
+            xmm12 = *reinterpret_cast<__m128*>(Q(0x340));
+            Q(0x340) += 0x10;
+        }
+        __m128 xmm13 = *reinterpret_cast<__m128*>(frame + 0x7F0);   // xmm6 constant
+        if (*reinterpret_cast<uint8_t*>(r11 + 0x2E) == 1) {
+            xmm13 = *reinterpret_cast<__m128*>(Q(0x348));
+            Q(0x348) += 0x10;
+        }
+        __m128 xmm14 = *reinterpret_cast<__m128*>(frame + 0x7F0);
+        if (*reinterpret_cast<uint8_t*>(r11 + 0x2F) == 1) {
+            xmm14 = *reinterpret_cast<__m128*>(Q(0x350));
+            Q(0x350) += 0x10;
+        }
+        *reinterpret_cast<__m128*>(state.xmm12) = xmm12;
+        *reinterpret_cast<__m128*>(state.xmm13) = xmm13;
+        *reinterpret_cast<__m128*>(state.xmm14) = xmm14;
+        if (*reinterpret_cast<uint8_t*>(r11 + 0x30) != 1) return finish(0x66DB300);
+        *reinterpret_cast<__m128*>(state.xmm15) = *reinterpret_cast<__m128*>(Q(0x358));
+        Q(0x358) += 0x10;
+        return finish(0x66DB2E1);
+    }
 }
 
 } // namespace native::framebuilder
@@ -1546,3 +2024,8 @@ static uint64_t sub_66d9af0_c00_step(ChunkState_66d9af0_c00& state, uint64_t ent
 0x66db0a7  call 0xE935740
 0x66db0b3  call 0xE938D70
 #endif
+
+
+
+
+

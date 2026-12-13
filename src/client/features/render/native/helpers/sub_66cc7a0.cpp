@@ -39,11 +39,12 @@ void sub_1ef6f90(void*, void*, void*);
 void sub_6760e60(void*, void*);
 void sub_6765870(void*, void*, void*);
 void sub_5aba6d0(void*, void*, void*);
-void* sub_eec6ec0(void*, const void*, std::size_t);
+// void* sub_eec6ec0(void*, const void*, std::size_t);
 void sub_676a480(void*);
 void sub_e935700(void*);
 void sub_78ed0();
 }
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
 
 // Verbatim call instructions from the disassembly of [0x66cc7a0, 0x66cdb92)
 #if 0
@@ -162,7 +163,7 @@ void sub_66cc7a0(std::uint64_t a1, std::uint64_t a2, std::uint64_t a3, std::uint
     ST(rbp + 0x310, (U)0xFFFFFFFFFFFFFFFEull);
     rax = a2;
     rdi = a1;
-    rsi = LD((void*)(rbp + 0x380)); // a5 from stack
+    rsi = a5;
     rdx = LD((void*)rax); // [a2]
     if (rdx == 0) goto L_0x66cd472;
 

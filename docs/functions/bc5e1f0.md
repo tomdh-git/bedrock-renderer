@@ -33,6 +33,7 @@ Calls: `0xbc5e211  call bc5dfe0`
 // 0xbc5e225  je 0xBC5E311               ; if (src_begin == src_end) goto exit
 // 0xbc5e22b  lea rbx, [rbp-0x18]        ; rbx = &stack_var
 // 0xbc5e22f  jmp short 0xBC5E25B        ; goto loop_condition_check
+// 0xbc5e231  nop dword ptr [rax+rax+0x0]
 ```
 
 **0xbc5e240..0xbc5e24e** — Grow path (from capacity check)

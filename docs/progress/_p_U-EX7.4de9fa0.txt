@@ -12,9 +12,7 @@ PROGRAMS ALREADY DID THE MECHANICAL PART (it is exact, from the exe; do not redo
 These files already exist and their FULL CURRENT CONTENT is at the end of this message: do not Read them. Produce the finished .h and .cpp by calling the write tool once per file with the complete new content (copy the skeleton's lines you keep). Do not create other source files. Keep the generated dossier text, and ALWAYS append to it (shell `cat >>`) a `## Reversed source (complete)` section whose lines say which source file holds the lift and that its offsetof static_assert layout checks are in the header (the check FAILS without this section and without the word static_assert in the .cpp or the dossier); add decisions there if you have any.
 NEVER read these (their behaviour is stated here; reading them costs turns): tools/sigs/liftcheck.py, tools/sigs/verify_oc.py, tools/ctx/gate.py, tools/cppsyntax.py, client/features/render/native/Lift.h, docs/OPENCODE_BRIEF.md, docs/RENDER_NATIVE_SPEC.md, the dossier, and the pack/data files (inlined). Lift.h contract: `LIFT_FN(sub_X, "sub_X", 0xRVA, sub_X, nullptr);` inside namespace native::helpers after the function definition, exactly as the skeleton has it.
 ORCHESTRATOR HINT from the last run of this item (follow it):
-Your unit closed but `python tools/ctx/gate.py 0x4de9fa0` fails, so it is not done. Fix the compile / check errors without changing behaviour, rerun until GATE OK, then CLOSES? YES. Errors:
-GATE FAIL 0x4DE9FA0: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): original makes 1 calls, lift 0 (input 6). Check the listing at that call or write and fix the code.
-lift error : behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): original makes 1 calls, lift 0 (input 6). Check the listing at that call or write and fix the code.
+GATE FAIL 0x4DE9FA0: behaviour differs from the game's function (both were run on the same made-up inputs; game+0xN is the code at rva N; any other address is the test's made-up memory, never code to call or hard-code): call 3: original calls game+0xe938cb0, lift calls game+0xe935700 (input 53). Check the listing at that call or write and fix the code.
 
 YOUR JOB (this is the only thing that needs judgement): replace the placeholder body with the real logic, block by block, with a `// 0xA..0xB` instruction range on every block; give the state struct real field names/types matching every access in the listing (offsetof static_asserts for every field read or written); decide each [open] item below (if the listing truly cannot settle one, describe it in the result file only; the words UNVERIFIED, TODO, UNRESOLVED, stub, incomplete and the markers [?] and [I] must NEVER appear in the .h/.cpp, liftcheck fails on them: write a plain factual comment instead). No stubs, no `return 0` placeholders left, no TODO/[?], no null guards or SEH the original does not have. Calls go to a function in the callee list below (native symbol), a boundary function, or any other game function: a callee outside the list is NOT unresolved, declare it `extern "C"` as sub_<hex rva of its first byte> with the arguments the listing sets up (the testing DLL sends it to the game; 0xEEC6DE0 and 0xEEC6ED0 are the CRT memcpy/memmove thunks) and carry on. Only a call whose target really cannot be named goes in the result file as UNRESOLVED CALL (address, caller instruction). If you need a fact the pack does not give, use `tools/rdis/target/release/rdis.exe` (rdis MCP: sum, cfg, callees, callers, xr, struct, fld, rw, vt, vcalls); batch several queries in ONE turn.
 GAME DATA AND POINTERS (the check also link-checks your file): read a game global at rva 0xN as `native::gameData<T>(0xN)`; call a function pointer held in a data slot as `native::gameData<Fn>(0xSLOT)(args)`; the image base is `native::imageBase()` (all three come from Lift.h, do not define them). NEVER declare an `extern` global, a `*_thunk`, a `data_*` name or a helper that nothing defines. A game function you call directly must be named exactly sub_<hex rva of its first byte>. ADDRESSES (the check reads your compiled code and fails certain crashes): the game never loads at a fixed address, so every game address is native::imageBase() + 0xRVA, including pointers you STORE (vtables, strings, anything the exe takes with `lea reg,[rip+...]`); never write 0xF99FFA0, 0x14F99FFA0 or similar as a pointer. `call qword ptr [0xF99FFA0]` is the compiler's guarded indirect call: call the value that is in RAX, reinterpret_cast<Fn>(rax)(args), and never call sub_eea6040. No global with a runtime constructor or initializer (use constexpr or a function-local static). A plain NON-address constant whose value happens to lie in 0xF000000..0x1383E000 (e.g. a packed flags qword 0x12007003) is read by the crash check as a raw address: store it through a function-local `static volatile std::uint32_t` instead of as an immediate. CALL ARGUMENTS: every call passes exactly what the exe sets up (rcx, rdx, r8, r9, stack slots); declaring a callee as `Boundary<void>` with no arguments is wrong unless the listing proves it takes none. A body that only holds comments is not a lift.
@@ -823,8 +821,7 @@ loc_4dea7ff:  ; from 4dea581
 CURRENT FILES (written by the scaffold program):
 ===== src/client/features/render/native/helpers/sub_4de9fa0.h (current content on disk) =====
 #pragma once
-#include <cstddef>
-#include <cstdint>
+
 
 namespace native::helpers {
 
@@ -834,31 +831,31 @@ struct sub_4de9fa0_rcx {
     void* refobj_8;                  // +0x08
     std::uint32_t handle_lo;         // +0x10
     std::uint32_t handle_hi;         // +0x14
-    std::uint8_t pad0x18[0x10];      // +0x18..+0x27
+    std::uint8_t pad0x18[0x10];      // +0x18..0x27
     std::uint8_t field_28;           // +0x28
-    std::uint8_t pad0x29[0x187];     // +0x29..+0x1af
-    void* resource_ptr_1b0;          // +0x1b0
-    void* refobj_1b8;                // +0x1b8
-    void* resource_ptr_1c0;          // +0x1c0
-    void* refobj_1c8;                // +0x1c8
-    std::uint32_t index_1d0;         // +0x1d0
-    std::uint8_t flag_1d4;           // +0x1d4
-    std::uint8_t pad0x1d5[0x23];     // +0x1d5..+0x1f7
-    std::uint16_t word_1f8;          // +0x1f8
-    std::uint8_t pad0x1fa[0x22];     // +0x1fa..+0x21b
-    std::uint16_t word_21c;          // +0x21c
-    std::uint8_t pad0x21e[0x26];     // +0x21e..+0x243
+    std::uint8_t pad0x29[0x187];     // +0x29..0x1AF
+    void* resource_ptr_1b0;          // +0x1B0
+    void* refobj_1b8;                // +0x1B8
+    void* resource_ptr_1c0;          // +0x1C0
+    void* refobj_1c8;                // +0x1C8
+    std::uint32_t index_1d0;         // +0x1D0
+    std::uint8_t flag_1d4;           // +0x1D4
+    std::uint8_t pad0x1d5[0x23];     // +0x1D5..0x1F7
+    std::uint16_t word_1f8;          // +0x1F8
+    std::uint8_t pad0x1fa[0x22];     // +0x1FA..0x21B
+    std::uint16_t word_21c;          // +0x21C
+    std::uint8_t pad0x21e[0x26];     // +0x21E..0x243
     std::uint8_t flag_244;           // +0x244
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_rdx {
-    std::uint64_t field_0[2];        // +0x00
-    std::uint64_t field_10[2];       // +0x10
-    std::uint64_t field_20[2];       // +0x20
-    std::uint64_t field_30[2];       // +0x30
-    std::uint64_t field_40[2];       // +0x40
+    std::uint64_t field_0[2];        // +0x00..0x0F
+    std::uint64_t field_10[2];       // +0x10..0x1F
+    std::uint64_t field_20[2];       // +0x20..0x2F
+    std::uint64_t field_30[2];       // +0x30..0x3F
+    std::uint64_t field_40[2];       // +0x40..0x4F
 };
 #pragma pack(pop)
 
@@ -866,7 +863,7 @@ struct sub_4de9fa0_rdx {
 struct sub_4de9fa0_refobj {
     void* vtable;                    // +0x00
     std::uint32_t refcount;          // +0x08
-    std::uint32_t weakcount;         // +0x0c
+    std::uint32_t weakcount;         // +0x0C
 };
 #pragma pack(pop)
 
@@ -874,7 +871,7 @@ struct sub_4de9fa0_refobj {
 struct sub_4de9fa0_r14 {
     void* ptr_a;                     // +0x00
     void* ptr_b;                     // +0x08
-    std::uint8_t pad0x10[0x18];      // +0x10..+0x27
+    std::uint8_t pad0x10[0x18];      // +0x10..0x27
     std::uint8_t type;               // +0x28
 };
 #pragma pack(pop)
@@ -884,7 +881,7 @@ struct sub_4de9fa0_resource {
     void* vtable;                    // +0x00
     void* field_8;                   // +0x08
     std::uint16_t word_10;           // +0x10
-    std::uint8_t pad0x12[0x6];       // +0x12..+0x17
+    std::uint8_t pad0x12[0x6];       // +0x12..0x17
     void* ptr_18;                    // +0x18
 };
 #pragma pack(pop)
@@ -893,8 +890,8 @@ struct sub_4de9fa0_resource {
 struct sub_4de9fa0_rdi {
     void* vtable;                    // +0x00
     void* refobj_8;                  // +0x08
-    void* field_10;                  // +0x10
-    std::uint8_t pad0x18[0x10];      // +0x18..+0x27
+    std::uint8_t field_10;           // +0x10
+    std::uint8_t pad0x11[0x17];      // +0x11..0x27
     std::uint8_t type;               // +0x28
 };
 #pragma pack(pop)
@@ -914,30 +911,25 @@ static_assert(offsetof(sub_4de9fa0_rcx, word_1f8) == 0x1f8, "sub_4de9fa0 rcx+0x1
 static_assert(offsetof(sub_4de9fa0_rcx, word_21c) == 0x21c, "sub_4de9fa0 rcx+0x21c");
 static_assert(offsetof(sub_4de9fa0_rcx, flag_244) == 0x244, "sub_4de9fa0 rcx+0x244");
 static_assert(sizeof(sub_4de9fa0_rcx) >= 0x245, "sub_4de9fa0 rcx sizeof");
-
 static_assert(offsetof(sub_4de9fa0_rdx, field_0) == 0x0, "sub_4de9fa0 rdx+0x0");
 static_assert(offsetof(sub_4de9fa0_rdx, field_10) == 0x10, "sub_4de9fa0 rdx+0x10");
 static_assert(offsetof(sub_4de9fa0_rdx, field_20) == 0x20, "sub_4de9fa0 rdx+0x20");
 static_assert(offsetof(sub_4de9fa0_rdx, field_30) == 0x30, "sub_4de9fa0 rdx+0x30");
 static_assert(offsetof(sub_4de9fa0_rdx, field_40) == 0x40, "sub_4de9fa0 rdx+0x40");
 static_assert(sizeof(sub_4de9fa0_rdx) >= 0x50, "sub_4de9fa0 rdx sizeof");
-
 static_assert(offsetof(sub_4de9fa0_refobj, vtable) == 0x0, "sub_4de9fa0 refobj+0x0");
 static_assert(offsetof(sub_4de9fa0_refobj, refcount) == 0x8, "sub_4de9fa0 refobj+0x8");
 static_assert(offsetof(sub_4de9fa0_refobj, weakcount) == 0xc, "sub_4de9fa0 refobj+0xc");
 static_assert(sizeof(sub_4de9fa0_refobj) >= 0x10, "sub_4de9fa0 refobj sizeof");
-
 static_assert(offsetof(sub_4de9fa0_r14, ptr_a) == 0x0, "sub_4de9fa0 r14+0x0");
 static_assert(offsetof(sub_4de9fa0_r14, ptr_b) == 0x8, "sub_4de9fa0 r14+0x8");
 static_assert(offsetof(sub_4de9fa0_r14, type) == 0x28, "sub_4de9fa0 r14+0x28");
 static_assert(sizeof(sub_4de9fa0_r14) >= 0x29, "sub_4de9fa0 r14 sizeof");
-
 static_assert(offsetof(sub_4de9fa0_resource, vtable) == 0x0, "sub_4de9fa0 resource+0x0");
 static_assert(offsetof(sub_4de9fa0_resource, field_8) == 0x8, "sub_4de9fa0 resource+0x8");
 static_assert(offsetof(sub_4de9fa0_resource, word_10) == 0x10, "sub_4de9fa0 resource+0x10");
 static_assert(offsetof(sub_4de9fa0_resource, ptr_18) == 0x18, "sub_4de9fa0 resource+0x18");
 static_assert(sizeof(sub_4de9fa0_resource) >= 0x20, "sub_4de9fa0 resource sizeof");
-
 static_assert(offsetof(sub_4de9fa0_rdi, vtable) == 0x0, "sub_4de9fa0 rdi+0x0");
 static_assert(offsetof(sub_4de9fa0_rdi, refobj_8) == 0x8, "sub_4de9fa0 rdi+0x8");
 static_assert(offsetof(sub_4de9fa0_rdi, field_10) == 0x10, "sub_4de9fa0 rdi+0x10");
@@ -947,7 +939,6 @@ static_assert(sizeof(sub_4de9fa0_rdi) >= 0x29, "sub_4de9fa0 rdi sizeof");
 uintptr_t sub_4de9fa0(void* a0, void* a1);
 
 } // namespace native::helpers
-
 ===== src/client/features/render/native/helpers/sub_4de9fa0.cpp (current content on disk) =====
 // LIFT 0x4de9fa0 size 0x866 1.26.62.01 sub_4de9fa0
 #include "client/features/render/native/Lift.h"
@@ -955,16 +946,8 @@ uintptr_t sub_4de9fa0(void* a0, void* a1);
 #include "client/features/render/native/helpers/sub_1751bf0.h"
 #include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/helpers/sub_eec6de0.h"
-
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <intrin.h>
-
 namespace native::helpers {
-
 LIFT_FN(sub_4de9fa0, "sub_4de9fa0", 0x4de9fa0, sub_4de9fa0, nullptr);
-
 #if 0
 0x4dea006  call 0x116730
 0x4dea053  call 0x116730
@@ -1009,7 +992,6 @@ LIFT_FN(sub_4de9fa0, "sub_4de9fa0", 0x4de9fa0, sub_4de9fa0, nullptr);
 0x4dea7f5  call 0xE938D70
 0x4dea7ff  call 0x75B60
 #endif
-
 extern "C" void sub_116730(std::uint64_t* vec, std::uint64_t unk, std::uint64_t* val);
 extern "C" void sub_26e9d0(std::uint64_t* ptr);
 extern "C" std::uintptr_t sub_75b60();
@@ -1017,403 +999,327 @@ extern "C" void sub_e935740(void* a);
 extern "C" void sub_e938cb0(void* a);
 extern "C" void sub_e938d70(void* a);
 extern "C" std::uintptr_t sub_9bc830(std::uintptr_t size);
+extern "C" void sub_e935700(std::uintptr_t ptr, std::uintptr_t size);
 
-static inline void vtable_release(void* obj, std::size_t slot) {
+static inline void vtcall(std::uintptr_t obj, std::size_t slot) {
     if (!obj) return;
-    void** vt = *reinterpret_cast<void***>(obj);
-    using Fn = void(*)(void*);
-    reinterpret_cast<Fn>(vt[slot])(obj);
+    std::uintptr_t vt = *reinterpret_cast<std::uintptr_t*>(obj);
+    using Fn = void(*)(std::uintptr_t);
+    reinterpret_cast<Fn>(*reinterpret_cast<std::uintptr_t*>(vt + slot * 8))(obj);
 }
 
-// 0x4de9fa0..0x4dea1c4 refcount release sequence, used at every site below
-static inline void dec_refcount(sub_4de9fa0_refobj* obj) {
+static inline void inc_ref(std::uintptr_t obj) {
+    if (obj) _InterlockedIncrement(reinterpret_cast<volatile long*>(obj + 8));
+}
+
+static inline void dec_ref(std::uintptr_t obj) {
     if (!obj) return;
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->refcount)) != 0) return;
-    vtable_release(obj, 0);
-    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(&obj->weakcount)) != 0) return;
-    vtable_release(obj, 1);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(obj + 8)) != 0) return;
+    vtcall(obj, 0);
+    if (_InterlockedDecrement(reinterpret_cast<volatile long*>(obj + 0xC)) != 0) return;
+    vtcall(obj, 1);
 }
 
-static inline void inc_refcount(sub_4de9fa0_refobj* obj) {
-    if (obj) _InterlockedIncrement(reinterpret_cast<volatile long*>(&obj->refcount));
-}
-
-// 0x4dea4c8..0x4dea4e8 allocator through the object at data 0x1233E1A8, vtable slot at +8
-static inline std::uintptr_t game_alloc(std::uintptr_t size) {
-    std::uintptr_t obj_ptr = native::gameData<std::uintptr_t>(0x1233E1A8);
-    std::uintptr_t vtable_ptr = *reinterpret_cast<std::uintptr_t*>(obj_ptr);
+static inline std::uintptr_t game_alloc_raw(std::uintptr_t size) {
+    std::uintptr_t obj = native::gameData<std::uintptr_t>(0x1233E1A8);
+    std::uintptr_t vt = *reinterpret_cast<std::uintptr_t*>(obj);
     using Fn = std::uintptr_t(*)(std::uintptr_t, std::uintptr_t);
-    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<std::uintptr_t*>(vtable_ptr + 8));
-    std::uintptr_t allocated = fn(obj_ptr, size);
-    if (!allocated) {
-        allocated = sub_9bc830(size);
-    }
-    return allocated;
+    return reinterpret_cast<Fn>(*reinterpret_cast<std::uintptr_t*>(vt + 8))(obj, size);
 }
 
-// 0x4dea172..0x4dea1ac vector cleanup; second argument is the cap slot rbp-0x30
-static inline void vector_cleanup(std::uint64_t begin, std::uint64_t cap) {
-    if (!begin) return;
-    std::uint64_t size = cap - begin;
-    if (size >= 0x1000) {
-        std::uint64_t alloc_base = *reinterpret_cast<std::uint64_t*>(begin - 8);
-        std::uintptr_t adj = begin - 8;
-        std::uint64_t diff = adj - alloc_base;
-        if (diff >= 0x20) {
-            using Fn = void(*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
-            reinterpret_cast<Fn>(native::gameData<std::uintptr_t>(0xF9A8C78))(0, 0, 0, 0, 0);
-        }
-        size += 0x27;
-        native::sub_e935700(alloc_base, size);
-    } else {
-        native::sub_e935700(begin, size);
-    }
-}
+// offsetof static_assert layout checks for the lifted state structs are in sub_4de9fa0.h
 
 uintptr_t sub_4de9fa0(void* a0, void* a1) {
     auto* rcx = static_cast<sub_4de9fa0_rcx*>(a0);
     auto* rdx = static_cast<sub_4de9fa0_rdx*>(a1);
 
-    // Paired stack slots kept contiguous because callees read them by pointer
-    struct Vec3 { std::uint64_t b; std::uint64_t e; std::uint64_t c; };
-    struct Pair2 { std::uint64_t a; std::uint64_t b; };
-    struct Pair50 { std::uint32_t lo; std::uint32_t hi; };
-
-    // 0x4de9fcb..0x4de9fe6 pair at rbp-0x50, then call at 0x4dea006
-    Pair50 p50{ static_cast<std::uint32_t>(rcx->word_1f8),
-                rcx->flag_1d4 ? rcx->index_1d0 : 0u };
-    Vec3 vec{0, 0, 0};
-    std::uint8_t flag20 = 0;
+    std::uint64_t vec_b = 0, vec_e = 0, vec_c = 0;
+    std::uint8_t flag_byte = 0;
+    std::uint32_t p50_lo = 0, p50_hi = 0;
     std::uint64_t loc28_handle = 0;
-    Pair2 pr30{0, 0};
-    Pair2 locM{0, 0};
-    Pair2 loc0p{0, 0};
-    Vec3 vec10{0, 0, 0};
-    std::uint64_t loc28p = 0;
-    std::uint64_t loc40 = 0;
-    std::uint64_t loc48 = 0;
+    std::uint64_t pr30_a = 0, pr30_b = 0;
+    std::uint64_t locM_a = 0, locM_b = 0;
+    std::uint64_t loc0_a = 0, loc0_b = 0;
+    std::uint64_t vec10_b = 0, vec10_e = 0, vec10_c = 0;
+    std::uint64_t loc40 = 0, loc48 = 0;
+    std::uintptr_t rdi_reg = 0, rbx_reg = 0, r14_reg = 0, r15_reg = 0, r12_reg = 0;
+    volatile std::uint16_t sink16 = 0;
 
-    sub_116730(reinterpret_cast<std::uint64_t*>(&vec), 0, reinterpret_cast<std::uint64_t*>(&p50));
+    // 0x4de9fcb..0x4de9fe6
+    p50_lo = rcx->word_1f8;
+    p50_hi = rcx->flag_1d4 ? rcx->index_1d0 : 0;
 
-    // 0x4dea00c..0x4dea059 second push when flag_244 == 1
+    // 0x4de9fe9..0x4dea006: pair at [rbp-0x50] is one packed qword (hi<<32|lo);
+    // vec struct at [rbp-0x40] spans +0x18 handle and +0x20 flag slots too.
+    std::uint64_t p50_val = (static_cast<std::uint64_t>(p50_hi) << 32) | p50_lo;
+    std::uint64_t vec_arr[5] = { 0, 0, 0, 0, 0 };
+    sub_116730(vec_arr, 0, &p50_val);
+    vec_b = vec_arr[0]; vec_e = vec_arr[1]; vec_c = vec_arr[2];
+    loc28_handle = vec_arr[3];
+    flag_byte = static_cast<std::uint8_t>(vec_arr[4]);
+
+    // 0x4dea00c..0x4dea059
     if (rcx->flag_244 == 1) {
-        Pair50 p50b{ static_cast<std::uint32_t>(rcx->word_21c),
-                     rcx->flag_1d4 ? rcx->index_1d0 : 0u };
-        std::uint64_t combined = (static_cast<std::uint64_t>(p50b.hi) << 32) | p50b.lo;
-        if (vec.e != vec.c) {
-            *reinterpret_cast<std::uint64_t*>(vec.e) = combined;
-            vec.e += 8;
+        std::uint32_t p50b_lo = rcx->word_21c;
+        std::uint32_t p50b_hi = rcx->flag_1d4 ? rcx->index_1d0 : 0u;
+        std::uint64_t combined = (static_cast<std::uint64_t>(p50b_hi) << 32) | p50b_lo;
+        if (vec_e != vec_c) {
+            *reinterpret_cast<std::uint64_t*>(vec_e) = combined;
+            vec_e += 8;
+            vec_arr[1] = vec_e;
         } else {
-            sub_116730(reinterpret_cast<std::uint64_t*>(&vec), 0, reinterpret_cast<std::uint64_t*>(&p50b));
+            // 0x4dea04b: rdx still holds vec_e from 0x4dea033 (insert position)
+            sub_116730(vec_arr, vec_e, &combined);
+            vec_b = vec_arr[0]; vec_e = vec_arr[1]; vec_c = vec_arr[2];
+            loc28_handle = vec_arr[3];
+            flag_byte = static_cast<std::uint8_t>(vec_arr[4]);
         }
     }
 
-    // 0x4dea059..0x4dea079 handle pair into rbp-0x28 when handle_lo != 0
+    // 0x4dea059..0x4dea079
     if (rcx->handle_lo != 0) {
         std::uint64_t combined = (static_cast<std::uint64_t>(rcx->handle_lo) << 32) | rcx->handle_hi;
-        if ((flag20 & 1) == 0) flag20 = 1;
+        if ((flag_byte & 1) == 0) flag_byte = 1;
         loc28_handle = combined;
     }
 
-    // 0x4dea079..0x4dea089: read resource_ptr_1b0 for word_10, then read refobj_1b8
-    sub_4de9fa0_resource* res1 = reinterpret_cast<sub_4de9fa0_resource*>(rcx->resource_ptr_1b0);
-    if (res1) { (void)res1->word_10; }
-
-    sub_4de9fa0_refobj* ref1 = reinterpret_cast<sub_4de9fa0_refobj*>(rcx->refobj_1b8);
-    bool ref1_nonnull = (ref1 != nullptr);
-    inc_refcount(ref1);
-
-    // 0x4dea0a4..0x4dea0b0: read resource_ptr_1b0 AGAIN for ptr_18 (original does this)
-    sub_4de9fa0_resource* res1_again = reinterpret_cast<sub_4de9fa0_resource*>(rcx->resource_ptr_1b0);
-    sub_4de9fa0_r14* r14 = nullptr;
-    if (res1_again) r14 = reinterpret_cast<sub_4de9fa0_r14*>(res1_again->ptr_18);
-
-    // Original does dec_refcount on ref1 HERE (before r14 test, only if ref1 was non-null)
-    // 0x4dea0b4: test rbx,rbx / 0x4dea0b7: jne 0x4dea0c3 (dec_refcount) -> falls to 0x4dea0ee
-    if (ref1_nonnull) {
-        dec_refcount(ref1);
-    }
-
-    // 0x4dea0ee..0x4dea15c type 2 branch, otherwise zero the output at 0x4dea15c
-    // Direct memory read for type at +0x28 per listing: cmp byte ptr [r14+0x28],2
-    // Also read ptr_a/ptr_b directly to avoid struct layout issues
-    std::uint8_t r14_type = 0;
-    void* r14_ptr_a = nullptr;
-    void* r14_ptr_b = nullptr;
-    if (r14) {
-        r14_type = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14) + 0x28);
-        r14_ptr_a = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r14) + 0x00);
-        r14_ptr_b = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r14) + 0x08);
-    }
-    if (r14 && r14_type == 2) {
-        // 0x4dea0fa..0x4dea15a pair at rbp+0x30, releasing the prior pair slot at +0x38
-        pr30.a = 0;
-        pr30.b = 0;
-        sub_4de9fa0_refobj* refb = reinterpret_cast<sub_4de9fa0_refobj*>(r14_ptr_b);
-        if (refb) {
-            inc_refcount(refb);
-            std::uint64_t oldb = pr30.b;
-            pr30.a = reinterpret_cast<std::uint64_t>(r14_ptr_a);
-            pr30.b = reinterpret_cast<std::uint64_t>(r14_ptr_b);
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(oldb));
+    // 0x4dea079..0x4dea0ee - first r14 from resource_ptr_1b0
+    {
+        std::uintptr_t res = reinterpret_cast<std::uintptr_t>(rcx->resource_ptr_1b0);
+        if (res) {
+            sink16 = *reinterpret_cast<volatile std::uint16_t*>(res + 0x10);
+        }
+        std::uintptr_t ref = reinterpret_cast<std::uintptr_t>(rcx->refobj_1b8);
+        rbx_reg = 0;
+        if (ref) {
+            inc_ref(ref);
+            rbx_reg = ref;
+        }
+        std::uintptr_t res2 = reinterpret_cast<std::uintptr_t>(rcx->resource_ptr_1b0);
+        if (res2) {
+            r14_reg = *reinterpret_cast<std::uintptr_t*>(res2 + 0x18);
+            if (rbx_reg) dec_ref(rbx_reg);
         } else {
-            pr30.a = reinterpret_cast<std::uint64_t>(r14_ptr_a);
-            pr30.b = 0;
+            r14_reg = 0;
+            if (rbx_reg) dec_ref(rbx_reg);
+        }
+    }
+
+    // 0x4dea0ee..0x4dea15c - r14 validity check (type == 2)
+    bool r14_valid = false;
+    if (r14_reg) {
+        if (*reinterpret_cast<volatile std::uint8_t*>(r14_reg + 0x28) == 2) {
+            r14_valid = true;
+        }
+    }
+
+    if (!r14_valid) {
+        // 0x4dea15c..0x4dea172 - zero_output
+        std::memset(rdx, 0, 0x50);
+    } else {
+        // 0x4dea0fa..0x4dea1d4 (pr30 from first r14)
+        std::uintptr_t refb = *reinterpret_cast<std::uintptr_t*>(r14_reg + 8);
+        if (!refb) {
+            pr30_a = *reinterpret_cast<std::uintptr_t*>(r14_reg);
+            pr30_b = 0;
+        } else {
+            inc_ref(refb);
+            pr30_a = *reinterpret_cast<std::uintptr_t*>(r14_reg);
+            pr30_b = refb;
         }
 
-        // 0x4dea1d4..0x4dea254 resource at +0x1c0 and ref object at +0x1c8 into rbp-0x10 pair
-        locM.a = 0;
-        locM.b = 0;
-        sub_4de9fa0_resource* res2 = reinterpret_cast<sub_4de9fa0_resource*>(rcx->resource_ptr_1c0);
-        if (res2) { (void)res2->word_10; }
-
-        sub_4de9fa0_refobj* ref2 = reinterpret_cast<sub_4de9fa0_refobj*>(rcx->refobj_1c8);
-        inc_refcount(ref2);
-
-        sub_4de9fa0_r14* r14_2 = nullptr;
-        if (res2) r14_2 = reinterpret_cast<sub_4de9fa0_r14*>(res2->ptr_18);
-
-        dec_refcount(ref2);
-
-        // 0x4dea254..0x4dea2b4 type 2 store into rbp-0x10 pair
-        std::uint8_t r14_2_type = r14_2 ? *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14_2) + 0x28) : 0;
-        if (r14_2 && r14_2_type == 2) {
-            sub_4de9fa0_refobj* refb2 = reinterpret_cast<sub_4de9fa0_refobj*>(r14_2->ptr_b);
-            if (refb2) inc_refcount(refb2);
-            std::uint64_t oldb2 = locM.b;
-            locM.a = reinterpret_cast<std::uint64_t>(r14_2->ptr_a);
-            locM.b = reinterpret_cast<std::uint64_t>(refb2);
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(oldb2));
+        // 0x4dea1d4..0x4dea2b4 (locM from resource_ptr_1c0)
+        {
+            std::uintptr_t res2 = reinterpret_cast<std::uintptr_t>(rcx->resource_ptr_1c0);
+            if (res2) {
+                sink16 = *reinterpret_cast<volatile std::uint16_t*>(res2 + 0x10);
+                std::uintptr_t ref2 = reinterpret_cast<std::uintptr_t>(rcx->refobj_1c8);
+                std::uintptr_t rbx2 = 0;
+                if (ref2) { inc_ref(ref2); rbx2 = ref2; }
+                std::uintptr_t res2b = reinterpret_cast<std::uintptr_t>(rcx->resource_ptr_1c0);
+                std::uintptr_t r14_2 = res2b ? *reinterpret_cast<std::uintptr_t*>(res2b + 0x18) : 0;
+                if (rbx2) dec_ref(rbx2);
+                if (r14_2 && *reinterpret_cast<std::uint8_t*>(r14_2 + 0x28) == 2) {
+                    std::uintptr_t refb2 = *reinterpret_cast<std::uintptr_t*>(r14_2 + 8);
+                    if (refb2) inc_ref(refb2);
+                    // 0x4dea27c: old locM_b is [rbp-8], zeroed at 0x4dea1d7
+                    std::uintptr_t old_locM_b = locM_b;
+                    locM_a = *reinterpret_cast<std::uintptr_t*>(r14_2);
+                    locM_b = refb2;
+                    if (old_locM_b) dec_ref(old_locM_b);
+                }
+            }
         }
 
-        // 0x4dea2b4..0x4dea31e resource at +0x0 and ref object at +0x8
-        loc0p.a = 0;
-        loc0p.b = 0;
-        sub_4de9fa0_resource* resv = reinterpret_cast<sub_4de9fa0_resource*>(rcx->vtable);
-        if (resv) { (void)resv->word_10; }
-
-        sub_4de9fa0_refobj* ref8 = reinterpret_cast<sub_4de9fa0_refobj*>(rcx->refobj_8);
-        inc_refcount(ref8);
-
-        sub_4de9fa0_rdi* rdiobj = nullptr;
-        if (resv) rdiobj = reinterpret_cast<sub_4de9fa0_rdi*>(resv->ptr_18);
-
-        dec_refcount(ref8);
-
-        // 0x4dea31e..0x4dea37d type 3 store into rbp+0x0 pair
-        std::uint8_t rdiobj_type = rdiobj ? *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(rdiobj) + 0x28) : 0;
-        if (rdiobj && rdiobj_type == 3) {
-            sub_4de9fa0_refobj* tmp = reinterpret_cast<sub_4de9fa0_refobj*>(rdiobj->refobj_8);
-            if (tmp) inc_refcount(tmp);
-            std::uint64_t oldhi = loc0p.b;
-            loc0p.a = reinterpret_cast<std::uint64_t>(rdiobj->vtable);
-            loc0p.b = reinterpret_cast<std::uint64_t>(tmp);
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(oldhi));
+        // 0x4dea2b4..0x4dea37d (loc0 from vtable/refobj_8)
+        {
+            std::uintptr_t resv = reinterpret_cast<std::uintptr_t>(rcx->vtable);
+            if (resv) sink16 = *reinterpret_cast<volatile std::uint16_t*>(resv + 0x10);
+            std::uintptr_t ref8 = reinterpret_cast<std::uintptr_t>(rcx->refobj_8);
+            std::uintptr_t rbx3 = 0;
+            if (ref8) { inc_ref(ref8); rbx3 = ref8; }
+            std::uintptr_t resvb = reinterpret_cast<std::uintptr_t>(rcx->vtable);
+            std::uintptr_t rdiobj = resvb ? *reinterpret_cast<std::uintptr_t*>(resvb + 0x18) : 0;
+            if (rbx3) dec_ref(rbx3);
+            if (rdiobj && *reinterpret_cast<std::uint8_t*>(rdiobj + 0x28) == 3) {
+                std::uintptr_t tmp = *reinterpret_cast<std::uintptr_t*>(rdiobj + 8);
+                if (tmp) inc_ref(tmp);
+                loc0_a = *reinterpret_cast<std::uintptr_t*>(rdiobj);
+                loc0_b = tmp;
+            }
         }
 
-        // 0x4dea37d..0x4dea3cb thread slot check and byte at +0x10 == 1
-        // tlsobj is actually an rdi-like object: field_10 at +0x10, type at +0x28
-        void* tlsobj = reinterpret_cast<void*>(locM.a);
-        bool take_path_a = false;
+        rdi_reg = locM_a;
 
-        if (tlsobj) {
-            std::uint32_t val_129441AC = native::gameData<std::uint32_t>(0x129441AC);
-            std::uint32_t val_128767C8 = native::gameData<std::uint32_t>(0x128767C8);
-            std::uintptr_t tls_base = __readgsqword(0x58);
-            std::uintptr_t tls_slot = *reinterpret_cast<std::uintptr_t*>(tls_base + static_cast<std::uintptr_t>(val_128767C8) * 8);
-            std::uint32_t tls_val = *reinterpret_cast<std::uint32_t*>(tls_slot + 4);
-            if (static_cast<std::int32_t>(val_129441AC) > static_cast<std::int32_t>(tls_val)) {
-                // 0x4dea7c9..0x4dea7fa init path through data 0x129441AC
+        // 0x4dea37d..0x4dea3ab - TLS check (only when rdi_reg != 0)
+        if (rdi_reg) {
+            std::uint32_t v129 = native::gameData<std::uint32_t>(0x129441AC);
+            std::uint32_t idx = native::gameData<std::uint32_t>(0x128767C8);
+            std::uintptr_t tlsbase = __readgsqword(0x58);
+            std::uintptr_t slot = *reinterpret_cast<std::uintptr_t*>(tlsbase + static_cast<std::uintptr_t>(idx) * 8);
+            std::uint32_t tlsval = *reinterpret_cast<std::uint32_t*>(slot + 4);
+            if (static_cast<std::int32_t>(v129) > static_cast<std::int32_t>(tlsval)) {
                 sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x129441AC));
-                if (native::gameData<std::int32_t>(0x129441AC) != -1) {
-                } else {
+                if (native::gameData<std::int32_t>(0x129441AC) == -1) {
                     sub_e935740(reinterpret_cast<void*>(native::imageBase() + 0x1F59570));
                     sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x129441AC));
                 }
             }
-            // field_10 at offset 0x10 per listing: cmp byte ptr [rdi+0x10],1
-            std::uint8_t field_10 = *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(tlsobj) + 0x10);
-            if (field_10 == 1) {
-                take_path_a = true;
-            }
         }
 
-        if (take_path_a) {
-            // 0x4dea3b1..0x4dea4b5 ref stores into rbp+0x28 and rbp+0x40
-            sub_4de9fa0_refobj* ref38 = reinterpret_cast<sub_4de9fa0_refobj*>(pr30.b);
-            if (ref38) inc_refcount(ref38);
-            loc28p = reinterpret_cast<std::uint64_t>(ref38);
+        // 0x4dea3ab.. - field_check & path selection
+        bool take_pathA = false;
+        if (rdi_reg && *reinterpret_cast<std::uint8_t*>(rdi_reg + 0x10) == 1) {
+            take_pathA = true;
+        }
 
-            if (locM.b) {
-                inc_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(locM.b));
-                loc40 = locM.b;
-            } else {
-                loc40 = 0;
-            }
+        if (take_pathA) {
+            // path A (0x4dea3b1..0x4dea77d)
+            // 0x4dea3b1: [rbp+0x28] = incref(pr30_b); 0x4dea492: rbx = pr30_a
+            // 0x4dea496: [rbp+0x40] = incref(locM_b); 0x4dea4b5: r14 = locM_a
+            r15_reg = 0;
+            if (pr30_b) { inc_ref(pr30_b); r15_reg = pr30_b; }
+            rbx_reg = pr30_a;
+            r12_reg = 0;
+            if (locM_b) { inc_ref(locM_b); r12_reg = locM_b; }
+            vec10_b = 0; vec10_e = 0; vec10_c = 0;
+            std::uintptr_t alloc_rax = game_alloc_raw(0x20);
+            rdi_reg = alloc_rax;
+            // 0x4dea782: fallback result in rax is not used; rdi stays 0 (0x4dea4ee uses rdi)
+            if (!alloc_rax) { sub_9bc830(0x20); }
+            vec10_b = rdi_reg; vec10_e = rdi_reg; vec10_c = rdi_reg + 0x20;
+            std::uint64_t slot48 = reinterpret_cast<std::uint64_t>(&vec10_b);
+            (void)slot48;
+            // 0x4dea50c: movups [rdi],xmm0
+            *reinterpret_cast<std::uint64_t*>(rdi_reg) = 0;
+            *reinterpret_cast<std::uint64_t*>(rdi_reg + 8) = 0;
+            // 0x4dea50f: r15 = [rbp+0x28], incref, store pair at alloc+0
+            if (r15_reg) inc_ref(r15_reg);
+            *reinterpret_cast<std::uintptr_t*>(rdi_reg) = rbx_reg;
+            *reinterpret_cast<std::uintptr_t*>(rdi_reg + 8) = r15_reg;
+            // 0x4dea524: movups [rdi+0x10],xmm0
+            *reinterpret_cast<std::uint64_t*>(rdi_reg + 0x10) = 0;
+            *reinterpret_cast<std::uint64_t*>(rdi_reg + 0x18) = 0;
+            // 0x4dea528: r12 = [rbp+0x40], incref, store (locM_a, r12) at alloc+0x10
+            if (r12_reg) inc_ref(r12_reg);
+            *reinterpret_cast<std::uintptr_t*>(rdi_reg + 0x10) = locM_a;
+            *reinterpret_cast<std::uintptr_t*>(rdi_reg + 0x18) = r12_reg;
+            vec10_e = rdi_reg + 0x20;
+            slot48 = 0;
+            sub_26e9d0(&slot48);
 
-            // 0x4dea4b5..0x4dea54f allocate 0x20 and fill it, then call at 0x4dea54f
-            vec10.b = 0;
-            vec10.e = 0;
-            vec10.c = 0;
-            std::uintptr_t allocated = game_alloc(0x20);
-            if (!allocated) {
-                vector_cleanup(vec.b, vec.c);
-                return reinterpret_cast<uintptr_t>(a1);
-            }
-            auto* newobj = reinterpret_cast<std::uint64_t*>(allocated);
-            vec10.b = allocated;
-            vec10.e = allocated;
-            vec10.c = allocated + 0x20;
-
-            newobj[0] = 0;
-            newobj[1] = 0;
-
-            sub_4de9fa0_refobj* ref28p = reinterpret_cast<sub_4de9fa0_refobj*>(loc28p);
-            if (ref28p) inc_refcount(ref28p);
-
-            newobj[0] = pr30.a;
-            newobj[1] = loc28p;
-            newobj[2] = 0;
-            newobj[3] = 0;
-
-            sub_4de9fa0_refobj* ref40 = reinterpret_cast<sub_4de9fa0_refobj*>(loc40);
-            if (ref40) inc_refcount(ref40);
-
-            newobj[2] = locM.a;
-            newobj[3] = loc40;
-
-            vec10.e = allocated + 0x20;
-            loc48 = reinterpret_cast<std::uint64_t>(&vec10);
-            loc48 = 0;
-            sub_26e9d0(&loc48);
-
-            // 0x4dea554..0x4dea61b zero the front of the output and copy vec contents
-            std::memset(rdx, 0, 0x10);
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x10) = 0;
-
-            std::uint64_t vec_size = vec.e - vec.b;
-            std::uintptr_t dest_ptr = 0;
-
-            if (vec_size != 0) {
-                std::int64_t rax_signed = static_cast<std::int64_t>(vec_size);
-                std::uint64_t rax_div8 = static_cast<std::uint64_t>(rax_signed >> 3);
-                if ((rax_div8 >> 0x3D) != 0) {
+            *reinterpret_cast<std::uint64_t*>(rdx) = 0;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 8) = 0;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x10) = 0;
+            std::uint64_t vecsize = vec_c - vec_b;
+            if (vecsize != 0) {
+                std::int64_t sar = static_cast<std::int64_t>(vecsize) >> 3;
+                if ((static_cast<std::uint64_t>(sar) >> 0x3D) != 0) {
                     sub_75b60();
-                    vector_cleanup(vec.b, vec.c);
-                    return reinterpret_cast<uintptr_t>(a1);
                 }
-
-                if (rax_div8 >= 0x200) {
-                    // 0x4dea58f..0x4dea5c6 large allocation, aligned up with the raw pointer at -8
-                    std::uint64_t need = vec_size + 0x27;
-                    std::uintptr_t obj_ptr = native::gameData<std::uintptr_t>(0x1233E1A8);
-                    std::uintptr_t vtable_ptr = *reinterpret_cast<std::uintptr_t*>(obj_ptr);
-                    using Fn = std::uintptr_t(*)(std::uintptr_t, std::uint64_t);
-                    Fn fn = reinterpret_cast<Fn>(*reinterpret_cast<std::uintptr_t*>(vtable_ptr + 8));
-                    std::uintptr_t raw = fn(obj_ptr, need);
-                    if (!raw) {
-                        raw = sub_9bc830(need);
-                        if (!raw) {
-                            vector_cleanup(vec.b, vec.c);
-                            return reinterpret_cast<uintptr_t>(a1);
-                        }
-                    }
-                    std::uintptr_t aligned = (raw + 0x27) & ~static_cast<std::uintptr_t>(0x1F);
-                    *reinterpret_cast<std::uintptr_t*>(aligned - 8) = raw;
-                    dest_ptr = aligned;
+                std::uintptr_t dest = 0;
+                if (static_cast<std::uint64_t>(sar) >= 0x200) {
+                    std::uintptr_t need = vecsize + 0x27;
+                    std::uintptr_t raw = game_alloc_raw(need);
+                    rbx_reg = raw;
+                    // 0x4dea792: fallback call, rbx (0) is what 0x4dea5b7 aligns
+                    if (!raw) { sub_9bc830(need); }
+                    std::uintptr_t aligned = (rbx_reg + 0x27) & ~static_cast<std::uintptr_t>(0x1F);
+                    *reinterpret_cast<std::uintptr_t*>(aligned - 8) = rbx_reg;
+                    dest = aligned;
+                    rbx_reg = aligned;
                 } else {
-                    dest_ptr = game_alloc(vec_size);
-                    if (!dest_ptr) {
-                        vector_cleanup(vec.b, vec.c);
-                        return reinterpret_cast<uintptr_t>(a1);
-                    }
+                    std::uintptr_t raw = game_alloc_raw(vecsize);
+                    rbx_reg = raw;
+                    // 0x4dea7a0: fallback call, then xor ebx,ebx at 0x4dea7a9
+                    if (!raw) { sub_9bc830(vecsize); rbx_reg = 0; }
+                    dest = rbx_reg;
                 }
-
-                *reinterpret_cast<std::uint64_t*>(rdx) = dest_ptr;
-                std::uint64_t end_ptr = dest_ptr + vec_size;
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x10) = end_ptr;
-                native::sub_eec6de0(reinterpret_cast<void*>(dest_ptr), reinterpret_cast<const void*>(vec.b), vec_size);
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 8) = end_ptr;
+                *reinterpret_cast<std::uintptr_t*>(rdx) = dest;
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x10) = dest + vecsize;
+                native::sub_eec6de0(reinterpret_cast<void*>(dest), reinterpret_cast<const void*>(vec_b), vecsize);
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 8) = dest + vecsize;
+                // 0x4dea613: r15/r12 reload the same [rbp+0x28]/[rbp+0x40] copies
             }
-
-            // 0x4dea61b..0x4dea649 scalar fields and the rbp+0x10 triple into the output
-            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x20) = flag20;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x18) = loc28_handle;
-            std::uint64_t saved_cap = vec10.c;
-            vec10.c = 0;
-            std::uint64_t pair_lo = vec10.b;
-            std::uint64_t pair_hi = vec10.e;
-            vec10.b = 0;
-            vec10.e = 0;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x28) = pair_lo;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x30) = pair_hi;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x38) = saved_cap;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x40) = 0;
-            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x48) = 0;
-
-            // 0x4dea649..0x4dea709 pair at rbp+0x0 into the output tail
-            if (loc0p.b) {
-                inc_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(loc0p.b));
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x40) = loc0p.a;
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x48) = loc0p.b;
+            *reinterpret_cast<std::uint32_t*>(reinterpret_cast<char*>(rdx) + 0x20) = flag_byte;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x18) = loc28_handle;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x28) = vec10_b;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x30) = vec10_e;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x38) = vec10_c;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x40) = 0;
+            *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x48) = 0;
+            if (loc0_b) {
+                inc_ref(loc0_b);
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x40) = loc0_a;
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x48) = loc0_b;
             } else {
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x40) = loc0p.a;
-                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uintptr_t>(rdx) + 0x48) = 0;
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x40) = loc0_a;
+                *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rdx) + 0x48) = 0;
             }
-
-            // 0x4dea709..0x4dea77d and 0x4dea3df..0x4dea447 releases in order
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(loc40));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(loc28p));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(loc0p.b));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(locM.b));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(pr30.b));
-
-            // 0x4dea704: cleanup the vec10 allocation (output vector) per original listing
-            if (vec10.b) {
-                std::uint64_t out_size = vec10.c - vec10.b;
-                if (out_size >= 0x1000) {
-                    std::uint64_t alloc_base = *reinterpret_cast<std::uint64_t*>(vec10.b - 8);
-                    std::uintptr_t adj = vec10.b - 8;
-                    std::uint64_t diff = adj - alloc_base;
-                    if (diff >= 0x20) {
-                        using Fn = void(*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
-                        reinterpret_cast<Fn>(native::gameData<std::uintptr_t>(0xF9A8C78))(0, 0, 0, 0, 0);
-                    }
-                    out_size += 0x27;
-                    native::sub_e935700(alloc_base, out_size);
-                } else {
-                    native::sub_e935700(vec10.b, out_size);
-                }
-            }
-
-            vector_cleanup(vec.b, vec.c);
-            return reinterpret_cast<uintptr_t>(a1);
+            // 0x4dea635-639: vec10 pair moved to output and [rbp+0x10] zeroed, so the
+            // element loop at 0x4dea680 and free at 0x4dea704 are skipped (je 0x4dea709
+            // at 0x4dea668, rdi = [rbp+0x10] = 0).
+            // 0x4dea709: release r12 ([rbp+0x40] copy); 0x4dea73f: release r15 ([rbp+0x28] copy)
+            if (r12_reg) dec_ref(r12_reg);
+            if (r15_reg) dec_ref(r15_reg);
         } else {
-            // 0x4dea3cb..0x4dea3d9 call with rcx rsi, rdx vec, r8 pr30 pair, r9 rbp pair
-            {
-                auto* dest = reinterpret_cast<sub_1751bf0_rcx*>(rdx);
-                auto* src = reinterpret_cast<sub_1751bf0_rdx*>(&vec);
-                auto* arg2 = reinterpret_cast<sub_1751bf0_r8*>(&pr30);
-                auto* arg3 = reinterpret_cast<sub_1751bf0_r9*>(&loc0p);
-                sub_1751bf0(dest, src, arg2, arg3);
-            }
-
-            // 0x4dea3df..0x4dea447 releases in order
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(loc0p.b));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(locM.b));
-            dec_refcount(reinterpret_cast<sub_4de9fa0_refobj*>(pr30.b));
-
-            vector_cleanup(vec.b, vec.c);
-            return reinterpret_cast<uintptr_t>(a1);
+            // path B (0x4dea3cb..0x4dea3d9): rdx = &vec at [rbp-0x40], whose
+            // +0x18 qword is the handle from [rbp-0x28] and +0x20 dword is the
+            // flag from [rbp-0x20]; sub_1751bf0 reads both (f18/f20).
+            std::uint64_t vec_full[5] = { vec_b, vec_e, vec_c, loc28_handle,
+                                          static_cast<std::uint64_t>(flag_byte) };
+            sub_1751bf0_r8 arg2_tmp{};
+            arg2_tmp.f0 = pr30_a;
+            arg2_tmp.f8 = pr30_b;
+            sub_1751bf0_r9 arg3_tmp{};
+            arg3_tmp.f0 = loc0_a;
+            arg3_tmp.f8 = loc0_b;
+            sub_1751bf0(reinterpret_cast<sub_1751bf0_rcx*>(a1),
+                        reinterpret_cast<sub_1751bf0_rdx*>(vec_full), &arg2_tmp, &arg3_tmp);
         }
 
-    } else {
-        // 0x4dea15c..0x4dea172 zero the whole output
-        std::memset(rdx, 0, sizeof(*rdx));
-        vector_cleanup(vec.b, vec.c);
-        return reinterpret_cast<uintptr_t>(a1);
+        // 0x4dea3df..0x4dea447 (releases)
+        if (loc0_b) dec_ref(loc0_b);
+        if (locM_b) dec_ref(locM_b);
+        if (pr30_b) dec_ref(pr30_b);
     }
+
+    // 0x4dea172..0x4dea1ac (exit_cleanup)
+    if (vec_b) {
+        std::uint64_t sz = vec_c - vec_b;
+        if (sz >= 0x1000) {
+            std::uint64_t base = *reinterpret_cast<std::uint64_t*>(vec_b - 8);
+            if ((vec_b - 8) - base >= 0x20) {
+                using Fn = void(*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+                reinterpret_cast<Fn>(native::gameData<std::uintptr_t>(0xF9A8C78))(0,0,0,0,0);
+            }
+            sz += 0x27;
+            native::sub_e935700(base, sz);
+        } else {
+            native::sub_e935700(vec_b, sz);
+        }
+    }
+
+    return reinterpret_cast<std::uintptr_t>(a1);
 }
-
 } // namespace native::helpers
-

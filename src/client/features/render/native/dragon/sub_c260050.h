@@ -74,6 +74,8 @@ struct AllocatedObject2 {
     std::uint8_t pad0x10[0x38];
     void* field_48;
     std::uint8_t pad0x50[0x10];
+    // +0x50 (16 bytes): { bool arg2HasPtr; uint64_t savedOutPtr } — written by movups from [rbp-0x10]
+    std::uint8_t field_50[0x10];
 };
 #pragma pack(pop)
 
@@ -133,7 +135,7 @@ static_assert(sizeof(AllocatedObject) >= 0xf8, "AllocatedObject sizeof lower bou
 static_assert(offsetof(AllocatedObject2, vtable) == 0x0, "AllocatedObject2 vtable offset");
 static_assert(offsetof(AllocatedObject2, field_8) == 0x8, "AllocatedObject2 field_8 offset");
 static_assert(offsetof(AllocatedObject2, field_48) == 0x48, "AllocatedObject2 field_48 offset");
-static_assert(sizeof(AllocatedObject2) >= 0x60, "AllocatedObject2 sizeof lower bound");
+static_assert(sizeof(AllocatedObject2) >= 0x60, "AllocatedObject2 sizeof lower bound (includes +0x50 field)");
 
 static_assert(offsetof(StackFrame_58, timestampBase) == 0x0, "StackFrame_58 timestampBase offset");
 static_assert(offsetof(StackFrame_58, savedPtr1) == 0x38, "StackFrame_58 savedPtr1 offset");
@@ -166,12 +168,13 @@ void* sub_76ee90(void* ctrl);
 void* sub_9bc830(std::uint32_t size);
 }
 
-// Forward-declared extern "C" callees (classified 'lift' but not yet lifted)
-// These are thunks that jump to imports; call via native::Boundary to match original's import naming
+// Forward declarations for 'lift' callees not yet lifted (per hard rule: forward-declare exact ABI in own header, name sub_<rva>, namespace native, CALL DIRECTLY; do NOT write Boundary wrappers)
+namespace native {
 extern "C" uint64_t sub_eec5920();
 extern "C" uint64_t sub_eec5930();
-void sub_e9431a4();
+extern "C" void sub_e9431a4();
 extern "C" void sub_eec5860();
 extern "C" void sub_eec5870(int arg);
 extern "C" void sub_eec5b90(void* ptr);
-extern "C" void sub_eec59e0();
+extern "C" [[noreturn]] void sub_eec59e0();
+}

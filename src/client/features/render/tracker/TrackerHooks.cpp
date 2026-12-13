@@ -583,6 +583,10 @@ void CommandListTracker::init() {
     dev->Release();
 }
 
+void CommandListTracker::executeUntracked(ID3D12CommandQueue* queue, unsigned count, ID3D12CommandList* const* lists) {
+    TrackerState::runExecute(queue, count, lists);
+}
+
 // The swapchain was resized: the depth view we learned and the buffer we drew into belong to the old one.
 void CommandListTracker::forgetOwnDepth() {
     TrackerState::sOwnDepthOn.store(false);

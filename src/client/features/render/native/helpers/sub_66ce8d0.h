@@ -3,34 +3,42 @@
 namespace native::helpers {
 
 // Typed state layout(s) for sub_66ce8d0, reverse-engineered from the disassembly
-// of [0x66ce8d0, 0x66cfcc2). Offsets/widths come straight from instruction operands.
-// Field names/meanings are [open]; do not move offsets.
+// of [0x66ce8d0, 0x66cfcc2). [proven] offsets/widths/signedness come straight from
+// the instruction operands; field NAMES and MEANINGS are [open].
+// One struct per base register that is dereferenced (rcx/rdx/r8/r9 this/a1/a2 and
+// any other register used as a memory base). Field f<hex> is at offset 0x<hex>.
+// The struct is packed (#pragma pack(1)) so every declared field sits exactly at its
+// observed offset and offsetof() matches it. The real object may have compiler-inserted
+// alignment padding, so sizeof is a lower bound, not an exact size.
+// [proven] field meanings/offsets/widths come from descscan2 field-access evidence.
+
+// Struct for base register rcx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_rcx {
     std::uint64_t f0;   // +0x00: std::uint64_t R
-    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding
+    std::uint8_t pad0x08[0x8];   // +0x08..+0x0f padding (no observed access)
     std::uint8_t f10;   // +0x10: std::uint8_t R
 };
 #pragma pack(pop)
 
-// Struct for base register rdx (dereferenced in this function)
+// Struct for base register rdx (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_rdx {
     void* f0;   // +0x00: void* R
     void* f8;   // +0x08: void* R
-    std::uint8_t pad0x10[0x38];   // +0x10..+0x47 padding
+    std::uint8_t pad0x10[0x38];   // +0x10..+0x47 padding (no observed access)
     std::uint64_t f48;   // +0x48: std::uint64_t R
 };
 #pragma pack(pop)
 
-// Struct for base register r8 (dereferenced in this function)
+// Struct for base register r8 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_r8 {
     void* f0[2];   // +0x00: void*[2] R
 };
 #pragma pack(pop)
 
-// Struct for base register r12 (dereferenced in this function)
+// Struct for base register r12 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_r12 {
     std::uint64_t f0[2];   // +0x00: std::uint64_t[2] R/W
@@ -38,7 +46,7 @@ struct sub_66ce8d0_r12 {
 };
 #pragma pack(pop)
 
-// Struct for base register r13 (dereferenced in this function)
+// Struct for base register r13 (dereferenced in this function) [proven base, [open] name/meaning]
 // ThreadLocalObject/frame-data block returned by sub_5aba5c0
 #pragma pack(push, 1)
 struct sub_66ce8d0_r13 {
@@ -112,7 +120,7 @@ struct sub_66ce8d0_r13 {
 };
 #pragma pack(pop)
 
-// Struct for base register r15 (dereferenced in this function)
+// Struct for base register r15 (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_r15 {
     std::uint64_t f0[2];        // +0x00
@@ -131,7 +139,7 @@ struct sub_66ce8d0_r15 {
 };
 #pragma pack(pop)
 
-// Struct for base register rbp (stack frame)
+// Struct for base register rbp (stack frame) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_rbp {
     std::uint64_t f0[2];        // +0x00
@@ -203,7 +211,7 @@ struct sub_66ce8d0_rbp {
 };
 #pragma pack(pop)
 
-// Struct for base register rsi (dereferenced in this function)
+// Struct for base register rsi (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_rsi {
     std::uint16_t f0;           // +0x00
@@ -249,7 +257,7 @@ struct sub_66ce8d0_rsi {
 };
 #pragma pack(pop)
 
-// Struct for base register rsp (dereferenced in this function)
+// Struct for base register rsp (dereferenced in this function) [proven base, [open] name/meaning]
 #pragma pack(push, 1)
 struct sub_66ce8d0_rsp {
     std::uint8_t pad0x00[0x20];      // +0x00..+0x1f
@@ -426,6 +434,14 @@ static_assert(offsetof(sub_66ce8d0_rsp, f20) == 0x20, "sub_66ce8d0 rsp+0x20 fiel
 static_assert(offsetof(sub_66ce8d0_rsp, f80) == 0x80, "sub_66ce8d0 rsp+0x80 field");
 static_assert(sizeof(sub_66ce8d0_rsp) >= 0x81, "sub_66ce8d0 rsp sizeof lower bound");
 
-void sub_66ce8d0(void* self, void* input, void* frame, void* rsi_src, float scale);
+// Signature (x64 Microsoft ABI) - [open]: exact argument and return types are not
+// derivable from static analysis; the first instructions of the prologue are cited.
+// 0x66ce8d0  push rbp; 0x66ce8d1  push r15; 0x66ce8d3  push r14; 0x66ce8d5  push r13
+// 0x66ce8d7  push r12; 0x66ce8d9  push rsi; 0x66ce8da  push rdi; 0x66ce8db  push rbx
+// 0x66ce8dc  sub rsp,0x398; 0x66ce8e3  lea rbp,[rsp+0x80]
+// 0x66ce8f6  mov rax,rdx; 0x66ce8f9  mov rdi,rcx; 0x66ce8fc  mov rsi,[rbp+0x380]
+// Args: rcx=self, rdx=input, r8=frame, r9=unused, [stack+5]=rsi_src, [stack+6]=scale
+void sub_66ce8d0(std::uint64_t self, std::uint64_t input, std::uint64_t frame,
+                 std::uint64_t r9_unused, std::uint64_t rsi_src, std::uint64_t scale);
 
 } // namespace native::helpers

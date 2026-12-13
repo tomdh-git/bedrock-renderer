@@ -1,0 +1,2 @@
+## NEXT
+DONE step 2: read OPENCODE_BRIEF via shell, RENDER_NATIVE_SPEC, dossier, data file, prior attempts r1-r3, gate.py/alloccheck.py. Confirmed GATE FAIL (hollow: reads 0xF99FFA0 guard slot line 197 cfg_guard unused; allocator vt[1] calls at lines 605/652/742 pass only size, missing allocator object). Next: verify allocator + guard-call sites in disassembly, patch cpp (remove guard read, call allocator fn(obj,size)), rerun cppsyntax/liftcheck/gate until GATE OK.

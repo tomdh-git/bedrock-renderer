@@ -295,7 +295,7 @@ loc_c26e1b7:
     rax2 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(rax2) + 0x30);
     void* rdx2 = &s->slot_1e0_data;
     void* r8_2 = &s->key_data;
-    g_allocator_thunk(rdx2, 0); // This is the allocator call - need correct signature
+    reinterpret_cast<void* (*)(void*, void*, void*)>(rax2)(rcx2, rdx2, r8_2);
     goto loc_c26e07b;
     
 loc_c26e1f4:
@@ -405,7 +405,7 @@ loc_c26e2b2:
         void* vtable = *reinterpret_cast<void**>(allocator_obj);
         void* alloc_fn = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable) + 8);
         // call qword ptr [0xF99FFA0] with rdx=0x1590
-        void* rsi_val = g_allocator_thunk(reinterpret_cast<void*>(alloc_fn), 0x1590);
+        void* rsi_val = reinterpret_cast<void* (*)(void*, uint32_t)>(alloc_fn)(allocator_obj, 0x1590);
         s->slot_4e0 = rsi_val; // [rbp+0x4E0]
         if (rsi_val == nullptr) {
             goto loc_c26f048;
@@ -433,7 +433,7 @@ loc_c26e2dc:
         void* rax3 = *reinterpret_cast<void**>(rcx3);
         rax3 = *reinterpret_cast<void**>(rax3);
         void* rdx3 = &s->slot_480_data;
-        void* result = g_allocator_thunk(rax3, reinterpret_cast<uintptr_t>(rdx3));
+        void* result = reinterpret_cast<void* (*)(void*, void*)>(rax3)(rcx3, rdx3);
         s->slot_4b8 = result;
     }
     
@@ -507,7 +507,7 @@ loc_c26e39b:
         void* allocator_obj2 = *reinterpret_cast<void**>(data_1233e1a8);
         void* vtable2 = *reinterpret_cast<void**>(allocator_obj2);
         void* alloc_fn2 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable2) + 8);
-        void* rbx_val = g_allocator_thunk(alloc_fn2, 0x58);
+        void* rbx_val = reinterpret_cast<void* (*)(void*, uint32_t)>(alloc_fn2)(allocator_obj2, 0x58);
         if (rbx_val == nullptr) {
             goto loc_c26f058;
         }
@@ -560,7 +560,7 @@ loc_c26e3ff:
         void* allocator_obj3 = *reinterpret_cast<void**>(data_1233e1a8);
         void* vtable3 = *reinterpret_cast<void**>(allocator_obj3);
         void* alloc_fn3 = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(vtable3) + 8);
-        void* rsi_val = g_allocator_thunk(alloc_fn3, 0x288);
+        void* rsi_val = reinterpret_cast<void* (*)(void*, uint32_t)>(alloc_fn3)(allocator_obj3, 0x288);
         if (rsi_val == nullptr) {
             goto loc_c26f068;
         }

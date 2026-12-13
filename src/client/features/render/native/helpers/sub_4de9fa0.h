@@ -1,75 +1,76 @@
 #pragma once
 
+
 namespace native::helpers {
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_rcx {
-    void* vtable;
-    void* refobj_8;
-    std::uint32_t handle_lo;
-    std::uint32_t handle_hi;
-    std::uint8_t pad0x18[0x10];
-    std::uint8_t field_28;
-    std::uint8_t pad0x29[0x187];
-    void* resource_ptr_1b0;
-    void* refobj_1b8;
-    void* resource_ptr_1c0;
-    void* refobj_1c8;
-    std::uint32_t index_1d0;
-    std::uint8_t flag_1d4;
-    std::uint8_t pad0x1d5[0x23];
-    std::uint16_t word_1f8;
-    std::uint8_t pad0x1fa[0x22];
-    std::uint16_t word_21c;
-    std::uint8_t pad0x21e[0x26];
-    std::uint8_t flag_244;
+    void* vtable;                    // +0x00
+    void* refobj_8;                  // +0x08
+    std::uint32_t handle_lo;         // +0x10
+    std::uint32_t handle_hi;         // +0x14
+    std::uint8_t pad0x18[0x10];      // +0x18..0x27
+    std::uint8_t field_28;           // +0x28
+    std::uint8_t pad0x29[0x187];     // +0x29..0x1AF
+    void* resource_ptr_1b0;          // +0x1B0
+    void* refobj_1b8;                // +0x1B8
+    void* resource_ptr_1c0;          // +0x1C0
+    void* refobj_1c8;                // +0x1C8
+    std::uint32_t index_1d0;         // +0x1D0
+    std::uint8_t flag_1d4;           // +0x1D4
+    std::uint8_t pad0x1d5[0x23];     // +0x1D5..0x1F7
+    std::uint16_t word_1f8;          // +0x1F8
+    std::uint8_t pad0x1fa[0x22];     // +0x1FA..0x21B
+    std::uint16_t word_21c;          // +0x21C
+    std::uint8_t pad0x21e[0x26];     // +0x21E..0x243
+    std::uint8_t flag_244;           // +0x244
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_rdx {
-    std::uint64_t field_0[2];
-    std::uint64_t field_10[2];
-    std::uint64_t field_20[2];
-    std::uint64_t field_30[2];
-    std::uint64_t field_40[2];
+    std::uint64_t field_0[2];        // +0x00..0x0F
+    std::uint64_t field_10[2];       // +0x10..0x1F
+    std::uint64_t field_20[2];       // +0x20..0x2F
+    std::uint64_t field_30[2];       // +0x30..0x3F
+    std::uint64_t field_40[2];       // +0x40..0x4F
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_refobj {
-    void* vtable;
-    std::uint32_t refcount;
-    std::uint32_t weakcount;
+    void* vtable;                    // +0x00
+    std::uint32_t refcount;          // +0x08
+    std::uint32_t weakcount;         // +0x0C
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_r14 {
-    void* ptr_a;
-    void* ptr_b;
-    std::uint8_t pad0x10[0x18];
-    std::uint8_t type;
+    void* ptr_a;                     // +0x00
+    void* ptr_b;                     // +0x08
+    std::uint8_t pad0x10[0x18];      // +0x10..0x27
+    std::uint8_t type;               // +0x28
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_resource {
-    void* vtable;
-    void* field_8;
-    std::uint16_t word_10;
-    std::uint8_t pad0x12[0x6];
-    void* ptr_18;
+    void* vtable;                    // +0x00
+    void* field_8;                   // +0x08
+    std::uint16_t word_10;           // +0x10
+    std::uint8_t pad0x12[0x6];       // +0x12..0x17
+    void* ptr_18;                    // +0x18
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct sub_4de9fa0_rdi {
-    void* vtable;
-    void* refobj_8;
-    void* field_10;
-    std::uint8_t pad0x18[0x10];
-    std::uint8_t type;
+    void* vtable;                    // +0x00
+    void* refobj_8;                  // +0x08
+    std::uint8_t field_10;           // +0x10
+    std::uint8_t pad0x11[0x17];      // +0x11..0x27
+    std::uint8_t type;               // +0x28
 };
 #pragma pack(pop)
 

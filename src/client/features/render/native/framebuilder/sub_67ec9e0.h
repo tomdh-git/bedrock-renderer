@@ -3,6 +3,8 @@
 // BgfxFrameBuilder destructor (slot 0)
 
 
+struct Sub34d640Node;
+
 namespace native {
 
 // Layout constants (offsets from BgfxFrameBuilder* this)
@@ -219,27 +221,35 @@ static_assert(offsetof(BgfxFrameBuilder_sub_67ec9e0_probe, f8E8) == 0x08E8, "f8E
 static_assert(offsetof(BgfxFrameBuilder_sub_67ec9e0_probe, f8F8) == 0x08F8, "f8F8 offset");
 static_assert(offsetof(BgfxFrameBuilder_sub_67ec9e0_probe, f900) == 0x0900, "f900 offset");
 
-// Forward declarations for in-set callees (14) + sub_e935700 + sub_9e61c0
-void sub_66182d0(void* a0);
-void sub_56b8180(void* a0);
-void sub_53dc590(void* a0);
-void sub_6754750(void* a0);
-void sub_34d640(void* a0);
-void sub_67bfc10(void* a0);
-void sub_67bfe80(void* a0);
-void sub_c2aa180(void* a0);
-void sub_67577c0(void* a0);
-void sub_c25c190(void* a0);
-void sub_6754880(void* a0);
-void sub_1d3b70(void* a0);
-void sub_c26ab80(void* a0);
-void sub_6698610(void* a0);
+// Callee declarations, exact namespaces and x64 signatures taken from the
+// helper headers (which cannot all be included together: three of them define
+// different structs named native::helpers::BgfxFrameBuilder).
+} // namespace native
 
-// sub_e935700: true signature from helpers/sub_e935700.h
-void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);
+namespace native::helpers {
+struct BgfxFrameBuilder;
+struct FrameBuilder;
+struct sub_c2aa180_state;
+struct sub_6754880_state;
 
-// sub_9e61c0: direct call per precedent (framebuilder/sub_66232b0_c00.h)
-void sub_9e61c0(void* a0);
+uintptr_t sub_56b8180(void* self);                         // 0x56B8180
+void      sub_53dc590(void* self);                         // 0x53DC590
+uintptr_t sub_6754750(void* self);                         // 0x6754750
+uintptr_t sub_67bfc10(BgfxFrameBuilder* self);             // 0x67BFC10
+uintptr_t sub_67bfe80(FrameBuilder* self);                 // 0x67BFE80
+void      sub_c2aa180(sub_c2aa180_state* self);            // 0xC2AA180
+uintptr_t sub_67577c0(void* self);                         // 0x67577C0
+uintptr_t sub_c25c190(BgfxFrameBuilder* self);             // 0xC25C190
+uintptr_t sub_6754880(sub_6754880_state* self);            // 0x6754880
+void      sub_1d3b70(void* self);                          // 0x1D3B70
+uintptr_t sub_c26ab80(void* self);                         // 0xC26AB80
+uintptr_t sub_6698610(void* self);                         // 0x6698610
+} // namespace native::helpers
+
+namespace native {
+void sub_66182d0(void* a0);                                // 0x66182D0
+void sub_34d640(Sub34d640Node* node);                      // 0x34D640
+void sub_e935700(std::uint64_t rcx, std::uint64_t rdx);    // 0xE935700 (MSVC free)
 
 // Signature
 void* sub_67ec9e0(void* a0, std::uint32_t a1);

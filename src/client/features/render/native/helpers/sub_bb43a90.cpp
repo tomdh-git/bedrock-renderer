@@ -120,7 +120,8 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
     struct alignas(16) stack_frame {
         std::uint8_t scratch[0x50];
         sub_bb43a90_state state;
-    } frame;
+    };
+    stack_frame frame;
     sub_bb43a90_state& st = frame.state;
     std::uint8_t* const temp_state = reinterpret_cast<std::uint8_t*>(&st) - 0x50;
     st.f_e8 = reinterpret_cast<uintptr_t>(self);
@@ -336,7 +337,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
     void* allocator_vtable = nullptr;
     void* allocator_fn = nullptr;
 
-    // 0xbb43a90..0xbb43b35: basic block 0 (prologue, all state initialized above)
+    // 0xbb43a90..0xbb43b35: basic block 0 (epoch check 0x12ADE6D8)
     L_0xbb43a90:;
     {
         const std::uint32_t eax = gameData<std::uint32_t>(0x12ADE6D8);
@@ -389,7 +390,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
         rsi = rsi_local;
         r14 = reinterpret_cast<void*>(gameData<std::uintptr_t>(0x12ADE6F0));
         st.f238 = 0;
-        allocator = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8));
+        allocator = reinterpret_cast<void*>(gameData<uintptr_t>(0x1233E1A8));
         allocator_vtable = *reinterpret_cast<void**>(allocator);
         allocator_fn = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(allocator_vtable) + 8);
@@ -414,7 +415,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0xA8) = r14;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0xB0) = 3;
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x310) = 0;
-        allocator = reinterpret_cast<void*>(*reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8));
+        allocator = reinterpret_cast<void*>(gameData<uintptr_t>(0x1233E1A8));
         allocator_vtable = *reinterpret_cast<void**>(allocator);
         allocator_fn = *reinterpret_cast<void**>(
             reinterpret_cast<std::uint8_t*>(allocator_vtable) + 8);
@@ -935,7 +936,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
         rax30 = *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x40);
         *reinterpret_cast<void**>(reinterpret_cast<std::uint8_t*>(&st) + 0x1D0) = rax30;
         rcx18 = reinterpret_cast<std::uint8_t*>(reinterpret_cast<void*>(
-            *reinterpret_cast<uintptr_t*>(imageBase() + 0x1233E1A8)));
+            gameData<uintptr_t>(0x1233E1A8)));
         allocator = reinterpret_cast<void*>(rcx18);
         allocator_vtable = *reinterpret_cast<void**>(allocator);
         allocator_fn = *reinterpret_cast<void**>(
@@ -1084,7 +1085,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
         rcx30 = r13_3;
         rdx22 = r9;
         r8p = reinterpret_cast<std::uint8_t*>(reinterpret_cast<uintptr_t>(r12_4));
-        sub_eec6de0(rcx30, rdx22, reinterpret_cast<uintptr_t>(r12_4));
+        native::sub_eec6de0(rcx30, rdx22, reinterpret_cast<uintptr_t>(r12_4));
         *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(r13_3) +
             reinterpret_cast<uintptr_t>(r12_4)) = 0;
 
@@ -1458,7 +1459,7 @@ void* __fastcall sub_bb43a90(void* self, void* rdx_arg, std::uint16_t r8_arg, st
         *reinterpret_cast<std::uint64_t*>(reinterpret_cast<std::uint8_t*>(&st) + 0x20) = 0;
         {
             using FnF9A8C78 = void* (*)(void*, std::uint64_t, std::uint64_t, std::uint64_t);
-            reinterpret_cast<FnF9A8C78>(*reinterpret_cast<uintptr_t*>(imageBase() + 0xF9A8C78))(nullptr, 0, 0, 0);
+            gameData<FnF9A8C78>(0xF9A8C78)(nullptr, 0, 0, 0);
         }
         goto L_0xbb449dd;
 

@@ -1,0 +1,3 @@
+## NEXT
+step 3: disassemble loop 0xbc57cd7..0xbc58a85 + error region 0xbc59cc3..0xbc5a28f; read c00 seams; then assemble one-function sub_bc57460.cpp
+step 2 done: re-read brief/spec/dossier/chunks; liftcheck OK, gate FAIL only hollow scaffold in sub_bc57460.cpp (LIFT-BODY + static_assert(true)); all 4 chunk cpps + chunk_c01 pass cppsyntax. chunk_c01.cpp is comment-only stub with useful #if 0 listing of error blocks (ret 0xbc59cc2; alloc-fail blocks BC59CC3/CE9/CF9/D07/D18; hash FNV block BC59D26 jumping back to BC575B7/761A/7676/76FF via BC5A062/10E/1C1 tails; BC59F80 75720/75740). c01.cpp error labels dangling; c02.cpp comment-only.
