@@ -27,5 +27,5 @@ namespace boundary {
     void sub_9d6d0(void* dst, void* len, const void* name);  // 0x9D6D0 stl std::string ctor (boundary)
 }
 
-static inline void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s);
+void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s);
 } } // namespace

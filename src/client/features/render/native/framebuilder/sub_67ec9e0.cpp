@@ -58,16 +58,17 @@ inline void release_shared(void* p) {
 }
 
 // MSVC large-block free: allocation sizes >= 0x1000 carry the allocation
-// header pointer at p-8; the header must be at least 0x20 bytes before the
-// user block. The size argument is the allocation size, so the exe passes
-// size+0x27 to the free routine.
+// header pointer at p-8. The check passes only when (p-8)-header < 0x20;
+// otherwise it goes to the invalid-parameter handler (cmp 0x20; jae).
+// The size argument is the allocation size, so the exe passes size+0x27
+// to the free routine.
 inline void free_block(void* p, std::uint64_t size) {
     if (size < 0x1000) {
         native::sub_e935700(static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(p)), size);
         return;
     }
     std::uint64_t header = *reinterpret_cast<std::uint64_t*>(static_cast<char*>(p) - 8);
-    if (reinterpret_cast<uintptr_t>(static_cast<char*>(p) - 8) - header < 0x20)
+    if (reinterpret_cast<uintptr_t>(static_cast<char*>(p) - 8) - header >= 0x20)
         invalid_parameter();
     native::sub_e935700(header, size + 0x27);
 }
@@ -137,10 +138,12 @@ void* sub_67ec9e0(void* a0, std::uint32_t flags) {
         native::sub_e935700(static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(child)), 0x2B8);
     }
 
-    // 0x67eccc6..0x67eccee: sub_6754750(this+0x6B8); free(*(this+0x6B8), 0x10)
+    // 0x67eccc6..0x67eccee: sub_6754750(this+0x6B8); p = *(this+0x6B8);
+    // *(this+0x6B8) = 0; free(p, 0x10)
     native::helpers::sub_6754750(&self->f6B8);
-    native::sub_e935700(static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(self->f6B8)), 0x10);
+    void* p6B8 = self->f6B8;
     self->f6B8 = nullptr;
+    native::sub_e935700(static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(p6B8)), 0x10);
 
     // 0x67eccee..0x67ecd16: o = *(this+0x6A8); sub_34d640(*(o+8));
     // free(*(this+0x6A8), 0x30)

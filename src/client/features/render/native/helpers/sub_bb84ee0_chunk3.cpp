@@ -116,14 +116,12 @@ void sub_e86b370(void* rcx, void* rdx, void* r8);  // 0xE86B370 lift set
 void sub_6760450(void* rcx, void* rdx);            // 0x6760450 lift set
 void sub_bcaba00(void* rcx, void* rdx, void* r8, void* r9);  // 0xBCABA00 lift set
 
-// --- Registry entry for this chunk -------------------------------------------
-LIFT_FN(sub_bb84ee0_chunk3, "sub_bb84ee0 chunk 0xbb87680..0xbb88a1d", 0xBB84EE0,
-        chunk_bb84ee0_c03, nullptr);
+// The registry entry for 0xbb84ee0 lives in sub_bb84ee0.cpp (assembled file).
 
 // ===========================================================================
 // Step function for chunk 3/5: 0xbb87680..0xbb88a1d
 // ===========================================================================
-static inline void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s) {
+void chunk_bb84ee0_c03(ChunkState_bb84ee0_c03& s) {
     // Register mirrors from state struct
     uint64_t rax = s.rax;
     uint64_t rbx = s.rbx;

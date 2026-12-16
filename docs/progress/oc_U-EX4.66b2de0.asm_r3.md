@@ -1,0 +1,3 @@
+## NEXT
+step 3: rewrite merged .cpp body with unified top locals; inline chunk bodies from c01.cpp, chunk2.cpp, c02.cpp, c03.cpp, chunk6.cpp adapted (state refs->locals, leave/_out->goto loc_<addr>); write chunk5 0x66b6b4c..0x66b731a fresh from disassembly (c04.cpp empty); fix static_asserts, dup label; then cppsyntax + liftcheck iterate; then dossier remove Chunk state sections, Reversed source complete; then DONE.
+Baseline: r2 note read; main .cpp placeholder chunks 2-6 in current file are WRONG (fabricated args), must replace with real chunk bodies. Header sub_66b2de0.h defines 9-arg signature.

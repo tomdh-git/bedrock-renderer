@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
 
 namespace native::helpers {
 
@@ -114,6 +116,6 @@ static_assert(offsetof(sub_4de9fa0_rdi, field_10) == 0x10, "sub_4de9fa0 rdi+0x10
 static_assert(offsetof(sub_4de9fa0_rdi, type) == 0x28, "sub_4de9fa0 rdi+0x28");
 static_assert(sizeof(sub_4de9fa0_rdi) >= 0x29, "sub_4de9fa0 rdi sizeof");
 
-uintptr_t sub_4de9fa0(void* a0, void* a1);
+std::uintptr_t sub_4de9fa0(void* a0, void* a1);
 
 } // namespace native::helpers

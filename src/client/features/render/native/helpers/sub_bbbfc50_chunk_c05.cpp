@@ -112,6 +112,17 @@ void sub_bbbfc50_chunk_c05_step(SubBbbfc50ChunkC05State* s) {
 
     if (s->startRva == kEntryC05Alloc) goto L_0xbbc4702;
     if (s->startRva == kEntryC05Alloc2) goto L_0xbbc4720;
+    if (s->startRva == 0xBBC4CC0) goto L_0xbbc4cbf; // assembled-driver self entry (je from 0xBBC4CC0 test; 4CBF block is the fallthrough)
+    if (s->startRva == 0xBBC4DA6) goto L_0xbbc4da6; // assembled-driver self entry
+    if (s->startRva == 0xBBC5180) goto L_0xbbc5180; // assembled-driver entry from c06 free tail
+    if (s->startRva == 0xBBC5514) goto L_0xbbc5514; // assembled-driver self entry
+    if (s->startRva == 0xBBC55FB) goto L_0xbbc55fb; // assembled-driver entry from c06 cold free
+    if (s->startRva == 0xBBC572F) goto L_0xbbc572f; // assembled-driver entry from c06 cold free
+    if (s->startRva == 0xBBC59EC) goto L_0xbbc59ec; // assembled-driver entry from c06 cold free
+    if (s->startRva == 0xBBC5B3D) goto L_0xbbc5b3d; // assembled-driver entry from c06
+    if (s->startRva == 0xBBC5B68) goto L_0xbbc5b68; // assembled-driver entry from c06
+    if (s->startRva == 0xBBC5C8C) goto L_0xbbc5c8c; // assembled-driver entry from c06
+    if (s->startRva == 0xBBC5C9B) goto L_0xbbc5c9b; // assembled-driver entry from c06
 
 L_0xbbc4670:
     {
@@ -455,6 +466,7 @@ L_0xbbc4720:
         }
     }
     // 0xbbc4da6..0xbbc4e3a
+L_0xbbc4da6:
     {
         std::uint64_t rax; rax = *reinterpret_cast<std::uint64_t*>(s->rsi + 0x50);
         std::uint64_t rcx; rcx = s->rbp + 0x9A8;

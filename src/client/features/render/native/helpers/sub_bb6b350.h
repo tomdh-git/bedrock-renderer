@@ -1,7 +1,11 @@
 #pragma once
 
+// Layout constants, state and signature for the unified lift of sub_bb6b350 (0xbb6b350, size 0x512a).
+#include <cstddef>
+#include <cstdint>
+#include <immintrin.h>
+#include <intrin.h>
 
-// Layout constants for sub_bb6b350 frame offsets
 namespace sub_bb6b350_layout {
     // XMM save area (prologue)
     static constexpr uint64_t Off_XMM6_Save  = 0x10C0;
@@ -368,10 +372,40 @@ namespace sub_bb6b350_layout {
     static constexpr uint64_t Data_6573616850676E69 = 0x6573616850676E69;
 } // namespace sub_bb6b350_layout
 
-// Frame access macro: RBP+off -> frame[off + 0x50]
-#define FR(off, state) (state->frame[(int64_t)(off) + 0x50])
+// Unified register/frame state shared by all four chunk bodies.
+struct Sub_bb6b350_State {
+    std::uint64_t rax = 0, rbx = 0, rcx = 0, rdx = 0, rsi = 0, rdi = 0, rbp = 0;
+    std::uint64_t r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;
+    __m128 xmm0 = _mm_setzero_ps(), xmm1 = _mm_setzero_ps(), xmm2 = _mm_setzero_ps(), xmm3 = _mm_setzero_ps();
+    __m128 xmm4 = _mm_setzero_ps(), xmm5 = _mm_setzero_ps();
+    __m128 xmm6 = _mm_setzero_ps(), xmm7 = _mm_setzero_ps(), xmm8 = _mm_setzero_ps(), xmm9 = _mm_setzero_ps();
+    __m128 xmm10 = _mm_setzero_ps(), xmm11 = _mm_setzero_ps(), xmm12 = _mm_setzero_ps(), xmm13 = _mm_setzero_ps();
+    __m128 xmm14 = _mm_setzero_ps(), xmm15 = _mm_setzero_ps();
+    std::uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, edi = 0, esi = 0;
+    std::uint16_t ax = 0, bx = 0, cx = 0, dx = 0, di = 0, si = 0;
+    std::uint8_t al = 0, bl = 0, cl = 0, dl = 0, dil = 0, sil = 0;
+    std::uint64_t imageBase = 0;
+    std::uint8_t frame[0x1300] = {};
+    std::uint64_t next_rip = 0;
+};
 
-// Forward declarations for lift-set callees
+// Layout assertions
+static_assert(offsetof(Sub_bb6b350_State, rax) == 0x000, "rax");
+static_assert(offsetof(Sub_bb6b350_State, rbp) == 0x030, "rbp");
+static_assert(offsetof(Sub_bb6b350_State, r15) == 0x070, "r15");
+static_assert(offsetof(Sub_bb6b350_State, xmm0) == 0x080, "xmm0");
+static_assert(offsetof(Sub_bb6b350_State, xmm6) == 0x0E0, "xmm6");
+static_assert(offsetof(Sub_bb6b350_State, xmm15) == 0x170, "xmm15");
+static_assert(offsetof(Sub_bb6b350_State, eax) == 0x180, "eax");
+static_assert(offsetof(Sub_bb6b350_State, ax) == 0x198, "ax");
+static_assert(offsetof(Sub_bb6b350_State, al) == 0x1A4, "al");
+static_assert(offsetof(Sub_bb6b350_State, imageBase) == 0x1B0, "imageBase");
+static_assert(offsetof(Sub_bb6b350_State, frame) == 0x1B8, "frame");
+static_assert(offsetof(Sub_bb6b350_State, next_rip) == 0x14B8, "next_rip");
+static_assert(sizeof(Sub_bb6b350_State) == 0x14C0, "sizeof");
+static_assert(0x1248 - 0x11D0 + 8 == 0x80, "stack argument span");
+
+// Lift-set callee declarations (exact x64 signatures as called)
 extern "C" void sub_567c8b0(void* rcx, void* rdx, void* r8, void* r9);    // 0x567C8B0
 extern "C" void sub_5698290(void* rcx, void* rdx, void* r8, void* r9);    // 0x5698290
 extern "C" void sub_56a8550(void* rcx, void* rdx, void* r8, void* r9);    // 0x56A8550
@@ -403,128 +437,29 @@ extern "C" void sub_9bc830(uint32_t ecx);                                  // 0x
 extern "C" void sub_655cea0(void* rcx);                                    // 0x655CEA0
 extern "C" void sub_e9e7970(void);                                         // 0xE9E7970
 
-// Boundary-class callees (wrappers defined in .cpp)
-class Boundary;
-
-// State struct for the full function
-struct Sub_bb6b350_State {
-    // General-purpose registers
-    std::uint64_t rax = 0;
-    std::uint64_t rbx = 0;
-    std::uint64_t rcx = 0;
-    std::uint64_t rdx = 0;
-    std::uint64_t rsi = 0;
-    std::uint64_t rdi = 0;
-    std::uint64_t rbp = 0;
-    std::uint64_t r8  = 0;
-    std::uint64_t r9  = 0;
-    std::uint64_t r10 = 0;
-    std::uint64_t r11 = 0;
-    std::uint64_t r12 = 0;
-    std::uint64_t r13 = 0;
-    std::uint64_t r14 = 0;
-    std::uint64_t r15 = 0;
-
-    // XMM6-XMM15 saved in prologue
-    __m128 xmm6  = {};
-    __m128 xmm7  = {};
-    __m128 xmm8  = {};
-    __m128 xmm9  = {};
-    __m128 xmm10 = {};
-    __m128 xmm11 = {};
-    __m128 xmm12 = {};
-    __m128 xmm13 = {};
-    __m128 xmm14 = {};
-    __m128 xmm15 = {};
-
-    // 32-bit register views
-    std::uint32_t eax = 0;
-    std::uint32_t ebx = 0;
-    std::uint32_t ecx = 0;
-    std::uint32_t edx = 0;
-    std::uint32_t edi = 0;
-    std::uint32_t esi = 0;
-
-    // 16-bit register views
-    std::uint16_t ax  = 0;
-    std::uint16_t bx  = 0;
-    std::uint16_t cx  = 0;
-    std::uint16_t dx  = 0;
-    std::uint16_t di  = 0;
-    std::uint16_t si  = 0;
-
-    // 8-bit register views
-    std::uint8_t al = 0;
-    std::uint8_t bl = 0;
-    std::uint8_t cl = 0;
-    std::uint8_t dl = 0;
-    std::uint8_t dil = 0;
-    std::uint8_t sil = 0;
-
-    // Flat frame buffer covering [RBP-0x50 .. RBP+0x1210] (bias = 0x50)
-    std::uint8_t frame[0x1300] = {};
-
-    // Next RIP for chunk transitions (0 = fall through)
-    std::uint64_t next_rip = 0;
-};
-
-// Layout assertions
-static_assert(offsetof(Sub_bb6b350_State, rax) == 0x000, "rax offset");
-static_assert(offsetof(Sub_bb6b350_State, rbx) == 0x008, "rbx offset");
-static_assert(offsetof(Sub_bb6b350_State, rcx) == 0x010, "rcx offset");
-static_assert(offsetof(Sub_bb6b350_State, rdx) == 0x018, "rdx offset");
-static_assert(offsetof(Sub_bb6b350_State, rsi) == 0x020, "rsi offset");
-static_assert(offsetof(Sub_bb6b350_State, rdi) == 0x028, "rdi offset");
-static_assert(offsetof(Sub_bb6b350_State, rbp) == 0x030, "rbp offset");
-static_assert(offsetof(Sub_bb6b350_State, r8)  == 0x038, "r8 offset");
-static_assert(offsetof(Sub_bb6b350_State, r9)  == 0x040, "r9 offset");
-static_assert(offsetof(Sub_bb6b350_State, r10) == 0x048, "r10 offset");
-static_assert(offsetof(Sub_bb6b350_State, r11) == 0x050, "r11 offset");
-static_assert(offsetof(Sub_bb6b350_State, r12) == 0x058, "r12 offset");
-static_assert(offsetof(Sub_bb6b350_State, r13) == 0x060, "r13 offset");
-static_assert(offsetof(Sub_bb6b350_State, r14) == 0x068, "r14 offset");
-static_assert(offsetof(Sub_bb6b350_State, r15) == 0x070, "r15 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm6)  == 0x080, "xmm6 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm7)  == 0x090, "xmm7 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm8)  == 0x0A0, "xmm8 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm9)  == 0x0B0, "xmm9 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm10) == 0x0C0, "xmm10 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm11) == 0x0D0, "xmm11 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm12) == 0x0E0, "xmm12 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm13) == 0x0F0, "xmm13 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm14) == 0x100, "xmm14 offset");
-static_assert(offsetof(Sub_bb6b350_State, xmm15) == 0x110, "xmm15 offset");
-static_assert(offsetof(Sub_bb6b350_State, eax) == 0x120, "eax offset");
-static_assert(offsetof(Sub_bb6b350_State, ebx) == 0x124, "ebx offset");
-static_assert(offsetof(Sub_bb6b350_State, ecx) == 0x128, "ecx offset");
-static_assert(offsetof(Sub_bb6b350_State, edx) == 0x12C, "edx offset");
-static_assert(offsetof(Sub_bb6b350_State, edi) == 0x130, "edi offset");
-static_assert(offsetof(Sub_bb6b350_State, esi) == 0x134, "esi offset");
-static_assert(offsetof(Sub_bb6b350_State, ax)  == 0x138, "ax offset");
-static_assert(offsetof(Sub_bb6b350_State, bx)  == 0x13A, "bx offset");
-static_assert(offsetof(Sub_bb6b350_State, cx)  == 0x13C, "cx offset");
-static_assert(offsetof(Sub_bb6b350_State, dx)  == 0x13E, "dx offset");
-static_assert(offsetof(Sub_bb6b350_State, di)  == 0x140, "di offset");
-static_assert(offsetof(Sub_bb6b350_State, si)  == 0x142, "si offset");
-static_assert(offsetof(Sub_bb6b350_State, al)  == 0x144, "al offset");
-static_assert(offsetof(Sub_bb6b350_State, bl)  == 0x145, "bl offset");
-static_assert(offsetof(Sub_bb6b350_State, cl)  == 0x146, "cl offset");
-static_assert(offsetof(Sub_bb6b350_State, dl)  == 0x147, "dl offset");
-static_assert(offsetof(Sub_bb6b350_State, dil) == 0x148, "dil offset");
-static_assert(offsetof(Sub_bb6b350_State, sil) == 0x149, "sil offset");
-static_assert(offsetof(Sub_bb6b350_State, frame) == 0x150, "frame offset");
-static_assert(offsetof(Sub_bb6b350_State, next_rip) == 0x150 + 0x1300, "next_rip offset");
-static_assert(sizeof(Sub_bb6b350_State) == 0x150 + 0x1300 + 8, "state size");
-
-// Function signature matching the original
-extern "C" void sub_bb6b350(
-    void* rcx,        // this
-    void* rdx,        // arg1
-    void* r8,         // arg2
-    void* r9          // arg3
+// Exact signature: 4 register arguments plus 16 stack arguments
+// (stack slots [rbp+0x11D0]..[rbp+0x1248] are read by the body).
+extern "C" std::uint64_t sub_bb6b350(
+    std::uint64_t rcx, std::uint64_t rdx, std::uint64_t r8, std::uint64_t r9,
+    std::uint64_t arg5,
+    std::uint64_t arg6,
+    std::uint64_t arg7,
+    std::uint64_t arg8,
+    std::uint64_t arg9,
+    std::uint64_t arg10,
+    std::uint64_t arg11,
+    std::uint64_t arg12,
+    std::uint64_t arg13,
+    std::uint64_t arg14,
+    std::uint64_t arg15,
+    std::uint64_t arg16,
+    std::uint64_t arg17,
+    std::uint64_t arg18,
+    std::uint64_t arg19,
+    std::uint64_t arg20
 );
 
-// LIFT_FN registry entry
-#define LIFT_FN_SUB_BB6B350
-
+namespace native::helpers {
+// Frame slot access: FR(off) is the address of frame slot [rbp+off].
 } // namespace native::helpers
+

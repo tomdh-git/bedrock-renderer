@@ -85,17 +85,17 @@ std::uint64_t sub_bc5ded0(void* a0, void* a1, SubBc5dc40Element* a2) {
     if (end == cap) goto full;
 
     // 0xbc5df34..0xbc5df5a: not-full path - append source element, advance end, ret = 0 [V]
-    // 0xbc5df34  lea rax,[rbp-0x18]             rax = &source.f38
+    // 0xbc5df34  lea rax,[rbp-0x18]             rax = &source.f38 (later zeroed)
     // 0xbc5df38  movups xmm0,[rbp-0x50]         copy source.f0[0..1] (16 bytes) -> elem->f0
     // 0xbc5df3c  movups [rdx],xmm0
     // 0xbc5df3f  mov [rdx+0x10],r14             elem->f10 = r14
     // 0xbc5df43  mov byte ptr [rdx+0x30],6      elem->f30 = 6
     // 0xbc5df47  mov r8,[rax]                   r8 = source.f38
     // 0xbc5df4a  mov [rdx+0x38],r8              elem->f38 = source.f38
-    // 0xbc5df4e  movzx eax,byte ptr [rax+8]     al = source.f40
+    // 0xbc5df4e  movzx eax,byte ptr [rax+8]     al = source.f40 = 0; rax = 0 (upper 32 bits zeroed)
     // 0xbc5df52  mov [rdx+0x40],al              elem->f40 = source.f40
     // 0xbc5df55  add qword ptr [rcx+0x10],0x48  header->f10 += 0x48
-    // 0xbc5df5a  jmp short 0xBC5DF99            goto epilogue
+    // 0xbc5df5a  jmp short 0xBC5DF99            goto epilogue, rax = 0
     elem = end;
     std::memcpy(&elem->f0, &source.f0, 16);
     elem->f10 = r14;

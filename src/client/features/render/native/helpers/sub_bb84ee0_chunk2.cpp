@@ -741,7 +741,7 @@ inline void*& frame_ptr_qword(ChunkState_bb84ee0_c02& s, std::ptrdiff_t off) {
     return *reinterpret_cast<void**>(&s.frame[off]);
 }
 
-static inline void chunk_bb84ee0_c02(ChunkState_bb84ee0_c02& s) {
+void chunk_bb84ee0_c02(ChunkState_bb84ee0_c02& s) {
     // 0xbb86653..0xbb86676: Save xmm0/xmm1 from [rbp+0x2F0]/[rbp+0x300] to multiple slots
     // 0xbb86653  movaps xmm0,[rbp+0x2F0]
     // 0xbb8665a  movaps xmm1,[rbp+0x300]

@@ -10,7 +10,7 @@
 #if 0
 // Verbatim call and boundary quotes of the chunk (copied from rdis).
 // First and last instruction of the chunk range:
-0x66292b0  or [rdx+0xE0],dil
+0x66292b2  mov edx,0xE0
 0x662a9ec  jmp 0x6629941
 // Call sites:
 0x66292b7  call qword ptr [0xF99FFA0]
@@ -134,7 +134,7 @@ static inline uintptr_t sub_66232b0_c04_step(ChunkState_66232b0_c04& s) {
 
     // ---------------------------------------------------------------- entry block
     // 0x66292b0..0x66292c4
-    mem8(rdx + 0xE0) |= static_cast<uint8_t>(rdi);                        // 0x66292b0  or [rdx+0xE0],dil
+    mem8(rdx + 0xE0) |= static_cast<uint8_t>(rdi);                        // 0x66292b2  mov edx,0xE0
     reinterpret_cast<cfg_guard_fn>(rax)(reinterpret_cast<void*>(rcx),
                                         reinterpret_cast<void*>(rdx), nullptr, nullptr); // 0x66292b7  call qword ptr [0xF99FFA0]
     rbx = rax;                                                            // 0x66292be  mov rbx,rax

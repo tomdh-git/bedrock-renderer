@@ -1,137 +1,96 @@
 #pragma once
 
-
 namespace native::helpers {
 
-// Lift-set callees are declared by their own headers, included by the .cpp:
-//   sub_567c8b0 (native::passes, passes/sub_567c8b0.h)
-//   sub_e86b370 (helpers/sub_e86b370.h)
-//   sub_c4bba0  (helpers/sub_c4bba0.h)
-//   sub_5668ac0 (helpers/sub_5668ac0.h)
-
-// Forward declarations for outside callees (lift-classified, not yet lifted)
-void sub_bb8dbd0(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8, void* a9, void* a10, void* a11, void* a12, void* a13, void* a14, void* a15);
-void sub_e938cb0(void* tls_slot);
-void sub_e938d70(void* tls_slot);
-void sub_79580(void* str_obj, const char* cstr);
-void sub_9bc830(uint32_t size);
-void sub_73150(void* a0);
-void sub_e935700(void* ptr, uintptr_t size);
-
-// Global data addresses (accessed via native::imageBase() + rva at run time)
-inline void* tls_data_12adeef0() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEEF0); }
-inline void* tls_data_12adef00() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF00); }
-inline void* tls_data_12adef10() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF10); }
-inline void* tls_data_12adef20() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF20); }
-inline void* tls_data_12adef30() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF30); }
-inline void* tls_index_128767c8() { return reinterpret_cast<void*>(native::imageBase() + 0x128767C8); }
-inline void* global_12adeee0() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEEE0); }
-inline void* global_12adee30() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEE30); }
-inline void* global_12adef28() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF28); }
-inline void* global_128c1a58() { return reinterpret_cast<void*>(native::imageBase() + 0x128C1A58); }
-inline void* global_12adef18() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF18); }
-inline void* global_12adef08() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEF08); }
-inline void* global_12adeef8() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEEF8); }
-inline void* global_12adee60() { return reinterpret_cast<void*>(native::imageBase() + 0x12ADEE60); }
-inline void* global_1233e1a8() { return reinterpret_cast<void*>(native::imageBase() + 0x1233E1A8); }
-inline void* crt_free_thunk_f9a8c78() { return reinterpret_cast<void*>(native::imageBase() + 0xF9A8C78); }
-
-// String literals referenced in the function
-inline const char* str_deferred_indirect_specular() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5710A0); }
-inline const char* str_ular_shading_phase() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5C5F28); }
-inline const char* str_do_indirect_specular_shading_phase() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5C5F1A); }
-inline const char* str_color_metalness_subsurface() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5EA304); }
-inline const char* str_normal() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5A6305); }
-inline const char* str_emissive_ambient_linear_roughness() { return reinterpret_cast<const char*>(native::imageBase() + 0xF547D4B); }
-inline const char* str_scene_depth() { return reinterpret_cast<const char*>(native::imageBase() + 0xF5ADE70); }
-
-// Frame layout constants (observed offsets from RBP in the function)
-struct FrameLayout {
-    static constexpr std::uintptr_t kSavedXmm6 = 0x350;
-    static constexpr std::uintptr_t kCookie = 0x348;
-    static constexpr std::uintptr_t kArg5 = 0x3E0;   // a5 (6th arg) -> r12
-    static constexpr std::uintptr_t kArg6 = 0x3D8;   // a6 (7th arg) -> rbx
-    static constexpr std::uintptr_t kArg7 = 0x3E8;   // a7 (8th arg)
-    static constexpr std::uintptr_t kArg8 = 0x3F0;   // a8 (9th arg)
-    static constexpr std::uintptr_t kArg9 = 0x3F8;   // a9 (10th arg)
-    static constexpr std::uintptr_t kArg10 = 0x400;  // a10 (11th arg)
-    static constexpr std::uintptr_t kArg11 = 0x408;  // a11 (12th arg)
-    static constexpr std::uintptr_t kArg12 = 0x410;  // a12 (13th arg)
-    static constexpr std::uintptr_t kArg3_save = 0x3D0; // a3 (4th arg)
-
-    // String descriptor for "DeferredIndirectSpecular"
-    static constexpr std::uintptr_t kStrPtr = 0x248;
-    static constexpr std::uintptr_t kStrLen = 0x250;
-
-    // Output from sub_567c8b0
-    static constexpr std::uintptr_t kSub567c8b0Out = 0x2D0;
-
-    // Large data block copied from r12 (a6/rbx source)
-    static constexpr std::uintptr_t kDataBlock = 0x0;  // 0x130 bytes (0x0..0x12F)
-
-    // Shared ptr acquire/release temp
-    static constexpr std::uintptr_t kSharedPtrTemp = 0x300; // 16 bytes
-
-    // sub_c4bba0 I/O
-    static constexpr std::uintptr_t kC4bba0Out = 0x300; // reuses same area
-
-    // Parameter block for sub_bb8dbd0
-    static constexpr std::uintptr_t kParamBlock = 0x198; // 0x198..0x23F
-
-    // Allocation temp
-    static constexpr std::uintptr_t kAllocPtr = 0x2E0; // 16 bytes
-    static constexpr std::uintptr_t kAllocSize1 = 0x2F0;
-    static constexpr std::uintptr_t kAllocSize2 = 0x2F8;
-
-    // Cleanup flags
-    static constexpr std::uintptr_t kCleanupFlag = 0x340;
-    static constexpr std::uintptr_t kAllocBase = 0x300;
-    static constexpr std::uintptr_t kAllocEnd = 0x310;
-    static constexpr std::uintptr_t kStringObj = 0x2D8;
+// Frame slot offsets for sub_bb8ccb0 (rbp-relative; rbp = entry_rsp - 0x3A8).
+// Incoming stack arguments land at rbp+0x3D0 (a4) through rbp+0x410 (a12):
+//   a4=[rbp+0x3D0] a5=[rbp+0x3D8] a6=[rbp+0x3E0] a7=[rbp+0x3E8] a8=[rbp+0x3F0]
+//   a9=[rbp+0x3F8] a10=[rbp+0x400] a11=[rbp+0x408] a12=[rbp+0x410]
+struct sub_bb8ccb0_frame {
+    static constexpr std::uintptr_t kSavedXmm6  = 0x350;  // saved xmm6 slot (prologue/epilogue)
+    static constexpr std::uintptr_t kCookie     = 0x348;  // written 0xFFFFFFFFFFFFFFFE
+    static constexpr std::uintptr_t kA4         = 0x3D0;  // 5th arg slot
+    static constexpr std::uintptr_t kA5         = 0x3D8;  // 6th arg slot
+    static constexpr std::uintptr_t kA6         = 0x3E0;  // 7th arg slot
+    static constexpr std::uintptr_t kA7         = 0x3E8;  // 8th arg slot
+    static constexpr std::uintptr_t kA8         = 0x3F0;  // 9th arg slot
+    static constexpr std::uintptr_t kA9         = 0x3F8;  // 10th arg slot
+    static constexpr std::uintptr_t kA10        = 0x400;  // 11th arg slot
+    static constexpr std::uintptr_t kA11        = 0x408;  // 12th arg slot
+    static constexpr std::uintptr_t kA12        = 0x410;  // 13th arg slot
+    static constexpr std::uintptr_t kInit180    = 0x180;  // zeroed 16 bytes in guard-init path
+    static constexpr std::uintptr_t kParam198   = 0x198;  // helper record 1 base
+    static constexpr std::uintptr_t kParam1C0   = 0x1C0;  // helper record 2 base
+    static constexpr std::uintptr_t kParam1E8   = 0x1E8;  // helper record 3 base
+    static constexpr std::uintptr_t kParam210   = 0x210;  // helper record 4 base
+    static constexpr std::uintptr_t kStr238     = 0x238;  // string view used by sub_5668ac0
+    static constexpr std::uintptr_t kStrPtr     = 0x248;  // string object: data pointer at +0x00
+    static constexpr std::uintptr_t kStrLen     = 0x250;  // string object: length at +0x10 (len field read at 0x258 from this base: 0x248+0x10)
+    static constexpr std::uintptr_t kStrLenF    = 0x258;  // [rbp+0x258] length qword read by hash handlers
+    static constexpr std::uintptr_t kStrCap     = 0x260;  // [rbp+0x260] capacity qword (SSO threshold 0x10)
+    static constexpr std::uintptr_t kSave2C8    = 0x2C8;  // saved [a1+0x518] pointer
+    static constexpr std::uintptr_t kOut2D0     = 0x2D0;  // sub_567c8b0 output pair {ptr, ctrl} at +0x2D0/+0x2D8
+    static constexpr std::uintptr_t kCtrl2D8    = 0x2D8;  // control pointer released at the end
+    static constexpr std::uintptr_t kAlloc2E0   = 0x2E0;  // allocated string-object pointer field
+    static constexpr std::uintptr_t kAllocLen   = 0x2F0;  // length field set to 0x1E
+    static constexpr std::uintptr_t kAllocCap   = 0x2F8;  // capacity field set to 0x1F
+    static constexpr std::uintptr_t kShared300  = 0x300;  // shared pair / sub_c4bba0 out / cleanup block base
+    static constexpr std::uintptr_t kShared310  = 0x310;  // cleanup end pointer (size = [0x310]-[0x300])
+    static constexpr std::uintptr_t kCleanupFlag = 0x340; // byte: 1 enables the first cleanup free
+    static constexpr std::uintptr_t kFrameSize  = 0x498;  // total buffer: fp prefix 0x80 + through a12 at fp+0x410
 };
 
-static_assert(FrameLayout::kSavedXmm6 == 0x350, "FrameLayout kSavedXmm6");
-static_assert(FrameLayout::kCookie == 0x348, "FrameLayout kCookie");
-static_assert(FrameLayout::kArg5 == 0x3E0, "FrameLayout kArg5");
-static_assert(FrameLayout::kArg6 == 0x3D8, "FrameLayout kArg6");
-static_assert(FrameLayout::kArg7 == 0x3E8, "FrameLayout kArg7");
-static_assert(FrameLayout::kArg8 == 0x3F0, "FrameLayout kArg8");
-static_assert(FrameLayout::kArg9 == 0x3F8, "FrameLayout kArg9");
-static_assert(FrameLayout::kArg10 == 0x400, "FrameLayout kArg10");
-static_assert(FrameLayout::kArg11 == 0x408, "FrameLayout kArg11");
-static_assert(FrameLayout::kArg12 == 0x410, "FrameLayout kArg12");
-static_assert(FrameLayout::kArg3_save == 0x3D0, "FrameLayout kArg3_save");
-static_assert(FrameLayout::kStrPtr == 0x248, "FrameLayout kStrPtr");
-static_assert(FrameLayout::kStrLen == 0x250, "FrameLayout kStrLen");
-static_assert(FrameLayout::kSub567c8b0Out == 0x2D0, "FrameLayout kSub567c8b0Out");
-static_assert(FrameLayout::kDataBlock == 0x0, "FrameLayout kDataBlock");
-static_assert(FrameLayout::kSharedPtrTemp == 0x300, "FrameLayout kSharedPtrTemp");
-static_assert(FrameLayout::kC4bba0Out == 0x300, "FrameLayout kC4bba0Out");
-static_assert(FrameLayout::kParamBlock == 0x198, "FrameLayout kParamBlock");
-static_assert(FrameLayout::kAllocPtr == 0x2E0, "FrameLayout kAllocPtr");
-static_assert(FrameLayout::kAllocSize1 == 0x2F0, "FrameLayout kAllocSize1");
-static_assert(FrameLayout::kAllocSize2 == 0x2F8, "FrameLayout kAllocSize2");
-static_assert(FrameLayout::kCleanupFlag == 0x340, "FrameLayout kCleanupFlag");
-static_assert(FrameLayout::kAllocBase == 0x300, "FrameLayout kAllocBase");
-static_assert(FrameLayout::kAllocEnd == 0x310, "FrameLayout kAllocEnd");
-static_assert(FrameLayout::kStringObj == 0x2D8, "FrameLayout kStringObj");
+static_assert(sub_bb8ccb0_frame::kSavedXmm6 == 0x350, "sub_bb8ccb0 frame saved xmm6 slot");
+static_assert(sub_bb8ccb0_frame::kCookie == 0x348, "sub_bb8ccb0 frame cookie slot");
+static_assert(sub_bb8ccb0_frame::kA4 == 0x3D0, "sub_bb8ccb0 frame a4 slot");
+static_assert(sub_bb8ccb0_frame::kA5 == 0x3D8, "sub_bb8ccb0 frame a5 slot");
+static_assert(sub_bb8ccb0_frame::kA6 == 0x3E0, "sub_bb8ccb0 frame a6 slot");
+static_assert(sub_bb8ccb0_frame::kA7 == 0x3E8, "sub_bb8ccb0 frame a7 slot");
+static_assert(sub_bb8ccb0_frame::kA8 == 0x3F0, "sub_bb8ccb0 frame a8 slot");
+static_assert(sub_bb8ccb0_frame::kA9 == 0x3F8, "sub_bb8ccb0 frame a9 slot");
+static_assert(sub_bb8ccb0_frame::kA10 == 0x400, "sub_bb8ccb0 frame a10 slot");
+static_assert(sub_bb8ccb0_frame::kA11 == 0x408, "sub_bb8ccb0 frame a11 slot");
+static_assert(sub_bb8ccb0_frame::kA12 == 0x410, "sub_bb8ccb0 frame a12 slot");
+static_assert(sub_bb8ccb0_frame::kInit180 == 0x180, "sub_bb8ccb0 frame init180 slot");
+static_assert(sub_bb8ccb0_frame::kParam198 == 0x198, "sub_bb8ccb0 frame record1 base");
+static_assert(sub_bb8ccb0_frame::kParam1C0 == 0x1C0, "sub_bb8ccb0 frame record2 base");
+static_assert(sub_bb8ccb0_frame::kParam1E8 == 0x1E8, "sub_bb8ccb0 frame record3 base");
+static_assert(sub_bb8ccb0_frame::kParam210 == 0x210, "sub_bb8ccb0 frame record4 base");
+static_assert(sub_bb8ccb0_frame::kStr238 == 0x238, "sub_bb8ccb0 frame str238 slot");
+static_assert(sub_bb8ccb0_frame::kStrPtr == 0x248, "sub_bb8ccb0 frame string data slot");
+static_assert(sub_bb8ccb0_frame::kStrLenF == 0x258, "sub_bb8ccb0 frame string length slot");
+static_assert(sub_bb8ccb0_frame::kStrCap == 0x260, "sub_bb8ccb0 frame string capacity slot");
+static_assert(sub_bb8ccb0_frame::kSave2C8 == 0x2C8, "sub_bb8ccb0 frame save slot");
+static_assert(sub_bb8ccb0_frame::kOut2D0 == 0x2D0, "sub_bb8ccb0 frame out567 slot");
+static_assert(sub_bb8ccb0_frame::kCtrl2D8 == 0x2D8, "sub_bb8ccb0 frame ctrl slot");
+static_assert(sub_bb8ccb0_frame::kAlloc2E0 == 0x2E0, "sub_bb8ccb0 frame alloc ptr slot");
+static_assert(sub_bb8ccb0_frame::kAllocLen == 0x2F0, "sub_bb8ccb0 frame alloc len slot");
+static_assert(sub_bb8ccb0_frame::kAllocCap == 0x2F8, "sub_bb8ccb0 frame alloc cap slot");
+static_assert(sub_bb8ccb0_frame::kShared300 == 0x300, "sub_bb8ccb0 frame shared slot");
+static_assert(sub_bb8ccb0_frame::kShared310 == 0x310, "sub_bb8ccb0 frame shared end slot");
+static_assert(sub_bb8ccb0_frame::kCleanupFlag == 0x340, "sub_bb8ccb0 frame cleanup flag slot");
+static_assert(sub_bb8ccb0_frame::kA12 + 8 <= sub_bb8ccb0_frame::kFrameSize, "sub_bb8ccb0 frame size covers a12");
 
-// Main function signature (13 arguments, Microsoft x64 ABI)
-// RCX=a0, RDX=a1, R8=a2, R9=a3, stack: a4..a12 at [rsp+0x28]..[rsp+0x68]
-void sub_bb8ccb0(
-    void* a0,   // RCX
-    void* a1,   // RDX
-    void* a2,   // R8
-    void* a3,   // R9
-    void* a4,   // [rsp+0x28] (5th, not read in prologue)
-    void* a5,   // [rsp+0x30] -> r12
-    void* a6,   // [rsp+0x38] -> rbx
-    void* a7,   // [rsp+0x40] -> rax (saved to frame)
-    void* a8,   // [rsp+0x48] -> rdx (saved to frame)
-    void* a9,   // [rsp+0x50] -> rcx (saved to frame)
-    void* a10,  // [rsp+0x58] -> r8 (saved to frame)
-    void* a11,  // [rsp+0x60] -> rdx (saved to frame)
-    void* a12   // [rsp+0x68] -> rcx (saved to frame)
-);
+// Exact x64 Microsoft ABI signature: RCX=a0 RDX=a1 R8=a2 R9=a3, stack args a4..a12.
+void sub_bb8ccb0(void* a0, void* a1, void* a2, void* a3,
+                 void* a4, void* a5, void* a6, void* a7, void* a8,
+                 void* a9, void* a10, void* a11, void* a12);
 
 } // namespace native::helpers
+
+namespace native {
+
+// Lift-classified callees (not in the lift set), forward-declared here and
+// called through their native symbols. Every parameter the callee reads is
+// declared so later arguments land in the correct registers/stack slots.
+// sub_79580: RCX = string object (frame+0x248), RDX = C string in the image.
+void sub_79580(void* str_obj, const char* cstr);
+// sub_73150: RCX = string object (frame+0x248).
+void sub_73150(void* str_obj);
+// sub_bb8dbd0: RCX,RDX,R8,R9 then twelve stack arguments (16 total).
+void sub_bb8dbd0(void* a0, void* a1, void* a2, void* a3,
+                 void* a4, void* a5, void* a6, void* a7,
+                 void* a8, void* a9, void* a10, void* a11,
+                 void* a12, void* a13, void* a14, void* a15);
+
+} // namespace native

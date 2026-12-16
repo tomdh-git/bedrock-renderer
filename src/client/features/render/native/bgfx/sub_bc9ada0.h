@@ -148,11 +148,11 @@ namespace helpers {
                                void* a8, void* a9);
 } // namespace helpers
 
-namespace pass_tasks {
+namespace passes {
     void* sub_567c8b0(void* a0, void* a1, void* a2, void* a3,
                       void* a4, void* a5, void* a6, void* a7, void* a8,
                       void* a9, void* a10, void* a11, void* a12);
-} // namespace pass_tasks
+} // namespace passes
 
 // Boundary callees (not lifted) - function pointer types
 using sub_73150_t = void(*)(void*);

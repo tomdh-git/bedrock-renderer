@@ -19,6 +19,15 @@ extern "C" std::uintptr_t sub_11d1f0(std::uintptr_t, std::uintptr_t, std::uintpt
 extern "C" std::uintptr_t sub_a0850(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
 extern "C" std::uintptr_t sub_eec6e70(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
 extern "C" std::uintptr_t sub_eec7570(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t);
+extern "C" std::uintptr_t sub_c2aa290(void*, std::uint32_t);
+extern "C" void sub_78ed0();
+extern "C" void sub_9bc830(std::uintptr_t);
+extern "C" void sub_75b60();
+extern "C" void sub_75720();
+extern "C" void* sub_a77be0(void*, void*);
+extern "C" void* sub_1771500(void*, void*, void*);
+extern "C" void* sub_66b2730(void*, void*, void*, void*, std::uint64_t, void*, std::uint32_t);
+extern "C" std::uintptr_t sub_1751590(void*);
 
 namespace native::helpers {
 
@@ -1593,7 +1602,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd89b7  call 0xE935700
     // -> if fallthrough goto L_0xbbd89bc
     L_0xbbd89b7:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd89bc..0xbbd89e6: basic block 78
     // 0xbbd89bc  mov qword ptr [rbp+0x220],0
@@ -1654,7 +1663,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd8a19  call 0xE935700
     // -> if fallthrough goto L_0xbbd8a1e
     L_0xbbd8a19:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd8a1e..0xbbd8a48: basic block 83
     // 0xbbd8a1e  mov qword ptr [rbp+0x1D0],0
@@ -1715,7 +1724,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd8a7b  call 0xE935700
     // -> if fallthrough goto L_0xbbd8a80
     L_0xbbd8a7b:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd8a80..0xbbd8a8d: basic block 88
     // 0xbbd8a80  mov rax,[rbp+0x148]
@@ -1770,7 +1779,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd8ac0  call 0xE935700
     // -> if fallthrough goto L_0xbbd8ac5
     L_0xbbd8ac0:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd8ac5..0xbbd8ad2: basic block 93
     // 0xbbd8ac5  mov rax,[rbp+0x198]
@@ -1825,7 +1834,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd8b05  call 0xE935700
     // -> if fallthrough goto L_0xbbd8b0a
     L_0xbbd8b05:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd8b0a..0xbbd8b17: basic block 98
     // 0xbbd8b0a  mov rax,[rbp+0xC8]
@@ -1880,7 +1889,7 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     // 0xbbd8b4a  call 0xE935700
     // -> if fallthrough goto L_0xbbd8b4f
     L_0xbbd8b4a:;
-    rax = (std::uintptr_t)native::sub_e935700((void*)rcx);
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
 
     // 0xbbd8b4f..0xbbd8b51: basic block 103
     // 0xbbd8b4f  xor edi,edi
@@ -2182,29 +2191,851 @@ std::uintptr_t sub_bbd7f70(void* a0, void* a1, sub_bbd7f70_r8* a2, sub_bbd7f70_r
     rcx = (std::uintptr_t)(rbp + 0x180ull);
     rax = invoke4(rax, rcx, rdx, r8, r9);
 
+    // 0xbbd8d95..0xbbd8de0: basic block 119
+    // 0xbbd8d95  mov [rbp+0x180],r12
+    // 0xbbd8d9c  lea rdx,[rbp+0x210]
+    // 0xbbd8da3  mov rcx,rsi
+    // 0xbbd8da6  call 0xA77BE0
+    // 0xbbd8dab  nop
+    // 0xbbd8dac  lea rdx,[rbp+0x210]
+    // 0xbbd8db3  lea r8,[rbp+0x180]
+    // 0xbbd8dba  mov rcx,rsi
+    // 0xbbd8dbd  call 0x1771500
+    // 0xbbd8dc2  nop
+    // 0xbbd8dc3  mov rcx,[rbp+0x180]
+    // 0xbbd8dca  test rcx,rcx
+    // 0xbbd8dcd  je short 0xBBD8DE0
     L_0xbbd8d95:;
+    M<std::uint64_t>(rbp, 0x180ull) = (std::uint64_t)(r12);
+    rdx = (std::uintptr_t)(rbp + 0x210ull);
+    rcx = (std::uintptr_t)(rsi);
+    sub_a77be0((void*)rcx, (void*)rdx); rax = 0;
+    rdx = (std::uintptr_t)(rbp + 0x210ull);
+    r8 = (std::uintptr_t)(rbp + 0x180ull);
+    rcx = (std::uintptr_t)(rsi);
+    sub_1771500((void*)rcx, (void*)rdx, (void*)r8); rax = 0;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x180ull));
+    if (((rcx & rcx) == 0)) goto L_0xbbd8de0;
+    goto L_0xbbd8dcf;
+
+    L_0xbbd8dcf:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rcx), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    w32(rdx, 1);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd8de0;
+
+    // 0xbbd8de0..0xbbd8dfb: basic block 120
+    // 0xbbd8de0  mov rdi,[rbp+0x210]
+    // 0xbbd8de7  test rdi,rdi
+    // 0xbbd8dea  je 0xBBD8FDB
+    // 0xbbd8df0  mov byte ptr [rdi+0x10],1
+    // 0xbbd8df4  mov rsi,[rbp+0x218]
+    L_0xbbd8de0:;
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x210ull));
+    if (((rdi & rdi) == 0)) goto L_0xbbd8fdb;
+    goto L_0xbbd8df0;
+
+    L_0xbbd8df0:;
+    M<std::uint8_t>((rdi + 0x10ull), 0) = (std::uint8_t)(1);
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x218ull));
+    goto L_0xbbd8dfb;
+
+    // 0xbbd8dfb..0xbbd8e50: basic block 121
+    // 0xbbd8dfb  mov [rbp+0x1F8],rdi
+    // 0xbbd8e02  mov [rbp+0x200],rsi
+    // 0xbbd8e09  mov rcx,[rbp+0x2C0]
+    // 0xbbd8e10  test rcx,rcx
+    // 0xbbd8e13  mov rdi,[rbp+0x1E0]
+    // 0xbbd8e1a  je short 0xBBD8E50
     L_0xbbd8dfb:;
+    M<std::uint64_t>(rbp, 0x1F8ull) = (std::uint64_t)(rdi);
+    M<std::uint64_t>(rbp, 0x200ull) = (std::uint64_t)(rsi);
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x2C0ull));
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x1E0ull));
+    if (((rcx & rcx) == 0)) goto L_0xbbd8e50;
+    goto L_0xbbd8e1c;
+
+    L_0xbbd8e1c:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x2D0ull));
+    rdx = (std::uintptr_t)((rdx - rcx));
+    if ((rdx < 0x1000ull)) goto L_0xbbd8e4b;
+    goto L_0xbbd8e2f;
+
+    L_0xbbd8e2f:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rcx - 8ull), 0));
+    rcx = (std::uintptr_t)((rcx + 0xFFFFFFFFFFFFFFF8ull));
+    rcx = (std::uintptr_t)((rcx - rax));
+    if ((rcx >= 0x20ull)) goto L_0xbbd972c;
+    goto L_0xbbd8e44;
+
+    L_0xbbd8e44:;
+    rdx = (std::uintptr_t)((rdx + 0x27ull));
+    rcx = (std::uintptr_t)(rax);
+
+    L_0xbbd8e4b:;
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
+    goto L_0xbbd8e50;
+
+    // 0xbbd8e50..0xbbd8e84: basic block 122
+    // 0xbbd8e50  movzx eax,byte ptr [r14+0x39]
+    // 0xbbd8e55  lea ecx,[rax-2]
+    // 0xbbd8e58  cmp ecx,4
+    // 0xbbd8e5b  jae short 0xBBD8E84
+    L_0xbbd8e50:;
+    w32(rax, (std::uint64_t)(M<std::uint8_t>((r14 + 0x39ull), 0)));
+    rcx = (std::uintptr_t)((rax - 2ull));
+    if (((std::uint32_t)rcx >= 4u)) goto L_0xbbd8e84;
+    goto L_0xbbd8e5d;
+
+    L_0xbbd8e5d:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>((r13 + 0x60ull), 0));
+    rdx = (std::uintptr_t)(rdi);
+    sub_c2aa290((void*)rcx, (std::uint32_t)rdx);
+    rax = (std::uintptr_t)(M<std::uint64_t>((r13 + 0x60ull), 0));
+    w32(rcx, (std::uint64_t)(M<std::uint32_t>((rax), 0)));
+    if (((std::uint32_t)rcx == 1u)) goto L_0xbbd8ebf;
+    if (((std::uint32_t)rcx != 0u)) goto L_0xbbd8ec3;
+    w32(rcx, (std::uint64_t)(rdi));
+    rcx = (std::uintptr_t)((rcx >> 1ull));
+    rcx = (std::uintptr_t)((rcx & 0xFFFFFFFEull));
+    rcx = (std::uintptr_t)((rcx + (rcx * 2)));
+    goto L_0xbbd8ec5;
+
+    // 0xbbd8e84..0xbbd8fd1: basic block 123
+    L_0xbbd8e84:;
+    if (((std::uint32_t)rax != 1u)) goto L_0xbbd8fd1;
+    goto L_0xbbd8e8d;
+
+    L_0xbbd8e8d:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>((r13 + 0x58ull), 0));
+    rdx = (std::uintptr_t)(rdi);
+    sub_c2aa290((void*)rcx, (std::uint32_t)rdx);
+    rax = (std::uintptr_t)(M<std::uint64_t>((r13 + 0x58ull), 0));
+    w32(rcx, (std::uint64_t)(M<std::uint32_t>((rax), 0)));
+    if (((std::uint32_t)rcx == 1u)) goto L_0xbbd9211;
+    if (((std::uint32_t)rcx != 0u)) goto L_0xbbd9215;
+    w32(rcx, (std::uint64_t)(rdi));
+    rcx = (std::uintptr_t)((rcx >> 1ull));
+    rcx = (std::uintptr_t)((rcx & 0xFFFFFFFEull));
+    rcx = (std::uintptr_t)((rcx + (rcx * 2)));
+    goto L_0xbbd9217;
+
+    L_0xbbd8ebf:;
+    w32(rcx, (std::uint64_t)(rdi));
+    goto L_0xbbd8ec5;
+
+    L_0xbbd8ec3:;
+    w32(rcx, 0);
+
+    L_0xbbd8ec5:;
+    rcx = (std::uintptr_t)((std::uint32_t)rcx);
+    xmm0 = _mm_setzero_ps();
+    M<__m128>(rbp, 0x110ull) = xmm0;
+    rdx = (std::uintptr_t)(M<std::uint64_t>((rax + 0x50ull), 0));
+    if (((rdx & rdx) == 0)) goto L_0xbbd8eeb;
+    goto L_0xbbd8eda;
+
+    L_0xbbd8eda:;
+    M<std::uint32_t>((rdx + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rdx + 8ull), 0) + 1));
+    rdx = (std::uintptr_t)(M<std::uint64_t>((rax + 0x50ull), 0));
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x200ull));
+    goto L_0xbbd8eed;
+
+    L_0xbbd8eeb:;
+    rdx = 0;
+
+    L_0xbbd8eed:;
+    r8 = (std::uintptr_t)((std::int64_t)(std::int32_t)(std::uint32_t)rdi);
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 0x48ull), 0));
+    M<std::uint64_t>(rbp, 0x110ull) = (std::uint64_t)(rax);
+    M<std::uint64_t>(rbp, 0x118ull) = (std::uint64_t)(rdx);
+    M<__m128>(rbp, 0x120ull) = xmm0;
+    if (((rsi & rsi) == 0)) goto L_0xbbd8f1b;
+    goto L_0xbbd8f0e;
+
+    L_0xbbd8f0e:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) + 1));
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x200ull));
+    goto L_0xbbd8f1d;
+
+    L_0xbbd8f1b:;
+    rax = 0;
+
+    L_0xbbd8f1d:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x1F8ull));
+    M<std::uint64_t>(rbp, 0x120ull) = (std::uint64_t)(rdx);
+    M<std::uint64_t>(rbp, 0x128ull) = (std::uint64_t)(rax);
+    rdx = (std::uintptr_t)(M<std::uint64_t>((r13), 0));
+    M<std::uint64_t>(rbp, 0x40ull) = (std::uint64_t)(rcx); // rsp+0x28
+    M<std::uint64_t>(rbp, 0x38ull) = (std::uint64_t)(r8);  // rsp+0x20
+    M<std::uint32_t>(rbp, 0x48ull) = (std::uint32_t)(0);   // rsp+0x30
+    rcx = (std::uintptr_t)(rbp + 0x230ull);
+    r8 = (std::uintptr_t)(rbp + 0x120ull);
+    r9 = (std::uintptr_t)(rbp + 0x110ull);
+    rax = (std::uintptr_t)sub_66b2730((void*)rcx, (void*)rdx, (void*)r8, (void*)r9, M<std::uint64_t>(rbp, 0x38ull), (void*)M<std::uint64_t>(rbp, 0x40ull), M<std::uint32_t>(rbp, 0x48ull));
+    xmm0 = (__m128)(M<__m128>(rbp, 0x230ull));
+    M<std::uint64_t>(rbp, 0x238ull) = (std::uint64_t)(0x0ull);
+    M<__m128>((r15), 0) = xmm0;
+    xmm0 = (__m128)(M<__m128>(rbp, 0x240ull));
+    xmm1 = _mm_setzero_ps();
+    M<__m128>(rbp, 0x240ull) = xmm1;
+    M<__m128>((r15 + 0x10ull), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x250ull));
+    M<std::uint64_t>((r15 + 0x20ull), 0) = (std::uint64_t)(rax);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(0xFF);
+    w32(rax, (std::uint64_t)(M<std::uint8_t>(rbp, 0x268ull)));
+    if ((rax > 3ull)) goto L_0xbbd9085;
+    goto L_0xbbd8fb0;
+
+    L_0xbbd8fb0:;
+    rcx = (std::uintptr_t)((r15 + 0x28ull));
+    rdx = (std::uintptr_t)(native::imageBase() + 0xF440C88ull);
+    r8 = (std::uintptr_t)((std::int64_t)(std::int32_t)(std::uint32_t)(M<std::uint32_t>((rdx + (rax * 4)), 0)));
+    r8 = (std::uintptr_t)((r8 + rdx));
+    switch (static_cast<std::uint32_t>(r8)) {
+        case 1: goto L_0xbbd8fc5;
+        case 2: goto L_0xbbd9023;
+        case 0: goto L_0xbbd9030;
+        case 3: goto L_0xbbd9055;
+        default: return r15;
+    }
+
+    L_0xbbd8fc5:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((rcx), 0) = (std::uint64_t)(rdx);
+    goto L_0xbbd9030;
+
+    L_0xbbd8fd1:;
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(0);
+    goto L_0xbbd9605;
+
+    L_0xbbd8fdb:;
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x218ull));
+    if (((rsi & rsi) == 0)) goto L_0xbbd8b51;
+    goto L_0xbbd8feb;
+
+    L_0xbbd8feb:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd8b51;
+    goto L_0xbbd8ff5;
+
+    L_0xbbd8ff5:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd8b51;
+    goto L_0xbbd900e;
+
+    L_0xbbd900e:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd8b51;
+
+    L_0xbbd9023:;
+    rdx = (std::uintptr_t)(rbp + 0x258ull);
+    xmm0 = (__m128)(M<__m128>((rdx), 0));
+    M<__m128>((rcx), 0) = xmm0;
+
+    L_0xbbd9030:;
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)((std::uint8_t)rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd938f;
+
+    L_0xbbd9055:;
+    xmm0 = _mm_setzero_ps();
+    M<__m128>((rcx), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    if (((rax & rax) == 0)) goto L_0xbbd9326;
+    goto L_0xbbd906b;
+
+    L_0xbbd906b:;
+    M<std::uint32_t>((rax + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rax + 8ull), 0) + 1));
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    w8(rax, (std::uint64_t)(((M<std::uint8_t>(rbp, 0x268ull) != 3)) ? 1 : 0));
+    goto L_0xbbd932a;
+
+    L_0xbbd9085:;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd938f;
+
     L_0xbbd90a6:;
+    rdx = (std::uintptr_t)(rbp + 0x258ull);
+    xmm0 = (__m128)(M<__m128>((rdx), 0));
+    M<__m128>((rcx), 0) = xmm0;
+
     L_0xbbd90b3:;
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)((std::uint8_t)rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd9462;
+
     L_0xbbd90d8:;
+    xmm0 = _mm_setzero_ps();
+    M<__m128>((rcx), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    if (((rax & rax) == 0)) goto L_0xbbd93f9;
+    goto L_0xbbd90ee;
+
+    L_0xbbd90ee:;
+    M<std::uint32_t>((rax + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rax + 8ull), 0) + 1));
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    w8(rax, (std::uint64_t)(((M<std::uint8_t>(rbp, 0x268ull) != 3)) ? 1 : 0));
+    goto L_0xbbd93fd;
+
     L_0xbbd9108:;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd9462;
+
     L_0xbbd9129:;
+    w32(rax, 0);
+    w32(rsi, 0);
+
     L_0xbbd912d:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((r15 + 0x28ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint64_t>((r15 + 0x30ull), 0) = (std::uint64_t)(rsi);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(3);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    w8(rcx, (std::uint64_t)(((rsi & rsi) == 0) ? 1 : 0));
+    w8(rcx, (std::uint64_t)((std::uint8_t)rcx | (std::uint8_t)rax));
+    if (((std::uint8_t)rcx != 0)) goto L_0xbbd9192;
+    goto L_0xbbd9167;
+
+    L_0xbbd9167:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd9192;
+    goto L_0xbbd916d;
+
+    L_0xbbd916d:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd9192;
+    goto L_0xbbd9182;
+
+    L_0xbbd9182:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+
     L_0xbbd9192:;
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x238ull));
+    if (((rdi & rdi) == 0)) goto L_0xbbd9203;
+    goto L_0xbbd919e;
+
+    L_0xbbd919e:;
+    rbx = (std::uintptr_t)(rbp + 0x238ull);
+    r14 = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x240ull));
+    goto L_0xbbd91b4;
+
+    L_0xbbd91b0:;
+    rdi = (std::uintptr_t)((rdi + 0x28ull));
+
+    L_0xbbd91b4:;
+    if ((rdi == r14)) goto L_0xbbd91f5;
+    if ((M<std::uint8_t>((rdi + 0x18ull), 0) != 2)) goto L_0xbbd91b0;
+    rsi = (std::uintptr_t)(M<std::uint64_t>((rdi + 8ull), 0));
+    if (((rsi & rsi) == 0)) goto L_0xbbd91b0;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd91b0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd91b0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd91b0;
+
+    L_0xbbd91f5:;
+    xmm0 = _mm_setzero_ps();
+    M<__m128>((rbx), 0) = xmm0;
+    M<std::uint64_t>((rbx + 0x10ull), 0) = (std::uint64_t)(0);
+
+    L_0xbbd9203:;
+    rcx = (std::uintptr_t)(rbp + 0x18ull);
+    sub_1751590((void*)rcx); rax = 0;
+    goto L_0xbbd967c;
+
+    L_0xbbd9211:;
+    w32(rcx, (std::uint64_t)(rdi));
+    goto L_0xbbd9217;
+
+    L_0xbbd9215:;
+    w32(rcx, 0);
+
+    L_0xbbd9217:;
+    rcx = (std::uintptr_t)((std::uint32_t)rcx);
+    xmm0 = _mm_setzero_ps();
+    M<__m128>(rbp, 0xF0ull) = xmm0;
+    rdx = (std::uintptr_t)(M<std::uint64_t>((rax + 0x50ull), 0));
+    if (((rdx & rdx) == 0)) goto L_0xbbd923d;
+    goto L_0xbbd922c;
+
+    L_0xbbd922c:;
+    M<std::uint32_t>((rdx + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rdx + 8ull), 0) + 1));
+    rdx = (std::uintptr_t)(M<std::uint64_t>((rax + 0x50ull), 0));
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x200ull));
+    goto L_0xbbd923f;
+
+    L_0xbbd923d:;
+    rdx = 0;
+
+    L_0xbbd923f:;
+    r8 = (std::uintptr_t)((std::int64_t)(std::int32_t)(std::uint32_t)rdi);
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 0x48ull), 0));
+    M<std::uint64_t>(rbp, 0xF0ull) = (std::uint64_t)(rax);
+    M<std::uint64_t>(rbp, 0xF8ull) = (std::uint64_t)(rdx);
+    M<__m128>(rbp, 0x100ull) = xmm0;
+    if (((rsi & rsi) == 0)) goto L_0xbbd926d;
+    goto L_0xbbd9260;
+
+    L_0xbbd9260:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) + 1));
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x200ull));
+    goto L_0xbbd926f;
+
+    L_0xbbd926d:;
+    rax = 0;
+
+    L_0xbbd926f:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x1F8ull));
+    M<std::uint64_t>(rbp, 0x100ull) = (std::uint64_t)(rdx);
+    M<std::uint64_t>(rbp, 0x108ull) = (std::uint64_t)(rax);
+    rdx = (std::uintptr_t)(M<std::uint64_t>((r13), 0));
+    M<std::uint64_t>(rbp, 0x40ull) = (std::uint64_t)(rcx); // rsp+0x28
+    M<std::uint64_t>(rbp, 0x38ull) = (std::uint64_t)(r8);  // rsp+0x20
+    M<std::uint32_t>(rbp, 0x48ull) = (std::uint32_t)(0);   // rsp+0x30
+    rcx = (std::uintptr_t)(rbp + 0x230ull);
+    r8 = (std::uintptr_t)(rbp + 0x100ull);
+    r9 = (std::uintptr_t)(rbp + 0xF0ull);
+    rax = (std::uintptr_t)sub_66b2730((void*)rcx, (void*)rdx, (void*)r8, (void*)r9, M<std::uint64_t>(rbp, 0x38ull), (void*)M<std::uint64_t>(rbp, 0x40ull), M<std::uint32_t>(rbp, 0x48ull));
+    xmm0 = (__m128)(M<__m128>(rbp, 0x230ull));
+    M<std::uint64_t>(rbp, 0x238ull) = (std::uint64_t)(0x0ull);
+    M<__m128>((r15), 0) = xmm0;
+    xmm0 = (__m128)(M<__m128>(rbp, 0x240ull));
+    xmm1 = _mm_setzero_ps();
+    M<__m128>(rbp, 0x240ull) = xmm1;
+    M<__m128>((r15 + 0x10ull), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x250ull));
+    M<std::uint64_t>((r15 + 0x20ull), 0) = (std::uint64_t)(rax);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(0xFF);
+    w32(rax, (std::uint64_t)(M<std::uint8_t>(rbp, 0x268ull)));
+    if ((rax > 3ull)) goto L_0xbbd9524;
+    goto L_0xbbd9302;
+
+    L_0xbbd9302:;
+    rcx = (std::uintptr_t)((r15 + 0x28ull));
+    rdx = (std::uintptr_t)(native::imageBase() + 0xF440C98ull);
+    r8 = (std::uintptr_t)((std::int64_t)(std::int32_t)(std::uint32_t)(M<std::uint32_t>((rdx + (rax * 4)), 0)));
+    r8 = (std::uintptr_t)((r8 + rdx));
+    switch (static_cast<std::uint32_t>(r8)) {
+        case 1: goto L_0xbbd9317;
+        case 2: goto L_0xbbd94c9;
+        case 0: goto L_0xbbd94d6;
+        case 3: goto L_0xbbd94fb;
+        default: return r15;
+    }
+
+    L_0xbbd9317:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((rcx), 0) = (std::uint64_t)(rdx);
+    goto L_0xbbd94d6;
+
+    L_0xbbd9326:;
+    w32(rax, 0);
+    w32(rsi, 0);
+
+    L_0xbbd932a:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((r15 + 0x28ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint64_t>((r15 + 0x30ull), 0) = (std::uint64_t)(rsi);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(3);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    w8(rcx, (std::uint64_t)(((rsi & rsi) == 0) ? 1 : 0));
+    w8(rcx, (std::uint64_t)((std::uint8_t)rcx | (std::uint8_t)rax));
+    if (((std::uint8_t)rcx != 0)) goto L_0xbbd938f;
+    goto L_0xbbd9364;
+
+    L_0xbbd9364:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd938f;
+    goto L_0xbbd936a;
+
+    L_0xbbd936a:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd938f;
+    goto L_0xbbd937f;
+
+    L_0xbbd937f:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+
+    L_0xbbd938f:;
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x238ull));
+    if (((rdi & rdi) == 0)) goto L_0xbbd9605;
+    goto L_0xbbd939f;
+
+    L_0xbbd939f:;
+    rbx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x240ull));
+    goto L_0xbbd93b4;
+
+    L_0xbbd93b0:;
+    rdi = (std::uintptr_t)((rdi + 0x28ull));
+
+    L_0xbbd93b4:;
+    if ((rdi == rbx)) goto L_0xbbd9605;
+    if ((M<std::uint8_t>((rdi + 0x18ull), 0) != 2)) goto L_0xbbd93b0;
+    rsi = (std::uintptr_t)(M<std::uint64_t>((rdi + 8ull), 0));
+    if (((rsi & rsi) == 0)) goto L_0xbbd93b0;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd93b0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd93b0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd93b0;
+
+    L_0xbbd93f9:;
+    w32(rax, 0);
+    w32(rsi, 0);
+
+    L_0xbbd93fd:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((r15 + 0x28ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint64_t>((r15 + 0x30ull), 0) = (std::uint64_t)(rsi);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(3);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    w8(rcx, (std::uint64_t)(((rsi & rsi) == 0) ? 1 : 0));
+    w8(rcx, (std::uint64_t)((std::uint8_t)rcx | (std::uint8_t)rax));
+    if (((std::uint8_t)rcx != 0)) goto L_0xbbd9462;
+    goto L_0xbbd9437;
+
+    L_0xbbd9437:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd9462;
+    goto L_0xbbd943d;
+
+    L_0xbbd943d:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd9462;
+    goto L_0xbbd9452;
+
+    L_0xbbd9452:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+
+    L_0xbbd9462:;
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x238ull));
+    if (((rdi & rdi) == 0)) goto L_0xbbd967c;
+    goto L_0xbbd9472;
+
+    L_0xbbd9472:;
+    rbx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x240ull));
+    goto L_0xbbd9484;
+
+    L_0xbbd9480:;
+    rdi = (std::uintptr_t)((rdi + 0x28ull));
+
+    L_0xbbd9484:;
+    if ((rdi == rbx)) goto L_0xbbd967c;
+    if ((M<std::uint8_t>((rdi + 0x18ull), 0) != 2)) goto L_0xbbd9480;
+    rsi = (std::uintptr_t)(M<std::uint64_t>((rdi + 8ull), 0));
+    if (((rsi & rsi) == 0)) goto L_0xbbd9480;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd9480;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd9480;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd9480;
+
+    L_0xbbd94c9:;
+    rdx = (std::uintptr_t)(rbp + 0x258ull);
+    xmm0 = (__m128)(M<__m128>((rdx), 0));
+    M<__m128>((rcx), 0) = xmm0;
+
+    L_0xbbd94d6:;
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)((std::uint8_t)rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd95ab;
+
+    L_0xbbd94fb:;
+    xmm0 = _mm_setzero_ps();
+    M<__m128>((rcx), 0) = xmm0;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    if (((rax & rax) == 0)) goto L_0xbbd9542;
+    goto L_0xbbd950d;
+
+    L_0xbbd950d:;
+    M<std::uint32_t>((rax + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rax + 8ull), 0) + 1));
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x260ull));
+    w8(rax, (std::uint64_t)(((M<std::uint8_t>(rbp, 0x268ull) != 3)) ? 1 : 0));
+    goto L_0xbbd9546;
+
+    L_0xbbd9524:;
+    rax = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rax);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    goto L_0xbbd95ab;
+
+    L_0xbbd9542:;
+    w32(rax, 0);
+    w32(rsi, 0);
+
+    L_0xbbd9546:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x258ull));
+    M<std::uint64_t>((r15 + 0x28ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint64_t>((r15 + 0x30ull), 0) = (std::uint64_t)(rsi);
+    M<std::uint8_t>((r15 + 0x38ull), 0) = (std::uint8_t)(3);
+    xmm0 = (__m128)(M<__m128>(rbp, 0x270ull));
+    M<__m128>((r15 + 0x40ull), 0) = xmm0;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x280ull));
+    M<std::uint64_t>((r15 + 0x50ull), 0) = (std::uint64_t)(rcx);
+    M<std::uint8_t>((r15 + 0x58ull), 0) = (std::uint8_t)(1);
+    w8(rcx, (std::uint64_t)(((rsi & rsi) == 0) ? 1 : 0));
+    w8(rcx, (std::uint64_t)((std::uint8_t)rcx | (std::uint8_t)rax));
+    if (((std::uint8_t)rcx != 0)) goto L_0xbbd95ab;
+    goto L_0xbbd9580;
+
+    L_0xbbd9580:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd95ab;
+    goto L_0xbbd9586;
+
+    L_0xbbd9586:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd95ab;
+    goto L_0xbbd959b;
+
+    L_0xbbd959b:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+
+    L_0xbbd95ab:;
+    rdi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x238ull));
+    if (((rdi & rdi) == 0)) goto L_0xbbd9605;
+    goto L_0xbbd95b7;
+
+    L_0xbbd95b7:;
+    rbx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x240ull));
+    goto L_0xbbd95c4;
+
+    L_0xbbd95c0:;
+    rdi = (std::uintptr_t)((rdi + 0x28ull));
+
+    L_0xbbd95c4:;
+    if ((rdi == rbx)) goto L_0xbbd9605;
+    if ((M<std::uint8_t>((rdi + 0x18ull), 0) != 2)) goto L_0xbbd95c0;
+    rsi = (std::uintptr_t)(M<std::uint64_t>((rdi + 8ull), 0));
+    if (((rsi & rsi) == 0)) goto L_0xbbd95c0;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd95c0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd95c0;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    goto L_0xbbd95c0;
+
+    L_0xbbd9605:;
+    rsi = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x200ull));
+    if (((rsi & rsi) == 0)) goto L_0xbbd963c;
+    goto L_0xbbd9611;
+
+    L_0xbbd9611:;
+    M<std::uint32_t>((rsi + 8ull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 8ull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 8ull), 0) != 0)) goto L_0xbbd963c;
+    goto L_0xbbd9617;
+
+    L_0xbbd9617:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+    M<std::uint32_t>((rsi + 0xCull), 0) = (std::uint32_t)((M<std::uint32_t>((rsi + 0xCull), 0) - 1));
+    if ((M<std::uint32_t>((rsi + 0xCull), 0) != 0)) goto L_0xbbd963c;
+    goto L_0xbbd962c;
+
+    L_0xbbd962c:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rsi), 0));
+    rax = (std::uintptr_t)(M<std::uint64_t>((rax + 8ull), 0));
+    rcx = (std::uintptr_t)(rsi);
+    rax = invoke4(rax, rcx, rdx, r8, r9);
+
+    L_0xbbd963c:;
+    rcx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x160ull));
+    if (((rcx & rcx) == 0)) goto L_0xbbd967c;
+    goto L_0xbbd9648;
+
+    L_0xbbd9648:;
+    rdx = (std::uintptr_t)(M<std::uint64_t>(rbp, 0x170ull));
+    rdx = (std::uintptr_t)((rdx - rcx));
+    if ((rdx < 0x1000ull)) goto L_0xbbd9677;
+    goto L_0xbbd965b;
+
+    L_0xbbd965b:;
+    rax = (std::uintptr_t)(M<std::uint64_t>((rcx - 8ull), 0));
+    rcx = (std::uintptr_t)((rcx + 0xFFFFFFFFFFFFFFF8ull));
+    rcx = (std::uintptr_t)((rcx - rax));
+    if ((rcx >= 0x20ull)) goto L_0xbbd972c;
+    goto L_0xbbd9670;
+
+    L_0xbbd9670:;
+    rdx = (std::uintptr_t)((rdx + 0x27ull));
+    rcx = (std::uintptr_t)(rax);
+
+    L_0xbbd9677:;
+    rax = 0; native::sub_e935700((std::uint64_t)rcx, (std::uint64_t)rdx);
+
     L_0xbbd967c:;
+    return r15;
+
     L_0xbbd969a:;
+    sub_78ed0(); rax = 0;
+    return r15;
+
     L_0xbbd96a0:;
+    w32(rcx, 0x20);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd83ad;
+
     L_0xbbd96b0:;
+    w32(rcx, 0x30);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd8472;
+
     L_0xbbd96c0:;
+    w32(rcx, 0x70);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd84d0;
+
     L_0xbbd96d0:;
+    w32(rcx, 0x128);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd8576;
+
     L_0xbbd96e0:;
+    w32(rcx, 0xA8);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd85bc;
+
     L_0xbbd96f0:;
+    rcx = (std::uintptr_t)(r15);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd80e1;
+
     L_0xbbd96fd:;
+    rcx = (std::uintptr_t)(rsi);
+    sub_9bc830(rcx); rax = 0;
+    w32(r15, 0);
+    goto L_0xbbd8209;
+
     L_0xbbd970d:;
+    rcx = (std::uintptr_t)(r12);
+    sub_9bc830(rcx); rax = 0;
+    goto L_0xbbd864a;
+
     L_0xbbd971b:;
+    rcx = (std::uintptr_t)(r12);
+    sub_9bc830(rcx); rax = 0;
+    w32(r15, 0);
+    goto L_0xbbd8859;
+
     L_0xbbd972c:;
+    M<std::uint64_t>(rbp, 0xFFFFFFFFFFFFFFA0ull) = (std::uint64_t)(0);
+    w32(rcx, 0);
+    w32(rdx, 0);
+    w32(r8, 0);
+    w32(r9, 0);
+    rax = invoke4(native::gameData<std::uint64_t>(0xF9A8C78ull), rcx, rdx, r8, r9);
+    return r15;
+
     L_0xbbd9745:;
+    sub_75b60(); rax = 0;
+    return r15;
+
     L_0xbbd974b:;
+    sub_75720(); rax = 0;
     return r15;
 }
 

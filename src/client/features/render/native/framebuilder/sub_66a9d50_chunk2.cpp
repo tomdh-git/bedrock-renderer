@@ -33,7 +33,7 @@ namespace native {
 // Implements all instructions in the chunk range with goto labels for control flow.
 // The full assembled function dispatches to the appropriate label based on entry RVA.
 // Returns the target RVA for jumps to chunk 1, or 0 for fall-through/end.
-static inline uint64_t sub_66a9d50_chunk2(Sub66a9d50ChunkState& state, uint64_t entry_rva) {
+uint64_t sub_66a9d50_chunk2(Sub66a9d50ChunkState& state, uint64_t entry_rva) {
     uint8_t* frame = state.frame;
     auto RBP = [&](int32_t off) -> uint8_t* { return frame + (off + 0x80); };
     auto at_qword = [&](int32_t off) -> uint64_t& { return *reinterpret_cast<uint64_t*>(RBP(off)); };

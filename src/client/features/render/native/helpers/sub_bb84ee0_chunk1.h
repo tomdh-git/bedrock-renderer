@@ -7,7 +7,7 @@
 // setup, per-scene string buffers, and entity list building.
 // Live state across chunk boundary: rsp+0x80=rbp, rbx rsi rdi r12 r13 r14 r15,
 // xmm0-xmm9. frame[] is the rbp-relative stack image with base rbp.
-// Documented in docs/functions/bb84ee0.md section 'Chunk state'.
+// Documented in docs/functions/bb84ee0.md section 'Assembly'.
 
 #pragma once
 
@@ -434,6 +434,11 @@ static constexpr std::ptrdiff_t kSlot_0x15F0 = 0x15F0; // qword
 static constexpr std::ptrdiff_t kSlot_0x15F8 = 0x15F8; // qword
 static constexpr std::ptrdiff_t kSlot_0x1600 = 0x1600; // qword
 
+// One slot table for the whole function: the assembled translation unit includes
+// this header first, so the later chunk headers reuse these names instead of
+// defining a second copy (values are equal, checked when the chunks were joined).
+#define BB84EE0_SLOT_BLOCK 1
+
 // --- Game globals written/read by this chunk (1.26.62.01 RVAs) ---------------
 static constexpr std::uint32_t kData_0x1233E1A8 = 0x1233E1A8; // allocator vtable
 static constexpr std::uint32_t kData_0x128767C8 = 0x128767C8; // TLS index
@@ -487,7 +492,7 @@ namespace boundary {
 }
 
 // --- Step function for chunk 1/5: 0xbb84ee0..0xbb86653 -----------------------
-static inline void chunk_bb84ee0_c01(ChunkState_bb84ee0_c01& s);
+void chunk_bb84ee0_c01(ChunkState_bb84ee0_c01& s);
 
 } // namespace helpers
 } // namespace native

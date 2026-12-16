@@ -2,6 +2,7 @@
 // CHUNK 0xbb4c2e0..0xbb4dad7
 
 #include "sub_bb4c2e0.h"
+#include "sub_bb4c2e0_chunk_c00.h"
 
 // Verbatim instruction quotes for liftcheck --range 0xbb4c2e0 0xbb4c2e0 0xbb4dad7
 #if 0
@@ -53,16 +54,16 @@ namespace native::helpers {
 static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     // locals (registers at chunk entry)
     std::uintptr_t rax = 0, rcx = 0, rdx = 0, r8 = 0, r9 = 0;
-    std::uintptr_t rbx = reinterpret_cast<std::uintptr_t>(s.rbx);
-    std::uintptr_t rsp = reinterpret_cast<std::uintptr_t>(s.rsp);
-    std::uintptr_t rbp = reinterpret_cast<std::uintptr_t>(s.rbp);
-    std::uintptr_t rsi = reinterpret_cast<std::uintptr_t>(s.rsi);
-    std::uintptr_t rdi = reinterpret_cast<std::uintptr_t>(s.rdi);
-    std::uintptr_t r12 = reinterpret_cast<std::uintptr_t>(s.r12);
-    std::uintptr_t r13 = reinterpret_cast<std::uintptr_t>(s.r13);
-    std::uintptr_t r14 = reinterpret_cast<std::uintptr_t>(s.r14);
-    std::uintptr_t r15 = reinterpret_cast<std::uintptr_t>(s.r15);
-    __m128 xmm0 = s.xmm0, xmm1 = s.xmm1, xmm2 = s.xmm2, xmm3 = s.xmm3, xmm6 = s.xmm6;
+    std::uintptr_t rbx = s.rbx;
+    std::uintptr_t rsp = s.rsp;
+    std::uintptr_t rbp = s.rbp;
+    std::uintptr_t rsi = s.rsi;
+    std::uintptr_t rdi = s.rdi;
+    std::uintptr_t r12 = s.r12;
+    std::uintptr_t r13 = s.r13;
+    std::uintptr_t r14 = s.r14;
+    std::uintptr_t r15 = s.r15;
+    XmmPacked xmm0 = s.xmm0, xmm1 = s.xmm1, xmm2 = s.xmm2, xmm3 = s.xmm3, xmm6 = s.xmm6;
     std::uint8_t dl = 0;
     (void)xmm1; (void)xmm2; (void)xmm3; (void)rbx; (void)rsp; (void)rbp; (void)rsi; (void)rdi; (void)r12; (void)r13; (void)r14; (void)r15;
 
@@ -85,6 +86,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     rbp = rsp + 0x80;
     s.rbp_out = reinterpret_cast<void*>(rbp);
     // 0xbb4c2fb  movaps [rbp+0xD30],xmm6
+    s.slot_d30 = from_m128(to_m128(xmm6));
     // 0xbb4c302  mov qword ptr [rbp+0xD28],-1
     // 0xbb4c30d  mov [rbp+0x310],r9
     s.slot_310 = reinterpret_cast<void*>(r9);
@@ -126,13 +128,12 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 8);
     // 0xbb4c37f  mov edx,0x20
     rdx = 0x20;
-    // 0xbb4c384  call qword ptr [0xF99FFA0]
-    boundary_sub_eea6040(reinterpret_cast<void*>(rax), 0x20);
+    // 0xbb4c384  call rax  ; direct call via RAX (CFG guard dispatch)
+    reinterpret_cast<void(*)(void*, std::uint8_t)>(rax)(reinterpret_cast<void*>(rcx), static_cast<std::uint8_t>(rdx));
     // 0xbb4c38a  test rax,rax
     // 0xbb4c38d  je 0xBB5DA86
     if (rax == 0) {
         s.exit_taken = ChunkState_bb4c2e0_c00::Exit::Exit_Error_Alloc;
-        boundary_sub_bb5da86();
         return;
     }
     // 0xbb4c393  mov [rbp+0x340],rax
@@ -142,13 +143,13 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     // 0xbb4c3a5  mov qword ptr [rbp+0x358],0x1F
     s.slot_358 = 0x1F;
     // 0xbb4c3b0  movups xmm0,[0xF67D682]
-    xmm0 = *reinterpret_cast<__m128*>(s.data_f67d682);
+    xmm0 = *reinterpret_cast<XmmPacked*>(s.data_f67d682);
     // 0xbb4c3b7  movups [rax+0xB],xmm0
-    *reinterpret_cast<__m128*>(rax + 0xB) = xmm0;
+    *reinterpret_cast<XmmPacked*>(rax + 0xB) = xmm0;
     // 0xbb4c3bb  movups xmm0,[0xF67D677]
-    xmm0 = *reinterpret_cast<__m128*>(s.data_f67d677);
+    xmm0 = *reinterpret_cast<XmmPacked*>(s.data_f67d677);
     // 0xbb4c3c2  movups [rax],xmm0
-    *reinterpret_cast<__m128*>(rax) = xmm0;
+    *reinterpret_cast<XmmPacked*>(rax) = xmm0;
     // 0xbb4c3c5  mov byte ptr [rax+0x1B],0
     *reinterpret_cast<std::uint8_t*>(rax + 0x1B) = 0;
     // 0xbb4c3c9  movzx eax,si
@@ -190,7 +191,6 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
             // 0xbb4c428  jae 0xBB5DA6D
             if (rcx >= 0x20) {
                 s.exit_taken = ChunkState_bb4c2e0_c00::Exit::Exit_Error_Large;
-                boundary_sub_bb5da6d();
                 return;
             }
             // 0xbb4c42e  add rax,0x28
@@ -201,7 +201,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
             rcx = r8;
         }
         // 0xbb4c438  call 0xE935700
-        sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+        sub_e935700(rcx, rdx);
     }
     // loc_bb4c43d:
     // 0xbb4c43d  mov rdx,[rbp+0xDC0]
@@ -280,7 +280,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     // 0xbb4c57c  mov [rbp+0xCD8],al
     s.slot_cd8 = rax;
     // 0xbb4c582  xorps xmm6,xmm6
-    xmm6 = _mm_setzero_ps();
+    xmm6 = XmmPacked{0, 0};
     // 0xbb4c585  movaps [rbp+0xBC0],xmm6
     s.slot_bc0 = xmm6;
     // 0xbb4c58c  movaps [rbp+0xBB0],xmm6
@@ -315,13 +315,13 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
     // -> falls through to loop check below
 
     // write back registers
-    s.rbx = reinterpret_cast<void*>(rbx);
-    s.rsi = reinterpret_cast<void*>(rsi);
-    s.rdi = reinterpret_cast<void*>(rdi);
-    s.r12 = reinterpret_cast<void*>(r12);
-    s.r13 = reinterpret_cast<void*>(r13);
-    s.r14 = reinterpret_cast<void*>(r14);
-    s.r15 = reinterpret_cast<void*>(r15);
+    s.rbx = rbx;
+    s.rsi = rsi;
+    s.rdi = rdi;
+    s.r12 = r12;
+    s.r13 = r13;
+    s.r14 = r14;
+    s.r15 = r15;
     s.xmm0 = xmm0;
     s.xmm6 = xmm6;
     s.rcx = reinterpret_cast<void*>(rcx);
@@ -378,7 +378,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4c6c1  mov rax,[rcx]
 // 0xbb4c6c4  mov rax,[rax+0x10]
 // 0xbb4c6c8  lea rdx,[rbp+0x340]
-// 0xbb4c6cf  call qword ptr [0xF99FFA0]
+// 0xbb4c6cf  call rax
 // 0xbb4c6d5  nop
 // 0xbb4c6d6  test al,al
 // 0xbb4c6d8  je short 0xBB4C690
@@ -390,7 +390,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4c6f0  cmp rcx,rdx
 // 0xbb4c6f3  setne dl
 // 0xbb4c6f6  mov rax,[rax+0x20]
-// 0xbb4c6fa  call qword ptr [0xF99FFA0]
+// 0xbb4c6fa  call rax
 // 0xbb4c700  mov rsi,[rbp+0x270]  (loc_bb4c700)
 // 0xbb4c707  mov r12,[rsi+0xA10]
 // 0xbb4c70e  mov rax,[rsi+0xA78]
@@ -440,13 +440,13 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4c7e0  mov rax,[rsi]
 // 0xbb4c7e3  mov rax,[rax]
 // 0xbb4c7e6  mov rcx,rsi
-// 0xbb4c7e9  call qword ptr [0xF99FFA0]
+// 0xbb4c7e9  call rax
 // 0xbb4c7ef  lock dec dword ptr [rsi+0xC]
 // 0xbb4c7f3  jne short 0xBB4C810
 // 0xbb4c7f5  mov rax,[rsi]
 // 0xbb4c7f8  mov rax,[rax+8]
 // 0xbb4c7fc  mov rcx,rsi
-// 0xbb4c7ff  call qword ptr [0xF99FFA0]
+// 0xbb4c7ff  call rax
 
 // --- 0xbb4c810..0xbb4c9c2: refcount cleanup + allocation setup ---
 // 0xbb4c810  add r12,rbx
@@ -561,14 +561,14 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4c9eb  mov rax,[rax]
 // 0xbb4c9ee  mov [rbp+0xCC8],rcx
 // 0xbb4c9f5  mov rcx,r13
-// 0xbb4c9f8  call qword ptr [0xF99FFA0]
+// 0xbb4c9f8  call rax
 // 0xbb4c9fe  mov rcx,[rbp+0xCC8]
 // 0xbb4ca05  lock dec dword ptr [r13+0xC]
 // 0xbb4ca0a  jne short 0xBB4CA24
 // 0xbb4ca0c  mov rax,[r13]
 // 0xbb4ca10  mov rax,[rax+8]
 // 0xbb4ca14  mov rcx,r13
-// 0xbb4ca17  call qword ptr [0xF99FFA0]
+// 0xbb4ca17  call rax
 // 0xbb4ca1d  mov rcx,[rbp+0xCC8]
 
 // 0xbb4ca24  add rsi,rcx  (loc_bb4ca24)
@@ -624,13 +624,13 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4cb0a  mov rax,[r13]
 // 0xbb4cb0e  mov rax,[rax]
 // 0xbb4cb11  mov rcx,r13
-// 0xbb4cb14  call qword ptr [0xF99FFA0]
+// 0xbb4cb14  call rax
 // 0xbb4cb1a  lock dec dword ptr [r13+0xC]
 // 0xbb4cb1f  jne short 0xBB4CB40
 // 0xbb4cb21  mov rax,[r13]
 // 0xbb4cb25  mov rax,[rax+8]
 // 0xbb4cb29  mov rcx,r13
-// 0xbb4cb2c  call qword ptr [0xF99FFA0]
+// 0xbb4cb2c  call rax
 // 0xbb4cb32  nop [rax+rax]
 
 // 0xbb4cb40  add r12,rdi  (loc_bb4cb40)
@@ -722,13 +722,13 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4cd0d  mov rax,[r15]
 // 0xbb4cd10  mov rax,[rax]
 // 0xbb4cd13  mov rcx,r15
-// 0xbb4cd16  call qword ptr [0xF99FFA0]
+// 0xbb4cd16  call rax
 // 0xbb4cd1c  lock dec dword ptr [r15+0xC]
 // 0xbb4cd21  jne short 0xBB4CD40
 // 0xbb4cd23  mov rax,[r15]
 // 0xbb4cd26  mov rax,[rax+8]
 // 0xbb4cd2a  mov rcx,r15
-// 0xbb4cd2d  call qword ptr [0xF99FFA0]
+// 0xbb4cd2d  call rax
 // 0xbb4cd33  nop [rax+rax]
 
 // 0xbb4cd40  add rsi,rdi  (loc_bb4cd40)
@@ -875,7 +875,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4d07c  cmp rdx,0xFFF
 // 0xbb4d083  jb short 0xBB4D0B0
 // 0xbb4d085  lea rdx,[rdi+0x28]
-// 0xbb4d089  call qword ptr [0xF99FFA0]
+// 0xbb4d089  call rax
 // 0xbb4d08f  nop
 // 0xbb4d090  mov r13,rax
 // 0xbb4d093  test rax,rax
@@ -887,7 +887,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4d0ab  jmp short 0xBB4D0C7
 // 0xbb4d0ad  nop [rax]
 // 0xbb4d0b0  lea rdx,[rdi+1]  (loc_bb4d0b0)
-// 0xbb4d0b4  call qword ptr [0xF99FFA0]
+// 0xbb4d0b4  call rax
 // 0xbb4d0ba  nop
 // 0xbb4d0bb  mov r13,rax
 // 0xbb4d0be  test rax,rax
@@ -1177,7 +1177,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4d810  mov rax,[rcx]  (loc_bb4d810)
 // 0xbb4d813  mov rax,[rax+8]
 // 0xbb4d817  lea rdx,[rbp+0x5A8]
-// 0xbb4d81e  call qword ptr [0xF99FFA0]
+// 0xbb4d81e  call rax
 // 0xbb4d824  mov rdx,[rbp+0xCC0]
 // 0xbb4d82b  mov [rbp+0x5E0],rax
 // 0xbb4d832  mov rcx,[rbp+0x8E0]
@@ -1188,7 +1188,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4d848  setne dl
 // 0xbb4d84b  mov rax,[rcx]
 // 0xbb4d84e  mov rax,[rax+0x20]
-// 0xbb4d852  call qword ptr [0xF99FFA0]
+// 0xbb4d852  call rax
 // 0xbb4d858  mov rdx,[rbp+0xCC0]
 // 0xbb4d85f  mov qword ptr [rbp+0x8E0],0  (loc_bb4d85f)
 // 0xbb4d86a  mov qword ptr [rbp+0x610],0  (loc_bb4d86a)
@@ -1236,7 +1236,7 @@ static inline void sub_bb4c2e0_chunk_c00_step(ChunkState_bb4c2e0_c00& s) {
 // 0xbb4d955  setne dl
 // 0xbb4d958  mov rax,[rcx]
 // 0xbb4d95b  mov rax,[rax+0x20]
-// 0xbb4d95f  call qword ptr [0xF99FFA0]
+// 0xbb4d95f  call rax
 // 0xbb4d965  mov qword ptr [rbp+0x5E0],0
 // 0xbb4d970  mov rax,[rbp+0x598]  (loc_bb4d970)
 // 0xbb4d977  cmp rax,0x10

@@ -1,0 +1,9 @@
+## NEXT
+DONE
+## FILES
+docs/progress/oc_U-EX4.661f200.asm.md
+## LIFTCHECK
+LIFTCHECK OK
+## UNRESOLVED CALL
+0xeec5870 (0x661fbd0 call 0xEEC5870)
+CLOSES? YES

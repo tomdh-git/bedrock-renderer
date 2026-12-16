@@ -1,64 +1,67 @@
 // LIFT 0x67c0a80 size 0x1af 1.26.62.01 sub_67c0a80
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 #include "sub_67c0c50.h"
 
 namespace native {
 namespace framebuilder {
 
 // ================= Layout constants for sub_67c0a80 =================
-// BgfxFrameBuilder slot 17 (sub_67c0a80) [0x67c0a80, 0x67c0c2f).
+// BgfxFrameBuilder slot 17 (sub_67c0a80) [0x67c0a80, 0x67c0c2f), size 0x1af.
 // Offsets and widths come straight from the instruction operands.
 
 #pragma pack(push, 1)
 // BgfxFrameBuilder (a0 / rcx at entry)
 struct FrameBuilder_67c0a80 {
     std::uint8_t pad0x000[0x20];          // +0x000..+0x01F
-    std::uint64_t field0x20;              // +0x20: read (r8)
-    std::uint64_t field0x28;              // +0x28: lock xadd (atomic counter)
-    std::uint64_t field0x30;              // +0x30: lock xadd (atomic counter)
-    std::uint64_t field0x38;              // +0x38: read, lock inc at 0x67c0bc5
+    std::uint64_t field0x20;              // +0x20: read at 0x67c0a99, 0x67c0acf
+    std::uint64_t field0x28;              // +0x28: lock xadd (64-bit) at 0x67c0ae2
+    std::uint64_t field0x30;              // +0x30: read at 0x67c0aa1, lock xadd (64-bit) at 0x67c0ac9
+    std::uint64_t field0x38;              // +0x38: read at 0x67c0a9d, lock inc at 0x67c0bc5
     std::uint8_t pad0x40[0x10];           // +0x40..+0x4F
     void* field0x50;                      // +0x50: PoolAllocator* (read at 0x67c0bd9)
     std::uint8_t pad0x58[0x8];            // +0x58..+0x5F
     void* field0x60;                      // +0x60: PoolHeader* (read at 0x67c0aef)
 };
 
-// PoolHeader (pointed to by FrameBuilder+0x60)
-struct PoolHeader_67c0a80 {
-    std::uint64_t mask;                   // +0x00: read at 0x67c0b17, decremented and used as mask
-    std::uint64_t index;                  // +0x08: read at 0x67c0af3 (r9_val)
-    std::uint8_t pad0x10[0x8];            // +0x10..+0x17
-    void** entries;                       // +0x18: read at 0x67c0afb (r10_val), array of PoolEntry*
-};
-
-// PoolEntry (elements of PoolHeader.entries array)
+// PoolEntry (elements of the PoolHeader.entries array, index slot)
 struct PoolEntry_67c0a80 {
-    std::uint64_t* value_ptr;             // +0x00: read at 0x67c0afb/0x67c0aff (dereferenced)
+    std::uint64_t value_ptr;              // +0x00: value read at 0x67c0afb/0x67c0aff
 };
 
-// PoolEntry2 (selected by masked index from PoolHeader.entries)
+// PoolEntry2 (the entries element selected by the masked index)
 struct PoolEntry2_67c0a80 {
     std::uint8_t pad0x00[0x8];            // +0x00..+0x07
-    void* slot_ptr;                       // +0x08: read at 0x67c0b24 (rsi)
+    void* slot_ptr;                       // +0x08: read at 0x67c0b24 (rsi), zeroed at 0x67c0b99
 };
 
-// Slot (rsi, pointed to by PoolEntry2+0x08)
+// PoolHeader (pointed to by FrameBuilder+0x60)
+struct PoolHeader_67c0a80 {
+    std::uint64_t mask;                   // +0x00: read at 0x67c0b17, decremented for the mask
+    std::uint64_t index;                  // +0x08: read at 0x67c0af3
+    std::uint8_t pad0x10[0x8];            // +0x10..+0x17
+    PoolEntry_67c0a80** entries;          // +0x18: read at 0x67c0af7
+};
+
+// Slot (rsi, pointed to by PoolEntry2+0x08): the items are an inline array
+// at +0x00, indexed directly as [rsi + index*8] (0x67c0b2d, 0x67c0b31).
 struct Slot_67c0a80 {
-    void** items;                         // +0x00: array indexed by ebx, read at 0x67c0b2d, written at 0x67c0b31
-    std::uint8_t pad0x08[0x100];          // +0x08..+0x107
+    void* items[0x21];                    // +0x00..+0x107: inline items (33 slots)
     std::uint64_t refcount1;              // +0x108: lock xadd (64-bit) at 0x67c0b88
     std::uint8_t pad0x110[0x20];          // +0x110..+0x12F
-    std::uint32_t refcount2;              // +0x130: lock xadd (32-bit) at 0x67c0be2, 0x67c0c1e; written 32-bit at 0x67c0c07
+    std::uint32_t refcount2;              // +0x130: lock xadd (32-bit) at 0x67c0be2, 0x67c0c1e; dword store at 0x67c0c07
     std::uint8_t pad0x134[0x4];           // +0x134..+0x137
     std::uint64_t field0x138;             // +0x138: written at 0x67c0c00
-    std::uint8_t field0x140;              // +0x140: read byte at 0x67c0ba1
+    std::uint8_t field0x140;              // +0x140: byte read at 0x67c0ba1
 };
 
 // PoolAllocator (pointed to by FrameBuilder+0x50)
 struct PoolAllocator_67c0a80 {
     std::uint8_t pad0x00[0x28];           // +0x00..+0x27
-    std::uint64_t field0x28;              // +0x28: read at 0x67c0bee/0x67c0c00
+    std::uint64_t field0x28;              // +0x28: read at 0x67c0bee; lock cmpxchg at 0x67c0c11
 };
 
 #pragma pack(pop)
@@ -93,11 +96,14 @@ static_assert(sizeof(Slot_67c0a80) >= 0x141, "Slot_67c0a80: sizeof lower bound")
 static_assert(offsetof(PoolAllocator_67c0a80, field0x28) == 0x28, "PoolAllocator_67c0a80: field0x28 at +0x28");
 static_assert(sizeof(PoolAllocator_67c0a80) >= 0x30, "PoolAllocator_67c0a80: sizeof lower bound");
 
-// Global allocator at 0x1233E1A8 - vtable object
-// vtable[2] (offset 0x10) is called with (allocator_obj, slot_ptr)
-// The CFG guard at 0xF99FFA0 points to sub_eea6040 (allocator boundary function)
+// The global allocator object pointer lives at game RVA 0x1233E1A8 and is
+// loaded at 0x67c0baa; its vtable is read at 0x67c0bb1 and vtable slot 2
+// (+0x10) is loaded into rax at 0x67c0bb4. The call through [0xF99FFA0]
+// (0x67c0bbb) is the compiler CFG guard, which jumps to rax, so the call is
+// vtable slot 2 (object at [0x1233E1A8] in rcx, slot in rdx); the guard slot
+// itself is never called as a function.
 
-// Callees sub_67c0c50 (0x67c0c50) and sub_e935700 (0xE935700) are declared in
+// Callees sub_67c0c50 (0x67c0c50) and sub_e935700 (0xe935700) are declared in
 // sub_67c0c50.h (namespace native); included above.
 
 // ================= Signature =================

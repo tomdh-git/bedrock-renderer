@@ -95,7 +95,7 @@ namespace native {
 0x66ab50b  call 0xE935700
 #endif
 
-static inline uint64_t sub_66a9d50_chunk1(Sub66a9d50ChunkState& state, uint64_t entry_rva) {
+uint64_t sub_66a9d50_chunk1(Sub66a9d50ChunkState& state, uint64_t entry_rva) {
     using S = Sub66a9d50ChunkState;
     uint8_t* frame = state.frame;
     auto RBP = [&](int32_t off) -> uint8_t* { return frame + (off + 0x80); };

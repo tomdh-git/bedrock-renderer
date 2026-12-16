@@ -1,7 +1,7 @@
 // LIFT 0xbb78240 size 0x220b 1.26.62.01 sub_bb78240
 // CHUNK 0xbb78240..0xbb798bd
 
-#include "sub_bb78240_chunk1.h"
+#include "sub_bb78240_common.h"
 
 namespace native {
 

@@ -156,6 +156,7 @@ void sub_bbbfc50_chunk_c00_step(SubBbbfc50ChunkC00State* s) {
     if (s->startRva == kEntryBatchTail)      goto L_bbc03e0;
     if (s->startRva == kEntryColdAlloc1)     goto L_bbc0827;
     if (s->startRva == kEntryColdAlloc2)     goto L_bbc085a;
+    if (s->startRva == 0xBBBFDD3)            goto L_bbbfdd3; // assembled-driver entry from c07 tail (jmp 0xBBBFDD3)
 
     // // 0xbbbfc50..0xbbbfc7f: prologue (driver did pushes/sub rsp; we replicate xmm saves + 0x13B8)
     fr<XmmWord>(s, kSavedXmm7) = s->xmm7;
@@ -227,6 +228,7 @@ L_bbbfd43:
         }
     }
     // // 0xbbbfdd3..0xbbbfe1e: xmm6 zero, Pass cookie, loop indices
+L_bbbfdd3:
     s->xmm6 = XmmWord{0, 0};           // xorps xmm6,xmm6 (stays zero for rest of chunk)
     zero16(fb, 0x12E0);                // movaps [rbp+0x12E0], xmm6
     wr64(s, 0x12F0, 4);               // mov qword [rbp+0x12F0], 4

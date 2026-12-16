@@ -51,8 +51,8 @@ static inline void sub_bb4c2e0_chunk_c44_step(ChunkState_bb4c2e0_c44& state) {
     std::uint8_t dl = (rcx != rdx) ? 1 : 0;
     // 0xbb58ecd  mov rax,[rax+0x20]
     rax = *reinterpret_cast<std::uintptr_t*>(rax + 0x20);
-    // 0xbb58ed1  call qword ptr [0xF99FFA0]  ; [data_f99ffa0] = sub_eea6040 (vendor boundary thunk, refcount destroy)
-    boundary_sub_eea6040(reinterpret_cast<void*>(rcx), dl);
+    // 0xbb58ed1  call qword ptr [0xF99FFA0]  ; direct call via RAX (CFG guard dispatch)
+    reinterpret_cast<void(*)(void*, std::uint8_t)>(rax)(reinterpret_cast<void*>(rcx), dl);
     state.vendor_call_made = true;
     // 0xbb58ed7  jmp 0xBB57710
     // Control transfers to 0xBB57710

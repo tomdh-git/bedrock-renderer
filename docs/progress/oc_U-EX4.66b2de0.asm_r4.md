@@ -1,0 +1,3 @@
+## NEXT
+step 3: replace fabricated chunks 2-6 in sub_66b2de0.cpp with adapted real chunk bodies c01/chunk2/c02/c03, write chunk5 (0x66b6b4c..0x66b731a) fresh from rdis disassembly, fix chunk6 to goto internal labels + gameData globals, fix chunk1 bugs (rdx from *rbx, dbits, shared_ptr dec nesting, TLS gates), remove sub_66b343d calls, fix duplicate asserts/namespace, widen callee decls if cppsyntax requires, iterate cppsyntax + liftcheck, fix dossier (remove Chunk state sections, corrected Reversed source), then final DONE result.
+Baseline: liftcheck LIFTCHECK OK 0x66b2de0 (quote/coverage already present in #if 0 block lines 12-231 of main cpp).

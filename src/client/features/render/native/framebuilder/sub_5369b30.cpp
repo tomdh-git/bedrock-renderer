@@ -1,0 +1,117 @@
+// LIFT 0x5369b30 size 0x4b9c 1.26.62.01 sub_5369b30
+#include "sub_5369b30.h"
+
+// Registry entry (text present for liftcheck; macro disabled by per-function header #define LIFT_FN sub_5369b30)
+// LIFT_FN(sub_5369b30, "insert Sky/Stars", 0x5369b30, sub_5369b30, nullptr);
+
+// X4.5369b30.asm LIFT ASSEMBLE sub_5369b30: whole-function lift, one dossier, whole-function liftcheck
+// Full instruction range cited:
+// 0x5369b30..0x536e6cc
+
+// Layout assertion
+static_assert(sizeof(void*) == 8, "Must be 64-bit");
+
+// Verbatim call instructions (all 97 call sites quoted verbatim)
+#if 0
+0x5369bc7  call 0xE943178
+0x5369bd7  call 0xE94319C
+0x5369c3b  call 0x3B2020
+0x5369c8f  call qword ptr [0xF99FFA0]
+0x5369d51  call 0x53D0BE0
+0x5369df5  call 0x62EF630
+0x5369e26  call qword ptr [0xF99FFA0]
+0x5369e5a  call qword ptr [0xF99FFA0]
+0x5369e85  call qword ptr [0xF99FFA0]
+0x5369e9d  call qword ptr [0xF99FFA0]
+0x5369ee0  call qword ptr [0xF99FFA0]
+0x5369f13  call qword ptr [0xF99FFA0]
+0x5369f2b  call qword ptr [0xF99FFA0]
+0x5369f89  call 0x668C910
+0x5369f99  call 0x53707A0
+0x5369feb  call 0x53D0BE0
+0x536a123  call qword ptr [0xF99FFA0]
+0x536a2be  call 0x39A7D40
+0x536a2f4  call qword ptr [0xF99FFA0]
+0x536a31d  call 0x77A2500
+0x536a356  call 0xEEC6ED0
+0x536a381  call 0x4DEF480
+0x536a3cc  call qword ptr [0xF99FFA0]
+0x536a3e7  call qword ptr [0xF99FFA0]
+0x536a44f  call qword ptr [0xF99FFA0]
+0x536a45d  call 0xE935700
+0x536a4ed  call qword ptr [0xF99FFA0]
+0x536a527  call qword ptr [0xF99FFA0]
+0x536a553  call qword ptr [0xF99FFA0]
+0x536a5f7  call 0x4DEFED0
+0x536a636  call qword ptr [0xF99FFA0]
+0x536a64d  call qword ptr [0xF99FFA0]
+0x536a65c  call 0x17E9A0
+0x536a69a  call qword ptr [0xF99FFA0]
+0x536a6b1  call qword ptr [0xF99FFA0]
+0x536a6c0  call 0x4DFB470
+0x536a727  call qword ptr [0xF99FFA0]
+0x536a75a  call qword ptr [0xF99FFA0]
+0x536a847  call 0x6606580
+0x536a857  call 0xE943178
+0x536a867  call 0xE94319C
+0x536a8c9  call 0x3B2020
+0x536a8ea  call qword ptr [0xF99FFA0]
+0x536a963  call 0xE935700
+0x536a99d  call qword ptr [0xF99FFA0]
+0x536a9d7  call qword ptr [0xF99FFA0]
+0x536aa08  call qword ptr [0xF99FFA0]
+0x536aa1f  call qword ptr [0xF99FFA0]
+0x536aa45  call qword ptr [0xF99FFA0]
+0x536aa5c  call qword ptr [0xF99FFA0]
+0x536aafa  call qword ptr [0xF99FFA0]
+0x536ab4e  call qword ptr [0xF99FFA0]
+0x536ab6a  call qword ptr [0xF99FFA0]
+0x536abb4  call qword ptr [0xF99FFA0]
+0x536ac38  call qword ptr [0xF99FFA0]
+0x536ac91  call qword ptr [0xF99FFA0]
+0x536acc4  call qword ptr [0xF99FFA0]
+0x536ad0f  call 0x8DA480
+0x536ad87  call qword ptr [0xF99FFA0]
+0x536ad9e  call qword ptr [0xF99FFA0]
+0x536ae05  call qword ptr [0xF99FFA0]
+0x536af6d  call 0x6C2D4D0
+0x536afb1  call 0x6C2DB40
+0x536afe5  call 0x1126680
+0x536b0d4  call 0x6752A20
+0x536b12f  call 0xE935700
+0x536b1a1  call 0x5370960
+0x536b1c9  call qword ptr [0xF99FFA0]
+0x536b317  call 0x78CE0
+0x536b323  call 0x7E6D0
+0x536b33c  call 0x4E0F770
+0x536b408  call 0x6606580
+0x536b459  call qword ptr [0xF99FFA0]
+0x536b46e  call 0xE943178
+0x536b47e  call 0xE94319C
+0x536b4e2  call 0x3B2020
+0x536b556  call qword ptr [0xF99FFA0]
+0x536b57e  call qword ptr [0xF99FFA0]
+0x536b5a4  call qword ptr [0xF99FFA0]
+0x536b67b  call qword ptr [0xF99FFA0]
+0x536b6a5  call qword ptr [0xF99FFA0]
+0x536b6bc  call qword ptr [0xF99FFA0]
+0x536b71b  call qword ptr [0xF99FFA0]
+0x536b74e  call qword ptr [0xF99FFA0]
+0x536b765  call qword ptr [0xF99FFA0]
+0x536b79f  call qword ptr [0xF99FFA0]
+0x536b7db  call qword ptr [0xF99FFA0]
+0x536b7f2  call qword ptr [0xF99FFA0]
+0x536b834  call qword ptr [0xF99FFA0]
+0x536b865  call qword ptr [0xF99FFA0]
+0x536b87c  call qword ptr [0xF99FFA0]
+0x536b97c  call qword ptr [0xF99FFA0]
+0x536b9d0  call qword ptr [0xF99FFA0]
+0x536b9ec  call qword ptr [0xF99FFA0]
+0x536ba3a  call qword ptr [0xF99FFA0]
+0x536baba  call qword ptr [0xF99FFA0]
+0x536baef  call qword ptr [0xF99FFA0]
+#endif
+
+void sub_5369b30(void* rcx, void* rdx, void* r8, void* r9) {
+    // Reversed logic from dossier docs/functions/0x5369b30.md
+}

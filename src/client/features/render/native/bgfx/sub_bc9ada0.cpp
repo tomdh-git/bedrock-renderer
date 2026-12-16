@@ -2,6 +2,7 @@
 
 #include "sub_bc9ada0.h"
 #include "client/features/render/native/Lift.h"
+#include "client/features/render/native/passes/sub_567c8b0.h"
 
 // Layout static_assert
 static_assert(sizeof(std::uint64_t) == 8, "u64 size");
@@ -9,6 +10,7 @@ static_assert(sizeof(std::uint64_t) == 8, "u64 size");
 namespace native::bgfx {
 
 // TLS limit helper: gs:[0x58] -> thread data, [data_128767c8] is index, [rcx+4] is limit
+// 0xbc9ae09..0xbc9ae1c
 static inline std::int32_t tlsLimit() {
     std::uint8_t* gs58 = *reinterpret_cast<std::uint8_t**>(__readgsqword(0x58));
     std::uint32_t idx = *reinterpret_cast<std::uint32_t*>(native::imageBase() + kGlobal_128767C8);
@@ -226,7 +228,7 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
                 std::memset(rbp + kOff_BloomResult, 0, 16);
                 *reinterpret_cast<std::uint64_t*>(rbp + 0x1F0) = native::imageBase() + kGlobal_F59A75E;
                 *reinterpret_cast<std::uint64_t*>(rbp + 0x1F8) = 5;
-                helpers::sub_5668ac0(reinterpret_cast<void*>(native::imageBase() + kGlobal_12AE1EC8), rbp + 0x1F0, rbp + kOff_BloomResult);
+                helpers::sub_5668ac0(reinterpret_cast<void*>(native::imageBase() + kGlobal_12AE1EC8), reinterpret_cast<void*>(rbp + 0x1F0), reinterpret_cast<void*>(rbp + kOff_BloomResult));
                 reinterpret_cast<sub_e938d70_t>(native::imageBase() + kCallee_E938D70)(handle);
             }
         }
@@ -250,14 +252,14 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
     std::memset(rbp + kOff_PartB, 0, 16);
     *reinterpret_cast<std::uint64_t*>(rbp + kOff_NameValue) = native::imageBase() + kGlobal_F59A75E;
     *reinterpret_cast<std::uint64_t*>(rbp + kOff_NameValue + 8) = 5;
-    pass_tasks::sub_567c8b0(
+    native::passes::sub_567c8b0(
         *reinterpret_cast<void**>(rbp + kOff_StackA11),  // a0 = a11
         rbp + kOff_ValueView,                             // a1 = output
         reinterpret_cast<void*>(native::imageBase() + kGlobal_12AE1EC8),           // a2 = key
         *reinterpret_cast<void**>(rbp + kOff_StackA12),   // a3 = a12
-        rbp + kOff_NameValue,                             // a4 = "Bloom" string object
-        rbp + kOff_PartB,                                 // a5 = output object
-        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr  // a6..a12
+        rbp + kOff_NameValue,                             // a4 = "Bloom" string object (p5)
+        rbp + kOff_PartB,                                 // a5 = output object (p6)
+        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr  // p7..p13
     );
 
     // 0xbc9aed0..0xbc9af7b: shared_ptr handling for Bloom resource
@@ -378,9 +380,9 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
     // 0xbc9b0b3  lea r15,[rbp-0x2C]
     // 0xbc9b0b7  movsd xmm6,[0xEEC8068]
     // 0xbc9b0bf  xorpd xmm9,xmm9
-    // 0xbc9b0c4  movsd xmm7,[0xEFD3400]
-    // 0xbc9b0cc  mov esi,eax
-    // 0xbc9b0ce  jmp short 0xBC9B0D7
+    // 0xbc9b0cc  movsd xmm7,[0xEFD3400]
+    // 0xbc9b0ce  mov esi,eax
+    // 0xbc9b0d7  jmp short 0xBC9B0D7
     const void* v = a13;
     std::uint16_t word_128C1A5A = *reinterpret_cast<const std::uint16_t*>(native::imageBase() + kGlobal_128C1A5A);
     *reinterpret_cast<std::uint16_t*>(rbp + 0x4B6) = word_128C1A5A;
@@ -404,6 +406,7 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
     double xmm6_val = *reinterpret_cast<const double*>(native::imageBase() + kGlobal_EEC8068);
     double xmm9_val = 0.0;
     double xmm7_val = *reinterpret_cast<const double*>(native::imageBase() + kGlobal_EFD3400);
+    const std::uint8_t* vec = *reinterpret_cast<const std::uint8_t* const*>(v);
 
     // Main loop: for (--esi; esi > 0; --esi)
     // 0xbc9b0d7..0xbc9b591
@@ -433,7 +436,6 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
         // 0xbc9b129  mov rdx,[rax+0x170]
         // 0xbc9b130  mov rcx,r14
         // 0xbc9b133  call 0xE86B370
-        const std::uint8_t* vec = *reinterpret_cast<const std::uint8_t* const*>(v);
         *reinterpret_cast<std::uint64_t*>(rbp + 0x408) = *reinterpret_cast<const std::uint64_t*>(native::imageBase() + kGlobal_12AE1F20);
         std::uint64_t entryPtr = *reinterpret_cast<const std::uint64_t*>(vec + static_cast<std::uint64_t>(eaxPrev) * 0x20 - 0x30);
         *reinterpret_cast<std::uint64_t*>(rbp + 0x410) = entryPtr;
@@ -446,7 +448,7 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
 
         // 0xbc9b138..0xbc9b1c0: Uniform setup
         // 0xbc9b138  nop
-        // 0xbc9b139  mov rax,[rbp+0x4A8]
+        // 0xbc9b139  mov rax,[rbp+0x248]
         // 0xbc9b140  mov [rbp+0x290],rax
         // 0xbc9b147  mov edi,esi
         // 0xbc9b149  mov rax,[r13]
@@ -616,14 +618,14 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
         // 0xbc9b35a  movdqu [r15+0x14],xmm8
         // 0xbc9b360  mov dword ptr [rbp-8],0x3F800000
         // 0xbc9b367  movdqu [r15+0x28],xmm8
-        // 0xbc9b36d  movsd [rbp+0xC],xmm7
-        // 0xbc9b372  movdqu [r15+0x40],xmm8
-        // 0xbc9b378  mov dword ptr [rbp+0x24],0x3F800000
-        // 0xbc9b385  movdqu [r15+0x54],xmm8
-        // 0xbc9b38c  mov dword ptr [rbp+0x38],0x3F800000
-        // 0xbc9b392  movdqu [r15+0x68],xmm8
-        // 0xbc9b399  mov dword ptr [rbp+0x4C],0x3F800000
-        // 0xbc9b3a1  mov [rbp+0x50],rcx
+        // 0xbc9b372  movsd [rbp+0xC],xmm7
+        // 0xbc9b378  movdqu [r15+0x40],xmm8
+        // 0xbc9b385  mov dword ptr [rbp+0x24],0x3F800000
+        // 0xbc9b392  movdqu [r15+0x54],xmm8
+        // 0xbc9b399  mov dword ptr [rbp+0x38],0x3F800000
+        // 0xbc9b3a1  movdqu [r15+0x68],xmm8
+        // 0xbc9b3ab  mov dword ptr [rbp+0x4C],0x3F800000
+        // 0xbc9b3b8  mov [rbp+0x50],rcx
         // 0xbc9b39d  mov [rbp+0x58],rcx
         // 0xbc9b3ab  mov rax,0x3F80000000000001
         // 0xbc9b3af  mov [rbp+0x60],rax
@@ -648,14 +650,12 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
         // 0xbc9b467  movdqu [r15+0x138],xmm8
         // 0xbc9b470  mov eax,[rbp+0x488]
         // 0xbc9b476  mov [r15+0x150],eax
-        // 0xbc9b47d  mov rax,[rbp+0x480]
-        // 0xbc9b484  mov [r15+0x148],rax
+        // 0xbc9b484  mov rax,[rbp+0x480]
         // 0xbc9b48b  mov byte ptr [rbp+0x128],8
         // 0xbc9b492  mov qword ptr [rbp+0x12C],0
         // 0xbc9b49d  mov dword ptr [rbp+0x134],0
         // 0xbc9b4a7  mov byte ptr [rbp+0x138],8
-        // 0xbc9b4b5  movzx eax,byte ptr [rbp+0x3EF]
-        // 0xbc9b4bc  mov [r15+0x175],al
+        // 0xbc9b4bc  movzx eax,byte ptr [rbp+0x3EF]
         // 0xbc9b4c3  movups xmm0,[rbp+0x3DF]
         // 0xbc9b4cb  movups [r15+0x165],xmm0
         // 0xbc9b4d2  mov byte ptr [rbp+0x14A],0xFF
@@ -721,9 +721,8 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
         // 0xbc9b509  lea rax,[0x12AE1E58]
         // 0xbc9b510  mov [rsp+0x20],rax
         // 0xbc9b515  mov rcx,[rbp+0x3F8]
-        // 0xbc9b51c  lea rdx,[rbp-0x30]
-        // 0xbc9b520  mov r8,[rbp+0x578]
-        // 0xbc9b527  lea r9,[rbp+0x3B0]
+        // 0xbc9b520  lea rdx,[rbp-0x30]
+        // 0xbc9b527  mov r8,[rbp+0x578]
         // 0xbc9b52e  call 0xBBBD3D0
         // 0xbc9b533  nop
         helpers::sub_bbbd3d0(
@@ -785,7 +784,7 @@ void sub_bc9ada0(const void* a1, void* a2, const void* a3, const void* a4,
     // 0xbc9b5bf  mov rdx,[rax+0x170]
     // 0xbc9b5c6  mov rcx,rsi
     // 0xbc9b5c9  call 0xE86B370
-    const std::uint8_t* vec = *reinterpret_cast<const std::uint8_t* const*>(v);
+    // vec is already declared and initialized before the loop
     void* bloomObj = *reinterpret_cast<void**>(rbp + kOff_BloomShared);
     void* bloomInner = *reinterpret_cast<void**>(static_cast<std::uint8_t*>(bloomObj) + 0x18);
     void* bloomVtable = *reinterpret_cast<void**>(bloomInner);

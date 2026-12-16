@@ -52,7 +52,8 @@ static constexpr std::uintptr_t kStateJumpTableRva = 0x00F441338;
 using native::helpers::sub_567bce0;
 
 // x64 Microsoft ABI: RCX=a0, RDX=a1, R8=a2 (SubBc5dc40Element*). Returns std::uint64_t.
-// Not-full path returns 0; full path returns state (always 6).
+// Not-full path returns 0; full path returns the jump-table target address
+// (imageBase()+0xF441338+jt[state]; for state==6 this is the epilogue address).
 std::uint64_t sub_bc5ded0(void* a0, void* a1, SubBc5dc40Element* a2);
 
 } // namespace native::bgfx

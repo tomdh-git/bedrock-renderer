@@ -26,7 +26,7 @@ void sub_bb8ccb0(
 | RDX      | a1       | 2nd arg |
 | R8       | a2       | 3rd arg |
 | R9       | a3       | 4th arg |
-| [rsp+0x28] | a4     | 5th arg (not read) |
+| [rsp+0x28] | a4     | 5th arg -> [rbp+0x3D0], forwarded to sub_bb8dbd0 |
 | [rsp+0x30] | a5     | 6th arg -> r12 |
 | [rsp+0x38] | a6     | 7th arg -> rbx |
 | [rsp+0x40] | a7     | 8th arg -> rax |
@@ -355,7 +355,6 @@ cmp rcx, 0x20
 jae 0xBB8D61B
 or rdx, 0x27
 mov rcx, rax
-call 0xE935700                          ; sub_e935700 (free)
 
 loc_bb8d338:
 call 0xE935700                          ; sub_e935700 (free)
@@ -376,6 +375,8 @@ jae 0xBB8D61B
 add rax, 0x28
 mov rdx, rax
 mov rcx, r8
+
+loc_bb8d37d:
 call 0xE935700                          ; sub_e935700 (free)
 
 loc_bb8d382:
@@ -417,7 +418,7 @@ xorps xmm0, xmm0
 movaps [rbp+0x180], xmm0
 lea rax, [0xF5710A0]
 mov [rbp+0x238], rax
-mov qword ptr [0x240], 0x18
+mov qword ptr [rbp+0x240], 0x18
 lea rcx, [0x12ADEEE0]
 lea rdx, [rbp+0x238]
 lea r8, [rbp+0x180]
@@ -532,9 +533,222 @@ xor r8d, r8d
 xor r9d, r9d
 call qword ptr [0xF9A8C78]              ; CRT free
 
-// Hash computation loops (0xBB8D634..0xBB8D8DD) - FNV-1a hash of string data
-// Stores hash results to global data slots: 0x12ADEEF8, 0x12ADEF08, 0x12ADEF18, 0x12ADEF28
-// Then calls sub_73150 and sub_e938d70
+// 0xbb8d634..0xbb8d8fc: FNV-1a hash computation (loc_bb8d61b falls through to loc_bb8d634)
+// Hash of the std::string at [rbp+0x248] (buffer at +0x00, length at +0x258, capacity at +0x260):
+//   h = 0xCBF29CE484222325; for each byte b: h = (h ^ b) * 0x100000001B3
+// The 4-byte unrolled loop processes (len & ~3) bytes, then a scalar tail processes (len & 3) bytes.
+// len == 0 stores the basis value directly. Each handler then calls sub_73150(string) and
+// sub_e938d70(guard), and jumps to the next TLS check.
+
+loc_bb8d634:                                ; len == 0, handler for guard 0x12ADEF00
+mov rcx, 0xCBF29CE484222325
+jmp 0xBB8D6F5
+
+loc_bb8d643:                                ; len == 0, handler for guard 0x12ADEF10
+mov rcx, 0xCBF29CE484222325
+jmp 0xBB8D79E
+
+loc_bb8d652:                                ; len == 0, handler for guard 0x12ADEF20
+mov rcx, 0xCBF29CE484222325
+jmp 0xBB8D847
+
+loc_bb8d661:                                ; len == 0, handler for guard 0x12ADEF30
+mov rdx, 0xCBF29CE484222325
+jmp 0xBB8D8DD
+
+// 0xbb8d670..0xbb8d6f5: unrolled + tail loop, hash in rcx (store to 0x12ADEEF8)
+loc_bb8d670:
+and rdx, 0xFFFFFFFFFFFFFFFC
+mov rcx, 0xCBF29CE484222325
+xor r8d, r8d
+mov r9, 0x100000001B3
+
+loc_bb8d68b:
+movzx r10d, byte ptr [r12+r8]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+1]
+xor rcx, r10
+imul rcx, r9
+movzx r10d, byte ptr [r12+r8+2]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+3]
+xor rcx, r10
+imul rcx, r9
+add r8, 4
+cmp rdx, r8
+jne short 0xBB8D68B
+test rax, rax
+je short 0xBB8D6F5
+
+loc_bb8d6cc:
+add r12, r8
+xor edx, edx
+mov r8, 0x100000001B3
+mov r9, rcx
+
+loc_bb8d6de:
+movzx ecx, byte ptr [r12+rdx]
+xor rcx, r9
+imul rcx, r8
+inc rdx
+mov r9, rcx
+cmp rax, rdx
+jne short 0xBB8D6DE
+
+loc_bb8d6f5:
+mov [0x12ADEEF8], rcx
+lea rcx, [rbp+0x248]
+call 0x73150                               ; sub_73150
+lea rcx, [0x12ADEF00]
+call 0xE938D70                             ; sub_e938d70
+jmp 0xBB8CF1D
+
+// 0xbb8d719..0xbb8d79e: unrolled + tail loop, hash in rcx (store to 0x12ADEF08)
+loc_bb8d719:
+and rdx, 0xFFFFFFFFFFFFFFFC
+mov rcx, 0xCBF29CE484222325
+xor r8d, r8d
+mov r9, 0x100000001B3
+
+loc_bb8d734:
+movzx r10d, byte ptr [r12+r8]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+1]
+xor rcx, r10
+imul rcx, r9
+movzx r10d, byte ptr [r12+r8+2]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+3]
+xor rcx, r10
+imul rcx, r9
+add r8, 4
+cmp rdx, r8
+jne short 0xBB8D734
+test rax, rax
+je short 0xBB8D79E
+
+loc_bb8d775:
+add r12, r8
+xor edx, edx
+mov r8, 0x100000001B3
+mov r9, rcx
+
+loc_bb8d787:
+movzx ecx, byte ptr [r12+rdx]
+xor rcx, r9
+imul rcx, r8
+inc rdx
+mov r9, rcx
+cmp rax, rdx
+jne short 0xBB8D787
+
+loc_bb8d79e:
+mov [0x12ADEF08], rcx
+lea rcx, [rbp+0x248]
+call 0x73150                               ; sub_73150
+lea rcx, [0x12ADEF10]
+call 0xE938D70                             ; sub_e938d70
+jmp 0xBB8CF42
+
+// 0xbb8d7c2..0xbb8d847: unrolled + tail loop, hash in rcx (store to 0x12ADEF18)
+loc_bb8d7c2:
+and rdx, 0xFFFFFFFFFFFFFFFC
+mov rcx, 0xCBF29CE484222325
+xor r8d, r8d
+mov r9, 0x100000001B3
+
+loc_bb8d7dd:
+movzx r10d, byte ptr [r12+r8]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+1]
+xor rcx, r10
+imul rcx, r9
+movzx r10d, byte ptr [r12+r8+2]
+xor r10, rcx
+imul r10, r9
+movzx ecx, byte ptr [r12+r8+3]
+xor rcx, r10
+imul rcx, r9
+add r8, 4
+cmp rdx, r8
+jne short 0xBB8D7DD
+test rax, rax
+je short 0xBB8D847
+
+loc_bb8d81e:
+add r12, r8
+xor edx, edx
+mov r8, 0x100000001B3
+mov r9, rcx
+
+loc_bb8d830:
+movzx ecx, byte ptr [r12+rdx]
+xor rcx, r9
+imul rcx, r8
+inc rdx
+mov r9, rcx
+cmp rax, rdx
+jne short 0xBB8D830
+
+loc_bb8d847:
+mov [0x12ADEF18], rcx
+lea rcx, [rbp+0x248]
+call 0x73150                               ; sub_73150
+lea rcx, [0x12ADEF20]
+call 0xE938D70                             ; sub_e938d70
+jmp 0xBB8CF67
+
+// 0xbb8d86b..0xbb8d8dd: unrolled + tail loop, hash in rdx (store to 0x12ADEF28)
+loc_bb8d86b:
+and r8, 0xFFFFFFFFFFFFFFFC
+mov rdx, 0xCBF29CE484222325
+xor r9d, r9d
+
+loc_bb8d87c:
+movzx r10d, byte ptr [r12+r9]
+xor r10, rdx
+imul r10, rcx
+movzx edx, byte ptr [r12+r9+1]
+xor rdx, r10
+imul rdx, rcx
+movzx r10d, byte ptr [r12+r9+2]
+xor r10, rdx
+imul r10, rcx
+movzx edx, byte ptr [r12+r9+3]
+xor rdx, r10
+imul rdx, rcx
+add r9, 4
+cmp r8, r9
+jne short 0xBB8D87C
+test rax, rax
+je short 0xBB8D8DD
+
+loc_bb8d8bd:
+add r12, r9
+xor r8d, r8d
+mov r9, rdx
+
+loc_bb8d8c6:
+movzx edx, byte ptr [r12+r8]
+xor rdx, r9
+imul rdx, rcx
+inc r8
+mov r9, rdx
+cmp rax, r8
+jne short 0xBB8D8C6
+
+loc_bb8d8dd:
+mov [0x12ADEF28], rdx
+lea rcx, [rbp+0x248]
+call 0x73150                               ; sub_73150
+lea rcx, [0x12ADEF30]
+call 0xE938D70                             ; sub_e938d70
+jmp 0xBB8CF8C                              ; last instruction of sub_bb8ccb0 (0xbb8d8fc)
 
 ## Struct Fields Touched
 | Offset | Size | Direction | Meaning | Tag |
@@ -553,22 +767,22 @@ call qword ptr [0xF9A8C78]              ; CRT free
 | 0x567C8B0 | sub_567c8b0 | lift | [V] |
 | 0xE86B370 | sub_e86b370 | lift | [V] |
 | 0xC4BBA0 | sub_c4bba0 | lift | [V] |
-| 0xBB8DBD0 | sub_bb8dbd0 | outside | [V] |
-| 0xE938CB0 | sub_e938cb0 | outside | [V] |
-| 0xE938D70 | sub_e938d70 | outside | [V] |
-| 0x79580 | sub_79580 | outside | [V] |
-| 0x9BC830 | sub_9bc830 | outside | [V] |
-| 0x73150 | sub_73150 | outside | [V] |
-| 0xE935700 | sub_e935700 | outside | [V] |
-| 0xF99FFA0 | sub_eea6040 | boundary (guard) | [V] |
-| 0xF9A8C78 | CRT free | boundary (crt) | [V] |
+| 0xBB8DBD0 | sub_bb8dbd0 | lift-classified (forward-declared in namespace native, 16 args) | [V] |
+| 0xE938CB0 | sub_e938cb0 | boundary (os) | [V] |
+| 0xE938D70 | sub_e938d70 | boundary (os) | [V] |
+| 0x79580 | sub_79580 | lift-classified (forward-declared in namespace native) | [V] |
+| 0x9BC830 | sub_9bc830 | boundary (alloc) | [V] |
+| 0x73150 | sub_73150 | lift-classified (forward-declared in namespace native) | [V] |
+| 0xE935700 | sub_e935700 | lift (native::sub_e935700) | [V] |
+| 0xF99FFA0 | sub_eea6040 | vtable-slot direct call (loaded fn ptr) | [V] |
+| 0xF9A8C78 | CRT failfast | data-slot fn ptr call | [V] |
 | 0x5668AC0 | sub_5668ac0 | lift | [V] |
 
-## Open Questions
-- Exact types of stack arguments a4-a12 (all appear to be pointers)
-- sub_bb8dbd0 signature and stack argument layout
-- Exact FNV-1a hash computation in 0xBB8D670..0xBB8D8DD
-- sub_eea6040 guard calls - the real target is in RAX at call site
+## Resolved facts
+- Stack arguments a4-a12 are pointers; a5->r12, a6->rbx, a7->rax, a8->rdx, a9->rcx, a10->r8, a11->rdx, a12->rcx after the initial spills.
+- sub_bb8dbd0 takes 16 pointer arguments: rcx=a0, rdx=frame, r8=frame+0x300, r9=a6+8, then stack a4, frame+0x248, 0x12ADEE60, frame+0x2E0, a2, frame+0x210, frame+0x1E8, frame+0x1C0, frame+0x198, a10, a11, a12.
+- FNV-1a hash computation in 0xBB8D670..0xBB8D8DD is documented in Reversed source above and lifted in sub_bb8ccb0.cpp.
+- sub_eea6040 guard calls: the target is loaded from [0xF99FFA0] at the call site (allocator/control-block vtable slot).
 
 ## Verification
 - All instruction ranges cited

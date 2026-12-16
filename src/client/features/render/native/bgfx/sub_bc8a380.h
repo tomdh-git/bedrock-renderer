@@ -14,7 +14,7 @@ void sub_568c420(void* rcx, void* rdx);
 void sub_5693a80(void* rcx, void* rdx);
 void sub_56b8630(void* rcx, void* r8, void* r9, void* rdx);
 void sub_56d5810(void* rcx);
-void sub_bc8c720(void* rcx, void* rdx);
+void sub_bc8c720(void* rcx);
 void sub_bc8c890(void* rcx, void* rdx);
 void sub_e86b370(void* rcx, void* rdx);
 
@@ -22,7 +22,7 @@ void sub_e86b370(void* rcx, void* rdx);
 void sub_eec5870(void* rcx, int edx);
 void sub_e869ff0(void* rcx, void* rdx);
 void sub_eec6ec0(void* rcx, void* r8, void* rdx);
-void sub_eec6de0(void* rcx, void* rdx);
+void sub_eec6de0(void* rcx, void* rdx, void* r8);
 void sub_e935700(void* rcx, void* rdx, void* r8, void* r9, void* rsi, void* rdi);
 
 // Boundary calls
@@ -34,14 +34,13 @@ namespace boundary {
     void sub_78ed0(void* rcx, void* rdx, void* r8, void* r9);
     void sub_79580(void* rcx, void* rdx, void* r8, void* r9);
     void sub_9d6d0(void* rcx, void* rdx, void* r8, void* r9);
-    void sub_9bc830(void* rcx);
+    void* sub_9bc830(size_t rcx);
     void sub_9bd2e0(void* rcx);
     void sub_e938cb0(void* rcx, void* rdx, void* r8, void* r9);
     void sub_e938d70(void* rcx, void* rdx);
 }
 
-// Indirect call target
-void sub_eea6040(void* rcx, void* rdx);
+// Removed sub_eea6040 declaration since it's an indirect call via register
 
 // Frame layout constants
 constexpr uint64_t FRAME_SIZE = 0xD08;
@@ -49,6 +48,9 @@ constexpr uint64_t RBP_OFFSET = 0x80;
 constexpr uint64_t XMM6_SAVE_OFFSET = 0xC70;
 constexpr uint64_t STACK_COOKIE_OFFSET = 0xC68;
 constexpr uint64_t STACK_COOKIE_VALUE = 0xFFFFFFFFFFFFFFFEULL;
+
+static_assert(FRAME_SIZE == 0xD08, "FRAME_SIZE mismatch");
+static_assert(RBP_OFFSET == 0x80, "RBP_OFFSET mismatch");
 
 // Local slot offsets from rbp
 constexpr uint64_t SLOT_C60 = 0xC60;
@@ -266,6 +268,17 @@ constexpr uint64_t RVA_F441220 = 0xF441220;
 constexpr uint64_t RVA_F5B67DB = 0xF5B67DB;
 constexpr uint64_t RVA_F99FFA0 = 0xF99FFA0;
 constexpr uint64_t RVA_F9A8C78 = 0xF9A8C78;
+constexpr uint64_t RVA_F563B27 = 0xF563B27;
+constexpr uint64_t RVA_F549A53 = 0xF549A53;
+constexpr uint64_t RVA_F5182C0 = 0xF5182C0;
+constexpr uint64_t RVA_F7E41CA = 0xF7E41CA;
+constexpr uint64_t SLOT_268 = 0x268;
+constexpr uint64_t SLOT_AD0 = 0xAD0;
+constexpr uint64_t SLOT_BE0 = 0xBE0;
+constexpr uint64_t SLOT_C68 = 0xC68;
+constexpr uint64_t SLOT_C70 = 0xC70;
+constexpr uint64_t SLOT_730 = 0x730;
+constexpr uint64_t SLOT_6F0 = 0x6F0;
 
 // Main function signature (12 parameters: rcx, rdx, r8, r9 + 8 stack args)
 void sub_bc8a380(

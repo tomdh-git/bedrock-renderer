@@ -369,8 +369,8 @@ static inline void sub_bb4c2e0_chunk_c12_step(ChunkState_bb4c2e0_c12& s) {
         // 0xbb4f77b  mov rax,[rcx]
         // 0xbb4f77e  mov rax,[rax+0x20]
         rax = *reinterpret_cast<std::uintptr_t*>(*reinterpret_cast<std::uintptr_t*>(rcx) + 0x20);
-        // 0xbb4f782  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-        boundary_sub_eea6040(reinterpret_cast<void*>(rax), dl);
+        // 0xbb4f782  call qword ptr [0xF99FFA0]  ; direct call via RAX (CFG guard dispatch)
+        reinterpret_cast<void(*)(void*, std::uint8_t)>(rax)(reinterpret_cast<void*>(rcx), dl);
         // 0xbb4f788  mov qword ptr [rbp+0x8E0],0
         s.mem_8E0_out = 0;
     } else {

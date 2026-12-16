@@ -2,6 +2,7 @@
 // CHUNK 0xbb4dae6..0xbb4dcdb
 
 #include "sub_bb4c2e0.h"
+#include "sub_bb4c2e0_chunk_c03.h"
 
 namespace native::helpers {
 
@@ -30,8 +31,8 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
         // 0xbb4daff  mov rax,[rcx]
         // 0xbb4db02  mov rax,[rax+0x20]
         rax = *reinterpret_cast<std::uintptr_t*>(*reinterpret_cast<std::uintptr_t*>(rcx) + 0x20);
-        // 0xbb4db06  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
-        boundary_sub_eea6040(reinterpret_cast<void*>(rax), dl);
+        // 0xbb4db06  call rax  ; direct call via RAX (CFG guard dispatch)
+        reinterpret_cast<void(*)(void*, std::uint8_t)>(rax)(reinterpret_cast<void*>(rcx), dl);
         // 0xbb4db0c  mov qword ptr [rbp+0x8E0],0
         s.mem_8E0_out = 0;
     } else {
@@ -60,7 +61,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
         // 0xbb4db36  jb short 0xBB4DB57
         if (rdx < 0x1000) {
             // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         } else {
             // 0xbb4db38  mov r8,[rcx-8]
             r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
@@ -70,8 +71,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4db43  cmp rcx,0x20
             // 0xbb4db47  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
             if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_1;
-                boundary_sub_bb5da6d();
+                s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_Error_Large_1;
                 return;
             }
             // 0xbb4db4d  add rax,0x28
@@ -81,7 +81,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4db54  mov rcx,r8
             rcx = r8;
             // 0xbb4db57  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         }
         // Both paths fall through to 0xbb4db5c: reinit to SSO empty
         s.mem_890_out = 0;
@@ -97,7 +97,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
     if (s.mem_6C0 == 1 && s.mem_6A8 != 0) {
         // 0xbb4db8c  movups [rdi+0x48],xmm6
         s.mem_rdi_48_xmm6 = s.rdi + 0x48;
-        *reinterpret_cast<__m128*>(s.rdi + 0x48) = s.xmm6;
+        *reinterpret_cast<XmmPacked*>(s.rdi + 0x48) = s.xmm6;
         // 0xbb4db90  mov qword ptr [rdi+0x58],0
         s.mem_rdi_58_zero = s.rdi + 0x58;
         *reinterpret_cast<std::uintptr_t*>(s.rdi + 0x58) = 0;
@@ -109,7 +109,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
     // ---- 0xbb4db98..0xbb4db9b: Call sub_655CEA0 (STL boundary) ----
     // 0xbb4db98  mov rcx,rdi
     // 0xbb4db9b  call 0x655CEA0                                ; -> sub_655cea0
-    boundary_sub_655cea0(reinterpret_cast<void*>(s.rdi));
+    sub_655cea0(reinterpret_cast<void*>(s.rdi));
 
     // ---- 0xbb4dba0..0xbb4dbe5: String 2 deallocation ([rbp+0x658]/[rbp+0x640]) ----
     // 0xbb4dba0  mov rax,[rbp+0x658]
@@ -133,7 +133,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
         // 0xbb4dbbf  jb short 0xBB4DBE0
         if (rdx < 0x1000) {
             // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         } else {
             // 0xbb4dbc1  mov r8,[rcx-8]
             r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
@@ -143,8 +143,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dbcc  cmp rcx,0x20
             // 0xbb4dbd0  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
             if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_2;
-                boundary_sub_bb5da6d();
+                s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_Error_Large_2;
                 return;
             }
             // 0xbb4dbd6  add rax,0x28
@@ -154,7 +153,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dbdd  mov rcx,r8
             rcx = r8;
             // 0xbb4dbe0  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         }
         // Both paths fall through to 0xbb4dbe5: reinit to SSO empty
         s.mem_650_out = 0;
@@ -178,7 +177,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
         // 0xbb4dc21  jb short 0xBB4DC42
         if (rdx < 0x1000) {
             // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         } else {
             // 0xbb4dc23  mov r8,[rcx-8]
             r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
@@ -188,8 +187,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dc2e  cmp rcx,0x20
             // 0xbb4dc32  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
             if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_3;
-                boundary_sub_bb5da6d();
+                s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_Error_Large_3;
                 return;
             }
             // 0xbb4dc38  add rax,0x28
@@ -199,7 +197,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dc3f  mov rcx,r8
             rcx = r8;
             // 0xbb4dc42  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         }
     }
 
@@ -225,7 +223,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
         // 0xbb4dc66  jb short 0xBB4DC87
         if (rdx < 0x1000) {
             // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         } else {
             // 0xbb4dc68  mov r8,[rcx-8]
             r8 = *reinterpret_cast<std::uintptr_t*>(rcx - 8);
@@ -235,8 +233,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dc73  cmp rcx,0x20
             // 0xbb4dc77  jae 0xBB5DA6D                                 ; -> sub_bb5da6d
             if (rcx >= 0x20) {
-                s.exit_taken = Bb4c2e0_c03_Exit::Exit_Error_Large_4;
-                boundary_sub_bb5da6d();
+                s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_Error_Large_4;
                 return;
             }
             // 0xbb4dc7d  add rax,0x28
@@ -246,7 +243,7 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
             // 0xbb4dc84  mov rcx,r8
             rcx = r8;
             // 0xbb4dc87  call 0xE935700                                ; -> sub_e935700
-            sub_e935700(reinterpret_cast<void*>(rcx), rdx);
+            sub_e935700(rcx, rdx);
         }
         // Reinitialize to SSO empty
         // 0xbb4dc8c  mov qword ptr [rbp+0xB60],0
@@ -261,23 +258,23 @@ static inline void sub_bb4c2e0_chunk_c03_step(ChunkState_bb4c2e0_c03& s) {
     // 0xbb4dca9  cmp byte ptr [rbp+0x990],1
     // 0xbb4dcb0  jne 0xBB4CBB0
     if (s.mem_990 != 1) {
-        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Flag;
+        s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_To_BB4CBB0_Flag;
         return;
     }
     // 0xbb4dcb6  cmp qword ptr [rbp+0x978],0
     // 0xbb4dcbe  je 0xBB4CBB0
     if (s.mem_978 == 0) {
-        s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Ptr;
+        s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_To_BB4CBB0_Ptr;
         return;
     }
     // 0xbb4dcc4  movups [rsi-0x1D0],xmm6
     s.mem_rsi_1D0_xmm6 = s.rsi - 0x1D0;
-    *reinterpret_cast<__m128*>(s.rsi - 0x1D0) = s.xmm6;
+    *reinterpret_cast<XmmPacked*>(s.rsi - 0x1D0) = s.xmm6;
     // 0xbb4dccb  mov qword ptr [rsi-0x1C0],0
     s.mem_rsi_1C0_zero = s.rsi - 0x1C0;
     *reinterpret_cast<std::uintptr_t*>(s.rsi - 0x1C0) = 0;
     // 0xbb4dcd6  jmp 0xBB4CBB0
-    s.exit_taken = Bb4c2e0_c03_Exit::Exit_To_BB4CBB0_Pass;
+    s.exit_taken = ChunkState_bb4c2e0_c03::Exit::Exit_To_BB4CBB0_Pass;
     return;
 }
 

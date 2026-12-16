@@ -174,15 +174,11 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
         std::uint32_t diff = rsi->dword788 - rsi->dword780;
         i_28 = static_cast<std::int16_t>((diff >> 3) * 0xFFFF8BA3 - 1);
     }
-    // guarded vtable call: rcx=*[0x1233E1B0], rax=[rcx], rax=[rax+0x10], dl=0x4A, call [rax]
+    // vtable call: rcx=*[0x1233E1B0], rax=[rcx], rax=[rax+0x10], dl=0x4A, call [rax]
     // This calls a vtable slot (0x4A = 74) on the global object at 0x1233E1B0
     globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // if (rsi->q8a8 != rsi->q8b0) goto L_0x67b4895 else L_0x67b48a5
     if (rsi->q8a8 != rsi->q8b0) {
         goto L_0x67b4895;
@@ -269,33 +265,21 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // [open] translate statements for this block
     L_0x67b48b5:;
     // 0x67b48b5..0x67b4978
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
     // i_40 = ((rsi->q8a8 - rsi->q8a0) >> 1) - 1
     i_40 = static_cast<std::int16_t>((static_cast<std::uint32_t>(rsi->q8a8 - rsi->q8a0) >> 1) - 1);
     // rbx = &rsi+0x648 (transform variant buffer)
     rbx = reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x648);
     // vtable call slot 0x4A with 0x4A
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // call sub_675fb30(rsi+0x648, rdi) - DrawItem pool +0x648 push (0x48 transform variant)
     sub_675fb30(reinterpret_cast<void*>(reinterpret_cast<std::uint8_t*>(rsi) + 0x648), rdi);
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
     // local qword at rbp-0x50 = 0x2001001
     rbp_m50 = 0x2001001ULL;
     // i_e = ((rsi->dword650 - rsi->dword648) >> 3) * 0xFFFF8E39 - 1
@@ -306,12 +290,8 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // rdi = saved rdi from rbp+0xF0 (src1)
     rdi = a5;
     // vtable call slot 0x4A with 0x4A
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // rbx = rsi->q770 (vertex buffer current)
     rbx = reinterpret_cast<void*>(rsi->q770);
     // if (rbx == rsi->q778) goto L_0x67b49b4 else L_0x67b497a
@@ -384,25 +364,17 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // [open] translate statements for this block
     L_0x67b49c7:;
     // 0x67b49c7..0x67b4a22
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
     // i_26 = ((rsi->q770 - rsi->dword768) >> 3) * 0xFFFFF0F1 - 1
     {
         std::uint32_t diff = static_cast<std::uint32_t>(rsi->q770 - rsi->dword768);
         i_26 = static_cast<std::int16_t>((diff >> 3) * 0xFFFFF0F1 - 1);
     }
     // vtable call slot 0x4A with 0x4A
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // if (rsi->q860 != rsi->q868) goto L_0x67b4a24 else L_0x67b4a30
     if (rsi->q860 != rsi->q868) {
         goto L_0x67b4a24;
@@ -461,24 +433,16 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // [open] translate statements for this block
     L_0x67b4a3d:;
     // 0x67b4a3d..0x67b4a9e
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
     rdi = a6;
     rbp_m50 = 0x2003009ULL;
     // i_1e = ~rsi->dword858 + rsi->q860 (low 32 bits)
     i_1e = static_cast<std::int16_t>(~static_cast<std::uint32_t>(rsi->dword858) + static_cast<std::uint32_t>(rsi->q860));
     // vtable call slot 0x4A with 0x4A
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // if (rsi->q758 != rsi->q760) goto L_0x67b4aa0 else L_0x67b4afd
     if (rsi->q758 != rsi->q760) {
         goto L_0x67b4aa0;
@@ -573,28 +537,18 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // [open] translate statements for this block
     L_0x67b4b10:;
     // 0x67b4b10..0x67b4b6a
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    globalObj = native::gameData<void*>(0x1233E1B0);
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<std::uint32_t(*)(void*, std::uint8_t)>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    globalObj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1B0);
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<std::uint32_t(*)(void*, std::uint8_t)>(vtable[2])(globalObj, flag);
     // i_24 = ((rsi->q758 - rsi->dword750) >> 3) * 0xFFFF8BA3 - 1
     {
         std::uint32_t diff = static_cast<std::uint32_t>(rsi->q758 - rsi->dword750);
         i_24 = static_cast<std::int16_t>((diff >> 3) * 0xFFFF8BA3 - 1);
     }
     // vtable call slot 0x4A with 0x4A, result in eax -> edx
-    vcall_result = 0;
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        using FnVtable74Ret = std::uint32_t(*)(void*, std::uint8_t);
-        if (vtable) {
-            vcall_result = reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A);
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    vcall_result = reinterpret_cast<std::uint32_t(*)(void*, std::uint8_t)>(vtable[2])(globalObj, 0x4A);
     // rbx = rsi->buf440_cur
     rbx = reinterpret_cast<void*>(rsi->buf440_cur);
     // if (rbx == rsi->buf448_end) goto L_0x67b4b7b else L_0x67b4b6c
@@ -665,8 +619,8 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     rcx_val = rdi_val ^ 0x7FFFFFFFFFFFFFFF;
     // rdi = rdi + r13
     rdi_val += r13;
-    // if (rdi > r12) rdi = r12
-    if (rdi_val > r12) rdi_val = r12;
+    // cmovbe rdi, r12: if (rdi <= r12) rdi = r12
+    if (rdi_val <= r12) rdi_val = r12;
     // if (r13 > rcx) rdi = 0x7FFFFFFFFFFFFFFF
     if (r13 > rcx_val) rdi_val = 0x7FFFFFFFFFFFFFFF;
     // if (rdi == 0) goto L_0x67b4c7a
@@ -686,6 +640,17 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // 0x67b4bc5..0x67b4bcc
     if (rdi_val < 0x1000) {
         goto L_0x67b4c1a;
+    } else {
+        goto L_0x67b4bce;
+    }
+
+    // 0x67b4bce..0x67b4bd8: cmp rdi,0xFFFFFFFFFFFFFFD9 / jae 0x67B4DBF
+    // 0x67b4bce  cmp rdi,0xFFFFFFFFFFFFFFD9
+    // 0x67b4bd2  jae 0x67B4DBF
+    L_0x67b4bce:;
+    // 0x67b4bce..0x67b4bd2
+    if (rdi_val >= 0xFFFFFFFFFFFFFFD9ULL) {
+        goto L_0x67b4dbf;
     } else {
         goto L_0x67b4bd8;
     }
@@ -709,7 +674,7 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     r15 = rdi_val + 0x27;
     // Load allocator object and call its table slot at +0x8.
     {
-        void* allocator_obj = native::gameData<void*>(0x1233E1A8);
+        void* allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
         using FnAlloc = void*(*)(void*, std::uintptr_t);
         auto allocator_fn = reinterpret_cast<FnAlloc>((*reinterpret_cast<void***>(allocator_obj))[1]);
         r14_ptr = allocator_fn(allocator_obj, r15);
@@ -764,7 +729,7 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // 0x67b4c1a..0x67b4c41
     // Load allocator object and call its table slot at +0x8.
     {
-        void* allocator_obj = native::gameData<void*>(0x1233E1A8);
+        void* allocator_obj = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
         using FnAlloc = void*(*)(void*, std::uintptr_t);
         auto allocator_fn = reinterpret_cast<FnAlloc>((*reinterpret_cast<void***>(allocator_obj))[1]);
         r14_ptr = allocator_fn(allocator_obj, rdi_val);
@@ -960,7 +925,7 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     L_0x67b4dc5:;
     // 0x67b4dc5..0x67b4dde
     // Guarded free with 4 null args + call [0xF9A8C78] (CRT free thunk) then int3
-    freeThunk = native::gameData<FnFreeThunk>(0xF9A8C78);
+    freeThunk = *reinterpret_cast<FnFreeThunk*>(native::imageBase() + 0xF9A8C78);
     if (freeThunk) {
         freeThunk(0, 0, 0, 0);
     }
@@ -1022,23 +987,15 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     L_0x67b4cfa:;
     // 0x67b4cfa..0x67b4d7d
     // vtable call slot 0x4A, dl = leftover edx (byte [rbp+0x7F] or vcall result)
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, static_cast<std::uint8_t>(cfa_edx));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, static_cast<std::uint8_t>(cfa_edx));
     // local qword at rbp-0x50 = 0x800002007009
     rbp_m50 = 0x800002007009ULL;
     // i_1e = ~rsi->buf438_base + rsi->buf440_cur (low 32)
     i_1e = static_cast<std::int16_t>(~static_cast<std::uint32_t>(rsi->buf438_base) + static_cast<std::uint32_t>(rsi->buf440_cur));
     // vtable call slot 0x4A with 0x4A
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
-        }
-    }
+    vtable = *reinterpret_cast<void***>(globalObj);
+    flag = static_cast<std::uint8_t>(reinterpret_cast<FnVtable74Ret>(vtable[2])(globalObj, 0x4A));
     // rax = rsi->vtable1 (offset 0x8)
     // if (rax == rsi->vtable2) goto L_0x67b4d6e else L_0x67b4d52
     rax_val = rsi->vtable1;
@@ -1100,13 +1057,9 @@ uintptr_t sub_67b47d0(void* self, void* a2, void* a3, void* a4, void* a5, void* 
     // [open] translate statements for this block
     L_0x67b4d7e:;
     // 0x67b4d7e..0x67b4daa
-    // guarded vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
-    if (globalObj) {
-        vtable = *reinterpret_cast<void***>(globalObj);
-        if (vtable) {
-            reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
-        }
-    }
+    // vtable call via thunk at 0xF99FFA0: rcx=globalObj, rax=vtable[2], dl=flag
+    vtable = *reinterpret_cast<void***>(globalObj);
+    reinterpret_cast<FnVtable74>(vtable[2])(globalObj, flag);
     // epilogue - return rsi as uintptr_t
     return reinterpret_cast<uintptr_t>(rsi);
 

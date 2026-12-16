@@ -2,7 +2,7 @@
 // CHUNK 0xbb88a1d..0xbb893fa
 // Unit U-EX7.bb84ee0.c03 -- sub_bb84ee0 part 4/5 range 0xbb88a1d..0xbb893fa (role render_pass_setup)
 // Static step function; live state in ChunkState_bb84ee0_c04
-// (docs/functions/bb84ee0.md section 'Chunk state').
+// (docs/functions/bb84ee0.md section 'Assembly').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb84ee0_chunk4.h"
 
@@ -81,7 +81,7 @@ static inline void call_indirect(void* fn, void* rcx, void* rdx, void* r8, void*
 // ===========================================================================
 // Step function for chunk 4/5: 0xbb88a1d..0xbb893fa
 // ===========================================================================
-static inline void chunk_bb84ee0_c04(ChunkState_bb84ee0_c04& s) {
+void chunk_bb84ee0_c04(ChunkState_bb84ee0_c04& s) {
     // Register mirrors from state struct
     uint64_t rax = s.rax;
     uint64_t rbx = s.rbx;
@@ -1140,9 +1140,7 @@ loc_bb8932d:
     // rbp/rsp unchanged; next_rva only set on exits
 }
 
-// Registry entry for the assembled function (part 4/5).
-LIFT_FN(sub_bb84ee0_chunk4, "sub_bb84ee0 chunk 0xbb88a1d..0xbb893fa", 0xBB84EE0,
-        chunk_bb84ee0_c04, nullptr);
+// The registry entry for 0xbb84ee0 lives in sub_bb84ee0.cpp (assembled file).
 
 } // namespace helpers
 } // namespace native

@@ -50,7 +50,7 @@ Direct calls (all targets are either boundary or lift-set; none unresolved as di
 - sub_56a01f0 (lift) x2, sub_bb66e20 (lift) x1
 - sub_e935700 (lift) x27, sub_e93b480 (lift) x2, sub_eec6de0 (lift) x8, sub_eec6ec0 (lift) x2
 
-Indirect calls:
+## Indirect calls
 - `call qword ptr [0xF99FFA0]` (17 sites) -> data slot = sub_eea6040, class vendor (loader-resolved thunk), documented in native_boundary.tsv.
 - `call qword ptr [0xF9A8C78]` at 0xbb64225 (1 site) -> NOT in native_boundary.tsv nor native_functions.tsv = UNRESOLVED CALL (blocker for eventual lift, not for this chunk plan).
 
@@ -71,69 +71,23 @@ None (CFG has only conditional branches and direct/indirect calls; no jump table
 Covers [0xbb60cd0, 0xbb6426d) exactly, no gap/overlap, boundaries are block starts.
 
 ## Reversed source (complete)
-Chunk 1 (0xbb60cd0..0xbb6247c) complete. Files:
-- src/client/features/render/native/helpers/sub_bb60cd0_chunk1.h
-- src/client/features/render/native/helpers/sub_bb60cd0_chunk1.cpp
+Whole function 0xbb60cd0..0xbb6426d lifted as one C++ function. Files:
+- src/client/features/render/native/helpers/sub_bb60cd0.h
+- src/client/features/render/native/helpers/sub_bb60cd0.cpp
+
+The three chunks tile the function exactly (see Chunks above):
+- 0xbb60cd0..0xbb6247c
+- 0xbb6247c..0xbb63c76
+- 0xbb63c76..0xbb6426d
 
 Range boundaries quoted verbatim from the exe:
 - first `0xbb60cd0  push rbp`
-- last  `0xbb62471  mov qword ptr [rbp+0x750],0`
-  (0xbb62479..0xbb6247c is padding; control falls into chunk 2 at 0xbb6247c.)
+- last  `0xbb6426c  int3`
 
-The source carries the marker `// CHUNK 0xbb60cd0..0xbb6247c`; every call is a plain
-`0xRVA  call ...` quote inside `#if 0 ... #endif`; every instruction is inside a cited
-`// 0xA..0xB` range. `python tools/sigs/liftcheck.py --range bb60cd0 0xbb60cd0 0xbb6247c`
-prints `LIFTCHECK OK`. Full instruction-for-instruction translation of 1088
-disassembly lines covering:
-- Entry & prologue (push rbp,r15,r14,r13,r12,rsi,rdi,rbx / sub rsp,0xC38 / lea rbp,[rsp+0x80])
-- xmm6 spill to [rbp+0xBA0]
-- Stack argument loads and frame initializations
-- Global object load via [0x1233E1A8] and allocator via vtable[1] / slot 0xF99FFA0
-- Allocation, initialization, destruction patterns (x4 repeated)
-- List walks with conditional destruction
-- Hash-map-like traversal with allocator calls through 0xF99FFA0
-- String constructions via STL boundaries (sub_9D6D0)
-- Vector-like growth and element construction (sub_A78940, sub_56894C0, sub_5689800, sub_EEC6DE0, sub_EEC6EC0)
-- Control flow falls through to chunk 2 at 0xbb6247c
+Signature (x64 Microsoft ABI, 10 parameters): `void* sub_bb60cd0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8, void* a9, void* a10)`. rcx/rdx/r8/r9 carry a1..a4 (`0xbb60d03  mov [rbp+0xA80],rcx` saves a1, `0xbb60cfd  mov rsi,r9` saves a4 into rsi); the stack arguments a5..a10 occupy [rbp+0xC20]..[rbp+0xC48], e.g. a6 is loaded by `0xbb60d0a  mov rax,[rbp+0xC28]` and a10 by `0xbb60d59  movzx eax,word ptr [rbp+0xC48]`. The function returns rax at the epilogue `0xbb61198  ret` (the only ret; chunk-3 paths branch back into chunks 1/2).
 
-## Chunk state
-Chunk 1 state struct: `Sub_bb60cd0_Chunk1State` (packed, 0xD40 bytes)
-- Live-in register file: rcx,rdx,r8,r9 (ABI args), rbx,rsi,rdi,r12,r13,r14,r15,rbp,rsp, xmm6[16]
-- Full frame mirror: frame[0xCC8] mapped rbp+off -> frame[off+0x80]
-- Static asserts verify all slot offsets and total size >= 0xD40
-- 13 callee forward declarations for direct-call targets
-- AllocFn typedef for indirect calls through data slot 0xF99FFA0 (resolved at call time as vtable[1] of global at 0x1233E1A8)
+State: one packed struct `Sub_bb60cd0State` in the header holds the live-in register file (rcx,rdx,r8,r9,rbx,rsi,rdi,r12,r13,r14,r15,rbp,rsp, xmm6) plus a frame mirror indexed as frame[off+0x80] == [rbp+off], sized 0xD00 so the highest access [rbp+0xC48] (frame index 0xCC8) is in bounds. The prologue stores a1..a4 into the register fields and a5..a10 into frame slots 0xC20+0x80..0xC48+0x80; static_asserts pin the field offsets and total size.
 
-## Open questions
-- Exact argument/return types and struct field meanings (per-chunk DECISIONS).
-- Return value produced at 0xbb61198 (early epilogue) and at final ret in chunk 3.
-- UNRESOLVED CALL: `0xbb64225  call qword ptr [0xF9A8C78]` target unknown (in chunk 3).
+Calls: direct calls target the lifted callees (sub_5697cc0, sub_a78940, sub_5667e70, sub_5669ae0, sub_56894c0, sub_5689800, sub_56a01f0, sub_bb66e20, sub_e935700, sub_e93b480, sub_eec6de0, sub_eec6ec0 — declared in the header with the chunk call style) and boundary callees (sub_75720, sub_75b60, sub_78ed0, sub_9d6d0, sub_76a8a0, sub_9bc830, sub_655cea0). The 17 indirect sites through data slot 0xF99FFA0 load the function pointer into rax from the object's vtable and call rax with the real arguments (the allocator pattern: object loaded from [0x1233E1A8], slot 1 at [rax+8]). The error-handler site `0xbb64225  call qword ptr [0xF9A8C78]` is lifted as a call through the function pointer loaded from data slot 0xF9A8C78 with four zero arguments (ecx/edx/r8d/r9d zeroed at 0xbb64214..0xbb64222), matching the exe; that slot's target is outside the lifted set and outside native_boundary.tsv (see Indirect calls above).
 
-## Chunk state (unit c01)
-Chunk 2 state struct: `Sub_bb60cd0_Chunk2State` (packed, 0xD38 bytes)
-- Live-in register file: rbx,rsi,rdi,r12,r13,r14,r15,rbp,r8,r9 (callee-saved + live from chunk1), xmm6[16]
-- Scratch registers: rcx, rdx (overwritten at chunk entry)
-- Full frame mirror: frame[0xCC8] mapped rbp+off -> frame[off+0x80]
-- Static asserts verify all slot offsets and total size >= 0xD38
-- 24 callee forward declarations for direct-call targets
-- AllocFn typedef for indirect calls through data slot 0xF99FFA0
-
-## Reversed source (complete) - unit c01
-Chunk 2 (0xbb6247c..0xbb63c76) complete. Files:
-- src/client/features/render/native/helpers/sub_bb60cd0_chunk2.h
-- src/client/features/render/native/helpers/sub_bb60cd0_chunk2.cpp
-
-Range boundaries quoted verbatim from the exe:
-- first `0xbb6247c  mov qword ptr [rbp+0x480],0`
-- last  `0xbb63c74  jmp short 0xBB63CC1`
-  (control falls into chunk 3 at 0xbb63c76.)
-
-The source carries the marker `// CHUNK 0xbb6247c..0xbb63c76`; every call is a plain
-`0xRVA  call ...` quote inside `#if 0 ... #endif`; every instruction is inside a cited
-`// 0xA..0xB` range. `python tools/sigs/liftcheck.py --range bb60cd0 0xbb6247c 0xbb63c76`
-prints `LIFTCHECK OK`. Full instruction-for-instruction translation covering:
-- Frame initialization and destruction patterns (xmm6 spill, size checks, allocator calls via 0xF99FFA0)
-- Hash-map-like traversal with allocator calls through 0xF99FFA0
-- String construction via STL boundaries (sub_9D6D0, sub_EEC6DE0, sub_EEC6EC0)
-- Vector-like growth and element construction (sub_A78940, sub_56894C0, sub_5689800, sub_EEC6DE0)
-- Control flow exits chunk2 to chunk1 labels (0xBB617B0, 0xBB61C97, 0xBB61CCA, 0xBB611A0, 0xBB611B4, 0xBB610DF) and chunk3 labels (0xBB64212, 0xBB64260, 0xBB641DE, 0xBB64266, 0xBB6424E, 0xBB6420D, 0xBB64242, 0xBB6415A, 0xBB64168, 0xBB64180)
+Every call instruction is quoted verbatim in the `#if 0` block at the top of sub_bb60cd0.cpp; every other instruction of the range lies inside a cited block range in the same file. Cross-chunk jumps from the chunk sources are plain gotos to the joined loc_bb labels (167 labels, 247 gotos); the only return is the epilogue return of rax.

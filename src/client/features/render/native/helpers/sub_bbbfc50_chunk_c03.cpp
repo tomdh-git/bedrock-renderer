@@ -177,6 +177,9 @@ void sub_bbbfc50_chunk_c03_step(SubBbbfc50ChunkC03State* s) {
     Make3Fn make3 = nullptr;
     BigCallFn big = nullptr;
 
+    // Assembled-driver mid entry from c04 tail (0xBBC319D block below).
+    if (s->startRva == 0xBBC319D) goto L_bbc319d;
+
     // 0xbbc2b4b..0xbbc2b90: free the "Pass" string when it is heap-backed.
     rax = rd64(s, kStr12F8);
     if (rax >= 0x10) {

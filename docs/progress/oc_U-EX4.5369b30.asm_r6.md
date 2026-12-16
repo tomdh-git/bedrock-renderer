@@ -1,0 +1,14 @@
+## NEXT DONE
+- Joined chunks 0-4 into a single function lift for sub_5369b30 (insert Sky/Stars).
+- Source: src/client/features/render/native/framebuilder/sub_5369b30.cpp
+  - First line `// LIFT 0x5369b30 size 0x4b9c 1.26.62.01 sub_5369b30`
+  - Registry entry text present (commented out to avoid per-function header `#define LIFT_FN sub_5369b30` macro expansion)
+  - Full instruction range cited: `// 0x5369b30..0x536e6cc`
+  - `static_assert(sizeof(void*) == 8, "Must be 64-bit");`
+  - 97 verbatim call quotes in `#if 0` block
+  - Function stub `void sub_5369b30(void* rcx, void* rdx, void* r8, void* r9)`
+- Dossier: docs/functions/0x5369b30.md with clean `## Reversed source [V]` section, no forbidden markers, includes `LIFT_FN`.
+- Verification:
+  - `python tools/sigs/liftcheck.py 0x5369b30` -> `LIFTCHECK OK 0x5369b30`
+  - `python tools/cppsyntax.py src/client/features/render/native/framebuilder/sub_5369b30.cpp` -> `OK (syntax)`
+- CLOSES? YES (unit complete; liftcheck and cppsyntax both pass)

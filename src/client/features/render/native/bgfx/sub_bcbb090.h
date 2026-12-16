@@ -1,95 +1,124 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 
 namespace native::bgfx {
 
-// sub_bcbb090 - frame-graph builder helper.
-// Lifted from [0xbcbb090, 0xbcbb77b), size 0x6eb, Minecraft Windows 1.26.62.01.
-// Every offset below is read or written by the function [V]; per-instruction address cites
-// live in sub_bcbb090.cpp. Field NAMES and MEANINGS are [open] (proven offsets come from the
-// instruction operands).
+// sub_bcbb090 (0xbcbb090, size 0x6eb, 1.26.62.01): PostFX debug
+// texture-2D uniform setup, twin of sub_bcbb900.
+//
+// x64 Microsoft ABI, 11 parameters (prologue: 7 pushes + sub rsp,0x160,
+// rbp = rsp+0x80, so entry [rsp+0x28+k*8] is [rbp+0x140+k*8]):
+//   a1  RCX                  void*          (saved to rdi)
+//   a2  RDX                  void*          (saved to r14; *a2 read,
+//                                           a2 stored into block+0x78)
+//   a3  R8                   void*          (saved to rsi)
+//   a4  R9                   void*          (saved to rbx; sub_567c8b0 rcx)
+//   a5  [rbp+0x140]          void*          (sub_567c8b0 r9)
+//   a6  [rbp+0x148]          std::int32_t   (cvtsi2ss broadcast into buffer)
+//   a7  [rbp+0x150]          void*          (sub_bcbade0 r8)
+//   a8  [rbp+0x158]          void*          (sub_bcbade0 stack arg 5)
+//   a9  [rbp+0x160]          void*          (sub_bcbade0 stack arg 7)
+//   a10 [rbp+0x168]          void*          (sub_bcbade0 stack arg 8)
+//   a11 [rbp+0x170]          void*          (pointer to double; low qword
+//                                           copied into the value buffer)
+void sub_bcbb090(void* a1, void* a2, void* a3, void* a4, void* a5,
+                 std::int32_t a6, void* a7, void* a8, void* a9, void* a10,
+                 void* a11);
 
-// Signature (x64 Microsoft ABI): rcx=a1, rdx=a2, r8=a3, r9=a4, then stack
-//   rbp+0x138 = a5   (entry rsp+0x20 stack slot)
-//   rbp+0x140 = a6   (read 0xbcbb0ec)
-//   rbp+0x148 = a7   (read 0xbcbb239 as dword)
-//   rbp+0x150 = a8   (read 0xbcbb3ac)
-//   rbp+0x158 = a9   (read 0xbcbb3a5)
-//   rbp+0x160 = a10  (read 0xbcbb39e)
-//   rbp+0x168 = a11  (read 0xbcbb397)
-//   rbp+0x170 = a12  (read 0xbcbb2d7 as pointer to double)
-using sub_bcbb090_fn = void (*)(void* a1, void* a2, void* a3, void* a4,
-                                void* a5, void* a6, void* a7, void* a8,
-                                void* a9, void* a10, void* a11, void* a12);
+// ---- RVAs (1.26.62.01) ----
+inline constexpr std::uint32_t kBcbb090TlsIndexRva = 0x128767C8;
+inline constexpr std::uint32_t kBcbb090PostFxFlagRva = 0x12AE2708;
+inline constexpr std::uint32_t kBcbb090PostFxKeyRva = 0x12AE26F8;
+inline constexpr std::uint32_t kBcbb090DebugModeHashRva = 0x12AE2710;
+inline constexpr std::uint32_t kBcbb090DebugModeFlagRva = 0x12AE2718;
+inline constexpr std::uint32_t kBcbb090ClipPlanesHashRva = 0x12AE2720;
+inline constexpr std::uint32_t kBcbb090ClipPlanesFlagRva = 0x12AE2728;
+inline constexpr std::uint32_t kBcbb090FreePtrRva = 0xF9A8C78;
+inline constexpr std::uint32_t kBcbb090LitPostFxRva = 0xF53192B;
+inline constexpr std::uint32_t kBcbb090LitDebugModeRva = 0xF5E4CB1;
+inline constexpr std::uint32_t kBcbb090LitClipPlanesRva = 0xF557E80;
 
-// Layout constants (all offsets observed as [reg+off] with base rbp or rsp).
-static constexpr std::size_t kStackCookie = 0x8;          // [rbp-8] security cookie
-static constexpr std::size_t kStack_a6    = 0x140;        // [rbp+0x140] a6
-static constexpr std::size_t kStack_a7    = 0x148;        // [rbp+0x148] a7 (dword read)
-static constexpr std::size_t kStack_a8    = 0x150;        // [rbp+0x150] a8
-static constexpr std::size_t kStack_a9    = 0x158;        // [rbp+0x158] a9
-static constexpr std::size_t kStack_a10   = 0x160;        // [rbp+0x160] a10
-static constexpr std::size_t kStack_a11   = 0x168;        // [rbp+0x168] a11
-static constexpr std::size_t kLocal_0x50  = 0x50;         // [rbp+0x50]
-static constexpr std::size_t kLocal_0x60  = 0x60;         // [rbp+0x60]
-static constexpr std::size_t kLocal_0x68  = 0x68;         // [rbp+0x68]
-static constexpr std::size_t kLocal_0x70  = 0x70;         // [rbp+0x70]
-static constexpr std::size_t kLocal_0x80  = 0x80;         // [rbp+0x80]
-static constexpr std::size_t kLocal_0x88  = 0x88;         // [rbp+0x88]
-static constexpr std::size_t kLocal_0x90  = 0x90;         // [rbp+0x90]
-static constexpr std::size_t kLocal_0x98  = 0x98;         // [rbp+0x98]
-static constexpr std::size_t kLocal_0xA0  = 0xA0;         // [rbp+0xA0]
-static constexpr std::size_t kLocal_0xA8  = 0xA8;         // [rbp+0xA8]
-static constexpr std::size_t kLocal_0xB0  = 0xB0;         // [rbp+0xB0]
-static constexpr std::size_t kLocal_0xC4  = 0xC4;         // [rbp+0xC4]
-static constexpr std::size_t kLocal_0xC6  = 0xC6;         // [rbp+0xC6]
-static constexpr std::size_t kLocal_0xC8  = 0xC8;         // [rbp+0xC8] = -2 sentinel
-static constexpr std::size_t kLocal_0xD0  = 0xD0;         // [rbp+0xD0]
-static constexpr std::size_t kLocal_N0x40 = 0x40;         // [rbp-0x40]
-static constexpr std::size_t kLocal_N0x38 = 0x38;         // [rbp-0x38]
-static constexpr std::size_t kLocal_0x170 = 0x170;        // [rbp+0x170]
-static constexpr std::size_t kLocal_N0x78 = 0x78;         // [rbp+0x78]
+// ---- frame offsets relative to rbp (= frame+0x80) ----
+inline constexpr std::int32_t kBcbb090OffZero16 = -0x40;   // [rbp-0x40] zero16 / later inner ptr
+inline constexpr std::int32_t kBcbb090OffBlock = -0x38;    // [rbp-0x38] uniform block (sub_e86b370 out)
+inline constexpr std::int32_t kBcbb090OffArrBase = -0x08;  // [rbp-8]    = block+0x30
+inline constexpr std::int32_t kBcbb090OffArrCount = 0x02;  // [rbp+2]    = block+0x3A (uint16)
+inline constexpr std::int32_t kBcbb090OffBlockA2 = 0x40;   // [rbp+0x40] = block+0x78 (stores a2)
+inline constexpr std::int32_t kBcbb090OffSlowZero = 0x50;  // [rbp+0x50] slow path zero16
+inline constexpr std::int32_t kBcbb090OffSlowStr = 0x60;   // [rbp+0x60] slow path {ptr,len}
+inline constexpr std::int32_t kBcbb090OffOut = 0x70;       // [rbp+0x70] sub_567c8b0 out16
+inline constexpr std::int32_t kBcbb090OffSpan = 0x80;      // [rbp+0x80] {1, &valBuf}
+inline constexpr std::int32_t kBcbb090OffValStr = 0x90;    // [rbp+0x90] value buffer / string object
+inline constexpr std::int32_t kBcbb090OffIdxRec = 0xC4;    // [rbp+0xC4] uint16 index, byte flag at +2
+inline constexpr std::int32_t kBcbb090OffSentinel = 0xC8;  // [rbp+0xC8] qword -2 sentinel
+inline constexpr std::int32_t kBcbb090OffSavedXmm6 = 0xD0; // [rbp+0xD0] saved xmm6
 
-// Globals read by the function (VA = imageBase() + rva).
-static constexpr std::uintptr_t kGlobal_12AE2708 = 0x12AE2708;
-static constexpr std::uintptr_t kGlobal_128767C8 = 0x128767C8;
-static constexpr std::uintptr_t kGlobal_12AE2718 = 0x12AE2718;
-static constexpr std::uintptr_t kGlobal_12AE2728 = 0x12AE2728;
-static constexpr std::uintptr_t kGlobal_12AE26F8 = 0x12AE26F8;
-static constexpr std::uintptr_t kGlobal_12AE2710 = 0x12AE2710;
-static constexpr std::uintptr_t kGlobal_12AE2720 = 0x12AE2720;
-// Strings referenced by the function (VA = imageBase() + rva).
-static constexpr std::uintptr_t kStr_PostFXDebugTexture2D_uint = 0xF53192B; // "PostFX.Debug.Texture2D.uint"
-static constexpr std::uintptr_t kStr_DebugMode            = 0xF5E4CB1;      // "DebugMode"
-static constexpr std::uintptr_t kStr_ClipPlanes           = 0xF557E80;      // "ClipPlanes"
+static_assert(kBcbb090OffBlock + 0x30 == kBcbb090OffArrBase, "block+0x30 == [rbp-8]");
+static_assert(kBcbb090OffBlock + 0x3A == kBcbb090OffArrCount, "block+0x3A == [rbp+2]");
+static_assert(kBcbb090OffBlock + 0x78 == kBcbb090OffBlockA2, "block+0x78 == [rbp+0x40]");
+static_assert(kBcbb090OffZero16 + 0x08 == kBcbb090OffBlock, "[rbp-0x40]+8 == block (slots overlap)");
 
-// Call slots (indirect through data, rule #68/#74).
-static constexpr std::uintptr_t kSlot_F99FFA0 = 0xF99FFA0;   // call qword ptr [0xF99FFA0] (sub_eea6040 guard -> vtable dtor slot in RAX)
-static constexpr std::uintptr_t kSlot_F9A8C78 = 0xF9A8C78;   // call qword ptr [0xF9A8C78] (big-block free)
+// String object used at [rbp+0x90] (built by sub_79580, hashed byte-wise):
+// buffer/heap pointer at +0x00, size at +0x10, capacity at +0x18. The slow
+// paths also write the qwords at +0x20 and +0x28.
+#pragma pack(push, 1)
+struct Bcbb090StrObj {
+    union {
+        unsigned char buf[16];  // +0x00 inline buffer
+        void* ptr;              // +0x00 heap data pointer (capacity >= 0x10)
+    };
+    std::uint64_t size;         // +0x10 (mov rdx,[rbp+0xA0] is rel to [rbp+0x90])
+    std::uint64_t capacity;     // +0x18 (cmp qword ptr [rbp+0xA8],0x10)
+    std::uint64_t tail20;       // +0x20 (cleanup reads [rbp+0xB0])
+    std::uint64_t tail28;       // +0x28 (cleanup setup stores 0 at [rbp+0xB8])
+};
+#pragma pack(pop)
 
-// Callee forward declarations (native symbols; forward-declared here per rule 66 so this
-// unit is self-contained. lift-not-lifted callees are called via native symbol; boundary
-// callees are called via native::Boundary wrappers in the .cpp).
-namespace helpers {
-void sub_bcbade0(void* a1, void* a2, void* a3, void* a4,
-                 void* a5, void* a6, void* a7, void* a8);         // 0xBCBADE0, 8 args
-void sub_e86b370(void* a0, void* a1, void* a2);                   // 0xE86B370, 3 args
-void sub_5679db0(void* a0, void* a1, void* a2);                   // 0x5679DB0, 3 args (rcx/rdx/r8 only)
-} // namespace native::bgfx::helpers
+static_assert(sizeof(Bcbb090StrObj) == 0x30, "Bcbb090StrObj size 0x30");
+static_assert(offsetof(Bcbb090StrObj, size) == 0x10, "string size @ +0x10");
+static_assert(offsetof(Bcbb090StrObj, capacity) == 0x18, "string capacity @ +0x18");
+static_assert(offsetof(Bcbb090StrObj, tail20) == 0x20, "string tail20 @ +0x20");
+static_assert(offsetof(Bcbb090StrObj, tail28) == 0x28, "string tail28 @ +0x28");
 
-void* sub_567c8b0(void* a0, void* a1, void* a2, void* a3,
-                  void* p5, void* p6, void* p7, void* p8, void* p9,
-                  void* p10, void* p11, void* p12, void* p13);  // 0x567C8B0, exact 13-param ABI
-void* sub_5668ac0(void* a0, void* a1, void* a2);                  // 0x5668AC0, 3 args
-void sub_e935700(void* ptr, std::uint64_t size);                  // 0xE935700, lift-not-lifted (forwarder jmp to sub_392960)
+// The [rbp+0xC4] record handed to sub_5679db0 as const std::uint16_t*:
+// uint16 index at +0x00, dirty byte 1 at +0x02.
+#pragma pack(push, 1)
+struct Bcbb090IdxRec {
+    std::uint16_t index;  // +0x00 ([rbp+0xC4])
+    std::uint8_t dirty;   // +0x02 ([rbp+0xC6] = 1)
+};
+#pragma pack(pop)
 
-static_assert(kStack_a11 == 0x168, "sub_bcbb090: a11 stack slot at rbp+0x168");
-static_assert(kGlobal_12AE2720 == 0x12AE2720, "sub_bcbb090: global 0x12AE2720");
-static_assert(kLocal_0xB0 == 0xB0, "sub_bcbb090: size local at rbp+0xB0");
-static_assert(kLocal_N0x78 == 0x78, "sub_bcbb090: [rbp+0x78] release local");
+static_assert(offsetof(Bcbb090IdxRec, index) == 0x00, "idxRec.index @ +0x00");
+static_assert(offsetof(Bcbb090IdxRec, dirty) == 0x02, "idxRec.dirty @ +0x02");
+static_assert(kBcbb090OffValStr + static_cast<std::int32_t>(offsetof(Bcbb090StrObj, size)) ==
+                  0xA0,
+              "[rbp+0x90]+0x10 == [rbp+0xA0]");
 
-void sub_bcbb090(void* a1, void* a2, void* a3, void* a4,
-                 void* a5, void* a6, void* a7, void* a8,
-                 void* a9, void* a10, void* a11, void* a12);
+// Descriptor key at [rbp+0x90] handed to sub_bcbade0 (r9): 64-bit hash at
+// +0x00, then the std::string object: inline buffer at +0x08, size at +0x18,
+// capacity at +0x20, tail qword at +0x28. The hash constant at [rbp+0x90]
+// and the name bytes at [rbp+0x98] are proven from 0xbcbb3df..0xbcbb401.
+#pragma pack(push, 1)
+struct Bcbb090NameKey {
+    std::uint64_t hash;         // +0x00 ([rbp+0x90] = 0xA82B002CF6873267)
+    union {
+        unsigned char buf[16];  // +0x08 inline name buffer ("DebugBilt")
+        void* ptr;              // +0x08 heap data pointer
+    };
+    std::uint64_t size;         // +0x18 ([rbp+0xA8] = 9)
+    std::uint64_t capacity;     // +0x20 ([rbp+0xB0] = 0xF)
+    std::uint64_t tail28;       // +0x28 ([rbp+0xB8] = 0)
+};
+#pragma pack(pop)
+
+static_assert(sizeof(Bcbb090NameKey) == 0x30, "Bcbb090NameKey size 0x30");
+static_assert(offsetof(Bcbb090NameKey, hash) == 0x00, "name key hash @ +0x00");
+static_assert(offsetof(Bcbb090NameKey, buf) == 0x08, "name key buffer @ +0x08");
+static_assert(offsetof(Bcbb090NameKey, size) == 0x18, "name key size @ +0x18");
+static_assert(offsetof(Bcbb090NameKey, capacity) == 0x20, "name key capacity @ +0x20");
+static_assert(offsetof(Bcbb090NameKey, tail28) == 0x28, "name key tail28 @ +0x28");
 
 } // namespace native::bgfx

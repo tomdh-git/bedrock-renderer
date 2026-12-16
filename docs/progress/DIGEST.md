@@ -1,9 +1,9 @@
-# DIGEST (auto, 2026-12-13 15:27:41) - the only file the orchestrator needs to read
+# DIGEST (auto, 2026-12-15 22:13:18) - the only file the orchestrator needs to read
 
-## VERIFY (1): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
-- X7.bbd7f70  runs=1  engineering item, no CLOSES? verdict (deliverable on disk, 0 rows): needs a look, not an auto-retry  file docs/progress/oc_U-EX7.bbd7f70.md
-
-## NEEDS HINT (0): the unit repeats the same blocker; write docs/progress/hints/<ID>.txt or tools/nudge.py U-E<ID> "text" (parked until then)
+## VERIFY (0): proof lines already machine-verified; tick with tools/checklist_status.py "msg" U-E<ID> ...
 - none
 
-(auto-reviewed and retried without the orchestrator: 24 open items)
+## NEEDS HINT (1): the unit repeats the same blocker; write docs/progress/hints/<ID>.txt or tools/nudge.py U-E<ID> "text" (parked until then)
+- X7.bb49f10  runs=13  same blocker as previous run (similarity 0.96): 0xbb4a120 (called at 0xbb49fe6) is in neither the lift set nor docs/data/native_boundary.tsv; it is an unclassified ('?') boundary candidate with no X7 unit of 
+
+(auto-reviewed and retried without the orchestrator: 5 open items)

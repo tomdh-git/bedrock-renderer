@@ -191,10 +191,13 @@ void sub_bbbfc50_chunk_c01_step(SubBbbfc50ChunkC01State* s) {
     if (s->startRva == kColdAlloc1) goto L_bbc156e;
     if (s->startRva == kColdAlloc2) goto L_bbc157c;
     if (s->startRva == kColdPredRel) goto L_bbc158c;
+    if (s->startRva == 0xBBC0F85) goto L_bbc0f85; // assembled-driver entry from c00 nominal tail (mov [rbp+0x1090],0)
+    if (s->startRva == 0xBBC1600) goto L_bbc1600; // assembled-driver entry from c02 predicate release
 
     // 0xbbc0f7a..0xbbc1038: clear slots, copy the source object into the frame
     // temporaries and allocate the 0x2C0 object through the allocator vtable.
     wr64(s, kZeroBF0, 0);
+L_bbc0f85:
     wr64(s, kZero1090, 0);
     copy16(fb + kStr1070Buf, reinterpret_cast<const void*>(r14 - 0x28));
     copy16(fb + kStr1070Len, reinterpret_cast<const void*>(r14 - 0x18));

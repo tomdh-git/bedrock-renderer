@@ -172,9 +172,9 @@ void* sub_9bc830(std::uint32_t size);
 namespace native {
 extern "C" uint64_t sub_eec5920();
 extern "C" uint64_t sub_eec5930();
-extern "C" void sub_e9431a4();
-extern "C" void sub_eec5860();
-extern "C" void sub_eec5870(int arg);
+extern "C" void sub_e9431a4(std::uint32_t arg);
+extern "C" void sub_eec5860(void* self);
+extern "C" void sub_eec5870(void* self, int arg);
 extern "C" void sub_eec5b90(void* ptr);
 extern "C" [[noreturn]] void sub_eec59e0();
 }

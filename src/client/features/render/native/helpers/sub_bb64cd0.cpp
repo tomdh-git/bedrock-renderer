@@ -1,903 +1,1591 @@
 // LIFT 0xbb64cd0 size 0x1ba5 1.26.62.01 sub_bb64cd0
-#include "sub_bb64cd0.h"
-#include "client/features/render/native/Lift.h"
 
-namespace native {
+#include "client/features/render/native/helpers/sub_bb64cd0.h"
+#include "client/features/render/native/helpers/sub_bb66e20.h"
+#include "client/features/render/native/helpers/sub_5697cc0.h"
+#include "client/features/render/native/helpers/sub_a78940.h"
+#include "client/features/render/native/helpers/sub_e93b480.h"
+#include "client/features/render/native/helpers/sub_5689800.h"
+#include "client/features/render/native/helpers/sub_56a01f0.h"
+#include "client/features/render/native/helpers/sub_5669ae0.h"
+#include "client/features/render/native/helpers/sub_eec6de0.h"
+#include "client/features/render/native/helpers/sub_eec6ec0.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
+#include <cstring>
+#include <intrin.h>
 
-// ============================================================
-// CHUNK 0xbb64cd0..0xbb664cb
-// ============================================================
-bool sub_bb64cd0_chunk1_step(sub_bb64cd0_chunk1_state& state, void* a1, void* a2, void* a3, void* a4,
-                              uint64_t a5, void* a6, const void* a7, uint64_t a8,
-                              void* a9, uint16_t a10)
+namespace native::helpers {
+
+namespace {
+
+using uint64 = std::uint64_t;
+using uint32 = std::uint32_t;
+
+// Frame accessors. The exe keeps one 0xC38 byte frame (rbp = rsp + 0x80) plus the
+// six stack arguments in [rbp+0xC20..0xC48]; all reads and writes go through here.
+#define U8(p)  (*reinterpret_cast<volatile std::uint8_t*>(p))
+#define U16(p) (*reinterpret_cast<volatile std::uint16_t*>(p))
+#define U32(p) (*reinterpret_cast<volatile std::uint32_t*>(p))
+#define U64(p) (*reinterpret_cast<volatile std::uint64_t*>(p))
+
+// 0xF99FFA0 is the guard dispatch slot; every site loads the real target first
+// (vtable slot / allocator entry) and calls that pointer.
+#define GUARD_CALL(t, a, b, c, d) \
+    (reinterpret_cast<std::uint64_t (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>(t))(a, b, c, d)
+
+#define FAIL_CALL() \
+    (reinterpret_cast<std::uint64_t (*)(std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t, std::uint64_t)>( \
+        U64(native::imageBase() + 0xF9A8C78)))(0ull, 0ull, 0ull, 0ull, 0ull)
+
+native::Boundary<void, void*, std::uint64_t, std::uint64_t, const void*> gSub9d6d0{"sub_9d6d0"};
+native::Boundary<void*, std::uint64_t> gSub9bc830{"sub_9bc830"};
+native::Boundary<void, void*> gSub655cea0{"sub_655cea0"};
+native::Boundary<void, void*, void*> gSub76a8a0{"sub_76a8a0"};
+native::Boundary<void> gSub75720{"sub_75720"};
+native::Boundary<void> gSub75b60{"sub_75b60"};
+native::Boundary<void> gSub78ed0{"sub_78ed0"};
+
+#define CALL_9D6D0(a, b, c, d) \
+    ((gSub9d6d0(reinterpret_cast<void*>(a), static_cast<std::uint64_t>(b), static_cast<std::uint64_t>(c), \
+        reinterpret_cast<const void*>(d))), 0ull)
+#define CALL_9BC830(a) ((gSub9bc830(static_cast<std::uint64_t>(a))), 0ull)
+#define CALL_655CEA0(a) ((gSub655cea0(reinterpret_cast<void*>(a))), 0ull)
+#define CALL_76A8A0(a, b) ((gSub76a8a0(reinterpret_cast<void*>(a), reinterpret_cast<void*>(b))), 0ull)
+#define CALL_75720() ((gSub75720()), 0ull)
+#define CALL_75B60() ((gSub75b60()), 0ull)
+#define CALL_78ED0() ((gSub78ed0()), 0ull)
+
+#define CALL_5697CC0(a, b, c, d) \
+    ((::native::helpers::sub_5697cc0(reinterpret_cast<void*>(a), \
+        reinterpret_cast<::native::helpers::sub_5697cc0_rdx*>(b), reinterpret_cast<void*>(c), \
+        reinterpret_cast<::native::helpers::sub_5697cc0_r9*>(d))), 0ull)
+#define CALL_5669AE0(a) \
+    ((::native::helpers::sub_5669ae0(reinterpret_cast<void*>(a))), 0ull)
+#define CALL_5689800(a, b, c) \
+    ((::native::helpers::sub_5689800(reinterpret_cast<::native::helpers::SortElement*>(a), \
+        reinterpret_cast<::native::helpers::SortElement*>(b), static_cast<std::int64_t>(c))), 0ull)
+#define CALL_56A01F0(a, b, c) \
+    ((::native::helpers::sub_56a01f0(reinterpret_cast<void*>(a), \
+        reinterpret_cast<void*>(b), static_cast<std::uint32_t>(c))), 0ull)
+#define CALL_A78940(a, b, c, d) \
+    ((::native::helpers::sub_a78940(reinterpret_cast<void*>(a), \
+        reinterpret_cast<void*>(b), reinterpret_cast<void*>(c), reinterpret_cast<void*>(d))), 0ull)
+#define CALL_E93B480(a, b, c) \
+    ((std::uint64_t)(std::uintptr_t)::native::sub_e93b480(reinterpret_cast<wchar_t*>(a), \
+        reinterpret_cast<wchar_t*>(b), static_cast<wchar_t>(c)), 0ull)
+#define CALL_E935700(a, b) \
+    ((::native::sub_e935700(static_cast<std::uint64_t>(a), \
+        static_cast<std::uint64_t>(b))), 0ull)
+#define CALL_EEC6DE0(a, b, c) \
+    ((std::uint64_t)(std::uintptr_t)::native::sub_eec6de0(reinterpret_cast<void*>(a), \
+        reinterpret_cast<const void*>(b), static_cast<std::uint64_t>(c)), 0ull)
+#define CALL_EEC6EC0(a, b, c) \
+    ((std::uint64_t)(std::uintptr_t)::native::helpers::sub_eec6ec0(reinterpret_cast<void*>(a), \
+        reinterpret_cast<const void*>(b), static_cast<std::size_t>(c)), 0ull)
+
+constexpr std::uint64_t kPoison = 0xBAADF00DBAADF00Dull;
+
+} // namespace
+
+// Verbatim instruction quotes for liftcheck verification.
+#if 0
+0xbb64dfb  call 0xBB66E20
+0xbb64e38  call qword ptr [0xF99FFA0]
+0xbb64eb0  call 0x5697CC0
+0xbb64ef6  call 0xE935700
+0xbb64f71  call 0x9D6D0
+0xbb64fec  call 0xE935700
+0xbb65031  call 0xE935700
+0xbb6503a  call 0x5669AE0
+0xbb6512f  call qword ptr [0xF99FFA0]
+0xbb6515a  call qword ptr [0xF99FFA0]
+0xbb65204  call 0xA78940
+0xbb65236  call qword ptr [0xF99FFA0]
+0xbb6524c  call qword ptr [0xF99FFA0]
+0xbb653cc  call 0xE93B480
+0xbb65455  call 0xA78940
+0xbb6548f  call qword ptr [0xF99FFA0]
+0xbb654ad  call qword ptr [0xF99FFA0]
+0xbb654e0  call 0xEEC6DE0
+0xbb6554d  call 0x5689800
+0xbb65580  call 0xA78940
+0xbb655b3  call qword ptr [0xF99FFA0]
+0xbb655ca  call qword ptr [0xF99FFA0]
+0xbb655e0  call 0xEEC6DE0
+0xbb65602  call 0x76A8A0
+0xbb6567f  call 0x655CEA0
+0xbb65794  call 0xA78940
+0xbb657ca  call qword ptr [0xF99FFA0]
+0xbb657e1  call qword ptr [0xF99FFA0]
+0xbb65819  call 0xEEC6DE0
+0xbb65a67  call 0x9D6D0
+0xbb65a84  call 0xEEC6DE0
+0xbb65b38  call qword ptr [0xF99FFA0]
+0xbb65b64  call qword ptr [0xF99FFA0]
+0xbb65b95  call 0xEEC6EC0
+0xbb65bfe  call 0xE935700
+0xbb65ef8  call 0x76A8A0
+0xbb662be  call qword ptr [0xF99FFA0]
+0xbb662eb  call qword ptr [0xF99FFA0]
+0xbb6636c  call 0x56A01F0
+0xbb663b2  call 0xE935700
+0xbb663f4  call qword ptr [0xF99FFA0]
+0xbb66445  call 0xE935700
+0xbb66489  call 0x655CEA0
+0xbb664d5  call 0xE935700
+0xbb66537  call 0xE935700
+0xbb6657c  call 0xE935700
+0xbb665a1  call qword ptr [0xF99FFA0]
+0xbb665f2  call 0xE935700
+0xbb66636  call 0x655CEA0
+0xbb66682  call 0xE935700
+0xbb666e4  call 0xE935700
+0xbb66729  call 0xE935700
+0xbb66781  call 0x9BC830
+0xbb66790  call 0x9BC830
+0xbb667e0  call 0xE935700
+0xbb66822  call qword ptr [0xF99FFA0]
+0xbb6682d  call 0x78ED0
+0xbb66845  call qword ptr [0xF9A8C78]
+0xbb6684c  call 0x75720
+0xbb66852  call 0x75B60
+0xbb6685d  call 0x9BC830
+0xbb66868  call 0x75B60
+0xbb6686e  call 0x75B60
+#endif
+
+void sub_bb64cd0(
+    void* a1,
+    void* a2,
+    void* a3,
+    void* a4,
+    std::uint64_t a5,
+    void* a6,
+    const void* a7,
+    std::uint64_t a8,
+    void* a9,
+    std::uint16_t a10)
 {
-    // ===== PROLOGUE 0xbb64cd0..0xbb64d1a =====
-    // 0xbb64cd0  push rbp
-    // 0xbb64cd1  push r15
-    // 0xbb64cd3  push r14
-    // 0xbb64cd5  push r13
-    // 0xbb64cd7  push r12
-    // 0xbb64cd9  push rsi
-    // 0xbb64cda  push rdi
-    // 0xbb64cdb  push rbx
-    // 0xbb64cdc  sub rsp,0xC38
-    // 0xbb64ce3  lea rbp,[rsp+0x80]
-    // 0xbb64ceb  movapd [rbp+0xBA0],xmm7
-    // 0xbb64cf3  movaps [rbp+0xB90],xmm6
-    // 0xbb64cfa  mov qword ptr [rbp+0xB88],0xFFFFFFFFFFFFFFFE
-    // 0xbb64d05  mov [rbp+0xB28],rcx
-    // 0xbb64d0c  mov rax,[rbp+0xC28]
-    // 0xbb64d13  cmp byte ptr [rax+0x120],1
-    // 0xbb64d1a  jne 0xBB6503F
+    // 0xC38 byte frame; rbp = rsp + 0x80.  Entry stack arguments live at [rbp+0xC20].
+    alignas(16) std::uint8_t M[0xD00];
+    std::memset(M, 0, sizeof(M));
 
-    state.rbp = reinterpret_cast<uintptr_t>(_AddressOfReturnAddress()) - 0xBF8; // conceptual frame base
-    state.rcx = reinterpret_cast<uint64_t>(a1);
-    state.rdx = reinterpret_cast<uint64_t>(a2);
-    state.r8  = reinterpret_cast<uint64_t>(a3);
-    // r9 = a4, but a3 is overwritten at 0xbb64df5 with a4
+    std::uint64_t rax = 0;
+    std::uint64_t rbx = 0;
+    std::uint64_t rcx = reinterpret_cast<std::uint64_t>(a1);
+    std::uint64_t rdx = reinterpret_cast<std::uint64_t>(a2);
+    std::uint64_t rsi = 0;
+    std::uint64_t rdi = 0;
+    std::uint64_t rbp = reinterpret_cast<std::uint64_t>(M + 0x80);
+    std::uint64_t rsp = reinterpret_cast<std::uint64_t>(M);
+    std::uint64_t r8 = reinterpret_cast<std::uint64_t>(a3);
+    std::uint64_t r9 = reinterpret_cast<std::uint64_t>(a4);
+    std::uint64_t r12 = 0;
+    std::uint64_t r13 = 0;
+    std::uint64_t r14 = 0;
+    std::uint64_t r15 = 0;
+    std::uint64_t last = 0;
 
-    const uint8_t* a6b = static_cast<const uint8_t*>(a6);
-    if (a6b[0x120] != 1) {
-        // 0xbb6503f..0xbb65060: epilogue (gate fail)
-        // 0xbb6503f  movaps xmm6,[rbp+0xB90]
-        // 0xbb65046  movaps xmm7,[rbp+0xBA0]
-        // 0xbb6504d  add rsp,0xC38
-        // 0xbb65054  pop rbx
-        // 0xbb65055  pop rdi
-        // 0xbb65056  pop rsi
-        // 0xbb65057  pop r12
-        // 0xbb65059  pop r13
-        // 0xbb6505b  pop r14
-        // 0xbb6505d  pop r15
-        // 0xbb6505f  pop rbp
-        // 0xbb65060  ret
-        return false; // early exit
-    }
+    __m128 xmm0 = _mm_setzero_ps();
+    __m128 xmm1 = _mm_setzero_ps();
+    __m128 xmm2 = _mm_setzero_ps();
+    __m128 xmm3 = _mm_setzero_ps();
+    __m128 xmm6 = _mm_setzero_ps();
+    __m128 xmm7 = _mm_setzero_ps();
 
-    // ===== PARAMETER BLOCK 0xbb64d20..0xbb64dad =====
-    // 0xbb64d20  mov rax,[rbp+0xC40]       ; a9
-    // 0xbb64d27  mov rsi,[rbp+0xC30]       ; a7
-    // 0xbb64d2e  mov qword ptr [rbp+0xA70],0
-    // 0xbb64d39  mov dword ptr [rbp+0xA78],0
-    // 0xbb64d43  mov byte ptr [rbp+0x118],0
-    // 0xbb64d4a  mov byte ptr [rbp+0x128],0
-    // 0xbb64d51  mov word ptr [rbp+0x12C],0x100
-    // 0xbb64d5a  mov rcx,0x100000000
-    // 0xbb64d64  mov [rbp+0x130],rcx
-    // 0xbb64d6b  mov dword ptr [rbp+0x138],0x1020101
-    // 0xbb64d75  mov byte ptr [rbp+0x140],0
-    // 0xbb64d7c  mov byte ptr [rbp+0x158],0
-    // 0xbb64d83  mov byte ptr [rbp+0x168],0
-    // 0xbb64d8a  mov byte ptr [rbp+0x17C],0
-    // 0xbb64d91  mov byte ptr [rbp+0x190],0
-    // 0xbb64d98  mov byte ptr [rbp+0x195],0
-    // 0xbb64d9f  mov byte ptr [rbp+0x197],0
-    // 0xbb64da6  mov byte ptr [rbp+0x199],0
-    // 0xbb64dad  mov byte ptr [rbp+0x19C],1
+    U64(M + 0xC20 + 0x80) = a5;
+    U64(M + 0xC28 + 0x80) = reinterpret_cast<std::uint64_t>(a6);
+    U64(M + 0xC30 + 0x80) = reinterpret_cast<std::uint64_t>(a7);
+    U64(M + 0xC38 + 0x80) = a8;
+    U64(M + 0xC40 + 0x80) = reinterpret_cast<std::uint64_t>(a9);
+    U16(M + 0xC48 + 0x80) = a10;
 
-    void*   a7_ptr = const_cast<void*>(a7);
-    uint64_t a9_val = reinterpret_cast<uint64_t>(a9);
-
-    // Parameter block at [rbp+0x100..0x1D0] (simulated with locals)
-    uint64_t slot_A70 = 0;
-    uint32_t slot_A78 = 0;
-    uint8_t  slot_118 = 0, slot_128 = 0;
-    uint16_t slot_12C = 0x100;
-    uint64_t slot_130 = 0x100000000ULL;
-    uint32_t slot_138 = 0x1020101;
-    uint8_t  slot_140 = 0, slot_158 = 0, slot_168 = 0;
-    uint8_t  slot_17C = 0, slot_190 = 0, slot_195 = 0;
-    uint8_t  slot_197 = 0, slot_199 = 0, slot_19C = 1;
-
-    // 0xbb64db4  mov qword ptr [rbp+0xA00],1
-    // 0xbb64dbf  mov [rbp+0xA08],rax       ; a9
-    uint64_t slot_A00 = 1;
-    void*   slot_A08 = a9;  // a9 pointer
-
-    // 0xbb64dc6  lea rax,[rbp+0xA70]
-    // 0xbb64dcd  mov [rsp+0x30],rax
-    // 0xbb64dd2  lea rax,[rbp+0x108]
-    // 0xbb64dd9  mov [rsp+0x28],rax
-    // 0xbb64dde  lea rax,[rbp+0x124]
-    // 0xbb64de5  mov [rsp+0x20],rax
-    // 0xbb64dea  lea rcx,[rbp-0x48]
-    // 0xbb64dee  lea rax,[rbp+0xA00]
-    // 0xbb64df5  mov r8,r9                 ; a4
-    // 0xbb64df8  mov r9,rax                ; &[rbp+0xA00]
-    // 0xbb64dfb  call 0xBB66E20            ; -> sub_bb66e20
-    // 0xbb64dfb  call 0xBB66E20
-    sub_bb66e20(nullptr, a2, a4, &slot_A00);
-
-    return true; // continue to string allocation
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xBA0)), xmm7);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xB90)), xmm6);
+    U64((std::uint8_t*)(rbp + 0xB88)) = (std::uint64_t)0xFFFFFFFFFFFFFFFEull;
+    U64((std::uint8_t*)(rbp + 0xB28)) = (std::uint64_t)rcx;
+    rax = U64((std::uint8_t*)(rbp + 0xC28));
+    if ((std::uint8_t)(U8((std::uint8_t*)(rax + 0x120))) != (std::uint8_t)(1)) goto L_bb6503f;
+    rax = U64((std::uint8_t*)(rbp + 0xC40));
+    rsi = U64((std::uint8_t*)(rbp + 0xC30));
+    U64((std::uint8_t*)(rbp + 0xA70)) = (std::uint64_t)0;
+    U32((std::uint8_t*)(rbp + 0xA78)) = (std::uint32_t)0;
+    U8((std::uint8_t*)(rbp + 0x118)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x128)) = (std::uint8_t)0;
+    U16((std::uint8_t*)(rbp + 0x12C)) = (std::uint16_t)0x100ull;
+    rcx = 0x100000000ull;
+    U64((std::uint8_t*)(rbp + 0x130)) = (std::uint64_t)rcx;
+    U32((std::uint8_t*)(rbp + 0x138)) = (std::uint32_t)0x1020101ull;
+    U8((std::uint8_t*)(rbp + 0x140)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x158)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x168)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x17C)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x190)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x195)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x197)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x199)) = (std::uint8_t)0;
+    U8((std::uint8_t*)(rbp + 0x19C)) = (std::uint8_t)1;
+    U64((std::uint8_t*)(rbp + 0xA00)) = (std::uint64_t)1;
+    U64((std::uint8_t*)(rbp + 0xA08)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0xA70);
+    U64((std::uint8_t*)(rsp + 0x30)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x108);
+    U64((std::uint8_t*)(rsp + 0x28)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x124);
+    U64((std::uint8_t*)(rsp + 0x20)) = (std::uint64_t)rax;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp - 0x48);
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0xA00);
+    r8 = r9;
+    r9 = rax;
+    rax = (std::uint64_t)(std::uintptr_t)::native::helpers::sub_bb66e20(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9), reinterpret_cast<void*>(M + 0x1A4), reinterpret_cast<void*>(M + 0x188), reinterpret_cast<const double*>(M + 0xAF0));
+    rdx = r8 = r9 = kPoison;
+    U64((std::uint8_t*)(rbp + 0x490)) = (std::uint64_t)rsi;
+    U32((std::uint8_t*)(rbp + 0x498)) = (std::uint32_t)0x3F800000ull;
+    xmm0 = _mm_castpd_ps(_mm_xor_pd(_mm_castps_pd(xmm0), _mm_castps_pd(xmm0)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1B0)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1A0)), xmm0);
+    rcx = U64((std::uint8_t*)(native::imageBase() + 0x1233E1A8));
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rdx = (std::uint32_t)0x20ull;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rsi = rax;
+    if ((rax & rax) == 0) goto L_bb66858;
+// 0xbb64cd0..0xbb64e4b
+L_bb64e4b: ;
+    rax = (std::uint64_t)(std::uint16_t)U16((std::uint8_t*)(rbp + 0xC48));
+    U64((std::uint8_t*)(rbp + 0x1A0)) = (std::uint64_t)rsi;
+    U64((std::uint8_t*)(rbp + 0x1B0)) = (std::uint64_t)0x1Full;
+    U64((std::uint8_t*)(rbp + 0x1B8)) = (std::uint64_t)0x1Full;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(native::imageBase() + 0xF61455E)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi + 0xF)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(native::imageBase() + 0xF61454F)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi)), xmm0);
+    U8((std::uint8_t*)(rsi + 0x1F)) = (std::uint8_t)0;
+    rax = (std::uint64_t)(std::uint16_t)rax;
+    r8 = 0x1000100000000ull;
+    r8 = r8 * rax;
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    r9 = (std::uint64_t)(std::uint8_t*)(rbp + 0x490);
+    rcx = U64((std::uint8_t*)(rbp + 0xB28));
+    rax = CALL_5697CC0(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rax = U64((std::uint8_t*)(rbp + 0x1B8));
+    if (rax < 0x10ull) goto L_bb64efb;
+    rcx = U64((std::uint8_t*)(rbp + 0x1A0));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb64ef6;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb64e4b..0xbb64ef6
+L_bb64ef6: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb64ef6..0xbb64efb
+L_bb64efb: ;
+    U64((std::uint8_t*)(rbp + 0xB38)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xB40)) = (std::uint64_t)9;
+    U64((std::uint8_t*)(rbp + 0xB48)) = (std::uint64_t)0xFull;
+    rax = U64((std::uint8_t*)(native::imageBase() + 0xF51B4B8));
+    U64((std::uint8_t*)(rbp + 0xB30)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(native::imageBase() + 0xF51B4C0));
+    U8((std::uint8_t*)(rbp + 0xB38)) = (std::uint8_t)rax;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0xA18);
+    xmm6 = _mm_xor_ps(xmm6, xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xA20)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xA10)), xmm6);
+    U64((std::uint8_t*)(rbp + 0xA30)) = (std::uint64_t)0xFull;
+    U64((std::uint8_t*)(rbp + 0xA38)) = (std::uint64_t)0;
+    r9 = (std::uint64_t)(std::uint8_t*)(native::imageBase() + 0xF52CF20);
+    rdx = (std::uint32_t)0x12ull;
+    rax = CALL_9D6D0(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rax = 0x2D9D2EAC17667206ull;
+    U64((std::uint8_t*)(rbp + 0xA10)) = (std::uint64_t)rax;
+    r12 = U64((std::uint8_t*)(rbp + 0x70));
+    rax = U64((std::uint8_t*)(rbp + 0x78));
+    U64((std::uint8_t*)(rbp + 0xA88)) = (std::uint64_t)rax;
+    xmm7 = _mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double*>((std::uint8_t*)(native::imageBase() + 0xF25B278))));
+    if (r12 != U64((std::uint8_t*)(rbp + 0xA88))) goto L_bb65084;
+// 0xbb64efb..0xbb64fac
+L_bb64fac: ;
+    rax = U64((std::uint8_t*)(rbp + 0xA30));
+    if (rax < 0x10ull) goto L_bb64ff1;
+    rcx = U64((std::uint8_t*)(rbp + 0xA18));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb64fec;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb64fac..0xbb64fec
+L_bb64fec: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb64fec..0xbb64ff1
+L_bb64ff1: ;
+    rax = U64((std::uint8_t*)(rbp + 0xB48));
+    if (rax < 0x10ull) goto L_bb65036;
+    rcx = U64((std::uint8_t*)(rbp + 0xB30));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb65031;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb64ff1..0xbb65031
+L_bb65031: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb65031..0xbb65036
+L_bb65036: ;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp - 0x48);
+    rax = CALL_5669AE0(rcx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb65036..0xbb6503f
+L_bb6503f: ;
+    xmm6 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xB90)));
+    xmm7 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xBA0)));
+    return;
+// 0xbb6503f..0xbb65070
+L_bb65070: ;
+    r12 = r12 + 0x290ull;
+    if (r12 == U64((std::uint8_t*)(rbp + 0xA88))) goto L_bb64fac;
+// 0xbb65070..0xbb65084
+L_bb65084: ;
+    rax = (std::uint64_t)(std::uint8_t*)(r12 + 0x240);
+    rsi = U64((std::uint8_t*)(rbp + 0x68));
+    rcx = (std::uint64_t)(std::uint8_t*)(native::imageBase() + 0xF43EA10);
+    U64((std::uint8_t*)(rbp + 0x990)) = (std::uint64_t)rcx;
+    U64((std::uint8_t*)(rbp + 0x998)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x990);
+    U64((std::uint8_t*)(rbp + 0x9C8)) = (std::uint64_t)rax;
+    rdi = U64((std::uint8_t*)(rsi + 0xA10));
+    rsi = rsi + 0xA10ull;
+    if (rdi != rsi) goto L_bb650dc;
+    goto L_bb65070;
+// 0xbb65084..0xbb650d0
+L_bb650d0: ;
+    rdi = U64((std::uint8_t*)(rdi));
+    if (rdi == rsi) goto L_bb667fe;
+// 0xbb650d0..0xbb650dc
+L_bb650dc: ;
+    rbx = U64((std::uint8_t*)(rdi + 0x10));
+    r14 = U64((std::uint8_t*)(rdi + 0x18));
+    if (rbx == r14) goto L_bb650d0;
+    r15 = (std::uint64_t)(std::uint8_t*)(rdi + 0x28);
+    goto L_bb650fc;
+// 0xbb650dc..0xbb650f0
+L_bb650f0: ;
+    rbx = rbx + 0xC8ull;
+    if (rbx == r14) goto L_bb650d0;
+// 0xbb650f0..0xbb650fc
+L_bb650fc: ;
+    rax = (std::uint32_t)U32((std::uint8_t*)(rbx));
+    rax = (std::uint32_t)~((std::uint32_t)rax);
+    if (((std::uint32_t)(rax) & (std::uint32_t)(0x80020ull)) != 0) goto L_bb650f0;
+    rcx = U64((std::uint8_t*)(rbp + 0x9C8));
+    if ((rcx & rcx) == 0) goto L_bb65160;
+    U64((std::uint8_t*)(rbp + 0x1A0)) = (std::uint64_t)rbx;
+    U64((std::uint8_t*)(rbp + 0x1A8)) = (std::uint64_t)r15;
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x10));
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    if (((std::uint8_t)(rax) & (std::uint8_t)(rax)) == 0) goto L_bb650f0;
+    rcx = U64((std::uint8_t*)(rbp + 0x9C8));
+    if ((rcx & rcx) == 0) goto L_bb65160;
+    rax = U64((std::uint8_t*)(rcx));
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x990);
+    rdx = (rdx & ~0xFFull) | (std::uint64_t)(rcx != rdx);
+    rax = U64((std::uint8_t*)(rax + 0x20));
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+// 0xbb650fc..0xbb65160
+L_bb65160: ;
+    r13 = U64((std::uint8_t*)(rbp + 0x68));
+    rsi = U64((std::uint8_t*)(r13 + 0xA10));
+    rax = U64((std::uint8_t*)(r13 + 0xA78));
+    r14 = U64((std::uint8_t*)(rax));
+    r14 = r14 + 0x40ull;
+    r13 = r13 + 0xA10ull;
+    U64((std::uint8_t*)(rbp + 0xA80)) = (std::uint64_t)r14;
+    if (rsi == r13) goto L_bb65280;
+    rax = rsi;
+    rdi = (std::uint32_t)((std::uint32_t)rdi ^ rdi);
+    rdx = 0x8F5C28F5C28F5C29ull;
+// 0xbb65160..0xbb651a0
+L_bb651a0: ;
+    rcx = U64((std::uint8_t*)(rax + 0x18));
+    rcx = rcx - U64((std::uint8_t*)(rax + 0x10));
+    rax = U64((std::uint8_t*)(rax));
+    rcx = (std::uint64_t)((std::int64_t)rcx >> 3);
+    rcx = rcx * rdx;
+    rdi = rdi + rcx;
+    if (rax != r13) goto L_bb651a0;
+    rax = U64((std::uint8_t*)(r14));
+    U64((std::uint8_t*)(rbp + 0xB80)) = (std::uint64_t)rax;
+    if ((rdi & rdi) == 0) goto L_bb6528a;
+    rax = 0xAAAAAAAAAAAAAABull;
+    if (rdi >= rax) goto L_bb66868;
+    rax = (std::uint64_t)(std::uint8_t*)(0 + rdi*8);
+    r8 = (std::uint64_t)(std::uint8_t*)(rax + rax*2);
+    rax = U64((std::uint8_t*)(rbp + 0xB80));
+    rcx = U64((std::uint8_t*)(rax));
+    r9 = (std::uint32_t)1;
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    rax = CALL_A78940(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rbx = U64((std::uint8_t*)(rbp + 0x1B0));
+    rax = U64((std::uint8_t*)(rbp + 0x1A0));
+    rsi = U64((std::uint8_t*)(rbp + 0x1A8));
+    r15 = U64((std::uint8_t*)(rax));
+    if ((rsi & rsi) == 0) goto L_bb65260;
+    last = (std::uint64_t)(U32((std::uint8_t*)(rsi + 0x8)) - 1);
+    U32((std::uint8_t*)(rsi + 0x8)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb65260;
+    rax = U64((std::uint8_t*)(rsi));
+    rax = U64((std::uint8_t*)(rax));
+    rcx = rsi;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    last = (std::uint64_t)(U32((std::uint8_t*)(rsi + 0xC)) - 1);
+    U32((std::uint8_t*)(rsi + 0xC)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb65260;
+    rax = U64((std::uint8_t*)(rsi));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rcx = rsi;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+// 0xbb651a0..0xbb65260
+L_bb65260: ;
+    r14 = r15;
+    r14 = r14 + rbx;
+    rax = (std::uint64_t)(std::uint8_t*)(rdi + rdi*2);
+    r15 = (std::uint64_t)(std::uint8_t*)(r14 + rax*8);
+    rsi = U64((std::uint8_t*)(r13));
+    goto L_bb65290;
+// 0xbb65260..0xbb65280
+L_bb65280: ;
+    rax = U64((std::uint8_t*)(r14));
+    U64((std::uint8_t*)(rbp + 0xB80)) = (std::uint64_t)rax;
+// 0xbb65280..0xbb6528a
+L_bb6528a: ;
+    r15 = (std::uint32_t)((std::uint32_t)r15 ^ r15);
+    r14 = (std::uint32_t)((std::uint32_t)r14 ^ r14);
+// 0xbb6528a..0xbb65290
+L_bb65290: ;
+    rax = r13;
+    r13 = r14;
+    U64((std::uint8_t*)(rbp + 0xB60)) = (std::uint64_t)rax;
+    U64((std::uint8_t*)(rbp + 0xB20)) = (std::uint64_t)r12;
+    if (rsi != rax) goto L_bb652c0;
+    goto L_bb655f0;
+// 0xbb65290..0xbb652b0
+L_bb652b0: ;
+    rsi = U64((std::uint8_t*)(rsi));
+    if (rsi == U64((std::uint8_t*)(rbp + 0xB60))) goto L_bb65520;
+// 0xbb652b0..0xbb652c0
+L_bb652c0: ;
+    rdi = U64((std::uint8_t*)(rsi + 0x10));
+    r8 = U64((std::uint8_t*)(rsi + 0x18));
+    if (rdi == r8) goto L_bb652b0;
+    rax = (std::uint64_t)(std::uint8_t*)(rsi + 0x28);
+    U64((std::uint8_t*)(rbp + 0xB78)) = (std::uint64_t)rax;
+    U64((std::uint8_t*)(rbp + 0xB68)) = (std::uint64_t)r8;
+    U64((std::uint8_t*)(rbp + 0xB58)) = (std::uint64_t)rsi;
+    goto L_bb65382;
+// 0xbb652c0..0xbb652f0
+L_bb652f0: ;
+    rax = (std::uint64_t)(std::uint16_t)U16((std::uint8_t*)(rdi + 0x3E));
+    rcx = U64((std::uint8_t*)(rsi + 0x688));
+    rax = (std::uint64_t)(std::uint8_t*)(rax + rax*2);
+    xmm0 = _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(rcx + rax*4 + 0x8)));
+    xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0xA0))));
+    xmm1 = _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(rcx + rax*4)));
+    xmm2 = _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(rcx + rax*4 + 0x4)));
+    xmm2 = _mm_sub_ss(xmm2, _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x9C))));
+    xmm1 = _mm_sub_ss(xmm1, _mm_load_ss(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x98))));
+    xmm0 = _mm_mul_ss(xmm0, xmm0);
+    xmm2 = _mm_mul_ss(xmm2, xmm2);
+    xmm1 = _mm_mul_ss(xmm1, xmm1);
+    xmm1 = _mm_add_ss(xmm1, xmm2);
+    xmm1 = _mm_add_ss(xmm1, xmm0);
+    xmm0 = _mm_xor_ps(xmm0, xmm0);
+    xmm0 = _mm_castpd_ps(_mm_cvtss_sd(_mm_castps_pd(xmm0), xmm1));
+    xmm0 = _mm_castpd_ps(_mm_mul_sd(_mm_castps_pd(xmm0), _mm_castps_pd(xmm7)));
+    rbx = (std::uint64_t)_mm_cvttsd_si64(_mm_castps_pd(xmm0));
+    if (r13 == r15) goto L_bb653e8;
+    U64((std::uint8_t*)(r13)) = (std::uint64_t)rbx;
+    U64((std::uint8_t*)(r13 + 0x8)) = (std::uint64_t)rdi;
+    rax = U64((std::uint8_t*)(rbp + 0xB78));
+    U64((std::uint8_t*)(r13 + 0x10)) = (std::uint64_t)rax;
+    r13 = r13 + 0x18ull;
+// 0xbb652f0..0xbb65372
+L_bb65372: ;
+    rdi = rdi + 0xC8ull;
+    if (rdi == r8) goto L_bb652b0;
+// 0xbb65372..0xbb65382
+L_bb65382: ;
+    rax = U64((std::uint8_t*)(rdi));
+    rcx = (std::uint32_t)rax;
+    rcx = (std::uint32_t)~((std::uint32_t)rcx);
+    if (((std::uint32_t)(rcx) & (std::uint32_t)(0x2887020ull)) != 0) goto L_bb65372;
+    if (((std::uint8_t)(rax) & (std::uint8_t)(1)) == 0) goto L_bb652f0;
+    rcx = U64((std::uint8_t*)(r12 + 0x240));
+    rdx = U64((std::uint8_t*)(r12 + 0x248));
+    if (rcx == rdx) goto L_bb652f0;
+    rax = U64((std::uint8_t*)(rsi + 0x8B0));
+    if ((rax & rax) == 0) goto L_bb652f0;
+    r8 = (std::uint64_t)(std::uint16_t)U16((std::uint8_t*)(rdi + 0x10));
+    r8 = (std::uint64_t)(std::uint16_t)U16((std::uint8_t*)(rax + r8*2));
+    rax = CALL_E93B480(rcx, rdx, r8);
+    rdx = r8 = r9 = kPoison;
+    r8 = U64((std::uint8_t*)(rbp + 0xB68));
+    if (rax != U64((std::uint8_t*)(r12 + 0x248))) goto L_bb652f0;
+    goto L_bb65372;
+// 0xbb65382..0xbb653e8
+L_bb653e8: ;
+    U64((std::uint8_t*)(rbp + 0xB50)) = (std::uint64_t)r14;
+    r13 = r13 - r14;
+    rax = r13;
+    rax = (std::uint64_t)((std::int64_t)rax >> 3);
+    rcx = 0xAAAAAAAAAAAAAAABull;
+    rax = rax * rcx;
+    r14 = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    r12 = rax;
+    r12 = r12 >> 1;
+    rdx = 0xAAAAAAAAAAAAAAAull;
+    rcx = rdx;
+    rcx = rcx - r12;
+    r12 = r12 + rax;
+    if (r12 <= r14) r12 = (std::uint64_t)r14;
+    if (rax > rcx) r12 = (std::uint64_t)rdx;
+    rax = (std::uint64_t)(std::uint8_t*)(0 + r12*8);
+    r8 = (std::uint64_t)(std::uint8_t*)(rax + rax*2);
+    rax = U64((std::uint8_t*)(rbp + 0xB80));
+    rcx = U64((std::uint8_t*)(rax));
+    r9 = (std::uint32_t)1;
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    rax = CALL_A78940(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rcx = U64((std::uint8_t*)(rbp + 0x1B0));
+    rax = U64((std::uint8_t*)(rbp + 0x1A0));
+    r15 = U64((std::uint8_t*)(rbp + 0x1A8));
+    rsi = U64((std::uint8_t*)(rax));
+    if ((r15 & r15) == 0) goto L_bb654ba;
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0x8)) - 1);
+    U32((std::uint8_t*)(r15 + 0x8)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb654ba;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax));
+    U64((std::uint8_t*)(rbp + 0xB70)) = (std::uint64_t)rcx;
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rcx = U64((std::uint8_t*)(rbp + 0xB70));
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0xC)) - 1);
+    U32((std::uint8_t*)(r15 + 0xC)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb654ba;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rcx = U64((std::uint8_t*)(rbp + 0xB70));
+// 0xbb653e8..0xbb654ba
+L_bb654ba: ;
+    rsi = rsi + rcx;
+    U64((std::uint8_t*)(r13 + rsi)) = (std::uint64_t)rbx;
+    U64((std::uint8_t*)(r13 + rsi + 0x8)) = (std::uint64_t)rdi;
+    rax = U64((std::uint8_t*)(rbp + 0xB78));
+    U64((std::uint8_t*)(r13 + rsi + 0x10)) = (std::uint64_t)rax;
+    rcx = rsi;
+    rdx = U64((std::uint8_t*)(rbp + 0xB50));
+    r8 = r13;
+    rax = CALL_EEC6DE0(rcx, rdx, r8);
+    rax = (std::uint64_t)(std::uint8_t*)(r14 + r14*2);
+    r13 = (std::uint64_t)(std::uint8_t*)(rsi + rax*8);
+    rax = (std::uint64_t)(std::uint8_t*)(r12 + r12*2);
+    r15 = (std::uint64_t)(std::uint8_t*)(rsi + rax*8);
+    r14 = rsi;
+    r12 = U64((std::uint8_t*)(rbp + 0xB20));
+    rsi = U64((std::uint8_t*)(rbp + 0xB58));
+    r8 = U64((std::uint8_t*)(rbp + 0xB68));
+    goto L_bb65372;
+// 0xbb654ba..0xbb65520
+L_bb65520: ;
+    if (r14 == r13) goto L_bb655f0;
+    rsi = r13;
+    rsi = rsi - r14;
+    r15 = rsi;
+    r15 = (std::uint64_t)((std::int64_t)r15 >> 3);
+    rax = 0xAAAAAAAAAAAAAAABull;
+    r15 = r15 * rax;
+    rcx = r14;
+    rdx = r13;
+    r8 = r15;
+    rax = CALL_5689800(rcx, rdx, r8);
+    rdx = r8 = r9 = kPoison;
+    rax = 0xAAAAAAAAAAAAAABull;
+    if (r15 >= rax) goto L_bb6686e;
+    rax = U64((std::uint8_t*)(rbp + 0xB80));
+    rcx = U64((std::uint8_t*)(rax));
+    r9 = (std::uint32_t)1;
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    r8 = rsi;
+    rax = CALL_A78940(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    rdi = U64((std::uint8_t*)(rbp + 0x1B0));
+    rax = U64((std::uint8_t*)(rbp + 0x1A0));
+    r15 = U64((std::uint8_t*)(rbp + 0x1A8));
+    rbx = U64((std::uint8_t*)(rax));
+    if ((r15 & r15) == 0) goto L_bb655d0;
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0x8)) - 1);
+    U32((std::uint8_t*)(r15 + 0x8)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb655d0;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax));
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0xC)) - 1);
+    U32((std::uint8_t*)(r15 + 0xC)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb655d0;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+// 0xbb65520..0xbb655d0
+L_bb655d0: ;
+    rbx = rbx + rdi;
+    rdi = (std::uint64_t)(std::uint8_t*)(rbx + rsi);
+    rcx = rbx;
+    rdx = r14;
+    r8 = rsi;
+    rax = CALL_EEC6DE0(rcx, rdx, r8);
+    goto L_bb655f4;
+// 0xbb655d0..0xbb655f0
+L_bb655f0: ;
+    rbx = (std::uint32_t)((std::uint32_t)rbx ^ rbx);
+    rdi = (std::uint32_t)((std::uint32_t)rdi ^ rdi);
+// 0xbb655f0..0xbb655f4
+L_bb655f4: ;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0x9D0);
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0xA18);
+    rax = CALL_76A8A0(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+    rax = rdi;
+    rax = rax - rbx;
+    U64((std::uint8_t*)(rbp + 0xB78)) = (std::uint64_t)rax;
+    rcx = rax;
+    rcx = (std::uint64_t)((std::int64_t)rcx >> 3);
+    rax = 0xAAAAAAAAAAAAAAABull;
+    rcx = rcx * rax;
+    U64((std::uint8_t*)(rbp + 0xB60)) = (std::uint64_t)rcx;
+    rax = (std::uint64_t)(std::uint8_t*)(r12 + 0x198);
+    U64((std::uint8_t*)(rbp + 0xB68)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(r12 + 0x22C);
+    U64((std::uint8_t*)(rbp + 0xB50)) = (std::uint64_t)rax;
+    r15 = rbx;
+    rsi = (std::uint64_t)(std::uint8_t*)(rbp + 0x958);
+    U64((std::uint8_t*)(rbp + 0xB70)) = (std::uint64_t)rdi;
+    U64((std::uint8_t*)(rbp + 0xB58)) = (std::uint64_t)rbx;
+    goto L_bb65684;
+// 0xbb655f4..0xbb65670
+L_bb65670: ;
+    rax = (std::uint64_t)(std::uint8_t*)(r14 + r14*2);
+    r15 = (std::uint64_t)(std::uint8_t*)(r15 + rax*8);
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0x740);
+    rax = CALL_655CEA0(rcx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb65670..0xbb65684
+L_bb65684: ;
+    if (r15 == rdi) goto L_bb667a0;
+    r13 = rdi;
+    r13 = r13 - r15;
+    r13 = (std::uint64_t)((std::int64_t)r13 >> 3);
+    rax = 0xAAAAAAAAAAAAAAABull;
+    r13 = r13 * rax;
+    rax = (std::uint32_t)0x200ull;
+    if (r13 >= 0x200ull) r13 = (std::uint64_t)rax;
+    rax = U64((std::uint8_t*)(r12 + 0x258));
+    U64((std::uint8_t*)(rbp + 0x740)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x210)), xmm6);
+    rax = U64((std::uint8_t*)(r12 + 0x268));
+    if ((rax & rax) == 0) goto L_bb656f0;
+    last = (std::uint64_t)(U32((std::uint8_t*)(rax + 0x8)) + 1);
+    U32((std::uint8_t*)(rax + 0x8)) = (std::uint32_t)last;
+    rax = U64((std::uint8_t*)(r12 + 0x268));
+    goto L_bb656f2;
+// 0xbb65684..0xbb656f0
+L_bb656f0: ;
+    rax = (std::uint32_t)((std::uint32_t)rax ^ rax);
+// 0xbb656f0..0xbb656f2
+L_bb656f2: ;
+    rcx = U64((std::uint8_t*)(r12 + 0x260));
+    U64((std::uint8_t*)(rbp + 0x748)) = (std::uint64_t)rcx;
+    U64((std::uint8_t*)(rbp + 0x750)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x200)), xmm6);
+    U64((std::uint8_t*)(rsi - 0x1F0)) = (std::uint64_t)0;
+    U8((std::uint8_t*)(rbp + 0x770)) = (std::uint8_t)1;
+    U8((std::uint8_t*)(rbp + 0x7A0)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0xA80));
+    U64((std::uint8_t*)(rbp + 0x778)) = (std::uint64_t)rax;
+    rax = U64((std::uint8_t*)(rbp + 0xB80));
+    U64((std::uint8_t*)(rbp + 0x780)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x1D0)), xmm6);
+    U64((std::uint8_t*)(rsi - 0x1C0)) = (std::uint64_t)0;
+    if (rdi == rbx) goto L_bb6582f;
+    rax = 0xAAAAAAAAAAAAAABull;
+    if (U64((std::uint8_t*)(rbp + 0xB60)) >= rax) goto L_bb66852;
+    rax = U64((std::uint8_t*)(rbp + 0xB80));
+    rcx = U64((std::uint8_t*)(rax));
+    r9 = (std::uint32_t)1;
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    r8 = U64((std::uint8_t*)(rbp + 0xB78));
+    rax = CALL_A78940(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    r14 = r15;
+    rdi = U64((std::uint8_t*)(rbp + 0x1B0));
+    rax = U64((std::uint8_t*)(rbp + 0x1A0));
+    r15 = U64((std::uint8_t*)(rbp + 0x1A8));
+    rsi = U64((std::uint8_t*)(rax));
+    if ((r15 & r15) == 0) goto L_bb657f0;
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0x8)) - 1);
+    U32((std::uint8_t*)(r15 + 0x8)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb657f0;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax));
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    last = (std::uint64_t)(U32((std::uint8_t*)(r15 + 0xC)) - 1);
+    U32((std::uint8_t*)(r15 + 0xC)) = (std::uint32_t)last;
+    if (last != 0) goto L_bb657f0;
+    rax = U64((std::uint8_t*)(r15));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rcx = r15;
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+// 0xbb656f2..0xbb657f0
+L_bb657f0: ;
+    rsi = rsi + rdi;
+    U64((std::uint8_t*)(rbp + 0x788)) = (std::uint64_t)rsi;
+    U64((std::uint8_t*)(rbp + 0x790)) = (std::uint64_t)rsi;
+    r8 = U64((std::uint8_t*)(rbp + 0xB78));
+    rdi = (std::uint64_t)(std::uint8_t*)(rsi + r8);
+    U64((std::uint8_t*)(rbp + 0x798)) = (std::uint64_t)rdi;
+    rcx = rsi;
+    rdx = rbx;
+    rax = CALL_EEC6DE0(rcx, rdx, r8);
+    U64((std::uint8_t*)(rbp + 0x790)) = (std::uint64_t)rdi;
+    rsi = (std::uint64_t)(std::uint8_t*)(rbp + 0x958);
+    r15 = r14;
+// 0xbb657f0..0xbb6582f
+L_bb6582f: ;
+    rax = r15;
+    rax = rax - rbx;
+    rax = (std::uint64_t)((std::int64_t)rax >> 3);
+    rcx = 0xAAAAAAAAAAAAAAABull;
+    rax = rax * rcx;
+    U8((std::uint8_t*)(rbp + 0x7A0)) = (std::uint8_t)1;
+    U64((std::uint8_t*)(rbp + 0x7A8)) = (std::uint64_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x118)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x7B8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x128)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x7C8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x138)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x7D8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x148)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x7E8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x158)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x7F8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x168)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x808)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x178)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x818)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x188)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x828)), xmm0);
+    rcx = U64((std::uint8_t*)(rbp + 0xB68));
+    rax = (std::uint32_t)U32((std::uint8_t*)(rcx + 0x10));
+    U32((std::uint8_t*)(rsi - 0x110)) = (std::uint32_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rcx)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x120)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1AC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x84C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1BC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x85C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1CC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x86C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1DC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x87C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1EC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x88C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x1FC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x89C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x20C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x8AC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r12 + 0x21C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x8BC)), xmm0);
+    rax = U64((std::uint8_t*)(rbp + 0xB50));
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x8C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x954)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x100))) != (std::uint8_t)(1)) goto L_bb65a0a;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x88);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x10)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x6C)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x7C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x910)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0xBC))) != (std::uint8_t)(1)) goto L_bb659da;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0xA8));
+    U8((std::uint8_t*)(rbp + 0x8FC)) = (std::uint8_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xAC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x900)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x910)) = (std::uint8_t)1;
+// 0xbb6582f..0xbb659da
+L_bb659da: ;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x88);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x38)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x48)));
+    xmm2 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x58)));
+    xmm3 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x66)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x16)), xmm3);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x24)), xmm2);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x34)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x44)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x954)) = (std::uint8_t)1;
+// 0xbb659da..0xbb65a0a
+L_bb65a0a: ;
+    rax = U64((std::uint8_t*)(rbp + 0x7A8));
+    rax = rax + r13;
+    U64((std::uint8_t*)(rbp + 0x7B0)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi + 0x10)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi)), xmm6);
+    U64((std::uint8_t*)(rbp + 0x978)) = (std::uint64_t)0xFull;
+    U64((std::uint8_t*)(rbp + 0x980)) = (std::uint64_t)0;
+    rsi = U64((std::uint8_t*)(rbp + 0x9E8));
+    r9 = (std::uint64_t)(std::uint8_t*)(rbp + 0x9D8);
+    if (U64((std::uint8_t*)(rbp + 0x9F0)) < 0x10ull) goto L_bb65a57;
+    r9 = U64((std::uint8_t*)(rbp + 0x9D8));
+// 0xbb65a0a..0xbb65a57
+L_bb65a57: ;
+    if (rsi <= 0xFull) goto L_bb65a70;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0x960);
+    rdx = rsi;
+    rax = CALL_9D6D0(rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    goto L_bb65a91;
+// 0xbb65a57..0xbb65a70
+L_bb65a70: ;
+    U64((std::uint8_t*)(rbp + 0x970)) = (std::uint64_t)rsi;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0x960);
+    rdx = r9;
+    r8 = rsi;
+    rax = CALL_EEC6DE0(rcx, rdx, r8);
+    U8((std::uint8_t*)(rbp + rsi + 0x960)) = (std::uint8_t)0;
+// 0xbb65a70..0xbb65a91
+L_bb65a91: ;
+    rax = U64((std::uint8_t*)(rbp + 0x9D0));
+    U64((std::uint8_t*)(rbp + 0x958)) = (std::uint64_t)rax;
+    rsi = U64((std::uint8_t*)(rbp + 0xB40));
+    r12 = (std::uint64_t)(std::uint8_t*)(rbp + 0xB30);
+    if (U64((std::uint8_t*)(rbp + 0xB48)) < 0x10ull) goto L_bb65abe;
+    r12 = U64((std::uint8_t*)(rbp + 0xB30));
+// 0xbb65a91..0xbb65abe
+L_bb65abe: ;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xAF0)), xmm6);
+    U64((std::uint8_t*)(rbp + 0xB00)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xB08)) = (std::uint64_t)0xFull;
+    if ((rsi & rsi) == 0) goto L_bb6682d;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xAB0)), xmm6);
+    if ((std::int64_t)((rsi & rsi)) < 0) goto L_bb6684c;
+    r14 = r13;
+    r13 = r15;
+    rdi = (std::uint32_t)0xFull;
+    r15 = (std::uint64_t)(std::uint8_t*)(rbp + 0xAB0);
+    if (rsi < 0x10ull) goto L_bb65b7e;
+    rdx = rsi;
+    rdx = rdx | 0xFull;
+    rdi = (std::uint32_t)0x16ull;
+    if (rdx >= 0x17ull) rdi = (std::uint64_t)rdx;
+    rcx = U64((std::uint8_t*)(native::imageBase() + 0x1233E1A8));
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    if (rdx < 0xFFFull) goto L_bb65b60;
+    rdx = (std::uint64_t)(std::uint8_t*)(rdi + 0x28);
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    r15 = rax;
+    if ((rax & rax) == 0) goto L_bb6677d;
+// 0xbb65abe..0xbb65b4b
+L_bb65b4b: ;
+    rax = r15;
+    r15 = r15 + 0x27ull;
+    r15 = r15 & 0xFFFFFFFFFFFFFFE0ull;
+    U64((std::uint8_t*)(r15 - 0x8)) = (std::uint64_t)rax;
+    goto L_bb65b77;
+// 0xbb65b4b..0xbb65b60
+L_bb65b60: ;
+    rdx = (std::uint64_t)(std::uint8_t*)(rdi + 0x1);
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    r15 = rax;
+    if ((rax & rax) == 0) goto L_bb6678c;
+// 0xbb65b60..0xbb65b77
+L_bb65b77: ;
+    U64((std::uint8_t*)(rbp + 0xAB0)) = (std::uint64_t)r15;
+// 0xbb65b77..0xbb65b7e
+L_bb65b7e: ;
+    U64((std::uint8_t*)(rbp + 0xAC0)) = (std::uint64_t)rsi;
+    U64((std::uint8_t*)(rbp + 0xAC8)) = (std::uint64_t)rdi;
+    rcx = r15;
+    rdx = r12;
+    r8 = rsi;
+    rax = CALL_EEC6EC0(rcx, rdx, r8);
+    U8((std::uint8_t*)(r15 + rsi)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0xB08));
+    rsi = (std::uint64_t)(std::uint8_t*)(rbp + 0x958);
+    r12 = U64((std::uint8_t*)(rbp + 0xB20));
+    rdi = (std::uint64_t)(std::uint8_t*)(rbp + 0x4B0);
+    rbx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1C0);
+    r15 = r13;
+    if (rax < 0x10ull) goto L_bb65c03;
+    rcx = U64((std::uint8_t*)(rbp + 0xAF0));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb65bfe;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb65b7e..0xbb65bfe
+L_bb65bfe: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb65bfe..0xbb65c03
+L_bb65c03: ;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xAB0)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xAC0)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xAA0)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xA90)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x490)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x4A0)), xmm1);
+    U64((std::uint8_t*)(rbp + 0xAA0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xAA8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0xA90)) = (std::uint8_t)0;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x740)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x4B0)), xmm0);
+    rax = U64((std::uint8_t*)(rbp + 0x750));
+    U64((std::uint8_t*)(rbp + 0x4C0)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x210)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x18)), xmm6);
+    U64((std::uint8_t*)(rdi + 0x28)) = (std::uint64_t)0;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x770));
+    rcx = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x7A0));
+    U8((std::uint8_t*)(rbp + 0x4E0)) = (std::uint8_t)rax;
+    U8((std::uint8_t*)(rbp + 0x510)) = (std::uint8_t)0;
+    if ((std::uint8_t)(rcx) != (std::uint8_t)(1)) goto L_bb65cdc;
+    rax = U64((std::uint8_t*)(rbp + 0x798));
+    U64((std::uint8_t*)(rbp + 0x798)) = (std::uint64_t)0;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x778)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x788)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x4E8)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x788)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x4F8)), xmm1);
+    U64((std::uint8_t*)(rbp + 0x508)) = (std::uint64_t)rax;
+    U8((std::uint8_t*)(rbp + 0x510)) = (std::uint8_t)1;
+// 0xbb65c03..0xbb65cdc
+L_bb65cdc: ;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x1B0)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x68)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x7B8)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x7C8)));
+    xmm2 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x7D8)));
+    xmm3 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x7E8)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x528)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x538)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x548)), xmm2);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x558)), xmm3);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x7F8)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x568)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x808)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x578)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x818)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x588)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x828)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x598)), xmm0);
+    rax = (std::uint32_t)U32((std::uint8_t*)(rsi - 0x110));
+    U32((std::uint8_t*)(rdi + 0x108)) = (std::uint32_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x120)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0xF8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x84C)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x85C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x5BC)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x5CC)), xmm1);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x86C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x5DC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x87C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x5EC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x88C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x5FC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x89C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x60C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x8AC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x61C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x8BC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x62C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x8C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x18C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x6C4)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x954))) != (std::uint8_t)(1)) goto L_bb65e7a;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x7C)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x6C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x1AC)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x19C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x680)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x910))) != (std::uint8_t)(1)) goto L_bb65e47;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x8FC));
+    U8((std::uint8_t*)(rbp + 0x66C)) = (std::uint8_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x900)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x670)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x680)) = (std::uint8_t)1;
+// 0xbb65cdc..0xbb65e47
+L_bb65e47: ;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x44)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x34)));
+    xmm2 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x24)));
+    xmm3 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rsi - 0x16)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x202)), xmm3);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x1F4)), xmm2);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x1E4)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x1D4)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x6C4)) = (std::uint8_t)1;
+// 0xbb65e47..0xbb65e7a
+L_bb65e7a: ;
+    U64((std::uint8_t*)(rbp + 0x6F0)) = (std::uint64_t)0;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x960);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rax + 0x10)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x230)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x220)), xmm0);
+    U64((std::uint8_t*)(rbp + 0x970)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x978)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x960)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0x958));
+    U64((std::uint8_t*)(rbp + 0x6C8)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(native::imageBase() + 0xF43EA40);
+    U64((std::uint8_t*)(rbp + 0x6F8)) = (std::uint64_t)rax;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x6F8);
+    U64((std::uint8_t*)(rbp + 0x730)) = (std::uint64_t)rax;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0xA40);
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0xB30);
+    rax = CALL_76A8A0(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+    rax = U64((std::uint8_t*)(rbp + 0xA40));
+    rcx = U64((std::uint8_t*)(rbp + 0xA48));
+    rdx = U64((std::uint8_t*)(rbp + 0xA60));
+    U64((std::uint8_t*)(rbp + 0xA60)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0xA48)) = (std::uint8_t)0;
+    U64((std::uint8_t*)(rbp + 0xB18)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xAF8)) = (std::uint64_t)rcx;
+    U64((std::uint8_t*)(rbp + 0xAF0)) = (std::uint64_t)rax;
+    r8 = U64((std::uint8_t*)(rbp + 0xC30));
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(r8)));
+    r8 = (std::uint64_t)(std::uint8_t*)(rbp + 0xAE0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(r8)), xmm0);
+    U64((std::uint8_t*)(rbp + 0xB08)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xB10)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0xAF8)) = (std::uint8_t)0;
+    U64((std::uint8_t*)(rbp + 0xAD8)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xAB8)) = (std::uint64_t)rcx;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0xA50)));
+    rcx = U64((std::uint8_t*)(rbp + 0xA50));
+    U64((std::uint8_t*)(rbp + 0xA58)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xB00)) = (std::uint64_t)rcx;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0xAC0)), xmm0);
+    U64((std::uint8_t*)(rbp + 0xAD0)) = (std::uint64_t)rdx;
+    U64((std::uint8_t*)(rbp + 0xAB0)) = (std::uint64_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x490)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x4A0)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1B0)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1A0)), xmm0);
+    U64((std::uint8_t*)(rbp + 0x4A0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x4A8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x490)) = (std::uint8_t)0;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x4B0)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1C0)), xmm0);
+    rax = U64((std::uint8_t*)(rbp + 0x4C0));
+    U64((std::uint8_t*)(rbp + 0x1D0)) = (std::uint64_t)rax;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x8)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x18)), xmm6);
+    U64((std::uint8_t*)(rbx + 0x28)) = (std::uint64_t)0;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x4E0));
+    rcx = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x510));
+    U8((std::uint8_t*)(rbp + 0x1F0)) = (std::uint8_t)rax;
+    U8((std::uint8_t*)(rbp + 0x220)) = (std::uint8_t)0;
+    if ((std::uint8_t)(rcx) != (std::uint8_t)(1)) goto L_bb66080;
+    rax = U64((std::uint8_t*)(rbp + 0x508));
+    U64((std::uint8_t*)(rbp + 0x508)) = (std::uint64_t)0;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x4E8)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x4F8)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x1F8)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x4F8)), xmm6);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x208)), xmm1);
+    U64((std::uint8_t*)(rbp + 0x218)) = (std::uint64_t)rax;
+    U8((std::uint8_t*)(rbp + 0x220)) = (std::uint8_t)1;
+// 0xbb65e7a..0xbb66080
+L_bb66080: ;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x68)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x68)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x528)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x538)));
+    xmm2 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x548)));
+    xmm3 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x558)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x238)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x248)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x258)), xmm2);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x268)), xmm3);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x568)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x278)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x578)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x288)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x588)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x298)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x598)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x2A8)), xmm0);
+    rax = (std::uint32_t)U32((std::uint8_t*)(rdi + 0x108));
+    U32((std::uint8_t*)(rbx + 0x108)) = (std::uint32_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0xF8)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0xF8)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x5BC)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x5CC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x2CC)), xmm0);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x2DC)), xmm1);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x5DC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x2EC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x5EC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x2FC)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x5FC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x30C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x60C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x31C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x61C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x32C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x62C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x33C)), xmm0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x18C)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x18C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x3D4)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x6C4))) != (std::uint8_t)(1)) goto L_bb66231;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x19C)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x1AC)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x1AC)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x19C)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x390)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x680))) != (std::uint8_t)(1)) goto L_bb661f2;
+    rax = (std::uint64_t)(std::uint8_t)U8((std::uint8_t*)(rbp + 0x66C));
+    U8((std::uint8_t*)(rbp + 0x37C)) = (std::uint8_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rbp + 0x670)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbp + 0x380)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x390)) = (std::uint8_t)1;
+// 0xbb66080..0xbb661f2
+L_bb661f2: ;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x1D4)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x1E4)));
+    xmm2 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x1F4)));
+    xmm3 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x202)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x202)), xmm3);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x1F4)), xmm2);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x1E4)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x1D4)), xmm0);
+    U8((std::uint8_t*)(rbp + 0x3D4)) = (std::uint8_t)1;
+// 0xbb661f2..0xbb66231
+L_bb66231: ;
+    U64((std::uint8_t*)(rbp + 0x400)) = (std::uint64_t)0;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x220)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rdi + 0x230)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x230)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x220)), xmm0);
+    U64((std::uint8_t*)(rbp + 0x6E0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x6E8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x6D0)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0x6C8));
+    rcx = U64((std::uint8_t*)(rbp + 0x730));
+    U64((std::uint8_t*)(rbp + 0x3D8)) = (std::uint64_t)rax;
+    U64((std::uint8_t*)(rbp + 0x440)) = (std::uint64_t)0;
+    if ((rcx & rcx) == 0) goto L_bb662fc;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x6F8);
+    if (rcx == rax) goto L_bb662b0;
+    U64((std::uint8_t*)(rbp + 0x440)) = (std::uint64_t)rcx;
+    goto L_bb662f1;
+// 0xbb66231..0xbb662b0
+L_bb662b0: ;
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x8));
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x408);
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    U64((std::uint8_t*)(rbp + 0x440)) = (std::uint64_t)rax;
+    rcx = U64((std::uint8_t*)(rbp + 0x730));
+    if ((rcx & rcx) == 0) goto L_bb662fc;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x6F8);
+    rdx = (rdx & ~0xFFull) | (std::uint64_t)(rcx != rax);
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x20));
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+// 0xbb662b0..0xbb662f1
+L_bb662f1: ;
+    U64((std::uint8_t*)(rbp + 0x730)) = (std::uint64_t)0;
+// 0xbb662f1..0xbb662fc
+L_bb662fc: ;
+    U64((std::uint8_t*)(rbp + 0x470)) = (std::uint64_t)0;
+    rcx = (std::uint64_t)(std::uint8_t*)(rbp + 0xAE0);
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rcx - 0x28)));
+    xmm1 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rcx - 0x18)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x2A0)), xmm1);
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x290)), xmm0);
+    U64((std::uint8_t*)(rbp + 0xAC8)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0xAD0)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0xAB8)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0xAB0));
+    U64((std::uint8_t*)(rbp + 0x448)) = (std::uint64_t)rax;
+    xmm0 = _mm_loadu_ps(reinterpret_cast<const float*>((std::uint8_t*)(rcx)));
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x2B8)), xmm0);
+    rcx = U64((std::uint8_t*)(rbp + 0xB28));
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x1A0);
+    r8 = (std::uint32_t)((std::uint32_t)r8 ^ r8);
+    rax = CALL_56A01F0(rcx, rdx, r8);
+    rdx = r8 = r9 = kPoison;
+    rax = U64((std::uint8_t*)(rbp + 0x468));
+    if (rax < 0x10ull) goto L_bb663b7;
+    rcx = U64((std::uint8_t*)(rbp + 0x450));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb663b2;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb662fc..0xbb663b2
+L_bb663b2: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb663b2..0xbb663b7
+L_bb663b7: ;
+    U64((std::uint8_t*)(rbp + 0x460)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x468)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x450)) = (std::uint8_t)0;
+    rcx = U64((std::uint8_t*)(rbp + 0x440));
+    if ((rcx & rcx) == 0) goto L_bb66405;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x408);
+    rdx = (rdx & ~0xFFull) | (std::uint64_t)(rcx != rax);
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x20));
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    U64((std::uint8_t*)(rbp + 0x440)) = (std::uint64_t)0;
+// 0xbb663b7..0xbb66405
+L_bb66405: ;
+    rax = U64((std::uint8_t*)(rbp + 0x3F8));
+    if (rax < 0x10ull) goto L_bb6644a;
+    rcx = U64((std::uint8_t*)(rbp + 0x3E0));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb66445;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb66405..0xbb66445
+L_bb66445: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb66445..0xbb6644a
+L_bb6644a: ;
+    U64((std::uint8_t*)(rbp + 0x3F0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x3F8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x3E0)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x220))) != (std::uint8_t)(1)) goto L_bb66486;
+    if (U64((std::uint8_t*)(rbp + 0x208)) == 0) goto L_bb66486;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rbx + 0x48)), xmm6);
+    U64((std::uint8_t*)(rbx + 0x58)) = (std::uint64_t)0;
+// 0xbb6644a..0xbb66486
+L_bb66486: ;
+    rcx = rbx;
+    rax = CALL_655CEA0(rcx);
+    rdx = r8 = r9 = kPoison;
+    rax = U64((std::uint8_t*)(rbp + 0x1B8));
+    rbx = U64((std::uint8_t*)(rbp + 0xB58));
+    if (rax < 0x10ull) goto L_bb664da;
+    rcx = U64((std::uint8_t*)(rbp + 0x1A0));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb664d5;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb66486..0xbb664d5
+L_bb664d5: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb664d5..0xbb664da
+L_bb664da: ;
+    U64((std::uint8_t*)(rbp + 0x1B0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x1B8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x1A0)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0xB10));
+    if (rax < 0x10ull) goto L_bb6653c;
+    rcx = U64((std::uint8_t*)(rbp + 0xAF8));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb66537;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb664da..0xbb66537
+L_bb66537: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb66537..0xbb6653c
+L_bb6653c: ;
+    rax = U64((std::uint8_t*)(rbp + 0xA60));
+    if (rax < 0x10ull) goto L_bb66581;
+    rcx = U64((std::uint8_t*)(rbp + 0xA48));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb6657c;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb6653c..0xbb6657c
+L_bb6657c: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb6657c..0xbb66581
+L_bb66581: ;
+    rcx = U64((std::uint8_t*)(rbp + 0x730));
+    if ((rcx & rcx) == 0) goto L_bb665b2;
+    rax = (std::uint64_t)(std::uint8_t*)(rbp + 0x6F8);
+    rdx = (rdx & ~0xFFull) | (std::uint64_t)(rcx != rax);
+    rax = U64((std::uint8_t*)(rcx));
+    rax = U64((std::uint8_t*)(rax + 0x20));
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    U64((std::uint8_t*)(rbp + 0x730)) = (std::uint64_t)0;
+// 0xbb66581..0xbb665b2
+L_bb665b2: ;
+    rax = U64((std::uint8_t*)(rbp + 0x6E8));
+    if (rax < 0x10ull) goto L_bb665f7;
+    rcx = U64((std::uint8_t*)(rbp + 0x6D0));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb665f2;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb665b2..0xbb665f2
+L_bb665f2: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb665f2..0xbb665f7
+L_bb665f7: ;
+    U64((std::uint8_t*)(rbp + 0x6E0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x6E8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x6D0)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x510))) != (std::uint8_t)(1)) goto L_bb66633;
+    if (U64((std::uint8_t*)(rbp + 0x4F8)) == 0) goto L_bb66633;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rdi + 0x48)), xmm6);
+    U64((std::uint8_t*)(rdi + 0x58)) = (std::uint64_t)0;
+// 0xbb665f7..0xbb66633
+L_bb66633: ;
+    rcx = rdi;
+    rax = CALL_655CEA0(rcx);
+    rdx = r8 = r9 = kPoison;
+    rax = U64((std::uint8_t*)(rbp + 0x4A8));
+    rdi = U64((std::uint8_t*)(rbp + 0xB70));
+    if (rax < 0x10ull) goto L_bb66687;
+    rcx = U64((std::uint8_t*)(rbp + 0x490));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb66682;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb66633..0xbb66682
+L_bb66682: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb66682..0xbb66687
+L_bb66687: ;
+    U64((std::uint8_t*)(rbp + 0x4A0)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x4A8)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x490)) = (std::uint8_t)0;
+    rax = U64((std::uint8_t*)(rbp + 0xAA8));
+    if (rax < 0x10ull) goto L_bb666e9;
+    rcx = U64((std::uint8_t*)(rbp + 0xA90));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb666e4;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb66687..0xbb666e4
+L_bb666e4: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb666e4..0xbb666e9
+L_bb666e9: ;
+    rax = U64((std::uint8_t*)(rbp + 0x978));
+    if (rax < 0x10ull) goto L_bb6672e;
+    rcx = U64((std::uint8_t*)(rbp + 0x960));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb66729;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb666e9..0xbb66729
+L_bb66729: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+// 0xbb66729..0xbb6672e
+L_bb6672e: ;
+    U64((std::uint8_t*)(rbp + 0x970)) = (std::uint64_t)0;
+    U64((std::uint8_t*)(rbp + 0x978)) = (std::uint64_t)0xFull;
+    U8((std::uint8_t*)(rbp + 0x960)) = (std::uint8_t)0;
+    if ((std::uint8_t)(U8((std::uint8_t*)(rbp + 0x7A0))) != (std::uint8_t)(1)) goto L_bb65670;
+    if (U64((std::uint8_t*)(rbp + 0x788)) == 0) goto L_bb65670;
+    _mm_storeu_ps(reinterpret_cast<float*>((std::uint8_t*)(rsi - 0x1D0)), xmm6);
+    U64((std::uint8_t*)(rsi - 0x1C0)) = (std::uint64_t)0;
+    goto L_bb65670;
+// 0xbb6672e..0xbb6677d
+L_bb6677d: ;
+    rcx = (std::uint64_t)(std::uint8_t*)(rdi + 0x28);
+    rax = CALL_9BC830(rcx);
+    rdx = r8 = r9 = kPoison;
+    goto L_bb65b4b;
+// 0xbb6677d..0xbb6678c
+L_bb6678c: ;
+    rcx = (std::uint64_t)(std::uint8_t*)(rdi + 0x1);
+    rax = CALL_9BC830(rcx);
+    rdx = r8 = r9 = kPoison;
+    r15 = (std::uint32_t)((std::uint32_t)r15 ^ r15);
+    goto L_bb65b77;
+// 0xbb6678c..0xbb667a0
+L_bb667a0: ;
+    rax = U64((std::uint8_t*)(rbp + 0x9F0));
+    if (rax < 0x10ull) goto L_bb65070;
+    rcx = U64((std::uint8_t*)(rbp + 0x9D8));
+    rdx = (std::uint64_t)(std::uint8_t*)(rax + 0x1);
+    if (rdx < 0x1000ull) goto L_bb667e0;
+    r8 = U64((std::uint8_t*)(rcx - 0x8));
+    rcx = rcx + 0xFFFFFFFFFFFFFFF8ull;
+    rcx = rcx - r8;
+    if (rcx >= 0x20ull) goto L_bb66832;
+    rax = rax + 0x28ull;
+    rdx = rax;
+    rcx = r8;
+// 0xbb667a0..0xbb667e0
+L_bb667e0: ;
+    rax = CALL_E935700(rcx, rdx);
+    rdx = r8 = r9 = kPoison;
+    r12 = r12 + 0x290ull;
+    if (r12 != U64((std::uint8_t*)(rbp + 0xA88))) goto L_bb65084;
+    goto L_bb64fac;
+// 0xbb667e0..0xbb667fe
+L_bb667fe: ;
+    rcx = U64((std::uint8_t*)(rbp + 0x9C8));
+    if ((rcx & rcx) == 0) goto L_bb65070;
+    rax = U64((std::uint8_t*)(rcx));
+    rdx = (std::uint64_t)(std::uint8_t*)(rbp + 0x990);
+    rdx = (rdx & ~0xFFull) | (std::uint64_t)(rcx != rdx);
+    rax = U64((std::uint8_t*)(rax + 0x20));
+    rax = GUARD_CALL(rax, rcx, rdx, r8, r9);
+    rdx = r8 = r9 = kPoison;
+    goto L_bb65070;
+// 0xbb667fe..0xbb6682d
+L_bb6682d: ;
+    rax = CALL_78ED0();
+    rdx = r8 = r9 = kPoison;
+// 0xbb6682d..0xbb66832
+L_bb66832: ;
+    U64((std::uint8_t*)(rsp + 0x20)) = (std::uint64_t)0;
+    rcx = (std::uint32_t)((std::uint32_t)rcx ^ rcx);
+    rdx = (std::uint32_t)((std::uint32_t)rdx ^ rdx);
+    r8 = (std::uint32_t)((std::uint32_t)r8 ^ r8);
+    r9 = (std::uint32_t)((std::uint32_t)r9 ^ r9);
+    rax = FAIL_CALL();
+    rdx = r8 = r9 = kPoison;
+// 0xbb66832..0xbb6684c
+L_bb6684c: ;
+    rax = CALL_75720();
+    rdx = r8 = r9 = kPoison;
+// 0xbb6684c..0xbb66852
+L_bb66852: ;
+    rax = CALL_75B60();
+    rdx = r8 = r9 = kPoison;
+// 0xbb66852..0xbb66858
+L_bb66858: ;
+    rcx = (std::uint32_t)0x20ull;
+    rax = CALL_9BC830(rcx);
+    rdx = r8 = r9 = kPoison;
+    goto L_bb64e4b;
+// 0xbb66858..0xbb66868
+L_bb66868: ;
+    rax = CALL_75B60();
+    rdx = r8 = r9 = kPoison;
+// 0xbb66868..0xbb6686e
+L_bb6686e: ;
+    rax = CALL_75B60();
+    rdx = r8 = r9 = kPoison;
 }
 
-// ============================================================
-// CHUNK 1 CONTINUED: string allocation, build, and outer loop setup
-// This would be part of the same step function in practice, but we split for line limits
-// ============================================================
-static void chunk1_string_and_loop_setup(sub_bb64cd0_chunk1_state& state, void* a1, const void* a7, uint16_t a10,
-                                          void*& out_heap_str, uint64_t& out_r8_scaled,
-                                          uint64_t& out_r12, uint64_t& out_scene_end, double& out_xmm7)
-{
-    // ===== STRING ALLOCATION 0xbb64e00..0xbb64e45 =====
-    // 0xbb64e00  mov [rbp+0x490],rsi           ; a7 saved
-    // 0xbb64e07  mov dword ptr [rbp+0x498],0x3F800000   ; 1.0f
-    // 0xbb64e11  xorpd xmm0,xmm0
-    // 0xbb64e15  movapd [rbp+0x1B0],xmm0       ; zero string slot [rbp+0x1A0..0x1B8]
-    // 0xbb64e1d  movapd [rbp+0x1A0],xmm0
-    // 0xbb64e25  mov rcx,[0x1233E1A8]          ; [data_1233e1a8]
-    // 0xbb64e2c  mov rax,[rcx]
-    // 0xbb64e2f  mov rax,[rax+8]               ; allocator fn ptr
-    // 0xbb64e33  mov edx,0x20
-    // 0xbb64e38  call qword ptr [0xF99FFA0]    ; CFG dispatch -> allocator new(0x20) -> rax
-    // 0xbb64e38  call qword ptr [0xF99FFA0]
-    // 0xbb64e3e  nop
-    // 0xbb64e3f  mov rsi,rax
-    // 0xbb64e42  test rax,rax
-    // 0xbb64e45  je 0xBB66858                  ; throw-on-null-new (cold path)
+// Registry registration
+LIFT_FN(sub_bb64cd0, "sub_bb64cd0", 0xBB64CD0, native::helpers::sub_bb64cd0, nullptr);
 
-    void* a7_ptr = const_cast<void*>(a7);
-    // [rbp+0x490] = a7_ptr, [rbp+0x498] = 1.0f
-    // [rbp+0x1A0..0x1B8] zeroed (16 bytes)
-
-    // Allocator call through CFG dispatch: rax holds target from [vtable+8]
-    void* alloc_obj = *reinterpret_cast<void**>(imageBase() + kData_1233E1A8);
-    uintptr_t alloc_vtable = *reinterpret_cast<uintptr_t*>(alloc_obj);
-    uintptr_t alloc_fn = *reinterpret_cast<uintptr_t*>(alloc_vtable + 8);
-    // Call through CFG dispatch: load fn into rax, call qword ptr [kData_F99FFA0]
-    // sub_eea6040 is just `jmp rax`, so we call the function pointer directly
-    void* heap_str = reinterpret_cast<void*>(reinterpret_cast<void*(*)(void*, uint32_t)>(alloc_fn)(alloc_obj, 0x20));
-    if (!heap_str) {
-        // 0xbb66858: throw on null new (cold path - terminate)
-        sub_78ed0(); // terminate
-    }
-
-    // ===== STRING BUILD 0xbb64e4b..0xbb64e86 =====
-    // 0xbb64e4b  movzx eax,word ptr [rbp+0xC48]   ; a10
-    // 0xbb64e52  mov [rbp+0x1A0],rsi              ; string data = heap_str
-    // 0xbb64e59  mov qword ptr [rbp+0x1B0],0x1F   ; length = 31
-    // 0xbb64e64  mov qword ptr [rbp+0x1B8],0x1F   ; capacity = 31
-    // 0xbb64e6f  movups xmm0,[0xF61455E]          ; "ansparentShadow]"
-    // 0xbb64e76  movups [rsi+0xF],xmm0
-    // 00bb64e7a  movupd xmm0,[0xF61454F]          ; "[ClearDepth][TransparentShadow]"
-    // 0xbb64e82  movupd [rsi],xmm0
-    // 0xbb64e86  mov byte ptr [rsi+0x1F],0        ; null terminator
-
-    char* str_data = static_cast<char*>(heap_str);
-    uint16_t a10_val = a10;
-    *reinterpret_cast<uint64_t*>(str_data + 0)   = *reinterpret_cast<uint64_t*>(imageBase() + kData_F61454F);
-    *reinterpret_cast<uint64_t*>(str_data + 8)   = *reinterpret_cast<uint64_t*>(imageBase() + kData_F61454F + 8);
-    *reinterpret_cast<uint64_t*>(str_data + 0xF) = *reinterpret_cast<uint64_t*>(imageBase() + kData_F61455E);
-    str_data[0x1F] = 0;
-
-    // 0xbb64e8a  movzx eax,ax
-    // 0xbb64e8d  mov r8,0x1000100000000
-    // 0xbb64e97  imul r8,rax                ; r8 = a10 * 0x1000100000000
-    uint64_t r8_scaled = static_cast<uint64_t>(a10_val) * 0x1000100000000ULL;
-
-    // 0xbb64e9b  lea rdx,[rbp+0x1A0]
-    // 0xbb64ea2  lea r9,[rbp+0x490]
-    // 0xbb64ea9  mov rcx,[rbp+0xB28]        ; self (saved_a1)
-    // 0xbb64eb0  call 0x5697CC0             ; -> sub_5697cc0
-    // 0xbb64eb0  call 0x5697CC0
-    sub_5697cc0(a1, heap_str, &a7_ptr);   // rcx=self, rdx=string, r9={a7,1.0f}
-
-    // ===== STRING FREE (LARGE BLOCK) 0xbb64eb6..0xbb64ef6 =====
-    // 0xbb64eb6  mov rax,[rbp+0x1B8]           ; capacity = 0x1F
-    // 0xbb64ebd  cmp rax,0x10
-    // 0xbb64ec1  jb short 0xBB64EFB            ; small string -> skip free
-    // 0xbb64ec3  mov rcx,[rbp+0x1A0]           ; string data ptr
-    // 0xbb64eca  lea rdx,[rax+1]               ; size+1 = 0x20
-    // 0xbb64ece  cmp rdx,0x1000
-    // 0xbb64ed5  jb short 0xBB64EF6            ; small-block free path
-    // 0xbb64ed7  mov r8,[rcx-8]                ; header value h
-    // 0xbb64edb  add rcx,0xFFFFFFFFFFFFFFF8    ; rcx = ptr - 8
-    // 0xbb64edf  sub rcx,r8                    ; (ptr-8) - h
-    // 0xbb64ee2  cmp rcx,0x20
-    // 0xbb64ee6  jae 0xBB66832                 ; CFG guard failure
-    // 0xbb64eec  add rax,0x28                  ; size+0x28 = 0x47
-    // 0xbb64ef0  mov rdx,rax                   ; size argument
-    // 0xbb64ef3  mov rcx,r8                    ; header argument
-    // 0xbb64ef6  call 0xE935700                ; -> sub_e935700 (delete)
-    // 0xbb64ef6  call 0xE935700
-
-    // Capacity is 0x1F (31) >= 0x10, so large block free path
-    // size+1 = 0x20 < 0x1000, so small-block free path (loc_bb64ef6)
-    // But the code checks: if size+1 >= 0x1000 -> large block, else small block
-    // Here size+1 = 0x20 < 0x1000, so it takes the small block path at loc_bb64ef6
-    // which calls sub_e935700 with rcx = header (r8), rdx = size+0x28
-    uint64_t cap = 0x1F;
-    void* sdata = heap_str;
-    uint64_t size_plus_1 = cap + 1; // 0x20
-    uint64_t h = *reinterpret_cast<uint64_t*>(static_cast<char*>(sdata) - 8);
-    uintptr_t adj = reinterpret_cast<uintptr_t>(sdata) - 8;
-    if ((adj - h) >= 0x20) {
-        // CFG guard failure path
-        uintptr_t cfg_fail = *reinterpret_cast<uintptr_t*>(imageBase() + kData_F9A8C78);
-        reinterpret_cast<void(*)()>(cfg_fail)();
-    }
-    // Small block free: sub_e935700(h, size+0x28)
-    sub_e935700(reinterpret_cast<void*>(h), size_plus_1 + 0x28);
-
-    // ===== SSO STRINGS 0xbb64efb..0xbb64f71 =====
-    // 0xbb64efb  mov qword ptr [rbp+0xB38],0
-    // 0xbb64f06  mov qword ptr [rbp+0xB40],9      ; "DepthOnly" length
-    // 0xbb64f11  mov qword ptr [rbp+0xB48],0xF    ; capacity
-    // 0xbb64f1c  mov rax,[0xF51B4B8]               ; [data_f51b4b8] "DepthOnly"
-    // 0xbb64f23  mov [rbp+0xB30],rax
-    // 0xbb64f2a  movzx eax,byte ptr [0xF51B4C0]    ; [data_f51b4c0] null terminator
-    // 0xbb64f31  mov [rbp+0xB38],al
-    // 0xbb64f37  lea rcx,[rbp+0xA18]
-    // 0xbb64f3e  xorps xmm6,xmm6                   ; xmm6 = 0
-    // 0xbb64f41  movaps [rbp+0xA20],xmm6
-    // 0xbb64f48  movaps [rbp+0xA10],xmm6
-    // 0xbb64f4f  mov qword ptr [rbp+0xA30],0xF
-    // 0xbb64f5a  mov qword ptr [rbp+0xA38],0
-    // 0xbb64f65  lea r9,[0xF52CF20]                ; [data_f52cf20] "DepthOnlyAlphaTest"
-    // 0xbb64f6c  mov edx,0x12                      ; length 18
-    // 0xbb64f71  call 0x9D6D0                      ; -> sub_9d6d0 (boundary stl)
-
-    // SSO "DepthOnly" at [rbp+0xB30..0xB48]
-    // [rbp+0xB30] = ptr, [rbp+0xB38] = len, [rbp+0xB40] = 9, [rbp+0xB48] = 0xF
-    uintptr_t depth_only_ptr = *reinterpret_cast<uintptr_t*>(imageBase() + kData_F51B4B8);
-    uint8_t  depth_only_null = *reinterpret_cast<uint8_t*>(imageBase() + kData_F51B4C0);
-    // Simulated: store at conceptual [rbp+0xB30..0xB48]
-
-    // xmm6 = 0
-    state.xmm6_lo = 0;
-    state.xmm6_hi = 0;
-
-    // String builder at [rbp+0xA18..]: sub_9d6d0(&[rbp+0xA18], "DepthOnlyAlphaTest", 0x12)
-    sub_9d6d0(nullptr, reinterpret_cast<void*>(imageBase() + kData_F52CF20), 0x12);
-
-    // ===== OUTER SCENE LOOP SETUP 0xbb64f76..0xbb64fa6 =====
-    // 0xbb64f76  nop
-    // 0xbb64f77  mov rax,0x2D9D2EAC17667206
-    // 0xbb64f81  mov [rbp+0xA10],rax
-    // 0xbb64f88  mov r12,[rbp+0x70]           ; scene cursor = container.begin()
-    // 0xbb64f8c  mov rax,[rbp+0x78]           ; scene end = container.end()
-    // 0xbb64f90  mov [rbp+0xA88],rax          ; save end
-    // 0xbb64f97  movsd xmm7,[0xF25B278]       ; distance scale
-    // 0xbb64f9f  cmp r12,[rbp+0xA88]
-    // 0xbb64fa6  jne 0xBB65084                ; enter outer loop if not empty
-
-    uint64_t slot_A10 = 0x2D9D2EAC17667206ULL;
-    // r12 = [rbp+0x70] - scene cursor (from frame)
-    // For the lifted function, we need to get this from the frame
-    // The frame base is state.rbp, so [rbp+0x70] is at state.rbp + 0x70
-    uint64_t r12 = *reinterpret_cast<uint64_t*>(state.rbp + 0x70);
-    uint64_t scene_end = *reinterpret_cast<uint64_t*>(state.rbp + 0x78);
-    // Save end at [rbp+0xA88]
-    *reinterpret_cast<uint64_t*>(state.rbp + 0xA88) = scene_end;
-    double xmm7_val = *reinterpret_cast<double*>(imageBase() + kData_F25B278);
-
-    out_heap_str = heap_str;
-    out_r8_scaled = r8_scaled;
-    out_r12 = r12;
-    out_scene_end = scene_end;
-    out_xmm7 = xmm7_val;
-}
-
-// ============================================================
-// CHUNK 1 CONTINUED: outer loop body and inner traversal
-// ============================================================
-static void chunk1_outer_loop(sub_bb64cd0_chunk1_state& state, void* a1, uint64_t r12, uint64_t scene_end,
-                               double xmm7, uint64_t r8_scaled)
-{
-    // ===== OUTER LOOP BODY 0xbb65084..0xbb650c6 =====
-    // loc_bb65070: add r12,0x290; cmp r12,[rbp+0xA88]; je 0xBB64FAC  (loop back / exit)
-    // loc_bb65084:
-    // 0xbb65084  lea rax,[r12+0x240]           ; callable data pointer
-    // 0xbb6508c  mov rsi,[rbp+0x68]            ; scene container owner
-    // 0xbb65090  lea rcx,[0xF43EA10]           ; callable vtable
-    // 0xbb65097  mov [rbp+0x990],rcx           ; callable slot = vtable
-    // 0xbb6509e  mov [rbp+0x998],rax           ; callable data = r12+0x240
-    // 0xbb650a5  lea rax,[rbp+0x990]
-    // 0xbb650ac  mov [rbp+0x9C8],rax           ; callable object = &[rbp+0x990]
-    // 0xbb650b3  mov rdi,[rsi+0xA10]           ; list head
-    // 0xbb650ba  add rsi,0xA10                 ; list end = owner+0xA10
-    // 0xbb650c1  cmp rdi,rsi
-    // 0xbb650c4  jne short 0xBB650DC           ; if list not empty, process
-    // 0xbb650c6  jmp short 0xBB65070           ; advance cursor
-
-    while (r12 != scene_end) {
-        uint64_t callable_data = r12 + 0x240;
-        uint64_t scene_owner = *reinterpret_cast<uint64_t*>(state.rbp + 0x68);  // [rbp+0x68]
-        uintptr_t callable_vtable = imageBase() + kData_F43EA10;
-        uint64_t callable_slot = callable_vtable;        // [rbp+0x990]
-        uint64_t callable_data_val = callable_data;      // [rbp+0x998]
-        uintptr_t callable_obj = reinterpret_cast<uintptr_t>(&callable_slot); // [rbp+0x9C8] = &slot
-
-        uint64_t list_head = *reinterpret_cast<uint64_t*>(scene_owner + 0xA10);
-        uint64_t list_end = scene_owner + 0xA10;
-
-        if (list_head == list_end) {
-            r12 += 0x290;
-            continue;
-        }
-
-        // ===== INNER LIST TRAVERSAL 0xbb650d0..0xbb65160 =====
-        // loc_bb650d0:
-        // 0xbb650d0  mov rdi,[rdi]              ; next list node
-        // 0xbb650d3  cmp rdi,rsi
-        // 0xbb650d6  je 0xBB667FE               ; callback list advance (chunk 2)
-        // loc_bb650dc:
-        // 0xbb650dc  mov rbx,[rdi+0x10]         ; element begin
-        // 0xbb650e0  mov r14,[rdi+0x18]         ; element end
-        // 0xbb650e4  cmp rbx,r14
-        // 0xbb650e7  je short 0xBB650D0         ; empty element list
-        // 0xbb650e9  lea r15,[rdi+0x28]         ; r15 = node+0x28
-        // 0xbb650ed  jmp short 0xBB650FC
-        // loc_bb650f0:
-        // 0xbb650f0  add rbx,0xC8               ; advance element by stride 0xC8
-        // 0xbb650f7  cmp rbx,r14
-        // 0xbb650fa  je short 0xBB650D0         ; end of element list
-        // loc_bb650fc:
-        // 0xbb650fc  mov eax,[rbx]              ; flags
-        // 0xbb650fe  not eax
-        // 0xbb65100  test eax,0x80020
-        // 0xbb65105  jne short 0xBB650F0        ; skip if flags don't match
-
-        uint64_t list_cursor = list_head;
-        while (list_cursor != list_end) {
-            uint64_t rdi = *reinterpret_cast<uint64_t*>(list_cursor);  // [rdi]
-            list_cursor = rdi;
-            if (rdi == list_end) {
-                // 0xbb650d6  je 0xBB667FE  -> chunk 2 callback list advance
-                break;
-            }
-            uint64_t rbx = *reinterpret_cast<uint64_t*>(rdi + 0x10);   // element begin
-            uint64_t r14 = *reinterpret_cast<uint64_t*>(rdi + 0x18);   // element end
-            if (rbx == r14) {
-                continue;
-            }
-            uint64_t r15_val = rdi + 0x28;
-
-            while (rbx != r14) {
-                // 0xbb650fc  mov eax,[rbx]
-                // 0xbb650fe  not eax
-                // 0xbb65100  test eax,0x80020
-                uint32_t flags = *reinterpret_cast<uint32_t*>(rbx);
-                if ((~flags) & 0x80020) {
-                    rbx += 0xC8;
-                    continue;
-                }
-
-                // ===== CALLBACK #1 0xbb65107..0xbb65138 =====
-                // 0xbb65107  mov rcx,[rbp+0x9C8]
-                // 0xbb6510e  test rcx,rcx
-                // 0xbb65111  je short 0xBB65160
-                // 0xbb65113  mov [rbp+0x1A0],rbx
-                // 0xbb6511a  mov [rbp+0x1A8],r15
-                // 0xbb65121  mov rax,[rcx]
-                // 0xbb65124  mov rax,[rax+0x10]     ; vtable[0x10]
-                // 0xbb65128  lea rdx,[rbp+0x1A0]
-                // 0xbb6512f  call qword ptr [0xF99FFA0]   ; -> vtable[4](cb) via CFG dispatch
-                // 0xbb6512f  call qword ptr [0xF99FFA0]
-                // 0xbb65135  nop
-                // 0xbb65136  test al,al
-                // 0xbb65138  je short 0xBB650F0      ; skip if false
-
-                uintptr_t cb_obj = callable_obj;
-                if (cb_obj) {
-                    uint64_t slot_1A0 = rbx;      // [rbp+0x1A0]
-                    uint64_t slot_1A8 = r15_val;  // [rbp+0x1A8]
-                    uintptr_t cb_vtable = *reinterpret_cast<uintptr_t*>(cb_obj);
-                    uintptr_t cb_fn1 = *reinterpret_cast<uintptr_t*>(cb_vtable + 0x10);
-                    // Call through CFG dispatch: rax=cb_fn1, call qword ptr [kData_F99FFA0]
-                    // sub_eea6040 jmp rax -> we call the function pointer directly
-                    bool cb1_result = reinterpret_cast<bool(*)(uint64_t, uint64_t)>(cb_fn1)(slot_1A0, slot_1A8);
-                    if (!cb1_result) {
-                        rbx += 0xC8;
-                        continue;
-                    }
-
-                    // ===== CALLBACK #2 0xbb6513a..0xbb6515a =====
-                    // 0xbb6513a  mov rcx,[rbp+0x9C8]
-                    // 0xbb65141  test rcx,rcx
-                    // 0xbb65144  je short 0xBB65160
-                    // 0xbb65146  mov rax,[rcx]
-                    // 0xbb65149  lea rdx,[rbp+0x990]
-                    // 0xbb65150  cmp rcx,rdx
-                    // 0xbb65153  setne dl
-                    // 0xbb65156  mov rax,[rax+0x20]   ; vtable[0x20]
-                    // 0xbb6515a  call qword ptr [0xF99FFA0]   ; -> vtable[0x20](cb) via CFG dispatch
-                    // 0xbb6515a  call qword ptr [0xF99FFA0]
-                    cb_obj = callable_obj;
-                    if (cb_obj) {
-                        cb_vtable = *reinterpret_cast<uintptr_t*>(cb_obj);
-                        uintptr_t callable_storage = reinterpret_cast<uintptr_t>(&callable_slot);
-                        uint8_t dl = (cb_obj != callable_storage) ? 1 : 0;
-                        uintptr_t cb_fn2 = *reinterpret_cast<uintptr_t*>(cb_vtable + 0x20);
-                        // Call through CFG dispatch
-                        reinterpret_cast<void(*)(uint8_t)>(cb_fn2)(dl);
-                    }
-                }
-
-                // ===== PER-CANDIDATE GATHER 0xbb65160..0xbb65204 =====
-                // 0xbb65160  mov r13,[rbp+0x68]
-                // 0xbb65164  mov rsi,[r13+0xA10]
-                // 0xbb6516b  mov rax,[r13+0xA78]
-                // 0xbb65172  mov r14,[rax]
-                // 0xbb65175  add r14,0x40
-                // 0xbb65179  add r13,0xA10
-                // 0xbb65180  cmp rsi,r13
-                // 0xbb65183  mov [rbp+0xA80],r14
-                // 0xbb6518a  je 0xBB65280
-                uint64_t r13_val = *reinterpret_cast<uint64_t*>(state.rbp + 0x68);
-                uint64_t rsi_val = *reinterpret_cast<uint64_t*>(r13_val + 0xA10);
-                uint64_t rax_val2 = *reinterpret_cast<uint64_t*>(r13_val + 0xA78);
-                uint64_t r14_val = *reinterpret_cast<uint64_t*>(rax_val2);
-                r14_val += 0x40;
-                r13_val += 0xA10;
-                uint64_t slot_A80 = r14_val;   // [rbp+0xA80]
-
-                if (rsi_val == r13_val) {
-                    // 0xbb6518a  je 0xBB65280  -> zero count path
-                    // r15=0, r14=0 at 0xbb6528a
-                    // Will be handled below
-                } else {
-                    // Count elements across container lists
-                    // 0xbb65190..0xbb651b9: count loop
-                    // 0xbb65190  mov rax,rsi
-                    // 0xbb65193  xor edi,edi
-                    // 0xbb65195  mov rdx,0x8F5C28F5C28F5C29
-                    // loc_bb651a0:
-                    // 0xbb651a0  mov rcx,[rax+0x18]
-                    // 0xbb651a4  sub rcx,[rax+0x10]
-                    // 0xbb651a8  mov rax,[rax]
-                    // 0xbb651ab  sar rcx,3
-                    // 0xbb651af  imul rcx,rdx
-                    // 0xbb651b3  add rdi,rcx
-                    // 0xbb651b6  cmp rax,r13
-                    // 0xbb651b9  jne short 0xBB651A0
-                    uint64_t count_rax = rsi_val;
-                    uint64_t rdi_count = 0;
-                    const uint64_t magic1 = 0x8F5C28F5C28F5C29ULL;
-                    while (true) {
-                        uint64_t end_ptr = *reinterpret_cast<uint64_t*>(count_rax + 0x18);
-                        uint64_t begin_ptr = *reinterpret_cast<uint64_t*>(count_rax + 0x10);
-                        uint64_t next_node = *reinterpret_cast<uint64_t*>(count_rax);
-                        uint64_t diff = (end_ptr - begin_ptr) >> 3;
-                        diff *= magic1;
-                        rdi_count += diff;
-                        count_rax = next_node;
-                        if (count_rax == r13_val) break;
-                    }
-
-                    // 0xbb651bb  mov rax,[r14]
-                    // 0xbb651be  mov [rbp+0xB80],rax
-                    // 0xbb651c5  test rdi,rdi
-                    // 0xbb651c8  je 0xBB6528A
-                    // 0xbb651ce  mov rax,0xAAAAAAAAAAAAAAB
-                    // 0xbb651d8  cmp rdi,rax
-                    // 0xbb651db  jae 0xBB66868   ; length failure (cold)
-                    // 0xbb651e1  lea rax,[rdi*8]
-                    // 0xbb651e9  lea r8,[rax+rax*2]   ; r8 = rdi * 24
-                    // 0xbb651ed  mov rax,[rbp+0xB80]
-                    // 0xbb651f4  mov rcx,[rax]
-                    // 0xbb651f7  mov r9d,1
-                    // 0xbb651fd  lea rdx,[rbp+0x1A0]
-                    // 0xbb65204  call 0xA78940         ; -> sub_a78940 (grow)
-                    // 0xbb65204  call 0xA78940
-                    uint64_t slot_B80 = *reinterpret_cast<uint64_t*>(r14_val);
-                    if (rdi_count != 0) {
-                        if (rdi_count >= 0xAAAAAAAAAAAAAABULL) {
-                            // 0xbb66868 length failure (cold)
-                            sub_75b60();
-                        }
-                        uint64_t r8_size = rdi_count * 24;
-                        void* alloc_base = *reinterpret_cast<void**>(slot_B80);
-                        sub_a78940(alloc_base, nullptr, reinterpret_cast<void*>(r8_size), reinterpret_cast<void*>(1), 0);
-                    }
-                }
-
-                rbx += 0xC8;  // advance element
-            }
-        }
-
-        r12 += 0x290;  // advance outer cursor
-    }
-}
-
-// ============================================================
-// CHUNK 1 CONTINUED: shared_ptr release, merge/compose, teardown
-// ============================================================
-static void chunk1_merge_and_teardown(sub_bb64cd0_chunk1_state& state, void* a1, void* heap_str)
-{
-    // ===== SHARED_PTR RELEASE PAIR #1 0xbb6520a..0xbb6524c =====
-    // This happens inside the per-candidate loop after sub_a78940
-    // 0xbb6520a  mov rbx,[rbp+0x1B0]
-    // 0xbb65211  mov rax,[rbp+0x1A0]
-    // 0xbb65218  mov rsi,[rbp+0x1A8]
-    // 0xbb6521f  mov r15,[rax]         ; shared_ptr control block
-    // 0xbb65222  test rsi,rsi
-    // 0xbb65225  je short 0xBB65260
-    // 0xbb65227  lock dec dword ptr [rsi+8]
-    // 0xbb6522b  jne short 0xBB65260
-    // 0xbb6522d  mov rax,[rsi]
-    // 0xbb65230  mov rax,[rax]         ; vtable[0]
-    // 0xbb65233  mov rcx,rsi
-    // 0xbb65236  call qword ptr [0xF99FFA0]   ; -> dtor vtable slot
-    // 0xbb65236  call qword ptr [0xF99FFA0]
-    // 0xbb6523c  lock dec dword ptr [rsi+0xC]
-    // 0xbb65240  jne short 0xBB65260
-    // 0xbb65242  mov rax,[rsi]
-    // 0xbb65245  mov rax,[rax+8]       ; vtable[8]
-    // 0xbb65249  mov rcx,rsi
-    // 0xbb6524c  call qword ptr [0xF99FFA0]   ; -> deleter vtable+8
-    // 0xbb6524c  call qword ptr [0xF99FFA0]
-    // 0xbb65252  nop [rax+rax]
-
-    // This pattern repeats multiple times. We'll model it as a helper.
-    // The shared_ptr control block is at [rbp+0x1A8] (slot_1A8)
-    // The strong ref count is at [ctrl+8], weak at [ctrl+0xC]
-
-    // ===== MERGE / COMPOSE SECTION 0xbb655f4..0xbb6636c =====
-    // 0xbb655f4  lea rcx,[rbp+0x9D0]
-    // 0xbb655fb  lea rdx,[rbp+0xA18]
-    // 0xbb65602  call 0x76A8A0             ; -> sub_76a8a0 (stl sort #1)
-    // 0xbb65602  call 0x76A8A0
-    sub_76a8a0(nullptr, nullptr);  // [rbp+0x9D0], [rbp+0xA18]
-
-    // Per-iteration record build (0xbb65670..0xbb6582f)
-    // 0xbb65670  lea rcx,[rbp+0x740]
-    // 0xbb6567f  call 0x655CEA0           ; -> sub_655cea0 (reset previous record)
-    // 0xbb6567f  call 0x655CEA0
-    // 0xbb65684  cmp r15,rdi
-    // 0xbb65687  je 0xBB667A0             ; nothing merged -> chunk 2
-    // 0xbb6568d  mov r13,rdi
-    // 0xbb65690  sub r13,r15
-    // 0xbb65693  sar r13,3
-    // 0xbb65697  mov rax,0xAAAAAAAAAAAAAAAB
-    // 0xbb656a1  imul r13,rax
-    // 0xbb656a5  cmp r13,0x200
-    // 0xbb656ac  mov eax,0x200
-    // 0xbb656b1  cmovae r13,rax           ; clamp to 0x200
-    // 0xbb656b5  mov rax,[r12+0x258]
-    // 0xbb656bd  mov [rbp+0x740],rax      ; vtable word
-    // 0xbb656c4  movups [rsi-0x210],xmm6   ; zero
-    // 0xbb656cb  mov rax,[r12+0x268]
-    // 0xbb656d3  test rax,rax
-    // 0xbb656d6  je short 0xBB656F0
-    // 0xbb656d8  lock inc dword ptr [rax+8] ; shared_ptr refcount increment
-    // 0xbb656dc  mov rax,[r12+0x268]
-    // 0xbb656e4  jmp short 0xBB656F2
-    // loc_bb656f0:
-    // 0xbb656f0  xor eax,eax
-    // loc_bb656f2:
-    // 0xbb656f2  mov rcx,[r12+0x260]
-    // 0xbb656fa  mov [rbp+0x748],rcx      ; shared_ptr ptr
-    // 0xbb65701  mov [rbp+0x750],rax      ; shared_ptr control
-    // 0xbb65708  movups [rsi-0x200],xmm6  ; zero
-    // 0xbb6570f  mov qword ptr [rsi-0x1F0],0
-    // 0xbb6571a  mov byte ptr [rbp+0x770],1 ; flag
-    // 0xbb65721  mov byte ptr [rbp+0x7A0],0 ; optional flag
-    // 0xbb65728  mov rax,[rbp+0xA80]
-    // 0xbb6572f  mov [rbp+0x778],rax      ; range start
-    // 0xbb65736  mov rax,[rbp+0xB80]
-    // 0xbb6573d  mov [rbp+0x780],rax      ; range end
-    // 0xbb65744  movups [rsi-0x1D0],xmm6
-    // 0xbb6574b  mov qword ptr [rsi-0x1C0],0
-    // 0xbb65756  cmp rdi,rbx
-    // 0xbb65759  je 0xBB6582F             ; no elements to copy
-    // 0xbb6575f  mov rax,0xAAAAAAAAAAAAAAB
-    // 0xbb65769  cmp [rbp+0xB60],rax
-    // 0xbb65770  jae 0xBB66852             ; length failure (cold)
-    // 0xbb65776  mov rax,[rbp+0xB80]
-    // 0xbb6577d  mov rcx,[rax]
-    // 0xbb65780  mov r9d,1
-    // 0xbb65786  lea rdx,[rbp+0x1A0]
-    // 0xbb6578d  mov r8,[rbp+0xB78]
-    // 0xbb65794  call 0xA78940            ; -> sub_a78940
-    // 0xbb65794  call 0xA78940
-    // 0xbb65799  nop
-    // 0xbb6579a  mov r14,r15
-    // 0xbb6579d  mov rdi,[rbp+0x1B0]
-    // 0xbb657a4  mov rax,[rbp+0x1A0]
-    // 0xbb657ab  mov r15,[rbp+0x1A8]
-    // 0xbb657b2  mov rsi,[rax]
-    // 0xbb657b5  test r15,r15
-    // 0xbb657b8  je short 0xBB657F0
-    // 0xbb657ba  lock dec dword ptr [r15+8]
-    // 0xbb657bf  jne short 0xBB657F0
-    // 0xbb657c1  mov rax,[r15]
-    // 0xbb657c4  mov rax,[rax]
-    // 0xbb657c7  mov rcx,r15
-    // 0xbb657ca  call qword ptr [0xF99FFA0]   ; -> dtor vtable slot
-    // 0xbb657ca  call qword ptr [0xF99FFA0]
-    // 0xbb657d0  lock dec dword ptr [r15+0xC]
-    // 0xbb657d5  jne short 0xBB657F0
-    // 0xbb657d7  mov rax,[r15]
-    // 0xbb657da  mov rax,[rax+8]
-    // 0xbb657de  mov rcx,r15
-    // 0xbb657e1  call qword ptr [0xF99FFA0]   ; -> deleter vtable+8
-    // 0xbb657e1  call qword ptr [0xF99FFA0]
-    // loc_bb657f0:
-    // 0xbb657f0  add rsi,rdi
-    // 0xbb657f3  mov [rbp+0x788],rsi          ; range data
-    // 0xbb657fa  mov [rbp+0x790],rsi          ; range cursor
-    // 0xbb65801  mov r8,[rbp+0xB78]
-    // 0xbb65808  lea rdi,[rsi+r8]
-    // 0xbb6580c  mov [rbp+0x798],rdi          ; range end
-    // 0xbb65813  mov rcx,rsi
-    // 0xbb65816  mov rdx,rbx
-    // 0xbb65819  call 0xEEC6DE0               ; -> sub_eec6de0 (memmove)
-    // 0xbb65819  call 0xEEC6DE0
-    // 0xbb6581e  mov [rbp+0x790],rdi
-    // 0xbb65825  lea rsi,[rbp+0x958]
-    // 0xbb6582c  mov r15,r14
-    // loc_bb6582f:
-    // 0xbb6582f  mov rax,r15
-    // 0xbb65832  sub rax,rbx
-    // 0xbb65835  sar rax,3
-    // 0xbb65839  mov rcx,0xAAAAAAAAAAAAAAAB
-    // 0xbb65843  imul rax,rcx
-    // 0xbb65847  mov byte ptr [rbp+0x7A0],1    ; optional flag set
-    // 0xbb6584e  mov [rbp+0x7A8],rax          ; count
-    // 0xbb65855..0xbb658ce: copy 0x118 bytes from r12+0x118..r12+0x22C to [rbp+0x7B8..0x828]
-
-    // Simplified: we don't replicate the full merge logic here, just the calls
-    // The actual merge logic is extensive and spans many instructions
-
-    // ===== STRING BUILD AND SORT #2 0xbb65982..0xbb65ef8 =====
-    // 0xbb65982  mov byte ptr [rbp+0x954],0     ; optional flag
-    // 0xbb65989  cmp byte ptr [rbp+0x100],1    ; if param_block.byte_100 == 1
-    // ...
-    // 0xbb65a5d  lea rcx,[rbp+0x960]
-    // 0xbb65a64  mov rdx,rsi
-    // 0xbb65a67  call 0x9D6D0                 ; -> sub_9d6d0 (boundary stl)
-    // 0xbb65a67  call 0x9D6D0
-    // 0xbb65a70  mov [rbp+0x970],rsi          ; length
-    // 0xbb65a77  lea rcx,[rbp+0x960]
-    // 0xbb65a7e  mov rdx,r9
-    // 0xbb65a81  mov r8,rsi
-    // 0xbb65a84  call 0xEEC6DE0               ; -> sub_eec6de0 (memcpy)
-    // 0xbb65a84  call 0xEEC6DE0
-    // 0xbb65a91  mov rax,[rbp+0x9D0]
-    // 0xbb65a98  mov [rbp+0x958],rax          ; merge buffer header
-    // 0xbb65a9f  mov rsi,[rbp+0xB40]          ; "DepthOnly" length (9)
-    // 0xbb65aa6  cmp qword ptr [rbp+0xB48],0x10
-    // 0xbb65aae  lea r12,[rbp+0xB30]          ; "DepthOnly" data (SSO)
-    // 0xbb65ab5  jb short 0xBB65ABE
-    // 0xbb65ab7  mov r12,[rbp+0xB30]          ; "DepthOnly" data (heap)
-    // loc_bb65abe:
-    // 0xbb65abe  movaps [rbp+0xAF0],xmm6      ; zero
-    // 0xbb65ac5  mov qword ptr [rbp+0xB00],0
-    // 0xbb65ad0  mov qword ptr [rbp+0xB08],0xF
-    // 0xbb65adb  test rsi,rsi                 ; if length == 0
-    // 0xbb65ade  je 0xBB6682D                  ; terminate (cold)
-    // 0xbb65ae4  movaps [rbp+0xAB0],xmm6      ; zero
-    // 0xbb65aeb  js 0xBB6684C                  ; negative length (cold)
-    // 0xbb65af1  mov r14,r13
-    // 0xbb65af4  mov r13,r15
-    // 0xbb65af7  mov edi,0xF
-    // 0xbb65afc  lea r15,[rbp+0xAB0]
-    // 0xbb65b03  cmp rsi,0x10
-    // 0xbb65b07  jb short 0xBB65B7E
-    // 0xbb65b09  mov rdx,rsi
-    // 0xbb65b0c  or rdx,0xF
-    // 0xbb65b10  cmp rdx,0x17
-    // 0xbb65b14  mov edi,0x16
-    // 0xbb65b19  cmovae rdi,rdx
-    // 0xbb65b1d  mov rcx,[0x1233E1A8]         ; allocator vtable
-    // 0xbb65b24  mov rax,[rcx]
-    // 0xbb65b27  mov rax,[rax+8]              ; allocator fn
-    // 0xbb65b2b  cmp rdx,0xFFF
-    // 0xbb65b32  jb short 0xBB65B60
-    // 0xbb65b34  lea rdx,[rdi+0x28]
-    // 0xbb65b38  call qword ptr [0xF99FFA0]    ; -> allocator large (CFG dispatch)
-    // 0xbb65b38  call qword ptr [0xF99FFA0]
-    // 0xbb65b3e  nop
-    // 0xbb65b3f  mov r15,rax
-    // 0xbb65b42  test rax,rax
-    // 0xbb65b45  je 0xBB6677D                  ; alloc fail (cold)
-    // loc_bb65b4b:
-    // 0xbb65b4b  mov rax,r15
-    // 0xbb65b4e  add r15,0x27
-    // 0xbb65b52  and r15,0xFFFFFFFFFFFFFFE0    ; align to 32
-    // 0xbb65b56  mov [r15-8],rax               ; store header
-    // 0xbb65b5a  jmp short 0xBB65B77
-    // loc_bb65b60:
-    // 0xbb65b60  lea rdx,[rdi+1]
-    // 0xbb65b64  call qword ptr [0xF99FFA0]    ; -> allocator small (CFG dispatch)
-    // 0xbb65b64  call qword ptr [0xF99FFA0]
-    // 0xbb65b6a  nop
-    // 0xbb65b6b  mov r15,rax
-    // 0xbb65b6e  test rax,rax
-    // 0xbb65b71  je 0xBB6678C                  ; alloc fail (cold)
-    // loc_bb65b77:
-    // 0xbb65b77  mov [rbp+0xAB0],r15           ; string data ptr
-    // loc_bb65b7e:
-    // 0xbb65b7e  mov [rbp+0xAC0],rsi           ; length
-    // 0xbb65b85  mov [rbp+0xAC8],rdi           ; capacity
-    // 0xbb65b8c  mov rcx,r15
-    // 0xbb65b8f  mov rdx,r12
-    // 0xbb65b92  mov r8,rsi
-    // 0xbb65b95  call 0xEEC6EC0                ; -> sub_eec6ec0 (memcpy)
-    // 0xbb65b95  call 0xEEC6EC0
-    // 0xbb65b9a  mov byte ptr [r15+rsi],0      ; null terminate
-    // 0xbb65b9f  mov rax,[rbp+0xB08]
-    // 0xbb65ba6  cmp rax,0x10
-    // 0xbb65baa  lea rsi,[rbp+0x958]            ; rsi = &[rbp+0x958]
-    // 0xbb65bb1  mov r12,[rbp+0xB20]           ; restore scene cursor
-    // 0xbb65bb8  lea rdi,[rbp+0x4B0]            ; rdi = &[rbp+0x4B0] (output object #1)
-    // 0xbb65bbf  lea rbx,[rbp+0x1C0]            ; rbx = &[rbp+0x1C0] (output object #2)
-    // 0xbb65bc6  mov r15,r13                    ; r15 = r13
-    // 0xbb65bc9  jb short 0xBB65C03
-    // 0xbb65bcb  mov rcx,[rbp+0xAF0]
-    // 0xbb65bd2  lea rdx,[rax+1]
-    // 0xbb65bd6  cmp rdx,0x1000
-    // 0xbb65bdd  jb short 0xBB65BFE
-    // 0xbb65bdf  mov r8,[rcx-8]
-    // 0xbb65be3  add rcx,0xFFFFFFFFFFFFFFF8
-    // 0xbb65be7  sub rcx,r8
-    // 0xbb65bea  cmp rcx,0x20
-    // 0xbb65bee  jae 0xBB66832                 ; CFG guard failure
-    // 0xbb65bf4  add rax,0x28
-    // 0xbb65bf8  mov rdx,rax
-    // 0xbb65bfb  mov rcx,r8
-    // loc_bb65bfe:
-    // 0xbb65bfe  call 0xE935700                ; -> sub_e935700 (delete)
-    // 0xbb65bfe  call 0xE935700
-
-    // ===== OUTPUT OBJECT COPY 0xbb65c03..0xbb6636c =====
-    // 0xbb65c03  movaps xmm0,[rbp+0xAB0]
-    // 0xbb65c0a  movaps xmm1,[rbp+0xAC0]
-    // 0xbb65c11  movaps [rbp+0xAA0],xmm1
-    // 0xbb65c18  movaps [rbp+0xA90],xmm0
-    // 0xbb65c1f  movaps [rbp+0x490],xmm0
-    // 0xbb65c26  movaps [rbp+0x4A0],xmm1
-    // 0xbb65c2d  mov qword ptr [rbp+0xAA0],0
-    // 0xbb65c38  mov qword ptr [rbp+0xAA8],0xF
-    // 0xbb65c43  mov byte ptr [rbp+0xA90],0
-    // 0xbb65c4a  movaps xmm0,[rbp+0x740]
-    // 0xbb65c51  movaps [rbp+0x4B0],xmm0       ; output object #1 header copy
-    // 0xbb65c58  mov rax,[rbp+0x750]
-    // 0xbb65c5f  mov [rbp+0x4C0],rax
-    // ... extensive copy of 0x290 bytes to output objects at rdi=[rbp+0x4B0], rbx=[rbp+0x1C0]
-    // ...
-    // 0xbb6635b  mov rcx,[rbp+0xB28]         ; self
-    // 0xbb66362  lea rdx,[rbp+0x1A0]         ; string
-    // 0xbb66369  xor r8d,r8d
-    // 0xbb6636c  call 0x56A01F0              ; -> sub_56a01f0 (submit)
-    // 0xbb6636c  call 0x56A01F0
-    sub_56a01f0(a1, heap_str, nullptr);   // rcx=self, rdx=string, r8=0
-
-    // ===== TEARDOWN 0xbb66372..0xbb664cb =====
-    // 0xbb66372  mov rax,[rbp+0x468]
-    // 0xbb66379  cmp rax,0x10
-    // 0xbb6637d  jb short 0xBB663B7
-    // 0xbb6637f  mov rcx,[rbp+0x450]
-    // 0xbb66386  lea rdx,[rax+1]
-    // 0xbb6638a  cmp rdx,0x1000
-    // 0xbb66391  jb short 0xBB663B2
-    // 0xbb66393  mov r8,[rcx-8]
-    // 0xbb66397  add rcx,0xFFFFFFFFFFFFFFF8
-    // 0xbb6639b  sub rcx,r8
-    // 0xbb6639e  cmp rcx,0x20
-    // 0xbb663a2  jae 0xBB66832
-    // 0xbb663a8  add rax,0x28
-    // 0xbb663ac  mov rdx,rax
-    // 0xbb663af  mov rcx,r8
-    // loc_bb663b2:
-    // 0xbb663b2  call 0xE935700              ; -> sub_e935700
-    // 0xbb663b2  call 0xE935700
-    // Free string at [rbp+0x450] (large block free)
-    // [Similar pattern for multiple strings at 0x440, 0x3E0, 0x1A0]
-
-    // 0xbb66486  mov rcx,rbx
-    // 0xbb66489  call 0x655CEA0              ; -> sub_655cea0 (output object #2 dtor)
-    // 0xbb66489  call 0x655CEA0
-    // Output object #2 at rbx = [rbp+0x1C0]
-    uintptr_t rbx_obj = state.rbp + 0x1C0;
-    sub_655cea0(reinterpret_cast<void*>(rbx_obj));
-
-    // 0xbb6648e  mov rax,[rbp+0x1B8]         ; capacity of [rbp+0x1A0] string
-    // 0xbb66495  cmp rax,0x10
-    // 0xbb66499  mov rbx,[rbp+0xB58]         ; restore rbx
-    // 0xbb664a0  jb short 0xBB664DA           ; if cap < 0x10 (SSO), skip free
-    // 0xbb664a2  mov rcx,[rbp+0x1A0]         ; string data ptr
-    // 0xbb664a9  lea rdx,[rax+1]             ; size+1
-    // 0xbb664ad  cmp rdx,0x1000
-    // 0xbb664b4  jb short 0xBB664D5           ; small-block free path
-    // 0xbb664b6  mov r8,[rcx-8]              ; header value h
-    // 0xbb664ba  add rcx,0xFFFFFFFFFFFFFFF8    ; rcx = ptr - 8
-    // 0xbb664be  sub rcx,r8                  ; (ptr-8) - h
-    // 0xbb664c1  cmp rcx,0x20
-    // 0xbb664c5  jae 0xBB66832               ; CFG guard failure (chunk 2)
-
-    // String at [rbp+0x1A0] - capacity was 0x1F (31) >= 0x10
-    // size+1 = 0x20 < 0x1000 -> small block free path (loc_bb664d5)
-    // Falls into chunk 2 at 0xbb664cb
-
-    // Update state for chunk 2 boundary
-    state.rax = 0x20; // capacity + 1
-    state.r8 = *reinterpret_cast<uint64_t*>(reinterpret_cast<char*>(heap_str) - 8); // header
-    state.rcx = reinterpret_cast<uint64_t>(heap_str);
-    state.rdx = 0x20;
-}
-
-// Shared_ptr release helper (pattern used multiple times)
-static void shared_ptr_release(uint64_t ctrl_ptr) {
-    // 0xbb65227  lock dec dword ptr [rsi+8]
-    // 0xbb6522b  jne short skip
-    // 0xbb6522d  mov rax,[rsi]
-    // 0xbb65230  mov rax,[rax]         ; vtable[0] - dtor
-    // 0xbb65233  mov rcx,rsi
-    // 0xbb65236  call qword ptr [0xF99FFA0]
-    // 0xbb6523c  lock dec dword ptr [rsi+0xC]
-    // 0xbb65240  jne short skip
-    // 0xbb65242  mov rax,[rsi]
-    // 0xbb65245  mov rax,[rax+8]       ; vtable[8] - deleter
-    // 0xbb65249  mov rcx,rsi
-    // 0xbb6524c  call qword ptr [0xF99FFA0]
-
-    if (!ctrl_ptr) return;
-
-    volatile long* strong_ref = reinterpret_cast<volatile long*>(ctrl_ptr + 8);
-    if (_InterlockedDecrement(strong_ref) == 0) {
-        uintptr_t vtable = *reinterpret_cast<uintptr_t*>(ctrl_ptr);
-        uintptr_t dtor = *reinterpret_cast<uintptr_t*>(vtable);
-        reinterpret_cast<void(*)(uint64_t)>(dtor)(ctrl_ptr);
-
-        volatile long* weak_ref = reinterpret_cast<volatile long*>(ctrl_ptr + 0xC);
-        if (_InterlockedDecrement(weak_ref) == 0) {
-            vtable = *reinterpret_cast<uintptr_t*>(ctrl_ptr);
-            uintptr_t deleter = *reinterpret_cast<uintptr_t*>(vtable + 8);
-            reinterpret_cast<void(*)(uint64_t)>(deleter)(ctrl_ptr);
-        }
-    }
-}
-
-// ============================================================
-// MAIN FUNCTION: ties together chunk 1 and calls chunk 2
-// ============================================================
-extern "C" void sub_bb64cd0(
-    void* a1, void* a2, void* a3, void* a4,
-    uint64_t a5, void* a6, const void* a7, uint64_t a8,
-    void* a9, uint16_t a10)
-{
-    sub_bb64cd0_chunk1_state state{};
-
-    // Chunk 1: prologue, parameter block, string alloc, outer loop setup
-    if (!sub_bb64cd0_chunk1_step(state, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)) {
-        return; // gate failed, early exit
-    }
-
-    void* heap_str = nullptr;
-    uint64_t r8_scaled = 0;
-    uint64_t r12 = 0, scene_end = 0;
-    double xmm7 = 0.0;
-
-    // String allocation, build, and outer loop setup
-    chunk1_string_and_loop_setup(state, a1, a7, a10, heap_str, r8_scaled, r12, scene_end, xmm7);
-
-    // Outer loop and inner traversal
-    chunk1_outer_loop(state, a1, r12, scene_end, xmm7, r8_scaled);
-
-    // Merge, compose, teardown
-    chunk1_merge_and_teardown(state, a1, heap_str);
-
-    // Chunk 2: tail processing
-    sub_bb64cd0_chunk2_state state2{};
-    state2.rdi = state.rbp + 0x4B0;
-    state2.rsi = state.rbp + 0x958;
-    state2.r12 = r12; // final outer cursor
-    state2.xmm6_lo = 0;
-    state2.xmm6_hi = 0;
-
-    sub_bb64cd0_chunk2_step(state2);
-}
-
-// Chunk 2 step function (delegated to unit c01)
-void sub_bb64cd0_chunk2_step(sub_bb64cd0_chunk2_state& state) {
-    // 0xbb664cb..0xbb66875: tail destructors, loop back-edges, cold paths
-    // Lifted in unit c01 (0xbb664cb..0xbb66875)
-    (void)state;
-}
-
-// Registry entry
-LIFT_FN(sub_bb64cd0, "sub_bb64cd0", 0xBB64CD0, sub_bb64cd0, nullptr);
-
-} // namespace native
+} // namespace native::helpers

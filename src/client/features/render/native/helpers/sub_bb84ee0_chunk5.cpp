@@ -2,7 +2,7 @@
 // CHUNK 0xbb893fa..0xbb8aaa4
 // Unit U-EX7.bb84ee0.c04 -- sub_bb84ee0 part 5/5 range 0xbb893fa..0xbb8aaa4 (role epilog_cleanup)
 // Static step function; live state in ChunkState_bb84ee0_c05
-// (docs/functions/bb84ee0.md section 'Chunk state').
+// (docs/functions/bb84ee0.md section 'Assembly').
 #include "client/features/render/native/Lift.h"
 #include "client/features/render/native/helpers/sub_bb84ee0_chunk5.h"
 
@@ -180,7 +180,7 @@ static inline void cache_name_block_18(ChunkState_bb84ee0_c05& s) {
 // ===========================================================================
 // Step function for chunk 5/5: 0xbb893fa..0xbb8aaa4
 // ===========================================================================
-static inline void chunk_bb84ee0_c05(ChunkState_bb84ee0_c05& s) {
+void chunk_bb84ee0_c05(ChunkState_bb84ee0_c05& s) {
     // Register mirrors from state struct
     uint64_t rax = s.rax;
     uint64_t rbx = s.rbx;
@@ -529,9 +529,7 @@ done:
     s.rsp = rsp;
 }
 
-// Registry entry for the assembled function (part 5/5).
-LIFT_FN(sub_bb84ee0_chunk5, "sub_bb84ee0 chunk 0xbb893fa..0xbb8aaa4", 0xBB84EE0,
-        chunk_bb84ee0_c05, nullptr);
+// The registry entry for 0xbb84ee0 lives in sub_bb84ee0.cpp (assembled file).
 
 } // namespace helpers
 } // namespace native

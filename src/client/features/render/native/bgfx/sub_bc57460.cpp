@@ -9,37 +9,37 @@ namespace native::bgfx {
 namespace {
 
 // Forward declaration for callee in lift set: sub_a78940
-extern "C" void sub_a78940(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_a78940();
 
 // Forward declaration for callee in lift set: sub_aa6580
-extern "C" void sub_aa6580(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_aa6580();
 
 // Forward declaration for callee in lift set: sub_ab49c0
-extern "C" void sub_ab49c0(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_ab49c0();
 
 // Forward declaration for callee in lift set: sub_1999390
-extern "C" void sub_1999390(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_1999390();
 
 // Forward declaration for callee in lift set: sub_5667860
-extern "C" void sub_5667860(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_5667860();
 
 // Forward declaration for callee in lift set: sub_567c8b0
-extern "C" void sub_567c8b0(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_567c8b0();
 
 // Forward declaration for callee in lift set: sub_568ad40
-extern "C" void sub_568ad40(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_568ad40();
 
 // Forward declaration for callee in lift set: sub_bc09250
-extern "C" void sub_bc09250(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_bc09250();
 
 // Forward declaration for callee in lift set: sub_bc5b130
-extern "C" void sub_bc5b130(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_bc5b130();
 
 // Forward declaration for callee in lift set: sub_eec73f0
-extern "C" void sub_eec73f0(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_eec73f0();
 
 // Forward declaration for callee in lift set: sub_eec75a0
-extern "C" void sub_eec75a0(/* LIFT-BODY: exact ABI from dossier */);
+extern "C" void sub_eec75a0();
 
 // Boundary callees (not in lift set) - use native::Boundary wrappers
 //   0xbc579bf: call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040 (indirect)
@@ -82,7 +82,9 @@ extern "C" void sub_eec75a0(/* LIFT-BODY: exact ABI from dossier */);
 // Signature: void sub_bc57460(void* ctx, void* rdx, void* r8, void* r9, void* a4, void* a5, void* a6, void* a7)
 // x64 MSVC ABI: this/ctx in rcx, args in rdx/r8/r9 + 4 stack args
 // Chunked into 3 parts: c00 (0xbc57460..0xbc58a85), c01 (0xbc58a85..0xbc5a261), c02 (0xbc5a261..0xbc5a28f)
-extern "C" void sub_bc57460(void* ctx, void* rdx, void* r8, void* r9, void* a4, void* a5, void* a6, void* a7) {
+extern "C" void* sub_bc57460(void* ctx, void* rdx, void* r8, void* r9,
+                             void* a5, void* a6, void* a7, void* a8,
+                             void* a9, void* a10, std::uint8_t a11) {
     // Chunk c00: prologue + main loop (0xbc57460..0xbc58a85)
     // Create chunk state and delegate to chunk step function
     Sub_bc57460_ChunkC00State state{};
@@ -91,7 +93,7 @@ extern "C" void sub_bc57460(void* ctx, void* rdx, void* r8, void* r9, void* a4, 
     state.r15_scratch = r9;
     state.rsi_scratch = a5;  // [rbp+0x9F0] -> rsi
     state.rdi_scratch = r8;  // r8 -> rdi
-    state.rbx_scratch = a4;  // [rbp+0x9F8] -> rbx
+    state.rbx_scratch = a8;  // [rbp+0x9F8] -> rbx
     
     // Initialize frame array (0x9E8 bytes)
     std::memset(state.frame, 0, sizeof(state.frame));
@@ -100,10 +102,11 @@ extern "C" void sub_bc57460(void* ctx, void* rdx, void* r8, void* r9, void* a4, 
     sub_bc57460_chunk_c00_step(&state);
     
     // Chunk c00 handles range 0xbc57460..0xbc58a85; remaining chunks c01/c02 to be implemented separately
+    return nullptr;
 }
 
-// Layout assertions (LIFT-BODY: replace with real offsetof/sizeof asserts)
-static_assert(true, "sub_bc57460: replace with real layout asserts for every struct read/written");
+// Layout assertions
+static_assert(sizeof(Sub_bc57460_ChunkC00State) >= 0x100, "chunk state size");
 
 // Verbatim log of every call instruction in [0xbc57460, 0xbc5a28f) (rdis dis output, two spaces after address):
 #if 0

@@ -18,7 +18,7 @@ namespace helpers {
 void sub_bb84ee0(void* rcx, void* rdx, void* r8, void* r9);
 
 // --- Live state handed to the chunk step function ----------------------------
-// Documented in docs/functions/bb84ee0.md section 'Chunk state'.
+// Documented in docs/functions/bb84ee0.md section 'Assembly'.
 // The chunk is entered at any of the addresses in the entry dispatch below.
 // frame[] is the rbp-relative stack image with base rbp (offset = rbp - 0).
 // frame is 16-byte aligned so the epilogue's movaps restores match the exe.
@@ -81,6 +81,7 @@ static_assert((offsetof(ChunkState_bb84ee0_c05, frame) % 16) == 0, "frame alignm
 // r9  (arg4 PassConfig*)     -> r14, saved [rbp+0x14A0]
 
 // --- Frame layout constants (offsets from rbp) -------------------------------
+#ifndef BB84EE0_SLOT_BLOCK
 static constexpr std::ptrdiff_t kSlot_0x0900 = 0x0900; // lea rbx target
 static constexpr std::ptrdiff_t kSlot_0x0CD0 = 0x0CD0; // std::string object
 static constexpr std::ptrdiff_t kSlot_0x0CE0 = 0x0CE0; // std::string size
@@ -164,8 +165,10 @@ namespace boundary {
     void  sub_e938d70(void* rcx);                                // 0xE938D70 os guard release
 }
 
+#endif // BB84EE0_SLOT_BLOCK
+
 // --- Step function for chunk 5/5: 0xbb893fa..0xbb8aaa4 -----------------------
-static inline void chunk_bb84ee0_c05(ChunkState_bb84ee0_c05& s);
+void chunk_bb84ee0_c05(ChunkState_bb84ee0_c05& s);
 
 } // namespace helpers
 } // namespace native

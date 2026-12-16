@@ -23,9 +23,6 @@ namespace native::boundary {
     void sub_75740();
 }
 
-// Static inline step function for chunk 2 (0x66ab544..0x66ab74d)
-// entry_rva: the RVA at which this chunk is entered (0x66ab544 for normal entry,
-// or one of the jump targets from chunk 1: 0x66ab653, 0x66ab661, 0x66ab66f, 0x66ab6d7)
-// The function updates state in place. Jumps to chunk 1 are signaled by returning
-// the target RVA; 0 means continue/fall through to next chunk (not applicable here).
-static inline uint64_t sub_66a9d50_chunk2(Sub66a9d50ChunkState& state, uint64_t entry_rva);
+namespace native {
+    uint64_t sub_66a9d50_chunk2(Sub66a9d50ChunkState& state, uint64_t entry_rva);
+}

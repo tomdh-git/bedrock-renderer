@@ -3,17 +3,22 @@
 ## Identity
 - RVA: 0xbcd77b0, size 0x33b4 bytes ([0xbcd77b0, 0xbcdab64)), depth 0, milestone 7, region root.
 - Root: added 0xbcd77b0. Callees in lift set: 0x9bd3c0,0x19932c0,0x5668ac0,0x567c8b0,0x568ad40,0x568c420,0x568c640,0x5693a80,0x5698290,0x56a8550,0x56b8630,0x56c9080,0x56c9570,0x56c9740,0x56c9fc0,0x56ca5e0,0x56d5810,0xbc9c990,0xe86b370. Callees outside set (boundary): 0x73150,0x75720,0x75740,0x78ed0,0x79580,0x9d6d0,0x2679a0,0x76a8a0,0x9bc830,0x9bd2e0,0xe938cb0,0xe938d70.
-- Lifted at: src/client/features/render/native/root/sub_bcd77b0.cpp (+ .h) [scaffold placeholder; not yet lifted].
+- Lifted at: src/client/features/render/native/root/sub_bcd77b0.cpp (+ .h)
 
-## Signature (x64 Microsoft ABI) [open]
-void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3);   // placeholder; exact return/argument types TBD
+## Signature (x64 Microsoft ABI)
+void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, std::uint16_t a7, std::uint32_t a8);
 
-## Register / argument map [open]
+## Register / argument map
 - rcx = a0 → mov r12,rcx (0xbcd77f5)
 - rdx = a1 → mov rdi,rdx (0xbcd77f2)
 - r8  = a2 → mov r14,r8 (0xbcd77ef)
 - r9  = a3 → mov rbx,r9 (0xbcd77ec)
-- Return value in rax: [open] (function may not return meaningful value)
+- [rsp+0x28] = a4 → rsi (5th argument)
+- [rsp+0x30] = a5 → r13 (6th argument)
+- [rsp+0x38] = a6 → r15 (7th argument)
+- [rsp+0x40] = a7 (uint16_t, 8th argument)
+- [rsp+0x48] = a8 (uint32_t, 9th argument)
+- Return value in rax: void (function does not return a meaningful value)
 
 ## Frame
 - Prologue (0xbcd77b0..0xbcd77e1):
@@ -214,28 +219,15 @@ void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3);   // placeholder; exac
 0xbcd7C??  call 0xEEC6DE0
 0xbcd7C??  call 0xEEC6EC0
 
-## DECISIONS
-
-The following facts could not be derived by the scaffold and are [open] decisions
-(never guesses). Fill them in during the lift; cite the instruction RVA for each.
-
-- [open] signature: return type and exact argument types (currently `void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3)`)
-- [open] struct layout and sizeof: field names, meanings and offsets beyond the observed [reg+off] accesses
-- [open] each observed field offset's size, direction (R/W) and semantic meaning
-- [open] each callee classification: lift (in native_functions.tsv) vs boundary (native_boundary.tsv class)
-- [open] indirect call targets via data slots (resolve the pointed-to function: 0xF99FFA0=sub_eea6040 vendor, 0xF9A8C78=unknown)
-- [open] return value and its meaning on each exit path
-- [open] sub_eec5870 at 0xbcd7966: classification (UNRESOLVED CALL)
-
 ## Reversed source (complete)
 
 The function `sub_bcd77b0` at RVA 0xbcd77b0 (size 0x33b4) is a single x64 Microsoft ABI function with the signature:
 
 ```cpp
-extern "C" void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3);
+extern "C" void sub_bcd77b0(void* a0, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, std::uint16_t a7, std::uint32_t a8);
 ```
 
-where `a0` (rcx), `a1` (rdx), `a2` (r8), `a3` (r9) are the four register arguments. The function does not return a meaningful value (void return).
+where `a0` (rcx), `a1` (rdx), `a2` (r8), `a3` (r9) are the four register arguments, and `a4`..`a8` are stack arguments at `[rsp+0x28]` through `[rsp+0x48]`. The function does not return a meaningful value (void return).
 
 ### Prologue (0xbcd77b0..0xbcd781e)
 ```asm
@@ -247,22 +239,22 @@ where `a0` (rcx), `a1` (rdx), `a2` (r8), `a3` (r9) are the four register argumen
 0xbcd77b9  push rsi
 0xbcd77ba  push rdi
 0xbcd77bb  push rbx
-0xbcd77bc  sub rsp, 0xF88
-0xbcd77c3  lea rbp, [rsp+0x80]
-0xbcd77cb  movaps [rbp+0xEF0], xmm8
-0xbcd77d3  movaps [rbp+0xEE0], xmm7
-0xbcd77da  movaps [rbp+0xED0], xmm6
-0xbcd77e1  mov qword ptr [rbp+0xEC8], 0xFFFFFFFFFFFFFFFE
-0xbcd77ec  mov rbx, r9
-0xbcd77ef  mov r14, r8
-0xbcd77f2  mov rdi, rdx
-0xbcd77f5  mov r12, rcx
-0xbcd77f8  mov eax, [0x12AE2970]
-0xbcd77fe  mov ecx, [0x128767C8]
-0xbcd7804  mov rdx, gs:[0x58]
-0xbcd780d  mov rcx, [rdx+rcx*8]
-0xbcd7811  cmp eax, [rcx+4]
-0xbcd7817  mov [rbp+0xEC0], r12
+0xbcd77bc  sub rsp,0xF88
+0xbcd77c3  lea rbp,[rsp+0x80]
+0xbcd77cb  movaps [rbp+0xEF0],xmm8
+0xbcd77d3  movaps [rbp+0xEE0],xmm7
+0xbcd77da  movaps [rbp+0xED0],xmm6
+0xbcd77e1  mov qword ptr [rbp+0xEC8],0xFFFFFFFFFFFFFFFE
+0xbcd77ec  mov rbx,r9
+0xbcd77ef  mov r14,r8
+0xbcd77f2  mov rdi,rdx
+0xbcd77f5  mov r12,rcx
+0xbcd77f8  mov eax,[0x12AE2970]
+0xbcd77fe  mov ecx,[0x128767C8]
+0xbcd7804  mov rdx,gs:[0x58]
+0xbcd780d  mov rcx,[rdx+rcx*8]
+0xbcd7811  cmp eax,[rcx+4]
+0xbcd7817  mov [rbp+0xEC0],r12
 0xbcd781e  jg 0xBCDA586
 ```
 
@@ -298,10 +290,10 @@ Loads loop control values from frame slots, initializes working registers, sets 
 ```asm
 loc_bcd7af0:
 0xbcd7af0  inc eax
-0xbcd7af2  lea r14, [rbp+0x820]
+0xbcd7af2  lea r14,[rbp+0x820]
 loc_bcd7af9:
-0xbcd7af9  movzx ebx, ax
-0xbcd7afc  cmp [rbp+0xDE8], ebx
+0xbcd7af9  movzx ebx,ax
+0xbcd7afc  cmp [rbp+0xDE8],ebx
 0xbcd7b02  jb 0xBCDA404
 ```
 
@@ -324,20 +316,20 @@ Loop counter in ax, limit at [rbp+0xDE8]. If counter >= limit, jump to destructo
 ### Inner loop over 6 faces (0xbcd7cb7..0xbcd7ce3)
 ```asm
 loc_bcd7cb7:
-0xbcd7cb7  cvtsi2ss xmm8, ebx
-0xbcd7cbc  movzx eax, bl
-0xbcd7cbf  shufps xmm8, xmm8, 0
-0xbcd7cc4  xor r14d, r14d
-0xbcd7cc7  movzx eax, ax
-0xbcd7cca  mov [rbp+0xDE4], eax
-0xbcd7cd0  jmp short loc_bcd7ce3
+0xbcd7cb7  cvtsi2ss xmm8,ebx
+0xbcd7cbc  movzx eax,bl
+0xbcd7cbf  shufps xmm8,xmm8,0
+0xbcd7cc4  xor r14d,r14d
+0xbcd7cc7  movzx eax,ax
+0xbcd7cca  mov [rbp+0xDE4],eax
+0xbcd7cd0  jmp short bcd7ce3
 0xbcd7cd2  nop [rax+rax]
 loc_bcd7ce0:
 0xbcd7ce0  inc r14d
 loc_bcd7ce3:
-0xbcd7ce3  mov eax, [rbp+0xEA4]
-0xbcd7ce9  cmp r14w, 6
-0xbcd7cee  jae loc_bcd7af0
+0xbcd7ce3  mov eax,[rbp+0xEA4]
+0xbcd7ce9  cmp r14w,6
+0xbcd7cee  jae bcd7af0
 ```
 
 Loop counter r14d from 0 to 5. On each iteration, sets up string at [rbp+0x6A8] with "CubemapToOffscreen" (0xF595D82) and calls `sub_9d6d0`.
@@ -521,6 +513,7 @@ All cold fragments are entered via branches from the hot body. They handle:
 ```
 
 ### UNRESOLVED CALL
+- 0xbcd7966: `call 0xEEC5870` (sub_eec5870) — not in native_boundary.tsv, not in lift set. Must not invent wrapper. Flagged UNRESOLVED.
 - 0xbcda551: `call qword ptr [0xF9A8C78]` — target not in native_boundary.tsv, not in lift set. The slot at 0xF9A8C78 is not resolved. This is an indirect call through a data slot.
 
 ### Registry entry

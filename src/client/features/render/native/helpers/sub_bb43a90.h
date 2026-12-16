@@ -1,5 +1,9 @@
 #pragma once
+#include <cstdint>
+#include <type_traits>
+
 namespace native::helpers {
+
 #pragma pack(push, 1)
 struct sub_bb43a90_state {
     std::uint8_t pad0x00[0xE8];   // +0x00
@@ -21,7 +25,7 @@ struct sub_bb43a90_state {
     uintptr_t f250;               // +0x250  sub_5698290 out 1
     uintptr_t f258;               // +0x258  sub_5698290 out 3
     std::uint8_t pad0x260[0x30];  // +0x260
-    std::uint64_t f290;           // +0x290
+    uintptr_t f290;               // +0x290
     std::uint32_t f298;           // +0x298
     std::uint8_t f29C;            // +0x29C
     std::uint8_t pad0x29D[0x3];   // +0x29D
@@ -31,7 +35,7 @@ struct sub_bb43a90_state {
     std::uint32_t f2B8;           // +0x2B8
     std::uint8_t pad0x2BC[0x4];   // +0x2BC
     std::uint64_t f2C0;           // +0x2C0
-    std::uint64_t f2C8;           // +0x2C8
+    uintptr_t f2C8;               // +0x2C8
     void* f2D0;                   // +0x2D0
     std::uint32_t f2D8;           // +0x2D8
     std::uint8_t f2DC;            // +0x2DC
@@ -82,14 +86,11 @@ void* sub_568ad40(void* self, const void* src, void* a3);
 std::uintptr_t sub_5699f20(void* self, void* a1, void* a2, void* a3);
 std::uintptr_t sub_568c420(void* self, void* a1);
 
-// sub_eec6de0 lives in namespace native (see sub_eec6de0.h)
 namespace native {
 void* sub_eec6de0(void* dst, const void* src, std::uint64_t size);
 }
 
-// sub_e935700 declared extern "C" per sub_568ad40.h
 extern "C" void sub_e935700(void* dst, std::uint64_t size);
-
 extern "C" void* sub_76a8a0(void* a0, void* a1);
 extern "C" void* sub_79580(void* a0, void* a1);
 extern "C" void* sub_e938cb0(void* a0);

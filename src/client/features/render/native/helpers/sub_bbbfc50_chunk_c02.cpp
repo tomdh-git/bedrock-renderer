@@ -154,11 +154,14 @@ void sub_bbbfc50_chunk_c02_step(SubBbbfc50ChunkC02State* s) {
     void** allocVt = nullptr;
     typedef void* (*AllocFn)(void*, std::uint64_t);
 
-    // Single entry at 0xbbc1b70.
+    // Single entry at 0xbbc1b70; assembled-driver mid entries below.
+    if (s->startRva == 0xBBC1B75) goto L_bbc1b75; // from c01 (mov rax,rsi at 0xbbc1b75)
+    if (s->startRva == 0xBBC2B1C) goto L_bbc2b1c; // from c01 predicate-owner release tail
 L_bbc1b70:
     // 0xbbc1b70..0xbbc1bfb: entry setup
     r14 = 0;
     rsi = 0;
+L_bbc1b75:
     rax = rsi - r14;
     wr64(s, kRbp_1390, rax);
     rcx = rax >> 3;
@@ -752,6 +755,7 @@ L_bbc2B0B:
     goto L_bbc206a;
 
     // 0xbbc2b1c..0xbbc2b4b: predicate owner release, exit to 0xBBC1600
+L_bbc2b1c:
     {
         rcx = rd64(s, kRbp_4F8);
         if (rcx == 0) { leave(s, 0xBBC1600); return; }

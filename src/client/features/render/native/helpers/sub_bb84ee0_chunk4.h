@@ -16,7 +16,7 @@ namespace helpers {
 void sub_bb84ee0(void* rcx, void* rdx, void* r8, void* r9);
 
 // --- Live state handed to the chunk step function ----------------------------
-// Documented in docs/functions/bb84ee0.md section 'Chunk state'.
+// Documented in docs/functions/bb84ee0.md section 'Assembly'.
 // The chunk is entered at 0xbb88a1d. Registers that the chunk reads or writes
 // are carried explicitly; frame[] is the rbp-relative stack image with base
 // rbp (offset = rbp - 0).
@@ -66,6 +66,7 @@ static_assert(sizeof(ChunkState_bb84ee0_c04) == 0x88 + 0x1618, "chunk state size
 // r9  (arg4 PassConfig*)     -> r14, saved [rbp+0x14A0]
 
 // --- Frame layout constants (offsets from rbp) -------------------------------
+#ifndef BB84EE0_SLOT_BLOCK
 static constexpr std::ptrdiff_t kSlot_0x1260 = 0x1260; // qword, set by rcx/rax pair
 static constexpr std::ptrdiff_t kSlot_0x1268 = 0x1268;
 static constexpr std::ptrdiff_t kSlot_0x08E0 = 0x08E0; // lea rcx target (string buf)
@@ -220,8 +221,10 @@ namespace boundary {
     // call qword ptr [0xF99FFA0] -> sub_eea6040 vendor thunk via data slot
 }
 
+#endif // BB84EE0_SLOT_BLOCK
+
 // --- Step function for chunk 4/5: 0xbb88a1d..0xbb893fa -----------------------
-static inline void chunk_bb84ee0_c04(ChunkState_bb84ee0_c04& s);
+void chunk_bb84ee0_c04(ChunkState_bb84ee0_c04& s);
 
 } // namespace helpers
 } // namespace native

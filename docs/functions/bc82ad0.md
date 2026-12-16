@@ -85,154 +85,152 @@ Each handler: call sub_e938cb0 (os), sub_76ad00 (stl), sub_e935740 (boundary), s
 Store rdx to data_12AE1AC0. Call sub_73150 with [rbp+0x770]. Call sub_e938d70 with data_12AE1AC8. Tail jump to sub_bc83aee.
 
 ### Verbatim call quotes (for liftcheck)
-0xbc82c6c  call 0x567C8B0
-0xbc82cb2  call qword ptr [0xF99FFA0]
-0xbc82cc8  call qword ptr [0xF99FFA0]
-0xbc82d00  call qword ptr [0xF99FFA0]
-0xbc82d16  call qword ptr [0xF99FFA0]
-0xbc82ed4  call 0xAB49C0
-0xbc8337f  call 0x56BA620
-0xbc83433  call 0x5698290
-0xbc83466  call 0x5698290
-0xbc83499  call 0x56BA620
-0xbc834e8  call 0xE86B370
-0xbc835b8  call 0x5679DB0
-0xbc83678  call 0x5679DB0
-0xbc83788  call 0x5679DB0
-0xbc83828  call 0x5679DB0
-0xbc838e8  call 0x5679DB0
-0xbc839ac  call 0x5679DB0
-0xbc83a54  call 0x5679DB0
-0xbc83be8  call 0x5679DB0
-0xbc83c8c  call 0x5679DB0
-0xbc83d24  call 0x5679DB0
-0xbc83f5c  call 0xBC88560
-0xbc83fa2  call 0xE935700
-0xbc84049  call 0xE86B370
-0xbc840f1  call 0x5679DB0
-0xbc8411b  call qword ptr [0xF99FFA0]
-0xbc841a5  call 0xBC8A240
-0xbc841eb  call 0xE935700
-0xbc8425b  call 0xE86B370
-0xbc84301  call 0x5679DB0
-0xbc84381  call 0xBC8A240
-0xbc843c7  call 0xE935700
-0xbc8453f  call 0xE86B370
-0xbc845f8  call 0x5679DB0
-0xbc846dc  call 0x5679DB0
-0xbc84784  call 0x5679DB0
-0xbc847ae  call qword ptr [0xF99FFA0]
-0xbc84a09  call 0xBC88560
-0xbc84a4f  call 0xE935700
-0xbc84a6f  call qword ptr [0xF99FFA0]
-0xbc84a85  call qword ptr [0xF99FFA0]
-0xbc84ab0  call qword ptr [0xF99FFA0]
-0xbc84ac6  call qword ptr [0xF99FFA0]
-0xbc84b3a  call 0x9BC830
-0xbc84b4a  call 0x9BC830
-0xbc84b5c  call 0xE938CB0
-0xbc84b86  call 0x76AD00
-0xbc84b93  call 0xE935740
-0xbc84b9f  call 0xE938D70
-0xbc84bb0  call 0xE938CB0
-0xbc84bc9  call 0x76AD00
-0xbc84be0  call 0xE935740
-0xbc84bef  call 0xE938D70
-0xbc84c04  call 0xE938CB0
-0xbc84c1d  call 0x76AD00
-0xbc84c34  call 0xE935740
-0xbc84c40  call 0xE938D70
-0xbc84c58  call 0xE938CB0
-0xbc84c71  call 0x76AD00
-0xbc84c88  call 0xE935740
-0xbc84c94  call 0xE938D70
-0xbc84cac  call 0xE938CB0
-0xbc84ce8  call 0x5668AC0
-0xbc84cfc  call 0xE938D70
-0xbc84d14  call 0xE938CB0
-0xbc84d37  call 0x79580
-0xbc84d86  call 0xE938CB0
-0xbc84da9  call 0x79580
-0xbc84df8  call 0xE938CB0
-0xbc84e1b  call 0x79580
-0xbc84e6a  call 0xE938CB0
-0xbc84e8d  call 0x79580
-0xbc84edc  call 0xE938CB0
-0xbc84eff  call 0x79580
-0xbc84f4e  call 0xE938CB0
-0xbc84f67  call 0x79580
-0xbc84fc0  call 0xE938CB0
-0xbc84fd9  call 0x79580
-0xbc85032  call 0xE938CB0
-0xbc85055  call 0x79580
-0xbc850a4  call 0xE938CB0
-0xbc850c7  call 0x79580
-0xbc85116  call 0xE938CB0
-0xbc85139  call 0x79580
-0xbc85188  call 0xE938CB0
-0xbc851ab  call 0x79580
-0xbc851fa  call 0xE938CB0
-0xbc8521d  call 0x79580
-0xbc8526c  call 0xE938CB0
-0xbc8528f  call 0x79580
-0xbc852de  call 0xE938CB0
-0xbc85301  call 0x79580
-0xbc85350  call 0xE938CB0
-0xbc85373  call 0x79580
-0xbc853bf  call 0xE938CB0
-0xbc853e2  call 0x79580
-0xbc85431  call 0xE938CB0
-0xbc85454  call 0x79580
-0xbc854a3  call 0xE938CB0
-0xbc854c6  call 0x79580
-0xbc85515  call 0xE938CB0
-0xbc85538  call 0x79580
-0xbc85583  call 0x73150
-0xbc855ab  call 0xE938CB0
-0xbc855f5  call 0x7D7890
-0xbc8566d  call 0x7D7890
-0xbc856f8  call 0x9B250
-0xbc8570c  call 0x9B250
-0xbc8571d  call 0xE935740
-0xbc85730  call 0xE938D70
-0xbc858e9  call 0x73150
-0xbc858f5  call 0xE938D70
-0xbc85991  call 0x73150
-0xbc8599d  call 0xE938D70
-0xbc85a39  call 0x73150
-0xbc85a45  call 0xE938D70
-0xbc85ad3  call 0x73150
-0xbc85b89  call 0x73150
-0xbc85b8e  call 0xE938D70
-0xbc85c31  call 0x73150
-0xbc85c3d  call 0xE938D70
-0xbc85cd9  call 0x73150
-0xbc85ce5  call 0xE938D70
-0xbc85d81  call 0x73150
-0xbc85d8d  call 0xE938D70
-0xbc85e29  call 0x73150
-0xbc85e35  call 0xE938D70
-0xbc85ed1  call 0x73150
-0xbc85edd  call 0xE938D70
-0xbc85f79  call 0x73150
-0xbc85f85  call 0xE938D70
-0xbc86021  call 0x73150
-0xbc8602d  call 0xE938D70
-0xbc860c9  call 0x73150
-0xbc860d5  call 0xE938D70
-0xbc86171  call 0x73150
-0xbc8617d  call 0xE938D70
-0xbc8623b  call 0x73150
-0xbc86247  call 0xE938D70
-0xbc862e3  call 0x73150
-0xbc862ef  call 0xE938D70
-0xbc8638b  call 0x73150
-0xbc86397  call 0xE938D70
-0xbc86433  call 0x73150
-0xbc8643f  call 0xE938D70
-0xbc864c9  call 0x73150
-0xbc864d5  call 0xE938D70
-0xbc864da  jmp 0xBC83AEE
-
-### Layout assertions
+0xbc82c6c  call 0x567C8B0                                ; -> sub_567c8b0
+0xbc82cb2  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc82cc8  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc82d00  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc82d16  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc82ed4  call 0xAB49C0                                 ; -> sub_ab49c0
+0xbc8337f  call 0x56BA620                                ; -> sub_56ba620
+0xbc83433  call 0x5698290                                ; -> sub_5698290
+0xbc83466  call 0x5698290                                ; -> sub_5698290
+0xbc83499  call 0x56BA620                                ; -> sub_56ba620
+0xbc834e8  call 0xE86B370                                ; -> sub_e86b370
+0xbc835b8  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83678  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83788  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83828  call 0x5679DB0                                ; -> sub_5679db0
+0xbc838e8  call 0x5679DB0                                ; -> sub_5679db0
+0xbc839ac  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83a54  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83be8  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83c8c  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83d24  call 0x5679DB0                                ; -> sub_5679db0
+0xbc83f5c  call 0xBC88560                                ; -> sub_bc88560
+0xbc83fa2  call 0xE935700                                ; -> sub_e935700
+0xbc84049  call 0xE86B370                                ; -> sub_e86b370
+0xbc840f1  call 0x5679DB0                                ; -> sub_5679db0
+0xbc8411b  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc841a5  call 0xBC8A240                                ; -> sub_bc8a240
+0xbc841eb  call 0xE935700                                ; -> sub_e935700
+0xbc8425b  call 0xE86B370                                ; -> sub_e86b370
+0xbc84301  call 0x5679DB0                                ; -> sub_5679db0
+0xbc84381  call 0xBC8A240                                ; -> sub_bc8a240
+0xbc843c7  call 0xE935700                                ; -> sub_e935700
+0xbc8453f  call 0xE86B370                                ; -> sub_e86b370
+0xbc845f8  call 0x5679DB0                                ; -> sub_5679db0
+0xbc846dc  call 0x5679DB0                                ; -> sub_5679db0
+0xbc84784  call 0x5679DB0                                ; -> sub_5679db0
+0xbc847ae  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc84a09  call 0xBC88560                                ; -> sub_bc88560
+0xbc84a4f  call 0xE935700                                ; -> sub_e935700
+0xbc84a6f  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc84a85  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc84ab0  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc84ac6  call qword ptr [0xF99FFA0]                    ; [data_f99ffa0] = sub_eea6040
+0xbc84b3a  call 0x9BC830                                 ; -> sub_9bc830
+0xbc84b4a  call 0x9BC830                                 ; -> sub_9bc830
+0xbc84b5c  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84b86  call 0x76AD00                                 ; -> sub_76ad00
+0xbc84b93  call 0xE935740                                ; -> sub_e935740
+0xbc84b9f  call 0xE938D70                                ; -> sub_e938d70
+0xbc84bb0  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84bda  call 0x76AD00                                 ; -> sub_76ad00
+0xbc84be7  call 0xE935740                                ; -> sub_e935740
+0xbc84bf3  call 0xE938D70                                ; -> sub_e938d70
+0xbc84c04  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84c2e  call 0x76AD00                                 ; -> sub_76ad00
+0xbc84c3b  call 0xE935740                                ; -> sub_e935740
+0xbc84c47  call 0xE938D70                                ; -> sub_e938d70
+0xbc84c58  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84c82  call 0x76AD00                                 ; -> sub_76ad00
+0xbc84c8f  call 0xE935740                                ; -> sub_e935740
+0xbc84c9b  call 0xE938D70                                ; -> sub_e938d70
+0xbc84cac  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84cf6  call 0x5668AC0                                ; -> sub_5668ac0
+0xbc84d03  call 0xE938D70                                ; -> sub_e938d70
+0xbc84d14  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84d37  call 0x79580                                  ; -> sub_79580
+0xbc84d86  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84da9  call 0x79580                                  ; -> sub_79580
+0xbc84df8  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84e1b  call 0x79580                                  ; -> sub_79580
+0xbc84e6a  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84e8d  call 0x79580                                  ; -> sub_79580
+0xbc84edc  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84eff  call 0x79580                                  ; -> sub_79580
+0xbc84f4e  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84f71  call 0x79580                                  ; -> sub_79580
+0xbc84fc0  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc84fe3  call 0x79580                                  ; -> sub_79580
+0xbc85032  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85055  call 0x79580                                  ; -> sub_79580
+0xbc850a4  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc850c7  call 0x79580                                  ; -> sub_79580
+0xbc85116  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85139  call 0x79580                                  ; -> sub_79580
+0xbc85188  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc851ab  call 0x79580                                  ; -> sub_79580
+0xbc851fa  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc8521d  call 0x79580                                  ; -> sub_79580
+0xbc8526c  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc8528f  call 0x79580                                  ; -> sub_79580
+0xbc852de  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85301  call 0x79580                                  ; -> sub_79580
+0xbc85350  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85373  call 0x79580                                  ; -> sub_79580
+0xbc853bf  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc853e2  call 0x79580                                  ; -> sub_79580
+0xbc85431  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85454  call 0x79580                                  ; -> sub_79580
+0xbc854a3  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc854c6  call 0x79580                                  ; -> sub_79580
+0xbc85515  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc85538  call 0x79580                                  ; -> sub_79580
+0xbc8559e  call qword ptr [0xF9A8C78]                    ; [data_f9a8c78]
+0xbc855ab  call 0xE938CB0                                ; -> sub_e938cb0
+0xbc8567b  call 0x7D7890                                 ; -> sub_7d7890
+0xbc856ff  call 0x7D7890                                 ; -> sub_7d7890
+0xbc8570c  call 0x9B250                                  ; -> sub_9b250
+0xbc85718  call 0x9B250                                  ; -> sub_9b250
+0xbc85724  call 0xE935740                                ; -> sub_e935740
+0xbc85730  call 0xE938D70                                ; -> sub_e938d70
+0xbc858e9  call 0x73150                                  ; -> sub_73150
+0xbc858f5  call 0xE938D70                                ; -> sub_e938d70
+0xbc85991  call 0x73150                                  ; -> sub_73150
+0xbc8599d  call 0xE938D70                                ; -> sub_e938d70
+0xbc85a39  call 0x73150                                  ; -> sub_73150
+0xbc85a45  call 0xE938D70                                ; -> sub_e938d70
+0xbc85ae1  call 0x73150                                  ; -> sub_73150
+0xbc85aed  call 0xE938D70                                ; -> sub_e938d70
+0xbc85b89  call 0x73150                                  ; -> sub_73150
+0xbc85b95  call 0xE938D70                                ; -> sub_e938d70
+0xbc85c31  call 0x73150                                  ; -> sub_73150
+0xbc85c3d  call 0xE938D70                                ; -> sub_e938d70
+0xbc85cd9  call 0x73150                                  ; -> sub_73150
+0xbc85ce5  call 0xE938D70                                ; -> sub_e938d70
+0xbc85d81  call 0x73150                                  ; -> sub_73150
+0xbc85d8d  call 0xE938D70                                ; -> sub_e938d70
+0xbc85e29  call 0x73150                                  ; -> sub_73150
+0xbc85e35  call 0xE938D70                                ; -> sub_e938d70
+0xbc85ed1  call 0x73150                                  ; -> sub_73150
+0xbc85edd  call 0xE938D70                                ; -> sub_e938d70
+0xbc85f79  call 0x73150                                  ; -> sub_73150
+0xbc85f85  call 0xE938D70                                ; -> sub_e938d70
+0xbc86021  call 0x73150                                  ; -> sub_73150
+0xbc8602d  call 0xE938D70                                ; -> sub_e938d70
+0xbc860c9  call 0x73150                                  ; -> sub_73150
+0xbc860d5  call 0xE938D70                                ; -> sub_e938d70
+0xbc86171  call 0x73150                                  ; -> sub_73150
+0xbc8617d  call 0xE938D70                                ; -> sub_e938d70
+0xbc8623b  call 0x73150                                  ; -> sub_73150
+0xbc86247  call 0xE938D70                                ; -> sub_e938d70
+0xbc862e3  call 0x73150                                  ; -> sub_73150
+0xbc862ef  call 0xE938D70                                ; -> sub_e938d70
+0xbc8638b  call 0x73150                                  ; -> sub_73150
+0xbc86397  call 0xE938D70                                ; -> sub_e938d70
+0xbc86433  call 0x73150                                  ; -> sub_73150
+0xbc8643f  call 0xE938D70                                ; -> sub_e938d70
+0xbc864c9  call 0x73150                                  ; -> sub_73150
+0xbc864d5  call 0xE938D70                                ; -> sub_e938d70
 static_assert(0x3a0f == 0x3a0f, "sub_bc82ad0: function size 0x3a0f");

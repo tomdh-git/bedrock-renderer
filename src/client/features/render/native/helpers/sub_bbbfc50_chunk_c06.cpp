@@ -185,6 +185,8 @@ static void sub_bbbfc50_chunk_c06_impl(SubBbbfc50ChunkC06State* s) {
     if (s->startRva == kEntryC06FreeR14b)goto L_bbc629e;
     if (s->startRva == kEntryC06Color0)  goto L_bbc62ac;
     if (s->startRva == kEntryC06Loop)    goto L_bbc63da;
+    if (s->startRva == 0xBBC6746) goto L_bbc6746; // assembled-driver self entry
+    if (s->startRva == 0xBBC69E0) goto L_bbc69e0; // assembled-driver entry from c07
 
     // 0xbbc5e70..0xbbc5ee0: call sub_eec6de0; reset string buffer at rdi+rsi.
     // 0xbbc5e70  call 0xEEC6DE0  -- args from prior chunk (RCX,RDX,R8); we reconstruct from frame

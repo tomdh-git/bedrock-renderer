@@ -182,8 +182,6 @@ inline void shared_ptr_release(void* cb) {
     reinterpret_cast<DestroyFn*>(vtable)[1](cb);
 }
 
-// Static inline step function for chunk 1 (0x66a9d50..0x66ab544)
-// entry_rva: must be 0x66a9d50 (function entry)
-// Returns next RVA to execute (0x66ab544 for normal exit to chunk 2,
-// or one of the error/early-exit RVAs that jump to chunk 2 error handlers)
-static inline uint64_t sub_66a9d50_chunk1(Sub66a9d50ChunkState& state, uint64_t entry_rva);
+namespace native {
+    uint64_t sub_66a9d50_chunk1(Sub66a9d50ChunkState& state, uint64_t entry_rva);
+}

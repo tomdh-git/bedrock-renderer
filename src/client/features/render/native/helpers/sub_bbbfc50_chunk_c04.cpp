@@ -164,6 +164,10 @@ static inline void sub_bbbfc50_chunk_c04_impl(SubBbbfc50ChunkC04State* s) {
     if (s->startRva == kEntry4010) goto L_bbc4010;
     if (s->startRva == kEntry4543) goto L_bbc4543;
     if (s->startRva == kEntry45C9) goto L_bbc45c9;
+    if (s->startRva == 0xBBC4005) goto L_bbc4005; // assembled-driver entry from c06 small-string free (mov rdi,[rbp+0x1370])
+    if (s->startRva == 0xBBC4568) goto L_bbc4568; // assembled-driver entry from c06 hash tail
+    if (s->startRva == 0xBBC45C2) goto L_bbc45c2; // assembled-driver entry from c05 (add r15,0x170)
+    if (s->startRva == 0xBBC4654) goto L_bbc4654; // assembled-driver entry from c05 tail
 
     // 0xbbc3a50..0xbbc3b55: build "Color0" at rbp+0xDF0, FNV-1a hash its
     // bytes into the global at 0x12ADF410, destroy the string, release the
@@ -447,6 +451,7 @@ L_bbc3f44:
     // temporary vector, appended when absent, and the loop continues.
 L_bbc4000:
     ::native::sub_e935700(s->entryRcx, s->entryRdx);  // 0xbbc4000  call 0xE935700
+L_bbc4005:
     rdi = rd64(s, kIt1370);
     rdi += 0x18;
 L_bbc4010:
@@ -708,6 +713,7 @@ L_bbc4543:
             return;
         }
     }
+L_bbc4568:
     wr64(s, kTmp308, ::native::gameData<std::uint64_t>(kData12ADF430));
     wr64(s, kTmp310, rdi);
     wr8(s, kTmp31A, 0);

@@ -110,6 +110,14 @@ static inline void wr8(SubBb7efb0FullState* s, std::ptrdiff_t off, std::uint8_t 
     *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uint8_t*>(s->rbp) + off) = v;
 }
 
+static inline std::uint32_t rd32_addr(std::uintptr_t base, std::ptrdiff_t off) {
+    return *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(base) + off);
+}
+
+static inline void wr32_addr(std::uintptr_t base, std::ptrdiff_t off, std::uint32_t v) {
+    *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(base) + off) = v;
+}
+
 static inline std::uintptr_t rd64_addr(std::uintptr_t base, std::ptrdiff_t off) {
     return *reinterpret_cast<std::uintptr_t*>(reinterpret_cast<std::uint8_t*>(base) + off);
 }
@@ -286,11 +294,11 @@ extern "C" void sub_bb7efb0(
     // 0xbb7f045  mov rcx,[rdx+rcx*8]
     // 0xbb7f049  cmp eax,[rcx+4]
     {
-        eax = rd64_addr(imageBase() + kData_12ADEC48, 0);
-        ecx = rd64_addr(imageBase() + kData_128767C8, 0);
+        eax = rd32_addr(imageBase() + kData_12ADEC48, 0);
+        ecx = rd32_addr(imageBase() + kData_128767C8, 0);
         tls = rdgs64(0x58);
         rcx = rd64_addr(tls, ecx * 8);
-        if (eax > rd64_addr(rcx, 4)) goto L_0xbb80504;
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(rd32_addr(rcx, 4))) goto L_0xbb80504;
     }
 
 loc_bb7f055:
@@ -319,8 +327,8 @@ loc_bb7f055:
     {
         void* a1 = reinterpret_cast<void*>(imageBase() + kData_12ADEC38);
         void* a2 = frame_ptr<void>(s, 0xBB0);
-        sub_567c8b0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(rdx), reinterpret_cast<void*>(r8), reinterpret_cast<void*>(r9));
-        // rcx/r8/r9 were set above; rdx = &[rbp+0xBB0]; rcx = [rdi+0xF8]
+        sub_567c8b0(reinterpret_cast<void*>(rcx), reinterpret_cast<void*>(a2), reinterpret_cast<void*>(a1), reinterpret_cast<void*>(r9));
+        // rcx=[rdi+0xF8]; rdx=&[rbp+0xBB0]; r8=imageBase()+0x12ADEC38; r9=[rdi+0xF0]
     }
     // 0xbb7f0af  mov r14,[rsi+0x518]
     r14 = rd64_addr(rsi, 0x518);
@@ -335,7 +343,7 @@ loc_bb7f055:
     // 0xbb7f0cb  je short 0xBB7F114
     if (rcx == 0) goto L_0xbb7f114;
     // 0xbb7f0cd  lock inc dword ptr [rcx+8]
-    // (refcount inc; modeled as no-op for static analysis)
+    wr32_addr(rcx, 8, rd32_addr(rcx, 8) + 1);
     // 0xbb7f0d1  mov rsi,[rbp+0x338]
     rsi = rd64(s, 0x338);
     // 0xbb7f0d8  movups xmm0,[rax]
@@ -352,7 +360,10 @@ loc_bb7f055:
     // 0xbb7f0e7  lock dec dword ptr [rsi+8]
     // 0xbb7f0eb  jne short 0xBB7F129
     {
-        // shared_ptr release path (refcount hit zero)
+        std::uint32_t c8 = rd32_addr(rsi, 8) - 1;
+        wr32_addr(rsi, 8, c8);
+        if (c8 != 0) goto L_0xbb7f129;
+
         // 0xbb7f0ed  mov rax,[rsi]
         // 0xbb7f0f0  mov rax,[rax]
         // 0xbb7f0f3  mov rcx,rsi
@@ -366,6 +377,10 @@ loc_bb7f055:
         }
         // 0xbb7f0fc  lock dec dword ptr [rsi+0xC]
         // 0xbb7f100  jne short 0xBB7F129
+        std::uint32_t cC = rd32_addr(rsi, 0xC) - 1;
+        wr32_addr(rsi, 0xC, cC);
+        if (cC != 0) goto L_0xbb7f129;
+
         // 0xbb7f102  mov rax,[rsi]
         // 0xbb7f105  mov rax,[rax+8]
         // 0xbb7f109  mov rcx,rsi
@@ -416,7 +431,10 @@ L_0xbb7f129:
     // 0xbb7f168  lock dec dword ptr [rsi+8]
     // 0xbb7f16c  jne short 0xBB7F193
     {
-        // shared_ptr release path
+        std::uint32_t c8 = rd32_addr(rsi, 8) - 1;
+        wr32_addr(rsi, 8, c8);
+        if (c8 != 0) goto L_0xbb7f193;
+
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 0);
         rcx = rsi;
@@ -424,6 +442,11 @@ L_0xbb7f129:
             target = rax;
             reinterpret_cast<void(*)(void*)>(target)(reinterpret_cast<void*>(rcx));
         }
+
+        std::uint32_t cC = rd32_addr(rsi, 0xC) - 1;
+        wr32_addr(rsi, 0xC, cC);
+        if (cC != 0) goto L_0xbb7f193;
+
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 8);
         rcx = rsi;
@@ -621,11 +644,11 @@ L_0xbb7f29f:
     // 0xbb7f385  cmp eax,[rcx+4]
     // 0xbb7f38b  jg 0xBB8056C
     {
-        eax = rd64_addr(imageBase() + kData_12ADEC58, 0);
-        ecx = rd64_addr(imageBase() + kData_128767C8, 0);
+        eax = rd32_addr(imageBase() + kData_12ADEC58, 0);
+        ecx = rd32_addr(imageBase() + kData_128767C8, 0);
         tls = rdgs64(0x58);
         rcx = rd64_addr(tls, ecx * 8);
-        if (eax > rd64_addr(rcx, 4)) goto L_0xbb8056c;
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(rd32_addr(rcx, 4))) goto L_0xbb8056c;
     }
 
 loc_bb7f391:
@@ -636,11 +659,11 @@ loc_bb7f391:
     // 0xbb7f3aa  cmp eax,[rcx+4]
     // 0xbb7f3b0  jg 0xBB805DE
     {
-        eax = rd64_addr(imageBase() + kData_12ADEC68, 0);
-        ecx = rd64_addr(imageBase() + kData_128767C8, 0);
+        eax = rd32_addr(imageBase() + kData_12ADEC68, 0);
+        ecx = rd32_addr(imageBase() + kData_128767C8, 0);
         tls = rdgs64(0x58);
         rcx = rd64_addr(tls, ecx * 8);
-        if (eax > rd64_addr(rcx, 4)) goto L_0xbb805de;
+        if (static_cast<std::int32_t>(eax) > static_cast<std::int32_t>(rd32_addr(rcx, 4))) goto L_0xbb805de;
     }
 
 loc_bb7f3b6:
@@ -658,6 +681,7 @@ loc_bb7f3b6:
     // 0xbb7f3d1  je short 0xBB7F3DD
     if (rax == 0) goto L_0xbb7f3dd;
     // 0xbb7f3d3  lock inc dword ptr [rax+8]
+    wr32_addr(rax, 8, rd32_addr(rax, 8) + 1);
     // 0xbb7f3d7  mov rax,[rbx+0x10]
     rax = rd64_addr(rbx, 0x10);
     // 0xbb7f3db  jmp short 0xBB7F3DF
@@ -769,6 +793,7 @@ L_0xbb7f4a2:
     // 0xbb7f4af  je short 0xBB7F4BB
     if (rdx == 0) goto L_0xbb7f4bb;
     // 0xbb7f4b1  lock inc dword ptr [rdx+8]
+    wr32_addr(rdx, 8, rd32_addr(rdx, 8) + 1);
     // 0xbb7f4b5  mov rdx,[rdi+0x38]
     rdx = rd64_addr(rdi, 0x38);
     // 0xbb7f4b9  jmp short 0xBB7F4BD
@@ -2324,9 +2349,11 @@ L_0xbb8033c:
     if (rsi == 0) goto L_0xbb8037c;
     // 0xbb80351  lock dec dword ptr [rsi+8]
     // 0xbb80355  jne short 0xBB8037C
-    // shared_ptr release: first decrement
     {
-        // Model: if refcount hits zero, call vtable[0]
+        std::uint32_t c8 = rd32_addr(rsi, 8) - 1;
+        wr32_addr(rsi, 8, c8);
+        if (c8 != 0) goto L_0xbb8037c;
+
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 0);
         rcx = rsi;
@@ -2336,6 +2363,10 @@ L_0xbb8033c:
         }
         // 0xbb80366  lock dec dword ptr [rsi+0xC]
         // 0xbb8036a  jne short 0xBB8037C
+        std::uint32_t cC = rd32_addr(rsi, 0xC) - 1;
+        wr32_addr(rsi, 0xC, cC);
+        if (cC != 0) goto L_0xbb8037c;
+
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 8);
         rcx = rsi;
@@ -2381,6 +2412,14 @@ L_0xbb803a4:
     // 0xbb803b8  lock dec dword ptr [rsi+8]
     // 0xbb803bc  jne short 0xBB803A0
     {
+        std::uint32_t c8 = rd32_addr(rsi, 8) - 1;
+        wr32_addr(rsi, 8, c8);
+        if (c8 != 0) goto L_0xbb803a0;
+
+        // 0xbb803be  mov rax,[rsi]
+        // 0xbb803c1  mov rax,[rax]
+        // 0xbb803c4  mov rcx,rsi
+        // 0xbb803c7  call qword ptr [0xF99FFA0]
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 0);
         rcx = rsi;
@@ -2388,6 +2427,17 @@ L_0xbb803a4:
             target = rax;
             reinterpret_cast<void(*)(void*)>(target)(reinterpret_cast<void*>(rcx));
         }
+
+        // 0xbb803cd  lock dec dword ptr [rsi+0xC]
+        // 0xbb803d1  jne short 0xBB803A0
+        std::uint32_t cC = rd32_addr(rsi, 0xC) - 1;
+        wr32_addr(rsi, 0xC, cC);
+        if (cC != 0) goto L_0xbb803a0;
+
+        // 0xbb803d3  mov rax,[rsi]
+        // 0xbb803d6  mov rax,[rax+8]
+        // 0xbb803da  mov rcx,rsi
+        // 0xbb803dd  call qword ptr [0xF99FFA0]
         rax = rd64_addr(rsi, 0);
         rax = rd64_addr(rax, 8);
         rcx = rsi;
@@ -2396,16 +2446,6 @@ L_0xbb803a4:
             reinterpret_cast<void(*)(void*)>(target)(reinterpret_cast<void*>(rcx));
         }
     }
-    // 0xbb803be  mov rax,[rsi]
-    // 0xbb803c1  mov rax,[rax]
-    // 0xbb803c4  mov rcx,rsi
-    // 0xbb803c7  call qword ptr [0xF99FFA0]
-    // 0xbb803cd  lock dec dword ptr [rsi+0xC]
-    // 0xbb803d1  jne short 0xBB803A0
-    // 0xbb803d3  mov rax,[rsi]
-    // 0xbb803d6  mov rax,[rax+8]
-    // 0xbb803da  mov rcx,rsi
-    // 0xbb803dd  call qword ptr [0xF99FFA0]
     // 0xbb803e3  jmp short 0xBB803A0
     goto L_0xbb803a0;
 
@@ -2532,7 +2572,7 @@ L_0xbb80504:
     native::boundary::sub_e938cb0(reinterpret_cast<void*>(rcx));
     // 0xbb80510  cmp dword ptr [0x12ADEC48],0xFFFFFFFF
     // 0xbb80517  jne 0xBB7F055
-    if (rd64_addr(imageBase() + 0x12ADEC48, 0) != 0xFFFFFFFFFFFFFFFFULL) goto loc_bb7f055;
+    if (rd32_addr(imageBase() + 0x12ADEC48, 0) != 0xFFFFFFFFU) goto loc_bb7f055;
     // 0xbb8051d  xorps xmm0,xmm0
     // 0xbb80520  movaps [rbp+0x9B0],xmm0
     wr64(s, 0x9B0, 0);
@@ -2566,7 +2606,7 @@ L_0xbb8056c:
     native::boundary::sub_e938cb0(reinterpret_cast<void*>(rcx));
     // 0xbb80578  cmp dword ptr [0x12ADEC58],0xFFFFFFFF
     // 0xbb8057f  jne 0xBB7F391
-    if (rd64_addr(imageBase() + 0x12ADEC58, 0) != 0xFFFFFFFFFFFFFFFFULL) goto loc_bb7f391;
+    if (rd32_addr(imageBase() + 0x12ADEC58, 0) != 0xFFFFFFFFU) goto loc_bb7f391;
     // 0xbb80585  lea rdx,[0xF5ADE70]
     rdx = imageBase() + 0xF5ADE70;
     // 0xbb8058c  lea r15,[rbp+0x330]
@@ -2607,7 +2647,7 @@ L_0xbb805de:
     native::boundary::sub_e938cb0(reinterpret_cast<void*>(rcx));
     // 0xbb805ea  cmp dword ptr [0x12ADEC68],0xFFFFFFFF
     // 0xbb805f1  jne 0xBB7F3B6
-    if (rd64_addr(imageBase() + 0x12ADEC68, 0) != 0xFFFFFFFFFFFFFFFFULL) goto loc_bb7f3b6;
+    if (rd32_addr(imageBase() + 0x12ADEC68, 0) != 0xFFFFFFFFU) goto loc_bb7f3b6;
     // 0xbb805f7  lea rdx,[0xF5ADDFD]
     rdx = imageBase() + 0xF5ADDFD;
     // 0xbb805fe  lea r15,[rbp+0x330]

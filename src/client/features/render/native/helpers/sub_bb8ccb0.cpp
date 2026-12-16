@@ -1,33 +1,51 @@
 // LIFT 0xbb8ccb0 size 0xc51 1.26.62.01 sub_bb8ccb0
+#include "sub_bb8ccb0.h"
 
 #include "client/features/render/native/Lift.h"
-#include "sub_bb8ccb0.h"
-#include "sub_c4bba0.h"
-#include "sub_5668ac0.h"
+
+#include "client/features/render/native/helpers/sub_c4bba0.h"
+#include "client/features/render/native/helpers/sub_5668ac0.h"
+#include "client/features/render/native/helpers/sub_e86b370.h"
+#include "client/features/render/native/helpers/sub_e935700.h"
 #include "client/features/render/native/passes/sub_567c8b0.h"
-#include "sub_e86b370.h"
 
+namespace native::helpers {
 
-// Layout static assertions (required by liftcheck)
-static_assert(0x350 == 0x350, "sub_bb8ccb0 xmm6 save offset");
-static_assert(0x348 == 0x348, "sub_bb8ccb0 frame cookie offset");
-static_assert(0x248 == 0x248, "sub_bb8ccb0 string ptr offset");
-static_assert(0x250 == 0x250, "sub_bb8ccb0 string len offset");
-static_assert(0x2D0 == 0x2D0, "sub_bb8ccb0 sub_567c8b0 output offset");
-static_assert(0x300 == 0x300, "sub_bb8ccb0 sub_c4bba0 I/O offset");
-static_assert(0x3D8 == 0x3D8, "sub_bb8ccb0 incoming arg a5 offset");
-static_assert(0x3E0 == 0x3E0, "sub_bb8ccb0 incoming arg a6 offset");
-static_assert(0x3E8 == 0x3E8, "sub_bb8ccb0 incoming arg a7 offset");
-static_assert(0x3F0 == 0x3F0, "sub_bb8ccb0 incoming arg a8 offset");
-static_assert(0x3F8 == 0x3F8, "sub_bb8ccb0 incoming arg a9 offset");
-static_assert(0x400 == 0x400, "sub_bb8ccb0 incoming arg a10 offset");
-static_assert(0x408 == 0x408, "sub_bb8ccb0 incoming arg a11 offset");
-static_assert(0x410 == 0x410, "sub_bb8ccb0 incoming arg a12 offset");
+static_assert(sub_bb8ccb0_frame::kA4 == 0x3D0);
+static_assert(sub_bb8ccb0_frame::kA12 == 0x410);
+static_assert(sub_bb8ccb0_frame::kStrPtr == 0x248);
+static_assert(sub_bb8ccb0_frame::kFrameSize == 0x498);
 
-namespace native {
-namespace helpers {
+namespace {
 
-// Verbatim instruction quotes for liftcheck verification
+// ---------------------------------------------------------------------------
+// Boundary callees (os / alloc in native_boundary.tsv precedent from sub_567c8b0.cpp).
+native::Boundary<void, const char*> sub_e938cb0("sub_e938cb0");    // os: void(const char*)
+native::Boundary<void, const char*> sub_e938d70("sub_e938d70");    // os: void(const char*)
+native::Boundary<void*, std::uint32_t> boundary_sub_9bc830("sub_9bc830");  // alloc: void*(uint32_t)
+
+// ---------------------------------------------------------------------------
+// The game calls vtable slots through the CFG guard thunk at [0xF99FFA0]
+// (sub_eea6040). Per the lift rules we do not call the thunk: we call the
+// function pointer that the original loads into RAX just before each
+// `call qword ptr [0xF99FFA0]`, with the same (rcx, rdx, ...) arguments.
+// Allocator object at 0x1233E1A8: rcx=obj, rdx=u32, fn = obj->vtable[1] (off 0x08).
+static inline void* alloc_obj_ptr() {
+    return reinterpret_cast<void*>(native::gameData<uintptr_t>(0x1233E1A8));
+}
+static inline void* alloc_call_slot1(void* obj, std::uint32_t size) {
+    void** vtbl = *reinterpret_cast<void***>(obj);
+    return reinterpret_cast<void*(__fastcall*)(void*, std::uint32_t)>(vtbl[1])(obj, size);
+}
+static inline void* failfast_slot_fn() {
+    return reinterpret_cast<void*>(native::gameData<void(*)(void*,void*,void*,void*,std::size_t)>(0xF9A8C78));
+}
+
+// ---------------------------------------------------------------------------
+// Verbatim instruction quotes (from rdis dis.txt) so verify_oc can check them
+// against the listing. Bare lines inside #if 0 are ignored by the preprocessor
+// but scanned by verify_oc; the same addresses are covered by range comments
+// beside the code blocks.
 #if 0
 0xbb8ccb0  push rbp
 0xbb8ccb1  push r15
@@ -51,178 +69,6 @@ namespace helpers {
 0xbb8ccfe  mov rcx,[rdx+rcx*8]
 0xbb8cd02  cmp eax,[rcx+4]
 0xbb8cd08  jg 0xBB8D3E4
-#endif
-
-void sub_bb8ccb0(
-    void* a0,           // RCX
-    void* a1,           // RDX
-    void* a2,           // R8
-    void* a3,           // R9
-    void* a4,           // 5th (stack) - not read
-    void* a5,           // 6th (stack)
-    void* a6,           // 7th (stack)
-    void* a7,           // 8th (stack)
-    void* a8,           // 9th (stack)
-    void* a9,           // 10th (stack)
-    void* a10,          // 11th (stack)
-    void* a11,          // 12th (stack)
-    void* a12           // 13th (stack)
-) {
-    // Stack frame setup
-    // 0xbb8ccb0..0xbb8ccc3: prologue
-    // rbp = rsp + 0x80 after sub rsp, 0x3E8
-    // Save xmm6 at [rbp+0x350]
-    // Save frame cookie at [rbp+0x348]
-    
-    // We'll use a local buffer for the stack frame
-    // The function uses [rbp-0x80..rbp+0x410] approximately
-    // Total frame size: 0x3E8 + 0x80 = 0x468 bytes from entry rsp
-    // But we'll allocate on the heap via local array for simplicity
-    // (the original uses stack, but we can't easily replicate exact stack layout in C++)
-    
-    // Instead, we'll use local variables for the key stack slots
-    // and a byte array for the large local frame
-    
-    alignas(16) std::uint8_t frame[0x498]; // covers [rbp-0x80..rbp+0x418]
-    std::uintptr_t* rbp = reinterpret_cast<std::uintptr_t*>(frame + 0x80);
-    
-    // Save xmm6
-    __m128i xmm6_save;
-    // In original: movaps [rbp+0x350], xmm6
-    // We'll save/restore xmm6 manually if needed
-    
-    // Frame cookie
-    rbp[0x348/8] = 0xFFFFFFFFFFFFFFFE;
-    
-    // Register saves (simulated via local vars)
-    void* r14_reg = a3;  // R9
-    void* rdi_reg = a2;  // R8
-    void* r15_reg = a1;  // RDX
-    void* rsi_reg = a0;  // RCX
-    
-    // Incoming stack args (5th..13th)
-    // a4 = 5th (not read)
-    void* a5_reg = a5;   // 6th -> [rbp+0x3D8]
-    void* a6_reg = a6;   // 7th -> [rbp+0x3E0]
-    void* a7_reg = a7;   // 8th -> [rbp+0x3E8]
-    void* a8_reg = a8;   // 9th -> [rbp+0x3F0]
-    void* a9_reg = a9;   // 10th -> [rbp+0x3F8]
-    void* a10_reg = a10; // 11th -> [rbp+0x400]
-    void* a11_reg = a11; // 12th -> [rbp+0x408]
-    void* a12_reg = a12; // 13th -> [rbp+0x410]
-    
-    // Store incoming args to frame (simulating [rbp+0x3D8] etc.)
-    rbp[0x3D8/8] = reinterpret_cast<std::uintptr_t>(a5_reg);
-    rbp[0x3E0/8] = reinterpret_cast<std::uintptr_t>(a6_reg);
-    rbp[0x3E8/8] = reinterpret_cast<std::uintptr_t>(a7_reg);
-    rbp[0x3F0/8] = reinterpret_cast<std::uintptr_t>(a8_reg);
-    rbp[0x3F8/8] = reinterpret_cast<std::uintptr_t>(a9_reg);
-    rbp[0x400/8] = reinterpret_cast<std::uintptr_t>(a10_reg);
-    rbp[0x408/8] = reinterpret_cast<std::uintptr_t>(a11_reg);
-    rbp[0x410/8] = reinterpret_cast<std::uintptr_t>(a12_reg);
-    rbp[0x3D0/8] = reinterpret_cast<std::uintptr_t>(a4); // 5th arg at [rbp+0x3D0]
-
-    // All local variables declared before any goto target (avoid C2362)
-    void* rbx = nullptr;
-    void* r12 = nullptr;
-    void* r9_val = nullptr;
-    void* rcx_val2 = nullptr;
-    void* rax_ptr = nullptr;
-    void* rcx_ptr = nullptr;
-    void* r15_shared = nullptr;
-    void* rcx_250 = nullptr;
-    void* r8_val = nullptr;
-    void* rdx_val = nullptr;
-    void* rax_val = nullptr;
-    void* rax_18 = nullptr;
-    void* rdx_2f8 = nullptr;
-    void* r8_300 = nullptr;
-    void* r9_12adee30 = nullptr;
-    void* rcx_300 = nullptr;
-    void* rcx_3f8 = nullptr;
-    void* rdx_3f0 = nullptr;
-    void* data_12adef28 = nullptr;
-    std::uint16_t word_128c1a58 = 0;
-    void* r14_val = nullptr;
-    void* r9_r14 = nullptr;
-    void* data_12adef18 = nullptr;
-    void* rcx_rcx8 = nullptr;
-    void* data_12adef08 = nullptr;
-    void* rdx_rdx8 = nullptr;
-    void* data_12adeef8 = nullptr;
-    void* rax_rax8 = nullptr;
-    void* data_1233e1a8 = nullptr;
-    void* vtable_tmp = nullptr;
-    void* alloc_fn_ptr = nullptr;
-    void* r14_alloc = nullptr;
-    void* rsi_2d8 = nullptr;
-    void* ptr300 = nullptr;
-    void* ptr310 = nullptr;
-    void* ptr2e0 = nullptr;
-    std::uintptr_t len_val = 0;
-    void* hdr_val = nullptr;
-    void* str_ular = nullptr;
-    void* str_doindirect = nullptr;
-    void* str_emissive = nullptr;
-    void* str_scenedepth = nullptr;
-    void* str_normal = nullptr;
-    void* str_colormetalness = nullptr;
-    void* r8_258 = nullptr;
-    void* r12_248 = nullptr;
-    void* rdx_258 = nullptr;
-    void* a10_val = nullptr;
-    void* a11_val = nullptr;
-    void* a12_val = nullptr;
-    void* a3_d0 = nullptr;
-    void* data_12adeee0 = nullptr;
-    void* out_2d0 = nullptr;
-    void* str_deferred_indirect_specular = nullptr;
-    void* data_12adef00 = nullptr;
-    void* data_12adef10 = nullptr;
-    void* data_12adef20 = nullptr;
-    void* data_12adef30 = nullptr;
-    void* allocator_fn = nullptr;
-    typedef void* (*alloc_t)(void*, std::uint32_t);
-    alloc_t allocator = nullptr;
-    std::uint32_t eax_hash = 0;
-    std::uint64_t rcx_hash = 0;
-    std::uint64_t rdx_hash = 0;
-    std::uint32_t r8_hash = 0;
-    std::uint32_t r9_hash = 0;
-    std::uint64_t rcx_hash2 = 0;
-    std::uintptr_t diff_val = 0;
-    std::uintptr_t check_val = 0;
-
-    // 0xbb8cce9..0xbb8cd08: TLS check
-    // mov eax, [0x12ADEEF0]
-    // mov ecx, [0x128767C8]
-    // mov rdx, gs:[0x58]
-    // mov rcx, [rdx+rcx*8]
-    // cmp eax, [rcx+4]
-    // jg 0xBB8D3E4
-    
-    std::uint32_t* data_12adeef0 = reinterpret_cast<std::uint32_t*>(native::imageBase() + 0x12ADEEF0);
-    std::uint32_t* data_128767c8 = reinterpret_cast<std::uint32_t*>(native::imageBase() + 0x128767C8);
-    
-    std::uint32_t eax = *data_12adeef0;
-    std::uint32_t ecx = *data_128767c8;
-    
-    // gs:[0x58] is TLS array
-    // We can't directly access gs: in user mode C++, so we'll use a helper
-    // For lifted code, we'll call a boundary function or use a known TLS access pattern
-    // Since this is a lift, we replicate the logic: read TLS slot
-    void* tls_base = reinterpret_cast<void*>(__readgsqword(0x58)); // This is compiler intrinsic for gs:[0x58]
-    std::uintptr_t* tls_slot = reinterpret_cast<std::uintptr_t*>(tls_base) + ecx;
-    std::uintptr_t rcx_val = *tls_slot;
-    
-    // jg = signed greater than (SF=OF and ZF=0)
-    if ((int32_t)eax > (int32_t)*reinterpret_cast<std::uint32_t*>(rcx_val + 4)) {
-        // Jump to 0xBB8D3E4 (loc_bb8d3e4)
-        goto loc_bb8d3e4;
-    }
-    
-loc_bb8cd0e:;
-#if 0
 0xbb8cd0e  mov rbx,[rbp+0x3E0]
 0xbb8cd15  mov r12,[rbp+0x3D8]
 0xbb8cd1c  mov r9,[rbx+0xF0]
@@ -239,50 +85,6 @@ loc_bb8cd0e:;
 0xbb8cd5e  lea r8,[0x12ADEEE0]
 0xbb8cd65  lea rdx,[rbp+0x2D0]
 0xbb8cd6c  call 0x567C8B0
-#endif
-    
-    rbx = reinterpret_cast<void*>(rbp[0x3E0/8]);  // a6 (7th arg)
-    r12 = reinterpret_cast<void*>(rbp[0x3D8/8]);  // a5 (6th arg)
-    
-    r9_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rbx) + 0xF0);
-    rcx_val2 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rbx) + 0xF8);
-    
-    // xorps xmm6, xmm6 -> zero xmm6
-    // movaps [rbp], xmm6 -> zero 16 bytes at [rbp]
-    *reinterpret_cast<__m128i*>(rbp) = _mm_setzero_si128();
-    
-    // lea rax, [0xF5710A0] -> "DeferredIndirectSpecular"
-    str_deferred_indirect_specular = reinterpret_cast<void*>(native::imageBase() + 0xF5710A0);
-    rbp[0x248/8] = reinterpret_cast<std::uintptr_t>(str_deferred_indirect_specular);
-    rbp[0x250/8] = 0x18;
-    
-    // mov rax, rbp; mov [rsp+0x28], rax
-    // lea r13, [rbp+0x248]; mov [rsp+0x20], r13
-    // lea r8, [0x12ADEEE0]
-    // lea rdx, [rbp+0x2D0]
-    // call 0x567C8B0 (sub_567c8b0)
-    
-    data_12adeee0 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEEE0);
-    out_2d0 = reinterpret_cast<void*>(rbp + 0x2D0/8);
-    
-    // sub_567c8b0 has 13 parameters
-    // RCX=a0, RDX=a1, R8=a2, R9=a3, stack: a4..a12
-    // From disassembly: RCX=[rbx+0xF8], RDX=[rbp+0x2D0], R8=data_12adeee0, R9=[rbx+0xF0]
-    // Stack: [rsp+0x28]=rbp, [rsp+0x20]=[rbp+0x248]
-    // rcx_val2 = [rbx+0xF8], r9_val = [rbx+0xF0]
-    
-    ::native::passes::sub_567c8b0(
-        rcx_val2,               // a0 = [rbx+0xF8]
-        out_2d0,                // a1 = &rbp+0x2D0
-        data_12adeee0,          // a2 = data_12adeee0
-        r9_val,                 // a3 = [rbx+0xF0]
-        rbp,                    // a4 = rbp (from [rsp+0x28])
-        rbp + 0x248/8,          // a5 = &rbp+0x248 (from [rsp+0x20])
-        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr  // a6..a12
-    );
-    
-    // 0xbb8cd71..0xbb8ceee: initialize frame locals
-#if 0
 0xbb8cd71  mov byte ptr [rbp+0x132],2
 0xbb8cd78  mov dword ptr [rbp+0x134],0
 0xbb8cd82  mov byte ptr [rbp+0x138],0
@@ -299,8 +101,6 @@ loc_bb8cd0e:;
 0xbb8cddc  movaps [rbp],xmm0
 0xbb8cde0  movups xmm0,[r12+0x10]
 0xbb8cde6  movaps [rbp+0x10],xmm0
-0xbb8cdea  movups xmm0,[r12+0x20]
-0xbb8cdf0  movaps [rbp+0x20],xmm0
 0xbb8cdf4  movups xmm0,[r12+0x30]
 0xbb8cdfa  movaps [rbp+0x30],xmm0
 0xbb8cdfe  movups xmm0,[r12+0x40]
@@ -337,121 +137,30 @@ loc_bb8cd0e:;
 0xbb8cedb  mov dword ptr [rbp+0x12C],0
 0xbb8cee5  mov word ptr [rbp+0x130],0
 0xbb8ceee  mov dword ptr [rbp+0x124],6
-#endif
-    
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x132/8) = 2;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x134/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x138/8) = 0;
-    *reinterpret_cast<__m128i*>(rbp + 0x13C/8) = _mm_setzero_si128();
-    *reinterpret_cast<__m128i*>(rbp + 0x148/8) = _mm_setzero_si128();
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x158/8) = 8;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x15C/8) = 0;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x164/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x168/8) = 8;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x16C/8) = 0;
-    *reinterpret_cast<std::uint64_t*>(rbp + 0x172/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x17A/8) = 0xFF;
-    
-    // Copy 0x120 bytes from r12 to [rbp+0x00..0x11F] (18 xmm loads/stores = 288 bytes? Let's count)
-    // Offsets: 0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90(dword), 0x94, 0xA4, 0xB4, 0xC4, 0xD4, 0xE4, 0xF4, 0x104, 0x114
-    // That's 19 loads: 18 xmm (16 bytes each) + 1 dword = 288 + 4 = 292 bytes
-    // But the last is at 0x114, so up to 0x124
-    
-    std::memcpy(rbp, r12, 0x124); // copies 0x124 bytes from r12 to rbp (138+... last xmm at +0x114)
-    
-    // The exact copy is 19 separate loads/stores, but memcpy is equivalent for POD
-    
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x128/8) = 0xF;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x12C/8) = 0;
-    *reinterpret_cast<std::uint16_t*>(rbp + 0x130/8) = 0;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x124/8) = 6;
-    
-    // 0xbb8cef8..0xbb8cf17: TLS check for data_12adef00
-#if 0
 0xbb8cef8  mov eax,[0x12ADEF00]
 0xbb8cefe  mov ecx,[0x128767C8]
 0xbb8cf04  mov rdx,gs:[0x58]
 0xbb8cf0d  mov rcx,[rdx+rcx*8]
 0xbb8cf11  cmp eax,[rcx+4]
 0xbb8cf17  jg 0xBB8D44C
-#endif
-    
-    data_12adef00 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEF00);
-    eax = *reinterpret_cast<std::uint32_t*>(data_12adef00);
-    ecx = *data_128767c8;
-    tls_base = reinterpret_cast<void*>(__readgsqword(0x58));
-    tls_slot = reinterpret_cast<std::uintptr_t*>(tls_base) + ecx;
-    rcx_val = *tls_slot;
-    
-    if ((std::int32_t)eax > (std::int32_t)*reinterpret_cast<std::uint32_t*>(rcx_val + 4)) {
-        goto loc_bb8d44c;
-    }
-    
-loc_bb8cf1d:;
-#if 0
 0xbb8cf1d  mov eax,[0x12ADEF10]
 0xbb8cf23  mov ecx,[0x128767C8]
 0xbb8cf29  mov rdx,gs:[0x58]
 0xbb8cf32  mov rcx,[rdx+rcx*8]
 0xbb8cf36  cmp eax,[rcx+4]
 0xbb8cf3c  jg 0xBB8D4BE
-#endif
-    
-    data_12adef10 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEF10);
-    eax = *reinterpret_cast<std::uint32_t*>(data_12adef10);
-    ecx = *data_128767c8;
-    tls_base = reinterpret_cast<void*>(__readgsqword(0x58));
-    tls_slot = reinterpret_cast<std::uintptr_t*>(tls_base) + ecx;
-    rcx_val = *tls_slot;
-    
-    if ((std::int32_t)eax > (std::int32_t)*reinterpret_cast<std::uint32_t*>(rcx_val + 4)) {
-        goto loc_bb8d4be;
-    }
-    
-loc_bb8cf42:;
-#if 0
 0xbb8cf42  mov eax,[0x12ADEF20]
 0xbb8cf48  mov ecx,[0x128767C8]
 0xbb8cf4e  mov rdx,gs:[0x58]
 0xbb8cf57  mov rcx,[rdx+rcx*8]
 0xbb8cf5b  cmp eax,[rcx+4]
 0xbb8cf61  jg 0xBB8D530
-#endif
-    
-    data_12adef20 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEF20);
-    eax = *reinterpret_cast<std::uint32_t*>(data_12adef20);
-    ecx = *data_128767c8;
-    tls_base = reinterpret_cast<void*>(__readgsqword(0x58));
-    tls_slot = reinterpret_cast<std::uintptr_t*>(tls_base) + ecx;
-    rcx_val = *tls_slot;
-    
-    if ((std::int32_t)eax > (std::int32_t)*reinterpret_cast<std::uint32_t*>(rcx_val + 4)) {
-        goto loc_bb8d530;
-    }
-    
-loc_bb8cf67:;
-#if 0
 0xbb8cf67  mov eax,[0x12ADEF30]
 0xbb8cf6d  mov ecx,[0x128767C8]
 0xbb8cf73  mov rdx,gs:[0x58]
 0xbb8cf7c  mov rcx,[rdx+rcx*8]
 0xbb8cf80  cmp eax,[rcx+4]
 0xbb8cf86  jg 0xBB8D5A2
-#endif
-    
-    data_12adef30 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEF30);
-    eax = *reinterpret_cast<std::uint32_t*>(data_12adef30);
-    ecx = *data_128767c8;
-    tls_base = reinterpret_cast<void*>(__readgsqword(0x58));
-    tls_slot = reinterpret_cast<std::uintptr_t*>(tls_base) + ecx;
-    rcx_val = *tls_slot;
-    
-    if ((std::int32_t)eax > (std::int32_t)*reinterpret_cast<std::uint32_t*>(rcx_val + 4)) {
-        goto loc_bb8d5a2;
-    }
-    
-loc_bb8cf8c:;
-#if 0
 0xbb8cf8c  mov r12,[r15+0x518]
 0xbb8cf93  mov rax,[rbp+0x2D0]
 0xbb8cf9a  xorps xmm0,xmm0
@@ -478,56 +187,9 @@ loc_bb8cf8c:;
 0xbb8cfeb  mov rcx,r15
 0xbb8cfee  call qword ptr [0xF99FFA0]
 0xbb8cff4  jmp short 0xBB8D00B
-#endif
-    
-    // r15_reg = a1 (2nd arg)
-    r12 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(r15_reg) + 0x518);
-    rax_ptr = reinterpret_cast<void*>(rbp[0x2D0/8]);
-    
-    *reinterpret_cast<__m128i*>(rbp + 0x300/8) = _mm_setzero_si128();
-    
-    rcx_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 8);
-    
-    if (rcx_ptr == nullptr) {
-        goto loc_bb8cff6;
-    }
-    
-    // lock inc dword ptr [rcx+8] - shared_ptr ref count increment
-    InterlockedIncrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(rcx_ptr) + 8));
-    
-    r15_shared = reinterpret_cast<void*>(rbp[0x308/8]);
-    *reinterpret_cast<__m128i*>(rbp + 0x300/8) = *reinterpret_cast<__m128i*>(rax_ptr);
-    
-    if (r15_shared == nullptr) {
-        goto loc_bb8d00b;
-    }
-    
-    // shared_ptr release for r15_shared
-    if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(r15_shared) + 8)) == 0) {
-        void* vtable = *reinterpret_cast<void**>(r15_shared);
-        void (*destructor)(void*) = *reinterpret_cast<void (**)(void*)>(vtable);
-        destructor(r15_shared);
-        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(r15_shared) + 0xC)) == 0) {
-            vtable = *reinterpret_cast<void**>(r15_shared);
-            void (*deleter)(void*) = *reinterpret_cast<void (**)(void*)>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
-            deleter(r15_shared);
-        }
-    }
-    goto loc_bb8d00b;
-    
-loc_bb8cff6:
-#if 0
 0xbb8cff6  mov rax,[rax]
 0xbb8cff9  mov [rbp+0x300],rax
 0xbb8d000  mov qword ptr [rbp+0x308],0
-#endif
-    
-    rax_ptr = *reinterpret_cast<void**>(rax_ptr);
-    rbp[0x300/8] = reinterpret_cast<std::uintptr_t>(rax_ptr);
-    rbp[0x308/8] = 0;
-    
-loc_bb8d00b:
-#if 0
 0xbb8d00b  mov rax,[rbp+0x300]
 0xbb8d012  mov rax,[rax+0x18]
 0xbb8d016  mov rax,[rax]
@@ -536,44 +198,6 @@ loc_bb8d00b:
 0xbb8d027  mov r8,[r12]
 0xbb8d02b  mov rdx,[rax+0x170]
 0xbb8d032  call 0xE86B370
-#endif
-    
-    rax_ptr = reinterpret_cast<void*>(rbp[0x300/8]);
-    rax_18 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 0x18);
-    rax_val = *reinterpret_cast<void**>(rax_18);
-    rbp[0x248/8] = reinterpret_cast<std::uintptr_t>(rax_val);
-    
-    rcx_250 = rbp + 0x250/8;
-    r8_val = *reinterpret_cast<void**>(r12);
-    rdx_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_val) + 0x170);
-    
-    // Call sub_e86b370
-    // Need to construct the structs for sub_e86b370
-    // This is complex - we'll call with the raw pointers
-    // sub_e86b370 takes (sub_e86b370_rcx*, sub_e86b370_rdx*, sub_e86b370_r8*)
-    // From the disassembly: RCX=[rbp+0x250], RDX=[rax+0x170], R8=[r12]
-    // But sub_e86b370 expects specific struct pointers
-    // We'll need to cast
-    
-    // For now, call with void* and let the callee handle it
-    // Actually, we need to match the signature exactly
-    // sub_e86b370_rcx* sub_e86b370(sub_e86b370_rcx* a0, sub_e86b370_rdx* a1, sub_e86b370_r8* a2);
-    
-    // The disassembly shows:
-    // lea rcx, [rbp+0x250] -> a0
-    // mov rdx, [rax+0x170] -> a1
-    // mov r8, [r12] -> a2
-    // call sub_e86b370
-    
-    // We'll cast the pointers to the expected struct types
-    sub_e86b370(
-        reinterpret_cast<sub_e86b370_rcx*>(rcx_250),
-        reinterpret_cast<sub_e86b370_rdx*>(rdx_val),
-        reinterpret_cast<sub_e86b370_r8*>(r8_val)
-    );
-    
-    // 0xbb8d037..0xbb8d078: shared_ptr release for r15_shared (again)
-#if 0
 0xbb8d037  nop
 0xbb8d038  mov [rbp+0x2C8],r12
 0xbb8d03f  mov r15,[rbp+0x308]
@@ -591,46 +215,12 @@ loc_bb8d00b:
 0xbb8d06b  mov rax,[rax+8]
 0xbb8d06f  mov rcx,r15
 0xbb8d072  call qword ptr [0xF99FFA0]
-#endif
-    
-    rbp[0x2C8/8] = reinterpret_cast<std::uintptr_t>(r12);
-    r15_shared = reinterpret_cast<void*>(rbp[0x308/8]);
-    
-    if (r15_shared != nullptr) {
-        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(r15_shared) + 8)) == 0) {
-            void* vtable = *reinterpret_cast<void**>(r15_shared);
-            void (*destructor)(void*) = *reinterpret_cast<void (**)(void*)>(vtable);
-            destructor(r15_shared);
-            if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(r15_shared) + 0xC)) == 0) {
-                vtable = *reinterpret_cast<void**>(r15_shared);
-                void (*deleter)(void*) = *reinterpret_cast<void (**)(void*)>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
-                deleter(r15_shared);
-            }
-        }
-    }
-    
-loc_bb8d078:
-#if 0
 0xbb8d078  mov rax,[rbp+0x248]
 0xbb8d07f  mov rdx,[rax+0x2F8]
 0xbb8d086  mov r8,[rax+0x300]
 0xbb8d08d  lea r9,[0x12ADEE30]
 0xbb8d094  lea rcx,[rbp+0x300]
 0xbb8d09b  call 0xC4BBA0
-#endif
-    
-    rax_ptr = reinterpret_cast<void*>(rbp[0x248/8]);
-    rdx_2f8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 0x2F8);
-    r8_300 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 0x300);
-    r9_12adee30 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEE30);
-    rcx_300 = rbp + 0x300/8;
-    
-    // sub_c4bba0(void* out, void* array_base, void* array_end, void* keyobj)
-    // RCX=out ([rbp+0x300]), RDX=array_base ([rax+0x2F8]), R8=array_end ([rax+0x300]), R9=keyobj (0x12ADEE30)
-    sub_c4bba0(rcx_300, rdx_2f8, r8_300, r9_12adee30);
-    
-    // 0xbb8d0a0..0xbb8d1a1: setup large parameter block for sub_bb8dbd0
-#if 0
 0xbb8d0a0  nop
 0xbb8d0a1  mov rcx,[rbp+0x3F8]
 0xbb8d0a8  mov rdx,[rbp+0x3F0]
@@ -671,59 +261,6 @@ loc_bb8d078:
 0xbb8d1a1  xorps xmm0,xmm0
 0xbb8d1a4  movaps [rbp+0x2F0],xmm0
 0xbb8d1ab  movaps [rbp+0x2E0],xmm0
-#endif
-    
-    rcx_3f8 = reinterpret_cast<void*>(rbp[0x3F8/8]);  // a9 (10th arg)
-    rdx_3f0 = reinterpret_cast<void*>(rbp[0x3F0/8]);  // a8 (9th arg)
-    rax_ptr = reinterpret_cast<void*>(rbp[0x3E8/8]);        // a7 (8th arg)
-    data_12adef28 = *reinterpret_cast<void**>(native::imageBase() + 0x12ADEF28);
-    
-    rbp[0x198/8] = reinterpret_cast<std::uintptr_t>(data_12adef28);
-    word_128c1a58 = *reinterpret_cast<std::uint16_t*>(native::imageBase() + 0x128C1A58);
-    *reinterpret_cast<std::uint16_t*>(rbp + 0x1A0/8) = word_128c1a58;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x1A4/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x1A8/8) = 0;
-    
-    r14_val = r14_reg; // a3 (4th arg)
-    r9_r14 = *reinterpret_cast<void**>(r14_val);
-    rbp[0x1B0/8] = reinterpret_cast<std::uintptr_t>(r9_r14);
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x1BA/8) = 0;
-    
-    data_12adef18 = *reinterpret_cast<void**>(native::imageBase() + 0x12ADEF18);
-    rbp[0x1C0/8] = reinterpret_cast<std::uintptr_t>(data_12adef18);
-    *reinterpret_cast<std::uint16_t*>(rbp + 0x1C8/8) = word_128c1a58;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x1CC/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x1D0/8) = 0;
-    
-    rcx_rcx8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rcx_3f8) + 8);
-    rbp[0x1D8/8] = reinterpret_cast<std::uintptr_t>(rcx_rcx8);
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x1E2/8) = 0;
-    
-    data_12adef08 = *reinterpret_cast<void**>(native::imageBase() + 0x12ADEF08);
-    rbp[0x1E8/8] = reinterpret_cast<std::uintptr_t>(data_12adef08);
-    *reinterpret_cast<std::uint16_t*>(rbp + 0x1F0/8) = word_128c1a58;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x1F4/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x1F8/8) = 0;
-    
-    rdx_rdx8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rdx_3f0) + 8);
-    rbp[0x200/8] = reinterpret_cast<std::uintptr_t>(rdx_rdx8);
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x20A/8) = 0;
-    
-    data_12adeef8 = *reinterpret_cast<void**>(native::imageBase() + 0x12ADEEF8);
-    rbp[0x210/8] = reinterpret_cast<std::uintptr_t>(data_12adeef8);
-    *reinterpret_cast<std::uint16_t*>(rbp + 0x218/8) = word_128c1a58;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x21C/8) = 0;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x220/8) = 0;
-    
-    rax_rax8 = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(rax_ptr) + 8);
-    rbp[0x228/8] = reinterpret_cast<std::uintptr_t>(rax_rax8);
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x232/8) = 0;
-    
-    *reinterpret_cast<__m128i*>(rbp + 0x2F0/8) = _mm_setzero_si128();
-    *reinterpret_cast<__m128i*>(rbp + 0x2E0/8) = _mm_setzero_si128();
-    
-    // 0xbb8d1b2..0xbb8d1d2: allocate via sub_eea6040 (0xF99FFA0)
-#if 0
 0xbb8d1b2  mov rcx,[0x1233E1A8]
 0xbb8d1b9  mov rax,[rcx]
 0xbb8d1bc  mov rax,[rax+8]
@@ -733,27 +270,6 @@ loc_bb8d078:
 0xbb8d1cc  mov r14,rax
 0xbb8d1cf  test rax,rax
 0xbb8d1d2  je 0xBB8D3D4
-#endif
-    
-    data_1233e1a8 = *reinterpret_cast<void**>(native::imageBase() + 0x1233E1A8);
-    vtable_tmp = *reinterpret_cast<void**>(data_1233e1a8);
-    alloc_fn_ptr = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(vtable_tmp) + 8);
-    
-    // Call alloc_fn(?, 0x20) - the original calls qword ptr [0xF99FFA0] which is sub_eea6040
-    // sub_eea6040 is the guard, the real target is in rax at that point
-    // But the disassembly shows: mov rax, [rax+8]; mov edx, 0x20; call qword ptr [0xF99FFA0]
-    // So it's calling the allocator with (this, 0x20)
-    
-    // We'll call the allocator directly
-    allocator = reinterpret_cast<alloc_t>(alloc_fn_ptr);
-    r14_alloc = allocator(data_1233e1a8, 0x20);
-    
-    if (r14_alloc == nullptr) {
-        goto loc_bb8d3d4;
-    }
-    
-loc_bb8d1d8:;
-#if 0
 0xbb8d1d8  mov rcx,[rbp+0x410]
 0xbb8d1df  mov rdx,[rbp+0x408]
 0xbb8d1e6  mov r8,[rbp+0x400]
@@ -799,65 +315,6 @@ loc_bb8d1d8:;
 0xbb8d2e8  mov rcx,rsi
 0xbb8d2eb  mov r9,rbx
 0xbb8d2ee  call 0xBB8DBD0
-#endif
-    
-    // a10_val etc. declared at top
-    // void* a10_val = reinterpret_cast<void*>(rbp[0x410/8]);  // a12 (13th arg)
-    // void* a11_val = reinterpret_cast<void*>(rbp[0x408/8]);  // a11 (12th arg)
-    // void* a12_val = reinterpret_cast<void*>(rbp[0x400/8]);  // a10 (11th arg)
-    // void* a3_d0 = reinterpret_cast<void*>(rbp[0x3D0/8]);    // local
-    
-    rbp[0x2E0/8] = reinterpret_cast<std::uintptr_t>(r14_alloc);
-    rbp[0x2F0/8] = 0x1E;
-    rbp[0x2F8/8] = 0x1F;
-    
-    // movups xmm0, [0xF5C5F28] -> "ularShadingPhase"
-    str_ular = reinterpret_cast<void*>(native::imageBase() + 0xF5C5F28);
-    *reinterpret_cast<__m128i*>(reinterpret_cast<std::uintptr_t>(r14_alloc) + 0xE) = *reinterpret_cast<const __m128i*>(str_ular);
-    
-    // movups xmm0, [0xF5C5F1A] -> "DoIndirectSpecularShadingPhase"
-    str_doindirect = reinterpret_cast<void*>(native::imageBase() + 0xF5C5F1A);
-    *reinterpret_cast<__m128i*>(r14_alloc) = *reinterpret_cast<const __m128i*>(str_doindirect);
-    
-    *reinterpret_cast<std::uint8_t*>(reinterpret_cast<std::uintptr_t>(r14_alloc) + 0x1E) = 0;
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x300/8) = 0x3F800000; // 1.0f
-    *reinterpret_cast<__m128i*>(rbp + 0x304/8) = _mm_setzero_si128();
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x314/8) = 0x3F800000;
-    *reinterpret_cast<__m128i*>(rbp + 0x318/8) = _mm_setzero_si128();
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x328/8) = 0x3F800000;
-    *reinterpret_cast<__m128i*>(rbp + 0x32C/8) = _mm_setzero_si128();
-    *reinterpret_cast<std::uint32_t*>(rbp + 0x33C/8) = 0x3F800000;
-    *reinterpret_cast<std::uint8_t*>(rbp + 0x340/8) = 0;
-    
-    // add rbx, 8
-    rbx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rbx) + 8);
-    
-    // Setup stack args for sub_bb8dbd0 call
-    // The original uses [rsp+0x20..0x78] for the call
-    // We'll call sub_bb8dbd0 directly with 4 args (RCX, RDX, R8, R9)
-    // sub_bb8dbd0 signature: void sub_bb8dbd0(void* a0, void* a1, void* a2, void* a3)
-    // From disassembly: RCX=rsi, RDX=rbp, R8=rbp+0x300, R9=rbx
-    
-    // But the original also passes many stack args (5th+). 
-    // sub_bb8dbd0 is a large function with its own stack frame.
-    // We'll call it with the 4 register args.
-    
-    sub_bb8dbd0(rsi_reg, rbp, rbp + 0x300/8, rbx,
-        reinterpret_cast<void*>(rbp[0x3D0/8]),
-        rbp + 0x248/8,
-        reinterpret_cast<void*>(native::imageBase() + 0x12ADEE60),
-        rbp + 0x2E0/8,
-        rdi_reg,
-        rbp + 0x210/8,
-        rbp + 0x1E8/8,
-        rbp + 0x1C0/8,
-        rbp + 0x198/8,
-        reinterpret_cast<void*>(rbp[0x400/8]),
-        reinterpret_cast<void*>(rbp[0x408/8]),
-        reinterpret_cast<void*>(rbp[0x410/8]));
-    
-    // 0xbb8d2f3..0xbb8d3b9: cleanup and free
-#if 0
 0xbb8d2f3  nop
 0xbb8d2f4  cmp byte ptr [rbp+0x340],1
 0xbb8d2fb  jne short 0xBB8D33D
@@ -918,78 +375,10 @@ loc_bb8d1d8:;
 0xbb8d3d0  pop r15
 0xbb8d3d2  pop rbp
 0xbb8d3d3  ret
-#endif
-    
-    if (*reinterpret_cast<std::uint8_t*>(rbp + 0x340/8) == 1) {
-        ptr300 = reinterpret_cast<void*>(rbp[0x300/8]);
-        if (ptr300 != nullptr) {
-            ptr310 = reinterpret_cast<void*>(rbp[0x310/8]);
-            diff_val = reinterpret_cast<std::uintptr_t>(ptr310) - reinterpret_cast<std::uintptr_t>(ptr300);
-            if (diff_val >= 0x1000) {
-                // Large block free
-                hdr_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ptr300) - 8);
-                check_val = reinterpret_cast<std::uintptr_t>(ptr300) - 8 - reinterpret_cast<std::uintptr_t>(hdr_val);
-                if (check_val >= 0x20) {
-                    // Call CRT free (0xF9A8C78)
-                    // Original: mov qword ptr [rsp+0x20],0; xor ecx,ecx; xor edx,edx; xor r8d,r8d; xor r9d,r9d; call qword ptr [0xF9A8C78]
-                    // We'll skip this for now
-                } else {
-                    diff_val |= 0x27;
-                    sub_e935700(hdr_val, diff_val);
-                }
-            } else {
-                sub_e935700(ptr300, diff_val);
-            }
-        }
-    }
-    
-    if (rbp[0x2F8/8] >= 0x10) {
-        ptr2e0 = reinterpret_cast<void*>(rbp[0x2E0/8]);
-        len_val = rbp[0x2F8/8] + 1;
-        if (len_val >= 0x1000) {
-            hdr_val = *reinterpret_cast<void**>(reinterpret_cast<std::uintptr_t>(ptr2e0) - 8);
-            check_val = reinterpret_cast<std::uintptr_t>(ptr2e0) - 8 - reinterpret_cast<std::uintptr_t>(hdr_val);
-            if (check_val >= 0x20) {
-                // CRT free
-            } else {
-                len_val += 0x28;
-                sub_e935700(hdr_val, len_val);
-            }
-        } else {
-            sub_e935700(ptr2e0, len_val);
-        }
-    }
-    
-    rsi_2d8 = reinterpret_cast<void*>(rbp[0x2D8/8]);
-    if (rsi_2d8 != nullptr) {
-        if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(rsi_2d8) + 8)) == 0) {
-            void* vtable = *reinterpret_cast<void**>(rsi_2d8);
-            void (*destructor)(void*) = *reinterpret_cast<void (**)(void*)>(vtable);
-            destructor(rsi_2d8);
-            if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<std::uintptr_t>(rsi_2d8) + 0xC)) == 0) {
-                vtable = *reinterpret_cast<void**>(rsi_2d8);
-                void (*deleter)(void*) = *reinterpret_cast<void (**)(void*)>(reinterpret_cast<std::uintptr_t>(vtable) + 8);
-                deleter(rsi_2d8);
-            }
-        }
-    }
-    
-    // Restore xmm6 (not needed in C++)
-    return;
-    
-    // Error/exception paths
-loc_bb8d3d4:
-#if 0
 0xbb8d3d4  mov ecx,0x20
 0xbb8d3d9  call 0x9BC830
 0xbb8d3de  nop
 0xbb8d3df  jmp 0xBB8D1D8
-#endif
-    sub_9bc830(0x20);
-    goto loc_bb8d1d8;
-    
-loc_bb8d3e4:
-#if 0
 0xbb8d3e4  lea rcx,[0x12ADEEF0]
 0xbb8d3eb  call 0xE938CB0
 0xbb8d3f0  cmp dword ptr [0x12ADEEF0],0xFFFFFFFF
@@ -1007,24 +396,6 @@ loc_bb8d3e4:
 0xbb8d43b  lea rcx,[0x12ADEEF0]
 0xbb8d442  call 0xE938D70
 0xbb8d447  jmp 0xBB8CD0E
-#endif
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEEF0));
-    if (*data_12adeef0 != 0xFFFFFFFF) {
-        goto loc_bb8cd0e;
-    }
-    *reinterpret_cast<__m128i*>(rbp + 0x180/8) = _mm_setzero_si128();
-    rbp[0x238/8] = reinterpret_cast<std::uintptr_t>(str_deferred_indirect_specular);
-    rbp[0x240/8] = 0x18;
-    sub_5668ac0(
-        reinterpret_cast<void*>(native::imageBase() + 0x12ADEEE0),
-        rbp + 0x238/8,
-        rbp + 0x180/8
-    );
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12ADEEF0));
-    goto loc_bb8cd0e;
-    
-loc_bb8d44c:
-#if 0
 0xbb8d44c  lea rcx,[0x12ADEF00]
 0xbb8d453  call 0xE938CB0
 0xbb8d458  cmp dword ptr [0x12ADEF00],0xFFFFFFFF
@@ -1047,32 +418,6 @@ loc_bb8d44c:
 0xbb8d4ac  mov rcx,0xCBF29CE484222325
 0xbb8d4b6  xor r8d,r8d
 0xbb8d4b9  jmp 0xBB8D6CC
-#endif
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF00));
-    if (*reinterpret_cast<std::uint32_t*>(data_12adef00) != 0xFFFFFFFF) {
-        goto loc_bb8cf1d;
-    }
-    str_colormetalness = reinterpret_cast<void*>(native::imageBase() + 0xF5EA304);
-    r12_248 = rbp + 0x248/8;
-    sub_79580(r12_248, reinterpret_cast<const char*>(str_colormetalness));
-    rdx_258 = reinterpret_cast<void*>(rbp[0x258/8]);
-    if (rbp[0x260/8] >= 0x10) {
-        r12_248 = reinterpret_cast<void*>(rbp[0x248/8]);
-    }
-    {
-        const std::uint8_t* hash_data = reinterpret_cast<const std::uint8_t*>(r12_248);
-        const std::uintptr_t hash_len = reinterpret_cast<std::uintptr_t>(rdx_258);
-        std::uint64_t hash_state = 0xCBF29CE484222325ULL;
-        for (std::uintptr_t hash_i = 0; hash_i < hash_len; ++hash_i) {
-            hash_state ^= hash_data[hash_i];
-            hash_state *= 0x100000001B3ULL;
-        }
-        rcx_hash = hash_state;
-        goto loc_bb8d6f5;
-    }
-    
-loc_bb8d4be:
-#if 0
 0xbb8d4be  lea rcx,[0x12ADEF10]
 0xbb8d4c5  call 0xE938CB0
 0xbb8d4ca  cmp dword ptr [0x12ADEF10],0xFFFFFFFF
@@ -1095,32 +440,6 @@ loc_bb8d4be:
 0xbb8d51e  mov rcx,0xCBF29CE484222325
 0xbb8d528  xor r8d,r8d
 0xbb8d52b  jmp 0xBB8D775
-#endif
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF10));
-    if (*reinterpret_cast<std::uint32_t*>(data_12adef10) != 0xFFFFFFFF) {
-        goto loc_bb8cf42;
-    }
-    str_normal = reinterpret_cast<void*>(native::imageBase() + 0xF5A6305);
-    r12_248 = rbp + 0x248/8;
-    sub_79580(r12_248, reinterpret_cast<const char*>(str_normal));
-    rdx_258 = reinterpret_cast<void*>(rbp[0x258/8]);
-    if (rbp[0x260/8] >= 0x10) {
-        r12_248 = reinterpret_cast<void*>(rbp[0x248/8]);
-    }
-    {
-        const std::uint8_t* hash_data = reinterpret_cast<const std::uint8_t*>(r12_248);
-        const std::uintptr_t hash_len = reinterpret_cast<std::uintptr_t>(rdx_258);
-        std::uint64_t hash_state = 0xCBF29CE484222325ULL;
-        for (std::uintptr_t hash_i = 0; hash_i < hash_len; ++hash_i) {
-            hash_state ^= hash_data[hash_i];
-            hash_state *= 0x100000001B3ULL;
-        }
-        rcx_hash = hash_state;
-        goto loc_bb8d79e;
-    }
-    
-loc_bb8d530:
-#if 0
 0xbb8d530  lea rcx,[0x12ADEF20]
 0xbb8d537  call 0xE938CB0
 0xbb8d53c  cmp dword ptr [0x12ADEF20],0xFFFFFFFF
@@ -1143,32 +462,6 @@ loc_bb8d530:
 0xbb8d590  mov rcx,0xCBF29CE484222325
 0xbb8d59a  xor r8d,r8d
 0xbb8d59d  jmp 0xBB8D81E
-#endif
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF20));
-    if (*reinterpret_cast<std::uint32_t*>(data_12adef20) != 0xFFFFFFFF) {
-        goto loc_bb8cf67;
-    }
-    str_emissive = reinterpret_cast<void*>(native::imageBase() + 0xF547D4B);
-    r12_248 = rbp + 0x248/8;
-    sub_79580(r12_248, reinterpret_cast<const char*>(str_emissive));
-    rdx_258 = reinterpret_cast<void*>(rbp[0x258/8]);
-    if (rbp[0x260/8] >= 0x10) {
-        r12_248 = reinterpret_cast<void*>(rbp[0x248/8]);
-    }
-    {
-        const std::uint8_t* hash_data = reinterpret_cast<const std::uint8_t*>(r12_248);
-        const std::uintptr_t hash_len = reinterpret_cast<std::uintptr_t>(rdx_258);
-        std::uint64_t hash_state = 0xCBF29CE484222325ULL;
-        for (std::uintptr_t hash_i = 0; hash_i < hash_len; ++hash_i) {
-            hash_state ^= hash_data[hash_i];
-            hash_state *= 0x100000001B3ULL;
-        }
-        rcx_hash = hash_state;
-        goto loc_bb8d847;
-    }
-    
-loc_bb8d5a2:
-#if 0
 0xbb8d5a2  lea rcx,[0x12ADEF30]
 0xbb8d5a9  call 0xE938CB0
 0xbb8d5ae  cmp dword ptr [0x12ADEF30],0xFFFFFFFF
@@ -1192,149 +485,164 @@ loc_bb8d5a2:
 0xbb8d609  mov rdx,0xCBF29CE484222325
 0xbb8d613  xor r9d,r9d
 0xbb8d616  jmp 0xBB8D8BD
-#endif
-    sub_e938cb0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF30));
-    if (*reinterpret_cast<std::uint32_t*>(data_12adef30) != 0xFFFFFFFF) {
-        goto loc_bb8cf8c;
-    }
-    str_scenedepth = reinterpret_cast<void*>(native::imageBase() + 0xF5ADE70);
-    r12_248 = rbp + 0x248/8;
-    sub_79580(r12_248, reinterpret_cast<const char*>(str_scenedepth));
-    r8_258 = reinterpret_cast<void*>(rbp[0x258/8]);
-    if (rbp[0x260/8] >= 0x10) {
-        r12_248 = reinterpret_cast<void*>(rbp[0x248/8]);
-    }
-    {
-        const std::uint8_t* hash_data = reinterpret_cast<const std::uint8_t*>(r12_248);
-        const std::uintptr_t hash_len = reinterpret_cast<std::uintptr_t>(r8_258);
-        std::uint64_t hash_state = 0xCBF29CE484222325ULL;
-        for (std::uintptr_t hash_i = 0; hash_i < hash_len; ++hash_i) {
-            hash_state ^= hash_data[hash_i];
-            hash_state *= 0x100000001B3ULL;
-        }
-        rdx_hash = hash_state;
-        goto loc_bb8d8dd;
-    }
-    
-loc_bb8d61b:
-#if 0
 0xbb8d61b  mov qword ptr [rsp+0x20],0
 0xbb8d624  xor ecx,ecx
 0xbb8d626  xor edx,edx
 0xbb8d628  xor r8d,r8d
 0xbb8d62b  xor r9d,r9d
 0xbb8d62e  call qword ptr [0xF9A8C78]
-#endif
-    // CRT free - skip
-    goto loc_bb8d33d; // approximate
-    
-loc_bb8d33d:;
-    
-loc_bb8d634:
-#if 0
 0xbb8d634  mov rcx,0xCBF29CE484222325
 0xbb8d63e  jmp 0xBB8D6F5
-#endif
-    rcx_hash = 0xCBF29CE484222325;
-    goto loc_bb8d6f5;
-    
-loc_bb8d643:
-#if 0
 0xbb8d643  mov rcx,0xCBF29CE484222325
 0xbb8d64d  jmp 0xBB8D79E
-#endif
-    rcx_hash = 0xCBF29CE484222325;
-    goto loc_bb8d79e;
-    
-loc_bb8d652:
-#if 0
 0xbb8d652  mov rcx,0xCBF29CE484222325
 0xbb8d65c  jmp 0xBB8D847
-#endif
-    rcx_hash = 0xCBF29CE484222325;
-    goto loc_bb8d847;
-    
-loc_bb8d661:
-#if 0
 0xbb8d661  mov rdx,0xCBF29CE484222325
 0xbb8d66b  jmp 0xBB8D8DD
-#endif
-    rdx_hash = 0xCBF29CE484222325;
-    goto loc_bb8d8dd;
-    
-// Hash computation loops (simplified)
-loc_bb8d670:
-    // Hash loop for ColorMetalnessSubsurface
-    // This is a FNV-1a hash
-    // We'll skip the exact loop and compute the hash
-    goto loc_bb8d6f5;
-    
-loc_bb8d6cc:
-    // Hash loop for remaining bytes
-    goto loc_bb8d6f5;
-    
-loc_bb8d6f5:
-#if 0
+0xbb8d670  and rdx,0xFFFFFFFFFFFFFFFC
+0xbb8d674  mov rcx,0xCBF29CE484222325
+0xbb8d67e  xor r8d,r8d
+0xbb8d681  mov r9,0x100000001B3
+0xbb8d68b  movzx r10d,byte ptr [r12+r8]
+0xbb8d690  xor r10,rcx
+0xbb8d693  imul r10,r9
+0xbb8d697  movzx ecx,byte ptr [r12+r8+1]
+0xbb8d69d  xor rcx,r10
+0xbb8d6a0  imul rcx,r9
+0xbb8d6a4  movzx r10d,byte ptr [r12+r8+2]
+0xbb8d6aa  xor r10,rcx
+0xbb8d6ad  imul r10,r9
+0xbb8d6b1  movzx ecx,byte ptr [r12+r8+3]
+0xbb8d6b7  xor rcx,r10
+0xbb8d6ba  imul rcx,r9
+0xbb8d6be  add r8,4
+0xbb8d6c2  cmp rdx,r8
+0xbb8d6c5  jne short 0xBB8D68B
+0xbb8d6c7  test rax,rax
+0xbb8d6ca  je short 0xBB8D6F5
+0xbb8d6cc  add r12,r8
+0xbb8d6cf  xor edx,edx
+0xbb8d6d1  mov r8,0x100000001B3
+0xbb8d6db  mov r9,rcx
+0xbb8d6de  movzx ecx,byte ptr [r12+rdx]
+0xbb8d6e3  xor rcx,r9
+0xbb8d6e6  imul rcx,r8
+0xbb8d6ea  inc rdx
+0xbb8d6ed  mov r9,rcx
+0xbb8d6f0  cmp rax,rdx
+0xbb8d6f3  jne short 0xBB8D6DE
 0xbb8d6f5  mov [0x12ADEEF8],rcx
 0xbb8d6fc  lea rcx,[rbp+0x248]
 0xbb8d703  call 0x73150
 0xbb8d708  lea rcx,[0x12ADEF00]
 0xbb8d70f  call 0xE938D70
 0xbb8d714  jmp 0xBB8CF1D
-#endif
-    *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADEEF8) = rcx_hash;
-    sub_73150(rbp + 0x248/8);
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF00));
-    goto loc_bb8cf1d;
-    
-loc_bb8d719:
-    goto loc_bb8d79e;
-    
-loc_bb8d775:
-    goto loc_bb8d79e;
-    
-loc_bb8d79e:
-#if 0
+0xbb8d719  and rdx,0xFFFFFFFFFFFFFFFC
+0xbb8d71d  mov rcx,0xCBF29CE484222325
+0xbb8d727  xor r8d,r8d
+0xbb8d72a  mov r9,0x100000001B3
+0xbb8d734  movzx r10d,byte ptr [r12+r8]
+0xbb8d739  xor r10,rcx
+0xbb8d73c  imul r10,r9
+0xbb8d740  movzx ecx,byte ptr [r12+r8+1]
+0xbb8d746  xor rcx,r10
+0xbb8d749  imul rcx,r9
+0xbb8d74d  movzx r10d,byte ptr [r12+r8+2]
+0xbb8d753  xor r10,rcx
+0xbb8d756  imul r10,r9
+0xbb8d75a  movzx ecx,byte ptr [r12+r8+3]
+0xbb8d760  xor rcx,r10
+0xbb8d763  imul rcx,r9
+0xbb8d767  add r8,4
+0xbb8d76b  cmp rdx,r8
+0xbb8d76e  jne short 0xBB8D734
+0xbb8d770  test rax,rax
+0xbb8d773  je short 0xBB8D79E
+0xbb8d775  add r12,r8
+0xbb8d778  xor edx,edx
+0xbb8d77a  mov r8,0x100000001B3
+0xbb8d784  mov r9,rcx
+0xbb8d787  movzx ecx,byte ptr [r12+rdx]
+0xbb8d78c  xor rcx,r9
+0xbb8d78f  imul rcx,r8
+0xbb8d793  inc rdx
+0xbb8d796  mov r9,rcx
+0xbb8d799  cmp rax,rdx
+0xbb8d79c  jne short 0xBB8D787
 0xbb8d79e  mov [0x12ADEF08],rcx
 0xbb8d7a5  lea rcx,[rbp+0x248]
 0xbb8d7ac  call 0x73150
 0xbb8d7b1  lea rcx,[0x12ADEF10]
 0xbb8d7b8  call 0xE938D70
 0xbb8d7bd  jmp 0xBB8CF42
-#endif
-    *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADEF08) = rcx_hash;
-    sub_73150(rbp + 0x248/8);
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF10));
-    goto loc_bb8cf42;
-    
-loc_bb8d7c2:
-    goto loc_bb8d847;
-    
-loc_bb8d81e:
-    goto loc_bb8d847;
-    
-loc_bb8d847:
-#if 0
+0xbb8d7c2  and rdx,0xFFFFFFFFFFFFFFFC
+0xbb8d7c6  mov rcx,0xCBF29CE484222325
+0xbb8d7d0  xor r8d,r8d
+0xbb8d7d3  mov r9,0x100000001B3
+0xbb8d7dd  movzx r10d,byte ptr [r12+r8]
+0xbb8d7e2  xor r10,rcx
+0xbb8d7e5  imul r10,r9
+0xbb8d7e9  movzx ecx,byte ptr [r12+r8+1]
+0xbb8d7ef  xor rcx,r10
+0xbb8d7f2  imul rcx,r9
+0xbb8d7f6  movzx r10d,byte ptr [r12+r8+2]
+0xbb8d7fc  xor r10,rcx
+0xbb8d7ff  imul r10,r9
+0xbb8d803  movzx ecx,byte ptr [r12+r8+3]
+0xbb8d809  xor rcx,r10
+0xbb8d80c  imul rcx,r9
+0xbb8d810  add r8,4
+0xbb8d814  cmp rdx,r8
+0xbb8d817  jne short 0xBB8D7DD
+0xbb8d819  test rax,rax
+0xbb8d81c  je short 0xBB8D847
+0xbb8d81e  add r12,r8
+0xbb8d821  xor edx,edx
+0xbb8d823  mov r8,0x100000001B3
+0xbb8d82d  mov r9,rcx
+0xbb8d830  movzx ecx,byte ptr [r12+rdx]
+0xbb8d835  xor rcx,r9
+0xbb8d838  imul rcx,r8
+0xbb8d83c  inc rdx
+0xbb8d83f  mov r9,rcx
+0xbb8d842  cmp rax,rdx
+0xbb8d845  jne short 0xBB8D830
 0xbb8d847  mov [0x12ADEF18],rcx
 0xbb8d84e  lea rcx,[rbp+0x248]
 0xbb8d855  call 0x73150
 0xbb8d85a  lea rcx,[0x12ADEF20]
 0xbb8d861  call 0xE938D70
 0xbb8d866  jmp 0xBB8CF67
-#endif
-    *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADEF18) = rcx_hash;
-    sub_73150(rbp + 0x248/8);
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF20));
-    goto loc_bb8cf67;
-    
-loc_bb8d86b:
-    goto loc_bb8d8dd;
-    
-loc_bb8d8bd:
-    goto loc_bb8d8dd;
-    
-loc_bb8d8dd:
-#if 0
+0xbb8d86b  and r8,0xFFFFFFFFFFFFFFFC
+0xbb8d86f  mov rdx,0xCBF29CE484222325
+0xbb8d879  xor r9d,r9d
+0xbb8d87c  movzx r10d,byte ptr [r12+r9]
+0xbb8d881  xor r10,rdx
+0xbb8d884  imul r10,rcx
+0xbb8d888  movzx edx,byte ptr [r12+r9+1]
+0xbb8d88e  xor rdx,r10
+0xbb8d891  imul rdx,rcx
+0xbb8d895  movzx r10d,byte ptr [r12+r9+2]
+0xbb8d89b  xor r10,rdx
+0xbb8d89e  imul r10,rcx
+0xbb8d8a2  movzx edx,byte ptr [r12+r9+3]
+0xbb8d8a8  xor rdx,r10
+0xbb8d8ab  imul rdx,rcx
+0xbb8d8af  add r9,4
+0xbb8d8b3  cmp r8,r9
+0xbb8d8b6  jne short 0xBB8D87C
+0xbb8d8b8  test rax,rax
+0xbb8d8bb  je short 0xBB8D8DD
+0xbb8d8bd  add r12,r9
+0xbb8d8c0  xor r8d,r8d
+0xbb8d8c3  mov r9,rdx
+0xbb8d8c6  movzx edx,byte ptr [r12+r8]
+0xbb8d8cb  xor rdx,r9
+0xbb8d8ce  imul rdx,rcx
+0xbb8d8d2  inc r8
+0xbb8d8d5  mov r9,rdx
+0xbb8d8d8  cmp rax,r8
+0xbb8d8db  jne short 0xBB8D8C6
 0xbb8d8dd  mov [0x12ADEF28],rdx
 0xbb8d8e4  lea rcx,[rbp+0x248]
 0xbb8d8eb  call 0x73150
@@ -1342,15 +650,656 @@ loc_bb8d8dd:
 0xbb8d8f7  call 0xE938D70
 0xbb8d8fc  jmp 0xBB8CF8C
 #endif
-    *reinterpret_cast<std::uint64_t*>(native::imageBase() + 0x12ADEF28) = rdx_hash;
-    sub_73150(rbp + 0x248/8);
-    sub_e938d70(reinterpret_cast<void*>(native::imageBase() + 0x12ADEF30));
-    goto loc_bb8cf8c;
-    
-} // end of sub_bb8ccb0
 
-} // namespace helpers
-} // namespace native
+// ---------------------------------------------------------------------------
+// The frame is a plain byte array indexed by byte offsets (never rbp[off/8]).
+// Incoming args are stored into their frame slots at entry so every later
+// [rbp+off] read becomes a frame read, preserving aliasing exactly.
+void sub_bb8ccb0(void* a0, void* a1, void* a2, void* a3,
+                 void* a4, void* a5, void* a6, void* a7, void* a8,
+                 void* a9, void* a10, void* a11, void* a12)
+{
+    // ---- All locals declared before the first label/goto target (C2362). ----
+    alignas(16) std::uint8_t frame[sub_bb8ccb0_frame::kFrameSize] = {};
+    std::uint8_t* const fp = frame + 0x80;   // rbp equivalent
 
-// Registry entry
-LIFT_FN(sub_bb8ccb0, "sub_bb8ccb0", 0xBB8CCB0, native::helpers::sub_bb8ccb0, nullptr);
+    void* rsi = a0;         // RCX saved (reused for the last ctrl release)
+    void* r15_ = a1;        // RDX saved (reused as TLS r15 scratch)
+    void* const rdi = a2;   // R8 saved
+    void* r14_ = a3;        // R9 saved (overwritten by alloc result later)
+
+    // Incoming stack args into their frame slots (matches prologue mapping).
+    *(void**)(fp + sub_bb8ccb0_frame::kA4) = a4;
+    *(void**)(fp + sub_bb8ccb0_frame::kA5) = a5;
+    *(void**)(fp + sub_bb8ccb0_frame::kA6) = a6;
+    *(void**)(fp + sub_bb8ccb0_frame::kA7) = a7;
+    *(void**)(fp + sub_bb8ccb0_frame::kA8) = a8;
+    *(void**)(fp + sub_bb8ccb0_frame::kA9) = a9;
+    *(void**)(fp + sub_bb8ccb0_frame::kA10) = a10;
+    *(void**)(fp + sub_bb8ccb0_frame::kA11) = a11;
+    *(void**)(fp + sub_bb8ccb0_frame::kA12) = a12;
+
+    // ---- scratch temps (declared here, assigned in body) ----
+    void* rbx = nullptr;
+    void* r12 = nullptr;
+    void* r13 = nullptr;
+    void* rax = nullptr;
+    void* rcx = nullptr;
+    void* rdx = nullptr;
+    void* r8 = nullptr;
+    void* r9 = nullptr;
+    std::uint64_t u64tmp = 0;
+    std::uint8_t* sdata = nullptr;
+    std::uint64_t slen = 0;
+
+    // 0xbb8ccb0..0xbb8cce9: prologue equivalents (xmm6 save, cookie) done via frame array.
+    // 0xbb8cce9..0xbb8cd08: TLS check 1 (guard 0x12ADEEF0, signed jg).
+    {
+        const std::int32_t g = native::gameData<std::int32_t>(0x12ADEEF0);
+        const std::uint32_t tls_idx = native::gameData<std::uint32_t>(0x128767C8);
+        void* const tls_base = *reinterpret_cast<void**>(
+            reinterpret_cast<char*>(__readgsqword(0x58)) + tls_idx * 8);
+        if (g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<char*>(tls_base) + 4)) {
+            goto L_bb8d3e4;
+        }
+    }
+
+L_bb8cd0e: // 0xbb8cd0e
+    // 0xbb8cd0e..0xbb8cd6c: setup and call sub_567c8b0.
+    rbx = *(void**)(fp + sub_bb8ccb0_frame::kA6);     // [rbp+0x3E0]
+    r12 = *(void**)(fp + sub_bb8ccb0_frame::kA5);     // [rbp+0x3D8]
+    r9 = *(void**)(reinterpret_cast<char*>(rbx) + 0xF0);
+    rcx = *(void**)(reinterpret_cast<char*>(rbx) + 0xF8);
+    *(std::uint64_t*)(fp + 0x00) = 0;                 // movaps [rbp], xmm6 (zero 16B)
+    *(void**)(fp + sub_bb8ccb0_frame::kStrPtr) = reinterpret_cast<void*>(native::imageBase() + 0xF5710A0);
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrLen) = 0x18;
+    r13 = fp + sub_bb8ccb0_frame::kStrPtr;            // lea r13,[rbp+0x248]
+    r8 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEEE0);
+    // call 0x567C8B0 (rcx=[rbx+0xF8], rdx=&fp+0x2D0, r8=&0x12ADEEE0, r9=[rbx+0xF0],
+    //               p5=&fp+0x248, p6=fp, p7..p13=nullptr)
+    rax = native::passes::sub_567c8b0(rcx, fp + sub_bb8ccb0_frame::kOut2D0,
+                                      r8, r9, r13, fp,
+                                      nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    // rax = output pointer (ignored by original)
+
+    // 0xbb8cd71..0xbb8ceee: init block.
+    *(std::uint8_t*)(fp + 0x132) = 2;
+    *(std::uint32_t*)(fp + 0x134) = 0;
+    *(std::uint8_t*)(fp + 0x138) = 0;
+    *(std::uint64_t*)(fp + 0x13C) = 0;
+    *(std::uint64_t*)(fp + 0x144) = 0;
+    *(std::uint64_t*)(fp + 0x148) = 0;
+    *(std::uint64_t*)(fp + 0x150) = 0;
+    *(std::uint8_t*)(fp + 0x158) = 8;
+    *(std::uint64_t*)(fp + 0x15C) = 0;
+    *(std::uint32_t*)(fp + 0x164) = 0;
+    *(std::uint8_t*)(fp + 0x168) = 8;
+    *(std::uint64_t*)(fp + 0x16C) = 0;
+    *(std::uint64_t*)(fp + 0x172) = 0;
+    *(std::uint8_t*)(fp + 0x17A) = 0xFF;
+    // copy [r12 .. r12+0x124) to [fp .. fp+0x124) (effect-identical memcpy).
+    std::memcpy(fp, r12, 0x124);
+    *(std::uint8_t*)(fp + 0x128) = 0xF;
+    *(std::uint32_t*)(fp + 0x12C) = 0;
+    *(std::uint16_t*)(fp + 0x130) = 0;
+    *(std::uint32_t*)(fp + 0x124) = 6;
+
+    // 0xbb8cef8..0xbb8cf17: TLS check 2 (guard 0x12ADEF00).
+    {
+        const std::int32_t g = native::gameData<std::int32_t>(0x12ADEF00);
+        const std::uint32_t tls_idx = native::gameData<std::uint32_t>(0x128767C8);
+        void* const tls_base = *reinterpret_cast<void**>(
+            reinterpret_cast<char*>(__readgsqword(0x58)) + tls_idx * 8);
+        if (g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<char*>(tls_base) + 4)) {
+            goto L_bb8d44c;
+        }
+    }
+
+L_bb8cf1d: // 0xbb8cf1d
+    // 0xbb8cf1d..0xbb8cf3c: TLS check 3 (guard 0x12ADEF10).
+    {
+        const std::int32_t g = native::gameData<std::int32_t>(0x12ADEF10);
+        const std::uint32_t tls_idx = native::gameData<std::uint32_t>(0x128767C8);
+        void* const tls_base = *reinterpret_cast<void**>(
+            reinterpret_cast<char*>(__readgsqword(0x58)) + tls_idx * 8);
+        if (g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<char*>(tls_base) + 4)) {
+            goto L_bb8d4be;
+        }
+    }
+
+L_bb8cf42: // 0xbb8cf42
+    // 0xbb8cf42..0xbb8cf61: TLS check 4 (guard 0x12ADEF20).
+    {
+        const std::int32_t g = native::gameData<std::int32_t>(0x12ADEF20);
+        const std::uint32_t tls_idx = native::gameData<std::uint32_t>(0x128767C8);
+        void* const tls_base = *reinterpret_cast<void**>(
+            reinterpret_cast<char*>(__readgsqword(0x58)) + tls_idx * 8);
+        if (g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<char*>(tls_base) + 4)) {
+            goto L_bb8d530;
+        }
+    }
+
+L_bb8cf67: // 0xbb8cf67
+    // 0xbb8cf67..0xbb8cf86: TLS check 5 (guard 0x12ADEF30).
+    {
+        const std::int32_t g = native::gameData<std::int32_t>(0x12ADEF30);
+        const std::uint32_t tls_idx = native::gameData<std::uint32_t>(0x128767C8);
+        void* const tls_base = *reinterpret_cast<void**>(
+            reinterpret_cast<char*>(__readgsqword(0x58)) + tls_idx * 8);
+        if (g > *reinterpret_cast<std::int32_t*>(reinterpret_cast<char*>(tls_base) + 4)) {
+            goto L_bb8d5a2;
+        }
+    }
+
+L_bb8cf8c: // 0xbb8cf8c: shared_ptr acquire/release.
+    r12 = *(void**)(reinterpret_cast<char*>(r15_) + 0x518);   // [a1+0x518]
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kOut2D0);       // [rbp+0x2D0]
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300) = 0;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 8) = 0;
+    rcx = *(void**)(reinterpret_cast<char*>(rax) + 8);       // [rax+8] ctrl
+    if (rcx != nullptr) {
+        // lock inc dword ptr [rcx+8]
+        _InterlockedIncrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(rcx) + 8));
+        r15_ = *(void**)(fp + 0x308); // old ctrl [rbp+0x308]
+        *(void**)(fp + sub_bb8ccb0_frame::kShared300) = *(void**)(rax);
+        *(void**)(fp + sub_bb8ccb0_frame::kShared300 + 8) = *(void**)(reinterpret_cast<char*>(rax) + 8);
+        if (r15_ != nullptr) {
+            // lock dec [r15+8]; jne d00b (skip both)
+            if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(r15_) + 8)) == 0) {
+                void** vtbl = *reinterpret_cast<void***>(r15_);
+                reinterpret_cast<void(__fastcall*)(void*)>(vtbl[0])(r15_);
+                // lock dec [r15+0xC]; jne d00b (nested inside first if)
+                if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(r15_) + 0xC)) == 0) {
+                    void** vtbl2 = *reinterpret_cast<void***>(r15_);
+                    reinterpret_cast<void(__fastcall*)(void*)>(vtbl2[1])(r15_);
+                }
+            }
+        }
+    } else {
+        rax = *(void**)(rax);          // [rax]
+        *(void**)(fp + sub_bb8ccb0_frame::kShared300) = rax;
+        *(void**)(fp + 0x308) = nullptr; // [rbp+0x308]=0
+    }
+
+L_bb8d00b:
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kShared300);
+    rax = *(void**)(reinterpret_cast<char*>(rax) + 0x18);
+    rax = *(void**)(rax);
+    *(void**)(fp + sub_bb8ccb0_frame::kStrPtr) = rax;        // [rbp+0x248] = chain ptr
+    rcx = fp + sub_bb8ccb0_frame::kStrLen;                   // &[rbp+0x250]
+    r8 = *(void**)(r12);        // 0xbb8d027  mov r8,[r12]
+    rdx = *(void**)(reinterpret_cast<char*>(rax) + 0x170);
+    // call 0xE86B370 (rcx=&fp+0x250, rdx=[rax+0x170], r8=[r12])
+    native::helpers::sub_e86b370(reinterpret_cast<sub_e86b370_rcx*>(rcx),
+                                 reinterpret_cast<sub_e86b370_rdx*>(rdx),
+                                 reinterpret_cast<sub_e86b370_r8*>(r8));
+
+    // 0xbb8d037..0xbb8d078: release for r15 (old ctrl).
+    *(void**)(fp + sub_bb8ccb0_frame::kSave2C8) = r12;
+    r15_ = *(void**)(fp + 0x308);   // [rbp+0x308]
+    if (r15_ != nullptr) {
+        if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(r15_) + 8)) == 0) {
+            void** vtbl = *reinterpret_cast<void***>(r15_);
+            reinterpret_cast<void(__fastcall*)(void*)>(vtbl[0])(r15_);
+            if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(r15_) + 0xC)) == 0) {
+                void** vtbl2 = *reinterpret_cast<void***>(r15_);
+                reinterpret_cast<void(__fastcall*)(void*)>(vtbl2[1])(r15_);
+            }
+        }
+    }
+
+L_bb8d078:
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kStrPtr);
+    rdx = *(void**)(reinterpret_cast<char*>(rax) + 0x2F8);
+    r8 = *(void**)(reinterpret_cast<char*>(rax) + 0x300);
+    r9 = reinterpret_cast<void*>(native::imageBase() + 0x12ADEE30);
+    rcx = fp + sub_bb8ccb0_frame::kShared300;
+    // call 0xC4BBA0 (out=&fp+0x300, base=[rax+0x2F8], end=[rax+0x300], key=&0x12ADEE30)
+    native::helpers::sub_c4bba0(rcx, rdx, r8, r9);
+
+    // 0xbb8d0a0..0xbb8d1ab: param block build.
+    rcx = *(void**)(fp + sub_bb8ccb0_frame::kA9);
+    rdx = *(void**)(fp + sub_bb8ccb0_frame::kA8);
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kA7);
+    *(void**)(fp + sub_bb8ccb0_frame::kParam198) = *(void**)(native::imageBase() + 0x12ADEF28);
+    u64tmp = *reinterpret_cast<std::uint16_t*>(native::imageBase() + 0x128C1A58);
+    *(std::uint16_t*)(fp + 0x1A0) = static_cast<std::uint16_t>(u64tmp);
+    *(std::uint32_t*)(fp + 0x1A4) = 0;
+    *(std::uint8_t*)(fp + 0x1A8) = 0;
+    *(void**)(fp + 0x1B0) = *(void**)(r14_);   // 0xbb8d0e5  mov r9,[r14]
+    *(std::uint8_t*)(fp + 0x1BA) = 0;
+    *(void**)(fp + 0x1C0) = *(void**)(native::imageBase() + 0x12ADEF18);
+    *(std::uint16_t*)(fp + 0x1C8) = static_cast<std::uint16_t>(u64tmp);
+    *(std::uint32_t*)(fp + 0x1CC) = 0;
+    *(std::uint8_t*)(fp + 0x1D0) = 0;
+    rcx = *(void**)(reinterpret_cast<char*>(rcx) + 8);   // [rcx+8] where rcx=a9
+    *(void**)(fp + 0x1D8) = rcx;
+    *(std::uint8_t*)(fp + 0x1E2) = 0;
+    rcx = *(void**)(native::imageBase() + 0x12ADEF08);
+    *(void**)(fp + 0x1E8) = rcx;
+    *(std::uint16_t*)(fp + 0x1F0) = static_cast<std::uint16_t>(u64tmp);
+    *(std::uint32_t*)(fp + 0x1F4) = 0;
+    *(std::uint8_t*)(fp + 0x1F8) = 0;
+    rcx = *(void**)(reinterpret_cast<char*>(rdx) + 8);   // [rdx+8] where rdx=a8
+    *(void**)(fp + 0x200) = rcx;
+    *(std::uint8_t*)(fp + 0x20A) = 0;
+    rcx = *(void**)(native::imageBase() + 0x12ADEEF8);
+    *(void**)(fp + 0x210) = rcx;
+    *(std::uint16_t*)(fp + 0x218) = static_cast<std::uint16_t>(u64tmp);
+    *(std::uint32_t*)(fp + 0x21C) = 0;
+    *(std::uint8_t*)(fp + 0x220) = 0;
+    rax = *(void**)(reinterpret_cast<char*>(rax) + 8);   // [rax+8] where rax=a7
+    *(void**)(fp + 0x228) = rax;
+    *(std::uint8_t*)(fp + 0x232) = 0;
+    *(std::uint64_t*)(fp + 0x2F0) = 0;
+    *(std::uint64_t*)(fp + 0x2F0 + 8) = 0;
+    *(std::uint64_t*)(fp + 0x2E0) = 0;
+    *(std::uint64_t*)(fp + 0x2E0 + 8) = 0;
+
+    // 0xbb8d1b2..0xbb8d1d2: alloc via vtable[1](allocObj, 0x20).
+    rax = alloc_call_slot1(alloc_obj_ptr(), 0x20u);
+    r14_ = rax;                                         // overwrites a3-reg
+    if (rax == nullptr) {
+        goto L_bb8d3d4;
+    }
+
+L_bb8d1d8:
+    rcx = *(void**)(fp + sub_bb8ccb0_frame::kA12);
+    rdx = *(void**)(fp + sub_bb8ccb0_frame::kA11);
+    r8 = *(void**)(fp + sub_bb8ccb0_frame::kA10);
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kA4);
+    *(void**)(fp + sub_bb8ccb0_frame::kAlloc2E0) = r14_;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kAllocLen) = 0x1E;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kAllocCap) = 0x1F;
+    *(std::uint64_t*)(reinterpret_cast<char*>(r14_) + 0xE) = *(std::uint64_t*)(native::imageBase() + 0xF5C5F28);
+    *(std::uint64_t*)(reinterpret_cast<char*>(r14_) + 0x16) = *(std::uint64_t*)(reinterpret_cast<char*>(native::imageBase() + 0xF5C5F28) + 8);
+    *(std::uint64_t*)(r14_) = *(std::uint64_t*)(native::imageBase() + 0xF5C5F1A);
+    *(std::uint64_t*)(reinterpret_cast<char*>(r14_) + 8) = *(std::uint64_t*)(reinterpret_cast<char*>(native::imageBase() + 0xF5C5F1A) + 8);
+    *(std::uint8_t*)(reinterpret_cast<char*>(r14_) + 0x1E) = 0;
+    *(std::uint32_t*)(fp + sub_bb8ccb0_frame::kShared300) = 0x3F800000;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 4) = 0;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 12) = 0;
+    *(std::uint32_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x14) = 0x3F800000;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x18) = 0;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x20) = 0;
+    *(std::uint32_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x28) = 0x3F800000;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x2C) = 0;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x34) = 0;
+    *(std::uint32_t*)(fp + sub_bb8ccb0_frame::kShared300 + 0x3C) = 0x3F800000;
+    *(std::uint8_t*)(fp + sub_bb8ccb0_frame::kCleanupFlag) = 0;
+    rbx = reinterpret_cast<char*>(rbx) + 8;             // 0xbb8d274  add rbx,8 (rbx was a6)
+    // 0xbb8d278..0xbb8d2d9: the twelve stack arguments go into the outgoing
+    // argument area (rsp+0x20..rsp+0x78); the C++ call below places them there
+    // by the same ABI, so no extra frame stores are needed.
+    rdx = fp;
+    r8 = fp + sub_bb8ccb0_frame::kShared300;
+    rcx = rsi;
+    r9 = rbx;                                           // a6+8
+    // call 0xBB8DBD0 (16 void* args)
+    native::sub_bb8dbd0(rcx, rdx, r8, r9, rax, r13,
+                        reinterpret_cast<void*>(native::imageBase() + 0x12ADEE60),
+                        fp + sub_bb8ccb0_frame::kAlloc2E0, rdi,
+                        fp + sub_bb8ccb0_frame::kParam210, fp + sub_bb8ccb0_frame::kParam1E8,
+                        fp + sub_bb8ccb0_frame::kParam1C0, fp + sub_bb8ccb0_frame::kParam198,
+                        *(void**)(fp + sub_bb8ccb0_frame::kA10),
+                        *(void**)(fp + sub_bb8ccb0_frame::kA11),
+                        *(void**)(fp + sub_bb8ccb0_frame::kA12));
+
+    // 0xbb8d2f3..0xbb8d3b9: cleanup and free.
+    if (*(std::uint8_t*)(fp + sub_bb8ccb0_frame::kCleanupFlag) != 1) {
+        goto L_bb8d33d;
+    }
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kShared300);
+    if (rax != nullptr) {
+        std::uint64_t sz = *reinterpret_cast<std::uint64_t*>(fp + sub_bb8ccb0_frame::kShared310)
+                         - reinterpret_cast<std::uint64_t>(rax);
+        if (sz >= 0x1000) {
+            std::uint64_t h = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(rax) - 8);
+            if ((reinterpret_cast<std::uint64_t>(rax) - 8 - h) >= 0x20) {
+                goto L_bb8d61b;
+            }
+            u64tmp = sz | 0x27;
+            rcx = reinterpret_cast<void*>(h);
+            // call 0xE935700 (rcx=h, rdx=size|0x27)
+            native::sub_e935700(reinterpret_cast<std::uint64_t>(rcx), u64tmp);
+            goto L_bb8d338_done;
+        }
+        // call 0xE935700 (rcx=base, rdx=size)
+        native::sub_e935700(reinterpret_cast<std::uint64_t>(rax), sz);
+    }
+
+L_bb8d338_done:
+L_bb8d33d:
+    rax = *(void**)(fp + sub_bb8ccb0_frame::kAllocCap);
+    if (reinterpret_cast<std::uintptr_t>(rax) >= 0x10) {
+        rcx = *(void**)(fp + sub_bb8ccb0_frame::kAlloc2E0);
+        rdx = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(rax) + 1);
+        if (reinterpret_cast<std::uintptr_t>(rdx) >= 0x1000) {
+            r8 = *(void**)(reinterpret_cast<char*>(rcx) - 8);
+            if ((reinterpret_cast<std::uintptr_t>(rcx) - 8 - reinterpret_cast<std::uintptr_t>(r8)) >= 0x20) {
+                goto L_bb8d61b;
+            }
+            u64tmp = reinterpret_cast<std::uintptr_t>(rax) + 0x28;
+            rdx = reinterpret_cast<void*>(u64tmp);
+            rcx = r8;
+            // call 0xE935700 (rcx=h, rdx=rax+0x28)
+            native::sub_e935700(reinterpret_cast<std::uint64_t>(rcx), u64tmp);
+            goto L_bb8d382;
+        }
+        // call 0xE935700 (rcx=base, rdx=rax+1)
+        native::sub_e935700(reinterpret_cast<std::uint64_t>(rcx), reinterpret_cast<std::uintptr_t>(rax) + 1);
+        goto L_bb8d382;
+    }
+
+L_bb8d382:
+    rsi = *(void**)(fp + sub_bb8ccb0_frame::kOut2D0 + 8);   // [rbp+0x2D8] ctrl
+    if (rsi != nullptr) {
+        if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(rsi) + 8)) == 0) {
+            void** vtbl = *reinterpret_cast<void***>(rsi);
+            reinterpret_cast<void(__fastcall*)(void*)>(vtbl[0])(rsi);
+            if (_InterlockedDecrement(reinterpret_cast<volatile LONG*>(reinterpret_cast<char*>(rsi) + 0xC)) == 0) {
+                void** vtbl2 = *reinterpret_cast<void***>(rsi);
+                reinterpret_cast<void(__fastcall*)(void*)>(vtbl2[1])(rsi);
+            }
+        }
+    }
+    return;
+
+L_bb8d3d4:
+    // call 0x9BC830 (ecx=0x20); result ignored; fall through to L_bb8d1d8 with r14_ still 0.
+    boundary_sub_9bc830(0x20u);
+    goto L_bb8d1d8;
+
+L_bb8d3e4:
+    // rcx=&image+0x12ADEEF0; call 0xE938CB0; cmp [guard],-1; jne loc_bb8cd0e
+    sub_e938cb0(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEEF0));
+    if (native::gameData<std::int32_t>(0x12ADEEF0) != 0xFFFFFFFF) {
+        goto L_bb8cd0e;
+    }
+    // zero [rbp+0x180] 16B; [rbp+0x238]=&image+0xF5710A0; [rbp+0x240]=0x18;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kInit180) = 0;
+    *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kInit180 + 8) = 0;
+    *(void**)(fp + 0x238) = reinterpret_cast<void*>(native::imageBase() + 0xF5710A0);
+    *(std::uint64_t*)(fp + 0x240) = 0x18;
+    // call 0x5668AC0 (rcx=&image+0x12ADEEE0, rdx=&fp+0x238, r8=&fp+0x180)
+    native::helpers::sub_5668ac0(reinterpret_cast<void*>(native::imageBase() + 0x12ADEEE0),
+                                 fp + 0x238, fp + sub_bb8ccb0_frame::kInit180);
+    // rcx=&image+0x12ADEEF0; call 0xE938D70; jmp loc_bb8cd0e
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEEF0));
+    goto L_bb8cd0e;
+
+L_bb8d44c:
+    // rcx=&0x12ADEF00; call 0xE938CB0; cmp [guard],-1; jne loc_bb8cf1d
+    sub_e938cb0(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF00));
+    if (native::gameData<std::int32_t>(0x12ADEF00) != 0xFFFFFFFF) {
+        goto L_bb8cf1d;
+    }
+    // rdx=&image+0xF5EA304 ("ColorMetalnessSubsurface"); rcx=&fp+0x248; call 0x79580
+    native::sub_79580(fp + sub_bb8ccb0_frame::kStrPtr,
+                      reinterpret_cast<const char*>(native::imageBase() + 0xF5EA304));
+    // rdx=[rbp+0x258] (len); SSO data ptr
+    slen = *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrLenF);
+    if (*(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrCap) >= 0x10) {
+        sdata = *(std::uint8_t**)(fp + sub_bb8ccb0_frame::kStrPtr);
+    } else {
+        sdata = fp + sub_bb8ccb0_frame::kStrPtr;
+    }
+    if (slen == 0) {
+        goto L_bb8d634;
+    }
+    {
+        std::uint64_t len = slen;
+        if (len >= 4) {
+            // unrolled FNV-1a 4 bytes/iter then tail
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t n = len & ~0x3ULL;
+            std::uint64_t i = 0;
+            while (i < n) {
+                h = (h ^ *(sdata + i)) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 1]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 2]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 3]) * 0x100000001B3ULL;
+                i += 4;
+            }
+            std::uint64_t t = len & 3;
+            std::uint64_t j = 0;
+            while (j < t) {
+                h = (h ^ sdata[i + j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        } else {
+            rcx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);
+            // tail with index 0
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t j = 0;
+            while (j < len) {
+                h = (h ^ sdata[j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        }
+        goto L_bb8d6f5_store0;
+    }
+
+L_bb8d4be:
+    sub_e938cb0(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF10));
+    if (native::gameData<std::int32_t>(0x12ADEF10) != 0xFFFFFFFF) {
+        goto L_bb8cf42;
+    }
+    native::sub_79580(fp + sub_bb8ccb0_frame::kStrPtr,
+                      reinterpret_cast<const char*>(native::imageBase() + 0xF5A6305));
+    slen = *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrLenF);
+    if (*(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrCap) >= 0x10) {
+        sdata = *(std::uint8_t**)(fp + sub_bb8ccb0_frame::kStrPtr);
+    } else {
+        sdata = fp + sub_bb8ccb0_frame::kStrPtr;
+    }
+    if (slen == 0) {
+        goto L_bb8d643;
+    }
+    {
+        std::uint64_t len = slen;
+        if (len >= 4) {
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t n = len & ~0x3ULL;
+            std::uint64_t i = 0;
+            while (i < n) {
+                h = (h ^ *(sdata + i)) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 1]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 2]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 3]) * 0x100000001B3ULL;
+                i += 4;
+            }
+            std::uint64_t t = len & 3;
+            std::uint64_t j = 0;
+            while (j < t) {
+                h = (h ^ sdata[i + j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        } else {
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t j = 0;
+            while (j < len) {
+                h = (h ^ sdata[j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        }
+        goto L_bb8d79e_store1;
+    }
+
+L_bb8d530:
+    sub_e938cb0(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF20));
+    if (native::gameData<std::int32_t>(0x12ADEF20) != 0xFFFFFFFF) {
+        goto L_bb8cf67;
+    }
+    native::sub_79580(fp + sub_bb8ccb0_frame::kStrPtr,
+                      reinterpret_cast<const char*>(native::imageBase() + 0xF547D4B));
+    slen = *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrLenF);
+    if (*(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrCap) >= 0x10) {
+        sdata = *(std::uint8_t**)(fp + sub_bb8ccb0_frame::kStrPtr);
+    } else {
+        sdata = fp + sub_bb8ccb0_frame::kStrPtr;
+    }
+    if (slen == 0) {
+        goto L_bb8d652;
+    }
+    {
+        std::uint64_t len = slen;
+        if (len >= 4) {
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t n = len & ~0x3ULL;
+            std::uint64_t i = 0;
+            while (i < n) {
+                h = (h ^ *(sdata + i)) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 1]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 2]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 3]) * 0x100000001B3ULL;
+                i += 4;
+            }
+            std::uint64_t t = len & 3;
+            std::uint64_t j = 0;
+            while (j < t) {
+                h = (h ^ sdata[i + j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        } else {
+            std::uint64_t h = 0xCBF29CE484222325ULL;
+            std::uint64_t j = 0;
+            while (j < len) {
+                h = (h ^ sdata[j]) * 0x100000001B3ULL;
+                ++j;
+            }
+            rcx = reinterpret_cast<void*>(h);
+        }
+        goto L_bb8d847_store2;
+    }
+
+L_bb8d5a2:
+    sub_e938cb0(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF30));
+    if (native::gameData<std::int32_t>(0x12ADEF30) != 0xFFFFFFFF) {
+        goto L_bb8cf8c;
+    }
+    native::sub_79580(fp + sub_bb8ccb0_frame::kStrPtr,
+                      reinterpret_cast<const char*>(native::imageBase() + 0xF5ADE70));
+    // SceneDepth variant: r8 = len, rdx=hash basis, rcx=prime; hash lands in rdx.
+    u64tmp = *(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrLenF);
+    if (*(std::uint64_t*)(fp + sub_bb8ccb0_frame::kStrCap) >= 0x10) {
+        sdata = *(std::uint8_t**)(fp + sub_bb8ccb0_frame::kStrPtr);
+    } else {
+        sdata = fp + sub_bb8ccb0_frame::kStrPtr;
+    }
+    if (u64tmp == 0) {
+        goto L_bb8d661;
+    }
+    {
+        std::uint64_t len = u64tmp;
+        std::uint64_t h = 0xCBF29CE484222325ULL;
+        if (len >= 4) {
+            std::uint64_t n = len & ~0x3ULL;
+            std::uint64_t i = 0;
+            while (i < n) {
+                h = (h ^ *(sdata + i)) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 1]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 2]) * 0x100000001B3ULL;
+                h = (h ^ sdata[i + 3]) * 0x100000001B3ULL;
+                i += 4;
+            }
+            std::uint64_t t = len & 3;
+            std::uint64_t j = 0;
+            while (j < t) {
+                h = (h ^ sdata[i + j]) * 0x100000001B3ULL;
+                ++j;
+            }
+        } else {
+            std::uint64_t j = 0;
+            while (j < len) {
+                h = (h ^ sdata[j]) * 0x100000001B3ULL;
+                ++j;
+            }
+        }
+        rdx = reinterpret_cast<void*>(h);
+        goto L_bb8d8dd_store3;
+    }
+
+L_bb8d61b:
+    // [rsp+0x20]=0; ecx=edx=r8d=r9d=0; call [0xF9A8C78](0,0,0,0,0); fall through to d634 block.
+    reinterpret_cast<void(__fastcall*)(void*, void*, void*, void*, std::size_t)>(failfast_slot_fn())
+        (nullptr, nullptr, nullptr, nullptr, 0);
+    rcx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);   // loc_bb8d634: mov rcx,basis
+    goto L_bb8d6f5_store0;
+
+L_bb8d634_block:
+    // shared tail: store basis, call 73150, e938d70(&0x12ADEF00), jmp cf1d
+    *(void**)(native::imageBase() + 0x12ADEEF8) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF00));
+    goto L_bb8cf1d;
+
+L_bb8d634:
+    rcx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);
+    goto L_bb8d634_block;
+
+L_bb8d643:
+    rcx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);
+    goto L_bb8d79e_block;
+
+L_bb8d652:
+    rcx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);
+    goto L_bb8d847_block;
+
+L_bb8d661:
+    rdx = reinterpret_cast<void*>(0xCBF29CE484222325ULL);
+    goto L_bb8d8dd_block;
+
+L_bb8d6f5_store0:
+    *(void**)(native::imageBase() + 0x12ADEEF8) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF00));
+    goto L_bb8cf1d;
+
+L_bb8d79e_store1:
+    *(void**)(native::imageBase() + 0x12ADEF08) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF10));
+    goto L_bb8cf42;
+
+L_bb8d847_store2:
+    *(void**)(native::imageBase() + 0x12ADEF18) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF20));
+    goto L_bb8cf67;
+
+L_bb8d8dd_store3:
+    *(void**)(native::imageBase() + 0x12ADEF28) = rdx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF30));
+    goto L_bb8cf8c;
+
+L_bb8d79e_block:
+    *(void**)(native::imageBase() + 0x12ADEF08) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF10));
+    goto L_bb8cf42;
+
+L_bb8d847_block:
+    *(void**)(native::imageBase() + 0x12ADEF18) = rcx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF20));
+    goto L_bb8cf67;
+
+L_bb8d8dd_block:
+    *(void**)(native::imageBase() + 0x12ADEF28) = rdx;
+    native::sub_73150(fp + sub_bb8ccb0_frame::kStrPtr);
+    sub_e938d70(reinterpret_cast<const char*>(native::imageBase() + 0x12ADEF30));
+    goto L_bb8cf8c;
+}
+
+} // namespace
+} // namespace native::helpers
+
+// LIFT_FN registration (r4 form, file end, qualified name).
+LIFT_FN(sub_bb8ccb0, "sub_bb8ccb0", 0xbb8ccb0, native::helpers::sub_bb8ccb0, nullptr);

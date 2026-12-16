@@ -681,7 +681,7 @@ loc_bb85cbe:
 // ============================================================================
 // Chunk step function: 0xbb84ee0..0xbb86653
 // ============================================================================
-static inline void chunk_bb84ee0_c01(ChunkState_bb84ee0_c01& s) {
+void chunk_bb84ee0_c01(ChunkState_bb84ee0_c01& s) {
     // ---- Prologue: 0xbb84ee0..0xbb84f37 -------------------------------------
     // 0xbb84ee0..0xbb84eeb: push rbp, r15, r14, r13, r12, rsi, rdi, rbx
     // 0xbb84eec: mov eax,0x1598
@@ -1298,7 +1298,7 @@ loc_bb85a93:
     {
         uint64_t rax = s.r12 + 0x240;
         s.rsi = s.frame[kSlot_0x0240];
-        uint64_t rcx = 0xF43FCE0;         // [data_f43fce0]
+        uint64_t rcx = (uint64_t)(imageBase() + 0xF43FCE0);  // lea rcx,[data_f43fce0]
         s.frame[kSlot_0x0C58] = rcx;
         s.frame[kSlot_0x0C60] = rax;
         s.frame[kSlot_0x0C90] = (uint64_t)&s.frame[kSlot_0x0C58];

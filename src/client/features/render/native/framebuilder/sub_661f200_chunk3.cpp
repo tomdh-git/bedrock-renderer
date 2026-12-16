@@ -108,10 +108,10 @@ namespace native {
 #endif
 
 // 0x6621c01..0x6621df9
-// Static inline step function for chunk 3 (cold out-of-line handlers)
+// Step function for chunk 3 (cold out-of-line handlers)
 // entry_rva: the RVA at which this chunk is entered (one of the block starts)
 // Returns the target RVA for jumps to chunk 1; 0 means fall-through/int3 (no return to chunk 1)
-static inline uint64_t sub_661f200_chunk3(Chunk3State& state, uint64_t entry_rva) {
+uint64_t sub_661f200_chunk3(Chunk3State& state, uint64_t entry_rva) {
     uint8_t* frame = state.frame;
     auto at_rbp = [&](int32_t off) -> uint8_t* { return frame + (off + 0x80); };
     auto at_qword = [&](int32_t off) -> uint64_t& { return *reinterpret_cast<uint64_t*>(at_rbp(off)); };

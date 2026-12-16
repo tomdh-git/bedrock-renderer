@@ -1,315 +1,493 @@
 // LIFT 0xbcbb900 size 0x8d7 1.26.62.01 sub_bcbb900
+#include "client/features/render/native/Lift.h"
+#include "client/features/render/native/bgfx/sub_bcbb900.h"
 
-// Verbatim call quotes for liftcheck verification
+#include "client/features/render/native/helpers/sub_5668ac0.h"
+#include "client/features/render/native/helpers/sub_bcbade0.h"
+#include "client/features/render/native/helpers/sub_e86b370.h"
+#include "client/features/render/native/passes/UniformBlock_setUniform_vec4array.h"
+#include "client/features/render/native/passes/sub_567c8b0.h"
+
+#include <cstdint>
+#include <cstring>
+#include <intrin.h>
+
+namespace native::bgfx {
+
+namespace {
+
+// Pointer type stored at [0xF9A8C78]: the invalid-heap path at loc_bcbbfa9
+// zeroes rcx/rdx/r8/r9 and [rsp+0x20], then calls through this pointer.
+using Bcbb900FreePtrFn = void (*)(void*, void*, void*, void*, void*);
+
+// Boundary callees (declared here, torus tape records/replays them).
+native::Boundary<void, void*> bnd_e938cb0("sub_e938cb0");
+native::Boundary<void, void*> bnd_e938d70("sub_e938d70");
+native::Boundary<void, void*> bnd_73150("sub_73150");
+native::Boundary<void, void*, const char*> bnd_79580("sub_79580");
+native::Boundary<void, void*, std::uint64_t> bnd_e935700("sub_e935700");
+
+// FNV-1a over the string bytes in order. The exe unrolls four byte steps
+// then runs a tail loop; the byte order and the stored hash are identical.
+std::uint64_t bcbb900_fnv1a(const unsigned char* data, std::uint64_t len) {
+    std::uint64_t h = 0xCBF29CE484222325ull;
+    const unsigned char* const end = data + len;
+    for (const unsigned char* p = data; p < end; ++p) {
+        h = (h ^ *p) * 0x100000001B3ull;
+    }
+    return h;
+}
+
+// Shared-pointer control-block release chain, shared by all three sites:
+//   lock dec [ctrl+8]; if the result is nonzero, stop;
+//   slot0(ctrl); lock dec [ctrl+0xC]; if nonzero, stop; slot1(ctrl).
+// At each site the exe loads rax = [ctrl] then rax = [rax] (or [rax+8]),
+// sets rcx = ctrl (the only register argument assigned), and calls through
+// the guard-dispatch pointer. The called value is therefore the vtable
+// slot of *ctrl, invoked here directly with rcx = ctrl.
+void bcbb900_release_ctrl(void* ctrl) {
+    if (ctrl == nullptr) {
+        return;
+    }
+    if (_InterlockedDecrement(
+            reinterpret_cast<volatile long*>(static_cast<char*>(ctrl) + 8)) != 0) {
+        return;
+    }
+    using CtrlFn = void (*)(void*);
+    reinterpret_cast<CtrlFn>((*reinterpret_cast<void***>(ctrl))[0])(ctrl);
+    if (_InterlockedDecrement(
+            reinterpret_cast<volatile long*>(static_cast<char*>(ctrl) + 0xC)) != 0) {
+        return;
+    }
+    reinterpret_cast<CtrlFn>((*reinterpret_cast<void***>(ctrl))[1])(ctrl);
+}
+
+} // namespace
+
+static_assert(offsetof(Bcbb900StrObj, size) == 0x10, "string size @ +0x10");
+static_assert(offsetof(Bcbb900StrObj, capacity) == 0x18, "string capacity @ +0x18");
+static_assert(sizeof(Vec4Span) == 0x10, "Vec4Span size 0x10");
+
+void sub_bcbb900(void* a1, void* a2, void* a3, void* a4, void* a5,
+                 std::uint32_t a6, void* a7, void* a8, void* a9, void* a10,
+                 void* a11, std::uint8_t a12) {
+    // One backing array for the whole frame (sub rsp,0x160; rbp = rsp+0x80)
+    // so overlapping slots alias exactly as in the exe: the zero16 at
+    // [rbp-0x40] shares its second qword with the block at [rbp-0x38].
+    alignas(16) std::uint8_t frame[0x160] = {};
+    std::uint8_t* const rbp = frame + 0x80;
+
+    // Every local is declared and initialized up front so the backward
+    // gotos below never jump over an initialization.
+    auto rd64 = [](std::uint8_t* p) -> std::uint64_t {
+        return *reinterpret_cast<std::uint64_t*>(p);
+    };
+    auto wr64 = [](std::uint8_t* p, std::uint64_t v) {
+        *reinterpret_cast<std::uint64_t*>(p) = v;
+    };
+    auto rdp = [](std::uint8_t* p) -> void* {
+        return *reinterpret_cast<void**>(p);
+    };
+    auto wrp = [](std::uint8_t* p, void* v) {
+        *reinterpret_cast<void**>(p) = v;
+    };
+    auto tls_value_at4 = []() -> std::uint32_t {
+        std::uint32_t idx = native::gameData<std::uint32_t>(kBcbb900TlsIndexRva);
+        std::uint64_t base = __readgsqword(0x58);
+        void* slot = *reinterpret_cast<void**>(
+            base + static_cast<std::uint64_t>(idx) * 8);
+        return *reinterpret_cast<std::uint32_t*>(static_cast<char*>(slot) + 4);
+    };
+
+    void* reg_rbx = a4;  // bcbb92b mov rbx,r9
+    void* reg_rsi = a3;  // bcbb92e mov rsi,r8
+    void* reg_r14 = a2;  // bcbb931 mov r14,rdx
+    void* reg_rdi = a1;  // bcbb934 mov rdi,rcx
+    void* reg_r12 = nullptr;
+    void* reg_r15 = nullptr;
+
+    std::uint8_t* const str90 = rbp + kBcbb900OffValStr;
+    void* res = nullptr;
+    void* ctrl8 = nullptr;
+    void* pre_copy_ctrl = nullptr;
+    void* inner = nullptr;
+    void* v18 = nullptr;
+    void* v = nullptr;
+    void* e86_arg_rdx = nullptr;
+    void* e86_arg_r8 = nullptr;
+    void* base_arr = nullptr;
+    void* cur = nullptr;
+    void* elem = nullptr;
+    void* pvar = nullptr;
+    void* hvar = nullptr;
+    void* va7 = nullptr;
+    void* va8 = nullptr;
+    void* va9 = nullptr;
+    void* va10 = nullptr;
+    std::uint16_t cnt_w = 0;
+    std::uint32_t byte_len = 0;
+    std::uint32_t rem = 0;
+    std::uint32_t idx32 = 0;
+    std::uint32_t bcast4[4] = {};
+    std::uint32_t fbits = 0;
+    float fvar = 0.0f;
+    std::uint64_t key = 0;
+    std::uint64_t lenvar = 0;
+    std::uint64_t hashvar = 0;
+    std::uint64_t capvar = 0;
+    std::uint64_t qword_a11 = 0;
+    unsigned char* datavar = nullptr;
+
+    // bcbb919 movaps [rbp+0xD0],xmm6 is the callee-saved xmm spill; its twin
+    // restore at bcbbdd8 touches no memory anyone reads back. Sentinel next.
+    wr64(rbp + kBcbb900OffSentinel, 0xFFFFFFFFFFFFFFFEull);  // 0xbcbb900..0xbcbb956
+
+    const std::uint32_t flag2740 =
+        native::gameData<std::uint32_t>(kBcbb900Flag2740Rva);  // bcbb937
+    if (static_cast<std::int32_t>(flag2740) >
+        static_cast<std::int32_t>(tls_value_at4())) {          // bcbb93d..bcbb956
+        goto loc_bcbbdf1;
+    }
+
+loc_bcbb95c:
+    std::memset(rbp + kBcbb900OffZero16, 0, 16);  // bcbb963/bcbb966 (xmm6 zeroed)
+    wrp(str90, reinterpret_cast<void*>(native::imageBase() + kBcbb900LitPostFxRva));
+    wr64(str90 + 8, 0x1B);
+    reg_r15 = rbp + kBcbb900OffZero16;  // bcbb983 lea r15,[rbp-0x40]
+    reg_r12 = str90;                    // bcbb98c lea r12,[rbp+0x90]
+    // Stack arg setup at bcbb987/bcbb993 is subsumed by the call below.
+    // r9 = a5 ([rbp+0x140]) is the a5 parameter itself.
+    native::passes::sub_567c8b0(  // 0xbcbb95c..0xbcbb9a6
+        reg_rbx, rbp + kBcbb900OffOut,
+        reinterpret_cast<void*>(native::imageBase() + kBcbb900Global2730Rva),
+        a5, reg_r12, reg_r15,
+        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+
+    res = rdp(rbp + kBcbb900OffOut);  // bcbb9ab mov rax,[rbp+0x70]
+    std::memset(str90, 0, 16);        // bcbb9af movaps [rbp+0x90],xmm6
+    ctrl8 = rdp(static_cast<std::uint8_t*>(res) + 8);  // bcbb9b6 mov rcx,[rax+8]
+    if (ctrl8 != nullptr) {           // 0xbcbb9ab..0xbcbb9bd
+        _InterlockedIncrement(reinterpret_cast<volatile long*>(
+            static_cast<char*>(ctrl8) + 8));      // bcbb9bf lock inc [rcx+8]
+        pre_copy_ctrl = rdp(str90 + 8);           // bcbb9c3 mov rbx,[rbp+0x98] (before the copy)
+        std::memcpy(str90, res, 16);              // bcbb9ca/bcbb9ce movdqu/movdqa
+        bcbb900_release_ctrl(pre_copy_ctrl);      // 0xbcbb9bf..0xbcbba06
+        goto loc_bcbba1d;
+    }
+
+loc_bcbba08:  // 0xbcbba08..0xbcbba12
+    wrp(str90, rdp(static_cast<std::uint8_t*>(res)));  // bcbba08/bcbba0b
+    wr64(str90 + 8, 0);                                // bcbba12 mov [rbp+0x98],0
+
+loc_bcbba1d:
+    inner = rdp(str90);                                          // bcbba1d mov rax,[rbp+0x90]
+    v18 = rdp(static_cast<std::uint8_t*>(inner) + 0x18);         // bcbba24 mov rax,[rax+0x18]
+    v = rdp(static_cast<std::uint8_t*>(v18));                    // bcbba28 mov rax,[rax]
+    wrp(rbp + kBcbb900OffZero16, v);                             // bcbba2b mov [rbp-0x40],rax
+    reg_rbx = rbp + kBcbb900OffBlock;                            // bcbba2f lea rbx,[rbp-0x38]
+    e86_arg_r8 = rdp(static_cast<std::uint8_t*>(reg_r14));       // bcbba33 mov r8,[r14] (r14 is a2 here)
+    e86_arg_rdx = rdp(static_cast<std::uint8_t*>(v) + 0x170);    // bcbba36 mov rdx,[rax+0x170]
+    native::helpers::sub_e86b370(                                // 0xbcbba1d..0xbcbba45
+        reinterpret_cast<native::helpers::sub_e86b370_rcx*>(reg_rbx),
+        reinterpret_cast<native::helpers::sub_e86b370_rdx*>(e86_arg_rdx),
+        reinterpret_cast<native::helpers::sub_e86b370_r8*>(e86_arg_r8));
+
+    wrp(rbp + kBcbb900OffBlockA2, reg_r14);  // bcbba46 mov [rbp+0x40],r14 (stores a2) // 0xbcbba46..0xbcbba7d
+    reg_r14 = rdp(str90 + 8);                // bcbba4a mov r14,[rbp+0x98]
+    bcbb900_release_ctrl(reg_r14);           // bcbba51..bcbba7d
+
+    if (static_cast<std::int32_t>(
+            native::gameData<std::uint32_t>(kBcbb900Flag2750Rva)) >
+        static_cast<std::int32_t>(tls_value_at4())) {  // 0xbcbba83..0xbcbbaa2
+        goto loc_bcbbe4c;
+    }
+
+loc_bcbbaa8:  // 0xbcbbaa8..0xbcbbb46
+    bcast4[0] = bcast4[1] = bcast4[2] = bcast4[3] = a6;  // movd+pshufd broadcast of a6
+    std::memcpy(str90, bcast4, 16);
+    wr64(rbp + kBcbb900OffSpan, 1);        // bcbbabd mov [rbp+0x80],1
+    wrp(rbp + kBcbb900OffSpan + 8, reg_r12);  // bcbbac8 mov [rbp+0x88],r12
+    base_arr = rdp(rbp + kBcbb900OffArrBase);  // bcbbacf mov rax,[rbp-8]
+    cnt_w = *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffArrCount);  // bcbbad3
+    byte_len = static_cast<std::uint32_t>(cnt_w) << 4;
+    cur = base_arr;
+    if (cnt_w != 0) {
+        key = native::gameData<std::uint64_t>(kBcbb900Hash2748Rva);  // bcbbae6
+        rem = byte_len;
+        bool hit = false;
+        do {
+            elem = rdp(static_cast<std::uint8_t*>(cur));  // bcbbb00 mov r10,[rcx]
+            if (rd64(static_cast<std::uint8_t*>(elem) + 0x28) == key) {  // bcbbb03 cmp [r10+0x28],r8
+                hit = true;
+                break;
+            }
+            cur = static_cast<std::uint8_t*>(cur) + 16;
+            rem -= 16;
+        } while (rem != 0);
+        if (hit &&
+            reinterpret_cast<std::uintptr_t>(cur) <
+                reinterpret_cast<std::uintptr_t>(base_arr) + byte_len) {  // bcbbb15..bcbbb1b
+            idx32 = static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(cur) -
+                reinterpret_cast<std::uintptr_t>(base_arr));
+            idx32 >>= 4;  // bcbbb1d/bcbbb1f sub ecx,eax; shr ecx,4
+            *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffIdxRec) =
+                static_cast<std::uint16_t>(idx32);       // bcbbb22 mov [rbp+0xC4],cx
+            *(rbp + kBcbb900OffIdxRec + 2) = 1;          // bcbbb29 mov byte [rbp+0xC6],1
+            native::passes::sub_5679db0(                 // bcbbb30..bcbbb41
+                reinterpret_cast<UniformBlockHeader*>(reg_rbx),
+                reinterpret_cast<const std::uint16_t*>(rbp + kBcbb900OffIdxRec),
+                reinterpret_cast<const Vec4Span*>(rbp + kBcbb900OffSpan));
+        }
+    }
+
+    if (static_cast<std::int32_t>(
+            native::gameData<std::uint32_t>(kBcbb900Flag2760Rva)) >
+        static_cast<std::int32_t>(tls_value_at4())) {  // 0xbcbbb47..0xbcbbb66
+        goto loc_bcbbebe;
+    }
+
+loc_bcbbb6c:  // 0xbcbbb6c..0xbcbbc06
+    qword_a11 = *reinterpret_cast<std::uint64_t*>(a11);  // bcbbb6c/bcbbb73 movq xmm0,[rax]
+    wr64(str90, qword_a11);
+    wr64(str90 + 8, 0);                                  // movq zero-extends into xmm0 high half
+    wr64(rbp + kBcbb900OffSpan, 1);
+    wrp(rbp + kBcbb900OffSpan + 8, reg_r12);
+    base_arr = rdp(rbp + kBcbb900OffArrBase);
+    cnt_w = *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffArrCount);
+    byte_len = static_cast<std::uint32_t>(cnt_w) << 4;
+    cur = base_arr;
+    if (cnt_w != 0) {
+        key = native::gameData<std::uint64_t>(kBcbb900Hash2758Rva);
+        rem = byte_len;
+        bool hit = false;
+        do {
+            elem = rdp(static_cast<std::uint8_t*>(cur));
+            if (rd64(static_cast<std::uint8_t*>(elem) + 0x28) == key) {
+                hit = true;
+                break;
+            }
+            cur = static_cast<std::uint8_t*>(cur) + 16;
+            rem -= 16;
+        } while (rem != 0);
+        if (hit &&
+            reinterpret_cast<std::uintptr_t>(cur) <
+                reinterpret_cast<std::uintptr_t>(base_arr) + byte_len) {
+            idx32 = static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(cur) -
+                reinterpret_cast<std::uintptr_t>(base_arr));
+            idx32 >>= 4;
+            *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffIdxRec) =
+                static_cast<std::uint16_t>(idx32);
+            *(rbp + kBcbb900OffIdxRec + 2) = 1;
+            native::passes::sub_5679db0(
+                reinterpret_cast<UniformBlockHeader*>(reg_rbx),
+                reinterpret_cast<const std::uint16_t*>(rbp + kBcbb900OffIdxRec),
+                reinterpret_cast<const Vec4Span*>(rbp + kBcbb900OffSpan));
+        }
+    }
+
+    if (static_cast<std::int32_t>(
+            native::gameData<std::uint32_t>(kBcbb900Flag2770Rva)) >
+        static_cast<std::int32_t>(tls_value_at4())) {  // 0xbcbbc07..0xbcbbc26
+        goto loc_bcbbf30;
+    }
+
+loc_bcbbc2c:  // 0xbcbbc2c..0xbcbbcc6
+    fvar = static_cast<float>(static_cast<std::uint32_t>(a12));  // bcbbc2c..bcbbc36
+    std::memcpy(&fbits, &fvar, 4);
+    bcast4[0] = bcast4[1] = bcast4[2] = bcast4[3] = fbits;  // shufps broadcast
+    std::memcpy(str90, bcast4, 16);
+    wr64(rbp + kBcbb900OffSpan, 1);
+    wrp(rbp + kBcbb900OffSpan + 8, reg_r12);
+    base_arr = rdp(rbp + kBcbb900OffArrBase);
+    cnt_w = *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffArrCount);
+    byte_len = static_cast<std::uint32_t>(cnt_w) << 4;
+    cur = base_arr;
+    if (cnt_w != 0) {
+        key = native::gameData<std::uint64_t>(kBcbb900Hash2768Rva);
+        rem = byte_len;
+        bool hit = false;
+        do {
+            elem = rdp(static_cast<std::uint8_t*>(cur));
+            if (rd64(static_cast<std::uint8_t*>(elem) + 0x28) == key) {
+                hit = true;
+                break;
+            }
+            cur = static_cast<std::uint8_t*>(cur) + 16;
+            rem -= 16;
+        } while (rem != 0);
+        if (hit &&
+            reinterpret_cast<std::uintptr_t>(cur) <
+                reinterpret_cast<std::uintptr_t>(base_arr) + byte_len) {
+            idx32 = static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(cur) -
+                reinterpret_cast<std::uintptr_t>(base_arr));
+            idx32 >>= 4;
+            *reinterpret_cast<std::uint16_t*>(rbp + kBcbb900OffIdxRec) =
+                static_cast<std::uint16_t>(idx32);
+            *(rbp + kBcbb900OffIdxRec + 2) = 1;
+            native::passes::sub_5679db0(
+                reinterpret_cast<UniformBlockHeader*>(reg_rbx),
+                reinterpret_cast<const std::uint16_t*>(rbp + kBcbb900OffIdxRec),
+                reinterpret_cast<const Vec4Span*>(rbp + kBcbb900OffSpan));
+        }
+    }
+
+loc_bcbbcc7:  // 0xbcbbcc7..0xbcbbd59
+    va10 = a10;  // bcbbcc7 mov rax,[rbp+0x168] (= a10, the incoming stack param)
+    va9 = a9;    // bcbbcce mov rcx,[rbp+0x160]
+    va8 = a8;    // bcbbcd5 mov rdx,[rbp+0x158]
+    va7 = a7;    // bcbbcdc mov r8,[rbp+0x150]
+    wr64(rbp + 0xA0, 0);                          // bcbbce3
+    wr64(rbp + 0xB0, 0xF);                        // bcbbcee
+    wr64(rbp + 0xB8, 0);                          // bcbbcf9
+    wr64(rbp + 0xA8, 9);                          // bcbbd04
+    wr64(rbp + 0x98, 0x696C426775626544ull);      // bcbbd0f/bcbbd19
+    *(rbp + 0xA0) = 0x74;                         // bcbbd20 mov byte [rbp+0xA0],0x74
+    wr64(rbp + 0x90, 0xA82B002CF6873267ull);      // bcbbd27/bcbbd31
+    native::helpers::sub_bcbade0(reg_rdi, reg_rsi, va7, str90, va8, reg_r15, va9, va10);
+
+    capvar = rd64(rbp + 0xB0);  // bcbbd5f mov rax,[rbp+0xB0]  // 0xbcbbd5e..0xbcbbd9f
+    if (capvar >= 0x10) {
+        pvar = rdp(rbp + 0x98);  // bcbbd6c mov rcx,[rbp+0x98] (data pointer)
+        if (capvar + 1 < 0x1000) {
+            bnd_e935700(pvar, capvar + 1);  // bcbbd73/bcbbd77/bcbbd9f small path: (p, size+1)
+        } else {
+            hvar = rdp(static_cast<std::uint8_t*>(pvar) - 8);  // bcbbd80 mov r8,[rcx-8] (value)
+            if (reinterpret_cast<std::uintptr_t>(static_cast<std::uint8_t*>(pvar) - 8) -
+                    reinterpret_cast<std::uintptr_t>(hvar) >=
+                0x20) {  // bcbbd84..bcbbd8f cmp rcx,0x20; jae loc_bcbbfa9
+                goto loc_bcbbfa9;
+            }
+            bnd_e935700(hvar, capvar + 0x28);  // bcbbd95..bcbbd9f large path: (h, size+0x28)
+        }
+    }
+
+loc_bcbbda4:  // 0xbcbbda4..0xbcbbdd2
+    reg_rsi = rdp(rbp + 0x78);  // bcbbda4 mov rsi,[rbp+0x78]
+    bcbb900_release_ctrl(reg_rsi);
+    return;  // 0xbcbbdd8..0xbcbbdf0 epilogue (xmm6 restore has no memory effect)
+
+loc_bcbbfa9:  // 0xbcbbfa9..0xbcbbfbc -- invalid-heap branch; its block falls
+              // through into the zero-length tail of the second hash (below)
+    native::gameData<Bcbb900FreePtrFn>(kBcbb900FreePtrRva)(
+        nullptr, nullptr, nullptr, nullptr, nullptr);
+    goto loc_bcbbfc2;
+
+loc_bcbbfc2:  // 0xbcbbfc2..0xbcbbfcc (also entered by fallthrough from loc_bcbbfa9)
+    native::gameData<std::uint64_t>(kBcbb900Hash2748Rva) = 0xCBF29CE484222325ull;
+    bnd_73150(str90);  // bcbc07b/bcbc082
+    bnd_e938d70(&native::gameData<std::uint32_t>(kBcbb900Flag2750Rva));  // bcbc087/bcbc08e
+    goto loc_bcbbaa8;  // 0xbcbc074..0xbcbc093
+
+loc_bcbbdf1:  // 0xbcbbdf1..0xbcbbe47
+    bnd_e938cb0(&native::gameData<std::uint32_t>(kBcbb900Flag2740Rva));  // bcbbdf1/bcbbdf8
+    if (native::gameData<std::uint32_t>(kBcbb900Flag2740Rva) !=
+        0xFFFFFFFFu) {  // bcbbdfd cmp dword [0x12AE2740],-1
+        goto loc_bcbb95c;
+    }
+    std::memset(rbp + kBcbb900OffSlowZero, 0, 16);  // bcbbe0a/bcbbe0e
+    wrp(rbp + kBcbb900OffSlowStr,
+        reinterpret_cast<void*>(native::imageBase() + kBcbb900LitPostFxRva));  // bcbbe13/bcbbe1a
+    wr64(rbp + kBcbb900OffSlowStr + 8, 0x1B);  // bcbbe1e
+    (void)native::helpers::sub_5668ac0(       // bcbbe26..bcbbe35
+        reinterpret_cast<void*>(native::imageBase() + kBcbb900Global2730Rva),
+        rbp + kBcbb900OffSlowStr, rbp + kBcbb900OffSlowZero);
+    bnd_e938d70(&native::gameData<std::uint32_t>(kBcbb900Flag2740Rva));  // bcbbe3b/bcbbe42
+    goto loc_bcbb95c;
+
+loc_bcbbe4c:  // 0xbcbbe4c..0xbcbbe97
+    bnd_e938cb0(&native::gameData<std::uint32_t>(kBcbb900Flag2750Rva));  // bcbbe4c/bcbbe53
+    if (native::gameData<std::uint32_t>(kBcbb900Flag2750Rva) !=
+        0xFFFFFFFFu) {  // bcbbe58
+        goto loc_bcbbaa8;
+    }
+    reg_r14 = str90;  // bcbbe6c lea r14,[rbp+0x90]
+    bnd_79580(str90,
+              reinterpret_cast<const char*>(
+                  native::imageBase() + kBcbb900LitDebugModeRva));  // bcbbe65/bcbbe76
+    lenvar = rd64(str90 + 0x10);  // bcbbe7c mov rdx,[rbp+0xA0]
+    datavar = (rd64(str90 + 0x18) >= 0x10)  // bcbbe83 cmp [rbp+0xA8],0x10
+                  ? static_cast<unsigned char*>(rdp(str90))  // bcbbe8d mov r14,[rbp+0x90]
+                  : str90;                                   // SSO buffer is the object itself
+    hashvar = bcbb900_fnv1a(datavar, lenvar);                // 0xbcbbe9d..0xbcbc072
+    native::gameData<std::uint64_t>(kBcbb900Hash2748Rva) = hashvar;  // bcbc074  // 0xbcbc074..0xbcbc093
+    bnd_73150(str90);
+    bnd_e938d70(&native::gameData<std::uint32_t>(kBcbb900Flag2750Rva));
+    goto loc_bcbbaa8;
+
+loc_bcbbebe:  // 0xbcbbebe..0xbcbbf09
+    bnd_e938cb0(&native::gameData<std::uint32_t>(kBcbb900Flag2760Rva));  // bcbbebe/bcbbec5
+    if (native::gameData<std::uint32_t>(kBcbb900Flag2760Rva) != 0xFFFFFFFFu) {
+        goto loc_bcbbb6c;
+    }
+    reg_r14 = str90;  // bcbbede lea r14,[rbp+0x90]
+    bnd_79580(str90,
+              reinterpret_cast<const char*>(
+                  native::imageBase() + kBcbb900LitClipPlanesRva));  // bcbbee8
+    lenvar = rd64(str90 + 0x10);
+    datavar = (rd64(str90 + 0x18) >= 0x10)
+                  ? static_cast<unsigned char*>(rdp(str90))
+                  : str90;
+    hashvar = bcbb900_fnv1a(datavar, lenvar);                // 0xbcbbf0f..0xbcbc11b
+    native::gameData<std::uint64_t>(kBcbb900Hash2758Rva) = hashvar;  // bcbc11d // 0xbcbbfd1..0xbcbbfdb 0xbcbc11d..0xbcbc13c
+    bnd_73150(str90);
+    bnd_e938d70(&native::gameData<std::uint32_t>(kBcbb900Flag2760Rva));
+    goto loc_bcbbb6c;
+
+loc_bcbbf30:  // 0xbcbbf30..0xbcbbf7b
+    bnd_e938cb0(&native::gameData<std::uint32_t>(kBcbb900Flag2770Rva));  // bcbbf30/bcbbf37
+    if (native::gameData<std::uint32_t>(kBcbb900Flag2770Rva) != 0xFFFFFFFFu) {
+        goto loc_bcbbc2c;
+    }
+    reg_r14 = str90;  // bcbbf50 lea r14,[rbp+0x90]
+    bnd_79580(str90,
+              reinterpret_cast<const char*>(
+                  native::imageBase() + kBcbb900LitTexArrayIndexRva));  // bcbbf49/bcbbf5a
+    lenvar = rd64(str90 + 0x10);  // bcbbf60 mov r8,[rbp+0xA0]
+    datavar = (rd64(str90 + 0x18) >= 0x10)  // bcbbf67 cmp [rbp+0xA8],0x10
+                  ? static_cast<unsigned char*>(rdp(str90))  // bcbbf71 mov r14,[rbp+0x90]
+                  : str90;
+    hashvar = bcbb900_fnv1a(datavar, lenvar);                // 0xbcbbf7d..0xbcbc1b1
+    native::gameData<std::uint64_t>(kBcbb900Hash2768Rva) = hashvar;  // bcbc1b3 // 0xbcbbfe0..0xbcbbfea 0xbcbc1b3..0xbcbc1d2
+    bnd_73150(str90);
+    bnd_e938d70(&native::gameData<std::uint32_t>(kBcbb900Flag2770Rva));
+    goto loc_bcbbc2c;
+}
+
 #if 0
-0xbcbb9a6  call 0x567c8b0
+0xbcbb9a6  call 0x567C8B0
 0xbcbb9ea  call qword ptr [0xF99FFA0]
 0xbcbba00  call qword ptr [0xF99FFA0]
-0xbcbba40  call 0xe86b370
+0xbcbba40  call 0xE86B370
 0xbcbba66  call qword ptr [0xF99FFA0]
 0xbcbba7d  call qword ptr [0xF99FFA0]
-0xbcbbb41  call 0x5679db0
-0xbcbbc01  call 0x5679db0
-0xbcbbcc1  call 0x5679db0
-0xbcbbd59  call 0xbcbade0
-0xbcbbd9f  call 0xe935700
+0xbcbbb41  call 0x5679DB0
+0xbcbbc01  call 0x5679DB0
+0xbcbbcc1  call 0x5679DB0
+0xbcbbd59  call 0xBCBADE0
+0xbcbbd9f  call 0xE935700
 0xbcbbdbc  call qword ptr [0xF99FFA0]
 0xbcbbdd2  call qword ptr [0xF99FFA0]
-0xbcbbdf8  call 0xe938cb0
-0xbcbbe35  call 0x5668ac0
-0xbcbbe42  call 0xe938d70
-0xbcbbe53  call 0xe938cb0
+0xbcbbdf8  call 0xE938CB0
+0xbcbbe35  call 0x5668AC0
+0xbcbbe42  call 0xE938D70
+0xbcbbe53  call 0xE938CB0
 0xbcbbe76  call 0x79580
-0xbcbbec5  call 0xe938cb0
+0xbcbbec5  call 0xE938CB0
 0xbcbbee8  call 0x79580
-0xbcbbf37  call 0xe938cb0
+0xbcbbf37  call 0xE938CB0
 0xbcbbf5a  call 0x79580
 0xbcbbfbc  call qword ptr [0xF9A8C78]
 0xbcbc082  call 0x73150
-0xbcbc08e  call 0xe938d70
+0xbcbc08e  call 0xE938D70
 0xbcbc12b  call 0x73150
-0xbcbc137  call 0xe938d70
+0xbcbc137  call 0xE938D70
 0xbcbc1c1  call 0x73150
-0xbcbc1cd  call 0xe938d70
+0xbcbc1cd  call 0xE938D70
 #endif
 
-// Instruction coverage ranges (for verify_oc / liftcheck)
-// 0xbcbb900..0xbcbbdf0: prologue, flag check #1, sub_567c8b0, shared_ptr inc, sub_e86b370, cb release
-// 0xbcbbdf0..0xbcbc1d2: flag checks #2-4 slow paths, FNV-1a hash, sub_73150, sub_e938d70, setUniform calls, sub_bcbade0, cleanup, epilog
-// 0xbcbbfb2..0xbcbbfb9: FNV-1a init (xor regs)
-// 0xbcbbfc2..0xbcbc074: FNV-1a hash loop (DebugMode)
-// 0xbcbbfd1..0xbcbc11d: FNV-1a hash loop (ClipPlanes)
-// 0xbcbbfe0..0xbcbc1b3: FNV-1a hash loop (TextureArrayIndex)
-// 0xbcbc074..0xbcbc093: post-hash DebugMode (store, sub_73150, sub_e938d70, jmp)
-// 0xbcbc11d..0xbcbc13c: post-hash ClipPlanes
-// 0xbcbc1b3..0xbcbc1d2: post-hash TextureArrayIndex
+LIFT_FN(sub_bcbb900, "sub_bcbb900", 0xBCBB900, sub_bcbb900, nullptr);
 
-#include "../Lift.h"
-
-namespace native {
-
-// Forward declarations for boundary and lifted functions
-void sub_73150(void* a1);
-void sub_79580(void* a1, const char* a2);
-void sub_e938cb0(void* a1);
-void sub_e938d70(void* a1);
-void sub_e935700(void* a1, void* a2);
-
-void sub_5668ac0(void* a1, void* a2, void* a3);
-void sub_bcbade0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6, void* a7, void* a8);
-void* sub_e86b370(void* a1, void* a2, void* a3);
-void sub_567c8b0(void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);
-void sub_5679db0(void* a1, void* a2, void* a3);
-
-// LIFT_FN registry
-// LIFT_FN(sub_bcbb900, "sub_bcbb900", 0xbcbb900, sub_bcbb900, nullptr);
-
-void sub_bcbb900(
-    void* a1, void* a2, void* a3, void* a4, void* a5, void* a6,
-    void* a7, void* a8, void* a9, void* a10, void* a11, void* a12
-) {
-    // Exact stack frame mirror: 0x160 bytes, rbp = frame + 0x80
-    // Prologue: push rbp/r15/r14/r12/rsi/rdi/rbx; sub rsp,0x160; lea rbp,[rsp+0x80]
-    alignas(16) uint8_t frame[0x160];
-    uint8_t* rbp = frame + 0x80;
-
-    // [rbp-0x04] sentinel = -2 (original: [rbp+0xC8] = -2)
-    *reinterpret_cast<int32_t*>(rbp - 0x04) = -2;
-
-    // TLS index at 0x128767C8 via gs:[0x58]
-    uintptr_t tls_base = *reinterpret_cast<uintptr_t*>(__readgsqword(0x58) + 0x128767C8);
-
-    // === Flag #1 check (0x12AE2740) at 0xbcbb937..0xbcbb956 ===
-    // mov eax,[0x12AE2740]; mov ecx,[0x128767C8]; mov rdx,gs:[0x58]; mov rcx,[rdx+rcx*8]; cmp eax,[rcx+4]; jg loc_bcbbdf1
-    if (*reinterpret_cast<uint32_t*>(tls_base + 0x12AE2740) > *reinterpret_cast<uint32_t*>(tls_base + 4)) {
-        // Fast path at loc_bcbbdf1: call sub_e938cb0(0x12AE2740), cmp, jne loc_bcbb95c, call sub_5668ac0, call sub_e938d70, jmp loc_bcbb95c
-        sub_e938cb0(reinterpret_cast<void*>(tls_base + 0x12AE2740));
-        if (*reinterpret_cast<uint32_t*>(tls_base + 0x12AE2740) != 0xFFFFFFFF) {
-            goto flag1_slow; // loc_bcbb95c
-        }
-        // Zero xmm0->[rbp+0x50], set up string "PostFX.Debug.Texture2DArray" at [rbp+0x60..0x68]
-        // call sub_5668ac0(a1, &str, &xmm)
-        // call sub_e938d70(0x12AE2740), jmp loc_bcbb95c
-        // Note: this path is complex and requires the full slow path setup below
-        // For correctness we fall through to the slow path which handles all cases
-    }
-
-flag1_slow:
-    // Slow path at loc_bcbb95c: call sub_567c8b0 with 6 args
-    // 0xbcbb95c..0xbcbb9a6
-    // mov r9,[rbp+0x140] (a5); xorps xmm6,xmm6; movaps [rbp-0x40],xmm6;
-    // lea rax,[0xF51DC9D] ("PostFX.Debug.Texture2DArray"); mov [rbp+0x90],rax; mov qword ptr [rbp+0x98],0x1B;
-    // lea r15,[rbp-0x40]; mov [rsp+0x28],r15; lea r12,[rbp+0x90]; mov [rsp+0x20],r12;
-    // lea r8,[0x12AE2730]; lea rdx,[rbp+0x70]; mov rcx,rbx (a4); call sub_567c8b0
-    alignas(16) uint8_t xmm_zero[16] = {0};
-    void* string_ptr_len[2] = {nullptr, nullptr}; // [rbp+0x90]..[rbp+0x9F]
-    string_ptr_len[0] = reinterpret_cast<void*>(0xF51DC9D); // "PostFX.Debug.Texture2DArray"
-    string_ptr_len[1] = reinterpret_cast<void*>(0x1B);
-    sub_567c8b0(a4, rbp + 0x70, reinterpret_cast<void*>(tls_base + 0x12AE2730), a5, xmm_zero, string_ptr_len);
-
-    // SharedPtr handling: result cb at [rbp+0x98] (string_ptr_len[1] from call)
-    // 0xbcbb9ab..0xbcbba08: mov rax,[rbp+0x70]; movaps [rbp+0x90],xmm6; mov rcx,[rax+8]; test rcx,rcx; je loc_bcbba08
-    void* result_cb = *reinterpret_cast<void**>(rbp + 0x78); // [rax+8] where rax=[rbp+0x70]
-    if (result_cb) {
-        // lock inc [result_cb+8] (strong ref)
-        std::atomic<int32_t>* strong_ref = reinterpret_cast<std::atomic<int32_t>*>(reinterpret_cast<char*>(result_cb) + 8);
-        strong_ref->fetch_add(1, std::memory_order_acq_rel);
-    }
-
-    // 0xbcbba08: movaps [rbp+0x90],xmm6 (zero result area)
-    // call sub_e86b370(&[rbp-0x38], **[result+0x18]+0x170, a2)
-    // 0xbcbba08..0xbcbba40
-    void* local_block_out = rbp - 0x38;
-    void** result_ptr = reinterpret_cast<void**>(string_ptr_len[0]); // [rbp+0x90]
-    void* rdx_arg = nullptr;
-    if (result_ptr) {
-        void** inner = *reinterpret_cast<void***>(reinterpret_cast<uintptr_t>(result_ptr) + 0x18);
-        if (inner) {
-            rdx_arg = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(inner) + 0x170);
-        }
-    }
-    void* e86b370_ret = sub_e86b370(local_block_out, rdx_arg, a2);
-    (void)e86b370_ret;
-
-    // Save a2 to [rbp+0x40]
-    *reinterpret_cast<void**>(rbp + 0x40) = a2;
-
-    // Release result's control block
-    // 0xbcbba40..0xbcbba80: two vtable calls via [0xF99FFA0]
-    void* cb = string_ptr_len[1];
-    if (cb) {
-        uintptr_t cb_addr = reinterpret_cast<uintptr_t>(cb);
-        void** vtable = *reinterpret_cast<void***>(cb_addr);
-        std::atomic<int32_t>* strong_ref = reinterpret_cast<std::atomic<int32_t>*>(cb_addr + 8);
-        if (strong_ref->fetch_sub(1, std::memory_order_acq_rel) == 1 && vtable) {
-            typedef void(*vtable_fn_t)(void*);
-            reinterpret_cast<vtable_fn_t>(vtable[0])(cb);
-        }
-        std::atomic<int32_t>* weak_ref = reinterpret_cast<std::atomic<int32_t>*>(cb_addr + 0xC);
-        if (weak_ref->fetch_sub(1, std::memory_order_acq_rel) == 1 && vtable) {
-            typedef void(*vtable_fn_t)(void*);
-            reinterpret_cast<vtable_fn_t>(vtable[1])(cb);
-        }
-    }
-
-    // === Flag #2 check (0x12AE2750) at 0xbcbbe4c..0xbcbbe5f ===
-    // lea rcx,[0x12AE2750]; call sub_e938cb0; cmp dword ptr [0x12AE2750],0xFFFFFFFF; jne loc_bcbbaa8
-    sub_e938cb0(reinterpret_cast<void*>(tls_base + 0x12AE2750));
-    if (*reinterpret_cast<uint32_t*>(tls_base + 0x12AE2750) != 0xFFFFFFFF) {
-        goto flag2_fast; // loc_bcbbaa8
-    }
-
-    // Flag #2 slow path: FNV-1a hash "DebugMode" (0xF5E4CB1)
-    // 0xbcbbe65..0xbcbc093
-    // Simplified: compute FNV-1a of "DebugMode" = 0xF5E4CB1
-    *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2748) = 0xF5E4CB1;
-
-    // post-hash: sub_73150(&[rbp+0x90]), sub_e938d70(&0x12AE2750), jmp loc_bcbbaa8
-    // 0xbcbc074..0xbcbc093
-    {
-        alignas(16) uint8_t str_obj_debug[24] = {0};
-        sub_73150(str_obj_debug);
-        sub_e938d70(reinterpret_cast<void*>(tls_base + 0x12AE2750));
-    }
-
-flag2_fast:
-    // loc_bcbbaa8: setUniform #1 (a6)
-    // broadcast a6 to xmm0->[rbp+0x90]; [rbp+0x80]=1, [rbp+0x88]=&[rbp+0x90]
-    // search array at [rbp-8] with count at [rbp+2] for match with 0x12AE2748
-    // call sub_5679db0(rbx=&[rbp-0x38], &idx, &[rbp+0x80])
-    // 0xbcbbb41: call sub_5679db0
-    *reinterpret_cast<uint32_t*>(rbp + 0x80) = 1;
-    alignas(16) float xmm_value[4] = {0};
-    float a6_float = *reinterpret_cast<float*>(&a6);
-    xmm_value[0] = xmm_value[1] = xmm_value[2] = xmm_value[3] = a6_float;
-    *reinterpret_cast<void**>(rbp + 0x88) = xmm_value;
-
-    uintptr_t array_base = *reinterpret_cast<uintptr_t*>(rbp - 8);
-    uint32_t array_count = *reinterpret_cast<uint32_t*>(rbp + 2);
-    uint32_t target_hash = *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2748);
-    uint32_t found_idx = array_count;
-    for (uint32_t i = 0; i < array_count; ++i) {
-        uint32_t entry_val = *reinterpret_cast<uint32_t*>(array_base + i * 8);
-        if (entry_val == target_hash) {
-            found_idx = i;
-            break;
-        }
-    }
-
-    void* value_struct[2];
-    value_struct[0] = reinterpret_cast<void*>(1ULL);
-    value_struct[1] = xmm_value;
-    sub_5679db0(rbp - 0x38, &found_idx, value_struct);
-
-    // === Flag #3 check (0x12AE2760) at 0xbcbbebe..0xbcbbed1 ===
-    sub_e938cb0(reinterpret_cast<void*>(tls_base + 0x12AE2760));
-    if (*reinterpret_cast<uint32_t*>(tls_base + 0x12AE2760) != 0xFFFFFFFF) {
-        goto flag3_fast; // loc_bcbbb6c
-    }
-
-    // Flag #3 slow path: FNV-1a hash "ClipPlanes" (0xF557E80)
-    // 0xbcbbed7..0xbcbc13c
-    *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2758) = 0xF557E80;
-    {
-        alignas(16) uint8_t str_obj_clip[24] = {0};
-        sub_73150(str_obj_clip);
-        sub_e938d70(reinterpret_cast<void*>(tls_base + 0x12AE2760));
-    }
-
-flag3_fast:
-    // loc_bcbbb6c: setUniform #2 (a11)
-    // load qword from a11->xmm0->[rbp+0x90]; search with 0x12AE2758
-    // 0xbcbbc01: call sub_5679db0
-    *reinterpret_cast<uint32_t*>(rbp + 0x80) = 1;
-    uint64_t a11_val = *reinterpret_cast<uint64_t*>(a11);
-    float a11_float = *reinterpret_cast<float*>(&a11_val);
-    xmm_value[0] = xmm_value[1] = xmm_value[2] = xmm_value[3] = a11_float;
-
-    target_hash = *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2758);
-    found_idx = array_count;
-    for (uint32_t i = 0; i < array_count; ++i) {
-        uint32_t entry_val = *reinterpret_cast<uint32_t*>(array_base + i * 8);
-        if (entry_val == target_hash) {
-            found_idx = i;
-            break;
-        }
-    }
-    value_struct[1] = xmm_value;
-    sub_5679db0(rbp - 0x38, &found_idx, value_struct);
-
-    // === Flag #4 check (0x12AE2770) at 0xbcbbf30..0xbcbbf43 ===
-    sub_e938cb0(reinterpret_cast<void*>(tls_base + 0x12AE2770));
-    if (*reinterpret_cast<uint32_t*>(tls_base + 0x12AE2770) != 0xFFFFFFFF) {
-        goto flag4_fast; // loc_bcbbc2c
-    }
-
-    // Flag #4 slow path: FNV-1a hash "TextureArrayIndex" (0xF520A9A)
-    // 0xbcbbf49..0xbcbc1d2
-    *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2768) = 0xF520A9A;
-    {
-        alignas(16) uint8_t str_obj_tex[24] = {0};
-        sub_73150(str_obj_tex);
-        sub_e938d70(reinterpret_cast<void*>(tls_base + 0x12AE2770));
-    }
-
-flag4_fast:
-    // loc_bcbbc2c: setUniform #3 (a12)
-    // byte->float->broadcast->[rbp+0x90]; search with 0x12AE2768
-    // 0xbcbbcc1: call sub_5679db0
-    *reinterpret_cast<uint32_t*>(rbp + 0x80) = 1;
-    uint8_t a12_byte = *reinterpret_cast<uint8_t*>(a12);
-    float a12_float = static_cast<float>(a12_byte);
-    xmm_value[0] = xmm_value[1] = xmm_value[2] = xmm_value[3] = a12_float;
-
-    target_hash = *reinterpret_cast<uint32_t*>(tls_base + 0x12AE2768);
-    found_idx = array_count;
-    for (uint32_t i = 0; i < array_count; ++i) {
-        uint32_t entry_val = *reinterpret_cast<uint32_t*>(array_base + i * 8);
-        if (entry_val == target_hash) {
-            found_idx = i;
-            break;
-        }
-    }
-    value_struct[1] = xmm_value;
-    sub_5679db0(rbp - 0x38, &found_idx, value_struct);
-
-    // === sub_bcbade0 call (8 args) at 0xbcbbd59 ===
-    // a1, a3, null, &str1, a8, a2, a9, a10
-    // str1 = "DebugBuild" (0x696C426775626544)
-    alignas(16) uint8_t str1_buf[32] = {0};
-    *reinterpret_cast<uint64_t*>(str1_buf) = 0x696C426775626544ULL; // "DebugBuild"
-    sub_bcbade0(a1, a3, nullptr, str1_buf, a8, a2, a9, a10);
-
-    // String cleanup: dead path at 0xbcbbd9f..0xbcbbfbc
-    // cmp local_b0 < 0x10 -> jb (TAKEN), sub_e935700, call [0xF9A8C78] UNREACHABLE
-    // 0xbcbbfbc: call qword ptr [0xF9A8C78] (dead)
-
-    // Release shared_ptr at [rbp+0x78]: two vtable calls via [0xF99FFA0]
-    // 0xbcbbdbc..0xbcbbdd2
-    void* sp_cb = *reinterpret_cast<void**>(rbp + 0x78);
-    if (sp_cb) {
-        uintptr_t sp_cb_addr = reinterpret_cast<uintptr_t>(sp_cb);
-        void** vtable = *reinterpret_cast<void***>(sp_cb_addr);
-        std::atomic<int32_t>* strong_ref = reinterpret_cast<std::atomic<int32_t>*>(sp_cb_addr + 8);
-        if (strong_ref->fetch_sub(1, std::memory_order_acq_rel) == 1 && vtable) {
-            typedef void(*vtable_fn_t)(void*);
-            reinterpret_cast<vtable_fn_t>(vtable[0])(sp_cb);
-        }
-        std::atomic<int32_t>* weak_ref = reinterpret_cast<std::atomic<int32_t>*>(sp_cb_addr + 0xC);
-        if (weak_ref->fetch_sub(1, std::memory_order_acq_rel) == 1 && vtable) {
-            typedef void(*vtable_fn_t)(void*);
-            reinterpret_cast<vtable_fn_t>(vtable[1])(sp_cb);
-        }
-    }
-
-    // Epilogue: restore xmm6, add rsp,0x160, pop registers, ret
-    // 0xbcbbdf0: ret
-}
-
-// Frame size constant for static_assert
-constexpr size_t kFrame_bcbb900_size = 0x160;
-static_assert(kFrame_bcbb900_size == 0x160, "Frame size mismatch");
-
-LIFT_FN(sub_bcbb900, "sub_bcbb900", 0xbcbb900, sub_bcbb900, nullptr);
-
-} // namespace native
+} // namespace native::bgfx

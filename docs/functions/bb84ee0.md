@@ -8,7 +8,7 @@
 - **Depth**: 0 (root)
 - **Milestone**: 7
 - **Region**: root
-- **Status**: D0
+- **Status**: L1
 - **Name**: sub_bb84ee0 (unknown original name)
 
 ## Signature
@@ -152,7 +152,7 @@ The function is a massive render pass builder with these phases:
 8. **Final Pass Submission** (0xbb88a1d..0xbb893fa): Submit passes to renderer via sub_bc039a0, sub_bc04620, etc.
 9. **Cleanup & Epilog** (0xbb893fa..0xbb8aaa4): String dtors, refcount releases, stack restore
 
-## Chunk Boundaries (from docs/data/native_chunks/bb84ee0.tsv)
+## Assembly boundaries (from docs/data/native_chunks/bb84ee0.tsv)
 
 | Chunk | Start | End | Role | Live State Across Boundary |
 |-------|-------|-----|------|---------------------------|
@@ -172,45 +172,46 @@ All chunks ≤ 0x1800 bytes (max chunk 3: 0x139d = 5021 bytes). Boundaries are b
 - xmm6-xmm9 preserved per ABI (non-volatile)
 - Dynamic stack allocation via sub_e9e7970 (max 0x1598) verified by prologue `mov eax, 0x1598`
 
-## Chunk state
+## Assembly
 
-Part 1/5 is `src/client/features/render/native/helpers/sub_bb84ee0_chunk1.cpp`
-(range 0xbb84ee0..0xbb86653) with the step function
-`chunk_bb84ee0_c01(ChunkState_bb84ee0_c01&)`. The structure (declared in
-`sub_bb84ee0_chunk1.h`) carries the live integer registers rax, rbx, rcx, rdx,
-r8-r15, the argument-map registers rdi (SceneData*) and rsi (RenderContext*),
-xmm0-xmm9, rbp, rsp, the exit target `next_rva`, and the rbp-relative frame
-image `frame[0x1618]` with base rbp (doc offsets are rbp-relative, all
-non-negative). `next_rva = 0` means the assembled function returns; any other
-value is the next basic-block address handed to the next chunk. Entry is the
-function prologue 0xbb84ee0. Cross-chunk exits from this chunk are
-0xBB8A890, 0xBB8A8C7, 0xBB8A964, 0xBB8A8E2, 0xBB8A908, 0xBB8A918, 0xBB8A928,
-0xBB8A938, 0xBB8A948, 0xBB8A958, 0xBB8A95E, 0xBB874AC, 0xBB8747D, 0xBB86030,
-0xBB86034, 0xBB87430, 0xBB8A902, 0xBB8A8C2, 0xBB8A8FC, 0xBB87408, 0xBB87416 and
-the chunk head 0xBB86653.
+`src/client/features/render/native/helpers/sub_bb84ee0.cpp` is the assembled
+function. It declares `void sub_bb84ee0(void* RenderContext, void* SceneData,
+void* CameraData, void* PassConfig)` with the four register arguments of the
+prologue, one live state, and the registry entry
+`LIFT_FN(sub_bb84ee0, "sub_bb84ee0", 0xbb84ee0, sub_bb84ee0, nullptr)`.
 
-Part 5/5 is `src/client/features/render/native/helpers/sub_bb84ee0_chunk5.cpp`
-(range 0xbb893fa..0xbb8aaa4) with the step function
-`chunk_bb84ee0_c05(ChunkState_bb84ee0_c05&)`. The structure carries the live
-integer registers rax, rbx, rcx, rdx, r8-r15, the argument-map registers
-rdi (SceneData*) and rsi (RenderContext*), xmm6-xmm9, rbp, rsp, the exit
-target `next_rva`, and the rbp-relative frame image `frame[0x1620]` with
-base rbp (doc offsets are rbp-relative, all non-negative). `frame` starts at
-offset 0xd0 and is 16-byte aligned so the epilogue `movaps` restores are
-valid. `next_rva = 0` means the chunk executed the function epilogue and the
-assembled function returns. Any other value is the next basic-block address
-handed to the next chunk.
+- 0xbb84ee0..0xbb84f37: real prologue. The argument registers enter the state
+  as rcx/rdx/r8/r9; the block itself (pushes, `mov eax,0x1598`, 0xE9E7970
+  stack probe, `sub rsp,rax`, `lea rbp,[rsp+0x80]`, xmm6-xmm9 saves, cookie
+  0xFFFFFFFFFFFFFFFE) is the first block of `sub_bb84ee0_chunk1.cpp`.
+- 0xbb84ee0..0xbb86653: chunk 1 body (`chunk_bb84ee0_c01`).
+- 0xbb86653..0xbb87680: chunk 2 body (`chunk_bb84ee0_c02`).
+- 0xbb87680..0xbb88a1d: chunk 3 body (`chunk_bb84ee0_c03`).
+- 0xbb88a1d..0xbb893fa: chunk 4 body (`chunk_bb84ee0_c04`).
+- 0xbb893fa..0xbb8aaa4: chunk 5 body (`chunk_bb84ee0_c05`), including the
+  17+1 cached-name blocks, the cold paths and the epilogue 0xbb8a890.
+- 0xbb8a890..0xbb8a8c1: real epilogue. Chunk 5 restores xmm6-xmm9 from
+  rbp+0x14D0/+0x14E0/+0x14F0/+0x1500 and releases the 0x1598-byte frame;
+  `next_rva = 0` ends the loop, so the C++ return restores rbx, rdi, rsi,
+  r12-r15 and rbp and returns to the caller.
 
-Entry dispatch covers every external entry: the 17 cached-name block heads
-0xbb893fa, 0xbb8947b, 0xbb894fc, 0xbb8957d, 0xbb895fe, 0xbb8967f, 0xbb89700,
-0xbb89781, 0xbb89802, 0xbb89883, 0xbb89904, 0xbb89985, 0xbb89a06, 0xbb89a87,
-0xbb89b08, 0xbb89b89, 0xbb89c0a, the epilogue 0xbb8a890, the cold blocks
-0xbb8a8c2, 0xbb8a8e2, 0xbb8a918, 0xbb8a928, 0xbb8a938, 0xbb8a948 and
-0xbb8a958, and the 18th cached-name body 0xbb8a964. Cross-chunk exits are
-0xbb87881, 0xbb878dc, 0xbb87937, 0xbb87996, 0xbb879f4, 0xbb87ad7, 0xbb87ba7,
-0xbb87c77, 0xbb87d47, 0xbb87e17, 0xbb87ee7, 0xbb87fb7, 0xbb88087, 0xbb88157,
-0xbb88284, 0xbb88387, 0xbb88453 (chunk 3) and 0xbb84fa6, 0xbb8507f, 0xbb85643,
-0xbb8574c, 0xbb85839, 0xbb85930, 0xbb85a20 (early function body loops).
+The five bodies are ordinary functions (`void chunk_bb84ee0_c0N(ChunkState_bb84ee0_c0N&)`,
+declared in the matching `sub_bb84ee0_chunkN.h` and defined in
+`sub_bb84ee0_chunkN.cpp`); only `sub_bb84ee0.cpp` carries the registry entry, so
+exactly one `NativeEntry` points at 0xbb84ee0. The frame-offset constant table
+is defined once, in `sub_bb84ee0_chunk1.h` (guarded by `BB84EE0_SLOT_BLOCK`);
+the later headers reuse it instead of redefining the same names, which is what
+made the assembled translation unit compile.
+
+The live state across a boundary is the integer register file (rax-r15, rdi,
+rsi), xmm6-xmm9, rbp, rsp, the exit target `next_rva` and the rbp-relative
+frame image `frame[0x1620]` with base rbp. `sub_bb84ee0.cpp` copies that state
+between the canonical image and the four other chunk mirrors at every range
+transition, so the five bodies run as one function with a single live frame.
+`next_rva = 0` marks the return; any other value is the next basic-block
+address and selects the range that owns it (range start <= next_rva < range
+end). Frame layout constants and the argument spills are asserted in
+`sub_bb84ee0.h` and again in `sub_bb84ee0.cpp`.
 
 ## Reversed source (complete)
 
@@ -258,6 +259,76 @@ Entry dispatch covers every external entry: the 17 cached-name block heads
   Every `call qword ptr [0xF99FFA0]` in the range is lifted as a call through the RAX
   value loaded immediately before it (the allocator/object vtable slot), never by
   reading 0xF99FFA0.
+
+### Chunk 2/5 (0xbb86653..0xbb87680) — render_loop_part1
+
+- 0xbb86653..0xbb8669a: copy the two float4 pairs at rbp+0x2F0/rbp+0x300
+  to rbp+0x1270/rbp+0x1280 and rbp+0x8E0/rbp+0x8F0, then zero the string
+  header at rbp+0x1270 (size 0xF at +0x1288, byte 0).
+- 0xbb8669a..0xbb866f3: copy [rbp+0x4B0] to rbp+0x900, [rbp+0x4C0] to
+  rbp+0x910, and xmm6 to [rdi-0x210].
+- 0xbb866f3..0xbb86948: render-list emission; the STL string move at
+  0xbb86948 uses the boundary wrapper (`0xbb86948  call 0x76A8A0`).
+- 0xbb86e3e..0xbb875bb: release the two list strings through the allocator
+  slot in RAX (`0xbb86e3e  call qword ptr [0xF99FFA0]`,
+  `0xbb86e6b  call qword ptr [0xF99FFA0]`), call 0x5694A50, free with
+  0xE935700, sort/copy with 0x655CEA0, and allocate the next string with
+  0x9BC830 (`0xbb8740b  call 0x9BC830`, `0xbb87419  call 0x9BC830`).
+- 0xbb875ca..0xbb87680: 0x5669AE0 is called once, then the range falls into
+  the part-2 head at 0xbb87680.
+
+### Chunk 3/5 (0xbb87680..0xbb88a1d) — render_loop_part2
+
+- 0xbb87680..0xbb876ca: the part-2 head calls 0x5667E70
+  (`0xbb87687  call 0x5667E70`), advances rsi by 0x170, compares it with
+  [rbp+0x1458] (equal exits to the epilogue 0xbb8a890), calls 0x5667C80
+  (`0xbb876a6  call 0x5667C80`) and runs the TLS guard against
+  0x12ADECF8/0x128767C8.
+- 0xbb876d0..0xbb8783a: load [rbp+0x1590], build the two string headers at
+  rbp+0x8E0 and rbp+0xCD0, call 0x567C8B0
+  (`0xbb8772c  call 0x567C8B0`) and 0xE86B370
+  (`0xbb877de  call 0xE86B370`), releasing the temporaries through the
+  allocator slot in RAX.
+- 0xbb87aac..0xbb8821c: ten uniform uploads through 0x5679DB0
+  (`0xbb87aac  call 0x5679DB0` ... `0xbb8821c  call 0x5679DB0`), each
+  guarded by the dirty-bit test of the uniform block.
+- 0xbb8822d..0xbb8835c: two 0xAB49C0 calls, one matrix multiply 0xAA6580
+  (`0xbb88259  call 0xAA6580`), then 0x56D56A0
+  (`0xbb8835c  call 0x56D56A0`).
+- 0xbb88428..0xbb8852f: 0xBCABA00, another 0x5679DB0, and the std::string
+  construction at rbp+0xCD0 through the boundary wrapper
+  (`0xbb8852f  call 0x9D6D0`).
+- 0xbb8861b..0xbb889de: 0x6760450, 0x56B8630, 0xE869FF0, the screen packet
+  0xBC039A0 (`0xbb8892f  call 0xBC039A0`) and four allocator-slot
+  releases (`0xbb88959  call qword ptr [0xF99FFA0]` ...
+  `0xbb889de  call qword ptr [0xF99FFA0]`).
+- 0xbb88829: the 4-entry byte switch (0xbb8883b, 0xbb8884e, 0xbb8885e,
+  0xbb88860) selects the pass-name variant built above.
+
+### Chunk 4/5 (0xbb88a1d..0xbb893fa) — render_pass_setup
+
+- 0xbb88a1d..0xbb88a56: store rax/rcx into rbp+0x1260/+0x1268, call
+  0x568AD40 (`0xbb88a3f  call 0x568AD40`) and 0xBC04BB0
+  (`0xbb88a56  call 0xBC04BB0`).
+- 0xbb88ab4..0xbb88c9f: 0x76A8A0 string move (`0xbb88ab4  call 0x76A8A0`)
+  and 0xBC054A0 (`0xbb88c9f  call 0xBC054A0`).
+- 0xbb88ddd..0xbb88e5b: allocator slot release and 0xBC04620
+  (`0xbb88e5b  call 0xBC04620`).
+- 0xbb88eb5..0xbb88f22: 0x568C420, then five 0x5693A80 calls
+  (`0xbb88ec9  call 0x5693A80` ... `0xbb88f22  call 0x5693A80`); the
+  string at rbp+0x6C8 is constructed with 0x9D6D0
+  (`0xbb88f79  call 0x9D6D0`).
+- 0xbb88f9e..0xbb89003: 0x2679A0, two allocator-slot calls and a memcpy
+  through 0xEEC6DE0 (`0xbb89003  call 0xEEC6DE0`).
+- 0xbb8909e..0xbb8919f: two pass records through 0xBC03CD0
+  (`0xbb8909e  call 0xBC03CD0`, `0xbb8919f  call 0xBC03CD0`), each
+  followed by a string release.
+- 0xbb8924b..0xbb893f0: 0x56C9740, then the first cached-name block:
+  0x9BC830 (`0xbb89332  call 0x9BC830`), guard 0xE938CB0
+  (`0xbb89344  call 0xE938CB0`), 0x5668AC0
+  (`0xbb8938c  call 0x5668AC0`) and guard release 0xE938D70
+  (`0xbb89399  call 0xE938D70`), repeating the guard/pair at
+  0xbb893b8/0xbb893f0.
 
 ### Chunk 5/5 (0xbb893fa..0xbb8aaa4)
 
